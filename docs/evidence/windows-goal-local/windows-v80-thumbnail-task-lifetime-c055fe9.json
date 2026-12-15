@@ -1,0 +1,537 @@
+{
+  "case": "MEDIA-12",
+  "issue": "WIN-20261215-32",
+  "commit": "c055fe9",
+  "scope": "Native v79/v80 portable Windows EXEs, same synthetic local NTFS data and monitor scale, fresh isolated profiles on unswitched Windows desktops.",
+  "source_tests_before": {
+    "counts": {
+      "tests": 2,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    "failed_cases": [
+      "test_thumbnail_releases_completed_worker[False]",
+      "test_thumbnail_releases_completed_worker[True]"
+    ]
+  },
+  "source_broad_after": {
+    "counts": {
+      "tests": 32,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "failed_cases": [
+      "test_preview_reports_size_limit_while_download_worker_still_owns_cache"
+    ]
+  },
+  "source_isolated_retry": {
+    "counts": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "failed_cases": []
+  },
+  "package_integrity": {
+    "entries": 749,
+    "manifest_sha256": "f4266335a5233636c918d9dd147c7fada923e4bc250ded84002e886ed24856ae",
+    "app_exe_sha256": "318b3f3e2817d7f687993f129240908db23a32703edbcc88f2931b4a4f69a57f",
+    "previous_manifest_sha256": "601d30bfa4332e22e54abe21f3b01977c6ca83ba9369bc928d13973688ede6a9",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.media"
+    ]
+  },
+  "startup_smoke": {
+    "case": "REG-XP-042",
+    "related_windows_cases": [
+      "START-01",
+      "DEVICE-06"
+    ],
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v80",
+    "execution": "Unmodified unpacked Windows OpenCommander.exe, native Windows runtime, Qt offscreen without foreground input. Private application profiles in the active Windows account.",
+    "result": "Windows-Hostvariante bestanden. Der Start im getrennten Windows-Testgast bleibt offen.",
+    "expected": "Kaltstart mit frischem Profil aus dem entpackten Paket. App rendert und beendet sich regulär.",
+    "actual": "Der EXE-Aufruf endete mit Code 0 und gab die Profil-Sperre zurück. Der echte GUI-Kopierpfad, JPEG, Medienabruf und Windows-TLS waren erfolgreich.",
+    "untested": [
+      "separate Windows test account and Windows guest",
+      "shell integration and platform signing"
+    ],
+    "manifest_sha256": "f4266335a5233636c918d9dd147c7fada923e4bc250ded84002e886ed24856ae",
+    "exe_sha256": "318b3f3e2817d7f687993f129240908db23a32703edbcc88f2931b4a4f69a57f",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 3.015,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "snapshots": [],
+    "untouched_input_sha256": {
+      "QA source.txt": "ac5a0ca3f42d9b71203863d3af3eb681a8ac4d23b761ca46d82fd806fa57338e",
+      "QA target.txt": "2d0d2de509d71e705848c9bcb3d312f0f06af640be88137e0996c9f7ed1864a0"
+    }
+  },
+  "native_before": {
+    "scope": "Unchanged portable app, isolated NTFS folders and unswitched Windows desktop",
+    "build": "v79",
+    "manifest_sha256": "601d30bfa4332e22e54abe21f3b01977c6ca83ba9369bc928d13973688ede6a9",
+    "exe_sha256": "0cc7bf39410634f30a020c06e4bfbdd928f0783b807447b5a4377b226601f9d7",
+    "groups": [
+      {
+        "name": "QA Group 0",
+        "color": [
+          171,
+          55,
+          126
+        ],
+        "matched": 7,
+        "minimum_matching_pixels_per_row": 165
+      },
+      {
+        "name": "QA Group 1",
+        "color": [
+          176,
+          49,
+          102
+        ],
+        "matched": 7,
+        "minimum_matching_pixels_per_row": 165
+      },
+      {
+        "name": "QA Group 2",
+        "color": [
+          50,
+          145,
+          108
+        ],
+        "matched": 7,
+        "minimum_matching_pixels_per_row": 165
+      },
+      {
+        "name": "QA Group 3",
+        "color": [
+          173,
+          54,
+          63
+        ],
+        "matched": 7,
+        "minimum_matching_pixels_per_row": 165
+      },
+      {
+        "name": "QA Group 4",
+        "color": [
+          52,
+          136,
+          178
+        ],
+        "matched": 7,
+        "minimum_matching_pixels_per_row": 165
+      },
+      {
+        "name": "QA Group 5",
+        "color": [
+          169,
+          65,
+          36
+        ],
+        "matched": 7,
+        "minimum_matching_pixels_per_row": 165
+      },
+      {
+        "name": "QA Group 6",
+        "color": [
+          64,
+          123,
+          145
+        ],
+        "matched": 7,
+        "minimum_matching_pixels_per_row": 165
+      },
+      {
+        "name": "QA Group 7",
+        "color": [
+          47,
+          151,
+          84
+        ],
+        "matched": 7,
+        "minimum_matching_pixels_per_row": 165
+      }
+    ],
+    "handles": [
+      {
+        "stage": "after-group-0",
+        "handles": 1821,
+        "threads": 34,
+        "working_set": 152150016
+      },
+      {
+        "stage": "after-group-1",
+        "handles": 1830,
+        "threads": 34,
+        "working_set": 153001984
+      },
+      {
+        "stage": "after-group-2",
+        "handles": 1837,
+        "threads": 34,
+        "working_set": 153186304
+      },
+      {
+        "stage": "after-group-3",
+        "handles": 1844,
+        "threads": 34,
+        "working_set": 153767936
+      },
+      {
+        "stage": "after-group-4",
+        "handles": 1864,
+        "threads": 36,
+        "working_set": 154222592
+      },
+      {
+        "stage": "after-group-5",
+        "handles": 1862,
+        "threads": 34,
+        "working_set": 154456064
+      },
+      {
+        "stage": "after-group-6",
+        "handles": 1850,
+        "threads": 29,
+        "working_set": 154710016
+      },
+      {
+        "stage": "after-group-7",
+        "handles": 1862,
+        "threads": 29,
+        "working_set": 155189248
+      },
+      {
+        "stage": "idle_5s",
+        "handles": 1857,
+        "threads": 29,
+        "working_set": 155316224
+      },
+      {
+        "stage": "idle_35s",
+        "handles": 1842,
+        "threads": 26,
+        "working_set": 157990912
+      }
+    ],
+    "screens": [
+      {
+        "name": "group-0-thumbnails.png",
+        "sha256": "70362ad1432e155ca692a1e73781b52e15363a41fe883fcb15084fd3cb30855c"
+      },
+      {
+        "name": "group-7-thumbnails.png",
+        "sha256": "136afabaf92d5155cb4e4541e2eaa5294f0c8c002960af90b6748654201c6768"
+      }
+    ],
+    "synthetic_sha256": {
+      "QA Group 0/QA Image 1.png": "cf123b9c84a21bbc144f0807716347966bb292d3e551b861fb2c92218ce1041c",
+      "QA Group 0/QA Image 2.png": "cf123b9c84a21bbc144f0807716347966bb292d3e551b861fb2c92218ce1041c",
+      "QA Group 0/QA Image 3.png": "cf123b9c84a21bbc144f0807716347966bb292d3e551b861fb2c92218ce1041c",
+      "QA Group 0/QA Image 4.png": "cf123b9c84a21bbc144f0807716347966bb292d3e551b861fb2c92218ce1041c",
+      "QA Group 0/QA Image 5.png": "cf123b9c84a21bbc144f0807716347966bb292d3e551b861fb2c92218ce1041c",
+      "QA Group 0/QA Image 6.png": "cf123b9c84a21bbc144f0807716347966bb292d3e551b861fb2c92218ce1041c",
+      "QA Group 0/QA Image 7.png": "cf123b9c84a21bbc144f0807716347966bb292d3e551b861fb2c92218ce1041c",
+      "QA Group 1/QA Image 1.png": "948231dbd76e1a077ee432e6e947c0d4a9903719b3ba8d76c3a5b61e9b237f51",
+      "QA Group 1/QA Image 2.png": "948231dbd76e1a077ee432e6e947c0d4a9903719b3ba8d76c3a5b61e9b237f51",
+      "QA Group 1/QA Image 3.png": "948231dbd76e1a077ee432e6e947c0d4a9903719b3ba8d76c3a5b61e9b237f51",
+      "QA Group 1/QA Image 4.png": "948231dbd76e1a077ee432e6e947c0d4a9903719b3ba8d76c3a5b61e9b237f51",
+      "QA Group 1/QA Image 5.png": "948231dbd76e1a077ee432e6e947c0d4a9903719b3ba8d76c3a5b61e9b237f51",
+      "QA Group 1/QA Image 6.png": "948231dbd76e1a077ee432e6e947c0d4a9903719b3ba8d76c3a5b61e9b237f51",
+      "QA Group 1/QA Image 7.png": "948231dbd76e1a077ee432e6e947c0d4a9903719b3ba8d76c3a5b61e9b237f51",
+      "QA Group 2/QA Image 1.png": "ddfa435c95bac66398f101f2f3fb26a175d2d3fb1e285f5d77c05f0f6e4e6a9b",
+      "QA Group 2/QA Image 2.png": "ddfa435c95bac66398f101f2f3fb26a175d2d3fb1e285f5d77c05f0f6e4e6a9b",
+      "QA Group 2/QA Image 3.png": "ddfa435c95bac66398f101f2f3fb26a175d2d3fb1e285f5d77c05f0f6e4e6a9b",
+      "QA Group 2/QA Image 4.png": "ddfa435c95bac66398f101f2f3fb26a175d2d3fb1e285f5d77c05f0f6e4e6a9b",
+      "QA Group 2/QA Image 5.png": "ddfa435c95bac66398f101f2f3fb26a175d2d3fb1e285f5d77c05f0f6e4e6a9b",
+      "QA Group 2/QA Image 6.png": "ddfa435c95bac66398f101f2f3fb26a175d2d3fb1e285f5d77c05f0f6e4e6a9b",
+      "QA Group 2/QA Image 7.png": "ddfa435c95bac66398f101f2f3fb26a175d2d3fb1e285f5d77c05f0f6e4e6a9b",
+      "QA Group 3/QA Image 1.png": "a484314aca433f1d946ee6781454edf72cdc4d9808ca924e45cc2e015f578b1a",
+      "QA Group 3/QA Image 2.png": "a484314aca433f1d946ee6781454edf72cdc4d9808ca924e45cc2e015f578b1a",
+      "QA Group 3/QA Image 3.png": "a484314aca433f1d946ee6781454edf72cdc4d9808ca924e45cc2e015f578b1a",
+      "QA Group 3/QA Image 4.png": "a484314aca433f1d946ee6781454edf72cdc4d9808ca924e45cc2e015f578b1a",
+      "QA Group 3/QA Image 5.png": "a484314aca433f1d946ee6781454edf72cdc4d9808ca924e45cc2e015f578b1a",
+      "QA Group 3/QA Image 6.png": "a484314aca433f1d946ee6781454edf72cdc4d9808ca924e45cc2e015f578b1a",
+      "QA Group 3/QA Image 7.png": "a484314aca433f1d946ee6781454edf72cdc4d9808ca924e45cc2e015f578b1a",
+      "QA Group 4/QA Image 1.png": "a736fb6fdaa3e034fd730ac056cc42b11da290b89ab6c4922104cb5917067aed",
+      "QA Group 4/QA Image 2.png": "a736fb6fdaa3e034fd730ac056cc42b11da290b89ab6c4922104cb5917067aed",
+      "QA Group 4/QA Image 3.png": "a736fb6fdaa3e034fd730ac056cc42b11da290b89ab6c4922104cb5917067aed",
+      "QA Group 4/QA Image 4.png": "a736fb6fdaa3e034fd730ac056cc42b11da290b89ab6c4922104cb5917067aed",
+      "QA Group 4/QA Image 5.png": "a736fb6fdaa3e034fd730ac056cc42b11da290b89ab6c4922104cb5917067aed",
+      "QA Group 4/QA Image 6.png": "a736fb6fdaa3e034fd730ac056cc42b11da290b89ab6c4922104cb5917067aed",
+      "QA Group 4/QA Image 7.png": "a736fb6fdaa3e034fd730ac056cc42b11da290b89ab6c4922104cb5917067aed",
+      "QA Group 5/QA Image 1.png": "6ac6483754d063d631f5206bf06216ede2196c4c69920601346b4ebcb4b8065f",
+      "QA Group 5/QA Image 2.png": "6ac6483754d063d631f5206bf06216ede2196c4c69920601346b4ebcb4b8065f",
+      "QA Group 5/QA Image 3.png": "6ac6483754d063d631f5206bf06216ede2196c4c69920601346b4ebcb4b8065f",
+      "QA Group 5/QA Image 4.png": "6ac6483754d063d631f5206bf06216ede2196c4c69920601346b4ebcb4b8065f",
+      "QA Group 5/QA Image 5.png": "6ac6483754d063d631f5206bf06216ede2196c4c69920601346b4ebcb4b8065f",
+      "QA Group 5/QA Image 6.png": "6ac6483754d063d631f5206bf06216ede2196c4c69920601346b4ebcb4b8065f",
+      "QA Group 5/QA Image 7.png": "6ac6483754d063d631f5206bf06216ede2196c4c69920601346b4ebcb4b8065f",
+      "QA Group 6/QA Image 1.png": "ba2946b24d56442ca74e976e3a192b160c5f04805554799444d74ea6569ad1f2",
+      "QA Group 6/QA Image 2.png": "ba2946b24d56442ca74e976e3a192b160c5f04805554799444d74ea6569ad1f2",
+      "QA Group 6/QA Image 3.png": "ba2946b24d56442ca74e976e3a192b160c5f04805554799444d74ea6569ad1f2",
+      "QA Group 6/QA Image 4.png": "ba2946b24d56442ca74e976e3a192b160c5f04805554799444d74ea6569ad1f2",
+      "QA Group 6/QA Image 5.png": "ba2946b24d56442ca74e976e3a192b160c5f04805554799444d74ea6569ad1f2",
+      "QA Group 6/QA Image 6.png": "ba2946b24d56442ca74e976e3a192b160c5f04805554799444d74ea6569ad1f2",
+      "QA Group 6/QA Image 7.png": "ba2946b24d56442ca74e976e3a192b160c5f04805554799444d74ea6569ad1f2",
+      "QA Group 7/QA Image 1.png": "7017322b49b9fb93f4b13a646c18854a948685e820e3f78cca5ad13de1a6e5ff",
+      "QA Group 7/QA Image 2.png": "7017322b49b9fb93f4b13a646c18854a948685e820e3f78cca5ad13de1a6e5ff",
+      "QA Group 7/QA Image 3.png": "7017322b49b9fb93f4b13a646c18854a948685e820e3f78cca5ad13de1a6e5ff",
+      "QA Group 7/QA Image 4.png": "7017322b49b9fb93f4b13a646c18854a948685e820e3f78cca5ad13de1a6e5ff",
+      "QA Group 7/QA Image 5.png": "7017322b49b9fb93f4b13a646c18854a948685e820e3f78cca5ad13de1a6e5ff",
+      "QA Group 7/QA Image 6.png": "7017322b49b9fb93f4b13a646c18854a948685e820e3f78cca5ad13de1a6e5ff",
+      "QA Group 7/QA Image 7.png": "7017322b49b9fb93f4b13a646c18854a948685e820e3f78cca5ad13de1a6e5ff"
+    },
+    "control_sha256": "8b01609f856cfd44ee007b90a850ae1a6c7b973055477376bb4a6124a200fd4e",
+    "status": "passed",
+    "exit_code": 0
+  },
+  "native_after": {
+    "scope": "Unchanged portable app, isolated NTFS folders and unswitched Windows desktop",
+    "build": "v80",
+    "manifest_sha256": "f4266335a5233636c918d9dd147c7fada923e4bc250ded84002e886ed24856ae",
+    "exe_sha256": "318b3f3e2817d7f687993f129240908db23a32703edbcc88f2931b4a4f69a57f",
+    "groups": [
+      {
+        "name": "QA Group 0",
+        "color": [
+          171,
+          55,
+          126
+        ],
+        "matched": 7,
+        "minimum_matching_pixels_per_row": 165
+      },
+      {
+        "name": "QA Group 1",
+        "color": [
+          176,
+          49,
+          102
+        ],
+        "matched": 7,
+        "minimum_matching_pixels_per_row": 165
+      },
+      {
+        "name": "QA Group 2",
+        "color": [
+          50,
+          145,
+          108
+        ],
+        "matched": 7,
+        "minimum_matching_pixels_per_row": 165
+      },
+      {
+        "name": "QA Group 3",
+        "color": [
+          173,
+          54,
+          63
+        ],
+        "matched": 7,
+        "minimum_matching_pixels_per_row": 165
+      },
+      {
+        "name": "QA Group 4",
+        "color": [
+          52,
+          136,
+          178
+        ],
+        "matched": 7,
+        "minimum_matching_pixels_per_row": 165
+      },
+      {
+        "name": "QA Group 5",
+        "color": [
+          169,
+          65,
+          36
+        ],
+        "matched": 7,
+        "minimum_matching_pixels_per_row": 165
+      },
+      {
+        "name": "QA Group 6",
+        "color": [
+          64,
+          123,
+          145
+        ],
+        "matched": 7,
+        "minimum_matching_pixels_per_row": 165
+      },
+      {
+        "name": "QA Group 7",
+        "color": [
+          47,
+          151,
+          84
+        ],
+        "matched": 7,
+        "minimum_matching_pixels_per_row": 165
+      }
+    ],
+    "handles": [
+      {
+        "stage": "after-group-0",
+        "handles": 1806,
+        "threads": 34,
+        "working_set": 152154112
+      },
+      {
+        "stage": "after-group-1",
+        "handles": 1805,
+        "threads": 34,
+        "working_set": 152625152
+      },
+      {
+        "stage": "after-group-2",
+        "handles": 1805,
+        "threads": 34,
+        "working_set": 152920064
+      },
+      {
+        "stage": "after-group-3",
+        "handles": 1803,
+        "threads": 34,
+        "working_set": 153075712
+      },
+      {
+        "stage": "after-group-4",
+        "handles": 1805,
+        "threads": 34,
+        "working_set": 153726976
+      },
+      {
+        "stage": "after-group-5",
+        "handles": 1805,
+        "threads": 36,
+        "working_set": 154017792
+      },
+      {
+        "stage": "after-group-6",
+        "handles": 1805,
+        "threads": 34,
+        "working_set": 154107904
+      },
+      {
+        "stage": "after-group-7",
+        "handles": 1786,
+        "threads": 29,
+        "working_set": 154636288
+      },
+      {
+        "stage": "idle_5s",
+        "handles": 1791,
+        "threads": 29,
+        "working_set": 154730496
+      },
+      {
+        "stage": "idle_35s",
+        "handles": 1771,
+        "threads": 24,
+        "working_set": 155115520
+      }
+    ],
+    "screens": [
+      {
+        "name": "windows-v80-thumbnail-task-lifetime-c055fe9-group-1.png",
+        "sha256": "70362ad1432e155ca692a1e73781b52e15363a41fe883fcb15084fd3cb30855c"
+      },
+      {
+        "name": "windows-v80-thumbnail-task-lifetime-c055fe9-group-2.png",
+        "sha256": "136afabaf92d5155cb4e4541e2eaa5294f0c8c002960af90b6748654201c6768"
+      }
+    ],
+    "synthetic_sha256": {
+      "QA Group 0/QA Image 1.png": "cf123b9c84a21bbc144f0807716347966bb292d3e551b861fb2c92218ce1041c",
+      "QA Group 0/QA Image 2.png": "cf123b9c84a21bbc144f0807716347966bb292d3e551b861fb2c92218ce1041c",
+      "QA Group 0/QA Image 3.png": "cf123b9c84a21bbc144f0807716347966bb292d3e551b861fb2c92218ce1041c",
+      "QA Group 0/QA Image 4.png": "cf123b9c84a21bbc144f0807716347966bb292d3e551b861fb2c92218ce1041c",
+      "QA Group 0/QA Image 5.png": "cf123b9c84a21bbc144f0807716347966bb292d3e551b861fb2c92218ce1041c",
+      "QA Group 0/QA Image 6.png": "cf123b9c84a21bbc144f0807716347966bb292d3e551b861fb2c92218ce1041c",
+      "QA Group 0/QA Image 7.png": "cf123b9c84a21bbc144f0807716347966bb292d3e551b861fb2c92218ce1041c",
+      "QA Group 1/QA Image 1.png": "948231dbd76e1a077ee432e6e947c0d4a9903719b3ba8d76c3a5b61e9b237f51",
+      "QA Group 1/QA Image 2.png": "948231dbd76e1a077ee432e6e947c0d4a9903719b3ba8d76c3a5b61e9b237f51",
+      "QA Group 1/QA Image 3.png": "948231dbd76e1a077ee432e6e947c0d4a9903719b3ba8d76c3a5b61e9b237f51",
+      "QA Group 1/QA Image 4.png": "948231dbd76e1a077ee432e6e947c0d4a9903719b3ba8d76c3a5b61e9b237f51",
+      "QA Group 1/QA Image 5.png": "948231dbd76e1a077ee432e6e947c0d4a9903719b3ba8d76c3a5b61e9b237f51",
+      "QA Group 1/QA Image 6.png": "948231dbd76e1a077ee432e6e947c0d4a9903719b3ba8d76c3a5b61e9b237f51",
+      "QA Group 1/QA Image 7.png": "948231dbd76e1a077ee432e6e947c0d4a9903719b3ba8d76c3a5b61e9b237f51",
+      "QA Group 2/QA Image 1.png": "ddfa435c95bac66398f101f2f3fb26a175d2d3fb1e285f5d77c05f0f6e4e6a9b",
+      "QA Group 2/QA Image 2.png": "ddfa435c95bac66398f101f2f3fb26a175d2d3fb1e285f5d77c05f0f6e4e6a9b",
+      "QA Group 2/QA Image 3.png": "ddfa435c95bac66398f101f2f3fb26a175d2d3fb1e285f5d77c05f0f6e4e6a9b",
+      "QA Group 2/QA Image 4.png": "ddfa435c95bac66398f101f2f3fb26a175d2d3fb1e285f5d77c05f0f6e4e6a9b",
+      "QA Group 2/QA Image 5.png": "ddfa435c95bac66398f101f2f3fb26a175d2d3fb1e285f5d77c05f0f6e4e6a9b",
+      "QA Group 2/QA Image 6.png": "ddfa435c95bac66398f101f2f3fb26a175d2d3fb1e285f5d77c05f0f6e4e6a9b",
+      "QA Group 2/QA Image 7.png": "ddfa435c95bac66398f101f2f3fb26a175d2d3fb1e285f5d77c05f0f6e4e6a9b",
+      "QA Group 3/QA Image 1.png": "a484314aca433f1d946ee6781454edf72cdc4d9808ca924e45cc2e015f578b1a",
+      "QA Group 3/QA Image 2.png": "a484314aca433f1d946ee6781454edf72cdc4d9808ca924e45cc2e015f578b1a",
+      "QA Group 3/QA Image 3.png": "a484314aca433f1d946ee6781454edf72cdc4d9808ca924e45cc2e015f578b1a",
+      "QA Group 3/QA Image 4.png": "a484314aca433f1d946ee6781454edf72cdc4d9808ca924e45cc2e015f578b1a",
+      "QA Group 3/QA Image 5.png": "a484314aca433f1d946ee6781454edf72cdc4d9808ca924e45cc2e015f578b1a",
+      "QA Group 3/QA Image 6.png": "a484314aca433f1d946ee6781454edf72cdc4d9808ca924e45cc2e015f578b1a",
+      "QA Group 3/QA Image 7.png": "a484314aca433f1d946ee6781454edf72cdc4d9808ca924e45cc2e015f578b1a",
+      "QA Group 4/QA Image 1.png": "a736fb6fdaa3e034fd730ac056cc42b11da290b89ab6c4922104cb5917067aed",
+      "QA Group 4/QA Image 2.png": "a736fb6fdaa3e034fd730ac056cc42b11da290b89ab6c4922104cb5917067aed",
+      "QA Group 4/QA Image 3.png": "a736fb6fdaa3e034fd730ac056cc42b11da290b89ab6c4922104cb5917067aed",
+      "QA Group 4/QA Image 4.png": "a736fb6fdaa3e034fd730ac056cc42b11da290b89ab6c4922104cb5917067aed",
+      "QA Group 4/QA Image 5.png": "a736fb6fdaa3e034fd730ac056cc42b11da290b89ab6c4922104cb5917067aed",
+      "QA Group 4/QA Image 6.png": "a736fb6fdaa3e034fd730ac056cc42b11da290b89ab6c4922104cb5917067aed",
+      "QA Group 4/QA Image 7.png": "a736fb6fdaa3e034fd730ac056cc42b11da290b89ab6c4922104cb5917067aed",
+      "QA Group 5/QA Image 1.png": "6ac6483754d063d631f5206bf06216ede2196c4c69920601346b4ebcb4b8065f",
+      "QA Group 5/QA Image 2.png": "6ac6483754d063d631f5206bf06216ede2196c4c69920601346b4ebcb4b8065f",
+      "QA Group 5/QA Image 3.png": "6ac6483754d063d631f5206bf06216ede2196c4c69920601346b4ebcb4b8065f",
+      "QA Group 5/QA Image 4.png": "6ac6483754d063d631f5206bf06216ede2196c4c69920601346b4ebcb4b8065f",
+      "QA Group 5/QA Image 5.png": "6ac6483754d063d631f5206bf06216ede2196c4c69920601346b4ebcb4b8065f",
+      "QA Group 5/QA Image 6.png": "6ac6483754d063d631f5206bf06216ede2196c4c69920601346b4ebcb4b8065f",
+      "QA Group 5/QA Image 7.png": "6ac6483754d063d631f5206bf06216ede2196c4c69920601346b4ebcb4b8065f",
+      "QA Group 6/QA Image 1.png": "ba2946b24d56442ca74e976e3a192b160c5f04805554799444d74ea6569ad1f2",
+      "QA Group 6/QA Image 2.png": "ba2946b24d56442ca74e976e3a192b160c5f04805554799444d74ea6569ad1f2",
+      "QA Group 6/QA Image 3.png": "ba2946b24d56442ca74e976e3a192b160c5f04805554799444d74ea6569ad1f2",
+      "QA Group 6/QA Image 4.png": "ba2946b24d56442ca74e976e3a192b160c5f04805554799444d74ea6569ad1f2",
+      "QA Group 6/QA Image 5.png": "ba2946b24d56442ca74e976e3a192b160c5f04805554799444d74ea6569ad1f2",
+      "QA Group 6/QA Image 6.png": "ba2946b24d56442ca74e976e3a192b160c5f04805554799444d74ea6569ad1f2",
+      "QA Group 6/QA Image 7.png": "ba2946b24d56442ca74e976e3a192b160c5f04805554799444d74ea6569ad1f2",
+      "QA Group 7/QA Image 1.png": "7017322b49b9fb93f4b13a646c18854a948685e820e3f78cca5ad13de1a6e5ff",
+      "QA Group 7/QA Image 2.png": "7017322b49b9fb93f4b13a646c18854a948685e820e3f78cca5ad13de1a6e5ff",
+      "QA Group 7/QA Image 3.png": "7017322b49b9fb93f4b13a646c18854a948685e820e3f78cca5ad13de1a6e5ff",
+      "QA Group 7/QA Image 4.png": "7017322b49b9fb93f4b13a646c18854a948685e820e3f78cca5ad13de1a6e5ff",
+      "QA Group 7/QA Image 5.png": "7017322b49b9fb93f4b13a646c18854a948685e820e3f78cca5ad13de1a6e5ff",
+      "QA Group 7/QA Image 6.png": "7017322b49b9fb93f4b13a646c18854a948685e820e3f78cca5ad13de1a6e5ff",
+      "QA Group 7/QA Image 7.png": "7017322b49b9fb93f4b13a646c18854a948685e820e3f78cca5ad13de1a6e5ff"
+    },
+    "control_sha256": "8b01609f856cfd44ee007b90a850ae1a6c7b973055477376bb4a6124a200fd4e",
+    "status": "passed",
+    "exit_code": 0
+  },
+  "windows_handle_deltas_from_warmup": {
+    "v79": {
+      "after-group-7": 41,
+      "idle_5s": 36,
+      "idle_35s": 21
+    },
+    "v80": {
+      "after-group-7": -20,
+      "idle_5s": -15,
+      "idle_35s": -35
+    }
+  },
+  "limits": "The app resource samples include Windows and Qt background activity. They are complementary to the controlled weak-reference regression tests. The packaged comparison used local images only. The online thumbnail variant used controlled media responses in the shared source test; no live provider was opened. The release candidate is unpacked due to host free-space constraints."
+}
