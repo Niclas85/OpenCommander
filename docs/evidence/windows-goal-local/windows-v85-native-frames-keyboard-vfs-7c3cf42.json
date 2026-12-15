@@ -1,0 +1,179 @@
+{
+  "product_commit": "7c3cf42",
+  "package_zip_sha256": "5fb161a618aba35a046b6a505f7bd643c696b7aedfb81144cff92e29fe1882b5",
+  "native_window_frames": {
+    "passed": 6,
+    "junit_local": "build/qa-v85-drive-renewal/21680cc900/native-window-frames.xml",
+    "junit_sha256": "935b4f5b022cce57c5208f702f666d351dd3dc08d17892a583c3a606d026fa21",
+    "duration_seconds": 11.797,
+    "scope": "Source Qt under the native Windows plugin on a private unswitched desktop. Simulated changes of available fitting area and process Qt scale factors 1, 1.5, and 2."
+  },
+  "windows_vfs_runtime_upgrade": {
+    "passed": 1,
+    "junit_local": "build/qa-v85-drive-renewal/vfs-compat/v85-vfs.xml",
+    "junit_sha256": "9bb3550348fe607add0e5cc7a0ab61c90937653424dd952ca905f27085588e3f",
+    "duration_seconds": 6.271,
+    "scope": "Real WinFsp with a local temporary alias and private write-back cache, no cloud account.",
+    "before": {
+      "version": "1.75.1",
+      "sha256": "033eee51c9ad47c2de2624b6674d355274bcd6cf0027a5f85db4437ba24ae81c"
+    },
+    "after": {
+      "version": "1.75.2",
+      "sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4"
+    }
+  },
+  "native_packaged_keyboard": [
+    {
+      "build": "Windows v85",
+      "commit": "7c3cf42",
+      "exe_sha256": "983518ae8e2a8c3969d2826c2167752b68c642e02f1aa87cce580be26873a110",
+      "manifest_sha256": "1232b8cdc9b6b5d4947d7b25df07b7ce3d4ba8db4e1726455f66fc509ab232c4",
+      "method": "native Windows GUI on an unswitched private desktop, German, dark, 150 percent Qt scale",
+      "input_sha256": {
+        "Control.bin": "53f879960d7142fd7c018c801fed42ddc6621c47f70a7851165de4cac259dc77",
+        "QA Alpha.txt": "8f3c01d139f445eeff5ff0598fb3b1ff5426266fb0171621995fb991309d6791",
+        "QA Zweite.txt": "3323a38fff5196ebb535bcd4d82bd704f96bb3eab54c54a072f7676b2bcbeca3"
+      },
+      "main_rect_pixels": [
+        0,
+        0,
+        1100,
+        720
+      ],
+      "filter_hint_before_scroll": [
+        {
+          "Name": "2 von 3 Einträgen · Filter aktiv",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true,
+          "Left": 268.0,
+          "Top": 592.0,
+          "Width": 112.0,
+          "Height": 63.0,
+          "Text": null,
+          "Selected": null
+        }
+      ],
+      "initial_top_pixels": [
+        712.0,
+        790.0
+      ],
+      "first_selected": "QA Alpha.txt",
+      "before_hide_second": 616.0,
+      "focus_fixture": "The first file is clicked after partial scroll; the next file remains below the viewport.",
+      "second_before_key": 616.0,
+      "second_after_key": {
+        "Name": "QA Zweite.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 268.0,
+        "Top": 532.0,
+        "Width": 240.0,
+        "Height": 78.0,
+        "Text": null,
+        "Selected": true
+      },
+      "filter_hint_after_scroll": [
+        {
+          "Name": "2 von 3 Einträgen · Filter aktiv",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true,
+          "Left": 268.0,
+          "Top": 394.0,
+          "Width": 112.0,
+          "Height": 63.0,
+          "Text": null,
+          "Selected": null
+        }
+      ],
+      "screenshot": {
+        "name": "keyboard-revealed-file.png",
+        "sha256": "def59dff14cdc75064b3f248ed2f98c20f0fa02eff13ee79f7c3c9b2530c7dba",
+        "width": 1100,
+        "height": 720,
+        "local_path": "build/qa-v85-drive-renewal/6820c8be48/keyboard-revealed-file.png"
+      },
+      "status": "passed",
+      "app_exit_code": 0
+    },
+    {
+      "build": "Windows v85",
+      "commit": "7c3cf42",
+      "exe_sha256": "983518ae8e2a8c3969d2826c2167752b68c642e02f1aa87cce580be26873a110",
+      "manifest_sha256": "1232b8cdc9b6b5d4947d7b25df07b7ce3d4ba8db4e1726455f66fc509ab232c4",
+      "method": "native Windows GUI on an unswitched private desktop, English, light, 100 percent Qt scale",
+      "input_sha256": {
+        "Control.bin": "53f879960d7142fd7c018c801fed42ddc6621c47f70a7851165de4cac259dc77",
+        "QA Alpha.txt": "8f3c01d139f445eeff5ff0598fb3b1ff5426266fb0171621995fb991309d6791",
+        "QA Zweite.txt": "3323a38fff5196ebb535bcd4d82bd704f96bb3eab54c54a072f7676b2bcbeca3"
+      },
+      "main_rect_pixels": [
+        0,
+        0,
+        790,
+        480
+      ],
+      "filter_hint_before_scroll": [
+        {
+          "Name": "2 of 3 entries · Filter active",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true,
+          "Left": 207.0,
+          "Top": 399.0,
+          "Width": 91.0,
+          "Height": 30.0,
+          "Text": null,
+          "Selected": null
+        }
+      ],
+      "initial_top_pixels": [
+        466.0,
+        518.0
+      ],
+      "first_selected": "QA Alpha.txt",
+      "before_hide_second": 396.0,
+      "focus_fixture": "The first file is clicked after partial scroll; the next file remains partially clipped.",
+      "second_before_key": 396.0,
+      "second_after_key": {
+        "Name": "QA Zweite.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 207.0,
+        "Top": 352.0,
+        "Width": 160.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": true
+      },
+      "filter_hint_after_scroll": [
+        {
+          "Name": "2 of 3 entries · Filter active",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true,
+          "Left": 207.0,
+          "Top": 273.0,
+          "Width": 91.0,
+          "Height": 30.0,
+          "Text": null,
+          "Selected": null
+        }
+      ],
+      "screenshot": {
+        "name": "keyboard-revealed-file.png",
+        "sha256": "0eddda5f6faddf219a84db3e594ed111f938a298ff35aa2cef2677d1ec832e65",
+        "width": 790,
+        "height": 480,
+        "local_path": "build/qa-v85-drive-renewal/f060613c96/keyboard-revealed-file.png"
+      },
+      "status": "passed",
+      "app_exit_code": 0
+    }
+  ],
+  "not_covered": "Physical display/monitor or system-wide DPI change. Full v85 Windows run is recorded separately once the existing run ends."
+}
