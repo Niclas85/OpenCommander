@@ -2192,3 +2192,5 @@ Die 158 Fälle der Windows-Grundliste stehen bei 129 bestanden und 29 teilbelegt
 | START-09, REC-03, REC-06 bis REC-11, SAFE-06 | Separate Windows-Test-VM für gezielte Ausfälle und D2. Die erneute Hostprüfung fand zwei Ubuntu-WSL-Instanzen, aber keinen verwendbaren Windows-Gast. |
 | PLACE-05, PLACE-06, DEVICE-01 bis DEVICE-06 | Gesundes, entbehrliches Wechselmedium für physisches Entfernen und Wiederanschliessen. Je nach Fall sind ein zweites Medium am selben Laufwerksbuchstaben oder ein nativ schreibgeschütztes NTFS-Testvolume erforderlich. |
 | AUTH-01, AUTH-04 bis AUTH-06, AUTH-09, CLOUD-05, CLOUD-09, MEDIA-09 | Dedizierte Anbieterkonten für Live-Anmeldung, mehrere OneDrive-Laufwerke, Apple-Zwei-Faktor- und Fehlerzustände, zweite Google-OAuth-Registrierung, Widerruf und Freigaberichtlinie sowie Dropbox- und iCloud-Videodateien knapp über 2 GiB. |
+
+Die nachfolgende Inventur erfasste zwei angeschlossene SanDisk-Sticks. Windows meldete bei D: (FAT32) und E: (exFAT) jeweils `Warning / Full Repair Needed`. Die Prüfung las nur das Laufwerksinventar. Beide Sticks blieben eingesteckt. C: hatte 32,4 GiB frei. Für SAFE-06 fehlt der separate Windows-Gast.
