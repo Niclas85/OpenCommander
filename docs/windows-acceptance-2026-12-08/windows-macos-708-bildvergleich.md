@@ -36,6 +36,8 @@ Windows 97ed200 unterscheidet beim lokalen Schreiben zwischen der Phase «Schrei
 
 REG-XP-064 ist in der entpackten Windows-App nachgeprüft. Auf einer isolierten vollen SMB-Testfreigabe meldete ein unabhängiger Windows-Schreibversuch ENOSPC. In 97ed200 hinterliess der Abschlussbericht 0 Byte und das Testfenster blieb offen. In 5123e71 meldeten beide Varianten den Berichtsschreibfehler, schlossen das Fenster regulär und endeten mit Exitcode 1. Der vorhandene Bericht blieb bytegleich, bei einem neuen Bericht blieb kein unvollständiges Ziel. Der lokale Kontrolllauf und der Lauf nach Freigabe des Platzes endeten mit gültigem JSON und Exitcode 0. [Testbeleg](../evidence/windows-goal-local/reg-xp-064-windows-full-smoke-report-5123e71.json) · [Windows-x64-ZIP](../../build/qa-device05-windows-raw-image-d05a59e/fixed-package-v15/artifacts/OpenCommander-windows-x64.zip) · [ZIP-SHA-256](../../build/qa-device05-windows-raw-image-d05a59e/fixed-package-v15/artifacts/SHA256SUMS)
 
+Realtest bei Platzmangel in Windows-Build 3dd30fe. Auf einer eigenen SMB-Freigabe stoppte die Windows-EXE bei 4 MiB bestätigtem Zwischenstand. Die Karte nannte auf Englisch im hellen Design und Deutsch im dunklen Design bei 150 Prozent den Platzmangel und die Fortsetzung. Nach Neustart blieben Auftrags-ID, Zwischenstand und SHA-256 erhalten. Mit freiem Speicher lief derselbe Auftrag fertig. Rückgängig entfernte die Kopie. Quelle und Kontroll-Datei blieben unverändert. Der separate exFAT-Nachtest bleibt offen. [Prüfprotokoll](../evidence/windows-goal-local/reg-fs-02-windows-full-copy-restart-3dd30fe.json) · [Windows-x64-ZIP](../../build/qa-device05-windows-raw-image-d05a59e/fixed-package-v17/artifacts/OpenCommander-windows-x64.zip) · [ZIP-SHA-256](../../build/qa-device05-windows-raw-image-d05a59e/fixed-package-v17/artifacts/SHA256SUMS)
+
 ## Abnahme und offene Varianten
 
 Die Fallmatrix hat 158 Zeilen. Sie dokumentiert die jeweils geprüften Windows-Pakete. 128 Fälle sind bestanden und 30 teilweise belegt. Der zuvor fehlgeschlagene FTP-Rückgängig-Nachtest ist mit der Korrektur nachgeprüft. Die zusätzlich betroffenen Varianten aus Build 708 und ihre aktuellen Nachweise werden getrennt erfasst.
@@ -43,7 +45,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert die jeweils geprüften Windows-P
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 128 | 0 | 0 | 30 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 205 | 0 | 7 | 59 | 27 | 2 |
+| 300 historische Mac-Regressionen unter Windows | 205 | 0 | 7 | 60 | 26 | 2 |
 | 14 Build-708-Varianten | 8 | 0 | 1 | 5 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
