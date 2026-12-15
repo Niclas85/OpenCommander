@@ -1,0 +1,49 @@
+{
+  "cases": [
+    "REG-NAS-01",
+    "REC-08"
+  ],
+  "status": "partial",
+  "source_commit": "e5752d8",
+  "package": "OpenCommander Windows 0.3.25rc13 x64, v26",
+  "exe_sha256": "6e3faaf21dd506644d14bf45c26b7f1bcafb94ea6a360b7c6619ee22b181591b",
+  "method": "F5 and Undo in the packaged Windows app, two 16 MiB copies, native signed Windows SMB and an isolated Samba share. The TCP listener stopped during each transfer. The same share was reconnected before reopening the app.",
+  "smb_to_ntfs": {
+    "wire_bytes_before_cut": 5248415,
+    "interrupted_job": {
+      "id": "ed1916b28d4a443a8eb98371e9af7d7e",
+      "status": "blocked",
+      "error": "[Errno 2] No such file or directory"
+    },
+    "private_checkpoint_preserved": true,
+    "resumed_same_job": "ed1916b28d4a443a8eb98371e9af7d7e",
+    "target_sha256": "51f90086a4e3d384fc81634a1d3d76202b1dc6d6a4d9af49cc8181d14acdb509",
+    "persistent_copy_entries": 1,
+    "undo_removed_public_copy": true,
+    "private_recovery_sha256": "51f90086a4e3d384fc81634a1d3d76202b1dc6d6a4d9af49cc8181d14acdb509"
+  },
+  "ntfs_to_smb": {
+    "wire_bytes_before_cut": 5254008,
+    "interrupted_job": "021019bc82a945848a132bbaa5b4a058",
+    "interrupted_error": "[Errno 9] Bad file descriptor",
+    "private_checkpoint_bytes": 4194304,
+    "private_checkpoint_sha256": "9c90331c926d3d161ca8cc63ea6cc147f4382699eedb982a133cc46003b45ed5",
+    "first_resume_published_before_readback": true,
+    "first_resume_readback_error": "[WinError 2] Das System kann die angegebene Datei nicht finden",
+    "resumed_same_job": "021019bc82a945848a132bbaa5b4a058",
+    "target_sha256_after_additional_resume": "51f90086a4e3d384fc81634a1d3d76202b1dc6d6a4d9af49cc8181d14acdb509",
+    "persistent_copy_entries": 1,
+    "undo_removed_public_copy_in_new_process": true,
+    "private_recovery_sha256": "51f90086a4e3d384fc81634a1d3d76202b1dc6d6a4d9af49cc8181d14acdb509"
+  },
+  "control_files_sha256": {
+    "QA-local-control.txt": "4a21daf3cf8ac17b0c877154544fbc2f6a3afe8e92d2a3fe2e870856b4006ad0",
+    "QA-network-control.txt": "4a21daf3cf8ac17b0c877154544fbc2f6a3afe8e92d2a3fe2e870856b4006ad0"
+  },
+  "sources_unchanged": true,
+  "own_windows_closed_mapping_removed_and_fixture_ports_closed": true,
+  "remaining": {
+    "REC-08": "D2 in a separate Windows VM, Resume while still offline before reconnecting.",
+    "REG-NAS-01": "Replace and offline cancel variants. Investigate the transient first readback error and generic Windows errors."
+  }
+}
