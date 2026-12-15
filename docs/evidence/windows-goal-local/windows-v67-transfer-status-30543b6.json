@@ -1,0 +1,85 @@
+{
+  "issue": "WIN-20261215-21",
+  "product_commit": "30543b6",
+  "scope": "Unmodified native Windows EXE with isolated profiles seeded to represent interrupted verification. Both resumed through the normal UI and undid a native NTFS copy. Published-target receipt reuse was separately exercised in v66.",
+  "baseline": "One focused component test reproduced the duplicated stopped state. The v66 native reproduction is in windows-v66-native-history-lock-resume-77f740d.json.",
+  "targeted_tests_passed": 10,
+  "archive_entries": 749,
+  "only_changed_frozen_module": "opencommander.transfers_ui",
+  "package": {
+    "case": "REG-XP-042",
+    "related_windows_cases": [
+      "START-01",
+      "DEVICE-06"
+    ],
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v67",
+    "execution": "Unmodified unpacked Windows OpenCommander.exe, native Windows runtime, Qt offscreen without foreground input. Private application profiles in the active Windows account.",
+    "result": "Windows-Hostvariante bestanden. Der Start im getrennten Windows-Testgast bleibt offen.",
+    "expected": "Kaltstart mit frischem Profil aus dem entpackten Paket. App rendert und beendet sich regulär.",
+    "actual": "Der EXE-Aufruf endete mit Code 0 und gab die Profil-Sperre zurück. Der echte GUI-Kopierpfad, JPEG, Medienabruf und Windows-TLS waren erfolgreich.",
+    "untested": [
+      "separate Windows test account and Windows guest",
+      "shell integration and platform signing"
+    ],
+    "zip_sha256": "db07a8a0eaee112eb9cec037ce5c7e2ed467cfcf8fa907e42d140627dc254e50",
+    "exe_sha256": "1252d1a7726dcdb5612400c59b403f27e07a8fe676c63b86224c613a14b67b68",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 3.312,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "snapshots": [],
+    "untouched_input_sha256": {
+      "QA source.txt": "ac5a0ca3f42d9b71203863d3af3eb681a8ac4d23b761ca46d82fd806fa57338e",
+      "QA target.txt": "2d0d2de509d71e705848c9bcb3d312f0f06af640be88137e0996c9f7ed1864a0"
+    }
+  },
+  "variants": [
+    {
+      "build": "30543b6 (v67)",
+      "language": "de",
+      "exe_sha256": "1252d1a7726dcdb5612400c59b403f27e07a8fe676c63b86224c613a14b67b68",
+      "zip_sha256": "db07a8a0eaee112eb9cec037ce5c7e2ed467cfcf8fa907e42d140627dc254e50",
+      "source_sha256": "df5585d849bb92de210f73f868766bf36bc2db45752335ce15955519cb368d5e",
+      "control_sha256": "95d7ebd80ac4e7c6c01b8e4df678b4b9802caa744b6ec66313440062f1d3c049",
+      "screenshots": [
+        {
+          "name": "windows-v67-transfer-status-30543b6-de.png",
+          "sha256": "c01f9fe807fa14db23b6546575c84a019693fe599307534dd345717091c29589",
+          "original_sha256": "c9815e60c5ab58ac68e770d320afe4b9caf6f583ec59d5a3030a28bc8c366e43"
+        }
+      ],
+      "blocked_title": "Kopieren · Alpha.txt · Angehalten – Fehler · Details öffnen 99%",
+      "completed_title": "Kopieren · Alpha.txt · Abgeschlossen · 100% · 45 B / 45 B",
+      "resume_and_undo_passed": true,
+      "result": "passed",
+      "owned_app_closed": true
+    },
+    {
+      "build": "30543b6 (v67)",
+      "language": "en",
+      "exe_sha256": "1252d1a7726dcdb5612400c59b403f27e07a8fe676c63b86224c613a14b67b68",
+      "zip_sha256": "db07a8a0eaee112eb9cec037ce5c7e2ed467cfcf8fa907e42d140627dc254e50",
+      "source_sha256": "df5585d849bb92de210f73f868766bf36bc2db45752335ce15955519cb368d5e",
+      "control_sha256": "95d7ebd80ac4e7c6c01b8e4df678b4b9802caa744b6ec66313440062f1d3c049",
+      "screenshots": [
+        {
+          "name": "windows-v67-transfer-status-30543b6-en.png",
+          "sha256": "2eec60cd1859e70a6d856b5098b8e6c0545ff6ac4a9b22665ff77305774ec8e4",
+          "original_sha256": "49404b911d27e96157bb5141dd890c2c8b8eb198b0b0e756ef529626fb142f86"
+        }
+      ],
+      "blocked_title": "Copy · Alpha.txt · Stopped – error · open details 99%",
+      "completed_title": "Copy · Alpha.txt · Completed · 100% · 45 B / 45 B",
+      "resume_and_undo_passed": true,
+      "result": "passed",
+      "owned_app_closed": true
+    }
+  ]
+}
