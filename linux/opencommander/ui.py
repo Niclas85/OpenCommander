@@ -575,7 +575,8 @@ class RemoteFolderModel(QStandardItemModel):
             icon = provider_icon(profile['kind'])
         else:
             from .provider_mounts import mount_namespace_path
-            label = mount_namespace_path(root).drive
+            mount = mount_namespace_path(root)
+            label = mount.name or mount.drive
             icon = pane.style().standardIcon(QStyle.SP_DriveNetIcon)
         self.appendRow(self.folder(root, label, icon))
 
@@ -1016,13 +1017,15 @@ class Pane(QFrame):
         profile = root = None
         if os.name == 'nt' and self.remote and not self.archive:
             from .external_cloud import KINDS, profile_at_path, root_for
-            from .provider_mounts import mount_namespace_path
+            from .provider_mounts import mount_namespace_path, mounted_provider_roots, rclone_mount
             from .server_connections import SERVER_KINDS
             from .windows_native import lexical_remote_location
             location = profile_at_path(self.main, self.directory, KINDS.union(SERVER_KINDS))
             if location is not None:
                 profile = location[0]
                 root = root_for(self.main, profile)
+            elif (mount := rclone_mount(self.directory)) and mount[0] in mounted_provider_roots():
+                root = mount[0]
             else:
                 # Keep the UNC alias or drive letter. Never resolve a network path in Qt.
                 anchor = Path(self.directory.anchor)
@@ -2001,6 +2004,14 @@ class MainWindow(QMainWindow):
             device = next((row for row in self.integration_locations if row.get('path') and
                            (p.directory == Path(row['path']) or Path(row['path']) in p.directory.parents)), None)
             name = location[0]['name'] if location else device['name'] if device else ''
+            if os.name == 'nt' and not location:
+                from .provider_mounts import mount_namespace_path, mounted_provider_roots, rclone_mount
+                mount = rclone_mount(p.directory)
+                if mount and mount[0] in mounted_provider_roots():
+                    root = mount[0]
+                    device = next((row for row in self.integration_locations if row.get('path')
+                                   and mount_namespace_path(row['path']) == root), None)
+                    name = device['name'] if device else root.name or root.drive
             place = '  ·  ' + name if name else ''
             p.title.setText(self.tr_key('left' if p.number == 1 else 'right') + place + active)
             p.title.setToolTip(p.title.text())
@@ -3669,7 +3680,10 @@ class MainWindow(QMainWindow):
                         watched = pane.watcher.directories()
                         if watched:
                             pane.watcher.removePaths(watched)
+                        if self.active:
+                            self.activate(self.active)
                     if newly_managed or (external_changed and pane.remote and not pane.archive):
+                        pane.prepare_remote_tree()
                         pane.refresh()
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.pool.start(task)

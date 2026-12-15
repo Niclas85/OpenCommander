@@ -6332,6 +6332,37 @@ def test_windows_network_tree_preserves_alias_and_ignores_stale_branch(
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='Windows server folder tree')
+def test_external_folder_mount_uses_its_own_pane_heading_and_tree(window_without_integration_scan, app, monkeypatch):
+    from opencommander import provider_mounts, ui
+
+    window = window_without_integration_scan
+    left, right = window.panes
+    local = left.directory
+    root = local / 'QA WebDAV'
+    child = root / 'Documents'
+    child.mkdir(parents=True)
+    (child / 'QA.txt').write_text('independent test file', encoding='utf-8')
+    window.integration_locations = [{'path': local.anchor, 'name': 'Local system drive', 'kind': 'Disk'}]
+    monkeypatch.setattr(provider_mounts, '_roots', set())
+    provider_mounts.register(root)
+    monkeypatch.setattr(ui, 'remote_location', provider_mounts.managed)
+
+    left.navigate(root)
+    wait(app, lambda: any(entry.name == child.name for entry in left.model.entries))
+    assert 'QA WebDAV' in left.title.text()
+    assert 'Local system drive' not in left.title.text()
+    assert 'Local system drive' in right.title.text()
+    remote_tree = left.remote_tree
+    assert remote_tree.root == root and remote_tree.item(0).text() == root.name
+    assert child in remote_tree.folders
+    left.navigate(child)
+    wait(app, lambda: left.folder_tree_path(left.tree.currentIndex()) == child)
+    assert 'QA WebDAV' in left.title.text()
+    left.navigate(local)
+    assert left.tree.model() is left.tree_model and 'Local system drive' in left.title.text()
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows server folder tree')
 @pytest.mark.parametrize('kind', ['webdav', 'sftp', 'ftp', 'ftps'])
 def test_windows_server_folder_tree_follows_file_pane(window_without_integration_scan, app, monkeypatch, kind):
     from threading import Event, get_ident
