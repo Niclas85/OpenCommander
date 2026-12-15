@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.809" timestamp="2026-12-15T11:40:04.269538+01:00" hostname="MINIPC-3D9PL"><testcase classname="linux.tests.test_resumable_copy" name="test_manual_pause_is_saved_if_source_read_fails_while_pausing" time="0.117"><failure message="OSError: [Errno 5] Online source stopped responding">fixture = (&lt;opencommander.operations.FileEngine object at 0x000002A4B0DA1A90&gt;, WindowsPath('C:/Users/nikki/AppData/Local/Temp/py...), WindowsPath('C:/Users/nikki/AppData/Local/Temp/pytest-of-nikki/pytest-1717/test_manual_pause_is_saved_if_0/target'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000002A4B0DDEC30&gt;
+
+    def test_manual_pause_is_saved_if_source_read_fails_while_pausing(fixture, monkeypatch):
+        from opencommander import resumable_copy
+
+        engine, source, target = fixture
+        file = source / 'copy.bin'
+        first_block = b'a' * 1024**2
+        file.write_bytes(first_block + b'b' * 1024**2)
+        job = engine.transfers.create([file], target, 'keep')
+        original = resumable_copy.read_source_chunk
+
+        def read(stream, size, path):
+            if stream.tell():
+                engine.manual_pause = True
+                engine.pause.set()
+                engine.cancel.set()
+                raise OSError(errno.EIO, 'Online source stopped responding')
+            return original(stream, size, path)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(resumable_copy, 'read_source_chunk', read)
+            with pytest.raises(Cancelled):
+&gt;               run(engine, job)
+
+linux\tests\test_resumable_copy.py:601:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+linux\tests\test_resumable_copy.py:22: in run
+    return engine.transfer(job['sources'], job['directory'], False, job['conflict'], job['id'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+linux\opencommander\operations.py:1165: in transfer
+    return transfer(self, job_id)
+           ^^^^^^^^^^^^^^^^^^^^^^
+linux\opencommander\resumable_copy.py:2651: in transfer
+    engine.copy_file(source, stage / 'payload')
+linux\opencommander\operations.py:1043: in copy_file
+    return copy_file(self, source, target)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+linux\opencommander\resumable_copy.py:943: in copy_file
+    return _copy_file(engine, source, target)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+linux\opencommander\resumable_copy.py:1193: in _copy_file
+    write_rest(engine, inp, fd, source, target, digest, read_path=read_path)
+linux\opencommander\resumable_copy.py:1278: in write_rest
+    block = read_source_chunk(inp, 1024 * 1024, read_path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+stream = &lt;_io.BufferedReader name=11&gt;, size = 1048576
+path = WindowsPath('//?/C:/Users/nikki/AppData/Local/Temp/pytest-of-nikki/pytest-1717/test_manual_pause_is_saved_if_0/source/copy.bin')
+
+    def read(stream, size, path):
+        if stream.tell():
+            engine.manual_pause = True
+            engine.pause.set()
+            engine.cancel.set()
+&gt;           raise OSError(errno.EIO, 'Online source stopped responding')
+E           OSError: [Errno 5] Online source stopped responding
+
+linux\tests\test_resumable_copy.py:595: OSError</failure></testcase></testsuite></testsuites>

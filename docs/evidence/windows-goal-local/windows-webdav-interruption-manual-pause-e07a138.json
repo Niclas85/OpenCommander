@@ -1,0 +1,622 @@
+{
+  "cases": [
+    "CLOUD-04",
+    "REC-08",
+    "JOB-05"
+  ],
+  "method": "Unmodified Windows executables on a private Win32 desktop, native UI Automation on owned windows, real WinFsp and bundled rclone, private HTTP/WebDAV server on loopback. The fixture first closed the data socket and temporarily rejected retries. After reconnection, a held data read let the manual pause race with the read failure.",
+  "reference_v59_network_reconnect_without_manual_pause": {
+    "case": "CLOUD-04 / REC-08",
+    "package": "Windows v59 f40fbf2",
+    "zip_sha256": "0f2b101c08335989c0abb0d921241bb598807c72c29745b55a33f89e6a81d956",
+    "exe_sha256": "09e3ef96c2722caf8909a9046dcfb0579d79b33cc5aaf656dcc1e7349004f2e2",
+    "scope": "Original portable Windows EXE. Real WinFsp mount using packaged rclone and an isolated local WebDAV server. Fixture bytes only.",
+    "transfer_id": "0437dc53135b49ac8b64a4f57c3a26f0",
+    "before_restart_resume_control": [
+      {
+        "Name": "Resume",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 1046.0,
+        "Top": 698.0,
+        "Width": 65.0,
+        "Height": 30.0,
+        "Text": null
+      }
+    ],
+    "interruption": {
+      "status": "blocked",
+      "error": "[Errno 22] Lesen vom Online-Laufwerk fehlgeschlagen. Verbindung und Datei prüfen, dann Fortsetzen wählen. / Reading from the online drive failed. Check the connection and file, then choose Resume.: 'C:\\\\Users\\\\nikki\\\\IdeaProjects\\\\OpenCommander-windows-acceptance-20261114\\\\build\\\\qa-v55-native-queue\\\\78a69c2174\\\\QA WebDAV Source\\\\QA interrupted copy.bin'",
+      "progress": {
+        "phase": "copying",
+        "name": "QA interrupted copy.bin",
+        "bytes_done": 2097152,
+        "bytes_resumed": 0,
+        "files_resumed": 0,
+        "has_directories": false,
+        "provider_directory": false,
+        "bytes_total": 8388608,
+        "files_total": 1,
+        "files_done": 0,
+        "verify_bytes_checked": 0,
+        "verify_files_checked": 0,
+        "resume_files_total": 0,
+        "resume_files_checked": 0,
+        "resume_bytes_total": 0,
+        "resume_bytes_checked": 0
+      },
+      "bytes_in_staging": 2097152,
+      "staging_sha256": "20cd77f37fda88c96bd2281f45ee31a64ce4f42ccbcb9c161d4fceec3dd6a53d"
+    },
+    "reopened_resume_control": [
+      {
+        "Name": "Resume",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 1046.0,
+        "Top": 698.0,
+        "Width": 65.0,
+        "Height": 30.0,
+        "Text": null
+      }
+    ],
+    "undo": {
+      "Name": "Undo",
+      "Action": "invoke"
+    },
+    "result": "passed",
+    "copy_sha256": "f3358a6d561585e5cb43d7e257ca38b91dd1d45c90a66f32e22691754c7c9e9c",
+    "destination_control_sha256": "cfbc018d6c408d086d4af65d7d603a6cffdf039dd13b6621f006cb58165f5500",
+    "receipt_before_undo": {
+      "id": "b2b254b95fcd40389f82a67dcf5f4da9",
+      "label": "copy",
+      "time": 1797330967.728214,
+      "records": [
+        {
+          "source": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v55-native-queue\\78a69c2174\\QA WebDAV Source\\QA interrupted copy.bin",
+          "destination": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v55-native-queue\\78a69c2174\\QA NTFS Target\\QA interrupted copy.bin",
+          "kind": "copy",
+          "backup": null,
+          "snapshot": "90cfe208b3614dc95c6e59256be67f6e3dc307794ff3b14bf4db57f0db316f75",
+          "reverted": false
+        }
+      ],
+      "transfer_errors": [
+        {
+          "time": 1797330960.335081,
+          "message": "[Errno 22] Lesen vom Online-Laufwerk fehlgeschlagen. Verbindung und Datei prüfen, dann Fortsetzen wählen. / Reading from the online drive failed. Check the connection and file, then choose Resume.: 'C:\\\\Users\\\\nikki\\\\IdeaProjects\\\\OpenCommander-windows-acceptance-20261114\\\\build\\\\qa-v55-native-queue\\\\78a69c2174\\\\QA WebDAV Source\\\\QA interrupted copy.bin'"
+        }
+      ],
+      "transfer_id": "0437dc53135b49ac8b64a4f57c3a26f0"
+    },
+    "server_events": [
+      {
+        "start": 0,
+        "end": 8388607,
+        "phase": "cut_connection",
+        "actual_disconnect_after_bytes": 2097152
+      },
+      {
+        "start": 8323072,
+        "end": 8388607,
+        "phase": "queued_before_cut"
+      },
+      {
+        "start": 8323072,
+        "end": 8388607,
+        "phase": "queued_before_cut"
+      },
+      {
+        "start": 8323072,
+        "end": 8388607,
+        "phase": "queued_before_cut"
+      },
+      {
+        "start": 0,
+        "end": 8388607,
+        "phase": "cut_connection",
+        "actual_disconnect_after_bytes": 2097152
+      },
+      {
+        "start": 2097152,
+        "end": 8388607,
+        "phase": "offline_rejected"
+      },
+      {
+        "start": 0,
+        "end": 8388607,
+        "phase": "restored"
+      },
+      {
+        "start": 8323072,
+        "end": 8388607,
+        "phase": "restored"
+      },
+      {
+        "start": 0,
+        "end": 8388607,
+        "phase": "restored"
+      },
+      {
+        "start": 0,
+        "end": 8388607,
+        "phase": "restored"
+      }
+    ],
+    "original_task_resumed_after_app_restart": true,
+    "own_app_closed": true,
+    "own_mount_closed": true
+  },
+  "baseline_v59_manual_pause_during_read_error": {
+    "case": "CLOUD-04 / REC-08",
+    "package": "Windows v59 f40fbf2",
+    "zip_sha256": "0f2b101c08335989c0abb0d921241bb598807c72c29745b55a33f89e6a81d956",
+    "exe_sha256": "09e3ef96c2722caf8909a9046dcfb0579d79b33cc5aaf656dcc1e7349004f2e2",
+    "scope": "Original portable Windows EXE. Real WinFsp mount using packaged rclone and an isolated local WebDAV server. Fixture bytes only.",
+    "transfer_id": "fde1700b704c4db08c11ffc6bcb121d6",
+    "before_restart_resume_control": [
+      {
+        "Name": "Resume",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 1046.0,
+        "Top": 698.0,
+        "Width": 65.0,
+        "Height": 30.0,
+        "Text": null
+      }
+    ],
+    "interruption": {
+      "status": "blocked",
+      "error": "[Errno 22] Lesen vom Online-Laufwerk fehlgeschlagen. Verbindung und Datei prüfen, dann Fortsetzen wählen. / Reading from the online drive failed. Check the connection and file, then choose Resume.: 'C:\\\\Users\\\\nikki\\\\IdeaProjects\\\\OpenCommander-windows-acceptance-20261114\\\\build\\\\qa-v55-native-queue\\\\5cde1d6c69\\\\QA WebDAV Source\\\\QA interrupted copy.bin'",
+      "progress": {
+        "phase": "copying",
+        "name": "QA interrupted copy.bin",
+        "bytes_done": 2097152,
+        "bytes_resumed": 0,
+        "files_resumed": 0,
+        "has_directories": false,
+        "provider_directory": false,
+        "bytes_total": 8388608,
+        "files_total": 1,
+        "files_done": 0,
+        "verify_bytes_checked": 0,
+        "verify_files_checked": 0,
+        "resume_files_total": 0,
+        "resume_files_checked": 0,
+        "resume_bytes_total": 0,
+        "resume_bytes_checked": 0
+      },
+      "bytes_in_staging": 2097152,
+      "staging_sha256": "20cd77f37fda88c96bd2281f45ee31a64ce4f42ccbcb9c161d4fceec3dd6a53d"
+    },
+    "reopened_resume_control": [
+      {
+        "Name": "Resume",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 1046.0,
+        "Top": 698.0,
+        "Width": 65.0,
+        "Height": 30.0,
+        "Text": null
+      }
+    ],
+    "manual_pause_click": {
+      "Name": "Pause",
+      "Action": "invoke"
+    },
+    "manual_pause_pending_ui": [
+      {
+        "Name": "Copy · QA interrupted copy.bin · Pause requested · waiting for file access · 50% · 4.0 MiB / 8.0 MiB",
+        "Type": "ControlType.Custom",
+        "Value": "",
+        "Enabled": true,
+        "Left": 18.0,
+        "Top": 691.0,
+        "Width": 1164.0,
+        "Height": 45.0,
+        "Text": null
+      },
+      {
+        "Name": "Copy · QA interrupted copy.bin · Pause requested · waiting for file access · 50% · 4.0 MiB / 8.0 MiB",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 28.0,
+        "Top": 696.0,
+        "Width": 886.0,
+        "Height": 35.0,
+        "Text": null
+      }
+    ],
+    "server_events": [
+      {
+        "start": 0,
+        "end": 8388607,
+        "phase": "cut_connection",
+        "actual_disconnect_after_bytes": 2097152
+      },
+      {
+        "start": 8323072,
+        "end": 8388607,
+        "phase": "queued_before_cut"
+      },
+      {
+        "start": 8323072,
+        "end": 8388607,
+        "phase": "queued_before_cut"
+      },
+      {
+        "start": 8323072,
+        "end": 8388607,
+        "phase": "queued_before_cut"
+      },
+      {
+        "start": 0,
+        "end": 8388607,
+        "phase": "cut_connection",
+        "actual_disconnect_after_bytes": 2097152
+      },
+      {
+        "start": 2097152,
+        "end": 8388607,
+        "phase": "offline_rejected"
+      },
+      {
+        "start": 0,
+        "end": 8388607,
+        "phase": "hold_for_manual_pause"
+      },
+      {
+        "start": 8323072,
+        "end": 8388607,
+        "phase": "manual_pause_pending_headers"
+      },
+      {
+        "start": 8323072,
+        "end": 8388607,
+        "phase": "manual_pause_pending_headers"
+      },
+      {
+        "start": 8323072,
+        "end": 8388607,
+        "phase": "manual_pause_pending_headers"
+      },
+      {
+        "start": 0,
+        "end": 8388607,
+        "phase": "hold_for_manual_pause"
+      },
+      {
+        "start": 4194304,
+        "end": 8388607,
+        "phase": "manual_pause_pending_headers"
+      },
+      {
+        "start": 4194304,
+        "end": 8388607,
+        "phase": "restored"
+      }
+    ],
+    "own_app_closed": true,
+    "own_mount_closed": true,
+    "terminal_status_from_database": "blocked",
+    "manual_pause_from_database": false,
+    "durable_bytes": 4194304,
+    "durable_payload_sha256": "c6d8a6d22bab6a28c8488e0db4eba8cfd79af2feea1f8643099dbe3dbf98b836"
+  },
+  "v60_completed_workflow": {
+    "case": "CLOUD-04 / REC-08",
+    "package": "Windows v60 e07a138",
+    "zip_sha256": "c67e298f04f8820d0112e31a00543d5afc80ac34f8defac34cbc972672ad6183",
+    "exe_sha256": "83405209a846c522b8ce4f0c80c7d927060585ba6be6420709ad5ed0c25e6415",
+    "scope": "Original portable Windows EXE. Real WinFsp mount using packaged rclone and an isolated local WebDAV server. Fixture bytes only.",
+    "transfer_id": "c4bd3146d12c42e887428ee172cba8e8",
+    "before_restart_resume_control": [
+      {
+        "Name": "Resume",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 1046.0,
+        "Top": 698.0,
+        "Width": 65.0,
+        "Height": 30.0,
+        "Text": null
+      }
+    ],
+    "interruption": {
+      "status": "blocked",
+      "error": "[Errno 22] Lesen vom Online-Laufwerk fehlgeschlagen. Verbindung und Datei prüfen, dann Fortsetzen wählen. / Reading from the online drive failed. Check the connection and file, then choose Resume.: 'C:\\\\Users\\\\nikki\\\\IdeaProjects\\\\OpenCommander-windows-acceptance-20261114\\\\build\\\\qa-v55-native-queue\\\\966a02bda7\\\\QA WebDAV Source\\\\QA interrupted copy.bin'",
+      "progress": {
+        "phase": "copying",
+        "name": "QA interrupted copy.bin",
+        "bytes_done": 2097152,
+        "bytes_resumed": 0,
+        "files_resumed": 0,
+        "has_directories": false,
+        "provider_directory": false,
+        "bytes_total": 8388608,
+        "files_total": 1,
+        "files_done": 0,
+        "verify_bytes_checked": 0,
+        "verify_files_checked": 0,
+        "resume_files_total": 0,
+        "resume_files_checked": 0,
+        "resume_bytes_total": 0,
+        "resume_bytes_checked": 0
+      },
+      "bytes_in_staging": 2097152,
+      "staging_sha256": "20cd77f37fda88c96bd2281f45ee31a64ce4f42ccbcb9c161d4fceec3dd6a53d"
+    },
+    "reopened_resume_control": [
+      {
+        "Name": "Resume",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 1046.0,
+        "Top": 698.0,
+        "Width": 65.0,
+        "Height": 30.0,
+        "Text": null
+      }
+    ],
+    "manual_pause_click": {
+      "Name": "Pause",
+      "Action": "invoke"
+    },
+    "manual_pause_pending_ui": [
+      {
+        "Name": "Copy · QA interrupted copy.bin · Pause requested · waiting for file access · 50% · 4.0 MiB / 8.0 MiB",
+        "Type": "ControlType.Custom",
+        "Value": "",
+        "Enabled": true,
+        "Left": 18.0,
+        "Top": 691.0,
+        "Width": 1164.0,
+        "Height": 45.0,
+        "Text": null
+      },
+      {
+        "Name": "Copy · QA interrupted copy.bin · Pause requested · waiting for file access · 50% · 4.0 MiB / 8.0 MiB",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 28.0,
+        "Top": 696.0,
+        "Width": 886.0,
+        "Height": 35.0,
+        "Text": null
+      }
+    ],
+    "manual_pause_after_reconnect": {
+      "bytes_in_staging": 4194304,
+      "sha256": "c6d8a6d22bab6a28c8488e0db4eba8cfd79af2feea1f8643099dbe3dbf98b836",
+      "status": "paused",
+      "progress": {
+        "phase": "copying",
+        "name": "QA interrupted copy.bin",
+        "bytes_done": 4194304,
+        "bytes_resumed": 2097152,
+        "files_resumed": 0,
+        "has_directories": false,
+        "provider_directory": false,
+        "bytes_total": 8388608,
+        "files_total": 1,
+        "files_done": 0,
+        "verify_bytes_checked": 0,
+        "verify_files_checked": 0,
+        "resume_files_total": 0,
+        "resume_files_checked": 0,
+        "resume_bytes_total": 0,
+        "resume_bytes_checked": 0,
+        "partial_bytes_checked": 2097152,
+        "partial_bytes_total": 2097152
+      }
+    },
+    "manual_pause_resume_control": [
+      {
+        "Name": "Resume",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 1046.0,
+        "Top": 698.0,
+        "Width": 65.0,
+        "Height": 30.0,
+        "Text": null
+      }
+    ],
+    "undo": {
+      "Name": "Undo",
+      "Action": "invoke"
+    },
+    "result": "passed",
+    "copy_sha256": "f3358a6d561585e5cb43d7e257ca38b91dd1d45c90a66f32e22691754c7c9e9c",
+    "destination_control_sha256": "cfbc018d6c408d086d4af65d7d603a6cffdf039dd13b6621f006cb58165f5500",
+    "receipt_before_undo": {
+      "id": "997af49b6a384bb8a0e6cb9482064d7a",
+      "label": "copy",
+      "time": 1797331381.7850516,
+      "records": [
+        {
+          "source": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v55-native-queue\\966a02bda7\\QA WebDAV Source\\QA interrupted copy.bin",
+          "destination": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v55-native-queue\\966a02bda7\\QA NTFS Target\\QA interrupted copy.bin",
+          "kind": "copy",
+          "backup": null,
+          "snapshot": "51dc8fbdfbcd035225fc7b7f2d988a25e70bce70ec0901f3613e36120765a66c",
+          "reverted": false
+        }
+      ],
+      "transfer_errors": [
+        {
+          "time": 1797331337.555875,
+          "message": "[Errno 22] Lesen vom Online-Laufwerk fehlgeschlagen. Verbindung und Datei prüfen, dann Fortsetzen wählen. / Reading from the online drive failed. Check the connection and file, then choose Resume.: 'C:\\\\Users\\\\nikki\\\\IdeaProjects\\\\OpenCommander-windows-acceptance-20261114\\\\build\\\\qa-v55-native-queue\\\\966a02bda7\\\\QA WebDAV Source\\\\QA interrupted copy.bin'"
+        }
+      ],
+      "transfer_id": "c4bd3146d12c42e887428ee172cba8e8"
+    },
+    "server_events": [
+      {
+        "start": 0,
+        "end": 8388607,
+        "phase": "cut_connection",
+        "actual_disconnect_after_bytes": 2097152
+      },
+      {
+        "start": 8323072,
+        "end": 8388607,
+        "phase": "queued_before_cut"
+      },
+      {
+        "start": 8323072,
+        "end": 8388607,
+        "phase": "queued_before_cut"
+      },
+      {
+        "start": 8323072,
+        "end": 8388607,
+        "phase": "queued_before_cut"
+      },
+      {
+        "start": 0,
+        "end": 8388607,
+        "phase": "cut_connection",
+        "actual_disconnect_after_bytes": 2097152
+      },
+      {
+        "start": 2097152,
+        "end": 8388607,
+        "phase": "offline_rejected"
+      },
+      {
+        "start": 0,
+        "end": 8388607,
+        "phase": "hold_for_manual_pause"
+      },
+      {
+        "start": 8323072,
+        "end": 8388607,
+        "phase": "manual_pause_pending_headers"
+      },
+      {
+        "start": 8323072,
+        "end": 8388607,
+        "phase": "manual_pause_pending_headers"
+      },
+      {
+        "start": 8323072,
+        "end": 8388607,
+        "phase": "manual_pause_pending_headers"
+      },
+      {
+        "start": 0,
+        "end": 8388607,
+        "phase": "hold_for_manual_pause"
+      },
+      {
+        "start": 4194304,
+        "end": 8388607,
+        "phase": "manual_pause_pending_headers"
+      },
+      {
+        "start": 8323072,
+        "end": 8388607,
+        "phase": "restored"
+      },
+      {
+        "start": 8323072,
+        "end": 8388607,
+        "phase": "restored"
+      },
+      {
+        "start": 4194304,
+        "end": 8388607,
+        "phase": "restored"
+      },
+      {
+        "start": 8323072,
+        "end": 8388607,
+        "phase": "restored"
+      },
+      {
+        "start": 0,
+        "end": 8388607,
+        "phase": "restored"
+      },
+      {
+        "start": 8323072,
+        "end": 8388607,
+        "phase": "restored"
+      },
+      {
+        "start": 0,
+        "end": 8388607,
+        "phase": "restored"
+      },
+      {
+        "start": 0,
+        "end": 8388607,
+        "phase": "restored"
+      }
+    ],
+    "original_task_resumed_after_app_restart": true,
+    "own_app_closed": true,
+    "own_mount_closed": true
+  },
+  "windows_regression": {
+    "before": {
+      "tests": 1,
+      "failures": 1,
+      "skipped": 0,
+      "junit": "windows-webdav-interruption-manual-pause-e07a138-before.xml"
+    },
+    "windows": {
+      "tests": 189,
+      "failures": 0,
+      "skipped": 5,
+      "junit": "windows-webdav-interruption-manual-pause-e07a138-windows.xml"
+    }
+  },
+  "package_smoke": {
+    "case": "REG-XP-042",
+    "related_windows_cases": [
+      "START-01",
+      "DEVICE-06"
+    ],
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v60",
+    "execution": "Unmodified unpacked Windows OpenCommander.exe, native Windows runtime, Qt offscreen without foreground input. Private application profiles in the active Windows account.",
+    "result": "Windows-Hostvariante bestanden. Der Start im getrennten Windows-Testgast bleibt offen.",
+    "expected": "Kaltstart mit frischem Profil aus dem entpackten Paket. App rendert und beendet sich regulär.",
+    "actual": "Der EXE-Aufruf endete mit Code 0 und gab die Profil-Sperre zurück. Der echte GUI-Kopierpfad, JPEG, Medienabruf und Windows-TLS waren erfolgreich.",
+    "untested": [
+      "separate Windows test account and Windows guest",
+      "shell integration and platform signing"
+    ],
+    "zip_sha256": "c67e298f04f8820d0112e31a00543d5afc80ac34f8defac34cbc972672ad6183",
+    "exe_sha256": "83405209a846c522b8ce4f0c80c7d927060585ba6be6420709ad5ed0c25e6415",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 2.985,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "snapshots": [],
+    "untouched_input_sha256": {
+      "QA source.txt": "ac5a0ca3f42d9b71203863d3af3eb681a8ac4d23b761ca46d82fd806fa57338e",
+      "QA target.txt": "2d0d2de509d71e705848c9bcb3d312f0f06af640be88137e0996c9f7ed1864a0"
+    }
+  },
+  "limits": "Used a real WebDAV mount and isolated synthetic NTFS destination. It does not verify an external Dropbox-to-Google-Drive session, a physical device removal, or the separate Windows guest cases."
+}
