@@ -1,0 +1,58 @@
+{
+  "case": "REG-XP-144",
+  "related_windows_case": "CLOUD-04",
+  "product_commit": "c5c9a3e",
+  "package": "Windows 0.3.25rc13 x64 v27",
+  "exe_sha256": "5a9187a8dd501db73e238b6f505860ea82823da9be8bb6e12dc16a459bc5704f",
+  "matched_frozen_modules": {
+    "operations": true,
+    "resumable_copy": true,
+    "transfer_store": true,
+    "transfers_ui": true,
+    "ui": true,
+    "cloud_binding": true,
+    "history_ui": true
+  },
+  "scope": "Real loopback WebDAV source mounted read-only through native WinFsp. Local NTFS target, isolated profile, no account. Windows Qt offscreen executed the tested modules extracted from the v27 EXE.",
+  "fault": "PRAGMA query_only=ON only on the checkpoint connection after all synthetic content bytes reached the private staging file.",
+  "fault_observed": {
+    "code": 8,
+    "name": "SQLITE_READONLY",
+    "error": "attempt to write a readonly database",
+    "staged_sha256": "9583a9a0e5566684e9f5570148c1bb2c5295466aeb1039e203d1dc550c13c76a",
+    "staged_bytes": 131072
+  },
+  "durable_job_id": "3d2f4b4315df43fe8ffbc101e617bfbe",
+  "status_after_failure": "blocked",
+  "stored_error": "Transfer recovery data could not be saved because the profile is read-only.",
+  "reopened_card_error": "Transfer recovery data could not be saved because the profile is read-only.",
+  "rendered_recovery_guidance": {
+    "en": "Check free space, write access to the profile and the transfer.",
+    "de": "Prüfe den Speicherplatz, den Schreibzugriff auf das Profil und die Übertragung."
+  },
+  "local_screenshot_sha256": {
+    "en": "471856ec917fae0700bb42f43f27e4aa2d063114fddf3e036266fe7c594ad1c0",
+    "de": "9a1b7eade642a27e5d3b3b1efc6822560f0f55078e34b121e2c11a5f6a4d3f7c"
+  },
+  "executed_frozen_modules": [
+    "opencommander.cloud_binding",
+    "opencommander.operations",
+    "opencommander.resumable_copy",
+    "opencommander.transfer_store",
+    "opencommander.transfers_ui",
+    "opencommander.ui"
+  ],
+  "retry_storage_button_visible": false,
+  "unpublished_when_blocked": true,
+  "target_sha256_after_explicit_resume": "9583a9a0e5566684e9f5570148c1bb2c5295466aeb1039e203d1dc550c13c76a",
+  "independent_control_unchanged_sha256": "e0b76301dc3a97a46118f2f71b15cbe79f647fe1c5d0396215e9eeaa26e1db69",
+  "successful_copy_receipts_after_resume": 1,
+  "remaining": "No third-party provider account was exercised; the authentic WebDAV transport and Windows journal recovery are covered.",
+  "webdav_source_verified_after_recovery": true,
+  "webdav_source_sha256_independent_get": "9583a9a0e5566684e9f5570148c1bb2c5295466aeb1039e203d1dc550c13c76a",
+  "own_server_and_mount_closed": true,
+  "mounted_root_removed": true,
+  "windows_status": "Bestanden",
+  "zip_sha256": "93bf2a1424475be2c938827e190298e2d16ed94909d2ccdd7104792f8c25a2df",
+  "older_local_ntfs_evidence": "reg-xp-144-windows-readonly-journal-guidance-v27-c5c9a3e.json"
+}
