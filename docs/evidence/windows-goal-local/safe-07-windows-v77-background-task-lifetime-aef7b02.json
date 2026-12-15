@@ -1,0 +1,1102 @@
+{
+  "case": "SAFE-07",
+  "register_ids": [
+    "WIN-20261215-27",
+    "WIN-20261215-29"
+  ],
+  "product_commit": "aef7b02",
+  "matrix_status": "Bestanden",
+  "source_lifetime_trials": {
+    "close_immediately": {
+      "mode": "properties",
+      "build_source": "2930c03",
+      "samples": [
+        {
+          "label": "baseline_after_five_warmups",
+          "handles": 576,
+          "threads": 20,
+          "working_set": 87674880,
+          "private": 42631168,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 5,
+            "tasks": 5,
+            "signals": 5
+          }
+        },
+        {
+          "label": "cycle_10",
+          "handles": 594,
+          "threads": 22,
+          "working_set": 87982080,
+          "private": 42848256,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 15,
+            "tasks": 15,
+            "signals": 15
+          }
+        },
+        {
+          "label": "cycle_20",
+          "handles": 604,
+          "threads": 22,
+          "working_set": 88113152,
+          "private": 42917888,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 25,
+            "tasks": 25,
+            "signals": 25
+          }
+        },
+        {
+          "label": "cycle_30",
+          "handles": 614,
+          "threads": 22,
+          "working_set": 88293376,
+          "private": 42991616,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 35,
+            "tasks": 35,
+            "signals": 35
+          }
+        },
+        {
+          "label": "cycle_40",
+          "handles": 624,
+          "threads": 22,
+          "working_set": 88469504,
+          "private": 43130880,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 45,
+            "tasks": 45,
+            "signals": 45
+          }
+        },
+        {
+          "label": "cycle_50",
+          "handles": 634,
+          "threads": 22,
+          "working_set": 88567808,
+          "private": 43200512,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 55,
+            "tasks": 55,
+            "signals": 55
+          }
+        },
+        {
+          "label": "idle_5s",
+          "handles": 634,
+          "threads": 22,
+          "working_set": 88580096,
+          "private": 43200512,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 55,
+            "tasks": 55,
+            "signals": 55
+          }
+        },
+        {
+          "label": "idle_35s",
+          "handles": 600,
+          "threads": 11,
+          "working_set": 88432640,
+          "private": 42827776,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 55,
+            "tasks": 55,
+            "signals": 55
+          }
+        },
+        {
+          "label": "after_explicit_gc",
+          "handles": 600,
+          "threads": 11,
+          "working_set": 88432640,
+          "private": 42827776,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 55,
+            "tasks": 55,
+            "signals": 55
+          }
+        }
+      ],
+      "cycles": 50,
+      "scope": "Source-level Windows Qt diagnostic on a private, unswitched desktop. Synthetic ZIP entry only.",
+      "gc_collect": 0,
+      "status": "completed"
+    },
+    "text_control": {
+      "mode": "text-control",
+      "build_source": "2930c03",
+      "samples": [
+        {
+          "label": "baseline_after_five_warmups",
+          "handles": 557,
+          "threads": 16,
+          "working_set": 87429120,
+          "private": 42713088,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 0,
+            "tasks": 0,
+            "signals": 0
+          }
+        },
+        {
+          "label": "cycle_10",
+          "handles": 561,
+          "threads": 17,
+          "working_set": 87543808,
+          "private": 42745856,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 0,
+            "tasks": 0,
+            "signals": 0
+          }
+        },
+        {
+          "label": "cycle_20",
+          "handles": 565,
+          "threads": 18,
+          "working_set": 87560192,
+          "private": 42778624,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 0,
+            "tasks": 0,
+            "signals": 0
+          }
+        },
+        {
+          "label": "cycle_30",
+          "handles": 565,
+          "threads": 18,
+          "working_set": 87564288,
+          "private": 42778624,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 0,
+            "tasks": 0,
+            "signals": 0
+          }
+        },
+        {
+          "label": "cycle_40",
+          "handles": 565,
+          "threads": 18,
+          "working_set": 87572480,
+          "private": 42778624,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 0,
+            "tasks": 0,
+            "signals": 0
+          }
+        },
+        {
+          "label": "cycle_50",
+          "handles": 565,
+          "threads": 18,
+          "working_set": 87572480,
+          "private": 42778624,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 0,
+            "tasks": 0,
+            "signals": 0
+          }
+        },
+        {
+          "label": "idle_5s",
+          "handles": 565,
+          "threads": 18,
+          "working_set": 87580672,
+          "private": 42778624,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 0,
+            "tasks": 0,
+            "signals": 0
+          }
+        },
+        {
+          "label": "idle_35s",
+          "handles": 544,
+          "threads": 11,
+          "working_set": 87502848,
+          "private": 42549248,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 0,
+            "tasks": 0,
+            "signals": 0
+          }
+        },
+        {
+          "label": "after_explicit_gc",
+          "handles": 544,
+          "threads": 11,
+          "working_set": 87502848,
+          "private": 42549248,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 0,
+            "tasks": 0,
+            "signals": 0
+          }
+        }
+      ],
+      "cycles": 50,
+      "scope": "Source-level Windows Qt diagnostic on a private, unswitched desktop. Synthetic ZIP entry only.",
+      "gc_collect": 0,
+      "status": "completed"
+    },
+    "wait_for_metadata": {
+      "mode": "properties-wait",
+      "build_source": "2930c03",
+      "samples": [
+        {
+          "label": "baseline_after_five_warmups",
+          "handles": 578,
+          "threads": 20,
+          "working_set": 88203264,
+          "private": 43065344,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 5,
+            "tasks": 5,
+            "signals": 5
+          }
+        },
+        {
+          "label": "cycle_10",
+          "handles": 592,
+          "threads": 21,
+          "working_set": 88518656,
+          "private": 43249664,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 15,
+            "tasks": 15,
+            "signals": 15
+          }
+        },
+        {
+          "label": "cycle_20",
+          "handles": 602,
+          "threads": 21,
+          "working_set": 88682496,
+          "private": 43323392,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 25,
+            "tasks": 25,
+            "signals": 25
+          }
+        },
+        {
+          "label": "cycle_30",
+          "handles": 612,
+          "threads": 21,
+          "working_set": 88797184,
+          "private": 43393024,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 35,
+            "tasks": 35,
+            "signals": 35
+          }
+        },
+        {
+          "label": "cycle_40",
+          "handles": 622,
+          "threads": 21,
+          "working_set": 88985600,
+          "private": 43532288,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 45,
+            "tasks": 45,
+            "signals": 45
+          }
+        },
+        {
+          "label": "cycle_50",
+          "handles": 632,
+          "threads": 21,
+          "working_set": 89137152,
+          "private": 43601920,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 55,
+            "tasks": 55,
+            "signals": 55
+          }
+        },
+        {
+          "label": "idle_5s",
+          "handles": 632,
+          "threads": 21,
+          "working_set": 89145344,
+          "private": 43601920,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 55,
+            "tasks": 55,
+            "signals": 55
+          }
+        },
+        {
+          "label": "idle_35s",
+          "handles": 602,
+          "threads": 11,
+          "working_set": 89010176,
+          "private": 43261952,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 55,
+            "tasks": 55,
+            "signals": 55
+          }
+        },
+        {
+          "label": "after_explicit_gc",
+          "handles": 602,
+          "threads": 11,
+          "working_set": 89010176,
+          "private": 43261952,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 55,
+            "tasks": 55,
+            "signals": 55
+          }
+        }
+      ],
+      "cycles": 50,
+      "scope": "Source-level Windows Qt diagnostic on a private, unswitched desktop. Synthetic ZIP entry only.",
+      "gc_collect": 0,
+      "status": "completed"
+    },
+    "weak_reference_candidate": {
+      "mode": "properties-wait",
+      "build_source": "weak reference cleanup candidate",
+      "samples": [
+        {
+          "label": "baseline_after_five_warmups",
+          "handles": 569,
+          "threads": 19,
+          "working_set": 87732224,
+          "private": 42496000,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 0,
+            "tasks": 0,
+            "signals": 0
+          }
+        },
+        {
+          "label": "cycle_10",
+          "handles": 577,
+          "threads": 21,
+          "working_set": 88084480,
+          "private": 42790912,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 0,
+            "tasks": 0,
+            "signals": 0
+          }
+        },
+        {
+          "label": "cycle_20",
+          "handles": 577,
+          "threads": 21,
+          "working_set": 88092672,
+          "private": 42790912,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 0,
+            "tasks": 0,
+            "signals": 0
+          }
+        },
+        {
+          "label": "cycle_30",
+          "handles": 577,
+          "threads": 21,
+          "working_set": 88104960,
+          "private": 42790912,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 0,
+            "tasks": 0,
+            "signals": 0
+          }
+        },
+        {
+          "label": "cycle_40",
+          "handles": 577,
+          "threads": 21,
+          "working_set": 88117248,
+          "private": 42790912,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 0,
+            "tasks": 0,
+            "signals": 0
+          }
+        },
+        {
+          "label": "cycle_50",
+          "handles": 577,
+          "threads": 21,
+          "working_set": 88133632,
+          "private": 42790912,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 0,
+            "tasks": 0,
+            "signals": 0
+          }
+        },
+        {
+          "label": "idle_5s",
+          "handles": 577,
+          "threads": 21,
+          "working_set": 88141824,
+          "private": 42790912,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 0,
+            "tasks": 0,
+            "signals": 0
+          }
+        },
+        {
+          "label": "after_explicit_gc",
+          "handles": 577,
+          "threads": 21,
+          "working_set": 88141824,
+          "private": 42790912,
+          "owner_tasks": 0,
+          "active_pool_threads": 0,
+          "dialogs_present": 0,
+          "live_python_refs": {
+            "dialogs": 0,
+            "tasks": 0,
+            "signals": 0
+          }
+        }
+      ],
+      "cycles": 50,
+      "scope": "Source-level Windows Qt diagnostic on a private, unswitched desktop. Synthetic ZIP entry only.",
+      "gc_collect": 0,
+      "status": "completed"
+    }
+  },
+  "targeted_before": {
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "targeted_after": {
+    "tests": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "verified_package": {
+    "case": "REG-XP-042",
+    "related_windows_cases": [
+      "START-01",
+      "DEVICE-06"
+    ],
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v77",
+    "execution": "Unmodified unpacked Windows OpenCommander.exe, native Windows runtime, Qt offscreen without foreground input. Private application profiles in the active Windows account.",
+    "result": "Windows-Hostvariante bestanden. Der Start im getrennten Windows-Testgast bleibt offen.",
+    "expected": "Kaltstart mit frischem Profil aus dem entpackten Paket. App rendert und beendet sich regulär.",
+    "actual": "Der EXE-Aufruf endete mit Code 0 und gab die Profil-Sperre zurück. Der echte GUI-Kopierpfad, JPEG, Medienabruf und Windows-TLS waren erfolgreich.",
+    "untested": [
+      "separate Windows test account and Windows guest",
+      "shell integration and platform signing"
+    ],
+    "zip_sha256": "cff458d077da7bf4a5272a27f799f3722c25bf023cdc2a67436fd40b22b93938",
+    "exe_sha256": "4b9e90f31cfd6ebcb923b85d0b8ef91b28da1a71b3bbdbdee98a9034ec1cfff4",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 3.0,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "snapshots": [],
+    "untouched_input_sha256": {
+      "QA source.txt": "ac5a0ca3f42d9b71203863d3af3eb681a8ac4d23b761ca46d82fd806fa57338e",
+      "QA target.txt": "2d0d2de509d71e705848c9bcb3d312f0f06af640be88137e0996c9f7ed1864a0"
+    }
+  },
+  "native_soak": {
+    "case": "SAFE-07",
+    "build": "Windows 0.3.25rc13 x64 v77 / aef7b02",
+    "zip_sha256": "cff458d077da7bf4a5272a27f799f3722c25bf023cdc2a67436fd40b22b93938",
+    "exe_sha256": "4b9e90f31cfd6ebcb923b85d0b8ef91b28da1a71b3bbdbdee98a9034ec1cfff4",
+    "synthetic_zip_sha256": "d4ed924810a6b9f071e1b9fe1e060e64f48637c3f1b2837db1297bd4bd249c8a",
+    "synthetic_jpeg_sha256": "f81225eda8cd58e9b1c2688043521c552599173739bdebc43de7939dd938b00d",
+    "samples": [
+      {
+        "cycle": 0,
+        "rss": 164261888,
+        "private": 111898624,
+        "threads": 33,
+        "handles": 1950,
+        "free_bytes": 34836480
+      },
+      {
+        "cycle": 5,
+        "rss": 164290560,
+        "private": 111894528,
+        "threads": 33,
+        "handles": 1955,
+        "free_bytes": 31739904
+      },
+      {
+        "cycle": 10,
+        "rss": 164696064,
+        "private": 112320512,
+        "threads": 33,
+        "handles": 1957,
+        "free_bytes": 31735808
+      },
+      {
+        "cycle": 15,
+        "rss": 164904960,
+        "private": 112467968,
+        "threads": 33,
+        "handles": 1957,
+        "free_bytes": 31531008
+      },
+      {
+        "cycle": 20,
+        "rss": 167043072,
+        "private": 114548736,
+        "threads": 32,
+        "handles": 1941,
+        "free_bytes": 31531008
+      },
+      {
+        "cycle": 25,
+        "rss": 167071744,
+        "private": 114544640,
+        "threads": 32,
+        "handles": 1940,
+        "free_bytes": 31514624
+      },
+      {
+        "cycle": 30,
+        "rss": 167272448,
+        "private": 114544640,
+        "threads": 32,
+        "handles": 1940,
+        "free_bytes": 31498240
+      },
+      {
+        "cycle": 35,
+        "rss": 168525824,
+        "private": 115777536,
+        "threads": 32,
+        "handles": 1940,
+        "free_bytes": 31272960
+      },
+      {
+        "cycle": 40,
+        "rss": 167321600,
+        "private": 114548736,
+        "threads": 32,
+        "handles": 1943,
+        "free_bytes": 25616384
+      },
+      {
+        "cycle": 45,
+        "rss": 167325696,
+        "private": 114548736,
+        "threads": 32,
+        "handles": 1943,
+        "free_bytes": 26939392
+      },
+      {
+        "cycle": 50,
+        "rss": 167350272,
+        "private": 114556928,
+        "threads": 32,
+        "handles": 1946,
+        "free_bytes": 26836992
+      },
+      {
+        "cycle": 51,
+        "rss": 164630528,
+        "private": 111767552,
+        "threads": 29,
+        "handles": 1930,
+        "free_bytes": 26828800
+      },
+      {
+        "cycle": 52,
+        "rss": 164659200,
+        "private": 111767552,
+        "threads": 29,
+        "handles": 1932,
+        "free_bytes": 26890240
+      },
+      {
+        "cycle": 53,
+        "rss": 162226176,
+        "private": 108945408,
+        "threads": 25,
+        "handles": 1920,
+        "free_bytes": 26804224
+      }
+    ],
+    "completed_cycles": 50,
+    "dpi": 96,
+    "paused_job": {
+      "id": "7c61d842605b4f26b2b512477357d9d5",
+      "provisional_history_key": "057e9c5821104e7ca4a0ec1ecf7e3c47",
+      "stage_bytes": 1048576,
+      "stage_sha256": "66d500499a4f41d21329c4bdccd5681292b9dbc688d53b45dcf37afdb15997f9",
+      "original_file_bytes": 8388608,
+      "journal_checkpoints": 1,
+      "checkpoint_record_sha256": "fab966b52c6f555eefbf16a781997809db01217bd2c97ea572c12225fe4a7911",
+      "unchanged_after_dialog_cycles": true,
+      "unchanged_after_restart": true,
+      "unchanged_after_regular_exit": true,
+      "resumed_after_restart": true,
+      "completed_history_id": "fa5211fcaabf4aff82fe6b13240d9f43",
+      "queue_and_staging_clean": true,
+      "source_and_destination_sha256": "aec438d18c04a12084e5fc25a2c6b6bdfcb516f813f523ca1ff0a855a20b47e7",
+      "independent_target_sha256": "b050d5f30d6dc330c400e6ff2e95575592a093851e2cf24c67195807cca93636"
+    },
+    "screenshot": {
+      "name": "build/qa-v77-worker-lifetime/906626a0e5/native-zip-preview.png",
+      "sha256": "fd93011e1af7141e290811548f63092a5450168cf90e0db032a7c3bc7721d0fb",
+      "width": 1056,
+      "height": 799
+    },
+    "visible_properties": [],
+    "handles_by_phase": [
+      [
+        1950,
+        1951,
+        1951,
+        1951
+      ],
+      [
+        1951,
+        1963,
+        1963,
+        1952
+      ],
+      [
+        1952,
+        1953,
+        1953,
+        1953
+      ],
+      [
+        1953,
+        1954,
+        1954,
+        1954
+      ],
+      [
+        1954,
+        1955,
+        1955,
+        1955
+      ],
+      [
+        1955,
+        1956,
+        1956,
+        1956
+      ],
+      [
+        1956,
+        1957,
+        1966,
+        1955
+      ],
+      [
+        1955,
+        1955,
+        1955,
+        1955
+      ],
+      [
+        1955,
+        1956,
+        1956,
+        1956
+      ],
+      [
+        1956,
+        1957,
+        1957,
+        1957
+      ],
+      [
+        1957,
+        1958,
+        1958,
+        1958
+      ],
+      [
+        1958,
+        1959,
+        1959,
+        1959
+      ],
+      [
+        1959,
+        1966,
+        1966,
+        1955
+      ],
+      [
+        1955,
+        1956,
+        1956,
+        1956
+      ],
+      [
+        1956,
+        1957,
+        1957,
+        1957
+      ],
+      [
+        1957,
+        1958,
+        1958,
+        1958
+      ],
+      [
+        1958,
+        1959,
+        1959,
+        1959
+      ],
+      [
+        1959,
+        1962,
+        1962,
+        1962
+      ],
+      [
+        1962,
+        1951,
+        1951,
+        1947
+      ],
+      [
+        1947,
+        1948,
+        1948,
+        1941
+      ],
+      [
+        1941,
+        1942,
+        1942,
+        1942
+      ],
+      [
+        1942,
+        1943,
+        1943,
+        1943
+      ],
+      [
+        1943,
+        1944,
+        1944,
+        1944
+      ],
+      [
+        1944,
+        1945,
+        1951,
+        1940
+      ],
+      [
+        1940,
+        1940,
+        1940,
+        1940
+      ],
+      [
+        1940,
+        1941,
+        1941,
+        1941
+      ],
+      [
+        1941,
+        1942,
+        1942,
+        1940
+      ],
+      [
+        1940,
+        1940,
+        1940,
+        1940
+      ],
+      [
+        1940,
+        1941,
+        1941,
+        1941
+      ],
+      [
+        1941,
+        1951,
+        1940,
+        1940
+      ],
+      [
+        1940,
+        1941,
+        1941,
+        1941
+      ],
+      [
+        1941,
+        1942,
+        1942,
+        1942
+      ],
+      [
+        1942,
+        1943,
+        1943,
+        1943
+      ],
+      [
+        1943,
+        1940,
+        1940,
+        1940
+      ],
+      [
+        1940,
+        1941,
+        1941,
+        1940
+      ],
+      [
+        1941,
+        1950,
+        1939,
+        1939
+      ],
+      [
+        1939,
+        1940,
+        1940,
+        1940
+      ],
+      [
+        1940,
+        1941,
+        1941,
+        1941
+      ],
+      [
+        1941,
+        1942,
+        1942,
+        1942
+      ],
+      [
+        1942,
+        1943,
+        1943,
+        1943
+      ],
+      [
+        1943,
+        1949,
+        1950,
+        1939
+      ],
+      [
+        1939,
+        1940,
+        1940,
+        1940
+      ],
+      [
+        1940,
+        1941,
+        1941,
+        1941
+      ],
+      [
+        1941,
+        1942,
+        1942,
+        1942
+      ],
+      [
+        1942,
+        1943,
+        1943,
+        1943
+      ],
+      [
+        1943,
+        1940,
+        1940,
+        1953
+      ],
+      [
+        1953,
+        1954,
+        1943,
+        1943
+      ],
+      [
+        1943,
+        1944,
+        1944,
+        1944
+      ],
+      [
+        1944,
+        1945,
+        1945,
+        1945
+      ],
+      [
+        1945,
+        1946,
+        1946,
+        1946
+      ]
+    ],
+    "late_deltas_35_seconds": {
+      "rss": -2035712,
+      "private": -2953216,
+      "threads": -8,
+      "handles": -30
+    },
+    "elapsed_seconds": 79.75,
+    "deltas": {
+      "rss": 368640,
+      "private": -131072,
+      "threads": -4,
+      "handles": -20
+    },
+    "cache_clean_after_every_cycle": true,
+    "phase_order": [
+      "before",
+      "after_preview",
+      "after_properties",
+      "after_settings"
+    ],
+    "dialog_opens": 150,
+    "warmup_cycles": 5,
+    "resume_action": {
+      "Name": "Resume",
+      "Action": "invoke"
+    },
+    "status": "passed",
+    "exit_code": 0
+  },
+  "preliminary_runs": "The first startup smoke reported [Errno 28] on C:. During the initial soak the volume reached zero free bytes and the preview check subsequently timed out after 20 complete cycles. Removed two explicitly scoped synthetic files and two byte-identical intermediate executable files. The ZIP, its unpacked app and earlier evidence were preserved. Retry tracked free space.",
+  "scope": "The unchanged portable v77 EXE ran with synthetic files and private app state. The FileEngine supplied the initial paused 8 MiB checkpoint. All UI actions, reopen and Resume were performed by the packaged native EXE. The two-hour SAFE-06 Windows VM trial is separate."
+}

@@ -166,7 +166,7 @@ REG-XP-144 ist bestanden. Der Windows-Nachtest c5c9a3e kopierte aus einer lokale
 
 ## Offene Grundfälle und fehlende Nachweise
 
-Die Windows-Grundliste enthält 158 Fälle. 128 sind bestanden und 30 teilbelegt. Kein Grundfall ist vollständig blockiert. Die 300 historischen Regressionseinträge und die 14 Build-708-Zusatzfälle haben eigene Auswertungen. Die Tabelle ordnet die 30 offenen Grundfälle jeweils einmal zu.
+Die Windows-Grundliste enthält 158 Fälle. 129 sind bestanden und 29 teilbelegt. Kein Grundfall ist vollständig blockiert. Die 300 historischen Regressionseinträge und die 14 Build-708-Zusatzfälle haben eigene Auswertungen. Die Tabelle ordnet die 29 offenen Grundfälle jeweils einmal zu.
 
 | Anzahl | Fehlender Nachweis | Fälle |
 | --- | --- | --- |
@@ -176,7 +176,6 @@ Die Windows-Grundliste enthält 158 Fälle. 128 sind bestanden und 30 teilbelegt
 | 7 | Neue Live-Freigaben, spezielle Testkonten, zweite OAuth-Registrierung oder echte Richtlinien- und Widerrufsvarianten | AUTH-01, AUTH-04, AUTH-05, AUTH-06, AUTH-09, CLOUD-05, CLOUD-09 |
 | 1 | Live-Videogrenze über 2 GiB bei Dropbox und iCloud Drive | MEDIA-09 |
 | 1 | Absichtlich nicht einhängbares Volume in einer Windows-Test-VM | DEVICE-05 |
-| 1 | Wiederholbare Handle-Messung im entpackten Windows-Paket mit getrennter Prüfung des Eigenschaften-Dialogs | SAFE-07 |
 
 Windows erkennt den SanDisk als exFAT-Volume E: mit «Warning» und «Full Repair Needed». Die Statusabfrage war lesend. DEVICE-05 enthält jetzt einen nativen Teilbeleg für den Lesefehler. Die Variante mit nicht einhängbarem Volume im Windows-Testgast bleibt offen. [Windows-Grundliste](windows-acceptance-cases.csv) · [Build-708-Zusatzfälle](windows-build-708-varianten.csv)
 
@@ -1996,3 +1995,7 @@ Der gemischte Nachtest mit Vorschau, Eigenschaften und Einstellungen umfasste we
 ### SAFE-07 · Dialogzyklen mit pausiertem D2-Stichprobenauftrag
 
 FileEngine bereitete einen pausierten 8-MiB-NTFS-Auftrag mit 1 MiB Daten im Zwischenstand vor. Die unveränderte v76-EXE öffnete und schloss ZIP-Vorschau, Eigenschaften und Einstellungen je 50-mal. Nach jeweils fünf Zyklen wurden die Auftragskennung, das gespeicherte Journal und die Prüfsumme des Zwischenstands erneut kontrolliert. Beim regulären Schliessen und Wiederöffnen blieb der Zwischenstand erhalten. «Resume» schloss den ursprünglichen Auftrag ab. Beide SHA-256-Werte stimmten. Das Ziel enthielt genau die neue Kopie und die unveränderte Kontrolldatei. Queue und Staging waren bereinigt. Die Handle-Änderung betrug nach fünf Sekunden +35 und nach 35 Sekunden +27. Alle Vorschaukopien wurden nach dem Schliessen entfernt. Der Status für v76 lautet «Teilbelegt». Der zweistündige SAFE-06-VM-Lauf bleibt separat offen. [Prüfprotokoll](../evidence/windows-goal-local/safe-07-windows-v76-persisted-copy-soak-2930c03.json)
+
+### Windows v77 · Abgeschlossene Hintergrundaufgaben freigeben
+
+Die Windows-Qt-Diagnose behielt ursprünglich 55 abgeschlossene Eigenschaften-Aufgaben, 55 Signalsender und 55 Dialogreferenzen sogar nach expliziter Speicherbereinigung. Die Textdialog-Kontrolle ohne Hintergrundaufgabe behielt keine dieser Referenzen. Eine schwache Referenz im Aufräum-Callback beseitigte den Zyklus. Der gezielte Regressionstest schlug vorher fehl. Nach aef7b02 bestanden 21 gezielte Tests. Im unveränderten Paket v77 liefen 50 Vorschau-, Eigenschaften- und Einstellungszyklen mit pausiertem 8-MiB-Kopierauftrag. Journal und 1-MiB-Zwischenstand blieben erhalten. Nach regulärem Neustart bestätigte SHA-256 den Zielinhalt. Der Handle-Stand lag nach fünf Sekunden bei -20 und nach 35 Sekunden bei -30. Der Status für SAFE-07 lautet «Bestanden». Selbsttest und Prüfsummen aller 749 ZIP-Einträge bestanden. [Prüfprotokoll](../evidence/windows-goal-local/safe-07-windows-v77-background-task-lifetime-aef7b02.json) · [Windows-x64-Paket](../../build/qa-v77-worker-lifetime/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-v77-worker-lifetime/package-reviewed/artifacts/SHA256SUMS)
