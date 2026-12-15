@@ -3443,6 +3443,46 @@ def test_copy_keeps_navigation_preview_and_queue_available(window, app):
     assert not window.queue_label.text()
 
 
+@pytest.mark.parametrize(('language', 'stored_hint', 'changed_hint', 'changed_message'), [
+    ('de', 'Leer = gespeicherte Anmeldung verwenden', 'Passwort für diese Adresse und diesen Benutzer eingeben',
+     'Passwort für diese WebDAV-Adresse und diesen Benutzer eingeben.'),
+    ('en', 'Leave empty to use the saved credentials', 'Enter the password for this address and user',
+     'Enter the password for this WebDAV address and user.'),
+])
+def test_webdav_password_hint_tracks_saved_address_and_user(
+        window_without_integration_scan, monkeypatch, language, stored_hint, changed_hint, changed_message):
+    from opencommander import online_ui, server_connections
+
+    window = window_without_integration_scan
+    window.change_language(language)
+    dialog = online_ui.OnlineDialog(window)
+    dialog.provider.setCurrentIndex(dialog.provider.findData('webdav'))
+    form = dialog.server_form
+    address = 'https://localhost:12345/folder/'
+    section, options = server_connections.settings('webdav', address, '', 'qa-user', 'password')
+    profile = dict(id='oc_webdavtest', kind='webdav', name='QA WebDAV', remember_secret=True, **options)
+    server_connections.write_config(dialog.config, profile['id'], section)
+    form.load(profile)
+    assert form.secret.placeholderText() == stored_hint
+
+    def unexpected_call(*args, **kwargs):
+        pytest.fail('An incomplete WebDAV login must not read the old password or contact the server')
+
+    monkeypatch.setattr(server_connections, 'keyring', unexpected_call)
+    monkeypatch.setattr(server_connections, 'verify_webdav', unexpected_call)
+    for field, changed in ((form.host, 'https://localhost:23456/other/'), (form.user, 'other-user')):
+        original = field.text()
+        field.setText(changed)
+        assert form.secret.placeholderText() == changed_hint
+        dialog.connect_server()
+        assert dialog.status.text() == changed_message
+        assert not dialog.pending
+        assert dict(server_connections.read_config(dialog.config)[profile['id']]) == section
+        field.setText(original)
+        assert form.secret.placeholderText() == stored_hint
+    dialog.close()
+
+
 def test_server_form_has_password_key_agent_and_saved_values(window, app):
     from opencommander.online_ui import OnlineDialog
     from opencommander.server_connections import settings, write_config

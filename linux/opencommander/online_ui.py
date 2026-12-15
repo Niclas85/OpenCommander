@@ -1051,8 +1051,12 @@ class OnlineDialog(QDialog):
         remember = self.server_form.remember.isChecked() and extra['auth_mode'] != 'agent'
         use_existing = not secret and existing_secret and self.server_form.loaded_mode == extra['auth_mode']
         if kind == 'webdav':
-            use_existing = use_existing and self.server_form.loaded_endpoint == (section['url'], section['user'])
+            use_existing = use_existing and self.server_form.matches_webdav_login(section['url'], section['user'])
             remember = remember and bool(section['user'])
+            if not secret and existing_secret and section['user'] and not use_existing:
+                self.status.setText('Passwort für diese WebDAV-Adresse und diesen Benutzer eingeben.' if self.de else
+                                    'Enter the password for this WebDAV address and user.')
+                return
             try:
                 server.check_webdav_credentials(section['user'], secret or ('saved' if use_existing else ''))
             except ValueError as error:
@@ -1093,7 +1097,7 @@ class OnlineDialog(QDialog):
                 self.server_form.existing_secret = remember
                 self.server_form.loaded_mode = profile['auth_mode']
                 self.server_form.loaded_endpoint = (section.get('url'), section['user'])
-                self.server_form.secret.setPlaceholderText('Leer = gespeicherte Anmeldung verwenden' if remember else '')
+                self.server_form.update_password_hint()
                 pane = self.main.active
                 self.work(lambda: mount_profile(self.main, profile, self.cancel),
                           lambda path: (self.main.connection_opened(path, pane),
