@@ -1940,10 +1940,14 @@ def test_windows_file_keyboard_navigation_reveals_the_current_row(window_without
 
     QTest.keyClick(table, Qt.Key_Down)
     assert table.currentIndex().row() == 1
-    row = table.visualRect(pane.proxy.index(1, 0))
-    for area in scroll_areas:
-        viewport = area.viewport()
-        assert viewport.rect().contains(table.viewport().mapTo(viewport, row.bottomLeft()))
+
+    def current_row_is_visible():
+        row = table.visualRect(table.currentIndex())
+        return all(area.viewport().rect().contains(table.viewport().mapTo(area.viewport(), row.bottomLeft()))
+                   for area in scroll_areas)
+
+    # Nested scroll areas may still process layout events after the key event.
+    wait(app, current_row_is_visible, timeout=2)
 
 
 def test_context_properties_uses_clicked_file_and_fresh_metadata(window, app, monkeypatch):

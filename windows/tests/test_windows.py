@@ -1666,20 +1666,22 @@ def test_history_and_queue_in_windows_profile_beyond_max_path(tmp_path):
 
 def test_undo_retains_copy_when_recovery_path_exceeds_max_path(tmp_path):
     from opencommander.platform_support import native_path
-    destination = tmp_path / ('deep-' + 'x' * 70)
-    destination.mkdir()
-    name = 'x' * (250 - len(str(destination)) - 1) + '.bin'
-    assert len(name) > 4
+    name = 'file.bin'
+    # A longer recovery path must cross MAX_PATH even when the test root varies.
+    prefix = str(tmp_path / 'deep-' / name)
+    destination = tmp_path / ('deep-' + 'x' * max(0, 250 - len(prefix)))
+    native_path(destination).mkdir()
     source = tmp_path / name
-    source.write_bytes(b'long path recovery')
+    native_path(source).write_bytes(b'long path recovery')
     engine = FileEngine(tmp_path / 'state')
     copied = engine.transfer([source], destination)
     restarted = FileEngine(engine.state_dir)
     restarted.undo(copied['id'])
-    assert not (destination / name).exists()
+    assert not native_path(destination / name).exists()
     recovered = list(native_path(destination).glob('.OpenCommanderUndo-*/*'))
-    assert len(recovered) == 1 and len(str(recovered[0])) > 260
-    assert recovered[0].read_bytes() == source.read_bytes()
+    assert len(recovered) == 1
+    assert len(str(recovered[0]).removeprefix('\\\\?\\')) > 260
+    assert recovered[0].read_bytes() == native_path(source).read_bytes()
     occupied = recovered[0].with_name('occupied.bin')
     occupied.write_bytes(b'keep')
     with pytest.raises(FileExistsError):
