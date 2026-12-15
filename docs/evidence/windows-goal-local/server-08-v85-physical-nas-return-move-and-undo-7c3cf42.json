@@ -1,0 +1,24 @@
+{
+  "build": "Windows v85 x64",
+  "product_commit": "7c3cf42",
+  "case": "SERVER-08 / physical NAS-to-NTFS F6 and Undo",
+  "exe_sha256": "983518ae8e2a8c3969d2826c2167752b68c642e02f1aa87cce580be26873a110",
+  "manifest_sha256": "1232b8cdc9b6b5d4947d7b25df07b7ce3d4ba8db4e1726455f66fc509ab232c4",
+  "results": {
+    "F6_NAS_to_NTFS_then_Undo": {
+      "source_sha256": "068c20c7b13a41e12864cbce4260a4c11b78cea0cae3cd639b78466b5395b7d1"
+    },
+    "NAS_control_sha256": "0cae7ac06f45f1d793332fbb5bd471f0d37e3b6930477fd525eb5c3baf285be7"
+  },
+  "status": "passed",
+  "own_app_exit_code": 0,
+  "own_NAS_test_directory_removed": true,
+  "copy_or_move_direction": "physical SMB NAS to local NTFS",
+  "app_restart_before_undo": true,
+  "queue_empty_before_regular_app_restart": true,
+  "source_absent_on_NAS_after_move": true,
+  "restored_source_sha256_matches": true,
+  "public_local_copy_absent_after_undo": true,
+  "zip_sha256": "5fb161a618aba35a046b6a505f7bd643c696b7aedfb81144cff92e29fe1882b5",
+  "scope": "Native unchanged Windows EXE on a private desktop, previously authorized SMB Test share, synthetic files only."
+}
