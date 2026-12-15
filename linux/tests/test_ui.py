@@ -1784,6 +1784,50 @@ def test_floating_history_stays_reachable_when_work_area_shrinks(window, app, mo
     assert not dock.isFloating() and dock.isVisible()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows compact main workspace')
+def test_windows_short_work_area_keeps_docked_history_and_transfers_reachable(
+        window_without_integration_scan, app, monkeypatch):
+    from PySide6.QtCore import QRect
+    from PySide6.QtGui import QScreen
+
+    window = window_without_integration_scan
+    left, right = (pane.directory for pane in window.panes)
+    source = left / 'Grüße.txt'
+    window.transfer(False, [source], right)
+    wait(app, lambda: (right / source.name).is_file() and not window.busy and bool(window.engine.history))
+    window.resize(1000, 710)
+    dock = window.history_dock
+    dock.show()
+    dock.setFloating(True)
+    wait(app, lambda: window.history_reattach_button.isVisible())
+    window.show_transfers()
+    assert window.transfers.body.isVisible()
+
+    work_area = QRect(0, 0, 800, 480)
+    monkeypatch.setattr(QScreen, 'availableGeometry', lambda _: work_area)
+    window.screen().availableGeometryChanged.emit(work_area)
+    wait(app, lambda: work_area.contains(window.frameGeometry()))
+    QTest.mouseClick(window.history_reattach_button, Qt.LeftButton)
+    wait(app, lambda: not dock.isFloating() and dock.isVisible())
+    app.processEvents()
+    assert work_area.contains(window.frameGeometry()), window.frameGeometry()
+    assert window.transfers.body.isVisible()
+    workspace = window.centralWidget()
+    bar = workspace.verticalScrollBar()
+    assert bar.maximum() > 0
+    bar.setValue(bar.minimum())
+    assert workspace.viewport().rect().contains(
+        window.location_settings_button.mapTo(workspace.viewport(), window.location_settings_button.rect().center()))
+    bar.setValue(bar.maximum())
+    file_scroll = window.content_splitter.widget(0)
+    assert file_scroll.minimumHeight() >= window.panes[0].table.verticalHeader().defaultSectionSize()
+    assert workspace.viewport().rect().contains(
+        window.transfers.status_filter.mapTo(workspace.viewport(), window.transfers.status_filter.rect().center()))
+    QTest.mouseClick(window.transfers.parallel.button(4), Qt.LeftButton)
+    assert window.transfers.parallel.checkedId() == 4
+    assert source.read_bytes() == (right / source.name).read_bytes()
+
+
 def test_context_properties_uses_clicked_file_and_fresh_metadata(window, app, monkeypatch):
     from PySide6.QtWidgets import QMenu
     from opencommander import properties_ui

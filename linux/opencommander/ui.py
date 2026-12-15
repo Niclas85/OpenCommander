@@ -1550,11 +1550,17 @@ class MainWindow(QMainWindow):
         self.resize(1440, 880)
         icon = Path(__file__).resolve().parent / 'assets' / 'opencommander.png'
         self.setWindowIcon(QIcon(str(icon)))
-        central = QWidget()
-        layout = QVBoxLayout(central)
+        self.workspace = QWidget()
+        layout = QVBoxLayout(self.workspace)
         layout.setContentsMargins(10, 8, 10, 6)
         layout.setSpacing(5)
-        self.setCentralWidget(central)
+        if os.name == 'nt':
+            workspace_scroll = QScrollArea()
+            workspace_scroll.setWidgetResizable(True)
+            workspace_scroll.setWidget(self.workspace)
+            self.setCentralWidget(workspace_scroll)
+        else:
+            self.setCentralWidget(self.workspace)
         self.chrome = QFrame()
         self.chrome.setObjectName('commanderHeader')
         chrome_layout = QVBoxLayout(self.chrome)
@@ -1921,7 +1927,7 @@ class MainWindow(QMainWindow):
         if not self.isVisible() or self.isMinimized():
             return
         self.update_header_layout(min(self.width(), self.screen().availableGeometry().width()))
-        self.centralWidget().layout().activate()
+        self.workspace.layout().activate()
         self.layout().activate()
         fit_to_work_area(self)
 
