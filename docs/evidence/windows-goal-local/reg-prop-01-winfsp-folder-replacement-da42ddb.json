@@ -195,5 +195,204 @@
     "passed": 22,
     "failed": 0,
     "junit": "reg-prop-01-winfsp-properties-tests-da42ddb.xml"
+  },
+  "original_exe_reruns": {
+    "method": "Real packaged OpenCommander.exe and helper on an independent Win32 desktop. Folder context action and calculation verified through native window controls and Windows UI Automation targeted at the owned windows. Captures are from the owned native dialog only.",
+    "variants": [
+      {
+        "package_commit": "6a9e6e9",
+        "zip_sha256": "cedf3f431b3d7f42ca7a1b0732639c856950a6431314723156a9a13a4763dad2",
+        "helper_sha256": "95169fbd4f9a71bf6632d6d64e4ce51d8e34023d9a6a10a38f806c3abc088b92",
+        "exe_sha256": "5d3322a56868be42747925a1cb4cd0aa7fa810904a98d38aecda39f7bc1ac29c",
+        "case": "REG-PROP-01",
+        "original_exe_via_win32_uia": true,
+        "ui_controls": [
+          "Complete: 17 B (17 Bytes)",
+          "Complete: 71 B (71 Bytes)",
+          "Complete: 71 B (71 Bytes)"
+        ],
+        "win32_stat": {
+          "before": {
+            "volume": 3603493528,
+            "file_index": 5,
+            "creation_ns": 1796986800000000000,
+            "modified_ns": 1796986800000000000
+          },
+          "unchanged_after_cache_expiry": {
+            "volume": 3603493528,
+            "file_index": 10,
+            "creation_ns": 1796986800000000000,
+            "modified_ns": 1796986800000000000
+          },
+          "replacement": {
+            "volume": 3603493528,
+            "file_index": 16,
+            "creation_ns": 1797073200000000000,
+            "modified_ns": 1797073200000000000
+          }
+        },
+        "helper_folder_identity": {
+          "original": [
+            3603493528
+          ],
+          "replacement": [
+            3603493528
+          ]
+        },
+        "independent_http_sha256": {
+          "Archived/a.txt": "c752f777fbc22579a2f7d77a5b84d9ffa5fbc32716a6cb02c4a447a34cfb31a9",
+          "Fixture/b.txt": "3e9667f06738818fb4b571d35a9ea30722c0e524e67fbe7370d922069217d620",
+          "control.txt": "3742b11e4cb6940022b9e24e56e73d6ac057a14925bfb1248aa294378e639a80"
+        },
+        "status": "failed",
+        "language": "en",
+        "dark": false,
+        "dpi_for_window": 96,
+        "qt_scale": "system",
+        "test_desktop_switched": false,
+        "owned_mount_process_closed": true,
+        "owned_exe_closed": true
+      },
+      {
+        "package_commit": "da42ddb",
+        "zip_sha256": "dcfb579c9f17a5b93f622faf1f6095118e86bb3b77ee62242618ac79af800f5b",
+        "helper_sha256": "a3f49737eac79e1a865d9eeeb61af3c826df594d9359c4160c32757cd00d182f",
+        "exe_sha256": "8758b679f8d4ea013829dfa1f95e6e1a3f47889588cd41e7166ec3c631a8af3e",
+        "case": "REG-PROP-01",
+        "original_exe_via_win32_uia": true,
+        "ui_controls": [
+          "Complete: 17 B (17 Bytes)",
+          "Der Ordner wurde ausgetauscht. Eigenschaften erneut öffnen. / The folder was replaced. Reopen its properties.",
+          "Complete: 71 B (71 Bytes)"
+        ],
+        "win32_stat": {
+          "before": {
+            "volume": 634207626,
+            "file_index": 5,
+            "creation_ns": 1796986800000000000,
+            "modified_ns": 1796986800000000000
+          },
+          "unchanged_after_cache_expiry": {
+            "volume": 634207626,
+            "file_index": 10,
+            "creation_ns": 1796986800000000000,
+            "modified_ns": 1796986800000000000
+          },
+          "replacement": {
+            "volume": 634207626,
+            "file_index": 16,
+            "creation_ns": 1797073200000000000,
+            "modified_ns": 1797073200000000000
+          }
+        },
+        "helper_folder_identity": {
+          "original": [
+            634207626,
+            1796986800000000000
+          ],
+          "replacement": [
+            634207626,
+            1797073200000000000
+          ]
+        },
+        "independent_http_sha256": {
+          "Archived/a.txt": "c752f777fbc22579a2f7d77a5b84d9ffa5fbc32716a6cb02c4a447a34cfb31a9",
+          "Fixture/b.txt": "3e9667f06738818fb4b571d35a9ea30722c0e524e67fbe7370d922069217d620",
+          "control.txt": "3742b11e4cb6940022b9e24e56e73d6ac057a14925bfb1248aa294378e639a80"
+        },
+        "status": "passed",
+        "pictures": [
+          {
+            "name": "reg-prop-01-v56-en-light-original-dialog.png",
+            "sha256": "79f671524e704eb34a624e047f3ae2a9357cd93b8c2121551cdbb04c10022776",
+            "width": 696,
+            "height": 759
+          },
+          {
+            "name": "reg-prop-01-v56-en-light-reopened-dialog.png",
+            "sha256": "0059b684175381e9c4544737e488713b518e4a94b50998eeaab9fca38be37b06",
+            "width": 696,
+            "height": 759
+          }
+        ],
+        "language": "en",
+        "dark": false,
+        "dpi_for_window": 96,
+        "qt_scale": "system",
+        "test_desktop_switched": false,
+        "owned_mount_process_closed": true,
+        "owned_exe_closed": true
+      },
+      {
+        "package_commit": "da42ddb",
+        "zip_sha256": "dcfb579c9f17a5b93f622faf1f6095118e86bb3b77ee62242618ac79af800f5b",
+        "helper_sha256": "a3f49737eac79e1a865d9eeeb61af3c826df594d9359c4160c32757cd00d182f",
+        "exe_sha256": "8758b679f8d4ea013829dfa1f95e6e1a3f47889588cd41e7166ec3c631a8af3e",
+        "case": "REG-PROP-01",
+        "original_exe_via_win32_uia": true,
+        "ui_controls": [
+          "Vollständig: 17 B (17 Bytes)",
+          "Der Ordner wurde ausgetauscht. Eigenschaften erneut öffnen. / The folder was replaced. Reopen its properties.",
+          "Vollständig: 71 B (71 Bytes)"
+        ],
+        "win32_stat": {
+          "before": {
+            "volume": 209614740,
+            "file_index": 5,
+            "creation_ns": 1796986800000000000,
+            "modified_ns": 1796986800000000000
+          },
+          "unchanged_after_cache_expiry": {
+            "volume": 209614740,
+            "file_index": 10,
+            "creation_ns": 1796986800000000000,
+            "modified_ns": 1796986800000000000
+          },
+          "replacement": {
+            "volume": 209614740,
+            "file_index": 16,
+            "creation_ns": 1797073200000000000,
+            "modified_ns": 1797073200000000000
+          }
+        },
+        "helper_folder_identity": {
+          "original": [
+            209614740,
+            1796986800000000000
+          ],
+          "replacement": [
+            209614740,
+            1797073200000000000
+          ]
+        },
+        "independent_http_sha256": {
+          "Archived/a.txt": "c752f777fbc22579a2f7d77a5b84d9ffa5fbc32716a6cb02c4a447a34cfb31a9",
+          "Fixture/b.txt": "3e9667f06738818fb4b571d35a9ea30722c0e524e67fbe7370d922069217d620",
+          "control.txt": "3742b11e4cb6940022b9e24e56e73d6ac057a14925bfb1248aa294378e639a80"
+        },
+        "status": "passed",
+        "pictures": [
+          {
+            "name": "reg-prop-01-v56-de-dark-original-dialog.png",
+            "sha256": "978c7dee83e9f4d754633ab9a1ec7ecf3cd640e08e4106f780e72050c48828d2",
+            "width": 1036,
+            "height": 1119
+          },
+          {
+            "name": "reg-prop-01-v56-de-dark-reopened-dialog.png",
+            "sha256": "09fb4e1ab7831669c2eb76dc5666d7a39f67c0d17bbb05c2221275636a5d009d",
+            "width": 1036,
+            "height": 1119
+          }
+        ],
+        "language": "de",
+        "dark": true,
+        "dpi_for_window": 96,
+        "qt_scale": "1.5",
+        "test_desktop_switched": false,
+        "owned_mount_process_closed": true,
+        "owned_exe_closed": true
+      }
+    ]
   }
 }
