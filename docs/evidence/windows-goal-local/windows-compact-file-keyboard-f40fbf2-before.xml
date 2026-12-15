@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="3.570" timestamp="2026-12-15T11:27:31.105469+01:00" hostname="MINIPC-3D9PL"><testcase classname="linux.tests.test_ui" name="test_windows_file_keyboard_navigation_reveals_the_current_row" time="1.062"><failure message="assert False&#10; +  where False = &lt;built-in method contains of PySide6.QtCore.QRect object at 0x000001F087C45F80&gt;(PySide6.QtCore.QPoint(201, 256))&#10; +    where &lt;built-in method contains of PySide6.QtCore.QRect object at 0x000001F087C45F80&gt; = PySide6.QtCore.QRect(0, 0, 993, 192).contains&#10; +      where PySide6.QtCore.QRect(0, 0, 993, 192) = &lt;built-in method rect of PySide6.QtWidgets.QWidget object at 0x000001F087C17B40&gt;()&#10; +        where &lt;built-in method rect of PySide6.QtWidgets.QWidget object at 0x000001F087C17B40&gt; = &lt;PySide6.QtWidgets.QWidget(0x1f083bb5320, name=&quot;qt_scrollarea_viewport&quot;) at 0x000001F087C17B40&gt;.rect&#10; +    and   PySide6.QtCore.QPoint(201, 256) = &lt;built-in method mapTo of PySide6.QtWidgets.QWidget object at 0x000001F08829FAC0&gt;(&lt;PySide6.QtWidgets.QWidget(0x1f083bb5320, name=&quot;qt_scrollarea_viewport&quot;) at 0x000001F087C17B40&gt;, PySide6.QtCore.QPoint(0, 77))&#10; +      where &lt;built-in method mapTo of PySide6.QtWidgets.QWidget object at 0x000001F08829FAC0&gt; = &lt;PySide6.QtWidgets.QWidget(0x1f082669bb0, name=&quot;qt_scrollarea_viewport&quot;) at 0x000001F08829FAC0&gt;.mapTo&#10; +        where &lt;PySide6.QtWidgets.QWidget(0x1f082669bb0, name=&quot;qt_scrollarea_viewport&quot;) at 0x000001F08829FAC0&gt; = &lt;built-in method viewport of FileTable object at 0x000001F08829C180&gt;()&#10; +          where &lt;built-in method viewport of FileTable object at 0x000001F08829C180&gt; = &lt;opencommander.ui.FileTable(0x1f083c30320) at 0x000001F08829C180&gt;.viewport&#10; +      and   PySide6.QtCore.QPoint(0, 77) = &lt;built-in method bottomLeft of PySide6.QtCore.QRect object at 0x000001F087C17FC0&gt;()&#10; +        where &lt;built-in method bottomLeft of PySide6.QtCore.QRect object at 0x000001F087C17FC0&gt; = PySide6.QtCore.QRect(0, 26, 277, 52).bottomLeft">window_without_integration_scan = &lt;opencommander.ui.MainWindow(0x1f0804d16c0) at 0x000001F080DFC480&gt;
+app = &lt;PySide6.QtWidgets.QApplication(0x1f080686590) at 0x000001F0853F7400&gt;
+
+    @pytest.mark.skipif(os.name != 'nt', reason='Windows scrollable main workspace')
+    def test_windows_file_keyboard_navigation_reveals_the_current_row(window_without_integration_scan, app):
+        window = window_without_integration_scan
+        pane = window.panes[0]
+        (pane.directory / 'Zweite.txt').write_text('second file', encoding='utf-8')
+        pane.refresh()
+        wait(app, lambda: pane.proxy.rowCount() == 2)
+        window.resize(790, 480)
+        window.activateWindow()
+        table = pane.table
+        table.setFocus()
+        table.setCurrentIndex(pane.proxy.index(0, 0))
+        wait(app, table.hasFocus)
+        scroll_areas = (window.content_splitter.widget(0), window.centralWidget())
+        for area in scroll_areas:
+            area.verticalScrollBar().setValue(0)
+        app.processEvents()
+
+        QTest.keyClick(table, Qt.Key_Down)
+        assert table.currentIndex().row() == 1
+        row = table.visualRect(pane.proxy.index(1, 0))
+        for area in scroll_areas:
+            viewport = area.viewport()
+&gt;           assert viewport.rect().contains(table.viewport().mapTo(viewport, row.bottomLeft()))
+E           assert False
+E            +  where False = &lt;built-in method contains of PySide6.QtCore.QRect object at 0x000001F087C45F80&gt;(PySide6.QtCore.QPoint(201, 256))
+E            +    where &lt;built-in method contains of PySide6.QtCore.QRect object at 0x000001F087C45F80&gt; = PySide6.QtCore.QRect(0, 0, 993, 192).contains
+E            +      where PySide6.QtCore.QRect(0, 0, 993, 192) = &lt;built-in method rect of PySide6.QtWidgets.QWidget object at 0x000001F087C17B40&gt;()
+E            +        where &lt;built-in method rect of PySide6.QtWidgets.QWidget object at 0x000001F087C17B40&gt; = &lt;PySide6.QtWidgets.QWidget(0x1f083bb5320, name="qt_scrollarea_viewport") at 0x000001F087C17B40&gt;.rect
+E            +    and   PySide6.QtCore.QPoint(201, 256) = &lt;built-in method mapTo of PySide6.QtWidgets.QWidget object at 0x000001F08829FAC0&gt;(&lt;PySide6.QtWidgets.QWidget(0x1f083bb5320, name="qt_scrollarea_viewport") at 0x000001F087C17B40&gt;, PySide6.QtCore.QPoint(0, 77))
+E            +      where &lt;built-in method mapTo of PySide6.QtWidgets.QWidget object at 0x000001F08829FAC0&gt; = &lt;PySide6.QtWidgets.QWidget(0x1f082669bb0, name="qt_scrollarea_viewport") at 0x000001F08829FAC0&gt;.mapTo
+E            +        where &lt;PySide6.QtWidgets.QWidget(0x1f082669bb0, name="qt_scrollarea_viewport") at 0x000001F08829FAC0&gt; = &lt;built-in method viewport of FileTable object at 0x000001F08829C180&gt;()
+E            +          where &lt;built-in method viewport of FileTable object at 0x000001F08829C180&gt; = &lt;opencommander.ui.FileTable(0x1f083c30320) at 0x000001F08829C180&gt;.viewport
+E            +      and   PySide6.QtCore.QPoint(0, 77) = &lt;built-in method bottomLeft of PySide6.QtCore.QRect object at 0x000001F087C17FC0&gt;()
+E            +        where &lt;built-in method bottomLeft of PySide6.QtCore.QRect object at 0x000001F087C17FC0&gt; = PySide6.QtCore.QRect(0, 26, 277, 52).bottomLeft
+
+linux\tests\test_ui.py:1858: AssertionError</failure></testcase></testsuite></testsuites>

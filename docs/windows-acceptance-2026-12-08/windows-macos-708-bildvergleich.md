@@ -976,3 +976,8 @@ Die v54-Laufwerkswahl platziert den Bestätigungshinweis direkt oberhalb des Aus
 ## Eigenschaften eines WinFsp-WebDAV-Ordners in Windows v55
 
 Die Windows-Eigenschaften nennen für den getesteten Ordner FUSE-rclone und weisen fehlende Volume-Angaben ausdrücklich aus. Die Darstellung folgt dem tatsächlich geöffneten Dateisystem. Auf lokalem NTFS blieben Dateisystem, Kapazität und Rechte weiter sichtbar. [Vorher](../evidence/windows-goal-local/windows-v55-winfsp-volume-before-6a9e6e9.png) · [Nachher](../evidence/windows-goal-local/windows-v55-winfsp-volume-after-6a9e6e9.png) · [Prüfprotokoll](../evidence/windows-goal-local/windows-v55-winfsp-volume-properties-6a9e6e9.json)
+
+
+## Sichtbare Dateiauswahl im kleinen Fenster
+
+Die Mac-Referenz zeigt die markierte Dateizeile direkt in der Dateiliste. In der unveränderten Windows-EXE v58 lag die mit der Pfeiltaste ausgewählte Zeile im kleinen Fenster hinter dem unteren Rand des Dateibereichs. v59 scrollt den inneren Dateibereich und bei Bedarf die Arbeitsfläche bis zur vollständigen Zeile. Werkzeugleiste und Transferleiste blieben im dokumentierten Beispiel sichtbar. Die Leertaste öffnete die Vorschau der ausgewählten Datei. [Mac-Hauptfenster](../../build/macos-ui-ref-780b6e6/docs/macos-ui-reference/01-hauptfenster-hell-build542.png) · [v58 bei 150 Prozent](../../build/qa-v55-native-queue/a6fd52a01f/after-arrow.png) · [v59 bei 150 Prozent](../../build/qa-v55-native-queue/11d523944f/after-arrow.png) · [v59 bei 100 Prozent](../../build/qa-v55-native-queue/7989011b65/after-arrow.png) · [Prüfprotokoll](../evidence/windows-goal-local/windows-compact-file-keyboard-f40fbf2.json)

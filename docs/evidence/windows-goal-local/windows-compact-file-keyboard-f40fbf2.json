@@ -1,0 +1,266 @@
+{
+  "cases": [
+    "PROP-06",
+    "PROP-07"
+  ],
+  "method": "Native original Windows EXE on a dedicated inactive test desktop, mouse selection and posted arrow and Space keystrokes only to the verified package window. Native UI Automation and PrintWindow captures.",
+  "baseline": "At 150 percent Qt scaling the selected second row occupied y=663–740. Most of the row was below the file pane and clipped by the transfer strip.",
+  "result": "At the same settings v59 moved the selected row to y=603–680. The full row was visible and Space opened the verified contents. A second English/light run at 96 DPI with a 990×510 window also showed the entire selected row.",
+  "platform_difference": "The macOS reference shows both file panes and its native window chrome. In the smaller tested Windows window the nested scroll view moves to reveal the focused row while leaving the toolbar and transfer strip reachable.",
+  "mac_visual_reference": {
+    "commit": "780b6e6",
+    "drawn_build": 542,
+    "sha256": "8a389aa71d06bdf3fd17fccff752f1a4d29a9352c72d47c35bdeff28ac8f9636",
+    "local_path": "../../../build/macos-ui-ref-780b6e6/docs/macos-ui-reference/01-hauptfenster-hell-build542.png"
+  },
+  "comparison": [
+    {
+      "build": "v58",
+      "revision": "2e68511",
+      "case": "PROP-06",
+      "zip_sha256": "d36fcb438e711dda844afa8e212911b634281f422b94f0b11a8f678d439963ca",
+      "exe_sha256": "3ccf71a14dc9674bab5694f4949fe2f450aa3f588e5227a18af2188ae214351c",
+      "settings": {
+        "language": "de",
+        "dark": true,
+        "qt_scale": "1.5",
+        "window_dpi": 96,
+        "physical_size": [
+          1200,
+          790
+        ]
+      },
+      "first_selected_row": [
+        {
+          "Name": "Alpha.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 324.0,
+          "Top": 645.0,
+          "Width": 267.0,
+          "Height": 78.0,
+          "Text": null,
+          "Selected": true
+        }
+      ],
+      "second_row_after_down": {
+        "Name": "Second.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 324.0,
+        "Top": 663.0,
+        "Width": 240.0,
+        "Height": 78.0,
+        "Text": null,
+        "Selected": true
+      },
+      "preview_title": "Second.txt",
+      "preview_fixture_text_verified": true,
+      "pictures": [
+        {
+          "name": "before-arrow.png",
+          "sha256": "215e9a47b324ce0cb4819f0a618bbd382f6c1278e306d32de043daf1232dd543",
+          "width": 1200,
+          "height": 790,
+          "local_path": "../../../build/qa-v55-native-queue/a6fd52a01f/before-arrow.png"
+        },
+        {
+          "name": "after-arrow.png",
+          "sha256": "ee4786c2b25b8873f0092a32c4f0c9c84ad291befa14c996752e571c1cec72f9",
+          "width": 1200,
+          "height": 790,
+          "local_path": "../../../build/qa-v55-native-queue/a6fd52a01f/after-arrow.png"
+        }
+      ],
+      "fixture_sha256": {
+        "Alpha.txt": "3c54ae114f29f57239c26feb075993da01dcffd77ab9b5f190f4f907d1e3eb0a",
+        "Second.txt": "1ea9106f09eb954be9e21074343da6266502c14500854612c4a954b030df8515",
+        "Control.txt": "17e42aa1a5425633a40007e192aea8041a2ecdc72d7b5c2fd9c3b1bcf7576bb5"
+      },
+      "owned_window_closed": true
+    },
+    {
+      "build": "v59",
+      "revision": "f40fbf2",
+      "case": "PROP-06",
+      "zip_sha256": "0f2b101c08335989c0abb0d921241bb598807c72c29745b55a33f89e6a81d956",
+      "exe_sha256": "09e3ef96c2722caf8909a9046dcfb0579d79b33cc5aaf656dcc1e7349004f2e2",
+      "settings": {
+        "language": "de",
+        "dark": true,
+        "qt_scale": "1.5",
+        "window_dpi": 96,
+        "physical_size": [
+          1200,
+          790
+        ]
+      },
+      "first_selected_row": [
+        {
+          "Name": "Alpha.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 324.0,
+          "Top": 645.0,
+          "Width": 267.0,
+          "Height": 78.0,
+          "Text": null,
+          "Selected": true
+        }
+      ],
+      "second_row_after_down": {
+        "Name": "Second.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 324.0,
+        "Top": 603.0,
+        "Width": 240.0,
+        "Height": 78.0,
+        "Text": null,
+        "Selected": true
+      },
+      "preview_title": "Second.txt",
+      "preview_fixture_text_verified": true,
+      "pictures": [
+        {
+          "name": "before-arrow.png",
+          "sha256": "44e6b8f1bf59db21787b8e347cef7d2f2ed46bc1b4e985053538308ac85766ae",
+          "width": 1200,
+          "height": 790,
+          "local_path": "../../../build/qa-v55-native-queue/11d523944f/before-arrow.png"
+        },
+        {
+          "name": "after-arrow.png",
+          "sha256": "349f35dbcaf2cb3a4b3369971b36f2a8d8912426d567f6104cf27e613fb199b5",
+          "width": 1200,
+          "height": 790,
+          "local_path": "../../../build/qa-v55-native-queue/11d523944f/after-arrow.png"
+        }
+      ],
+      "fixture_sha256": {
+        "Alpha.txt": "3c54ae114f29f57239c26feb075993da01dcffd77ab9b5f190f4f907d1e3eb0a",
+        "Second.txt": "1ea9106f09eb954be9e21074343da6266502c14500854612c4a954b030df8515",
+        "Control.txt": "17e42aa1a5425633a40007e192aea8041a2ecdc72d7b5c2fd9c3b1bcf7576bb5"
+      },
+      "owned_window_closed": true
+    },
+    {
+      "build": "v59",
+      "revision": "f40fbf2",
+      "case": "PROP-06",
+      "zip_sha256": "0f2b101c08335989c0abb0d921241bb598807c72c29745b55a33f89e6a81d956",
+      "exe_sha256": "09e3ef96c2722caf8909a9046dcfb0579d79b33cc5aaf656dcc1e7349004f2e2",
+      "settings": {
+        "language": "en",
+        "dark": false,
+        "qt_scale": "system",
+        "window_dpi": 96,
+        "physical_size": [
+          990,
+          510
+        ]
+      },
+      "first_selected_row": [
+        {
+          "Name": "Alpha.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 387.0,
+          "Width": 203.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": true
+        }
+      ],
+      "second_row_after_down": {
+        "Name": "Second.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 382.0,
+        "Width": 189.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": true
+      },
+      "preview_title": "Second.txt",
+      "preview_fixture_text_verified": true,
+      "pictures": [
+        {
+          "name": "before-arrow.png",
+          "sha256": "67dba1f27c5791a4e6f198d64e2f07deccc2872868cf47b4659101a0c47d525a",
+          "width": 990,
+          "height": 510,
+          "local_path": "../../../build/qa-v55-native-queue/7989011b65/before-arrow.png"
+        },
+        {
+          "name": "after-arrow.png",
+          "sha256": "0c65f2c9e9289cba82a262c8b7dc3d59a4bd3fdbe012f86baced7edea5c51220",
+          "width": 990,
+          "height": 510,
+          "local_path": "../../../build/qa-v55-native-queue/7989011b65/after-arrow.png"
+        }
+      ],
+      "fixture_sha256": {
+        "Alpha.txt": "3c54ae114f29f57239c26feb075993da01dcffd77ab9b5f190f4f907d1e3eb0a",
+        "Second.txt": "1ea9106f09eb954be9e21074343da6266502c14500854612c4a954b030df8515",
+        "Control.txt": "17e42aa1a5425633a40007e192aea8041a2ecdc72d7b5c2fd9c3b1bcf7576bb5"
+      },
+      "owned_window_closed": true
+    }
+  ],
+  "regression_suites": {
+    "before": {
+      "tests": 1,
+      "failures": 1,
+      "junit": "windows-compact-file-keyboard-f40fbf2-before.xml"
+    },
+    "after": {
+      "tests": 39,
+      "failures": 0,
+      "junit": "windows-compact-file-keyboard-f40fbf2-after.xml"
+    }
+  },
+  "package_smoke": {
+    "case": "REG-XP-042",
+    "related_windows_cases": [
+      "START-01",
+      "DEVICE-06"
+    ],
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v59",
+    "execution": "Unmodified unpacked Windows OpenCommander.exe, native Windows runtime, Qt offscreen without foreground input. Private application profiles in the active Windows account.",
+    "result": "Windows-Hostvariante bestanden. Der Start im getrennten Windows-Testgast bleibt offen.",
+    "expected": "Kaltstart mit frischem Profil aus dem entpackten Paket. App rendert und beendet sich regulär.",
+    "actual": "Der EXE-Aufruf endete mit Code 0 und gab die Profil-Sperre zurück. Der echte GUI-Kopierpfad, JPEG, Medienabruf und Windows-TLS waren erfolgreich.",
+    "untested": [
+      "separate Windows test account and Windows guest",
+      "shell integration and platform signing"
+    ],
+    "zip_sha256": "0f2b101c08335989c0abb0d921241bb598807c72c29745b55a33f89e6a81d956",
+    "exe_sha256": "09e3ef96c2722caf8909a9046dcfb0579d79b33cc5aaf656dcc1e7349004f2e2",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 7.906,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "snapshots": [],
+    "untouched_input_sha256": {
+      "QA source.txt": "ac5a0ca3f42d9b71203863d3af3eb681a8ac4d23b761ca46d82fd806fa57338e",
+      "QA target.txt": "2d0d2de509d71e705848c9bcb3d312f0f06af640be88137e0996c9f7ed1864a0"
+    }
+  },
+  "limits": "The German run uses process-local Qt 150 percent on a 96 DPI desktop. No system-wide DPI setting was changed. Full private screenshots are retained as local build artifacts."
+}
