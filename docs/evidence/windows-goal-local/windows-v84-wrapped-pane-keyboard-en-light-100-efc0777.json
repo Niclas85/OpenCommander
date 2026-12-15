@@ -1,0 +1,76 @@
+{
+  "build": "Windows v84",
+  "commit": "efc0777",
+  "exe_sha256": "51c4a056fdbac6c03ad5ac78b0e05d4b45a9fa5a9c82982e8827d500d80760e0",
+  "manifest_sha256": "8d67273c1e1bcfcfacf4f2ec468b307ac29c68a2bf4476ff09f18bea52438c85",
+  "method": "native Windows GUI on an unswitched private desktop, English, light, 100 percent Qt scale",
+  "input_sha256": {
+    "Control.bin": "53f879960d7142fd7c018c801fed42ddc6621c47f70a7851165de4cac259dc77",
+    "QA Alpha.txt": "8f3c01d139f445eeff5ff0598fb3b1ff5426266fb0171621995fb991309d6791",
+    "QA Zweite.txt": "3323a38fff5196ebb535bcd4d82bd704f96bb3eab54c54a072f7676b2bcbeca3"
+  },
+  "main_rect_pixels": [
+    0,
+    0,
+    790,
+    480
+  ],
+  "filter_hint_before_scroll": [
+    {
+      "Name": "2 of 3 entries \u00b7 Filter active",
+      "Type": "ControlType.Text",
+      "Value": null,
+      "Enabled": true,
+      "Left": 207.0,
+      "Top": 399.0,
+      "Width": 91.0,
+      "Height": 30.0,
+      "Text": null,
+      "Selected": null
+    }
+  ],
+  "initial_top_pixels": [
+    466.0,
+    518.0
+  ],
+  "first_selected": "QA Alpha.txt",
+  "before_hide_second": 396.0,
+  "focus_fixture": "The first file is clicked after partial scroll; the next file remains partially clipped.",
+  "second_before_key": 396.0,
+  "second_after_key": {
+    "Name": "QA Zweite.txt",
+    "Type": "ControlType.DataItem",
+    "Value": "",
+    "Enabled": true,
+    "Left": 207.0,
+    "Top": 352.0,
+    "Width": 160.0,
+    "Height": 52.0,
+    "Text": null,
+    "Selected": true
+  },
+  "filter_hint_after_scroll": [
+    {
+      "Name": "2 of 3 entries \u00b7 Filter active",
+      "Type": "ControlType.Text",
+      "Value": null,
+      "Enabled": true,
+      "Left": 207.0,
+      "Top": 273.0,
+      "Width": 91.0,
+      "Height": 30.0,
+      "Text": null,
+      "Selected": null
+    }
+  ],
+  "screenshot": {
+    "name": "keyboard-revealed-file.png",
+    "sha256": "cd98e483078459763970f6cd499fc2091c8c63a46071680aec8a0410aa9eeae0",
+    "width": 790,
+    "height": 480,
+    "file_pane_excerpt": "windows-v84-wrapped-pane-keyboard-en-light-100-efc0777.png",
+    "file_pane_excerpt_sha256": "fc2d3bc06026d83d1177e1a74617f9b2dc8b544a3cde9a2e296d2ebe5a01b045"
+  },
+  "status": "passed",
+  "app_exit_code": 0
+}
