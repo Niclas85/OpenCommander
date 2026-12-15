@@ -889,6 +889,9 @@ class FileEngine:
                 record['cloud_binding'] = cloud_binding
         elif exfat_mount:
             record.update(snapshot_version=3, snapshot_mount=exfat_mount)
+        if os.name == 'nt' and operation['label'] == 'move' and record.get('snapshot_version', 1) in (1, 3):
+            if location := windows_undo_directory(Path(source).parent):
+                record['move_source_directory'] = location
         if verify_entry and check:
             check()
         save_record(record)
@@ -1710,6 +1713,15 @@ class FileEngine:
                 continue
             preserved_source = (record.get('preserved_source_snapshot') or record.get('provider_source_receipt')
                                 or record.get('chained_move_source'))
+            windows_plain_move = (os.name == 'nt' and operation['label'] == 'move' and record['kind'] == 'move'
+                                  and not preserved_source and record.get('snapshot_version', 1) in (1, 3))
+            if windows_plain_move and not record['reverted']:
+                original_source = record.get('move_source_directory')
+                if (not native_path(source.parent).is_dir()
+                        or (original_source and windows_undo_directory(source.parent) != original_source)):
+                    raise UndoConflict('source_location_unavailable', source,
+                                       'Rückgängig gestoppt: Ursprüngliche Quelle nicht verfügbar. / '
+                                       'Undo stopped: the original source location is unavailable.')
             if (os.name == 'nt' and backup and record['kind'] == 'move'
                     and not preserved_source
                     and (record.get('undo_move') or self._same_ntfs_replacement(source, target, backup, record))):

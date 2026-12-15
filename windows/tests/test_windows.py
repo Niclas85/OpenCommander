@@ -1994,6 +1994,48 @@ def test_replacement_undo_rejects_changed_ntfs_backup(tmp_path, monkeypatch, whe
     assert not reloaded.history
 
 
+@pytest.mark.parametrize('replace', [False, True])
+def test_windows_move_first_undo_requires_original_source_directory(tmp_path, replace):
+    source_dir, target_dir, state = (tmp_path / name for name in ('source', 'target', 'state'))
+    source_dir.mkdir()
+    target_dir.mkdir()
+    src, dst = source_dir / 'file.txt', target_dir / 'file.txt'
+    src.write_bytes(b'moved')
+    if replace:
+        dst.write_bytes(b'previous')
+    engine = FileEngine(state)
+    engine.transfer([src], target_dir, move=True, conflict='replace' if replace else 'keep')
+    operation = engine.history[0]
+    assert operation['records'][0]['move_source_directory']
+    held = tmp_path / 'original directory'
+    source_dir.rename(held)
+    for substitute in (False, True):
+        if substitute:
+            source_dir.mkdir()
+            control = source_dir / 'untouched.txt'
+            control.write_bytes(b'control')
+        reopened = FileEngine(state)
+        with pytest.raises(SafetyError, match='original source location'):
+            reopened.undo(operation['id'])
+        assert reopened.history[0]['id'] == operation['id']
+        assert not src.exists() and dst.read_bytes() == b'moved'
+        if substitute:
+            assert list(source_dir.iterdir()) == [control] and control.read_bytes() == b'control'
+            control.unlink()
+            source_dir.rmdir()
+        else:
+            assert not source_dir.exists()
+    held.rename(source_dir)
+    reopened = FileEngine(state)
+    reopened.undo(operation['id'])
+    assert src.read_bytes() == b'moved'
+    if replace:
+        assert dst.read_bytes() == b'previous'
+    else:
+        assert not dst.exists()
+    assert not reopened.history
+
+
 @pytest.mark.parametrize('side', ['source', 'target'])
 def test_generic_move_undo_requires_original_directory_after_checkpoint(tmp_path, monkeypatch, side):
     from opencommander import operations
