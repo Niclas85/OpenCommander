@@ -2450,6 +2450,12 @@ def transfer(engine, identifier):
                     raise SafetyError('Online-Laufwerk nicht verbunden. Wieder verbinden und danach Fortsetzen wählen; '
                                       'der Kopierstand bleibt gespeichert. / Reconnect the online drive, then resume; saved progress is retained: ' + guard['path'])
                 if expected_mount.get('filesystem') == 'smb' and len(expected_mount.get('root', '')) == 3:
+                    if guard['path'] in job['sources']:
+                        if actual_mount is None:
+                            raise SafetyError('SMB-Quelle nicht erreichbar. Ursprüngliche SMB-Freigabe erneut verbinden und fortsetzen. / '
+                                              f'SMB source unavailable. Reconnect the original SMB share and resume: {guard["path"]}')
+                        raise SafetyError('Am Quellpfad ist eine andere SMB-Freigabe verbunden. Ursprüngliche Freigabe erneut verbinden und fortsetzen. / '
+                                          f'A different SMB source is connected. Reconnect the original SMB share and resume: {guard["path"]}')
                     raise SafetyError('Netzlaufwerk fehlt oder wurde ersetzt. Ursprüngliche SMB-Freigabe erneut verbinden und fortsetzen. / '
                                       f'Drive missing or replaced. Reconnect the original SMB share and resume: {guard["path"]}')
                 if os.name == 'nt' and len(expected_mount.get('root', '')) == 3 and expected_mount.get('filesystem') != 'fuse.rclone':

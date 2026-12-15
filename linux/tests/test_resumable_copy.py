@@ -2162,7 +2162,11 @@ def test_completed_checkpoint_tampering_is_still_detected(fixture):
     assert not (target / 'journey').exists()
 
 
-@pytest.mark.parametrize('kind', ['local', 'local_replaced', 'online'])
+@pytest.mark.parametrize('kind', [
+    'local', 'local_replaced', 'online',
+    pytest.param('smb_source_missing', marks=pytest.mark.skipif(os.name != 'nt', reason='Windows SMB mapping')),
+    pytest.param('smb_source_replaced', marks=pytest.mark.skipif(os.name != 'nt', reason='Windows SMB mapping')),
+])
 def test_unavailable_mount_does_not_erase_saved_progress(fixture, monkeypatch, kind):
     import opencommander.resumable_copy as copies
     engine, source, target = fixture
@@ -2177,12 +2181,19 @@ def test_unavailable_mount_does_not_erase_saved_progress(fixture, monkeypatch, k
     if kind == 'online':
         saved['guards'][0]['mount']={'root':str(source),'filesystem':'fuse.rclone','device':'fixture:'}
         engine.transfers.save(saved)
+    if kind.startswith('smb_source'):
+        saved['guards'][0]['mount'] = {'root': 'Y:\\', 'filesystem': 'smb', 'device': 'test-share'}
+        engine.transfers.save(saved)
     mount = saved['guards'][0]['mount']
-    replacement = dict(mount, device='replacement-volume') if kind == 'local_replaced' else None
-    monkeypatch.setattr(copies, 'mount_identity', lambda _: replacement)
+    replacement = dict(mount, device='replacement-volume') if kind.endswith('_replaced') else None
+    monkeypatch.setattr(copies, 'mount_identity', lambda path: replacement if Path(path) == file else saved['guards'][1]['mount'])
     resumed = FileEngine(engine.state_dir)
     if kind == 'online':
         message = 'Reconnect the online drive'
+    elif kind == 'smb_source_missing':
+        message = 'SMB source unavailable'
+    elif kind == 'smb_source_replaced':
+        message = 'A different SMB source is connected'
     elif os.name == 'nt':
         message = 'A different drive is connected' if replacement else 'Drive missing or unavailable'
     else:
