@@ -1,0 +1,99 @@
+{
+  "initial_app": {
+    "App Multi A.txt": "b1d40783d46bcec3abfa72f5a9b29b2806bea89b963aaa036f6df92221b0016b",
+    "App Multi B.txt": "20d6c4d1ffb4a59e4a3ce94de8a4d681e18ca4b86ed020c87e89e1648c48e23f",
+    "App Single.txt": "97be91a9c01fd262261905dbbdfda3a0ce2fa509694d0e9759a8eaf0eb02f575",
+    "App Folder/Nested.txt": "a985ba22eb6f3c04a3ac7b5f76cc1b074e4f946d9fa619a4328a73d1855667eb"
+  },
+  "initial_explorer": {
+    "Explorer Multi A.txt": "84f1bbb65b5d5ab6806da68ad79daa813955871476ef2e9900387d10cdf91a64",
+    "Explorer Multi B.txt": "752dda1d17f6fd271d7bb281b3d5faf0e98c67f3f1d3beeb9991c6b54cf6f36f",
+    "Explorer Single.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae",
+    "Explorer Folder/Nested.txt": "c111c5bc936cd7fd3b9eb0fd38055176aad91d1270bd20d90c12121e224c349a"
+  },
+  "exe_sha256": "39fb41559b9e03cec7ac0fdbe5271e1eac2fd228d4733e2b53695c0c2c663fb6",
+  "app_destination_sha256": {
+    "Explorer Multi A.txt": "84f1bbb65b5d5ab6806da68ad79daa813955871476ef2e9900387d10cdf91a64",
+    "Explorer Multi B.txt": "752dda1d17f6fd271d7bb281b3d5faf0e98c67f3f1d3beeb9991c6b54cf6f36f",
+    "Explorer Single.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae",
+    "Explorer Folder/Nested.txt": "c111c5bc936cd7fd3b9eb0fd38055176aad91d1270bd20d90c12121e224c349a"
+  },
+  "explorer_destination_sha256": {
+    "App Multi A.txt": "b1d40783d46bcec3abfa72f5a9b29b2806bea89b963aaa036f6df92221b0016b",
+    "App Multi B.txt": "20d6c4d1ffb4a59e4a3ce94de8a4d681e18ca4b86ed020c87e89e1648c48e23f",
+    "App Single.txt": "97be91a9c01fd262261905dbbdfda3a0ce2fa509694d0e9759a8eaf0eb02f575",
+    "Explorer Multi A.txt": "84f1bbb65b5d5ab6806da68ad79daa813955871476ef2e9900387d10cdf91a64",
+    "Explorer Multi B.txt": "752dda1d17f6fd271d7bb281b3d5faf0e98c67f3f1d3beeb9991c6b54cf6f36f",
+    "Explorer Single.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae",
+    "App Folder/Nested.txt": "a985ba22eb6f3c04a3ac7b5f76cc1b074e4f946d9fa619a4328a73d1855667eb",
+    "Explorer Folder/Nested.txt": "c111c5bc936cd7fd3b9eb0fd38055176aad91d1270bd20d90c12121e224c349a"
+  },
+  "app_history_entries": 3,
+  "windows_closed": true,
+  "product_commit": "dfcc248",
+  "archive_sha256": "6db0ac2d50644bcc124d53c18fa471d609f9bf73cd32acac53c7cf18d9e6cb2e",
+  "cases": [
+    "FILE-03",
+    "REG-DROP-03"
+  ],
+  "gestures": [
+    {
+      "direction": "app to Explorer",
+      "selection": "one file",
+      "status": "passed"
+    },
+    {
+      "direction": "app to Explorer",
+      "selection": "folder with nested file",
+      "status": "passed"
+    },
+    {
+      "direction": "app to Explorer",
+      "selection": "two files",
+      "status": "passed"
+    },
+    {
+      "direction": "Explorer to app",
+      "selection": "one file",
+      "status": "passed"
+    },
+    {
+      "direction": "Explorer to app",
+      "selection": "folder with nested file",
+      "status": "passed"
+    },
+    {
+      "direction": "Explorer to app",
+      "selection": "two files",
+      "status": "passed"
+    }
+  ],
+  "no_production_files_written": true,
+  "screenshots": {
+    "out-single.png": {
+      "sha256": "5c32746336f01da11e0c9cb3e3bedeeae7483e46ad2840f694bf11f24c1693ef",
+      "local_path": "build/qa-device05-windows-raw-image-d05a59e/explorer-final-dfcc248/visible-88b83adb/out-single.png"
+    },
+    "out-folder.png": {
+      "sha256": "f3aaf14d15d2cb5fb331530b24f4845e0745283e96e1907ba3cf49f205bbe8df",
+      "local_path": "build/qa-device05-windows-raw-image-d05a59e/explorer-final-dfcc248/visible-88b83adb/out-folder.png"
+    },
+    "out-multi.png": {
+      "sha256": "c6d31c2c825eb009659a9856db526c0db548f69e0edcd8f04698f64a3ae589c8",
+      "local_path": "build/qa-device05-windows-raw-image-d05a59e/explorer-final-dfcc248/visible-88b83adb/out-multi.png"
+    },
+    "in-single.png": {
+      "sha256": "8ef2f2cf2884ba965b692f2fd6645bce958a337f95a8289b48089af20536aec4",
+      "local_path": "build/qa-device05-windows-raw-image-d05a59e/explorer-final-dfcc248/visible-88b83adb/in-single.png"
+    },
+    "in-folder.png": {
+      "sha256": "7e9e7ccc89e5cafff245f1b6f6a6a41adc63cc98ce670eb73f2adab20c8357bf",
+      "local_path": "build/qa-device05-windows-raw-image-d05a59e/explorer-final-dfcc248/visible-88b83adb/in-folder.png"
+    },
+    "in-multi.png": {
+      "sha256": "8d237cf8c162be940e968ba319accc0dfbfd20f1220d015cebddfe424749c9bc",
+      "local_path": "build/qa-device05-windows-raw-image-d05a59e/explorer-final-dfcc248/visible-88b83adb/in-multi.png"
+    }
+  },
+  "platform_note": "Explorer file-name normalization for leading whitespace is tracked separately under REG-DROP-02."
+}

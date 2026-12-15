@@ -28,7 +28,9 @@ Im aktuellen Windows-Hauptfenster richtet sich die Datumsspalte nach der Breite 
 
 Qt wurde bei 100, 150 und 200 % geprüft. Bei 200 % im kleinen Fenster lassen sich Werkzeugleiste und Orte horizontal scrollen. [Kleines Windows-Fenster bei 200 %](../../build/qa-smb-proof-package-4f0e047/windows-screenshots/main-en-dark-2-small.png)
 
-Der aktuell geprüfte entpackte Windows-Build 0.3.25rc13 x64 aus 2e54c82 zeigt den gespeicherten Rückgängig-Konflikt direkt auf der kompakten Historienkarte. Die vorherige EXE zeigte bei derselben Historie nur den Stoppstatus. Der Grund ist bei 100 Prozent auf Englisch/Hell und bei 150 Prozent auf Deutsch/Dunkel vollständig lesbar. Alle 749 Dateien der portablen Fassung wurden geprüft. Eine ZIP-Datei konnte auf C: wegen fehlenden Speicherplatzes nicht fertiggestellt werden. [Entpackte Windows-EXE](../../build/qa-device05-windows-raw-image-d05a59e/fixed-package-v10/unpacked/OpenCommander/OpenCommander.exe) · [Prüfprotokoll mit SHA-256](../evidence/windows-goal-local/windows-history-compact-conflict-2e54c82.json) · [Deutsch/Dunkel, 150 Prozent](../../build/qa-device05-windows-raw-image-d05a59e/history-v10-captures/v10-de-1.5.png) · [Englisch/Hell, 100 Prozent](../../build/qa-device05-windows-raw-image-d05a59e/history-v10-captures/v10-en-1.png)
+Der entpackte Windows-Build 0.3.25rc13 x64 aus 2e54c82 zeigt den gespeicherten Rückgängig-Konflikt direkt auf der kompakten Historienkarte. Die vorherige EXE zeigte bei derselben Historie nur den Stoppstatus. Der Grund ist bei 100 Prozent auf Englisch/Hell und bei 150 Prozent auf Deutsch/Dunkel vollständig lesbar. Alle 749 Dateien der portablen Fassung wurden geprüft. Eine ZIP-Datei konnte auf C: wegen fehlenden Speicherplatzes nicht fertiggestellt werden. [Entpackte Windows-EXE](../../build/qa-device05-windows-raw-image-d05a59e/fixed-package-v10/unpacked/OpenCommander/OpenCommander.exe) · [Prüfprotokoll mit SHA-256](../evidence/windows-goal-local/windows-history-compact-conflict-2e54c82.json) · [Deutsch/Dunkel, 150 Prozent](../../build/qa-device05-windows-raw-image-d05a59e/history-v10-captures/v10-de-1.5.png) · [Englisch/Hell, 100 Prozent](../../build/qa-device05-windows-raw-image-d05a59e/history-v10-captures/v10-en-1.png)
+
+Im aktuellen Windows-Paket dfcc248 wurden sechs echte Ziehgesten zwischen OpenCommander und Datei-Explorer nachgeprüft. In beiden Richtungen bestanden eine Datei, ein Ordner mit Unterdatei und eine Mehrfachauswahl aus zwei Dateien. Unabhängige SHA-256-Prüfungen bestätigten die Kopien und ihre unveränderten Quellen. Drei eingehende Kopieraufträge erschienen in der Historie. Beide Testfenster wurden geschlossen. [Testbeleg und Screenshot-Prüfsummen](../evidence/windows-goal-local/windows-explorer-native-six-drags-dfcc248.json)
 
 ## Abnahme und offene Varianten
 
@@ -37,7 +39,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert die jeweils geprüften Windows-P
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 128 | 0 | 0 | 30 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 203 | 0 | 7 | 56 | 33 | 1 |
+| 300 historische Mac-Regressionen unter Windows | 204 | 0 | 7 | 59 | 28 | 2 |
 | 14 Build-708-Varianten | 8 | 0 | 1 | 5 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
