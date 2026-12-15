@@ -1,0 +1,84 @@
+{
+  "case": "REG-XP-025 / START-03",
+  "status": "Teilbelegt",
+  "package_commit": "8c7596d",
+  "package": "OpenCommander 0.3.25rc13 Windows x64 v37",
+  "exe_sha256": "a29823e9ee3c31d31a50aedc849f1ef5c10f6d72272baf05ce6a28ac03c9534b",
+  "zip_sha256": "425408aed5045dac8614d65ddfa9d8aee51379294e1542a051885434a9e9c7dd",
+  "scope": "Read-only Shell association lookup. Refusal in native Windows Qt with unmodified code extracted from v37, file-backed QA profiles and registry writes blocked by the harness. Explicit native ShellExecuteEx handoff to the unchanged Windows EXE, Qt offscreen.",
+  "association_roles": {
+    "Directory": {
+      "resolved": true,
+      "handler": "VSLauncher.exe",
+      "delegated": false
+    },
+    "Folder": {
+      "resolved": true,
+      "handler": "Explorer.exe",
+      "delegated": true
+    },
+    "Drive": {
+      "resolved": false,
+      "handler": null,
+      "delegated": false
+    }
+  },
+  "associations_unchanged": true,
+  "package_already_matching_effective_default": false,
+  "prompts": {
+    "de": {
+      "question": "Ordner standardmäßig mit OpenCommander öffnen? Die Änderung gilt nur für dein Windows-Benutzerkonto. Rückgängig mit uninstall-local.ps1 im Anwendungspaket.",
+      "default_is_no": true,
+      "capture": true,
+      "labels": [
+        "&Ja",
+        "&Nein"
+      ],
+      "escape_is_no": true,
+      "input": "Escape",
+      "decline_persists": true,
+      "screenshot_sha256": "c5d019a3957b1dd86eb18f566b2eab864989de3fb6fa6ca465b0c72ce3cf1633",
+      "screenshot": "docs/evidence/windows-goal-local/start-03-windows-localized-first-start-v37-8c7596d-de.png"
+    },
+    "en": {
+      "question": "Open folders with OpenCommander by default? This applies only to your Windows account. Revert using uninstall-local.ps1 in the application package.",
+      "default_is_no": true,
+      "capture": true,
+      "labels": [
+        "&Yes",
+        "&No"
+      ],
+      "escape_is_no": true,
+      "input": "Click No",
+      "decline_persists": true,
+      "screenshot_sha256": "ccd2a0e3475e857997f7121ec17bbecab48db695fa6e6fe9d0770a5263d44b68",
+      "screenshot": "docs/evidence/windows-goal-local/start-03-windows-localized-first-start-v37-8c7596d-en.png"
+    }
+  },
+  "handoff": {
+    "exact_target_reopened": true,
+    "other_pane_unchanged": true,
+    "exit_code": 0,
+    "profile_lock_released": true,
+    "file_sha256": "8c4a1ec8c9512b5f1ed12fdd0c4538148142090d5d61ce1054cea6ecc0b77df7",
+    "screenshot_sha256": "e274911d85576691d25b7cff141a7ee519d3a5d161410b306c1c0cade6b7985c"
+  },
+  "remaining": "Choose the default in a separate Windows desktop account, open the ordinary test folder through Explorer's effective default, and restore the previous assignment.",
+  "fixed_issue": "WIN-20261215-01",
+  "targeted_tests": {
+    "passed": 7,
+    "junit": "build/qa-start03-v37-targeted.xml"
+  },
+  "archive_entries_verified": 749,
+  "unmodified_exe_smoke": {
+    "elapsed_seconds": 3.032,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "package_change": "Only the frozen Windows shell module changed in each shipped executable, and the package includes its matching source file."
+}
