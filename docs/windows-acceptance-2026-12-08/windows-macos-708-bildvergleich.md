@@ -6,6 +6,8 @@ Die vorhandenen Windows-Korrekturen und Prüfunterlagen blieben erhalten. Der Ar
 
 ## Bildvergleich
 
+Der Cloud-Ordnerbaum im Windows-Paket `6216468` verwendet wie die Mac-Ansicht bestätigte Anbieterlisten. Im kontrollierten OneDrive-Nachtest waren der gespeicherte Unterordner links und der Elternordner rechts nach dem Neustart ausgewählt. Ein weiterer Zweig liess sich mit Maus und Tastatur öffnen. [Windows-Screenshot](../../build/qa-onedrive-saved-parent-v25-final/cloud-folder-tree.png) · [Prüfbeleg](../evidence/windows-goal-local/reg-cloud-15-windows-native-cloud-tree-6216468.json)
+
 Mit dem vollständig entpackten Paket `fdcc055` entstanden 21 neue Aufnahmen auf Deutsch und Englisch, in Hell und Dunkel, im Haupt- und kleinen Fenster sowie mit Qt-Skalierung von 100, 150 und 200 Prozent. Die macOS-Vergleichsbilder zeigen unter anderem die Farbgruppen der Werkzeugleiste, die Bereichsrahmen und die Suchfelder. Windows verwendet Laufwerksbuchstaben und eigene Dialogfenster. Eine zusätzliche Aufnahme ohne Qt-Skalierungswert bestätigte mit der Win32-Abfrage für das konkrete Fenster 96 DPI, also 100 Prozent. Die globale Windows-Skalierung bei 150 und 200 Prozent bleibt offen. [Windows-Aufnahmen und SHA-256](../../build/qa-macos-708-views-fdcc055/windows-screenshots/captures.json) · [Native 100 Prozent](../../build/qa-macos-708-views-fdcc055/windows-screenshots/main-en-light-native-dpi.png)
 
 In `96bacd4` unterscheiden Orte und Verbindungen die Symbole von Netz-, DVD- und anderen Laufwerken. Die deutsche Laufwerksbezeichnung und die Einzahl der Dateiliste sind korrigiert. Automatisches Aktualisieren erhält die letzte Statusmeldung im Verbindungsdialog. 27 gezielte Windows-Tests und 20 Linux-Tests bestanden. Das vollständige ZIP wurde mit 749 SHA-256-Prüfungen frisch entpackt. Nach einer Verzögerung des Windows-Hilfsprozesses, die auch im Vorgänger auftrat, bestand der erneute Starttest Bildanzeige, Download, Oberflächenkopie und TLS und schloss die App regulär. Die EXE erzeugte im Nachlauf dieselben 21 Referenzansichten sowie die Aufnahme bei nativer Windows-Skalierung von 100 Prozent. Beim erneuten Auswurftest in Verbindungen blieb die Meldung zum pausierten Auftrag nach 6,5 Sekunden sichtbar. Der Vorgänger `fdcc055` löschte sie bei der automatischen Aktualisierung. Beide Läufe erhielten das Testabbild und den pausierten Auftrag. [Aktuelle Windows-Aufnahmen mit SHA-256](../../build/qa-macos-708-views-96bacd4-final/windows-screenshots/captures.json) [Testbelege und Vergleich](../evidence/windows-goal-local/windows-layout-96bacd4-render-and-extraction.json)
@@ -53,7 +55,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert die jeweils geprüften Windows-P
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 128 | 0 | 0 | 30 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 205 | 0 | 7 | 63 | 23 | 2 |
+| 300 historische Mac-Regressionen unter Windows | 206 | 0 | 7 | 62 | 23 | 2 |
 | 14 Build-708-Varianten | 8 | 0 | 1 | 5 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)

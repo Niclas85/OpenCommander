@@ -185,5 +185,6 @@
     "smoke_process_exited": true
   },
   "package_archive": "build/qa-device05-windows-raw-image-d05a59e/fixed-package-v23/artifacts/OpenCommander-windows-x64.zip",
-  "open": "Native cloud directory tree selection remains unverified. No Microsoft account was used in the controlled provider tests."
+  "open": "The previously open native tree selection was subsequently verified in build 6216468. No Microsoft account was used in these controlled provider tests.",
+  "later_native_tree_followup": "reg-cloud-15-windows-native-cloud-tree-6216468.json"
 }
