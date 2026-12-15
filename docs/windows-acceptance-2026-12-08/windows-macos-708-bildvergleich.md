@@ -1006,3 +1006,8 @@ Der Google-Dialog bietet die Kopieraktion während des laufenden Rückrufs auch 
 ## Passwort-Hinweis für bearbeitete WebDAV-Profile in Windows v64
 
 Bei einer geänderten Adresse oder einem geänderten Benutzer fordert das Passwortfeld die passenden Zugangsdaten an. Der Hinweis zur Wiederverwendung erscheint nur bei der gespeicherten Kombination. Die kurze Meldung bleibt bei der normalen Dialogbreite vollständig lesbar. [Vorher](../../build/qa-v63-webdav-profile-edit/20caf32503/changed-address-requires-password.png) · [Englisch](../../build/qa-v64-webdav-password-hint/c1f10f0ebf/changed-address-requires-password.png) · [Deutsch](../../build/qa-v64-webdav-password-hint/e0983e45c3/changed-address-requires-password.png) · [Prüfprotokoll](../evidence/windows-goal-local/windows-v64-webdav-address-password-hint-192992c.json)
+
+
+## Scrollleisten und Tabellenecke in Windows v65
+
+Die vertikalen Scrollspuren in den geprüften Dialogen folgen im hellen und dunklen Design den App-Farben. Die Ecke in der Ortetabelle verwendet die Farbe der Tabellenkopfzeile. Die entpackte EXE scrollte per Mausrad zwischen erster und letzter Testzeile. [Vorher in der EXE](../../build/qa-v65-dialog-scrollbars/1c2e4e4343/settings-bottom.png) · [Nachher in der EXE](../../build/qa-v65-dialog-scrollbars/d8f333415c/settings-bottom.png) · [Online-Orte auf Deutsch, Qt-Faktor 1,5](../../build/qa-v65-dialog-scrollbars/41bab8f6a6/online-dark-dialog.png) · [Prüfprotokoll](../evidence/windows-goal-local/windows-v65-dialog-scrollbars-9098c2f.json)

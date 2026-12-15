@@ -1,0 +1,920 @@
+{
+  "cases": [
+    "REG-XP-010",
+    "PROP-06",
+    "708-UI"
+  ],
+  "product_commit": "9098c2f",
+  "package": "Windows 0.3.25rc13 x64 v65",
+  "expected": "Dialogscrollleisten und Tabellenecke verwenden die Farben des App-Designs. Bei kleinen Fenstern bleiben die Listen mit Maus und Tastatur vollständig erreichbar.",
+  "actual": "In v64 enthielten die unteren Scrollspuren in allen drei Dialogen weisse Pixel aus dem nativen Stil. In v65 waren es in den gleichen Bereichen null Pixel. In der Ortetabelle übernimmt auch die Ecke die Hintergrundfarbe der Kopfzeile. Ziehen des Schiebers sowie Pos1 und Ende bestanden in den Qt-Dialogen. Die entpackten Windows-EXEs zeigten beim Scrollen die erste und letzte der 70 eigenen Zeilen.",
+  "scope": "Vergleich der tatsächlichen entpackten Windows-EXEs im Dialog «Einstellungen / Orte» bei der Systemauflösung 96 DPI. Zusätzlich drei native Windows-Qt-Dialoge mit abgeglichenem Paketcode auf Englisch bei 100 Prozent und auf Deutsch bei Qt-Faktor 1,5. Jede Testinstanz nutzte ein separates Profil und einen privaten Win32-Desktop.",
+  "notes": "Die 150-Prozent-Skalierung wurde pro Prozess gesetzt. Der native Mausrollen-Nachtest ersetzt in der entpackten EXE den ersten Treiberversuch mit Ende ohne Strg, der im Tabellenelement nicht zur letzten Zeile wechselte.",
+  "qt_visual_before_after": {
+    "v64_en_system": {
+      "build": "v64",
+      "language": "en",
+      "scale_factor": "system",
+      "exe_sha256": "b822a6f68189d81b32b06f69726200ae84e4eafcc602dc6c79168d37566989f0",
+      "zip_sha256": "9ed8e42e7601758a1351470316cbc5e8d4b552ca1ea464cd710e663f385efec3",
+      "packaged_modules_verified": [
+        "ui",
+        "controls",
+        "online_ui",
+        "connections_ui",
+        "location_settings"
+      ],
+      "cases": [
+        {
+          "dialog": "online-dark",
+          "dark": true,
+          "dpr": 1.0,
+          "baseline_value": 0,
+          "value_after_drag": 322,
+          "max_value": 322,
+          "home_and_end": true,
+          "appearance": {
+            "width": 10,
+            "height": 200,
+            "dark_track_px": 288,
+            "light_track_px": 0,
+            "white_pixels": 288,
+            "colors": [
+              [
+                "#1c2638",
+                288
+              ],
+              [
+                "#ffffff",
+                288
+              ]
+            ]
+          },
+          "screenshots": [
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/958ec7bce8/online-dark-dialog.png",
+              "sha256": "d22f7174bcb8acbea8f156a6ceca76ee347e92715e3d2437f1d471a340fe60cf"
+            },
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/958ec7bce8/online-dark-track.png",
+              "sha256": "088288d4d5a6bc12d6266f27254ca235716c528f625215b031936f9b5a68277b"
+            }
+          ]
+        },
+        {
+          "dialog": "connections-dark",
+          "dark": true,
+          "dpr": 1.0,
+          "baseline_value": 0,
+          "value_after_drag": 233,
+          "max_value": 233,
+          "home_and_end": true,
+          "appearance": {
+            "width": 10,
+            "height": 345,
+            "dark_track_px": 408,
+            "light_track_px": 0,
+            "white_pixels": 408,
+            "colors": [
+              [
+                "#ffffff",
+                408
+              ],
+              [
+                "#1c2638",
+                408
+              ],
+              [
+                "#40516b",
+                194
+              ],
+              [
+                "#344259",
+                1
+              ],
+              [
+                "#53627a",
+                1
+              ],
+              [
+                "#3d4d66",
+                1
+              ],
+              [
+                "#818c9d",
+                1
+              ]
+            ]
+          },
+          "screenshots": [
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/958ec7bce8/connections-dark-dialog.png",
+              "sha256": "a4d126831c49a3fca06d05c49999468d49533b30bb1790ecbc4c805c385a6fed"
+            },
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/958ec7bce8/connections-dark-track.png",
+              "sha256": "012f34b8980ebb19fe14205c80fdb1fa0a9dcc246d3b3eacdc37c4486519488f"
+            }
+          ]
+        },
+        {
+          "dialog": "places-dark",
+          "dark": true,
+          "dpr": 1.0,
+          "baseline_value": 0,
+          "value_after_drag": 70,
+          "max_value": 70,
+          "home_and_end": true,
+          "appearance": {
+            "width": 10,
+            "height": 132,
+            "dark_track_px": 186,
+            "light_track_px": 0,
+            "white_pixels": 186,
+            "colors": [
+              [
+                "#1c2638",
+                186
+              ],
+              [
+                "#ffffff",
+                186
+              ]
+            ]
+          },
+          "screenshots": [
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/958ec7bce8/places-dark-dialog.png",
+              "sha256": "a320ca5c20dd9db18727a5022b2dfce3c984c89636f53c4f28e60a624ced4363"
+            },
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/958ec7bce8/places-dark-track.png",
+              "sha256": "22c0c759f8016ada68a96d96972d96c546b6780f17b639763e54a5d9cc9f14ae"
+            }
+          ]
+        },
+        {
+          "dialog": "online-light",
+          "dark": false,
+          "dpr": 1.0,
+          "baseline_value": 0,
+          "value_after_drag": 322,
+          "max_value": 322,
+          "home_and_end": true,
+          "appearance": {
+            "width": 10,
+            "height": 200,
+            "dark_track_px": 0,
+            "light_track_px": 288,
+            "white_pixels": 288,
+            "colors": [
+              [
+                "#f0f4fc",
+                288
+              ],
+              [
+                "#ffffff",
+                288
+              ]
+            ]
+          },
+          "screenshots": [
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/958ec7bce8/online-light-dialog.png",
+              "sha256": "49f17f59e8f386d2c67503fba7de0096600f2876420daaa35e422b405fded383"
+            },
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/958ec7bce8/online-light-track.png",
+              "sha256": "886956803edcd917b8e9782b403aaf3bbb200c52496c52b2f04b8cfff345050e"
+            }
+          ]
+        },
+        {
+          "dialog": "connections-light",
+          "dark": false,
+          "dpr": 1.0,
+          "baseline_value": 0,
+          "value_after_drag": 233,
+          "max_value": 233,
+          "home_and_end": true,
+          "appearance": {
+            "width": 10,
+            "height": 345,
+            "dark_track_px": 0,
+            "light_track_px": 408,
+            "white_pixels": 408,
+            "colors": [
+              [
+                "#ffffff",
+                408
+              ],
+              [
+                "#f0f4fc",
+                408
+              ],
+              [
+                "#c9d6e8",
+                194
+              ],
+              [
+                "#d6e0ef",
+                1
+              ],
+              [
+                "#cedaea",
+                1
+              ],
+              [
+                "#cdd9ea",
+                1
+              ],
+              [
+                "#dbe4f0",
+                1
+              ]
+            ]
+          },
+          "screenshots": [
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/958ec7bce8/connections-light-dialog.png",
+              "sha256": "539c08f3be1cc3ca2dda548d653aea136844b3e92f25cc81a1bbfde6bffcb598"
+            },
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/958ec7bce8/connections-light-track.png",
+              "sha256": "5a884001239b79acdab439a3432d249372f7d5944d0833789942f70e648c8cc9"
+            }
+          ]
+        },
+        {
+          "dialog": "places-light",
+          "dark": false,
+          "dpr": 1.0,
+          "baseline_value": 0,
+          "value_after_drag": 70,
+          "max_value": 70,
+          "home_and_end": true,
+          "appearance": {
+            "width": 10,
+            "height": 134,
+            "dark_track_px": 0,
+            "light_track_px": 189,
+            "white_pixels": 189,
+            "colors": [
+              [
+                "#ffffff",
+                189
+              ],
+              [
+                "#f0f4fc",
+                189
+              ]
+            ]
+          },
+          "screenshots": [
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/958ec7bce8/places-light-dialog.png",
+              "sha256": "d10b6773073c60fd1071f223d7e38090e79626d5a63061cf2e178f47a5a1e2ab"
+            },
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/958ec7bce8/places-light-track.png",
+              "sha256": "69df12a5870a419db2373063311e7ba03f8e623b117b9df2b040b09eb4cd2281"
+            }
+          ]
+        }
+      ],
+      "result": "passed",
+      "all_windows_closed": true
+    },
+    "v65_en_system": {
+      "build": "v65",
+      "language": "en",
+      "scale_factor": "system",
+      "exe_sha256": "76c56f1e13a19581d3dea8d81b10fb80e69da9e8e44bf935c25b7f2a631cb666",
+      "zip_sha256": "463ca2c26eeb515de6c89f025cbc63dca2454c5adb9668ff28fa50d8b0da17f3",
+      "packaged_modules_verified": [
+        "ui",
+        "controls",
+        "online_ui",
+        "connections_ui",
+        "location_settings"
+      ],
+      "cases": [
+        {
+          "dialog": "online-dark",
+          "dark": true,
+          "dpr": 1.0,
+          "baseline_value": 0,
+          "value_after_drag": 322,
+          "max_value": 322,
+          "home_and_end": true,
+          "appearance": {
+            "width": 10,
+            "height": 200,
+            "dark_track_px": 576,
+            "light_track_px": 0,
+            "white_pixels": 0,
+            "colors": [
+              [
+                "#1c2638",
+                576
+              ]
+            ]
+          },
+          "screenshots": [
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/58e4888217/online-dark-dialog.png",
+              "sha256": "cb27f441dc9605401d25e5b7cb5f3ffb6d5d81273ea978158f1e6054c3cc5b86"
+            },
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/58e4888217/online-dark-track.png",
+              "sha256": "f48315c7d72b12def3a0e9df557f97397f417772a9f5de4601a253f82e3a614e"
+            }
+          ]
+        },
+        {
+          "dialog": "connections-dark",
+          "dark": true,
+          "dpr": 1.0,
+          "baseline_value": 0,
+          "value_after_drag": 233,
+          "max_value": 233,
+          "home_and_end": true,
+          "appearance": {
+            "width": 10,
+            "height": 345,
+            "dark_track_px": 816,
+            "light_track_px": 0,
+            "white_pixels": 0,
+            "colors": [
+              [
+                "#1c2638",
+                816
+              ],
+              [
+                "#40516b",
+                194
+              ],
+              [
+                "#344259",
+                2
+              ],
+              [
+                "#3d4d66",
+                2
+              ]
+            ]
+          },
+          "screenshots": [
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/58e4888217/connections-dark-dialog.png",
+              "sha256": "b32f4086b30264b06e04c876cd8604bcf3ae62ff0d6344cbd143fa884fbc78db"
+            },
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/58e4888217/connections-dark-track.png",
+              "sha256": "18698e319927cef360966033e3448568afdd1079c9ba58c1740046d275a0093d"
+            }
+          ]
+        },
+        {
+          "table_corner_color": "#1c2638",
+          "dialog": "places-dark",
+          "dark": true,
+          "dpr": 1.0,
+          "baseline_value": 0,
+          "value_after_drag": 70,
+          "max_value": 70,
+          "home_and_end": true,
+          "appearance": {
+            "width": 10,
+            "height": 132,
+            "dark_track_px": 372,
+            "light_track_px": 0,
+            "white_pixels": 0,
+            "colors": [
+              [
+                "#1c2638",
+                372
+              ]
+            ]
+          },
+          "screenshots": [
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/58e4888217/places-dark-dialog.png",
+              "sha256": "68181eabb6874f9d75aa9990f2e26657e9dda33532c6eb976f7f658d990064ea"
+            },
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/58e4888217/places-dark-track.png",
+              "sha256": "3b44506014a0ea6faf42d6682cae48fb2cc5fd2bfea4deaa9be5ee9e1185bd8a"
+            }
+          ]
+        },
+        {
+          "dialog": "online-light",
+          "dark": false,
+          "dpr": 1.0,
+          "baseline_value": 0,
+          "value_after_drag": 322,
+          "max_value": 322,
+          "home_and_end": true,
+          "appearance": {
+            "width": 10,
+            "height": 200,
+            "dark_track_px": 0,
+            "light_track_px": 576,
+            "white_pixels": 0,
+            "colors": [
+              [
+                "#f0f4fc",
+                576
+              ]
+            ]
+          },
+          "screenshots": [
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/58e4888217/online-light-dialog.png",
+              "sha256": "eafcc1f63e66a5d04991835cba664e5c4c53acb7866fed3322ad9cd9f7f1023f"
+            },
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/58e4888217/online-light-track.png",
+              "sha256": "e1059a7ef8054d56fc9d5c8e4c625e4d126019bff44a0be2f33077331bfdf961"
+            }
+          ]
+        },
+        {
+          "dialog": "connections-light",
+          "dark": false,
+          "dpr": 1.0,
+          "baseline_value": 0,
+          "value_after_drag": 233,
+          "max_value": 233,
+          "home_and_end": true,
+          "appearance": {
+            "width": 10,
+            "height": 345,
+            "dark_track_px": 0,
+            "light_track_px": 816,
+            "white_pixels": 0,
+            "colors": [
+              [
+                "#f0f4fc",
+                816
+              ],
+              [
+                "#c9d6e8",
+                194
+              ],
+              [
+                "#d6e0ef",
+                2
+              ],
+              [
+                "#cdd9ea",
+                2
+              ]
+            ]
+          },
+          "screenshots": [
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/58e4888217/connections-light-dialog.png",
+              "sha256": "4726b859a5a50eb98170c65d93ec88dd1714e4c8a5e9fa67733d223bb1f418c2"
+            },
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/58e4888217/connections-light-track.png",
+              "sha256": "f1fd80d06c0f3461299e407761fb284dd9850af820fdbd5539dfad103655c691"
+            }
+          ]
+        },
+        {
+          "table_corner_color": "#f0f4fc",
+          "dialog": "places-light",
+          "dark": false,
+          "dpr": 1.0,
+          "baseline_value": 0,
+          "value_after_drag": 70,
+          "max_value": 70,
+          "home_and_end": true,
+          "appearance": {
+            "width": 10,
+            "height": 134,
+            "dark_track_px": 0,
+            "light_track_px": 378,
+            "white_pixels": 0,
+            "colors": [
+              [
+                "#f0f4fc",
+                378
+              ]
+            ]
+          },
+          "screenshots": [
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/58e4888217/places-light-dialog.png",
+              "sha256": "4cd46a69000bce44effc82aa4acd83bc815d433bc7917487a508123bf23e559a"
+            },
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/58e4888217/places-light-track.png",
+              "sha256": "7e4d18fcc6d037cc4762d8edf3490cdb24ee16bad5ed20d6f3c2b0ce1931119e"
+            }
+          ]
+        }
+      ],
+      "result": "passed",
+      "all_windows_closed": true
+    },
+    "v65_de_qt_1_5": {
+      "build": "v65",
+      "language": "de",
+      "scale_factor": "1.5",
+      "exe_sha256": "76c56f1e13a19581d3dea8d81b10fb80e69da9e8e44bf935c25b7f2a631cb666",
+      "zip_sha256": "463ca2c26eeb515de6c89f025cbc63dca2454c5adb9668ff28fa50d8b0da17f3",
+      "packaged_modules_verified": [
+        "ui",
+        "controls",
+        "online_ui",
+        "connections_ui",
+        "location_settings"
+      ],
+      "cases": [
+        {
+          "dialog": "online-dark",
+          "dark": true,
+          "dpr": 1.5,
+          "baseline_value": 0,
+          "value_after_drag": 337,
+          "max_value": 337,
+          "home_and_end": true,
+          "appearance": {
+            "width": 15,
+            "height": 296,
+            "dark_track_px": 1584,
+            "light_track_px": 0,
+            "white_pixels": 0,
+            "colors": [
+              [
+                "#1c2638",
+                1584
+              ]
+            ]
+          },
+          "screenshots": [
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/41bab8f6a6/online-dark-dialog.png",
+              "sha256": "932b2fd568d3019ecb95f3c70238c188bb98a897a9f986d14f806af31e243ee5"
+            },
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/41bab8f6a6/online-dark-track.png",
+              "sha256": "3f55c2ea6121def901713cf6719e4ee0ed31b1bbd279776bdcd6c24b6c3c7930"
+            }
+          ]
+        },
+        {
+          "dialog": "connections-dark",
+          "dark": true,
+          "dpr": 1.5,
+          "baseline_value": 0,
+          "value_after_drag": 240,
+          "max_value": 240,
+          "home_and_end": true,
+          "appearance": {
+            "width": 15,
+            "height": 518,
+            "dark_track_px": 2301,
+            "light_track_px": 0,
+            "white_pixels": 0,
+            "colors": [
+              [
+                "#1c2638",
+                2301
+              ],
+              [
+                "#40516b",
+                491
+              ],
+              [
+                "#2e3c52",
+                3
+              ],
+              [
+                "#263146",
+                2
+              ],
+              [
+                "#3c4c65",
+                2
+              ],
+              [
+                "#1d283a",
+                2
+              ],
+              [
+                "#273348",
+                2
+              ],
+              [
+                "#2e3b50",
+                2
+              ]
+            ]
+          },
+          "screenshots": [
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/41bab8f6a6/connections-dark-dialog.png",
+              "sha256": "9031c98abb428ef3fe10605558d233ef8986f872642755d1a7b6c9521a5a64bc"
+            },
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/41bab8f6a6/connections-dark-track.png",
+              "sha256": "77db7e47017e3dfecce7ed0d30beb4a863480bfc8b7c10a724f379e1466861f9"
+            }
+          ]
+        },
+        {
+          "table_corner_color": "#1c2638",
+          "dialog": "places-dark",
+          "dark": true,
+          "dpr": 1.5,
+          "baseline_value": 0,
+          "value_after_drag": 71,
+          "max_value": 71,
+          "home_and_end": true,
+          "appearance": {
+            "width": 15,
+            "height": 189,
+            "dark_track_px": 1001,
+            "light_track_px": 0,
+            "white_pixels": 0,
+            "colors": [
+              [
+                "#1c2638",
+                1001
+              ]
+            ]
+          },
+          "screenshots": [
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/41bab8f6a6/places-dark-dialog.png",
+              "sha256": "de4010ce97ea3b8f5bdfc2fbbb464fa74cee3df43272f4fd29deabc3d4730333"
+            },
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/41bab8f6a6/places-dark-track.png",
+              "sha256": "0ad3102005b6d8bb35fe3ef2535e828a423567ff3277b30b0e961f0defe16490"
+            }
+          ]
+        },
+        {
+          "dialog": "online-light",
+          "dark": false,
+          "dpr": 1.5,
+          "baseline_value": 0,
+          "value_after_drag": 337,
+          "max_value": 337,
+          "home_and_end": true,
+          "appearance": {
+            "width": 15,
+            "height": 296,
+            "dark_track_px": 0,
+            "light_track_px": 1584,
+            "white_pixels": 0,
+            "colors": [
+              [
+                "#f0f4fc",
+                1584
+              ]
+            ]
+          },
+          "screenshots": [
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/41bab8f6a6/online-light-dialog.png",
+              "sha256": "dde69d1586dcb6cfb176125689b3e9bd5acc1b6ebb5e30d8404ca595e0e6258f"
+            },
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/41bab8f6a6/online-light-track.png",
+              "sha256": "6ff3a1f2dd91aad95027786c92c739387ac9fb47518a8aa3272352aed51d4303"
+            }
+          ]
+        },
+        {
+          "dialog": "connections-light",
+          "dark": false,
+          "dpr": 1.5,
+          "baseline_value": 0,
+          "value_after_drag": 240,
+          "max_value": 240,
+          "home_and_end": true,
+          "appearance": {
+            "width": 15,
+            "height": 518,
+            "dark_track_px": 0,
+            "light_track_px": 2301,
+            "white_pixels": 0,
+            "colors": [
+              [
+                "#f0f4fc",
+                2301
+              ],
+              [
+                "#c9d6e8",
+                491
+              ],
+              [
+                "#dde5f2",
+                5
+              ],
+              [
+                "#e6ecf7",
+                2
+              ],
+              [
+                "#cedaeb",
+                2
+              ],
+              [
+                "#eff3fb",
+                2
+              ],
+              [
+                "#e4eaf6",
+                2
+              ]
+            ]
+          },
+          "screenshots": [
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/41bab8f6a6/connections-light-dialog.png",
+              "sha256": "cd4aec226974a9720afbb0f51ec842c2bb665ea4f49e2fe2cb24e9b96d9641c2"
+            },
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/41bab8f6a6/connections-light-track.png",
+              "sha256": "769f4bae2bceb39f664f442654b4c567208339b4cfd7d6b94d28e09f9b407ad9"
+            }
+          ]
+        },
+        {
+          "table_corner_color": "#f0f4fc",
+          "dialog": "places-light",
+          "dark": false,
+          "dpr": 1.5,
+          "baseline_value": 0,
+          "value_after_drag": 71,
+          "max_value": 71,
+          "home_and_end": true,
+          "appearance": {
+            "width": 15,
+            "height": 192,
+            "dark_track_px": 0,
+            "light_track_px": 1012,
+            "white_pixels": 0,
+            "colors": [
+              [
+                "#f0f4fc",
+                1012
+              ]
+            ]
+          },
+          "screenshots": [
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/41bab8f6a6/places-light-dialog.png",
+              "sha256": "e51a36ec8be911d8c68d326aa04f58c94739696e644f80b75bb227399ce5bfc9"
+            },
+            {
+              "repository_local_path": "build/qa-v65-dialog-scrollbars/41bab8f6a6/places-light-track.png",
+              "sha256": "a1f908dc89feab3c7010e6493967162460d2cbbb7aeb05242c934d6b8636f5e8"
+            }
+          ]
+        }
+      ],
+      "result": "passed",
+      "all_windows_closed": true
+    }
+  },
+  "native_exe_settings_before_after": {
+    "v64_en_system": {
+      "package": "v64",
+      "language": "en",
+      "scale": "system",
+      "exe_sha256": "b822a6f68189d81b32b06f69726200ae84e4eafcc602dc6c79168d37566989f0",
+      "zip_sha256": "9ed8e42e7601758a1351470316cbc5e8d4b552ca1ea464cd710e663f385efec3",
+      "source_control_sha256": "31329dcc9b7e6549eb623b4ee0f7fde510cab771b482435f0af33031ffb50a88",
+      "screenshots": [
+        {
+          "name": "settings-top.png",
+          "sha256": "053d0fe60038b19423e1a8313e0f103055cfe2367da866206b099a1c99069ea1",
+          "width": 760,
+          "height": 560,
+          "repository_local_path": "build/qa-v65-dialog-scrollbars/1c2e4e4343/settings-top.png"
+        },
+        {
+          "name": "settings-bottom.png",
+          "sha256": "1d941bb25b4eff0293d747300ae69e5ff9650958301626710dc2801d44d5ce25",
+          "width": 760,
+          "height": 560,
+          "repository_local_path": "build/qa-v65-dialog-scrollbars/1c2e4e4343/settings-bottom.png"
+        }
+      ],
+      "last_visible": [
+        {
+          "Name": "QA Scroll 69",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 185.0,
+          "Top": 201.0,
+          "Width": 189.0,
+          "Height": 29.0,
+          "Text": null,
+          "Selected": false
+        }
+      ],
+      "first_restored": [
+        {
+          "Name": "QA Scroll 00",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 185.0,
+          "Top": 222.0,
+          "Width": 189.0,
+          "Height": 29.0,
+          "Text": null,
+          "Selected": true
+        }
+      ],
+      "result": "passed",
+      "own_test_app_closed": true
+    },
+    "v65_en_system": {
+      "package": "v65",
+      "language": "en",
+      "scale": "system",
+      "exe_sha256": "76c56f1e13a19581d3dea8d81b10fb80e69da9e8e44bf935c25b7f2a631cb666",
+      "zip_sha256": "463ca2c26eeb515de6c89f025cbc63dca2454c5adb9668ff28fa50d8b0da17f3",
+      "source_control_sha256": "31329dcc9b7e6549eb623b4ee0f7fde510cab771b482435f0af33031ffb50a88",
+      "screenshots": [
+        {
+          "name": "settings-top.png",
+          "sha256": "4bb3ee7935fca148cc2707ca69e64298776cf82fbf996c00cc9502dda5a6438a",
+          "width": 760,
+          "height": 560,
+          "repository_local_path": "build/qa-v65-dialog-scrollbars/d8f333415c/settings-top.png"
+        },
+        {
+          "name": "settings-bottom.png",
+          "sha256": "fe2434176b328799b880e3df37b3bc976cd8c771dc44bc0e4be5a3b7df9c94c4",
+          "width": 760,
+          "height": 560,
+          "repository_local_path": "build/qa-v65-dialog-scrollbars/d8f333415c/settings-bottom.png"
+        }
+      ],
+      "last_visible": [
+        {
+          "Name": "QA Scroll 69",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 185.0,
+          "Top": 201.0,
+          "Width": 189.0,
+          "Height": 29.0,
+          "Text": null,
+          "Selected": false
+        }
+      ],
+      "first_restored": [
+        {
+          "Name": "QA Scroll 00",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 185.0,
+          "Top": 222.0,
+          "Width": 189.0,
+          "Height": 29.0,
+          "Text": null,
+          "Selected": true
+        }
+      ],
+      "result": "passed",
+      "own_test_app_closed": true
+    }
+  },
+  "targeted_windows_tests": {
+    "passed": 24,
+    "deselected": 724,
+    "junit": "windows-v65-dialog-scrollbars-9098c2f-junit.xml"
+  },
+  "archive": {
+    "repository_local_path": "build/qa-v65-dialog-scrollbars/package-reviewed/artifacts/OpenCommander-windows-x64.zip",
+    "sha256": "463ca2c26eeb515de6c89f025cbc63dca2454c5adb9668ff28fa50d8b0da17f3",
+    "exe_sha256": "76c56f1e13a19581d3dea8d81b10fb80e69da9e8e44bf935c25b7f2a631cb666",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 4.969,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    }
+  }
+}
