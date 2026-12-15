@@ -1,0 +1,105 @@
+{
+  "scope": "Windows Qt on a dedicated, unswitched native desktop, synthetic NTFS files and isolated profile. No user input or settings changes.",
+  "mac_reference": {
+    "images": "780b6e6:docs/macos-ui-reference",
+    "behavior": "95c069a",
+    "note": "Build 542 shows both toolbar actions and file panes. The supplied Mac PNGs do not show open history or transfer panels. Build 708 source toggles the history panel in the main window."
+  },
+  "initial_probe": {
+    "outcome": "English passed detach and redock. German probe encountered WinError 5 while replacing history.json during concurrent harness receipt reads. Final probes check the visible completed state before opening the receipt. Both completed successfully."
+  },
+  "cases": [
+    {
+      "build": "9098c2f (v65)",
+      "language": "en",
+      "theme": "light",
+      "qt_scale": "1",
+      "exe_sha256": "76c56f1e13a19581d3dea8d81b10fb80e69da9e8e44bf935c25b7f2a631cb666",
+      "zip_sha256": "463ca2c26eeb515de6c89f025cbc63dca2454c5adb9668ff28fa50d8b0da17f3",
+      "checkpoints": [
+        "Opened docked history",
+        "Detached history restored on clean app restart",
+        "Redocked history restored on second restart",
+        "Undo removed the copy and preserved both source and independent target control"
+      ],
+      "copied_sha256": "84cd2df294c08c2df03217e27e228eac59909cac0ab04126920a8d2330ec8f82",
+      "transfer_label": "Copy · Alpha.txt · Completed · 100% · 28 B / 28 B",
+      "control_sha256": "2aa9b581e2711637e907727467e6aba013ddcbe5b060b07aaf96cf0bd340cc5d",
+      "receipt_id": "d89a2c42bc62417f921dd0b977ac154e",
+      "result": "passed",
+      "test_process_closed": true,
+      "screenshots": [
+        {
+          "published_crop": "windows-v65-native-history-transfers-9098c2f-en-transfer-completed.png",
+          "sha256": "f5ac5772f45f53bf25c5b18f404afdb7c568a43d9c884282061242903f6edaee",
+          "crop_y": 587,
+          "crop_height": 160,
+          "original": "build/qa-v65-dialog-scrollbars/9d0309bb61/transfer-completed.png",
+          "original_sha256": "20fd3d110808a2e877b864ae77d203583967fd84dbad86473a443f04dd6f6f80"
+        },
+        {
+          "published_crop": "windows-v65-native-history-transfers-9098c2f-en-history-detached.png",
+          "sha256": "f64bfb69530b6c5eaca88fa5d16fe9a655c9842c7aa2089ac82917868d9a49fe",
+          "crop_y": 0,
+          "crop_height": 240,
+          "original": "build/qa-v65-dialog-scrollbars/9d0309bb61/history-detached.png",
+          "original_sha256": "bb3ecddbb55c87f5d93bc87b79b2bc1b469ef949102a18bf9334e741f5d311c9"
+        },
+        {
+          "published_crop": "windows-v65-native-history-transfers-9098c2f-en-history-redocked.png",
+          "sha256": "8f1a6c7087987941424bc7f5a937e620d9baac0929479bfe2ed6020b5b4310bd",
+          "crop_y": 734,
+          "crop_height": 218,
+          "original": "build/qa-v65-dialog-scrollbars/9d0309bb61/history-redocked.png",
+          "original_sha256": "a4154989f227b7af4951554ed725af099919a13be0891c8e94ab7a19cd700fad"
+        }
+      ]
+    },
+    {
+      "build": "9098c2f (v65)",
+      "language": "de",
+      "theme": "dark",
+      "qt_scale": "1.5",
+      "exe_sha256": "76c56f1e13a19581d3dea8d81b10fb80e69da9e8e44bf935c25b7f2a631cb666",
+      "zip_sha256": "463ca2c26eeb515de6c89f025cbc63dca2454c5adb9668ff28fa50d8b0da17f3",
+      "checkpoints": [
+        "Opened docked history",
+        "Detached history restored on clean app restart",
+        "Redocked history restored on second restart",
+        "Undo removed the copy and preserved both source and independent target control"
+      ],
+      "copied_sha256": "84cd2df294c08c2df03217e27e228eac59909cac0ab04126920a8d2330ec8f82",
+      "transfer_label": "Kopieren · Alpha.txt · Abgeschlossen · 100% · 28 B / 28 B",
+      "control_sha256": "2aa9b581e2711637e907727467e6aba013ddcbe5b060b07aaf96cf0bd340cc5d",
+      "receipt_id": "6d93bc34bb16401aaa8affe0e7851cd0",
+      "result": "passed",
+      "test_process_closed": true,
+      "screenshots": [
+        {
+          "published_crop": "windows-v65-native-history-transfers-9098c2f-de-transfer-completed.png",
+          "sha256": "4452d42c12f0b083f9c13f5e920bad04fb2f08342df9b065ce7209a20e5ee679",
+          "crop_y": 687,
+          "crop_height": 225,
+          "original": "build/qa-v65-dialog-scrollbars/0a4e7a059c/transfer-completed.png",
+          "original_sha256": "cdaa98c69742f2ffea084e19d497c12e07e197e3eaa48cdcf9c3b145ef3dd0d8"
+        },
+        {
+          "published_crop": "windows-v65-native-history-transfers-9098c2f-de-history-detached.png",
+          "sha256": "becdae95e0353a02eb08bb4f0bd8ea0789092c996a5a0ae4615c6b1cf2363d7c",
+          "crop_y": 0,
+          "crop_height": 335,
+          "original": "build/qa-v65-dialog-scrollbars/0a4e7a059c/history-detached.png",
+          "original_sha256": "2583a18274781dba9ca884b0ff2b5009b24ce144e4c57b5171f9803af2f22ef7"
+        },
+        {
+          "published_crop": "windows-v65-native-history-transfers-9098c2f-de-history-redocked.png",
+          "sha256": "65e32f7c3ed4b3a576554e2896fa5efa3b3588cc8732cba97a8d2e9e866b1f15",
+          "crop_y": 639,
+          "crop_height": 313,
+          "original": "build/qa-v65-dialog-scrollbars/0a4e7a059c/history-redocked.png",
+          "original_sha256": "004ed180fc6d8eedf67dfed53ffc15372558cd782664e7ab2c17d5e6dba15916"
+        }
+      ]
+    }
+  ]
+}
