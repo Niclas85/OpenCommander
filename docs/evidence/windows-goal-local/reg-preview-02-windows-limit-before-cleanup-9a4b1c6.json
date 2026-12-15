@@ -1,0 +1,147 @@
+{
+  "case": "REG-PREVIEW-02",
+  "related_windows_cases": [
+    "MEDIA-06",
+    "MEDIA-09",
+    "MEDIA-12"
+  ],
+  "package_commit": "9a4b1c6",
+  "package_version": "0.3.25rc13 Windows x64 v34",
+  "scope": "Windows Qt mit Modulen direkt aus v33 und v34. Echter Hilfsprozess aus jedem Paket, echter schreibgeschützter WinFsp-WebDAV-Mount, eigene Testdaten und gehaltene Aufräumphase im Testadapter.",
+  "soll": "Bei veralteter Listenangabe die vom Helfer erkannte Grössenüberschreitung vor seiner Aufräumphase melden. Eine zweite Vorschau soll sichtbar bleiben und der alte Cache nach Prozessende verschwinden.",
+  "ist": "Der Helfer fand 134217729 tatsächliche Bytes bei 1024 angezeigten Bytes. v33 zeigte während der gehaltenen Aufräumphase weiterhin Laden. v34 zeigte die Grössenmeldung sofort. Eine zweite Online-Vorschau erschien bereits bei noch vorhandenem altem Cache. Ein Beendigungsaufruf, alte temporäre Dateien danach entfernt, unveränderte Testdateien und kein Überschreiben der zweiten Vorschau durch das alte Ergebnis.",
+  "status": "Teilbelegt. Gezielt verzögerter Abschluss nach Überschreitung ist am WinFsp-Mount nachgeprüft.",
+  "remaining": "Verspätete Antwort einer direkten Cloud-Verbindung mit eigenem Anbieter-Testkonto.",
+  "baseline": {
+    "variant": "v33",
+    "exe_sha256": "081dbfedb4b69f868d699151607eee272c748be2db63ec7cba2676eddeef8179",
+    "helper_sha256": "ebb0c0fbe85df2d0fe4a354d5545125073ea1b1ffec127a955f2fe03e648c0e6",
+    "actual_bytes": 134217729,
+    "provider_listing_bytes": 1024,
+    "offline_message_before_cleanup": "Loading …",
+    "size_hint_before_cleanup": false,
+    "helper_cleanup_requests": 1,
+    "second_preview_works": true,
+    "old_cache_removed": true,
+    "old_response_did_not_replace_current": true,
+    "input_hashes": {
+      "QA oversize.png": "290d79e7d7635070a8d11ef2918c6fc36615bfef06cfe33c62b2670b9d3edae4",
+      "Green control.png": "b68ea53826e6688a180519eed177f00eab32513bc0ff4ceb5a17c5d1b244aea6"
+    },
+    "screenshots": {},
+    "executed_frozen_modules": [
+      "opencommander.archives",
+      "opencommander.cloud_config",
+      "opencommander.cloud_listing",
+      "opencommander.controls",
+      "opencommander.desktop",
+      "opencommander.external_cloud",
+      "opencommander.filesystem",
+      "opencommander.formatting",
+      "opencommander.i18n",
+      "opencommander.location_preferences",
+      "opencommander.media",
+      "opencommander.online_ui",
+      "opencommander.operations",
+      "opencommander.places_ui",
+      "opencommander.platform_support",
+      "opencommander.provider_mounts",
+      "opencommander.rclone_runtime",
+      "opencommander.resumable_copy",
+      "opencommander.server_connections",
+      "opencommander.server_ui",
+      "opencommander.transfer_store",
+      "opencommander.transfers_ui",
+      "opencommander.ui",
+      "opencommander.windows_devices",
+      "opencommander.windows_mounts",
+      "opencommander.windows_native"
+    ]
+  },
+  "fixed": {
+    "variant": "v34",
+    "exe_sha256": "f5687bd9fe0047e78a75be0dd520b814056cf22a10b77c0e4c9c5d89415f9e98",
+    "helper_sha256": "bef11394ef342e2de9f0d9822f035d4068f0e1d56c54741b69daffa23f4c96f3",
+    "actual_bytes": 134217729,
+    "provider_listing_bytes": 1024,
+    "offline_message_before_cleanup": "Online-Medium zu groß / Online media too large (limit 128 MiB)",
+    "size_hint_before_cleanup": true,
+    "helper_cleanup_requests": 1,
+    "second_preview_works": true,
+    "old_cache_removed": true,
+    "old_response_did_not_replace_current": true,
+    "input_hashes": {
+      "QA oversize.png": "290d79e7d7635070a8d11ef2918c6fc36615bfef06cfe33c62b2670b9d3edae4",
+      "Green control.png": "b68ea53826e6688a180519eed177f00eab32513bc0ff4ceb5a17c5d1b244aea6"
+    },
+    "executed_frozen_modules": [
+      "opencommander.archives",
+      "opencommander.cloud_config",
+      "opencommander.cloud_listing",
+      "opencommander.controls",
+      "opencommander.desktop",
+      "opencommander.external_cloud",
+      "opencommander.filesystem",
+      "opencommander.formatting",
+      "opencommander.i18n",
+      "opencommander.location_preferences",
+      "opencommander.media",
+      "opencommander.online_ui",
+      "opencommander.operations",
+      "opencommander.places_ui",
+      "opencommander.platform_support",
+      "opencommander.provider_mounts",
+      "opencommander.rclone_runtime",
+      "opencommander.resumable_copy",
+      "opencommander.server_connections",
+      "opencommander.server_ui",
+      "opencommander.transfer_store",
+      "opencommander.transfers_ui",
+      "opencommander.ui",
+      "opencommander.windows_devices",
+      "opencommander.windows_mounts",
+      "opencommander.windows_native"
+    ]
+  },
+  "screenshots": {
+    "reg-preview-02-windows-limit-before-cleanup-9a4b1c6-size-before-cleanup.png": "52e239dad37671ff99b4c938ef75bb351dcaada30aa7d8245fcc5a879f22a35b",
+    "reg-preview-02-windows-limit-before-cleanup-9a4b1c6-next-preview-before-cleanup.png": "32d711b035dae8e470bc5a8fa2a532ad03b58a409c6a72ec838585dc127ef432"
+  },
+  "archive": {
+    "zip_sha256": "374ed817d98ad8338a48ef265778dfcbd587c4087a57aeaf271143a06243375e",
+    "exe_sha256": "f5687bd9fe0047e78a75be0dd520b814056cf22a10b77c0e4c9c5d89415f9e98",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 3.937,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    }
+  },
+  "windows_test_results": [
+    {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "5",
+      "time": "7.099",
+      "timestamp": "2026-12-15T07:17:44.024231+01:00",
+      "hostname": "MINIPC-3D9PL"
+    },
+    {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "14",
+      "time": "3.910",
+      "timestamp": "2026-12-15T07:19:16.934950+01:00",
+      "hostname": "MINIPC-3D9PL"
+    }
+  ]
+}
