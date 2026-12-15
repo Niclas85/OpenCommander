@@ -32,5 +32,10 @@
     "passed": 32,
     "junit": "build/qa-v92-online-repair-dialog/drag-regression-final/drag-final.xml",
     "junit_sha256": "8b787d3d2c17816e42e522a1772e9c9ba71731623256a48d177879cd4fe7d26c"
+  },
+  "linux_drag_and_cancellation_regression": {
+    "passed": 9,
+    "junit": "build/qa-v92-online-repair-dialog/source-linux-drag.xml",
+    "junit_sha256": "88756516d831d049e5aef254988872f9fd33c1d9f67397ec7e4541de01b37a09"
   }
 }
