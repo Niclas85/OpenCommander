@@ -19,6 +19,14 @@ def host_environment():
     return env
 
 
+def write_protection_message(message, *, german):
+    # Windows reports ERROR_WRITE_PROTECT (19) separately from denied access.
+    # Transfer journals keep the original message, so the code also works after restart.
+    if WINDOWS and message.startswith('[WinError 19]'):
+        return 'Laufwerk schreibgeschützt' if german else 'Drive is write-protected'
+    return ''
+
+
 def data_directory():
     if WINDOWS:
         return Path(os.environ.get('LOCALAPPDATA', Path.home() / 'AppData/Local')) / 'OpenCommander'

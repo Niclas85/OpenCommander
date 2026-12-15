@@ -675,3 +675,29 @@ def test_drive_type_change_at_publication_blocks_and_can_resume(window, monkeypa
     assert (result / member.name if folder else result).read_bytes() == data
     assert not window.engine.transfers.jobs()
     assert sum(len(operation['records']) for operation in window.engine.history) == 1
+
+
+@pytest.mark.parametrize(('language', 'summary'), [
+    ('de', 'Laufwerk schreibgeschützt'),
+    ('en', 'Drive is write-protected'),
+])
+def test_saved_winerror_19_is_visible_on_compact_card(window, language, summary):
+    job = window.engine.transfers.create([window.panes[0].directory / 'Grüße.txt'],
+                                         window.panes[1].directory, 'keep')
+    failure = '[WinError 19] Native write protection'
+    job.update(status='blocked', error=failure)
+    window.engine.transfers.save(job)
+    card = window.transfers.add(window.engine.transfers.get(job['id']))
+    window.change_language(language)
+    card.minimize.setChecked(True)
+    card.render()
+    assert summary in card.title.text()
+    card.minimize.setChecked(False)
+    assert summary + '.\n' + failure in card.render()
+    assert window.engine.transfers.get(job['id'])['error'] == failure
+
+    card.error = '[WinError 5] Access is denied'
+    card.minimize.setChecked(True)
+    card.render()
+    assert summary not in card.title.text()
+    window.engine.transfers.delete(job['id'])

@@ -2309,7 +2309,11 @@ class MainWindow(QMainWindow):
             self.busy = False
             self.operation_running = False
             self.active_transfer_id = None
+            from .platform_support import write_protection_message
             error_text = str(error) if error else ''
+            protection = write_protection_message(error_text, german=self.language == 'de')
+            if protection:
+                error_text = protection + '.'
             if isinstance(error, UndoConflict):
                 from .history_ui import describe_undo_conflict
                 error_text = describe_undo_conflict(error.details, self.language == 'de')

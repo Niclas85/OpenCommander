@@ -9,6 +9,7 @@ from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                               QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy, QComboBox)
 from .operations import Cancelled
+from .platform_support import write_protection_message
 from .resumable_copy import (cloud_transfer, completed_provider_move, has_pending_discard, interrupted_cloud_mkdir,
                              interrupted_cloud_publication, interrupted_dropbox_staging, interrupted_local_cloud_move,
                              interrupted_onedrive_progress)
@@ -247,8 +248,9 @@ class TransferCard(QFrame):
             name = f'{name} → {Path(self.job["drive_rename_target"]).name}'
         elif minimized and len(self.job['sources']) > 1:
             name = Path(self.job['sources'][0]).name + f' · {len(self.job["sources"])} ' + ('Elemente' if de else 'items')
+        protection = write_protection_message(self.error, german=de)
         if minimized and self.state == 'blocked':
-            state = 'Angehalten – Fehler · Details öffnen' if de else 'Stopped – error · open details'
+            state = protection or ('Angehalten – Fehler · Details öffnen' if de else 'Stopped – error · open details')
         if discard_pending and self.state == 'blocked':
             if verification_pending:
                 state = 'Abbruch ausstehend · Prüfung erforderlich' if de else 'Cancellation pending · verification required'
@@ -422,6 +424,8 @@ class TransferCard(QFrame):
         from .cloud_binding import describe_transfer_failure
         if self.error:
             error = describe_transfer_failure(self.error, german=de, can_resume=self.resume.isEnabled() and self.state == 'blocked')
+            if protection and not minimized:
+                error = f'{protection}.\n{error}'
             if missing := self.job.get('smb_identity_missing_path'):
                 from .resumable_copy import smb_identity_missing_message
                 error = smb_identity_missing_message(missing, de)
