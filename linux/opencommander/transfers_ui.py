@@ -338,6 +338,7 @@ class TransferCard(QFrame):
                       'cleanup': ('Quelle bereinigen', 'Cleaning up source')}
             phase_label = phases.get(phase, (kind, kind))[0 if de else 1]
             label = state if self.state in ('paused', 'blocked', 'cancelled', 'complete') else phase_label
+            phase_status = state if label == state else f'{state} · {label}'
             size = ('Größe unbekannt' if de else 'Size unknown') if value.get('unknown_size') else (
                 f'{human_size(count)} / {human_size(total)}')
             if minimized:
@@ -377,7 +378,7 @@ class TransferCard(QFrame):
                            f'{timing}\n{value["name"]}')
             if phase == 'planning':
                 if minimized:
-                    self.title.setText(f'{kind} · {name} · {state} · {label}')
+                    self.title.setText(f'{kind} · {name} · {phase_status}')
                 unknown = 'Gesamtgröße und Dateianzahl noch unbekannt' if de else 'Total size and file count still unknown'
                 details = f'{label} · {clock(elapsed)}\n{unknown}\n{value["name"]}'
             elif phase == 'downloading_onedrive':
@@ -404,7 +405,7 @@ class TransferCard(QFrame):
                            f'{checked_label}: {human_size(checked)} / {human_size(total)}{files_text}\n'
                            f'{value["name"]}')
                 if minimized:
-                    self.title.setText(f'{kind} · {name} · {state} · {label} {check_percent}%')
+                    self.title.setText(f'{kind} · {name} · {phase_status} {check_percent}%')
             elif phase == 'checking_partial' and value.get('partial_bytes_total'):
                 checked = human_size(value['partial_bytes_checked'])
                 check_total = human_size(value['partial_bytes_total'])
@@ -413,7 +414,7 @@ class TransferCard(QFrame):
                 if self.state == 'running':
                     self.progress.setRange(0, 0)
                 if minimized:
-                    self.title.setText(f'{kind} · {name} · {state} · {label}')
+                    self.title.setText(f'{kind} · {name} · {phase_status}')
             if phase == 'resuming' and value.get('resume_files_total'):
                 checked = value.get('resume_bytes_checked', 0)
                 check_total = value.get('resume_bytes_total', 0)

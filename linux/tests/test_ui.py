@@ -3688,6 +3688,17 @@ def test_transfer_verification_shows_its_own_progress_instead_of_stuck_99(window
     details = card.render()
     assert 'Copied: 1.0 KiB / 1.0 KiB' in details
     assert 'Checked: 512 B / 1.0 KiB' in details
+    card.state = 'blocked'
+    card.error = 'History is locked'
+    for language, status in [('de', 'Angehalten – Fehler · Details öffnen'),
+                             ('en', 'Stopped – error · open details')]:
+        window.language = language
+        assert 'History is locked' in card.render()
+        assert card.title.text().count(status) == 1
+        assert '50%' in card.title.text() and card.progress.value() == 50
+        assert not card.resume.isHidden()
+    card.state = 'running'
+    card.error = ''
     window.language = 'de'
     card.metrics=dict(card.metrics,verify_bytes_checked=1024);card.render()
     assert card.progress.value()==99
