@@ -1,5 +1,6 @@
 """Refresh properties asynchronously; never present directory inode size as content size."""
 from datetime import datetime
+from math import floor
 import mimetypes
 from pathlib import Path
 import stat
@@ -11,7 +12,7 @@ if os.name != 'nt':
 import zipfile
 from threading import Event
 from time import monotonic
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QDateTime, Qt, QTimer
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QTextEdit, QPushButton
 from shiboken6 import isValid
 from .cloud_listing import CloudRequestTimeout
@@ -157,6 +158,12 @@ def format_properties(data, de=True):
         if result is None or result == 0:
             return unknown
         try:
+            if os.name == 'nt' and result < 0:
+                # The Windows C runtime rejects negative Unix timestamps.
+                local = QDateTime.fromSecsSinceEpoch(floor(result))
+                if local.isValid() and 1 <= local.date().year() <= 9999:
+                    return local.toString('dd.MM.yyyy HH:mm:ss')
+                return unknown
             return datetime.fromtimestamp(result).strftime('%d.%m.%Y %H:%M:%S')
         except (OverflowError, OSError, ValueError):
             return unknown

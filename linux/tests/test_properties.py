@@ -248,3 +248,12 @@ def test_cloud_locations_include_icloud_and_custom_dropbox(tmp_path, monkeypatch
 def test_invalid_provider_timestamp_is_unknown():
     text = properties_ui.format_properties(dict(name='NAS', path='/nas', modified=2**64-1))
     assert 'Geändert: Nicht vom Dateisystem gemeldet' in text
+
+
+def test_properties_shows_valid_dates_before_the_unix_epoch():
+    text = properties_ui.format_properties(
+        dict(name='File', created=-121045, modified=0), de=False,
+    )
+    created = next(line for line in text.splitlines() if line.startswith('Created: '))
+    assert '.12.1969 ' in created
+    assert 'Modified: Not reported by filesystem' in text.splitlines()
