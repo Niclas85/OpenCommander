@@ -1,0 +1,62 @@
+{
+  "case": "REG-XP-098",
+  "commit": "8c7596d",
+  "build": "Windows 0.3.25rc13 x64 v37",
+  "exe_sha256": "a29823e9ee3c31d31a50aedc849f1ef5c10f6d72272baf05ce6a28ac03c9534b",
+  "zip_sha256": "425408aed5045dac8614d65ddfa9d8aee51379294e1542a051885434a9e9c7dd",
+  "helper_sha256": "32baad182ae921d49f19293ee8e25776c9e5818723d34bfe2b347428ccfc2b1a",
+  "scope": "Real native UNC access to the dedicated SMB test share, separate synthetic files, Windows Qt offscreen. Timed swap executed inside the exact frozen Windows helper module loaded from the package. Stable observations also made using the unmodified package helper executable.",
+  "native_helper_control": {
+    "before": {
+      "type": "file",
+      "size": 37,
+      "modified": 1700000000.0
+    },
+    "after": {
+      "type": "directory",
+      "content_type": null
+    }
+  },
+  "properties": {
+    "stable_file": {
+      "Type": "file",
+      "Content type": "text/plain",
+      "Size": "58 B (58 Bytes)",
+      "Modified": "15.12.2026 07:53:58",
+      "Free space": "7.5 TiB (8,266,945,110,016 Bytes)"
+    },
+    "original_during_swap": {
+      "Type": "file",
+      "Content type": "text/plain",
+      "Size": "37 B (37 Bytes)",
+      "Modified": "14.11.2023 23:13:20",
+      "Free space": "Not reported by filesystem"
+    },
+    "reselected_directory": {
+      "Type": "directory",
+      "Content type": "Not reported by filesystem",
+      "Size": "Folder contents not recursively calculated",
+      "Modified": "15.12.2026 07:54:00",
+      "Free space": "7.5 TiB (8,266,945,101,824 Bytes)"
+    }
+  },
+  "different_smb_file_identity": true,
+  "files_unchanged_sha256": {
+    "original": "5634159d530569df92cffdeba690c9272097646d235d4d58149956d72bbab457",
+    "control": "891a8952a8a2ebd61ef2383913e387280134ddd317c5bde40614affdf5e73838"
+  },
+  "screenshots_sha256": {
+    "control.png": "da337667f43d296fcd080758d6e05e0256e28d89720a5d99d560fee38e06dcde",
+    "original-after-race.png": "68858af96021ac9684323ec158d8ab88a07ec29d6fc1210280f6cffde622e358",
+    "replacement-folder.png": "bc7b8b70574e2079a85226ddd1aa6d4846224466dacff37e5577f6a1459c79c0"
+  },
+  "qa_folder_removed": true,
+  "qa_window_closed": true,
+  "remaining_scope": "The deterministic race used the exact bundled module inside the Windows Qt test harness. The unmodified helper executable ran against both stable SMB objects separately.",
+  "screenshots": {
+    "control.png": "build/qa-xp098-smb-v37-proof/control.png",
+    "original-after-race.png": "build/qa-xp098-smb-v37-proof/original-after-race.png",
+    "replacement-folder.png": "build/qa-xp098-smb-v37-proof/replacement-folder.png"
+  },
+  "result": "Nachgestellt, Fehler tritt nicht auf"
+}
