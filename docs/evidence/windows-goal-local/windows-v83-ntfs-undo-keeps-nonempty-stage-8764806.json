@@ -1,0 +1,41 @@
+{
+  "cases": [
+    "ARCH-04",
+    "FILE-06"
+  ],
+  "build": "Windows portable x64 v83",
+  "commit": "8764806",
+  "manifest_sha256": "e19887056202b8d11ee3de2338da94b36f4ed3fa630f8eafad02fd77ce86c12f",
+  "executable_sha256": "c89382a2e527dc4ac34a85117744c13a6aee3e3b76c514ca2228b76a8fea0701",
+  "digests": {
+    "zip_sha256": "7e91750ea0d95ad0bcadf0e67019bfee04d7493130a80004d7b088ac2bdc3315",
+    "original_target_sha256": "cbad66c907a7bd6536257c9f1204418557df7cc2b803af03d7ecf40777d75c31",
+    "expected_extracted_or_copied_sha256": "818e6c12782fe31685c0d203955e1096ffc3915b91c66a394a4c837e539587d0",
+    "control_sha256": "ea25f39e6dd4321209ab276346f6b215dd1b7cc859c3558dd2aa3c2237d486cd"
+  },
+  "native_pids": [
+    85468,
+    27352,
+    62064,
+    69140
+  ],
+  "stages": [
+    "ZIP extraction kept the original and created one numbered copy",
+    "ZIP Undo survived a restart and preserved the original, archive and control",
+    "F5 Cancel retained the original and wrote no history",
+    "F5 Replace published the correct SHA-256 and verified recovery copy",
+    "Undo preserved the nonempty transfer directory and independent synthetic file",
+    "F5 Undo after restart restored the original SHA-256 and preserved the ZIP, source and control"
+  ],
+  "conflict_buttons": [
+    "Cancel",
+    "Keep both",
+    "Replace"
+  ],
+  "stage_control_sha256": "64eb818ae389b84434dbf8ab3861d637b736c83854f546ace62b0f9e26302a15",
+  "status": "passed",
+  "app_exit_code": 0,
+  "stage_children_after_undo": [
+    "QA Stage Control.txt"
+  ]
+}
