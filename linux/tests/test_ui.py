@@ -3023,6 +3023,10 @@ def test_onedrive_drive_choice_persists_only_after_confirmation(window, app, mon
     monkeypatch.setattr(online_ui, 'probe_cloud_profile', probe)
     monkeypatch.setattr(online_ui, 'mount_profile', mount)
     dialog.question({'State': 'drive-choice', 'Option': option})
+    if os.name == 'nt':
+        assert dialog.auth_field_label.isVisible()
+        assert dialog.next_button.text() in dialog.auth_field_label.text()
+        assert dialog.answer.accessibleName() == ('OneDrive-Laufwerk' if dialog.de else 'OneDrive drive')
     if recommended:
         assert dialog.answer.currentIndex() == 0
         assert dialog.answer.currentData() == 'second'

@@ -1665,11 +1665,18 @@ class OnlineDialog(QDialog):
             if is_drive:
                 self.answer.setItemData(i, str(example['Value']), Qt.ToolTipRole)
         if is_drive and examples:
-            self.help.setText(
+            drive_hint = (
                 ('Das empfohlene Laufwerk ist vorausgewählt. Mit „Verbinden und öffnen“ bestätigst du die Auswahl.' if self.de else
                  'The recommended drive is selected. Choose “Connect and open” to confirm it.') if recommended else
                 ('Wähle das gewünschte Laufwerk und bestätige mit „Verbinden und öffnen“.' if self.de else
                  'Choose the drive you want, then select “Connect and open”.'))
+            if os.name == 'nt':
+                self.help.clear()
+                self.auth_field_label.setText(drive_hint)
+                self.auth_field_label.show()
+                self.answer.setAccessibleName('OneDrive-Laufwerk' if self.de else 'OneDrive drive')
+            else:
+                self.help.setText(drive_hint)
         elif self.profile['kind'] == 'onedrive' and option.get('Name') == 'config_type':
             self.help.setText('Für normale Dateien „OneDrive Personal or Business“ wählen. SharePoint-Suche benötigt eine gesonderte Firmenfreigabe; bei gesperrter Firmenanmeldung den Administrator kontaktieren.' if self.de else
                               'Choose “OneDrive Personal or Business” for ordinary files. SharePoint search requires separate company permissions; contact your administrator if company sign-in is blocked.')
