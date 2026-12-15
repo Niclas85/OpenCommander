@@ -1236,7 +1236,9 @@ class OnlineDialog(QDialog):
             QApplication.clipboard().setText(self.device_user_code)
             self.browser_button.setText('Code erneut kopieren und Browser öffnen' if self.de else 'Copy code and reopen browser')
         opened = self.open_browser_url(self.browser_url)
-        self.copy_browser_button.setVisible(not opened)
+        # Windows can accept the handoff without showing a browser window.
+        google_handoff = os.name == 'nt' and self.provider.currentData() == 'drive'
+        self.copy_browser_button.setVisible(not opened or google_handoff)
         if not opened:
             message = self.browser_open_failure()
             if self.device_user_code:

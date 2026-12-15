@@ -6264,6 +6264,43 @@ def test_google_browser_failure_copies_only_active_sign_in_link(window, app, mon
     dialog.close()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows browser handoff')
+def test_windows_google_link_remains_available_after_browser_handoff(window, app, monkeypatch):
+    from types import SimpleNamespace
+
+    from opencommander import online_ui
+
+    dialog = online_ui.OnlineDialog(window)
+    dialog.show()
+    dialog.provider.setCurrentIndex(dialog.provider.findData('drive'))
+    address = 'http://127.0.0.1:53682/auth?state=isolated-test'
+    opened = []
+    copied = []
+
+    def accept_handoff(url):
+        opened.append(url.toString())
+        return True
+
+    monkeypatch.setattr(online_ui.QDesktopServices, 'openUrl', accept_handoff)
+    monkeypatch.setattr(online_ui, 'QApplication', SimpleNamespace(
+        clipboard=lambda: SimpleNamespace(setText=copied.append)))
+
+    dialog.pending = True
+    dialog.browser_ready(dialog.cancel, address)
+    assert opened == [address]
+    assert dialog.copy_browser_button.isVisible()
+    dialog.copy_browser_button.click()
+    assert copied == [address]
+
+    cancelled = dialog.cancel
+    dialog.cancel_online_login()
+    dialog.browser_ready(cancelled, address)
+    assert dialog.copy_browser_button.isHidden()
+    dialog.copy_browser()
+    assert copied == [address]
+    dialog.close()
+
+
 @pytest.mark.skipif(os.name != 'nt', reason='Windows network folder tree')
 @pytest.mark.parametrize('share_path', [r'\\qa-server\Share', r'\\?\UNC\qa-server\Share', 'Q:\\', '\\\\?\\Q:\\'])
 def test_windows_network_tree_preserves_alias_and_ignores_stale_branch(
