@@ -929,3 +929,7 @@ Drei weitere Aufnahmen aus Windows v45 zeigen den Ordnerbaum mit geöffnetem Unt
 ## Ordnerbaum bei direkten Windows-Netzwerkpfaden in v46
 
 Beim direkten SMB-Pfad zeigt Windows die Freigabe als Baumstamm. Der markierte Unterordner, der sichtbare Pfad und die Dateiliste bleiben beim Navigieren synchron. Die rechte Ansicht im Screenshot zeigt den Testordner mit Leerzeichen, Prozentzeichen und Unicode. Die genaue erweiterte UNC-Schreibweise wurde zusätzlich im Pfadfeld abgeglichen. [SMB-Ordneransicht](../evidence/windows-goal-local/windows-v46-smb-folder-tree-23ffef1.png) · [Testbeleg](../evidence/windows-goal-local/reg-nas-11-windows-v46-unc-folder-tree-23ffef1.json)
+
+## Zugeordnete SMB-Netzlaufwerke in Windows v47
+
+Bei einem SMB-Netzlaufwerk zeigt Windows den zugeordneten Buchstaben am Baumstamm. Der aktive Unterordner bleibt wie beim direkten UNC-Pfad in Baum und Dateiliste sichtbar. Der Screenshot zeigt den per Maus geöffneten Testordner auf der temporären Zuordnung. [Ordneransicht am Netzlaufwerk](../evidence/windows-goal-local/windows-v47-mapped-smb-folder-tree-014f278.png) · [Testprotokoll](../evidence/windows-goal-local/reg-nas-11-windows-v47-mapped-smb-folder-tree-014f278.json)

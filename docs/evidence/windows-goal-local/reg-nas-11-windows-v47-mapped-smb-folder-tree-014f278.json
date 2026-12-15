@@ -1,0 +1,61 @@
+{
+  "case": "REG-NAS-11",
+  "related_windows_cases": [
+    "NAV-10",
+    "SERVER-08"
+  ],
+  "package": "OpenCommander 0.3.25rc13 Windows x64 v47",
+  "product_commit": "014f278",
+  "zip_sha256": "54eeeeb5bc7a470d28f5f178d374b67c1cff4b0402623c56ddb728f76f181ee8",
+  "exe_sha256": "96fed015a16e55340366ae5d45d06c171eb32533b32b14d9a9dc4d81d3d5f68f",
+  "helper_sha256": "dd0d3b4422594fae73b47823782d851ef3fe2c9c2caeef6c9a42a2f49790fd3a",
+  "scope": "Actual Windows temporary drive-letter mapping of the isolated SMB Test share, using the existing native SMB session. Windows Qt modules executed offscreen directly from the packaged EXE and verified against the bundled source. The frozen helper completed actual SMB directory listings. The harness held two returned results to create deterministic latency without altering the SMB connection.",
+  "screenshot": {
+    "name": "windows-v47-mapped-smb-folder-tree-014f278.png",
+    "sha256": "cb301a62b804d3a613c00e48b4aaa2955eeb1f22909ce756b9bdb6cd797a670a"
+  },
+  "ordinary_unc_selected": true,
+  "mapped_letter_preserved": true,
+  "extended_mapped_path_preserved": true,
+  "keyboard_expand": true,
+  "mouse_open": true,
+  "back_selects_previous": true,
+  "local_preview_while_waiting": true,
+  "late_startup_and_branch_ignored": true,
+  "share_root_listing_avoided": true,
+  "frozen_bridge_launch_requests": 10,
+  "observed_scan_count": 10,
+  "startup_native_scan_seconds": 1.157,
+  "branch_native_scan_seconds": 0.188,
+  "copy_sha256": "631a2e1620819c95cde73424510ba809f56fd4b54fc9db532f45414c2fda58b6",
+  "source_sha256_before_and_after": {
+    "QA root.txt": "17e8ec2ef92da25046972014ee301c311352623eb80974e951273a1b25542f2e",
+    "QA 25% Gr\u00fc\u00dfe \u65e5\u672c\u8a9e/QA nested file.txt": "631a2e1620819c95cde73424510ba809f56fd4b54fc9db532f45414c2fda58b6",
+    "QA 25% Gr\u00fc\u00dfe \u65e5\u672c\u8a9e/Deep/QA deep.txt": "49e3c2ee0a4474dfb9f967f3b8edea0431609f72f0f7420adb9c290c13129af1",
+    "Delayed/Late.txt": "e5b60b2fd0610c75a88226bdadc6d729353f574fdc88d8509985630cc710c623"
+  },
+  "local_control_sha256": "f009ddc364e5b4452496e5a03d0f3c0c54be7c08c01c7bb0eeddaa9b8831e736",
+  "undo_removed_only_copy": true,
+  "window_closed": true,
+  "temporary_mapping_removed": true,
+  "isolated_share_fixture_removed": true,
+  "status": "Passed for a temporary native SMB drive-letter mapping and its extended path.",
+  "issue": "WIN-20261215-11",
+  "verified_zip_files": 749,
+  "focused_windows_tests": {
+    "passed": 23,
+    "report": "build/qa-mapped-tree-v47/focused.xml"
+  },
+  "unmodified_native_exe_smoke": {
+    "elapsed_seconds": 4.047,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "prior_unc_proof": "reg-nas-11-windows-v46-unc-folder-tree-23ffef1.json",
+  "remaining": "No persistent drive mapping or sign-in after Windows restart was part of this test."
+}
