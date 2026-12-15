@@ -1,0 +1,66 @@
+{
+  "package": "Windows 0.3.25rc13 x64 v44",
+  "commit": "93f6f61",
+  "exe_sha256": "04c8442d42e40a4ecebefed33600c2b0633f573948da28f17e6acbdf81718ffc",
+  "zip_sha256": "ba1da467b1ab453496d8b366b369f80436b3ca3ad1053ff71a45832fe03f36a7",
+  "scope": "Packaged Qt modules, actual packaged rclone, Windows WinFsp mount confined to a private folder. TLS and Basic authentication against a dedicated loopback server. Test CA was trusted only by the test process tree. WinFsp control secrets stored in isolated memory. No external pCloud account or Windows WebClient service used.",
+  "untrusted_certificate": {
+    "reported": true,
+    "profile_saved": false,
+    "screenshot_sha256": "b7affd0491f6e720a18dc6ecab9c7b324ee77b6bb5a95e604d574aba75c12bdd",
+    "screenshot": "build/qa-webdav-icon-v44/tls/untrusted.png"
+  },
+  "wrong_password": {
+    "reported": true,
+    "profile_saved": false,
+    "screenshot_sha256": "21c59e5e01ef31427ed972faaf825df38175fab16cabd1af8f7343e45552520d",
+    "screenshot": "build/qa-webdav-icon-v44/tls/wrong-password.png"
+  },
+  "ip_address": {
+    "listed": true,
+    "setup_dialog_hidden": true,
+    "screenshot_sha256": "ecbfbaee3e2ff2fcd6ee60c89d06e425579be8319827ee342dab492d0bce2022",
+    "screenshot": "build/qa-webdav-icon-v44/tls/ip-address.png"
+  },
+  "upload_and_undo": {
+    "bytes": 37888,
+    "sha256": "6e34c6572e14b116622eb4da86ad25f5a47519994bdd584c5b155ba8908fc1c7",
+    "origin_unchanged": true,
+    "control_sha256": "831a2b2bab63738e187192914438ec7714dbee4988108941559bf4c6e939775d"
+  },
+  "icons": {
+    "place_buttons": 2,
+    "protocol_chooser": true,
+    "saved_chooser": true
+  },
+  "hostname": {
+    "listed": true,
+    "setup_dialog_hidden": true,
+    "screenshot_sha256": "c77ed3f1cab07ec9e5ac0cc4ef3e63631f0fae06f7d8ac906d3669a894346987",
+    "screenshot": "build/qa-webdav-icon-v44/tls/hostname.png"
+  },
+  "download_and_undo": {
+    "sha256": "831a2b2bab63738e187192914438ec7714dbee4988108941559bf4c6e939775d",
+    "original_remained": true
+  },
+  "no_persisted_password": true,
+  "test_mounts_closed": true,
+  "server_closed": true,
+  "test_server_key_removed": true,
+  "native_module_verified": true,
+  "baseline_evidence": "windows-v43-authenticated-webdav-tls-ip-and-hostname-5b70c93.json",
+  "issue": "WIN-20261215-08",
+  "windows_tests_passed": 42,
+  "zip_entries_verified": 749,
+  "unmodified_exe_smoke": {
+    "elapsed_seconds": 4.078,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "remaining": "Native Windows WebClient redirector and live pCloud-EU credentials."
+}

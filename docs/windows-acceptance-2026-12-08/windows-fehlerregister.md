@@ -258,3 +258,7 @@ In v41 lag der Hinweis bei kompaktem Fenster vollständig ausserhalb des sichtba
 ### WIN-20261215-07 · WinFsp-Zugriffsfehler und Rückstände beim fehlgeschlagenen Start
 
 v42 meldete bei verweigertem Lesen des Registrierungsschlüssels irreführend eine fehlende Installation. Wenn der rclone-Prozess nicht gestartet werden konnte, blieben die temporären Steuerdaten hängen. 5b70c93 unterscheidet die Meldungen und räumt nach einem fehlgeschlagenen Start auf. Die mit kontrollierten Systemantworten geprüfte lokale Dateiansicht blieb bedienbar. [A/B-Prüfbeleg](../evidence/windows-goal-local/start-09-winfsp-preflight-and-mount-retry-v43-5b70c93.json)
+
+### WIN-20261215-08 · WebDAV-Orte ohne Symbol
+
+v43 zeigte WebDAV-Orte ohne Symbol. 93f6f61 verwendet die gemeinsame Qt-Kennzeichnung für Netzlaufwerke. Die Ortsleiste und beide Verbindungsauswahlen verwendeten das Symbol im v44-Nachtest mit zwei authentifizierten HTTPS-Testorten. [Vorher](../../build/qa-v43-webdav-tls-auth-final/hostname.png) · [Nachher](../../build/qa-webdav-icon-v44/tls/hostname.png) · [Prüfbeleg](../evidence/windows-goal-local/windows-v44-webdav-place-icons-and-authenticated-transport-93f6f61.json)
