@@ -504,17 +504,23 @@ class FolderTree(QTreeView):
         event.accept()
 
 
-class CloudFolderModel(QStandardItemModel):
+class RemoteFolderModel(QStandardItemModel):
     path_role = Qt.UserRole + 1
     loaded_role = Qt.UserRole + 2
 
     def __init__(self, pane, profile, root):
         super().__init__(pane)
-        self.profile, self.root = dict(profile), root
+        self.profile, self.root = dict(profile) if profile else None, root
         self.folders = {}
-        icon = provider_icon(profile['kind'])
         self.folder_icon = pane.style().standardIcon(QStyle.SP_DirIcon)
-        self.appendRow(self.folder(root, profile['name'], icon))
+        if profile:
+            label = profile['name']
+            icon = provider_icon(profile['kind'])
+        else:
+            from .provider_mounts import mount_namespace_path
+            label = mount_namespace_path(root).drive
+            icon = pane.style().standardIcon(QStyle.SP_DriveNetIcon)
+        self.appendRow(self.folder(root, label, icon))
 
     def folder(self, path, label, icon=None):
         item = QStandardItem(icon if icon and not icon.isNull() else self.folder_icon, label)
@@ -644,11 +650,11 @@ class Pane(QFrame):
         self.tree.setRootIndex(self.tree_model.index('' if os.name == 'nt' else '/'))
         for column in range(1, 4):
             self.tree.hideColumn(column)
-        self.cloud_tree = None
-        self.cloud_tree_cancel = {}
+        self.remote_tree = None
+        self.remote_tree_cancel = {}
         self.tree.clicked.connect(self.open_tree_folder)
-        self.tree.activated.connect(self.activate_cloud_tree_folder)
-        self.tree.expanded.connect(self.expand_cloud_tree)
+        self.tree.activated.connect(self.activate_remote_tree_folder)
+        self.tree.expanded.connect(self.expand_remote_tree)
         self.tree_model.directoryLoaded.connect(self.tree_directory_loaded)
         self.tree.setMinimumWidth(110)
         self.tree.setTextElideMode(Qt.ElideNone)
@@ -893,7 +899,7 @@ class Pane(QFrame):
         if self.watcher.directories():
             self.watcher.removePaths(self.watcher.directories())
         self.remote = online_restore is not None or remote_location(directory)
-        self.prepare_cloud_tree()
+        self.prepare_remote_tree()
         if hasattr(self, 'tab_sessions'):
             self.tab_bar.setEnabled(not self.remote)
             self.add_tab_button.setEnabled(not self.remote and len(self.tab_sessions) < self.MAX_TABS)
@@ -935,8 +941,8 @@ class Pane(QFrame):
     def folder_tree_path(self, index):
         if not index.isValid():
             return None
-        if self.cloud_tree is not None:
-            path = index.data(CloudFolderModel.path_role)
+        if self.remote_tree is not None:
+            path = index.data(RemoteFolderModel.path_role)
             return Path(path) if path else None
         return Path(self.tree_model.filePath(index)) if self.tree_model.isDir(index) else None
 
@@ -945,43 +951,51 @@ class Pane(QFrame):
         if path is not None:
             self.navigate(path)
 
-    def activate_cloud_tree_folder(self, index):
-        if self.cloud_tree is not None and self.folder_tree_path(index) != self.directory:
+    def activate_remote_tree_folder(self, index):
+        if self.remote_tree is not None and self.folder_tree_path(index) != self.directory:
             self.open_tree_folder(index)
 
-    def prepare_cloud_tree(self, *, reset=False):
-        location = None
+    def prepare_remote_tree(self, *, reset=False):
+        profile = root = None
         if os.name == 'nt' and self.remote and not self.archive:
             from .external_cloud import KINDS, profile_at_path, root_for
+            from .provider_mounts import mount_namespace_path
             from .server_connections import SERVER_KINDS
             location = profile_at_path(self.main, self.directory, KINDS.union(SERVER_KINDS))
-        if location is not None:
-            profile = location[0]
-            if reset or self.cloud_tree is None or self.cloud_tree.profile != profile:
-                old = self.cloud_tree
-                self.cancel_cloud_tree()
-                self.cloud_tree = CloudFolderModel(self, profile, root_for(self.main, profile))
-                self.tree.setModel(self.cloud_tree)
+            if location is not None:
+                profile = location[0]
+                root = root_for(self.main, profile)
+            else:
+                # Derive the share lexically. A network-path probe here would block Qt.
+                drive = mount_namespace_path(self.directory).drive
+                if drive.startswith('\\\\') and not drive.startswith(('\\\\?\\', '\\\\.\\')):
+                    root = Path(self.directory.anchor)
+        if root is not None:
+            if reset or self.remote_tree is None or (self.remote_tree.root, self.remote_tree.profile) != (root, profile):
+                old = self.remote_tree
+                self.cancel_remote_tree()
+                self.remote_tree = RemoteFolderModel(self, profile, root)
+                self.tree.setModel(self.remote_tree)
                 if old is not None:
                     old.deleteLater()
             self.tree.setCurrentIndex(QModelIndex())
-        elif self.cloud_tree is not None:
-            old = self.cloud_tree
-            self.cancel_cloud_tree()
-            self.cloud_tree = None
+        elif self.remote_tree is not None:
+            old = self.remote_tree
+            self.cancel_remote_tree()
+            self.remote_tree = None
             self.tree.setModel(self.tree_model)
             self.tree.setRootIndex(self.tree_model.index(''))
             for column in range(1, 4):
                 self.tree.hideColumn(column)
             old.deleteLater()
 
-    def cancel_cloud_tree(self):
-        for cancel in self.cloud_tree_cancel.values():
+    def cancel_remote_tree(self):
+        for cancel in self.remote_tree_cancel.values():
             cancel.set()
-        self.cloud_tree_cancel.clear()
+        self.remote_tree_cancel.clear()
 
-    def select_cloud_tree_folder(self, directory, entries, parent_entries):
-        model = self.cloud_tree
+    def select_remote_tree_folder(self, directory, entries, parent_entries):
+        model = self.remote_tree
         with QSignalBlocker(self.tree):
             if parent_entries is not None:
                 model.populate(directory.parent, parent_entries)
@@ -994,37 +1008,37 @@ class Pane(QFrame):
             self.tree.setCurrentIndex(index)
             self.tree.scrollTo(index)
 
-    def expand_cloud_tree(self, index):
-        model = self.cloud_tree
-        if model is None or index.data(CloudFolderModel.loaded_role):
+    def expand_remote_tree(self, index):
+        model = self.remote_tree
+        if model is None or index.data(RemoteFolderModel.loaded_role):
             return
         directory = self.folder_tree_path(index)
-        if directory is None or directory in self.cloud_tree_cancel or self.main.closing:
+        if directory is None or directory in self.remote_tree_cancel or self.main.closing:
             return
         from .online_ui import list_cloud
         from .cloud_listing import CloudAccountCheckError, CloudAuthenticationError
         from .server_connections import SERVER_KINDS
         cancel = threading.Event()
-        self.cloud_tree_cancel[directory] = cancel
+        self.remote_tree_cancel[directory] = cancel
         hidden = self.main.hidden
 
         def read_folders():
-            if model.profile['kind'] in SERVER_KINDS:
+            if model.profile is None or model.profile['kind'] in SERVER_KINDS:
                 return listing(directory, hidden, cancel=cancel)
             return list_cloud(self.main, model.profile, directory, cancel)
 
         task = Task(read_folders)
 
         def done(rows, error):
-            if self.cloud_tree is not model or cancel.is_set():
+            if self.remote_tree is not model or cancel.is_set():
                 return
-            self.cloud_tree_cancel.pop(directory, None)
+            self.remote_tree_cancel.pop(directory, None)
             item = model.folders.get(directory)
             if item is None:
                 return
             warning = getattr(rows, 'warning', '')
             if isinstance(error, (CloudAccountCheckError, CloudAuthenticationError)):
-                self.prepare_cloud_tree(reset=True)
+                self.prepare_remote_tree(reset=True)
                 return
             if error or warning:
                 item.setToolTip(str(error) if error else warning)
@@ -1097,8 +1111,8 @@ class Pane(QFrame):
     def expire_cloud_fallback(self):
         self.listed_location = None
         self.model.replace([])
-        if self.cloud_tree is not None:
-            self.prepare_cloud_tree(reset=True)
+        if self.remote_tree is not None:
+            self.prepare_remote_tree(reset=True)
         self.selection_changed()
         if self.message.text() == self.cloud_fallback_message:
             self.show_listing_message(self.cloud_fallback_expired_message)
@@ -1121,7 +1135,7 @@ class Pane(QFrame):
         self.generation += 1
         generation = self.generation
         directory, archive, prefix = self.location()
-        tree_request = self.cloud_tree_cancel.pop(directory, None)
+        tree_request = self.remote_tree_cancel.pop(directory, None)
         if tree_request is not None:
             tree_request.set()
         archive_selection = self.cloud_archive_selections.get(archive)
@@ -1258,11 +1272,11 @@ class Pane(QFrame):
             current = self.entry_at(self.table.currentIndex()) if same_location else None
             current_key = (str(current.path), current.member) if current else None
             self.model.replace(entries or [])
-            if self.cloud_tree is not None:
+            if self.remote_tree is not None:
                 if isinstance(error, (CloudAccountCheckError, CloudAuthenticationError)):
-                    self.prepare_cloud_tree(reset=True)
+                    self.prepare_remote_tree(reset=True)
                 elif not error and not warning:
-                    self.select_cloud_tree_folder(directory, entries, confirmed_parent_entries)
+                    self.select_remote_tree_folder(directory, entries, confirmed_parent_entries)
             if not error and not (confirm_parent and warning):
                 self.listed_location = (directory, archive, prefix)
                 for row, entry in enumerate(self.model.entries):
@@ -4373,7 +4387,7 @@ class MainWindow(QMainWindow):
         self.thumbnails.cancel_remote()
         for pane in self.panes:
             pane.load_cancel.set()
-            pane.cancel_cloud_tree()
+            pane.cancel_remote_tree()
         if hasattr(self, 'tools_dialog'):
             self.tools_dialog.cancel.set()
         if (self.tasks or self.pool.activeThreadCount() or self.operation_pool.activeThreadCount()

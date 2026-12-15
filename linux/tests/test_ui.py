@@ -6076,6 +6076,69 @@ def test_google_browser_failure_copies_only_active_sign_in_link(window, app, mon
     dialog.close()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows UNC folder tree')
+@pytest.mark.parametrize('share_path', [r'\\qa-server\Share', r'\\?\UNC\qa-server\Share'])
+def test_windows_unc_tree_preserves_alias_and_ignores_stale_branch(
+        window_without_integration_scan, app, monkeypatch, share_path):
+    from threading import Event, get_ident
+    from opencommander import ui
+    from opencommander.filesystem import Entry
+
+    window = window_without_integration_scan
+    left, right = window.panes
+    local = right.directory
+    share = Path(share_path)
+    folder = share / 'QA 25% Grüße 日本語'
+    child = folder / 'Child'
+    deep = child / 'Deep'
+    delayed = folder / 'Delayed'
+    started, release = Event(), Event()
+    actual_listing = ui.listing
+    gui_thread = get_ident()
+    network_reads = []
+
+    def listing(directory, hidden=False, cancel=None):
+        if not directory.is_relative_to(share):
+            return actual_listing(directory, hidden, cancel=cancel)
+        assert get_ident() != gui_thread
+        network_reads.append(directory)
+        if directory == delayed:
+            started.set()
+            assert release.wait(10)
+            return [Entry('Old', delayed / 'Old', True)]
+        contents = {folder: [child, delayed], child: [deep]}
+        return [Entry(path.name, path, True) for path in contents[directory]]
+
+    monkeypatch.setattr(ui, 'listing', listing)
+    right.path_edit.setText(str(folder))
+    right.navigate_text()
+    wait(app, lambda: {entry.name for entry in right.model.entries} == {'Child', 'Delayed'})
+    assert right.folder_tree_path(right.tree.currentIndex()) == folder
+    assert right.path_edit.text() == str(folder)
+    model = right.tree.model()
+    assert right.folder_tree_path(model.index(0, 0)) == share
+    assert network_reads == [folder]
+    right.tree.expand(model.folders[child].index())
+    wait(app, lambda: deep in model.folders)
+    right.tree.activated.emit(model.folders[child].index())
+    wait(app, lambda: right.folder_tree_path(right.tree.currentIndex()) == child)
+    assert right.path_edit.text() == str(child)
+    right.travel(-1)
+    wait(app, lambda: right.folder_tree_path(right.tree.currentIndex()) == folder)
+    try:
+        right.tree.expand(model.folders[delayed].index())
+        wait(app, started.is_set)
+        left.filter.setText('no match')
+        assert left.proxy.rowCount() == 0
+        right.navigate(local)
+        assert right.tree.model() is right.tree_model
+    finally:
+        release.set()
+    wait(app, lambda: not window.tasks)
+    assert right.directory == local and right.tree.model() is right.tree_model
+    assert share not in network_reads
+
+
 @pytest.mark.skipif(os.name != 'nt', reason='Windows server folder tree')
 @pytest.mark.parametrize('kind', ['webdav', 'sftp', 'ftp', 'ftps'])
 def test_windows_server_folder_tree_follows_file_pane(window_without_integration_scan, app, monkeypatch, kind):
@@ -6111,7 +6174,7 @@ def test_windows_server_folder_tree_follows_file_pane(window_without_integration
     right.navigate(root)
     wait(app, lambda: {entry.name for entry in right.model.entries} == {'Child', 'root.txt'})
     assert right.folder_tree_path(right.tree.currentIndex()) == root
-    model = right.cloud_tree
+    model = right.remote_tree
     assert set(model.folders) == {root, child}
     assert left.tree.model() is left.tree_model
     try:
@@ -6204,8 +6267,8 @@ def test_saved_onedrive_waits_for_shared_fresh_parent_listing(app, tmp_path, mon
         assert left.folder_tree_path(left.tree.currentIndex()) == nested
         assert right.folder_tree_path(right.tree.currentIndex()) == parent
         child = nested / 'Child'
-        left.tree.expand(left.cloud_tree.folders[child].index())
-        wait(app, lambda: child / 'Deep' in left.cloud_tree.folders)
+        left.tree.expand(left.remote_tree.folders[child].index())
+        wait(app, lambda: child / 'Deep' in left.remote_tree.folders)
         assert left.directory == nested
         assert calls[-1] == 'oc_saved:Parent/Nested/Child'
         assert settings.value('pane1') == str(nested)
@@ -6223,7 +6286,7 @@ def test_saved_onedrive_waits_for_shared_fresh_parent_listing(app, tmp_path, mon
         assert not left.tree.currentIndex().isValid()
         account_unavailable = True
         right.refresh()
-        wait(app, lambda: not right.tree.currentIndex().isValid() and len(right.cloud_tree.folders) == 1)
+        wait(app, lambda: not right.tree.currentIndex().isValid() and len(right.remote_tree.folders) == 1)
         assert not right.model.entries
         left.navigate(tmp_path)
         assert left.tree.model() is left.tree_model
