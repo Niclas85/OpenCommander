@@ -1,0 +1,152 @@
+{
+  "case": "JOB-01",
+  "product_commit": "97ed200",
+  "baseline_commit": "dfcc248",
+  "baseline_native_en": {
+    "exe_sha256": "39fb41559b9e03cec7ac0fdbe5271e1eac2fd228d4733e2b53695c0c2c663fb6",
+    "scope": "local native NTFS with a disposable profile",
+    "synchronous_phases": [
+      "planning",
+      "copying",
+      "uploading",
+      "verifying",
+      "complete"
+    ],
+    "queued_phases": [
+      "planning",
+      "copying",
+      "uploading",
+      "publishing",
+      "verifying",
+      "complete"
+    ],
+    "windows_gui": {
+      "keyboard": "F5",
+      "details": [
+        "Copy · 100% · 74.1 KiB / 74.1 KiB · 1 / 1 files\nTotal active time 0 s · 593.0 KiB/s\n"
+      ],
+      "copied_sha256": "22c70172f7b98c49edec985651668686af2a81549b332895bab43aefd9a55964",
+      "copy_receipts": 1
+    },
+    "status": "passed",
+    "own_app_closed": true
+  },
+  "current_native_en": {
+    "exe_sha256": "9b71f757a06700c45048f3392dd6eafe37aa873702ad58a080b467711c7e3ead",
+    "scope": "local native NTFS with a disposable profile",
+    "synchronous_phases": [
+      "planning",
+      "copying",
+      "flushing",
+      "verifying",
+      "complete"
+    ],
+    "queued_phases": [
+      "planning",
+      "copying",
+      "flushing",
+      "publishing",
+      "verifying",
+      "complete"
+    ],
+    "windows_gui": {
+      "keyboard": "F5",
+      "details": [
+        "Completed · 100% · 74.1 KiB / 74.1 KiB · 1 / 1 files\nTotal active time 0 s · 1.1 MiB/s\n"
+      ],
+      "copied_sha256": "22c70172f7b98c49edec985651668686af2a81549b332895bab43aefd9a55964",
+      "copy_receipts": 1
+    },
+    "status": "passed",
+    "own_app_closed": true
+  },
+  "current_native_de_dark_150": {
+    "exe_sha256": "9b71f757a06700c45048f3392dd6eafe37aa873702ad58a080b467711c7e3ead",
+    "scope": "local native NTFS with a disposable profile",
+    "synchronous_phases": [
+      "planning",
+      "copying",
+      "flushing",
+      "verifying",
+      "complete"
+    ],
+    "queued_phases": [
+      "planning",
+      "copying",
+      "flushing",
+      "publishing",
+      "verifying",
+      "complete"
+    ],
+    "windows_gui": {
+      "keyboard": "F5",
+      "details": [
+        "Abgeschlossen · 100% · 74.1 KiB / 74.1 KiB · 1 / 1 Dateien\nZeit insgesamt (aktiv) 0 s · 1.1 MiB/s\n"
+      ],
+      "copied_sha256": "22c70172f7b98c49edec985651668686af2a81549b332895bab43aefd9a55964",
+      "copy_receipts": 1
+    },
+    "status": "passed",
+    "own_app_closed": true
+  },
+  "package": {
+    "product_commit": "97ed200",
+    "windows_version": "0.3.25rc13 x64",
+    "files_verified": 749,
+    "compressed_bytes": 123873393,
+    "unpacked_bytes": 311776630,
+    "archive_sha256": "a908d65e8aba70e15f43d50ebd6925e1afd068ff8f7afde82d6e5b668b993249",
+    "exe_sha256": "9b71f757a06700c45048f3392dd6eafe37aa873702ad58a080b467711c7e3ead",
+    "verified_against": "existing directly tested unpacked GUI + earlier checked package",
+    "changed_package_files": [
+      "OpenCommander.exe",
+      "helpers/OpenCommanderHelper.exe",
+      "source/linux/opencommander/operations.py",
+      "source/linux/opencommander/resumable_copy.py",
+      "source/linux/opencommander/transfers_ui.py",
+      "source/linux/opencommander/ui.py"
+    ]
+  },
+  "smoke_test": {
+    "product_commit": "97ed200",
+    "archive_sha256": "a908d65e8aba70e15f43d50ebd6925e1afd068ff8f7afde82d6e5b668b993249",
+    "verified_exe_sha256": "9b71f757a06700c45048f3392dd6eafe37aa873702ad58a080b467711c7e3ead",
+    "verified_package_files": 749,
+    "file_layout": {
+      "extracted_from_zip": 6,
+      "linked_from_byte_identical_verified_bundle": 743
+    },
+    "smoke": {
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "smoke_process_exited": true
+  },
+  "targeted_tests": {
+    "windows": {
+      "passed": 4,
+      "file": "build/qa-device05-windows-raw-image-d05a59e/transfer-phases-v13-windows.xml"
+    },
+    "linux": {
+      "passed": 4,
+      "file": "build/qa-device05-windows-raw-image-d05a59e/transfer-phases-v13-linux.xml"
+    }
+  },
+  "storage_migration": {
+    "byte_identical_paths": [
+      "qa-cloud-archive-version-22a55e1/unpacked/OpenCommander/tools/rclone.exe",
+      "qa-cloud-archive-refresh-d8c2062/test-source/windows/build/runtime/rclone.exe",
+      "qa-ftp-file-7216c6a/unpacked/OpenCommander/tools/rclone.exe",
+      "qa-ftp-file-7216c6a/runtime-equipped-source/windows/build/runtime/rclone.exe",
+      "qa-ftp-open-with-3d0e034/unpacked/OpenCommander/tools/rclone.exe",
+      "qa-cloud-archive-version-22a55e1/test-source/windows/build/runtime/rclone.exe",
+      "qa-ftp-remount-9ff52fd/unpacked/OpenCommander/tools/rclone.exe",
+      "qa-ftp-open-with-3d0e034/test-source/windows/build/runtime/rclone.exe"
+    ],
+    "sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4"
+  }
+}

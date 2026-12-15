@@ -32,6 +32,8 @@ Der entpackte Windows-Build 0.3.25rc13 x64 aus 2e54c82 zeigt den gespeicherten R
 
 Im aktuellen Windows-Paket dfcc248 wurden sechs echte Ziehgesten zwischen OpenCommander und Datei-Explorer nachgeprüft. In beiden Richtungen bestanden eine Datei, ein Ordner mit Unterdatei und eine Mehrfachauswahl aus zwei Dateien. Unabhängige SHA-256-Prüfungen bestätigten die Kopien und ihre unveränderten Quellen. Drei eingehende Kopieraufträge erschienen in der Historie. Beide Testfenster wurden geschlossen. [Testbeleg und Screenshot-Prüfsummen](../evidence/windows-goal-local/windows-explorer-native-six-drags-dfcc248.json)
 
+Windows 97ed200 unterscheidet beim lokalen Schreiben zwischen der Phase «Schreiben abschliessen» und einem Upload. Nach F5 zeigte die entpackte App «Completed · 100 %» im hellen englischen Design und «Abgeschlossen · 100 %» im dunklen deutschen Design bei 150 Prozent. Beide lokalen Kopien und die Quelle stimmten per SHA-256. Die Komponententests bestätigten weiterhin den Upload-Status bei tatsächlichen Upload-Metriken. [Vorher/Nachher und Prüfsummen](../evidence/windows-goal-local/windows-local-transfer-status-97ed200.json) · [Windows-x64-ZIP](../../build/qa-device05-windows-raw-image-d05a59e/fixed-package-v13/artifacts/OpenCommander-windows-x64.zip) · [ZIP-SHA-256](../../build/qa-device05-windows-raw-image-d05a59e/fixed-package-v13/artifacts/SHA256SUMS)
+
 ## Abnahme und offene Varianten
 
 Die Fallmatrix hat 158 Zeilen. Sie dokumentiert die jeweils geprüften Windows-Pakete. 128 Fälle sind bestanden und 30 teilweise belegt. Der zuvor fehlgeschlagene FTP-Rückgängig-Nachtest ist mit der Korrektur nachgeprüft. Die zusätzlich betroffenen Varianten aus Build 708 und ihre aktuellen Nachweise werden getrennt erfasst.
