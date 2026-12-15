@@ -1,0 +1,312 @@
+{
+  "reference_package": {
+    "commit": "fdcc055",
+    "exe_sha256": "ca0e230c7c989937640a1837b40db9f315533c18f5a1cb980e4d045a3335664f",
+    "windows_capture_platform": "Qt windows",
+    "captures": {
+      "main-de-dark-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "a3683139d7b840130c56ded6aaa35b66b65b9b2ef5bb770b4c79533c8f19a5fb"
+      },
+      "main-de-dark-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "ae22f199cd503f0d1b877ed4166d2ff711b3e04c05b90d3d40369f74cf20e367"
+      },
+      "main-de-light-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "de",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "ff7f17dc7686973155aedac764269d0ad0d7267999b6dbf542fe9daf81bf3f09"
+      },
+      "main-de-light-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "de",
+        "theme": "light",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "01447359702461e5e9759130d541177a5b372d7801038a94ddbfd6729f34433e"
+      },
+      "main-en-dark-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "en",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "f3f6237c5e81bf7b4fcac7f83f45b284a145ff7016a1333b4c56938421ea1bc6"
+      },
+      "main-en-dark-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "en",
+        "theme": "dark",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "5748dd3d9647f9efbd9aa5a2b8011ae62246a6f270e798c7219efd635eed03a4"
+      },
+      "main-en-light-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "1dbf78d43a5a72c046090254e19249c2141b96a87b40323528b2e5a594a8aabc"
+      },
+      "main-en-light-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "8060df3bd39a0c192aa55c3680dd475239be5420b908bda4c883b7bee4c909e9"
+      },
+      "main-de-dark-1-small": {
+        "viewport_pixels": [
+          925,
+          520
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": true,
+        "sha256": "2d81f4782dcecdf55207bc5d34079a815d1e44671d940141dc24d4ec6779964e"
+      },
+      "main-en-light-1.5-small": {
+        "viewport_pixels": [
+          1197,
+          780
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "35b32b5422cf038cfe8f86c3595d588c54a88226960b15d50e6a97040ead9f0e"
+      },
+      "search-en-light-1": {
+        "viewport_pixels": [
+          940,
+          600
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "26e8b815031f6aec8e4cf4b3df04855c5d2e76614fa459701f4139d0a2cd82d1"
+      },
+      "search-de-dark-1.5": {
+        "viewport_pixels": [
+          1410,
+          900
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "cc7916f8b80e2e2a0e44c748f78a67b3cd24d0cb0d7692b97cfa6823d1a23cb2"
+      },
+      "search-results-de-dark-1": {
+        "viewport_pixels": [
+          940,
+          600
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "e599e2120d5cdcb717c5a0c2250c3959bf543bc73b52a98ee0b7baecdc21c4cd"
+      },
+      "icloud-de-light-1": {
+        "viewport_pixels": [
+          760,
+          400
+        ],
+        "language": "de",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "fe144815ad647843b4761ee8d94ebcefaefde6685f225eefd75cbb6297355b7d"
+      },
+      "locations-en-light-1.5-small": {
+        "viewport_pixels": [
+          1080,
+          630
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "b56e58b1ae0953bd577483c413e713541ce7482cb65b31e11837ce3f21a0cea9"
+      },
+      "connections-de-light-1": {
+        "viewport_pixels": [
+          780,
+          480
+        ],
+        "language": "de",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "22794753f2b65bbca16c0450ba76e909c1a26a20b38fba4f7a164bfcf0266af8"
+      },
+      "transfers-de-dark-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "f87bb229d78da7e2012d2bb2d8adda4cdbfa3e103743a77a496e8a90ae150d06"
+      },
+      "history-en-light-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "67f5188728cfd670fed292f6ff42579e3b4794f9dd4e86f219bdec194ce877bb"
+      },
+      "help-de-dark-1": {
+        "viewport_pixels": [
+          720,
+          560
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "6f13ba41d871d629fe2456e8eddf269476415163a03edbae7337a4c29dd037f5"
+      },
+      "main-de-light-2": {
+        "viewport_pixels": [
+          2560,
+          1360
+        ],
+        "language": "de",
+        "theme": "light",
+        "qt_scale": "2",
+        "compact_window_requested": false,
+        "sha256": "54b927017f08bb0b9e8d17175671e01d96b31de1dc488c4712ce33796bb146a9"
+      },
+      "main-en-dark-2-small": {
+        "viewport_pixels": [
+          1600,
+          1040
+        ],
+        "language": "en",
+        "theme": "dark",
+        "qt_scale": "2",
+        "compact_window_requested": true,
+        "sha256": "c275909abc863d2cc12f6b60c0ce3fe6a3d452f5ca98b3d8b5b616e6a9efcc46"
+      }
+    },
+    "all_command_line_capture_processes_exited": true,
+    "temporary_reference_drive_removed": true
+  },
+  "windows_native_scale": {
+    "windows_window_dpi": 96,
+    "windows_monitor_scale_percent": 100.0,
+    "awareness": "per-monitor",
+    "Qt_scale_override": false,
+    "screenshot": "main-en-light-native-dpi.png",
+    "sha256": "239621e622ccfb5b16679922c9f21b922d612b875473d5b83e2fd9b7069a7cb7",
+    "application_closed": true
+  },
+  "ui_commit": "96bacd4",
+  "package": {
+    "product_commit": "96bacd4",
+    "archive_sha256": "16f7c123a4f27aaebff66ac3fba0f99f18f9c5b5935095c3b053571281703887",
+    "exe_sha256": "fbccea66816fe07c3207222e4b5b7be29fad7b0b8faf677540fd8e4f2604d1eb",
+    "files_verified": 749,
+    "changed_package_files": [
+      "OpenCommander.exe",
+      "helpers/OpenCommanderHelper.exe",
+      "source/linux/opencommander/ui.py",
+      "source/linux/opencommander/i18n.py",
+      "source/linux/opencommander/places_ui.py",
+      "source/linux/opencommander/connections_ui.py"
+    ]
+  },
+  "verified_extraction_files": 749,
+  "first_startup_feature_result": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "first_capture_sha256": "acacffe655ec1a107f5b75a577a4a9800b3f89197c3941d2f2d50c1c678d9977",
+  "linux_targeted_tests": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "7",
+    "tests": "27",
+    "time": "9.003",
+    "timestamp": "2026-12-15T02:35:10.415387+01:00",
+    "hostname": "MINIPC-3D9PL"
+  },
+  "startup_shutdown": "No clean end-to-end exit established. A Windows bridge process remained after each test window went away. The previous package fdcc055 reproduced this at the same time; both wrote successful feature reports. The new package did not replace the previously fully verified release candidate.",
+  "package_remaining_requirements": [
+    "Repeat clean process exit after Windows device query responds",
+    "System display scaling at 150 and 200 percent"
+  ],
+  "windows-layout-new": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "1",
+    "skipped": "0",
+    "tests": "27",
+    "time": "254.147",
+    "timestamp": "2026-12-15T02:31:14.090259+01:00",
+    "hostname": "MINIPC-3D9PL"
+  },
+  "windows-targeted": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "2",
+    "time": "27.616",
+    "timestamp": "2026-12-15T02:38:57.082911+01:00",
+    "hostname": "MINIPC-3D9PL"
+  },
+  "test_expectation_corrected": "Windows keeps the active volume open if the eject helper reports Device busy. Linux retains its prior test expectation of leaving the directory before asking GIO to eject."
+}

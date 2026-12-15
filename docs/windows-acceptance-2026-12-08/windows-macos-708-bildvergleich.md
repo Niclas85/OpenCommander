@@ -6,6 +6,10 @@ Die vorhandenen Windows-Korrekturen und Prüfunterlagen blieben erhalten. Der Ar
 
 ## Bildvergleich
 
+Mit dem vollständig entpackten Paket `fdcc055` entstanden 21 neue Aufnahmen auf Deutsch und Englisch, in Hell und Dunkel, im Haupt- und kleinen Fenster sowie mit Qt-Skalierung von 100, 150 und 200 Prozent. Die macOS-Vergleichsbilder zeigen unter anderem die Farbgruppen der Werkzeugleiste, die Bereichsrahmen und die Suchfelder. Windows verwendet Laufwerksbuchstaben und eigene Dialogfenster. Eine zusätzliche Aufnahme ohne Qt-Skalierungswert bestätigte mit der Win32-Abfrage für das konkrete Fenster 96 DPI, also 100 Prozent. Die globale Windows-Skalierung bei 150 und 200 Prozent bleibt offen. [Windows-Aufnahmen und SHA-256](../../build/qa-macos-708-views-fdcc055/windows-screenshots/captures.json) · [Native 100 Prozent](../../build/qa-macos-708-views-fdcc055/windows-screenshots/main-en-light-native-dpi.png)
+
+In `96bacd4` unterscheiden Orte und Verbindungen die Symbole von Netz-, DVD- und anderen Laufwerken. Die deutsche Laufwerksbezeichnung und die Einzahl der Dateiliste sind korrigiert. Automatisches Aktualisieren erhält die letzte Statusmeldung im Verbindungsdialog. Zwei gezielte Windows-Tests und 20 Linux-Tests bestanden. Das vollständige Paket wurde mit 749 SHA-256-Prüfungen frisch entpackt. Bildanzeige, Download, Oberflächenkopie und TLS bestanden. Ein Windows-Hilfsprozess blieb nach Schliessen der Fenster hängen. Derselbe Ablauf trat im zeitgleichen Kontrolllauf mit `fdcc055` auf. Ein sauberer Abschlusslauf des neuen Pakets steht aus. [Testbelege und Vergleich](../evidence/windows-goal-local/windows-layout-96bacd4-render-and-extraction.json)
+
 Die Windows-Aufnahmen stammen aus der vollständig entpackten EXE. Beide Ansichten verwenden für den Suchvergleich eigene Ordner `Left` und `Right` mit den sichtbaren Referenznamen `Favorite A`, `Favorite B`, `Alpha.txt` und `Second.txt`. Die Pfade, Inhalte und Datenträger sind Windows-Testdaten. Die Skalierung wurde pro Qt-Prozess gesetzt, ohne die globale Windows-Anzeige zu ändern.
 
 | Ansicht | Anpassung und verbleibender Unterschied | Windows-Aufnahme |
@@ -49,7 +53,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert die jeweils geprüften Windows-P
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 128 | 0 | 0 | 30 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 205 | 0 | 7 | 62 | 24 | 2 |
+| 300 historische Mac-Regressionen unter Windows | 205 | 0 | 7 | 63 | 23 | 2 |
 | 14 Build-708-Varianten | 8 | 0 | 1 | 5 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)

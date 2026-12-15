@@ -736,7 +736,8 @@ def test_connections_open_mount_and_busy_eject(window_without_integration_scan, 
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='Windows drive presentation')
-def test_windows_connections_refresh_preserves_action_status(window, app, monkeypatch):
+def test_windows_connections_refresh_preserves_action_status(window_without_integration_scan, app, monkeypatch):
+    window = window_without_integration_scan
     from opencommander import integrations
     from opencommander.connections_ui import ConnectionsDialog
 
@@ -768,7 +769,8 @@ def test_windows_connections_refresh_preserves_action_status(window, app, monkey
         dialog.close()
 
 
-def test_connections_disconnect_failure_clears_busy(window, app, monkeypatch, tmp_path):
+def test_connections_disconnect_failure_clears_busy(window_without_integration_scan, app, monkeypatch, tmp_path):
+    window = window_without_integration_scan
     from opencommander import integrations
     from opencommander.connections_ui import ConnectionsDialog
     from PySide6.QtWidgets import QMessageBox
@@ -790,7 +792,8 @@ def test_connections_disconnect_failure_clears_busy(window, app, monkeypatch, tm
     wait(app, lambda: not dialog.pending)
     assert not window.busy
     assert 'Device busy' in dialog.status.text()
-    assert window.active.directory == Path.home()
+    expected = mount if os.name == 'nt' else Path.home()
+    assert window.active.directory == expected
     dialog.close()
 
 
