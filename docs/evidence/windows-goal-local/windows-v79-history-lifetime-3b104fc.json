@@ -1,0 +1,106 @@
+{
+  "case": "TRASH-08",
+  "issue": "WIN-20261215-31",
+  "product_commit": "3b104fc",
+  "package": {
+    "entries": 749,
+    "manifest_sha256": "601d30bfa4332e22e54abe21f3b01977c6ca83ba9369bc928d13973688ede6a9",
+    "app_exe_sha256": "0cc7bf39410634f30a020c06e4bfbdd928f0783b807447b5a4377b226601f9d7",
+    "previous_manifest_sha256": "61118d0ca26c3ea1c150697c044c0d1ad80dda21306d2ba55247aaaa5fb5281f",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.history_ui",
+      "opencommander.ui"
+    ]
+  },
+  "startup_smoke": {
+    "case": "REG-XP-042",
+    "related_windows_cases": [
+      "START-01",
+      "DEVICE-06"
+    ],
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v79",
+    "execution": "Unmodified unpacked Windows OpenCommander.exe, native Windows runtime, Qt offscreen without foreground input. Private application profiles in the active Windows account.",
+    "result": "Windows-Hostvariante bestanden. Der Start im getrennten Windows-Testgast bleibt offen.",
+    "expected": "Kaltstart mit frischem Profil aus dem entpackten Paket. App rendert und beendet sich regulär.",
+    "actual": "Der EXE-Aufruf endete mit Code 0 und gab die Profil-Sperre zurück. Der echte GUI-Kopierpfad, JPEG, Medienabruf und Windows-TLS waren erfolgreich.",
+    "untested": [
+      "separate Windows test account and Windows guest",
+      "shell integration and platform signing"
+    ],
+    "manifest_sha256": "601d30bfa4332e22e54abe21f3b01977c6ca83ba9369bc928d13973688ede6a9",
+    "exe_sha256": "0cc7bf39410634f30a020c06e4bfbdd928f0783b807447b5a4377b226601f9d7",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 3.063,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "snapshots": [],
+    "untouched_input_sha256": {
+      "QA source.txt": "ac5a0ca3f42d9b71203863d3af3eb681a8ac4d23b761ca46d82fd806fa57338e",
+      "QA target.txt": "2d0d2de509d71e705848c9bcb3d312f0f06af640be88137e0996c9f7ed1864a0"
+    }
+  },
+  "shared_tests_before": {
+    "tests": 2,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "shared_tests_after": {
+    "tests": 18,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "native_test": {
+    "case": "TRASH-08",
+    "build": "Windows v79 / 3b104fc",
+    "language": "en",
+    "qt_scale": "1",
+    "manifest_sha256": "601d30bfa4332e22e54abe21f3b01977c6ca83ba9369bc928d13973688ede6a9",
+    "exe_sha256": "0cc7bf39410634f30a020c06e4bfbdd928f0783b807447b5a4377b226601f9d7",
+    "source_sha256": "7091b282d2f25aee2617415040fed1c6b91d716ef7aefc727e1c447a3726a97b",
+    "control_sha256": "d0c7d061987f64df7683a4a8f55b9abc37110639beb3079859294d19645d0968",
+    "closed_detail_windows": {
+      "docked": 0,
+      "detached": 12
+    },
+    "thumbnail": {
+      "name": "windows-v79-history-lifetime-3b104fc-thumbnail.png",
+      "sha256": "6c1216d49cdd81ca410d36b47a70a1af4f69263290004431e1c6556077bd8b45",
+      "sampled_pixels": 396
+    },
+    "docked_thumbnail_verified": true,
+    "detached_ui_classes": [
+      {
+        "Name": "Dock history again",
+        "Type": "ControlType.Button",
+        "Top": 171.0,
+        "Left": 148.0,
+        "Height": 30.0,
+        "Width": 884.0
+      }
+    ],
+    "detached_snapshot": {
+      "name": "windows-v79-history-lifetime-3b104fc-detached.png",
+      "sha256": "6d02f983b08fe5bc47ba149c5258dd5f78043d0e79f0a8a8a82b94619a45d55b",
+      "width": 900,
+      "height": 500
+    },
+    "detached_source_and_target_visible": true,
+    "redock_persisted_after_restart": true,
+    "undo_verified": true,
+    "status": "passed",
+    "exit_code": 0
+  },
+  "scope": "Native extracted portable EXE, isolated Windows desktop and profile, synthetic PNG and local NTFS only.",
+  "preliminary_runs": "The short native dock did not expose Info to the test driver, and UI Automation did not activate keyboard focus on the unswitched desktop. The detached Info button was visibly present but was not exposed by the accessibility tree. The final native check verified the docked thumbnail and clicked the actual visible Info button twelve times in the enlarged detached window. Shared Qt regression tests verified the docked keyboard route and release of the finished thumbnail task.",
+  "distribution": "Unpacked package and per-file SHA-256 manifest. No additional ZIP on the space-constrained Windows disk."
+}
