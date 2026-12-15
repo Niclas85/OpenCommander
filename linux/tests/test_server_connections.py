@@ -264,6 +264,7 @@ def test_webdav_credentials_require_pair_and_limit_encoded_length(user, password
         server.check_webdav_credentials(user, password)
     server.check_webdav_credentials('', '')
     server.check_webdav_credentials('qa', 'ü' * 127)
+@pytest.mark.skipif(os.name != 'nt', reason='Validates Windows WinFsp FTP mount identity')
 @pytest.mark.parametrize('flag', [
     ('--ftp-idle-timeout', '8s'),
     ('--ftp-idle-timeout=8s',),

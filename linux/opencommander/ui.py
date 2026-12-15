@@ -1732,18 +1732,16 @@ class MainWindow(QMainWindow):
             self.toolbar.addWidget(tools_button)
         self.toolbar.addAction(self.actions['hidden'])
         self.toolbar.widgetForAction(self.actions['hidden']).setFocusPolicy(Qt.StrongFocus)
-        if os.name == 'nt':
-            # Keep actions in the scroll area instead of Qt's toolbar overflow menu.
-            self.toolbar.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
-            self.toolbar_scroll = QScrollArea()
-            self.toolbar_scroll.setObjectName('toolbarScroll')
-            self.toolbar_scroll.setWidgetResizable(True)
-            self.toolbar_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-            self.toolbar_scroll.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
-            self.toolbar_scroll.setWidget(self.toolbar)
-            chrome_layout.addWidget(self.toolbar_scroll)
-        else:
-            chrome_layout.addWidget(self.toolbar)
+        # Keep custom toolbar widgets reachable without imposing their combined
+        # minimum width on the main window.
+        self.toolbar.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        self.toolbar_scroll = QScrollArea()
+        self.toolbar_scroll.setObjectName('toolbarScroll')
+        self.toolbar_scroll.setWidgetResizable(True)
+        self.toolbar_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.toolbar_scroll.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+        self.toolbar_scroll.setWidget(self.toolbar)
+        chrome_layout.addWidget(self.toolbar_scroll)
         self.places = QHBoxLayout()
         places_widget = QWidget()
         places_widget.setObjectName('places')
@@ -2013,9 +2011,9 @@ class MainWindow(QMainWindow):
             for control in (self.header_help_button, self.transfer_button, self.connections_button):
                 control.setVisible(not short)
                 control.setMaximumWidth(110 if compact else 167)
-            needs_scroll = self.toolbar.sizeHint().width() > width - 36
-            bar = self.toolbar_scroll.horizontalScrollBar()
-            self.toolbar_scroll.setFixedHeight(self.toolbar.sizeHint().height() + (bar.sizeHint().height() if needs_scroll else 0))
+        needs_scroll = self.toolbar.sizeHint().width() > width - 36
+        bar = self.toolbar_scroll.horizontalScrollBar()
+        self.toolbar_scroll.setFixedHeight(self.toolbar.sizeHint().height() + (bar.sizeHint().height() if needs_scroll else 0))
 
     def show_transfers(self):
         self.transfers.toggle.setChecked(True)
