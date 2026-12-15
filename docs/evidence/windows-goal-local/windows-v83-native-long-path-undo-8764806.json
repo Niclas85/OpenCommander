@@ -1,0 +1,20 @@
+{
+  "case": "FILE-01 / Windows long paths",
+  "build": "Windows v83 8764806",
+  "exe_sha256": "c89382a2e527dc4ac34a85117744c13a6aee3e3b76c514ca2228b76a8fea0701",
+  "manifest_sha256": "e19887056202b8d11ee3de2338da94b36f4ed3fa630f8eafad02fd77ce86c12f",
+  "source_sha256": "b7f0d196d3149aaa218cdaa37e50ce1c542789d3ee828a0457a8acba932108ad",
+  "control_sha256": "0120a4b261eda1fff8247c042b178d8cf8c7456f96af94c9591b8537a851c9c5",
+  "ordinary_destination_chars": 249,
+  "pids": [
+    89888,
+    77560
+  ],
+  "published_sha256": "b7f0d196d3149aaa218cdaa37e50ce1c542789d3ee828a0457a8acba932108ad",
+  "recovery_chars_without_native_prefix": 301,
+  "recovery_entry": "QA Unicode file \u00e4\u00f6\u6771\u4eac.bin",
+  "recovery_sha256": "b7f0d196d3149aaa218cdaa37e50ce1c542789d3ee828a0457a8acba932108ad",
+  "history_empty_after_undo": true,
+  "status": "passed",
+  "app_exit_code": 0
+}
