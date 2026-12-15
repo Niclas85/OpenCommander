@@ -1,0 +1,82 @@
+{
+  "case": "REG-THUMB-02",
+  "related_windows_cases": [
+    "MEDIA-02",
+    "MEDIA-12"
+  ],
+  "product_commit": "c5c9a3e",
+  "package": "Windows 0.3.25rc13 x64 v27",
+  "exe_sha256": "5a9187a8dd501db73e238b6f505860ea82823da9be8bb6e12dc16a459bc5704f",
+  "zip_sha256": "93bf2a1424475be2c938827e190298e2d16ed94909d2ccdd7104792f8c25a2df",
+  "qt_version": "6.11.2",
+  "status": "Lokale Videovariante bestanden. Gesamtfall bleibt teilbelegt.",
+  "soll": "Lokale MP4 liefert im Dateimodell eine decodierte Miniatur. Eine echte PNG-Datei dient als andersfarbige Kontrolle.",
+  "ist": "Die nativen Windows-Dateilisteneinträge veröffentlichten die blaue MP4- und die rote PNG-Miniatur mit den erwarteten Pixeln. Beide Quelldateien blieben bytegleich.",
+  "scope": "Windows Qt offscreen using Python modules executed from the unpacked package EXE. Qt runtime from the local Windows QA environment. The frozen launcher process was not started. Private profile on native NTFS and integration discovery disabled in the test process.",
+  "ffmpeg_version": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+  "open_variants": [
+    "Scrollabbruch am Netzlaufwerk",
+    "FTP-Verhalten",
+    "Gegenprobe mit derselben MP4 auf einem getrennten Netzlaufwerk"
+  ],
+  "observations": {
+    "QA Blau.mp4": {
+      "bytes": 1461,
+      "sha256": "21f83a73ca20d166dd75dd96aa7b697ba128cb07e1b9ee006efa64ea1430b12f",
+      "icon_size": [
+        96,
+        54
+      ],
+      "centre_rgb": [
+        0,
+        0,
+        253
+      ]
+    },
+    "QA Rot.png": {
+      "bytes": 309,
+      "sha256": "eeb5d5d1824db9e43653590e9d4767f68146fc8e7c41bb93043af75ce22ee8b3",
+      "icon_size": [
+        96,
+        54
+      ],
+      "centre_rgb": [
+        255,
+        0,
+        0
+      ]
+    }
+  },
+  "screenshots": {
+    "reg-thumb-02-local-video-c5c9a3e-file-table.png": "63983fd4ee770cada337d798b0704fba3c0ff714f0f05cfb256ef5b76ea4c8ce",
+    "reg-thumb-02-local-video-c5c9a3e-decoded-frame.png": "02f16ce65444b1325bdc1c48fdacb5d1269cb62d6ab8bf0f0505c2c2b3ef4c78"
+  },
+  "executed_frozen_modules": [
+    "opencommander.archives",
+    "opencommander.cloud_config",
+    "opencommander.cloud_listing",
+    "opencommander.controls",
+    "opencommander.desktop",
+    "opencommander.external_cloud",
+    "opencommander.filesystem",
+    "opencommander.formatting",
+    "opencommander.i18n",
+    "opencommander.location_preferences",
+    "opencommander.media",
+    "opencommander.online_ui",
+    "opencommander.operations",
+    "opencommander.places_ui",
+    "opencommander.platform_support",
+    "opencommander.provider_mounts",
+    "opencommander.rclone_runtime",
+    "opencommander.resumable_copy",
+    "opencommander.server_connections",
+    "opencommander.server_ui",
+    "opencommander.transfer_store",
+    "opencommander.transfers_ui",
+    "opencommander.ui",
+    "opencommander.windows_devices",
+    "opencommander.windows_mounts",
+    "opencommander.windows_native"
+  ]
+}
