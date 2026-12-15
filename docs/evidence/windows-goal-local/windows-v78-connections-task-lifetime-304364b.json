@@ -1,0 +1,277 @@
+{
+  "case": "SERVER-05",
+  "issue": "WIN-20261215-30",
+  "commit": "304364b",
+  "packaged_scope": "Native Windows 0.3.25rc13 v78 portable folder, unpacked and independently checksummed. Same Windows account with synthetic data and private application profiles on an unswitched desktop.",
+  "source_regression": {
+    "before": {
+      "tests": 1,
+      "errors": 0,
+      "failures": 1,
+      "skipped": 0
+    },
+    "after": {
+      "tests": 21,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "expected": "Completed Connections tasks and signal objects no longer keep each other reachable; mounting and refresh callbacks remain observable."
+  },
+  "integrity": {
+    "entries": 749,
+    "manifest_sha256": "61118d0ca26c3ea1c150697c044c0d1ad80dda21306d2ba55247aaaa5fb5281f",
+    "app_exe_sha256": "67c4e20c2a0d16b89221607882c49ef68ea6a67ed615aeba7e60bd1ca13686c6",
+    "original_zip_sha256": "cff458d077da7bf4a5272a27f799f3722c25bf023cdc2a67436fd40b22b93938",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.connections_ui"
+    ]
+  },
+  "startup_smoke": {
+    "case": "REG-XP-042",
+    "related_windows_cases": [
+      "START-01",
+      "DEVICE-06"
+    ],
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v78",
+    "execution": "Unmodified unpacked Windows OpenCommander.exe, native Windows runtime, Qt offscreen without foreground input. Private application profiles in the active Windows account.",
+    "result": "Windows-Hostvariante bestanden. Der Start im getrennten Windows-Testgast bleibt offen.",
+    "expected": "Kaltstart mit frischem Profil aus dem entpackten Paket. App rendert und beendet sich regulär.",
+    "actual": "Der EXE-Aufruf endete mit Code 0 und gab die Profil-Sperre zurück. Der echte GUI-Kopierpfad, JPEG, Medienabruf und Windows-TLS waren erfolgreich.",
+    "untested": [
+      "separate Windows test account and Windows guest",
+      "shell integration and platform signing"
+    ],
+    "manifest_sha256": "61118d0ca26c3ea1c150697c044c0d1ad80dda21306d2ba55247aaaa5fb5281f",
+    "exe_sha256": "67c4e20c2a0d16b89221607882c49ef68ea6a67ed615aeba7e60bd1ca13686c6",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 3.172,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "snapshots": [],
+    "untouched_input_sha256": {
+      "QA source.txt": "ac5a0ca3f42d9b71203863d3af3eb681a8ac4d23b761ca46d82fd806fa57338e",
+      "QA target.txt": "2d0d2de509d71e705848c9bcb3d312f0f06af640be88137e0996c9f7ed1864a0"
+    }
+  },
+  "runs": {
+    "de": {
+      "build": "Windows v78 / 304364b",
+      "language": "de",
+      "manifest_sha256": "61118d0ca26c3ea1c150697c044c0d1ad80dda21306d2ba55247aaaa5fb5281f",
+      "exe_sha256": "67c4e20c2a0d16b89221607882c49ef68ea6a67ed615aeba7e60bd1ca13686c6",
+      "completed_refreshes": 12,
+      "samples": [
+        {
+          "refresh": 1,
+          "elapsed_seconds": 3.25,
+          "attempts": 1,
+          "handles": 1803,
+          "threads": 35
+        },
+        {
+          "refresh": 2,
+          "elapsed_seconds": 10.5,
+          "attempts": 2,
+          "handles": 1795,
+          "threads": 34
+        },
+        {
+          "refresh": 3,
+          "elapsed_seconds": 3.5,
+          "attempts": 1,
+          "handles": 1798,
+          "threads": 34
+        },
+        {
+          "refresh": 4,
+          "elapsed_seconds": 3.906,
+          "attempts": 1,
+          "handles": 1796,
+          "threads": 34
+        },
+        {
+          "refresh": 5,
+          "elapsed_seconds": 3.359,
+          "attempts": 1,
+          "handles": 1792,
+          "threads": 31
+        },
+        {
+          "refresh": 6,
+          "elapsed_seconds": 3.203,
+          "attempts": 1,
+          "handles": 1811,
+          "threads": 32
+        },
+        {
+          "refresh": 7,
+          "elapsed_seconds": 3.312,
+          "attempts": 1,
+          "handles": 1801,
+          "threads": 32
+        },
+        {
+          "refresh": 8,
+          "elapsed_seconds": 4.282,
+          "attempts": 1,
+          "handles": 1799,
+          "threads": 32
+        },
+        {
+          "refresh": 9,
+          "elapsed_seconds": 3.531,
+          "attempts": 1,
+          "handles": 1802,
+          "threads": 32
+        },
+        {
+          "refresh": 10,
+          "elapsed_seconds": 4.5,
+          "attempts": 1,
+          "handles": 1804,
+          "threads": 32
+        },
+        {
+          "refresh": 11,
+          "elapsed_seconds": 4.734,
+          "attempts": 1,
+          "handles": 1814,
+          "threads": 34
+        },
+        {
+          "refresh": 12,
+          "elapsed_seconds": 3.516,
+          "attempts": 1,
+          "handles": 1800,
+          "threads": 32
+        }
+      ],
+      "guidance": "NFS-Freigabe mit einem passenden Windows-Client einbinden und dann unter „Orte“ öffnen.",
+      "screenshot": {
+        "name": "windows-v78-connections-task-lifetime-304364b-de.png",
+        "sha256": "e3b242485038bc59313e28d3ab8cfe2ac8455a9e554ca6dc850c7382f782728c"
+      },
+      "quiet_refresh_preserved_guidance": true,
+      "unchanged_control_sha256": "1c3f10a417ae29f07092709960995e4699bd2c7d57dfebcf629ebfc4fdcbc503",
+      "no_saved_connection": true,
+      "status": "passed",
+      "exit_code": 0,
+      "qt_scale_factor": 1.5
+    },
+    "en": {
+      "build": "Windows v78 / 304364b",
+      "language": "en",
+      "manifest_sha256": "61118d0ca26c3ea1c150697c044c0d1ad80dda21306d2ba55247aaaa5fb5281f",
+      "exe_sha256": "67c4e20c2a0d16b89221607882c49ef68ea6a67ed615aeba7e60bd1ca13686c6",
+      "completed_refreshes": 12,
+      "samples": [
+        {
+          "refresh": 1,
+          "elapsed_seconds": 3.234,
+          "attempts": 1,
+          "handles": 1807,
+          "threads": 33
+        },
+        {
+          "refresh": 2,
+          "elapsed_seconds": 3.625,
+          "attempts": 1,
+          "handles": 1805,
+          "threads": 33
+        },
+        {
+          "refresh": 3,
+          "elapsed_seconds": 3.687,
+          "attempts": 1,
+          "handles": 1798,
+          "threads": 32
+        },
+        {
+          "refresh": 4,
+          "elapsed_seconds": 3.531,
+          "attempts": 1,
+          "handles": 1800,
+          "threads": 32
+        },
+        {
+          "refresh": 5,
+          "elapsed_seconds": 3.468,
+          "attempts": 1,
+          "handles": 1796,
+          "threads": 32
+        },
+        {
+          "refresh": 6,
+          "elapsed_seconds": 3.422,
+          "attempts": 1,
+          "handles": 1787,
+          "threads": 29
+        },
+        {
+          "refresh": 7,
+          "elapsed_seconds": 3.25,
+          "attempts": 1,
+          "handles": 1791,
+          "threads": 29
+        },
+        {
+          "refresh": 8,
+          "elapsed_seconds": 3.937,
+          "attempts": 1,
+          "handles": 1793,
+          "threads": 29
+        },
+        {
+          "refresh": 9,
+          "elapsed_seconds": 3.36,
+          "attempts": 1,
+          "handles": 1800,
+          "threads": 30
+        },
+        {
+          "refresh": 10,
+          "elapsed_seconds": 4.515,
+          "attempts": 1,
+          "handles": 1813,
+          "threads": 32
+        },
+        {
+          "refresh": 11,
+          "elapsed_seconds": 3.703,
+          "attempts": 1,
+          "handles": 1806,
+          "threads": 30
+        },
+        {
+          "refresh": 12,
+          "elapsed_seconds": 11.64,
+          "attempts": 2,
+          "handles": 1814,
+          "threads": 31
+        }
+      ],
+      "guidance": "Mount the NFS share with a compatible Windows client, then open it from Locations.",
+      "screenshot": {
+        "name": "windows-v78-connections-task-lifetime-304364b-en.png",
+        "sha256": "7ce5fc12a10c4c4ff4322e29f8dc2c2e52886acdd25d96e3e14ebdd6baf9bebf"
+      },
+      "quiet_refresh_preserved_guidance": true,
+      "unchanged_control_sha256": "1c3f10a417ae29f07092709960995e4699bd2c7d57dfebcf629ebfc4fdcbc503",
+      "no_saved_connection": true,
+      "status": "passed",
+      "exit_code": 0,
+      "qt_scale_factor": 1
+    }
+  },
+  "native_limits": "NFS input used a reserved .invalid hostname and checked the required client guidance. Neither real NFS nor a production SMB open was part of this test. The preliminary run observed three completed operations and timed out when manual refresh overlapped the automatic refresh; the retest retries the manual request if the dialog is still busy. All primary acceptance counts are unchanged.",
+  "distribution": "Insufficient space on C: for another full ZIP. The complete unpacked package and per-file SHA-256 manifest are available. Unmodified binaries and resources share the existing v77 file content through NTFS hard links. Both updated executables were rebuilt and the bundled connections source was copied into the new package."
+}
