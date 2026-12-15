@@ -1,0 +1,67 @@
+{
+  "build": "Windows v86 x64",
+  "product_commit": "8aad690",
+  "test_commit": "b91b2fc",
+  "test": "windows/tests/test_shared_ui.py::test_parallel_transfers_have_independent_controls_and_responsive_gui",
+  "desktop": "Windows Qt offscreen with separate process and temporary app-data directories per repetition",
+  "unchanged_gap_limit_ms": 500,
+  "full_run_observed_gap_ms": 562,
+  "repeated_test_results": [
+    {
+      "run": 1,
+      "exit_code": 0,
+      "duration_seconds": 2.899,
+      "report_sha256": "1565cac8b754732e165fdbc261a061f09859a3bf8cadede7fc2d38afee8fa7f5",
+      "failure": null
+    },
+    {
+      "run": 2,
+      "exit_code": 0,
+      "duration_seconds": 2.831,
+      "report_sha256": "e0543a26081f11d0495d479208d04083615f6aa987f7b9aea46186573128387d",
+      "failure": null
+    },
+    {
+      "run": 3,
+      "exit_code": 0,
+      "duration_seconds": 2.927,
+      "report_sha256": "08e8a824a55b511a74c7b09e9da7c666d659dcd05352d565e7060eb2d8044ba9",
+      "failure": null
+    },
+    {
+      "run": 4,
+      "exit_code": 0,
+      "duration_seconds": 2.871,
+      "report_sha256": "fc1ba1b825a1426331cdf3de81610b38327c928ebba3802e994ace697d407711",
+      "failure": null
+    },
+    {
+      "run": 5,
+      "exit_code": 0,
+      "duration_seconds": 2.922,
+      "report_sha256": "0ce437953a2dc6b5093e03755fc306408e8014d174e178b5c5941b68ec79c4c2",
+      "failure": null
+    },
+    {
+      "run": 6,
+      "exit_code": 0,
+      "duration_seconds": 2.754,
+      "report_sha256": "02da3da2b925b53ffa23c4b543e48ee7be1b6104721f9193895746f42b8fecbf",
+      "failure": null
+    },
+    {
+      "run": 7,
+      "exit_code": 0,
+      "duration_seconds": 2.576,
+      "report_sha256": "8c997eefffca8bcfc5a75aa0cf97d396ab893749cdbfd636f54fffffd889f14c",
+      "failure": null
+    },
+    {
+      "run": 8,
+      "exit_code": 0,
+      "duration_seconds": 2.797,
+      "report_sha256": "3953fc9e5a58aea3905410321cc43612c168d46218aee3b6e51b181411167962",
+      "failure": null
+    }
+  ]
+}
