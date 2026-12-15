@@ -1,0 +1,61 @@
+{
+  "product_commit": "efc0777",
+  "package_zip_sha256": "3a1097c983d16a75bd4c126470c65074357f2f02345ad6a94035fe10643ef2b8",
+  "full_suite": {
+    "executed_on": "Windows with offscreen Qt in a private profile",
+    "collected": 1342,
+    "passed": 1328,
+    "skipped": 14,
+    "failed": 0,
+    "exit_code": 0,
+    "duration_seconds": 818.44,
+    "junit_sha256": "2902b20c0aa620660c91b9f5c2e9a67dfa74d4e7510b2c8b6fdfd198ef260e0b"
+  },
+  "native_window_frames": {
+    "passed": 6,
+    "separate_windows_desktop": true,
+    "simulated_work_areas": true,
+    "junit_sha256": "6349ff4ed8ace029f2821d8b00b3a4d1c435e61fc14628c1a660e00f6f0e475a"
+  },
+  "vfs_cache_upgrade": {
+    "passed": 1,
+    "local_alias_backend": true,
+    "previous_version": "1.75.1",
+    "previous_sha256": "033eee51c9ad47c2de2624b6674d355274bcd6cf0027a5f85db4437ba24ae81c",
+    "packaged_version": "1.75.2",
+    "packaged_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+    "junit_sha256": "888bf1ae162676a972acf1d15458ba9693977ed4b405875516219a81b0f64502"
+  },
+  "distinct_automated_tests_passed": 1335,
+  "remaining_skipped_test_names": [
+    "test_completed_files_in_folder_are_verified_not_recopied",
+    "test_dangling_symlink_is_a_conflict",
+    "test_gvfs_provider_detection_limits_rename_to_same_share",
+    "test_keyring_payload_not_in_command",
+    "test_legacy_unknown_original_or_symlink_requires_inspection[symlink]",
+    "test_symlinks_are_preserved_not_traversed",
+    "test_transfer_reports_nested_file_and_byte_totals"
+  ],
+  "acceptance_matrix": {
+    "Bestanden": 129,
+    "Teilbelegt": 29
+  },
+  "mac_regression_matrix": {
+    "Bereits behoben und nachgeprüft": 135,
+    "Nachgestellt, Fehler tritt nicht auf": 71,
+    "Teilbelegt": 66,
+    "Blockiert": 20,
+    "Bestanden": 6,
+    "Nicht zutreffend": 2
+  },
+  "build_708_extra_variants": {
+    "Bestanden": 9,
+    "Teilbelegt": 4,
+    "Blockiert": 1
+  },
+  "remaining_external_examples": [
+    "separate Windows VM for two-hour SAFE-06",
+    "healthy physical test media",
+    "separate provider test accounts"
+  ]
+}
