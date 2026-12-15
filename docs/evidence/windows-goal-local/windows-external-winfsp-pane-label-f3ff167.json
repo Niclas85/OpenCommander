@@ -1,0 +1,211 @@
+{
+  "cases": [
+    "NAV-02",
+    "PLACE-01"
+  ],
+  "additional_variant": "Externer WinFsp-WebDAV-Ordner als Mount unter einem NTFS-Laufwerksbuchstaben",
+  "package": "OpenCommander Windows 0.3.25rc13 x64, v61",
+  "revision": "f3ff167",
+  "expected": "Der aktive Dateibereich benennt den geöffneten Mount. Der Ordnerbaum beginnt am Mount. Der unabhängige NTFS-Bereich behält seine Laufwerkskennung.",
+  "reproduced_defect": "v60 beschriftete auch den linken Mount-Bereich als C: und zeigte im linken Baum die Windows-Laufwerke.",
+  "result": "Bestanden in zwei sichtbaren Fenstervarianten der entpackten Windows-EXE",
+  "scope": "Synthetische Dateien, privates Profil, isolierter Win32-Desktop und echter Windows-WinFsp-Mount gegen einen lokalen WebDAV-Testserver. Für den 150-Prozent-Nachtest wurde QT_SCALE_FACTOR nur am Testprozess gesetzt.",
+  "windows_runs": {
+    "v60_original": {
+      "case": "NAV-02 / PLACE-01",
+      "package": "v60",
+      "revision": "e07a138",
+      "zip_sha256": "c67e298f04f8820d0112e31a00543d5afc80ac34f8defac34cbc972672ad6183",
+      "exe_sha256": "83405209a846c522b8ce4f0c80c7d927060585ba6be6420709ad5ed0c25e6415",
+      "language": "en",
+      "dark": false,
+      "qt_scale": "system",
+      "mount_root_caption": [
+        "LEFT  Â·  C:\\  â€¢  ACTIVE"
+      ],
+      "nested_mount_caption": [
+        "LEFT  Â·  C:\\  â€¢  ACTIVE"
+      ],
+      "ordinary_ntfs_caption": [
+        "RIGHT  Â·  C:\\"
+      ],
+      "mount_root_tree_item": [],
+      "opened_child_using_keyboard": true,
+      "independent_webdav_sha256": "33e209019a02537180460602d60204372dff2996645b5de5ab91fc19c19d7949",
+      "local_control_sha256": "30fbad56c099766bbe049b423167900b4db369cbd04f1648dce8a3efed72949d",
+      "pictures": [
+        {
+          "name": "mount-root.png",
+          "sha256": "0f3da3ed2f61b62ca8c9c8a2f6b1b6588a5629b5ed9b86e55e641fcbb9b6ba5f",
+          "width": 1400,
+          "height": 960,
+          "path_relative_to_repository": "build/qa-v55-native-queue/1d4f5432b1/mount-root.png"
+        },
+        {
+          "name": "mount-child.png",
+          "sha256": "1c61aa6b88e5cbba811226b3f6ebaf0fa4376fda5403bd4a8f4961d950c05e80",
+          "width": 1400,
+          "height": 960,
+          "path_relative_to_repository": "build/qa-v55-native-queue/1d4f5432b1/mount-child.png"
+        }
+      ],
+      "own_app_closed": true,
+      "mount_closed": true,
+      "server_closed": true
+    },
+    "v61_english_light": {
+      "case": "NAV-02 / PLACE-01",
+      "package": "v61",
+      "revision": "f3ff167",
+      "zip_sha256": "178ebbc0ba66d301a21ffa3988c386355baf5c7208c5a8b43cac330596dcfa8e",
+      "exe_sha256": "81a52cdb064646eb658376ba67853f4bec50c7628445b19e62758d19f49fabfc",
+      "language": "en",
+      "dark": false,
+      "qt_scale": "system",
+      "mount_root_caption": [
+        "LEFT  Â·  QA External WebDAV  â€¢  ACTIVE"
+      ],
+      "nested_mount_caption": [
+        "LEFT  Â·  QA External WebDAV  â€¢  ACTIVE"
+      ],
+      "ordinary_ntfs_caption": [
+        "RIGHT  Â·  C:\\"
+      ],
+      "mount_root_tree_item": [
+        {
+          "Name": "QA External WebDAV",
+          "Type": "ControlType.TreeItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 44.0,
+          "Top": 321.0,
+          "Width": 148.0,
+          "Height": 29.0,
+          "Text": null,
+          "Selected": true
+        }
+      ],
+      "opened_child_using_keyboard": true,
+      "independent_webdav_sha256": "33e209019a02537180460602d60204372dff2996645b5de5ab91fc19c19d7949",
+      "local_control_sha256": "30fbad56c099766bbe049b423167900b4db369cbd04f1648dce8a3efed72949d",
+      "pictures": [
+        {
+          "name": "mount-root.png",
+          "sha256": "6d423be07791c8d573b565b3c3b90c90aa980880c9a4496c1f1e56d5929ce05a",
+          "width": 1400,
+          "height": 960,
+          "path_relative_to_repository": "build/qa-v55-native-queue/1777de859a/mount-root.png"
+        },
+        {
+          "name": "mount-child.png",
+          "sha256": "38ca1bb2ec31abc178c33b6ae476af67fb7bfa974cf850405b03f24c63f2b61b",
+          "width": 1400,
+          "height": 960,
+          "path_relative_to_repository": "build/qa-v55-native-queue/1777de859a/mount-child.png"
+        }
+      ],
+      "own_app_closed": true,
+      "mount_closed": true,
+      "server_closed": true
+    },
+    "v61_german_dark_qt_scale_1_5": {
+      "case": "NAV-02 / PLACE-01",
+      "package": "v61",
+      "revision": "f3ff167",
+      "zip_sha256": "178ebbc0ba66d301a21ffa3988c386355baf5c7208c5a8b43cac330596dcfa8e",
+      "exe_sha256": "81a52cdb064646eb658376ba67853f4bec50c7628445b19e62758d19f49fabfc",
+      "language": "de",
+      "dark": true,
+      "qt_scale": "1.5",
+      "mount_root_caption": [
+        "LINKS  Â·  QA External WebDAV  â€¢  AKTIV"
+      ],
+      "nested_mount_caption": [
+        "LINKS  Â·  QA External WebDAV  â€¢  AKTIV"
+      ],
+      "ordinary_ntfs_caption": [
+        "RECHTS  Â·  C:\\"
+      ],
+      "mount_root_tree_item": [
+        {
+          "Name": "QA External WebDAV",
+          "Type": "ControlType.TreeItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 882.0,
+          "Top": 762.0,
+          "Width": 1369.0,
+          "Height": 43.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA External WebDAV",
+          "Type": "ControlType.TreeItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 61.0,
+          "Top": 544.0,
+          "Width": 210.0,
+          "Height": 43.0,
+          "Text": null,
+          "Selected": true
+        }
+      ],
+      "opened_child_using_keyboard": true,
+      "independent_webdav_sha256": "33e209019a02537180460602d60204372dff2996645b5de5ab91fc19c19d7949",
+      "local_control_sha256": "30fbad56c099766bbe049b423167900b4db369cbd04f1648dce8a3efed72949d",
+      "pictures": [
+        {
+          "name": "mount-root.png",
+          "sha256": "b4f68d84de4857ed5b658558886868ae77dffbbc2620823bcd2dd6d3088b536a",
+          "width": 1400,
+          "height": 960,
+          "path_relative_to_repository": "build/qa-v55-native-queue/af93e98035/mount-root.png"
+        },
+        {
+          "name": "mount-child.png",
+          "sha256": "6567eef0f07f1cde1c7749c04776a4afa39cad3e54bc1125cffdc1f214ae4026",
+          "width": 1400,
+          "height": 960,
+          "path_relative_to_repository": "build/qa-v55-native-queue/af93e98035/mount-child.png"
+        }
+      ],
+      "own_app_closed": true,
+      "mount_closed": true,
+      "server_closed": true
+    }
+  },
+  "mac_reference": {
+    "path_relative_to_repository": "build/macos-ui-ref-780b6e6/docs/macos-ui-reference/01-hauptfenster-hell-build542.png",
+    "sha256": "8a389aa71d06bdf3fd17fccff752f1a4d29a9352c72d47c35bdeff28ac8f9636",
+    "scope": "Build 542 als Bildreferenz für benannte Orte und aktiven Bereich. Das Verhalten für die Abnahme richtet sich nach Build 708."
+  },
+  "archive": {
+    "path_relative_to_repository": "build/qa-external-mount-label-v61/package-final/artifacts/OpenCommander-windows-x64.zip",
+    "sha256": "178ebbc0ba66d301a21ffa3988c386355baf5c7208c5a8b43cac330596dcfa8e",
+    "verified_entries": 749,
+    "unpacked_exe_sha256": "81a52cdb064646eb658376ba67853f4bec50c7628445b19e62758d19f49fabfc",
+    "smoke": {
+      "elapsed_seconds": 3.0,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "repack_scope": "Inkrementeller Paketnachtest. Das geänderte UI-Modul wurde in den beiden eingefrorenen EXE-Dateien aktualisiert. Der restliche Paketinhalt wurde mit der v60-Basis verglichen."
+  },
+  "targeted_windows_tests": {
+    "passed": 9,
+    "deselected": 382,
+    "junit": "windows-external-winfsp-pane-label-f3ff167-junit.xml"
+  },
+  "excluded_from_this_run": [
+    "Physischer USB-Wechsel",
+    "Neue Anmeldungen bei Cloud-Anbietern",
+    "D2 in einer separaten Windows-VM"
+  ]
+}

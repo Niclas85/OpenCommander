@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="3.668" timestamp="2026-12-15T11:56:07.996145+01:00" hostname="MINIPC-3D9PL"><testcase classname="windows.tests.test_shared_ui" name="test_external_folder_mount_uses_its_own_pane_heading_and_tree" time="0.873"><failure message="assert 'QA WebDAV' in 'LINKS  ·  Local system drive  •  AKTIV'&#10; +  where 'LINKS  ·  Local system drive  •  AKTIV' = &lt;built-in method text of PySide6.QtWidgets.QLabel object at 0x000001D99FDED840&gt;()&#10; +    where &lt;built-in method text of PySide6.QtWidgets.QLabel object at 0x000001D99FDED840&gt; = &lt;PySide6.QtWidgets.QLabel(0x1d99c7430a0, name=&quot;paneTitle&quot;) at 0x000001D99FDED840&gt;.text&#10; +      where &lt;PySide6.QtWidgets.QLabel(0x1d99c7430a0, name=&quot;paneTitle&quot;) at 0x000001D99FDED840&gt; = &lt;opencommander.ui.Pane(0x1d99c741c60, name=&quot;pane&quot;) at 0x000001D9A11D7580&gt;.title">window_without_integration_scan = &lt;opencommander.ui.MainWindow(0x1d99861e7f0) at 0x000001D9A1108100&gt;
+app = &lt;PySide6.QtWidgets.QApplication(0x1d99c694f00) at 0x000001D99E447940&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001D998F83350&gt;
+
+    @pytest.mark.skipif(os.name != 'nt', reason='Windows server folder tree')
+    def test_external_folder_mount_uses_its_own_pane_heading_and_tree(window_without_integration_scan, app, monkeypatch):
+        from opencommander import provider_mounts, ui
+
+        window = window_without_integration_scan
+        left, right = window.panes
+        local = left.directory
+        root = local / 'QA WebDAV'
+        child = root / 'Documents'
+        child.mkdir(parents=True)
+        (child / 'QA.txt').write_text('independent test file', encoding='utf-8')
+        window.integration_locations = [{'path': local.anchor, 'name': 'Local system drive', 'kind': 'Disk'}]
+        monkeypatch.setattr(provider_mounts, '_roots', set())
+        provider_mounts.register(root)
+        monkeypatch.setattr(ui, 'remote_location', provider_mounts.managed)
+
+        left.navigate(root)
+        wait(app, lambda: any(entry.name == child.name for entry in left.model.entries))
+&gt;       assert 'QA WebDAV' in left.title.text()
+E       assert 'QA WebDAV' in 'LINKS  ·  Local system drive  •  AKTIV'
+E        +  where 'LINKS  ·  Local system drive  •  AKTIV' = &lt;built-in method text of PySide6.QtWidgets.QLabel object at 0x000001D99FDED840&gt;()
+E        +    where &lt;built-in method text of PySide6.QtWidgets.QLabel object at 0x000001D99FDED840&gt; = &lt;PySide6.QtWidgets.QLabel(0x1d99c7430a0, name="paneTitle") at 0x000001D99FDED840&gt;.text
+E        +      where &lt;PySide6.QtWidgets.QLabel(0x1d99c7430a0, name="paneTitle") at 0x000001D99FDED840&gt; = &lt;opencommander.ui.Pane(0x1d99c741c60, name="pane") at 0x000001D9A11D7580&gt;.title
+
+linux\tests\test_ui.py:6352: AssertionError</failure></testcase></testsuite></testsuites>
