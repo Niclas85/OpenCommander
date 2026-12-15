@@ -38,6 +38,8 @@ REG-XP-064 ist in der entpackten Windows-App nachgeprüft. Auf einer isolierten 
 
 Realtest bei Platzmangel in Windows-Build 3dd30fe. Auf einer eigenen SMB-Freigabe stoppte die Windows-EXE bei 4 MiB bestätigtem Zwischenstand. Die Karte nannte auf Englisch im hellen Design und Deutsch im dunklen Design bei 150 Prozent den Platzmangel und die Fortsetzung. Nach Neustart blieben Auftrags-ID, Zwischenstand und SHA-256 erhalten. Mit freiem Speicher lief derselbe Auftrag fertig. Rückgängig entfernte die Kopie. Quelle und Kontroll-Datei blieben unverändert. Der separate exFAT-Nachtest bleibt offen. [Prüfprotokoll](../evidence/windows-goal-local/reg-fs-02-windows-full-copy-restart-3dd30fe.json) · [Windows-x64-ZIP](../../build/qa-device05-windows-raw-image-d05a59e/fixed-package-v17/artifacts/OpenCommander-windows-x64.zip) · [ZIP-SHA-256](../../build/qa-device05-windows-raw-image-d05a59e/fixed-package-v17/artifacts/SHA256SUMS)
 
+Entpackte EXE 3dd30fe. NTFS und echtes exFAT-Abbild unter WSL via UNC in beide Richtungen. Bei abweichender Gross-/Kleinschreibung erhielt «Beide behalten» das Original und schrieb QA-CASE (2).txt. Der unabhängige Zugriff im exFAT-Dateisystem bestätigte die SHA-256-Werte. Nach Aushängen und erneutem Einhängen desselben exFAT-Abbilds verweigerte die Windows-Netzwerkprüfung die Wiederaufnahme wegen geänderter Zwischenstand-Identität. Auf einem tatsächlich vollen exFAT-Abbild unter WSL blieb die Kopie mit 3 MiB bestätigtem Zwischenstand nach App-Neustart erhalten. Englische und deutsche Karte erklärten Speicherplatz und Fortsetzen. Bei weiterhin eingehängtem Abbild und freiem Platz schloss dieselbe Auftrags-ID bytegleich ab. Rückgängig entfernte nur die Kopie. Die SHA-256-Prüfung direkt im exFAT-Dateisystem stimmte. Windows verweigerte den separaten direkten ReadOnly-Mount des eigenen NTFS-Abbilds mit HRESULT 0x80070522. [Testprotokoll und Prüfsummen](../evidence/windows-goal-local/windows-exfat-wsl-backed-verification-3dd30fe.json)
+
 ## Abnahme und offene Varianten
 
 Die Fallmatrix hat 158 Zeilen. Sie dokumentiert die jeweils geprüften Windows-Pakete. 128 Fälle sind bestanden und 30 teilweise belegt. Der zuvor fehlgeschlagene FTP-Rückgängig-Nachtest ist mit der Korrektur nachgeprüft. Die zusätzlich betroffenen Varianten aus Build 708 und ihre aktuellen Nachweise werden getrennt erfasst.
@@ -45,7 +47,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert die jeweils geprüften Windows-P
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 128 | 0 | 0 | 30 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 205 | 0 | 7 | 60 | 26 | 2 |
+| 300 historische Mac-Regressionen unter Windows | 205 | 0 | 7 | 61 | 25 | 2 |
 | 14 Build-708-Varianten | 8 | 0 | 1 | 5 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)

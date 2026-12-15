@@ -1,0 +1,96 @@
+{
+  "product_commit": "3dd30fe",
+  "cases": [
+    "REG-FS-01",
+    "REG-FS-02",
+    "DEVICE-04",
+    "DEVICE-06",
+    "FILE-06",
+    "PROP-08"
+  ],
+  "actual_filesystem": "exFAT mounted by Linux in a private WSL RAM-backed test image",
+  "windows_access": "WSL UNC path through the packaged Windows GUI; independent host filesystem SHA-256",
+  "roundtrip_and_case_conflict": {
+    "version": "v17",
+    "scope": "entpackte Windows-EXE, Windows-WSL-Freigabe eines isolierten 32-MiB-exFAT-Abbilds, eigenes Profil",
+    "exe_sha256": "e7486af00335d1fe2421d0b77e96df101666c456e72c033f8d65a203d544798a",
+    "source_sha256": "21761a29bc5e1981e9a9902976dd4a8d3de7980b970c1ec4d1633eac0df75f6d",
+    "status": "passed",
+    "volume_uuid": "7FA6-B069",
+    "case_alias_resolved": true,
+    "keep_both_new_name": "QA-CASE (2).txt",
+    "independent_exfat_sha256": "7417009061079029509974009fceef58beb4319b7388e35b5cd865de51eccc10",
+    "original_exfat_sha256": "11e86b00673c3dc3b1fd1b4694a5570c3af62d234ee757ddfc942a4caa2a1352",
+    "windows_roundtrip_sha256": "4757a8318bdd442d34fda9acbdb7b43a61db8e8d603c212c9c23d270ea5e668c",
+    "local_source_sha256": "7417009061079029509974009fceef58beb4319b7388e35b5cd865de51eccc10",
+    "completed_copy_receipts": 2,
+    "window_closed": true,
+    "workspace_cleaned": true
+  },
+  "full_target_restart_and_resume": {
+    "version": "v17",
+    "scope": "entpackte Windows-EXE, Windows-WSL-Freigabe eines isolierten 32-MiB-exFAT-Abbilds, eigenes Profil",
+    "exe_sha256": "e7486af00335d1fe2421d0b77e96df101666c456e72c033f8d65a203d544798a",
+    "source_sha256": "94e282e8f7deaf0d2bf5d209f53c7260a9fdb4f198a2220a67b311febac35450",
+    "backing_volume_uuid": "6FB4-CFEC",
+    "blocked_en": {
+      "status": "blocked",
+      "job": "937d6f5d2d8b4dfd83cfa9eac3c4648b",
+      "visible": [
+        "Stopped – error · details below · 42% · 3.0 MiB / 7.0 MiB · 0 / 1 files\nTotal active time 0 s · 0 B/s\nQA-full-disk.bin\nNot enough free space. Free up space, then choose Resume.\n[Errno 28] No space left on device"
+      ],
+      "checkpoint_bytes": 3145728,
+      "stage_bytes": 4190208,
+      "stage_sha256": "4ad45a674ce249172aad2e30c65d5e79588a156f7bd6c26123ba1e43fd00c8b7",
+      "initial_volume_free": 4194304,
+      "target_absent": true
+    },
+    "backing_volume_kept_mounted": true,
+    "reopened_de": {
+      "job": "937d6f5d2d8b4dfd83cfa9eac3c4648b",
+      "visible": [
+        "Angehalten – Fehler · Details unten · 42% · 3.0 MiB / 7.0 MiB · 0 / 1 Dateien\nZeit insgesamt (aktiv) 0 s · 0 B/s\nQA-full-disk.bin\nNicht genügend Speicherplatz. Platz freigeben und »Fortsetzen« wählen.\n[Errno 28] No space left on device"
+      ],
+      "checkpoint_bytes": 3145728,
+      "stage_sha256": "4ad45a674ce249172aad2e30c65d5e79588a156f7bd6c26123ba1e43fd00c8b7"
+    },
+    "backing_filesystem_sha256": "94e282e8f7deaf0d2bf5d209f53c7260a9fdb4f198a2220a67b311febac35450",
+    "resumed": {
+      "job": "937d6f5d2d8b4dfd83cfa9eac3c4648b",
+      "sha256": "94e282e8f7deaf0d2bf5d209f53c7260a9fdb4f198a2220a67b311febac35450",
+      "history_receipts": 1,
+      "volume_free_after_own_filler_removed": 27242496
+    },
+    "undo": {
+      "copy_removed": true,
+      "source_sha256": "94e282e8f7deaf0d2bf5d209f53c7260a9fdb4f198a2220a67b311febac35450",
+      "control_sha256": "1b61bb8d65028038cd3e59abf789d3415c7501b07a9d591a9523536f873e1611"
+    },
+    "status": "passed",
+    "window_closed": true,
+    "own_share_closed": true
+  },
+  "remount_variant": {
+    "state": "blocked",
+    "platform_message": "SMB-Zwischendatei wurde ersetzt / SMB partial file was replaced",
+    "uuid_unchanged": true,
+    "confirmed_stage_bytes_before_reconnect": 3145728,
+    "partial_sha256_unchanged_at_reopen": true,
+    "successful_publication_history": 0,
+    "test_app_closed": true
+  },
+  "native_readonly_vhd_probe": {
+    "File": "OpenCommander-NTFS-readonly-QA.vhd",
+    "requestedAccess": "ReadOnly",
+    "wasAttached": false,
+    "sha256": "B21FF728094D80F8D945A8B253203BC5A29B3A4803FC95DE44F2D2A2E37A6AEC",
+    "error": "Dem Client fehlt ein erforderliches Recht. ",
+    "category": "NotSpecified",
+    "errorId": "HRESULT 0x80070522,Mount-DiskImage",
+    "detached": true,
+    "sourceHashUnchanged": true
+  },
+  "native_exfat_status": "The physical Windows exFAT volume warned Full Repair Needed and was not changed.",
+  "source_package_sha256": "22f079eb1ee46c68a03b11e7b64a730161bf08c3cc6781c112c88e304ce4936a",
+  "storage_reuse_paths": 42
+}
