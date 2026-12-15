@@ -14,15 +14,17 @@ Windows-Build `e5752d8` zeigt den Zeitlimit-Hinweis der Textvorschau auch bei no
 
 Im entpackten Windows-Paket e5752d8 brach die signierte SMB-Verbindung in beiden Kopierrichtungen tatsächlich ab. Nach Wiederverbindung schloss dieselbe Auftrags-ID je Richtung ab. SHA-256, je ein dauerhafter Kopiereintrag und Rückgängig im neuen Prozess stimmten. Beim SMB-Ziel benötigte die Prüfung der bereits veröffentlichten Datei einen weiteren Fortsetzen-Versuch. Die App zeigte beim Abbruch allgemeine Betriebssystemfehler. Für REC-08 fehlt der D2-Lauf in der Windows-Test-VM mit Fortsetzen vor Wiederverbindung. Für REG-NAS-01 fehlen noch Ersetzen und Abbrechen ohne Verbindung. [SMB-Testbeleg](../evidence/windows-goal-local/reg-nas-01-real-windows-smb-session-reconnect-e5752d8.json)
 
+FILE-09 ist bestanden. F5 und F6 stoppten den direkten Unterordner, identische Pfade und die NTFS-Junction-Varianten im vorherigen Windows-Nachtest. Die entpackte EXE e5752d8 bestätigte den Schutz zusätzlich am nativen Windows-Verzeichnissymlink mit Reparse-Tag 0xA000000C. Beide Funktionen blockierten den eigenen Unterordner, den eigenen Ordner und den Zugriff auf dieselbe Datei über den Alias. Beim gleichnamigen Dateiziel erschien zuerst der Konfliktdialog. Auch nach «Ersetzen» blockierte der Auftrag. Keine Erfolgshistorie. Ordnerstruktur und SHA-256 aller Testdateien blieben unverändert. Ein separates Ziel über denselben Alias nahm die Kontrollkopie bytegleich an. [Symlink-Testbeleg](../evidence/windows-goal-local/file-09-native-windows-directory-symlink-e5752d8.json)
+
 ## Offene Grundfälle und fehlende Nachweise
 
-Die Windows-Grundliste enthält 158 Fälle. 128 sind bestanden und 30 teilbelegt. Kein Grundfall ist vollständig blockiert. Die 300 historischen Regressionseinträge und die 14 Build-708-Zusatzfälle haben eigene Auswertungen. Die Tabelle ordnet die 30 offenen Grundfälle jeweils einmal zu.
+Die Windows-Grundliste enthält 158 Fälle. 129 sind bestanden und 29 teilbelegt. Kein Grundfall ist vollständig blockiert. Die 300 historischen Regressionseinträge und die 14 Build-708-Zusatzfälle haben eigene Auswertungen. Die Tabelle ordnet die 29 offenen Grundfälle jeweils einmal zu.
 
 | Anzahl | Fehlender Nachweis | Fälle |
 | --- | --- | --- |
 | 12 | Getrenntes Windows-Testkonto oder Test-VM für Installations-, Systemdienst-, Unterbrechungs- und Mehrzieltests | START-02, START-03, START-07, START-08, START-09, REC-03, REC-06, REC-07, REC-08, REC-10, REC-11, SAFE-06 |
 | 7 | Physische Laufwerks- oder Gerätevarianten mit einem gesunden Testmedium, teils zweitem Medium oder iPhone | PLACE-05, PLACE-06, REC-09, DEVICE-01, DEVICE-02, DEVICE-03, DEVICE-06 |
-| 2 | Nativer symbolischer Verzeichnislink und schreibgeschützt eingebundenes NTFS-Testabbild | FILE-09, DEVICE-04 |
+| 1 | Schreibgeschützt eingebundenes NTFS-Testabbild | DEVICE-04 |
 | 7 | Neue Live-Freigaben, spezielle Testkonten, zweite OAuth-Registrierung oder echte Richtlinien- und Widerrufsvarianten | AUTH-01, AUTH-04, AUTH-05, AUTH-06, AUTH-09, CLOUD-05, CLOUD-09 |
 | 1 | Live-Videogrenze über 2 GiB bei Dropbox und iCloud Drive | MEDIA-09 |
 | 1 | Absichtlich nicht einhängbares Volume in einer Windows-Test-VM | DEVICE-05 |
@@ -105,7 +107,7 @@ Das vorherige Paket aus c140df9 enthält die Korrektur für das kleine Historien
 
 Das frühere Windows-Paket aus 09edd4f bestand den Start- und Kopiertest und den praktischen Dropbox-Nachtest. Der Windows-Gesamtlauf von da7b6ae ergab mit dem gezielten Nachlauf 1’115 bestandene und 14 übersprungene Tests. [Früheres Windows-Paket](../../build/qa-dropbox-folder-09edd4f/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-dropbox-folder-09edd4f/artifacts/SHA256SUMS) · [Gesamtlauf da7b6ae](../evidence/windows-goal-local/windows-automated-suite-da7b6ae.json)
 
-In der laufenden Fallmatrix sind **128 Fälle bestanden, 30 teilweise belegt und 0 vollständig blockiert**. Von 300 historischen Regressionen sind **207 bestanden, 61 teilweise belegt, 7 blockiert, 23 ungeprüft und 2 nicht zutreffend**. Im separaten Build-708-Nachtrag sind **8 bestanden, 5 teilweise belegt und 1 blockiert**. Die Matrizen nennen den pro Fall tatsächlich geprüften Build. [Fallmatrix](windows-acceptance-cases.csv) · [Mac-Regressionen](windows-mac-regressions-nachtest.csv) · [Build-708-Varianten](windows-build-708-varianten.csv)
+In der laufenden Fallmatrix sind **129 Fälle bestanden, 29 teilweise belegt und 0 vollständig blockiert**. Von 300 historischen Regressionen sind **207 bestanden, 61 teilweise belegt, 7 blockiert, 23 ungeprüft und 2 nicht zutreffend**. Im separaten Build-708-Nachtrag sind **8 bestanden, 5 teilweise belegt und 1 blockiert**. Die Matrizen nennen den pro Fall tatsächlich geprüften Build. [Fallmatrix](windows-acceptance-cases.csv) · [Mac-Regressionen](windows-mac-regressions-nachtest.csv) · [Build-708-Varianten](windows-build-708-varianten.csv)
 
 REG-CLOUD-29 wurde mit 1c0c0ed in 6 Live-Varianten geprüft. OneDrive-Zieldatei mit Anbieter-ID und Prüfsumme geprüft. Fehlende und bytegleiche fremde Dateien hielten die Abbruchprüfung offen. Nach Rückkehr der ursprünglichen ID blieb die Quelle erhalten, und die Historie erfasste genau eine Kopie. Rückgängig stellte das ursprüngliche Ziel per Anbieter-ID und SHA-256 wieder her. Die Exe erhielt die gesicherte Vorgängerversion vor Veröffentlichung. Unbestätigte Uploads erzeugten keinen Kopiereintrag. Die bestätigte Kopie blieb nach Rückgängig beim Anbieter unter ihrem Wiederherstellungsnamen erhalten.  Der Paketstart und 59 gezielte Windows-Tests bestanden. Alle 677 Dateien entsprechen dem ZIP-Manifest. [Testprotokoll und Screenshots](../evidence/windows-goal-local/reg-cloud-29-live-onedrive-upload-1c0c0ed.json) · [Windows-x64-ZIP](../../build/qa-onedrive-cancel-1c0c0ed/artifacts/OpenCommander-windows-x64.zip) · [ZIP-Prüfsumme](../../build/qa-onedrive-cancel-1c0c0ed/artifacts/SHA256SUMS)
 
@@ -348,7 +350,7 @@ CLOUD-02 und CLOUD-05, kontrollierte Fehlertests. Im Windows-Paketcode beendete 
 
 ARCH-06 bestanden. Der native Windows-Prüflauf stoppte das Entpacken bei 100.001 Einträgen und bei einem auf NTFS sparsamen TAR-Eintrag von 4 GiB plus einem Byte. FIFO, Zeichen- und Blockgerät wurden abgewiesen. Die Vorschau stoppte bei 129 MiB. Die App hinterliess in Ziel, Historie und Vorschaucache keine Ergebnisse. Das anschliessende reguläre TAR wurde korrekt entpackt. Der Meldungstext für TAR-Sondereinträge wurde danach korrigiert. [Testbelege](../evidence/windows-goal-local/arch-06-native-windows-size-and-special-types-20261211.json)
 
-FILE-09, Nachtest mit dem korrigierten Pfadschutz. F5 und F6 stoppten jeweils fünf Kombinationen, darunter Ziel im eigenen Unterordner, direkt identischer Ordner, NTFS-Junction zum eigenen Unterordner sowie Junctions zur gemeinsamen Quelle eines Ordners und einer Datei. Kein Zwischenstand, keine Historie, Inhaltsprüfsummen unverändert. Windows verweigerte das Anlegen eines symbolischen Verzeichnislinks mit WinError 1314. Dieser separate Teilfall bleibt offen. [Pfadprüfung](../evidence/windows-goal-local/file-09-windows-alias-containment-native-20261211.json)
+FILE-09, Nachtest mit dem korrigierten Pfadschutz. F5 und F6 stoppten jeweils fünf Kombinationen, darunter Ziel im eigenen Unterordner, direkt identischer Ordner, NTFS-Junction zum eigenen Unterordner sowie Junctions zur gemeinsamen Quelle eines Ordners und einer Datei. Kein Zwischenstand, keine Historie, Inhaltsprüfsummen unverändert. Windows verweigerte das Anlegen eines symbolischen Verzeichnislinks mit WinError 1314. Der spätere Test mit dem vorhandenen Windows-Symlink ist im Testbeleg zu e5752d8 erfasst. [Pfadprüfung](../evidence/windows-goal-local/file-09-windows-alias-containment-native-20261211.json)
 
 ARCH-06 mit korrigierter Meldung wiederholt. FIFO, Zeichen- und Blockgerät meldeten einen nicht unterstützten Archiveintrag. Alle Grössenprüfungen und das reguläre TAR-Entpacken blieben erfolgreich. [Archivprüfung](../evidence/windows-goal-local/arch-06-native-windows-archive-message-fixed-20261211.json)
 
@@ -608,7 +610,7 @@ Im vorherigen Paket `abfa2b8` aktualisierten sich die Bereiche nach Abbruch eine
 
 Das echte Google-Dokument blieb beim Abbruch nach zwei Metadatenprüfungen in beiden Bereichen ausgewählt. Der Test zählte keine zusätzliche Ordnerliste, keine Umbenennung und keinen Verlaufseintrag. Beim erfolgreichen Versuch gab es genau eine Umbenennung, einen Verlaufseintrag und einen gemeinsamen Anbieterabruf. Beide Bereiche zeigten danach den neuen Namen mit derselben Google-Objekt-ID. Dokumenttext und Kontrolldatei blieben unverändert. 104 gezielte Windows-Tests, der Start der entpackten EXE und der lokale Umbenennungs- und Rückgängig-Test unter WSL bestanden. [Live-Prüfbeleg](../evidence/windows-goal-local/reg-cloud-46-drive-read-refresh-6952619.json) · [Reproduktion im vorherigen Paket](../evidence/windows-goal-local/reg-cloud-46-original-refresh-abfa2b8.json) · [Windows-ZIP](../../build/qa-drive-read-refresh-6952619/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-drive-read-refresh-6952619/artifacts/SHA256SUMS)
 
-FILE-10 bleibt blockiert. Die native Windows-Auswahl aus `abfa2b8` zeigte Paint und «Nur einmal». Die Computersteuerung konnte das Auswahlfenster nicht separat adressieren. Der Klick schloss die Auswahl, ohne Paint zu öffnen. Dateiprüfsummen und Benutzerzuordnungen blieben gleich. FILE-09 bleibt wegen fehlender Berechtigung zum Erstellen eines nativen Verzeichnissymlinks offen. Der erneute Versuch im isolierten lokalen Ordner ergab WinError 1314. [FILE-10-Nachtest](../evidence/windows-goal-local/file-10-native-picker-recheck-abfa2b8.json)
+FILE-10 bleibt blockiert. Die native Windows-Auswahl aus `abfa2b8` zeigte Paint und «Nur einmal». Die Computersteuerung konnte das Auswahlfenster nicht separat adressieren. Der Klick schloss die Auswahl, ohne Paint zu öffnen. Dateiprüfsummen und Benutzerzuordnungen blieben gleich. Das Anlegen eines eigenen nativen Verzeichnissymlinks scheiterte in diesem älteren Lauf mit WinError 1314. Der Lauf zu e5752d8 nutzte einen vorhandenen nativen Windows-Symlink. [FILE-10-Nachtest](../evidence/windows-goal-local/file-10-native-picker-recheck-abfa2b8.json)
 
 ### PROP-06 und PROP-07 – Dateiliste im kleinen Fenster mit Historie und Übertragungen
 
@@ -898,7 +900,7 @@ Der Gesamtlauf ergab 1030 bestanden, 2 fehlgeschlagen und 14 übersprungen. «Er
 
 Windows meldete für C: den laufenden Microsoft-Dateisystemtreiber Ntfs. Die vorhandene Datei Ntfs.sys ist mit Version und SHA-256 dokumentiert. Das Paket e3f930b bringt keinen eigenen NTFS-Treiber mit. Die GUI-Kopie im Paket und der unabhängige Schreib- und Rücklesetest auf NTFS sind belegt. Ein separater Mount unter geändertem Treiberstatus blieb für REG-XP-024 und REG-XP-033 offen. REG-XP-130 betrifft den macOS-Hilfsdienst. [Treiber- und Paketbeleg](../evidence/windows-goal-local/windows-ntfs-platform-provenance-e3f930b.json)
 
-### Voraussetzungen der 30 offenen Abnahmefälle
+### Voraussetzungen der 29 offenen Abnahmefälle
 
 Die folgende Übersicht erfasst je Fall die noch fehlende Prüfung. Bereits bestandene Teilprüfungen und ihr Build bleiben in der Fallmatrix verlinkt.
 
@@ -907,7 +909,7 @@ Die folgende Übersicht erfasst je Fall die noch fehlende Prüfung. Bereits best
 | Separates Windows-Testkonto | START-02, START-03, START-07, START-08 | Startmenüinstallation und Zuordnungen im Testkonto prüfen. Für START-03 ist die Ordnerzuordnung auf dem separaten Testsystem ausdrücklich zu bestätigen und abschliessend wiederherzustellen. Profilmigration und gespeicherte Fensterdaten sind im Testprofil des aktuellen Kontos belegt. |
 | Windows-Test-VM mit kontrollierbaren Datenträgern und Netzverbindungen | START-09, REC-03, REC-06, REC-07, REC-08, REC-10, REC-11, DEVICE-05, SAFE-06 | Ein entbehrliches Gastprofil mit D2-Journal, abschaltbaren Zielen sowie einem nicht einhängbaren Testvolume. Erzwungenes Prozessende, Dienstabschaltung und Netzwechsel sind in der Checkliste auf den Gast begrenzt. |
 | Gesunde Testmedien und physische Bedienung | PLACE-05, PLACE-06, REC-09, DEVICE-01, DEVICE-02, DEVICE-03, DEVICE-06 | Für den Wechsel zwei geeignete entbehrliche Medien am gleichen Laufwerksbuchstaben verwenden. Für DEVICE-01 wird zusätzlich ein iPhone benötigt. Windows meldet für das angeschlossene exFAT-Laufwerk E: weiterhin «Full Repair Needed». Es wurde bei der Bestandsaufnahme nur abgefragt. |
-| Dateisystemrechte | FILE-09, DEVICE-04 | Eine Testumgebung mit Recht zum Erstellen nativer Verzeichnissymlinks und zum schreibgeschützten Einbinden des vorbereiteten NTFS-Abbilds. NTFS-Junctions und Schreiben auf nativem NTFS sind separat belegt. |
+| Dateisystemrechte | DEVICE-04 | Eine Testumgebung mit Recht zum schreibgeschützten Einbinden des vorbereiteten NTFS-Abbilds. Schreiben auf nativem NTFS ist separat belegt. |
 | Anbieterzugänge und Berechtigungen | AUTH-01, AUTH-04, AUTH-05, AUTH-06, AUTH-09, CLOUD-05, CLOUD-09 | Frische Browserfreigaben für die drei OAuth-Dienste, ein Microsoft-Konto mit mehreren Drives, ein entbehrlicher Apple-Testzugang, eine zweite registrierte Google-Desktop-OAuth-Anwendung, widerrufbare Testtokens sowie ein Konto mit einer Richtlinie gegen öffentliche Links. |
 | Cloud-Speicher für den Grenzwerttest | MEDIA-09 | Je ein eigenes Testvideo über 2 GiB bei Dropbox und iCloud Drive. Bei Dropbox fehlt dafür freier Speicher, bei iCloud liegt keine Quota-Angabe vor. Der pCloud-EU-Grenzwert wurde in der entpackten Windows-App da7b6ae geprüft. |
 
@@ -1559,7 +1561,7 @@ Beide Karten zeigten in d87ce49 fälschlich 0 Prozent. In 54ea857 blieben 34 und
 
 ### Offene Fälle im Windows-Abnahmelauf
 
-Die Hauptmatrix umfasst 128 bestandene und 30 teilbelegte Fälle. Die historischen Regressionen und der Build-708-Nachtrag werden getrennt gezählt. Bei den Teilnachweisen bleibt mindestens eine vorgeschriebene Variante offen.
+Die Hauptmatrix umfasst 129 bestandene und 29 teilbelegte Fälle. Die historischen Regressionen und der Build-708-Nachtrag werden getrennt gezählt. Bei den Teilnachweisen bleibt mindestens eine vorgeschriebene Variante offen.
 
 | Anzahl | Fälle | Fehlender Nachweis |
 | ---: | --- | --- |
@@ -1567,7 +1569,7 @@ Die Hauptmatrix umfasst 128 bestandene und 30 teilbelegte Fälle. Die historisch
 | 8 | PLACE-05 bis PLACE-06, DEVICE-01 bis DEVICE-06 | Gesunde USB-Testmedien, physischer Wechsel, iPhone, schreibgeschütztes Abbild und gezielter Mountfehler. Für DEVICE-05 fehlt der VM-Nachtest. |
 | 7 | REC-03, REC-06 bis REC-11 | D2-Fehlerläufe in der getrennten Windows-Test-VM. Für REC-09 fehlt ausserdem der physische Medienwechsel am gleichen Laufwerksbuchstaben. |
 | 7 | AUTH-01, AUTH-04 bis AUTH-06, AUTH-09, CLOUD-05, CLOUD-09 | Frische Anbieterfreigaben und Widerruf mit Testkonten, iCloud-2FA und Webfreigabe, Microsoft-Konto mit mehreren Drives, zweiter Google-OAuth-Client und Live-Kontorichtlinie für Freigabelinks |
-| 3 | FILE-09, MEDIA-09, SAFE-06 | Nativer NTFS-Verzeichnissymlink, reale Videos über 2 GiB bei Dropbox und iCloud, Netzwechsel über vier SMB-Ziele im Testgast |
+| 2 | MEDIA-09, SAFE-06 | Reale Videos über 2 GiB bei Dropbox und iCloud, Netzwechsel über vier SMB-Ziele im Testgast |
 
 [Prüfschritte und vorhandene Nachweise pro Fall](windows-acceptance-cases.csv)
 
