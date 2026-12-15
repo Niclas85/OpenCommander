@@ -925,14 +925,18 @@ def locations():
     return result
 
 
-def directory_size(path, expected_identity=None, *, report_identity=False):
+def directory_size(path, expected_identity=None, *, report_identity=False, language=None):
     from .operations import SafetyError
     from .platform_support import native_path
     from .resumable_copy import is_appledouble_companion, is_windows_smb_partial
 
     root = Path(path)
     smb = is_windows_smb_partial(root)
-    changed = 'Der Ordner wurde ausgetauscht. Eigenschaften erneut öffnen. / The folder was replaced. Reopen its properties.'
+    replacement_message = {
+        'de': 'Der Ordner wurde ausgetauscht. Eigenschaften erneut öffnen.',
+        'en': 'The folder was replaced. Reopen its properties.',
+    }
+    changed = replacement_message.get(language, ' / '.join(replacement_message.values()))
     def read_identity():
         try:
             return folder_identity(root, root.lstat())
@@ -1073,7 +1077,8 @@ def dispatch(action, identifier):
         return properties(identifier)
     if action == 'directory-size':
         if isinstance(identifier, dict):
-            return directory_size(identifier['path'], identifier.get('folder_identity'), report_identity=True)
+            return directory_size(identifier['path'], identifier.get('folder_identity'), report_identity=True,
+                                  language=identifier.get('language'))
         return directory_size(identifier)
     if action == 'list':
         return locations()

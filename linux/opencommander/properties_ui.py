@@ -45,7 +45,7 @@ def directory_size(main, path, cancel, expected_identity=None):
                 raise RuntimeError('Cloud-Backend fehlt / Cloud backend unavailable')
             return cloud_directory_size(executable, config_for(main, profile), remote_for(profile, relative),
                                         cancel, provider_kind='drive')
-        target = {'path': str(path), 'folder_identity': expected_identity}
+        target = {'path': str(path), 'folder_identity': expected_identity, 'language': main.language}
         return invoke('directory-size', target, cancel)
     return invoke('directory-size', str(path))
 

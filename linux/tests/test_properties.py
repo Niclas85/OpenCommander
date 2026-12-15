@@ -199,6 +199,23 @@ def test_winfsp_folder_identity_uses_creation_time_instead_of_unstable_index(tmp
     assert folder_identity(tmp_path, info) != original
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Native Windows properties')
+@pytest.mark.parametrize(('language', 'expected'), [
+    ('en', 'The folder was replaced. Reopen its properties.'),
+    ('de', 'Der Ordner wurde ausgetauscht. Eigenschaften erneut öffnen.'),
+    (None, 'Der Ordner wurde ausgetauscht. Eigenschaften erneut öffnen. / The folder was replaced. Reopen its properties.'),
+])
+def test_windows_directory_size_uses_request_language_for_replacement(tmp_path, language, expected):
+    from opencommander.windows_native import dispatch
+
+    request = {'path': str(tmp_path), 'folder_identity': [-1]}
+    if language is not None:
+        request['language'] = language
+    with pytest.raises(RuntimeError) as error:
+        dispatch('directory-size', request)
+    assert str(error.value) == expected
+
+
 def test_archive_properties_use_member_not_container(tmp_path):
     path = tmp_path / 'test.zip'
     with zipfile.ZipFile(path, 'w') as archive:
