@@ -1,0 +1,158 @@
+{
+  "cases": [
+    "REG-NTFS-03",
+    "REG-NTFS-04"
+  ],
+  "related_windows_cases": [
+    "DEVICE-04",
+    "TRASH-05",
+    "PROP-08"
+  ],
+  "package_commit": "fe97108",
+  "package_version": "0.3.25rc13 Windows x64 v28",
+  "scope": "Echter WinFsp-Mount mit schreibgeschütztem Loopback-WebDAV. App-Module direkt aus der geprüften Windows-EXE. Zwei isolierte Qt-Testprozesse je Paketstand. Die vollständige EXE wurde zusätzlich selbst gestartet.",
+  "soll": "Kopieren, Umbenennen und privates Löschen benennen bestätigten Windows-Schreibschutz direkt. Die kompakte Kopierkarte zeigt denselben Grund nach Neustart. Abbrechen erhält Quelle und Historie.",
+  "ist": "Kopierkarte auf Deutsch und Englisch sowie Status bei F2 und privatem Löschen benennen Schreibschutz. Dieselbe Kopier-ID blieb nach dem Neustart erhalten und wurde abgebrochen. Kein Ziel und keine Erfolgshistorie.",
+  "status": "Beide historischen Fälle teilweise belegt.",
+  "remaining": [
+    "Natives NTFS-Testabbild im Schreib- und Nur-Lese-Modus einhängen und byteweise vergleichen.",
+    "REG-NTFS-04 verlangt eine gespeicherte Löschkarte mit derselben Auftrags-ID nach Neustart. Das gewöhnliche lokale Löschen meldet den Fehler im Status und erzeugt hier keinen Löschauftrag mit eigener ID."
+  ],
+  "baseline": {
+    "variant": "v27",
+    "exe_sha256": "5a9187a8dd501db73e238b6f505860ea82823da9be8bb6e12dc16a459bc5704f",
+    "copy_id": "2a70524ae78840608f6679d780cecb0d",
+    "copy_de": "Kopieren · QA write candidate.txt · Angehalten – Fehler · Details öffnen · 0% · 0 B / 42 B",
+    "rename_de": "[WinError 19] Das Medium ist schreibgeschützt",
+    "trash_de": "[WinError 19] Das Medium ist schreibgeschützt",
+    "fresh_process": {
+      "pid": 91852,
+      "copy_id": "2a70524ae78840608f6679d780cecb0d",
+      "caption": "Copy · QA write candidate.txt · Stopped – error · open details · 0% · 0 B / 42 B",
+      "cancelled": true
+    },
+    "native_winerror": 19,
+    "reference_sha256": "8b1924eae32ee3c8ef5ead53546cefa5cf913dadfebdc1edb7c22daddf7a62aa",
+    "local_sha256": "d812f624919fd7f8a63898f8fe4eb099cf82107016630ebd6f7e486670fcd67b",
+    "all_sources_intact": true,
+    "frozen_modules_checked": [
+      "opencommander.archives",
+      "opencommander.cloud_binding",
+      "opencommander.cloud_config",
+      "opencommander.cloud_listing",
+      "opencommander.cloud_trash",
+      "opencommander.controls",
+      "opencommander.desktop",
+      "opencommander.external_cloud",
+      "opencommander.filesystem",
+      "opencommander.formatting",
+      "opencommander.i18n",
+      "opencommander.icloud_transfer",
+      "opencommander.integrations",
+      "opencommander.location_preferences",
+      "opencommander.media",
+      "opencommander.online_ui",
+      "opencommander.operations",
+      "opencommander.places_ui",
+      "opencommander.platform_support",
+      "opencommander.provider_mounts",
+      "opencommander.rclone_runtime",
+      "opencommander.resumable_copy",
+      "opencommander.server_connections",
+      "opencommander.server_ui",
+      "opencommander.transfer_store",
+      "opencommander.transfers_ui",
+      "opencommander.ui",
+      "opencommander.windows_devices",
+      "opencommander.windows_mounts",
+      "opencommander.windows_native"
+    ],
+    "history_empty": true,
+    "protected_target_never_created": true,
+    "screenshots": {
+      "copy-de.png": "42535a1aca196129645fd237a2e1d12cacb4f6ed9a73a55594981817248839c2",
+      "copy-reopen-en.png": "3721d628ff5c094ee205f4d18c60b952a7b2674ada0d29466509db1a9737019b",
+      "rename-de.png": "b9e1db5e766b098dc607a383a6e22e7029cb81db725a878352aa42626b243ffc",
+      "trash-de.png": "b9e1db5e766b098dc607a383a6e22e7029cb81db725a878352aa42626b243ffc"
+    },
+    "test_mount_removed": true
+  },
+  "fixed": {
+    "variant": "v28",
+    "exe_sha256": "b39d31049bf8f1454576428f7c08dcabfbc76d60595703db9c10a8997f56a54e",
+    "copy_id": "227bb4bd8a724c6eb31da220d92114f1",
+    "copy_de": "Kopieren · QA write candidate.txt · Laufwerk schreibgeschützt · 0% · 0 B / 42 B",
+    "rename_de": "Laufwerk schreibgeschützt.",
+    "trash_de": "Laufwerk schreibgeschützt.",
+    "fresh_process": {
+      "pid": 73336,
+      "copy_id": "227bb4bd8a724c6eb31da220d92114f1",
+      "caption": "Copy · QA write candidate.txt · Drive is write-protected · 0% · 0 B / 42 B",
+      "cancelled": true
+    },
+    "native_winerror": 19,
+    "reference_sha256": "8b1924eae32ee3c8ef5ead53546cefa5cf913dadfebdc1edb7c22daddf7a62aa",
+    "local_sha256": "d812f624919fd7f8a63898f8fe4eb099cf82107016630ebd6f7e486670fcd67b",
+    "all_sources_intact": true,
+    "frozen_modules_checked": [
+      "opencommander.archives",
+      "opencommander.cloud_binding",
+      "opencommander.cloud_config",
+      "opencommander.cloud_listing",
+      "opencommander.cloud_trash",
+      "opencommander.controls",
+      "opencommander.desktop",
+      "opencommander.external_cloud",
+      "opencommander.filesystem",
+      "opencommander.formatting",
+      "opencommander.i18n",
+      "opencommander.icloud_transfer",
+      "opencommander.integrations",
+      "opencommander.location_preferences",
+      "opencommander.media",
+      "opencommander.online_ui",
+      "opencommander.operations",
+      "opencommander.places_ui",
+      "opencommander.platform_support",
+      "opencommander.provider_mounts",
+      "opencommander.rclone_runtime",
+      "opencommander.resumable_copy",
+      "opencommander.server_connections",
+      "opencommander.server_ui",
+      "opencommander.transfer_store",
+      "opencommander.transfers_ui",
+      "opencommander.ui",
+      "opencommander.windows_devices",
+      "opencommander.windows_mounts",
+      "opencommander.windows_native"
+    ],
+    "history_empty": true,
+    "protected_target_never_created": true,
+    "screenshots": {
+      "reg-ntfs-03-04-windows-write-protection-fe97108-copy-de.png": "098d0c18ab2706b0a7a52e5bf5c9667c96e85596076f1a13fe06a2b020b4328e",
+      "reg-ntfs-03-04-windows-write-protection-fe97108-copy-reopen-en.png": "2905291338f59d6fcf9eea0843ec9596016dd10585252eb69d5ee0b1b7a4124b",
+      "reg-ntfs-03-04-windows-write-protection-fe97108-rename-de.png": "826399bc8f421324c8c3bc6f0a05b7a550f69bb7b4883968523571c0db469c1e",
+      "reg-ntfs-03-04-windows-write-protection-fe97108-trash-de.png": "826399bc8f421324c8c3bc6f0a05b7a550f69bb7b4883968523571c0db469c1e"
+    },
+    "test_mount_removed": true
+  },
+  "archive_verification": {
+    "entries": 749,
+    "zip_sha256": "069f2844a61007acf98ba8d1bd93269d9eb65c4e6fc4e1816e82447fa1a60886",
+    "exe_sha256": "b39d31049bf8f1454576428f7c08dcabfbc76d60595703db9c10a8997f56a54e",
+    "smoke": {
+      "elapsed_seconds": 6.156,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    }
+  },
+  "source_regressions": {
+    "passed": 6,
+    "assertions": "Persistierte WinError-19-Karte, WinError 5 bleibt getrennt, Speicherplatz und SQLite-Wiederaufnahmedaten."
+  }
+}
