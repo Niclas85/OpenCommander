@@ -6737,7 +6737,7 @@ def test_saved_onedrive_waits_for_shared_fresh_parent_listing(app, tmp_path, mon
     monkeypatch.setattr(online_ui, 'mount_profile', mount)
     monkeypatch.setattr(online_ui.rclone_runtime, 'verified_listing_binary', lambda: None)
     monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'controlled-adapter')
-    monkeypatch.setattr(cloud_listing.CloudListings, 'renew_onedrive', lambda *args: False)
+    monkeypatch.setattr(cloud_listing.CloudListings, 'renew_onedrive', lambda *args, **kwargs: False)
     monkeypatch.setattr(cloud_trash, '_identity', lambda *args: None if account_unavailable else 'fixed-fixture-account')
     monkeypatch.setattr(cloud_listing, 'query', query)
     monkeypatch.setattr(ui, 'remote_location', provider_mounts.managed)
