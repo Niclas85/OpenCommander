@@ -279,14 +279,14 @@
     "failures": "0",
     "skipped": "7",
     "tests": "27",
-    "time": "9.003",
-    "timestamp": "2026-12-15T02:35:10.415387+01:00",
+    "time": "9.348",
+    "timestamp": "2026-12-15T02:41:48.059021+01:00",
     "hostname": "MINIPC-3D9PL"
   },
-  "startup_shutdown": "No clean end-to-end exit established. A Windows bridge process remained after each test window went away. The previous package fdcc055 reproduced this at the same time; both wrote successful feature reports. The new package did not replace the previously fully verified release candidate.",
+  "startup_shutdown": "Initial run with fdcc055 and 96bacd4 could not exit within the deadline while the Windows bridge remained pending. The next run with 96bacd4 exited normally after passing every startup feature.",
   "package_remaining_requirements": [
-    "Repeat clean process exit after Windows device query responds",
-    "System display scaling at 150 and 200 percent"
+    "System display scaling at 150 and 200 percent",
+    "Windows Mount-DiskImage timeout blocked the extra native paused-eject Connections run before OpenCommander launched"
   ],
   "windows-layout-new": {
     "name": "pytest",
@@ -308,5 +308,286 @@
     "timestamp": "2026-12-15T02:38:57.082911+01:00",
     "hostname": "MINIPC-3D9PL"
   },
-  "test_expectation_corrected": "Windows keeps the active volume open if the eject helper reports Device busy. Linux retains its prior test expectation of leaving the directory before asking GIO to eject."
+  "test_expectation_corrected": "Windows keeps the active volume open if the eject helper reports Device busy. Linux retains its prior test expectation of leaving the directory before asking GIO to eject.",
+  "final_window_captures": {
+    "commit": "96bacd4",
+    "exe_sha256": "fbccea66816fe07c3207222e4b5b7be29fad7b0b8faf677540fd8e4f2604d1eb",
+    "windows_capture_platform": "Qt windows",
+    "captures": {
+      "main-de-dark-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "f15370d58f531903f45f4442794c1aa11a11914a3e7c8fa49b4fca71265f9864"
+      },
+      "main-de-dark-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "ef20b69d6e9f53e9aae2b17d417b67f487e012e5f0227b6900ea51a4f31514a7"
+      },
+      "main-de-light-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "de",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "ae54006fe30149e09ca6a7a2bfbd40f9e623936833e4cbf9b994e12d2c122f1a"
+      },
+      "main-de-light-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "de",
+        "theme": "light",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "ea718c53555251e44c2f8f55048749b7aa0d6932e85134fb6ad77f8f86e2b7f3"
+      },
+      "main-en-dark-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "en",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "8aac9d1ed0e9abfb6cd7b4d8b86548bff7c62bf3bb5fde399028ed50a1ef9584"
+      },
+      "main-en-dark-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "en",
+        "theme": "dark",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "20859b5a587b06fad047e065e6b74a1b5ccb22a50be0b372c47dcafabc913d45"
+      },
+      "main-en-light-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "f1329880ea7fc6427cfab817ef694ea535617007e3c25fa4b39240e9b53256bd"
+      },
+      "main-en-light-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "99263a53a95a660c3cd05683533c53fef183c0a96c255377b6096fbfd1a7c0f2"
+      },
+      "main-de-dark-1-small": {
+        "viewport_pixels": [
+          925,
+          520
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": true,
+        "sha256": "44a9b0fa3537b90feb39e31d850115b9ed19dc1754c305909d1cfdc186366d83"
+      },
+      "main-en-light-1.5-small": {
+        "viewport_pixels": [
+          1197,
+          780
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "3b5ea47cf0455f435736a9e3afc0a4fa3d0951d73ade38e828ec26fb21706dd0"
+      },
+      "search-en-light-1": {
+        "viewport_pixels": [
+          940,
+          600
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "26e8b815031f6aec8e4cf4b3df04855c5d2e76614fa459701f4139d0a2cd82d1"
+      },
+      "search-de-dark-1.5": {
+        "viewport_pixels": [
+          1410,
+          900
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "cc7916f8b80e2e2a0e44c748f78a67b3cd24d0cb0d7692b97cfa6823d1a23cb2"
+      },
+      "search-results-de-dark-1": {
+        "viewport_pixels": [
+          940,
+          600
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "e599e2120d5cdcb717c5a0c2250c3959bf543bc73b52a98ee0b7baecdc21c4cd"
+      },
+      "icloud-de-light-1": {
+        "viewport_pixels": [
+          760,
+          400
+        ],
+        "language": "de",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "fe144815ad647843b4761ee8d94ebcefaefde6685f225eefd75cbb6297355b7d"
+      },
+      "locations-en-light-1.5-small": {
+        "viewport_pixels": [
+          1080,
+          630
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "b56e58b1ae0953bd577483c413e713541ce7482cb65b31e11837ce3f21a0cea9"
+      },
+      "connections-de-light-1": {
+        "viewport_pixels": [
+          780,
+          480
+        ],
+        "language": "de",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "5e8381496d0d78f9db5eb62533014aa94d8cfe629cea33609317f65176721c24"
+      },
+      "transfers-de-dark-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "05ca7707016971e66c538090e27cde9c37442fc65c2f20eba3a243da5ad5c2fa"
+      },
+      "history-en-light-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "8438229ba17b52fbd457fe258e19afbcc625a9ee04758ebd3e164cb884bf377f"
+      },
+      "help-de-dark-1": {
+        "viewport_pixels": [
+          720,
+          560
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "6f13ba41d871d629fe2456e8eddf269476415163a03edbae7337a4c29dd037f5"
+      },
+      "main-de-light-2": {
+        "viewport_pixels": [
+          2560,
+          1360
+        ],
+        "language": "de",
+        "theme": "light",
+        "qt_scale": "2",
+        "compact_window_requested": false,
+        "sha256": "c7d92bafb7be262d57021f145451501d8911931eb5a8af0f76a7ca3e84916908"
+      },
+      "main-en-dark-2-small": {
+        "viewport_pixels": [
+          1600,
+          1040
+        ],
+        "language": "en",
+        "theme": "dark",
+        "qt_scale": "2",
+        "compact_window_requested": true,
+        "sha256": "4cd5fa39c86fe4dc96f4a56ee245ace9853e4f77bb2da8f18edc623630d373f6"
+      }
+    },
+    "all_command_line_capture_processes_exited": true,
+    "temporary_reference_drive_removed": true
+  },
+  "final_native_scale": {
+    "windows_window_dpi": 96,
+    "windows_monitor_scale_percent": 100.0,
+    "awareness": "per-monitor",
+    "Qt_scale_override": false,
+    "screenshot": "main-en-light-native-dpi.png",
+    "sha256": "e5416d1b209b3d5acc526c6b093e815a9a5abf12b3ab102a88043f44bd9445f8",
+    "application_closed": true
+  },
+  "clean_zip_smoke": {
+    "result": {
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "process_exit_code": 0,
+    "report": "build/qa-device05-windows-raw-image-d05a59e/fixed-package-v22/zip-check/retry-80f7ac39903d42aa94a7e37605f7534c.json"
+  },
+  "windows_corrected_full_targeted_run": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "27",
+    "time": "271.307",
+    "timestamp": "2026-12-15T02:36:01.249241+01:00",
+    "hostname": "MINIPC-3D9PL"
+  },
+  "native_connections_eject_refresh_attempt": {
+    "app_version": "v22",
+    "scope": "privates Windows-DVD-Abbild CDFS",
+    "exe_sha256": "fbccea66816fe07c3207222e4b5b7be29fad7b0b8faf677540fd8e4f2604d1eb",
+    "iso_sha256_before": "2d063deffa88866abea4eddb7d91180246b993762f3bddd131b2e98f8cde9c1a",
+    "status": "test_error",
+    "error": "TimeoutExpired(['pwsh', '-NoProfile', '-Command', \"$ErrorActionPreference='Stop'; Mount-DiskImage -ImagePath $env:OC_QA_EJECT_ISO -Access ReadOnly | Out-Null; $vol=(Get-DiskImage -ImagePath $env:OC_QA_EJECT_ISO | Get-Volume); $vol.DriveLetter\"], 20)",
+    "own_test_window_closed": true,
+    "iso_sha256_after": "2d063deffa88866abea4eddb7d91180246b993762f3bddd131b2e98f8cde9c1a"
+  }
 }
