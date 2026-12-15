@@ -1,0 +1,124 @@
+{
+  "case": "REG-THUMB-02",
+  "commit": "7c4e28e",
+  "build": "Windows 0.3.25rc13 x64 v39",
+  "exe_sha256": "64d5524d19a1f1a584f32327f94c8915f25b3ad35ea72019fbdcc63336626fdf",
+  "zip_sha256": "4af65260f3ccf3d41f32166aa77cff20498c09d7a7e1b642f8dfe2cbac648188",
+  "helper_sha256": "f5a790d2f0af99faef1a9a19a759d7e201d7efb2159728e2b3167e80f25cd5fa",
+  "scope": "True SMB UNC and NTFS, isolated Qt offscreen. Modules run directly from the package; actual unchanged media_fetch Windows helper read and verified SMB file bytes. Test adapter held the first decoded result, before its publication. This is not a server-side network stall.",
+  "simultaneous_jobs_on_test_smb_share": 1,
+  "held_source": "QA 00.png",
+  "filter_retaining_the_current_row_left_its_worker_running": true,
+  "filter_removing_the_current_row_cancelled_its_worker": true,
+  "cancelled_without_scrolling": true,
+  "new_row_waited_until_old_worker_ended": true,
+  "old_result_cached": false,
+  "remote_videos_and_oversize_content_requests": 0,
+  "ntfs_video_center_pixels": {
+    "QA 13 blue.mp4": [
+      0,
+      0,
+      253
+    ],
+    "QA 14 dark red.mp4": [
+      127,
+      0,
+      0
+    ]
+  },
+  "next_folder_center_pixel": [
+    0,
+    255,
+    255
+  ],
+  "first_and_last_return_pixels": [
+    [
+      255,
+      0,
+      0
+    ],
+    [
+      255,
+      255,
+      0
+    ]
+  ],
+  "app_download_starts": {
+    "QA 00.png": 2,
+    "QA 11.png": 2,
+    "QA neighboring cyan.png": 1
+  },
+  "remote_source_sha256": {
+    "Pictures/QA 00.png": "c2f9b3ee72e239582220e7005996eb134b70631839ddf9477136ccdaf1668853",
+    "Pictures/QA 01.png": "463c80eb5991c19474e797e2b952e926eb904f14e81c4ba019d72abc9107c625",
+    "Pictures/QA 02.png": "7a2685f04aa66d6fc448f90cfb4a7189ef6cc1f497865f3fb435d5149f82983b",
+    "Pictures/QA 03.png": "b14a749b363cbe964dee82c38b5a70f21c0a37f255d68272bee7a017da1f089d",
+    "Pictures/QA 04.png": "9d5e5fff0b2a08ba6af48b0b97a42657c849ba50375d8234cebbb436beb81ad1",
+    "Pictures/QA 05.png": "1b7857aa202c0b5580110bf8b62600c9127b48b66e8883e06ab897bf597b5067",
+    "Pictures/QA 06.png": "63f434e3ed325e67cc58e7e0e9954003275fa79596c4a8ca9d7e351851629010",
+    "Pictures/QA 07.png": "f21d8e8231f0a02d355961128073823250cd943de63ce604b79080fec4043b13",
+    "Pictures/QA 08.png": "5cb5fdab8d29fd0ba08c4ff0ff7fe95f7a03f737f8759c454c14daa5c72d554f",
+    "Pictures/QA 09.png": "ebeffc3100e4aa008fcadd68c5d8141c4142c004e7740d260048b6ecbac3724b",
+    "Pictures/QA 10.png": "b2eccbba81cd5d2c0173a544007e230ac2b625df4c1a3a350fde02715a1a6502",
+    "Pictures/QA 11.png": "71515c7df2a47a36101d240bd5d3803ee83659b4080e93ecfda4c9437afa7d7e",
+    "Neighbor/QA neighboring cyan.png": "6ea7ee58938ddbf3213d78de817f2296a15c16ac0b848598c55ccd337c11a7bc",
+    "Pictures/QA 13 blue.mp4": "21f83a73ca20d166dd75dd96aa7b697ba128cb07e1b9ee006efa64ea1430b12f",
+    "Pictures/QA 14 dark red.mp4": "973aaf13efd682aa88bb615e9b2845bac17ff03a2db81be0d38f60766f9cfd50",
+    "Pictures/QA 12 oversized.png": "16041cf78c546b2bd0254fc52cc4d5bf1142c4edfcf94fd2d88ca07d00a6680a"
+  },
+  "local_source_sha256": {
+    "QA 00.png": "c2f9b3ee72e239582220e7005996eb134b70631839ddf9477136ccdaf1668853",
+    "QA 01.png": "463c80eb5991c19474e797e2b952e926eb904f14e81c4ba019d72abc9107c625",
+    "QA 02.png": "7a2685f04aa66d6fc448f90cfb4a7189ef6cc1f497865f3fb435d5149f82983b",
+    "QA 03.png": "b14a749b363cbe964dee82c38b5a70f21c0a37f255d68272bee7a017da1f089d",
+    "QA 04.png": "9d5e5fff0b2a08ba6af48b0b97a42657c849ba50375d8234cebbb436beb81ad1",
+    "QA 05.png": "1b7857aa202c0b5580110bf8b62600c9127b48b66e8883e06ab897bf597b5067",
+    "QA 06.png": "63f434e3ed325e67cc58e7e0e9954003275fa79596c4a8ca9d7e351851629010",
+    "QA 07.png": "f21d8e8231f0a02d355961128073823250cd943de63ce604b79080fec4043b13",
+    "QA 08.png": "5cb5fdab8d29fd0ba08c4ff0ff7fe95f7a03f737f8759c454c14daa5c72d554f",
+    "QA 09.png": "ebeffc3100e4aa008fcadd68c5d8141c4142c004e7740d260048b6ecbac3724b",
+    "QA 10.png": "b2eccbba81cd5d2c0173a544007e230ac2b625df4c1a3a350fde02715a1a6502",
+    "QA 11.png": "71515c7df2a47a36101d240bd5d3803ee83659b4080e93ecfda4c9437afa7d7e",
+    "QA 12 oversized.png": "16041cf78c546b2bd0254fc52cc4d5bf1142c4edfcf94fd2d88ca07d00a6680a",
+    "QA 13 blue.mp4": "21f83a73ca20d166dd75dd96aa7b697ba128cb07e1b9ee006efa64ea1430b12f",
+    "QA 14 dark red.mp4": "973aaf13efd682aa88bb615e9b2845bac17ff03a2db81be0d38f60766f9cfd50"
+  },
+  "screenshot_sha256": {
+    "held-first-smb": "7e2869f1c97705e75657ad1d8f7ce16a4aab970596f6f007a43f24f7260aaeb3",
+    "filtered-with-held-smb": "93704937f1278af8ae90ce8f10fdaa0aa19fc9562b8e215f73a121df1f4acd36",
+    "filtered-visible": "98c0ebd0f82667a2f29fcacae7a55754dc12b9dd445f37114a48c3476cfcef32",
+    "neighbor": "eaedb0225a88ee8a552c84c8930fa79f91072cfe26a1f1c20228368a35d130dc",
+    "last-visible": "f46083c137e3aa9a64a7cf5272c4ef483b35790a39506ed638e6b0a4515aec5b"
+  },
+  "test_window_closed": true,
+  "remote_qa_folder_removed": true,
+  "screenshots": {
+    "held-first-smb": "build/qa-thumb-filter-v39/smb/held-first-smb.png",
+    "filtered-with-held-smb": "build/qa-thumb-filter-v39/smb/filtered-with-held-smb.png",
+    "filtered-visible": "build/qa-thumb-filter-v39/smb/filtered-visible.png",
+    "neighbor": "build/qa-thumb-filter-v39/smb/neighbor.png",
+    "last-visible": "build/qa-thumb-filter-v39/smb/last-visible.png"
+  },
+  "issue": "WIN-20261215-03",
+  "baseline": {
+    "commit": "d4213be",
+    "failed_windows_test": "test_windows_view_change_cancels_hidden_remote_thumbnails[filter]",
+    "junit": "build/qa-thumb-filter-v39-before.xml"
+  },
+  "targeted_tests": {
+    "passed": 14,
+    "junit": "build/qa-thumb-filter-v39-after.xml"
+  },
+  "archive_entries_verified": 749,
+  "unmodified_exe_smoke": {
+    "elapsed_seconds": 3.688,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "remaining": "Simultaneous direct live cloud and SMB thumbnail using a separate QA account."
+}
