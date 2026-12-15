@@ -92,5 +92,11 @@
     }
   },
   "clipped_pixels_after_scrolling_to_end": 9,
-  "native_control_test_commit": "a167748"
+  "native_control_test_commit": "a167748",
+  "diagnostic_run": {
+    "status": "stopped before a final summary",
+    "raw_log_sha256": "7fc54ad690c4fbf0962dcc0c5a377a2086cf9b8e03ecc8e44423d3038f8e238a",
+    "scope": "Geometry immediately after key dispatch; not a final assertion result.",
+    "detail": "Buffered output initially concealed further progress in this instrumented run."
+  }
 }
