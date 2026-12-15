@@ -2181,3 +2181,14 @@ Die entpackte EXE aus `7c3cf42` zeigte für ein unbekanntes HTTPS-Zertifikat und
 ### 708-WEBDAV-LOCAL · Übertragung und Trennen in Windows v85
 
 Die entpackte EXE aus `7c3cf42` führte zwei vorbereitete Unicode-Kopieraufträge über den privaten HTTPS-WebDAV-Server aus. Die SHA-256-Prüfsummen stimmten am NTFS-Ziel und direkt im Serverordner. Die gespeicherte Historie enthielt beide Kopierbelege. «Trennen» entfernte die WinFsp-Einbindung und erhielt das Verbindungsprofil. Das Testfenster wurde regulär geschlossen. Der Windows-Zertifikatsspeicher blieb unverändert. Bei den vorherigen Versuchen im isolierten Desktop war die Dateiauswahl bestätigt. Der gesendete F5-Tastendruck legte keinen Auftrag an, und der Kopierbefehl im Kontextmenü wurde dort nicht sichtbar. Der Start einer WebDAV-Kopie aus der Dateiansicht bleibt für diesen Nachtest unbelegt. [Prüfprotokoll](../evidence/windows-goal-local/windows-v85-https-webdav-queued-roundtrip-and-disconnect-7c3cf42.json)
+
+### Fehlende Voraussetzungen für die 29 teilbelegten Fälle
+
+Die 158 Fälle der Windows-Grundliste stehen bei 129 bestanden und 29 teilbelegt. Der WebDAV-Nachweis betrifft den bereits bestandenen Nachtrag 708-WEBDAV-LOCAL. Auch beim erneuten Start mit fest geöffneten NTFS- und WebDAV-Bereichen bestätigte der isolierte Test die Dateiauswahl, jedoch weder einen F5-Auftrag im Journal noch eine neue Zieldatei.
+
+| Fälle | Fehlende Voraussetzung für die offenen Varianten |
+| --- | --- |
+| START-02, START-03, START-07, START-08 | Separates interaktives Windows-Testkonto für Installation, Startmenü, Standardzuordnung, Einstellungen und Upgrade. |
+| START-09, REC-03, REC-06 bis REC-11, SAFE-06 | Separate Windows-Test-VM für gezielte Ausfälle und D2. Die erneute Hostprüfung fand zwei Ubuntu-WSL-Instanzen, aber keinen verwendbaren Windows-Gast. |
+| PLACE-05, PLACE-06, DEVICE-01 bis DEVICE-06 | Gesundes, entbehrliches Wechselmedium für physisches Entfernen und Wiederanschliessen. Je nach Fall sind ein zweites Medium am selben Laufwerksbuchstaben oder ein nativ schreibgeschütztes NTFS-Testvolume erforderlich. |
+| AUTH-01, AUTH-04 bis AUTH-06, AUTH-09, CLOUD-05, CLOUD-09, MEDIA-09 | Dedizierte Anbieterkonten für Live-Anmeldung, mehrere OneDrive-Laufwerke, Apple-Zwei-Faktor- und Fehlerzustände, zweite Google-OAuth-Registrierung, Widerruf und Freigaberichtlinie sowie Dropbox- und iCloud-Videodateien knapp über 2 GiB. |
