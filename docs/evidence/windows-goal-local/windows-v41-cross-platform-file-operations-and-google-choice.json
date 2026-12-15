@@ -1,0 +1,65 @@
+{
+  "build": "0.3.25rc13 x64 v41",
+  "product_commit": "c7e17b9",
+  "linux": {
+    "tests": 64,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 11,
+    "passed": 53,
+    "junit": "build/qa-v41-cross-platform-linux.xml",
+    "junit_sha256": "8337935f572dcb92712b2f628ce17f76da03c5e9c3cec20f651c26ac6084ea6f",
+    "scope": "Ubuntu WSL2, Python 3.14, source exported from c7e17b9; native Linux filesystem; pytest and libarchive isolated.",
+    "source_sha256": "0f77ab83a7c847fa04be0751914d84055f6beabab05e9e15925d878cba893152"
+  },
+  "windows": {
+    "tests": 274,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 3,
+    "passed": 271,
+    "junit": "build/qa-v41-cross-platform-windows-final.xml",
+    "junit_sha256": "b94d9d3f93861f27bea8c16a4f0d45f55c0f274e20257c174c15ba0eda665da7",
+    "scope": "Native Windows shared file operations and Windows integration unit tests, Qt offscreen, clipboard case excluded."
+  },
+  "google_choice": {
+    "case": "AUTH-01, AUTH-09 / Google shared-client choice",
+    "commit": "c7e17b9",
+    "package": "Windows 0.3.25rc13 x64 v41",
+    "exe_sha256": "543f419d973f4f38da03aa3fe54eb62b58598b354fd3fd4fedf0583b571023b8",
+    "zip_sha256": "9b7a60e9401d505146e677a7bbe42a5ff47a611ac7a7cb7a7fc0c00951cb1236",
+    "scope": "Packaged Windows Qt code, private offscreen profiles. rclone question fixture, transport and browser calls replaced with assertions. No saved accounts or app credentials used.",
+    "locale_checks": {
+      "de": {
+        "default": "browser",
+        "browser_required_click": true,
+        "custom_fields_visible": true,
+        "empty_submit_blocked": true,
+        "screenshot_sha256": {
+          "browser-preselected": "f3b70b141a35d678361fb481e854d5b3de930360797fc5f4afaa3a58e7b37283",
+          "custom-required": "94ffe0758c10e9d9e2daa811479641fb001beaea5490832c6644243fd9ef50e5"
+        },
+        "screenshots": {
+          "browser-preselected": "build/qa-v41-google-choice/de-browser-preselected.png",
+          "custom-required": "build/qa-v41-google-choice/de-custom-required.png"
+        }
+      },
+      "en": {
+        "default": "browser",
+        "browser_required_click": true,
+        "custom_fields_visible": true,
+        "empty_submit_blocked": true,
+        "screenshot_sha256": {
+          "browser-preselected": "f6b985f3e8ae2901e7e8cece3122e60cb68cfc140dfe47528938494c64546220",
+          "custom-required": "4a093b0506153a01aa010bca71a2e8461742867ade234b4437e36b69659cc8ce"
+        },
+        "screenshots": {
+          "browser-preselected": "build/qa-v41-google-choice/en-browser-preselected.png",
+          "custom-required": "build/qa-v41-google-choice/en-custom-required.png"
+        }
+      }
+    }
+  },
+  "google_test_correction": "56a6a03 intentionally preselects browser sign-in. The custom-app test now explicitly selects it. The default browser path requires pressing Next.",
+  "remaining": "Windows symlink privilege and live Google sign-in were outside this run."
+}

@@ -2586,7 +2586,10 @@ def test_google_shared_choice_routes_to_visible_setup_without_empty_answer_loop(
         Examples=[dict(Value='true',Help='Yes'),dict(Value='false',Help='No')])))
     assert dialog.answer.findData('true') >= 0 and not dialog.answer.isEditable()
     assert 'Browser' in dialog.answer.itemText(dialog.answer.findData('true'))
-    calls=[];monkeypatch.setattr(dialog,'work',lambda *args,**kwargs:calls.append(args))
+    calls = []
+    monkeypatch.setattr(dialog, 'work', lambda *args, **kwargs: calls.append(args))
+    assert dialog.answer.currentData() == 'true'
+    dialog.answer.setCurrentIndex(dialog.answer.findData('false'))
     dialog.next()
     assert dialog.state == '' and dialog.google_custom.isChecked()
     assert dialog.google_client_id.isVisible() and dialog.google_client_secret.isVisible()
@@ -2595,13 +2598,15 @@ def test_google_shared_choice_routes_to_visible_setup_without_empty_answer_loop(
     dialog.close()
 
 
-def test_google_shared_browser_choice_requires_explicit_selection(window, monkeypatch):
+def test_google_shared_browser_is_preselected_but_waits_for_confirmation(window, monkeypatch):
     window.online_locations(); dialog=window.online_dialog
     dialog.provider.setCurrentIndex(dialog.provider.findData('drive'))
     dialog.profile=dict(id='oc_fixture',kind='drive',name='Fixture');dialog.cloud_auth=True
     dialog.question(dict(State='client_id_warning',Option=dict(Name='config_shared_client_id',DefaultStr='false')))
-    calls=[];monkeypatch.setattr(dialog,'continue_auth',lambda answer:calls.append(answer))
-    dialog.answer.setCurrentIndex(dialog.answer.findData('true'));dialog.next()
+    calls = []
+    monkeypatch.setattr(dialog, 'continue_auth', calls.append)
+    assert dialog.answer.currentData() == 'true' and not calls
+    dialog.next()
     assert calls == ['true']
     dialog.close()
 
