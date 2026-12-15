@@ -3465,8 +3465,19 @@ class MainWindow(QMainWindow):
             return
         if not location['path'] or QMessageBox.question(dialog or self, title, prompt + location['name']) != QMessageBox.Yes:
             return
+        if self.closing or self.busy or (dialog and dialog.pending):
+            status.setText('Zuerst laufenden Dateivorgang abschließen.' if de else 'Wait for the current file operation.')
+            return
 
         root = mount_namespace_path(location['path'])
+        if eject:
+            reserved = {mount_namespace_path(path) for card in self.transfers.cards.values()
+                        if card.state not in ('complete', 'cancelled') for path, _ in card.reserved}
+            if any(path.is_relative_to(root) for path in reserved):
+                status.setText('Ein offener Auftrag verwendet diesen Datenträger.' if de else
+                               'An unfinished transfer uses this drive.')
+                return
+            reserved_drives = sorted({path.anchor for path in reserved if len(path.drive) == 2})
         released = {}
         for pane in self.panes:
             if mount_namespace_path(pane.directory).is_relative_to(root):
@@ -3481,7 +3492,8 @@ class MainWindow(QMainWindow):
             dialog.progress.show()
         status.setText(pending)
         if eject:
-            task = Task(lambda: invoke('eject', location))
+            request = dict(location, reserved_drives=reserved_drives)
+            task = Task(lambda: invoke('eject', request))
         else:
             request = dict(id=location['id'], remote=location.get('remote') or location['path'])
             task = Task(lambda: invoke('disconnect-network', request))

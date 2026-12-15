@@ -106,3 +106,23 @@ def test_inaccessible_remote_entry_remains_visible(monkeypatch, tmp_path):
     entries = filesystem.listing(tmp_path)
     assert len(entries) == 2
     assert entries[1].error == 'Permission denied'
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows removable storage device identity')
+@pytest.mark.parametrize('sibling', [True, False])
+def test_windows_eject_protects_only_partitions_on_the_selected_disk(monkeypatch, sibling):
+    from pathlib import Path
+    import win32file
+    from opencommander import windows_native
+
+    root = Path('X:/')
+    reserved = Path('Y:/')
+    monkeypatch.setattr(win32file, 'GetDriveType', lambda _: 3)
+    monkeypatch.setattr(windows_native, 'storage_device_number',
+                        {root: (7, 9), reserved: (7, 9 if sibling else 10)}.__getitem__)
+    selected = dict(kind='USB', reserved_drives=[str(reserved)])
+    if sibling:
+        with pytest.raises(OSError, match='unfinished transfer uses a partition'):
+            windows_native.ensure_removable_drive_can_eject(selected, root)
+    else:
+        windows_native.ensure_removable_drive_can_eject(selected, root)

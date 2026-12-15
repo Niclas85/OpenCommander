@@ -761,6 +761,31 @@ def test_connections_disconnect_failure_clears_busy(window, app, monkeypatch, tm
     dialog.close()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows safe eject')
+def test_windows_eject_keeps_a_paused_transfer_source_attached(window, monkeypatch, tmp_path):
+    from opencommander import integrations
+    from PySide6.QtWidgets import QMessageBox
+
+    media = tmp_path / 'media'
+    media.mkdir()
+    source = media / 'source.txt'
+    source.write_text('unfinished transfer data', encoding='utf-8')
+    job = window.engine.transfers.create([source], window.panes[1].directory, 'keep', [])
+    card = window.transfers.add(job)
+    card.state = 'paused'
+    monkeypatch.setattr(QMessageBox, 'question', lambda *args: QMessageBox.Yes)
+
+    def unexpected_eject(*args):
+        pytest.fail('A reserved drive must not reach the eject helper')
+
+    monkeypatch.setattr(integrations, 'invoke', unexpected_eject)
+    window.change_language('en')
+    window.disconnect_windows_place(dict(id=str(media), path=str(media), name='test medium', eject=True))
+    assert window.status.text() == 'An unfinished transfer uses this drive.'
+    assert card.state == 'paused'
+    assert source.read_text(encoding='utf-8') == 'unfinished transfer data'
+
+
 @pytest.mark.skipif(os.name != 'nt', reason='Windows UNC namespace')
 def test_connections_disconnect_resets_extended_unc_pane_but_not_sibling(window, app, monkeypatch):
     from opencommander import integrations

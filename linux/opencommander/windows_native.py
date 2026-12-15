@@ -814,6 +814,44 @@ def drive_location(root):
     return row
 
 
+
+def storage_device_number(root):
+    """Return the Windows storage device type and number, shared by its partitions."""
+    from struct import unpack
+    import win32file
+    from win32con import FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING
+
+    device = win32file.CreateFile('\\\\.\\' + root.drive, 0, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                                  None, OPEN_EXISTING, 0, None)
+    try:
+        result = win32file.DeviceIoControl(device, 0x2D1080, None, 12)  # IOCTL_STORAGE_GET_DEVICE_NUMBER
+    finally:
+        device.Close()
+    device_type, device_number, _ = unpack('<III', result)
+    return device_type, device_number
+
+
+def ensure_removable_drive_can_eject(selected, root):
+    import win32file
+
+    if selected['kind'] != 'USB':
+        return  # A DVD eject only addresses its selected optical unit.
+    other_roots = {Path(value) for value in selected.get('reserved_drives', ())}
+    other_roots = {path for path in other_roots if path != root and path.anchor == str(path)
+                   and len(path.drive) == 2 and win32file.GetDriveType(str(path)) in (2, 3)}
+    if not other_roots:
+        return
+    try:
+        device = storage_device_number(root)
+        related = any(storage_device_number(path) == device for path in sorted(other_roots))
+    except (OSError, pywintypes.error) as error:
+        raise OSError('Datenträger eines offenen Auftrags konnte nicht geprüft werden. / '
+                      'Could not verify the drive of an unfinished transfer.') from error
+    if related:
+        raise OSError('Ein offener Auftrag verwendet eine Partition dieses Datenträgers. / '
+                      'An unfinished transfer uses a partition on this drive.')
+
+
 def same_removable_media(previous, current, *, require_identity=False):
     if not current or current.get('kind') != previous['kind']:
         return False
@@ -1075,8 +1113,10 @@ def dispatch(action, identifier):
             item = win32com.client.Dispatch('Shell.Application').Namespace(17).ParseName(identifier)
             if item is None:
                 raise OSError('Drive unavailable')
-            if selected is not None and not same_removable_media(selected, drive_location(root), require_identity=True):
-                raise OSError('Datenträger hat sich geändert. Datenträger erneut auswählen. / Drive changed. Select the drive again.')
+            if selected is not None:
+                ensure_removable_drive_can_eject(selected, root)
+                if not same_removable_media(selected, drive_location(root), require_identity=True):
+                    raise OSError('Datenträger hat sich geändert. Datenträger erneut auswählen. / Drive changed. Select the drive again.')
             item.InvokeVerb('Eject')
             for _ in range(100):
                 try:
