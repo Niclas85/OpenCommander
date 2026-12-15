@@ -1,0 +1,93 @@
+{
+  "case": "REG-CLOUD-23",
+  "commit": "8258e81",
+  "package": "Windows 0.3.25rc13 x64 v32",
+  "exe_sha256": "81bac5ac542cac75060d59d4ccb10608e1931ee6e0d97eb2e8db553fb3426bbe",
+  "archive_sha256": "3fd0e71655cc961bba70f48619c7b3d50ac82e1f7e6786cc33ce9d02a15aa1ad",
+  "before_restart": {
+    "id": "effd2b8411904762be6ba1c871ec854b",
+    "pid": 848,
+    "partial_bytes": 2097152,
+    "partial_sha256": "b888cde031583826ae3eb7a4b3aac8ba950ffb3e8834d2e8c4072df0b85cdf4a",
+    "progress": {
+      "phase": "copying",
+      "name": "B-resume.bin",
+      "bytes_done": 2129920,
+      "bytes_resumed": 0,
+      "files_resumed": 0,
+      "has_directories": true,
+      "provider_directory": true,
+      "bytes_total": 5275648,
+      "files_total": 2,
+      "files_done": 1,
+      "verify_bytes_checked": 0,
+      "verify_files_checked": 0,
+      "resume_files_total": 0,
+      "resume_files_checked": 0,
+      "resume_bytes_total": 0,
+      "resume_bytes_checked": 0
+    },
+    "source_hashes": {
+      "A-control.txt": "b217b65e6f205f41b3fb8ef90cf7c44da93f630ca03965273485bbb21a5cccf5",
+      "B-resume.bin": "13e3b6c714b3b745fda13cf24b442d32d368835160452cb5c3fc36d5aa3a2d2f"
+    },
+    "control_sha256": "4a34cc1bfcaae8617e7ec28749b85e05c70d2fddda6c17d7fa290a6d7048b69d",
+    "paused_caption": "Pausiert – gespeichert · 40% · 2.0 MiB / 5.0 MiB · 1 / 2 Dateien\nZeit insgesamt (aktiv) 0 s\nB-resume.bin"
+  },
+  "after_restart": {
+    "id": "effd2b8411904762be6ba1c871ec854b",
+    "local_sha256": {
+      "A-control.txt": "b217b65e6f205f41b3fb8ef90cf7c44da93f630ca03965273485bbb21a5cccf5",
+      "B-resume.bin": "13e3b6c714b3b745fda13cf24b442d32d368835160452cb5c3fc36d5aa3a2d2f"
+    },
+    "history_count": 1,
+    "pid": 836,
+    "percent": 100,
+    "paused_caption": "Paused – saved · 40% · 2.0 MiB / 5.0 MiB · 1 / 2 files\nTotal active time 0 s\nB-resume.bin",
+    "offline_details": "Stopped – error · details below · 0% · 32.0 KiB / 5.0 MiB · 1 / 2 files\nTotal active time 0 s\nB-resume.bin\n[Errno 22] Invalid argument"
+  },
+  "source_offline_during_startup": true,
+  "published_after_explicit_resume_only": true,
+  "cleanup_complete": true,
+  "scope": "Two separate Windows Qt processes, with verified modules executed from the unpacked Windows EXE. Read-only WinFsp WebDAV from private loopback to NTFS. The source was down on restart and recovered before the user action Resume.",
+  "screenshots": {
+    "reg-cloud-23-windows-offline-resume-8258e81-completed-after-restart.png": "48c5cdd25768f06671a982763841258b8a01c3d757cac2808646675d8bdc8d0f",
+    "reg-cloud-23-windows-offline-resume-8258e81-paused-after-restart.png": "e03ea49b2aa2877ed53a248ad21dab3f8703b4999d9aa82020160ba44ab3e9ed",
+    "reg-cloud-23-windows-offline-resume-8258e81-paused-before-restart.png": "03053a7a8ea839866233946e8b17cc1cd1146d0b43287a950eaba98f48521b6e"
+  },
+  "related_windows_cases": [
+    "JOB-01",
+    "REC-02",
+    "REC-08"
+  ],
+  "expected": "Pausieren speichert eine fertige Datei und 2 MiB der zweiten Datei. Expandierte Karte zeigt den Pausenstatus vor und nach Neustart. Ein Versuch ohne Dienst endet ohne Veröffentlichung. Nach Wiederverbindung dieselbe ID fortsetzen.",
+  "actual": "Pause bei 40 Prozent. Deutscher und englischer Detailstatus benennen die gespeicherte Pause. Der Offline-Versuch liess den vorherigen NTFS-Zwischenstand und die ID unverändert. Fortsetzen nach Rückkehr des Dienstes erreichte 100 Prozent und erzeugte genau einen Kopierbeleg.",
+  "remaining": "Ein separater Live-Cloud-Anbieter sowie SMB bleiben für den phasengenauen Vergleich offen. Nach Fortsetzen bei unterbrochenem WinFsp-Transport zeigt v32 den rohen Fehler Errno 22.",
+  "baseline": {
+    "package": "v31",
+    "exe_sha256": "8fc96a5b05784dc745f400e0b34936f5ab7c96966aac8b2f61a88c59808b47a3",
+    "expanded_label_de": "Kopieren",
+    "expanded_label_en": "Copy"
+  },
+  "smoke": {
+    "elapsed_seconds": 4.937,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "verified_entries": 749,
+  "windows_test_results": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "12",
+    "time": "9.082",
+    "timestamp": "2026-12-15T07:08:37.090652+01:00",
+    "hostname": "MINIPC-3D9PL"
+  }
+}
