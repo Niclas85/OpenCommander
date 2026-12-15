@@ -2074,3 +2074,8 @@ Der Windows-Quelltestlauf auf Produktstand 8764806 erfasste 1’341 Tests in 14 
 ### FILE-01 · Rückgängig über die Windows-Pfadlängengrenze
 
 Die entpackte Windows-v83-EXE kopierte per F5 eine eigene Unicode-Datei auf einem NTFS-Zielpfad mit 249 Zeichen. Nach einem regulären App-Neustart entfernte die sichtbare Funktion «Undo» die veröffentlichte Kopie und legte den Inhalt unter dem ursprünglichen Unicode-Namen im privaten Wiederherstellungsordner ab. Dieser Pfad hatte 301 Zeichen, ohne den Windows-Langpfadpräfix. Quelle, Kopie und Wiederherstellungsdatei waren SHA-256-identisch. Auch die unabhängige Kontrolldatei blieb unverändert. Die Historie war danach leer und beide App-Prozesse schlossen regulär. [Prüfprotokoll](../evidence/windows-goal-local/windows-v83-native-long-path-undo-8764806.json)
+
+
+### Zweiter vollständiger automatisierter Windows-Lauf für v83
+
+Mit der korrigierten Testvorbereitung aus 9bc8d4e wurden 1’341 Tests in 15 Minuten und 16 Sekunden erneut ausgeführt. 1’326 bestanden, 14 wurden übersprungen und der Tastaturtest für kurze Fenster schlug im vollständigen Qt-Offscreen-Lauf weiterhin fehl. Der Langpfad-Test bestand in diesem Lauf. Die entpackte v83-App bestätigte den Wiederherstellungspfad mit 301 Zeichen. Der separate native Tastaturtest mit 150 Prozent Qt-Skalierung bestand, ebenso der isolierte Durchlauf von 109 zusammenhängenden Qt-Tests. Die Unterschiede zwischen dem vollständigen und dem isolierten Tastaturtest werden untersucht. [Ergebnis](../evidence/windows-goal-local/windows-v83-second-full-regression-9bc8d4e.json) · [Vollständiges JUnit-Protokoll](../../build/qa-v83-undo-stage/automated-windows/recheck-9bc8d4e/recheck-v83-full.xml)

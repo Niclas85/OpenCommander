@@ -1,0 +1,16 @@
+{
+  "test_revision": "9bc8d4e",
+  "product_revision": "8764806",
+  "total": 1341,
+  "passed": 1326,
+  "skipped": 14,
+  "failure": 1,
+  "duration_seconds": 916.57,
+  "remaining_failure": "test_windows_file_keyboard_navigation_reveals_the_current_row",
+  "failure_detail": "The focused row was not fully visible within two seconds in the complete offscreen suite.",
+  "long_path_case_passed_this_run": true,
+  "native_long_path_evidence_commit": "9722d28",
+  "native_keyboard_evidence_commit": "a167748",
+  "native_duplicate_name_search_evidence_commit": "08cbd43",
+  "raw_junit_sha256": "683ac49d12525047717c755ea4f3b4478692a3f7abd09349becf6b096ab1c6ad"
+}
