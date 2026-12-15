@@ -1871,6 +1871,8 @@ def test_context_properties_uses_clicked_file_and_fresh_metadata(window, app, mo
     index = pane.proxy.index(1, 0)
     clicked = pane.entry_at(index)
     pane.table.context_menu(pane.table.visualRect(index).center())
+    app.sendPostedEvents(None, QEvent.DeferredDelete)
+    assert not pane.table.findChildren(QMenu)
     assert pane.selected() == [clicked]
     monkeypatch.setattr(properties_ui, 'invoke', lambda *args:
                         dict(name=clicked.name, path=str(clicked.path), size=12345, directory=False))
@@ -3643,6 +3645,8 @@ def test_blank_space_context_menu_activates_pane_and_offers_folder_actions(windo
     assert any(action.text() in ('Einfügen','Paste') for action in actions)
     assert any(action.text()==window.tr_key('refresh') for action in actions)
     assert window.actions['trash'] not in actions
+    app.sendPostedEvents(None, QEvent.DeferredDelete)
+    assert not pane.table.findChildren(QMenu)
 
 
 def test_new_text_file_menu_action_creates_file_and_supports_undo(window, app, monkeypatch):

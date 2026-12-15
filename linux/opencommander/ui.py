@@ -435,11 +435,11 @@ class FileTable(QTableView):
                 self.reveal_current_row()
 
     def context_menu(self, point):
+        menu = QMenu(self)
         index = self.indexAt(point)
         if not index.isValid():
             self.pane.main.activate(self.pane)
             self.clearSelection()
-            menu = QMenu(self)
             if not self.pane.archive:
                 new = menu.addMenu('Neu' if self.pane.main.language == 'de' else 'New')
                 new.addAction(self.pane.main.actions['new_folder'])
@@ -452,19 +452,20 @@ class FileTable(QTableView):
             refresh = menu.addAction(self.pane.main.tr_key('refresh'))
             refresh.triggered.connect(self.pane.refresh)
             menu.addAction(self.pane.main.actions['hidden'])
+        else:
+            if not self.selectionModel().isRowSelected(index.row()):
+                self.clearSelection()
+                self.selectRow(index.row())
+            self.selectionModel().setCurrentIndex(index, QItemSelectionModel.NoUpdate)
+            self.pane.main.activate(self.pane)
+            for key in ('open', 'open_with', 'preview', 'copy', 'move', 'rename', 'zip', 'extract', 'trash', 'info'):
+                menu.addAction(self.pane.main.actions[key])
+            from .cloud_actions import add_cloud_actions
+            add_cloud_actions(menu, self.pane)
+        try:
             menu.exec(self.viewport().mapToGlobal(point))
-            return
-        if not self.selectionModel().isRowSelected(index.row()):
-            self.clearSelection()
-            self.selectRow(index.row())
-        self.selectionModel().setCurrentIndex(index, QItemSelectionModel.NoUpdate)
-        self.pane.main.activate(self.pane)
-        menu = QMenu(self)
-        for key in ('open', 'open_with', 'preview', 'copy', 'move', 'rename', 'zip', 'extract', 'trash', 'info'):
-            menu.addAction(self.pane.main.actions[key])
-        from .cloud_actions import add_cloud_actions
-        add_cloud_actions(menu, self.pane)
-        menu.exec(self.viewport().mapToGlobal(point))
+        finally:
+            menu.deleteLater()
 
 
 class FolderTree(QTreeView):
