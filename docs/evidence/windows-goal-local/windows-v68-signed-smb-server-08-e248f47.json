@@ -1,0 +1,45 @@
+{
+  "package": "v68 / e248f47",
+  "zip_sha256": "b5564448283fe76018f0c593e99bb610faa8e3fd40b310762eb3d3ae82bdb9e0",
+  "exe_sha256": "8d87212be7e3381b8e5df3e768c48400701fb18964a2c929a24d91d92722e09a",
+  "sha256": {
+    "QA fixture.txt": "2134fe656d54d03bdd1bd9e51a077fd5975a470a766a322e835655ab1f9d21d0",
+    "QA independent.txt": "42cdeb6b5552bb3a4fdaee130061baeb39f704629772bf37e3b3d97f7f62ccda",
+    "QA local control.txt": "39d37110e1ccb775f6887cf8c63771d5dbc0f6afbc99249e66bf81ced567d128"
+  },
+  "screenshots": [
+    {
+      "name": "windows-v68-signed-smb-server-08-e248f47-connected.png",
+      "sha256": "4d06e37721bb5b4f0da5eed42d371353b45d9f31a078097fd3ca234632566dd5",
+      "original_sha256": "c3edb6920e6ce5f249c7226b112738a7204abbc565348e3312cbbc4143032966"
+    }
+  ],
+  "case": "SERVER-08",
+  "native_mapping_status": 0,
+  "server_session_signing": [
+    {
+      "dialect": "SMB3_11",
+      "signing": {
+        "cipher": "AES-128-GMAC",
+        "degree": "full"
+      }
+    }
+  ],
+  "signing_required_at_both_endpoints": true,
+  "custom_test_port": 36503,
+  "connection_status": [
+    "\\\\172.27.17.136\\OCQAV68 (R:)   [Network · Connected]\nR:\\"
+  ],
+  "opened_subfolder": true,
+  "opened_mapping_in_fresh_app_process": true,
+  "read_sha256": "2134fe656d54d03bdd1bd9e51a077fd5975a470a766a322e835655ab1f9d21d0",
+  "undo_and_controls_passed": true,
+  "result": "passed",
+  "owned_app_closed": true,
+  "ephemeral_mapping_removed": true,
+  "owned_smb_daemon_closed": true,
+  "scope": "Actual unmodified Windows v68 executable on a dedicated, unswitched Windows desktop. Dedicated Samba process in WSL with its own temporary credential database and high port. Windows client used an authenticated nonpersistent mapping requiring signing. Only synthetic data used.",
+  "native_test_notes": "First navigation run opened the correct subfolder, but the sent F5 event did not start a copy on the unswitched desktop. A second attempt using a context-menu event did not expose the expected menu item to the harness. The successful run checked the same signed mapping in a new app process and exercised F5, content verification and Undo.",
+  "cleanup": "The owned R: mapping and Samba listener were removed. All five verified process-owned temporary Samba directories and credential databases were removed. The existing mapping was left alone.",
+  "scope_limit": "This covers app reuse of an existing signed Windows mapping and local copy/undo. It does not replace the D2 duration test or the simultaneous network outage test in a separate Windows guest."
+}
