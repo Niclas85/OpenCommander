@@ -1,0 +1,83 @@
+{
+  "variant": "v85",
+  "revision": "7c3cf42",
+  "exe_sha256": "983518ae8e2a8c3969d2826c2167752b68c642e02f1aa87cce580be26873a110",
+  "sources_preserved": true,
+  "archive_sha256": "a8ba8e5c5bead335c263ffdbc618e611b0a91f16981d47ef6e33c14a27c77c7d",
+  "notifications": [
+    {
+      "language": "de",
+      "status_during": "Der Explorer kann führende Leerzeichen entfernen. In OpenCommander entpacken, um sie zu behalten.",
+      "staged_names": [
+        "  QA 日本語.txt",
+        "folder.with.dot"
+      ],
+      "status_after": "Der Explorer kann führende Leerzeichen entfernen. In OpenCommander entpacken, um sie zu behalten."
+    },
+    {
+      "language": "en",
+      "status_during": "File Explorer can remove leading spaces. Extract in OpenCommander to keep them.",
+      "staged_names": [
+        "  QA 日本語.txt",
+        "folder.with.dot"
+      ],
+      "status_after": "File Explorer can remove leading spaces. Extract in OpenCommander to keep them."
+    }
+  ],
+  "windows_shell_copy": {
+    "de": {
+      "QA 日本語.txt": "0e4b0914f66965681f2249ec199710b97449137d66c2520ef6fdbf139bfafd3b",
+      "folder.with.dot/Nested.txt": "55a4cf735a131894562e09fd03be0250d468aa28acf29d6cec91f36d0cb5fcdc"
+    },
+    "en": {
+      "QA 日本語.txt": "0e4b0914f66965681f2249ec199710b97449137d66c2520ef6fdbf139bfafd3b",
+      "folder.with.dot/Nested.txt": "55a4cf735a131894562e09fd03be0250d468aa28acf29d6cec91f36d0cb5fcdc"
+    }
+  },
+  "in_app_extract": {
+    "  QA 日本語.txt": "0e4b0914f66965681f2249ec199710b97449137d66c2520ef6fdbf139bfafd3b",
+    "folder.with.dot/  Nested.txt": "55a4cf735a131894562e09fd03be0250d468aa28acf29d6cec91f36d0cb5fcdc"
+  },
+  "screenshots": {
+    "handoff-de.png": "727411102fb9a775a222785800e82db1c9890c3eb2545dba973e954395a67214",
+    "after-de.png": "727411102fb9a775a222785800e82db1c9890c3eb2545dba973e954395a67214",
+    "handoff-en.png": "2023d691e218e6b33094377c02dff2fc03e637c723207aa72fcf177168323b7c",
+    "after-en.png": "2023d691e218e6b33094377c02dff2fc03e637c723207aa72fcf177168323b7c"
+  },
+  "executed_frozen_modules": [
+    "opencommander.archives",
+    "opencommander.cloud_config",
+    "opencommander.cloud_listing",
+    "opencommander.controls",
+    "opencommander.desktop",
+    "opencommander.drag_visuals",
+    "opencommander.external_cloud",
+    "opencommander.file_drag",
+    "opencommander.filesystem",
+    "opencommander.formatting",
+    "opencommander.i18n",
+    "opencommander.location_preferences",
+    "opencommander.media",
+    "opencommander.online_ui",
+    "opencommander.operations",
+    "opencommander.places_ui",
+    "opencommander.platform_support",
+    "opencommander.provider_mounts",
+    "opencommander.rclone_runtime",
+    "opencommander.resumable_copy",
+    "opencommander.server_connections",
+    "opencommander.server_ui",
+    "opencommander.transfer_store",
+    "opencommander.transfers_ui",
+    "opencommander.ui",
+    "opencommander.windows_devices",
+    "opencommander.windows_mounts",
+    "opencommander.windows_native"
+  ],
+  "window_closed": true,
+  "case": "REG-DROP-02, current ZIP-to-Shell handoff",
+  "scope": "Packaged Python bytecode verified and executed in a private test profile. A test QDrag receiver handed the offered URLs to the real Windows IFileOperation API. Direct in-app ZIP extraction was also executed. No Explorer window or cross-window gesture was used.",
+  "zip_sha256": "5fb161a618aba35a046b6a505f7bd643c696b7aedfb81144cff92e29fe1882b5",
+  "local_screenshots": "build/qa-v85-zip-shell-handoff/live-final-v85",
+  "remaining": "Real mouse drag across the File Explorer and packaged v85 windows. Available Computer Use drag coordinates are restricted to one source window."
+}
