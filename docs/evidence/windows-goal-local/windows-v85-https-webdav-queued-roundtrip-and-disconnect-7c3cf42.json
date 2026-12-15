@@ -1,0 +1,22 @@
+{
+  "case": "708-WEBDAV-LOCAL",
+  "build": "7c3cf42",
+  "exe_sha256": "983518ae8e2a8c3969d2826c2167752b68c642e02f1aa87cce580be26873a110",
+  "scope": "Package-matched setup of the private WinFsp mount and two valid queued copy jobs. The unmodified packaged EXE executes the two jobs and disconnects in the visible dialog.",
+  "upload_sha256": "91accf2e23c39147a077fc09b64aa6af5a8bb8eca05aa4f29176f7cd0388997d",
+  "download_sha256": "9168d6a7419df0c4871e5132f367d66b9a4584cd4ebdb52f3acad14ca664f62a",
+  "two_prepared_jobs_executed_by_exe_and_verified": true,
+  "history_contains_two_copies_and_no_fixture_password": true,
+  "disconnect_unmounted_and_retained_the_connection": true,
+  "disconnect_status": "Getrennt / Disconnected",
+  "test_window_closed": true,
+  "own_server_stopped": true,
+  "system_trust_store_unchanged": true,
+  "package_sha256": "5fb161a618aba35a046b6a505f7bd643c696b7aedfb81144cff92e29fe1882b5",
+  "direct_ui_activation": {
+    "f5": "The expected test file was selected in the isolated desktop. Posted F5 did not create a job or produce the expected destination.",
+    "context_menu": "The isolation harness did not expose the Copy menu item after its posted context-menu event. No Copy menu action was confirmed.",
+    "assessment": "Only the two prepared queue jobs and the visible Disconnect action are credited to this follow-up."
+  },
+  "pcloud_eu_live": "Requires an authorized EU WebDAV sign-in. The local test has no pCloud account."
+}
