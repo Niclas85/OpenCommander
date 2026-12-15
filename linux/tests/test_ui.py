@@ -932,7 +932,8 @@ def stub_windows_folder_association(monkeypatch):
 
 
 @pytest.mark.parametrize('accept', [False, True])
-def test_default_manager_prompt_once(window, monkeypatch, tmp_path, accept):
+@pytest.mark.parametrize('language, labels', [('de', ('&Ja', '&Nein')), ('en', ('&Yes', '&No'))])
+def test_default_manager_prompt_once(window, monkeypatch, tmp_path, accept, language, labels):
     from opencommander import desktop
     from PySide6.QtWidgets import QMessageBox
     from types import SimpleNamespace
@@ -941,7 +942,15 @@ def test_default_manager_prompt_once(window, monkeypatch, tmp_path, accept):
         questions.append(args)
         return QMessageBox.Yes if accept else QMessageBox.No
     monkeypatch.setattr(QMessageBox, 'question', question)
+    window.language = language
     if os.name == 'nt':
+        def choose(prompt):
+            yes, no = prompt.button(QMessageBox.Yes), prompt.button(QMessageBox.No)
+            assert (yes.text(), no.text()) == labels
+            assert prompt.defaultButton() == no
+            assert prompt.escapeButton() == no
+            return question(prompt)
+        monkeypatch.setattr(QMessageBox, 'exec', choose)
         settings, writes = stub_windows_folder_association(monkeypatch)
         native_ask_default(window)
         native_ask_default(window)
@@ -991,7 +1000,7 @@ def test_windows_default_manager_keeps_existing_verb_when_effective_command_diff
 
         monkeypatch.setattr(winreg, 'QueryValueEx', query)
     messages = []
-    monkeypatch.setattr(QMessageBox, 'question', lambda *args: QMessageBox.Yes)
+    monkeypatch.setattr(QMessageBox, 'exec', lambda prompt: QMessageBox.Yes)
     monkeypatch.setattr(QMessageBox, 'warning', lambda *args: messages.append(args[-1]))
     monkeypatch.setattr(windows_shell, 'association_string',
                         lambda field, kind: 'explorer.exe "%1"' if field == 1 else None)
@@ -1010,6 +1019,8 @@ def test_default_manager_failure_can_retry(window, monkeypatch):
     monkeypatch.setattr(QMessageBox, 'warning', lambda *args: warnings.append(args))
     if os.name == 'nt':
         import winreg
+
+        monkeypatch.setattr(QMessageBox, 'exec', lambda prompt: QMessageBox.Yes)
 
         def refused(*args):
             raise PermissionError('fixture registry access denied')

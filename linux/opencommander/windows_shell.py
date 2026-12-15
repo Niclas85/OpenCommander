@@ -68,11 +68,15 @@ def ask_default(window):
     if settings.value('windows_default_prompted', False, type=bool):
         return
     de = window.language == 'de'
-    answer = QMessageBox.question(window, 'OpenCommander',
+    prompt = QMessageBox(QMessageBox.Question, 'OpenCommander',
         'Ordner standardmäßig mit OpenCommander öffnen? Die Änderung gilt nur für dein Windows-Benutzerkonto. Rückgängig mit uninstall-local.ps1 im Anwendungspaket.' if de else
         'Open folders with OpenCommander by default? This applies only to your Windows account. Revert using uninstall-local.ps1 in the application package.',
-        QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
-    if answer == QMessageBox.Yes:
+        QMessageBox.Yes | QMessageBox.No, window)
+    prompt.button(QMessageBox.Yes).setText('&Ja' if de else '&Yes')
+    prompt.button(QMessageBox.No).setText('&Nein' if de else '&No')
+    prompt.setDefaultButton(QMessageBox.No)
+    prompt.setEscapeButton(QMessageBox.No)
+    if prompt.exec() == QMessageBox.Yes:
         try:
             expected = register()
             with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r'Software\Classes\Directory\shell') as key:
