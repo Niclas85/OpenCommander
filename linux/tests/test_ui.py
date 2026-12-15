@@ -5318,7 +5318,8 @@ def test_online_place_icons_keep_names_and_unavailable_order(window, app, monkey
     profiles = [dict(id='oc_' + str(index), name=name, kind=kind)
                 for index, (name, kind) in enumerate([
                     ('OneDrive Nikki', 'onedrive'), ('Drive Reisen', 'drive'),
-                    ('Dropbox Fotos', 'dropbox'), ('iCloud', 'iclouddrive')])]
+                    ('Dropbox Fotos', 'dropbox'), ('iCloud', 'iclouddrive'),
+                    ('QA WebDAV', 'webdav')])]
     window.online_profiles = profiles
     window.external_cloud_profiles = [dict(id='external_fixture', name='Google extern', kind='drive',
                                            external=True, mount_root=str(tmp_path / 'external'))]
@@ -5339,6 +5340,15 @@ def test_online_place_icons_keep_names_and_unavailable_order(window, app, monkey
     monkeypatch.setattr(window, 'open_online_profile', opened.append)
     next(b for b in window.place_buttons if b.place_key == source).click()
     assert opened == [profiles[2]]
+
+    window.online_locations()
+    dialog = window.online_dialog
+    webdav_kind = dialog.provider.findData('webdav')
+    webdav_saved = dialog.saved.findData(profiles[-1])
+    assert webdav_kind >= 0 and webdav_saved >= 0
+    assert not dialog.provider.itemIcon(webdav_kind).isNull()
+    assert not dialog.saved.itemIcon(webdav_saved).isNull()
+    dialog.close()
 
 
 def test_place_rebuild_waits_for_active_drag(window):

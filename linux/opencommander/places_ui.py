@@ -25,6 +25,8 @@ def ordered_places(rows, order):
 
 
 def provider_icon(kind):
+    if kind == 'webdav':
+        return QApplication.style().standardIcon(QStyle.SP_DriveNetIcon)
     # Bundled vector artwork works without a desktop icon theme or network access.
     kind = {'ftps': 'ftp'}.get(kind, kind)
     if kind not in {'onedrive', 'drive', 'dropbox', 'iclouddrive', 'pcloud', 'ftp', 'sftp'}:
