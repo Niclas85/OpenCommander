@@ -6068,6 +6068,23 @@ def test_small_window_keeps_file_rows_scrollable_with_transfers_and_history(tmp_
         window.close()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows has a scrollable toolbar')
+@pytest.mark.parametrize('language', ['de', 'en'])
+def test_windows_compact_toolbar_scrolls_to_its_last_action(window, app, language):
+    window.change_language(language)
+    window.resize(640, 500)
+    scroll = window.toolbar_scroll
+    bar = scroll.horizontalScrollBar()
+    hidden = window.toolbar.widgetForAction(window.actions['hidden'])
+
+    wait(app, lambda: bar.isVisible() and bar.maximum() > 0)
+    assert hidden.isVisible() and window.tools_button.isVisible()
+    assert not scroll.viewport().rect().contains(hidden.mapTo(scroll.viewport(), hidden.rect().center()))
+
+    bar.setValue(bar.maximum())
+    assert scroll.viewport().rect().contains(hidden.mapTo(scroll.viewport(), hidden.rect().center()))
+
+
 def test_terminal_cloud_auth_error_does_not_save_or_mount(window, app, monkeypatch):
     from opencommander import online_ui
     window.online_locations()

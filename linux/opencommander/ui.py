@@ -1709,6 +1709,8 @@ class MainWindow(QMainWindow):
         self.toolbar.addAction(self.actions['hidden'])
         self.toolbar.widgetForAction(self.actions['hidden']).setFocusPolicy(Qt.StrongFocus)
         if os.name == 'nt':
+            # Keep actions in the scroll area instead of Qt's toolbar overflow menu.
+            self.toolbar.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
             self.toolbar_scroll = QScrollArea()
             self.toolbar_scroll.setObjectName('toolbarScroll')
             self.toolbar_scroll.setWidgetResizable(True)
