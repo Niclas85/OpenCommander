@@ -1,0 +1,340 @@
+{
+  "case": "708-ONEDRIVE-SESSION",
+  "package": "Windows v81 / 9f44394",
+  "manifest_sha256": "e82668e1a3954397ba149f551336d39b513d6282a25d58be638ffa0d70fe541b",
+  "exe_sha256": "fbf9110895ccf90a7a1c66f86dede5260d73c64c161939ab43b17a741fc8ce64",
+  "helper_sha256": "6a076886b9e727fbc7a1d5b9648a6e0e18c39396b97073873e2984ecfebe94eb",
+  "transport": "synthetic Graph and OAuth endpoints on loopback served bundled rclone",
+  "recoverable_error_http_status": 503,
+  "revoked_error": "simulated HTTP 400 invalid_grant",
+  "initial_ui": [
+    {
+      "Name": "QA saved session.txt",
+      "Type": "ControlType.DataItem",
+      "Value": "",
+      "Enabled": true,
+      "Left": 219.0,
+      "Top": 387.0,
+      "Width": 198.0,
+      "Height": 52.0,
+      "Text": null
+    }
+  ],
+  "transient_retry": [
+    {
+      "Name": "Erneut laden / Retry",
+      "Type": "ControlType.Button",
+      "Value": "",
+      "Enabled": true,
+      "Left": 219.0,
+      "Top": 382.0,
+      "Width": 468.0,
+      "Height": 30.0,
+      "Text": null
+    }
+  ],
+  "synthetic_control_rclone_diagnostic": "{\"time\":\"2026-12-15T16:38:41.8374142+01:00\",\"level\":\"error\",\"msg\":\"error listing: couldn't list files: serviceUnavailable: synthetic transient Graph error\",\"object\":\"\",\"objectType\":\"string\",\"source\":\"walk/walk.go:175\"}\n{\"time\":\"2026-12-15T16:38:41.8379347+01:00\",\"level\":\"notice\",\"msg\":\"Failed to lsjson with 2 errors: last error was: error in ListJSON: couldn't list files: serviceUnavailable: synthetic transient Graph error\",\"source\":\"cmd/cmd.go:336\"}\n",
+  "recovery_trigger": "automatic refresh",
+  "transient_message": [
+    {
+      "Name": "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+      "Type": "ControlType.Text",
+      "Value": null,
+      "Enabled": true,
+      "Left": 219.0,
+      "Top": 353.0,
+      "Width": 468.0,
+      "Height": 26.0,
+      "Text": null
+    }
+  ],
+  "recovered_ui": [
+    {
+      "Name": "QA saved session.txt",
+      "Type": "ControlType.DataItem",
+      "Value": "",
+      "Enabled": true,
+      "Left": 219.0,
+      "Top": 387.0,
+      "Width": 198.0,
+      "Height": 52.0,
+      "Text": null
+    }
+  ],
+  "reopened_ui": [
+    {
+      "Name": "QA saved session.txt",
+      "Type": "ControlType.DataItem",
+      "Value": "",
+      "Enabled": true,
+      "Left": 219.0,
+      "Top": 387.0,
+      "Width": 198.0,
+      "Height": 52.0,
+      "Text": null
+    }
+  ],
+  "revoked_repair": [
+    {
+      "Name": "Repair connection …",
+      "Type": "ControlType.Button",
+      "Value": "",
+      "Enabled": true,
+      "Left": 219.0,
+      "Top": 369.0,
+      "Width": 468.0,
+      "Height": 30.0,
+      "Text": null
+    }
+  ],
+  "revoked_message": [
+    {
+      "Name": "The cloud session expired or is invalid. Sign in again in Settings → Online locations.",
+      "Type": "ControlType.Text",
+      "Value": null,
+      "Enabled": true,
+      "Left": 219.0,
+      "Top": 353.0,
+      "Width": 468.0,
+      "Height": 13.0,
+      "Text": null
+    },
+    {
+      "Name": "Sign in again to OneDrive Session QA",
+      "Type": "ControlType.Text",
+      "Value": null,
+      "Enabled": true,
+      "Left": 18.0,
+      "Top": 932.0,
+      "Width": 1353.0,
+      "Height": 13.0,
+      "Text": null
+    }
+  ],
+  "request_events": [
+    {
+      "phase": "healthy",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "healthy",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "healthy",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "healthy",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "healthy",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    },
+    {
+      "phase": "temporary",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "temporary",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    },
+    {
+      "phase": "temporary",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "temporary",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    },
+    {
+      "phase": "temporary",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "temporary",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    },
+    {
+      "phase": "temporary",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "temporary",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    },
+    {
+      "phase": "recovered",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "recovered",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    },
+    {
+      "phase": "reopened",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "reopened",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    },
+    {
+      "phase": "rotate",
+      "method": "POST",
+      "kind": "refresh",
+      "fixture": true
+    },
+    {
+      "phase": "rotate",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "rotate",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "rotate",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "rotate",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    },
+    {
+      "phase": "rotated-reopened",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "rotated-reopened",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    },
+    {
+      "phase": "revoked",
+      "method": "POST",
+      "kind": "refresh",
+      "fixture": true
+    },
+    {
+      "phase": "revoked",
+      "method": "POST",
+      "kind": "refresh",
+      "fixture": true
+    },
+    {
+      "phase": "revoked",
+      "method": "POST",
+      "kind": "refresh",
+      "fixture": true
+    },
+    {
+      "phase": "revoked",
+      "method": "POST",
+      "kind": "refresh",
+      "fixture": true
+    }
+  ],
+  "saved_identity_unchanged": true,
+  "rotation_kept_same_account": true,
+  "first_binding_changed_on_rotation": true,
+  "rotated_ui": [
+    {
+      "Name": "QA saved session.txt",
+      "Type": "ControlType.DataItem",
+      "Value": "",
+      "Enabled": true,
+      "Left": 219.0,
+      "Top": 387.0,
+      "Width": 198.0,
+      "Height": 52.0,
+      "Text": null
+    }
+  ],
+  "reopened_after_rotation_ui": [
+    {
+      "Name": "QA saved session.txt",
+      "Type": "ControlType.DataItem",
+      "Value": "",
+      "Enabled": true,
+      "Left": 219.0,
+      "Top": 387.0,
+      "Width": 198.0,
+      "Height": 52.0,
+      "Text": null
+    }
+  ],
+  "revoked_refresh_requests": 4,
+  "local_control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+  "desktop_switched": false,
+  "all_owned_app_processes_closed": true,
+  "scope": "Unmodified portable app and bundled cloud helper against a localhost Graph/OAuth fixture. Synthetic access and refresh credentials only. The fixture uses only loopback endpoints and directs other proxy-aware HTTP(S) requests to an unused loopback port. No real provider account, live token revocation, or browser authorization.",
+  "prior_repetition": {
+    "same_identity": true,
+    "same_rotation": true,
+    "all_owned_app_processes_closed": true,
+    "driver_note": "The native proof was complete. The enclosing launcher failed while printing the UTF-8 log through a Windows code-page console. The same checks were repeated with UTF-8 output."
+  },
+  "fixture_request_summary": {
+    "healthy:GET:children": 1,
+    "healthy:GET:metadata": 4,
+    "recovered:GET:children": 1,
+    "recovered:GET:metadata": 1,
+    "reopened:GET:children": 1,
+    "reopened:GET:metadata": 1,
+    "revoked:POST:refresh": 4,
+    "rotate:GET:children": 1,
+    "rotate:GET:metadata": 3,
+    "rotate:POST:refresh": 1,
+    "rotated-reopened:GET:children": 1,
+    "rotated-reopened:GET:metadata": 1,
+    "temporary:GET:children": 4,
+    "temporary:GET:metadata": 4
+  }
+}
