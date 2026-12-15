@@ -60,16 +60,23 @@ def main():
     app.setOrganizationName('OpenCommander')
     app.setStyle('Fusion')
     lock = QLockFile(str(state / 'session.lock'))
-    while not lock.tryLock(0):
-        if forward(socket_name(state), args.left):
-            return 0
-        if lock.error() == QLockFile.LockError.LockFailedError:
-            print('OpenCommander is already using this profile. Please close the older version and restart.', file=sys.stderr)
-            return 1
+    while True:
         try:
             profile_full = shutil.disk_usage(state).free == 0
         except OSError:
             profile_full = False
+        # Qt can leave an empty lock open when it cannot write the owner data.
+        if not profile_full and lock.tryLock(0):
+            break
+        if forward(socket_name(state), args.left):
+            return 0
+        if profile_full:
+            profile_in_use = lock.getLockInfo()[0]
+        else:
+            profile_in_use = lock.error() == QLockFile.LockError.LockFailedError
+        if profile_in_use:
+            print('OpenCommander is already using this profile. Please close the older version and restart.', file=sys.stderr)
+            return 1
         settings = QSettings(str(state / 'settings.ini'), QSettings.IniFormat)
         default_language = 'de' if QLocale.system().name().startswith('de') else 'en'
         de = settings.value('language', default_language) == 'de'

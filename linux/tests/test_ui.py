@@ -6929,8 +6929,16 @@ def test_startup_distinguishes_profile_lock_errors(app, tmp_path, monkeypatch, c
 
     errors = main.QLockFile.LockError
     (tmp_path / 'settings.ini').write_text('[General]'+chr(10)+'language=en', encoding='ascii')
-    lock = SimpleNamespace(tryLock=lambda _: False, error=lambda: getattr(errors, error_name))
-    create_lock = lambda _: lock
+    def try_lock(delay):
+        assert free_bytes, 'Do not create a Qt lock file on a full volume'
+        return False
+
+    lock = SimpleNamespace(tryLock=try_lock, error=lambda: getattr(errors, error_name),
+                           getLockInfo=lambda: (error_name == 'LockFailedError', 0, '', ''))
+
+    def create_lock(path):
+        return lock
+
     create_lock.LockError = errors
     monkeypatch.setattr(main, 'QLockFile', create_lock)
     monkeypatch.setattr(main, 'forward', lambda *_: False)
