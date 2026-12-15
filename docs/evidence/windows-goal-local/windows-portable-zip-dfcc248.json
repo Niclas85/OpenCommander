@@ -1,0 +1,46 @@
+{
+  "packaging": {
+    "product_commit": "dfcc248",
+    "windows_version": "0.3.25rc13 x64",
+    "files_verified": 749,
+    "compressed_bytes": 123873203,
+    "unpacked_bytes": 311776262,
+    "archive_sha256": "6db0ac2d50644bcc124d53c18fa471d609f9bf73cd32acac53c7cf18d9e6cb2e",
+    "exe_sha256": "39fb41559b9e03cec7ac0fdbe5271e1eac2fd228d4733e2b53695c0c2c663fb6",
+    "verified_against": "existing directly tested unpacked GUI + earlier checked package",
+    "changed_package_files": [
+      "OpenCommander.exe",
+      "helpers/OpenCommanderHelper.exe",
+      "source/linux/opencommander/history_ui.py",
+      "source/linux/opencommander/operations.py",
+      "source/linux/opencommander/resumable_copy.py",
+      "source/linux/opencommander/windows_mounts.py"
+    ]
+  },
+  "launch_test": {
+    "product_commit": "dfcc248",
+    "archive_sha256": "6db0ac2d50644bcc124d53c18fa471d609f9bf73cd32acac53c7cf18d9e6cb2e",
+    "verified_exe_sha256": "39fb41559b9e03cec7ac0fdbe5271e1eac2fd228d4733e2b53695c0c2c663fb6",
+    "verified_package_files": 749,
+    "file_layout": {
+      "extracted_from_zip": 6,
+      "linked_from_byte_identical_verified_bundle": 743
+    },
+    "smoke": {
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "smoke_process_exited": true
+  },
+  "zip_path": "build/qa-device05-windows-raw-image-d05a59e/fixed-package-v12/artifacts/OpenCommander-windows-x64.zip",
+  "sha256_path": "build/qa-device05-windows-raw-image-d05a59e/fixed-package-v12/artifacts/SHA256SUMS",
+  "file_manifest_path": "build/qa-device05-windows-raw-image-d05a59e/fixed-package-v12/artifacts/SHA256SUMS-unpacked",
+  "storage": {
+    "deduplicated_inactive_qa_copies": 5,
+    "rclone_exe_sha256_unchanged": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4"
+  }
+}
