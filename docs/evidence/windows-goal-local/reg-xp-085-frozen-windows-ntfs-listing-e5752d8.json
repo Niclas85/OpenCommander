@@ -1,0 +1,35 @@
+{
+  "regression": "REG-XP-085",
+  "package": "OpenCommander Windows 0.3.25rc13 x64 v26",
+  "product_commit": "e5752d8",
+  "exe_sha256": "6e3faaf21dd506644d14bf45c26b7f1bcafb94ea6a360b7c6619ee22b181591b",
+  "packaged_helper_sha256": "f4d564575c2fd40a9344f5f8ce556dcb2a523af93a3e1bd44b3c30d728d3e6b5",
+  "method": "Unmodified frozen Windows bridge action scan. Independent per-path metadata and content reads before and after. Local NTFS fixture, no display session or integration discovery.",
+  "filesystem_driver": "Microsoft Ntfs, running",
+  "regular_files": 200,
+  "directories": 1,
+  "complete_name_path_type_and_size_match": true,
+  "largest_timestamp_difference_ns": "0.0",
+  "independently_read_id_values_unique_and_unchanged": true,
+  "package_scan_includes_file_ids": false,
+  "unchanged_directory_manifest_sha256": "479675e416e9d8bfe7fe7fd2ecb069231ac2db44cc919484df4028d2b4622092",
+  "result": "Passed for the packaged scan metadata subset",
+  "remaining": "Dedicated writable NTFS test medium or image, read-only remount, dual visible views and block-level I/O trace. This test does not establish the number of NTFS block reads.",
+  "complete_local_manifest": "build/qa-xp085-frozen-ntfs-scan-e5752d8/proof.json",
+  "manifest_sample": {
+    "QA-Grüße-日本.txt": {
+      "file_id": 10696049116441380,
+      "directory": false,
+      "bytes": 0,
+      "modified_ns": 315532800000000000,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "QA-Upper.TXT": {
+      "file_id": 8444249302756138,
+      "directory": false,
+      "bytes": 40,
+      "modified_ns": 315532800001000300,
+      "sha256": "8f5971cd2686ba9ab352384544120020f0daf3f270212a5e78c6447899d5baed"
+    }
+  }
+}
