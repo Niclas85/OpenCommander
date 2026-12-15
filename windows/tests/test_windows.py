@@ -1085,12 +1085,23 @@ def test_places_do_not_restore_safely_ejected_drive_from_logical_letters(window,
     assert [button.text() for button in window.place_buttons].count('SanDisk (D:)') == 1
 
 
-def test_fixed_usb_place_opens_the_windows_removal_dialog(window, monkeypatch):
+def test_fixed_usb_place_opens_the_windows_removal_dialog(window, app, monkeypatch):
     import win32api
-    from opencommander import ui
+    from opencommander import integrations, ui
+    from test_ui import wait
 
     system = Path(win32api.GetSystemDirectory())
     launches = []
+    checks = []
+    invoke = integrations.invoke
+
+    def check(action='list', identifier='', cancel=None):
+        if action == 'check-safe-removal':
+            checks.append(identifier)
+            return None
+        return invoke(action, identifier, cancel)
+
+    monkeypatch.setattr(integrations, 'invoke', check)
 
     def launch(program, args):
         launches.append((program, args))
@@ -1107,9 +1118,27 @@ def test_fixed_usb_place_opens_the_windows_removal_dialog(window, monkeypatch):
     assert not hasattr(places['Internal (K:)'], 'disconnect_place')
     elements = places['Elements (D:)']
     assert elements.disconnect_title == 'Open Windows Safely Remove Hardware …'
+    with monkeypatch.context() as reserved:
+        card = SimpleNamespace(state='paused', reserved=[(Path('D:/fixture.txt'), None)])
+        reserved.setitem(window.transfers.cards, 'paused-qa', card)
+        elements.disconnect_place()
+        assert not checks and not launches
+        assert window.status.text() == 'An unfinished transfer uses this drive.'
     elements.disconnect_place()
+    wait(app, lambda: not window.busy)
+    assert len(checks) == 1 and checks[0]['reserved_drives'] == []
     assert launches == [(str(system / 'rundll32.exe'),
                          [str(system / 'shell32.dll') + ',Control_RunDLL', str(system / 'hotplug.dll')])]
+
+
+def test_fixed_usb_safe_removal_precheck_refuses_another_reserved_partition(monkeypatch):
+    import win32file
+
+    monkeypatch.setattr(win32file, 'GetDriveType', lambda root: 3)
+    monkeypatch.setattr(windows_native, 'storage_device_number', lambda root: (7, 2))
+    selection = dict(path='D:\\', kind='USB', reserved_drives=['F:\\'])
+    with pytest.raises(OSError, match='unfinished transfer uses a partition'):
+        windows_native.dispatch('check-safe-removal', selection)
 
 
 @pytest.mark.parametrize('kind', [2, 3])

@@ -957,6 +957,19 @@ def same_removable_media(previous, current, *, require_identity=False):
     return all(key not in current or previous[key] == current[key] for key in keys)
 
 
+def windows_drive_root(path):
+    root = Path(path)
+    if len(root.drive) != 2 or not root.drive[0].isalpha() or root.drive[1] != ':' or root.anchor != str(root):
+        raise ValueError('A Windows drive root is required')
+    return root
+
+
+def verify_removal_target(selected, root):
+    ensure_removable_drive_can_eject(selected, root)
+    if not same_removable_media(selected, drive_location(root), require_identity=True):
+        raise OSError('Datenträger hat sich geändert. Datenträger erneut auswählen. / Drive changed. Select the drive again.')
+
+
 def locations():
     import win32wnet
 
@@ -1154,10 +1167,7 @@ def dispatch(action, identifier):
     if action == 'list':
         return locations()
     if action == 'drive-location':
-        root = Path(identifier)
-        if len(root.drive) != 2 or not root.drive[0].isalpha() or root.drive[1] != ':' or root.anchor != str(root):
-            raise ValueError('A Windows drive root is required')
-        return drive_location(root)
+        return drive_location(windows_drive_root(identifier))
     if action == 'open-with':
         import ctypes
         from ctypes import wintypes
@@ -1201,6 +1211,9 @@ def dispatch(action, identifier):
         import win32wnet
         win32wnet.WNetCancelConnection2(identifier.rstrip('\\') if len(identifier) <= 3 else identifier, 0, False)
         return locations()
+    if action == 'check-safe-removal':
+        verify_removal_target(identifier, windows_drive_root(identifier['path']))
+        return None
     if action == 'eject':
         import pythoncom
         import win32api
@@ -1208,9 +1221,7 @@ def dispatch(action, identifier):
         selected = identifier if isinstance(identifier, dict) else None
         if selected is not None:
             identifier = selected['path']
-            root = Path(identifier)
-            if len(root.drive) != 2 or not root.drive[0].isalpha() or root.drive[1] != ':' or root.anchor != str(root):
-                raise ValueError('A Windows drive root is required')
+            root = windows_drive_root(identifier)
         # Let the shell perform safe removal; never force-dismount a busy volume.
         pythoncom.CoInitialize()
         try:
@@ -1218,9 +1229,7 @@ def dispatch(action, identifier):
             if item is None:
                 raise OSError('Drive unavailable')
             if selected is not None:
-                ensure_removable_drive_can_eject(selected, root)
-                if not same_removable_media(selected, drive_location(root), require_identity=True):
-                    raise OSError('Datenträger hat sich geändert. Datenträger erneut auswählen. / Drive changed. Select the drive again.')
+                verify_removal_target(selected, root)
             item.InvokeVerb('Eject')
             for _ in range(100):
                 try:
@@ -1244,7 +1253,7 @@ def invoke(action='list', identifier='', cancel=None):
     command = helper_command('windows_bridge')
     request = json.dumps(dict(action=action, id=identifier))
     timeout = 15 if action in ('list', 'scan', 'properties', 'directory-size', 'ssh-fingerprints',
-                               'disconnect-network', 'drive-location') else None
+                               'disconnect-network', 'drive-location', 'check-safe-removal') else None
     with ExitStack() as cleanup:
         process = cleanup.enter_context(subprocess.Popen(
             command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,

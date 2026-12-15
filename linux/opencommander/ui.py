@@ -3817,21 +3817,51 @@ class MainWindow(QMainWindow):
             self.activate(active)
         return affected
 
-    def show_windows_safe_removal(self):
+    def windows_eject_reservations(self, root, status):
+        from .provider_mounts import mount_namespace_path
+
+        reserved = {mount_namespace_path(path) for card in self.transfers.cards.values()
+                    if card.state not in ('complete', 'cancelled') for path, _ in card.reserved}
+        if any(path.is_relative_to(root) for path in reserved):
+            status.setText('Ein offener Auftrag verwendet diesen Datenträger.' if self.language == 'de' else
+                           'An unfinished transfer uses this drive.')
+            return None
+        return sorted({path.anchor for path in reserved if len(path.drive) == 2})
+
+    def show_windows_safe_removal(self, location):
         import win32api
+        from .integrations import invoke
+        from .provider_mounts import mount_namespace_path
 
         de = self.language == 'de'
         if self.closing or self.busy:
             self.status.setText('Zuerst laufenden Dateivorgang abschließen.' if de else
                                 'Wait for the current file operation.')
             return
-        directory = Path(win32api.GetSystemDirectory())
-        started, _ = QProcess.startDetached(
-            str(directory / 'rundll32.exe'),
-            [str(directory / 'shell32.dll') + ',Control_RunDLL', str(directory / 'hotplug.dll')])
-        if not started:
-            self.status.setText('Windows-Auswurfdialog konnte nicht geöffnet werden.' if de else
-                                'Could not open Windows Safely Remove Hardware.')
+        reserved = self.windows_eject_reservations(mount_namespace_path(location['path']), self.status)
+        if reserved is None:
+            return
+        request = dict(location, reserved_drives=reserved)
+        task = Task(lambda: invoke('check-safe-removal', request))
+        self.busy = True
+
+        def checked(_, error):
+            self.busy = False
+            if self.closing:
+                return
+            if error:
+                self.status.setText(str(error))
+                return
+            directory = Path(win32api.GetSystemDirectory())
+            started, _ = QProcess.startDetached(
+                str(directory / 'rundll32.exe'),
+                [str(directory / 'shell32.dll') + ',Control_RunDLL', str(directory / 'hotplug.dll')])
+            if not started:
+                self.status.setText('Windows-Auswurfdialog konnte nicht geöffnet werden.' if de else
+                                    'Could not open Windows Safely Remove Hardware.')
+
+        task.signals.result.connect(checked, Qt.QueuedConnection)
+        self.start_background(task)
 
     def disconnect_windows_place(self, location, dialog=None):
         from .integrations import invoke
@@ -3861,13 +3891,9 @@ class MainWindow(QMainWindow):
 
         root = mount_namespace_path(location['path'])
         if eject:
-            reserved = {mount_namespace_path(path) for card in self.transfers.cards.values()
-                        if card.state not in ('complete', 'cancelled') for path, _ in card.reserved}
-            if any(path.is_relative_to(root) for path in reserved):
-                status.setText('Ein offener Auftrag verwendet diesen Datenträger.' if de else
-                               'An unfinished transfer uses this drive.')
+            reserved_drives = self.windows_eject_reservations(root, status)
+            if reserved_drives is None:
                 return
-            reserved_drives = sorted({path.anchor for path in reserved if len(path.drive) == 2})
         released = {}
         for pane in self.panes:
             if mount_namespace_path(pane.directory).is_relative_to(root):
@@ -4046,7 +4072,7 @@ class MainWindow(QMainWindow):
                 elif device.get('kind') == 'USB':
                     button.disconnect_title = ('Windows-Auswurfdialog öffnen …' if self.language == 'de' else
                                                'Open Windows Safely Remove Hardware …')
-                    button.disconnect_place = self.show_windows_safe_removal
+                    button.disconnect_place = lambda device=dict(device): self.show_windows_safe_removal(device)
             if icon_profile:
                 button.setIcon(provider_icon(icon_profile.get('kind')))
             elif sync_kind:
