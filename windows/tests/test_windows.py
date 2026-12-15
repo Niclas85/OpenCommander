@@ -2099,6 +2099,36 @@ def test_generic_move_undo_requires_original_directory_after_checkpoint(tmp_path
     assert not reopened.history
 
 
+@pytest.mark.parametrize('additional_entry', [False, True])
+def test_ntfs_replacement_undo_removes_only_empty_transfer_stage(tmp_path, additional_entry):
+    source_dir, target_dir, state = (tmp_path / name for name in ('source', 'target', 'state'))
+    source_dir.mkdir()
+    target_dir.mkdir()
+    source, target = source_dir / 'file.txt', target_dir / 'file.txt'
+    source.write_bytes(b'new bytes')
+    target.write_bytes(b'old bytes')
+    original_id = target.stat().st_ino
+    engine = FileEngine(state)
+    engine.transfer([source], target_dir, conflict='replace')
+    operation = engine.history[0]
+    backup = Path(operation['records'][0]['backup'])
+    stage = backup.parent
+    control = stage / 'control.txt'
+    if additional_entry:
+        control.write_bytes(b'independent entry')
+
+    reopened = FileEngine(state)
+    reopened.undo(operation['id'])
+
+    assert target.read_bytes() == b'old bytes' and target.stat().st_ino == original_id
+    assert not backup.exists() and not reopened.history
+    if additional_entry:
+        assert list(stage.iterdir()) == [control]
+        assert control.read_bytes() == b'independent entry'
+    else:
+        assert not stage.exists()
+
+
 def test_replacement_undo_resume_preserves_a_byte_identical_foreign_target(tmp_path):
     source_dir, target_dir, state = (tmp_path / name for name in ('source','target','state'))
     source_dir.mkdir()

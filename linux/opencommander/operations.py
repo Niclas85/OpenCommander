@@ -1947,9 +1947,13 @@ class FileEngine:
         expected = {field: record.get('backup_' + field, observed[field]) for field in ('digest', 'identity')}
         if observed != expected:
             raise changed_backup()
+        stage = backup.parent
+        cleanup_stage = bool(backup.name == 'previous' and native_path(stage.parent) == native_path(target.parent)
+                             and re.fullmatch(r'\.OpenCommanderTransfer-[0-9a-f]{32}', stage.name))
         with ExitStack() as guards:
             try:
-                proof, restore = guards.enter_context(locked_undo_backup(backup, self.check_cancel))
+                proof, restore = guards.enter_context(locked_undo_backup(
+                    backup, self.check_cancel, cleanup_stage=cleanup_stage))
             except OSError as error:
                 raise changed_backup() from error
             if proof != expected:

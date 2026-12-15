@@ -635,7 +635,7 @@ def uncached_digest(path, initial, check, *, provider_identity=False, progress=N
 
 
 @contextmanager
-def locked_undo_backup(path, check=None):
+def locked_undo_backup(path, check=None, *, cleanup_stage=False):
     """Hash and publish the same NTFS file while denying other writes and renames."""
     from ctypes import wintypes
     from hashlib import sha256
@@ -673,16 +673,41 @@ def locked_undo_backup(path, check=None):
                 digest.update(data)
 
         def restore(target):
+            # Pin the private directory before moving its last file out. The
+            # handle prevents a rename while cleanup still refers to the directory.
+            stage_handle = None
+            if cleanup_stage:
+                import ntsecuritycon
+                try:
+                    stage = win32file.CreateFile(
+                        str(native_path(path.parent)), win32con.DELETE | ntsecuritycon.FILE_READ_ATTRIBUTES,
+                        win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE,
+                        None, win32con.OPEN_EXISTING,
+                        win32con.FILE_FLAG_BACKUP_SEMANTICS | 0x00200000, None,
+                    )
+                    cleanup.callback(stage.Close)
+                    attributes = _file_information(stage).attributes
+                except (OSError, pywintypes.error):
+                    pass  # Restoring the original does not require cleanup access.
+                else:
+                    if (attributes & win32con.FILE_ATTRIBUTE_DIRECTORY
+                            and not attributes & win32con.FILE_ATTRIBUTE_REPARSE_POINT):
+                        stage_handle = stage
+
             name = str(native_path(target)).encode('utf-16-le')
             buffer = ctypes.create_string_buffer(RenameInfo.name.offset + len(name) + 2)
             info = RenameInfo.from_buffer(buffer)
             info.name_length = len(name)
             ctypes.memmove(ctypes.addressof(buffer) + RenameInfo.name.offset, name, len(name))
-            rename = ctypes.WinDLL('kernel32', use_last_error=True).SetFileInformationByHandle
-            rename.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
-            rename.restype = wintypes.BOOL
-            if not rename(int(handle), 3, buffer, len(buffer)):  # FileRenameInfo, without replacement
+            set_info = ctypes.WinDLL('kernel32', use_last_error=True).SetFileInformationByHandle
+            set_info.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+            set_info.restype = wintypes.BOOL
+            if not set_info(int(handle), 3, buffer, len(buffer)):  # FileRenameInfo, without replacement
                 raise ctypes.WinError(ctypes.get_last_error())
+            if stage_handle is not None:
+                # NTFS refuses deletion if the directory contains anything else.
+                disposition = wintypes.DWORD(1)  # FILE_DISPOSITION_DELETE
+                set_info(int(stage_handle), 21, ctypes.byref(disposition), ctypes.sizeof(disposition))
 
         yield backup_proof(), restore
 
