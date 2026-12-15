@@ -1980,8 +1980,11 @@ def test_context_properties_uses_clicked_file_and_fresh_metadata(window, app, mo
         worker_refs.extend((ref(task), ref(task.signals)))
         start_background(task)
 
-    monkeypatch.setattr(window, 'start_background', track_worker)
-    window.info()
+    # Only observe work started by opening the dialog. Event processing below
+    # can also start a drive scan or a file-pane refresh.
+    with monkeypatch.context() as properties_call:
+        properties_call.setattr(window, 'start_background', track_worker)
+        window.info()
     wait(app, lambda: '12,345 Bytes' in window.properties_dialog.details.toPlainText())
     assert clicked.name in window.properties_dialog.details.toPlainText()
     window.properties_dialog.close()
