@@ -316,7 +316,7 @@ class FileTable(QTableView):
         self.drag_position = event.globalPosition().toPoint()
         super().mouseMoveEvent(event)
 
-    def export_drag(self, paths, preview, cursor, blocked_cursor, move, *, reenter=None):
+    def export_drag(self, paths, preview, cursor, blocked_cursor, move, *, reenter=None, explorer_may_trim=False):
         mime = QMimeData()
         mime.setUrls([QUrl.fromLocalFile(str(path)) for path in paths])
         drag = QDrag(self)
@@ -330,7 +330,11 @@ class FileTable(QTableView):
         main = self.pane.main
         main.native_file_drag = state
         handoff_message = main.tr_key('windows_drag_handoff') if os.name == 'nt' else None
+        name_warning = main.tr_key('windows_archive_drag_name_warning') if handoff_message and explorer_may_trim else ''
+        if name_warning:
+            handoff_message = name_warning
         previous_status = main.status.text()
+        result = Qt.IgnoreAction
         if handoff_message:
             main.status.setText(handoff_message)
             main.status.repaint()
@@ -339,7 +343,8 @@ class FileTable(QTableView):
         finally:
             main.native_file_drag = None
             if handoff_message and main.status.text() == handoff_message:
-                main.status.setText(previous_status)
+                accepted_elsewhere = result == Qt.CopyAction and state['directory'] is None
+                main.status.setText(name_warning if accepted_elsewhere and name_warning else previous_status)
             drag.deleteLater()
         if result == Qt.CopyAction and state['directory'] is not None:
             if reenter:

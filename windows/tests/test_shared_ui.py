@@ -315,8 +315,8 @@ def test_windows_archive_drop_remains_readable_by_late_shell_copy(window, app, m
     pane, archive, name = archive_drag_fixture(window, app)
     offered = []
 
-    def accept(paths, preview, cursor, blocked_cursor, move, *, reenter):
-        assert not move
+    def accept(paths, preview, cursor, blocked_cursor, move, *, reenter, explorer_may_trim):
+        assert not move and explorer_may_trim
         offered.extend(paths)
         return True
 
@@ -738,3 +738,52 @@ def test_private_trash_persists_only_confirmed_write_protection(window, app, mon
     assert restored.state == 'cancelled'
     assert not window.engine.transfers.blocked_private_trash()
     assert source.read_bytes() == original and window.engine.history == initial_history
+
+
+@pytest.mark.parametrize(('language', 'outcome'), [
+    ('de', 'external'),
+    ('en', 'external'),
+    ('en', 'cancel'),
+    ('en', 'internal'),
+    ('de', 'ordinary'),
+])
+def test_archive_drag_warns_of_explorer_name_normalization(window, app, monkeypatch, language, outcome):
+    from PySide6.QtGui import QDrag
+    from opencommander import ui
+
+    window.change_language(language)
+    pane, archive, name = archive_drag_fixture(window, app)
+    if outcome == 'ordinary':
+        index = next(pane.proxy.index(row, 0) for row in range(pane.proxy.rowCount())
+                     if pane.entry_at(pane.proxy.index(row, 0)).name == 'folder.with.dot')
+        pane.table.selectRow(index.row())
+    warning = window.tr_key('windows_archive_drag_name_warning')
+    initial = 'Earlier operation status'
+    window.status.setText(initial)
+    offered = []
+    reentered = []
+    other = window.panes[1].directory
+
+    class RecordingDrag(QDrag):
+        def exec(self, _):
+            offered.extend(Path(url.toLocalFile()) for url in self.mimeData().urls())
+            assert (warning in window.status.text()) == (outcome != 'ordinary')
+            if outcome == 'internal':
+                window.native_file_drag['directory'] = other
+            return Qt.IgnoreAction if outcome == 'cancel' else Qt.CopyAction
+
+    def receive(_archive, _entries, _prefix, directory):
+        reentered.append(directory)
+
+    monkeypatch.setattr(ui, 'QDrag', RecordingDrag)
+    monkeypatch.setattr(window, 'drop_archive', receive)
+    pane.table.startDrag(Qt.CopyAction)
+    pane.table.file_drag.export_native()
+
+    assert window.native_file_drag is None and offered
+    assert window.status.text() == (warning if outcome == 'external' else initial)
+    assert reentered == ([other] if outcome == 'internal' else [])
+    if outcome == 'external':
+        assert (offered[0].parent / name).read_text() == 'member bytes'
+    elif outcome in ('internal', 'cancel'):
+        assert not any(path.exists() for path in offered)
