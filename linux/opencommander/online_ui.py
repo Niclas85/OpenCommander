@@ -666,6 +666,8 @@ class OnlineDialog(QDialog):
         self.answer.hide()
         layout = outer  # Keep login/progress/cancel reachable while reading long instructions.
         self.auth_field_label = QLabel()
+        self.auth_field_label.setWordWrap(True)
+        self.auth_field_label.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Minimum)
         self.auth_field_label.setTextFormat(Qt.PlainText)
         self.auth_field_label.hide()
         layout.addWidget(self.auth_field_label)
@@ -1568,9 +1570,9 @@ class OnlineDialog(QDialog):
                   'config_2fa_phone': ('Telefonnummer für den SMS-Code', 'Phone number for SMS code')}
         label = labels.get(self.auth_option_name) if self.profile['kind'] == 'iclouddrive' else None
         self.auth_field_label.setVisible(label is not None)
-        if label:
-            self.auth_field_label.setText(label[0 if self.de else 1])
-            self.answer.setAccessibleName(self.auth_field_label.text())
+        field_name = label[0 if self.de else 1] if label else ''
+        self.auth_field_label.setText(field_name)
+        self.answer.setAccessibleName(field_name)
         self.help.setText(option.get('Help', option.get('Name', '')))
         if self.de and self.profile['kind'] == 'iclouddrive':
             prompts = {'apple_id': 'Apple-ID (E-Mail-Adresse)',
@@ -1643,10 +1645,13 @@ class OnlineDialog(QDialog):
             self.answer.lineEdit().setPlaceholderText(('Leer lassen: gespeichertes Passwort behalten' if self.de else 'Leave empty to keep the saved password') if self.password_default else '')
         self.next_button.setText(('Verbinden und öffnen' if self.de else 'Connect and open') if is_drive else ('Weiter' if self.de else 'Next'))
         if self.profile['kind'] == 'drive' and self.auth_option_name == 'config_shared_client_id':
-            self.help.setText('Vor dem Öffnen des Browsers den Anmeldeweg wählen. Google stellt die gemeinsame rclone-Anwendung im Jahr 2026 ein. '
+            self.help.clear()
+            self.auth_field_label.setText('Vor dem Öffnen des Browsers den Anmeldeweg wählen. Google stellt die gemeinsame rclone-Anwendung im Jahr 2026 ein. '
                               'Mit ihr lässt sich die Browser-Anmeldung noch versuchen; für dauerhaften Zugriff eine eigene Google-Anwendung einrichten.' if self.de else
                               'Choose a sign-in method before the browser opens. Google is retiring rclone’s shared application during 2026. '
                               'You can try browser sign-in with it, or set up your own Google application for continued access.')
+            self.auth_field_label.show()
+            self.answer.setAccessibleName('Google-Anmeldeweg' if self.de else 'Google sign-in method')
             self.answer.clear()
             self.answer.setEditable(False)
             self.answer.addItem('Eigene Google-Anwendung einrichten' if self.de else 'Set up my own Google application', 'false')

@@ -2592,6 +2592,7 @@ def test_google_shared_choice_routes_to_visible_setup_without_empty_answer_loop(
     dialog.answer.setCurrentIndex(dialog.answer.findData('false'))
     dialog.next()
     assert dialog.state == '' and dialog.google_custom.isChecked()
+    assert not dialog.auth_field_label.isVisible()
     assert dialog.google_client_id.isVisible() and dialog.google_client_secret.isVisible()
     dialog.next()
     assert not calls and 'Client-ID' in dialog.status.text()
@@ -2599,6 +2600,8 @@ def test_google_shared_choice_routes_to_visible_setup_without_empty_answer_loop(
 
 
 def test_google_shared_browser_is_preselected_but_waits_for_confirmation(window, monkeypatch):
+    from PySide6.QtWidgets import QApplication
+
     window.online_locations(); dialog=window.online_dialog
     dialog.provider.setCurrentIndex(dialog.provider.findData('drive'))
     dialog.profile=dict(id='oc_fixture',kind='drive',name='Fixture');dialog.cloud_auth=True
@@ -2606,6 +2609,13 @@ def test_google_shared_browser_is_preselected_but_waits_for_confirmation(window,
     calls = []
     monkeypatch.setattr(dialog, 'continue_auth', calls.append)
     assert dialog.answer.currentData() == 'true' and not calls
+    dialog.resize(690, 460)
+    dialog.show()
+    QApplication.processEvents()
+    help_label = dialog.auth_field_label
+    assert help_label.isVisible() and 'rclone' in help_label.text()
+    assert help_label.visibleRegion().boundingRect().height() >= help_label.heightForWidth(help_label.width())
+    assert help_label.geometry().bottom() < dialog.answer.geometry().top()
     dialog.next()
     assert calls == ['true']
     dialog.close()
