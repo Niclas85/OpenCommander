@@ -1,0 +1,527 @@
+{
+  "case": "708-ONEDRIVE-SESSION",
+  "scope": "Unmodified portable Windows executables and their bundled rclone against an isolated loopback fixture. Synthetic profile, no external account sign-in or revocation.",
+  "expected": "Temporary listing failure remains retryable and preserves the saved session. An invalid refresh credential requests sign-in.",
+  "results": [
+    {
+      "case": "708-ONEDRIVE-SESSION",
+      "package": "Windows v57 b0c39f7",
+      "zip_sha256": "471e8da9cc9123ed0373008a9c29ccd408059d91957b3624910e8544517666b2",
+      "exe_sha256": "82be9a19ca8497f785e21742661885aa46baca9e021552bb8159a9f33d0261b0",
+      "helper_sha256": "5c791bf1976db4ba91fb575f3ce87ba4c2cf4b66fe7ed4e019695864a7dbd43d",
+      "transport": "synthetic Graph and OAuth endpoints on loopback served bundled rclone",
+      "recoverable_error_http_status": 503,
+      "revoked_error": "simulated HTTP 400 invalid_grant",
+      "initial_ui": [
+        {
+          "Name": "QA saved session.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 387.0,
+          "Width": 203.0,
+          "Height": 52.0,
+          "Text": null
+        }
+      ],
+      "transient_retry": [
+        {
+          "Name": "Erneut laden / Retry",
+          "Type": "ControlType.Button",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 369.0,
+          "Width": 473.0,
+          "Height": 30.0,
+          "Text": null
+        }
+      ],
+      "synthetic_control_rclone_diagnostic": "{\"time\":\"2026-12-15T11:12:35.9924629+01:00\",\"level\":\"error\",\"msg\":\"error listing: couldn't list files: serviceUnavailable: synthetic transient Graph error\",\"object\":\"\",\"objectType\":\"string\",\"source\":\"walk/walk.go:175\"}\n{\"time\":\"2026-12-15T11:12:35.9924629+01:00\",\"level\":\"notice\",\"msg\":\"Failed to lsjson with 2 errors: last error was: error in ListJSON: couldn't list files: serviceUnavailable: synthetic transient Graph error\",\"source\":\"cmd/cmd.go:336\"}\n",
+      "transient_message": [
+        {
+          "Name": "Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 353.0,
+          "Width": 473.0,
+          "Height": 13.0,
+          "Text": null
+        }
+      ],
+      "recovered_ui": [
+        {
+          "Name": "QA saved session.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 387.0,
+          "Width": 203.0,
+          "Height": 52.0,
+          "Text": null
+        }
+      ],
+      "reopened_ui": [
+        {
+          "Name": "QA saved session.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 387.0,
+          "Width": 203.0,
+          "Height": 52.0,
+          "Text": null
+        }
+      ],
+      "revoked_repair": [
+        {
+          "Name": "Repair connection …",
+          "Type": "ControlType.Button",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 369.0,
+          "Width": 473.0,
+          "Height": 30.0,
+          "Text": null
+        }
+      ],
+      "revoked_message": [
+        {
+          "Name": "The cloud session expired or is invalid. Sign in again in Settings → Online locations.",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 353.0,
+          "Width": 473.0,
+          "Height": 13.0,
+          "Text": null
+        },
+        {
+          "Name": "Sign in again to OneDrive Session QA",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true,
+          "Left": 18.0,
+          "Top": 932.0,
+          "Width": 1353.0,
+          "Height": 13.0,
+          "Text": null
+        }
+      ],
+      "request_events": [
+        {
+          "phase": "healthy",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "healthy",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "healthy",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "healthy",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "healthy",
+          "method": "GET",
+          "kind": "children",
+          "fixture": true
+        },
+        {
+          "phase": "temporary",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "temporary",
+          "method": "GET",
+          "kind": "children",
+          "fixture": true
+        },
+        {
+          "phase": "temporary",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "temporary",
+          "method": "GET",
+          "kind": "children",
+          "fixture": true
+        },
+        {
+          "phase": "temporary",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "temporary",
+          "method": "GET",
+          "kind": "children",
+          "fixture": true
+        },
+        {
+          "phase": "recovered",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "recovered",
+          "method": "GET",
+          "kind": "children",
+          "fixture": true
+        },
+        {
+          "phase": "reopened",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "reopened",
+          "method": "GET",
+          "kind": "children",
+          "fixture": true
+        },
+        {
+          "phase": "revoked",
+          "method": "POST",
+          "kind": "refresh",
+          "fixture": true
+        },
+        {
+          "phase": "revoked",
+          "method": "POST",
+          "kind": "refresh",
+          "fixture": true
+        },
+        {
+          "phase": "revoked",
+          "method": "POST",
+          "kind": "refresh",
+          "fixture": true
+        },
+        {
+          "phase": "revoked",
+          "method": "POST",
+          "kind": "refresh",
+          "fixture": true
+        }
+      ],
+      "saved_binding_unchanged": true,
+      "local_control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+      "desktop_switched": false,
+      "all_owned_app_processes_closed": true
+    },
+    {
+      "case": "708-ONEDRIVE-SESSION",
+      "package": "Windows v58 2e68511",
+      "zip_sha256": "d36fcb438e711dda844afa8e212911b634281f422b94f0b11a8f678d439963ca",
+      "exe_sha256": "3ccf71a14dc9674bab5694f4949fe2f450aa3f588e5227a18af2188ae214351c",
+      "helper_sha256": "0d501c38075820905460b17ee399d8f13b5c0ceb1e8ef733edce1cd22352d7cd",
+      "transport": "synthetic Graph and OAuth endpoints on loopback served bundled rclone",
+      "recoverable_error_http_status": 503,
+      "revoked_error": "simulated HTTP 400 invalid_grant",
+      "initial_ui": [
+        {
+          "Name": "QA saved session.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 387.0,
+          "Width": 203.0,
+          "Height": 52.0,
+          "Text": null
+        }
+      ],
+      "transient_retry": [
+        {
+          "Name": "Erneut laden / Retry",
+          "Type": "ControlType.Button",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 382.0,
+          "Width": 473.0,
+          "Height": 30.0,
+          "Text": null
+        }
+      ],
+      "synthetic_control_rclone_diagnostic": "{\"time\":\"2026-12-15T11:14:46.0310249+01:00\",\"level\":\"error\",\"msg\":\"error listing: couldn't list files: serviceUnavailable: synthetic transient Graph error\",\"object\":\"\",\"objectType\":\"string\",\"source\":\"walk/walk.go:175\"}\n{\"time\":\"2026-12-15T11:14:46.0310249+01:00\",\"level\":\"notice\",\"msg\":\"Failed to lsjson with 2 errors: last error was: error in ListJSON: couldn't list files: serviceUnavailable: synthetic transient Graph error\",\"source\":\"cmd/cmd.go:336\"}\n",
+      "recovery_trigger": "automatic refresh",
+      "transient_message": [
+        {
+          "Name": "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 353.0,
+          "Width": 473.0,
+          "Height": 26.0,
+          "Text": null
+        }
+      ],
+      "recovered_ui": [
+        {
+          "Name": "QA saved session.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 387.0,
+          "Width": 203.0,
+          "Height": 52.0,
+          "Text": null
+        }
+      ],
+      "reopened_ui": [
+        {
+          "Name": "QA saved session.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 387.0,
+          "Width": 203.0,
+          "Height": 52.0,
+          "Text": null
+        }
+      ],
+      "revoked_repair": [
+        {
+          "Name": "Repair connection …",
+          "Type": "ControlType.Button",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 369.0,
+          "Width": 473.0,
+          "Height": 30.0,
+          "Text": null
+        }
+      ],
+      "revoked_message": [
+        {
+          "Name": "The cloud session expired or is invalid. Sign in again in Settings → Online locations.",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 353.0,
+          "Width": 473.0,
+          "Height": 13.0,
+          "Text": null
+        },
+        {
+          "Name": "Sign in again to OneDrive Session QA",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true,
+          "Left": 18.0,
+          "Top": 932.0,
+          "Width": 1353.0,
+          "Height": 13.0,
+          "Text": null
+        }
+      ],
+      "request_events": [
+        {
+          "phase": "healthy",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "healthy",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "healthy",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "healthy",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "healthy",
+          "method": "GET",
+          "kind": "children",
+          "fixture": true
+        },
+        {
+          "phase": "temporary",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "temporary",
+          "method": "GET",
+          "kind": "children",
+          "fixture": true
+        },
+        {
+          "phase": "temporary",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "temporary",
+          "method": "GET",
+          "kind": "children",
+          "fixture": true
+        },
+        {
+          "phase": "temporary",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "temporary",
+          "method": "GET",
+          "kind": "children",
+          "fixture": true
+        },
+        {
+          "phase": "temporary",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "temporary",
+          "method": "GET",
+          "kind": "children",
+          "fixture": true
+        },
+        {
+          "phase": "recovered",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "recovered",
+          "method": "GET",
+          "kind": "children",
+          "fixture": true
+        },
+        {
+          "phase": "reopened",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "reopened",
+          "method": "GET",
+          "kind": "children",
+          "fixture": true
+        },
+        {
+          "phase": "revoked",
+          "method": "POST",
+          "kind": "refresh",
+          "fixture": true
+        },
+        {
+          "phase": "revoked",
+          "method": "POST",
+          "kind": "refresh",
+          "fixture": true
+        },
+        {
+          "phase": "revoked",
+          "method": "POST",
+          "kind": "refresh",
+          "fixture": true
+        },
+        {
+          "phase": "revoked",
+          "method": "POST",
+          "kind": "refresh",
+          "fixture": true
+        }
+      ],
+      "saved_binding_unchanged": true,
+      "local_control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+      "desktop_switched": false,
+      "all_owned_app_processes_closed": true
+    }
+  ],
+  "package_smoke": {
+    "case": "REG-XP-042",
+    "related_windows_cases": [
+      "START-01",
+      "DEVICE-06"
+    ],
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v58",
+    "execution": "Unmodified unpacked Windows OpenCommander.exe, native Windows runtime, Qt offscreen without foreground input. Private application profiles in the active Windows account.",
+    "result": "Windows-Hostvariante bestanden. Der Start im getrennten Windows-Testgast bleibt offen.",
+    "expected": "Kaltstart mit frischem Profil aus dem entpackten Paket. App rendert und beendet sich regulär.",
+    "actual": "Der EXE-Aufruf endete mit Code 0 und gab die Profil-Sperre zurück. Der echte GUI-Kopierpfad, JPEG, Medienabruf und Windows-TLS waren erfolgreich.",
+    "untested": [
+      "separate Windows test account and Windows guest",
+      "shell integration and platform signing"
+    ],
+    "zip_sha256": "d36fcb438e711dda844afa8e212911b634281f422b94f0b11a8f678d439963ca",
+    "exe_sha256": "3ccf71a14dc9674bab5694f4949fe2f450aa3f588e5227a18af2188ae214351c",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 4.235,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "snapshots": [],
+    "untouched_input_sha256": {
+      "QA source.txt": "ac5a0ca3f42d9b71203863d3af3eb681a8ac4d23b761ca46d82fd806fa57338e",
+      "QA target.txt": "2d0d2de509d71e705848c9bcb3d312f0f06af640be88137e0996c9f7ed1864a0"
+    }
+  },
+  "targeted_suite": {
+    "passed": 80,
+    "failed": 0,
+    "junit": "windows-708-onedrive-session-2e68511.xml"
+  },
+  "cleanup": "All app windows closed. Remaining rclone mount processes matched by exact package executable and unique synthetic profile path and stopped. A subsequent process inventory found no remaining processes for the test profiles.",
+  "open": "Live Graph response and cancellation of access on a separate OneDrive test account. No real account or permissions were changed."
+}
