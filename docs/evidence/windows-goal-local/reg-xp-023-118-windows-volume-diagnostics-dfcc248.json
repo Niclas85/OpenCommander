@@ -1,0 +1,89 @@
+{
+  "REG-XP-023": {
+    "case": "REG-XP-023",
+    "product_commit": "dfcc248",
+    "windows_version": "0.3.25rc13 x64",
+    "fixtures": {
+      "OCQA_023A": {
+        "mode": "mount-mixed",
+        "structured_stdout": false,
+        "diagnostic_on_stderr": false,
+        "independent_volume": {
+          "Drive": "D:",
+          "Name": "OCQA_023A",
+          "Serial": "172B70B1",
+          "FileSystem": "CDFS"
+        },
+        "helper": {
+          "filesystem": "CDFS",
+          "readonly": true,
+          "read": true,
+          "write": false
+        },
+        "ui": {
+          "language": "en",
+          "dark": false,
+          "properties": [
+            "Filesystem: CDFS",
+            "Read-only filesystem: Yes"
+          ]
+        },
+        "image_sha256": "775b8f8f68f815bea320854e6a708794d2ca028d73476e7468e1e439a456f5c5",
+        "fixture_sha256": "a4ceb2ee24affcd2011f63f5bda27e2c0b90ea38ebba3b5c638c6722740215d8"
+      },
+      "OCQA_023B": {
+        "mode": "mount-split",
+        "structured_stdout": true,
+        "diagnostic_on_stderr": true,
+        "independent_volume": {
+          "Drive": "D:",
+          "Name": "OCQA_023B",
+          "Serial": "182C70B9",
+          "FileSystem": "CDFS"
+        },
+        "helper": {
+          "filesystem": "CDFS",
+          "readonly": true,
+          "read": true,
+          "write": false
+        },
+        "ui": {
+          "language": "de",
+          "dark": true,
+          "properties": [
+            "Dateisystem: CDFS",
+            "Schreibgeschützt: Ja"
+          ]
+        },
+        "image_sha256": "9cea165bcb824f4ec3aad6abb9bd57820aab30b51988678e1ad83bf768e4b804",
+        "fixture_sha256": "29b51a125343a65921838b60afa2356029760f9d38bdace0395a991970e949a9"
+      }
+    },
+    "test_processes_closed": true,
+    "images_detached": true,
+    "exe_sha256": "39fb41559b9e03cec7ac0fdbe5271e1eac2fd228d4733e2b53695c0c2c663fb6",
+    "helper_sha256": "3424f8a8a81b33c7b9b56f9f2a57af962eb3d5cfead20b658d15b01601c9a60f",
+    "status": "passed",
+    "expected": "Sauberes JSON auf stdout, Diagnose separat. Bei Parserfehler Abbild, Buchstabe und Volume-ID unabhängig prüfen.",
+    "diagnostics": "Intentionally injected by the QA wrapper after a real Mount-DiskImage operation.",
+    "scope": "Two native read-only virtual Windows DVDs; physical read-only NTFS and actual disk-full copy are separate.",
+    "package_archive_sha256": "6db0ac2d50644bcc124d53c18fa471d609f9bf73cd32acac53c7cf18d9e6cb2e"
+  },
+  "REG-XP-118": {
+    "status": "Not applicable to Windows for the macOS NTFS subprocess case",
+    "build": "Windows 0.3.25rc13 x64 / dfcc248",
+    "native_module_verified_in_both_executables": true,
+    "native_calls": [
+      "GetVolumeInformation",
+      "CreateFile"
+    ],
+    "macos_ntfs_tools_in_windows_zip": [],
+    "native_ntfs_control_sha256": "3f9d18d55987ec2511ccbb29e29f27ce03c2bdff789d89b72ba6520007831628",
+    "native_ntfs_properties": {
+      "filesystem": "NTFS",
+      "readonly": false,
+      "read": true,
+      "write": true
+    }
+  }
+}
