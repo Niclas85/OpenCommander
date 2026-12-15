@@ -1,0 +1,24 @@
+{
+  "regression": "REG-THUMB-03",
+  "date": "2026-12-15",
+  "windows_status": "Teilbelegt",
+  "smb_file_symlink_variant": "Blockiert",
+  "package": "OpenCommander Windows 0.3.25rc13 x64 v26",
+  "product_commit": "e5752d8",
+  "archive_sha256": "34fdd897f806e4ff671a346df8992f61459aabaa31997ef0d35ca88f82e32bc8",
+  "archive_crc_files_checked": 749,
+  "exe_sha256": "6e3faaf21dd506644d14bf45c26b7f1bcafb94ea6a360b7c6619ee22b181591b",
+  "extracted_exe_identical_to_archive": true,
+  "observations": {
+    "native_smb_server_share_inventory": "Windows listed only special administrative shares.",
+    "native_smb_client_mappings": "Only the existing productive NAS mapping. It was not accessed.",
+    "symlink_privilege_listed_for_current_user": false,
+    "developer_mode_allowance": "Registry value unset; inspected read-only.",
+    "last_symlink_creation_result": "Previous native Windows test: SMB access denied (WinError 5), local missing privilege (WinError 1314). No creation attempt in this turn because no approved isolated native SMB share was available."
+  },
+  "prior_local_junction_evidence": "reg-thumb-03-native-ntfs-junction-thumbnail-e5752d8.json",
+  "preview_test_executed": false,
+  "missing": "A separately approved native SMB test share containing, or permitting creation of, a real readable synthetic file symlink and a valid control PNG. The historic local junction proof does not entail a visible SMB preview.",
+  "wsl_test_resources_accessed": false,
+  "host_settings_changed": false
+}
