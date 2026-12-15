@@ -6012,8 +6012,10 @@ def test_saved_onedrive_waits_for_shared_fresh_parent_listing(app, tmp_path, mon
             if rate_limited:
                 raise cloud_listing.CloudError('Provider rate limit', True, cooldown=30)
             return [{'Name': 'Nested', 'IsDir': True}]
+        if location == 'oc_saved:Parent/Nested/Child':
+            return [{'Name': 'Deep', 'IsDir': True}]
         assert location == 'oc_saved:Parent/Nested'
-        return [{'Name': 'nested-document.txt', 'IsDir': False}]
+        return [{'Name': 'nested-document.txt', 'IsDir': False}, {'Name': 'Child', 'IsDir': True}]
 
     def mount(*args):
         provider_mounts.register(root)
@@ -6045,19 +6047,30 @@ def test_saved_onedrive_waits_for_shared_fresh_parent_listing(app, tmp_path, mon
         release_parent.set()
         wait(app, lambda: bool(left.model.entries and right.model.entries))
         assert calls == ['oc_saved:Parent', 'oc_saved:Parent/Nested']
-        assert [entry.name for entry in left.model.entries] == ['nested-document.txt']
+        assert {entry.name for entry in left.model.entries} == {'nested-document.txt', 'Child'}
         assert [entry.name for entry in right.model.entries] == ['Nested']
+        assert left.folder_tree_path(left.tree.currentIndex()) == nested
+        assert right.folder_tree_path(right.tree.currentIndex()) == parent
+        child = nested / 'Child'
+        left.tree.expand(left.cloud_tree.folders[child].index())
+        wait(app, lambda: child / 'Deep' in left.cloud_tree.folders)
+        assert left.directory == nested
+        assert calls[-1] == 'oc_saved:Parent/Nested/Child'
         assert settings.value('pane1') == str(nested)
 
         rate_limited = True
         left.navigate(nested, confirm_saved_parent=True)
         right.refresh()
         wait(app, lambda: left.retry_loading.isVisible() and right.retry_loading.isVisible())
-        assert calls == ['oc_saved:Parent', 'oc_saved:Parent/Nested', 'oc_saved:Parent']
+        assert calls == ['oc_saved:Parent', 'oc_saved:Parent/Nested',
+                         'oc_saved:Parent/Nested/Child', 'oc_saved:Parent']
         assert left.directory == nested and not left.model.entries
         assert [entry.name for entry in right.model.entries] == ['Nested']
         assert 'Cached listing' in right.message.text()
         assert 'wartet auf Bestätigung' in left.message.text()
+        assert not left.tree.currentIndex().isValid()
+        left.navigate(tmp_path)
+        assert left.tree.model() is left.tree_model
     finally:
         release_parent.set()
         main.close()

@@ -16,7 +16,7 @@ from PySide6.QtCore import (Qt, Signal, QObject, QRunnable, QThreadPool, QAbstra
     QModelIndex, QSortFilterProxyModel, QUrl, QMimeData, QTimer, QDir, QFileSystemWatcher,
     QSettings, QStandardPaths, QSize, QPoint, QItemSelectionModel, QEvent, QSignalBlocker)
 from PySide6.QtGui import (QAction, QKeySequence, QDrag, QDesktopServices, QImageReader,
-    QPixmap, QIcon, QColor, QPainter, QPen)
+    QPixmap, QIcon, QColor, QPainter, QPen, QStandardItem, QStandardItemModel)
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QBoxLayout,
     QLabel, QPushButton, QLineEdit, QSplitter, QTreeView, QTableView, QFileSystemModel,
     QAbstractItemView, QHeaderView, QComboBox, QProgressBar, QToolBar, QMenu, QFileDialog,
@@ -450,7 +450,7 @@ class FolderTree(QTreeView):
 
     def dragMoveEvent(self, event):
         index = self.indexAt(event.position().toPoint())
-        if index.isValid() and self.pane.tree_model.isDir(index):
+        if self.pane.folder_tree_path(index) is not None:
             self.setCurrentIndex(index)
             self.dragEnterEvent(event)
         else:
@@ -458,15 +458,70 @@ class FolderTree(QTreeView):
 
     def dropEvent(self, event):
         index = self.indexAt(event.position().toPoint())
-        if not index.isValid() or not self.pane.tree_model.isDir(index) or (self.pane.main.busy and not self.pane.main.operation_running):
+        directory = self.pane.folder_tree_path(index)
+        if directory is None or (self.pane.main.busy and not self.pane.main.operation_running):
             event.ignore()
             return
-        directory = Path(self.pane.tree_model.filePath(index))
         if not self.pane.main.drop_urls(event.mimeData().urls(), directory):
             event.ignore()
             return
         event.setDropAction(Qt.CopyAction)
         event.accept()
+
+
+class CloudFolderModel(QStandardItemModel):
+    path_role = Qt.UserRole + 1
+    loaded_role = Qt.UserRole + 2
+
+    def __init__(self, pane, profile, root):
+        super().__init__(pane)
+        self.profile, self.root = dict(profile), root
+        self.folders = {}
+        icon = provider_icon(profile['kind'])
+        self.folder_icon = pane.style().standardIcon(QStyle.SP_DirIcon)
+        self.appendRow(self.folder(root, profile['name'], icon))
+
+    def folder(self, path, label, icon=None):
+        item = QStandardItem(icon if icon and not icon.isNull() else self.folder_icon, label)
+        item.setEditable(False)
+        item.setData(str(path), self.path_role)
+        placeholder = QStandardItem()
+        placeholder.setEnabled(False)
+        item.appendRow(placeholder)
+        self.folders[path] = item
+        return item
+
+    def ensure_path(self, path):
+        current = self.root
+        for component in path.relative_to(current).parts:
+            child = current / component
+            if child not in self.folders:
+                parent = self.folders[current]
+                if parent.rowCount() == 1 and parent.child(0).data(self.path_role) is None:
+                    parent.removeRow(0)
+                parent.appendRow(self.folder(child, component))
+            current = child
+        return self.folders[current]
+
+    def populate(self, path, entries):
+        current = self.ensure_path(path)
+        names = {path / entry.name: entry.name for entry in entries
+                 if entry.directory and not any(char in entry.name for char in ('\\', ':'))
+                 and Path(entry.name).parts == (entry.name,)}
+        for row in range(current.rowCount() - 1, -1, -1):
+            value = current.child(row).data(self.path_role)
+            if value is None or Path(value) not in names:
+                if value is not None:
+                    removed = Path(value)
+                    for descendant in tuple(self.folders):
+                        if descendant.is_relative_to(removed):
+                            del self.folders[descendant]
+                current.removeRow(row)
+        for child, label in sorted(names.items(), key=lambda pair: pair[1].casefold()):
+            if child not in self.folders:
+                current.appendRow(self.folder(child, label))
+        current.setData(True, self.loaded_role)
+        return current.index()
 
 
 @dataclass
@@ -554,7 +609,11 @@ class Pane(QFrame):
         self.tree.setRootIndex(self.tree_model.index('' if os.name == 'nt' else '/'))
         for column in range(1, 4):
             self.tree.hideColumn(column)
-        self.tree.clicked.connect(lambda index: self.navigate(Path(self.tree_model.filePath(index))))
+        self.cloud_tree = None
+        self.cloud_tree_cancel = {}
+        self.tree.clicked.connect(self.open_tree_folder)
+        self.tree.activated.connect(self.activate_cloud_tree_folder)
+        self.tree.expanded.connect(self.expand_cloud_tree)
         self.tree_model.directoryLoaded.connect(self.tree_directory_loaded)
         self.tree.setMinimumWidth(110)
         self.tree.setTextElideMode(Qt.ElideNone)
@@ -797,6 +856,7 @@ class Pane(QFrame):
         if self.watcher.directories():
             self.watcher.removePaths(self.watcher.directories())
         self.remote = online_restore is not None or remote_location(directory)
+        self.prepare_cloud_tree()
         if hasattr(self, 'tab_sessions'):
             self.tab_bar.setEnabled(not self.remote)
             self.add_tab_button.setEnabled(not self.remote and len(self.tab_sessions) < self.MAX_TABS)
@@ -834,6 +894,98 @@ class Pane(QFrame):
         if any(getattr(pane.table, 'file_drag', None) for pane in self.main.panes):
             return  # Loading a hovered folder must not scroll the tree away.
         self.sync_tree()
+
+    def folder_tree_path(self, index):
+        if not index.isValid():
+            return None
+        if self.cloud_tree is not None:
+            path = index.data(CloudFolderModel.path_role)
+            return Path(path) if path else None
+        return Path(self.tree_model.filePath(index)) if self.tree_model.isDir(index) else None
+
+    def open_tree_folder(self, index):
+        path = self.folder_tree_path(index)
+        if path is not None:
+            self.navigate(path)
+
+    def activate_cloud_tree_folder(self, index):
+        if self.cloud_tree is not None and self.folder_tree_path(index) != self.directory:
+            self.open_tree_folder(index)
+
+    def prepare_cloud_tree(self, *, reset=False):
+        location = None
+        if os.name == 'nt' and self.remote and not self.archive:
+            from .external_cloud import KINDS, profile_at_path, root_for
+            location = profile_at_path(self.main, self.directory, KINDS)
+        if location is not None:
+            profile = location[0]
+            if reset or self.cloud_tree is None or self.cloud_tree.profile != profile:
+                old = self.cloud_tree
+                self.cancel_cloud_tree()
+                self.cloud_tree = CloudFolderModel(self, profile, root_for(self.main, profile))
+                self.tree.setModel(self.cloud_tree)
+                if old is not None:
+                    old.deleteLater()
+            self.tree.setCurrentIndex(QModelIndex())
+        elif self.cloud_tree is not None:
+            old = self.cloud_tree
+            self.cancel_cloud_tree()
+            self.cloud_tree = None
+            self.tree.setModel(self.tree_model)
+            self.tree.setRootIndex(self.tree_model.index(''))
+            for column in range(1, 4):
+                self.tree.hideColumn(column)
+            old.deleteLater()
+
+    def cancel_cloud_tree(self):
+        for cancel in self.cloud_tree_cancel.values():
+            cancel.set()
+        self.cloud_tree_cancel.clear()
+
+    def select_cloud_tree_folder(self, directory, entries, parent_entries):
+        model = self.cloud_tree
+        with QSignalBlocker(self.tree):
+            if parent_entries is not None:
+                model.populate(directory.parent, parent_entries)
+            index = model.populate(directory, entries)
+            self.tree.expand(index)
+            parent = index.parent()
+            while parent.isValid():
+                self.tree.expand(parent)
+                parent = parent.parent()
+            self.tree.setCurrentIndex(index)
+            self.tree.scrollTo(index)
+
+    def expand_cloud_tree(self, index):
+        model = self.cloud_tree
+        if model is None or index.data(CloudFolderModel.loaded_role):
+            return
+        directory = self.folder_tree_path(index)
+        if directory is None or directory in self.cloud_tree_cancel or self.main.closing:
+            return
+        from .online_ui import list_cloud
+        cancel = threading.Event()
+        self.cloud_tree_cancel[directory] = cancel
+        task = Task(lambda: list_cloud(self.main, model.profile, directory, cancel))
+
+        def done(rows, error):
+            if self.cloud_tree is not model or cancel.is_set():
+                return
+            self.cloud_tree_cancel.pop(directory, None)
+            item = model.folders.get(directory)
+            if item is None:
+                return
+            warning = getattr(rows, 'warning', '')
+            if error or warning:
+                item.setToolTip(str(error) if error else warning)
+                return
+            item.setToolTip('')
+            visible = [row for row in rows if self.main.hidden or not row.name.startswith('.')]
+            with QSignalBlocker(self.tree):
+                model.populate(directory, visible)
+
+        task.signals.result.connect(done, Qt.QueuedConnection)
+        self.main.start_background(task)
 
     def sync_tree(self):
         if self.remote or getattr(self.main, "closing", False):
@@ -895,6 +1047,8 @@ class Pane(QFrame):
     def expire_cloud_fallback(self):
         self.listed_location = None
         self.model.replace([])
+        if self.cloud_tree is not None:
+            self.prepare_cloud_tree(reset=True)
         self.selection_changed()
         if self.message.text() == self.cloud_fallback_message:
             self.show_listing_message(self.cloud_fallback_expired_message)
@@ -917,6 +1071,9 @@ class Pane(QFrame):
         self.generation += 1
         generation = self.generation
         directory, archive, prefix = self.location()
+        tree_request = self.cloud_tree_cancel.pop(directory, None)
+        if tree_request is not None:
+            tree_request.set()
         archive_selection = self.cloud_archive_selections.get(archive)
         self.message.setToolTip('')
         self.show_listing_message(self.main.tr_key('loading'))
@@ -964,7 +1121,10 @@ class Pane(QFrame):
         if self.remote:
             timer.timeout.connect(waiting)
             timer.start()
+        confirmed_parent_entries = None
+
         def work():
+            nonlocal confirmed_parent_entries
             if cancel.is_set():
                 return []
             if profile:
@@ -977,6 +1137,7 @@ class Pane(QFrame):
                         return CloudRows([], awaiting_parent, retry_at=getattr(siblings, 'retry_at', None))
                     if not any(entry.directory and Path(entry.name) == Path(directory.name) for entry in siblings):
                         raise CloudError('Gespeicherter OneDrive-Ordner nicht gefunden. / Saved OneDrive folder not found.')
+                    confirmed_parent_entries = [entry for entry in siblings if hidden or not entry.name.startswith('.')]
                 rows = list_cloud(self.main, profile, directory, cancel)
                 if confirm_parent and getattr(rows, 'warning', ''):
                     return CloudRows([], awaiting_parent, retry_at=getattr(rows, 'retry_at', None))
@@ -1047,6 +1208,11 @@ class Pane(QFrame):
             current = self.entry_at(self.table.currentIndex()) if same_location else None
             current_key = (str(current.path), current.member) if current else None
             self.model.replace(entries or [])
+            if self.cloud_tree is not None:
+                if isinstance(error, CloudAuthenticationError) or getattr(error, 'reconfirm_binding', False):
+                    self.prepare_cloud_tree(reset=True)
+                elif not error and not warning:
+                    self.select_cloud_tree_folder(directory, entries, confirmed_parent_entries)
             if not error and not (confirm_parent and warning):
                 self.listed_location = (directory, archive, prefix)
                 for row, entry in enumerate(self.model.entries):
@@ -4140,6 +4306,7 @@ class MainWindow(QMainWindow):
         self.thumbnails.cancel_remote()
         for pane in self.panes:
             pane.load_cancel.set()
+            pane.cancel_cloud_tree()
         if hasattr(self, 'tools_dialog'):
             self.tools_dialog.cancel.set()
         if (self.tasks or self.pool.activeThreadCount() or self.operation_pool.activeThreadCount()
