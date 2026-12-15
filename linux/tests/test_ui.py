@@ -2897,6 +2897,70 @@ def test_device_code_remains_available_during_browser_retry(window, monkeypatch,
         dialog.close()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows OneDrive connection choices')
+def test_connections_distinguishes_microsoft_device_and_rclone_onedrive(
+        window_without_integration_scan, app, monkeypatch):
+    from PySide6.QtWidgets import QPushButton
+    from opencommander import online_ui, public_oauth
+    from opencommander.connections_ui import ConnectionsDialog
+
+    window = window_without_integration_scan
+    client = {'client_id': '12345678-1234-1234-1234-123456789abc', 'flow': 'pkce'}
+    calls = []
+
+    def native_login(config, identifier, kind, selected_client, cancel, browser_callback, *, device_callback, german):
+        calls.append(('device', kind, selected_client))
+        device_callback('https://www.microsoft.com/devicelogin', 'QA-TEST')
+        assert cancel.wait(10)
+        raise RuntimeError('Cancelled')
+
+    def command_json(config, arguments, cancel):
+        calls.append(('rclone', arguments[0], arguments[3]))
+        assert cancel.wait(10)
+        raise RuntimeError('Cancelled')
+
+    monkeypatch.setattr(ConnectionsDialog, 'refresh', lambda *args, **kwargs: None)
+    monkeypatch.setattr(public_oauth, 'native_client', lambda kind: client if kind == 'onedrive' else None)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda *_: None)
+    monkeypatch.setattr(online_ui, 'native_login', native_login)
+    monkeypatch.setattr(online_ui, 'command_json', command_json)
+    window.change_language('en')
+    window.connections()
+    connections = window.connections_dialog
+    connections.findChild(QPushButton, 'openOneDriveDevice').click()
+    dialog = window.online_dialog
+    assert dialog.provider.currentData() == 'onedrive' and dialog.microsoft_device_code.isChecked()
+    assert dialog.next_button.text() == 'Request Microsoft sign-in code'
+    dialog.next_button.click()
+    wait(app, lambda: dialog.device_user_code == 'QA-TEST')
+    connections.open_onedrive_setup(True)
+    assert dialog.pending and not dialog.onedrive_rclone
+    dialog.cancel_button.click()
+    wait(app, lambda: not dialog.pending)
+    assert dialog.login_directory is None and not window.online_profiles
+
+    with monkeypatch.context() as registration:
+        registration.setattr(public_oauth, 'native_client', lambda _: None)
+        connections.findChild(QPushButton, 'openOneDriveDevice').click()
+        assert dialog.google_client_id.isVisible()
+        dialog.next_button.click()
+        assert not dialog.pending and dialog.login_directory is None
+        assert 'Enter the public application ID' in dialog.status.text()
+
+    connections.findChild(QPushButton, 'openOneDriveRclone').click()
+    assert dialog.provider.currentData() == 'onedrive' and dialog.onedrive_rclone
+    assert dialog.microsoft_device_code.isHidden() and dialog.google_client_id.isHidden()
+    assert dialog.next_button.text() == 'Connect OneDrive using rclone'
+    dialog.next_button.click()
+    wait(app, lambda: len(calls) == 2)
+    assert calls == [('device', 'onedrive', client), ('rclone', 'config', 'onedrive')]
+    dialog.cancel_button.click()
+    wait(app, lambda: not dialog.pending)
+    assert dialog.login_directory is None and not window.online_profiles
+    dialog.close()
+    connections.close()
+
+
 def test_onedrive_selection_labels_keep_actual_ids(window):
     window.online_locations()
     dialog = window.online_dialog

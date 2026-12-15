@@ -18,7 +18,7 @@ import queue
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
-from PySide6.QtCore import Qt, Signal, Slot, QUrl, QTimer
+from PySide6.QtCore import Qt, Signal, Slot, QUrl, QTimer, QSignalBlocker
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
     QComboBox, QPushButton, QProgressBar, QMessageBox, QWidget, QScrollArea, QLayout, QSizePolicy, QCheckBox, QApplication,
@@ -534,6 +534,7 @@ class OnlineDialog(QDialog):
         self.connected_profile_id = None
         self.cloud_auth = False
         self.icloud_setup = False
+        self.onedrive_rclone = False
         self.browser_url = None
         self.browser_requested.connect(self.browser_ready)
         self.device_code_requested.connect(self.device_code_ready)
@@ -813,9 +814,23 @@ class OnlineDialog(QDialog):
         self.server_form.existing_secret = False
         self.server_form.secret.clear()
         self.server_form.secret.setPlaceholderText('')
+        self.onedrive_rclone = False
         self.clear_auth_step()
         self.restart_button.setVisible(not self.icloud_setup)
         self.status.clear()
+
+    def setup_onedrive(self, *, use_rclone):
+        from .public_oauth import native_client
+
+        self.reset_login()
+        self.provider.setCurrentIndex(self.provider.findData('onedrive'))
+        self.onedrive_rclone = use_rclone
+        with QSignalBlocker(self.microsoft_device_code), QSignalBlocker(self.google_custom):
+            self.microsoft_device_code.setChecked(not use_rclone)
+            self.google_custom.setChecked(not use_rclone and native_client('onedrive') is None)
+        self.google_client_id.clear()
+        self.google_client_secret.clear()
+        self.provider_changed()
 
     def reload(self, select_id=None):
         current = self.saved.currentData()
@@ -959,7 +974,9 @@ class OnlineDialog(QDialog):
             try:
                 if kind in ('onedrive', 'dropbox') and self.google_custom.isChecked() and not self.google_client_id.text().strip():
                     raise ValueError('Client-ID / App key eingeben / Enter the public application ID')
-                native = select_native(kind, self.google_client_id.text().strip()) if kind in ('onedrive', 'dropbox') else None
+                shared_onedrive = kind == 'onedrive' and self.onedrive_rclone
+                native = (select_native(kind, self.google_client_id.text().strip())
+                          if kind in ('onedrive', 'dropbox') and not shared_onedrive else None)
             except ValueError as error:
                 self.status.setText(str(error)); return
             use_device_code = os.name == 'nt' and kind == 'onedrive' and self.microsoft_device_code.isChecked()
@@ -1400,17 +1417,21 @@ class OnlineDialog(QDialog):
         self.icloud_web_feedback.hide()
         self.import_button.setVisible(os.name == 'nt' and kind in CLOUD_PROVIDERS)
         if getattr(self, '_client_provider', kind) != kind:
+            self.onedrive_rclone = False
+            with QSignalBlocker(self.microsoft_device_code):
+                self.microsoft_device_code.setChecked(False)
             self.google_client_id.clear()
             self.google_client_secret.clear()
             self.google_custom.blockSignals(True)
             self.google_custom.setChecked(False)
             self.google_custom.blockSignals(False)
         self._client_provider = kind
-        device_available = os.name == 'nt' and kind == 'onedrive'
+        shared_onedrive = kind == 'onedrive' and self.onedrive_rclone
+        device_available = os.name == 'nt' and kind == 'onedrive' and not shared_onedrive
         self.microsoft_device_code.setVisible(device_available)
         from .public_oauth import bundled_client, native_client
         public_google = bundled_client() is not None if kind == 'drive' else native_client(kind) is not None
-        oauth_kind = kind in ('drive', 'onedrive', 'dropbox')
+        oauth_kind = kind in ('drive', 'onedrive', 'dropbox') and not shared_onedrive
         brand = {'drive': 'Google', 'onedrive': 'Microsoft', 'dropbox': 'Dropbox'}.get(kind, '')
         self.google_custom.setText(('Eigene Anwendung verwenden (optional)' if self.de else 'Use your own application (optional)'))
         self.google_custom.setVisible(oauth_kind)
@@ -1434,7 +1455,11 @@ class OnlineDialog(QDialog):
                                '3. Select and confirm your drive if asked.\n'
                                'The connection is saved and opened automatically. After restarting, click its saved name on the left. '
                                'Direct online access; directory lists cached briefly (5 seconds). Ctrl+R refreshes the view.'))
-            if public_google:
+            if shared_onedrive:
+                self.next_button.setText('OneDrive über rclone verbinden' if self.de else 'Connect OneDrive using rclone')
+                self.help.setText('Bei Microsoft im Browser anmelden. Diese Verbindung verwendet die rclone-Anwendung.'
+                                  if self.de else 'Sign in to Microsoft in your browser. This connection uses the rclone application.')
+            elif public_google:
                 self.help.setText(self.help.text() + (f'\nDie {brand}-Anwendung von OpenCommander ist bereits eingerichtet. Du meldest dich mit deinem eigenen Konto an; Dateien und Zugriffsrechte bleiben bei deinem Konto.' if self.de else
                     f'\nOpenCommander’s {brand} application is configured. Sign in with your own account; your files and permissions belong to your account.'))
             elif kind == 'drive':

@@ -62,6 +62,16 @@ class ConnectionsDialog(QDialog):
             online = QGroupBox(self.t('Online-Konten', 'Online accounts'))
             online_layout = QVBoxLayout(online)
             online_layout.addWidget(accounts)
+            onedrive_options = QHBoxLayout()
+            for use_rclone, title, name in (
+                (False, self.t('OneDrive online · Microsoft-Gerätecode', 'OneDrive online · Microsoft device code'), 'openOneDriveDevice'),
+                (True, 'OneDrive (rclone)', 'openOneDriveRclone'),
+            ):
+                button = QPushButton(provider_icon('onedrive'), title)
+                button.setObjectName(name)
+                button.clicked.connect(lambda _checked=False, rclone=use_rclone: self.open_onedrive_setup(rclone))
+                onedrive_options.addWidget(button)
+            online_layout.addLayout(onedrive_options)
             self.icloud_setup_button = QPushButton(provider_icon('iclouddrive'), '')
             self.icloud_setup_button.setObjectName('openICloudSetup')
             self.icloud_setup_button.clicked.connect(self.open_icloud_setup)
@@ -240,6 +250,12 @@ class ConnectionsDialog(QDialog):
         dialog = self.main.online_dialog
         dialog.reset_login()
         dialog.provider.setCurrentIndex(dialog.provider.findData('iclouddrive'))
+
+    def open_onedrive_setup(self, use_rclone):
+        self.main.online_locations()
+        dialog = self.main.online_dialog
+        if not (dialog.pending or dialog.state or dialog.login_ready):
+            dialog.setup_onedrive(use_rclone=use_rclone)
 
     def accounts(self):
         if os.name == 'nt':

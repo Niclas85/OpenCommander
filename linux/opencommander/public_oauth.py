@@ -112,11 +112,14 @@ def select_native(kind, identifier='', config=None, remote=None):
         return normalized_native(kind, {'client_id': identifier, 'flow': 'pkce'})
     if config and remote:
         parser = read_config(config)
-        if parser.has_section(remote) and parser[remote].get('client_id'):
-            flow = parser[remote].get('oc_oauth_flow')
-            if flow == 'pkce' or (kind == 'onedrive' and flow == 'device_code'):
-                return normalized_native(kind, {'client_id': parser[remote]['client_id'], 'flow': 'pkce'})
-            return None  # Never migrate existing custom clients silently.
+        if parser.has_section(remote):
+            if parser[remote].get('client_id'):
+                flow = parser[remote].get('oc_oauth_flow')
+                if flow == 'pkce' or (kind == 'onedrive' and flow == 'device_code'):
+                    return normalized_native(kind, {'client_id': parser[remote]['client_id'], 'flow': 'pkce'})
+                return None  # Never migrate existing custom clients silently.
+            if kind == 'onedrive' and os.name == 'nt':
+                return None  # Saved rclone connections use the same shared client after reconnecting.
     return native_client(kind)
 
 

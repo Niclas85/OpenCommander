@@ -2,6 +2,7 @@ import base64
 import hashlib
 import io
 import json
+import os
 import secrets
 import socket
 import threading
@@ -43,6 +44,15 @@ def test_public_native_build_rejects_secrets_and_preserves_existing_clients(kind
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args):
         return None
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows shared OneDrive sign-in')
+def test_saved_rclone_onedrive_does_not_switch_to_bundled_native_client(tmp_path, monkeypatch):
+    config = tmp_path / 'rclone.conf'
+    config.write_text('[oc_fixture]\ntype = onedrive\n', encoding='utf-8')
+    monkeypatch.setattr(public_oauth, 'native_client', lambda kind: identity(kind))
+    assert public_oauth.select_native('onedrive') == identity('onedrive')
+    assert public_oauth.select_native('onedrive', config=config, remote='oc_fixture') is None
 
 
 @pytest.mark.parametrize('kind', ['onedrive', 'dropbox'])
