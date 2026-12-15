@@ -1,0 +1,109 @@
+{
+  "product_commit": "be8bd4b",
+  "baseline_commit": "3dd30fe",
+  "cases": [
+    "REG-FS-03",
+    "REC-06",
+    "REC-09",
+    "PROP-08"
+  ],
+  "baseline": {
+    "status": "blocked",
+    "current_bytes": 0,
+    "saved_checkpoint_visible": false
+  },
+  "retest": {
+    "version": "v18",
+    "scope": "entpackte Windows-EXE, Windows-WSL-Freigabe eines isolierten 32-MiB-exFAT-Abbilds, eigenes Profil",
+    "exe_sha256": "689bc4aab599d35ab16cd9163fecffe64ad0617e19baaf11c4330db353c70d36",
+    "source_sha256": "94e282e8f7deaf0d2bf5d209f53c7260a9fdb4f198a2220a67b311febac35450",
+    "backing_volume_uuid": "FBE5-B141",
+    "blocked_en": {
+      "status": "blocked",
+      "job": "4912561686704f02937f626c2e8f6872",
+      "visible": [
+        "Stopped – error · details below · 42% · 3.0 MiB / 7.0 MiB · 0 / 1 files\nTotal active time 0 s · 0 B/s\nQA-full-disk.bin\nNot enough free space. Free up space, then choose Resume.\n[Errno 28] No space left on device"
+      ],
+      "checkpoint_bytes": 3145728,
+      "stage_bytes": 4190208,
+      "stage_sha256": "4ad45a674ce249172aad2e30c65d5e79588a156f7bd6c26123ba1e43fd00c8b7",
+      "initial_volume_free": 4194304,
+      "target_absent": true
+    },
+    "same_backing_volume_remounted": true,
+    "reopened_de": {
+      "job": "4912561686704f02937f626c2e8f6872",
+      "visible": [
+        "Angehalten – Fehler · Details unten · 42% · 3.0 MiB / 7.0 MiB · 0 / 1 Dateien\nZeit insgesamt (aktiv) 0 s · 0 B/s\nQA-full-disk.bin\nNicht genügend Speicherplatz. Platz freigeben und »Fortsetzen« wählen.\n[Errno 28] No space left on device"
+      ],
+      "checkpoint_bytes": 3145728,
+      "stage_sha256": "4ad45a674ce249172aad2e30c65d5e79588a156f7bd6c26123ba1e43fd00c8b7"
+    },
+    "rejected_de": {
+      "last_saved_bytes": 3145728,
+      "current_progress": 0,
+      "stage_unchanged": true,
+      "no_publication_or_success_receipt": true,
+      "visible": [
+        "Angehalten – Fehler · Details unten · 0% · 0 B / 7.0 MiB · 0 / 1 Dateien\nZeit insgesamt (aktiv) 0 s · 0 B/s\nQA-full-disk.bin\nSMB-Zwischendatei wurde ersetzt oder konnte nicht bestätigt werden / SMB partial file was replaced or could not be verified: [test staging]/payload\nZuletzt gespeichert: 3.0 MiB · noch nicht erneut bestätigt"
+      ]
+    },
+    "rejected_en_after_restart": {
+      "job": "4912561686704f02937f626c2e8f6872",
+      "last_saved_bytes": 3145728,
+      "visible": [
+        "Stopped – error · details below · 0% · 0 B / 7.0 MiB · 0 / 1 files\nTotal active time 0 s · 0 B/s\nQA-full-disk.bin\nSMB-Zwischendatei wurde ersetzt oder konnte nicht bestätigt werden / SMB partial file was replaced or could not be verified: [test staging]/payload\nLast saved: 3.0 MiB · not yet reverified"
+      ]
+    },
+    "status": "passed",
+    "window_closed": true,
+    "own_share_closed": true
+  },
+  "package": {
+    "product_commit": "be8bd4b",
+    "windows_version": "0.3.25rc13 x64",
+    "files_verified": 749,
+    "compressed_bytes": 123876487,
+    "unpacked_bytes": 311781246,
+    "archive_sha256": "14a293fb5b0393113c64ac6b8bb68516e0df2c7a343ce3361e9fbd0f78f01fb7",
+    "exe_sha256": "689bc4aab599d35ab16cd9163fecffe64ad0617e19baaf11c4330db353c70d36",
+    "verified_against": "existing directly tested unpacked GUI + earlier checked package",
+    "changed_package_files": [
+      "OpenCommander.exe",
+      "helpers/OpenCommanderHelper.exe",
+      "source/linux/opencommander/resumable_copy.py",
+      "source/linux/opencommander/transfers_ui.py"
+    ]
+  },
+  "package_start": {
+    "product_commit": "be8bd4b",
+    "archive_sha256": "14a293fb5b0393113c64ac6b8bb68516e0df2c7a343ce3361e9fbd0f78f01fb7",
+    "verified_exe_sha256": "689bc4aab599d35ab16cd9163fecffe64ad0617e19baaf11c4330db353c70d36",
+    "verified_package_files": 749,
+    "file_layout": {
+      "extracted_from_zip": 4,
+      "linked_from_byte_identical_verified_bundle": 745
+    },
+    "smoke": {
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "smoke_process_exited": true
+  },
+  "component_tests": {
+    "windows": {
+      "passed": 6,
+      "report": "build/qa-device05-windows-raw-image-d05a59e/reverify-smb-v18-windows.xml"
+    },
+    "linux": {
+      "passed": 5,
+      "report": "build/qa-device05-windows-raw-image-d05a59e/reverify-smb-v18-linux.xml"
+    }
+  },
+  "reused_byte_identical_qa_runtime_paths": 552,
+  "remaining": "Native exFAT and physical media replacement require separate verification."
+}
