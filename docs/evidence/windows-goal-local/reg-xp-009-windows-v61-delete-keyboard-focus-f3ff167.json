@@ -1,0 +1,158 @@
+{
+  "case": "REG-XP-009 / PROP-05 / PROP-07",
+  "package": "Windows v61 f3ff167",
+  "zip_sha256": "178ebbc0ba66d301a21ffa3988c386355baf5c7208c5a8b43cac330596dcfa8e",
+  "exe_sha256": "81a52cdb064646eb658376ba67853f4bec50c7628445b19e62758d19f49fabfc",
+  "original_sha256": "055435d4f653d69c3aa187946d5aa219ecd94448b66e92866d22f15abac46b99",
+  "place_file_sha256": "00d0de93d3cc99f0ac84bfbed2d286b4482111163c8b3bbd265c0f5af4b3d516",
+  "independent_target_sha256": "5f0be362cea1685a305c90c7df0bdd456e3a3daad1164273366b6dce2b3f81d4",
+  "snapshots": [
+    {
+      "name": "path-edit.png",
+      "sha256": "1ef7ce64ac065de6fdb0ae76fa650955e0f5849148a5b372f1e575a1ec0374f8",
+      "width": 1400,
+      "height": 960,
+      "repository_local_path": "build/qa-v55-native-queue/6a20ef4cec/path-edit.png"
+    },
+    {
+      "name": "before-keyboard-cleanup.png",
+      "sha256": "b38adf0b77c48f170a0b44ce6693d0070e5fefebf0755be4e13b73fbfd8c966d",
+      "width": 1400,
+      "height": 960,
+      "repository_local_path": "build/qa-v55-native-queue/6a20ef4cec/before-keyboard-cleanup.png"
+    },
+    {
+      "name": "after-keyboard-cleanup.png",
+      "sha256": "77faeeab6d2bf8ffc600e0015044d344f0e6f09148cf70f679b6c05ecf4d09d3",
+      "width": 1400,
+      "height": 960,
+      "repository_local_path": "build/qa-v55-native-queue/6a20ef4cec/after-keyboard-cleanup.png"
+    }
+  ],
+  "dpi": 96,
+  "path_text_only": true,
+  "delete_confirmation": [
+    "Move the selected items to OpenCommander recovery folders? Use Undo to restore them. This does not use the system Trash.\nQA Delete Focus.txt",
+    "Yes",
+    "No"
+  ],
+  "confirm_via_keyboard": {
+    "focus": [
+      {
+        "Name": "Yes",
+        "Action": "focus"
+      }
+    ],
+    "reported_focus": [
+      {
+        "Name": "Yes",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 844.0,
+        "Top": 494.0,
+        "Width": 42.0,
+        "Height": 30.0,
+        "Text": null,
+        "Selected": null,
+        "Focused": true
+      }
+    ],
+    "key": "Space"
+  },
+  "ctrl_z_restored_bytes": true,
+  "remove_place_via_keyboard": {
+    "focus": [
+      {
+        "Name": "Remove shortcut only",
+        "Action": "focus"
+      }
+    ],
+    "reported_focus": [
+      {
+        "Name": "Remove shortcut only",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 576.0,
+        "Top": 579.0,
+        "Width": 228.0,
+        "Height": 30.0,
+        "Text": null,
+        "Selected": null,
+        "Focused": true
+      }
+    ],
+    "key": "Space"
+  },
+  "close_locations_via_keyboard": {
+    "focus": [
+      {
+        "Name": "Done",
+        "Action": "focus"
+      }
+    ],
+    "reported_focus": [
+      {
+        "Name": "Done",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 810.0,
+        "Top": 579.0,
+        "Width": 229.0,
+        "Height": 30.0,
+        "Text": null,
+        "Selected": null,
+        "Focused": true
+      }
+    ],
+    "key": "Space"
+  },
+  "clear_card_via_keyboard": {
+    "focus": [
+      {
+        "Name": "Remove all completed",
+        "Action": "focus"
+      }
+    ],
+    "reported_focus": [
+      {
+        "Name": "Remove all completed",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 1240.0,
+        "Top": 800.0,
+        "Width": 142.0,
+        "Height": 30.0,
+        "Text": null,
+        "Selected": null,
+        "Focused": true
+      }
+    ],
+    "key": "Space"
+  },
+  "transfers_summary_after_cleanup": [
+    {
+      "Name": "Transfers · 0 completed",
+      "Type": "ControlType.CheckBox",
+      "Value": "",
+      "Enabled": true,
+      "Left": 18.0,
+      "Top": 851.0,
+      "Width": 1123.0,
+      "Height": 35.0,
+      "Text": null,
+      "Selected": null,
+      "Focused": false
+    }
+  ],
+  "copy_history_preserved": true,
+  "result": "passed",
+  "test_process_closed": true,
+  "expected": "Entf im Pfadfeld bearbeitet den Text. Entf in der Dateiliste zeigt die Bestätigung. Strg+Z stellt die Datei wieder her. Über die Tastatur entfernte Orte und Auftragskarten lassen Nutzdateien und Kopierhistorie erhalten.",
+  "execution": "Unveränderte entpackte Windows-EXE f3ff167. Privates NTFS-Profil mit eigenen Dateien, separater Win32-Desktop und Englisch/Hell bei 96 DPI. Windows UI Automation wählte die betreffenden Schaltflächen an und bestätigte den Fokus. Native Tastenmeldungen lösten die Aktionen aus. Der Test deckt die fokussierte Tastenaktion ab; die Tab-Reihenfolge wurde in diesem Lauf nicht erneut gemessen.",
+  "actual": "Entf änderte den Text im Pfadfeld. Erst Entf in der Dateiliste zeigte den Dialog für das wiederherstellbare Entfernen. Nach der Bestätigung per Leertaste stellte Strg+Z die Datei mit passender SHA-256 wieder her. Die Leertaste entfernte in den Einstellungen nur den eigenen Ortslink und in der Warteschlange nur die abgeschlossene Karte. Dateiinhalte, Kontrollobjekte und Kopierbeleg blieben erhalten.",
+  "test_driver_note": "Die Statuszeile behält nach dem Entfernen der Karte den letzten Kopierabschluss als Meldung. Der Vorlauf hatte diese Meldung mit einer noch vorhandenen Karte verwechselt. Der Nachtest bestätigte die leere Übertragungsliste anhand der Zusammenfassung, des verschwundenen Buttons, des Screenshots und der erhaltenen Dateibytes und Historie."
+}
