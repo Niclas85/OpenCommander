@@ -1,0 +1,269 @@
+{
+  "case": "WIN-20261215-12",
+  "related_cases": [
+    "PROP-06",
+    "REG-XP-055"
+  ],
+  "status": "Detached history correction passed at 100 and 150 percent process-specific scale.",
+  "corrected_commit": "f989a7c",
+  "package_sha256": "4bf29cb6bb3d035059e8827acebe7e293100fbcdc0b9e9631efd0efa0270d0d1",
+  "verified_zip_files": 749,
+  "unmodified_exe_smoke": {
+    "elapsed_seconds": 3.485,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "focused_windows_tests": {
+    "passed": 29,
+    "report": "build/qa-history-workarea-v48/focused.xml"
+  },
+  "detached_history": {
+    "v47-1.5": {
+      "package": "v47",
+      "geometry_scale": "1.5",
+      "language": "de",
+      "exe_sha256": "96fed015a16e55340366ae5d45d06c171eb32533b32b14d9a9dc4d81d3d5f68f",
+      "zip_sha256": "54eeeeb5bc7a470d28f5f178d374b67c1cff4b0402623c56ddb728f76f181ee8",
+      "work_area_before": [
+        0,
+        0,
+        1440,
+        820
+      ],
+      "work_area_after": [
+        0,
+        0,
+        800,
+        480
+      ],
+      "scope": "Windows Qt offscreen with genuine frozen package UI code and an injected QScreen work-area change. No host DPI, physical display, or desktop input settings changed.",
+      "detached_frame_before": [
+        700,
+        490,
+        627,
+        322
+      ],
+      "detached_frame_after": [
+        700,
+        490,
+        627,
+        322
+      ],
+      "reattach_button_reachable_after_resize": false,
+      "screenshot": {
+        "name": "history-work-area-windows-v47-history-workarea-1.5.png",
+        "sha256": "3092dd4516f512ddbd99837862aaeabfd6e82a6163d7840efc44266e43dfcf7c"
+      },
+      "unchanged_input_sha256": {
+        "QA history test.txt": "a925577600f80183a8fc99f5e6f9ecfa038082f1028d45311b1076a1f4c3e207",
+        "QA source control.txt": "4f95677e828701080c5dd253be2042c63ab0b29d8e530974a26040f1332be964",
+        "QA destination control.txt": "2dfac69a8234b670855b84ed4b7d712a2af79f7f1b19cd60117d4d246cb9ef14"
+      },
+      "fixture_copy_sha256": "a925577600f80183a8fc99f5e6f9ecfa038082f1028d45311b1076a1f4c3e207",
+      "windows_closed": true
+    },
+    "v48-1": {
+      "package": "v48",
+      "geometry_scale": "1",
+      "language": "en",
+      "exe_sha256": "de1731fe21dc2c8337fb087d9254228b3268df391468021ec751d2cdd2943f3f",
+      "zip_sha256": "4bf29cb6bb3d035059e8827acebe7e293100fbcdc0b9e9631efd0efa0270d0d1",
+      "work_area_before": [
+        0,
+        0,
+        1440,
+        820
+      ],
+      "work_area_after": [
+        0,
+        0,
+        800,
+        480
+      ],
+      "scope": "Windows Qt offscreen with genuine frozen package UI code and an injected QScreen work-area change. No host DPI, physical display, or desktop input settings changed.",
+      "detached_frame_before": [
+        700,
+        490,
+        629,
+        324
+      ],
+      "detached_frame_after": [
+        171,
+        156,
+        629,
+        324
+      ],
+      "reattach_button_reachable_after_resize": true,
+      "screenshot": {
+        "name": "history-work-area-windows-v48-history-workarea-1.png",
+        "sha256": "284d60f80d87fd313c1090378d1d3afc0787637755b15a0eaec97a4260c38c43"
+      },
+      "profile_reopen_fitted": true,
+      "undo_confirmed": true,
+      "mouse_reattach_confirmed": true,
+      "reattached_state_persisted": true,
+      "unchanged_input_sha256": {
+        "QA history test.txt": "a925577600f80183a8fc99f5e6f9ecfa038082f1028d45311b1076a1f4c3e207",
+        "QA source control.txt": "4f95677e828701080c5dd253be2042c63ab0b29d8e530974a26040f1332be964",
+        "QA destination control.txt": "2dfac69a8234b670855b84ed4b7d712a2af79f7f1b19cd60117d4d246cb9ef14"
+      },
+      "fixture_copy_sha256": "a925577600f80183a8fc99f5e6f9ecfa038082f1028d45311b1076a1f4c3e207",
+      "windows_closed": true,
+      "main_window_frame_after_reopening_with_floating_history": [
+        0,
+        0,
+        794,
+        500
+      ]
+    },
+    "v48-1.5": {
+      "package": "v48",
+      "geometry_scale": "1.5",
+      "language": "de",
+      "exe_sha256": "de1731fe21dc2c8337fb087d9254228b3268df391468021ec751d2cdd2943f3f",
+      "zip_sha256": "4bf29cb6bb3d035059e8827acebe7e293100fbcdc0b9e9631efd0efa0270d0d1",
+      "work_area_before": [
+        0,
+        0,
+        1440,
+        820
+      ],
+      "work_area_after": [
+        0,
+        0,
+        800,
+        480
+      ],
+      "scope": "Windows Qt offscreen with genuine frozen package UI code and an injected QScreen work-area change. No host DPI, physical display, or desktop input settings changed.",
+      "detached_frame_before": [
+        700,
+        490,
+        627,
+        322
+      ],
+      "detached_frame_after": [
+        173,
+        158,
+        627,
+        322
+      ],
+      "reattach_button_reachable_after_resize": true,
+      "screenshot": {
+        "name": "history-work-area-windows-v48-history-workarea-1.5.png",
+        "sha256": "1775013658eeb08c33bb72b923d0b92ab8a4d214406cd79cbb20c98f34c93a3a"
+      },
+      "profile_reopen_fitted": true,
+      "undo_confirmed": true,
+      "mouse_reattach_confirmed": true,
+      "reattached_state_persisted": true,
+      "unchanged_input_sha256": {
+        "QA history test.txt": "a925577600f80183a8fc99f5e6f9ecfa038082f1028d45311b1076a1f4c3e207",
+        "QA source control.txt": "4f95677e828701080c5dd253be2042c63ab0b29d8e530974a26040f1332be964",
+        "QA destination control.txt": "2dfac69a8234b670855b84ed4b7d712a2af79f7f1b19cd60117d4d246cb9ef14"
+      },
+      "fixture_copy_sha256": "a925577600f80183a8fc99f5e6f9ecfa038082f1028d45311b1076a1f4c3e207",
+      "windows_closed": true,
+      "main_window_frame_after_reopening_with_floating_history": [
+        0,
+        0,
+        800,
+        498
+      ]
+    }
+  },
+  "compact_view_captures": {
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v48",
+    "exe_sha256": "de1731fe21dc2c8337fb087d9254228b3268df391468021ec751d2cdd2943f3f",
+    "zip_sha256": "4bf29cb6bb3d035059e8827acebe7e293100fbcdc0b9e9631efd0efa0270d0d1",
+    "mac_reference_commit": "780b6e6",
+    "scope": "Unmodified unpacked Windows EXE and its screenshot CLI with Windows fonts, a private profile per capture and process-specific Qt scale. Qt offscreen, without foreground input or changing system DPI.",
+    "mac_reference": {
+      "01-hauptfenster-hell-build542.png": "8a389aa71d06bdf3fd17fccff752f1a4d29a9352c72d47c35bdeff28ac8f9636",
+      "02-suche-im-hellen-fenster.png": "e21f3083709f577721b2df2b03f37415372e6d2a2ce619d1df07858da51b3e12",
+      "03-suche-im-dunklen-fenster.png": "5b8be87ed2e237c26f1067568dd2b7402aa3f5c426098e8ca90e9519a37c0f02",
+      "04-suche-dunkel-detail.png": "9168310aa04b0e74a39599ee5e1692fae2eb02c50f5d74cc7cff674922006032",
+      "05-icloud-verbindungsdialog-build656.png": "39480ad696cf89a083aa39caa8343d2c6cb61707ae4e386f8e4f91d2b2cb201b"
+    },
+    "windows_captures": {
+      "history-en-light-1-compact": {
+        "width": 790,
+        "height": 520,
+        "file": "history-en-light-1-compact.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": true,
+        "sha256": "22284fa537fc1bcae6e7555bc9c33b8c8374411e6d2ce075a1b2ff89389a908f",
+        "elapsed_seconds": 3.625
+      },
+      "history-de-dark-1.5-compact": {
+        "width": 1350,
+        "height": 780,
+        "file": "history-de-dark-1.5-compact.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "bec5ae1f185db6d91f1452bdd677fb87eaab5cc50baa1d702e804311ab0d9fc5",
+        "elapsed_seconds": 4.437
+      },
+      "transfers-en-light-1-compact": {
+        "width": 790,
+        "height": 520,
+        "file": "transfers-en-light-1-compact.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": true,
+        "sha256": "8c0b7cbf4c588196881e49f083e33f643bd8a6b73cd0b96030138f2f168d9ef6",
+        "elapsed_seconds": 3.985
+      },
+      "transfers-de-dark-1.5-compact": {
+        "width": 1350,
+        "height": 780,
+        "file": "transfers-de-dark-1.5-compact.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "eeb68d98ddf4957275d939918f56df45872ce3e24ba566b9da440304e427f9b2",
+        "elapsed_seconds": 3.562
+      },
+      "connections-en-light-1-compact": {
+        "width": 780,
+        "height": 480,
+        "file": "connections-en-light-1-compact.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": true,
+        "sha256": "3eb058edbbc83100f41afe5e2bf4be5d01384a127f1f46661a5f090e33518338",
+        "elapsed_seconds": 3.516
+      },
+      "connections-de-dark-1.5-compact": {
+        "width": 1170,
+        "height": 720,
+        "file": "connections-de-dark-1.5-compact.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "2da83950e87c81a19a7a15e985744af88bf3817fdb4022c73aa6954e41976c19",
+        "elapsed_seconds": 4.516
+      }
+    },
+    "fixture_sha256": {
+      "comparison/Left/Alpha.txt": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+      "comparison/Left/Second.txt": "7ad36216eb9d9a04b7841cfc5b6d7ea7031fa4583c17a20d10deac593a2323c6",
+      "comparison/Right/Reference.txt": "53bf884b6d496192d30392ad9ed610d80580b686103f81ba6c3768041f16f572"
+    },
+    "all_capture_processes_closed": true
+  },
+  "compact_view_directory": "build/qa-history-workarea-v48/compact-views-final/windows",
+  "remaining": "Physical monitor transfer and live Windows system DPI transition. With the detached history reopened under the simulated 800 \u00d7 480 work area, the main frame was 498\u2013500 logical pixels high. The detached frame fit within the work area."
+}
