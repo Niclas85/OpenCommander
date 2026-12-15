@@ -1,0 +1,207 @@
+{
+  "cases": [
+    "708-ONEDRIVE-SESSION",
+    "CLOUD-05"
+  ],
+  "package_build": "Windows v91 x64",
+  "product_commit": "c3e6a7e",
+  "rejected_access_token_fix": "d249afe",
+  "mount_renewal_order_fix": "c3e6a7e",
+  "source_test_fixture_fix": "ff093f0",
+  "archive_sha256": "4fed07a676427377a4c68007fefbd429093b2a4d36d4744153de9eba07bc73c1",
+  "manifest_sha256": "39027b529c6f5c869d14a9af612eb809e84ea10d9451e119a21f273c61cb5d46",
+  "exe_sha256": "2eb642dba78176eaeeaab1d76c3fce3ae3d3cfcda03083ceda04e975ee712cf1",
+  "verified_archive_entries": 749,
+  "transport": "Isolated Windows package, packaged rclone and WinFsp, synthetic loopback Graph and OAuth endpoints.",
+  "v89_before_fix": {
+    "raw_sha256": "aae3bad69916f7f9d331cc93658ec5559f6065b07431c952e3949c533f0e50ac",
+    "visible": [
+      "OneDrive hat die Sitzung vorübergehend abgewiesen. Die Anmeldung bleibt gespeichert. Ordner erneut laden. / OneDrive temporarily rejected the session. Your sign-in is still saved. Reload the folder. · Erneuter Versuch in 10 s / Retrying"
+    ],
+    "oauth_refresh_requests": 0
+  },
+  "v91_unexpired_rejected_access_token": {
+    "raw_sha256": "b7bbefa918e76371ebb8431d5373696ff7b4977a758681cc05adf9569664e086",
+    "refresh_requests": 1,
+    "displayed_listing": [
+      "QA saved session.txt"
+    ],
+    "restart_listing": [
+      "QA saved session.txt"
+    ]
+  },
+  "v91_session_recovery_and_cold_mount": {
+    "raw_sha256": "5de2259d722053df37c48bec14a8dc77ddd8f17431af6dd4bb89cf398232cebc",
+    "status_on_503": [
+      {
+        "Name": "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 353.0,
+        "Width": 468.0,
+        "Height": 26.0,
+        "Text": null
+      }
+    ],
+    "recovery": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null
+      }
+    ],
+    "rotated_listing": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null
+      }
+    ],
+    "restart_after_rotation": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null
+      }
+    ],
+    "account_binding_preserved": true,
+    "revoked_oauth_requests": 2,
+    "provider_gets_after_revocation_setup": 0,
+    "repair_action": [
+      {
+        "Name": "Repair connection …",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 382.0,
+        "Width": 468.0,
+        "Height": 30.0,
+        "Text": null
+      }
+    ],
+    "repair_message": [
+      {
+        "Name": "Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 353.0,
+        "Width": 468.0,
+        "Height": 26.0,
+        "Text": null
+      },
+      {
+        "Name": "Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 18.0,
+        "Top": 932.0,
+        "Width": 1353.0,
+        "Height": 13.0,
+        "Text": null
+      }
+    ],
+    "windows_closed": true,
+    "owned_win_fsp_mount_detached": true,
+    "local_control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790"
+  },
+  "package_smoke": {
+    "elapsed_seconds": 3.718,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "automated_runs_overlap": {
+    "windows_one_drive_mount_listing_and_account_binding": {
+      "path": "build/qa-onedrive-rejected-bearer/source-v91-windows-final.xml",
+      "sha256": "8fc21abdb6a19b5f333a1063e2e527b52799cf611a392609444293b1d66d7b71",
+      "tests": 41,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 41
+    },
+    "windows_listing_external_cloud_and_binding": {
+      "path": "build/qa-onedrive-rejected-bearer/source-windows.xml",
+      "sha256": "710564dfd5c22e619899b8b7d73b0b14d60e429a77fd9522d440fc8422d29636",
+      "tests": 119,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 119
+    },
+    "windows_online_login_oauth_and_configuration": {
+      "path": "build/qa-v90-onedrive-bearer/source-windows-online.xml",
+      "sha256": "48acdae0f1adeeea0884007ed85cbb59eaa309b88a13bf120e37ac413e598247",
+      "tests": 103,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "passed": 102
+    },
+    "linux_cloud_listing_and_external_cloud": {
+      "path": "build/qa-v91-onedrive-cold-mount/source-linux-supported.xml",
+      "sha256": "7bc1a79b67b0b951b7be7a3b63fff4e0aa63c26766bda460f7d29f70b38fd31e",
+      "tests": 109,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 11,
+      "passed": 98
+    },
+    "linux_cloud_and_restore_ui": {
+      "path": "build/qa-v91-onedrive-cold-mount/source-linux-ui-supported.xml",
+      "sha256": "0ea6d48fb135c945a25d4a27b33b256399046f2aa891ca6caa6cfaceef1eedce",
+      "tests": 78,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 30,
+      "passed": 48
+    }
+  },
+  "validation_notes": [
+    "A v90 cold mount could rotate the refresh credential before the coordinated provider listing wrote its account binding. The v91 repeat explicitly detached the old synthetic mount before the cold mount.",
+    "An earlier test run allowed a delta metadata probe from its previous synthetic mount into the next phase. The test unmounted its own fixture between phase changes and on exit.",
+    "The Windows test wrapper could not print a Unicode arrow using CP1252. The native child saved the complete UTF-8 proof after every assertion and all application windows and test mounts closed.",
+    "The first WSL UI run omitted rclone and failed a test that invokes rclone obscure. The repeat used the verified Linux rclone 1.75.2."
+  ],
+  "linux_initial_ui_without_rclone": {
+    "path": "build/qa-v91-onedrive-cold-mount/source-linux-ui.xml",
+    "sha256": "6cd50e9103a279bc8c32ff97c03edcbf8d558e00c34bc1af9cceddb1193e5758",
+    "tests": 78,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 30,
+    "passed": 47
+  },
+  "remaining": [
+    "Live Microsoft revocation and consent in an independent authorised test account",
+    "Exact macOS Build 718 reference"
+  ]
+}
