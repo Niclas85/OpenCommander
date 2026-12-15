@@ -1,0 +1,208 @@
+{
+  "case": "REG-THUMB-02",
+  "related_windows_cases": [
+    "MEDIA-02",
+    "MEDIA-12"
+  ],
+  "product_commit": "c5c9a3e",
+  "package": "Windows 0.3.25rc13 x64 v27",
+  "exe_sha256": "5a9187a8dd501db73e238b6f505860ea82823da9be8bb6e12dc16a459bc5704f",
+  "zip_sha256": "93bf2a1424475be2c938827e190298e2d16ed94909d2ccdd7104792f8c25a2df",
+  "qt": "6.11.2",
+  "scope": "Windows Qt offscreen with modules executed directly from v27 EXE, v27 packaged rclone/WinFsp mount and packaged media helper, own loopback FTP and private profile.",
+  "expected": "At most two real RETRs. Pending offscreen images, oversized image and remote MP4 do not read. Folder change cancels old thumbnails. Revisit uses cache.",
+  "held": [
+    "Pictures/QA 01.png",
+    "Pictures/QA 00.png"
+  ],
+  "maximum_simultaneous_retr": 2,
+  "retr_counts": {
+    "Pictures/QA 01.png": 3,
+    "Pictures/QA 00.png": 3,
+    "Neighbour/Green control.png": 2,
+    "Pictures/QA 39.png": 2
+  },
+  "cancelled_old_app_jobs": 2,
+  "remote_video_retr": 0,
+  "oversized_image_retr": 0,
+  "first_revisit_extra_retr": 0,
+  "folder_change_colour": [
+    0,
+    128,
+    0
+  ],
+  "same_local_mp4_colour": [
+    0,
+    0,
+    253
+  ],
+  "local_image_while_ftp_held": [
+    255,
+    0,
+    255
+  ],
+  "visible_first_colour": [
+    255,
+    0,
+    0
+  ],
+  "visible_last_colour": [
+    255,
+    255,
+    0
+  ],
+  "source_sha256_unchanged": {
+    "Neighbour\\Green control.png": "01dcdad12cce4b1ff8b88cc5d1c060fc629b1f52228b686a1bbce2bc96f27b67",
+    "Pictures\\QA 00.png": "eeb5d5d1824db9e43653590e9d4767f68146fc8e7c41bb93043af75ce22ee8b3",
+    "Pictures\\QA 01.png": "92e24f794ce12df6975f6c2e0fb4293ead60b88466094dbee21c51217285862f",
+    "Pictures\\QA 02.png": "43ef411d70ae4d683ed6146c17e98e4ec6a015bf261cbb4e79ef92a37e2806fd",
+    "Pictures\\QA 03.png": "92e24f794ce12df6975f6c2e0fb4293ead60b88466094dbee21c51217285862f",
+    "Pictures\\QA 04.png": "43ef411d70ae4d683ed6146c17e98e4ec6a015bf261cbb4e79ef92a37e2806fd",
+    "Pictures\\QA 05.png": "92e24f794ce12df6975f6c2e0fb4293ead60b88466094dbee21c51217285862f",
+    "Pictures\\QA 06.png": "43ef411d70ae4d683ed6146c17e98e4ec6a015bf261cbb4e79ef92a37e2806fd",
+    "Pictures\\QA 07.png": "92e24f794ce12df6975f6c2e0fb4293ead60b88466094dbee21c51217285862f",
+    "Pictures\\QA 08.png": "43ef411d70ae4d683ed6146c17e98e4ec6a015bf261cbb4e79ef92a37e2806fd",
+    "Pictures\\QA 09.png": "92e24f794ce12df6975f6c2e0fb4293ead60b88466094dbee21c51217285862f",
+    "Pictures\\QA 10.png": "43ef411d70ae4d683ed6146c17e98e4ec6a015bf261cbb4e79ef92a37e2806fd",
+    "Pictures\\QA 11.png": "92e24f794ce12df6975f6c2e0fb4293ead60b88466094dbee21c51217285862f",
+    "Pictures\\QA 12.png": "43ef411d70ae4d683ed6146c17e98e4ec6a015bf261cbb4e79ef92a37e2806fd",
+    "Pictures\\QA 13.png": "92e24f794ce12df6975f6c2e0fb4293ead60b88466094dbee21c51217285862f",
+    "Pictures\\QA 14.png": "43ef411d70ae4d683ed6146c17e98e4ec6a015bf261cbb4e79ef92a37e2806fd",
+    "Pictures\\QA 15.png": "92e24f794ce12df6975f6c2e0fb4293ead60b88466094dbee21c51217285862f",
+    "Pictures\\QA 16.png": "43ef411d70ae4d683ed6146c17e98e4ec6a015bf261cbb4e79ef92a37e2806fd",
+    "Pictures\\QA 17.png": "92e24f794ce12df6975f6c2e0fb4293ead60b88466094dbee21c51217285862f",
+    "Pictures\\QA 18.png": "43ef411d70ae4d683ed6146c17e98e4ec6a015bf261cbb4e79ef92a37e2806fd",
+    "Pictures\\QA 19.png": "92e24f794ce12df6975f6c2e0fb4293ead60b88466094dbee21c51217285862f",
+    "Pictures\\QA 20.png": "43ef411d70ae4d683ed6146c17e98e4ec6a015bf261cbb4e79ef92a37e2806fd",
+    "Pictures\\QA 21.png": "92e24f794ce12df6975f6c2e0fb4293ead60b88466094dbee21c51217285862f",
+    "Pictures\\QA 22.png": "43ef411d70ae4d683ed6146c17e98e4ec6a015bf261cbb4e79ef92a37e2806fd",
+    "Pictures\\QA 23.png": "92e24f794ce12df6975f6c2e0fb4293ead60b88466094dbee21c51217285862f",
+    "Pictures\\QA 24.png": "43ef411d70ae4d683ed6146c17e98e4ec6a015bf261cbb4e79ef92a37e2806fd",
+    "Pictures\\QA 25.png": "92e24f794ce12df6975f6c2e0fb4293ead60b88466094dbee21c51217285862f",
+    "Pictures\\QA 26.png": "43ef411d70ae4d683ed6146c17e98e4ec6a015bf261cbb4e79ef92a37e2806fd",
+    "Pictures\\QA 27.png": "92e24f794ce12df6975f6c2e0fb4293ead60b88466094dbee21c51217285862f",
+    "Pictures\\QA 28.png": "43ef411d70ae4d683ed6146c17e98e4ec6a015bf261cbb4e79ef92a37e2806fd",
+    "Pictures\\QA 29.png": "92e24f794ce12df6975f6c2e0fb4293ead60b88466094dbee21c51217285862f",
+    "Pictures\\QA 30.png": "43ef411d70ae4d683ed6146c17e98e4ec6a015bf261cbb4e79ef92a37e2806fd",
+    "Pictures\\QA 31.png": "92e24f794ce12df6975f6c2e0fb4293ead60b88466094dbee21c51217285862f",
+    "Pictures\\QA 32.png": "43ef411d70ae4d683ed6146c17e98e4ec6a015bf261cbb4e79ef92a37e2806fd",
+    "Pictures\\QA 33.png": "92e24f794ce12df6975f6c2e0fb4293ead60b88466094dbee21c51217285862f",
+    "Pictures\\QA 34.png": "43ef411d70ae4d683ed6146c17e98e4ec6a015bf261cbb4e79ef92a37e2806fd",
+    "Pictures\\QA 35.png": "92e24f794ce12df6975f6c2e0fb4293ead60b88466094dbee21c51217285862f",
+    "Pictures\\QA 36.png": "43ef411d70ae4d683ed6146c17e98e4ec6a015bf261cbb4e79ef92a37e2806fd",
+    "Pictures\\QA 37.png": "92e24f794ce12df6975f6c2e0fb4293ead60b88466094dbee21c51217285862f",
+    "Pictures\\QA 38.png": "43ef411d70ae4d683ed6146c17e98e4ec6a015bf261cbb4e79ef92a37e2806fd",
+    "Pictures\\QA 39.png": "043b0a7d663b09107bf960a5fc5db05b649bb9a9ca4dffc1107489a79daa1b05",
+    "Pictures\\QA 40 oversized.png": "8fcc7051cf00ddd82e485a97812ce66198ccb8286f0d0373d7e04973dbccdb61",
+    "Pictures\\QA 41 video.mp4": "21f83a73ca20d166dd75dd96aa7b697ba128cb07e1b9ee006efa64ea1430b12f"
+  },
+  "screenshots": {
+    "reg-thumb-02-loopback-ftp-c5c9a3e-while-two-ftp-held.png": "2391a0c4f1f2e5880adc280b3573e1256b86ae9a4147eaf472de256eb2246302",
+    "reg-thumb-02-loopback-ftp-c5c9a3e-neighbour.png": "d2e5f47ec65eaab4de92660cacd25f9b7c286d0af02746b22f597d1de2481631",
+    "reg-thumb-02-loopback-ftp-c5c9a3e-first.png": "0f26f5c9a0bf7458da857cd7657f8ea4748e12254ff7be63a8ae879a966238b1",
+    "reg-thumb-02-loopback-ftp-c5c9a3e-last.png": "95555d76f2457c6d1e5e61179faf7d3ebd0f9d0aa315bc9c569e23a7b0c7f4c4"
+  },
+  "ftp_events": [
+    [
+      "RETR",
+      "Pictures/QA 01.png"
+    ],
+    [
+      "held",
+      "Pictures/QA 01.png"
+    ],
+    [
+      "RETR",
+      "Pictures/QA 00.png"
+    ],
+    [
+      "held",
+      "Pictures/QA 00.png"
+    ],
+    [
+      "released",
+      "Pictures/QA 01.png"
+    ],
+    [
+      "released",
+      "Pictures/QA 00.png"
+    ],
+    [
+      "sent",
+      "Pictures/QA 01.png"
+    ],
+    [
+      "sent",
+      "Pictures/QA 00.png"
+    ],
+    [
+      "RETR",
+      "Neighbour/Green control.png"
+    ],
+    [
+      "sent",
+      "Neighbour/Green control.png"
+    ],
+    [
+      "RETR",
+      "Neighbour/Green control.png"
+    ],
+    [
+      "sent",
+      "Neighbour/Green control.png"
+    ],
+    [
+      "RETR",
+      "Pictures/QA 00.png"
+    ],
+    [
+      "sent",
+      "Pictures/QA 00.png"
+    ],
+    [
+      "RETR",
+      "Pictures/QA 01.png"
+    ],
+    [
+      "sent",
+      "Pictures/QA 01.png"
+    ],
+    [
+      "RETR",
+      "Pictures/QA 00.png"
+    ],
+    [
+      "sent",
+      "Pictures/QA 00.png"
+    ],
+    [
+      "RETR",
+      "Pictures/QA 01.png"
+    ],
+    [
+      "sent",
+      "Pictures/QA 01.png"
+    ],
+    [
+      "RETR",
+      "Pictures/QA 39.png"
+    ],
+    [
+      "sent",
+      "Pictures/QA 39.png"
+    ],
+    [
+      "RETR",
+      "Pictures/QA 39.png"
+    ],
+    [
+      "sent",
+      "Pictures/QA 39.png"
+    ]
+  ],
+  "mount_removed": true,
+  "status": "FTP-Variante bestanden. Gesamtfall bleibt teilbelegt.",
+  "soll": "Höchstens zwei gleichzeitige FTP-Inhaltsabrufe. Aus der Ansicht gescrollte wartende Zeilen lösen keinen Abruf aus. Beim Ordnerwechsel dürfen späte Ergebnisse keiner neuen Zeile zugeordnet werden.",
+  "ist": "Zwei kontrolliert angehaltene RETR. Beim Scrollen startete kein zusätzlicher Abruf. Ordnerwechsel setzte beide Abbruchsignale, danach lieferte der Nachbarordner die grüne Miniatur. Die erste Miniatur wurde beim erneuten Öffnen aus dem Cache angezeigt.",
+  "remaining": "Scrollen und Abbruch mit zwei gezielt verzögerten Abrufen auf einer getrennten SMB-Freigabe, einschliesslich der Gegenprobe mit derselben MP4."
+}
