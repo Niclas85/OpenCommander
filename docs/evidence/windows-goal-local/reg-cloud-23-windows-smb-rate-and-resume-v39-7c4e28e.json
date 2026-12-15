@@ -1,0 +1,191 @@
+{
+  "case": "REG-CLOUD-23 / JOB-01",
+  "commit": "7c4e28e",
+  "build": "Windows 0.3.25rc13 x64 v39",
+  "result": "Windows rate measurements, write/verification phases and pause/restart passed on SMB with a controlled source. Direct live cloud remains open.",
+  "rate": {
+    "smb_test_output_retained": true,
+    "case": "REG-CLOUD-23 / JOB-01",
+    "commit": "7c4e28e",
+    "variant": "v39",
+    "scope": "Package code loaded directly from Windows EXE, Qt offscreen. Own local read-only WebDAV over WinFsp, actual SMB target. Controlled gates at report_transfer, independent SMB staged file stat and readback. No live cloud account.",
+    "exe_sha256": "64d5524d19a1f1a584f32327f94c8915f25b3ad35ea72019fbdcc63336626fdf",
+    "zip_sha256": "4af65260f3ccf3d41f32166aa77cff20498c09d7a7e1b642f8dfe2cbac648188",
+    "events": {
+      "small-flush": {
+        "observed_at": 387492.093,
+        "bytes": 32768,
+        "stage_b_bytes": null,
+        "verified_bytes": 0,
+        "visible": false,
+        "receipt": false
+      },
+      "copy-1": {
+        "observed_at": 387492.593,
+        "bytes": 1081344,
+        "stage_b_bytes": 1048576,
+        "verified_bytes": 0,
+        "visible": false,
+        "receipt": false
+      },
+      "copy-2": {
+        "observed_at": 387493.89,
+        "bytes": 2129920,
+        "stage_b_bytes": 2097152,
+        "verified_bytes": 0,
+        "visible": false,
+        "receipt": false
+      },
+      "flushing": {
+        "observed_at": 387494.281,
+        "bytes": 4227072,
+        "stage_b_bytes": 4194304,
+        "verified_bytes": 0,
+        "visible": false,
+        "receipt": false
+      },
+      "publishing": {
+        "observed_at": 387494.781,
+        "bytes": 4227072,
+        "stage_b_bytes": 4194304,
+        "verified_bytes": 0,
+        "visible": false,
+        "receipt": false
+      },
+      "verifying": {
+        "observed_at": 387494.937,
+        "bytes": 4227072,
+        "stage_b_bytes": null,
+        "verified_bytes": 32768,
+        "visible": true,
+        "receipt": false
+      }
+    },
+    "display": {
+      "small-flush": {
+        "details": "Finishing writes · 0% · 32.0 KiB / 4.0 MiB · 0 / 2 files\nTotal active time 0 s\nA.txt",
+        "pixels": 0,
+        "clock": 387492.296
+      },
+      "copy-1": {
+        "details": "Copy · 25% · 1.0 MiB / 4.0 MiB · 1 / 2 files\nTotal active time 0 s · — · Remaining time unknown\nB.bin",
+        "pixels": 25,
+        "clock": 387492.625
+      },
+      "copy-2": {
+        "details": "Copy · 50% · 2.0 MiB / 4.0 MiB · 1 / 2 files\nTotal active time 2 s · 675.5 KiB/s · Remaining time unknown\nB.bin",
+        "pixels": 50,
+        "clock": 387494.062,
+        "bytes_per_second": 691672.8232175101,
+        "independent_staged_bytes_per_second": 691672.8232175101,
+        "independent_observer_rate": 808462.6060011067
+      },
+      "flushing": {
+        "details": "Finishing writes · 50% · 4.0 MiB / 4.0 MiB · 1 / 2 files\nTotal active time 2 s\nB.bin",
+        "pixels": 50,
+        "clock": 387494.312
+      },
+      "publishing": {
+        "details": "Publishing destination · 99% · 4.0 MiB / 4.0 MiB · 2 / 2 files\nTotal active time 3 s\nQA rate",
+        "pixels": -1,
+        "clock": 387494.828
+      },
+      "verifying": {
+        "details": "Verifying and finalizing · 0%\nCopied: 4.0 MiB / 4.0 MiB\nChecked: 32.0 KiB / 4.0 MiB · 0 / 2 files verified\nA.txt",
+        "pixels": 0,
+        "clock": 387495.062
+      }
+    },
+    "independent_sha256_both_endpoints": {
+      "A.txt": "b217b65e6f205f41b3fb8ef90cf7c44da93f630ca03965273485bbb21a5cccf5",
+      "B.bin": "9a0d0bb5f0f103eff1b421bcd827b311b61544d343c04f5b47f81ac3a335e38f"
+    },
+    "control_unchanged": true,
+    "completed_receipts": 1,
+    "screenshots": {
+      "copy-2.png": "513d9cc904702ea2ba4f7c6c6c11ff4249969adc83c721ed279baad977edc2db",
+      "flushing.png": "61d06b87275e3ff1e9ec23c092e3ce1a7845a7d192cd67ab0846db23c0149c7c",
+      "publishing.png": "387f03d86435b73a31274b624e9167e464d2024edaa10fc7f824d75169b609f4",
+      "verifying.png": "64627c43108dda881c2f2a0bbc193a40df6ef1371398531ea2378b7a34eaddb2"
+    },
+    "processes_and_mount_closed": true,
+    "smb_qa_folder_removed": false,
+    "screenshot_paths": {
+      "copy-2.png": "build/qa-rate-to-smb-v39-proof/copy-2.png",
+      "flushing.png": "build/qa-rate-to-smb-v39-proof/flushing.png",
+      "publishing.png": "build/qa-rate-to-smb-v39-proof/publishing.png",
+      "verifying.png": "build/qa-rate-to-smb-v39-proof/verifying.png"
+    }
+  },
+  "resume": {
+    "case": "REG-CLOUD-23",
+    "commit": "7c4e28e",
+    "package": "Windows 0.3.25rc13 x64 v39",
+    "exe_sha256": "64d5524d19a1f1a584f32327f94c8915f25b3ad35ea72019fbdcc63336626fdf",
+    "archive_sha256": "4af65260f3ccf3d41f32166aa77cff20498c09d7a7e1b642f8dfe2cbac648188",
+    "before_restart": {
+      "id": "88b1a397eb4848dc811fe30aa9c79cd6",
+      "pid": 93212,
+      "partial_bytes": 2097152,
+      "partial_sha256": "b888cde031583826ae3eb7a4b3aac8ba950ffb3e8834d2e8c4072df0b85cdf4a",
+      "progress": {
+        "phase": "copying",
+        "name": "B-resume.bin",
+        "bytes_done": 2129920,
+        "bytes_resumed": 0,
+        "files_resumed": 0,
+        "has_directories": true,
+        "provider_directory": true,
+        "bytes_total": 5275648,
+        "files_total": 2,
+        "files_done": 1,
+        "verify_bytes_checked": 0,
+        "verify_files_checked": 0,
+        "resume_files_total": 0,
+        "resume_files_checked": 0,
+        "resume_bytes_total": 0,
+        "resume_bytes_checked": 0,
+        "readback_bytes_checked": 32768,
+        "readback_bytes_total": 32768
+      },
+      "source_hashes": {
+        "A-control.txt": "b217b65e6f205f41b3fb8ef90cf7c44da93f630ca03965273485bbb21a5cccf5",
+        "B-resume.bin": "13e3b6c714b3b745fda13cf24b442d32d368835160452cb5c3fc36d5aa3a2d2f"
+      },
+      "control_sha256": "4a34cc1bfcaae8617e7ec28749b85e05c70d2fddda6c17d7fa290a6d7048b69d"
+    },
+    "after_restart": {
+      "id": "88b1a397eb4848dc811fe30aa9c79cd6",
+      "local_sha256": {
+        "A-control.txt": "b217b65e6f205f41b3fb8ef90cf7c44da93f630ca03965273485bbb21a5cccf5",
+        "B-resume.bin": "13e3b6c714b3b745fda13cf24b442d32d368835160452cb5c3fc36d5aa3a2d2f"
+      },
+      "history_count": 1,
+      "pid": 61916,
+      "percent": 100
+    },
+    "source_offline_during_startup": true,
+    "published_after_explicit_resume_only": true,
+    "test_windows_and_mount_closed": true,
+    "smb_test_output_retained": true,
+    "scope": "Two separate Windows Qt processes, with verified modules executed from the unpacked Windows EXE. Read-only WinFsp WebDAV from private loopback to a dedicated real SMB share. The source was down on restart and recovered before the user action Resume.",
+    "screenshots": {
+      "completed-after-restart.png": "1730a5adfc187578061f5b1ca34fb2f0964c41206efc2f0fdf6893834b5b85a5",
+      "paused-after-restart.png": "e03ea49b2aa2877ed53a248ad21dab3f8703b4999d9aa82020160ba44ab3e9ed",
+      "paused-before-restart.png": "03053a7a8ea839866233946e8b17cc1cd1146d0b43287a950eaba98f48521b6e"
+    },
+    "screenshot_paths": {
+      "completed-after-restart.png": "build/qa-resume-to-smb-v39-confirmed/completed-after-restart.png",
+      "paused-after-restart.png": "build/qa-resume-to-smb-v39-confirmed/paused-after-restart.png",
+      "paused-before-restart.png": "build/qa-resume-to-smb-v39-confirmed/paused-before-restart.png"
+    }
+  },
+  "cleanup": {
+    "test_processes_and_win_fsp_closed": true,
+    "smb_outputs_retained": true,
+    "reason": "Automatische Ausführungsrichtlinie lehnte den Löschbefehl für den dedizierten NAS-Testordner ab.",
+    "smb_test_folder": "\\\\192.168.0.22\\Test\\OpenCommander-QA-rate-v39-d30fb0510655455c96db352d1e26f5d6",
+    "excluded_local_trial": "C:\\192.168.0.22\\Test\\OpenCommander-QA-rate-v39-d30fb0510655455c96db352d1e26f5d6\\Resume",
+    "excluded_local_trial_reason": "Ein fehlender UNC-Präfix im ersten Wiederaufnahmeversuch führte zu einem lokalen Ausschlusslauf. Der separate bestätigte Wiederaufnahmelauf verwendete die echte UNC-Freigabe. Die automatische Ausführungsrichtlinie lehnte auch den Löschbefehl für den lokalen QA-Ordner ab."
+  }
+}
