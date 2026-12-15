@@ -1034,6 +1034,21 @@ def test_safe_eject_does_not_treat_access_denied_as_success_or_force_removal(mon
     assert calls == ['Eject']
 
 
+def test_safe_eject_refuses_a_replaced_drive_at_the_same_letter(monkeypatch):
+    import win32com.client
+
+    calls = []
+    item = SimpleNamespace(InvokeVerb=calls.append)
+    shell = SimpleNamespace(Namespace=lambda _: SimpleNamespace(ParseName=lambda _: item))
+    monkeypatch.setattr(win32com.client, 'Dispatch', lambda _: shell)
+    monkeypatch.setattr(windows_native, 'drive_location', lambda _: {'kind': 'DVD', 'media_serial': 200})
+    original = {'path': 'D:\\', 'kind': 'DVD', 'media_serial': 100}
+
+    with pytest.raises(OSError, match='Drive changed. Select the drive again'):
+        windows_native.dispatch('eject', original)
+    assert calls == []
+
+
 @pytest.mark.parametrize('kind', [2, 5])
 def test_drive_list_omits_empty_removable_media(monkeypatch, kind):
     import pywintypes

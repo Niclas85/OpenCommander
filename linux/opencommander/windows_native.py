@@ -1063,12 +1063,20 @@ def dispatch(action, identifier):
         import pythoncom
         import win32api
         import win32com.client
+        selected = identifier if isinstance(identifier, dict) else None
+        if selected is not None:
+            identifier = selected['path']
+            root = Path(identifier)
+            if len(root.drive) != 2 or not root.drive[0].isalpha() or root.drive[1] != ':' or root.anchor != str(root):
+                raise ValueError('A Windows drive root is required')
         # Let the shell perform safe removal; never force-dismount a busy volume.
         pythoncom.CoInitialize()
         try:
             item = win32com.client.Dispatch('Shell.Application').Namespace(17).ParseName(identifier)
             if item is None:
                 raise OSError('Drive unavailable')
+            if selected is not None and not same_removable_media(selected, drive_location(root), require_identity=True):
+                raise OSError('Datenträger hat sich geändert. Datenträger erneut auswählen. / Drive changed. Select the drive again.')
             item.InvokeVerb('Eject')
             for _ in range(100):
                 try:

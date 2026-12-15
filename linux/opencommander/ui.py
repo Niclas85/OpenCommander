@@ -3443,18 +3443,27 @@ class MainWindow(QMainWindow):
             self.activate(active)
         return affected
 
-    def disconnect_network_place(self, location, dialog=None):
+    def disconnect_windows_place(self, location, dialog=None):
         from .integrations import invoke
         from .provider_mounts import mount_namespace_path
 
         de = self.language == 'de'
+        eject = bool(location.get('eject'))
+        if eject:
+            title = 'Datenträger auswerfen' if de else 'Eject drive'
+            prompt = 'Datenträger auswerfen: ' if de else 'Eject drive: '
+            pending = 'Datenträger wird ausgeworfen …' if de else 'Ejecting drive …'
+            finished = 'Datenträger ausgeworfen.' if de else 'Drive ejected.'
+        else:
+            title = 'Netzlaufwerk trennen' if de else 'Disconnect network location'
+            prompt = 'Verbindung trennen: ' if de else 'Disconnect: '
+            pending = 'Verbindung wird getrennt …' if de else 'Disconnecting network location …'
+            finished = 'Netzlaufwerk getrennt.' if de else 'Network location disconnected.'
         status = dialog.status if dialog else self.status
         if self.closing or self.busy or (dialog and dialog.pending):
             status.setText('Zuerst laufenden Dateivorgang abschließen.' if de else 'Wait for the current file operation.')
             return
-        if not location['path'] or QMessageBox.question(
-                dialog or self, 'Netzlaufwerk trennen' if de else 'Disconnect network location',
-                ('Verbindung trennen: ' if de else 'Disconnect: ') + location['name']) != QMessageBox.Yes:
+        if not location['path'] or QMessageBox.question(dialog or self, title, prompt + location['name']) != QMessageBox.Yes:
             return
 
         root = mount_namespace_path(location['path'])
@@ -3470,9 +3479,12 @@ class MainWindow(QMainWindow):
         if dialog:
             dialog.pending = True
             dialog.progress.show()
-        status.setText('Verbindung wird getrennt …' if de else 'Disconnecting network location …')
-        request = dict(id=location['id'], remote=location.get('remote') or location['path'])
-        task = Task(lambda: invoke('disconnect-network', request))
+        status.setText(pending)
+        if eject:
+            task = Task(lambda: invoke('eject', location))
+        else:
+            request = dict(id=location['id'], remote=location.get('remote') or location['path'])
+            task = Task(lambda: invoke('disconnect-network', request))
 
         def done(locations, error):
             self.busy = False
@@ -3492,7 +3504,7 @@ class MainWindow(QMainWindow):
             else:
                 self.integration_locations = locations
                 self.update_places()
-            status.setText('Netzlaufwerk getrennt.' if de else 'Network location disconnected.')
+            status.setText(finished)
 
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.start_background(task)
@@ -3620,8 +3632,13 @@ class MainWindow(QMainWindow):
             sync_kind = (getattr(self, 'local_cloud_providers', {}).get(path) or local_provider_kind(path)
                          if path in getattr(self, 'local_cloud_places', ()) else None)
             device = next((row for row in self.integration_locations if row.get('path') == str(path)), None)
-            if os.name == 'nt' and device and device.get('kind') == 'Network' and device.get('unmount'):
-                button.disconnect_place = lambda device=dict(device): self.disconnect_network_place(device)
+            if os.name == 'nt' and device:
+                if device.get('eject'):
+                    button.disconnect_title = 'Datenträger auswerfen' if self.language == 'de' else 'Eject drive'
+                elif device.get('kind') == 'Network' and device.get('unmount'):
+                    button.disconnect_title = 'Netzlaufwerk trennen' if self.language == 'de' else 'Disconnect network location'
+                if hasattr(button, 'disconnect_title'):
+                    button.disconnect_place = lambda device=dict(device): self.disconnect_windows_place(device)
             if icon_profile:
                 button.setIcon(provider_icon(icon_profile.get('kind')))
             elif sync_kind:
@@ -3709,8 +3726,7 @@ class MainWindow(QMainWindow):
             menu.addSeparator()
             menu.addAction('Bearbeiten …' if self.language == 'de' else 'Edit …', button.edit_place)
         if hasattr(button, 'disconnect_place'):
-            menu.addAction('Netzlaufwerk trennen' if self.language == 'de' else 'Disconnect network location',
-                           button.disconnect_place)
+            menu.addAction(button.disconnect_title, button.disconnect_place)
         menu.exec(button.mapToGlobal(point))
 
     def open_removable_place(self, device):
