@@ -1,0 +1,49 @@
+{
+  "build": "Windows v86 x64",
+  "product_commit": "8aad690",
+  "related_cases": [
+    "PLACE-05",
+    "DEVICE-01"
+  ],
+  "windows_drive_type_for_elements": 3,
+  "helper_classifies_elements_as_usb": true,
+  "stable_volume_identity_matches_windows": true,
+  "helper_classifies_internal_ntfs_as_drive": true,
+  "fixed_media_shell_eject_flag": false,
+  "package": {
+    "entries": 749,
+    "manifest_sha256": "4da8e2dc9f3d4ec5a32d8ef080ade0dd308ee319976ef90629542019427e2512",
+    "app_exe_sha256": "8d107fef3e3fa3e93e6c9d428886cd4bb21183276582bd167f2f6fa69c83b1ff",
+    "previous_manifest_sha256": "1232b8cdc9b6b5d4947d7b25df07b7ce3d4ba8db4e1726455f66fc509ab232c4",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.windows_native"
+    ]
+  },
+  "visible_order_after_legacy_settings_migration": [
+    "QA Place B",
+    "Elements (D:)",
+    "QA Place A"
+  ],
+  "visible_order_after_restart": [
+    "QA Place B",
+    "Elements (D:)",
+    "QA Place A"
+  ],
+  "physical_disconnect_performed": false,
+  "native_regression_passed": true,
+  "test_windows_closed": true,
+  "automated_windows_suite": {
+    "tests": 217,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "archive": {
+    "zip_sha256": "aace95925202172e3b3b30e7fb122e5e9706931c4cc663d050fcb7768780fe67",
+    "zip_bytes": 130162136,
+    "zip_members_verified": 749
+  },
+  "archive_path": "build/qa-v86-fixed-usb-places/package-reviewed/artifacts/OpenCommander-windows-x64.zip",
+  "test_scope": "Native Windows package tested with attached Elements. The controlled Windows UI regression tested a different drive letter and an unrelated replacement volume. No physical reconnect or safe removal in this run."
+}
