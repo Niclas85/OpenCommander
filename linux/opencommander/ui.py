@@ -4342,8 +4342,9 @@ class MainWindow(QMainWindow):
         windows_style = ''
         if os.name == 'nt':
             windows_style = f'''
-                QFrame#pane QScrollBar::add-line:vertical, QFrame#pane QScrollBar::sub-line:vertical {{ height: 0; }}
-                QFrame#pane QScrollBar::add-page:vertical, QFrame#pane QScrollBar::sub-page:vertical {{ background: transparent; }}
+                QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
+                QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: transparent; }}
+                QTableCornerButton::section {{ background: {inset}; border: none; }}
                 QDockWidget#HistoryDock::title {{
                     background: {panel};
                     color: {fg};
