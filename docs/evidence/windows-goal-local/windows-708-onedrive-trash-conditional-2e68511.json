@@ -1,0 +1,227 @@
+{
+  "case": "708-TRASH-GUARDS",
+  "build": "Windows v58 2e68511",
+  "exe_sha256": "3ccf71a14dc9674bab5694f4949fe2f450aa3f588e5227a18af2188ae214351c",
+  "zip_sha256": "d36fcb438e711dda844afa8e212911b634281f422b94f0b11a8f678d439963ca",
+  "scope": "Original frozen Windows App, controlled rclone routing fixture and a private, non-forwarding TLS relay. Synthetic credentials and test files only.",
+  "cancelled_without_mutation": true,
+  "ui_prompt": {
+    "title": "Move to trash",
+    "controls": [],
+    "picture": {
+      "name": "windows-708-onedrive-trash-confirmation-2e68511.png",
+      "sha256": "73ca514a6de0d265a2f469b9cee6656116176847104830cdf293e3e1f6a077c0",
+      "width": 516,
+      "height": 145
+    }
+  },
+  "race_result": {
+    "phase": "race",
+    "method": "DELETE",
+    "transport": "direct-tls",
+    "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+    "fixture": true,
+    "if_match": "\"QA-revision-1\"",
+    "server_etag": "\"QA-revision-2\"",
+    "status": 412
+  },
+  "ui_race_error": [
+    {
+      "Name": "OneDrive-Element hat sich geändert. Dateiliste neu laden. / OneDrive item changed; reload the folder.",
+      "Type": "ControlType.Text",
+      "Value": null,
+      "Enabled": true,
+      "Left": 18.0,
+      "Top": 932.0,
+      "Width": 1353.0,
+      "Height": 13.0,
+      "Text": null
+    }
+  ],
+  "fresh_confirmation_result": {
+    "phase": "confirmed",
+    "method": "DELETE",
+    "transport": "direct-tls",
+    "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+    "fixture": true,
+    "if_match": "\"QA-revision-2\"",
+    "server_etag": "\"QA-revision-2\"",
+    "status": 204
+  },
+  "history": [
+    {
+      "id": "9cbcc8d25cd04cb0ae0fe5ecf614adec",
+      "label": "provider_trash",
+      "time": 1797330324.566139,
+      "records": [
+        {
+          "source": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v55-native-queue\\af991e81bd\\private-profile-online-mounts\\oc_QaTrash\\QA recycle.txt",
+          "destination": "OneDrive",
+          "kind": "provider_trash",
+          "reverted": false
+        }
+      ]
+    }
+  ],
+  "independent_http_audit_initial": {
+    "active": {
+      "fixture-recycle": "532eaabd9574880dbf76b9b8cc00832c20a6ec113d682299550d7a6e0f345e25",
+      "fixture-control": "e67e6dfefdba04199d742876d53cf1d36aaba9bd942e41873a617dcd334b1359"
+    },
+    "bin": {}
+  },
+  "independent_http_audit_final": {
+    "active": {
+      "fixture-control": "e67e6dfefdba04199d742876d53cf1d36aaba9bd942e41873a617dcd334b1359"
+    },
+    "bin": {
+      "fixture-recycle": "c85a15907c0bd6abe4808730c7d422f32a57b8247f11402e47f72ef842b049ed"
+    }
+  },
+  "untouched_local_control_sha256": "8d3509b680d547880fd1e8b918e18b370b8b8267f737e32998f6ddc6408faad6",
+  "request_events": [
+    {
+      "phase": "initial",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/root",
+      "fixture": true
+    },
+    {
+      "phase": "initial",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+      "fixture": true
+    },
+    {
+      "phase": "initial",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/root",
+      "fixture": true
+    },
+    {
+      "phase": "initial",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/root/delta",
+      "fixture": true
+    },
+    {
+      "phase": "initial",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive",
+      "fixture": true
+    },
+    {
+      "phase": "initial",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/root",
+      "fixture": true
+    },
+    {
+      "phase": "initial",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+      "fixture": true
+    },
+    {
+      "phase": "race",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/root",
+      "fixture": true
+    },
+    {
+      "phase": "race",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+      "fixture": true
+    },
+    {
+      "phase": "race",
+      "method": "GET",
+      "transport": "direct-tls",
+      "path": "/v1.0/drives/fixture-drive/root:/QA recycle.txt",
+      "fixture": true
+    },
+    {
+      "phase": "race",
+      "method": "DELETE",
+      "transport": "direct-tls",
+      "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+      "fixture": true,
+      "if_match": "\"QA-revision-1\"",
+      "server_etag": "\"QA-revision-2\"",
+      "status": 412
+    },
+    {
+      "phase": "race",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/root",
+      "fixture": true
+    },
+    {
+      "phase": "race",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+      "fixture": true
+    },
+    {
+      "phase": "confirmed",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/root",
+      "fixture": true
+    },
+    {
+      "phase": "confirmed",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+      "fixture": true
+    },
+    {
+      "phase": "confirmed",
+      "method": "GET",
+      "transport": "direct-tls",
+      "path": "/v1.0/drives/fixture-drive/root:/QA recycle.txt",
+      "fixture": true
+    },
+    {
+      "phase": "confirmed",
+      "method": "DELETE",
+      "transport": "direct-tls",
+      "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+      "fixture": true,
+      "if_match": "\"QA-revision-2\"",
+      "server_etag": "\"QA-revision-2\"",
+      "status": 204
+    },
+    {
+      "phase": "confirmed",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/root",
+      "fixture": true
+    },
+    {
+      "phase": "confirmed",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+      "fixture": true
+    }
+  ],
+  "closed": true,
+  "packaging": "The original OpenCommander.exe and helper were byte-identical in the fixture copy. The two rclone entry points in that copy were adapters that routed only the synthetic profile to loopback and ran the original packaged rclone tools. Graph read and DELETE were performed by the app over verified TLS to a local relay that never forwards externally. Trust was limited to the test process.",
+  "cleanup": "The isolated app exited and the fixture WinFsp mount and adapters were stopped. Later process inventory found no surviving test process.",
+  "limitations": "A controlled Graph provider and synthetic files were used. Live OneDrive recovery is documented in the separate earlier provider test. Cross-account live permission variants remain open."
+}
