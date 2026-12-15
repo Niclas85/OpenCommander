@@ -2521,6 +2521,53 @@ def test_provider_containment_does_not_resolve_winfsp_volume(tmp_path, monkeypat
     engine.undo(); assert not (root / source.name).exists()
 
 
+@pytest.mark.parametrize(('error', 'message'), [
+    (FileNotFoundError(2, 'missing WinFsp key'), 'Install WinFsp'),
+    (PermissionError(5, 'WinFsp key cannot be read'), 'Could not read the WinFsp registration'),
+])
+def test_winfsp_preflight_reports_missing_and_unreadable_registration(tmp_path, monkeypatch, error, message):
+    import winreg
+    from opencommander import rclone_runtime
+
+    def open_key(hive, name, *args):
+        assert hive == winreg.HKEY_LOCAL_MACHINE and name == r'SOFTWARE\WinFsp'
+        raise error
+
+    monkeypatch.setattr(winreg, 'OpenKey', open_key)
+    monkeypatch.setattr(windows_mounts, 'processes', lambda: [])
+    monkeypatch.setattr(rclone_runtime, 'ensure_cloud_backend', lambda *_: pytest.fail('Backend started'))
+    main = SimpleNamespace(state_dir=tmp_path / 'state')
+    with pytest.raises(RuntimeError, match=message):
+        windows_mounts.mount_profile(main, {'id': 'oc_fixture', 'kind': 'webdav'}, threading.Event())
+    assert not (tmp_path / 'state-online-mounts').exists()
+
+
+def test_winfsp_mount_clears_temporary_control_credential_if_backend_cannot_start(tmp_path, monkeypatch):
+    import winreg
+    from contextlib import nullcontext
+    from opencommander import rclone_runtime, server_connections
+
+    events = []
+    def keyring(root, purpose, action, value=None):
+        assert root.parent == tmp_path / 'state-online-mounts' and purpose == 'mount-control'
+        events.append(action)
+
+    def unavailable(*args, **kwargs):
+        raise PermissionError('fixture backend could not start')
+
+    monkeypatch.setattr(winreg, 'OpenKey', lambda *args: nullcontext())
+    monkeypatch.setattr(windows_mounts, 'processes', lambda: [])
+    monkeypatch.setattr(rclone_runtime, 'ensure_cloud_backend', lambda *_: str(tmp_path / 'rclone.exe'))
+    monkeypatch.setattr(windows_native, 'keyring', keyring)
+    monkeypatch.setattr(server_connections, 'credential_environment', lambda *_: {})
+    monkeypatch.setattr(windows_mounts.subprocess, 'Popen', unavailable)
+    main = SimpleNamespace(state_dir=tmp_path / 'state')
+    with pytest.raises(PermissionError, match='fixture backend could not start'):
+        windows_mounts.mount_profile(main, {'id': 'oc_fixture', 'kind': 'webdav'}, threading.Event())
+    assert events == ['store', 'clear']
+    assert not (tmp_path / 'state-online-mounts' / 'oc_fixture').exists()
+
+
 def test_mount_control_credential_does_not_resolve_mount_leaf(tmp_path, monkeypatch):
     root = tmp_path / 'mount'
     original = Path.resolve

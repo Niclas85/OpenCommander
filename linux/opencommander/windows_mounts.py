@@ -462,8 +462,11 @@ def mount_profile(main, profile, cancel):
     try:
         with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\WinFsp', 0, winreg.KEY_READ | winreg.KEY_WOW64_32KEY):
             pass
-    except OSError:
+    except FileNotFoundError:
         raise RuntimeError('WinFsp fehlt. Bitte von https://winfsp.dev installieren, danach erneut verbinden. / Install WinFsp, then reconnect.') from None
+    except OSError as error:
+        raise RuntimeError('WinFsp-Registrierung konnte nicht gelesen werden. Windows-Zugriff prüfen und erneut verbinden. / '
+                           'Could not read the WinFsp registration. Check Windows access and reconnect.') from error
     binary = rclone_runtime.ensure_cloud_backend(cancel)
     root.parent.mkdir(parents=True, exist_ok=True)
     if os.path.lexists(root):
@@ -487,10 +490,11 @@ def mount_profile(main, profile, cancel):
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
     keyring(root, 'mount-control', 'store', json.dumps(dict(port=port, password=password)))
-    process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                               stderr=subprocess.DEVNULL, env=env)
-    deadline = time.monotonic() + 20
+    process = None
     try:
+        process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                   stderr=subprocess.DEVNULL, env=env)
+        deadline = time.monotonic() + 20
         while process.poll() is None and time.monotonic() < deadline:
             if cancel.is_set():
                 raise RuntimeError('Abgebrochen / Cancelled')
@@ -512,9 +516,12 @@ def mount_profile(main, profile, cancel):
                            'Mount failed. Check the connection, sign-in and WinFsp.')
     except BaseException:
         # No file operations are possible until this method publishes the mount.
-        process.terminate()
-        process.wait(timeout=5)
-        keyring(root, 'mount-control', 'clear')
+        try:
+            if process is not None and process.poll() is None:
+                process.terminate()
+                process.wait(timeout=5)
+        finally:
+            keyring(root, 'mount-control', 'clear')
         raise
 
 
