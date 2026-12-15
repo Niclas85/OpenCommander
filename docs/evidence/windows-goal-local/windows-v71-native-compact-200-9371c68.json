@@ -1,0 +1,81 @@
+{
+  "case": "REG-XP-055",
+  "package": "v71 9371c68",
+  "exe_sha256": "4501405e5a4b0ef83748be56321176986417a128041f4e6133f09e2cec6ba3d9",
+  "zip_sha256": "ba10579b0d9e693dfef94e5d37347f31ba6a092fec30ea4bf1d6e8f66da785b0",
+  "process_qt_scale": "2",
+  "system_dpi_changed": false,
+  "physical_monitor_changed": false,
+  "floated": true,
+  "native_work_area": [
+    0,
+    0,
+    2560,
+    1392
+  ],
+  "floating_history_frame": [
+    0,
+    507,
+    1400,
+    962
+  ],
+  "floating_capture": {
+    "name": "floating-history-200.png",
+    "sha256": "e41fe156dc08501a2c828e3c3a7ae80e6abefa0ad1c848f59d80df6ad1e45def",
+    "width": 1400,
+    "height": 455,
+    "stored_path": "docs/evidence/windows-goal-local/windows-v71-native-compact-200-9371c68-floating.png"
+  },
+  "after_dock_frame": [
+    0,
+    0,
+    1400,
+    960
+  ],
+  "paths": [
+    "Path 1",
+    "Path 2"
+  ],
+  "scroll_bottom_capture": {
+    "name": "scrolled-workspace-200.png",
+    "sha256": "e04aae809c2971d8d9589d90cb0be79c1d3449833028937eb0c0b065501d3022",
+    "width": 1400,
+    "height": 960,
+    "stored_path": "build/qa-v71-compact-200/74abdf41a0/scrolled-workspace-200.png"
+  },
+  "limit_position_after_wheel": [
+    1272.0,
+    406.0,
+    80.0,
+    68.0
+  ],
+  "limit_action": {
+    "Name": "Maximum 4 parallel transfers",
+    "Action": "invoke"
+  },
+  "resulting_hashes": {
+    "source": "0d0db19b19ea6213ccb5edf5aae4fa31f20ff6d82a7c564f3a5c34a43b69c66b",
+    "control": "84f2c235489e0b07a8a670ea76d14325f5820e025debc6ad64dab82a76b9bd84"
+  },
+  "undo_verified": true,
+  "docked_frame_capture": {
+    "name": "docked-history-200.png",
+    "sha256": "8682ddb4d98a77a811bbf13cf093bee96f22df45fc29430432fadac19c1eed63",
+    "width": 1400,
+    "height": 960,
+    "stored_path": "build/qa-v71-compact-200/74abdf41a0/docked-history-200.png"
+  },
+  "saved_transfer_limit": 4,
+  "first_close_normal": true,
+  "after_reopen_frame": [
+    0,
+    0,
+    1400,
+    960
+  ],
+  "process_reopen_docked": true,
+  "outcome": "passed",
+  "closed": true,
+  "setup": "Native Qt Windows platform on an unswitched test desktop. Own test profile. Initial local copy seeded before launch. Float, dock, scroll, transfer-limit change and Undo executed in the bundled application.",
+  "scope_remaining": "Physical monitor changes and Windows per-monitor DPI changes with the application running."
+}
