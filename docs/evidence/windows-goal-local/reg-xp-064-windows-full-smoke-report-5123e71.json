@@ -1,0 +1,316 @@
+{
+  "case": "REG-XP-064",
+  "baseline_commit": "97ed200",
+  "rejected_intermediate_commit": "5d56ebe",
+  "product_commit": "5123e71",
+  "scope": "controlled CLI smoke-report and GUI termination; no account sign-in tested",
+  "baseline": {
+    "case": "REG-XP-064",
+    "version": "v13",
+    "exe_sha256": "9b71f757a06700c45048f3392dd6eafe37aa873702ad58a080b467711c7e3ead",
+    "volume": "private 16 MiB Samba share on a disposable tmpfs in local WSL, limited to the host",
+    "independent_full_write": {
+      "errno": 28,
+      "winerror": null,
+      "free_bytes": 0
+    },
+    "full": {
+      "natural_exit": 0,
+      "window_seen": true,
+      "window_open_at_timeout": false,
+      "cleanup_exit": 0,
+      "report_sha256": "cd8722297ea9b74c6178865c993614dd002e7aacaf45811d91e4ac6dc4f46360",
+      "report_bytes": 115,
+      "stdout_log": "xp064-v13-atomic/full.stdout",
+      "stderr_log": "xp064-v13-atomic/full.stderr"
+    },
+    "prior_report_preserved": false,
+    "full_new": {
+      "natural_exit": null,
+      "window_seen": true,
+      "window_open_at_timeout": true,
+      "cleanup_exit": 0,
+      "report_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "report_bytes": 0,
+      "stdout_log": "xp064-v13-atomic/full-new.stdout",
+      "stderr_log": "xp064-v13-atomic/full-new.stderr"
+    },
+    "failed_new_report_missing": false,
+    "control_unchanged": true,
+    "local": {
+      "natural_exit": 0,
+      "window_seen": true,
+      "window_open_at_timeout": false,
+      "cleanup_exit": 0,
+      "report_sha256": "cd8722297ea9b74c6178865c993614dd002e7aacaf45811d91e4ac6dc4f46360",
+      "report_bytes": 115,
+      "stdout_log": "xp064-v13-atomic/local.stdout",
+      "stderr_log": "xp064-v13-atomic/local.stderr",
+      "checks": {
+        "ok": true,
+        "platform": "Windows",
+        "image": true,
+        "download": true,
+        "gui_copy": true,
+        "windows_tls_checked": true
+      }
+    },
+    "same_share_recovered": {
+      "natural_exit": 0,
+      "window_seen": true,
+      "window_open_at_timeout": false,
+      "cleanup_exit": 0,
+      "report_sha256": "cd8722297ea9b74c6178865c993614dd002e7aacaf45811d91e4ac6dc4f46360",
+      "report_bytes": 115,
+      "stdout_log": "xp064-v13-atomic/recovered.stdout",
+      "stderr_log": "xp064-v13-atomic/recovered.stderr"
+    },
+    "cleaned_up": true,
+    "status": "baseline-observed"
+  },
+  "intermediate": {
+    "case": "REG-XP-064",
+    "version": "v14",
+    "exe_sha256": "486d72fdcf34af545f364ebaaaeed9ee12694241ac43c0e7b380d1813a4762f0",
+    "volume": "private 16 MiB Samba share on a disposable tmpfs in local WSL, limited to the host",
+    "independent_full_write": {
+      "errno": 28,
+      "winerror": null,
+      "free_bytes": 0
+    },
+    "full": {
+      "natural_exit": 0,
+      "window_seen": true,
+      "window_open_at_timeout": false,
+      "cleanup_exit": 0,
+      "report_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "report_bytes": 0,
+      "stdout_log": "xp064-v14-atomic/full.stdout",
+      "stderr_log": "xp064-v14-atomic/full.stderr"
+    },
+    "prior_report_preserved": false,
+    "full_new": {
+      "natural_exit": 0,
+      "window_seen": true,
+      "window_open_at_timeout": false,
+      "cleanup_exit": 0,
+      "report_sha256": "cd8722297ea9b74c6178865c993614dd002e7aacaf45811d91e4ac6dc4f46360",
+      "report_bytes": 115,
+      "stdout_log": "xp064-v14-atomic/full-new.stdout",
+      "stderr_log": "xp064-v14-atomic/full-new.stderr"
+    },
+    "failed_new_report_missing": false,
+    "control_unchanged": true,
+    "local": {
+      "natural_exit": 0,
+      "window_seen": true,
+      "window_open_at_timeout": false,
+      "cleanup_exit": 0,
+      "report_sha256": "cd8722297ea9b74c6178865c993614dd002e7aacaf45811d91e4ac6dc4f46360",
+      "report_bytes": 115,
+      "stdout_log": "xp064-v14-atomic/local.stdout",
+      "stderr_log": "xp064-v14-atomic/local.stderr",
+      "checks": {
+        "ok": true,
+        "platform": "Windows",
+        "image": true,
+        "download": true,
+        "gui_copy": true,
+        "windows_tls_checked": true
+      }
+    },
+    "same_share_recovered": {
+      "natural_exit": 0,
+      "window_seen": true,
+      "window_open_at_timeout": false,
+      "cleanup_exit": 0,
+      "report_sha256": "cd8722297ea9b74c6178865c993614dd002e7aacaf45811d91e4ac6dc4f46360",
+      "report_bytes": 115,
+      "stdout_log": "xp064-v14-atomic/recovered.stdout",
+      "stderr_log": "xp064-v14-atomic/recovered.stderr"
+    },
+    "cleaned_up": true,
+    "status": "test_error",
+    "error": "AssertionError()"
+  },
+  "retest": {
+    "case": "REG-XP-064",
+    "version": "v15",
+    "exe_sha256": "d74dc3f2f7c994a48449c39badebfb7debce2698e223453afcf2f65ce13e231a",
+    "volume": "private 16 MiB Samba share on a disposable tmpfs in local WSL, limited to the host",
+    "independent_full_write": {
+      "errno": 28,
+      "winerror": null,
+      "free_bytes": 0
+    },
+    "full": {
+      "natural_exit": 1,
+      "window_seen": true,
+      "window_open_at_timeout": false,
+      "cleanup_exit": 1,
+      "report_sha256": "d5fdaa57b2e3fb097b15047acdfdbd340ae70dcb970c12fe182a2d913b67fb78",
+      "report_bytes": 52,
+      "stdout_log": "xp064-v15-atomic/full.stdout",
+      "stderr_log": "xp064-v15-atomic/full.stderr"
+    },
+    "prior_report_preserved": true,
+    "full_new": {
+      "natural_exit": 1,
+      "window_seen": true,
+      "window_open_at_timeout": false,
+      "cleanup_exit": 1,
+      "report_sha256": null,
+      "report_bytes": null,
+      "stdout_log": "xp064-v15-atomic/full-new.stdout",
+      "stderr_log": "xp064-v15-atomic/full-new.stderr"
+    },
+    "failed_new_report_missing": true,
+    "control_unchanged": true,
+    "local": {
+      "natural_exit": 0,
+      "window_seen": true,
+      "window_open_at_timeout": false,
+      "cleanup_exit": 0,
+      "report_sha256": "cd8722297ea9b74c6178865c993614dd002e7aacaf45811d91e4ac6dc4f46360",
+      "report_bytes": 115,
+      "stdout_log": "xp064-v15-atomic/local.stdout",
+      "stderr_log": "xp064-v15-atomic/local.stderr",
+      "checks": {
+        "ok": true,
+        "platform": "Windows",
+        "image": true,
+        "download": true,
+        "gui_copy": true,
+        "windows_tls_checked": true
+      }
+    },
+    "same_share_recovered": {
+      "natural_exit": 0,
+      "window_seen": true,
+      "window_open_at_timeout": false,
+      "cleanup_exit": 0,
+      "report_sha256": "cd8722297ea9b74c6178865c993614dd002e7aacaf45811d91e4ac6dc4f46360",
+      "report_bytes": 115,
+      "stdout_log": "xp064-v15-atomic/recovered.stdout",
+      "stderr_log": "xp064-v15-atomic/recovered.stderr"
+    },
+    "cleaned_up": true,
+    "status": "passed"
+  },
+  "independent_logs": {
+    "build/qa-device05-windows-raw-image-d05a59e/xp064-v13-atomic/full.stdout": {
+      "sha256": "b00e02e376a5b3adde36bada85fbe4c85f963c9ccd9d68e1d74a475db08905d6",
+      "output": [
+        "PASS: Windows desktop, GUI Copy action/queue/100% completion, JPEG viewer, online-image download, TAR/7z, external Drive menu and persisted copy pause/resume"
+      ]
+    },
+    "build/qa-device05-windows-raw-image-d05a59e/xp064-v13-atomic/full.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": []
+    },
+    "build/qa-device05-windows-raw-image-d05a59e/xp064-v13-atomic/full-new.stdout": {
+      "sha256": "b00e02e376a5b3adde36bada85fbe4c85f963c9ccd9d68e1d74a475db08905d6",
+      "output": [
+        "PASS: Windows desktop, GUI Copy action/queue/100% completion, JPEG viewer, online-image download, TAR/7z, external Drive menu and persisted copy pause/resume"
+      ]
+    },
+    "build/qa-device05-windows-raw-image-d05a59e/xp064-v13-atomic/full-new.stderr": {
+      "sha256": "d6ce67e4c16018f0d97d9a85a97694563cd139acbc11c7bcc4ae5f2c36ca2388",
+      "output": [
+        "OSError: [Errno 28] No space left on device",
+        "",
+        "During handling of the above exception, another exception occurred:",
+        "",
+        "Traceback (most recent call last):",
+        "  File \"opencommander\\main.py\", line 258, in finish",
+        "  File \"pathlib.py\", line 1047, in write_text",
+        "OSError: [Errno 28] No space left on device"
+      ]
+    },
+    "build/qa-device05-windows-raw-image-d05a59e/xp064-v14-atomic/full.stdout": {
+      "sha256": "b00e02e376a5b3adde36bada85fbe4c85f963c9ccd9d68e1d74a475db08905d6",
+      "output": [
+        "PASS: Windows desktop, GUI Copy action/queue/100% completion, JPEG viewer, online-image download, TAR/7z, external Drive menu and persisted copy pause/resume"
+      ]
+    },
+    "build/qa-device05-windows-raw-image-d05a59e/xp064-v14-atomic/full.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": []
+    },
+    "build/qa-device05-windows-raw-image-d05a59e/xp064-v14-atomic/full-new.stdout": {
+      "sha256": "b00e02e376a5b3adde36bada85fbe4c85f963c9ccd9d68e1d74a475db08905d6",
+      "output": [
+        "PASS: Windows desktop, GUI Copy action/queue/100% completion, JPEG viewer, online-image download, TAR/7z, external Drive menu and persisted copy pause/resume"
+      ]
+    },
+    "build/qa-device05-windows-raw-image-d05a59e/xp064-v14-atomic/full-new.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": []
+    },
+    "build/qa-device05-windows-raw-image-d05a59e/xp064-v15-atomic/full.stdout": {
+      "sha256": "b00e02e376a5b3adde36bada85fbe4c85f963c9ccd9d68e1d74a475db08905d6",
+      "output": [
+        "PASS: Windows desktop, GUI Copy action/queue/100% completion, JPEG viewer, online-image download, TAR/7z, external Drive menu and persisted copy pause/resume"
+      ]
+    },
+    "build/qa-device05-windows-raw-image-d05a59e/xp064-v15-atomic/full.stderr": {
+      "sha256": "2c1c4718aae19e98cbfd75d60ac475435bc787e7c146d29693b6433f1b2e806b",
+      "output": [
+        "FAIL: could not save smoke report: [Errno 9] Bad file descriptor"
+      ]
+    },
+    "build/qa-device05-windows-raw-image-d05a59e/xp064-v15-atomic/full-new.stdout": {
+      "sha256": "b00e02e376a5b3adde36bada85fbe4c85f963c9ccd9d68e1d74a475db08905d6",
+      "output": [
+        "PASS: Windows desktop, GUI Copy action/queue/100% completion, JPEG viewer, online-image download, TAR/7z, external Drive menu and persisted copy pause/resume"
+      ]
+    },
+    "build/qa-device05-windows-raw-image-d05a59e/xp064-v15-atomic/full-new.stderr": {
+      "sha256": "2c1c4718aae19e98cbfd75d60ac475435bc787e7c146d29693b6433f1b2e806b",
+      "output": [
+        "FAIL: could not save smoke report: [Errno 9] Bad file descriptor"
+      ]
+    }
+  },
+  "linux_smoke": {
+    "ok": true,
+    "platform": "Linux",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": false
+  },
+  "windows_zip": {
+    "product_commit": "5123e71",
+    "windows_version": "0.3.25rc13 x64",
+    "files_verified": 749,
+    "compressed_bytes": 123874335,
+    "unpacked_bytes": 311778114,
+    "archive_sha256": "d63770f4fb4cc98ef25621d9096a538eac57e47caa33e197205ea1c66a5a8c0f",
+    "exe_sha256": "d74dc3f2f7c994a48449c39badebfb7debce2698e223453afcf2f65ce13e231a",
+    "verified_against": "existing directly tested unpacked GUI + earlier checked package",
+    "changed_package_files": [
+      "OpenCommander.exe",
+      "source/linux/opencommander/main.py"
+    ]
+  },
+  "windows_zip_launch_test": {
+    "product_commit": "5123e71",
+    "archive_sha256": "d63770f4fb4cc98ef25621d9096a538eac57e47caa33e197205ea1c66a5a8c0f",
+    "verified_exe_sha256": "d74dc3f2f7c994a48449c39badebfb7debce2698e223453afcf2f65ce13e231a",
+    "verified_package_files": 749,
+    "file_layout": {
+      "extracted_from_zip": 2,
+      "linked_from_byte_identical_verified_bundle": 747
+    },
+    "smoke": {
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "smoke_process_exited": true
+  }
+}
