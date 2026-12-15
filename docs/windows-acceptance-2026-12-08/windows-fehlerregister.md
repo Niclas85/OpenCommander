@@ -322,3 +322,8 @@ REG-PROP-01 zeigte in v55 die 71 Byte eines Ersatzordners im ursprünglich für 
 ### WIN-20261215-20 · Kurze Windows-Lesesperre stoppt das Speichern der Historie
 
 Ein Windows-Prozess hielt das eigene Testjournal ohne Freigabe zum Ersetzen offen. Der direkte Versuch auf v65 lieferte WinError 5. Die entpackte EXE speicherte den Kopierauftrag mit einem Fehler, während die ursprüngliche Historie und das Ziel unverändert blieben. v66 aus 77f740d versucht das atomare Ersetzen bei den Windows-Zugriffs- und Freigabefehlern insgesamt höchstens 775 Millisekunden erneut. Nach Freigabe im kurzen Nachtest schloss die App die Kopie selbständig ab. Quelle und Ziel stimmten per SHA-256. Genau ein Historieneintrag entstand. «Rückgängig» entfernte nur die Kopie. Bei anhaltender Sperre blieben Historie und Ziel bytegleich und der Auftrag zeigte den Fehler. [Paket-Nachtest und Prüfsummen](../evidence/windows-goal-local/windows-v66-native-history-lock-77f740d.json)
+
+
+### WIN-20261215-21 · Kompakte Karte wiederholt die Fehlermeldung bei gesperrter Historie
+
+Windows v66 zeigt beim wieder geöffneten blockierten Kopierauftrag nach Prüfung der Daten zweimal «Angehalten – Fehler · Details öffnen» im selben Kartenkopf. Die Karte lässt sich fortsetzen und der Auftrag schliesst ab. Die doppelte Meldung im kompakten Zustand ist offen. [Windows-Aufnahme](../evidence/windows-goal-local/windows-v66-native-history-lock-resume-77f740d-after-publication-paused-after-restart.png) · [Prüfprotokoll](../evidence/windows-goal-local/windows-v66-native-history-lock-resume-77f740d.json)

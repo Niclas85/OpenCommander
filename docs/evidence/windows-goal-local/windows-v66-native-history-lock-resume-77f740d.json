@@ -1,0 +1,101 @@
+{
+  "scope": "Two actual native Windows jobs stored by an earlier probe, one blocked in the history preflight, one blocked after publishing and persisting a receipt. Pre-resume profile snapshots were retained. The v66 application was launched on an unswitched dedicated desktop, with original job paths and independent file hashes.",
+  "status": "passed",
+  "cases": [
+    {
+      "package": "v66",
+      "product_commit": "77f740d",
+      "original_commit": "9098c2f",
+      "phase": "after-publication",
+      "job_id_before_restart": "01ca1b1e21ec46fe8d584611039daa60",
+      "zip_sha256": "327fb10247b523294e67319a40bc6d5855a7fbbcb5314b3ca0a8d1aaf942d67d",
+      "exe_sha256": "21f2d87bc07e957b0481bdc03f7a69ba8dd0a482da9785650c064ec48949f4e2",
+      "source_sha256": "84cd2df294c08c2df03217e27e228eac59909cac0ab04126920a8d2330ec8f82",
+      "control_sha256": "2aa9b581e2711637e907727467e6aba013ddcbe5b060b07aaf96cf0bd340cc5d",
+      "pre_resume_snapshot": {
+        "history.json": "216c0b563f21c9cf67beff05b3be56e6d0da55c7ca76bb71a057d8b222a94087",
+        "settings.ini": "b3cde078b61d10548b2e97e2371a3dc79da86372aa1f844c89e55f9961110d22",
+        "transfers.sqlite3": "1b733c05d6b164aff44d5e8bc9c98bd037dfda1415a894ef7daf27f101eaefeb"
+      },
+      "existing_target_sha256": "84cd2df294c08c2df03217e27e228eac59909cac0ab04126920a8d2330ec8f82",
+      "existing_target_ntfs_file_id": 2251799816567805,
+      "screen_captures": [
+        {
+          "name": "windows-v66-native-history-lock-resume-77f740d-after-publication-paused-after-restart.png",
+          "sha256": "8c82f84f762fbd265dcc7be70048173cee1c89f63f7ad43b755269db591b4367",
+          "original_sha256": "3c3867ff051d3dbb035e85916a8a7a1f3c5f0b160c3991043f9a58ee0d88b8b5"
+        },
+        {
+          "name": "windows-v66-native-history-lock-resume-77f740d-after-publication-completed.png",
+          "sha256": "2d93774b899ef1898d36b5a6e5a4ae9156a857d2f4e76b6323ec113a77637d24",
+          "original_sha256": "79967f25d3299c3a682c88c89a0e03ab101aedac1d82fab8ce95f4bddc6ac80b"
+        }
+      ],
+      "job_id_after_restart": "01ca1b1e21ec46fe8d584611039daa60",
+      "destination_sha256": "84cd2df294c08c2df03217e27e228eac59909cac0ab04126920a8d2330ec8f82",
+      "completed_label": "Kopieren · Alpha.txt · Abgeschlossen · 100% · 28 B / 28 B",
+      "receipt_count": 1,
+      "receipt_id": "71ac9000207d4ccfaee7072b3313fdbf",
+      "published_identity_preserved": true,
+      "same_previous_receipt_retained": true,
+      "own_app_closed": true,
+      "test_observer_note": "The initial final assertion expected a retained reverted receipt. FileEngine.undo removes a completed local copy receipt. Independent closed-profile verification below checks the intended result.",
+      "closed_profile_after_undo": {
+        "target_copy_absent": true,
+        "source_unchanged": true,
+        "independent_control_unchanged": true,
+        "receipt_consumed": true,
+        "queued_jobs": 0
+      },
+      "result": "passed"
+    },
+    {
+      "package": "v66",
+      "product_commit": "77f740d",
+      "original_commit": "77f740d",
+      "phase": "before-publication",
+      "job_id_before_restart": "9a800bca66d14f2c85d98d7d8749ef72",
+      "zip_sha256": "327fb10247b523294e67319a40bc6d5855a7fbbcb5314b3ca0a8d1aaf942d67d",
+      "exe_sha256": "21f2d87bc07e957b0481bdc03f7a69ba8dd0a482da9785650c064ec48949f4e2",
+      "source_sha256": "3baad7a4bf154061d33fa37cb0e6eda414da8351bb24d753589859ef9d704ca5",
+      "control_sha256": "9371260488982c17e5e4ec5a43a826ff8d5969508323a014761ab8685504e8f6",
+      "pre_resume_snapshot": {
+        "history.json": "f5a20c3683daa27a749b6eb75ab846e8002db1d85351e23249e90fc821022b0e",
+        "settings.ini": "ba84949ff9ac63a2edca05d67e298f78ba047b410d095969576d286ee181f3e9",
+        "transfers.sqlite3": "22cf7a5677fb3c31bde216af311ba4510ca0663294811e7a7a72effe090387be"
+      },
+      "existing_target_sha256": null,
+      "existing_target_ntfs_file_id": null,
+      "screen_captures": [
+        {
+          "name": "windows-v66-native-history-lock-resume-77f740d-before-publication-paused-after-restart.png",
+          "sha256": "6ffcdd916c3f960a32ebc57a13e1c43bbe0ef677bea574964348a8c7ea5bc483",
+          "original_sha256": "d11bc59ab5c16f61e42e6588271ec17c258d0eeaa0a0a031e33aafea606834da"
+        },
+        {
+          "name": "windows-v66-native-history-lock-resume-77f740d-before-publication-completed.png",
+          "sha256": "fb0c63e3f204bd6044b84fa6add8516541aad7fc66211b07b953261419442609",
+          "original_sha256": "fcc92a4bbd41db8d83f6144b7d53a10d20ef652e9c78b98f38acfe2be732918b"
+        }
+      ],
+      "job_id_after_restart": "9a800bca66d14f2c85d98d7d8749ef72",
+      "destination_sha256": "3baad7a4bf154061d33fa37cb0e6eda414da8351bb24d753589859ef9d704ca5",
+      "completed_label": "Copy · Alpha.txt · Completed · 100% · 33 B / 33 B",
+      "receipt_count": 1,
+      "receipt_id": "f141e9aa4e334f81941a9a7912dc8069",
+      "published_identity_preserved": false,
+      "same_previous_receipt_retained": false,
+      "undo_durable_and_control_unchanged": true,
+      "result": "passed",
+      "own_app_closed": true,
+      "closed_profile_after_undo": {
+        "target_copy_absent": true,
+        "source_unchanged": true,
+        "independent_control_unchanged": true,
+        "receipt_consumed": true,
+        "queued_jobs": 0
+      }
+    }
+  ],
+  "open_variant": "Full standalone profile volume and a paused online transfer remain open."
+}
