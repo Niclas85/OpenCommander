@@ -1,0 +1,54 @@
+{
+  "build": "Windows v85 x64",
+  "product_commit": "7c3cf42",
+  "case": "PLACE-05 / DEVICE-01 USB subcase",
+  "exe_sha256": "983518ae8e2a8c3969d2826c2167752b68c642e02f1aa87cce580be26873a110",
+  "volume": "WD Elements (D:), USB, NTFS",
+  "settings_scope": "Private profile with a deliberately non-default order, complemented by the previous actual reorder test.",
+  "native_drive_type": 3,
+  "order_at_first_start": [
+    "QA Place B",
+    "Elements (D:)",
+    "QA Place A"
+  ],
+  "order_after_app_restart": [
+    "QA Place B",
+    "Elements (D:)",
+    "QA Place A"
+  ],
+  "status": "failed",
+  "error": "AssertionError('The Elements was not removed')",
+  "own_test_window_closed": true,
+  "assessment": "The packaged app retained the order on restart. D: stayed mounted throughout the 210-second observation. Physical return and the app response to removal were not exercised.",
+  "windows_storage_observation": "Get-Disk reports USB. GetDriveType reports DRIVE_FIXED (3). The Windows Shell drive item exposed no Eject command in the enumeration.",
+  "qa_ui_receipts": {
+    "initial": [
+      {
+        "name": "QA Place B",
+        "left": 113.0
+      },
+      {
+        "name": "Elements (D:)",
+        "left": 229.0
+      },
+      {
+        "name": "QA Place A",
+        "left": 361.0
+      }
+    ],
+    "reopened": [
+      {
+        "name": "QA Place B",
+        "left": 113.0
+      },
+      {
+        "name": "Elements (D:)",
+        "left": 229.0
+      },
+      {
+        "name": "QA Place A",
+        "left": 361.0
+      }
+    ]
+  }
+}
