@@ -1,0 +1,187 @@
+{
+  "case": "REG-DROP-02",
+  "related_windows_cases": [
+    "FILE-03",
+    "ARCH-04"
+  ],
+  "package_commit": "4f230a9",
+  "package_version": "0.3.25rc13 Windows x64 v30",
+  "soll": "Warnung bei der Archivübergabe vor der Namensnormalisierung durch den Explorer. Beim Entpacken in OpenCommander bleiben die ursprünglichen Namen und Dateiinhalte erhalten.",
+  "ist": "Warnung während und nach der angenommenen Übergabe in Deutsch und Englisch. Die native Windows-Shell entfernte führende Leerzeichen im Namen einer Datei und eines verschachtelten Eintrags. Die Kopien und die in OpenCommander mit Originalnamen entpackten Dateien stimmten per SHA-256 mit dem Archiv überein.",
+  "status": "Hinweis und Alternative geprüft, Gesamtfall teilbelegt.",
+  "scope": "Getestete Windows-Qt-Module direkt aus v29 und v30. Die Qt-Übergabe wurde im Test aufgezeichnet, die Kopie über die echte Windows-Shell IFileOperation ausgeführt. Ältere Belege decken die physische Mausgeste mit dem Explorer ab. Diese wurde in v30 nicht wiederholt.",
+  "baseline": {
+    "variant": "v29",
+    "exe_sha256": "446d8c4b59fc115ab2bc01c654c3037330a3de1a14e5dc29e9510d92e951a299",
+    "sources_preserved": true,
+    "archive_sha256": "8eb93eb67f928fea5a0d9a63b66ce4fcbbdbac63a30e96ec09f61304d3a1201b",
+    "notifications": [
+      {
+        "language": "de",
+        "status_during": "Windows-Übergabe läuft. Wähle bei einem Namenskonflikt im Explorer eine Aktion.",
+        "staged_names": [
+          "  QA 日本語.txt",
+          "folder.with.dot"
+        ],
+        "status_after": "Independent previous status"
+      },
+      {
+        "language": "en",
+        "status_during": "Windows drop in progress. Resolve any name conflict in File Explorer.",
+        "staged_names": [
+          "  QA 日本語.txt",
+          "folder.with.dot"
+        ],
+        "status_after": "Independent previous status"
+      }
+    ],
+    "windows_shell_copy": {
+      "de": {
+        "QA 日本語.txt": "0e4b0914f66965681f2249ec199710b97449137d66c2520ef6fdbf139bfafd3b",
+        "folder.with.dot/Nested.txt": "55a4cf735a131894562e09fd03be0250d468aa28acf29d6cec91f36d0cb5fcdc"
+      },
+      "en": {
+        "QA 日本語.txt": "0e4b0914f66965681f2249ec199710b97449137d66c2520ef6fdbf139bfafd3b",
+        "folder.with.dot/Nested.txt": "55a4cf735a131894562e09fd03be0250d468aa28acf29d6cec91f36d0cb5fcdc"
+      }
+    },
+    "in_app_extract": {
+      "  QA 日本語.txt": "0e4b0914f66965681f2249ec199710b97449137d66c2520ef6fdbf139bfafd3b",
+      "folder.with.dot/  Nested.txt": "55a4cf735a131894562e09fd03be0250d468aa28acf29d6cec91f36d0cb5fcdc"
+    },
+    "screenshots": {},
+    "executed_frozen_modules": [
+      "opencommander.archives",
+      "opencommander.cloud_config",
+      "opencommander.cloud_listing",
+      "opencommander.controls",
+      "opencommander.desktop",
+      "opencommander.drag_visuals",
+      "opencommander.external_cloud",
+      "opencommander.file_drag",
+      "opencommander.filesystem",
+      "opencommander.formatting",
+      "opencommander.i18n",
+      "opencommander.location_preferences",
+      "opencommander.media",
+      "opencommander.online_ui",
+      "opencommander.operations",
+      "opencommander.places_ui",
+      "opencommander.platform_support",
+      "opencommander.provider_mounts",
+      "opencommander.rclone_runtime",
+      "opencommander.resumable_copy",
+      "opencommander.server_connections",
+      "opencommander.server_ui",
+      "opencommander.transfer_store",
+      "opencommander.transfers_ui",
+      "opencommander.ui",
+      "opencommander.windows_devices",
+      "opencommander.windows_mounts",
+      "opencommander.windows_native"
+    ],
+    "window_closed": true
+  },
+  "fixed": {
+    "variant": "v30",
+    "exe_sha256": "68bbd7d32efbfb563defb410d0dc83afabf484dbc8153045da52aa9343f9d5bc",
+    "sources_preserved": true,
+    "archive_sha256": "4b447c8170f01f1a01d2f260edcc50482ccb1b5329b57d43add1376d8d628fc7",
+    "notifications": [
+      {
+        "language": "de",
+        "status_during": "Der Explorer kann führende Leerzeichen entfernen. In OpenCommander entpacken, um sie zu behalten.",
+        "staged_names": [
+          "  QA 日本語.txt",
+          "folder.with.dot"
+        ],
+        "status_after": "Der Explorer kann führende Leerzeichen entfernen. In OpenCommander entpacken, um sie zu behalten."
+      },
+      {
+        "language": "en",
+        "status_during": "File Explorer can remove leading spaces. Extract in OpenCommander to keep them.",
+        "staged_names": [
+          "  QA 日本語.txt",
+          "folder.with.dot"
+        ],
+        "status_after": "File Explorer can remove leading spaces. Extract in OpenCommander to keep them."
+      }
+    ],
+    "windows_shell_copy": {
+      "de": {
+        "QA 日本語.txt": "0e4b0914f66965681f2249ec199710b97449137d66c2520ef6fdbf139bfafd3b",
+        "folder.with.dot/Nested.txt": "55a4cf735a131894562e09fd03be0250d468aa28acf29d6cec91f36d0cb5fcdc"
+      },
+      "en": {
+        "QA 日本語.txt": "0e4b0914f66965681f2249ec199710b97449137d66c2520ef6fdbf139bfafd3b",
+        "folder.with.dot/Nested.txt": "55a4cf735a131894562e09fd03be0250d468aa28acf29d6cec91f36d0cb5fcdc"
+      }
+    },
+    "in_app_extract": {
+      "  QA 日本語.txt": "0e4b0914f66965681f2249ec199710b97449137d66c2520ef6fdbf139bfafd3b",
+      "folder.with.dot/  Nested.txt": "55a4cf735a131894562e09fd03be0250d468aa28acf29d6cec91f36d0cb5fcdc"
+    },
+    "executed_frozen_modules": [
+      "opencommander.archives",
+      "opencommander.cloud_config",
+      "opencommander.cloud_listing",
+      "opencommander.controls",
+      "opencommander.desktop",
+      "opencommander.drag_visuals",
+      "opencommander.external_cloud",
+      "opencommander.file_drag",
+      "opencommander.filesystem",
+      "opencommander.formatting",
+      "opencommander.i18n",
+      "opencommander.location_preferences",
+      "opencommander.media",
+      "opencommander.online_ui",
+      "opencommander.operations",
+      "opencommander.places_ui",
+      "opencommander.platform_support",
+      "opencommander.provider_mounts",
+      "opencommander.rclone_runtime",
+      "opencommander.resumable_copy",
+      "opencommander.server_connections",
+      "opencommander.server_ui",
+      "opencommander.transfer_store",
+      "opencommander.transfers_ui",
+      "opencommander.ui",
+      "opencommander.windows_devices",
+      "opencommander.windows_mounts",
+      "opencommander.windows_native"
+    ],
+    "window_closed": true
+  },
+  "screenshots": {
+    "reg-drop-02-explorer-name-warning-4f230a9-handoff-de.png": "727411102fb9a775a222785800e82db1c9890c3eb2545dba973e954395a67214",
+    "reg-drop-02-explorer-name-warning-4f230a9-after-de.png": "727411102fb9a775a222785800e82db1c9890c3eb2545dba973e954395a67214",
+    "reg-drop-02-explorer-name-warning-4f230a9-handoff-en.png": "2023d691e218e6b33094377c02dff2fc03e637c723207aa72fcf177168323b7c",
+    "reg-drop-02-explorer-name-warning-4f230a9-after-en.png": "2023d691e218e6b33094377c02dff2fc03e637c723207aa72fcf177168323b7c"
+  },
+  "archive": {
+    "zip_sha256": "abbb6fea1ea3077705a893bf8eb9160a3e45277a3f67046292d70f5b0d51ca9e",
+    "exe_sha256": "68bbd7d32efbfb563defb410d0dc83afabf484dbc8153045da52aa9343f9d5bc",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 3.968,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    }
+  },
+  "windows_test_results": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "15",
+    "time": "13.736",
+    "timestamp": "2026-12-15T06:59:06.154987+01:00",
+    "hostname": "MINIPC-3D9PL"
+  }
+}
