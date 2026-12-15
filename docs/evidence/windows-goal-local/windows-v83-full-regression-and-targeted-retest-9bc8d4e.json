@@ -1,0 +1,35 @@
+{
+  "windows_package_code": "8764806",
+  "test_fixture_correction": "9bc8d4e",
+  "test_mode": "Windows CPython offscreen, full windows/tests suite, private state and temporary directories",
+  "full": {
+    "duration_seconds": 872.09,
+    "total": 1341,
+    "passed": 1325,
+    "skipped": 14,
+    "failure": 2,
+    "raw_junit_sha256": "6ca435cb2eca9df2aa0395500dd9133dce1788b7a145150b076c7f797b816286",
+    "failures": [
+      "test_undo_retains_copy_when_recovery_path_exceeds_max_path",
+      "test_windows_file_keyboard_navigation_reveals_the_current_row"
+    ]
+  },
+  "skips": {
+    "Linux GVFS mountinfo fixture": 1,
+    "Windows Developer Mode or symlink privilege required": 5,
+    "Linux Secret Service subprocess; Windows uses Credential Manager": 1,
+    "Requires Qt with native Windows window frames": 6,
+    "Windows compatibility test requires a previous rclone binary": 1
+  },
+  "targeted_after_fixture_change": {
+    "passed": 32,
+    "raw_junit_sha256": "91919b2bbae8ab56c878b58f1c4fd7b84c239ecdfa9dcb7f00fb1228e61af98f",
+    "includes_original_failures": true
+  },
+  "keyboard_retests_before_fixture_change": {
+    "passed": 3,
+    "native_package": "a167748"
+  },
+  "full_rerun_after_fixture_change": false,
+  "package_product_code_changed_during_retests": false
+}
