@@ -6076,6 +6076,62 @@ def test_google_browser_failure_copies_only_active_sign_in_link(window, app, mon
     dialog.close()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows server folder tree')
+@pytest.mark.parametrize('kind', ['webdav', 'sftp', 'ftp', 'ftps'])
+def test_windows_server_folder_tree_follows_file_pane(window_without_integration_scan, app, monkeypatch, kind):
+    from threading import Event, get_ident
+    from opencommander import online_ui, provider_mounts, ui
+
+    window = window_without_integration_scan
+    left, right = window.panes
+    local = right.directory
+    profile = {'id': 'oc_server', 'kind': kind, 'name': 'QA server'}
+    root = online_ui.mount_path(window.state_dir, profile['id'])
+    child = root / 'Child'
+    deep = child / 'Deep'
+    deep.mkdir(parents=True)
+    (child / 'QA.txt').write_text('isolated test file', encoding='utf-8')
+    (root / 'root.txt').write_text('root listing', encoding='utf-8')
+    monkeypatch.setattr(provider_mounts, '_roots', set())
+    provider_mounts.register(root)
+    monkeypatch.setattr(ui, 'remote_location', provider_mounts.managed)
+    window.online_profiles = [profile]
+    gui_thread = get_ident()
+    started, release = Event(), Event()
+    actual_listing = ui.listing
+
+    def listing(directory, hidden=False, cancel=None):
+        if directory == child:
+            assert get_ident() != gui_thread
+            started.set()
+            assert release.wait(10)
+        return actual_listing(directory, hidden, cancel=cancel)
+
+    monkeypatch.setattr(ui, 'listing', listing)
+    right.navigate(root)
+    wait(app, lambda: {entry.name for entry in right.model.entries} == {'Child', 'root.txt'})
+    assert right.folder_tree_path(right.tree.currentIndex()) == root
+    model = right.cloud_tree
+    assert set(model.folders) == {root, child}
+    assert left.tree.model() is left.tree_model
+    try:
+        right.tree.expand(model.folders[child].index())
+        wait(app, started.is_set)
+        assert right.directory == root
+        left.filter.setText('Grüße')
+        assert left.proxy.rowCount() == 1
+    finally:
+        release.set()
+    wait(app, lambda: deep in model.folders)
+    right.tree.activated.emit(model.folders[child].index())
+    wait(app, lambda: {entry.name for entry in right.model.entries} == {'Deep', 'QA.txt'})
+    assert right.folder_tree_path(right.tree.currentIndex()) == child
+    right.travel(-1)
+    wait(app, lambda: right.folder_tree_path(right.tree.currentIndex()) == root)
+    right.navigate(local)
+    assert right.tree.model() is right.tree_model
+
+
 @pytest.mark.skipif(os.name != 'nt', reason='Windows saved OneDrive view')
 def test_saved_onedrive_waits_for_shared_fresh_parent_listing(app, tmp_path, monkeypatch):
     import json

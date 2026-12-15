@@ -953,7 +953,8 @@ class Pane(QFrame):
         location = None
         if os.name == 'nt' and self.remote and not self.archive:
             from .external_cloud import KINDS, profile_at_path, root_for
-            location = profile_at_path(self.main, self.directory, KINDS)
+            from .server_connections import SERVER_KINDS
+            location = profile_at_path(self.main, self.directory, KINDS.union(SERVER_KINDS))
         if location is not None:
             profile = location[0]
             if reset or self.cloud_tree is None or self.cloud_tree.profile != profile:
@@ -1002,9 +1003,17 @@ class Pane(QFrame):
             return
         from .online_ui import list_cloud
         from .cloud_listing import CloudAccountCheckError, CloudAuthenticationError
+        from .server_connections import SERVER_KINDS
         cancel = threading.Event()
         self.cloud_tree_cancel[directory] = cancel
-        task = Task(lambda: list_cloud(self.main, model.profile, directory, cancel))
+        hidden = self.main.hidden
+
+        def read_folders():
+            if model.profile['kind'] in SERVER_KINDS:
+                return listing(directory, hidden, cancel=cancel)
+            return list_cloud(self.main, model.profile, directory, cancel)
+
+        task = Task(read_folders)
 
         def done(rows, error):
             if self.cloud_tree is not model or cancel.is_set():
