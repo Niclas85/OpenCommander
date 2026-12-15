@@ -1,0 +1,126 @@
+{
+  "issue": "WIN-20261215-20",
+  "case": "Native Windows sharing lock on isolated history.json",
+  "cause": "A native reader without FILE_SHARE_DELETE temporarily prevents atomic rename. Directly reproduced as WinError 5 with original journal bytes unchanged.",
+  "product_commit": "77f740d",
+  "retry_delays_seconds": [
+    0.025,
+    0.05,
+    0.1,
+    0.2,
+    0.2,
+    0.2
+  ],
+  "package_verification": {
+    "archive_entries": 749,
+    "zip_sha256": "327fb10247b523294e67319a40bc6d5855a7fbbcb5314b3ca0a8d1aaf942d67d",
+    "exe_sha256": "21f2d87bc07e957b0481bdc03f7a69ba8dd0a482da9785650c064ec48949f4e2",
+    "changed_frozen_modules": [
+      "opencommander.operations",
+      "opencommander.windows_native"
+    ],
+    "updated_executables": [
+      "OpenCommander.exe",
+      "helpers/OpenCommanderHelper.exe"
+    ],
+    "original_code_bytes_verified_for_other_frozen_modules": true,
+    "cold_smoke": {
+      "elapsed_seconds": 4.266,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "zip": "build/qa-v66-history-lock/package-reviewed/artifacts/OpenCommander-windows-x64.zip"
+  },
+  "native_app_runs": [
+    {
+      "commit": "9098c2f",
+      "package": "v65",
+      "zip_sha256": "463ca2c26eeb515de6c89f025cbc63dca2454c5adb9668ff28fa50d8b0da17f3",
+      "exe_sha256": "76c56f1e13a19581d3dea8d81b10fb80e69da9e8e44bf935c25b7f2a631cb666",
+      "lock": "brief",
+      "initial_history_sha256": "f5a20c3683daa27a749b6eb75ab846e8002db1d85351e23249e90fc821022b0e",
+      "fixture_sha256": "3baad7a4bf154061d33fa37cb0e6eda414da8351bb24d753589859ef9d704ca5",
+      "control_sha256": "9371260488982c17e5e4ec5a43a826ff8d5969508323a014761ab8685504e8f6",
+      "blocked_card": "Transfers · 1 saved · 1 errors",
+      "reader_held_seconds": 1.579,
+      "output_untouched": true,
+      "result": "failed safely while the reader was active",
+      "own_app_closed": true
+    },
+    {
+      "commit": "77f740d",
+      "package": "v66",
+      "zip_sha256": "327fb10247b523294e67319a40bc6d5855a7fbbcb5314b3ca0a8d1aaf942d67d",
+      "exe_sha256": "21f2d87bc07e957b0481bdc03f7a69ba8dd0a482da9785650c064ec48949f4e2",
+      "lock": "brief",
+      "initial_history_sha256": "f5a20c3683daa27a749b6eb75ab846e8002db1d85351e23249e90fc821022b0e",
+      "fixture_sha256": "3baad7a4bf154061d33fa37cb0e6eda414da8351bb24d753589859ef9d704ca5",
+      "control_sha256": "9371260488982c17e5e4ec5a43a826ff8d5969508323a014761ab8685504e8f6",
+      "reader_held_seconds": 0.235,
+      "completed_card": "Copy · Alpha.txt · Completed · 100% · 33 B / 33 B",
+      "destination_sha256": "3baad7a4bf154061d33fa37cb0e6eda414da8351bb24d753589859ef9d704ca5",
+      "receipt_id": "6fb4ff5d96a84ae8ad5997e8daba9569",
+      "history_count": 1,
+      "undo_preserved_source_and_control": true,
+      "result": "brief sharing lock recovered automatically",
+      "own_app_closed": true
+    },
+    {
+      "commit": "77f740d",
+      "package": "v66",
+      "zip_sha256": "327fb10247b523294e67319a40bc6d5855a7fbbcb5314b3ca0a8d1aaf942d67d",
+      "exe_sha256": "21f2d87bc07e957b0481bdc03f7a69ba8dd0a482da9785650c064ec48949f4e2",
+      "lock": "persistent",
+      "initial_history_sha256": "f5a20c3683daa27a749b6eb75ab846e8002db1d85351e23249e90fc821022b0e",
+      "fixture_sha256": "3baad7a4bf154061d33fa37cb0e6eda414da8351bb24d753589859ef9d704ca5",
+      "control_sha256": "9371260488982c17e5e4ec5a43a826ff8d5969508323a014761ab8685504e8f6",
+      "blocked_card": "Transfers · 1 saved · 1 errors",
+      "reader_held_seconds": 2.469,
+      "output_untouched": true,
+      "result": "failed safely while the reader was active",
+      "own_app_closed": true
+    }
+  ],
+  "docking_and_undo_recheck": {
+    "build": "77f740d (v66)",
+    "language": "en",
+    "theme": "light",
+    "qt_scale": "1",
+    "exe_sha256": "21f2d87bc07e957b0481bdc03f7a69ba8dd0a482da9785650c064ec48949f4e2",
+    "zip_sha256": "327fb10247b523294e67319a40bc6d5855a7fbbcb5314b3ca0a8d1aaf942d67d",
+    "checkpoints": [
+      "Opened docked history",
+      "Detached history restored on clean app restart",
+      "Redocked history restored on second restart",
+      "Undo removed the copy and preserved both source and independent target control"
+    ],
+    "copied_sha256": "84cd2df294c08c2df03217e27e228eac59909cac0ab04126920a8d2330ec8f82",
+    "transfer_label": "Copy · Alpha.txt · Completed · 100% · 28 B / 28 B",
+    "control_sha256": "2aa9b581e2711637e907727467e6aba013ddcbe5b060b07aaf96cf0bd340cc5d",
+    "receipt_id": "cb31e9e370ff4b1585364b3a92b2cb4b",
+    "result": "passed",
+    "test_process_closed": true
+  },
+  "component_runs": {
+    "passed": 186,
+    "first_run_failures_due_to_native_symlink_privilege": [
+      "test_symlinks_are_preserved_not_traversed",
+      "test_dangling_symlink_is_a_conflict",
+      "test_transfer_reports_nested_file_and_byte_totals",
+      "test_completed_files_in_folder_are_verified_not_recopied",
+      "test_legacy_unknown_original_or_symlink_requires_inspection[symlink]"
+    ],
+    "capability_exclusions_on_second_run": 5,
+    "rerun_failures": 0,
+    "new_regression_cases": [
+      "transient",
+      "persistent"
+    ]
+  },
+  "scope_limit": "Controlled native package lock exercises the preflight journal write. A separate full profile volume with a paused online job and the D2 guest run remain open."
+}

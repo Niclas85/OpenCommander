@@ -317,3 +317,8 @@ Das Pfad-basierte Volume-Ergebnis des schreibgeschützten WinFsp-WebDAV-Ordners 
 ### Ordneraustausch innerhalb desselben WinFsp-Volumes
 
 REG-PROP-01 zeigte in v55 die 71 Byte eines Ersatzordners im ursprünglich für 17 Byte geöffneten Dialog. Commit da42ddb ergänzt den gemeldeten Erstellungszeitpunkt zur Volume-Kennung. v56 erkennt den Austausch bei unterschiedlichem Zeitstempel und berechnet nach erneutem Öffnen die 71 Byte. Der unveränderte Ordner bleibt nach Ablauf des WinFsp-Caches berechenbar. Bei der Gegenprobe mit gleichem Zeitstempel blieb der Austausch unerkannt. [Testbeleg und Paketprüfung](../evidence/windows-goal-local/reg-prop-01-winfsp-folder-replacement-da42ddb.json)
+
+
+### WIN-20261215-20 · Kurze Windows-Lesesperre stoppt das Speichern der Historie
+
+Ein Windows-Prozess hielt das eigene Testjournal ohne Freigabe zum Ersetzen offen. Der direkte Versuch auf v65 lieferte WinError 5. Die entpackte EXE speicherte den Kopierauftrag mit einem Fehler, während die ursprüngliche Historie und das Ziel unverändert blieben. v66 aus 77f740d versucht das atomare Ersetzen bei den Windows-Zugriffs- und Freigabefehlern insgesamt höchstens 775 Millisekunden erneut. Nach Freigabe im kurzen Nachtest schloss die App die Kopie selbständig ab. Quelle und Ziel stimmten per SHA-256. Genau ein Historieneintrag entstand. «Rückgängig» entfernte nur die Kopie. Bei anhaltender Sperre blieben Historie und Ziel bytegleich und der Auftrag zeigte den Fehler. [Paket-Nachtest und Prüfsummen](../evidence/windows-goal-local/windows-v66-native-history-lock-77f740d.json)
