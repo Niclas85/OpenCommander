@@ -996,3 +996,8 @@ Die Übertragungsliste zeigt beim Aufräumen zuerst vier Karten. Danach bleiben 
 ## Rahmen, Tabs und Scrollleisten in Windows v62
 
 Die Windows-Dateibereiche übernehmen die App-Farben und sind durch einen sichtbaren Abstand getrennt. Die helle native Grundlinie unter den Tabs und die hellen Endstücke der inneren vertikalen Scrollleisten entfallen. Der äussere Fensterrahmen verwendet die Windows-Darstellung. [Mac-Referenz](../../build/macos-ui-ref-780b6e6/docs/macos-ui-reference/01-hauptfenster-hell-build542.png) · [Vorher v61 Dunkel](../../build/qa-windows-pane-colors-v62/dfdeb3920d/dark.png) · [v62 Englisch/Hell](../../build/qa-windows-pane-colors-v62/24ebe8ae50/light.png) · [v62 Englisch/Dunkel](../../build/qa-windows-pane-colors-v62/24ebe8ae50/dark.png) · [v62 Deutsch/Dunkel, Qt-Faktor 1,5](../../build/qa-windows-pane-colors-v62/be9c47a0b3/dark.png) · [Prüfprotokoll](../evidence/windows-goal-local/windows-v62-pane-colors-5f1030c.json)
+
+
+## Google-Anmeldelink nach Browserübergabe in Windows v63
+
+Der Google-Dialog bietet die Kopieraktion während des laufenden Rückrufs auch nach angenommener Übergabe an den Standardbrowser. Bei verweigerter Übergabe zeigt er zusätzlich den Fehlertext. [Deutsch bei angenommener Übergabe](../../build/qa-windows-google-link-v63/023668c1fb/launcher-accepted/sign-in-actions.png) · [Englisch bei verweigerter Übergabe](../../build/qa-windows-google-link-v63/c3cbe0b04e/launcher-refused/sign-in-actions.png) · [Prüfprotokoll](../evidence/windows-goal-local/windows-v63-google-browser-link-2b5629f.json)

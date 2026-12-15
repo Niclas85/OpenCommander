@@ -1,0 +1,189 @@
+{
+  "cases": [
+    "REG-XP-157",
+    "AUTH-09"
+  ],
+  "product_commit": "2b5629f",
+  "build": "Windows 0.3.25rc13 x64 v63",
+  "result": "Browserübergabe und lokale Rückrufvariante bestanden. Live-Anmeldung teilbelegt.",
+  "expected": "Anmeldelink während eines laufenden Google-Anmeldeversuchs verfügbar, auch wenn Windows die Browserübergabe annimmt. Link und Wiederholen verwenden denselben Rückruf. Abbrechen stoppt den Rückruf sofort und verwirft den Anmeldeentwurf.",
+  "actual": "Der v62-Kontrolldialog blendete die Kopieraktion nach angenommener Übergabe aus. Der v63-Dialog zeigte sie bei angenommener und abgelehnter Übergabe auf Deutsch und Englisch. Der im Prüftreiber abgefangene Link gehörte exakt zum laufenden rclone-Rückruf. Ein privater Edge-Prozess folgte dem Link bis zur lokal blockierten Google-Weiterleitung. Wiederholen nutzte denselben Rückruf. Abbrechen gab Port 53682 frei und erhielt die private Profilkonfiguration.",
+  "scope": "Nativer Windows-Qt-Dialog. Bytecode-Vergleich der vier relevanten Module mit beiden jeweiligen EXE-Paketen. Der Dialogtest verwendete den abgeglichenen Paketcode und das gebündelte rclone. Ein lokaler Empfänger nahm die Browserübergabe ohne Fenster an oder lehnte sie kontrolliert ab. Kopierte Adressen wurden im Prüftreiber abgefangen. Der entpackte EXE-Start wurde separat mit dem Paketselbsttest geprüft.",
+  "untested": [
+    "Zugriffsfreigabe und Dateiliste mit einem echten separaten Google-Testkonto",
+    "Betriebssystemübergabe an einen realen interaktiven Standardbrowser im unveränderten EXE-Prozess"
+  ],
+  "archive": {
+    "repository_local_path": "build/qa-windows-google-link-v63/package-final/artifacts/OpenCommander-windows-x64.zip",
+    "sha256": "e613798aeabe149fc0cb8a6dffd2340b9a9b13a2b4144b3938ec8d1f214aa068",
+    "unpacked_exe_sha256": "2644bf50a4f805a3f4cd1d6898fd5afb9798c455c8f7ad2937b5443f1164ee9b",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 4.234,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    }
+  },
+  "targeted_windows_tests": {
+    "passed": 5,
+    "junit": "windows-v63-google-browser-link-2b5629f-junit.xml"
+  },
+  "runs": {
+    "v62_english": {
+      "package": "v62",
+      "language": "en",
+      "zip_sha256": "7635e2103cad0a9aa0c1e0456fe86100867b34091c8986a6b5649cdfa8b5d2b5",
+      "exe_sha256": "2ee9673aa61333d47bf892ea8a99e4bc43aecabf9910a88f7cb43c787de7b626",
+      "verified_frozen_modules": [
+        "ui",
+        "online_ui",
+        "rclone_runtime",
+        "cloud_config"
+      ],
+      "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+      "runs": [
+        {
+          "kind": "launcher-accepted",
+          "oauth_attempt": {
+            "synthetic_client_selected": true,
+            "rclone_state_matched": true,
+            "callback_port": 53682,
+            "provider_host": "accounts.google.com"
+          },
+          "copy_link_visible": false,
+          "loopback_released": true,
+          "late_link_discarded": true,
+          "no_login_draft_or_persistent_config_change": true,
+          "own_window_closed": true
+        }
+      ]
+    },
+    "v63_english": {
+      "package": "v63",
+      "language": "en",
+      "zip_sha256": "e613798aeabe149fc0cb8a6dffd2340b9a9b13a2b4144b3938ec8d1f214aa068",
+      "exe_sha256": "2644bf50a4f805a3f4cd1d6898fd5afb9798c455c8f7ad2937b5443f1164ee9b",
+      "verified_frozen_modules": [
+        "ui",
+        "online_ui",
+        "rclone_runtime",
+        "cloud_config"
+      ],
+      "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+      "runs": [
+        {
+          "kind": "launcher-accepted",
+          "oauth_attempt": {
+            "synthetic_client_selected": true,
+            "rclone_state_matched": true,
+            "callback_port": 53682,
+            "provider_host": "accounts.google.com"
+          },
+          "copy_link_visible": true,
+          "action_image": {
+            "repository_local_path": "build/qa-windows-google-link-v63/c3cbe0b04e/launcher-accepted/sign-in-actions.png",
+            "sha256": "e753927fea0b1c735b88576cb2ac73a0cb436ad8c6ca8a2002f6185674ff9b2b"
+          },
+          "copied_link_matches_pending_attempt": true,
+          "alternate_browser": {
+            "browser": "Microsoft Edge headless, isolated user data",
+            "provider_https_attempted_via_local_proxy": true,
+            "provider_navigation_blocked": true,
+            "browser_exit_code": 0
+          },
+          "retry_keeps_same_loopback": true,
+          "loopback_released": true,
+          "late_link_discarded": true,
+          "no_login_draft_or_persistent_config_change": true,
+          "own_window_closed": true
+        },
+        {
+          "kind": "launcher-refused",
+          "oauth_attempt": {
+            "synthetic_client_selected": true,
+            "rclone_state_matched": true,
+            "callback_port": 53682,
+            "provider_host": "accounts.google.com"
+          },
+          "copy_link_visible": true,
+          "action_image": {
+            "repository_local_path": "build/qa-windows-google-link-v63/c3cbe0b04e/launcher-refused/sign-in-actions.png",
+            "sha256": "738720621b37573949fd8678592d796f2836b64d9f4a46f50c4e7df8b78d4edb"
+          },
+          "copied_link_matches_pending_attempt": true,
+          "retry_keeps_same_loopback": true,
+          "loopback_released": true,
+          "late_link_discarded": true,
+          "no_login_draft_or_persistent_config_change": true,
+          "own_window_closed": true
+        }
+      ]
+    },
+    "v63_german": {
+      "package": "v63",
+      "language": "de",
+      "zip_sha256": "e613798aeabe149fc0cb8a6dffd2340b9a9b13a2b4144b3938ec8d1f214aa068",
+      "exe_sha256": "2644bf50a4f805a3f4cd1d6898fd5afb9798c455c8f7ad2937b5443f1164ee9b",
+      "verified_frozen_modules": [
+        "ui",
+        "online_ui",
+        "rclone_runtime",
+        "cloud_config"
+      ],
+      "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+      "runs": [
+        {
+          "kind": "launcher-accepted",
+          "oauth_attempt": {
+            "synthetic_client_selected": true,
+            "rclone_state_matched": true,
+            "callback_port": 53682,
+            "provider_host": "accounts.google.com"
+          },
+          "copy_link_visible": true,
+          "action_image": {
+            "repository_local_path": "build/qa-windows-google-link-v63/023668c1fb/launcher-accepted/sign-in-actions.png",
+            "sha256": "43a50dcce3d3346c6b3544a194a52a3c9044309bb6a3bedc079004cb47885d0a"
+          },
+          "copied_link_matches_pending_attempt": true,
+          "alternate_browser": {
+            "browser": "Microsoft Edge headless, isolated user data",
+            "provider_https_attempted_via_local_proxy": true,
+            "provider_navigation_blocked": true,
+            "browser_exit_code": 0
+          },
+          "retry_keeps_same_loopback": true,
+          "loopback_released": true,
+          "late_link_discarded": true,
+          "no_login_draft_or_persistent_config_change": true,
+          "own_window_closed": true
+        },
+        {
+          "kind": "launcher-refused",
+          "oauth_attempt": {
+            "synthetic_client_selected": true,
+            "rclone_state_matched": true,
+            "callback_port": 53682,
+            "provider_host": "accounts.google.com"
+          },
+          "copy_link_visible": true,
+          "action_image": {
+            "repository_local_path": "build/qa-windows-google-link-v63/023668c1fb/launcher-refused/sign-in-actions.png",
+            "sha256": "122da5135817b57a2c7187b620a060c9c46ede3057d643964d07dc40e18aebe7"
+          },
+          "copied_link_matches_pending_attempt": true,
+          "retry_keeps_same_loopback": true,
+          "loopback_released": true,
+          "late_link_discarded": true,
+          "no_login_draft_or_persistent_config_change": true,
+          "own_window_closed": true
+        }
+      ]
+    }
+  }
+}
