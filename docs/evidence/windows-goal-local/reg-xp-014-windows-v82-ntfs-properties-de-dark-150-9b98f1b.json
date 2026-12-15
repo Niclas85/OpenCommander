@@ -1,0 +1,141 @@
+{
+  "case": "REG-XP-014",
+  "build": "Windows portable x64 v82",
+  "base_commit": "9f44394f0819a06c46ed04298b93f4915a91470a",
+  "executable_sha256": "33761a5ac65fbfb95e89293f5132f4a96a5bbcd11d155a779c7a8db654da407f",
+  "manifest_sha256": "3d640b26e8ebc710cc694114f35ddd2daa7ea2d206db397df425881ecfd14f38",
+  "files_verified": 749,
+  "filesystem": "NTFS",
+  "driver": "Windows native NTFS",
+  "desktop": "separate unswitched Windows desktop",
+  "method": "Native Windows context menu and Properties on two owned regular text files",
+  "profile": {
+    "language": "de",
+    "dark": true,
+    "qt_scale_factor": "1.5"
+  },
+  "samples": {
+    "QA early creation.txt": {
+      "sha256": "97b11c5274b4f681768e6290967f883de6757f919d36f61dd7a38b11c654730e",
+      "native_before": [
+        "1969-12-30T14:22:35+00:00",
+        "1971-03-05T14:20:38+00:00"
+      ],
+      "expected_created_ui": "30.12.1969 15:22:35",
+      "expected_modified_ui": "05.03.1971 15:20:38",
+      "main_pixels": [
+        0,
+        0,
+        1100,
+        720
+      ],
+      "row_top_before_scroll": 645.0,
+      "row_top_after_scroll": 456.0,
+      "ui_values": [
+        "Ge\u00e4ndert: 05.03.1971 15:20:38",
+        "Erstellt: 30.12.1969 15:22:35"
+      ],
+      "created_matches": true,
+      "modified_matches": true,
+      "screenshot": {
+        "name": "properties-1.png",
+        "sha256": "66c9a49d48eb48f2c52f91eabc36c49172f7cead79114582d9f67b0d3438853a",
+        "width": 1036,
+        "height": 1119,
+        "timestamp_crop": "reg-xp-014-windows-v82-ntfs-properties-de-dark-150-9b98f1b-1.png",
+        "timestamp_crop_sha256": "67efe1ddbb233f94e8909413b892e1dbe5a44346f860974f552e130afacc52b1"
+      },
+      "dialog_pixels": [
+        16,
+        1,
+        1052,
+        1120
+      ],
+      "close_control": [
+        {
+          "Name": "Schlie\u00dfen",
+          "Type": "ControlType.Button",
+          "Value": "",
+          "Enabled": true,
+          "Left": 40.0,
+          "Top": 1048.0,
+          "Width": 987.0,
+          "Height": 46.0,
+          "Text": null,
+          "Selected": null
+        }
+      ],
+      "app_exit_code": 0,
+      "native_after": [
+        "1969-12-30T14:22:35+00:00",
+        "1971-03-05T14:20:38+00:00"
+      ]
+    },
+    "QA control creation.txt": {
+      "sha256": "60077a6e3d4376b31043e8a2c218fdccb03c3571c9a3b80cdf869905b3b7a2a6",
+      "native_before": [
+        "1972-02-10T14:22:35+00:00",
+        "1971-03-05T14:20:38+00:00"
+      ],
+      "expected_created_ui": "10.02.1972 15:22:35",
+      "expected_modified_ui": "05.03.1971 15:20:38",
+      "main_pixels": [
+        0,
+        0,
+        1100,
+        720
+      ],
+      "row_top_before_scroll": 645.0,
+      "row_top_after_scroll": 456.0,
+      "ui_values": [
+        "Ge\u00e4ndert: 05.03.1971 15:20:38",
+        "Erstellt: 10.02.1972 15:22:35"
+      ],
+      "created_matches": true,
+      "modified_matches": true,
+      "screenshot": {
+        "name": "properties-2.png",
+        "sha256": "363ce3cf5d92ad26271a1dfa9606471666aa38ebf6fd118eaa72c832e705533e",
+        "width": 1036,
+        "height": 1119,
+        "timestamp_crop": "reg-xp-014-windows-v82-ntfs-properties-de-dark-150-9b98f1b-2.png",
+        "timestamp_crop_sha256": "4ff5fc1729510e7bc32e2c751fd33001ac28876d3d6c419fec0cdcc16ad088c3"
+      },
+      "dialog_pixels": [
+        16,
+        1,
+        1052,
+        1120
+      ],
+      "close_control": [
+        {
+          "Name": "Schlie\u00dfen",
+          "Type": "ControlType.Button",
+          "Value": "",
+          "Enabled": true,
+          "Left": 40.0,
+          "Top": 1048.0,
+          "Width": 987.0,
+          "Height": 46.0,
+          "Text": null,
+          "Selected": null
+        }
+      ],
+      "app_exit_code": 0,
+      "native_after": [
+        "1972-02-10T14:22:35+00:00",
+        "1971-03-05T14:20:38+00:00"
+      ]
+    }
+  },
+  "status": "passed",
+  "application_exit_code": 0,
+  "correction_commit": "9b98f1b",
+  "navigation": "Mouse drag on the compact main window scrollbar, file row context menu, Properties, Escape",
+  "windows_system_scaling_changed": false,
+  "remaining": "A separate NTFS image remounted read-only is still required for the remaining regression variant.",
+  "main_toolbar_excerpt": {
+    "file": "reg-xp-014-windows-v82-ntfs-properties-de-dark-150-9b98f1b-toolbar.png",
+    "sha256": "a6cf242b16e17d85866441b77e0938847bcdee213fcb9dff6bbc1e349af3eb99"
+  }
+}
