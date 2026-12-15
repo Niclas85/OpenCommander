@@ -1,0 +1,36 @@
+{
+  "case": "SAFE-06",
+  "result": "Two saved SMB copies completed. Full SAFE-06 remains partial.",
+  "source_commit": "e5752d8",
+  "version": "0.3.25rc13 Windows x64 v26",
+  "exe_sha256": "6e3faaf21dd506644d14bf45c26b7f1bcafb94ea6a360b7c6619ee22b181591b",
+  "available_c_bytes_before_resume": 2435272704,
+  "scope": "Same isolated profile and original destination. Only the two saved jobs were resumed. Two private native signed SMB sources reconnected. The already verified copy sources were not mounted again.",
+  "resumed_original_job_ids": {
+    "QA-Lane-0.bin": "0c71301074ce47218456ccc8463ab75c",
+    "QA-Lane-3.bin": "483d8491a2d84dd0af21e625c97ea5e0"
+  },
+  "after_regular_exit": {
+    "source_and_destination_sha256": {
+      "QA-Lane-0.bin": "26295dc9fb03ceea4648a1b218a8690adb622524feaaddd6ddd70156b70a0398",
+      "QA-Lane-1.bin": "b567e6d0aed8908ad0fdde5b16f08e657daee1783a84fa1ce6718fcea335043b",
+      "QA-Lane-2.bin": "32929f0b97c546fcca156de4f98ceb004e83af52f2ba5921798bd8057cf29303",
+      "QA-Lane-3.bin": "e652782f7d556a8a0c80a8d5c181296118b8ef61165740c3394fb7137b3d1266"
+    },
+    "control_unchanged_sha256": "d0c7d061987f64df7683a4a8f55b9abc37110639beb3079859294d19645d0968",
+    "pending_jobs": 0,
+    "history_records": 4,
+    "retained_history_ids": [
+      "13f4ea46587b4ca7b5739f3b5fa70ade",
+      "761322f593124ea5a120aee787101545"
+    ],
+    "new_history_ids": [
+      "6bf48cab6da440d6983c550ea2c79fb7",
+      "c925c8cad0704b2c9e855e122be22fb4"
+    ]
+  },
+  "own_app_closed": true,
+  "own_mappings_removed": true,
+  "fixture_stopped": true,
+  "remaining": "Two-hour D2 run in a dedicated Windows test VM."
+}
