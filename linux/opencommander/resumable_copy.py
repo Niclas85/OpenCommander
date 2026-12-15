@@ -1117,7 +1117,7 @@ def _copy_file(engine, source, target):
                             block = previous.read(1024 * 1024)
                             if not block:
                                 break
-                            if inp.read(len(block)) != block:
+                            if read_source_chunk(inp, len(block), read_path) != block:
                                 raise SafetyError(f'Unvollständige Datei stimmt nicht überein / Partial data mismatch: {target}')
                             digest.update(block)
                             offset += len(block)
@@ -1190,7 +1190,7 @@ def _copy_file(engine, source, target):
                     engine.bytes_done += offset
                     engine.transfer_metrics['bytes_resumed'] += offset
                 if fd is not None:
-                    write_rest(engine, inp, fd, source, target, digest)
+                    write_rest(engine, inp, fd, source, target, digest, read_path=read_path)
                 expected_digest = digest.hexdigest()
                 if (signature(source.lstat()) != current
                         or (change_time is not None and file_change_time(inp.fileno()) != change_time)
@@ -1254,20 +1254,28 @@ def sync_copied_file(engine, descriptor, target):
             return
 
 
-def write_rest(engine, inp, fd, source, target, digest):
+def read_source_chunk(stream, size, path):
+    try:
+        return stream.read(size)
+    except OSError as error:
+        if os.name == 'nt' and error.errno == errno.EINVAL:
+            from .provider_mounts import managed, mount_namespace_path, portable
+
+            if managed(path) and not portable(path):
+                raise OSError(error.errno,
+                              'Lesen vom Online-Laufwerk fehlgeschlagen. Verbindung und Datei prüfen, dann Fortsetzen wählen. / '
+                              'Reading from the online drive failed. Check the connection and file, then choose Resume.',
+                              str(mount_namespace_path(path))) from error
+        raise
+
+
+def write_rest(engine, inp, fd, source, target, digest, *, read_path=None):
+    read_path = source if read_path is None else read_path
     with os.fdopen(fd, 'wb') as out:
         try:
             while True:
                 engine.check_cancel()
-                try:
-                    block = inp.read(1024 * 1024)
-                except OSError as error:
-                    if os.name == 'nt' and error.errno == errno.EINVAL:
-                        from .provider_mounts import managed, portable
-                        if managed(source) and not portable(source):
-                            raise OSError(error.errno, 'Lesen vom Online-Laufwerk fehlgeschlagen. Verbindung und Datei prüfen, dann Fortsetzen wählen. '
-                                          '/ Reading from the online drive failed. Check the connection and file, then choose Resume.', str(source)) from error
-                    raise
+                block = read_source_chunk(inp, 1024 * 1024, read_path)
                 if not block:
                     break
                 engine.check_cancel()

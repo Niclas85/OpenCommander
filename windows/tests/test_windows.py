@@ -872,8 +872,9 @@ def test_writeback_warning_and_transfer_id_survive_restart_after_target_detaches
     assert (target / source.name).read_bytes() == source.read_bytes()
 
 
-@pytest.mark.parametrize('mount_kind', ['cloud', 'local', 'portable'])
-def test_invalid_argument_during_cloud_read_explains_retry(tmp_path, monkeypatch, mount_kind):
+@pytest.mark.parametrize('read_mode', ['copy', 'resume'])
+@pytest.mark.parametrize('mount_kind', ['cloud', 'local', 'portable', 'local-cache'])
+def test_invalid_argument_during_cloud_read_explains_retry(tmp_path, monkeypatch, mount_kind, read_mode):
     import errno
     import hashlib
     from opencommander import provider_mounts, resumable_copy
@@ -891,16 +892,22 @@ def test_invalid_argument_during_cloud_read_explains_retry(tmp_path, monkeypatch
 
     source = mount / 'file.bin'
     target = tmp_path / 'partial.bin'
-    fd = os.open(target, os.O_WRONLY | os.O_CREAT)
+    read_path = tmp_path / 'cached-download.bin' if mount_kind == 'local-cache' else source
+    target.write_bytes(b'existing verified prefix')
     with pytest.raises(OSError) as caught:
-        resumable_copy.write_rest(FileEngine(tmp_path / 'profile'), FailedRead(), fd, source, target, hashlib.sha256())
+        if read_mode == 'copy':
+            fd = os.open(target, os.O_WRONLY | os.O_APPEND)
+            resumable_copy.write_rest(FileEngine(tmp_path / 'profile'), FailedRead(), fd, source, target,
+                                      hashlib.sha256(), read_path=read_path)
+        else:
+            resumable_copy.read_source_chunk(FailedRead(), 1024, resumable_copy.native_path(read_path))
     assert caught.value.errno == errno.EINVAL
     if mount_kind == 'cloud':
         assert 'Reading from the online drive failed' in str(caught.value)
         assert caught.value.filename == str(source)
     else:
         assert caught.value.strerror == 'Invalid argument'
-    assert target.read_bytes() == b''
+    assert target.read_bytes() == b'existing verified prefix'
 
 
 def test_profile_acl_migrates_metadata_without_touching_existing_subtrees(tmp_path):
