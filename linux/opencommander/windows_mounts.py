@@ -363,6 +363,30 @@ def webdav_mount(path):
     return None
 
 
+def webdav_recovery_binding(root):
+    import psutil
+
+    claims = [entry for entry in processes() if entry[3] == root]
+    if len(claims) != 1:
+        return None
+    process, args, remote, _ = claims[0]
+    if any(arg.startswith(('--webdav-', '--header', '--http-')) for arg in args):
+        return None
+    config = mount_config(args)
+    section = _mount_config_section(config, remote)
+    if section is None or section.get('type') != 'webdav' or not section.get('url'):
+        return None
+    prefix = 'RCLONE_CONFIG_' + remote.split(':', 1)[0].upper() + '_'
+    try:
+        if any(name.upper().startswith(('RCLONE_WEBDAV_', 'RCLONE_HEADER', 'RCLONE_HTTP_', prefix))
+               and name.upper() != prefix + 'PASS' for name in process.environ()):
+            return None
+    except psutil.Error:
+        return None
+    address = json.dumps([str(root), str(config), remote, dict(section)], sort_keys=True)
+    return hashlib.sha256(address.encode('utf-8')).hexdigest()
+
+
 def register_live_mounts(running):
     from .provider_mounts import register
     for entry in running:

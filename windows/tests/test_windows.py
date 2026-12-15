@@ -789,6 +789,40 @@ def test_webdav_undo_accepts_timestamp_precision_change_only(tmp_path, monkeypat
         assert restarted.history[0]['id'] == operation['id']
 
 
+@pytest.mark.parametrize('change', [None, 'connection', 'content'])
+def test_webdav_trash_undo_rechecks_bound_connection_and_contents(tmp_path, monkeypatch, change):
+    from opencommander import provider_mounts
+
+    mount = tmp_path / 'webdav'
+    mount.mkdir()
+    monkeypatch.setattr(provider_mounts, '_roots', {mount})
+    monkeypatch.setattr(windows_mounts, 'settle', lambda _: False)
+    monkeypatch.setattr(windows_mounts, 'webdav_mount', lambda _: mount)
+    monkeypatch.setattr(windows_mounts, 'webdav_recovery_binding', lambda _: 'first')
+    original = mount / 'test.txt'
+    original.write_bytes(b'original')
+    engine = FileEngine(tmp_path / 'profile')
+    operation = engine.trash([original])
+    record, = operation['records']
+    assert record['snapshot_version'] == 10
+    recovery = Path(record['destination'])
+    if change == 'connection':
+        monkeypatch.setattr(windows_mounts, 'webdav_recovery_binding', lambda _: 'different')
+    elif change == 'content':
+        timestamp = recovery.stat().st_mtime_ns
+        recovery.write_bytes(b'modified')
+        os.utime(recovery, ns=(timestamp, timestamp))
+
+    restarted = FileEngine(engine.state_dir)
+    if change:
+        with pytest.raises(SafetyError, match='Undo stopped'):
+            restarted.undo(operation['id'])
+        assert not original.exists() and recovery.exists()
+    else:
+        restarted.undo(operation['id'])
+        assert original.read_bytes() == b'original' and not recovery.exists()
+
+
 @pytest.mark.parametrize('webdav', [False, True])
 def test_writeback_warning_and_transfer_id_survive_restart_after_target_detaches(tmp_path, monkeypatch, webdav):
     from opencommander import provider_mounts

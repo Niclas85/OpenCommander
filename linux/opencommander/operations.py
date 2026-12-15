@@ -136,7 +136,7 @@ def remove_tree(path: Path):
 REMOTE_MTIME_SECOND_NS = 1_000_000_000
 
 
-def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mtime_resolution_ns=1,
+def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, ignore_device=False, mtime_resolution_ns=1,
                 directory_mtime_resolution_ns=None, ftp_times=False, ftp_reconnect=False,
                 verify_entry=None, include_root_name=True, directory_progress=None, verification_identities=None,
                 file_verified=None, provider_checksums=None, onedrive_version=None, onedrive_tree=None):
@@ -217,7 +217,7 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
         resolution = (directory_mtime_resolution_ns if stat.S_ISDIR(info.st_mode) and directory_mtime_resolution_ns
                       else mtime_resolution_ns)
         mtime = info.st_mtime_ns - info.st_mtime_ns % resolution
-        if not ftp_reconnect:
+        if not ftp_reconnect and not ignore_device:
             field(info.st_dev)
         if not ignore_inode:
             field(info.st_ino)
@@ -299,7 +299,7 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
     return digest.hexdigest()
 
 
-def safe_snapshot(path, check=None, progress=None, *, ignore_inode=False, mtime_resolution_ns=1,
+def safe_snapshot(path, check=None, progress=None, *, ignore_inode=False, ignore_device=False, mtime_resolution_ns=1,
                   directory_mtime_resolution_ns=None, ftp_times=False, ftp_reconnect=False, file_verified=None):
     try:
         if file_verified:
@@ -310,8 +310,8 @@ def safe_snapshot(path, check=None, progress=None, *, ignore_inode=False, mtime_
             return fingerprint(path, check, progress, ignore_inode=ignore_inode,
                                mtime_resolution_ns=mtime_resolution_ns, ftp_reconnect=ftp_reconnect,
                                directory_mtime_resolution_ns=directory_mtime_resolution_ns, ftp_times=ftp_times)
-        if mtime_resolution_ns != 1:
-            return fingerprint(path, check, progress, ignore_inode=ignore_inode,
+        if ignore_device or mtime_resolution_ns != 1:
+            return fingerprint(path, check, progress, ignore_inode=ignore_inode, ignore_device=ignore_device,
                                mtime_resolution_ns=mtime_resolution_ns)
         if progress:
             return fingerprint(path, check, progress, ignore_inode=ignore_inode)
@@ -464,12 +464,15 @@ def require_recorded_provider_mount(path, record):
 
 
 def require_recorded_webdav_mount(record, path):
-    from .windows_mounts import webdav_mount
+    from .windows_mounts import webdav_mount, webdav_recovery_binding
 
     expected = record.get('snapshot_mount')
     if not expected or webdav_mount(path) != Path(expected):
         raise UndoConflict('provider_mount_unavailable', path,
                            'Undo stopped: the original WebDAV provider mount is unavailable. Reconnect the original location.')
+    if record.get('snapshot_version') == 10 and webdav_recovery_binding(Path(expected)) != record['webdav_binding']:
+        raise UndoConflict('provider_mount_unavailable', path,
+                           'Undo stopped: the original WebDAV connection could not be verified.')
 
 
 def recorded_snapshot(record, path, check=None):
@@ -493,9 +496,10 @@ def recorded_snapshot(record, path, check=None):
         if not expected or mount_identity(path) != expected:
             raise SafetyError(f'Undo stopped: the original exFAT volume is unavailable.\n{path}')
         return safe_snapshot(path, check, ignore_inode=True)
-    if version == 4 and os.name == 'nt':
+    if version in (4, 10) and os.name == 'nt':
         require_recorded_webdav_mount(record, path)
-        return safe_snapshot(path, check, ignore_inode=True, mtime_resolution_ns=REMOTE_MTIME_SECOND_NS)
+        return safe_snapshot(path, check, ignore_inode=True, ignore_device=version == 10,
+                             mtime_resolution_ns=REMOTE_MTIME_SECOND_NS)
     if version in (5, 6, 7) and os.name == 'nt':
         from .windows_mounts import ftp_mount_identity
         expected = record.get('snapshot_mount')
@@ -718,6 +722,7 @@ class FileEngine:
         exfat_mount = None
         cloud_binding = None
         webdav = None
+        webdav_binding = None
         ftp_identity = None
         if os.name == 'nt':
             from .provider_mounts import portable
@@ -730,12 +735,14 @@ class FileEngine:
             if portable(destination):
                 from .windows_devices import settle
             elif provider:
-                from .windows_mounts import ftp_mount_identity, settle, webdav_mount
+                from .windows_mounts import ftp_mount_identity, settle, webdav_mount, webdav_recovery_binding
                 from .cloud_binding import path_generation
                 cloud_binding = path_generation(destination)
                 webdav = webdav_mount(destination)
                 if webdav is None:
                     ftp_identity = ftp_mount_identity(destination)
+                elif operation['label'] == 'trash':
+                    webdav_binding = webdav_recovery_binding(webdav)
             if settle is not None:
                 try:
                     settle(destination)
@@ -783,7 +790,7 @@ class FileEngine:
             if webdav is not None:
                 # The mount can show a cached, subsecond timestamp until a WebDAV refresh.
                 # The consistency check during each read still compares the exact attributes.
-                return safe_snapshot(destination, check, report_bytes, ignore_inode=True,
+                return safe_snapshot(destination, check, report_bytes, ignore_inode=True, ignore_device=webdav_binding is not None,
                                      mtime_resolution_ns=REMOTE_MTIME_SECOND_NS, **report_options)
             if ftp_identity is not None:
                 # WinFsp can change the volume number on remount, and FTP can report
@@ -854,6 +861,8 @@ class FileEngine:
                 record['backup_tree_digest'] = None
         if webdav is not None:
             record.update(snapshot_version=4, snapshot_mount=str(webdav))
+            if webdav_binding is not None:
+                record.update(snapshot_version=10, webdav_binding=webdav_binding)
         elif ftp_identity is not None:
             exact, coarse = snapshot[:2] if snapshot is not None else (None, None)
             record.update(snapshot_version=7 if ftp_reconnect else 6, snapshot_mount=ftp_identity,
@@ -1591,7 +1600,7 @@ class FileEngine:
                 self.check_cancel()
                 if record.get('snapshot_version') == 2:
                     require_recorded_provider_mount(Path(record['destination']), record)
-                elif record.get('snapshot_version') == 4 and os.name == 'nt':
+                elif record.get('snapshot_version') in (4, 10) and os.name == 'nt':
                     require_recorded_webdav_mount(record, Path(record['destination']))
             target = operation['records'][-1]['destination']
             raise UndoConflict('cloud_sync_unverified', target, 'Undo stopped: cloud sync cannot be verified independently.')
@@ -1703,6 +1712,8 @@ class FileEngine:
                 if record['snapshot'] is None or snapshot != record['snapshot']:
                     raise UndoConflict('destination_changed', target, 'Undo stopped: file changed or cannot be verified.')
                 if record['kind'] == 'move':
+                    if record.get('snapshot_version') == 10:
+                        require_recorded_webdav_mount(record, target)
                     if exists(source):
                         # Both spellings can resolve to the renamed file on Windows.
                         case_alias = (os.name == 'nt' and operation['label'] == 'rename'
