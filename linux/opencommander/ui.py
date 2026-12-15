@@ -2392,6 +2392,7 @@ class MainWindow(QMainWindow):
         self.actions['undo'].setEnabled(False)
         self.update_queue_label()
         task = Task(callback)
+        signals = task.signals
         started = time.monotonic()
         latest = [None]
         timer = QTimer(self)
@@ -2447,12 +2448,12 @@ class MainWindow(QMainWindow):
             now = time.monotonic()
             if now - last_progress[0] >= 0.1:
                 last_progress[0] = now
-                task.signals.progress.emit(count // 1024, name)
+                signals.progress.emit(count // 1024, name)
         engine.progress = progress
         def show_progress(kib, name):
             if not engine.cancel.is_set():
                 self.status.setText(f'{self.tr_key("working")}  {human_size(kib * 1024)}  ·  {name}')
-        task.signals.progress.connect(show_progress, Qt.QueuedConnection)
+        signals.progress.connect(show_progress, Qt.QueuedConnection)
         def done(value, error):
             self.busy = False
             self.operation_running = False
@@ -2502,10 +2503,8 @@ class MainWindow(QMainWindow):
             self.update_queue_label()
             if not self.busy and not self.operation_queue:
                 self.cancel_requested = False
-        task.signals.result.connect(done, Qt.QueuedConnection)
-        self.tasks.add(task)
-        task.signals.result.connect(lambda *_: self.tasks.discard(task), Qt.QueuedConnection)
-        self.operation_pool.start(task)
+        signals.result.connect(done, Qt.QueuedConnection)
+        self.start_background(task, pool=self.operation_pool)
 
     def conflict_mode(self, collisions, move=False):
         if not collisions:
@@ -3638,9 +3637,7 @@ class MainWindow(QMainWindow):
                 raise RuntimeError('Abgebrochen / Cancelled')
             return locations, cloud_locations(with_providers=os.name == 'nt'), external
         task = Task(scan)
-        self.tasks.add(task)
         def done(value, error):
-            self.tasks.discard(task)
             self.integration_scanning = False
             if not error:
                 locations, clouds, external = value
@@ -3696,7 +3693,7 @@ class MainWindow(QMainWindow):
                         pane.prepare_remote_tree()
                         pane.refresh()
         task.signals.result.connect(done, Qt.QueuedConnection)
-        self.pool.start(task)
+        self.start_background(task)
 
     def online_profiles_value(self, profiles):
         if os.name == 'nt':

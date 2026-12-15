@@ -34,6 +34,20 @@ def wait(app, predicate, timeout=None):
     raise AssertionError('Timed out waiting for desktop event')
 
 
+def watch_task_lifetime(monkeypatch, pool):
+    from weakref import ref
+
+    start = pool.start
+    workers = []
+
+    def track(task, *args, **kwargs):
+        workers.extend((ref(task), ref(task.signals)))
+        return start(task, *args, **kwargs)
+
+    monkeypatch.setattr(pool, 'start', track)
+    return workers
+
+
 @pytest.fixture
 def window(tmp_path, app):
     left, right = tmp_path / 'left', tmp_path / 'right'
@@ -3738,6 +3752,7 @@ def test_new_text_file_menu_action_creates_file_and_supports_undo(window, app, m
     from PySide6.QtWidgets import QInputDialog
     assert window.actions['new_file'] in window.new_menu_button.menu().actions()
     monkeypatch.setattr(QInputDialog,'getText',lambda *a,**kw:('Notizen.txt',True))
+    workers = watch_task_lifetime(monkeypatch, window.operation_pool)
     done=QSignalSpy(window.operation_finished)
     window.actions['new_file'].trigger()
     wait(app,lambda:done.count()==1)
@@ -3747,6 +3762,8 @@ def test_new_text_file_menu_action_creates_file_and_supports_undo(window, app, m
     window.actions['undo'].trigger()
     wait(app,lambda:done.count()==2)
     assert not target.exists()
+    assert len(workers) == 4
+    wait(app, lambda: all(reference() is None for reference in workers), timeout=2)
 
 
 def test_zip_has_archive_icon_type_and_opens_in_pane(window, app):
@@ -4305,9 +4322,12 @@ def test_external_drive_survives_failed_desktop_scan(window, app, monkeypatch):
         raise RuntimeError('GVFS unavailable')
     monkeypatch.setattr(integrations, 'invoke', unavailable)
     monkeypatch.setattr(external_cloud, 'discover', lambda: [profile])
+    workers = watch_task_lifetime(monkeypatch, window.pool)
     window.scan_integrations()
     wait(app, lambda: not window.integration_scanning)
     assert window.external_cloud_profiles == [profile]
+    assert len(workers) == 2
+    wait(app, lambda: all(reference() is None for reference in workers), timeout=2)
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='Windows removable-volume discovery')
