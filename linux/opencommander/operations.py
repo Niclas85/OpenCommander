@@ -1267,7 +1267,13 @@ class FileEngine:
                 if binding:
                     self._trash_server_item(operation, source, binding)
                     continue
-                root = make_private_directory(native_path(source.parent), '.OpenCommanderTrash-')
+                try:
+                    root = make_private_directory(native_path(source.parent), '.OpenCommanderTrash-')
+                except OSError as error:
+                    if os.name == 'nt' and getattr(error, 'winerror', None) == 19:
+                        # No recovery directory or move has been created for this item.
+                        error.blocked_trash_source = source
+                    raise
                 target = root / source.name
                 rename_new(source, target)
                 self.record(operation, source, target, 'move')

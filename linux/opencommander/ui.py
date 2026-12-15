@@ -2882,7 +2882,13 @@ class MainWindow(QMainWindow):
                 engine.transfers.claim_waiting_smb_trash(waiting_smb)
             if os.name == 'nt' and any(provider_for(self, path) for path in paths):
                 raise SafetyError(unavailable_message())
-            return engine.trash(paths)
+            try:
+                return engine.trash(paths)
+            except OSError as error:
+                source = getattr(error, 'blocked_trash_source', None)
+                if source is not None and waiting_smb is None:
+                    action.blocked_trash = engine.transfers.save_blocked_private_trash(source, error)
+                raise
         action.engine = engine
         action.reserved = list(dict.fromkeys(pair for path in paths for pair in resources(
             dict(sources=[str(path)], directory=str(path.parent), move=True))))
@@ -2891,7 +2897,14 @@ class MainWindow(QMainWindow):
             action.reserved.extend((root, True) for root in pcloud_trash_mounts(self))
             action.transfer_predecessors = frozenset(self.transfers.cards)
         action.label = ('Entfernen' if self.language == 'de' else 'Remove') + f' · {len(paths)} ' + ('Elemente' if self.language == 'de' else 'items')
-        action.finished = finished
+        def trash_finished(value, error):
+            if hasattr(action, 'blocked_trash') and not self.closing:
+                self.transfers.add(action.blocked_trash)
+                self.show_transfers()
+            if finished:
+                finished(value, error)
+
+        action.finished = trash_finished
         if waiting_smb is not None:
             action.smb_trash_id = waiting_smb['id']
             action.finished = lambda _, __: engine.transfers.take_waiting_smb_trash(action.smb_trash_id)

@@ -1,5 +1,6 @@
 """Concurrent durable transfers; controls never wait for provider I/O."""
 import os
+import sqlite3
 import time
 from pathlib import Path
 from collections import Counter
@@ -29,6 +30,8 @@ TRANSFER_FILTERS = (
 
 
 def resources(job):
+    if job.get('blocked_private_trash'):
+        return []
     # Lexical paths plus local symlink aliases. Never resolve inside a provider.
     from .filesystem import remote_location
     def normalized(value):
@@ -134,7 +137,7 @@ class TransferCard(QFrame):
             inputs = job['drive_export']['selection']['path']
         else:
             inputs = ', '.join(job['sources'])
-        self.route = QLabel(inputs + ' → ' + job['directory'])
+        self.route = QLabel(inputs if job.get('blocked_private_trash') else inputs + ' → ' + job['directory'])
         self.route.setTextFormat(Qt.PlainText)
         self.route.setWordWrap(True)
         self.route.setToolTip(self.route.text())
@@ -240,7 +243,9 @@ class TransferCard(QFrame):
         name = ', '.join(Path(p).name for p in self.job['sources'])
         state = states[self.state][0 if de else 1]
         minimized = self.minimize.isChecked()
-        if self.job.get('archive'):
+        if self.job.get('blocked_private_trash'):
+            kind = 'Löschen' if de else 'Delete'
+        elif self.job.get('archive'):
             name = Path(self.job['archive']['request']['source']).name
             kind = 'Entpacken' if de else 'Extract'
         elif self.job.get('drive_rename_target') and Path(self.job['sources'][0]).parent == Path(self.job['directory']):
@@ -286,7 +291,7 @@ class TransferCard(QFrame):
         self.cancel.setText('Abbrechen' if de else 'Cancel')
         self.pause.setVisible(self.state in ('running', 'pausing'))
         self.pause.setEnabled(self.state == 'running' and not self.manager.window.closing)
-        self.resume.setVisible(self.state in ('paused', 'blocked'))
+        self.resume.setVisible(self.state in ('paused', 'blocked') and not self.job.get('blocked_private_trash'))
         storage_blocked = self.job['id'] in self.manager.storage_blocked
         self.resume.setEnabled(not self.manager.window.closing and not storage_blocked)
         self.cancel.setVisible(not discard_pending and self.state not in ('complete', 'cancelled'))
@@ -824,7 +829,8 @@ class TransferOverview(QWidget):
         self.render()
 
     def resume_one(self, identifier):
-        if self.window.closing or self.storage_blocked or identifier in self.active:
+        if (self.window.closing or self.storage_blocked or identifier in self.active
+                or self.cards[identifier].job.get('blocked_private_trash')):
             return
         self.window.transfers_paused = False
         self.submit(identifier, getattr(self.cards[identifier], 'after', None))
@@ -854,6 +860,9 @@ class TransferOverview(QWidget):
             return
         w.transfers_paused = False
         jobs = w.engine.transfers.jobs()
+        if os.name == 'nt':
+            for job in w.engine.transfers.blocked_private_trash():
+                self.add(job)
         if automatic and not w.engine.load_error:
             self.restore_unverified_cards({job['id'] for job in jobs})
         for job in jobs:
@@ -888,7 +897,14 @@ class TransferOverview(QWidget):
         if self.window.closing or identifier in self.storage_blocked:
             return
         card = self.cards[identifier]
-        if identifier in self.active:
+        if card.job.get('blocked_private_trash'):
+            try:
+                self.window.engine.transfers.dismiss_blocked_private_trash(identifier)
+            except (OSError, sqlite3.Error) as error:
+                self.window.status.setText(str(error))
+                return
+            card.state, card.error = 'cancelled', ''
+        elif identifier in self.active:
             card.engine.pause.clear()
             card.engine.cancel.set()
             card.state = 'cancelling'

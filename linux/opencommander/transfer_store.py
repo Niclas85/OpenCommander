@@ -48,6 +48,8 @@ class TransferStore:
                     db.execute('CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, data TEXT NOT NULL)')
                     db.execute('CREATE TABLE IF NOT EXISTS files (job TEXT, root INTEGER, path TEXT, data TEXT NOT NULL, PRIMARY KEY(job, root, path))')
                     db.execute('CREATE TABLE IF NOT EXISTS waiting_smb_trash (id TEXT PRIMARY KEY, data TEXT NOT NULL)')
+                    if os.name == 'nt':
+                        db.execute('CREATE TABLE IF NOT EXISTS blocked_private_trash (id TEXT PRIMARY KEY, data TEXT NOT NULL)')
                     db.execute('PRAGMA user_version=1')
             except (OSError, sqlite3.Error) as error:
                 self.error = str(error)
@@ -153,6 +155,25 @@ class TransferStore:
                     db.execute('UPDATE jobs SET data=? WHERE id=?', (json.dumps(job), identifier))
                 paused.append(job)
         return paused
+
+    def save_blocked_private_trash(self, source, error):
+        source = Path(source)
+        # Store failed attempts separately from executable transfers. Older versions
+        # must never interpret a recorded deletion as a pending file copy or move.
+        job = dict(id=uuid.uuid4().hex, created=time.time(), sources=[str(source)], directory=str(source.parent),
+                   status='blocked', error=str(error), blocked_private_trash=True)
+        with self.lock, self.connection() as db:
+            db.execute('INSERT INTO blocked_private_trash VALUES (?, ?)', (job['id'], json.dumps(job)))
+        return job
+
+    def blocked_private_trash(self):
+        with self.lock, self.connection() as db:
+            rows = db.execute('SELECT data FROM blocked_private_trash ORDER BY rowid')
+            return [json.loads(data) for data, in rows]
+
+    def dismiss_blocked_private_trash(self, identifier):
+        with self.lock, self.connection() as db:
+            db.execute('DELETE FROM blocked_private_trash WHERE id=?', (identifier,))
 
     def save_waiting_smb_trash(self, paths):
         from .operations import SafetyError

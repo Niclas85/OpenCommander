@@ -701,3 +701,40 @@ def test_saved_winerror_19_is_visible_on_compact_card(window, language, summary)
     card.render()
     assert summary not in card.title.text()
     window.engine.transfers.delete(job['id'])
+
+
+@pytest.mark.parametrize('winerror', [5, 19])
+def test_private_trash_persists_only_confirmed_write_protection(window, app, monkeypatch, winerror):
+    from opencommander import operations
+
+    source = window.panes[0].directory / 'Grüße.txt'
+    original = source.read_bytes()
+    initial_history = list(window.engine.history)
+
+    def reject_recovery_folder(directory, prefix):
+        assert prefix == '.OpenCommanderTrash-'
+        raise OSError(0, 'Native filesystem refusal', str(directory), winerror)
+
+    monkeypatch.setattr(operations, 'make_private_directory', reject_recovery_folder)
+    complete = QSignalSpy(window.operation_finished)
+    window.run_trash([source])
+    wait(app, lambda: complete.count() == 1)
+    receipts = window.engine.transfers.blocked_private_trash()
+    assert source.read_bytes() == original and window.engine.history == initial_history
+    assert not window.engine.transfers.jobs()
+    if winerror == 5:
+        assert not receipts and not window.transfers.cards
+        return
+
+    receipt, = receipts
+    assert receipt['sources'] == [str(source)]
+    card = window.transfers.cards.pop(receipt['id'])
+    card.deleteLater()
+    window.transfers.restore(automatic=True)
+    restored = window.transfers.cards[receipt['id']]
+    assert restored.state == 'blocked' and restored.resume.isHidden()
+    assert 'Laufwerk schreibgeschützt' in restored.title.text()
+    restored.cancel.click()
+    assert restored.state == 'cancelled'
+    assert not window.engine.transfers.blocked_private_trash()
+    assert source.read_bytes() == original and window.engine.history == initial_history
