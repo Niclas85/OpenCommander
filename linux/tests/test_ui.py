@@ -2234,7 +2234,7 @@ def test_closing_online_playback_waits_for_worker_to_release_download(window, ap
     opened, release = Event(), Event()
     targets = []
 
-    def downloading(entry, target, cancel, report):
+    def downloading(entry, target, cancel, report, **_):
         targets.append(target)
         with target.open('xb') as stream:
             stream.write(b'partial')
@@ -3445,13 +3445,13 @@ def test_online_video_loading_progress_local_playback_and_cleanup(window, app, m
     release = threading.Event()
     original = media.download_online
     downloads = []
-    def delayed(entry, target, cancel, report):
+    def delayed(entry, target, cancel, report, **kwargs):
         downloads.append(target)
         report(entry.size // 2, entry.size)
         while not release.wait(.01):
             if cancel.is_set():
                 raise RuntimeError('Cancelled')
-        return original(entry, target, cancel, report)
+        return original(entry, target, cancel, report, **kwargs)
     monkeypatch.setattr(media, 'download_online', delayed)
     viewer = media.MediaViewer(window, [entry], 0)
     first_frame = threading.Event()
@@ -3492,7 +3492,7 @@ def test_online_video_cancel_keeps_player_empty(window, app, monkeypatch, tmp_pa
     from opencommander import media, filesystem
     monkeypatch.setattr(filesystem, 'remote_location', lambda path: True)
     downloads = []
-    def blocked(entry, target, cancel, report):
+    def blocked(entry, target, cancel, report, **_):
         downloads.append(target)
         cancel.wait(3)
         raise RuntimeError('Cancelled')
@@ -3554,7 +3554,7 @@ def test_online_preview_timeout_does_not_wait_for_stalled_io(window, app, monkey
     release = threading.Event()
     downloads = []
 
-    def finish_late(entry, target, cancel, *_):
+    def finish_late(entry, target, cancel, *_, **_kwargs):
         downloads.append((target, cancel))
         assert release.wait(10)
         target.write_bytes(b'Late media bytes')
@@ -6548,3 +6548,48 @@ def test_retry_finalizes_saved_cloud_receipt_without_reopening_provider(window, 
     assert confirmed['id'] == operation['id'] and confirmed['transfer_id'] == job['id']
     assert 'paused' not in confirmed and len(confirmed['records']) == 1
     assert source.read_bytes() == target.read_bytes()
+
+
+def test_preview_reports_size_limit_while_download_worker_still_owns_cache(window, app, monkeypatch, tmp_path):
+    import threading
+    from PySide6.QtGui import QColor, QImage
+    from opencommander import filesystem, media
+
+    stale = tmp_path / 'stale.mp4'
+    control = tmp_path / 'control.png'
+    image = QImage(24, 18, QImage.Format_RGB32)
+    image.fill(QColor('green'))
+    assert image.save(str(control))
+    message = 'Online media too large (limit 1 MiB)'
+    release = threading.Event()
+    active_download = []
+
+    def hold_download(entry, target, cancel, report, *, limit_exceeded):
+        target.write_bytes(b'private intermediate data')
+        active_download.append((target, cancel))
+        limit_exceeded(message)
+        assert release.wait(10)
+        raise ValueError(message)
+
+    monkeypatch.setattr(filesystem, 'remote_location', lambda path: path == stale)
+    monkeypatch.setattr(media, 'download_online', hold_download)
+    entries = [filesystem.Entry(path.name, path, False) for path in (stale, control)]
+    viewer = media.MediaViewer(window, entries, 0)
+    viewer.show()
+    try:
+        wait(app, lambda: viewer.message.text() == message)
+        target, cancel = active_download[0]
+        assert cancel.is_set() and window.tasks and target.exists()
+        assert viewer.retry_load.isVisible() and viewer.download_progress.isHidden()
+        viewer.next.click()
+        wait(app, lambda: not viewer.current_image.isNull())
+        assert viewer.current_image.pixelColor(12, 9) == QColor('green')
+        assert target.exists()
+        release.set()
+        wait(app, lambda: not target.parent.exists())
+        assert viewer.caption.text().endswith(control.name)
+        assert viewer.current_image.pixelColor(12, 9) == QColor('green')
+        assert viewer.message.text() == ''
+    finally:
+        release.set()
+        viewer.close()

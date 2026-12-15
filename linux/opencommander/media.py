@@ -102,7 +102,7 @@ def read_online_prefix(path, limit):
 
 
 def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 1024**3, timeout=900,
-                    smb_thumbnail=False):
+                    smb_thumbnail=False, limit_exceeded=None):
     """Isolate remote reads in a cancellable process; preserve the file suffix for playback."""
     limit_message = f'Online-Medium zu groß / Online media too large (limit {limit // 1024**2} MiB)'
     if entry.size > limit:
@@ -149,6 +149,8 @@ def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 
                     break
                 result = json.loads(line)
                 if result.get('reason') == 'too-large':
+                    if limit_exceeded is not None:
+                        limit_exceeded(limit_message)
                     raise ValueError(limit_message)
                 if result.get('reason') == 'source-changed':
                     raise OnlineSourceChanged
@@ -184,7 +186,7 @@ def verify_smb_thumbnail(path, snapshot):
         raise OSError('SMB-Miniatur konnte nicht geprüft werden / Could not verify SMB thumbnail')
 
 
-def online_image(entry, size, cancel, report=lambda *_: None):
+def online_image(entry, size, cancel, report=lambda *_: None, *, limit_exceeded=None):
     """Sequential bounded download, then decode locally (no remote seeks)."""
     limit = ONLINE_THUMBNAIL_LIMIT if size.width() <= 96 else 128 * 1024**2
     if entry.size > limit:
@@ -198,7 +200,8 @@ def online_image(entry, size, cancel, report=lambda *_: None):
                 raise RuntimeError('Abgebrochen / Cancelled')
             verify_smb_thumbnail(entry.path, snapshot)
             return image
-        target = download_online(entry, target, cancel, report, limit=limit, timeout=180)
+        target = download_online(entry, target, cancel, report, limit=limit, timeout=180,
+                                 limit_exceeded=limit_exceeded)
         return read_image(target, size)
 
 
@@ -495,7 +498,8 @@ class MediaViewer(QDialog):
             if self.closed or generation != self.generation:
                 return None
             if remote_image:
-                return entry.path, online_image(entry, QSize(2560, 1600), cancel, report), None
+                return entry.path, online_image(
+                    entry, QSize(2560, 1600), cancel, report, limit_exceeded=task.signals.early_failure.emit), None
             cache = None
             try:
                 path = entry.path
@@ -506,7 +510,8 @@ class MediaViewer(QDialog):
                     if entry.member:
                         path = self.main.materialize(entry, directory=directory)
                     else:
-                        path = download_online(entry, directory / ('preview' + entry.path.suffix), cancel, report)
+                        path = download_online(entry, directory / ('preview' + entry.path.suffix), cancel, report,
+                                               limit_exceeded=task.signals.early_failure.emit)
                 image = read_image(path, QSize(2560, 1600)) if kind == 'image' else None
                 return path, image, cache
             except Exception:
@@ -520,13 +525,19 @@ class MediaViewer(QDialog):
                 self.download_progress.setRange(0, 100 if entry.size else 0)
                 self.download_progress.setValue(percent)
                 self.message.setText(('Medium herunterladen: ' if self.main.language == 'de' else 'Downloading media: ') + f'{percent}% · ' + label)
+        def limit_exceeded(message):
+            if not self.closed and generation == self.generation:
+                self.stop_download(message)
+
         task.signals.progress.connect(downloading, Qt.QueuedConnection)
+        task.signals.early_failure.connect(limit_exceeded, Qt.QueuedConnection)
         self.main.tasks.add(task)
         def done(value, error):
             # The worker and its callbacks capture each other. Disconnect once
             # the last queued result arrives so the image can be released.
             task.signals.result.disconnect(done)
             task.signals.progress.disconnect(downloading)
+            task.signals.early_failure.disconnect(limit_exceeded)
             self.main.tasks.discard(task)
             if self.closed or generation != self.generation:
                 if value is not None and value[2] is not None:

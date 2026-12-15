@@ -46,6 +46,7 @@ def human_size(value):
 class TaskSignals(QObject):
     result = Signal(object, object)
     progress = Signal(int, str)
+    early_failure = Signal(str)
     metrics = Signal(object)
 
 
