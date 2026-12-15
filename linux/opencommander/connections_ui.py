@@ -114,9 +114,7 @@ class ConnectionsDialog(QDialog):
             self.progress.show()
             self.status.setText(self.t('Bitte warten …', 'Please wait …'))
         task = Task(callback)
-        self.main.tasks.add(task)
         def done(value, error):
-            self.main.tasks.discard(task)
             self.pending = False
             if not quiet:
                 self.progress.hide()
@@ -124,7 +122,7 @@ class ConnectionsDialog(QDialog):
             if not error and after:
                 after(value)
         task.signals.result.connect(done, Qt.QueuedConnection)
-        self.main.pool.start(task)
+        self.main.start_background(task)
 
     def refresh(self, *, quiet=False):
         if self.icloud_setup_button is not None:
@@ -237,17 +235,15 @@ class ConnectionsDialog(QDialog):
         task = Task(action)
         self.pending = True
         self.progress.show()
-        self.main.tasks.add(task)
         def done(value, error):
             self.main.busy = False
             self.pending = False
             self.progress.hide()
-            self.main.tasks.discard(task)
             self.status.setText(str(error) if error else '')
             if not error:
                 self.populate(value)
         task.signals.result.connect(done, Qt.QueuedConnection)
-        self.main.pool.start(task)
+        self.main.start_background(task)
 
     def open_icloud_setup(self):
         dialog = getattr(self.main, 'online_dialog', None)

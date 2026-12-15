@@ -696,7 +696,8 @@ def test_text_preview_long_line_stays_intact_without_wrapping(window, app):
 
 
 def test_connections_open_mount_and_busy_eject(window_without_integration_scan, app, monkeypatch, tmp_path):
-    from opencommander import integrations
+    from weakref import ref
+    from opencommander import integrations, ui
     from opencommander.connections_ui import ConnectionsDialog
     window = window_without_integration_scan
     mount = tmp_path / 'Google Drive'
@@ -710,6 +711,16 @@ def test_connections_open_mount_and_busy_eject(window_without_integration_scan, 
         calls.append((action, identifier))
         return records
     monkeypatch.setattr(integrations, 'invoke', invoke)
+    make_task = ui.Task
+    workers = []
+
+    def track_task(callback):
+        task = make_task(callback)
+        if callback is invoke or callback.__module__ == ConnectionsDialog.__module__:
+            workers.extend((ref(task), ref(task.signals)))
+        return task
+
+    monkeypatch.setattr(ui, 'Task', track_task)
     dialog = ConnectionsDialog(window)
     wait(app, lambda: not dialog.pending)
     assert dialog.items.count() == 2
@@ -733,6 +744,8 @@ def test_connections_open_mount_and_busy_eject(window_without_integration_scan, 
     if os.name == 'nt':
         assert opened == [Path(r'\\nas\share')]
     dialog.close()
+    assert len(workers) == 6
+    wait(app, lambda: all(worker() is None for worker in workers), timeout=2)
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='Windows drive presentation')
