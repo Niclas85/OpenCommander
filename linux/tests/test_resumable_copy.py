@@ -1023,6 +1023,11 @@ def test_windows_smb_checks_completed_file_identity_before_writing_next_file(fix
     with pytest.raises(SafetyError, match=reason) as caught:
         run(restarted, saved)
     assert a.name in str(caught.value)
+    blocked = restarted.transfers.get(job['id'])
+    assert blocked['smb_unverified_saved_bytes'] == len(a.read_bytes())
+    with pytest.raises(SafetyError, match=reason):
+        run(FileEngine(engine.state_dir), blocked)
+    assert restarted.transfers.get(job['id'])['smb_unverified_saved_bytes'] == len(a.read_bytes())
     assert not partial.with_name(b.name).exists()
     assert partial.read_bytes() == a.read_bytes()
     assert not (target / a.parent.name).exists()

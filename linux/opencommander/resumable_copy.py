@@ -302,12 +302,17 @@ class MissingSmbIdentity(SafetyError):
         super().__init__(smb_identity_missing_message(path, True) + ' / ' + smb_identity_missing_message(path, False))
 
 
+class ChangedSmbIdentity(SafetyError):
+    pass
+
+
 def verify_smb_identity(target, saved, info=None):
     expected = saved.get('smb_partial_identity')
     if not expected:
         raise MissingSmbIdentity(target)
     if smb_partial_identity(target.lstat() if info is None else info) != expected:
-        raise SafetyError(f'SMB-Zwischendatei wurde ersetzt / SMB partial file was replaced: {target}')
+        raise ChangedSmbIdentity(f'SMB-Zwischendatei wurde ersetzt oder konnte nicht bestätigt werden / '
+                                 f'SMB partial file was replaced or could not be verified: {target}')
 
 
 def allocate_smb_staging_file(target, stage, store, identifier, index, relative, saved):
@@ -2830,6 +2835,12 @@ def transfer(engine, identifier):
         job.pop('smb_identity_missing_path', None)
         if isinstance(error, MissingSmbIdentity):
             job['smb_identity_missing_path'] = error.path
+        if isinstance(error, (MissingSmbIdentity, ChangedSmbIdentity)):
+            # Keep the previous checkpoint separate from the bytes verified in this attempt.
+            previous_bytes = (job.get('progress') or {}).get('bytes_done', 0)
+            job['smb_unverified_saved_bytes'] = max(previous_bytes, job.get('smb_unverified_saved_bytes', 0))
+        else:
+            job.pop('smb_unverified_saved_bytes', None)
         job['last_error'] = str(error)
         job['errors'] = (job.get('errors', []) + [dict(time=time.time(), message=str(error))])[-20:]
         store.save(job)

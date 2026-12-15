@@ -208,8 +208,9 @@ class TransferCard(QFrame):
         verification_pending = self.job.get('discard_pending') in (
             'provider-folder-publication', 'provider-move-receipt', 'smb-cloud-publication', 'local-cloud-publication')
         waiting_for_destination = self.state == 'paused' and self.job.get('waiting_for_smb_destination')
+        unverified_saved_bytes = self.job.get('smb_unverified_saved_bytes', 0) if self.state == 'blocked' else 0
         render_key = (language, self.manager.window.closing, self.state, self.error, self.blocked_by, self.provider_sync_unverified,
-                      discard_pending, verification_pending, waiting_for_destination,
+                      discard_pending, verification_pending, waiting_for_destination, unverified_saved_bytes,
                       self.minimize.isChecked(), self.metrics, self.previous_elapsed,
                       int(run_elapsed) if self.started is not None else None, directory_wait)
         if getattr(self, '_render_key', None) == render_key:
@@ -425,6 +426,10 @@ class TransferCard(QFrame):
                 from .resumable_copy import smb_identity_missing_message
                 error = smb_identity_missing_message(missing, de)
             details += '\n' + error
+        if unverified_saved_bytes:
+            saved_size = human_size(unverified_saved_bytes)
+            details += (f'\nZuletzt gespeichert: {saved_size} · noch nicht erneut bestätigt' if de else
+                        f'\nLast saved: {saved_size} · not yet reverified')
         previous_error = self.job.get('last_error')
         if previous_error and previous_error != self.error:
             details += ('\n' + ('Letzter Fehler vor Fortsetzung: ' if de else 'Last error before resume: ')
