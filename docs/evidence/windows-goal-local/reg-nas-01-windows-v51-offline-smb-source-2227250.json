@@ -1,0 +1,91 @@
+{
+  "case": "REG-NAS-01",
+  "related_cases": [
+    "REC-08",
+    "FILE-12"
+  ],
+  "build": "Windows 0.3.25rc13 x64 v51",
+  "commit": "2227250",
+  "exe_sha256": "5fd160ea6bcd9f97595d20ac2ce8151a2ca1065a1bf76ded80148cd1e1e3298d",
+  "zip_sha256": "ae44fd4de9f304a5482f64e5820015780dca8978572558f255a3a3b73e49c858",
+  "scope": "Real Windows SMB temporary drive mapping, actual NAS Test share, isolated synthetic source. An engine checkpoint was created using the packaged code, then the QA drive letter was removed after pause. Explicit Resume and Undo in separate Windows Qt processes with modules extracted from the package. No disruption to other NAS connections.",
+  "initial_checkpoint_bytes": 1048576,
+  "total_bytes": 2592000,
+  "source_before_after_sha256": "b5b7d4beb70112560296c65fb3d6be2e0375a29439278667ae9232dd55f94e85",
+  "independent_controls_before_after_sha256": "5a98d5fc4b1648a8327dab99be72450dd6cb0c6d4c96cb1ee0d97369a5f3e28f",
+  "offline": {
+    "job_id": "04d84acec72447cc9ad312dcc2b504f6",
+    "stored_status": "blocked",
+    "message": "SMB-Quelle nicht erreichbar. Urspr\u00fcngliche SMB-Freigabe erneut verbinden und fortsetzen. / SMB source unavailable. Reconnect the original SMB share and resume: Q:\\OpenCommander-QA-source-offline-29467c3a1d6541d0858eac5c4ea6a387\\QA SMB source.bin",
+    "prefix_bytes": 1048576,
+    "prefix_sha256": "9368e107a25e2d0e7e42c14522a9941f8c86a9fbbcd2290570b5c02301a3a3ee",
+    "no_publication_or_success_entry": true,
+    "reserved": true,
+    "screenshot": {
+      "name": "windows-v51-smb-source-offline.png",
+      "sha256": "5d7c0df29df7208a2ceb0ff17d590941be8dca048de80e326420cb8b129909f1"
+    },
+    "local_control_sha256": "5a98d5fc4b1648a8327dab99be72450dd6cb0c6d4c96cb1ee0d97369a5f3e28f",
+    "window_closed": true
+  },
+  "foreign_mapping": {
+    "job_id": "04d84acec72447cc9ad312dcc2b504f6",
+    "stored_status": "blocked",
+    "message": "Am Quellpfad ist eine andere SMB-Freigabe verbunden. Urspr\u00fcngliche Freigabe erneut verbinden und fortsetzen. / A different SMB source is connected. Reconnect the original SMB share and resume: Q:\\OpenCommander-QA-source-offline-29467c3a1d6541d0858eac5c4ea6a387\\QA SMB source.bin",
+    "prefix_bytes": 1048576,
+    "prefix_sha256": "9368e107a25e2d0e7e42c14522a9941f8c86a9fbbcd2290570b5c02301a3a3ee",
+    "no_publication_or_success_entry": true,
+    "reserved": true,
+    "screenshot": {
+      "name": "windows-v51-smb-source-foreign.png",
+      "sha256": "059ec46014480bac48eaa1b70fc694d5a52bd0cdb4554947f3e465135fafe0b6"
+    },
+    "local_control_sha256": "5a98d5fc4b1648a8327dab99be72450dd6cb0c6d4c96cb1ee0d97369a5f3e28f",
+    "window_closed": true
+  },
+  "reconnected": {
+    "job_id": "04d84acec72447cc9ad312dcc2b504f6",
+    "copy_history_entries": 1,
+    "copy_sha256": "b5b7d4beb70112560296c65fb3d6be2e0375a29439278667ae9232dd55f94e85",
+    "undo_removed_public_copy": true,
+    "verified_private_undo_copy_sha256": [
+      "b5b7d4beb70112560296c65fb3d6be2e0375a29439278667ae9232dd55f94e85"
+    ],
+    "screenshot": {
+      "name": "windows-v51-smb-source-complete.png",
+      "sha256": "bca066d85ba22767baf7de0c8bf0ca8a93f6794e0c25c466b43eb73143500dd2"
+    },
+    "local_control_sha256": "5a98d5fc4b1648a8327dab99be72450dd6cb0c6d4c96cb1ee0d97369a5f3e28f",
+    "window_closed": true
+  },
+  "qa_source_and_mapping_removed": true,
+  "issue": "WIN-20261215-15",
+  "baseline": {
+    "product_commit": "9afeca7",
+    "prefix_bytes_retained": 1048576,
+    "message": "Netzlaufwerk fehlt oder wurde ersetzt. Urspr\u00fcngliche SMB-Freigabe erneut verbinden und fortsetzen. / Drive missing or replaced. Reconnect the original SMB share and resume: Q:\\OpenCommander-QA-source-offline-010a590426f646779e201908c6b4019c\\QA SMB source.bin",
+    "observed": "The v50 message identified a drive and path without identifying it as the SMB source.",
+    "source_resume_and_undo_already_worked": true
+  },
+  "replacement_fixture": "An alternate directory on the authorized SMB share was mapped onto the same unused Windows letter. The file under the identical relative path was byte-identical and its independent hash stayed unchanged.",
+  "focused_windows_tests": {
+    "passed": 95,
+    "report": "build/qa-smb-source-v51/focused.xml"
+  },
+  "verified_zip_entries": 749,
+  "unmodified_exe_smoke": {
+    "elapsed_seconds": 7.422,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "prior_orthogonal_proofs": [
+    "reg-nas-01-03-windows-v50-smb-offline-replace-9afeca7.json",
+    "reg-nas-01-real-windows-smb-session-reconnect-e5752d8.json"
+  ],
+  "remaining": "Full REC-08 D2 run in a dedicated Windows VM. The newest source test used the native temporary mapping, not a NIC or NAS outage."
+}
