@@ -1,0 +1,20 @@
+{
+  "case": "START-01",
+  "build": "OpenCommander Windows x64 v83",
+  "commit": "8764806",
+  "zip_sha256": "869725dad04fd4633629055961889c5647c115cb437444cd81f085b34a63ac18",
+  "exe_sha256": "c89382a2e527dc4ac34a85117744c13a6aee3e3b76c514ca2228b76a8fea0701",
+  "manifest_sha256": "e19887056202b8d11ee3de2338da94b36f4ed3fa630f8eafad02fd77ce86c12f",
+  "verified_extracted_files": 749,
+  "new_path_with_spaces": true,
+  "private_profile": true,
+  "exit_code": 0,
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  }
+}

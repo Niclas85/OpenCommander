@@ -2059,3 +2059,8 @@ Commit 8764806 bindet das Aufräumen des privaten NTFS-Transferordners an die Wi
 ### FILE-06 · Nichtleerer Transferordner im Windows-v83-Paket
 
 Die entpackte v83-EXE stellte nach Ersetzen und App-Neustart die ursprüngliche Dateikopie wieder her. Eine absichtlich separat angelegte Kontrolldatei lag neben der Sicherung im privaten Transferordner. «Rückgängig» entfernte die Sicherung durch Wiederherstellung des Originals. Der Ordner enthielt danach genau die unveränderte Kontrolldatei. Die SHA-256-Werte des Originals, der Quelle, des ZIPs und beider Kontrollen stimmten. Vier isolierte App-Prozesse schlossen regulär. [Prüfprotokoll](../evidence/windows-goal-local/windows-v83-ntfs-undo-keeps-nonempty-stage-8764806.json)
+
+
+### START-01 · Frisch entpacktes Windows-v83-ZIP
+
+Das geprüfte ZIP wurde in einen neuen Windows-Pfad mit Leerzeichen entpackt. Alle 749 Dateien entsprachen dem SHA-256-Manifest. Die daraus gestartete EXE nutzte ein frisches isoliertes Profil und bestand den eingebauten Windows-Test für GUI-Kopie, Warteschlange, JPEG, Download und TLS. Exitcode 0, kein verbleibender Profil-Lock. Der Start im separaten Windows-Gast bleibt offen. [Paketnachweis](../evidence/windows-goal-local/windows-v83-fresh-zip-start-8764806.json)
