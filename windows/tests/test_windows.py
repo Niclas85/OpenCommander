@@ -1085,7 +1085,8 @@ def test_places_do_not_restore_safely_ejected_drive_from_logical_letters(window,
     assert [button.text() for button in window.place_buttons].count('SanDisk (D:)') == 1
 
 
-def test_removable_place_keeps_saved_position_under_a_different_letter(window, monkeypatch):
+@pytest.mark.parametrize('kind', [2, 3])
+def test_removable_place_keeps_saved_position_under_a_different_letter(window, monkeypatch, kind):
     import win32api
     import win32file
     from opencommander import windows_devices
@@ -1096,7 +1097,8 @@ def test_removable_place_keeps_saved_position_under_a_different_letter(window, m
     replacement_id = r'\\?\Volume{bbb}'
     inventory = {}
     monkeypatch.setattr(windows_native, 'drive_roots', lambda: list(inventory))
-    monkeypatch.setattr(win32file, 'GetDriveType', lambda root: 2)
+    monkeypatch.setattr(win32file, 'GetDriveType', lambda root: kind)
+    monkeypatch.setattr(windows_native, 'storage_bus_type', lambda root: 7)
     monkeypatch.setattr(win32file, 'GetVolumeNameForVolumeMountPoint', lambda root: inventory[Path(root)])
     monkeypatch.setattr(win32api, 'GetVolumeInformation', lambda root: ('Fixture', 1, 255, 0, 'exFAT'))
     monkeypatch.setattr(windows_devices, 'locations', lambda: [])
@@ -1105,6 +1107,7 @@ def test_removable_place_keeps_saved_position_under_a_different_letter(window, m
         inventory.clear()
         inventory.update(devices)
         window.integration_locations = [row for row in windows_native.locations() if Path(row['path']) in inventory]
+        assert all(row['kind'] == 'USB' and row['eject'] == (kind == 2) for row in window.integration_locations)
         window.update_places()
         return [button.place_key for button in window.place_buttons]
 

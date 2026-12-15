@@ -850,6 +850,31 @@ def properties(path):
     return result
 
 
+def storage_bus_type(root):
+    import win32file
+    from win32con import FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING
+
+    # STORAGE_PROPERTY_QUERY for StorageDeviceProperty, with the structure's padding.
+    query = bytes(12)
+    try:
+        device = win32file.CreateFile('\\\\.\\' + root.drive, 0, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                                      None, OPEN_EXISTING, 0, None)
+        try:
+            header = win32file.DeviceIoControl(device, 0x2D1400, query, 8)
+            size = int.from_bytes(header[4:8], 'little')
+            if not 36 <= size <= 65536:
+                return None
+            descriptor = win32file.DeviceIoControl(device, 0x2D1400, query, size)
+        finally:
+            device.Close()
+    except (OSError, pywintypes.error):
+        return None
+    if len(descriptor) >= 36:
+        # BusType follows the four string offsets in STORAGE_DEVICE_DESCRIPTOR.
+        return int.from_bytes(descriptor[28:32], 'little')
+    return None
+
+
 def drive_location(root):
     import win32api
     import win32file
@@ -857,6 +882,8 @@ def drive_location(root):
     kind = win32file.GetDriveType(str(root))
     if kind in (0, 1):
         return None
+    # USB disks with fixed media are typically presented as DRIVE_FIXED.
+    usb = kind == 2 or (kind == 3 and storage_bus_type(root) == 7)
     name = str(root)
     serial = None
     # Network enumeration must not wait for disconnected servers.
@@ -868,14 +895,14 @@ def drive_location(root):
             if label:
                 name = f'{label} ({root.drive})'
         except (OSError, pywintypes.error) as error:
-            if kind in (2, 5) and getattr(error, 'winerror', None) in _REMOVED_MEDIA_ERRORS:
+            if (usb or kind == 5) and getattr(error, 'winerror', None) in _REMOVED_MEDIA_ERRORS:
                 return None  # The drive letter can survive the removal of its medium.
     row = dict(id=str(root), path=str(root), name=name, mounted=True,
                eject=kind in (2, 5), unmount=kind == 4,
-               kind={2: 'USB', 4: 'Network', 5: 'DVD'}.get(kind, 'Drive'))
-    if kind in (2, 5) and serial is not None:
+               kind='USB' if usb else {4: 'Network', 5: 'DVD'}.get(kind, 'Drive'))
+    if (usb or kind == 5) and serial is not None:
         row['media_serial'] = serial
-    if kind == 2:
+    if usb:
         try:
             row['volume_id'] = win32file.GetVolumeNameForVolumeMountPoint(str(root)).casefold()
         except (OSError, pywintypes.error):
