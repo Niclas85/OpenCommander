@@ -1,0 +1,185 @@
+{
+  "case": "SAFE-06",
+  "status": "partial",
+  "package": "OpenCommander 0.3.25rc13 x64 v26",
+  "source_commit": "e5752d8",
+  "exe_sha256": "6e3faaf21dd506644d14bf45c26b7f1bcafb94ea6a360b7c6619ee22b181591b",
+  "environment": "Native Windows host with four independently addressed signed SMB sessions to one private Samba test fixture in WSL. Neither production mappings nor a Windows test VM were used.",
+  "payload_mib": 24,
+  "ntfs_target": true,
+  "independent_jobs": [
+    "QA-Lane-1.bin",
+    "QA-Lane-2.bin"
+  ],
+  "primary_observations": {
+    "four_independent_native_smb_connections": {
+      "event": "four_independent_native_smb_connections",
+      "elapsed_s": 14.34,
+      "exports": [
+        {
+          "index": 0,
+          "tcp_port": 445,
+          "drive": "R:",
+          "independent_control_sha256": "a35bf4444f191f26debd61d87c39e96f3802eac85972629ff6127968d954924d"
+        },
+        {
+          "index": 1,
+          "tcp_port": 12446,
+          "drive": "S:",
+          "independent_control_sha256": "2a7134412d616bfcfc4b1de7958fba5e6139cffa7e51c34f9c9663cb0c7e411d"
+        },
+        {
+          "index": 2,
+          "tcp_port": 12447,
+          "drive": "T:",
+          "independent_control_sha256": "084408dc7404d06e59eac47dfe4e6eeb9b5f80af2e31ef6911656dec4840daaf"
+        },
+        {
+          "index": 3,
+          "tcp_port": 12448,
+          "drive": "U:",
+          "independent_control_sha256": "6dabcd5d8309d3a387f6f168355c6e1434382e2b0a1ec36fd21a78938bb72db0"
+        }
+      ]
+    },
+    "four_running": {
+      "event": "four_running",
+      "elapsed_s": 23.09,
+      "statuses": {
+        "QA-Lane-0.bin": "running",
+        "QA-Lane-1.bin": "running",
+        "QA-Lane-2.bin": "running",
+        "QA-Lane-3.bin": "running"
+      },
+      "downstream_bytes": [
+        698062,
+        402550,
+        238509,
+        73861
+      ]
+    },
+    "one_paused_one_server_down": {
+      "event": "one_paused_one_server_down",
+      "elapsed_s": 34.14,
+      "pause_job": "QA-Lane-3.bin",
+      "offline_job": "QA-Lane-0.bin",
+      "percent_before": {
+        "QA-Lane-0.bin": 16,
+        "QA-Lane-1.bin": 16,
+        "QA-Lane-2.bin": 16,
+        "QA-Lane-3.bin": 0
+      },
+      "wire_event": {
+        "event": "disconnected",
+        "lane": 0,
+        "t": 124659.102083048,
+        "sessions": 1,
+        "downstream_bytes": [
+          1877871,
+          1615127,
+          1483982,
+          1124458
+        ]
+      }
+    },
+    "independent_progress": {
+      "event": "independent_progress",
+      "elapsed_s": 40.64,
+      "progress_percent": {
+        "QA-Lane-0.bin": 16,
+        "QA-Lane-1.bin": 33,
+        "QA-Lane-2.bin": 33,
+        "QA-Lane-3.bin": 0
+      }
+    },
+    "offline_explained": {
+      "event": "offline_explained",
+      "elapsed_s": 41.42,
+      "state": "blocked",
+      "original_job_ids": {
+        "QA-Lane-0.bin": "0c71301074ce47218456ccc8463ab75c",
+        "QA-Lane-1.bin": "fd968b9616744002bacad7f42cd28343",
+        "QA-Lane-2.bin": "26f4e215cb40429eb5606a945cb9314b",
+        "QA-Lane-3.bin": "483d8491a2d84dd0af21e625c97ea5e0"
+      },
+      "visible": [
+        "Copy · QA-Lane-0.bin · Stopped – error · open details · 16% · 1.0 MiB / 6.0 MiB",
+        "Copy · QA-Lane-3.bin · Paused – saved · 0% · 0 B / 6.0 MiB"
+      ]
+    },
+    "owned_listener_reconnected": {
+      "event": "owned_listener_reconnected",
+      "elapsed_s": 11.58,
+      "port": 445,
+      "same_control": true,
+      "original_jobs_before_launch": {
+        "QA-Lane-1.bin": "running",
+        "QA-Lane-2.bin": "running",
+        "QA-Lane-3.bin": "paused",
+        "QA-Lane-0.bin": "blocked"
+      }
+    },
+    "fresh_app": {
+      "event": "fresh_app",
+      "elapsed_s": 12.95,
+      "tasks_before": {
+        "QA-Lane-1.bin": "running",
+        "QA-Lane-2.bin": "running",
+        "QA-Lane-3.bin": "paused",
+        "QA-Lane-0.bin": "blocked"
+      }
+    },
+    "same_jobs_resumed": {
+      "event": "same_jobs_resumed",
+      "elapsed_s": 13.95,
+      "original_job_ids": {
+        "QA-Lane-0.bin": "0c71301074ce47218456ccc8463ab75c",
+        "QA-Lane-1.bin": "fd968b9616744002bacad7f42cd28343",
+        "QA-Lane-2.bin": "26f4e215cb40429eb5606a945cb9314b",
+        "QA-Lane-3.bin": "483d8491a2d84dd0af21e625c97ea5e0"
+      },
+      "affected": [
+        "QA-Lane-0.bin",
+        "QA-Lane-3.bin"
+      ]
+    },
+    "cleanup": {
+      "event": "cleanup",
+      "elapsed_s": 164.73
+    }
+  },
+  "first_custom_port_reconnect_error": "New-SmbMapping: Der Netzwerkpfad wurde nicht gefunden.",
+  "standard_smb_port_final_status": "test_error",
+  "standard_smb_port_error_before_fixture_restart": "New-SmbMapping: Der Netzwerkpfad wurde nicht gefunden.",
+  "standard_smb_port_final_error": "Four completed jobs and durable history receipts",
+  "independent_disk_readback_after_recovery": {
+    "completed": {
+      "QA-Lane-1.bin": {
+        "target": "b567e6d0aed8908ad0fdde5b16f08e657daee1783a84fa1ce6718fcea335043b",
+        "source": "b567e6d0aed8908ad0fdde5b16f08e657daee1783a84fa1ce6718fcea335043b"
+      },
+      "QA-Lane-2.bin": {
+        "target": "32929f0b97c546fcca156de4f98ceb004e83af52f2ba5921798bd8057cf29303",
+        "source": "32929f0b97c546fcca156de4f98ceb004e83af52f2ba5921798bd8057cf29303"
+      }
+    },
+    "pending": {
+      "QA-Lane-0.bin": {
+        "id": "0c71301074ce47218456ccc8463ab75c",
+        "status": "blocked",
+        "error": "[Errno 28] No space left on device"
+      },
+      "QA-Lane-3.bin": {
+        "id": "483d8491a2d84dd0af21e625c97ea5e0",
+        "status": "blocked",
+        "error": "[Errno 28] No space left on device"
+      }
+    },
+    "history_records": 2,
+    "control_sha256": "d0c7d061987f64df7683a4a8f55b9abc37110639beb3079859294d19645d0968"
+  },
+  "free_c_bytes_after_recovery": 8486912,
+  "windows_cleaned": true,
+  "fixture_listeners_and_temporary_addresses_removed": true,
+  "remaining": "Two-hour D2 run in the required separate Windows test VM."
+}
