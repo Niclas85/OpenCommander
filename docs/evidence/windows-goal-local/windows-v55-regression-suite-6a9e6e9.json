@@ -1,0 +1,522 @@
+{
+  "product_commit": "6a9e6e9",
+  "package": "OpenCommander 0.3.25rc13 Windows x64 v55",
+  "test_and_docs_commit": "473e655b990c8df0ab308e9d539beb6395440122",
+  "scope": "Windows source regression suite and additional Windows cloud trash tests, Qt offscreen, private test profiles. Separately verified package artifacts.",
+  "collected": 1341,
+  "partition_plan_sha256": "8d755fa0a29e1fcbbab4740a697534e7ae07cf67e199a15720f83bb525ebbfe2",
+  "results": {
+    "tests": 1341,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 14
+  },
+  "passed": 1327,
+  "skipped": {
+    "Linux GVFS mountinfo fixture": 1,
+    "Windows Developer Mode or symlink privilege required": 5,
+    "Linux Secret Service subprocess; native Windows credentials tested separately": 1,
+    "Requires Qt with native Windows window frames": 6,
+    "Windows compatibility test requires a previous rclone binary": 1
+  },
+  "failures": [],
+  "junit_reports": [
+    {
+      "partition": 1,
+      "junit": "build/qa-v55-current-regressions/shards/shard-01.xml",
+      "sha256": "acbd9531f0a9c55a752f2c436c923280dfbdf5b9f856b55ae3becf07b0f47e02",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "partition": 2,
+      "junit": "build/qa-v55-current-regressions/retry/shard-02.xml",
+      "sha256": "406379f2e04c8d98974f0f168d12f55b12c8846f48c233f1aba5597be83fd042",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "partition": 3,
+      "junit": "build/qa-v55-current-regressions/retry/shard-03.xml",
+      "sha256": "b01a9d02b76ca21f28aeeed92432950f8f5b23fb1c5d1b3fd7bbca2b55638bad",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "partition": 4,
+      "junit": "build/qa-v55-current-regressions/retry/shard-04.xml",
+      "sha256": "2c73346315623443b711fa1327e639876266c095d49349d7575b211e2d2ec096",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "partition": 5,
+      "junit": "build/qa-v55-current-regressions/retry/shard-05.xml",
+      "sha256": "0873d6204d2b35aeaee84992b33eba4158e2a79c1486968647dd1c5f8ed1469d",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "partition": 6,
+      "junit": "build/qa-v55-current-regressions/retry/shard-06.xml",
+      "sha256": "7ecea5456923931aefeabb3c5bc963ade6007bda38903d8b93622dcfa8d2a214",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "partition": 7,
+      "junit": "build/qa-v55-current-regressions/retry/shard-07.xml",
+      "sha256": "0df88a99d38666bf475f0b493443f51a67fc4867bfe3a095f94952ead26519df",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "partition": 8,
+      "junit": "build/qa-v55-current-regressions/retry/shard-08.xml",
+      "sha256": "6dfc3be22c8e0ae7bfef9470cfe0e7b5930a17a7585eb7e47de40472a66fd60d",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "partition": 9,
+      "junit": "build/qa-v55-current-regressions/retry/shard-09.xml",
+      "sha256": "acce31364fdea1fbd4d7354bf973d1f5403093e4c5cd52433f98f609ecd06fe9",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 3
+    },
+    {
+      "partition": 10,
+      "junit": "build/qa-v55-current-regressions/retry/shard-10.xml",
+      "sha256": "4cdf881c103ed8924a6175fabfe830b16c297891bbb4d1bc74d998a9df659d77",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "partition": 11,
+      "junit": "build/qa-v55-current-regressions/retry/shard-11.xml",
+      "sha256": "46f348366a1ce1aa51d503ea07632cab41224f77f9d18da41503184f087c8178",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "partition": 12,
+      "junit": "build/qa-v55-current-regressions/retry/shard-12.xml",
+      "sha256": "cdf3639599f5e62a76cc69d494681eb150efba095daf2b25ac5e67a3a78eef63",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "partition": 13,
+      "junit": "build/qa-v55-current-regressions/retry/shard-13.xml",
+      "sha256": "bbe2c974cc560a032555158dce8c0ef862cfbb24c8dcf26af8b85773f2e2feea",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "partition": 14,
+      "junit": "build/qa-v55-current-regressions/confirm-shell/shard-14.xml",
+      "sha256": "4bce6967a5d46b088e2a96893b2eb72fde08ee677767888a0ee1849c6cc02b79",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "partition": 15,
+      "junit": "build/qa-v55-current-regressions/retry/shard-15.xml",
+      "sha256": "9627c9c436504d47bff25271f5d8a448e27bd8d6638869f9775d44394a5ef36e",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 6
+    },
+    {
+      "partition": 16,
+      "junit": "build/qa-v55-current-regressions/retry/shard-16.xml",
+      "sha256": "eda625445147cadab268df88805d7de8bb37b34071035b34160c96bcfdaf8241",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "partition": 17,
+      "junit": "build/qa-v55-current-regressions/confirm-ui/shard-17.xml",
+      "sha256": "83d0a9c2730ccd720c9652c3a33de00f5e39b17e9f6ea097f46a423bd75c4d0b",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "partition": 18,
+      "junit": "build/qa-v55-current-regressions/confirm-resume/shard-18.xml",
+      "sha256": "30355fd119d9b8758196faa832297c798be67e5c9541a3d506ffaaa3e22b2108",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "partition": 19,
+      "junit": "build/qa-v55-current-regressions/retry/shard-19.xml",
+      "sha256": "ac3f3f832a8b12c88accb151f16182418e70038967d3109c211b8e2efaf68f54",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "partition": 20,
+      "junit": "build/qa-v55-current-regressions/retry/shard-20.xml",
+      "sha256": "82660a7a421518d66219e4fc98390b4488526e639beb6a48a0f6c3f3714694a7",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "partition": 21,
+      "junit": "build/qa-v55-current-regressions/retry/shard-21.xml",
+      "sha256": "8ae2fe252569f55c83b347f067be05be8441698a01cd6b11ba00f4098520f180",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "partition": 22,
+      "junit": "build/qa-v55-current-regressions/retry/shard-22.xml",
+      "sha256": "74b1c7c700805ad644b6f7f2bbceeb924c3f074d4003c38b376e8b56f584e77c",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "partition": 23,
+      "junit": "build/qa-v55-current-regressions/retry/shard-23.xml",
+      "sha256": "cf3971ff28c0da9d05da1f9d348d3d159d321b97788f8e64e42065d418b48dfa",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "partition": 24,
+      "junit": "build/qa-v55-current-regressions/retry/shard-24.xml",
+      "sha256": "073e5a34b3c5357bdb5afb8ddb6c251a9203d337d5d247bd32e26848bf72795a",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "partition": 25,
+      "junit": "build/qa-v55-current-regressions/retry/shard-25.xml",
+      "sha256": "8e93f92ec4484aae3d0faefe87d468dd6853b2d26ba9ccefc5b54a2045037221",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "first_run_findings": {
+    "count": 10,
+    "partitions": [
+      2,
+      14,
+      17,
+      18
+    ],
+    "fixed_test_fixtures": [
+      "iCloud injected write failure accepts the production read_path argument",
+      "OneDrive folder receipt tests use a real history operation",
+      "Folder registration tests call the real method with a simulated registry when the automatic prompt is stubbed",
+      "Transfer tests sample new bytes at distinct timestamps and expect rates only while Windows is copying",
+      "Preview fixture accepts the production size-limit callback so retry and late-result assertions execute",
+      "Resume preflight keeps saved progress and previous error with no Windows write rate"
+    ],
+    "initial_junit_sha256": {
+      "2": "2dd24f3080ccc593335ff794589b7e741e8fbc59c131e76de2b8d133b2430ae3",
+      "14": "e7e38e214b57d7639003c2867264c772085a7f2b3642a94b11a5373064b468c7",
+      "17": "e11629dba970101e9c32e9f494652321417e91dbc4fed7e0229a3208e0ee5766",
+      "18": "55f9f86ce96182f2d040b48cad3ac069b53d7da7adf0a731a084ca75146881b0"
+    }
+  },
+  "package_source_audit": {
+    "product_commit": "6a9e6e9",
+    "bundled_python_files": [
+      "linux/opencommander/__init__.py",
+      "linux/opencommander/archives.py",
+      "linux/opencommander/cloud_actions.py",
+      "linux/opencommander/cloud_binding.py",
+      "linux/opencommander/cloud_config.py",
+      "linux/opencommander/cloud_listing.py",
+      "linux/opencommander/cloud_trash.py",
+      "linux/opencommander/cloud_verify.py",
+      "linux/opencommander/commander_tools.py",
+      "linux/opencommander/connections_ui.py",
+      "linux/opencommander/controls.py",
+      "linux/opencommander/desktop.py",
+      "linux/opencommander/device_bridge.py",
+      "linux/opencommander/device_dav.py",
+      "linux/opencommander/drag_visuals.py",
+      "linux/opencommander/external_cloud.py",
+      "linux/opencommander/file_drag.py",
+      "linux/opencommander/filesystem.py",
+      "linux/opencommander/formatting.py",
+      "linux/opencommander/gio_bridge.py",
+      "linux/opencommander/help_ui.py",
+      "linux/opencommander/history_ui.py",
+      "linux/opencommander/i18n.py",
+      "linux/opencommander/icloud_transfer.py",
+      "linux/opencommander/integrations.py",
+      "linux/opencommander/location_preferences.py",
+      "linux/opencommander/location_settings.py",
+      "linux/opencommander/main.py",
+      "linux/opencommander/media.py",
+      "linux/opencommander/media_fetch.py",
+      "linux/opencommander/native_oauth.py",
+      "linux/opencommander/onedrive_recycle.py",
+      "linux/opencommander/onedrive_upload.py",
+      "linux/opencommander/online_ui.py",
+      "linux/opencommander/operations.py",
+      "linux/opencommander/places_ui.py",
+      "linux/opencommander/platform_support.py",
+      "linux/opencommander/properties_ui.py",
+      "linux/opencommander/provider_mounts.py",
+      "linux/opencommander/public_oauth.py",
+      "linux/opencommander/rclone_runtime.py",
+      "linux/opencommander/resumable_copy.py",
+      "linux/opencommander/secret_bridge.py",
+      "linux/opencommander/server_connections.py",
+      "linux/opencommander/server_ui.py",
+      "linux/opencommander/tools_ui.py",
+      "linux/opencommander/transfer_store.py",
+      "linux/opencommander/transfers_ui.py",
+      "linux/opencommander/trash_ui.py",
+      "linux/opencommander/ui.py",
+      "linux/opencommander/windows_bridge.py",
+      "linux/opencommander/windows_devices.py",
+      "linux/opencommander/windows_mounts.py",
+      "linux/opencommander/windows_native.py",
+      "linux/opencommander/windows_shell.py",
+      "linux/opencommander/windows_ssh.py",
+      "linux/opencommander/windows_wpd.py",
+      "windows/build.py",
+      "windows/build_icloud_runtime.py",
+      "windows/helper.py",
+      "windows/launcher.py"
+    ],
+    "executables": {
+      "OpenCommander.exe": {
+        "sha256": "5d3322a56868be42747925a1cb4cd0aa7fa810904a98d38aecda39f7bc1ac29c",
+        "application_modules": {
+          "opencommander": "linux/opencommander/__init__.py",
+          "opencommander.archives": "linux/opencommander/archives.py",
+          "opencommander.cloud_actions": "linux/opencommander/cloud_actions.py",
+          "opencommander.cloud_binding": "linux/opencommander/cloud_binding.py",
+          "opencommander.cloud_config": "linux/opencommander/cloud_config.py",
+          "opencommander.cloud_listing": "linux/opencommander/cloud_listing.py",
+          "opencommander.cloud_trash": "linux/opencommander/cloud_trash.py",
+          "opencommander.cloud_verify": "linux/opencommander/cloud_verify.py",
+          "opencommander.commander_tools": "linux/opencommander/commander_tools.py",
+          "opencommander.connections_ui": "linux/opencommander/connections_ui.py",
+          "opencommander.controls": "linux/opencommander/controls.py",
+          "opencommander.desktop": "linux/opencommander/desktop.py",
+          "opencommander.device_bridge": "linux/opencommander/device_bridge.py",
+          "opencommander.device_dav": "linux/opencommander/device_dav.py",
+          "opencommander.drag_visuals": "linux/opencommander/drag_visuals.py",
+          "opencommander.external_cloud": "linux/opencommander/external_cloud.py",
+          "opencommander.file_drag": "linux/opencommander/file_drag.py",
+          "opencommander.filesystem": "linux/opencommander/filesystem.py",
+          "opencommander.formatting": "linux/opencommander/formatting.py",
+          "opencommander.help_ui": "linux/opencommander/help_ui.py",
+          "opencommander.history_ui": "linux/opencommander/history_ui.py",
+          "opencommander.i18n": "linux/opencommander/i18n.py",
+          "opencommander.icloud_transfer": "linux/opencommander/icloud_transfer.py",
+          "opencommander.integrations": "linux/opencommander/integrations.py",
+          "opencommander.location_preferences": "linux/opencommander/location_preferences.py",
+          "opencommander.location_settings": "linux/opencommander/location_settings.py",
+          "opencommander.main": "linux/opencommander/main.py",
+          "opencommander.media": "linux/opencommander/media.py",
+          "opencommander.media_fetch": "linux/opencommander/media_fetch.py",
+          "opencommander.native_oauth": "linux/opencommander/native_oauth.py",
+          "opencommander.onedrive_recycle": "linux/opencommander/onedrive_recycle.py",
+          "opencommander.onedrive_upload": "linux/opencommander/onedrive_upload.py",
+          "opencommander.online_ui": "linux/opencommander/online_ui.py",
+          "opencommander.operations": "linux/opencommander/operations.py",
+          "opencommander.places_ui": "linux/opencommander/places_ui.py",
+          "opencommander.platform_support": "linux/opencommander/platform_support.py",
+          "opencommander.properties_ui": "linux/opencommander/properties_ui.py",
+          "opencommander.provider_mounts": "linux/opencommander/provider_mounts.py",
+          "opencommander.public_oauth": "linux/opencommander/public_oauth.py",
+          "opencommander.rclone_runtime": "linux/opencommander/rclone_runtime.py",
+          "opencommander.resumable_copy": "linux/opencommander/resumable_copy.py",
+          "opencommander.server_connections": "linux/opencommander/server_connections.py",
+          "opencommander.server_ui": "linux/opencommander/server_ui.py",
+          "opencommander.tools_ui": "linux/opencommander/tools_ui.py",
+          "opencommander.transfer_store": "linux/opencommander/transfer_store.py",
+          "opencommander.transfers_ui": "linux/opencommander/transfers_ui.py",
+          "opencommander.trash_ui": "linux/opencommander/trash_ui.py",
+          "opencommander.ui": "linux/opencommander/ui.py",
+          "opencommander.windows_bridge": "linux/opencommander/windows_bridge.py",
+          "opencommander.windows_devices": "linux/opencommander/windows_devices.py",
+          "opencommander.windows_mounts": "linux/opencommander/windows_mounts.py",
+          "opencommander.windows_native": "linux/opencommander/windows_native.py",
+          "opencommander.windows_shell": "linux/opencommander/windows_shell.py",
+          "opencommander.windows_ssh": "linux/opencommander/windows_ssh.py",
+          "opencommander.windows_wpd": "linux/opencommander/windows_wpd.py"
+        },
+        "entry_point": "windows/launcher.py"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "sha256": "95169fbd4f9a71bf6632d6d64e4ce51d8e34023d9a6a10a38f806c3abc088b92",
+        "application_modules": {
+          "opencommander": "linux/opencommander/__init__.py",
+          "opencommander.archives": "linux/opencommander/archives.py",
+          "opencommander.cloud_actions": "linux/opencommander/cloud_actions.py",
+          "opencommander.cloud_binding": "linux/opencommander/cloud_binding.py",
+          "opencommander.cloud_config": "linux/opencommander/cloud_config.py",
+          "opencommander.cloud_listing": "linux/opencommander/cloud_listing.py",
+          "opencommander.cloud_trash": "linux/opencommander/cloud_trash.py",
+          "opencommander.cloud_verify": "linux/opencommander/cloud_verify.py",
+          "opencommander.commander_tools": "linux/opencommander/commander_tools.py",
+          "opencommander.connections_ui": "linux/opencommander/connections_ui.py",
+          "opencommander.controls": "linux/opencommander/controls.py",
+          "opencommander.desktop": "linux/opencommander/desktop.py",
+          "opencommander.device_bridge": "linux/opencommander/device_bridge.py",
+          "opencommander.device_dav": "linux/opencommander/device_dav.py",
+          "opencommander.drag_visuals": "linux/opencommander/drag_visuals.py",
+          "opencommander.external_cloud": "linux/opencommander/external_cloud.py",
+          "opencommander.file_drag": "linux/opencommander/file_drag.py",
+          "opencommander.filesystem": "linux/opencommander/filesystem.py",
+          "opencommander.formatting": "linux/opencommander/formatting.py",
+          "opencommander.help_ui": "linux/opencommander/help_ui.py",
+          "opencommander.history_ui": "linux/opencommander/history_ui.py",
+          "opencommander.i18n": "linux/opencommander/i18n.py",
+          "opencommander.icloud_transfer": "linux/opencommander/icloud_transfer.py",
+          "opencommander.integrations": "linux/opencommander/integrations.py",
+          "opencommander.location_preferences": "linux/opencommander/location_preferences.py",
+          "opencommander.location_settings": "linux/opencommander/location_settings.py",
+          "opencommander.media": "linux/opencommander/media.py",
+          "opencommander.media_fetch": "linux/opencommander/media_fetch.py",
+          "opencommander.native_oauth": "linux/opencommander/native_oauth.py",
+          "opencommander.onedrive_recycle": "linux/opencommander/onedrive_recycle.py",
+          "opencommander.onedrive_upload": "linux/opencommander/onedrive_upload.py",
+          "opencommander.online_ui": "linux/opencommander/online_ui.py",
+          "opencommander.operations": "linux/opencommander/operations.py",
+          "opencommander.places_ui": "linux/opencommander/places_ui.py",
+          "opencommander.platform_support": "linux/opencommander/platform_support.py",
+          "opencommander.properties_ui": "linux/opencommander/properties_ui.py",
+          "opencommander.provider_mounts": "linux/opencommander/provider_mounts.py",
+          "opencommander.public_oauth": "linux/opencommander/public_oauth.py",
+          "opencommander.rclone_runtime": "linux/opencommander/rclone_runtime.py",
+          "opencommander.resumable_copy": "linux/opencommander/resumable_copy.py",
+          "opencommander.server_connections": "linux/opencommander/server_connections.py",
+          "opencommander.server_ui": "linux/opencommander/server_ui.py",
+          "opencommander.tools_ui": "linux/opencommander/tools_ui.py",
+          "opencommander.transfer_store": "linux/opencommander/transfer_store.py",
+          "opencommander.transfers_ui": "linux/opencommander/transfers_ui.py",
+          "opencommander.trash_ui": "linux/opencommander/trash_ui.py",
+          "opencommander.ui": "linux/opencommander/ui.py",
+          "opencommander.windows_bridge": "linux/opencommander/windows_bridge.py",
+          "opencommander.windows_devices": "linux/opencommander/windows_devices.py",
+          "opencommander.windows_mounts": "linux/opencommander/windows_mounts.py",
+          "opencommander.windows_native": "linux/opencommander/windows_native.py",
+          "opencommander.windows_shell": "linux/opencommander/windows_shell.py",
+          "opencommander.windows_ssh": "linux/opencommander/windows_ssh.py",
+          "opencommander.windows_wpd": "linux/opencommander/windows_wpd.py"
+        },
+        "entry_point": "windows/helper.py"
+      }
+    }
+  },
+  "matrices": {
+    "base": {
+      "cases": 158,
+      "by_status": {
+        "Bestanden": 129,
+        "Teilbelegt": 29
+      },
+      "local_evidence_links_checked": 431,
+      "missing_local_evidence_links": []
+    },
+    "mac_regressions": {
+      "cases": 300,
+      "by_status": {
+        "Bereits behoben und nachgeprüft": 135,
+        "Nachgestellt, Fehler tritt nicht auf": 71,
+        "Teilbelegt": 65,
+        "Blockiert": 4,
+        "Bestanden": 5,
+        "Nicht geprüft": 18,
+        "Nicht zutreffend": 2
+      },
+      "local_evidence_links_checked": 480,
+      "missing_local_evidence_links": []
+    },
+    "mac_708_variants": {
+      "cases": 14,
+      "by_status": {
+        "Bestanden": 9,
+        "Teilbelegt": 4,
+        "Blockiert": 1
+      },
+      "local_evidence_links_checked": 50,
+      "missing_local_evidence_links": []
+    }
+  },
+  "supplemental_retests": {
+    "cache": {
+      "passed": 1,
+      "note": "The genuinely dirty WinFsp cache recovered across rclone 1.75.1 to the packaged 1.75.2 with an isolated alias backend.",
+      "junit": "windows-v55-rclone-cache-upgrade-6a9e6e9.xml",
+      "sha256": "84dcf82a0361478c7b45bdde9bfb32a6994cee8c721575c2a90bc6adf8f8c4c3"
+    },
+    "frames": {
+      "passed": 6,
+      "note": "Two simulated work areas at 100, 150 and 200 percent using native Qt Windows frames on a dedicated desktop. The user-facing input desktop was never switched.",
+      "junit": "windows-v55-native-qt-work-area-6a9e6e9.xml",
+      "sha256": "63efcf9bb68438bee45db582f8895eafdd1ce45f27a3667f414d37c534d8d6a4"
+    }
+  },
+  "final_unique_tests": {
+    "total": 1341,
+    "passed": 1334,
+    "skipped": 7,
+    "failures": 0,
+    "errors": 0
+  },
+  "unexecuted_cases": {
+    "windows_symlink_privileges": 5,
+    "linux_specific": 2
+  }
+}

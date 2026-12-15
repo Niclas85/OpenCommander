@@ -79,6 +79,8 @@ In der Windows-EXE eac9d34 wurde ein eigenes schreibgeschütztes DVD-Abbild bei 
 
 ## Abnahme und offene Varianten
 
+Sechs zusätzliche v55-Tests verwendeten Qt mit nativen Windows-Fensterrahmen. Bei simulierten Arbeitsflächen für 1366 × 768 und 1920 × 1080 passte sich die App bei 100, 150 und 200 Prozent an. Orteinstellungen und beide Dateilisten blieben erreichbar. Der getrennte Testdesktop wurde geschlossen. Der physische Monitorwechsel bei laufender App bleibt offen. [Testbeleg](../evidence/windows-goal-local/windows-v55-native-qt-work-area-6a9e6e9.xml)
+
 Die Fallmatrix hat 158 Zeilen. Sie dokumentiert die jeweils geprüften Windows-Pakete. 129 Fälle sind bestanden und 29 teilweise belegt. Der zuvor fehlgeschlagene FTP-Rückgängig-Nachtest ist mit der Korrektur nachgeprüft. Die zusätzlich betroffenen Varianten aus Build 708 und ihre aktuellen Nachweise werden getrennt erfasst.
 
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
