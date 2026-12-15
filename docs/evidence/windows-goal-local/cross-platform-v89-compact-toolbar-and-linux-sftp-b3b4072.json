@@ -1,0 +1,137 @@
+{
+  "product_commit": "b3b4072",
+  "windows_build": "v89 x64",
+  "linux_checkout_fix_commit": "8786571",
+  "baseline_commit": "c6a32d7",
+  "baseline_linux_gui_and_ftp": {
+    "tests": 3,
+    "errors": 0,
+    "failures": 3,
+    "skipped": 0,
+    "passed": 0,
+    "xml": "build/qa-v88-usb-removal-precheck/linux-before-usb-focused.xml",
+    "xml_sha256": "5fa74cfcb25567a17d7cd35d0ce3b0503a88dccce8cf154186b2d39477968a0d",
+    "failed": [
+      "test_compact_header_and_location_settings_fit_a_short_screen",
+      "test_ftp_mount_identity_ignores_pool_timeout_but_rejects_endpoint_overrides[flag0]",
+      "test_ftp_mount_identity_ignores_pool_timeout_but_rejects_endpoint_overrides[flag1]"
+    ]
+  },
+  "linux_initial_suite_without_rclone": {
+    "tests": 961,
+    "errors": 0,
+    "failures": 5,
+    "skipped": 193,
+    "passed": 763,
+    "xml": "build/qa-v88-usb-removal-precheck/linux-full.xml",
+    "xml_sha256": "184cbb7a70aa060e52f5858995c02cbb7f94d89e24b98df4335a2a79a1dfbca1",
+    "failed": [
+      "test_icloud_cannot_complete_before_device_verification",
+      "test_ftp_mount_identity_ignores_pool_timeout_but_rejects_endpoint_overrides[flag0]",
+      "test_ftp_mount_identity_ignores_pool_timeout_but_rejects_endpoint_overrides[flag1]",
+      "test_compact_header_and_location_settings_fit_a_short_screen",
+      "test_icloud_password_field_does_not_reuse_plaintext_default"
+    ]
+  },
+  "linux_full_with_verified_rclone_1_75_2": {
+    "tests": 961,
+    "errors": 0,
+    "failures": 1,
+    "skipped": 186,
+    "passed": 774,
+    "xml": "build/qa-v89-compact-toolbar/linux-full-supported-runtime.xml",
+    "xml_sha256": "263d7660c3454377500721edc062bbf9373f5ac3e542420bfbb5cd86e8e07e10",
+    "failed": [
+      "test_real_local_sftp_password_key_and_encrypted_key"
+    ]
+  },
+  "linux_focused_after_shell_script_line_ending_fix": {
+    "tests": 6,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 6,
+    "xml": "build/qa-v89-compact-toolbar/linux-fixed-snapshot.xml",
+    "xml_sha256": "e0a8fb132c96dcd767a648a4563fe0f5ad32025aba916d6a4b4af173834e5fd6",
+    "failed": []
+  },
+  "linux_environment": "OpenCommander-Ubuntu-24.04 (WSL2); private Qt 6.11.2 and rclone 1.75.2.",
+  "linux_compact_toolbar": {
+    "en": {
+      "width": 683,
+      "height": 360,
+      "hidden_button_reachable": true,
+      "image_sha256": "06404fac6bec63d55be51008fafc3fa992405dfd934e82408519a9f7eac5a94b"
+    },
+    "de": {
+      "width": 683,
+      "height": 360,
+      "hidden_button_reachable": true,
+      "image_sha256": "32c95993212d49cec1e5ade18472d5cc7ebc21f88fd2c370f3a6ce6d48eedda6"
+    }
+  },
+  "windows_focused": {
+    "tests": 71,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 6,
+    "passed": 65,
+    "xml": "build/qa-v89-compact-toolbar/windows-compact.xml",
+    "xml_sha256": "8c013f16fea1d716921182b584467b4e4daf2fde5fd830f2780b5c818c3900a5",
+    "failed": []
+  },
+  "windows_ftp": {
+    "tests": 2,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 2,
+    "xml": "build/qa-v89-compact-toolbar/windows-ftp.xml",
+    "xml_sha256": "1c57403baf20c7cf332cc8ed0a49f52d4031c77f2b87c2299fd90a2cb5901334",
+    "failed": []
+  },
+  "windows_compact_views": {
+    "main-en-light-1-compact": {
+      "width": 790,
+      "height": 520,
+      "file": "main-en-light-1-compact.png",
+      "language": "en",
+      "theme": "light",
+      "process_qt_scale": "1",
+      "compact_window_requested": true,
+      "sha256": "583712e6978a586fcfdfc450720b43bf65bdc2a65972aafbce5a688954eab6ce",
+      "elapsed_seconds": 4.421
+    },
+    "main-de-dark-1.5-compact": {
+      "width": 1185,
+      "height": 780,
+      "file": "main-de-dark-1.5-compact.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "c39df93545f6e89c573e844af168c8323601f2560ad49e5856af743ecfa9f32d",
+      "elapsed_seconds": 3.969
+    }
+  },
+  "windows_compact_manifest": "build/qa-v89-compact-toolbar/native-comparison-40c18e3bc8/captures/captures.json",
+  "package": {
+    "zip_sha256": "c95d15b82d11c517039415885fd47285a6a7b24f5bc7477d20709ea34b5befb9",
+    "zip_bytes": 130164796,
+    "zip_members_verified": 749
+  },
+  "package_smoke": {
+    "elapsed_seconds": 4.781,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "manual_acceptance": {
+    "passed": 129,
+    "partial": 29
+  }
+}
