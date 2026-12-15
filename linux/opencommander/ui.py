@@ -964,6 +964,7 @@ class Pane(QFrame):
         if directory is None or directory in self.cloud_tree_cancel or self.main.closing:
             return
         from .online_ui import list_cloud
+        from .cloud_listing import CloudAccountCheckError, CloudAuthenticationError
         cancel = threading.Event()
         self.cloud_tree_cancel[directory] = cancel
         task = Task(lambda: list_cloud(self.main, model.profile, directory, cancel))
@@ -976,6 +977,9 @@ class Pane(QFrame):
             if item is None:
                 return
             warning = getattr(rows, 'warning', '')
+            if isinstance(error, (CloudAccountCheckError, CloudAuthenticationError)):
+                self.prepare_cloud_tree(reset=True)
+                return
             if error or warning:
                 item.setToolTip(str(error) if error else warning)
                 return
@@ -1095,7 +1099,7 @@ class Pane(QFrame):
             location = profile_at_path(self.main, directory, KINDS)
             if location is not None:
                 profile = dict(location[0])
-        from .cloud_listing import CloudAuthenticationError, CloudError, LISTING_TIMEOUT
+        from .cloud_listing import CloudAccountCheckError, CloudAuthenticationError, CloudError, LISTING_TIMEOUT
         from .cloud_config import CLOUD_PROVIDERS
         guarded = os.name == 'nt' and profile and profile['kind'] in CLOUD_PROVIDERS and not profile.get('external')
         confirm_parent = bool(self.confirm_saved_parent and guarded and profile['kind'] == 'onedrive')
@@ -1209,7 +1213,7 @@ class Pane(QFrame):
             current_key = (str(current.path), current.member) if current else None
             self.model.replace(entries or [])
             if self.cloud_tree is not None:
-                if isinstance(error, CloudAuthenticationError) or getattr(error, 'reconfirm_binding', False):
+                if isinstance(error, (CloudAccountCheckError, CloudAuthenticationError)):
                     self.prepare_cloud_tree(reset=True)
                 elif not error and not warning:
                     self.select_cloud_tree_folder(directory, entries, confirmed_parent_entries)

@@ -6002,6 +6002,7 @@ def test_saved_onedrive_waits_for_shared_fresh_parent_listing(app, tmp_path, mon
     parent_started, release_parent = Event(), Event()
     calls = []
     rate_limited = False
+    account_unavailable = False
 
     def query(command, cancel, deadline):
         location = command[command.index('lsjson') + 1]
@@ -6026,7 +6027,7 @@ def test_saved_onedrive_waits_for_shared_fresh_parent_listing(app, tmp_path, mon
     monkeypatch.setattr(online_ui.rclone_runtime, 'verified_listing_binary', lambda: None)
     monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'controlled-adapter')
     monkeypatch.setattr(cloud_listing.CloudListings, 'renew_onedrive', lambda *args: False)
-    monkeypatch.setattr(cloud_trash, '_identity', lambda *args: 'fixed-fixture-account')
+    monkeypatch.setattr(cloud_trash, '_identity', lambda *args: None if account_unavailable else 'fixed-fixture-account')
     monkeypatch.setattr(cloud_listing, 'query', query)
     monkeypatch.setattr(ui, 'remote_location', provider_mounts.managed)
     monkeypatch.setattr(provider_mounts, '_roots', set())
@@ -6069,6 +6070,10 @@ def test_saved_onedrive_waits_for_shared_fresh_parent_listing(app, tmp_path, mon
         assert 'Cached listing' in right.message.text()
         assert 'wartet auf Bestätigung' in left.message.text()
         assert not left.tree.currentIndex().isValid()
+        account_unavailable = True
+        right.refresh()
+        wait(app, lambda: not right.tree.currentIndex().isValid() and len(right.cloud_tree.folders) == 1)
+        assert not right.model.entries
         left.navigate(tmp_path)
         assert left.tree.model() is left.tree_model
     finally:
