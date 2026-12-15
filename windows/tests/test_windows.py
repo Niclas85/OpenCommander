@@ -1085,6 +1085,33 @@ def test_places_do_not_restore_safely_ejected_drive_from_logical_letters(window,
     assert [button.text() for button in window.place_buttons].count('SanDisk (D:)') == 1
 
 
+def test_fixed_usb_place_opens_the_windows_removal_dialog(window, monkeypatch):
+    import win32api
+    from opencommander import ui
+
+    system = Path(win32api.GetSystemDirectory())
+    launches = []
+
+    def launch(program, args):
+        launches.append((program, args))
+        return True, 1
+
+    monkeypatch.setattr(ui.QProcess, 'startDetached', launch)
+    window.integration_locations = [
+        dict(id='D:\\', name='Elements (D:)', path='D:\\', kind='USB', mounted=True, eject=False),
+        dict(id='K:\\', name='Internal (K:)', path='K:\\', kind='Drive', mounted=True, eject=False),
+    ]
+    window.change_language('en')
+    window.update_places()
+    places = {button.text(): button for button in window.place_buttons}
+    assert not hasattr(places['Internal (K:)'], 'disconnect_place')
+    elements = places['Elements (D:)']
+    assert elements.disconnect_title == 'Open Windows Safely Remove Hardware …'
+    elements.disconnect_place()
+    assert launches == [(str(system / 'rundll32.exe'),
+                         [str(system / 'shell32.dll') + ',Control_RunDLL', str(system / 'hotplug.dll')])]
+
+
 @pytest.mark.parametrize('kind', [2, 3])
 def test_removable_place_keeps_saved_position_under_a_different_letter(window, monkeypatch, kind):
     import win32api

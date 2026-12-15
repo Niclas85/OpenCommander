@@ -15,7 +15,7 @@ import zipfile
 
 from PySide6.QtCore import (Qt, Signal, QObject, QRunnable, QThreadPool, QAbstractTableModel,
     QModelIndex, QSortFilterProxyModel, QUrl, QMimeData, QTimer, QDir, QFileSystemWatcher,
-    QSettings, QStandardPaths, QSize, QPoint, QItemSelectionModel, QEvent, QSignalBlocker)
+    QSettings, QStandardPaths, QSize, QPoint, QItemSelectionModel, QEvent, QSignalBlocker, QProcess)
 from PySide6.QtGui import (QAction, QKeySequence, QDrag, QDesktopServices, QImageReader,
     QPixmap, QIcon, QColor, QPainter, QPen, QStandardItem, QStandardItemModel)
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QBoxLayout,
@@ -3817,6 +3817,22 @@ class MainWindow(QMainWindow):
             self.activate(active)
         return affected
 
+    def show_windows_safe_removal(self):
+        import win32api
+
+        de = self.language == 'de'
+        if self.closing or self.busy:
+            self.status.setText('Zuerst laufenden Dateivorgang abschließen.' if de else
+                                'Wait for the current file operation.')
+            return
+        directory = Path(win32api.GetSystemDirectory())
+        started, _ = QProcess.startDetached(
+            str(directory / 'rundll32.exe'),
+            [str(directory / 'shell32.dll') + ',Control_RunDLL', str(directory / 'hotplug.dll')])
+        if not started:
+            self.status.setText('Windows-Auswurfdialog konnte nicht geöffnet werden.' if de else
+                                'Could not open Windows Safely Remove Hardware.')
+
     def disconnect_windows_place(self, location, dialog=None):
         from .integrations import invoke
         from .provider_mounts import mount_namespace_path
@@ -4019,12 +4035,18 @@ class MainWindow(QMainWindow):
                          if path in getattr(self, 'local_cloud_places', ()) else None)
             device = next((row for row in self.integration_locations if row.get('path') == str(path)), None)
             if os.name == 'nt' and device:
-                if device.get('eject'):
-                    button.disconnect_title = 'Datenträger auswerfen' if self.language == 'de' else 'Eject drive'
-                elif device.get('kind') == 'Network' and device.get('unmount'):
-                    button.disconnect_title = 'Netzlaufwerk trennen' if self.language == 'de' else 'Disconnect network location'
-                if hasattr(button, 'disconnect_title'):
+                eject = device.get('eject')
+                disconnect = device.get('kind') == 'Network' and device.get('unmount')
+                if eject or disconnect:
+                    if eject:
+                        button.disconnect_title = 'Datenträger auswerfen' if self.language == 'de' else 'Eject drive'
+                    else:
+                        button.disconnect_title = 'Netzlaufwerk trennen' if self.language == 'de' else 'Disconnect network location'
                     button.disconnect_place = lambda device=dict(device): self.disconnect_windows_place(device)
+                elif device.get('kind') == 'USB':
+                    button.disconnect_title = ('Windows-Auswurfdialog öffnen …' if self.language == 'de' else
+                                               'Open Windows Safely Remove Hardware …')
+                    button.disconnect_place = self.show_windows_safe_removal
             if icon_profile:
                 button.setIcon(provider_icon(icon_profile.get('kind')))
             elif sync_kind:
