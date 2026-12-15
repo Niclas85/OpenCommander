@@ -1,0 +1,96 @@
+{
+  "product_revision": "8764806",
+  "test_revision": "9bc8d4e",
+  "test": "test_windows_file_keyboard_navigation_reveals_the_current_row",
+  "platform": "Windows Qt offscreen with the complete suite prefix",
+  "main_window_logical_size": [
+    790,
+    480
+  ],
+  "file_table_focus_after_key": true,
+  "selected_row_after_key": 1,
+  "geometry": {
+    "before_key": {
+      "file_panes": {
+        "viewport_height": 192,
+        "row_left": 201,
+        "row_top": 224,
+        "row_left_again": 201,
+        "row_bottom": 275,
+        "scroll_value": 0,
+        "scroll_max": 87
+      },
+      "workspace": {
+        "viewport_height": 468,
+        "row_left": 211,
+        "row_top": 432,
+        "row_left_again": 211,
+        "row_bottom": 483,
+        "scroll_value": 0,
+        "scroll_max": 0
+      }
+    },
+    "before_reveal": {
+      "file_panes": {
+        "viewport_height": 192,
+        "row_left": 201,
+        "row_top": 236,
+        "row_left_again": 201,
+        "row_bottom": 287,
+        "scroll_value": 0,
+        "scroll_max": 87
+      },
+      "workspace": {
+        "viewport_height": 468,
+        "row_left": 211,
+        "row_top": 444,
+        "row_left_again": 211,
+        "row_bottom": 495,
+        "scroll_value": 0,
+        "scroll_max": 0
+      }
+    },
+    "after_reveal": {
+      "file_panes": {
+        "viewport_height": 192,
+        "row_left": 201,
+        "row_top": 149,
+        "row_left_again": 201,
+        "row_bottom": 200,
+        "scroll_value": 87,
+        "scroll_max": 87
+      },
+      "workspace": {
+        "viewport_height": 468,
+        "row_left": 211,
+        "row_top": 357,
+        "row_left_again": 211,
+        "row_bottom": 408,
+        "scroll_value": 0,
+        "scroll_max": 0
+      }
+    },
+    "after_key": {
+      "file_panes": {
+        "viewport_height": 192,
+        "row_left": 201,
+        "row_top": 149,
+        "row_left_again": 201,
+        "row_bottom": 200,
+        "scroll_value": 87,
+        "scroll_max": 87
+      },
+      "workspace": {
+        "viewport_height": 468,
+        "row_left": 211,
+        "row_top": 357,
+        "row_left_again": 211,
+        "row_bottom": 408,
+        "scroll_value": 0,
+        "scroll_max": 0
+      }
+    }
+  },
+  "clipped_pixels_after_scrolling_to_end": 9,
+  "native_control_test_commit": "a167748"
+}

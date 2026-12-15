@@ -1057,3 +1057,8 @@ Die entpackte Windows-v83-App lief auf Deutsch im Dunkelmodus bei 150 Prozent Qt
 ### Windows v83 · Zwei gleichnamige Treffer mit unterschiedlichen Pfaden
 
 Die entpackte Windows-v83-App fand zwei gleichnamige Unicode-Dateien in unterschiedlichen Unterordnern unabhängig von der Grossschreibung des Suchmusters. Die Ergebnisliste zeigte beide vollständigen Pfade. Eingabetaste auf dem zweiten Treffer öffnete dessen Ordner im linken Dateibereich und markierte die richtige Datei. Eine weitere gleichnamige Kontroll-Datei im rechten Dateibereich erschien nicht in der Trefferliste. Das rechte Fenster und alle SHA-256-Prüfsummen blieben unverändert. Der Screenshot blendet die lokalen Pfadpräfixe aus. [Prüfprotokoll](../evidence/windows-goal-local/windows-v83-search-identical-unicode-names-8764806.json) · [Suchdialog](../evidence/windows-goal-local/windows-v83-search-identical-unicode-names-8764806.png)
+
+
+### Reproduzierbare Begrenzung der Dateiansicht im kompakten Qt-Testfenster
+
+Im vollständigen Windows-Qt-Testablauf blieb die Dateiliste bei 790 × 480 logischen Pixeln fokussiert. Pfeil nach unten markierte die nächste Zeile. Die Scrollleiste des Dateibereichs erreichte bei 87 ihren Höchstwert, und der äussere Arbeitsbereich hatte keinen zusätzlichen Scrollweg. Die unterste Kante der Zeile lag bei Pixel 200 in einem 192 Pixel hohen Ausschnitt. Damit blieben neun Pixel verdeckt. Eine längere Wartezeit ändert diese Geometrie nicht. Der separate native Windows-Nachtest bei 150 Prozent und der isolierte Qt-Testblock bestanden. Die Anpassung der verfügbaren Scrollhöhe im reproduzierten Zustand bleibt offen. [Geometriedaten](../evidence/windows-goal-local/windows-v83-compact-keyboard-scroll-limit-trace-8764806.json)
