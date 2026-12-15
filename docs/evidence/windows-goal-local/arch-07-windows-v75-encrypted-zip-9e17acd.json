@@ -1,0 +1,91 @@
+{
+  "case": "ARCH-07",
+  "build": "Windows v75 0.3.25rc13 x64 / 9e17acd",
+  "zip_sha256": "7f170150fc7fa29ea49a432ccfa6d2481d497b66dcdc76e39921f9618aa99230",
+  "exe_sha256": "94cc58948e186fb1861c1dfa56b186bff28e02da00938cd153e349a405142410",
+  "expected_file_sha256": "9e04fc541c90403a9af2d9d913aabdeb49941f7945b008d3d2ea3c8d8d2d0823",
+  "inputs_before": {
+    "QA Locked.zip": "0a1303ec8fe51a825a44d9647d6ae0c83864ecdbd5e84dcfa64d80004ffa8f9c",
+    "QA Open.zip": "ddb8e9fb349a1001dc4fd58058e0584c998fad173ed86fbbaea7ad688ca6c7b3"
+  },
+  "target_before": {
+    "QA Control.txt": "9c489dbc4db4bb41117ecf858b9e42e928691e646a34a5dee9bd694f52ec46c8"
+  },
+  "encrypted_fixture_independently_verified": true,
+  "dpi": 96,
+  "visible_open_error": [
+    {
+      "Name": "Encrypted ZIP archives are not supported",
+      "Type": "ControlType.Text",
+      "Value": null,
+      "Enabled": true,
+      "Left": 219.0,
+      "Top": 353.0,
+      "Width": 468.0,
+      "Height": 13.0,
+      "Text": null,
+      "Selected": null
+    }
+  ],
+  "locked_screenshot": {
+    "name": "arch-07-windows-v75-encrypted-zip-9e17acd.png",
+    "sha256": "0bec90407e467873a7bd55f675929d5419282dc705f07b88052abb2f5222ebcd",
+    "width": 475,
+    "height": 86
+  },
+  "visible_extract_error": [
+    {
+      "Name": "Encrypted ZIP archives are not supported",
+      "Type": "ControlType.Text",
+      "Value": null,
+      "Enabled": true,
+      "Left": 219.0,
+      "Top": 353.0,
+      "Width": 468.0,
+      "Height": 13.0,
+      "Text": null,
+      "Selected": null
+    },
+    {
+      "Name": "Encrypted ZIP archives are not supported",
+      "Type": "ControlType.Text",
+      "Value": null,
+      "Enabled": true,
+      "Left": 18.0,
+      "Top": 932.0,
+      "Width": 1353.0,
+      "Height": 13.0,
+      "Text": null,
+      "Selected": null
+    }
+  ],
+  "locked_target_and_history_unchanged": true,
+  "control_after_regular_restart": true,
+  "published_sha256": "9e04fc541c90403a9af2d9d913aabdeb49941f7945b008d3d2ea3c8d8d2d0823",
+  "undo_recovery_sha256": "9e04fc541c90403a9af2d9d913aabdeb49941f7945b008d3d2ea3c8d8d2d0823",
+  "undo_removed_published_file_only": true,
+  "status": "passed",
+  "target_after": {
+    ".OpenCommanderUndo-cb77d9319350415fb72520e1610a1ddf": null,
+    "QA Control.txt": "9c489dbc4db4bb41117ecf858b9e42e928691e646a34a5dee9bd694f52ec46c8",
+    ".OpenCommanderUndo-cb77d9319350415fb72520e1610a1ddf/fixture.txt": "9e04fc541c90403a9af2d9d913aabdeb49941f7945b008d3d2ea3c8d8d2d0823"
+  },
+  "inputs_after": {
+    "QA Locked.zip": "0a1303ec8fe51a825a44d9647d6ae0c83864ecdbd5e84dcfa64d80004ffa8f9c",
+    "QA Open.zip": "ddb8e9fb349a1001dc4fd58058e0584c998fad173ed86fbbaea7ad688ca6c7b3"
+  },
+  "history_after": [],
+  "exit_code": 0,
+  "package_validation": {
+    "zip_entries": 749,
+    "crc_errors": 0,
+    "archive_exe_matches_extracted_exe": true
+  },
+  "isolation": "Unswitched native Windows desktop and fresh private app directories, only synthetic NTFS input and target. Both started processes closed normally.",
+  "expected": "Visible unsupported-encryption message on opening and F5 without password prompt, target writes or history. A plain ZIP extracts normally and Undo removes its published file.",
+  "scope": "ZIP with traditional ZipCrypto encryption, English light mode at 96 DPI. Empty and damaged ZIP variants retain their existing evidence.",
+  "preliminary_runs": [
+    "Two input sequences did not return to the synthetic source pane. The control was repeated after a regular process restart.",
+    "One assertion required an empty target after Undo. The final verification checks the expected private recovery copy by SHA-256 and compares every other entry with baseline."
+  ]
+}
