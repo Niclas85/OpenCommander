@@ -1,0 +1,219 @@
+{
+  "cases": [
+    "FILE-03",
+    "REG-DROP-02",
+    "REG-DROP-03",
+    "ARCH-04"
+  ],
+  "product_commit": "2b5629f",
+  "package": "Windows 0.3.25rc13 x64 v63",
+  "zip_sha256": "e613798aeabe149fc0cb8a6dffd2340b9a9b13a2b4144b3938ec8d1f214aa068",
+  "native_explorer_gestures": {
+    "last_proven_package": "dfcc248",
+    "last_proven_cases": [
+      {
+        "direction": "app to Explorer",
+        "selection": "one file",
+        "status": "passed"
+      },
+      {
+        "direction": "app to Explorer",
+        "selection": "folder with nested file",
+        "status": "passed"
+      },
+      {
+        "direction": "app to Explorer",
+        "selection": "two files",
+        "status": "passed"
+      },
+      {
+        "direction": "Explorer to app",
+        "selection": "one file",
+        "status": "passed"
+      },
+      {
+        "direction": "Explorer to app",
+        "selection": "folder with nested file",
+        "status": "passed"
+      },
+      {
+        "direction": "Explorer to app",
+        "selection": "two files",
+        "status": "passed"
+      }
+    ],
+    "previous_evidence": "windows-explorer-native-six-drags-dfcc248.json",
+    "v63_status": "Offen",
+    "obstacle": "Das eigene Fenster der entpackten v63-EXE wurde gefunden. Beide Aktivierungsversuche der Windows-Computersteuerung meldeten failed to activate captured window. Die API bindet beide Punkte einer Ziehgeste an dasselbe Fenster.",
+    "cleanup": "Der eindeutig anhand PID, Paketpfad und isoliertem Profil identifizierte Testprozess wurde beendet. Es war kein Dateiübertragungsauftrag gestartet."
+  },
+  "v63_native_shell_check": {
+    "variant": "v63",
+    "revision": "2b5629f",
+    "exe_sha256": "2644bf50a4f805a3f4cd1d6898fd5afb9798c455c8f7ad2937b5443f1164ee9b",
+    "sources_preserved": true,
+    "archive_sha256": "22d2816b76186a4c7b8d425858c236ab504bf507a8ca8378820c9af6196dbd38",
+    "notifications": [
+      {
+        "language": "de",
+        "status_during": "Der Explorer kann führende Leerzeichen entfernen. In OpenCommander entpacken, um sie zu behalten.",
+        "staged_names": [
+          "  QA 日本語.txt",
+          "folder.with.dot"
+        ],
+        "status_after": "Der Explorer kann führende Leerzeichen entfernen. In OpenCommander entpacken, um sie zu behalten."
+      },
+      {
+        "language": "en",
+        "status_during": "File Explorer can remove leading spaces. Extract in OpenCommander to keep them.",
+        "staged_names": [
+          "  QA 日本語.txt",
+          "folder.with.dot"
+        ],
+        "status_after": "File Explorer can remove leading spaces. Extract in OpenCommander to keep them."
+      }
+    ],
+    "windows_shell_copy": {
+      "de": {
+        "QA 日本語.txt": "0e4b0914f66965681f2249ec199710b97449137d66c2520ef6fdbf139bfafd3b",
+        "folder.with.dot/Nested.txt": "55a4cf735a131894562e09fd03be0250d468aa28acf29d6cec91f36d0cb5fcdc"
+      },
+      "en": {
+        "QA 日本語.txt": "0e4b0914f66965681f2249ec199710b97449137d66c2520ef6fdbf139bfafd3b",
+        "folder.with.dot/Nested.txt": "55a4cf735a131894562e09fd03be0250d468aa28acf29d6cec91f36d0cb5fcdc"
+      }
+    },
+    "in_app_extract": {
+      "  QA 日本語.txt": "0e4b0914f66965681f2249ec199710b97449137d66c2520ef6fdbf139bfafd3b",
+      "folder.with.dot/  Nested.txt": "55a4cf735a131894562e09fd03be0250d468aa28acf29d6cec91f36d0cb5fcdc"
+    },
+    "screenshots": {
+      "handoff-de.png": {
+        "repository_local_path": "build/qa-v63-sky-drag/live-final-v63/handoff-de.png",
+        "sha256": "727411102fb9a775a222785800e82db1c9890c3eb2545dba973e954395a67214"
+      },
+      "after-de.png": {
+        "repository_local_path": "build/qa-v63-sky-drag/live-final-v63/after-de.png",
+        "sha256": "727411102fb9a775a222785800e82db1c9890c3eb2545dba973e954395a67214"
+      },
+      "handoff-en.png": {
+        "repository_local_path": "build/qa-v63-sky-drag/live-final-v63/handoff-en.png",
+        "sha256": "2023d691e218e6b33094377c02dff2fc03e637c723207aa72fcf177168323b7c"
+      },
+      "after-en.png": {
+        "repository_local_path": "build/qa-v63-sky-drag/live-final-v63/after-en.png",
+        "sha256": "2023d691e218e6b33094377c02dff2fc03e637c723207aa72fcf177168323b7c"
+      }
+    },
+    "executed_frozen_modules": [
+      "opencommander.archives",
+      "opencommander.cloud_config",
+      "opencommander.cloud_listing",
+      "opencommander.controls",
+      "opencommander.desktop",
+      "opencommander.drag_visuals",
+      "opencommander.external_cloud",
+      "opencommander.file_drag",
+      "opencommander.filesystem",
+      "opencommander.formatting",
+      "opencommander.i18n",
+      "opencommander.location_preferences",
+      "opencommander.media",
+      "opencommander.online_ui",
+      "opencommander.operations",
+      "opencommander.places_ui",
+      "opencommander.platform_support",
+      "opencommander.provider_mounts",
+      "opencommander.rclone_runtime",
+      "opencommander.resumable_copy",
+      "opencommander.server_connections",
+      "opencommander.server_ui",
+      "opencommander.transfer_store",
+      "opencommander.transfers_ui",
+      "opencommander.ui",
+      "opencommander.windows_devices",
+      "opencommander.windows_mounts",
+      "opencommander.windows_native"
+    ],
+    "window_closed": true
+  },
+  "shell_scope": "Die Qt-Übergabe verwendete den eingefrorenen Paketcode. Ein Testempfänger übernahm die bereitgestellten Dateien und kopierte sie mit der echten Windows-Shell-API IFileOperation. Kein Explorer-Mausdrop wurde simuliert.",
+  "package_comparison": {
+    "baseline_product_commit": "dfcc248",
+    "baseline_exe_sha256": "39fb41559b9e03cec7ac0fdbe5271e1eac2fd228d4733e2b53695c0c2c663fb6",
+    "current_product_commit": "2b5629f",
+    "current_exe_sha256": "2644bf50a4f805a3f4cd1d6898fd5afb9798c455c8f7ad2937b5443f1164ee9b",
+    "raw_frozen_modules_equal": {
+      "file_drag": false,
+      "drag_visuals": true,
+      "windows_native": false,
+      "integrations": true,
+      "archives": true,
+      "provider_mounts": true,
+      "operations": false,
+      "resumable_copy": false,
+      "transfer_store": false
+    },
+    "ui_methods_equal_ignoring_source_metadata": {
+      "FileTable.startDrag": true,
+      "FileTable.export_drag": false,
+      "FileTable.dropEvent": true,
+      "FolderTree.dropEvent": false,
+      "MainWindow.drop_urls": true,
+      "MainWindow.drop_archive": true,
+      "MainWindow.transfer": true,
+      "MainWindow.apply_theme": false
+    },
+    "native_qt_libraries_equal": {
+      "Qt6Core.dll": true,
+      "Qt6Gui.dll": true,
+      "Qt6Widgets.dll": true,
+      "qwindows.dll": true
+    },
+    "frozen_modules_loaded_for_tests": [
+      "opencommander.archives",
+      "opencommander.cloud_binding",
+      "opencommander.cloud_config",
+      "opencommander.cloud_listing",
+      "opencommander.cloud_trash",
+      "opencommander.controls",
+      "opencommander.desktop",
+      "opencommander.drag_visuals",
+      "opencommander.external_cloud",
+      "opencommander.file_drag",
+      "opencommander.filesystem",
+      "opencommander.formatting",
+      "opencommander.i18n",
+      "opencommander.icloud_transfer",
+      "opencommander.integrations",
+      "opencommander.location_preferences",
+      "opencommander.media",
+      "opencommander.onedrive_recycle",
+      "opencommander.onedrive_upload",
+      "opencommander.online_ui",
+      "opencommander.operations",
+      "opencommander.places_ui",
+      "opencommander.platform_support",
+      "opencommander.provider_mounts",
+      "opencommander.rclone_runtime",
+      "opencommander.resumable_copy",
+      "opencommander.server_connections",
+      "opencommander.server_ui",
+      "opencommander.transfer_store",
+      "opencommander.transfers_ui",
+      "opencommander.ui",
+      "opencommander.windows_devices",
+      "opencommander.windows_mounts",
+      "opencommander.windows_native",
+      "opencommander.windows_shell"
+    ],
+    "pytest_exit_status": 0
+  },
+  "comparison_scope": "Die gewählten UI-Methoden wurden ohne Zeilen- und Dateinamenmetadaten verglichen. Der Vergleich bestätigt bytegleiche Qt-Bibliotheken und ausgewählte gleiche Einstiegsmethoden. Abweichungen im Archivexport, im Baum-Drop und in den Transfermodulen bleiben ausgewiesen.",
+  "targeted_tests": {
+    "passed": 73,
+    "deselected": 671,
+    "junit": "windows-v63-drag-and-shell-handoff-2b5629f-junit.xml",
+    "execution": "Qt-Testereignisse unter Windows, ausgeführt mit verifiziertem Bytecode des v63-Pakets."
+  }
+}
