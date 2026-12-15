@@ -1,0 +1,114 @@
+{
+  "build": "Windows v84",
+  "commit": "efc0777",
+  "exe_sha256": "51c4a056fdbac6c03ad5ac78b0e05d4b45a9fa5a9c82982e8827d500d80760e0",
+  "manifest_sha256": "8d67273c1e1bcfcfacf4f2ec468b307ac29c68a2bf4476ff09f18bea52438c85",
+  "method": "native Windows GUI on an unswitched private desktop, German, dark, 150 percent Qt scale",
+  "input_sha256": {
+    "Control.bin": "53f879960d7142fd7c018c801fed42ddc6621c47f70a7851165de4cac259dc77",
+    "QA Alpha.txt": "8f3c01d139f445eeff5ff0598fb3b1ff5426266fb0171621995fb991309d6791",
+    "QA Zweite.txt": "3323a38fff5196ebb535bcd4d82bd704f96bb3eab54c54a072f7676b2bcbeca3"
+  },
+  "main_rect_pixels": [
+    0,
+    0,
+    1100,
+    720
+  ],
+  "filter_hint_before_scroll": [
+    {
+      "Name": "2 von 3 Eintr\u00e4gen \u00b7 Filter aktiv",
+      "Type": "ControlType.Text",
+      "Value": null,
+      "Enabled": true,
+      "Left": 268.0,
+      "Top": 592.0,
+      "Width": 112.0,
+      "Height": 63.0,
+      "Text": null,
+      "Selected": null
+    }
+  ],
+  "initial_top_pixels": [
+    712.0,
+    790.0
+  ],
+  "first_selected": "QA Alpha.txt",
+  "before_hide_second": 616.0,
+  "focus_fixture": "The first file is clicked after partial scroll; the next file remains below the viewport.",
+  "second_before_key": 616.0,
+  "second_after_key": {
+    "Name": "QA Zweite.txt",
+    "Type": "ControlType.DataItem",
+    "Value": "",
+    "Enabled": true,
+    "Left": 268.0,
+    "Top": 532.0,
+    "Width": 240.0,
+    "Height": 78.0,
+    "Text": null,
+    "Selected": true
+  },
+  "filter_hint_after_scroll": [
+    {
+      "Name": "2 von 3 Eintr\u00e4gen \u00b7 Filter aktiv",
+      "Type": "ControlType.Text",
+      "Value": null,
+      "Enabled": true,
+      "Left": 268.0,
+      "Top": 394.0,
+      "Width": 112.0,
+      "Height": 63.0,
+      "Text": null,
+      "Selected": null
+    }
+  ],
+  "screenshot": {
+    "name": "keyboard-revealed-file.png",
+    "sha256": "5c802146c31598316a792534c35c4a9ae55b2c2721f7c983de5fb03b8fba154d",
+    "width": 1100,
+    "height": 720,
+    "file_pane_excerpt": "windows-v84-wrapped-pane-keyboard-efc0777.png",
+    "file_pane_excerpt_sha256": "dcb5099c84cce678207baebca91db29e89e36929a45c6f9bf7d8eca828b34af9"
+  },
+  "status": "passed",
+  "app_exit_code": 0,
+  "package_check": {
+    "fresh_zip": {
+      "case": "START-01",
+      "build": "OpenCommander Windows x64 v84",
+      "commit": "efc0777",
+      "zip_sha256": "3a1097c983d16a75bd4c126470c65074357f2f02345ad6a94035fe10643ef2b8",
+      "exe_sha256": "51c4a056fdbac6c03ad5ac78b0e05d4b45a9fa5a9c82982e8827d500d80760e0",
+      "manifest_sha256": "8d67273c1e1bcfcfacf4f2ec468b307ac29c68a2bf4476ff09f18bea52438c85",
+      "verified_extracted_files": 749,
+      "new_path_with_spaces": true,
+      "private_profile": true,
+      "exit_code": 0,
+      "smoke": {
+        "ok": true,
+        "platform": "Windows",
+        "image": true,
+        "download": true,
+        "gui_copy": true,
+        "windows_tls_checked": true
+      }
+    },
+    "archive": {
+      "zip_sha256": "3a1097c983d16a75bd4c126470c65074357f2f02345ad6a94035fe10643ef2b8",
+      "zip_bytes": 130156951,
+      "zip_members_verified": 749
+    },
+    "helper_and_runtime_checks": "passed"
+  },
+  "test_results": {
+    "v83_reproduction": {
+      "passed": 1,
+      "failed": 1
+    },
+    "v84_targeted": {
+      "passed": 15,
+      "junit_sha256": "7c8c17d346b84b74202ae1a4febed0135d7b0a4d0e5304e1cd769eac661b7d49"
+    }
+  }
+}
