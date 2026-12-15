@@ -5582,7 +5582,10 @@ def test_resume_card_keeps_progress_during_preflight_and_retains_error(window, a
         assert card.progress.value() == 50
         assert 'Gespeicherten Stand prüfen' in card.details.text()
         assert 'Letzter Fehler vor Fortsetzung: Test: provider unavailable' in card.details.text()
-        assert '0.0 B/s' in card.details.text() or '0 B/s' in card.details.text()
+        if os.name == 'nt':
+            assert '/s' not in card.details.text()
+        else:
+            assert '0.0 B/s' in card.details.text() or '0 B/s' in card.details.text()
         card.pending_metrics[0] = dict(card.metrics, resume_files_total=1,
             resume_files_checked=0, resume_bytes_total=1024, resume_bytes_checked=512)
         window.transfers.render()
