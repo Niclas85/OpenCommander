@@ -800,3 +800,23 @@ def test_archive_drag_warns_of_explorer_name_normalization(window, app, monkeypa
         assert (offered[0].parent / name).read_text() == 'member bytes'
     elif outcome in ('internal', 'cancel'):
         assert not any(path.exists() for path in offered)
+
+
+@pytest.mark.parametrize(('language', 'state', 'expected'), [
+    ('de', 'paused', 'Pausiert – gespeichert'),
+    ('en', 'paused', 'Paused – saved'),
+    ('de', 'cancelled', 'Abgebrochen'),
+    ('en', 'cancelled', 'Cancelled'),
+])
+def test_settled_transfer_details_use_the_state_not_the_last_active_phase(window, language, state, expected):
+    window.change_language(language)
+    left, right = window.panes
+    job = window.engine.transfers.create([left.directory / 'Grüße.txt'], right.directory, 'keep')
+    job.update(status=state, progress=dict(phase='copying', name='Grüße.txt', bytes_done=1024,
+                                           bytes_total=2048, files_done=0, files_total=1))
+    window.engine.transfers.save(job)
+    card = window.transfers.add(window.engine.transfers.get(job['id']))
+    card.minimize.setChecked(False)
+    assert card.render().startswith(f'{expected} · 50%')
+    assert card.progress.value() == 50
+    window.engine.transfers.delete(job['id'])

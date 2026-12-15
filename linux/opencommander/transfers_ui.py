@@ -337,7 +337,7 @@ class TransferCard(QFrame):
                       'waiting_writeback': ('Warte auf Cloud-Upload', 'Waiting for cloud upload'),
                       'cleanup': ('Quelle bereinigen', 'Cleaning up source')}
             phase_label = phases.get(phase, (kind, kind))[0 if de else 1]
-            label = state if self.state in ('blocked', 'complete') else phase_label
+            label = state if self.state in ('paused', 'blocked', 'cancelled', 'complete') else phase_label
             size = ('Größe unbekannt' if de else 'Size unknown') if value.get('unknown_size') else (
                 f'{human_size(count)} / {human_size(total)}')
             if minimized:
