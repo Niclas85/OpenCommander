@@ -1832,6 +1832,32 @@ def test_windows_short_work_area_keeps_docked_history_and_transfers_reachable(
     assert source.read_bytes() == (right / source.name).read_bytes()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows scrollable main workspace')
+def test_windows_file_keyboard_navigation_reveals_the_current_row(window_without_integration_scan, app):
+    window = window_without_integration_scan
+    pane = window.panes[0]
+    (pane.directory / 'Zweite.txt').write_text('second file', encoding='utf-8')
+    pane.refresh()
+    wait(app, lambda: pane.proxy.rowCount() == 2)
+    window.resize(790, 480)
+    window.activateWindow()
+    table = pane.table
+    table.setFocus()
+    table.setCurrentIndex(pane.proxy.index(0, 0))
+    wait(app, table.hasFocus)
+    scroll_areas = (window.content_splitter.widget(0), window.centralWidget())
+    for area in scroll_areas:
+        area.verticalScrollBar().setValue(0)
+    app.processEvents()
+
+    QTest.keyClick(table, Qt.Key_Down)
+    assert table.currentIndex().row() == 1
+    row = table.visualRect(pane.proxy.index(1, 0))
+    for area in scroll_areas:
+        viewport = area.viewport()
+        assert viewport.rect().contains(table.viewport().mapTo(viewport, row.bottomLeft()))
+
+
 def test_context_properties_uses_clicked_file_and_fresh_metadata(window, app, monkeypatch):
     from PySide6.QtWidgets import QMenu
     from opencommander import properties_ui

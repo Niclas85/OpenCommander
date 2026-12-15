@@ -300,6 +300,29 @@ class FileTable(QTableView):
     def focusInEvent(self, event):
         self.pane.main.activate(self.pane)
         super().focusInEvent(event)
+        if os.name == 'nt' and event.reason() in (Qt.TabFocusReason, Qt.BacktabFocusReason, Qt.ShortcutFocusReason):
+            self.reveal_current_row()
+
+    def reveal_current_row(self):
+        index = self.currentIndex()
+        if not index.isValid():
+            return
+        self.scrollTo(index)
+        row = self.visualRect(index)
+        parent = self.parentWidget()
+        while parent is not None:
+            if isinstance(parent, QScrollArea):
+                # Scrolling the table alone cannot reveal a row clipped by the
+                # file pane or the outer workspace in a short Windows window.
+                viewport = parent.viewport()
+                top = self.viewport().mapTo(viewport, row.topLeft()).y()
+                bottom = top + row.height()
+                bar = parent.verticalScrollBar()
+                if top < 0:
+                    bar.setValue(bar.value() + top)
+                elif bottom > viewport.height():
+                    bar.setValue(bar.value() + min(top, bottom - viewport.height()))
+            parent = parent.parentWidget()
 
     def startDrag(self, supported):
         entries = self.pane.selected()
@@ -405,7 +428,11 @@ class FileTable(QTableView):
         elif event.key() == Qt.Key_Space and not event.modifiers():
             self.pane.main.preview_selected()
         else:
+            previous = self.currentIndex()
             super().keyPressEvent(event)
+            if os.name == 'nt' and self.hasFocus() and (self.currentIndex() != previous or event.key() in (
+                    Qt.Key_Up, Qt.Key_Down, Qt.Key_PageUp, Qt.Key_PageDown, Qt.Key_Home, Qt.Key_End)):
+                self.reveal_current_row()
 
     def context_menu(self, point):
         index = self.indexAt(point)
