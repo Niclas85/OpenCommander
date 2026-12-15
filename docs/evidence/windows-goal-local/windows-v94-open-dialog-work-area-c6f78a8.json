@@ -1,0 +1,114 @@
+{
+  "build": "Windows v94 x64",
+  "product_commit": "c6f78a8",
+  "archive_sha256": "998f10040779602966f7c1b811ae8a5351f034fe9182c8e4165dfc45f4b6bb6c",
+  "exe_sha256": "64ba1aa8e1ef2b1253a264b1ce4d0f4298dc0f76a1205d9cf4ebc81cfb15916a",
+  "unpacked_manifest_sha256": "85aedbaa8b56a26ba22f4fa1b3fdd50a02ed427954102a3ab447da9b0d53794f",
+  "package_entries_verified": 749,
+  "baseline": {
+    "junit": "build/qa-v93-stable-drop-target/dialog-work-area-baseline/2c12ccd1fe/dialog-work-area.xml",
+    "sha256": "a2b0c0e87dda3667074d59c8faf6055302cdf61792f07623be8271502cbbecb1",
+    "tests": 5,
+    "failures": 5,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 0
+  },
+  "windows_native_frame_regression": {
+    "junit": "build/qa-v93-stable-drop-target/dialog-work-area-fixed/6094c987b3/dialog-work-area.xml",
+    "sha256": "d3f63042a411933846cc702bb5b929e2c87016a6690df89d867366fb91fd9511",
+    "tests": 11,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 11
+  },
+  "linux_dialog_regression": {
+    "junit": "build/qa-v94-dialog-work-area/linux-dialog-regression.xml",
+    "sha256": "e5cf03d99368cde71ca8dab201e1499086d3ac857d3785ac191efe9ab8c2a217",
+    "tests": 49,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 9,
+    "passed": 40
+  },
+  "package_smoke": {
+    "elapsed_seconds": 4.562,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "screen_change_scope": "Native Windows Qt frames with simulated smaller available work area at 1366×768 and 150 percent. No Windows-wide scaling change or physical monitor reconnection.",
+  "tested_dialogs": [
+    "Search",
+    "iCloud",
+    "Connections",
+    "Settings / Locations",
+    "Help"
+  ],
+  "captures_reviewed": true,
+  "capture_directory_local": "build/qa-v94-dialog-work-area/native-comparison-73838d80be/captures",
+  "capture_manifest_sha256": "30f02a38287778fec7143895c52c95e044693e870390aa27cf1041f634b7d730",
+  "windows_captures": {
+    "search-de-dark-1.5-compact": {
+      "width": 1410,
+      "height": 900,
+      "file": "search-de-dark-1.5-compact.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "81b83bec1d0abb23c54c1b171c3bad28a2607347af0abdb8af2151b0f3c1d910",
+      "elapsed_seconds": 6.031
+    },
+    "icloud-de-light-1.5-compact": {
+      "width": 1140,
+      "height": 600,
+      "file": "icloud-de-light-1.5-compact.png",
+      "language": "de",
+      "theme": "light",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "0a62e128ff7d6a7fe3d018bfc7bc95bc592c92747fa629ad917b78bef6be2fb4",
+      "elapsed_seconds": 4.515
+    },
+    "connections-en-dark-1.5-compact": {
+      "width": 1170,
+      "height": 720,
+      "file": "connections-en-dark-1.5-compact.png",
+      "language": "en",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "07abf87537456d07a7e25c36b46a0ab4f27a090ddc1a882947044f6226c22d59",
+      "elapsed_seconds": 5.828
+    },
+    "locations-en-light-1.5-compact": {
+      "width": 1080,
+      "height": 630,
+      "file": "locations-en-light-1.5-compact.png",
+      "language": "en",
+      "theme": "light",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "9236baec47ab9307311c77231f711506c1a0cdadc127720bea986d540f2a7547",
+      "elapsed_seconds": 4.547
+    },
+    "help-en-dark-1.5-compact": {
+      "width": 1080,
+      "height": 840,
+      "file": "help-en-dark-1.5-compact.png",
+      "language": "en",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "5ced7a1d3715c8239758e342bef178f0a2d7d287946897db9f32e849477c9c17",
+      "elapsed_seconds": 4.5
+    }
+  },
+  "validation_note": "The screenshot fixture imported Python helpers from the unpacked diagnostic source tree and generated local Python cache files there. The package smoke and manifest check were repeated from their own clean extraction."
+}
