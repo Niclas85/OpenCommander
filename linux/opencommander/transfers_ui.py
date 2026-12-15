@@ -95,6 +95,7 @@ class TransferCard(QFrame):
         self.previous_elapsed = job.get('elapsed', 0)
         self.rate_sample_bytes = 0
         self.rate_sample_time = None
+        self.write_rate = 0
         self.error = job.get('error') or ''
         self.provider_sync_unverified = bool(job.get('provider_sync_unverified'))
         self.blocked_by = ()
@@ -196,6 +197,22 @@ class TransferCard(QFrame):
             self.manager.render()
             if os.name == 'nt' and self.hasFocus():
                 QTimer.singleShot(0, self, self.reveal_focused_header)
+
+    def sample_write_rate(self, copied, now, copying):
+        if not copying:
+            self.rate_sample_time = None
+            self.write_rate = 0
+            return 0
+        previous = self.rate_sample_time
+        if previous is None or copied < self.rate_sample_bytes or now - previous >= COPY_RATE_IDLE_SECONDS:
+            self.rate_sample_bytes = copied
+            self.rate_sample_time = now
+            self.write_rate = 0
+        elif copied > self.rate_sample_bytes and now > previous:
+            self.write_rate = (copied - self.rate_sample_bytes) / (now - previous)
+            self.rate_sample_bytes = copied
+            self.rate_sample_time = now
+        return self.write_rate
 
     def render(self):
         from .ui import human_size
@@ -326,13 +343,16 @@ class TransferCard(QFrame):
             if minimized:
                 self.title.setText(f'{kind} · {name} · {state} · {percent}% · {size}')
             copied = max(0, count - value.get('bytes_resumed', 0))
-            rate = copied / max(run_elapsed, .001) if self.started is not None else getattr(self, 'last_rate', 0) if self.state == 'complete' else 0
             measuring_rate = self.state == 'running' and phase == 'copying'
-            if measuring_rate and copied != self.rate_sample_bytes:
-                self.rate_sample_bytes = copied
-                self.rate_sample_time = now
-            if measuring_rate and (self.rate_sample_time is None or now - self.rate_sample_time >= COPY_RATE_IDLE_SECONDS):
-                rate = 0
+            if os.name == 'nt':
+                rate = self.sample_write_rate(copied, now, measuring_rate)
+            else:
+                rate = copied / max(run_elapsed, .001) if self.started is not None else getattr(self, 'last_rate', 0) if self.state == 'complete' else 0
+                if measuring_rate and copied != self.rate_sample_bytes:
+                    self.rate_sample_bytes = copied
+                    self.rate_sample_time = now
+                if measuring_rate and (self.rate_sample_time is None or now - self.rate_sample_time >= COPY_RATE_IDLE_SECONDS):
+                    rate = 0
             remaining = (total-count) / rate if measuring_rate and rate and total > count else None
             if os.name == 'nt' and remaining is not None and value.get('has_directories'):
                 files_copied = value['files_done'] - value.get('files_resumed', 0)
@@ -349,9 +369,12 @@ class TransferCard(QFrame):
                 eta = (f' · {"Rest ca." if de else "Remaining ~"} {clock(remaining)}' if remaining is not None else
                        ' · Restzeit unbekannt' if de else ' · Remaining time unknown')
             speed = f'{human_size(rate)}/s' if rate or not measuring_rate else '—'
+            timing = f'{"Zeit insgesamt (aktiv)" if de else "Total active time"} {clock(elapsed)}'
+            if measuring_rate or os.name != 'nt':
+                timing += f' · {speed}{eta}'
             details = (f'{label} · {percent}% · {size} · '
                            f'{value["files_done"]} / {value["files_total"]} {"Dateien" if de else "files"}\n'
-                           f'{"Zeit insgesamt (aktiv)" if de else "Total active time"} {clock(elapsed)} · {speed}{eta}\n{value["name"]}')
+                           f'{timing}\n{value["name"]}')
             if phase == 'planning':
                 if minimized:
                     self.title.setText(f'{kind} · {name} · {state} · {label}')
@@ -723,6 +746,7 @@ class TransferOverview(QWidget):
         card.started = time.monotonic()
         card.rate_sample_bytes = 0
         card.rate_sample_time = None
+        card.write_rate = 0
         card.pause_requested_at = None
         card.previous_elapsed = card.job.get('elapsed', 0)
         # Keep saved progress while mount checks or worker startup are pending.

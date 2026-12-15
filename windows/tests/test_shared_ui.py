@@ -480,18 +480,31 @@ def test_windows_folder_transfer_estimate_requires_agreeing_file_and_byte_progre
     progress = dict(phase='copying', name='tree', has_directories=True, bytes_done=2048,
                     bytes_total=8192, files_done=2, files_total=8)
     card.metrics = progress
-    assert 'Restzeit unbekannt' in card.render()
+    first = card.render()
+    assert 'Restzeit unbekannt' in first and 'KiB/s' not in first
 
     now[0] += 1
-    assert 'Rest ca.' in card.render()
+    card.metrics = dict(progress, bytes_done=3072, files_done=3)
+    details = card.render()
+    assert 'Rest ca.' in details and '1.0 KiB/s' in details
+    now[0] += 1
     card.metrics = dict(progress, bytes_done=6144)
     details = card.render()
-    assert 'Restzeit unbekannt' in details and 'KiB/s' in details
+    assert 'Restzeit unbekannt' in details and '3.0 KiB/s' in details
 
     card.metrics = dict(progress, bytes_done=4096, files_done=4, bytes_resumed=3072, files_resumed=3)
-    assert 'Restzeit unbekannt' in card.render()
+    details = card.render()
+    assert 'Restzeit unbekannt' in details and 'KiB/s' not in details
+    now[0] += 1
     card.metrics = dict(progress, bytes_done=5120, files_done=5, bytes_resumed=3072, files_resumed=3)
     assert 'Rest ca.' in card.render()
+
+    card.metrics = dict(card.metrics, phase='downloading_onedrive', download_bytes=2048, download_total=4096)
+    details = card.render()
+    assert 'Heruntergeladen' in details and 'KiB/s' not in details
+    now[0] += 1
+    card.metrics = dict(progress, bytes_done=6144, files_done=6, bytes_resumed=3072, files_resumed=3)
+    assert 'KiB/s' not in card.render()
     now[0] += 6
     assert 'Restzeit unbekannt' in card.render()
 
