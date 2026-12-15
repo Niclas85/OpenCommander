@@ -245,6 +245,22 @@ class FileTable(QTableView):
         self.setContextMenuPolicy(Qt.CustomContextMenu)
         self.customContextMenuRequested.connect(self.context_menu)
 
+    def scrollContentsBy(self, dx, dy):
+        super().scrollContentsBy(dx, dy)
+        if os.name != 'nt' or not dy or not self.pane.remote:
+            return
+        cache = self.pane.main.thumbnails
+        if not cache.remote_jobs:
+            return
+        first = self.rowAt(0)
+        last = self.rowAt(self.viewport().height() - 1)
+        proxy = self.pane.proxy
+        if last < 0:
+            last = proxy.rowCount() - 1
+        visible = (cache.key(self.pane.entry_at(proxy.index(row, 0)))
+                   for row in range(first, last + 1)) if first >= 0 else ()
+        cache.cancel_remote(self.pane, keep=set(visible))
+
     def minimumSizeHint(self):
         size = super().minimumSizeHint()
         if os.name == 'nt':

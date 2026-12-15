@@ -1247,6 +1247,54 @@ def test_windows_smb_thumbnail_keeps_one_slot_and_leaves_local_pool_free(window,
         wait(app, lambda: not cache.remote_jobs)
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows remote thumbnail scheduling')
+def test_windows_scroll_cancels_only_remote_thumbnails_leaving_view(window, app, monkeypatch):
+    from threading import Event
+    from PySide6.QtGui import QImage
+    from opencommander import media
+    from opencommander.filesystem import Entry
+
+    window.integration_timer.stop()
+    wait(app, lambda: not window.integration_scanning)
+    pane = window.panes[0]
+    pane.remote = True
+    share = r'\\server\share'
+    first = Entry('00.png', pane.directory / '00.png', False, thumbnail_share=share)
+    last = Entry('99.png', pane.directory / '99.png', False, thumbnail_share=share)
+    fillers = [Entry(f'{i:02}.txt', pane.directory / f'{i:02}.txt', False)
+               for i in range(1, 30)]
+    started, cancelled, release = Event(), Event(), Event()
+
+    def load(entry, size, cancel, report):
+        if entry is first:
+            started.set()
+            if cancel.wait(10):
+                cancelled.set()
+            assert release.wait(10)
+        return QImage(24, 24, QImage.Format_RGB32)
+
+    monkeypatch.setattr(media, 'online_image', load)
+    try:
+        pane.model.replace([first, *fillers, last])
+        cache = window.thumbnails
+        wait(app, started.is_set)
+        first_key = cache.key(first)
+        last_key = cache.key(last)
+        assert pane.table.verticalScrollBar().maximum() > 0
+        assert not cache.remote_jobs[first_key][1].is_set()
+        pane.table.scrollToBottom()
+        wait(app, cancelled.is_set)
+        assert first_key in cache.remote_jobs
+        assert last_key not in cache.remote_jobs
+        release.set()
+        wait(app, lambda: cache.cache.get(last_key) is not None)
+        assert first_key not in cache.cache
+    finally:
+        release.set()
+        window.thumbnails.cancel_remote(pane)
+        wait(app, lambda: not window.thumbnails.remote_jobs)
+
+
 def test_audio_opens_in_media_viewer_and_stops_on_close(window, app):
     import wave
     from opencommander.filesystem import Entry

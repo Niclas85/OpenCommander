@@ -357,11 +357,16 @@ class ThumbnailCache:
         (self.remote_pool if remote else self.pool).start(task)
         return None
 
-    def cancel_remote(self, pane=None):
-        for owner, cancel, _ in self.remote_jobs.values():
-            if pane is None or owner is pane:
+    def cancel_remote(self, pane=None, *, keep=()):
+        still_visible = False
+        for key, (owner, cancel, _) in self.remote_jobs.items():
+            if pane is not None and owner is not pane:
+                continue
+            if key in keep:
+                still_visible |= not cancel.is_set()
+            else:
                 cancel.set()
-        if pane is not None:
+        if pane is not None and not still_visible:
             pane.thumbnail_status.clear()
 
 
