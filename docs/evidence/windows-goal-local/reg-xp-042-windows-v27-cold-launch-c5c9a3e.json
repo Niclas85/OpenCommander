@@ -1,0 +1,62 @@
+{
+  "case": "REG-XP-042",
+  "related_windows_cases": [
+    "START-01",
+    "DEVICE-06"
+  ],
+  "package": "OpenCommander 0.3.25rc13 Windows x64 v27",
+  "package_commit": "c5c9a3e",
+  "execution": "Unmodified unpacked Windows OpenCommander.exe, native Windows runtime, Qt offscreen without foreground input. Private application profiles in the active Windows account.",
+  "result": "Windows-Hostvariante bestanden. Der Start im getrennten Windows-Testgast bleibt offen.",
+  "expected": "Kaltstart mit frischem Profil aus dem entpackten Paket. App rendert und beendet sich regulär.",
+  "actual": "Vier EXE-Aufrufe endeten mit Code 0 und gaben die Profil-Sperre zurück. Der echte GUI-Kopierpfad, JPEG, Medienabruf und Windows-TLS waren erfolgreich.",
+  "untested": [
+    "separate Windows test account and Windows guest",
+    "shell integration and platform signing"
+  ],
+  "zip_sha256": "93bf2a1424475be2c938827e190298e2d16ed94909d2ccdd7104792f8c25a2df",
+  "exe_sha256": "5a9187a8dd501db73e238b6f505860ea82823da9be8bb6e12dc16a459bc5704f",
+  "verified_entries": 749,
+  "smoke": {
+    "elapsed_seconds": 3.078,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "snapshots": [
+    {
+      "view": "main",
+      "process_qt_scale": "1",
+      "screenshot": "main.png",
+      "screenshot_sha256": "c0763d09e2438c6936743eb5a6b39d7554d3883ddba3f74d52381c1bcb31d834",
+      "elapsed_seconds": 3.39,
+      "exit_code": 0,
+      "evidence_note": "Nur lokal aufbewahrt, da die Ansicht automatisch erkannte persönliche Laufwerksnamen und Verzeichnisse enthält."
+    },
+    {
+      "view": "transfers",
+      "process_qt_scale": "1.5",
+      "screenshot": "transfers.png",
+      "screenshot_sha256": "05cefb10b02dac62e839a9c05b9b4b2d1087170fb78721aa63f51aa32a84d480",
+      "elapsed_seconds": 3.188,
+      "exit_code": 0,
+      "evidence_note": "Nur lokal aufbewahrt, da die Ansicht automatisch erkannte persönliche Laufwerksnamen und Verzeichnisse enthält."
+    },
+    {
+      "view": "help",
+      "process_qt_scale": "1.5",
+      "screenshot": "reg-xp-042-windows-v27-cold-launch-c5c9a3e-help-de-150.png",
+      "screenshot_sha256": "88a15f98c680b7412beb22d0c4cb608e4e87c59c9d44a3f1384ce13cd73d8026",
+      "elapsed_seconds": 3.312,
+      "exit_code": 0
+    }
+  ],
+  "untouched_input_sha256": {
+    "QA source.txt": "ac5a0ca3f42d9b71203863d3af3eb681a8ac4d23b761ca46d82fd806fa57338e",
+    "QA target.txt": "2d0d2de509d71e705848c9bcb3d312f0f06af640be88137e0996c9f7ed1864a0"
+  }
+}
