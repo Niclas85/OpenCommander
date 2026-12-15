@@ -6,6 +6,23 @@ Die vorhandenen Windows-Korrekturen und Prüfunterlagen blieben erhalten. Der Ar
 
 ## Bildvergleich
 
+### Aktuelle Vergleichsaufnahmen aus Windows v93
+
+Die unveränderte Windows-EXE aus `5fa3eef` erstellte 18 Aufnahmen mit denselben Testdateien wie die frühere Bildreihe. Die Prüfprofile waren getrennt. Die Aufnahmen zeigen Deutsch und Englisch, Hell und Dunkel sowie 100, 150 und 200 Prozent Qt-Skalierung pro Prozess. Alle fünf lokal geöffneten Mac-PNGs stimmen mit den Git-Objekten aus `780b6e6` überein. Die Aufnahmen stammen aus älteren Mac-Builds. Für macOS Build 718 fehlt weiterhin die eigene Referenz. [Manifest mit SHA-256 und Prüfumfang](../evidence/windows-goal-local/windows-v93-native-macos-reference-views-5fa3eef.json)
+
+| Ansicht | Windows v93 | Beobachtung |
+| --- | --- | --- |
+| Hauptfenster | [main-en-light-1](../../build/qa-v93-stable-drop-target/native-comparison-f8040b18cd/captures/windows/main-en-light-1.png) · [main-de-light-1.5-compact](../../build/qa-v93-stable-drop-target/native-comparison-f8040b18cd/captures/windows/main-de-light-1.5-compact.png) · [main-en-dark-2-compact](../../build/qa-v93-stable-drop-target/native-comparison-f8040b18cd/captures/windows/main-en-dark-2-compact.png) | Native Laufwerksbuchstaben, zwei Dateibereiche und ein eigener Übertragungsstreifen unter den Bereichen. Werkzeugleiste und Orte erhalten bei Platzmangel eigene horizontale Scrollspuren. |
+| Suche und Treffer | [search-en-light-1](../../build/qa-v93-stable-drop-target/native-comparison-f8040b18cd/captures/windows/search-en-light-1.png) · [search-de-dark-1.5-compact](../../build/qa-v93-stable-drop-target/native-comparison-f8040b18cd/captures/windows/search-de-dark-1.5-compact.png) · [search-results-de-dark-1.5](../../build/qa-v93-stable-drop-target/native-comparison-f8040b18cd/captures/windows/search-results-de-dark-1.5.png) | Suchordner, Muster, Gross-/Kleinschreibung und sichtbare Ergebnispfade. Die Mac-Aufnahmen zeigen die Suche im Fensterblatt. Windows nutzt ein eigenes Qt-Fenster. |
+| Orte | [locations-en-light-1.5-compact](../../build/qa-v93-stable-drop-target/native-comparison-f8040b18cd/captures/windows/locations-en-light-1.5-compact.png) | Sichtbarkeit, Pfad und Verknüpfungsaktionen sind tabellarisch zugänglich. Die native Windows-Ansicht nennt die Laufwerke mit Buchstaben. |
+| Verbindungen | [connections-de-dark-1.5-compact](../../build/qa-v93-stable-drop-target/native-comparison-f8040b18cd/captures/windows/connections-de-dark-1.5-compact.png) | USB-Geräte, SMB und Cloud-Aktionen sind im selben Dialog erreichbar. Die kompakte Ansicht scrollt vertikal. |
+| iCloud | [icloud-de-light-1](../../build/qa-v93-stable-drop-target/native-comparison-f8040b18cd/captures/windows/icloud-de-light-1.png) | Abbruch, Apple-ID, privater Import und Website sind im eigenen Fenster erreichbar. Die Mac-Aufnahme zeigt ein Fensterblatt. |
+| Übertragungen | [transfers-de-dark-1.5-compact](../../build/qa-v93-stable-drop-target/native-comparison-f8040b18cd/captures/windows/transfers-de-dark-1.5-compact.png) | Die pausierte Aufgabe zeigt Fortsetzen und Abbrechen. Grenze und Auslastung bleiben darüber sichtbar. |
+| Historie | [history-en-light-1](../../build/qa-v93-stable-drop-target/native-comparison-f8040b18cd/captures/windows/history-en-light-1.png) · [history-de-dark-1.5-compact](../../build/qa-v93-stable-drop-target/native-comparison-f8040b18cd/captures/windows/history-de-dark-1.5-compact.png) | Der kopierte Eintrag zeigt Quelle und Ziel im andockbaren Qt-Bereich. |
+| Hilfe | [help-de-light-1](../../build/qa-v93-stable-drop-target/native-comparison-f8040b18cd/captures/windows/help-de-light-1.png) · [help-en-dark-1.5](../../build/qa-v93-stable-drop-target/native-comparison-f8040b18cd/captures/windows/help-en-dark-1.5.png) | Die Kurzhilfe zeigt Windows-Kürzel sowie den Verweis zum lokalen Handbuch. |
+
+Die vollständigen Aufnahmen bleiben lokal, weil der Windows-Ordnerbaum und die Geräteliste Hostpfade und Einbindungen zeigen. Bei den schnellen Aufnahmen von Historie und Übertragungen war die Orte-Leiste teilweise noch im Aufbau. Die Hauptfensteraufnahmen zeigen die fertig gezeichneten Orte.
+
 
 ### Vergleichsaufnahmen aus Windows v75
 
@@ -106,7 +123,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert die jeweils geprüften Windows-P
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 129 | 0 | 0 | 29 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 212 | 0 | 2 | 66 | 18 | 2 |
+| 300 historische Mac-Regressionen unter Windows | 214 | 0 | 20 | 64 | 0 | 2 |
 | 14 Build-708-Varianten | 9 | 0 | 1 | 4 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
