@@ -1,0 +1,66 @@
+{
+  "case": "REG-XP-085",
+  "related_windows_cases": [
+    "DEVICE-04",
+    "DEVICE-06"
+  ],
+  "package": "OpenCommander 0.3.25rc13 Windows x64 v44",
+  "package_commit": "93f6f61",
+  "zip_sha256": "ba1da467b1ab453496d8b366b369f80436b3ca3ad1053ff71a45832fe03f36a7",
+  "exe_sha256": "04c8442d42e40a4ecebefed33600c2b0633f573948da28f17e6acbdf81718ffc",
+  "archive_files_checked": 749,
+  "scope": "Windows Qt offscreen. MainWindow and model code extracted from v44 EXE; frozen code verified against the bundled source. Integration discovery suppressed. The splitter narrowed the left file list until the regular responsive layout hid the three metadata columns; the right pane retained all columns.",
+  "filesystem": "Microsoft NTFS on the existing C: volume, isolated fixture; no new mount or image.",
+  "expected": "Both panes list 200 regular files and one subfolder. All detail cells agree with independent Windows filesystem reads. Content, file IDs and times stay unchanged.",
+  "actual": "201 names matched in each pane, including Unicode and mixed case. All size, type and modified-time cells matched. Independent NTFS file IDs and file SHA-256 were unchanged.",
+  "status": "Local Windows view subset passed. Whole case remains partially verified.",
+  "remaining": "Separate native NTFS test medium or image and read-only remount; block-level I/O trace. No result for the number of block reads.",
+  "regular_file_fixture_bytes": 140700,
+  "rows_per_pane": {
+    "names": 201,
+    "details": 201
+  },
+  "untouched_manifests_sha256": {
+    "names": "3161b01704819e68058bc49fb47b92b8a4cadd904bf08d8fc524c12481788345",
+    "details": "4110773f52625b71bd8cfb52bc58ee12e4044ff16f8424e730ff42a2723a4574"
+  },
+  "displayed_rows_sha256": {
+    "names": "670ef20cf598b995413517806cadd7cd33869ee8bdfe1b804bc1ef0e65322069",
+    "details": "d364bb904eda5313691ed39a7db2ca9b1ed62ab9b0801a886249e14bd144468f"
+  },
+  "sample": {
+    "QA-Gr\u00fc\u00dfe-\u65e5\u672c.txt": {
+      "details": [
+        "QA-Gr\u00fc\u00dfe-\u65e5\u672c.txt",
+        "7 B",
+        "TXT",
+        "01.01.2024 11:00"
+      ],
+      "sha256": "2efafe56a7df71738be7326ed879aeda2358ff2c04b8189624b9d7f4e282692c"
+    },
+    "QA-Upper.TXT": {
+      "details": [
+        "QA-Upper.TXT",
+        "14 B",
+        "TXT",
+        "01.01.2024 11:01"
+      ],
+      "sha256": "3d8843f2f0d795d22b0d2520a3accfe473ca8aa8555c658a97ed4773fc6c4104"
+    },
+    "qa-lower.txt": {
+      "details": [
+        "qa-lower.txt",
+        "21 B",
+        "TXT",
+        "01.01.2024 11:02"
+      ],
+      "sha256": "a139de45874afa2935911f731a86428282530ac8c9aefdc6a689040b2922eacf"
+    }
+  },
+  "screenshot_sha256": {
+    "reg-xp-085-windows-ntfs-names-v44.png": "1f5d9f639c67d7ef8fb32bb69a83df36ac70fd10d8765664e94b87166750f2e8",
+    "reg-xp-085-windows-ntfs-details-v44.png": "f6bf53caa0482e6108c8099f1c91f3976090276fd9acba645ce5b73490fef45a"
+  },
+  "local_full_manifest": "build/qa-xp085-v44-visible-final/manifest.json",
+  "closed_test_window": true
+}
