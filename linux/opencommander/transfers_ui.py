@@ -418,11 +418,14 @@ class TransferCard(QFrame):
             if phase == 'resuming' and value.get('resume_files_total'):
                 checked = value.get('resume_bytes_checked', 0)
                 check_total = value.get('resume_bytes_total', 0)
-                check_percent = min(100, int(checked * 100 / check_total)) if check_total else min(100, int(
-                    value.get('resume_files_checked', 0) * 100 / value['resume_files_total']))
+                checked_files = value.get('resume_files_checked', 0)
+                total_files = value['resume_files_total']
+                file_percent = min(100, checked_files * 100 // total_files)
+                # Reading the last byte still leaves the digest comparison pending.
+                limit = 99 if checked_files < total_files else 100
+                check_percent = min(limit, checked * 100 // check_total) if check_total else file_percent
                 if by_files:
-                    check_percent = min(check_percent, 99,
-                                        value.get('resume_files_checked', 0) * 100 // value['resume_files_total'])
+                    check_percent = min(check_percent, 99, file_percent)
                 self.progress.setValue(check_percent)
                 checking = 'Prüfung' if de else 'Verification'
                 copied = 'Bereits kopiert' if de else 'Already copied'
