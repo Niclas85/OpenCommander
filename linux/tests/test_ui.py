@@ -2941,8 +2941,12 @@ def test_connections_distinguishes_microsoft_device_and_rclone_onedrive(
 
     with monkeypatch.context() as registration:
         registration.setattr(public_oauth, 'native_client', lambda _: None)
+        dialog.resize(690, 460)
         connections.findChild(QPushButton, 'openOneDriveDevice').click()
-        assert dialog.google_client_id.isVisible()
+        wait(app, lambda: (dialog.help.visibleRegion().boundingRect().height() == dialog.help.height()
+                          and dialog.google_client_id.visibleRegion().boundingRect().height()
+                          == dialog.google_client_id.height()))
+        assert dialog.focusWidget() is dialog.google_client_id
         dialog.next_button.click()
         assert not dialog.pending and dialog.login_directory is None
         assert 'Enter the public application ID' in dialog.status.text()

@@ -555,6 +555,7 @@ class OnlineDialog(QDialog):
         self.icloud_header_layout.addWidget(title, 1)
         outer.addWidget(self.icloud_header)
         scroll = QScrollArea()
+        self.form_scroll = scroll
         scroll.setWidgetResizable(True)
         body = QWidget()
         body.setObjectName('onlineBody')
@@ -831,6 +832,16 @@ class OnlineDialog(QDialog):
         self.google_client_id.clear()
         self.google_client_secret.clear()
         self.provider_changed()
+        if not use_rclone:
+            QTimer.singleShot(0, self.reveal_device_code_form)
+
+    def reveal_device_code_form(self):
+        if (not self.isVisible() or self.pending or self.state
+                or not self.microsoft_device_code.isChecked()):
+            return
+        target = self.google_client_id if self.google_client_id.isVisible() else self.next_button
+        target.setFocus()
+        self.form_scroll.verticalScrollBar().setValue(self.help.y() - self.form_layout.spacing())
 
     def reload(self, select_id=None):
         current = self.saved.currentData()
@@ -1428,7 +1439,15 @@ class OnlineDialog(QDialog):
         self._client_provider = kind
         shared_onedrive = kind == 'onedrive' and self.onedrive_rclone
         device_available = os.name == 'nt' and kind == 'onedrive' and not shared_onedrive
+        device_mode = device_available and self.microsoft_device_code.isChecked()
         self.microsoft_device_code.setVisible(device_available)
+        help_index = self.form_layout.indexOf(self.help)
+        if device_mode and help_index > self.form_layout.indexOf(self.google_custom):
+            self.form_layout.removeWidget(self.help)
+            self.form_layout.insertWidget(self.form_layout.indexOf(self.google_custom), self.help)
+        elif not device_mode and help_index != self.form_layout.count() - 1:
+            self.form_layout.removeWidget(self.help)
+            self.form_layout.addWidget(self.help)
         from .public_oauth import bundled_client, native_client
         public_google = bundled_client() is not None if kind == 'drive' else native_client(kind) is not None
         oauth_kind = kind in ('drive', 'onedrive', 'dropbox') and not shared_onedrive
@@ -1471,11 +1490,14 @@ class OnlineDialog(QDialog):
             else:
                 self.help.setText(self.help.text() + ('\nDieses Paket verwendet derzeit die gemeinsame rclone-Anwendung. Die eigene OpenCommander-Registrierung ist noch nicht eingebettet.' if self.de else
                     '\nThis package currently uses the shared rclone application. OpenCommander’s own registration has not yet been bundled.'))
-            if device_available and self.microsoft_device_code.isChecked():
+            if device_mode:
                 self.next_button.setText('Microsoft-Anmeldecode anfordern' if self.de else 'Request Microsoft sign-in code')
-                self.help.setText(
-                    'Code anfordern, Microsoft im Browser öffnen und den Code eingeben. Eine eigene Microsoft-App muss öffentliche Clientflows erlauben.'
-                    if self.de else 'Request a code, open Microsoft in the browser and enter it. A custom Microsoft app must allow public client flows.')
+                instructions = ('Code anfordern, Microsoft im Browser öffnen und den Code eingeben.' if self.de else
+                                'Request a code, open Microsoft in the browser and enter it.')
+                if expert:
+                    instructions = ('Client-ID einer Microsoft-App mit öffentlichen Clientflows eingeben. ' if self.de else
+                                    'Enter the client ID of a Microsoft app with public client flows enabled. ') + instructions
+                self.help.setText(instructions)
         elif kind == 'webdav':
             self.next_button.setText('Verbinden und öffnen' if self.de else 'Connect and open')
             self.help.setText('HTTPS-Adresse und WebDAV-Zugangsdaten eingeben. Für pCloud Europa die pCloud-E-Mail '
