@@ -364,7 +364,8 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
 
     rows = listings.read(key, command, cancel, timeout,
                         configuration=config_path if os.name == 'nt' else None,
-                        account_identity=identity, prepare=prepare)
+                        account_identity=identity, prepare=prepare,
+                        drive_remote=profile['id'] if identity is not None and profile['kind'] == 'drive' else None)
     result = []
     for row in rows:
         name = row.get('Name')

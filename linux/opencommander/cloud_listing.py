@@ -172,6 +172,47 @@ def _renew_onedrive_token(binary, config, remote, expected, renewal, listings):
                 write_config(config, remote, replaced)
 
 
+def _retry_drive_listing(command, config, remote, expected, cancel, deadline, rejection):
+    from .cloud_binding import CloudBindingChanged, renewing
+    from .server_connections import read_config, write_config
+    from .windows_native import protect_private_directory
+
+    try:
+        token = json.loads(expected.get('token', '{}'))
+        refresh = token['refresh_token']
+    except (ValueError, TypeError, KeyError):
+        raise rejection from None
+    if expected.get('type') != 'drive' or not isinstance(refresh, str) or not refresh:
+        raise rejection
+    # Rclone normally keeps a bearer until its recorded expiry. Refresh first
+    # in a private copy, and only trust the result if this exact listing succeeds.
+    with TemporaryDirectory(prefix='drive-renew-', dir=Path(config).parent) as directory:
+        staged = Path(directory) / 'rclone.conf'
+        protect_private_directory(staged.parent)
+        write_config(staged, remote, dict(expected, token=json.dumps(dict(token, expiry='1970-01-01T00:00:00Z'))))
+        rows = query([command[0], '--config', str(staged), *command[3:]], cancel, deadline, provider_kind='drive')
+        try:
+            fresh = json.loads(read_config(staged)[remote]['token'])
+            expiry = datetime.fromisoformat(fresh['expiry'].replace('Z', '+00:00'))
+            if expiry <= datetime.now(timezone.utc) or not isinstance(fresh['access_token'], str) or not fresh['access_token']:
+                raise ValueError()
+        except (ValueError, TypeError, KeyError, AttributeError):
+            raise rejection from None
+        fresh_refresh = fresh.get('refresh_token') or refresh
+        if not isinstance(fresh_refresh, str):
+            raise rejection
+        fresh['refresh_token'] = fresh_refresh
+        if cancel.is_set():
+            raise RuntimeError('Abgebrochen / Cancelled')
+        current = read_config(config)
+        if not current.has_section(remote) or dict(current[remote]) != expected:
+            raise CloudBindingChanged()
+        updated = dict(expected, token=json.dumps(fresh))
+        with renewing(config, remote, expected, updated):
+            write_config(config, remote, updated)
+        return rows
+
+
 
 _TEXT_LOG_PREFIX = re.compile(r'^\d{4}[-/]\d{2}[-/]\d{2}[ T]\S+\s+(ERROR|NOTICE|CRITICAL)\s*:\s*')
 _QUOTED_TEXT = re.compile(r""""(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'""")
@@ -510,7 +551,8 @@ class CloudListings:
             self.cache.clear()
             self.cooldowns.clear()
 
-    def read(self, key, command, cancel, timeout=LISTING_TIMEOUT, *, configuration=None, account_identity=None, prepare=None):
+    def read(self, key, command, cancel, timeout=LISTING_TIMEOUT, *, configuration=None, account_identity=None,
+             prepare=None, drive_remote=None):
         deadline = time.monotonic() + timeout
         with self.lock:
             if self.retired:
@@ -552,7 +594,8 @@ class CloudListings:
                     _, message, repair_login = failure
                     raise CloudAuthenticationError(message, repair_login=repair_login)
                 try:
-                    rows = self._read(key, command, waiters, deadline, request_id, configuration, account_identity, timeout, prepare)
+                    rows = self._read(key, command, waiters, deadline, request_id, configuration, account_identity,
+                                      timeout, prepare, drive_remote)
                 except CloudAuthenticationError as error:
                     if cancel.is_set():
                         raise RuntimeError('Abgebrochen / Cancelled') from None
@@ -611,7 +654,8 @@ class CloudListings:
         finally:
             gate.release()
 
-    def _read(self, key, command, waiters, deadline, request_id, configuration, account_identity, timeout, prepare):
+    def _read(self, key, command, waiters, deadline, request_id, configuration, account_identity, timeout,
+              prepare, drive_remote):
         now = time.monotonic()
         with self.lock:
             cached = self.cache.get(key)
@@ -677,8 +721,21 @@ class CloudListings:
                 revision = self.revision
             try:
                 with self.configuration_access(configuration, waiters, deadline):
-                    rows = (query(command, waiters, deadline, provider_kind=provider_kind)
-                            if provider_kind == 'iclouddrive' else query(command, waiters, deadline))
+                    expected = None
+                    if drive_remote and not retried_authorization:
+                        from .server_connections import read_config
+                        profile = read_config(configuration)
+                        if profile.has_section(drive_remote):
+                            expected = dict(profile[drive_remote])
+                    try:
+                        rows = (query(command, waiters, deadline, provider_kind=provider_kind)
+                                if provider_kind == 'iclouddrive' else query(command, waiters, deadline))
+                    except CloudAuthenticationError as error:
+                        if expected is None or not error.retry_authorization or waiters.is_set():
+                            raise
+                        retried_authorization = True
+                        verify_account()
+                        rows = _retry_drive_listing(command, configuration, drive_remote, expected, waiters, deadline, error)
             except CloudError as error:
                 # OneDrive may reject a cached bearer while rclone is renewing the session.
                 # A fresh read sees the latest private config; never retry a write or revocation.

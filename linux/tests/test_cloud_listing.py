@@ -269,6 +269,61 @@ def test_onedrive_renewal_preserves_reconnected_session_and_rejects_invalid_toke
     assert not list(tmp_path.glob('onedrive-renew-*'))
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Private Windows Google Drive listing renewal')
+@pytest.mark.parametrize('outcome', ['renewed', 'revoked', 'reconnected'])
+def test_drive_listing_retries_a_rejected_bearer_without_overwriting_a_reconnection(tmp_path, monkeypatch, outcome):
+    from pathlib import Path
+    from opencommander.cloud_binding import CloudBindingChanged, check
+    from opencommander.server_connections import read_config, write_config
+
+    config = tmp_path / 'rclone.conf'
+    profile = {'id': 'oc_fixture', 'kind': 'drive'}
+    remote = profile['id']
+    token = {'access_token': 'old', 'refresh_token': 'original', 'expiry': '2099-01-01T00:00:00Z'}
+    original = {'type': 'drive', 'token': json.dumps(token)}
+    write_config(config, remote, original)
+    relogin = dict(original, token=json.dumps(dict(token, refresh_token='new-account')))
+    identity = check(config, profile)
+    calls = []
+
+    def query(command, cancel, deadline, **kwargs):
+        staged = Path(command[2])
+        calls.append(staged)
+        if staged == config:
+            diagnostic = 'invalid_grant' if outcome == 'revoked' else 'googleapi: Error 401: Invalid credentials'
+            raise cloud_listing.provider_error(diagnostic)
+        assert command[3:] == ['lsjson', remote + ':folder']
+        assert str(json.loads(read_config(staged)[remote]['token'])['expiry']) == '1970-01-01T00:00:00Z'
+        refreshed = {'access_token': 'fresh', 'expiry': '2099-01-02T00:00:00Z'}
+        write_config(staged, remote, dict(original, token=json.dumps(refreshed)))
+        if outcome == 'reconnected':
+            write_config(config, remote, relogin)
+        return [{'Name': 'fresh.txt'}]
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+
+    def listing():
+        return CloudListings().read(('drive', 'fixture'), ['rclone', '--config', str(config), 'lsjson', remote + ':folder'],
+                                    threading.Event(), configuration=config, account_identity=lambda: check(config, profile),
+                                    drive_remote=remote)
+
+    if outcome == 'renewed':
+        assert listing() == [{'Name': 'fresh.txt'}]
+        updated = json.loads(read_config(config)[remote]['token'])
+        assert updated['access_token'] == 'fresh' and updated['refresh_token'] == 'original'
+        assert check(config, profile) == identity
+    elif outcome == 'revoked':
+        with pytest.raises(cloud_listing.CloudAuthenticationError, match='Sign in again'):
+            listing()
+        assert dict(read_config(config)[remote]) == original
+    else:
+        with pytest.raises(CloudBindingChanged):
+            listing()
+        assert dict(read_config(config)[remote]) == relogin
+    assert len(calls) == (1 if outcome == 'revoked' else 2)
+    assert not list(tmp_path.glob('drive-renew-*'))
+
+
 def test_cache_survives_quota_cooldown_and_recovers_but_never_hides_auth_error(monkeypatch):
     listing = CloudListings()
     calls = []
