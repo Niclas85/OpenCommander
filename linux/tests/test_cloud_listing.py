@@ -190,8 +190,9 @@ def test_slow_onedrive_renewal_outlives_expired_folder_reads(tmp_path, monkeypat
     def token_identity():
         return server_connections.read_config(config)[remote]['token']
 
-    def about(binary, conf, name, expected, worker, manager):
+    def about(binary, conf, name, expected, worker, manager, *, force=False):
         assert expected == original
+        assert not force
         renewed.append(name)
         ready.set()
         assert release.wait(4)
@@ -322,6 +323,75 @@ def test_drive_listing_retries_a_rejected_bearer_without_overwriting_a_reconnect
         assert dict(read_config(config)[remote]) == relogin
     assert len(calls) == (1 if outcome == 'revoked' else 2)
     assert not list(tmp_path.glob('drive-renew-*'))
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Private Windows OneDrive listing renewal')
+@pytest.mark.parametrize('outcome', ['renewed', 'revoked', 'reconnected', 'transient_after_rotation'])
+def test_onedrive_listing_renews_a_rejected_bearer_before_expiry(tmp_path, monkeypatch, outcome):
+    from pathlib import Path
+    from opencommander.cloud_binding import check
+    from opencommander.server_connections import read_config, write_config
+
+    config = tmp_path / 'rclone.conf'
+    profile = {'id': 'oc_fixture', 'kind': 'onedrive'}
+    remote = profile['id']
+    token = {'access_token': 'old', 'refresh_token': 'original', 'expiry': '2099-01-01T00:00:00Z'}
+    original = dict(type='onedrive', token=json.dumps(token))
+    refreshed = dict(token, access_token='fresh', refresh_token='rotated')
+    renewed = dict(original, token=json.dumps(refreshed))
+    reconnected = dict(original, token=json.dumps(dict(refreshed, refresh_token='new-account')))
+    write_config(config, remote, original)
+    identity = check(config, profile)
+    calls = []
+
+    def query(command, cancel, deadline, **kwargs):
+        command_name = command[3]
+        calls.append(command_name)
+        if command_name == 'about':
+            isolated = Path(command[2])
+            assert isolated != config
+            assert json.loads(read_config(isolated)[remote]['token']) == dict(token, expiry='1970-01-01T00:00:00Z')
+            if outcome == 'revoked':
+                raise cloud_listing.provider_error('invalid_grant')
+            write_config(isolated, remote, renewed)
+            if outcome == 'reconnected':
+                write_config(config, remote, reconnected)
+            return {}
+        if calls == ['lsjson']:
+            raise cloud_listing.provider_error('HTTP 401 Unauthorized')
+        assert dict(read_config(config)[remote]) == renewed
+        if outcome == 'transient_after_rotation':
+            raise cloud_listing.provider_error('HTTP 503 Service Unavailable')
+        return [{'Name': 'fresh.txt'}]
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    listings = CloudListings()
+
+    def prepare(waiters, deadline, rejected=None):
+        return listings.renew_onedrive('rclone', config, remote, waiters, deadline, rejected=rejected)
+
+    def listing():
+        return listings.read(('onedrive', 'fixture'), ['rclone', '--config', str(config), 'lsjson', remote + ':'],
+                             FastCancel(), timeout=1, configuration=config, account_identity=lambda: check(config, profile),
+                             prepare=prepare, onedrive_remote=remote)
+
+    if outcome == 'renewed':
+        assert listing() == [{'Name': 'fresh.txt'}]
+    elif outcome == 'revoked':
+        with pytest.raises(cloud_listing.CloudAuthenticationError, match='Sign in again'):
+            listing()
+    elif outcome == 'reconnected':
+        with pytest.raises(cloud_listing.CloudAccountCheckError, match='account changed'):
+            listing()
+    else:
+        with pytest.raises(CloudError, match='Temporary cloud connection error'):
+            listing()
+    expected = {'revoked': original, 'reconnected': reconnected}.get(outcome, renewed)
+    assert dict(read_config(config)[remote]) == expected
+    if outcome != 'reconnected':
+        assert check(config, profile) == identity
+    assert calls == ['lsjson', 'about'] + (['lsjson'] if expected == renewed else [])
+    assert not list(tmp_path.glob('onedrive-renew-*'))
 
 
 def test_cache_survives_quota_cooldown_and_recovers_but_never_hides_auth_error(monkeypatch):

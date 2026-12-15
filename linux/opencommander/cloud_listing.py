@@ -130,14 +130,18 @@ def _onedrive_refresh_needed(section):
     return expiry is not None and expiry <= datetime.now(timezone.utc) + timedelta(seconds=15)
 
 
-def _renew_onedrive_token(binary, config, remote, expected, renewal, listings):
+def _renew_onedrive_token(binary, config, remote, expected, renewal, listings, *, force=False):
     from .server_connections import read_config, write_config
 
     with TemporaryDirectory(prefix='onedrive-renew-', dir=Path(config).parent) as directory:
         from .windows_native import protect_private_directory
         protect_private_directory(Path(directory))
         isolated = Path(directory) / 'rclone.conf'
-        write_config(isolated, remote, expected)
+        staged = expected
+        if force:
+            token = json.loads(expected['token'])
+            staged = dict(expected, token=json.dumps(dict(token, expiry='1970-01-01T00:00:00Z')))
+        write_config(isolated, remote, staged)
         # Use the existing rclone client and its configured OAuth settings.
         # About reads drive metadata and never asks Graph for directory children.
         deadline = time.monotonic() + 75
@@ -151,7 +155,7 @@ def _renew_onedrive_token(binary, config, remote, expected, renewal, listings):
             error = failure
         updated = dict(read_config(isolated)[remote])
         expires = _onedrive_expiry(updated)
-        if updated.get('token') == expected.get('token') or expires is None or expires <= datetime.now(timezone.utc):
+        if updated.get('token') == staged.get('token') or expires is None or expires <= datetime.now(timezone.utc):
             raise error or CloudError('OneDrive-Anmeldung konnte nicht erneuert werden. Ordner erneut laden. / '
                                       'Could not renew OneDrive sign-in. Reload the folder.', True)
         with listings.configuration_access(config, renewal.cancel, deadline):
@@ -501,7 +505,7 @@ class CloudListings:
         with self.lock:
             return bool(self.renewals)
 
-    def renew_onedrive(self, binary, config, remote, waiters, deadline):
+    def renew_onedrive(self, binary, config, remote, waiters, deadline, *, rejected=None):
         from .server_connections import read_config
 
         key = (os.path.normcase(os.path.abspath(config)), remote)
@@ -511,14 +515,20 @@ class CloudListings:
             renewal = self.renewals.get(key)
             if renewal is None:
                 profiles = read_config(config)
-                if not profiles.has_section(remote) or not _onedrive_refresh_needed(profiles[remote]):
+                if not profiles.has_section(remote):
                     return False
                 expected = dict(profiles[remote])
+                if rejected is None:
+                    if not _onedrive_refresh_needed(expected):
+                        return False
+                elif expected != rejected or _onedrive_expiry(expected) is None:
+                    return False
                 renewal = self.renewals[key] = _TokenRenewal()
 
                 def work():
                     try:
-                        _renew_onedrive_token(binary, config, remote, expected, renewal, self)
+                        _renew_onedrive_token(binary, config, remote, expected, renewal, self,
+                                              force=rejected is not None)
                     except CloudError as error:
                         renewal.error = error
                     except Exception:
@@ -552,7 +562,7 @@ class CloudListings:
             self.cooldowns.clear()
 
     def read(self, key, command, cancel, timeout=LISTING_TIMEOUT, *, configuration=None, account_identity=None,
-             prepare=None, drive_remote=None):
+             prepare=None, drive_remote=None, onedrive_remote=None):
         deadline = time.monotonic() + timeout
         with self.lock:
             if self.retired:
@@ -595,7 +605,7 @@ class CloudListings:
                     raise CloudAuthenticationError(message, repair_login=repair_login)
                 try:
                     rows = self._read(key, command, waiters, deadline, request_id, configuration, account_identity,
-                                      timeout, prepare, drive_remote)
+                                      timeout, prepare, drive_remote, onedrive_remote)
                 except CloudAuthenticationError as error:
                     if cancel.is_set():
                         raise RuntimeError('Abgebrochen / Cancelled') from None
@@ -655,7 +665,7 @@ class CloudListings:
             gate.release()
 
     def _read(self, key, command, waiters, deadline, request_id, configuration, account_identity, timeout,
-              prepare, drive_remote):
+              prepare, drive_remote, onedrive_remote):
         now = time.monotonic()
         with self.lock:
             cached = self.cache.get(key)
@@ -715,18 +725,20 @@ class CloudListings:
                 waiters.account_deadline = None
                 waiters.renewing = False
         retried_authorization = False
+        renewal_remote = drive_remote or onedrive_remote
         provider_kind = key[0] if isinstance(key, tuple) and key else None
         for attempt in range(3):
             with self.lock:
                 revision = self.revision
             try:
+                rejected_onedrive = None
                 with self.configuration_access(configuration, waiters, deadline):
                     expected = None
-                    if drive_remote and not retried_authorization:
+                    if renewal_remote and not retried_authorization:
                         from .server_connections import read_config
                         profile = read_config(configuration)
-                        if profile.has_section(drive_remote):
-                            expected = dict(profile[drive_remote])
+                        if profile.has_section(renewal_remote):
+                            expected = dict(profile[renewal_remote])
                     try:
                         rows = (query(command, waiters, deadline, provider_kind=provider_kind)
                                 if provider_kind == 'iclouddrive' else query(command, waiters, deadline))
@@ -735,7 +747,23 @@ class CloudListings:
                             raise
                         retried_authorization = True
                         verify_account()
-                        rows = _retry_drive_listing(command, configuration, drive_remote, expected, waiters, deadline, error)
+                        if drive_remote:
+                            rows = _retry_drive_listing(command, configuration, drive_remote, expected, waiters, deadline, error)
+                        else:
+                            rejected_onedrive = expected
+                if rejected_onedrive is not None:
+                    # Renewal commits under the configuration lock, so release the rejected read's lock first.
+                    with self.lock:
+                        waiters.renewing = True
+                    try:
+                        prepare(waiters, deadline, rejected_onedrive)
+                    finally:
+                        with self.lock:
+                            waiters.account_deadline = None
+                            waiters.renewing = False
+                    verify_account()
+                    with self.configuration_access(configuration, waiters, deadline):
+                        rows = query(command, waiters, deadline, provider_kind='onedrive')
             except CloudError as error:
                 # OneDrive may reject a cached bearer while rclone is renewing the session.
                 # A fresh read sees the latest private config; never retry a write or revocation.
