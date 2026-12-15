@@ -1,0 +1,41 @@
+{
+  "archive": "build/qa-device05-windows-raw-image-d05a59e/fixed-package-v19/artifacts/OpenCommander-windows-x64.zip",
+  "checksums": "build/qa-device05-windows-raw-image-d05a59e/fixed-package-v19/artifacts/SHA256SUMS",
+  "package": {
+    "product_commit": "eac9d34",
+    "windows_version": "0.3.25rc13 x64",
+    "files_verified": 749,
+    "compressed_bytes": 123878147,
+    "unpacked_bytes": 311783934,
+    "archive_sha256": "2ad6c107dc1fa1355696b7beb2d37a96d3f05d9e422bbd355c95ea9386087749",
+    "exe_sha256": "ba4f60bc7f828714df036e12a88cac73a97acb925db690a13c825f67b096f8ad",
+    "verified_against": "existing directly tested unpacked GUI + earlier checked package",
+    "changed_package_files": [
+      "OpenCommander.exe",
+      "helpers/OpenCommanderHelper.exe",
+      "source/linux/opencommander/connections_ui.py",
+      "source/linux/opencommander/ui.py",
+      "source/linux/opencommander/windows_native.py"
+    ]
+  },
+  "fresh_extraction": {
+    "product_commit": "eac9d34",
+    "archive_sha256": "2ad6c107dc1fa1355696b7beb2d37a96d3f05d9e422bbd355c95ea9386087749",
+    "verified_exe_sha256": "ba4f60bc7f828714df036e12a88cac73a97acb925db690a13c825f67b096f8ad",
+    "verified_package_files": 749,
+    "file_layout": {
+      "extracted_from_zip": 749,
+      "linked_from_byte_identical_verified_bundle": 0
+    },
+    "smoke": {
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "smoke_process_exited": true
+  },
+  "native_eject_proof": "reg-xp-011-windows-optical-eject-return-eac9d34.json"
+}

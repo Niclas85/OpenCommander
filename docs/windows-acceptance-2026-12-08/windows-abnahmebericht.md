@@ -1,5 +1,7 @@
 # Windows-Abnahme · 8. Dezember 2026
 
+Das vollständige portable Windows-x64-Paket `0.3.25rc13` aus `eac9d34` wurde aus dem ZIP in einen neuen Ordner entpackt. Alle 749 Dateien stimmen mit dem SHA-256-Manifest überein. Die gestartete Windows-App bestand Bildvorschau, Download, Kopieren über die Oberfläche und Windows-TLS und beendete sich regulär. Die Abnahmezahlen ändern sich durch die Paketprüfung nicht. [Windows-x64-ZIP](../../build/qa-device05-windows-raw-image-d05a59e/fixed-package-v19/artifacts/OpenCommander-windows-x64.zip) · [ZIP-Prüfsumme](../../build/qa-device05-windows-raw-image-d05a59e/fixed-package-v19/artifacts/SHA256SUMS) · [Paket- und Laufzeitbeleg](../evidence/windows-goal-local/windows-portable-zip-eac9d34.json)
+
 ## Offene Grundfälle und fehlende Nachweise
 
 Die Windows-Grundliste enthält 158 Fälle. 128 sind bestanden und 30 teilbelegt. Kein Grundfall ist vollständig blockiert. Die 300 historischen Regressionseinträge und die 14 Build-708-Zusatzfälle haben eigene Auswertungen. Die Tabelle ordnet die 30 offenen Grundfälle jeweils einmal zu.
