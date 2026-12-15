@@ -768,10 +768,12 @@ class Pane(QFrame):
     def location(self):
         return (self.directory, self.archive, self.prefix)
 
-    def navigate(self, directory, archive=None, prefix='', remember=True, *, archive_rows=None, online_restore=None):
+    def navigate(self, directory, archive=None, prefix='', remember=True, *, archive_rows=None,
+                 online_restore=None, confirm_saved_parent=False):
         self.main.activate(self)
         self.opening_cloud_archive = False
         self.online_restore = online_restore
+        self.confirm_saved_parent = confirm_saved_parent
         directory = Path(os.path.abspath(directory))
         previous_directory, previous_archive, previous_prefix = self.location()
         self.return_selection = None
@@ -918,7 +920,7 @@ class Pane(QFrame):
         archive_selection = self.cloud_archive_selections.get(archive)
         self.message.setToolTip('')
         self.show_listing_message(self.main.tr_key('loading'))
-        if getattr(self, 'listed_location', None) != self.location():
+        if self.confirm_saved_parent or getattr(self, 'listed_location', None) != self.location():
             self.cloud_fallback_timer.stop()
             self.model.replace([])
         self.loading_bar.show()
@@ -936,11 +938,16 @@ class Pane(QFrame):
             location = profile_at_path(self.main, directory, KINDS)
             if location is not None:
                 profile = dict(location[0])
-        from .cloud_listing import CloudAuthenticationError, LISTING_TIMEOUT
+        from .cloud_listing import CloudAuthenticationError, CloudError, LISTING_TIMEOUT
         from .cloud_config import CLOUD_PROVIDERS
         guarded = os.name == 'nt' and profile and profile['kind'] in CLOUD_PROVIDERS and not profile.get('external')
+        confirm_parent = bool(self.confirm_saved_parent and guarded and profile['kind'] == 'onedrive')
+        awaiting_parent = ('Gespeicherter OneDrive-Ordner wartet auf Bestätigung.' if self.main.language == 'de' else
+                           'Waiting to verify the saved OneDrive folder.')
         # The bound listing has separate deadlines for the two account checks and the provider read.
         timeout = 3 * LISTING_TIMEOUT + 2 if guarded else LISTING_TIMEOUT + 2 if profile else 17
+        if confirm_parent:
+            timeout *= 2
         started = time.monotonic()
         timer = QTimer(self)
         timer.setInterval(250)
@@ -963,7 +970,16 @@ class Pane(QFrame):
             if profile:
                 from .online_ui import list_cloud
                 from .cloud_listing import CloudRows
+                if confirm_parent:
+                    siblings = list_cloud(self.main, profile, directory.parent, cancel)
+                    if getattr(siblings, 'warning', ''):
+                        # A cached list may be shown in an open pane, but never validates a saved path.
+                        return CloudRows([], awaiting_parent, retry_at=getattr(siblings, 'retry_at', None))
+                    if not any(entry.directory and Path(entry.name) == Path(directory.name) for entry in siblings):
+                        raise CloudError('Gespeicherter OneDrive-Ordner nicht gefunden. / Saved OneDrive folder not found.')
                 rows = list_cloud(self.main, profile, directory, cancel)
+                if confirm_parent and getattr(rows, 'warning', ''):
+                    return CloudRows([], awaiting_parent, retry_at=getattr(rows, 'retry_at', None))
                 return CloudRows([entry for entry in rows if hidden or not entry.name.startswith('.')],
                                  getattr(rows, 'warning', ''), expires_at=getattr(rows, 'expires_at', None),
                                  retry_at=getattr(rows, 'retry_at', None))
@@ -1023,6 +1039,7 @@ class Pane(QFrame):
                 self.retry_loading.setText('Verbindung reparieren …' if self.main.language == 'de' else 'Repair connection …')
                 self.main.update_online_listing_status(profile, sign_in_required=True)
             elif profile and not error and not warning:
+                self.confirm_saved_parent = False
                 self.main.update_online_listing_status(profile, sign_in_required=False)
             self.retry_loading.setVisible(bool(error or warning))
             same_location = getattr(self, 'listed_location', None) == self.location()
@@ -1030,7 +1047,7 @@ class Pane(QFrame):
             current = self.entry_at(self.table.currentIndex()) if same_location else None
             current_key = (str(current.path), current.member) if current else None
             self.model.replace(entries or [])
-            if not error:
+            if not error and not (confirm_parent and warning):
                 self.listed_location = (directory, archive, prefix)
                 for row, entry in enumerate(self.model.entries):
                     key = (str(entry.path), entry.member)
@@ -3951,9 +3968,14 @@ class MainWindow(QMainWindow):
             else:
                 if restored_views:
                     active = self.active
+                    parent_views = {Path(relative).parent for view, generation, relative in restored_views
+                                    if relative and view.generation == generation}
                     for view, saved_generation, relative in restored_views:
                         if view.generation == saved_generation:
-                            view.navigate(path / relative if relative else path)
+                            saved_folder = Path(relative)
+                            confirm_parent = (os.name == 'nt' and profile['kind'] == 'onedrive'
+                                              and len(saved_folder.parts) > 1 and saved_folder not in parent_views)
+                            view.navigate(path / saved_folder, confirm_saved_parent=confirm_parent)
                     if active is not self.active:
                         self.activate(active)
                     self.reconcile_server_trash(path)

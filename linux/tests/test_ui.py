@@ -5981,6 +5981,91 @@ def test_google_browser_failure_copies_only_active_sign_in_link(window, app, mon
     dialog.close()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows saved OneDrive view')
+def test_saved_onedrive_waits_for_shared_fresh_parent_listing(app, tmp_path, monkeypatch):
+    import json
+    from threading import Event
+    from PySide6.QtCore import QSettings
+    from opencommander import cloud_listing, cloud_trash, online_ui, provider_mounts, ui
+
+    state = tmp_path / 'state'
+    state.mkdir()
+    profile = {'id': 'oc_saved', 'kind': 'onedrive', 'name': 'OneDrive test'}
+    root = online_ui.mount_path(state, profile['id'])
+    parent, nested = root / 'Parent', root / 'Parent' / 'Nested'
+    settings = QSettings(str(state / 'settings.ini'), QSettings.IniFormat)
+    settings.setValue('online_profiles', json.dumps([profile]))
+    settings.setValue('pane1', str(nested))
+    settings.setValue('pane2', str(parent))
+    settings.setValue('language', 'de')
+    settings.sync()
+    parent_started, release_parent = Event(), Event()
+    calls = []
+    rate_limited = False
+
+    def query(command, cancel, deadline):
+        location = command[command.index('lsjson') + 1]
+        calls.append(location)
+        if location == 'oc_saved:Parent':
+            parent_started.set()
+            assert release_parent.wait(10)
+            if rate_limited:
+                raise cloud_listing.CloudError('Provider rate limit', True, cooldown=30)
+            return [{'Name': 'Nested', 'IsDir': True}]
+        assert location == 'oc_saved:Parent/Nested'
+        return [{'Name': 'nested-document.txt', 'IsDir': False}]
+
+    def mount(*args):
+        provider_mounts.register(root)
+        return root
+
+    monkeypatch.setattr(MainWindow, 'scan_integrations', lambda self: None)
+    monkeypatch.setattr(online_ui, 'mount_profile', mount)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'verified_listing_binary', lambda: None)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'controlled-adapter')
+    monkeypatch.setattr(cloud_listing.CloudListings, 'renew_onedrive', lambda *args: False)
+    monkeypatch.setattr(cloud_trash, '_identity', lambda *args: 'fixed-fixture-account')
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    monkeypatch.setattr(ui, 'remote_location', provider_mounts.managed)
+    monkeypatch.setattr(provider_mounts, '_roots', set())
+    monkeypatch.setattr(cloud_listing, '_CACHE_LIFETIME', 300)
+    main = MainWindow(state)
+    try:
+        main.show()
+        wait(app, parent_started.is_set)
+        left, right = main.panes
+        right.refresh()
+        def both_views_waiting():
+            with main.cloud_listings.lock:
+                return any(key[2] == 'oc_saved:Parent' and sum(not token.is_set() for token in waiters.requests.values()) >= 2
+                           for key, waiters in main.cloud_listings.waiters.items())
+        wait(app, both_views_waiting)
+        assert calls == ['oc_saved:Parent']
+        assert left.directory == nested and not left.model.entries
+        release_parent.set()
+        wait(app, lambda: bool(left.model.entries and right.model.entries))
+        assert calls == ['oc_saved:Parent', 'oc_saved:Parent/Nested']
+        assert [entry.name for entry in left.model.entries] == ['nested-document.txt']
+        assert [entry.name for entry in right.model.entries] == ['Nested']
+        assert settings.value('pane1') == str(nested)
+
+        rate_limited = True
+        left.navigate(nested, confirm_saved_parent=True)
+        right.refresh()
+        wait(app, lambda: left.retry_loading.isVisible() and right.retry_loading.isVisible())
+        assert calls == ['oc_saved:Parent', 'oc_saved:Parent/Nested', 'oc_saved:Parent']
+        assert left.directory == nested and not left.model.entries
+        assert [entry.name for entry in right.model.entries] == ['Nested']
+        assert 'Cached listing' in right.message.text()
+        assert 'wartet auf Bestätigung' in left.message.text()
+    finally:
+        release_parent.set()
+        main.close()
+        wait(app, lambda: not main.isVisible())
+        main.deleteLater()
+        app.sendPostedEvents(None, QEvent.DeferredDelete)
+
+
 @pytest.mark.skipif(os.name != 'nt', reason='Windows WinFsp restore')
 @pytest.mark.parametrize('leave_second', [False, True])
 @pytest.mark.parametrize('offline', [False, True])
