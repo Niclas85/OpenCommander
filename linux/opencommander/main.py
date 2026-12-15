@@ -1,12 +1,13 @@
 import argparse
 import os
+import shutil
 from pathlib import Path
 import sys
 import tempfile
 import time
 import json
 
-from PySide6.QtCore import QLockFile, QTimer
+from PySide6.QtCore import QLocale, QLockFile, QSettings, QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox
 from .ui import MainWindow
 from . import __version__
@@ -59,10 +60,36 @@ def main():
     app.setOrganizationName('OpenCommander')
     app.setStyle('Fusion')
     lock = QLockFile(str(state / 'session.lock'))
-    if not lock.tryLock(0):
+    while not lock.tryLock(0):
         if forward(socket_name(state), args.left):
             return 0
-        print('OpenCommander is already using this profile. Please close the older version and restart.', file=sys.stderr)
+        if lock.error() == QLockFile.LockError.LockFailedError:
+            print('OpenCommander is already using this profile. Please close the older version and restart.', file=sys.stderr)
+            return 1
+        try:
+            profile_full = shutil.disk_usage(state).free == 0
+        except OSError:
+            profile_full = False
+        settings = QSettings(str(state / 'settings.ini'), QSettings.IniFormat)
+        default_language = 'de' if QLocale.system().name().startswith('de') else 'en'
+        de = settings.value('language', default_language) == 'de'
+        if profile_full:
+            message = ('Auf dem Laufwerk des OpenCommander-Profils ist kein Speicherplatz frei. '
+                       'Gib Speicherplatz frei und wähle „Erneut versuchen“.' if de else
+                       'The drive containing the OpenCommander profile is full. Free some space, then choose Retry.')
+            if args.smoke_test or args.screenshot:
+                print(message, file=sys.stderr)
+                return 1
+            if QMessageBox.warning(None, 'OpenCommander', message,
+                                   QMessageBox.Retry | QMessageBox.Cancel, QMessageBox.Cancel) == QMessageBox.Retry:
+                continue
+        else:
+            message = ('OpenCommander konnte das Profil nicht sperren. Prüfe den Zugriff auf den Profilordner.' if de else
+                       'OpenCommander could not lock the profile. Check access to the profile directory.')
+            if args.smoke_test or args.screenshot:
+                print(message, file=sys.stderr)
+            else:
+                QMessageBox.critical(None, 'OpenCommander', message)
         return 1
     if os.name == 'nt':
         from .windows_native import protect_profile_metadata

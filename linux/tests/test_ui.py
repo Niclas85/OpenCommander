@@ -6917,6 +6917,33 @@ def test_resume_all_keeps_previous_error_when_provider_binding_is_missing(window
     store.delete(job['id'])
 
 
+@pytest.mark.parametrize(('error_name', 'free_bytes', 'message'), [
+    ('UnknownError', 0, 'profile is full'),
+    ('PermissionError', 8192, 'could not lock the profile'),
+    ('LockFailedError', 0, 'already using this profile'),
+])
+def test_startup_distinguishes_profile_lock_errors(app, tmp_path, monkeypatch, capsys,
+                                                   error_name, free_bytes, message):
+    from types import SimpleNamespace
+    from opencommander import main
+
+    errors = main.QLockFile.LockError
+    (tmp_path / 'settings.ini').write_text('[General]'+chr(10)+'language=en', encoding='ascii')
+    lock = SimpleNamespace(tryLock=lambda _: False, error=lambda: getattr(errors, error_name))
+    create_lock = lambda _: lock
+    create_lock.LockError = errors
+    monkeypatch.setattr(main, 'QLockFile', create_lock)
+    monkeypatch.setattr(main, 'forward', lambda *_: False)
+    monkeypatch.setattr(main.shutil, 'disk_usage', lambda _: SimpleNamespace(free=free_bytes))
+    monkeypatch.setattr(main, 'QApplication', lambda _: app)
+    monkeypatch.setattr(main.sys, 'argv', ['opencommander', '--state-dir', str(tmp_path),
+                                          '--screenshot', str(tmp_path / 'unused.png')])
+
+    assert main.main() == 1
+    assert message in capsys.readouterr().err
+    assert not (tmp_path / 'unused.png').exists()
+
+
 def test_transfer_shows_partial_verification_bytes_separately(window):
     source, target = (pane.directory for pane in window.panes)
     job = window.engine.transfers.create([source / 'Grüße.txt'], target, 'keep')
