@@ -1,0 +1,51 @@
+{
+  "cases": [
+    "ARCH-04",
+    "FILE-06"
+  ],
+  "build": "Windows portable x64 v82",
+  "commit": "9b98f1b",
+  "manifest_sha256": "3d640b26e8ebc710cc694114f35ddd2daa7ea2d206db397df425881ecfd14f38",
+  "executable_sha256": "33761a5ac65fbfb95e89293f5132f4a96a5bbcd11d155a779c7a8db654da407f",
+  "digests": {
+    "zip_sha256": "29450228f24d3abb850cf56045bac014acb2626346bb2bb39e6688b93635ea27",
+    "original_target_sha256": "cbad66c907a7bd6536257c9f1204418557df7cc2b803af03d7ecf40777d75c31",
+    "expected_extracted_or_copied_sha256": "818e6c12782fe31685c0d203955e1096ffc3915b91c66a394a4c837e539587d0",
+    "control_sha256": "ea25f39e6dd4321209ab276346f6b215dd1b7cc859c3558dd2aa3c2237d486cd"
+  },
+  "native_pids": [
+    94412,
+    94840,
+    64072,
+    84456
+  ],
+  "stages": [
+    "ZIP extraction kept the original and created one numbered copy",
+    "ZIP Undo survived a restart and preserved the original, archive and control",
+    "F5 Cancel retained the original and wrote no history",
+    "F5 Replace published the correct SHA-256 and verified recovery copy",
+    "F5 Undo after restart restored the original SHA-256 and preserved the ZIP, source and control"
+  ],
+  "conflict_buttons": [
+    "Cancel",
+    "Keep both",
+    "Replace"
+  ],
+  "screenshot": {
+    "name": "windows-v82-ntfs-archive-and-file-conflict-9b98f1b.png",
+    "sha256": "0ff157d79d11b58f87307f7730ae4d6d808bdd02455a10e5a08ab13ef6d205a2",
+    "width": 430,
+    "height": 145
+  },
+  "status": "passed",
+  "app_exit_code": 0,
+  "post_undo": {
+    "empty_private_transfer_directory": ".OpenCommanderTransfer-57aea19a5b564dd688dc168216e0799b",
+    "queued_jobs": 0
+  },
+  "stock_smoke": {
+    "attempts": 2,
+    "manifest_entries_verified": 749,
+    "status": "blocked by Errno 28 while writing the built-in resumed copy on C:"
+  }
+}

@@ -2042,3 +2042,10 @@ Commit 9b98f1b verwendet unter Windows für negative Unix-Zeitstempel die lokale
 ### REG-XP-014 · Deutsch, Dunkelmodus und 150 Prozent
 
 Die entpackte Windows-v82-App zeigte denselben NTFS-Fall auf Deutsch im Dunkelmodus bei 150 Prozent Qt-Skalierung. Im 1100 × 720 Pixel grossen Hauptfenster war die Dateizeile zunächst unterhalb des sichtbaren Bereichs. Ziehen an der vertikalen Scrollleiste brachte die Zeile in Sicht. Das Kontextmenü öffnete den Eigenschaften-Dialog. Die Anzeigen «Erstellt» und «Geändert» stimmten für beide Dateien, darunter 30.12.1969 15:22:35. Esc schloss beide Dialoge. Die unabhängigen Windows-Zeitwerte und SHA-256 blieben unverändert. Die Skalierung galt nur den Testprozessen. Der schreibgeschützte NTFS-Abbildtest steht weiterhin aus. [Prüfprotokoll](../evidence/windows-goal-local/reg-xp-014-windows-v82-ntfs-properties-de-dark-150-9b98f1b.json) · [Werkzeugleiste](../evidence/windows-goal-local/reg-xp-014-windows-v82-ntfs-properties-de-dark-150-9b98f1b-toolbar.png) · [Eigenschaften 1969](../evidence/windows-goal-local/reg-xp-014-windows-v82-ntfs-properties-de-dark-150-9b98f1b-1.png)
+
+
+### Windows v82 · ARCH-04 und FILE-06
+
+Die entpackte v82-EXE legte bei einem gleichnamigen ZIP-Eintrag eine nummerierte Kopie an. Rückgängig in einem frischen Prozess entfernte genau diese Kopie. Beim regulären F5-Kopieren erhielt «Cancel» die ursprüngliche Zieldatei ohne Historienbuchung. «Replace» veröffentlichte die neuen Bytes und legte eine verifizierte Sicherung an. Rückgängig nach erneutem Start stellte die ursprüngliche SHA-256 wieder her. ZIP, Quelle und Kontrollobjekt blieben unverändert. Vier eigene App-Prozesse schlossen regulär. Die Warteschlange war leer. Ein leerer privater Transferordner blieb zurück.
+
+Der eingebaute Paket-Selbsttest prüfte das Manifest mit 749 Dateien und brach danach in zwei Versuchen mit Errno 28 beim Schreiben der fortgesetzten Testkopie ab. Der eigenständige native Kleinlauf bestand. [Prüfprotokoll](../evidence/windows-goal-local/windows-v82-ntfs-archive-and-file-conflict-9b98f1b.json) · [Konfliktdialog](../evidence/windows-goal-local/windows-v82-ntfs-archive-and-file-conflict-9b98f1b.png)
