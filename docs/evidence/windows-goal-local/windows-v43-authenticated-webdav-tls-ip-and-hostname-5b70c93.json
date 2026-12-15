@@ -1,0 +1,52 @@
+{
+  "package": "Windows 0.3.25rc13 x64 v43",
+  "commit": "5b70c93",
+  "exe_sha256": "375482727210e4409de035a93bd40973e880d17e090910853b0132a276436fa9",
+  "zip_sha256": "2dfbd01f750cc7f238a1c095fef399e4aa3a6cc63fc62a12eb75658007507c38",
+  "scope": "Packaged Qt modules, actual packaged rclone, Windows WinFsp mount confined to a private folder. TLS and Basic authentication against a dedicated loopback server. Test CA was trusted only by the test process tree. WinFsp control secrets stored in isolated memory. No external pCloud account or Windows WebClient service used.",
+  "untrusted_certificate": {
+    "reported": true,
+    "profile_saved": false,
+    "screenshot_sha256": "41ea620453d291a0bbfb896ceafeae45618d4b510906f9ff2cf5078aa334ea4b",
+    "screenshot": "build/qa-v43-webdav-tls-auth-final/untrusted.png"
+  },
+  "wrong_password": {
+    "reported": true,
+    "profile_saved": false,
+    "screenshot_sha256": "1f01cb8e09367e2247c55cfdb4c6db9d2243c159ea26d95e0434920c0ea53192",
+    "screenshot": "build/qa-v43-webdav-tls-auth-final/wrong-password.png"
+  },
+  "ip_address": {
+    "listed": true,
+    "setup_dialog_hidden": true,
+    "screenshot_sha256": "38abe5375728a3bfa6d02ad797d7bd2973e2c1211e1abece0d988a6d412bfa9d",
+    "screenshot": "build/qa-v43-webdav-tls-auth-final/ip-address.png"
+  },
+  "upload_and_undo": {
+    "bytes": 37888,
+    "sha256": "6e34c6572e14b116622eb4da86ad25f5a47519994bdd584c5b155ba8908fc1c7",
+    "origin_unchanged": true,
+    "control_sha256": "831a2b2bab63738e187192914438ec7714dbee4988108941559bf4c6e939775d"
+  },
+  "hostname": {
+    "listed": true,
+    "setup_dialog_hidden": true,
+    "screenshot_sha256": "53c13210ca4911549b6b688fa3e1eead014a8795918ffa29729ad5d5cebb032f",
+    "screenshot": "build/qa-v43-webdav-tls-auth-final/hostname.png"
+  },
+  "download_and_undo": {
+    "sha256": "831a2b2bab63738e187192914438ec7714dbee4988108941559bf4c6e939775d",
+    "original_remained": true
+  },
+  "no_persisted_password": true,
+  "test_mounts_closed": true,
+  "server_closed": true,
+  "test_server_key_removed": true,
+  "native_module_verified": true,
+  "related_cases": [
+    "SERVER-08",
+    "SERVER-09",
+    "708-WEBDAV-EU"
+  ],
+  "remaining": "Live pCloud EU with a dedicated WebDAV test account. Separate native Windows WebClient redirector path was not run."
+}
