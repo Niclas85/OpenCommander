@@ -1,0 +1,79 @@
+{
+  "package": "Windows 0.3.25rc13 x64 v45",
+  "commit": "24c7893",
+  "exe_sha256": "886fa133237686b120e240a980d7d8c6bf0fe86c49fd158590bad7caadab35a7",
+  "zip_sha256": "4e4428651ed922c316dca31a370e3ce7052a9c8760d92fd06917d9f27e634cb6",
+  "scope": "Packaged Qt modules, actual packaged rclone, Windows WinFsp mount confined to a private folder. TLS and Basic authentication against a dedicated loopback server. Test CA was trusted only by the test process tree. WinFsp control secrets stored in isolated memory. No external pCloud account or Windows WebClient service used. UI executed offscreen using exact modules extracted from the package. The unmodified EXE was launched separately for its built-in smoke test.",
+  "untrusted_certificate": {
+    "reported": true,
+    "profile_saved": false,
+    "screenshot_sha256": "c74fe6d27be499e040fab4494bc3b9b778abc78e907269b369e351ffa5f6621c"
+  },
+  "wrong_password": {
+    "reported": true,
+    "profile_saved": false,
+    "screenshot_sha256": "61bd8a6e38241260f605de9f93a6c72cf87c647e5464ff3351f21a2a3ac9d69c"
+  },
+  "ip_address": {
+    "listed": true,
+    "setup_dialog_hidden": true,
+    "screenshot_sha256": "5b1d542676abb20053fbb01f3335777203c4ff478da91ca5348015f1f833e561"
+  },
+  "upload_and_undo": {
+    "bytes": 37888,
+    "sha256": "6e34c6572e14b116622eb4da86ad25f5a47519994bdd584c5b155ba8908fc1c7",
+    "origin_unchanged": true,
+    "control_sha256": "831a2b2bab63738e187192914438ec7714dbee4988108941559bf4c6e939775d"
+  },
+  "icons": {
+    "place_buttons": 2,
+    "protocol_chooser": true,
+    "saved_chooser": true
+  },
+  "hostname": {
+    "listed": true,
+    "setup_dialog_hidden": true,
+    "screenshot_sha256": "a02d58a059a0a1a790a9071d06e5da6e07d8401209fa05af3b3b5bccc44b4b9a"
+  },
+  "webdav_tree": {
+    "root_selected": true,
+    "expand_with_right_key": true,
+    "click_child": true,
+    "back_selects_root": true,
+    "other_pane_remained_local": true,
+    "expanded_screenshot_sha256": "5356d77a26eb766b58c8d6b1027070d9dfd25b6b61a245c5d45aeab6d0b1e5e0",
+    "nested_screenshot_sha256": "4f76f720e2a8768df9fe94e859ca2ff843ef77772e6fe421d2e3c4c19de3f4fd",
+    "nested_marker_sha256": "5d76b7b593f9537339146036292f898dfb97f60694df4429a616501209f97324",
+    "local_tree_restored": true,
+    "expanded_screenshot": "windows-v45-webdav-folder-tree-expanded-24c7893.png",
+    "nested_screenshot": "windows-v45-webdav-folder-tree-child-24c7893.png"
+  },
+  "download_and_undo": {
+    "sha256": "831a2b2bab63738e187192914438ec7714dbee4988108941559bf4c6e939775d",
+    "original_remained": true
+  },
+  "no_persisted_password": true,
+  "test_mounts_closed": true,
+  "server_closed": true,
+  "test_server_key_removed": true,
+  "native_module_verified": true,
+  "issue": "WIN-20261215-09",
+  "archive_files_verified": 749,
+  "unmodified_exe_smoke": {
+    "elapsed_seconds": 10.828,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "focused_windows_tests": {
+    "passed": 18,
+    "failed": 0,
+    "archive_report": "build/qa-webdav-tree-v45/focused.xml"
+  },
+  "before_source_regression": "Before patch, WebDAV UI test failed because the selected tree node was the previous local pane directory.",
+  "remaining": "Live FTP, FTPS and SFTP tree behavior, arbitrary SMB/UNC tree selection, native WebClient and authenticated pCloud EU. Provider-specific Windows branches and Linux filesystem behavior use their existing dispatch."
+}
