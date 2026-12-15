@@ -1,0 +1,141 @@
+{
+  "case": "CLOUD-05 / Expired Google Drive access token",
+  "build": "Windows v85",
+  "status": "passed",
+  "app_sha256": "983518ae8e2a8c3969d2826c2167752b68c642e02f1aa87cce580be26873a110",
+  "manifest_sha256": "1232b8cdc9b6b5d4947d7b25df07b7ce3d4ba8db4e1726455f66fc509ab232c4",
+  "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+  "helper_sha256": "df3d59f852602b7d1b6098ea7fb11b457cc971fd329916ecf41bf7178c2cd881",
+  "events": [
+    {
+      "phase": "initial",
+      "action": "metadata",
+      "path": "/drive/v3/changes/startPageToken",
+      "synthetic_credential": true,
+      "status": 200
+    },
+    {
+      "phase": "initial",
+      "action": "metadata",
+      "path": "/drive/v3/about",
+      "synthetic_credential": true,
+      "status": 200
+    },
+    {
+      "phase": "initial",
+      "action": "list",
+      "path": "/drive/v3/files",
+      "synthetic_credential": true,
+      "status": 200
+    },
+    {
+      "phase": "expired",
+      "action": "renew",
+      "synthetic_credential": true,
+      "status": 200
+    },
+    {
+      "phase": "expired",
+      "action": "list",
+      "path": "/drive/v3/files",
+      "synthetic_credential": true,
+      "status": 200
+    },
+    {
+      "phase": "reopened",
+      "action": "list",
+      "path": "/drive/v3/files",
+      "synthetic_credential": true,
+      "status": 200
+    },
+    {
+      "phase": "rejected_bearer",
+      "action": "list",
+      "path": "/drive/v3/files",
+      "synthetic_credential": true,
+      "status": 401
+    },
+    {
+      "phase": "rejected_bearer",
+      "action": "renew",
+      "synthetic_credential": true,
+      "status": 200
+    },
+    {
+      "phase": "rejected_bearer",
+      "action": "list",
+      "path": "/drive/v3/files",
+      "synthetic_credential": true,
+      "status": 200
+    },
+    {
+      "phase": "forced_reopened",
+      "action": "list",
+      "path": "/drive/v3/files",
+      "synthetic_credential": true,
+      "status": 200
+    },
+    {
+      "phase": "revoked_refresh",
+      "action": "renew",
+      "synthetic_credential": true,
+      "status": 400
+    },
+    {
+      "phase": "revoked_refresh",
+      "action": "renew",
+      "synthetic_credential": true,
+      "status": 400
+    },
+    {
+      "phase": "revoked_refresh",
+      "action": "renew",
+      "synthetic_credential": true,
+      "status": 400
+    },
+    {
+      "phase": "revoked_refresh",
+      "action": "renew",
+      "synthetic_credential": true,
+      "status": 400
+    }
+  ],
+  "old_refresh_token_preserved": true,
+  "binding_unchanged": true,
+  "reopened_without_another_refresh_or_repair": true,
+  "all_own_apps_closed": true,
+  "future_dated_bearer_ui": [
+    "QA Drive session.txt"
+  ],
+  "revoked_refresh_ui": [
+    "Repair connection …"
+  ],
+  "control_sha256": "e5d6b9b22e8d9a038799d94e3ee131ccf543a4741abac0ebd4fa4960cd585520",
+  "product_commit": "7c3cf42",
+  "scope": "Freshly extracted v85 Windows x64 app and its bundled rclone, local-only synthetic HTTPS and OAuth test endpoints. Real Windows app controls on a private unswitched desktop.",
+  "baseline": "v84 efc0777 made no refresh request after the rejection of a bearer whose saved expiry was in the future.",
+  "package": {
+    "zip_sha256": "5fb161a618aba35a046b6a505f7bd643c696b7aedfb81144cff92e29fe1882b5",
+    "zip_bytes": 130160668,
+    "zip_members_verified": 749
+  },
+  "fresh_extraction_manifest_matches": 749,
+  "startup_smoke": {
+    "elapsed_seconds": 2.922,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "focused_windows_tests": {
+    "total": 127,
+    "passed": 127,
+    "skipped": 0,
+    "failed": 0,
+    "local_junit": "build/qa-v84-drive-renewal/drive-auth-regression.xml"
+  },
+  "pending": "Actual Google revocation and authorization with a separate disposable account, full v85 Windows suite, exact macOS Build 718 handoff."
+}
