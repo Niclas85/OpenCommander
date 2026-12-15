@@ -1,0 +1,109 @@
+{
+  "case": "REG-PREVIEW-01",
+  "status": "passed",
+  "product_commit": "e5752d8",
+  "baseline_commit": "6216468",
+  "baseline_visible_loading": [
+    {
+      "Name": "",
+      "Type": "ControlType.Edit",
+      "Class": "QPlainTextEdit",
+      "Enabled": true,
+      "Value": "Loading…",
+      "X": 340,
+      "Y": 393,
+      "Left": 49,
+      "Top": 277,
+      "Width": 582,
+      "Height": 232
+    }
+  ],
+  "baseline_smb_event": [
+    {
+      "kind": "held",
+      "fixture": "QA-slow.witness",
+      "read_len": 4096,
+      "time": 121307.074996353
+    },
+    {
+      "kind": "released",
+      "fixture": "QA-slow.witness",
+      "wait_seconds": 22.98
+    }
+  ],
+  "native_signed_smb_test": {
+    "case": "REG-PREVIEW-01",
+    "build": "v26",
+    "fixture": "native Windows signed SMB mapping to a temporary WSL server; delay applied only to SMB2 READ of a test file",
+    "exe_sha256": "6e3faaf21dd506644d14bf45c26b7f1bcafb94ea6a360b7c6619ee22b181591b",
+    "local_preview_seconds": 1.69,
+    "timeout_after_server_hold_seconds": 15.52,
+    "timeout_after_preview_click_seconds": 16.75,
+    "screenshot_sha256": "3c2a5616422ffd2c18384d9c05924a4fab116ac177b293f6a6fab92a6c6e7461",
+    "ok": true,
+    "unchanged_sha256": {
+      "QA-slow.witness": "cd2e1b51f531b6178843296f1e6e527976ebbf04f1362975621aed0c70bbe352",
+      "QA-fast.witness": "c7671fedcc7b52027da4120c6778f88bb296dd11d72cda07f3631161eb14872b",
+      "QA-local.witness": "f278a2b0ebbd13a60dbbfc4366d7dcb9fb151fecaeba30bfe76c71890edd7199"
+    },
+    "second_preview_unchanged": true,
+    "own_app_closed": true,
+    "healthy_read_completed": true,
+    "held_read_events": [
+      {
+        "kind": "held",
+        "fixture": "QA-slow.witness",
+        "read_len": 4096,
+        "time": 121576.859065477
+      },
+      {
+        "kind": "released",
+        "fixture": "QA-slow.witness",
+        "wait_seconds": 17.34
+      }
+    ]
+  },
+  "windows_tests": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "19",
+    "time": "9.914",
+    "timestamp": "2026-12-15T03:10:25.302911+01:00",
+    "hostname": "MINIPC-3D9PL"
+  },
+  "linux_tests": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "4",
+    "tests": "19",
+    "time": "6.688",
+    "timestamp": "2026-12-15T03:10:54.672905+01:00",
+    "hostname": "MINIPC-3D9PL"
+  },
+  "package_smoke": {
+    "product_commit": "e5752d8",
+    "archive_sha256": "34fdd897f806e4ff671a346df8992f61459aabaa31997ef0d35ca88f82e32bc8",
+    "verified_exe_sha256": "6e3faaf21dd506644d14bf45c26b7f1bcafb94ea6a360b7c6619ee22b181591b",
+    "verified_package_files": 749,
+    "file_layout": {
+      "extracted_from_zip": 3,
+      "linked_from_byte_identical_verified_bundle": 746
+    },
+    "smoke": {
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "smoke_process_exited": true
+  },
+  "archive": "build/qa-device05-windows-raw-image-d05a59e/fixed-package-v26/artifacts/OpenCommander-windows-x64.zip",
+  "screenshot": "build/qa-smb-live-preview-v26/smb-preview-timeout.png",
+  "teardown": "Both temporary SMB servers stopped, R: was unmapped, and the preview test processes exited. Existing NAS mappings and Windows SMB security settings were not changed.",
+  "layout_note": "All ZIP members were checked against the tested unpacked bundle. Three changed files were extracted for the startup check. The checksummed identical 746 members were reused through NTFS hardlinks."
+}
