@@ -397,5 +397,173 @@
     "local_path": "build/qa-v74-visual-review/finished/windows/main-de-light-1.5-compact.png",
     "sha256": "1b72595be6ad6573519d9ffa09e117e846fad019705b3e56a51acceb1034d0eb"
   },
-  "verification_boundary": "Qt process scaling with an isolated test desktop. System-wide DPI and physical monitor changes were not performed."
+  "verification_boundary": "Qt process scaling with an isolated test desktop. System-wide DPI and physical monitor changes were not performed.",
+  "native_compact_keyboard": {
+    "en-100": {
+      "commit": "9e17acd",
+      "exe_sha256": "94cc58948e186fb1861c1dfa56b186bff28e02da00938cd153e349a405142410",
+      "zip_sha256": "7f170150fc7fa29ea49a432ccfa6d2481d497b66dcdc76e39921f9618aa99230",
+      "language": "en",
+      "process_qt_scale": 1.0,
+      "window_pixels": [
+        790,
+        520
+      ],
+      "scrollbar_visible": {
+        "Left": 27.0,
+        "Top": 148.0,
+        "Width": 736.0,
+        "Height": 12.0
+      },
+      "first": {
+        "name": "toolbar-start.png",
+        "sha256": "514d6c5073dfcf945b3ee125ae26b91a5629cb1a1cb0f74ca55ac9ba89cb30fc",
+        "width": 790,
+        "height": 520,
+        "local_path": "build/qa-v75-toolbar-scroll/40aa5bd389/toolbar-start.png"
+      },
+      "focus_order": [
+        "Search",
+        "Tools",
+        "Hidden files"
+      ],
+      "action_reached_by_tab": {
+        "Name": "Hidden files",
+        "Type": "ControlType.CheckBox",
+        "Value": "",
+        "Enabled": true,
+        "Left": 668.0,
+        "Top": 114.0,
+        "Width": 95.0,
+        "Height": 33.0,
+        "Text": null,
+        "Selected": null,
+        "Focused": true
+      },
+      "scrolled": {
+        "name": "toolbar-keyboard-focus.png",
+        "sha256": "ef90ddb8294d4c31c99b4ec6b930be5672187a8bbd9065093612d4b240e6dbc2",
+        "width": 790,
+        "height": 520,
+        "local_path": "build/qa-v75-toolbar-scroll/40aa5bd389/toolbar-keyboard-focus.png"
+      },
+      "hidden_file_visible_after_space": true,
+      "native_action_applied_and_persisted": true,
+      "hidden_file_visible_after_reopen": true,
+      "hidden_file_sha256": "9ffd333fb3bae2bce40c965157e7f90a37303b63e12e4b04ee79f8c1798cae92",
+      "result": "passed",
+      "owned_window_closed": true
+    },
+    "de-150": {
+      "commit": "9e17acd",
+      "exe_sha256": "94cc58948e186fb1861c1dfa56b186bff28e02da00938cd153e349a405142410",
+      "zip_sha256": "7f170150fc7fa29ea49a432ccfa6d2481d497b66dcdc76e39921f9618aa99230",
+      "language": "de",
+      "process_qt_scale": 1.5,
+      "window_pixels": [
+        1185,
+        780
+      ],
+      "scrollbar_visible": {
+        "Left": 36.0,
+        "Top": 211.0,
+        "Width": 1111.0,
+        "Height": 18.0
+      },
+      "first": {
+        "name": "toolbar-start.png",
+        "sha256": "549ebd6f6247555ef3acc2b692b9473a8e77de874b0a63709e41fc2f4655d4af",
+        "width": 1185,
+        "height": 780,
+        "local_path": "build/qa-v75-toolbar-scroll/3552246e4e/toolbar-start.png"
+      },
+      "focus_order": [
+        "Suchen",
+        "Werkzeuge",
+        "Versteckte Dateien"
+      ],
+      "action_reached_by_tab": {
+        "Name": "Versteckte Dateien",
+        "Type": "ControlType.CheckBox",
+        "Value": "",
+        "Enabled": true,
+        "Left": 949.0,
+        "Top": 159.0,
+        "Width": 198.0,
+        "Height": 51.0,
+        "Text": null,
+        "Selected": null,
+        "Focused": true
+      },
+      "scrolled": {
+        "name": "toolbar-keyboard-focus.png",
+        "sha256": "00d0fb9b3f59c07f7d937d7575284739e6faf78687b2af0701c0d4d4cb1cfc34",
+        "width": 1185,
+        "height": 780,
+        "local_path": "build/qa-v75-toolbar-scroll/3552246e4e/toolbar-keyboard-focus.png"
+      },
+      "hidden_file_visible_after_space": true,
+      "native_action_applied_and_persisted": true,
+      "hidden_file_visible_after_reopen": true,
+      "hidden_file_sha256": "9ffd333fb3bae2bce40c965157e7f90a37303b63e12e4b04ee79f8c1798cae92",
+      "result": "passed",
+      "owned_window_closed": true
+    },
+    "de-200": {
+      "commit": "9e17acd",
+      "exe_sha256": "94cc58948e186fb1861c1dfa56b186bff28e02da00938cd153e349a405142410",
+      "zip_sha256": "7f170150fc7fa29ea49a432ccfa6d2481d497b66dcdc76e39921f9618aa99230",
+      "language": "de",
+      "process_qt_scale": 2.0,
+      "window_pixels": [
+        1580,
+        1040
+      ],
+      "scrollbar_visible": {
+        "Left": 46.0,
+        "Top": 272.0,
+        "Width": 1488.0,
+        "Height": 24.0
+      },
+      "first": {
+        "name": "toolbar-start.png",
+        "sha256": "4a5a4b6e0102e5500b6c231f7f463dd971a64a708c767c99db5f350034a16afd",
+        "width": 1580,
+        "height": 1040,
+        "local_path": "build/qa-v75-toolbar-scroll/e35f921249/toolbar-start.png"
+      },
+      "focus_order": [
+        "Suchen",
+        "Werkzeuge",
+        "Versteckte Dateien"
+      ],
+      "action_reached_by_tab": {
+        "Name": "Versteckte Dateien",
+        "Type": "ControlType.CheckBox",
+        "Value": "",
+        "Enabled": true,
+        "Left": 1270.0,
+        "Top": 202.0,
+        "Width": 264.0,
+        "Height": 68.0,
+        "Text": null,
+        "Selected": null,
+        "Focused": true
+      },
+      "scrolled": {
+        "name": "toolbar-keyboard-focus.png",
+        "sha256": "87786299344926a8f2080211e7dfca16f65fd00b62300cc0d1c6c7d80092bf6b",
+        "width": 1580,
+        "height": 1040,
+        "local_path": "build/qa-v75-toolbar-scroll/e35f921249/toolbar-keyboard-focus.png"
+      },
+      "hidden_file_visible_after_space": true,
+      "native_action_applied_and_persisted": true,
+      "hidden_file_visible_after_reopen": true,
+      "hidden_file_sha256": "9ffd333fb3bae2bce40c965157e7f90a37303b63e12e4b04ee79f8c1798cae92",
+      "result": "passed",
+      "owned_window_closed": true
+    }
+  },
+  "keyboard_method": "UI Automation placed focus on Search in the application window. Native Tab and Space messages were then sent directly to the private desktop's test window."
 }
