@@ -1460,13 +1460,28 @@ def test_mouse_gesture_starts_drag_and_transfers(window, app, move, target_kind)
         right.tree.scrollTo(index)
         wait(app, lambda: right.tree.visualRect(index).isValid())
         point = right.tree.viewport().mapToGlobal(right.tree.visualRect(index).intersected(right.tree.viewport().rect()).center())
-    elif target_kind == 'folder':
-        point = right.table.viewport().mapToGlobal(right.table.visualRect(right.proxy.index(0, 0)).center())
-    else:
+    elif target_kind == 'area':
         point = right.table.viewport().mapToGlobal(QPoint(20, 150))
     before = len(window.engine.transfers.jobs())
     history_before = len(window.engine.history)
     viewport, drag = begin_file_drag(window, app)
+    if target_kind == 'folder':
+        target_viewport = right.table.viewport()
+
+        def folder_rectangle():
+            index = right.proxy.index(0, 0)
+            return right.table.visualRect(index).intersected(target_viewport.rect())
+
+        def folder_is_visible():
+            rect = folder_rectangle()
+            if rect.isEmpty():
+                return False
+            entry = right.entry_at(right.table.indexAt(rect.center()))
+            return entry is not None and entry.path == destination
+
+        # Focus and layout events from starting the drag can move the rendered row.
+        wait(app, folder_is_visible)
+        point = target_viewport.mapToGlobal(folder_rectangle().center())
     move_file_drag(viewport, point, app)
     assert drag.ghost.isVisible() and drag.marker.isVisible()
     assert drag.target[3] == destination
