@@ -1248,7 +1248,8 @@ def test_windows_smb_thumbnail_keeps_one_slot_and_leaves_local_pool_free(window,
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='Windows remote thumbnail scheduling')
-def test_windows_scroll_cancels_only_remote_thumbnails_leaving_view(window, app, monkeypatch):
+@pytest.mark.parametrize('trigger', ['scroll', 'filter'])
+def test_windows_view_change_cancels_hidden_remote_thumbnails(window, app, monkeypatch, trigger):
     from threading import Event
     from PySide6.QtGui import QImage
     from opencommander import media
@@ -1282,8 +1283,16 @@ def test_windows_scroll_cancels_only_remote_thumbnails_leaving_view(window, app,
         last_key = cache.key(last)
         assert pane.table.verticalScrollBar().maximum() > 0
         assert not cache.remote_jobs[first_key][1].is_set()
-        pane.table.scrollToBottom()
-        wait(app, cancelled.is_set)
+        if trigger == 'scroll':
+            pane.table.scrollToBottom()
+        else:
+            pane.filter.setText('.png')
+            app.processEvents()
+            assert pane.table.verticalScrollBar().value() == 0
+            assert not cache.remote_jobs[first_key][1].is_set()
+            pane.filter.setText(last.name)
+            assert pane.table.verticalScrollBar().value() == 0
+        wait(app, cancelled.is_set, timeout=2)
         assert first_key in cache.remote_jobs
         assert last_key not in cache.remote_jobs
         release.set()

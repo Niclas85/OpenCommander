@@ -247,7 +247,11 @@ class FileTable(QTableView):
 
     def scrollContentsBy(self, dx, dy):
         super().scrollContentsBy(dx, dy)
-        if os.name != 'nt' or not dy or not self.pane.remote:
+        if dy:
+            self.cancel_hidden_thumbnails()
+
+    def cancel_hidden_thumbnails(self):
+        if os.name != 'nt' or not self.pane.remote:
             return
         cache = self.pane.main.thumbnails
         if not cache.remote_jobs:
@@ -700,6 +704,8 @@ class Pane(QFrame):
         self.filter.textChanged.connect(lambda _: self.selection_changed())
         self.table = FileTable(self)
         self.table.setModel(self.proxy)
+        if os.name == 'nt':
+            self.filter.textChanged.connect(self.table.cancel_hidden_thumbnails)
         self.table.horizontalHeader().setMinimumSectionSize(56)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
         self.table.sortByColumn(0, Qt.AscendingOrder)
