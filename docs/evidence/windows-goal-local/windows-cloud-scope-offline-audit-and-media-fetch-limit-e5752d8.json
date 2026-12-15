@@ -1,0 +1,59 @@
+{
+  "package": "OpenCommander 0.3.25rc13 Windows x64 v26",
+  "product_commit": "e5752d8",
+  "exe_sha256": "6e3faaf21dd506644d14bf45c26b7f1bcafb94ea6a360b7c6619ee22b181591b",
+  "helper_sha256": "f4d564575c2fd40a9344f5f8ce556dcb2a523af93a3e1bd44b3c30d728d3e6b5",
+  "offline_cloud_scope_audit": {
+    "frozen_modules_match_checked_source": {
+      "online_ui": true,
+      "native_oauth": true,
+      "external_cloud": true,
+      "cloud_config": true,
+      "windows_mounts": true
+    },
+    "normal_wizard": "No remote_directory is set when the new profile is created. The first verification calls lsjson on remote_for(profile, empty relative path); without an explicit folder this is the remote root. The WinFsp mount uses the same empty remote_directory default.",
+    "onedrive": "The drive_id and drive_type are checked in the provider configuration. The normal native OAuth flow requests Files.ReadWrite.All. Neither fact confines the account authority to a QA folder.",
+    "google_drive": "root_folder_id is not required by the normal wizard; its offered default is accepted. The wizard does not require a provider-confirmed QA folder ID before the first list or mount.",
+    "config_import": "An explicitly entered relative folder scopes the first application lsjson argument and subsequent WinFsp mount. This proves application path selection only. The import copies provider configuration and does not replace existing provider consent with a folder-restricted grant.",
+    "used_live_accounts": false,
+    "read_existing_config_or_tokens": false
+  },
+  "independent_case": "MEDIA-09 / local frozen download helper size boundary",
+  "scope": "This is one headless helper test with local synthetic files. No app or provider windows, no network, no foreground input.",
+  "limit_bytes": 65536,
+  "exact_limit": {
+    "exit_code": 0,
+    "stdout": [
+      {
+        "bytes": 65536
+      },
+      {
+        "done": true,
+        "bytes": 65536
+      }
+    ],
+    "elapsed_ms": 485,
+    "source_and_result_sha256": "6c2dc895a0307f2f5f8aa66a7fb95b38ccf94decef6118ddb5ff0e791acc93bf"
+  },
+  "limit_plus_one": {
+    "exit_code": 1,
+    "stdout": [
+      {
+        "reason": "too-large"
+      }
+    ],
+    "elapsed_ms": 125,
+    "staging_created": false,
+    "bytes_reported": 0
+  },
+  "source_and_control_hashes_unchanged": {
+    "QA-at-limit.bin": "6c2dc895a0307f2f5f8aa66a7fb95b38ccf94decef6118ddb5ff0e791acc93bf",
+    "QA-over-limit.bin": "7e3bf753f4a89a8188c696848fa5a4976889e721ef6948a71f905ebf4726d96f",
+    "QA-unrelated-control.txt": "4b9a54c2dd4f0554455bff4c665e6dc75d2db63beb09692e3a559bd6572c6650"
+  },
+  "media_09_status": "Teilbelegt; this does not cover live provider video sizes above 2 GiB.",
+  "existing_evidence": {
+    "reg-auth-04-windows-binding-restart-f7a52ef.json": "Account binding and reconfirmation after restart; no folder authorization.",
+    "reg-cloud-15-windows-saved-onedrive-parent-e47ab85.json": "Local synthetic WinFsp listing and verified saved parent; no provider authorization boundary."
+  }
+}
