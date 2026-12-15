@@ -504,6 +504,36 @@ class FolderTree(QTreeView):
         event.accept()
 
 
+class HistoryDock(QDockWidget):
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.screen_connection = None
+        self.work_area_connection = None
+        self.topLevelChanged.connect(self.watch_window)
+        self.visibilityChanged.connect(self.watch_window)
+
+    def watch_window(self):
+        if self.screen_connection is not None:
+            QObject.disconnect(self.screen_connection)
+            self.screen_connection = None
+        handle = self.windowHandle() if self.isFloating() and self.isVisible() else None
+        if handle is not None:
+            self.screen_connection = handle.screenChanged.connect(self.watch_screen)
+        self.watch_screen(handle.screen() if handle is not None else None)
+
+    def watch_screen(self, screen):
+        if self.work_area_connection is not None:
+            QObject.disconnect(self.work_area_connection)
+            self.work_area_connection = None
+        if screen is not None:
+            self.work_area_connection = screen.availableGeometryChanged.connect(self.fit_to_screen)
+            QTimer.singleShot(0, self, self.fit_to_screen)
+
+    def fit_to_screen(self):
+        if self.isFloating() and self.isVisible() and not self.isMinimized():
+            fit_to_work_area(self)
+
+
 class RemoteFolderModel(QStandardItemModel):
     path_role = Qt.UserRole + 1
     loaded_role = Qt.UserRole + 2
@@ -1767,7 +1797,7 @@ class MainWindow(QMainWindow):
         from .transfers_ui import TransferOverview
         self.transfers = TransferOverview(self)
         transfer_layout.insertWidget(0, self.transfers)
-        self.history_dock = QDockWidget(self)
+        self.history_dock = HistoryDock(self) if os.name == 'nt' else QDockWidget(self)
         self.history_dock.setObjectName('HistoryDock')
         self.history_list = QListWidget()
         self.history_cards = {}

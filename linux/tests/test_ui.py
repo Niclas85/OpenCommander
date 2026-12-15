@@ -1749,6 +1749,41 @@ def test_floating_history_can_undo_and_dock_again(window, app):
     assert not window.history_reattach_button.isVisible()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows history work-area change handling')
+def test_floating_history_stays_reachable_when_work_area_shrinks(window, app, monkeypatch):
+    from PySide6.QtCore import QRect
+    from PySide6.QtGui import QScreen
+
+    large_area = QRect(0, 0, 1800, 1040)
+    small_area = QRect(0, 0, 800, 480)
+    monkeypatch.setattr(QScreen, 'availableGeometry', lambda _: large_area)
+    source = window.panes[0].directory / 'Grüße.txt'
+    destination = window.panes[1].directory
+    window.engine.transfer([source], destination)
+    window.reload_history()
+    dock = window.history_dock
+    dock.show()
+    dock.setFloating(True)
+    dock.resize(760, 320)
+    dock.move(750, 490)
+    wait(app, lambda: dock.isFloating() and window.history_reattach_button.isVisible())
+    assert not small_area.contains(dock.frameGeometry())
+
+    monkeypatch.setattr(QScreen, 'availableGeometry', lambda _: small_area)
+    dock.screen().availableGeometryChanged.emit(small_area)
+    wait(app, lambda: small_area.contains(dock.frameGeometry()), timeout=3)
+    button = window.history_reattach_button
+    assert small_area.contains(button.mapToGlobal(button.rect().center()))
+    dock.activateWindow()
+    window.history_list.setFocus()
+    wait(app, dock.isActiveWindow)
+    QTest.keyClick(window.history_list, Qt.Key_Z, Qt.ControlModifier)
+    wait(app, lambda: not (destination / source.name).exists() and not window.busy)
+    assert source.is_file()
+    QTest.mouseClick(button, Qt.LeftButton)
+    assert not dock.isFloating() and dock.isVisible()
+
+
 def test_context_properties_uses_clicked_file_and_fresh_metadata(window, app, monkeypatch):
     from PySide6.QtWidgets import QMenu
     from opencommander import properties_ui
