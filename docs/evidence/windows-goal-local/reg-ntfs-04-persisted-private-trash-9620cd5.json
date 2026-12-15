@@ -1,0 +1,63 @@
+{
+  "case": "REG-NTFS-04",
+  "related_windows_cases": [
+    "DEVICE-04",
+    "TRASH-05",
+    "PROP-08"
+  ],
+  "package_commit": "9620cd5",
+  "package_version": "0.3.25rc13 Windows x64 v29",
+  "soll": "Bestätigten Schreibschutz direkt in der kompakten Löschkarte anzeigen. Nach einem Prozessneustart denselben Auftrag wieder anzeigen. Abbrechen lässt Referenzdatei und Historie unverändert.",
+  "ist": "WinError 19 liess in v28 nur eine Statusmeldung zurück. v29 zeigte eine kompakte Löschkarte. Der folgende Windows-Qt-Prozess öffnete dieselbe Lösch-ID und die englische Meldung. Abbrechen entfernte den gespeicherten Eintrag bei unveränderter Referenzdatei.",
+  "status": "Teilbelegt. Verhalten am schreibgeschützten WinFsp-Laufwerk bestanden.",
+  "fixture": "Echter WinFsp-Mount mit schreibgeschütztem Loopback-WebDAV. Isoliertes Profil und nur synthetische Dateien. Die getesteten App-Module wurden direkt aus den entpackten Windows-EXEs geladen. Die unveränderte v29-EXE bestand zusätzlich den Paket-Selbsttest.",
+  "decision": "Abbrechen entfernt nur den blockierten Auftrag. Nach Aufheben des Schreibschutzes erfolgt ein neuer Löschvorgang über die erneute Auswahl und Bestätigung.",
+  "remaining": "Test mit einem echten schreibgeschützt eingebundenen NTFS-Abbild und SHA-256 des Abbilds vor und nach dem Lauf.",
+  "baseline": {
+    "exe_sha256": "b39d31049bf8f1454576428f7c08dcabfbc76d60595703db9c10a8997f56a54e",
+    "status_message_de": "Laufwerk schreibgeschützt.",
+    "card_after_failed_delete": null
+  },
+  "fixed": {
+    "first_trash_id": "78caa7a7e6c84efbab8d4f4ebab4e18c",
+    "restored_trash_id": "78caa7a7e6c84efbab8d4f4ebab4e18c",
+    "caption_de": "Löschen · QA reference.txt · Laufwerk schreibgeschützt",
+    "caption_en_after_restart": "Delete · QA reference.txt · Drive is write-protected",
+    "cancelled": true,
+    "native_winerror": 19,
+    "reference_sha256": "8b1924eae32ee3c8ef5ead53546cefa5cf913dadfebdc1edb7c22daddf7a62aa",
+    "local_control_sha256": "d812f624919fd7f8a63898f8fe4eb099cf82107016630ebd6f7e486670fcd67b",
+    "all_sources_intact": true,
+    "history_empty": true,
+    "test_mount_removed": true
+  },
+  "screenshots": {
+    "reg-ntfs-04-persisted-private-trash-9620cd5-initial-delete-de.png": "cbc5930154affc29df5c15572ed5d9e8ce614a730ff9dd605e26ce326a60c6c3",
+    "reg-ntfs-04-persisted-private-trash-9620cd5-fresh-delete-en.png": "4a9051232de8e32dbe824cb4a66ab1b3d5846694bba50d0891ec3eee4a62f660"
+  },
+  "archive": {
+    "zip_sha256": "eff918d10d393259fe7b5d73798057383dbd19360a7e27c39117d20f1580a54b",
+    "exe_sha256": "446d8c4b59fc115ab2bc01c654c3037330a3de1a14e5dc29e9510d92e951a299",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 5.016,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    }
+  },
+  "windows_test_results": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "21",
+    "time": "21.589",
+    "timestamp": "2026-12-15T06:54:08.044130+01:00",
+    "hostname": "MINIPC-3D9PL"
+  }
+}
