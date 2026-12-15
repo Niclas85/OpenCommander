@@ -1,0 +1,33 @@
+{
+  "case": "REG-XP-144",
+  "related_windows_case": "CLOUD-04",
+  "product_commit": "e5752d8",
+  "package": "Windows 0.3.25rc13 x64 v26",
+  "exe_sha256": "6e3faaf21dd506644d14bf45c26b7f1bcafb94ea6a360b7c6619ee22b181591b",
+  "matched_frozen_modules": {
+    "operations": true,
+    "resumable_copy": true,
+    "transfer_store": true,
+    "transfers_ui": true,
+    "ui": true
+  },
+  "scope": "Native Windows Qt offscreen and package-matched source; ordinary NTFS files, new isolated profile, device/provider discovery disabled for this process. No real cloud provider or GUI input.",
+  "fault": "PRAGMA query_only=ON only on the checkpoint connection after all synthetic content bytes reached the private staging file.",
+  "fault_observed": {
+    "code": 8,
+    "name": "SQLITE_READONLY",
+    "error": "attempt to write a readonly database",
+    "staged_sha256": "9583a9a0e5566684e9f5570148c1bb2c5295466aeb1039e203d1dc550c13c76a",
+    "staged_bytes": 131072
+  },
+  "durable_job_id": "2fcdc0906b75448ca82e257e8b087a00",
+  "status_after_failure": "blocked",
+  "stored_raw_error": "attempt to write a readonly database",
+  "reopened_card_raw_error": "attempt to write a readonly database",
+  "retry_storage_button_visible": false,
+  "unpublished_when_blocked": true,
+  "target_sha256_after_explicit_resume": "9583a9a0e5566684e9f5570148c1bb2c5295466aeb1039e203d1dc550c13c76a",
+  "independent_control_unchanged_sha256": "e0b76301dc3a97a46118f2f71b15cbe79f647fe1c5d0396215e9eeaa26e1db69",
+  "successful_copy_receipts_after_resume": 1,
+  "remaining": "Structured per-job guidance for an inaccessible checkpoint and the separate live online transfer variant."
+}
