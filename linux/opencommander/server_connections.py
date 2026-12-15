@@ -16,6 +16,8 @@ from .platform_support import host_environment
 from . import rclone_runtime
 
 SERVER_KINDS = ('sftp', 'ftp', 'ftps', 'webdav')
+INVALID_SERVER_ADDRESS = 'Serveradresse ungültig / Invalid server address'
+INVALID_SERVER_PORT = 'Port zwischen 1 und 65535 eingeben / Enter a port between 1 and 65535'
 
 
 def valid_server_host(host):
@@ -30,7 +32,7 @@ def valid_server_host(host):
 
 def server_address(kind, address, port, directory):
     if any(char.isspace() or not char.isprintable() for char in address):
-        raise ValueError('Serveradresse ungültig / Invalid server address')
+        raise ValueError(INVALID_SERVER_ADDRESS)
     try:
         address = str(ipaddress.IPv6Address(address))
     except ValueError:
@@ -38,18 +40,28 @@ def server_address(kind, address, port, directory):
     else:
         return address, port, directory
 
-    parsed = urlsplit(address if '://' in address else f'{kind}://{address}')
-    if (parsed.scheme != kind or not parsed.hostname or parsed.username is not None or
-            parsed.password is not None or parsed.query or parsed.fragment):
+    try:
+        parsed = urlsplit(address if '://' in address else f'{kind}://{address}')
+    except ValueError:
+        raise ValueError(INVALID_SERVER_ADDRESS) from None
+    if parsed.username is not None or parsed.password is not None or parsed.query or parsed.fragment:
         raise ValueError('Serveradresse ohne Zugangsdaten oder Suchparameter eingeben / Enter a server address without credentials or query parameters')
-    host = parsed.hostname
-    if not valid_server_host(host):
-        raise ValueError('Serveradresse ungültig / Invalid server address')
-    if parsed.port is not None:
-        port = parsed.port
+    if not parsed.hostname or not valid_server_host(parsed.hostname):
+        raise ValueError(INVALID_SERVER_ADDRESS)
+    if parsed.scheme != kind:
+        raise ValueError(f'Passendes Protokoll wählen oder eine Adresse mit {kind}:// eingeben. / '
+                         f'Select the matching protocol or enter an address starting with {kind}://.')
+    try:
+        explicit_port = parsed.port
+    except ValueError:
+        raise ValueError(INVALID_SERVER_PORT) from None
+    if parsed.netloc.endswith(':'):
+        raise ValueError(INVALID_SERVER_PORT)
+    if explicit_port is not None:
+        port = explicit_port
     if not directory and parsed.path:
         directory = unquote(parsed.path)
-    return host, port, directory
+    return parsed.hostname, port, directory
 
 
 def webdav_address(address):
@@ -101,7 +113,7 @@ def settings(kind, host, port, user, mode, key='', directory=''):
     host, port, directory = server_address(kind, host, port, directory)
     port = str(port).strip()
     if not re.fullmatch(r'[0-9]{1,5}', port) or not 1 <= int(port) <= 65535:
-        raise ValueError('Port zwischen 1 und 65535 eingeben / Enter a port between 1 and 65535')
+        raise ValueError(INVALID_SERVER_PORT)
     if not user or any(c in user + directory for c in '\r\n\x00'):
         raise ValueError('Benutzer oder Startordner ungültig / Invalid user or folder')
     if mode not in ('password', 'key', 'agent') or (kind != 'sftp' and mode != 'password'):

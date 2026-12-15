@@ -174,8 +174,16 @@ class ConnectionsDialog(QDialog):
             self.work(lambda: integrations.invoke('mount', selected['id']), self.populate)
 
     def connect_network(self):
+        address = self.address.text().strip()
+        scheme, separator, _ = address.partition('://')
+        if os.name == 'nt' and separator and scheme.lower() in ('nfs', 'afp'):
+            protocol = scheme.upper()
+            self.status.setText(self.t(
+                f'{protocol}-Freigabe mit einem passenden Windows-Client einbinden und dann unter „Orte“ öffnen.',
+                f'Mount the {protocol} share with a compatible Windows client, then open it from Locations.'))
+            return
         try:
-            uri = integrations.validate_uri(self.address.text(), allow_bare_smb=os.name == 'nt')
+            uri = integrations.validate_uri(address, allow_bare_smb=os.name == 'nt')
         except ValueError as error:
             self.status.setText(str(error))
             return

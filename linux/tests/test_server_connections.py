@@ -27,6 +27,20 @@ def test_settings_validate_and_disable_remote_shell(tmp_path):
     assert profile['remote_directory'] == '/Grüße'
 
 
+@pytest.mark.parametrize(('address', 'message'), [
+    ('ftp://server.invalid/share', 'Select the matching protocol'),
+    ('sftp://server.invalid:abc', 'Enter a port between 1 and 65535'),
+    ('sftp://server.invalid:65536', 'Enter a port between 1 and 65535'),
+    ('sftp://server.invalid:', 'Enter a port between 1 and 65535'),
+    ('sftp://[2001:db8::1', 'Invalid server address'),
+    ('sftp://user:qa-secret@server.invalid/share', 'without credentials or query parameters'),
+])
+def test_server_address_reports_the_actual_input_error(address, message):
+    with pytest.raises(ValueError, match=message) as error:
+        server.settings('sftp', address, 22, 'alice', 'password')
+    assert 'qa-secret' not in str(error.value)
+
+
 def test_reconfigure_removes_old_secrets_without_affecting_cloud(tmp_path):
     path = private_config(tmp_path)
     path.write_text('[oc_server]\ntype = sftp\npass = old-secret\nkey_file_pass = old-passphrase\n[oc_cloud]\ntype = drive\ntoken = fixture\n')
