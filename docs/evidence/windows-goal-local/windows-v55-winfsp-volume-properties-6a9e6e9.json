@@ -1,0 +1,146 @@
+{
+  "issue": "WIN-20261215-19",
+  "related_cases": [
+    "PROP-01",
+    "PROP-03",
+    "REG-KEY-02",
+    "REG-NTFS-03"
+  ],
+  "scope": "Windows-Qt Offscreen mit abgeglichenen App-Modulen und unverändertem nativen Pakethelfer pro Build. Eigener schreibgeschützter WinFsp-WebDAV-Ordner und synthetische NTFS-Kontrolldatei.",
+  "expected": "Mount-Dateisystem und lokale Kontrolle korrekt identifizieren. Bei unbestätigten WinFsp-Werten keine Host-Volume-Angaben als Anbieterwerte anzeigen.",
+  "builds": {
+    "baseline": "v54 / 5b339ab",
+    "fixed": "v55 / 6a9e6e9"
+  },
+  "actual": "Win32 erkannte am geöffneten Ordner FUSE-rclone. v54 verwendete den NTFS-Typ des Hostpfads und zeigte 1024 TiB Kapazität. v55 zeigte FUSE-rclone und markierte nicht belegte Werte als nicht gemeldet. Die lokale NTFS-Kontrolle blieb hinsichtlich Volume, Zugriffsangaben und SHA-256 identisch.",
+  "baseline": {
+    "test-mount": {
+      "canonical_matches_lexical": false,
+      "path_volume": [
+        "NTFS",
+        false
+      ],
+      "handle_volume": [
+        "FUSE-rclone",
+        false
+      ],
+      "app_report": {
+        "filesystem": "NTFS",
+        "readonly": false,
+        "read": null,
+        "write": null,
+        "filesystem_size": 1125899906842624
+      }
+    },
+    "local": {
+      "canonical_matches_lexical": true,
+      "path_volume": [
+        "NTFS",
+        false
+      ],
+      "handle_volume": [
+        "NTFS",
+        false
+      ],
+      "app_report": {
+        "filesystem": "NTFS",
+        "readonly": false,
+        "read": true,
+        "write": true,
+        "filesystem_size": 497692962816
+      },
+      "control_sha256": "50a5196f50dda8727b68f9ed616c6b8f33bd9166add40ed12cfc4e1269235e0f"
+    },
+    "exe_sha256": "be48caf4dffb0b1046737799a1468e19f60cafd86a57e472f3ce87cb377afccf",
+    "helper_sha256": "52e664a6bef08d9300572aca1bbec4ab62c0f44966838bd51898664546455c59",
+    "zip_sha256": "6b0aca9be32a5916b2b02da0362239de8d229873745d12f40d4c1297d435c461",
+    "screenshot_sha256": "202f657218b337af6d9ef84ae8345d6b219bc2e8b22de181e9ed52be4e0a6aef",
+    "image": "windows-v55-winfsp-volume-before-6a9e6e9.png"
+  },
+  "fixed": {
+    "test-mount": {
+      "canonical_matches_lexical": false,
+      "path_volume": [
+        "NTFS",
+        false
+      ],
+      "handle_volume": [
+        "FUSE-rclone",
+        false
+      ],
+      "app_report": {
+        "filesystem": "FUSE-rclone",
+        "readonly": null,
+        "read": null,
+        "write": null,
+        "filesystem_size": null
+      }
+    },
+    "local": {
+      "canonical_matches_lexical": true,
+      "path_volume": [
+        "NTFS",
+        false
+      ],
+      "handle_volume": [
+        "NTFS",
+        false
+      ],
+      "app_report": {
+        "filesystem": "NTFS",
+        "readonly": false,
+        "read": true,
+        "write": true,
+        "filesystem_size": 497692962816
+      },
+      "control_sha256": "50a5196f50dda8727b68f9ed616c6b8f33bd9166add40ed12cfc4e1269235e0f"
+    },
+    "exe_sha256": "5d3322a56868be42747925a1cb4cd0aa7fa810904a98d38aecda39f7bc1ac29c",
+    "helper_sha256": "95169fbd4f9a71bf6632d6d64e4ce51d8e34023d9a6a10a38f806c3abc088b92",
+    "zip_sha256": "cedf3f431b3d7f42ca7a1b0732639c856950a6431314723156a9a13a4763dad2",
+    "screenshot_sha256": "674db917adbccab2b3f532d33f9f6b6c68f41dc8a0a9a25cc5ab56f075b9acde",
+    "image": "windows-v55-winfsp-volume-after-6a9e6e9.png"
+  },
+  "archive_files_verified": 749,
+  "exe_smoke": {
+    "elapsed_seconds": 4.281,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_windows_tests_passed": 15,
+  "cancellation_retest": {
+    "package": "Windows v55",
+    "commit": "6a9e6e9",
+    "ui_elapsed_seconds": 0.172,
+    "observation_seconds": 2.688,
+    "window_closed": true,
+    "kill_request": {
+      "pid": 22304,
+      "returned": true,
+      "elapsed_seconds": 0.0,
+      "server_reply_held": true
+    },
+    "release_to_exit_seconds": 0.031,
+    "exe_sha256": "5d3322a56868be42747925a1cb4cd0aa7fa810904a98d38aecda39f7bc1ac29c",
+    "helper_sha256": "95169fbd4f9a71bf6632d6d64e4ce51d8e34023d9a6a10a38f806c3abc088b92",
+    "after_repeat": {
+      "dialog_open": true,
+      "app_webdav_requests": 1,
+      "helper_processes": 1,
+      "helper_running": true
+    },
+    "escape_ended_ui_task": true,
+    "helper_exited_while_server_held": false,
+    "helper_exited_after_server_release": true,
+    "recovered_bytes": 555,
+    "recovered_files": 2,
+    "network": "Native WinFsp/rclone against controlled loopback WebDAV"
+  },
+  "remaining": "Esc beendet den GUI-Auftrag. Ein im WinFsp-Treiber blockierter Hilfsprozess endet erst bei Abschluss oder Abbruch seiner ausstehenden E/A. Für natives schreibgeschütztes NTFS fehlt weiterhin das separate Testabbild.",
+  "win32_reference": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getvolumeinformationbyhandlew"
+}
