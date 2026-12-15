@@ -1,0 +1,232 @@
+{
+  "case": "ARCH-04",
+  "issue": "WIN-20261215-33",
+  "product_commit": "9f44394",
+  "controlled_regressions_before": {
+    "tests": 2,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "controlled_regressions_after": {
+    "tests": 17,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "package_integrity": {
+    "entries": 749,
+    "manifest_sha256": "e82668e1a3954397ba149f551336d39b513d6282a25d58be638ffa0d70fe541b",
+    "app_exe_sha256": "fbf9110895ccf90a7a1c66f86dede5260d73c64c161939ab43b17a741fc8ce64",
+    "previous_manifest_sha256": "f4266335a5233636c918d9dd147c7fada923e4bc250ded84002e886ed24856ae",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.ui"
+    ]
+  },
+  "verified_startup": {
+    "case": "REG-XP-042",
+    "related_windows_cases": [
+      "START-01",
+      "DEVICE-06"
+    ],
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v81",
+    "execution": "Unmodified unpacked Windows OpenCommander.exe, native Windows runtime, Qt offscreen without foreground input. Private application profiles in the active Windows account.",
+    "result": "Windows-Hostvariante bestanden. Der Start im getrennten Windows-Testgast bleibt offen.",
+    "expected": "Kaltstart mit frischem Profil aus dem entpackten Paket. App rendert und beendet sich regulär.",
+    "actual": "Der EXE-Aufruf endete mit Code 0 und gab die Profil-Sperre zurück. Der echte GUI-Kopierpfad, JPEG, Medienabruf und Windows-TLS waren erfolgreich.",
+    "untested": [
+      "separate Windows test account and Windows guest",
+      "shell integration and platform signing"
+    ],
+    "manifest_sha256": "e82668e1a3954397ba149f551336d39b513d6282a25d58be638ffa0d70fe541b",
+    "exe_sha256": "fbf9110895ccf90a7a1c66f86dede5260d73c64c161939ab43b17a741fc8ce64",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 3.078,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "snapshots": [],
+    "untouched_input_sha256": {
+      "QA source.txt": "ac5a0ca3f42d9b71203863d3af3eb681a8ac4d23b761ca46d82fd806fa57338e",
+      "QA target.txt": "2d0d2de509d71e705848c9bcb3d312f0f06af640be88137e0996c9f7ed1864a0"
+    }
+  },
+  "native_baseline": {
+    "build": "v80",
+    "manifest_sha256": "f4266335a5233636c918d9dd147c7fada923e4bc250ded84002e886ed24856ae",
+    "exe_sha256": "318b3f3e2817d7f687993f129240908db23a32703edbcc88f2931b4a4f69a57f",
+    "zip_input_sha256": "6415bd7ffb71e62a9648eefb2eb4c4607ddc6a85383b9aa3afb85ce0f1263532",
+    "entry_sha256": "3df4c1913051b753fa8ebfc8d3c30689a3e97ae5d6aab464e7b9a1327b13e9d3",
+    "samples": [
+      {
+        "stage": "baseline",
+        "handles": 1799,
+        "threads": 34,
+        "working_set": 150945792,
+        "private": 78524416
+      },
+      {
+        "stage": "after_4",
+        "handles": 1802,
+        "threads": 35,
+        "working_set": 151154688,
+        "private": 79630336
+      },
+      {
+        "stage": "after_8",
+        "handles": 1802,
+        "threads": 35,
+        "working_set": 151171072,
+        "private": 79630336
+      },
+      {
+        "stage": "after_12",
+        "handles": 1802,
+        "threads": 35,
+        "working_set": 151203840,
+        "private": 79630336
+      },
+      {
+        "stage": "after_16",
+        "handles": 1809,
+        "threads": 35,
+        "working_set": 151273472,
+        "private": 79634432
+      },
+      {
+        "stage": "after_20",
+        "handles": 1809,
+        "threads": 35,
+        "working_set": 151285760,
+        "private": 79667200
+      },
+      {
+        "stage": "after_24",
+        "handles": 1809,
+        "threads": 35,
+        "working_set": 151486464,
+        "private": 80097280
+      },
+      {
+        "stage": "idle_5s",
+        "handles": 1813,
+        "threads": 35,
+        "working_set": 153440256,
+        "private": 82026496
+      },
+      {
+        "stage": "idle_35s",
+        "handles": 1784,
+        "threads": 29,
+        "working_set": 153804800,
+        "private": 81776640
+      }
+    ],
+    "measured_cycles": 24,
+    "actual_undo_records": 28,
+    "private_undo_recovery_files": 28,
+    "control_sha256": "b050d5f30d6dc330c400e6ff2e95575592a093851e2cf24c67195807cca93636",
+    "status": "passed",
+    "exit_code": 0
+  },
+  "native_after": {
+    "build": "v81",
+    "manifest_sha256": "e82668e1a3954397ba149f551336d39b513d6282a25d58be638ffa0d70fe541b",
+    "exe_sha256": "fbf9110895ccf90a7a1c66f86dede5260d73c64c161939ab43b17a741fc8ce64",
+    "zip_input_sha256": "099a8756391921223693954d882384460da7eb00736c800fbadc507770ad14f8",
+    "entry_sha256": "3df4c1913051b753fa8ebfc8d3c30689a3e97ae5d6aab464e7b9a1327b13e9d3",
+    "samples": [
+      {
+        "stage": "baseline",
+        "handles": 1801,
+        "threads": 35,
+        "working_set": 150827008,
+        "private": 78610432
+      },
+      {
+        "stage": "after_4",
+        "handles": 1803,
+        "threads": 36,
+        "working_set": 151097344,
+        "private": 79708160
+      },
+      {
+        "stage": "after_8",
+        "handles": 1803,
+        "threads": 36,
+        "working_set": 151109632,
+        "private": 79708160
+      },
+      {
+        "stage": "after_12",
+        "handles": 1803,
+        "threads": 36,
+        "working_set": 151126016,
+        "private": 79708160
+      },
+      {
+        "stage": "after_16",
+        "handles": 1803,
+        "threads": 36,
+        "working_set": 151179264,
+        "private": 79716352
+      },
+      {
+        "stage": "after_20",
+        "handles": 1803,
+        "threads": 36,
+        "working_set": 151183360,
+        "private": 79716352
+      },
+      {
+        "stage": "after_24",
+        "handles": 1824,
+        "threads": 38,
+        "working_set": 151408640,
+        "private": 80306176
+      },
+      {
+        "stage": "idle_5s",
+        "handles": 1824,
+        "threads": 38,
+        "working_set": 151519232,
+        "private": 80302080
+      },
+      {
+        "stage": "idle_35s",
+        "handles": 1780,
+        "threads": 30,
+        "working_set": 153432064,
+        "private": 81879040
+      }
+    ],
+    "measured_cycles": 24,
+    "actual_undo_records": 28,
+    "private_undo_recovery_files": 28,
+    "control_sha256": "b050d5f30d6dc330c400e6ff2e95575592a093851e2cf24c67195807cca93636",
+    "status": "passed",
+    "exit_code": 0
+  },
+  "handle_delta_from_warmup": {
+    "v80": {
+      "after_24": 10,
+      "idle_5s": 14,
+      "idle_35s": -15
+    },
+    "v81": {
+      "after_24": 23,
+      "idle_5s": 23,
+      "idle_35s": -21
+    }
+  },
+  "native_scope": "Same local synthetic 64 KiB ZIP entry and independent target control file. Four warm-up cycles and twenty-four measured Extract/Undo cycles per EXE. NTFS only, private profile, unswitched Windows desktop. Host disk inventory regression used controlled source tests; no real device was removed.",
+  "preliminary_startup": "The first smoke explicitly reported ENOSPC during the GUI copy. The verified retry succeeded after four byte-identical intermediate test executables were removed while the original packages and distributed executables were preserved.",
+  "distribution": "Complete unpacked package with per-file SHA-256; no new ZIP on the space-constrained host."
+}
