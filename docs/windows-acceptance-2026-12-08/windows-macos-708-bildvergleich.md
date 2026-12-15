@@ -1052,3 +1052,8 @@ Die entpackte Windows-v82-App zeigte denselben NTFS-Fall auf Deutsch im Dunkelmo
 ### Tastaturnavigation im kompakten v83-Fenster
 
 Die entpackte Windows-v83-App lief auf Deutsch im Dunkelmodus bei 150 Prozent Qt-Skalierung auf einem separaten Windows-Testdesktop. Im 1100 × 720 Pixel grossen Fenster wurde die erste Datei angeklickt. Die zweite Zeile lag mit der Oberkante bei 618 Pixeln noch unter dem sichtbaren Dateibereich. Pfeil nach unten markierte sie und scrollte ihre Oberkante auf 532 Pixel. Beide Dateien blieben laut SHA-256 unverändert. Das Testfenster schloss regulär. [Prüfprotokoll](../evidence/windows-goal-local/windows-v83-native-keyboard-reveal-de-dark-150-8764806.json) · [Dateiansicht](../evidence/windows-goal-local/windows-v83-native-keyboard-reveal-de-dark-150-8764806.png)
+
+
+### Windows v83 · Zwei gleichnamige Treffer mit unterschiedlichen Pfaden
+
+Die entpackte Windows-v83-App fand zwei gleichnamige Unicode-Dateien in unterschiedlichen Unterordnern unabhängig von der Grossschreibung des Suchmusters. Die Ergebnisliste zeigte beide vollständigen Pfade. Eingabetaste auf dem zweiten Treffer öffnete dessen Ordner im linken Dateibereich und markierte die richtige Datei. Eine weitere gleichnamige Kontroll-Datei im rechten Dateibereich erschien nicht in der Trefferliste. Das rechte Fenster und alle SHA-256-Prüfsummen blieben unverändert. Der Screenshot blendet die lokalen Pfadpräfixe aus. [Prüfprotokoll](../evidence/windows-goal-local/windows-v83-search-identical-unicode-names-8764806.json) · [Suchdialog](../evidence/windows-goal-local/windows-v83-search-identical-unicode-names-8764806.png)

@@ -1,0 +1,29 @@
+{
+  "case": "TOOLS-01",
+  "build": "Windows v83 8764806",
+  "exe_sha256": "c89382a2e527dc4ac34a85117744c13a6aee3e3b76c514ca2228b76a8fea0701",
+  "manifest_sha256": "e19887056202b8d11ee3de2338da94b36f4ed3fa630f8eafad02fd77ce86c12f",
+  "input_sha256": {
+    "QA Source/QA Excluded.txt": "ac9312373fa9c71f100e962d804495e2448105ec5ebf70ff95ab48bb26a1fa15",
+    "QA Source/Alpha Folder/QA Match \u00e4\u6771\u4eac.txt": "270d40cccca5da735787598923c53e1211584688315d00f3c7150a41a56d3578",
+    "QA Source/Zweite Folder/QA Match \u00e4\u6771\u4eac.txt": "237657d2e6a1dcd2d2160027ac82ae35569aeefc9ac635d6875c575ba5cf8311",
+    "QA Target/QA Match \u00e4\u6771\u4eac.txt": "021e7fcd57c8a66ca0bf3240bc7e74c432f024c769aed8a52cad54401fba2400"
+  },
+  "search_results_relative_paths": [
+    "Alpha Folder/QA Match \u00e4\u6771\u4eac.txt",
+    "Zweite Folder/QA Match \u00e4\u6771\u4eac.txt"
+  ],
+  "search_pattern": "qa match*",
+  "search_screenshot": {
+    "name": "search-two-results.png",
+    "sha256": "b00c5c865b473980970665cbca5f916b261a22a9f094379cc4a2a47e8c6fc34b",
+    "width": 956,
+    "height": 639,
+    "redacted_local_path_prefix": "windows-v83-search-identical-unicode-names-8764806.png",
+    "redacted_sha256": "dfb904eea18fdf29098fccc2d9c707b732b53cb6b045965c598d5b0f52549046"
+  },
+  "keyboard_activated_selected_result": true,
+  "opened_second_match_and_selected": true,
+  "status": "passed",
+  "app_exit_code": 0
+}
