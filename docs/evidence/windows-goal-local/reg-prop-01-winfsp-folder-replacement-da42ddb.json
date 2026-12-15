@@ -1,0 +1,199 @@
+{
+  "title": "REG-PROP-01 · WinFsp directory replacement on the same volume",
+  "method": "Native Qt dialog on an isolated Windows desktop using source verified bytecode-equivalent to the packaged application and the actual packaged OpenCommanderHelper.exe. The helper traversed a private loopback WebDAV fixture using the packaged rclone and WinFsp. SHA-256 verified against an independent HTTP read.",
+  "expected": "Cache eviction on an unchanged directory leaves the size available. The original properties dialog rejects a detectable replacement. A newly opened dialog refreshes the size.",
+  "packaging": "Portable x64 v56 was derived from verified v55 by replacing the affected frozen module in both executables and the corresponding bundled source. The remaining modules and all 749 ZIP entries were verified.",
+  "remaining_limitation": "A replacement inside a non-direct WinFsp mount with the same reported creation timestamp cannot be distinguished by this check. Native symbolic-link prerequisite is unchanged.",
+  "runs": [
+    {
+      "package_commit": "6a9e6e9",
+      "zip_sha256": "cedf3f431b3d7f42ca7a1b0732639c856950a6431314723156a9a13a4763dad2",
+      "helper_sha256": "95169fbd4f9a71bf6632d6d64e4ce51d8e34023d9a6a10a38f806c3abc088b92",
+      "exe_sha256": "5d3322a56868be42747925a1cb4cd0aa7fa810904a98d38aecda39f7bc1ac29c",
+      "case": "REG-PROP-01",
+      "verified_ui_module_match": true,
+      "ui_controls": [
+        "Complete: 17 B (17 Bytes)\n1 files, 0 folders, 0 access errors",
+        "Complete: 71 B (71 Bytes)\n1 files, 0 folders, 0 access errors",
+        "Complete: 71 B (71 Bytes)\n1 files, 0 folders, 0 access errors"
+      ],
+      "win32_stat": {
+        "before": {
+          "volume": 2663990917,
+          "file_index": 5,
+          "creation_ns": 1796986800000000000,
+          "modified_ns": 1796986800000000000
+        },
+        "unchanged_after_cache_expiry": {
+          "volume": 2663990917,
+          "file_index": 8,
+          "creation_ns": 1796986800000000000,
+          "modified_ns": 1796986800000000000
+        },
+        "replacement": {
+          "volume": 2663990917,
+          "file_index": 12,
+          "creation_ns": 1797073200000000000,
+          "modified_ns": 1797073200000000000
+        }
+      },
+      "helper_folder_identity": {
+        "original": [
+          2663990917
+        ],
+        "replacement": [
+          2663990917
+        ]
+      },
+      "independent_http_sha256": {
+        "Archived/a.txt": "c752f777fbc22579a2f7d77a5b84d9ffa5fbc32716a6cb02c4a447a34cfb31a9",
+        "Fixture/b.txt": "3e9667f06738818fb4b571d35a9ea30722c0e524e67fbe7370d922069217d620",
+        "control.txt": "3742b11e4cb6940022b9e24e56e73d6ac057a14925bfb1248aa294378e639a80"
+      },
+      "status": "failed",
+      "test_desktop_switched": false,
+      "owned_mount_process_closed": true
+    },
+    {
+      "package_commit": "da42ddb",
+      "zip_sha256": "dcfb579c9f17a5b93f622faf1f6095118e86bb3b77ee62242618ac79af800f5b",
+      "helper_sha256": "a3f49737eac79e1a865d9eeeb61af3c826df594d9359c4160c32757cd00d182f",
+      "exe_sha256": "8758b679f8d4ea013829dfa1f95e6e1a3f47889588cd41e7166ec3c631a8af3e",
+      "case": "REG-PROP-01",
+      "verified_ui_module_match": true,
+      "ui_controls": [
+        "Complete: 17 B (17 Bytes)\n1 files, 0 folders, 0 access errors",
+        "Der Ordner wurde ausgetauscht. Eigenschaften erneut öffnen. / The folder was replaced. Reopen its properties.",
+        "Complete: 71 B (71 Bytes)\n1 files, 0 folders, 0 access errors"
+      ],
+      "win32_stat": {
+        "before": {
+          "volume": 3561394295,
+          "file_index": 5,
+          "creation_ns": 1796986800000000000,
+          "modified_ns": 1796986800000000000
+        },
+        "unchanged_after_cache_expiry": {
+          "volume": 3561394295,
+          "file_index": 8,
+          "creation_ns": 1796986800000000000,
+          "modified_ns": 1796986800000000000
+        },
+        "replacement": {
+          "volume": 3561394295,
+          "file_index": 12,
+          "creation_ns": 1797073200000000000,
+          "modified_ns": 1797073200000000000
+        }
+      },
+      "helper_folder_identity": {
+        "original": [
+          3561394295,
+          1796986800000000000
+        ],
+        "replacement": [
+          3561394295,
+          1797073200000000000
+        ]
+      },
+      "independent_http_sha256": {
+        "Archived/a.txt": "c752f777fbc22579a2f7d77a5b84d9ffa5fbc32716a6cb02c4a447a34cfb31a9",
+        "Fixture/b.txt": "3e9667f06738818fb4b571d35a9ea30722c0e524e67fbe7370d922069217d620",
+        "control.txt": "3742b11e4cb6940022b9e24e56e73d6ac057a14925bfb1248aa294378e639a80"
+      },
+      "status": "passed",
+      "test_desktop_switched": false,
+      "owned_mount_process_closed": true
+    },
+    {
+      "package_commit": "da42ddb",
+      "zip_sha256": "dcfb579c9f17a5b93f622faf1f6095118e86bb3b77ee62242618ac79af800f5b",
+      "helper_sha256": "a3f49737eac79e1a865d9eeeb61af3c826df594d9359c4160c32757cd00d182f",
+      "exe_sha256": "8758b679f8d4ea013829dfa1f95e6e1a3f47889588cd41e7166ec3c631a8af3e",
+      "case": "REG-PROP-01",
+      "verified_ui_module_match": true,
+      "ui_controls": [
+        "Complete: 17 B (17 Bytes)\n1 files, 0 folders, 0 access errors",
+        "Complete: 71 B (71 Bytes)\n1 files, 0 folders, 0 access errors",
+        "Complete: 71 B (71 Bytes)\n1 files, 0 folders, 0 access errors"
+      ],
+      "win32_stat": {
+        "before": {
+          "volume": 3737600862,
+          "file_index": 2,
+          "creation_ns": 1796986800000000000,
+          "modified_ns": 1796986800000000000
+        },
+        "unchanged_after_cache_expiry": {
+          "volume": 3737600862,
+          "file_index": 6,
+          "creation_ns": 1796986800000000000,
+          "modified_ns": 1796986800000000000
+        },
+        "replacement": {
+          "volume": 3737600862,
+          "file_index": 10,
+          "creation_ns": 1796986800000000000,
+          "modified_ns": 1796986800000000000
+        }
+      },
+      "helper_folder_identity": {
+        "original": [
+          3737600862,
+          1796986800000000000
+        ],
+        "replacement": [
+          3737600862,
+          1796986800000000000
+        ]
+      },
+      "independent_http_sha256": {
+        "Archived/a.txt": "c752f777fbc22579a2f7d77a5b84d9ffa5fbc32716a6cb02c4a447a34cfb31a9",
+        "Fixture/b.txt": "3e9667f06738818fb4b571d35a9ea30722c0e524e67fbe7370d922069217d620",
+        "control.txt": "3742b11e4cb6940022b9e24e56e73d6ac057a14925bfb1248aa294378e639a80"
+      },
+      "status": "same-timestamp limitation reproduced",
+      "test_desktop_switched": false,
+      "owned_mount_process_closed": true
+    }
+  ],
+  "package_smoke": {
+    "case": "REG-XP-042",
+    "related_windows_cases": [
+      "START-01",
+      "DEVICE-06"
+    ],
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v56",
+    "execution": "Unmodified unpacked Windows OpenCommander.exe, native Windows runtime, Qt offscreen without foreground input. Private application profiles in the active Windows account.",
+    "result": "Windows-Hostvariante bestanden. Der Start im getrennten Windows-Testgast bleibt offen.",
+    "expected": "Kaltstart mit frischem Profil aus dem entpackten Paket. App rendert und beendet sich regulär.",
+    "actual": "Der EXE-Aufruf endete mit Code 0 und gab die Profil-Sperre zurück. Der echte GUI-Kopierpfad, JPEG, Medienabruf und Windows-TLS waren erfolgreich.",
+    "untested": [
+      "separate Windows test account and Windows guest",
+      "shell integration and platform signing"
+    ],
+    "zip_sha256": "dcfb579c9f17a5b93f622faf1f6095118e86bb3b77ee62242618ac79af800f5b",
+    "exe_sha256": "8758b679f8d4ea013829dfa1f95e6e1a3f47889588cd41e7166ec3c631a8af3e",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 5.796,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "snapshots": [],
+    "untouched_input_sha256": {
+      "QA source.txt": "ac5a0ca3f42d9b71203863d3af3eb681a8ac4d23b761ca46d82fd806fa57338e",
+      "QA target.txt": "2d0d2de509d71e705848c9bcb3d312f0f06af640be88137e0996c9f7ed1864a0"
+    }
+  },
+  "focused_suite": {
+    "passed": 22,
+    "failed": 0,
+    "junit": "reg-prop-01-winfsp-properties-tests-da42ddb.xml"
+  }
+}

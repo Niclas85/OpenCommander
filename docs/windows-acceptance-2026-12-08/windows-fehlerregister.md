@@ -312,3 +312,8 @@ In v53 zeigten beide Sprachen die Laufwerksliste und die Schaltfläche, während
 ### WIN-20261215-19 · Eigenschaften meldeten für WinFsp das Host-Dateisystem und eine unbelegte Kapazität
 
 Das Pfad-basierte Volume-Ergebnis des schreibgeschützten WinFsp-WebDAV-Ordners war NTFS. Die Abfrage über das geöffnete Windows-Handle ergab FUSE-rclone. v55 übernimmt den bestätigten Typ. Bei diesem virtuellen Volume bleiben unbelegte Rechte, Eigentümer, Kapazität und ein unbestätigtes Schreibschutzmerkmal unbekannt. Die physische NTFS-Kontrolle lieferte dieselben Dateisystem- und Zugriffsangaben. [Prüfprotokoll](../evidence/windows-goal-local/windows-v55-winfsp-volume-properties-6a9e6e9.json) · [Windows-API](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getvolumeinformationbyhandlew)
+
+
+### Ordneraustausch innerhalb desselben WinFsp-Volumes
+
+REG-PROP-01 zeigte in v55 die 71 Byte eines Ersatzordners im ursprünglich für 17 Byte geöffneten Dialog. Commit da42ddb ergänzt den gemeldeten Erstellungszeitpunkt zur Volume-Kennung. v56 erkennt den Austausch bei unterschiedlichem Zeitstempel und berechnet nach erneutem Öffnen die 71 Byte. Der unveränderte Ordner bleibt nach Ablauf des WinFsp-Caches berechenbar. Bei der Gegenprobe mit gleichem Zeitstempel blieb der Austausch unerkannt. [Testbeleg und Paketprüfung](../evidence/windows-goal-local/reg-prop-01-winfsp-folder-replacement-da42ddb.json)
