@@ -285,8 +285,7 @@
   },
   "startup_shutdown": "Initial run with fdcc055 and 96bacd4 could not exit within the deadline while the Windows bridge remained pending. The next run with 96bacd4 exited normally after passing every startup feature.",
   "package_remaining_requirements": [
-    "System display scaling at 150 and 200 percent",
-    "Windows Mount-DiskImage timeout blocked the extra native paused-eject Connections run before OpenCommander launched"
+    "System display scaling at 150 and 200 percent"
   ],
   "windows-layout-new": {
     "name": "pytest",
@@ -589,5 +588,101 @@
     "error": "TimeoutExpired(['pwsh', '-NoProfile', '-Command', \"$ErrorActionPreference='Stop'; Mount-DiskImage -ImagePath $env:OC_QA_EJECT_ISO -Access ReadOnly | Out-Null; $vol=(Get-DiskImage -ImagePath $env:OC_QA_EJECT_ISO | Get-Volume); $vol.DriveLetter\"], 20)",
     "own_test_window_closed": true,
     "iso_sha256_after": "2d063deffa88866abea4eddb7d91180246b993762f3bddd131b2e98f8cde9c1a"
+  },
+  "native_connections_eject_refresh_retry": {
+    "fdcc055": {
+      "eject_attempt": {
+        "app_version": "v21",
+        "scope": "privates Windows-DVD-Abbild CDFS",
+        "exe_sha256": "ca0e230c7c989937640a1837b40db9f315533c18f5a1cb980e4d045a3335664f",
+        "iso_sha256_before": "b1314b464e493651a1e5f621f3d7eb997ac17f74a96c8f5e377699f309858921",
+        "windows_readonly_storage_query": [
+          2,
+          0
+        ],
+        "independent_readonly_error": 13,
+        "status_disappeared_after_connections_refresh_ms": 6500,
+        "outcome": "blocked: volume and paused transfer preserved",
+        "transfer_id": "a34f392d615746008286602d70939849",
+        "transfer_still_paused": true,
+        "unexpected_copy": false,
+        "profile_database_byte_identical": false,
+        "status": "verified",
+        "windows_volume_label": "OCQA_EJECT",
+        "windows_filesystem": "CDFS",
+        "own_test_window_closed": true,
+        "iso_sha256_after": "b1314b464e493651a1e5f621f3d7eb997ac17f74a96c8f5e377699f309858921"
+      },
+      "status_immediately_after_action": [
+        {
+          "Name": "An unfinished transfer uses this drive.",
+          "Type": "ControlType.Text",
+          "Class": "QLabel",
+          "Enabled": true,
+          "Value": null,
+          "X": 560,
+          "Y": 786,
+          "Left": 184,
+          "Top": 779,
+          "Width": 752,
+          "Height": 14
+        }
+      ],
+      "status_after_auto_refresh": []
+    },
+    "96bacd4": {
+      "eject_attempt": {
+        "app_version": "v22",
+        "scope": "privates Windows-DVD-Abbild CDFS",
+        "exe_sha256": "fbccea66816fe07c3207222e4b5b7be29fad7b0b8faf677540fd8e4f2604d1eb",
+        "iso_sha256_before": "6a96f1bdb6c87ee2177057378952c3f33719c89f43b804c03e01022753a3469b",
+        "windows_readonly_storage_query": [
+          2,
+          0
+        ],
+        "independent_readonly_error": 13,
+        "status_visible_after_connections_refresh_ms": 6500,
+        "outcome": "blocked: volume and paused transfer preserved",
+        "transfer_id": "fd4eac38cf374163b3c41a49887a3307",
+        "transfer_still_paused": true,
+        "unexpected_copy": false,
+        "profile_database_byte_identical": false,
+        "status": "verified",
+        "windows_volume_label": "OCQA_EJECT",
+        "windows_filesystem": "CDFS",
+        "own_test_window_closed": true,
+        "iso_sha256_after": "6a96f1bdb6c87ee2177057378952c3f33719c89f43b804c03e01022753a3469b"
+      },
+      "status_immediately_after_action": [
+        {
+          "Name": "An unfinished transfer uses this drive.",
+          "Type": "ControlType.Text",
+          "Class": "QLabel",
+          "Enabled": true,
+          "Value": null,
+          "X": 560,
+          "Y": 786,
+          "Left": 184,
+          "Top": 779,
+          "Width": 752,
+          "Height": 14
+        }
+      ],
+      "status_after_auto_refresh": [
+        {
+          "Name": "An unfinished transfer uses this drive.",
+          "Type": "ControlType.Text",
+          "Class": "QLabel",
+          "Enabled": true,
+          "Value": null,
+          "X": 560,
+          "Y": 786,
+          "Left": 184,
+          "Top": 779,
+          "Width": 752,
+          "Height": 14
+        }
+      ]
+    }
   }
 }

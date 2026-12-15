@@ -121,5 +121,9 @@
     "smoke_process_exited": true
   },
   "missing": "Physischer USB-Datenträger mit zwei eingehängten Partitionen. Die Zuordnung gleicher und verschiedener Datenträger wurde im Windows-Komponententest mit kontrollierten Gerätenummern geprüft.",
-  "archive": "build/qa-device05-windows-raw-image-d05a59e/fixed-package-v21/artifacts/OpenCommander-windows-x64.zip"
+  "archive": "build/qa-device05-windows-raw-image-d05a59e/fixed-package-v21/artifacts/OpenCommander-windows-x64.zip",
+  "followup_in_connections_dialog": {
+    "result": "Windows 96bacd4 kept the CDFS test volume and paused transfer. The explanation was still visible after 6.5 seconds. The earlier fdcc055 build cleared the explanation in its automatic refresh.",
+    "evidence": "windows-layout-96bacd4-render-and-extraction.json"
+  }
 }
