@@ -250,3 +250,7 @@ In v39 konnte die App eine unterbrochene Rücknahme abschliessen, obwohl das urs
 ### WIN-20261215-05 · Erster Rückgängig-Versuch schrieb in Ersatzordner
 
 In v40 liess sich das Problem für ein fehlendes SMB-Quellverzeichnis mit und ohne Ersetzen sowie für ein anderes Verzeichnis am gleichen Pfad nachstellen. Windows v41 speichert die ursprüngliche Quellordnerkennung beim Verschieben. Auf der echten SMB-Testfreigabe hielt der erste Rückgängig-Versuch an, wenn der Quellordner fehlte oder am selben Pfad durch einen anderen Ordner ersetzt war. Das galt mit und ohne «Ersetzen». Die App behielt den Historieneintrag und schrieb erst nach Rückkehr des Originals. SHA-256 der wiederhergestellten Dateien und der Kontrolldatei stimmten. [Prüfbeleg](../evidence/windows-goal-local/reg-fs-05-first-undo-windows-smb-v41-c7e17b9.json)
+
+### WIN-20261215-06 · Google-Hinweis ausserhalb der sichtbaren Anmeldeauswahl
+
+In v41 lag der Hinweis bei kompaktem Fenster vollständig ausserhalb des sichtbaren Formularbereichs, während die Auswahl und Schaltfläche bereits sichtbar waren. 4721998 zeigt den Hinweis unmittelbar vor der Auswahl. Im gepackten Windows-Qt-Code waren bei 100 und 150 Prozent je 32 logische Pixel Hinweistext sichtbar. Der Text blieb beim Wechsel zur Expertenansicht verborgen. [Vorher](../../build/qa-google-choice-hint-v42/v41-1.5/de-browser-preselected.png) · [Nachher](../../build/qa-google-choice-hint-v42/v42-1.5/de-browser-preselected.png) · [Prüfbeleg](../evidence/windows-goal-local/auth-09-windows-google-choice-visible-hint-v42-4721998.json)

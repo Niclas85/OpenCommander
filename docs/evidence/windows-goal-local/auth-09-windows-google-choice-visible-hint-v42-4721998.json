@@ -1,0 +1,192 @@
+{
+  "case": "AUTH-09 / AUTH-01",
+  "issue": "WIN-20261215-06",
+  "commit": "4721998",
+  "captures": {
+    "v41-1": {
+      "case": "AUTH-01, AUTH-09 / Google shared-client choice",
+      "commit": "c7e17b9",
+      "qt_scale": "1",
+      "package": "Windows 0.3.25rc13 x64 v41",
+      "exe_sha256": "543f419d973f4f38da03aa3fe54eb62b58598b354fd3fd4fedf0583b571023b8",
+      "zip_sha256": "9b7a60e9401d505146e677a7bbe42a5ff47a611ac7a7cb7a7fc0c00951cb1236",
+      "scope": "Packaged Windows Qt code, private offscreen profiles. rclone question fixture, transport and browser calls replaced with assertions. No saved accounts or app credentials used.",
+      "locale_checks": {
+        "de": {
+          "default": "browser",
+          "browser_required_click": true,
+          "custom_fields_visible": true,
+          "empty_submit_blocked": true,
+          "hint_visible_height": 0,
+          "hint_required_height": 48,
+          "screenshot_sha256": {
+            "browser-preselected": "85b9002b1b545dbd1b870ee31b26e63e60e2ed3f01ae5bfa2d74105b335e9602",
+            "custom-required": "34b54208939783eec42db8c92f7bec20e0b5d822778cf7d2dc5beedf2b1dd08d"
+          },
+          "screenshots": {
+            "browser-preselected": "build/qa-google-choice-hint-v42/v41-1/de-browser-preselected.png",
+            "custom-required": "build/qa-google-choice-hint-v42/v41-1/de-custom-required.png"
+          }
+        },
+        "en": {
+          "default": "browser",
+          "browser_required_click": true,
+          "custom_fields_visible": true,
+          "empty_submit_blocked": true,
+          "hint_visible_height": 0,
+          "hint_required_height": 32,
+          "screenshot_sha256": {
+            "browser-preselected": "15f581e3a4a922b27a9cdce2ae2a53731500efaa3ecac611cc69741a1645365b",
+            "custom-required": "6033488ea06b3d552783e7d167e7ec862fba5394780e72e87e5e68891c2b5598"
+          },
+          "screenshots": {
+            "browser-preselected": "build/qa-google-choice-hint-v42/v41-1/en-browser-preselected.png",
+            "custom-required": "build/qa-google-choice-hint-v42/v41-1/en-custom-required.png"
+          }
+        }
+      }
+    },
+    "v41-1.5": {
+      "case": "AUTH-01, AUTH-09 / Google shared-client choice",
+      "commit": "c7e17b9",
+      "qt_scale": "1.5",
+      "package": "Windows 0.3.25rc13 x64 v41",
+      "exe_sha256": "543f419d973f4f38da03aa3fe54eb62b58598b354fd3fd4fedf0583b571023b8",
+      "zip_sha256": "9b7a60e9401d505146e677a7bbe42a5ff47a611ac7a7cb7a7fc0c00951cb1236",
+      "scope": "Packaged Windows Qt code, private offscreen profiles. rclone question fixture, transport and browser calls replaced with assertions. No saved accounts or app credentials used.",
+      "locale_checks": {
+        "de": {
+          "default": "browser",
+          "browser_required_click": true,
+          "custom_fields_visible": true,
+          "empty_submit_blocked": true,
+          "hint_visible_height": 0,
+          "hint_required_height": 48,
+          "screenshot_sha256": {
+            "browser-preselected": "7a7ac3f3c70944a0831d85a57064c0f99e49dcfa5e1ec2fed71800817b714bd3",
+            "custom-required": "33c44a7522162d34e029ac14c3ff5e7920829ccc50ca51d022ff67e87f6c73a6"
+          },
+          "screenshots": {
+            "browser-preselected": "build/qa-google-choice-hint-v42/v41-1.5/de-browser-preselected.png",
+            "custom-required": "build/qa-google-choice-hint-v42/v41-1.5/de-custom-required.png"
+          }
+        },
+        "en": {
+          "default": "browser",
+          "browser_required_click": true,
+          "custom_fields_visible": true,
+          "empty_submit_blocked": true,
+          "hint_visible_height": 0,
+          "hint_required_height": 32,
+          "screenshot_sha256": {
+            "browser-preselected": "c8d14df105085d741c8850da4795ed5b20db9b299352bc03a291633c81833c54",
+            "custom-required": "e269d26efa4d9d93417446c5d94e1573576e4c89b662477f289fb126566a7654"
+          },
+          "screenshots": {
+            "browser-preselected": "build/qa-google-choice-hint-v42/v41-1.5/en-browser-preselected.png",
+            "custom-required": "build/qa-google-choice-hint-v42/v41-1.5/en-custom-required.png"
+          }
+        }
+      }
+    },
+    "v42-1": {
+      "case": "AUTH-01, AUTH-09 / Google shared-client choice",
+      "commit": "4721998",
+      "qt_scale": "1",
+      "package": "Windows 0.3.25rc13 x64 v42",
+      "exe_sha256": "ed3cf50e2826779e10a229db8a4fd2ab000aed8cf26cdf0ef59d7bcabc20f79b",
+      "zip_sha256": "b2f1c5af3e45bf96d94db5b250377e1520c671cc0c164b7f99739fb779676249",
+      "scope": "Packaged Windows Qt code, private offscreen profiles. rclone question fixture, transport and browser calls replaced with assertions. No saved accounts or app credentials used.",
+      "locale_checks": {
+        "de": {
+          "default": "browser",
+          "browser_required_click": true,
+          "custom_fields_visible": true,
+          "empty_submit_blocked": true,
+          "hint_visible_height": 32,
+          "hint_required_height": 32,
+          "screenshot_sha256": {
+            "browser-preselected": "44ccdc81a275728ef1d180f24756c3fff214637511c7c7cda42bca73836e0e1a",
+            "custom-required": "34b54208939783eec42db8c92f7bec20e0b5d822778cf7d2dc5beedf2b1dd08d"
+          },
+          "screenshots": {
+            "browser-preselected": "build/qa-google-choice-hint-v42/v42-1/de-browser-preselected.png",
+            "custom-required": "build/qa-google-choice-hint-v42/v42-1/de-custom-required.png"
+          }
+        },
+        "en": {
+          "default": "browser",
+          "browser_required_click": true,
+          "custom_fields_visible": true,
+          "empty_submit_blocked": true,
+          "hint_visible_height": 32,
+          "hint_required_height": 32,
+          "screenshot_sha256": {
+            "browser-preselected": "e8072185ab55fef111ef700ac781113279497b79dbb0faf352d5fd58b5f7ef4b",
+            "custom-required": "6033488ea06b3d552783e7d167e7ec862fba5394780e72e87e5e68891c2b5598"
+          },
+          "screenshots": {
+            "browser-preselected": "build/qa-google-choice-hint-v42/v42-1/en-browser-preselected.png",
+            "custom-required": "build/qa-google-choice-hint-v42/v42-1/en-custom-required.png"
+          }
+        }
+      }
+    },
+    "v42-1.5": {
+      "case": "AUTH-01, AUTH-09 / Google shared-client choice",
+      "commit": "4721998",
+      "qt_scale": "1.5",
+      "package": "Windows 0.3.25rc13 x64 v42",
+      "exe_sha256": "ed3cf50e2826779e10a229db8a4fd2ab000aed8cf26cdf0ef59d7bcabc20f79b",
+      "zip_sha256": "b2f1c5af3e45bf96d94db5b250377e1520c671cc0c164b7f99739fb779676249",
+      "scope": "Packaged Windows Qt code, private offscreen profiles. rclone question fixture, transport and browser calls replaced with assertions. No saved accounts or app credentials used.",
+      "locale_checks": {
+        "de": {
+          "default": "browser",
+          "browser_required_click": true,
+          "custom_fields_visible": true,
+          "empty_submit_blocked": true,
+          "hint_visible_height": 32,
+          "hint_required_height": 32,
+          "screenshot_sha256": {
+            "browser-preselected": "d4377327310588354dce4c8734f46d015dbe1ab953206674326814a613416c73",
+            "custom-required": "33c44a7522162d34e029ac14c3ff5e7920829ccc50ca51d022ff67e87f6c73a6"
+          },
+          "screenshots": {
+            "browser-preselected": "build/qa-google-choice-hint-v42/v42-1.5/de-browser-preselected.png",
+            "custom-required": "build/qa-google-choice-hint-v42/v42-1.5/de-custom-required.png"
+          }
+        },
+        "en": {
+          "default": "browser",
+          "browser_required_click": true,
+          "custom_fields_visible": true,
+          "empty_submit_blocked": true,
+          "hint_visible_height": 32,
+          "hint_required_height": 32,
+          "screenshot_sha256": {
+            "browser-preselected": "216b6961f682003f5271c3c66ee385086c3d29affe3a41a102307e3b201076ad",
+            "custom-required": "e269d26efa4d9d93417446c5d94e1573576e4c89b662477f289fb126566a7654"
+          },
+          "screenshots": {
+            "browser-preselected": "build/qa-google-choice-hint-v42/v42-1.5/en-browser-preselected.png",
+            "custom-required": "build/qa-google-choice-hint-v42/v42-1.5/en-custom-required.png"
+          }
+        }
+      }
+    }
+  },
+  "targeted_windows_tests_passed": 12,
+  "zip_entries_verified": 749,
+  "unmodified_exe_smoke": {
+    "elapsed_seconds": 4.078,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "remaining": "Live Google sign-in and actual access with a separate test account were not exercised."
+}
