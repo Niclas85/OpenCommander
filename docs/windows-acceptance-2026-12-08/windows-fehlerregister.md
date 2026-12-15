@@ -230,3 +230,7 @@ Der Ausgangsbuild zeigte den rohen Win32-Lesefehler. Im ersten kompakten Paketna
 ### WIN-20261215-01 · Windows-Dateieigenschaften kannten den Volume-Schreibschutz nicht
 
 Der Ausgangsbuild meldete den Dateisystemtyp, den Volume-Schreibschutz und den Dateizugriff als unbekannt. 7ddfc34 verwendet native Windows-Abfragen und unterscheidet fehlenden Dateischreibzugriff bei beschreibbarem NTFS. [Vor- und Nachtest](../evidence/windows-goal-local/reg-ntfs-02-windows-properties-access-7ddfc34.json)
+
+### WIN-20261215-01 · Englische Tasten im deutschen Erststart-Dialog
+
+Im Windows-Qt-Nachtest von START-03 zeigte v36 einen deutschen Dialogtext mit «Yes» und «No». Die sichere Vorauswahl «No» und die gespeicherte Ablehnung funktionierten. Die Tastenbeschriftung bleibt für den deutschen App-Modus zu prüfen und anzugleichen. [Screenshot](../evidence/windows-goal-local/reg-xp-025-windows-shell-folder-handoff-6b61c68-prompt-de.png) · [Prüfbeleg](../evidence/windows-goal-local/reg-xp-025-windows-shell-folder-handoff-6b61c68.json)
