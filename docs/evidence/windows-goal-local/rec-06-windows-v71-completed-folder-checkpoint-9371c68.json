@@ -1,0 +1,87 @@
+{
+  "case": "REC-06",
+  "variant": "already verified first file in a paused native NTFS folder copy",
+  "commit": "9371c68",
+  "package": "Windows x64 v71",
+  "zip_sha256": "ba10579b0d9e693dfef94e5d37347f31ba6a092fec30ea4bf1d6e8f66da785b0",
+  "exe_sha256": "4501405e5a4b0ef83748be56321176986417a128041f4e6133f09e2cec6ba3d9",
+  "zip_entries_crc_checked": 749,
+  "fixture_modules_matched": [
+    "operations",
+    "resumable_copy",
+    "transfer_store",
+    "windows_native"
+  ],
+  "source_sha256": {
+    "A completed.bin": "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+    "B in progress.bin": "576baeb2cd0dc59920ff68b07eb7aaeeca1828a91489c22fab90182a7ef916fa"
+  },
+  "job_id": "7f2d56241b3042c7bfb06cbca6b97de2",
+  "first_file_original_sha256": "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+  "first_file_changed_sha256": "9df1894d6d6d7a14cca8c832f6fa0c2832244eed794bacb7ee37ff77ba96e9e7",
+  "first_file_size_inode_and_write_timestamp_preserved": true,
+  "second_file_checkpoint_sha256": "5ae9782017a68037004b2bf806c77d324db4d915ed3725d84eb3121b2ad16061",
+  "second_file_checkpoint_bytes": 1048576,
+  "first_resume": {
+    "journal_error": "Zwischenstand geändert / Partial copy changed: \\\\?\\[private test directory]\\QA Target\\.OpenCommanderTransfer-88cf080677db4419a7a4e3e9fb010c96\\payload\\A completed.bin",
+    "visible_message": [
+      "Copy · QA REC Folder · Stopped – error · open details · Verification 100% · 3.1 MiB already copied",
+      "Copy · QA REC Folder · Stopped – error · open details · Verification 100% · 3.1 MiB already copied",
+      "Copy · QA REC Folder · Stopped – error · open details · Verification 100% · 3.1 MiB already copied"
+    ],
+    "no_publication_or_receipt": true,
+    "changed_checkpoint_left_untouched": true,
+    "second_file_completed_only_in_staging": true,
+    "second_file_original_prefix_and_identity_preserved": true,
+    "durable_progress": {
+      "phase": "resuming",
+      "name": "A completed.bin",
+      "bytes_done": 3276800,
+      "bytes_resumed": 1179648,
+      "files_resumed": 1,
+      "has_directories": true,
+      "provider_directory": false,
+      "bytes_total": 3276800,
+      "files_total": 2,
+      "files_done": 2,
+      "verify_bytes_checked": 0,
+      "verify_files_checked": 0,
+      "resume_files_total": 1,
+      "resume_files_checked": 0,
+      "resume_bytes_total": 131072,
+      "resume_bytes_checked": 131072,
+      "partial_bytes_checked": 1048576,
+      "partial_bytes_total": 1048576
+    }
+  },
+  "expanded_diagnostic": [],
+  "rejected_capture": {
+    "name": "changed-checkpoint-rejected.png",
+    "sha256": "59994765934581d1ffdf7026e5d203a9ccf3488be9823987b8505b6f29bb1551",
+    "width": 1400,
+    "height": 960,
+    "stored_path": "build/qa-v71-rec06-folder/79b41428d0/changed-checkpoint-rejected.png"
+  },
+  "retry_after_repair": {
+    "same_job_id": true,
+    "destination_sha256": {
+      "A completed.bin": "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+      "B in progress.bin": "576baeb2cd0dc59920ff68b07eb7aaeeca1828a91489c22fab90182a7ef916fa"
+    },
+    "same_staging_file_identities": true,
+    "receipt_count": 1
+  },
+  "completed_capture": {
+    "name": "repaired-checkpoint-completed.png",
+    "sha256": "4e747a1dae7cfcbd78f1e4c7235036d5416a70fc6531eb2ad1a27d1592bc3cdd",
+    "width": 1400,
+    "height": 960,
+    "stored_path": "build/qa-v71-rec06-folder/79b41428d0/repaired-checkpoint-completed.png"
+  },
+  "undo_verified": true,
+  "control_sha256": "d0c7d061987f64df7683a4a8f55b9abc37110639beb3079859294d19645d0968",
+  "result": "passed",
+  "closed": true,
+  "status_defect": "WIN-20261215-24: compact card reports Verification 100% even though the only previously saved file failed its digest check.",
+  "suite_status": "REC-06 remains partial. The D2 guest VM run was not part of the isolated local fixture."
+}
