@@ -1,0 +1,80 @@
+{
+  "case": "REG-XP-014",
+  "build": "Windows portable x64 v81",
+  "commit": "9f44394f0819a06c46ed04298b93f4915a91470a",
+  "executable_sha256": "fbf9110895ccf90a7a1c66f86dede5260d73c64c161939ab43b17a741fc8ce64",
+  "manifest_sha256": "e82668e1a3954397ba149f551336d39b513d6282a25d58be638ffa0d70fe541b",
+  "files_verified": 749,
+  "filesystem": "NTFS",
+  "driver": "Windows native NTFS",
+  "desktop": "separate unswitched Windows desktop",
+  "method": "Native Windows context menu and Properties on two owned regular text files",
+  "samples": {
+    "QA early creation.txt": {
+      "sha256": "97b11c5274b4f681768e6290967f883de6757f919d36f61dd7a38b11c654730e",
+      "native_before": [
+        "1969-12-30T14:22:35+00:00",
+        "1971-03-05T14:20:38+00:00"
+      ],
+      "expected_created_ui": "30.12.1969 15:22:35",
+      "expected_modified_ui": "05.03.1971 15:20:38",
+      "ui_values": [
+        "Modified: 05.03.1971 15:20:38",
+        "Created: Not reported by filesystem"
+      ],
+      "created_matches": false,
+      "modified_matches": true,
+      "screenshot": {
+        "name": "properties-1.png",
+        "sha256": "966699bad4f149d98c0be0653feb88e7be6b18b7e6aedacd64de2ee4a3afc160",
+        "width": 696,
+        "height": 759,
+        "timestamp_crop": "reg-xp-014-windows-v81-ntfs-properties-9f44394-1.png",
+        "timestamp_crop_sha256": "c4a17d1097c8db01c87a831e609f6b0e7be7968a6ec9034fb3085435844bfc94"
+      },
+      "app_exit_code": 0,
+      "native_after": [
+        "1969-12-30T14:22:35+00:00",
+        "1971-03-05T14:20:38+00:00"
+      ]
+    },
+    "QA control creation.txt": {
+      "sha256": "60077a6e3d4376b31043e8a2c218fdccb03c3571c9a3b80cdf869905b3b7a2a6",
+      "native_before": [
+        "1972-02-10T14:22:35+00:00",
+        "1971-03-05T14:20:38+00:00"
+      ],
+      "expected_created_ui": "10.02.1972 15:22:35",
+      "expected_modified_ui": "05.03.1971 15:20:38",
+      "ui_values": [
+        "Modified: 05.03.1971 15:20:38",
+        "Created: 10.02.1972 15:22:35"
+      ],
+      "created_matches": true,
+      "modified_matches": true,
+      "screenshot": {
+        "name": "properties-2.png",
+        "sha256": "0e731f1c7a255e73c059a4d60bf6032970414511f9526f264837cad21947774d",
+        "width": 696,
+        "height": 759,
+        "timestamp_crop": "reg-xp-014-windows-v81-ntfs-properties-9f44394-2.png",
+        "timestamp_crop_sha256": "871cf633c027290fa7694be10d28ac2d17800302508675788b8699486c2e5708"
+      },
+      "app_exit_code": 0,
+      "native_after": [
+        "1972-02-10T14:22:35+00:00",
+        "1971-03-05T14:20:38+00:00"
+      ]
+    }
+  },
+  "status": "failed",
+  "application_exit_code": 0,
+  "diagnosis": {
+    "source": "linux/opencommander/properties_ui.py:format_properties",
+    "timestamp": -121045.0,
+    "windows_python_errno": 22,
+    "behavior": "datetime.fromtimestamp raises OSError on the valid negative Unix timestamp; the dialog falls back to its missing-value label."
+  },
+  "error_id": "WIN-20261215-34",
+  "remaining": "Fix and repeat with the rebuilt Windows package. The separate read-only remount of an owned NTFS image remains open."
+}
