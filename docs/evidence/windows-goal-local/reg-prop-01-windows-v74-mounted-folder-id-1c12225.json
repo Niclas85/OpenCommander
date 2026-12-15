@@ -1,0 +1,264 @@
+{
+  "case": "REG-PROP-01",
+  "commit": "1c12225",
+  "scope": "Packaged Windows UI and bundled helper. Native private desktop with an isolated WebDAV mount.",
+  "result": "Localized current-path notice verified. Stable identity detection remains unavailable when a generic WinFsp/rclone mount reports indistinguishable volume and creation metadata.",
+  "remaining": "Same-timestamp replacement on a mount without stable object IDs and native symbolic-link variant.",
+  "package": {
+    "case": "REG-XP-042",
+    "related_windows_cases": [
+      "START-01",
+      "DEVICE-06"
+    ],
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v74",
+    "execution": "Unmodified unpacked Windows OpenCommander.exe, native Windows runtime, Qt offscreen without foreground input. Private application profiles in the active Windows account.",
+    "result": "Windows-Hostvariante bestanden. Der Start im getrennten Windows-Testgast bleibt offen.",
+    "expected": "Kaltstart mit frischem Profil aus dem entpackten Paket. App rendert und beendet sich regulär.",
+    "actual": "Der EXE-Aufruf endete mit Code 0 und gab die Profil-Sperre zurück. Der echte GUI-Kopierpfad, JPEG, Medienabruf und Windows-TLS waren erfolgreich.",
+    "untested": [
+      "separate Windows test account and Windows guest",
+      "shell integration and platform signing"
+    ],
+    "zip_sha256": "776b8aec1cd959b1208e6743eb062e40dd7ace0dda1cf6d74b6eb7c4c1de3d20",
+    "exe_sha256": "2afcfe3f70685c60aeb020361eda1299cd7b0ffcfd7f494aba10c313d566ca42",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 3.047,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "snapshots": [],
+    "untouched_input_sha256": {
+      "QA source.txt": "ac5a0ca3f42d9b71203863d3af3eb681a8ac4d23b761ca46d82fd806fa57338e",
+      "QA target.txt": "2d0d2de509d71e705848c9bcb3d312f0f06af640be88137e0996c9f7ed1864a0"
+    }
+  },
+  "targeted_tests_passed": 14,
+  "targeted_junit": "build/qa-v74-win-properties/focused.xml",
+  "runs": {
+    "en-100-same-timestamp": {
+      "package_commit": "1c12225",
+      "zip_sha256": "776b8aec1cd959b1208e6743eb062e40dd7ace0dda1cf6d74b6eb7c4c1de3d20",
+      "helper_sha256": "09676b65c7acbf8ab674e53a13eabc090e31c4f5a0cb036b5c2fc2e3736f6cef",
+      "exe_sha256": "2afcfe3f70685c60aeb020361eda1299cd7b0ffcfd7f494aba10c313d566ca42",
+      "case": "REG-PROP-01",
+      "original_exe_via_win32_uia": true,
+      "ui_controls": [
+        "Complete: 17 B (17 Bytes)\nThe size is for the current path. This mount does not report a stable folder ID.",
+        "Complete: 17 B (17 Bytes)\nThe size is for the current path. This mount does not report a stable folder ID.",
+        "Complete: 71 B (71 Bytes)\nThe size is for the current path. This mount does not report a stable folder ID.",
+        "Complete: 71 B (71 Bytes)\nThe size is for the current path. This mount does not report a stable folder ID."
+      ],
+      "win32_stat": {
+        "before": {
+          "volume": 2534408616,
+          "file_index": 7,
+          "creation_ns": 1796986800000000000,
+          "modified_ns": 1796986800000000000
+        },
+        "unchanged_after_cache_expiry": {
+          "volume": 2534408616,
+          "file_index": 12,
+          "creation_ns": 1796986800000000000,
+          "modified_ns": 1796986800000000000
+        },
+        "replacement": {
+          "volume": 2534408616,
+          "file_index": 18,
+          "creation_ns": 1796986800000000000,
+          "modified_ns": 1796986800000000000
+        }
+      },
+      "helper_folder_identity": {
+        "original": [
+          2534408616,
+          1796986800000000000
+        ],
+        "replacement": [
+          2534408616,
+          1796986800000000000
+        ]
+      },
+      "independent_http_sha256": {
+        "Archived/a.txt": "c752f777fbc22579a2f7d77a5b84d9ffa5fbc32716a6cb02c4a447a34cfb31a9",
+        "Fixture/b.txt": "3e9667f06738818fb4b571d35a9ea30722c0e524e67fbe7370d922069217d620",
+        "control.txt": "3742b11e4cb6940022b9e24e56e73d6ac057a14925bfb1248aa294378e639a80"
+      },
+      "status": "path-size limitation displayed",
+      "pictures": [
+        {
+          "name": "original-dialog.png",
+          "sha256": "bb529f5888e3eca221cbd63bf066b5e4482e34e70fe7fd76ab68a2d74c4dd6bd",
+          "width": 696,
+          "height": 759,
+          "local_path": "build/qa-v74-win-properties/8ea55bd98a/original-dialog.png"
+        },
+        {
+          "name": "reopened-dialog.png",
+          "sha256": "b39cbce6bb5bd30a48d304f90f378ee658e3f57605921de57cbd618341001f24",
+          "width": 696,
+          "height": 759,
+          "local_path": "build/qa-v74-win-properties/8ea55bd98a/reopened-dialog.png"
+        }
+      ],
+      "language": "en",
+      "dark": false,
+      "dpi_for_window": 96,
+      "qt_scale": "1",
+      "test_desktop_switched": false,
+      "owned_mount_process_closed": true,
+      "owned_exe_closed": true
+    },
+    "de-150-same-timestamp": {
+      "package_commit": "1c12225",
+      "zip_sha256": "776b8aec1cd959b1208e6743eb062e40dd7ace0dda1cf6d74b6eb7c4c1de3d20",
+      "helper_sha256": "09676b65c7acbf8ab674e53a13eabc090e31c4f5a0cb036b5c2fc2e3736f6cef",
+      "exe_sha256": "2afcfe3f70685c60aeb020361eda1299cd7b0ffcfd7f494aba10c313d566ca42",
+      "case": "REG-PROP-01",
+      "original_exe_via_win32_uia": true,
+      "ui_controls": [
+        "Vollständig: 17 B (17 Bytes)\nDie Größe gilt für den aktuellen Pfad. Diese Einbindung meldet keine eindeutige Ordnerkennung.",
+        "Vollständig: 17 B (17 Bytes)\nDie Größe gilt für den aktuellen Pfad. Diese Einbindung meldet keine eindeutige Ordnerkennung.",
+        "Vollständig: 71 B (71 Bytes)\nDie Größe gilt für den aktuellen Pfad. Diese Einbindung meldet keine eindeutige Ordnerkennung.",
+        "Vollständig: 71 B (71 Bytes)\nDie Größe gilt für den aktuellen Pfad. Diese Einbindung meldet keine eindeutige Ordnerkennung."
+      ],
+      "win32_stat": {
+        "before": {
+          "volume": 2888355198,
+          "file_index": 5,
+          "creation_ns": 1796986800000000000,
+          "modified_ns": 1796986800000000000
+        },
+        "unchanged_after_cache_expiry": {
+          "volume": 2888355198,
+          "file_index": 10,
+          "creation_ns": 1796986800000000000,
+          "modified_ns": 1796986800000000000
+        },
+        "replacement": {
+          "volume": 2888355198,
+          "file_index": 16,
+          "creation_ns": 1796986800000000000,
+          "modified_ns": 1796986800000000000
+        }
+      },
+      "helper_folder_identity": {
+        "original": [
+          2888355198,
+          1796986800000000000
+        ],
+        "replacement": [
+          2888355198,
+          1796986800000000000
+        ]
+      },
+      "independent_http_sha256": {
+        "Archived/a.txt": "c752f777fbc22579a2f7d77a5b84d9ffa5fbc32716a6cb02c4a447a34cfb31a9",
+        "Fixture/b.txt": "3e9667f06738818fb4b571d35a9ea30722c0e524e67fbe7370d922069217d620",
+        "control.txt": "3742b11e4cb6940022b9e24e56e73d6ac057a14925bfb1248aa294378e639a80"
+      },
+      "status": "path-size limitation displayed",
+      "pictures": [
+        {
+          "name": "original-dialog.png",
+          "sha256": "aaab4d3ad75a64c1f8fd89be088139be1a3f2563f609c150e173c37e2827186a",
+          "width": 1036,
+          "height": 1119,
+          "local_path": "build/qa-v74-win-properties/b11641a159/original-dialog.png"
+        },
+        {
+          "name": "reopened-dialog.png",
+          "sha256": "5ba4d5ee3ce030dc790099db979c59be8084e5849bc1fb6ec97778af747eac64",
+          "width": 1036,
+          "height": 1119,
+          "local_path": "build/qa-v74-win-properties/b11641a159/reopened-dialog.png"
+        }
+      ],
+      "language": "de",
+      "dark": true,
+      "dpi_for_window": 96,
+      "qt_scale": "1.5",
+      "test_desktop_switched": false,
+      "owned_mount_process_closed": true,
+      "owned_exe_closed": true
+    },
+    "de-150-distinct-timestamp": {
+      "package_commit": "1c12225",
+      "zip_sha256": "776b8aec1cd959b1208e6743eb062e40dd7ace0dda1cf6d74b6eb7c4c1de3d20",
+      "helper_sha256": "09676b65c7acbf8ab674e53a13eabc090e31c4f5a0cb036b5c2fc2e3736f6cef",
+      "exe_sha256": "2afcfe3f70685c60aeb020361eda1299cd7b0ffcfd7f494aba10c313d566ca42",
+      "case": "REG-PROP-01",
+      "original_exe_via_win32_uia": true,
+      "ui_controls": [
+        "Vollständig: 17 B (17 Bytes)\nDie Größe gilt für den aktuellen Pfad. Diese Einbindung meldet keine eindeutige Ordnerkennung.",
+        "Vollständig: 17 B (17 Bytes)\nDie Größe gilt für den aktuellen Pfad. Diese Einbindung meldet keine eindeutige Ordnerkennung.",
+        "Der Ordner wurde ausgetauscht. Eigenschaften erneut öffnen.",
+        "Vollständig: 71 B (71 Bytes)\nDie Größe gilt für den aktuellen Pfad. Diese Einbindung meldet keine eindeutige Ordnerkennung."
+      ],
+      "win32_stat": {
+        "before": {
+          "volume": 3257783323,
+          "file_index": 7,
+          "creation_ns": 1796986800000000000,
+          "modified_ns": 1796986800000000000
+        },
+        "unchanged_after_cache_expiry": {
+          "volume": 3257783323,
+          "file_index": 12,
+          "creation_ns": 1796986800000000000,
+          "modified_ns": 1796986800000000000
+        },
+        "replacement": {
+          "volume": 3257783323,
+          "file_index": 18,
+          "creation_ns": 1797073200000000000,
+          "modified_ns": 1797073200000000000
+        }
+      },
+      "helper_folder_identity": {
+        "original": [
+          3257783323,
+          1796986800000000000
+        ],
+        "replacement": [
+          3257783323,
+          1797073200000000000
+        ]
+      },
+      "independent_http_sha256": {
+        "Archived/a.txt": "c752f777fbc22579a2f7d77a5b84d9ffa5fbc32716a6cb02c4a447a34cfb31a9",
+        "Fixture/b.txt": "3e9667f06738818fb4b571d35a9ea30722c0e524e67fbe7370d922069217d620",
+        "control.txt": "3742b11e4cb6940022b9e24e56e73d6ac057a14925bfb1248aa294378e639a80"
+      },
+      "status": "detectable replacement rejected",
+      "pictures": [
+        {
+          "name": "original-dialog.png",
+          "sha256": "54ac61ab2e6ae2f24720590605130a032ae1399ad3f2307c4405630b2f8ee15a",
+          "width": 1036,
+          "height": 1119,
+          "local_path": "build/qa-v74-win-properties/cacde7ae1f/original-dialog.png"
+        },
+        {
+          "name": "reopened-dialog.png",
+          "sha256": "aa2464cab7d406a5c0a199e7e8b5a3068d118c099e4def9f8f1d6f566f8b9c7b",
+          "width": 1036,
+          "height": 1119,
+          "local_path": "build/qa-v74-win-properties/cacde7ae1f/reopened-dialog.png"
+        }
+      ],
+      "language": "de",
+      "dark": true,
+      "dpi_for_window": 96,
+      "qt_scale": "1.5",
+      "test_desktop_switched": false,
+      "owned_mount_process_closed": true,
+      "owned_exe_closed": true
+    }
+  }
+}

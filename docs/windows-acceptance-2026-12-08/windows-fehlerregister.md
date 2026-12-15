@@ -316,7 +316,7 @@ Das Pfad-basierte Volume-Ergebnis des schreibgeschützten WinFsp-WebDAV-Ordners 
 
 ### Ordneraustausch innerhalb desselben WinFsp-Volumes
 
-REG-PROP-01 zeigte in v55 die 71 Byte eines Ersatzordners im ursprünglich für 17 Byte geöffneten Dialog. Commit da42ddb ergänzt den gemeldeten Erstellungszeitpunkt zur Volume-Kennung. v56 erkennt den Austausch bei unterschiedlichem Zeitstempel und berechnet nach erneutem Öffnen die 71 Byte. Der unveränderte Ordner bleibt nach Ablauf des WinFsp-Caches berechenbar. Bei der Gegenprobe mit gleichem Zeitstempel blieb der Austausch unerkannt. [Testbeleg und Paketprüfung](../evidence/windows-goal-local/reg-prop-01-winfsp-folder-replacement-da42ddb.json)
+REG-PROP-01 zeigte in v55 die 71 Byte eines Ersatzordners im ursprünglich für 17 Byte geöffneten Dialog. Commit da42ddb ergänzt den gemeldeten Erstellungszeitpunkt zur Volume-Kennung. v56 erkennt den Austausch bei unterschiedlichem Zeitstempel und berechnet nach erneutem Öffnen die 71 Byte. Der unveränderte Ordner bleibt nach Ablauf des WinFsp-Caches berechenbar. Bei der Gegenprobe mit gleichem Zeitstempel blieb der Austausch unerkannt. v74 weist in diesem Fall darauf hin, dass die ausgewiesene Grösse für den aktuellen Pfad gilt und die Einbindung keine eindeutige Ordnerkennung meldet. [Nachtest in der entpackten EXE](../evidence/windows-goal-local/reg-prop-01-windows-v74-mounted-folder-id-1c12225.json) [Testbeleg und Paketprüfung](../evidence/windows-goal-local/reg-prop-01-winfsp-folder-replacement-da42ddb.json)
 
 
 ### WIN-20261215-20 · Kurze Windows-Lesesperre stoppt das Speichern der Historie
