@@ -1825,6 +1825,10 @@ def test_windows_short_work_area_keeps_docked_history_and_transfers_reachable(
         window.transfers.status_filter.mapTo(workspace.viewport(), window.transfers.status_filter.rect().center()))
     QTest.mouseClick(window.transfers.parallel.button(4), Qt.LeftButton)
     assert window.transfers.parallel.checkedId() == 4
+    window.dark = True
+    window.apply_theme()
+    app.processEvents()
+    assert workspace.viewport().grab().toImage().pixelColor(2, 2).name() == '#171e2d'
     assert source.read_bytes() == (right / source.name).read_bytes()
 
 

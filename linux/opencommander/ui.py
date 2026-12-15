@@ -1555,6 +1555,7 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(10, 8, 10, 6)
         layout.setSpacing(5)
         if os.name == 'nt':
+            self.workspace.setObjectName('commanderWorkspace')
             workspace_scroll = QScrollArea()
             workspace_scroll.setWidgetResizable(True)
             workspace_scroll.setWidget(self.workspace)
@@ -4314,7 +4315,7 @@ class MainWindow(QMainWindow):
             '''
         self.setStyleSheet(f'''
             QMainWindow, QDialog, QWidget#places, QWidget#onlineBody, QScrollArea {{ background: {bg}; border: none; }}
-            QWidget#scrollableDialogContent {{ background: {bg}; }}
+            QWidget#scrollableDialogContent, QWidget#commanderWorkspace {{ background: {bg}; }}
             QWidget {{ color: {fg}; font-family: "DejaVu Sans"; font-size: 12px; }}
             QFrame#commanderHeader, QFrame#locationsStrip {{ background: {panel}; border: 1px solid {border}; border-radius: 8px; }}
             QTabBar#paneTabs::tab {{ background: {inset}; color: {fg}; border: 1px solid {border};
