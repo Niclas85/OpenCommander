@@ -2253,11 +2253,19 @@ def discard(engine, identifier, *, cancel=None):
             job.setdefault('discard_pending', 'cloud-staging')
             engine.transfers.save(job)
         return _discard(engine, job, cancel=cancel)
+    except SmbDestinationMissing:
+        job.setdefault('discard_pending', 'mount')
+        job.pop('waiting_for_smb_destination', None)
+        message = ('Ziellaufwerk zum Entfernen des Zwischenstands verbinden / '
+                   'Reconnect destination to discard partial copy')
+        job.update(status='blocked', error=message)
+        engine.transfers.save(job)
+        raise SafetyError(message) from None
     except Exception as error:
         if cloud_staging and isinstance(error, CloudError) and error.retryable:
             # An unavailable provider is different from a proven replacement folder.
             job.setdefault('discard_pending', 'cloud-staging')
-        if not pause_for_missing_smb_destination(job, error):
+        if has_pending_discard(job) or not pause_for_missing_smb_destination(job, error):
             job.pop('waiting_for_smb_destination', None)
             job.update(status='blocked', error=str(error))
         engine.transfers.save(job)

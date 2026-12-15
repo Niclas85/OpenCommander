@@ -42,6 +42,44 @@ def test_interrupted_smb_copy_only_pauses_for_the_missing_original_mapping(monke
         assert job['status'] == 'running' and 'waiting_for_smb_destination' not in job
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows mapped SMB destinations')
+def test_cancel_waiting_smb_replacement_keeps_cleanup_pending_until_reconnect(fixture, monkeypatch):
+    from opencommander import resumable_copy
+
+    engine, source, target = fixture
+    file = source / 'replace.bin'
+    file.write_bytes(b'new bytes')
+    original = target / file.name
+    original.write_bytes(b'original bytes')
+    job = engine.transfers.create([file], target, 'replace', guards_for([file, target]))
+    recorded = next(guard for guard in job['guards'] if guard['path'] == str(target))
+    mount = {'root': 'Y:\\', 'filesystem': 'smb', 'device': 'original-share'}
+    recorded['mount'] = mount
+    stage = target / ('.OpenCommanderTransfer-' + job['id'])
+    stage.mkdir()
+    (stage / 'payload').write_bytes(file.read_bytes())
+    job.update(roots=[dict(source=str(file), target=str(original), staging=str(stage), status='copying')],
+               status='paused', manual_pause=True, waiting_for_smb_destination=True)
+    engine.transfers.save(job)
+    monkeypatch.setattr(resumable_copy, 'mount_identity', lambda _: None)
+
+    with pytest.raises(SafetyError, match='Reconnect destination to discard partial copy'):
+        discard(engine, job['id'])
+    reopened = FileEngine(engine.state_dir)
+    saved = reopened.transfers.get(job['id'])
+    assert saved['status'] == 'blocked' and saved['discard_pending'] == 'mount'
+    assert not saved.get('waiting_for_smb_destination')
+    assert (stage / 'payload').read_bytes() == b'new bytes'
+    assert original.read_bytes() == b'original bytes'
+
+    monkeypatch.setattr(resumable_copy, 'mount_identity', lambda _: mount)
+    discard(reopened, job['id'])
+    assert reopened.transfers.get(job['id']) is None
+    assert not stage.exists()
+    assert not reopened.history
+    assert file.read_bytes() == b'new bytes' and original.read_bytes() == b'original bytes'
+
+
 @pytest.mark.skipif(os.name != 'nt', reason='Windows SMB file identities')
 @pytest.mark.parametrize('change', ['unchanged', 'replacement-file', 'different-share'])
 def test_waiting_smb_trash_is_restored_and_claimed_once(fixture, monkeypatch, change):
