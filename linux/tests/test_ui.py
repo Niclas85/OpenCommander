@@ -735,6 +735,39 @@ def test_connections_open_mount_and_busy_eject(window_without_integration_scan, 
     dialog.close()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows drive presentation')
+def test_windows_connections_refresh_preserves_action_status(window, app, monkeypatch):
+    from opencommander import integrations
+    from opencommander.connections_ui import ConnectionsDialog
+
+    rows = [dict(id=kind, path=path, name=kind, kind=kind, mounted=True, eject=False, unmount=False)
+            for kind, path in [('Drive', 'X:/'), ('DVD', 'Y:/'), ('Network', 'Z:/')]]
+    monkeypatch.setattr(integrations, 'invoke', lambda *args: rows)
+    window.change_language('de')
+    dialog = ConnectionsDialog(window)
+    dialog.timer.stop()
+    wait(app, lambda: not dialog.pending)
+    try:
+        assert '[Laufwerk]' in dialog.items.item(0).text()
+        assert '[Netzwerk · Verbunden]' in dialog.items.item(2).text()
+        icons = [dialog.items.item(index).icon().pixmap(24, 24).toImage() for index in range(3)]
+        assert all(not icon.isNull() for icon in icons)
+        assert icons[0] != icons[1] and icons[0] != icons[2]
+        assert 'nas/Share' in dialog.address.placeholderText()
+        dialog.items.setCurrentRow(1)
+        dialog.status.setText('Ein offener Auftrag verwendet diesen Datenträger.')
+        dialog.timer.timeout.emit()
+        assert not dialog.progress.isVisible()
+        wait(app, lambda: not dialog.pending)
+        assert dialog.selected()['id'] == 'DVD'
+        assert dialog.status.text() == 'Ein offener Auftrag verwendet diesen Datenträger.'
+        dialog.refresh()
+        wait(app, lambda: not dialog.pending)
+        assert not dialog.status.text()
+    finally:
+        dialog.close()
+
+
 def test_connections_disconnect_failure_clears_busy(window, app, monkeypatch, tmp_path):
     from opencommander import integrations
     from opencommander.connections_ui import ConnectionsDialog

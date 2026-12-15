@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt, QMimeData, QSize, QTimer
 from PySide6.QtGui import QDrag, QIcon, QPainter, QColor, QPen
-from PySide6.QtWidgets import QApplication, QPushButton
+from PySide6.QtWidgets import QApplication, QPushButton, QStyle
 
 
 PLACE_MIME = 'application/x-opencommander-place'
@@ -31,6 +31,12 @@ def provider_icon(kind):
         return QIcon()
     path = Path(__file__).parent / 'assets' / 'providers' / (str(kind) + '.svg')
     return QIcon(str(path)) if path.is_file() else QIcon()
+
+
+
+def drive_icon(style, kind):
+    icon = {'DVD': QStyle.SP_DriveCDIcon, 'Network': QStyle.SP_DriveNetIcon}.get(kind, QStyle.SP_DriveHDIcon)
+    return style.standardIcon(icon)
 
 
 def local_provider_kind(path):

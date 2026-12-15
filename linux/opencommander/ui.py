@@ -1131,7 +1131,7 @@ class Pane(QFrame):
                                   f'{shown} of {total} entries · Filter active') if shown else
                                  ('Keine Treffer für diesen Filter.' if de else 'No matches for this filter.'))
         self.selected_label.setText(f'{len(selected)} {self.main.tr_key("selected")}  ·  '
-            f'{self.proxy.rowCount()} {self.main.tr_key("items")}')
+            f'{shown} {self.main.tr_key("item" if shown == 1 else "items")}')
         if self.main.active is self:
             self.main.update_context_actions()
 
@@ -3621,7 +3621,7 @@ class MainWindow(QMainWindow):
             if remote_location(path):
                 register(path)
         locations += online_mounts
-        from .places_ui import external_place_name, local_provider_kind
+        from .places_ui import drive_icon, external_place_name, local_provider_kind
         locations += [(external_place_name(row, self.language), Path(row['mount_root']))
                       for row in self.external_cloud_profiles]
         trash = PlaceButton(self, 'Papierkorb' if self.language == 'de' else 'Trash', 'trash')
@@ -3655,6 +3655,8 @@ class MainWindow(QMainWindow):
                 button.setIcon(provider_icon(icon_profile.get('kind')))
             elif sync_kind:
                 button.setIcon(provider_icon(sync_kind))
+            elif os.name == 'nt' and device:
+                button.setIcon(drive_icon(self.style(), device['kind']))
             else:
                 standard = QStyle.SP_DriveHDIcon if device else QStyle.SP_DirHomeIcon if path == Path.home() else QStyle.SP_DirIcon
                 button.setIcon(self.style().standardIcon(standard))
@@ -3670,7 +3672,8 @@ class MainWindow(QMainWindow):
             if device.get('mounted') or device.get('path'):
                 continue
             button = PlaceButton(self, device['name'], 'device:' + device['id'])
-            button.setIcon(self.style().standardIcon(QStyle.SP_DriveHDIcon))
+            button.setIcon(drive_icon(self.style(), device['kind']) if os.name == 'nt' else
+                           self.style().standardIcon(QStyle.SP_DriveHDIcon))
             button.setObjectName('unmountedDevice')
             button.setToolTip('Datenträger einbinden und öffnen' if self.language == 'de' else 'Mount and open drive')
             button.clicked.connect(lambda checked=False, device=dict(device): self.open_device(device))

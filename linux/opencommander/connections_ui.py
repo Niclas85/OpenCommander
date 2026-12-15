@@ -7,7 +7,7 @@ from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QListWidget,
                               QGroupBox, QVBoxLayout)
 from . import integrations
 from .controls import scrollable_dialog_layout
-from .places_ui import provider_icon
+from .places_ui import drive_icon, provider_icon
 from .provider_mounts import mount_namespace_path
 
 
@@ -34,7 +34,7 @@ class ConnectionsDialog(QDialog):
         layout.addLayout(row)
         self.address = QLineEdit()
         self.address.setPlaceholderText(
-            '192.168.0.22  /  192.168.0.22/Public  /  smb://nas/Share' if os.name == 'nt' else
+            '192.0.2.10  /  nas/Share  /  smb://nas/Share' if os.name == 'nt' else
             'smb://server/freigabe   •   sftp://server   •   davs://server/pfad')
         layout.addWidget(self.address)
         connect = QPushButton(self.t('Netzlaufwerk verbinden', 'Connect network location'))
@@ -88,49 +88,57 @@ class ConnectionsDialog(QDialog):
         self.progress.hide()
         layout.addWidget(self.progress)
         self.timer = QTimer(self)
-        self.timer.timeout.connect(self.refresh)
+        self.timer.timeout.connect(lambda: self.refresh(quiet=os.name == 'nt'))
         self.timer.start(5000)
         self.refresh()
 
     def t(self, de, en):
         return de if self.main.language == 'de' else en
 
-    def work(self, callback, after=None):
+    def work(self, callback, after=None, *, quiet=False):
         if self.pending:
             return
         from .ui import Task
         self.pending = True
-        self.progress.show()
-        self.status.setText(self.t('Bitte warten …', 'Please wait …'))
+        if not quiet:
+            self.progress.show()
+            self.status.setText(self.t('Bitte warten …', 'Please wait …'))
         task = Task(callback)
         self.main.tasks.add(task)
         def done(value, error):
             self.main.tasks.discard(task)
             self.pending = False
-            self.progress.hide()
-            self.status.setText(str(error) if error else '')
+            if not quiet:
+                self.progress.hide()
+                self.status.setText(str(error) if error else '')
             if not error and after:
                 after(value)
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.main.pool.start(task)
 
-    def refresh(self):
+    def refresh(self, *, quiet=False):
         if self.icloud_setup_button is not None:
             configured = any(item['kind'] == 'iclouddrive' for item in self.main.online_profiles)
             action = (self.t('Weiteres Konto verbinden', 'Connect another account') if configured else
                       self.t('Momentan nicht verbunden · Verbinden', 'Not connected · Connect'))
             self.icloud_setup_button.setText('iCloud Drive online · ' + action)
-        self.work(integrations.invoke, self.populate)
+        self.work(integrations.invoke, self.populate, quiet=quiet)
 
     def populate(self, locations):
         previous = self.selected()
         self.items.clear()
         for location in locations:
             suffix = location['path'] or self.t('nicht eingebunden', 'not mounted')
-            label = location['kind']
-            if os.name == 'nt' and label == 'Network':
-                label = self.t('Netzwerk · Verbunden', 'Network · Connected')
+            kind = location['kind']
+            label = kind
+            if os.name == 'nt':
+                if kind == 'Network':
+                    label = self.t('Netzwerk · Verbunden', 'Network · Connected')
+                elif kind == 'Drive':
+                    label = self.t('Laufwerk', 'Drive')
             item = QListWidgetItem(f"{location['name']}   [{label}]\n{suffix}")
+            if os.name == 'nt':
+                item.setIcon(drive_icon(self.style(), kind))
             item.setData(Qt.UserRole, location)
             self.items.addItem(item)
             if previous and previous['id'] == location['id']:
