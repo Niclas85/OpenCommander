@@ -1,0 +1,51 @@
+{
+  "package_build": "Windows v91 x64",
+  "package_product_commit": "c3e6a7ef3024a805498bcd369864cc27f003e74e",
+  "archive_sha256": "4fed07a676427377a4c68007fefbd429093b2a4d36d4744153de9eba07bc73c1",
+  "test_source_commit": "ff093f0e68405a24dffd23cbe2263cf41d3d2943",
+  "test_source_archive_sha256": "fa83566f0217bfca85369acaaef85fdce3f41938a86b25962b202459f2a77b8b",
+  "packaged_rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+  "rclone_upgrade_fixture_sha256": "033eee51c9ad47c2de2624b6674d355274bcd6cf0027a5f85db4437ba24ae81c",
+  "offscreen_full": {
+    "junit": "build/qa-v91-onedrive-cold-mount/windows-full-20261216-001724/windows-full.xml",
+    "sha256": "035c9c6844754012dfeeb4bc437278eb132248509acd656cc429619a4265b470",
+    "seconds": 1427.146,
+    "tests": 1355,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 13,
+    "passed": 1340
+  },
+  "native_geometry_followup": {
+    "junit": "build/qa-v91-onedrive-cold-mount/6669119a46/native-window-frames.xml",
+    "sha256": "50cba041e758eb17a6266698869b2cf3d9d0e447665deaa1209b9376b4fad108",
+    "seconds": 22.631,
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 6
+  },
+  "status_after_native_geometry": {
+    "passed": 1346,
+    "failed_in_full_run": 2,
+    "skipped": 7
+  },
+  "full_log_sha256": "8b91a70a835ca2d0de48a442c554743724d457b358396a9d8adaddae972a49dd",
+  "full_skip_reasons": {
+    "Linux GVFS mountinfo fixture": 1,
+    "Windows Developer Mode or symlink privilege required": 5,
+    "Linux Secret Service subprocess; Windows uses Credential Manager": 1,
+    "Requires Qt with native Windows window frames": 6
+  },
+  "observed_drag_failures": {
+    "copy": "The test selected and highlighted a destination folder. After release the transfer journal and files confirmed that the app had copied into the parent. The two copies match by SHA-256.",
+    "copy_sha256": "819dbcfd81b6e08ed7c14feedbe11001e3a3483ef13b3f0c918946594ed9dd65",
+    "move": "The drag preview was visible but the target marker was absent. No move was recorded.",
+    "failing_test_ids": [
+      "test_mouse_gesture_starts_drag_and_transfers[folder-False]",
+      "test_mouse_gesture_starts_drag_and_transfers[folder-True]"
+    ]
+  },
+  "note": "A passing ordinary copy and move in the subsequent packaged v92 app did not invalidate the original failure; the target-change case required a separate guard and regression."
+}
