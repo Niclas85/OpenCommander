@@ -675,6 +675,7 @@ class Pane(QFrame):
             self.tab_bar.setExpanding(False)
             self.tab_bar.setUsesScrollButtons(True)
             self.tab_bar.setDocumentMode(True)
+            self.tab_bar.setDrawBase(False)
             tabs_row.addWidget(self.tab_bar, 1)
             self.add_tab_button = QPushButton('+')
             self.add_tab_button.setFixedWidth(28)
@@ -1747,6 +1748,9 @@ class MainWindow(QMainWindow):
         self.integration_timer.start(5000)
         QTimer.singleShot(0, self.scan_integrations)
         split = QSplitter(Qt.Horizontal)
+        if os.name == 'nt':
+            split.setObjectName('commanderPanes')
+            split.setHandleWidth(8)
         downloads = Path(QStandardPaths.writableLocation(QStandardPaths.DownloadLocation))
         from .platform_support import root_directory
         local_defaults = (root_directory(), downloads or Path.home())
@@ -4335,9 +4339,11 @@ class MainWindow(QMainWindow):
             ('#88baff', '#79dcb9', '#cfadff', '#f1c36d', '#ff919c') if self.dark else
             ('#185bb5', '#147454', '#753bb0', '#885400', '#b42338'))
         check_icon = (Path(__file__).parent / 'assets/check.svg').as_posix()
-        history_style = ''
+        windows_style = ''
         if os.name == 'nt':
-            history_style = f'''
+            windows_style = f'''
+                QFrame#pane QScrollBar::add-line:vertical, QFrame#pane QScrollBar::sub-line:vertical {{ height: 0; }}
+                QFrame#pane QScrollBar::add-page:vertical, QFrame#pane QScrollBar::sub-page:vertical {{ background: transparent; }}
                 QDockWidget#HistoryDock::title {{
                     background: {panel};
                     color: {fg};
@@ -4357,6 +4363,7 @@ class MainWindow(QMainWindow):
         self.setStyleSheet(f'''
             QMainWindow, QDialog, QWidget#places, QWidget#onlineBody, QScrollArea {{ background: {bg}; border: none; }}
             QWidget#scrollableDialogContent, QWidget#commanderWorkspace {{ background: {bg}; }}
+            QSplitter#commanderPanes {{ background: {bg}; }}
             QWidget {{ color: {fg}; font-family: "DejaVu Sans"; font-size: 12px; }}
             QFrame#commanderHeader, QFrame#locationsStrip {{ background: {panel}; border: 1px solid {border}; border-radius: 8px; }}
             QTabBar#paneTabs::tab {{ background: {inset}; color: {fg}; border: 1px solid {border};
@@ -4423,7 +4430,7 @@ class MainWindow(QMainWindow):
             QPushButton:focus, QToolButton:focus, QLineEdit:focus, QComboBox:focus, QSpinBox:focus {{ border-color: {blue}; }}
             QCheckBox::indicator:focus {{ border-color: {blue}; }}
             QTreeView:focus, QTableView:focus, QListWidget:focus, QTextEdit:focus, QPlainTextEdit:focus {{ border: 1px solid {blue}; }}
-            {history_style}
+            {windows_style}
         ''')
 
     def closeEvent(self, event):
