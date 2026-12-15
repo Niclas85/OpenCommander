@@ -242,3 +242,7 @@ Im Windows-Paket v37 belegte die Miniatur der ersten SMB-Zeile nach dem Scrollen
 ### WIN-20261215-03 · Namensfilter brach ausgeblendete SMB-Miniatur nicht ab
 
 Der Windows-Regressionstest schlug in v38 für den Namensfilter fehl. Der parallel ausgeführte Scrollfall bestand. Commit 7c4e28e löst die Sichtbarkeitsprüfung auch nach dem Anwenden des Filters aus. Auf der SMB-Testfreigabe bestätigte v39 die beiden Filtervarianten sowie die korrekte Miniatur nach dem beendeten alten Auftrag. [Prüfbeleg](../evidence/windows-goal-local/reg-thumb-02-windows-smb-name-filter-v39-7c4e28e.json)
+
+### WIN-20261215-04 · Rückgängig verliert den Eintrag bei fehlender SMB-Quelle
+
+In v39 konnte die App eine unterbrochene Rücknahme abschliessen, obwohl das ursprünglich wiederhergestellte SMB-Quellverzeichnis inzwischen fehlte. Beim fehlenden SMB-Ziel erschien WinError 3. 3a0cfd8 und a469bee erhalten den offenen Eintrag und benennen die betroffene Seite. In beiden Richtungen bestätigte v40 die fehlenden und ausgetauschten Verzeichnisse, die Wiederaufnahme am Originalpfad und beide Datei-SHA-256. [Prüfbeleg](../evidence/windows-goal-local/reg-fs-05-windows-smb-move-undo-recovery-v40-a469bee.json)

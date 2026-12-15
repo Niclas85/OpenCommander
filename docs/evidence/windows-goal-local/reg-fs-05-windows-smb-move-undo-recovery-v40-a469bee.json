@@ -1,0 +1,122 @@
+{
+  "case": "REG-FS-05 / REC-08 / REC-09 / TRASH-07",
+  "issue": "WIN-20261215-04",
+  "result": "Partial. Fixed and verified for changed SMB directories. The original volume remount with changed temporary device identity remains open.",
+  "code_commits": [
+    "3a0cfd8",
+    "a469bee"
+  ],
+  "baseline": {
+    "commit": "7c4e28e",
+    "source_history_consumed_before_original_directory_returned": true,
+    "missing_target_v39_winerror": 3,
+    "remote_test_directory": "\\\\192.168.0.22\\Test\\OpenCommander-QA-REG-FS-05-1ae19f86644547f1af7379558372934a"
+  },
+  "updated": {
+    "case": "REG-FS-05",
+    "commit": "a469bee",
+    "package": "Windows 0.3.25rc13 x64 v40",
+    "exe_sha256": "c115a4d5bc5ab27b528492c63009a93e4b86b7148e46a61e36a361b2afad0025",
+    "zip_sha256": "abfc615677cb9990a9a72fd340ba5316f5c21bbbc7b14b53cb89a7ecf15adb78",
+    "scope": "Native Windows NTFS and dedicated real SMB share. Frozen transfer and history modules from the package. Injected normal cancellation after restoring the source before the earlier target is restored. A controlled QA directory was moved aside and restored. This does not simulate a changing hardware volume serial.",
+    "cases": {
+      "target": {
+        "operation_id": "54988f0d338c4efe9c17f9f3675db3dd",
+        "interrupted_after_source_restore": true,
+        "phases": {
+          "missing_original_directory": {
+            "stopped": true,
+            "type": "UndoConflict",
+            "winerror": null,
+            "message": "Rückgängig gestoppt: Ursprüngliches Ziel nicht verfügbar. / Undo stopped: the original destination location is unavailable.\n<QA SMB>\\target\\QA expected é.txt",
+            "history_error": {
+              "de": "Rückgängig gestoppt. Das ursprüngliche Ziel ist nicht verfügbar.",
+              "en": "Undo stopped. The original destination location is unavailable."
+            },
+            "history_preserved": true,
+            "path_remained_absent": true
+          },
+          "foreign_directory": {
+            "stopped": true,
+            "type": "UndoConflict",
+            "winerror": null,
+            "message": "Rückgängig gestoppt: Ursprüngliches Ziel nicht verfügbar. / Undo stopped: the original destination location is unavailable.\n<QA SMB>\\target\\QA expected é.txt",
+            "history_error": {
+              "de": "Rückgängig gestoppt. Das ursprüngliche Ziel ist nicht verfügbar.",
+              "en": "Undo stopped. The original destination location is unavailable."
+            },
+            "history_preserved": true,
+            "unchanged": true
+          },
+          "original_returned": {
+            "stopped": false
+          }
+        },
+        "original_directory_id_stable": true,
+        "final_sha256": {
+          "source": "edcb860ad096302da44265ecbfe4d0bd90cd2e180ccf30aff5f507c8889e8958",
+          "target": "e08d231161d5a84a432f2fc066decb669aff16fa86cdfbb7a4fe293be474f4ef"
+        },
+        "controls_unchanged": true,
+        "blocked_history_exe_capture_sha256": "5a4bc374cf4ced8ac724920d13987338509e91e9993d95898209bd964fc5fc6b",
+        "blocked_history_exe_capture": "build/qa-fs05-guard-v40/smb/target-blocked.png"
+      },
+      "source": {
+        "operation_id": "fb78169febb447808670496165da2a49",
+        "interrupted_after_source_restore": true,
+        "phases": {
+          "missing_original_directory": {
+            "stopped": true,
+            "type": "UndoConflict",
+            "winerror": null,
+            "message": "Rückgängig gestoppt: Ursprüngliche Quelle nicht verfügbar. / Undo stopped: the original source location is unavailable.\n<QA SMB>\\source\\QA expected é.txt",
+            "history_error": {
+              "de": "Rückgängig gestoppt. Die ursprüngliche Quelle ist nicht verfügbar.",
+              "en": "Undo stopped. The original source location is unavailable."
+            },
+            "history_preserved": true,
+            "path_remained_absent": true
+          },
+          "foreign_directory": {
+            "stopped": true,
+            "type": "UndoConflict",
+            "winerror": null,
+            "message": "Rückgängig gestoppt: Ursprüngliche Quelle nicht verfügbar. / Undo stopped: the original source location is unavailable.\n<QA SMB>\\source\\QA expected é.txt",
+            "history_error": {
+              "de": "Rückgängig gestoppt. Die ursprüngliche Quelle ist nicht verfügbar.",
+              "en": "Undo stopped. The original source location is unavailable."
+            },
+            "history_preserved": true,
+            "unchanged": true
+          },
+          "original_returned": {
+            "stopped": false
+          }
+        },
+        "original_directory_id_stable": true,
+        "final_sha256": {
+          "source": "edcb860ad096302da44265ecbfe4d0bd90cd2e180ccf30aff5f507c8889e8958",
+          "target": "e08d231161d5a84a432f2fc066decb669aff16fa86cdfbb7a4fe293be474f4ef"
+        },
+        "controls_unchanged": true,
+        "blocked_history_exe_capture_sha256": "6910e4394f8e5c6161bceb7c4437d18f790b185766d03b8805fff60878dcd9fd",
+        "blocked_history_exe_capture": "build/qa-fs05-guard-v40/smb/source-blocked.png"
+      }
+    },
+    "remote_test_directory": "\\\\192.168.0.22\\Test\\OpenCommander-QA-REG-FS-05-3416c27f163b42e89aa13df5c1c113da",
+    "test_output_retained": true,
+    "exact_packaged_operations_executed": true
+  },
+  "focused_tests_passed": 7,
+  "zip_entries_verified": 749,
+  "unmodified_exe_smoke": {
+    "elapsed_seconds": 3.156,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  }
+}
