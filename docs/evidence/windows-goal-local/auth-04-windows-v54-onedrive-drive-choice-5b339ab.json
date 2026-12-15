@@ -1,0 +1,138 @@
+{
+  "cases": [
+    "AUTH-04",
+    "REG-CLOUD-31"
+  ],
+  "issue": "WIN-20261215-18",
+  "builds": {
+    "baseline": "v53 / 71f6e33",
+    "fixed": "v54 / 5b339ab",
+    "version": "Windows 0.3.25rc13 x64"
+  },
+  "zip_sha256": "6b0aca9be32a5916b2b02da0362239de8d229873745d12f40d4c1297d435c461",
+  "exe_sha256": "be48caf4dffb0b1046737799a1468e19f60cafd86a57e472f3ce87cb377afccf",
+  "verified_zip_files": 749,
+  "expected": "Hinweis und Name des Auswahlfelds sind sichtbar bzw. zugänglich. Bei einem eindeutigen persönlichen Laufwerk wird dieses vorgeschlagen. Ohne eindeutiges persönliches Laufwerk wird nichts automatisch gewählt oder gespeichert.",
+  "actual": "Hinweis, Dropdown und Bestätigung waren in vier v54-Ansichten gleichzeitig sichtbar. Die kontrollierte Liste ohne persönliches Laufwerk startete ohne Auswahl. In der Fünferliste blieb der persönliche Speicher bis zur Bestätigung ein Vorschlag. Nach Bestätigung und erneutem Öffnen blieb dieselbe ID gespeichert und genau die Testdatei erschien.",
+  "scope": "Paketcode aus der geprüften EXE unter Windows-Qt Offscreen, 690 × 460 logische Pixel, isolierte Profile. Anbieterauswahl, Konfigurations- und Mountantworten kontrolliert. Kein Live-Konto.",
+  "checks": {
+    "baseline-1": {
+      "de": {
+        "hint_visible": false,
+        "answer_visible": true,
+        "confirm_visible": true,
+        "accessible_name": "",
+        "no_save_before_confirm": true,
+        "ambiguous_needs_selection": true,
+        "saved_drive": "personal",
+        "mount_selected_twice": true,
+        "fixture_sha256": "1fb454a14682d497791555e073dc6bcfb25e464bafd64220f3cd735309329170"
+      },
+      "en": {
+        "hint_visible": false,
+        "answer_visible": true,
+        "confirm_visible": true,
+        "accessible_name": "",
+        "no_save_before_confirm": true,
+        "ambiguous_needs_selection": true,
+        "saved_drive": "personal",
+        "mount_selected_twice": true,
+        "fixture_sha256": "1fb454a14682d497791555e073dc6bcfb25e464bafd64220f3cd735309329170"
+      }
+    },
+    "baseline-1.5": {
+      "de": {
+        "hint_visible": false,
+        "answer_visible": true,
+        "confirm_visible": true,
+        "accessible_name": "",
+        "no_save_before_confirm": true,
+        "ambiguous_needs_selection": true,
+        "saved_drive": "personal",
+        "mount_selected_twice": true,
+        "fixture_sha256": "1fb454a14682d497791555e073dc6bcfb25e464bafd64220f3cd735309329170",
+        "image": "windows-v54-onedrive-drive-choice-baseline-de-150-5b339ab.png",
+        "image_sha256": "46a1d5a5396448a0878d4d7ddd41320424746045bca10e31e41d4cbc0c1373ee"
+      },
+      "en": {
+        "hint_visible": false,
+        "answer_visible": true,
+        "confirm_visible": true,
+        "accessible_name": "",
+        "no_save_before_confirm": true,
+        "ambiguous_needs_selection": true,
+        "saved_drive": "personal",
+        "mount_selected_twice": true,
+        "fixture_sha256": "1fb454a14682d497791555e073dc6bcfb25e464bafd64220f3cd735309329170"
+      }
+    },
+    "fixed-1": {
+      "de": {
+        "hint_visible": true,
+        "answer_visible": true,
+        "confirm_visible": true,
+        "accessible_name": "OneDrive-Laufwerk",
+        "no_save_before_confirm": true,
+        "ambiguous_needs_selection": true,
+        "saved_drive": "personal",
+        "mount_selected_twice": true,
+        "fixture_sha256": "1fb454a14682d497791555e073dc6bcfb25e464bafd64220f3cd735309329170",
+        "image": "windows-v54-onedrive-drive-choice-fixed-de-100-5b339ab.png",
+        "image_sha256": "a1a9abd725c41c7698f4d1721af87d2af6c46edc28a6e57af5d5946dc2d689c6"
+      },
+      "en": {
+        "hint_visible": true,
+        "answer_visible": true,
+        "confirm_visible": true,
+        "accessible_name": "OneDrive drive",
+        "no_save_before_confirm": true,
+        "ambiguous_needs_selection": true,
+        "saved_drive": "personal",
+        "mount_selected_twice": true,
+        "fixture_sha256": "1fb454a14682d497791555e073dc6bcfb25e464bafd64220f3cd735309329170",
+        "image": "windows-v54-onedrive-drive-choice-fixed-en-100-5b339ab.png",
+        "image_sha256": "ddbf28d57afd71817d746616d805ec6379ef8474d48aeeab99bf6fa232ff58ff"
+      }
+    },
+    "fixed-1.5": {
+      "de": {
+        "hint_visible": true,
+        "answer_visible": true,
+        "confirm_visible": true,
+        "accessible_name": "OneDrive-Laufwerk",
+        "no_save_before_confirm": true,
+        "ambiguous_needs_selection": true,
+        "saved_drive": "personal",
+        "mount_selected_twice": true,
+        "fixture_sha256": "1fb454a14682d497791555e073dc6bcfb25e464bafd64220f3cd735309329170",
+        "image": "windows-v54-onedrive-drive-choice-fixed-de-150-5b339ab.png",
+        "image_sha256": "ecc1b21b4af3f184a74295237911e1e305cf1c0f5c5a16ca13264fe33eb6debc"
+      },
+      "en": {
+        "hint_visible": true,
+        "answer_visible": true,
+        "confirm_visible": true,
+        "accessible_name": "OneDrive drive",
+        "no_save_before_confirm": true,
+        "ambiguous_needs_selection": true,
+        "saved_drive": "personal",
+        "mount_selected_twice": true,
+        "fixture_sha256": "1fb454a14682d497791555e073dc6bcfb25e464bafd64220f3cd735309329170",
+        "image": "windows-v54-onedrive-drive-choice-fixed-en-150-5b339ab.png",
+        "image_sha256": "448d7c6224b4dfa8733be3dc3d3492daa7d84addb92a48ddfa531265f64aea9e"
+      }
+    }
+  },
+  "focused_windows_tests_passed": 61,
+  "unmodified_exe_smoke": {
+    "elapsed_seconds": 4.157,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "remaining": "Frische Live-Anmeldung im aktuellen Paket mit einem separaten Microsoft-Konto, das mehrere auswählbare Speicher bereitstellt."
+}
