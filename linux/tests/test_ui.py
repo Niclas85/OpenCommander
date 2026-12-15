@@ -1668,8 +1668,21 @@ def test_provider_trash_history_opens_only_known_recovery_sites(window, app, mon
     assert not card([foreign]).findChild(QPushButton, 'providerRecovery')
 
 
-def test_history_details_thumbnail_and_individual_undo(window, app):
+def test_history_details_thumbnail_and_individual_undo(window, app, monkeypatch):
+    from weakref import ref
     from PySide6.QtGui import QImage, QColor
+    from opencommander import history_ui, ui
+
+    make_task = ui.Task
+    worker_refs = []
+
+    def track_task(callback):
+        task = make_task(callback)
+        if callback.__module__ == history_ui.__name__:
+            worker_refs.extend((ref(task), ref(task.signals)))
+        return task
+
+    monkeypatch.setattr(ui, 'Task', track_task)
     left, right = window.panes
     image_path = left.directory / 'Photo.png'
     image = QImage(96, 64, QImage.Format_RGB32)
@@ -1688,6 +1701,8 @@ def test_history_details_thumbnail_and_individual_undo(window, app):
     window.history_list.scrollToItem(image_item)
     window.load_history_previews()
     wait(app, lambda: not card.thumbnail_label.pixmap().isNull())
+    assert len(worker_refs) == 2
+    wait(app, lambda: all(worker() is None for worker in worker_refs), timeout=2)
     QTest.mouseClick(card.undo_button, Qt.LeftButton)
     wait(app, lambda: not window.busy)
     assert not (right.directory / 'Photo.png').exists()
@@ -1737,7 +1752,10 @@ def test_compact_history_reveals_focused_control_and_opens_selected_details(wind
     details = card.info_dialog.findChild(QTextEdit).toPlainText()
     assert str(first) in details and str(right / first.name) in details
     assert second.name not in details
+    from shiboken6 import isValid
     card.info_dialog.close()
+    app.sendPostedEvents(None, QEvent.DeferredDelete)
+    assert not isValid(card.info_dialog)
     assert view.count() == 2 and all((right / path.name).is_file() for path in (first, second))
 
 

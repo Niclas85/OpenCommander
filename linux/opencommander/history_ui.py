@@ -226,6 +226,7 @@ class HistoryCard(QWidget):
 
     def show_info(self):
         self.info_dialog = QDialog(self.main)
+        self.info_dialog.setAttribute(Qt.WA_DeleteOnClose)
         self.info_dialog.setWindowTitle(self.main.tr_key('history'))
         self.info_dialog.resize(760, 450)
         layout = QVBoxLayout(self.info_dialog)
@@ -255,10 +256,8 @@ class HistoryCard(QWidget):
                     continue
             return None
         task = Task(work)
-        self.main.tasks.add(task)
         def done(image, error):
-            self.main.tasks.discard(task)
             if isValid(self.thumbnail_label) and not error and image is not None:
                 self.thumbnail_label.setPixmap(QPixmap.fromImage(image).scaled(QSize(76, 54), Qt.KeepAspectRatio, Qt.SmoothTransformation))
         task.signals.result.connect(done, Qt.QueuedConnection)
-        self.main.thumbnails.pool.start(task)
+        self.main.start_background(task, pool=self.main.thumbnails.pool)

@@ -2035,12 +2035,12 @@ class MainWindow(QMainWindow):
         self.actions['extract'].setVisible(archive)
         self.actions['extract'].setEnabled(archive and not self.closing)
 
-    def start_background(self, task):
+    def start_background(self, task, *, pool=None):
         self.tasks.add(task)
         # The sender must not retain the task through its own result callback.
         task_ref = ref(task)
         task.signals.result.connect(lambda *_: self.tasks.discard(task_ref()))
-        self.pool.start(task)
+        (self.pool if pool is None else pool).start(task)
 
     def cancel_operations(self):
         if not self.closing:
