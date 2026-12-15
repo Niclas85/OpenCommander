@@ -1876,10 +1876,21 @@ def test_context_properties_uses_clicked_file_and_fresh_metadata(window, app, mo
     assert pane.selected() == [clicked]
     monkeypatch.setattr(properties_ui, 'invoke', lambda *args:
                         dict(name=clicked.name, path=str(clicked.path), size=12345, directory=False))
+    from weakref import ref
+    start_background = window.start_background
+    worker_refs = []
+
+    def track_worker(task):
+        worker_refs.extend((ref(task), ref(task.signals)))
+        start_background(task)
+
+    monkeypatch.setattr(window, 'start_background', track_worker)
     window.info()
     wait(app, lambda: '12,345 Bytes' in window.properties_dialog.details.toPlainText())
     assert clicked.name in window.properties_dialog.details.toPlainText()
     window.properties_dialog.close()
+    assert len(worker_refs) == 2
+    wait(app, lambda: all(worker() is None for worker in worker_refs), timeout=2)
 
 
 def test_compact_header_and_location_settings_fit_a_short_screen(tmp_path, app, monkeypatch):

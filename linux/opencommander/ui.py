@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from math import ceil
 from pathlib import Path, PurePosixPath
+from weakref import ref
 import json
 import os
 import shutil
@@ -2036,7 +2037,9 @@ class MainWindow(QMainWindow):
 
     def start_background(self, task):
         self.tasks.add(task)
-        task.signals.result.connect(lambda *_: self.tasks.discard(task))
+        # The sender must not retain the task through its own result callback.
+        task_ref = ref(task)
+        task.signals.result.connect(lambda *_: self.tasks.discard(task_ref()))
         self.pool.start(task)
 
     def cancel_operations(self):
