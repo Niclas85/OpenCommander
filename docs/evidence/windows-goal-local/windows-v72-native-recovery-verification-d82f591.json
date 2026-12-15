@@ -1,0 +1,224 @@
+{
+  "issue": "WIN-20261215-24",
+  "case": "REC-06",
+  "product_commit": "d82f591",
+  "baseline": "v71 / 9371c68",
+  "fixed_package": "v72 / d82f591",
+  "method": "One frozen Qt module updated on top of the verified v71 archive. All other frozen modules, bootloader, and other packaged entries checked unchanged. All 749 entries verified against the unpacked package.",
+  "archive_path": "build/qa-v72-verify-progress/package-reviewed/artifacts/OpenCommander-windows-x64.zip",
+  "package": {
+    "case": "REG-XP-042",
+    "related_windows_cases": [
+      "START-01",
+      "DEVICE-06"
+    ],
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v72",
+    "execution": "Unmodified unpacked Windows OpenCommander.exe, native Windows runtime, Qt offscreen without foreground input. Private application profiles in the active Windows account.",
+    "result": "Windows-Hostvariante bestanden. Der Start im getrennten Windows-Testgast bleibt offen.",
+    "expected": "Kaltstart mit frischem Profil aus dem entpackten Paket. App rendert und beendet sich regulÃ¤r.",
+    "actual": "Der EXE-Aufruf endete mit Code 0 und gab die Profil-Sperre zurÃ¼ck. Der echte GUI-Kopierpfad, JPEG, Medienabruf und Windows-TLS waren erfolgreich.",
+    "untested": [
+      "separate Windows test account and Windows guest",
+      "shell integration and platform signing"
+    ],
+    "zip_sha256": "dae4778e50d590cf5751f3c1a2e4562b2b348d680c79dba2e104135f511e39dd",
+    "exe_sha256": "7527ab3d725795028f3b228f97142b1a536601608a87932f6fe41ad041a67d27",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 4.25,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "snapshots": [],
+    "untouched_input_sha256": {
+      "QA source.txt": "ac5a0ca3f42d9b71203863d3af3eb681a8ac4d23b761ca46d82fd806fa57338e",
+      "QA target.txt": "2d0d2de509d71e705848c9bcb3d312f0f06af640be88137e0996c9f7ed1864a0"
+    }
+  },
+  "native_en_de_runs": {
+    "en": {
+      "case": "REC-06",
+      "variant": "already verified first file in a paused native NTFS folder copy",
+      "commit": "d82f591",
+      "package": "Windows x64 v72",
+      "language": "en",
+      "zip_sha256": "dae4778e50d590cf5751f3c1a2e4562b2b348d680c79dba2e104135f511e39dd",
+      "exe_sha256": "7527ab3d725795028f3b228f97142b1a536601608a87932f6fe41ad041a67d27",
+      "zip_entries_crc_checked": 749,
+      "fixture_modules_matched": [
+        "operations",
+        "resumable_copy",
+        "transfer_store",
+        "windows_native"
+      ],
+      "source_sha256": {
+        "A completed.bin": "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "B in progress.bin": "576baeb2cd0dc59920ff68b07eb7aaeeca1828a91489c22fab90182a7ef916fa"
+      },
+      "job_id": "a8c1d19a075145f795c2b28ec08df468",
+      "first_file_original_sha256": "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+      "first_file_changed_sha256": "9df1894d6d6d7a14cca8c832f6fa0c2832244eed794bacb7ee37ff77ba96e9e7",
+      "first_file_size_inode_and_write_timestamp_preserved": true,
+      "second_file_checkpoint_sha256": "5ae9782017a68037004b2bf806c77d324db4d915ed3725d84eb3121b2ad16061",
+      "second_file_checkpoint_bytes": 1048576,
+      "first_resume": {
+        "journal_error": "Zwischenstand geändert / Partial copy changed: \\\\?\\[private test directory]\\QA Target\\.OpenCommanderTransfer-692cd0eb3c544ca491f66726884d69c2\\payload\\A completed.bin",
+        "visible_message": [
+          "Copy · QA REC Folder · Stopped – error · open details · Verification 99% · 3.1 MiB already copied",
+          "Copy · QA REC Folder · Stopped – error · open details · Verification 99% · 3.1 MiB already copied",
+          "Copy · QA REC Folder · Stopped – error · open details · Verification 99% · 3.1 MiB already copied"
+        ],
+        "no_publication_or_receipt": true,
+        "changed_checkpoint_left_untouched": true,
+        "second_file_completed_only_in_staging": true,
+        "second_file_original_prefix_and_identity_preserved": true,
+        "durable_progress": {
+          "phase": "resuming",
+          "name": "A completed.bin",
+          "bytes_done": 3276800,
+          "bytes_resumed": 1179648,
+          "files_resumed": 1,
+          "has_directories": true,
+          "provider_directory": false,
+          "bytes_total": 3276800,
+          "files_total": 2,
+          "files_done": 2,
+          "verify_bytes_checked": 0,
+          "verify_files_checked": 0,
+          "resume_files_total": 1,
+          "resume_files_checked": 0,
+          "resume_bytes_total": 131072,
+          "resume_bytes_checked": 131072,
+          "partial_bytes_checked": 1048576,
+          "partial_bytes_total": 1048576
+        }
+      },
+      "rejected_capture": {
+        "name": "changed-checkpoint-rejected.png",
+        "sha256": "ed2f7b729cbd31b4149b333c36269cdd8034d823499099070afc1c4626e6a57e",
+        "width": 1400,
+        "height": 960,
+        "stored_path": "build/qa-v72-verify-progress/f8508c9538/changed-checkpoint-rejected.png"
+      },
+      "retry_after_repair": {
+        "same_job_id": true,
+        "destination_sha256": {
+          "A completed.bin": "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+          "B in progress.bin": "576baeb2cd0dc59920ff68b07eb7aaeeca1828a91489c22fab90182a7ef916fa"
+        },
+        "same_staging_file_identities": true,
+        "receipt_count": 1
+      },
+      "completed_label": "Copy · QA REC Folder · Completed · 100% · 3.1 MiB / 3.1 MiB",
+      "completed_capture": {
+        "name": "repaired-checkpoint-completed.png",
+        "sha256": "3680c3049face00ff03dd541386df861e60f9bddfcbb4c77c958466582da0a1f",
+        "width": 1400,
+        "height": 960,
+        "stored_path": "build/qa-v72-verify-progress/f8508c9538/repaired-checkpoint-completed.png"
+      },
+      "undo_verified": true,
+      "control_sha256": "d0c7d061987f64df7683a4a8f55b9abc37110639beb3079859294d19645d0968",
+      "result": "passed",
+      "closed": true
+    },
+    "de": {
+      "case": "REC-06",
+      "variant": "already verified first file in a paused native NTFS folder copy",
+      "commit": "d82f591",
+      "package": "Windows x64 v72",
+      "language": "de",
+      "zip_sha256": "dae4778e50d590cf5751f3c1a2e4562b2b348d680c79dba2e104135f511e39dd",
+      "exe_sha256": "7527ab3d725795028f3b228f97142b1a536601608a87932f6fe41ad041a67d27",
+      "zip_entries_crc_checked": 749,
+      "fixture_modules_matched": [
+        "operations",
+        "resumable_copy",
+        "transfer_store",
+        "windows_native"
+      ],
+      "source_sha256": {
+        "A completed.bin": "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "B in progress.bin": "576baeb2cd0dc59920ff68b07eb7aaeeca1828a91489c22fab90182a7ef916fa"
+      },
+      "job_id": "78fa5efda48f4b54a05f3d75fdde280c",
+      "first_file_original_sha256": "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+      "first_file_changed_sha256": "9df1894d6d6d7a14cca8c832f6fa0c2832244eed794bacb7ee37ff77ba96e9e7",
+      "first_file_size_inode_and_write_timestamp_preserved": true,
+      "second_file_checkpoint_sha256": "5ae9782017a68037004b2bf806c77d324db4d915ed3725d84eb3121b2ad16061",
+      "second_file_checkpoint_bytes": 1048576,
+      "first_resume": {
+        "journal_error": "Zwischenstand geändert / Partial copy changed: \\\\?\\[private test directory]\\QA Target\\.OpenCommanderTransfer-273f2b75d5994e8aa0962a4cf79905b5\\payload\\A completed.bin",
+        "visible_message": [
+          "Kopieren · QA REC Folder · Angehalten – Fehler · Details öffnen · Prüfung 99% · 3.1 MiB bereits kopiert",
+          "Kopieren · QA REC Folder · Angehalten – Fehler · Details öffnen · Prüfung 99% · 3.1 MiB bereits kopiert",
+          "Kopieren · QA REC Folder · Angehalten – Fehler · Details öffnen · Prüfung 99% · 3.1 MiB bereits kopiert"
+        ],
+        "no_publication_or_receipt": true,
+        "changed_checkpoint_left_untouched": true,
+        "second_file_completed_only_in_staging": true,
+        "second_file_original_prefix_and_identity_preserved": true,
+        "durable_progress": {
+          "phase": "resuming",
+          "name": "A completed.bin",
+          "bytes_done": 3276800,
+          "bytes_resumed": 1179648,
+          "files_resumed": 1,
+          "has_directories": true,
+          "provider_directory": false,
+          "bytes_total": 3276800,
+          "files_total": 2,
+          "files_done": 2,
+          "verify_bytes_checked": 0,
+          "verify_files_checked": 0,
+          "resume_files_total": 1,
+          "resume_files_checked": 0,
+          "resume_bytes_total": 131072,
+          "resume_bytes_checked": 131072,
+          "partial_bytes_checked": 1048576,
+          "partial_bytes_total": 1048576
+        }
+      },
+      "rejected_capture": {
+        "name": "changed-checkpoint-rejected.png",
+        "sha256": "595e286f6badd1ffdc328e1c33a92ffee721a1f62810d12accb91b826f1690f8",
+        "width": 1400,
+        "height": 960,
+        "stored_path": "build/qa-v72-verify-progress/a82f4f5879/changed-checkpoint-rejected.png"
+      },
+      "retry_after_repair": {
+        "same_job_id": true,
+        "destination_sha256": {
+          "A completed.bin": "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+          "B in progress.bin": "576baeb2cd0dc59920ff68b07eb7aaeeca1828a91489c22fab90182a7ef916fa"
+        },
+        "same_staging_file_identities": true,
+        "receipt_count": 1
+      },
+      "completed_label": "Kopieren · QA REC Folder · Abgeschlossen · 100% · 3.1 MiB / 3.1 MiB",
+      "completed_capture": {
+        "name": "repaired-checkpoint-completed.png",
+        "sha256": "402b28e5380d69f344e7a669e3c02e19e0dbd0535f6cc2ab93b17ef1ef1d8459",
+        "width": 1400,
+        "height": 960,
+        "stored_path": "build/qa-v72-verify-progress/a82f4f5879/repaired-checkpoint-completed.png"
+      },
+      "undo_verified": true,
+      "control_sha256": "d0c7d061987f64df7683a4a8f55b9abc37110639beb3079859294d19645d0968",
+      "result": "passed",
+      "closed": true
+    }
+  },
+  "targeted_pytest": {
+    "tests": 10,
+    "passed": 10,
+    "failed": 0,
+    "junit": "build/qa-v72-verify-progress/focused.xml"
+  },
+  "remaining": "REC-06 D2 tampered checkpoint and abrupt process exit in a separate Windows VM."
+}
