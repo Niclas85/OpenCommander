@@ -360,4 +360,10 @@ Windows v75 aus `9e17acd` wurde in zwei frischen Profilen geprüft. 50-mal Eigen
 
 ### WIN-20261215-28 · Geschlossene Dateikontextmenüs bleiben als Qt-Objekte erhalten
 
-Die aktuelle Qt-Methode behielt nach 16 regulär geschlossenen Menüs ebenso viele Kindobjekte. Der im Speicher geprüfte Aufräumkandidat liess nach 16 Wiederholungen kein geschlossenes Menü zurück. Integration und Nachprüfung im Windows-Paket ausstehend. Dieser Befund belegt noch keine Zuordnung zum Handle-Anstieg in WIN-20261215-27. [Messprotokoll](../evidence/windows-goal-local/safe-07-windows-v75-properties-menu-isolation-9e17acd.json)
+Die aktuelle Qt-Methode behielt nach 16 regulär geschlossenen Menüs ebenso viele Kindobjekte. Der im Speicher geprüfte Aufräumkandidat liess nach 16 Wiederholungen kein geschlossenes Menü zurück. Korrektur und Nachprüfung im Windows-Paket sind unten dokumentiert. Dieser Befund belegt noch keine Zuordnung zum Handle-Anstieg in WIN-20261215-27. [Messprotokoll](../evidence/windows-goal-local/safe-07-windows-v75-properties-menu-isolation-9e17acd.json)
+
+#### Korrektur und Paketnachtest zu WIN-20261215-28
+
+Commit 2930c03 gibt temporäre Dateikontextmenüs nach Gebrauch frei. Zwei gezielte Tests reproduzierten die verbliebenen Qt-Objekte vorher. Danach bestanden vier Tests, darunter Datei-, Leerflächen- und Online-Kontextmenüs. Die entpackte Windows-v76-EXE zerstörte alle 100 nativen Menüfenster nach dem Schliessen. Beide Testprozesse endeten regulär. Unmittelbar nach 50 Durchläufen lag der Handle-Stand bei Eigenschaften +45 und im reinen Menü-Kontrolllauf +23. Nach 55 Sekunden lagen die Änderungen bei +18 und +7. Die Ursache des separaten Eigenschaften-Befunds ist noch offen. [Prüfprotokoll](../evidence/windows-goal-local/safe-07-windows-v76-context-menu-lifetime-2930c03.json)
+
+Der gemischte Nachtest mit Vorschau, Eigenschaften und Einstellungen umfasste weitere 150 Dialoge. Die temporären ZIP-Bildkopien stimmten per SHA-256 und wurden nach jedem Schliessen entfernt. Nach fünf Sekunden lag der Handle-Stand bei +27, nach 35 Sekunden bei +15. Die Thread-Zahl änderte sich bis dahin um -8. Der pausierte D2-Auftrag wurde in dieser Paketmessung nicht erneut geprüft.
