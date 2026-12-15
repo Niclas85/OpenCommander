@@ -332,3 +332,8 @@ Windows v66 zeigt beim wieder geöffneten blockierten Kopierauftrag nach Prüfun
 ### WIN-20261215-22 · Serverdialog meldete bei falschem Protokoll ein Problem mit Zugangsdaten
 
 In v67 meldete eine FTP-Adresse im SFTP-Dialog einen Fehler zu Zugangsdaten und Suchparametern. Ein leerer expliziter Port wurde durch den Standardport ersetzt. Ungültige Portangaben und eine fehlende IPv6-Klammer zeigten unübersetzte Parser-Fehler. Windows v68 nennt das erwartete Protokoll und weist fehlerhafte Adressen und Ports mit verständlichen Hinweisen ab. [Vor- und Nachtest](../evidence/windows-goal-local/windows-v68-server-input-e248f47.json) · [Dialogaufnahme](../evidence/windows-goal-local/windows-v68-server-input-e248f47-de-mismatch.png)
+
+
+### WIN-20261215-23 · Volles Profilvolume wurde als laufende OpenCommander-Instanz gemeldet
+
+Die entpackte EXE v68 endete bei null freien Bytes mit der falschen Meldung, das Profil werde bereits verwendet. Ein Zwischenstand erkannte den Platzmangel, hinterliess aber eine leere Qt-Sperrdatei. Windows v71 prüft den freien Platz vor dem Anlegen der Sperre. Der echte Versuch auf einem 12-MiB-Testvolume bestätigte die Meldung, die beiden lokalisierten Aktionen und das Erwerben der regulären Sperre im selben Prozess nach Speicherfreigabe. Die Warteschlange blieb bytegleich. [Prüfprotokoll](../evidence/windows-goal-local/windows-v71-full-profile-startup-9371c68.json) · [Qt-Profilsperre](https://doc.qt.io/qt-6/qlockfile.html)

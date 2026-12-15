@@ -1,0 +1,153 @@
+{
+  "case": "REG-QUEUE-03",
+  "issue": "WIN-20261215-23",
+  "v68_native_reproduction": {
+    "package": "v68 / e248f47",
+    "zip_sha256": "b5564448283fe76018f0c593e99bb610faa8e3fd40b310762eb3d3ae82bdb9e0",
+    "exe_sha256": "8d87212be7e3381b8e5df3e768c48400701fb18964a2c929a24d91d92722e09a",
+    "case": "REG-QUEUE-03",
+    "profile_location": "Dedicated private 12 MiB tmpfs in an isolated WSL mount namespace, accessed using native SMB",
+    "queued_job_id": "eb0445447a1446ba92d46b8762873526",
+    "initial_queue_sha256": "c7ac95d1203ed9ad589a19ca06c90d35da6595d79a553ba5fc4230f279e99fc3",
+    "warm_profile_metadata_supported": false,
+    "profile_metadata_error": {
+      "errno": 13,
+      "winerror": 32
+    },
+    "storage": {
+      "capacity": 12582912,
+      "full_free_bytes": 0,
+      "filler_bytes": 12541952,
+      "write_error": {
+        "errno": 28,
+        "winerror": null
+      }
+    },
+    "qt_profile_lock_on_full_volume": false,
+    "qt_profile_lock_error": "UnknownError",
+    "queue_unchanged_while_full": true,
+    "package_exit_code": 1,
+    "package_startup_output": "OpenCommander is already using this profile. Please close the older version and restart.",
+    "profiles_remained_untouched": true,
+    "result": "real exhaustion reproduced, appraisal recorded",
+    "owned_app_closed": true,
+    "space_restored_bytes": 12541952,
+    "ephemeral_mapping_removed": true,
+    "owned_smb_daemon_closed": true
+  },
+  "v69_preliminary_result": "Detected a full volume, but Qt still created an empty lock and a retry in the same process returned the misleading instance message. That candidate was not the final deliverable.",
+  "v71_native_retest": {
+    "package": "v71 / 9371c68",
+    "zip_sha256": "ba10579b0d9e693dfef94e5d37347f31ba6a092fec30ea4bf1d6e8f66da785b0",
+    "exe_sha256": "4501405e5a4b0ef83748be56321176986417a128041f4e6133f09e2cec6ba3d9",
+    "case": "REG-QUEUE-03",
+    "profile_location": "Dedicated private 12 MiB tmpfs in an isolated WSL mount namespace, accessed using native SMB",
+    "queued_job_id": "7817b85358304318bfd7f5e03c0bc189",
+    "initial_queue_sha256": "a3741a13ebd09fc5bdb8a39e0485a6376b94f5773932b6aa2abfb67503ed7562",
+    "warm_profile_metadata_supported": false,
+    "profile_metadata_error": {
+      "errno": 13,
+      "winerror": 32
+    },
+    "cycles": [
+      {
+        "language": "en",
+        "storage": {
+          "capacity": 12582912,
+          "full_free_bytes": 0,
+          "filler_bytes": 12541952,
+          "write_error": {
+            "errno": 28,
+            "winerror": null
+          }
+        },
+        "queue_unchanged_while_full": true,
+        "no_empty_lock_created_at_full_capacity": true,
+        "visible_full_disk_message": "The drive containing the OpenCommander profile is full. Free some space, then choose Retry.",
+        "visible_retry_button": "Retry",
+        "visible_cancel_button": "Cancel",
+        "screenshot": {
+          "name": "windows-v71-full-profile-startup-9371c68-en.png",
+          "sha256": "6b75559ea2157ef3ebd0c859abee2e6f350aa5cc7aaecde45b46a9cc8443f002",
+          "width": 516,
+          "height": 139
+        },
+        "space_restored_bytes": 12541952,
+        "continued_in_same_process_after_retry": true,
+        "normal_profile_lock_acquired_after_retry": true,
+        "remaining_profile_permission_diagnostic": "Windows-Profil konnte nicht geschützt werden / Could not secure the Windows profile.",
+        "paused_job_and_queue_untouched": true,
+        "result": "startup diagnostic and retry passed under genuine profile volume exhaustion"
+      },
+      {
+        "language": "de",
+        "storage": {
+          "capacity": 12582912,
+          "full_free_bytes": 0,
+          "filler_bytes": 12541952,
+          "write_error": {
+            "errno": 28,
+            "winerror": null
+          }
+        },
+        "queue_unchanged_while_full": true,
+        "no_empty_lock_created_at_full_capacity": true,
+        "visible_full_disk_message": "Auf dem Laufwerk des OpenCommander-Profils ist kein Speicherplatz frei. Gib Speicherplatz frei und wähle „Erneut versuchen“.",
+        "visible_retry_button": "Erneut versuchen",
+        "visible_cancel_button": "Abbrechen",
+        "screenshot": {
+          "name": "windows-v71-full-profile-startup-9371c68-de.png",
+          "sha256": "8bef0ddfa6a85805cfd6d878aeefa21c79402c837eb0430f81399c2a4edfd050",
+          "width": 516,
+          "height": 139
+        },
+        "space_restored_bytes": 12541952,
+        "continued_in_same_process_after_retry": true,
+        "normal_profile_lock_acquired_after_retry": true,
+        "remaining_profile_permission_diagnostic": "Windows-Profil konnte nicht geschützt werden / Could not secure the Windows profile.",
+        "paused_job_and_queue_untouched": true,
+        "result": "startup diagnostic and retry passed under genuine profile volume exhaustion"
+      }
+    ],
+    "result": "both startup diagnostics and retries passed",
+    "owned_app_closed": true,
+    "ephemeral_mapping_removed": true,
+    "owned_smb_daemon_closed": true
+  },
+  "startup_targeted_passed": 14,
+  "package_checks": {
+    "case": "REG-XP-042",
+    "related_windows_cases": [
+      "START-01",
+      "DEVICE-06"
+    ],
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v71",
+    "execution": "Unmodified unpacked Windows OpenCommander.exe, native Windows runtime, Qt offscreen without foreground input. Private application profiles in the active Windows account.",
+    "result": "Windows-Hostvariante bestanden. Der Start im getrennten Windows-Testgast bleibt offen.",
+    "expected": "Kaltstart mit frischem Profil aus dem entpackten Paket. App rendert und beendet sich regulär.",
+    "actual": "Der EXE-Aufruf endete mit Code 0 und gab die Profil-Sperre zurück. Der echte GUI-Kopierpfad, JPEG, Medienabruf und Windows-TLS waren erfolgreich.",
+    "untested": [
+      "separate Windows test account and Windows guest",
+      "shell integration and platform signing"
+    ],
+    "zip_sha256": "ba10579b0d9e693dfef94e5d37347f31ba6a092fec30ea4bf1d6e8f66da785b0",
+    "exe_sha256": "4501405e5a4b0ef83748be56321176986417a128041f4e6133f09e2cec6ba3d9",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 3.641,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "snapshots": [],
+    "untouched_input_sha256": {
+      "QA source.txt": "ac5a0ca3f42d9b71203863d3af3eb681a8ac4d23b761ca46d82fd806fa57338e",
+      "QA target.txt": "2d0d2de509d71e705848c9bcb3d312f0f06af640be88137e0996c9f7ed1864a0"
+    }
+  },
+  "scope_limit": "The test verifies real exhaustion, correct preflight text and reacquiring the regular profile lock. The Windows profile-metadata protection retains its normal checks and disallows this SMB fixture after retry (WinError 32 observed in independent warm probe). A separate writable local Windows profile volume and a paused online transfer are still required for the end-to-end queue case."
+}
