@@ -1,0 +1,36 @@
+{
+  "case": "FILE-03",
+  "package_build": "Windows v92 x64",
+  "product_commit": "1281159",
+  "package_archive_sha256": "20ef72f6903e2ec42908839c32977bf37c2d14078e9e1866706e70a077eafe73",
+  "package_native_run": {
+    "product_commit": "1281159",
+    "mode": "native package in-window Windows mouse messages on a private desktop",
+    "exe_sha256": "66e00b9d2f1955ae452872ec1982f35f3bfa1e971eabb56acbaf0202fcd52425",
+    "manifest_sha256": "266494ecbc7cf5f3fda8896a2de8ec61a42e6f6641d06cbd44dbcc00934e728c",
+    "copy": {
+      "name": "QA Prüfdatei copy.txt",
+      "mode": "copy",
+      "destination_sha256": "46feb55c94ea5701a3326826e188ca02dc3a703c493193b9c521adbb1219976b",
+      "in_target_folder": true
+    },
+    "move": {
+      "name": "QA Prüfdatei move.txt",
+      "mode": "move",
+      "destination_sha256": "5934826352f4aec09cee4f001886678b6fcace6307cb8193137edfedc327ca8f",
+      "in_target_folder": true
+    },
+    "both_undo_checks_in_new_process": true,
+    "result": "passed",
+    "owned_windows_closed": true
+  },
+  "raw_native_proof_sha256": "5d6c764a6347fbc1c29574d6af52f6d06b606162b311f7f15d4f074460833e4d",
+  "scope": "Within one unpacked OpenCommander window on a private desktop. No Windows Explorer window was involved.",
+  "fixture_change": "65bc60c1cd1be207acc17bd43bde7c5343e68c31",
+  "fixture_note": "Calculate the drag target after starting the gesture and wait for the viewport to hit the intended visible folder row. Keep the final target and on-disk assertions.",
+  "targeted_source_regression": {
+    "passed": 32,
+    "junit": "build/qa-v92-online-repair-dialog/drag-regression-final/drag-final.xml",
+    "junit_sha256": "8b787d3d2c17816e42e522a1772e9c9ba71731623256a48d177879cd4fe7d26c"
+  }
+}
