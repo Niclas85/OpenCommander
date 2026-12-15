@@ -36,6 +36,15 @@ def describe_transfer_failure(message, *, german, can_resume=False):
     from .cloud_listing import _CLOUD_ACCESS_DENIED, _CLOUD_RATE_LIMIT, _CLOUD_STORAGE_FULL
     if message in (_CLOUD_STORAGE_FULL, _CLOUD_ACCESS_DENIED, _CLOUD_RATE_LIMIT):
         return message.split(' / ', 1)[0 if german else 1]
+    from .transfer_store import READ_ONLY_RECOVERY_DATA
+    if message in (READ_ONLY_RECOVERY_DATA, 'attempt to write a readonly database'):
+        summary = ('Wiederaufnahmedaten konnten nicht gespeichert werden. Das Profil ist schreibgeschützt.'
+                   if german else READ_ONLY_RECOVERY_DATA)
+        summary += (' Prüfe den Speicherplatz, den Schreibzugriff auf das Profil und die Übertragung.'
+                    if german else ' Check free space, write access to the profile and the transfer.')
+        if can_resume:
+            summary += ' Wähle danach «Fortsetzen».' if german else ' Then choose Resume.'
+        return summary
     if message.startswith(('[Errno 28]', '[WinError 39]', '[WinError 112]')):
         summary = 'Nicht genügend Speicherplatz.' if german else 'Not enough free space.'
         if can_resume:

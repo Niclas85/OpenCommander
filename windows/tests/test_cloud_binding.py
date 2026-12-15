@@ -304,3 +304,26 @@ def test_account_confirmation_detaches_only_its_managed_mount(place, monkeypatch
     with pytest.raises(RuntimeError, match='external mount'):
         windows_mounts.detach_for_cloud_binding(root, configuration, profile)
     assert calls == [root]
+
+
+def test_read_only_transfer_checkpoint_has_recovery_guidance(tmp_path):
+    from opencommander.cloud_binding import describe_transfer_failure
+    from opencommander.transfer_store import READ_ONLY_RECOVERY_DATA, TransferStore
+
+    store = TransferStore(tmp_path)
+    with pytest.raises(PermissionError, match='profile is read-only') as refused:
+        with store.connection() as db:
+            db.execute('PRAGMA query_only=ON')
+            db.execute('INSERT INTO files VALUES (?, ?, ?, ?)', ('fixture', 0, '.', '{}'))
+
+    assert str(refused.value) == READ_ONLY_RECOVERY_DATA
+    legacy = 'attempt to write a readonly database'
+    english = describe_transfer_failure(READ_ONLY_RECOVERY_DATA, german=False, can_resume=True)
+    german = describe_transfer_failure(READ_ONLY_RECOVERY_DATA, german=True, can_resume=True)
+    assert english == describe_transfer_failure(legacy, german=False, can_resume=True)
+    assert german == describe_transfer_failure(legacy, german=True, can_resume=True)
+    assert 'free space, write access to the profile and the transfer' in english
+    assert english.endswith('Then choose Resume.')
+    assert 'Speicherplatz, den Schreibzugriff auf das Profil und die Übertragung' in german
+    assert german.endswith('Wähle danach «Fortsetzen».')
+    assert not store.checkpoints('fixture', 0)

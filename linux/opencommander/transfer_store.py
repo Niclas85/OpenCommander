@@ -14,6 +14,9 @@ from .platform_support import native_path
 from .provider_mounts import mount_namespace_path
 
 
+READ_ONLY_RECOVERY_DATA = 'Transfer recovery data could not be saved because the profile is read-only.'
+
+
 class TransferStorageFull(OSError):
     """The profile could not persist a transfer checkpoint or receipt."""
 
@@ -68,6 +71,8 @@ class TransferStore:
             except sqlite3.Error as error:
                 if is_full_storage(error):
                     raise TransferStorageFull(errno.ENOSPC, 'Transfer queue storage is full') from error
+                if getattr(error, 'sqlite_errorcode', 0) & 0xFF == sqlite3.SQLITE_READONLY:
+                    raise PermissionError(READ_ONLY_RECOVERY_DATA) from error
                 raise
         finally:
             db.close()
