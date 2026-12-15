@@ -342,6 +342,13 @@ Drei Windows-Produktbefunde sind im Code korrigiert und automatisiert bestätigt
 
 ## Automatisierte Tests
 
+Der Windows-Gesamtlauf für v65 aus 9098c2f erfasste **1’376 eindeutige Testfälle**. Nach den Nachtests sind **1’368 bestanden, 0 fehlgeschlagen und 8 übersprungen**. Der erste Durchlauf lief Qt Offscreen. Sechs Fälle für native Windows-Fensterrahmen bestanden auf einem separaten Windows-Testdesktop. Der WinFsp-Cachewechsel von rclone 1.75.1 zur ausgelieferten Version 1.75.2 und der lokale SFTP-Ablauf mit Passwort sowie unverschlüsseltem und verschlüsseltem Schlüssel bestanden mit dem Paketruntime. Fünf Symlink-Varianten fehlen wegen fehlender Windows-Rechte. Drei Linux-spezifische Fälle wurden unter Windows übersprungen. [Gesamtlauf, Nachtests und Prüfsummen](../evidence/windows-goal-local/windows-v65-regression-suite-9098c2f.json)
+
+Zwei Testfälle brauchten eine Korrektur in ce94c60. Das WinFsp-Fixture prüft jetzt die unveränderte Erstellungszeit bei wechselndem Dateiindex und weist geänderte Volume-Kennung oder Erstellungszeit zurück. Der Linux-Secret-Service-Test ist auf Linux begrenzt. Im ersten Windows-Lauf hatte er einen synthetischen Eintrag im Windows-Anmeldespeicher erzeugt. Dieser Eintrag wurde entfernt, und seine Abwesenheit wurde geprüft. Beide Testgruppen liefen danach ohne Fehlschlag. Der Produktcode der v65-EXE stammt weiterhin aus 9098c2f.
+
+Die Paketprüfung bestätigte 61 gebündelte Python-Dateien, 109 eingefrorene Modulinstanzen und beide EXE-Einstiegspunkte. Alle 749 ZIP-Einträge und der EXE-Selbsttest bestanden. Die Prüfung fand alle 1’003 lokal verlinkten Testbelege. Die drei praktischen Abnahmematrizen behalten ihre fallbezogenen Statusangaben. [Quell- und EXE-Abgleich](../evidence/windows-goal-local/windows-v65-frozen-source-audit-9098c2f.json) · [Windows-x64-ZIP](../../build/qa-v65-dialog-scrollbars/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-v65-dialog-scrollbars/package-reviewed/artifacts/SHA256SUMS)
+
+
 | Lauf auf dem finalen Quellstand | Erfasst | Bestanden | Fehlgeschlagen | Übersprungen |
 | --- | ---: | ---: | ---: | ---: |
 | Windows-Kernfälle | 455 | 448 | 0 | 7 |

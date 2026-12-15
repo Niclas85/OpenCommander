@@ -1,0 +1,677 @@
+{
+  "product_commit": "9098c2f",
+  "package": "OpenCommander 0.3.25rc13 Windows x64 v65",
+  "scope": "Windows-Regressionstests aus windows/tests plus Cloud-Papierkorb und Serververbindungen. Lokale private Profile und kontrollierte Testserver. Der erste Lauf verwendete Qt Offscreen. Tests zu nativen Fensterrahmen und WinFsp-Cache wurden separat nachgeprüft.",
+  "matrix_scope": "Automatisierte Tests zählen separat. Die praktische Abnahme mit Live-Konten, realem Explorer-Drag-and-drop, eigenen physischen Medien und zweistündigem D2 in einer Windows-VM unterliegt der Windows-Fallmatrix.",
+  "node_plan": {
+    "relative_path": "build/qa-v65-full-windows/plan.json",
+    "sha256": "e9deeb85e280d028a31cb1a639e1d20edaf0b9490888017dc41487dca9be8ce8",
+    "tests": 1376
+  },
+  "initial_totals": {
+    "passed": 1359,
+    "skipped": 15,
+    "failure": 2
+  },
+  "initial_exceptions": [
+    {
+      "test": "windows/tests/test_shared_online.py::test_gvfs_provider_detection_limits_rename_to_same_share",
+      "outcome": "skipped",
+      "reason": "Linux GVFS mountinfo fixture",
+      "partition": 11
+    },
+    {
+      "test": "windows/tests/test_shared_operations.py::test_symlinks_are_preserved_not_traversed",
+      "outcome": "skipped",
+      "reason": "Windows Developer Mode or symlink privilege required",
+      "partition": 12
+    },
+    {
+      "test": "windows/tests/test_shared_operations.py::test_dangling_symlink_is_a_conflict",
+      "outcome": "skipped",
+      "reason": "Windows Developer Mode or symlink privilege required",
+      "partition": 12
+    },
+    {
+      "test": "windows/tests/test_shared_operations.py::test_transfer_reports_nested_file_and_byte_totals",
+      "outcome": "skipped",
+      "reason": "Windows Developer Mode or symlink privilege required",
+      "partition": 12
+    },
+    {
+      "test": "windows/tests/test_shared_resume.py::test_completed_files_in_folder_are_verified_not_recopied",
+      "outcome": "skipped",
+      "reason": "Windows Developer Mode or symlink privilege required",
+      "partition": 14
+    },
+    {
+      "test": "windows/tests/test_shared_resume.py::test_legacy_unknown_original_or_symlink_requires_inspection[symlink]",
+      "outcome": "skipped",
+      "reason": "Windows Developer Mode or symlink privilege required",
+      "partition": 15
+    },
+    {
+      "test": "windows/tests/test_shared_server_connections.py::test_keyring_payload_not_in_command",
+      "outcome": "skipped",
+      "reason": "Linux Secret Service subprocess; native Windows credentials tested separately",
+      "partition": 17
+    },
+    {
+      "test": "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[1-resolution0]",
+      "outcome": "skipped",
+      "reason": "Requires Qt with native Windows window frames",
+      "partition": 20
+    },
+    {
+      "test": "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[1-resolution1]",
+      "outcome": "skipped",
+      "reason": "Requires Qt with native Windows window frames",
+      "partition": 20
+    },
+    {
+      "test": "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution0]",
+      "outcome": "skipped",
+      "reason": "Requires Qt with native Windows window frames",
+      "partition": 20
+    },
+    {
+      "test": "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution1]",
+      "outcome": "skipped",
+      "reason": "Requires Qt with native Windows window frames",
+      "partition": 21
+    },
+    {
+      "test": "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[2-resolution0]",
+      "outcome": "skipped",
+      "reason": "Requires Qt with native Windows window frames",
+      "partition": 21
+    },
+    {
+      "test": "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[2-resolution1]",
+      "outcome": "skipped",
+      "reason": "Requires Qt with native Windows window frames",
+      "partition": 21
+    },
+    {
+      "test": "windows/tests/test_shared_vfs_cache_recovery.py::test_pending_full_cache_upload_survives_runtime_upgrade",
+      "outcome": "skipped",
+      "reason": "Windows compatibility test requires a previous rclone binary",
+      "partition": 28
+    },
+    {
+      "test": "windows/tests/test_windows.py::test_rclone_folder_size_ignores_unstable_directory_ids_but_checks_the_volume",
+      "outcome": "failure",
+      "reason": "RuntimeError: Der Ordner wurde ausgetauscht. Eigenschaften erneut öffnen. / The folder was replaced. Reopen its properties.",
+      "partition": 31
+    },
+    {
+      "test": "linux/tests/test_server_connections.py::test_keyring_payload_not_in_command",
+      "outcome": "failure",
+      "reason": "IndexError: list index out of range",
+      "partition": 34
+    },
+    {
+      "test": "linux/tests/test_server_connections.py::test_real_local_sftp_password_key_and_encrypted_key",
+      "outcome": "skipped",
+      "reason": "rclone unavailable",
+      "partition": 34
+    }
+  ],
+  "credential_fixture_cleanup": "The synthetic test credential was removed. Credential Manager confirms that the exact fixture entry is absent.",
+  "final_totals": {
+    "passed": 1368,
+    "skipped": 8
+  },
+  "remaining": {
+    "skipped": [
+      {
+        "test": "windows/tests/test_shared_online.py::test_gvfs_provider_detection_limits_rename_to_same_share",
+        "reason": "Linux GVFS mountinfo fixture"
+      },
+      {
+        "test": "windows/tests/test_shared_operations.py::test_symlinks_are_preserved_not_traversed",
+        "reason": "Windows Developer Mode or symlink privilege required"
+      },
+      {
+        "test": "windows/tests/test_shared_operations.py::test_dangling_symlink_is_a_conflict",
+        "reason": "Windows Developer Mode or symlink privilege required"
+      },
+      {
+        "test": "windows/tests/test_shared_operations.py::test_transfer_reports_nested_file_and_byte_totals",
+        "reason": "Windows Developer Mode or symlink privilege required"
+      },
+      {
+        "test": "windows/tests/test_shared_resume.py::test_completed_files_in_folder_are_verified_not_recopied",
+        "reason": "Windows Developer Mode or symlink privilege required"
+      },
+      {
+        "test": "windows/tests/test_shared_resume.py::test_legacy_unknown_original_or_symlink_requires_inspection[symlink]",
+        "reason": "Windows Developer Mode or symlink privilege required"
+      },
+      {
+        "test": "windows/tests/test_shared_server_connections.py::test_keyring_payload_not_in_command",
+        "reason": "Linux Secret Service subprocess; native Windows credentials tested separately"
+      },
+      {
+        "test": "linux/tests/test_server_connections.py::test_keyring_payload_not_in_command",
+        "reason": "Linux Secret Service subprocess; Windows uses Credential Manager"
+      }
+    ]
+  },
+  "partition_junit_reports": [
+    {
+      "partition": 1,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-01/results.xml",
+      "sha256": "3336a7515ae7b511591bdcb7a8cbbc6158579a11ecec0ad37d90feb8bde7b7de"
+    },
+    {
+      "partition": 2,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-02/results.xml",
+      "sha256": "99a039953800ab5a3645c75d1659954ac7f587ded0ded7918e3cd3de79a73e03"
+    },
+    {
+      "partition": 3,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-03/results.xml",
+      "sha256": "e05a82052cb07b2f777b001b4891273534e5de15718bf30cadb6fe4dca250f87"
+    },
+    {
+      "partition": 4,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-04/results.xml",
+      "sha256": "c6b2e9a7f50cfcd214366365df084bde286a194ed60b63fb9be6b00ee8387f95"
+    },
+    {
+      "partition": 5,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-05/results.xml",
+      "sha256": "2e44d2915e38e1ad8b33d64517c244d4daead53ff84e029e4a2a3cac5d8a6bc9"
+    },
+    {
+      "partition": 6,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-06/results.xml",
+      "sha256": "a35b5749d384de4e121de19aa03d49d9c4222e1a6a0b492528c90fef6c333228"
+    },
+    {
+      "partition": 7,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-07/results.xml",
+      "sha256": "1facd8ff932044f2c049251c7237a33b4e84d0bb3a51afec348ac8993533bcf3"
+    },
+    {
+      "partition": 8,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-08/results.xml",
+      "sha256": "505cc31dab818e2d3203ab603077c45487d507355c59d2d0ac1f8e9925733595"
+    },
+    {
+      "partition": 9,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-09/results.xml",
+      "sha256": "ca7ac2151402891c427d6d839c56a9ce89d5542433a724eee07ac09c6371bffa"
+    },
+    {
+      "partition": 10,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-10/results.xml",
+      "sha256": "94edd38e06417c18494039b56c27168e69bf5b7d4bf8d5d0ca129a9141568f9f"
+    },
+    {
+      "partition": 11,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "junit": "build/qa-v65-full-windows/initial/shard-11/results.xml",
+      "sha256": "50c5f0465ad977b0078718c7e16fc3ed053eb9b3b7964a369bf949f851bc8bef"
+    },
+    {
+      "partition": 12,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 3,
+      "junit": "build/qa-v65-full-windows/initial/shard-12/results.xml",
+      "sha256": "ee4325d069b937302d7ce9951911695bf7583514df055493945dd36b18a2f667"
+    },
+    {
+      "partition": 13,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-13/results.xml",
+      "sha256": "fd426ad685ca83292eec9684202ef0f01105ce8b7b6719718c728928f590c190"
+    },
+    {
+      "partition": 14,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "junit": "build/qa-v65-full-windows/initial/shard-14/results.xml",
+      "sha256": "d9023cf1678ec7d126c60f9912ab33cc51a2a9fefcfd7192444fb67109275881"
+    },
+    {
+      "partition": 15,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "junit": "build/qa-v65-full-windows/initial/shard-15/results.xml",
+      "sha256": "81a922c5d1109cf99deaced6d06186e9a456e3949997fb6ef266262f7b340f5b"
+    },
+    {
+      "partition": 16,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-16/results.xml",
+      "sha256": "5533fec0a81b672328db6035aa7d3851e545fab858e251773b4e3eb435442946"
+    },
+    {
+      "partition": 17,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "junit": "build/qa-v65-full-windows/initial/shard-17/results.xml",
+      "sha256": "03212d94929db1534265c261f4c0e91b07a6b12314860a03eaeca8373a120525"
+    },
+    {
+      "partition": 18,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-18/results.xml",
+      "sha256": "6c65148c3d3d0bf6f15c270fecf1c29cc6bc15a8fddb80227950713d91ef974a"
+    },
+    {
+      "partition": 19,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-19/results.xml",
+      "sha256": "8e68287df1ef718dbe0392caaae1c1137a98d2cc20a5795169e89ef0bf708e87"
+    },
+    {
+      "partition": 20,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 3,
+      "junit": "build/qa-v65-full-windows/initial/shard-20/results.xml",
+      "sha256": "17ac1f206061a00909879b732db9779b28ff78d05a8ce86fd762a6b706e2f467"
+    },
+    {
+      "partition": 21,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 3,
+      "junit": "build/qa-v65-full-windows/initial/shard-21/results.xml",
+      "sha256": "3e560f27a6024064e7b22a59ff06f1feba018aa275b6ffbf471a6a9cf2bd4135"
+    },
+    {
+      "partition": 22,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-22/results.xml",
+      "sha256": "697da29f9178f23d2505809f96fd8f39d17ea3d6096bd21255269346530b051d"
+    },
+    {
+      "partition": 23,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-23/results.xml",
+      "sha256": "f2a6e94e425f8b84e61530dbe21370fab04cd8b596661cf202c315146f03d596"
+    },
+    {
+      "partition": 24,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-24/results.xml",
+      "sha256": "b997cee31cd011e0bacaaa978f9eb7491f3605c71ef5294d6b232c5f1596043a"
+    },
+    {
+      "partition": 25,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-25/results.xml",
+      "sha256": "d4ee64f754665ec063aa84efef3db6e05330508227cf0e01b422a8b9be23d9d4"
+    },
+    {
+      "partition": 26,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-26/results.xml",
+      "sha256": "9fd850c9ef11a76b58c5710553e6c803405f0fa6cb95f0e950ee3fe5db392cad"
+    },
+    {
+      "partition": 27,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-27/results.xml",
+      "sha256": "b6d8e9919785080c78417745b0f53d34c1c4dd634ff23797e18dfe3984e8a16c"
+    },
+    {
+      "partition": 28,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "junit": "build/qa-v65-full-windows/initial/shard-28/results.xml",
+      "sha256": "6da5f4250727bbab18145a27c2adf5a2f1af51caa63a6f986cbfb74cb4d93208"
+    },
+    {
+      "partition": 29,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-29/results.xml",
+      "sha256": "0f582120b49eba2084293556ff710113df211cf6e1233161683b842fe5c3e6da"
+    },
+    {
+      "partition": 30,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-30/results.xml",
+      "sha256": "4544de1cb8c3e72dff77b5ac5b39e1a3fcf9e98c2651acbabeb7ee2af2cc6f8c"
+    },
+    {
+      "partition": 31,
+      "tests": 40,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-31/results.xml",
+      "sha256": "0ae52fba2a39bd5f59cb9a731fbb0f0992685367ac24c2cdbbd7ccc55a4621e2"
+    },
+    {
+      "partition": 32,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-32/results.xml",
+      "sha256": "b7dcb1bfd025a3e53f97faaeef1a8caae6c04db33f72cfdae46278171ec3cdf3"
+    },
+    {
+      "partition": 33,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-33/results.xml",
+      "sha256": "9078d2e8d04326d7a664b51ed5f8f2ba53067426c1d2536036a041b05dde2f2d"
+    },
+    {
+      "partition": 34,
+      "tests": 40,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 1,
+      "junit": "build/qa-v65-full-windows/initial/shard-34/results.xml",
+      "sha256": "d94b3da0e8438f77d0afbb4653b3db01e4fcf321dcbf03a097fe3d297b653fec"
+    },
+    {
+      "partition": 35,
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v65-full-windows/initial/shard-35/results.xml",
+      "sha256": "338965614a535ff06c5235aa42c992648c31f59440e84d988dd47a5630e56da3"
+    }
+  ],
+  "retests": [
+    {
+      "variant": "native-window-frames",
+      "junit": "build/qa-v65-full-windows/native-desktop/test.xml",
+      "sha256": "1643c9a6a8f5ae28d2f9c6264d35976197166216d558b3e4175af0435698910f",
+      "tests": 6,
+      "identified_tests": [
+        "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[1-resolution0]",
+        "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[1-resolution1]",
+        "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution0]",
+        "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution1]",
+        "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[2-resolution0]",
+        "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[2-resolution1]"
+      ]
+    },
+    {
+      "variant": "winfsp-cache-upgrade",
+      "junit": "build/qa-v65-full-windows/cache-upgrade.xml",
+      "sha256": "e4aad675d230a8eb52e5c4765604c6be73ba4533e551f0418ef134fa58296054",
+      "tests": 1,
+      "identified_tests": [
+        "windows/tests/test_shared_vfs_cache_recovery.py::test_pending_full_cache_upload_survives_runtime_upgrade"
+      ]
+    },
+    {
+      "variant": "WinFsp-Ordneridentität",
+      "junit": "build/qa-v65-full-windows/fixtures-retest/shard-31/results.xml",
+      "sha256": "220a62dd771fd3bc79a17426738ab4d6b6b1ac59c6b222e950c2d85ccab9d22e",
+      "tests": 40,
+      "findings": "Das Fixture enthielt die vor der Windows-Korrektur gültige Volume-Kennung und änderte beim simulierten Cache-Refresh auch die Erstellungszeit. Der Nachtest variiert nur den Dateiindex und prüft Volume und Erstellungszeit getrennt.",
+      "identified_tests": [
+        "windows/tests/test_windows.py::test_archive_rejects_windows_aliases_and_escape_names[a\\\\b]",
+        "windows/tests/test_windows.py::test_archive_rejects_windows_aliases_and_escape_names[../escape]",
+        "windows/tests/test_windows.py::test_archive_rejects_case_collisions",
+        "windows/tests/test_windows.py::test_mutation_names_cannot_escape_or_create_streams[NUL]",
+        "windows/tests/test_windows.py::test_mutation_names_cannot_escape_or_create_streams[a:b]",
+        "windows/tests/test_windows.py::test_mutation_names_cannot_escape_or_create_streams[..\\\\escape]",
+        "windows/tests/test_windows.py::test_mutation_names_cannot_escape_or_create_streams[name.]",
+        "windows/tests/test_windows.py::test_mutation_names_cannot_escape_or_create_streams[name ]",
+        "windows/tests/test_windows.py::test_mutation_names_cannot_escape_or_create_streams[C:\\\\escape]",
+        "windows/tests/test_windows.py::test_native_handles_preserve_binary_data_and_reject_directory",
+        "windows/tests/test_windows.py::test_bridge_scans_unicode_and_properties_without_gui",
+        "windows/tests/test_windows.py::test_properties_separate_volume_write_protection_from_file_access",
+        "windows/tests/test_windows.py::test_directory_size_rejects_replaced_folder[False]",
+        "windows/tests/test_windows.py::test_directory_size_rejects_replaced_folder[True]",
+        "windows/tests/test_windows.py::test_rclone_folder_size_ignores_unstable_directory_ids_but_checks_the_volume",
+        "windows/tests/test_windows.py::test_bridge_scan_distinguishes_empty_and_missing_windows_directories[True-2]",
+        "windows/tests/test_windows.py::test_bridge_scan_distinguishes_empty_and_missing_windows_directories[False-2]",
+        "windows/tests/test_windows.py::test_bridge_scan_distinguishes_empty_and_missing_windows_directories[True-3]",
+        "windows/tests/test_windows.py::test_bridge_scan_distinguishes_empty_and_missing_windows_directories[False-3]",
+        "windows/tests/test_windows.py::test_bridge_preserves_winerror_for_a_failed_scan",
+        "windows/tests/test_windows.py::test_bridge_cancellation_does_not_wait_for_scan",
+        "windows/tests/test_windows.py::test_bridge_timeout_does_not_wait_for_inherited_pipes[directory-size-True]",
+        "windows/tests/test_windows.py::test_bridge_timeout_does_not_wait_for_inherited_pipes[list-True]",
+        "windows/tests/test_windows.py::test_bridge_timeout_does_not_wait_for_inherited_pipes[list-False]",
+        "windows/tests/test_windows.py::test_windows_hidden_attribute",
+        "windows/tests/test_windows.py::test_exfat_undo_requires_same_volume_and_unchanged_content",
+        "windows/tests/test_windows.py::test_replacement_undo_rejects_changed_ntfs_backup[before_undo]",
+        "windows/tests/test_windows.py::test_replacement_undo_rejects_changed_ntfs_backup[after_first_undo_read]",
+        "windows/tests/test_windows.py::test_windows_move_first_undo_requires_original_source_directory[False]",
+        "windows/tests/test_windows.py::test_windows_move_first_undo_requires_original_source_directory[True]",
+        "windows/tests/test_windows.py::test_generic_move_undo_requires_original_directory_after_checkpoint[source]",
+        "windows/tests/test_windows.py::test_generic_move_undo_requires_original_directory_after_checkpoint[target]",
+        "windows/tests/test_windows.py::test_replacement_undo_resume_preserves_a_byte_identical_foreign_target",
+        "windows/tests/test_windows.py::test_replacement_tree_undo_cancel_discards_only_the_incomplete_copy",
+        "windows/tests/test_windows.py::test_replacement_tree_undo_resume_identifies_original_published_tree[displacement]",
+        "windows/tests/test_windows.py::test_replacement_tree_undo_resume_identifies_original_published_tree[publication]",
+        "windows/tests/test_windows.py::test_copy_preserves_native_attributes_and_times[False]",
+        "windows/tests/test_windows.py::test_copy_preserves_native_attributes_and_times[True]",
+        "windows/tests/test_windows.py::test_credentials_use_windows_vault_without_plaintext_file",
+        "windows/tests/test_windows.py::test_network_addresses_use_native_unc"
+      ]
+    },
+    {
+      "variant": "Linux-spezifisches Schlüsselbund-Fixture",
+      "junit": "build/qa-v65-full-windows/fixtures-retest/shard-34/results.xml",
+      "sha256": "76471fb1f14a50418f0ba19ba201f3c7534478baf5cd6f205f2a21fcaf884260",
+      "tests": 40,
+      "findings": "Der subprocess-basierte Secret-Service-Test benötigt Linux. Im direkten Windows-Sammellauf erreichte er den nativen Schlüsselspeicher mit einem synthetischen Wert. Der exakte Eintrag wurde entfernt, die Abwesenheit bestätigt und der Test plattformspezifisch markiert. Die erneut gelaufene Gruppe enthielt keinen Fehlschlag.",
+      "identified_tests": [
+        "linux/tests/test_cloud_trash.py::test_trash_commands_never_use_a_local_target[dropbox-None]",
+        "linux/tests/test_cloud_trash.py::test_trash_commands_never_use_a_local_target[pcloud-None]",
+        "linux/tests/test_cloud_trash.py::test_trash_commands_never_use_a_local_target[iclouddrive-None]",
+        "linux/tests/test_cloud_trash.py::test_mounted_pcloud_aliases_require_provider_trash",
+        "linux/tests/test_cloud_trash.py::test_onedrive_publication_receipt_binds_the_item_and_quickxorhash",
+        "linux/tests/test_cloud_trash.py::test_stale_or_ambiguous_selection_never_launches_delete",
+        "linux/tests/test_cloud_trash.py::test_changed_account_mount_and_reserved_path_are_rejected",
+        "linux/tests/test_cloud_trash.py::test_partial_batch_keeps_confirmed_history_without_local_recovery",
+        "linux/tests/test_cloud_trash.py::test_onedrive_trash_checks_path_from_provider_root[-fixture.txt]",
+        "linux/tests/test_cloud_trash.py::test_onedrive_trash_checks_path_from_provider_root[QA/Unterordner/-QA/Unterordner/fixture.txt]",
+        "linux/tests/test_cloud_trash.py::test_verified_drive_read_rejects_changed_content_type",
+        "linux/tests/test_cloud_trash.py::test_dropbox_folder_fingerprint_distinguishes_a_byte_identical_replacement",
+        "linux/tests/test_cloud_trash.py::test_drive_binary_inventory_and_staging_reject_provider_replacement[single]",
+        "linux/tests/test_cloud_trash.py::test_drive_binary_inventory_and_staging_reject_provider_replacement[folder]",
+        "linux/tests/test_cloud_trash.py::test_prepared_drive_export_survives_rename_and_can_be_undone",
+        "linux/tests/test_cloud_trash.py::test_native_drive_rename_keeps_history_only_if_write_might_have_run[False]",
+        "linux/tests/test_cloud_trash.py::test_native_drive_rename_keeps_history_only_if_write_might_have_run[True]",
+        "linux/tests/test_cloud_trash.py::test_native_drive_rename_recovers_lost_reply_and_binds_undo",
+        "linux/tests/test_cloud_trash.py::test_drive_trash_reconciles_only_the_same_object[True-failed]",
+        "linux/tests/test_cloud_trash.py::test_drive_trash_reconciles_only_the_same_object[True-timeout]",
+        "linux/tests/test_cloud_trash.py::test_drive_trash_reconciles_only_the_same_object[False-failed]",
+        "linux/tests/test_cloud_trash.py::test_drive_trash_reconciles_only_the_same_object[False-timeout]",
+        "linux/tests/test_cloud_trash.py::test_drive_trash_receipt_survives_restart_without_recording_an_unproven_result",
+        "linux/tests/test_cloud_trash.py::test_drive_trash_permission_denial_only_discards_a_proven_unapplied_intent[still_active]",
+        "linux/tests/test_cloud_trash.py::test_drive_trash_permission_denial_only_discards_a_proven_unapplied_intent[unconfirmed]",
+        "linux/tests/test_cloud_trash.py::test_drive_trash_permission_denial_only_discards_a_proven_unapplied_intent[already_trashed]",
+        "linux/tests/test_cloud_trash.py::test_drive_case_rename_binds_parent_and_uses_conditional_metadata_update",
+        "linux/tests/test_cloud_trash.py::test_drive_replacement_undo_checks_backup_before_touching_incoming_folder",
+        "linux/tests/test_cloud_trash.py::test_dropbox_move_hash_uses_raw_binary_hashes_for_each_provider_block",
+        "linux/tests/test_cloud_trash.py::test_native_move_reads_dropbox_hash_from_rclone_listing[dropbox]",
+        "linux/tests/test_cloud_trash.py::test_native_move_reads_dropbox_hash_from_rclone_listing[DropboxHash]",
+        "linux/tests/test_cloud_trash.py::test_docx_contents_ignore_zip_metadata_but_check_all_document_parts",
+        "linux/tests/test_server_connections.py::test_settings_validate_and_disable_remote_shell",
+        "linux/tests/test_server_connections.py::test_reconfigure_removes_old_secrets_without_affecting_cloud",
+        "linux/tests/test_server_connections.py::test_secret_is_only_in_stdin_and_child_environment",
+        "linux/tests/test_server_connections.py::test_key_permissions_and_encrypted_openssh_agent",
+        "linux/tests/test_server_connections.py::test_trust_unknown_known_and_changed",
+        "linux/tests/test_server_connections.py::test_known_host_check_reports_missing_openssh",
+        "linux/tests/test_server_connections.py::test_keyring_payload_not_in_command",
+        "linux/tests/test_server_connections.py::test_real_local_sftp_password_key_and_encrypted_key"
+      ]
+    },
+    {
+      "variant": "Lokaler SFTP mit dem rclone aus Windows v65",
+      "junit": "build/qa-v65-full-windows/packaged-sftp.xml",
+      "sha256": "1d4cc594b26a2607d515c892831a3f21fa707c8edc89f28e9b31bd1d98da2e23",
+      "tests": 1,
+      "findings": "Der Hauptlauf fand aus der Testinstallation kein rclone. Der Nachtest mit dem ausgelieferten Binary bestätigte Passwort, privaten Schlüssel, verschlüsselten privaten Schlüssel und Verweigerung ohne die bekannte Hostidentität am lokalen Testserver.",
+      "identified_tests": [
+        "linux/tests/test_server_connections.py::test_real_local_sftp_password_key_and_encrypted_key"
+      ]
+    }
+  ],
+  "package_audit": {
+    "relative_path": "build/qa-v65-full-windows/package-source-audit.json",
+    "sha256": "17aaaf0009d0f9b55f011c63268146933245a128964fa35adb1733cec9b53f97",
+    "bundled_python_files": 61,
+    "executable_entry_points": {
+      "OpenCommander.exe": "windows/launcher.py",
+      "helpers/OpenCommanderHelper.exe": "windows/helper.py"
+    },
+    "frozen_module_instances": 109
+  },
+  "archive": {
+    "repository_local_path": "build/qa-v65-dialog-scrollbars/package-reviewed/artifacts/OpenCommander-windows-x64.zip",
+    "sha256": "463ca2c26eeb515de6c89f025cbc63dca2454c5adb9668ff28fa50d8b0da17f3",
+    "unpacked_exe_sha256": "76c56f1e13a19581d3dea8d81b10fb80e69da9e8e44bf935c25b7f2a631cb666",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 4.969,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    }
+  },
+  "manual_matrices": {
+    "windows_base": {
+      "count": 158,
+      "status": {
+        "Bestanden": 129,
+        "Teilbelegt": 29
+      },
+      "local_evidence_links": 454,
+      "missing_local_links": [],
+      "sha256": "91b82ebb51f29e125cbde4907782f0d9a9f977134868c5b322a757af852a6478"
+    },
+    "historical_regressions": {
+      "count": 300,
+      "status": {
+        "Bereits behoben und nachgeprüft": 135,
+        "Nachgestellt, Fehler tritt nicht auf": 71,
+        "Teilbelegt": 66,
+        "Blockiert": 3,
+        "Bestanden": 5,
+        "Nicht geprüft": 18,
+        "Nicht zutreffend": 2
+      },
+      "local_evidence_links": 491,
+      "missing_local_links": [],
+      "sha256": "ad792bdb997a4e455c21b81e953757f7dcbbb441bbb4d3d88fc1e62e9c49faeb"
+    },
+    "mac_708_variants": {
+      "count": 14,
+      "status": {
+        "Bestanden": 9,
+        "Teilbelegt": 4,
+        "Blockiert": 1
+      },
+      "local_evidence_links": 58,
+      "missing_local_links": [],
+      "sha256": "455d7a18a80c0dc0e62defe61e29f3e5ea8ef141bb1b95c28ea94c8e3fa81ae9"
+    }
+  },
+  "test_repository_commit_for_initial_run": "1229b49",
+  "test_fixture_corrections_commit": "ce94c60"
+}
