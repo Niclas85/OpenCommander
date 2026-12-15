@@ -1,0 +1,113 @@
+{
+  "product_commit": "0445728",
+  "baseline_commit": "2e54c82",
+  "build": "Windows 0.3.25rc13 x64",
+  "test": "Auf demselben Laufwerksbuchstaben fehlt die Quelle, eine andere Quelle wird eingelegt, anschliessend kehrt das Original zurück.",
+  "expected": "Die App unterscheidet die Fehler, erhält denselben Auftrag und setzt erst mit dem Original fort.",
+  "status": "Bestanden für native CDFS-Quellen; physische exFAT- und NTFS-Varianten ausstehend",
+  "before": {
+    "version": "v10",
+    "fixture": "two independent native Windows virtual DVDs",
+    "phases": {
+      "absent": {
+        "job": "b53f94d949bd4fa8a4c53381b664b35b",
+        "message": "Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: [test DVD]/QA-source.bin",
+        "button": "Resume",
+        "visible": true,
+        "staging_sha256": "4e29ad18ab9f42d7c233500771a39d7c852b200baf328fd00fbbe3fecea1eb56"
+      },
+      "replacement": {
+        "job": "b53f94d949bd4fa8a4c53381b664b35b",
+        "message": "Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: [test DVD]/QA-source.bin",
+        "button": "Resume",
+        "visible": true,
+        "staging_sha256": "4e29ad18ab9f42d7c233500771a39d7c852b200baf328fd00fbbe3fecea1eb56"
+      },
+      "original": {
+        "job": "b53f94d949bd4fa8a4c53381b664b35b",
+        "button": "Resume",
+        "sha256": "28dcd3834d3428e30ed83d3d88108cbede3373b2be044f4ea61d2d089c0419d3",
+        "history_receipts": 1
+      }
+    },
+    "status": "passed",
+    "exe_sha256": "70147fd9701c83ea96dfbbc01865b04cf8cb809fdf1d95e5602890356bdb81dc",
+    "image_sha256": {
+      "OCQA_095A.iso": "7e69e2a82509134611b7610d59c2514ee59086897429cfab5357a8491f31a14b",
+      "OCQA_095B.iso": "97bf63d9b2c13d8d37e8bdda4b792eef617e25f321c279678096807a2e88b632"
+    },
+    "original_mount": {
+      "root": "D:\\",
+      "filesystem": "CDFS",
+      "device": "338978772"
+    },
+    "replacement_mount": {
+      "root": "D:\\",
+      "filesystem": "CDFS",
+      "device": "339044308"
+    },
+    "undo": true,
+    "control_unchanged": true,
+    "test_window_closed": true
+  },
+  "after": {
+    "version": "v11",
+    "fixture": "two independent native Windows virtual DVDs",
+    "phases": {
+      "absent": {
+        "job": "480c2cdfa8824a3e83e5e50b2f0d1535",
+        "message": "Laufwerk fehlt oder ist nicht erreichbar. Ursprünglichen Datenträger verbinden und fortsetzen. / Drive missing or unavailable. Reconnect the original drive and resume: [test DVD]/QA-source.bin",
+        "button": "Resume",
+        "visible": true,
+        "staging_sha256": "4e29ad18ab9f42d7c233500771a39d7c852b200baf328fd00fbbe3fecea1eb56"
+      },
+      "replacement": {
+        "job": "480c2cdfa8824a3e83e5e50b2f0d1535",
+        "message": "Am Laufwerkspfad ist ein anderer Datenträger verbunden. Ursprünglichen Datenträger verbinden und fortsetzen. / A different drive is connected at this path. Reconnect the original drive and resume: [test DVD]/QA-source.bin",
+        "button": "Resume",
+        "visible": true,
+        "staging_sha256": "4e29ad18ab9f42d7c233500771a39d7c852b200baf328fd00fbbe3fecea1eb56"
+      },
+      "original": {
+        "job": "480c2cdfa8824a3e83e5e50b2f0d1535",
+        "button": "Resume",
+        "sha256": "28dcd3834d3428e30ed83d3d88108cbede3373b2be044f4ea61d2d089c0419d3",
+        "history_receipts": 1
+      }
+    },
+    "status": "passed",
+    "exe_sha256": "e4b2c40fff171c3dd121d1d5377b07fc750fa87068390f115dcc24ba04fe2687",
+    "image_sha256": {
+      "OCQA_095A.iso": "b3c917a16eab877be9df80ff1cba84d9055526f776740e053bf6c9c8894fa101",
+      "OCQA_095B.iso": "5146779399ab2a319780e47cd30a52bb267c842f669baf29bce78ee7245fbe77"
+    },
+    "original_mount": {
+      "root": "D:\\",
+      "filesystem": "CDFS",
+      "device": "288581306"
+    },
+    "replacement_mount": {
+      "root": "D:\\",
+      "filesystem": "CDFS",
+      "device": "288646842"
+    },
+    "undo": true,
+    "control_unchanged": true,
+    "test_window_closed": true
+  },
+  "ui_accessibility_trees_sha256": {
+    "build/qa-device05-windows-raw-image-d05a59e/drive-v10-absent-message.json": "2ddfd11efc240caabb8a81969c6060d46e5858ea5f9ecdbefdfab6c244e9e42b",
+    "build/qa-device05-windows-raw-image-d05a59e/drive-v10-replacement-message.json": "2ddfd11efc240caabb8a81969c6060d46e5858ea5f9ecdbefdfab6c244e9e42b",
+    "build/qa-device05-windows-raw-image-d05a59e/drive-v11-absent-message.json": "be025ffbc1ff0ed96636583f508bbda3fbf059c13c69f56b12efd9fce50a9cc7",
+    "build/qa-device05-windows-raw-image-d05a59e/drive-v11-replacement-message.json": "5594dbd961b2f35ae61fe844943e37e944f2b0a54c2fd092837a8ff99e2d7cd9"
+  },
+  "target_readback": "whole-file SHA-256 matches data independently read from the original image",
+  "package": "build/qa-device05-windows-raw-image-d05a59e/fixed-package-v11/unpacked/OpenCommander/OpenCommander.exe",
+  "package_files_verified": 749,
+  "component_tests": {
+    "windows_passed": 3,
+    "linux_passed": 3
+  },
+  "images_attached_readonly": true,
+  "physical_media_operations": false
+}
