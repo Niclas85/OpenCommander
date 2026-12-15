@@ -1,0 +1,469 @@
+{
+  "case": "SAFE-07",
+  "build": "Windows 0.3.25rc13 x64 v76 / 2930c03",
+  "zip_sha256": "3d48f56b372ee06a45f249523d31d30a473fe1908d9b927efb3a7b71bd99582c",
+  "exe_sha256": "95fe99f226dd898ba8028fdd9c2c8576396f602360aa645358003996d1ed6ed1",
+  "synthetic_zip_sha256": "e834833712a5e2a96c3c35280ef25c2da95e5ad2ea063ed2c71ce02815237211",
+  "synthetic_jpeg_sha256": "f81225eda8cd58e9b1c2688043521c552599173739bdebc43de7939dd938b00d",
+  "samples": [
+    {
+      "cycle": 0,
+      "rss": 164859904,
+      "private": 112599040,
+      "threads": 33,
+      "handles": 1951
+    },
+    {
+      "cycle": 5,
+      "rss": 164941824,
+      "private": 112668672,
+      "threads": 33,
+      "handles": 1961
+    },
+    {
+      "cycle": 10,
+      "rss": 165187584,
+      "private": 112951296,
+      "threads": 33,
+      "handles": 1965
+    },
+    {
+      "cycle": 15,
+      "rss": 165322752,
+      "private": 113029120,
+      "threads": 33,
+      "handles": 1971
+    },
+    {
+      "cycle": 20,
+      "rss": 162750464,
+      "private": 110419968,
+      "threads": 33,
+      "handles": 1976
+    },
+    {
+      "cycle": 25,
+      "rss": 165404672,
+      "private": 113049600,
+      "threads": 32,
+      "handles": 1970
+    },
+    {
+      "cycle": 30,
+      "rss": 165556224,
+      "private": 113197056,
+      "threads": 32,
+      "handles": 1978
+    },
+    {
+      "cycle": 35,
+      "rss": 167702528,
+      "private": 115245056,
+      "threads": 32,
+      "handles": 1983
+    },
+    {
+      "cycle": 40,
+      "rss": 167727104,
+      "private": 115236864,
+      "threads": 32,
+      "handles": 1987
+    },
+    {
+      "cycle": 45,
+      "rss": 167976960,
+      "private": 115240960,
+      "threads": 32,
+      "handles": 1991
+    },
+    {
+      "cycle": 50,
+      "rss": 168132608,
+      "private": 115245056,
+      "threads": 32,
+      "handles": 1995
+    },
+    {
+      "cycle": 51,
+      "rss": 165408768,
+      "private": 112459776,
+      "threads": 29,
+      "handles": 1986
+    },
+    {
+      "cycle": 52,
+      "rss": 165572608,
+      "private": 112459776,
+      "threads": 29,
+      "handles": 1988
+    },
+    {
+      "cycle": 53,
+      "rss": 162918400,
+      "private": 110686208,
+      "threads": 25,
+      "handles": 1978
+    }
+  ],
+  "completed_cycles": 50,
+  "dpi": 96,
+  "paused_job": {
+    "id": "2f3f45442bd84fc8b30f627f0f32f61b",
+    "provisional_history_key": "b46ee628c9974b2e9fd57ff07504750a",
+    "stage_bytes": 1048576,
+    "stage_sha256": "66d500499a4f41d21329c4bdccd5681292b9dbc688d53b45dcf37afdb15997f9",
+    "original_file_bytes": 8388608,
+    "journal_checkpoints": 1,
+    "checkpoint_record_sha256": "09571b1e01f2f2c0b31a382e970af8e052f67cd8d48afeed30fe025975c019d5",
+    "unchanged_after_dialog_cycles": true,
+    "unchanged_after_restart": true,
+    "unchanged_after_regular_exit": true,
+    "resumed_after_restart": true,
+    "completed_history_id": "9e968420b93741718a9ba9e844429805",
+    "queue_and_staging_clean": true,
+    "source_and_destination_sha256": "aec438d18c04a12084e5fc25a2c6b6bdfcb516f813f523ca1ff0a855a20b47e7",
+    "independent_target_sha256": "b050d5f30d6dc330c400e6ff2e95575592a093851e2cf24c67195807cca93636"
+  },
+  "screenshot": {
+    "name": "build/qa-v76-context-menu/8d8aa7ed54/native-zip-preview.png",
+    "sha256": "fd93011e1af7141e290811548f63092a5450168cf90e0db032a7c3bc7721d0fb",
+    "width": 1056,
+    "height": 799
+  },
+  "visible_properties": [],
+  "handles_by_phase": [
+    [
+      1951,
+      1952,
+      1953,
+      1953
+    ],
+    [
+      1953,
+      1954,
+      1955,
+      1967
+    ],
+    [
+      1967,
+      1956,
+      1957,
+      1957
+    ],
+    [
+      1957,
+      1958,
+      1959,
+      1959
+    ],
+    [
+      1959,
+      1960,
+      1961,
+      1961
+    ],
+    [
+      1961,
+      1962,
+      1963,
+      1963
+    ],
+    [
+      1963,
+      1964,
+      1965,
+      1961
+    ],
+    [
+      1961,
+      1961,
+      1962,
+      1973
+    ],
+    [
+      1973,
+      1973,
+      1963,
+      1963
+    ],
+    [
+      1963,
+      1964,
+      1965,
+      1965
+    ],
+    [
+      1965,
+      1966,
+      1967,
+      1967
+    ],
+    [
+      1967,
+      1968,
+      1969,
+      1969
+    ],
+    [
+      1969,
+      1966,
+      1967,
+      1967
+    ],
+    [
+      1967,
+      1968,
+      1970,
+      1981
+    ],
+    [
+      1981,
+      1970,
+      1971,
+      1971
+    ],
+    [
+      1971,
+      1972,
+      1973,
+      1973
+    ],
+    [
+      1973,
+      1974,
+      1975,
+      1975
+    ],
+    [
+      1975,
+      1976,
+      1977,
+      1977
+    ],
+    [
+      1977,
+      1978,
+      1979,
+      1981
+    ],
+    [
+      1981,
+      1977,
+      1987,
+      1976
+    ],
+    [
+      1976,
+      1976,
+      1973,
+      1973
+    ],
+    [
+      1973,
+      1967,
+      1968,
+      1968
+    ],
+    [
+      1968,
+      1969,
+      1970,
+      1970
+    ],
+    [
+      1970,
+      1971,
+      1972,
+      1972
+    ],
+    [
+      1972,
+      1973,
+      1974,
+      1974
+    ],
+    [
+      1970,
+      1981,
+      1971,
+      1971
+    ],
+    [
+      1971,
+      1971,
+      1972,
+      1972
+    ],
+    [
+      1972,
+      1973,
+      1974,
+      1974
+    ],
+    [
+      1974,
+      1975,
+      1976,
+      1976
+    ],
+    [
+      1976,
+      1977,
+      1978,
+      1978
+    ],
+    [
+      1978,
+      1979,
+      1980,
+      1976
+    ],
+    [
+      1976,
+      1987,
+      1977,
+      1977
+    ],
+    [
+      1977,
+      1978,
+      1979,
+      1979
+    ],
+    [
+      1979,
+      1980,
+      1981,
+      1981
+    ],
+    [
+      1981,
+      1982,
+      1983,
+      1983
+    ],
+    [
+      1983,
+      1984,
+      1985,
+      1985
+    ],
+    [
+      1985,
+      1986,
+      1987,
+      1982
+    ],
+    [
+      1982,
+      1993,
+      1983,
+      1983
+    ],
+    [
+      1983,
+      1984,
+      1985,
+      1985
+    ],
+    [
+      1985,
+      1986,
+      1987,
+      1987
+    ],
+    [
+      1987,
+      1988,
+      1989,
+      1989
+    ],
+    [
+      1989,
+      1990,
+      1991,
+      1991
+    ],
+    [
+      1991,
+      1992,
+      1993,
+      1999
+    ],
+    [
+      1999,
+      1999,
+      1989,
+      1989
+    ],
+    [
+      1989,
+      1990,
+      1991,
+      1991
+    ],
+    [
+      1991,
+      1992,
+      1993,
+      1993
+    ],
+    [
+      1993,
+      1994,
+      1995,
+      1995
+    ],
+    [
+      1995,
+      1996,
+      1997,
+      1997
+    ],
+    [
+      1997,
+      1998,
+      2005,
+      2005
+    ],
+    [
+      2005,
+      1994,
+      1995,
+      1995
+    ]
+  ],
+  "late_deltas_35_seconds": {
+    "rss": -1941504,
+    "private": -1912832,
+    "threads": -8,
+    "handles": 27
+  },
+  "elapsed_seconds": 78.031,
+  "deltas": {
+    "rss": 548864,
+    "private": -139264,
+    "threads": -4,
+    "handles": 35
+  },
+  "cache_clean_after_every_cycle": true,
+  "phase_order": [
+    "before",
+    "after_preview",
+    "after_properties",
+    "after_settings"
+  ],
+  "dialog_opens": 150,
+  "warmup_cycles": 5,
+  "resume_action": {
+    "Name": "Resume",
+    "Action": "invoke"
+  },
+  "status": "handle_or_thread_limit_exceeded",
+  "exit_code": 0,
+  "matrix_status": "Teilbelegt",
+  "preparation": "The bundled FileEngine created a new job and actually wrote the first 1 MiB on an isolated NTFS profile. Only the unmodified portable Windows EXE ran the dialog soak, regular restart and UI Resume.",
+  "invariant": "Job ID, complete queue record, checkpoint record, optional prior history, staging byte count, staging SHA-256 and the independent target were confirmed every five cycles, after normal shutdown and after restart.",
+  "history_note": "An incomplete local copy has no completed history entry. The one new copy receipt after Resume is a separate record from the provisional operation key.",
+  "scope": "Compact D2 sample and 50 app-dialog cycles. The two-hour SAFE-06 VM test is a separate acceptance case."
+}
