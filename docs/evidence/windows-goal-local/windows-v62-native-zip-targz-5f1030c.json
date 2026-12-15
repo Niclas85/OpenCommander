@@ -1,0 +1,260 @@
+{
+  "cases": [
+    "REG-ARCH-05",
+    "REG-ARCH-06: normal NTFS variant",
+    "ARCH-02",
+    "ARCH-04",
+    "TRASH-05"
+  ],
+  "product_commit": "5f1030c",
+  "result": "Normaler Entpackablauf bestand mit ZIP und TAR.GZ im entpackten Windows-Paket.",
+  "execution": "Unveränderte entpackte Windows-EXE mit zwei privaten NTFS-Profilen, separatem Win32-Desktop und synthetischen Dateien. Windows-Tastenmeldungen für Öffnen, F5 und F6. UI Automation bestätigte die sichtbaren Ergebniszeilen und betätigte Rückgängig. Englisch/Hell bei 96 DPI.",
+  "expected": "F6 verweigert das Verschieben von Archivmitgliedern. F5 entpackt gezielt einen Eintrag oder Ordner beziehungsweise ohne Auswahl das gesamte Archiv. Bei einer vorhandenen Datei erhält F5 beide Versionen. Rückgängig funktioniert für das Entpacken auch nach Neustart.",
+  "actual": "Beide Formate behielten Unicode-Namen und leere Unterordner. Beim Einzelentpacken blieb der nicht markierte Dateieintrag im Archiv. F5 erzeugte bei der Kollision einen Namen mit (2). Die beiden Einzelextraktionen waren nach Neustart einzeln rückgängig zu machen. Rückgängig nach der vollständigen Extraktion entfernte alle neu angelegten öffentlichen Ziele. Quellarchive, vorhandene Zieldatei und Kontrollobjekt blieben bytegleich.",
+  "remaining_for_reg_arch_06": "Das gezielte Austauschen des Zielordners und Abbrechen während des laufenden Entpackens sind im Vorbefund mit abgeglichenem Paketcode belegt. Der getrennte Lauf mit gesundem Wechselmedium bleibt offen.",
+  "targeted_windows_tests": {
+    "passed": 20,
+    "deselected": 722,
+    "junit": "windows-v62-native-zip-targz-5f1030c-junit.xml"
+  },
+  "runs": {
+    "zip": {
+      "case": "REG-ARCH-05 and ordinary NTFS variant of REG-ARCH-06 / ARCH-02 / ARCH-04",
+      "build": "Windows v62 5f1030c",
+      "format": "zip",
+      "zip_sha256": "7635e2103cad0a9aa0c1e0456fe86100867b34091c8986a6b5649cdfa8b5d2b5",
+      "exe_sha256": "2ee9673aa61333d47bf892ea8a99e4bc43aecabf9910a88f7cb43c787de7b626",
+      "archive_sha256": "cf14975f9565813f452834a6740b29c932cd702ba5bbc6fe6b60d64269255329",
+      "expected_member_sha256": {
+        "QA Prüfung.txt": "428dc94d5a0f0873829be053f8603e8e39b29b44578c36b0828a1aa0901a6522",
+        "QA Ordner/Grösse 日本.txt": "d11534178737337d1be1b3027f934ad6872bbf958f2f5b8d696d9aeacce00c87",
+        "QA Outside.txt": "d5ba44ed2e93495cf49d39edc1450c3ded637ad85757c6d30f88f268d09df1f4"
+      },
+      "original_targets_sha256": {
+        "QA Control.txt": "8f4381676efc48ddca8e5ba8268190121733018d1c4f4ec25edd6cda25c5c5c3",
+        "QA Prüfung.txt": "3060537c325f8648aa3f3a9e7bd479602a26ddfc7d22a63364912f0cdfed07e9"
+      },
+      "snapshots": [
+        {
+          "name": "selected-archive-outputs.png",
+          "sha256": "7c653906ded7fc0fba0fa52eae5d1eaa31170428135fd4f29878513dc9641f0a",
+          "width": 1400,
+          "height": 960,
+          "repository_local_path": "build/qa-v62-native-archive/a4be1474ea/selected-archive-outputs.png"
+        },
+        {
+          "name": "full-archive-output.png",
+          "sha256": "ada827c82d544f5fdb74c33bbe14420cd7234e579f8bc214c309625318a5d74f",
+          "width": 1400,
+          "height": 960,
+          "repository_local_path": "build/qa-v62-native-archive/a4be1474ea/full-archive-output.png"
+        }
+      ],
+      "dpi": 96,
+      "read_only_message": [
+        {
+          "Name": "Archive contents are read-only. Use Extract or Copy to unpack them.",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true,
+          "Left": 18.0,
+          "Top": 932.0,
+          "Width": 1353.0,
+          "Height": 13.0,
+          "Text": null,
+          "Selected": null
+        }
+      ],
+      "single_member_only": true,
+      "folder_only_and_empty_child": true,
+      "visible_selected_outputs": [
+        {
+          "Name": "QA Ordner",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 905.0,
+          "Top": 387.0,
+          "Width": 198.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Prüfung (2).txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 905.0,
+          "Top": 491.0,
+          "Width": 198.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        }
+      ],
+      "two_undo_actions_in_new_process": true,
+      "whole_archive_by_f5_with_no_selection": true,
+      "visible_full_outputs": [
+        {
+          "Name": "QA Ordner",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 905.0,
+          "Top": 387.0,
+          "Width": 198.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Outside.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 905.0,
+          "Top": 491.0,
+          "Width": 198.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Prüfung (2).txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 905.0,
+          "Top": 543.0,
+          "Width": 198.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        }
+      ],
+      "all_original_bytes_preserved": true,
+      "result": "passed",
+      "window_closed": true
+    },
+    "tar.gz": {
+      "case": "REG-ARCH-05 and ordinary NTFS variant of REG-ARCH-06 / ARCH-02 / ARCH-04",
+      "build": "Windows v62 5f1030c",
+      "format": "tar.gz",
+      "zip_sha256": "7635e2103cad0a9aa0c1e0456fe86100867b34091c8986a6b5649cdfa8b5d2b5",
+      "exe_sha256": "2ee9673aa61333d47bf892ea8a99e4bc43aecabf9910a88f7cb43c787de7b626",
+      "archive_sha256": "96fa5177c680739f066524d7b12d2b5d6d3f5ab98a5100f4863909a40913ef59",
+      "expected_member_sha256": {
+        "QA Prüfung.txt": "428dc94d5a0f0873829be053f8603e8e39b29b44578c36b0828a1aa0901a6522",
+        "QA Ordner/Grösse 日本.txt": "d11534178737337d1be1b3027f934ad6872bbf958f2f5b8d696d9aeacce00c87",
+        "QA Outside.txt": "d5ba44ed2e93495cf49d39edc1450c3ded637ad85757c6d30f88f268d09df1f4"
+      },
+      "original_targets_sha256": {
+        "QA Control.txt": "8f4381676efc48ddca8e5ba8268190121733018d1c4f4ec25edd6cda25c5c5c3",
+        "QA Prüfung.txt": "3060537c325f8648aa3f3a9e7bd479602a26ddfc7d22a63364912f0cdfed07e9"
+      },
+      "snapshots": [
+        {
+          "name": "selected-archive-outputs.png",
+          "sha256": "e9eb935e209fccb05cd2f185bb0d756b02f67d389e982f1e5eda230cf0a2f122",
+          "width": 1400,
+          "height": 960,
+          "repository_local_path": "build/qa-v62-native-archive/e4e4b61d71/selected-archive-outputs.png"
+        },
+        {
+          "name": "full-archive-output.png",
+          "sha256": "b5b52fb8c9e372bd8d8083a9fcf4f71802d216b4d161a86af4eadf421b4cd206",
+          "width": 1400,
+          "height": 960,
+          "repository_local_path": "build/qa-v62-native-archive/e4e4b61d71/full-archive-output.png"
+        }
+      ],
+      "dpi": 96,
+      "read_only_message": [
+        {
+          "Name": "Archive contents are read-only. Use Extract or Copy to unpack them.",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true,
+          "Left": 18.0,
+          "Top": 932.0,
+          "Width": 1353.0,
+          "Height": 13.0,
+          "Text": null,
+          "Selected": null
+        }
+      ],
+      "single_member_only": true,
+      "folder_only_and_empty_child": true,
+      "visible_selected_outputs": [
+        {
+          "Name": "QA Ordner",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 905.0,
+          "Top": 387.0,
+          "Width": 198.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Prüfung (2).txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 905.0,
+          "Top": 491.0,
+          "Width": 198.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        }
+      ],
+      "two_undo_actions_in_new_process": true,
+      "whole_archive_by_f5_with_no_selection": true,
+      "visible_full_outputs": [
+        {
+          "Name": "QA Ordner",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 905.0,
+          "Top": 387.0,
+          "Width": 198.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Outside.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 905.0,
+          "Top": 491.0,
+          "Width": 198.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Prüfung (2).txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 905.0,
+          "Top": 543.0,
+          "Width": 198.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        }
+      ],
+      "all_original_bytes_preserved": true,
+      "result": "passed",
+      "window_closed": true
+    }
+  }
+}
