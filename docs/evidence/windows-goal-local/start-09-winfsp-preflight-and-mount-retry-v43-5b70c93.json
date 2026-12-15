@@ -1,0 +1,118 @@
+{
+  "case": "START-09 / DEVICE-05",
+  "issue": "WIN-20261215-07",
+  "fixed": "5b70c93",
+  "baseline": {
+    "case": "START-09 / DEVICE-05",
+    "commit": "4721998",
+    "package": "Windows 0.3.25rc13 x64 v42",
+    "exe_sha256": "ed3cf50e2826779e10a229db8a4fd2ab000aed8cf26cdf0ef59d7bcabc20f79b",
+    "zip_sha256": "b2f1c5af3e45bf96d94db5b250377e1520c671cc0c164b7f99739fb779676249",
+    "cases": {
+      "missing": {
+        "message": "WinFsp fehlt. Bitte von https://winfsp.dev installieren, danach erneut verbinden. / Install WinFsp, then reconnect. · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit",
+        "control_remaining": false,
+        "events": [
+          "probe"
+        ],
+        "no_mount_path": true,
+        "screenshot_sha256": "a5f0b79f744ea40c04730de9bca693290e84905f73e3cc3e4316807d039c4b4f",
+        "screenshot": "build/qa-winfsp-preflight-v43/v42/missing.png"
+      },
+      "denied": {
+        "message": "WinFsp fehlt. Bitte von https://winfsp.dev installieren, danach erneut verbinden. / Install WinFsp, then reconnect. · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit",
+        "control_remaining": false,
+        "events": [
+          "probe"
+        ],
+        "no_mount_path": true,
+        "screenshot_sha256": "a5f0b79f744ea40c04730de9bca693290e84905f73e3cc3e4316807d039c4b4f",
+        "screenshot": "build/qa-winfsp-preflight-v43/v42/denied.png"
+      },
+      "launch": {
+        "message": "QA backend could not start · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit",
+        "control_remaining": true,
+        "events": [
+          "probe",
+          "backend lookup",
+          "store",
+          "spawn rejected"
+        ],
+        "no_mount_path": true,
+        "screenshot_sha256": "313cc077b123f0187320cae9a40efdb82e4b48f9f58d77142125d88094efbf68",
+        "screenshot": "build/qa-winfsp-preflight-v43/v42/launch.png"
+      }
+    },
+    "scope": "Native Windows Qt offscreen with unchanged package modules. Only the WinFsp registration query and backend spawn for a synthetic WebDAV fixture were intercepted. Temporary mount-control credentials were simulated in memory. No real service changes or network requests.",
+    "local_pane_operable": true,
+    "local_sha256": "ec35751c44aeb530a3346b8b5d201fe3f128330d74323dafbd538cbb20658483",
+    "fixture_configuration_unchanged": true,
+    "test_window_closed": true
+  },
+  "retest": {
+    "case": "START-09 / DEVICE-05",
+    "commit": "5b70c93",
+    "package": "Windows 0.3.25rc13 x64 v43",
+    "exe_sha256": "375482727210e4409de035a93bd40973e880d17e090910853b0132a276436fa9",
+    "zip_sha256": "2dfbd01f750cc7f238a1c095fef399e4aa3a6cc63fc62a12eb75658007507c38",
+    "cases": {
+      "missing": {
+        "message": "WinFsp fehlt. Bitte von https://winfsp.dev installieren, danach erneut verbinden. / Install WinFsp, then reconnect. · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit",
+        "control_remaining": false,
+        "events": [
+          "probe"
+        ],
+        "no_mount_path": true,
+        "screenshot_sha256": "a5f0b79f744ea40c04730de9bca693290e84905f73e3cc3e4316807d039c4b4f",
+        "screenshot": "build/qa-winfsp-preflight-v43/v43/missing.png"
+      },
+      "denied": {
+        "message": "WinFsp-Registrierung konnte nicht gelesen werden. Windows-Zugriff prüfen und erneut verbinden. / Could not read the WinFsp registration. Check Windows access and reconnect. · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit",
+        "control_remaining": false,
+        "events": [
+          "probe"
+        ],
+        "no_mount_path": true,
+        "screenshot_sha256": "634e0449400352619a1fa8f7e37096abf10eaa59aa1a650294c1be10443d9ed0",
+        "screenshot": "build/qa-winfsp-preflight-v43/v43/denied.png"
+      },
+      "launch": {
+        "message": "QA backend could not start · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit",
+        "control_remaining": false,
+        "events": [
+          "probe",
+          "backend lookup",
+          "store",
+          "spawn rejected",
+          "clear",
+          "probe",
+          "backend lookup",
+          "store",
+          "spawn rejected",
+          "clear"
+        ],
+        "no_mount_path": true,
+        "screenshot_sha256": "313cc077b123f0187320cae9a40efdb82e4b48f9f58d77142125d88094efbf68",
+        "screenshot": "build/qa-winfsp-preflight-v43/v43/launch.png"
+      }
+    },
+    "scope": "Native Windows Qt offscreen with unchanged package modules. Only the WinFsp registration query and backend spawn for a synthetic WebDAV fixture were intercepted. Temporary mount-control credentials were simulated in memory. No real service changes or network requests.",
+    "local_pane_operable": true,
+    "local_sha256": "ec35751c44aeb530a3346b8b5d201fe3f128330d74323dafbd538cbb20658483",
+    "fixture_configuration_unchanged": true,
+    "test_window_closed": true
+  },
+  "windows_tests_passed": 28,
+  "zip_entries_verified": 749,
+  "unmodified_exe_smoke": {
+    "elapsed_seconds": 5.032,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "remaining": "Actual unavailable WinFsp service in a separate Windows guest."
+}

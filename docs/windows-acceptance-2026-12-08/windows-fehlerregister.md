@@ -254,3 +254,7 @@ In v40 liess sich das Problem für ein fehlendes SMB-Quellverzeichnis mit und oh
 ### WIN-20261215-06 · Google-Hinweis ausserhalb der sichtbaren Anmeldeauswahl
 
 In v41 lag der Hinweis bei kompaktem Fenster vollständig ausserhalb des sichtbaren Formularbereichs, während die Auswahl und Schaltfläche bereits sichtbar waren. 4721998 zeigt den Hinweis unmittelbar vor der Auswahl. Im gepackten Windows-Qt-Code waren bei 100 und 150 Prozent je 32 logische Pixel Hinweistext sichtbar. Der Text blieb beim Wechsel zur Expertenansicht verborgen. [Vorher](../../build/qa-google-choice-hint-v42/v41-1.5/de-browser-preselected.png) · [Nachher](../../build/qa-google-choice-hint-v42/v42-1.5/de-browser-preselected.png) · [Prüfbeleg](../evidence/windows-goal-local/auth-09-windows-google-choice-visible-hint-v42-4721998.json)
+
+### WIN-20261215-07 · WinFsp-Zugriffsfehler und Rückstände beim fehlgeschlagenen Start
+
+v42 meldete bei verweigertem Lesen des Registrierungsschlüssels irreführend eine fehlende Installation. Wenn der rclone-Prozess nicht gestartet werden konnte, blieben die temporären Steuerdaten hängen. 5b70c93 unterscheidet die Meldungen und räumt nach einem fehlgeschlagenen Start auf. Die mit kontrollierten Systemantworten geprüfte lokale Dateiansicht blieb bedienbar. [A/B-Prüfbeleg](../evidence/windows-goal-local/start-09-winfsp-preflight-and-mount-retry-v43-5b70c93.json)
