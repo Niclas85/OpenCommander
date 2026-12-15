@@ -1,0 +1,127 @@
+{
+  "case": "REG-FS-05 / TRASH-07",
+  "issue": "WIN-20261215-05",
+  "result": "First Undo blocked in three real SMB folder variants. Hardware volume remount remains open.",
+  "baseline": {
+    "case": "REG-FS-05 first Undo",
+    "commit": "a469bee",
+    "package": "Windows 0.3.25rc13 x64 v40",
+    "exe_sha256": "c115a4d5bc5ab27b528492c63009a93e4b86b7148e46a61e36a361b2afad0025",
+    "zip_sha256": "abfc615677cb9990a9a72fd340ba5316f5c21bbbc7b14b53cb89a7ecf15adb78",
+    "scope": "Native SMB test share and local NTFS. Undo and move modules executed from the package. Only own QA folders and synthetic files.",
+    "cases": [
+      {
+        "variant": "missing-directory",
+        "replace": true,
+        "id": "d537eeedaed84f23b3c472b36e231008",
+        "stopped": false,
+        "wrote_to_wrong_location": true,
+        "reason": null,
+        "history_remained_pending": false,
+        "completed_when_original_returned": false,
+        "original_sha256": "5888a15beb55306101ecde3b1683ba532f0f08b6c4aefbea0543191cf8cf31aa",
+        "old_target_sha256": "2c518dfabbe92ff2ba4ecee2e3d4dacf4d3e528a8b6a9738da038cc748bec1ac",
+        "control_sha256": null
+      },
+      {
+        "variant": "replacement-directory",
+        "replace": true,
+        "id": "5658d92d52cf43f49ceb0881fc8ffc43",
+        "stopped": false,
+        "wrote_to_wrong_location": true,
+        "reason": null,
+        "history_remained_pending": false,
+        "completed_when_original_returned": false,
+        "original_sha256": "5888a15beb55306101ecde3b1683ba532f0f08b6c4aefbea0543191cf8cf31aa",
+        "old_target_sha256": "2c518dfabbe92ff2ba4ecee2e3d4dacf4d3e528a8b6a9738da038cc748bec1ac",
+        "control_sha256": "4110954b136a7250dd16f3bf8e6437dd13b69c72698ef96590209194642f2458"
+      },
+      {
+        "variant": "missing-without-replacement",
+        "replace": false,
+        "id": "65e766bbf136483e9cabf5ddf922297f",
+        "stopped": false,
+        "wrote_to_wrong_location": true,
+        "reason": null,
+        "history_remained_pending": false,
+        "completed_when_original_returned": false,
+        "original_sha256": "5888a15beb55306101ecde3b1683ba532f0f08b6c4aefbea0543191cf8cf31aa",
+        "old_target_sha256": null,
+        "control_sha256": null
+      }
+    ],
+    "remote_qa_path": "\\\\192.168.0.22\\Test\\OpenCommander-QA-first-undo-98f6ce8f3f7644c189ea4a867e8425aa"
+  },
+  "fixed": {
+    "case": "REG-FS-05 first Undo",
+    "commit": "c7e17b9",
+    "package": "Windows 0.3.25rc13 x64 v41",
+    "exe_sha256": "543f419d973f4f38da03aa3fe54eb62b58598b354fd3fd4fedf0583b571023b8",
+    "zip_sha256": "9b7a60e9401d505146e677a7bbe42a5ff47a611ac7a7cb7a7fc0c00951cb1236",
+    "scope": "Native SMB test share and local NTFS. Undo and move modules executed from the package. Only own QA folders and synthetic files.",
+    "cases": [
+      {
+        "variant": "missing-directory",
+        "replace": true,
+        "id": "a0c1ef31fee4435dbfcfbbc97e63cfb3",
+        "stopped": true,
+        "wrote_to_wrong_location": false,
+        "reason": {
+          "code": "source_location_unavailable",
+          "path": "\\\\192.168.0.22\\Test\\OpenCommander-QA-first-undo-3450125e450a4ab19080b9d46c2899d9\\missing-directory-original\\QA source file.txt"
+        },
+        "history_remained_pending": true,
+        "completed_when_original_returned": true,
+        "original_sha256": "5888a15beb55306101ecde3b1683ba532f0f08b6c4aefbea0543191cf8cf31aa",
+        "old_target_sha256": "2c518dfabbe92ff2ba4ecee2e3d4dacf4d3e528a8b6a9738da038cc748bec1ac",
+        "control_sha256": null
+      },
+      {
+        "variant": "replacement-directory",
+        "replace": true,
+        "id": "d1ad28addcfc42eba3c6954cc9c9f4f9",
+        "stopped": true,
+        "wrote_to_wrong_location": false,
+        "reason": {
+          "code": "source_location_unavailable",
+          "path": "\\\\192.168.0.22\\Test\\OpenCommander-QA-first-undo-3450125e450a4ab19080b9d46c2899d9\\replacement-directory-original\\QA source file.txt"
+        },
+        "history_remained_pending": true,
+        "completed_when_original_returned": true,
+        "original_sha256": "5888a15beb55306101ecde3b1683ba532f0f08b6c4aefbea0543191cf8cf31aa",
+        "old_target_sha256": "2c518dfabbe92ff2ba4ecee2e3d4dacf4d3e528a8b6a9738da038cc748bec1ac",
+        "control_sha256": "4110954b136a7250dd16f3bf8e6437dd13b69c72698ef96590209194642f2458"
+      },
+      {
+        "variant": "missing-without-replacement",
+        "replace": false,
+        "id": "65d8a5f4482a46f7b4cbc2594bef1f40",
+        "stopped": true,
+        "wrote_to_wrong_location": false,
+        "reason": {
+          "code": "source_location_unavailable",
+          "path": "\\\\192.168.0.22\\Test\\OpenCommander-QA-first-undo-3450125e450a4ab19080b9d46c2899d9\\missing-without-replacement-original\\QA source file.txt"
+        },
+        "history_remained_pending": true,
+        "completed_when_original_returned": true,
+        "original_sha256": "5888a15beb55306101ecde3b1683ba532f0f08b6c4aefbea0543191cf8cf31aa",
+        "old_target_sha256": null,
+        "control_sha256": null
+      }
+    ],
+    "remote_qa_path": "\\\\192.168.0.22\\Test\\OpenCommander-QA-first-undo-3450125e450a4ab19080b9d46c2899d9"
+  },
+  "targeted_tests_passed": 9,
+  "zip_entries_verified": 749,
+  "unmodified_exe_smoke": {
+    "elapsed_seconds": 3.954,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "test_data_retained": true
+}

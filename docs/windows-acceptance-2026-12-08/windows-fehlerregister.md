@@ -246,3 +246,7 @@ Der Windows-Regressionstest schlug in v38 für den Namensfilter fehl. Der parall
 ### WIN-20261215-04 · Rückgängig verliert den Eintrag bei fehlender SMB-Quelle
 
 In v39 konnte die App eine unterbrochene Rücknahme abschliessen, obwohl das ursprünglich wiederhergestellte SMB-Quellverzeichnis inzwischen fehlte. Beim fehlenden SMB-Ziel erschien WinError 3. 3a0cfd8 und a469bee erhalten den offenen Eintrag und benennen die betroffene Seite. In beiden Richtungen bestätigte v40 die fehlenden und ausgetauschten Verzeichnisse, die Wiederaufnahme am Originalpfad und beide Datei-SHA-256. [Prüfbeleg](../evidence/windows-goal-local/reg-fs-05-windows-smb-move-undo-recovery-v40-a469bee.json)
+
+### WIN-20261215-05 · Erster Rückgängig-Versuch schrieb in Ersatzordner
+
+In v40 liess sich das Problem für ein fehlendes SMB-Quellverzeichnis mit und ohne Ersetzen sowie für ein anderes Verzeichnis am gleichen Pfad nachstellen. Windows v41 speichert die ursprüngliche Quellordnerkennung beim Verschieben. Auf der echten SMB-Testfreigabe hielt der erste Rückgängig-Versuch an, wenn der Quellordner fehlte oder am selben Pfad durch einen anderen Ordner ersetzt war. Das galt mit und ohne «Ersetzen». Die App behielt den Historieneintrag und schrieb erst nach Rückkehr des Originals. SHA-256 der wiederhergestellten Dateien und der Kontrolldatei stimmten. [Prüfbeleg](../evidence/windows-goal-local/reg-fs-05-first-undo-windows-smb-v41-c7e17b9.json)
