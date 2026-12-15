@@ -345,3 +345,7 @@ Die entpackte Windows-v71-EXE aus `9371c68` zeigt nach einem SHA-256-Konflikt im
 ### WIN-20261215-25 · App-Start auf einem beschreibbaren WinFsp-Profilvolume scheiterte
 
 Windows v72 beendete sich beim Ermitteln des IPC-Namens mit WinError 1005, obwohl Dateizugriff und die Windows-Profilrechte auf dem Volume funktionierten. v73 verwendet in diesem Fehlerfall den normalisierten NT-Pfad des geöffneten Ordners. Die entpackte EXE startete mit einem Profil auf dem eigenen RAM-Volume und funktionierte auch nach dessen vollständiger Belegung und Speicherfreigabe. Zwölf gezielte Tests sowie der Paket-Selbsttest bestanden. [Prüfprotokoll](../evidence/windows-goal-local/windows-v73-native-full-profile-webdav-1c1298c.json)
+
+### WIN-20261215-26 · Kleine Fenster liessen die Windows-Werkzeugleiste im Qt-Überlauf enden
+
+In v74 war die horizontale Werkzeugleisten-Scrollspur bei 150 Prozent Qt-Skalierung inaktiv. Die verkleinerte Qt-Werkzeugleiste schob «Werkzeuge» und «Versteckte Dateien» in den Überlauf. v75 hält die vollständige Werkzeugleiste im Scrollbereich. Im nativen Paketnachtest scrollte ein Klick auf die sichtbare Leiste zu «Versteckte Dateien», und die Aktion blieb nach dem Schliessen gespeichert. Sechs gezielte Tests sowie der Paket-Selbsttest bestanden. [Bildvergleich und Prüfnachweis](../evidence/windows-goal-local/windows-v75-macos-reference-views-9e17acd.json)

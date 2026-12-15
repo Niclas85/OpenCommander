@@ -6,6 +6,24 @@ Die vorhandenen Windows-Korrekturen und Prüfunterlagen blieben erhalten. Der Ar
 
 ## Bildvergleich
 
+
+### Vergleichsaufnahmen aus Windows v75
+
+Die fünf Mac-PNGs aus `780b6e6` wurden mit den neuen Windows-Aufnahmen verglichen. Die Aufnahmen von Hauptfenster und iCloud stammen aus älteren Mac-Builds. Für die Bedienung gilt die Build-708-Übergabe. Die entpackte Windows-EXE aus `9e17acd` erzeugte 18 Aufnahmen mit den Testordnern «Left», «Right», «Favorite A» und «Favorite B» sowie «Alpha.txt», «Second.txt» und «Reference.txt». Kontextmenü, Textvorschau und das Scrollen der kompakten Werkzeugleiste wurden zusätzlich auf einem separaten nativen Windows-Desktop geprüft. Die Originalaufnahmen liegen lokal, da einige Windows-Pfade und erkannte Einbindungen zeigen. [Bildmanifest mit SHA-256](../evidence/windows-goal-local/windows-v75-macos-reference-views-9e17acd.json)
+
+| Ansicht | Abgleich und Windows-Eigenheiten | Windows v75 |
+| --- | --- | --- |
+| Hauptfenster und Werkzeugleiste | Farbgruppen, zwei Bereiche, aktiver Rahmen, Tabs und Pfad sind vorhanden. Windows zeigt Laufwerksbuchstaben sowie einen eigenen Übertragungsstreifen. Im kleinen Fenster bleibt die Werkzeugleiste einzeilig und hat eine sichtbare horizontale Scrollspur. | [Hell, 100 %](../../build/qa-v75-toolbar-scroll/finished/windows/main-en-light-1.png) · [Kompakt, 150 %](../../build/qa-v75-toolbar-scroll/finished/windows/main-de-light-1.5-compact.png) · [Dunkel, 200 %](../../build/qa-v75-toolbar-scroll/finished/windows/main-en-dark-2-compact.png) |
+| Orte und Baum | Windows zeigt Datenträger und Netzlaufwerke mit Laufwerksbuchstaben, eigene Symbole und eine separate Scrollspur. Die Dateiliste hält bei schmalem Bereich zuerst den Namen sichtbar. | [Orteinstellungen](../../build/qa-v75-toolbar-scroll/finished/windows/locations-en-light-1.5-compact.png) |
+| Suche | Reihenfolge und Zweck der Felder stimmen mit der Mac-Referenz überein. Windows verwendet ein eigenes Qt-Fenster mit sichtbaren Trefferpfaden. macOS zeigt die Suche im Fensterblatt. | [Hell](../../build/qa-v75-toolbar-scroll/finished/windows/search-en-light-1.png) · [Dunkel](../../build/qa-v75-toolbar-scroll/finished/windows/search-de-dark-1.5-compact.png) · [Treffer](../../build/qa-v75-toolbar-scroll/finished/windows/search-results-de-dark-1.5.png) |
+| Verbindungen und iCloud | Verbindungen führt Windows-Laufwerke, SMB und Serverprotokolle separat. Im iCloud-Dialog sind Abbruch, Apple-ID-Anmeldung, privater Import und der getrennte Webzugang sichtbar. | [Verbindungen](../../build/qa-v75-toolbar-scroll/finished/windows/connections-de-dark-1.5-compact.png) · [iCloud](../../build/qa-v75-toolbar-scroll/finished/windows/icloud-de-light-1.png) |
+| Übertragungen | Parallelität 1–4, Auslastung, Filter und Fortsetzen sind in der Hauptansicht sichtbar. | [Pausierter Auftrag](../../build/qa-v75-toolbar-scroll/finished/windows/transfers-de-dark-1.5-compact.png) |
+| Historie | Windows zeigt die Karte mit Aktion und Zeit im andockbaren Qt-Bereich. Karteninhalte bleiben durch Scrollen erreichbar. | [Hell](../../build/qa-v75-toolbar-scroll/finished/windows/history-en-light-1.png) · [Kompakt dunkel](../../build/qa-v75-toolbar-scroll/finished/windows/history-de-dark-1.5-compact.png) |
+| Kontextmenü und Vorschau | Das Fenster zeigt Windows-Kürzel. Leertaste öffnete die synthetische Textdatei, Esc schloss Kontextmenü und Vorschau. | [Kontextmenü](../../build/qa-v75-toolbar-scroll/64a150046c/v74-file-context-menu.png) · [Vorschau](../../build/qa-v75-toolbar-scroll/9f3eddc24c/v74-text-preview.png) |
+| Hilfe | Eigenes Qt-Fenster mit Windows-Kürzeln und Handbuchverweisen. | [Kurzhilfe](../../build/qa-v75-toolbar-scroll/finished/windows/help-en-dark-1.5.png) |
+
+Bei 150 Prozent Qt-Skalierung erschien «Versteckte Dateien» nach einem Klick auf die sichtbare Scrollspur. Das Auslösen der Aktion speicherte die Einstellung. Die Testdateien blieben unverändert und die Fenster wurden geschlossen. [Nach Rechtscrollen](../../build/qa-v75-toolbar-scroll/7ad7e71f6b/toolbar-scrolled.png)
+
 ### Einheitliche Vergleichsreihe aus der entpackten Windows-EXE v55
 
 Die 18 Aufnahmen wurden mit Produktcommit 6a9e6e9 in der unveränderten Windows-EXE erstellt. Der Vergleich verwendet wieder die Ordner «Left» und «Right» sowie «Favorite A», «Favorite B», «Alpha.txt» und «Second.txt». Deutsch, Englisch, Hell, Dunkel sowie kleine Fenster sind vertreten. Die Aufnahmen verwenden 100, 150 und 200 Prozent Qt-Skalierung pro Prozess. Die fünf direkt geöffneten Mac-PNGs stimmen bytegenau mit der Bildreferenz 780b6e6 überein. Für aktuelles Verhalten gilt Build 708. [Bildmanifest mit SHA-256](../evidence/windows-goal-local/windows-v55-macos-reference-views-6a9e6e9.json)
