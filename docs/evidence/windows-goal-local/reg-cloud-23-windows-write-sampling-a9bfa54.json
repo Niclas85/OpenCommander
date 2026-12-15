@@ -1,0 +1,242 @@
+{
+  "case": "REG-CLOUD-23",
+  "related_windows_cases": [
+    "JOB-01"
+  ],
+  "package_commit": "a9bfa54",
+  "package_version": "0.3.25rc13 Windows x64 v31",
+  "soll": "Rate aus neu geschriebenen Zielbytes. Schreiben, Abschluss der Schreibvorgänge, Veröffentlichung und Prüfung unterscheiden. 100 Prozent und erfolgreicher Eintrag erst nach Abschluss.",
+  "ist": "v30 zeigte die durchschnittliche Rate seit Auftragsbeginn sogar beim Abschluss der Schreibvorgänge. In v31 entspricht die Rate der neuen Schreibphase. Beim Abschliessen und Publizieren bleibt sie ausgeblendet. Die Endprüfung am NTFS-Ziel zeigte kopierte und geprüfte Bytes getrennt. Ein erfolgreicher Beleg erst nach Abschluss.",
+  "status": "Teilbelegt. Schreibrate und Abschlussphasen mit eigenem WebDAV-Transport und echtem NTFS-Ziel nachgeprüft.",
+  "scope": "Zwei Dateien aus einer privaten schreibgeschützten WinFsp-WebDAV-Quelle. Windows-Qt-Module direkt aus v30/v31. Zeitlich gehaltene Meldungen des echten Dateikopierers. Die unveränderte v31-EXE wurde separat per Paket-Selbsttest gestartet.",
+  "measured_bytes_per_second": 828259.0837261454,
+  "independent_bytes_per_second": 838860.8,
+  "relative_rate_difference_percent": 1.263823065025163,
+  "remaining": "Die phasengenaue Raten-Gegenprobe mit einem echten separaten Anbieterzugang einschliesslich Pause/Fortsetzen auf NTFS und SMB bleibt offen.",
+  "baseline": {
+    "variant": "v30",
+    "exe_sha256": "68bbd7d32efbfb563defb410d0dc83afabf484dbc8153045da52aa9343f9d5bc",
+    "events": {
+      "small-flush": {
+        "observed_at": 383598.921,
+        "bytes": 32768,
+        "stage_b_bytes": null,
+        "verified_bytes": 0,
+        "visible": false,
+        "receipt": false
+      },
+      "copy-1": {
+        "observed_at": 383600.109,
+        "bytes": 1081344,
+        "stage_b_bytes": 1048576,
+        "verified_bytes": 0,
+        "visible": false,
+        "receipt": false
+      },
+      "copy-2": {
+        "observed_at": 383601.484,
+        "bytes": 2129920,
+        "stage_b_bytes": 2097152,
+        "verified_bytes": 0,
+        "visible": false,
+        "receipt": false
+      },
+      "flushing": {
+        "observed_at": 383601.875,
+        "bytes": 4227072,
+        "stage_b_bytes": 4194304,
+        "verified_bytes": 0,
+        "visible": false,
+        "receipt": false
+      },
+      "publishing": {
+        "observed_at": 383602.203,
+        "bytes": 4227072,
+        "stage_b_bytes": 4194304,
+        "verified_bytes": 0,
+        "visible": false,
+        "receipt": false
+      },
+      "verifying": {
+        "observed_at": 383602.281,
+        "bytes": 4227072,
+        "stage_b_bytes": null,
+        "verified_bytes": 32768,
+        "visible": true,
+        "receipt": false
+      }
+    },
+    "display": {
+      "small-flush": {
+        "details": "Finishing writes · 0% · 32.0 KiB / 4.0 MiB · 0 / 2 files\nTotal active time 1 s · 25.0 KiB/s\nA.txt",
+        "pixels": 0,
+        "clock": 383598.984
+      },
+      "copy-1": {
+        "details": "Copy · 25% · 1.0 MiB / 4.0 MiB · 1 / 2 files\nTotal active time 2 s · 417.2 KiB/s · Remaining time unknown\nB.bin",
+        "pixels": 25,
+        "clock": 383600.218
+      },
+      "copy-2": {
+        "details": "Copy · 50% · 2.0 MiB / 4.0 MiB · 1 / 2 files\nTotal active time 4 s · 516.0 KiB/s · Remaining time unknown\nB.bin",
+        "pixels": 50,
+        "clock": 383601.718,
+        "independent_staged_bytes_per_second": 699050.6666666666
+      },
+      "flushing": {
+        "details": "Finishing writes · 50% · 4.0 MiB / 4.0 MiB · 1 / 2 files\nTotal active time 4 s · 964.3 KiB/s\nB.bin",
+        "pixels": 50,
+        "clock": 383601.968
+      },
+      "publishing": {
+        "details": "Publishing destination · 99% · 4.0 MiB / 4.0 MiB · 2 / 2 files\nTotal active time 4 s · 907.9 KiB/s\nQA rate",
+        "pixels": -1,
+        "clock": 383602.234
+      },
+      "verifying": {
+        "details": "Verifying and finalizing · 0%\nCopied: 4.0 MiB / 4.0 MiB\nChecked: 32.0 KiB / 4.0 MiB · 0 / 2 files verified\nA.txt",
+        "pixels": 0,
+        "clock": 383602.453
+      }
+    },
+    "independent_sha256_both_endpoints": {
+      "A.txt": "b217b65e6f205f41b3fb8ef90cf7c44da93f630ca03965273485bbb21a5cccf5",
+      "B.bin": "9a0d0bb5f0f103eff1b421bcd827b311b61544d343c04f5b47f81ac3a335e38f"
+    },
+    "control_unchanged": true,
+    "completed_receipts": 1,
+    "screenshots": {
+      "copy-2.png": "db870e58a419ae29e7785c66b7d38e922d3e9e1229bf8d6670e7eaa984f7704a",
+      "flushing.png": "607525f480eed192de6d3aa6de7334f0d65c5d772bc4a41108809844f707ab6e",
+      "publishing.png": "be90a242ee93c11a8c493a4bd15d8d3d866adef21a967b41d0e71b7c302bc760",
+      "verifying.png": "64627c43108dda881c2f2a0bbc193a40df6ef1371398531ea2378b7a34eaddb2"
+    },
+    "processes_and_mount_closed": true
+  },
+  "fixed": {
+    "variant": "v31",
+    "exe_sha256": "8fc96a5b05784dc745f400e0b34936f5ab7c96966aac8b2f61a88c59808b47a3",
+    "events": {
+      "small-flush": {
+        "observed_at": 383607.921,
+        "bytes": 32768,
+        "stage_b_bytes": null,
+        "verified_bytes": 0,
+        "visible": false,
+        "receipt": false
+      },
+      "copy-1": {
+        "observed_at": 383608.14,
+        "bytes": 1081344,
+        "stage_b_bytes": 1048576,
+        "verified_bytes": 0,
+        "visible": false,
+        "receipt": false
+      },
+      "copy-2": {
+        "observed_at": 383609.546,
+        "bytes": 2129920,
+        "stage_b_bytes": 2097152,
+        "verified_bytes": 0,
+        "visible": false,
+        "receipt": false
+      },
+      "flushing": {
+        "observed_at": 383609.609,
+        "bytes": 4227072,
+        "stage_b_bytes": 4194304,
+        "verified_bytes": 0,
+        "visible": false,
+        "receipt": false
+      },
+      "publishing": {
+        "observed_at": 383609.89,
+        "bytes": 4227072,
+        "stage_b_bytes": 4194304,
+        "verified_bytes": 0,
+        "visible": false,
+        "receipt": false
+      },
+      "verifying": {
+        "observed_at": 383610.093,
+        "bytes": 4227072,
+        "stage_b_bytes": null,
+        "verified_bytes": 32768,
+        "visible": true,
+        "receipt": false
+      }
+    },
+    "display": {
+      "small-flush": {
+        "details": "Finishing writes · 0% · 32.0 KiB / 4.0 MiB · 0 / 2 files\nTotal active time 0 s\nA.txt",
+        "pixels": 0,
+        "clock": 383608.078
+      },
+      "copy-1": {
+        "details": "Copy · 25% · 1.0 MiB / 4.0 MiB · 1 / 2 files\nTotal active time 0 s · — · Remaining time unknown\nB.bin",
+        "pixels": 25,
+        "clock": 383608.328
+      },
+      "copy-2": {
+        "details": "Copy · 50% · 2.0 MiB / 4.0 MiB · 1 / 2 files\nTotal active time 1 s · 808.8 KiB/s · Remaining time unknown\nB.bin",
+        "pixels": 50,
+        "clock": 383609.578,
+        "bytes_per_second": 828259.0837261454,
+        "independent_staged_bytes_per_second": 838860.8
+      },
+      "flushing": {
+        "details": "Finishing writes · 50% · 4.0 MiB / 4.0 MiB · 1 / 2 files\nTotal active time 2 s\nB.bin",
+        "pixels": 50,
+        "clock": 383609.828
+      },
+      "publishing": {
+        "details": "Publishing destination · 99% · 4.0 MiB / 4.0 MiB · 2 / 2 files\nTotal active time 2 s\nQA rate",
+        "pixels": -1,
+        "clock": 383610.062
+      },
+      "verifying": {
+        "details": "Verifying and finalizing · 0%\nCopied: 4.0 MiB / 4.0 MiB\nChecked: 32.0 KiB / 4.0 MiB · 0 / 2 files verified\nA.txt",
+        "pixels": 0,
+        "clock": 383610.328
+      }
+    },
+    "independent_sha256_both_endpoints": {
+      "A.txt": "b217b65e6f205f41b3fb8ef90cf7c44da93f630ca03965273485bbb21a5cccf5",
+      "B.bin": "9a0d0bb5f0f103eff1b421bcd827b311b61544d343c04f5b47f81ac3a335e38f"
+    },
+    "control_unchanged": true,
+    "completed_receipts": 1,
+    "processes_and_mount_closed": true
+  },
+  "screenshots": {
+    "reg-cloud-23-windows-write-sampling-a9bfa54-copy-2.png": "33d1321ba6472a74d2bc30652e5bdf4e25ce755ec4f8908f584b88b4f1f40ade",
+    "reg-cloud-23-windows-write-sampling-a9bfa54-flushing.png": "61d06b87275e3ff1e9ec23c092e3ce1a7845a7d192cd67ab0846db23c0149c7c",
+    "reg-cloud-23-windows-write-sampling-a9bfa54-publishing.png": "914d90c2ec04c0d6a8190aec8b012f80b9e1e388de6edfd78c116357b00503f1",
+    "reg-cloud-23-windows-write-sampling-a9bfa54-verifying.png": "64627c43108dda881c2f2a0bbc193a40df6ef1371398531ea2378b7a34eaddb2"
+  },
+  "archive": {
+    "zip_sha256": "3eb7e24405004287df175b9928d49462f98c67d4ef454e2dd2e32b56cf122b15",
+    "exe_sha256": "8fc96a5b05784dc745f400e0b34936f5ab7c96966aac8b2f61a88c59808b47a3",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 6.657,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    }
+  },
+  "windows_test_results": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "8",
+    "time": "8.271",
+    "timestamp": "2026-12-15T07:03:19.959182+01:00",
+    "hostname": "MINIPC-3D9PL"
+  }
+}
