@@ -1,0 +1,80 @@
+{
+  "case": "FILE-03",
+  "package_build": "Windows v93 x64",
+  "product_commit": "5fa3eef",
+  "package_archive_sha256": "438457be1d322b93043f4d58df7a81e686fe699bdb305d0779cb3ac2a3b18080",
+  "package_entries_verified": 749,
+  "prior_v91_full_run": "windows-v91-full-regression-and-drop-target-observation-ff093f0.json",
+  "reproduction_on_v92_product_with_new_tests": {
+    "junit": "build/qa-v93-stable-drop-target/v92-comparison/drag-baseline.xml",
+    "sha256": "6344ab0b02a2e5e069ac5b09f53ee72a296a7e13d9c571f602f88102e05970f6",
+    "tests": 2,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 0
+  },
+  "corrected_windows_tests": {
+    "junit": "build/qa-v93-stable-drop-target/drag-windows.xml",
+    "sha256": "b422d61ec27c6da6b9ec9f321c2fb1acba0e23cda2d2a95c011d1fbc6e4fb196",
+    "tests": 20,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 20
+  },
+  "corrected_linux_tests": {
+    "junit": "build/qa-v93-stable-drop-target/source-linux-drag.xml",
+    "sha256": "5be0bd1dff20e34cc351b74a3b98d5ed21b7c56b9941ba234b1b6a5a91c53f89",
+    "tests": 20,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 20
+  },
+  "native_package_result": {
+    "product_commit": "5fa3eef",
+    "mode": "native package in-window Windows mouse messages on a private desktop",
+    "exe_sha256": "e3ec3233531c3858408b6c7d6ed237c10a9a20ada21735969407ae0d75daffc8",
+    "manifest_sha256": "38fd9868ca1953a0a186d2b48046d97ecc84d21bba3c2c64bc90b625a0effb06",
+    "changed_target_copy": {
+      "mode": "copy",
+      "visible_status": "Drop target changed. Drag the selection again.",
+      "original_sha256": "46feb55c94ea5701a3326826e188ca02dc3a703c493193b9c521adbb1219976b",
+      "history_unchanged": true
+    },
+    "copy": {
+      "name": "QA Prüfdatei copy.txt",
+      "mode": "copy",
+      "destination_sha256": "46feb55c94ea5701a3326826e188ca02dc3a703c493193b9c521adbb1219976b",
+      "in_target_folder": true
+    },
+    "changed_target_move": {
+      "mode": "move",
+      "visible_status": "Drop target changed. Drag the selection again.",
+      "original_sha256": "5934826352f4aec09cee4f001886678b6fcace6307cb8193137edfedc327ca8f",
+      "history_unchanged": true
+    },
+    "move": {
+      "name": "QA Prüfdatei move.txt",
+      "mode": "move",
+      "destination_sha256": "5934826352f4aec09cee4f001886678b6fcace6307cb8193137edfedc327ca8f",
+      "in_target_folder": true
+    },
+    "both_undo_checks_in_new_process": true,
+    "result": "passed",
+    "owned_windows_closed": true
+  },
+  "native_proof_sha256": "d9a7952f97acee1ca074d3eefa88648e5f103b2231c7804e54acc4e4a1af39df",
+  "package_smoke": {
+    "elapsed_seconds": 8.797,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "scope": "Dragging between panes within the unpacked app. Windows Explorer cross-window gestures still require a separate test."
+}
