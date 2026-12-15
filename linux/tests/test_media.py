@@ -221,6 +221,56 @@ def test_online_text_prefix_times_out_during_a_blocked_read(tmp_path, monkeypatc
         assert len(errors) == 1 and isinstance(errors[0], TimeoutError)
 
 
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows SMB helper teardown')
+def test_online_text_prefix_reports_timeout_before_helper_teardown(tmp_path, monkeypatch):
+    import subprocess
+    from threading import Event, Thread
+    from opencommander import media
+
+    cleanup_started, release, cleanup_done, delivered = (Event() for _ in range(4))
+
+    class BlockedWindowsHelper:
+        def __init__(self, command, **kwargs):
+            self.command = command
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            cleanup_started.set()
+            release.wait(5)
+            cleanup_done.set()
+
+        def communicate(self, request, timeout):
+            raise subprocess.TimeoutExpired(self.command, timeout)
+
+        def poll(self):
+            return None
+
+        def kill(self):
+            pass
+
+    monkeypatch.setattr(media.subprocess, 'Popen', BlockedWindowsHelper)
+
+    def read():
+        try:
+            media.read_online_prefix(tmp_path / 'blocked.txt', 32)
+        except TimeoutError:
+            delivered.set()
+
+    task = Thread(target=read, daemon=True)
+    task.start()
+    try:
+        assert cleanup_started.wait(2)
+        assert delivered.wait(2)
+        assert not cleanup_done.is_set()
+    finally:
+        release.set()
+        task.join(3)
+    assert cleanup_done.wait(2)
+
+
 def test_online_image_cancel_interrupts_blocked_read(tmp_path):
     import threading
     from opencommander.media import online_image

@@ -1,5 +1,6 @@
 """Bounded asynchronous thumbnails and an in-app image/audio/video browser."""
 from collections import OrderedDict
+from contextlib import ExitStack
 from functools import lru_cache
 from pathlib import Path
 from queue import Empty, SimpleQueue
@@ -67,8 +68,30 @@ def read_online_prefix(path, limit):
     from .platform_support import helper_command, native_path
 
     request = json.dumps(dict(source=str(native_path(path)), limit=limit, prefix=True)).encode('utf-8')
+    command = helper_command('media_fetch')
+    if os.name == 'nt':
+        with ExitStack() as cleanup:
+            process = cleanup.enter_context(subprocess.Popen(
+                command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL, env=host_environment()))
+            try:
+                content, _ = process.communicate(request, timeout=ONLINE_TEXT_TIMEOUT)
+            except subprocess.TimeoutExpired:
+                pending_cleanup = cleanup.pop_all()
+
+                def reap():
+                    with pending_cleanup:
+                        if process.poll() is None:
+                            process.kill()
+
+                # Windows may hold the pipe open while the redirector unwinds the SMB read.
+                threading.Thread(target=reap, daemon=True).start()
+                raise TimeoutError from None
+            if process.returncode:
+                raise OSError
+            return content
     try:
-        result = subprocess.run(helper_command('media_fetch'), input=request, stdout=subprocess.PIPE,
+        result = subprocess.run(command, input=request, stdout=subprocess.PIPE,
                                 stderr=subprocess.DEVNULL, timeout=ONLINE_TEXT_TIMEOUT, check=True,
                                 env=host_environment())
     except subprocess.TimeoutExpired:
