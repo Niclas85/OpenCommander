@@ -1,0 +1,79 @@
+{
+  "package": "Windows v54",
+  "commit": "5b339ab",
+  "ui_elapsed_seconds": 0.328,
+  "observation_seconds": 2.844,
+  "window_closed": true,
+  "kill_request": {
+    "pid": 51208,
+    "returned": true,
+    "elapsed_seconds": 0.0,
+    "server_reply_held": true
+  },
+  "release_to_exit_seconds": 0.031,
+  "exe_sha256": "be48caf4dffb0b1046737799a1468e19f60cafd86a57e472f3ce87cb377afccf",
+  "helper_sha256": "52e664a6bef08d9300572aca1bbec4ab62c0f44966838bd51898664546455c59",
+  "after_repeat": {
+    "dialog_open": true,
+    "app_webdav_requests": 1,
+    "helper_processes": 1,
+    "helper_running": true
+  },
+  "escape_ended_ui_task": true,
+  "helper_exited_while_server_held": false,
+  "helper_exited_after_server_release": true,
+  "recovered_bytes": 555,
+  "recovered_files": 2,
+  "network": "Native WinFsp/rclone against controlled loopback WebDAV",
+  "case": "REG-KEY-02",
+  "variant": "Zusätzlicher WinFsp-WebDAV-Test",
+  "expected": "Esc schliesst den Dialog, gibt die Oberfläche frei und beendet bei ausstehender Testantwort den gestarteten Lesehilfsprozess.",
+  "variant_status": "Tastaturbedienung und erneute Berechnung bestanden. Sofortiges Ende des Hilfsprozesses bei offener Dateisystemabfrage nicht erreicht.",
+  "scope": "Windows-Qt Offscreen mit den abgeglichenen Modulen des entpackten Pakets, echter Pakethelfer, eigener schreibgeschützter WinFsp-Mount mit Paket-rclone und eigenem Loopback-WebDAV. Keine externen Freigaben und keine Benutzerdaten.",
+  "first_run_ui_elapsed_seconds": 0.156,
+  "first_run_observation_seconds": 2.656,
+  "zip_sha256": "6b0aca9be32a5916b2b02da0362239de8d229873745d12f40d4c1297d435c461",
+  "mount_and_test_processes_removed": true,
+  "windows_api_reference": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminateprocess",
+  "screenshots": {
+    "pending": {
+      "name": "windows-v54-properties-winfsp-pending-5b339ab.png",
+      "sha256": "aec25d38db0b9e6a1f294f4812b9ae5627bcc544059e7c29f997495409a899a6"
+    },
+    "retried": {
+      "name": "windows-v54-properties-winfsp-retried-5b339ab.png",
+      "sha256": "4e91a0aef32241c729af273f9bd235ca014ad35528af87a7db3b23797ea95009"
+    }
+  },
+  "observation_runs": [
+    {
+      "process_active_while_held": true,
+      "ui_elapsed_seconds": 0.328,
+      "release_to_exit_seconds": 0.031,
+      "id": "20dac01ac4",
+      "observation_seconds": 2.844
+    },
+    {
+      "process_active_while_held": true,
+      "ui_elapsed_seconds": 0.156,
+      "release_to_exit_seconds": null,
+      "id": "4044e66dd8",
+      "observation_seconds": 2.656
+    },
+    {
+      "process_active_while_held": true,
+      "ui_elapsed_seconds": 0.156,
+      "release_to_exit_seconds": 0.063,
+      "id": "a65427e7ba",
+      "observation_seconds": 2.656
+    },
+    {
+      "process_active_while_held": true,
+      "ui_elapsed_seconds": 0.188,
+      "release_to_exit_seconds": 0.125,
+      "id": "f4bf0920d0",
+      "observation_seconds": 2.703
+    }
+  ],
+  "screenshot_run": "f4bf0920d0"
+}
