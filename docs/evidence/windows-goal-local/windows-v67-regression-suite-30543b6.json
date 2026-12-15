@@ -1,0 +1,553 @@
+{
+  "product_commit": "30543b6",
+  "package": "OpenCommander 0.3.25rc13 Windows x64 v67",
+  "scope": "Windows-Regressionstests aus windows/tests plus Cloud-Papierkorb und Serververbindungen. Lokale private Profile und kontrollierte Testserver. Der erste Lauf verwendete Qt Offscreen und das rclone aus dem Windows-Paket. Native Windows-Fensterrahmen sowie der WinFsp-Cachewechsel von rclone 1.75.1 auf 1.75.2 wurden separat nachgeprüft.",
+  "matrix_scope": "Automatisierte Tests zählen separat. Die praktische Abnahme mit Live-Konten, realem Explorer-Drag-and-drop, eigenen physischen Medien und zweistündigem D2 in einer Windows-VM unterliegt der Windows-Fallmatrix.",
+  "node_plan": {
+    "relative_path": "build/qa-v67-full-windows/plan.json",
+    "sha256": "a8d551697bfcbdcfb9f158f726fa236489c6434956d5c943776c755307aedba9",
+    "tests": 1378
+  },
+  "initial_totals": {
+    "passed": 1363,
+    "skipped": 15
+  },
+  "initial_exceptions": [
+    {
+      "test": "windows/tests/test_shared_online.py::test_gvfs_provider_detection_limits_rename_to_same_share",
+      "outcome": "skipped",
+      "reason": "Linux GVFS mountinfo fixture",
+      "partition": 11
+    },
+    {
+      "test": "windows/tests/test_shared_operations.py::test_symlinks_are_preserved_not_traversed",
+      "outcome": "skipped",
+      "reason": "Windows Developer Mode or symlink privilege required",
+      "partition": 12
+    },
+    {
+      "test": "windows/tests/test_shared_operations.py::test_dangling_symlink_is_a_conflict",
+      "outcome": "skipped",
+      "reason": "Windows Developer Mode or symlink privilege required",
+      "partition": 12
+    },
+    {
+      "test": "windows/tests/test_shared_operations.py::test_transfer_reports_nested_file_and_byte_totals",
+      "outcome": "skipped",
+      "reason": "Windows Developer Mode or symlink privilege required",
+      "partition": 12
+    },
+    {
+      "test": "windows/tests/test_shared_resume.py::test_completed_files_in_folder_are_verified_not_recopied",
+      "outcome": "skipped",
+      "reason": "Windows Developer Mode or symlink privilege required",
+      "partition": 14
+    },
+    {
+      "test": "windows/tests/test_shared_resume.py::test_legacy_unknown_original_or_symlink_requires_inspection[symlink]",
+      "outcome": "skipped",
+      "reason": "Windows Developer Mode or symlink privilege required",
+      "partition": 15
+    },
+    {
+      "test": "windows/tests/test_shared_server_connections.py::test_keyring_payload_not_in_command",
+      "outcome": "skipped",
+      "reason": "Linux Secret Service subprocess; Windows uses Credential Manager",
+      "partition": 17
+    },
+    {
+      "test": "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[1-resolution0]",
+      "outcome": "skipped",
+      "reason": "Requires Qt with native Windows window frames",
+      "partition": 20
+    },
+    {
+      "test": "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[1-resolution1]",
+      "outcome": "skipped",
+      "reason": "Requires Qt with native Windows window frames",
+      "partition": 21
+    },
+    {
+      "test": "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution0]",
+      "outcome": "skipped",
+      "reason": "Requires Qt with native Windows window frames",
+      "partition": 21
+    },
+    {
+      "test": "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution1]",
+      "outcome": "skipped",
+      "reason": "Requires Qt with native Windows window frames",
+      "partition": 21
+    },
+    {
+      "test": "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[2-resolution0]",
+      "outcome": "skipped",
+      "reason": "Requires Qt with native Windows window frames",
+      "partition": 21
+    },
+    {
+      "test": "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[2-resolution1]",
+      "outcome": "skipped",
+      "reason": "Requires Qt with native Windows window frames",
+      "partition": 21
+    },
+    {
+      "test": "windows/tests/test_shared_vfs_cache_recovery.py::test_pending_full_cache_upload_survives_runtime_upgrade",
+      "outcome": "skipped",
+      "reason": "Windows compatibility test requires a previous rclone binary",
+      "partition": 28
+    },
+    {
+      "test": "linux/tests/test_server_connections.py::test_keyring_payload_not_in_command",
+      "outcome": "skipped",
+      "reason": "Linux Secret Service subprocess; Windows uses Credential Manager",
+      "partition": 35
+    }
+  ],
+  "final_totals": {
+    "passed": 1370,
+    "skipped": 8
+  },
+  "remaining": {
+    "skipped": [
+      {
+        "test": "windows/tests/test_shared_online.py::test_gvfs_provider_detection_limits_rename_to_same_share",
+        "reason": "Linux GVFS mountinfo fixture"
+      },
+      {
+        "test": "windows/tests/test_shared_operations.py::test_symlinks_are_preserved_not_traversed",
+        "reason": "Windows Developer Mode or symlink privilege required"
+      },
+      {
+        "test": "windows/tests/test_shared_operations.py::test_dangling_symlink_is_a_conflict",
+        "reason": "Windows Developer Mode or symlink privilege required"
+      },
+      {
+        "test": "windows/tests/test_shared_operations.py::test_transfer_reports_nested_file_and_byte_totals",
+        "reason": "Windows Developer Mode or symlink privilege required"
+      },
+      {
+        "test": "windows/tests/test_shared_resume.py::test_completed_files_in_folder_are_verified_not_recopied",
+        "reason": "Windows Developer Mode or symlink privilege required"
+      },
+      {
+        "test": "windows/tests/test_shared_resume.py::test_legacy_unknown_original_or_symlink_requires_inspection[symlink]",
+        "reason": "Windows Developer Mode or symlink privilege required"
+      },
+      {
+        "test": "windows/tests/test_shared_server_connections.py::test_keyring_payload_not_in_command",
+        "reason": "Linux Secret Service subprocess; Windows uses Credential Manager"
+      },
+      {
+        "test": "linux/tests/test_server_connections.py::test_keyring_payload_not_in_command",
+        "reason": "Linux Secret Service subprocess; Windows uses Credential Manager"
+      }
+    ]
+  },
+  "partition_junit_reports": [
+    {
+      "partition": 1,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-01/results.xml",
+      "sha256": "46a856dbc6e58e1a0273068a286ecbf94c5cff57498265f09a28c96631ecc19b"
+    },
+    {
+      "partition": 2,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-02/results.xml",
+      "sha256": "7dc43f1050b4a9704aa3530a76a21880e711f709b5049d40f8847cb9fe9f2b9f"
+    },
+    {
+      "partition": 3,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-03/results.xml",
+      "sha256": "610bc61966445588130309f80c420a2c3d72d3a7ade9901f6633f06fd9b06d1c"
+    },
+    {
+      "partition": 4,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-04/results.xml",
+      "sha256": "23381d01cfa3953a46cec864e095a6aad155f10fa77a48898d4b9eb1924f41c1"
+    },
+    {
+      "partition": 5,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-05/results.xml",
+      "sha256": "8004aef27b2371df1f19dea5e1d09e7a804b6723411916f8b39cd653ce42ab23"
+    },
+    {
+      "partition": 6,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-06/results.xml",
+      "sha256": "d3831833715ba19a4ef3dcc16b03008641c4db161cdf4476e5b1326120c09c38"
+    },
+    {
+      "partition": 7,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-07/results.xml",
+      "sha256": "b5da9639be4043c3ec63ee96517206e079da2f45d8ba310764778f5718bfb7d0"
+    },
+    {
+      "partition": 8,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-08/results.xml",
+      "sha256": "81a7b9fd9a52f8dd48525278c00ef0f2986dce3efd121f3548f47d0e4e472ae8"
+    },
+    {
+      "partition": 9,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-09/results.xml",
+      "sha256": "99d7a1e19e2d3b4f56cfc7b61f812706d7521cac565778b39c5788b4af80960d"
+    },
+    {
+      "partition": 10,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-10/results.xml",
+      "sha256": "ee700ad9537bbb103ec8f7f0648154b789d9d5b47e94a75c438dc9ddef52ebb1"
+    },
+    {
+      "partition": 11,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "junit": "build/qa-v67-full-windows/initial/shard-11/results.xml",
+      "sha256": "500fd31b221c267151c8ee311fc3b38c435dece5eaaf873f25548639b7ccdd2c"
+    },
+    {
+      "partition": 12,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 3,
+      "junit": "build/qa-v67-full-windows/initial/shard-12/results.xml",
+      "sha256": "d792cbe7be9e4b1336c923175b5689dfc6bb4def3f32edc67902e02a3f753b92"
+    },
+    {
+      "partition": 13,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-13/results.xml",
+      "sha256": "2da844a5ebf47a100e8d60c448cc560a5d160bc5efe3c130a41b2cb230adaaf3"
+    },
+    {
+      "partition": 14,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "junit": "build/qa-v67-full-windows/initial/shard-14/results.xml",
+      "sha256": "392700a8bdbe60c739e6e2e01757aed7dd01dc32d5a6a151c1a8bddf088cc225"
+    },
+    {
+      "partition": 15,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "junit": "build/qa-v67-full-windows/initial/shard-15/results.xml",
+      "sha256": "d7a2ca46e3c995728d778636c8fdd0aa42b65f142547f8c77aca8eb4db39a40f"
+    },
+    {
+      "partition": 16,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-16/results.xml",
+      "sha256": "8611e9f108932f9e171575415992ec96827b7e5faac1f4006d7d3057f33fd654"
+    },
+    {
+      "partition": 17,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "junit": "build/qa-v67-full-windows/initial/shard-17/results.xml",
+      "sha256": "b9c8ad475433efe0660b3b69c72be8e5c0b02ff263544bbcf7fe0b7f316e1686"
+    },
+    {
+      "partition": 18,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-18/results.xml",
+      "sha256": "90d6af7bbd225df2c2d0f0d0df80b9200174db0e86f9a2416737d3614f7603c5"
+    },
+    {
+      "partition": 19,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-19/results.xml",
+      "sha256": "96b04eedbd16dfae62541d0cdeb7a46bc4b3399c1d8c958e21228fd5f6c9b6f7"
+    },
+    {
+      "partition": 20,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "junit": "build/qa-v67-full-windows/initial/shard-20/results.xml",
+      "sha256": "5899b6dcda470e652ce2d1f31fad161f8069fe744e8c0810130e4415f1eec528"
+    },
+    {
+      "partition": 21,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 5,
+      "junit": "build/qa-v67-full-windows/initial/shard-21/results.xml",
+      "sha256": "de6181200548e9011736fd8aa6a5277ab3714209446e9510a15ec15a29c1db6e"
+    },
+    {
+      "partition": 22,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-22/results.xml",
+      "sha256": "0952048626baa36878d96c6b2f39eca2723e11d3cb5081673a5f1d906ae045e3"
+    },
+    {
+      "partition": 23,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-23/results.xml",
+      "sha256": "3e22e8a18e67cbbe35993bde0dd1ada364b4100a13418e992e207a913a75b860"
+    },
+    {
+      "partition": 24,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-24/results.xml",
+      "sha256": "1ce4720bfce322a154e8dec56b88b9f3fd5614d8342a96ce940c216279892994"
+    },
+    {
+      "partition": 25,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-25/results.xml",
+      "sha256": "0b300ba1a1a5a9f42cbfef71287cdb711215491e376b2c91fd86dd43f170ae57"
+    },
+    {
+      "partition": 26,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-26/results.xml",
+      "sha256": "6ba8e2ab45e3c7bee45c3d400800ab7eafd34320ab001f6f5ff639bb6739b245"
+    },
+    {
+      "partition": 27,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-27/results.xml",
+      "sha256": "38738a5acd6879fdbf5cff4f746bb09b6befda75eb4392b9f6a6ca47aa14a83a"
+    },
+    {
+      "partition": 28,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "junit": "build/qa-v67-full-windows/initial/shard-28/results.xml",
+      "sha256": "00a52f66e411b1491b9d72eaaf9c9ed8b84b9cf2a5ed61b1a0fa4adb25f6ae09"
+    },
+    {
+      "partition": 29,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-29/results.xml",
+      "sha256": "0f01efea5f34655da7e7b3949ba22e0e70fcb82432092a322bf47787368a73d0"
+    },
+    {
+      "partition": 30,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-30/results.xml",
+      "sha256": "8a9e40d43c0e9ebef35f4e04783c4f3ab90a4cdaf600ccf37e141b8a7d5feb75"
+    },
+    {
+      "partition": 31,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-31/results.xml",
+      "sha256": "a2a2754a3abe5f32da8fc5400e355439d47da8d556bb0c0b49f0ccbfcd747d94"
+    },
+    {
+      "partition": 32,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-32/results.xml",
+      "sha256": "a1e77d053973de577305856735962bb47d8fd74dafc9f68b109d8aee32620d07"
+    },
+    {
+      "partition": 33,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-33/results.xml",
+      "sha256": "d6b9ec6f624b67c57af38dd1764f41870aa710cdfac3834c94431b89055de5ba"
+    },
+    {
+      "partition": 34,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-v67-full-windows/initial/shard-34/results.xml",
+      "sha256": "39dcdf3c26e637363187e624a7b6b094f084d8b4ee65da6f2c41d8cc4c02ff40"
+    },
+    {
+      "partition": 35,
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "junit": "build/qa-v67-full-windows/initial/shard-35/results.xml",
+      "sha256": "46efb703f8076c0d08bd8691d51362d517e2bd2121bb6b2c157b40cd1476c1b6"
+    }
+  ],
+  "retests": [
+    {
+      "variant": "native-window-frames",
+      "junit": "build/qa-v67-full-windows/native-desktop/test.xml",
+      "sha256": "9b90e02037426b1f85217ed33868b0f75fea587dd13237ccc1b8c9817d9c2a4b",
+      "tests": 6,
+      "identified_tests": [
+        "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[1-resolution0]",
+        "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[1-resolution1]",
+        "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution0]",
+        "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution1]",
+        "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[2-resolution0]",
+        "windows/tests/test_shared_ui.py::test_windows_main_window_refits_when_work_area_shrinks[2-resolution1]"
+      ]
+    },
+    {
+      "variant": "winfsp-cache-upgrade",
+      "junit": "build/qa-v67-full-windows/cache-upgrade.xml",
+      "sha256": "1913015dcd9b7ff38f43830ef8cf726960dd02ba741cffff58a673c3ba0b0dcd",
+      "tests": 1,
+      "identified_tests": [
+        "windows/tests/test_shared_vfs_cache_recovery.py::test_pending_full_cache_upload_survives_runtime_upgrade"
+      ]
+    }
+  ],
+  "package_audit": {
+    "relative_path": "build/qa-v67-full-windows/package-source-audit.json",
+    "sha256": "56f15ffb8cff97f15018d1165fe58cbc851d845759476e6cac020005a4e59c4e",
+    "bundled_python_files": 61,
+    "executable_entry_points": {
+      "OpenCommander.exe": "windows/launcher.py",
+      "helpers/OpenCommanderHelper.exe": "windows/helper.py"
+    },
+    "frozen_module_instances": 109
+  },
+  "archive": {
+    "repository_local_path": "build/qa-v67-transfer-status/package-reviewed/artifacts/OpenCommander-windows-x64.zip",
+    "sha256": "db07a8a0eaee112eb9cec037ce5c7e2ed467cfcf8fa907e42d140627dc254e50",
+    "unpacked_exe_sha256": "1252d1a7726dcdb5612400c59b403f27e07a8fe676c63b86224c613a14b67b68",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 3.312,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    }
+  },
+  "manual_matrices": {
+    "windows_base": {
+      "count": 158,
+      "status": {
+        "Bestanden": 129,
+        "Teilbelegt": 29
+      },
+      "local_evidence_links": 454,
+      "missing_local_links": [],
+      "sha256": "91b82ebb51f29e125cbde4907782f0d9a9f977134868c5b322a757af852a6478"
+    },
+    "historical_regressions": {
+      "count": 300,
+      "status": {
+        "Bereits behoben und nachgeprüft": 135,
+        "Nachgestellt, Fehler tritt nicht auf": 71,
+        "Teilbelegt": 66,
+        "Blockiert": 3,
+        "Bestanden": 5,
+        "Nicht geprüft": 18,
+        "Nicht zutreffend": 2
+      },
+      "local_evidence_links": 492,
+      "missing_local_links": [],
+      "sha256": "85ce4f0be2cee609b5be074bcd4c66476c5a4736e83d9d930f0f31482100149e"
+    },
+    "mac_708_variants": {
+      "count": 14,
+      "status": {
+        "Bestanden": 9,
+        "Teilbelegt": 4,
+        "Blockiert": 1
+      },
+      "local_evidence_links": 60,
+      "missing_local_links": [],
+      "sha256": "692ad36ee0872c8176b6471dd306c3c84288378142e7b6e03c7c625a4b733ee9"
+    }
+  }
+}
