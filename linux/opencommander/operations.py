@@ -665,7 +665,12 @@ class FileEngine:
                 json.dump(data, stream, ensure_ascii=True, indent=2)
                 stream.flush()
                 os.fsync(stream.fileno())
-            os.replace(temp, self.history_file)
+            if os.name == 'nt':
+                from .windows_native import replace_history_file
+
+                replace_history_file(temp, self.history_file)
+            else:
+                os.replace(temp, self.history_file)
         except OSError as error:
             from .transfer_store import TransferStorageFull, is_full_storage
 

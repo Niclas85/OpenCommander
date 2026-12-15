@@ -20,6 +20,22 @@ import pywintypes
 _REMOVED_MEDIA_ERRORS = frozenset((2, 3, 15, 21, 1112, 1167))
 
 
+def replace_history_file(source, destination):
+    from winerror import ERROR_ACCESS_DENIED, ERROR_LOCK_VIOLATION, ERROR_SHARING_VIOLATION
+
+    # MoveFileEx can report access denied while a reader omits FILE_SHARE_DELETE.
+    retryable = (ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION)
+    for delay in (.025, .05, .1, .2, .2, .2):
+        try:
+            os.replace(source, destination)
+            return
+        except OSError as error:
+            if getattr(error, 'winerror', None) not in retryable:
+                raise
+            time.sleep(delay)
+    os.replace(source, destination)
+
+
 class _JobBasicLimits(ctypes.Structure):
     _fields_ = [('process_time', ctypes.c_int64), ('job_time', ctypes.c_int64),
                 ('flags', wintypes.DWORD), ('working_set_min', ctypes.c_size_t),

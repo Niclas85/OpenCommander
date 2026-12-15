@@ -25,6 +25,48 @@ def write(path, value='fixture content'):
     return path
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Requires a Windows file sharing handle')
+@pytest.mark.parametrize('release_on_retry', [True, False], ids=['transient', 'persistent'])
+def test_history_save_with_native_windows_reader(fixture, monkeypatch, release_on_retry):
+    import win32con
+    import win32file
+    from opencommander import windows_native
+
+    engine, left, right = fixture
+    source = write(left / 'first.txt')
+    engine.transfer([source], right, conflict='keep')
+    original = engine.history_file.read_bytes()
+    engine.history.clear()
+    handle = win32file.CreateFile(
+        str(engine.history_file), win32con.GENERIC_READ,
+        win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE, None,
+        win32con.OPEN_EXISTING, win32con.FILE_ATTRIBUTE_NORMAL, None,
+    )
+    delays = []
+
+    def pause_before_retry(delay):
+        delays.append(delay)
+        assert engine.history_file.read_bytes() == original
+        if release_on_retry:
+            handle.Close()
+
+    monkeypatch.setattr(windows_native.time, 'sleep', pause_before_retry)
+    try:
+        if release_on_retry:
+            engine.save()
+            assert len(delays) == 1
+            assert FileEngine(engine.state_dir).history == []
+        else:
+            with pytest.raises(PermissionError):
+                engine.save()
+            assert 0 < sum(delays) < 1
+            assert engine.history_file.read_bytes() == original
+    finally:
+        if not release_on_retry or not delays:
+            handle.Close()
+    assert not list(engine.state_dir.glob('.history-*'))
+
+
 @pytest.mark.parametrize('replace_backup', [False, True])
 def test_chained_move_undo_requires_and_restores_the_original_source(fixture, monkeypatch, replace_backup):
     engine, left, right = fixture
