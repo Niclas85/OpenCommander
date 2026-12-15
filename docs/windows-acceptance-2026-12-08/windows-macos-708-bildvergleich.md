@@ -991,3 +991,8 @@ Die Mac-Bildreferenz zeigt benannte Orte und kennzeichnet den aktiven Dateiberei
 ## Aufräumen während einer laufenden Übertragung in Windows v61
 
 Die Übertragungsliste zeigt beim Aufräumen zuerst vier Karten. Danach bleiben die laufende und die gespeicherte Karte mit ihren jeweiligen Aktionen sichtbar. Die Zieldateiliste behält die beiden bereits geschriebenen Kopien. [Vor dem Aufräumen](../../build/qa-v55-native-queue/342f0c3625/before-clear.png) · [Nach dem Aufräumen](../../build/qa-v55-native-queue/342f0c3625/after-clear.png) · [Prüfprotokoll](../evidence/windows-goal-local/reg-queue-01-clear-active-windows-v61-f3ff167.json)
+
+
+## Rahmen, Tabs und Scrollleisten in Windows v62
+
+Die Windows-Dateibereiche übernehmen die App-Farben und sind durch einen sichtbaren Abstand getrennt. Die helle native Grundlinie unter den Tabs und die hellen Endstücke der inneren vertikalen Scrollleisten entfallen. Der äussere Fensterrahmen verwendet die Windows-Darstellung. [Mac-Referenz](../../build/macos-ui-ref-780b6e6/docs/macos-ui-reference/01-hauptfenster-hell-build542.png) · [Vorher v61 Dunkel](../../build/qa-windows-pane-colors-v62/dfdeb3920d/dark.png) · [v62 Englisch/Hell](../../build/qa-windows-pane-colors-v62/24ebe8ae50/light.png) · [v62 Englisch/Dunkel](../../build/qa-windows-pane-colors-v62/24ebe8ae50/dark.png) · [v62 Deutsch/Dunkel, Qt-Faktor 1,5](../../build/qa-windows-pane-colors-v62/be9c47a0b3/dark.png) · [Prüfprotokoll](../evidence/windows-goal-local/windows-v62-pane-colors-5f1030c.json)

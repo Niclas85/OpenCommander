@@ -1,0 +1,914 @@
+{
+  "cases": [
+    "708-UI",
+    "NAV-01",
+    "PROP-06"
+  ],
+  "product_commit": "5f1030c",
+  "package": "Windows 0.3.25rc13 x64 v62",
+  "expected": "Die abgerundeten Dateibereiche und Tab-Zeilen verwenden die Farben des gewählten App-Designs. Beide Bereiche bleiben optisch getrennt und unabhängig scrollbar.",
+  "defect": "In v61 stammten die hellen Ecken, die weisse Linie der Tabs und die hellen Endstücke der inneren vertikalen Scrollleisten aus dem Windows-Standardstil.",
+  "actual": "In v62 folgen die Ecken und Tab-Zeilen den App-Farben. Der Trennbereich ist acht logische Pixel breit. Die inneren vertikalen Scrollleisten verwenden die App-Farben, und das Mausrad bewegt nur die linke Liste. Alle 120 Dateiprüfsummen pro Lauf stimmten.",
+  "scope": "Drei echte Fensterläufe aus den entpackten Paketen, synthetisches NTFS-Profil und separater nativer Windows-Desktop. 150 Prozent wurden mit dem Qt-Faktor am einzelnen Testprozess geprüft. Der Windows-Titelrahmen stammt weiterhin vom Betriebssystem.",
+  "retest_notes": "Die Qt-Messung ergänzt die visuellen EXE-Aufnahmen. Ein Vorlauf bei Faktor 1,5 erwartete nach dem Mausrad eine feste Zeilennummer. Der endgültige Lauf prüfte, dass die erste linke Zeile aus dem sichtbaren Bereich scrollt und die erste rechte Zeile sichtbar bleibt.",
+  "native_runs": {
+    "v61_system": {
+      "package": "v61",
+      "zip_sha256": "178ebbc0ba66d301a21ffa3988c386355baf5c7208c5a8b43cac330596dcfa8e",
+      "exe_sha256": "81a52cdb064646eb658376ba67853f4bec50c7628445b19e62758d19f49fabfc",
+      "language": "en",
+      "scale": "system",
+      "snapshots": [
+        {
+          "name": "dark.png",
+          "sha256": "20cf76b0cae4a2e3ead9ab77c421d0da4c885c831015541f1c85519c1af80aea",
+          "width": 1400,
+          "height": 960,
+          "repository_local_path": "build/qa-windows-pane-colors-v62/dfdeb3920d/dark.png"
+        },
+        {
+          "name": "light.png",
+          "sha256": "f4907e30aaf19be175a5b88817871687bac304e326bb9619e45dce05b7023625",
+          "width": 1400,
+          "height": 960,
+          "repository_local_path": "build/qa-windows-pane-colors-v62/dfdeb3920d/light.png"
+        },
+        {
+          "name": "dark-restored.png",
+          "sha256": "42c88b9b6e1cd187efef01780d80d4a35b4b4c6a17a8dc512e2818174c1cec79",
+          "width": 1400,
+          "height": 960,
+          "repository_local_path": "build/qa-windows-pane-colors-v62/dfdeb3920d/dark-restored.png"
+        },
+        {
+          "name": "after-scroll.png",
+          "sha256": "1130edb64533b43c88b5fd6c61c4df5b17249528b20c60584df3c4899f770528",
+          "width": 1400,
+          "height": 960,
+          "repository_local_path": "build/qa-windows-pane-colors-v62/dfdeb3920d/after-scroll.png"
+        }
+      ],
+      "system_window_dpi": 96,
+      "scrolled_rows": [
+        {
+          "Name": "QA Left 23.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 335.0,
+          "Width": 193.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 24.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 387.0,
+          "Width": 193.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 25.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 439.0,
+          "Width": 193.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 26.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 491.0,
+          "Width": 193.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 27.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 543.0,
+          "Width": 193.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 28.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 595.0,
+          "Width": 193.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 29.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 647.0,
+          "Width": 193.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 30.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 699.0,
+          "Width": 193.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 31.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 751.0,
+          "Width": 193.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 32.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 803.0,
+          "Width": 193.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 33.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 855.0,
+          "Width": 193.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        }
+      ],
+      "right_pane_first_row_stayed_visible": true,
+      "all_120_fixture_hashes_unchanged": true,
+      "result": "passed",
+      "window_closed": true
+    },
+    "v62_en_system": {
+      "package": "v62",
+      "zip_sha256": "7635e2103cad0a9aa0c1e0456fe86100867b34091c8986a6b5649cdfa8b5d2b5",
+      "exe_sha256": "2ee9673aa61333d47bf892ea8a99e4bc43aecabf9910a88f7cb43c787de7b626",
+      "language": "en",
+      "scale": "system",
+      "snapshots": [
+        {
+          "name": "dark.png",
+          "sha256": "ee6bd8f7adb825b261d491b5467d712ef0106db20c29c5b2e60b747250f7da9b",
+          "width": 1400,
+          "height": 960,
+          "repository_local_path": "build/qa-windows-pane-colors-v62/24ebe8ae50/dark.png"
+        },
+        {
+          "name": "light.png",
+          "sha256": "f3f41b6c1cdd512fabbfdf0ae28b45dd167d984562d3cfa488c9546d71d53a22",
+          "width": 1400,
+          "height": 960,
+          "repository_local_path": "build/qa-windows-pane-colors-v62/24ebe8ae50/light.png"
+        },
+        {
+          "name": "dark-restored.png",
+          "sha256": "e24c9c317bd1fe565c4e6220a0ab4501f5fad2e6c8b3945ecad5b08cda6d52f3",
+          "width": 1400,
+          "height": 960,
+          "repository_local_path": "build/qa-windows-pane-colors-v62/24ebe8ae50/dark-restored.png"
+        },
+        {
+          "name": "after-scroll.png",
+          "sha256": "c3e62367779c4a49d6b4b439505399ff909536ffb744ba70f8c280960f19b6b1",
+          "width": 1400,
+          "height": 960,
+          "repository_local_path": "build/qa-windows-pane-colors-v62/24ebe8ae50/after-scroll.png"
+        }
+      ],
+      "system_window_dpi": 96,
+      "scrolled_rows": [
+        {
+          "Name": "QA Left 23.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 335.0,
+          "Width": 188.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 24.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 387.0,
+          "Width": 188.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 25.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 439.0,
+          "Width": 188.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 26.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 491.0,
+          "Width": 188.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 27.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 543.0,
+          "Width": 188.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 28.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 595.0,
+          "Width": 188.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 29.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 647.0,
+          "Width": 188.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 30.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 699.0,
+          "Width": 188.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 31.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 751.0,
+          "Width": 188.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 32.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 803.0,
+          "Width": 188.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 33.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 219.0,
+          "Top": 855.0,
+          "Width": 188.0,
+          "Height": 52.0,
+          "Text": null,
+          "Selected": false
+        }
+      ],
+      "right_pane_first_row_stayed_visible": true,
+      "all_120_fixture_hashes_unchanged": true,
+      "result": "passed",
+      "window_closed": true
+    },
+    "v62_de_qt_1_5": {
+      "package": "v62",
+      "zip_sha256": "7635e2103cad0a9aa0c1e0456fe86100867b34091c8986a6b5649cdfa8b5d2b5",
+      "exe_sha256": "2ee9673aa61333d47bf892ea8a99e4bc43aecabf9910a88f7cb43c787de7b626",
+      "language": "de",
+      "scale": "1.5",
+      "snapshots": [
+        {
+          "name": "dark.png",
+          "sha256": "de61809a8d2037135caa1e1d193c0f5bcc8cddac5667f0011e4db7c1ac7bbfc8",
+          "width": 1240,
+          "height": 810,
+          "repository_local_path": "build/qa-windows-pane-colors-v62/be9c47a0b3/dark.png"
+        },
+        {
+          "name": "light.png",
+          "sha256": "b690dea492ad28f52d58fae414b68d9b6a3cda2204b637de5c97d7c80b6c030a",
+          "width": 1240,
+          "height": 810,
+          "repository_local_path": "build/qa-windows-pane-colors-v62/be9c47a0b3/light.png"
+        },
+        {
+          "name": "dark-restored.png",
+          "sha256": "06e15e268886f916d8a0275231f7e05f0d4975d51ec61f57e48de6a64cd8a660",
+          "width": 1240,
+          "height": 810,
+          "repository_local_path": "build/qa-windows-pane-colors-v62/be9c47a0b3/dark-restored.png"
+        },
+        {
+          "name": "after-scroll.png",
+          "sha256": "0eac9e65861e97b9a8cfff9cc147bc6ba92b9f995de0957f239dc0073788c7a6",
+          "width": 1240,
+          "height": 810,
+          "repository_local_path": "build/qa-windows-pane-colors-v62/be9c47a0b3/after-scroll.png"
+        }
+      ],
+      "system_window_dpi": 96,
+      "scroll_action": "mouse wheel",
+      "scrolled_rows": [
+        {
+          "Name": "QA Left 07.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 324.0,
+          "Top": 567.0,
+          "Width": 253.0,
+          "Height": 78.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 08.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 324.0,
+          "Top": 645.0,
+          "Width": 253.0,
+          "Height": 78.0,
+          "Text": null,
+          "Selected": false
+        },
+        {
+          "Name": "QA Left 09.txt",
+          "Type": "ControlType.DataItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 324.0,
+          "Top": 723.0,
+          "Width": 253.0,
+          "Height": 78.0,
+          "Text": null,
+          "Selected": false
+        }
+      ],
+      "right_pane_first_row_stayed_visible": true,
+      "all_120_fixture_hashes_unchanged": true,
+      "result": "passed",
+      "window_closed": true
+    }
+  },
+  "targeted_tests": {
+    "targeted.xml": {
+      "passed": 38,
+      "record": "windows-v62-pane-colors-5f1030c-targeted.xml"
+    },
+    "tabs-and-small-window.xml": {
+      "passed": 2,
+      "record": "windows-v62-pane-colors-5f1030c-tabs.xml"
+    }
+  },
+  "qt_pixel_measurements": {
+    "baseline": {
+      "repository_local_path": "build/qa-windows-pane-colors-v62/1319f536aa/probe.json",
+      "sha256": "819863fb083bdc195de7845a9673518fdeae309fc6b63eef18c4d02d7d701053",
+      "measurements": [
+        {
+          "mode": "dark",
+          "dpr": 1.0,
+          "panes": [
+            {
+              "position": [
+                10,
+                167,
+                606,
+                555
+              ],
+              "corner_tl": {
+                "#242e40": 24,
+                "#f3f3f3": 13,
+                "#88baff": 13,
+                "#252f41": 3,
+                "#afb5bf": 2,
+                "#e8e9eb": 1,
+                "#919ba8": 1,
+                "#616e82": 1
+              },
+              "corner_bl": {
+                "#242e40": 42,
+                "#f3f3f3": 16,
+                "#ebeced": 2,
+                "#2c384d": 2,
+                "#6a7588": 1,
+                "#9ba2ae": 1,
+                "#c8ccd3": 1,
+                "#2f3c51": 1
+              },
+              "tab_tail": {
+                "#ffffff": 360,
+                "#f8f8f8": 180
+              }
+            },
+            {
+              "position": [
+                615,
+                167,
+                605,
+                555
+              ],
+              "corner_tl": {
+                "#242e40": 24,
+                "#79dcb9": 13,
+                "#171e2d": 9,
+                "#f3f3f3": 8,
+                "#253040": 3,
+                "#cdece1": 2,
+                "#f1f3f2": 1,
+                "#afb6be": 1
+              },
+              "corner_bl": {
+                "#242e40": 42,
+                "#f3f3f3": 10,
+                "#171e2d": 9,
+                "#ebeced": 2,
+                "#2c384d": 2,
+                "#2f3c51": 1,
+                "#35435a": 1,
+                "#455268": 1
+              },
+              "tab_tail": {
+                "#ffffff": 360,
+                "#f8f8f8": 180
+              }
+            }
+          ],
+          "gap": -1
+        },
+        {
+          "mode": "light",
+          "dpr": 1.0,
+          "panes": [
+            {
+              "position": [
+                10,
+                167,
+                606,
+                555
+              ],
+              "corner_tl": {
+                "#ffffff": 24,
+                "#f3f3f3": 13,
+                "#185bb5": 13,
+                "#fdfefe": 3,
+                "#afc4e0": 2,
+                "#f1f1f3": 1,
+                "#e3e8ef": 1,
+                "#dfe5ee": 1
+              },
+              "corner_bl": {
+                "#ffffff": 42,
+                "#f3f3f3": 16,
+                "#d6e0ed": 2,
+                "#dbe3ee": 1,
+                "#e3e8f0": 1,
+                "#e9ecf1": 1,
+                "#eaeff6": 1,
+                "#dfe7f1": 1
+              },
+              "tab_tail": {
+                "#ffffff": 360,
+                "#f8f8f8": 180
+              }
+            },
+            {
+              "position": [
+                615,
+                167,
+                605,
+                555
+              ],
+              "corner_tl": {
+                "#ffffff": 24,
+                "#147454": 13,
+                "#eaf0fa": 9,
+                "#f3f3f3": 8,
+                "#fdfefe": 3,
+                "#f0f1f1": 1,
+                "#e1e7ee": 1,
+                "#cbd8e8": 1
+              },
+              "corner_bl": {
+                "#ffffff": 42,
+                "#f3f3f3": 10,
+                "#eaf0fa": 9,
+                "#d6e0ed": 2,
+                "#eaeff6": 1,
+                "#dfe7f1": 1,
+                "#dde4f0": 1,
+                "#f1f2f2": 1
+              },
+              "tab_tail": {
+                "#ffffff": 360,
+                "#f8f8f8": 180
+              }
+            }
+          ],
+          "gap": -1
+        },
+        {
+          "mode": "dark-restored",
+          "dpr": 1.0,
+          "panes": [
+            {
+              "position": [
+                10,
+                167,
+                606,
+                555
+              ],
+              "corner_tl": {
+                "#242e40": 24,
+                "#f3f3f3": 13,
+                "#88baff": 13,
+                "#252f41": 3,
+                "#afb5bf": 2,
+                "#e8e9eb": 1,
+                "#919ba8": 1,
+                "#616e82": 1
+              },
+              "corner_bl": {
+                "#242e40": 42,
+                "#f3f3f3": 16,
+                "#ebeced": 2,
+                "#2c384d": 2,
+                "#6a7588": 1,
+                "#9ba2ae": 1,
+                "#c8ccd3": 1,
+                "#2f3c51": 1
+              },
+              "tab_tail": {
+                "#ffffff": 360,
+                "#f8f8f8": 180
+              }
+            },
+            {
+              "position": [
+                615,
+                167,
+                605,
+                555
+              ],
+              "corner_tl": {
+                "#242e40": 24,
+                "#79dcb9": 13,
+                "#171e2d": 9,
+                "#f3f3f3": 8,
+                "#253040": 3,
+                "#cdece1": 2,
+                "#f1f3f2": 1,
+                "#afb6be": 1
+              },
+              "corner_bl": {
+                "#242e40": 42,
+                "#f3f3f3": 10,
+                "#171e2d": 9,
+                "#ebeced": 2,
+                "#2c384d": 2,
+                "#2f3c51": 1,
+                "#35435a": 1,
+                "#455268": 1
+              },
+              "tab_tail": {
+                "#ffffff": 360,
+                "#f8f8f8": 180
+              }
+            }
+          ],
+          "gap": -1
+        }
+      ]
+    },
+    "candidate": {
+      "repository_local_path": "build/qa-windows-pane-colors-v62/4af07ae30d/probe.json",
+      "sha256": "dc39eca40d8dbda37812e71ba671e7611011be1b68a243ac74e415a8427473f9",
+      "measurements": [
+        {
+          "mode": "dark",
+          "dpr": 1.0,
+          "panes": [
+            {
+              "position": [
+                10,
+                167,
+                601,
+                555
+              ],
+              "corner_tl": {
+                "#242e40": 24,
+                "#171e2d": 13,
+                "#88baff": 13,
+                "#252f41": 3,
+                "#1a2131": 2,
+                "#273145": 1,
+                "#2b384d": 1,
+                "#35435a": 1
+              },
+              "corner_bl": {
+                "#242e40": 42,
+                "#171e2d": 16,
+                "#35435a": 3,
+                "#2c384d": 2,
+                "#35445b": 2,
+                "#323f56": 1,
+                "#293448": 1,
+                "#212b3c": 1
+              },
+              "tab_tail": {
+                "#242e40": 540
+              }
+            },
+            {
+              "position": [
+                619,
+                167,
+                601,
+                555
+              ],
+              "corner_tl": {
+                "#242e40": 24,
+                "#171e2d": 13,
+                "#79dcb9": 13,
+                "#253040": 3,
+                "#1a2131": 1,
+                "#273145": 1,
+                "#2b384d": 1,
+                "#35435a": 1
+              },
+              "corner_bl": {
+                "#242e40": 42,
+                "#171e2d": 16,
+                "#35435a": 3,
+                "#2c384d": 2,
+                "#35445b": 2,
+                "#323f56": 1,
+                "#293448": 1,
+                "#212b3c": 1
+              },
+              "tab_tail": {
+                "#242e40": 540
+              }
+            }
+          ],
+          "gap": 8
+        },
+        {
+          "mode": "light",
+          "dpr": 1.0,
+          "panes": [
+            {
+              "position": [
+                10,
+                167,
+                601,
+                555
+              ],
+              "corner_tl": {
+                "#ffffff": 24,
+                "#eaf0fa": 13,
+                "#185bb5": 13,
+                "#fdfefe": 3,
+                "#a9c2e5": 2,
+                "#e8eef9": 1,
+                "#dee5f3": 1,
+                "#dae3f1": 1
+              },
+              "corner_bl": {
+                "#ffffff": 42,
+                "#eaf0fa": 16,
+                "#d8e2f0": 1,
+                "#dee6f4": 1,
+                "#e2e9f6": 1,
+                "#eaeff6": 1,
+                "#dfe7f1": 1,
+                "#dce4f0": 1
+              },
+              "tab_tail": {
+                "#ffffff": 540
+              }
+            },
+            {
+              "position": [
+                619,
+                167,
+                601,
+                555
+              ],
+              "corner_tl": {
+                "#ffffff": 24,
+                "#eaf0fa": 13,
+                "#147454": 13,
+                "#fdfefe": 3,
+                "#e8eef9": 1,
+                "#dee5f3": 1,
+                "#dae3f1": 1,
+                "#d5dfee": 1
+              },
+              "corner_bl": {
+                "#ffffff": 42,
+                "#eaf0fa": 16,
+                "#d8e2f0": 1,
+                "#dee6f4": 1,
+                "#e2e9f6": 1,
+                "#eaeff6": 1,
+                "#dfe7f1": 1,
+                "#dce4f0": 1
+              },
+              "tab_tail": {
+                "#ffffff": 540
+              }
+            }
+          ],
+          "gap": 8
+        },
+        {
+          "mode": "dark-restored",
+          "dpr": 1.0,
+          "panes": [
+            {
+              "position": [
+                10,
+                167,
+                601,
+                555
+              ],
+              "corner_tl": {
+                "#242e40": 24,
+                "#171e2d": 13,
+                "#88baff": 13,
+                "#252f41": 3,
+                "#1a2131": 2,
+                "#273145": 1,
+                "#2b384d": 1,
+                "#35435a": 1
+              },
+              "corner_bl": {
+                "#242e40": 42,
+                "#171e2d": 16,
+                "#35435a": 3,
+                "#2c384d": 2,
+                "#35445b": 2,
+                "#323f56": 1,
+                "#293448": 1,
+                "#212b3c": 1
+              },
+              "tab_tail": {
+                "#242e40": 540
+              }
+            },
+            {
+              "position": [
+                619,
+                167,
+                601,
+                555
+              ],
+              "corner_tl": {
+                "#242e40": 24,
+                "#171e2d": 13,
+                "#79dcb9": 13,
+                "#253040": 3,
+                "#1a2131": 1,
+                "#273145": 1,
+                "#2b384d": 1,
+                "#35435a": 1
+              },
+              "corner_bl": {
+                "#242e40": 42,
+                "#171e2d": 16,
+                "#35435a": 3,
+                "#2c384d": 2,
+                "#35445b": 2,
+                "#323f56": 1,
+                "#293448": 1,
+                "#212b3c": 1
+              },
+              "tab_tail": {
+                "#242e40": 540
+              }
+            }
+          ],
+          "gap": 8
+        }
+      ]
+    }
+  },
+  "mac_reference": {
+    "repository_local_path": "build/macos-ui-ref-780b6e6/docs/macos-ui-reference/01-hauptfenster-hell-build542.png",
+    "sha256": "8a389aa71d06bdf3fd17fccff752f1a4d29a9352c72d47c35bdeff28ac8f9636",
+    "scope": "Build 542 als Bildreferenz für Trennung, Tabs und Scrollleisten. Build 708 bleibt Verhaltensreferenz."
+  },
+  "archive": {
+    "repository_local_path": "build/qa-windows-pane-colors-v62/package-final/artifacts/OpenCommander-windows-x64.zip",
+    "sha256": "7635e2103cad0a9aa0c1e0456fe86100867b34091c8986a6b5649cdfa8b5d2b5",
+    "verified_entries": 749,
+    "unpacked_exe_sha256": "2ee9673aa61333d47bf892ea8a99e4bc43aecabf9910a88f7cb43c787de7b626",
+    "smoke": {
+      "elapsed_seconds": 4.906,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    }
+  }
+}
