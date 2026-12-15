@@ -1,0 +1,68 @@
+{
+  "case": "REG-XP-089",
+  "package": "OpenCommander 0.3.25rc13 Windows x64 v52",
+  "commit": "3ea240c",
+  "package_sha256": "d18472b32d72a16194a8a5663c1ce38a7878398a0b0368bec973f35f61426dd4",
+  "exe_sha256": "9f14ef51dd39574ba96f7378aa05a9493228be23d2783bac3bf6a70ae5b8893c",
+  "onedrive_helper_sha256": "8b71244cad2cf791dc5725ee989625e4cbc548e5a249fb045ebaa7258efb2810",
+  "scope": "Windows Qt offscreen, verified modules from packaged EXE, real packaged listing helper and local Graph adapter, synthetic credentials. Private route presented as remote without a system mount. Account confirmation exercised in application backend.",
+  "expected": "Late listing from the old account cannot appear after replacement. New root lookup uses the new account exclusively.",
+  "actual": "Account A metadata and children arrived through the local Graph adapter. The account changed while A children were held. The app rejected the late A listing visibly and published only the current B file on the other side.",
+  "request_log": [
+    {
+      "account": "A",
+      "path": "/v2.0/drives/Test!DriveA/root"
+    },
+    {
+      "account": "A",
+      "path": "/v2.0/drives/Test!DriveA/items/RootA/children"
+    },
+    {
+      "account": "B",
+      "path": "/v2.0/drives/Test!DriveB/root"
+    },
+    {
+      "account": "B",
+      "path": "/v2.0/drives/Test!DriveB/items/RootB/children"
+    }
+  ],
+  "after_late_reply": {
+    "name": "windows-v52-onedrive-account-a-late-reply-rejected-3ea240c.png",
+    "sha256": "133d72a272062eb628829a46113e34b7719f5bfaceb8171b00c755034ff4c3aa"
+  },
+  "after_reload": {
+    "name": "windows-v52-onedrive-account-b-correct-root-3ea240c.png",
+    "sha256": "3a9563ff08a88554edcca832f718f437670dc457f170471a2bec120cd172f35d"
+  },
+  "control_sha256": "51794165df787287c82f72a6c375c9c0850a5088cc83b72b5afde92d8966b074",
+  "windows_closed": true,
+  "loopback_server_closed": true,
+  "status": "Teilbelegt",
+  "remaining": "Distinct active listing using explicit root folder ID followed by metadata resolution and alias coalescing. App UI passes path-based rclone remotes, without an explicit OneDrive directory-ID listing route.",
+  "runs": [
+    {
+      "id": "2e48413122",
+      "test_window_closed": true,
+      "loopback_server_closed": true,
+      "same_requests_and_result": true
+    },
+    {
+      "id": "99f7b26781",
+      "test_window_closed": true,
+      "loopback_server_closed": true,
+      "same_requests_and_result": true
+    },
+    {
+      "id": "d16fa4d86c",
+      "test_window_closed": true,
+      "loopback_server_closed": true,
+      "same_requests_and_result": true
+    },
+    {
+      "id": "faeb862666",
+      "test_window_closed": true,
+      "loopback_server_closed": true,
+      "same_requests_and_result": true
+    }
+  ]
+}
