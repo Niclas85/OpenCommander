@@ -1,0 +1,42 @@
+{
+  "case": "REG-XP-044",
+  "app_package_context": {
+    "commit": "30543b6",
+    "exe_sha256": "1252d1a7726dcdb5612400c59b403f27e07a8fe676c63b86224c613a14b67b68",
+    "archive_sha256": "db07a8a0eaee112eb9cec037ce5c7e2ed467cfcf8fa907e42d140627dc254e50"
+  },
+  "test_source_sha256": "dd10555f07ac3494d4dd5285763ba6ed4468c1793fa4198e8eb189036fc491d4",
+  "scope": "Windows host desktop readiness probe. Active input desktop with its Explorer shell, and genuinely separate Win32 desktop in the same session, not switched to the foreground. Both read-only.",
+  "host_controls": [
+    {
+      "case": "active input desktop",
+      "exit_code": 0,
+      "process_session_id": 1,
+      "active_console_session_id": 1,
+      "wts_connection_state": 0,
+      "current_desktop": "Default",
+      "application_launch_attempts": 0,
+      "input_events_sent": 0,
+      "input_desktop": "Default",
+      "shell_window_present": true,
+      "shell_executable": "explorer.exe",
+      "shell_process_in_same_session": true
+    },
+    {
+      "case": "non-input desktop",
+      "exit_code": 52,
+      "process_session_id": 1,
+      "active_console_session_id": 1,
+      "wts_connection_state": 0,
+      "current_desktop": "OpenCommander-QA-Preflight-<private>",
+      "application_launch_attempts": 0,
+      "input_events_sent": 0,
+      "input_desktop": "Default",
+      "shell_window_present": false
+    }
+  ],
+  "ready_after_releasing_private_desktop": true,
+  "current_status": "host controls passed",
+  "open_requirement": "Repeat with the actual lock screen and unlocked state of an existing isolated Windows test guest, before the two-hour SAFE-06 run.",
+  "test_source_path": "build/qa-v67-desktop-preflight/probe.py"
+}
