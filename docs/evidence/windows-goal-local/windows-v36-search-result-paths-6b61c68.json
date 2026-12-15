@@ -1,0 +1,91 @@
+{
+  "build": "0.3.25rc13 x64 v36",
+  "commit": "6b61c68",
+  "case": "TOOLS-01",
+  "status": "Bestanden",
+  "expected": "Vollständiger Ergebnispfad bei schmalem Fenster. Eingabetaste und Doppelklick öffnen den Elternordner und markieren die Datei.",
+  "scope": "Windows Qt offscreen, synthetische lokale Dateien, aus den Paket-EXEs extrahierte Module für den Suchnachtest. Separate unveränderte entpackte EXE im Selbsttest. Skalierung pro Prozess.",
+  "zip_sha256": "f17418dc5144c1aed3fc8f01a1b40bc76c2bb1bdc7cd2cd5d07e2be55ca6ebb4",
+  "exe_sha256": "baeeb71f1f41542eec5941b6757384605a603722123ab6da55ca5dcb5fb74684",
+  "verified_entries": 749,
+  "executable_smoke": {
+    "elapsed_seconds": 5.093,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_tests": {
+    "passed": 6,
+    "junit": "build/qa-search-paths-v36/final.xml"
+  },
+  "captures": {
+    "v35 Referenz": {
+      "variant": "v35",
+      "measurements": {
+        "row_height": 29,
+        "two_line_text_height": 32,
+        "dialog_width": 510,
+        "column_width": 478,
+        "viewport_width": 478,
+        "qt_scale": 1.5,
+        "tooltip_correct": false
+      },
+      "screenshot_sha256": "bb65a284773807f59b803e613f3d46c8b421c33ef06328cb77ff0253c0514a2b",
+      "file_hashes": {
+        "Alpha.txt": "4eeb14c43c3833c63d3fd1e1a532b29ee28d3425510e4dc4c4fe2b00b7888c74",
+        "Alpha-other.txt": "45931b15b7125ae77fd590e452af9fd90f61bcf37d39af807d9756d1a25d5bac"
+      },
+      "selected_folder_and_file": true,
+      "windows_closed": true,
+      "screenshot": "build/qa-search-paths-v36/live-package-v35/search-results.png"
+    },
+    "v36 Englisch dunkel, Eingabetaste": {
+      "variant": "v36",
+      "measurements": {
+        "row_height": 74,
+        "two_line_text_height": 32,
+        "dialog_width": 510,
+        "column_width": 478,
+        "viewport_width": 478,
+        "qt_scale": 1.5,
+        "tooltip_correct": true,
+        "wide_row_height": 58,
+        "wide_viewport_width": 888
+      },
+      "screenshot_sha256": "8e01aa22f2402afc98a247cf856c36b63316ab26f4c8ed8e3baaf4721a4c2533",
+      "file_hashes": {
+        "Alpha.txt": "4eeb14c43c3833c63d3fd1e1a532b29ee28d3425510e4dc4c4fe2b00b7888c74",
+        "Alpha-other.txt": "45931b15b7125ae77fd590e452af9fd90f61bcf37d39af807d9756d1a25d5bac"
+      },
+      "selected_folder_and_file": true,
+      "windows_closed": true,
+      "screenshot": "build/qa-search-paths-v36/live-package-v36/search-results.png"
+    },
+    "v36 Deutsch hell, Doppelklick": {
+      "variant": "v36",
+      "measurements": {
+        "row_height": 74,
+        "two_line_text_height": 32,
+        "dialog_width": 510,
+        "column_width": 478,
+        "viewport_width": 478,
+        "qt_scale": 1.5,
+        "tooltip_correct": true,
+        "wide_row_height": 58,
+        "wide_viewport_width": 888
+      },
+      "screenshot_sha256": "925bb2d6f0788fca52096f4acdf7b83e588b47f0670af0e67b0374028d5557f1",
+      "file_hashes": {
+        "Alpha.txt": "4eeb14c43c3833c63d3fd1e1a532b29ee28d3425510e4dc4c4fe2b00b7888c74",
+        "Alpha-other.txt": "45931b15b7125ae77fd590e452af9fd90f61bcf37d39af807d9756d1a25d5bac"
+      },
+      "selected_folder_and_file": true,
+      "windows_closed": true,
+      "screenshot": "build/qa-search-paths-v36/live-mouse-v36/search-results.png"
+    }
+  }
+}
