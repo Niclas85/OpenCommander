@@ -577,6 +577,38 @@ def test_pause_between_roots_preserves_one_history_and_no_duplicates(fixture):
     assert not (target / 'a').exists() and not (target / 'b').exists()
 
 
+def test_manual_pause_is_saved_if_source_read_fails_while_pausing(fixture, monkeypatch):
+    from opencommander import resumable_copy
+
+    engine, source, target = fixture
+    file = source / 'copy.bin'
+    first_block = b'a' * 1024**2
+    file.write_bytes(first_block + b'b' * 1024**2)
+    job = engine.transfers.create([file], target, 'keep')
+    original = resumable_copy.read_source_chunk
+
+    def read(stream, size, path):
+        if stream.tell():
+            engine.manual_pause = True
+            engine.pause.set()
+            engine.cancel.set()
+            raise OSError(errno.EIO, 'Online source stopped responding')
+        return original(stream, size, path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(resumable_copy, 'read_source_chunk', read)
+        with pytest.raises(Cancelled):
+            run(engine, job)
+    reopened = FileEngine(engine.state_dir)
+    saved = reopened.transfers.get(job['id'])
+    assert saved['status'] == 'paused' and saved['manual_pause']
+    assert not (target / file.name).exists()
+    assert (Path(saved['roots'][0]['staging']) / 'payload').read_bytes() == first_block
+    run(reopened, saved)
+    assert (target / file.name).read_bytes() == file.read_bytes()
+    assert len(reopened.history) == 1
+
+
 def test_pause_during_published_history_check_keeps_destination(fixture, monkeypatch):
     engine, source, target = fixture
     file = source / 'a'

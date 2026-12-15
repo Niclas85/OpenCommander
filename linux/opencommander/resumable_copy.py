@@ -1275,10 +1275,17 @@ def write_rest(engine, inp, fd, source, target, digest, *, read_path=None):
         try:
             while True:
                 engine.check_cancel()
-                block = read_source_chunk(inp, 1024 * 1024, read_path)
+                try:
+                    block = read_source_chunk(inp, 1024 * 1024, read_path)
+                except OSError:
+                    # A pause can arrive while the source read is blocked.
+                    # Keep the requested pause if that read ends in an error.
+                    if engine.pause.is_set():
+                        engine.check_cancel()
+                    raise
+                engine.check_cancel()
                 if not block:
                     break
-                engine.check_cancel()
                 out.write(block)
                 digest.update(block)
                 engine.bytes_done += len(block)
