@@ -1,0 +1,85 @@
+{
+  "case": "REG-XP-014",
+  "build": "Windows portable x64 v82",
+  "base_commit": "9f44394f0819a06c46ed04298b93f4915a91470a",
+  "executable_sha256": "33761a5ac65fbfb95e89293f5132f4a96a5bbcd11d155a779c7a8db654da407f",
+  "manifest_sha256": "3d640b26e8ebc710cc694114f35ddd2daa7ea2d206db397df425881ecfd14f38",
+  "files_verified": 749,
+  "filesystem": "NTFS",
+  "driver": "Windows native NTFS",
+  "desktop": "separate unswitched Windows desktop",
+  "method": "Native Windows context menu and Properties on two owned regular text files",
+  "samples": {
+    "QA early creation.txt": {
+      "sha256": "97b11c5274b4f681768e6290967f883de6757f919d36f61dd7a38b11c654730e",
+      "native_before": [
+        "1969-12-30T14:22:35+00:00",
+        "1971-03-05T14:20:38+00:00"
+      ],
+      "expected_created_ui": "30.12.1969 15:22:35",
+      "expected_modified_ui": "05.03.1971 15:20:38",
+      "ui_values": [
+        "Modified: 05.03.1971 15:20:38",
+        "Created: 30.12.1969 15:22:35"
+      ],
+      "created_matches": true,
+      "modified_matches": true,
+      "screenshot": {
+        "name": "properties-1.png",
+        "sha256": "915f34f1471cecc826f49ece7af7fe0887026f8b2f20cb37b07fdd9f79ff442f",
+        "width": 696,
+        "height": 759,
+        "timestamp_crop": "reg-xp-014-windows-v82-ntfs-properties-9b98f1b-1.png",
+        "timestamp_crop_sha256": "faeda6b58b62231b1f1208d00287c501136c202a0f66fbb4a8e899e1d131a9e1"
+      },
+      "app_exit_code": 0,
+      "native_after": [
+        "1969-12-30T14:22:35+00:00",
+        "1971-03-05T14:20:38+00:00"
+      ]
+    },
+    "QA control creation.txt": {
+      "sha256": "60077a6e3d4376b31043e8a2c218fdccb03c3571c9a3b80cdf869905b3b7a2a6",
+      "native_before": [
+        "1972-02-10T14:22:35+00:00",
+        "1971-03-05T14:20:38+00:00"
+      ],
+      "expected_created_ui": "10.02.1972 15:22:35",
+      "expected_modified_ui": "05.03.1971 15:20:38",
+      "ui_values": [
+        "Modified: 05.03.1971 15:20:38",
+        "Created: 10.02.1972 15:22:35"
+      ],
+      "created_matches": true,
+      "modified_matches": true,
+      "screenshot": {
+        "name": "properties-2.png",
+        "sha256": "e78c66fcde3f04a4e231f6169c91febad82b91b57f4789fc1c74b81a227d1f53",
+        "width": 696,
+        "height": 759,
+        "timestamp_crop": "reg-xp-014-windows-v82-ntfs-properties-9b98f1b-2.png",
+        "timestamp_crop_sha256": "871cf633c027290fa7694be10d28ac2d17800302508675788b8699486c2e5708"
+      },
+      "app_exit_code": 0,
+      "native_after": [
+        "1972-02-10T14:22:35+00:00",
+        "1971-03-05T14:20:38+00:00"
+      ]
+    }
+  },
+  "status": "passed",
+  "application_exit_code": 0,
+  "changed_package_files": [
+    "OpenCommander.exe",
+    "source/linux/opencommander/properties_ui.py"
+  ],
+  "helper_sha256": "6a076886b9e727fbc7a1d5b9648a6e0e18c39396b97073873e2984ecfebe94eb",
+  "manifest_sha256_base": "e82668e1a3954397ba149f551336d39b513d6282a25d58be638ffa0d70fe541b",
+  "correction_commit": "9b98f1b79608b7bbe42b8d05c65ca58ac2bbcdf2",
+  "source_tests": {
+    "v81_regression": "failed as expected",
+    "corrected_properties_suite": "26 passed"
+  },
+  "case_status": "Teilbelegt",
+  "remaining": "The pre-epoch Windows display is fixed. The read-only remount of a separate owned NTFS image remains open."
+}
