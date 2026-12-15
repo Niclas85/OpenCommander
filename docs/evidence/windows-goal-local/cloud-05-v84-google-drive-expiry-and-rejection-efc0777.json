@@ -1,0 +1,102 @@
+{
+  "case": "CLOUD-05 / Expired Google Drive access token",
+  "build": "Windows v84 / efc0777",
+  "status": "controlled fixture completed; one behavior differs from the known macOS Build 721 reference",
+  "app_sha256": "51c4a056fdbac6c03ad5ac78b0e05d4b45a9fa5a9c82982e8827d500d80760e0",
+  "manifest_sha256": "8d67273c1e1bcfcfacf4f2ec468b307ac29c68a2bf4476ff09f18bea52438c85",
+  "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+  "helper_sha256": "f55a91f58895046f63dbe86e1609aba48ae407958ec21f831bd63e06987a4fac",
+  "events": [
+    {
+      "phase": "initial",
+      "action": "metadata",
+      "path": "/drive/v3/changes/startPageToken",
+      "synthetic_credential": true,
+      "status": 200
+    },
+    {
+      "phase": "initial",
+      "action": "metadata",
+      "path": "/drive/v3/about",
+      "synthetic_credential": true,
+      "status": 200
+    },
+    {
+      "phase": "initial",
+      "action": "list",
+      "path": "/drive/v3/files",
+      "synthetic_credential": true,
+      "status": 200
+    },
+    {
+      "phase": "expired",
+      "action": "renew",
+      "synthetic_credential": true,
+      "status": 200
+    },
+    {
+      "phase": "expired",
+      "action": "list",
+      "path": "/drive/v3/files",
+      "synthetic_credential": true,
+      "status": 200
+    },
+    {
+      "phase": "reopened",
+      "action": "list",
+      "path": "/drive/v3/files",
+      "synthetic_credential": true,
+      "status": 200
+    },
+    {
+      "phase": "rejected_bearer",
+      "action": "list",
+      "path": "/drive/v3/files",
+      "synthetic_credential": true,
+      "status": 401
+    },
+    {
+      "phase": "revoked_refresh",
+      "action": "renew",
+      "synthetic_credential": true,
+      "status": 400
+    },
+    {
+      "phase": "revoked_refresh",
+      "action": "renew",
+      "synthetic_credential": true,
+      "status": 400
+    },
+    {
+      "phase": "revoked_refresh",
+      "action": "renew",
+      "synthetic_credential": true,
+      "status": 400
+    },
+    {
+      "phase": "revoked_refresh",
+      "action": "renew",
+      "synthetic_credential": true,
+      "status": 400
+    }
+  ],
+  "old_refresh_token_preserved": true,
+  "binding_unchanged": true,
+  "reopened_without_another_refresh_or_repair": true,
+  "all_own_apps_closed": true,
+  "future_dated_bearer_ui": [
+    "Repair connection …"
+  ],
+  "revoked_refresh_ui": [
+    "Repair connection …"
+  ],
+  "control_sha256": "e5d6b9b22e8d9a038799d94e3ee131ccf543a4741abac0ebd4fa4960cd585520",
+  "scope": "Unmodified v84 EXE, its helper and the bundled rclone. Private app profile and unswitched native Windows desktop. Loopback-only Drive and OAuth fixture. The ephemeral CA was supplied to the test rclone process; no system trust store or provider account was used.",
+  "results": {
+    "known_expiry": "Passed. One refresh, fresh list, original refresh token and binding retained despite response omitting the refresh token.",
+    "second_app_restart": "Passed. Same fixture file was listed using the saved renewed bearer, no further refresh or repair.",
+    "future_dated_bearer_rejected": "Observed HTTP 401 and Repair connection, with zero OAuth refresh calls. Differs from the read-only behavior documented on macOS Build 721. Exact Build 718 behavior is unverified.",
+    "revoked_refresh": "Passed the controlled negative case. HTTP 400 invalid_grant led to Repair connection without any successful or stale listing. The local control remained readable and unchanged.",
+    "live_variant": "A separate revocable Google test account and its real provider authorization are still needed."
+  }
+}
