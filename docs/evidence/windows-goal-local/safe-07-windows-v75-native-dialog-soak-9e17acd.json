@@ -1,0 +1,574 @@
+{
+  "case": "SAFE-07",
+  "build": "Windows 0.3.25rc13 x64 v75 / 9e17acd",
+  "scope": "Unmodified v75 EXE on a separate unswitched native Windows desktop, English light, 96 DPI. Synthetic NTFS data only. The previously proven paused D2 transfer was not recreated.",
+  "expected": "Fifty cycles of three dialogs, clean cache and stable Windows resources after settling.",
+  "comparison_limits": {
+    "rss_delta_bytes_exclusive": 33554432,
+    "private_delta_bytes_exclusive": 33554432,
+    "handle_delta_exclusive": 32,
+    "thread_delta_inclusive": 2
+  },
+  "matrix_result": "Partially verified",
+  "limitation": "Per-dialog snapshots include background activity. They do not identify handle ownership, demonstrate an indefinite leak or isolate an underlying module.",
+  "first_run": {
+    "case": "SAFE-07",
+    "build": "Windows 0.3.25rc13 x64 v75 / 9e17acd",
+    "zip_sha256": "7f170150fc7fa29ea49a432ccfa6d2481d497b66dcdc76e39921f9618aa99230",
+    "exe_sha256": "94cc58948e186fb1861c1dfa56b186bff28e02da00938cd153e349a405142410",
+    "synthetic_zip_sha256": "609b8727b8396ccef8a12ca3354590d38f14bd65064c88508e579d2432ad2755",
+    "synthetic_jpeg_sha256": "f81225eda8cd58e9b1c2688043521c552599173739bdebc43de7939dd938b00d",
+    "samples": [
+      {
+        "cycle": 0,
+        "rss": 164331520,
+        "private": 111988736,
+        "threads": 32,
+        "handles": 1894
+      },
+      {
+        "cycle": 5,
+        "rss": 164552704,
+        "private": 112128000,
+        "threads": 32,
+        "handles": 1894
+      },
+      {
+        "cycle": 10,
+        "rss": 165826560,
+        "private": 113340416,
+        "threads": 32,
+        "handles": 1902
+      },
+      {
+        "cycle": 15,
+        "rss": 164847616,
+        "private": 112345088,
+        "threads": 32,
+        "handles": 1907
+      },
+      {
+        "cycle": 20,
+        "rss": 164933632,
+        "private": 112295936,
+        "threads": 31,
+        "handles": 1903
+      },
+      {
+        "cycle": 25,
+        "rss": 165384192,
+        "private": 112766976,
+        "threads": 31,
+        "handles": 1907
+      },
+      {
+        "cycle": 30,
+        "rss": 166199296,
+        "private": 113311744,
+        "threads": 31,
+        "handles": 1914
+      },
+      {
+        "cycle": 35,
+        "rss": 166580224,
+        "private": 113582080,
+        "threads": 31,
+        "handles": 1923
+      },
+      {
+        "cycle": 40,
+        "rss": 166813696,
+        "private": 113786880,
+        "threads": 31,
+        "handles": 1927
+      },
+      {
+        "cycle": 45,
+        "rss": 167145472,
+        "private": 113987584,
+        "threads": 31,
+        "handles": 1933
+      },
+      {
+        "cycle": 50,
+        "rss": 167329792,
+        "private": 114155520,
+        "threads": 28,
+        "handles": 1926
+      },
+      {
+        "cycle": 51,
+        "rss": 167329792,
+        "private": 114155520,
+        "threads": 28,
+        "handles": 1927
+      }
+    ],
+    "completed_cycles": 50,
+    "dpi": 96,
+    "screenshot": {
+      "name": "native-zip-preview.png",
+      "sha256": "fd93011e1af7141e290811548f63092a5450168cf90e0db032a7c3bc7721d0fb",
+      "width": 1056,
+      "height": 799
+    },
+    "visible_properties": [],
+    "elapsed_seconds": 53.281,
+    "deltas": {
+      "rss": 2998272,
+      "private": 2166784,
+      "threads": -4,
+      "handles": 33
+    },
+    "error": "Traceback (most recent call last):\n  File \"C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v75-safe07-native\\native-safe07.py\", line 304, in <module>\n    assert result[\"deltas\"][\"handles\"] < 32 and result[\"deltas\"][\"threads\"] <= 2\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+    "exit_code": 0
+  },
+  "diagnostic_run": {
+    "case": "SAFE-07",
+    "build": "Windows 0.3.25rc13 x64 v75 / 9e17acd",
+    "zip_sha256": "7f170150fc7fa29ea49a432ccfa6d2481d497b66dcdc76e39921f9618aa99230",
+    "exe_sha256": "94cc58948e186fb1861c1dfa56b186bff28e02da00938cd153e349a405142410",
+    "synthetic_zip_sha256": "188b123b825cec9549d6ed0054c6b6ee974671aef7de9f3db3aa364b34113573",
+    "synthetic_jpeg_sha256": "f81225eda8cd58e9b1c2688043521c552599173739bdebc43de7939dd938b00d",
+    "samples": [
+      {
+        "cycle": 0,
+        "rss": 164876288,
+        "private": 112513024,
+        "threads": 32,
+        "handles": 1898
+      },
+      {
+        "cycle": 5,
+        "rss": 165068800,
+        "private": 112652288,
+        "threads": 32,
+        "handles": 1895
+      },
+      {
+        "cycle": 10,
+        "rss": 165126144,
+        "private": 112652288,
+        "threads": 32,
+        "handles": 1901
+      },
+      {
+        "cycle": 15,
+        "rss": 165720064,
+        "private": 113389568,
+        "threads": 32,
+        "handles": 1906
+      },
+      {
+        "cycle": 20,
+        "rss": 165732352,
+        "private": 113344512,
+        "threads": 31,
+        "handles": 1902
+      },
+      {
+        "cycle": 25,
+        "rss": 165834752,
+        "private": 113479680,
+        "threads": 31,
+        "handles": 1906
+      },
+      {
+        "cycle": 30,
+        "rss": 167936000,
+        "private": 115408896,
+        "threads": 31,
+        "handles": 1916
+      },
+      {
+        "cycle": 35,
+        "rss": 167936000,
+        "private": 115408896,
+        "threads": 31,
+        "handles": 1918
+      },
+      {
+        "cycle": 40,
+        "rss": 167960576,
+        "private": 115412992,
+        "threads": 31,
+        "handles": 1922
+      },
+      {
+        "cycle": 45,
+        "rss": 168165376,
+        "private": 115412992,
+        "threads": 31,
+        "handles": 1927
+      },
+      {
+        "cycle": 50,
+        "rss": 168247296,
+        "private": 115302400,
+        "threads": 28,
+        "handles": 1926
+      },
+      {
+        "cycle": 51,
+        "rss": 168247296,
+        "private": 115302400,
+        "threads": 28,
+        "handles": 1924
+      },
+      {
+        "cycle": 52,
+        "rss": 168398848,
+        "private": 115306496,
+        "threads": 28,
+        "handles": 1924
+      },
+      {
+        "cycle": 53,
+        "rss": 165756928,
+        "private": 112484352,
+        "threads": 24,
+        "handles": 1912
+      }
+    ],
+    "completed_cycles": 50,
+    "dpi": 96,
+    "screenshot": {
+      "name": "safe-07-windows-v75-native-dialog-soak-9e17acd.png",
+      "sha256": "fd93011e1af7141e290811548f63092a5450168cf90e0db032a7c3bc7721d0fb",
+      "width": 1056,
+      "height": 799
+    },
+    "visible_properties": [],
+    "handles_by_phase": [
+      [
+        1898,
+        1899,
+        1888,
+        1888
+      ],
+      [
+        1888,
+        1888,
+        1889,
+        1889
+      ],
+      [
+        1889,
+        1890,
+        1891,
+        1891
+      ],
+      [
+        1891,
+        1892,
+        1893,
+        1893
+      ],
+      [
+        1893,
+        1894,
+        1895,
+        1895
+      ],
+      [
+        1895,
+        1892,
+        1893,
+        1893
+      ],
+      [
+        1893,
+        1905,
+        1895,
+        1895
+      ],
+      [
+        1895,
+        1896,
+        1897,
+        1897
+      ],
+      [
+        1897,
+        1898,
+        1899,
+        1899
+      ],
+      [
+        1899,
+        1900,
+        1901,
+        1901
+      ],
+      [
+        1901,
+        1902,
+        1903,
+        1903
+      ],
+      [
+        1903,
+        1900,
+        1912,
+        1901
+      ],
+      [
+        1901,
+        1901,
+        1902,
+        1902
+      ],
+      [
+        1902,
+        1903,
+        1904,
+        1904
+      ],
+      [
+        1904,
+        1905,
+        1906,
+        1906
+      ],
+      [
+        1906,
+        1907,
+        1908,
+        1910
+      ],
+      [
+        1910,
+        1911,
+        1918,
+        1907
+      ],
+      [
+        1907,
+        1907,
+        1905,
+        1905
+      ],
+      [
+        1905,
+        1899,
+        1900,
+        1900
+      ],
+      [
+        1900,
+        1901,
+        1902,
+        1902
+      ],
+      [
+        1902,
+        1903,
+        1904,
+        1904
+      ],
+      [
+        1904,
+        1905,
+        1906,
+        1914
+      ],
+      [
+        1914,
+        1903,
+        1904,
+        1904
+      ],
+      [
+        1904,
+        1905,
+        1906,
+        1906
+      ],
+      [
+        1906,
+        1907,
+        1908,
+        1906
+      ],
+      [
+        1906,
+        1906,
+        1907,
+        1907
+      ],
+      [
+        1907,
+        1908,
+        1909,
+        1922
+      ],
+      [
+        1922,
+        1911,
+        1912,
+        1912
+      ],
+      [
+        1912,
+        1913,
+        1914,
+        1914
+      ],
+      [
+        1914,
+        1915,
+        1916,
+        1916
+      ],
+      [
+        1916,
+        1917,
+        1918,
+        1918
+      ],
+      [
+        1918,
+        1919,
+        1916,
+        1924
+      ],
+      [
+        1924,
+        1913,
+        1914,
+        1914
+      ],
+      [
+        1914,
+        1915,
+        1916,
+        1916
+      ],
+      [
+        1916,
+        1917,
+        1918,
+        1918
+      ],
+      [
+        1918,
+        1919,
+        1920,
+        1920
+      ],
+      [
+        1920,
+        1921,
+        1922,
+        1929
+      ],
+      [
+        1929,
+        1918,
+        1919,
+        1919
+      ],
+      [
+        1919,
+        1919,
+        1920,
+        1920
+      ],
+      [
+        1920,
+        1921,
+        1922,
+        1922
+      ],
+      [
+        1922,
+        1923,
+        1924,
+        1924
+      ],
+      [
+        1924,
+        1925,
+        1926,
+        1926
+      ],
+      [
+        1926,
+        1935,
+        1925,
+        1925
+      ],
+      [
+        1925,
+        1926,
+        1927,
+        1926
+      ],
+      [
+        1926,
+        1926,
+        1927,
+        1927
+      ],
+      [
+        1927,
+        1928,
+        1929,
+        1929
+      ],
+      [
+        1929,
+        1930,
+        1931,
+        1922
+      ],
+      [
+        1922,
+        1923,
+        1934,
+        1923
+      ],
+      [
+        1923,
+        1923,
+        1924,
+        1924
+      ],
+      [
+        1924,
+        1925,
+        1926,
+        1926
+      ]
+    ],
+    "late_deltas_35_seconds": {
+      "rss": 880640,
+      "private": -28672,
+      "threads": -8,
+      "handles": 14
+    },
+    "elapsed_seconds": 83.141,
+    "deltas": {
+      "rss": 3371008,
+      "private": 2789376,
+      "threads": -4,
+      "handles": 26
+    },
+    "cache_clean_after_every_cycle": true,
+    "phase_order": [
+      "before",
+      "after_preview",
+      "after_properties",
+      "after_settings"
+    ],
+    "dialog_opens": 150,
+    "warmup_cycles": 5,
+    "status": "passed",
+    "exit_code": 0,
+    "phase_delta_sums": [
+      -1,
+      36,
+      -7
+    ]
+  }
+}

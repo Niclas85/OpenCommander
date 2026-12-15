@@ -166,7 +166,7 @@ REG-XP-144 ist bestanden. Der Windows-Nachtest c5c9a3e kopierte aus einer lokale
 
 ## Offene Grundfälle und fehlende Nachweise
 
-Die Windows-Grundliste enthält 158 Fälle. 129 sind bestanden und 29 teilbelegt. Kein Grundfall ist vollständig blockiert. Die 300 historischen Regressionseinträge und die 14 Build-708-Zusatzfälle haben eigene Auswertungen. Die Tabelle ordnet die 29 offenen Grundfälle jeweils einmal zu.
+Die Windows-Grundliste enthält 158 Fälle. 128 sind bestanden und 30 teilbelegt. Kein Grundfall ist vollständig blockiert. Die 300 historischen Regressionseinträge und die 14 Build-708-Zusatzfälle haben eigene Auswertungen. Die Tabelle ordnet die 30 offenen Grundfälle jeweils einmal zu.
 
 | Anzahl | Fehlender Nachweis | Fälle |
 | --- | --- | --- |
@@ -176,6 +176,7 @@ Die Windows-Grundliste enthält 158 Fälle. 129 sind bestanden und 29 teilbelegt
 | 7 | Neue Live-Freigaben, spezielle Testkonten, zweite OAuth-Registrierung oder echte Richtlinien- und Widerrufsvarianten | AUTH-01, AUTH-04, AUTH-05, AUTH-06, AUTH-09, CLOUD-05, CLOUD-09 |
 | 1 | Live-Videogrenze über 2 GiB bei Dropbox und iCloud Drive | MEDIA-09 |
 | 1 | Absichtlich nicht einhängbares Volume in einer Windows-Test-VM | DEVICE-05 |
+| 1 | Wiederholbare Handle-Messung im entpackten Windows-Paket mit getrennter Prüfung des Eigenschaften-Dialogs | SAFE-07 |
 
 Windows erkennt den SanDisk als exFAT-Volume E: mit «Warning» und «Full Repair Needed». Die Statusabfrage war lesend. DEVICE-05 enthält jetzt einen nativen Teilbeleg für den Lesefehler. Die Variante mit nicht einhängbarem Volume im Windows-Testgast bleibt offen. [Windows-Grundliste](windows-acceptance-cases.csv) · [Build-708-Zusatzfälle](windows-build-708-varianten.csv)
 
@@ -1977,3 +1978,7 @@ Das entpackte Paket aus `9e17acd` öffnete in zwei Durchläufen je 20’001 leer
 ### ARCH-07 · Passwortgeschütztes ZIP im entpackten Windows-Paket v75
 
 Die EXE aus `9e17acd` zeigte beim Öffnen und beim Entpacken per F5 «Encrypted ZIP archives are not supported». Es erschien keine Passwortabfrage. Beide Archive, der vollständige Zielordner und die Historie blieben beim gesperrten Versuch unverändert. Ein unabhängiger ZIP-Leser bestätigte, dass der Testeintrag nur mit dem Passwort gelesen werden konnte. Nach regulärem App-Neustart entpackte F5 den gleichen Inhalt aus dem unverschlüsselten Kontroll-ZIP. Rückgängig entfernte die veröffentlichte Kopie und behielt genau diese Bytes im privaten Wiederherstellungsordner. Quelle und Zieldatei zur Kontrolle blieben bytegleich. Beide App-Prozesse schlossen regulär. Die Paketprüfung bestätigte die CRC aller 749 Einträge und die SHA-256 der EXE im Archiv und im entpackten Verzeichnis. [Prüfprotokoll](../evidence/windows-goal-local/arch-07-windows-v75-encrypted-zip-9e17acd.json) · [Windows-Aufnahme](../evidence/windows-goal-local/arch-07-windows-v75-encrypted-zip-9e17acd.png)
+
+### SAFE-07 · Ressourcenmessung in der entpackten Windows-EXE v75
+
+Beide Paketläufe absolvierten jeweils 50 Zyklen mit 150 Dialogen. Jede temporäre JPEG-Kopie stimmte per SHA-256 und wurde beim Schliessen der Vorschau entfernt. Beide App-Prozesse beendeten sich regulär. Nach fünf Sekunden stieg die Handle-Zahl gegenüber dem aufgewärmten Ausgangswert um 33 beziehungsweise 26. Im Diagnoselauf betrug die Änderung nach 35 Sekunden +14. Die Prüfschwelle lag bei einer Zunahme von weniger als 32. Die Momentaufnahmen zwischen Dialogen erlauben noch keine eindeutige Zuordnung. Der frühere D2-Fortsetzungsbeleg bleibt separat. SAFE-07 ist für das aktuelle Paket als «Teilbelegt» eingetragen. Die Grundmatrix zählt jetzt 128 bestanden und 30 teilbelegt. [Messprotokoll](../evidence/windows-goal-local/safe-07-windows-v75-native-dialog-soak-9e17acd.json) · [Windows-Aufnahme](../evidence/windows-goal-local/safe-07-windows-v75-native-dialog-soak-9e17acd.png)
