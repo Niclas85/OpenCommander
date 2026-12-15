@@ -1,0 +1,20 @@
+{
+  "case": "708-WEBDAV-LOCAL",
+  "build": "7c3cf42",
+  "exe_sha256": "983518ae8e2a8c3969d2826c2167752b68c642e02f1aa87cce580be26873a110",
+  "untrusted_certificate_rejected_without_profile": true,
+  "bad_password_rejected_without_profile": true,
+  "valid_webdav_profile_connected": true,
+  "dialog_errors": [
+    "WebDAV-TLS-Zertifikat konnte nicht geprüft werden. / Could not verify the WebDAV TLS certificate.",
+    "WebDAV-Anmeldung abgelehnt. Benutzer, Passwort und Freigabe prüfen. / WebDAV sign-in rejected. Check your username, password and share permissions."
+  ],
+  "read_own_remote_file_sha256": "9168d6a7419df0c4871e5132f367d66b9a4584cd4ebdb52f3acad14ca664f62a",
+  "both_test_windows_closed": true,
+  "own_server_stopped": true,
+  "system_trust_store_unchanged": true,
+  "status": "passed",
+  "scope": "Windows v85 extracted package and authentic WinFsp mount on a private Windows desktop. Only HTTPS loopback and synthetic Basic authentication. The CA was applied to the one test process environment. The Microsoft WebClient service was stopped and was not used.",
+  "zip_sha256": "5fb161a618aba35a046b6a505f7bd643c696b7aedfb81144cff92e29fe1882b5",
+  "live_pcloud_eu": "Requires a separate authorized pCloud WebDAV EU test login."
+}
