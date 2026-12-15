@@ -6076,13 +6076,14 @@ def test_google_browser_failure_copies_only_active_sign_in_link(window, app, mon
     dialog.close()
 
 
-@pytest.mark.skipif(os.name != 'nt', reason='Windows UNC folder tree')
-@pytest.mark.parametrize('share_path', [r'\\qa-server\Share', r'\\?\UNC\qa-server\Share'])
-def test_windows_unc_tree_preserves_alias_and_ignores_stale_branch(
+@pytest.mark.skipif(os.name != 'nt', reason='Windows network folder tree')
+@pytest.mark.parametrize('share_path', [r'\\qa-server\Share', r'\\?\UNC\qa-server\Share', 'Q:\\', '\\\\?\\Q:\\'])
+def test_windows_network_tree_preserves_alias_and_ignores_stale_branch(
         window_without_integration_scan, app, monkeypatch, share_path):
     from threading import Event, get_ident
     from opencommander import ui
     from opencommander.filesystem import Entry
+    import win32file
 
     window = window_without_integration_scan
     left, right = window.panes
@@ -6092,6 +6093,9 @@ def test_windows_unc_tree_preserves_alias_and_ignores_stale_branch(
     child = folder / 'Child'
     deep = child / 'Deep'
     delayed = folder / 'Delayed'
+    get_drive_type = win32file.GetDriveType
+    monkeypatch.setattr(win32file, 'GetDriveType',
+                        lambda path: 4 if Path(path).drive == 'Q:' else get_drive_type(path))
     started, release = Event(), Event()
     actual_listing = ui.listing
     gui_thread = get_ident()

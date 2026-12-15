@@ -961,15 +961,18 @@ class Pane(QFrame):
             from .external_cloud import KINDS, profile_at_path, root_for
             from .provider_mounts import mount_namespace_path
             from .server_connections import SERVER_KINDS
+            from .windows_native import lexical_remote_location
             location = profile_at_path(self.main, self.directory, KINDS.union(SERVER_KINDS))
             if location is not None:
                 profile = location[0]
                 root = root_for(self.main, profile)
             else:
-                # Derive the share lexically. A network-path probe here would block Qt.
-                drive = mount_namespace_path(self.directory).drive
-                if drive.startswith('\\\\') and not drive.startswith(('\\\\?\\', '\\\\.\\')):
-                    root = Path(self.directory.anchor)
+                # Keep the UNC alias or drive letter. Never resolve a network path in Qt.
+                anchor = Path(self.directory.anchor)
+                drive = mount_namespace_path(anchor).drive
+                unc = drive.startswith('\\\\') and not drive.startswith(('\\\\?\\', '\\\\.\\'))
+                if unc or (len(drive) == 2 and drive.endswith(':') and lexical_remote_location(anchor)):
+                    root = anchor
         if root is not None:
             if reset or self.remote_tree is None or (self.remote_tree.root, self.remote_tree.profile) != (root, profile):
                 old = self.remote_tree
