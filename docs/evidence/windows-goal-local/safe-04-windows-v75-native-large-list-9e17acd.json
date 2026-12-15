@@ -1,0 +1,153 @@
+{
+  "case": "SAFE-04",
+  "build": "v75 9e17acd",
+  "actual_package_runs": {
+    "filter-and-reopen": {
+      "case": "SAFE-04",
+      "package": "v75",
+      "commit": "9e17acd",
+      "exe_sha256": "94cc58948e186fb1861c1dfa56b186bff28e02da00938cd153e349a405142410",
+      "zip_sha256": "7f170150fc7fa29ea49a432ccfa6d2481d497b66dcdc76e39921f9618aa99230",
+      "dataset_rows": 20001,
+      "data_bytes": 0,
+      "fixture_volume": "NTFS",
+      "scope": "Unmodified native package with its own unswitched Windows desktop, no changes to launch profile or OS configuration. Only owned empty fixture filenames, and WM_NULL from a separate sampling thread.",
+      "free_bytes_before": 829280256,
+      "measurements": [
+        {
+          "step": "filter unique suffix",
+          "result": "0 selected  ·  1 item",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1656.747
+        },
+        {
+          "step": "filter repeated digits",
+          "result": "0 selected  ·  1 item",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1419.675
+        },
+        {
+          "step": "filter no results",
+          "result": "0 selected  ·  0 items",
+          "row_visible": null,
+          "combined_input_and_observation_ms": 1029.335
+        },
+        {
+          "step": "filter another unique suffix",
+          "result": "0 selected  ·  1 item",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1401.777
+        }
+      ],
+      "process_to_window_ms": 2488.181,
+      "initial_capture": {
+        "name": "initial-d2.png",
+        "sha256": "ab180c3212814d3b1802e36dcdeb9b9ce6cf18d6d58912dcdfe7a0f1b50bf1eb",
+        "width": 1400,
+        "height": 900,
+        "local_path": "build/qa-v75-safe04-native/86a2bd1a7d/initial-d2.png"
+      },
+      "cold_rows": "0 selected  ·  20001 items",
+      "initial_observed_elapsed_ms": 3981.237,
+      "control_file_sha256": "6c3c270c266160a578eca81d4fc175b4db78a9d9307ecfa97ccf1f9ed9f5d640",
+      "forward_to_control_ms": 1369.34,
+      "forward_back_to_warm_list_ms": 1443.069,
+      "final_rows": "0 selected  ·  20001 items",
+      "result": "passed",
+      "window_closed": true,
+      "probe_replies": 171,
+      "probe_timeouts": 0,
+      "maximum_reply_ms": 688.863,
+      "maximum_successful_reply_gap_ms": 735.248,
+      "owned_empty_fixtures_removed": true
+    },
+    "sort-filter-and-reopen": {
+      "case": "SAFE-04",
+      "package": "v75",
+      "commit": "9e17acd",
+      "exe_sha256": "94cc58948e186fb1861c1dfa56b186bff28e02da00938cd153e349a405142410",
+      "zip_sha256": "7f170150fc7fa29ea49a432ccfa6d2481d497b66dcdc76e39921f9618aa99230",
+      "dataset_rows": 20001,
+      "data_bytes": 0,
+      "fixture_volume": "NTFS",
+      "scope": "Unmodified native package with its own unswitched Windows desktop, no changes to launch profile or OS configuration. Only owned empty fixture filenames, and WM_NULL from a separate sampling thread.",
+      "free_bytes_before": 831033344,
+      "measurements": [
+        {
+          "step": "filter unique suffix",
+          "result": "0 selected  ·  1 item",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1537.227
+        },
+        {
+          "step": "filter repeated digits",
+          "result": "0 selected  ·  1 item",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1488.014
+        },
+        {
+          "step": "filter no results",
+          "result": "0 selected  ·  0 items",
+          "row_visible": null,
+          "combined_input_and_observation_ms": 955.738
+        },
+        {
+          "step": "filter another unique suffix",
+          "result": "0 selected  ·  1 item",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1453.544
+        }
+      ],
+      "process_to_window_ms": 2512.408,
+      "initial_capture": {
+        "name": "initial-d2.png",
+        "sha256": "8cf50cc1cf2dc62f4e3e048c894b858e6da4a0b2940ce340bd1dd31f103d6cab",
+        "width": 1400,
+        "height": 900,
+        "local_path": "build/qa-v75-safe04-native/b89635051a/initial-d2.png"
+      },
+      "cold_rows": "0 selected  ·  20001 items",
+      "initial_observed_elapsed_ms": 3445.028,
+      "descending_first": "qa-20000.txt",
+      "ascending_first": "qa-00000.txt",
+      "filtered_capture": {
+        "name": "filtered-d2.png",
+        "sha256": "abc28c67d6415922e216eda6be750927b97040600bb4cf86f43a6de2261b29d3",
+        "width": 1400,
+        "height": 900,
+        "local_path": "build/qa-v75-safe04-native/b89635051a/filtered-d2.png"
+      },
+      "control_file_sha256": "6c3c270c266160a578eca81d4fc175b4db78a9d9307ecfa97ccf1f9ed9f5d640",
+      "forward_to_control_ms": 1797.179,
+      "forward_back_to_warm_list_ms": 1574.379,
+      "final_rows": "0 selected  ·  20001 items",
+      "result": "passed",
+      "window_closed": true,
+      "probe_replies": 217,
+      "probe_timeouts": 0,
+      "maximum_reply_ms": 683.982,
+      "maximum_successful_reply_gap_ms": 730.004,
+      "owned_empty_fixtures_removed": true
+    }
+  },
+  "exploratory_runs": [
+    {
+      "fixture_run": "0d4b9e285c",
+      "diagnostic": "The UI Automation query omitted a second space around the count separator; the intended scripted workflow stopped before any filter validation.",
+      "maximum_wm_null_reply_ms": 1105.414,
+      "maximum_reply_gap_ms": 1151.865,
+      "timeouts": 0,
+      "raw_log": "build/qa-v75-safe04-native/0d4b9e285c/timings.json"
+    },
+    {
+      "fixture_run": "d94752044b",
+      "diagnostic": "The UI Automation query omitted a second space around the count separator; the intended scripted workflow stopped before any filter validation.",
+      "maximum_wm_null_reply_ms": 1134.163,
+      "maximum_reply_gap_ms": 1181.003,
+      "timeouts": 0,
+      "raw_log": "build/qa-v75-safe04-native/d94752044b/timings.json"
+    }
+  ],
+  "measurement": "WM_NULL sampled from a separate thread after the main window appeared, spaced 35 ms apart. The UI Automation observation intervals include helper startup overhead and do not measure UI latency alone.",
+  "scope": "Two normal native UI runs on the current Windows host with 20,001 ordinary empty NTFS test files. Prior D2 data and both historical/VM acceptance requirements remain separate."
+}
