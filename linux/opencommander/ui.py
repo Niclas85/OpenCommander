@@ -1012,7 +1012,14 @@ class Pane(QFrame):
 
     def show_online_restore_error(self, error):
         self.loading_bar.hide()
-        self.retry_loading.setText('Erneut laden / Retry')
+        self.repair_profile = None
+        self.reconfirm_profile = None
+        if self.online_restore is not None and getattr(error, 'repair_login', False):
+            self.repair_profile = self.online_restore[0]
+            self.retry_loading.setText('Verbindung reparieren …' if self.main.language == 'de' else 'Repair connection …')
+            self.main.update_online_listing_status(self.repair_profile, sign_in_required=True)
+        else:
+            self.retry_loading.setText('Erneut laden / Retry')
         self.retry_loading.show()
         self.show_listing_message(str(error))
 

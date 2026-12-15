@@ -2660,6 +2660,58 @@ def test_winfsp_mount_clears_temporary_control_credential_if_backend_cannot_star
     assert not (tmp_path / 'state-online-mounts' / 'oc_fixture').exists()
 
 
+@pytest.mark.parametrize('revoked', [False, True])
+def test_onedrive_cold_mount_renews_before_starting_the_daemon(tmp_path, monkeypatch, revoked):
+    import winreg
+    from contextlib import nullcontext
+    from opencommander import cloud_binding, cloud_listing, rclone_runtime, server_connections
+    from opencommander.online_ui import private_config
+
+    main = SimpleNamespace(state_dir=tmp_path / 'state', cloud_listings=cloud_listing.CloudListings())
+    profile = {'id': 'oc_fixture', 'kind': 'onedrive'}
+    remote = profile['id']
+    config = private_config(main.state_dir)
+    token = {'access_token': 'old', 'refresh_token': 'original', 'expiry': '2000-01-01T00:00:00Z'}
+    expired = dict(type='onedrive', token=json.dumps(token))
+    fresh = dict(expired, token=json.dumps(dict(token, access_token='fresh', refresh_token='rotated',
+                                                expiry='2099-01-01T00:00:00Z')))
+    server_connections.write_config(config, remote, expired)
+    identity = cloud_binding.check(config, profile)
+    events = []
+
+    def query(command, cancel, deadline, **kwargs):
+        events.append('renewal')
+        staged = Path(command[2])
+        assert staged != config and command[3] == 'about'
+        if revoked:
+            raise cloud_listing.provider_error('invalid_grant')
+        server_connections.write_config(staged, remote, fresh)
+        return {}
+
+    def start_daemon(*args, **kwargs):
+        events.append('daemon')
+        assert dict(server_connections.read_config(config)[remote]) == fresh
+        assert cloud_binding.check(config, profile) == identity
+        raise PermissionError('fixture backend not launched')
+
+    monkeypatch.setattr(winreg, 'OpenKey', lambda *args: nullcontext())
+    monkeypatch.setattr(windows_mounts, 'processes', lambda: [])
+    monkeypatch.setattr(rclone_runtime, 'ensure_cloud_backend', lambda *_: str(tmp_path / 'rclone.exe'))
+    monkeypatch.setattr(windows_native, 'keyring', lambda *args: None)
+    monkeypatch.setattr(server_connections, 'credential_environment', lambda *_: {})
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    monkeypatch.setattr(windows_mounts.subprocess, 'Popen', start_daemon)
+    if revoked:
+        with pytest.raises(cloud_listing.CloudAuthenticationError, match='Sign in again'):
+            windows_mounts.mount_profile(main, profile, threading.Event())
+        assert events == ['renewal']
+        assert dict(server_connections.read_config(config)[remote]) == expired
+    else:
+        with pytest.raises(PermissionError, match='fixture backend not launched'):
+            windows_mounts.mount_profile(main, profile, threading.Event())
+        assert events == ['renewal', 'daemon']
+
+
 def test_mount_control_credential_does_not_resolve_mount_leaf(tmp_path, monkeypatch):
     root = tmp_path / 'mount'
     original = Path.resolve

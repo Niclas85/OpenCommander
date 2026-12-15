@@ -468,6 +468,14 @@ def mount_profile(main, profile, cancel):
         raise RuntimeError('WinFsp-Registrierung konnte nicht gelesen werden. Windows-Zugriff prüfen und erneut verbinden. / '
                            'Could not read the WinFsp registration. Check Windows access and reconnect.') from error
     binary = rclone_runtime.ensure_cloud_backend(cancel)
+    if profile['kind'] == 'onedrive' and not profile.get('external'):
+        from .cloud_binding import check
+        from .cloud_listing import CloudListings, LISTING_TIMEOUT
+
+        # The mount would otherwise rotate an expired token outside the account-binding transaction.
+        listings = main.__dict__.setdefault('cloud_listings', CloudListings())
+        listings.renew_onedrive(binary, config, profile['id'], cancel, time.monotonic() + LISTING_TIMEOUT)
+        check(config, profile)
     root.parent.mkdir(parents=True, exist_ok=True)
     if os.path.lexists(root):
         # Only rmdir an empty, ordinary leftover mount directory. Never recurse.
