@@ -1,0 +1,83 @@
+{
+  "product_commit": "dfcc248",
+  "baseline_commit": "0445728",
+  "mac_reference": "0842dfc",
+  "cases": [
+    "TRASH-07",
+    "SERVER-09"
+  ],
+  "baseline": {
+    "build": "Windows 0.3.25rc13 x64 / 0445728",
+    "mac_reference": "Build 709 / 0842dfc",
+    "steps": {
+      "removed": {
+        "dialog": "Move the selected items to OpenCommander recovery folders? Use Undo to restore them. This does not use the system Trash.\nGrüße QA WebDAV.txt",
+        "sha256": "5bf801eca703bb0305816bf39e12d72caa3fed6b0d83354e6b8ae72c250b5781"
+      },
+      "detached": {
+        "reason": [
+          "Undo stopped. The original online location is disconnected. Reconnect it."
+        ],
+        "private_copy_unchanged": true
+      }
+    },
+    "transport": "loopback WebDAV through native WinFsp",
+    "own_temp_profile": true,
+    "status": "test_error",
+    "error": "TimeoutError('recovered via freshly attached WinFsp')",
+    "test_window_closed": true,
+    "server_and_mount_closed": true,
+    "exe_sha256": "e4b2c40fff171c3dd121d1d5377b07fc750fa87068390f115dcc24ba04fe2687"
+  },
+  "retest": {
+    "build": "Windows 0.3.25rc13 x64 / dfcc248",
+    "mac_reference": "Build 709 / 0842dfc",
+    "steps": {
+      "removed": {
+        "dialog": "Move the selected items to OpenCommander recovery folders? Use Undo to restore them. This does not use the system Trash.\nGrüße QA WebDAV.txt",
+        "sha256": "5bf801eca703bb0305816bf39e12d72caa3fed6b0d83354e6b8ae72c250b5781"
+      },
+      "detached": {
+        "reason": [
+          "Undo stopped. The original online location is disconnected. Reconnect it."
+        ],
+        "private_copy_unchanged": true
+      },
+      "replacement": {
+        "different_connection_rejected": true,
+        "identical_private_bytes_unchanged": true
+      },
+      "restored": {
+        "sha256": "5bf801eca703bb0305816bf39e12d72caa3fed6b0d83354e6b8ae72c250b5781",
+        "control_sha256": "4969699c119d65d401dcc59e1839541a7f0441ebc6c9bfa89f5e9175ba5f159a",
+        "recovery_payload_removed": true
+      }
+    },
+    "transport": "loopback WebDAV through native WinFsp",
+    "own_temp_profile": true,
+    "status": "passed",
+    "test_window_closed": true,
+    "server_and_mount_closed": true,
+    "exe_sha256": "39fb41559b9e03cec7ac0fdbe5271e1eac2fd228d4733e2b53695c0c2c663fb6"
+  },
+  "package": "build/qa-device05-windows-raw-image-d05a59e/fixed-package-v12/unpacked/OpenCommander/OpenCommander.exe",
+  "verified_files": 749,
+  "tests": {
+    "windows": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "build/qa-device05-windows-raw-image-d05a59e/webdav-recovery-v12-windows.xml"
+    },
+    "linux": {
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 7,
+      "junit": "build/qa-device05-windows-raw-image-d05a59e/webdav-recovery-v12-linux.xml"
+    }
+  },
+  "legacy_records": "Version 4 retains the original fingerprint.",
+  "external_limit": "pCloud EU WebDAV requires WebDAV credentials."
+}
