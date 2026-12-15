@@ -941,3 +941,7 @@ Windows verwendet ein separates Qt-Historienfenster mit einer Andock-Schaltfläc
 ## Hauptfenster mit Historie und Übertragungen auf kurzer Arbeitsfläche in Windows v49
 
 Bei 800 × 480 logischen Pixeln bleibt der Fensterrahmen mit angedockter Historie und aufgeklappten Übertragungen vollständig sichtbar. Die neue Scrollleiste in der Windows-Arbeitsfläche erschliesst die Schaltflächen, sobald die verfügbare Höhe ihre gemeinsame Anzeige begrenzt. Die Farben bleiben auf Englisch/Hell und Deutsch/Dunkel konsistent. [Deutsch bei 150 %](../evidence/windows-goal-local/windows-v49-workspace-frame-v49-1.5.png) · [Englisch bei 100 %](../evidence/windows-goal-local/windows-v49-workspace-frame-v49-1.png) · [Kompakte Ansichten und Bildprüfsummen](../../build/qa-compact-workarea-v49-final/compact-views-final/captures.json) · [Prüfprotokoll](../evidence/windows-goal-local/windows-v49-compact-main-workarea-4e8cbf4.json)
+
+## OneDrive-Verbindungsauswahl in Windows v52
+
+Der Mac-Build 708 bietet die native OneDrive-Aktion und «OneDrive (rclone)» getrennt an. Windows v52 zeigt beide Aktionen direkt unter «Online-Konten». Der Windows-Gerätecodedialog fordert eine Client-ID an, wenn dem Paket keine passende Registrierung beiliegt. [Deutsch](../evidence/windows-goal-local/windows-v52-onedrive-connection-choices-de-3ea240c.png) · [Englisch](../evidence/windows-goal-local/windows-v52-onedrive-connection-choices-en-3ea240c.png) · [Gerätecode mit Testantwort](../evidence/windows-goal-local/windows-v52-onedrive-device-code-de-3ea240c.png)

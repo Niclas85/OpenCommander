@@ -1,0 +1,118 @@
+{
+  "case": "REG-XP-153",
+  "reference": "macOS Build 708 / 95c069a",
+  "status": "Teilbelegt",
+  "expected": "Eigener Microsoft-Gerätecode-Einstieg und ausdrückliche rclone-Auswahl. Abbruch ohne neuen Online-Ort und ohne Übernahme eines anderen Clients.",
+  "actual": "Beide Einstiege führen in Deutsch und Englisch zum vorgesehenen Ablauf. Der kontrollierte Gerätecode wurde angezeigt. Das mitgelieferte rclone lieferte die erste Frage und einen gültigen Ablaufzustand. Beim Abbruch blieben keine Entwürfe und keine neuen Online-Profile.",
+  "windows_ui": [
+    {
+      "case": "REG-XP-153",
+      "related_cases": [
+        "AUTH-01",
+        "REG-XP-115"
+      ],
+      "package": "Windows 0.3.25rc13 x64 v52",
+      "commit": "3ea240c",
+      "exe_sha256": "9f14ef51dd39574ba96f7378aa05a9493228be23d2783bac3bf6a70ae5b8893c",
+      "zip_sha256": "d18472b32d72a16194a8a5663c1ce38a7878398a0b0368bec973f35f61426dd4",
+      "language": "de",
+      "scope": "Windows Qt offscreen. Screens and UI modules executed directly from the frozen EXE and checked against the package sources. Local synthetic client ID, Microsoft device response injected at the HTTP boundary. Actual bundled rclone config create stopped before any browser or authentication handoff.",
+      "bundled_microsoft_registration_present": false,
+      "connection_choices": {
+        "name": "windows-v52-onedrive-connection-choices-de-3ea240c.png",
+        "sha256": "3f42bc0332ef3c1b0ab6daf8c2c2308ab938e20e0a6f5440ef1239ef32d23954"
+      },
+      "direct_device_entry": {
+        "name": "windows-v52-onedrive-device-entry-de-3ea240c.png",
+        "sha256": "3aad35570c73ded8bd0c6e1d2266e4c973ba85f3f9e0f3c561629be08e935840"
+      },
+      "missing_public_client_checked": true,
+      "controlled_device_code": {
+        "name": "windows-v52-onedrive-device-code-de-3ea240c.png",
+        "sha256": "93f9133ec1a2ea34d048352f5848783246209ead09f65f4302b3eb96a79ce2ba"
+      },
+      "explicit_rclone_entry": {
+        "name": "windows-v52-onedrive-rclone-entry-de-3ea240c.png",
+        "sha256": "4132afd99f4e52046aa6dd7b313a8506e092f0ca0460feacc13f87a9549f8b33"
+      },
+      "both_routes_cancel_without_profiles": true,
+      "saved_rclone_does_not_change_client": true,
+      "device_transport_injected": true,
+      "device_requests": [
+        "device-code"
+      ],
+      "rclone_requests": [
+        {
+          "command": "config create onedrive --non-interactive",
+          "first_question": "config_is_local",
+          "has_flow_state": true
+        }
+      ],
+      "windows_closed": true,
+      "actual_rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4"
+    },
+    {
+      "case": "REG-XP-153",
+      "related_cases": [
+        "AUTH-01",
+        "REG-XP-115"
+      ],
+      "package": "Windows 0.3.25rc13 x64 v52",
+      "commit": "3ea240c",
+      "exe_sha256": "9f14ef51dd39574ba96f7378aa05a9493228be23d2783bac3bf6a70ae5b8893c",
+      "zip_sha256": "d18472b32d72a16194a8a5663c1ce38a7878398a0b0368bec973f35f61426dd4",
+      "language": "en",
+      "scope": "Windows Qt offscreen. Screens and UI modules executed directly from the frozen EXE and checked against the package sources. Local synthetic client ID, Microsoft device response injected at the HTTP boundary. Actual bundled rclone config create stopped before any browser or authentication handoff.",
+      "bundled_microsoft_registration_present": false,
+      "connection_choices": {
+        "name": "windows-v52-onedrive-connection-choices-en-3ea240c.png",
+        "sha256": "5ba81d15e5f51570ea86be8c47da5ab62c82ea2085bd0a239958ff094997ae8c"
+      },
+      "direct_device_entry": {
+        "name": "windows-v52-onedrive-device-entry-en-3ea240c.png",
+        "sha256": "38eb94f8eab9ee24b794ff0063964c7e0e5e0b0a253af88ff0d81158b6ff8f25"
+      },
+      "missing_public_client_checked": true,
+      "controlled_device_code": {
+        "name": "windows-v52-onedrive-device-code-en-3ea240c.png",
+        "sha256": "0f0ba9e55fa5019a1f3149f9fa67ceac8e2289c7987a7ed6d5c6a2dce3e7bb63"
+      },
+      "explicit_rclone_entry": {
+        "name": "windows-v52-onedrive-rclone-entry-en-3ea240c.png",
+        "sha256": "2aa8ae64eb913ada7eab108035a7a56ef5c66d3ebdbe3f73b64d9f8ae59f435d"
+      },
+      "both_routes_cancel_without_profiles": true,
+      "saved_rclone_does_not_change_client": true,
+      "device_transport_injected": true,
+      "device_requests": [
+        "device-code"
+      ],
+      "rclone_requests": [
+        {
+          "command": "config create onedrive --non-interactive",
+          "first_question": "config_is_local",
+          "has_flow_state": true
+        }
+      ],
+      "windows_closed": true,
+      "actual_rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4"
+    }
+  ],
+  "archive_files_verified": 749,
+  "unmodified_windows_exe_smoke": {
+    "elapsed_seconds": 5.234,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "windows_focused_pytest": {
+    "passed": 61,
+    "failed": 0,
+    "skipped": 0
+  },
+  "remaining": "Echter Microsoft-Gerätecode, Live-Zustimmung und OneDrive-Dateiliste. Ohne mitgelieferte öffentliche Microsoft-App-Registrierung muss für den Gerätecode zuerst eine passende Client-ID angegeben werden. Live-Browserfreigabe über rclone wurde ebenfalls nicht ausgeführt."
+}
