@@ -1,0 +1,93 @@
+{
+  "case": "REG-CLOUD-23",
+  "commit": "2c50916",
+  "package": "Windows 0.3.25rc13 x64 v33",
+  "exe_sha256": "081dbfedb4b69f868d699151607eee272c748be2db63ec7cba2676eddeef8179",
+  "archive_sha256": "24a0fb1880f572c5768c04c6495443d37be79a3c140415bafe6489021d5602a6",
+  "before_restart": {
+    "id": "0d20e3a64414421abff180d08049b258",
+    "pid": 14716,
+    "partial_bytes": 2097152,
+    "partial_sha256": "b888cde031583826ae3eb7a4b3aac8ba950ffb3e8834d2e8c4072df0b85cdf4a",
+    "progress": {
+      "phase": "copying",
+      "name": "B-resume.bin",
+      "bytes_done": 2129920,
+      "bytes_resumed": 0,
+      "files_resumed": 0,
+      "has_directories": true,
+      "provider_directory": true,
+      "bytes_total": 5275648,
+      "files_total": 2,
+      "files_done": 1,
+      "verify_bytes_checked": 0,
+      "verify_files_checked": 0,
+      "resume_files_total": 0,
+      "resume_files_checked": 0,
+      "resume_bytes_total": 0,
+      "resume_bytes_checked": 0
+    },
+    "source_hashes": {
+      "A-control.txt": "b217b65e6f205f41b3fb8ef90cf7c44da93f630ca03965273485bbb21a5cccf5",
+      "B-resume.bin": "13e3b6c714b3b745fda13cf24b442d32d368835160452cb5c3fc36d5aa3a2d2f"
+    },
+    "control_sha256": "4a34cc1bfcaae8617e7ec28749b85e05c70d2fddda6c17d7fa290a6d7048b69d",
+    "paused_caption": "Pausiert – gespeichert · 40% · 2.0 MiB / 5.0 MiB · 1 / 2 Dateien\nZeit insgesamt (aktiv) 0 s\nB-resume.bin"
+  },
+  "after_restart": {
+    "id": "0d20e3a64414421abff180d08049b258",
+    "local_sha256": {
+      "A-control.txt": "b217b65e6f205f41b3fb8ef90cf7c44da93f630ca03965273485bbb21a5cccf5",
+      "B-resume.bin": "13e3b6c714b3b745fda13cf24b442d32d368835160452cb5c3fc36d5aa3a2d2f"
+    },
+    "history_count": 1,
+    "pid": 41260,
+    "percent": 100,
+    "paused_caption": "Paused – saved · 40% · 2.0 MiB / 5.0 MiB · 1 / 2 files\nTotal active time 0 s\nB-resume.bin",
+    "offline_details": "Stopped – error · details below · 0% · 32.0 KiB / 5.0 MiB · 1 / 2 files\nTotal active time 0 s\nB-resume.bin\n[Errno 22] Lesen vom Online-Laufwerk fehlgeschlagen. Verbindung und Datei prüfen, dann Fortsetzen wählen. / Reading from the online drive failed. Check the connection and file, then choose Resume."
+  },
+  "source_offline_during_startup": true,
+  "published_after_explicit_resume_only": true,
+  "cleanup_complete": true,
+  "scope": "Two separate Windows Qt processes, with verified modules executed from the unpacked Windows EXE. Read-only WinFsp WebDAV from private loopback to NTFS. The source was down on restart and recovered before the user action Resume.",
+  "screenshots": {
+    "reg-cloud-23-windows-offline-read-guidance-2c50916-completed-after-restart.png": "aadec2b87393c20f6d5bef4158f117b4cabdd5a80b17f1565178afac50fbbdf1"
+  },
+  "related_windows_cases": [
+    "JOB-01",
+    "REC-08"
+  ],
+  "expected": "Der fehlgeschlagene Lesezugriff auf die Online-Quelle während der Prüfung des Zwischenstands erklärt, was zum Fortsetzen nötig ist.",
+  "actual": "Die Detailkarte verweist auf das Online-Laufwerk und auf Verbindung, Datei und Fortsetzen. Auftrags-ID, Zwischenstand und dessen SHA-256 blieben beim Offline-Versuch erhalten. Nach Rückkehr des eigenen WebDAV-Dienstes schloss dieselbe ID mit beiden SHA-256 und genau einem Kopierbeleg ab.",
+  "baseline": {
+    "build": "v32",
+    "error": "[Errno 22] Invalid argument",
+    "location": "Lesezugriff auf die Quelle beim Vergleich des gespeicherten Präfixes"
+  },
+  "remaining": "Phasengenaue Gegenprobe mit einem separaten Live-Cloud-Zugang und auf SMB.",
+  "smoke": {
+    "elapsed_seconds": 3.922,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "verified_entries": 749,
+  "windows_test_results": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "15",
+    "time": "5.946",
+    "timestamp": "2026-12-15T07:13:31.726756+01:00",
+    "hostname": "MINIPC-3D9PL"
+  },
+  "local_screenshot": {
+    "relative_path": "build/qa-online-read-resume-v33/live-visible-v33/offline-hint.png",
+    "sha256": "07e610c6bcdd9cb2545dd3fb9422f91bd6e7241bd016dc2eed6da1ff0743d1ee"
+  }
+}
