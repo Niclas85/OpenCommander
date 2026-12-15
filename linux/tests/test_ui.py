@@ -2384,7 +2384,17 @@ def test_search_result_opens_parent_and_selects_matched_entry(window, app):
     dialog.run_button.click()
     wait(app, lambda: not dialog.pending)
     assert dialog.items.topLevelItemCount() == 1
-    dialog.items.itemDoubleClicked.emit(dialog.items.topLevelItem(0), 0)
+    result = dialog.items.topLevelItem(0)
+    if os.name == 'nt':
+        dialog.resize(430, 420)
+        app.processEvents()
+        assert dialog.items.visualItemRect(result).height() >= 2 * dialog.items.fontMetrics().lineSpacing()
+        assert result.toolTip(0) == str(folder / 'match.txt')
+        dialog.items.setCurrentItem(result)
+        dialog.items.setFocus()
+        QTest.keyClick(dialog.items, Qt.Key_Return)
+    else:
+        dialog.items.itemDoubleClicked.emit(result, 0)
     wait(app, lambda: pane.directory == folder and bool(pane.selected()))
     assert [entry.name for entry in pane.selected()] == ['match.txt']
     dialog.close()
