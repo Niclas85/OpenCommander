@@ -1,0 +1,189 @@
+{
+  "case": "REG-CLOUD-15",
+  "product_commit": "e47ab85",
+  "baseline_build": "96bacd4",
+  "baseline": {
+    "case": "REG-CLOUD-15",
+    "scope": "unchanged Windows application and private real read-only WinFsp mount; only its listing command replaced by a local synthetic adapter",
+    "exe_sha256": "fbccea66816fe07c3207222e4b5b7be29fad7b0b8faf677540fd8e4f2604d1eb",
+    "first_queries_before_release": [
+      "oc_savedv23:Parent/Nested",
+      "oc_savedv23:Parent"
+    ],
+    "requests": [
+      "oc_savedv23:Parent/Nested",
+      "oc_savedv23:Parent",
+      "oc_savedv23:Parent/Nested",
+      "oc_savedv23:Parent"
+    ],
+    "result_rows": [
+      {
+        "Name": "QA-nested-witness.txt",
+        "Type": "ControlType.DataItem",
+        "Class": "",
+        "Enabled": true,
+        "Value": "",
+        "X": 346,
+        "Y": 461,
+        "Left": 244,
+        "Top": 435,
+        "Width": 205,
+        "Height": 52
+      }
+    ],
+    "status": "verified control",
+    "window_closed": true,
+    "mount_process_closed": true
+  },
+  "fresh_listing_packaged_native_desktop": {
+    "case": "REG-CLOUD-15",
+    "scope": "unchanged Windows application and private real read-only WinFsp mount; only its listing command replaced by a local synthetic adapter",
+    "exe_sha256": "2c3b549ca28d9b30f5b54bccbf5fe4473900d6128a0831b92e98412af07d003e",
+    "result_rows": [
+      {
+        "Name": "Nested",
+        "Type": "ControlType.DataItem",
+        "Class": "",
+        "Enabled": true,
+        "Value": "",
+        "X": 908,
+        "Y": 461,
+        "Left": 806,
+        "Top": 435,
+        "Width": 204,
+        "Height": 52
+      },
+      {
+        "Name": "Nested",
+        "Type": "ControlType.Tab",
+        "Class": "QTabBar",
+        "Enabled": false,
+        "Value": "",
+        "X": 308,
+        "Y": 290,
+        "Left": 52,
+        "Top": 278,
+        "Width": 513,
+        "Height": 24
+      },
+      {
+        "Name": "Nested",
+        "Type": "ControlType.TabItem",
+        "Class": "",
+        "Enabled": false,
+        "Value": "",
+        "X": 82,
+        "Y": 290,
+        "Left": 52,
+        "Top": 278,
+        "Width": 60,
+        "Height": 24
+      },
+      {
+        "Name": "QA-nested-witness.txt",
+        "Type": "ControlType.DataItem",
+        "Class": "",
+        "Enabled": true,
+        "Value": "",
+        "X": 346,
+        "Y": 461,
+        "Left": 244,
+        "Top": 435,
+        "Width": 205,
+        "Height": 52
+      }
+    ],
+    "transport": [
+      "oc_savedv23:Parent",
+      "oc_savedv23:Parent/Nested"
+    ],
+    "status": "passed",
+    "refreshed_right_while_startup_parent_pending": true,
+    "window_closed": true,
+    "mount_process_closed": true
+  },
+  "cold_http_429_packaged_native_desktop": {
+    "case": "REG-CLOUD-15",
+    "scope": "unchanged Windows application and private real read-only WinFsp mount; only its listing command replaced by a local synthetic adapter",
+    "exe_sha256": "2c3b549ca28d9b30f5b54bccbf5fe4473900d6128a0831b92e98412af07d003e",
+    "visible_rate_limit_status": [
+      {
+        "Name": "Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden. / Provider rate limit; retry shortly · Erneuter Versuch in 10 s / Retrying",
+        "Type": "ControlType.Text",
+        "Class": "QLabel",
+        "Enabled": true,
+        "Value": null,
+        "X": 982,
+        "Y": 420,
+        "Left": 806,
+        "Top": 401,
+        "Width": 352,
+        "Height": 39
+      },
+      {
+        "Name": "Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden. / Provider rate limit; retry shortly · Erneuter Versuch in 10 s / Retrying",
+        "Type": "ControlType.Text",
+        "Class": "QLabel",
+        "Enabled": true,
+        "Value": null,
+        "X": 420,
+        "Y": 420,
+        "Left": 244,
+        "Top": 401,
+        "Width": 353,
+        "Height": 39
+      }
+    ],
+    "requests": [
+      "oc_savedv23:Parent",
+      "oc_savedv23:Parent",
+      "oc_savedv23:Parent",
+      "oc_savedv23:Parent"
+    ],
+    "status": "passed: cold rate limit did not open the saved child",
+    "window_closed": true,
+    "mount_process_closed": true
+  },
+  "warm_http_429": "Native Windows Qt with real CloudListings and a controlled transport. The other pane kept its dated cached list. The restored pane kept the saved path and waited with an empty list. The child folder was not requested during the cooldown.",
+  "windows_qt": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "88",
+    "time": "9.064",
+    "timestamp": "2026-12-15T02:50:20.624411+01:00",
+    "hostname": "MINIPC-3D9PL"
+  },
+  "linux_qt": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "8",
+    "tests": "88",
+    "time": "6.216",
+    "timestamp": "2026-12-15T02:50:19.866589+01:00",
+    "hostname": "MINIPC-3D9PL"
+  },
+  "fresh_extraction_and_smoke": {
+    "product_commit": "e47ab85",
+    "archive_sha256": "1b37a4177beb0f1fa919ab442dfb26aef9d8792e672ccecf00aeb37a147382bc",
+    "verified_exe_sha256": "2c3b549ca28d9b30f5b54bccbf5fe4473900d6128a0831b92e98412af07d003e",
+    "verified_package_files": 749,
+    "file_layout": {
+      "extracted_from_zip": 749,
+      "linked_from_byte_identical_verified_bundle": 0
+    },
+    "smoke": {
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "smoke_process_exited": true
+  },
+  "package_archive": "build/qa-device05-windows-raw-image-d05a59e/fixed-package-v23/artifacts/OpenCommander-windows-x64.zip",
+  "open": "Native cloud directory tree selection remains unverified. No Microsoft account was used in the controlled provider tests."
+}
