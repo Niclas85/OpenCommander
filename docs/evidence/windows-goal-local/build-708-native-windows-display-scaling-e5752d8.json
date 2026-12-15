@@ -1,0 +1,85 @@
+{
+  "case": "708-UI",
+  "status": "passed",
+  "package": "0.3.25rc13 x64 / e5752d8 (v26)",
+  "exe_sha256": "6e3faaf21dd506644d14bf45c26b7f1bcafb94ea6a360b7c6619ee22b181591b",
+  "method": "Changed the primary display scale in Windows Settings, launched a fresh packaged OpenCommander process at each scale and independently measured GetDpiForWindow. No Qt scaling variables were set. Isolated app profiles with 45 synthetic files per pane.",
+  "display_resolution": [
+    2560,
+    1440
+  ],
+  "native_app_dpi": {
+    "100_percent": 96,
+    "150_percent": 144,
+    "200_percent": 192
+  },
+  "observations": {
+    "100_percent": "After restoration, English light layout showed both panes, both trees and transfer controls. Light preference persisted across restart.",
+    "150_percent": "German dark layout showed both panes, both trees, places, toolbar and transfer controls. Mouse wheel advanced the left file list from item 01 to item 09. History opened docked while both panes remained visible.",
+    "200_percent": "English light layout at a 1280-by-673 capture showed both panes and the horizontally scrollable places strip. Selection and Page Down visibly moved from item 01 to item 04. The Connections dialog displayed status and scrolled to show the lower help text. The title-bar close button closed only the dialog. English app labels retain Windows-supplied localized volume labels."
+  },
+  "comparisons": "Earlier package evidence covers matching Mac views, UI variants at reduced window sizes, toolbar and dialogues. This run closes the missing system-wide DPI checks.",
+  "previous_comparisons": "windows-layout-96bacd4-render-and-extraction.json",
+  "system_scale_restored_to_percent": 100,
+  "own_apps_and_settings_closed": true,
+  "local_screenshots_contain_device_labels_and_paths": true,
+  "local_screenshot_directory": "build/qa-native-dpi-e5752d8",
+  "screenshots": {
+    "dpi100-en-light.jpg": {
+      "capture_size": [
+        1442,
+        912
+      ],
+      "sha256": "77b20c846b2c89e76c4bdea2c1a65560f554c3f23ce5a2ee620106802805322c"
+    },
+    "dpi150-de-dark-main.jpg": {
+      "capture_size": [
+        1443,
+        911
+      ],
+      "sha256": "69f809ca7a486a23da9874363c4cb528ede3565fff5456b76282e183f7985f6c"
+    },
+    "dpi150-de-dark-scroll.jpg": {
+      "capture_size": [
+        1443,
+        911
+      ],
+      "sha256": "f040848fb68d03a4d290baeb332842796e36346fb401da66904b7e30629ff97c"
+    },
+    "dpi150-de-dark-history.jpg": {
+      "capture_size": [
+        1443,
+        911
+      ],
+      "sha256": "9e98ac132c8fbf1da07cfafcbc2ddf975b6ba065aa046047b3b090408f078e88"
+    },
+    "dpi200-en-light-confirmed.jpg": {
+      "capture_size": [
+        1280,
+        673
+      ],
+      "sha256": "10ed63b3fdf0997c28e5c9f5b7e5b117f51364f3f898520cfb0e7a33af661d1a"
+    },
+    "dpi200-en-light-page-down.jpg": {
+      "capture_size": [
+        1280,
+        673
+      ],
+      "sha256": "6f2cdde6284c40cee0b6b1d7cb6abb2a1c66dc32bb300324fde8ad7e8687bd25"
+    },
+    "dpi200-en-light-connections.jpg": {
+      "capture_size": [
+        1280,
+        673
+      ],
+      "sha256": "5cf8b39218f4df34d45982828a565bd9d196187eb890e85afad399c26bfdad02"
+    },
+    "dpi200-en-light-connections-scroll.jpg": {
+      "capture_size": [
+        1280,
+        673
+      ],
+      "sha256": "6b423ec80e98b30ba941e38ba776089678ebcd0ad2d6f8aed8871768a57e9bf4"
+    }
+  }
+}
