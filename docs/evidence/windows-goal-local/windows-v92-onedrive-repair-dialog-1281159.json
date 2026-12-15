@@ -1,0 +1,94 @@
+{
+  "product_commit": "1281159",
+  "build": "Windows v92 x64",
+  "archive_sha256": "20ef72f6903e2ec42908839c32977bf37c2d14078e9e1866706e70a077eafe73",
+  "manifest_sha256": "266494ecbc7cf5f3fda8896a2de8ec61a42e6f6641d06cbd44dbcc00934e728c",
+  "package_files_verified": 749,
+  "source_ui_regression": {
+    "passed": 75,
+    "file": "build/qa-v91-onedrive-cold-mount/repair-ui-followup.xml",
+    "sha256": "0cef6d2d2d71acb1eadccd0a43d6f0c65165f6c6e69747dd92eeeb2614912348"
+  },
+  "package_smoke": {
+    "elapsed_seconds": 3.672,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "case": "708-ONEDRIVE-SESSION",
+  "execution": "Unmodified extracted executable, native Windows UI on an isolated desktop, light theme, simulated invalid_grant, synthetic saved profile.",
+  "screens_visually_reviewed": true,
+  "localization": {
+    "de": {
+      "case": "708-ONEDRIVE-SESSION: repair action",
+      "language": "de",
+      "product_commit": "1281159",
+      "exe_sha256": "66e00b9d2f1955ae452872ec1982f35f3bfa1e971eabb56acbaf0202fcd52425",
+      "repair_label": "Verbindung reparieren …",
+      "dialog_title": "Online-Orte",
+      "saved_profile": "OneDrive Session QA",
+      "sign_in_label": "Erneut anmelden",
+      "cancel_label": "Abbrechen",
+      "localized_status": "Melde dich erneut an, um diese gespeicherte Verbindung zu aktualisieren.",
+      "browser_login_requested": false,
+      "graph_listing_requests": 0,
+      "oauth_rejected_refresh_requests_before_repair": 4,
+      "configuration_unchanged": true,
+      "dialog_and_app_closed": true,
+      "owned_win_fsp_mount_detached": true,
+      "screenshot": {
+        "name": "onedrive-repair-de.png",
+        "sha256": "66121e90307af7f4893753f4a528c76bdd34566e80351030b59793b222827e71",
+        "width": 776,
+        "height": 559,
+        "file": "docs/evidence/windows-goal-local/windows-v92-onedrive-repair-de-1281159.png"
+      },
+      "raw_proof_sha256": "8aa0e0043cee8d8b21ba2a72b8a0b370bbe71c687e16a3c6dcff0c55ece1f6e1"
+    },
+    "en": {
+      "case": "708-ONEDRIVE-SESSION: repair action",
+      "language": "en",
+      "product_commit": "1281159",
+      "exe_sha256": "66e00b9d2f1955ae452872ec1982f35f3bfa1e971eabb56acbaf0202fcd52425",
+      "repair_label": "Repair connection …",
+      "dialog_title": "Online locations",
+      "saved_profile": "OneDrive Session QA",
+      "sign_in_label": "Sign in again",
+      "cancel_label": "Cancel",
+      "localized_status": "Sign in again to update this saved connection.",
+      "browser_login_requested": false,
+      "graph_listing_requests": 0,
+      "oauth_rejected_refresh_requests_before_repair": 2,
+      "configuration_unchanged": true,
+      "dialog_and_app_closed": true,
+      "owned_win_fsp_mount_detached": true,
+      "screenshot": {
+        "name": "onedrive-repair-en.png",
+        "sha256": "d7adb29775dc5a4b377d0eb0db163c7fc9f2e5f44b894d879f5363bce54d9c46",
+        "width": 776,
+        "height": 559,
+        "file": "docs/evidence/windows-goal-local/windows-v92-onedrive-repair-en-1281159.png"
+      },
+      "raw_proof_sha256": "17be17dd1c21698648515afb00d52f162edd0b4eea19614d6de8e3c65c3a2434"
+    }
+  },
+  "remaining": "The browser sign-in and live Microsoft revocation require a separately authorised test account.",
+  "linux_offscreen_regression": {
+    "cloud_listing_and_external_cloud": {
+      "passed": 98,
+      "skipped": 11,
+      "path": "build/qa-v92-online-repair-dialog/source-linux-supported.xml",
+      "sha256": "a6d0e4f8a5129305d36e585b980eecefc4d7a87f957da8555901b4e803e80f46"
+    },
+    "online_and_icloud_dialogs": {
+      "passed": 49,
+      "skipped": 8,
+      "path": "build/qa-v92-online-repair-dialog/source-linux-ui-supported.xml",
+      "sha256": "5c8d6993a56205ede428d6816579b3ea6b77b32956c4dd02beb78ab0bf42f78f"
+    }
+  }
+}
