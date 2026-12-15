@@ -1,0 +1,79 @@
+{
+  "build": "Windows v86 x64",
+  "product_commit": "8aad690",
+  "test_suite": "pytest -q windows/tests",
+  "automated_windows": {
+    "failures": 3,
+    "errors": 1,
+    "skipped": 14,
+    "junit_entries": 1347,
+    "tests": 1346,
+    "passed": 1329
+  },
+  "elapsed_seconds": 1220.048,
+  "test_report": "build/qa-v86-fixed-usb-places/automated-windows/v86-full.xml",
+  "test_report_sha256": "e1d7bfe333e07580bb0c364b07197694af6d7d9942d9229764472afa0eb34044",
+  "test_harness_follow_up": {
+    "property_test_commit": "61b68f9",
+    "quota_test_commit": "aaf6227",
+    "original_failures": [
+      "test_context_properties_uses_clicked_file_and_fresh_metadata",
+      "test_parallel_transfers_have_independent_controls_and_responsive_gui",
+      "test_google_initial_listing_retries_project_quota_once[save]"
+    ],
+    "result": "Ten focused tests passed. Test-only changes isolate the properties worker and control the quota retry. The 562 ms delay in the first full run remains an observation.",
+    "report": "build/qa-v86-fixed-usb-places/consolidated-retest/targeted.xml",
+    "sha256": "c0c612333abb64e8b85e977edf5412fd317726016fc3aa78847010b6ce7ffdb4"
+  },
+  "skip_reasons": {
+    "Linux GVFS mountinfo fixture": 1,
+    "Windows Developer Mode or symlink privilege required": 5,
+    "Linux Secret Service subprocess; Windows uses Credential Manager": 1,
+    "Requires Qt with native Windows window frames": 6,
+    "Windows compatibility test requires a previous rclone binary": 1
+  },
+  "compared_to_v85": "All existing test cases retained, with the removable-place regression parametrized.",
+  "package_smoke": {
+    "elapsed_seconds": 3.343,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "verified_local_visual_follow_up": {
+    "scope": "Native Qt screenshots from the extracted package with Windows process scaling, actual Elements location, synthetic pane contents.",
+    "manifest": "build/qa-v86-fixed-usb-places/native-comparison-557b46552f/captures/captures.json",
+    "views": {
+      "main-en-light-1": {
+        "width": 1440,
+        "height": 880,
+        "file": "main-en-light-1.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "88264b93ac9e31be9407d6b9b79aeb930725744ca7767e9828d9299944ce6d3d",
+        "elapsed_seconds": 4.296
+      },
+      "main-de-dark-1.5": {
+        "width": 2160,
+        "height": 1320,
+        "file": "main-de-dark-1.5.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "cd7e7b9700302d60d55377615daf38c6418e13836a0770650910e89993ddee25",
+        "elapsed_seconds": 4.094
+      }
+    }
+  },
+  "closed_old_synthetic_mounts": 5,
+  "manual_acceptance": {
+    "passed": 129,
+    "partial": 29
+  }
+}
