@@ -1,0 +1,126 @@
+{
+  "case": "REG-NAS-01",
+  "related_cases": [
+    "FILE-12",
+    "REC-08",
+    "REC-11"
+  ],
+  "build": "OpenCommander Windows x64 0.3.25rc13 v50",
+  "commit": "9afeca7",
+  "exe_sha256": "76c3e73b000488ef70e261637cbdc2b88b6ff3a73acd279bb044e9ff1759bb3a",
+  "zip_sha256": "318c9f8126dad8b55164a75df774e80ffa702079f587193340a47811ff79f084",
+  "helper_exe_sha256": "0dcdb658931ff93f1e97859f185074b85d4aadddfa74c8ed0123e821b9fb7452",
+  "scope": "Actual Windows temporary SMB mapping on the authorized Test share. Only synthetic isolated files. Disconnect is removal of the private Windows mapping, without a network or NAS restart. Separate Windows Qt processes run modules extracted from the package and checked against bundled source.",
+  "variants": {
+    "resume": {
+      "staged_bytes": 1820000,
+      "checkpoint_error": "Ziellaufwerk fehlt oder wurde ersetzt / Destination drive missing or replaced: Q:\\OpenCommander-QA-offline-replace-440ded742f5e4940a7e77565aff09dd2",
+      "resume_while_disconnected": {
+        "job_id": "252b84b1cbf44be08336c41b922c1f23",
+        "progress_bytes": 1820000,
+        "error": "Urspr\u00fcngliche SMB-Freigabe erneut verbinden und fortsetzen. / Reconnect the original SMB share and resume: Q:\\OpenCommander-QA-offline-replace-440ded742f5e4940a7e77565aff09dd2",
+        "same_job_paused_until_reconnect": true,
+        "continued_reservation": true,
+        "new_history_entries": 0,
+        "screenshot": {
+          "name": "windows-v50-smb-replace-resume-resume-offline.png",
+          "sha256": "73517533bec8263fc9dfb4dcfad90824512d04c5143a740aaa96a33d52b314ce"
+        },
+        "window_closed": true
+      },
+      "after_reconnect": {
+        "job_id": "252b84b1cbf44be08336c41b922c1f23",
+        "restoration_backup_sha256": "88709315ef196b94fd281dddad0dc44e6c7a77ce3d017bea27e938032348f717",
+        "completed": true,
+        "copy_history_entries": 1,
+        "history_receipt_id": "d5dd8f124efc4007b4056204e3394463",
+        "published_sha256": "a7a53760a7f953398b2e3bce28a85fa99bebadb2f6c0ece66ed1a2902110aaf8",
+        "restored_original_sha256": "88709315ef196b94fd281dddad0dc44e6c7a77ce3d017bea27e938032348f717",
+        "undo": true,
+        "screenshot": {
+          "name": "windows-v50-smb-replace-resume-reconnected-complete.png",
+          "sha256": "024ed63448caaa85c5be4f0d17a86cd706763129ae2d294da5f777cacdda35ec"
+        },
+        "window_closed": true
+      },
+      "private_undo_copy_sha256": "a7a53760a7f953398b2e3bce28a85fa99bebadb2f6c0ece66ed1a2902110aaf8",
+      "copy_source_sha256": "a7a53760a7f953398b2e3bce28a85fa99bebadb2f6c0ece66ed1a2902110aaf8",
+      "original_target_sha256": "88709315ef196b94fd281dddad0dc44e6c7a77ce3d017bea27e938032348f717",
+      "unrelated_smb_file_sha256": "ea07436d61b2f1e681a2d440817fbeca9e05fc15c8d4355f98a526ffb2deaad3",
+      "current_mapping": "Q:",
+      "mapping_detached": true
+    },
+    "cancel": {
+      "staged_bytes": 1820000,
+      "checkpoint_error": "Ziellaufwerk fehlt oder wurde ersetzt / Destination drive missing or replaced: Q:\\OpenCommander-QA-offline-replace-1984c4623a1340168a08c139a9974861",
+      "resume_while_disconnected": {
+        "job_id": "848714557e304be5bdc4e3499e70adf6",
+        "progress_bytes": 1820000,
+        "error": "Urspr\u00fcngliche SMB-Freigabe erneut verbinden und fortsetzen. / Reconnect the original SMB share and resume: Q:\\OpenCommander-QA-offline-replace-1984c4623a1340168a08c139a9974861",
+        "same_job_paused_until_reconnect": true,
+        "continued_reservation": true,
+        "new_history_entries": 0,
+        "screenshot": {
+          "name": "windows-v50-smb-replace-cancel-resume-offline.png",
+          "sha256": "ff6d24d8df71d8aeb4f0f1148b4f8ac83bfe670f212a759e6dcafe96489d0d79"
+        },
+        "window_closed": true
+      },
+      "cancel_while_disconnected": {
+        "job_id": "848714557e304be5bdc4e3499e70adf6",
+        "progress_bytes": 1820000,
+        "error": "Ziellaufwerk zum Entfernen des Zwischenstands verbinden / Reconnect destination to discard partial copy",
+        "discard_pending": true,
+        "continue_cleanup_label": "Bereinigung fortsetzen",
+        "continued_reservation": true,
+        "new_history_entries": 0,
+        "screenshot": {
+          "name": "windows-v50-smb-replace-cancel-cancel-offline.png",
+          "sha256": "46755ac6560584098e29d855aa9009d50dda19f839f29da037cc84c6ffa4f144"
+        },
+        "window_closed": true
+      },
+      "after_reconnect": {
+        "job_id": "848714557e304be5bdc4e3499e70adf6",
+        "cancelled": true,
+        "copy_history_entries": 0,
+        "original_target_sha256": "88709315ef196b94fd281dddad0dc44e6c7a77ce3d017bea27e938032348f717",
+        "screenshot": {
+          "name": "windows-v50-smb-replace-cancel-reconnected-cancelled.png",
+          "sha256": "a8474c95e420d3a40132469cf3b8ff09aab9a2d60966ca3267a63679eb0f71e6"
+        },
+        "window_closed": true
+      },
+      "copy_source_sha256": "a7a53760a7f953398b2e3bce28a85fa99bebadb2f6c0ece66ed1a2902110aaf8",
+      "original_target_sha256": "88709315ef196b94fd281dddad0dc44e6c7a77ce3d017bea27e938032348f717",
+      "unrelated_smb_file_sha256": "ea07436d61b2f1e681a2d440817fbeca9e05fc15c8d4355f98a526ffb2deaad3",
+      "current_mapping": "Q:",
+      "mapping_detached": true
+    }
+  },
+  "issue": "WIN-20261215-14",
+  "baseline": {
+    "product_commit": "4e8cbf4",
+    "status_after_explicit_offline_cancel": "paused",
+    "waiting_for_smb_destination": true,
+    "discard_pending": null,
+    "staged_bytes": 1820000,
+    "observed": "The v49 job still offered a normal resume. Its cleanup intent had not been stored."
+  },
+  "focused_windows_tests": {
+    "passed": 91,
+    "report": "build/qa-smb-offline-replace-v50/focused.xml"
+  },
+  "verified_zip_entries": 749,
+  "unmodified_exe_smoke": {
+    "elapsed_seconds": 5.484,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "remaining": "Explicit Resume while the SMB source is disconnected and the dedicated Windows VM D2 variants. The current trial disconnects only the temporary target mapping."
+}
