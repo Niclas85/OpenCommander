@@ -2431,6 +2431,12 @@ def transfer(engine, identifier):
                 if expected_mount.get('filesystem') == 'smb' and len(expected_mount.get('root', '')) == 3:
                     raise SafetyError('Netzlaufwerk fehlt oder wurde ersetzt. Ursprüngliche SMB-Freigabe erneut verbinden und fortsetzen. / '
                                       f'Drive missing or replaced. Reconnect the original SMB share and resume: {guard["path"]}')
+                if os.name == 'nt' and len(expected_mount.get('root', '')) == 3 and expected_mount.get('filesystem') != 'fuse.rclone':
+                    if actual_mount is None:
+                        raise SafetyError('Laufwerk fehlt oder ist nicht erreichbar. Ursprünglichen Datenträger verbinden und fortsetzen. / '
+                                          f'Drive missing or unavailable. Reconnect the original drive and resume: {guard["path"]}')
+                    raise SafetyError('Am Laufwerkspfad ist ein anderer Datenträger verbunden. Ursprünglichen Datenträger verbinden und fortsetzen. / '
+                                      f'A different drive is connected at this path. Reconnect the original drive and resume: {guard["path"]}')
                 raise SafetyError(f'Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: {guard["path"]}')
         roots = job.get('roots')
         if roots is None:

@@ -2119,7 +2119,7 @@ def test_completed_checkpoint_tampering_is_still_detected(fixture):
     assert not (target / 'journey').exists()
 
 
-@pytest.mark.parametrize('kind', ['local', 'online'])
+@pytest.mark.parametrize('kind', ['local', 'local_replaced', 'online'])
 def test_unavailable_mount_does_not_erase_saved_progress(fixture, monkeypatch, kind):
     import opencommander.resumable_copy as copies
     engine, source, target = fixture
@@ -2134,9 +2134,16 @@ def test_unavailable_mount_does_not_erase_saved_progress(fixture, monkeypatch, k
     if kind == 'online':
         saved['guards'][0]['mount']={'root':str(source),'filesystem':'fuse.rclone','device':'fixture:'}
         engine.transfers.save(saved)
-    monkeypatch.setattr(copies, 'mount_identity', lambda _: None)
+    mount = saved['guards'][0]['mount']
+    replacement = dict(mount, device='replacement-volume') if kind == 'local_replaced' else None
+    monkeypatch.setattr(copies, 'mount_identity', lambda _: replacement)
     resumed = FileEngine(engine.state_dir)
-    message='Drive missing' if kind=='local' else 'Reconnect the online drive'
+    if kind == 'online':
+        message = 'Reconnect the online drive'
+    elif os.name == 'nt':
+        message = 'A different drive is connected' if replacement else 'Drive missing or unavailable'
+    else:
+        message = 'Drive missing or replaced'
     with pytest.raises(SafetyError, match=message):
         run(resumed, saved)
     failed = resumed.transfers.get(job['id'])
