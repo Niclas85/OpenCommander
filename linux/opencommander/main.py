@@ -6,7 +6,7 @@ import tempfile
 import time
 import json
 
-from PySide6.QtCore import QIODevice, QLockFile, QSaveFile, QTimer
+from PySide6.QtCore import QLockFile, QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox
 from .ui import MainWindow
 from . import __version__
@@ -255,14 +255,28 @@ def main():
                 else:
                     print('PASS: ' + PLATFORM_NAME + ' desktop, GUI Copy action/queue/100% completion, JPEG viewer, online-image download, TAR/7z, external Drive menu and persisted copy pause/resume')
                 if args.smoke_report:
-                    report = QSaveFile(str(args.smoke_report))
-                    data = json.dumps(dict(ok=exit_status[0] == 0, platform=PLATFORM_NAME,
-                        image=not window.preview_dialog.current_image.isNull(), download=smoke_download[0],
-                        gui_copy=smoke_copy['done'] and not smoke_copy['error'],
-                        windows_tls_checked=os.name == 'nt')).encode('utf-8')
-                    if not report.open(QIODevice.OpenModeFlag.WriteOnly) or report.write(data) != len(data) or not report.commit():
+                    temporary_report = None
+                    try:
+                        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=args.smoke_report.parent,
+                                                         prefix='.opencommander-smoke-', delete=False) as report:
+                            temporary_report = Path(report.name)
+                            json.dump(dict(ok=exit_status[0] == 0, platform=PLATFORM_NAME,
+                                image=not window.preview_dialog.current_image.isNull(), download=smoke_download[0],
+                                gui_copy=smoke_copy['done'] and not smoke_copy['error'],
+                                windows_tls_checked=os.name == 'nt'), report)
+                            report.flush()
+                            os.fsync(report.fileno())
+                        os.replace(temporary_report, args.smoke_report)
+                    except OSError as error:
                         exit_status[0] = 1
-                        print(f'FAIL: could not save smoke report: {report.errorString()}', file=sys.stderr)
+                        print(f'FAIL: could not save smoke report: {error}', file=sys.stderr)
+                    finally:
+                        if temporary_report is not None:
+                            try:
+                                temporary_report.unlink(missing_ok=True)
+                            except OSError as error:
+                                exit_status[0] = 1
+                                print(f'FAIL: could not clean up smoke report: {error}', file=sys.stderr)
             window.close()
             # A packaged Qt session can keep running after the main window
             # closes. These command-line diagnostics are one-shot operations.
