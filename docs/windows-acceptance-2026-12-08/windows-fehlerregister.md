@@ -327,3 +327,8 @@ Ein Windows-Prozess hielt das eigene Testjournal ohne Freigabe zum Ersetzen offe
 ### WIN-20261215-21 · Kompakte Karte wiederholt die Fehlermeldung bei gesperrter Historie
 
 Windows v66 zeigt beim wieder geöffneten blockierten Kopierauftrag nach Prüfung der Daten zweimal «Angehalten – Fehler · Details öffnen» im selben Kartenkopf. Die Karte lässt sich fortsetzen und der Auftrag schliesst ab. Windows v67 aus 30543b6 zeigt den Status einmal und behält den Prüfstand bei 99 Prozent. Die entpackte EXE bestätigte Deutsch und Englisch sowie Fortsetzen und Rückgängig. Zehn gezielte Tests bestanden. [Paket-Nachtest](../evidence/windows-goal-local/windows-v67-transfer-status-30543b6.json) · [Windows-Aufnahme](../evidence/windows-goal-local/windows-v66-native-history-lock-resume-77f740d-after-publication-paused-after-restart.png) · [Prüfprotokoll](../evidence/windows-goal-local/windows-v66-native-history-lock-resume-77f740d.json)
+
+
+### WIN-20261215-22 · Serverdialog meldete bei falschem Protokoll ein Problem mit Zugangsdaten
+
+In v67 meldete eine FTP-Adresse im SFTP-Dialog einen Fehler zu Zugangsdaten und Suchparametern. Ein leerer expliziter Port wurde durch den Standardport ersetzt. Ungültige Portangaben und eine fehlende IPv6-Klammer zeigten unübersetzte Parser-Fehler. Windows v68 nennt das erwartete Protokoll und weist fehlerhafte Adressen und Ports mit verständlichen Hinweisen ab. [Vor- und Nachtest](../evidence/windows-goal-local/windows-v68-server-input-e248f47.json) · [Dialogaufnahme](../evidence/windows-goal-local/windows-v68-server-input-e248f47-de-mismatch.png)

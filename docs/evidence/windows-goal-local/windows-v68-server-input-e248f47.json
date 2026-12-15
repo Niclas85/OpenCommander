@@ -1,0 +1,203 @@
+{
+  "issue": "WIN-20261215-22",
+  "product_commit": "e248f47",
+  "baseline": "Five focused regressions reproduced on v67. An explicit missing port was accepted, and other invalid input reached generic or Python parser errors.",
+  "scope": "Native packaged Windows EXE, isolated profile and private Windows desktop, reserved .invalid addresses only.",
+  "protocol_scope": "The Mac system-share entry accepts SMB, NFS and AFP. Native Windows OpenCommander integration tested separately for SMB. Diagnostic NFS and AFP cases only show the Windows-client prerequisite.",
+  "targeted_windows": {
+    "passed": 29,
+    "skipped": 1,
+    "failures": 0,
+    "skipped_reason": "Linux Secret Service test"
+  },
+  "archive": {
+    "case": "REG-XP-042",
+    "related_windows_cases": [
+      "START-01",
+      "DEVICE-06"
+    ],
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v68",
+    "execution": "Unmodified unpacked Windows OpenCommander.exe, native Windows runtime, Qt offscreen without foreground input. Private application profiles in the active Windows account.",
+    "result": "Windows-Hostvariante bestanden. Der Start im getrennten Windows-Testgast bleibt offen.",
+    "expected": "Kaltstart mit frischem Profil aus dem entpackten Paket. App rendert und beendet sich regulär.",
+    "actual": "Der EXE-Aufruf endete mit Code 0 und gab die Profil-Sperre zurück. Der echte GUI-Kopierpfad, JPEG, Medienabruf und Windows-TLS waren erfolgreich.",
+    "untested": [
+      "separate Windows test account and Windows guest",
+      "shell integration and platform signing"
+    ],
+    "zip_sha256": "b5564448283fe76018f0c593e99bb610faa8e3fd40b310762eb3d3ae82bdb9e0",
+    "exe_sha256": "8d87212be7e3381b8e5df3e768c48400701fb18964a2c929a24d91d92722e09a",
+    "verified_entries": 749,
+    "smoke": {
+      "elapsed_seconds": 3.109,
+      "exit_code": 0,
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "snapshots": [],
+    "untouched_input_sha256": {
+      "QA source.txt": "ac5a0ca3f42d9b71203863d3af3eb681a8ac4d23b761ca46d82fd806fa57338e",
+      "QA target.txt": "2d0d2de509d71e705848c9bcb3d312f0f06af640be88137e0996c9f7ed1864a0"
+    }
+  },
+  "package_source_audit": {
+    "files": 61,
+    "frozen_application_module_instances": 109,
+    "entry_points": {
+      "OpenCommander.exe": "windows/launcher.py",
+      "helpers/OpenCommanderHelper.exe": "windows/helper.py"
+    }
+  },
+  "native_dialog_runs": [
+    {
+      "package": "Windows v68 / e248f47",
+      "zip_sha256": "b5564448283fe76018f0c593e99bb610faa8e3fd40b310762eb3d3ae82bdb9e0",
+      "exe_sha256": "8d87212be7e3381b8e5df3e768c48400701fb18964a2c929a24d91d92722e09a",
+      "language": "de",
+      "unexpected_connection_profiles": 0,
+      "cases": [
+        {
+          "input": "nfs://files.invalid/share",
+          "message": "NFS-Freigabe mit einem passenden Windows-Client einbinden und dann unter „Orte“ öffnen.",
+          "capture": {
+            "name": "nfs.png",
+            "sha256": "d1130d46b8f97c24a3ded767158f31d201b5c96418d6958df703535c0239b00b",
+            "full_sha256": "8c672e10212bb0748e8bf4a6792621d57c179eed06f781aa263867bc2db7a4a8",
+            "repository_copy": "docs/evidence/windows-goal-local/windows-v68-server-input-e248f47-de-nfs.png",
+            "original_crop": "build/qa-v68-server-input/d11103fae3/nfs.png"
+          }
+        },
+        {
+          "input": "afp://files.invalid/share",
+          "message": "AFP-Freigabe mit einem passenden Windows-Client einbinden und dann unter „Orte“ öffnen.",
+          "capture": {
+            "name": "afp.png",
+            "sha256": "1d572bf2ccc9f6c804f063c955c2d91579431569d3b884074d4a7300ddca9fab",
+            "full_sha256": "583ff22cb9006cca682d1a220b243128e3189ee6de5a546f53662646e4c77ce7",
+            "original_crop": "build/qa-v68-server-input/d11103fae3/afp.png"
+          }
+        },
+        {
+          "input": "ftp://files.invalid/share",
+          "message": "Passendes Protokoll wählen oder eine Adresse mit sftp:// eingeben. / Select the matching protocol or enter an address starting with sftp://.",
+          "capture": {
+            "name": "mismatch.png",
+            "sha256": "d45b4ce40df303fcfc8454045ec42d6c17466c1a89bfb30afd15fbbfe3213540",
+            "full_sha256": "29533a6c7f8f375e1d0691283fd327ac42e43b19f9e9d91d4d3f20268b70552f",
+            "repository_copy": "docs/evidence/windows-goal-local/windows-v68-server-input-e248f47-de-mismatch.png",
+            "original_crop": "build/qa-v68-server-input/d11103fae3/mismatch.png"
+          }
+        },
+        {
+          "input": "sftp://files.invalid:abc",
+          "message": "Port zwischen 1 und 65535 eingeben / Enter a port between 1 and 65535",
+          "capture": {
+            "name": "invalid-port.png",
+            "sha256": "d5cb3d0d0e14d04a57a2bbf8e301548d95a25faa0858160ed4d5b1541782996c",
+            "full_sha256": "c44622768b08182d35b1024a1edd336797bbcbf881c727e9a26c7c61dabb88c3",
+            "original_crop": "build/qa-v68-server-input/d11103fae3/invalid-port.png"
+          }
+        },
+        {
+          "input": "sftp://files.invalid:",
+          "message": "Port zwischen 1 und 65535 eingeben / Enter a port between 1 and 65535",
+          "capture": {
+            "name": "empty-port.png",
+            "sha256": "d5cb3d0d0e14d04a57a2bbf8e301548d95a25faa0858160ed4d5b1541782996c",
+            "full_sha256": "a196c3ba96b06c165800edc197cf2b542973ef8c3e7ff4d1c895fc506e901b69",
+            "original_crop": "build/qa-v68-server-input/d11103fae3/empty-port.png"
+          }
+        },
+        {
+          "input": "sftp://[2001:db8::1",
+          "message": "Serveradresse ungültig / Invalid server address",
+          "capture": {
+            "name": "malformed-host.png",
+            "sha256": "90d60f26376d7057fa64456783ba30499ed0a13269655d9c723f672568729a44",
+            "full_sha256": "f661ce695c5b2f9972db07bb378f9cd63465c7704fb73af6106380e78f51606a",
+            "original_crop": "build/qa-v68-server-input/d11103fae3/malformed-host.png"
+          }
+        }
+      ],
+      "result": "passed",
+      "own_app_closed": true
+    },
+    {
+      "package": "Windows v68 / e248f47",
+      "zip_sha256": "b5564448283fe76018f0c593e99bb610faa8e3fd40b310762eb3d3ae82bdb9e0",
+      "exe_sha256": "8d87212be7e3381b8e5df3e768c48400701fb18964a2c929a24d91d92722e09a",
+      "language": "en",
+      "unexpected_connection_profiles": 0,
+      "cases": [
+        {
+          "input": "nfs://files.invalid/share",
+          "message": "Mount the NFS share with a compatible Windows client, then open it from Locations.",
+          "capture": {
+            "name": "nfs.png",
+            "sha256": "7ce5fc12a10c4c4ff4322e29f8dc2c2e52886acdd25d96e3e14ebdd6baf9bebf",
+            "full_sha256": "3dfda4ad7746c94976cd86f56b0accbc77847a042755b8b315115fcbc6d8419d",
+            "original_crop": "build/qa-v68-server-input/b451e48ddf/nfs.png"
+          }
+        },
+        {
+          "input": "afp://files.invalid/share",
+          "message": "Mount the AFP share with a compatible Windows client, then open it from Locations.",
+          "capture": {
+            "name": "afp.png",
+            "sha256": "1ee187fec4537a1d708ab4e67bf0fadbac7d9caf60c57bb23c3b5ba9a0ce52ad",
+            "full_sha256": "c2d943804f6592a2d8f3ed6a0ce34c17657f5e0a06ced9f54165ca20e59b5927",
+            "repository_copy": "docs/evidence/windows-goal-local/windows-v68-server-input-e248f47-en-afp.png",
+            "original_crop": "build/qa-v68-server-input/b451e48ddf/afp.png"
+          }
+        },
+        {
+          "input": "ftp://files.invalid/share",
+          "message": "Passendes Protokoll wählen oder eine Adresse mit sftp:// eingeben. / Select the matching protocol or enter an address starting with sftp://.",
+          "capture": {
+            "name": "mismatch.png",
+            "sha256": "d425f1fe9b3b3998dcccb2b3ab1efc5f786989ac4fbd9e6797a6fbab25314aae",
+            "full_sha256": "34dd5f5248ff6686e2bf3636f7c2d8fd8fdbbdae48b2d7afc79f749fc7411a53",
+            "original_crop": "build/qa-v68-server-input/b451e48ddf/mismatch.png"
+          }
+        },
+        {
+          "input": "sftp://files.invalid:abc",
+          "message": "Port zwischen 1 und 65535 eingeben / Enter a port between 1 and 65535",
+          "capture": {
+            "name": "invalid-port.png",
+            "sha256": "16397fd96532316c86400d859aa9ce0355d237abbaa2db2165d2d839c90834bb",
+            "full_sha256": "bde130fa8d2765d256d3d59e3916e6b9269a57e7275d3dfe68a54478aedbda32",
+            "repository_copy": "docs/evidence/windows-goal-local/windows-v68-server-input-e248f47-en-invalid-port.png",
+            "original_crop": "build/qa-v68-server-input/b451e48ddf/invalid-port.png"
+          }
+        },
+        {
+          "input": "sftp://files.invalid:",
+          "message": "Port zwischen 1 und 65535 eingeben / Enter a port between 1 and 65535",
+          "capture": {
+            "name": "empty-port.png",
+            "sha256": "16397fd96532316c86400d859aa9ce0355d237abbaa2db2165d2d839c90834bb",
+            "full_sha256": "b2f6a38f6f43a9b29cfbfd92a3ec1eb9b21d076da87fda059bb5fce956dfb2e0",
+            "original_crop": "build/qa-v68-server-input/b451e48ddf/empty-port.png"
+          }
+        },
+        {
+          "input": "sftp://[2001:db8::1",
+          "message": "Serveradresse ungültig / Invalid server address",
+          "capture": {
+            "name": "malformed-host.png",
+            "sha256": "fecf5440af9ae3f7613d3fa438c5fc1b6eb4a3eddeb564f819ec3176de65ac4a",
+            "full_sha256": "22e5c0b47f46dc4c82e1bb9b8128c41f4140fb3b3794400612fbb3459374421b",
+            "original_crop": "build/qa-v68-server-input/b451e48ddf/malformed-host.png"
+          }
+        }
+      ],
+      "result": "passed",
+      "own_app_closed": true
+    }
+  ]
+}
