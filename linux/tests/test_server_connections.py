@@ -102,6 +102,7 @@ def test_known_host_check_reports_missing_openssh(tmp_path, monkeypatch):
     assert target.read_bytes() == incoming
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='Linux Secret Service subprocess; Windows uses Credential Manager')
 def test_keyring_payload_not_in_command(tmp_path, monkeypatch):
     calls = []
     def run(command, **kwargs):

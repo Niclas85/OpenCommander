@@ -1810,13 +1810,14 @@ def test_rclone_folder_size_ignores_unstable_directory_ids_but_checks_the_volume
             return actual_stat(path, *args, **kwargs)
         revision += 1
         return SimpleNamespace(st_mode=stat.S_IFDIR, st_dev=41, st_ino=100 + revision,
-                               st_birthtime_ns=200 + revision, st_file_attributes=0)
+                               st_birthtime_ns=200, st_file_attributes=0)
 
     monkeypatch.setattr(Path, 'lstat', provider_stat)
-    result = windows_native.directory_size(folder, [41], report_identity=True)
-    assert result['bytes'] == 4 and result['folder_identity'] == [41] and revision >= 2
-    with pytest.raises(RuntimeError, match='folder was replaced'):
-        windows_native.directory_size(folder, [99])
+    result = windows_native.directory_size(folder, [41, 200], report_identity=True)
+    assert result['bytes'] == 4 and result['folder_identity'] == [41, 200] and revision >= 2
+    for changed_identity in ([99, 200], [41, 201]):
+        with pytest.raises(RuntimeError, match='folder was replaced'):
+            windows_native.directory_size(folder, changed_identity)
 
 
 @pytest.mark.parametrize("exists, winerror", [(True, 2), (False, 2), (True, 3), (False, 3)])
