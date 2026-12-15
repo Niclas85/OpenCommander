@@ -1,0 +1,29 @@
+{
+  "build": "Windows v85 x64",
+  "product_commit": "7c3cf42",
+  "case": "SERVER-08 / NTFS-to-NAS nested copy",
+  "exe_sha256": "983518ae8e2a8c3969d2826c2167752b68c642e02f1aa87cce580be26873a110",
+  "manifest_sha256": "1232b8cdc9b6b5d4947d7b25df07b7ce3d4ba8db4e1726455f66fc509ab232c4",
+  "results": {
+    "F5_NTFS_to_NAS": {
+      "dirs": [
+        "Empty",
+        "Nested"
+      ],
+      "files": {
+        "Nested/empty.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "Nested/Grüße.txt": "e0b4046e85bc745d219fb86a750d4e89f67707a49342f9cfc321450f0b02cbe4"
+      }
+    }
+  },
+  "nested_copy_receipt_seconds": 142.05,
+  "nested_copy_seconds": 142.83,
+  "own_app_exit_code": 0,
+  "own_NAS_test_directory_removed": true,
+  "status": "passed",
+  "scope": "Packaged v85 EXE on a native unswitched test desktop using the already authorized SMB Test share. Independent read-only subprocess checked both directory trees and SHA-256 values. No existing share files were touched.",
+  "copy_receipt_count": 1,
+  "readback_process": "separate Windows process",
+  "zip_sha256": "5fb161a618aba35a046b6a505f7bd643c696b7aedfb81144cff92e29fe1882b5",
+  "remaining": "F6 replacement and move in both directions and Undo in v85 on this NAS. The test automation ended at unrelated multiple window candidates while searching for the replacement dialog after the completed F5 copy."
+}
