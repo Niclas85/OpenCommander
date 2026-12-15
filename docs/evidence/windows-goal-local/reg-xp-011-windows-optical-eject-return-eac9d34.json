@@ -1,0 +1,119 @@
+{
+  "product_commit": "eac9d34",
+  "baseline_commit": "be8bd4b",
+  "cases": [
+    "REG-XP-011",
+    "DEVICE-01",
+    "DEVICE-02",
+    "PLACE-06"
+  ],
+  "status": "Native Windows CDFS attachment and safe eject verified. Direct USB/exFAT variant remains open.",
+  "old_dialog": {
+    "app_version": "v18",
+    "scope": "privates Windows-DVD-Abbild CDFS",
+    "exe_sha256": "689bc4aab599d35ab16cd9163fecffe64ad0617e19baaf11c4330db353c70d36",
+    "iso_sha256_before": "ce661c75b0809d87a9d109ee5cfd0e8eda33181686c23b4bad1dad90fd0f102c",
+    "independent_readonly_error": 13,
+    "status": "verified",
+    "windows_volume_label": "OCQA_EJECT",
+    "windows_filesystem": "CDFS",
+    "attachment_removed": true,
+    "place_removed": true,
+    "original_left_folder_restored": false,
+    "second_pane_visible": true,
+    "own_test_window_closed": true,
+    "iso_sha256_after": "ce661c75b0809d87a9d109ee5cfd0e8eda33181686c23b4bad1dad90fd0f102c"
+  },
+  "new_dialog": {
+    "app_version": "v19",
+    "scope": "privates Windows-DVD-Abbild CDFS",
+    "exe_sha256": "ba4f60bc7f828714df036e12a88cac73a97acb925db690a13c825f67b096f8ad",
+    "iso_sha256_before": "0e824078d0fe937d46aed0dfb9fde17cb017955d9ea89aa97ea8c3e3aa8ea7bb",
+    "independent_readonly_error": 13,
+    "status": "verified",
+    "windows_volume_label": "OCQA_EJECT",
+    "windows_filesystem": "CDFS",
+    "attachment_removed": true,
+    "place_removed": true,
+    "original_left_folder_restored": true,
+    "action_surface": "Connections dialog",
+    "second_pane_visible": true,
+    "own_test_window_closed": true,
+    "iso_sha256_after": "0e824078d0fe937d46aed0dfb9fde17cb017955d9ea89aa97ea8c3e3aa8ea7bb"
+  },
+  "new_places": {
+    "app_version": "v19",
+    "scope": "privates Windows-DVD-Abbild CDFS",
+    "exe_sha256": "ba4f60bc7f828714df036e12a88cac73a97acb925db690a13c825f67b096f8ad",
+    "iso_sha256_before": "940740d9cff2802fb730f2f967162823fb5e7cc22523f85dda72c13af539737f",
+    "independent_readonly_error": 13,
+    "status": "verified",
+    "windows_volume_label": "OCQA_EJECT",
+    "windows_filesystem": "CDFS",
+    "attachment_removed": true,
+    "place_removed": true,
+    "original_left_folder_restored": true,
+    "action_surface": "Places context menu",
+    "second_pane_visible": true,
+    "own_test_window_closed": true,
+    "iso_sha256_after": "940740d9cff2802fb730f2f967162823fb5e7cc22523f85dda72c13af539737f"
+  },
+  "replacement_at_same_letter": {
+    "app_version": "v19",
+    "scope": "privates Windows-DVD-Abbild CDFS",
+    "exe_sha256": "ba4f60bc7f828714df036e12a88cac73a97acb925db690a13c825f67b096f8ad",
+    "iso_sha256_before": "b1fc0952dfa3c63e848d83909a1c04e322e0b8ddf96bad87f5de63fe6df0c925",
+    "independent_readonly_error": 13,
+    "status": "verified",
+    "same_drive_letter": "D",
+    "original_serial": 289302529,
+    "replacement_serial": 291006679,
+    "replacement_still_attached": true,
+    "replacement_content_unchanged": true,
+    "visible_rejection": "Datenträger hat sich geändert. Datenträger erneut auswählen. / Drive changed. Select the drive again.",
+    "own_test_window_closed": true,
+    "iso_sha256_after": "b1fc0952dfa3c63e848d83909a1c04e322e0b8ddf96bad87f5de63fe6df0c925"
+  },
+  "focused_tests": {
+    "windows": {
+      "tests": 11,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "file": "build/qa-device05-windows-raw-image-d05a59e/optical-eject-v19-windows.xml"
+    },
+    "linux": {
+      "tests": 45,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 8,
+      "file": "build/qa-device05-windows-raw-image-d05a59e/optical-eject-v19-linux.xml"
+    }
+  },
+  "portable_package": {
+    "product_commit": "eac9d34",
+    "windows_version": "0.3.25rc13 x64",
+    "verified_files": 749,
+    "exe_sha256": "ba4f60bc7f828714df036e12a88cac73a97acb925db690a13c825f67b096f8ad",
+    "manifest_sha256": "c03538412ca0358dda3dfa796cdc577c1678f1c41f67ac4beb2160df16952286",
+    "changed_package_files": [
+      "OpenCommander.exe",
+      "helpers/OpenCommanderHelper.exe",
+      "source/linux/opencommander/connections_ui.py",
+      "source/linux/opencommander/ui.py",
+      "source/linux/opencommander/windows_native.py"
+    ],
+    "smoke": {
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "smoke_window_closed": true,
+    "distribution": "verified unpacked Windows portable package"
+  },
+  "manifest": "build/qa-device05-windows-raw-image-d05a59e/fixed-package-v19/artifacts/SHA256SUMS-unpacked",
+  "physical_usb_modified": false
+}
