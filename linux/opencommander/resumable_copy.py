@@ -1271,7 +1271,7 @@ def write_rest(engine, inp, fd, source, target, digest):
                 engine.bytes_done += len(block)
                 engine.progress(engine.bytes_done, source.name)
                 engine.report_transfer('copying', source.name)
-            engine.report_transfer('uploading', source.name)
+            engine.report_transfer('flushing', source.name)
         finally:
             out.flush()
             if not engine.cancel.is_set() or engine.pause.is_set():

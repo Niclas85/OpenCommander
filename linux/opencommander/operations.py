@@ -1055,7 +1055,7 @@ class FileEngine:
                     self.bytes_done += len(block)
                     self.progress(self.bytes_done, source.name)
                     self.report_transfer('copying', source.name)
-                self.report_transfer('uploading', source.name)
+                self.report_transfer('flushing', source.name)
                 out.flush()
                 sync_copied_file(self, out.fileno(), target)
             if digest is not None:

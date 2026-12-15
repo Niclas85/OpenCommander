@@ -2071,6 +2071,7 @@ class MainWindow(QMainWindow):
             percent = 100 if phase == 'complete' else min(99, int(count * 100 / total)) if total else min(99, int(value['files_done'] * 100 / value['files_total'])) if value['files_total'] else 0
             phases = {'planning': ('Dateien und Größe ermitteln', 'Counting files and size'),
                       'copying': ('Kopieren', 'Copying'), 'moving': ('Verschieben', 'Moving'),
+                      'flushing': ('Schreiben abschließen', 'Finishing writes'),
                       'uploading': ('Schreiben abschließen / Upload', 'Finishing writes / upload'),
                       'verifying': ('Prüfen und abschließen', 'Verifying and finalizing'),
                       'publishing': ('Zielordner übernehmen', 'Publishing destination'),

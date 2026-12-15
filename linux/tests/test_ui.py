@@ -5437,6 +5437,27 @@ def test_blocked_upload_details_use_current_state_and_keep_last_progress(window,
     window.engine.transfers.delete(job['id'])
 
 
+@pytest.mark.parametrize('language, flushing, completed', [
+    ('de', 'Schreiben abschließen', 'Abgeschlossen'),
+    ('en', 'Finishing writes', 'Completed'),
+])
+def test_local_flush_and_completed_card_show_the_actual_phase(window, language, flushing, completed):
+    window.change_language(language)
+    job = window.engine.transfers.create([window.panes[0].directory / 'Grüße.txt'],
+                                        window.panes[1].directory, 'keep')
+    card = window.transfers.add(job)
+    card.metrics = dict(phase='flushing', name='Grüße.txt', bytes_done=1024, bytes_total=1024,
+                        files_done=0, files_total=1)
+    card.state = 'running'
+    assert card.render().startswith(flushing + ' · 99%')
+    for last_phase in ('flushing', 'uploading', 'planning', 'verifying'):
+        card.metrics = dict(card.metrics, phase=last_phase)
+        card.state = 'complete'
+        assert card.render().startswith(completed + ' · 100%')
+        assert card.progress.value() == 100
+    window.engine.transfers.delete(job['id'])
+
+
 def test_location_settings_removal_guidance_and_theme_sync(window):
     from opencommander.location_settings import LocationSettingsDialog
     window.change_language('de')

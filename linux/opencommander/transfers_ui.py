@@ -292,7 +292,7 @@ class TransferCard(QFrame):
         details = state
         if value:
             count, total = value['bytes_done'], value['bytes_total']
-            phase = value['phase']
+            phase = 'complete' if self.state == 'complete' else value['phase']
             percent = 100 if self.state == 'complete' else min(99, int(count * 100 / total)) if total else min(99, int(value['files_done'] * 100 / value['files_total'])) if value['files_total'] else 0
             by_files = value.get('provider_directory') and value['files_total'] and self.state != 'complete'
             if by_files:
@@ -307,11 +307,12 @@ class TransferCard(QFrame):
                       'readback': ('Kopierdaten erneut lesen', 'Reading back copied data'),
                       'verifying': ('Prüfen und abschließen', 'Verifying and finalizing'),
                       'publishing': ('Zielordner übernehmen', 'Publishing destination'),
+                      'flushing': ('Schreiben abschließen', 'Finishing writes'),
                       'uploading': ('Schreiben abschließen / Upload', 'Finishing writes / upload'),
                       'waiting_writeback': ('Warte auf Cloud-Upload', 'Waiting for cloud upload'),
                       'cleanup': ('Quelle bereinigen', 'Cleaning up source')}
             phase_label = phases.get(phase, (kind, kind))[0 if de else 1]
-            label = state if self.state == 'blocked' else phase_label
+            label = state if self.state in ('blocked', 'complete') else phase_label
             size = ('Größe unbekannt' if de else 'Size unknown') if value.get('unknown_size') else (
                 f'{human_size(count)} / {human_size(total)}')
             if minimized:
