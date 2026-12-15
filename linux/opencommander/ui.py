@@ -30,7 +30,7 @@ from .operations import FileEngine, SafetyError, Cancelled, UndoConflict, exists
 from .i18n import text
 from . import __version__
 from .media import media_kind, ThumbnailCache, MediaViewer
-from .controls import ModeToggle, fit_to_work_area
+from .controls import ModeToggle, fit_dialog_to_work_area, fit_to_work_area
 from .formatting import human_duration
 from .location_preferences import load_preferences, configured_locations
 from .places_ui import PlaceButton, load_order, ordered_places, provider_icon
@@ -3474,7 +3474,7 @@ class MainWindow(QMainWindow):
             self.preview_dialog.close()
         self.preview_dialog = MediaViewer(self, entries, entries.index(entry))
         self.preview_dialog.show()
-        fit_to_work_area(self.preview_dialog)
+        fit_dialog_to_work_area(self.preview_dialog)
 
     @staticmethod
     def is_image(path):
@@ -3536,7 +3536,7 @@ class MainWindow(QMainWindow):
             layout.addWidget(delete)
         self.preview_dialog = dialog
         dialog.show()
-        fit_to_work_area(dialog)
+        fit_dialog_to_work_area(dialog)
 
     def read_text_preview(self, path):
         from codecs import getincrementaldecoder
@@ -3576,7 +3576,7 @@ class MainWindow(QMainWindow):
             from .properties_ui import PropertiesDialog
             self.properties_dialog = PropertiesDialog(self, entry)
             self.properties_dialog.show()
-            fit_to_work_area(self.properties_dialog)
+            fit_dialog_to_work_area(self.properties_dialog)
 
     def help(self):
         from .help_ui import HelpDialog
@@ -3585,7 +3585,7 @@ class MainWindow(QMainWindow):
             dialog = self.help_dialog = HelpDialog(self)
         dialog.retranslate()
         dialog.show()
-        fit_to_work_area(dialog)
+        fit_dialog_to_work_area(dialog)
         dialog.raise_()
         dialog.activateWindow()
 
@@ -3761,7 +3761,7 @@ class MainWindow(QMainWindow):
                                    self.online_dialog.isVisible() and self.online_dialog.state):
             self.online_dialog.set_icloud_setup(icloud_setup)
         self.online_dialog.show()
-        fit_to_work_area(self.online_dialog)
+        fit_dialog_to_work_area(self.online_dialog)
         self.online_dialog.raise_()
 
     def show_online_connected(self, profile):
@@ -3965,7 +3965,7 @@ class MainWindow(QMainWindow):
         from .tools_ui import ToolsDialog
         self.tools_dialog = ToolsDialog(self, mode)
         self.tools_dialog.show()
-        fit_to_work_area(self.tools_dialog)
+        fit_dialog_to_work_area(self.tools_dialog)
 
     def location_settings(self):
         if self.closing:
@@ -3978,7 +3978,7 @@ class MainWindow(QMainWindow):
         from .location_settings import LocationSettingsDialog
         self.location_settings_dialog = LocationSettingsDialog(self, getattr(self, 'known_locations', []))
         self.location_settings_dialog.show()
-        fit_to_work_area(self.location_settings_dialog)
+        fit_dialog_to_work_area(self.location_settings_dialog)
         self.location_settings_dialog.raise_()
         self.location_settings_dialog.activateWindow()
 
@@ -3996,7 +3996,7 @@ class MainWindow(QMainWindow):
             self.connections_dialog = ConnectionsDialog(self)
         self.connections_dialog.timer.start(5000)
         self.connections_dialog.show()
-        fit_to_work_area(self.connections_dialog)
+        fit_dialog_to_work_area(self.connections_dialog)
         self.connections_dialog.raise_()
         self.connections_dialog.refresh()
 

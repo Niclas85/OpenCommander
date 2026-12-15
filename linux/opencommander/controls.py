@@ -1,4 +1,6 @@
-from PySide6.QtCore import Signal, QSize, Qt
+import os
+
+from PySide6.QtCore import QObject, Signal, QSize, Qt, QTimer
 from PySide6.QtGui import QPainter, QColor
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLabel, QCheckBox, QScrollArea
 
@@ -15,6 +17,51 @@ def fit_to_work_area(widget):
     frame = widget.frameGeometry()
     widget.move(max(area.left(), min(frame.left(), area.right() + 1 - frame.width())),
                 max(area.top(), min(frame.top(), area.bottom() + 1 - frame.height())))
+
+
+class _DialogWorkArea(QObject):
+    def __init__(self, dialog):
+        super().__init__(dialog)
+        self.dialog = dialog
+        self.handle = None
+        self.screen_connection = None
+        self.area_connection = None
+
+    def watch_window(self):
+        handle = self.dialog.windowHandle()
+        if handle is self.handle:
+            return
+        if self.screen_connection is not None:
+            QObject.disconnect(self.screen_connection)
+            self.screen_connection = None
+        self.handle = handle
+        if handle is not None:
+            self.screen_connection = handle.screenChanged.connect(self.watch_screen)
+        self.watch_screen(handle.screen() if handle is not None else None)
+
+    def watch_screen(self, screen):
+        if self.area_connection is not None:
+            QObject.disconnect(self.area_connection)
+            self.area_connection = None
+        if screen is not None:
+            self.area_connection = screen.availableGeometryChanged.connect(self.area_changed)
+            self.area_changed()
+
+    def area_changed(self):
+        QTimer.singleShot(0, self, self.fit_visible_dialog)
+
+    def fit_visible_dialog(self):
+        if self.dialog.isVisible() and not self.dialog.isMinimized():
+            fit_to_work_area(self.dialog)
+
+
+def fit_dialog_to_work_area(dialog):
+    if os.name == 'nt':
+        watch = getattr(dialog, '_work_area_watch', None)
+        if watch is None:
+            watch = dialog._work_area_watch = _DialogWorkArea(dialog)
+        watch.watch_window()
+    fit_to_work_area(dialog)
 
 
 def scrollable_dialog_layout(dialog):

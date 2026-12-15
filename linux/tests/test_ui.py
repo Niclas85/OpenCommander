@@ -2101,6 +2101,43 @@ def test_windows_main_window_refits_when_work_area_shrinks(tmp_path, app, monkey
         wait(app, lambda: not window.isVisible() and not window.tasks)
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows auxiliary dialog frame and work area')
+@pytest.mark.parametrize(('opener', 'options', 'dialog_name'), [
+    ('show_tools', {'mode': 'search'}, 'tools_dialog'),
+    ('online_locations', {'icloud_setup': True}, 'online_dialog'),
+    ('connections', {}, 'connections_dialog'),
+    ('location_settings', {}, 'location_settings_dialog'),
+    ('help', {}, 'help_dialog'),
+])
+def test_windows_open_dialog_refits_when_work_area_shrinks(window, app, monkeypatch, opener, options, dialog_name):
+    from PySide6.QtCore import QRect
+    from PySide6.QtGui import QScreen
+    from shiboken6 import isValid
+    from opencommander import integrations
+
+    if app.platformName() != 'windows':
+        pytest.skip('Requires Qt with native Windows window frames')
+
+    large_area = QRect(0, 0, 1600, 950)
+    smaller_area = QRect(0, 0, 910, 480)  # 1366 × 768 with a taskbar at 150% scale.
+    monkeypatch.setattr(QScreen, 'availableGeometry', lambda _: large_area)
+    monkeypatch.setattr(integrations, 'invoke', lambda *args, **kwargs: [])
+    getattr(window, opener)(**options)
+    dialog = getattr(window, dialog_name)
+    try:
+        app.processEvents()
+        dialog.move(500, 290)
+        app.processEvents()
+        assert dialog.isVisible() and not smaller_area.contains(dialog.frameGeometry())
+        monkeypatch.setattr(QScreen, 'availableGeometry', lambda _: smaller_area)
+        dialog.screen().availableGeometryChanged.emit(smaller_area)
+        wait(app, lambda: smaller_area.contains(dialog.frameGeometry()), timeout=3)
+    finally:
+        wait(app, lambda: not getattr(dialog, 'pending', False))
+        dialog.close()
+        wait(app, lambda: not isValid(dialog) or not dialog.isVisible())
+
+
 @pytest.mark.parametrize('size_error', [False, True])
 def test_directory_size_survives_late_properties_result(window, app, monkeypatch, size_error):
     from threading import Event
