@@ -1,0 +1,95 @@
+{
+  "windows_package_build": "v89 x64",
+  "product_commit": "b3b40726ff8698584d70ff2c676d45aef89e5d94",
+  "package_archive_sha256": "c95d15b82d11c517039415885fd47285a6a7b24f5bc7477d20709ea34b5befb9",
+  "source_commit": "792905e9355ebe1dcd0b23f3d9312f7baea6e320",
+  "source_archive_sha256": "1804f74587d608eae84b712c69b94a8a01e68b9d6eb619c935861cad87ca94ad",
+  "source_archive": "build/qa-v89-compact-toolbar/windows-full-20261215-233755/source.zip",
+  "source_archive_contents": [
+    "linux/",
+    "windows/",
+    "release/linux/"
+  ],
+  "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+  "previous_rclone_sha256": "033eee51c9ad47c2de2624b6674d355274bcd6cf0027a5f85db4437ba24ae81c",
+  "local_ffmpeg_fixture_sha256": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3",
+  "full_run_stdout_sha256": "ef9fdbe53335a1e66346b0409383deedbdd8960d9f9fd37d4550ca973441945e",
+  "full_run_stderr_bytes": 0,
+  "complete_offscreen": {
+    "junit": "build/qa-v89-compact-toolbar/windows-full-20261215-233755/windows-full.xml",
+    "junit_sha256": "d348e16268cf2dd6fa25b29451eb371f3014e9653214edb8a20f606a3f10b286",
+    "cases": 1349,
+    "results": {
+      "passed": 1335,
+      "skipped": 14
+    },
+    "seconds": 1162.617
+  },
+  "native_window_frames": {
+    "junit": "build/qa-v89-compact-toolbar/3ad3cb54e3/native-window-frames.xml",
+    "junit_sha256": "33fc28319e425b73d3db4b7e412ae1cd9ee660ff43ac3b4e10beaea5909c4204",
+    "cases": 6,
+    "results": {
+      "passed": 6
+    },
+    "seconds": 15.35
+  },
+  "winfsp_rclone_upgrade": {
+    "junit": "build/qa-v89-compact-toolbar/windows-full-20261215-233755/vfs-follow-up/windows-vfs.xml",
+    "junit_sha256": "27fc1289966d8c9091161f8382848ac65391effdcb0d9da0bbbba1e3c9ad7201",
+    "cases": 1,
+    "results": {
+      "passed": 1
+    },
+    "seconds": 6.757
+  },
+  "distinct_automated_cases": 1349,
+  "combined_results": {
+    "passed": 1342,
+    "skipped": 7,
+    "failed": 0,
+    "errors": 0
+  },
+  "remaining_skipped": [
+    {
+      "test": "windows.tests.test_shared_online.test_gvfs_provider_detection_limits_rename_to_same_share",
+      "reason": "Linux GVFS mountinfo fixture"
+    },
+    {
+      "test": "windows.tests.test_shared_operations.test_symlinks_are_preserved_not_traversed",
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "test": "windows.tests.test_shared_operations.test_dangling_symlink_is_a_conflict",
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "test": "windows.tests.test_shared_operations.test_transfer_reports_nested_file_and_byte_totals",
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "test": "windows.tests.test_shared_resume.test_completed_files_in_folder_are_verified_not_recopied",
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "test": "windows.tests.test_shared_resume.test_legacy_unknown_original_or_symlink_requires_inspection[symlink]",
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "test": "windows.tests.test_shared_server_connections.test_keyring_payload_not_in_command",
+      "reason": "Linux Secret Service subprocess; Windows uses Credential Manager"
+    }
+  ],
+  "native_acceptance": {
+    "base_cases": 158,
+    "passed": 129,
+    "partial": 29
+  },
+  "historical_regressions": {
+    "cases": 300,
+    "passed_or_equivalent": 214,
+    "partial": 64,
+    "blocked": 20,
+    "not_applicable": 2
+  }
+}
