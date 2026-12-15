@@ -6369,7 +6369,12 @@ def test_google_initial_listing_retries_project_quota_once(window, app, monkeypa
     assert len(commands) == 1
 
 
-def test_google_shared_client_question_preselects_browser_sign_in(window):
+@pytest.mark.parametrize('publisher_available', [False, True])
+def test_google_shared_client_question_preselects_browser_sign_in(window, monkeypatch, publisher_available):
+    from opencommander import public_oauth
+
+    client = {'client_id': 'fixture.apps.googleusercontent.com', 'client_secret': 'fixture'} if publisher_available else None
+    monkeypatch.setattr(public_oauth, 'bundled_client', lambda: client)
     window.online_locations()
     dialog = window.online_dialog
     dialog.provider.setCurrentIndex(dialog.provider.findData('drive'))
@@ -6378,7 +6383,7 @@ def test_google_shared_client_question_preselects_browser_sign_in(window):
     dialog.question({'State': 'shared', 'Option': {'Name': 'config_shared_client_id', 'DefaultStr': 'false'}})
     assert dialog.answer.currentData() == 'true'
     assert dialog.answer.findData('false') >= 0
-    assert dialog.google_client_id.isHidden()
+    assert dialog.google_client_id.isHidden() == publisher_available
 
 
 def test_publisher_google_client_removes_console_setup_from_user_flow(window,app,monkeypatch):
