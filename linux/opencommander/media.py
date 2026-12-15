@@ -324,20 +324,19 @@ class ThumbnailCache:
             if entry.thumbnail_version[:1] == ('icloud-etag',):
                 return icloud_thumbnail(self.main, entry, cancel)
             return online_image(entry, QSize(96, 64), cancel,
-                                lambda count, total: task.signals.progress.emit(
+                                lambda count, total: signals.progress.emit(
                                     min(99, count * 100 // total) if total else 0, entry.name))
 
         task = Task(load)
+        signals = task.signals
         if remote:
-            task.signals.progress.connect(lambda percent, name: pane.thumbnail_status.setText(
+            signals.progress.connect(lambda percent, name: pane.thumbnail_status.setText(
                 f'Vorschaubilder laden / Loading thumbnails: {percent}% · {name}') if not cancel.is_set() else None, Qt.QueuedConnection)
-        self.main.tasks.add(task)
         def done(image, error):
             self.pending.discard(key)
             self.remote_jobs.pop(key, None)
             if remote and not any(owner is pane for owner, _, _ in self.remote_jobs.values()):
                 pane.thumbnail_status.clear()
-            self.main.tasks.discard(task)
             if not cancel.is_set():
                 if (isinstance(error, OnlineSourceChanged) and generation == pane.generation
                         and entry.path not in pane.thumbnail_relist_attempted):
@@ -353,8 +352,8 @@ class ThumbnailCache:
             # A changed directory/sort must not attach the image to the old row.
             for visible_pane in self.main.panes:
                 visible_pane.table.viewport().update()
-        task.signals.result.connect(done, Qt.QueuedConnection)
-        (self.remote_pool if remote else self.pool).start(task)
+        signals.result.connect(done, Qt.QueuedConnection)
+        self.main.start_background(task, pool=self.remote_pool if remote else self.pool)
         return None
 
     def cancel_remote(self, pane=None, *, keep=()):

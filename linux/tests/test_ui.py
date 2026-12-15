@@ -1091,6 +1091,49 @@ def test_media_navigation_thumbnails_and_toggle(window, app):
     viewer.close()
 
 
+@pytest.mark.parametrize('remote', (False, True))
+def test_thumbnail_releases_completed_worker(window_without_integration_scan, app, monkeypatch, remote):
+    from weakref import ref
+    from PySide6.QtCore import QSize
+    from PySide6.QtGui import QColor, QImage
+    from opencommander import media, ui
+    from opencommander.filesystem import Entry
+
+    window = window_without_integration_scan
+    pane = window.panes[0]
+    path = pane.directory / 'Thumbnail.png'
+    original = QImage(96, 64, QImage.Format_RGB32)
+    original.fill(QColor('gold'))
+    assert original.save(str(path))
+    entry = Entry(path.name, path, False, size=path.stat().st_size)
+    calls = []
+    refs = []
+    make_task = ui.Task
+
+    def track_task(callback):
+        task = make_task(callback)
+        if callback.__module__ == media.__name__:
+            refs.extend((ref(task), ref(task.signals)))
+        return task
+
+    def read_remote(entry, size, cancel, report):
+        assert size == QSize(96, 64) and not cancel.is_set()
+        calls.append(entry.path)
+        report(1, 2)
+        return QImage(str(entry.path))
+
+    monkeypatch.setattr(ui, 'Task', track_task)
+    monkeypatch.setattr(media, 'online_image', read_remote)
+    pane.remote = remote
+    window.thumbnails.get(entry, pane.model, 0)
+    key = window.thumbnails.key(entry)
+    wait(app, lambda: key in window.thumbnails.cache)
+    assert window.thumbnails.cache[key] is not None
+    assert calls == ([path] if remote else [])
+    assert len(refs) == 2
+    wait(app, lambda: all(reference() is None for reference in refs), timeout=2)
+
+
 @pytest.mark.skipif(os.name != 'nt', reason='Native Windows file-version metadata')
 def test_windows_thumbnail_refreshes_when_only_file_version_changes(tmp_path, app, monkeypatch):
     from PySide6.QtCore import QSize
