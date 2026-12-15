@@ -182,7 +182,7 @@ _UNAUTHORIZED_STATUS = re.compile(
     r'|\b(?:http(?:\s+(?:error|status(?:\s+code)?))?|status(?:\s+code)?|googleapi:\s*error)'
     r'\s*:?\s*401(?=$|[\s:,])', re.MULTILINE)
 _SERVICE_UNAVAILABLE_STATUS = re.compile(
-    r'^(?:503(?=$|[\s:,])|servicenotavailable$)'
+    r'^503(?=$|[\s:,])|(?:^|:\s*)service(?:notavailable|unavailable)(?=\s*:|$)'
     r'|\bhttp(?:\s+(?:error|status(?:\s+code)?))?\s*:?\s*503(?=$|[\s:,])', re.MULTILINE)
 _PROXY_AUTH_STATUS = re.compile(r'\bproxy authentication required\b|\bproxyconnect tcp:\s*407\b')
 _TRANSPORT_EOF = re.compile(r'(?:^|:\s+)(?:unexpected\s+)?eof\s*$', re.MULTILINE)

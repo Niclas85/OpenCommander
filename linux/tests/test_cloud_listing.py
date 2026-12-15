@@ -491,6 +491,14 @@ def test_graph_service_unavailable_code_is_retryable_without_a_status():
     assert error.retryable and 'PRIVATE_FIXTURE' not in str(error)
 
 
+def test_graph_service_unavailable_rclone_diagnostic_offers_retry():
+    diagnostic = json.dumps({'level': 'error', 'msg': "error listing: couldn't list files: serviceUnavailable: PRIVATE_FIXTURE"})
+    error = cloud_listing.provider_error(diagnostic, provider_kind='onedrive')
+    assert error.retryable and not error.repair_login
+    assert 'Temporary cloud connection error' in str(error)
+    assert 'PRIVATE_FIXTURE' not in str(error)
+
+
 @pytest.mark.parametrize('diagnostic,retryable,expected', [
     ('proxyconnect tcp: EOF', True, 'Temporary cloud connection error'),
     ('Get "https://example.test/item": unexpected EOF', True, 'Temporary cloud connection error'),
