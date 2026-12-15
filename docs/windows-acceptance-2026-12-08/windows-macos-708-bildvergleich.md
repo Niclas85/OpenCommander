@@ -986,3 +986,8 @@ Die Mac-Referenz zeigt die markierte Dateizeile direkt in der Dateiliste. In der
 ## Benannter WebDAV-Mount in Windows v61
 
 Die Mac-Bildreferenz zeigt benannte Orte und kennzeichnet den aktiven Dateibereich. Windows v61 zeigt auch für einen externen WinFsp-Mount unter C: seinen Ordnernamen im linken Kopf und verwendet den Mount als Wurzel des Ordnerbaums. Der rechte, lokale Bereich behält die Windows-Laufwerkskennung. Die Aufnahmen zeigen denselben Testordner nach dem Öffnen per Eingabetaste. [Mac-Hauptfenster](../../build/macos-ui-ref-780b6e6/docs/macos-ui-reference/01-hauptfenster-hell-build542.png) · [v60 Englisch/Hell](../../build/qa-v55-native-queue/1d4f5432b1/mount-child.png) · [v61 Englisch/Hell](../../build/qa-v55-native-queue/1777de859a/mount-child.png) · [v61 Deutsch/Dunkel, Qt-Faktor 1,5](../../build/qa-v55-native-queue/af93e98035/mount-child.png) · [Prüfprotokoll](../evidence/windows-goal-local/windows-external-winfsp-pane-label-f3ff167.json)
+
+
+## Aufräumen während einer laufenden Übertragung in Windows v61
+
+Die Übertragungsliste zeigt beim Aufräumen zuerst vier Karten. Danach bleiben die laufende und die gespeicherte Karte mit ihren jeweiligen Aktionen sichtbar. Die Zieldateiliste behält die beiden bereits geschriebenen Kopien. [Vor dem Aufräumen](../../build/qa-v55-native-queue/342f0c3625/before-clear.png) · [Nach dem Aufräumen](../../build/qa-v55-native-queue/342f0c3625/after-clear.png) · [Prüfprotokoll](../evidence/windows-goal-local/reg-queue-01-clear-active-windows-v61-f3ff167.json)

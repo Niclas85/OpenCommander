@@ -1,0 +1,207 @@
+{
+  "case": "REG-QUEUE-01 / JOB-11",
+  "package": "Windows 0.3.25rc13 x64 v61 f3ff167",
+  "zip_sha256": "178ebbc0ba66d301a21ffa3988c386355baf5c7208c5a8b43cac330596dcfa8e",
+  "exe_sha256": "81a52cdb064646eb658376ba67853f4bec50c7628445b19e62758d19f49fabfc",
+  "transfer_ids": {
+    "QA completed 1.txt": "530de9ae9ee3420e9d9c7b6a2204b4cd",
+    "QA completed 2.txt": "c896a7c7f3254789aa85398b27e55577",
+    "QA active remote.bin": "0e1e1b13e5414170a8c9223f50b1aac4",
+    "QA paused.txt": "8769c9c2fce442b49e62fcb613074b1e"
+  },
+  "snapshots": [
+    {
+      "name": "before-clear.png",
+      "sha256": "3fdf1572096ccdfeef1bcf2ac9f8ed7abd8de3a4b2067bfd6b68d363a702c91c",
+      "width": 1400,
+      "height": 960,
+      "path_relative_to_repository": "build/qa-v55-native-queue/342f0c3625/before-clear.png"
+    },
+    {
+      "name": "after-clear.png",
+      "sha256": "3e937e9a92849d38abe374aaa8ad080e580f40462750aa05f762cd1f510bbd8d",
+      "width": 1400,
+      "height": 960,
+      "path_relative_to_repository": "build/qa-v55-native-queue/342f0c3625/after-clear.png"
+    }
+  ],
+  "expected_file_sha256": {
+    "QA active remote.bin": "0f7f28d326470441d9b9dbf46244643bba90486f0a1403c15340f4072229860e",
+    "QA completed 1.txt": "57a7b8d57d5b0c702fac0a1638f8b40a07a09ac534f18ce92a3fec06c921b3c5",
+    "QA completed 2.txt": "54169875d5ae50516fee96f9a8bcc6c3c784dfbed73e384e8dd25d3964c7f906",
+    "QA paused.txt": "1f992acc8884dfd3cb0702c240ebfd01443aa85aaac5a46f1de8d5b2fcbf14bb"
+  },
+  "control_sha256": "23367708d51e18b1b25719fb18e93b848945f42b5fcaf2dafe5aabc8fb9725b6",
+  "window_dpi": 96,
+  "before": [
+    {
+      "Name": "Parallel: 1/1",
+      "Type": "ControlType.Text",
+      "Value": null,
+      "Enabled": true,
+      "Left": 999.0,
+      "Top": 691.0,
+      "Width": 63.0,
+      "Height": 35.0,
+      "Text": null,
+      "Selected": null
+    },
+    {
+      "Name": "Remove all completed",
+      "Type": "ControlType.Button",
+      "Value": "",
+      "Enabled": true,
+      "Left": 1240.0,
+      "Top": 693.0,
+      "Width": 142.0,
+      "Height": 30.0,
+      "Text": null,
+      "Selected": null
+    },
+    {
+      "Name": "Resume",
+      "Type": "ControlType.Button",
+      "Value": "",
+      "Enabled": true,
+      "Left": 1236.0,
+      "Top": 777.0,
+      "Width": 65.0,
+      "Height": 30.0,
+      "Text": null,
+      "Selected": null
+    }
+  ],
+  "completed_cards_before": [
+    {
+      "Name": "Copy · QA completed 1.txt · Completed · 100% · 43 B / 43 B",
+      "Type": "ControlType.Custom",
+      "Value": "",
+      "Enabled": true,
+      "Left": 18.0,
+      "Top": 914.0,
+      "Width": 1354.0,
+      "Height": 45.0,
+      "Text": null,
+      "Selected": null
+    },
+    {
+      "Name": "Copy · QA completed 1.txt · Completed · 100% · 43 B / 43 B",
+      "Type": "ControlType.Text",
+      "Value": null,
+      "Enabled": true,
+      "Left": 28.0,
+      "Top": 919.0,
+      "Width": 1195.0,
+      "Height": 35.0,
+      "Text": null,
+      "Selected": null
+    },
+    {
+      "Name": "Copy · QA completed 2.txt · Completed · 100% · 43 B / 43 B",
+      "Type": "ControlType.Custom",
+      "Value": "",
+      "Enabled": true,
+      "Left": 18.0,
+      "Top": 866.0,
+      "Width": 1354.0,
+      "Height": 45.0,
+      "Text": null,
+      "Selected": null
+    },
+    {
+      "Name": "Copy · QA completed 2.txt · Completed · 100% · 43 B / 43 B",
+      "Type": "ControlType.Text",
+      "Value": null,
+      "Enabled": true,
+      "Left": 28.0,
+      "Top": 871.0,
+      "Width": 1195.0,
+      "Height": 35.0,
+      "Text": null,
+      "Selected": null
+    }
+  ],
+  "clear": {
+    "Name": "Remove all completed",
+    "Action": "invoke"
+  },
+  "active_and_paused_retained": true,
+  "resume": {
+    "Name": "Resume",
+    "Action": "invoke"
+  },
+  "visible_target_after_resume": [
+    {
+      "Name": "QA active remote.bin",
+      "Type": "ControlType.DataItem",
+      "Value": "",
+      "Enabled": true,
+      "Left": 901.0,
+      "Top": 387.0,
+      "Width": 202.0,
+      "Height": 52.0,
+      "Text": null,
+      "Selected": false
+    },
+    {
+      "Name": "QA paused.txt",
+      "Type": "ControlType.DataItem",
+      "Value": "",
+      "Enabled": true,
+      "Left": 901.0,
+      "Top": 595.0,
+      "Width": 202.0,
+      "Height": 52.0,
+      "Text": null,
+      "Selected": false
+    },
+    {
+      "Name": "QA active remote.bin",
+      "Type": "ControlType.DataItem",
+      "Value": "",
+      "Enabled": true,
+      "Left": 219.0,
+      "Top": 387.0,
+      "Width": 203.0,
+      "Height": 52.0,
+      "Text": null,
+      "Selected": false
+    }
+  ],
+  "copy_receipts": 4,
+  "undo_after_restart": [
+    {
+      "expected_removed": "QA paused.txt",
+      "control": {
+        "Name": "Undo",
+        "Action": "invoke"
+      }
+    },
+    {
+      "expected_removed": "QA active remote.bin",
+      "control": {
+        "Name": "Undo",
+        "Action": "invoke"
+      }
+    },
+    {
+      "expected_removed": "QA completed 2.txt",
+      "control": {
+        "Name": "Undo",
+        "Action": "invoke"
+      }
+    }
+  ],
+  "final_target_sha256": {
+    "QA completed 1.txt": "57a7b8d57d5b0c702fac0a1638f8b40a07a09ac534f18ce92a3fec06c921b3c5",
+    "QA control.txt": "23367708d51e18b1b25719fb18e93b848945f42b5fcaf2dafe5aabc8fb9725b6"
+  },
+  "all_sources_unchanged": true,
+  "result": "passed",
+  "owned_test_window_closed": true,
+  "mount_process_closed": true,
+  "expected": "Abgeschlossene Karten verschwinden. Der laufende und der pausierte Auftrag sowie die Historie bleiben erhalten. Eine Kopie mit entfernter Karte bleibt nach Neustart rückgängig zu machen.",
+  "actual": "Zwei abgeschlossene Karten entfernt. Der laufende Auftrag blieb bei 1/1 aktiv und der pausierte Auftrag gespeichert. Beide Aufträge endeten mit ihren vorhandenen IDs und den erwarteten Bytes. Die sichtbare NTFS-Dateiliste aktualisierte sich automatisch. In einem neuen Prozess liessen sich die Kopien des zuvor pausierten und des zuvor laufenden Auftrags sowie die jüngere Kopie mit entfernter Karte rückgängig machen. Die übrige Kopie, die Quellen und die Zieldatei zur Kontrolle blieben erhalten.",
+  "setup": "Unveränderte entpackte EXE. Privates Windows-Testprofil und separater Win32-Desktop. Der Lauf bereitete vier Aufträge im Testprofil vor. Die EXE führte die Kopien aus. Ein lokaler WebDAV-Testserver hielt den Lesezugriff auf die synthetische 256-KiB-Datei bis nach der UI-Aktion offen. Die anderen drei Kopien nutzten lokales NTFS. Bedienung über native Windows UI Automation. Englisch/Dunkel bei 96 DPI.",
+  "retest_notes": "Im ersten Lauf erwartete der Prüftreiber eine Zusammenfassung, die bei aktiven Karten nicht angezeigt wird. Im zweiten Lauf meldete UI Automation beim erneuten Start vorübergehend einen Fehler. Der vollständige Lauf nutzte sichtbare Karten, Auftrags-IDs, SHA-256 und Wiederholungen beim vorübergehenden UI-Automation-Fehler."
+}
