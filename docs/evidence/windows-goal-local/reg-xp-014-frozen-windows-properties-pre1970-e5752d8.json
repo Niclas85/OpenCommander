@@ -1,0 +1,35 @@
+{
+  "regression": "REG-XP-014",
+  "linked_cases": [
+    "DEVICE-04",
+    "DEVICE-06"
+  ],
+  "package": "OpenCommander Windows 0.3.25rc13 x64 v26",
+  "product_commit": "e5752d8",
+  "exe_sha256": "6e3faaf21dd506644d14bf45c26b7f1bcafb94ea6a360b7c6619ee22b181591b",
+  "frozen_helper_sha256": "f4d564575c2fd40a9344f5f8ce556dcb2a523af93a3e1bd44b3c30d728d3e6b5",
+  "method": "Direct invocation of the unmodified packaged windows_bridge properties action. One regular synthetic file in an isolated native NTFS fixture; before and after comparison with Win32 GetFileTime. No GUI, shares, linked paths or user profiles used.",
+  "filesystem": "NTFS",
+  "filesystem_driver": "Microsoft Ntfs, running",
+  "expected_unix_100ns_ticks": {
+    "created": -864001234567,
+    "modified": 3155328007654321
+  },
+  "native_before_and_after_unix_100ns_ticks": {
+    "created": -864001234567,
+    "modified": 3155328007654321
+  },
+  "packaged_properties_seconds": {
+    "created": "-86400.1234567",
+    "modified": "315532800.7654321"
+  },
+  "packaged_properties_difference_100ns_ticks": {
+    "created": "0E-7",
+    "modified": "0E-7"
+  },
+  "payload_bytes": 40,
+  "payload_sha256": "c5f84b0cfdecd5809d56a172f3bee96930765ddc21c7a5cae10fa9e90ae21abd",
+  "test_outcome": "passed",
+  "readonly_image_remount_performed": false,
+  "remaining": "Own NTFS test image mounted writable and then remounted read-only with the exact tested Windows driver; display-level verification if required by the acceptance run."
+}
