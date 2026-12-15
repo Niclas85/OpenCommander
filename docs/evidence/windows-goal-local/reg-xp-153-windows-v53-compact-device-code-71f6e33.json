@@ -1,0 +1,137 @@
+{
+  "case": "REG-XP-153",
+  "issue": "WIN-20261215-17",
+  "builds": {
+    "baseline": "v52 / 3ea240c",
+    "fixed": "v53 / 71f6e33",
+    "version": "Windows 0.3.25rc13 x64"
+  },
+  "zip_sha256": "f94a904f0f4e898bc4e332a499b916b697b95fa9264db8fce2f7515e83cae20a",
+  "exe_sha256": "49307da23466a8b67b23146677160a632c112f04480ac47b81cf0261295a543e",
+  "verified_zip_files": 749,
+  "expected": "Der direkte OneDrive-Einstieg hält Hinweis, Client-ID (wenn benötigt) und primäre Aktion sichtbar und setzt den Tastaturfokus ins Client-ID-Feld.",
+  "actual": "Im Vorlauf war bei 690 × 460 nur die primäre Aktion vollständig sichtbar. Im Nachtest waren Hinweis, Client-ID und primäre Aktion vollständig sichtbar. Das Client-ID-Feld hatte Tastaturfokus.",
+  "scope": "Windows Qt Offscreen mit geprüften App-Modulen aus beiden EXE-Paketen. Private Testprofile, Deutsch/Dunkel und Englisch/Hell bei 100 und 150 Prozent Qt-Skalierung. Zusätzlich separater Selbsttest der unveränderten entpackten EXE.",
+  "ui_checks": {
+    "baseline-1": {
+      "de": {
+        "device_hint": false,
+        "client_id": false,
+        "button": true,
+        "form_size": [
+          690,
+          460
+        ]
+      },
+      "en": {
+        "device_hint": false,
+        "client_id": false,
+        "button": true,
+        "form_size": [
+          690,
+          460
+        ]
+      }
+    },
+    "baseline-1.5": {
+      "de": {
+        "device_hint": false,
+        "client_id": false,
+        "button": true,
+        "form_size": [
+          690,
+          460
+        ],
+        "image": "windows-oneDrive-device-baseline-de-150-71f6e33.png",
+        "image_sha256": "25698d3559d6fd46c83fccfabd0048cc1e0abd47bfe4cd076928fff53e41d0a6"
+      },
+      "en": {
+        "device_hint": false,
+        "client_id": false,
+        "button": true,
+        "form_size": [
+          690,
+          460
+        ]
+      }
+    },
+    "fixed-1": {
+      "de": {
+        "device_hint": true,
+        "client_id": true,
+        "client_focused": true,
+        "button": true,
+        "form_size": [
+          690,
+          460
+        ],
+        "image": "windows-oneDrive-device-fixed-de-100-71f6e33.png",
+        "image_sha256": "f1a6a3a17067f20824ff1d14eed061e92f6814c912c3d10931bfae9dde54cf24"
+      },
+      "en": {
+        "device_hint": true,
+        "client_id": true,
+        "client_focused": true,
+        "button": true,
+        "form_size": [
+          690,
+          460
+        ],
+        "image": "windows-oneDrive-device-fixed-en-100-71f6e33.png",
+        "image_sha256": "ed8aaf2ee1462b87c7340f6666a342525d93ba1f8ed4c6a4b5ffbfaf7493f77d"
+      }
+    },
+    "fixed-1.5": {
+      "de": {
+        "device_hint": true,
+        "client_id": true,
+        "client_focused": true,
+        "button": true,
+        "form_size": [
+          690,
+          460
+        ],
+        "image": "windows-oneDrive-device-fixed-de-150-71f6e33.png",
+        "image_sha256": "73c3f55a39ca30784a7b3ea21cd6d52ab38b6c58b0d44fdd64897b8117b823eb"
+      },
+      "en": {
+        "device_hint": true,
+        "client_id": true,
+        "client_focused": true,
+        "button": true,
+        "form_size": [
+          690,
+          460
+        ],
+        "image": "windows-oneDrive-device-fixed-en-150-71f6e33.png",
+        "image_sha256": "1b27082904cf52b5487afb1f4f09181ba3e5296d585f6781f9e3023a672bfadb"
+      }
+    }
+  },
+  "focused_windows_tests_passed": 61,
+  "unmodified_exe_smoke": {
+    "elapsed_seconds": 6.297,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "auth_paths": {
+    "de": {
+      "test_device_response_visible": true,
+      "bundled_rclone_first_question": "config_is_local",
+      "both_cancel_without_new_profile": true,
+      "windows_closed": true
+    },
+    "en": {
+      "test_device_response_visible": true,
+      "bundled_rclone_first_question": "config_is_local",
+      "both_cancel_without_new_profile": true,
+      "windows_closed": true
+    }
+  },
+  "remaining": "Live-Microsoft-Zustimmung und anschliessende Dateiübersicht mit eigener geeigneter Registrierung und separatem Testkonto."
+}
