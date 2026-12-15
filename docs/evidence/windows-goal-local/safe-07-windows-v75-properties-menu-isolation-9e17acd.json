@@ -1,0 +1,314 @@
+{
+  "case": "SAFE-07",
+  "build": "Windows 0.3.25rc13 x64 v75 / 9e17acd",
+  "status": "Partially verified",
+  "setup": "Independent clean private profiles, a synthetic NTFS archive per run, same unmodified native Windows package. Both runs used right-click without injecting Ctrl+I or attaching input queues.",
+  "properties_handle_deltas": {
+    "50": 55,
+    "idle_5s": 34,
+    "idle_15s": 38,
+    "idle_35s": 29,
+    "idle_55s": 33
+  },
+  "menu_only_handle_deltas": {
+    "50": 22,
+    "idle_5s": 27,
+    "idle_15s": 9,
+    "idle_35s": 3,
+    "idle_55s": 5
+  },
+  "properties_run": {
+    "case": "SAFE-07",
+    "build": "Windows 0.3.25rc13 x64 v75 / 9e17acd",
+    "mode": "properties",
+    "package_sha256": "7f170150fc7fa29ea49a432ccfa6d2481d497b66dcdc76e39921f9618aa99230",
+    "exe_sha256": "94cc58948e186fb1861c1dfa56b186bff28e02da00938cd153e349a405142410",
+    "fixture_sha256": "00e8d2d9d37de42042a395fc68709a84c9363119df5b332be20b8bab1fa77316",
+    "samples": [
+      {
+        "cycle": 0,
+        "working_set": 152313856,
+        "private_bytes": 79822848,
+        "handles": 1742,
+        "threads": 32
+      },
+      {
+        "cycle": 5,
+        "working_set": 153497600,
+        "private_bytes": 81801216,
+        "handles": 1750,
+        "threads": 32
+      },
+      {
+        "cycle": 10,
+        "working_set": 154320896,
+        "private_bytes": 82579456,
+        "handles": 1755,
+        "threads": 32
+      },
+      {
+        "cycle": 15,
+        "working_set": 155672576,
+        "private_bytes": 83984384,
+        "handles": 1762,
+        "threads": 32
+      },
+      {
+        "cycle": 20,
+        "working_set": 156553216,
+        "private_bytes": 84766720,
+        "handles": 1767,
+        "threads": 32
+      },
+      {
+        "cycle": 25,
+        "working_set": 157425664,
+        "private_bytes": 85684224,
+        "handles": 1772,
+        "threads": 32
+      },
+      {
+        "cycle": 30,
+        "working_set": 158478336,
+        "private_bytes": 86601728,
+        "handles": 1777,
+        "threads": 32
+      },
+      {
+        "cycle": 35,
+        "working_set": 159633408,
+        "private_bytes": 87793664,
+        "handles": 1782,
+        "threads": 32
+      },
+      {
+        "cycle": 40,
+        "working_set": 160505856,
+        "private_bytes": 88711168,
+        "handles": 1787,
+        "threads": 32
+      },
+      {
+        "cycle": 45,
+        "working_set": 161943552,
+        "private_bytes": 89976832,
+        "handles": 1792,
+        "threads": 32
+      },
+      {
+        "cycle": 50,
+        "working_set": 162922496,
+        "private_bytes": 90894336,
+        "handles": 1797,
+        "threads": 32
+      },
+      {
+        "cycle": "idle_5s",
+        "working_set": 162848768,
+        "private_bytes": 90705920,
+        "handles": 1776,
+        "threads": 27
+      },
+      {
+        "cycle": "idle_15s",
+        "working_set": 163270656,
+        "private_bytes": 90910720,
+        "handles": 1780,
+        "threads": 27
+      },
+      {
+        "cycle": "idle_35s",
+        "working_set": 163897344,
+        "private_bytes": 90939392,
+        "handles": 1771,
+        "threads": 24
+      },
+      {
+        "cycle": "idle_55s",
+        "working_set": 164511744,
+        "private_bytes": 92127232,
+        "handles": 1775,
+        "threads": 24
+      }
+    ],
+    "completed_cycles": 50,
+    "dpi": 96,
+    "menu_action": "Properties",
+    "screenshot": {
+      "name": "build/qa-v75-safe07-native/6289c83686/properties-dialog.png",
+      "sha256": "f9712818fd962710de3c756f08aad890b7eccbbd4b11bbe8b5476600acb59938",
+      "width": 696,
+      "height": 759
+    },
+    "cycles_seconds": 18.953,
+    "status": "completed",
+    "exit_code": 0,
+    "visible_properties": {
+      "name": "QA Member.txt",
+      "type": "ZIP file",
+      "size_bytes": 53
+    }
+  },
+  "menu_only_control": {
+    "case": "SAFE-07",
+    "build": "Windows 0.3.25rc13 x64 v75 / 9e17acd",
+    "mode": "menu",
+    "package_sha256": "7f170150fc7fa29ea49a432ccfa6d2481d497b66dcdc76e39921f9618aa99230",
+    "exe_sha256": "94cc58948e186fb1861c1dfa56b186bff28e02da00938cd153e349a405142410",
+    "fixture_sha256": "2a654ed791aaabfe13ab16efabb9904115aab14498ca8ae5f66b16df0bd106bd",
+    "samples": [
+      {
+        "cycle": 0,
+        "working_set": 158748672,
+        "private_bytes": 80171008,
+        "handles": 1832,
+        "threads": 35
+      },
+      {
+        "cycle": 5,
+        "working_set": 160460800,
+        "private_bytes": 82657280,
+        "handles": 1846,
+        "threads": 35
+      },
+      {
+        "cycle": 10,
+        "working_set": 161419264,
+        "private_bytes": 83550208,
+        "handles": 1846,
+        "threads": 35
+      },
+      {
+        "cycle": 15,
+        "working_set": 162377728,
+        "private_bytes": 84455424,
+        "handles": 1846,
+        "threads": 35
+      },
+      {
+        "cycle": 20,
+        "working_set": 163594240,
+        "private_bytes": 85618688,
+        "handles": 1842,
+        "threads": 35
+      },
+      {
+        "cycle": 25,
+        "working_set": 164581376,
+        "private_bytes": 86560768,
+        "handles": 1842,
+        "threads": 35
+      },
+      {
+        "cycle": 30,
+        "working_set": 165498880,
+        "private_bytes": 87465984,
+        "handles": 1842,
+        "threads": 35
+      },
+      {
+        "cycle": 35,
+        "working_set": 166739968,
+        "private_bytes": 88666112,
+        "handles": 1842,
+        "threads": 35
+      },
+      {
+        "cycle": 40,
+        "working_set": 167985152,
+        "private_bytes": 89944064,
+        "handles": 1843,
+        "threads": 35
+      },
+      {
+        "cycle": 45,
+        "working_set": 169054208,
+        "private_bytes": 90935296,
+        "handles": 1854,
+        "threads": 35
+      },
+      {
+        "cycle": 50,
+        "working_set": 169996288,
+        "private_bytes": 91811840,
+        "handles": 1854,
+        "threads": 35
+      },
+      {
+        "cycle": "idle_5s",
+        "working_set": 168251392,
+        "private_bytes": 92057600,
+        "handles": 1859,
+        "threads": 35
+      },
+      {
+        "cycle": "idle_15s",
+        "working_set": 168316928,
+        "private_bytes": 91947008,
+        "handles": 1841,
+        "threads": 31
+      },
+      {
+        "cycle": "idle_35s",
+        "working_set": 169099264,
+        "private_bytes": 92205056,
+        "handles": 1835,
+        "threads": 30
+      },
+      {
+        "cycle": "idle_55s",
+        "working_set": 169582592,
+        "private_bytes": 92151808,
+        "handles": 1837,
+        "threads": 28
+      }
+    ],
+    "completed_cycles": 50,
+    "dpi": 96,
+    "menu_action": "Properties",
+    "cycles_seconds": 13.125,
+    "status": "completed",
+    "exit_code": 0
+  },
+  "source_menu_lifetime_probe": {
+    "scope": "Actual source method and in-memory candidate invoked with an owned synthetic archive entry in Windows Qt offscreen. Counts are child menus after normal popup closure and all deferred deletes.",
+    "original": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "candidate": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "candidate_change": "Schedule each temporary menu for deletion once exec returns; no working-tree or shipped-code change in this probe."
+  },
+  "limits": "Properties via the menu reproduced the handle increase. The menu-only process settled near its baseline while the Qt source probe found retained menu objects. Neither observation identifies the underlying Windows handle types. The in-memory disposal candidate has no packaged verification."
+}

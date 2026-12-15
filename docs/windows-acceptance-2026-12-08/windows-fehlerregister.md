@@ -353,3 +353,11 @@ In v74 war die horizontale Werkzeugleisten-Scrollspur bei 150 Prozent Qt-Skalier
 ### WIN-20261215-27 · Auffälliger Handle-Anstieg bei wiederholten Dialogzyklen
 
 Windows v75 aus `9e17acd`. Beide Paketläufe absolvierten jeweils 50 Zyklen mit 150 Dialogen. Jede temporäre JPEG-Kopie stimmte per SHA-256 und wurde beim Schliessen der Vorschau entfernt. Beide App-Prozesse beendeten sich regulär. Nach fünf Sekunden stieg die Handle-Zahl gegenüber dem aufgewärmten Ausgangswert um 33 beziehungsweise 26. Im Diagnoselauf betrug die Änderung nach 35 Sekunden +14. Die Prüfschwelle lag bei einer Zunahme von weniger als 32. Die stärkste beobachtete Änderung lag im Messintervall für die Eigenschaften. Dieses Intervall enthält auch die Tastatursteuerung per Windows-Nachricht und die Hintergrundarbeit der App. Eine getrennte Gegenprobe steht aus. Der frühere D2-Fortsetzungsbeleg bleibt separat. [Messprotokoll](../evidence/windows-goal-local/safe-07-windows-v75-native-dialog-soak-9e17acd.json)
+
+#### Eingrenzung von WIN-20261215-27
+
+Windows v75 aus `9e17acd` wurde in zwei frischen Profilen geprüft. 50-mal Eigenschaften über das Kontextmenü öffnen und schliessen ergab +55 Windows-Handles unmittelbar danach, +34 nach fünf und +33 nach 55 Sekunden. In der Gegenprobe wurde das gleiche Menü 50-mal geöffnet und mit Escape geschlossen. Sie lag bei +22, +27 und +5. Die native Eigenschaften-Fensterkennung verschwand nach jedem Schliessen. Beide Prozesse endeten regulär. Die Messung nutzte keine Strg+I-Simulation. [Messprotokoll](../evidence/windows-goal-local/safe-07-windows-v75-properties-menu-isolation-9e17acd.json)
+
+### WIN-20261215-28 · Geschlossene Dateikontextmenüs bleiben als Qt-Objekte erhalten
+
+Die aktuelle Qt-Methode behielt nach 16 regulär geschlossenen Menüs ebenso viele Kindobjekte. Der im Speicher geprüfte Aufräumkandidat liess nach 16 Wiederholungen kein geschlossenes Menü zurück. Integration und Nachprüfung im Windows-Paket ausstehend. Dieser Befund belegt noch keine Zuordnung zum Handle-Anstieg in WIN-20261215-27. [Messprotokoll](../evidence/windows-goal-local/safe-07-windows-v75-properties-menu-isolation-9e17acd.json)
