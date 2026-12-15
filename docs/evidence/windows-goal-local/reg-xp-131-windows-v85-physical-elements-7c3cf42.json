@@ -1,0 +1,46 @@
+{
+  "case": "REG-XP-131",
+  "product_commit": "7c3cf42",
+  "build": "Windows v85 x64",
+  "exe_sha256": "983518ae8e2a8c3969d2826c2167752b68c642e02f1aa87cce580be26873a110",
+  "manifest_sha256": "1232b8cdc9b6b5d4947d7b25df07b7ce3d4ba8db4e1726455f66fc509ab232c4",
+  "fixture": "Synthetic files on internal NTFS and the physically connected WD Elements USB NTFS disk.",
+  "commands": "F6 in the packaged file pane and visible Undo. Separate Windows desktop, isolated settings.",
+  "runs": {
+    "both_undo_steps": {
+      "source_sha256": "51a17886cff9abcd97283130530cabe34b78f59159d59e6c907df357b4989659",
+      "control_sha256": "be3c756be1bb323b51a0c137bc3be51d6573e32006520589d2b787c74496a2a9",
+      "path_bytes": 6860,
+      "move_to_elements_id": "5915ac9df1fa4518b7534ddfe32f760e",
+      "move_from_elements_id": "2b6a5d1fb1ce452aa540326f62f39c5c",
+      "first_undo_exact_bytes": true,
+      "elements_file_id_preserved": true,
+      "second_undo_exact_original_name_and_bytes": true,
+      "distinct_processes": 4,
+      "control_unchanged": true,
+      "status": "passed",
+      "test_directory_removed": true,
+      "own_app_closed": true
+    },
+    "same_bytes_rejected": {
+      "source_sha256": "175f73754f602e9f90725715e82d3e5d95c27026cde0c10381d615e00b00fdba",
+      "control_sha256": "be3c756be1bb323b51a0c137bc3be51d6573e32006520589d2b787c74496a2a9",
+      "path_bytes": 6860,
+      "move_to_elements_id": "92be887153894f01a8be92f37907b852",
+      "move_from_elements_id": "9911401167454f1da4603d36f2e0f67c",
+      "first_undo_exact_bytes": true,
+      "elements_file_id_preserved": true,
+      "second_undo_refused": [
+        "Undo stopped. The destination changed or could not be verified.\nD:\\OpenCommander-QA-Elements-e575dc76150143f1acb56c67a8e50398\\QA-Grüße-日本語.txt"
+      ],
+      "distinct_processes": 4,
+      "control_unchanged": true,
+      "status": "passed",
+      "test_directory_removed": true,
+      "own_app_closed": true
+    }
+  },
+  "external_ntfs_serial_check": true,
+  "distinct_ntfs_volumes": true,
+  "package_zip_sha256": "5fb161a618aba35a046b6a505f7bd643c696b7aedfb81144cff92e29fe1882b5"
+}
