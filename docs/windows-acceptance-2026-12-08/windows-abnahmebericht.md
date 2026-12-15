@@ -26,6 +26,8 @@ Für OneDrive und Google Drive wurde die Begrenzung im eingefrorenen Windows-Pak
 
 MEDIA-09. Der unveränderte Windows-Helfer aus e5752d8 kopierte eine synthetische Datei genau am Testlimit von 65’536 Byte. Quelle und temporäre Kopie stimmten per SHA-256. Bei 65’537 Byte meldete er «too-large», ohne eine Zieldatei anzulegen oder Fortschrittsbytes auszugeben. Die Kontroll- und Quelldateien blieben unverändert. Die Live-Videogrenzen bei Dropbox und iCloud bleiben offen. [Beleg](../evidence/windows-goal-local/windows-cloud-scope-offline-audit-and-media-fetch-limit-e5752d8.json)
 
+REG-THUMB-03. Lokaler NTFS-Nachtest mit dem unveränderten Vorschauhelfer aus Windows e5752d8. Eine echte NTFS-Junction ersetzte die zuvor geprüfte reguläre PNG-Datei am selben Namen. Sowohl das erneute Lesen als auch das Bestätigen der alten Miniatur endeten mit einem allgemeinen Ladefehler. Der Helfer meldete keine gelesenen Bytes und legte keine temporäre Vorschau an. Eine danach eingesetzte reguläre blaue PNG-Datei wurde mit ihrer eigenen SHA-256-Prüfsumme akzeptiert. Das rote Original und die unabhängige Kontrolldatei blieben bytegleich. Der echte SMB-Dateisymlink mit sichtbarem Decoderlauf bleibt offen. [Testbeleg](../evidence/windows-goal-local/reg-thumb-03-native-ntfs-junction-thumbnail-e5752d8.json)
+
 ## Offene Grundfälle und fehlende Nachweise
 
 Die Windows-Grundliste enthält 158 Fälle. 129 sind bestanden und 29 teilbelegt. Kein Grundfall ist vollständig blockiert. Die 300 historischen Regressionseinträge und die 14 Build-708-Zusatzfälle haben eigene Auswertungen. Die Tabelle ordnet die 29 offenen Grundfälle jeweils einmal zu.

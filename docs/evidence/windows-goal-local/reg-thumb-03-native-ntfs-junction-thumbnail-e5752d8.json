@@ -1,0 +1,38 @@
+{
+  "regression": "REG-THUMB-03",
+  "linked_cases": [
+    "MEDIA-09",
+    "MEDIA-12"
+  ],
+  "product_commit": "e5752d8",
+  "package": "Windows 0.3.25rc13 x64 v26",
+  "exe_sha256": "6e3faaf21dd506644d14bf45c26b7f1bcafb94ea6a360b7c6619ee22b181591b",
+  "helper_sha256": "f4d564575c2fd40a9344f5f8ce556dcb2a523af93a3e1bd44b3c30d728d3e6b5",
+  "scope": "Unmodified frozen Windows media_fetch helper, thumbnail mode, local NTFS fixture. The prior file stamp simulates a queued request after listing. The final path was replaced by a genuine Windows junction. No GUI, provider sessions, external shares or foreground input.",
+  "fixture_png_bytes": 72,
+  "original_red_sha256": "9ba3d63896d81dc3a55b80c1165fefa4523888b67fcbd4a95cabd3d0ab7e66e2",
+  "junction_tag": "0xA0000003",
+  "replaced_source_fetch": {
+    "exit_code": 1,
+    "responses": [
+      {
+        "error": "Online-Medium konnte nicht geladen werden. Verbindung, Leserechte und Dateigröße prüfen. / Could not download online media."
+      }
+    ],
+    "elapsed_ms": 157
+  },
+  "old_thumbnail_verification": {
+    "exit_code": 1,
+    "responses": [
+      {
+        "error": "Online-Medium konnte nicht geladen werden. Verbindung, Leserechte und Dateigröße prüfen. / Could not download online media."
+      }
+    ],
+    "elapsed_ms": 140
+  },
+  "staging_created_for_junction": false,
+  "fresh_valid_blue_sha256": "1e89bf03df0a4797bff8374ce536bbb6215f230ac8464a8b1caed6a497d41f86",
+  "fresh_valid_read_exit": 0,
+  "original_and_control_unchanged": true,
+  "remaining": "True file symlink via a separate SMB test share and end-to-end decoder/UI witnessing for the reparse-point variant."
+}
