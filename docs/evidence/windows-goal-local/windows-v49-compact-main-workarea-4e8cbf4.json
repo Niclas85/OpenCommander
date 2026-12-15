@@ -1,0 +1,263 @@
+{
+  "case": "WIN-20261215-13",
+  "related_cases": [
+    "PROP-06",
+    "REG-XP-055"
+  ],
+  "status": "The main window, including docked history and expanded transfers, fit the simulated work area before and after reopening the profile.",
+  "correction_commits": [
+    "f0233e9",
+    "4e8cbf4"
+  ],
+  "package_sha256": "585f80f118dd2ade9d9901d146a5c67a7ae35c4ecd59536dde40b6d0cce2a961",
+  "verified_zip_files": 749,
+  "unmodified_exe_smoke": {
+    "elapsed_seconds": 3.421,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "focused_windows_tests": {
+    "passed": 30,
+    "report": "build/qa-compact-workarea-v49-final/focused.xml"
+  },
+  "baseline": {
+    "package": "v48",
+    "product_commit": "f989a7c",
+    "exe_sha256": "de1731fe21dc2c8337fb087d9254228b3268df391468021ec751d2cdd2943f3f",
+    "zip_sha256": "4bf29cb6bb3d035059e8827acebe7e293100fbcdc0b9e9631efd0efa0270d0d1",
+    "language": "de",
+    "qt_process_scale": "1.5",
+    "work_area_before": [
+      0,
+      0,
+      1440,
+      820
+    ],
+    "work_area_after": [
+      0,
+      0,
+      800,
+      480
+    ],
+    "scope": "Windows Qt offscreen, frozen package UI loaded directly and checked against package source, controlled QScreen work-area notification, isolated profile and files.",
+    "frame_with_docked_history_and_transfers": [
+      0,
+      0,
+      800,
+      582
+    ],
+    "frame_fits": false,
+    "history_docked": true,
+    "transfers_expanded": true,
+    "untouched_files_sha256": {
+      "QA file transfer.txt": "9ee7d428947e1b1af9a48166a984093c4ad7cc1926fd688b9b061b3b6deb1b15",
+      "QA target control.txt": "e35f67a04bdec90db5f55a631fb80609f38a6eecd320d10752f078e2359fea06"
+    },
+    "windows_closed": true
+  },
+  "fixed": {
+    "1": {
+      "package": "v49",
+      "product_commit": "4e8cbf4",
+      "exe_sha256": "e74f2b9d24fabe74dc67ceb8c8a773a284caf7c18f2e4bcc21ccebb71b0917df",
+      "zip_sha256": "585f80f118dd2ade9d9901d146a5c67a7ae35c4ecd59536dde40b6d0cce2a961",
+      "language": "en",
+      "qt_process_scale": "1",
+      "work_area_before": [
+        0,
+        0,
+        1440,
+        820
+      ],
+      "work_area_after": [
+        0,
+        0,
+        800,
+        480
+      ],
+      "scope": "Windows Qt offscreen, frozen package UI loaded directly and checked against package source, controlled QScreen work-area notification, isolated profile and files.",
+      "frame_with_docked_history_and_transfers": [
+        0,
+        0,
+        800,
+        480
+      ],
+      "frame_fits": true,
+      "history_docked": true,
+      "transfers_expanded": true,
+      "vertical_scroll_range": 182,
+      "workspace_background_rgb": "#eaf0fa",
+      "top_screenshot": {
+        "name": "windows-v49-workspace-header-v49-1.png",
+        "sha256": "0c4eb237795d5564aa063dffcb90e991dc032cfb2cb38c6b299df492d3be4821"
+      },
+      "bottom_screenshot": {
+        "name": "windows-v49-workspace-frame-v49-1.png",
+        "sha256": "3be2dea8c9d119c70d9647194dacd518555d662f1db2fcc8af7b7d2da9673b34"
+      },
+      "four_transfers_selectable": true,
+      "undo_confirmed": true,
+      "restored_frame": [
+        0,
+        0,
+        800,
+        480
+      ],
+      "docked_history_and_limit_persisted": true,
+      "untouched_files_sha256": {
+        "QA file transfer.txt": "9ee7d428947e1b1af9a48166a984093c4ad7cc1926fd688b9b061b3b6deb1b15",
+        "QA target control.txt": "e35f67a04bdec90db5f55a631fb80609f38a6eecd320d10752f078e2359fea06"
+      },
+      "windows_closed": true
+    },
+    "1.5": {
+      "package": "v49",
+      "product_commit": "4e8cbf4",
+      "exe_sha256": "e74f2b9d24fabe74dc67ceb8c8a773a284caf7c18f2e4bcc21ccebb71b0917df",
+      "zip_sha256": "585f80f118dd2ade9d9901d146a5c67a7ae35c4ecd59536dde40b6d0cce2a961",
+      "language": "de",
+      "qt_process_scale": "1.5",
+      "work_area_before": [
+        0,
+        0,
+        1440,
+        820
+      ],
+      "work_area_after": [
+        0,
+        0,
+        800,
+        480
+      ],
+      "scope": "Windows Qt offscreen, frozen package UI loaded directly and checked against package source, controlled QScreen work-area notification, isolated profile and files.",
+      "frame_with_docked_history_and_transfers": [
+        0,
+        0,
+        800,
+        480
+      ],
+      "frame_fits": true,
+      "history_docked": true,
+      "transfers_expanded": true,
+      "vertical_scroll_range": 192,
+      "workspace_background_rgb": "#171e2d",
+      "top_screenshot": {
+        "name": "windows-v49-workspace-header-v49-1.5.png",
+        "sha256": "db9017055b10abd0dbcb26f9f08fd5e3f575d9778ebdb8957c36270ee5ed5d6d"
+      },
+      "bottom_screenshot": {
+        "name": "windows-v49-workspace-frame-v49-1.5.png",
+        "sha256": "cc542f4cda34e906d814ca92153bf6401eaf8d671ca20cb6eaebcda02e6256c4"
+      },
+      "four_transfers_selectable": true,
+      "undo_confirmed": true,
+      "restored_frame": [
+        0,
+        0,
+        800,
+        480
+      ],
+      "docked_history_and_limit_persisted": true,
+      "untouched_files_sha256": {
+        "QA file transfer.txt": "9ee7d428947e1b1af9a48166a984093c4ad7cc1926fd688b9b061b3b6deb1b15",
+        "QA target control.txt": "e35f67a04bdec90db5f55a631fb80609f38a6eecd320d10752f078e2359fea06"
+      },
+      "windows_closed": true
+    }
+  },
+  "compact_view_captures": {
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v49",
+    "exe_sha256": "e74f2b9d24fabe74dc67ceb8c8a773a284caf7c18f2e4bcc21ccebb71b0917df",
+    "zip_sha256": "585f80f118dd2ade9d9901d146a5c67a7ae35c4ecd59536dde40b6d0cce2a961",
+    "mac_reference_commit": "780b6e6",
+    "scope": "Unmodified unpacked Windows EXE and its screenshot CLI with Windows fonts, a private profile per capture and process-specific Qt scale. Qt offscreen, without foreground input or changing system DPI.",
+    "mac_reference": {
+      "01-hauptfenster-hell-build542.png": "8a389aa71d06bdf3fd17fccff752f1a4d29a9352c72d47c35bdeff28ac8f9636",
+      "02-suche-im-hellen-fenster.png": "e21f3083709f577721b2df2b03f37415372e6d2a2ce619d1df07858da51b3e12",
+      "03-suche-im-dunklen-fenster.png": "5b8be87ed2e237c26f1067568dd2b7402aa3f5c426098e8ca90e9519a37c0f02",
+      "04-suche-dunkel-detail.png": "9168310aa04b0e74a39599ee5e1692fae2eb02c50f5d74cc7cff674922006032",
+      "05-icloud-verbindungsdialog-build656.png": "39480ad696cf89a083aa39caa8343d2c6cb61707ae4e386f8e4f91d2b2cb201b"
+    },
+    "windows_captures": {
+      "history-en-light-1-compact": {
+        "width": 790,
+        "height": 520,
+        "file": "history-en-light-1-compact.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": true,
+        "sha256": "5094c515ae40f50adce12d82a19e07ff5831483ac21adb6abbe77b6b8cc82336",
+        "elapsed_seconds": 4.797
+      },
+      "history-de-dark-1.5-compact": {
+        "width": 1185,
+        "height": 780,
+        "file": "history-de-dark-1.5-compact.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "bda076871af8232467bbdc1fa34101514d66db8b54f1a632805755828594c8d4",
+        "elapsed_seconds": 3.188
+      },
+      "transfers-en-light-1-compact": {
+        "width": 790,
+        "height": 520,
+        "file": "transfers-en-light-1-compact.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": true,
+        "sha256": "906e9bd211736f0d836a489d677969dbc88adb367a015892726ed6e1eadd8c31",
+        "elapsed_seconds": 3.219
+      },
+      "transfers-de-dark-1.5-compact": {
+        "width": 1185,
+        "height": 780,
+        "file": "transfers-de-dark-1.5-compact.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "05aa156d5a6eadfad059d7a477eb89e33bd4cae6f2acdd001312649c20c7b065",
+        "elapsed_seconds": 3.172
+      },
+      "connections-en-light-1-compact": {
+        "width": 780,
+        "height": 480,
+        "file": "connections-en-light-1-compact.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": true,
+        "sha256": "3eb058edbbc83100f41afe5e2bf4be5d01384a127f1f46661a5f090e33518338",
+        "elapsed_seconds": 3.343
+      },
+      "connections-de-dark-1.5-compact": {
+        "width": 1170,
+        "height": 720,
+        "file": "connections-de-dark-1.5-compact.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "2da83950e87c81a19a7a15e985744af88bf3817fdb4022c73aa6954e41976c19",
+        "elapsed_seconds": 3.375
+      }
+    },
+    "fixture_sha256": {
+      "comparison/Left/Alpha.txt": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+      "comparison/Left/Second.txt": "7ad36216eb9d9a04b7841cfc5b6d7ea7031fa4583c17a20d10deac593a2323c6",
+      "comparison/Right/Reference.txt": "53bf884b6d496192d30392ad9ed610d80580b686103f81ba6c3768041f16f572"
+    },
+    "all_capture_processes_closed": true
+  },
+  "compact_view_directory": "build/qa-compact-workarea-v49-final/compact-views-final/windows",
+  "remaining": "Physical monitor transfer and live Windows system DPI transition are separate from the controlled Qt work-area tests."
+}

@@ -114,7 +114,7 @@
       },
       "fixture_copy_sha256": "a925577600f80183a8fc99f5e6f9ecfa038082f1028d45311b1076a1f4c3e207",
       "windows_closed": true,
-      "main_window_frame_after_reopening_with_floating_history": [
+      "main_window_frame_after_reattaching_history": [
         0,
         0,
         794,
@@ -168,7 +168,7 @@
       },
       "fixture_copy_sha256": "a925577600f80183a8fc99f5e6f9ecfa038082f1028d45311b1076a1f4c3e207",
       "windows_closed": true,
-      "main_window_frame_after_reopening_with_floating_history": [
+      "main_window_frame_after_reattaching_history": [
         0,
         0,
         800,
@@ -265,5 +265,5 @@
     "all_capture_processes_closed": true
   },
   "compact_view_directory": "build/qa-history-workarea-v48/compact-views-final/windows",
-  "remaining": "Physical monitor transfer and live Windows system DPI transition. With the detached history reopened under the simulated 800 \u00d7 480 work area, the main frame was 498\u2013500 logical pixels high. The detached frame fit within the work area."
+  "remaining": "Physical monitor transfer and live Windows system DPI transition. After reattaching the history in the reopened profile under the simulated 800 \u00d7 480 work area, the v48 main frame was 498\u2013500 logical pixels high. The detached frame fit within the work area. The main workspace has since been corrected in v49; see windows-v49-compact-main-workarea-4e8cbf4.json."
 }
