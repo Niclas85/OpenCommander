@@ -1,0 +1,119 @@
+{
+  "case": "REG-QUEUE-05",
+  "related_windows_cases": [
+    "FILE-01",
+    "FILE-02",
+    "REC-01"
+  ],
+  "result": "Bestanden in der unveränderten entpackten Windows-EXE",
+  "execution": "Zwei getrennte private Profile mit vorbereitetem pausierten NTFS-Auftrag, vorhandenem Historienbeleg und leerem Zwischenordner. Normale Windows-Tastaturmeldungen F5/F6 am eigenen nativen App-Fenster auf einem separaten Win32-Desktop. Englisch/Hell bei 96 DPI.",
+  "expected": "Die passende Auswahl führt den vorhandenen Auftrag mit dem gespeicherten Zielnamen fort. Eine neue Konfliktauswahl und eine gemischte Auswahl zeigen den Dialog und bleiben beim Abbrechen unverändert. Rückgängig nach einem neuen Prozess erhält das ursprüngliche Ziel und stellt beim Verschieben die Quelle wieder her.",
+  "actual": "F5 und F6 verwendeten denselben Auftrag und Historieneintrag. Beide verwendeten den gespeicherten Zielnamen mit (3), obwohl (2) frei war. Neue und gemischte Auswahl öffneten beide den Dialog. Abbrechen erhielt die Quellen, bestehenden Ziele und pausierte ID. Alle SHA-256-Prüfungen und Rückgängig nach regulärem Prozesswechsel bestanden.",
+  "test_driver_note": "Der erste Versuch unterschied gleichnamige Tabellenzeilen nicht anhand des Dateibereichs. Der Nachtest grenzte die Auswahl auf die Quelltabelle ein und bestätigte die Einzel- und Mehrfachauswahl vor jedem Tastendruck.",
+  "runs": {
+    "F5": {
+      "case": "REG-QUEUE-05 / FILE-01 / FILE-02 / REC-01",
+      "package": "Windows v61 f3ff167",
+      "zip_sha256": "178ebbc0ba66d301a21ffa3988c386355baf5c7208c5a8b43cac330596dcfa8e",
+      "exe_sha256": "81a52cdb064646eb658376ba67853f4bec50c7628445b19e62758d19f49fabfc",
+      "mode": "copy",
+      "saved_job_id": "ae20b238274c4fd5922654fd20b2f1d1",
+      "saved_history_id": "6660432c339e400bb673a7943bc2dc0b",
+      "saved_target": "QA Planned (3).txt",
+      "ordinary_name_if_replanned": "QA Planned (2).txt",
+      "source_sha256": {
+        "QA New.txt": "3788ea9009c2507dd6fd077bd1393aed068335396807d4214b629a81c94ae226",
+        "QA Planned.txt": "05e415af29bc411fbc6a31ba4518a8618bb910c86fc095f644445ebee8f18677"
+      },
+      "initial_destination_sha256": {
+        "QA Control.txt": "00525116cfa922372aa8454be218b85973a9963d872925b689d6f6c436386695",
+        "QA New.txt": "850c2483326bb24d273411fb0d3da7ccb3baf16f36528c007845dadec532846b",
+        "QA Planned.txt": "2bb7616c9c314949d18f21db82bbb139fc14fadac355966a11c505fa30f4884e"
+      },
+      "snapshots": [
+        {
+          "name": "resumed.png",
+          "sha256": "687798f1f3707044aeb896a9b4d23a98d1ebfc143e52504baa90a24fe1b56c83",
+          "width": 1400,
+          "height": 960,
+          "repository_local_path": "build/qa-v55-native-queue/a702430073/resumed.png"
+        }
+      ],
+      "dpi": 96,
+      "new_conflict": [
+        "Some names already exist in the destination. Keep both or replace?",
+        "Keep both",
+        "Cancel",
+        "QA New.txt"
+      ],
+      "mixed_conflict": [
+        "Some names already exist in the destination. Keep both or replace?",
+        "Keep both",
+        "Cancel",
+        "QA Planned.txt",
+        "QA New.txt"
+      ],
+      "persisted_destination_sha256": "05e415af29bc411fbc6a31ba4518a8618bb910c86fc095f644445ebee8f18677",
+      "same_saved_job_and_history": true,
+      "undo_after_restart": {
+        "Name": "Undo",
+        "Action": "invoke"
+      },
+      "sources_and_targets_restored": true,
+      "result": "passed",
+      "test_process_closed": true
+    },
+    "F6": {
+      "case": "REG-QUEUE-05 / FILE-01 / FILE-02 / REC-01",
+      "package": "Windows v61 f3ff167",
+      "zip_sha256": "178ebbc0ba66d301a21ffa3988c386355baf5c7208c5a8b43cac330596dcfa8e",
+      "exe_sha256": "81a52cdb064646eb658376ba67853f4bec50c7628445b19e62758d19f49fabfc",
+      "mode": "move",
+      "saved_job_id": "a0e7d7c82c6746e8960a61b2330ff281",
+      "saved_history_id": "b5fcd4e715bf49f6bacbfb8f73b3515f",
+      "saved_target": "QA Planned (3).txt",
+      "ordinary_name_if_replanned": "QA Planned (2).txt",
+      "source_sha256": {
+        "QA New.txt": "3788ea9009c2507dd6fd077bd1393aed068335396807d4214b629a81c94ae226",
+        "QA Planned.txt": "05e415af29bc411fbc6a31ba4518a8618bb910c86fc095f644445ebee8f18677"
+      },
+      "initial_destination_sha256": {
+        "QA Control.txt": "00525116cfa922372aa8454be218b85973a9963d872925b689d6f6c436386695",
+        "QA New.txt": "850c2483326bb24d273411fb0d3da7ccb3baf16f36528c007845dadec532846b",
+        "QA Planned.txt": "2bb7616c9c314949d18f21db82bbb139fc14fadac355966a11c505fa30f4884e"
+      },
+      "snapshots": [
+        {
+          "name": "resumed.png",
+          "sha256": "40a5a7b064cf1aefb7e08dd6aa8bc53cdb9c4a9316d1f9a270c175f5ec29b96a",
+          "width": 1400,
+          "height": 960,
+          "repository_local_path": "build/qa-v55-native-queue/2dba93ebd7/resumed.png"
+        }
+      ],
+      "dpi": 96,
+      "new_conflict": [
+        "Some names already exist in the destination. Keep both or replace?",
+        "Keep both",
+        "Cancel",
+        "QA New.txt"
+      ],
+      "mixed_conflict": [
+        "Some names already exist in the destination. Keep both or replace?",
+        "Keep both",
+        "Cancel",
+        "QA Planned.txt",
+        "QA New.txt"
+      ],
+      "persisted_destination_sha256": "05e415af29bc411fbc6a31ba4518a8618bb910c86fc095f644445ebee8f18677",
+      "same_saved_job_and_history": true,
+      "undo_after_restart": {
+        "Name": "Undo",
+        "Action": "invoke"
+      },
+      "sources_and_targets_restored": true,
+      "result": "passed",
+      "test_process_closed": true
+    }
+  }
+}
