@@ -87,8 +87,13 @@ def main():
             if args.smoke_test or args.screenshot:
                 print(message, file=sys.stderr)
                 return 1
-            if QMessageBox.warning(None, 'OpenCommander', message,
-                                   QMessageBox.Retry | QMessageBox.Cancel, QMessageBox.Cancel) == QMessageBox.Retry:
+            warning = QMessageBox(QMessageBox.Warning, 'OpenCommander', message,
+                                  QMessageBox.Retry | QMessageBox.Cancel)
+            if de:
+                warning.button(QMessageBox.Retry).setText('Erneut versuchen')
+                warning.button(QMessageBox.Cancel).setText('Abbrechen')
+            warning.setDefaultButton(QMessageBox.Cancel)
+            if warning.exec() == QMessageBox.Retry:
                 continue
         else:
             message = ('OpenCommander konnte das Profil nicht sperren. Prüfe den Zugriff auf den Profilordner.' if de else
