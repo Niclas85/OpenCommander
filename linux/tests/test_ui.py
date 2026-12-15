@@ -3321,7 +3321,7 @@ def test_copy_progress_has_totals_and_keeps_summary(window, app):
     details = next(iter(window.transfers.cards.values())).details.text()
     assert '100%' in details
     assert '1 / 1' in details
-    assert '/s' in details
+    assert ('/s' in details) == (os.name != 'nt')
     assert 'Zeit ' in details or 'Time ' in details
     assert ' s' in details
     assert next(iter(window.transfers.cards.values())).title.isVisible()
@@ -3588,9 +3588,12 @@ def test_transfer_estimate_disappears_during_a_stall_and_returns_with_progress(w
     job = window.engine.transfers.create([source.directory / 'Grüße.txt'], target.directory, 'keep')
     card = window.transfers.add(job)
     card.state = 'running'
-    card.started = now[0] - 2
-    card.metrics = dict(phase='copying', name='Grüße.txt', bytes_done=1024, bytes_total=4096,
-                        files_done=1, files_total=4)
+    card.started = now[0] - 1.5
+    card.metrics = dict(phase='copying', name='Grüße.txt', bytes_done=0, bytes_total=4096,
+                        files_done=0, files_total=4)
+    card.render()
+    now[0] += .5
+    card.metrics = dict(card.metrics, bytes_done=1024, files_done=1)
     assert 'Rest ca.' in card.render()
 
     now[0] += 6
@@ -3598,6 +3601,7 @@ def test_transfer_estimate_disappears_during_a_stall_and_returns_with_progress(w
     assert 'Restzeit unbekannt' in details and 'Rest ca.' not in details
     assert 'Zeit insgesamt (aktiv) 8 s' in details and '25%' in details
 
+    now[0] += .25
     card.metrics = dict(card.metrics, bytes_done=2048, files_done=2)
     assert 'Rest ca.' in card.render()
     window.engine.transfers.delete(job['id'])
@@ -3829,7 +3833,7 @@ def test_online_image_retry_after_timeout_keeps_late_result_out(window, app, mon
     release = threading.Event()
     attempts = []
 
-    def image(entry, size, cancel, report):
+    def image(entry, size, cancel, report, *, limit_exceeded=None):
         attempts.append((entry, cancel))
         late = len(attempts) == 1
         if late:
