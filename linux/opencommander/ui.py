@@ -223,6 +223,28 @@ class EntryProxy(QSortFilterProxyModel):
             model.sort(column, order)
 
 
+class FilePaneSplitter(QSplitter):
+    def __init__(self):
+        super().__init__(Qt.Horizontal)
+        self.splitterMoved.connect(self.updateGeometry)
+
+    def minimumSizeHint(self):
+        size = super().minimumSizeHint()
+        # QSplitter's regular size hint does not account for labels wrapping
+        # to multiple lines inside a child at its actual width.
+        for index in range(self.count()):
+            panel = self.widget(index)
+            layout = panel.layout()
+            if layout is not None and layout.hasHeightForWidth():
+                size.setHeight(max(size.height(), layout.minimumHeightForWidth(panel.width())))
+        return size
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if event.size().width() != event.oldSize().width():
+            self.updateGeometry()
+
+
 class FileTable(QTableView):
     def __init__(self, pane):
         super().__init__(pane)
@@ -698,7 +720,7 @@ class Pane(QFrame):
         self.path_edit.returnPressed.connect(self.navigate_text)
         navigation.addWidget(self.path_edit, 1)
         layout.addLayout(navigation)
-        splitter = QSplitter(Qt.Horizontal)
+        splitter = FilePaneSplitter() if os.name == 'nt' else QSplitter(Qt.Horizontal)
         if os.name == 'nt':
             splitter.setObjectName('filePaneSplitter')
             splitter.setHandleWidth(8)

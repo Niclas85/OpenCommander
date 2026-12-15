@@ -1921,13 +1921,17 @@ def test_windows_short_work_area_keeps_docked_history_and_transfers_reachable(
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='Windows scrollable main workspace')
-def test_windows_file_keyboard_navigation_reveals_the_current_row(window_without_integration_scan, app):
+@pytest.mark.parametrize('wrapped_status', [False, True])
+def test_windows_file_keyboard_navigation_reveals_the_current_row(window_without_integration_scan, app, wrapped_status):
     window = window_without_integration_scan
     pane = window.panes[0]
     (pane.directory / 'Zweite.txt').write_text('second file', encoding='utf-8')
     pane.refresh()
     wait(app, lambda: pane.proxy.rowCount() == 2)
     window.resize(790, 480)
+    if wrapped_status:
+        pane.message.setText('Vorschaubilder werden nach dem Lesen des Online-Ordners geladen. ' * 4)
+        pane.message.show()
     window.activateWindow()
     table = pane.table
     table.setFocus()
