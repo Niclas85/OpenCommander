@@ -1,0 +1,318 @@
+{
+  "case": "REG-ARCH-06",
+  "build": "Windows v89 x64",
+  "product_commit": "b3b4072",
+  "status": "passed",
+  "test_method": "The unchanged extracted app used F5 from the open archive view. An NTFS oplock on the synthetic source archive held the reader with the operation shown in the UI. Cancel and target-folder replacement were applied in separate runs. The ordinary extraction used a same-name folder conflict, followed by Undo in a new application process.",
+  "drive_handling": "Physical WD Elements (D:) stayed attached. All writes and cleanup stayed within the two owned USB test trees.",
+  "harness_retests": [
+    "The first ZIP test compared the whole target manifest with a baseline that omitted the expected private Undo copy. The verification now independently hashes that copy and compares all other entries with the baseline.",
+    "The first TAR.GZ run released the read lock immediately after accessibility invocation and did not capture the Cancel state. The successful retest retained the lock through an additional UI round trip and allowed the queued Cancel action to run before unlocking."
+  ],
+  "formats": {
+    "zip": {
+      "raw_result_path": "build/qa-v89-compact-toolbar/5a98b9c907/archive-proof.json",
+      "raw_result_sha256": "a624527378a76ec406b2574e8e2de2e4564c62b6fb6475a794216be749418059",
+      "observations": {
+        "case": "REG-ARCH-06 / separate physical USB NTFS",
+        "build": "Windows v89 b3b4072",
+        "format": "zip",
+        "zip_sha256": "c95d15b82d11c517039415885fd47285a6a7b24f5bc7477d20709ea34b5befb9",
+        "exe_sha256": "b1bf79f172ad56b227b7cf81641378909f079aada0b51cb695c4011eeb5b723c",
+        "archive_sha256": "0cfa359c5c9122161f4b08a559cd43ead8c6c48af46ceb3f6eed6e0d891d292c",
+        "expected_member_sha256": {
+          "QA Prüfung.txt": "428dc94d5a0f0873829be053f8603e8e39b29b44578c36b0828a1aa0901a6522",
+          "QA Ordner/Grösse 日本.txt": "d11534178737337d1be1b3027f934ad6872bbf958f2f5b8d696d9aeacce00c87",
+          "QA Outside.txt": "d5ba44ed2e93495cf49d39edc1450c3ded637ad85757c6d30f88f268d09df1f4"
+        },
+        "original_targets_sha256": {
+          "QA Control.txt": "8f4381676efc48ddca8e5ba8268190121733018d1c4f4ec25edd6cda25c5c5c3",
+          "QA Prüfung.txt": "3060537c325f8648aa3f3a9e7bd479602a26ddfc7d22a63364912f0cdfed07e9"
+        },
+        "snapshots": [
+          {
+            "name": "selected-archive-outputs.png",
+            "sha256": "fea32e50dee161568e8a9c8205049e8927d85c8731ba07c0c1492bfc7cd50bce",
+            "width": 1400,
+            "height": 960
+          },
+          {
+            "name": "full-archive-output.png",
+            "sha256": "25804c3acc40872c56bacede5ae0185d666f1f4a0a52b0d1f441f7580d166b3b",
+            "width": 1400,
+            "height": 960
+          }
+        ],
+        "dpi": 96,
+        "physical_cancel": {
+          "status": "Abgebrochen / Cancelled",
+          "manifests_unchanged": true
+        },
+        "physical_swap": {
+          "status": "Der Zielordner wurde geändert. / The destination folder changed.",
+          "original": {
+            "QA Control.txt": "8f4381676efc48ddca8e5ba8268190121733018d1c4f4ec25edd6cda25c5c5c3",
+            "QA Prüfung.txt": "3060537c325f8648aa3f3a9e7bd479602a26ddfc7d22a63364912f0cdfed07e9"
+          },
+          "replacement": {
+            "QA Replacement.txt": "fc263fe555e45cc9ded900768dc70e1f8c3160a0a552a3050de92b4cdc42b75a"
+          }
+        },
+        "read_only_message": [
+          {
+            "Name": "Archive contents are read-only. Use Extract or Copy to unpack them.",
+            "Type": "ControlType.Text",
+            "Value": null,
+            "Enabled": true,
+            "Left": 18.0,
+            "Top": 932.0,
+            "Width": 1353.0,
+            "Height": 13.0,
+            "Text": null,
+            "Selected": null
+          }
+        ],
+        "single_member_only": true,
+        "folder_only_and_empty_child": true,
+        "visible_selected_outputs": [
+          {
+            "Name": "QA Ordner",
+            "Type": "ControlType.DataItem",
+            "Value": "",
+            "Enabled": true,
+            "Left": 905.0,
+            "Top": 387.0,
+            "Width": 198.0,
+            "Height": 52.0,
+            "Text": null,
+            "Selected": false
+          },
+          {
+            "Name": "QA Prüfung (2).txt",
+            "Type": "ControlType.DataItem",
+            "Value": "",
+            "Enabled": true,
+            "Left": 905.0,
+            "Top": 491.0,
+            "Width": 198.0,
+            "Height": 52.0,
+            "Text": null,
+            "Selected": false
+          }
+        ],
+        "two_undo_actions_in_new_process": true,
+        "whole_archive_by_f5_with_no_selection": true,
+        "visible_full_outputs": [
+          {
+            "Name": "QA Ordner",
+            "Type": "ControlType.DataItem",
+            "Value": "",
+            "Enabled": true,
+            "Left": 905.0,
+            "Top": 387.0,
+            "Width": 198.0,
+            "Height": 52.0,
+            "Text": null,
+            "Selected": false
+          },
+          {
+            "Name": "QA Outside.txt",
+            "Type": "ControlType.DataItem",
+            "Value": "",
+            "Enabled": true,
+            "Left": 905.0,
+            "Top": 491.0,
+            "Width": 198.0,
+            "Height": 52.0,
+            "Text": null,
+            "Selected": false
+          },
+          {
+            "Name": "QA Prüfung (2).txt",
+            "Type": "ControlType.DataItem",
+            "Value": "",
+            "Enabled": true,
+            "Left": 905.0,
+            "Top": 543.0,
+            "Width": 198.0,
+            "Height": 52.0,
+            "Text": null,
+            "Selected": false
+          }
+        ],
+        "folder_conflict_after_restart": {
+          "extracted": {
+            "Empty": "directory",
+            "Grösse 日本.txt": "d11534178737337d1be1b3027f934ad6872bbf958f2f5b8d696d9aeacce00c87"
+          },
+          "original_restored": true,
+          "private_undo_copy": {
+            "Empty": "directory",
+            "Grösse 日本.txt": "d11534178737337d1be1b3027f934ad6872bbf958f2f5b8d696d9aeacce00c87"
+          }
+        },
+        "all_original_bytes_preserved": true,
+        "result": "passed",
+        "window_closed": true,
+        "physical_target": {
+          "label": "Elements",
+          "drive": "D:\\",
+          "filesystem": "NTFS"
+        },
+        "removed_owned_usb_fixture": true
+      }
+    },
+    "tar.gz": {
+      "raw_result_path": "build/qa-v89-compact-toolbar/4ab0f2308f/archive-proof.json",
+      "raw_result_sha256": "f026d5913bbdf0f8e58c6427420bed75ed3fb10f233285db61cc15ecf6f9e2c9",
+      "observations": {
+        "case": "REG-ARCH-06 / separate physical USB NTFS",
+        "build": "Windows v89 b3b4072",
+        "format": "tar.gz",
+        "zip_sha256": "c95d15b82d11c517039415885fd47285a6a7b24f5bc7477d20709ea34b5befb9",
+        "exe_sha256": "b1bf79f172ad56b227b7cf81641378909f079aada0b51cb695c4011eeb5b723c",
+        "archive_sha256": "7c02ee25858207504fdeafc912f77a2dc9b961e9ec3c5d33a4fc5d8830fb7c67",
+        "expected_member_sha256": {
+          "QA Prüfung.txt": "428dc94d5a0f0873829be053f8603e8e39b29b44578c36b0828a1aa0901a6522",
+          "QA Ordner/Grösse 日本.txt": "d11534178737337d1be1b3027f934ad6872bbf958f2f5b8d696d9aeacce00c87",
+          "QA Outside.txt": "d5ba44ed2e93495cf49d39edc1450c3ded637ad85757c6d30f88f268d09df1f4"
+        },
+        "original_targets_sha256": {
+          "QA Control.txt": "8f4381676efc48ddca8e5ba8268190121733018d1c4f4ec25edd6cda25c5c5c3",
+          "QA Prüfung.txt": "3060537c325f8648aa3f3a9e7bd479602a26ddfc7d22a63364912f0cdfed07e9"
+        },
+        "snapshots": [
+          {
+            "name": "selected-archive-outputs.png",
+            "sha256": "4c3cfc01b1ef76a254e0b4c53acf5cc43ce765e5e5135dffe613796370b0d362",
+            "width": 1400,
+            "height": 960
+          },
+          {
+            "name": "full-archive-output.png",
+            "sha256": "9434266a22f66b5ea49018de4b43be18674d73fdefcdf12437862d60598141da",
+            "width": 1400,
+            "height": 960
+          }
+        ],
+        "dpi": 96,
+        "physical_cancel": {
+          "status": "Abgebrochen / Cancelled",
+          "manifests_unchanged": true
+        },
+        "physical_swap": {
+          "status": "Der Zielordner wurde geändert. / The destination folder changed.",
+          "original": {
+            "QA Control.txt": "8f4381676efc48ddca8e5ba8268190121733018d1c4f4ec25edd6cda25c5c5c3",
+            "QA Prüfung.txt": "3060537c325f8648aa3f3a9e7bd479602a26ddfc7d22a63364912f0cdfed07e9"
+          },
+          "replacement": {
+            "QA Replacement.txt": "fc263fe555e45cc9ded900768dc70e1f8c3160a0a552a3050de92b4cdc42b75a"
+          }
+        },
+        "read_only_message": [
+          {
+            "Name": "Archive contents are read-only. Use Extract or Copy to unpack them.",
+            "Type": "ControlType.Text",
+            "Value": null,
+            "Enabled": true,
+            "Left": 18.0,
+            "Top": 932.0,
+            "Width": 1353.0,
+            "Height": 13.0,
+            "Text": null,
+            "Selected": null
+          }
+        ],
+        "single_member_only": true,
+        "folder_only_and_empty_child": true,
+        "visible_selected_outputs": [
+          {
+            "Name": "QA Ordner",
+            "Type": "ControlType.DataItem",
+            "Value": "",
+            "Enabled": true,
+            "Left": 905.0,
+            "Top": 387.0,
+            "Width": 198.0,
+            "Height": 52.0,
+            "Text": null,
+            "Selected": false
+          },
+          {
+            "Name": "QA Prüfung (2).txt",
+            "Type": "ControlType.DataItem",
+            "Value": "",
+            "Enabled": true,
+            "Left": 905.0,
+            "Top": 491.0,
+            "Width": 198.0,
+            "Height": 52.0,
+            "Text": null,
+            "Selected": false
+          }
+        ],
+        "two_undo_actions_in_new_process": true,
+        "whole_archive_by_f5_with_no_selection": true,
+        "visible_full_outputs": [
+          {
+            "Name": "QA Ordner",
+            "Type": "ControlType.DataItem",
+            "Value": "",
+            "Enabled": true,
+            "Left": 905.0,
+            "Top": 387.0,
+            "Width": 198.0,
+            "Height": 52.0,
+            "Text": null,
+            "Selected": false
+          },
+          {
+            "Name": "QA Outside.txt",
+            "Type": "ControlType.DataItem",
+            "Value": "",
+            "Enabled": true,
+            "Left": 905.0,
+            "Top": 491.0,
+            "Width": 198.0,
+            "Height": 52.0,
+            "Text": null,
+            "Selected": false
+          },
+          {
+            "Name": "QA Prüfung (2).txt",
+            "Type": "ControlType.DataItem",
+            "Value": "",
+            "Enabled": true,
+            "Left": 905.0,
+            "Top": 543.0,
+            "Width": 198.0,
+            "Height": 52.0,
+            "Text": null,
+            "Selected": false
+          }
+        ],
+        "folder_conflict_after_restart": {
+          "extracted": {
+            "Empty": "directory",
+            "Grösse 日本.txt": "d11534178737337d1be1b3027f934ad6872bbf958f2f5b8d696d9aeacce00c87"
+          },
+          "original_restored": true,
+          "private_undo_copy": {
+            "Empty": "directory",
+            "Grösse 日本.txt": "d11534178737337d1be1b3027f934ad6872bbf958f2f5b8d696d9aeacce00c87"
+          }
+        },
+        "all_original_bytes_preserved": true,
+        "result": "passed",
+        "window_closed": true,
+        "physical_target": {
+          "label": "Elements",
+          "drive": "D:\\",
+          "filesystem": "NTFS"
+        },
+        "removed_owned_usb_fixture": true
+      }
+    }
+  }
+}
