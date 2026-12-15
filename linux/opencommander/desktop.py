@@ -31,7 +31,27 @@ def folder_argument(value):
 
 
 def socket_name(state):
-    return 'opencommander-' + hashlib.sha256(os.fsencode(state.resolve())).hexdigest()[:24]
+    try:
+        location = state.resolve()
+    except OSError as error:
+        if os.name != 'nt':
+            raise
+        import win32con
+        import win32file
+        from winerror import ERROR_UNRECOGNIZED_VOLUME
+        if error.winerror != ERROR_UNRECOGNIZED_VOLUME:
+            raise
+        from .platform_support import native_path
+        # Some WinFsp volumes lack a DOS volume mapping. The normalized NT name
+        # still identifies the same open directory through its aliases.
+        share = win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE | win32con.FILE_SHARE_DELETE
+        directory = win32file.CreateFile(str(native_path(state)), 0, share, None, win32con.OPEN_EXISTING,
+                                         win32con.FILE_FLAG_BACKUP_SEMANTICS, None)
+        try:
+            location = win32file.GetFinalPathNameByHandle(directory, win32con.VOLUME_NAME_NT)
+        finally:
+            directory.Close()
+    return 'opencommander-' + hashlib.sha256(os.fsencode(location)).hexdigest()[:24]
 
 
 def forward(name, folder):
