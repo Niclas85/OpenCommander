@@ -1733,7 +1733,6 @@ def test_bridge_scans_unicode_and_properties_without_gui(tmp_path):
 
 
 def test_properties_separate_volume_write_protection_from_file_access(tmp_path, monkeypatch):
-    import win32api
     import win32con
     import win32file
 
@@ -1749,15 +1748,15 @@ def test_properties_separate_volume_write_protection_from_file_access(tmp_path, 
     finally:
         win32file.SetFileAttributes(str(path), original)
 
-    original_volume = win32api.GetVolumeInformation
-
-    def readonly_volume(root):
-        label, serial, maximum, flags, filesystem = original_volume(root)
-        return label, serial, maximum, flags | win32con.FILE_READ_ONLY_VOLUME, filesystem
-
-    monkeypatch.setattr(win32api, 'GetVolumeInformation', readonly_volume)
+    monkeypatch.setattr(windows_native, '_file_volume_information',
+                        lambda handle: (win32con.FILE_READ_ONLY_VOLUME, 'NTFS'))
     assert windows_native.local_property_access(path, path.stat()) == dict(expected, readonly=True, write=False)
     assert path.read_bytes() == b'fixture contents'
+
+    monkeypatch.setattr(windows_native, '_file_volume_information', lambda handle: (0, 'FUSE-rclone'))
+    remote = windows_native.properties(path)
+    assert remote['filesystem'] == 'FUSE-rclone' and remote['size'] == path.stat().st_size
+    assert not {'readonly', 'read', 'write', 'filesystem_size', 'filesystem_free', 'owner'} & remote.keys()
 
 
 @pytest.mark.parametrize('replace_during_scan', [False, True])

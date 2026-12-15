@@ -689,6 +689,19 @@ def folder_identity(path, info):
     return [info.st_dev, info.st_ino, info.st_birthtime_ns]
 
 
+def _file_volume_information(handle):
+    query = ctypes.WinDLL('kernel32', use_last_error=True).GetVolumeInformationByHandleW
+    query.argtypes = [wintypes.HANDLE, wintypes.LPWSTR, wintypes.DWORD,
+                      ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(wintypes.DWORD),
+                      wintypes.LPWSTR, wintypes.DWORD]
+    query.restype = wintypes.BOOL
+    flags = wintypes.DWORD()
+    filesystem = ctypes.create_unicode_buffer(261)
+    if not query(int(handle), None, 0, None, None, ctypes.byref(flags), filesystem, len(filesystem)):
+        raise ctypes.WinError(ctypes.get_last_error())
+    return flags.value, filesystem.value
+
+
 def local_property_access(path, info):
     import ntsecuritycon
     import win32api
@@ -698,34 +711,46 @@ def local_property_access(path, info):
     from .operations import SafetyError
     from .platform_support import canonical_path, native_path
 
-    if lexical_remote_location(path):
+    if lexical_remote_location(path) or info.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT:
         return {}
+    sharing = win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE | win32con.FILE_SHARE_DELETE
+    open_flags = win32con.FILE_FLAG_BACKUP_SEMANTICS | 0x00300000  # OPEN_REPARSE_POINT | OPEN_NO_RECALL
+    special = info.st_file_attributes & (stat.FILE_ATTRIBUTE_REPARSE_POINT | stat.FILE_ATTRIBUTE_OFFLINE)
     try:
-        parent = canonical_path(path.parent)
-        if lexical_remote_location(parent):
-            return {}
-        volume = win32file.GetVolumePathName(str(parent))
-        _, _, _, flags, filesystem = win32api.GetVolumeInformation(volume)
+        if special:
+            parent = canonical_path(path.parent)
+            if lexical_remote_location(parent):
+                return {}
+            volume = win32file.GetVolumePathName(str(parent))
+            _, _, _, flags, filesystem = win32api.GetVolumeInformation(volume)
+        else:
+            handle = win32file.CreateFile(str(native_path(path)), 0, sharing, None,
+                                          win32con.OPEN_EXISTING, open_flags, None)
+            try:
+                flags, filesystem = _file_volume_information(handle)
+            finally:
+                handle.Close()
     except (OSError, pywintypes.error, SafetyError):
         return {}
+    readonly = bool(flags & win32con.FILE_READ_ONLY_VOLUME)
+    if filesystem.casefold() in ('fuse-rclone', 'fuse.rclone'):
+        # The VFS may enforce read-only per mount even when its volume flag is unset.
+        return dict(filesystem=filesystem, readonly=True) if readonly else dict(filesystem=filesystem)
     if filesystem.casefold() not in ('ntfs', 'refs', 'fat', 'fat32', 'exfat', 'cdfs', 'udf'):
         return {}
 
-    readonly = bool(flags & win32con.FILE_READ_ONLY_VOLUME)
     result = dict(filesystem=filesystem, readonly=readonly)
     # Cloud placeholders and links need no data access for a properties dialog.
-    if info.st_file_attributes & (stat.FILE_ATTRIBUTE_REPARSE_POINT | stat.FILE_ATTRIBUTE_OFFLINE):
+    if special:
         return result
 
     # Request a handle without reading, creating or writing any bytes.
-    sharing = win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE | win32con.FILE_SHARE_DELETE
-    open_flags = win32con.FILE_FLAG_BACKUP_SEMANTICS | 0x00300000  # OPEN_REPARSE_POINT | OPEN_NO_RECALL
     for key, access in (('read', ntsecuritycon.FILE_READ_DATA), ('write', ntsecuritycon.FILE_WRITE_DATA)):
         if key == 'write' and readonly:
             result[key] = False
             continue
         try:
-            handle = win32file.CreateFile(str(native_path(parent / path.name)), access, sharing, None,
+            handle = win32file.CreateFile(str(native_path(path)), access, sharing, None,
                                           win32con.OPEN_EXISTING, open_flags, None)
         except pywintypes.error as error:
             if error.winerror in (ERROR_ACCESS_DENIED, ERROR_WRITE_PROTECT):
@@ -751,12 +776,19 @@ def properties(path):
         return result
 
     extra = local_property_access(path, info)
-    try:
-        descriptor = win32security.GetFileSecurity(str(path), win32security.OWNER_SECURITY_INFORMATION)
-        name, domain, _ = win32security.LookupAccountSid(None, descriptor.GetSecurityDescriptorOwner())
-        extra['owner'] = domain + '\\' + name
-    except (OSError, pywintypes.error):
-        pass
+    virtual_provider = extra.get('filesystem', '').casefold() in ('fuse-rclone', 'fuse.rclone')
+    if not virtual_provider:
+        try:
+            descriptor = win32security.GetFileSecurity(str(path), win32security.OWNER_SECURITY_INFORMATION)
+            name, domain, _ = win32security.LookupAccountSid(None, descriptor.GetSecurityDescriptorOwner())
+            extra['owner'] = domain + '\\' + name
+        except (OSError, pywintypes.error):
+            pass
+        try:
+            disk = shutil.disk_usage(path)
+            extra.update(filesystem_size=disk.total, filesystem_free=disk.free)
+        except OSError:
+            pass
     if info.st_reparse_tag in (stat.IO_REPARSE_TAG_SYMLINK, stat.IO_REPARSE_TAG_MOUNT_POINT):
         try:
             extra['link'] = os.readlink(path)
@@ -764,11 +796,6 @@ def properties(path):
             pass
     if identity := folder_identity(path, info):
         extra['folder_identity'] = identity
-    try:
-        disk = shutil.disk_usage(path)
-        extra.update(filesystem_size=disk.total, filesystem_free=disk.free)
-    except OSError:
-        pass
 
     # A network path or mount can disappear or refer to a different object
     # while the secondary, path-based queries run.
