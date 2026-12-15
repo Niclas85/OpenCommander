@@ -709,7 +709,7 @@ class OnlineDialog(QDialog):
         self.copy_browser_button.clicked.connect(self.copy_browser)
         self.copy_browser_button.hide()
         layout.addWidget(self.copy_browser_button)
-        cancel_button = QPushButton('Abbrechen / Cancel')
+        cancel_button = QPushButton('Abbrechen' if self.de else 'Cancel')
         cancel_button.setObjectName('cancelOnlineLogin')
         self.cancel_button = cancel_button
         cancel_button.clicked.connect(self.cancel_online_login)
@@ -733,7 +733,6 @@ class OnlineDialog(QDialog):
                             ('Online-Orte' if self.de else 'Online locations'))
         for widget in (self.saved_controls, self.save_name_button, self.provider, self.note, self.safety_note):
             widget.setVisible(not enabled)
-        self.cancel_button.setText(('Abbrechen' if self.de else 'Cancel') if enabled else 'Abbrechen / Cancel')
         if enabled:
             self.provider.setCurrentIndex(self.provider.findData('iclouddrive'))
         self.restart_button.setVisible(not enabled or self.profile is not None)
@@ -1426,6 +1425,8 @@ class OnlineDialog(QDialog):
             return
         self.connected_profile_id = None
         kind = self.provider.currentData()
+        self.note.setVisible(not self.icloud_setup)
+        self.safety_note.setVisible(not self.icloud_setup)
         self.icloud_web_button.setVisible(kind == 'iclouddrive')
         self.icloud_web_hint.setVisible(kind == 'iclouddrive')
         if self.icloud_setup:
@@ -1851,13 +1852,18 @@ class OnlineDialog(QDialog):
         self.provider_changed()
         self.name.setText(profile['name'])
         self.editing_profile = dict(profile)
-        if profile['kind'] not in server.SERVER_KINDS:
-            self.next_button.setText('Erneut anmelden' if self.de else 'Sign in again')
-            self.help.setText('Gespeicherten Ort bearbeiten / Edit saved location')
         if profile['kind'] in server.SERVER_KINDS:
             self.server_form.load(profile)
+            self.status.setText('Trenne die Verbindung, bevor du die Server-Einstellungen speicherst.' if self.de else
+                                'Disconnect before saving the server settings.')
+        else:
+            self.next_button.setText('Erneut anmelden' if self.de else 'Sign in again')
+            self.help.clear()
+            self.note.hide()
+            self.safety_note.hide()
+            self.status.setText('Melde dich erneut an, um diese gespeicherte Verbindung zu aktualisieren.' if self.de else
+                                'Sign in again to update this saved connection.')
         self.answer.hide()
-        self.status.setText('Anzeigename speichern; für Zugangsdaten Erneut anmelden wählen. Server-Einstellungen vor dem Speichern trennen. / Save display name; sign in again to change credentials. Disconnect before saving server settings.')
 
     def save_display_name(self):
         profile = self.saved.currentData()
