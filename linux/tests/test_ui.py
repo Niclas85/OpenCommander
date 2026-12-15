@@ -2062,6 +2062,36 @@ def test_directory_size_waits_to_verify_identity_against_pending_properties(wind
         dialog.close()
 
 
+@pytest.mark.parametrize(('language', 'button_label', 'notice'), [
+    ('de', 'Ordnergröße berechnen', 'Die Größe gilt für den aktuellen Pfad.'),
+    ('en', 'Calculate folder size', 'The size is for the current path.'),
+])
+def test_folder_size_explains_limited_folder_identity(window, app, monkeypatch, language, button_label, notice):
+    from PySide6.QtWidgets import QPushButton
+    from opencommander import properties_ui
+    from opencommander.filesystem import Entry
+
+    path = window.panes[0].directory
+    window.change_language(language)
+
+    def invoke(action, *_):
+        if action == 'properties':
+            return dict(name=path.name, path=str(path), directory=True, folder_identity=[42, 700])
+        return dict(bytes=71, files=1, directories=0, errors=0, complete=True,
+                    folder_identity=[42, 700], folder_identity_limited=True)
+
+    monkeypatch.setattr(properties_ui, 'invoke', invoke)
+    dialog = properties_ui.PropertiesDialog(window, Entry(path.name, path, True))
+    dialog.show()
+    try:
+        button = next(widget for widget in dialog.findChildren(QPushButton) if widget.text() == button_label)
+        button.click()
+        wait(app, lambda: notice in dialog.details.toPlainText())
+        assert '(71 Bytes)' in dialog.details.toPlainText()
+    finally:
+        dialog.close()
+
+
 def test_repeated_enter_during_folder_size_does_not_close_properties(window, app, monkeypatch):
     from threading import Event
     from PySide6.QtWidgets import QPushButton

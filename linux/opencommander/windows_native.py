@@ -972,6 +972,9 @@ def directory_size(path, expected_identity=None, *, report_identity=False, langu
                 raise RuntimeError(changed)
             if report_identity:
                 result['folder_identity'] = original
+                # rclone reports a volume and timestamp without a stable folder ID.
+                if len(original) == 2:
+                    result['folder_identity_limited'] = True
         return result
 
     queue = [root]

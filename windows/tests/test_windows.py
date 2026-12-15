@@ -1815,6 +1815,7 @@ def test_rclone_folder_size_ignores_unstable_directory_ids_but_checks_the_volume
     monkeypatch.setattr(Path, 'lstat', provider_stat)
     result = windows_native.directory_size(folder, [41, 200], report_identity=True)
     assert result['bytes'] == 4 and result['folder_identity'] == [41, 200] and revision >= 2
+    assert result['folder_identity_limited'] is True
     for changed_identity in ([99, 200], [41, 201]):
         with pytest.raises(RuntimeError, match='folder was replaced'):
             windows_native.directory_size(folder, changed_identity)

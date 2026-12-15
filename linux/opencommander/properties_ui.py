@@ -266,6 +266,9 @@ class PropertiesDialog(QDialog):
                     size_text = (f"{status}: {human_size(value['bytes'])} ({value['bytes']} Bytes)\n"
                                  f"{value['files']} {'Dateien' if de else 'files'}, {value['directories']} {'Ordner' if de else 'folders'}, "
                                  f"{value['errors']} {'Zugriffsfehler' if de else 'access errors'}")
+                    if value.get('folder_identity_limited'):
+                        size_text += ('\nDie Größe gilt für den aktuellen Pfad. Diese Einbindung meldet keine eindeutige Ordnerkennung.'
+                                      if de else '\nThe size is for the current path. This mount does not report a stable folder ID.')
                 update_details(show_size=True)
 
             def timed_out():
