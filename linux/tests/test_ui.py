@@ -5458,6 +5458,26 @@ def test_local_flush_and_completed_card_show_the_actual_phase(window, language, 
     window.engine.transfers.delete(job['id'])
 
 
+def test_saved_disk_full_transfer_explains_how_to_resume_in_both_languages(window):
+    from opencommander.cloud_binding import describe_transfer_failure
+
+    job = window.engine.transfers.create([window.panes[0].directory / 'Grüße.txt'],
+                                        window.panes[1].directory, 'keep')
+    failure = '[Errno 28] No space left on device'
+    job.update(status='blocked', error=failure, last_error=failure)
+    window.engine.transfers.save(job)
+    card = window.transfers.add(window.engine.transfers.get(job['id']))
+    card.minimize.setChecked(False)
+    for language, instruction in [('de', 'Nicht genügend Speicherplatz. Platz freigeben'),
+                                  ('en', 'Not enough free space. Free up space')]:
+        window.change_language(language)
+        details = card.render()
+        assert instruction in details and failure in details
+    assert window.engine.transfers.get(job['id'])['last_error'] == failure
+    assert describe_transfer_failure(failure, german=False) == 'Not enough free space.\n' + failure
+    window.engine.transfers.delete(job['id'])
+
+
 def test_location_settings_removal_guidance_and_theme_sync(window):
     from opencommander.location_settings import LocationSettingsDialog
     window.change_language('de')

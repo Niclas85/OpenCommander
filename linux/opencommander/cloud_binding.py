@@ -30,12 +30,18 @@ class CloudBindingChanged(CloudAccountCheckError):
         super().__init__(_BINDING_CHANGED)
 
 
-def describe_transfer_failure(message, *, german):
+def describe_transfer_failure(message, *, german, can_resume=False):
     if message in (_BINDING_CHANGED, _PREVIOUS_ACCOUNT, ' / '.join(_TRANSFER_ACCOUNT_CHANGED)):
         return _TRANSFER_ACCOUNT_CHANGED[0 if german else 1]
     from .cloud_listing import _CLOUD_ACCESS_DENIED, _CLOUD_RATE_LIMIT, _CLOUD_STORAGE_FULL
     if message in (_CLOUD_STORAGE_FULL, _CLOUD_ACCESS_DENIED, _CLOUD_RATE_LIMIT):
         return message.split(' / ', 1)[0 if german else 1]
+    if message.startswith(('[Errno 28]', '[WinError 39]', '[WinError 112]')):
+        summary = 'Nicht genügend Speicherplatz.' if german else 'Not enough free space.'
+        if can_resume:
+            summary += (' Platz freigeben und »Fortsetzen« wählen.' if german else
+                        ' Free up space, then choose Resume.')
+        return summary + '\n' + message
     return message
 
 

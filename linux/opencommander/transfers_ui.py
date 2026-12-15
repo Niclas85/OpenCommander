@@ -420,7 +420,7 @@ class TransferCard(QFrame):
                         'Only “Paused – saved” confirms the saved state. Other areas remain available.')
         from .cloud_binding import describe_transfer_failure
         if self.error:
-            error = describe_transfer_failure(self.error, german=de)
+            error = describe_transfer_failure(self.error, german=de, can_resume=self.resume.isEnabled() and self.state == 'blocked')
             if missing := self.job.get('smb_identity_missing_path'):
                 from .resumable_copy import smb_identity_missing_message
                 error = smb_identity_missing_message(missing, de)
