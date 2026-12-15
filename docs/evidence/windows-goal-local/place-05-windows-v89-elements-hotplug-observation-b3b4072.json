@@ -1,0 +1,40 @@
+{
+  "build": "Windows v89 x64",
+  "product_commit": "b3b4072",
+  "related_cases": [
+    "PLACE-05",
+    "DEVICE-01"
+  ],
+  "windows_drive_type_for_elements": 3,
+  "helper_classifies_elements_as_usb": true,
+  "stable_volume_identity_matches_windows": true,
+  "helper_classifies_internal_ntfs_as_drive": true,
+  "fixed_media_shell_eject_flag": false,
+  "package": {
+    "entries": 749,
+    "manifest_sha256": "225b61ad61d40a5880c899e3056e63ae2a71b45e064b357e934c412e48ef7189",
+    "app_exe_sha256": "b1bf79f172ad56b227b7cf81641378909f079aada0b51cb695c4011eeb5b723c",
+    "previous_manifest_sha256": "83b4fd729aa095992447e64fef4507cc90751c379aa7856f1d1ff01b05d4b20b",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.ui"
+    ]
+  },
+  "visible_order_after_legacy_settings_migration": [
+    "QA Place B",
+    "Elements (D:)",
+    "QA Place A"
+  ],
+  "visible_order_after_restart": [
+    "QA Place B",
+    "Elements (D:)",
+    "QA Place A"
+  ],
+  "status": "incomplete",
+  "reason": "Windows continued to report the original WD Elements volume throughout the 480-second observation window. The test did not issue an eject command.",
+  "test_windows_closed": true,
+  "archive_sha256": "c95d15b82d11c517039415885fd47285a6a7b24f5bc7477d20709ea34b5befb9",
+  "observation_timeout_seconds": 480,
+  "app_saw_disconnect": false,
+  "reconnect_phase_reached": false
+}

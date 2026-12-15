@@ -2238,3 +2238,7 @@ Der vollständige Ubuntu-Lauf mit prüfsummenverifiziertem rclone 1.75.2 ergab 7
 ### Vollständiger Linux-Nachlauf und native Windows-Fensterrahmen für v89
 
 Der Linux-Gesamtlauf aus dem vollständigen Git-Archiv `792905e` endete mit 776 bestandenen und 186 übersprungenen Fällen. Kein Test schlug fehl. Das Archiv enthielt den Linux-Quellbaum und das Paketprüfskript unter release/linux. Das SSH-Askpass-Skript hatte im Archiv ein ausführbares Dateirecht und LF-Zeilenenden. Die Google-Testdaten prüfen die Browser-Vorauswahl mit und ohne mitgelieferte OAuth-Anwendung. Beide Varianten bestanden gezielt auf Windows und Linux. Die sechs Windows-Qt-Nachtests mit nativem Fensterrahmen bestanden ebenfalls. Sie verwendeten zwei simulierte Arbeitsflächen und Skalierungen von 100, 150 und 200 Prozent. [Prüfprotokoll](../evidence/windows-goal-local/cross-platform-full-linux-and-native-windows-frames-v89-792905e.json)
+
+### PLACE-05 · WD Elements in der entpackten Windows-v89-App
+
+Die entpackte EXE aus `b3b4072` erkannte WD Elements (D:) als USB-Datenträger und speicherte dessen Position anhand der Volume-ID. Nach einem regulären App-Neustart war die Platte weiterhin zwischen den beiden Testorten sichtbar. Windows meldete das ursprüngliche Volume während der gesamten 480 Sekunden als verbunden. Das Testfenster wurde regulär geschlossen. Der Test löste keinen Auswurf aus. PLACE-05 bleibt für den physischen Wiederanschluss teilbelegt. [Prüfprotokoll](../evidence/windows-goal-local/place-05-windows-v89-elements-hotplug-observation-b3b4072.json)
