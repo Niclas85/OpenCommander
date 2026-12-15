@@ -1997,6 +1997,7 @@ def test_replacement_undo_rejects_changed_ntfs_backup(tmp_path, monkeypatch, whe
 @pytest.mark.parametrize('side', ['source', 'target'])
 def test_generic_move_undo_requires_original_directory_after_checkpoint(tmp_path, monkeypatch, side):
     from opencommander import operations
+    from opencommander.history_ui import describe_undo_conflict
     from opencommander.operations import Cancelled
 
     state, source_dir, target_dir = (tmp_path / name for name in ('state', 'source', 'target'))
@@ -2039,6 +2040,9 @@ def test_generic_move_undo_requires_original_directory_after_checkpoint(tmp_path
         with pytest.raises(SafetyError, match=f'original {side if side == "source" else "destination"} location'):
             reopened.undo(operation['id'])
         assert reopened.history[0]['id'] == operation['id']
+        outcome = FileEngine(state).history[0]['undo_error']
+        assert ('Quelle' if side == 'source' else 'Ziel') in describe_undo_conflict(outcome)
+        assert ('source' if side == 'source' else 'destination') in describe_undo_conflict(outcome, german=False)
         if replacement:
             assert list(original.iterdir()) == [control] and control.read_bytes() == b'control'
             control.unlink()

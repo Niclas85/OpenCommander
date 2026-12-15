@@ -1781,14 +1781,17 @@ class FileEngine:
                 from_directory, to_directory = record.get('undo_move_locations', (None, None))
                 if (not exists(source)
                         or (from_directory and windows_undo_directory(source.parent) != from_directory)):
-                    raise UndoConflict('backup_changed', source,
+                    raise UndoConflict('source_location_unavailable', source,
                                        'Rückgängig gestoppt: Ursprüngliche Quelle nicht verfügbar. / '
                                        'Undo stopped: the original source location is unavailable.')
-                if (not exists(backup)
-                        or (to_directory and windows_undo_directory(target.parent) != to_directory)):
-                    raise UndoConflict('backup_changed', target,
+                if to_directory and windows_undo_directory(target.parent) != to_directory:
+                    raise UndoConflict('destination_location_unavailable', target,
                                        'Rückgängig gestoppt: Ursprüngliches Ziel nicht verfügbar. / '
                                        'Undo stopped: the original destination location is unavailable.')
+                if not exists(backup):
+                    raise UndoConflict('backup_changed', backup,
+                                       'Rückgängig gestoppt: Ursprüngliche Sicherung fehlt. / '
+                                       'Undo stopped: the original backup is missing.')
             if backup and ((not move_receipt and copy_profile is None) or exists(backup)):
                 rename_new(backup, target)
             if move_profile is None:
