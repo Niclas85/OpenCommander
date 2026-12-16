@@ -1,0 +1,362 @@
+{
+  "case": "REG-XP-082",
+  "status": "partial",
+  "build": "Windows v127 x64",
+  "product_commit": "148c76eb",
+  "recorded_at": "2026-12-16T14:07:08.607892+01:00",
+  "zip_sha256": "c43ad920c4ffef9a2195f94f0d7c34f6f943b20cac32d91a0e48afb5f8a4a8a4",
+  "expected": "Canonical proof is identical across case/Unicode aliases. A change in account, parent, or revision and an unverified path must be refused before publication. A rejected resume retains the original checkpoint.",
+  "method": "The unchanged Windows iCloud helper was exercised with a TLS proxy on 127.0.0.1 that served synthetic account and filesystem metadata. A Python driver executed the iCloud transfer module bytecode extracted from the verified Windows EXE. Its helper path and child proxy and certificate environment were injected. Only the child process trusted the fixture certificate. Local synthetic mount paths supplied file selections.",
+  "network_scope": "The proxy accepted the two fixture TLS destinations and served all replies locally without forwarding. No original profile, token, or provider data was used.",
+  "harness_sha256": "ffbb0a0c2607ba3bad9b368dde5f088efa4209662c996108af9a044fa833fd9c",
+  "evidence": {
+    "same-account-uppercase": {
+      "accepted": true,
+      "calls": [
+        [
+          "account",
+          null
+        ],
+        [
+          "account",
+          null
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::root"
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::fixture-folder"
+        ],
+        [
+          "account",
+          null
+        ]
+      ],
+      "value": {
+        "version": 1,
+        "namespace": "icloud:bcf5bcaca017b300fa425edf6f6ad57491f95bed8fb35724388423060706cfab",
+        "components": [
+          "Prüfung",
+          "Report.txt"
+        ],
+        "itemID": "FILE::com.apple.CloudDocs::fixture-report",
+        "parentID": "FOLDER::com.apple.CloudDocs::fixture-folder",
+        "directory": false,
+        "etag": "etag-a"
+      }
+    },
+    "same-account-decomposed": {
+      "accepted": true,
+      "calls": [
+        [
+          "account",
+          null
+        ],
+        [
+          "account",
+          null
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::root"
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::fixture-folder"
+        ],
+        [
+          "account",
+          null
+        ]
+      ],
+      "value": {
+        "version": 1,
+        "namespace": "icloud:bcf5bcaca017b300fa425edf6f6ad57491f95bed8fb35724388423060706cfab",
+        "components": [
+          "Prüfung",
+          "Report.txt"
+        ],
+        "itemID": "FILE::com.apple.CloudDocs::fixture-report",
+        "parentID": "FOLDER::com.apple.CloudDocs::fixture-folder",
+        "directory": false,
+        "etag": "etag-a"
+      }
+    },
+    "different-account": {
+      "accepted": true,
+      "calls": [
+        [
+          "account",
+          null
+        ],
+        [
+          "account",
+          null
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::root"
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::fixture-folder"
+        ],
+        [
+          "account",
+          null
+        ]
+      ],
+      "value": {
+        "version": 1,
+        "namespace": "icloud:64c5657738a6762cc84cc196f688566399406486789ec37f767a32cae1aaf75c",
+        "components": [
+          "Prüfung",
+          "Report.txt"
+        ],
+        "itemID": "FILE::com.apple.CloudDocs::fixture-report",
+        "parentID": "FOLDER::com.apple.CloudDocs::fixture-folder",
+        "directory": false,
+        "etag": "etag-a"
+      }
+    },
+    "new-version": {
+      "accepted": true,
+      "calls": [
+        [
+          "account",
+          null
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::root"
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::fixture-folder"
+        ],
+        [
+          "account",
+          null
+        ]
+      ],
+      "value": {
+        "version": 1,
+        "namespace": "icloud:bcf5bcaca017b300fa425edf6f6ad57491f95bed8fb35724388423060706cfab",
+        "components": [
+          "Prüfung",
+          "Report.txt"
+        ],
+        "itemID": "FILE::com.apple.CloudDocs::fixture-report",
+        "parentID": "FOLDER::com.apple.CloudDocs::fixture-folder",
+        "directory": false,
+        "etag": "etag-b"
+      }
+    },
+    "parent-change": {
+      "accepted": false,
+      "calls": [
+        [
+          "account",
+          null
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::root"
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::fixture-folder"
+        ]
+      ],
+      "value": null
+    },
+    "missing-etag": {
+      "accepted": false,
+      "calls": [
+        [
+          "account",
+          null
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::root"
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::fixture-folder"
+        ]
+      ],
+      "value": null
+    },
+    "shared": {
+      "accepted": false,
+      "calls": [
+        [
+          "account",
+          null
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::root"
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::fixture-folder"
+        ]
+      ],
+      "value": null
+    },
+    "collision": {
+      "accepted": false,
+      "calls": [
+        [
+          "account",
+          null
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::root"
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::fixture-folder"
+        ]
+      ],
+      "value": null
+    },
+    "switch-during-proof": {
+      "accepted": false,
+      "calls": [
+        [
+          "account",
+          null
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::root"
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::fixture-folder"
+        ],
+        [
+          "account",
+          null
+        ]
+      ],
+      "value": null
+    },
+    "tree-with-empty-folder": {
+      "accepted": true,
+      "calls": [
+        [
+          "account",
+          null
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::root"
+        ],
+        [
+          "account",
+          null
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::fixture-folder"
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::fixture-empty"
+        ],
+        [
+          "account",
+          null
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::root"
+        ],
+        [
+          "account",
+          null
+        ]
+      ],
+      "value": {
+        "version": 1,
+        "root": {
+          "version": 1,
+          "namespace": "icloud:bcf5bcaca017b300fa425edf6f6ad57491f95bed8fb35724388423060706cfab",
+          "components": [
+            "Prüfung"
+          ],
+          "itemID": "FOLDER::com.apple.CloudDocs::fixture-folder",
+          "parentID": "FOLDER::com.apple.CloudDocs::root",
+          "directory": true,
+          "etag": "revision:Prüfung"
+        },
+        "entries": [
+          {
+            "path": "Empty",
+            "itemID": "FOLDER::com.apple.CloudDocs::fixture-empty",
+            "parentID": "FOLDER::com.apple.CloudDocs::fixture-folder",
+            "directory": true,
+            "etag": "revision:Empty"
+          },
+          {
+            "path": "Report.txt",
+            "itemID": "FILE::com.apple.CloudDocs::fixture-report",
+            "parentID": "FOLDER::com.apple.CloudDocs::fixture-folder",
+            "directory": false,
+            "etag": "etag-a"
+          }
+        ]
+      }
+    },
+    "tree-shared-file": {
+      "accepted": false,
+      "calls": [
+        [
+          "account",
+          null
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::root"
+        ],
+        [
+          "account",
+          null
+        ],
+        [
+          "directory",
+          "FOLDER::com.apple.CloudDocs::fixture-folder"
+        ]
+      ],
+      "value": null
+    },
+    "frozen-app-and-checkpoint": {
+      "exe_sha256": "d563263b680ed7911e1adb57195daa3af1dda325c581ed12c0648ac1c920f576",
+      "module_verified_equal_to_archive": true,
+      "packaged_helper_sha256": "8b71244cad2cf791dc5725ee989625e4cbc548e5a249fb045ebaa7258efb2810",
+      "results": {
+        "alias_fingerprint_matches": true,
+        "foreign_account_fingerprint_differs": true,
+        "same_file_and_parent_ids": true,
+        "baseline": "accepted and verified before publication",
+        "etag-change": "SafetyError",
+        "parent-change": "CloudError",
+        "missing-etag": "CloudError",
+        "shared": "CloudError",
+        "collision": "CloudError",
+        "switch-during-proof": "CloudError",
+        "substituted-account": "SafetyError"
+      },
+      "local_checkpoint_sha256_before_and_after": "d95b9ddc7d03d1d73f80cc20695cc42cb3c622c5482a214abdc38ec9b3026b2c"
+    }
+  },
+  "previous_native_live_file_proof": "reg-xp-082-windows-packaged-icloud-proof-5a175c1.json",
+  "remaining": "Full Windows app run on a nested iCloud folder with interruption after the first file, process restart, controlled revision change, resumption of only the missing file, and Undo. Two separately verified own live accounts are still untested."
+}
