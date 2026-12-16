@@ -1,0 +1,32 @@
+{
+  "build": "Windows v99 x64",
+  "setup": {
+    "pid": 1000,
+    "started": "2026-12-16T02:43:54.3861264+01:00",
+    "product_commit": "d37e803d",
+    "source_sha256": "62b682b6b72ce36b9ea7f757b0a4b6db8f163060301666556690e0a31e77ff9a",
+    "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+    "ffmpeg_sha256": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3",
+    "previous_rclone_sha256": "3ac0dba3a883555f0c0daabc8a87c8f78e531f339780335e07beadf77734b5bc",
+    "command": "-u -m pytest -q -ra -p no:cacheprovider -p v99_live_reports windows/tests --junitxml=../windows-full.xml"
+  },
+  "results": {
+    "tests": 1375,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 23,
+    "passed": 1352
+  },
+  "seconds": 1009.792,
+  "junit": {
+    "path": "build/qa-v99-clipboard-revision/windows-full-20261216-024351/windows-full.xml",
+    "sha256": "16c95bf2b9ed7b6e3faea5762bb5b43e77ee61dbbdda34639296fe2df0f8c639"
+  },
+  "legacy_case_set": "Verified v98 Windows full regression",
+  "additional_passed_tests": [
+    "test_completed_cut_keeps_new_clipboard_selection_with_same_paths[False]",
+    "test_completed_cut_keeps_new_clipboard_selection_with_same_paths[True]"
+  ],
+  "skipped_set_matches_v98": true,
+  "note": "This is the Windows source suite through windows/tests, with private runtime paths and a dedicated test profile. The aborted invocation through linux/tests is excluded. The Linux-side venv test and packaged Windows app checks have independent evidence."
+}
