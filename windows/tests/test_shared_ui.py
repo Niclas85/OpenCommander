@@ -2,6 +2,47 @@
 from test_ui import *
 
 
+def test_unmounted_windows_portable_device_visibility_is_persisted(window, app, monkeypatch):
+    from PySide6.QtCore import QSettings
+    from opencommander import windows_devices
+    from opencommander.location_preferences import load_preferences
+
+    window.integration_timer.stop()
+    wait(app, lambda: not window.integration_scanning)
+    path = window.state_dir / 'device-mount'
+    monkeypatch.setattr(windows_devices, 'paths', lambda identifier: (path, path.parent / 'device-private'))
+    device = dict(id='wpd:qa-portable-device', name='QA portable device (MTP)',
+                  kind='MTP', path='', mounted=False)
+
+    def labels():
+        return [button.text() for button in window.place_buttons]
+
+    window.integration_locations = [device]
+    window.update_places()
+    assert device['name'] in labels()
+    window.location_settings()
+    dialog = window.location_settings_dialog
+    row = next(index for index, value in enumerate(dialog.rows) if value['name'] == device['name'])
+    dialog.table.item(row, 0).setCheckState(Qt.Unchecked)
+    assert device['name'] not in labels()
+    dialog.close()
+
+    saved = QSettings(window.settings.fileName(), QSettings.IniFormat)
+    window.location_preferences = load_preferences(saved.value('locations', '[]'))
+    window.integration_locations = [dict(device, path=str(path), mounted=True)]
+    window.update_places()
+    assert device['name'] not in labels()
+    window.integration_locations = [device]
+    window.update_places()
+    assert device['name'] not in labels()
+
+    window.location_settings()
+    dialog = window.location_settings_dialog
+    row = next(index for index, value in enumerate(dialog.rows) if value['name'] == device['name'])
+    dialog.table.item(row, 0).setCheckState(Qt.Checked)
+    assert device['name'] in labels()
+
+
 def test_windows_native_title_bars_follow_theme(tmp_path, app):
     import ctypes
     from ctypes import wintypes

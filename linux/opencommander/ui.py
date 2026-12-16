@@ -4048,8 +4048,11 @@ class MainWindow(QMainWindow):
         locations += [(path.name, path) for path in mounts + getattr(self, 'local_cloud_places', [])]
         from .online_ui import mount_path
         from .provider_mounts import register
+        portable_paths = {}
         if os.name == 'nt':
             from .windows_devices import paths as device_paths
+            portable_paths = {row['id']: device_paths(row['id'])[0] for row in self.integration_locations
+                              if row.get('kind') == 'MTP'}
             removable_keys = {'device:' + row['id']: 'device:' + row['volume_id'] for row in self.integration_locations
                               if row.get('kind') == 'USB' and row.get('volume_id')}
             if removable_keys and any(key in removable_keys for key in self.place_order):
@@ -4059,7 +4062,7 @@ class MainWindow(QMainWindow):
             for device in self.integration_locations:
                 if device.get('kind') == 'MTP' and device.get('mounted') and device.get('path'):
                     root = Path(device['path'])
-                    if root == device_paths(device['id'])[0] and (root.is_mount() or root.is_junction()):
+                    if root == portable_paths[device['id']] and (root.is_mount() or root.is_junction()):
                         register(root, portable=True)
         online_mounts = [(row['name'], mount_path(self.state_dir, row['id'])) for row in self.online_profiles]
         for _, path in online_mounts:
@@ -4073,7 +4076,10 @@ class MainWindow(QMainWindow):
         trash.setIcon(self.style().standardIcon(QStyle.SP_TrashIcon))
         trash.clicked.connect(self.show_trash)
         rows = [dict(key='trash', button=trash)]
-        self.known_locations = locations
+        self.known_locations = locations + [
+            (device['name'], portable_paths[device['id']]) for device in self.integration_locations
+            if device['id'] in portable_paths and not device.get('path')
+        ]
         locations = [(name, Path(path)) for name, path in configured_locations(locations, self.location_preferences)]
         seen = set()
         for name, path in locations:
@@ -4119,10 +4125,18 @@ class MainWindow(QMainWindow):
                 button.clicked.connect(lambda checked=False, path=path: self.active.navigate(path))
             button.edit_place = lambda profile=profile: self.edit_online_profile(profile) if profile else self.location_settings()
             rows.append(dict(key=button.place_key, button=button))
+        preferences_by_path = {Path(row['path']): row for row in self.location_preferences}
         for device in self.integration_locations:
             if device.get('mounted') or device.get('path'):
                 continue
-            button = PlaceButton(self, device['name'], 'device:' + device['id'])
+            portable_path = portable_paths.get(device['id'])
+            preference = preferences_by_path.get(portable_path)
+            if preference and not preference['enabled']:
+                continue
+            name = preference['name'] if preference else device['name']
+            button = PlaceButton(self, name, 'device:' + device['id'])
+            if portable_path is not None:
+                button.edit_place = self.location_settings
             button.setIcon(drive_icon(self.style(), device['kind']) if os.name == 'nt' else
                            self.style().standardIcon(QStyle.SP_DriveHDIcon))
             button.setObjectName('unmountedDevice')
