@@ -86,6 +86,16 @@ from opencommander.operations import FileEngine, SafetyError, checked_members, r
 from opencommander.platform_support import data_directory, helper_command, root_directory
 
 
+@pytest.mark.parametrize('entry_point', ['OpenCommander.exe', 'helpers/OpenCommanderHelper.exe'])
+def test_frozen_device_bridge_launches_the_packaged_helper(tmp_path, monkeypatch, entry_point):
+    import sys
+
+    monkeypatch.setattr(sys, 'frozen', True, raising=False)
+    monkeypatch.setattr(sys, 'executable', str(tmp_path / entry_point))
+
+    assert helper_command('device_bridge') == [str(tmp_path / 'helpers/OpenCommanderHelper.exe'), 'device_bridge']
+
+
 def test_native_paths_and_drive_identity(tmp_path):
     assert data_directory().name == 'OpenCommander'
     assert root_directory().is_absolute()

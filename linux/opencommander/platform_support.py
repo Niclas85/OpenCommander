@@ -40,7 +40,11 @@ def root_directory():
 def helper_command(name):
     if WINDOWS:
         if getattr(sys, 'frozen', False):
-            return [str(Path(sys.executable).parent / 'helpers/OpenCommanderHelper.exe'), name]
+            executable = Path(sys.executable)
+            if (executable.name.casefold() == 'opencommanderhelper.exe'
+                    and executable.parent.name.casefold() == 'helpers'):
+                return [str(executable), name]
+            return [str(executable.parent / 'helpers/OpenCommanderHelper.exe'), name]
         return [sys.executable, str(Path(__file__).with_name(name + '.py'))]
     return ['/usr/bin/python3', str(Path(__file__).with_name(name + '.py'))]
 
