@@ -1,0 +1,355 @@
+{
+  "build": "Windows v129 x64",
+  "commit": "ed35b8f6",
+  "cases": [
+    "PROP-05",
+    "PROP-06",
+    "PROP-07"
+  ],
+  "v128_before_native": {
+    "build": "Windows v128 x64",
+    "product_commit": "1df82287",
+    "installed_exe_sha256": "e922943d77f891a5d6aefe1bb5a7d4808b1ec1ad20803076e64df45b23478339",
+    "qt_process_scale": 1.0,
+    "language": "en",
+    "theme": "light",
+    "file_count": 50,
+    "status": "incomplete",
+    "key_steps": [
+      {
+        "stage": "mouse selection",
+        "selected": "QA row 01.txt",
+        "row_rectangle": [
+          234.0,
+          407.0,
+          165.0,
+          52.0
+        ],
+        "table_rectangle": [
+          234.0,
+          373.0,
+          175.0,
+          114.0
+        ]
+      },
+      {
+        "stage": "Down before End",
+        "selected": "QA row 02.txt",
+        "row_rectangle": [
+          234.0,
+          415.0,
+          165.0,
+          52.0
+        ],
+        "table_rectangle": [
+          234.0,
+          353.0,
+          175.0,
+          114.0
+        ]
+      }
+    ],
+    "compact_window": [
+      15,
+      20,
+      805,
+      555
+    ],
+    "error": "TimeoutError('End: selected row is visible')",
+    "closed": true
+  },
+  "v128_before_regression": {
+    "tests": 1,
+    "skipped": 0,
+    "errors": 0,
+    "failures": 1
+  },
+  "v129_native": [
+    {
+      "build": "Windows v129 x64",
+      "product_commit": "ed35b8f6",
+      "tested_exe_sha256": "b41dbbeeef5588b14da51f3a30bde8e7b5ee10aa94dc82d70c23d8d069bb24a3",
+      "qt_process_scale": 1.0,
+      "language": "en",
+      "theme": "light",
+      "file_count": 50,
+      "status": "passed",
+      "key_steps": [
+        {
+          "stage": "mouse selection",
+          "selected": "QA row 01.txt",
+          "row_rectangle": [
+            234.0,
+            407.0,
+            165.0,
+            52.0
+          ],
+          "table_rectangle": [
+            234.0,
+            373.0,
+            175.0,
+            114.0
+          ]
+        },
+        {
+          "stage": "Down before End",
+          "selected": "QA row 02.txt",
+          "row_rectangle": [
+            234.0,
+            415.0,
+            165.0,
+            52.0
+          ],
+          "table_rectangle": [
+            234.0,
+            353.0,
+            175.0,
+            114.0
+          ]
+        },
+        {
+          "stage": "End",
+          "selected": "QA row 50.txt",
+          "row_rectangle": [
+            234.0,
+            415.0,
+            165.0,
+            52.0
+          ],
+          "table_rectangle": [
+            234.0,
+            353.0,
+            175.0,
+            114.0
+          ]
+        },
+        {
+          "stage": "Page Up",
+          "selected": "QA row 49.txt",
+          "row_rectangle": [
+            234.0,
+            387.0,
+            165.0,
+            52.0
+          ],
+          "table_rectangle": [
+            234.0,
+            353.0,
+            175.0,
+            114.0
+          ]
+        },
+        {
+          "stage": "Home",
+          "selected": "QA row 01.txt",
+          "row_rectangle": [
+            234.0,
+            387.0,
+            165.0,
+            52.0
+          ],
+          "table_rectangle": [
+            234.0,
+            353.0,
+            175.0,
+            114.0
+          ]
+        },
+        {
+          "stage": "Down",
+          "selected": "QA row 02.txt",
+          "row_rectangle": [
+            234.0,
+            415.0,
+            165.0,
+            52.0
+          ],
+          "table_rectangle": [
+            234.0,
+            353.0,
+            175.0,
+            114.0
+          ]
+        }
+      ],
+      "compact_window": [
+        15,
+        20,
+        805,
+        555
+      ],
+      "screenshot_end": {
+        "name": "native-keyboard-end.png",
+        "sha256": "5a25fb993cb6f7d36900ee7b74fdccefdffddcfcdf1d160658bea9a076d19bdc",
+        "width": 790,
+        "height": 535
+      },
+      "screenshot_home": {
+        "name": "native-keyboard-home.png",
+        "sha256": "0b4edba1fd2983e8e69edd30ade2cb9797c1d938e661d9cb93ab124f08137579",
+        "width": 790,
+        "height": 535
+      },
+      "synthetic_files_and_target_unchanged": true,
+      "closed": true,
+      "local_capture_directory": "build/qa-v129-compact-keyboard/8fba0cfd84"
+    },
+    {
+      "build": "Windows v129 x64",
+      "product_commit": "ed35b8f6",
+      "tested_exe_sha256": "b41dbbeeef5588b14da51f3a30bde8e7b5ee10aa94dc82d70c23d8d069bb24a3",
+      "qt_process_scale": 1.5,
+      "language": "de",
+      "theme": "dark",
+      "file_count": 50,
+      "status": "passed",
+      "key_steps": [
+        {
+          "stage": "mouse selection",
+          "selected": "QA row 01.txt",
+          "row_rectangle": [
+            325.0,
+            664.0,
+            240.0,
+            78.0
+          ],
+          "table_rectangle": [
+            325.0,
+            612.0,
+            255.0,
+            174.0
+          ]
+        },
+        {
+          "stage": "Down before End",
+          "selected": "QA row 02.txt",
+          "row_rectangle": [
+            325.0,
+            634.0,
+            240.0,
+            78.0
+          ],
+          "table_rectangle": [
+            325.0,
+            538.0,
+            255.0,
+            174.0
+          ]
+        },
+        {
+          "stage": "End",
+          "selected": "QA row 50.txt",
+          "row_rectangle": [
+            325.0,
+            634.0,
+            240.0,
+            78.0
+          ],
+          "table_rectangle": [
+            325.0,
+            538.0,
+            255.0,
+            174.0
+          ]
+        },
+        {
+          "stage": "Page Up",
+          "selected": "QA row 49.txt",
+          "row_rectangle": [
+            325.0,
+            591.0,
+            240.0,
+            78.0
+          ],
+          "table_rectangle": [
+            325.0,
+            538.0,
+            255.0,
+            174.0
+          ]
+        },
+        {
+          "stage": "Home",
+          "selected": "QA row 01.txt",
+          "row_rectangle": [
+            325.0,
+            591.0,
+            240.0,
+            78.0
+          ],
+          "table_rectangle": [
+            325.0,
+            538.0,
+            255.0,
+            174.0
+          ]
+        },
+        {
+          "stage": "Down",
+          "selected": "QA row 02.txt",
+          "row_rectangle": [
+            325.0,
+            634.0,
+            240.0,
+            78.0
+          ],
+          "table_rectangle": [
+            325.0,
+            538.0,
+            255.0,
+            174.0
+          ]
+        }
+      ],
+      "compact_window": [
+        15,
+        20,
+        1200,
+        822
+      ],
+      "screenshot_end": {
+        "name": "native-keyboard-end.png",
+        "sha256": "877eb4607816e131dfd995365c0a60a5197342c5907ae9957f91f70cd8a812c6",
+        "width": 1185,
+        "height": 802
+      },
+      "screenshot_home": {
+        "name": "native-keyboard-home.png",
+        "sha256": "2762e593ffa4676e2399a14fd1a6c9583d049ac122e2b620c52ef632736ffcac",
+        "width": 1185,
+        "height": 802
+      },
+      "synthetic_files_and_target_unchanged": true,
+      "closed": true,
+      "local_capture_directory": "build/qa-v129-compact-keyboard/3d02c54082"
+    }
+  ],
+  "windows_targeted": {
+    "tests": 13,
+    "skipped": 0,
+    "errors": 0,
+    "failures": 0
+  },
+  "ubuntu_targeted": {
+    "tests": 13,
+    "skipped": 6,
+    "errors": 0,
+    "failures": 0
+  },
+  "archive": {
+    "zip_sha256": "59a613d2673f2ba7ef0ba01e7ac005bbb4f4595a04b2af68437d658a6eecc0e8",
+    "zip_bytes": 130205222,
+    "zip_members_verified": 752
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "7dc7cb547e297d8defbc66050def21e1cfb88900bceebbe6e3d5b2f6c59e1ed4"
+  },
+  "scope": "Candidate freshly extracted and verified. Installed per-user production version remained v128. Native captures use process-local Qt scaling."
+}

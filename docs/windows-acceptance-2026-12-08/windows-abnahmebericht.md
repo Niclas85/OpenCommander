@@ -4,6 +4,9 @@
 
 **Windows v128 x64 / 0.3.25rc13, Produktcommit 1df82287.** Alle 752 Paketdateien und der Starttest der installierten EXE bestanden. Die gezielten Nachtests bestanden in 251 Windows- und 175 Ubuntu-Fällen. Der vollständige automatisierte v128-Lauf mit gezielten Nachtests ergab 1’436 bestandene Fälle und sieben übersprungene Fälle. Zwei Fehlschläge im ersten Durchlauf beruhten auf der künstlich verkürzten Frist des Tests. Beide Varianten bestanden mit der normalen Wiederholungsfrist. [v128-Testkonto](../evidence/windows-goal-local/windows-v128-separate-account-start-acceptance-1df82287.json) · [v128-Gesamtlauf](../evidence/windows-goal-local/windows-v128-full-regression-1df82287.json) · [Windows-v128-ZIP](../../build/qa-v128-icloud-folder-id/package-reviewed/artifacts/OpenCommander-windows-x64.zip)
 
+
+**Prüfkandidat Windows v129, Produktcommit ed35b8f6.** Die entpackte EXE bestand die kompakte Tastaturnavigation und den Paketstart. Die reguläre Installation steht weiterhin auf v128. [v129-Prüfbeleg](../evidence/windows-goal-local/windows-v129-compact-keyboard-home-end-ed35b8f6.json) · [v129-Paket](../../build/qa-v129-compact-keyboard/package-reviewed/artifacts/OpenCommander-windows-x64.zip)
+
 ## Praktischer Abnahmestand
 
 Von **158 Windows-Fällen** sind **135 bestanden und 23 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **226 bestanden oder gleichwertig nachgeprüft, 53 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
@@ -2863,3 +2866,11 @@ Die beiden Teilprüfungen aus dem Git-Archiv zu 1df82287 deckten zusammen 1’44
 Die beiden fehlgeschlagenen Tests prüften die Wiederholung der Grössenberechnung bei ausstehender Metadaten- oder Unterordnerantwort. Die Testfrist von 400 Millisekunden galt versehentlich auch für die Wiederholung. Bei einer Gegenprobe waren bereits 12 Byte gezählt, doch die Frist lief vor der abschliessenden Prüfung ab. Testcommit fe39cdf2 verwendet die kurze Frist weiterhin für den blockierten Erstversuch. Die Wiederholung läuft mit der regulären App-Frist und muss weiterhin abschliessen, bevor die Antwort des ersten Versuchs freigegeben wird. Beide Varianten und drei benachbarte Tests bestanden im Quelllauf und mit Modulen aus der unveränderten v128-EXE.
 
 Über alle Läufe sind 1’436 verschiedene Fälle bestanden und sieben übersprungen. Fünf übersprungene Fälle benötigen Windows-Symlinkrechte und zwei verwenden reine Linux-Dienste. Die praktische 158er-Abnahme bleibt bei 135 bestandenen und 23 teilbelegten Fällen. [JUnit-Auswertung und SHA-256](../evidence/windows-goal-local/windows-v128-full-regression-1df82287.json)
+
+### Windows v129 · Pos1 und Ende im kompakten Dateibereich
+
+In der installierten v128-EXE blieb die markierte Zeile nach Ende im schmalen Fenster bei ausgeblendeter Metadatenspalte an ihrer alten Position. v129 verwendet in diesem Fall die sichtbare Namensspalte für das erste und letzte Ziel. Qt behält die übliche Auswahlbehandlung bei. Der Regressionstest bestätigt auch die Bereichsauswahl mit Umschalt+Ende.
+
+Die entpackte v129-EXE zeigte nach Ende Datei 50 in einer Liste mit 50 eigenen Dateien vollständig an. Bild auf, Pos1 und Pfeil nach unten zeigten die jeweils erwartete markierte Zeile. Der Ablauf bestand bei 100 Prozent im hellen englischen Fenster und bei 150 Prozent im dunklen deutschen Fenster. Alle Eingabedateien blieben bytegleich und beide Prüffenster schlossen regulär.
+
+13 gezielte Windows-Prüfungen und sieben Ubuntu-Prüfungen bestanden. Ubuntu übersprang sechs Windows-spezifische Varianten. Der Selbsttest und die SHA-256 aller 752 Paketdateien bestanden. ZIP-SHA-256 59a613d2673f2ba7ef0ba01e7ac005bbb4f4595a04b2af68437d658a6eecc0e8. [Prüfprotokoll](../evidence/windows-goal-local/windows-v129-compact-keyboard-home-end-ed35b8f6.json) · [100 Prozent](../../build/qa-v129-compact-keyboard/8fba0cfd84/native-keyboard-end.png) · [150 Prozent](../../build/qa-v129-compact-keyboard/3d02c54082/native-keyboard-end.png)
