@@ -6,7 +6,7 @@
 
 ## Praktischer Abnahmestand
 
-Von **158 Windows-Fällen** sind **131 bestanden und 27 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **220 bestanden oder gleichwertig nachgeprüft, 59 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
+Von **158 Windows-Fällen** sind **131 bestanden und 27 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **221 bestanden oder gleichwertig nachgeprüft, 58 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
 
 | Teilbelegte Windows-Fälle | Für den Abschluss erforderlich |
 | --- | --- |
@@ -2653,6 +2653,10 @@ Zwei aufeinanderfolgende Läufe aus dem Git-Archiv `c7683ec5` deckten alle 1’4
 ### Windows v113 · Archiv-Ziehgesten und Windows-Shell
 
 Zwei sichtbare Ziehgesten in der unveränderten entpackten App übernahmen eine Datei und einen Ordner aus dem ZIP in den zweiten Dateibereich. Beide Ziel-SHA-256 entsprachen den Archivdaten. Der leere Unterordner, der Unicode-Name und dessen führende Leerzeichen blieben erhalten. Der unabhängige Test mit Paketcode und dem Windows-Shell-Kopiervorgang bestätigte die Kürzung der führenden Leerzeichen durch die Shell und den sichtbaren Hinweis in Deutsch und Englisch. Die Computersteuerung wies das Ziehziel im separaten Explorer-Fenster als ausserhalb des Quellfensters ab. Beide Testfenster sind geschlossen. REG-DROP-02 bleibt für die fensterübergreifende Geste auf v113 teilbelegt. [Testbeleg mit Prüfsummen](../evidence/windows-goal-local/reg-drop-02-v113-zip-gestures-and-windows-shell-c7683ec5.json)
+
+### Windows v113 · Dropbox-Schreibcache und Rückgängig nach Neustart
+
+REG-XP-087 ist bestanden. Im isolierten nativen Windows-Test hielt der externe WinFsp-Schreibcache bereits die vollständige 32-KiB-Datei. Der unabhängige Dropbox-Abruf fand nur den leeren Zwischenordner. OpenCommander zeigte «Waiting for cloud upload» bei 99 Prozent. Nach 31,562 Sekunden bestätigte ein direkter Anbieterabruf dieselbe SHA-256. Die Karte meldete «Cloud sync unverified» mit dem Hinweis auf den Anbieterabgleich. Ein neuer Prozess zeigte dieselbe Auftrags- und Historien-ID. Nach Trennen des Testmounts erkannte «Rückgängig» den fehlenden Online-Ort und erhielt die lokale Ersatzdatei mit gleicher SHA-256 und gleichem Änderungszeitpunkt. Das Dropbox-Objekt behielt seine ID und Prüfsumme. Der Testmount und der eigene Dropbox-Ordner wurden entfernt. Der Nachtest ergänzt den bereits bestandenen Fall CLOUD-12. [Prüfprotokoll und Bildschirmprüfsummen](../evidence/windows-goal-local/reg-xp-087-v113-live-dropbox-writeback-c7683ec5.json)
 
 ### DEVICE-06 · Erneute lesende Prüfung von SanDisk E:
 

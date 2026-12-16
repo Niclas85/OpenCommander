@@ -1,0 +1,62 @@
+{
+  "case": "REG-XP-087",
+  "provider": "dropbox",
+  "product_commit": "c7683ec5",
+  "exe_sha256": "0947ec16145c0dbfed936987abb6cec025546b02aa6a042fe9c6bcac54e639d5",
+  "package_zip_sha256": "996ad476328bb743ac7ed9ef526cb106b395d151d6e04ac9a5865c7c0537e367",
+  "frozen_modules": [
+    "opencommander.filesystem",
+    "opencommander.media",
+    "opencommander.online_ui",
+    "opencommander.operations",
+    "opencommander.resumable_copy",
+    "opencommander.transfers_ui",
+    "opencommander.ui",
+    "opencommander.windows_mounts"
+  ],
+  "sha256": "bafa46b9ec18179a5a89c81f4b4ed3b81d20d92e9d2c479796b2e0930b9c9258",
+  "payload_bytes": 32768,
+  "writeback_seconds": 22,
+  "pending_provider_staging_directories": 1,
+  "while_provider_has_no_payload": {
+    "title": "Waiting for cloud upload \u00b7 QA writeback payload.bin",
+    "status": "Cloud sync unverified \u00b7 waiting for upload",
+    "local_cache_sha256": "bafa46b9ec18179a5a89c81f4b4ed3b81d20d92e9d2c479796b2e0930b9c9258",
+    "progress": 99,
+    "screenshot_sha256": "138758a0527395c9cca93c255fe40dc40b576a9648a9d3b517e43b8f64477f0d"
+  },
+  "completed": {
+    "title": "Cloud sync unverified \u00b7 QA writeback payload.bin",
+    "details": "Completed on the mounted drive. Check the file with the cloud provider.\nCompleted \u00b7 100% \u00b7 32.0 KiB / 32.0 KiB \u00b7 1 / 1 files\nTotal active time 31 s\n",
+    "job": "7d693057d02e4bfe952a685acad0e468",
+    "elapsed_seconds": 31.562,
+    "screenshot_sha256": "602d1bd289c5ad89d70b39d1c9fcdce0c8eba133db8e7be374ec4abb564f3245",
+    "provider_sha256": "bafa46b9ec18179a5a89c81f4b4ed3b81d20d92e9d2c479796b2e0930b9c9258",
+    "provider_id_present": true,
+    "receipt": "b69e974556d04ffca947d4fa3bed0e11",
+    "pid": 53200
+  },
+  "reopened": {
+    "title": "Cloud sync unverified \u00b7 QA writeback payload.bin",
+    "details": "Completed on the mounted drive. Check the file with the cloud provider.\nCompleted",
+    "job": "7d693057d02e4bfe952a685acad0e468",
+    "undo_code": "provider_mount_unavailable",
+    "message": "Undo stopped. The original online location is disconnected. Reconnect it.",
+    "pid": 100132,
+    "local_replacement_retained": true,
+    "receipt": "b69e974556d04ffca947d4fa3bed0e11",
+    "card_sha256": "602d1bd289c5ad89d70b39d1c9fcdce0c8eba133db8e7be374ec4abb564f3245"
+  },
+  "replacement_bytes_and_mtime_unchanged": true,
+  "provider_identity_and_bytes_unchanged": true,
+  "provider_test_objects_removed": true,
+  "reference_QA_configuration_unchanged": true,
+  "status": "passed",
+  "build": "Windows v113 x64 / 0.3.25rc13",
+  "scope": "Native Windows Qt test of modules loaded from the unpacked EXE. External WinFsp mount and two isolated processes. Independent direct Dropbox listing and SHA-256 audit.",
+  "local_card_captures": [
+    "build/qa-v113-path-destination/live-writeback-f1558a9667/pending.png",
+    "build/qa-v113-path-destination/live-writeback-f1558a9667/completed.png",
+    "build/qa-v113-path-destination/live-writeback-f1558a9667/restored.png"
+  ]
+}
