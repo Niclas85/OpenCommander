@@ -1,6 +1,7 @@
 """Conditional file MOVE for saved pCloud WebDAV connections."""
 import base64
 import configparser
+from contextlib import contextmanager
 from dataclasses import dataclass
 from email.utils import parsedate_to_datetime
 import hashlib
@@ -68,13 +69,17 @@ class Session:
         secret = server_connections.server_secret(main, profile)
         if not secret or any(ord(char) < 32 or ord(char) == 127 for char in secret):
             raise server_connections.WebDAVAuthenticationError('WebDAV-Anmeldung prüfen. / Check WebDAV sign-in.')
-        self.authorization = 'Basic ' + base64.b64encode((section['user'] + ':' + secret).encode()).decode('ascii')
+        if profile['auth_mode'] == 'token':
+            self.authorization = 'Bearer ' + secret
+        else:
+            self.authorization = 'Basic ' + base64.b64encode((section['user'] + ':' + secret).encode()).decode('ascii')
 
     def resource(self, path):
         relative = cloud_trash.relative_path(path.relative_to(self.root).as_posix())
         return self.address.path + quote(relative, safe='/')
 
-    def request(self, method, path, headers=None):
+    @contextmanager
+    def response(self, method, path, headers=None):
         self.check()
         connection = HTTPSConnection(self.address.hostname, self.address.port or 443,
                                      timeout=10, context=self.context)
@@ -84,14 +89,26 @@ class Session:
             response = connection.getresponse()
             if response.status in (401, 403):
                 raise server_connections.WebDAVAuthenticationError('WebDAV-Zugriff verweigert. / WebDAV access denied.')
-            return response.status, response.headers
+            yield response
         except (OSError, HTTPException):
             raise SafetyError(UNCONFIRMED) from None
         finally:
             connection.close()
 
+    def request(self, method, path, headers=None):
+        with self.response(method, path, headers) as response:
+            return response.status, response.headers
+
+    def present(self, path):
+        code, _ = self.request('HEAD', path, {'Cache-Control': 'no-cache'})
+        if code == 404:
+            return False
+        if code == 200:
+            return True
+        raise SafetyError(UNCONFIRMED)
+
     def version(self, path):
-        code, headers = self.request('HEAD', path)
+        code, headers = self.request('HEAD', path, {'Cache-Control': 'no-cache'})
         if code == 404:
             return None
         etag = headers.get('ETag', '')
@@ -100,6 +117,24 @@ class Session:
         if code != 200 or not ETAG.fullmatch(etag) or not re.fullmatch(r'[0-9]{1,20}', size):
             raise SafetyError(NO_REVISION)
         return [etag, int(size), modified]
+
+    def sha256(self, path, version):
+        digest = hashlib.sha256()
+        remaining = version[1]
+        headers = {'If-Match': version[0], 'Cache-Control': 'no-cache', 'Accept-Encoding': 'identity'}
+        with self.response('GET', path, headers) as response:
+            if response.status != 200 or response.getheader('ETag') != version[0]:
+                raise SafetyError(NO_REVISION)
+            while remaining:
+                self.check()
+                block = response.read(min(1024 * 1024, remaining))
+                if not block:
+                    raise SafetyError(UNCONFIRMED)
+                digest.update(block)
+                remaining -= len(block)
+            if response.read(1):
+                raise SafetyError(UNCONFIRMED)
+        return digest.hexdigest()
 
     def move(self, source, destination, version):
         target = self.address._replace(path=self.resource(destination)).geturl()

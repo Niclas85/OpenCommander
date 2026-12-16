@@ -3075,7 +3075,10 @@ class MainWindow(QMainWindow):
             operation_id = None
         if self.engine.history:
             operation = self.engine.undo_target(operation_id)
-            webdav_records = [record for record in operation['records'] if 'webdav_rename' in record] if operation else []
+            webdav_records = [
+                record for record in operation['records']
+                if 'webdav_rename' in record or (record.get('snapshot_version') == 3 and record['kind'] == 'move')
+            ] if operation else []
             if not webdav_records:
                 self.run_operation(lambda: self.engine.undo(operation_id))
                 return

@@ -293,7 +293,8 @@ def test_webdav_trash_undo_requires_the_same_connection_and_contents(fixture, mo
         restarted.undo()
         assert source.read_text() == 'one' and not recovery.exists() and not restarted.history
     elif change == 'cross-device':
-        def detached(*_):
+        def detached(*_, allow_provider_fallback):
+            assert not allow_provider_fallback
             raise OSError(errno.EXDEV, 'Mount changed before restoring')
         monkeypatch.setattr(ops, 'rename_new', detached)
         monkeypatch.setattr(restarted, 'copy_to', lambda *_: pytest.fail('Unexpected copy-based restore'))
@@ -306,6 +307,78 @@ def test_webdav_trash_undo_requires_the_same_connection_and_contents(fixture, mo
         assert recovery.read_text() == ('two' if change == 'modified-file' else 'one')
         assert not source.exists() and restarted.history[-1]['records']
     assert not list(left.iterdir())
+
+
+@pytest.mark.skipif(not sys.platform.startswith('linux'), reason='Linux managed WebDAV recovery')
+@pytest.mark.parametrize('condition', ['free', 'occupied', 'changed-recovery', 'server-refused'])
+def test_managed_webdav_restore_uses_verified_server_move(fixture, monkeypatch, condition):
+    import hashlib
+    from opencommander import transfer_store, webdav_recovery
+    from opencommander.online_ui import mount_path, private_config
+    from opencommander.server_connections import webdav_device, webdav_settings, write_config
+
+    engine, _, _ = fixture
+    identifier = 'oc_' + 'a' * 32
+    root = mount_path(engine.state_dir, identifier)
+    root.mkdir(parents=True)
+    config = private_config(engine.state_dir)
+    section, settings = webdav_settings('https://nas.example.org/dav/', 'fixture', 'password')
+    write_config(config, identifier, section)
+    profile = dict(settings, kind='webdav', id=identifier)
+    mount = dict(root=str(root), filesystem='fuse.rclone', device=webdav_device(identifier, section))
+    monkeypatch.setattr(transfer_store, 'mount_identity', lambda path: mount if Path(path).is_relative_to(root) else None)
+    source = write(root / 'Original.txt', 'original bytes')
+    [record] = engine.trash([source])['records']
+    recovery = Path(record['destination'])
+    keeper = write(root / 'Unrelated.txt', 'unrelated synthetic file')
+    if condition == 'occupied':
+        source.write_text('new document')
+    elif condition == 'changed-recovery':
+        recovery.write_text('edited recovery')
+    before = recovery.read_bytes()
+    moves = []
+
+    class FixtureSession:
+        def __init__(self, main, saved, check):
+            assert saved == profile
+
+        def present(self, path):
+            return path.exists()
+
+        def version(self, path):
+            return ['"current"', path.stat().st_size, ''] if path.is_file() else None
+
+        def require_move(self, path):
+            assert path == recovery
+
+        def sha256(self, path, version):
+            return hashlib.sha256(path.read_bytes()).hexdigest()
+
+        def move(self, old, new, version):
+            assert (old, new) == (recovery, source)
+            moves.append((old, new))
+            if condition == 'server-refused':
+                raise ops.ConflictChanged('server refused MOVE')
+            assert not new.exists()
+            old.rename(new)
+
+    monkeypatch.setattr(webdav_recovery, 'Session', FixtureSession)
+    restarted = FileEngine(engine.state_dir)
+    main = SimpleNamespace(state_dir=engine.state_dir, online_profiles=[profile])
+    if condition == 'free':
+        restarted.undo(webdav_main=main)
+        assert source.read_bytes() == before and not recovery.exists()
+        assert not restarted.history and len(moves) == 1
+    else:
+        with pytest.raises(ops.UndoConflict):
+            restarted.undo(webdav_main=main)
+        assert recovery.read_bytes() == before and restarted.history[-1]['records']
+        assert len(moves) == int(condition == 'server-refused')
+        if condition == 'occupied':
+            assert source.read_text() == 'new document'
+        else:
+            assert not source.exists()
+    assert keeper.read_text() == 'unrelated synthetic file'
 
 
 def test_legacy_provider_snapshot_keeps_original_identity_guard(fixture, monkeypatch):

@@ -95,7 +95,7 @@ def exists(path: Path) -> bool:
     return os.path.lexists(path)
 
 
-def rename_new(source: Path, target: Path):
+def rename_new(source: Path, target: Path, *, allow_provider_fallback=True):
     """Linux atomic no-replace rename, including dangling symlink conflicts."""
     if os.name == 'nt':
         # MoveFileEx without REPLACE_EXISTING: Windows os.rename never replaces.
@@ -107,7 +107,7 @@ def rename_new(source: Path, target: Path):
     rename.restype = ctypes.c_int
     if rename(-100, os.fsencode(source), -100, os.fsencode(target), 1):
         number = ctypes.get_errno()
-        if number in (errno.EINVAL, errno.ENOSYS, errno.EOPNOTSUPP):
+        if allow_provider_fallback and number in (errno.EINVAL, errno.ENOSYS, errno.EOPNOTSUPP):
             from .provider_mounts import same_mount
             from .transfer_store import mount_identity
             source_mount, target_mount = mount_identity(source.parent), mount_identity(target.parent)
@@ -925,6 +925,17 @@ class FileEngine:
                 restore(self, operation, record, rename_new, self.check_cancel)
                 continue
             source, target = Path(record['source']), Path(record['destination'])
+            direct_webdav = record.get('snapshot_version') == 3 and record['kind'] == 'move'
+            if direct_webdav and webdav_main is not None and not record.get('backup'):
+                from .webdav_recovery import restore
+
+                if not record['reverted']:
+                    restore(webdav_main, self, record, source, target)
+                    record['reverted'] = True
+                    self.save()
+                operation['records'].remove(record)
+                self.save()
+                continue
             if 'native_destination' in record:
                 from .google_relocation import verify_destination_scope
                 verify_destination_scope(record['native_destination'])
@@ -965,7 +976,7 @@ class FileEngine:
                     if record.get('webdav_mount'):
                         verify_webdav_recovery_mount(record, self.state_dir, source)
                         verify_webdav_recovery_mount(record, self.state_dir, target)
-                        rename_new(target, source)
+                        rename_new(target, source, allow_provider_fallback=False)
                     else:
                         source.parent.mkdir(parents=True, exist_ok=True)
                         try:
