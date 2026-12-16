@@ -1,0 +1,12 @@
+{
+  "case": "DEVICE-04",
+  "build": "Windows v128 x64",
+  "status": "partial",
+  "fixture_format": "NTFS VHD",
+  "access_requested": "read-only",
+  "fixture_sha256": "b21ff728094d80f8d945a8b253203bc5a29b3a4803fc95de44f2d2a2e37a6aec",
+  "result": "Windows reported that the elevated PowerShell launch was cancelled.",
+  "image_mounted": false,
+  "packaged_read_only_retest_started": false,
+  "physical_drives_changed": false
+}

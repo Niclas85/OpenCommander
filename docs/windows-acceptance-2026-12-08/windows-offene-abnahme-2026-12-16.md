@@ -22,7 +22,7 @@ Die praktische Matrix führt 158 Fälle. Davon sind 135 bestanden und 23 teilbel
 | DEVICE-01 | Echtes iPhone mit Datenkabel, entsperrtem Gerät, Gerätefreigabe und entbehrlicher Testaufnahme. Medienzugriff und Aktualisierung beim Abziehen prüfen. |
 | DEVICE-02 | Gesundes entbehrliches physisches USB-Medium mit einer Person zum Wiederanschluss. Im aktuellen Paket sicheren Auswurf im Leerlauf und erneutes Öffnen prüfen. |
 | DEVICE-03 | Gesundes entbehrliches Wechselmedium und eine Person am Gerät für den kontrollierten Verlust während der Kopie. Für den ergänzenden Nachtest ein nativ eingebundenes eigenes NTFS-Testabbild bereitstellen. |
-| DEVICE-04 | Eigenes nativ schreibgeschützt eingebundenes NTFS-Testabbild. Die letzte Einbindung scheiterte mit HRESULT 0x80070522. Der beschreibbare NTFS-Teil ist belegt. |
+| DEVICE-04 | Eigenes nativ schreibgeschützt eingebundenes NTFS-Testabbild. Windows brach den letzten Start einer erhöhten PowerShell ab. Das NTFS-Abbild blieb ausgehängt. Der beschreibbare NTFS-Teil ist belegt. [Einbindungsversuch](../evidence/windows-goal-local/device-04-windows-v128-native-ntfs-elevation-cancelled.json) |
 | DEVICE-05 | Separater Windows-Gast und ein gezielt unbrauchbares, entbehrliches Testabbild für den nativen Mountfehler. |
 | DEVICE-06 | Gesundes natives exFAT-Testvolume für D1, Namensgrenzen, Unicode und SHA-256 mit dem aktuellen Paket. Für die verbleibende Read-only-Variante ein entsprechend eingebundenes eigenes Testabbild. |
 | MEDIA-09 | Dedizierte Dropbox- und iCloud-Testordner mit synthetischem Video über 2 GiB für die Live-Grenzprüfung. |

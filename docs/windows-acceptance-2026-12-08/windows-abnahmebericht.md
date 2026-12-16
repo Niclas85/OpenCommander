@@ -5,6 +5,8 @@
 **Windows v128 x64 / 0.3.25rc13, Produktcommit 1df82287.** Alle 752 Paketdateien und der Starttest der installierten EXE bestanden. Die gezielten Nachtests bestanden in 251 Windows- und 175 Ubuntu-Fällen. Der vollständige automatisierte v128-Lauf mit gezielten Nachtests ergab 1’436 bestandene Fälle und sieben übersprungene Fälle. Zwei Fehlschläge im ersten Durchlauf beruhten auf der künstlich verkürzten Frist des Tests. Beide Varianten bestanden mit der normalen Wiederholungsfrist. [v128-Testkonto](../evidence/windows-goal-local/windows-v128-separate-account-start-acceptance-1df82287.json) · [v128-Gesamtlauf](../evidence/windows-goal-local/windows-v128-full-regression-1df82287.json) · [Windows-v128-ZIP](../../build/qa-v128-icloud-folder-id/package-reviewed/artifacts/OpenCommander-windows-x64.zip)
 
 
+**Prüfkandidat Windows v130, Produktcommit 2893b19b.** Das entpackte Paket öffnete die physisch angeschlossene Garmin fēnix 7X Pro als MTP-Ort. Der Test erfasste die Speicherliste ohne Schreibzugriff. Das iPhone bleibt separat zu prüfen. [v130-Prüfbeleg](../evidence/windows-goal-local/device-01-windows-v130-garmin-wpd-2893b19b.json) · [Windows-x64-Paket](../../build/qa-v130-wpd-helper/package-reviewed/artifacts/OpenCommander-windows-x64.zip)
+
 **Prüfkandidat Windows v129, Produktcommit ed35b8f6.** Die entpackte EXE bestand die kompakte Tastaturnavigation und den Paketstart. Die reguläre Installation steht weiterhin auf v128. [v129-Prüfbeleg](../evidence/windows-goal-local/windows-v129-compact-keyboard-home-end-ed35b8f6.json) · [v129-Paket](../../build/qa-v129-compact-keyboard/package-reviewed/artifacts/OpenCommander-windows-x64.zip)
 
 ## Praktischer Abnahmestand

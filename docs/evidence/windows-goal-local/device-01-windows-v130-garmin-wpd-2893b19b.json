@@ -1,0 +1,56 @@
+{
+  "failed_v129_exact_helper": {
+    "exit_code": 1,
+    "bridge_error": "[WinError 2] Das System kann die angegebene Datei nicht finden",
+    "mount_removed": true
+  },
+  "targeted_regression_before": {
+    "tests": 2,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "targeted_regression_after": {
+    "tests": 39,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "native_package_retest": {
+    "case": "DEVICE-01",
+    "variant": "physically connected Garmin device, read-only root listing",
+    "build": "Windows v130 x64",
+    "product_commit": "2893b19b",
+    "package_exe_sha256": "f34d2d0d01ca6d4f596fb42e085928910672708d5a01682cd864e6805ed59d19",
+    "writes_to_portable_device": false,
+    "physical_reconnection_performed": false,
+    "status": "passed",
+    "seconds_from_window_to_location": 0.563,
+    "location_label": "fenix 7X Pro (MTP)",
+    "phases": [
+      "native_location_visible",
+      "portable_root_listed_and_other_pane_intact",
+      "cleanup"
+    ],
+    "visible_storage_entries_count": 3,
+    "test_mount_removed": true,
+    "test_window_closed": true
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "7c4ebad8be092d300058bb506b684a6c2a87ea87f59d78a4cb8caf587761572d"
+  },
+  "archive": {
+    "zip_sha256": "75530b759e72bc5b634bba34b3fd5e97321b49409a8a4c20080183d16c7156f7",
+    "zip_bytes": 130205500,
+    "zip_members_verified": 752
+  },
+  "case_status": "partial",
+  "remaining": "Physical iPhone media access and sidebar refresh after removal"
+}

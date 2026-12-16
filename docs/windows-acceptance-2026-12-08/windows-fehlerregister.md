@@ -479,3 +479,7 @@ Beim Wiederöffnen des iCloud-Orts zeigte v113 eine interne `oc_…`-Kennung. v1
 ### WIN-20261216-15 · Geöffnete Ortsansicht behält den alten Anzeigenamen
 
 Der Umbenennungstest reproduzierte den veralteten Registerkartennamen in v114 und den veralteten Ordnerbaumnamen in v115. v116 aus `d23e0ce8` aktualisiert beide im geöffneten Dateibereich. Die Vorher-Nachher-Prüfung verwendete die unveränderten Windows-EXEs, einen isolierten Graph-Testdienst und einen schreibgeschützten WinFsp-Mount. [Paket- und Dialogbeleg](../evidence/windows-goal-local/windows-v116-online-location-rename-d23e0ce8.json)
+
+### WIN-20261216-14 · Mitgelieferter WPD-Helfer startet nicht
+
+Windows v129 zeigte das physisch angeschlossene Garmin-Gerät, konnte den Ort aber nicht öffnen. Beim Start aus dem eingefrorenen Helfer wurde der Ordner `helpers` doppelt angehängt. Commit `2893b19b` nutzt in dieser Situation den vorhandenen Helferpfad. 39 gezielte Tests bestanden. Die frisch entpackte v130-EXE öffnete das echte Gerät, zeigte die Speicherliste und schloss das Testfenster. [Vorher, Nachtest und Paketprüfung](../evidence/windows-goal-local/device-01-windows-v130-garmin-wpd-2893b19b.json)
