@@ -22,6 +22,64 @@ def run(engine, job):
     return engine.transfer(job['sources'], job['directory'], False, job['conflict'], job['id'])
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows SMB publication verification')
+@pytest.mark.parametrize('failure', ['transient-miss', 'persistent-miss', 'changed-entry', 'changed-share'])
+def test_copy_receipt_retries_only_a_missing_published_smb_root(fixture, monkeypatch, failure):
+    import hashlib
+
+    from opencommander import operations
+    from opencommander.platform_support import native_path
+
+    engine, source, target = fixture
+    original = source / 'file'
+    published = target / original.name
+    contents = b'Published SMB payload'
+    original.write_bytes(contents)
+    published.write_bytes(contents)
+    expected = hashlib.sha256(contents).hexdigest()
+    receipt = engine.begin('copy')
+    fingerprint = operations.fingerprint
+    attempts = []
+    checked_shares = []
+
+    def check_shares():
+        checked_shares.append(True)
+        if failure == 'changed-share':
+            raise SafetyError('Share replaced')
+
+    def verify_entry(_path, mode, digest):
+        assert stat.S_ISREG(mode) and digest == expected
+
+    def temporarily_missing(path, *args, **kwargs):
+        attempts.append(path)
+        if len(attempts) == 1 or failure == 'persistent-miss':
+            if failure == 'changed-entry':
+                fingerprint(path, *args, **kwargs)
+                path.rename(path.with_suffix('.displaced'))
+                path.write_bytes(contents)
+            raise FileNotFoundError(2, 'missing final name', str(native_path(path)))
+        return fingerprint(path, *args, **kwargs)
+
+    monkeypatch.setattr(operations, 'fingerprint', temporarily_missing)
+    monkeypatch.setattr(operations.time, 'sleep', lambda _delay: None)
+    options = dict(verify_entry=verify_entry, smb_publication_guard=check_shares, cancellable=True)
+    if failure == 'transient-miss':
+        engine.record(receipt, original, published, 'copy', **options)
+        assert len(receipt['records']) == 1 and receipt['records'][0]['snapshot']
+        assert len(attempts) == 2 and len(checked_shares) == 1
+    else:
+        expected_exception = FileNotFoundError if failure == 'persistent-miss' else SafetyError
+        with pytest.raises(expected_exception):
+            engine.record(receipt, original, published, 'copy', **options)
+        assert not receipt['records']
+        assert checked_shares
+        if failure == 'changed-share':
+            assert len(attempts) == 1
+        elif failure == 'persistent-miss':
+            assert len(attempts) == len(checked_shares) + 1
+    assert published.read_bytes() == contents == original.read_bytes()
+
+
 @pytest.mark.skipif(os.name != 'nt', reason='Windows mapped SMB destinations')
 @pytest.mark.parametrize('connection', ['missing', 'original', 'different'])
 def test_interrupted_smb_copy_only_pauses_for_the_missing_original_mapping(monkeypatch, connection):

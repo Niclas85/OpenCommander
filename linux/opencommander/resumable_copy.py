@@ -2751,6 +2751,13 @@ def transfer(engine, identifier):
                     if verify_cloud_copy or needs_native_network_readback(target):
                         verification['verify_entry'] = published_copy_verifier(
                             engine, identifier, index, target, original_names=names, smb_streams=smb_streams)
+                        if smb:
+                            def check_smb_publication():
+                                check_destination_identity(job)
+                                if not destination_mount_matches(job):
+                                    raise SmbDestinationMissing(job['directory'])
+
+                            verification['smb_publication_guard'] = check_smb_publication
                         drive_inventory = getattr(engine, 'drive_destination_inventory', None)
                         if verify_cloud_copy and native_path(target).is_dir():
                             if drive_inventory is not None:

@@ -691,7 +691,7 @@ class FileEngine:
 
     def record(self, operation, source, destination, kind, backup=None, cancellable=False, *, refresh=None,
                ftp_reconnect=False, verify_entry=None, windows_streams=None, provider_inventory=None,
-               smb_original_names=None, onedrive_receipt=None, onedrive_inventory=None):
+               smb_original_names=None, onedrive_receipt=None, onedrive_inventory=None, smb_publication_guard=None):
         def save_record(record):
             with self.history_lock:
                 if refresh is None:
@@ -796,18 +796,35 @@ class FileEngine:
                 if onedrive_tree is not None:
                     options['onedrive_tree'] = onedrive_tree
                 checked_before = self.transfer_metrics.get('verify_bytes_checked', 0) if report_bytes else 0
-                try:
-                    return fingerprint(destination, check, report_bytes, **options)
-                except VerificationTimeChanged:
-                    if os.name != 'nt':
-                        raise
-                    # SMB can refresh a stale write time after the first read.
-                    # Recheck all bytes, retaining the identities already seen.
+                retry_time_change = os.name == 'nt'
+                missing_delays = iter((.1, .2, .4, .8, 1, 1, 1, 1, 1))
+                while True:
+                    try:
+                        return fingerprint(destination, check, report_bytes, **options)
+                    except VerificationTimeChanged:
+                        if not retry_time_change:
+                            raise
+                        retry_time_change = False
+                    except FileNotFoundError as error:
+                        if (smb_publication_guard is None or not error.filename
+                                or native_path(error.filename) != native_path(destination)):
+                            raise
+                        delay = next(missing_delays, None)
+                        if delay is None:
+                            raise
+                        # After a successful SMB rename, the redirector can briefly
+                        # report the final name as missing. Keep the identities
+                        # already observed and verify the entire copy again.
+                        if check:
+                            check()
+                        time.sleep(delay)
+                        if check:
+                            check()
+                        smb_publication_guard()
                     if report_bytes:
                         self.transfer_metrics['verify_bytes_checked'] = checked_before
                         if report_options:
                             self.transfer_metrics.update(verification_start)
-                    return fingerprint(destination, check, report_bytes, **options)
             if webdav is not None:
                 # The mount can show a cached, subsecond timestamp until a WebDAV refresh.
                 # The consistency check during each read still compares the exact attributes.
