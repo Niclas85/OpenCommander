@@ -309,6 +309,8 @@ class FileTable(QTableView):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
+        if os.name == 'nt' and self.hasFocus() and event.size().height() < event.oldSize().height():
+            QTimer.singleShot(0, self, self.reveal_current_row)
         header = self.horizontalHeader()
         if header.count() != 4:
             return
@@ -326,11 +328,11 @@ class FileTable(QTableView):
         self.pane.main.activate(self.pane)
         super().focusInEvent(event)
         if os.name == 'nt' and event.reason() in (Qt.TabFocusReason, Qt.BacktabFocusReason, Qt.ShortcutFocusReason):
-            self.reveal_current_row()
+            QTimer.singleShot(0, self, self.reveal_current_row)
 
     def reveal_current_row(self):
         index = self.currentIndex()
-        if not index.isValid():
+        if not self.hasFocus() or not index.isValid():
             return
         self.scrollTo(index)
         row = self.visualRect(index)
@@ -457,7 +459,8 @@ class FileTable(QTableView):
             super().keyPressEvent(event)
             if os.name == 'nt' and self.hasFocus() and (self.currentIndex() != previous or event.key() in (
                     Qt.Key_Up, Qt.Key_Down, Qt.Key_PageUp, Qt.Key_PageDown, Qt.Key_Home, Qt.Key_End)):
-                self.reveal_current_row()
+                # Reveal after the selection and nested pane layouts settle.
+                QTimer.singleShot(0, self, self.reveal_current_row)
 
     def context_menu(self, point):
         menu = QMenu(self)
