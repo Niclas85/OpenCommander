@@ -86,7 +86,13 @@ def ask_default(window):
                     previous, previous_type = None, winreg.REG_SZ
                 if previous != 'OpenCommander':
                     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r'Software\OpenCommander') as backup:
-                        winreg.SetValueEx(backup, 'PreviousDirectoryVerb', 0, winreg.REG_SZ, previous or '')
+                        if previous is None:
+                            try:
+                                winreg.DeleteValue(backup, 'PreviousDirectoryVerb')
+                            except FileNotFoundError:
+                                pass
+                        else:
+                            winreg.SetValueEx(backup, 'PreviousDirectoryVerb', 0, previous_type, previous)
                 winreg.SetValueEx(key, '', 0, winreg.REG_SZ, 'OpenCommander')
                 confirmed = False
                 try:

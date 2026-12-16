@@ -1,12 +1,23 @@
 $ErrorActionPreference = 'Stop'
-$directoryKey = 'HKCU:\Software\Classes\Directory\shell'
-if (Test-Path -LiteralPath $directoryKey) {
-    if ((Get-Item -LiteralPath $directoryKey).GetValue('') -eq 'OpenCommander') {
-        $previous = ''
-        if (Test-Path -LiteralPath 'HKCU:\Software\OpenCommander') {
-            $previous = (Get-Item -LiteralPath 'HKCU:\Software\OpenCommander').GetValue('PreviousDirectoryVerb', '')
+$directoryKey = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Software\Classes\Directory\shell', $true)
+if ($null -ne $directoryKey) {
+    try {
+        if ($directoryKey.GetValue('') -eq 'OpenCommander') {
+            $backup = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Software\OpenCommander')
+            try {
+                $savedName = 'PreviousDirectoryVerb'
+                if ($null -ne $backup -and $backup.GetValueNames() -contains $savedName) {
+                    $raw = [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames
+                    $directoryKey.SetValue('', $backup.GetValue($savedName, $null, $raw), $backup.GetValueKind($savedName))
+                } else {
+                    $directoryKey.DeleteValue('', $false)
+                }
+            } finally {
+                if ($null -ne $backup) { $backup.Dispose() }
+            }
         }
-        Set-Item -LiteralPath $directoryKey -Value $previous
+    } finally {
+        $directoryKey.Dispose()
     }
 }
 foreach ($kind in @('Directory', 'Drive')) {

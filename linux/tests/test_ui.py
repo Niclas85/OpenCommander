@@ -969,7 +969,10 @@ def stub_windows_folder_association(monkeypatch):
         return nullcontext(path)
 
     def query(key, name):
-        return settings[key, name], winreg.REG_SZ
+        try:
+            return settings[key, name], winreg.REG_SZ
+        except KeyError:
+            raise FileNotFoundError from None
 
     def write(key, name, reserved, kind, value):
         assert reserved == 0 and kind == winreg.REG_SZ
@@ -979,7 +982,13 @@ def stub_windows_folder_association(monkeypatch):
     monkeypatch.setattr(winreg, 'CreateKey', create)
     monkeypatch.setattr(winreg, 'QueryValueEx', query)
     monkeypatch.setattr(winreg, 'SetValueEx', write)
-    monkeypatch.setattr(winreg, 'DeleteValue', lambda key, name: settings.pop((key, name)))
+    def delete(key, name):
+        try:
+            settings.pop((key, name))
+        except KeyError:
+            raise FileNotFoundError from None
+
+    monkeypatch.setattr(winreg, 'DeleteValue', delete)
     from opencommander import windows_shell
     monkeypatch.setattr(windows_shell, 'notify_folder_association', lambda: None)
     monkeypatch.setattr(windows_shell, 'association_string',
@@ -1047,14 +1056,6 @@ def test_windows_default_manager_keeps_existing_verb_when_effective_command_diff
     settings, _ = stub_windows_folder_association(monkeypatch)
     if previous is None:
         settings.pop((shell, ''))
-        import winreg
-
-        def query(key, name):
-            if (key, name) not in settings:
-                raise FileNotFoundError()
-            return settings[key, name], winreg.REG_SZ
-
-        monkeypatch.setattr(winreg, 'QueryValueEx', query)
     messages = []
     monkeypatch.setattr(QMessageBox, 'exec', lambda prompt: QMessageBox.Yes)
     monkeypatch.setattr(QMessageBox, 'warning', lambda *args: messages.append(args[-1]))

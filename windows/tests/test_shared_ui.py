@@ -2,6 +2,26 @@
 from test_ui import *
 
 
+def test_windows_default_manager_distinguishes_missing_and_empty_verb(window, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+
+    monkeypatch.setattr(QMessageBox, 'exec', lambda prompt: QMessageBox.Yes)
+    shell = r'Software\Classes\Directory\shell'
+    backup = (r'Software\OpenCommander', 'PreviousDirectoryVerb')
+    saved, _ = stub_windows_folder_association(monkeypatch)
+    saved.pop((shell, ''))
+    saved[backup] = 'stale previous verb'
+    native_ask_default(window)
+    assert saved[shell, ''] == 'OpenCommander'
+    assert backup not in saved
+
+    window.settings.setValue('windows_default_prompted', False)
+    saved[shell, ''] = ''
+    native_ask_default(window)
+    assert saved[shell, ''] == 'OpenCommander'
+    assert saved[backup] == ''
+
+
 def test_unmounted_windows_portable_device_visibility_is_persisted(window, app, monkeypatch):
     from PySide6.QtCore import QSettings
     from opencommander import windows_devices
