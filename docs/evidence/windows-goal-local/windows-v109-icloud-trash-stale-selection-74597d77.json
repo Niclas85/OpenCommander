@@ -1,0 +1,20 @@
+{
+  "build": "Windows v109",
+  "product_commit": "74597d77",
+  "exe_sha256": "e9d43045d4d70225da540dc595a3df0f9f37bc21e7fb64b871a4f257287ba937",
+  "variant": "708-TRASH-GUARDS",
+  "provider": "iCloud Drive",
+  "remote_qa_scope": "OpenCommander-QA-Restore-36d3ac031a4b/stale-selection-9250cdcfbcb9",
+  "actual_icloud_listing_and_independent_replacement": true,
+  "same_name_same_size_and_sha256": true,
+  "replacement_identity_differs": true,
+  "original_identity_preserved": true,
+  "stale_confirmation_rejected": true,
+  "provider_mutation_function_not_reached": true,
+  "no_history_receipt": true,
+  "both_items_remain_byte_identical": true,
+  "sha256": "5a3b728228d504fb5d7467a62a8c73c52332e99a877832b98811a26bdc45dc19",
+  "previous_saved_session_unchanged": true,
+  "qa_fixture_left_in_place": true,
+  "scope": "Live iCloud provider and Windows package bytecode. Only synthetic items in a distinct child of the previously restored QA folder were operated on."
+}
