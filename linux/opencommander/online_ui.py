@@ -562,6 +562,7 @@ class OnlineDialog(QDialog):
         outer.addWidget(self.icloud_header)
         scroll = QScrollArea()
         self.form_scroll = scroll
+        self.icloud_footer_spacer = None
         scroll.setWidgetResizable(True)
         body = QWidget()
         body.setObjectName('onlineBody')
@@ -757,6 +758,13 @@ class OnlineDialog(QDialog):
             outer.insertWidget(outer.indexOf(self.next_button) + 1, self.import_button)
             for widget in web_widgets:
                 outer.addWidget(widget)
+            if os.name == 'nt':
+                # Extra room belongs below the actions instead of between the
+                # instructions and sign-in. The form can still scroll when it grows.
+                outer.setStretchFactor(self.form_scroll, 0)
+                self.form_scroll.setSizeAdjustPolicy(QScrollArea.AdjustToContents)
+                outer.addStretch(1)
+                self.icloud_footer_spacer = outer.itemAt(outer.count() - 1)
             # Reparenting into the fixed footer changes Qt's implicit tab order.
             self.setTabOrder(self.next_button, self.import_button)
             self.setTabOrder(self.import_button, self.restart_button)
@@ -764,6 +772,11 @@ class OnlineDialog(QDialog):
             self.setTabOrder(self.icloud_web_button, self.cancel_button)
             self.name.setPlaceholderText('iCloud Drive online')
         else:
+            if self.icloud_footer_spacer is not None:
+                outer.removeItem(self.icloud_footer_spacer)
+                self.icloud_footer_spacer = None
+                self.form_scroll.setSizeAdjustPolicy(QScrollArea.AdjustIgnored)
+                outer.setStretchFactor(self.form_scroll, 1)
             self.resize(self.locations_size)
             self.form_layout.setAlignment(Qt.Alignment())
             self.icloud_header.hide()

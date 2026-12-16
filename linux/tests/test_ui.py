@@ -2899,6 +2899,33 @@ def test_icloud_setup_tabs_follow_visible_actions(window, app):
     dialog.close()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows iCloud setup dialog')
+@pytest.mark.parametrize('width', [580, 760])
+def test_icloud_setup_places_the_first_action_near_the_instructions(window, app, width):
+    from PySide6.QtCore import QPoint
+
+    window.online_locations(icloud_setup=True)
+    dialog = window.online_dialog
+    dialog.resize(width, 400)
+    app.processEvents()
+    help_bottom = dialog.help.mapTo(dialog, QPoint(0, dialog.help.height())).y()
+    action_top = dialog.next_button.mapTo(dialog, QPoint()).y()
+    assert 0 <= action_top - help_bottom <= 44
+    assert dialog.form_scroll.verticalScrollBar().maximum() == 0
+    assert dialog.icloud_web_button.isVisible()
+
+    dialog.help.setText(dialog.help.text() * 30)
+    app.processEvents()
+    assert dialog.form_scroll.verticalScrollBar().maximum() > 0
+    assert dialog.rect().contains(dialog.next_button.geometry())
+    assert dialog.rect().contains(dialog.icloud_web_button.geometry())
+
+    dialog.hide()
+    window.online_locations()
+    assert dialog.layout().stretch(dialog.layout().indexOf(dialog.form_scroll)) == 1
+    dialog.close()
+
+
 def test_icloud_dialog_explains_apple_credentials_and_masks_password(window, app):
     window.online_locations()
     dialog = window.online_dialog
