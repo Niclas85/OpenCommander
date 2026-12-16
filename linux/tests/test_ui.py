@@ -1672,16 +1672,14 @@ def test_drag_tree_hover_expands_folder_without_copying(window, app):
     right = window.panes[1]
     folder = right.directory / 'Destination'
     (folder / 'Child').mkdir(parents=True)
+    right.tree.setRootIndex(right.tree_model.index(str(right.directory)))
     index = right.tree_model.index(str(folder))
-    right.tree.expand(right.tree_model.index(str(right.directory)))
     right.tree.collapse(index); right.tree.scrollTo(index)
-    wait(app, lambda: right.tree.visualRect(index).isValid())
+    wait(app, lambda: right.tree.visualRect(index).intersects(right.tree.viewport().rect()))
     viewport, drag = begin_file_drag(window, app)
-    right.tree.expand(right.tree_model.index(str(right.directory)))
     right.tree.collapse(index); right.tree.scrollTo(index)
-    app.processEvents()
+    wait(app, lambda: right.tree.visualRect(index).intersects(right.tree.viewport().rect()))
     rect = right.tree.visualRect(index).intersected(right.tree.viewport().rect())
-    assert not rect.isEmpty()
     point = right.tree.viewport().mapToGlobal(rect.center())
     move_file_drag(viewport, point, app)
     assert drag.target and drag.target[3] == folder

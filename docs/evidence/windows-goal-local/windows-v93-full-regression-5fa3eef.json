@@ -1,0 +1,71 @@
+{
+  "product_commit": "5fa3eef",
+  "source_sha256": "ea3efb5c779f0a6cb54e612a21bec778f7ca87943b117e95d2516758e85d9a2a",
+  "offscreen_full_run": {
+    "junit": "build/qa-v93-stable-drop-target/windows-full-20261216-004725/windows-full.xml",
+    "sha256": "13dcab10172640ee725b6939fff40471ef3e3a23234723192d19dc2ae4402544",
+    "tests": 1357,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 13,
+    "passed": 1342
+  },
+  "failures": [
+    {
+      "case": "test_drag_tree_hover_expands_folder_without_copying",
+      "message": "assert not True\n +  where True = <built-in method isEmpty of PySide6.QtCore.QRect object at 0x000002062A91F400>()\n +    where <built-in method isEmpty of PySide6.QtCore.QRect object at 0x000002062A91F400> = PySide6.QtCore.QRect(0, 0, 0, 0).isEmpty"
+    },
+    {
+      "case": "test_parallel_transfers_have_independent_controls_and_responsive_gui",
+      "message": "AssertionError: GUI heartbeat gap 0.594s; overlapping steps: [('wait for both transfers to start', 1.1560000000172295), ('toggle transfer details and pause first job', 0.09399999998277053), ('open Settings / Locations', 0.031000000017229468), ('close Settings / Locations', 0.0), ('navigate to the other directory', 0.03200000000651926), ('wait for GUI heartbeats', 0.7179999999934807)]\nassert 0.5939999999827705 < 0.5"
+    }
+  ],
+  "original_source_focused_tree": {
+    "junit": "build/qa-v93-stable-drop-target/windows-full-20261216-004725/tree-hover-retest/tree-hover.xml",
+    "sha256": "a89f20e073184eeb41537959661f29a22439df01e7389f3e793ef457e5f80e6b",
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 9
+  },
+  "original_source_focused_heartbeat": [
+    {
+      "junit": "build/qa-v93-stable-drop-target/windows-full-20261216-004725/heartbeat-followup/heartbeat-1.xml",
+      "sha256": "ff332a79ad5e2576541b979da6cc03d51287cd7f7f7b86c3c2873cb65dfa2f38",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 1
+    },
+    {
+      "junit": "build/qa-v93-stable-drop-target/windows-full-20261216-004725/heartbeat-followup/heartbeat-2.xml",
+      "sha256": "a9314774dd708e08ca3d030ac6ff6c4dab17d7612731d50c4dbba493daa87571",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 1
+    },
+    {
+      "junit": "build/qa-v93-stable-drop-target/windows-full-20261216-004725/heartbeat-followup/heartbeat-3.xml",
+      "sha256": "b22a0394e0c9bfab53e580f13490bc982d6d413232043fda06c8bac202caded4",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 1
+    }
+  ],
+  "native_window_frames_followup": {
+    "junit": "build/qa-v93-stable-drop-target/native-frame-full-followup/a49b370029/native-window-frames.xml",
+    "sha256": "7fa7639529618b8306ab688143dd70ae090ecde95de3c4af9cd550c76dff0e2b",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 6
+  },
+  "status": "The original full run has two failures. Focused reruns are independent."
+}

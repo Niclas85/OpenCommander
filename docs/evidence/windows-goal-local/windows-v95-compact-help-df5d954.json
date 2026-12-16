@@ -1,0 +1,78 @@
+{
+  "build": "Windows v95 x64",
+  "product_commit": "df5d954",
+  "package_integrity": {
+    "entries": 749,
+    "manifest_sha256": "68a61c81cafb83db4787a129fca11cad3cdfdc203881697b83079c1d2b1f458c",
+    "app_exe_sha256": "1a09610378d5ec9bbcc7878d8c551c347581a55550890e29662665f37b0f3586",
+    "previous_manifest_sha256": "85aedbaa8b56a26ba22f4fa1b3fdd50a02ed427954102a3ab447da9b0d53794f",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.help_ui"
+    ]
+  },
+  "package_archive": {
+    "zip_sha256": "5b739e5f2bf22f0307c2f0f5e99efee188ac2a08c270788568a5fd52f46e1ac4",
+    "zip_bytes": 130171896,
+    "zip_members_verified": 749
+  },
+  "package_smoke": {
+    "elapsed_seconds": 3.407,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "native_baseline_at_200_percent": {
+    "junit": "build/qa-v93-stable-drop-target/dialog-work-area-fixed/c2ca698b83/dialog-work-area.xml",
+    "sha256": "aeb9a2c526e65ead186d81568d6e289749eb6cd18435239c37b87e6334bed7b6",
+    "tests": 16,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 15
+  },
+  "native_frames": {
+    "junit": "build/qa-v93-stable-drop-target/dialog-work-area-fixed/728ae406dc/dialog-work-area.xml",
+    "sha256": "69f6de12e880efea9cf182469c4ef5174c4063d4a4e730546cc85c092338e88e",
+    "tests": 16,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 16
+  },
+  "linux_dialog_followup": {
+    "junit": "build/qa-v95-compact-help/linux-dialog-regression.xml",
+    "sha256": "b47f919156ca6a59170b44454f0225a844a67bb8e87c7e124e7eef80f989322c",
+    "tests": 53,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 13,
+    "passed": 40
+  },
+  "target_tree_hover_and_help": {
+    "junit": "build/qa-v95-compact-help/windows-hover-focused/targeted.xml",
+    "sha256": "5d894f2508a5b1a1096ea33ef9c65c77471df5c79e8f51230163b98c49310bb9",
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 9
+  },
+  "capture_dir": "build/qa-v95-compact-help/native-comparison-2764e68233/captures",
+  "capture": {
+    "width": 1440,
+    "height": 1120,
+    "file": "help-de-dark-2-compact.png",
+    "language": "de",
+    "theme": "dark",
+    "process_qt_scale": "2",
+    "compact_window_requested": true,
+    "sha256": "2d37b17511a17e7e64543bde146ae8cb4853f5e32e07ad718dcb037c8151b6d0",
+    "elapsed_seconds": 7.313
+  },
+  "comparison_scope": "Native Windows Qt frames with simulated screen work areas at 150 and 200 percent. Screenshot uses an unmodified EXE and process-local Qt scaling. No physical monitor switch."
+}
