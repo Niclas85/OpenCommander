@@ -1,0 +1,112 @@
+{
+  "build": "Windows v103 x64 / 0.3.25rc13",
+  "product_commit": "8f5f9e4b",
+  "case": "708-TRASH-ONEDRIVE",
+  "status": "passed",
+  "package": {
+    "entries": 752,
+    "manifest_sha256": "b3ca7d7f21e49537ab613d1e7062a0ecdac85f2f81cd3d0029c21a1a614e24c2",
+    "app_exe_sha256": "0c6a654c2b3d57cacfe0dedffd6fa3a52988b9571a7206f38fe44cd101ef949f",
+    "previous_manifest_sha256": "5ac21dda250d7a89b0acad2b62d9df92dfce3d9b7317d324a1b17fe9a521b666",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.online_ui"
+    ],
+    "zip_sha256": "c11e4ba4ce9cd15d85901dc4f2c0dad655fa9e488cbd463658598b6ba47990a6",
+    "zip_bytes": 130177704,
+    "zip_members_verified": 752
+  },
+  "scope": "Synthetic OneDrive Graph on localhost with unchanged frozen app and helper. Two rclone launchers in the isolated fixture copy route the known test profile to the local server. No production account was opened.",
+  "native_ui": {
+    "cancel_selected_file": true,
+    "provider_trash_confirmation": "The selected items will go to the online trash at OneDrive. Restore them there.",
+    "multi_selection": [
+      "QA recycle.txt",
+      "QA recycle folder"
+    ],
+    "shown_after_trashing": [
+      "QA keep.txt"
+    ],
+    "shown_after_app_restart": [
+      "QA keep.txt"
+    ],
+    "shown_after_fixture_restore_and_refresh": [
+      "QA recycle folder",
+      "QA keep.txt",
+      "QA recycle.txt"
+    ]
+  },
+  "cancelled_inventory": {
+    "active": {
+      "fixture-recycle": "532eaabd9574880dbf76b9b8cc00832c20a6ec113d682299550d7a6e0f345e25",
+      "fixture-folder": "d173f7eb2af0357076d1df18b477c5eacd273d00a043efc226638a99929dbafc",
+      "fixture-control": "e67e6dfefdba04199d742876d53cf1d36aaba9bd942e41873a617dcd334b1359"
+    },
+    "bin": {}
+  },
+  "after_trashing": {
+    "active": {
+      "fixture-control": "e67e6dfefdba04199d742876d53cf1d36aaba9bd942e41873a617dcd334b1359"
+    },
+    "bin": {
+      "fixture-recycle": "532eaabd9574880dbf76b9b8cc00832c20a6ec113d682299550d7a6e0f345e25",
+      "fixture-folder": "d173f7eb2af0357076d1df18b477c5eacd273d00a043efc226638a99929dbafc"
+    }
+  },
+  "after_restore": {
+    "active": {
+      "fixture-control": "e67e6dfefdba04199d742876d53cf1d36aaba9bd942e41873a617dcd334b1359",
+      "fixture-recycle": "532eaabd9574880dbf76b9b8cc00832c20a6ec113d682299550d7a6e0f345e25",
+      "fixture-folder": "d173f7eb2af0357076d1df18b477c5eacd273d00a043efc226638a99929dbafc"
+    },
+    "bin": {}
+  },
+  "restored_ids": {
+    "restored_ids": [
+      "fixture-recycle",
+      "fixture-folder"
+    ],
+    "child_id": "fixture-child"
+  },
+  "restored_child_server_response": {
+    "id": "fixture-child",
+    "name": "Child.txt",
+    "size": 28
+  },
+  "conditional_provider_deletes": [
+    {
+      "phase": "allowed",
+      "method": "DELETE",
+      "transport": "direct-tls",
+      "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+      "fixture": true,
+      "if_match": "\"QA-revision-1\"",
+      "server_etag": "\"QA-revision-1\"",
+      "status": 204
+    },
+    {
+      "phase": "allowed",
+      "method": "DELETE",
+      "transport": "direct-tls",
+      "path": "/v1.0/drives/fixture-drive/items/fixture-folder",
+      "fixture": true,
+      "if_match": "\"QA-revision-1\"",
+      "server_etag": "\"QA-revision-1\"",
+      "status": 204
+    }
+  ],
+  "local_checks": {
+    "local_sha256": "8d3509b680d547880fd1e8b918e18b370b8b8267f737e32998f6ddc6408faad6",
+    "local_target_items": 1,
+    "recovery_files": 0,
+    "history": 1,
+    "records": 2,
+    "content_requests": 0
+  },
+  "cleanup": {
+    "test_apps_closed": true,
+    "distinct_app_processes": 2,
+    "owned_mounts_closed": true,
+    "remaining_owned_mounts": 0
+  }
+}
