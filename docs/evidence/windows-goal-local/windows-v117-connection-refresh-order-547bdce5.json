@@ -1,0 +1,69 @@
+{
+  "build": "Windows v117 x64 / 0.3.25rc13",
+  "product_commit": "547bdce5",
+  "origin_fix": "a17c92ba",
+  "scope": "A delayed older inventory cannot remove a newer connection, and a subsequent current scan can report a real disconnect.",
+  "related_practical_cases": [
+    "SERVER-08"
+  ],
+  "practical_status_change": false,
+  "package": {
+    "zip_sha256": "36ad81fc12c9a7c7d8ef19f08d60957d50ae31b190521c1795a2dded4ec7b66b",
+    "zip_bytes": 130192050,
+    "zip_members_verified": 752
+  },
+  "integrity": {
+    "entries": 752,
+    "manifest_sha256": "1c1d740c8a3a802c9b27b46289e3a804e714e46f3e7f317b43c75dc56c79590e",
+    "app_exe_sha256": "1077fb9fdd5ff19f2ea468ea30838b1fe74421d50b1c51a32abc72868039cdfa",
+    "previous_manifest_sha256": "8db66a2fc9407dd4e6f1c48bf139a5c8c37a84621481e793ded040a482ec6b51",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.connections_ui",
+      "opencommander.ui"
+    ]
+  },
+  "native_exe_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "1c1d740c8a3a802c9b27b46289e3a804e714e46f3e7f317b43c75dc56c79590e"
+  },
+  "baseline": "v116 / d23e0ce8, stale empty result erased a newer SMB location",
+  "baseline_junit": {
+    "file": "build/qa-v117-connection-refresh-order/baseline-windows.xml",
+    "sha256": "073a9507ac006aca1eadeeb6c47da2e3c906024167541f12d43686527301eb94",
+    "counts": {
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "native_fixed_junit": {
+    "file": "build/qa-v117-connection-refresh-order/fixed-windows.xml",
+    "sha256": "b95004fab8dbc52dd64a97ab28322949fdd2b9c70bb9aa4c6fee15519acb1fd8",
+    "counts": {
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "linux_wsl_junit": {
+    "file": "build/qa-v117-connection-refresh-order/linux-ui.xml",
+    "sha256": "bcb68b0dd037fc18d5e5905fa26bb18aa00a515bf4c744020110563553882b83",
+    "counts": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 7
+    }
+  },
+  "harness": "Isolated Windows desktop, UI and Connections bytecode read from each exact EXE, synthetic ordered SMB discovery results. Separate smoke used the actual extracted executable. No live NAS or USB operation in this retest.",
+  "linux_environment": "OpenCommander-Ubuntu-24.04 on WSL2, offscreen Qt. The default Ubuntu distribution failed to attach its missing ext4.vhdx."
+}
