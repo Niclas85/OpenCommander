@@ -2559,3 +2559,9 @@ Die praktische Abnahme in der Windows-App bleibt bei 129 bestandenen und 29 teil
 F5 kopierte die 62-Byte-QA-Datei von NTFS zu pCloud und eine andere, 54 Byte grosse QA-Datei von pCloud lokal. Beide Übertragungen meldeten 100 Prozent. Die unabhängige Anbieterabfrage bestätigte Upload und SHA-256. Der lokale Download stimmte ebenfalls per SHA-256. «Rückgängig» entfernte die beiden Kopien in getrennten Schritten. Die drei ursprünglichen Anbieterdateien und die lokale Quelle behielten ihre Prüfsummen. Das QA-Fenster wurde regulär geschlossen. Die danach noch vorhandene eigene WinFsp-Einbindung wurde explizit getrennt.
 
 Der Build-708-Nachtrag steht damit bei **zwölf bestanden und zwei teilbelegt**. [WebDAV-Prüfprotokoll](../evidence/windows-goal-local/windows-v109-pcloud-eu-webdav-live-74597d77.json)
+
+### Windows · AUTH-05 mit Apple-Gerätecode bestanden
+
+Der Nutzer bestätigte, dass er den Apple-Gerätecode bei der erfolgreichen iCloud-Anmeldung direkt im Windows-Assistenten eingab. Die entpackte v108-EXE speicherte die neue Verbindung im isolierten Prüfprofil und zeigte die Dateiliste. Die entpackte v109-EXE öffnete denselben Ort nach vorherigem Trennen der alten Einbindung über einen neuen WinFsp-Prozess. Die gespeicherte Sitzung genügte zum erneuten Lesen. Der alternative SMS-Ablauf wurde nicht separat live ausgeführt. Die noch offenen Fehlerfälle für abgelaufene Sitzungen, falsche Codes und gesperrten Webzugriff bleiben unter AUTH-06 erfasst.
+
+Die praktische Windows-Grundabnahme steht damit bei **130 bestanden und 28 teilbelegt**. [Prüfprotokoll mit Nachweis der Gerätecode-Bestätigung](../evidence/windows-goal-local/auth-05-windows-icloud-device-code-confirmed.json)

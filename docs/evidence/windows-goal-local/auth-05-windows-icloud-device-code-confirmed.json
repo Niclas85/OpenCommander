@@ -1,0 +1,20 @@
+{
+  "case": "AUTH-05",
+  "status": "passed",
+  "date": "2026-12-16",
+  "live_setup_build": "Windows v108 x64 / 0.3.25rc13 / 57226216",
+  "live_cold_reopen_build": "Windows v109 x64 / 0.3.25rc13 / 74597d77",
+  "expected": "Apple ID wizard with regular password, device code or SMS, then opens the iCloud Drive listing.",
+  "device_code": {
+    "confirmed_by_user": true,
+    "entered_in_native_opencommander_test_dialog": true,
+    "method": "Apple device code",
+    "actual_code_logged": false,
+    "separate_sms_run": false
+  },
+  "fresh_live_sign_in": "./auth-05-windows-v108-icloud-live-57226216.json",
+  "cold_reopen": "./windows-v109-icloud-cold-reopen-and-trash-restore-74597d77.json",
+  "instructions_layout": "./windows-v108-icloud-layout-57226216.json",
+  "failures_such_as_wrong_code_or_no_web_access_tracked_in": "AUTH-06",
+  "scope": "App outcomes were recorded during original runs. The user later confirmed which challenge was used in that successful sign-in."
+}
