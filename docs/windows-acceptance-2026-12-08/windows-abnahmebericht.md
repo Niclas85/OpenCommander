@@ -2550,4 +2550,12 @@ Der Build-708-Nachtrag steht damit bei **elf bestanden, zwei teilbelegt und eine
 
 Der Lauf aus dem Git-Archiv `74597d77` endete nach 18 Minuten 34 Sekunden mit 1’375 bestandenen und 24 übersprungenen Prüfungen. 26 Prüfungen aus den entpackten Windows-Paketmodulen bestanden anschliessend mit nativem Qt auf einem privaten Windows-Desktop. Darunter waren alle 17 im Quelllauf übersprungenen Fensterprüfungen. Insgesamt sind damit **1’392 unterschiedliche automatisierte Prüfungen bestanden, sieben übersprungen und keine fehlgeschlagen**. Fünf übersprungene Varianten benötigen Windows-Rechte für native Symlinks, zwei verwenden Linux-spezifische Systemfunktionen. Für sechs Module wurde das Bytecode-Ergebnis sowohl aus dem Git-Archiv als auch aus dem mitgelieferten Quelltext gegen die entpackte EXE abgeglichen. Das Protokoll enthält die Paket- und JUnit-Prüfsummen.
 
-Die praktische Abnahme in der Windows-App bleibt bei 129 bestandenen und 29 teilbelegten Fällen. Der separate Live-WebDAV-Fall für pCloud EU wartet auf die Anmeldung im vorbereiteten Windows-Dialog für den QA-Ordner. Die Web-Anmeldung ermöglichte den bereits dokumentierten Papierkorbtest. [Gesamtprotokoll](../evidence/windows-goal-local/windows-v109-full-regression-74597d77.json)
+Die praktische Abnahme in der Windows-App bleibt bei 129 bestandenen und 29 teilbelegten Fällen. [Gesamtprotokoll](../evidence/windows-goal-local/windows-v109-full-regression-74597d77.json)
+
+### Windows v109 · pCloud EU über natives HTTPS-WebDAV
+
+**708-WEBDAV-EU ist bestanden.** Nach der manuellen Anmeldung in der entpackten v109-EXE schloss der Dialog. Der Ort `ewebdav.pcloud.com` zeigte den separaten QA-Ordner mit seinen drei Einträgen. Der unabhängige pCloud-EU-API-Abruf und der Zugriff über den WinFsp-Mount lieferten dieselben drei Datei-Prüfsummen.
+
+F5 kopierte die 62-Byte-QA-Datei von NTFS zu pCloud und eine andere, 54 Byte grosse QA-Datei von pCloud lokal. Beide Übertragungen meldeten 100 Prozent. Die unabhängige Anbieterabfrage bestätigte Upload und SHA-256. Der lokale Download stimmte ebenfalls per SHA-256. «Rückgängig» entfernte die beiden Kopien in getrennten Schritten. Die drei ursprünglichen Anbieterdateien und die lokale Quelle behielten ihre Prüfsummen. Das QA-Fenster wurde regulär geschlossen. Die danach noch vorhandene eigene WinFsp-Einbindung wurde explizit getrennt.
+
+Der Build-708-Nachtrag steht damit bei **zwölf bestanden und zwei teilbelegt**. [WebDAV-Prüfprotokoll](../evidence/windows-goal-local/windows-v109-pcloud-eu-webdav-live-74597d77.json)
