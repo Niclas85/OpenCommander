@@ -316,6 +316,51 @@ def test_windows_portable_device_uses_device_icon(app):
     assert portable != disk
 
 
+@pytest.mark.parametrize('result', ['mounted', 'path_missing', 'pane_changed'])
+def test_windows_connections_opens_just_mounted_device(window_without_integration_scan, app, monkeypatch, tmp_path, result):
+    from opencommander import integrations
+
+    window = window_without_integration_scan
+    mount = tmp_path / 'Device'
+    mount.mkdir()
+    changed = tmp_path / 'Other folder'
+    changed.mkdir()
+    device = dict(id='wpd:test-device', name='Portable test device', kind='MTP', path='',
+                  mounted=False, eject=False, unmount=False)
+    calls = []
+
+    def invoke(action='list', identifier=''):
+        calls.append((action, identifier))
+        if action == 'mount' and result != 'path_missing':
+            return [dict(device, path=str(mount), mounted=True, unmount=True)]
+        return [device]
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    pane = window.active
+    original = pane.directory
+    window.connections()
+    dialog = window.connections_dialog
+    dialog.timer.stop()
+    try:
+        wait(app, lambda: not dialog.pending)
+        dialog.items.setCurrentRow(0)
+        dialog.open_selected()
+        if result == 'pane_changed':
+            pane.navigate(changed)
+        wait(app, lambda: not dialog.pending)
+        assert calls == [('list', ''), ('mount', device['id'])]
+        if result == 'mounted':
+            assert pane.directory == mount
+            assert not dialog.isVisible()
+        else:
+            assert pane.directory == (changed if result == 'pane_changed' else original)
+            assert dialog.isVisible()
+            if result == 'path_missing':
+                assert dialog.status.text()
+    finally:
+        dialog.close()
+
+
 def test_windows_native_title_bars_follow_theme(tmp_path, app):
     import ctypes
     from ctypes import wintypes

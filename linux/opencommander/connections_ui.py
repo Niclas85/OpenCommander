@@ -168,6 +168,24 @@ class ConnectionsDialog(QDialog):
             else:
                 self.status.setText(self.t('Lokaler GVFS-Pfad fehlt. Bitte gvfs-fuse installieren und erneut anmelden.',
                                           'No local GVFS path. Install gvfs-fuse and sign in again.'))
+        elif os.name == 'nt':
+            pane = self.main.active
+            generation = pane.generation
+
+            def open_mounted(locations):
+                if self.main.closing:
+                    return
+                self.populate(locations)
+                mounted = next((location for location in locations
+                                if location['mounted'] and location['path']
+                                and selected['id'] in (location['id'], location.get('volume_id'))), None)
+                if mounted is None:
+                    self.status.setText(self.t('Kein Dateipfad verfügbar. Datenträger erneut auswählen.',
+                                               'No file path available. Select the drive again.'))
+                elif pane.generation == generation:
+                    self.main.connection_opened(Path(mounted['path']), pane)
+
+            self.work(lambda: integrations.invoke('mount', selected['id']), open_mounted)
         else:
             self.work(lambda: integrations.invoke('mount', selected['id']), self.populate)
 
