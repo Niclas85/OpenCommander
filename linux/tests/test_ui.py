@@ -10171,6 +10171,31 @@ def test_narrow_panes_keep_a_readable_name_column(window, app):
 
 
 @pytest.mark.parametrize('dark', [False, True])
+def test_tree_divider_can_move_at_minimum_window_width(window, app, dark):
+    if window.dark != dark:
+        window.toggle_theme()
+    window.resize(window.minimumWidth(), 680)
+
+    for pane in window.panes:
+        splitter = pane.tree_splitter
+        wait(app, lambda: splitter.getRange(1)[1] > splitter.getRange(1)[0])
+        minimum, maximum = splitter.getRange(1)
+        splitter.moveSplitter(minimum, 1)
+        narrow_tree = splitter.sizes()[0]
+        splitter.moveSplitter(maximum, 1)
+        assert splitter.sizes()[0] > narrow_tree
+        wait(app, lambda: pane.table.horizontalScrollBar().maximum() > 0)
+        assert pane.table.columnWidth(0) >= pane.table.MIN_NAME_WIDTH
+        assert pane.table.columnWidth(0) <= pane.table.viewport().width()
+        bar = pane.table.horizontalScrollBar()
+        bar.setValue(bar.maximum())
+        header = pane.table.horizontalHeader()
+        assert header.sectionViewportPosition(3) + header.sectionSize(3) <= pane.table.viewport().width()
+        splitter.moveSplitter(minimum, 1)
+        assert splitter.sizes()[0] == narrow_tree
+
+
+@pytest.mark.parametrize('dark', [False, True])
 def test_default_file_columns_fit_both_panes_and_keep_full_date_on_hover(window, app, dark):
     from PySide6.QtCore import QPoint, QRect
     from PySide6.QtWidgets import QStyleOptionViewItem

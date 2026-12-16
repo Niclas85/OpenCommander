@@ -636,7 +636,6 @@ class Pane(QFrame):
         self.tree.header().setStretchLastSection(False)
         tree_area = QFrame()
         tree_area.setObjectName('paneSection')
-        tree_area.setMinimumWidth(96)
         tree_layout = QVBoxLayout(tree_area)
         tree_layout.setContentsMargins(2, 2, 2, 2)
         tree_layout.setSpacing(2)
