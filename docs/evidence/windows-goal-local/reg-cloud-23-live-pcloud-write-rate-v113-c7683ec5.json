@@ -1,0 +1,603 @@
+{
+  "cases": [
+    "REG-CLOUD-23",
+    "JOB-01"
+  ],
+  "provider": "pCloud",
+  "product_commit": "c7683ec5",
+  "build": "Windows v113 x64 / 0.3.25rc13",
+  "incidents_in_test_setup": [
+    "The substitute SMB fixture rejected a readback request with WinError 58. The signed Samba fixture passed.",
+    "An earlier pCloud fixture upload failed. The temporary folder and mapping were removed; the replacement run passed."
+  ],
+  "endpoints": {
+    "ntfs": {
+      "job_id": "11207b118ee1438ead83ea13070c4029",
+      "measures": {
+        "card_bytes_per_second": 528516.1290331264,
+        "independent_staged_file_bytes_per_second": 528249.8740591332
+      },
+      "displayed": {
+        "small-flush": {
+          "details": "Finishing writes · 0% · 32.0 KiB / 5.0 MiB · 0 / 2 files\nTotal active time 1 s\nA.txt",
+          "bar": 0,
+          "rate": 0
+        },
+        "first": {
+          "details": "Copy · 20% · 1.0 MiB / 5.0 MiB · 1 / 2 files\nTotal active time 3 s · 579.8 KiB/s · Remaining time unknown\nB.bin",
+          "bar": 20,
+          "rate": 593757.6443930151
+        },
+        "second": {
+          "details": "Copy · 40% · 2.0 MiB / 5.0 MiB · 1 / 2 files\nTotal active time 5 s · 516.1 KiB/s · Remaining time unknown\nB.bin",
+          "bar": 40,
+          "rate": 528516.1290331264
+        },
+        "partial": {
+          "details": "Checking partial file · 0% · 32.0 KiB / 5.0 MiB · 1 / 2 files\nTotal active time 8 s\nB.bin\nChecked partial data: 1.0 MiB / 2.0 MiB",
+          "bar": 0,
+          "rate": 0
+        },
+        "flushing": {
+          "details": "Finishing writes · 50% · 5.0 MiB / 5.0 MiB · 1 / 2 files\nTotal active time 13 s\nB.bin",
+          "bar": 50,
+          "rate": 0
+        },
+        "publish": {
+          "details": "Publishing destination · 99% · 5.0 MiB / 5.0 MiB · 2 / 2 files\nTotal active time 14 s\nQA-throughput",
+          "bar": -1,
+          "rate": 0
+        },
+        "verify-meta": {
+          "details": "Verifying and finalizing · 0%\nCopied: 5.0 MiB / 5.0 MiB\nChecked: 32.0 KiB / 5.0 MiB · 1 / 2 files verified\nA.txt",
+          "bar": 0,
+          "rate": 0
+        },
+        "verify-full": {
+          "details": "Verifying and finalizing · 50%\nCopied: 5.0 MiB / 5.0 MiB\nChecked: 5.0 MiB / 5.0 MiB · 1 / 2 files verified\nB.bin",
+          "bar": 50,
+          "rate": 0
+        }
+      },
+      "events": {
+        "small-flush": {
+          "t": 479682.937,
+          "phase": "flushing",
+          "bytes_done": 32768,
+          "staged": null,
+          "final_visible": false,
+          "metrics": {
+            "phase": "flushing",
+            "name": "A.txt",
+            "bytes_done": 32768,
+            "bytes_resumed": 0,
+            "files_resumed": 0,
+            "has_directories": true,
+            "provider_directory": true,
+            "bytes_total": 5275648,
+            "files_total": 2,
+            "files_done": 0,
+            "verify_bytes_checked": 0,
+            "verify_files_checked": 0,
+            "resume_files_total": 0,
+            "resume_files_checked": 0,
+            "resume_bytes_total": 0,
+            "resume_bytes_checked": 0
+          }
+        },
+        "first": {
+          "t": 479684.89,
+          "phase": "copying",
+          "bytes_done": 1081344,
+          "staged": 1048576,
+          "final_visible": false,
+          "metrics": {
+            "phase": "copying",
+            "name": "B.bin",
+            "bytes_done": 1081344,
+            "bytes_resumed": 0,
+            "files_resumed": 0,
+            "has_directories": true,
+            "provider_directory": true,
+            "bytes_total": 5275648,
+            "files_total": 2,
+            "files_done": 1,
+            "verify_bytes_checked": 0,
+            "verify_files_checked": 0,
+            "resume_files_total": 0,
+            "resume_files_checked": 0,
+            "resume_bytes_total": 0,
+            "resume_bytes_checked": 0
+          }
+        },
+        "second": {
+          "t": 479686.875,
+          "phase": "copying",
+          "bytes_done": 2129920,
+          "staged": 2097152,
+          "final_visible": false,
+          "metrics": {
+            "phase": "copying",
+            "name": "B.bin",
+            "bytes_done": 2129920,
+            "bytes_resumed": 0,
+            "files_resumed": 0,
+            "has_directories": true,
+            "provider_directory": true,
+            "bytes_total": 5275648,
+            "files_total": 2,
+            "files_done": 1,
+            "verify_bytes_checked": 0,
+            "verify_files_checked": 0,
+            "resume_files_total": 0,
+            "resume_files_checked": 0,
+            "resume_bytes_total": 0,
+            "resume_bytes_checked": 0
+          }
+        },
+        "partial": {
+          "t": 479690.343,
+          "phase": "checking_partial",
+          "bytes_done": 32768,
+          "staged": 2097152,
+          "final_visible": false,
+          "metrics": {
+            "phase": "checking_partial",
+            "name": "B.bin",
+            "bytes_done": 32768,
+            "bytes_resumed": 32768,
+            "files_resumed": 1,
+            "has_directories": true,
+            "provider_directory": true,
+            "bytes_total": 5275648,
+            "files_total": 2,
+            "files_done": 1,
+            "verify_bytes_checked": 0,
+            "verify_files_checked": 0,
+            "resume_files_total": 1,
+            "resume_files_checked": 0,
+            "resume_bytes_total": 32768,
+            "resume_bytes_checked": 0,
+            "partial_bytes_checked": 1048576,
+            "partial_bytes_total": 2097152
+          }
+        },
+        "flushing": {
+          "t": 479695.093,
+          "phase": "flushing",
+          "bytes_done": 5275648,
+          "staged": 5242880,
+          "final_visible": false,
+          "metrics": {
+            "phase": "flushing",
+            "name": "B.bin",
+            "bytes_done": 5275648,
+            "bytes_resumed": 2129920,
+            "files_resumed": 1,
+            "has_directories": true,
+            "provider_directory": true,
+            "bytes_total": 5275648,
+            "files_total": 2,
+            "files_done": 1,
+            "verify_bytes_checked": 0,
+            "verify_files_checked": 0,
+            "resume_files_total": 1,
+            "resume_files_checked": 0,
+            "resume_bytes_total": 32768,
+            "resume_bytes_checked": 0,
+            "partial_bytes_checked": 2097152,
+            "partial_bytes_total": 2097152
+          }
+        },
+        "publish": {
+          "t": 479696.156,
+          "phase": "publishing",
+          "bytes_done": 5275648,
+          "staged": 5242880,
+          "final_visible": false,
+          "metrics": {
+            "phase": "publishing",
+            "name": "QA-throughput",
+            "bytes_done": 5275648,
+            "bytes_resumed": 2129920,
+            "files_resumed": 1,
+            "has_directories": true,
+            "provider_directory": true,
+            "bytes_total": 5275648,
+            "files_total": 2,
+            "files_done": 2,
+            "verify_bytes_checked": 0,
+            "verify_files_checked": 0,
+            "resume_files_total": 1,
+            "resume_files_checked": 1,
+            "resume_bytes_total": 32768,
+            "resume_bytes_checked": 32768,
+            "partial_bytes_checked": 2097152,
+            "partial_bytes_total": 2097152
+          }
+        },
+        "verify-meta": {
+          "t": 479696.515,
+          "phase": "verifying",
+          "bytes_done": 5275648,
+          "staged": null,
+          "final_visible": true,
+          "metrics": {
+            "phase": "verifying",
+            "name": "A.txt",
+            "bytes_done": 5275648,
+            "bytes_resumed": 2129920,
+            "files_resumed": 1,
+            "has_directories": true,
+            "provider_directory": true,
+            "bytes_total": 5275648,
+            "files_total": 2,
+            "files_done": 2,
+            "verify_bytes_checked": 32768,
+            "verify_files_checked": 1,
+            "resume_files_total": 1,
+            "resume_files_checked": 1,
+            "resume_bytes_total": 32768,
+            "resume_bytes_checked": 32768,
+            "partial_bytes_checked": 2097152,
+            "partial_bytes_total": 2097152
+          }
+        },
+        "verify-full": {
+          "t": 479696.828,
+          "phase": "verifying",
+          "bytes_done": 5275648,
+          "staged": null,
+          "final_visible": true,
+          "metrics": {
+            "phase": "verifying",
+            "name": "B.bin",
+            "bytes_done": 5275648,
+            "bytes_resumed": 2129920,
+            "files_resumed": 1,
+            "has_directories": true,
+            "provider_directory": true,
+            "bytes_total": 5275648,
+            "files_total": 2,
+            "files_done": 2,
+            "verify_bytes_checked": 5275648,
+            "verify_files_checked": 1,
+            "resume_files_total": 1,
+            "resume_files_checked": 1,
+            "resume_bytes_total": 32768,
+            "resume_bytes_checked": 32768,
+            "partial_bytes_checked": 2097152,
+            "partial_bytes_total": 2097152
+          }
+        }
+      },
+      "source_and_target_sha256": {
+        "A.txt": "b217b65e6f205f41b3fb8ef90cf7c44da93f630ca03965273485bbb21a5cccf5",
+        "B.bin": "3e8ea937f4eb113fe48f1e0bd52e491acc269dbb8f2967df53127a28f69b497c"
+      },
+      "control_sha256": "7c331bb535dcebc77e609a5367066663824c2b3a6b0635518281315a044334d8",
+      "screenshots": {
+        "ntfs-second.png": "7551e5323fcc7ae3bfd7dd164624c43bc4c7a61074bf42b7fa8f246e10312869",
+        "ntfs-partial.png": "2b00fbc58ad0fbfa194ef77ec247c6749440b6666cb42de0583289dd82de7f91",
+        "ntfs-publish.png": "3cdcb9710d088d6e27d1ee896a1fd5a0dbf81cc63e1f8d34e4c142870f3b9ab5",
+        "ntfs-verify-full.png": "90a227ed1f3008e5609d65394438aa080cbc5a83fef7f1c93f4db10712e538e8"
+      },
+      "pause_bytes": 2097152,
+      "resumed_same_id": true,
+      "one_completion_receipt": true,
+      "undo_removed_copy_only": true,
+      "screenshot_directory": "build/qa-v113-path-destination/live-rate-6d06f3c2ab",
+      "transfer_source": "Real pCloud over private TLS with WinFsp",
+      "independent_observer": "Native NTFS target file size",
+      "provider_fixtures_removed": true,
+      "private_smb_mapping_removed": true,
+      "app_closed": true,
+      "tls_connections": 36
+    },
+    "smb": {
+      "job_id": "bf77b2750ae34d0cbe0c33f0feda00cc",
+      "measures": {
+        "card_bytes_per_second": 299593.14285714284,
+        "independent_staged_file_bytes_per_second": 306421.975456329
+      },
+      "displayed": {
+        "small-flush": {
+          "details": "Finishing writes · 0% · 32.0 KiB / 5.0 MiB · 0 / 2 files\nTotal active time 2 s\nA.txt",
+          "bar": 0,
+          "rate": 0
+        },
+        "first": {
+          "details": "Copy · 20% · 1.0 MiB / 5.0 MiB · 1 / 2 files\nTotal active time 7 s · 256.0 KiB/s · Remaining time unknown\nB.bin",
+          "bar": 20,
+          "rate": 262144.0
+        },
+        "second": {
+          "details": "Copy · 40% · 2.0 MiB / 5.0 MiB · 1 / 2 files\nTotal active time 11 s · 292.6 KiB/s · Remaining time unknown\nB.bin",
+          "bar": 40,
+          "rate": 299593.14285714284
+        },
+        "partial": {
+          "details": "Checking partial file · 0% · 32.0 KiB / 5.0 MiB · 1 / 2 files\nTotal active time 16 s\nB.bin\nChecked partial data: 1.0 MiB / 2.0 MiB",
+          "bar": 0,
+          "rate": 0
+        },
+        "flushing": {
+          "details": "Finishing writes · 50% · 5.0 MiB / 5.0 MiB · 1 / 2 files\nTotal active time 24 s\nB.bin",
+          "bar": 50,
+          "rate": 0
+        },
+        "publish": {
+          "details": "Publishing destination · 99% · 5.0 MiB / 5.0 MiB · 2 / 2 files\nTotal active time 27 s\nQA-throughput",
+          "bar": -1,
+          "rate": 0
+        },
+        "verify-meta": {
+          "details": "Verifying and finalizing · 0%\nCopied: 5.0 MiB / 5.0 MiB\nChecked: 32.0 KiB / 5.0 MiB · 1 / 2 files verified\nA.txt",
+          "bar": 0,
+          "rate": 0
+        },
+        "verify-full": {
+          "details": "Verifying and finalizing · 50%\nCopied: 5.0 MiB / 5.0 MiB\nChecked: 5.0 MiB / 5.0 MiB · 1 / 2 files verified\nB.bin",
+          "bar": 50,
+          "rate": 0
+        }
+      },
+      "events": {
+        "small-flush": {
+          "t": 479933.515,
+          "phase": "flushing",
+          "bytes_done": 32768,
+          "staged": null,
+          "final_visible": false,
+          "metrics": {
+            "phase": "flushing",
+            "name": "A.txt",
+            "bytes_done": 32768,
+            "bytes_resumed": 0,
+            "files_resumed": 0,
+            "has_directories": true,
+            "provider_directory": true,
+            "bytes_total": 5275648,
+            "files_total": 2,
+            "files_done": 0,
+            "verify_bytes_checked": 0,
+            "verify_files_checked": 0,
+            "resume_files_total": 0,
+            "resume_files_checked": 0,
+            "resume_bytes_total": 0,
+            "resume_bytes_checked": 0
+          }
+        },
+        "first": {
+          "t": 479938.39,
+          "phase": "copying",
+          "bytes_done": 1081344,
+          "staged": 1048576,
+          "final_visible": false,
+          "metrics": {
+            "phase": "copying",
+            "name": "B.bin",
+            "bytes_done": 1081344,
+            "bytes_resumed": 0,
+            "files_resumed": 0,
+            "has_directories": true,
+            "provider_directory": true,
+            "bytes_total": 5275648,
+            "files_total": 2,
+            "files_done": 1,
+            "verify_bytes_checked": 0,
+            "verify_files_checked": 0,
+            "resume_files_total": 0,
+            "resume_files_checked": 0,
+            "resume_bytes_total": 0,
+            "resume_bytes_checked": 0,
+            "readback_bytes_checked": 32768,
+            "readback_bytes_total": 32768
+          }
+        },
+        "second": {
+          "t": 479941.812,
+          "phase": "copying",
+          "bytes_done": 2129920,
+          "staged": 2097152,
+          "final_visible": false,
+          "metrics": {
+            "phase": "copying",
+            "name": "B.bin",
+            "bytes_done": 2129920,
+            "bytes_resumed": 0,
+            "files_resumed": 0,
+            "has_directories": true,
+            "provider_directory": true,
+            "bytes_total": 5275648,
+            "files_total": 2,
+            "files_done": 1,
+            "verify_bytes_checked": 0,
+            "verify_files_checked": 0,
+            "resume_files_total": 0,
+            "resume_files_checked": 0,
+            "resume_bytes_total": 0,
+            "resume_bytes_checked": 0,
+            "readback_bytes_checked": 32768,
+            "readback_bytes_total": 32768
+          }
+        },
+        "partial": {
+          "t": 479947.359,
+          "phase": "checking_partial",
+          "bytes_done": 32768,
+          "staged": 2097152,
+          "final_visible": false,
+          "metrics": {
+            "phase": "checking_partial",
+            "name": "B.bin",
+            "bytes_done": 32768,
+            "bytes_resumed": 32768,
+            "files_resumed": 1,
+            "has_directories": true,
+            "provider_directory": true,
+            "bytes_total": 5275648,
+            "files_total": 2,
+            "files_done": 1,
+            "verify_bytes_checked": 0,
+            "verify_files_checked": 0,
+            "resume_files_total": 1,
+            "resume_files_checked": 0,
+            "resume_bytes_total": 32768,
+            "resume_bytes_checked": 0,
+            "partial_bytes_checked": 1048576,
+            "partial_bytes_total": 2097152
+          }
+        },
+        "flushing": {
+          "t": 479956.0,
+          "phase": "flushing",
+          "bytes_done": 5275648,
+          "staged": 5242880,
+          "final_visible": false,
+          "metrics": {
+            "phase": "flushing",
+            "name": "B.bin",
+            "bytes_done": 5275648,
+            "bytes_resumed": 2129920,
+            "files_resumed": 1,
+            "has_directories": true,
+            "provider_directory": true,
+            "bytes_total": 5275648,
+            "files_total": 2,
+            "files_done": 1,
+            "verify_bytes_checked": 0,
+            "verify_files_checked": 0,
+            "resume_files_total": 1,
+            "resume_files_checked": 0,
+            "resume_bytes_total": 32768,
+            "resume_bytes_checked": 0,
+            "partial_bytes_checked": 2097152,
+            "partial_bytes_total": 2097152
+          }
+        },
+        "publish": {
+          "t": 479958.64,
+          "phase": "publishing",
+          "bytes_done": 5275648,
+          "staged": 5242880,
+          "final_visible": false,
+          "metrics": {
+            "phase": "publishing",
+            "name": "QA-throughput",
+            "bytes_done": 5275648,
+            "bytes_resumed": 2129920,
+            "files_resumed": 1,
+            "has_directories": true,
+            "provider_directory": true,
+            "bytes_total": 5275648,
+            "files_total": 2,
+            "files_done": 2,
+            "verify_bytes_checked": 0,
+            "verify_files_checked": 0,
+            "resume_files_total": 1,
+            "resume_files_checked": 1,
+            "resume_bytes_total": 32768,
+            "resume_bytes_checked": 32768,
+            "partial_bytes_checked": 2097152,
+            "partial_bytes_total": 2097152,
+            "readback_bytes_checked": 5242880,
+            "readback_bytes_total": 5242880
+          }
+        },
+        "verify-meta": {
+          "t": 479959.453,
+          "phase": "verifying",
+          "bytes_done": 5275648,
+          "staged": null,
+          "final_visible": true,
+          "metrics": {
+            "phase": "verifying",
+            "name": "A.txt",
+            "bytes_done": 5275648,
+            "bytes_resumed": 2129920,
+            "files_resumed": 1,
+            "has_directories": true,
+            "provider_directory": true,
+            "bytes_total": 5275648,
+            "files_total": 2,
+            "files_done": 2,
+            "verify_bytes_checked": 32768,
+            "verify_files_checked": 1,
+            "resume_files_total": 1,
+            "resume_files_checked": 1,
+            "resume_bytes_total": 32768,
+            "resume_bytes_checked": 32768,
+            "partial_bytes_checked": 2097152,
+            "partial_bytes_total": 2097152,
+            "readback_bytes_checked": 5242880,
+            "readback_bytes_total": 5242880
+          }
+        },
+        "verify-full": {
+          "t": 479959.89,
+          "phase": "verifying",
+          "bytes_done": 5275648,
+          "staged": null,
+          "final_visible": true,
+          "metrics": {
+            "phase": "verifying",
+            "name": "B.bin",
+            "bytes_done": 5275648,
+            "bytes_resumed": 2129920,
+            "files_resumed": 1,
+            "has_directories": true,
+            "provider_directory": true,
+            "bytes_total": 5275648,
+            "files_total": 2,
+            "files_done": 2,
+            "verify_bytes_checked": 5275648,
+            "verify_files_checked": 1,
+            "resume_files_total": 1,
+            "resume_files_checked": 1,
+            "resume_bytes_total": 32768,
+            "resume_bytes_checked": 32768,
+            "partial_bytes_checked": 2097152,
+            "partial_bytes_total": 2097152,
+            "readback_bytes_checked": 5242880,
+            "readback_bytes_total": 5242880
+          }
+        }
+      },
+      "source_and_target_sha256": {
+        "A.txt": "b217b65e6f205f41b3fb8ef90cf7c44da93f630ca03965273485bbb21a5cccf5",
+        "B.bin": "3e8ea937f4eb113fe48f1e0bd52e491acc269dbb8f2967df53127a28f69b497c"
+      },
+      "control_sha256": "7c331bb535dcebc77e609a5367066663824c2b3a6b0635518281315a044334d8",
+      "screenshots": {
+        "smb-second.png": "39100698685c9a48a4269901fa8f8cbad935966635397404f4be4665b24f4a7a",
+        "smb-partial.png": "43cae8a909bd98bfffb4174cd10c3705955a237b3085d1c6ee76218ef752c9ee",
+        "smb-publish.png": "fde5567d18f1f2f6936d63af04ff421b38e5b27687f1e89adb742e487c418540",
+        "smb-verify-full.png": "90a227ed1f3008e5609d65394438aa080cbc5a83fef7f1c93f4db10712e538e8"
+      },
+      "pause_bytes": 2097152,
+      "resumed_same_id": true,
+      "one_completion_receipt": true,
+      "undo_removed_copy_only": true,
+      "screenshot_directory": "build/qa-v113-path-destination/live-rate-757274c3bd",
+      "transfer_source": "Real pCloud over private TLS with WinFsp",
+      "independent_observer": "Separate filesystem view in signed Samba export",
+      "provider_fixtures_removed": true,
+      "private_smb_mapping_removed": true,
+      "app_closed": true,
+      "tls_connections": 29,
+      "signed_samba_transport_logged": true
+    }
+  },
+  "exe_sha256": "0947ec16145c0dbfed936987abb6cec025546b02aa6a042fe9c6bcac54e639d5",
+  "frozen_modules": [
+    "opencommander.filesystem",
+    "opencommander.media",
+    "opencommander.online_ui",
+    "opencommander.operations",
+    "opencommander.resumable_copy",
+    "opencommander.transfers_ui",
+    "opencommander.ui",
+    "opencommander.windows_mounts"
+  ]
+}
