@@ -95,8 +95,12 @@ def listing(directory: Path, hidden=False, cancel=None, *, folder_proof=None):
             raise OSError('Network / Cloud: Zeitüberschreitung / connection timed out (15 s)') from None
         if folder_proof is not None and folder_version(directory) != folder_proof:
             raise FolderListingChanged(directory)
-        entries = [Entry(**dict(record, path=Path(record['path']))) for record in records
-                   if hidden or not record['name'].startswith('.')]
+        entries = []
+        for record in records:
+            if hidden or not record['name'].startswith('.'):
+                stamp = record.get('file_stamp')
+                entries.append(Entry(**dict(record, path=Path(record['path']),
+                                            file_stamp=tuple(stamp) if stamp is not None else None)))
         return sorted(entries, key=lambda e: (not e.directory, e.name.casefold()))
     entries = []
     with checked_scan_path(directory, folder_proof) as scan_path, os.scandir(scan_path) as stream:

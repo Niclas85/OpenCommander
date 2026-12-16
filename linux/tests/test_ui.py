@@ -9503,7 +9503,7 @@ def test_online_video_cancel_keeps_player_empty(window, app, monkeypatch, tmp_pa
     wait(app, lambda: viewer.download_progress.isHidden())
     assert viewer.player.source().isEmpty()
     assert not cache.exists()
-    assert viewer.retry.isVisible() and 'abgebrochen' in viewer.message.text()
+    assert viewer.retry.isVisible() and viewer.message.text() == window.tr_key('media_download_cancelled')
     viewer.close()
 
 
@@ -9560,6 +9560,44 @@ def test_media_preview_rejects_a_replaced_listed_image(window, app, monkeypatch,
     assert viewer.current_image.isNull() and not viewer.delete_button.isEnabled()
     assert viewer.retry.isHidden() and path.read_bytes() == replacement_bytes
     viewer.close()
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='Uses the Linux mounted-file listing helper')
+@pytest.mark.parametrize('when', ['before_open', 'during_decode'])
+def test_mounted_image_preview_rejects_changed_listing_version(window, app, monkeypatch, tmp_path, when):
+    from PySide6.QtGui import QColor, QImage
+    from opencommander import filesystem, media
+
+    folder = tmp_path / 'mounted-images'
+    folder.mkdir()
+    path = folder / 'Image.png'
+    original = QImage(24, 24, QImage.Format_RGB32)
+    original.fill(QColor('red'))
+    assert original.save(str(path))
+    monkeypatch.setattr(filesystem, 'remote_location', lambda location: Path(location).is_relative_to(folder))
+    [entry] = filesystem.listing(folder)
+    assert entry.file_stamp and entry.file_stamp[3] == path.stat().st_size
+    updated = QImage(31, 18, QImage.Format_RGB32)
+    updated.fill(QColor('blue'))
+    if when == 'before_open':
+        assert updated.save(str(path))
+    else:
+        read = media.read_image
+
+        def save_new_revision_while_decoding(selected, size, **options):
+            assert selected != path  # The copied bytes are decoded locally.
+            assert updated.save(str(path))
+            return read(selected, size, **options)
+
+        monkeypatch.setattr(media, 'read_image', save_new_revision_while_decoding)
+    viewer = media.MediaViewer(window, [entry], 0)
+    viewer.show()
+    try:
+        wait(app, lambda: viewer.message.text() == window.tr_key('preview_file_changed'))
+        assert viewer.current_image.isNull() and not viewer.delete_button.isEnabled()
+        assert QImage(str(path)).pixelColor(0, 0) == QColor('blue')
+    finally:
+        viewer.close()
 
 
 @pytest.mark.parametrize('kind', ['onedrive', 'pcloud'])

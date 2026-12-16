@@ -19,6 +19,7 @@ from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PySide6.QtMultimediaWidgets import QVideoWidget
 from .controls import ActionRow, size_desktop_dialog
 from .desktop import host_environment, preview_source_stamp, stop_read_helper
+from .media_fetch import MediaVersionChanged
 from .operations import PreviewSelectionChanged
 from .formatting import human_duration
 from .path_probe import file_stamp
@@ -29,10 +30,6 @@ VIDEOS = {'.mp4', '.mov', '.mkv', '.webm', '.avi', '.m4v', '.mpeg', '.mpg'}
 AUDIO = {'.mp3', '.wav', '.ogg', '.flac', '.m4a', '.aac', '.opus', '.wma'}
 THUMBNAIL_LIMIT = 32 * 1024**2
 IMAGE_DECODER_LIMIT_MIB = 64
-
-
-class MediaVersionChanged(RuntimeError):
-    pass
 
 
 @lru_cache(maxsize=1)
@@ -98,7 +95,8 @@ def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 
         raise RuntimeError('Abgebrochen / Cancelled')
     from .platform_support import helper_command
     target = Path(target)
-    request = json.dumps(dict(source=str(native_path(entry.path)), target=str(target), limit=limit)).encode()
+    request = json.dumps(dict(source=str(native_path(entry.path)), target=str(target), limit=limit,
+                              expected=entry.file_stamp)).encode()
     command = helper_command('media_fetch')
     process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                env=host_environment())
@@ -129,6 +127,8 @@ def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 
                     report(count, entry.size)
         lines = output.splitlines()
         result = json.loads(lines[-1]) if lines else {}
+        if result.get('changed'):
+            raise MediaVersionChanged()
         if process.returncode or not result.get('done'):
             raise RuntimeError(result.get('error', 'Online media download failed'))
         if cancel.is_set():
@@ -565,16 +565,18 @@ class MediaViewer(QDialog):
                 return None
             if entry.cloud_stamp and profile is None:
                 raise SafetyError(cloud_trash.CHANGED)
-            listed_local = not remote and not entry.member and entry.file_stamp is not None
-            check_proof = not entry.member and (trash_key == 'trash' or listed_local)
+            listed_file = not entry.member and profile is None and entry.file_stamp is not None
+            check_proof = not entry.member and (trash_key == 'trash' or listed_file)
             proof = preview_source_stamp(entry.path, cancel, remote=remote) if check_proof else None
-            if listed_local and tuple(proof or ()) != entry.file_stamp:
+            if listed_file and tuple(proof or ()) != entry.file_stamp:
                 raise MediaVersionChanged()
             if remote_image:
                 if reader is not None:
                     image = online_image(entry, QSize(2560, 1600), cancel, report, reader=reader)
                 else:
                     image = online_image(entry, QSize(2560, 1600), cancel, report)
+                    if listed_file and preview_source_stamp(entry.path, cancel, remote=True) != proof:
+                        raise MediaVersionChanged()
                 return entry.path, image, proof
             if remote_playback:
                 path = (reader or download_online)(entry, Path(cache.name) / ('preview' + entry.path.suffix), cancel, report)

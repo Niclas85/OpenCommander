@@ -148,6 +148,27 @@ def test_online_media_cache_preserves_bytes_permissions_and_actual_limit(tmp_pat
         download_online(entry, tmp_path / 'too-large.mp4', threading.Event(), limit=1024)
 
 
+@pytest.mark.parametrize('when', ['before_read', 'during_read'])
+def test_media_fetch_rejects_changed_listed_file(tmp_path, when):
+    from opencommander.media_fetch import MediaVersionChanged, fetch
+    from opencommander.path_probe import preview_file_stamp
+
+    source, target = tmp_path / 'image.png', tmp_path / 'preview.png'
+    source.write_bytes(b'first synthetic file revision')
+    listed = preview_file_stamp(source)
+    new_bytes = b'second synthetic revision with a different size'
+    if when == 'before_read':
+        source.write_bytes(new_bytes)
+
+    def report(_):
+        if when == 'during_read':
+            source.write_bytes(new_bytes)
+
+    with pytest.raises(MediaVersionChanged):
+        fetch(source, target, 1024, report, expected=listed)
+    assert source.read_bytes() == new_bytes
+
+
 @pytest.mark.parametrize('finishes', [True, False], ids=['progress', 'stalled'])
 def test_online_media_progress_reads_bytes_before_the_helper_receipt(tmp_path, monkeypatch, finishes):
     import sys

@@ -6,6 +6,7 @@ from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import stat
 import sys
 import time
 from urllib.parse import unquote_to_bytes, urlsplit
@@ -352,13 +353,16 @@ def main():
     if action == 'open-default':
         return open_default_file(request['id'])
     if action == 'scan':
+        from path_probe import file_stamp
+
         result = []
         with os.scandir(request['id']) as stream:
             for item in stream:
                 try:
                     info = item.stat(follow_symlinks=False)
                     result.append(dict(name=item.name, path=item.path, directory=item.is_dir(),
-                                       size=info.st_size, modified=info.st_mtime, link=item.is_symlink()))
+                                       size=info.st_size, modified=info.st_mtime, link=item.is_symlink(),
+                                       file_stamp=file_stamp(info) if info.st_ino and stat.S_ISREG(info.st_mode) else None))
                 except FileNotFoundError:
                     continue
                 except PermissionError as error:
