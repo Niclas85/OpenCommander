@@ -86,6 +86,31 @@ def test_cancelled_confirmation_cannot_recycle(item):
         onedrive_recycle.recycle(config, 'oc_fixture', None, cancel)
 
 
+@pytest.mark.parametrize('status', [202, 307, 408, 500, 502, 503, 504])
+def test_unconfirmed_delete_warns_to_check_provider_without_retry(monkeypatch, item, status):
+    config, _, _ = item
+    target = onedrive_recycle.RecycleTarget('Drive42', 'item42', '"version-1"')
+    requests = []
+
+    class Response(BytesIO):
+        def __init__(self):
+            super().__init__()
+            self.status = status
+
+    class Opener:
+        def open(self, request, timeout):
+            requests.append((request.method, request.get_header('If-match'), request.full_url))
+            if status == 202:
+                return Response()
+            raise HTTPError(request.full_url, status, 'private provider reply', {}, BytesIO())
+
+    monkeypatch.setattr(onedrive_recycle, 'build_opener', lambda *_: Opener())
+    with pytest.raises(RuntimeError, match='Check the OneDrive recycle bin and file list') as error:
+        onedrive_recycle.recycle(config, 'oc_fixture', target, Event())
+    assert 'private provider reply' not in str(error.value)
+    assert requests == [('DELETE', '"version-1"', 'https://graph.microsoft.com/v1.0/drives/Drive42/items/item42')]
+
+
 def test_windows_menu_requires_identified_onedrive_items(tmp_path):
     from types import SimpleNamespace
     from PySide6.QtWidgets import QApplication, QMenu

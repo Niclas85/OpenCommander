@@ -2,6 +2,7 @@
 import configparser
 from dataclasses import dataclass
 from datetime import datetime
+from http.client import HTTPException
 import json
 import re
 import ssl
@@ -13,6 +14,8 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 _GRAPH = 'https://graph.microsoft.com/v1.0'
 _CHANGED = 'OneDrive-Element hat sich geändert. Dateiliste neu laden. / OneDrive item changed; reload the folder.'
 _UNVERIFIED = 'OneDrive-Element konnte nicht sicher zugeordnet werden. / Could not verify the OneDrive item.'
+_RECYCLE_UNCERTAIN = ('Ergebnis unklar. OneDrive-Papierkorb und Dateiliste prüfen. / '
+                      'Check the OneDrive recycle bin and file list.')
 
 
 class _NoRedirect(HTTPRedirectHandler):
@@ -38,7 +41,7 @@ def _request(route, token, *, etag=None, patch=None, create=None, missing_ok=Fal
         with build_opener(_NoRedirect).open(request, timeout=10) as response:
             if method == 'DELETE':
                 if response.status != 204:
-                    raise RuntimeError('OneDrive-Papierkorb nicht bestätigt. / OneDrive did not confirm recycling.')
+                    raise RuntimeError(_RECYCLE_UNCERTAIN)
                 return
             data = response.read(65537)
             if len(data) <= 65536:
@@ -56,10 +59,12 @@ def _request(route, token, *, etag=None, patch=None, create=None, missing_ok=Fal
             raise RuntimeError(_CHANGED) from None
         if status in (401, 403):
             raise RuntimeError('OneDrive-Anmeldung oder Berechtigung prüfen. / Check OneDrive sign-in and permissions.') from None
+        if method == 'DELETE' and (300 <= status < 400 or status == 408 or status >= 500):
+            raise RuntimeError(_RECYCLE_UNCERTAIN) from None
         raise RuntimeError(f'OneDrive-Anfrage fehlgeschlagen (HTTP {status}). / OneDrive request failed.') from None
-    except (URLError, OSError) as error:
+    except (URLError, OSError, HTTPException) as error:
         if method == 'DELETE':
-            raise RuntimeError('Ergebnis unklar. OneDrive-Papierkorb und Dateiliste prüfen. / Check the OneDrive recycle bin and file list.') from None
+            raise RuntimeError(_RECYCLE_UNCERTAIN) from None
         reason = error.reason if isinstance(error, URLError) else error
         if isinstance(reason, ssl.SSLCertVerificationError):
             raise RuntimeError('OneDrive-Zertifikat konnte nicht geprüft werden. / Could not verify the OneDrive TLS certificate.') from None
