@@ -28,7 +28,7 @@ from .filesystem import listing, archive_listing, mounted_locations, cloud_locat
 from .archive_tree import ArchiveTree
 from .cloud_tree import CloudFolderModel
 from .archives import ARCHIVE_CHANGED, archive_snapshot, file_member, is_archive
-from .linux_entry_sort import name_sort_keys
+from .linux_entry_sort import entry_sort_key
 from .operations import (FileEngine, SafetyError, Cancelled, ConflictChanged, UndoConflict, PreviewSelectionChanged,
                          exists, checked_members, history_error_key)
 from .i18n import interface_language, language_preference, text
@@ -77,7 +77,8 @@ class EntryModel(QAbstractTableModel):
         super().__init__(pane)
         self.pane = pane
         self.entries = []
-        self.name_keys = ((), ())
+        self.sort_column = -1
+        self.sort_order = Qt.AscendingOrder
         self.formatted = {}
         style = QApplication.style()
         self.folder_icon = QIcon(style.standardIcon(QStyle.SP_DirIcon).pixmap(24, 24))
@@ -183,49 +184,43 @@ class EntryModel(QAbstractTableModel):
             self.formatted[key] = value
         return self.formatted[key]
 
+    def sorted_rows(self, entries):
+        descending = self.sort_order == Qt.DescendingOrder
+        return sorted(range(len(entries)),
+                      key=lambda row: entry_sort_key(entries[row], self.sort_column, descending),
+                      reverse=descending)
+
     def replace(self, entries):
-        keys = name_sort_keys(entries)
-        # Reverse the folder key in descending order to keep folders first.
-        name_keys = (
-            tuple((not entry.directory, key) for entry, key in zip(entries, keys)),
-            tuple((entry.directory, key) for entry, key in zip(entries, keys)),
-        )
+        if self.sort_column >= 0:
+            entries = [entries[row] for row in self.sorted_rows(entries)]
         self.beginResetModel()
         self.entries = entries
-        self.name_keys = name_keys
         self.formatted.clear()
         self.endResetModel()
 
+    def sort(self, column, order=Qt.AscendingOrder):
+        if column < 0 or (column, order) == (self.sort_column, self.sort_order):
+            return
+        self.sort_column, self.sort_order = column, order
+        rows = self.sorted_rows(self.entries)
+        if rows == list(range(len(rows))):
+            return
+        self.layoutAboutToBeChanged.emit()
+        indexes = self.persistentIndexList()
+        new_rows = {old_row: new_row for new_row, old_row in enumerate(rows)}
+        self.entries = [self.entries[row] for row in rows]
+        self.formatted.clear()
+        self.changePersistentIndexList(
+            indexes, [self.index(new_rows[index.row()], index.column()) for index in indexes]
+        )
+        self.layoutChanged.emit()
 
-class EntryProxy(QSortFilterProxyModel):
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self._entry_model = None
-        self._name_order = None
 
-    def setSourceModel(self, model):
-        self._entry_model = model
-        super().setSourceModel(model)
+class EntryFilter(QSortFilterProxyModel):
+    """Filter the existing sort order without sorting restored rows again."""
 
     def sort(self, column, order=Qt.AscendingOrder):
-        # The file pane configures its sort role before enabling sorting.
-        # Resolve the comparison mode once, outside Qt's comparison loop.
-        self._name_order = None
-        if (column == 0 and self.sortRole() == Qt.UserRole
-                and self.sortCaseSensitivity() == Qt.CaseSensitive and not self.isSortLocaleAware()):
-            self._name_order = int(order == Qt.DescendingOrder)
-        super().sort(column, order)
-
-    def lessThan(self, left, right):
-        left_row, right_row = left.row(), right.row()
-        model = self._entry_model
-        if self._name_order is not None:
-            keys = model.name_keys[self._name_order]
-            return keys[left_row] < keys[right_row]
-        a, b = model.entries[left_row], model.entries[right_row]
-        if a.directory != b.directory:
-            return a.directory if self.sortOrder() == Qt.AscendingOrder else b.directory
-        return super().lessThan(left, right)
+        self.sourceModel().sort(column, order)
 
 
 class FileRowDelegate(QStyledItemDelegate):
@@ -681,9 +676,8 @@ class Pane(QFrame):
         clear_action.triggered.connect(self.filter.clear)
         self.filter.addAction(clear_action)
         self.model = EntryModel(self)
-        self.proxy = EntryProxy(self)
+        self.proxy = EntryFilter(self)
         self.proxy.setSourceModel(self.model)
-        self.proxy.setSortRole(Qt.UserRole)
         self.proxy.setFilterCaseSensitivity(Qt.CaseInsensitive)
         self.proxy.setFilterKeyColumn(0)
         self.filter.textChanged.connect(self.proxy.setFilterFixedString)

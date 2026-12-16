@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QApplication
 
 from opencommander import ui
 from opencommander.filesystem import Entry
-from opencommander.linux_entry_sort import name_sort_keys
+from opencommander.linux_entry_sort import entry_sort_key
 
 
 class ReferenceProxy(ui.QSortFilterProxyModel):
@@ -49,7 +49,7 @@ def test_name_keys_match_qt_pairwise(app, entries):
     model = ui.EntryModel(None)
     model.replace(entries)
     original = make_proxy(ReferenceProxy, model)
-    keys = name_sort_keys(entries)
+    keys = [entry_sort_key(entry, 0, False) for entry in entries]
     for a, b in product(range(len(entries)), repeat=2):
         if entries[a].directory == entries[b].directory:
             actual = original.lessThan(model.index(a, 0), model.index(b, 0))
@@ -61,32 +61,47 @@ def test_name_keys_match_qt_pairwise(app, entries):
 
 
 def test_all_columns_and_filter_reset_match_original_qt_order(app, entries):
-    model = ui.EntryModel(None)
-    model.replace(entries)
-    original = make_proxy(ReferenceProxy, model)
-    candidate = make_proxy(ui.EntryProxy, model)
+    source = ui.EntryModel(None)
+    source.replace(entries)
 
-    def visible_source_rows(proxy):
-        return [proxy.mapToSource(proxy.index(i, 0)).row() for i in range(proxy.rowCount())]
+    def visible_entries(proxy):
+        model = proxy.sourceModel()
+        return [model.entries[proxy.mapToSource(proxy.index(row, 0)).row()]
+                for row in range(proxy.rowCount())]
 
     for column, direction in product(range(4), (Qt.AscendingOrder, Qt.DescendingOrder)):
-        original.sort(column, direction)
+        model = ui.EntryModel(None)
+        candidate = make_proxy(ui.EntryFilter, model)
         candidate.sort(column, direction)
+        model.replace(entries)
+        original = make_proxy(ReferenceProxy, source)
+        original.sort(column, direction)
         for text in ('', 'item', '', 'file', ''):
             original.setFilterFixedString(text)
             candidate.setFilterFixedString(text)
-            assert visible_source_rows(candidate) == visible_source_rows(original)
-    model.replace(list(reversed(entries)))
-    assert visible_source_rows(candidate) == visible_source_rows(original)
+            actual, expected = visible_entries(candidate), visible_entries(original)
+            descending = direction == Qt.DescendingOrder
+            assert {entry.name for entry in actual} == {entry.name for entry in expected}
+            assert [entry_sort_key(entry, column, descending) for entry in actual] == [
+                entry_sort_key(entry, column, descending) for entry in expected
+            ]
 
 
-def test_cached_path_keeps_selection_focus_and_second_pane(app, tmp_path):
+def test_filter_keeps_sort_selection_focus_and_second_pane(app, tmp_path, monkeypatch):
     left, right = tmp_path / 'left', tmp_path / 'right'
     left.mkdir()
     right.mkdir()
     for name in ('Mark2.txt', 'mark10.txt', 'ö.txt', '😀.txt'):
         (left / name).write_bytes(b'fixture')
     (right / 'control.txt').write_bytes(b'control')
+    sorts = []
+    sorted_rows = ui.EntryModel.sorted_rows
+
+    def count_sort(model, entries):
+        sorts.append(None)
+        return sorted_rows(model, entries)
+
+    monkeypatch.setattr(ui.EntryModel, 'sorted_rows', count_sort)
     window = ui.MainWindow(tmp_path / 'profile', left, right)
     window.show()
 
@@ -102,8 +117,18 @@ def test_cached_path_keeps_selection_focus_and_second_pane(app, tmp_path):
     try:
         wait(lambda: pane.proxy.rowCount() == 4 and other.proxy.rowCount() == 1)
         window.activate(pane)
+        pane.table.sortByColumn(0, Qt.DescendingOrder)
+        ordered = [pane.entry_at(pane.proxy.index(row, 0)).name for row in range(4)]
+        assert ordered.index('Mark2.txt') < ordered.index('mark10.txt')
+        assert sorts
+        sorts.clear()
         target = next(row for row in range(4) if pane.entry_at(pane.proxy.index(row, 0)).name == 'Mark2.txt')
         pane.table.selectRow(target)
+        pane.table.sortByColumn(0, Qt.AscendingOrder)
+        assert [entry.name for entry in pane.selected()] == ['Mark2.txt']
+        pane.table.sortByColumn(0, Qt.DescendingOrder)
+        assert [entry.name for entry in pane.selected()] == ['Mark2.txt']
+        sorts.clear()
         pane.filter.setFocus()
         QTest.keyClicks(pane.filter, 'mark')
         wait(lambda: pane.proxy.rowCount() == 2)
@@ -112,6 +137,8 @@ def test_cached_path_keeps_selection_focus_and_second_pane(app, tmp_path):
         wait(lambda: pane.proxy.rowCount() == 4)
         assert [entry.name for entry in pane.selected()] == ['Mark2.txt']
         assert pane.filter.hasFocus()
+        assert [pane.entry_at(pane.proxy.index(row, 0)).name for row in range(4)] == ordered
+        assert not sorts
         window.activate(other)
         other.table.setFocus()
         assert other.table.hasFocus()
@@ -121,9 +148,9 @@ def test_cached_path_keeps_selection_focus_and_second_pane(app, tmp_path):
         wait(lambda: not window.isVisible())
 
 
-def test_resets_replace_keys_when_rows_change(app, tmp_path):
+def test_resets_keep_sort_when_rows_change(app, tmp_path):
     model = ui.EntryModel(None)
-    proxy = make_proxy(ui.EntryProxy, model)
+    proxy = make_proxy(ui.EntryFilter, model)
     proxy.sort(0, Qt.AscendingOrder)
 
     def names():
@@ -140,4 +167,3 @@ def test_resets_replace_keys_when_rows_change(app, tmp_path):
     assert names() == ['a-new', 'z-new']
     model.replace([])
     assert names() == []
-    assert model.name_keys == ((), ())

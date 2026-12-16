@@ -22,6 +22,17 @@ def test_thumbnail_dimensions_and_corrupt_file(tmp_path):
         read_image(path, QSize(96, 64))
 
 
+def test_large_image_reports_decoder_limit_when_format_cannot_downscale(tmp_path):
+    image = QImage(4097, 4096, QImage.Format_RGB32)
+    image.fill(QColor('green'))
+    png, jpeg = tmp_path / 'large.png', tmp_path / 'large.jpg'
+    assert image.save(str(png))
+    assert image.save(str(jpeg))
+    with pytest.raises(ValueError, match='64 MiB decoder limit'):
+        read_image(png, QSize(96, 64))
+    assert read_image(jpeg, QSize(96, 64)).size() == QSize(64, 64)
+
+
 @pytest.mark.skipif(not hasattr(os, 'mkfifo'), reason='requires a POSIX named pipe')
 def test_image_decoder_rejects_a_named_pipe(tmp_path):
     pipe = tmp_path / 'not-an-image.png'

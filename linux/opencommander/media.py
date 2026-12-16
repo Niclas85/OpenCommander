@@ -28,6 +28,7 @@ IMAGES = {'.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.tif', '.tiff', '.s
 VIDEOS = {'.mp4', '.mov', '.mkv', '.webm', '.avi', '.m4v', '.mpeg', '.mpg'}
 AUDIO = {'.mp3', '.wav', '.ogg', '.flac', '.m4a', '.aac', '.opus', '.wma'}
 THUMBNAIL_LIMIT = 32 * 1024**2
+IMAGE_DECODER_LIMIT_MIB = 64
 
 
 class MediaVersionChanged(RuntimeError):
@@ -61,7 +62,7 @@ def read_image(path, size, *, expected=None):
         if not device.open(descriptor, QIODevice.ReadOnly, QFileDevice.DontCloseHandle):
             raise OSError(device.errorString())
         reader = QImageReader(device)
-        reader.setAllocationLimit(64)
+        reader.setAllocationLimit(IMAGE_DECODER_LIMIT_MIB)
         reader.setAutoTransform(True)
         original = reader.size()
         if original.isValid() and (original.width() > size.width() or original.height() > size.height()):
@@ -71,6 +72,14 @@ def read_image(path, size, *, expected=None):
         if file_stamp(after) != before or after.st_ctime_ns != opened.st_ctime_ns:
             raise MediaVersionChanged()
         if image.isNull():
+            # Qt's decoder budget uses at least 32 bits per pixel. Some formats
+            # can decode at the requested scale, so only annotate a failed read.
+            if original.isValid() and original.width() * original.height() * 4 > IMAGE_DECODER_LIMIT_MIB * 1024**2:
+                raise ValueError(
+                    f'Bild konnte innerhalb des Decoderlimits ({IMAGE_DECODER_LIMIT_MIB} MiB) nicht gelesen werden / '
+                    f'Could not decode image within the {IMAGE_DECODER_LIMIT_MIB} MiB decoder limit. '
+                    f'{reader.errorString()}'
+                )
             raise ValueError(reader.errorString())
         if image.width() > size.width() or image.height() > size.height():
             return image.scaled(size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
