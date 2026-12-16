@@ -297,11 +297,15 @@ class FileDrag(QObject):
         def offer(root):
             unpack_archive(self.archive, root, [entry.member for entry in self.entries], self.prefix)
             paths = [root / entry.name for entry in self.entries]
+            preserve_names = os.name == 'nt' and any(path.name.startswith(' ') for path in paths)
+            staged = native_path(root)
             explorer_may_trim = os.name == 'nt' and any(
-                name.startswith(' ') for _, directories, files in os.walk(native_path(root))
+                name.startswith(' ') for directory, directories, files in os.walk(staged)
+                if Path(directory) != staged
                 for name in (*directories, *files))
             return self.table.export_drag(paths, self.preview, self.cursor.pixmap(),
-                                          self.blocked_cursor.pixmap(), False, explorer_may_trim=explorer_may_trim,
+                                          self.blocked_cursor.pixmap(), False, preserve_names=preserve_names,
+                                          explorer_may_trim=explorer_may_trim,
                                           reenter=lambda directory: self.main.drop_archive(
                                               self.archive, self.entries, self.prefix, directory))
 

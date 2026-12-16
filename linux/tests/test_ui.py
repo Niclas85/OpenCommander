@@ -1678,14 +1678,14 @@ def test_native_export_reentry_defers_copy_until_native_drag_ends(window, app, m
     assert (window.panes[0].directory / 'Grüße.txt').exists()
 
 
-def archive_drag_fixture(window, app):
+def archive_drag_fixture(window, app, *, nested_name='nested.txt'):
     import zipfile
     pane = window.panes[0]
     archive = pane.directory / 'fixture.zip'
     name = '  Datei-' + chr(0x65e5) + '.txt'
     with zipfile.ZipFile(archive, 'w') as stream:
         stream.writestr('parent/' + name, 'member bytes')
-        stream.writestr('parent/folder.with.dot/nested.txt', 'folder bytes')
+        stream.writestr('parent/folder.with.dot/' + nested_name, 'folder bytes')
         stream.writestr('outside.txt', 'unselected')
     pane.navigate(pane.directory, archive, 'parent/')
     wait(app, lambda: pane.proxy.rowCount() == 2 and pane.entry_at(pane.proxy.index(0, 0)).member)
@@ -1743,8 +1743,8 @@ def test_archive_drag_checks_directory_and_supports_undo(window, app, monkeypatc
 def test_archive_native_drag_stages_selection_and_cleans_up(window, app, monkeypatch):
     pane, archive, name = archive_drag_fixture(window, app)
     staged = []
-    def receive(paths, preview, cursor, blocked_cursor, move, *, reenter, explorer_may_trim):
-        assert not move and explorer_may_trim == (os.name == 'nt')
+    def receive(paths, preview, cursor, blocked_cursor, move, *, reenter, preserve_names, explorer_may_trim):
+        assert not move and not explorer_may_trim and preserve_names == (os.name == 'nt')
         staged.extend(paths)
         assert {path.name for path in paths} == {name, 'folder.with.dot'}
         assert (paths[0].parent / name).read_text() == 'member bytes'

@@ -833,8 +833,8 @@ def test_windows_archive_drop_remains_readable_by_late_shell_copy(window, app, m
     pane, archive, name = archive_drag_fixture(window, app)
     offered = []
 
-    def accept(paths, preview, cursor, blocked_cursor, move, *, reenter, explorer_may_trim):
-        assert not move and explorer_may_trim
+    def accept(paths, preview, cursor, blocked_cursor, move, *, reenter, preserve_names, explorer_may_trim):
+        assert not move and preserve_names and not explorer_may_trim
         offered.extend(paths)
         return True
 
@@ -1271,19 +1271,21 @@ def test_private_trash_persists_only_confirmed_write_protection(window, app, mon
     assert source.read_bytes() == original and window.engine.history == initial_history
 
 
-@pytest.mark.parametrize(('language', 'outcome'), [
-    ('de', 'external'),
-    ('en', 'external'),
-    ('en', 'cancel'),
-    ('en', 'internal'),
-    ('de', 'ordinary'),
+@pytest.mark.parametrize(('language', 'outcome', 'nested'), [
+    ('de', 'external', False),
+    ('en', 'external', False),
+    ('en', 'cancel', False),
+    ('en', 'internal', False),
+    ('de', 'ordinary', False),
+    ('de', 'external', True),
+    ('en', 'external', True),
 ])
-def test_archive_drag_warns_of_explorer_name_normalization(window, app, monkeypatch, language, outcome):
+def test_archive_drag_maps_explorer_names_and_warns_about_nested_paths(window, app, monkeypatch, language, outcome, nested):
     from PySide6.QtGui import QDrag
     from opencommander import ui
 
     window.change_language(language)
-    pane, archive, name = archive_drag_fixture(window, app)
+    pane, archive, name = archive_drag_fixture(window, app, nested_name='  nested.txt' if nested else 'nested.txt')
     if outcome == 'ordinary':
         index = next(pane.proxy.index(row, 0) for row in range(pane.proxy.rowCount())
                      if pane.entry_at(pane.proxy.index(row, 0)).name == 'folder.with.dot')
@@ -1297,8 +1299,12 @@ def test_archive_drag_warns_of_explorer_name_normalization(window, app, monkeypa
 
     class RecordingDrag(QDrag):
         def exec(self, _):
-            offered.extend(Path(url.toLocalFile()) for url in self.mimeData().urls())
-            assert (warning in window.status.text()) == (outcome != 'ordinary')
+            mime = self.mimeData()
+            offered.extend(Path(url.toLocalFile()) for url in mime.urls())
+            mapping = bytes(mime.data('application/x-qt-windows-mime;value="FileNameMapW"'))
+            expected = '\0'.join(path.name for path in offered) + '\0\0'
+            assert mapping == (b'' if outcome == 'ordinary' else expected.encode('utf-16-le'))
+            assert (warning in window.status.text()) == nested
             if outcome == 'internal':
                 window.native_file_drag['directory'] = other
             return Qt.IgnoreAction if outcome == 'cancel' else Qt.CopyAction
@@ -1312,7 +1318,7 @@ def test_archive_drag_warns_of_explorer_name_normalization(window, app, monkeypa
     pane.table.file_drag.export_native()
 
     assert window.native_file_drag is None and offered
-    assert window.status.text() == (warning if outcome == 'external' else initial)
+    assert window.status.text() == (warning if nested and outcome == 'external' else initial)
     assert reentered == ([other] if outcome == 'internal' else [])
     if outcome == 'external':
         assert (offered[0].parent / name).read_text() == 'member bytes'

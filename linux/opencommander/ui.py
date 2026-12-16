@@ -395,9 +395,13 @@ class FileTable(QTableView):
         self.drag_position = event.globalPosition().toPoint()
         super().mouseMoveEvent(event)
 
-    def export_drag(self, paths, preview, cursor, blocked_cursor, move, *, reenter=None, explorer_may_trim=False):
+    def export_drag(self, paths, preview, cursor, blocked_cursor, move, *, reenter=None,
+                    preserve_names=False, explorer_may_trim=False):
         mime = QMimeData()
         mime.setUrls([QUrl.fromLocalFile(str(path)) for path in paths])
+        if preserve_names:
+            names = '\0'.join(path.name for path in paths) + '\0\0'
+            mime.setData('application/x-qt-windows-mime;value="FileNameMapW"', names.encode('utf-16-le'))
         drag = QDrag(self)
         drag.setMimeData(mime)
         drag.setPixmap(preview)
