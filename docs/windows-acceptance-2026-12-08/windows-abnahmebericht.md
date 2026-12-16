@@ -10,7 +10,7 @@ Die entpackte Windows-v103-EXE hat den Anbieter-Papierkorb mit einem lokalen One
 
 ### Windows-v103-Gesamtlauf und Nachtests
 
-Der Gesamtlauf prüfte 1’381 Windows-Fälle. Nach Zuordnung der 17 nativen Fensternachtests sind 1’371 Fälle ohne Abweichung belegt und sieben übersprungen. Ein Test mass eine GUI-Ereignislücke von 625 ms bei einer Grenze von 500 ms. Zwei weitere Fälle erfüllten ihre fachlichen Prüfschritte, doch beim Aufräumen schloss das Fenster nicht innerhalb von 20 Sekunden. Alle drei Auffälligkeiten blieben in den gezielten Wiederholungen mit unveränderten Grenzwerten aus. Die Messung aus dem Gesamtlauf bleibt als Abweichung dokumentiert. [JUnit-Auswertung, Wiederholungen und Prüfsummen](../evidence/windows-goal-local/windows-v103-full-regression-and-timing-8f5f9e4b.json)
+Der Gesamtlauf prüfte 1’381 Windows-Fälle. Nach Zuordnung der 17 nativen Fensternachtests sind 1’371 Fälle ohne Abweichung belegt und sieben übersprungen. Ein Test mass eine GUI-Ereignislücke von 625 ms bei einer Grenze von 500 ms. Zwei weitere Fälle erfüllten ihre fachlichen Prüfschritte, doch beim Aufräumen schloss das Fenster nicht innerhalb von 20 Sekunden. Alle drei Auffälligkeiten blieben in den gezielten Wiederholungen mit unveränderten Grenzwerten aus. In einem weiteren Lauf mit 73 ausgewählten Fällen in ursprünglicher relativer Testreihenfolge bestanden 72, darunter alle drei auffälligen Fälle. Ein Fall wurde übersprungen. Die Messung aus dem Gesamtlauf bleibt als Abweichung dokumentiert. [JUnit-Auswertung, Wiederholungen und Prüfsummen](../evidence/windows-goal-local/windows-v103-full-regression-and-timing-8f5f9e4b.json)
 
 ## Verfügbare Testumgebung · Windows v103
 

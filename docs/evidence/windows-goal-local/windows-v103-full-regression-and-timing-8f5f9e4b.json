@@ -287,5 +287,24 @@
     "windows.tests.test_shared_ui::test_interrupted_onedrive_job_waits_for_resume_and_shows_confirmed_files[1-0]": true,
     "windows.tests.test_shared_ui::test_parallel_transfers_have_independent_controls_and_responsive_gui": true,
     "windows.tests.test_shared_ui::test_saved_winerror_19_is_visible_on_compact_card[de-Laufwerk schreibgesch\\xfctzt]": true
+  },
+  "ordered_context_followup": {
+    "tests": 73,
+    "passed": 72,
+    "skipped": 1,
+    "errors": 0,
+    "failures": 0,
+    "duration_seconds": 127.624,
+    "original_outliers_passed": [
+      "windows.tests.test_shared_ui::test_interrupted_onedrive_job_waits_for_resume_and_shows_confirmed_files[1-0]",
+      "windows.tests.test_shared_ui::test_parallel_transfers_have_independent_controls_and_responsive_gui",
+      "windows.tests.test_shared_ui::test_saved_winerror_19_is_visible_on_compact_card[de-Laufwerk schreibgesch\\xfctzt]"
+    ],
+    "order": "Each selected case retains its relative position in the original collection. Two nearby blocks bracket the three discrepant cases.",
+    "original_time_limits_retained": true,
+    "committed_code_unchanged": true,
+    "junit_sha256": "789988387526eda9f063deb2977858c8434f7b7d88d9bb2ec9be2f8207a169dd",
+    "junit": "build/qa-v103-cloud-trash-note/windows-full-20261216-035912/timing-follow-up/ordered-context/result.xml",
+    "skip_reason": "requires Windows 11 native window frames"
   }
 }
