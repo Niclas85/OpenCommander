@@ -103,10 +103,21 @@ class PathEdit(QLineEdit):
         bounds = self.style().subElementRect(QStyle.SE_LineEditContents, option, self)
         bounds = bounds.marginsRemoved(self.textMargins()).adjusted(2, 0, -2, 0)
         path = self.text()
-        visible = self.fontMetrics().elidedText(path, Qt.ElideMiddle, bounds.width())
-        if visible == path:
+        metrics = self.fontMetrics()
+        if metrics.horizontalAdvance(path) <= bounds.width():
             super().paintEvent(event)
             return
+
+        # Reserve space for the destination component before shortening its parents.
+        separator = max(path.rfind('\\'), path.rfind('/'))
+        visible = metrics.elidedText(path, Qt.ElideMiddle, bounds.width())
+        if 0 < separator < len(path) - 1:
+            destination = path[separator:]
+            remaining = bounds.width() - metrics.horizontalAdvance(destination)
+            prefix = metrics.elidedText(path[:separator], Qt.ElideRight, max(0, remaining))
+            root = path[:2] if path[1:2] == ':' or path.startswith('\\\\') else path[:1]
+            if prefix.startswith(root):
+                visible = prefix + destination
 
         painter = QStylePainter(self)
         painter.drawPrimitive(QStyle.PE_PanelLineEdit, option)

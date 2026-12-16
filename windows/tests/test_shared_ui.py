@@ -3,7 +3,7 @@ from test_ui import *
 
 
 def test_windows_path_field_shortens_display_without_changing_navigation(window, app, monkeypatch):
-    from PySide6.QtWidgets import QStylePainter
+    from PySide6.QtWidgets import QStyle, QStyleOptionFrame, QStylePainter
 
     left, right = window.panes
     directory = left.directory / 'Long path component for the address bar' / 'Zielordner'
@@ -11,7 +11,12 @@ def test_windows_path_field_shortens_display_without_changing_navigation(window,
     left.navigate(directory)
     left.table.setFocus()
     editor = left.path_edit
-    editor.setFixedWidth(180)
+    frame = QStyleOptionFrame()
+    editor.initStyleOption(frame)
+    contents = editor.style().subElementRect(QStyle.SE_LineEditContents, frame, editor)
+    padding = editor.width() - contents.marginsRemoved(editor.textMargins()).width() + 4
+    minimum = editor.fontMetrics().horizontalAdvance(directory.drive + '…\\' + directory.name)
+    editor.setFixedWidth(minimum + padding + 8)
     rendered = []
     draw_text = QStylePainter.drawText
 
