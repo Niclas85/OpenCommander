@@ -7,6 +7,8 @@ from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QKeySequence, QShortcut
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QLineEdit, QTextBrowser
 
+from .controls import scrollable_dialog_layout
+
 
 def handbook_path():
     root = Path(sys.executable).parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parents[1]
@@ -20,7 +22,12 @@ class HelpDialog(QDialog):
         self.setWindowModality(Qt.NonModal)
         self.main = main
         self.resize(720, 560)
-        layout = QVBoxLayout(self)
+        if sys.platform == 'win32':
+            layout = scrollable_dialog_layout(self)
+            self.layout().setContentsMargins(9, 9, 9, 9)
+            layout.setContentsMargins(0, 0, 0, 0)
+        else:
+            layout = QVBoxLayout(self)
         self.intro = QLabel()
         self.intro.setWordWrap(True)
         layout.addWidget(self.intro)
@@ -57,7 +64,7 @@ class HelpDialog(QDialog):
         self.close_button = QPushButton()
         self.close_button.clicked.connect(self.close)
         row.addWidget(self.close_button)
-        layout.addLayout(row)
+        self.layout().addLayout(row)
         self.retranslate()
 
     def retranslate(self):

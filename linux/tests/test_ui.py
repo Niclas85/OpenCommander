@@ -2102,6 +2102,7 @@ def test_windows_main_window_refits_when_work_area_shrinks(tmp_path, app, monkey
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='Windows auxiliary dialog frame and work area')
+@pytest.mark.parametrize('scale', [1.5, 2])
 @pytest.mark.parametrize(('opener', 'options', 'dialog_name'), [
     ('show_tools', {'mode': 'search'}, 'tools_dialog'),
     ('online_locations', {'icloud_setup': True}, 'online_dialog'),
@@ -2109,7 +2110,7 @@ def test_windows_main_window_refits_when_work_area_shrinks(tmp_path, app, monkey
     ('location_settings', {}, 'location_settings_dialog'),
     ('help', {}, 'help_dialog'),
 ])
-def test_windows_open_dialog_refits_when_work_area_shrinks(window, app, monkeypatch, opener, options, dialog_name):
+def test_windows_open_dialog_refits_when_work_area_shrinks(window, app, monkeypatch, opener, options, dialog_name, scale):
     from PySide6.QtCore import QRect
     from PySide6.QtGui import QScreen
     from shiboken6 import isValid
@@ -2119,7 +2120,7 @@ def test_windows_open_dialog_refits_when_work_area_shrinks(window, app, monkeypa
         pytest.skip('Requires Qt with native Windows window frames')
 
     large_area = QRect(0, 0, 1600, 950)
-    smaller_area = QRect(0, 0, 910, 480)  # 1366 × 768 with a taskbar at 150% scale.
+    smaller_area = QRect(0, 0, int(1366 / scale), int((768 - 48) / scale))
     monkeypatch.setattr(QScreen, 'availableGeometry', lambda _: large_area)
     monkeypatch.setattr(integrations, 'invoke', lambda *args, **kwargs: [])
     getattr(window, opener)(**options)
@@ -2132,6 +2133,9 @@ def test_windows_open_dialog_refits_when_work_area_shrinks(window, app, monkeypa
         monkeypatch.setattr(QScreen, 'availableGeometry', lambda _: smaller_area)
         dialog.screen().availableGeometryChanged.emit(smaller_area)
         wait(app, lambda: smaller_area.contains(dialog.frameGeometry()), timeout=3)
+        if opener == 'help':
+            close_button = dialog.close_button
+            assert smaller_area.contains(close_button.mapToGlobal(close_button.rect().center()))
     finally:
         wait(app, lambda: not getattr(dialog, 'pending', False))
         dialog.close()
