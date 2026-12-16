@@ -1432,8 +1432,9 @@ class Pane(QFrame):
                         if entry.name == name:
                             index = self.proxy.mapFromSource(self.model.index(row, 0))
                             if index.isValid():
-                                self.table.selectRow(index.row())
-                                self.table.setCurrentIndex(index)
+                                selection = self.table.selectionModel()
+                                selection.setCurrentIndex(index, QItemSelectionModel.NoUpdate)
+                                selection.select(index, QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
                                 self.table.scrollTo(index)
                                 if os.name == 'nt':
                                     def reveal_return_row(index=index):
