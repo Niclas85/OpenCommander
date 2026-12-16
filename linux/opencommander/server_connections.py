@@ -229,6 +229,13 @@ def webdav_flags(profile, section):
     return flags
 
 
+def webdav_device(identifier, section, ca_sha256=None):
+    """Name a verified password-based mount independently of rclone's random password encoding."""
+    endpoint = json.dumps([section['url'], section['user']], ensure_ascii=False).encode('utf-8')
+    device = f'{identifier}:webdav-{hashlib.sha256(endpoint).hexdigest()}'
+    return f'{device}-{ca_sha256}' if ca_sha256 else device
+
+
 def webdav_recovery_scope(state, path):
     """Bind a recovery receipt to a live OpenCommander WebDAV mount and profile."""
     from .online_ui import mount_path
@@ -244,8 +251,7 @@ def webdav_recovery_scope(state, path):
             return None
         root = Path(mount['root'])
         identifier = root.name
-        if (not re.fullmatch(r'oc_[a-f0-9]{32}', identifier) or root != mount_path(state, identifier)
-                or mount['device'] != identifier + ':'):
+        if not re.fullmatch(r'oc_[a-f0-9]{32}', identifier) or root != mount_path(state, identifier):
             return None
         config = configparser.ConfigParser(interpolation=None)
         with (state / 'online' / 'rclone.conf').open(encoding='utf-8') as stream:
@@ -255,6 +261,13 @@ def webdav_recovery_scope(state, path):
         expected, _ = webdav_settings(section['url'], section['user'], mode)
         if section != expected:
             return None
+        device = mount['device']
+        if device != identifier + ':':
+            # Keep the mount's pinned CA in the receipt so changing trust
+            # cannot reuse a receipt for the previous served filesystem.
+            label = re.escape(webdav_device(identifier, section))
+            if mode != 'password' or not re.fullmatch(label + r'(?:-[a-f0-9]{64})?', device):
+                return None
     except (OSError, ValueError, KeyError, configparser.Error):
         return None
     identity = json.dumps([str(root), mount['device'], section], sort_keys=True).encode()

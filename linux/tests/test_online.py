@@ -496,6 +496,53 @@ def test_webdav_mount_refuses_endpoint_changes_and_keeps_tls_enabled(tmp_path, m
     assert env['RCLONE_CONFIG_OC_FIXTURE_BEARER_TOKEN'] == 'webdav-token'
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='Linux device name belongs to the FUSE mount')
+def test_webdav_password_mount_name_survives_new_password_encoding(tmp_path, monkeypatch):
+    from opencommander import provider_mounts, transfer_store
+
+    identifier = 'oc_' + 'a' * 32
+    server = online_ui.server
+    main = SimpleNamespace(state_dir=tmp_path / 'state', server_secrets={identifier: 'synthetic-password'})
+    config = online_ui.private_config(main.state_dir)
+    section, options = server.webdav_settings('https://nas.example.org/folder/', 'qa', 'password')
+    profile = dict(id=identifier, kind='webdav', **options)
+    server.write_config(config, identifier, section)
+    root = online_ui.mount_path(main.state_dir, identifier)
+    devices, passwords = [], []
+    current = {}
+    encodings = iter(('first-encoding', 'second-encoding'))
+
+    def launch(command, *, env, **kwargs):
+        device = command[command.index('--devname') + 1]
+        devices.append(device)
+        passwords.append(env[f'RCLONE_CONFIG_{identifier.upper()}_PASS'])
+        current.update(root=str(root), filesystem='fuse.rclone', device=device)
+        return SimpleNamespace(returncode=0)
+
+    binary = '/fixture/rclone'
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda cancel: binary)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: binary)
+    monkeypatch.setattr(online_ui.shutil, 'which', lambda name: '/fixture/' + name)
+    monkeypatch.setattr(server, 'obscure', lambda *_: next(encodings))
+    monkeypatch.setattr(online_ui.subprocess, 'run', launch)
+    monkeypatch.setattr(online_ui, 'remote_location', lambda path: bool(current))
+    monkeypatch.setattr(provider_mounts, 'register', lambda path: None)
+    monkeypatch.setattr(transfer_store, 'mount_identity', lambda path: current or None)
+
+    assert online_ui.mount_profile(main, profile, threading.Event()) == root
+    scope = server.webdav_recovery_scope(main.state_dir, root)
+    assert scope
+    current.clear()
+    assert online_ui.mount_profile(main, profile, threading.Event()) == root
+    assert server.webdav_recovery_scope(main.state_dir, root) == scope
+    assert passwords == ['first-encoding', 'second-encoding']
+    assert len(devices) == 2 and devices[0] == devices[1]
+    assert not any(value in devices[0] for value in ('synthetic-password', *passwords))
+    assert server.webdav_device(identifier, dict(section, user='other')) != devices[0]
+    assert server.webdav_device(identifier, dict(section, url='https://nas.example.org/elsewhere/')) != devices[0]
+    assert server.webdav_device(identifier, section, 'b' * 64) != devices[0]
+
+
 def test_ftps_mount_uses_the_pinned_ca_on_the_current_platform(tmp_path, monkeypatch):
     from opencommander import provider_mounts, windows_mounts
 

@@ -599,6 +599,55 @@ def test_explicit_cancel_discards_partial_and_queued_jobs(fixture):
     assert not engine.transfers.jobs()
 
 
+def test_discard_paused_copy_after_reconnecting_same_webdav_profile(fixture, monkeypatch):
+    from opencommander import resumable_copy, server_connections, transfer_store
+
+    engine, source, target = fixture
+    original = source / 'copy.bin'
+    original.write_bytes(b'a' * 2 * 1024**2)
+    control = target / 'keep.txt'
+    control.write_bytes(b'unrelated synthetic destination file')
+    identifier = 'oc_' + 'a' * 32
+    section, _ = server_connections.webdav_settings('https://nas.example.org/folder/', 'qa', 'password')
+    expected_device = server_connections.webdav_device(identifier, section)
+    current = dict(root=str(target), filesystem='fuse.rclone', device=expected_device)
+
+    def mount_identity(path):
+        return (current.copy() or None) if Path(path) == target else None
+
+    monkeypatch.setattr(transfer_store, 'mount_identity', mount_identity)
+    monkeypatch.setattr(resumable_copy, 'mount_identity', mount_identity)
+    job = engine.transfers.create([original], target, 'keep', guards_for([original, target]))
+    pause_after_block(engine)
+    with pytest.raises(Cancelled):
+        run(engine, job)
+    saved = engine.transfers.get(job['id'])
+    stage = Path(saved['roots'][0]['staging'])
+    partial = (stage / 'payload').read_bytes()
+    assert 0 < len(partial) < original.stat().st_size
+
+    expected = current.copy()
+    current.clear()
+    reopened = FileEngine(engine.state_dir)
+    with pytest.raises(SafetyError, match='Reconnect destination'):
+        discard(reopened, job['id'])
+    assert reopened.transfers.get(job['id'])['status'] == 'blocked'
+    assert (stage / 'payload').read_bytes() == partial
+
+    current.update(expected, device=server_connections.webdav_device(identifier, dict(section, user='other')))
+    with pytest.raises(SafetyError, match='Reconnect destination'):
+        discard(reopened, job['id'])
+    assert (stage / 'payload').read_bytes() == partial
+
+    current.update(expected)
+    discard(reopened, job['id'])
+    assert not reopened.transfers.jobs()
+    assert [card['status'] for card in reopened.transfers.finished_cards()] == ['cancelled']
+    assert list(target.iterdir()) == [control]
+    assert control.read_bytes() == b'unrelated synthetic destination file'
+    assert original.read_bytes() == b'a' * 2 * 1024**2
+
+
 @pytest.mark.parametrize('change', ['source', 'partial', 'mount'])
 def test_resume_stops_if_source_partial_or_mount_changed(fixture, monkeypatch, change):
     engine, source, target = fixture

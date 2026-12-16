@@ -382,6 +382,9 @@ def _mount_profile(main, profile, cancel):
         from . import linux_ftps_mounts
         device = linux_ftps_mounts.new_device(profile['id'])
         mount_flags = ('--devname', device)
+    elif sys.platform == 'linux' and webdav and profile.get('auth_mode') == 'password':
+        device = server.webdav_device(profile['id'], section, profile.get('tls_ca_sha256'))
+        mount_flags = ('--devname', device)
     # Cache-off keeps upload completion tied to close(), avoiding false success from
     # queued write-back. Provider operations still have their own atomicity limits.
     env = server.credential_environment(main, profile)
@@ -417,7 +420,7 @@ def _mount_profile(main, profile, cancel):
             if error.authentication or error.retryable:
                 raise error
         raise RuntimeError('Online-Ort nicht eingebunden. Anmeldung, FUSE oder SSH-Hostschlüssel prüfen. / Mount failed.')
-    if mount_flags:
+    if mount_flags and profile['kind'] == 'ftps':
         linux_ftps_mounts.remember(main.state_dir, mount, device)
     from .provider_mounts import register
     register(mount)
