@@ -135,7 +135,10 @@
       "height": 880,
       "path": "build/qa-v141-archive-name-map/c8e49712e4/zip-preserved-original-names.png"
     },
-    "app_closed": true
+    "app_closed": true,
+    "language": "en",
+    "theme": "dark",
+    "qt_scale": 1.0
   },
   "nested_virtual_file_control": {
     "scope": "Independent Win32 IDataObject with FileGroupDescriptorW and per-file FileContents streams. The v141 app does not emit this contract.",
@@ -160,5 +163,27 @@
   },
   "case": "REG-DROP-02",
   "status": "partial",
-  "remaining": "Native v141 mouse gesture into a separate Explorer window and preservation of leading spaces on descendants during archive-folder export."
+  "remaining": "Native v141 mouse gesture into a separate Explorer window and preservation of leading spaces on descendants during archive-folder export.",
+  "native_executable_zip_view_light": {
+    "language": "de",
+    "theme": "light",
+    "qt_scale": 1.5,
+    "status": "passed",
+    "product_commit": "f0fcca1c",
+    "build": "Windows v141 x64",
+    "exe_sha256": "8d415fa12417b4f4da23a0b4780e37132a8677fad2d8f49c7ea478d3638cad18",
+    "source_archive_sha256": "47a9f8b4cebdd0914f532e2c52de10a238e498c60f78b6bab8b5d9b1ac541730",
+    "archive_names": [
+      "  Datei-日本語.txt",
+      "  Ordner.mit.Punkt"
+    ],
+    "screenshot": {
+      "name": "zip-preserved-original-names.png",
+      "sha256": "c92e9d9b646521184aa1bd85b68c4813b5ee1b91248db739c4bd2f3029f1130f",
+      "width": 1270,
+      "height": 880,
+      "path": "build/qa-v141-archive-name-map/0512704d04/zip-preserved-original-names.png"
+    },
+    "app_closed": true
+  }
 }
