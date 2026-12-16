@@ -428,14 +428,15 @@ class FileTable(QTableView):
     def dragEnterEvent(self, event):
         if self.pane.archive or (self.pane.main.busy and not self.pane.main.operation_running):
             event.ignore()
-        elif not event.mimeData().hasUrls():
-            self.pane.main.report_unsupported_drop()
-            event.ignore()
         else:
-            event.acceptProposedAction()
+            self.pane.main.preview_file_drop(self, event)
 
     def dragMoveEvent(self, event):
         self.dragEnterEvent(event)
+
+    def dragLeaveEvent(self, event):
+        self.windows_drop_preview = None
+        super().dragLeaveEvent(event)
 
     def dropEvent(self, event):
         if self.pane.archive or (self.pane.main.busy and not self.pane.main.operation_running):
@@ -443,11 +444,7 @@ class FileTable(QTableView):
             return
         entry = self.pane.entry_at(self.indexAt(event.position().toPoint()))
         directory = entry.path if entry and entry.directory else self.pane.directory
-        if not self.pane.main.drop_urls(event.mimeData().urls(), directory):
-            event.ignore()
-            return
-        event.setDropAction(Qt.CopyAction)
-        event.accept()
+        self.pane.main.finish_file_drop(self, event, directory)
 
     def keyPressEvent(self, event):
         if event.key() in (Qt.Key_Return, Qt.Key_Enter):
@@ -533,11 +530,8 @@ class FolderTree(QTreeView):
     def dragEnterEvent(self, event):
         if self.pane.main.busy and not self.pane.main.operation_running:
             event.ignore()
-        elif not event.mimeData().hasUrls():
-            self.pane.main.report_unsupported_drop()
-            event.ignore()
         else:
-            event.acceptProposedAction()
+            self.pane.main.preview_file_drop(self, event)
 
     def dragMoveEvent(self, event):
         index = self.indexAt(event.position().toPoint())
@@ -545,7 +539,12 @@ class FolderTree(QTreeView):
             self.setCurrentIndex(index)
             self.dragEnterEvent(event)
         else:
+            self.windows_drop_preview = None
             event.ignore()
+
+    def dragLeaveEvent(self, event):
+        self.windows_drop_preview = None
+        super().dragLeaveEvent(event)
 
     def dropEvent(self, event):
         index = self.indexAt(event.position().toPoint())
@@ -553,11 +552,7 @@ class FolderTree(QTreeView):
         if directory is None or (self.pane.main.busy and not self.pane.main.operation_running):
             event.ignore()
             return
-        if not self.pane.main.drop_urls(event.mimeData().urls(), directory):
-            event.ignore()
-            return
-        event.setDropAction(Qt.CopyAction)
-        event.accept()
+        self.pane.main.finish_file_drop(self, event, directory)
 
 
 class HistoryDock(QDockWidget):
@@ -2893,7 +2888,54 @@ class MainWindow(QMainWindow):
                             if self.language == 'de' else
                             'This item cannot be dropped. Drag files or folders from a file manager.')
 
-    def drop_urls(self, urls, directory):
+    def file_drop_move(self, event):
+        if not event.mimeData().hasUrls():
+            self.report_unsupported_drop()
+            return None
+        if os.name == 'nt':
+            modifiers = event.modifiers()
+            shortcut = Qt.ControlModifier | Qt.ShiftModifier
+            if (event.proposedAction() == Qt.LinkAction or modifiers & Qt.AltModifier
+                    or modifiers & shortcut == shortcut):
+                self.status.setText('Verknüpfungen lassen sich hier nicht ablegen.' if self.language == 'de' else
+                                    'Shortcuts cannot be dropped here.')
+                return None
+            # The app acknowledges Copy because it owns any subsequent Move.
+            if not event.possibleActions() & Qt.CopyAction:
+                self.report_unsupported_drop()
+                return None
+            if modifiers & shortcut:
+                return bool(modifiers & Qt.ShiftModifier)
+        return self.mode.currentData() == 'move'
+
+    def preview_file_drop(self, view, event):
+        move = self.file_drop_move(event)
+        if os.name == 'nt':
+            view.windows_drop_preview = (event.mimeData().urls(), move)
+        if move is None:
+            event.ignore()
+        elif os.name == 'nt':
+            event.setDropAction(Qt.MoveAction if move and event.possibleActions() & Qt.MoveAction else Qt.CopyAction)
+            event.accept()
+        else:
+            event.acceptProposedAction()
+
+    def finish_file_drop(self, view, event, directory):
+        urls = event.mimeData().urls()
+        move = self.file_drop_move(event)
+        if os.name == 'nt':
+            # Explorer can deliver Drop with older modifier flags than DragOver.
+            preview = getattr(view, 'windows_drop_preview', None)
+            view.windows_drop_preview = None
+            if move is not None and preview is not None and preview[0] == urls:
+                move = preview[1]
+        if move is None or not self.drop_urls(urls, directory, move=move):
+            event.ignore()
+            return
+        event.setDropAction(Qt.CopyAction)
+        event.accept()
+
+    def drop_urls(self, urls, directory, *, move):
         paths = [Path(url.toLocalFile()) for url in urls]
         if not urls or any(not url.isLocalFile() or not path.is_absolute() for url, path in zip(urls, paths)):
             self.report_unsupported_drop()
@@ -2902,7 +2944,7 @@ class MainWindow(QMainWindow):
         if native is not None and tuple(paths) == native['paths']:
             native['directory'] = directory
         else:
-            self.transfer(self.mode.currentData() == 'move', paths, directory)
+            self.transfer(move, paths, directory)
         return True
 
     def copy_clipboard(self, move):

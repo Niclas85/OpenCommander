@@ -79,6 +79,56 @@ def test_windows_search_preserves_full_path_when_shortened(window, app, monkeypa
         dialog.close()
 
 
+@pytest.mark.parametrize('view_name', ['table', 'tree'])
+@pytest.mark.parametrize('stale_drop_modifiers', [False, True])
+@pytest.mark.parametrize(('modifier', 'toggle', 'move'), [
+    (Qt.NoModifier, 0, False),
+    (Qt.ShiftModifier, 0, True),
+    (Qt.ControlModifier, 1, False),
+    (Qt.ControlModifier | Qt.ShiftModifier, 1, None),
+    (Qt.AltModifier, 1, None),
+])
+def test_windows_explorer_drop_modifiers(window, app, monkeypatch, view_name, stale_drop_modifiers,
+                                        modifier, toggle, move):
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QDragEnterEvent
+
+    left, right = window.panes
+    target = getattr(right, view_name)
+    if view_name == 'tree':
+        index = right.tree_model.index(str(right.directory))
+        assert index.isValid()
+        monkeypatch.setattr(target, 'indexAt', lambda point: index)
+    source = left.directory / 'Grüße.txt'
+    data = source.read_bytes()
+    window.mode.setCurrentIndex(toggle)
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(str(source))])
+    effects = Qt.CopyAction | Qt.MoveAction | Qt.LinkAction
+    entering = QDragEnterEvent(QPoint(20, 250), effects, mime, Qt.LeftButton, modifier)
+    target.dragEnterEvent(entering)
+    assert entering.isAccepted() == (move is not None)
+    if move is not None:
+        assert entering.dropAction() == (Qt.MoveAction if move else Qt.CopyAction)
+
+    drop = QDropEvent(QPointF(20, 250), effects, mime, Qt.LeftButton,
+                      Qt.NoModifier if stale_drop_modifiers else modifier)
+    target.dropEvent(drop)
+    destination = right.directory / source.name
+    if move is None:
+        assert not drop.isAccepted()
+        assert source.read_bytes() == data and not destination.exists() and not window.engine.history
+        assert not window.engine.transfers.jobs()
+        return
+    assert drop.isAccepted() and drop.dropAction() == Qt.CopyAction
+    wait(app, lambda: not window.busy and destination.exists())
+    assert destination.read_bytes() == data and source.exists() == (not move)
+    assert window.engine.history[-1]['label'] == ('move' if move else 'copy')
+    window.actions['undo'].trigger()
+    wait(app, lambda: not window.busy and not destination.exists())
+    assert source.read_bytes() == data
+
+
 def test_windows_default_manager_distinguishes_missing_and_empty_verb(window, monkeypatch):
     from PySide6.QtWidgets import QMessageBox
 
