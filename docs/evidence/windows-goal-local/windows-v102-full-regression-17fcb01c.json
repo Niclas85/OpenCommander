@@ -1,0 +1,70 @@
+{
+  "build": "Windows v102 x64",
+  "setup": {
+    "pid": 96296,
+    "started": "2026-12-16T03:39:38.4816101+01:00",
+    "product_commit": "17fcb01c",
+    "source_sha256": "bc73ba64175876305c0b7eb1ad15e955cb12e282951b227f6bc20fc121701e5b",
+    "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+    "ffmpeg_sha256": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3",
+    "previous_rclone_sha256": "3ac0dba3a883555f0c0daabc8a87c8f78e531f339780335e07beadf77734b5bc",
+    "command": "-u -m pytest -q -ra -p no:cacheprovider -p v101_live_reports windows/tests --junitxml=../windows-full.xml"
+  },
+  "package": {
+    "zip_sha256": "c839fe91da9a7754647d90191ab0751b716c110c5cb87444beb7c3bb7aebb475",
+    "zip_bytes": 130176475,
+    "zip_members_verified": 751
+  },
+  "offscreen_full": {
+    "tests": 1379,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 24,
+    "passed": 1355,
+    "seconds": 1086.223,
+    "path": "build/qa-v102-usb-icon/windows-full-20261216-033935/windows-full.xml",
+    "sha256": "a8bdc3bc732c44c669930594538924ea162ffcfa78ad97b2eab8ab45f4d3c975"
+  },
+  "native_frozen_ui": {
+    "tests": 17,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 17,
+    "seconds": 102.713,
+    "path": "build/qa-v102-usb-icon/windows-frozen-native-frames.xml",
+    "sha256": "64e4e2bc2be5df1a9d0a2f3fef3b2a3a430887c658ef37feefd6d9dbad04594e"
+  },
+  "combined": {
+    "tests": 1379,
+    "passed": 1372,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 7
+  },
+  "native_case_ids": [
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[2-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[2-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_native_title_bars_follow_theme",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-2]"
+  ],
+  "remaining_skip_reasons": {
+    "Linux GVFS mountinfo fixture": 1,
+    "Windows Developer Mode or symlink privilege required": 5,
+    "Linux Secret Service subprocess; Windows uses Credential Manager": 1
+  },
+  "scope": "A full Windows source run from the exact product commit and separate native Windows frame runs. The latter use the UI, Help and Places bytecode from the actual EXE. Every native result matches a specific offscreen skip. Practical hardware, live-provider and visual acceptance retain their own evidence."
+}
