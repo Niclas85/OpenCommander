@@ -6,6 +6,23 @@ Die vorhandenen Windows-Korrekturen und Prüfunterlagen blieben erhalten. Der Ar
 
 ## Bildvergleich
 
+### Vergleichsaufnahmen aus Windows v130 und v132
+
+Die entpackte v130-EXE erstellte 20 Ansichten auf Deutsch und Englisch, in Hell und Dunkel sowie bei 100, 150 und 200 Prozent Qt-Prozessskalierung. Acht ergänzende Aufnahmen zeigen Dateikontextmenü, Vorschau, Eigenschaften und abgetrennte Historie. Bei 200 Prozent liess sich die Historie wieder andocken. Sie blieb nach App-Neustart angedockt und Rückgängig erhielt die Quelle und die Kontrolldatei.
+
+In v132 zeigt das physische Garmin-Gerät unter «Orte» und «Verbindungen» das blaue Windows-Gerätesymbol und die MTP-Beschriftung. USB-Laufwerke bleiben am orangefarbenen Symbol unterscheidbar. Der Speicher liess sich schreibfrei öffnen. [Bildmanifest und SHA-256](../evidence/windows-goal-local/windows-v130-v132-native-views-and-portable-icon.json)
+
+| Ansicht | Windows-Aufnahmen |
+| --- | --- |
+| Zweifensterlayout und Orte | [v132 hell, 100 %](../../build/qa-v132-mtp-device-icon/native-comparison-01287ab205/captures/windows/main-en-light-1.png) · [v132 klein, 150 %](../../build/qa-v132-mtp-device-icon/native-comparison-01287ab205/captures/windows/main-de-light-1.5-compact.png) |
+| Orte und Verbindungen | [Orte](../../build/qa-v130-wpd-helper/native-comparison-5fb4ab7b33/captures/windows/locations-en-light-1.5-compact.png) · [Verbindungen mit MTP](../../build/qa-v132-mtp-device-icon/native-comparison-01287ab205/captures/windows/connections-de-dark-1.5.png) |
+| Suche und Ergebnispfade | [Suche](../../build/qa-v130-wpd-helper/native-comparison-5fb4ab7b33/captures/windows/search-de-dark-1.5-compact.png) · [Ergebnisse](../../build/qa-v130-wpd-helper/native-comparison-5fb4ab7b33/captures/windows/search-results-de-dark-1.5.png) |
+| iCloud-Assistent | [Hell](../../build/qa-v130-wpd-helper/native-comparison-5fb4ab7b33/captures/windows/icloud-de-light-1.png) · [Dunkel, 200 %](../../build/qa-v130-wpd-helper/native-comparison-5fb4ab7b33/captures/windows/icloud-de-dark-2-compact.png) |
+| Übertragungen und Historie | [Pausierter Auftrag](../../build/qa-v130-wpd-helper/native-comparison-5fb4ab7b33/captures/windows/transfers-de-dark-1.5-compact.png) · [Historie](../../build/qa-v130-wpd-helper/native-comparison-5fb4ab7b33/captures/windows/history-en-light-1.png) · [Abgetrennt](../../build/qa-v130-wpd-helper/f25fa20f42/floating-history-200.png) · [Angedockt](../../build/qa-v130-wpd-helper/f25fa20f42/docked-history-200.png) |
+| Dateikontextmenü, Vorschau, Eigenschaften und Hilfe | [Kontextmenü](../../build/qa-v130-wpd-helper/73e5ec5fff/v130-file-context-menu.png) · [Vorschau](../../build/qa-v130-wpd-helper/73e5ec5fff/v130-text-preview.png) · [Eigenschaften](../../build/qa-v130-wpd-helper/73e5ec5fff/v130-file-properties.png) · [Hilfe](../../build/qa-v130-wpd-helper/native-comparison-5fb4ab7b33/captures/windows/help-de-light-1.png) |
+
+Die fünf Mac-PNGs stimmen per SHA-256 mit der Bildreferenz überein. Windows verwendet Laufwerksbuchstaben und eigene Dialogfenster. Die Windows-Suche zeigt die Ergebnisse im selben Suchdialog. Das aktuelle Verhalten von macOS Build 718 braucht weiterhin einen eindeutig zugeordneten Referenzstand.
+
 ### Vergleichsaufnahmen aus Windows v128
 
 Die unveränderte Windows-EXE aus Produktcommit 1df82287 erzeugte 20 Aufnahmen mit eigenen Vergleichsdateien in einem privaten nativen Windows-Desktop. Die Reihe umfasst Deutsch und Englisch, Hell und Dunkel und kompakte Fenster. Die Skalierung von 100, 150 und 200 Prozent galt jeweils für den Qt-Prozess. Die fünf lokalen Mac-Bilder gehören zu älteren Builds und stimmen mit den Git-Dateien aus 780b6e6 überein. Im Hauptfenster zeigt die Mac-Aufnahme einen anderen Dateisatz. [Bildmanifest mit SHA-256](../evidence/windows-goal-local/windows-v128-native-macos-reference-views-1df82287.json)

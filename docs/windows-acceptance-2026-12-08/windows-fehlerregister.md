@@ -483,3 +483,7 @@ Der Umbenennungstest reproduzierte den veralteten Registerkartennamen in v114 un
 ### WIN-20261216-14 · Mitgelieferter WPD-Helfer startet nicht
 
 Windows v129 zeigte das physisch angeschlossene Garmin-Gerät, konnte den Ort aber nicht öffnen. Beim Start aus dem eingefrorenen Helfer wurde der Ordner `helpers` doppelt angehängt. Commit `2893b19b` nutzt in dieser Situation den vorhandenen Helferpfad. 39 gezielte Tests bestanden. Die frisch entpackte v130-EXE öffnete das echte Gerät, zeigte die Speicherliste und schloss das Testfenster. [Vorher, Nachtest und Paketprüfung](../evidence/windows-goal-local/device-01-windows-v130-garmin-wpd-2893b19b.json)
+
+### WIN-20261216-15 · MTP-Gerät erscheint als Festplatte
+
+Die Korrekturen aus `172da926` und `67c14b0b` verwenden das native Windows-Gerätesymbol. In der entpackten v132-EXE erschien es unter «Orte» und «Verbindungen». Der echte Garmin-Speicher liess sich öffnen und der isolierte Mount sauber aushängen. Fünf gezielte Windows- und fünf Linux-Prüfungen bestanden. Vier Linux-Prüfungen wurden übersprungen. [Prüfbelege](../evidence/windows-goal-local/windows-v130-v132-native-views-and-portable-icon.json)

@@ -1,0 +1,528 @@
+{
+  "v130_views": {
+    "local_base": "build/qa-v130-wpd-helper/native-comparison-5fb4ab7b33/captures/windows",
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v130",
+    "exe_sha256": "f34d2d0d01ca6d4f596fb42e085928910672708d5a01682cd864e6805ed59d19",
+    "zip_sha256": "75530b759e72bc5b634bba34b3fd5e97321b49409a8a4c20080183d16c7156f7",
+    "product_commit": "2893b19b",
+    "mac_reference_commit": "780b6e6",
+    "mac_behavior_commit": null,
+    "scope": "Unmodified unpacked Windows EXE and its screenshot CLI with Windows fonts, a private profile per capture and process-specific Qt scale. Native Windows Qt on an unswitched private desktop. No foreground input or system DPI change.",
+    "mac_reference": {
+      "01-hauptfenster-hell-build542.png": "8a389aa71d06bdf3fd17fccff752f1a4d29a9352c72d47c35bdeff28ac8f9636",
+      "02-suche-im-hellen-fenster.png": "e21f3083709f577721b2df2b03f37415372e6d2a2ce619d1df07858da51b3e12",
+      "03-suche-im-dunklen-fenster.png": "5b8be87ed2e237c26f1067568dd2b7402aa3f5c426098e8ca90e9519a37c0f02",
+      "04-suche-dunkel-detail.png": "9168310aa04b0e74a39599ee5e1692fae2eb02c50f5d74cc7cff674922006032",
+      "05-icloud-verbindungsdialog-build656.png": "39480ad696cf89a083aa39caa8343d2c6cb61707ae4e386f8e4f91d2b2cb201b"
+    },
+    "windows_captures": {
+      "main-en-light-1": {
+        "width": 1440,
+        "height": 880,
+        "file": "main-en-light-1.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "dd7079614c972ae09caa0867b8e75957bfabf6c5fc4a5cfe75b745b6bdf0cfbb",
+        "elapsed_seconds": 3.25
+      },
+      "main-de-light-1.5-compact": {
+        "width": 1185,
+        "height": 780,
+        "file": "main-de-light-1.5-compact.png",
+        "language": "de",
+        "theme": "light",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "804d772b894cd971cf89c21ce7caf162b0c81c305b6670059431d7540e6aede6",
+        "elapsed_seconds": 6.64
+      },
+      "main-de-dark-1.5": {
+        "width": 2160,
+        "height": 1320,
+        "file": "main-de-dark-1.5.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "a97883080a44caf425ce32ab91cf395c8973cf0f5c43b2c347583c025327251d",
+        "elapsed_seconds": 3.297
+      },
+      "main-en-dark-1-compact": {
+        "width": 790,
+        "height": 520,
+        "file": "main-en-dark-1-compact.png",
+        "language": "en",
+        "theme": "dark",
+        "process_qt_scale": "1",
+        "compact_window_requested": true,
+        "sha256": "42f0a6f8396e61431a9bb1daeb75071ce064d54ac93eff39a71a211c0032863c",
+        "elapsed_seconds": 3.172
+      },
+      "search-en-light-1": {
+        "width": 940,
+        "height": 600,
+        "file": "search-en-light-1.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "b5f0a161ef3f0984809a39556d2f9270bf030e84e490ebcf9be15e6180e08007",
+        "elapsed_seconds": 3.016
+      },
+      "search-de-dark-1.5-compact": {
+        "width": 1410,
+        "height": 900,
+        "file": "search-de-dark-1.5-compact.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "d74bf0ef5cb02cf0dfe3a9c19c6d3564b517fab57b731e3ccb727f69100f1f83",
+        "elapsed_seconds": 3.171
+      },
+      "search-results-de-dark-1.5": {
+        "width": 1410,
+        "height": 900,
+        "file": "search-results-de-dark-1.5.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "938683c78b5c05c084e91afaeb348edd42d3a0cf1526c075513b8f780f4a141b",
+        "elapsed_seconds": 3.079
+      },
+      "search-results-en-light-1-compact": {
+        "width": 940,
+        "height": 600,
+        "file": "search-results-en-light-1-compact.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": true,
+        "sha256": "80faad0fe3b184a1a289ebe7f16c6e3cfd68d972aefc85fb16fdc65bb422cbd1",
+        "elapsed_seconds": 3.046
+      },
+      "icloud-de-light-1": {
+        "width": 760,
+        "height": 400,
+        "file": "icloud-de-light-1.png",
+        "language": "de",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "cb98902b23cedf090fa9a4d76e725f529d3c1988568b173784ab3f8cd02e9feb",
+        "elapsed_seconds": 3.141
+      },
+      "connections-en-light-1.5-compact": {
+        "width": 1170,
+        "height": 720,
+        "file": "connections-en-light-1.5-compact.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "69c49628fbc0e32850c0070060a2a0dc6b2d7d9292ba8207ab0aed564ac9f4a9",
+        "elapsed_seconds": 3.234
+      },
+      "locations-en-light-1.5-compact": {
+        "width": 1080,
+        "height": 630,
+        "file": "locations-en-light-1.5-compact.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "04a9690e62c6f863938c73f3b6b99c4d5e8e192f248050628a76a07e066500b6",
+        "elapsed_seconds": 3.188
+      },
+      "transfers-de-dark-1.5-compact": {
+        "width": 1185,
+        "height": 780,
+        "file": "transfers-de-dark-1.5-compact.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "ed2bbdf3598f49b7b1c95b29d921c912c0f8b1618b989506a34b5e9b8733105f",
+        "elapsed_seconds": 3.266
+      },
+      "history-en-light-1": {
+        "width": 1440,
+        "height": 880,
+        "file": "history-en-light-1.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "51957c26642fc40fe2b42e780076a2809e7390da72534ede47c4c294722e1baa",
+        "elapsed_seconds": 3.204
+      },
+      "help-en-dark-1.5": {
+        "width": 1080,
+        "height": 840,
+        "file": "help-en-dark-1.5.png",
+        "language": "en",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "ee99d6010d37d72a202408fe2ea1cff85f7edbf624eb67a5740339dac9f91335",
+        "elapsed_seconds": 3.203
+      },
+      "history-de-dark-1.5-compact": {
+        "width": 1185,
+        "height": 780,
+        "file": "history-de-dark-1.5-compact.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "ccfcae5b69d33a10ee27f79628563138112063721e9c14e14d20c1148c5de426",
+        "elapsed_seconds": 3.187
+      },
+      "connections-de-dark-1.5-compact": {
+        "width": 1170,
+        "height": 720,
+        "file": "connections-de-dark-1.5-compact.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "2cf84067c892c7b6f69cf9c21818f1398667e4b68075e09ea0c91b28872a94ef",
+        "elapsed_seconds": 3.188
+      },
+      "main-en-dark-2-compact": {
+        "width": 1580,
+        "height": 1040,
+        "file": "main-en-dark-2-compact.png",
+        "language": "en",
+        "theme": "dark",
+        "process_qt_scale": "2",
+        "compact_window_requested": true,
+        "sha256": "d607d57ec62c5ac570603f3dd771acfefdb7838942eaa29a027257488c0ac89f",
+        "elapsed_seconds": 3.234
+      },
+      "help-de-light-1": {
+        "width": 720,
+        "height": 560,
+        "file": "help-de-light-1.png",
+        "language": "de",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "4ef2795aaa16dc9d68f57da1b2de5e4dad3416926eace882f8270e200db08f3d",
+        "elapsed_seconds": 3.047
+      },
+      "icloud-en-dark-1.5-compact": {
+        "width": 1140,
+        "height": 600,
+        "file": "icloud-en-dark-1.5-compact.png",
+        "language": "en",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "b0339c26594984a93fd1fa7747bede05e5265ecd24bb9031e4d0444bccc469e1",
+        "elapsed_seconds": 3.187
+      },
+      "icloud-de-dark-2-compact": {
+        "width": 1520,
+        "height": 800,
+        "file": "icloud-de-dark-2-compact.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "2",
+        "compact_window_requested": true,
+        "sha256": "b9dfebc12b305603970426744f67b116c9da95f6a8ee8022c5fc53a7fbe5a1f2",
+        "elapsed_seconds": 3.25
+      }
+    },
+    "fixture_sha256": {
+      "comparison/Left/Alpha.txt": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+      "comparison/Left/Second.txt": "7ad36216eb9d9a04b7841cfc5b6d7ea7031fa4583c17a20d10deac593a2323c6",
+      "comparison/Right/Reference.txt": "53bf884b6d496192d30392ad9ed610d80580b686103f81ba6c3768041f16f572"
+    },
+    "all_capture_processes_closed": true
+  },
+  "v130_file_views": [
+    {
+      "local_base": "build/qa-v130-wpd-helper/4d557ae5de",
+      "commit": "2893b19b",
+      "exe_sha256": "f34d2d0d01ca6d4f596fb42e085928910672708d5a01682cd864e6805ed59d19",
+      "archive_sha256": "75530b759e72bc5b634bba34b3fd5e97321b49409a8a4c20080183d16c7156f7",
+      "language": "en",
+      "process_scale": "1",
+      "source_and_target_before": {
+        "Alpha.txt": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+        "Second.txt": "7ad36216eb9d9a04b7841cfc5b6d7ea7031fa4583c17a20d10deac593a2323c6",
+        "Reference.txt": "53bf884b6d496192d30392ad9ed610d80580b686103f81ba6c3768041f16f572"
+      },
+      "context_menu_labels": [
+        "Copy",
+        "Move",
+        "Preview",
+        "Properties"
+      ],
+      "context_menu": {
+        "name": "v130-file-context-menu.png",
+        "sha256": "886efeb230b698f5df7427faa5854054c5a0d23fac66b2c980ff31055784181a",
+        "width": 176,
+        "height": 198
+      },
+      "properties": {
+        "name": "v130-file-properties.png",
+        "sha256": "b13a1608bbde570dfc03d2163dc3e48fd484e49b9537bbfbc4c20bbb9a004060",
+        "width": 696,
+        "height": 759
+      },
+      "preview_text_confirmed": true,
+      "preview": {
+        "name": "v130-text-preview.png",
+        "sha256": "d6d5affa5ff8360a0d1bb755139adfe801560988f7b71b932336866a6837ccd3",
+        "width": 866,
+        "height": 689
+      },
+      "escaped_from_preview": true,
+      "inputs_unchanged": true,
+      "outcome": "passed",
+      "test_window_closed": true
+    },
+    {
+      "local_base": "build/qa-v130-wpd-helper/73e5ec5fff",
+      "commit": "2893b19b",
+      "exe_sha256": "f34d2d0d01ca6d4f596fb42e085928910672708d5a01682cd864e6805ed59d19",
+      "archive_sha256": "75530b759e72bc5b634bba34b3fd5e97321b49409a8a4c20080183d16c7156f7",
+      "language": "de",
+      "process_scale": "1.5",
+      "source_and_target_before": {
+        "Alpha.txt": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+        "Second.txt": "7ad36216eb9d9a04b7841cfc5b6d7ea7031fa4583c17a20d10deac593a2323c6",
+        "Reference.txt": "53bf884b6d496192d30392ad9ed610d80580b686103f81ba6c3768041f16f572"
+      },
+      "context_menu_labels": [
+        "Eigenschaften",
+        "Kopieren",
+        "Verschieben",
+        "Vorschau"
+      ],
+      "context_menu": {
+        "name": "v130-file-context-menu.png",
+        "sha256": "4bf1441f6dad5724b9a5e2796cff2cbf139ab0691ba9f9c699d2b47d835232c1",
+        "width": 293,
+        "height": 297
+      },
+      "properties": {
+        "name": "v130-file-properties.png",
+        "sha256": "fd33e4234be05516238d44fa6d2d32a1a41f66cad7bdcc9dd6e1e86ce871564d",
+        "width": 1036,
+        "height": 1119
+      },
+      "preview_text_confirmed": true,
+      "preview": {
+        "name": "v130-text-preview.png",
+        "sha256": "8d96e8e3a12a617fcbcec5dda7165af549870e49b73f121c145f0eb18f75d94b",
+        "width": 1291,
+        "height": 1014
+      },
+      "escaped_from_preview": true,
+      "inputs_unchanged": true,
+      "outcome": "passed",
+      "test_window_closed": true
+    }
+  ],
+  "v130_history": {
+    "local_base": "build/qa-v130-wpd-helper/f25fa20f42",
+    "case": "REG-XP-055",
+    "package": "Windows v130 x64 / 2893b19b",
+    "exe_sha256": "f34d2d0d01ca6d4f596fb42e085928910672708d5a01682cd864e6805ed59d19",
+    "zip_sha256": "75530b759e72bc5b634bba34b3fd5e97321b49409a8a4c20080183d16c7156f7",
+    "process_qt_scale": "2",
+    "system_dpi_changed": false,
+    "physical_monitor_changed": false,
+    "floated": true,
+    "native_work_area": [
+      0,
+      0,
+      2560,
+      1392
+    ],
+    "floating_history_frame": [
+      0,
+      507,
+      1400,
+      962
+    ],
+    "floating_capture": {
+      "name": "floating-history-200.png",
+      "sha256": "1c3d093de7b01e9cfd1f5c9c1a65a02a6f827865834e7cf9b885668737c76e6a",
+      "width": 1400,
+      "height": 455
+    },
+    "after_dock_frame": [
+      0,
+      0,
+      1400,
+      960
+    ],
+    "resulting_hashes": {
+      "source": "0d0db19b19ea6213ccb5edf5aae4fa31f20ff6d82a7c564f3a5c34a43b69c66b",
+      "control": "84f2c235489e0b07a8a670ea76d14325f5820e025debc6ad64dab82a76b9bd84"
+    },
+    "undo_verified": true,
+    "docked_frame_capture": {
+      "name": "docked-history-200.png",
+      "sha256": "fd5a3e1c4c49b851e75bdd147b939f59136ecd0bb346c57b8e221bc052e5bb58",
+      "width": 1400,
+      "height": 960
+    },
+    "first_close_normal": true,
+    "after_reopen_frame": [
+      0,
+      0,
+      1400,
+      960
+    ],
+    "process_reopen_docked": true,
+    "outcome": "passed",
+    "closed": true
+  },
+  "v132_views": {
+    "local_base": "build/qa-v132-mtp-device-icon/native-comparison-01287ab205/captures/windows",
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v132",
+    "exe_sha256": "a57e00a03ab39ae253dc04df854187bcc71e395f2adf0352be7ac2c50ccec180",
+    "zip_sha256": "774196dae38340956e1fb4340adbc4f58bf9be95bc15845db97a20c124554aa5",
+    "product_commit": "67c14b0b",
+    "mac_reference_commit": "780b6e6",
+    "mac_behavior_commit": null,
+    "scope": "Unmodified unpacked Windows EXE and its screenshot CLI with Windows fonts, a private profile per capture and process-specific Qt scale. Native Windows Qt on an unswitched private desktop. No foreground input or system DPI change.",
+    "mac_reference": {
+      "01-hauptfenster-hell-build542.png": "8a389aa71d06bdf3fd17fccff752f1a4d29a9352c72d47c35bdeff28ac8f9636",
+      "02-suche-im-hellen-fenster.png": "e21f3083709f577721b2df2b03f37415372e6d2a2ce619d1df07858da51b3e12",
+      "03-suche-im-dunklen-fenster.png": "5b8be87ed2e237c26f1067568dd2b7402aa3f5c426098e8ca90e9519a37c0f02",
+      "04-suche-dunkel-detail.png": "9168310aa04b0e74a39599ee5e1692fae2eb02c50f5d74cc7cff674922006032",
+      "05-icloud-verbindungsdialog-build656.png": "39480ad696cf89a083aa39caa8343d2c6cb61707ae4e386f8e4f91d2b2cb201b"
+    },
+    "windows_captures": {
+      "main-en-light-1": {
+        "width": 1440,
+        "height": 880,
+        "file": "main-en-light-1.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "b4ebca70fb430762cef506c432acfc53d22e368e246574cdab00f4efa2fdb09c",
+        "elapsed_seconds": 3.266
+      },
+      "main-de-dark-1.5": {
+        "width": 2160,
+        "height": 1320,
+        "file": "main-de-dark-1.5.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "cc403e6406d8f19ed9222d1a32bd778d480154f1e67fa947eea142d1bb21069e",
+        "elapsed_seconds": 3.39
+      },
+      "main-de-light-1.5-compact": {
+        "width": 1185,
+        "height": 780,
+        "file": "main-de-light-1.5-compact.png",
+        "language": "de",
+        "theme": "light",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "80ffe32ce5a3c5b0f55fbf286da37ca27228af588602c4d610e0d066bb49722e",
+        "elapsed_seconds": 3.297
+      },
+      "connections-en-light-1": {
+        "width": 780,
+        "height": 480,
+        "file": "connections-en-light-1.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "6369ab6d5203ce5cbfeddfb5e594637ff627b45cd4989eb3c4ac2305631119ee",
+        "elapsed_seconds": 3.234
+      },
+      "connections-de-dark-1.5": {
+        "width": 1170,
+        "height": 720,
+        "file": "connections-de-dark-1.5.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "0be14752606b8e47d2090b51d8aeaecf8bd72d8678a7a37b6509e759bd7910a4",
+        "elapsed_seconds": 3.422
+      }
+    },
+    "fixture_sha256": {
+      "comparison/Left/Alpha.txt": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+      "comparison/Left/Second.txt": "7ad36216eb9d9a04b7841cfc5b6d7ea7031fa4583c17a20d10deac593a2323c6",
+      "comparison/Right/Reference.txt": "53bf884b6d496192d30392ad9ed610d80580b686103f81ba6c3768041f16f572"
+    },
+    "all_capture_processes_closed": true
+  },
+  "v132_archive": {
+    "zip_sha256": "774196dae38340956e1fb4340adbc4f58bf9be95bc15845db97a20c124554aa5",
+    "zip_bytes": 130208404,
+    "zip_members_verified": 752
+  },
+  "v132_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "34c15c233427bee516b50be665e13675067707c1d891da872428b28983a42acc"
+  },
+  "v132_mtp": {
+    "case": "DEVICE-01",
+    "variant": "physically connected Garmin device, read-only root listing",
+    "build": "Windows v132 x64",
+    "product_commit": "67c14b0b",
+    "package_exe_sha256": "a57e00a03ab39ae253dc04df854187bcc71e395f2adf0352be7ac2c50ccec180",
+    "writes_to_portable_device": false,
+    "physical_reconnection_performed": false,
+    "status": "passed",
+    "seconds_from_window_to_location": 0.562,
+    "location_label": "fenix 7X Pro (MTP)",
+    "phases": [
+      "native_location_visible",
+      "portable_root_listed_and_other_pane_intact",
+      "cleanup"
+    ],
+    "visible_storage_entries_count": 3,
+    "test_mount_removed": true,
+    "test_window_closed": true
+  },
+  "windows_before": {
+    "file": "build/qa-v130-wpd-helper/portable-icon-before.xml",
+    "sha256": "b1239a2b20aa6babb80b9b4e7dec93473c8dcb7ae92f9eb88898db6f133a3baa",
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "windows_after": {
+    "file": "build/qa-v131-portable-icon/native-device-icon.xml",
+    "sha256": "ecf61b2729ebae655924f7ba86682033470a1626bd157534f73af46c58d7068b",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "linux": {
+    "file": "build/qa-v132-mtp-device-icon/linux-places.xml",
+    "sha256": "05bab46e4a6d97189f7e69ad835b2f80dd17f00a1635f8ae6ecba8ec440e178b",
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4
+  }
+}
