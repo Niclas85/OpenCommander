@@ -1,0 +1,224 @@
+{
+  "product_commit": "cda5ee4c",
+  "build": "Windows v104 x64 / 0.3.25rc13",
+  "exe_sha256": "7d9f64688420062b6610034ef55701456ceca406e0b6def963025a5a851b1511",
+  "zip_sha256": "b0d6840ee636690ba768e16eab8f65c604943879c7fa19100e4796fe84cb9a6c",
+  "executed_frozen_modules": [
+    "opencommander.archives",
+    "opencommander.cloud_binding",
+    "opencommander.cloud_config",
+    "opencommander.cloud_listing",
+    "opencommander.cloud_trash",
+    "opencommander.controls",
+    "opencommander.desktop",
+    "opencommander.drag_visuals",
+    "opencommander.external_cloud",
+    "opencommander.file_drag",
+    "opencommander.filesystem",
+    "opencommander.formatting",
+    "opencommander.i18n",
+    "opencommander.icloud_transfer",
+    "opencommander.location_preferences",
+    "opencommander.media",
+    "opencommander.onedrive_recycle",
+    "opencommander.onedrive_upload",
+    "opencommander.online_ui",
+    "opencommander.operations",
+    "opencommander.places_ui",
+    "opencommander.platform_support",
+    "opencommander.provider_mounts",
+    "opencommander.rclone_runtime",
+    "opencommander.resumable_copy",
+    "opencommander.server_connections",
+    "opencommander.server_ui",
+    "opencommander.transfer_store",
+    "opencommander.transfers_ui",
+    "opencommander.ui",
+    "opencommander.windows_devices",
+    "opencommander.windows_mounts",
+    "opencommander.windows_native"
+  ],
+  "checks": [
+    {
+      "direction": "OpenCommander to Windows Shell IDropTarget",
+      "variant": "file",
+      "status": "passed",
+      "snapshot": {
+        "Äpfel 日本語.txt": "d602314340aabf6d0761a9c85aedef00f0561855bfd3f0f5f1da1673bc13dc4a"
+      },
+      "source_preserved": true
+    },
+    {
+      "direction": "Windows Shell CF_HDROP to OpenCommander drop handler",
+      "variant": "file",
+      "status": "passed",
+      "snapshot": {
+        "Äpfel 日本語.txt": "d602314340aabf6d0761a9c85aedef00f0561855bfd3f0f5f1da1673bc13dc4a"
+      },
+      "source_preserved": true
+    },
+    {
+      "direction": "OpenCommander to Windows Shell IDropTarget",
+      "variant": "folder",
+      "status": "passed",
+      "snapshot": {
+        "QA.folder": "directory",
+        "QA.folder/Empty": "directory",
+        "QA.folder/nested.txt": "cfb9d2359a81fb8edd2a2309e00c4f4c64df86848d7ab325043987f716449dc3"
+      },
+      "source_preserved": true
+    },
+    {
+      "direction": "Windows Shell CF_HDROP to OpenCommander drop handler",
+      "variant": "folder",
+      "status": "passed",
+      "snapshot": {
+        "QA.folder": "directory",
+        "QA.folder/Empty": "directory",
+        "QA.folder/nested.txt": "cfb9d2359a81fb8edd2a2309e00c4f4c64df86848d7ab325043987f716449dc3"
+      },
+      "source_preserved": true
+    },
+    {
+      "direction": "OpenCommander to Windows Shell IDropTarget",
+      "variant": "multi",
+      "status": "passed",
+      "snapshot": {
+        "QA.folder": "directory",
+        "Second file.txt": "bd06d5b4a3de7e4b931705886d464289a6af170428c2d95484f0310c44775fdf",
+        "Äpfel 日本語.txt": "d602314340aabf6d0761a9c85aedef00f0561855bfd3f0f5f1da1673bc13dc4a",
+        "QA.folder/Empty": "directory",
+        "QA.folder/nested.txt": "cfb9d2359a81fb8edd2a2309e00c4f4c64df86848d7ab325043987f716449dc3"
+      },
+      "source_preserved": true
+    },
+    {
+      "direction": "Windows Shell CF_HDROP to OpenCommander drop handler",
+      "variant": "multi",
+      "status": "passed",
+      "snapshot": {
+        "QA.folder": "directory",
+        "Second file.txt": "bd06d5b4a3de7e4b931705886d464289a6af170428c2d95484f0310c44775fdf",
+        "Äpfel 日本語.txt": "d602314340aabf6d0761a9c85aedef00f0561855bfd3f0f5f1da1673bc13dc4a",
+        "QA.folder/Empty": "directory",
+        "QA.folder/nested.txt": "cfb9d2359a81fb8edd2a2309e00c4f4c64df86848d7ab325043987f716449dc3"
+      },
+      "source_preserved": true
+    },
+    {
+      "direction": "OpenCommander to Windows Shell IDropTarget",
+      "variant": "ZIP folder and files",
+      "status": "passed",
+      "snapshot": {
+        "QA.folder": "directory",
+        "Second file.txt": "bd06d5b4a3de7e4b931705886d464289a6af170428c2d95484f0310c44775fdf",
+        "Äpfel 日本語.txt": "d602314340aabf6d0761a9c85aedef00f0561855bfd3f0f5f1da1673bc13dc4a",
+        "QA.folder/Empty": "directory",
+        "QA.folder/nested.txt": "cfb9d2359a81fb8edd2a2309e00c4f4c64df86848d7ab325043987f716449dc3"
+      },
+      "archive_sha256": "0efc70555ea59bb6a190196cb7cfa2f3aaa9828ea40fb9eaaf66070be2391414"
+    }
+  ],
+  "used_real_shell_folder_data_object": true,
+  "used_real_shell_folder_drop_target": true,
+  "used_pointer_gesture": false,
+  "used_explorer_window": false,
+  "native_window_input": false,
+  "scope": "Native Shell desktop namespace COM without clipboard or pointer injection. Qt uses the packaged application modules. A QDrag test receiver passes offered paths to the real Shell folder drop target; incoming native shell CF_HDROP is decoded into the Qt MIME payload and sent to the file viewport.",
+  "settled_closed": true,
+  "case_ids": [
+    "FILE-03",
+    "ARCH-04",
+    "REG-DROP-02"
+  ],
+  "raw_evidence": [
+    {
+      "path": "build/qa-v104-icloud-tab-order/ole-833e007b11/proof.json",
+      "sha256": "f3e23379d22e9f3ee155143de18d2d04c7a6799e3ce5cfb29e5edc7a25802d3c"
+    },
+    {
+      "path": "build/qa-v104-icloud-tab-order/live-final-v104-ole-leading-spaces/proof.json",
+      "sha256": "a781005c185f0a0477c6606c77c12c4153cea839bee073d6f6d37ec00810a2eb"
+    }
+  ],
+  "zip_edge_case": {
+    "variant": "v104-ole-leading-spaces",
+    "revision": "cda5ee4c",
+    "exe_sha256": "7d9f64688420062b6610034ef55701456ceca406e0b6def963025a5a851b1511",
+    "sources_preserved": true,
+    "archive_sha256": "3347c1f779605f6b9ee738328ef087c4ff8a54a47f376d221315c2337d405c60",
+    "notifications": [
+      {
+        "language": "de",
+        "status_during": "Der Explorer kann führende Leerzeichen entfernen. In OpenCommander entpacken, um sie zu behalten.",
+        "staged_names": [
+          "  QA 日本語.txt",
+          "folder.with.dot"
+        ],
+        "status_after": "Der Explorer kann führende Leerzeichen entfernen. In OpenCommander entpacken, um sie zu behalten."
+      },
+      {
+        "language": "en",
+        "status_during": "File Explorer can remove leading spaces. Extract in OpenCommander to keep them.",
+        "staged_names": [
+          "  QA 日本語.txt",
+          "folder.with.dot"
+        ],
+        "status_after": "File Explorer can remove leading spaces. Extract in OpenCommander to keep them."
+      }
+    ],
+    "windows_shell_copy": {
+      "de": {
+        "QA 日本語.txt": "0e4b0914f66965681f2249ec199710b97449137d66c2520ef6fdbf139bfafd3b",
+        "folder.with.dot/Nested.txt": "55a4cf735a131894562e09fd03be0250d468aa28acf29d6cec91f36d0cb5fcdc"
+      },
+      "en": {
+        "QA 日本語.txt": "0e4b0914f66965681f2249ec199710b97449137d66c2520ef6fdbf139bfafd3b",
+        "folder.with.dot/Nested.txt": "55a4cf735a131894562e09fd03be0250d468aa28acf29d6cec91f36d0cb5fcdc"
+      }
+    },
+    "in_app_extract": {
+      "  QA 日本語.txt": "0e4b0914f66965681f2249ec199710b97449137d66c2520ef6fdbf139bfafd3b",
+      "folder.with.dot/  Nested.txt": "55a4cf735a131894562e09fd03be0250d468aa28acf29d6cec91f36d0cb5fcdc"
+    },
+    "screenshots": {
+      "handoff-de.png": "727411102fb9a775a222785800e82db1c9890c3eb2545dba973e954395a67214",
+      "after-de.png": "727411102fb9a775a222785800e82db1c9890c3eb2545dba973e954395a67214",
+      "handoff-en.png": "2023d691e218e6b33094377c02dff2fc03e637c723207aa72fcf177168323b7c",
+      "after-en.png": "2023d691e218e6b33094377c02dff2fc03e637c723207aa72fcf177168323b7c"
+    },
+    "executed_frozen_modules": [
+      "opencommander.archives",
+      "opencommander.cloud_config",
+      "opencommander.cloud_listing",
+      "opencommander.controls",
+      "opencommander.desktop",
+      "opencommander.drag_visuals",
+      "opencommander.external_cloud",
+      "opencommander.file_drag",
+      "opencommander.filesystem",
+      "opencommander.formatting",
+      "opencommander.i18n",
+      "opencommander.location_preferences",
+      "opencommander.media",
+      "opencommander.online_ui",
+      "opencommander.operations",
+      "opencommander.places_ui",
+      "opencommander.platform_support",
+      "opencommander.provider_mounts",
+      "opencommander.rclone_runtime",
+      "opencommander.resumable_copy",
+      "opencommander.server_connections",
+      "opencommander.server_ui",
+      "opencommander.transfer_store",
+      "opencommander.transfers_ui",
+      "opencommander.ui",
+      "opencommander.windows_devices",
+      "opencommander.windows_mounts",
+      "opencommander.windows_native"
+    ],
+    "window_closed": true,
+    "directory": "build/qa-v104-icloud-tab-order/live-final-v104-ole-leading-spaces"
+  },
+  "note": "Windows Shell COM data objects and the native filesystem IDropTarget are exercised. Current cross-window Explorer gestures still require a test driver that can hold the mouse while crossing window bounds."
+}
