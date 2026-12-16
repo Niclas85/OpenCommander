@@ -164,8 +164,6 @@ class ConnectionsDialog(QDialog):
         server_row.addWidget(self.protocol)
         self.address = QLineEdit()
         self.address.setLayoutDirection(Qt.LeftToRight)
-        self.address.setPlaceholderText(self.t('IP-Adresse, Domain oder vollständige URL',
-                                               'IP address, domain or full URL'))
         self.address.returnPressed.connect(self.connect_network)
         server_row.addWidget(self.address, 1)
         self.shares = QComboBox()
@@ -258,6 +256,7 @@ class ConnectionsDialog(QDialog):
         self.search.setAccessibleName(tr('connection_filter'))
         self.items.setAccessibleName(tr('connection_title'))
         self.address.setAccessibleName(tr('connection_address'))
+        self.address.setPlaceholderText(tr('connection_address_hint'))
         self.protocol.setAccessibleName(tr('connection_protocol'))
         for field, key in ((self.smb_user, 'connection_user'), (self.smb_password, 'connection_password')):
             self.smb_fields.layout().labelForField(field).setText(tr(key))
@@ -456,10 +455,11 @@ class ConnectionsDialog(QDialog):
         locations = [dict(id='setup:' + kind, name=names[kind], kind=names[kind], path='', mounted=False,
                           eject=False, unmount=False, setup_kind=kind, state='setup')
                      for kind in ('onedrive', 'iclouddrive') if kind not in saved_kinds] + locations
+        tr = self.main.tr_key
         listed_paths = native_paths | saved_roots
         for path in getattr(self.main, 'local_cloud_places', ()):
             if str(path) not in listed_paths:
-                locations.append(dict(id=path.as_uri(), name=path.name, kind=self.t('Cloud-Ordner', 'Cloud folder'),
+                locations.append(dict(id=path.as_uri(), name=path.name, kind=tr('connection_cloud_folder'),
                                       path=str(path), mounted=True, unmount=False, eject=False, state='local',
                                       sync_provider=local_provider_kind(path) or 'cloud'))
                 listed_paths.add(str(path))
@@ -467,10 +467,9 @@ class ConnectionsDialog(QDialog):
         if self.rendered == rendered:
             return
         self.rendered = rendered
-        tr = self.main.tr_key
         states = {'checking': tr('connection_checking'), 'active': tr('connection_active'),
                   'repair': tr('connection_needs_login'), 'unavailable': tr('connection_unavailable'),
-                  'local': self.t('Lokal verfügbar', 'Available locally'),
+                  'local': tr('connection_available_locally'),
                   'setup': f'{tr("connection_setup")} · {tr("connection_connect")}',
                   'mounted': tr('connection_mounted'), 'disconnected': tr('connection_offline')}
         previous = self.selected()
@@ -638,7 +637,7 @@ class ConnectionsDialog(QDialog):
                  self.main.tr_key('connection_connect') + ' …' if native and scheme in ('dav', 'davs') else
                  self.t('FTPS-Anmeldung …', 'FTPS sign-in …') if scheme == 'ftps' else
                  self.t('Serveranmeldung …', 'Server sign-in …') if scheme in ('sftp', 'ftp') else
-                 self.t('Netzlaufwerk verbinden', 'Connect network location'))
+                 self.main.tr_key('connection_network_connect'))
         self.connect_button.setText(label)
 
     def smb_account_changed(self):

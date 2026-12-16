@@ -2701,6 +2701,41 @@ def test_closing_online_pdf_cancels_download_and_removes_partial_copy(window, ap
     assert original.read_bytes() == preview_pdf.read_bytes()
 
 
+def test_connections_retranslate_local_sync_and_network_form(window, app, monkeypatch, tmp_path):
+    from opencommander import integrations
+
+    monkeypatch.setattr(integrations, 'invoke', lambda *_: [])
+    window.integration_timer.stop()
+    sync = tmp_path / 'iCloud QA'
+    sync.mkdir()
+    window.connections()
+    dialog = window.connections_dialog
+    try:
+        wait(app, lambda: not dialog.pending)
+        dialog.timer.stop()
+        window.local_cloud_places = [sync]
+        dialog.render()
+        dialog.search.setText(sync.name)
+        dialog.items.setCurrentItem(connection_rows(dialog)[sync.as_uri()])
+        for code, kind, availability, hint, connect in (
+            ('fr', 'Dossier cloud', 'Disponible localement', 'Adresse IP, domaine ou URL complète',
+             'Connecter un emplacement réseau'),
+            ('ar', 'مجلد سحابي', 'متاح محليًا', 'عنوان IP أو نطاق أو عنوان URL كامل',
+             'الاتصال بموقع على الشبكة'),
+        ):
+            window.change_language(code)
+            assert dialog.search.text() == sync.name
+            assert dialog.selected()['id'] == sync.as_uri()
+            item = connection_rows(dialog)[sync.as_uri()]
+            assert kind in item.text() and availability in item.text()
+            assert dialog.address.placeholderText() == hint
+            assert dialog.connect_button.text() == connect
+            assert dialog.layoutDirection() == (Qt.RightToLeft if code == 'ar' else Qt.LeftToRight)
+            assert dialog.address.layoutDirection() == Qt.LeftToRight
+    finally:
+        dialog.close()
+
+
 def test_connections_open_mount_and_busy_eject(window, app, monkeypatch, tmp_path):
     from opencommander import external_cloud, integrations, ui
     from opencommander.connections_ui import ConnectionsDialog
