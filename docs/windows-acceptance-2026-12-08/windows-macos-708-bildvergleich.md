@@ -1,4 +1,4 @@
-# Windows-Abgleich mit macOS Build 708
+# OpenCommander · Bildabgleich Windows und macOS
 
 Windows-Basis `b70467e`, macOS-Verhalten `95c069a`, Bildreferenz `780b6e6`. Die fünf Mac-PNGs wurden auf dem Windows-Rechner direkt geöffnet. Die Hauptfensteraufnahme zeigt Build 542 und der iCloud-Dialog Build 656. Für spätere Funktionen gilt die Build-708-Übergabe. [Mac-Bildübersicht](https://github.com/Niclas85/OpenCommander/tree/codex/windows-macos-ui-reference/docs/macos-ui-reference)
 
@@ -6,7 +6,24 @@ Die vorhandenen Windows-Korrekturen und Prüfunterlagen blieben erhalten. Der Ar
 
 ## Bildvergleich
 
-### Aktuelle Vergleichsaufnahmen aus Windows v93
+### Vergleichsaufnahmen aus Windows v98
+
+Die frisch entpackte EXE aus `c05f48fa` erzeugte 18 Aufnahmen mit den Vergleichsdateien «Alpha.txt», «Second.txt» und «Reference.txt» sowie den Favoriten A und B. Die Aufnahmen zeigen Deutsch und Englisch, Hell und Dunkel sowie 100, 150 und 200 Prozent Qt-Skalierung. Die fünf auf Windows geöffneten Mac-Aufnahmen stimmen per SHA-256 mit der Bildreferenz `780b6e6` überein. Die Bilder dokumentieren ältere Mac-Builds. Der eigenständige Referenzstand für Build 718 fehlt. [Bildmanifest mit Paket- und Datei-Prüfsummen](../evidence/windows-goal-local/windows-v98-native-comparison-views-c05f48fa.json)
+
+| Ansicht | Windows v98 | Beobachtung |
+| --- | --- | --- |
+| Hauptfenster | [Englisch hell bei 100 %](../../build/qa-v98-smb-cache-expiry/native-comparison-4e27086216/captures/windows/main-en-light-1.png) · [Deutsch hell bei 150 %](../../build/qa-v98-smb-cache-expiry/native-comparison-4e27086216/captures/windows/main-de-light-1.5-compact.png) · [Kompakt dunkel bei 200 %](../../build/qa-v98-smb-cache-expiry/native-comparison-4e27086216/captures/windows/main-en-dark-2-compact.png) | Die Farbgruppen der Werkzeugleiste und die getrennten Dateibereiche sind sichtbar. Windows benutzt Laufwerksbuchstaben und einen Übertragungsstreifen unter den Bereichen. |
+| Suche | [Englisch hell](../../build/qa-v98-smb-cache-expiry/native-comparison-4e27086216/captures/windows/search-en-light-1.png) · [Deutsch dunkel](../../build/qa-v98-smb-cache-expiry/native-comparison-4e27086216/captures/windows/search-de-dark-1.5-compact.png) · [Treffer mit Pfaden](../../build/qa-v98-smb-cache-expiry/native-comparison-4e27086216/captures/windows/search-results-de-dark-1.5.png) | Suchpfad, Muster und Gross-/Kleinschreibung entsprechen in ihrer Reihenfolge der Mac-Referenz. Auf Windows erscheinen sie in einem eigenen Qt-Dialog. |
+| Orte | [Kompakt, Englisch hell](../../build/qa-v98-smb-cache-expiry/native-comparison-4e27086216/captures/windows/locations-en-light-1.5-compact.png) | In der Tabelle stehen Ort, Pfad und Aktionen. Der Windows-Ordnerbaum und die Orteliste verwenden die Symbole und Laufwerksbuchstaben der Plattform. |
+| Verbindungen | [Kompakt, Deutsch dunkel](../../build/qa-v98-smb-cache-expiry/native-comparison-4e27086216/captures/windows/connections-de-dark-1.5-compact.png) | Geräte, Netzwerk und Online-Orte sind in der scrollbaren Windows-Ansicht erreichbar. |
+| iCloud | [Deutsch hell](../../build/qa-v98-smb-cache-expiry/native-comparison-4e27086216/captures/windows/icloud-de-light-1.png) | Die Apple-ID-Anmeldung und der private Import stehen im eigenen Dialog. Die Mac-Referenz zeigt dafür ein Fensterblatt. |
+| Übertragungen | [Pausierter Auftrag bei 150 %](../../build/qa-v98-smb-cache-expiry/native-comparison-4e27086216/captures/windows/transfers-de-dark-1.5-compact.png) | Die gemeinsame Grenze und der Speicherzustand sind mit Fortsetzen und Abbrechen sichtbar. |
+| Historie | [Englisch hell](../../build/qa-v98-smb-cache-expiry/native-comparison-4e27086216/captures/windows/history-en-light-1.png) · [Kompakt deutsch dunkel](../../build/qa-v98-smb-cache-expiry/native-comparison-4e27086216/captures/windows/history-de-dark-1.5-compact.png) | Quelle und Ziel stehen auf der Karte im andockbaren Verlauf. |
+| Hilfe | [Deutsch hell](../../build/qa-v98-smb-cache-expiry/native-comparison-4e27086216/captures/windows/help-de-light-1.png) · [Englisch dunkel](../../build/qa-v98-smb-cache-expiry/native-comparison-4e27086216/captures/windows/help-en-dark-1.5.png) | Suche, Windows-Kürzel und Handbuch stehen in einem nichtmodalen Dialog. |
+
+Die vollständigen Aufnahmen bleiben lokal, weil Baum und Orte teilweise erkannte Einbindungen und Hostpfade enthalten. Die Skalierung gilt für den Testprozess. In 16 weiteren Tests mit nativen Windows-Fensterrahmen blieben Hauptfenster und geöffnete Dialoge nach einer simulierten Änderung der Arbeitsfläche erreichbar. [Windows-Gesamtlauf und native Fensterrahmen](../evidence/windows-goal-local/windows-v98-full-regression-c05f48fa.json)
+
+### Vergleichsaufnahmen aus Windows v93
 
 Die unveränderte Windows-EXE aus `5fa3eef` erstellte 18 Aufnahmen mit denselben Testdateien wie die frühere Bildreihe. Die Prüfprofile waren getrennt. Die Aufnahmen zeigen Deutsch und Englisch, Hell und Dunkel sowie 100, 150 und 200 Prozent Qt-Skalierung pro Prozess. Alle fünf lokal geöffneten Mac-PNGs stimmen mit den Git-Objekten aus `780b6e6` überein. Die Aufnahmen stammen aus älteren Mac-Builds. Für macOS Build 718 fehlt weiterhin die eigene Referenz. [Manifest mit SHA-256 und Prüfumfang](../evidence/windows-goal-local/windows-v93-native-macos-reference-views-5fa3eef.json)
 

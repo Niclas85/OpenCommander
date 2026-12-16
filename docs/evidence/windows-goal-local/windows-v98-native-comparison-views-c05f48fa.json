@@ -1,0 +1,235 @@
+{
+  "package": "OpenCommander 0.3.25rc13 Windows x64 v98",
+  "exe_sha256": "c3aa215f07e01553994b34a04116c18b1d52171ab04441d21a53d8976b95d9f5",
+  "zip_sha256": "d3099cdd5eb15c96ca5c70931ee8dd51c30f6a6df480586d51cbae3dcee42e8c",
+  "product_commit": "c05f48fa",
+  "mac_reference_commit": "780b6e6",
+  "mac_behavior_commit": null,
+  "scope": "Unmodified unpacked Windows EXE and its screenshot CLI with Windows fonts, a private profile per capture and process-specific Qt scale. Native Windows Qt on an unswitched private desktop. No foreground input or system DPI change.",
+  "mac_reference": {
+    "01-hauptfenster-hell-build542.png": "8a389aa71d06bdf3fd17fccff752f1a4d29a9352c72d47c35bdeff28ac8f9636",
+    "02-suche-im-hellen-fenster.png": "e21f3083709f577721b2df2b03f37415372e6d2a2ce619d1df07858da51b3e12",
+    "03-suche-im-dunklen-fenster.png": "5b8be87ed2e237c26f1067568dd2b7402aa3f5c426098e8ca90e9519a37c0f02",
+    "04-suche-dunkel-detail.png": "9168310aa04b0e74a39599ee5e1692fae2eb02c50f5d74cc7cff674922006032",
+    "05-icloud-verbindungsdialog-build656.png": "39480ad696cf89a083aa39caa8343d2c6cb61707ae4e386f8e4f91d2b2cb201b"
+  },
+  "windows_captures": {
+    "main-en-light-1": {
+      "width": 1440,
+      "height": 880,
+      "file": "main-en-light-1.png",
+      "language": "en",
+      "theme": "light",
+      "process_qt_scale": "1",
+      "compact_window_requested": false,
+      "sha256": "b0ea45fed0c7eff1739545d7d0a2d7b22e4e613b7cfdbff6b1e62d3ccdd1cb1b",
+      "elapsed_seconds": 9.906
+    },
+    "main-de-light-1.5-compact": {
+      "width": 1185,
+      "height": 780,
+      "file": "main-de-light-1.5-compact.png",
+      "language": "de",
+      "theme": "light",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "7fa989b82f08189354441aa208755b696bfd8b065cac684fa0c93f974f187f68",
+      "elapsed_seconds": 3.782
+    },
+    "main-de-dark-1.5": {
+      "width": 2160,
+      "height": 1320,
+      "file": "main-de-dark-1.5.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": false,
+      "sha256": "3ad8e43f520a2d412f13adc7071831385c3a52b291850a4d7f8d188c6c485a00",
+      "elapsed_seconds": 3.859
+    },
+    "main-en-dark-1-compact": {
+      "width": 790,
+      "height": 520,
+      "file": "main-en-dark-1-compact.png",
+      "language": "en",
+      "theme": "dark",
+      "process_qt_scale": "1",
+      "compact_window_requested": true,
+      "sha256": "d520ee9677724aa35da55062e6748b299a5a6dadb1a3d4671698ae9135b9b98a",
+      "elapsed_seconds": 3.609
+    },
+    "search-en-light-1": {
+      "width": 940,
+      "height": 600,
+      "file": "search-en-light-1.png",
+      "language": "en",
+      "theme": "light",
+      "process_qt_scale": "1",
+      "compact_window_requested": false,
+      "sha256": "ae12d78be3e5d75cc39a69d14f83a3979d88a6067fdb91e86c7dbefa88d91fab",
+      "elapsed_seconds": 3.563
+    },
+    "search-de-dark-1.5-compact": {
+      "width": 1410,
+      "height": 900,
+      "file": "search-de-dark-1.5-compact.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "574f4d273ff972daa0f41570fd505559ce611fbd562b9f8d1e7558c0e6958947",
+      "elapsed_seconds": 3.687
+    },
+    "search-results-de-dark-1.5": {
+      "width": 1410,
+      "height": 900,
+      "file": "search-results-de-dark-1.5.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": false,
+      "sha256": "6cf10a2cea5b1dc6763f403ff180383415ce83e130a769a87e15ed78ff4abe7a",
+      "elapsed_seconds": 4.344
+    },
+    "search-results-en-light-1-compact": {
+      "width": 940,
+      "height": 600,
+      "file": "search-results-en-light-1-compact.png",
+      "language": "en",
+      "theme": "light",
+      "process_qt_scale": "1",
+      "compact_window_requested": true,
+      "sha256": "595b4d06ae2253b339b142193ef78b719f30473a0536114f509265c493662e20",
+      "elapsed_seconds": 3.641
+    },
+    "icloud-de-light-1": {
+      "width": 760,
+      "height": 400,
+      "file": "icloud-de-light-1.png",
+      "language": "de",
+      "theme": "light",
+      "process_qt_scale": "1",
+      "compact_window_requested": false,
+      "sha256": "fe144815ad647843b4761ee8d94ebcefaefde6685f225eefd75cbb6297355b7d",
+      "elapsed_seconds": 3.625
+    },
+    "connections-en-light-1.5-compact": {
+      "width": 1170,
+      "height": 720,
+      "file": "connections-en-light-1.5-compact.png",
+      "language": "en",
+      "theme": "light",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "15c1a2b4b28ba9905cf0e674548c692969df208d8beaf9d6432a9762efe64fca",
+      "elapsed_seconds": 4.125
+    },
+    "locations-en-light-1.5-compact": {
+      "width": 1080,
+      "height": 630,
+      "file": "locations-en-light-1.5-compact.png",
+      "language": "en",
+      "theme": "light",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "9236baec47ab9307311c77231f711506c1a0cdadc127720bea986d540f2a7547",
+      "elapsed_seconds": 3.703
+    },
+    "transfers-de-dark-1.5-compact": {
+      "width": 1185,
+      "height": 780,
+      "file": "transfers-de-dark-1.5-compact.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "cfe3644654dda74ad0e51af7699b07a4ecfa92eedb04251f3d1dd7f636e330aa",
+      "elapsed_seconds": 3.703
+    },
+    "history-en-light-1": {
+      "width": 1440,
+      "height": 880,
+      "file": "history-en-light-1.png",
+      "language": "en",
+      "theme": "light",
+      "process_qt_scale": "1",
+      "compact_window_requested": false,
+      "sha256": "b152ae42710895935534fe969cc94f520864a7040fc542accf601d6290558f93",
+      "elapsed_seconds": 3.828
+    },
+    "help-en-dark-1.5": {
+      "width": 1080,
+      "height": 840,
+      "file": "help-en-dark-1.5.png",
+      "language": "en",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": false,
+      "sha256": "2bab20fd9392c1a63617ab0bfd4cc63cf25f946e4d54c1bea91526e5900570f5",
+      "elapsed_seconds": 3.704
+    },
+    "history-de-dark-1.5-compact": {
+      "width": 1185,
+      "height": 780,
+      "file": "history-de-dark-1.5-compact.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "d61c3b20aa9185b1c4997b3d443e96c096e72fadcffc177874ba126b32d1c1ef",
+      "elapsed_seconds": 3.734
+    },
+    "connections-de-dark-1.5-compact": {
+      "width": 1170,
+      "height": 720,
+      "file": "connections-de-dark-1.5-compact.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "112f1ef638d25b66ab288d8886e48558520044e521af7cc43a6fc374496f830b",
+      "elapsed_seconds": 4.078
+    },
+    "main-en-dark-2-compact": {
+      "width": 1580,
+      "height": 1040,
+      "file": "main-en-dark-2-compact.png",
+      "language": "en",
+      "theme": "dark",
+      "process_qt_scale": "2",
+      "compact_window_requested": true,
+      "sha256": "bd1b9a08aad36b36148021101a018094a1929e1982feb6a797923ca4f12d4b4c",
+      "elapsed_seconds": 3.812
+    },
+    "help-de-light-1": {
+      "width": 720,
+      "height": 560,
+      "file": "help-de-light-1.png",
+      "language": "de",
+      "theme": "light",
+      "process_qt_scale": "1",
+      "compact_window_requested": false,
+      "sha256": "332d2944e4131de13c35713c49f6eec04134dbc76f99b0060b7c5292c2c01c47",
+      "elapsed_seconds": 3.5
+    }
+  },
+  "fixture_sha256": {
+    "comparison/Left/Alpha.txt": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+    "comparison/Left/Second.txt": "7ad36216eb9d9a04b7841cfc5b6d7ea7031fa4583c17a20d10deac593a2323c6",
+    "comparison/Right/Reference.txt": "53bf884b6d496192d30392ad9ed610d80580b686103f81ba6c3768041f16f572"
+  },
+  "all_capture_processes_closed": true,
+  "screenshots_local_directory": "build/qa-v98-smb-cache-expiry/native-comparison-4e27086216/captures/windows",
+  "manifest_sha256": "bb7ada02c370998e96b12cf913e33fbf0b5b442f203fd910680cd19fdfe3c751",
+  "mac_build_718_reference_available": false,
+  "native_frame_verification": {
+    "junit": "build/qa-v98-smb-cache-expiry/native-frames/3d9fcd7e2a/dialog-work-area.xml",
+    "sha256": "26b434bd8c9a190f493fa5310dee73f5f80f8c39f2b071904e99a9fd7d4a724f",
+    "duration_seconds": 37.229,
+    "tests": 16,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 16
+  }
+}

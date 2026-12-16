@@ -1,0 +1,74 @@
+{
+  "commit": "c05f48fa",
+  "source_commit": "c05f48fa",
+  "source_archive_sha256": "3b53b026e1d91b0b9258de8b7542c79ae066fd272aa2d67b790ce11e4cfc9879",
+  "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+  "previous_rclone_sha256": "033eee51c9ad47c2de2624b6674d355274bcd6cf0027a5f85db4437ba24ae81c",
+  "ffmpeg_sha256": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3",
+  "offscreen_full_run": {
+    "junit": "build/qa-v98-smb-cache-expiry/windows-full-20261216-014909/windows-full.xml",
+    "sha256": "5731685939beb368b0353fda9d1e1ee9fb875b1f0b22626b3abe93ea16de5e31",
+    "duration_seconds": 1507.496,
+    "tests": 1373,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 23,
+    "passed": 1350
+  },
+  "native_frame_followup": {
+    "junit": "build/qa-v98-smb-cache-expiry/native-frames/3d9fcd7e2a/dialog-work-area.xml",
+    "sha256": "26b434bd8c9a190f493fa5310dee73f5f80f8c39f2b071904e99a9fd7d4a724f",
+    "duration_seconds": 37.229,
+    "tests": 16,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 16
+  },
+  "combined_distinct_cases": {
+    "tests": 1373,
+    "passed": 1366,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 7
+  },
+  "native_reruns": [
+    "test_windows_main_window_refits_when_work_area_shrinks[1-resolution0]",
+    "test_windows_main_window_refits_when_work_area_shrinks[1-resolution1]",
+    "test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution0]",
+    "test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution1]",
+    "test_windows_main_window_refits_when_work_area_shrinks[2-resolution0]",
+    "test_windows_main_window_refits_when_work_area_shrinks[2-resolution1]",
+    "test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-1.5]",
+    "test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-2]",
+    "test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-1.5]",
+    "test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-2]",
+    "test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-1.5]",
+    "test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-2]",
+    "test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-1.5]",
+    "test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-2]",
+    "test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-1.5]",
+    "test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-2]"
+  ],
+  "remaining_skip_reasons": {
+    "Linux GVFS mountinfo fixture": 1,
+    "Windows Developer Mode or symlink privilege required": 5,
+    "Linux Secret Service subprocess; Windows uses Credential Manager": 1
+  },
+  "package_archive": {
+    "zip_sha256": "d3099cdd5eb15c96ca5c70931ee8dd51c30f6a6df480586d51cbae3dcee42e8c",
+    "zip_bytes": 130173425,
+    "zip_members_verified": 749
+  },
+  "unpacked": {
+    "entries": 749,
+    "manifest_sha256": "ff327e0fe5fbd65d827cbe83088bf799818d0ff7d33aff7b515b48180ce53957",
+    "app_exe_sha256": "c3aa215f07e01553994b34a04116c18b1d52171ab04441d21a53d8976b95d9f5",
+    "previous_manifest_sha256": "d1af9e809d7cddc4a189581358fa62bb8cb06a8207b180346552cd932ae6cfd9",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.operations"
+    ]
+  },
+  "scope": "Automated Windows source regression. The native frame cases are the same skipped test IDs, rerun with the Windows Qt platform. Practical acceptance and package evidence retain their separate scope."
+}
