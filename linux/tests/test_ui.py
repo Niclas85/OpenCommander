@@ -11528,6 +11528,54 @@ def test_paused_transfer_source_is_protected_from_removal(window, app):
     window.transfers.clear_completed()
 
 
+@pytest.mark.parametrize('edited_in_another_app', [False, True])
+def test_filesystem_rename_waits_for_paused_copy_and_keeps_source_identity(window, app, monkeypatch,
+                                                                        edited_in_another_app):
+    from PySide6.QtWidgets import QInputDialog
+
+    left, right = window.panes
+    original = left.directory / 'Grüße.txt'
+    initial = original.read_bytes()
+    unrelated = left.directory / 'Unrelated.txt'
+    unrelated.write_text('Unrelated synthetic data')
+    names = {original.name: 'Überarbeitet [1].txt', unrelated.name: 'Unrelated renamed.txt'}
+    monkeypatch.setattr(QInputDialog, 'getText', lambda *_, text: (names[text], True))
+    left.refresh()
+    wait(app, lambda: left.proxy.rowCount() == 2)
+    window.activate(left)
+    job = window.engine.transfers.create([original], right.directory, 'keep')
+    card = window.transfers.add(job)
+    card.state = 'paused'
+
+    def rename(path):
+        index = next(left.proxy.index(row, 0) for row in range(left.proxy.rowCount())
+                     if left.entry_at(left.proxy.index(row, 0)).path == path)
+        left.table.selectionModel().select(index, QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
+        window.actions['rename'].trigger()
+
+    rename(original)
+    wait(app, lambda: len(window.operation_queue) == 1)
+    assert original.read_bytes() == initial
+    assert not (left.directory / names[original.name]).exists()
+    rename(unrelated)
+    independent = left.directory / names[unrelated.name]
+    wait(app, lambda: independent.is_file() and not window.busy)
+    assert independent.read_text() == 'Unrelated synthetic data'
+    assert len(window.operation_queue) == 1 and card.state == 'paused'
+
+    if edited_in_another_app:
+        original.write_bytes(b'New synthetic revision')
+    window.transfers.cancel_one(job['id'])
+    wait(app, lambda: not window.operation_queue and not window.busy)
+    destination = left.directory / names[original.name]
+    if edited_in_another_app:
+        assert original.read_bytes() == b'New synthetic revision' and not destination.exists()
+        assert 'Source changed' in window.status.text()
+    else:
+        assert not original.exists() and destination.read_bytes() == initial
+    assert not list(right.directory.iterdir())
+
+
 def test_large_history_creates_only_visible_cards_and_releases_old_cards(window, app):
     original = window.engine.history[:]
     window.engine.history[:] = [dict(id=f'fixture-{i}', label='copy', time=1700000000+i,

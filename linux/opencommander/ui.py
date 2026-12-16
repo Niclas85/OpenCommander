@@ -2399,6 +2399,9 @@ class MainWindow(QMainWindow):
         profile = cloud_tools.profile_for(self, entry.path)
         profile = dict(profile) if profile else None
         backend = cloud_rename.backend_for(profile['kind'], entry=entry) if profile else None
+        if not backend and not desktop_export_indices(self, [entry]):
+            self.rename_filesystem_entry(entry)
+            return
         extension = ''
         if backend and entry.cloud_stamp:
             from .dropbox_exports import FORMATS, is_export
@@ -2410,20 +2413,65 @@ class MainWindow(QMainWindow):
             name += extension
         if not accepted or name == entry.name:
             return
-        if backend or desktop_export_indices(self, [entry]):
+        try:
+            if '/' in cloud_trash.relative_path(name):
+                raise SafetyError(cloud_trash.CHANGED)
+        except SafetyError:
+            self.status.setText('Ungültiger Dateiname. / Invalid filename.')
+            return
+        target = entry.path.with_name(name)
+        if backend:
+            self.rename_cloud_entry(entry, target, profile, backend)
+        else:
+            self.relocate_google_entries([entry], [target], 'rename')
+
+    def rename_filesystem_entry(self, entry):
+        from .path_probe import file_stamp
+        from .platform_support import native_path, validate_component
+        from .transfer_store import mount_identity, same_volume
+
+        pane = self.active
+        location = pane.location()
+        source = entry.path
+        listed = entry.file_stamp or entry.folder_stamp
+        changed = 'Quelle wurde geändert. Eintrag erneut auswählen. / Source changed. Select the entry again.'
+
+        def observe():
+            mount = mount_identity(source.parent)
+            stamp = file_stamp(native_path(source).lstat())
+            if listed and tuple(stamp) != tuple(listed):
+                raise SafetyError(changed)
+            return mount, stamp
+
+        def ready(proof):
+            if self.active is not pane or pane.location() != location or pane.selected() != [entry]:
+                return
+            name, accepted = QInputDialog.getText(self, self.tr_key('rename'), self.tr_key('name_prompt'), text=entry.name)
+            if not accepted or name == entry.name:
+                return
             try:
-                if '/' in cloud_trash.relative_path(name):
-                    raise SafetyError(cloud_trash.CHANGED)
-            except SafetyError:
+                if not name or name in ('.', '..') or '/' in name or '\0' in name:
+                    raise ValueError
+                validate_component(name)
+                target = source.with_name(name)
+            except (ValueError, SafetyError):
                 self.status.setText('Ungültiger Dateiname. / Invalid filename.')
                 return
-            target = entry.path.with_name(name)
-            if backend:
-                self.rename_cloud_entry(entry, target, profile, backend)
-            else:
-                self.relocate_google_entries([entry], [target], 'rename')
-        else:
-            self.run_operation(lambda: self.engine.rename(entry.path, name))
+            engine = self.engine.fork()
+
+            def action():
+                mount, stamp = proof
+                if (not same_volume(mount, mount_identity(source.parent)) or
+                        file_stamp(native_path(source).lstat()) != stamp):
+                    raise SafetyError(changed)
+                return engine.rename(source, name)
+
+            action.reserved = self.rename_reservations([source, target])
+            action.engine = engine
+            action.label = self.tr_key('rename') + ' · ' + entry.name
+            self.run_operation(action)
+
+        self.run_readonly(observe, ready)
 
     def rename_webdav_file(self, entry, profile):
         from . import cloud_trash, webdav_rename
