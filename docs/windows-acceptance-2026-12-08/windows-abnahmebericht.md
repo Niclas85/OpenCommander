@@ -6,7 +6,7 @@
 
 ## Praktischer Abnahmestand
 
-Von **158 Windows-Fällen** sind **131 bestanden und 27 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **216 bestanden oder gleichwertig nachgeprüft, 63 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
+Von **158 Windows-Fällen** sind **131 bestanden und 27 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **217 bestanden oder gleichwertig nachgeprüft, 62 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
 
 | Teilbelegte Windows-Fälle | Für den Abschluss erforderlich |
 | --- | --- |
@@ -2621,3 +2621,7 @@ REG-THUMB-02 und REG-THUMB-06 sind bestanden. Während der Testadapter beide Rem
 ### v112-Gesamtlauf und v113-Korrektur an der Adresszeile
 
 Die beiden lückenlosen Quelltestläufe auf v112 ergaben zusammen 1’377 bestandene, 24 übersprungene und einen fehlgeschlagenen Fall. Von 36 bestandenen nativen Paketprüfungen deckten 17 zuvor übersprungene Quelltests ab. Der frühere Stillstand beim Audio-Vorschautest trat nicht erneut auf. Bei geringer Breite kürzte v112 auch den Zielordner. v113 hält den Zielnamen vollständig sichtbar, soweit er zusammen mit dem Pfadanfang in das Feld passt. [v112-Gesamtlauf](../evidence/windows-goal-local/windows-v112-full-regression-b3180637.json) · [Paket- und Nachtestprotokoll](../evidence/windows-goal-local/windows-v113-narrow-pane-destination-c7683ec5.json)
+
+### Windows v113 · Verspätete pCloud-Antwort nach Vorschauende
+
+REG-PREVIEW-02 ist bestanden. Im nativen Windows-v113-Nachtest hielt der Adapter die echte verschlüsselte pCloud-Antwort in zwei getrennten Vorgängen jeweils nach 1 MiB zurück. Zeitlimit und manueller Abbruch wurden angezeigt, während die alte Anfrage noch lief und ihr temporärer Ordner existierte. Eine zweite Vorschau erschien vor der Freigabe und blieb danach sichtbar. Der alte Ordner wurde nach Abschluss entfernt. Zwei unabhängige Anbieterabrufe sowie beide lokalen Kontrollen bestätigten die ursprünglichen SHA-256-Werte. Die früheren Nachtests decken die verspätete Bereinigung bei einer Grössenüberschreitung und die weiterhin belegten Miniaturplätze ab. Die beiden Testdateien und der leere Testordner wurden beim Anbieter entfernt. Das App-Fenster wurde geschlossen. [Prüfprotokoll mit vier Bildprüfsummen](../evidence/windows-goal-local/reg-preview-02-v113-live-pcloud-timeout-and-cancel-c7683ec5.json)

@@ -1,0 +1,67 @@
+{
+  "case": "REG-PREVIEW-02",
+  "provider": "pcloud",
+  "product_commit": "c7683ec5",
+  "exe_sha256": "0947ec16145c0dbfed936987abb6cec025546b02aa6a042fe9c6bcac54e639d5",
+  "frozen_modules": [
+    "opencommander.filesystem",
+    "opencommander.media",
+    "opencommander.online_ui",
+    "opencommander.ui",
+    "opencommander.windows_mounts"
+  ],
+  "variants": {
+    "timeout": {
+      "actual_tls_hold_confirmed": true,
+      "first_bytes": 1048576,
+      "notice": "Online-Medium: Zeitüberschreitung / Online media timed out",
+      "notice_after_first_bytes_seconds": 30.015,
+      "worker_observed_cancel": true,
+      "worker_returned_before_transport_release": false,
+      "old_temp_existed_until_release": true,
+      "old_temp_removed": true,
+      "subsequent_preview_unchanged": true,
+      "file_hashes_verified": true,
+      "screenshot_sha256": {
+        "timeout-notice.png": "5d7bd720d48b7a10a5d5d6d674cdd0287d2d85439afabd542e24f5b9bc5edc63",
+        "timeout-current.png": "cd19e52acec48f9aa4c64b4806ec4eaec6b3b3dede5976b9070e6bc01906d4f1"
+      }
+    },
+    "cancel": {
+      "actual_tls_hold_confirmed": true,
+      "first_bytes": 1048576,
+      "notice": "Download cancelled.",
+      "notice_after_first_bytes_seconds": 0.188,
+      "worker_observed_cancel": true,
+      "worker_returned_before_transport_release": false,
+      "old_temp_existed_until_release": true,
+      "old_temp_removed": true,
+      "subsequent_preview_unchanged": true,
+      "file_hashes_verified": true,
+      "screenshot_sha256": {
+        "cancel-notice.png": "c5ba0ba4c0d8f3acc3788bd7baada3319775cbfd178566504c6aa818e56e5b63",
+        "cancel-current.png": "cd19e52acec48f9aa4c64b4806ec4eaec6b3b3dede5976b9070e6bc01906d4f1"
+      }
+    }
+  },
+  "test_objects_removed": true,
+  "original_qa_configuration_unchanged": true,
+  "test_window_closed": true,
+  "source_hashes": {
+    "pcloud": {
+      "timeout-fixture.wav": "08a591dfec3ee81e346532db9d96e6eea35befbc95443d294c006a8d6e3b6559",
+      "cancel-fixture.wav": "f06b7c26e5bcfb60e1859a79ad08b47b6bbd3f3837f61d11c5ed4fc61606350f"
+    },
+    "next_image": "768a4992dbb8e7de7fe51534e2c4c9c9fad8f52d1b63550ed142ee3cdf0084fa",
+    "separate_control": "e5b587628aa0a54d3d17ec983d34f939a59df4947e0c2d55bc5696e8d099035c"
+  },
+  "package": "Windows v113 x64 / 0.3.25rc13",
+  "archive_sha256": "996ad476328bb743ac7ed9ef526cb106b395d151d6e04ac9a5865c7c0537e367",
+  "scope": "Live authenticated pCloud folder mounted through WinFsp. The isolated TLS pass-through withheld encrypted replies without decrypting them. The Windows Qt viewer used modules loaded directly from the package.",
+  "local_screenshot_directory": "build/qa-v113-path-destination/live-preview-8d12aba98b",
+  "predecessor_evidence": [
+    "reg-preview-02-held-reads-and-size-68911a9.json",
+    "reg-preview-02-windows-limit-before-cleanup-9a4b1c6.json"
+  ],
+  "earlier_retry_fixtures_removed": true
+}
