@@ -1,0 +1,115 @@
+{
+  "case": "DEVICE-03",
+  "status": "partial",
+  "product_commit": "13407cc2",
+  "build": "Windows v125 x64 / 0.3.25rc13",
+  "archive_sha256": "e9c8eeeb2fc93fa54f0eaff3dbcb072e155d5b36f18e80060b2683529399def0",
+  "baseline_disconnect": {
+    "case": "DEVICE-03",
+    "build": "Windows v124 x64",
+    "product_commit": "0c4c1d79",
+    "exe_sha256": "150dedfe4ad1df0d1f5b1f126c9be2a8e5b8ffc33f7cc2ef9ceeddb3a076cf9e",
+    "source_sha256": "7d2b4eabdcbd2bdb0ee11cd00541a65b05268aaa25eae53bbd9b4dcd9db23b98",
+    "control_sha256": "c625ec26912dc0b014bd933f7b0fc4b82aeb6f2a2e08165e96108bc676b4bdbb",
+    "variant": "NTFS-backed WinFsp test mount",
+    "physical_device_used": false,
+    "job_id": "b5e58f1d46d1411bb82ded0e44e1a46a",
+    "target_bytes_before_disconnect": 3076096,
+    "status": "interruption verified",
+    "saved_status": "blocked",
+    "saved_error": "[Errno 9] Bad file descriptor",
+    "no_visible_final_name": true,
+    "no_success_receipt": true,
+    "unmounted_path_empty": true,
+    "screenshot": {
+      "name": "interrupted-transfer.png",
+      "sha256": "4680e8d4b199940b1b6d9159deff51c3bcc3fa89dca68b7901042efd055120cc",
+      "width": 1270,
+      "height": 880,
+      "local_path": "build/qa-v124-onedrive-trash-uncertain/b4e353be22/interrupted-transfer.png"
+    },
+    "test_volume_detached": true,
+    "app_closed": true
+  },
+  "candidate_prior_recovery_attempt": {
+    "case": "DEVICE-03",
+    "build": "Windows v125 x64",
+    "exe_sha256": "36dec9641261abd763cc4db6fd42721e91d725a0791037078e5772201cd3b41c",
+    "manifest_sha256": "72338a9302bb0b6e4c39dfbfd67afb0576cee7d32453338ac212ca5ceaca20f5",
+    "cross_build": "Resume original stored v124 test job in v125",
+    "baseline_job_id": "b5e58f1d46d1411bb82ded0e44e1a46a",
+    "source_sha256": "7d2b4eabdcbd2bdb0ee11cd00541a65b05268aaa25eae53bbd9b4dcd9db23b98",
+    "control_sha256": "c625ec26912dc0b014bd933f7b0fc4b82aeb6f2a2e08165e96108bc676b4bdbb",
+    "blocked_staged_file_sha256": "7d2b4eabdcbd2bdb0ee11cd00541a65b05268aaa25eae53bbd9b4dcd9db23b98",
+    "test_volume_detached": true,
+    "app_closed": true
+  },
+  "candidate_resumed": {
+    "case": "DEVICE-03",
+    "build": "Windows v125 x64",
+    "exe_sha256": "36dec9641261abd763cc4db6fd42721e91d725a0791037078e5772201cd3b41c",
+    "manifest_sha256": "72338a9302bb0b6e4c39dfbfd67afb0576cee7d32453338ac212ca5ceaca20f5",
+    "cross_build": "Resume original stored v124 test job in v125",
+    "baseline_job_id": "b5e58f1d46d1411bb82ded0e44e1a46a",
+    "source_sha256": "7d2b4eabdcbd2bdb0ee11cd00541a65b05268aaa25eae53bbd9b4dcd9db23b98",
+    "control_sha256": "c625ec26912dc0b014bd933f7b0fc4b82aeb6f2a2e08165e96108bc676b4bdbb",
+    "checkpoint_before_resume": "published",
+    "recovered_checkpoint_sha256": "7d2b4eabdcbd2bdb0ee11cd00541a65b05268aaa25eae53bbd9b4dcd9db23b98",
+    "completion_receipt": "3ab20aa684cb49d3b3b89d875d7d4b4d",
+    "destination_sha256": "7d2b4eabdcbd2bdb0ee11cd00541a65b05268aaa25eae53bbd9b4dcd9db23b98",
+    "same_job_resumed": true,
+    "status": "passed",
+    "undo_after_restart": true,
+    "test_volume_detached": true,
+    "app_closed": true
+  },
+  "candidate_fresh_disconnect": {
+    "case": "DEVICE-03",
+    "build": "Windows v125 x64",
+    "product_commit": "candidate",
+    "exe_sha256": "36dec9641261abd763cc4db6fd42721e91d725a0791037078e5772201cd3b41c",
+    "source_sha256": "7d2b4eabdcbd2bdb0ee11cd00541a65b05268aaa25eae53bbd9b4dcd9db23b98",
+    "control_sha256": "c625ec26912dc0b014bd933f7b0fc4b82aeb6f2a2e08165e96108bc676b4bdbb",
+    "variant": "NTFS-backed WinFsp test mount",
+    "physical_device_used": false,
+    "job_id": "7d8e6b3cf2c54c399fcdb6a2e76e6f98",
+    "target_bytes_before_disconnect": 4255744,
+    "test_volume_detached": true,
+    "app_closed": true
+  },
+  "candidate_fresh_disconnect_terminal_observation": "No paused or blocked job became visible within 60 seconds; the app was then closed normally and the owned mount detached.",
+  "deterministic_regression": {
+    "name": "test_staged_rclone_upload_waits_when_final_size_precedes_full_readback",
+    "baseline": "0c4c1d79 rejected the short read as checksum mismatch",
+    "candidate": "13407cc2 waited and verified the complete digest; real complete mismatches still fail"
+  },
+  "windows_suite": {
+    "tests": 222,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "linux_suite": {
+    "tests": 131,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 57
+  },
+  "combined_windows_suite": {
+    "tests": 353,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "combined_windows_failures": "Both cases stopped during os.symlink setup with WinError 1314.",
+  "portable_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "72338a9302bb0b6e4c39dfbfd67afb0576cee7d32453338ac212ca5ceaca20f5"
+  }
+}
