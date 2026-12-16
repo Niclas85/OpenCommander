@@ -1,0 +1,121 @@
+{
+  "case": "REG-XP-156",
+  "status": "passed for the two 421 scenarios required in cross-platform-regressions.md",
+  "product_commit": "0c4c1d79",
+  "package_zip_sha256": "6cd5783519f7bca6d36d0917aa925e75e93bf010ae45fed25c4ea8e7c2f1ba0c",
+  "backend": "read-only WinFsp test mount and a controlled local rclone response fixture; unchanged portable app executable",
+  "apple_network_requests": false,
+  "prior_in_process_refresh_test": "windows-native-icloud-repair-421-419a01c.json",
+  "variants": {
+    "global421": {
+      "case": "REG-XP-156",
+      "mode": "global421",
+      "build": "Windows v124 x64",
+      "product_commit": "0c4c1d79",
+      "exe_sha256": "150dedfe4ad1df0d1f5b1f126c9be2a8e5b8ffc33f7cc2ef9ceeddb3a076cf9e",
+      "manifest_sha256": "9418383190add1c322365aaba8467186d30fa0e91a0520968024c2920dbb39d3",
+      "provider_access": false,
+      "healthy_both_panes": true,
+      "reopened_saved_profile": true,
+      "error_messages": [
+        "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification."
+      ],
+      "actions": [
+        "Verbindung reparieren …",
+        "Verbindung reparieren …"
+      ],
+      "both_panes_cleared": true,
+      "screenshot": {
+        "name": "icloud-421.png",
+        "sha256": "16882be858c71f6a0e7f11fd332e7b5d96d60998774945013523b3dbb1248d77",
+        "width": 1320,
+        "height": 900,
+        "local_path": "build/qa-v124-onedrive-trash-uncertain/319a0e1507/icloud-421.png"
+      },
+      "repair_dialog_opened": true,
+      "cancel_preserves_expired_state": true,
+      "status": "passed",
+      "response_counts": {
+        "global421": 4,
+        "ok": 2
+      },
+      "test_fixture_unchanged": true,
+      "saved_configuration_unchanged": true,
+      "test_window_closed": true,
+      "app_exit": 0,
+      "test_mount_closed": true
+    },
+    "ordinary421": {
+      "case": "REG-XP-156",
+      "mode": "ordinary421",
+      "build": "Windows v124 x64",
+      "product_commit": "0c4c1d79",
+      "exe_sha256": "150dedfe4ad1df0d1f5b1f126c9be2a8e5b8ffc33f7cc2ef9ceeddb3a076cf9e",
+      "manifest_sha256": "9418383190add1c322365aaba8467186d30fa0e91a0520968024c2920dbb39d3",
+      "provider_access": false,
+      "healthy_both_panes": true,
+      "reopened_saved_profile": true,
+      "error_messages": [
+        "Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable"
+      ],
+      "actions": [
+        "Erneut laden / Retry",
+        "Erneut laden / Retry"
+      ],
+      "both_panes_cleared": true,
+      "screenshot": {
+        "name": "icloud-421.png",
+        "sha256": "9d5329da8fca17498292accfaca6a7ceb065a59da41810839938d8aab342defc",
+        "width": 1320,
+        "height": 900,
+        "local_path": "build/qa-v124-onedrive-trash-uncertain/d3f885f43d/icloud-421.png"
+      },
+      "status": "passed",
+      "response_counts": {
+        "ordinary421": 4,
+        "ok": 1
+      },
+      "test_fixture_unchanged": true,
+      "saved_configuration_unchanged": true,
+      "test_window_closed": true,
+      "app_exit": 0,
+      "test_mount_closed": true
+    },
+    "other421": {
+      "case": "REG-XP-156",
+      "mode": "other421",
+      "build": "Windows v124 x64",
+      "product_commit": "0c4c1d79",
+      "exe_sha256": "150dedfe4ad1df0d1f5b1f126c9be2a8e5b8ffc33f7cc2ef9ceeddb3a076cf9e",
+      "manifest_sha256": "9418383190add1c322365aaba8467186d30fa0e91a0520968024c2920dbb39d3",
+      "provider_access": false,
+      "healthy_both_panes": true,
+      "reopened_saved_profile": true,
+      "error_messages": [
+        "Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable"
+      ],
+      "actions": [
+        "Erneut laden / Retry",
+        "Erneut laden / Retry"
+      ],
+      "both_panes_cleared": true,
+      "screenshot": {
+        "name": "icloud-421.png",
+        "sha256": "9d5329da8fca17498292accfaca6a7ceb065a59da41810839938d8aab342defc",
+        "width": 1320,
+        "height": 900,
+        "local_path": "build/qa-v124-onedrive-trash-uncertain/98149c15c7/icloud-421.png"
+      },
+      "status": "passed",
+      "response_counts": {
+        "ok": 1,
+        "other421": 4
+      },
+      "test_fixture_unchanged": true,
+      "saved_configuration_unchanged": true,
+      "test_window_closed": true,
+      "app_exit": 0,
+      "test_mount_closed": true
+    }
+  }
+}

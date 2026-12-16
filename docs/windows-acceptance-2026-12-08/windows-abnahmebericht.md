@@ -6,7 +6,7 @@
 
 ## Praktischer Abnahmestand
 
-Von **158 Windows-Fällen** sind **131 bestanden und 27 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **222 bestanden oder gleichwertig nachgeprüft, 57 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
+Von **158 Windows-Fällen** sind **131 bestanden und 27 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **223 bestanden oder gleichwertig nachgeprüft, 56 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
 
 | Teilbelegte Windows-Fälle | Für den Abschluss erforderlich |
 | --- | --- |
@@ -2761,3 +2761,9 @@ Die entpackte Windows-App aus `0c4c1d79` zeigte WD Elements (D:) zwischen den be
 Die unveränderte EXE aus `0c4c1d79` berechnete mit dem laut Register vorgesehenen kontrollierten OneDrive-Adapter zweimal 5 Byte, eine Datei, null Ordner und genau einen Zugriffsfehler für den gelöschten Eintrag. Die Varianten verwendeten je eine fremde Datei- oder Ordnerverknüpfung. Das Protokoll zeigte vor dem Klick keinen rekursiven Abruf und danach genau einen Abruf des eigenen Ordners. Für die Verknüpfung und den gelöschten Eintrag gab es keine Einzelabfrage.
 
 Die ergänzende Gegenprobe mit unverändertem rclone aus dem Windows-Paket und lokalem Graph-Testdienst ergab dieselbe Dateigrösse und null Zugriffsfehler. Der Transport gibt den gelöschten Eintrag vor der Grössenberechnung nicht an die App weiter. Alle Testfenster und Mounts schlossen. Die Konfigurationsdatei und die lokale Kontroll-Datei behielten ihre SHA-256-Werte. Der Sollfall aus dem Regressionsregister ist bestanden. [Prüfprotokoll und Aufnahmen](../evidence/windows-goal-local/reg-xp-091-windows-v124-controlled-onedrive-size-0c4c1d79.json)
+
+### Windows v124 · REG-XP-156 bestanden
+
+Die entpackte EXE aus `0c4c1d79` zeigte in beiden Dateibereichen zunächst die Datei aus dem eigenen Prüfprofil. Nach dem regulären App-Neustart lieferte der kontrollierte iCloud-Adapter HTTP 421 mit «Invalid global session». Beide Listen waren leer. Die App verlangte eine neue Anmeldung mit Gerätebestätigung und öffnete über «Verbindung reparieren» den zugehörigen Dialog. Abbrechen führte zur Sitzungsmeldung zurück. Die Gegenproben mit HTTP 421 ohne Apple-Sitzungsdiagnose und mit einem anderen strukturierten Grund zeigten jeweils «Erneut laden».
+
+Alle drei Läufe liessen Konfiguration und Kontrolldatei unverändert. Alle Testfenster und Mounts wurden geschlossen. Der ältere Windows-Paketnachweis belegt zusätzlich den Wechsel von der aktuellen Liste zur Fehlermeldung innerhalb desselben Prozesses. Der abgegrenzte HTTP-421-Regressionsfall ist bestanden. Für AUTH-06 stehen die separat geforderten Varianten am Apple-Testkonto weiter aus. [Prüfprotokoll und lokale Aufnahmen](../evidence/windows-goal-local/reg-xp-156-windows-v124-icloud-421-0c4c1d79.json)
