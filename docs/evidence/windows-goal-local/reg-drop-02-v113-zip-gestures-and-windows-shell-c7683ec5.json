@@ -1,0 +1,100 @@
+{
+  "case": "REG-DROP-02",
+  "status": "partial",
+  "product_commit": "c7683ec5",
+  "package_zip_sha256": "996ad476328bb743ac7ed9ef526cb106b395d151d6e04ac9a5865c7c0537e367",
+  "exe_sha256": "0947ec16145c0dbfed936987abb6cec025546b02aa6a042fe9c6bcac54e639d5",
+  "native_unpacked_exe_internal_drag": {
+    "separate_file_and_folder_gestures": true,
+    "contents_verified_sha256": {
+      "  Datei-日本語.txt": "5e99a2f7ef6f987f8656628a1679b1be859fb40e386c52beb8941bdbcd33b3e8",
+      "Ordner.mit.Punkt/Nested.txt": "ccf83cda6d331fa9b570010193ccef58e7c0240f7c34209bbd55fdc9ec99d91c"
+    },
+    "empty_nested_folder_preserved": true,
+    "original_archive_unchanged_sha256": "7d997291f85ad83e139d0ccb11885b6be9c801665970eff63a506f884a99d4cd"
+  },
+  "native_windows_shell_api": {
+    "variant": "v113",
+    "revision": "c7683ec5",
+    "exe_sha256": "0947ec16145c0dbfed936987abb6cec025546b02aa6a042fe9c6bcac54e639d5",
+    "sources_preserved": true,
+    "archive_sha256": "35a73db3b6484fa67c5d6fc44ca42bfe36bacfb85dc66a181d884106700226d7",
+    "notifications": [
+      {
+        "language": "de",
+        "status_during": "Der Explorer kann führende Leerzeichen entfernen. In OpenCommander entpacken, um sie zu behalten.",
+        "staged_names": [
+          "  QA 日本語.txt",
+          "folder.with.dot"
+        ],
+        "status_after": "Der Explorer kann führende Leerzeichen entfernen. In OpenCommander entpacken, um sie zu behalten."
+      },
+      {
+        "language": "en",
+        "status_during": "File Explorer can remove leading spaces. Extract in OpenCommander to keep them.",
+        "staged_names": [
+          "  QA 日本語.txt",
+          "folder.with.dot"
+        ],
+        "status_after": "File Explorer can remove leading spaces. Extract in OpenCommander to keep them."
+      }
+    ],
+    "windows_shell_copy": {
+      "de": {
+        "QA 日本語.txt": "0e4b0914f66965681f2249ec199710b97449137d66c2520ef6fdbf139bfafd3b",
+        "folder.with.dot/Nested.txt": "55a4cf735a131894562e09fd03be0250d468aa28acf29d6cec91f36d0cb5fcdc"
+      },
+      "en": {
+        "QA 日本語.txt": "0e4b0914f66965681f2249ec199710b97449137d66c2520ef6fdbf139bfafd3b",
+        "folder.with.dot/Nested.txt": "55a4cf735a131894562e09fd03be0250d468aa28acf29d6cec91f36d0cb5fcdc"
+      }
+    },
+    "in_app_extract": {
+      "  QA 日本語.txt": "0e4b0914f66965681f2249ec199710b97449137d66c2520ef6fdbf139bfafd3b",
+      "folder.with.dot/  Nested.txt": "55a4cf735a131894562e09fd03be0250d468aa28acf29d6cec91f36d0cb5fcdc"
+    },
+    "screenshots": {
+      "handoff-de.png": "727411102fb9a775a222785800e82db1c9890c3eb2545dba973e954395a67214",
+      "after-de.png": "727411102fb9a775a222785800e82db1c9890c3eb2545dba973e954395a67214",
+      "handoff-en.png": "2023d691e218e6b33094377c02dff2fc03e637c723207aa72fcf177168323b7c",
+      "after-en.png": "2023d691e218e6b33094377c02dff2fc03e637c723207aa72fcf177168323b7c"
+    },
+    "executed_frozen_modules": [
+      "opencommander.archives",
+      "opencommander.cloud_config",
+      "opencommander.cloud_listing",
+      "opencommander.controls",
+      "opencommander.desktop",
+      "opencommander.drag_visuals",
+      "opencommander.external_cloud",
+      "opencommander.file_drag",
+      "opencommander.filesystem",
+      "opencommander.formatting",
+      "opencommander.i18n",
+      "opencommander.location_preferences",
+      "opencommander.media",
+      "opencommander.online_ui",
+      "opencommander.operations",
+      "opencommander.places_ui",
+      "opencommander.platform_support",
+      "opencommander.provider_mounts",
+      "opencommander.rclone_runtime",
+      "opencommander.resumable_copy",
+      "opencommander.server_connections",
+      "opencommander.server_ui",
+      "opencommander.transfer_store",
+      "opencommander.transfers_ui",
+      "opencommander.ui",
+      "opencommander.windows_devices",
+      "opencommander.windows_mounts",
+      "opencommander.windows_native"
+    ],
+    "window_closed": true
+  },
+  "real_explorer_window": {
+    "target_fixture_empty_after_attempt": true,
+    "tool_error": "Drop coordinate outside source window bounds; input rejected before gesture.",
+    "actual_cross_window_gesture_observed": false
+  },
+  "test_windows_closed": true
+}
