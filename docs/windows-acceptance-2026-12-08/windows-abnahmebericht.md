@@ -2370,3 +2370,7 @@ Nach Freigabe der SMB-Antwort blieb der Auftrag mit 2 MiB pausiert. Die Oberflä
 ### Windows-Gesamtlauf für v95
 
 Der automatisierte Gesamtlauf aus `1eca2f0` erfasste 1’367 Tests. 1’343 bestanden, einer schlug fehl und 23 wurden übersprungen. Der korrigierte Test zum Aufklappen des Ordnerbaums beim Ziehen bestand. Der Übertragungstest mass einen GUI-Heartbeat-Abstand von 0,500 Sekunden und scheiterte damit an der unveränderten Grenze von unter 0,500 Sekunden. Drei isolierte Wiederholungen aus demselben Git-Archiv bestanden bei gleicher Grenze. Unter den übersprungenen Fällen waren 16 Fensterrahmenfälle, die im separaten nativen Qt-Lauf bestanden. [JUnit-Prüfprotokoll](../evidence/windows-goal-local/windows-v95-full-regression-df5d954.json)
+
+### PLACE-05 · WD Elements im Windows-v101-Paket
+
+Die entpackte EXE aus `ed05fefc` zeigte WD Elements (D:) zwischen den zwei synthetischen Orten. Das isolierte Profil speicherte die Volume-ID. Windows meldete dasselbe Volume während des gesamten fünfminütigen Beobachtungsfensters als eingebunden. Der physische Wiederanschluss in v101 bleibt offen. Beide Prüffenster wurden regulär geschlossen. [Prüfprotokoll](../evidence/windows-goal-local/place-05-windows-v101-elements-hotplug-observation-ed05fefc.json)

@@ -1,0 +1,42 @@
+{
+  "case": "PLACE-05",
+  "build": "Windows v101 x64 / 0.3.25rc13",
+  "product_commit": "ed05fefc",
+  "package": {
+    "entries": 749,
+    "manifest_sha256": "92435d352c22ee79c903d7c3cfedbfd197f5dc2e4304beb6b650be64ec0fb3bf",
+    "app_exe_sha256": "b33c95b76f82a3706427c3c63975beb9f4d1056f01c1fdf5c63d39c007bada54",
+    "previous_manifest_sha256": "2a9f4d397e45f0971be3fa851d422590b171f230c02c3c0d8b3cbddd98c5d245",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.help_ui"
+    ],
+    "archive_sha256": "53c49beb70f8cb12d21917ba7cd91f99f78d5b0e0ffba008db56bcd4dae3a7b7"
+  },
+  "status": "partial",
+  "expected": "When the same physical USB volume returns, its place button returns between the two synthetic favorites.",
+  "windows_poll_interval_seconds": 0.2,
+  "observation_window_seconds": 300,
+  "windows_volume_transitions": [
+    {
+      "epoch": 1797388012.4523876,
+      "root": "D:\\",
+      "volume_id": "\\\\?\\volume{005c1a70-98e8-48e6-8809-334901dc6e32}\\"
+    }
+  ],
+  "port_eject_command_sent_by_test": false,
+  "observed_volume_absent": false,
+  "physical_return_exercised": false,
+  "visible_qa_order_before": [
+    "QA Place B",
+    "Elements (D:)",
+    "QA Place A"
+  ],
+  "visible_qa_order_at_end": [
+    "QA Place B",
+    "Elements (D:)",
+    "QA Place A"
+  ],
+  "settings_confirmed_stable_volume_key": true,
+  "test_windows_closed": true
+}
