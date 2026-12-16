@@ -123,12 +123,14 @@ class EntryModel(QAbstractTableModel):
         if orientation == Qt.Horizontal and role == Qt.DisplayRole:
             return self.pane.main.tr_key(('name', 'size', 'type', 'date_column')[section])
 
-    def data(self, index, role=Qt.DisplayRole):
+    def data(self, index, role=Qt.ItemDataRole.DisplayRole):
         if not index.isValid():
             return None
         item = self.entries[index.row()]
         column = index.column()
-        if role == Qt.UserRole:
+        if role == Qt.ItemDataRole.DisplayRole and column == 0:
+            return item.name
+        if role == Qt.ItemDataRole.UserRole:
             if column == 0:
                 return item.name.casefold()
             if column == 1:
@@ -136,7 +138,7 @@ class EntryModel(QAbstractTableModel):
             if column == 2:
                 return '0' if item.directory else Path(item.name).suffix
             return item.modified
-        if role == Qt.ForegroundRole and column == 0:
+        if role == Qt.ItemDataRole.ForegroundRole and column == 0:
             dark = self.pane.main.dark
             if item.error:
                 return QColor('#ff919c' if dark else '#b42338')
@@ -147,24 +149,22 @@ class EntryModel(QAbstractTableModel):
                 return QColor('#f1c36d' if dark else '#885400')
             if suffix in ('.png', '.jpg', '.jpeg', '.svg', '.mp4', '.mp3', '.webp'):
                 return QColor('#cfadff' if dark else '#753bb0')
-        if role == Qt.DecorationRole and column == 0:
+        if role == Qt.ItemDataRole.DecorationRole and column == 0:
             thumbnail = None if item.google_native else self.pane.main.thumbnails.get(item, self, index.row())
             if thumbnail is not None:
                 return thumbnail
             return self.link_icon if item.link else self.folder_icon if item.directory else self.archive_icon if is_archive(item.name) else self.file_icon
-        if role == Qt.TextAlignmentRole and column == 1:
+        if role == Qt.ItemDataRole.TextAlignmentRole and column == 1:
             return int(Qt.AlignRight | Qt.AlignVCenter)
-        if role == Qt.ToolTipRole:
+        if role == Qt.ItemDataRole.ToolTipRole:
             path = str(item.path) + (f'!/{item.member}' if item.member else '')
             if item.error:
                 return path + '\n' + item.error
-            return f'{self.data(index, Qt.DisplayRole)}\n{path}' if column in (2, 3) else path
-        if role != Qt.DisplayRole:
+            return f'{self.data(index, Qt.ItemDataRole.DisplayRole)}\n{path}' if column in (2, 3) else path
+        if role != Qt.ItemDataRole.DisplayRole:
             return None
         if item.error:
             return (item.name, '—', '⚠', '—')[column]
-        if column == 0:
-            return item.name
         key = (index.row(), column, self.pane.main.language)
         if key not in self.formatted:
             if column == 1:
@@ -1234,7 +1234,8 @@ class Pane(QFrame):
             changed_hit = False
             if not error:
                 self.listed_location = (directory, archive, prefix)
-                for row, entry in enumerate(self.model.entries):
+                rows_to_restore = enumerate(self.model.entries) if selected or current_key is not None else ()
+                for row, entry in rows_to_restore:
                     key = (str(entry.path), entry.member)
                     if key not in selected and key != current_key:
                         continue
