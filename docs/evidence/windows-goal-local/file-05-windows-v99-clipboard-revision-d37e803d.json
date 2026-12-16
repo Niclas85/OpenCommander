@@ -49,5 +49,17 @@
     "download": true,
     "gui_copy": true,
     "windows_tls_checked": true
+  },
+  "actual_exe_native_desktop_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "exit_code": 0,
+    "private_desktop": true,
+    "qt_platform": "windows",
+    "report": "build/qa-v99-clipboard-revision/native-desktop-exe-smoke/smoke.json"
   }
 }
