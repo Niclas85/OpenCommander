@@ -883,6 +883,10 @@ class FileEngine:
                 if expected_backup is None or recorded_snapshot(record, Path(record['backup']), self.check_cancel) != expected_backup:
                     raise UndoConflict('undo_backup_changed', target)
             if not record['reverted']:
+                if (sys.platform.startswith('linux') and operation['label'] in ('mkdir', 'new_file')
+                        and not record.get('cloud_creation')):
+                    from .linux_webdav_creation import require_verifiable_undo
+                    require_verifiable_undo(self.state_dir, target)
                 snapshot = recorded_snapshot(record, target, self.check_cancel, state=self.state_dir)
                 if record['snapshot'] is None or snapshot != record['snapshot']:
                     raise UndoConflict('undo_target_changed', target)
