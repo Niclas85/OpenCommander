@@ -6,6 +6,12 @@ Die vorhandenen Windows-Korrekturen und Prüfunterlagen blieben erhalten. Der Ar
 
 ## Bildvergleich
 
+### Kurzhilfe in Windows v101
+
+Die Hilfe zeigt die Tastenkürzel in der gewählten Sprache. Die Suche findet auch die jeweils andere Schreibweise. Der Eintrag zur Vorschau nennt zusätzlich Strg+Y beziehungsweise Ctrl+Y. [Prüfprotokoll und SHA-256](../evidence/windows-goal-local/prop-05-windows-v101-localized-help-ed05fefc.json)
+
+[Deutsch dunkel bei 150 %](../../build/qa-v101-localized-help/native-comparison-74ee6f41bd/captures/windows/help-de-dark-1.5.png) · [Englisch hell bei 100 %](../../build/qa-v101-localized-help/native-comparison-74ee6f41bd/captures/windows/help-en-light-1.png)
+
 ### Vergleichsaufnahmen aus Windows v100
 
 Die native Windows-Titelleiste folgt im Hauptfenster und in den geprüften Dialogen dem gewählten App-Design. Unter v99 blieb sie im dunklen Design hell. v100 wechselte auch bei bereits sichtbarem Haupt- und Hilfefenster zwischen Dunkel, Hell und Dunkel. Bei aktivem Windows-Hochkontrast überlässt die App das Farbschema des Rahmens dem System. [Testprotokoll und SHA-256](../evidence/windows-goal-local/windows-v100-native-theme-and-views-fb27a662.json)

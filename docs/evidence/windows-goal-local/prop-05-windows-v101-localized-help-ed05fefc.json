@@ -1,0 +1,96 @@
+{
+  "case": "PROP-05",
+  "build": "Windows v101 x64",
+  "product_commit": "ed05fefc",
+  "expected": "Quick help prints shortcuts in the selected language. Searches using either language find the same shortcut. Ctrl+Y opens the selected file preview.",
+  "result": "The EXE displayed English labels at Qt scale 1 and German labels at 1.5. Both cross-language queries and the Preview keystroke passed with the exact UI and Help bytecode frozen into the EXE.",
+  "visual_package_checks": {
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v101",
+    "exe_sha256": "b33c95b76f82a3706427c3c63975beb9f4d1056f01c1fdf5c63d39c007bada54",
+    "zip_sha256": "53c49beb70f8cb12d21917ba7cd91f99f78d5b0e0ffba008db56bcd4dae3a7b7",
+    "product_commit": "ed05fefc",
+    "mac_reference_commit": "780b6e6",
+    "mac_behavior_commit": null,
+    "scope": "Unmodified unpacked Windows EXE and its screenshot CLI with Windows fonts, a private profile per capture and process-specific Qt scale. Native Windows Qt on an unswitched private desktop. No foreground input or system DPI change.",
+    "mac_reference": {
+      "01-hauptfenster-hell-build542.png": "8a389aa71d06bdf3fd17fccff752f1a4d29a9352c72d47c35bdeff28ac8f9636",
+      "02-suche-im-hellen-fenster.png": "e21f3083709f577721b2df2b03f37415372e6d2a2ce619d1df07858da51b3e12",
+      "03-suche-im-dunklen-fenster.png": "5b8be87ed2e237c26f1067568dd2b7402aa3f5c426098e8ca90e9519a37c0f02",
+      "04-suche-dunkel-detail.png": "9168310aa04b0e74a39599ee5e1692fae2eb02c50f5d74cc7cff674922006032",
+      "05-icloud-verbindungsdialog-build656.png": "39480ad696cf89a083aa39caa8343d2c6cb61707ae4e386f8e4f91d2b2cb201b"
+    },
+    "windows_captures": {
+      "help-de-dark-1.5": {
+        "width": 1080,
+        "height": 840,
+        "file": "help-de-dark-1.5.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "6e7f80f976716e6397e59bb8cfdf203e484646fd70428979dbad6021cd0fb0c4",
+        "elapsed_seconds": 7.078,
+        "local_path": "build/qa-v101-localized-help/native-comparison-74ee6f41bd/captures/windows/help-de-dark-1.5.png"
+      },
+      "help-en-light-1": {
+        "width": 720,
+        "height": 560,
+        "file": "help-en-light-1.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "0a54280c87385c6db875e1d4cfc6dccdda108bf499a7ee05247c1ee358da1eb4",
+        "elapsed_seconds": 3.735,
+        "local_path": "build/qa-v101-localized-help/native-comparison-74ee6f41bd/captures/windows/help-en-light-1.png"
+      }
+    },
+    "fixture_sha256": {
+      "comparison/Left/Alpha.txt": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+      "comparison/Left/Second.txt": "7ad36216eb9d9a04b7841cfc5b6d7ea7031fa4583c17a20d10deac593a2323c6",
+      "comparison/Right/Reference.txt": "53bf884b6d496192d30392ad9ed610d80580b686103f81ba6c3768041f16f572"
+    },
+    "all_capture_processes_closed": true
+  },
+  "baseline_v100": {
+    "total": 2,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0,
+    "path": "build/qa-v100-windows-native-theme/shortcut-help-before.xml",
+    "sha256": "386fdb12fe557cb7ba0cfcb7ddb545c4ac6d95758119b47e023cf9099ba95359",
+    "passed": 0
+  },
+  "windows_v101_frozen_ui": {
+    "total": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "path": "build/qa-v101-localized-help/windows-frozen-ui-installed-layout.xml",
+    "sha256": "3542cff445a994f0cb956e19256645b7cb9ab4c6f61da773cd50f879298f3a6f",
+    "passed": 12
+  },
+  "linux_source_ui": {
+    "total": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "path": "build/qa-v101-localized-help/linux-help-and-preview.xml",
+    "sha256": "0ac945fd3ca3261a681beb1ca37519c5d194482298e94c49c355f080a67d69c5",
+    "passed": 8
+  },
+  "native_exe_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "archive": {
+    "zip_sha256": "53c49beb70f8cb12d21917ba7cd91f99f78d5b0e0ffba008db56bcd4dae3a7b7",
+    "zip_bytes": 130175157,
+    "zip_members_verified": 749
+  },
+  "test_environment_note": "The first frozen-module test runner treated the code as a source checkout and missed the offline handbook. The rerun supplied the frozen executable path, verified the installed handbook file and checked its offline link through the existing Qt stub."
+}

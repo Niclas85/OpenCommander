@@ -1,5 +1,9 @@
 # Windows-Abnahme · 8. Dezember 2026
 
+## Windows v101 · Tastenkürzel und Suche in der Kurzhilfe
+
+Die Kurzhilfe zeigt deutsche oder englische Tastenbezeichnungen passend zur gewählten Sprache und findet beide Schreibweisen über die Suche. Die Vorschau ist über Leertaste und Strg+Y beziehungsweise Space und Ctrl+Y dokumentiert. Die entpackte EXE erstellte Vergleichsaufnahmen in beiden Sprachen und bestand den nativen Paket-Selbsttest. Zwölf Tests mit dem abgeglichenen UI-Code aus der EXE und acht gemeinsame Linux-Tests bestanden. Dazu gehören die Tastaturaktion für die Vorschau, die Suche und der Pfad zum mitgelieferten Offline-Handbuch. [Prüfprotokoll und SHA-256](../evidence/windows-goal-local/prop-05-windows-v101-localized-help-ed05fefc.json) · [Windows-v101-Paket](../../build/qa-v101-localized-help/package-reviewed/artifacts/OpenCommander-windows-x64.zip)
+
 ## Windows v100 · Native Titelleisten in Hell und Dunkel
 
 Im dunklen Design zeigte v99 helle Titelleisten. In der entpackten v100-EXE folgen Hauptfenster und Hilfe dem gewählten App-Design. Die Prüfung bestätigte dies in Englisch bei 100 Prozent und in Deutsch bei 150 Prozent Prozessskalierung. Der Windows-Nachtest mit abgeglichenem Paketcode schaltete zwei bereits geöffnete Fenster von Dunkel auf Hell und zurück. Die zehn gezielten Linux-Tests und der native Paket-Selbsttest bestanden. Die 18 aktualisierten Ansichtsaufnahmen sind im Bildvergleich verlinkt. [Prüfprotokoll](../evidence/windows-goal-local/windows-v100-native-theme-and-views-fb27a662.json) · [Windows-v100-Paket](../../build/qa-v100-windows-native-theme/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [ZIP-Prüfsumme](../../build/qa-v100-windows-native-theme/package-reviewed/artifacts/SHA256SUMS)
