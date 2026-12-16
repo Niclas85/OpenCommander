@@ -30,6 +30,7 @@ libxcb-xkb1:libxcb-xkb.so.1
 libxkbcommon-x11-0:libxkbcommon-x11.so.0
 libxcb-image0:libxcb-image.so.0
 libxcb-render-util0:libxcb-render-util.so.0
+libxcb-res0:libxcb-res.so.0
 libxcb-shape0:libxcb-shape.so.0
 libxcb-util1:libxcb-util.so.1'
 task_runtime="$task_check_dir/xcb-runtime"

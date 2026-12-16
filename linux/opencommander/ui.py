@@ -367,7 +367,7 @@ class FileTable(QTableView):
         drag.setDragCursor(cursor, Qt.CopyAction)
         drag.setDragCursor(cursor, Qt.MoveAction)
         drag.setDragCursor(blocked_cursor, Qt.IgnoreAction)
-        state = dict(paths=tuple(paths), directory=None, move_default=move, move=False, binding=None,
+        state = dict(paths=tuple(paths), mime=mime, directory=None, move_default=move, move=False, binding=None,
                      archive=archive, source_entries=source_entries, cloud_sources=cloud_sources,
                      source_stamps=source_stamps)
         self.pane.main.native_file_drag = state
