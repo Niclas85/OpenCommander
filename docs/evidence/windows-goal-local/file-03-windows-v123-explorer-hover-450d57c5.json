@@ -1,0 +1,147 @@
+{
+  "case": "FILE-03",
+  "package": "Windows v123",
+  "exe_sha256": "1b80b214f0d1c9e2dceec001cc6a240924bc3a1b6c46fb848295237bd621c823",
+  "checks": {
+    "scroll": {
+      "status": "passed",
+      "before": [
+        "QA Row 00.txt",
+        "QA Row 01.txt",
+        "QA Row 02.txt",
+        "QA Row 03.txt",
+        "QA Row 04.txt",
+        "QA Row 05.txt",
+        "QA Row 06.txt"
+      ],
+      "while_held": [
+        "QA Row 41.txt",
+        "QA Row 42.txt",
+        "QA Row 43.txt",
+        "QA Row 44.txt",
+        "QA Row 45.txt",
+        "QA Row 46.txt",
+        "QA Row 47.txt",
+        "QA Row 48.txt",
+        "QA Row 49.txt"
+      ],
+      "escape_confirmed": true
+    },
+    "tree": {
+      "status": "passed",
+      "expanded_while_mouse_held": true,
+      "escape_confirmed": true
+    }
+  },
+  "sha256": {
+    "target": {
+      "QA Row 00.txt": "3d519648e7263a9685c020d6c799abae481c8609fd61da3b6217528ba3462b7a",
+      "QA Row 01.txt": "53bfe7c0e70e155fcf6c5f6fed611629966e3e41a2a12e0d1888640326afa4ec",
+      "QA Row 02.txt": "4bcc4b654672c0e26383558dd9521c656666647c07be338624a1d6a3f88ee629",
+      "QA Row 03.txt": "fd8f56143f48644fee29366eacbf1176e4ea8c84d259622538d61772e901f5ca",
+      "QA Row 04.txt": "e71e6344602cc3f541b2333677924899c325541b776154ec124c30ed32e6e3de",
+      "QA Row 05.txt": "8796c1f2d8edfbd147731b5694d8a8864da2cdba821d69f0731ee2a6b05048a5",
+      "QA Row 06.txt": "bd864397c70845b88f20ccb44f7773c7a31e9b69f40bd6ceed7a659ed4b17236",
+      "QA Row 07.txt": "2ec76e8ca121e6ce96013adef90a56b5452b59ceb0542669ee0444ef2154e138",
+      "QA Row 08.txt": "3e9619c3474fc42198a51c4fee82a34793a07569248d47ba73891ec146e4b315",
+      "QA Row 09.txt": "21fde7adfcc093ac2831abab4d7b0e640591e18f568aa1bf1e36537e88219363",
+      "QA Row 10.txt": "2af3b1db0ed93a658ece6209cb111b2f586d751bd256dcd374b750f47c9ef835",
+      "QA Row 11.txt": "d5d3b9d9e01fcebf701566465916ce6c83fd0ff60299ec435bd985e1541a08f4",
+      "QA Row 12.txt": "780110a7647b9a8d53d3eb2024bb16ff41c0cf300b5842404c5bb240facc2099",
+      "QA Row 13.txt": "24c497843d986d8c759d0715ff91f8d84983a333ec2f7116bf994d34d67d821a",
+      "QA Row 14.txt": "f83ce20ac67f100debcda1c23816fbc3cf57c27125961cbe3defa8a67fd9bd92",
+      "QA Row 15.txt": "bec7acb790c917e2b25d07897d2d66c49fe650de5ff8dae0640fa47e021e03c1",
+      "QA Row 16.txt": "f9276c2e79ab6fb66c8717a0051cd5f00e51c313a0fc6af2eba3b228ce85e3df",
+      "QA Row 17.txt": "6536aa2ac5883d2951e89c6f09de43ffa0da65ce0f00c9fc6504106eef7b298b",
+      "QA Row 18.txt": "7aed59d3224f475249fc31421f0fc00fb758e3c7d761a5a45eaadb6afe11f884",
+      "QA Row 19.txt": "a8da7fcc548e12eb145a096b21c2f1c326d0754a458d1cd2ec6a4f0e6683bf73",
+      "QA Row 20.txt": "4c96ea7b6ef8ce1d4bfc46784d4137baf30a0ace912bc109e61aa4c87ae150f8",
+      "QA Row 21.txt": "23a31a54e9ca7a5a8517c2f38e86058bb8cdc4a49aa83e15811719829f10981e",
+      "QA Row 22.txt": "92c70a3bb0708b509b630d73b35563aea82ff6fc5a8b4d283d2430fb4bc8936b",
+      "QA Row 23.txt": "c380f0431ad011136d0a9860d4c17628f2d20dcdb2cd1e0f85a448a21d3f203b",
+      "QA Row 24.txt": "b11fc0296728877f900179e7aae04c3620fd2ff17e0b3085dd3a835eb242276e",
+      "QA Row 25.txt": "f6f381145898e1b32357423569b45257a89fd2b9b7f64369edcf7c5a3b2f43fd",
+      "QA Row 26.txt": "eef8c22627d3de2524dcd8cfca30e145cfffbfa1067516859f6d16e652f9a939",
+      "QA Row 27.txt": "abeff41641925ddbeb7bc300be338c2baab86673663a12cd84cc47e30089ef5e",
+      "QA Row 28.txt": "9ed63bc8afec53461435eeae4036651c99eeaecc7f89a73d0844f44ef41c2c97",
+      "QA Row 29.txt": "fef27593ff54eb32a306f1b24d05b494034b43c25be0208c67b3136c68b6b0e1",
+      "QA Row 30.txt": "35c6561d43e07dc08ff92b09714aedee56761f8bdfa89e1d9bcdfcf023afc95b",
+      "QA Row 31.txt": "9364f4618e8957e73f33f106d27e64c5224763b832776fbe9a1650e74f9f1679",
+      "QA Row 32.txt": "7037be3ffc55a05407462bfd19ef390eabe3f3ba1dd2ce1d7a0c9e4aa9a64dd5",
+      "QA Row 33.txt": "82a6e0eb19ea262c52739ad147393f4c8954ec3a4ffee0a36529d851f8bcadff",
+      "QA Row 34.txt": "5af513a691be515bfe650cd8809b29f33195585660fdddebbfc75252783a3928",
+      "QA Row 35.txt": "134db22ca690b6f43f15213847862eb1928e97174c8c536672c6cf633e86412f",
+      "QA Row 36.txt": "fd4254faa8de29c6845b161c049f8d0fc6ff7cac89f4607e3fe3335d40ec9874",
+      "QA Row 37.txt": "80500054118f99e578a0f2dc4827b7eadf5682c15f79a377a056876478f7a9bd",
+      "QA Row 38.txt": "a06259136eb11f49d6ab27d9aeb2a5d96a969fff2f183607dc072d4d53fe2cac",
+      "QA Row 39.txt": "ae3982bdcd50cf8777d0d894382c09b14653131a30cba5d765318e57abf19245",
+      "QA Row 40.txt": "058fa31a983b241ce78c118dc57b31ddd34af87ffc2339d20d1b4d1371edcf16",
+      "QA Row 41.txt": "25296d7428305479f8d6ca85d2a93c6579b0a3e54526d2c5790f5972f5cae88b",
+      "QA Row 42.txt": "ce219434edf0f34d992ddfaa07e38e50c60d2626a352225757ba074e13e6faac",
+      "QA Row 43.txt": "c4284569d229f3c99eef8c2947d2a3c66e274ef458f9948bcb2b42bec4deb778",
+      "QA Row 44.txt": "715b3184eede98d0bd1a932f72ebb88282a1aa20650de86ccd76bc31a5a3e5c4",
+      "QA Row 45.txt": "c2da467d84857668a89811398c0b9db5fcf8fd49649289adc0a19f4b7f14f7de",
+      "QA Row 46.txt": "3f34f6c0e5e62652f5f7c06d137c2ad00bfa2f72e61d526ac6b7c821967652a3",
+      "QA Row 47.txt": "a921df8939a82d08a7e60418949d0327d60763ab021619add85d712d12da91de",
+      "QA Row 48.txt": "c0de34686e08d1759866d76a16b9868d248f6ade85b0c12fee7db516e3447816",
+      "QA Row 49.txt": "ede37a7fad1ac5ebfc310f08e87a48bc322856d83a4074fcfc0bdaa20e4da509"
+    },
+    "source": {
+      "Explorer Multi A.txt": "84f1bbb65b5d5ab6806da68ad79daa813955871476ef2e9900387d10cdf91a64",
+      "Explorer Multi B.txt": "752dda1d17f6fd271d7bb281b3d5faf0e98c67f3f1d3beeb9991c6b54cf6f36f",
+      "Explorer Single.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae",
+      "Explorer Folder/Nested.txt": "c111c5bc936cd7fd3b9eb0fd38055176aad91d1270bd20d90c12121e224c349a"
+    },
+    "opencommander_left": {
+      "App Multi A.txt": "b1d40783d46bcec3abfa72f5a9b29b2806bea89b963aaa036f6df92221b0016b",
+      "App Multi B.txt": "20d6c4d1ffb4a59e4a3ce94de8a4d681e18ca4b86ed020c87e89e1648c48e23f",
+      "App Single.txt": "97be91a9c01fd262261905dbbdfda3a0ce2fa509694d0e9759a8eaf0eb02f575",
+      "App Folder/Nested.txt": "a985ba22eb6f3c04a3ac7b5f76cc1b074e4f946d9fa619a4328a73d1855667eb"
+    }
+  },
+  "screenshots": {
+    "scroll-hold.png": {
+      "file": "build/qa-v123-explorer-hover/native-hover/visible-60f29f1d/scroll-hold.png",
+      "sha256": "9eb785f63096ff2207b91c8b15cfe1bcfbebdf50df7563006091c3491d40e398"
+    },
+    "tree-hold.png": {
+      "file": "build/qa-v123-explorer-hover/native-hover/visible-60f29f1d/tree-hold.png",
+      "sha256": "188eca67801b08a74d3319d3d7af49faf7e38c26aeff131e3be4262eec3bc4e0"
+    }
+  },
+  "passed": true,
+  "windows_closed": true,
+  "product_commit": "450d57c5",
+  "archive": {
+    "zip_sha256": "f9bdffa44e624f480f290b2b0d75d2863dc2e20e927f9783a54ab4ab70add155",
+    "zip_bytes": 130200323,
+    "zip_members_verified": 752
+  },
+  "native_windows": {
+    "file": "build/qa-v123-explorer-hover/native-drop-windows.xml",
+    "sha256": "fa65afe29c05cdba8c76d8975d31763e9d8eb0bee5e34608b727a0d579742f95",
+    "tests": 43,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "linux_wsl": {
+    "file": "build/qa-v123-explorer-hover/linux-ui.xml",
+    "sha256": "04ac139d7e2bc23b2822afd4cd5d1c33b42578072add95d9a44d826c70d898d2",
+    "tests": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "1d248a423f9c2e83a8510c3a78ebee7d983e7306a990d0d0ff184b2639e4a05f"
+  },
+  "scope": "Real Explorer window with a synthetic local file, isolated OpenCommander profile, no drop performed. UI Automation read the displayed rows and nested folder while the physical left mouse button remained down."
+}
