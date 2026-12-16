@@ -2,7 +2,7 @@
 
 ## Praktischer Abnahmestand
 
-Von **158 Windows-Fällen** sind **129 bestanden und 29 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **214 bestanden oder gleichwertig nachgeprüft, 64 teilbelegt, 20 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **9 bestanden, 4 teilbelegt und 1 blockiert**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
+Von **158 Windows-Fällen** sind **129 bestanden und 29 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **214 bestanden oder gleichwertig nachgeprüft, 65 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **9 bestanden, 4 teilbelegt und 1 blockiert**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
 
 | Teilbelegte Windows-Fälle | Für den Abschluss erforderlich |
 | --- | --- |
