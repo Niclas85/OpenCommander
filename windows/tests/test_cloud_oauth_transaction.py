@@ -188,6 +188,79 @@ def test_cloud_draft_is_verified_before_replacing_saved_credentials(window, app,
     assert final[opened[0]]['token'] == '{"access_token":"draft"}'
     assert not any(staging.exists() for _, staging in signins)
 
+@pytest.mark.parametrize('action', ['retry', 'cancel'])
+@pytest.mark.parametrize('language', ['de', 'en'])
+def test_verified_icloud_sign_in_survives_a_locked_profile(window, app, monkeypatch, action, language):
+    import win32con
+    import win32file
+
+    config = online_ui.private_config(window.state_dir)
+    profile = dict(id='oc_icloud', name='iCloud fixture', kind='iclouddrive')
+    control = dict(id='oc_control', kind='dropbox', name='Independent fixture')
+    window.online_profiles = [control]
+    window.save_online_profiles()
+    save = server_connections.write_config
+    separate = dict(type='dropbox', token='{"access_token":"independent"}')
+    save(config, control['id'], separate)
+    initial = config.read_bytes()
+
+    window.language = language
+    window.online_locations(icloud_setup=True)
+    dialog = window.online_dialog
+    dialog.profile = profile
+    dialog.cloud_auth = True
+    assert dialog.begin_login()
+    draft = dialog.login_config
+    section = dict(type='iclouddrive', trust_token='synthetic-trust')
+    save(draft, profile['id'], section)
+    dialog.login_ready = True
+    probes, attempts, opened, lock_errors = [], [], [], []
+
+    def write(path, identifier, value):
+        assert path == config and identifier == profile['id'] and value == section
+        attempts.append(identifier)
+        try:
+            save(path, identifier, value)
+        except OSError as error:
+            lock_errors.append(error.winerror)
+            raise
+
+    monkeypatch.setattr(server_connections, 'write_config', write)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda _: 'fixture')
+    monkeypatch.setattr(online_ui, 'probe_cloud_profile', lambda *_: probes.append(True))
+    monkeypatch.setattr(online_ui, 'mount_profile',
+                        lambda main, item, cancel: opened.append(item['id']) or main.active.directory)
+    handle = win32file.CreateFile(str(config), win32con.GENERIC_READ, win32con.FILE_SHARE_READ,
+                                  None, win32con.OPEN_EXISTING, 0, None)
+    try:
+        dialog.verify_login()
+        wait(app, lambda: not dialog.pending)
+    finally:
+        handle.Close()
+    assert len(lock_errors) == 1 and lock_errors[0] in (5, 32, 33)
+    assert attempts == [profile['id']] and probes == [True]
+    assert draft.is_file() and config.read_bytes() == initial
+    assert not opened and window.online_profiles == [control]
+    assert not dialog.import_button.isEnabled()
+    assert str(config) not in dialog.status.text()
+    assert dialog.next_button.text() == ('Erneut speichern' if language == 'de' else 'Retry saving')
+
+    if action == 'cancel':
+        dialog.cancel_button.click()
+        assert not draft.exists()
+        assert config.read_bytes() == initial and not opened
+    else:
+        dialog.next_button.click()
+        wait(app, lambda: not dialog.pending and bool(opened))
+        assert probes == [True] and attempts == [profile['id']] * 2
+        assert opened == [profile['id']]
+        saved = server_connections.read_config(config)
+        assert dict(saved[profile['id']]) == section
+        assert dict(saved[control['id']]) == separate
+        assert not draft.exists()
+        assert not dialog.isVisible()
+
+
 @pytest.mark.parametrize('kind', ['drive', 'dropbox', 'onedrive'])
 @pytest.mark.parametrize('accepted_after_renewal', [False, True])
 def test_connection_check_renews_once_after_unauthorized(window, app, monkeypatch, kind, accepted_after_renewal):

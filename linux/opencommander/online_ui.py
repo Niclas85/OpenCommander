@@ -549,6 +549,7 @@ class OnlineDialog(QDialog):
         self.config = private_config(main.state_dir)
         self.login_directory = None
         self.login_ready = False
+        self.login_verified = False
         self.setWindowTitle('Online-Orte' if self.de else 'Online locations')
         self.resize(760, 520)
         outer = QVBoxLayout(self)
@@ -821,6 +822,7 @@ class OnlineDialog(QDialog):
             self.save_name_button.setEnabled(True)
             self.import_button.setEnabled(True)
         self.login_ready = False
+        self.login_verified = False
         if self.login_directory:
             self.login_directory.cleanup()
             self.login_directory = None
@@ -966,7 +968,10 @@ class OnlineDialog(QDialog):
         if self.pending:
             return
         if self.login_ready:
-            self.verify_login()
+            if self.login_verified:
+                self.save_authenticated_profile()
+            else:
+                self.verify_login()
             return
         if not self.state and self.connected_profile_id:
             self.open_saved()
@@ -1828,7 +1833,11 @@ class OnlineDialog(QDialog):
                 message = 'Dateiliste konnte nicht geprüft werden.' if self.de else 'Could not verify the file list.'
             self.status.setText(('Verbindungsprüfung: ' if self.de else 'Connection check: ') + message)
 
-        self.work(check, lambda _: self.save_authenticated_profile(), on_error=failed)
+        def verified(_):
+            self.login_verified = True
+            self.save_authenticated_profile()
+
+        self.work(check, verified, on_error=failed)
         self.status.setText('Dateiliste wird geprüft …' if self.de else 'Checking the file list …')
 
     def save_authenticated_profile(self):
@@ -1843,14 +1852,22 @@ class OnlineDialog(QDialog):
         if self.login_directory:
             identifier = self.profile['id']
             try:
-                section = dict(server.read_config(self.login_config)[identifier])
+                section = dict(server.read_config(self.login_config, strict=True)[identifier])
                 server.write_config(self.config, identifier, section)
-            except (OSError, ValueError, KeyError, configparser.Error):
+            except (OSError, ValueError, KeyError, configparser.Error) as error:
+                if os.name == 'nt' and self.login_verified and getattr(error, 'winerror', None) in (5, 32, 33):
+                    self.provider.setEnabled(False)
+                    self.import_button.setEnabled(False)
+                    self.next_button.setText('Erneut speichern' if self.de else 'Retry saving')
+                    self.status.setText(
+                        'Die Anmeldung wurde bestätigt. Das lokale Profil ist belegt. Wähle «Erneut speichern».'
+                        if self.de else 'Sign-in was verified. The local profile is busy. Select “Retry saving”.')
+                    return
+                self.discard_login()
                 self.status.setText('Private Anmeldung konnte nicht gespeichert werden. / Cannot save the private sign-in.')
                 self.clear_auth_step()
                 return
-            finally:
-                self.discard_login()
+            self.discard_login()
         self.auth_option_name = ''
         self.icloud_sms_requested_at = None
         self.update_icloud_sms_button()
