@@ -381,13 +381,25 @@ class LocationSettingsDialog(QDialog):
         if selected is None:
             return
         identity = location_identity(uri)
+        keep_account = identity == location_identity(old_path)
+        if not keep_account and (account := selected.get('smb_account')):
+            prompt = ('Gespeicherten Benutzernamen und die Domäne für die neue SMB-Adresse übernehmen?'
+                      if self.de else 'Keep the saved username and domain for the new SMB address?')
+            choice = QMessageBox.question(self, 'SMB', prompt,
+                                          QMessageBox.Yes | QMessageBox.No | QMessageBox.Cancel, QMessageBox.No)
+            if choice == QMessageBox.Cancel:
+                return
+            keep_account = choice == QMessageBox.Yes
+            selected = next((row for row in self.rows if row['path'] == old_path), None)
+            if selected is None or selected.get('smb_account') != account:
+                return
         if any(row is not selected and location_identity(row['path']) == identity for row in self.rows):
             QMessageBox.warning(self, 'SMB', 'Dieser Ort ist bereits gespeichert.' if self.de else 'This location is already saved.')
             return
         if selected['name'] == smb_name(old_path):
             selected['name'] = smb_name(uri)
         selected['path'] = uri
-        if identity != location_identity(old_path):
+        if not keep_account:
             selected.pop('smb_account', None)
         self.refresh()
         self.save()

@@ -1727,8 +1727,8 @@ def test_connections_smb_password_retry_browse_and_open_in_the_same_pane(window,
     assert calls[-1] == ('connect-location', 'smb://WORKGROUP;alice@192.168.0.22/Public', None)
 
 
-def test_edit_smb_preserves_account_only_for_the_same_saved_location(window, monkeypatch):
-    from PySide6.QtWidgets import QInputDialog
+def test_edit_smb_preserves_account_only_for_an_equivalent_or_confirmed_address(window, monkeypatch):
+    from PySide6.QtWidgets import QInputDialog, QMessageBox
 
     original = 'smb://qa.invalid/Public'
     account = dict(username='test-user', domain='QA')
@@ -1746,7 +1746,19 @@ def test_edit_smb_preserves_account_only_for_the_same_saved_location(window, mon
     assert saved['name'] == 'QA share'
     assert saved['smb_account'] == account
 
+    address = 'smb://qa-alias.invalid/public'
+    monkeypatch.setattr(QMessageBox, 'question', lambda *args: QMessageBox.Cancel)
+    dialog.smb_edit_button.click()
+    assert window.saved_smb_locations() == [saved]
+
+    monkeypatch.setattr(QMessageBox, 'question', lambda *args: QMessageBox.Yes)
+    dialog.smb_edit_button.click()
+    saved, = window.saved_smb_locations()
+    assert saved['path'] == address
+    assert saved['smb_account'] == account
+
     address = 'smb://qa.invalid/other'
+    monkeypatch.setattr(QMessageBox, 'question', lambda *args: QMessageBox.No)
     dialog.smb_edit_button.click()
     saved, = window.saved_smb_locations()
     assert saved['path'] == address
