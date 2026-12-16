@@ -1,0 +1,27 @@
+{
+  "case": "DEVICE-06",
+  "volume": "SanDisk (E:)",
+  "filesystem": "exFAT",
+  "checks": {
+    "chkdsk": {
+      "command": "chkdsk E:",
+      "repair_flags_used": false,
+      "exit_code": 0,
+      "access_warning_open_volume": true,
+      "filesystem_errors_reported": false,
+      "bad_sectors_reported_kib": 0
+    },
+    "filesystem_dirty_query": {
+      "command": "fsutil dirty query E:",
+      "dirty": true
+    },
+    "volume_health": {
+      "health_status": "Warning",
+      "operational_status": "Full Repair Needed"
+    }
+  },
+  "result": "Read-only CHKDSK ran against an in-use volume; no errors were reported. Windows still marks the volume dirty and requires full repair.",
+  "fixture_written": false,
+  "repair_attempted": false,
+  "ejected": false
+}

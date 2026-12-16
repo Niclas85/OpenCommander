@@ -1,0 +1,44 @@
+{
+  "case": "REG-CLOUD-42",
+  "product_commit": "c7683ec5",
+  "provider": "dropbox",
+  "exe_sha256": "0947ec16145c0dbfed936987abb6cec025546b02aa6a042fe9c6bcac54e639d5",
+  "frozen_modules": [
+    "opencommander.cloud_actions",
+    "opencommander.cloud_trash",
+    "opencommander.filesystem",
+    "opencommander.media",
+    "opencommander.online_ui",
+    "opencommander.operations",
+    "opencommander.resumable_copy",
+    "opencommander.transfers_ui",
+    "opencommander.ui",
+    "opencommander.windows_mounts"
+  ],
+  "early": {
+    "write_requests": 0,
+    "message": "Cloud item or connection changed. Reload the folder.",
+    "no_link_on_either_id": true,
+    "sample_sha256": "639fb46851cf17c753e18fbb324e2e7ce86e4bf2ee32eb70e6a2ab79a00a6d52",
+    "screenshot": "build/qa-v113-path-destination/live-share-name-swap-e4e261eab9/early-name-swap-blocked.png"
+  },
+  "late": {
+    "write_requests": 1,
+    "only_original_object_id_shared": true,
+    "unrelated_replacement_not_shared": true,
+    "independent_provider_hashes": {
+      "original.txt": "d7c8f70e197dacfe9b4b7f85502520a88bde3f5137dbb16d65cd09f601261fb8",
+      "replacement.txt": "f1089a70f4b5e204e4921f5546937ca7fb33ad963e7c1113bc32c4a2a2ae8947"
+    },
+    "link_revoked": true,
+    "sample_sha256": "955c29a9e1b28a8e34543d4a4a876fb04601334c1ad3f5ba9db3960aec3b6260",
+    "screenshot": "build/qa-v113-path-destination/live-share-name-swap-e4e261eab9/late-name-swap-shared-original.png"
+  },
+  "qa_folder_and_links_removed": true,
+  "qa_configuration_unchanged": true,
+  "test_window_closed": true,
+  "build": "Windows v113 x64 / 0.3.25rc13",
+  "platform_result": "Dropbox live variants passed; Google Drive and OneDrive live variants not yet run.",
+  "method": "Windows Qt app modules loaded from the verified exe. Both independent renames and the link request reached Dropbox. The screenshots capture the message only.",
+  "archive_sha256": "996ad476328bb743ac7ed9ef526cb106b395d151d6e04ac9a5865c7c0537e367"
+}
