@@ -1,0 +1,123 @@
+{
+  "case": "REG-XP-091",
+  "status": "passed for the controlled adapter required by cross-platform-regressions.md",
+  "windows_acceptance_case": "PROP-03",
+  "build": "Windows v124 x64 / 0.3.25rc13",
+  "product_commit": "0c4c1d79",
+  "package_zip_sha256": "6cd5783519f7bca6d36d0917aa925e75e93bf010ae45fed25c4ea8e7c2f1ba0c",
+  "backend_sha256": {
+    "rclone.exe": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+    "OpenCommanderCloudRclone.exe": "8b71244cad2cf791dc5725ee989625e4cbc548e5a249fb045ebaa7258efb2810"
+  },
+  "transport_note": "Packaged rclone does not forward the Graph tombstone to the app. The wire control reports 5 bytes, 1 file, 0 folders and 0 errors. No live provider account was used.",
+  "variants": {
+    "folder": {
+      "case": "REG-XP-091",
+      "product_commit": "0c4c1d79",
+      "exe_sha256": "150dedfe4ad1df0d1f5b1f126c9be2a8e5b8ffc33f7cc2ef9ceeddb3a076cf9e",
+      "mode": "folder",
+      "provider": "controlled local lsjson adapter",
+      "configuration_before": "1857622872786340f8d3c6a7931a5d433f621aafe65286d07b470c81dab827bf",
+      "fixture_before": "71a7f88b109044d62df4a57889ea7289576761e5a8f09f203070664eedd2a6df",
+      "status": "passed",
+      "result": "Unvollständig (Grenze oder Zugriffsfehler): 5 B (5 Bytes) 1 Dateien, 0 Ordner, 1 Zugriffsfehler",
+      "request_paths_before": [
+        "",
+        "",
+        ""
+      ],
+      "request_paths_after": [
+        "QA Measured",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "screenshot": {
+        "name": "properties-after-size.png",
+        "sha256": "75124b701185fc0aa111a4c46250d10432d725bf3cdb7cef6dd34823e68a3d46",
+        "width": 696,
+        "height": 759,
+        "local_path": "build/qa-v124-onedrive-trash-uncertain/3ef57f9b6d/properties-after-size.png"
+      },
+      "window_closed": true,
+      "app_exit": 0,
+      "mount_closed": true
+    },
+    "file": {
+      "case": "REG-XP-091",
+      "product_commit": "0c4c1d79",
+      "exe_sha256": "150dedfe4ad1df0d1f5b1f126c9be2a8e5b8ffc33f7cc2ef9ceeddb3a076cf9e",
+      "mode": "file",
+      "provider": "controlled local lsjson adapter",
+      "configuration_before": "1857622872786340f8d3c6a7931a5d433f621aafe65286d07b470c81dab827bf",
+      "fixture_before": "71a7f88b109044d62df4a57889ea7289576761e5a8f09f203070664eedd2a6df",
+      "status": "passed",
+      "result": "Unvollständig (Grenze oder Zugriffsfehler): 5 B (5 Bytes) 1 Dateien, 0 Ordner, 1 Zugriffsfehler",
+      "request_paths_before": [
+        "",
+        "",
+        ""
+      ],
+      "request_paths_after": [
+        "",
+        "",
+        "QA Measured",
+        "",
+        "",
+        ""
+      ],
+      "screenshot": {
+        "name": "properties-after-size.png",
+        "sha256": "0f3b867adf2f9d29a1c27192bf592929e2e4473ff92b560bc60744128f256b76",
+        "width": 696,
+        "height": 759,
+        "local_path": "build/qa-v124-onedrive-trash-uncertain/082e37394c/properties-after-size.png"
+      },
+      "window_closed": true,
+      "app_exit": 0,
+      "mount_closed": true
+    },
+    "wire": {
+      "case": "REG-XP-091",
+      "product_commit": "0c4c1d79",
+      "exe_sha256": "150dedfe4ad1df0d1f5b1f126c9be2a8e5b8ffc33f7cc2ef9ceeddb3a076cf9e",
+      "mode": "wire",
+      "provider": "loopback Graph and original bundled rclone",
+      "configuration_before": "b05eb2a8e6a7e09fab5980b50656d414b1720d84440eb3c0cbd7f9978425f15e",
+      "fixture_before": "71a7f88b109044d62df4a57889ea7289576761e5a8f09f203070664eedd2a6df",
+      "status": "passed",
+      "result": "Vollständig: 5 B (5 Bytes) 1 Dateien, 0 Ordner, 0 Zugriffsfehler",
+      "request_paths_before": [
+        "/v2.0/drives/Owned!Drive/root",
+        "/v2.0/drives/Owned!Drive/items/Root/children",
+        "/v2.0/drives/Owned!Drive/root",
+        "/v2.0/drives/Owned!Drive/items/Root/children"
+      ],
+      "request_paths_after": [
+        "/v2.0/drives/Owned!Drive/root",
+        "/v2.0/drives/Owned!Drive/items/Root/children",
+        "/v2.0/drives/Owned!Drive/root",
+        "/v2.0/drives/Owned!Drive/items/Root/children",
+        "/v2.0/drives/Owned!Drive/root",
+        "/v2.0/drives/Owned!Drive/items/Root/children",
+        "/v2.0/drives/Owned!Drive/root",
+        "/v2.0/drives/Owned!Drive/items/Root:/QA Measured:",
+        "/v2.0/drives/Owned!Drive/items/Measured/children",
+        "/v2.0/drives/Owned!Drive/root",
+        "/v2.0/drives/Owned!Drive/items/Root/children"
+      ],
+      "screenshot": {
+        "name": "properties-after-size.png",
+        "sha256": "3c8a3e4237e1e57ac9d3b8d331dc8ea05217e06f285c59f5a255ab731e1c6cd4",
+        "width": 696,
+        "height": 759,
+        "local_path": "build/qa-v124-onedrive-trash-uncertain/801e6cb4f7/properties-after-size.png"
+      },
+      "window_closed": true,
+      "app_exit": 0,
+      "mount_closed": true
+    }
+  }
+}

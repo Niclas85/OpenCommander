@@ -6,7 +6,7 @@
 
 ## Praktischer Abnahmestand
 
-Von **158 Windows-Fällen** sind **131 bestanden und 27 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **221 bestanden oder gleichwertig nachgeprüft, 58 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
+Von **158 Windows-Fällen** sind **131 bestanden und 27 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **222 bestanden oder gleichwertig nachgeprüft, 57 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
 
 | Teilbelegte Windows-Fälle | Für den Abschluss erforderlich |
 | --- | --- |
@@ -2755,3 +2755,9 @@ Windows-v124-Paket aus `0c4c1d79` mit 752 per Manifest geprüften Dateien und ZI
 ### Windows v124 · Beobachtung für PLACE-05
 
 Die entpackte Windows-App aus `0c4c1d79` zeigte WD Elements (D:) zwischen den beiden lokalen Testorten. Während der sechsminütigen Beobachtung wurde keine Abmeldung der Platte erkannt. Das Testfenster wurde regulär geschlossen. Windows erkannte danach weiterhin dieselbe WD Elements. Der physische Nachweis für PLACE-05 stammt aus v109. [Beobachtung unter v124](../evidence/windows-goal-local/place-05-windows-v124-elements-observation-0c4c1d79.json)
+
+### Windows v124 · REG-XP-091 bestanden
+
+Die unveränderte EXE aus `0c4c1d79` berechnete mit dem laut Register vorgesehenen kontrollierten OneDrive-Adapter zweimal 5 Byte, eine Datei, null Ordner und genau einen Zugriffsfehler für den gelöschten Eintrag. Die Varianten verwendeten je eine fremde Datei- oder Ordnerverknüpfung. Das Protokoll zeigte vor dem Klick keinen rekursiven Abruf und danach genau einen Abruf des eigenen Ordners. Für die Verknüpfung und den gelöschten Eintrag gab es keine Einzelabfrage.
+
+Die ergänzende Gegenprobe mit unverändertem rclone aus dem Windows-Paket und lokalem Graph-Testdienst ergab dieselbe Dateigrösse und null Zugriffsfehler. Der Transport gibt den gelöschten Eintrag vor der Grössenberechnung nicht an die App weiter. Alle Testfenster und Mounts schlossen. Die Konfigurationsdatei und die lokale Kontroll-Datei behielten ihre SHA-256-Werte. Der Sollfall aus dem Regressionsregister ist bestanden. [Prüfprotokoll und Aufnahmen](../evidence/windows-goal-local/reg-xp-091-windows-v124-controlled-onedrive-size-0c4c1d79.json)
