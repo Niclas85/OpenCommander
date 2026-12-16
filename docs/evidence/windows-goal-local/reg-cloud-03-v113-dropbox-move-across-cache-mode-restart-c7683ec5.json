@@ -1,0 +1,59 @@
+{
+  "case": "REG-CLOUD-03",
+  "provider": "dropbox",
+  "product_commit": "c7683ec5",
+  "exe_sha256": "0947ec16145c0dbfed936987abb6cec025546b02aa6a042fe9c6bcac54e639d5",
+  "frozen_modules": [
+    "opencommander.filesystem",
+    "opencommander.media",
+    "opencommander.online_ui",
+    "opencommander.operations",
+    "opencommander.resumable_copy",
+    "opencommander.transfers_ui",
+    "opencommander.ui",
+    "opencommander.windows_mounts"
+  ],
+  "paused": {
+    "pid": 96832,
+    "job": "b81c5cee1d404785ab57049ec7194717",
+    "real_provider_staging_verified": true,
+    "source_unchanged": true,
+    "no_public_destination": true
+  },
+  "cached": {
+    "job": "b81c5cee1d404785ab57049ec7194717",
+    "pid": 101256,
+    "writeback_active": true,
+    "saved_list_available": true,
+    "visible_refusal": "Stopped – error · details below · 99% · 2.0 MiB / 2.0 MiB · 1 / 1 files\nTotal active time 11 s\nQA move payload.bin\nDas Ziel verwendet einen rclone-Schreibcache. Die Serverkopie kann nicht bestätigt werden. Quelldaten bleiben erhalten. Ziel ohne Schreibcache verbinden und erneut versuchen. / The destination uses an rclone write-back cache. The server copy cannot be verified. Source data retained. Reconnect without write-back caching and retry.",
+    "source_unchanged": true,
+    "no_destination": true,
+    "no_success_history": true,
+    "cache_has_no_dirty_writes": true,
+    "screenshot_sha256": "1af53a259f08a1ca0149f03f5759c46d9bc79df4d672279bd98411629376440f",
+    "test_window_and_mount_closed": true,
+    "independent_provider_stage_id_preserved": true,
+    "screenshot_path": "build/qa-v113-path-destination/live-cache-move-51b14b1673/cached-resume-rejected.png"
+  },
+  "finish": {
+    "job": "b81c5cee1d404785ab57049ec7194717",
+    "pid": 47740,
+    "receipt": "a152d54f1ca448d99b527f5ead21b1dd",
+    "saved_list_available": true,
+    "first_provider_binding_preserved": true,
+    "source_removed_after_confirmed_commit": true,
+    "completed_receipts": 1,
+    "screenshot_sha256": "96d115e84cc680d1ca38836087a78da416bedc0c8161196796f5aa1616149569",
+    "original_uncommitted_history_id_retained": false,
+    "test_window_and_mount_closed": true,
+    "independent_provider_destination_sha256": "458a68d8e6bffc636fd16998909969829b9c8126bb29331b219e01a89168512f",
+    "screenshot_path": "build/qa-v113-path-destination/live-cache-move-51b14b1673/uncached-resume-completed.png"
+  },
+  "provider_sentinel_unchanged": true,
+  "test_objects_removed": true,
+  "original_qa_configuration_unchanged": true,
+  "package": "Windows v113 x64 / 0.3.25rc13",
+  "archive_sha256": "996ad476328bb743ac7ed9ef526cb106b395d151d6e04ac9a5865c7c0537e367",
+  "scope": "Three real Windows processes with the frozen Qt app modules and a dedicated synthetic folder in the already authorised Dropbox QA connection.",
+  "fixtures_used_only_in_isolated_profile": true
+}

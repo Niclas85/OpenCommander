@@ -6,7 +6,7 @@
 
 ## Praktischer Abnahmestand
 
-Von **158 Windows-Fällen** sind **131 bestanden und 27 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **218 bestanden oder gleichwertig nachgeprüft, 61 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
+Von **158 Windows-Fällen** sind **131 bestanden und 27 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **219 bestanden oder gleichwertig nachgeprüft, 60 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
 
 | Teilbelegte Windows-Fälle | Für den Abschluss erforderlich |
 | --- | --- |
@@ -2629,3 +2629,7 @@ REG-PREVIEW-02 ist bestanden. Im nativen Windows-v113-Nachtest hielt der Adapter
 ### Windows v113 · Schreibrate von pCloud auf NTFS und SMB
 
 REG-CLOUD-23 ist bestanden. Windows v113 kopierte denselben eigenen pCloud-Ordner auf NTFS und auf eine signierte Samba-Freigabe. Die App zeigte 516,1 KiB/s auf NTFS und 292,6 KiB/s auf SMB. Die unabhängig gemessenen Zielbytes ergaben 515,9 und 299,2 KiB/s. Beide Aufträge pausierten bei 2 MiB der zweiten Datei und setzten mit derselben ID fort. Die Karte zeigte Zwischenstandsprüfung, Veröffentlichung und Abschlussprüfung getrennt. Die Inhaltsprüfung zeigte alle Bytes und eine von zwei geprüften Dateien, während der Auftrag bei 50 Prozent blieb. Erst der bestätigte Abschluss lieferte 100 Prozent und einen Historieneintrag. Beide Anbieter- und Ziel-SHA-256 stimmten. Rückgängig entfernte nur die Kopie. Die Testordner beim Anbieter und das temporäre SMB-Mapping wurden entfernt. [Messwerte, Prüfsummen und Bildschirmaufnahmen](../evidence/windows-goal-local/reg-cloud-23-live-pcloud-write-rate-v113-c7683ec5.json)
+
+### Windows v113 · Gespeicherter Dropbox-Verschiebeauftrag bei geändertem Schreibcache
+
+REG-CLOUD-03 ist bestanden. In Windows v113 pausierte ein echter Dropbox-Verschiebeauftrag nach dem bestätigten direkten Anbieter-Upload in einen privaten Zwischenordner. Nach Neustart wurde derselbe Auftrag mit aktivem Schreibcache wieder angezeigt. Die App blockierte Fortsetzen mit einem Hinweis auf den Cache. Quelle, Anbieter-ID und SHA-256 des Zwischenstands blieben erhalten. Auf diesem Weg entstand weder eine veröffentlichte Datei noch ein erfolgreicher Historienbeleg. Nach einem weiteren Prozessneustart stellte die Verbindung ohne Schreibcache denselben Auftrag fertig. Der Anbieter bestätigte die Ziel-SHA-256. Die Quelle verschwand nach dem bestätigten Abschluss, der Kontrollinhalt blieb unverändert, und es entstand genau ein erfolgreicher Verschiebebeleg. Die Auftrags-ID blieb gleich. Der endgültige Historienbeleg hatte eine neue ID gegenüber dem vorläufigen Eintrag. Alle Testfenster und Mounts wurden geschlossen. Der isolierte Anbieterordner wurde entfernt. [Testbeleg und Prüfsummen](../evidence/windows-goal-local/reg-cloud-03-v113-dropbox-move-across-cache-mode-restart-c7683ec5.json)
