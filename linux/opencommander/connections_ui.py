@@ -229,7 +229,8 @@ class ConnectionsDialog(QDialog):
         selected = self.selected()
         if not selected or self.pending:
             return
-        if os.name == 'nt' and (selected.get('eject') or (selected.get('kind') == 'Network' and selected.get('unmount'))):
+        if os.name == 'nt' and (selected.get('eject') or
+                                (selected.get('kind') in ('Network', 'MTP') and selected.get('unmount'))):
             self.main.disconnect_windows_place(selected, self)
             return
         if self.main.busy:

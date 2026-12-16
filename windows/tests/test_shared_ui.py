@@ -361,6 +361,57 @@ def test_windows_connections_opens_just_mounted_device(window_without_integratio
         dialog.close()
 
 
+@pytest.mark.parametrize('paused', [False, True])
+def test_windows_portable_disconnect_preserves_pane_and_pending_transfers(
+        window_without_integration_scan, app, monkeypatch, tmp_path, paused):
+    from PySide6.QtWidgets import QMessageBox
+    from opencommander import integrations
+
+    window = window_without_integration_scan
+    window.change_language('de' if paused else 'en')
+    left, right = window.panes
+    previous, control = left.directory, right.directory
+    mount = tmp_path / 'Portable'
+    mount.mkdir()
+    source = mount / 'source.txt'
+    source.write_bytes(b'portable test data')
+    device = dict(id='wpd:test-device', name='Portable test device', kind='MTP', path=str(mount),
+                  mounted=True, eject=False, unmount=True)
+    history = []
+
+    def invoke(action='list', identifier=''):
+        history.append((action, identifier))
+        return [dict(device, path='', mounted=False, unmount=False)] if action == 'unmount' else [device]
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    monkeypatch.setattr(QMessageBox, 'question', lambda *args: QMessageBox.Yes)
+    left.navigate(mount)
+    if paused:
+        job = window.engine.transfers.create([source], control, 'keep', [])
+        card = window.transfers.add(job)
+        card.state = 'paused'
+    window.connections()
+    dialog = window.connections_dialog
+    dialog.timer.stop()
+    try:
+        wait(app, lambda: not dialog.pending)
+        dialog.items.setCurrentRow(0)
+        dialog.disconnect()
+        wait(app, lambda: not dialog.pending)
+        if paused:
+            assert history == [('list', '')]
+            assert left.directory == mount and card.state == 'paused'
+            assert dialog.status.text() == 'Ein offener Auftrag verwendet diesen Datenträger.'
+        else:
+            assert history == [('list', ''), ('unmount', device['id'])]
+            assert left.directory == previous
+            assert dialog.status.text() == 'Portable device disconnected.'
+        assert right.directory == control
+        assert source.read_bytes() == b'portable test data'
+    finally:
+        dialog.close()
+
+
 def test_windows_native_title_bars_follow_theme(tmp_path, app):
     import ctypes
     from ctypes import wintypes

@@ -4026,11 +4026,17 @@ class MainWindow(QMainWindow):
 
         de = self.language == 'de'
         eject = bool(location.get('eject'))
+        portable_device = location.get('kind') == 'MTP'
         if eject:
             title = 'Datenträger auswerfen' if de else 'Eject drive'
             prompt = 'Datenträger auswerfen: ' if de else 'Eject drive: '
             pending = 'Datenträger wird ausgeworfen …' if de else 'Ejecting drive …'
             finished = 'Datenträger ausgeworfen.' if de else 'Drive ejected.'
+        elif portable_device:
+            title = 'Tragbares Gerät trennen' if de else 'Disconnect portable device'
+            prompt = 'Gerät trennen: ' if de else 'Disconnect: '
+            pending = 'Gerät wird getrennt …' if de else 'Disconnecting portable device …'
+            finished = 'Tragbares Gerät getrennt.' if de else 'Portable device disconnected.'
         else:
             title = 'Netzlaufwerk trennen' if de else 'Disconnect network location'
             prompt = 'Verbindung trennen: ' if de else 'Disconnect: '
@@ -4047,7 +4053,7 @@ class MainWindow(QMainWindow):
             return
 
         root = mount_namespace_path(location['path'])
-        if eject:
+        if eject or portable_device:
             reserved_drives = self.windows_eject_reservations(root, status)
             if reserved_drives is None:
                 return
@@ -4067,6 +4073,8 @@ class MainWindow(QMainWindow):
         if eject:
             request = dict(location, reserved_drives=reserved_drives)
             task = Task(lambda: invoke('eject', request))
+        elif portable_device:
+            task = Task(lambda: invoke('unmount', location['id']))
         else:
             request = dict(id=location['id'], remote=location.get('remote') or location['path'])
             task = Task(lambda: invoke('disconnect-network', request))
@@ -4225,10 +4233,12 @@ class MainWindow(QMainWindow):
             device = next((row for row in self.integration_locations if row.get('path') == str(path)), None)
             if os.name == 'nt' and device:
                 eject = device.get('eject')
-                disconnect = device.get('kind') == 'Network' and device.get('unmount')
+                disconnect = device.get('kind') in ('Network', 'MTP') and device.get('unmount')
                 if eject or disconnect:
                     if eject:
                         button.disconnect_title = 'Datenträger auswerfen' if self.language == 'de' else 'Eject drive'
+                    elif device['kind'] == 'MTP':
+                        button.disconnect_title = 'Tragbares Gerät trennen' if self.language == 'de' else 'Disconnect portable device'
                     else:
                         button.disconnect_title = 'Netzlaufwerk trennen' if self.language == 'de' else 'Disconnect network location'
                     button.disconnect_place = lambda device=dict(device): self.disconnect_windows_place(device)
