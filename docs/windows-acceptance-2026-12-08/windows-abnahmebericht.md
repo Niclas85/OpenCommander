@@ -1,5 +1,9 @@
 # Windows-Abnahme · 8. Dezember 2026
 
+## Windows v101 · Warteschlange aus v99, Fortsetzen und Rückgängig
+
+Windows v101 verarbeitete 51 lokale Kopieraufträge aus einem synthetischen v99-Prüfprofil und zeigte die Seiten 1/2 und 2/2. «Alle abgeschlossenen entfernen» blendete die Seitennavigation aus. Die Historie blieb unverändert. Nach dem Neustart waren die Grenze zwei, dieselbe pausierte Auftrags-ID und der 1-MiB-Zwischenstand erhalten. Fortsetzen und Rückgängig stellten den erwarteten Zustand wieder her. Alle 51 früheren Zielprüfsummen und Historieneinträge blieben erhalten. [Prüfprotokoll mit Aufnahmen und SHA-256](../evidence/windows-goal-local/windows-v101-queue-pages-and-resume-ed05fefc.json)
+
 ## Windows v101 · Datei und Ordner im Online-Papierkorb
 
 Im entpackten Windows-v101-Paket liess Abbrechen beide Prüfobjekte unverändert. HTTP 403 zeigte den Berechtigungshinweis und erzeugte keinen Beleg. Nach Neustart und einer neuen Bestätigung verschob der lokale OneDrive-Testdienst die Datei und den nichtleeren Ordner gemeinsam in seinen Papierkorb. Die App verzeichnete beide Objekte in einem Historieneintrag und fragte keine Inhaltsbytes ab. Ein unabhängiger Fixture-Aufruf stellte beide Objektkennungen und die ursprünglichen Prüfsummen wieder her. Beim erneuten Öffnen waren beide Objekte sichtbar. Die lokale Kontrolle blieb bytegleich. [Prüfprotokoll](../evidence/windows-goal-local/windows-v101-onedrive-provider-trash-ed05fefc.json) · [Bestätigung für zwei ausgewählte Objekte](../evidence/windows-goal-local/windows-v101-onedrive-provider-trash-two-selected.png)
