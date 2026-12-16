@@ -1,0 +1,72 @@
+{
+  "cases": [
+    "AUTH-01",
+    "CLOUD-05"
+  ],
+  "status": "partial",
+  "historical_package_version": "0.3.25rc13",
+  "evidence_scope": "Earlier installed Windows app, recorded OAuth sign-ins, directory views and real provider denial of intentionally invalid credentials in isolated profile copies.",
+  "run_on_current_build_110": false,
+  "stronger_required_scope_retained": true,
+  "provider_records": {
+    "google": {
+      "signin": {
+        "path": "docs/evidence/windows-installed-acceptance-20261201/google-live-signin.json",
+        "sha256": "07bf87ccc3d4e14eda9204a31b6566cb3d84b44cec037f7e4860e4b5f09ffb4a"
+      },
+      "account_profile_saved": true,
+      "listing_verified": true,
+      "cloud_denial": {
+        "path": "docs/evidence/windows-installed-acceptance-20261201/google-live-auth-rejection.json",
+        "sha256": "b1496143b340abbbb72baa1cc4014a2dd03c86bcfaaf4a85367833236739ebc0"
+      },
+      "denial_build_sha256": "65af27eb0e165a81616956c218a92093cf7a7a1db4826bc59afcb3575dac2486",
+      "genuine_provider_rejected_test_credential": true,
+      "cached_listing_removed": true,
+      "visible_relogin_action": true,
+      "repaired_isolated_credential_restored_listing": true,
+      "original_account_revoked": false
+    },
+    "dropbox": {
+      "signin": {
+        "path": "docs/evidence/windows-installed-acceptance-20261201/dropbox-live-signin.json",
+        "sha256": "f593d468d9767c8c2a416a900961604f0769d33f78d632d4eb72f41b883afdf9"
+      },
+      "account_profile_saved": true,
+      "listing_verified": true,
+      "cloud_denial": {
+        "path": "docs/evidence/windows-installed-acceptance-20261201/dropbox-live-auth-rejection.json",
+        "sha256": "87a034dcd44c1da8755200be5aa98c76571ef32656469e359ed65df3b1193358"
+      },
+      "denial_build_sha256": "c04c3c2dba4048a984e4fafa6c48b12e4297e58734d207b05089876c04a566f5",
+      "genuine_provider_rejected_test_credential": true,
+      "cached_listing_removed": true,
+      "visible_relogin_action": true,
+      "repaired_isolated_credential_restored_listing": true,
+      "original_account_revoked": false
+    },
+    "onedrive": {
+      "signin": {
+        "path": "docs/evidence/windows-installed-acceptance-20261201/onedrive-live-signin.json",
+        "sha256": "a77c5483fb210baed1a1909cfdd2783014e8285950c96ad5809b2b9014061e18"
+      },
+      "account_profile_saved": true,
+      "listing_verified": true,
+      "cloud_denial": {
+        "path": "docs/evidence/windows-installed-acceptance-20261201/onedrive-live-auth-rejection.json",
+        "sha256": "aa0f3edf8600ae95f1e871b64f93696d4ff3b571c63dbcd58d1e50ca84aed121"
+      },
+      "denial_build_sha256": "c04c3c2dba4048a984e4fafa6c48b12e4297e58734d207b05089876c04a566f5",
+      "genuine_provider_rejected_test_credential": true,
+      "cached_listing_removed": true,
+      "visible_relogin_action": true,
+      "repaired_isolated_credential_restored_listing": true,
+      "original_account_revoked": false
+    }
+  },
+  "independent_later_readback": {
+    "path": "docs/evidence/windows-installed-acceptance-20261201/cloud-connected-final-listings.json",
+    "sha256": "941f0d906afc8c7a47711a88f6b167cb9fdabd938a28d19bae39851a7d3d776d"
+  },
+  "historical_report": "docs/windows-installierte-abnahme-2026-12-01.md"
+}
