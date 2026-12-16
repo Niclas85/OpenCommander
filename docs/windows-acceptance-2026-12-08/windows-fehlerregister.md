@@ -437,3 +437,9 @@ Betroffene Fälle **AUTH-09, SAFE-09**. Die verpflichtende Prüfung auf die Goog
 ### WIN-20261216-06 · Zeitabweichungen bei Parallelität und Schliessen im v103-Gesamtlauf
 
 Betroffene Fälle **JOB-06, REC-02, DEVICE-04, SAFE-08**. Ein Qt-Zeitgeber meldete 625 ms Unterbrechung bei 500 ms Testgrenze. Zwei weitere Tests erfüllten ihre fachlichen Prüfungen, doch die Fenster schlossen beim Aufräumen erst nach Ablauf der Grenze von 20 Sekunden. In den isolierten Wiederholungen und im Nachlauf mit 73 Fällen in ursprünglicher relativer Reihenfolge blieben alle drei Auffälligkeiten aus. Der vollständige Kontrolllauf aus demselben Commit bestand die drei Tests ebenfalls mit unveränderten Zeitgrenzen. Die Ursache des ersten Befunds bleibt ungeklärt. [Vollständiger Kontrolllauf](../evidence/windows-goal-local/windows-v103-isolated-control-regression-8f5f9e4b.json) [Prüfprotokoll](../evidence/windows-goal-local/windows-v103-full-regression-and-timing-8f5f9e4b.json)
+
+## Windows v104
+
+### WIN-20261216-07 · Tab überspringt die Apple-ID-Anmeldung
+
+Betroffene Fälle **AUTH-05, PROP-05**. In Windows v103 führte Tab vom Anzeigenamen direkt zum iCloud.com-Aufruf. v104 aus `cda5ee4c` setzt die Reihenfolge nach dem Umsetzen der Steuerelemente neu. Der Regressionstest schlug vor der Änderung fehl. Im frisch entpackten Paket waren Vorwärts- und Rückwärtsnavigation sichtbar korrekt. Der Teiltest zur echten Apple-ID-Anmeldung bleibt offen. [Prüfprotokoll](../evidence/windows-goal-local/windows-v104-icloud-tab-order-cda5ee4c.json)

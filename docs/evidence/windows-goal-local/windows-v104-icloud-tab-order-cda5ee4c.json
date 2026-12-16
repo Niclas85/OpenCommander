@@ -54,5 +54,25 @@
     "zip_members_verified": 752
   },
   "publisher_google_package_self_test": "passed",
-  "remainder": "Live Apple ID and two-factor verification remain outside this keyboard check."
+  "remainder": "Live Apple ID and two-factor verification remain outside this keyboard check.",
+  "fresh_extraction_verification": {
+    "scope": "Independent fresh ZIP extraction compared with the reviewed SHA-256 manifest; comparison with v103 manifest.",
+    "files_verified": 752,
+    "changed_files": {
+      "OpenCommander.exe": {
+        "v103": "0c6a654c2b3d57cacfe0dedffd6fa3a52988b9571a7206f38fe44cd101ef949f",
+        "v104": "7d9f64688420062b6610034ef55701456ceca406e0b6def963025a5a851b1511"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "v103": "52767e8cf5b0d96af2100d081d103ccfeca4dd27708c044e459a63799dbf6c98",
+        "v104": "217edbc005dd60c03853a9a5f2707c0dccbee3bc70bc4fa61ff6846f5a8ba93a"
+      },
+      "source/linux/opencommander/online_ui.py": {
+        "v103": "9118e94b2301daf126a4ededc425f6c9746265a0b01f08c69c0ca32b29b931ca",
+        "v104": "c9cd2aaab6846eb31e2864a7e3ae15731bc1e07799c06e2ee91924c19f754d65"
+      }
+    },
+    "zip_sha256": "b0d6840ee636690ba768e16eab8f65c604943879c7fa19100e4796fe84cb9a6c",
+    "manifest_sha256": "699f560710470c309cc68fabc013c91d12e46b6d04027a3089555444b0216cff"
+  }
 }
