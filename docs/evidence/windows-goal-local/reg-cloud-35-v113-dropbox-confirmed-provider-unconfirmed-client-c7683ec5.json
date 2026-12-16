@@ -1,0 +1,50 @@
+{
+  "case": "REG-CLOUD-35",
+  "product_commit": "c7683ec5",
+  "provider": "dropbox",
+  "exe_sha256": "0947ec16145c0dbfed936987abb6cec025546b02aa6a042fe9c6bcac54e639d5",
+  "frozen_modules": [
+    "opencommander.cloud_actions",
+    "opencommander.cloud_trash",
+    "opencommander.filesystem",
+    "opencommander.media",
+    "opencommander.online_ui",
+    "opencommander.operations",
+    "opencommander.resumable_copy",
+    "opencommander.transfers_ui",
+    "opencommander.ui",
+    "opencommander.windows_mounts"
+  ],
+  "variants": {
+    "timeout": {
+      "mutating_requests": 1,
+      "actual_public_viewer_link_observed": true,
+      "original_object_and_sentinel_unchanged": true,
+      "warning": "The provider did not confirm the share. A link may already be active at the provider. Check sharing there.",
+      "url_actions_disabled": true,
+      "real_link_revoked": true,
+      "snapshot_sha256": "db131b25d29322c76afa0d5f6f611d10deb264dbb520707706f44eec52820b1d",
+      "screenshot": "build/qa-v113-path-destination/live-share-outcome-e8cfa85376/timeout-warning.png"
+    },
+    "cancel": {
+      "mutating_requests": 1,
+      "actual_public_viewer_link_observed": true,
+      "original_object_and_sentinel_unchanged": true,
+      "warning": "The link may still be active at the provider. Check sharing on the provider website and revoke the link if needed.",
+      "url_actions_disabled": true,
+      "real_link_revoked": true,
+      "snapshot_sha256": "137b27c039faed6e11ab8e7d1703419696a53a10240b387501cb27e8fde83e44",
+      "screenshot": "build/qa-v113-path-destination/live-share-outcome-e8cfa85376/cancel-warning.png"
+    }
+  },
+  "menu_and_dialog_cancel_before_send_request_count": 0,
+  "all_source_ids_and_sha256_preserved": true,
+  "qa_folder_and_links_removed": true,
+  "qa_configuration_unchanged": true,
+  "test_window_closed": true,
+  "package": "Windows v113 x64 / 0.3.25rc13",
+  "archive_sha256": "996ad476328bb743ac7ed9ef526cb106b395d151d6e04ac9a5865c7c0537e367",
+  "method": "Verified frozen app modules and actual authenticated Dropbox writes against synthetic QA objects. The adapter did not expose the successful reply to the app, then independently checked and revoked the exact viewer link.",
+  "predecessor_controlled_variants": "reg-cloud-30-35-share-confirmation-717728b.json",
+  "earlier_fixture_setup_attempt_cleaned_before_any_share": true
+}
