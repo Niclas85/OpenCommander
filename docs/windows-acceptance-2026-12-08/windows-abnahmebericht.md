@@ -2,7 +2,7 @@
 
 ## Aktuell geprüftes Windows-Paket
 
-**Windows v113 x64 / 0.3.25rc13, Produktcommit `c7683ec5`**. Paket-Selbsttest und SHA-256-Abgleich aller 752 Dateien bestanden. Der vollständige automatisierte Windows-Nachtest ergab **1’395 bestanden, 7 übersprungen, 0 fehlgeschlagen**. Er schliesst 17 ursprünglich übersprungene Fälle ein, die mit den Modulen der entpackten EXE bestanden. Der auf v112 fehlgeschlagene Adresszeilentest bestand auf v113. Die zusätzliche Gegenprobe mit 200 Prozent Qt-Skalierung bestand ebenfalls. [Paket- und Nachtestprotokoll](../evidence/windows-goal-local/windows-v113-narrow-pane-destination-c7683ec5.json) · [v113-Gesamtlauf](../evidence/windows-goal-local/windows-v113-full-regression-c7683ec5.json) · [Windows-ZIP](../../build/qa-v113-path-destination/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [ZIP-SHA-256](../../build/qa-v113-path-destination/package-reviewed/artifacts/SHA256SUMS)
+**Windows v114 x64 / 0.3.25rc13, Produktcommit `3b347ff1`**. Der Paket-Selbsttest und der SHA-256-Abgleich aller 752 Dateien bestanden. Zehn gezielte Windows-Tests bestanden jeweils mit dem Quellcode und der entpackten EXE. Die echte iCloud-Registerkarte zeigte nach dem App-Neustart den gespeicherten Namen. Der letzte abgeschlossene automatisierte Gesamtlauf auf v113 ergab **1’395 bestanden, 7 übersprungen, 0 fehlgeschlagen**. [v114-Pakettest](../evidence/windows-goal-local/windows-v114-online-tab-icloud-restart-3b347ff1.json) · [v113-Gesamtlauf](../evidence/windows-goal-local/windows-v113-full-regression-c7683ec5.json) · [Windows-ZIP](../../build/qa-v114-online-tab-label/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [ZIP-SHA-256](../../build/qa-v114-online-tab-label/package-reviewed/artifacts/SHA256SUMS)
 
 ## Praktischer Abnahmestand
 
@@ -2665,6 +2665,10 @@ Die unveränderte Windows-v113-EXE zeigte bei einer fremden Ordner- und bei eine
 ### Windows v113 · iCloud-Dateiliste nach App-Neustart
 
 Die unveränderte Windows-EXE aus `c7683ec5` stellte den gespeicherten iCloud-Testort in zwei getrennten App-Prozessen mit unterschiedlichen WinFsp-Mounts wieder her. Beide sichtbaren Dateilisten enthielten dieselbe eigene 50-Byte-Datei. Es erschien kein Anmeldedialog. Der SHA-256-Wert stimmte in beiden Mounts und bei den unabhängigen Anbieterabrufen vor und nach dem Neustart. Beide Fenster schlossen regulär. Der Testordner und die Mounts wurden entfernt und die ursprüngliche Konfiguration blieb bytegleich. Der Befund ergänzt AUTH-05. Die lesenden Vorprüfungen zu AUTH-06 und REG-XP-156 bestätigten zwei weiterhin gültige QA-Sitzungen. Eine echte abgelaufene Sitzung mit HTTP 421 bleibt für diesen Nachtest erforderlich. [Neustart- und Anbieterbeleg](../evidence/windows-goal-local/auth-05-v113-icloud-live-two-process-restart-c7683ec5.json)
+
+### Windows v114 · Registerkarte übernimmt den gespeicherten Ortsnamen
+
+Die iCloud-Registerkarte zeigte in v113 den internen Namen des Einhängepunkts. v114 zeigt für das Stammverzeichnis eines bekannten Windows-Online-Orts dessen Anzeigenamen und für Unterordner den Ordnernamen. Die Adresszeile führt weiterhin den Pfad. Die bereits vorhandene Sperre der lokalen Registersteuerung gilt jetzt auch direkt nach dem Wiederherstellen eines Online-Orts. Der Paketnachtest bestätigte den Namen bei zwei getrennten iCloud-App-Starts, dieselbe SHA-256-Prüfsumme bei beiden Mounts und den Anbieterabgleich. Beide Fenster schlossen regulär und der eigene Testordner wurde entfernt. Zehn gezielte Windows-Tests bestanden jeweils am Quellcode und am aus der EXE geladenen UI-Modul. Linux bestand 14 Prüfungen. Zwei Windows-spezifische Fälle wurden dort übersprungen. [Paket- und Neustartbeleg](../evidence/windows-goal-local/windows-v114-online-tab-icloud-restart-3b347ff1.json)
 
 ### DEVICE-06 · Erneute lesende Prüfung von SanDisk E:
 

@@ -1,0 +1,65 @@
+{
+  "case": "AUTH-05",
+  "product_commit": "3b347ff1",
+  "exe_sha256": "50f8c3d39e61d4a964032e3677f83c3aa255d5b208438112ab56243ef8ed7ca9",
+  "fixture_name": "OC iCloud QA restart 718b2e9491.txt",
+  "archive_sha256": "7d58bb6beb170465c421a71af5829ac6feddc5c756cd96ee3f52df0192a62a0d",
+  "fixture_sha256": "50e750e9580898fc2257101b423e8cfb3e1e41a8dadae70d0916886afdaeac1e",
+  "rounds": [
+    {
+      "round": 1,
+      "app_pid": 71432,
+      "mount_pid": 63408,
+      "mounted_sha256": "50e750e9580898fc2257101b423e8cfb3e1e41a8dadae70d0916886afdaeac1e",
+      "visible_file_list": true,
+      "visible_tab_label": "QA iCloud restart 718b2e9491",
+      "normal_exit": true,
+      "mount_removed": true
+    },
+    {
+      "round": 2,
+      "app_pid": 98648,
+      "mount_pid": 52568,
+      "mounted_sha256": "50e750e9580898fc2257101b423e8cfb3e1e41a8dadae70d0916886afdaeac1e",
+      "visible_file_list": true,
+      "visible_tab_label": "QA iCloud restart 718b2e9491",
+      "normal_exit": true,
+      "mount_removed": true
+    }
+  ],
+  "provider_fixture_removed": true,
+  "prior_QA_configuration_unchanged": true,
+  "independent_provider_content_sha256_before_and_after": "50e750e9580898fc2257101b423e8cfb3e1e41a8dadae70d0916886afdaeac1e",
+  "build": "Windows v114 x64 / 0.3.25rc13",
+  "issue": "Saved online tab exposed the private mount identifier rather than the saved location name",
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "ec1c1b725f8ed7ebbfd2e4ca7a740a91c8109ae9a816cd0fbbc1d4c049509ad6"
+  },
+  "targeted_tests": {
+    "windows-source.xml": {
+      "passed": 10,
+      "skipped": 0,
+      "failed": 0,
+      "junit_sha256": "8d4368e31504b2059b07703e80ecf68cedb54e4402a9d30bd63ecf2a45ea79f5"
+    },
+    "windows-frozen.xml": {
+      "passed": 10,
+      "skipped": 0,
+      "failed": 0,
+      "junit_sha256": "73211951a2630339adc1924af6706f9de9dfbe8369e9d97763a19dfae3888336"
+    },
+    "linux-ui.xml": {
+      "passed": 14,
+      "skipped": 2,
+      "failed": 0,
+      "junit_sha256": "28a2df95762433db7ff1d2d1567d9f062eb0972a4fd5b9327ed724f162d9c1b4"
+    }
+  }
+}

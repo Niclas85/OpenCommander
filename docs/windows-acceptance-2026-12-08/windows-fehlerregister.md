@@ -471,3 +471,7 @@ Betroffene Fälle **AUTH-05 und AUTH-06**. Eine native Dateisperre verhinderte d
 ### WIN-20261216-13 · Zielordner in schmaler Windows-Adresszeile gekürzt
 
 Betroffene Fälle **NAV-01, PROP-06 und PROP-07**. Im vollständigen v112-Regressionslauf zeigte das Feld nur den abgeschnittenen Zielordner. v113 kürzt zuerst die übergeordneten Ordner. Das vollständige Feld, die Auswahl beim Fokussieren und der Ordnerwechsel per Enter wurden mit den Modulen aus der EXE nachgeprüft. [v112-Gesamtlauf](../evidence/windows-goal-local/windows-v112-full-regression-b3180637.json) · [Paket- und Nachtestprotokoll](../evidence/windows-goal-local/windows-v113-narrow-pane-destination-c7683ec5.json)
+
+### WIN-20261216-14 · Registerkarte zeigt internen Online-Einhängepunkt
+
+Beim Wiederöffnen des iCloud-Orts zeigte v113 eine interne `oc_…`-Kennung. v114 aus `3b347ff1` übernimmt den gespeicherten Ortsnamen für die aktive Registerkarte am Stamm des Online-Orts. Der Windows-Nachtest prüft lokale und gespeicherte Ansichten, den Unterordner und die Wiederherstellung. Zwei echte iCloud-Prozessstarts zeigten den Namen und dieselbe geprüfte Testdatei. [Paket- und Neustartbeleg](../evidence/windows-goal-local/windows-v114-online-tab-icloud-restart-3b347ff1.json)
