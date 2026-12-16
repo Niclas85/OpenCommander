@@ -1,0 +1,23 @@
+{
+  "case": "DEVICE-04",
+  "app_build": "Windows v128 x64",
+  "product_commit": "1df82287",
+  "status": "partial",
+  "image_sha256_before_and_after": "b21ff728094d80f8d945a8b253203bc5a29b3a4803fc95de44f2d2a2e37a6aec",
+  "image_bytes": 68157952,
+  "elevated_mount_disk_image": {
+    "code": "HRESULT 0x80070003,Mount-DiskImage",
+    "message": "Das System kann den angegebenen Pfad nicht finden. "
+  },
+  "standard_token_native_api": {
+    "api": "OpenVirtualDisk / AttachVirtualDisk",
+    "open_result": 0,
+    "attach_result": 1314,
+    "error": "AttachVirtualDisk failed",
+    "ImageDetached": true,
+    "ImageSha256After": "b21ff728094d80f8d945a8b253203bc5a29b3a4803fc95de44f2d2a2e37a6aec"
+  },
+  "elevated_native_api": "Windows dismissed the administrator prompt before the process started",
+  "existing_drives_used": false,
+  "application_variant_executed": false
+}

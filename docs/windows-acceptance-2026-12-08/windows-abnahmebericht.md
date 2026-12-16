@@ -2841,3 +2841,7 @@ Für DEVICE-04 wurde das NTFS-Testabbild ausserhalb des komprimierten Projektord
 - **START-08**. Eine Kopie des Profils der Vorgängerversion behielt unter v128 die Historie und den pausierten Zwischenstand. Ein Zweitstart leitete den Pfad an denselben Prozess weiter. Dieselbe Auftrags-ID setzte fort, alle SHA-256 stimmten und es entstand genau ein neuer Kopierbeleg.
 
 Das Standardkonto OpenCommanderQA128 verwendete ein eigenes Windows-Profil und die echte benutzerspezifische Registry. Alle Prüffenster wurden geschlossen. [Prüfprotokoll](../evidence/windows-goal-local/windows-v128-separate-account-start-acceptance-1df82287.json)
+
+### DEVICE-04 · Native Diagnose des schreibgeschützten NTFS-Abbilds
+
+Das eigene unkomprimierte NTFS-Testabbild behielt seine SHA-256. Windows verweigerte Mount-DiskImage auch mit Administratorbestätigung mit HRESULT 0x80070003. Die native Schnittstelle OpenVirtualDisk öffnete dieselbe Datei. AttachVirtualDisk meldete im normalen Windows-Token Fehler 1314 wegen fehlender Berechtigung. Windows beendete die Administratorabfrage für den direkten API-Aufruf vor dem Prozessstart. Das Abbild war ausgehängt. Die native App-Variante bleibt offen. [Diagnoseprotokoll](../evidence/windows-goal-local/device-04-v128-ntfs-native-attach-diagnostics.json)
