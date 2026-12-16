@@ -1,0 +1,98 @@
+{
+  "case": "DEVICE-01",
+  "case_status": "partial",
+  "variant": "Open / Mount in the real Windows Connections dialog with a physical Garmin WPD device",
+  "expected": "Mount only the selected device, open its root in the original pane, and hide Connections after success.",
+  "native_before": {
+    "case": "DEVICE-01",
+    "variant": "physical Garmin via Connections Open / Mount",
+    "build": "Windows v132 x64",
+    "product_commit": "67c14b0b",
+    "package_exe_sha256": "a57e00a03ab39ae253dc04df854187bcc71e395f2adf0352be7ac2c50ccec180",
+    "writes_to_portable_device": false,
+    "physical_reconnection_performed": false,
+    "status": "incomplete",
+    "seconds_from_window_to_location": 0.594,
+    "location_label": "fenix 7X Pro (MTP)",
+    "phases": [
+      "native_location_visible",
+      "open_mount_clicked",
+      "owned_garmin_mount_created",
+      "incomplete",
+      "cleanup"
+    ],
+    "mount_created": true,
+    "connections_closed_after_mount": false,
+    "application_responsive_after_mount": true,
+    "error": "TimeoutError('expected Connections to close after mount')",
+    "status_messages": [
+      "Windows drives and SMB/WebDAV shares. Connect cloud, SFTP/FTP/FTPS and HTTPS WebDAV through Online locations. Cloud mounts require WinFsp."
+    ],
+    "test_mount_removed": true,
+    "test_window_closed": true
+  },
+  "native_after": {
+    "case": "DEVICE-01",
+    "variant": "physical Garmin via Connections Open / Mount",
+    "build": "Windows v133 x64",
+    "product_commit": "90288c4b",
+    "package_exe_sha256": "17171dca958e1a055f106c5ca696523c8d1c8fea8cfe403f5315be60c09faf89",
+    "writes_to_portable_device": false,
+    "physical_reconnection_performed": false,
+    "status": "passed",
+    "seconds_from_window_to_location": 0.563,
+    "location_label": "fenix 7X Pro (MTP)",
+    "phases": [
+      "native_location_visible",
+      "open_mount_clicked",
+      "owned_garmin_mount_created",
+      "portable_root_listed_and_other_pane_intact",
+      "cleanup"
+    ],
+    "mount_created": true,
+    "connections_closed_after_mount": true,
+    "visible_storage_entries_count": 3,
+    "test_mount_removed": true,
+    "test_window_closed": true
+  },
+  "source_regression_before": {
+    "path": "build/qa-v132-mtp-device-icon/connections-portable-before.xml",
+    "sha256": "c4c3365c9568765ad74517cd3e34010c1ae8f8decb184378dd3f3d23b27107a4",
+    "tests": 3,
+    "failures": 2,
+    "skipped": 0,
+    "errors": 0
+  },
+  "source_regression_after": {
+    "path": "build/qa-v132-mtp-device-icon/connections-portable-after.xml",
+    "sha256": "774ca05be61e73d4345d6681c51bb34eff8abdb348821fc9f7723eb921684841",
+    "tests": 8,
+    "failures": 0,
+    "skipped": 0,
+    "errors": 0
+  },
+  "linux_shared_regression": {
+    "path": "build/qa-v133-connections-device-open/linux-connections.xml",
+    "sha256": "a2aad02c95400758ec54172a4d970f94a00065b6831cea10f1e459ae4b74f67e",
+    "tests": 4,
+    "failures": 0,
+    "skipped": 1,
+    "errors": 0
+  },
+  "package": {
+    "zip_sha256": "9533696b791cecdc13d0a363f23022c760a5c8ca291e8391e5ccea78a3989676",
+    "zip_bytes": 130210065,
+    "zip_members_verified": 752
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "0074c7f31bc45c6d026ea0af3fe93055cda98a1e6209deb3ab6ee1ff6b7b1204"
+  },
+  "remaining": "The physical iPhone media access and removal refresh require an iPhone."
+}

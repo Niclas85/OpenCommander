@@ -487,3 +487,7 @@ Windows v129 zeigte das physisch angeschlossene Garmin-Gerät, konnte den Ort ab
 ### WIN-20261216-15 · MTP-Gerät erscheint als Festplatte
 
 Die Korrekturen aus `172da926` und `67c14b0b` verwenden das native Windows-Gerätesymbol. In der entpackten v132-EXE erschien es unter «Orte» und «Verbindungen». Der echte Garmin-Speicher liess sich öffnen und der isolierte Mount sauber aushängen. Fünf gezielte Windows- und fünf Linux-Prüfungen bestanden. Vier Linux-Prüfungen wurden übersprungen. [Prüfbelege](../evidence/windows-goal-local/windows-v130-v132-native-views-and-portable-icon.json)
+
+### WIN-20261216-16 · «Öffnen / Einbinden» lässt den Verbindungsdialog offen
+
+Im nativen v132-Fenster band der Befehl den Garmin-Speicher ein, ohne den Dateibereich zu wechseln. Der Dialog blieb sichtbar. Commit `90288c4b` öffnet bei erfolgreicher Einbindung den angeforderten Speicher im ursprünglichen Dateibereich und blendet den Dialog aus. Ohne Dateipfad zeigt der Dialog einen Hinweis. Wenn im ursprünglichen Bereich bereits weiter navigiert wurde, bleibt die Ansicht erhalten. Der Nachtest in der entpackten v133-EXE bestätigte den Ablauf am echten Garmin-Gerät. Acht gezielte Windows- und drei Linux-Prüfungen bestanden. [Vorher, Nachher und Paketprüfung](../evidence/windows-goal-local/device-01-windows-v133-connections-mount-90288c4b.json)
