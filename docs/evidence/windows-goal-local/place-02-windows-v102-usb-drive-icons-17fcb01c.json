@@ -63,5 +63,34 @@
     "junit_sha256": "64e4e2bc2be5df1a9d0a2f3fef3b2a3a430887c658ef37feefd6d9dbad04594e",
     "source": "Frozen UI, Help and Places modules from the freshly extracted v102 EXE",
     "diagnostic": "Windows emitted a COM 0x8001010d diagnostic during the active test run. Pytest continued and exited with code 0."
+  },
+  "linux_full_qt_ui": {
+    "source_commit": "17fcb01c",
+    "distro": "Ubuntu 24.04.5 LTS",
+    "initial_run": {
+      "tests": 384,
+      "errors": 0,
+      "failures": 1,
+      "skipped": 100,
+      "passed": 283,
+      "junit_sha256": "921d11c3deb631261d99844c9b454693e15c37d81bf44d879bf0e70f10f9cd1a",
+      "seconds": 130.859,
+      "local_junit": "build/qa-v102-usb-icon/linux-ui-full.xml",
+      "failed_test": "test_icloud_password_field_does_not_reuse_plaintext_default",
+      "setup_issue": "The private profile and test PATH contained no rclone binary."
+    },
+    "verified_run": {
+      "tests": 384,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 100,
+      "passed": 284,
+      "junit_sha256": "a580305d6cc92452eb524cb5ffe0125d2e2a82bcdee482700c1a2b85b220b7f9",
+      "seconds": 144.46,
+      "local_junit": "build/qa-v102-usb-icon/linux-ui-full-with-rclone.xml",
+      "rclone_version": "1.75.2",
+      "rclone_sha256": "ed7ab1f17876bb006c3df3949a3044959671afd9112362dacaa5dd1647735bc1",
+      "skip_scope": "Windows-specific cases"
+    }
   }
 }
