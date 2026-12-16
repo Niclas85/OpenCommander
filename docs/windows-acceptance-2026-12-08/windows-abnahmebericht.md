@@ -2807,3 +2807,7 @@ Ubuntu prüfte die Wiederaufnahme und die gemeinsame Qt-Oberfläche. Im ersten L
 Der unveränderte iCloud-Helfer aus Produktcommit 148c76eb bestätigte für zwei Schreibweisen im gleichen synthetischen Konto denselben kanonischen Pfad, dieselbe Datei- und Eltern-ID sowie denselben ETag. Ein zweites synthetisches Konto mit denselben Objekt-IDs lieferte einen anderen Kontonachweis. Das aus der EXE geladene Transfermodul wies geänderte Versionen, Eltern-IDs und Konten sowie fehlende ETags, mehrdeutige Pfade und ungeklärte Freigaben zurück. Die SHA-256 des gespeicherten Prüf-Zwischenstands blieb unverändert. Alle Anbieterantworten im v127-Lauf kamen vom lokalen TLS-Prüfdienst.
 
 REG-XP-082 bleibt für den vollständigen Windows-Lauf mit verschachteltem Ordner über Neustart, Fortsetzen und Rückgängig sowie für den Vergleich zweier echter Testkonten teilbelegt. Der frühere Abnahmebeleg für den tatsächlichen iCloud-Dateidownload bleibt verlinkt. [Windows-v127-Prüfprotokoll](../evidence/windows-goal-local/reg-xp-082-windows-v127-icloud-path-checkpoint-148c76eb.json)
+
+### Windows v127 · PLACE-05 mit WD Elements
+
+Die entpackte v127-App zeigte WD Elements (D:) zwischen «QA Place B» und «QA Place A». Windows meldete dieselbe Volume-ID während des sechsminütigen Beobachtungsfensters durchgehend als verbunden. Das Prüffenster schloss regulär und D: blieb verfügbar. Der physische Nachweis für den bestandenen Fall stammt aus v109. [Prüfprotokoll](../evidence/windows-goal-local/place-05-windows-v127-physical-elements-148c76eb.json)

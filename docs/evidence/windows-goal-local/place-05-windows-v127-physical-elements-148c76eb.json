@@ -1,0 +1,37 @@
+{
+  "case": "PLACE-05",
+  "build": "Windows v127 x64",
+  "product_commit": "148c76eb",
+  "zip_sha256": "c43ad920c4ffef9a2195f94f0d7c34f6f943b20cac32d91a0e48afb5f8a4a8a4",
+  "exe_sha256": "d563263b680ed7911e1adb57195daa3af1dda325c581ed12c0648ac1c920f576",
+  "initial_volume": "\\\\?\\volume{005c1a70-98e8-48e6-8809-334901dc6e32}\\",
+  "automated_eject": false,
+  "injected_mouse": false,
+  "writes_to_usb": false,
+  "events": [
+    {
+      "event": "ready_for_manual_safe_eject",
+      "time": "2026-12-16T14:04:29.641425+01:00"
+    },
+    {
+      "event": "incomplete",
+      "time": "2026-12-16T14:10:29.664380+01:00"
+    },
+    {
+      "event": "qa_window_closed",
+      "time": "2026-12-16T14:10:29.847850+01:00",
+      "device_same": true
+    }
+  ],
+  "status": "partial",
+  "reason": "Timed out waiting for physical removal",
+  "test_window_closed": true,
+  "visible_places": {
+    "initial": [
+      "QA Place B",
+      "Elements (D:)",
+      "QA Place A"
+    ]
+  },
+  "seconds_waiting_for_manual_removal": 360.023
+}
