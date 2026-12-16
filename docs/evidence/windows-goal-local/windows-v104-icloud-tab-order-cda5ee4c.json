@@ -1,0 +1,58 @@
+{
+  "case": "AUTH-05 keyboard navigation subcheck",
+  "status": "passed",
+  "build": "Windows v104 x64 / 0.3.25rc13",
+  "product_commit": "cda5ee4c",
+  "failure_on_v103": "Tab from display name selected iCloud.com before the Apple ID sign-in.",
+  "expected_order": [
+    "Display name",
+    "Connect with Apple ID",
+    "Use an existing private configuration",
+    "View iCloud.com",
+    "Cancel"
+  ],
+  "packaged_gui": {
+    "keyboard_order_observed": true,
+    "shift_tab_from_cancel_returns_to_website": true,
+    "mode": "English, dark, native Windows, Qt process scale 150%",
+    "access": "No login action or website opened",
+    "closed": true
+  },
+  "regression_before": {
+    "path": "build/qa-v104-icloud-tab-order/before.xml",
+    "sha256": "8c21fa004b886d19757e05b6e4c6630cf891e1237ed4715d00bdebf853984e1d",
+    "counts": {
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "regression_after": {
+    "path": "build/qa-v104-icloud-tab-order/after.xml",
+    "sha256": "dfac71fc177f77f4f1f111b96f4614d90d3e45c9bbdba8eb392549eccb95aa74",
+    "counts": {
+      "tests": 31,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    }
+  },
+  "package_integrity": {
+    "entries": 752,
+    "manifest_sha256": "699f560710470c309cc68fabc013c91d12e46b6d04027a3089555444b0216cff",
+    "app_exe_sha256": "7d9f64688420062b6610034ef55701456ceca406e0b6def963025a5a851b1511",
+    "previous_manifest_sha256": "b3ca7d7f21e49537ab613d1e7062a0ecdac85f2f81cd3d0029c21a1a614e24c2",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.online_ui"
+    ]
+  },
+  "archive_integrity": {
+    "zip_sha256": "b0d6840ee636690ba768e16eab8f65c604943879c7fa19100e4796fe84cb9a6c",
+    "zip_bytes": 130178251,
+    "zip_members_verified": 752
+  },
+  "publisher_google_package_self_test": "passed",
+  "remainder": "Live Apple ID and two-factor verification remain outside this keyboard check."
+}
