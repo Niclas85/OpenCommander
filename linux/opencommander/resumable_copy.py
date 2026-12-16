@@ -61,15 +61,17 @@ def remove_verified_partial(target, verified, size):
     target.unlink()
 
 
-def digest_file(engine, path, resuming=False, *, readback=False):
+def digest_file(engine, path, resuming=False, *, readback=False, minimum_size=0):
     digest = hashlib.sha256()
+    size = 0
     with os.fdopen(open_regular(path, os.O_RDONLY), 'rb') as stream:
         while True:
             engine.check_cancel()
             block = stream.read(1024 * 1024)
             if not block:
-                return digest.hexdigest()
+                return digest.hexdigest() if size >= minimum_size else None
             digest.update(block)
+            size += len(block)
             if resuming:
                 engine.transfer_metrics['resume_bytes_checked'] += len(block)
                 engine.report_transfer('resuming', path.name)
@@ -262,10 +264,14 @@ def wait_for_staged_upload(engine, target, size, expected, actual):
             actual = None
         if actual == size:
             engine.report_transfer('verifying', target.name)
-            if digest_file(engine, target) != expected:
+            digest = digest_file(engine, target, minimum_size=size)
+            if digest == expected:
+                return True
+            if digest is not None:
                 raise SafetyError('Prüfsumme der Zwischendatei stimmt nicht überein / '
                                   f'Staged upload checksum mismatch: {target}')
-            return True
+            # A provider can report the final size before the contents become
+            # readable. Wait for a full read, without accepting a different hash.
         if actual is not None and actual > size:
             return False
         if actual is not None and actual > confirmed:

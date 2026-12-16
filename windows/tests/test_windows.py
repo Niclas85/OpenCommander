@@ -129,6 +129,33 @@ def test_delayed_rclone_upload_is_read_back_before_accepting_size(tmp_path, monk
             resumable_copy.written_file_has_size(engine, target, len(expected), expected_hash, True)
 
 
+def test_staged_rclone_upload_waits_when_final_size_precedes_full_readback(tmp_path, monkeypatch):
+    from hashlib import sha256
+    from opencommander import resumable_copy
+
+    expected = b'completed staging file'
+    target = tmp_path / 'upload.bin'
+    target.write_bytes(expected[:8])
+    original_lstat = Path.lstat
+    readings = []
+
+    def published_size(path):
+        if path == target:
+            return SimpleNamespace(st_size=len(expected))
+        return original_lstat(path)
+
+    def publish_contents(delay):
+        readings.append(delay)
+        target.write_bytes(expected)
+
+    monkeypatch.setattr(Path, 'lstat', published_size)
+    monkeypatch.setattr(resumable_copy.time, 'sleep', publish_contents)
+    engine = FileEngine(tmp_path / 'state')
+
+    assert resumable_copy.wait_for_staged_upload(engine, target, len(expected), sha256(expected).hexdigest(), 0)
+    assert readings == [0.25]
+
+
 @pytest.mark.parametrize('change_published_file', [False, True])
 def test_native_network_copy_proves_published_bytes_against_checkpoint(tmp_path, monkeypatch, change_published_file):
     from opencommander import resumable_copy
