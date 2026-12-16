@@ -1,0 +1,27 @@
+{
+  "case": "START-02",
+  "product_commit": "74597d77",
+  "build": "Windows v109 x64 / 0.3.25rc13",
+  "exe_sha256": "e9d43045d4d70225da540dc595a3df0f9f37bc21e7fb64b871a4f257287ba937",
+  "install_ps1_sha256": "956c93ac74b05936dc9a0d992ea299911126637880470c3b3cbc7a2b3ba27edd",
+  "uninstall_ps1_sha256": "3cab1120f300b3a4bdb24be81de17526ad40b2792f40487fcb80ef3b602a99e9",
+  "private_programs_in_script_copy": true,
+  "separate_windows_user": false,
+  "initial_folder_default_preserved": true,
+  "shortcut_target_and_quoted_private_profile_verified": true,
+  "explorer_directory_and_drive_verbs_verified": true,
+  "private_shortcut_and_explorer_verbs_removed": true,
+  "default_remained_explore_after_uninstall": true,
+  "user_folder_default_and_start_menu_shortcut_unchanged": true,
+  "status": "partial",
+  "scope": "Local portable package shell integration on the existing Windows account",
+  "controlled_adaptations": [
+    "Redirected HKCU to a unique temporary branch for the PowerShell process.",
+    "Temporary copies substituted the Programs folder. Installer copy received the original package root."
+  ],
+  "windows_shortcut_native_launch": true,
+  "native_app_window_and_fixture_visible": true,
+  "native_test_window_closed": true,
+  "fixture_sha256": "aafdddaaa49e7dc83ffe8b902eb6963b38889f3d52d501c3ac1e63ccb0112fe3",
+  "remaining": "Normal Start menu and official installer in a separate Windows login are still untested."
+}
