@@ -77,7 +77,7 @@ class EntryModel(QAbstractTableModel):
         super().__init__(pane)
         self.pane = pane
         self.entries = []
-        self.name_keys = ()
+        self.name_keys = ((), ())
         self.formatted = {}
         style = QApplication.style()
         self.folder_icon = QIcon(style.standardIcon(QStyle.SP_DirIcon).pixmap(24, 24))
@@ -185,22 +185,46 @@ class EntryModel(QAbstractTableModel):
 
     def replace(self, entries):
         keys = name_sort_keys(entries)
+        # Reverse the folder key in descending order to keep folders first.
+        name_keys = (
+            tuple((not entry.directory, key) for entry, key in zip(entries, keys)),
+            tuple((entry.directory, key) for entry, key in zip(entries, keys)),
+        )
         self.beginResetModel()
         self.entries = entries
-        self.name_keys = keys
+        self.name_keys = name_keys
         self.formatted.clear()
         self.endResetModel()
 
 
 class EntryProxy(QSortFilterProxyModel):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._entry_model = None
+        self._name_order = None
+
+    def setSourceModel(self, model):
+        self._entry_model = model
+        super().setSourceModel(model)
+
+    def sort(self, column, order=Qt.AscendingOrder):
+        # The file pane configures its sort role before enabling sorting.
+        # Resolve the comparison mode once, outside Qt's comparison loop.
+        self._name_order = None
+        if (column == 0 and self.sortRole() == Qt.UserRole
+                and self.sortCaseSensitivity() == Qt.CaseSensitive and not self.isSortLocaleAware()):
+            self._name_order = int(order == Qt.DescendingOrder)
+        super().sort(column, order)
+
     def lessThan(self, left, right):
-        model = self.sourceModel()
-        a, b = model.entries[left.row()], model.entries[right.row()]
+        left_row, right_row = left.row(), right.row()
+        model = self._entry_model
+        if self._name_order is not None:
+            keys = model.name_keys[self._name_order]
+            return keys[left_row] < keys[right_row]
+        a, b = model.entries[left_row], model.entries[right_row]
         if a.directory != b.directory:
             return a.directory if self.sortOrder() == Qt.AscendingOrder else b.directory
-        if (left.column() == right.column() == 0 and self.sortRole() == Qt.UserRole
-                and self.sortCaseSensitivity() == Qt.CaseSensitive and not self.isSortLocaleAware()):
-            return model.name_keys[left.row()] < model.name_keys[right.row()]
         return super().lessThan(left, right)
 
 

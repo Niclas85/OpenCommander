@@ -140,4 +140,4 @@ def test_resets_replace_keys_when_rows_change(app, tmp_path):
     assert names() == ['a-new', 'z-new']
     model.replace([])
     assert names() == []
-    assert model.name_keys == ()
+    assert model.name_keys == ((), ())
