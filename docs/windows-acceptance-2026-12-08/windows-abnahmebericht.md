@@ -9,6 +9,8 @@
 
 **Prüfkandidat Windows v130, Produktcommit 2893b19b.** Das entpackte Paket öffnete die physisch angeschlossene Garmin fēnix 7X Pro als MTP-Ort. Der Test erfasste die Speicherliste ohne Schreibzugriff. Der Ort blieb nach dem Ausblenden und App-Neustart verborgen. Nach erneutem Einblenden öffnete sich der Speicher. Ausblenden im eingebundenen Zustand liess den Mount bestehen. Das iPhone bleibt separat zu prüfen. [v130-Prüfbeleg](../evidence/windows-goal-local/device-01-windows-v130-garmin-wpd-2893b19b.json) · [Windows-x64-Paket](../../build/qa-v130-wpd-helper/package-reviewed/artifacts/OpenCommander-windows-x64.zip)
 
+Der vollständige v130-Regressionslauf ergab 1’439 bestandene und sieben übersprungene Fälle. Dazu gehören 53 native Paketprüfungen und ein Test mit der vorherigen rclone-Version. [JUnit-Auswertung und SHA-256](../evidence/windows-goal-local/windows-v130-full-regression-2893b19b.json)
+
 **Prüfkandidat Windows v129, Produktcommit ed35b8f6.** Die entpackte EXE bestand die kompakte Tastaturnavigation und den Paketstart. Die reguläre Installation steht weiterhin auf v128. [v129-Prüfbeleg](../evidence/windows-goal-local/windows-v129-compact-keyboard-home-end-ed35b8f6.json) · [v129-Paket](../../build/qa-v129-compact-keyboard/package-reviewed/artifacts/OpenCommander-windows-x64.zip)
 
 Der vollständige v129-Regressionslauf ergab 1’437 bestandene und sieben übersprungene Fälle. Dazu gehören 53 native Paketprüfungen und ein Kompatibilitätslauf mit der vorherigen rclone-Version. Fünf Fälle benötigen Windows-Symlinkrechte, zwei verwenden Linux-Dienste. [JUnit-Auswertung und SHA-256](../evidence/windows-goal-local/windows-v129-full-regression-ed35b8f6.json)
