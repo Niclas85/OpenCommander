@@ -2,6 +2,42 @@
 from test_ui import *
 
 
+def test_windows_native_title_bars_follow_theme(tmp_path, app):
+    import ctypes
+    from ctypes import wintypes
+
+    if app.platformName() != 'windows' or sys.getwindowsversion().build < 22000:
+        pytest.skip('requires Windows 11 native window frames')
+    hints = app.styleHints()
+    if hints.accessibility().contrastPreference() == Qt.ContrastPreference.HighContrast:
+        pytest.skip('system high contrast owns the native window frame')
+    attribute = ctypes.windll.dwmapi.DwmGetWindowAttribute
+    attribute.argtypes = [wintypes.HWND, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD]
+    attribute.restype = ctypes.c_long
+
+    def dark_frame(widget):
+        value = wintypes.BOOL()
+        assert attribute(int(widget.winId()), 20, ctypes.byref(value), ctypes.sizeof(value)) == 0
+        return bool(value.value)
+
+    window = MainWindow(tmp_path / 'state', tmp_path, tmp_path)
+    try:
+        window.dark = True
+        window.apply_theme()
+        window.show()
+        window.help()
+        dialog = window.help_dialog
+        wait(app, lambda: dialog.isVisible() and dark_frame(window) and dark_frame(dialog))
+        window.toggle_theme()
+        wait(app, lambda: not dark_frame(window) and not dark_frame(dialog))
+        window.toggle_theme()
+        wait(app, lambda: dark_frame(window) and dark_frame(dialog))
+    finally:
+        window.close()
+        wait(app, lambda: not window.isVisible() and not window.tasks)
+        hints.unsetColorScheme()
+
+
 @pytest.mark.parametrize(('language', 'failure', 'message'), [
     ('de', 'metadata', 'Ordner «QA OneDrive» wurde erstellt. Rückgängig ist nicht verfügbar.'),
     ('en', 'account', 'Folder “QA OneDrive” was created. Undo is unavailable.'),

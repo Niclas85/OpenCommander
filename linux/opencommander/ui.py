@@ -4418,6 +4418,12 @@ class MainWindow(QMainWindow):
             dialog.theme_checkbox.blockSignals(False)
 
     def apply_theme(self):
+        if QApplication.platformName() == 'windows':
+            hints = QApplication.styleHints()
+            if hints.accessibility().contrastPreference() == Qt.ContrastPreference.HighContrast:
+                hints.unsetColorScheme()
+            else:
+                hints.setColorScheme(Qt.ColorScheme.Dark if self.dark else Qt.ColorScheme.Light)
         bg, panel, inset, fg, muted, border, selection = (
             ('#171e2d', '#242e40', '#1c2638', '#e8eef9', '#afbed3', '#40516b', '#334f76') if self.dark else
             ('#eaf0fa', '#ffffff', '#f0f4fc', '#202c43', '#53647c', '#c9d6e8', '#dceaff'))
