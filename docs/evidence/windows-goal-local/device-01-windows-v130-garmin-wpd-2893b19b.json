@@ -52,5 +52,28 @@
     "zip_members_verified": 752
   },
   "case_status": "partial",
-  "remaining": "Physical iPhone media access and sidebar refresh after removal"
+  "remaining": "Physical iPhone media access and sidebar refresh after removal",
+  "native_visibility_retest": {
+    "case": "DEVICE-01",
+    "variant": "physical Garmin WPD visibility before and after restart and mount",
+    "build": "Windows v130 x64",
+    "product_commit": "2893b19b",
+    "package_exe_sha256": "f34d2d0d01ca6d4f596fb42e085928910672708d5a01682cd864e6805ed59d19",
+    "writes_to_portable_device": false,
+    "physical_reconnection_performed": false,
+    "status": "passed",
+    "seconds_from_window_to_location": 0.5,
+    "location_label": "fenix 7X Pro (MTP)",
+    "phases": [
+      "native_location_visible",
+      "unmounted_device_hidden_in_places",
+      "hidden_after_restart_and_present_in_settings",
+      "mounted_device_hidden_with_mount_intact",
+      "portable_root_listed_and_other_pane_intact",
+      "cleanup"
+    ],
+    "visible_storage_entries_count": 3,
+    "test_mount_removed": true,
+    "test_window_closed": true
+  }
 }
