@@ -1,5 +1,9 @@
 # Windows-Abnahme · 8. Dezember 2026
 
+## Windows v101 · Gemeinsame Parallelitätsgrenze für WebDAV und NTFS
+
+Die entpackte v101-EXE zeigte mit vier unabhängig freigebbaren WebDAV-Lesevorgängen und einer wartenden NTFS-Kopie die Werte 1/1, 4/4, 4/2, 2/2 und 0/2. Beim Senken der Grenze liefen die vier begonnenen Aufträge weiter. Der lokale Auftrag startete nach dem nächsten freien Platz, während noch ein WebDAV-Auftrag lief. Alle fünf SHA-256-Prüfsummen und Kopierbelege stimmten. Nach erneutem Start blieb die Grenze zwei gespeichert. [Prüfprotokoll mit SHA-256](../evidence/windows-goal-local/windows-v101-mixed-webdav-ntfs-parallelism-ed05fefc.json)
+
 ## Windows v101 · Warteschlange aus v99, Fortsetzen und Rückgängig
 
 Windows v101 verarbeitete 51 lokale Kopieraufträge aus einem synthetischen v99-Prüfprofil und zeigte die Seiten 1/2 und 2/2. «Alle abgeschlossenen entfernen» blendete die Seitennavigation aus. Die Historie blieb unverändert. Nach dem Neustart waren die Grenze zwei, dieselbe pausierte Auftrags-ID und der 1-MiB-Zwischenstand erhalten. Fortsetzen und Rückgängig stellten den erwarteten Zustand wieder her. Alle 51 früheren Zielprüfsummen und Historieneinträge blieben erhalten. [Prüfprotokoll mit Aufnahmen und SHA-256](../evidence/windows-goal-local/windows-v101-queue-pages-and-resume-ed05fefc.json)

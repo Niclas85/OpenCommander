@@ -1,0 +1,90 @@
+{
+  "case": "708-QUEUE",
+  "package": "Windows v101 / ed05fefc",
+  "manifest_sha256": "92435d352c22ee79c903d7c3cfedbfd197f5dc2e4304beb6b650be64ec0fb3bf",
+  "exe_sha256": "b33c95b76f82a3706427c3c63975beb9f4d1056f01c1fdf5c63d39c007bada54",
+  "transfer_ids": {
+    "QA remote 0.bin": "14ce8da398354766b3f0194059082f7b",
+    "QA remote 1.bin": "b0b06c384b6a4e1184195b6cecbfe5d6",
+    "QA remote 2.bin": "90e66ad1f42442219a5900f50e34bf02",
+    "QA remote 3.bin": "1e2bcea022da4b74a11b33ece1ba39eb",
+    "QA local final.bin": "62fe2a6aca10453a82f8f31070d36eb6"
+  },
+  "observed": [
+    [
+      {
+        "Name": "Parallel: 1/1",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true
+      }
+    ],
+    [
+      {
+        "Name": "Parallel: 4/4",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true
+      }
+    ],
+    [
+      {
+        "Name": "Parallel: 4/2",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true
+      }
+    ],
+    [
+      {
+        "Name": "Parallel: 2/2",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true
+      }
+    ],
+    [
+      {
+        "Name": "Parallel: 0/2",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true
+      }
+    ]
+  ],
+  "local_started_with_a_webdav_job_still_running": true,
+  "parallel_limit_after_restart": [
+    {
+      "Name": "Parallel: 0/2",
+      "Type": "ControlType.Text",
+      "Value": null,
+      "Enabled": true
+    }
+  ],
+  "file_sha256": {
+    "QA remote 0.bin": "0c54450dbbfa8a39de61b088280dd8ce058b363d1b58bcdef53d50151cf9e766",
+    "QA remote 1.bin": "a7957689e3de21b25e34883377b83ed53db2cac4a48c29c24722d839ebccd94e",
+    "QA remote 2.bin": "caa03ff13e7c4681d680bc579ec38f741e5b2f2189bc5770b5dac8785ad7af60",
+    "QA remote 3.bin": "40ee91dd80dd4a091ba663647255bfdf5d9cfa4aa3f4c4d47dc837b8ba526702",
+    "QA local final.bin": "1448d06b08f61f56e5729215c0a505235f72e759aaa111eede0087cc27feded0"
+  },
+  "independent_control_sha256": "23367708d51e18b1b25719fb18e93b848945f42b5fcaf2dafe5aabc8fb9725b6",
+  "copy_receipts": 5,
+  "status": "passed",
+  "measured_parallelism": [
+    "1/1",
+    "4/4",
+    "4/2",
+    "2/2",
+    "0/2"
+  ],
+  "owned_test_window_closed": true,
+  "mount_process_closed": true,
+  "archive_sha256": "53c49beb70f8cb12d21917ba7cd91f99f78d5b0e0ffba008db56bcd4dae3a7b7",
+  "scope": "Actual unpacked Windows v101 EXE with bundled rclone/WinFsp. Four independent reads from a private read-only loopback WebDAV fixture and one local NTFS copy. No external account or production share.",
+  "raw_proof": {
+    "path": "build/qa-v101-localized-help/92819f22ad/parallel-proof.json",
+    "sha256": "ce3b4b73eb3f719ba185aa085f715792d0c866822ad732aa49a21eab8aac67cd"
+  },
+  "test_environment_note": "An initial UI Automation tree query was transiently unavailable. The rerun repolled that query and completed the entire test."
+}
