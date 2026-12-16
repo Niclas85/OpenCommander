@@ -1,7 +1,7 @@
 import json
 
 from PySide6.QtCore import QSize
-from PySide6.QtGui import QImage
+from PySide6.QtGui import QImage, QPageSize
 from PySide6.QtPdf import QPdfDocument
 from PySide6.QtPrintSupport import QPrinter, QPrintPreviewDialog
 from PySide6.QtWidgets import QApplication
@@ -26,6 +26,9 @@ def test_handbook_print_uses_local_image_and_package_revision(tmp_path, monkeypa
     assert source.save(str(assets / 'sample.png'))
     handbook.write_text(
         '<main id="inhalt"><h1>Print fixture</h1>'
+        '<p>Handbook body example. '
+        + 'A readable phrase that wraps within the available width. ' * 8
+        + 'LongLineEnd</p>'
         '<img src="assets/sample.png" width="100" height="60" alt="Available illustration">'
         '<span class="zoom-hint">Browser zoom label</span>'
         '<img src="assets/missing.png" width="100" height="60" alt="Unavailable illustration">'
@@ -39,6 +42,7 @@ def test_handbook_print_uses_local_image_and_package_revision(tmp_path, monkeypa
         printer = dialog.printer()
         printer.setOutputFormat(QPrinter.PdfFormat)
         printer.setOutputFileName(str(pdf_path))
+        printer.setPageSize(QPageSize(QPageSize.A4))
         dialog.paintRequested.emit(printer)
         return 0
 
@@ -53,6 +57,12 @@ def test_handbook_print_uses_local_image_and_package_revision(tmp_path, monkeypa
         assert __version__ in text and revision[:12] in text
         assert 'Unavailable illustration' in text
         assert 'Browser zoom label' not in text
+        assert pdf.pagePointSize(0).toSize() == QSize(595, 842)
+        start = text.index('Handbook body example')
+        body = pdf.getSelectionAtIndex(0, start, len('Handbook body example')).boundingRectangle()
+        assert body.height() >= 7
+        end = pdf.getSelectionAtIndex(0, text.index('LongLineEnd'), len('LongLineEnd')).boundingRectangle()
+        assert end.top() > body.top() and end.right() < pdf.pagePointSize(0).width() - 20
         page = pdf.render(0, QSize(300, 425)).convertToFormat(QImage.Format_RGB888)
         pixels = bytes(page.bits())
         # Qt may encode opaque PDF images as JPEG, which shifts solid RGB slightly.

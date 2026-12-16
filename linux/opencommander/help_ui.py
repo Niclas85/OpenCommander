@@ -6,7 +6,7 @@ import re
 import sys
 
 from PySide6.QtCore import Qt, QUrl
-from PySide6.QtGui import QDesktopServices, QImage, QKeySequence, QShortcut, QTextCursor, QTextDocument
+from PySide6.QtGui import QDesktopServices, QImage, QKeySequence, QShortcut, QTextCursor, QTextDocument, QTextOption
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QLineEdit,
                                QStackedWidget, QTextBrowser)
 
@@ -87,7 +87,14 @@ class HandbookView(QTextBrowser):
         document = QTextDocument()
         base = self.document().baseUrl()
         document.setBaseUrl(base)
-        document.setDefaultFont(self.document().defaultFont())
+        # The display theme uses pixels. Printer pixels are much smaller at
+        # high resolution, so set the handbook's print font in physical points.
+        font = self.document().defaultFont()
+        font.setPointSizeF(11)
+        document.setDefaultFont(font)
+        print_options = document.defaultTextOption()
+        print_options.setWrapMode(QTextOption.WrapAtWordBoundaryOrAnywhere)
+        document.setDefaultTextOption(print_options)
 
         def prepare_image(match):
             tag, source = match.group(0), match.group(1)
