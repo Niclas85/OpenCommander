@@ -24,7 +24,8 @@
     "places_dark": "both USB buttons orange; Filesystem and mapped share retain distinct native symbols",
     "places_light": "both USB buttons orange; Filesystem and mapped share retain distinct native symbols",
     "connections_light": "D: and E: each show orange icon and USB label; C: shows Drive and mapped share shows Network",
-    "test_windows_closed": true
+    "test_windows_closed": true,
+    "connections_dark_de_150": "Fresh Windows EXE in an isolated German profile with QT_SCALE_FACTOR=1.5. Places and Connections distinguish both orange USB devices, the internal drive and the mapped share. Dialog and main window closed."
   },
   "render_check": {
     "pixel_sizes": [
@@ -40,5 +41,27 @@
     "passed": 8,
     "failed": 0,
     "junit_sha256": "b57a236b5084ce5821703e9de94de0f9d5bf8891b7cc391cf12b056b985f0e38"
+  },
+  "linux_places_regression": {
+    "tests": 31,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 9,
+    "passed": 22,
+    "junit_sha256": "bc3b2487b5e77912bd626c3cab61936c2ebf983f9b0aa6bb619a3b8b4061341b",
+    "distro": "Ubuntu 24.04.5 LTS",
+    "source_commit": "17fcb01c",
+    "source_archive_sha256": "47fa82ddb383c7c8c7fd2bc755143e3aedf6766b2d7676866b1cdfa9a06d2739",
+    "skip_scope": "Windows drive error and Windows removable-volume enumeration cases"
+  },
+  "windows_native_frame_regression": {
+    "tests": 17,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 17,
+    "junit_sha256": "64e4e2bc2be5df1a9d0a2f3fef3b2a3a430887c658ef37feefd6d9dbad04594e",
+    "source": "Frozen UI, Help and Places modules from the freshly extracted v102 EXE",
+    "diagnostic": "Windows emitted a COM 0x8001010d diagnostic during the active test run. Pytest continued and exited with code 0."
   }
 }
