@@ -1,0 +1,155 @@
+{
+  "case": "REG-XP-082",
+  "controlled_native_variant": "passed",
+  "case_status": "partial",
+  "product_commit": "1df82287",
+  "package": {
+    "zip_sha256": "ee57f9ccfe71bdabe7837a47cdca455a2c16e7004c4174fa0ee2c1876e0c7428",
+    "zip_bytes": 130204477,
+    "zip_members_verified": 752,
+    "entries": 752,
+    "manifest_sha256": "0339a099dca52451c56500d9d05daa821b3e727886841321899e3ba57070babd",
+    "app_exe_sha256": "e922943d77f891a5d6aefe1bb5a7d4808b1ec1ad20803076e64df45b23478339",
+    "previous_manifest_sha256": "3cedbd1a9dda59b59e661d21c97284e5958d11d450412a2bd8d290071d8aec07",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.icloud_transfer"
+    ]
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "0339a099dca52451c56500d9d05daa821b3e727886841321899e3ba57070babd"
+  },
+  "targeted_tests": {
+    "Windows": {
+      "tests": 253,
+      "skipped": 2,
+      "errors": 0,
+      "failures": 0
+    },
+    "Ubuntu": {
+      "tests": 247,
+      "skipped": 72,
+      "errors": 0,
+      "failures": 0
+    }
+  },
+  "setup": "Unchanged OpenCommander EXEs from the verified ZIPs. Separate Windows desktop and synthetic files. A test launcher forwarded metadata calls to the unchanged iCloud helper with a process-scoped CA. A read-only WinFsp mount on local NTFS supplied fixture content. The last nested file was temporarily locked on the backing volume.",
+  "before": {
+    "exe_sha256": "d563263b680ed7911e1adb57195daa3af1dda325c581ed12c0648ac1c920f576",
+    "error": "iCloud-Quelle oder Verbindung wurde geändert. Gespeicherter Zwischenstand bleibt erhalten. / iCloud source or connection changed. Saved progress has been retained.",
+    "staging_started": false,
+    "window_closed": true,
+    "mount_process_exited": true
+  },
+  "after": {
+    "phases": [
+      "native_window_open",
+      "native_listing_snapshot",
+      "native_f5_retained_first_file_and_order",
+      "native_resume_refused_changed_nested_etag",
+      "native_resume_same_id_completed_once",
+      "native_undo_after_restart",
+      "cleanup"
+    ],
+    "job_id": "dfa7a540f8d141708e64275d4ac2e854",
+    "first_saved_sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+    "source_sha256": {
+      "Report.txt": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+      "Z-Nested/Second.txt": "e8f07f8949cc0a698ea02b516044d31ca52499a34fb816aac538f8347ebc924d",
+      ".hidden": "e564b4081d7a9ea4b00dada53bdae70c99b87b6fce869f0c3dd4d2bfa1e53e1c"
+    },
+    "copy_sha256": {
+      ".hidden": "e564b4081d7a9ea4b00dada53bdae70c99b87b6fce869f0c3dd4d2bfa1e53e1c",
+      "Report.txt": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+      "Z-Nested/Second.txt": "e8f07f8949cc0a698ea02b516044d31ca52499a34fb816aac538f8347ebc924d"
+    },
+    "history_receipt": "74f4ac5c657546bea7af56797e58b6fa",
+    "control_sha256": "62c9c979d563db3622cb756906a12736c8a6588fd3a0b8d5ef263fd82fdc6a5a",
+    "window_closed": true,
+    "test_mount_process_exited": true
+  },
+  "frozen_folder_proof": {
+    "product_code_matches_windows_exe": [
+      "opencommander.icloud_transfer",
+      "opencommander.operations",
+      "opencommander.resumable_copy",
+      "opencommander.transfer_store"
+    ],
+    "job_id": "7f84a0dc866345aebb7a33e02b8d15a8",
+    "history_receipt_id": "882b9b3404b2463bb1a7802b39376c46",
+    "history_receipt_count": 1,
+    "interrupted_file": "Second.txt",
+    "status_after_fault": "blocked",
+    "final_hidden_until_resume": true,
+    "rejected_before_any_additional_staging": {
+      "nested-etag": {
+        "phase": "reject",
+        "pid": 105652,
+        "rejected": "SafetyError"
+      },
+      "nested-collision": {
+        "phase": "reject",
+        "pid": 111840,
+        "rejected": "CloudError"
+      },
+      "nested-shared": {
+        "phase": "reject",
+        "pid": 110252,
+        "rejected": "CloudError"
+      }
+    },
+    "resume_preexisting_complete_checkpoints": {
+      ".hidden": [
+        true,
+        true
+      ],
+      "Report.txt": [
+        true,
+        true
+      ],
+      "Z-Nested/Second.txt": [
+        false
+      ]
+    },
+    "source_sha256": {
+      "Report.txt": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+      "Z-Nested/Second.txt": "e8f07f8949cc0a698ea02b516044d31ca52499a34fb816aac538f8347ebc924d",
+      ".hidden": "e564b4081d7a9ea4b00dada53bdae70c99b87b6fce869f0c3dd4d2bfa1e53e1c"
+    },
+    "copied_sha256": {
+      ".hidden": "e564b4081d7a9ea4b00dada53bdae70c99b87b6fce869f0c3dd4d2bfa1e53e1c",
+      "Report.txt": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+      "Z-Nested/Second.txt": "e8f07f8949cc0a698ea02b516044d31ca52499a34fb816aac538f8347ebc924d"
+    },
+    "empty_subfolder_preserved": true,
+    "control_sha256_before_and_after": "083063521a6a0e72448f22345dbec133927172d32839d2890dc31ceaa4bcebe8",
+    "tree_alias_proof_matches": true,
+    "hidden_source_windows_attribute": true,
+    "undo_removed_only_copy": true,
+    "first_process": 9948,
+    "resume_process": 106996,
+    "undo_process": 69384
+  },
+  "local_screenshots": [
+    {
+      "name": "icloud-folder-changed.png",
+      "sha256": "bbc3af56c4412719312f1570c59ef67707417626ebae1d03cb9b2320f7a069bf",
+      "width": 1270,
+      "height": 880
+    },
+    {
+      "name": "icloud-folder-completed.png",
+      "sha256": "42c4e23003dd920f6922138c6bb501e00b5fdf14ded0efd885645d44753ed54b",
+      "width": 1270,
+      "height": 880
+    }
+  ],
+  "remaining": "Live nested iCloud content transport and the comparison with two dedicated live Apple test accounts."
+}
