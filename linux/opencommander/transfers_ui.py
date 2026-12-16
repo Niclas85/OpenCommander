@@ -717,7 +717,11 @@ class TransferOverview(QWidget):
         engine = w.engine if not any(c.engine is w.engine for c in self.active.values()) and not self.generic_running else w.engine.fork()
         engine.cancel.clear()
         engine.pause.clear()
-        engine.progress = lambda *_: None
+        def report_written_bytes(_count, name):
+            if engine.resuming_copy is not None:
+                engine.report_transfer('copying', name)
+
+        engine.progress = report_written_bytes
         card.engine = engine
         card.state = 'cancelling' if discard else 'running'
         card.started = time.monotonic()

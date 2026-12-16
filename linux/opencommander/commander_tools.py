@@ -217,7 +217,10 @@ def rename_order(paths):
 def rename_plan(paths, pattern='[N][E]', find='', replacement='', start=1, digits=3, *,
                 inspect=local_rename_entry, available=rename_history.destination_available, cancel=None):
     paths = list(paths)
-    if not paths or len(paths) > 10000 or start < 0 or not 1 <= digits <= 9:
+    if len(paths) > 10000:
+        raise SafetyError('Maximal 10.000 Einträge pro Mehrfach-Umbenennung. / '
+                          'Select at most 10,000 entries for a batch rename.')
+    if not paths or start < 0 or not 1 <= digits <= 9:
         raise SafetyError('Ungültige Auswahl / Invalid selection or counter')
     result, seen = [], set()
     for number, path in enumerate(rename_order(paths), start):

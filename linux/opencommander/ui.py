@@ -2489,7 +2489,6 @@ class MainWindow(QMainWindow):
 
     def relocate_google_entries(self, entries, targets, label, *, drop=None, after=None):
         from . import cloud_trash, google_documents, google_relocation
-        from .external_cloud import root_for
         from .transfer_store import verify_drop
 
         planned = []
@@ -2500,7 +2499,7 @@ class MainWindow(QMainWindow):
                     raise SafetyError(google_documents.MOVE_REQUIRES_ORIGINAL)
                 if entry.path != target:
                     selection = google_documents.definition(self, entry, directory=entry.directory)
-                    relative = target.relative_to(root_for(self, profile)).as_posix()
+                    relative = google_documents.mounted_relative(self, profile, target)
                     planned.append((selection, entry.path, target, relative))
         except SafetyError as error:
             self.status.setText(str(error))

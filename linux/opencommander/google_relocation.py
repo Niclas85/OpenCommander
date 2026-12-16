@@ -201,11 +201,16 @@ def require_listed_revision(session, row, name, parent, revision):
 
 
 def relocated(before, after, title, parent):
+    previous_version, current_version = int(before['version']), int(after['version'])
+    # Drive can keep the ETag for metadata-only changes made without changing
+    # modifiedDate. A single version advance still identifies that mutation.
+    metadata_changed = (title, parent) != (before['title'], before['parent'])
+    revision_confirmed = (
+        after['etag'] != before['etag'] or (metadata_changed and current_version == previous_version + 1)
+    )
     return (after['id'] == before['id'] and after['title'] == title and after['parent'] == parent and
             after['mime'] == before['mime'] and after['modified'] == before['modified'] and
-            int(after['version']) > int(before['version']) and
-            (after['etag'] != before['etag'] or (title == before['title'] and parent != before['parent'] and
-                                                int(after['version']) == int(before['version']) + 1)))
+            current_version > previous_version and revision_confirmed)
 
 
 def change(session, before, title, parent):

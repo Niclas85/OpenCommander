@@ -8,6 +8,7 @@ import configparser
 import os
 import shutil
 import subprocess
+import sys
 import threading
 import weakref
 import time
@@ -322,15 +323,20 @@ _mount_locks = weakref.WeakValueDictionary()
 _mount_locks_guard = threading.Lock()
 
 
-def mount_profile(main, profile, cancel):
-    # Parallel transfers and pane navigation can request the same mount.
-    # Only one daemon may be launched; waiting remains independently cancellable.
-    key = (str(main.state_dir), profile['id'])
+def _profile_mount_lock(main, identifier):
+    key = (str(main.state_dir), identifier)
     with _mount_locks_guard:
         lock = _mount_locks.get(key)
         if lock is None:
             lock = threading.Lock()
             _mount_locks[key] = lock
+        return lock
+
+
+def mount_profile(main, profile, cancel):
+    # Parallel transfers and pane navigation can request the same mount.
+    # Only one daemon may be launched; waiting remains independently cancellable.
+    lock = _profile_mount_lock(main, profile['id'])
     while not lock.acquire(timeout=.1):
         if cancel.is_set():
             raise RuntimeError('Abgebrochen / Cancelled')
@@ -371,12 +377,17 @@ def _mount_profile(main, profile, cancel):
         raise RuntimeError('rclone und FUSE benötigt / rclone and FUSE required')
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
+    mount_flags = ()
+    if sys.platform == 'linux' and profile['kind'] == 'ftps':
+        from . import linux_ftps_mounts
+        device = linux_ftps_mounts.new_device(profile['id'])
+        mount_flags = ('--devname', device)
     # Cache-off keeps upload completion tied to close(), avoiding false success from
     # queued write-back. Provider operations still have their own atomicity limits.
     env = server.credential_environment(main, profile)
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
-    result = subprocess.run([executable, '--config', str(config), *security_flags, 'mount', profile['id'] + ':' + profile.get('remote_directory', ''), str(mount),
+    result = subprocess.run([executable, '--config', str(config), *security_flags, 'mount', profile['id'] + ':' + profile.get('remote_directory', ''), str(mount), *mount_flags,
                              '--daemon', '--daemon-wait', '15s', '--vfs-cache-mode', 'off',
                              '--dir-cache-time', '5s', '--contimeout', '10s', '--timeout', '20s',
                              # Avoid ten internal attempts keeping a FUSE read blocked
@@ -395,6 +406,8 @@ def _mount_profile(main, profile, cancel):
             if error.authentication or error.retryable:
                 raise error
         raise RuntimeError('Online-Ort nicht eingebunden. Anmeldung, FUSE oder SSH-Hostschlüssel prüfen. / Mount failed.')
+    if mount_flags:
+        linux_ftps_mounts.remember(main.state_dir, mount, device)
     from .provider_mounts import register
     register(mount)
     return mount
@@ -432,6 +445,13 @@ def disconnect_profile(main, selected, *, parent=None, finished=None):
 
     if not available():
         return False
+    ftps_owner = None
+    if sys.platform == 'linux' and selected.get('kind') == 'ftps':
+        from . import linux_ftps_mounts
+        ftps_owner = linux_ftps_mounts.ownership(main.state_dir, root)
+        if ftps_owner is None:
+            report(main.tr_key('connection_changed'))
+            return False
     if parent is not None:
         if QMessageBox.question(parent, main.tr_key('connection_disconnect'), selected['name']) != QMessageBox.Yes:
             return False
@@ -445,23 +465,33 @@ def disconnect_profile(main, selected, *, parent=None, finished=None):
     main.progress.show()
     main.status.setText(main.tr_key('connection_disconnecting'))
 
+    def unmount_fuse(owns):
+        binary = shutil.which('fusermount3') or shutil.which('fusermount')
+        if not owns():
+            raise RuntimeError(main.tr_key('connection_changed'))
+        if not binary:
+            raise RuntimeError('FUSE fehlt / FUSE unavailable')
+        result = subprocess.run([binary, '-u', str(root)], capture_output=True,
+                                timeout=15, env=host_environment())
+        if result.returncode:
+            raise RuntimeError(main.tr_key('connection_disconnect_failed'))
+
+    def legacy_mount_matches():
+        from .transfer_store import mount_identity
+        mount = mount_identity(root)
+        return (mount and mount['root'] == str(root) and mount['filesystem'] == 'fuse.rclone'
+                and mount['device'].partition(':')[:2] == (identifier, ':'))
+
     def unmount():
         if os.name == 'nt':
             from .windows_mounts import unmount as windows_unmount
             windows_unmount(root)
+        elif ftps_owner is not None:
+            with _profile_mount_lock(main, identifier):
+                unmount_fuse(lambda: linux_ftps_mounts.ownership(main.state_dir, root) == ftps_owner)
+                linux_ftps_mounts.forget(main.state_dir, root)
         else:
-            from .transfer_store import mount_identity
-            mount = mount_identity(root)
-            if not (mount and mount['root'] == str(root) and mount['filesystem'] == 'fuse.rclone'
-                    and mount['device'].partition(':')[:2] == (identifier, ':')):
-                raise RuntimeError(main.tr_key('connection_changed'))
-            binary = shutil.which('fusermount3') or shutil.which('fusermount')
-            if not binary:
-                raise RuntimeError('FUSE fehlt / FUSE unavailable')
-            result = subprocess.run([binary, '-u', str(root)], capture_output=True,
-                                    timeout=15, env=host_environment())
-            if result.returncode:
-                raise RuntimeError(main.tr_key('connection_disconnect_failed'))
+            unmount_fuse(legacy_mount_matches)
         if remote_location(root):
             raise RuntimeError(main.tr_key('connection_disconnect_failed'))
         from .provider_mounts import unregister

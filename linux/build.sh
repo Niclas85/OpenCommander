@@ -84,6 +84,8 @@ PYTHONDONTWRITEBYTECODE=1 "$task_root/.venv/bin/python" -m PyInstaller --noconfi
     "$@" \
     "$task_source/launcher.py"
 task_bundle="$task_dist/opencommander"
+# OpenSSH executes this bundled Python helper directly as SSH_ASKPASS.
+chmod 0755 "$task_bundle/_internal/opencommander/secret_bridge.py"
 cp "$task_root/README.md" "$task_root/CHANGELOG.md" "$task_root/PARITY.md" "$task_root/TESTING.md" "$task_root/THIRD-PARTY.md" "$task_root/install-local.sh" "$task_bundle/"
 mkdir -p "$task_bundle/docs"
 cp -R "$task_root/docs/handbuch" "$task_bundle/docs/handbuch"

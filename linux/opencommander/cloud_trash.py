@@ -267,11 +267,26 @@ def verify_scope_config(scope):
             raise SafetyError(CHANGED)
 
 
+def same_directory_identity(kind, expected, actual):
+    if expected == actual:
+        return True
+    if kind != 'iclouddrive' or not isinstance(expected, str) or not isinstance(actual, str):
+        return False
+    from .icloud_batch_rename import drive_id
+    # rclone appends an iCloud folder's ETag to its ID. Creating or removing
+    # a child can change that ETag without replacing the destination folder.
+    try:
+        return drive_id(expected.partition('#')[0]) == drive_id(actual.partition('#')[0])
+    except SafetyError:
+        return False
+
+
 def verify_directory(scope, cancel):
     verify_scope_config(scope)
     if folder := scope['folder']:
         parent, _, name = folder.rpartition('/')
-        if fresh_stamp(scope, parent, name, cancel)[:2] != [scope['folder_id'], True]:
+        stamp = fresh_stamp(scope, parent, name, cancel)
+        if not stamp[1] or not same_directory_identity(scope['kind'], scope['folder_id'], stamp[0]):
             raise SafetyError(CHANGED)
         verify_scope_config(scope)
 
@@ -281,8 +296,9 @@ def execute(main, profile, entries, engine, *, acknowledged=None):
     kind = profile['kind']
     config = config_for(main, profile)
     root = root_for(main, profile)
-    remote = remote_for(profile, '')
-    digest = configuration_digest(config, remote, kind)
+    scope = remote_scope(main, profile)
+    account_remote = remote_for(profile, '')
+    digest = configuration_digest(config, account_remote, kind)
     binary = rclone_runtime.binary()
     if not binary:
         raise SafetyError('Cloud-Backend fehlt. / Cloud backend unavailable.')
@@ -306,7 +322,7 @@ def execute(main, profile, entries, engine, *, acknowledged=None):
         checked, names = cache.get(parent, (0, {}))
         if time.monotonic() - checked > 10 or parent not in cache:
             rows = cloud_listing.query(base + ['lsjson', '--no-mimetype'] + listing_flags(kind) +
-                                       ['--', remote_for(profile, parent)], engine.cancel,
+                                       ['--', scoped_remote(scope, parent)], engine.cancel,
                                        time.monotonic() + 25, environment=environment())
             names = {}
             for row in rows:
@@ -335,13 +351,13 @@ def execute(main, profile, entries, engine, *, acknowledged=None):
             # address a destructive, path-based command after that interval.
             verify(relative, entry, {})
             engine.check_cancel()
-            if configuration_digest(config, remote, kind) != digest:
+            if configuration_digest(config, account_remote, kind) != digest:
                 raise SafetyError(CHANGED)
             if entry.directory:
                 folder = unicodedata.normalize('NFC', relative) if kind == 'iclouddrive' else relative
-                command = ['rc', '--loopback', '--', 'operations/purge', 'fs=' + remote, 'remote=' + folder]
+                command = ['rc', '--loopback', '--', 'operations/purge', 'fs=' + scope['remote'], 'remote=' + folder]
             else:
-                command = ['deletefile', '--', remote_for(profile, relative)]
+                command = ['deletefile', '--', scoped_remote(scope, relative)]
             try:
                 result = subprocess.run(base + flags + command, stdin=subprocess.DEVNULL,
                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,

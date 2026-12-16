@@ -265,9 +265,10 @@ def copy_file(engine, source, target):
                 engine.transfer_metrics['bytes_resumed'] += offset
                 if fd is not None:
                     write_rest(engine, inp, fd, name, target, digests.values())
-                if signature(source.lstat()) != current or target.lstat().st_size != info.st_size:
-                    engine.check_cancel()
-                    raise SafetyError(f'Quelle während Kopie geändert / Source changed while copying: {source}')
+            # GVFS can reject a pathname query while the SMB read handle is open.
+            if signature(source.lstat()) != current or target.lstat().st_size != info.st_size:
+                engine.check_cancel()
+                raise SafetyError(f'Quelle während Kopie geändert / Source changed while copying: {source}')
             engine.copy_metadata(source, target)
             saved['digest'] = digests['sha256'].hexdigest()
             if target_algorithm:
@@ -325,6 +326,15 @@ def staging_for(job, root):
     if exists(stage) and (is_link(stage) or not stage.is_dir()):
         raise SafetyError(f'Copy staging changed: {stage}')
     return stage
+
+
+def remove_completed_stage(root, stage):
+    if root.get('track_destination'):
+        shutil.rmtree(stage)
+    else:
+        # Provider write-back can leave a pending payload in the directory.
+        # Only remove an empty directory when we have no publication anchor.
+        stage.rmdir()
 
 
 def still_staged(root, stage):
@@ -892,6 +902,21 @@ def transfer(engine, identifier):
             source = Path(root['source'])
             retain_drive = native_move and root['source'] in drive_roots
             if root['status'] == 'done':
+                if root.get('staging') and not root.get('backup'):
+                    stage = staging_for(job, root)
+                    if exists(stage):
+                        # Publication was recorded before cleanup. A failed
+                        # cleanup must not turn into an unchecked success.
+                        if guard := guards_by_path.get(job['directory']):
+                            verify_mounts([guard])
+                        target = Path(root['target'])
+                        if target.parent != directory:
+                            raise SafetyError('Invalid copy destination')
+                        record = next((row for row in operation['records'] if row['destination'] == str(target)), None)
+                        if (not record or not record.get('snapshot') or
+                                recorded_snapshot(record, target, engine.check_cancel, state=engine.state_dir) != record['snapshot']):
+                            raise SafetyError(f'Kopiertes Ziel geändert / Published copy changed: {target}')
+                        remove_completed_stage(root, stage)
                 continue
             active_guards = [guards_by_path[path] for path in dict.fromkeys((str(source), job['directory']))
                              if path in guards_by_path]
@@ -1053,6 +1078,9 @@ def transfer(engine, identifier):
                     cloud_read.verify_transfer(cloud_version, source_tree, engine.cancel, engine.check_cancel)
                     for relative, export in provider_exports.items():
                         dropbox_exports.verify_job_file(engine, job, index, relative, export)
+                if os.name == 'posix':
+                    from .vfs_writeback import wait_for_publication
+                    wait_for_publication(engine, stage / 'payload', lambda: store.file_checkpoints(identifier, index))
                 engine.report_transfer('publishing', source.name)
                 verify_mounts(active_guards)
                 if drop is not None:
@@ -1226,7 +1254,7 @@ def transfer(engine, identifier):
             root['status'] = 'done'
             store.save(job)
             if not root.get('backup'):
-                shutil.rmtree(stage)
+                remove_completed_stage(root, stage)
         engine.report_transfer('complete')
         google_documents.clean_job(engine, job)
         dropbox_exports.clean_job(engine, job)

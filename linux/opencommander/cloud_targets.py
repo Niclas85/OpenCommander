@@ -29,7 +29,10 @@ def supports_readback(profile):
 def matches_folder(binding, expected):
     if expected is None:
         return True
-    return bool(binding and (binding['profile'], binding['scope'].get('folder_id')) == tuple(expected))
+    if not binding or len(expected) != 2 or binding['profile'] != expected[0]:
+        return False
+    scope = binding['scope']
+    return cloud_trash.same_directory_identity(scope.get('kind'), scope.get('folder_id'), expected[1])
 
 
 def key(name):

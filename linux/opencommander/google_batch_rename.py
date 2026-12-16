@@ -49,7 +49,9 @@ def selections(main, profile, entries, scope, check):
         if (selection is None or selection['config'] != scope['config'] or selection['remote'] != listed_remote or
                 selection['stamp'][0] != listed_digest):
             raise SafetyError(cloud_trash.CHANGED)
-        relative = '/'.join(filter(None, (prefix, selection['relative'])))
+        relative = selection['relative']
+        if profile.get('external') and prefix:
+            relative = prefix + '/' + relative
         values[entry.path] = dict(selection, remote=base, relative=relative,
                                   stamp=[base_digest, *selection['stamp'][1:]])
     return values

@@ -26,6 +26,12 @@ MOVE_REQUIRES_ORIGINAL = ('Google-Dokumente können hier als Datei kopiert werde
                           'Copy Google documents as files here. Move the original in Google Drive.')
 
 
+def mounted_relative(main, profile, path):
+    relative = path.relative_to(root_for(main, profile)).as_posix()
+    prefix = '' if profile.get('external') else profile.get('remote_directory', '').strip('/')
+    return cloud_trash.relative_path('/'.join(filter(None, (prefix, relative))))
+
+
 def definition(main, entry, *, directory=False):
     profile = cloud_trash.location(main, entry.path)
     if not profile or profile['kind'] != 'drive' or entry.directory != directory or entry.link or entry.member:
@@ -34,7 +40,7 @@ def definition(main, entry, *, directory=False):
         return None
     stamp = entry.cloud_stamp
     require_type(stamp, native=entry.google_native, directory=directory)
-    relative = cloud_trash.relative_path(entry.path.relative_to(root_for(main, profile)).as_posix())
+    relative = mounted_relative(main, profile, entry.path)
     if relative.rsplit('/', 1)[-1] != entry.name:
         raise SafetyError(cloud_trash.CHANGED)
     return dict(config=str(config_for(main, profile)), remote=remote_for(profile, ''), relative=relative, stamp=list(stamp))
