@@ -443,3 +443,7 @@ Betroffene Fälle **JOB-06, REC-02, DEVICE-04, SAFE-08**. Ein Qt-Zeitgeber melde
 ### WIN-20261216-07 · Tab überspringt die Apple-ID-Anmeldung
 
 Betroffene Fälle **AUTH-05, PROP-05**. In Windows v103 führte Tab vom Anzeigenamen direkt zum iCloud.com-Aufruf. v104 aus `cda5ee4c` setzt die Reihenfolge nach dem Umsetzen der Steuerelemente neu. Der Regressionstest schlug vor der Änderung fehl. Im frisch entpackten Paket waren Vorwärts- und Rückwärtsnavigation sichtbar korrekt. Der Teiltest zur echten Apple-ID-Anmeldung bleibt offen. [Prüfprotokoll](../evidence/windows-goal-local/windows-v104-icloud-tab-order-cda5ee4c.json)
+
+### WIN-20261216-08 · pCloud-Papierkorbauftrag erfasst spätes Laufwerk nicht
+
+Betroffene Fälle **JOB-04, JOB-05, 708-TRASH-GUARDS**. In v104 konnte nach Bekanntwerden eines neuen Mounts eine Kopie parallel über denselben Alias anlaufen. v105 aus `84e88468` erweitert die Reservierung nach der Windows-Laufwerkserkennung. Die Regression prüft das wartende und laufende Stadium. In der nativen Gegenprobe wartete die Kopie am echten WinFsp-Mount bis nach der kontrollierten Providerantwort. Die lokale Vergleichskopie lief weiter. [Prüfprotokoll](../evidence/windows-goal-local/windows-v105-pcloud-late-mount-84e88468.json)

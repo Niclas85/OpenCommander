@@ -1,0 +1,79 @@
+{
+  "case_ids": [
+    "JOB-04",
+    "JOB-05",
+    "708-TRASH-GUARDS"
+  ],
+  "build": "Windows v105 x64 / 0.3.25rc13",
+  "commit": "84e88468",
+  "mac_reference": "0842dfc",
+  "status": "passed",
+  "before": "v104 started writing a copy via a newly detected mount while the pCloud provider operation remained active.",
+  "after": "Completed mount scans extend the reservations of queued and active pCloud trash operations. Independent transfers may proceed.",
+  "windows_before": {
+    "path": "build/qa-v105-pcloud-late-mount/before.xml",
+    "sha256": "949328c0f4798cc712733723c37a6a89739ed3dc2d62f6edf707a5a8625c2a4c",
+    "counts": {
+      "tests": 1,
+      "errors": 0,
+      "failures": 1,
+      "skipped": 0
+    }
+  },
+  "windows_after": {
+    "path": "build/qa-v105-pcloud-late-mount/after.xml",
+    "sha256": "d72bbf02c672894dded413dfb13abae972a3abd342c6f922de61415e70106a3a",
+    "counts": {
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    }
+  },
+  "linux_after": {
+    "path": "build/qa-v105-pcloud-late-mount/linux.xml",
+    "sha256": "c2ac3d49197c2fca03cee91e039170d6baaaa9b3aa5dfd035b5fabaac78be422",
+    "counts": {
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 4
+    }
+  },
+  "native_win_fsp": {
+    "scope": "Windows Qt with five packaged source/module comparisons and a real external WinFsp mount. Only the provider deletion and unrelated device inventory were controlled fixtures.",
+    "package_sha256": "b0d3d82ad02e6981cb069b84a6d94490c4cc588ee145a6936879738647c69614",
+    "exe_sha256": "5dd513372f676e584ecb36a0238100bdf7c9a543d67ce90e6f93d7cb282f62ae",
+    "verified_modules": [
+      "ui",
+      "windows_mounts",
+      "provider_mounts",
+      "transfers_ui",
+      "cloud_trash"
+    ],
+    "mounted_during_provider_call": true,
+    "exact_alias_source_sha256": "e956bc93b73ab5d4e46f3da72ccd331747bff086828494f846e574c8bcad98a7",
+    "alias_copy_sha256": "e956bc93b73ab5d4e46f3da72ccd331747bff086828494f846e574c8bcad98a7",
+    "independent_source_sha256": "b74b8c15e6f972f1c115f1eb0fba5196e27b6a2fee50f200b7964149b458f72d",
+    "independent_copy_sha256": "b74b8c15e6f972f1c115f1eb0fba5196e27b6a2fee50f200b7964149b458f72d",
+    "overlapping_job_waited": true,
+    "independent_completed_during_provider_call": true,
+    "alias_completed_after_release": true,
+    "provider_call_count": 1,
+    "both_test_children_closed": true,
+    "screenshot": "build/qa-v105-pcloud-late-mount/winfsp-bfc0614969/while-alias-waits.png",
+    "screenshot_sha256": "7046b634f18fe012a1ac0b7a2c96d5f85a579a1f123e25fecc6572c8414c5e34"
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "04d2eb06e4fda7bea811e328510e3d3d8d61e9d5643113e3d19025456ff3cc9a"
+  },
+  "initial_native_fixture_failure": "The first rclone fixture launch inherited a working directory containing the mount location and was rejected by rclone. Setting the child working directory to the extracted bundle resolved it.",
+  "remaining": "The provider response was controlled; this is not a live pCloud-EU trash or restoration test."
+}
