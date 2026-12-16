@@ -1,0 +1,75 @@
+{
+  "build": "Windows v101 x64",
+  "product_commit": "ed05fefc",
+  "case": "FILE-03",
+  "scope": "Six real mouse gestures between the two panes of the same unpacked OpenCommander window. Windows Computer Use, real Qt drag/drop. Synthetic NTFS data with a dedicated profile. No inter-window Explorer drag is asserted.",
+  "archive_sha256": "53c49beb70f8cb12d21917ba7cd91f99f78d5b0e0ffba008db56bcd4dae3a7b7",
+  "exe_sha256": "b33c95b76f82a3706427c3c63975beb9f4d1056f01c1fdf5c63d39c007bada54",
+  "copied_left_to_right": [
+    "01 QA Single.txt",
+    "02 QA Folder",
+    "03 QA Multi A.txt and 04 QA Multi B.txt"
+  ],
+  "copied_right_to_left": [
+    "01 QA Single.txt",
+    "02 QA Folder",
+    "03 QA Multi A.txt and 04 QA Multi B.txt"
+  ],
+  "source_sha256": {
+    "01 QA Single.txt": "e8d9deafa99a822459f1c842e5b3c705d090782cfdd2379b3c6c141313c5908f",
+    "03 QA Multi A.txt": "2a0b93ba3815e4f2b55fad5aa063867282101b621320cdbb31413bfeda2b95de",
+    "04 QA Multi B.txt": "604c8f3a186bfb17283578e3cd84bf19af9ea00cc3045ac40fd1b0bdc11e176e",
+    "05 QA Source Control.txt": "0b0391582f9b1d03353ae1c6964d7ddcde720c59de5005e1acf31d673853769f",
+    "02 QA Folder/Nested/Nested.txt": "a4c3aa31a4db5e9e30602b9f29a4672d25b513e61ad21ebba2ad2184e62dbf63"
+  },
+  "right_destination_sha256": {
+    "01 QA Single.txt": "e8d9deafa99a822459f1c842e5b3c705d090782cfdd2379b3c6c141313c5908f",
+    "03 QA Multi A.txt": "2a0b93ba3815e4f2b55fad5aa063867282101b621320cdbb31413bfeda2b95de",
+    "04 QA Multi B.txt": "604c8f3a186bfb17283578e3cd84bf19af9ea00cc3045ac40fd1b0bdc11e176e",
+    "06 QA Target Control.txt": "e2dba39c655b4646750cfedba2052628e06d30873fe9ae544bdcacb42529f052",
+    "02 QA Folder/Nested/Nested.txt": "a4c3aa31a4db5e9e30602b9f29a4672d25b513e61ad21ebba2ad2184e62dbf63"
+  },
+  "left_return_sha256": {
+    "01 QA Single.txt": "e8d9deafa99a822459f1c842e5b3c705d090782cfdd2379b3c6c141313c5908f",
+    "03 QA Multi A.txt": "2a0b93ba3815e4f2b55fad5aa063867282101b621320cdbb31413bfeda2b95de",
+    "04 QA Multi B.txt": "604c8f3a186bfb17283578e3cd84bf19af9ea00cc3045ac40fd1b0bdc11e176e",
+    "02 QA Folder/Nested/Nested.txt": "a4c3aa31a4db5e9e30602b9f29a4672d25b513e61ad21ebba2ad2184e62dbf63"
+  },
+  "empty_subfolder_at_all_three_paths": true,
+  "source_and_destination_controls_preserved": true,
+  "receipts": [
+    {
+      "id": "dc190a13a9ed4a63b58b00b414a1333e",
+      "label": "copy",
+      "records": 1
+    },
+    {
+      "id": "7bcb8e08a2e548e6b20b83d8285dd320",
+      "label": "copy",
+      "records": 1
+    },
+    {
+      "id": "0a5dd5838c904482857bd7de5e63be6b",
+      "label": "copy",
+      "records": 2
+    },
+    {
+      "id": "bf11399d8fea4d21a10dd1635dd496d4",
+      "label": "copy",
+      "records": 1
+    },
+    {
+      "id": "3a8d16aea86943c194da06a52c0b135d",
+      "label": "copy",
+      "records": 1
+    },
+    {
+      "id": "b251452b2b7444719952e8c3e3587544",
+      "label": "copy",
+      "records": 2
+    }
+  ],
+  "final_status": "Six completed copy operations",
+  "owned_window_closed": true,
+  "profile_lock_released": true
+}
