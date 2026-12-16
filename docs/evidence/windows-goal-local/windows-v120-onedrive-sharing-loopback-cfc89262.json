@@ -1,0 +1,151 @@
+{
+  "build": "Windows v120 x64 / 0.3.25rc13",
+  "product_commit": "cfc89262",
+  "exe_sha256": "aff5b6dd32a8496dc354f29317cbd7b50dbc46988aed1f07d178b384c5772b60",
+  "controlled_transport": "OneDrive protocol fixture on loopback TCP",
+  "modules": [
+    "opencommander.cloud_actions",
+    "opencommander.cloud_listing",
+    "opencommander.cloud_trash",
+    "opencommander.ui"
+  ],
+  "variants": {
+    "reset": {
+      "warning": "The provider did not confirm the share. A link may already be active at the provider. Check sharing there.",
+      "screenshot_sha256": "b955a9d405a2ab6cf08999f024d6b5b0ea74f577b0950ca93c46174e0fe66d70",
+      "requests": 1,
+      "original_shared": true,
+      "replacement_shared": false,
+      "inherited_unchanged": true,
+      "file_sha256": {
+        "QA!original": "487fc49b121bede46a17d841a7e1160918dab3aea6debe4cfe7a6745e00fd83d",
+        "QA!replacement": "d5f6695098f55404a1a502c55b2c8432517c0ce93bae80ab2357c58b8f3bc9ea"
+      },
+      "link_available": false,
+      "screenshot": "build/qa-v120-keyboard-row-layout/share-loopback-4b4e5a0f/reset/status.png"
+    },
+    "unavailable": {
+      "warning": "The provider did not confirm the share. A link may already be active at the provider. Check sharing there.",
+      "screenshot_sha256": "b955a9d405a2ab6cf08999f024d6b5b0ea74f577b0950ca93c46174e0fe66d70",
+      "requests": 1,
+      "original_shared": true,
+      "replacement_shared": false,
+      "inherited_unchanged": true,
+      "file_sha256": {
+        "QA!original": "487fc49b121bede46a17d841a7e1160918dab3aea6debe4cfe7a6745e00fd83d",
+        "QA!replacement": "d5f6695098f55404a1a502c55b2c8432517c0ce93bae80ab2357c58b8f3bc9ea"
+      },
+      "link_available": false,
+      "screenshot": "build/qa-v120-keyboard-row-layout/share-loopback-4b4e5a0f/unavailable/status.png"
+    },
+    "invalid_receipt": {
+      "warning": "The provider did not confirm a valid public read-only link. A link may already be active at the provider. Check sharing there.",
+      "screenshot_sha256": "4c3bca0e906c6e5f6fae6c77749ebe58d88dba725f7e1ec22a445601ebb3e58b",
+      "requests": 1,
+      "original_shared": true,
+      "replacement_shared": false,
+      "inherited_unchanged": true,
+      "file_sha256": {
+        "QA!original": "487fc49b121bede46a17d841a7e1160918dab3aea6debe4cfe7a6745e00fd83d",
+        "QA!replacement": "d5f6695098f55404a1a502c55b2c8432517c0ce93bae80ab2357c58b8f3bc9ea"
+      },
+      "link_available": false,
+      "screenshot": "build/qa-v120-keyboard-row-layout/share-loopback-4b4e5a0f/invalid_receipt/status.png"
+    },
+    "success": {
+      "warning": "Share link ready. Anyone with the link has read access.",
+      "screenshot_sha256": "68ec64882dc94b8ad18dc2f932898043110503f6917c498baf5b195d3e34d5e0",
+      "requests": 1,
+      "original_shared": true,
+      "replacement_shared": false,
+      "inherited_unchanged": true,
+      "file_sha256": {
+        "QA!original": "487fc49b121bede46a17d841a7e1160918dab3aea6debe4cfe7a6745e00fd83d",
+        "QA!replacement": "d5f6695098f55404a1a502c55b2c8432517c0ce93bae80ab2357c58b8f3bc9ea"
+      },
+      "link_available": true,
+      "screenshot": "build/qa-v120-keyboard-row-layout/share-loopback-4b4e5a0f/success/status.png"
+    },
+    "policy": {
+      "warning": "The provider denied public sharing. Check account policy and permissions.",
+      "screenshot_sha256": "9c2ae8f09bc9454dd7ab0c0225ae6b2982ddfc08c171654e4529b6a19ba9bb6c",
+      "requests": 1,
+      "original_shared": false,
+      "replacement_shared": false,
+      "inherited_unchanged": true,
+      "file_sha256": {
+        "QA!original": "487fc49b121bede46a17d841a7e1160918dab3aea6debe4cfe7a6745e00fd83d",
+        "QA!replacement": "d5f6695098f55404a1a502c55b2c8432517c0ce93bae80ab2357c58b8f3bc9ea"
+      },
+      "link_available": false,
+      "screenshot": "build/qa-v120-keyboard-row-layout/share-loopback-4b4e5a0f/policy/status.png"
+    },
+    "rate_limit": {
+      "warning": "The provider rate limit was reached. Wait before trying again.",
+      "screenshot_sha256": "e68efa0885583dd0b71b4673f4f00b117df17c047db8be7f29ad78513617d4bf",
+      "requests": 1,
+      "original_shared": false,
+      "replacement_shared": false,
+      "inherited_unchanged": true,
+      "file_sha256": {
+        "QA!original": "487fc49b121bede46a17d841a7e1160918dab3aea6debe4cfe7a6745e00fd83d",
+        "QA!replacement": "d5f6695098f55404a1a502c55b2c8432517c0ce93bae80ab2357c58b8f3bc9ea"
+      },
+      "link_available": false,
+      "screenshot": "build/qa-v120-keyboard-row-layout/share-loopback-4b4e5a0f/rate_limit/status.png"
+    },
+    "expired": {
+      "warning": "Cloud authorization is missing or expired. Sign in again.",
+      "screenshot_sha256": "f5d59bf2fb621796cd08723d478de51d23c567c33ab7fcea0a3de01bbfcc9ee2",
+      "requests": 1,
+      "original_shared": false,
+      "replacement_shared": false,
+      "inherited_unchanged": true,
+      "file_sha256": {
+        "QA!original": "487fc49b121bede46a17d841a7e1160918dab3aea6debe4cfe7a6745e00fd83d",
+        "QA!replacement": "d5f6695098f55404a1a502c55b2c8432517c0ce93bae80ab2357c58b8f3bc9ea"
+      },
+      "link_available": false,
+      "screenshot": "build/qa-v120-keyboard-row-layout/share-loopback-4b4e5a0f/expired/status.png"
+    },
+    "early_name_swap": {
+      "warning": "Cloud item or connection changed. Reload the folder.",
+      "screenshot_sha256": "6682fb2f0bbed677c0d1abda8cf4f9f38a689ca1b410103c135a170f97b04fc3",
+      "requests": 0,
+      "original_shared": false,
+      "replacement_shared": false,
+      "inherited_unchanged": true,
+      "file_sha256": {
+        "QA!original": "487fc49b121bede46a17d841a7e1160918dab3aea6debe4cfe7a6745e00fd83d",
+        "QA!replacement": "d5f6695098f55404a1a502c55b2c8432517c0ce93bae80ab2357c58b8f3bc9ea"
+      },
+      "link_available": false,
+      "screenshot": "build/qa-v120-keyboard-row-layout/share-loopback-4b4e5a0f/early_name_swap/status.png"
+    },
+    "cancel": {
+      "warning": "The link may still be active at the provider. Check sharing on the provider website and revoke the link if needed.",
+      "screenshot_sha256": "137b27c039faed6e11ab8e7d1703419696a53a10240b387501cb27e8fde83e44",
+      "requests": 1,
+      "original_shared": true,
+      "replacement_shared": false,
+      "inherited_unchanged": true,
+      "file_sha256": {
+        "QA!original": "487fc49b121bede46a17d841a7e1160918dab3aea6debe4cfe7a6745e00fd83d",
+        "QA!replacement": "d5f6695098f55404a1a502c55b2c8432517c0ce93bae80ab2357c58b8f3bc9ea"
+      },
+      "link_available": false,
+      "screenshot": "build/qa-v120-keyboard-row-layout/share-loopback-4b4e5a0f/cancel/status.png"
+    }
+  },
+  "test_windows_closed": true,
+  "package_zip_sha256": "15f8980d57be64a34f893c86c2e28320d97dda5d03269f110c77c7b2c29e7af4",
+  "harness_sha256": "c3f18a9ba98b98850aaf995d6aac3ef46154238b6e9c186fe10cfee7eee22b2d",
+  "cases": [
+    "CLOUD-09",
+    "CLOUD-10",
+    "REG-CLOUD-30",
+    "REG-CLOUD-42"
+  ],
+  "live_provider_status": "Original accounts and endpoints were not accessed. A dedicated OneDrive account and provider-authorized scope are still needed for the live variants.",
+  "variant_meaning": "Real loopback HTTP using the request generated by the packaged Windows module. The fixture commits the permission for the confirmed ID and holds, interrupts, or rejects the response. A separate HTTP client verifies the resulting rights and hashes."
+}
