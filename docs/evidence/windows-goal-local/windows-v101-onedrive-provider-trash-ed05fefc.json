@@ -1,0 +1,91 @@
+{
+  "build": "Windows v101 x64",
+  "product_commit": "ed05fefc",
+  "cases": [
+    "708-TRASH-GUARDS",
+    "708-TRASH-ONEDRIVE"
+  ],
+  "scope": "Unchanged Windows EXE and helper from the fresh ZIP. The isolated rclone adapter forwards to the bundled rclone with a synthetic loopback Graph listing. Provider mutation travels only to the non-forwarding TLS fixture. Synthetic credentials only.",
+  "package_sha256": "53c49beb70f8cb12d21917ba7cd91f99f78d5b0e0ffba008db56bcd4dae3a7b7",
+  "exe_sha256": "b33c95b76f82a3706427c3c63975beb9f4d1056f01c1fdf5c63d39c007bada54",
+  "rclone_adapter_sha256": "9245599d82d407958c4d6a1d541831580f3f22d41d512d197b0cead04d0f4d5b",
+  "cancel_unchanged": true,
+  "denied": {
+    "phase": "denied",
+    "method": "DELETE",
+    "transport": "direct-tls",
+    "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+    "fixture": true,
+    "if_match": "\"QA-revision-1\"",
+    "server_etag": "\"QA-revision-1\"",
+    "status": 403
+  },
+  "permissions_notice": [
+    "OneDrive-Anmeldung oder Berechtigung prüfen. / Check OneDrive sign-in and permissions."
+  ],
+  "reopened_after_denial_no_retry": true,
+  "confirmed": [
+    {
+      "phase": "granted",
+      "method": "DELETE",
+      "transport": "direct-tls",
+      "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+      "fixture": true,
+      "if_match": "\"QA-revision-1\"",
+      "server_etag": "\"QA-revision-1\"",
+      "status": 204
+    },
+    {
+      "phase": "granted",
+      "method": "DELETE",
+      "transport": "direct-tls",
+      "path": "/v1.0/drives/fixture-drive/items/fixture-folder",
+      "fixture": true,
+      "if_match": "\"QA-revision-1\"",
+      "server_etag": "\"QA-revision-1\"",
+      "status": 204
+    }
+  ],
+  "provider_history_actions": 1,
+  "provider_receipt_items": 2,
+  "provider_file_content_requests": 0,
+  "local_copy_or_recovery_folder": false,
+  "before": {
+    "active": {
+      "fixture-recycle": "532eaabd9574880dbf76b9b8cc00832c20a6ec113d682299550d7a6e0f345e25",
+      "fixture-folder": "d173f7eb2af0357076d1df18b477c5eacd273d00a043efc226638a99929dbafc",
+      "fixture-control": "e67e6dfefdba04199d742876d53cf1d36aaba9bd942e41873a617dcd334b1359"
+    },
+    "bin": {}
+  },
+  "after_trash": {
+    "active": {
+      "fixture-control": "e67e6dfefdba04199d742876d53cf1d36aaba9bd942e41873a617dcd334b1359"
+    },
+    "bin": {
+      "fixture-recycle": "532eaabd9574880dbf76b9b8cc00832c20a6ec113d682299550d7a6e0f345e25",
+      "fixture-folder": "d173f7eb2af0357076d1df18b477c5eacd273d00a043efc226638a99929dbafc"
+    }
+  },
+  "independent_fixture_restoration": {
+    "restored_ids": [
+      "fixture-recycle",
+      "fixture-folder"
+    ],
+    "child_id": "fixture-child"
+  },
+  "active_inventory_after_restore_matches_before": true,
+  "reopened_with_both_items_restored": true,
+  "local_control_sha256": "8d3509b680d547880fd1e8b918e18b370b8b8267f737e32998f6ddc6408faad6",
+  "app_windows_closed": true,
+  "fixture_mount_unavailable_after_close": true,
+  "confirmation": {
+    "path": "windows-v101-onedrive-provider-trash-two-selected.png",
+    "sha256": "df243e97f842fc7f28576ce4bfe8bf8c61d363febefda833bbdc009349254685"
+  },
+  "result_data": {
+    "path": "build/qa-v101-localized-help/dda63035a9/trash-permission-proof.json",
+    "sha256": "212808b10dbbbf8b36d612615f77d476121dcb080c81950b7dd210a78284dc81"
+  },
+  "scope_limit": "This follow-up verifies a controlled provider and the application in the extracted Windows package. The provider restore was executed by a separate client against the local fixture, not against Microsoft."
+}

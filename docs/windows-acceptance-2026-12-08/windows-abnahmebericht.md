@@ -1,5 +1,9 @@
 # Windows-Abnahme · 8. Dezember 2026
 
+## Windows v101 · Datei und Ordner im Online-Papierkorb
+
+Im entpackten Windows-v101-Paket liess Abbrechen beide Prüfobjekte unverändert. HTTP 403 zeigte den Berechtigungshinweis und erzeugte keinen Beleg. Nach Neustart und einer neuen Bestätigung verschob der lokale OneDrive-Testdienst die Datei und den nichtleeren Ordner gemeinsam in seinen Papierkorb. Die App verzeichnete beide Objekte in einem Historieneintrag und fragte keine Inhaltsbytes ab. Ein unabhängiger Fixture-Aufruf stellte beide Objektkennungen und die ursprünglichen Prüfsummen wieder her. Beim erneuten Öffnen waren beide Objekte sichtbar. Die lokale Kontrolle blieb bytegleich. [Prüfprotokoll](../evidence/windows-goal-local/windows-v101-onedrive-provider-trash-ed05fefc.json) · [Bestätigung für zwei ausgewählte Objekte](../evidence/windows-goal-local/windows-v101-onedrive-provider-trash-two-selected.png)
+
 ## Windows v101 · OneDrive-Sitzung nach App-Neustart
 
 Der kontrollierte Nachtest in der entpackten Windows-v101-EXE bestätigte die gespeicherte OneDrive-Sitzung nach Neustart. Ein HTTP 503 liess die Anmeldung bestehen. Nach einmaligem Tokenwechsel blieb das Konto gebunden und der nächste Start las die Datei ohne weitere Anmeldung. Die Datei stimmte nach beiden Neustarts per SHA-256. Ein simulierter Widerruf führte zur Reparaturmeldung ohne weitere Anbieter-Dateiabfrage. Nach der Token-Erneuerung kopierte die App die Datei auf NTFS. Rückgängig im nächsten Prozess entfernte ausschliesslich diese Kopie. Quelle und lokale Kontrolldatei blieben bytegleich. Der echte Microsoft-Widerruf benötigt weiterhin ein eigenes Testkonto. [Prüfprotokoll mit SHA-256](../evidence/windows-goal-local/windows-v101-onedrive-session-after-restart-ed05fefc.json)
