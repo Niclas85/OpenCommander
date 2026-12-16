@@ -2609,3 +2609,7 @@ Alle vier Varianten bestanden mit dem Skript aus dem entpackten Paket und prozes
 ### MEDIA-09 · Speicher für den Live-Videogrenztest
 
 Der Dropbox-Helfer aus dem geprüften Paket v111 und die Speicherübersicht auf iCloud.com meldeten jeweils weniger freien Platz als die benötigten 2’147’483’649 Byte. Der Nachtest blieb bei der Speicherabfrage. Das Dropbox-Prüfprofil blieb unverändert. Für den Abschluss sind Dropbox und iCloud Drive mit ausreichendem Platz für je eine synthetische Videodatei nötig. [Kapazitätsnachweis](../evidence/windows-goal-local/media-09-v111-provider-quota-7552ebad.json)
+
+### Windows v111 · OneDrive-Erneuerung bei nativer Dateisperre
+
+Die Module aus der entpackten v111-EXE behielten die Kontobindung bei einer echten Windows-Dateisperre (WinError 5). Nach Freigabe speicherten sie das einmalig vom simulierten Anbieter erneuerte Token. Das zweite Prüfprofil blieb unverändert und die temporären Dateien wurden entfernt. Alle 15 gezielten Prüfungen bestanden. Der echte Anbieterwiderruf bleibt offen. [Prüfprotokoll](../evidence/windows-goal-local/onedrive-v111-real-windows-config-lock-7552ebad.json)

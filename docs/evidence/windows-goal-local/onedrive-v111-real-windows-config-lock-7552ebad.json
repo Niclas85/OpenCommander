@@ -1,0 +1,55 @@
+{
+  "package_exe_sha256": "bb3887493762f226173acc6a1fbd879b954958315aadc59fe2e672c1a28ea4d3",
+  "windows_errors": [
+    5
+  ],
+  "simulated_provider_refreshes": 1,
+  "new_grant_saved": true,
+  "account_binding_preserved": true,
+  "sibling_profile_unchanged": true,
+  "temporary_files_removed": true,
+  "actual_provider_connected": false,
+  "product_commit": "7552ebad",
+  "mac_reference_reviewed": "28cd1e40",
+  "case_ids": [
+    "CLOUD-05",
+    "708-ONEDRIVE-SESSION"
+  ],
+  "tests_passed": 15,
+  "tests_failed": 0,
+  "tests_skipped": 0,
+  "frozen_modules": [
+    "opencommander.cloud_listing",
+    "opencommander.cloud_binding",
+    "opencommander.server_connections"
+  ],
+  "verified_frozen_module_code_matches_bundled_source": true,
+  "pytest_cases": [
+    "test_onedrive_renewal_preserves_reconnected_session_and_rejects_invalid_token[True-True]",
+    "test_onedrive_renewal_preserves_reconnected_session_and_rejects_invalid_token[False-False]",
+    "test_onedrive_persists_rotated_grant_after_local_sharing_violation[read]",
+    "test_onedrive_persists_rotated_grant_after_local_sharing_violation[write]",
+    "test_onedrive_persists_rotated_grant_after_local_sharing_violation[binding]",
+    "test_onedrive_persists_rotated_grant_after_local_sharing_violation[reconnect]",
+    "test_onedrive_persists_rotated_grant_after_local_sharing_violation[cancel]",
+    "test_onedrive_listing_renews_a_rejected_bearer_before_expiry[renewed]",
+    "test_onedrive_listing_renews_a_rejected_bearer_before_expiry[revoked]",
+    "test_onedrive_listing_renews_a_rejected_bearer_before_expiry[reconnected]",
+    "test_onedrive_listing_renews_a_rejected_bearer_before_expiry[transient_after_rotation]",
+    "test_onedrive_retries_a_stale_bearer_but_not_revocation[401 Unauthorized: InvalidAuthenticationToken-2]",
+    "test_onedrive_retries_a_stale_bearer_but_not_revocation[invalid_grant: refresh revoked-1]",
+    "test_repeated_onedrive_401_invalidates_listing_without_asking_to_sign_in",
+    "test_real_windows_sharing_violation"
+  ],
+  "files": {
+    "result.xml": {
+      "path": "build/qa-v111-onedrive-os-lock-d218019b/result.xml",
+      "sha256": "dcc1baf6172cae70c7d42232d9d1d96c91557a082984df69b8e471bfd8e450ce"
+    },
+    "test_v111_onedrive_os_lock.py": {
+      "path": "build/qa-v111-onedrive-os-lock-d218019b/test_v111_onedrive_os_lock.py",
+      "sha256": "2e99879a14bc212457bd33977e1b5655b55b7798579dc98b569fd86b9d20d896"
+    }
+  },
+  "remaining": "Live Microsoft revocation with a separate dedicated test account."
+}
