@@ -462,3 +462,8 @@ Betroffener Fall **CLOUD-05**. Eine Rotation beim Anbieter konnte erfolgreich se
 ### WIN-20261216-11 · Zu viel Abstand vor den Anmeldeaktionen im iCloud-Dialog
 
 Betroffene Fälle **AUTH-05 und PROP-05**. In v107 lag der Freiraum zwischen Anleitung und Apple-ID-Aktion. v108 aus 57226216 belässt den Platz unter dem Aktionsbereich. Die Prüfung bei 580 und 760 logischen Pixeln schlug vorher fehl. Im entpackten Paket bestätigten die Aufnahmen die veränderte Position und der native Nachtest die Tastaturreihenfolge und den weiter scrollbaren Textbereich. [Bildmanifest und Testprotokoll](../evidence/windows-goal-local/windows-v108-icloud-layout-57226216.json)
+
+
+### WIN-20261216-12 · Gesperrte Profildatei verwirft eine bereits bestätigte Anmeldung
+
+Betroffene Fälle **AUTH-05 und AUTH-06**. Eine native Dateisperre verhinderte den Austausch der privaten Windows-Konfiguration. v108 verwarf den bestätigten Entwurf. v109 aus 74597d77 lässt denselben Entwurf nach Aufheben der Sperre erneut speichern. Die kontrollierte Anmeldeprüfung wurde dabei nicht wiederholt. Abbrechen entfernte den Entwurf bei unveränderter Kontrollverbindung. [Nativer Vorher-Nachher-Test](../evidence/windows-goal-local/windows-v109-verified-sign-in-save-retry-74597d77.json)

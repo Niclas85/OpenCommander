@@ -1,0 +1,76 @@
+{
+  "build": "Windows v109 x64 / 0.3.25rc13",
+  "product_commit": "74597d77",
+  "cases": [
+    "AUTH-05",
+    "AUTH-06"
+  ],
+  "manual_case_status": "partial; this is local credential persistence and not user MFA or real provider error acceptance",
+  "problem": "A native Windows sharing lock prevented writing the verified profile. v108 destroyed the verified draft.",
+  "proof": "Win32 file sharing lock on the isolated QA profile; same controlled iCloud authorization through v108 and v109 frozen modules.",
+  "retry": "Reused already verified local draft with no repeat provider verification. Published once after unlock.",
+  "cancel": "Removed only the draft and preserved the previous settings and independent control profile.",
+  "v108_native_baseline": {
+    "tests": 4,
+    "errors": 0,
+    "failures": 4,
+    "skipped": 0,
+    "passed": 0,
+    "path": "build/qa-v109-cloud-sign-in-save-retry/windows-v108-lock-baseline.xml",
+    "sha256": "ecf1b6829f9171d9b6bfc6a6d2fe1c7201e537455d553f18e6c64b5b51f8f7c5"
+  },
+  "v109_native": {
+    "tests": 4,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 4,
+    "path": "build/qa-v109-cloud-sign-in-save-retry/windows-frozen-native-frames.xml",
+    "sha256": "bf1354e3dd6fdfb7bf85a15c8206f52efb7282317ca1d89711c7b0e6136261af"
+  },
+  "windows_source": {
+    "tests": 48,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 48,
+    "path": "build/qa-v109-cloud-sign-in-save-retry/windows-oauth-source.xml",
+    "sha256": "62e2a9c1d46faceb8646f8fde05ffbd9cdde03fea0eecc6555a4773ae9293c5b"
+  },
+  "linux_source": {
+    "tests": 31,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 4,
+    "passed": 27,
+    "path": "build/qa-v109-cloud-sign-in-save-retry/linux-icloud.xml",
+    "sha256": "effc6aa18a6f10d582431fff78315ac1ef026e3818922277e53f9cb212560543"
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "7acea1aca62e087ec29dae251e92e402aad4eb240cffc5b9826da70b328c58cd"
+  },
+  "archive": {
+    "zip_sha256": "49a500a115885c56534190a3f5a3d87e6d241bfcc212508bcf6bb1b6b116f470",
+    "zip_bytes": 130185425,
+    "zip_members_verified": 752
+  },
+  "integrity": {
+    "entries": 752,
+    "manifest_sha256": "7acea1aca62e087ec29dae251e92e402aad4eb240cffc5b9826da70b328c58cd",
+    "app_exe_sha256": "e9d43045d4d70225da540dc595a3df0f9f37bc21e7fb64b871a4f257287ba937",
+    "previous_manifest_sha256": "89aba3646e57e92b4e28dfec84c9c6bf30b160b1ef9f45c2071d78e7007b2434",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.online_ui"
+    ]
+  },
+  "package_authenticode": "NotSigned",
+  "real_accounts_used": false
+}
