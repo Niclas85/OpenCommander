@@ -1,0 +1,171 @@
+{
+  "build": "Windows v104 x64 / 0.3.25rc13",
+  "product_commit": "cda5ee4c",
+  "setup": {
+    "pid": 27720,
+    "started": "2026-12-16T05:04:14.0657510+01:00",
+    "product_commit": "cda5ee4c",
+    "source_sha256": "9b1f5e0b1799edc2a18617ae00f783c75d37822c304b63ce64f0cfceb0110bae",
+    "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+    "ffmpeg_sha256": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3",
+    "previous_rclone_sha256": "3ac0dba3a883555f0c0daabc8a87c8f78e531f339780335e07beadf77734b5bc",
+    "command": "-u -m pytest -q -ra -p no:cacheprovider -p v101_live_reports -p qa_close_diagnostics windows/tests --junitxml=../windows-full.xml"
+  },
+  "package": {
+    "scope": "Independent fresh ZIP extraction compared with the reviewed SHA-256 manifest; comparison with v103 manifest.",
+    "files_verified": 752,
+    "changed_files": {
+      "OpenCommander.exe": {
+        "v103": "0c6a654c2b3d57cacfe0dedffd6fa3a52988b9571a7206f38fe44cd101ef949f",
+        "v104": "7d9f64688420062b6610034ef55701456ceca406e0b6def963025a5a851b1511"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "v103": "52767e8cf5b0d96af2100d081d103ccfeca4dd27708c044e459a63799dbf6c98",
+        "v104": "217edbc005dd60c03853a9a5f2707c0dccbee3bc70bc4fa61ff6846f5a8ba93a"
+      },
+      "source/linux/opencommander/online_ui.py": {
+        "v103": "9118e94b2301daf126a4ededc425f6c9746265a0b01f08c69c0ca32b29b931ca",
+        "v104": "c9cd2aaab6846eb31e2864a7e3ae15731bc1e07799c06e2ee91924c19f754d65"
+      }
+    },
+    "zip_sha256": "b0d6840ee636690ba768e16eab8f65c604943879c7fa19100e4796fe84cb9a6c",
+    "manifest_sha256": "699f560710470c309cc68fabc013c91d12e46b6d04027a3089555444b0216cff"
+  },
+  "windows_source_run": {
+    "path": "build/qa-v104-icloud-tab-order/windows-full-isolated-20261216-050410/windows-full.xml",
+    "sha256": "4d591a3e37db049a01d6176c94e252a5efcb1f984af834130962cac058d5873a",
+    "declared": {
+      "tests": 1382,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 24
+    },
+    "seconds": 973.634
+  },
+  "native_packaged_bytecode_run": {
+    "path": "build/qa-v104-icloud-tab-order/windows-frozen-native-frames.xml",
+    "sha256": "c15cd5b9f6f0a97b1c2f6ffd80254ada27d9829a55f6db215221bd12d9618869",
+    "declared": {
+      "tests": 18,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "seconds": 38.186
+  },
+  "combined_count": {
+    "passed": 1375,
+    "skipped": 7
+  },
+  "native_cases_covering_offscreen_skips": [
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[2-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[2-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_native_title_bars_follow_theme",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-2]"
+  ],
+  "additional_case": "windows.tests.test_shared_ui::test_icloud_setup_tabs_follow_visible_actions",
+  "previous_case_count": 1381,
+  "remaining_non_pass_cases": {
+    "windows.tests.test_shared_online::test_gvfs_provider_detection_limits_rename_to_same_share": {
+      "status": "skipped",
+      "message": "Linux GVFS mountinfo fixture"
+    },
+    "windows.tests.test_shared_operations::test_symlinks_are_preserved_not_traversed": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_operations::test_dangling_symlink_is_a_conflict": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_operations::test_transfer_reports_nested_file_and_byte_totals": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_resume::test_completed_files_in_folder_are_verified_not_recopied": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_resume::test_legacy_unknown_original_or_symlink_requires_inspection[symlink]": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_server_connections::test_keyring_payload_not_in_command": {
+      "status": "skipped",
+      "message": "Linux Secret Service subprocess; Windows uses Credential Manager"
+    }
+  },
+  "native_non_pass_cases": {},
+  "scope": "Source suite on Windows from the Git archive. The second suite executes selected frozen Qt modules from the freshly extracted Windows EXE in a separate, native Qt desktop.",
+  "candidate_signature_status": {
+    "OpenCommander.exe": "NotSigned",
+    "OpenCommanderHelper.exe": "NotSigned"
+  },
+  "test_harness_only_commit": "8bce39bc",
+  "first_native_attempt": {
+    "path": "build/qa-v104-icloud-tab-order/windows-frozen-native-frames-inactive-focus.xml",
+    "sha256": "ed878eb651fbf0debc9ec21e12d8015a26c569bf5db5f5caaecb633de7571ff5",
+    "counts": {
+      "tests": 18,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "first_native_attempt_reason": "The global focus widget does not exist on an unswitched private desktop. The failure happened before the first Tab check. The test now traverses the actual Qt focus chain without requiring window activation. Product code and the tested package are unchanged.",
+  "focus_chain_old_product": {
+    "path": "build/qa-v104-icloud-tab-order/focus-chain-before.xml",
+    "sha256": "e4a387f0d2bb9df24f0e2efc73a2988c427f2e96106e015f2400535a1a48eaf9",
+    "counts": {
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "focus_chain_v104": {
+    "path": "build/qa-v104-icloud-tab-order/focus-chain-after.xml",
+    "sha256": "42ffd6cf51b64c33aa712ac16f3f47719d8f227af2eb8abf5337218cc7549034",
+    "counts": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "linux_targeted": {
+    "path": "build/qa-v104-icloud-tab-order/targeted-linux.xml",
+    "sha256": "beea021cd520c693797c1316ce2a9ce28b81cce358c8f2363a72b02e0ff6dcb6",
+    "counts": {
+      "tests": 31,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4
+    },
+    "runtime": "OpenCommander-Ubuntu-24.04; existing rclone 1.75.2 and isolated XDG data directory."
+  },
+  "first_linux_attempt": {
+    "path": "build/qa-v104-icloud-tab-order/targeted-linux-missing-rclone.xml",
+    "sha256": "de3fb6292eec036a7293c0d7441d3c97a9369072f6e20de4ec43cfa52dae4621",
+    "counts": {
+      "tests": 31,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 4
+    }
+  },
+  "first_linux_attempt_reason": "No rclone binary was on the WSL distribution path. The test passed with the existing verified Linux binary on the test process path."
+}
