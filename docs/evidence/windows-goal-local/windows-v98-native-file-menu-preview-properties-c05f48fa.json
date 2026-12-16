@@ -1,0 +1,99 @@
+{
+  "build": "Windows v98 x64",
+  "runs": [
+    {
+      "commit": "c05f48fa",
+      "exe_sha256": "c3aa215f07e01553994b34a04116c18b1d52171ab04441d21a53d8976b95d9f5",
+      "archive_sha256": "d3099cdd5eb15c96ca5c70931ee8dd51c30f6a6df480586d51cbae3dcee42e8c",
+      "language": "en",
+      "process_scale": "1",
+      "source_and_target_before": {
+        "Alpha.txt": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+        "Second.txt": "7ad36216eb9d9a04b7841cfc5b6d7ea7031fa4583c17a20d10deac593a2323c6",
+        "Reference.txt": "53bf884b6d496192d30392ad9ed610d80580b686103f81ba6c3768041f16f572"
+      },
+      "context_menu_labels": [
+        "Copy",
+        "Move",
+        "Preview",
+        "Properties"
+      ],
+      "context_menu": {
+        "name": "v98-file-context-menu.png",
+        "sha256": "886efeb230b698f5df7427faa5854054c5a0d23fac66b2c980ff31055784181a",
+        "width": 176,
+        "height": 198,
+        "local_path": "build/qa-v98-smb-cache-expiry/b5ffeb00a9/v98-file-context-menu.png"
+      },
+      "properties": {
+        "name": "v98-file-properties.png",
+        "sha256": "019413d83355a7455231f7693e21ab55fcaab12d190ca58a0d7834a568557957",
+        "width": 696,
+        "height": 759,
+        "local_path": "build/qa-v98-smb-cache-expiry/b5ffeb00a9/v98-file-properties.png"
+      },
+      "preview_text_confirmed": true,
+      "preview": {
+        "name": "v98-text-preview.png",
+        "sha256": "d6d5affa5ff8360a0d1bb755139adfe801560988f7b71b932336866a6837ccd3",
+        "width": 866,
+        "height": 689,
+        "local_path": "build/qa-v98-smb-cache-expiry/b5ffeb00a9/v98-text-preview.png"
+      },
+      "escaped_from_preview": true,
+      "inputs_unchanged": true,
+      "outcome": "passed",
+      "test_window_closed": true,
+      "theme": "light",
+      "properties_verified": "The properties dialog identified the selected Alpha.txt and showed NTFS.",
+      "context_verified": "Native file context menu exposed Copy, Move, Preview and Properties. Clicking Properties opened the corresponding dialog."
+    },
+    {
+      "commit": "c05f48fa",
+      "exe_sha256": "c3aa215f07e01553994b34a04116c18b1d52171ab04441d21a53d8976b95d9f5",
+      "archive_sha256": "d3099cdd5eb15c96ca5c70931ee8dd51c30f6a6df480586d51cbae3dcee42e8c",
+      "language": "de",
+      "process_scale": "1.5",
+      "source_and_target_before": {
+        "Alpha.txt": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+        "Second.txt": "7ad36216eb9d9a04b7841cfc5b6d7ea7031fa4583c17a20d10deac593a2323c6",
+        "Reference.txt": "53bf884b6d496192d30392ad9ed610d80580b686103f81ba6c3768041f16f572"
+      },
+      "context_menu_labels": [
+        "Eigenschaften",
+        "Kopieren",
+        "Verschieben",
+        "Vorschau"
+      ],
+      "context_menu": {
+        "name": "v98-file-context-menu.png",
+        "sha256": "4bf1441f6dad5724b9a5e2796cff2cbf139ab0691ba9f9c699d2b47d835232c1",
+        "width": 293,
+        "height": 297,
+        "local_path": "build/qa-v98-smb-cache-expiry/792125a725/v98-file-context-menu.png"
+      },
+      "properties": {
+        "name": "v98-file-properties.png",
+        "sha256": "2134f84bf03f58c1d3d969bdce454605938c3d4aa89d7f0fb35addacce7b5fc5",
+        "width": 1036,
+        "height": 1119,
+        "local_path": "build/qa-v98-smb-cache-expiry/792125a725/v98-file-properties.png"
+      },
+      "preview_text_confirmed": true,
+      "preview": {
+        "name": "v98-text-preview.png",
+        "sha256": "441127439b29085bbd3c630bcef32fd6508935d93bb38171e838f39ba5da5d43",
+        "width": 1291,
+        "height": 1014,
+        "local_path": "build/qa-v98-smb-cache-expiry/792125a725/v98-text-preview.png"
+      },
+      "escaped_from_preview": true,
+      "inputs_unchanged": true,
+      "outcome": "passed",
+      "test_window_closed": true,
+      "theme": "dark",
+      "properties_verified": "The properties dialog identified the selected Alpha.txt and showed NTFS.",
+      "context_verified": "Native file context menu exposed Copy, Move, Preview and Properties. Clicking Properties opened the corresponding dialog."
+    }
+  ]
+}

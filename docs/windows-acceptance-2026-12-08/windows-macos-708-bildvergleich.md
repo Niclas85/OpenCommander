@@ -21,6 +21,12 @@ Die frisch entpackte EXE aus `c05f48fa` erzeugte 18 Aufnahmen mit den Vergleichs
 | Historie | [Englisch hell](../../build/qa-v98-smb-cache-expiry/native-comparison-4e27086216/captures/windows/history-en-light-1.png) · [Kompakt deutsch dunkel](../../build/qa-v98-smb-cache-expiry/native-comparison-4e27086216/captures/windows/history-de-dark-1.5-compact.png) | Quelle und Ziel stehen auf der Karte im andockbaren Verlauf. |
 | Hilfe | [Deutsch hell](../../build/qa-v98-smb-cache-expiry/native-comparison-4e27086216/captures/windows/help-de-light-1.png) · [Englisch dunkel](../../build/qa-v98-smb-cache-expiry/native-comparison-4e27086216/captures/windows/help-en-dark-1.5.png) | Suche, Windows-Kürzel und Handbuch stehen in einem nichtmodalen Dialog. |
 
+| Dateikontextmenü | [Englisch hell bei 100 %](../../build/qa-v98-smb-cache-expiry/b5ffeb00a9/v98-file-context-menu.png) · [Deutsch dunkel bei 150 %](../../build/qa-v98-smb-cache-expiry/792125a725/v98-file-context-menu.png) | Das Menü zeigt Kopieren, Verschieben, Vorschau und Eigenschaften mit Windows-Kürzeln. |
+| Textvorschau | [Englisch hell bei 100 %](../../build/qa-v98-smb-cache-expiry/b5ffeb00a9/v98-text-preview.png) · [Deutsch dunkel bei 150 %](../../build/qa-v98-smb-cache-expiry/792125a725/v98-text-preview.png) | Die Leertaste öffnete die ausgewählte Textdatei. Der Inhalt war sichtbar, und Esc schloss die Vorschau. |
+| Dateieigenschaften | [Englisch hell bei 100 %](../../build/qa-v98-smb-cache-expiry/b5ffeb00a9/v98-file-properties.png) · [Deutsch dunkel bei 150 %](../../build/qa-v98-smb-cache-expiry/792125a725/v98-file-properties.png) | Ein Klick im Dateimenü öffnete die Eigenschaften der ausgewählten Datei. Windows zeigte unter anderem NTFS, Dateigrösse und Zugriffsrechte. |
+
+Die sechs ergänzenden Aufnahmen entstanden in zwei Durchläufen mit unveränderter Testdatei. [Testprotokoll und SHA-256](../evidence/windows-goal-local/windows-v98-native-file-menu-preview-properties-c05f48fa.json)
+
 Die vollständigen Aufnahmen bleiben lokal, weil Baum und Orte teilweise erkannte Einbindungen und Hostpfade enthalten. Die Skalierung gilt für den Testprozess. In 16 weiteren Tests mit nativen Windows-Fensterrahmen blieben Hauptfenster und geöffnete Dialoge nach einer simulierten Änderung der Arbeitsfläche erreichbar. [Windows-Gesamtlauf und native Fensterrahmen](../evidence/windows-goal-local/windows-v98-full-regression-c05f48fa.json)
 
 ### Vergleichsaufnahmen aus Windows v93
