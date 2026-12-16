@@ -6,7 +6,7 @@
 
 ## Praktischer Abnahmestand
 
-Von **158 Windows-Fällen** sind **135 bestanden und 23 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **224 bestanden oder gleichwertig nachgeprüft, 55 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
+Von **158 Windows-Fällen** sind **135 bestanden und 23 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **226 bestanden oder gleichwertig nachgeprüft, 53 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
 
 | Teilbelegte Windows-Fälle | Für den Abschluss erforderlich |
 | --- | --- |
@@ -2845,3 +2845,9 @@ Das Standardkonto OpenCommanderQA128 verwendete ein eigenes Windows-Profil und d
 ### DEVICE-04 · Native Diagnose des schreibgeschützten NTFS-Abbilds
 
 Das eigene unkomprimierte NTFS-Testabbild behielt seine SHA-256. Windows verweigerte Mount-DiskImage auch mit Administratorbestätigung mit HRESULT 0x80070003. Die native Schnittstelle OpenVirtualDisk öffnete dieselbe Datei. AttachVirtualDisk meldete im normalen Windows-Token Fehler 1314 wegen fehlender Berechtigung. Windows beendete die Administratorabfrage für den direkten API-Aufruf vor dem Prozessstart. Das Abbild war ausgehängt. Die native App-Variante bleibt offen. [Diagnoseprotokoll](../evidence/windows-goal-local/device-04-v128-ntfs-native-attach-diagnostics.json)
+
+### Windows v128 · Effektive Ordnerzuordnung und Unicode-Pfad
+
+Im separaten Standardkonto bestätigte die App die neue Standardzuordnung. Ein unabhängiger Prozess prüfte die tatsächlich aufgelösten Windows-Rollen. Die Windows-Shell öffnete den eigenen Desktop-Ordner mit Akzent, Leerzeichen, Prozentzeichen, Ampersand und japanischen Zeichen über die neue Standardaktion. In v128 stimmten der vollständige Pfad und der Name der Kontrolldatei. Nach der Rücknahme lieferten die drei Rollen denselben Hash wie vorher. Alle Testfenster waren geschlossen.
+
+REG-XP-025 und REG-XP-075 sind abgeschlossen. REG-XP-006 bleibt für den Explorer-Kontextmenüaufruf und seine Live-Cloud-Varianten teilbelegt. [Prüfprotokoll](../evidence/windows-goal-local/windows-v128-native-folder-association-1df82287.json)

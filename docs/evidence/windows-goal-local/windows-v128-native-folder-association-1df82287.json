@@ -1,0 +1,56 @@
+{
+  "build": "Windows v128 x64",
+  "product_commit": "1df82287",
+  "standard_account": true,
+  "private_desktop": true,
+  "cases": {
+    "REG-XP-025": {
+      "status": "passed",
+      "build": "Windows v128 x64",
+      "explicit_consent": true,
+      "effective_directory_executable_sha256": "e922943d77f891a5d6aefe1bb5a7d4808b1ec1ad20803076e64df45b23478339",
+      "default_folder_command_receives_quoted_path": true,
+      "independently_resolved_shell_roles": [
+        "Directory",
+        "Folder",
+        "Drive"
+      ],
+      "baseline_roles_sha256": "714fd531bf1e0c0846a75246cfc8713ae40a8bedaacc209716d0f296ee983382",
+      "restored_roles_sha256": "714fd531bf1e0c0846a75246cfc8713ae40a8bedaacc209716d0f296ee983382",
+      "positive_feedback": [
+        "Windows confirmed OpenCommander as the default for folders."
+      ],
+      "real_shell_open_from_test_desktop": true,
+      "full_exact_unicode_path_verified": true,
+      "unicode_form": true,
+      "marker_sha256": "37c39cd0c6abb8387217220170c398561fe09bd17013a2ef53a772271e42f65b",
+      "test_windows_closed": true
+    },
+    "REG-XP-075": {
+      "status": "passed",
+      "build": "Windows v128 x64",
+      "explicit_consent": true,
+      "effective_directory_executable_sha256": "e922943d77f891a5d6aefe1bb5a7d4808b1ec1ad20803076e64df45b23478339",
+      "default_folder_command_receives_quoted_path": true,
+      "independently_resolved_shell_roles": [
+        "Directory",
+        "Folder",
+        "Drive"
+      ],
+      "baseline_roles_sha256": "714fd531bf1e0c0846a75246cfc8713ae40a8bedaacc209716d0f296ee983382",
+      "restored_roles_sha256": "714fd531bf1e0c0846a75246cfc8713ae40a8bedaacc209716d0f296ee983382",
+      "positive_feedback": [
+        "Windows confirmed OpenCommander as the default for folders."
+      ],
+      "real_shell_open_from_test_desktop": true,
+      "full_exact_unicode_path_verified": true,
+      "unicode_form": true,
+      "marker_sha256": "37c39cd0c6abb8387217220170c398561fe09bd17013a2ef53a772271e42f65b",
+      "test_windows_closed": true
+    }
+  },
+  "account_sid_sha256": "dcf72f102e470ea96e85130edeffb22448b2be6d6f4391ae91fbda0ae9b3a204",
+  "recorded_at": "2026-12-16T23:08:25.912681+01:00",
+  "positive_path_note": "The real Windows shell opened the folder through its default verb, on a private desktop under a separate standard Windows account. UI Automation verified the full path and sentinel filename.",
+  "negative_path_note": "REG-XP-075 also uses the previously verified v59 control with a mismatched effective association. The v128 test covered the actual Windows association and restoration."
+}
