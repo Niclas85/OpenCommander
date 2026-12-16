@@ -1,0 +1,131 @@
+{
+  "case": "NAV-03",
+  "build": "Windows v140 x64",
+  "product_commit": "a2236cfc",
+  "status": "passed",
+  "package": {
+    "zip_sha256": "f58058996bea3a5bef4c0131f4bf56f03d5c3391c3440cdcde62bdfcb69c76dd",
+    "zip_bytes": 130215275,
+    "zip_members_verified": 752,
+    "path": "build/qa-v140-parent-selection/package-reviewed/artifacts/OpenCommander-windows-x64.zip"
+  },
+  "native_retest": [
+    {
+      "case": "NAV-03",
+      "build": "Windows v140 x64",
+      "product_commit": "a2236cfc",
+      "exe_sha256": "903ef1fdb6717d7256f30e688fb37b28a8d5e22e2f7e1c494006f1df72ab7d09",
+      "scale": 1.0,
+      "language": "en",
+      "window_size": [
+        790,
+        535
+      ],
+      "checks": [
+        {
+          "method": "Up button",
+          "sibling_dirs": 46,
+          "child_selected": true,
+          "visible_row_top": 393.0,
+          "visible_row_bottom": 445.0,
+          "table_top": 347.0,
+          "table_bottom": 445.0
+        },
+        {
+          "method": "Alt+Up",
+          "sibling_dirs": 46,
+          "child_selected": true,
+          "visible_row_top": 393.0,
+          "visible_row_bottom": 445.0,
+          "table_top": 347.0,
+          "table_bottom": 445.0
+        }
+      ],
+      "up_button_screenshot": {
+        "name": "parent-navigation-button.png",
+        "sha256": "f4b59f803a9881a73dc21d4a51c1de4213a6ca54e1c28f51b9caa857c144dd1f",
+        "width": 790,
+        "height": 535,
+        "path": "build/qa-v140-parent-selection/50ea074f57/parent-navigation-button.png"
+      },
+      "files_unchanged": 94,
+      "screenshot": {
+        "name": "parent-navigation.png",
+        "sha256": "2c400b9816511b114de4242817d41b693b588b437c38efe4921e3380ddc4a710",
+        "width": 790,
+        "height": 535,
+        "path": "build/qa-v140-parent-selection/50ea074f57/parent-navigation.png"
+      },
+      "status": "passed",
+      "test_app_closed": true
+    },
+    {
+      "case": "NAV-03",
+      "build": "Windows v140 x64",
+      "product_commit": "a2236cfc",
+      "exe_sha256": "903ef1fdb6717d7256f30e688fb37b28a8d5e22e2f7e1c494006f1df72ab7d09",
+      "scale": 1.5,
+      "language": "de",
+      "window_size": [
+        1185,
+        802
+      ],
+      "checks": [
+        {
+          "method": "Up button",
+          "sibling_dirs": 46,
+          "child_selected": true,
+          "visible_row_top": 601.0,
+          "visible_row_bottom": 679.0,
+          "table_top": 531.0,
+          "table_bottom": 679.0
+        },
+        {
+          "method": "Alt+Up",
+          "sibling_dirs": 46,
+          "child_selected": true,
+          "visible_row_top": 601.0,
+          "visible_row_bottom": 679.0,
+          "table_top": 531.0,
+          "table_bottom": 679.0
+        }
+      ],
+      "up_button_screenshot": {
+        "name": "parent-navigation-button.png",
+        "sha256": "1ffb0afacaaea77036a6ca5370399b4a1e34eb2a5f42f1bda463af083d4b7db8",
+        "width": 1185,
+        "height": 802,
+        "path": "build/qa-v140-parent-selection/8cac4a9a0c/parent-navigation-button.png"
+      },
+      "files_unchanged": 94,
+      "screenshot": {
+        "name": "parent-navigation.png",
+        "sha256": "dd66bc90d244acaebfb1dada0db770338d491cd3cf9a8df0fa62b2eddaf06d5e",
+        "width": 1185,
+        "height": 802,
+        "path": "build/qa-v140-parent-selection/8cac4a9a0c/parent-navigation.png"
+      },
+      "status": "passed",
+      "test_app_closed": true
+    }
+  ],
+  "sequence_before": {
+    "build": "v139 71c8e46f",
+    "failure": "The parent opened, but the selection was empty with the current row set to 46.",
+    "path": "build/qa-v139-parent-viewport/full-regression-20261217-002455/parent-navigation-frozen-predecessors.log",
+    "sha256": "2747b5109b303c4404ee491a37ba619e9ffac646020e42a01633562a336fad23"
+  },
+  "sequence_after": {
+    "tests": 46,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 17,
+    "passed": 29,
+    "path": "build/qa-v139-parent-viewport/full-regression-20261217-002455/parent-navigation-fix-sequence.xml",
+    "sha256": "6994684422a786731dc13f3d36ca8baed73b1648eeae2bb568f0c43fff6a1fc7"
+  },
+  "linux_wsl_targeted_retests": {
+    "test_up_selects_previous_folder_after_async_listing": "passed",
+    "test_search_result_opens_parent_and_selects_matched_entry": "passed"
+  }
+}
