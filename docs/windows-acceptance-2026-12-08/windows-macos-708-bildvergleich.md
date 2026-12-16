@@ -6,6 +6,25 @@ Die vorhandenen Windows-Korrekturen und Prüfunterlagen blieben erhalten. Der Ar
 
 ## Bildvergleich
 
+### Vergleichsaufnahmen aus Windows v100
+
+Die native Windows-Titelleiste folgt im Hauptfenster und in den geprüften Dialogen dem gewählten App-Design. Unter v99 blieb sie im dunklen Design hell. v100 wechselte auch bei bereits sichtbarem Haupt- und Hilfefenster zwischen Dunkel, Hell und Dunkel. Bei aktivem Windows-Hochkontrast überlässt die App das Farbschema des Rahmens dem System. [Testprotokoll und SHA-256](../evidence/windows-goal-local/windows-v100-native-theme-and-views-fb27a662.json)
+
+[v99 vorher](../../build\qa-v100-windows-native-theme\native-caption-a63407d1b6\v99-en-dark-1-help.png) · [v100 dunkel, Englisch](../../build\qa-v100-windows-native-theme\native-caption-a63407d1b6\v100-en-dark-1-help.png) · [v100 hell, Englisch](../../build\qa-v100-windows-native-theme\native-caption-a63407d1b6\v100-en-light-1-help.png) · [v100 dunkel, Deutsch](../../build\qa-v100-windows-native-theme\native-caption-a63407d1b6\v100-de-dark-1.5-main.png) · [v100 hell, Deutsch](../../build\qa-v100-windows-native-theme\native-caption-a63407d1b6\v100-de-light-1.5-main.png)
+
+Die 18 vergleichbaren Inhaltsaufnahmen entstanden auf Englisch und Deutsch bei 100, 150 und 200 Prozent Qt-Prozessskalierung. Die fünf historischen Mac-PNGs wurden auf Windows geöffnet und ihr SHA-256-Manifest abgeglichen.
+
+| Ansicht | Windows v100 |
+| --- | --- |
+| Hauptfenster und Zweifensterlayout | [Englisch hell](../../build/qa-v100-windows-native-theme/native-comparison-510bd8998a/captures/windows/main-en-light-1.png) · [Deutsch dunkel](../../build/qa-v100-windows-native-theme/native-comparison-510bd8998a/captures/windows/main-de-dark-1.5.png) · [Kompakt bei 200 %](../../build/qa-v100-windows-native-theme/native-comparison-510bd8998a/captures/windows/main-en-dark-2-compact.png) |
+| Suche | [Englisch hell](../../build/qa-v100-windows-native-theme/native-comparison-510bd8998a/captures/windows/search-en-light-1.png) · [Deutsch dunkel](../../build/qa-v100-windows-native-theme/native-comparison-510bd8998a/captures/windows/search-de-dark-1.5-compact.png) · [Ergebnisse mit Pfad](../../build/qa-v100-windows-native-theme/native-comparison-510bd8998a/captures/windows/search-results-de-dark-1.5.png) |
+| Orte | [Kompakt hell](../../build/qa-v100-windows-native-theme/native-comparison-510bd8998a/captures/windows/locations-en-light-1.5-compact.png) |
+| Verbindungen | [Kompakt dunkel](../../build/qa-v100-windows-native-theme/native-comparison-510bd8998a/captures/windows/connections-de-dark-1.5-compact.png) |
+| iCloud-Assistent | [Deutsch hell](../../build/qa-v100-windows-native-theme/native-comparison-510bd8998a/captures/windows/icloud-de-light-1.png) |
+| Übertragungen | [Pausiert und gespeichert](../../build/qa-v100-windows-native-theme/native-comparison-510bd8998a/captures/windows/transfers-de-dark-1.5-compact.png) |
+| Historie | [Englisch hell](../../build/qa-v100-windows-native-theme/native-comparison-510bd8998a/captures/windows/history-en-light-1.png) · [Kompakt dunkel](../../build/qa-v100-windows-native-theme/native-comparison-510bd8998a/captures/windows/history-de-dark-1.5-compact.png) |
+| Hilfe | [Deutsch hell](../../build/qa-v100-windows-native-theme/native-comparison-510bd8998a/captures/windows/help-de-light-1.png) · [Englisch dunkel](../../build/qa-v100-windows-native-theme/native-comparison-510bd8998a/captures/windows/help-en-dark-1.5.png) |
+
 ### Vergleichsaufnahmen aus Windows v98
 
 Die frisch entpackte EXE aus `c05f48fa` erzeugte 18 Aufnahmen mit den Vergleichsdateien «Alpha.txt», «Second.txt» und «Reference.txt» sowie den Favoriten A und B. Die Aufnahmen zeigen Deutsch und Englisch, Hell und Dunkel sowie 100, 150 und 200 Prozent Qt-Skalierung. Die fünf auf Windows geöffneten Mac-Aufnahmen stimmen per SHA-256 mit der Bildreferenz `780b6e6` überein. Die Bilder dokumentieren ältere Mac-Builds. Der eigenständige Referenzstand für Build 718 fehlt. [Bildmanifest mit Paket- und Datei-Prüfsummen](../evidence/windows-goal-local/windows-v98-native-comparison-views-c05f48fa.json)

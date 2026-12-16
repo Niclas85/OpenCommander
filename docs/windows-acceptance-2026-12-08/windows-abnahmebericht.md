@@ -1,5 +1,9 @@
 # Windows-Abnahme · 8. Dezember 2026
 
+## Windows v100 · Native Titelleisten in Hell und Dunkel
+
+Im dunklen Design zeigte v99 helle Titelleisten. In der entpackten v100-EXE folgen Hauptfenster und Hilfe dem gewählten App-Design. Die Prüfung bestätigte dies in Englisch bei 100 Prozent und in Deutsch bei 150 Prozent Prozessskalierung. Der Windows-Nachtest mit abgeglichenem Paketcode schaltete zwei bereits geöffnete Fenster von Dunkel auf Hell und zurück. Die zehn gezielten Linux-Tests und der native Paket-Selbsttest bestanden. Die 18 aktualisierten Ansichtsaufnahmen sind im Bildvergleich verlinkt. [Prüfprotokoll](../evidence/windows-goal-local/windows-v100-native-theme-and-views-fb27a662.json) · [Windows-v100-Paket](../../build/qa-v100-windows-native-theme/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [ZIP-Prüfsumme](../../build/qa-v100-windows-native-theme/package-reviewed/artifacts/SHA256SUMS)
+
 ## Windows v99 · Zwischenablage beim Abschluss eines Ausschneideauftrags
 
 Unter v98 konnte ein älterer Ausschneideauftrag eine zwischenzeitlich kopierte Auswahl löschen, wenn beide Auswahlen dieselben Dateipfade enthielten. v99 prüft Änderungen der Zwischenablage seit dem Einfügen. Der ältere Auftrag lässt eine neu kopierte oder erneut ausgeschnittene Auswahl stehen. Eine unveränderte Ausschneideauswahl wird nach erfolgreichem Einfügen wie bisher geleert. Der Fehler ist im Vorlauf reproduziert. Je sechs gezielte Prüfungen mit dem v99-Paketcode unter Windows und dem gemeinsamen Quellcode unter Linux bestanden. Die frisch entpackte v99-EXE bestand separat den Paket-Selbsttest. Alle 749 Archivdateien wurden per SHA-256 geprüft. [Prüfprotokoll](../evidence/windows-goal-local/file-05-windows-v99-clipboard-revision-d37e803d.json) · [Windows-v99-Paket](../../build/qa-v99-clipboard-revision/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [ZIP-Prüfsumme](../../build/qa-v99-clipboard-revision/package-reviewed/artifacts/SHA256SUMS)
