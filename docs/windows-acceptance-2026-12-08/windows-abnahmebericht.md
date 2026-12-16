@@ -2425,3 +2425,7 @@ Der automatisierte Gesamtlauf aus `1eca2f0` erfasste 1’367 Tests. 1’343 best
 ### PLACE-05 · WD Elements im Windows-v101-Paket
 
 Die entpackte EXE aus `ed05fefc` zeigte WD Elements (D:) zwischen den zwei synthetischen Orten. Das isolierte Profil speicherte die Volume-ID. Windows meldete dasselbe Volume während des gesamten fünfminütigen Beobachtungsfensters als eingebunden. Der physische Wiederanschluss in v101 bleibt offen. Beide Prüffenster wurden regulär geschlossen. [Prüfprotokoll](../evidence/windows-goal-local/place-05-windows-v101-elements-hotplug-observation-ed05fefc.json)
+
+### Windows v103 · PLACE-05 mit WD Elements
+
+Die entpackte v103-EXE aus `8f5f9e4b` zeigte WD Elements (D:) an der gespeicherten Position zwischen den zwei Testorten. Während der fünf Minuten Beobachtung meldete Windows dieselbe Volume-ID und keinen Ausfall. Die Position blieb sichtbar und das Testfenster wurde geschlossen. Der physische Wiederanschluss bleibt teilbelegt. [Prüfprotokoll](../evidence/windows-goal-local/place-05-windows-v103-elements-observation-8f5f9e4b.json)

@@ -1,0 +1,32 @@
+{
+  "case": "PLACE-05",
+  "status": "partial",
+  "build": "Windows v103 x64 / 0.3.25rc13",
+  "product_commit": "8f5f9e4b",
+  "package_archive_sha256": "c11e4ba4ce9cd15d85901dc4f2c0dad655fa9e488cbd463658598b6ba47990a6",
+  "exe_sha256": "0c6a654c2b3d57cacfe0dedffd6fa3a52988b9571a7206f38fe44cd101ef949f",
+  "expected": "The same physical USB volume returns between its two adjacent QA locations.",
+  "profile": "Isolated Windows settings and two empty local QA folders. No files were operated on at D:.",
+  "observation_seconds": 300,
+  "order_before": [
+    "QA Place B",
+    "Elements (D:)",
+    "QA Place A"
+  ],
+  "order_after": [
+    "QA Place B",
+    "Elements (D:)",
+    "QA Place A"
+  ],
+  "windows_volume_transitions": [
+    {
+      "utc": "2026-12-16T03:43:05.0297259Z",
+      "volume": "\\\\?\\volume{005c1a70-98e8-48e6-8809-334901dc6e32}\\"
+    }
+  ],
+  "observed_volume_absent": false,
+  "observed_physical_return": false,
+  "test_sent_eject_command": false,
+  "test_window_closed": true,
+  "remaining": "Witness a safe user-controlled removal and physical reconnect in the same running native Windows package."
+}
