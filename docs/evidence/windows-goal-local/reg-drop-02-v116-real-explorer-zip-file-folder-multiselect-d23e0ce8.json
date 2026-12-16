@@ -1,0 +1,100 @@
+{
+  "case": "REG-DROP-02",
+  "product_commit": "d23e0ce8",
+  "exe_sha256": "51cdd4d2c2e0ec260f1cbf1f46be45496339abe91bc2f607361c55dad4135552",
+  "source_archive_sha256": "bb7bbd6d75749c2bd9aeeb8a81bc5f331aa759822153e39c8e7f90496889ece1",
+  "member_sha256": {
+    "  Datei-日本語.txt": "5e99a2f7ef6f987f8656628a1679b1be859fb40e386c52beb8941bdbcd33b3e8",
+    "Ordner.mit.Punkt/Nested.txt": "ccf83cda6d331fa9b570010193ccef58e7c0240f7c34209bbd55fdc9ec99d91c",
+    "Ordinary.txt": "1f3f78d918c2d3bbac01d18014b702414a3c26c2ad363c5d7a03ab8fd9d7e0a2",
+    "ZIP Not selected.txt": "b4c69521e26b26b7689983931a5c886da138557e37a4beba42b7e5419c6f16a4"
+  },
+  "shell_name_notice": [
+    "File Explorer can remove leading spaces. Extract in OpenCommander to keep them."
+  ],
+  "explorer_file_name_and_sha256": {
+    "Datei-日本語.txt": "5e99a2f7ef6f987f8656628a1679b1be859fb40e386c52beb8941bdbcd33b3e8"
+  },
+  "explorer_preserves_leading_spaces": false,
+  "explorer_file_tree_names_and_sha256": {
+    "Datei-日本語.txt": "5e99a2f7ef6f987f8656628a1679b1be859fb40e386c52beb8941bdbcd33b3e8",
+    "Ordner.mit.Punkt/Nested.txt": "ccf83cda6d331fa9b570010193ccef58e7c0240f7c34209bbd55fdc9ec99d91c"
+  },
+  "explorer_multiselection_names_and_sha256": {
+    "Datei-日本語.txt": "5e99a2f7ef6f987f8656628a1679b1be859fb40e386c52beb8941bdbcd33b3e8",
+    "Ordinary.txt": "1f3f78d918c2d3bbac01d18014b702414a3c26c2ad363c5d7a03ab8fd9d7e0a2"
+  },
+  "native_drag_staged_original_names": [
+    [
+      "Ordner.mit.Punkt/Nested.txt"
+    ],
+    [
+      "  Datei-日本語.txt",
+      "Ordinary.txt"
+    ],
+    [
+      "  Datei-日本語.txt"
+    ]
+  ],
+  "local_file_names_and_sha256": {
+    "  Datei-日本語.txt": "5e99a2f7ef6f987f8656628a1679b1be859fb40e386c52beb8941bdbcd33b3e8",
+    "Ordner.mit.Punkt/Nested.txt": "ccf83cda6d331fa9b570010193ccef58e7c0240f7c34209bbd55fdc9ec99d91c"
+  },
+  "direct_windows_shell_control_name_and_sha256": {
+    "Datei-日本語.txt": "513d6c7072d47eed7336adf6229e0a9816278f2fd44ab6d43b19cdcd4a62e8c5"
+  },
+  "direct_windows_shell_control_source_name": "  Datei-日本語.txt",
+  "test_windows_closed": true,
+  "status": "partial: Explorer filename normalization remains",
+  "build": "Windows v116 x64 / 0.3.25rc13",
+  "package_zip_sha256": "21359d77443682b6a28419c22132ae58d5a2eb5374967267ebd1f8183913d838",
+  "source_archive_unchanged": true,
+  "empty_folder_preserved_in_explorer_and_internal_target": true,
+  "screenshot_evidence": {
+    "native-explorer-file.png": {
+      "path": "build/qa-v116-online-location-rename/explorer-zip/visible-cd309709/native-explorer-file.png",
+      "sha256": "4ea82a6a2709932ac95ddcbfec0daa89cbd56aa8f3a1f8af825c8342b05e3403"
+    },
+    "native-explorer-folder.png": {
+      "path": "build/qa-v116-online-location-rename/explorer-zip/visible-cd309709/native-explorer-folder.png",
+      "sha256": "746f043bf2f3c4714cffbee103b60db492066ab906ededed794d044c8d6bf22c"
+    },
+    "native-explorer-multiselection.png": {
+      "path": "build/qa-v116-online-location-rename/explorer-zip/visible-cd309709/native-explorer-multiselection.png",
+      "sha256": "f7c564359550e748b8346062111c173e60fdb05d794b1210db4c9e8c8ef89ea0"
+    },
+    "native-local-folder.png": {
+      "path": "build/qa-v116-online-location-rename/explorer-zip/visible-cd309709/native-local-folder.png",
+      "sha256": "35c845198d7866f0a4f13673c535b75d3bc7886ba5c94359e60fc61254bee2e0"
+    },
+    "native-local-transfer.png": {
+      "path": "build/qa-v116-online-location-rename/explorer-zip/visible-cd309709/native-local-transfer.png",
+      "sha256": "fd3aa996bea96d3e326982940cbf082ad588a5fa9dfabb7a318134269e2526e5"
+    }
+  },
+  "reserved_name_test": {
+    "case": "REG-DROP-02",
+    "product_commit": "d23e0ce8",
+    "exe_sha256": "51cdd4d2c2e0ec260f1cbf1f46be45496339abe91bc2f607361c55dad4135552",
+    "source_archive_sha256": "c27087a7df01a3578fec0bff0247cda199374fe2073e4e4bf1ad388d98b52f4a",
+    "member_sha256": {
+      "  Datei-日本語.txt": "5e99a2f7ef6f987f8656628a1679b1be859fb40e386c52beb8941bdbcd33b3e8",
+      "Ordner.mit.Punkt/Nested.txt": "ccf83cda6d331fa9b570010193ccef58e7c0240f7c34209bbd55fdc9ec99d91c",
+      "Ordinary.txt": "1f3f78d918c2d3bbac01d18014b702414a3c26c2ad363c5d7a03ab8fd9d7e0a2",
+      "ZIP Not selected.txt": "b4c69521e26b26b7689983931a5c886da138557e37a4beba42b7e5419c6f16a4"
+    },
+    "invalid_device_name_message": [
+      "Ungültiger Windows-Dateiname / Invalid Windows filename: CON.txt"
+    ],
+    "no_test_destination_files_created": true,
+    "test_windows_closed": true,
+    "invalid_archive_sha256": "5fa0d73ae03b75c7f26a451fa40bd89b0434437bd4d97ab7fcce56701f87cfea",
+    "screenshot_evidence": {
+      "invalid-device-name.png": {
+        "path": "build/qa-v116-online-location-rename/explorer-zip/visible-2aa27c25/invalid-device-name.png",
+        "sha256": "5960179ee326d83352da2c20128ab84404782833fadb59228adbb2e58eaa83e1"
+      }
+    }
+  },
+  "harness_note": "The consecutive Explorer gestures passed after explicit source focus and selected-row verification. The separate invalid-name test started a new application process to isolate the negative result."
+}
