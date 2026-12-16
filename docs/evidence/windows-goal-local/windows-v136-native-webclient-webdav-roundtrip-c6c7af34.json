@@ -1,0 +1,182 @@
+{
+  "variant": "Native Microsoft WebDAV over an anonymous HTTP loopback origin",
+  "scope": "Actual frozen Windows application. Separate native download and upload with synthetic data and independent SHA-256. No external account or host was accessed.",
+  "first_helper_attempt": {
+    "before_service": "STOPPED",
+    "observation": "v134 WNet request exceeded the 18 s observation limit. Windows automatically triggered WebClient. Service status after the attempt was RUNNING with startup type Manual.",
+    "local_origin_closed": true
+  },
+  "independent_platform_stream_probe": {
+    "case": "Native Microsoft Windows WebDAV redirector",
+    "platform": "Windows",
+    "initial_service": "4  RUNNING",
+    "package": "Windows v135 x64",
+    "product_commit": "f7c33442",
+    "method": "Read an anonymous synthetic loopback WebDAV directory via a native UNC path.",
+    "private_http_dav_verified": true,
+    "probes": [
+      {
+        "unc": "\\\\127.0.0.1@57787\\DavWWWRoot",
+        "exit_code": 0,
+        "service": "4  RUNNING",
+        "observed": {
+          "matching_file": true,
+          "sha256": "2173f77bda564070777488247503adb8baea9275fb8c616ab76b63a893afbacf",
+          "handle_probes": {
+            "3:0": {
+              "attributes": 32,
+              "sha256": "2173f77bda564070777488247503adb8baea9275fb8c616ab76b63a893afbacf"
+            },
+            "3:2097152": {
+              "attributes": 32,
+              "sha256": "2173f77bda564070777488247503adb8baea9275fb8c616ab76b63a893afbacf"
+            },
+            "3:536870912": {
+              "attributes": 32,
+              "sha256": "2173f77bda564070777488247503adb8baea9275fb8c616ab76b63a893afbacf"
+            },
+            "3:538968064": {
+              "attributes": 32,
+              "sha256": "2173f77bda564070777488247503adb8baea9275fb8c616ab76b63a893afbacf"
+            },
+            "7:0": {
+              "attributes": 32,
+              "sha256": "2173f77bda564070777488247503adb8baea9275fb8c616ab76b63a893afbacf"
+            },
+            "7:2097152": {
+              "attributes": 32,
+              "sha256": "2173f77bda564070777488247503adb8baea9275fb8c616ab76b63a893afbacf"
+            },
+            "7:536870912": {
+              "attributes": 32,
+              "sha256": "2173f77bda564070777488247503adb8baea9275fb8c616ab76b63a893afbacf"
+            },
+            "7:538968064": {
+              "attributes": 32,
+              "sha256": "2173f77bda564070777488247503adb8baea9275fb8c616ab76b63a893afbacf"
+            }
+          },
+          "streams_result": 1450,
+          "volume_result": {
+            "filesystem": "FAT",
+            "flags": 131074,
+            "named_streams": false
+          }
+        }
+      }
+    ],
+    "final_service": "4  RUNNING",
+    "private_server_closed": true,
+    "server_requests_sha256": "077c1942cb6b3fa79d19b699bb8784eaba62c9b4a712bc69451e89f72320bd87"
+  },
+  "connection_and_error_tests_before": {
+    "path": "build/qa-v134-portable-disconnect/native-webdav-before.xml",
+    "sha256": "a6ca8652422dfb9380aab91a12e0a8162e02880f6a367675149153ce960c9959",
+    "tests": 2,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "connection_and_error_tests_after": {
+    "path": "build/qa-v134-portable-disconnect/native-webdav-after.xml",
+    "sha256": "227d39760d4f10ede98301ad732b7cf2706c68a268f7011006520474d3f767b4",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "stream_query_before": {
+    "path": "build/qa-v135-native-webdav/redirector-stream-before.xml",
+    "sha256": "abde2cebfdc5e94a557862d2403f9659b3fe9eef891111af475e6ee6c12ff4ee",
+    "tests": 3,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "combined_windows_tests_after": {
+    "path": "build/qa-v135-native-webdav/redirector-stream-after.xml",
+    "sha256": "1b06e341ee0d8705f6ad9a494d3a7f237081eafcb1d2d38e3234ff7f0821077d",
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "linux_connections_behavior": {
+    "path": "build/qa-v135-native-webdav/linux-connections.xml",
+    "sha256": "698a9d1551f5ce939616afd04416bc76a97bd2f35c1e2efd92eea291edd04d56",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "download": {
+    "case": "Native Microsoft WebDAV connection",
+    "build": "Windows v136 x64",
+    "product_commit": "c6c7af34",
+    "app_sha256": "9c79ee2105d61291f6882f951ad5d1fca5eecbe8f70b0ce35787390bd70d7363",
+    "expected_sha256": {
+      "QA WebDAV Gruesse.txt": "0f7a90f002f2c662067b454313f2f2b3da181a6c38089e1ee98dda390bcb00b5",
+      "QA upload control.txt": "766c8e55c38549602748aabe1dcd848210ec7651857192b4fec2a307047bc7d8",
+      "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c"
+    },
+    "private_loopback_server": true,
+    "service_before": "4  RUNNING",
+    "native_connection_displayed": true,
+    "phases": [
+      "native_webdav_folder_opened",
+      "download_matches",
+      "download_verified",
+      "cleanup"
+    ],
+    "download_sha256": "0f7a90f002f2c662067b454313f2f2b3da181a6c38089e1ee98dda390bcb00b5",
+    "control_files_intact": true,
+    "outcome": "passed",
+    "test_app_closed": true,
+    "temporary_native_connection_released": true,
+    "test_server_closed": true,
+    "service_after": "4  RUNNING"
+  },
+  "upload": {
+    "case": "Native Microsoft WebDAV connection",
+    "build": "Windows v136 x64",
+    "product_commit": "c6c7af34",
+    "app_sha256": "9c79ee2105d61291f6882f951ad5d1fca5eecbe8f70b0ce35787390bd70d7363",
+    "expected_sha256": {
+      "QA WebDAV Gruesse.txt": "0f7a90f002f2c662067b454313f2f2b3da181a6c38089e1ee98dda390bcb00b5",
+      "QA upload control.txt": "766c8e55c38549602748aabe1dcd848210ec7651857192b4fec2a307047bc7d8",
+      "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c"
+    },
+    "private_loopback_server": true,
+    "service_before": "4  RUNNING",
+    "native_connection_displayed": true,
+    "phases": [
+      "native_webdav_target_opened",
+      "upload_matches",
+      "cleanup"
+    ],
+    "upload_sha256": "766c8e55c38549602748aabe1dcd848210ec7651857192b4fec2a307047bc7d8",
+    "control_files_intact": true,
+    "outcome": "passed",
+    "test_app_closed": true,
+    "temporary_native_connection_released": true,
+    "release_winerror": 2250,
+    "test_server_closed": true,
+    "service_after": "4  RUNNING"
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "14413d76752e6164ea69450719ca16a6ca8b49e70f88aa708903fe8d0d3cd345"
+  },
+  "archive": {
+    "zip_sha256": "eafda085657d431f025349d5a2b883939c47ed7204b4a7e710f676e63b7c3270",
+    "zip_bytes": 130213858,
+    "zip_members_verified": 752
+  },
+  "still_open": "Forced missing Windows service in a separate Windows guest (START-09). The Microsoft service was not manually stopped or reconfigured."
+}
