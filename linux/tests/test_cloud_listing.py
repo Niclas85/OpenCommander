@@ -306,7 +306,7 @@ def test_drive_listing_retries_a_rejected_bearer_without_overwriting_a_reconnect
     def listing():
         return CloudListings().read(('drive', 'fixture'), ['rclone', '--config', str(config), 'lsjson', remote + ':folder'],
                                     threading.Event(), configuration=config, account_identity=lambda: check(config, profile),
-                                    drive_remote=remote)
+                                    oauth_remote=remote)
 
     if outcome == 'renewed':
         assert listing() == [{'Name': 'fresh.txt'}]

@@ -176,7 +176,7 @@ def _renew_onedrive_token(binary, config, remote, expected, renewal, listings, *
                 write_config(config, remote, replaced)
 
 
-def _retry_drive_listing(command, config, remote, expected, cancel, deadline, rejection):
+def _retry_oauth_listing(command, config, remote, provider_kind, expected, cancel, deadline, rejection):
     from .cloud_binding import CloudBindingChanged, renewing
     from .server_connections import read_config, write_config
     from .windows_native import protect_private_directory
@@ -186,15 +186,24 @@ def _retry_drive_listing(command, config, remote, expected, cancel, deadline, re
         refresh = token['refresh_token']
     except (ValueError, TypeError, KeyError):
         raise rejection from None
-    if expected.get('type') != 'drive' or not isinstance(refresh, str) or not refresh:
+    if (provider_kind not in ('drive', 'dropbox') or expected.get('type') != provider_kind
+            or not isinstance(refresh, str) or not refresh):
         raise rejection
     # Rclone normally keeps a bearer until its recorded expiry. Refresh first
     # in a private copy, and only trust the result if this exact listing succeeds.
-    with TemporaryDirectory(prefix='drive-renew-', dir=Path(config).parent) as directory:
+    with TemporaryDirectory(prefix=f'{provider_kind}-renew-', dir=Path(config).parent) as directory:
         staged = Path(directory) / 'rclone.conf'
         protect_private_directory(staged.parent)
         write_config(staged, remote, dict(expected, token=json.dumps(dict(token, expiry='1970-01-01T00:00:00Z'))))
-        rows = query([command[0], '--config', str(staged), *command[3:]], cancel, deadline, provider_kind='drive')
+        try:
+            rows = query([command[0], '--config', str(staged), *command[3:]], cancel, deadline,
+                         provider_kind=provider_kind)
+        except CloudAuthenticationError as error:
+            if provider_kind != 'dropbox' or not error.retry_authorization:
+                raise
+            raise CloudError('Dropbox hat die Sitzung vorübergehend abgewiesen. Die Anmeldung bleibt '
+                             'gespeichert. Ordner erneut laden. / Dropbox temporarily rejected the '
+                             'session. Your sign-in is still saved. Reload the folder.') from None
         try:
             fresh = json.loads(read_config(staged)[remote]['token'])
             expiry = datetime.fromisoformat(fresh['expiry'].replace('Z', '+00:00'))
@@ -292,6 +301,11 @@ def provider_messages(stderr):
     return '\n'.join(messages).lower()
 
 
+_DROPBOX_REFRESH_REJECTION = re.compile(
+    r'(?:^|:\s*)(?:invalid_refresh_token|expired_refresh_token)(?=$|[\s:,/])', re.MULTILINE)
+_DROPBOX_ACCESS_REJECTION = re.compile(r'(?:^|:\s*)invalid_access_token(?=$|[\s:,/])', re.MULTILINE)
+
+
 def upload_rejection(stderr):
     value = provider_messages(stderr)
     status = _UPLOAD_HTTP_STATUS.search(value)
@@ -324,11 +338,14 @@ def provider_error(stderr, *, provider_kind=None):
         return CloudError('TLS-Zertifikat konnte nicht geprüft werden. Verbindung prüfen und erneut laden. / '
                           'Could not verify the TLS certificate. Check the connection and reload.')
     unauthorized_status = _UNAUTHORIZED_STATUS.search(value)
-    if unauthorized_status or _AUTH_REASON.search(value):
+    dropbox_refresh_rejected = provider_kind == 'dropbox' and _DROPBOX_REFRESH_REJECTION.search(value)
+    dropbox_access_rejected = provider_kind == 'dropbox' and _DROPBOX_ACCESS_REJECTION.search(value)
+    if unauthorized_status or _AUTH_REASON.search(value) or dropbox_access_rejected or dropbox_refresh_rejected:
+        renewable = ('invalid_grant' not in value and not dropbox_refresh_rejected
+                     and (bool(unauthorized_status or dropbox_access_rejected) or any(term in value for term in
+                          ('token expired', 'expired_access_token', 'invalidauthenticationtoken'))))
         return CloudAuthenticationError('Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again',
-                          repair_login=True, retry_authorization='invalid_grant' not in value and (
-                              bool(unauthorized_status) or any(term in value for term in
-                                  ('token expired', 'expired_access_token', 'invalidauthenticationtoken'))))
+                                        repair_login=True, retry_authorization=renewable)
     if any(term in value for term in ('insufficient storage', 'storage quota exceeded', 'storagequotaexceeded', 'insufficient_space')):
         return CloudError(_CLOUD_STORAGE_FULL)
     if any(term in value for term in ('ratelimitexceeded', 'rate_limit_exceeded', 'userratelimitexceeded',
@@ -562,7 +579,7 @@ class CloudListings:
             self.cooldowns.clear()
 
     def read(self, key, command, cancel, timeout=LISTING_TIMEOUT, *, configuration=None, account_identity=None,
-             prepare=None, drive_remote=None, onedrive_remote=None):
+             prepare=None, oauth_remote=None, onedrive_remote=None):
         deadline = time.monotonic() + timeout
         with self.lock:
             if self.retired:
@@ -605,7 +622,7 @@ class CloudListings:
                     raise CloudAuthenticationError(message, repair_login=repair_login)
                 try:
                     rows = self._read(key, command, waiters, deadline, request_id, configuration, account_identity,
-                                      timeout, prepare, drive_remote, onedrive_remote)
+                                      timeout, prepare, oauth_remote, onedrive_remote)
                 except CloudAuthenticationError as error:
                     if cancel.is_set():
                         raise RuntimeError('Abgebrochen / Cancelled') from None
@@ -665,7 +682,7 @@ class CloudListings:
             gate.release()
 
     def _read(self, key, command, waiters, deadline, request_id, configuration, account_identity, timeout,
-              prepare, drive_remote, onedrive_remote):
+              prepare, oauth_remote, onedrive_remote):
         now = time.monotonic()
         with self.lock:
             cached = self.cache.get(key)
@@ -725,7 +742,7 @@ class CloudListings:
                 waiters.account_deadline = None
                 waiters.renewing = False
         retried_authorization = False
-        renewal_remote = drive_remote or onedrive_remote
+        renewal_remote = oauth_remote or onedrive_remote
         provider_kind = key[0] if isinstance(key, tuple) and key else None
         for attempt in range(3):
             with self.lock:
@@ -741,14 +758,16 @@ class CloudListings:
                             expected = dict(profile[renewal_remote])
                     try:
                         rows = (query(command, waiters, deadline, provider_kind=provider_kind)
-                                if provider_kind == 'iclouddrive' else query(command, waiters, deadline))
+                                if provider_kind == 'iclouddrive' or (provider_kind == 'dropbox' and oauth_remote)
+                                else query(command, waiters, deadline))
                     except CloudAuthenticationError as error:
                         if expected is None or not error.retry_authorization or waiters.is_set():
                             raise
                         retried_authorization = True
                         verify_account()
-                        if drive_remote:
-                            rows = _retry_drive_listing(command, configuration, drive_remote, expected, waiters, deadline, error)
+                        if oauth_remote:
+                            rows = _retry_oauth_listing(command, configuration, oauth_remote, provider_kind, expected,
+                                                        waiters, deadline, error)
                         else:
                             rejected_onedrive = expected
                 if rejected_onedrive is not None:

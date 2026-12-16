@@ -366,11 +366,11 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
             return listings.renew_onedrive(rclone_runtime.binary() or binary, config_path, onedrive_remote,
                                           waiters, deadline, rejected=rejected)
 
+    oauth_remote = profile['id'] if identity is not None and profile['kind'] in ('drive', 'dropbox') else None
     rows = listings.read(key, command, cancel, timeout,
                         configuration=config_path if os.name == 'nt' else None,
                         account_identity=identity, prepare=prepare,
-                        drive_remote=profile['id'] if identity is not None and profile['kind'] == 'drive' else None,
-                        onedrive_remote=onedrive_remote)
+                        oauth_remote=oauth_remote, onedrive_remote=onedrive_remote)
     result = []
     for row in rows:
         name = row.get('Name')

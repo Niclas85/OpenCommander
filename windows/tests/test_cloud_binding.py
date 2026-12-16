@@ -92,6 +92,64 @@ def test_list_blocks_unknown_account_before_provider_request(place, monkeypatch)
     assert len(calls) == 1
 
 
+@pytest.mark.parametrize('outcome', ['restored', 'revoked', 'expired-grant', 'rejected'])
+def test_saved_dropbox_listing_renews_after_a_rejected_bearer(place, monkeypatch, outcome):
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    configuration, profile = place
+    profile.update(kind='dropbox', remote_directory='QA')
+    remote = profile['id']
+    state = configuration.parent.parent
+    folder = online_ui.mount_path(state, remote) / 'child'
+    token = dict(access_token='old', refresh_token='saved-grant', expiry='2099-01-01T00:00:00Z')
+    original = dict(type='dropbox', token=json.dumps(token))
+    write_config(configuration, remote, original)
+    identity = cloud_binding.check(configuration, profile)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture')
+    calls = []
+
+    def query(command, cancel, deadline, **options):
+        assert command[3:5] == ['lsjson', f'{remote}:QA/child']
+        staged = Path(command[2])
+        calls.append(staged)
+        access_rejected = '{"level":"error","msg":"error listing: invalid_access_token/..."}'
+        if len(calls) == 3:
+            assert staged == configuration
+            assert json.loads(read_config(staged)[remote]['token'])['access_token'] == 'new'
+            return [dict(Name='after-restart.txt', IsDir=False, Size=3)]
+        if staged == configuration or outcome == 'rejected':
+            raise cloud_listing.provider_error(access_rejected, **options)
+        assert json.loads(read_config(staged)[remote]['token']) == dict(token, expiry='1970-01-01T00:00:00Z')
+        if outcome == 'revoked':
+            raise cloud_listing.provider_error('oauth2: cannot fetch token: {"error":"invalid_grant"}', **options)
+        if outcome == 'expired-grant':
+            raise cloud_listing.provider_error('HTTP 401: {".tag":"expired_refresh_token"}', **options)
+        refreshed = dict(access_token='new', expiry='2099-01-02T00:00:00Z')
+        write_config(staged, remote, dict(original, token=json.dumps(refreshed)))
+        return [dict(Name='result.txt', IsDir=False, Size=3)]
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    window = SimpleNamespace(state_dir=state, online_profiles=[profile])
+    if outcome == 'restored':
+        assert [entry.name for entry in online_ui.list_cloud(window, profile, folder, threading.Event())] == ['result.txt']
+        assert json.loads(read_config(configuration)[remote]['token']) == dict(token, access_token='new',
+                                                                                expiry='2099-01-02T00:00:00Z')
+    else:
+        with pytest.raises(cloud_listing.CloudError) as failure:
+            online_ui.list_cloud(window, profile, folder, threading.Event())
+        assert failure.value.repair_login is (outcome in ('revoked', 'expired-grant'))
+        assert dict(read_config(configuration)[remote]) == original
+    assert cloud_binding.check(configuration, profile) == identity
+    assert len(calls) == 2 and calls[0] == configuration and calls[1] != configuration
+    assert not calls[1].parent.exists()
+    if outcome == 'restored':
+        reopened = SimpleNamespace(state_dir=state, online_profiles=[profile])
+        rows = online_ui.list_cloud(reopened, profile, folder, threading.Event())
+        assert [entry.name for entry in rows] == ['after-restart.txt']
+        assert len(calls) == 3
+
+
 @pytest.mark.parametrize(('provider', 'hash_type', 'hash_key'), [
     ('dropbox', 'dropbox', 'dropbox'),
     ('drive', 'md5', 'MD5'),
