@@ -1,0 +1,86 @@
+{
+  "installation": {
+    "status": "installed",
+    "timestamp": "2026-12-16T20:12:28.3909898+01:00",
+    "build": "Windows v128 x64",
+    "product_commit": "1df82287",
+    "install_path": "C:\\Users\\nikki\\AppData\\Local\\Programs\\OpenCommander",
+    "retained_predecessor": "C:\\Users\\nikki\\AppData\\Local\\Programs\\OpenCommander.previous-v128-bcdf1eb8",
+    "previous_exe_sha256": "c04c3c2dba4048a984e4fafa6c48b12e4297e58734d207b05089876c04a566f5",
+    "installed_exe_sha256": "e922943d77f891a5d6aefe1bb5a7d4808b1ec1ad20803076e64df45b23478339",
+    "zip_sha256": "ee57f9ccfe71bdabe7837a47cdca455a2c16e7004c4174fa0ee2c1876e0c7428",
+    "manifest_sha256": "0339a099dca52451c56500d9d05daa821b3e727886841321899e3ba57070babd",
+    "installed_files_verified": 752,
+    "user_start_menu_shortcut_verified": true,
+    "folder_and_drive_context_commands_verified": true,
+    "effective_default_shell_verbs_unchanged": true,
+    "production_profile_opened_by_installation": false
+  },
+  "installed_binary_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "0339a099dca52451c56500d9d05daa821b3e727886841321899e3ba57070babd"
+  },
+  "isolated_profile_migration": {
+    "cases": [
+      "START-02",
+      "START-08"
+    ],
+    "build": "Windows v128 x64",
+    "product_commit": "1df82287",
+    "isolation": "Separate app profile and private Windows desktop in current Windows user",
+    "previous_exe_sha256": "c04c3c2dba4048a984e4fafa6c48b12e4297e58734d207b05089876c04a566f5",
+    "installed_exe_sha256": "e922943d77f891a5d6aefe1bb5a7d4808b1ec1ad20803076e64df45b23478339",
+    "status": "passed",
+    "previous_receipt_retained": "2b83df5a51ae417ab831f2d946107e07",
+    "history_sha256_before_undo": "4c1bfe10544b40c650aa57934fa3d86f5da3be4e72ef24fd859405832f1ca671",
+    "copy_source_sha256": "3547fd0efbce59e54f2ea56e9dc3eb635cca91c41e0cf514e6400a263482acd8",
+    "control_sha256": "b7c0678a55e798bf35abfb631912797185debd7c9b5e49f81088469a8872c65c",
+    "undo_previous_copy_kept_source": true,
+    "test_windows_closed": true
+  },
+  "device04": {
+    "compressed_worktree_copy": {
+      "case": "DEVICE-04",
+      "scope": "private copy of original synthetic NTFS VHD",
+      "build": "v128",
+      "host_elevated": false,
+      "sha256_before": "b21ff728094d80f8d945a8b253203bc5a29b3a4803fc95de44f2d2a2e37a6aec",
+      "status": "native mount denied",
+      "error": "HRESULT 0xc03a001a,Mount-DiskImage",
+      "message": "Der angeforderte Vorgang konnte aufgrund einer Beschränkung für das virtuelle Datenträgersystem nicht abgeschlossen werden. Die Dateien virtueller Festplatten müssen unkomprimiert und unverschlüsselt sein und dürfen nicht als platzsparend festgelegt werden. ",
+      "sha256_after": "b21ff728094d80f8d945a8b253203bc5a29b3a4803fc95de44f2d2a2e37a6aec",
+      "copy_left_attached": false
+    },
+    "uncompressed_copy": {
+      "case": "DEVICE-04",
+      "scope": "uncompressed private copy of synthetic NTFS VHD",
+      "build": "v128",
+      "host_elevated": false,
+      "sha256_before": "b21ff728094d80f8d945a8b253203bc5a29b3a4803fc95de44f2d2a2e37a6aec",
+      "compressed": false,
+      "status": "native mount denied",
+      "error": "HRESULT 0x80070522,Mount-DiskImage",
+      "message": "Dem Client fehlt ein erforderliches Recht. ",
+      "sha256_after": "b21ff728094d80f8d945a8b253203bc5a29b3a4803fc95de44f2d2a2e37a6aec",
+      "copy_left_attached": false
+    }
+  },
+  "observed_environment": {
+    "windows_guest_available": false,
+    "current_session_elevated": false,
+    "wd_elements_D_windows_status": "Scan Needed",
+    "sandisk_E_windows_status": "Full Repair Needed",
+    "iphone_in_windows_portable_devices": false
+  },
+  "matrix": {
+    "passed": 131,
+    "partial": 27
+  },
+  "scope": "Real per-user install. Isolated test profile on the current Windows user. Existing production profile was not opened during verification."
+}
