@@ -3656,6 +3656,21 @@ class MainWindow(QMainWindow):
         self.reload_history()
         self.transfers.render()
 
+    def extend_pcloud_trash_reservations(self):
+        actions = [action for action, _, _ in self.operation_queue
+                   if hasattr(action, 'transfer_predecessors')]
+        running = self.transfers.parallel_file_action
+        if running is not None:
+            actions.append(running)
+        if not actions:
+            return
+        from .windows_mounts import pcloud_trash_mounts
+
+        # Keep earlier claims until the action ends, even if a mount disappears.
+        mounts = {(root, True) for root in pcloud_trash_mounts(self)}
+        for action in actions:
+            action.reserved.extend(mounts.difference(action.reserved))
+
     def scan_integrations(self):
         if self.integration_scanning or self.closing:
             return
@@ -3714,6 +3729,7 @@ class MainWindow(QMainWindow):
                     if os.name == 'nt' and removed and self.leave_removed_paths(removed):
                         self.status.setText('Datenträger entfernt.' if self.language == 'de' else 'Drive removed.')
                 if os.name == 'nt':
+                    self.extend_pcloud_trash_reservations()
                     from .provider_mounts import managed
                 for pane in self.panes:
                     newly_managed = os.name == 'nt' and not pane.remote and managed(pane.directory)

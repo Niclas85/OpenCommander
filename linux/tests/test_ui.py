@@ -5544,6 +5544,78 @@ def test_pcloud_trash_reserves_mounted_aliases(window, app, monkeypatch, tmp_pat
     assert finished == [None] and (destination / 'same-object.txt').read_bytes() == b'alias source'
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows mounted pCloud aliases')
+@pytest.mark.parametrize('queued', (False, True))
+def test_pcloud_trash_reserves_alias_detected_after_submission(window, app, monkeypatch, tmp_path, queued):
+    from threading import Event
+    from types import SimpleNamespace
+    from opencommander import cloud_trash, external_cloud, integrations, provider_mounts
+
+    window.integration_timer.stop()
+    wait(app, lambda: not window.integration_scanning)
+    mount = tmp_path / 'new mount'
+    mount.mkdir()
+    source = mount / 'same-object.txt'
+    source.write_bytes(b'newly detected alias')
+    destination = window.panes[1].directory
+    monkeypatch.setattr(provider_mounts, '_roots', set())
+    launched, release = Event(), Event()
+
+    if queued:
+        original_mount = tmp_path / 'original mount'
+        original_mount.mkdir()
+        provider_mounts.register(original_mount)
+        prior = window.engine.transfers.create([original_mount / 'earlier.txt'], destination, 'keep')
+        prior.update(status='paused', manual_pause=True)
+        window.engine.transfers.save(prior)
+        previous = window.transfers.add(prior)
+
+    def fake_remove(*_):
+        launched.set()
+        assert release.wait(20)
+        return dict(records=[])
+
+    def discover():
+        provider_mounts.register(mount)
+        return []
+
+    monkeypatch.setattr(cloud_trash, 'move_to_trash', fake_remove)
+    monkeypatch.setattr(external_cloud, 'discover', discover)
+    monkeypatch.setattr(integrations, 'invoke', lambda **_: [])
+    monkeypatch.setattr(window, 'update_places', lambda: None)
+    direct = tmp_path / 'direct provider' / 'file.txt'
+    selection = SimpleNamespace(profile={'kind': 'pcloud'})
+    try:
+        window.run_trash([direct], selections=[(selection, None)])
+        if queued:
+            assert not launched.is_set()
+        else:
+            wait(app, launched.is_set)
+        window.scan_integrations()
+        wait(app, lambda: not window.integration_scanning)
+        job = window.engine.transfers.create([source], destination, 'keep')
+        window.transfers.submit(job['id'])
+        card = window.transfers.cards[job['id']]
+        assert card.state == 'waiting'
+        assert not (destination / source.name).exists()
+        unrelated = tmp_path / 'independent.txt'
+        unrelated.write_bytes(b'independent copy')
+        other = window.engine.transfers.create([unrelated], destination, 'keep')
+        window.transfers.submit(other['id'])
+        wait(app, lambda: window.transfers.cards[other['id']].state == 'complete')
+        assert (destination / unrelated.name).read_bytes() == unrelated.read_bytes()
+        if queued:
+            previous.state = 'cancelled'
+            window.engine.transfers.delete(prior['id'])
+            window.transfers.pump()
+            wait(app, launched.is_set)
+            assert card.state == 'waiting'
+    finally:
+        release.set()
+    wait(app, lambda: card.state == 'complete')
+    assert (destination / source.name).read_bytes() == source.read_bytes()
+
+
 def test_transfer_duration_and_idle_rendering(window, monkeypatch):
     job = window.engine.transfers.create([window.panes[0].directory / 'Grüße.txt'],
                                         window.panes[1].directory, 'keep', [])
