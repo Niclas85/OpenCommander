@@ -1,0 +1,45 @@
+{
+  "case": "REC-08",
+  "build": "Windows v139 x64",
+  "product_commit": "71c8e46f",
+  "app_sha256": "f97d8095feab4c32a394e216564a9e900d24697fbc13fc7809a25ae9ec2204e0",
+  "expected_sha256": {
+    "QA WebDAV Gruesse.txt": "724914018a977c5b11c1c958c579eb6062ed9679f77f4ed1f0cb4ec24e5c29a6",
+    "QA upload control.txt": "766c8e55c38549602748aabe1dcd848210ec7651857192b4fec2a307047bc7d8",
+    "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c"
+  },
+  "private_loopback_server": true,
+  "service_before": "4  RUNNING",
+  "variant": "Native Microsoft WebDAV transport interrupted mid-download",
+  "physical_device_used": false,
+  "used_test_vm": false,
+  "source_size": 8388608,
+  "original_job_id": "09786d9baa994550acf582cb408ab783",
+  "bytes_before_loss": 0,
+  "phases": [
+    "active_native_download_interrupted",
+    "original_job_preserved_no_unverified_publication",
+    "original_job_completed_with_matching_sha256",
+    "undo_verified",
+    "cleanup"
+  ],
+  "pause_seconds_after_loss": 0.12,
+  "saved_state_without_server": "blocked",
+  "saved_error": "[WinError 64] Der angegebene Netzwerkname ist nicht mehr verfügbar.",
+  "persisted_after_normal_close": true,
+  "destination_sha256": "724914018a977c5b11c1c958c579eb6062ed9679f77f4ed1f0cb4ec24e5c29a6",
+  "single_history_receipt": "b620a58276bf433e9cd4b87dce73ea42",
+  "undo_and_original_controls_verified": true,
+  "outcome": "passed",
+  "test_app_closed": true,
+  "temporary_native_connection_released": true,
+  "own_servers_closed": true,
+  "service_after": "4  RUNNING",
+  "test_scope": "Native Windows WebClient and disposable loopback WebDAV origin. Interrupted while the test origin was serving the source body. The transfer journal had not confirmed payload bytes.",
+  "remaining_case_requirement": "Separate Windows test VM with the D2 journal and the physical drive variant.",
+  "package_zip_sha256": "ea4df32c49107a08f3f0f837d8dfdc1bef25e97684e1c3a6b9bfb7067e935311",
+  "server_log_sha256": [
+    "af2b53963ff9b678967382680032d9cc4a8feceb353c6471be507f09f3d290ba",
+    "9445bb2b81ee8a7bacac51a48d16edde9041114a7e716a61e8b3af38617343f9"
+  ]
+}
