@@ -2755,7 +2755,8 @@ def transfer(engine, identifier):
                             def check_smb_publication():
                                 check_destination_identity(job)
                                 if not destination_mount_matches(job):
-                                    raise SmbDestinationMissing(job['directory'])
+                                    raise SafetyError('Ziellaufwerk fehlt oder wurde ersetzt / '
+                                                      'Destination drive missing or replaced: ' + job['directory'])
 
                             verification['smb_publication_guard'] = check_smb_publication
                         drive_inventory = getattr(engine, 'drive_destination_inventory', None)

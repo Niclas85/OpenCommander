@@ -23,7 +23,8 @@ def run(engine, job):
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='Windows SMB publication verification')
-@pytest.mark.parametrize('failure', ['transient-miss', 'persistent-miss', 'changed-entry', 'changed-share'])
+@pytest.mark.parametrize('failure', ['transient-miss', 'persistent-miss', 'missing-child',
+                                     'changed-entry', 'changed-share'])
 def test_copy_receipt_retries_only_a_missing_published_smb_root(fixture, monkeypatch, failure):
     import hashlib
 
@@ -57,7 +58,8 @@ def test_copy_receipt_retries_only_a_missing_published_smb_root(fixture, monkeyp
                 fingerprint(path, *args, **kwargs)
                 path.rename(path.with_suffix('.displaced'))
                 path.write_bytes(contents)
-            raise FileNotFoundError(2, 'missing final name', str(native_path(path)))
+            missing = path / 'child' if failure == 'missing-child' else path
+            raise FileNotFoundError(2, 'missing final name', str(native_path(missing)))
         return fingerprint(path, *args, **kwargs)
 
     monkeypatch.setattr(operations, 'fingerprint', temporarily_missing)
@@ -68,12 +70,13 @@ def test_copy_receipt_retries_only_a_missing_published_smb_root(fixture, monkeyp
         assert len(receipt['records']) == 1 and receipt['records'][0]['snapshot']
         assert len(attempts) == 2 and len(checked_shares) == 1
     else:
-        expected_exception = FileNotFoundError if failure == 'persistent-miss' else SafetyError
+        expected_exception = FileNotFoundError if failure in ('persistent-miss', 'missing-child') else SafetyError
         with pytest.raises(expected_exception):
             engine.record(receipt, original, published, 'copy', **options)
         assert not receipt['records']
-        assert checked_shares
-        if failure == 'changed-share':
+        if failure == 'missing-child':
+            assert len(attempts) == 1 and not checked_shares
+        elif failure == 'changed-share':
             assert len(attempts) == 1
         elif failure == 'persistent-miss':
             assert len(attempts) == len(checked_shares) + 1
