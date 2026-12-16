@@ -6,6 +6,25 @@ Die vorhandenen Windows-Korrekturen und Prüfunterlagen blieben erhalten. Der Ar
 
 ## Bildvergleich
 
+### Vergleichsaufnahmen aus Windows v128
+
+Die unveränderte Windows-EXE aus Produktcommit 1df82287 erzeugte 20 Aufnahmen mit eigenen Vergleichsdateien in einem privaten nativen Windows-Desktop. Die Reihe umfasst Deutsch und Englisch, Hell und Dunkel und kompakte Fenster. Die Skalierung von 100, 150 und 200 Prozent galt jeweils für den Qt-Prozess. Die fünf lokalen Mac-Bilder gehören zu älteren Builds und stimmen mit den Git-Dateien aus 780b6e6 überein. Im Hauptfenster zeigt die Mac-Aufnahme einen anderen Dateisatz. [Bildmanifest mit SHA-256](../evidence/windows-goal-local/windows-v128-native-macos-reference-views-1df82287.json)
+
+| Ansicht | Windows v128 |
+| --- | --- |
+| Hauptfenster und Werkzeugleiste | [Hell, 100 %](../../build/qa-v128-icloud-folder-id/native-comparison-f8068a1807/captures/windows/main-en-light-1.png) · [Kompakt, hell, 150 %](../../build/qa-v128-icloud-folder-id/native-comparison-f8068a1807/captures/windows/main-de-light-1.5-compact.png) · [Kompakt, dunkel, 200 %](../../build/qa-v128-icloud-folder-id/native-comparison-f8068a1807/captures/windows/main-en-dark-2-compact.png) |
+| Suche und Ergebnispfade | [Dunkel, 150 %](../../build/qa-v128-icloud-folder-id/native-comparison-f8068a1807/captures/windows/search-de-dark-1.5-compact.png) · [Ergebnisse](../../build/qa-v128-icloud-folder-id/native-comparison-f8068a1807/captures/windows/search-results-de-dark-1.5.png) |
+| Orte | [Hell, 150 %](../../build/qa-v128-icloud-folder-id/native-comparison-f8068a1807/captures/windows/locations-en-light-1.5-compact.png) |
+| Verbindungen | [Dunkel, 150 %](../../build/qa-v128-icloud-folder-id/native-comparison-f8068a1807/captures/windows/connections-de-dark-1.5-compact.png) |
+| iCloud-Assistent | [Deutsch hell](../../build/qa-v128-icloud-folder-id/native-comparison-f8068a1807/captures/windows/icloud-de-light-1.png) · [Deutsch dunkel, 200 %](../../build/qa-v128-icloud-folder-id/native-comparison-f8068a1807/captures/windows/icloud-de-dark-2-compact.png) |
+| Übertragungen | [Pausierter Auftrag](../../build/qa-v128-icloud-folder-id/native-comparison-f8068a1807/captures/windows/transfers-de-dark-1.5-compact.png) |
+| Historie | [Englisch hell](../../build/qa-v128-icloud-folder-id/native-comparison-f8068a1807/captures/windows/history-en-light-1.png) · [Deutsch dunkel](../../build/qa-v128-icloud-folder-id/native-comparison-f8068a1807/captures/windows/history-de-dark-1.5-compact.png) |
+| Hilfe | [Deutsch hell](../../build/qa-v128-icloud-folder-id/native-comparison-f8068a1807/captures/windows/help-de-light-1.png) · [Englisch dunkel](../../build/qa-v128-icloud-folder-id/native-comparison-f8068a1807/captures/windows/help-en-dark-1.5.png) |
+
+Die Hauptansichten zeigen dieselben Farbgruppen und zwei Dateibereiche. Windows nutzt Laufwerksbuchstaben, eine kompaktere Werkzeugleiste und einen separaten Übertragungsstreifen. In der Suche erscheinen Ordner, Muster und Gross-/Kleinschreibung in derselben Reihenfolge. Windows zeigt die Ergebnisse im eigenen Dialog. Der iCloud-Assistent bietet die drei Referenzaktionen in einem Qt-Dialog an. Auf dem älteren Mac-Bild erscheinen sie in einem Fensterblatt.
+
+Für Verbindungen, Historie, Übertragungen und Hilfe enthält die Mac-Bildreihe keine Gegenaufnahme. Der Build-718-Verhaltensnachweis steht weiterhin aus. Bildschirmbilder, die lokale Pfade und Laufwerke zeigen, liegen im lokalen Windows-Worktree.
+
 ### Vergleichsaufnahmen aus Windows v103
 
 Die entpackte EXE aus `8f5f9e4b` erzeugte 18 PNGs mit den drei synthetischen Textdateien und den beiden Vergleichsfavoriten. Die Serie umfasst Deutsch und Englisch, Hell und Dunkel, kompakte Fenster und Qt-Prozessskalierung von 100, 150 und 200 Prozent. Windows behielt seine Anzeigeeinstellungen. Die fünf auf dem Windows-Rechner vorliegenden Mac-PNGs stimmen per SHA-256 mit den Git-Dateien aus `780b6e6` überein. Sie verwenden andere Dateidaten und zeigen ältere Builds. [Bildmanifest mit 18 Windows-, fünf Mac- und drei Testdatei-Prüfsummen](../evidence/windows-goal-local/windows-v103-native-comparison-views-8f5f9e4b.json)
