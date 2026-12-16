@@ -447,3 +447,8 @@ Betroffene Fälle **AUTH-05, PROP-05**. In Windows v103 führte Tab vom Anzeigen
 ### WIN-20261216-08 · pCloud-Papierkorbauftrag erfasst spätes Laufwerk nicht
 
 Betroffene Fälle **JOB-04, JOB-05, 708-TRASH-GUARDS**. In v104 konnte nach Bekanntwerden eines neuen Mounts eine Kopie parallel über denselben Alias anlaufen. v105 aus `84e88468` erweitert die Reservierung nach der Windows-Laufwerkserkennung. Die Regression prüft das wartende und laufende Stadium. In der nativen Gegenprobe wartete die Kopie am echten WinFsp-Mount bis nach der kontrollierten Providerantwort. Die lokale Vergleichskopie lief weiter. [Prüfprotokoll](../evidence/windows-goal-local/windows-v105-pcloud-late-mount-84e88468.json)
+
+
+### WIN-20261216-09 · Dropbox fordert bei abgewiesenem Zugriffstoken zu früh eine Neuanmeldung
+
+Betroffener Fall **CLOUD-05**. v106 aus a4792ff9 versucht bei einer direkten Windows-Dateiliste zuerst die vorhandene Sitzung zu erneuern. Der Nachtest der entpackten EXE bestätigte die Erneuerung nach HTTP 401, die unveränderte Kontobindung und den erneuten Abruf nach App-Neustart. Der simulierte Widerruf blieb von der erfolgreichen Erneuerung unterscheidbar. Für den Live-Widerruf fehlt ein separates Dropbox-Testkonto. [Prüfprotokoll](../evidence/windows-goal-local/windows-v106-dropbox-renewal-a4792ff9.json)

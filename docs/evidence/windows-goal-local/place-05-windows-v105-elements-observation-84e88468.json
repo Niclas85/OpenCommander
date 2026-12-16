@@ -1,0 +1,27 @@
+{
+  "case": "PLACE-05",
+  "status": "partial",
+  "build": "Windows v105 x64 / 0.3.25rc13",
+  "product_commit": "84e88468",
+  "package_archive_sha256": "b0d3d82ad02e6981cb069b84a6d94490c4cc588ee145a6936879738647c69614",
+  "verified_running_exe_sha256": "5dd513372f676e584ecb36a0238100bdf7c9a543d67ce90e6f93d7cb282f62ae",
+  "expected": "The same physical volume disappears when removed and returns at its saved position after reconnection.",
+  "profile": "Isolated settings copied from a previous synthetic QA profile, with two new empty NTFS test folders on C:. No file operations on D:.",
+  "visible_saved_order": [
+    "QA Place B",
+    "Elements (D:)",
+    "QA Place A"
+  ],
+  "windows_volume_observation_seconds": 720,
+  "windows_volume_transitions": [
+    {
+      "utc": "2026-12-16T05:05:18.4801785Z",
+      "volume": "\\\\?\\volume{005c1a70-98e8-48e6-8809-334901dc6e32}\\"
+    }
+  ],
+  "observed_volume_absent": false,
+  "observed_physical_return": false,
+  "test_sent_eject_command": false,
+  "test_window_closed": true,
+  "remaining": "Observe the same volume disappear and return during a running v105 test."
+}

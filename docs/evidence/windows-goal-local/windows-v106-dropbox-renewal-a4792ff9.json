@@ -1,0 +1,149 @@
+{
+  "case": "CLOUD-05",
+  "manual_case_status": "partial, live account revocation unavailable",
+  "product_commit": "a4792ff955814a0cb87dfcc41c76c49629e35c2a",
+  "adjacent_mac_reference": "204780ba, observed macOS Build 721; exact Build 718 unavailable",
+  "correction": "For managed Windows Dropbox listings only, renew a rejected access token once in a private snapshot before requesting sign-in. Keep the existing refresh token and account if renewal omits the grant.",
+  "pre_fix": "Three synthetic outcomes initially failed. The actual bundled rclone additionally reproduced invalid_access_token/... before the complete parser correction.",
+  "native_loopback": {
+    "build": "Windows v106",
+    "exe_sha256": "3f94e91dba67c9901e65b5b5b7271537c9d6d55a9e139b6c1392430bb6de5f9d",
+    "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+    "counts": [
+      {
+        "phase": "baseline",
+        "action": "/2/files/get_metadata",
+        "status": 200,
+        "count": 2
+      },
+      {
+        "phase": "baseline",
+        "action": "/2/files/list_folder",
+        "status": 200,
+        "count": 1
+      },
+      {
+        "phase": "renew",
+        "action": "/2/files/get_metadata",
+        "status": 401,
+        "count": 1
+      },
+      {
+        "phase": "renew",
+        "action": "/2/files/list_folder",
+        "status": 401,
+        "count": 1
+      },
+      {
+        "phase": "renew",
+        "action": "refresh",
+        "status": 200,
+        "count": 1
+      },
+      {
+        "phase": "renew",
+        "action": "/2/files/get_metadata",
+        "status": 200,
+        "count": 1
+      },
+      {
+        "phase": "renew",
+        "action": "/2/files/list_folder",
+        "status": 200,
+        "count": 1
+      },
+      {
+        "phase": "reopen",
+        "action": "/2/files/get_metadata",
+        "status": 200,
+        "count": 1
+      },
+      {
+        "phase": "reopen",
+        "action": "/2/files/list_folder",
+        "status": 200,
+        "count": 1
+      },
+      {
+        "phase": "revoked",
+        "action": "/2/files/get_metadata",
+        "status": 401,
+        "count": 1
+      },
+      {
+        "phase": "revoked",
+        "action": "/2/files/list_folder",
+        "status": 401,
+        "count": 1
+      },
+      {
+        "phase": "revoked",
+        "action": "refresh",
+        "status": 400,
+        "count": 4
+      }
+    ],
+    "backend": "Unmodified packaged rclone; synthetic OAuth and Dropbox HTTPS on loopback",
+    "renewable_credential_preserved": true,
+    "account_binding_preserved": true,
+    "fresh_process_listed_without_renewal": true,
+    "rejected_grant_configuration_preserved": true,
+    "local_control_sha256": "aa426ab97d1d8b569aa837f37cef5f3071bde704b0a4c87c65696182d3153e87",
+    "all_test_processes_closed": true
+  },
+  "native_package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "32716153cf0a0247332d4f0b396a45a5864504d12bdb27914769e7f30dc522d6"
+  },
+  "integrity": {
+    "entries": 752,
+    "manifest_sha256": "32716153cf0a0247332d4f0b396a45a5864504d12bdb27914769e7f30dc522d6",
+    "app_exe_sha256": "3f94e91dba67c9901e65b5b5b7271537c9d6d55a9e139b6c1392430bb6de5f9d",
+    "previous_manifest_sha256": "04d2eb06e4fda7bea811e328510e3d3d8d61e9d5643113e3d19025456ff3cc9a",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.cloud_listing",
+      "opencommander.online_ui"
+    ]
+  },
+  "archive": {
+    "zip_sha256": "55c25f9fe3c3288fa09e2db71e7ebfb52bbaf86dbecb4cc6bd60c2f0fdfad17b",
+    "zip_bytes": 130180962,
+    "zip_members_verified": 752
+  },
+  "windows_focused": {
+    "tests": 101,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 101,
+    "sha256": "577e26df09ca29929e2d23d9af9cc176749698b6a0c557bd47087f1d2d181de1",
+    "file": "build/qa-v106-dropbox-renewal-final/windows-focused.xml"
+  },
+  "linux_cloud_and_external": {
+    "tests": 109,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 11,
+    "passed": 98,
+    "sha256": "e2220052416cb8f403f4735291256705f78c1df9e42bf826659614808251db36",
+    "file": "build/qa-v106-dropbox-renewal-final/linux-targeted.xml"
+  },
+  "expanded_windows_invocation": {
+    "tests": 167,
+    "errors": 0,
+    "failures": 5,
+    "skipped": 0,
+    "passed": 162,
+    "sha256": "99c3210ff6a17c6e46e993a46b8b563fde9725a75d050d6ed2e1a1ecaad958b9",
+    "file": "build/qa-v106-dropbox-renewal-final/windows-targeted.xml",
+    "reason": "Five Linux-specific shell-script fixtures were accidentally included in the Windows command and failed with WinError 193. They were exercised successfully on their intended Linux platform. The dedicated Windows run passed."
+  },
+  "remaining": "Live provider-side grant revocation and reauthentication using a separate Dropbox test account."
+}

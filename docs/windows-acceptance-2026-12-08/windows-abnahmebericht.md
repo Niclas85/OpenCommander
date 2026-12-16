@@ -2465,3 +2465,27 @@ Beim Nachtest mit den abgeglichenen Modulen der neu entpackten Windows-EXE ersch
 Der Lauf unter Windows prüfte aus Produktcommit `84e88468` insgesamt 1’384 Tests. **1’360 bestanden, 24 wurden übersprungen, keiner schlug fehl.** Alle 20 anschliessenden nativen Prüfungen mit den aus der entpackten EXE abgeglichenen Qt-Modulen bestanden, darunter beide neuen pCloud-Fälle. Die nativen Fensterprüfungen deckten 17 der übersprungenen Fälle ab. Damit sind **1’377 unterschiedliche Tests bestanden und sieben übersprungen**. Die verbleibenden Varianten betreffen fünf Windows-Symlinkfälle mit fehlendem Recht und zwei Linux-spezifische Dienste.
 
 Der separate Paketlauf prüfte die native EXE, die grafische Testkopie, TLS und alle 752 Manifestdateien. Die App und der Pakethelfer enthalten den UI-Code aus dem Produktcommit. Windows meldet für beide «NotSigned». Der Abgleich der drei Fallmatrizen bestätigte 158 eindeutige Windows-Fälle, 300 eindeutige Regressionseinträge und 14 Zusatzvarianten. Alle Zeilen enthalten Belege, und alle erkannten lokalen Verweise waren auflösbar. 17 der 85 P0-Fälle bleiben teilbelegt. [JUnit-Auswertung, Paketprüfsummen und Fallzahlen](../evidence/windows-goal-local/windows-v105-full-regression-84e88468.json)
+
+### Windows v105 · PLACE-05 mit WD Elements
+
+Die entpackte EXE aus Produktcommit 84e88468 zeigte WD Elements (D:) im isolierten Profil zwischen «QA Place B» und «QA Place A». Dieselbe Volume-ID blieb während zwölf Minuten durchgehend eingebunden. Der physische Aus- und Wiederanschluss bleibt offen. Die Testinstanz wurde regulär geschlossen. [Prüfprotokoll](../evidence/windows-goal-local/place-05-windows-v105-elements-observation-84e88468.json)
+
+
+### Windows v106 · Dropbox-Sitzung bei abgewiesenem Zugriffstoken
+
+v105 verlangte bei einem vor dem gespeicherten Ablaufdatum abgewiesenen Dropbox-Zugriffstoken eine erneute Anmeldung. v106 aus a4792ff9 erneuert die Sitzung bei direkten, von OpenCommander verwalteten Windows-Orten vor einer erneuten Dateiabfrage. Die entpackte EXE verwendete unverändertes rclone und einen lokalen Dropbox-HTTPS-Testdienst. Auf HTTP 401 folgten eine erfolgreiche Erneuerung und eine erfolgreiche Dateiliste. Der Dienst lieferte nur einen neuen Zugriffstoken. Der bisherige Erneuerungsschlüssel und die Kontobindung blieben erhalten. Im nächsten App-Prozess gelang dieselbe Dateiabfrage ohne Erneuerung. Bei simuliertem Widerruf verzeichnete der Testdienst vier intern wiederholte HTTP-400-Antworten von rclone, keine erfolgreiche Liste und keine Änderung der gespeicherten Konfiguration. Die NTFS-Kontrolldatei blieb bytegleich. Alle Testfenster wurden geschlossen.
+
+Die 101 gezielten Windows-Tests und der native Paket-Selbsttest bestanden. Unter Ubuntu bestanden 98 Tests, 11 Windows-Varianten wurden übersprungen. Der erweiterte Windows-Aufruf bestand 162 Tests. Fünf versehentlich unter Windows gestartete Linux-Skript-Fixtures scheiterten mit WinError 193 und bestanden im Linux-Lauf. Die ZIP und die frisch entpackten 752 Dateien wurden per SHA-256 abgeglichen. CLOUD-05 bleibt für den Live-Widerruf teilbelegt. Die Referenz für diese Änderung ist der dokumentierte Mac-Stand 721. Der genaue Stand von 718 bleibt unbelegt. [Prüfprotokoll](../evidence/windows-goal-local/windows-v106-dropbox-renewal-a4792ff9.json) · [Windows-ZIP](../../build/qa-v106-dropbox-renewal-final/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-v106-dropbox-renewal-final/package-reviewed/artifacts/SHA256SUMS)
+
+### Fehlende Voraussetzungen für die 29 teilbelegten Fälle
+
+Die Matrix enthält weiterhin 129 bestandene und 29 teilbelegte Fälle. Die vorhandene lokale Windows-Sitzung ist die des Hauptkontos. Für die folgenden Prüffälle fehlen noch diese Voraussetzungen.
+
+| Fälle | Fehlende Voraussetzung |
+| --- | --- |
+| START-02, START-03, START-07, START-08 | Eigenes Windows-Testkonto und für START-02 ein offizielles Installationspaket. |
+| START-09, REC-03, REC-06 bis REC-11, DEVICE-05, SAFE-06 | Separater Windows-Testgast. Für REC- und SAFE-Fälle zusätzlich Testjournal und isolierte Datenträger bzw. Ausfallquelle. SAFE-06 braucht den vollständigen zweistündigen D2-Lauf. |
+| PLACE-05, PLACE-06, DEVICE-01 bis DEVICE-04, DEVICE-06 | Je nach Fall physischer Bediener, gesundes entbehrliches USB-/exFAT-Medium, iPhone oder nativ schreibgeschützt eingebundenes eigenes NTFS-Volume. Windows erkennt die WD Elements (D:) als gesund und meldet für SanDisk (E:) eine exFAT-Warnung. |
+| AUTH-01, AUTH-04 bis AUTH-06, AUTH-09, CLOUD-05, CLOUD-09, MEDIA-09 | Dedizierte Online-Testkonten oder fehlende Anbieterfreigaben für Browser-Anmeldung, Widerruf, Teilen und Tests an grossen Medien. Dropbox und iCloud über 2 GiB stehen für MEDIA-09 aus. |
+
+Der externe Git-Abgleich lieferte weiterhin keinen Branch oder Tag für macOS Build 718.
