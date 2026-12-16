@@ -1196,3 +1196,22 @@ Die aktuelle EXE aus `74597d77` erzeugte 20 Aufnahmen auf einem privaten Windows
 | Hilfe | Die Windows-Kürzel für die Suche, das Kopieren und Verschieben sowie den Pfadwechsel sind in der Hilfe sichtbar. | [Deutsch, hell](../evidence/windows-goal-local/windows-v109-native-comparison/help-de-light-1.png) · [Englisch, dunkel](../evidence/windows-goal-local/windows-v109-native-comparison/help-en-dark-1.5.png) |
 
 Die PNGs zeigen die Qt-Inhaltsflächen. Native Rahmen, Fokus und Tastaturinteraktion sind in den separaten Bediennachweisen erfasst. Aufnahmen mit lokalen Hostangaben liegen im Windows-Worktree. Sieben Aufnahmen ohne diese Angaben und das vollständige SHA-256-Manifest sind im Git-Stand enthalten. [Bildmanifest](../evidence/windows-goal-local/windows-v109-native-comparison/manifest.json)
+
+### Windows v111 · Vergleichsaufnahmen aus dem geprüften Paket
+
+Die unveränderte entpackte EXE aus 7552ebad erstellte 20 Aufnahmen in einem privaten Windows-Desktop. Die Ansichten decken Deutsch und Englisch, Hell und Dunkel sowie 100, 150 und 200 Prozent Qt-Skalierung pro Prozess ab. Die drei lokalen Testdateien stimmen per SHA-256 mit der früheren Windows-Vergleichsreihe überein. Die fünf älteren Mac-PNGs stimmen mit 780b6e6 überein und zeigen andere Testdaten. Der exakte Mac-Stand 718 bleibt offen. [Manifest](../evidence/windows-goal-local/windows-v111-native-comparison-views-7552ebad.json)
+
+| Ansicht | Beobachtung | Windows-Aufnahme |
+| --- | --- | --- |
+| Hauptfenster und Werkzeugleiste | Farblich gruppierte Aktionen, Ortsleiste und zwei Dateibereiche. Windows zeigt zusätzlich die Version und die Übertragungsleiste. | [PNG](../../build/qa-v111-folder-default-restoration/native-comparison-b4d74b1836/captures/windows/main-en-light-1.png) |
+| Kleines Hauptfenster | Kompaktes Fenster bei 200 Prozent prozessbezogener Skalierung. Lange Pfade zeigen in Windows den rechten Teil; die ältere Mac-Aufnahme markiert die Kürzung mit Auslassungspunkten. | [PNG](../../build/qa-v111-folder-default-restoration/native-comparison-b4d74b1836/captures/windows/main-en-dark-2-compact.png) |
+| Suche | Suchfelder im eigenen Qt-Dialog. | [PNG](../../build/qa-v111-folder-default-restoration/native-comparison-b4d74b1836/captures/windows/search-de-dark-1.5-compact.png) |
+| Suchergebnisse | Synthetische Suchdateien mit Pfadspalte. | [PNG](../../build/qa-v111-folder-default-restoration/native-comparison-b4d74b1836/captures/windows/search-results-de-dark-1.5.png) |
+| Orte | Windows zeigt Laufwerksbuchstaben und die erkannten Verbindungen. | [PNG](../../build/qa-v111-folder-default-restoration/native-comparison-b4d74b1836/captures/windows/locations-en-light-1.5-compact.png) |
+| Verbindungen | Eigenes Windows-Dialogfenster. | [PNG](../../build/qa-v111-folder-default-restoration/native-comparison-b4d74b1836/captures/windows/connections-de-dark-1.5-compact.png) |
+| Übertragungen | Ein pausierter lokaler Auftrag mit eigener Testdatei. | [PNG](../../build/qa-v111-folder-default-restoration/native-comparison-b4d74b1836/captures/windows/transfers-de-dark-1.5-compact.png) |
+| Historie | Lokaler Kopierbeleg mit geprüfter SHA-256. | [PNG](../../build/qa-v111-folder-default-restoration/native-comparison-b4d74b1836/captures/windows/history-en-light-1.png) |
+| iCloud | Anmeldung, Import und Website im kompakten Windows-Dialog. Die ältere Mac-Referenz zeigt eine grossflächige Überlagerung. | [PNG](../../build/qa-v111-folder-default-restoration/native-comparison-b4d74b1836/captures/windows/icloud-de-light-1.png) |
+| Hilfe | Eigenes Windows-Hilfefenster. | [PNG](../../build/qa-v111-folder-default-restoration/native-comparison-b4d74b1836/captures/windows/help-de-light-1.png) |
+
+Die Aufnahmen bleiben lokal, weil Baum und Ortsleiste reale Windows-Laufwerke und Pfade zeigen.
