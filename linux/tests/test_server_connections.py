@@ -129,6 +129,33 @@ def test_reconfigure_removes_old_secrets_without_affecting_cloud(tmp_path):
     assert_private_file(path)
 
 
+@pytest.mark.parametrize(('exit_code', 'response', 'notice'), [
+    (0, b'synthetic fingerprint and key comment', None),
+    (1, b'The agent has no identities.\n', 'A key may have expired'),
+    (2, b'Could not connect to the agent', 'Could not reach the SSH agent'),
+])
+def test_sftp_agent_requires_a_loaded_key(tmp_path, monkeypatch, exit_code, response, notice):
+    if os.name == 'nt':
+        pytest.skip('OpenSSH agent check is used on Linux')
+    monkeypatch.setenv('SSH_AUTH_SOCK', '/tmp/qa-agent.sock')
+
+    def list_keys(command, **options):
+        assert command == ['ssh-add', '-l']
+        assert options['timeout'] == 5
+        assert options['env']['SSH_AUTH_SOCK'] == '/tmp/qa-agent.sock'
+        return SimpleNamespace(returncode=exit_code, stdout=response, stderr=b'')
+
+    monkeypatch.setattr(server.subprocess, 'run', list_keys)
+    main = SimpleNamespace(state_dir=tmp_path, server_secrets={})
+    profile = dict(id='oc_test', kind='sftp', server_login=True, auth_mode='agent')
+    if notice is None:
+        assert server.credential_environment(main, profile)['SSH_AUTH_SOCK'] == '/tmp/qa-agent.sock'
+    else:
+        with pytest.raises(RuntimeError, match=notice) as error:
+            server.credential_environment(main, profile)
+        assert response.decode().strip() not in str(error.value)
+
+
 def test_secret_is_only_in_stdin_and_child_environment(tmp_path, monkeypatch):
     calls = []
     def run(command, **kwargs):

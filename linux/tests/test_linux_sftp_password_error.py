@@ -14,12 +14,13 @@ SSH_REJECTION = b'ssh: handshake failed: ssh: unable to authenticate, attempted 
 
 @pytest.mark.parametrize(('mode', 'stderr', 'notice'), [
     ('password', SSH_REJECTION, 'SFTP sign-in rejected'),
-    ('agent', SSH_REJECTION, 'Mount failed'),
+    ('agent', SSH_REJECTION.replace(b'password', b'publickey'), 'SFTP key authentication rejected'),
+    ('agent', b'ssh: handshake failed: knownhosts: key mismatch', 'Mount failed'),
     ('password', b'ssh: handshake failed: knownhosts: key mismatch', 'Mount failed'),
     ('password', b'sftp: Permission denied while listing a folder', 'Mount failed'),
     ('password', b'connection timed out', 'Mount failed'),
 ])
-def test_linux_sftp_mount_reports_only_password_authentication_rejection(
+def test_linux_sftp_mount_reports_authentication_rejection_separately(
         tmp_path, monkeypatch, mode, stderr, notice):
     main = SimpleNamespace(state_dir=tmp_path)
     profile = {'id': 'oc_fixture', 'kind': 'sftp', 'auth_mode': mode}

@@ -356,6 +356,26 @@ def server_secret(main, profile):
     return secret
 
 
+def require_ssh_agent_identity(env):
+    if not env.get('SSH_AUTH_SOCK'):
+        raise RuntimeError('SSH-Agent fehlt. SSH-Agent starten und Schlüssel laden. / '
+                           'SSH agent unavailable. Start the agent and load your key.')
+    try:
+        result = subprocess.run(['ssh-add', '-l'], stdin=subprocess.DEVNULL, capture_output=True,
+                                timeout=5, env=dict(env, LC_ALL='C'))
+    except (OSError, subprocess.TimeoutExpired):
+        raise RuntimeError('SSH-Agent konnte nicht geprüft werden. SSH-Agent und ssh-add prüfen. / '
+                           'Could not check the SSH agent. Check the agent and ssh-add.') from None
+    if result.returncode == 0:
+        return
+    if result.returncode == 1 and b'The agent has no identities' in result.stdout + result.stderr:
+        raise RuntimeError('SSH-Agent enthält keine Schlüssel. Ein Schlüssel kann abgelaufen sein. '
+                           'Schlüssel erneut laden und verbinden. / SSH agent has no keys. '
+                           'A key may have expired. Reload your key and reconnect.')
+    raise RuntimeError('SSH-Agent nicht erreichbar. SSH-Agent starten und Schlüssel laden. / '
+                       'Could not reach the SSH agent. Start the agent and load your key.')
+
+
 def credential_environment(main, profile):
     env = host_environment()
     if profile.get('kind') == 'ftps':
@@ -390,8 +410,8 @@ def credential_environment(main, profile):
                                 capture_output=True, env=agent_env, timeout=30)
         if result.returncode:
             raise RuntimeError('SSH-Schlüssel konnte nicht entsperrt werden. Passphrase und Agent prüfen / Could not unlock SSH key')
-    elif mode == 'agent' and not env.get('SSH_AUTH_SOCK') and os.name != 'nt':
-        raise RuntimeError('SSH-Agent fehlt / SSH agent unavailable')
+    elif mode == 'agent' and os.name != 'nt':
+        require_ssh_agent_identity(env)
     elif secret:
         # Obscure only for rclone's wire format, not for persistent storage.
         option = 'PASS' if mode == 'password' else 'KEY_FILE_PASS'

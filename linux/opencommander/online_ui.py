@@ -399,10 +399,17 @@ def _mount_profile(main, profile, cancel):
             raise server.webdav_error(result.stderr.decode('utf-8', errors='replace'))
         if result.returncode and profile['kind'] == 'ftps':
             raise server.ftps_error(result.stderr.decode('utf-8', errors='replace'))
-        if (result.returncode and profile['kind'] == 'sftp' and profile.get('auth_mode') == 'password' and
+        if (result.returncode and profile['kind'] == 'sftp' and
                 b'ssh: handshake failed: ssh: unable to authenticate, attempted methods ' in result.stderr):
-            raise RuntimeError('SFTP-Anmeldung abgelehnt. Benutzername und Passwort prüfen. / '
-                               'SFTP sign-in rejected. Check your username and password.')
+            mode = profile.get('auth_mode')
+            if mode == 'password':
+                raise RuntimeError('SFTP-Anmeldung abgelehnt. Benutzername und Passwort prüfen. / '
+                                   'SFTP sign-in rejected. Check your username and password.')
+            if mode == 'agent':
+                raise RuntimeError('SFTP-Schlüsselauthentifizierung abgelehnt. SSH-Agent prüfen, '
+                                   'den passenden Schlüssel erneut laden und verbinden. / '
+                                   'SFTP key authentication rejected. Check the SSH agent, '
+                                   'reload the correct key and reconnect.')
         if result.returncode and profile['kind'] in CLOUD_KINDS:
             from .cloud_listing import provider_error
             stderr = getattr(result, 'stderr', b'').decode('utf-8', errors='replace')
