@@ -2,18 +2,20 @@
 
 ## Aktuell geprüftes Windows-Paket
 
-**Windows v105 x64, Produktcommit `84e88468`.** Insgesamt sind 1’377 unterschiedliche automatisierte Windows-Tests bestanden, sieben wurden übersprungen. Die praktische Abnahme und die offenen Voraussetzungen stehen unten. [Vollständiges Prüfprotokoll](../evidence/windows-goal-local/windows-v105-full-regression-84e88468.json) · [Windows-ZIP](../../build/qa-v105-pcloud-late-mount/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [ZIP-SHA-256](../../build/qa-v105-pcloud-late-mount/package-reviewed/artifacts/SHA256SUMS)
+**Windows v111 x64 / 0.3.25rc13, Produktcommit `7552ebad`**. Der Paket-Selbsttest, alle 752 Archivprüfsummen und acht gezielte native Windows-Tests bestanden. Der letzte vollständige automatisierte Lauf auf v110 ergab 1’393 unterschiedliche bestandene, sieben übersprungene und keine fehlgeschlagenen Prüfungen. [v111-Prüfprotokoll](../evidence/windows-goal-local/start-03-windows-v111-exact-default-restoration-7552ebad.json) · [v110-Gesamtlauf](../evidence/windows-goal-local/windows-v110-full-regression-5c73572a.json) · [Windows-ZIP](../../build/qa-v111-folder-default-restoration/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [ZIP-SHA-256](../../build/qa-v111-folder-default-restoration/package-reviewed/artifacts/SHA256SUMS)
 
 ## Praktischer Abnahmestand
 
-Von **158 Windows-Fällen** sind **129 bestanden und 29 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **214 bestanden oder gleichwertig nachgeprüft, 65 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **9 bestanden, 4 teilbelegt und 1 blockiert**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
+Von **158 Windows-Fällen** sind **131 bestanden und 27 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **214 bestanden oder gleichwertig nachgeprüft, 65 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
 
 | Teilbelegte Windows-Fälle | Für den Abschluss erforderlich |
 | --- | --- |
-| START-02, START-03, START-07, START-08 | Interaktives Windows-Testkonto für Benutzerinstallation, Standardzuordnung sowie Neustart und Upgrade mit bestehenden Einstellungen. |
-| START-09, REC-03, REC-06 bis REC-11, SAFE-06 | Separater Windows-Testgast für fehlende Systemkomponenten und die vorgeschriebenen Unterbrechungs-, Wiederaufnahme- und Dauerläufe. |
-| PLACE-05, PLACE-06, DEVICE-01 bis DEVICE-06 | Physischer Wiederanschluss durch eine Person am Rechner. Je nach Fall zusätzlich ein zweites Wechselmedium, gesundes exFAT oder Berechtigung zum nativen Einbinden des NTFS-Testabbilds. |
-| AUTH-01, AUTH-04 bis AUTH-06, AUTH-09, CLOUD-05, CLOUD-09, MEDIA-09 | Separat autorisierte Anbieter-Testkonten für Browseranmeldung, Kontoauswahl, iCloud-Zwei-Faktor- und Fehlerzustände, Widerruf, Freigaberichtlinien sowie die Video-Grenzfälle. |
+| START-02, START-03, START-07, START-08 | Separates interaktives Windows-Testkonto für Installation, Explorer-Standardaktion, Neustart und Upgrade. |
+| START-09, REC-03, REC-06, REC-07, REC-10, SAFE-06 | Separater Windows-Testgast für optionale Systemkomponenten, die laut Prüfliste dort auszuführenden Prozess- und Journaltests sowie den zweistündigen D2-Lauf. |
+| REC-08, REC-09, REC-11, DEVICE-02, DEVICE-03, DEVICE-04, DEVICE-05, DEVICE-06 | Je nach Fall getrenntes Windows-Testvolume, gesundes entbehrliches exFAT-Medium, zweites Wechselmedium oder Berechtigung zum nativen Einbinden eines schreibgeschützten NTFS-Abbilds. Für die in der Prüfliste vorgeschriebenen Unterbrechungstests ist zusätzlich der Windows-Testgast nötig. |
+| PLACE-06, DEVICE-01 | Physischer Wiederanschluss während der Ziehgeste beziehungsweise ein vom Rechner als WPD-Gerät erkanntes iPhone. |
+| AUTH-01, AUTH-04, AUTH-06, AUTH-09, CLOUD-05, CLOUD-09 | Geeignete Anbieter-Testkonten für Browseranmeldung, Kontoauswahl, iCloud-Fehlerfälle, Widerruf und die Freigaberichtlinie. |
+| MEDIA-09 | Dropbox und iCloud Drive mit freiem Speicher für je eine synthetische Videodatei mit mindestens 2’147’483’649 Byte. |
 
 Für den Bildvergleich liegen die älteren Mac-PNGs aus `780b6e6` vor. Für das Verhalten von Build 718 fehlt weiterhin die Zuordnung zu einem Commit, Paket oder einer Übergabe. [Bildvergleich](windows-macos-708-bildvergleich.md)
 
