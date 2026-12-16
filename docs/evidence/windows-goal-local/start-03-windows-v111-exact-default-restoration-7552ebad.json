@@ -1,0 +1,154 @@
+{
+  "case": "START-03",
+  "status": "partial",
+  "build": "Windows v111 x64 / 0.3.25rc13",
+  "product_commit": "7552ebad",
+  "issue": "Windows backup conflated a missing default with an existing empty default and uninstaller downgraded expandable strings.",
+  "source_and_frozen_confirmation": {
+    "original": {
+      "path": "build/qa-v110-portable-place-visibility/uninstall-verb-before.xml",
+      "sha256": "b7746bfd2b509419653d43d56d06c7f7ee3c959684f4c4f2bcb52827251e0c0f",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "windows_source": {
+      "path": "build/qa-v110-portable-place-visibility/uninstall-verb-after.xml",
+      "sha256": "c319868f3db169f66ca39b86619a359f0e7bf1784a868793029b0b51b0570764",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "native_packaged_confirmation": {
+      "path": "build/qa-v111-folder-default-restoration/windows-full-native-followup.xml",
+      "sha256": "c7718fe8721717b96517bdba06546c68a84be3232afc94c0196c0a06c4394415",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "before_isolated_registry": {
+    "cases": [
+      {
+        "variant": "missing",
+        "matched": false,
+        "actual_default": {
+          "exists": true,
+          "value": "",
+          "kind": "String"
+        },
+        "temporary_verbs_removed": true
+      },
+      {
+        "variant": "explicit-empty",
+        "matched": true,
+        "actual_default": {
+          "exists": true,
+          "value": "",
+          "kind": "String"
+        },
+        "temporary_verbs_removed": true
+      },
+      {
+        "variant": "expanded-string-type",
+        "matched": false,
+        "actual_default": {
+          "exists": true,
+          "value": "%OC_QA_UNSET%",
+          "kind": "String"
+        },
+        "temporary_verbs_removed": true
+      },
+      {
+        "variant": "externally-changed",
+        "matched": true,
+        "actual_default": {
+          "exists": true,
+          "value": "third-party",
+          "kind": "String"
+        },
+        "temporary_verbs_removed": true
+      }
+    ],
+    "user_default_unchanged": true,
+    "original_user_programs_untouched": true,
+    "sha256": "3cab1120f300b3a4bdb24be81de17526ad40b2792f40487fcb80ef3b602a99e9"
+  },
+  "after_isolated_registry": {
+    "cases": [
+      {
+        "variant": "missing",
+        "matched": true,
+        "actual_default": {
+          "exists": false,
+          "value": null,
+          "kind": null
+        },
+        "temporary_verbs_removed": true
+      },
+      {
+        "variant": "explicit-empty",
+        "matched": true,
+        "actual_default": {
+          "exists": true,
+          "value": "",
+          "kind": "String"
+        },
+        "temporary_verbs_removed": true
+      },
+      {
+        "variant": "expanded-string-type",
+        "matched": true,
+        "actual_default": {
+          "exists": true,
+          "value": "%OC_QA_UNSET%",
+          "kind": "ExpandString"
+        },
+        "temporary_verbs_removed": true
+      },
+      {
+        "variant": "externally-changed",
+        "matched": true,
+        "actual_default": {
+          "exists": true,
+          "value": "third-party",
+          "kind": "String"
+        },
+        "temporary_verbs_removed": true
+      }
+    ],
+    "user_default_unchanged": true,
+    "original_user_programs_untouched": true,
+    "sha256": "c7ab094af9e1def324767a1cd94fa3c77d0e9bea11f6376053b799bd96d12fb5"
+  },
+  "registry_scope": "Process-local redirected native HKCU, with QA copies redirecting only the Programs folder.",
+  "case_remaining": "Actual explorer defaults in a separate Windows user/test system.",
+  "package": {
+    "zip_sha256": "56f10bdbedc0002d39be6c61e670e624950135b01bbdaf054bd00669d15b59a7",
+    "zip_bytes": 130186969,
+    "zip_members_verified": 752
+  },
+  "executable": {
+    "entries": 752,
+    "manifest_sha256": "4c8f73fddcf4e2e4034c105008d1fccaa94a22182b36aa02734d4c7229982b65",
+    "app_exe_sha256": "bb3887493762f226173acc6a1fbd879b954958315aadc59fe2e672c1a28ea4d3",
+    "previous_manifest_sha256": "51e35a454be6ba445bd083bc10160e7f4289cf6a6b85b7c42aac7966de097602",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.windows_shell"
+    ]
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "4c8f73fddcf4e2e4034c105008d1fccaa94a22182b36aa02734d4c7229982b65"
+  }
+}
