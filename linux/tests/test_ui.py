@@ -2464,6 +2464,7 @@ def test_cloud_folder_size_deadline_allows_retry_before_old_response(window, app
     monkeypatch.setattr(cloud_trash, '_parent_rows', parent_rows)
     monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture')
     monkeypatch.setattr(cloud_listing, 'query', query)
+    retry_timeout = properties_ui.CLOUD_SIZE_TIMEOUT
     monkeypatch.setattr(properties_ui, 'CLOUD_SIZE_TIMEOUT', .4)
     monkeypatch.setattr(properties_ui, 'display_properties',
                         lambda *_: dict(name=path.name, path=str(path), directory=True))
@@ -2482,6 +2483,9 @@ def test_cloud_folder_size_deadline_allows_retry_before_old_response(window, app
         else:
             assert 'Partial result (time limit reached, try again)' in text
             assert '(5 Bytes)' in text and '1 files, 1 folders' in text
+        # Only accelerate the stalled request. The retry still has to finish
+        # within the normal deadline while the original reply remains locked.
+        monkeypatch.setattr(properties_ui, 'CLOUD_SIZE_TIMEOUT', retry_timeout)
         button.click()
         wait(app, lambda: button.isEnabled() and 'Complete: 12 B (12 Bytes)' in dialog.details.toPlainText())
         assert not release.is_set()
