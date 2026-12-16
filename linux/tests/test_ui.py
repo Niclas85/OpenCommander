@@ -2074,8 +2074,8 @@ def test_windows_file_keyboard_navigation_reveals_the_current_row(window_without
 
     def current_row_is_visible():
         row = table.visualRect(table.currentIndex())
-        return all(area.viewport().rect().contains(table.viewport().mapTo(area.viewport(), row.bottomLeft()))
-                   for area in scroll_areas)
+        return all(area.viewport().rect().contains(table.viewport().mapTo(area.viewport(), corner))
+                   for area in (table, *scroll_areas) for corner in (row.topLeft(), row.bottomLeft()))
 
     # Nested scroll areas may still process layout events after the key event.
     wait(app, current_row_is_visible, timeout=2)

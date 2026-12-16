@@ -262,6 +262,8 @@ class FileTable(QTableView):
         self.setShowGrid(False)
         self.setSortingEnabled(True)
         self.setHorizontalScrollMode(QAbstractItemView.ScrollPerPixel)
+        if os.name == 'nt':
+            self.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
         self.verticalHeader().hide()
         self.verticalHeader().setDefaultSectionSize(52)
         self.setIconSize(QSize(72, 44))
