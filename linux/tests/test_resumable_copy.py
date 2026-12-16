@@ -1397,6 +1397,56 @@ def test_independent_engines_serialize_shared_history(fixture):
     assert len({id(worker.cancel) for worker in [engine]+forks}) == 4
 
 
+@pytest.mark.parametrize(('webdav', 'occupied'), [(True, False), (True, True), (False, False)])
+def test_resume_recreates_rejected_webdav_stage_exclusively(fixture, monkeypatch, webdav, occupied):
+    from opencommander import resumable_copy, server_connections
+
+    engine, source, target = fixture
+    original = source / 'document.txt'
+    original.write_bytes(b'Generated copy payload')
+    job = engine.transfers.create([original], target, 'keep')
+
+    def reject_write(engine, inp, fd, name, path, digests):
+        os.close(fd)
+        raise OSError(errno.EIO, 'server rejected the copy', str(path))
+
+    with monkeypatch.context() as reject:
+        reject.setattr(resumable_copy, 'write_rest', reject_write)
+        with pytest.raises(OSError, match='server rejected the copy'):
+            run(engine, job)
+    saved = engine.transfers.get(job['id'])
+    staged = Path(saved['roots'][0]['staging']) / 'payload'
+    if occupied:
+        staged.write_bytes(b'Existing staging content')
+    else:
+        staged.unlink()
+    open_regular = resumable_copy.open_regular
+    exists = resumable_copy.exists
+
+    def unreadable(path, flags):
+        if path == staged and flags == os.O_RDONLY:
+            raise OSError(errno.EIO, 'staging entry could not be opened', str(path))
+        return open_regular(path, flags)
+
+    monkeypatch.setattr(resumable_copy, 'open_regular', unreadable)
+    monkeypatch.setattr(resumable_copy, 'exists', lambda path: path == staged or exists(path))
+    monkeypatch.setattr(server_connections, 'webdav_recovery_scope',
+                        lambda state, path: 'verified-mount' if webdav and path == staged else None)
+
+    if webdav and not occupied:
+        run(engine, saved)
+        assert engine.transfers.get(job['id']) is None
+        assert (target / original.name).read_bytes() == original.read_bytes()
+    else:
+        with pytest.raises(OSError) as raised:
+            run(engine, saved)
+        assert raised.value.errno == (errno.EEXIST if occupied else errno.EIO)
+        assert not (target / original.name).exists()
+        if occupied:
+            assert staged.read_bytes() == b'Existing staging content'
+    assert original.read_bytes() == b'Generated copy payload'
+
+
 def test_rclone_resume_restarts_only_verified_partial_file(fixture, monkeypatch):
     from opencommander import provider_mounts
     engine, source, target = fixture

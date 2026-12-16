@@ -49,6 +49,11 @@ def open_regular(path, flags):
     return fd
 
 
+def create_staging_file(path):
+    return os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL |
+                   getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0), 0o600)
+
+
 def copy_digests(*algorithms):
     digests = {'sha256': hashlib.sha256()}
     for algorithm in algorithms:
@@ -102,6 +107,7 @@ def copy_file(engine, source, target):
     job, index, origin = engine.resuming_copy
     relative = source.relative_to(origin).as_posix()
     saved = store.file(job['id'], index, relative)
+    has_checkpoint = saved is not None
     credited = bool(saved and saved.get('complete'))
     engine.check_cancel()
     deferred = getattr(engine, 'deferred_copy_checks', None)
@@ -200,6 +206,7 @@ def copy_file(engine, source, target):
             digests = copy_digests(algorithm, target_algorithm)
             offset = 0
             with os.fdopen(open_regular(source, os.O_RDONLY), 'rb') as inp:
+                fd = previous_fd = None
                 if exists(target):
                     from .provider_mounts import portable
                     if portable(target):
@@ -209,7 +216,22 @@ def copy_file(engine, source, target):
                         # the device object, not two different cache generations.
                         from .windows_devices import settle
                         settle(target)
-                    with os.fdopen(open_regular(target, os.O_RDONLY), 'rb') as previous:
+                    try:
+                        previous_fd = open_regular(target, os.O_RDONLY)
+                    except OSError as error:
+                        if error.errno != errno.EIO or not has_checkpoint or job.get('move'):
+                            raise
+                        from .server_connections import webdav_recovery_scope
+                        if not webdav_recovery_scope(engine.state_dir, target):
+                            raise
+                        engine.check_cancel()
+                        # With cache off, a rejected WebDAV PUT can leave an
+                        # unreadable FUSE entry even though the server has no file.
+                        # A fresh exclusive create can recover it without
+                        # truncating an existing or unverifiable partial file.
+                        fd = create_staging_file(target)
+                if previous_fd is not None:
+                    with os.fdopen(previous_fd, 'rb') as previous:
                         partial_info = os.fstat(previous.fileno())
                         while True:
                             engine.check_cancel()
@@ -225,7 +247,6 @@ def copy_file(engine, source, target):
                     # A legacy or interrupted checkpoint can contain a full file.
                     # Its prefix was compared to the source; do not open it for
                     # writing, since cloud mounts may upload on writable close.
-                    fd = None
                     if offset < info.st_size:
                         from .provider_mounts import rclone_mount, portable
                         engine.check_cancel()
@@ -248,8 +269,7 @@ def copy_file(engine, source, target):
                                         (partial_info.st_dev, partial_info.st_ino, partial_info.st_mtime_ns)):
                                     raise SafetyError(f'Zwischenstand geändert / Partial copy changed: {target}')
                                 target.unlink()
-                                fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL |
-                                             getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0), 0o600)
+                                fd = create_staging_file(target)
                             else:
                                 fd = open_regular(target, os.O_WRONLY | os.O_TRUNC)
                             digests = copy_digests(algorithm, target_algorithm)
@@ -262,8 +282,8 @@ def copy_file(engine, source, target):
                             if os.fstat(fd).st_size != offset:
                                 os.close(fd)
                                 raise SafetyError(f'Zwischenstand geändert / Partial copy changed: {target}')
-                else:
-                    fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0), 0o600)
+                elif fd is None:
+                    fd = create_staging_file(target)
                 engine.bytes_done += offset
                 engine.transfer_metrics['bytes_resumed'] += offset
                 if fd is not None:
