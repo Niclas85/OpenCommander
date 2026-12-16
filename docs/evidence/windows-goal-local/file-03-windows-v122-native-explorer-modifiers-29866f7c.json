@@ -1,0 +1,146 @@
+{
+  "build": "Windows v122 x64 / 0.3.25rc13",
+  "exe_sha256": "bfe30c09f1f5f90ebeb48d3b4134f32296f28fc75095be32833e91b5bf0182da",
+  "package_zip_sha256": "8527ae3bc04d79432354fc07c92a8a04fa691cac4f557a681739d0a27788c07b",
+  "windows_explorer_verified": true,
+  "cases": [
+    {
+      "action": "default-copy",
+      "source_names": [
+        "Explorer Single.txt"
+      ],
+      "result": "copy",
+      "checked_sha256": {
+        "Explorer Single.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae"
+      },
+      "undo_restored": true,
+      "private_recovery_sha256": {
+        "Drop target/.OpenCommanderUndo-d790b0a2024d4123afb845e5e01c7ae5/Explorer Single.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae"
+      },
+      "screenshot_sha256": "dc2d53d25fe68efc0cc840743926ae7d593b4f70150a862212ec4914166108a5",
+      "screenshot": "build/qa-v122-explorer-drag-state/explorer-modifiers/visible-81771ca0/default-copy.png"
+    },
+    {
+      "action": "shift-held-before-start",
+      "source_names": [
+        "Explorer Single.txt"
+      ],
+      "result": "move",
+      "checked_sha256": {
+        "Explorer Single.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae"
+      },
+      "undo_restored": true,
+      "private_recovery_sha256": {},
+      "screenshot_sha256": "602172e0f20c967308f447e91ca55deea78a9536619c2e5e966bd773b900b147",
+      "screenshot": "build/qa-v122-explorer-drag-state/explorer-modifiers/visible-81771ca0/shift-held-before-start.png"
+    },
+    {
+      "action": "shift-after-start-folder",
+      "source_names": [
+        "Explorer Folder"
+      ],
+      "result": "move",
+      "checked_sha256": {
+        "Explorer Folder/Nested.txt": "c111c5bc936cd7fd3b9eb0fd38055176aad91d1270bd20d90c12121e224c349a"
+      },
+      "undo_restored": true,
+      "private_recovery_sha256": {},
+      "screenshot_sha256": "35d9fa58bb3f792facef410c1cda4da7b19e29fec15d278d1c8e10aec84b2bc0",
+      "screenshot": "build/qa-v122-explorer-drag-state/explorer-modifiers/visible-81771ca0/shift-after-start-folder.png"
+    },
+    {
+      "action": "default-move",
+      "source_names": [
+        "Explorer Single.txt"
+      ],
+      "result": "move",
+      "checked_sha256": {
+        "Explorer Single.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae"
+      },
+      "undo_restored": true,
+      "private_recovery_sha256": {},
+      "screenshot_sha256": "dca15c109f2ea54e1ca3d085d739bc2c4473ad78b1bb2d9c49c5901548a3afa0",
+      "screenshot": "build/qa-v122-explorer-drag-state/explorer-modifiers/visible-81771ca0/default-move.png"
+    },
+    {
+      "action": "ctrl-overrides-move-multiple",
+      "source_names": [
+        "Explorer Multi A.txt",
+        "Explorer Multi B.txt"
+      ],
+      "result": "copy",
+      "checked_sha256": {
+        "Explorer Multi A.txt": "84f1bbb65b5d5ab6806da68ad79daa813955871476ef2e9900387d10cdf91a64",
+        "Explorer Multi B.txt": "752dda1d17f6fd271d7bb281b3d5faf0e98c67f3f1d3beeb9991c6b54cf6f36f"
+      },
+      "undo_restored": true,
+      "private_recovery_sha256": {
+        "Drop target/.OpenCommanderUndo-78902bf590094d7c929c5fc73a3a4939/Explorer Multi A.txt": "84f1bbb65b5d5ab6806da68ad79daa813955871476ef2e9900387d10cdf91a64",
+        "Drop target/.OpenCommanderUndo-7f9e84b5861d475f8abe836840af83fc/Explorer Multi B.txt": "752dda1d17f6fd271d7bb281b3d5faf0e98c67f3f1d3beeb9991c6b54cf6f36f"
+      },
+      "screenshot_sha256": "5a969329c1f4e16ee377b2e6dd2e54969620ef9af0cf47fd3f95491635868c8e",
+      "screenshot": "build/qa-v122-explorer-drag-state/explorer-modifiers/visible-81771ca0/ctrl-overrides-move-multiple.png"
+    },
+    {
+      "action": "ctrl-shift-shortcut",
+      "source_names": [
+        "Explorer Single.txt"
+      ],
+      "result": "shortcut rejected",
+      "checked_sha256": {},
+      "undo_restored": false,
+      "private_recovery_sha256": {},
+      "screenshot_sha256": "1e6e46a0271e2b7af56cef1418b5fc63d140946d96f7945c26eeacd48c8d5abd",
+      "screenshot": "build/qa-v122-explorer-drag-state/explorer-modifiers/visible-81771ca0/ctrl-shift-shortcut.png"
+    }
+  ],
+  "complete": true,
+  "windows_closed": true,
+  "product_commit": "29866f7c",
+  "test_revision": "c7f5d3c7",
+  "case_id": "FILE-03",
+  "windows_native_tests": {
+    "path": "build/qa-v122-explorer-drag-state/native-drop-windows.xml",
+    "sha256": "9b10ee68885a89afc87c015f01e86db7297dbe15a3ab20c98ae7b5a3b8d4ae92",
+    "tests": 41,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "windows_offscreen_tests": {
+    "path": "build/qa-v121-explorer-drop-modifiers/source-drop-tests.xml",
+    "sha256": "e05a3700af3fd2ba545576a53b52cda591ccc7474b7d8911f9207ebff68e9e25",
+    "tests": 41,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "ubuntu_wsl_tests": {
+    "path": "build/qa-v122-explorer-drag-state/linux-ui.xml",
+    "sha256": "60344acd8716c046087655d00d1d2ce51466d89ef4f398a4f8fb41779284f1d6",
+    "tests": 21,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "54f0f9ba10e646d39810d3ff82368a1a3609befa7205ae26aad6b370a1e099d3"
+  },
+  "preliminary_native_test": {
+    "path": "build/qa-v122-explorer-drag-state/native-drop-initial.xml",
+    "sha256": "7c1cbe69d849542bfe8c3c36c90ed6cd5f6fc0a462e00c9762c10b37c8540bf8",
+    "tests": 41,
+    "errors": 0,
+    "failures": 1,
+    "skipped": 0
+  },
+  "preliminary_observation": "The initial test for a disappearing internal folder used an old coordinate after the Qt viewport shrank. The harness now releases inside the empty file view without updating the highlighted target and still requires rejection.",
+  "scope": "Regular synthetic files and directories from real Explorer to the displayed target folder in OpenCommander. Actual pointer gestures, independent SHA-256, and inverse operations. Prior evidence covers ordinary copies in the opposite direction."
+}
