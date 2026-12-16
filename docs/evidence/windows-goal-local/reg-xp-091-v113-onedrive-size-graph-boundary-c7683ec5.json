@@ -1,0 +1,67 @@
+{
+  "case": "REG-XP-091",
+  "status": "partial",
+  "product_commit": "c7683ec5",
+  "exe_sha256": "0947ec16145c0dbfed936987abb6cec025546b02aa6a042fe9c6bcac54e639d5",
+  "package_zip_sha256": "996ad476328bb743ac7ed9ef526cb106b395d151d6e04ac9a5865c7c0537e367",
+  "scope": "Unmodified Windows application executable, real WinFsp mount, two controlled lsjson adapters and one local HTTP Graph fixture with packaged rclone binaries. No live account.",
+  "variants": {
+    "folder": {
+      "visible_summary": "Unvollständig (Grenze oder Zugriffsfehler): 5 B (5 Bytes) 1 Dateien, 0 Ordner, 1 Zugriffsfehler",
+      "before_measurement": {
+        "measured_requests": 0,
+        "root_requests": 3
+      },
+      "window_closed": true,
+      "mount_closed": true,
+      "application_exit": 0,
+      "list_requests": {
+        "root": 5,
+        "measured": 1,
+        "excluded": 0
+      }
+    },
+    "file": {
+      "visible_summary": "Unvollständig (Grenze oder Zugriffsfehler): 5 B (5 Bytes) 1 Dateien, 0 Ordner, 1 Zugriffsfehler",
+      "before_measurement": {
+        "measured_requests": 0,
+        "root_requests": 3
+      },
+      "window_closed": true,
+      "mount_closed": true,
+      "application_exit": 0,
+      "list_requests": {
+        "root": 5,
+        "measured": 1,
+        "excluded": 0
+      }
+    },
+    "wire": {
+      "visible_summary": "Vollständig: 5 B (5 Bytes) 1 Dateien, 0 Ordner, 0 Zugriffsfehler",
+      "before_measurement": {
+        "root_requests": 4,
+        "measured_requests": 0
+      },
+      "window_closed": true,
+      "mount_closed": true,
+      "application_exit": 0,
+      "graph_routes": [
+        "/v2.0/drives/Owned!Drive/root",
+        "/v2.0/drives/Owned!Drive/items/Root/children",
+        "/v2.0/drives/Owned!Drive/root",
+        "/v2.0/drives/Owned!Drive/items/Root/children",
+        "/v2.0/drives/Owned!Drive/root",
+        "/v2.0/drives/Owned!Drive/items/Root/children",
+        "/v2.0/drives/Owned!Drive/root",
+        "/v2.0/drives/Owned!Drive/items/Root:/QA Measured:",
+        "/v2.0/drives/Owned!Drive/items/Measured/children",
+        "/v2.0/drives/Owned!Drive/root",
+        "/v2.0/drives/Owned!Drive/items/Root/children"
+      ],
+      "bundled_backend_sha256": {
+        "rclone.exe": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+        "OpenCommanderCloudRclone.exe": "8b71244cad2cf791dc5725ee989625e4cbc548e5a249fb045ebaa7258efb2810"
+      }
+    }
+  }
+}
