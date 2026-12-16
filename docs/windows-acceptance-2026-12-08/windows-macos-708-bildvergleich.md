@@ -6,6 +6,25 @@ Die vorhandenen Windows-Korrekturen und Prüfunterlagen blieben erhalten. Der Ar
 
 ## Bildvergleich
 
+### Vergleichsaufnahmen aus Windows v103
+
+Die entpackte EXE aus `8f5f9e4b` erzeugte 18 PNGs mit den drei synthetischen Textdateien und den beiden Vergleichsfavoriten. Die Serie umfasst Deutsch und Englisch, Hell und Dunkel, kompakte Fenster und Qt-Prozessskalierung von 100, 150 und 200 Prozent. Windows behielt seine Anzeigeeinstellungen. Die fünf auf dem Windows-Rechner vorliegenden Mac-PNGs stimmen per SHA-256 mit den Git-Dateien aus `780b6e6` überein. Sie verwenden andere Dateidaten und zeigen ältere Builds. [Bildmanifest mit 18 Windows-, fünf Mac- und drei Testdatei-Prüfsummen](../evidence/windows-goal-local/windows-v103-native-comparison-views-8f5f9e4b.json)
+
+| Ansicht | Windows v103 |
+| --- | --- |
+| Zweifensterlayout und Werkzeugleiste | [Englisch hell, 100 %](../../build/qa-v103-cloud-trash-note/native-comparison-2281b94a69/captures/windows/main-en-light-1.png) · [Deutsch dunkel, 150 %](../../build/qa-v103-cloud-trash-note/native-comparison-2281b94a69/captures/windows/main-de-dark-1.5.png) · [Deutsch hell, kompakt, 150 %](../../build/qa-v103-cloud-trash-note/native-comparison-2281b94a69/captures/windows/main-de-light-1.5-compact.png) · [Englisch dunkel, kompakt, 100 %](../../build/qa-v103-cloud-trash-note/native-comparison-2281b94a69/captures/windows/main-en-dark-1-compact.png) · [Kompakt, 200 %](../../build/qa-v103-cloud-trash-note/native-comparison-2281b94a69/captures/windows/main-en-dark-2-compact.png) |
+| Suche und Ergebnisse | [Englisch hell](../../build/qa-v103-cloud-trash-note/native-comparison-2281b94a69/captures/windows/search-en-light-1.png) · [Deutsch dunkel](../../build/qa-v103-cloud-trash-note/native-comparison-2281b94a69/captures/windows/search-de-dark-1.5-compact.png) · [Ergebnisse deutsch](../../build/qa-v103-cloud-trash-note/native-comparison-2281b94a69/captures/windows/search-results-de-dark-1.5.png) · [Ergebnisse englisch](../../build/qa-v103-cloud-trash-note/native-comparison-2281b94a69/captures/windows/search-results-en-light-1-compact.png) |
+| Orte | [Englisch hell](../../build/qa-v103-cloud-trash-note/native-comparison-2281b94a69/captures/windows/locations-en-light-1.5-compact.png) |
+| Verbindungen | [Englisch hell](../../build/qa-v103-cloud-trash-note/native-comparison-2281b94a69/captures/windows/connections-en-light-1.5-compact.png) · [Deutsch dunkel](../../build/qa-v103-cloud-trash-note/native-comparison-2281b94a69/captures/windows/connections-de-dark-1.5-compact.png) |
+| iCloud-Assistent | [Deutsch hell](../../build/qa-v103-cloud-trash-note/native-comparison-2281b94a69/captures/windows/icloud-de-light-1.png) |
+| Übertragungen | [Pausiert und gespeichert, Deutsch dunkel](../../build/qa-v103-cloud-trash-note/native-comparison-2281b94a69/captures/windows/transfers-de-dark-1.5-compact.png) |
+| Historie | [Englisch hell](../../build/qa-v103-cloud-trash-note/native-comparison-2281b94a69/captures/windows/history-en-light-1.png) · [Deutsch dunkel, kompakt](../../build/qa-v103-cloud-trash-note/native-comparison-2281b94a69/captures/windows/history-de-dark-1.5-compact.png) |
+| Hilfe | [Deutsch hell](../../build/qa-v103-cloud-trash-note/native-comparison-2281b94a69/captures/windows/help-de-light-1.png) · [Englisch dunkel](../../build/qa-v103-cloud-trash-note/native-comparison-2281b94a69/captures/windows/help-en-dark-1.5.png) |
+
+Die Farbgruppen der Werkzeugleiste, die blau und grün markierten Dateibereiche und die horizontale Ortsleiste sind auf beiden Plattformen sichtbar. Windows verwendet Laufwerksbuchstaben, Windows-Dateisymbole und einen separaten Übertragungsstreifen. In der dunklen Suche erscheinen Pfad, Suchmuster und Gross-/Kleinschreibung in derselben Reihenfolge. Windows platziert die Schaltflächen oberhalb der Ergebnisliste. Der iCloud-Assistent verwendet einen eigenständigen Windows-Dialog, das ältere Mac-Bild ein Fensterblatt. Beide zeigen die Anmeldung in der App, den Import einer privaten Konfiguration und den Aufruf der Anbieterwebsite.
+
+Die Aufnahmen erfassen die Qt-Inhaltsflächen. Native Rahmen, Tastaturbedienung und Scrollverhalten benötigen eigene Interaktionsbelege. Die unten verlinkten Aufnahmen zu Dateikontextmenü, Vorschau, Dateieigenschaften und abgetrennter Historie stammen aus v98. Für die Beurteilung des aktuellen macOS-Verhaltens fehlt weiterhin eine dem Build 718 eindeutig zugeordnete Referenz.
+
 ### USB-Symbole in Windows v102
 
 USB-Laufwerke erscheinen in der Ortsleiste und unter Verbindungen mit einem orangefarbenen Symbol. Die entpackte Windows-v102-EXE aus `17fcb01c` zeigte WD Elements und SanDisk in Hell und Dunkel als USB-Laufwerke. Im Verbindungsdialog waren das interne Laufwerk und die Netzfreigabe weiterhin anhand ihrer Windows-Symbole und Beschriftungen unterscheidbar. Das orange Symbol entspricht der Kennzeichnung externer Laufwerke in der verfügbaren Mac-Referenz zu Build 708. [Prüfprotokoll](../evidence/windows-goal-local/place-02-windows-v102-usb-drive-icons-17fcb01c.json)
