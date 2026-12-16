@@ -64,6 +64,8 @@ HISTORY_ERRNO_KEYS = {
     errno.EROFS: 'history_error_read_only', errno.EEXIST: 'history_error_exists',
     errno.ENOSPC: 'history_error_space', errno.EBUSY: 'history_error_busy',
 }
+if hasattr(errno, 'EDQUOT'):
+    HISTORY_ERRNO_KEYS[errno.EDQUOT] = 'history_error_quota'
 
 
 def history_error_key(error):

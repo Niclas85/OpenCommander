@@ -1,3 +1,4 @@
+import errno
 import time
 import os
 import sys
@@ -10674,8 +10675,18 @@ def test_places_only_open_locations_and_management_is_in_settings(window, app, m
     assert calls == ['online', 'connections'] and not settings.isVisible()
 
 
-def test_mounted_copy_io_failure_shows_resume_guidance_and_recovers(window, app, monkeypatch):
-    import errno
+@pytest.mark.parametrize(('error_number', 'key', 'dark'), [
+    pytest.param(errno.EIO, 'transfer_error_remote_io', True, id='remote-io'),
+    pytest.param(getattr(errno, 'EDQUOT', None), 'history_error_quota', True, id='quota-dark'),
+    pytest.param(getattr(errno, 'EDQUOT', None), 'history_error_quota', False, id='quota-light'),
+])
+def test_mounted_copy_io_failure_shows_resume_guidance_and_recovers(
+    window, app, monkeypatch, error_number, key, dark,
+):
+    if error_number is None:
+        pytest.skip('The system has no quota errno.')
+    if window.dark != dark:
+        window.toggle_theme()
     from opencommander import resumable_copy, transfer_store
     from opencommander.operations import FileEngine
 
@@ -10697,7 +10708,7 @@ def test_mounted_copy_io_failure_shows_resume_guidance_and_recovers(window, app,
 
     def write(engine, path, destination):
         if path == original and disconnected:
-            raise OSError(errno.EIO, 'synthetic remote write failure', str(destination))
+            raise OSError(error_number, 'synthetic remote write failure', str(destination))
         return copy(engine, path, destination)
 
     monkeypatch.setattr(transfer_store, 'mount_identity', fixture_mount)
@@ -10707,10 +10718,10 @@ def test_mounted_copy_io_failure_shows_resume_guidance_and_recovers(window, app,
     wait(app, lambda: any(card.state == 'blocked' for card in window.transfers.cards.values()))
     [blocked] = [card for card in window.transfers.cards.values() if card.state == 'blocked']
     identifier = blocked.job['id']
-    guidance = window.tr_key('transfer_error_remote_io')
+    guidance = window.tr_key(key)
     assert guidance == window.status.text()
     assert guidance in blocked.render() and blocked.resume.isEnabled() and not blocked.resume.isHidden()
-    assert blocked.job['errors'][-1]['key'] == 'transfer_error_remote_io'
+    assert blocked.job['errors'][-1]['key'] == key
     assert not (online / original.name).exists()
     window.transfer(paths=[other], directory=online)
     wait(app, lambda: (online / other.name).is_file() and not window.busy)
@@ -10719,7 +10730,7 @@ def test_mounted_copy_io_failure_shows_resume_guidance_and_recovers(window, app,
     window.transfers.resume_one(identifier)
     wait(app, lambda: blocked.state == 'complete' and not window.busy)
     assert (online / original.name).read_bytes() == original.read_bytes() == payload
-    assert window.engine.history[-1]['transfer_errors'][-1]['key'] == 'transfer_error_remote_io'
+    assert window.engine.history[-1]['transfer_errors'][-1]['key'] == key
 
 
 def test_pause_resume_buttons_keep_pending_queue(window, app):
