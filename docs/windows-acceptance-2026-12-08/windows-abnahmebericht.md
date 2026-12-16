@@ -2,7 +2,7 @@
 
 ## Aktuell geprüftes Windows-Paket
 
-**Windows v116 x64 / 0.3.25rc13, Produktcommit `d23e0ce8`**. Der Paket-Selbsttest und der SHA-256-Abgleich aller 752 Dateien bestanden. Der sichtbare Nachtest im entpackten Paket bestätigte die sofortige Aktualisierung von Ortsleiste, Kopfzeile, Registerkarte und Ordnerbaum beim Umbenennen. Zwölf gezielte Tests mit dem UI-Modul der EXE bestanden. Der letzte abgeschlossene automatisierte Gesamtlauf auf v113 ergab **1’395 bestanden, 7 übersprungen, 0 fehlgeschlagen**. [v116-Pakettest](../evidence/windows-goal-local/windows-v116-online-location-rename-d23e0ce8.json) · [v113-Gesamtlauf](../evidence/windows-goal-local/windows-v113-full-regression-c7683ec5.json) · [Windows-ZIP](../../build/qa-v116-online-location-rename/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [ZIP-SHA-256](../../build/qa-v116-online-location-rename/package-reviewed/artifacts/SHA256SUMS)
+**Windows v116 x64 / 0.3.25rc13, Produktcommit `d23e0ce8`**. Der Paket-Selbsttest und der SHA-256-Abgleich aller 752 Dateien bestanden. Der sichtbare Nachtest im entpackten Paket bestätigte die sofortige Aktualisierung von Ortsleiste, Kopfzeile, Registerkarte und Ordnerbaum beim Umbenennen. Zwölf gezielte Tests mit dem UI-Modul der EXE bestanden. Der letzte vollständige Testlauf auf dem zugehörigen v114-Stand ergab **1’396 bestanden, 7 übersprungen, 0 fehlgeschlagen**. Der getrennte v116-Gesamtlauf steht aus. [v116-Pakettest](../evidence/windows-goal-local/windows-v116-online-location-rename-d23e0ce8.json) · [v114-Gesamtlauf](../evidence/windows-goal-local/windows-v114-full-regression-3b347ff1.json) · [Windows-ZIP](../../build/qa-v116-online-location-rename/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [ZIP-SHA-256](../../build/qa-v116-online-location-rename/package-reviewed/artifacts/SHA256SUMS)
 
 ## Praktischer Abnahmestand
 
@@ -2673,6 +2673,12 @@ Die iCloud-Registerkarte zeigte in v113 den internen Namen des Einhängepunkts. 
 ### Windows v116 · Geöffnete Ortsansicht übernimmt den neuen Anzeigenamen sofort
 
 v114 liess beim Umbenennen die Registerkarte auf dem alten Namen. v115 korrigierte die Registerkarte. Im sichtbaren Pakettest blieb der alte Name im Ordnerbaum. v116 aktualisiert den Baum bei einer reinen Namensänderung und erhält seine bereits aufgebauten Ordner. Im entpackten Paket zeigte das Speichern des Namens «QA OneDrive & Archiv» den neuen Namen in Ortsleiste, Dateibereichskopf, Registerkarte und Ordnerbaum. Die Dateiliste und die Testkonfiguration des lokalen Graph-Adapters blieben erhalten. Testfenster und WinFsp-Mount wurden geschlossen. Zwölf Prüfungen mit dem Paketcode und 16 Linux-Prüfungen bestanden. Zwei Windows-spezifische Fälle wurden in Linux übersprungen. [Vorher-Nachher-Beleg und Prüfsummen](../evidence/windows-goal-local/windows-v116-online-location-rename-d23e0ce8.json)
+
+### Windows v114 · Automatisierter Gesamtlauf und Bildnachweis
+
+Die zwei Läufe aus dem Git-Archiv `3b347ff1` deckten alle 1’403 Fälle ab. 1’379 bestanden, 24 wurden übersprungen. 17 dieser übersprungenen Fälle bestanden mit den nativen Windows-Fensterrahmen. Die erste native Prüfung verwendete beim neuen Registertest versehentlich die inzwischen erweiterte Umbenennungsprüfung aus dem Arbeitszweig. Sie reproduzierte die veraltete Beschriftung auf v114. Der Wiederholungslauf mit dem unveränderten v114-Test aus dem Git-Archiv und dem UI-Modul der entpackten v114-EXE bestand. Fünf weiterhin übersprungene Fälle benötigen Windows-Symlinkrechte. Zwei sind Linux-spezifisch. [JUnit-Nachweis und Zuordnung](../evidence/windows-goal-local/windows-v114-full-regression-3b347ff1.json)
+
+Die entpackte v114-EXE erstellte 20 Windows-Aufnahmen mit der synthetischen Vergleichsansicht, in Deutsch und Englisch, in Hell und Dunkel sowie bei 100, 150 und 200 Prozent Prozessskalierung. Die Prüfsummen aller 20 Windows-PNGs und der fünf älteren Mac-PNGs wurden erneut geprüft. Die Aufnahmen und plattformspezifischen Unterschiede sind im Bildvergleich verlinkt. [Bildvergleich](windows-macos-708-bildvergleich.md#vergleichsaufnahmen-aus-windows-v114)
 
 ### DEVICE-06 · Erneute lesende Prüfung von SanDisk E:
 

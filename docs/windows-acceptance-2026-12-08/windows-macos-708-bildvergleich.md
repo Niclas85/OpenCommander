@@ -1223,3 +1223,19 @@ Die lange Adresszeile verlor im kleinen Windows-v111-Fenster ihren sichtbaren An
 ### Windows v113 · Zielordner bei geringer Feldbreite
 
 Die Adresszeile verwendet die verfügbare Breite zuerst für Laufwerksanfang und Zielordner. Bei zu langem Zielnamen bleibt die mittige Kürzung als Rückfall erhalten. [Kompakte Ansicht bei 150 Prozent](../../build/qa-v113-path-destination/native-comparison-c06e69a7b4/captures/windows/main-de-light-1.5-compact.png) · [Paket- und Nachtestprotokoll](../evidence/windows-goal-local/windows-v113-narrow-pane-destination-c7683ec5.json)
+
+### Vergleichsaufnahmen aus Windows v114
+
+Die entpackte Windows-EXE aus `3b347ff1` erstellte 20 Aufnahmen im privaten nativen Windows-Desktop. Die Windows-Testdateien und die fünf lokal geöffneten älteren Mac-PNGs wurden anhand ihrer SHA-256-Werte identifiziert. Die Windows-Ansichten verwenden dieselben synthetischen Dateien wie die bisherige Windows-Vergleichsreihe. Für Build 718 fehlt weiterhin eine eindeutig zugeordnete Mac-Referenz. [Bildmanifest mit 20 Windows- und fünf Mac-Prüfsummen](../evidence/windows-goal-local/windows-v114-native-comparison-views-3b347ff1.json)
+
+| Ansicht | Aufnahme unter Windows v114 |
+| --- | --- |
+| Zweifensterlayout und Werkzeugleiste | [Englisch hell, 100 %](../../build/qa-v114-online-tab-label/native-comparison-33d18ba937/captures/windows/main-en-light-1.png) · [Kompakt deutsch hell, 150 %](../../build/qa-v114-online-tab-label/native-comparison-33d18ba937/captures/windows/main-de-light-1.5-compact.png) · [Kompakt englisch dunkel, 200 %](../../build/qa-v114-online-tab-label/native-comparison-33d18ba937/captures/windows/main-en-dark-2-compact.png) |
+| Suche und Ergebnispfade | [Suche deutsch dunkel](../../build/qa-v114-online-tab-label/native-comparison-33d18ba937/captures/windows/search-de-dark-1.5-compact.png) · [Ergebnisse deutsch dunkel](../../build/qa-v114-online-tab-label/native-comparison-33d18ba937/captures/windows/search-results-de-dark-1.5.png) |
+| Orte und Verbindungen | [Orte englisch hell](../../build/qa-v114-online-tab-label/native-comparison-33d18ba937/captures/windows/locations-en-light-1.5-compact.png) · [Verbindungen deutsch dunkel](../../build/qa-v114-online-tab-label/native-comparison-33d18ba937/captures/windows/connections-de-dark-1.5-compact.png) |
+| Übertragungen | [Pausierter Auftrag und Parallelität](../../build/qa-v114-online-tab-label/native-comparison-33d18ba937/captures/windows/transfers-de-dark-1.5-compact.png) |
+| Historie | [Englisch hell](../../build/qa-v114-online-tab-label/native-comparison-33d18ba937/captures/windows/history-en-light-1.png) · [Deutsch dunkel, kompakt](../../build/qa-v114-online-tab-label/native-comparison-33d18ba937/captures/windows/history-de-dark-1.5-compact.png) |
+| iCloud-Assistent | [Deutsch hell, 100 %](../../build/qa-v114-online-tab-label/native-comparison-33d18ba937/captures/windows/icloud-de-light-1.png) · [Kompakt deutsch dunkel, 200 %](../../build/qa-v114-online-tab-label/native-comparison-33d18ba937/captures/windows/icloud-de-dark-2-compact.png) |
+| Hilfe | [Deutsch hell](../../build/qa-v114-online-tab-label/native-comparison-33d18ba937/captures/windows/help-de-light-1.png) · [Englisch dunkel](../../build/qa-v114-online-tab-label/native-comparison-33d18ba937/captures/windows/help-en-dark-1.5.png) |
+
+Bei 150 Prozent Prozessskalierung sind die beiden aktiven Dateibereiche farblich unterscheidbar. Im kleinen Fenster sind Werkzeug- und Ortsleisten horizontal scrollbar. Die Übertragungskarte zeigt den gespeicherten Pausenstatus und die gemeinsame Auftragsgrenze. Windows verwendet Laufwerksbuchstaben und einen eigenständigen iCloud-Dialog. Die Aufnahmen bleiben lokal, da Baum und Ortsleiste reale Laufwerksbezeichnungen anzeigen. Windows hat seine Systemskalierung für diese Serie beibehalten.
