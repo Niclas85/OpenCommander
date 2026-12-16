@@ -1,0 +1,156 @@
+{
+  "case": "NAV-03",
+  "status": "passed",
+  "scope": "Native Windows application with a compact window and two distinct local NTFS parents. Qt process scaling was changed for the test only.",
+  "before": {
+    "build": "v136 c6c7af34",
+    "result": "After Up, the selected folder began 3 pixels before the vertical edge of the visible table.",
+    "screenshot": {
+      "path": "build/qa-v136-webdav-streams/7df9e7e291/parent-navigation-observation.png",
+      "sha256": "b49941a432cffd55e7a838103170fafa09be41e1a14ae2a19cc5fadab4b59646"
+    }
+  },
+  "intermediate_native_retests": {
+    "v137": "Clipping persisted after deferring selection reveal.",
+    "v138": "Clipping persisted with PositionAtTop before a later viewport resize."
+  },
+  "native_retest": [
+    {
+      "case": "NAV-03",
+      "build": "Windows v139 x64",
+      "product_commit": "71c8e46f",
+      "exe_sha256": "f97d8095feab4c32a394e216564a9e900d24697fbc13fc7809a25ae9ec2204e0",
+      "scale": 1.0,
+      "language": "en",
+      "window_size": [
+        790,
+        535
+      ],
+      "checks": [
+        {
+          "method": "Up button",
+          "sibling_dirs": 46,
+          "child_selected": true,
+          "visible_row_top": 393.0,
+          "visible_row_bottom": 445.0,
+          "table_top": 347.0,
+          "table_bottom": 445.0
+        },
+        {
+          "method": "Alt+Up",
+          "sibling_dirs": 46,
+          "child_selected": true,
+          "visible_row_top": 393.0,
+          "visible_row_bottom": 445.0,
+          "table_top": 347.0,
+          "table_bottom": 445.0
+        }
+      ],
+      "up_button_screenshot": {
+        "name": "parent-navigation-button.png",
+        "sha256": "0191d65a7a8100a36aaaa1062305e83f841ad49cbadfecaf179fac070b3149ff",
+        "width": 790,
+        "height": 535,
+        "path": "build/qa-v139-parent-viewport/c49f3cf453/parent-navigation-button.png"
+      },
+      "files_unchanged": 94,
+      "screenshot": {
+        "name": "parent-navigation.png",
+        "sha256": "5d0d2a9a0513fb6ad3a4f0db3815005c2a46588c46e462c30633d9e30b453227",
+        "width": 790,
+        "height": 535,
+        "path": "build/qa-v139-parent-viewport/c49f3cf453/parent-navigation.png"
+      },
+      "status": "passed",
+      "test_app_closed": true
+    },
+    {
+      "case": "NAV-03",
+      "build": "Windows v139 x64",
+      "product_commit": "71c8e46f",
+      "exe_sha256": "f97d8095feab4c32a394e216564a9e900d24697fbc13fc7809a25ae9ec2204e0",
+      "scale": 1.5,
+      "language": "de",
+      "window_size": [
+        1185,
+        802
+      ],
+      "checks": [
+        {
+          "method": "Up button",
+          "sibling_dirs": 46,
+          "child_selected": true,
+          "visible_row_top": 601.0,
+          "visible_row_bottom": 679.0,
+          "table_top": 531.0,
+          "table_bottom": 679.0
+        },
+        {
+          "method": "Alt+Up",
+          "sibling_dirs": 46,
+          "child_selected": true,
+          "visible_row_top": 601.0,
+          "visible_row_bottom": 679.0,
+          "table_top": 531.0,
+          "table_bottom": 679.0
+        }
+      ],
+      "up_button_screenshot": {
+        "name": "parent-navigation-button.png",
+        "sha256": "f086ffa9fb12f4340f725e4476d2d109629b6cf262a90d7eb87d953c230c25fc",
+        "width": 1185,
+        "height": 802,
+        "path": "build/qa-v139-parent-viewport/22337b093a/parent-navigation-button.png"
+      },
+      "files_unchanged": 94,
+      "screenshot": {
+        "name": "parent-navigation.png",
+        "sha256": "e02bbc3c48f92f2161e3d96070720f280b6f7e65afa26930a2e0f49e35ed5dba",
+        "width": 1185,
+        "height": 802,
+        "path": "build/qa-v139-parent-viewport/22337b093a/parent-navigation.png"
+      },
+      "status": "passed",
+      "test_app_closed": true
+    }
+  ],
+  "windows_regression_before": {
+    "path": "build/qa-v136-webdav-streams/parent-navigation-before.xml",
+    "sha256": "7c758bdecafa83c12fac5b410b0956b402fc6b22a93e9bf51cc2d14d40df0684",
+    "tests": 2,
+    "failures": 1,
+    "skipped": 0,
+    "errors": 0
+  },
+  "windows_regression_after": {
+    "path": "build/qa-v138-parent-row-position/parent-navigation-solved.xml",
+    "sha256": "08a88d97f4fe784d266a2b85e2ee54133d9096be9724d483461d4bf12ca99fc5",
+    "tests": 7,
+    "failures": 0,
+    "skipped": 0,
+    "errors": 0
+  },
+  "linux_regression": {
+    "path": "build/qa-v139-parent-viewport/linux-connections.xml",
+    "sha256": "a649ef2ea95ec972b1b72680ddef7c88261dfce617d3085103dd701ec8351c05",
+    "tests": 10,
+    "failures": 0,
+    "skipped": 1,
+    "errors": 0
+  },
+  "archive": {
+    "zip_sha256": "ea4df32c49107a08f3f0f837d8dfdc1bef25e97684e1c3a6b9bfb7067e935311",
+    "zip_bytes": 130215173,
+    "zip_members_verified": 752
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "17114f8cde8bc760badb18eb9f1b71c2f7d64ec329a77a957e48cfb10d00254c"
+  }
+}
