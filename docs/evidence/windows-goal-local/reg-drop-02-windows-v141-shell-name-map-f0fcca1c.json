@@ -1,0 +1,164 @@
+{
+  "build": "Windows v141 x64",
+  "commit": "f0fcca1c",
+  "exe_sha256": "8d415fa12417b4f4da23a0b4780e37132a8677fad2d8f49c7ea478d3638cad18",
+  "test_desktop": "private native Windows Qt",
+  "packaged_bytecode": [
+    "opencommander.file_drag",
+    "opencommander.i18n",
+    "opencommander.ui"
+  ],
+  "transport": "Packaged OpenCommander QMimeData captured at QDrag.exec and transferred through the native Windows Shell directory IDropTarget. No mouse gesture or system clipboard was used.",
+  "windows_closed": true,
+  "source_archive_sha256": "bef771aa0b9564e7e0fb3fdf7a5311f19e7d76aaa4b9ecde4418947a6772dfd2",
+  "cases": [
+    {
+      "variant": "file",
+      "selected": [
+        "  Datei-日本語.txt"
+      ],
+      "name_map": [
+        "  Datei-日本語.txt"
+      ],
+      "shell_log": [
+        "CF_HDROP requested",
+        "DragEnter: 0x00000000 effect=1",
+        "CF_HDROP requested",
+        "CF_HDROP requested",
+        "CF_HDROP requested",
+        "CF_HDROP requested",
+        "CF_HDROP requested",
+        "FileNameMapW requested",
+        "Drop: 0x00000000 effect=1"
+      ],
+      "empty_folder_preserved": true,
+      "result": {
+        "  Datei-日本語.txt": "75a88f457a4c07c202ecb2f4570663d9a4b28011ad7962a73c2fe1c8a1fdffbe"
+      }
+    },
+    {
+      "variant": "folder",
+      "selected": [
+        "  Ordner.mit.Punkt"
+      ],
+      "name_map": [
+        "  Ordner.mit.Punkt"
+      ],
+      "shell_log": [
+        "CF_HDROP requested",
+        "DragEnter: 0x00000000 effect=1",
+        "CF_HDROP requested",
+        "CF_HDROP requested",
+        "CF_HDROP requested",
+        "CF_HDROP requested",
+        "CF_HDROP requested",
+        "FileNameMapW requested",
+        "Drop: 0x00000000 effect=1"
+      ],
+      "empty_folder_preserved": true,
+      "result": {
+        "  Ordner.mit.Punkt/Ordinary.txt": "76b892f7b6f3f609d2f97f09fb457a06c387ca44423167dd66c57b328cffa278"
+      }
+    },
+    {
+      "variant": "multi",
+      "selected": [
+        "  Datei-日本語.txt",
+        "  Ordner.mit.Punkt",
+        "Ordinary Selection.txt"
+      ],
+      "name_map": [
+        "  Ordner.mit.Punkt",
+        "  Datei-日本語.txt",
+        "Ordinary Selection.txt"
+      ],
+      "shell_log": [
+        "CF_HDROP requested",
+        "DragEnter: 0x00000000 effect=1",
+        "CF_HDROP requested",
+        "CF_HDROP requested",
+        "CF_HDROP requested",
+        "CF_HDROP requested",
+        "CF_HDROP requested",
+        "FileNameMapW requested",
+        "Drop: 0x00000000 effect=1"
+      ],
+      "empty_folder_preserved": true,
+      "result": {
+        "  Datei-日本語.txt": "75a88f457a4c07c202ecb2f4570663d9a4b28011ad7962a73c2fe1c8a1fdffbe",
+        "Ordinary Selection.txt": "805e932dfecba787c46befbf08439767e9d4f5c14243f841f3b8dbbf968b633e",
+        "  Ordner.mit.Punkt/Ordinary.txt": "76b892f7b6f3f609d2f97f09fb457a06c387ca44423167dd66c57b328cffa278"
+      }
+    },
+    {
+      "variant": "nested",
+      "selected": [
+        "QA nested only"
+      ],
+      "name_map": [],
+      "shell_log": [
+        "CF_HDROP requested",
+        "DragEnter: 0x00000000 effect=1",
+        "CF_HDROP requested",
+        "CF_HDROP requested",
+        "CF_HDROP requested",
+        "CF_HDROP requested",
+        "CF_HDROP requested",
+        "Drop: 0x00000000 effect=1"
+      ],
+      "empty_folder_preserved": true,
+      "result": {
+        "QA nested only/Entry.txt": "2e82152ff04c10e738b7241e8e3981aeedf268a6d362ddc4e192bfcf086dd045"
+      }
+    }
+  ],
+  "package": {
+    "zip_sha256": "49e7cd23b08cae1915e09a4485f36c80949291b47f36dd2ffe1276b7bd4b5b90",
+    "zip_bytes": 130216471,
+    "zip_members_verified": 752,
+    "path": "build/qa-v141-archive-name-map/package-reviewed/artifacts/OpenCommander-windows-x64.zip"
+  },
+  "native_executable_zip_view": {
+    "status": "passed",
+    "product_commit": "f0fcca1c",
+    "build": "Windows v141 x64",
+    "exe_sha256": "8d415fa12417b4f4da23a0b4780e37132a8677fad2d8f49c7ea478d3638cad18",
+    "source_archive_sha256": "d72ab9bd2a85d24023085a9b6d0e09cab7f3348b9eb4722565843a3b0c24d34f",
+    "archive_names": [
+      "  Datei-日本語.txt",
+      "  Ordner.mit.Punkt"
+    ],
+    "screenshot": {
+      "name": "zip-preserved-original-names.png",
+      "sha256": "d17c3f5ac3d147871ca409b17219ff7c710c03385bdc05e501df117524735bc2",
+      "width": 1270,
+      "height": 880,
+      "path": "build/qa-v141-archive-name-map/c8e49712e4/zip-preserved-original-names.png"
+    },
+    "app_closed": true
+  },
+  "nested_virtual_file_control": {
+    "scope": "Independent Win32 IDataObject with FileGroupDescriptorW and per-file FileContents streams. The v141 app does not emit this contract.",
+    "log": "build/qa-v140-parent-selection/virtual-file-shell-probe/run-0f7897c12d/virtual-tree.log",
+    "log_sha256": "2aeef11b38f3693e86fb138fc75c34deed2e6cedc70a5c45409e477ebc223b17",
+    "files": {
+      "  Datei-日本語.txt": "32961e8c32001a2b2ead188c9012c41ff51b8b20f9986fbaa151a8fa90cafa60",
+      "  Ordner.mit.Punkt/  Nest.txt": "32961e8c32001a2b2ead188c9012c41ff51b8b20f9986fbaa151a8fa90cafa60",
+      "  Ordner.mit.Punkt/Dot.Sub/  Tief.txt": "32961e8c32001a2b2ead188c9012c41ff51b8b20f9986fbaa151a8fa90cafa60"
+    },
+    "empty_folder_preserved": true
+  },
+  "source_suite": {
+    "Windows": {
+      "passed": 60,
+      "junit": "build/qa-v140-parent-selection/archive-map-source-test/archive-map-source.xml",
+      "sha256": "660aa5e40ea085224c500c9180273a96d2f10b4c1d9ca20cccf1c955a3f3092a"
+    },
+    "Linux WSL": {
+      "passed": 7
+    }
+  },
+  "case": "REG-DROP-02",
+  "status": "partial",
+  "remaining": "Native v141 mouse gesture into a separate Explorer window and preservation of leading spaces on descendants during archive-folder export."
+}
