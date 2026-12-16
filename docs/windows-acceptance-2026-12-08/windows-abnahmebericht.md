@@ -2,7 +2,7 @@
 
 ## Aktuell geprüftes Windows-Paket
 
-**Windows v113 x64 / 0.3.25rc13, Produktcommit `c7683ec5`**. Paket-Selbsttest und SHA-256-Abgleich aller 752 Dateien bestanden. Elf gezielte Windows-Tests bestanden im Quelllauf und mit den Modulen der entpackten EXE. Die zusätzliche Gegenprobe mit 200 Prozent Qt-Skalierung bestand. Der vollständige automatisierte Lauf auf v112 verzeichnete 1’394 bestandene, sieben übersprungene und einen fehlgeschlagenen Fall. Der zugehörige Nachtest zur Adresszeile bestand in v113. [Paket- und Nachtestprotokoll](../evidence/windows-goal-local/windows-v113-narrow-pane-destination-c7683ec5.json) · [v112-Gesamtlauf](../evidence/windows-goal-local/windows-v112-full-regression-b3180637.json) · [Windows-ZIP](../../build/qa-v113-path-destination/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [ZIP-SHA-256](../../build/qa-v113-path-destination/package-reviewed/artifacts/SHA256SUMS)
+**Windows v113 x64 / 0.3.25rc13, Produktcommit `c7683ec5`**. Paket-Selbsttest und SHA-256-Abgleich aller 752 Dateien bestanden. Der vollständige automatisierte Windows-Nachtest ergab **1’395 bestanden, 7 übersprungen, 0 fehlgeschlagen**. Er schliesst 17 ursprünglich übersprungene Fälle ein, die mit den Modulen der entpackten EXE bestanden. Der auf v112 fehlgeschlagene Adresszeilentest bestand auf v113. Die zusätzliche Gegenprobe mit 200 Prozent Qt-Skalierung bestand ebenfalls. [Paket- und Nachtestprotokoll](../evidence/windows-goal-local/windows-v113-narrow-pane-destination-c7683ec5.json) · [v113-Gesamtlauf](../evidence/windows-goal-local/windows-v113-full-regression-c7683ec5.json) · [Windows-ZIP](../../build/qa-v113-path-destination/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [ZIP-SHA-256](../../build/qa-v113-path-destination/package-reviewed/artifacts/SHA256SUMS)
 
 ## Praktischer Abnahmestand
 
@@ -2645,6 +2645,10 @@ Die entpackten Windows-v113-Module bestanden beide Varianten mit echten Dropbox-
 ### Windows v113 · PLACE-06 mit WD Elements vorbereitet
 
 Das isolierte Testfenster der entpackten EXE aus `c7683ec5` zeigte «Elements (D:)», «QA Place A» und «QA Place B» in der gespeicherten Reihenfolge. Windows meldete dieselbe Volume-ID während des gesamten 450-Sekunden-Beobachtungsfensters. Der Ablauf erreichte die Ziehgeste daher nicht. Das Prüffenster schloss regulär und D: blieb verfügbar. Es gab keinen Auswurf durch die App oder den Prüfhelfer und keine Schreibzugriffe auf D:. PLACE-06 bleibt teilbelegt. [Prüfprotokoll](../evidence/windows-goal-local/place-06-v113-elements-drag-wait-c7683ec5.json)
+
+### Windows v113 · Vollständiger automatisierter Kontrolllauf
+
+Zwei aufeinanderfolgende Läufe aus dem Git-Archiv `c7683ec5` deckten alle 1’402 verschiedenen Testfälle ab. Dabei bestanden 1’378, 24 wurden übersprungen und keiner schlug fehl. Der zweite Lauf bestand den früher auffälligen Audio-Vorschautest. Die native Gegenprobe mit fünf gegen die entpackte EXE geprüften Qt-Modulen bestand alle 36 ausgewählten Tests. Davon deckten 17 einen zuvor übersprungenen Quelltest ab. Fünf der verbleibenden Fälle benötigen Windows-Symlinkrechte. Zwei verwenden Linux-spezifische Schnittstellen. Die praktische Windows-Matrix bleibt bei 131 bestanden und 27 teilbelegt. [JUnit-Prüfsummen, Fallzuordnung und Paketbeleg](../evidence/windows-goal-local/windows-v113-full-regression-c7683ec5.json)
 
 ### DEVICE-06 · Erneute lesende Prüfung von SanDisk E:
 
