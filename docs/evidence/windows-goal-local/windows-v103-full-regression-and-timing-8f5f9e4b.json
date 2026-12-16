@@ -1,0 +1,291 @@
+{
+  "product_commit": "8f5f9e4b",
+  "build": "Windows v103 x64 / 0.3.25rc13",
+  "setup": {
+    "pid": 87068,
+    "started": "2026-12-16T03:59:14.9134840+01:00",
+    "product_commit": "8f5f9e4b",
+    "source_sha256": "bfe5777bc0fab43a434b33fa83dce9e1b091c81a2541055c59475ad8c025a371",
+    "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+    "ffmpeg_sha256": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3",
+    "previous_rclone_sha256": "3ac0dba3a883555f0c0daabc8a87c8f78e531f339780335e07beadf77734b5bc",
+    "command": "-u -m pytest -q -ra -p no:cacheprovider -p v101_live_reports windows/tests --junitxml=../windows-full.xml"
+  },
+  "package": {
+    "zip_sha256": "c11e4ba4ce9cd15d85901dc4f2c0dad655fa9e488cbd463658598b6ba47990a6",
+    "zip_bytes": 130177704,
+    "zip_members_verified": 752
+  },
+  "offscreen_full": {
+    "path": "build/qa-v103-cloud-trash-note/windows-full-20261216-035912/windows-full.xml",
+    "sha256": "174e013c0d154b5c43686ab48d9ffca3fd176fe1797b65173a59b73bd4d1d876",
+    "elapsed_seconds": 1061.976,
+    "declared": {
+      "tests": 1381,
+      "failures": 1,
+      "errors": 2,
+      "skipped": 24
+    },
+    "unique": {
+      "passed": 1354,
+      "error": 2,
+      "failure": 1,
+      "skipped": 24
+    }
+  },
+  "native_followup": {
+    "path": "build/qa-v103-cloud-trash-note/windows-frozen-native-frames.xml",
+    "sha256": "878124bd8dda3e61b830febe07a59908c43b1cb06802ebc52dd3250430164fa5",
+    "elapsed_seconds": 59.516,
+    "declared": {
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "unique": {
+      "passed": 17,
+      "error": 0,
+      "failure": 0,
+      "skipped": 0
+    }
+  },
+  "failed_full_cases": {
+    "windows.tests.test_shared_ui::test_interrupted_onedrive_job_waits_for_resume_and_shows_confirmed_files[1-0]": [
+      {
+        "status": "error",
+        "message": "failed on teardown with \"AssertionError: Timed out waiting for desktop event\""
+      }
+    ],
+    "windows.tests.test_shared_ui::test_parallel_transfers_have_independent_controls_and_responsive_gui": [
+      {
+        "status": "failure",
+        "message": "AssertionError: GUI heartbeat gap 0.625s; overlapping steps: [('wait for GUI heartbeats', 1.452999999979511)]\nassert 0.625 < 0.5"
+      }
+    ],
+    "windows.tests.test_shared_ui::test_saved_winerror_19_is_visible_on_compact_card[de-Laufwerk schreibgesch\\xfctzt]": [
+      {
+        "status": "error",
+        "message": "failed on teardown with \"AssertionError: Timed out waiting for desktop event\""
+      }
+    ]
+  },
+  "verified_initial_combined": {
+    "passed": 1371,
+    "skipped": 7,
+    "error": 2,
+    "failure": 1
+  },
+  "unique_cases": 1381,
+  "native_rerun_ids": [
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[2-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[2-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_native_title_bars_follow_theme",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-2]"
+  ],
+  "remaining_skip_ids": {
+    "windows.tests.test_shared_online::test_gvfs_provider_detection_limits_rename_to_same_share": [
+      {
+        "status": "skipped",
+        "message": "Linux GVFS mountinfo fixture"
+      }
+    ],
+    "windows.tests.test_shared_operations::test_symlinks_are_preserved_not_traversed": [
+      {
+        "status": "skipped",
+        "message": "Windows Developer Mode or symlink privilege required"
+      }
+    ],
+    "windows.tests.test_shared_operations::test_dangling_symlink_is_a_conflict": [
+      {
+        "status": "skipped",
+        "message": "Windows Developer Mode or symlink privilege required"
+      }
+    ],
+    "windows.tests.test_shared_operations::test_transfer_reports_nested_file_and_byte_totals": [
+      {
+        "status": "skipped",
+        "message": "Windows Developer Mode or symlink privilege required"
+      }
+    ],
+    "windows.tests.test_shared_resume::test_completed_files_in_folder_are_verified_not_recopied": [
+      {
+        "status": "skipped",
+        "message": "Windows Developer Mode or symlink privilege required"
+      }
+    ],
+    "windows.tests.test_shared_resume::test_legacy_unknown_original_or_symlink_requires_inspection[symlink]": [
+      {
+        "status": "skipped",
+        "message": "Windows Developer Mode or symlink privilege required"
+      }
+    ],
+    "windows.tests.test_shared_server_connections::test_keyring_payload_not_in_command": [
+      {
+        "status": "skipped",
+        "message": "Linux Secret Service subprocess; Windows uses Credential Manager"
+      }
+    ]
+  },
+  "no_product_or_threshold_changes_during_followup": true,
+  "targeted_followups": {
+    "v103-1": {
+      "path": "build/qa-v103-cloud-trash-note/windows-full-20261216-035912/timing-follow-up/v103-1/result.xml",
+      "sha256": "a3b3afb304bf542033a4115112fe856833ad378c8151c9e1d6614ca87dfde08e",
+      "elapsed_seconds": 5.907,
+      "declared": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "unique": {
+        "passed": 3,
+        "error": 0,
+        "failure": 0,
+        "skipped": 0
+      },
+      "exit_code": 0,
+      "case_statuses": {
+        "windows.tests.test_shared_ui::test_interrupted_onedrive_job_waits_for_resume_and_shows_confirmed_files[2-1]": "passed",
+        "windows.tests.test_shared_ui::test_interrupted_onedrive_job_waits_for_resume_and_shows_confirmed_files[1-0]": "passed",
+        "windows.tests.test_shared_ui::test_parallel_transfers_have_independent_controls_and_responsive_gui": "passed"
+      }
+    },
+    "v102-control": {
+      "path": "build/qa-v103-cloud-trash-note/windows-full-20261216-035912/timing-follow-up/v102-control/result.xml",
+      "sha256": "82dc01492f7c865f178bed685671bf0cadc50c4083b9a89f5f638e31dde9675c",
+      "elapsed_seconds": 6.115,
+      "declared": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "unique": {
+        "passed": 3,
+        "error": 0,
+        "failure": 0,
+        "skipped": 0
+      },
+      "exit_code": 0,
+      "case_statuses": {
+        "windows.tests.test_shared_ui::test_interrupted_onedrive_job_waits_for_resume_and_shows_confirmed_files[2-1]": "passed",
+        "windows.tests.test_shared_ui::test_interrupted_onedrive_job_waits_for_resume_and_shows_confirmed_files[1-0]": "passed",
+        "windows.tests.test_shared_ui::test_parallel_transfers_have_independent_controls_and_responsive_gui": "passed"
+      }
+    },
+    "v103-2": {
+      "path": "build/qa-v103-cloud-trash-note/windows-full-20261216-035912/timing-follow-up/v103-2/result.xml",
+      "sha256": "f1acd282b91cca0d5194a06a29a5f22c39ac26d35e8a411e57455f848fd101d1",
+      "elapsed_seconds": 9.596,
+      "declared": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "unique": {
+        "passed": 3,
+        "error": 0,
+        "failure": 0,
+        "skipped": 0
+      },
+      "exit_code": 0,
+      "case_statuses": {
+        "windows.tests.test_shared_ui::test_interrupted_onedrive_job_waits_for_resume_and_shows_confirmed_files[2-1]": "passed",
+        "windows.tests.test_shared_ui::test_interrupted_onedrive_job_waits_for_resume_and_shows_confirmed_files[1-0]": "passed",
+        "windows.tests.test_shared_ui::test_parallel_transfers_have_independent_controls_and_responsive_gui": "passed"
+      }
+    },
+    "v103-3": {
+      "path": "build/qa-v103-cloud-trash-note/windows-full-20261216-035912/timing-follow-up/v103-3/result.xml",
+      "sha256": "d2f7fee59c3d32822fed0461baea048bdc00b743f714e37348e888ba31e963a4",
+      "elapsed_seconds": 5.577,
+      "declared": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "unique": {
+        "passed": 3,
+        "error": 0,
+        "failure": 0,
+        "skipped": 0
+      },
+      "exit_code": 0,
+      "case_statuses": {
+        "windows.tests.test_shared_ui::test_interrupted_onedrive_job_waits_for_resume_and_shows_confirmed_files[2-1]": "passed",
+        "windows.tests.test_shared_ui::test_interrupted_onedrive_job_waits_for_resume_and_shows_confirmed_files[1-0]": "passed",
+        "windows.tests.test_shared_ui::test_parallel_transfers_have_independent_controls_and_responsive_gui": "passed"
+      }
+    },
+    "v103-close-1": {
+      "path": "build/qa-v103-cloud-trash-note/windows-full-20261216-035912/timing-follow-up/v103-close-1/result.xml",
+      "sha256": "e9bbee65a6c82d4ed4d3532af46c2fe5bc14ddfc9d9c1beed04602021daf55a9",
+      "elapsed_seconds": 7.409,
+      "declared": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "unique": {
+        "passed": 4,
+        "error": 0,
+        "failure": 0,
+        "skipped": 0
+      },
+      "exit_code": 0,
+      "case_statuses": {
+        "windows.tests.test_shared_ui::test_interrupted_onedrive_job_waits_for_resume_and_shows_confirmed_files[2-1]": "passed",
+        "windows.tests.test_shared_ui::test_interrupted_onedrive_job_waits_for_resume_and_shows_confirmed_files[1-0]": "passed",
+        "windows.tests.test_shared_ui::test_saved_winerror_19_is_visible_on_compact_card[de-Laufwerk schreibgesch\\xfctzt]": "passed",
+        "windows.tests.test_shared_ui::test_saved_winerror_19_is_visible_on_compact_card[en-Drive is write-protected]": "passed"
+      }
+    },
+    "v103-close-2": {
+      "path": "build/qa-v103-cloud-trash-note/windows-full-20261216-035912/timing-follow-up/v103-close-2/result.xml",
+      "sha256": "063402dba8b76c8e9b18355326e2ebe5248b6e5d42ce76bfda279b0f3ae81ec7",
+      "elapsed_seconds": 5.458,
+      "declared": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "unique": {
+        "passed": 4,
+        "error": 0,
+        "failure": 0,
+        "skipped": 0
+      },
+      "exit_code": 0,
+      "case_statuses": {
+        "windows.tests.test_shared_ui::test_interrupted_onedrive_job_waits_for_resume_and_shows_confirmed_files[2-1]": "passed",
+        "windows.tests.test_shared_ui::test_interrupted_onedrive_job_waits_for_resume_and_shows_confirmed_files[1-0]": "passed",
+        "windows.tests.test_shared_ui::test_saved_winerror_19_is_visible_on_compact_card[de-Laufwerk schreibgesch\\xfctzt]": "passed",
+        "windows.tests.test_shared_ui::test_saved_winerror_19_is_visible_on_compact_card[en-Drive is write-protected]": "passed"
+      }
+    }
+  },
+  "initial_failures_passed_in_all_targeted_repetitions": {
+    "windows.tests.test_shared_ui::test_interrupted_onedrive_job_waits_for_resume_and_shows_confirmed_files[1-0]": true,
+    "windows.tests.test_shared_ui::test_parallel_transfers_have_independent_controls_and_responsive_gui": true,
+    "windows.tests.test_shared_ui::test_saved_winerror_19_is_visible_on_compact_card[de-Laufwerk schreibgesch\\xfctzt]": true
+  }
+}
