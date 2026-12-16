@@ -46,6 +46,12 @@ def changed_cloud_folder(previous, current):
     return bool(previous and previous[0] == current[0] and previous[1] != current[1])
 
 
+def valid_local_drag_target(entries, directory):
+    return (not all(entry.path.parent == directory for entry in entries)
+            and not any(entry.directory and (directory == entry.path or entry.path in directory.parents)
+                        for entry in entries))
+
+
 class NativeDropHover(QObject):
     """Draw the native drop destination without changing the tree selection."""
     def __init__(self, view, *, tree=False):
@@ -93,7 +99,7 @@ class NativeDropHover(QObject):
         previous = self.destination
         self.clear()
         offer = self.offer(event)
-        target = self.view.drop_target(event.position().toPoint())
+        target = self.target_at(event.position().toPoint())
         if offer is None or target is None:
             event.ignore()
             return
@@ -115,11 +121,20 @@ class NativeDropHover(QObject):
         self.clear()
         event.accept()
 
+    def target_at(self, point):
+        target = self.view.drop_target(point)
+        native = getattr(self.view.pane.main, 'native_file_drag', None)
+        if (target and native and native.get('source_stamps') and native['source_entries']
+                and len(native['source_stamps']) == len(native['source_entries'])
+                and not valid_local_drag_target(native['source_entries'], target[0])):
+            return None
+        return target
+
     def update(self, point):
         self.point = point
         if not self.scroll.isActive():
             self.scroll.start()
-        target = self.view.drop_target(point)
+        target = self.target_at(point)
         if target is None:
             self.destination = None
         elif self.destination is None or self.destination[0] != target[0]:
@@ -230,6 +245,13 @@ class FileDrag(QObject):
         self.scroll_timer.start()
         self.update_position(self.position)
 
+    def start_wayland_local(self):
+        if (QApplication.platformName().startswith('wayland') and len(self.source_stamps) == len(self.paths)
+                and not (self.archive or self.drive_exports or self.cloud_sources)):
+            # Start the compositor drag while Qt still holds the initiating
+            # pointer serial. A later keyboard modifier must not replace it.
+            self.export_native()
+
     def target_at(self, position):
         if self.main.closing or (self.main.busy and not self.main.operation_running):
             return None
@@ -246,10 +268,7 @@ class FileDrag(QObject):
                 directory, rect, folder = target
                 # No remote stat/resolve on pointer movement. Entries/model are
                 # already loaded; reject self/descendant/no-op targets lexically.
-                if not self.archive and all(path.parent == directory for path in self.paths):
-                    return None
-                if any(entry.directory and (directory == entry.path or entry.path in directory.parents)
-                       for entry in self.entries):
+                if not self.archive and not valid_local_drag_target(self.entries, directory):
                     return None
                 return pane, view, index, directory, rect, folder
         return None

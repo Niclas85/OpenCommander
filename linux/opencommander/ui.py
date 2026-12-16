@@ -348,6 +348,7 @@ class FileTable(QTableView):
         from .file_drag import FileDrag
         try:
             self.file_drag = FileDrag(self, entries, icon)
+            self.file_drag.start_wayland_local()
         except SafetyError as error:
             self.pane.main.status.setText(str(error))
 
