@@ -205,6 +205,7 @@ def copy_file(engine, source, target):
             target_algorithm = cloud_readback.TARGET_ALGORITHMS.get(scope['kind']) if scope is not None else None
             digests = copy_digests(algorithm, target_algorithm)
             offset = 0
+            write_started = time.time()
             with os.fdopen(open_regular(source, os.O_RDONLY), 'rb') as inp:
                 fd = previous_fd = None
                 if exists(target):
@@ -287,7 +288,14 @@ def copy_file(engine, source, target):
                 engine.bytes_done += offset
                 engine.transfer_metrics['bytes_resumed'] += offset
                 if fd is not None:
-                    write_rest(engine, inp, fd, name, target, digests.values())
+                    try:
+                        write_rest(engine, inp, fd, name, target, digests.values())
+                    except OSError as error:
+                        if error.errno == errno.EIO:
+                            from .webdav_transfer_status import confirms_quota
+                            if confirms_quota(engine.state_dir, target, write_started):
+                                raise OSError(errno.EDQUOT, os.strerror(errno.EDQUOT), name) from None
+                        raise
             # GVFS can reject a pathname query while the SMB read handle is open.
             if signature(source.lstat()) != current or target.lstat().st_size != info.st_size:
                 engine.check_cancel()

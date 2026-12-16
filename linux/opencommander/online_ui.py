@@ -382,9 +382,14 @@ def _mount_profile(main, profile, cancel):
         from . import linux_ftps_mounts
         device = linux_ftps_mounts.new_device(profile['id'])
         mount_flags = ('--devname', device)
-    elif sys.platform == 'linux' and webdav and profile.get('auth_mode') == 'password':
-        device = server.webdav_device(profile['id'], section, profile.get('tls_ca_sha256'))
-        mount_flags = ('--devname', device)
+    elif sys.platform == 'linux' and webdav:
+        from .webdav_transfer_status import private_socket
+        if profile.get('auth_mode') == 'password':
+            device = server.webdav_device(profile['id'], section, profile.get('tls_ca_sha256'))
+            mount_flags = ('--devname', device)
+        endpoint = private_socket(main.state_dir, profile['id'], create=True)
+        if endpoint is not None and not os.path.lexists(endpoint):
+            mount_flags += ('--rc', '--rc-addr', 'unix://' + str(endpoint))
     # Cache-off keeps upload completion tied to close(), avoiding false success from
     # queued write-back. Provider operations still have their own atomicity limits.
     env = server.credential_environment(main, profile)
