@@ -457,3 +457,8 @@ Betroffener Fall **CLOUD-05**. v106 aus a4792ff9 versucht bei einer direkten Win
 ### WIN-20261216-10 · Vorübergehende Dateisperre unterbricht das Speichern einer OneDrive-Sitzung
 
 Betroffener Fall **CLOUD-05**. Eine Rotation beim Anbieter konnte erfolgreich sein, obwohl Windows das Ersetzen der lokalen Konfiguration vorübergehend verweigerte. v107 aus d893b082 speichert denselben bereits empfangenen Schlüssel nach Freigabe der Konfiguration. Kontobindung und Neustart bestanden in der entpackten Windows-EXE. [Prüfprotokoll](../evidence/windows-goal-local/windows-v107-onedrive-sharing-lock-d893b082.json)
+
+
+### WIN-20261216-11 · Zu viel Abstand vor den Anmeldeaktionen im iCloud-Dialog
+
+Betroffene Fälle **AUTH-05 und PROP-05**. In v107 lag der Freiraum zwischen Anleitung und Apple-ID-Aktion. v108 aus 57226216 belässt den Platz unter dem Aktionsbereich. Die Prüfung bei 580 und 760 logischen Pixeln schlug vorher fehl. Im entpackten Paket bestätigten die Aufnahmen die veränderte Position und der native Nachtest die Tastaturreihenfolge und den weiter scrollbaren Textbereich. [Bildmanifest und Testprotokoll](../evidence/windows-goal-local/windows-v108-icloud-layout-57226216.json)
