@@ -2,7 +2,7 @@
 
 ## Aktuell geprüftes Windows-Paket
 
-**Windows v116 x64 / 0.3.25rc13, Produktcommit `d23e0ce8`**. Der Paket-Selbsttest und der SHA-256-Abgleich aller 752 Dateien bestanden. Der sichtbare Nachtest im entpackten Paket bestätigte die sofortige Aktualisierung von Ortsleiste, Kopfzeile, Registerkarte und Ordnerbaum beim Umbenennen. Zwölf gezielte Tests mit dem UI-Modul der EXE bestanden. Der letzte vollständige Testlauf auf dem zugehörigen v114-Stand ergab **1’396 bestanden, 7 übersprungen, 0 fehlgeschlagen**. Der getrennte v116-Gesamtlauf steht aus. [v116-Pakettest](../evidence/windows-goal-local/windows-v116-online-location-rename-d23e0ce8.json) · [v114-Gesamtlauf](../evidence/windows-goal-local/windows-v114-full-regression-3b347ff1.json) · [Windows-ZIP](../../build/qa-v116-online-location-rename/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [ZIP-SHA-256](../../build/qa-v116-online-location-rename/package-reviewed/artifacts/SHA256SUMS)
+**Windows v116 x64 / 0.3.25rc13, Produktcommit `d23e0ce8`**. Der Paket-Selbsttest und der SHA-256-Abgleich aller 752 Dateien bestanden. Der vollständige automatisierte v116-Lauf ergab **1’396 bestanden, 7 übersprungen, 0 fehlgeschlagen**. Darin sind die 17 im Offscreen-Lauf übersprungenen Fensterfälle enthalten, die mit dem UI-Code der entpackten EXE bestanden. Der sichtbare Paketnachtest bestätigte die sofortige Aktualisierung von Ortsleiste, Kopfzeile, Registerkarte und Ordnerbaum beim Umbenennen. [v116-Gesamtlauf](../evidence/windows-goal-local/windows-v116-full-regression-d23e0ce8.json) · [v116-Pakettest](../evidence/windows-goal-local/windows-v116-online-location-rename-d23e0ce8.json) · [Windows-ZIP](../../build/qa-v116-online-location-rename/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [ZIP-SHA-256](../../build/qa-v116-online-location-rename/package-reviewed/artifacts/SHA256SUMS)
 
 ## Praktischer Abnahmestand
 
@@ -2683,6 +2683,10 @@ Die entpackte v114-EXE erstellte 20 Windows-Aufnahmen mit der synthetischen Verg
 ### Windows v116 · Einzelne ZIP-Datei in den echten Explorer gezogen
 
 Eine native Mausgeste übergab «  Datei-日本語.txt» aus der geöffneten ZIP-Ansicht an ein getrenntes Explorer-Fenster mit eigenem Testordner. Der Übergabeordner erhielt den vollständigen Dateinamen. Explorer kürzte beide führenden Leerzeichen. OpenCommander zeigte den Hinweis dazu. Die SHA-256-Werte der ZIP-Datei, der Übergabedatei und der Explorer-Kopie wurden getrennt geprüft. Bei der folgenden Ordnergeste zeigte das Quellfenster noch die vorherige Dateiauswahl. Es entstand weder ein zweiter Übergabeordner noch ein neuer Zielordner. Beide Fenster wurden regulär geschlossen. Die Einzeldatei ist belegt. Ordner und Mehrfachauswahl bleiben für REG-DROP-02 auf v116 offen. [Echter Explorer-Nachtest mit SHA-256](../evidence/windows-goal-local/reg-drop-02-v116-native-windows-explorer-first-zip-drop-d23e0ce8.json)
+
+### Windows v116 · Vollständiger automatisierter Kontrolllauf
+
+Die geordnete Sammlung aus dem Git-Archiv `d23e0ce8` enthielt 1’403 verschiedene Fälle. Über beide Quelltestläufe bestanden 1’379, 24 wurden übersprungen. Der anschliessende Windows-Lauf verwendete die Tests desselben Git-Archivs und fünf aus der entpackten EXE geladene UI-Module. Alle 37 nativen Prüfungen bestanden. Davon deckten 17 vorher übersprungene Fensterprüfungen ab. Von den sieben verbleibenden Fällen benötigen fünf Windows-Symlinkrechte und zwei Linux-spezifische Dienste. [JUnit-Prüfsummen und Fallzuordnung](../evidence/windows-goal-local/windows-v116-full-regression-d23e0ce8.json)
 
 ### DEVICE-06 · Erneute lesende Prüfung von SanDisk E:
 
