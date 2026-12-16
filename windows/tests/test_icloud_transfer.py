@@ -7,6 +7,38 @@ from opencommander import icloud_transfer
 from opencommander.operations import SafetyError
 
 
+@pytest.mark.parametrize('listing_id, revision, accepted', [
+    ('FOLDER::com.apple.CloudDocs::fixture#revision:Prüfung', None, True),
+    ('FOLDER::com.apple.CloudDocs::fixture#old', None, False),
+    ('FOLDER::com.apple.CloudDocs::other#revision:Prüfung', None, False),
+    ('FOLDER::com.apple.CloudDocs::fixture#', None, False),
+    ('FOLDER::com.apple.CloudDocs::fixture#revision:Prüfung', 'inconsistent', False),
+    ('FOLDER::com.apple.CloudDocs::fixture', 'revision:Prüfung', True),
+])
+def test_icloud_folder_listing_pins_its_id_and_embedded_revision(monkeypatch, tmp_path, listing_id,
+                                                                 revision, accepted):
+    from contextlib import nullcontext
+
+    source = tmp_path / 'Prüfung'
+    profile = {'id': 'oc_Test', 'kind': 'iclouddrive'}
+    root = dict(version=1, namespace='icloud:' + '0' * 64, components=[source.name],
+                directory=True, itemID='FOLDER::com.apple.CloudDocs::fixture',
+                parentID='FOLDER::com.apple.CloudDocs::root', etag='revision:Prüfung')
+    monkeypatch.setattr('opencommander.cloud_binding.require_profile_generation', lambda *args, **kwargs: None)
+    monkeypatch.setattr('opencommander.external_cloud.profile_at_path',
+                        lambda main, path, kinds: (profile, path.name))
+    monkeypatch.setattr(icloud_transfer, 'scoped_config', lambda main, remote: nullcontext(tmp_path / 'rclone.conf'))
+    monkeypatch.setattr(icloud_transfer, 'query', lambda *args, **kwargs: dict(version=1, root=root, entries=[]))
+    selection = [listing_id, True, 0, '', revision]
+    arguments = ('helper.exe', object(), source, profile, profile, source.name, selection, Event())
+
+    if accepted:
+        assert len(icloud_transfer._fingerprint(*arguments)) == 64
+    else:
+        with pytest.raises(SafetyError, match='iCloud source or connection changed'):
+            icloud_transfer._fingerprint(*arguments)
+
+
 def test_icloud_copy_pins_provider_proof_and_checks_it_at_publication(monkeypatch, tmp_path):
     source = tmp_path / 'fixture.bin'
     profile = {'id': 'oc_Test', 'kind': 'iclouddrive'}

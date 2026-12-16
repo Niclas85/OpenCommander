@@ -76,9 +76,17 @@ def _fingerprint(binary, main, source, profile, required, relative, selected, ca
             or not all(isinstance(root.get(key), str) and root[key] for key in ('itemID', 'parentID', 'etag'))
             or is_tree and not isinstance(proof.get('entries'), list)):
         raise SafetyError(_UNAVAILABLE)
-    if selected and (root['itemID'] != selected[0] or root['directory'] != selected[1]
-                     or len(selected) > 4 and selected[4] and root['etag'] != selected[4]):
-        raise SafetyError(_CHANGED)
+    if selected:
+        listed_id = selected[0]
+        listed_etag = selected[4] if len(selected) > 4 else None
+        if is_tree and isinstance(listed_id, str):
+            # rclone includes the revision in directory IDs and omits it from directory metadata.
+            listed_id, separator, folder_etag = listed_id.partition('#')
+            if separator and root['etag'] != folder_etag:
+                raise SafetyError(_CHANGED)
+        if (root['itemID'] != listed_id or root['directory'] != selected[1]
+                or listed_etag and root['etag'] != listed_etag):
+            raise SafetyError(_CHANGED)
     if profile_at_path(main, source, {'iclouddrive'}) != (profile, relative):
         raise SafetyError(_CHANGED)
     require_profile_generation(main, profile, required, for_transfer=True)
