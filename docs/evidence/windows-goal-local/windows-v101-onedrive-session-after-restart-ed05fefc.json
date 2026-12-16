@@ -1,0 +1,50 @@
+{
+  "cases": [
+    "708-ONEDRIVE-SESSION",
+    "CLOUD-05"
+  ],
+  "build": "Windows v101 x64",
+  "product_commit": "ed05fefc",
+  "archive_sha256": "53c49beb70f8cb12d21917ba7cd91f99f78d5b0e0ffba008db56bcd4dae3a7b7",
+  "exe_sha256": "b33c95b76f82a3706427c3c63975beb9f4d1056f01c1fdf5c63d39c007bada54",
+  "manifest_sha256": "92435d352c22ee79c903d7c3cfedbfd197f5dc2e4304beb6b650be64ec0fb3bf",
+  "scope": "Unmodified unpacked Windows EXE and bundled rclone on a private desktop. WinFsp mount and synthetic Graph/OAuth served only on loopback. No external account or saved user credential.",
+  "initial_listing": [
+    "QA saved session.txt"
+  ],
+  "error_response": 503,
+  "error_notice": [
+    "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying"
+  ],
+  "recovery_trigger": "automatic refresh",
+  "restarted_file_sha256": "524df931fcb267557d0373ec2ed34f83b38130c3bc307992585960ff7f160be8",
+  "renewed_session_restarted_file_sha256": "524df931fcb267557d0373ec2ed34f83b38130c3bc307992585960ff7f160be8",
+  "binding_preserved_across_rotation": true,
+  "renewal_requests": 1,
+  "renewal_requests_on_next_restart": 0,
+  "invalid_grant_refresh_attempts": 2,
+  "provider_file_requests_after_revocation": 0,
+  "repair_action": [
+    "Repair connection …"
+  ],
+  "local_control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+  "all_windows_closed": true,
+  "mount_removed": true,
+  "raw_proof": {
+    "path": "build/qa-v101-localized-help/1e5fe35c53/onedrive-session-proof.json",
+    "sha256": "e59f776380eec81cc19c1050e71cef90cbe7fc16271c329be4fb17219f75185f"
+  },
+  "open": "A dedicated OneDrive account and permission to revoke its actual Microsoft refresh credential are still required.",
+  "copy_undo_after_restart": {
+    "target_sha256": "524df931fcb267557d0373ec2ed34f83b38130c3bc307992585960ff7f160be8",
+    "copy_receipts_before_undo": 1,
+    "copy_receipts_after_undo": 0,
+    "source_hash_unchanged": true,
+    "local_control_unchanged": true,
+    "raw_proof": {
+      "path": "build/qa-v101-localized-help/2921d75946/onedrive-session-proof.json",
+      "sha256": "ed41469ea9a3364b6752bf113be8050f84d8317587cbf87ec7d2783f1a4b0ca8"
+    }
+  },
+  "transfer_test_note": "The initial automation targeted a generic Copy label. The application copy was then triggered by F5 in the selected file pane, and the actual transfer and Undo both completed."
+}

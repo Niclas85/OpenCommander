@@ -1,5 +1,9 @@
 # Windows-Abnahme · 8. Dezember 2026
 
+## Windows v101 · OneDrive-Sitzung nach App-Neustart
+
+Der kontrollierte Nachtest in der entpackten Windows-v101-EXE bestätigte die gespeicherte OneDrive-Sitzung nach Neustart. Ein HTTP 503 liess die Anmeldung bestehen. Nach einmaligem Tokenwechsel blieb das Konto gebunden und der nächste Start las die Datei ohne weitere Anmeldung. Die Datei stimmte nach beiden Neustarts per SHA-256. Ein simulierter Widerruf führte zur Reparaturmeldung ohne weitere Anbieter-Dateiabfrage. Nach der Token-Erneuerung kopierte die App die Datei auf NTFS. Rückgängig im nächsten Prozess entfernte ausschliesslich diese Kopie. Quelle und lokale Kontrolldatei blieben bytegleich. Der echte Microsoft-Widerruf benötigt weiterhin ein eigenes Testkonto. [Prüfprotokoll mit SHA-256](../evidence/windows-goal-local/windows-v101-onedrive-session-after-restart-ed05fefc.json)
+
 ## Windows v101 · Tastenkürzel und Suche in der Kurzhilfe
 
 Die Kurzhilfe zeigt deutsche oder englische Tastenbezeichnungen passend zur gewählten Sprache und findet beide Schreibweisen über die Suche. Die Vorschau ist über Leertaste und Strg+Y beziehungsweise Space und Ctrl+Y dokumentiert. Die entpackte EXE erstellte Vergleichsaufnahmen in beiden Sprachen und bestand den nativen Paket-Selbsttest. Zwölf Tests mit dem abgeglichenen UI-Code aus der EXE und acht gemeinsame Linux-Tests bestanden. Dazu gehören die Tastaturaktion für die Vorschau, die Suche und der Pfad zum mitgelieferten Offline-Handbuch. [Prüfprotokoll und SHA-256](../evidence/windows-goal-local/prop-05-windows-v101-localized-help-ed05fefc.json) · [Windows-v101-Paket](../../build/qa-v101-localized-help/package-reviewed/artifacts/OpenCommander-windows-x64.zip)
