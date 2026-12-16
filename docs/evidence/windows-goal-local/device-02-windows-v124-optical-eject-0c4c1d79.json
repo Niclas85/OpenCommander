@@ -1,0 +1,81 @@
+{
+  "case": "DEVICE-02",
+  "historical_regression": "REG-XP-011",
+  "product_commit": "0c4c1d79",
+  "build": "Windows v124 x64 / 0.3.25rc13",
+  "status": "optical variant passed",
+  "package_zip_sha256": "6cd5783519f7bca6d36d0917aa925e75e93bf010ae45fed25c4ea8e7c2f1ba0c",
+  "physical_media_ejected": false,
+  "remaining": "Manual coordination for the healthy physical USB eject and reconnect in the current Windows package.",
+  "variants": {
+    "connections": {
+      "app_version": "v124",
+      "scope": "privates Windows-DVD-Abbild CDFS",
+      "exe_sha256": "150dedfe4ad1df0d1f5b1f126c9be2a8e5b8ffc33f7cc2ef9ceeddb3a076cf9e",
+      "iso_sha256_before": "af45aabfc612f844a7c75f22798151e059e984c9e4e3df3333d4bb34883c0dcd",
+      "independent_readonly_error": 13,
+      "status": "verified",
+      "windows_volume_label": "OCQA_EJECT",
+      "windows_filesystem": "CDFS",
+      "attachment_removed": true,
+      "place_removed": true,
+      "original_left_folder_restored": true,
+      "action_surface": "Connections dialog",
+      "second_pane_visible": true,
+      "own_test_window_closed": true,
+      "iso_sha256_after": "af45aabfc612f844a7c75f22798151e059e984c9e4e3df3333d4bb34883c0dcd",
+      "confirm_text": [
+        "Eject drive: OCQA_EJECT (F:)"
+      ],
+      "local_report": "build/qa-v124-onedrive-trash-uncertain/5d509811f1/optical/proof.json"
+    },
+    "places": {
+      "app_version": "v124",
+      "scope": "privates Windows-DVD-Abbild CDFS",
+      "exe_sha256": "150dedfe4ad1df0d1f5b1f126c9be2a8e5b8ffc33f7cc2ef9ceeddb3a076cf9e",
+      "iso_sha256_before": "4ed2580765eea74b373749a2a5c2c07f531079cdb810fba93b29cacb6523ac4f",
+      "independent_readonly_error": 13,
+      "status": "verified",
+      "windows_volume_label": "OCQA_EJECT",
+      "windows_filesystem": "CDFS",
+      "attachment_removed": true,
+      "place_removed": true,
+      "original_left_folder_restored": true,
+      "action_surface": "Places context menu",
+      "second_pane_visible": true,
+      "own_test_window_closed": true,
+      "iso_sha256_after": "4ed2580765eea74b373749a2a5c2c07f531079cdb810fba93b29cacb6523ac4f",
+      "confirm_text": [
+        "Eject drive: OCQA_EJECT (F:)"
+      ],
+      "local_report": "build/qa-v124-onedrive-trash-uncertain/faea9b83eb/optical/proof.json"
+    },
+    "paused_then_idle": {
+      "app_version": "v124",
+      "scope": "privates Windows-DVD-Abbild CDFS",
+      "exe_sha256": "150dedfe4ad1df0d1f5b1f126c9be2a8e5b8ffc33f7cc2ef9ceeddb3a076cf9e",
+      "iso_sha256_before": "234eb05efa47ec4bb866e7ed7bec5c8c1572c653097a13e22a691bc44dd827c2",
+      "independent_readonly_error": 13,
+      "paused_eject_rejected": true,
+      "paused_job_id": "8ba58b3129d54a13aa66a52f677296e8",
+      "warning": "An unfinished transfer uses this drive.",
+      "resumed_copy_sha256": "66f81bd67691d80e74888344b79a46f284a2a16ded943bacbfe6f3f0e8a615e8",
+      "source_file_sha256": "66f81bd67691d80e74888344b79a46f284a2a16ded943bacbfe6f3f0e8a615e8",
+      "history_receipt_id": "b8c48b6dc02143b0a94061ff14261004",
+      "status": "verified",
+      "windows_volume_label": "OCQA_EJECT",
+      "windows_filesystem": "CDFS",
+      "attachment_removed": true,
+      "place_removed": true,
+      "original_left_folder_restored": true,
+      "action_surface": "Places context menu",
+      "second_pane_visible": true,
+      "own_test_window_closed": true,
+      "iso_sha256_after": "234eb05efa47ec4bb866e7ed7bec5c8c1572c653097a13e22a691bc44dd827c2",
+      "confirm_text": [
+        "Eject drive: OCQA_EJECT (F:)"
+      ],
+      "local_report": "build/qa-v124-onedrive-trash-uncertain/c589a69475/optical/proof.json"
+    }
+  }
+}
