@@ -901,13 +901,25 @@ class Pane(QFrame):
             self.tab_bar.addTab(self.tab_title(tab.location))
         self.tab_bar.setCurrentIndex(index)
         self.tab_bar.setTabsClosable(len(self.tab_sessions) > 1)
+        self.update_active_tab()
         self.tab_bar.currentChanged.connect(self.switch_tab)
         self.tab_bar.tabCloseRequested.connect(self.close_tab)
         self.save_tabs()
 
     def tab_title(self, location):
         directory, archive, _ = location
-        return ((archive or directory).name or str(directory)).replace('&', '&&')
+        label = (archive or directory).name or str(directory)
+        if not archive and directory == self.directory and self.remote_tree is not None:
+            tree = self.remote_tree
+            if tree.profile is not None and directory == tree.root:
+                label = tree.profile['name']
+        return label.replace('&', '&&')
+
+    def update_active_tab(self):
+        self.tab_bar.setEnabled(not self.remote)
+        self.add_tab_button.setEnabled(not self.remote and len(self.tab_sessions) < self.MAX_TABS)
+        self.tab_bar.setTabText(self.tab_index, self.tab_title(self.location()))
+        self.tab_bar.setTabToolTip(self.tab_index, self.path_edit.text())
 
     def save_tabs(self):
         data = {'directories': [str(tab.location[0]) for tab in self.tab_sessions], 'selected': self.tab_index}
@@ -984,12 +996,9 @@ class Pane(QFrame):
         self.remote = online_restore is not None or remote_location(directory)
         self.prepare_remote_tree()
         if hasattr(self, 'tab_sessions'):
-            self.tab_bar.setEnabled(not self.remote)
-            self.add_tab_button.setEnabled(not self.remote and len(self.tab_sessions) < self.MAX_TABS)
+            self.update_active_tab()
             if not self.remote:
                 self.tab_sessions[self.tab_index] = PaneTab(self.location(), self.navigation, self.nav_index)
-                self.tab_bar.setTabText(self.tab_index, self.tab_title(self.location()))
-                self.tab_bar.setTabToolTip(self.tab_index, self.path_edit.text())
                 self.save_tabs()
         if not self.remote:
             self.watcher.addPath(str(directory))

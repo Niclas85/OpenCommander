@@ -7296,6 +7296,45 @@ def test_independent_windows_folder_tabs_restore_after_restart(window, app):
         restored.close()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows folder tabs')
+def test_windows_online_tab_shows_saved_connection_name(window, monkeypatch):
+    from opencommander.online_ui import mount_path
+    from opencommander.ui import MainWindow
+
+    pane = window.panes[0]
+    original = pane.location()
+    profile = dict(id='oc_icloudtabs', name='iCloud R&D 日本', kind='iclouddrive', remote_directory='')
+    window.online_profiles = [profile]
+    window.save_online_profiles()
+    root = mount_path(window.state_dir, profile['id'])
+
+    pane.navigate(root, online_restore=(profile, ''))
+    assert pane.tab_bar.tabText(0) == 'iCloud R&&D 日本'
+    assert pane.tab_bar.tabToolTip(0) == str(root)
+    assert pane.tab_sessions[0].location == original
+    assert not pane.add_tab_button.isEnabled()
+
+    child = root / 'QA Projects'
+    pane.navigate(child, online_restore=(profile, 'QA Projects'))
+    assert pane.tab_bar.tabText(0) == 'QA Projects'
+    pane.navigate(root, online_restore=(profile, ''))
+    window.settings.sync()
+    monkeypatch.setattr(MainWindow, 'retry_online_restore', lambda *_: None)
+    restored = MainWindow(window.state_dir)
+    restored.show()
+    try:
+        restored_pane = restored.panes[0]
+        assert restored_pane.directory == root
+        assert restored_pane.tab_bar.tabText(0) == 'iCloud R&&D 日本'
+        assert not restored_pane.tab_bar.isEnabled()
+        assert not restored_pane.add_tab_button.isEnabled()
+        restored_pane.navigate(*original)
+        assert restored_pane.tab_bar.tabText(0) == original[0].name
+        assert restored_pane.add_tab_button.isEnabled()
+    finally:
+        restored.close()
+
+
 def test_place_button_preserves_ampersands_in_its_label(window):
     from opencommander.places_ui import PlaceButton
 
