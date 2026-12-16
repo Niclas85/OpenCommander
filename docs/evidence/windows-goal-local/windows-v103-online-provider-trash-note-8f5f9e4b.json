@@ -36,5 +36,23 @@
     "passed": 2,
     "junit_sha256": "2b791cf75fa91b1b48cbc4bc98db7d2259496a7fbfc4390207793309ee921ee1"
   },
-  "limits": "No live account, remote trash operation or macOS Build 718 comparison was performed in this wording test."
+  "limits": "No live account, remote trash operation or macOS Build 718 comparison was performed in this wording test.",
+  "native_windows_host": {
+    "caption": "Microsoft Windows 11 Pro",
+    "version": "10.0.26200",
+    "build": "26200",
+    "architecture": "64-Bit"
+  },
+  "authenticode_signatures": [
+    {
+      "file": "OpenCommander.exe",
+      "signature": "NotSigned",
+      "sha256": "0c6a654c2b3d57cacfe0dedffd6fa3a52988b9571a7206f38fe44cd101ef949f"
+    },
+    {
+      "file": "OpenCommanderHelper.exe",
+      "signature": "NotSigned",
+      "sha256": "52767e8cf5b0d96af2100d081d103ccfeca4dd27708c044e459a63799dbf6c98"
+    }
+  ]
 }
