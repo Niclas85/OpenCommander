@@ -1,5 +1,9 @@
 # Windows-Abnahme · 8. Dezember 2026
 
+## Windows v103 · Hinweis zum Anbieter-Papierkorb
+
+In v102 kündigte die Einrichtung eines Online-Orts auch für direkte Cloud-Verbindungen Wiederherstellungskopien an. Die entpackte Windows-v103-EXE aus `8f5f9e4b` erläutert den Anbieter-Papierkorb für unterstützte direkte Cloud-Verbindungen. Die deutsche Fassung wurde im sichtbaren Dialog geprüft. Die automatisierten Sprach- und Bestätigungstests bestanden unter Windows und Linux. Alle 752 Dateien der Google-Paketvariante wurden nach dem Entpacken geprüft. [Prüfprotokoll](../evidence/windows-goal-local/windows-v103-online-provider-trash-note-8f5f9e4b.json) · [Windows-ZIP](../../build/qa-v103-cloud-trash-note/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-v103-cloud-trash-note/package-reviewed/artifacts/SHA256SUMS)
+
 ## Windows v102 · Paket mit Google-Anmeldung
 
 Die v102-Paketvariante mit Google-Anmeldung enthält die bereits geprüfte OpenCommander-Desktop-Identität. Die Anwendung wählt sie für neue Verbindungen und behält den eigenen OAuth-Client eines gespeicherten Profils beim erneuten Verbinden. Die Helferprüfung mit verpflichtender Google-Identität sowie Kopieren, Bildabruf und Windows-TLS bestanden in der frisch entpackten EXE. Alle 752 Dateien wurden gegen das Manifest geprüft. Eine neue Zugriffszustimmung und Dateiliste mit separatem Google-Testkonto bleiben offen. [Prüfprotokoll](../evidence/windows-goal-local/auth-09-windows-v102-publisher-google-package-17fcb01c.json) · [Windows-ZIP](../../build/qa-v102-usb-icon/publisher-reviewed/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-v102-usb-icon/publisher-reviewed/artifacts/SHA256SUMS)
