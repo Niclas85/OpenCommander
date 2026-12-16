@@ -1,0 +1,57 @@
+{
+  "case": "REG-XP-126",
+  "build": "Windows v124 x64",
+  "product_commit": "0c4c1d79",
+  "exe_sha256": "150dedfe4ad1df0d1f5b1f126c9be2a8e5b8ffc33f7cc2ef9ceeddb3a076cf9e",
+  "manifest_sha256": "9418383190add1c322365aaba8467186d30fa0e91a0520968024c2920dbb39d3",
+  "actual_provider_access": false,
+  "screenshots": {
+    "other-account-conflict": {
+      "name": "other-account-conflict.png",
+      "sha256": "5f2aa79b12d093243d33f6fe149fc5ff22b83d550b01197a6ab1abfaa365d546",
+      "width": 430,
+      "height": 145,
+      "local_path": "build/qa-v124-onedrive-trash-uncertain/9c5a1871a6/other-account-conflict.png"
+    },
+    "distinct-jobs-before-restart": {
+      "name": "distinct-jobs-before-restart.png",
+      "sha256": "c278b0501f9c0971260edc111c9ed7f98e74507dece1ca259c499551592f38f4",
+      "width": 1320,
+      "height": 900,
+      "local_path": "build/qa-v124-onedrive-trash-uncertain/9c5a1871a6/distinct-jobs-before-restart.png"
+    },
+    "both-jobs-completed": {
+      "name": "both-jobs-completed.png",
+      "sha256": "14fc0f8b9fdcd224f23cdf84c99d10b48baeee259e16365cd0ff8ec28dfc9a7d",
+      "width": 1320,
+      "height": 900,
+      "local_path": "build/qa-v124-onedrive-trash-uncertain/9c5a1871a6/both-jobs-completed.png"
+    }
+  },
+  "other_account": {
+    "job_id": "8a4e15edb23141c29b857525e167f273",
+    "paused_job_unchanged": true,
+    "blocked_while_first_owns_target": true,
+    "receipt_id": "61b75799cc0b413a94a6f9775382d5aa",
+    "source_hash": "648bbfe9a47e7f28b30b4c8a3957b31a348878c5cb359c456c9f95ca3c80b901",
+    "result_hash": "648bbfe9a47e7f28b30b4c8a3957b31a348878c5cb359c456c9f95ca3c80b901",
+    "target": "Report (3).txt"
+  },
+  "own_account": {
+    "original_job_id": "be8a68817cb24b369c3ebb02781a45a4",
+    "receipt_id": "0a118cd63a934f10ad97d5de62dbb2a3",
+    "source_hash": "c49a12da1fd2635d8ed4b385540b5038cf7d56e113f663ddaad717fc45a29bf4",
+    "result_hash": "c49a12da1fd2635d8ed4b385540b5038cf7d56e113f663ddaad717fc45a29bf4",
+    "target": "Report (2).txt"
+  },
+  "status": "passed",
+  "protected_fixture_hashes": {
+    "QA control.bin": "2ef54bf9851f98e5aedc30235ef9cd0984d5d2cd6a317e3cfa870b9d696fd97d",
+    "Report.txt": "9c6118cedb1841c505a20f7ffbc37be1539a2c8a8d477dca595aad77ca830a9a"
+  },
+  "two_undos_after_restart": true,
+  "applications_closed": true,
+  "mounts_closed": true,
+  "package_zip_sha256": "6cd5783519f7bca6d36d0917aa925e75e93bf010ae45fed25c4ea8e7c2f1ba0c",
+  "method": "Unchanged packaged app with two isolated Dropbox profiles and two read-only WinFsp test mounts; local controlled Dropbox metadata, different object IDs and contents with the same name. The original paused job was prepared before the first write using FileEngine. The previously tested live checkpoint-after-write variants are separate."
+}

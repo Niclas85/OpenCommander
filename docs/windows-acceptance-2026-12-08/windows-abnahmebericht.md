@@ -6,7 +6,7 @@
 
 ## Praktischer Abnahmestand
 
-Von **158 Windows-Fällen** sind **131 bestanden und 27 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **223 bestanden oder gleichwertig nachgeprüft, 56 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
+Von **158 Windows-Fällen** sind **131 bestanden und 27 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **224 bestanden oder gleichwertig nachgeprüft, 55 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
 
 | Teilbelegte Windows-Fälle | Für den Abschluss erforderlich |
 | --- | --- |
@@ -2767,3 +2767,9 @@ Die ergänzende Gegenprobe mit unverändertem rclone aus dem Windows-Paket und l
 Die entpackte EXE aus `0c4c1d79` zeigte in beiden Dateibereichen zunächst die Datei aus dem eigenen Prüfprofil. Nach dem regulären App-Neustart lieferte der kontrollierte iCloud-Adapter HTTP 421 mit «Invalid global session». Beide Listen waren leer. Die App verlangte eine neue Anmeldung mit Gerätebestätigung und öffnete über «Verbindung reparieren» den zugehörigen Dialog. Abbrechen führte zur Sitzungsmeldung zurück. Die Gegenproben mit HTTP 421 ohne Apple-Sitzungsdiagnose und mit einem anderen strukturierten Grund zeigten jeweils «Erneut laden».
 
 Alle drei Läufe liessen Konfiguration und Kontrolldatei unverändert. Alle Testfenster und Mounts wurden geschlossen. Der ältere Windows-Paketnachweis belegt zusätzlich den Wechsel von der aktuellen Liste zur Fehlermeldung innerhalb desselben Prozesses. Der abgegrenzte HTTP-421-Regressionsfall ist bestanden. Für AUTH-06 stehen die separat geforderten Varianten am Apple-Testkonto weiter aus. [Prüfprotokoll und lokale Aufnahmen](../evidence/windows-goal-local/reg-xp-156-windows-v124-icloud-421-0c4c1d79.json)
+
+### Windows v124 · REG-XP-126 mit zwei kontrollierten Dropbox-Profilen
+
+Die entpackte EXE aus `0c4c1d79` lud einen vor dem ersten Schreiben pausierten Kopierauftrag aus Prüfprofil A. F5 auf die gleichnamige Datei in Prüfprofil B und «Keep both» erzeugten einen separaten Auftrag. Der ursprüngliche Auftrag blieb unverändert. B wartete, solange A den gemeinsamen Zielordner belegte. Nach App-Neustart und erneuter Auswahl in A setzte F5 den vorhandenen Ablauf fort. Die entpackte App erzeugte zwei getrennte Kopierbelege und die beiden Alternativnamen «Report (2).txt» und «Report (3).txt». Die SHA-256-Werte entsprachen jeweils dem richtigen Prüfprofil.
+
+In einem weiteren Prozess entfernte zweimal «Undo» die beiden Kopien. Die ursprüngliche Zieldatei, die lokale Kontrolldatei und beide WinFsp-Quellen blieben unverändert. Der Konto-Gegenlauf verwendete kontrollierte Anbieterantworten. Die früheren Windows-Nachweise mit Live-Anbietern decken die gespeicherten Zwischenstände nach bereits begonnenen Schreibvorgängen sowie Kopieren und Verschieben separat ab. Beide Test-Mounts und alle Testfenster wurden geschlossen. [Prüfprotokoll](../evidence/windows-goal-local/reg-xp-126-windows-v124-two-controlled-dropbox-accounts-0c4c1d79.json)
