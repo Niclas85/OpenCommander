@@ -87,20 +87,23 @@ class HelpDialog(QDialog):
             button.setText(titles[anchor][0 if de else 1])
             button.setEnabled(present)
         shortcuts = [('F2', 'Ausgewählte Datei umbenennen', 'Rename the selected file'),
-                     ('Strg+Z / Ctrl+Z', 'Dateivorgang rückgängig machen', 'Undo the file operation'),
+                     ('Ctrl+Z', 'Dateivorgang rückgängig machen', 'Undo the file operation'),
                      ('F5 / F6', 'In den anderen Bereich kopieren / verschieben', 'Copy / move to the other pane'),
-                     ('Strg+L / Ctrl+L', 'Pfad eingeben', 'Enter a path'),
+                     ('Ctrl+L', 'Pfad eingeben', 'Enter a path'),
                      ('Alt+↑', 'Eine Ebene höher; Herkunftsordner wird markiert', 'Go up and select the folder you came from'),
-                     ('Strg+F / Ctrl+F', 'Dateien auch in Unterordnern suchen', 'Search files including subfolders'),
+                     ('Ctrl+F', 'Dateien auch in Unterordnern suchen', 'Search files including subfolders'),
                      ('Esc', 'Aktiven Dateifilter löschen (Fokus im Filterfeld)', 'Clear file filter (while the filter field is focused)'),
-                     ('Leertaste / Space', 'Ausgewählte Datei in der Vorschau öffnen', 'Preview the selected file'),
-                     ('Strg+, / Ctrl+,', 'Einstellungen und Orte', 'Settings and locations')]
+                     ('Space / Ctrl+Y', 'Ausgewählte Datei in der Vorschau öffnen', 'Preview the selected file'),
+                     ('Ctrl+,', 'Einstellungen und Orte', 'Settings and locations')]
         if sys.platform == 'win32':
-            shortcuts += [('Strg+Umschalt+T / Ctrl+Shift+T', 'Übertragungen öffnen', 'Open transfers'),
+            shortcuts += [('Ctrl+Shift+T', 'Übertragungen öffnen', 'Open transfers'),
                           ('Tab / Shift+Tab', 'Übertragungskarten anwählen', 'Move between transfer cards'),
-                          ('Leertaste / Space', 'Details der gewählten Übertragung umschalten', 'Toggle the focused transfer details'),
+                          ('Space', 'Details der gewählten Übertragung umschalten', 'Toggle the focused transfer details'),
                           ('Esc', 'Übertragungen einklappen (Fokus bei den Übertragungen)', 'Collapse transfers (when focused)')]
-        self.shortcut_rows = [(key, german if de else english) for key, german, english in shortcuts]
+        self.shortcut_rows = []
+        for key, german, english in shortcuts:
+            german_key = key.replace('Ctrl+', 'Strg+').replace('Shift+', 'Umschalt+').replace('Space', 'Leertaste')
+            self.shortcut_rows.append((german_key if de else key, german if de else english, f'{key} {german_key}'))
         self.filter_help(self.search.text())
         self.notice.setText('' if present else ('Das Handbuch fehlt im Paket. Die Kurzhilfe oben bleibt verfügbar.' if de else
                                                'The handbook is missing from this package. Quick help remains available above.'))
@@ -119,7 +122,7 @@ class HelpDialog(QDialog):
         for button in self.buttons.values():
             button.setVisible(button in matching_topics)
         rows = [f'<tr><td><b>{escape(key)}</b></td><td>{escape(description)}</td></tr>'
-                for key, description in self.shortcut_rows if matches(f'{key} {description}')]
+                for key, description, aliases in self.shortcut_rows if matches(f'{aliases} {description}')]
         self.shortcuts.setHtml('<table cellpadding="7">' + ''.join(rows) + '</table>')
         self.shortcuts.setVisible(bool(rows))
         self.no_matches.setVisible(not (rows or matching_topics))

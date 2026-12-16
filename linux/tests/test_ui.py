@@ -705,12 +705,19 @@ def test_browse_zip_and_copy_selected_member(window, app):
     assert (right.directory / 'folder' / 'note.txt').read_text() == 'inside archive'
 
 
-def test_text_preview(window, app):
+@pytest.mark.parametrize('use_keyboard', [False, True])
+def test_text_preview(window, app, use_keyboard):
     from PySide6.QtWidgets import QPlainTextEdit
     left = window.panes[0]
     window.activate(left)
     left.table.selectRow(0)
-    window.actions['preview'].trigger()
+    if use_keyboard:
+        window.activateWindow()
+        left.table.setFocus()
+        app.processEvents()
+        QTest.keyClick(left.table, Qt.Key_Y, Qt.ControlModifier)
+    else:
+        window.actions['preview'].trigger()
     wait(app, lambda: hasattr(window, 'preview_dialog'))
     area = window.preview_dialog.findChild(QPlainTextEdit)
     wait(app, lambda: area.toPlainText() == 'Hello from OpenCommander')
@@ -6027,6 +6034,23 @@ def test_help_search_filters_chapters_and_shortcuts(window):
     assert all(button.isVisible() for button in dialog.buttons.values())
     assert dialog.no_matches.isHidden()
     dialog.close()
+
+
+@pytest.mark.parametrize(('language', 'query', 'expected', 'other'), [
+    ('de', 'Ctrl+Y', 'Leertaste / Strg+Y', 'Space'),
+    ('en', 'Strg+Y', 'Space / Ctrl+Y', 'Leertaste'),
+])
+def test_help_shows_localized_shortcuts_and_searches_both_spellings(window, language, query, expected, other):
+    window.change_language(language)
+    window.help()
+    dialog = window.help_dialog
+    try:
+        dialog.search.setText(query)
+        assert dialog.shortcuts.isVisible()
+        shortcuts = dialog.shortcuts.toPlainText()
+        assert expected in shortcuts and other not in shortcuts
+    finally:
+        dialog.close()
 
 
 def test_filter_has_clear_empty_state_and_escape_does_not_remove_files(window, app):
