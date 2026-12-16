@@ -1,0 +1,403 @@
+{
+  "package": "OpenCommander 0.3.25rc13 Windows x64 v124",
+  "exe_sha256": "150dedfe4ad1df0d1f5b1f126c9be2a8e5b8ffc33f7cc2ef9ceeddb3a076cf9e",
+  "zip_sha256": "6cd5783519f7bca6d36d0917aa925e75e93bf010ae45fed25c4ea8e7c2f1ba0c",
+  "product_commit": "0c4c1d79",
+  "mac_reference_commit": "780b6e6",
+  "mac_behavior_commit": null,
+  "scope": "Unmodified unpacked Windows EXE and its screenshot CLI with Windows fonts, a private profile per capture and process-specific Qt scale. Native Windows Qt on an unswitched private desktop. No foreground input or system DPI change.",
+  "mac_reference": {
+    "01-hauptfenster-hell-build542.png": "8a389aa71d06bdf3fd17fccff752f1a4d29a9352c72d47c35bdeff28ac8f9636",
+    "02-suche-im-hellen-fenster.png": "e21f3083709f577721b2df2b03f37415372e6d2a2ce619d1df07858da51b3e12",
+    "03-suche-im-dunklen-fenster.png": "5b8be87ed2e237c26f1067568dd2b7402aa3f5c426098e8ca90e9519a37c0f02",
+    "04-suche-dunkel-detail.png": "9168310aa04b0e74a39599ee5e1692fae2eb02c50f5d74cc7cff674922006032",
+    "05-icloud-verbindungsdialog-build656.png": "39480ad696cf89a083aa39caa8343d2c6cb61707ae4e386f8e4f91d2b2cb201b"
+  },
+  "windows_captures": {
+    "main-en-light-1": {
+      "width": 1440,
+      "height": 880,
+      "file": "main-en-light-1.png",
+      "language": "en",
+      "theme": "light",
+      "process_qt_scale": "1",
+      "compact_window_requested": false,
+      "sha256": "1e9daa02c76c95d26dd85530dd0356c69c0552fdf70552579116ab137d1e4950",
+      "elapsed_seconds": 3.734
+    },
+    "main-de-light-1.5-compact": {
+      "width": 1185,
+      "height": 780,
+      "file": "main-de-light-1.5-compact.png",
+      "language": "de",
+      "theme": "light",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "88d4b6ca8b9b951daba3c97f43d886055313ecc01ee69f6afb16caf6984373b8",
+      "elapsed_seconds": 3.718
+    },
+    "main-de-dark-1.5": {
+      "width": 2160,
+      "height": 1320,
+      "file": "main-de-dark-1.5.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": false,
+      "sha256": "b2416bfaea11a2ec4952cb6727d867c32389c23254766918e4c55036706ca800",
+      "elapsed_seconds": 3.828
+    },
+    "main-en-dark-1-compact": {
+      "width": 790,
+      "height": 520,
+      "file": "main-en-dark-1-compact.png",
+      "language": "en",
+      "theme": "dark",
+      "process_qt_scale": "1",
+      "compact_window_requested": true,
+      "sha256": "f02d886e9520de6dc7c3963c2f36716421a2f603080e643612f1a71076effbaa",
+      "elapsed_seconds": 3.61
+    },
+    "search-en-light-1": {
+      "width": 940,
+      "height": 600,
+      "file": "search-en-light-1.png",
+      "language": "en",
+      "theme": "light",
+      "process_qt_scale": "1",
+      "compact_window_requested": false,
+      "sha256": "94812e311ceac00dec081912656a70c93d16b71947c1e101d553dc7f4f0ff48c",
+      "elapsed_seconds": 3.485
+    },
+    "search-de-dark-1.5-compact": {
+      "width": 1410,
+      "height": 900,
+      "file": "search-de-dark-1.5-compact.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "540d2e42785139c50e42168bcc68ee87984d256eebb895c63566fa72dd2a76fe",
+      "elapsed_seconds": 3.656
+    },
+    "search-results-de-dark-1.5": {
+      "width": 1410,
+      "height": 900,
+      "file": "search-results-de-dark-1.5.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": false,
+      "sha256": "f959c45fbd70691647c0d4112ef831b06084f013ab86a60257f5af4607576b91",
+      "elapsed_seconds": 3.672
+    },
+    "search-results-en-light-1-compact": {
+      "width": 940,
+      "height": 600,
+      "file": "search-results-en-light-1-compact.png",
+      "language": "en",
+      "theme": "light",
+      "process_qt_scale": "1",
+      "compact_window_requested": true,
+      "sha256": "bb0a9abd5bd21e553dfe836328f1ca6ccd0c7610784a9871129fb3ccb184650b",
+      "elapsed_seconds": 3.64
+    },
+    "icloud-de-light-1": {
+      "width": 760,
+      "height": 400,
+      "file": "icloud-de-light-1.png",
+      "language": "de",
+      "theme": "light",
+      "process_qt_scale": "1",
+      "compact_window_requested": false,
+      "sha256": "cb98902b23cedf090fa9a4d76e725f529d3c1988568b173784ab3f8cd02e9feb",
+      "elapsed_seconds": 3.562
+    },
+    "connections-en-light-1.5-compact": {
+      "width": 1170,
+      "height": 720,
+      "file": "connections-en-light-1.5-compact.png",
+      "language": "en",
+      "theme": "light",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "3b27c7fb938e004e3f406c12f7a1b19229fca625a2282568ab24d9558d2c4f37",
+      "elapsed_seconds": 3.969
+    },
+    "locations-en-light-1.5-compact": {
+      "width": 1080,
+      "height": 630,
+      "file": "locations-en-light-1.5-compact.png",
+      "language": "en",
+      "theme": "light",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "9236baec47ab9307311c77231f711506c1a0cdadc127720bea986d540f2a7547",
+      "elapsed_seconds": 3.64
+    },
+    "transfers-de-dark-1.5-compact": {
+      "width": 1185,
+      "height": 780,
+      "file": "transfers-de-dark-1.5-compact.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "0ac04a9fb7ca26eeac8c02e81e2722115ba864106e1c249cd77e12d6a783f2d5",
+      "elapsed_seconds": 3.703
+    },
+    "history-en-light-1": {
+      "width": 1440,
+      "height": 880,
+      "file": "history-en-light-1.png",
+      "language": "en",
+      "theme": "light",
+      "process_qt_scale": "1",
+      "compact_window_requested": false,
+      "sha256": "bf0c483e2337c758d7f659709fa162780a7e830bbdd5200a447675d1c8d801e0",
+      "elapsed_seconds": 3.687
+    },
+    "help-en-dark-1.5": {
+      "width": 1080,
+      "height": 840,
+      "file": "help-en-dark-1.5.png",
+      "language": "en",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": false,
+      "sha256": "ee99d6010d37d72a202408fe2ea1cff85f7edbf624eb67a5740339dac9f91335",
+      "elapsed_seconds": 3.688
+    },
+    "history-de-dark-1.5-compact": {
+      "width": 1185,
+      "height": 780,
+      "file": "history-de-dark-1.5-compact.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "77f9806b0fb9894c39ad4b7e03f15a06e44afaafe13bbbc6a562e74985657cb0",
+      "elapsed_seconds": 3.797
+    },
+    "connections-de-dark-1.5-compact": {
+      "width": 1170,
+      "height": 720,
+      "file": "connections-de-dark-1.5-compact.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "db2b05138b028bf29f57e46c688c54fd986f7dea83c7e03aa029960ae864c7fb",
+      "elapsed_seconds": 4.5
+    },
+    "main-en-dark-2-compact": {
+      "width": 1580,
+      "height": 1040,
+      "file": "main-en-dark-2-compact.png",
+      "language": "en",
+      "theme": "dark",
+      "process_qt_scale": "2",
+      "compact_window_requested": true,
+      "sha256": "91ebf12ae8a8d746f42b2aa2794c7c518e1c7d7ebf7a83643bd497e3628b7012",
+      "elapsed_seconds": 3.829
+    },
+    "help-de-light-1": {
+      "width": 720,
+      "height": 560,
+      "file": "help-de-light-1.png",
+      "language": "de",
+      "theme": "light",
+      "process_qt_scale": "1",
+      "compact_window_requested": false,
+      "sha256": "4ef2795aaa16dc9d68f57da1b2de5e4dad3416926eace882f8270e200db08f3d",
+      "elapsed_seconds": 3.594
+    },
+    "icloud-en-dark-1.5-compact": {
+      "width": 1140,
+      "height": 600,
+      "file": "icloud-en-dark-1.5-compact.png",
+      "language": "en",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "b0339c26594984a93fd1fa7747bede05e5265ecd24bb9031e4d0444bccc469e1",
+      "elapsed_seconds": 3.828
+    },
+    "icloud-de-dark-2-compact": {
+      "width": 1520,
+      "height": 800,
+      "file": "icloud-de-dark-2-compact.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "2",
+      "compact_window_requested": true,
+      "sha256": "b9dfebc12b305603970426744f67b116c9da95f6a8ee8022c5fc53a7fbe5a1f2",
+      "elapsed_seconds": 3.813
+    }
+  },
+  "fixture_sha256": {
+    "comparison/Left/Alpha.txt": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+    "comparison/Left/Second.txt": "7ad36216eb9d9a04b7841cfc5b6d7ea7031fa4583c17a20d10deac593a2323c6",
+    "comparison/Right/Reference.txt": "53bf884b6d496192d30392ad9ed610d80580b686103f81ba6c3768041f16f572"
+  },
+  "all_capture_processes_closed": true,
+  "local_screenshot_directory": "build/qa-v124-onedrive-trash-uncertain/native-comparison-e0b56a44e5/captures/windows",
+  "keyboard_followups": {
+    "100": {
+      "build": "Windows v124",
+      "commit": "0c4c1d79",
+      "exe_sha256": "150dedfe4ad1df0d1f5b1f126c9be2a8e5b8ffc33f7cc2ef9ceeddb3a076cf9e",
+      "manifest_sha256": "9418383190add1c322365aaba8467186d30fa0e91a0520968024c2920dbb39d3",
+      "method": "native Windows GUI on an unswitched private desktop, English, light, 100 percent Qt scale",
+      "input_sha256": {
+        "Control.bin": "53f879960d7142fd7c018c801fed42ddc6621c47f70a7851165de4cac259dc77",
+        "QA Alpha.txt": "8f3c01d139f445eeff5ff0598fb3b1ff5426266fb0171621995fb991309d6791",
+        "QA Zweite.txt": "3323a38fff5196ebb535bcd4d82bd704f96bb3eab54c54a072f7676b2bcbeca3"
+      },
+      "main_rect_pixels": [
+        0,
+        0,
+        790,
+        480
+      ],
+      "filter_hint_before_scroll": [
+        {
+          "Name": "2 of 3 entries · Filter active",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true,
+          "Left": 207.0,
+          "Top": 399.0,
+          "Width": 91.0,
+          "Height": 30.0,
+          "Text": null,
+          "Selected": null
+        }
+      ],
+      "initial_top_pixels": [
+        466.0,
+        518.0
+      ],
+      "first_selected": "QA Alpha.txt",
+      "before_hide_second": 396.0,
+      "focus_fixture": "The first file is clicked after partial scroll; the next file remains partially clipped.",
+      "second_before_key": 396.0,
+      "second_after_key": {
+        "Name": "QA Zweite.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 207.0,
+        "Top": 352.0,
+        "Width": 160.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": true
+      },
+      "filter_hint_after_scroll": [
+        {
+          "Name": "2 of 3 entries · Filter active",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true,
+          "Left": 207.0,
+          "Top": 273.0,
+          "Width": 91.0,
+          "Height": 30.0,
+          "Text": null,
+          "Selected": null
+        }
+      ],
+      "screenshot": {
+        "name": "keyboard-revealed-file.png",
+        "sha256": "15985f09ba023095e453f69015a60c9a31d82ed601cc4a5fee5a2c41955fdbb5",
+        "width": 790,
+        "height": 480,
+        "local_path": "build/qa-v124-onedrive-trash-uncertain/55f2f8a334/keyboard-revealed-file.png"
+      },
+      "status": "passed",
+      "app_exit_code": 0,
+      "language": "en",
+      "theme": "light",
+      "process_scale_percent": 100
+    },
+    "150": {
+      "build": "Windows v124",
+      "commit": "0c4c1d79",
+      "exe_sha256": "150dedfe4ad1df0d1f5b1f126c9be2a8e5b8ffc33f7cc2ef9ceeddb3a076cf9e",
+      "manifest_sha256": "9418383190add1c322365aaba8467186d30fa0e91a0520968024c2920dbb39d3",
+      "method": "native Windows GUI on an unswitched private desktop, German, dark, 150 percent Qt scale",
+      "input_sha256": {
+        "Control.bin": "53f879960d7142fd7c018c801fed42ddc6621c47f70a7851165de4cac259dc77",
+        "QA Alpha.txt": "8f3c01d139f445eeff5ff0598fb3b1ff5426266fb0171621995fb991309d6791",
+        "QA Zweite.txt": "3323a38fff5196ebb535bcd4d82bd704f96bb3eab54c54a072f7676b2bcbeca3"
+      },
+      "main_rect_pixels": [
+        0,
+        0,
+        1100,
+        720
+      ],
+      "filter_hint_before_scroll": [
+        {
+          "Name": "2 von 3 Einträgen · Filter aktiv",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true,
+          "Left": 268.0,
+          "Top": 592.0,
+          "Width": 112.0,
+          "Height": 63.0,
+          "Text": null,
+          "Selected": null
+        }
+      ],
+      "initial_top_pixels": [
+        712.0,
+        790.0
+      ],
+      "first_selected": "QA Alpha.txt",
+      "before_hide_second": 616.0,
+      "focus_fixture": "The first file is clicked after partial scroll; the next file remains below the viewport.",
+      "second_before_key": 616.0,
+      "second_after_key": {
+        "Name": "QA Zweite.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 268.0,
+        "Top": 532.0,
+        "Width": 240.0,
+        "Height": 78.0,
+        "Text": null,
+        "Selected": true
+      },
+      "filter_hint_after_scroll": [
+        {
+          "Name": "2 von 3 Einträgen · Filter aktiv",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true,
+          "Left": 268.0,
+          "Top": 394.0,
+          "Width": 112.0,
+          "Height": 63.0,
+          "Text": null,
+          "Selected": null
+        }
+      ],
+      "screenshot": {
+        "name": "keyboard-revealed-file.png",
+        "sha256": "f2da38c18cb69b1767463dc7cde09a5320f74733ff4d1d61a3da5efc669503b9",
+        "width": 1100,
+        "height": 720,
+        "local_path": "build/qa-v124-onedrive-trash-uncertain/c278f76784/keyboard-revealed-file.png"
+      },
+      "status": "passed",
+      "app_exit_code": 0,
+      "language": "de",
+      "theme": "dark",
+      "process_scale_percent": 150
+    }
+  }
+}
