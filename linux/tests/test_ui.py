@@ -825,6 +825,58 @@ def test_windows_connections_refresh_preserves_action_status(window_without_inte
         dialog.close()
 
 
+def test_connections_refresh_discards_older_background_mount_list(window, app, monkeypatch, tmp_path):
+    from threading import Event
+    from opencommander import external_cloud, integrations, ui
+    from opencommander.connections_ui import ConnectionsDialog
+
+    window.integration_timer.stop()
+    wait(app, lambda: not window.integration_scanning)
+    started, release = Event(), Event()
+    disconnected = Event()
+    mount = tmp_path / 'Mounted share'
+    mount.mkdir()
+    record = dict(id='smb://nas.example.org/Public', name='QA share', path=str(mount),
+                  mounted=True, kind='Network', eject=False, unmount=True)
+
+    def invoke(*args, **kwargs):
+        if disconnected.is_set():
+            return []
+        if not started.is_set():
+            started.set()
+            if not release.wait(10):
+                raise TimeoutError('Test did not release the earlier scan')
+            return []
+        return [record]
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    monkeypatch.setattr(external_cloud, 'discover', lambda: [])
+    monkeypatch.setattr(ui, 'cloud_locations', lambda **kwargs: [])
+    dialog = None
+    try:
+        window.scan_integrations()
+        wait(app, started.is_set)
+        dialog = ConnectionsDialog(window)
+        dialog.timer.stop()
+        wait(app, lambda: not dialog.pending)
+        assert dialog.items.count() == 1
+        assert window.integration_locations == [record]
+        release.set()
+        wait(app, lambda: not window.integration_scanning)
+        assert window.integration_locations == [record]
+        assert any(button.text() == 'QA share' for button in window.place_buttons)
+
+        disconnected.set()
+        window.scan_integrations()
+        wait(app, lambda: not window.integration_scanning)
+        assert not window.integration_locations
+        assert all(button.text() != 'QA share' for button in window.place_buttons)
+    finally:
+        release.set()
+        if dialog is not None:
+            dialog.close()
+
+
 def test_connections_disconnect_failure_clears_busy(window_without_integration_scan, app, monkeypatch, tmp_path):
     window = window_without_integration_scan
     from opencommander import integrations

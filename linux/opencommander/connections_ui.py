@@ -151,7 +151,7 @@ class ConnectionsDialog(QDialog):
             self.items.addItem(item)
             if previous and previous['id'] == location['id']:
                 self.items.setCurrentItem(item)
-        self.main.integration_locations = locations
+        self.main.set_integration_locations(locations)
         self.main.update_places()
 
     def selected(self):

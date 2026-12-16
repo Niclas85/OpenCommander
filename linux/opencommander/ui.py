@@ -1793,6 +1793,7 @@ class MainWindow(QMainWindow):
         self.locations_label.setVisible(os.name == 'nt')
         layout.addWidget(self.locations_strip)
         self.integration_locations = []
+        self.integration_revision = 0
         self.integration_scanning = False
         self.integration_scan_cancel = threading.Event()
         self.integration_timer = QTimer(self)
@@ -3694,11 +3695,16 @@ class MainWindow(QMainWindow):
         for action in actions:
             action.reserved.extend(mounts.difference(action.reserved))
 
+    def set_integration_locations(self, locations):
+        self.integration_revision += 1
+        self.integration_locations = locations
+
     def scan_integrations(self):
         if self.integration_scanning or self.closing:
             return
         from .integrations import invoke
         self.integration_scanning = True
+        revision = self.integration_revision
         from .external_cloud import discover
         def scan():
             external = discover()
@@ -3714,7 +3720,8 @@ class MainWindow(QMainWindow):
             self.integration_scanning = False
             if not error:
                 locations, clouds, external = value
-                if locations is None:
+                # A connection or device action may already have published fresher locations.
+                if locations is None or revision != self.integration_revision:
                     locations = self.integration_locations
                 from .online_ui import mount_path
                 if os.name == 'nt':
@@ -3982,7 +3989,7 @@ class MainWindow(QMainWindow):
             if dialog:
                 dialog.populate(locations)
             else:
-                self.integration_locations = locations
+                self.set_integration_locations(locations)
                 self.update_places()
             status.setText(finished)
 
@@ -4284,7 +4291,7 @@ class MainWindow(QMainWindow):
             if error:
                 self.status.setText(str(error))
             else:
-                self.integration_locations = locations
+                self.set_integration_locations(locations)
                 mounted = next((row for row in locations if row.get('mounted') and row.get('path') and
                                 (row.get('volume_id') == device['id'] or row['id'] == device['id'])), None)
                 if mounted:
