@@ -1,0 +1,84 @@
+{
+  "build": "Windows v116 x64 / 0.3.25rc13",
+  "product_commit": "d23e0ce8",
+  "package": {
+    "zip_sha256": "21359d77443682b6a28419c22132ae58d5a2eb5374967267ebd1f8183913d838",
+    "zip_bytes": 130191496,
+    "zip_members_verified": 752
+  },
+  "exe_sha256": "51cdd4d2c2e0ec260f1cbf1f46be45496339abe91bc2f607361c55dad4135552",
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "8db66a2fc9407dd4e6f1c48bf139a5c8c37a84621481e793ded040a482ec6b51"
+  },
+  "method": "Native unpacked Windows executable with bundled rclone and a controlled local Graph service. Real read-only WinFsp mount; no provider account.",
+  "before": {
+    "build": "Windows v115",
+    "exe_sha256": "dbe0a4d9b5a51959a1fe6c00992bbdbccb88bc7ac0032c4b4231275ba54befda",
+    "visible": {
+      "rows": [
+        "206 button (Schaltfläche) (settable, string) QA OneDrive & Archiv ID: QApplication.MainWindow.QScrollArea.qt_scrollarea_viewport.commanderWorkspace.locationsStrip.locationsScroll.qt_scrollarea_viewport.places.place",
+        "111 text (Text) LINKS · QA OneDrive & Archiv • AKTIV ID: QApplication.MainWindow.QScrollArea.qt_scrollarea_viewport.commanderWorkspace.fileTransferSplitter.QScrollArea.qt_scrollarea_viewport.commanderPanes.pane.paneTitle",
+        "113 tab (Registerkarte) (disabled, settable, string) QA OneDrive & Archiv ID: QApplication.MainWindow.QScrollArea.qt_scrollarea_viewport.commanderWorkspace.fileTransferSplitter.QScrollArea.qt_scrollarea_viewport.commanderPanes.pane.paneTabs",
+        "114 tab item (Registerkartenelement) (selectable, disabled, settable, string) QA OneDrive & Archiv ID: QApplication.MainWindow.QScrollArea.qt_scrollarea_viewport.commanderWorkspace.fileTransferSplitter.QScrollArea.qt_scrollarea_viewport.commanderPanes.pane.paneTabs",
+        "170 tree item (Strukturelement) (selectable, settable, string) QA OneDrive count ID: QApplication.MainWindow.QScrollArea.qt_scrollarea_viewport.commanderWorkspace.fileTransferSplitter.QScrollArea.qt_scrollarea_viewport.commanderPanes.pane.filePaneSplitter.treePanel.folderTree"
+      ],
+      "dialog_saved": true,
+      "file_list_visible": true
+    }
+  },
+  "after": {
+    "window_closed": true,
+    "mount_removed": true,
+    "provider_configuration_unchanged": true,
+    "visible": {
+      "rows": [
+        "179 button (Schaltfläche) (settable, string) QA OneDrive & Archiv ID: QApplication.MainWindow.QScrollArea.qt_scrollarea_viewport.commanderWorkspace.locationsStrip.locationsScroll.qt_scrollarea_viewport.places.place",
+        "111 text (Text) LINKS · QA OneDrive & Archiv • AKTIV ID: QApplication.MainWindow.QScrollArea.qt_scrollarea_viewport.commanderWorkspace.fileTransferSplitter.QScrollArea.qt_scrollarea_viewport.commanderPanes.pane.paneTitle",
+        "113 tab (Registerkarte) (disabled, settable, string) QA OneDrive & Archiv ID: QApplication.MainWindow.QScrollArea.qt_scrollarea_viewport.commanderWorkspace.fileTransferSplitter.QScrollArea.qt_scrollarea_viewport.commanderPanes.pane.paneTabs",
+        "114 tab item (Registerkartenelement) (selectable, disabled, settable, string) QA OneDrive & Archiv ID: QApplication.MainWindow.QScrollArea.qt_scrollarea_viewport.commanderWorkspace.fileTransferSplitter.QScrollArea.qt_scrollarea_viewport.commanderPanes.pane.paneTabs",
+        "138 tree item (Strukturelement) (selectable, settable, string) QA OneDrive & Archiv ID: QApplication.MainWindow.QScrollArea.qt_scrollarea_viewport.commanderWorkspace.fileTransferSplitter.QScrollArea.qt_scrollarea_viewport.commanderPanes.pane.filePaneSplitter.treePanel.folderTree"
+      ],
+      "dialog_saved": true,
+      "file_list_visible": true
+    }
+  },
+  "automated": {
+    "rename-before.xml": {
+      "passed": 0,
+      "skipped": 0,
+      "failed": 1,
+      "junit_sha256": "1a0dcb0f833110ed4dbe07c67414db2daf367b5806f0a981e20142f1c827e887"
+    },
+    "tree-before.xml": {
+      "passed": 0,
+      "skipped": 0,
+      "failed": 1,
+      "junit_sha256": "fdff7fc7dd68696a40f646d80a4cbf28f9096cd3b19ca5db82963aa1dfeb5025"
+    },
+    "tree-after-source.xml": {
+      "passed": 2,
+      "skipped": 0,
+      "failed": 0,
+      "junit_sha256": "ae8f578076e48ff2a42f224665275bd7d23d31adb4d7c68dec529c581c98417d"
+    },
+    "windows-frozen.xml": {
+      "passed": 12,
+      "skipped": 0,
+      "failed": 0,
+      "junit_sha256": "68b843dac69f0fb1f31f86acfb1bdfb2fd6c09ecdeb459afdaec123badf5ee4c"
+    },
+    "linux-ui.xml": {
+      "passed": 16,
+      "skipped": 2,
+      "failed": 0,
+      "junit_sha256": "5cc88a0b29623aa709d18fd5c0ee6767947205eb5435a78042dff23a55c473a2"
+    }
+  }
+}

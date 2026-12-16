@@ -475,3 +475,7 @@ Betroffene Fälle **NAV-01, PROP-06 und PROP-07**. Im vollständigen v112-Regres
 ### WIN-20261216-14 · Registerkarte zeigt internen Online-Einhängepunkt
 
 Beim Wiederöffnen des iCloud-Orts zeigte v113 eine interne `oc_…`-Kennung. v114 aus `3b347ff1` übernimmt den gespeicherten Ortsnamen für die aktive Registerkarte am Stamm des Online-Orts. Der Windows-Nachtest prüft lokale und gespeicherte Ansichten, den Unterordner und die Wiederherstellung. Zwei echte iCloud-Prozessstarts zeigten den Namen und dieselbe geprüfte Testdatei. [Paket- und Neustartbeleg](../evidence/windows-goal-local/windows-v114-online-tab-icloud-restart-3b347ff1.json)
+
+### WIN-20261216-15 · Geöffnete Ortsansicht behält den alten Anzeigenamen
+
+Der Umbenennungstest reproduzierte den veralteten Registerkartennamen in v114 und den veralteten Ordnerbaumnamen in v115. v116 aus `d23e0ce8` aktualisiert beide im geöffneten Dateibereich. Die Vorher-Nachher-Prüfung verwendete die unveränderten Windows-EXEs, einen isolierten Graph-Testdienst und einen schreibgeschützten WinFsp-Mount. [Paket- und Dialogbeleg](../evidence/windows-goal-local/windows-v116-online-location-rename-d23e0ce8.json)
