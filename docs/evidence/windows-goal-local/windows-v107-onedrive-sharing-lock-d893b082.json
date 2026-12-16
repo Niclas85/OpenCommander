@@ -1,0 +1,143 @@
+{
+  "case": "CLOUD-05",
+  "manual_case_status": "partial, live provider-side revocation still outstanding",
+  "build": "Windows v107 / 0.3.25rc13 x64",
+  "product_commit": "d893b0827c22dcc26861c0c709a54fa895983589",
+  "mac_reference": "28cd1e40 (observed later Build 722), exact Build 718 still unavailable",
+  "pre_fix": "Four targeted Windows tests failed when saving the rotated grant encountered ERROR_SHARING_VIOLATION.",
+  "recovery": "Bounded local retries only. Every attempt rechecks the saved profile. The app preserves a separately confirmed reconnection and honours cancellation.",
+  "native": {
+    "exe_sha256": "68fd0e4ec9749090db261608ef1ecd891541fb3d3a5308c803fb093967a31340",
+    "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+    "windows_sharing_error": 32,
+    "old_grant_observed_with_pending_binding": true,
+    "account_identity_unchanged": true,
+    "restarted_listing_used_saved_rotation": true,
+    "control_sha256": "6eec8010f59feb236722f5e7e903624e22ad6ed4c5fcf3efe15f276dd15e8d6a",
+    "events": [
+      [
+        "baseline",
+        "metadata",
+        "old"
+      ],
+      [
+        "baseline",
+        "metadata",
+        "old"
+      ],
+      [
+        "baseline",
+        "metadata",
+        "old"
+      ],
+      [
+        "baseline",
+        "metadata",
+        "old"
+      ],
+      [
+        "baseline",
+        "children",
+        "old"
+      ],
+      [
+        "rotation",
+        "windows-sharing-violation",
+        32
+      ],
+      [
+        "rotation",
+        "refresh"
+      ],
+      [
+        "rotation",
+        "metadata",
+        "new"
+      ],
+      [
+        "rotation",
+        "metadata",
+        "new"
+      ],
+      [
+        "rotation",
+        "releasing-real-sharing-lock"
+      ],
+      [
+        "rotation",
+        "metadata",
+        "new"
+      ],
+      [
+        "rotation",
+        "children",
+        "new"
+      ],
+      [
+        "reopened",
+        "metadata",
+        "new"
+      ],
+      [
+        "reopened",
+        "children",
+        "new"
+      ]
+    ],
+    "all_processes_closed": true,
+    "provider": "Loopback Microsoft Graph and OAuth fixtures; real Windows file sharing"
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "7af948d93e21d6268e8b335636a976934bed533fccd9ceae2d6641a8efa4e597"
+  },
+  "manifest": {
+    "entries": 752,
+    "manifest_sha256": "7af948d93e21d6268e8b335636a976934bed533fccd9ceae2d6641a8efa4e597",
+    "app_exe_sha256": "68fd0e4ec9749090db261608ef1ecd891541fb3d3a5308c803fb093967a31340",
+    "previous_manifest_sha256": "32716153cf0a0247332d4f0b396a45a5864504d12bdb27914769e7f30dc522d6",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.cloud_listing",
+      "opencommander.server_connections"
+    ]
+  },
+  "archive": {
+    "zip_sha256": "4718beaf356debf2f6c100eb078e9268a9d32774674e5a3bbf088ccd2622731d",
+    "zip_bytes": 130183639,
+    "zip_members_verified": 752
+  },
+  "windows_focused": {
+    "tests": 106,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "passed": 106,
+    "path": "build/qa-v107-onedrive-local-persistence/windows-focused.xml",
+    "sha256": "849b766acd61002b208c3d9f0e549bf0504b4f739ff8ebc5c1619c65c281e72e"
+  },
+  "windows_integration": {
+    "tests": 24,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "passed": 24,
+    "path": "build/qa-v107-onedrive-local-persistence/windows-integration.xml",
+    "sha256": "71360b67a8ee9fcc43e1e530f0255f2ca7b6cc85854f376c705c359e6a2fb7f8"
+  },
+  "linux_focused": {
+    "tests": 114,
+    "skipped": 16,
+    "failures": 0,
+    "errors": 0,
+    "passed": 98,
+    "path": "build/qa-v107-onedrive-local-persistence/linux-focused.xml",
+    "sha256": "c789d03b99130bac990505dd000edcdc42b19bbf0df2cbd97a53ca3037b63f83"
+  }
+}

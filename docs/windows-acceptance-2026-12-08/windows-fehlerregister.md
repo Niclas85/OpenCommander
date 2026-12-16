@@ -452,3 +452,8 @@ Betroffene Fälle **JOB-04, JOB-05, 708-TRASH-GUARDS**. In v104 konnte nach Beka
 ### WIN-20261216-09 · Dropbox fordert bei abgewiesenem Zugriffstoken zu früh eine Neuanmeldung
 
 Betroffener Fall **CLOUD-05**. v106 aus a4792ff9 versucht bei einer direkten Windows-Dateiliste zuerst die vorhandene Sitzung zu erneuern. Der Nachtest der entpackten EXE bestätigte die Erneuerung nach HTTP 401, die unveränderte Kontobindung und den erneuten Abruf nach App-Neustart. Der simulierte Widerruf blieb von der erfolgreichen Erneuerung unterscheidbar. Für den Live-Widerruf fehlt ein separates Dropbox-Testkonto. [Prüfprotokoll](../evidence/windows-goal-local/windows-v106-dropbox-renewal-a4792ff9.json)
+
+
+### WIN-20261216-10 · Vorübergehende Dateisperre unterbricht das Speichern einer OneDrive-Sitzung
+
+Betroffener Fall **CLOUD-05**. Eine Rotation beim Anbieter konnte erfolgreich sein, obwohl Windows das Ersetzen der lokalen Konfiguration vorübergehend verweigerte. v107 aus d893b082 speichert denselben bereits empfangenen Schlüssel nach Freigabe der Konfiguration. Kontobindung und Neustart bestanden in der entpackten Windows-EXE. [Prüfprotokoll](../evidence/windows-goal-local/windows-v107-onedrive-sharing-lock-d893b082.json)

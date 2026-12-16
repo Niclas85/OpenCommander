@@ -2489,3 +2489,12 @@ Die Matrix enthält weiterhin 129 bestandene und 29 teilbelegte Fälle. Die vorh
 | AUTH-01, AUTH-04 bis AUTH-06, AUTH-09, CLOUD-05, CLOUD-09, MEDIA-09 | Dedizierte Online-Testkonten oder fehlende Anbieterfreigaben für Browser-Anmeldung, Widerruf, Teilen und Tests an grossen Medien. Dropbox und iCloud über 2 GiB stehen für MEDIA-09 aus. |
 
 Der externe Git-Abgleich lieferte weiterhin keinen Branch oder Tag für macOS Build 718.
+
+
+### Windows v107 · OneDrive-Sitzung bei vorübergehend gesperrter Konfiguration
+
+Wenn Windows nach der OneDrive-Tokenrotation den Austausch der privaten Konfigurationsdatei blockierte, schlug das Speichern in v106 fehl. v107 aus d893b082 wiederholt das lokale Speichern mit einer Zeitgrenze und prüft vor jeder Wiederholung den weiterhin gespeicherten Kontostand. Die Tests decken zusätzlich einen Abbruch, eine zwischenzeitliche Neuanmeldung und eine unterbrochene Aktualisierung der Kontobindung nach bereits gespeichertem Token ab.
+
+Die entpackte EXE verwendete das unveränderte Paket-rclone und einen lokalen Microsoft-Graph- und OAuth-Testdienst. Ein echtes Windows-Dateihandle verhinderte das Ersetzen der Konfiguration mit WinError 32. Der Test beobachtete das alte Token und die vorbereitete Kontobindung vor der Freigabe. Nach Freigabe speicherte die EXE das bereits empfangene neue Token, las die Liste und verwendete dieselbe Sitzung im nächsten App-Prozess. Der Testdienst verzeichnete genau eine erfolgreiche Erneuerung. Die Kontobindung und die SHA-256 der lokalen Kontrolldatei blieben gleich. Die Testfenster wurden geschlossen.
+
+106 gezielte Windows-Prüfungen und ein ergänzender Lauf mit 24 Windows-Prüfungen bestanden. Unter Ubuntu bestanden 98 Prüfungen und 16 wurden übersprungen. Der Paket-Selbsttest und der SHA-256-Abgleich aller 752 frisch entpackten Dateien bestanden. Die Vergleichskorrektur für den lokalen Anmeldespeicher ist in macOS Build 722 belegt. Der genaue Referenzstand 718 und der echte Microsoft-Widerruf in CLOUD-05 bleiben offen. [Prüfprotokoll](../evidence/windows-goal-local/windows-v107-onedrive-sharing-lock-d893b082.json) · [Windows-ZIP](../../build/qa-v107-onedrive-local-persistence/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-v107-onedrive-local-persistence/package-reviewed/artifacts/SHA256SUMS)
