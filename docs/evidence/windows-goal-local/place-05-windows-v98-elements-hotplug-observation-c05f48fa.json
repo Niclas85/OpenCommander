@@ -1,0 +1,42 @@
+{
+  "build": "Windows v98 x64",
+  "product_commit": "c05f48fa",
+  "related_cases": [
+    "PLACE-05",
+    "DEVICE-01"
+  ],
+  "windows_drive_type_for_elements": 3,
+  "helper_classifies_elements_as_usb": true,
+  "stable_volume_identity_matches_windows": true,
+  "helper_classifies_internal_ntfs_as_drive": true,
+  "fixed_media_shell_eject_flag": false,
+  "package": {
+    "entries": 749,
+    "manifest_sha256": "ff327e0fe5fbd65d827cbe83088bf799818d0ff7d33aff7b515b48180ce53957",
+    "app_exe_sha256": "c3aa215f07e01553994b34a04116c18b1d52171ab04441d21a53d8976b95d9f5",
+    "previous_manifest_sha256": "d1af9e809d7cddc4a189581358fa62bb8cb06a8207b180346552cd932ae6cfd9",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.operations"
+    ]
+  },
+  "visible_order_after_legacy_settings_migration": [
+    "QA Place B",
+    "Elements (D:)",
+    "QA Place A"
+  ],
+  "visible_order_after_restart": [
+    "QA Place B",
+    "Elements (D:)",
+    "QA Place A"
+  ],
+  "status": "incomplete",
+  "reason": "AssertionError('The original USB volume did not leave Windows')",
+  "test_windows_closed": true,
+  "archive_sha256": "d3099cdd5eb15c96ca5c70931ee8dd51c30f6a6df480586d51cbae3dcee42e8c",
+  "observation_timeout_seconds": 480,
+  "windows_saw_volume_absent": false,
+  "reconnect_phase_reached": false,
+  "test_issued_eject_command": false,
+  "volume_available_when_test_closed": true
+}
