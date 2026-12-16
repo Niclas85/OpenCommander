@@ -1,0 +1,53 @@
+{
+  "case": "FILE-05",
+  "build": "Windows v99 x64",
+  "product_commit": "d37e803d",
+  "expected": "The older completed cut consumes only its own clipboard selection. A later Copy or Cut for identical paths remains available.",
+  "baseline": "On v98 the successful completion callback cleared the newer Copy or Cut even though the two clipboard selections came from separate user actions.",
+  "result": "Windows v99 kept the newer Copy and Cut in separate regression scenarios. The existing successful Cut still cleared its original clipboard data.",
+  "coverage": "The queued completion order was controlled in Qt offscreen using the exact opencommander.ui bytecode from the v99 EXE. Linux ran focused source tests in WSL. The actual v99 EXE separately passed the normal package smoke test. No Explorer mouse drag was attempted.",
+  "package": {
+    "entries": 749,
+    "manifest_sha256": "39961ce6a7f056608f4cf359b4c6d41ebf18b6df3021a3a2f2037f75eb5bb722",
+    "app_exe_sha256": "b8f08075a47ae311e79ce546d079f32246e4a53c8cb0f12673cc1d5ad434c72b",
+    "previous_manifest_sha256": "ff327e0fe5fbd65d827cbe83088bf799818d0ff7d33aff7b515b48180ce53957",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.ui"
+    ],
+    "zip_sha256": "cdb188664e842f064ce20e96a80eda35d5b5aec4c2760acaab45c2b570580068",
+    "zip_bytes": 130174044,
+    "zip_members_verified": 749
+  },
+  "baseline_regression": {
+    "local_path": "build/qa-v99-clipboard-revision/windows-v98-frozen-before.xml",
+    "sha256": "29661b7bb163e9951154a9c0123878e8ded3290a0337230e473c1d34c6a1872b",
+    "cases": 2,
+    "failed": 2,
+    "skipped": 0
+  },
+  "packaged_ui_regression": {
+    "local_path": "build/qa-v99-clipboard-revision/windows-frozen-ui.xml",
+    "sha256": "323631b98d56c9f6b176dacdaadf7b7114eef62d7847e5fc811ee3806b70ee7b",
+    "cases": 6,
+    "failed": 0,
+    "skipped": 0
+  },
+  "linux_source_regression": {
+    "local_path": "build/qa-v99-clipboard-revision/linux-clipboard.xml",
+    "sha256": "5d2ec9aafd6b6238274cee748bbf556c9db474a8b0d8b5916cb13607bf8f6743",
+    "cases": 6,
+    "failed": 0,
+    "skipped": 0
+  },
+  "actual_exe_smoke": {
+    "elapsed_seconds": 4.578,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  }
+}
