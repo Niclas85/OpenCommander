@@ -1,0 +1,41 @@
+{
+  "case": "AUTH-09",
+  "status": "partial",
+  "build": "Windows v102 x64 / 0.3.25rc13",
+  "expected": "The portable package loads the registered default Desktop OAuth identity and preserves a profile-specific identity.",
+  "package": {
+    "product_commit": "17fcb01c",
+    "zip_sha256": "b64faf5171830c97ea6bdb19fb3212aad458b645225c951cbd2c2632b16f868f",
+    "zip_bytes": 130176820,
+    "zip_members_verified": 752,
+    "manifest_sha256": "5ac21dda250d7a89b0acad2b62d9df92dfce3d9b7317d324a1b17fe9a521b666",
+    "app_exe_sha256": "807ee7151a5f929d9fca77c90f9f87f49c7a938946d75866e756a583b12e35ab",
+    "publisher_identity_passed_schema": true,
+    "publisher_identity_matches_previously_verified_windows_package": true,
+    "only_publisher_asset_added_to_v102": true
+  },
+  "google": {
+    "frozen_selector_matches_package_source": true,
+    "registered_publisher_default_is_selected": true,
+    "explicit_test_identity_takes_precedence": true,
+    "stored_test_identity_preserved_on_reconnect": true,
+    "opened_account_or_sent_authorization_request": false
+  },
+  "package_check": {
+    "require_publisher_google": true,
+    "exit_code": 0,
+    "sha256": "6fb974d7923ac1867ba04a00173d7b364caa9616b14556c90d1c7e436edb656d"
+  },
+  "frozen_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "qt_platform": "offscreen",
+    "isolated_profile": true,
+    "sha256": "cd8722297ea9b74c6178865c993614dd002e7aacaf45811d91e4ac6dc4f46360"
+  },
+  "pending": "Fresh browser authorisation and real provider file listing with a separate account."
+}
