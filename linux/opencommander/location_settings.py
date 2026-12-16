@@ -387,7 +387,8 @@ class LocationSettingsDialog(QDialog):
         if selected['name'] == smb_name(old_path):
             selected['name'] = smb_name(uri)
         selected['path'] = uri
-        selected.pop('smb_account', None)
+        if identity != location_identity(old_path):
+            selected.pop('smb_account', None)
         self.refresh()
         self.save()
         self.select_path(uri)

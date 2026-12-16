@@ -1727,6 +1727,34 @@ def test_connections_smb_password_retry_browse_and_open_in_the_same_pane(window,
     assert calls[-1] == ('connect-location', 'smb://WORKGROUP;alice@192.168.0.22/Public', None)
 
 
+def test_edit_smb_preserves_account_only_for_the_same_saved_location(window, monkeypatch):
+    from PySide6.QtWidgets import QInputDialog
+
+    original = 'smb://qa.invalid/Public'
+    account = dict(username='test-user', domain='QA')
+    window.remember_smb(original, account=account)
+    window.location_settings()
+    dialog = window.location_settings_dialog
+    assert dialog.select_path(original)
+    dialog.table.item(dialog.table.currentRow(), 1).setText('QA share')
+
+    address = 'smb://QA.invalid:445/public'
+    monkeypatch.setattr(QInputDialog, 'getText', lambda *args, **kwargs: (address, True))
+    dialog.smb_edit_button.click()
+    saved, = window.saved_smb_locations()
+    assert saved['path'] == 'smb://qa.invalid/public'
+    assert saved['name'] == 'QA share'
+    assert saved['smb_account'] == account
+
+    address = 'smb://qa.invalid/other'
+    dialog.smb_edit_button.click()
+    saved, = window.saved_smb_locations()
+    assert saved['path'] == address
+    assert saved['name'] == 'QA share'
+    assert 'smb_account' not in saved
+    dialog.close()
+
+
 def test_connections_refresh_discards_older_background_mount_list(window, app, monkeypatch):
     from threading import Event
     from opencommander import integrations
