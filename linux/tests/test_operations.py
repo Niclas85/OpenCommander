@@ -1,3 +1,4 @@
+from dataclasses import asdict, replace
 import errno
 import os
 from pathlib import Path
@@ -8,7 +9,7 @@ from types import SimpleNamespace
 import pytest
 from opencommander import operations as ops
 from opencommander.operations import FileEngine, SafetyError, CleanupError, Cancelled
-from opencommander.filesystem import listing, archive_listing
+from opencommander.filesystem import Entry, archive_listing, folder_version, listing
 
 
 @pytest.fixture
@@ -676,6 +677,19 @@ def test_undo_cancel_during_verification_retains_both_files(fixture, monkeypatch
     monkeypatch.setattr(engine, 'check_cancel', check)
     engine.undo(operation['id'])
     assert not (right / source.name).exists()
+
+
+def test_local_listing_retains_path_values_and_metadata(tmp_path):
+    source = write(tmp_path / 'Grüße.txt')
+    entry = listing(tmp_path)[0]
+    checked = listing(tmp_path, folder_proof=folder_version(tmp_path))[0]
+
+    assert isinstance(entry.path, Path)
+    assert entry.path == checked.path == source
+    assert entry.file_stamp == checked.file_stamp
+    assert entry == Entry(entry.name, source, False, entry.size, entry.modified)
+    assert replace(entry, size=0).path == source
+    assert asdict(entry)['path'] == source
 
 
 def test_local_listing_stops_when_cancelled(tmp_path, monkeypatch):

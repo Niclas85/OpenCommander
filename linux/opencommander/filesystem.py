@@ -12,10 +12,26 @@ from .path_probe import file_stamp, folder_identity, identified_entry_stat, link
 from .platform_support import native_path
 
 
+class _EntryPath:
+    """Keep scanned paths as strings until an entry's path is needed."""
+
+    def __get__(self, entry, owner=None):
+        if entry is None:
+            # Dataclasses interprets this as a required constructor argument.
+            raise AttributeError('An entry requires a path')
+        path = entry._path
+        if isinstance(path, str):
+            path = entry._path = Path(path)
+        return path
+
+    def __set__(self, entry, path):
+        entry._path = path
+
+
 @dataclass
 class Entry:
     name: str
-    path: Path
+    path: Path = _EntryPath()
     directory: bool
     size: int = 0
     modified: float = 0
@@ -92,7 +108,7 @@ def listing(directory: Path, hidden=False, cancel=None, *, folder_proof=None):
                 return []
             if not hidden and item.name.startswith('.'):
                 continue
-            entry_path = directory / item.name if descriptor_scan else Path(item.path)
+            entry_path = directory / item.name if descriptor_scan else item.path
             try:
                 info = identified_entry_stat(item)
                 if not hidden and getattr(info, 'st_file_attributes', 0) & 2:
