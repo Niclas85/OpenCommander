@@ -1,0 +1,67 @@
+{
+  "case": "AUTH-05",
+  "product_commit": "c7683ec5",
+  "exe_sha256": "0947ec16145c0dbfed936987abb6cec025546b02aa6a042fe9c6bcac54e639d5",
+  "fixture_name": "OC iCloud QA restart b7d689348b.txt",
+  "archive_sha256": "996ad476328bb743ac7ed9ef526cb106b395d151d6e04ac9a5865c7c0537e367",
+  "fixture_sha256": "17f5a7322776bac36cdbd66f5e3ea90f453996d08725c64d7e4f7d8b5fb28f3b",
+  "rounds": [
+    {
+      "round": 1,
+      "app_pid": 99188,
+      "mount_pid": 100876,
+      "mounted_sha256": "17f5a7322776bac36cdbd66f5e3ea90f453996d08725c64d7e4f7d8b5fb28f3b",
+      "visible_file_list": true,
+      "normal_exit": true,
+      "mount_removed": true
+    },
+    {
+      "round": 2,
+      "app_pid": 42588,
+      "mount_pid": 31564,
+      "mounted_sha256": "17f5a7322776bac36cdbd66f5e3ea90f453996d08725c64d7e4f7d8b5fb28f3b",
+      "visible_file_list": true,
+      "normal_exit": true,
+      "mount_removed": true
+    }
+  ],
+  "provider_fixture_removed": true,
+  "prior_QA_configuration_unchanged": true,
+  "status": "passed for saved-session restart",
+  "independent_provider_download_sha256_before_and_after": "17f5a7322776bac36cdbd66f5e3ea90f453996d08725c64d7e4f7d8b5fb28f3b",
+  "session_expiry_precondition": {
+    "case": "REG-XP-156",
+    "product_commit": "c7683ec5",
+    "exe_sha256": "0947ec16145c0dbfed936987abb6cec025546b02aa6a042fe9c6bcac54e639d5",
+    "backend_sha256": "8b71244cad2cf791dc5725ee989625e4cbc548e5a249fb045ebaa7258efb2810",
+    "results": {
+      "december_01_qa": {
+        "exit_code": 3,
+        "invalid_global_session": false,
+        "http_421": false,
+        "trust_token_expired": false,
+        "missing_qa_scope": true,
+        "web_access_guidance": false,
+        "timeout": false,
+        "reference_config_unchanged": true,
+        "isolated_scope": true,
+        "operation": "read-only lsjson --stat",
+        "private_profile_removed": true
+      },
+      "v108_sign_in_qa": {
+        "exit_code": 3,
+        "invalid_global_session": false,
+        "http_421": false,
+        "trust_token_expired": false,
+        "missing_qa_scope": true,
+        "web_access_guidance": false,
+        "timeout": false,
+        "reference_config_unchanged": true,
+        "isolated_scope": true,
+        "operation": "read-only lsjson --stat",
+        "private_profile_removed": true
+      }
+    }
+  },
+  "provider_fixture_cleanup_after_initial_download_adapter_failure": true
+}
