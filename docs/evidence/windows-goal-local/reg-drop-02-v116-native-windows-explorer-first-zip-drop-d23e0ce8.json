@@ -1,0 +1,31 @@
+{
+  "case": "REG-DROP-02",
+  "product_commit": "d23e0ce8",
+  "exe_sha256": "51cdd4d2c2e0ec260f1cbf1f46be45496339abe91bc2f607361c55dad4135552",
+  "source_archive_sha256": "b1898d18dd89ae0e4fb9746d28d06aa3abc3e56150ffb350b8efbb85f4aff08f",
+  "member_sha256": {
+    "  Datei-日本語.txt": "5e99a2f7ef6f987f8656628a1679b1be859fb40e386c52beb8941bdbcd33b3e8",
+    "Ordner.mit.Punkt/Nested.txt": "ccf83cda6d331fa9b570010193ccef58e7c0240f7c34209bbd55fdc9ec99d91c",
+    "Ordinary.txt": "1f3f78d918c2d3bbac01d18014b702414a3c26c2ad363c5d7a03ab8fd9d7e0a2",
+    "ZIP Not selected.txt": "b4c69521e26b26b7689983931a5c886da138557e37a4beba42b7e5419c6f16a4"
+  },
+  "shell_name_notice": [
+    "File Explorer can remove leading spaces. Extract in OpenCommander to keep them."
+  ],
+  "explorer_file_name_and_sha256": {
+    "Datei-日本語.txt": "5e99a2f7ef6f987f8656628a1679b1be859fb40e386c52beb8941bdbcd33b3e8"
+  },
+  "explorer_preserves_leading_spaces": false,
+  "test_windows_closed": true,
+  "build": "Windows v116 x64 / 0.3.25rc13",
+  "status": "partial",
+  "package_zip_sha256": "21359d77443682b6a28419c22132ae58d5a2eb5374967267ebd1f8183913d838",
+  "native_file_drop_verified": true,
+  "archived_source_unchanged": true,
+  "second_gesture": "Source still displayed the first file as selected. No second staging object or Explorer folder appeared.",
+  "foreground_test_overlapped_first_source_partition": true,
+  "screenshot_sha256": {
+    "native-explorer-file.png": "1618f8c7d1915f520d29331097af0bf11874abf29471eb639c2c780428e39835",
+    "native-explorer-folder.png": "eefef2b40e94dffcabfe429b6bce579d72d54918d99f079bbfa3c16d46c23e3c"
+  }
+}

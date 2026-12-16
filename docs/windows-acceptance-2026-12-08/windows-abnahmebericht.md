@@ -2680,6 +2680,10 @@ Die zwei Läufe aus dem Git-Archiv `3b347ff1` deckten alle 1’403 Fälle ab. 1�
 
 Die entpackte v114-EXE erstellte 20 Windows-Aufnahmen mit der synthetischen Vergleichsansicht, in Deutsch und Englisch, in Hell und Dunkel sowie bei 100, 150 und 200 Prozent Prozessskalierung. Die Prüfsummen aller 20 Windows-PNGs und der fünf älteren Mac-PNGs wurden erneut geprüft. Die Aufnahmen und plattformspezifischen Unterschiede sind im Bildvergleich verlinkt. [Bildvergleich](windows-macos-708-bildvergleich.md#vergleichsaufnahmen-aus-windows-v114)
 
+### Windows v116 · Einzelne ZIP-Datei in den echten Explorer gezogen
+
+Eine native Mausgeste übergab «  Datei-日本語.txt» aus der geöffneten ZIP-Ansicht an ein getrenntes Explorer-Fenster mit eigenem Testordner. Der Übergabeordner erhielt den vollständigen Dateinamen. Explorer kürzte beide führenden Leerzeichen. OpenCommander zeigte den Hinweis dazu. Die SHA-256-Werte der ZIP-Datei, der Übergabedatei und der Explorer-Kopie wurden getrennt geprüft. Bei der folgenden Ordnergeste zeigte das Quellfenster noch die vorherige Dateiauswahl. Es entstand weder ein zweiter Übergabeordner noch ein neuer Zielordner. Beide Fenster wurden regulär geschlossen. Die Einzeldatei ist belegt. Ordner und Mehrfachauswahl bleiben für REG-DROP-02 auf v116 offen. [Echter Explorer-Nachtest mit SHA-256](../evidence/windows-goal-local/reg-drop-02-v116-native-windows-explorer-first-zip-drop-d23e0ce8.json)
+
 ### DEVICE-06 · Erneute lesende Prüfung von SanDisk E:
 
 Die lesende CHKDSK-Prüfung von SanDisk E: endete mit Code 0 und meldete keine erkannten Dateisystemfehler. Windows meldete während der Prüfung, dass das Volume in Benutzung war. Die anschliessenden Abfragen bestätigten weiterhin das Dirty-Bit und den Status «Full Repair Needed». Auf das Medium wurden keine Testdateien geschrieben. [Windows-Datenträgerstatus](../evidence/windows-goal-local/windows-sandisk-e-exfat-read-only-chkdsk-and-dirty-status-20261216.json)
