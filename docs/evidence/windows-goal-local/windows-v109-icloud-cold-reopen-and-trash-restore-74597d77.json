@@ -1,0 +1,78 @@
+{
+  "build": "Windows v109 x64 / 0.3.25rc13",
+  "product_commit": "74597d77",
+  "cases": [
+    "AUTH-05",
+    "CLOUD-01",
+    "TRASH-04",
+    "708-TRASH-ICLOUD"
+  ],
+  "provider_recovery_status": "passed",
+  "exact_user_mfa_step_status": "awaiting confirmation",
+  "archive": {
+    "zip_sha256": "49a500a115885c56534190a3f5a3d87e6d241bfcc212508bcf6bb1b6b116f470",
+    "zip_bytes": 130185425,
+    "zip_members_verified": 752
+  },
+  "actual_exe_cold_reopen": {
+    "initial_test_mount_detached": true,
+    "confirmed_no_mount_before_restart": true,
+    "new_v109_rclone_mount_process": true,
+    "restored_from_saved_pane_without_manual_sign_in": true,
+    "directory_read_succeeded": true,
+    "directory_has_entries": true,
+    "build": "Windows v109",
+    "product_commit": "74597d77",
+    "app_exe_sha256": "e9d43045d4d70225da540dc595a3df0f9f37bc21e7fb64b871a4f257287ba937",
+    "rclone_exe_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+    "test_process_closed": true,
+    "test_mount_detached": true,
+    "profile_retained": true,
+    "app_saved_left_pane_as_icloud": true,
+    "no_provider_names_or_file_contents_recorded": true
+  },
+  "frozen_package_trash": {
+    "build": "Windows v109",
+    "commit": "74597d77",
+    "exe_sha256": "e9d43045d4d70225da540dc595a3df0f9f37bc21e7fb64b871a4f257287ba937",
+    "fixture": "OpenCommander-QA-Restore-36d3ac031a4b",
+    "file": "qa-36d3ac031a4b-file.txt",
+    "folder": "qa-36d3ac031a4b-folder",
+    "hashes": {
+      "qa-36d3ac031a4b-file.txt": "e3b89ecc764baab49d7c153cd8ffed2040ea8eeca55a7217b5fb493d40795088",
+      "qa-36d3ac031a4b-folder/child.txt": "ae3a8c210105624b7121fc4bf70628099515e08b490f4ad8f3bf7d1495e86457",
+      "control.txt": "940284747247bfac179bac1af9d18d527140430fa1cd6c310d5a170f2c7b42bf"
+    },
+    "local_control_sha256": "cf09683f9117efc547a489cfd7065f495df5f54a26b9a583604c6460d2099d7e",
+    "provider_trash_receipts": 2,
+    "provider_active_listing_held_only_control": true,
+    "qa_root_left_in_place_for_provider_restore": true,
+    "private_original_qa_profile_unchanged": true,
+    "local_download_target_unchanged": true,
+    "no_app_recovery_directory": true
+  },
+  "independent_restore_verification": {
+    "fixture": "OpenCommander-QA-Restore-36d3ac031a4b",
+    "file_and_folder_present_in_original_qa_location": true,
+    "restored_file_sha256_matches": true,
+    "restored_nested_file_sha256_matches": true,
+    "remote_and_local_control_unchanged": true,
+    "provider_fixture_retained": true,
+    "private_original_qa_profile_unchanged": true
+  },
+  "browser": {
+    "provider": "iCloud Drive, Codex in-app browser",
+    "view": "Zuletzt gelöscht",
+    "exact_file_and_folder_seen": true,
+    "file_restored_individually": true,
+    "folder_restored_individually": true,
+    "both_removed_from_provider_trash_view": true,
+    "other_entries_selected": false
+  },
+  "qa_cleanup": {
+    "temporary_credential_copy_removed": true,
+    "existing_test_profile_retained": true,
+    "restored_provider_fixture_retained": true
+  },
+  "scope": "The actual portable app started from a cold mount. The trash action used matching v109 package bytecode and a scoped synthetic folder. The recovery actions were done in the real iCloud website and verified with independent reads."
+}
