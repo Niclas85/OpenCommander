@@ -757,6 +757,11 @@ class OnlineDialog(QDialog):
             outer.insertWidget(outer.indexOf(self.next_button) + 1, self.import_button)
             for widget in web_widgets:
                 outer.addWidget(widget)
+            # Reparenting into the fixed footer changes Qt's implicit tab order.
+            self.setTabOrder(self.next_button, self.import_button)
+            self.setTabOrder(self.import_button, self.restart_button)
+            self.setTabOrder(self.restart_button, self.icloud_web_button)
+            self.setTabOrder(self.icloud_web_button, self.cancel_button)
             self.name.setPlaceholderText('iCloud Drive online')
         else:
             self.resize(self.locations_size)
@@ -766,6 +771,10 @@ class OnlineDialog(QDialog):
             outer.addWidget(self.import_button)
             for widget in (self.icloud_web_button, self.icloud_web_feedback, self.icloud_web_hint):
                 self.form_layout.insertWidget(self.form_layout.indexOf(self.google_custom), widget)
+            self.setTabOrder(self.microsoft_device_code, self.icloud_web_button)
+            self.setTabOrder(self.copy_browser_button, self.cancel_button)
+            self.setTabOrder(self.cancel_button, self.restart_button)
+            self.setTabOrder(self.restart_button, self.import_button)
             self.name.setPlaceholderText('Anzeigename / Display name')
         self.provider_changed()
 

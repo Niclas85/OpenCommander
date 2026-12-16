@@ -2878,6 +2878,28 @@ def test_onedrive_button_starts_browser_flow_without_expert_questions(window, ap
     dialog.close()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows iCloud setup dialog')
+def test_icloud_setup_tabs_follow_visible_actions(window, app):
+    for _ in range(2):
+        window.online_locations(icloud_setup=True)
+        dialog = window.online_dialog
+        app.setActiveWindow(dialog)
+        app.processEvents()
+        dialog.name.setFocus()
+        assert app.focusWidget() is dialog.name
+        for action in (dialog.next_button, dialog.import_button, dialog.icloud_web_button, dialog.cancel_button):
+            QTest.keyClick(app.focusWidget(), Qt.Key_Tab)
+            assert app.focusWidget() is action, (app.focusWidget(), action.text())
+        QTest.keyClick(dialog.cancel_button, Qt.Key_Tab, Qt.ShiftModifier)
+        assert app.focusWidget() is dialog.icloud_web_button
+
+        dialog.hide()
+        window.online_locations()
+        assert not dialog.icloud_setup
+        dialog.hide()
+    dialog.close()
+
+
 def test_icloud_dialog_explains_apple_credentials_and_masks_password(window, app):
     window.online_locations()
     dialog = window.online_dialog
