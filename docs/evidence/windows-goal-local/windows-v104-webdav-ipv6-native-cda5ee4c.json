@@ -1,0 +1,62 @@
+{
+  "build": "Windows v104 x64 / 0.3.25rc13",
+  "commit": "cda5ee4c",
+  "status": "passed",
+  "case_ids": [
+    "708-WEBDAV-LOCAL"
+  ],
+  "test_variant": "IPv6 HTTPS WebDAV loopback",
+  "package_sha256": "b0d6840ee636690ba768e16eab8f65c604943879c7fa19100e4796fe84cb9a6c",
+  "app_sha256": "7d9f64688420062b6610034ef55701456ceca406e0b6def963025a5a851b1511",
+  "transport": {
+    "host": "::1",
+    "protocol": "TLSv1.3",
+    "certificate_scope": "CA supplied to the test process only; no system trust changes",
+    "synthetic_basic_auth": true,
+    "credential_manager_opted_in": false,
+    "wrong_password_visible": "WebDAV-Anmeldung abgelehnt. Benutzer, Passwort und Freigabe prüfen.",
+    "success_dialog_closed": true,
+    "active_pane_opened_remote_file_list": true
+  },
+  "transfers": [
+    {
+      "direction": "local to server backing folder",
+      "bytes": 35,
+      "source_sha256": "486a5fb38ae628b2a62d31a1a0702bc12dd473c22f35bd408d1b8d312ea87803",
+      "destination_sha256": "486a5fb38ae628b2a62d31a1a0702bc12dd473c22f35bd408d1b8d312ea87803",
+      "visible_status": "Abgeschlossen 100%"
+    },
+    {
+      "direction": "server backing folder to local",
+      "bytes": 34,
+      "source_sha256": "ea8a60cdf629d60f4747fcc8660f3ff41b05b233b7a127adc49fa0ecd61fcf87",
+      "destination_sha256": "ea8a60cdf629d60f4747fcc8660f3ff41b05b233b7a127adc49fa0ecd61fcf87",
+      "visible_status": "Abgeschlossen 100%"
+    }
+  ],
+  "after_undo": {
+    "original_upload_source_sha256": "486a5fb38ae628b2a62d31a1a0702bc12dd473c22f35bd408d1b8d312ea87803",
+    "server_read_source_sha256": "ea8a60cdf629d60f4747fcc8660f3ff41b05b233b7a127adc49fa0ecd61fcf87",
+    "upload_target_absent": true,
+    "download_target_absent": true,
+    "upload_recovery_sha256": "486a5fb38ae628b2a62d31a1a0702bc12dd473c22f35bd408d1b8d312ea87803",
+    "upload_recovery_folder_verified": true,
+    "history_count": 0,
+    "persisted_job_count_after_app_close": 0
+  },
+  "disconnect": {
+    "status_text": "Getrennt / Disconnected",
+    "returned_right_pane_to_previous_local_directory": true,
+    "app_and_test_server_closed": true
+  },
+  "checked_saved_state": {
+    "no_credential_in_url": true,
+    "password_absent_from_saved_webdav_configuration": true,
+    "synthetic_plaintext_absent_in_checked_text_state": true
+  },
+  "remaining": "The real pCloud-EU WebDAV login requires an authorized test account. This proof uses a local IPv6 server.",
+  "related_cases": [
+    "SERVER-08",
+    "SERVER-09"
+  ]
+}
