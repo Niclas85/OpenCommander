@@ -1,0 +1,92 @@
+{
+  "build": "Windows v116 x64 / 0.3.25rc13",
+  "product_commit": "d23e0ce8",
+  "exe_sha256": "51cdd4d2c2e0ec260f1cbf1f46be45496339abe91bc2f607361c55dad4135552",
+  "package_zip_sha256": "21359d77443682b6a28419c22132ae58d5a2eb5374967267ebd1f8183913d838",
+  "windows_explorer_verified": true,
+  "cases": [
+    {
+      "direction": "Explorer → OpenCommander",
+      "selection": "single",
+      "expected_sources": [
+        "Explorer Single.txt"
+      ],
+      "copied_sha256": {
+        "Explorer Single.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae"
+      },
+      "empty_folder_preserved": false,
+      "screenshot_sha256": "60ba2ac1a07501129de4d3b568797c7003cc66fc18a89d3a36bdeab9ef22be03"
+    },
+    {
+      "direction": "Explorer → OpenCommander",
+      "selection": "folder",
+      "expected_sources": [
+        "Explorer Folder"
+      ],
+      "copied_sha256": {
+        "Explorer Folder/Nested.txt": "c111c5bc936cd7fd3b9eb0fd38055176aad91d1270bd20d90c12121e224c349a"
+      },
+      "empty_folder_preserved": true,
+      "screenshot_sha256": "82425302ab9f2374732cbbc2f6d54e85f35baf5d5ce4776c8573890b522b8618"
+    },
+    {
+      "direction": "Explorer → OpenCommander",
+      "selection": "multiple",
+      "expected_sources": [
+        "Explorer Multi A.txt",
+        "Explorer Multi B.txt"
+      ],
+      "copied_sha256": {
+        "Explorer Multi A.txt": "84f1bbb65b5d5ab6806da68ad79daa813955871476ef2e9900387d10cdf91a64",
+        "Explorer Multi B.txt": "752dda1d17f6fd271d7bb281b3d5faf0e98c67f3f1d3beeb9991c6b54cf6f36f"
+      },
+      "empty_folder_preserved": false,
+      "screenshot_sha256": "68050f71ace5fe717b1921245d601457ea33e45c45acd80b24ab90f6d5f826a0"
+    },
+    {
+      "direction": "OpenCommander → Explorer",
+      "selection": "single",
+      "expected_sources": [
+        "App Single.txt"
+      ],
+      "copied_sha256": {
+        "App Single.txt": "97be91a9c01fd262261905dbbdfda3a0ce2fa509694d0e9759a8eaf0eb02f575"
+      },
+      "empty_folder_preserved": false,
+      "screenshot_sha256": "9caf56475d1fed33a39973a9ea63baf7cdfbffcbab07e657de65c27189901161"
+    },
+    {
+      "direction": "OpenCommander → Explorer",
+      "selection": "folder",
+      "expected_sources": [
+        "App Folder"
+      ],
+      "copied_sha256": {
+        "App Folder/Nested.txt": "a985ba22eb6f3c04a3ac7b5f76cc1b074e4f946d9fa619a4328a73d1855667eb"
+      },
+      "empty_folder_preserved": true,
+      "screenshot_sha256": "bc4863f9f5008c7e5dd56fc38fe4c4f51754bb6a07caf1810c99dcfa9e4002b0"
+    },
+    {
+      "direction": "OpenCommander → Explorer",
+      "selection": "multiple",
+      "expected_sources": [
+        "App Multi A.txt",
+        "App Multi B.txt"
+      ],
+      "copied_sha256": {
+        "App Multi A.txt": "b1d40783d46bcec3abfa72f5a9b29b2806bea89b963aaa036f6df92221b0016b",
+        "App Multi B.txt": "20d6c4d1ffb4a59e4a3ce94de8a4d681e18ca4b86ed020c87e89e1648c48e23f"
+      },
+      "empty_folder_preserved": false,
+      "screenshot_sha256": "d34c1a65a0f6e486f801df204b43a554778b57dd1eda1a8f22c5e7d8b8e75580"
+    }
+  ],
+  "complete": true,
+  "windows_closed": true,
+  "app_copy_history_entries": 3,
+  "case": "FILE-03",
+  "status": "passed",
+  "scope": "Six native Copy gestures with regular synthetic NTFS fixtures in separate QA windows. Sources and target hashes independently reverified after exit.",
+  "first_attempt": "After two copies, the expanding Transfers area covered the fixed drop coordinate. The drag cursor displayed rejection there. The repeat targeted the file table; all six gestures passed."
+}

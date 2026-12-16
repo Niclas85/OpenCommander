@@ -1,0 +1,28 @@
+{
+  "case": "PLACE-05",
+  "product_commit": "d23e0ce8",
+  "exe_sha256": "51cdd4d2c2e0ec260f1cbf1f46be45496339abe91bc2f607361c55dad4135552",
+  "automated_eject": false,
+  "injected_mouse": false,
+  "writes_to_usb": false,
+  "events": [
+    {
+      "event": "ready_for_manual_safe_eject",
+      "time": "2026-12-16T11:39:15.800497+01:00"
+    },
+    {
+      "event": "incomplete",
+      "time": "2026-12-16T11:43:15.824470+01:00"
+    },
+    {
+      "event": "qa_window_closed",
+      "time": "2026-12-16T11:43:16.056322+01:00",
+      "device_same": true
+    }
+  ],
+  "status": "no_physical_transition_observed",
+  "reason": "Timed out waiting for physical removal",
+  "build": "Windows v116 x64 / 0.3.25rc13",
+  "package_zip_sha256": "21359d77443682b6a28419c22132ae58d5a2eb5374967267ebd1f8183913d838",
+  "practical_case_status": "passed on v109, unchanged"
+}

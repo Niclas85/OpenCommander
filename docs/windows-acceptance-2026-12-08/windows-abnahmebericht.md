@@ -2693,3 +2693,9 @@ Die geordnete Sammlung aus dem Git-Archiv `d23e0ce8` enthielt 1’403 verschiede
 ### DEVICE-06 · Erneute lesende Prüfung von SanDisk E:
 
 Die lesende CHKDSK-Prüfung von SanDisk E: endete mit Code 0 und meldete keine erkannten Dateisystemfehler. Windows meldete während der Prüfung, dass das Volume in Benutzung war. Die anschliessenden Abfragen bestätigten weiterhin das Dirty-Bit und den Status «Full Repair Needed». Auf das Medium wurden keine Testdateien geschrieben. [Windows-Datenträgerstatus](../evidence/windows-goal-local/windows-sandisk-e-exfat-read-only-chkdsk-and-dirty-status-20261216.json)
+
+### Windows v116 · Explorer und WD Elements
+
+FILE-03 bestand im entpackten Paket aus `d23e0ce8` sechs echte Kopier-Ziehgesten zwischen OpenCommander und dem Windows-Explorer. In jeder Richtung kamen eine Datei, ein Ordner mit leerem Unterordner und zwei gemeinsam markierte Dateien an. Die Ziel- und Quellinhalte stimmten bei der unabhängigen SHA-256-Nachprüfung nach dem Schliessen überein. OpenCommander protokollierte drei eingehende Kopien. Im ersten Durchlauf lag der feste Zielpunkt nach zwei Übertragungen in der gewachsenen Übertragungsansicht. Der vollständige Wiederholungslauf zielte auf die Dateitabelle. [Prüfbeleg](../evidence/windows-goal-local/windows-v116-real-explorer-file-folder-roundtrip-d23e0ce8.json)
+
+Beim PLACE-05-Nachtest zeigte v116 WD Elements zwischen den beiden synthetischen Orten. Windows registrierte in vier Minuten keine Abmeldung. Nach dem Schliessen des Prüffensters war dasselbe Volume verfügbar. Der erfolgreiche physische Nachweis aus v109 behält seine Gültigkeit. PLACE-06 bleibt für den physischen Wiederanschluss bei gehaltener Ziehgeste teilbelegt. [Beobachtungsprotokoll](../evidence/windows-goal-local/place-05-windows-v116-elements-observation-d23e0ce8.json)
