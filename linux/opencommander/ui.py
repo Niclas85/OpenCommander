@@ -334,10 +334,10 @@ class FileTable(QTableView):
         if self.hasFocus():
             self.reveal_row(self.currentIndex())
 
-    def reveal_row(self, index):
+    def reveal_row(self, index, hint=QAbstractItemView.EnsureVisible):
         if not index.isValid():
             return
-        self.scrollTo(index)
+        self.scrollTo(index, hint)
         row = self.visualRect(index)
         parent = self.parentWidget()
         while parent is not None:
@@ -1434,7 +1434,7 @@ class Pane(QFrame):
                                     def reveal_return_row(index=index):
                                         if (not self.main.closing and self.main.active is self
                                                 and generation == self.generation and self.table.currentIndex() == index):
-                                            self.table.reveal_row(index)
+                                            self.table.reveal_row(index, QAbstractItemView.PositionAtTop)
                                     QTimer.singleShot(0, self.table, reveal_return_row)
                             break
                     self.return_selection = None
