@@ -1,0 +1,136 @@
+{
+  "cases": [
+    "NAV-01",
+    "NAV-03",
+    "PROP-06",
+    "PROP-07"
+  ],
+  "product_commit": "b3180637",
+  "build": "Windows v112 x64 / 0.3.25rc13",
+  "observed_before": "Long inactive fields hid the drive and initial path segments in the narrow capture.",
+  "observed_after": "Both ends of long inactive fields are visible. The focused editor retains the full text and navigates on Enter.",
+  "windows_only": true,
+  "product_integrity": {
+    "entries": 752,
+    "manifest_sha256": "1fa857e5589bec53790bda6a7904892e49361bf4995cd88801eba6f23fd0b9f1",
+    "app_exe_sha256": "86c3b5eb18a59035e6207f3ecf29ce8ac1aa30e0b49a0580dde01d6f8bdab1b2",
+    "previous_manifest_sha256": "4c8f73fddcf4e2e4034c105008d1fccaa94a22182b36aa02734d4c7229982b65",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.controls",
+      "opencommander.ui"
+    ]
+  },
+  "package": {
+    "zip_sha256": "6bff99da440b42b78b8cd04c5333b96f5573690162e8baf7765364f2c7cc167f",
+    "zip_bytes": 130188883,
+    "zip_members_verified": 752
+  },
+  "native_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "1fa857e5589bec53790bda6a7904892e49361bf4995cd88801eba6f23fd0b9f1"
+  },
+  "tests": {
+    "windows-source.xml": {
+      "passed": 11,
+      "path": "build/qa-v112-path-display/windows-source.xml",
+      "sha256": "7363764f8f4f8d905454da38b8fc5d248a5abdf59970c120966b756b6863881b"
+    },
+    "windows-frozen.xml": {
+      "passed": 11,
+      "path": "build/qa-v112-path-display/windows-frozen.xml",
+      "sha256": "676fd43efc84787dac2e48b49b7ecbf323be2ed69180456d75d91e7a8699e2ef"
+    },
+    "linux-source.xml": {
+      "passed": 10,
+      "path": "build/qa-v112-path-display/linux-source.xml",
+      "sha256": "2190fab84f43fc143ccd91cfc6caeef3aac431a04fa73ceac80904205510e5eb"
+    }
+  },
+  "snapshots": {
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v112",
+    "exe_sha256": "86c3b5eb18a59035e6207f3ecf29ce8ac1aa30e0b49a0580dde01d6f8bdab1b2",
+    "zip_sha256": "6bff99da440b42b78b8cd04c5333b96f5573690162e8baf7765364f2c7cc167f",
+    "product_commit": "b3180637",
+    "mac_reference_commit": "780b6e6",
+    "mac_behavior_commit": null,
+    "scope": "Unmodified unpacked Windows EXE and its screenshot CLI with Windows fonts, a private profile per capture and process-specific Qt scale. Native Windows Qt on an unswitched private desktop. No foreground input or system DPI change.",
+    "mac_reference": {
+      "01-hauptfenster-hell-build542.png": "8a389aa71d06bdf3fd17fccff752f1a4d29a9352c72d47c35bdeff28ac8f9636",
+      "02-suche-im-hellen-fenster.png": "e21f3083709f577721b2df2b03f37415372e6d2a2ce619d1df07858da51b3e12",
+      "03-suche-im-dunklen-fenster.png": "5b8be87ed2e237c26f1067568dd2b7402aa3f5c426098e8ca90e9519a37c0f02",
+      "04-suche-dunkel-detail.png": "9168310aa04b0e74a39599ee5e1692fae2eb02c50f5d74cc7cff674922006032",
+      "05-icloud-verbindungsdialog-build656.png": "39480ad696cf89a083aa39caa8343d2c6cb61707ae4e386f8e4f91d2b2cb201b"
+    },
+    "windows_captures": {
+      "main-en-light-1": {
+        "width": 1440,
+        "height": 880,
+        "file": "main-en-light-1.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "a6d90963ae2b6353e4137b21893cd7f487c1e65240277b1ebad2a4296797a28e",
+        "elapsed_seconds": 4.39
+      },
+      "main-de-light-1.5-compact": {
+        "width": 1185,
+        "height": 780,
+        "file": "main-de-light-1.5-compact.png",
+        "language": "de",
+        "theme": "light",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "a02e5becbc1d1c6fe2bfb9d0934ed5d4086bd7c31cca275fbec3f23748aaa1b3",
+        "elapsed_seconds": 3.938
+      },
+      "main-de-dark-1.5": {
+        "width": 2160,
+        "height": 1320,
+        "file": "main-de-dark-1.5.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "478fdca162e9176bbedabdc861dadacde40ea90b8e61ab534788aecab7b6e196",
+        "elapsed_seconds": 4.875
+      },
+      "main-en-dark-1-compact": {
+        "width": 790,
+        "height": 520,
+        "file": "main-en-dark-1-compact.png",
+        "language": "en",
+        "theme": "dark",
+        "process_qt_scale": "1",
+        "compact_window_requested": true,
+        "sha256": "5f6c64cf31b605098c7fdee91a8e0bd7694a0ffccf315eb3960f83eaa1071780",
+        "elapsed_seconds": 3.75
+      },
+      "main-en-dark-2-compact": {
+        "width": 1580,
+        "height": 1040,
+        "file": "main-en-dark-2-compact.png",
+        "language": "en",
+        "theme": "dark",
+        "process_qt_scale": "2",
+        "compact_window_requested": true,
+        "sha256": "8da0cfcb1213accd520a71b2649e61d5c394e666a7eda3b9c71f8e79ddbe9ad0",
+        "elapsed_seconds": 3.953
+      }
+    },
+    "fixture_sha256": {
+      "comparison/Left/Alpha.txt": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+      "comparison/Left/Second.txt": "7ad36216eb9d9a04b7841cfc5b6d7ea7031fa4583c17a20d10deac593a2323c6",
+      "comparison/Right/Reference.txt": "53bf884b6d496192d30392ad9ed610d80580b686103f81ba6c3768041f16f572"
+    },
+    "all_capture_processes_closed": true
+  },
+  "local_capture_directory": "build/qa-v112-path-display/native-comparison-798d80c218/captures"
+}

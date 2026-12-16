@@ -2,7 +2,7 @@
 
 ## Aktuell geprüftes Windows-Paket
 
-**Windows v111 x64 / 0.3.25rc13, Produktcommit `7552ebad`**. Der Paket-Selbsttest, alle 752 Archivprüfsummen und acht gezielte native Windows-Tests bestanden. Der letzte vollständige automatisierte Lauf auf v110 ergab 1’393 unterschiedliche bestandene, sieben übersprungene und keine fehlgeschlagenen Prüfungen. [v111-Prüfprotokoll](../evidence/windows-goal-local/start-03-windows-v111-exact-default-restoration-7552ebad.json) · [v110-Gesamtlauf](../evidence/windows-goal-local/windows-v110-full-regression-5c73572a.json) · [Windows-ZIP](../../build/qa-v111-folder-default-restoration/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [ZIP-SHA-256](../../build/qa-v111-folder-default-restoration/package-reviewed/artifacts/SHA256SUMS)
+**Windows v112 x64 / 0.3.25rc13, Produktcommit `b3180637`**. Der Paket-Selbsttest und der SHA-256-Abgleich aller 752 Dateien bestanden. Elf gezielte Windows-Tests bestanden im Quelllauf und mit den Modulen aus der EXE. Zehn gezielte Linux-Prüfungen bestanden. Der letzte vollständige automatisierte Windows-Lauf auf v110 ergab 1’393 unterschiedliche bestandene, sieben übersprungene und keine fehlgeschlagenen Prüfungen. [v112-Prüfprotokoll](../evidence/windows-goal-local/windows-v112-long-pane-path-visual-and-navigation-b3180637.json) · [v110-Gesamtlauf](../evidence/windows-goal-local/windows-v110-full-regression-5c73572a.json) · [Windows-ZIP](../../build/qa-v112-path-display/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [ZIP-SHA-256](../../build/qa-v112-path-display/package-reviewed/artifacts/SHA256SUMS)
 
 ## Praktischer Abnahmestand
 
