@@ -1,0 +1,257 @@
+{
+  "build": "Windows v124 x64 / 0.3.25rc13",
+  "product_commit": "0c4c1d79",
+  "archive_sha256": "6cd5783519f7bca6d36d0917aa925e75e93bf010ae45fed25c4ea8e7c2f1ba0c",
+  "windows_cases": [
+    "PROP-06",
+    "PROP-07"
+  ],
+  "method": "Unmodified portable executable on private native Windows desktops, owned NTFS fixtures. Mouse wheel and keyboard messages scoped to the owned window. Qt process scaling.",
+  "status": "passed",
+  "runs": {
+    "100": {
+      "build": "Windows v124 x64",
+      "commit": "0c4c1d79",
+      "exe_sha256": "150dedfe4ad1df0d1f5b1f126c9be2a8e5b8ffc33f7cc2ef9ceeddb3a076cf9e",
+      "manifest_sha256": "9418383190add1c322365aaba8467186d30fa0e91a0520968024c2920dbb39d3",
+      "language": "en",
+      "process_qt_scale": "1",
+      "screenshots": {
+        "expanded": {
+          "name": "before-transfer-scroll.png",
+          "sha256": "49bc2dbf121a01579ad32e8abed363617ed308abdbf5766a8598e473acc30ea1",
+          "width": 790,
+          "height": 520,
+          "local_path": "build/qa-v124-onedrive-trash-uncertain/3ededccf14/before-transfer-scroll.png"
+        },
+        "wheel": {
+          "name": "after-wheel.png",
+          "sha256": "f127d1e9d40973a382667748b66681e1a366783a582fc5e9acbd8a8651d66660",
+          "width": 790,
+          "height": 520,
+          "local_path": "build/qa-v124-onedrive-trash-uncertain/3ededccf14/after-wheel.png"
+        },
+        "tabs": {
+          "name": "after-tabs.png",
+          "sha256": "48b2a35a71658730163b64f694a9c0564bbdd1d5399168c3057d44f91bbbb019",
+          "width": 790,
+          "height": 520,
+          "local_path": "build/qa-v124-onedrive-trash-uncertain/3ededccf14/after-tabs.png"
+        }
+      },
+      "window_rect": [
+        0,
+        0,
+        790,
+        520
+      ],
+      "status": "passed",
+      "job_id": "77a4ba78171a45cf94babac5fbdd772b",
+      "test_and_control_sha256": {
+        "QA Transfer.txt": "7a5a8ea58bf43d9f93d916060414df34ae19bff73998c3d1c7acc8bb93fe3900",
+        "QA Control.txt": "1c81c2c1f518ea9c449cf3e4d2b8d722c20ca81b9e3a378715149ea6e502a078"
+      },
+      "app_exit_code": 0,
+      "observations": {
+        "initial": {
+          "card_visible_in_automation_tree": true,
+          "footer_top_pixels": 476.0
+        },
+        "expanded": {
+          "card_visible_in_automation_tree": true,
+          "details_button": {
+            "Name": "Copy details",
+            "Top": 541.0,
+            "Height": 30.0,
+            "Focused": false
+          },
+          "footer_top_pixels": 476.0
+        },
+        "wheel": {
+          "card_visible_in_automation_tree": true,
+          "details_button": {
+            "Name": "Copy details",
+            "Top": 436.0,
+            "Height": 30.0,
+            "Focused": false
+          },
+          "footer_top_pixels": 476.0
+        },
+        "tabs": {
+          "card_visible_in_automation_tree": true,
+          "details_button": {
+            "Name": "Copy details",
+            "Top": 438.0,
+            "Height": 30.0,
+            "Focused": true
+          },
+          "footer_top_pixels": 476.0
+        },
+        "escape": {
+          "card_visible_in_automation_tree": false,
+          "footer_top_pixels": 476.0
+        }
+      },
+      "keyboard_focus_order": [
+        [
+          "",
+          "",
+          "QA Target",
+          "QA Target",
+          "QA Source",
+          "QA Source"
+        ],
+        [
+          "Hide details",
+          "QA Target",
+          "QA Target",
+          "QA Source",
+          "QA Source"
+        ],
+        [
+          "Resume",
+          "QA Target",
+          "QA Target",
+          "QA Source",
+          "QA Source"
+        ],
+        [
+          "Cancel",
+          "QA Target",
+          "QA Target",
+          "QA Source",
+          "QA Source"
+        ],
+        [
+          "Copy details",
+          "QA Target",
+          "QA Target",
+          "QA Source",
+          "QA Source"
+        ]
+      ]
+    },
+    "150": {
+      "build": "Windows v124 x64",
+      "commit": "0c4c1d79",
+      "exe_sha256": "150dedfe4ad1df0d1f5b1f126c9be2a8e5b8ffc33f7cc2ef9ceeddb3a076cf9e",
+      "manifest_sha256": "9418383190add1c322365aaba8467186d30fa0e91a0520968024c2920dbb39d3",
+      "language": "de",
+      "process_qt_scale": "1.5",
+      "screenshots": {
+        "expanded": {
+          "name": "before-transfer-scroll.png",
+          "sha256": "04c49b325a63b59595b148ea71de7f37a0535918478b0d6d0da727d0e055816b",
+          "width": 1185,
+          "height": 780,
+          "local_path": "build/qa-v124-onedrive-trash-uncertain/6ac2047a38/before-transfer-scroll.png"
+        },
+        "wheel": {
+          "name": "after-wheel.png",
+          "sha256": "097e9f729e2dff034f1f79dbe3e7495142a0d4a8535bbdf43486fb2ef6626f2d",
+          "width": 1185,
+          "height": 780,
+          "local_path": "build/qa-v124-onedrive-trash-uncertain/6ac2047a38/after-wheel.png"
+        },
+        "tabs": {
+          "name": "after-tabs.png",
+          "sha256": "e3a9e4502102eedf07bb4a41c861f9b1350e05368b5464acb7735a2ffbb41ee8",
+          "width": 1185,
+          "height": 780,
+          "local_path": "build/qa-v124-onedrive-trash-uncertain/6ac2047a38/after-tabs.png"
+        }
+      },
+      "window_rect": [
+        0,
+        0,
+        1185,
+        780
+      ],
+      "status": "passed",
+      "job_id": "6995cf8584114329a7fe89a38e9de73c",
+      "test_and_control_sha256": {
+        "QA Transfer.txt": "7a5a8ea58bf43d9f93d916060414df34ae19bff73998c3d1c7acc8bb93fe3900",
+        "QA Control.txt": "1c81c2c1f518ea9c449cf3e4d2b8d722c20ca81b9e3a378715149ea6e502a078"
+      },
+      "app_exit_code": 0,
+      "observations": {
+        "initial": {
+          "card_visible_in_automation_tree": true,
+          "footer_top_pixels": 717.0
+        },
+        "expanded": {
+          "card_visible_in_automation_tree": true,
+          "details_button": {
+            "Name": "Details kopieren",
+            "Top": 820.0,
+            "Height": 46.0,
+            "Focused": false
+          },
+          "footer_top_pixels": 717.0
+        },
+        "wheel": {
+          "card_visible_in_automation_tree": true,
+          "details_button": {
+            "Name": "Details kopieren",
+            "Top": 655.0,
+            "Height": 46.0,
+            "Focused": false
+          },
+          "footer_top_pixels": 717.0
+        },
+        "tabs": {
+          "card_visible_in_automation_tree": true,
+          "details_button": {
+            "Name": "Details kopieren",
+            "Top": 658.0,
+            "Height": 46.0,
+            "Focused": true
+          },
+          "footer_top_pixels": 717.0
+        },
+        "escape": {
+          "card_visible_in_automation_tree": false,
+          "footer_top_pixels": 717.0
+        }
+      },
+      "keyboard_focus_order": [
+        [
+          "",
+          "",
+          "QA Target",
+          "QA Target",
+          "QA Source",
+          "QA Source"
+        ],
+        [
+          "Details ausblenden",
+          "QA Target",
+          "QA Target",
+          "QA Source",
+          "QA Source"
+        ],
+        [
+          "Fortsetzen",
+          "QA Target",
+          "QA Target",
+          "QA Source",
+          "QA Source"
+        ],
+        [
+          "Abbrechen",
+          "QA Target",
+          "QA Target",
+          "QA Source",
+          "QA Source"
+        ],
+        [
+          "Details kopieren",
+          "QA Target",
+          "QA Target",
+          "QA Source",
+          "QA Source"
+        ]
+      ]
+    }
+  }
+}
