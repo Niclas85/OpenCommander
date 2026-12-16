@@ -309,8 +309,9 @@ class FileTable(QTableView):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        if os.name == 'nt' and self.hasFocus() and event.size().height() < event.oldSize().height():
-            QTimer.singleShot(0, self, self.reveal_current_row)
+        if (os.name == 'nt' and self.pane.main.active is self.pane
+                and event.size().height() < event.oldSize().height()):
+            QTimer.singleShot(0, self, self.reveal_active_row)
         header = self.horizontalHeader()
         if header.count() != 4:
             return
@@ -332,6 +333,10 @@ class FileTable(QTableView):
 
     def reveal_current_row(self):
         if self.hasFocus():
+            self.reveal_row(self.currentIndex())
+
+    def reveal_active_row(self):
+        if self.pane.main.active is self.pane and not self.pane.main.closing:
             self.reveal_row(self.currentIndex())
 
     def reveal_row(self, index, hint=QAbstractItemView.EnsureVisible):
