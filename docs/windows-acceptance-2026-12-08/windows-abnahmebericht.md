@@ -13,6 +13,8 @@ Von **158 Windows-Fällen** sind **129 bestanden und 29 teilbelegt**. In der Mat
 
 Für den Bildvergleich liegen die älteren Mac-PNGs aus `780b6e6` vor. Für das Verhalten von Build 718 fehlt weiterhin die Zuordnung zu einem Commit, Paket oder einer Übergabe. [Bildvergleich](windows-macos-708-bildvergleich.md)
 
+Die Paketstände v100 bis v103 enthalten vier nachgeprüfte Produktkorrekturen für Fensterrahmen, Kurzhilfe, USB-Symbole und den Hinweis zum Anbieter-Papierkorb. Die fehlende Google-Desktop-Identität wurde in einer eigenen Paketvariante ergänzt. Die Zeitabweichungen aus dem v103-Gesamtlauf bleiben erfasst. [Windows-Fehlerregister](windows-fehlerregister.md#nachtr%C3%A4ge-zu-windows-v100-bis-v103)
+
 ## Windows v103 · Hinweis zum Anbieter-Papierkorb
 
 In v102 kündigte die Einrichtung eines Online-Orts auch für direkte Cloud-Verbindungen Wiederherstellungskopien an. Die entpackte Windows-v103-EXE aus `8f5f9e4b` erläutert den Anbieter-Papierkorb für unterstützte direkte Cloud-Verbindungen. Die deutsche Fassung wurde im sichtbaren Dialog geprüft. Die automatisierten Sprach- und Bestätigungstests bestanden unter Windows und Linux. Alle 752 Dateien der Google-Paketvariante wurden nach dem Entpacken geprüft. [Prüfprotokoll](../evidence/windows-goal-local/windows-v103-online-provider-trash-note-8f5f9e4b.json) · [Windows-ZIP](../../build/qa-v103-cloud-trash-note/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-v103-cloud-trash-note/package-reviewed/artifacts/SHA256SUMS)

@@ -411,3 +411,29 @@ Commit 8764806 bindet das Aufräumen des privaten NTFS-Transferordners an die Wi
 ### Windows · Fokuszeile bei mehrzeiligem Hinweis abgeschnitten
 
 Ein mehrzeiliger Hinweis oberhalb der Dateiliste reproduzierte den Tastaturfehler mit dem v83-Paketcode. Die Mindesthöhe des inneren Splitters berücksichtigte den auf die tatsächliche Breite umgebrochenen Text nicht. Commit efc0777 setzt die Mindesthöhe aus den Breiten und Layouts der beiden Dateibereichsspalten zusammen. Alle 15 gezielten v84-Tests bestanden. Im frisch entpackten v84-ZIP markierte Pfeil nach unten bei 150 Prozent Qt-Skalierung die zweite, zuvor verdeckte Datei im deutschen Dunkelmodus. Die Zeile und der mehrzeilige Filterhinweis waren vollständig sichtbar. Alle Prüfsummen blieben gleich, das Testfenster schloss regulär. Der Paket-Selbsttest und alle 749 Dateien aus dem ZIP wurden bestätigt. [Prüfprotokoll](../evidence/windows-goal-local/windows-v84-wrapped-pane-keyboard-efc0777.json) · [Dateibereich](../evidence/windows-goal-local/windows-v84-wrapped-pane-keyboard-efc0777.png) · [Windows-v84-ZIP](../../build/qa-v84-wrapped-pane/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [ZIP SHA-256](../../build/qa-v84-wrapped-pane/package-reviewed/artifacts/SHA256SUMS)
+
+## Nachträge zu Windows v100 bis v103
+
+### WIN-20261216-01 · Windows-Titelleiste bleibt im dunklen Design hell
+
+Betroffene Fälle **PROP-04, PROP-06**. Die entpackte Windows-v99-EXE zeigte im dunklen Design weiterhin einen hellen nativen Fensterrahmen. Windows v100 aus `fb27a662` passt den Rahmen beim Umschalten an. Hauptfenster und Hilfe wechselten in der entpackten EXE von Dunkel zu Hell und zurück. Windows-Hochkontrast behält seinen Systemrahmen. Behoben und im Paket nachgeprüft. [Prüfprotokoll](../evidence/windows-goal-local/windows-v100-native-theme-and-views-fb27a662.json)
+
+### WIN-20261216-02 · Kurzhilfe zeigt Tastenkürzel in der falschen Sprachform
+
+Betroffene Fälle **PROP-05**. Zwei gezielte Prüfungen schlugen mit dem v100-Paketcode fehl. Windows v101 aus `ed05fefc` zeigt Strg in der deutschen und Ctrl in der englischen Hilfe. Die Suche findet beide Schreibweisen. Die entpackte EXE zeigte die Sprachvarianten bei 100 und 150 Prozent Qt-Skalierung. Der Nachtest mit dem abgeglichenen Paketcode öffnete die Vorschau per Strg+Y. Behoben und im Paket nachgeprüft. [Prüfprotokoll](../evidence/windows-goal-local/prop-05-windows-v101-localized-help-ed05fefc.json)
+
+### WIN-20261216-03 · USB-Laufwerke erscheinen mit dem Symbol eines internen Laufwerks
+
+Betroffene Fälle **PLACE-02, DEVICE-01**. v101 nutzte dasselbe Standardsymbol für USB und interne Laufwerke. In Windows v102 aus `17fcb01c` verwendet die Ortsleiste ein orangefarbenes USB-Symbol. Die entpackte App zeigte beide USB-Laufwerke auch im Verbindungsdialog mit Textbeschriftung. Der Nachtest umfasste Hell und Dunkel auf Englisch sowie Deutsch bei 150 Prozent Qt-Skalierung. Behoben und im Paket nachgeprüft. [Prüfprotokoll](../evidence/windows-goal-local/place-02-windows-v102-usb-drive-icons-17fcb01c.json)
+
+### WIN-20261216-04 · Online-Einrichtung verspricht Wiederherstellungskopien
+
+Betroffene Fälle **TRASH-01, PROP-08**. Der sichtbare v102-Dialog kündigte Wiederherstellungskopien an. Für unterstützte direkte Cloud-Orte nutzt die Windows-App den Anbieter-Papierkorb. Windows v103 aus `8f5f9e4b` erklärt die Wiederherstellung beim Anbieter auf Deutsch und Englisch. Der deutsche Dialog und der anschliessende Papierkorbtest mit einem isolierten OneDrive-Dienst bestanden im entpackten Paket. Behoben und im Paket nachgeprüft. [Prüfprotokoll](../evidence/windows-goal-local/windows-v103-online-provider-trash-note-8f5f9e4b.json)
+
+### WIN-20261216-05 · V102-Prüfpaket enthält die registrierte Google-OAuth-Identität nicht
+
+Betroffene Fälle **AUTH-09, SAFE-09**. Die verpflichtende Prüfung auf die Google-Desktop-Identität scheiterte beim neutralen v102-ZIP. Das separate v102-Paket für Google und das v103-Paket enthalten die bereits geprüfte Publisher-Konfiguration. Die frische Extraktion und die Prüfung der Standardauswahl für neue Verbindungen bestanden. Die neue Anmeldung mit separatem Testkonto bleibt offen. [Prüfprotokoll](../evidence/windows-goal-local/auth-09-windows-v102-publisher-google-package-17fcb01c.json)
+
+### WIN-20261216-06 · Zeitabweichungen bei Parallelität und Schliessen im v103-Gesamtlauf
+
+Betroffene Fälle **JOB-06, REC-02, DEVICE-04, SAFE-08**. Ein Qt-Zeitgeber meldete 625 ms Unterbrechung bei 500 ms Testgrenze. Zwei weitere Tests erfüllten ihre fachlichen Prüfungen, doch die Fenster schlossen beim Aufräumen erst nach Ablauf der Grenze von 20 Sekunden. In den isolierten Wiederholungen und im Nachlauf mit 73 Fällen in ursprünglicher relativer Reihenfolge blieben alle drei Auffälligkeiten aus. Ursache und erneuter vollständiger Kontrolllauf sind offen. [Prüfprotokoll](../evidence/windows-goal-local/windows-v103-full-regression-and-timing-8f5f9e4b.json)
