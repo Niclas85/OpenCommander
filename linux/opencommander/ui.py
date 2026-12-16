@@ -1594,6 +1594,8 @@ class MainWindow(QMainWindow):
         self.busy = False
         self.operation_running = False
         self.operation_queue = []
+        self.clipboard_revision = 0
+        QApplication.clipboard().dataChanged.connect(self.clipboard_changed)
         self.smb_trash_preparations = set()
         self.active_transfer_id = None
         self.transfers_paused = False
@@ -2892,10 +2894,15 @@ class MainWindow(QMainWindow):
         QApplication.clipboard().setMimeData(mime)
         self.status.setText(self.tr_key('cut' if move else 'clipboard'))
 
+    def clipboard_changed(self):
+        self.clipboard_revision += 1
+
     def paste_clipboard(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
             return
-        mime = QApplication.clipboard().mimeData()
+        clipboard = QApplication.clipboard()
+        revision = self.clipboard_revision
+        mime = clipboard.mimeData()
         if mime is None:
             return
         gnome = bytes(mime.data('x-special/gnome-copied-files'))
@@ -2921,9 +2928,10 @@ class MainWindow(QMainWindow):
         directory = self.active.directory
         before = [u.toString() for u in urls]
         def finished(_):
-            current = QApplication.clipboard().mimeData()
-            if move and current and [u.toString() for u in current.urls()] == before:
-                QApplication.clipboard().clear()
+            if move and self.clipboard_revision == revision:
+                current = clipboard.mimeData()
+                if current and [u.toString() for u in current.urls()] == before:
+                    clipboard.clear()
         self.transfer(move, paths, directory, finished)
 
     def selected_one(self):

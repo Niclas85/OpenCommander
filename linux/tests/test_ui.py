@@ -361,6 +361,28 @@ def test_clipboard_cut_paste_uses_active_destination(window, app):
     assert QApplication.clipboard().mimeData() is None or not QApplication.clipboard().mimeData().hasUrls()
 
 
+@pytest.mark.parametrize('cut_again', [False, True])
+def test_completed_cut_keeps_new_clipboard_selection_with_same_paths(window, app, monkeypatch, cut_again):
+    left, right = window.panes
+    window.activate(left)
+    left.table.selectRow(0)
+    window.copy_clipboard(True)
+    completions = []
+    monkeypatch.setattr(window, 'transfer', lambda move, paths, directory, after: completions.append(after))
+    window.activate(right)
+    window.paste_clipboard()
+
+    window.activate(left)
+    window.copy_clipboard(cut_again)
+    new_urls = app.clipboard().mimeData().urls()
+    assert new_urls
+    (completed,) = completions
+    completed(None)
+
+    assert app.clipboard().mimeData() is not None
+    assert app.clipboard().mimeData().urls() == new_urls
+
+
 @pytest.mark.parametrize('address', ['https://example.invalid/test.txt', 'file:relative.txt'])
 def test_paste_reports_unsupported_file_address_without_copy(window, app, address):
     pane, target = window.panes
