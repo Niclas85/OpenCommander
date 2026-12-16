@@ -1,8 +1,9 @@
 import os
 
 from PySide6.QtCore import QObject, Signal, QSize, Qt, QTimer
-from PySide6.QtGui import QPainter, QColor
-from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLabel, QCheckBox, QScrollArea
+from PySide6.QtGui import QPainter, QColor, QPalette
+from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QLabel, QCheckBox,
+    QScrollArea, QLineEdit, QStyle, QStyleOptionFrame, QStylePainter)
 
 
 def fit_to_work_area(widget):
@@ -87,6 +88,31 @@ class ElidedLabel(QLabel):
         painter.setPen(self.palette().color(self.foregroundRole()))
         text = self.fontMetrics().elidedText(self.text(), self.elide_mode, self.contentsRect().width())
         painter.drawText(self.contentsRect(), Qt.AlignLeft | Qt.AlignVCenter, text)
+
+
+class PathEdit(QLineEdit):
+    """Keep the full editable path while shortening its unfocused display."""
+
+    def paintEvent(self, event):
+        if self.hasFocus() or self.hasSelectedText():
+            super().paintEvent(event)
+            return
+
+        option = QStyleOptionFrame()
+        self.initStyleOption(option)
+        bounds = self.style().subElementRect(QStyle.SE_LineEditContents, option, self)
+        bounds = bounds.marginsRemoved(self.textMargins()).adjusted(2, 0, -2, 0)
+        path = self.text()
+        visible = self.fontMetrics().elidedText(path, Qt.ElideMiddle, bounds.width())
+        if visible == path:
+            super().paintEvent(event)
+            return
+
+        painter = QStylePainter(self)
+        painter.drawPrimitive(QStyle.PE_PanelLineEdit, option)
+        painter.setClipRect(bounds)
+        painter.setPen(option.palette.color(QPalette.Text))
+        painter.drawText(bounds, Qt.AlignLeft | Qt.AlignVCenter, visible)
 
 
 class Switch(QCheckBox):

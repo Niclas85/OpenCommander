@@ -2,6 +2,40 @@
 from test_ui import *
 
 
+def test_windows_path_field_shortens_display_without_changing_navigation(window, app, monkeypatch):
+    from PySide6.QtWidgets import QStylePainter
+
+    left, right = window.panes
+    directory = left.directory / 'Long path component for the address bar' / 'Zielordner'
+    directory.mkdir(parents=True)
+    left.navigate(directory)
+    left.table.setFocus()
+    editor = left.path_edit
+    editor.setFixedWidth(180)
+    rendered = []
+    draw_text = QStylePainter.drawText
+
+    def record_text(painter, rect, flags, text):
+        rendered.append(text)
+        return draw_text(painter, rect, flags, text)
+
+    monkeypatch.setattr(QStylePainter, 'drawText', record_text)
+    editor.grab()
+    assert rendered and rendered[-1].startswith(directory.drive)
+    assert '…' in rendered[-1] and rendered[-1].endswith(directory.name)
+    assert editor.text() == str(directory)
+
+    window.focus_path()
+    assert editor.hasFocus() and editor.selectedText() == str(directory)
+    rendered.clear()
+    editor.grab()
+    assert not rendered
+
+    editor.setText(str(right.directory))
+    QTest.keyClick(editor, Qt.Key_Return)
+    assert left.directory == right.directory
+
+
 def test_windows_default_manager_distinguishes_missing_and_empty_verb(window, monkeypatch):
     from PySide6.QtWidgets import QMessageBox
 

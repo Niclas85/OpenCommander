@@ -30,7 +30,7 @@ from .operations import FileEngine, SafetyError, Cancelled, UndoConflict, exists
 from .i18n import text
 from . import __version__
 from .media import media_kind, ThumbnailCache, MediaViewer
-from .controls import ModeToggle, fit_dialog_to_work_area, fit_to_work_area
+from .controls import ModeToggle, PathEdit, fit_dialog_to_work_area, fit_to_work_area
 from .formatting import human_duration
 from .location_preferences import load_preferences, configured_locations
 from .places_ui import PlaceButton, load_order, ordered_places, provider_icon
@@ -715,7 +715,7 @@ class Pane(QFrame):
             button.setToolTip(hint)
             button.clicked.connect(callback)
             navigation.addWidget(button)
-        self.path_edit = QLineEdit()
+        self.path_edit = PathEdit() if os.name == 'nt' else QLineEdit()
         self.path_edit.setAccessibleName(f'Path {number}')
         self.path_edit.returnPressed.connect(self.navigate_text)
         navigation.addWidget(self.path_edit, 1)
