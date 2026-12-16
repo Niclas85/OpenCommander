@@ -1625,6 +1625,12 @@ def test_drag_does_not_fall_back_to_parent_when_highlighted_folder_disappears(wi
     folder.rename(right.directory.with_name('Removed destination'))
     right.refresh()
     wait(app, lambda: right.proxy.rowCount() == 0)
+    # The refresh can resize the native viewport. Release inside the current empty
+    # table without sending another hover event that would replace the old target.
+    if drag.target_at(point) is None:
+        visible = drag.clipped_viewport(target_viewport)
+        assert not visible.isEmpty()
+        point = target_viewport.mapToGlobal(visible.center())
     assert drag.target_at(point)[3] == right.directory
     QTest.mouseRelease(viewport, Qt.LeftButton, pos=viewport.mapFromGlobal(point))
 
