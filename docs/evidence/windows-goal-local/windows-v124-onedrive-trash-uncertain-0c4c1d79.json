@@ -1,0 +1,111 @@
+{
+  "case": "708-TRASH-GUARDS",
+  "build": "Windows v124",
+  "exe_sha256": "150dedfe4ad1df0d1f5b1f126c9be2a8e5b8ffc33f7cc2ef9ceeddb3a076cf9e",
+  "zip_sha256": "6cd5783519f7bca6d36d0917aa925e75e93bf010ae45fed25c4ea8e7c2f1ba0c",
+  "scope": "Unchanged Windows executable and helper. Loopback Graph over an isolated TLS relay, synthetic credentials, fixture inventory through bundled rclone.",
+  "cancelled_without_mutation": true,
+  "denial_result": {
+    "phase": "denied",
+    "method": "DELETE",
+    "transport": "direct-tls",
+    "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+    "fixture": true,
+    "if_match": "\"QA-revision-1\"",
+    "server_etag": "\"QA-revision-1\"",
+    "status": 403,
+    "mutation": false
+  },
+  "batch_replies": [
+    {
+      "phase": "mixed",
+      "method": "DELETE",
+      "transport": "direct-tls",
+      "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+      "fixture": true,
+      "if_match": "\"QA-revision-1\"",
+      "server_etag": "\"QA-revision-1\"",
+      "status": 204,
+      "mutation": true
+    },
+    {
+      "phase": "mixed",
+      "method": "DELETE",
+      "transport": "direct-tls",
+      "path": "/v1.0/drives/fixture-drive/items/fixture-folder",
+      "fixture": true,
+      "if_match": "\"QA-revision-1\"",
+      "server_etag": "\"QA-revision-1\"",
+      "status": 503,
+      "mutation": true
+    }
+  ],
+  "history_records": 1,
+  "receipt_source": "QA recycle.txt",
+  "uncertain_result_message": [
+    "Ergebnis unklar. OneDrive-Papierkorb und Dateiliste prüfen. / Check the OneDrive recycle bin and file list."
+  ],
+  "screenshot": {
+    "name": "build/qa-v124-onedrive-trash-uncertain/f0a9059031/uncertain-result.png",
+    "sha256": "b746368ceabc90b852edd873ab4dca33f8679acba4d0061816851ce9b4831c10",
+    "width": 1400,
+    "height": 960
+  },
+  "reopen_without_retry_or_unconfirmed_receipt": true,
+  "independent_fixture_restore": {
+    "restored_ids": [
+      "fixture-recycle",
+      "fixture-folder"
+    ],
+    "child_id": "fixture-child"
+  },
+  "independent_http_audit_initial": {
+    "active": {
+      "fixture-recycle": "532eaabd9574880dbf76b9b8cc00832c20a6ec113d682299550d7a6e0f345e25",
+      "fixture-folder": "d173f7eb2af0357076d1df18b477c5eacd273d00a043efc226638a99929dbafc",
+      "fixture-control": "e67e6dfefdba04199d742876d53cf1d36aaba9bd942e41873a617dcd334b1359"
+    },
+    "bin": {}
+  },
+  "independent_http_audit_after_delete": {
+    "active": {
+      "fixture-control": "e67e6dfefdba04199d742876d53cf1d36aaba9bd942e41873a617dcd334b1359"
+    },
+    "bin": {
+      "fixture-recycle": "532eaabd9574880dbf76b9b8cc00832c20a6ec113d682299550d7a6e0f345e25",
+      "fixture-folder": "d173f7eb2af0357076d1df18b477c5eacd273d00a043efc226638a99929dbafc"
+    }
+  },
+  "independent_http_audit_restored": {
+    "active": {
+      "fixture-recycle": "532eaabd9574880dbf76b9b8cc00832c20a6ec113d682299550d7a6e0f345e25",
+      "fixture-folder": "d173f7eb2af0357076d1df18b477c5eacd273d00a043efc226638a99929dbafc",
+      "fixture-control": "e67e6dfefdba04199d742876d53cf1d36aaba9bd942e41873a617dcd334b1359"
+    },
+    "bin": {}
+  },
+  "untouched_local_control_sha256": "8d3509b680d547880fd1e8b918e18b370b8b8267f737e32998f6ddc6408faad6",
+  "provider_content_gets": 0,
+  "closed": true,
+  "product_commit": "0c4c1d79",
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "9418383190add1c322365aaba8467186d30fa0e91a0520968024c2920dbb39d3"
+  },
+  "focused_tests": {
+    "path": "build/qa-v124-onedrive-trash-uncertain/onedrive-focused.xml",
+    "sha256": "5d27f97da5e13d08b11569e5439dfdddd0bfa29ecbc3c8fc178b4d49a7f424c9",
+    "tests": 51,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "baseline_unit_outcome": "An unconfirmed 202 response generated a generic recycling message; the expected provider check was absent.",
+  "limitation": "The Windows executable used a native local TLS fixture. A real Microsoft tenant with independently managed sharing and recycle permissions was not used."
+}
