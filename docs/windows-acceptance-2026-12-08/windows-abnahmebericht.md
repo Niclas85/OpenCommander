@@ -1,5 +1,13 @@
 # Windows-Abnahme · 8. Dezember 2026
 
+## Aktueller Stand · Windows v101
+
+Der reguläre Windows-Gesamtlauf aus ed05fefc prüfte 1’379 Fälle. 1’355 bestanden im automatisierten Lauf, 24 wurden dort übersprungen und kein Test schlug fehl. Die 17 Fensterfälle wurden unter Windows mit dem UI-Code aus dem geprüften Paket nachgeholt. Zusammen sind 1’372 Fälle bestanden und 7 übersprungen. Die übrigen Varianten betreffen Windows-Symlinkrechte und Linux-spezifische Dienste. [Prüfprotokoll und JUnit-Prüfsummen](../evidence/windows-goal-local/windows-v101-full-regression-ed05fefc.json)
+
+Die praktische Abnahme steht bei 129 bestandenen und 29 teilbelegten Fällen. Von den 300 historischen Regressionen sind 214 bestanden oder gleichwertig nachgeprüft, 64 teilbelegt, 20 blockiert und 2 nicht zutreffend. Die praktische Prüfung steht in der [Windows-Fallmatrix](windows-acceptance-cases.csv), im [historischen Nachtest](windows-mac-regressions-nachtest.csv) und im [Bildvergleich](windows-macos-708-bildvergleich.md).
+
+Für den vollständigen Mac-Abgleich fehlen weiterhin die eindeutige macOS-Build-718-Referenz, die separate Windows-Test-VM und der physische Datenträgerwechsel. Einzelne Live-Anbieterfälle sowie der Explorer-Ziehgestentest im aktuellen Paket stehen ebenfalls aus. [Windows-v101-Paket](../../build/qa-v101-localized-help/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-v101-localized-help/package-reviewed/artifacts/SHA256SUMS)
+
 ## Windows v101 · Gemeinsame Parallelitätsgrenze für WebDAV und NTFS
 
 Die entpackte v101-EXE zeigte mit vier unabhängig freigebbaren WebDAV-Lesevorgängen und einer wartenden NTFS-Kopie die Werte 1/1, 4/4, 4/2, 2/2 und 0/2. Beim Senken der Grenze liefen die vier begonnenen Aufträge weiter. Der lokale Auftrag startete nach dem nächsten freien Platz, während noch ein WebDAV-Auftrag lief. Alle fünf SHA-256-Prüfsummen und Kopierbelege stimmten. Nach erneutem Start blieb die Grenze zwei gespeichert. [Prüfprotokoll mit SHA-256](../evidence/windows-goal-local/windows-v101-mixed-webdav-ntfs-parallelism-ed05fefc.json)
@@ -32,7 +40,7 @@ Unter v98 konnte ein älterer Ausschneideauftrag eine zwischenzeitlich kopierte 
 
 Der reguläre Windows-Gesamtlauf aus d37e803d prüfte 1’375 Fälle. 1’352 bestanden, 23 wurden übersprungen und kein Test schlug fehl. Gegenüber v98 kamen genau zwei bestandene Zwischenablagevarianten hinzu. Die übersprungenen Test-IDs stimmen mit v98 überein. Der vorzeitig gestoppte Aufruf über den Linux-Testeinstieg ist in dieser Auswertung nicht enthalten. [Prüfprotokoll und JUnit-Prüfsumme](../evidence/windows-goal-local/windows-v99-full-regression-d37e803d.json)
 
-## Aktueller Stand · Windows v98 vom 16. Dezember 2026
+## Früherer Paketstand · Windows v98 vom 16. Dezember 2026
 
 Das geprüfte portable Windows-Paket stammt aus `c05f48fa`. Der Starttest der frisch entpackten EXE und die SHA-256-Prüfung aller 749 Archivdateien bestanden. Der vollständige automatisierte Windows-Lauf dauerte 25 Minuten. 1’350 Fälle bestanden direkt. Die 16 im Offscreen-Lauf übersprungenen Fensterrahmenfälle bestanden im separaten Lauf mit nativen Qt-Fenstern. Insgesamt sind damit **1’366 bestanden, 0 fehlgeschlagen und 7 übersprungen**. Fünf Skips betreffen Windows-Symlink-Rechte, zwei betreffen Linux-spezifische Prüfungen. [JUnit-Prüfprotokoll](../evidence/windows-goal-local/windows-v98-full-regression-c05f48fa.json) · [Windows-v98-Paket](../../build/qa-v98-smb-cache-expiry/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-v98-smb-cache-expiry/package-reviewed/artifacts/SHA256SUMS)
 
