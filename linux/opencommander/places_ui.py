@@ -2,6 +2,7 @@
 import json
 import os
 import re
+from functools import lru_cache
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QMimeData, QSize, QTimer
@@ -37,13 +38,40 @@ def provider_icon(kind):
 
 
 
+@lru_cache(maxsize=1)
+def _windows_portable_icon():
+    import ctypes
+    from ctypes import wintypes
+    from PySide6.QtGui import QImage, QPixmap
+
+    class StockIconInfo(ctypes.Structure):
+        _fields_ = [('cbSize', wintypes.DWORD), ('hIcon', wintypes.HICON),
+                    ('iSysImageIndex', ctypes.c_int), ('iIcon', ctypes.c_int),
+                    ('szPath', wintypes.WCHAR * wintypes.MAX_PATH)]
+
+    icon = StockIconInfo(cbSize=ctypes.sizeof(StockIconInfo))
+    get_icon = ctypes.windll.shell32.SHGetStockIconInfo
+    get_icon.argtypes = [ctypes.c_int, wintypes.UINT, ctypes.POINTER(StockIconInfo)]
+    get_icon.restype = ctypes.c_long
+    # SIID_DEVICECELLPHONE, SHGSI_ICON
+    if get_icon(99, 0x100, ctypes.byref(icon)) != 0 or not icon.hIcon:
+        return QIcon.fromTheme(QIcon.ThemeIcon.Phone)
+    try:
+        return QIcon(QPixmap.fromImage(QImage.fromHICON(icon.hIcon)))
+    finally:
+        destroy_icon = ctypes.windll.user32.DestroyIcon
+        destroy_icon.argtypes = [wintypes.HICON]
+        destroy_icon.restype = wintypes.BOOL
+        destroy_icon(icon.hIcon)
+
+
 def drive_icon(style, kind):
     if os.name == 'nt' and kind == 'USB':
         removable = QIcon(str(Path(__file__).parent / 'assets' / 'usb-drive.svg'))
         if not removable.isNull():
             return removable
     if os.name == 'nt' and kind == 'MTP':
-        portable = QIcon.fromTheme(QIcon.ThemeIcon.Phone)
+        portable = _windows_portable_icon()
         if not portable.isNull():
             return portable
     icon = {'DVD': QStyle.SP_DriveCDIcon, 'Network': QStyle.SP_DriveNetIcon}.get(kind, QStyle.SP_DriveHDIcon)

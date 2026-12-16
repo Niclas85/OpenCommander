@@ -301,17 +301,18 @@ def test_unmounted_windows_portable_device_visibility_is_persisted(window, app, 
     assert device['name'] in labels()
 
 
-def test_windows_portable_device_uses_phone_icon(app):
+def test_windows_portable_device_uses_device_icon(app):
     from PySide6.QtGui import QIcon
     from PySide6.QtWidgets import QStyle
     from opencommander.places_ui import drive_icon
 
-    phone = QIcon.fromTheme(QIcon.ThemeIcon.Phone).pixmap(24).toImage()
-    if phone.isNull():
+    if app.platformName() != 'windows':
         pytest.skip('requires the native Windows device icon theme')
     portable = drive_icon(app.style(), 'MTP').pixmap(24).toImage()
+    phone_receiver = QIcon.fromTheme(QIcon.ThemeIcon.Phone).pixmap(24).toImage()
     disk = app.style().standardIcon(QStyle.SP_DriveHDIcon).pixmap(24).toImage()
-    assert portable == phone
+    assert not portable.isNull()
+    assert portable != phone_receiver
     assert portable != disk
 
 
