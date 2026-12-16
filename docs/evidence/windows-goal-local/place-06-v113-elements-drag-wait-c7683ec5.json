@@ -1,0 +1,34 @@
+{
+  "case": "PLACE-06",
+  "product_commit": "c7683ec5",
+  "exe_sha256": "0947ec16145c0dbfed936987abb6cec025546b02aa6a042fe9c6bcac54e639d5",
+  "initial_volume": "\\\\?\\volume{005c1a70-98e8-48e6-8809-334901dc6e32}\\",
+  "automated_eject": false,
+  "injected_mouse": false,
+  "writes_to_usb": false,
+  "events": [
+    {
+      "event": "ready_for_manual_safe_eject",
+      "time": "2026-12-16T10:17:10.79903+01:00"
+    },
+    {
+      "event": "incomplete",
+      "time": "2026-12-16T10:24:40.802735+01:00"
+    },
+    {
+      "event": "qa_window_closed",
+      "time": "2026-12-16T10:24:41.060485+01:00",
+      "device_same": true
+    }
+  ],
+  "status": "partial",
+  "reason": "Timed out waiting for physical removal",
+  "build": "Windows v113 x64 / 0.3.25rc13",
+  "package_zip_sha256": "996ad476328bb743ac7ed9ef526cb106b395d151d6e04ac9a5865c7c0537e367",
+  "wait_for_removal_seconds": 450,
+  "initial_visible_order": [
+    "Elements (D:)",
+    "QA Place A",
+    "QA Place B"
+  ]
+}

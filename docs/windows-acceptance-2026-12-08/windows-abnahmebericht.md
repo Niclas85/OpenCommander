@@ -2642,6 +2642,10 @@ REG-CLOUD-35 ist bestanden. Im echten Dropbox-Nachtest unter Windows v113 versch
 
 Die entpackten Windows-v113-Module bestanden beide Varianten mit echten Dropbox-Testobjekten. Bei einem Namenstausch vor der Prüfung erschien die Aufforderung zum Neuladen. Es gab null Freigabeschreibaufrufe. Beim späteren Tausch richtete sich genau ein echter Schreibaufruf an die vor der Umbenennung bestätigte Objekt-ID. Nur diese Datei erhielt einen öffentlichen Leselink. Die gleichnamige Ersatzdatei blieb privat. Beide Anbieter-IDs und SHA-256-Werte blieben erhalten. Der Testlink wurde widerrufen und der Testordner entfernt. REG-CLOUD-42 bleibt für Google Drive und OneDrive live offen. [Nachweis mit zwei Bildprüfsummen](../evidence/windows-goal-local/reg-cloud-42-v113-dropbox-object-id-name-swap-c7683ec5.json)
 
+### Windows v113 · PLACE-06 mit WD Elements vorbereitet
+
+Das isolierte Testfenster der entpackten EXE aus `c7683ec5` zeigte «Elements (D:)», «QA Place A» und «QA Place B» in der gespeicherten Reihenfolge. Windows meldete dieselbe Volume-ID während des gesamten 450-Sekunden-Beobachtungsfensters. Der Ablauf erreichte die Ziehgeste daher nicht. Das Prüffenster schloss regulär und D: blieb verfügbar. Es gab keinen Auswurf durch die App oder den Prüfhelfer und keine Schreibzugriffe auf D:. PLACE-06 bleibt teilbelegt. [Prüfprotokoll](../evidence/windows-goal-local/place-06-v113-elements-drag-wait-c7683ec5.json)
+
 ### DEVICE-06 · Erneute lesende Prüfung von SanDisk E:
 
 Die lesende CHKDSK-Prüfung von SanDisk E: endete mit Code 0 und meldete keine erkannten Dateisystemfehler. Windows meldete während der Prüfung, dass das Volume in Benutzung war. Die anschliessenden Abfragen bestätigten weiterhin das Dirty-Bit und den Status «Full Repair Needed». Auf das Medium wurden keine Testdateien geschrieben. [Windows-Datenträgerstatus](../evidence/windows-goal-local/windows-sandisk-e-exfat-read-only-chkdsk-and-dirty-status-20261216.json)
