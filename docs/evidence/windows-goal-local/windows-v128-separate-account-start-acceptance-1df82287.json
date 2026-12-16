@@ -1,0 +1,79 @@
+{
+  "build": "Windows v128 x64 / 0.3.25rc13",
+  "product_commit": "1df82287",
+  "date": "2026-12-16T20:32:23.276632+01:00",
+  "local_standard_account": "OpenCommanderQA128",
+  "account_sid_sha256": "dcf72f102e470ea96e85130edeffb22448b2be6d6f4391ae91fbda0ae9b3a204",
+  "account_expiry": "2026-12-30T20:24:49.2972495+01:00",
+  "regular_user_registry_start_menu_and_shell": true,
+  "private_windows_desktop": true,
+  "package_files_verified": 752,
+  "zip_sha256": "ee57f9ccfe71bdabe7837a47cdca455a2c16e7004c4174fa0ee2c1876e0c7428",
+  "test_windows_closed": true,
+  "cases": {
+    "START-02": {
+      "status": "passed",
+      "exe_sha256": "e922943d77f891a5d6aefe1bb5a7d4808b1ec1ad20803076e64df45b23478339",
+      "regular_user_start_menu_link": "OpenCommander.lnk",
+      "started_installed_executable": true,
+      "default_folder_verb_unchanged": true,
+      "first_run_prompt_visible": true,
+      "local_run": "run-8725887756"
+    },
+    "START-03": {
+      "status": "passed",
+      "consent_button_used": true,
+      "desktop_folder_opened_by_default_windows_shell_verb": true,
+      "marker_sha256": "fb9c4697b0810cf0b6730b3c12d0e4faeebd1f608a0194892890139cbbe421d9",
+      "prompt_did_not_recur": true,
+      "original_default_folder_verb_restored": true,
+      "local_run": "run-8725887756"
+    },
+    "START-07": {
+      "status": "passed",
+      "settings_language": "de",
+      "theme": "light",
+      "main_window_rectangle": [
+        22,
+        30,
+        1172,
+        790
+      ],
+      "tree_width_before": [
+        172,
+        172
+      ],
+      "tree_width_after": [
+        229,
+        205
+      ],
+      "tree_width_after_restart": [
+        229,
+        205
+      ],
+      "both_pane_paths_restored": true,
+      "missing_folder_feedback": [
+        "Ordner nicht gefunden. Prüfe den Pfad.",
+        "Erneut laden / Retry"
+      ],
+      "local_run": "run-4950346e08"
+    },
+    "START-08": {
+      "status": "passed",
+      "old_exe_sha256": "c04c3c2dba4048a984e4fafa6c48b12e4297e58734d207b05089876c04a566f5",
+      "old_history_sha256": "d1a8d4edce748999da6ee5b79daedbc4325a95cbf55cbf8e675ee0fa18cb4951",
+      "retained_original_job_id": "eca85ff5453d46769ab0517c0fb85cbf",
+      "paused_checkpoint_sha256": "00e931e4676f498d6064652ff4f3b84a1ecc15211477e4c58f8388d5d9b92a6a",
+      "destination_sha256": "e5b436c65bbec619e3c3c57b1d2a3b0e85ca85c478021c28809bc593048df253",
+      "history_receipts_for_resumed_job": 1,
+      "second_launch_forwarded_to_same_process": true,
+      "local_run": "run-89bb105b5c",
+      "source_sha256": "e5b436c65bbec619e3c3c57b1d2a3b0e85ca85c478021c28809bc593048df253"
+    }
+  },
+  "matrix": {
+    "passed": 135,
+    "partial": 23,
+    "total": 158
+  }
+}

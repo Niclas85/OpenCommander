@@ -1,13 +1,9 @@
 # Offene Windows-Abnahme vom 16. Dezember 2026
 
-Die praktische Matrix führt 158 Fälle. Davon sind 131 bestanden und 27 teilbelegt. Die folgenden Voraussetzungen ergeben sich aus dem Soll und den bereits vorhandenen Paketbelegen. Die automatisierten Tests haben eine eigene Auswertung. [Praktische Prüffälle](windows-acceptance-cases.csv)
+Die praktische Matrix führt 158 Fälle. Davon sind 135 bestanden und 23 teilbelegt. Die folgenden Voraussetzungen ergeben sich aus dem Soll und den bereits vorhandenen Paketbelegen. Die automatisierten Tests haben eine eigene Auswertung. [Praktische Prüffälle](windows-acceptance-cases.csv)
 
 | Fall | Fehlender Nachweis und Voraussetzung |
 | --- | --- |
-| START-02 | Offizielles Installationspaket in einem separaten Windows-Testkonto installieren, über dessen reguläres Startmenü starten und die echte Ordnerzuordnung vergleichen. |
-| START-03 | Im separaten Windows-Testkonto über die App zustimmen, einen Ordner im echten Explorer öffnen und die ursprüngliche Zuordnung wiederherstellen. |
-| START-07 | Einstellungen und Start mit zuletzt fehlendem Ordner nach Prozessneustart im separaten Windows-Testkonto prüfen. Die lokale Wiederherstellung von Einstellungen und Baumweiten ist bereits belegt. |
-| START-08 | App-Wechsel im separaten Windows-Testkonto mit einer Kopie des bereinigten alten Profils, pausiertem Auftrag und Historie durchführen. |
 | START-09 | In einem vorhandenen separaten Windows-Gast den benötigten optionalen Windows-Dienst gezielt unverfügbar machen und die Bedienbarkeit prüfen. Die ffmpeg-Variante ist belegt. |
 | PLACE-06 | Gesundes USB-Medium mit einer Person am Gerät wieder anschliessen, während die Orts-Ziehgeste aktiv bleibt. Reihenfolge nach Loslassen prüfen. |
 | REC-03 | Separaten Windows-Gast mit D2-Testjournal und eigenem Ziel für den erzwungenen Prozessabbruch während einer laufenden Kopie bereitstellen. |
@@ -32,4 +28,4 @@ Die praktische Matrix führt 158 Fälle. Davon sind 131 bestanden und 27 teilbel
 | MEDIA-09 | Dedizierte Dropbox- und iCloud-Testordner mit synthetischem Video über 2 GiB für die Live-Grenzprüfung. |
 | SAFE-06 | Vorhandener separater Windows-Gast mit vier unabhängigen SMB-Testzielen, D2, kontrollierbarem Gastnetz und mindestens zwei Stunden Laufzeit. Für alle Enddaten die SHA-256 prüfen. |
 
-Der Abgleich ergab unter diesen 27 Fällen keinen bisher unbelegten reinen Offline-Fall der normalen Oberfläche, der auf dem vorhandenen Host ohne zusätzliche Voraussetzungen abgeschlossen werden kann. Ein weiteres isoliertes Profil im aktuellen Windows-Konto würde die geforderte Prüfung im separaten Windows-Benutzerkonto nicht abdecken. Mit dem separaten Benutzerkonto lassen sich START-02, START-03, START-07 und START-08 angehen. Ein vorhandener separater Windows-Gast kann zusätzlich mehrere Wiederaufnahmefälle sowie SAFE-06 abdecken.
+Die vier Start- und Installationsfälle wurden mit v128 im separaten Windows-Standardkonto abgeschlossen. [Prüfbeleg](../evidence/windows-goal-local/windows-v128-separate-account-start-acceptance-1df82287.json)

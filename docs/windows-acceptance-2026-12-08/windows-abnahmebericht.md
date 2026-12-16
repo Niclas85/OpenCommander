@@ -2,15 +2,14 @@
 
 ## Aktuell geprüftes Windows-Paket
 
-**Windows v127 x64 / 0.3.25rc13, Produktcommit `148c76eb`**. Der Paket-Selbsttest und der SHA-256-Abgleich aller 752 Dateien bestanden. Im vollständigen automatisierten Windows-Lauf sind **1’430 bestanden, 7 übersprungen und 0 fehlgeschlagen**. Darin sind der Nachlauf mit Modulen aus der entpackten EXE und der Kompatibilitätstest enthalten. Der sichtbare Paketnachtest bestätigt den Wiederverbindungshinweis sowie Fortsetzen und Rückgängig nach dem Verlust des eigenen WinFsp-Ziels. [v127-Gesamtlauf](../evidence/windows-goal-local/windows-v127-full-regression-148c76eb.json) · [Sichtbarer Nachtest](../evidence/windows-goal-local/device-03-windows-v127-destination-disconnect-148c76eb.json) · [Windows-ZIP](../../build/qa-v127-destination-disconnect/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [ZIP-SHA-256](../../build/qa-v127-destination-disconnect/package-reviewed/artifacts/SHA256SUMS)
+**Windows v128 x64 / 0.3.25rc13, Produktcommit 1df82287.** Alle 752 Paketdateien und der Starttest der installierten EXE bestanden. Die gezielten Nachtests bestanden in 251 Windows- und 175 Ubuntu-Fällen. Der letzte vollständige automatisierte Windows-Lauf stammt aus v127 und ergab 1’430 bestandene, sieben übersprungene und null fehlgeschlagene Tests. [v128-Testkonto](../evidence/windows-goal-local/windows-v128-separate-account-start-acceptance-1df82287.json) · [v127-Gesamtlauf](../evidence/windows-goal-local/windows-v127-full-regression-148c76eb.json) · [Windows-v128-ZIP](../../build/qa-v128-icloud-folder-id/package-reviewed/artifacts/OpenCommander-windows-x64.zip)
 
 ## Praktischer Abnahmestand
 
-Von **158 Windows-Fällen** sind **131 bestanden und 27 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **224 bestanden oder gleichwertig nachgeprüft, 55 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
+Von **158 Windows-Fällen** sind **135 bestanden und 23 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **224 bestanden oder gleichwertig nachgeprüft, 55 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
 
 | Teilbelegte Windows-Fälle | Für den Abschluss erforderlich |
 | --- | --- |
-| START-02, START-03, START-07, START-08 | Separates interaktives Windows-Testkonto für Installation, Explorer-Standardaktion, Neustart und Upgrade. |
 | START-09, REC-03, REC-06, REC-07, REC-10, SAFE-06 | Separater Windows-Testgast für optionale Systemkomponenten, die laut Prüfliste dort auszuführenden Prozess- und Journaltests sowie den zweistündigen D2-Lauf. |
 | REC-08, REC-09, REC-11, DEVICE-02, DEVICE-03, DEVICE-04, DEVICE-05, DEVICE-06 | Je nach Fall getrenntes Windows-Testvolume, gesundes entbehrliches exFAT-Medium, zweites Wechselmedium oder Berechtigung zum nativen Einbinden eines schreibgeschützten NTFS-Abbilds. Für die in der Prüfliste vorgeschriebenen Unterbrechungstests ist zusätzlich der Windows-Testgast nötig. |
 | PLACE-06, DEVICE-01 | Physischer Wiederanschluss während der Ziehgeste beziehungsweise ein vom Rechner als WPD-Gerät erkanntes iPhone. |
@@ -2833,3 +2832,12 @@ Das mitgelieferte Installationsskript richtete das per SHA-256 verifizierte v128
 Der bisherige installierte Build erzeugte im privaten Prüfprofil eine Kopie. Beim Start der installierten v128-EXE blieb der zugehörige Historienbeleg bytegleich. Rückgängig entfernte nur die Kopie. Quelle und unabhängige Kontrolldatei behielten ihre Prüfsummen. Alle Prüffenster wurden geschlossen. START-02 und START-08 benötigen weiterhin ein separates Windows-Benutzerkonto.
 
 Für DEVICE-04 wurde das NTFS-Testabbild ausserhalb des komprimierten Projektordners erneut geprüft. Windows verweigerte das native schreibgeschützte Einhängen mit HRESULT 0x80070522. Die unveränderte Prüfsumme und das ausgehängte Abbild sind dokumentiert. [Installations- und Prüfbeleg](../evidence/windows-goal-local/windows-v128-installation-and-acceptance-1df82287.json)
+
+### Windows v128 · Vier Startfälle im separaten Windows-Konto
+
+- **START-02**. Windows startete die verifizierte, installierte v128-EXE unter dem separaten Standardkonto über den regulären Startmenüeintrag. Die Standardzuordnung blieb vor der ausdrücklichen Zustimmung unverändert.
+- **START-03**. Nach Zustimmung im v128-Erststartdialog öffnete die Windows-Standardaktion den Testordner im Desktop-Verzeichnis und die erwartete Testdatei erschien. Die Abfrage wiederholte sich nicht. Das Deinstallationsskript stellte die ursprüngliche Zuordnung des Testkontos wieder her.
+- **START-07**. Deutsch, helles Design, die Fenstergrösse, beide Ordner und beide Baumweiten von 229 und 205 Pixeln blieben nach Neustart im separaten Konto erhalten. Bei fehlendem rechten Ordner erschienen «Ordner nicht gefunden» und «Erneut laden». Die linke Dateiliste blieb nutzbar.
+- **START-08**. Eine Kopie des Profils der Vorgängerversion behielt unter v128 die Historie und den pausierten Zwischenstand. Ein Zweitstart leitete den Pfad an denselben Prozess weiter. Dieselbe Auftrags-ID setzte fort, alle SHA-256 stimmten und es entstand genau ein neuer Kopierbeleg.
+
+Das Standardkonto OpenCommanderQA128 verwendete ein eigenes Windows-Profil und die echte benutzerspezifische Registry. Alle Prüffenster wurden geschlossen. [Prüfprotokoll](../evidence/windows-goal-local/windows-v128-separate-account-start-acceptance-1df82287.json)
