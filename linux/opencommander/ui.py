@@ -906,19 +906,24 @@ class Pane(QFrame):
         self.tab_bar.tabCloseRequested.connect(self.close_tab)
         self.save_tabs()
 
-    def tab_title(self, location):
+    def tab_title(self, location, online_location=None):
         directory, archive, _ = location
         label = (archive or directory).name or str(directory)
-        if not archive and directory == self.directory and self.remote_tree is not None:
-            tree = self.remote_tree
-            if tree.profile is not None and directory == tree.root:
-                label = tree.profile['name']
+        if not archive and online_location and not online_location[1]:
+            label = online_location[0]['name']
         return label.replace('&', '&&')
 
+    def update_active_tab_title(self, online_location):
+        title = self.tab_title(self.location(), online_location)
+        if self.tab_bar.tabText(self.tab_index) != title:
+            self.tab_bar.setTabText(self.tab_index, title)
+
     def update_active_tab(self):
+        from .external_cloud import profile_at_path
+
         self.tab_bar.setEnabled(not self.remote)
         self.add_tab_button.setEnabled(not self.remote and len(self.tab_sessions) < self.MAX_TABS)
-        self.tab_bar.setTabText(self.tab_index, self.tab_title(self.location()))
+        self.update_active_tab_title(profile_at_path(self.main, self.directory) if self.remote else None)
         self.tab_bar.setTabToolTip(self.tab_index, self.path_edit.text())
 
     def save_tabs(self):
@@ -2062,6 +2067,8 @@ class MainWindow(QMainWindow):
             p.title.setText(self.tr_key('left' if p.number == 1 else 'right') + place + active)
             p.title.setToolTip(p.title.text())
             p.title.setStyleSheet(f'color: {accent}; font-weight: 700; letter-spacing: 1px;')
+            if p.remote and hasattr(p, 'tab_sessions'):
+                p.update_active_tab_title(location)
         self.update_context_actions()
 
     def update_context_actions(self):

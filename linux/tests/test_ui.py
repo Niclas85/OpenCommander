@@ -7318,6 +7318,10 @@ def test_windows_online_tab_shows_saved_connection_name(window, monkeypatch):
     pane.navigate(child, online_restore=(profile, 'QA Projects'))
     assert pane.tab_bar.tabText(0) == 'QA Projects'
     pane.navigate(root, online_restore=(profile, ''))
+    renamed = dict(profile, name='iCloud & Projects')
+    window.save_online_profiles([renamed])
+    assert 'iCloud & Projects' in pane.title.text()
+    assert pane.tab_bar.tabText(0) == 'iCloud && Projects'
     window.settings.sync()
     monkeypatch.setattr(MainWindow, 'retry_online_restore', lambda *_: None)
     restored = MainWindow(window.state_dir)
@@ -7325,7 +7329,7 @@ def test_windows_online_tab_shows_saved_connection_name(window, monkeypatch):
     try:
         restored_pane = restored.panes[0]
         assert restored_pane.directory == root
-        assert restored_pane.tab_bar.tabText(0) == 'iCloud R&&D 日本'
+        assert restored_pane.tab_bar.tabText(0) == 'iCloud && Projects'
         assert not restored_pane.tab_bar.isEnabled()
         assert not restored_pane.add_tab_button.isEnabled()
         restored_pane.navigate(*original)
