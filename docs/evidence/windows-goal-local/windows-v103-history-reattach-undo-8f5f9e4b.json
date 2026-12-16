@@ -1,0 +1,36 @@
+{
+  "build": "Windows v103 x64 / 0.3.25rc13",
+  "product_commit": "8f5f9e4b",
+  "package_archive_sha256": "c11e4ba4ce9cd15d85901dc4f2c0dad655fa9e488cbd463658598b6ba47990a6",
+  "exe_sha256": "0c6a654c2b3d57cacfe0dedffd6fa3a52988b9571a7206f38fe44cd101ef949f",
+  "scope": "Unchanged unpacked application on Windows, isolated test profile, English dark, Qt process scale 150%, same-window file drag.",
+  "expected": "A history entry can be detached, docked again and undone after a regular restart.",
+  "status": "passed",
+  "observed_steps": [
+    "Dragged QA history.txt across the two file panes. The transfer displayed Completed with 38 of 38 bytes.",
+    "History showed one saved copy. Float made a separate History window with Dock history again.",
+    "Dock history again returned History to the main window. Its separate action disappeared.",
+    "After a regular restart History was visible inside the main window and the one copy entry remained.",
+    "Ctrl+Z removed the target copy and consumed the eligible history entry. Source and control remained."
+  ],
+  "ui_automation_observations": [
+    "Floating: QApplication.HistoryDock, button Dock history again",
+    "Reattached and restarted: QApplication.MainWindow.HistoryDock, button Float",
+    "After undo: Undo disabled, source item and destination control item visible"
+  ],
+  "sha256": {
+    "control_before": "226d13018402598dd9135b389b20f1ec650ebc40e3b95a6c152d412904ba0dad",
+    "completed_destination": "e58e5855f6740af7269b7a42ce8f07135654face901204ec73975318be3cb9b2",
+    "source_before": "e58e5855f6740af7269b7a42ce8f07135654face901204ec73975318be3cb9b2",
+    "control_after": "226d13018402598dd9135b389b20f1ec650ebc40e3b95a6c152d412904ba0dad",
+    "source_after": "e58e5855f6740af7269b7a42ce8f07135654face901204ec73975318be3cb9b2"
+  },
+  "observed_pids": [
+    12924,
+    4020
+  ],
+  "history_count_after_restart": 1,
+  "history_count_after_undo": 0,
+  "copy_exists_after_undo": false,
+  "both_processes_closed": true
+}

@@ -25,6 +25,8 @@ Die Farbgruppen der Werkzeugleiste, die blau und grün markierten Dateibereiche 
 
 Die Aufnahmen erfassen die Qt-Inhaltsflächen. Native Rahmen, Tastaturbedienung und Scrollverhalten benötigen eigene Interaktionsbelege. Die unten verlinkten Aufnahmen zu Dateikontextmenü, Vorschau, Dateieigenschaften und abgetrennter Historie stammen aus v98. Für die Beurteilung des aktuellen macOS-Verhaltens fehlt weiterhin eine dem Build 718 eindeutig zugeordnete Referenz.
 
+Abtrennen, Andocken, App-Neustart und Rückgängig wurden in v103 separat am sichtbaren Fenster geprüft. [Interaktionsbeleg](../evidence/windows-goal-local/windows-v103-history-reattach-undo-8f5f9e4b.json)
+
 ### USB-Symbole in Windows v102
 
 USB-Laufwerke erscheinen in der Ortsleiste und unter Verbindungen mit einem orangefarbenen Symbol. Die entpackte Windows-v102-EXE aus `17fcb01c` zeigte WD Elements und SanDisk in Hell und Dunkel als USB-Laufwerke. Im Verbindungsdialog waren das interne Laufwerk und die Netzfreigabe weiterhin anhand ihrer Windows-Symbole und Beschriftungen unterscheidbar. Das orange Symbol entspricht der Kennzeichnung externer Laufwerke in der verfügbaren Mac-Referenz zu Build 708. [Prüfprotokoll](../evidence/windows-goal-local/place-02-windows-v102-usb-drive-icons-17fcb01c.json)

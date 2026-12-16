@@ -2429,3 +2429,7 @@ Die entpackte EXE aus `ed05fefc` zeigte WD Elements (D:) zwischen den zwei synth
 ### Windows v103 · PLACE-05 mit WD Elements
 
 Die entpackte v103-EXE aus `8f5f9e4b` zeigte WD Elements (D:) an der gespeicherten Position zwischen den zwei Testorten. Während der fünf Minuten Beobachtung meldete Windows dieselbe Volume-ID und keinen Ausfall. Die Position blieb sichtbar und das Testfenster wurde geschlossen. Der physische Wiederanschluss bleibt teilbelegt. [Prüfprotokoll](../evidence/windows-goal-local/place-05-windows-v103-elements-observation-8f5f9e4b.json)
+
+### Windows v103 · Abgetrennte Historie und Rückgängig
+
+Die entpackte EXE aus `8f5f9e4b` kopierte eine 38-Byte-Testdatei per Maus zwischen beiden Dateibereichen. «Float» öffnete die Historie als eigenes Fenster. «Dock history again» brachte sie ins Hauptfenster zurück. Nach einem regulären Neustart waren das Andocken und der einzelne Kopierbeleg erhalten. Strg+Z entfernte die Zielkopie. Die SHA-256-Werte von Quelle und Kontrolldatei stimmten vorher und nachher überein. Beide Testinstanzen wurden geschlossen. Geprüft wurde Englisch im dunklen Design bei 150 Prozent Qt-Prozessskalierung. [Prüfprotokoll](../evidence/windows-goal-local/windows-v103-history-reattach-undo-8f5f9e4b.json)
