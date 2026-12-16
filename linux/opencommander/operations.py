@@ -138,7 +138,7 @@ def remove_tree(path: Path):
 
 
 def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, ignore_device=False, root_name=None,
-                content_only=False, file_digests=None) -> str:
+                content_only=False, file_digests=None, duplicate_root=None) -> str:
     digest = hashlib.sha256()
 
     def normalized(name):
@@ -152,11 +152,14 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, ig
         if check:
             check()
         info = item.lstat()
+        is_duplicate_root = duplicate_root is not None and item == path
+        if is_duplicate_root and (not stat.S_ISDIR(info.st_mode) or [info.st_dev, info.st_ino] != duplicate_root):
+            raise SafetyError(f'Duplicate folder changed: {item}')
         field(normalized(name))
         if content_only:
             values = (stat.S_IFMT(info.st_mode),)
         else:
-            values = (info.st_mode, info.st_mtime_ns)
+            values = (info.st_mode,) if is_duplicate_root else (info.st_mode, info.st_mtime_ns)
             if not ignore_inode:
                 values = (info.st_ino, *values)
             if not ignore_device:
@@ -217,9 +220,38 @@ def verify_webdav_recovery_mount(record, state, path):
         raise UndoConflict('undo_target_changed', path)
 
 
+def webdav_duplicate_proof(state, path):
+    from .server_connections import webdav_recovery_scope
+
+    scope = webdav_recovery_scope(state, path)
+    if scope is None:
+        return None
+    info = path.lstat()
+    if not stat.S_ISDIR(info.st_mode) or not info.st_ino:
+        return None
+    return dict(snapshot_version=4, webdav_mount=scope, duplicate_root=[info.st_dev, info.st_ino])
+
+
+def webdav_duplicate_snapshot(record, state, path, check=None, progress=None):
+    # WebDAV can return a different folder mtime after its cache settles. Bind
+    # the copied directory to its mount and root inode, and verify descendants
+    # and their metadata as before.
+    verify_webdav_recovery_mount(record, state, path)
+    try:
+        result = fingerprint(path, check, progress, ignore_inode=True, duplicate_root=record['duplicate_root'])
+    except Cancelled:
+        raise
+    except (OSError, SafetyError):
+        return None
+    verify_webdav_recovery_mount(record, state, path)
+    return result
+
+
 def recorded_snapshot(record, path, check=None, *, state=None):
     """Apply the saved proof format consistently to undo and move cleanup."""
     version = record.get('snapshot_version', 1)
+    if version == 4:
+        return webdav_duplicate_snapshot(record, state, path, check)
     if version == 3:
         verify_webdav_recovery_mount(record, state, path)
         snapshot = safe_snapshot(path, check, ignore_inode=True, ignore_device=True)
@@ -371,6 +403,15 @@ class FileEngine:
         progress = verification_progress if cancellable and self.transfer_metrics is not None else None
         from .provider_mounts import managed, provider_mount
         provider = managed(destination) or provider_mount(destination) is not None
+        duplicate = None
+        if (sys.platform.startswith('linux') and provider and operation['label'] == kind == 'copy'
+                and Path(source) != Path(destination) and Path(source).parent == Path(destination).parent
+                and backup is None and expected_snapshot is None and expected_identity is None
+                and cloud_creation is None and cloud_publication is None and webdav_mount is None):
+            try:
+                duplicate = webdav_duplicate_proof(self.state_dir, Path(destination))
+            except OSError:
+                pass  # Keep the prior strict proof if the directory cannot be identified.
         if os.name == 'nt':
             from .provider_mounts import portable
             settle = None
@@ -393,6 +434,13 @@ class FileEngine:
                         self.save()
                     return
         def capture():
+            if duplicate is not None:
+                try:
+                    return webdav_duplicate_snapshot(duplicate, self.state_dir, destination, check, progress)
+                except Cancelled:
+                    raise
+                except (OSError, SafetyError):
+                    return None
             if webdav_mount:
                 return safe_snapshot(destination, check, progress, ignore_inode=True, ignore_device=True)
             if provider:
@@ -424,7 +472,9 @@ class FileEngine:
         record = {'source': str(source), 'destination': str(destination),
             'kind': kind, 'backup': str(backup) if backup else None,
             'snapshot': snapshot, 'reverted': False}
-        if webdav_mount:
+        if duplicate is not None:
+            record.update(duplicate)
+        elif webdav_mount:
             record.update(snapshot_version=3, webdav_mount=webdav_mount)
         elif provider:
             record['snapshot_version'] = 2
@@ -925,7 +975,11 @@ class FileEngine:
                             self.save()
                             raise
                 else:
+                    if record.get('snapshot_version') == 4:
+                        verify_webdav_recovery_mount(record, self.state_dir, target)
                     recovery = Path(tempfile.mkdtemp(prefix='.OpenCommanderUndo-', dir=native_path(target.parent))) / target.name
+                    if record.get('snapshot_version') == 4:
+                        verify_webdav_recovery_mount(record, self.state_dir, target)
                     rename_new(target, recovery)
                     record['recovery'] = str(recovery)
                     if os.name == 'nt':

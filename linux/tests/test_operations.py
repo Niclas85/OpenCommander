@@ -2,7 +2,9 @@ from dataclasses import asdict, replace
 import errno
 import os
 from pathlib import Path
+import shutil
 import stat
+import sys
 import zipfile
 from types import SimpleNamespace
 
@@ -56,6 +58,66 @@ def test_new_text_file_does_not_truncate_existing_files_and_can_be_undone(fixtur
     (left/'Notizen.txt').write_text('keep')
     with pytest.raises(FileExistsError):engine.new_file(left,'Notizen.txt')
     assert (left/'Notizen.txt').read_text()=='keep'
+
+
+@pytest.mark.skipif(not sys.platform.startswith('linux'), reason='Linux managed WebDAV folder receipt')
+@pytest.mark.parametrize('change', ['root-timestamp', 'child-timestamp', 'content', 'new-root', 'different-mount'])
+def test_webdav_duplicate_undo_keeps_the_folder_and_its_descendants_bound(fixture, monkeypatch, change):
+    from opencommander import provider_mounts, resumable_copy, transfer_store
+    from opencommander.online_ui import mount_path, private_config
+    from opencommander.server_connections import webdav_device, webdav_settings, write_config
+
+    engine, _, _ = fixture
+    identifier = 'oc_' + 'a' * 32
+    section, _ = webdav_settings('https://nas.example.org/dav/', 'fixture', 'password')
+    write_config(private_config(engine.state_dir), identifier, section)
+    root = mount_path(engine.state_dir, identifier)
+    root.mkdir(parents=True)
+    scope = dict(root=str(root), device=webdav_device(identifier, section), filesystem='fuse.rclone')
+
+    def fixture_mount(path):
+        return scope.copy() if Path(path).is_relative_to(root) else None
+
+    monkeypatch.setattr(transfer_store, 'mount_identity', fixture_mount)
+    monkeypatch.setattr(resumable_copy, 'mount_identity', fixture_mount)
+    monkeypatch.setattr(provider_mounts, '_roots', {root})
+    original = root / 'Folder with spaces'
+    child = original / 'Child'
+    child.mkdir(parents=True)
+    (child / 'sample.txt').write_bytes(b'original synthetic bytes')
+    (root / 'unrelated.txt').write_bytes(b'unrelated fixture')
+    job = engine.transfers.create([original], root, 'keep', transfer_store.guards_for([original, root]))
+    engine.transfer([original], root, job_id=job['id'])
+    [record] = engine.history[-1]['records']
+    target = Path(record['destination'])
+    assert target == root / 'Folder with spaces (2)'
+    assert record['snapshot_version'] == 4
+
+    if change in ('root-timestamp', 'child-timestamp'):
+        folder = target if change == 'root-timestamp' else target / 'Child'
+        info = folder.stat()
+        os.utime(folder, ns=(info.st_atime_ns, info.st_mtime_ns + 400_000_000))
+    elif change == 'content':
+        (target / 'Child/sample.txt').write_bytes(b'saved an ordinary new revision')
+    elif change == 'new-root':
+        old = target.rename(root / 'Previous duplicate')
+        shutil.copytree(old, target)
+    elif change == 'different-mount':
+        scope['device'] = webdav_device(identifier, dict(section, user='other'))
+
+    copied = (target / 'Child/sample.txt').read_bytes()
+    restarted = FileEngine(engine.state_dir)
+    if change == 'root-timestamp':
+        restarted.undo()
+        assert not target.exists() and not restarted.history
+        [recovery] = root.glob('.OpenCommanderUndo-*')
+        assert (recovery / target.name / 'Child/sample.txt').read_bytes() == copied
+    else:
+        with pytest.raises(SafetyError):
+            restarted.undo()
+        assert (target / 'Child/sample.txt').read_bytes() == copied
+    assert (child / 'sample.txt').read_bytes() == b'original synthetic bytes'
+    assert (root / 'unrelated.txt').read_bytes() == b'unrelated fixture'
 
 
 def test_copy_unicode_and_persistent_undo(fixture):
