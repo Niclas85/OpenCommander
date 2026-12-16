@@ -1,5 +1,6 @@
 """Local shortcut presentation and ordering; dragging never transfers files."""
 import json
+import os
 import re
 from pathlib import Path
 
@@ -37,6 +38,10 @@ def provider_icon(kind):
 
 
 def drive_icon(style, kind):
+    if os.name == 'nt' and kind == 'USB':
+        removable = QIcon(str(Path(__file__).parent / 'assets' / 'usb-drive.svg'))
+        if not removable.isNull():
+            return removable
     icon = {'DVD': QStyle.SP_DriveCDIcon, 'Network': QStyle.SP_DriveNetIcon}.get(kind, QStyle.SP_DriveHDIcon)
     return style.standardIcon(icon)
 
