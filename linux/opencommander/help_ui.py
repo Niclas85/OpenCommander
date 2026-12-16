@@ -1,12 +1,17 @@
 """Non-modal quick help and offline handbook entry points."""
+from html import escape, unescape
+import json
 from pathlib import Path
 import re
 import sys
 
 from PySide6.QtCore import Qt, QUrl
-from PySide6.QtGui import QDesktopServices, QKeySequence, QShortcut, QTextCursor
+from PySide6.QtGui import QDesktopServices, QImage, QKeySequence, QShortcut, QTextCursor, QTextDocument
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QLineEdit,
                                QStackedWidget, QTextBrowser)
+
+
+from . import __version__
 
 
 ONLINE_HELP_URL = 'https://opencommander.top/docs/#handbuch'
@@ -22,6 +27,7 @@ class HandbookView(QTextBrowser):
     def __init__(self):
         super().__init__()
         self.path = None
+        self.body = ""
         self.setOpenLinks(False)
         self.anchorClicked.connect(self.follow_anchor)
         self.setLayoutDirection(Qt.LeftToRight)
@@ -29,6 +35,7 @@ class HandbookView(QTextBrowser):
     def load(self, path):
         self.clear()
         self.path = None
+        self.body = ""
         try:
             html = path.read_text(encoding='utf-8')
         except (OSError, UnicodeError):
@@ -40,8 +47,19 @@ class HandbookView(QTextBrowser):
         # The browser edition uses responsive CSS. Keep inline images inside the native view.
         body = re.sub(r'(<img\b[^>]*?) width="(\d+)" height="(\d+)"', self.fit_image, body)
         self.path = path
+        body = re.sub(r'<span class="zoom-hint"[^>]*>[^<]*</span>', '', body)
+        build = f'OpenCommander {escape(__version__)}'
+        if getattr(sys, 'frozen', False):
+            try:
+                manifest = json.loads((path.parents[2] / 'SOURCE-REVISION.json').read_text(encoding='utf-8'))
+                revision = manifest.get('commit') if isinstance(manifest, dict) else None
+            except (OSError, ValueError):
+                revision = None
+            if isinstance(revision, str) and re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', revision):
+                build += f' · Git {revision[:12]}'
+        self.body = f'<p><strong>{build}</strong></p>{body}'
         self.document().setBaseUrl(QUrl.fromLocalFile(str(path)))
-        self.setHtml(body)
+        self.setHtml(self.body)
         return True
 
     @staticmethod
@@ -53,12 +71,42 @@ class HandbookView(QTextBrowser):
             width = 520
         return f'{prefix} width="{width}" height="{height}"'
 
-    def loadResource(self, kind, address):
+    def asset_path(self, address):
         if self.path and address.isLocalFile():
             asset = Path(address.toLocalFile()).resolve()
             if asset.is_relative_to(self.path.parent.resolve() / 'assets'):
-                return super().loadResource(kind, address)
+                return asset
         return None
+
+    def loadResource(self, kind, address):
+        if self.asset_path(address) is not None:
+            return super().loadResource(kind, address)
+        return None
+
+    def print_to(self, printer):
+        document = QTextDocument()
+        base = self.document().baseUrl()
+        document.setBaseUrl(base)
+        document.setDefaultFont(self.document().defaultFont())
+
+        def prepare_image(match):
+            tag, source = match.group(0), match.group(1)
+            relative = QUrl(unescape(source))
+            address = base.resolved(relative)
+            asset = self.asset_path(address)
+            image = QImage(str(asset)) if asset else QImage()
+            if not image.isNull():
+                # QTextDocument.print_ can clone the document for pagination.
+                # Explicit image resources travel with the clone.
+                document.addResource(QTextDocument.ImageResource, relative, image)
+                document.addResource(QTextDocument.ImageResource, address, image)
+                return tag
+            alt = re.search(r'\balt="([^"]*)"', tag)
+            return f'<span>{escape(unescape(alt[1]))}</span>' if alt else ''
+
+        html = re.sub(r'<img\b[^>]*?\bsrc="([^"]+)"[^>]*>', prepare_image, self.body)
+        document.setHtml(html)
+        document.print_(printer)
 
     def follow_anchor(self, address):
         if address.hasFragment() and not address.host() and not address.path() and not address.scheme():
@@ -239,7 +287,7 @@ class HelpDialog(QDialog):
         printer = QPrinter(QPrinter.HighResolution)
         preview = QPrintPreviewDialog(printer, self)
         preview.setWindowTitle(self.main.tr_key('help_print_preview'))
-        preview.paintRequested.connect(self.handbook.document().print_)
+        preview.paintRequested.connect(self.handbook.print_to)
         preview.exec()
 
     def open_website(self, address):
