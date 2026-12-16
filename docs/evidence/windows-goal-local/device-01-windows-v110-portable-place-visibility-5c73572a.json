@@ -1,0 +1,81 @@
+{
+  "case": "DEVICE-01",
+  "status": "partial",
+  "build": "Windows v110 x64 / 0.3.25rc13",
+  "product_commit": "5c73572a",
+  "defect": "An unmounted WPD device was visible in Places but absent from editable settings.",
+  "regression": "The simulated WPD entry now uses the same stored preference before mounting, while mounted and after disconnect.",
+  "physical_iphone_detected": false,
+  "scopes": [
+    "Simulated local WPD inventory in a native Qt window with package bytecode.",
+    "Packaged EXE smoke test and full ZIP member integrity check."
+  ],
+  "tests": {
+    "before": {
+      "path": "build/qa-v109-cloud-sign-in-save-retry/unmounted-wpd-before.xml",
+      "sha256": "090be67c0441d0344232d51e056b36a695213603c34618689a388cb34ab47c97",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "targeted_windows": {
+      "path": "build/qa-v109-cloud-sign-in-save-retry/unmounted-wpd-after.xml",
+      "sha256": "d67f92615a061d9ae04738b448add216eea90078b4c2e62d4519283c5bcf29aa",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    "wpd_and_place_preferences_windows": {
+      "path": "build/qa-v110-portable-place-visibility/windows-wpd-and-places.xml",
+      "sha256": "6922e9f9fffedf4cea9497edfbb3a8fc13d6b30d91564f81ecfd4db09f1ea2fa",
+      "tests": 37,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "native_frozen_windows_modules": {
+      "path": "build/qa-v110-portable-place-visibility/windows-full-native-followup.xml",
+      "sha256": "2890d5ad9182fd75743c07ab0cd523fa0e0aa2a9fc426468fe4a77577d49104b",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "linux": {
+      "path": "build/qa-v110-portable-place-visibility/linux-locations.xml",
+      "sha256": "b349c38f6c0cf7353275b7877eed1cd0b204eb852940691d816bb77f337d49d7",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    }
+  },
+  "zip": {
+    "zip_sha256": "07466bfd3e5e58ce610b6a5d77e2b701b43ac811c18a96bbaed6249adda44a81",
+    "zip_bytes": 130186637,
+    "zip_members_verified": 752
+  },
+  "executable": {
+    "entries": 752,
+    "manifest_sha256": "51e35a454be6ba445bd083bc10160e7f4289cf6a6b85b7c42aac7966de097602",
+    "app_exe_sha256": "229127386cdd825fa183ddb55cdebc27cef54d5be76601481e9cadbc9cd6f5e1",
+    "previous_manifest_sha256": "7acea1aca62e087ec29dae251e92e402aad4eb240cffc5b9826da70b328c58cd",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.ui"
+    ]
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "51e35a454be6ba445bd083bc10160e7f4289cf6a6b85b7c42aac7966de097602"
+  },
+  "authenticode": "NotSigned"
+}
