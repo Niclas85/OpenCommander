@@ -1,0 +1,58 @@
+{
+  "case": "REG-XP-055",
+  "package": "v98 c05f48fa",
+  "exe_sha256": "c3aa215f07e01553994b34a04116c18b1d52171ab04441d21a53d8976b95d9f5",
+  "zip_sha256": "d3099cdd5eb15c96ca5c70931ee8dd51c30f6a6df480586d51cbae3dcee42e8c",
+  "process_qt_scale": "2",
+  "system_dpi_changed": false,
+  "physical_monitor_changed": false,
+  "floated": true,
+  "native_work_area": [
+    0,
+    0,
+    2560,
+    1392
+  ],
+  "floating_history_frame": [
+    0,
+    507,
+    1400,
+    962
+  ],
+  "floating_capture": {
+    "name": "floating-history-200.png",
+    "sha256": "7b75debc866cb578e91ebda8b3d8e77761e5d24be09fe5e5450eebb32e9955d1",
+    "width": 1400,
+    "height": 455,
+    "local_path": "build/qa-v98-smb-cache-expiry/e19249d4a6/floating-history-200.png"
+  },
+  "after_dock_frame": [
+    0,
+    0,
+    1400,
+    960
+  ],
+  "resulting_hashes": {
+    "source": "0d0db19b19ea6213ccb5edf5aae4fa31f20ff6d82a7c564f3a5c34a43b69c66b",
+    "control": "84f2c235489e0b07a8a670ea76d14325f5820e025debc6ad64dab82a76b9bd84"
+  },
+  "undo_verified": true,
+  "docked_frame_capture": {
+    "name": "docked-history-200.png",
+    "sha256": "48e534716bb090eb9167985b702fe8258c818ca58d9bb16d3417e72c19b37ea5",
+    "width": 1400,
+    "height": 960,
+    "local_path": "build/qa-v98-smb-cache-expiry/e19249d4a6/docked-history-200.png"
+  },
+  "first_close_normal": true,
+  "after_reopen_frame": [
+    0,
+    0,
+    1400,
+    960
+  ],
+  "process_reopen_docked": true,
+  "outcome": "passed",
+  "closed": true,
+  "fixture_setup": "One synthetic NTFS copy and one independent destination control prepared with the file engine from the unpacked package. Detach, redock and Undo were invoked in the real package window."
+}
