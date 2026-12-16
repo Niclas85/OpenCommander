@@ -25,6 +25,9 @@ from .provider_mounts import same_mount
 PUBLICATION_LINK = 'publication-link'
 LOCAL_LINK_FILESYSTEMS = {'ext2', 'ext3', 'ext4', 'btrfs', 'xfs', 'f2fs', 'zfs', 'tmpfs', 'overlay'}
 LOCAL_NAME_ATTEMPTS = 4
+CONNECTION_ERRORS = {getattr(errno, name, None) for name in (
+    'ENETDOWN', 'ENETUNREACH', 'ENETRESET', 'EHOSTUNREACH', 'ECONNABORTED', 'ECONNREFUSED', 'ECONNRESET',
+)} - {None}
 
 
 def signature(info):
@@ -753,6 +756,27 @@ def finish_history(engine, job, operation):
     engine.finish(operation)
 
 
+def transfer_error_key(job, error):
+    from .filesystem import remote_filesystem
+
+    key = history_error_key(error)
+    if key or not isinstance(error, OSError):
+        return key
+    if error.errno in CONNECTION_ERRORS:
+        return 'transfer_error_connection'
+    if error.errno not in (errno.EIO, errno.ETIMEDOUT, errno.ENOTCONN):
+        return None
+    affected = [Path(os.fsdecode(path)) for path in (error.filename, error.filename2) if path]
+    for guard in job.get('guards', []):
+        mount = guard.get('mount') or {}
+        if (remote_filesystem(mount.get('filesystem') or '') and
+                (not affected or any(path.is_relative_to(mount['root']) for path in affected))):
+            # Mounted providers can map connection, permission or quota
+            # failures to the same EIO. Keep the diagnosis conditional.
+            return 'transfer_error_remote_io' if error.errno == errno.EIO else 'transfer_error_connection'
+    return None
+
+
 def transfer(engine, identifier):
     store = engine.transfers
     job = store.get(identifier)
@@ -1284,7 +1308,7 @@ def transfer(engine, identifier):
         job.update(status='blocked', error=str(error))
         job['last_error'] = str(error)
         failure = dict(time=time.time(), message=str(error))
-        if key := history_error_key(error):
+        if key := transfer_error_key(job, error):
             failure['key'] = key
         job['errors'] = (job.get('errors', []) + [failure])[-20:]
         store.save(job)

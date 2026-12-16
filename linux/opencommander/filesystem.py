@@ -290,6 +290,10 @@ def cloud_locations(home=None):
 
 
 
+def remote_filesystem(filesystem):
+    return filesystem not in ('fuseblk', *NTFS_FUSE) and filesystem.startswith(('fuse', 'nfs', 'cifs', 'smb', '9p'))
+
+
 def remote_location(directory):
     """Identify provider paths without probing a potentially unavailable server."""
     if os.name == 'nt':
@@ -299,7 +303,7 @@ def remote_location(directory):
     mounts = []
     try:
         for mount in linux_mounts():
-            if mount.filesystem not in ('fuseblk', *NTFS_FUSE) and mount.filesystem.startswith(('fuse', 'nfs', 'cifs', 'smb', '9p')):
+            if remote_filesystem(mount.filesystem):
                 mounts.append(Path(mount.root))
     except OSError:
         pass

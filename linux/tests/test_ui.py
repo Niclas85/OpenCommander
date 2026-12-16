@@ -10649,6 +10649,54 @@ def test_places_only_open_locations_and_management_is_in_settings(window, app, m
     assert calls == ['online', 'connections'] and not settings.isVisible()
 
 
+def test_mounted_copy_io_failure_shows_resume_guidance_and_recovers(window, app, monkeypatch):
+    import errno
+    from opencommander import resumable_copy, transfer_store
+    from opencommander.operations import FileEngine
+
+    source, target = window.panes
+    original = source.directory / 'Grüße.txt'
+    payload = original.read_bytes()
+    other = source.directory / 'Independent.txt'
+    other.write_bytes(b'Independent synthetic file.')
+    online = target.directory
+    measure_mount = transfer_store.mount_identity
+
+    def fixture_mount(path):
+        if Path(path).is_relative_to(online):
+            return dict(root=str(online), filesystem='fuse.rclone', device='loopback-fixture:')
+        return measure_mount(path)
+
+    disconnected = True
+    copy = FileEngine.copy_file
+
+    def write(engine, path, destination):
+        if path == original and disconnected:
+            raise OSError(errno.EIO, 'synthetic remote write failure', str(destination))
+        return copy(engine, path, destination)
+
+    monkeypatch.setattr(transfer_store, 'mount_identity', fixture_mount)
+    monkeypatch.setattr(resumable_copy, 'mount_identity', fixture_mount)
+    monkeypatch.setattr(FileEngine, 'copy_file', write)
+    window.transfer(paths=[original], directory=online)
+    wait(app, lambda: any(card.state == 'blocked' for card in window.transfers.cards.values()))
+    [blocked] = [card for card in window.transfers.cards.values() if card.state == 'blocked']
+    identifier = blocked.job['id']
+    guidance = window.tr_key('transfer_error_remote_io')
+    assert guidance == window.status.text()
+    assert guidance in blocked.render() and blocked.resume.isEnabled() and not blocked.resume.isHidden()
+    assert blocked.job['errors'][-1]['key'] == 'transfer_error_remote_io'
+    assert not (online / original.name).exists()
+    window.transfer(paths=[other], directory=online)
+    wait(app, lambda: (online / other.name).is_file() and not window.busy)
+    assert blocked.state == 'blocked' and (online / other.name).read_bytes() == other.read_bytes()
+    disconnected = False
+    window.transfers.resume_one(identifier)
+    wait(app, lambda: blocked.state == 'complete' and not window.busy)
+    assert (online / original.name).read_bytes() == original.read_bytes() == payload
+    assert window.engine.history[-1]['transfer_errors'][-1]['key'] == 'transfer_error_remote_io'
+
+
 def test_pause_resume_buttons_keep_pending_queue(window, app):
     import threading
     source, target = window.panes

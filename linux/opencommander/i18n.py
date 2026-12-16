@@ -374,6 +374,10 @@ DESKTOP_LABELS = {
     'transfer_checked': ('Checked', 'Geprüft'),
     'transfer_saved_files': ('saved files', 'gespeicherte Dateien'),
     'transfer_previous_error': ('Last error before resume', 'Letzter Fehler vor Fortsetzung'),
+    'transfer_error_connection': ('The transfer lost its network connection. Reconnect, then choose Resume.',
+                                  'Die Übertragung hat die Netzwerkverbindung verloren. Wieder verbinden und Fortsetzen wählen.'),
+    'transfer_error_remote_io': ('File access failed during a transfer involving an online location. Check the connection, permissions and free space, then choose Resume.',
+                                 'Dateizugriff bei einer Übertragung mit einem Online-Ort fehlgeschlagen. Verbindung, Rechte und freien Speicher prüfen und Fortsetzen wählen.'),
     'transfer_preparing_pause': ('Preparing pause', 'Pause wird vorbereitet'),
     'transfer_pause_pending': ('No further data blocks will start. Pending file access or upload finalization must finish. '
                                'Only “Paused – saved” confirms the saved state. Other areas remain available.',

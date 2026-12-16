@@ -795,6 +795,10 @@ class TransferOverview(QWidget):
             w.transfer_details.show()
             w.progress.hide()
         reason = history_error_key(error) if not isinstance(error, Cancelled) else None
+        if saved and saved['status'] == 'blocked' and saved.get('errors'):
+            failure = saved['errors'][-1]
+            if failure.get('message') == card.error:
+                reason = failure.get('key') or reason
         w.status.setText(w.tr_key(reason) if reason else card.title.text())
         if not w.closing:
             w.reload_history()

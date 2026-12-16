@@ -1,3 +1,4 @@
+import errno
 from pathlib import Path
 import os
 import stat
@@ -20,6 +21,23 @@ def fixture(tmp_path):
 
 def run(engine, job):
     return engine.transfer(job['sources'], job['directory'], False, job['conflict'], job['id'])
+
+
+@pytest.mark.parametrize(('number', 'location', 'expected'), [
+    (errno.EIO, 'online', 'transfer_error_remote_io'),
+    (errno.EIO, None, 'transfer_error_remote_io'),
+    (errno.EIO, 'local', None),
+    (errno.ETIMEDOUT, 'online', 'transfer_error_connection'),
+    (errno.ENOSPC, 'online', 'history_error_space'),
+    (errno.EACCES, 'online', 'history_error_permission'),
+])
+def test_transfer_error_keeps_confirmed_causes_and_explains_remote_io(tmp_path, number, location, expected):
+    from opencommander.resumable_copy import transfer_error_key
+
+    root = tmp_path / 'online'
+    job = {'guards': [{'path': str(root), 'mount': {'root': str(root), 'filesystem': 'fuse.rclone'}}]}
+    error = OSError(number, 'synthetic copy failure', str(tmp_path / location / 'file.txt') if location else None)
+    assert transfer_error_key(job, error) == expected
 
 
 def test_durable_transfer_retains_typed_failure_after_successful_resume(fixture, monkeypatch):
