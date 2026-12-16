@@ -63,7 +63,8 @@ def test_linux_build_preserves_pinned_sources_when_embedding_oauth(
         'libxcb-cursor0': 'libxcb-cursor.so.0', 'libxcb-icccm4': 'libxcb-icccm.so.4',
         'libxcb-keysyms1': 'libxcb-keysyms.so.1', 'libxcb-xkb1': 'libxcb-xkb.so.1',
         'libxkbcommon-x11-0': 'libxkbcommon-x11.so.0', 'libxcb-image0': 'libxcb-image.so.0',
-        'libxcb-render-util0': 'libxcb-render-util.so.0', 'libxcb-shape0': 'libxcb-shape.so.0',
+        'libxcb-render-util0': 'libxcb-render-util.so.0', 'libxcb-res0': 'libxcb-res.so.0',
+        'libxcb-shape0': 'libxcb-shape.so.0',
         'libxcb-util1': 'libxcb-util.so.1',
     }
     script(tools / 'apt-get', 'test "$1" = download\nshift\nfor package do touch "${package}_fixture.deb"; done')
