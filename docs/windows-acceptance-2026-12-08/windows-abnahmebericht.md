@@ -2565,3 +2565,9 @@ Der Build-708-Nachtrag steht damit bei **zwölf bestanden und zwei teilbelegt**.
 Der Nutzer bestätigte, dass er den Apple-Gerätecode bei der erfolgreichen iCloud-Anmeldung direkt im Windows-Assistenten eingab. Die entpackte v108-EXE speicherte die neue Verbindung im isolierten Prüfprofil und zeigte die Dateiliste. Die entpackte v109-EXE öffnete denselben Ort nach vorherigem Trennen der alten Einbindung über einen neuen WinFsp-Prozess. Die gespeicherte Sitzung genügte zum erneuten Lesen. Der alternative SMS-Ablauf wurde nicht separat live ausgeführt. Die noch offenen Fehlerfälle für abgelaufene Sitzungen, falsche Codes und gesperrten Webzugriff bleiben unter AUTH-06 erfasst.
 
 Die praktische Windows-Grundabnahme steht damit bei **130 bestanden und 28 teilbelegt**. [Prüfprotokoll mit Nachweis der Gerätecode-Bestätigung](../evidence/windows-goal-local/auth-05-windows-icloud-device-code-confirmed.json)
+
+### Windows v109 · PLACE-05 mit physischer WD Elements bestanden
+
+Der unabhängige Windows-Monitor erfasste D: rund 9,2 Sekunden lang als entfernt und erkannte danach dieselbe Volume-ID. Das laufende OpenCommander-Testfenster baute die Orts-Schaltflächen neu auf und zeigte «QA Place B», «Elements (D:)» und «QA Place A» in der gespeicherten Reihenfolge. Nach regulärem Neustart der entpackten EXE aus `74597d77` blieb diese Reihenfolge erhalten. Beide lokalen Prüfdateien behielten ihre SHA-256-Werte. Die App löste keinen Auswurf aus, beide QA-Fenster wurden geschlossen, und D: blieb danach angeschlossen.
+
+Die praktische Windows-Grundabnahme steht damit bei **131 bestanden und 27 teilbelegt**. Den Wiederanschluss bei gehaltener Ziehgeste erfasst der separate Fall PLACE-06. [Prüfprotokoll](../evidence/windows-goal-local/place-05-windows-v109-physical-elements-return-74597d77.json)

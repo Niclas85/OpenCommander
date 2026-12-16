@@ -1,0 +1,70 @@
+{
+  "case": "PLACE-05",
+  "status": "passed",
+  "build": "Windows v109 x64 / 0.3.25rc13",
+  "product_commit": "74597d77",
+  "exe_sha256": "e9d43045d4d70225da540dc595a3df0f9f37bc21e7fb64b871a4f257287ba937",
+  "zip_sha256": "49a500a115885c56534190a3f5a3d87e6d241bfcc212508bcf6bb1b6b116f470",
+  "test": "Physical WD Elements, isolated native app profile, test files on NTFS C:",
+  "monitor": [
+    {
+      "state": "same",
+      "utc": "2026-12-16T06:54:29.822755+00:00"
+    },
+    {
+      "state": "absent",
+      "utc": "2026-12-16T06:56:56.385526+00:00"
+    },
+    {
+      "state": "same",
+      "utc": "2026-12-16T06:57:05.595009+00:00"
+    }
+  ],
+  "observed_absence_seconds": 9.209,
+  "same_volume_identity_after_replug": true,
+  "same_volume_still_present_after_app_exit": true,
+  "visible_order_before": [
+    "QA Place B",
+    "Elements (D:)",
+    "QA Place A"
+  ],
+  "visible_order_after_replug": [
+    "QA Place B",
+    "Elements (D:)",
+    "QA Place A"
+  ],
+  "visible_order_after_app_restart": [
+    "QA Place B",
+    "Elements (D:)",
+    "QA Place A"
+  ],
+  "ui_elements_before": [
+    41,
+    42,
+    43
+  ],
+  "ui_elements_after_replug": [
+    201,
+    202,
+    203
+  ],
+  "ui_elements_after_restart": [
+    139,
+    140,
+    141
+  ],
+  "visible_places_rebuilt_detected": true,
+  "same_process_observed_before_and_after_usb_return": true,
+  "app_places_during_absence": "Windows recorded the volume missing. The UI was sampled after the device returned.",
+  "file_sha256_unchanged": {
+    "place-05-left.txt": "fa4a15104922009af14bdcc0a9c07e24cae9b58394ea0c3813be54b1440e1cbd",
+    "place-05-right.txt": "692f6d9817748e864dee22100d386bd1007a40f2d4bc88ddf97db24b8a9bb672"
+  },
+  "queue_empty": true,
+  "only_test_application_restarted": true,
+  "test_windows_closed": true,
+  "automated_eject": false,
+  "writes_to_usb": false,
+  "dragging_during_physical_return": false,
+  "earlier_manual_reorder": "./place-03-04-05-07-native-order-and-file-drop.json"
+}
