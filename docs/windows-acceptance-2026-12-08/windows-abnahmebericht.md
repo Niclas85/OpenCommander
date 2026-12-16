@@ -12,6 +12,8 @@ Für den vollständigen Mac-Abgleich fehlen weiterhin die eindeutige macOS-Build
 
 Die entpackte v101-EXE kopierte in beide Richtungen zwischen den Dateibereichen jeweils eine Datei, einen verschachtelten Ordner und zwei gemeinsam markierte Dateien per Maus. Alle Inhalte und beide Kontrolldateien stimmten per SHA-256. Der leere Unterordner war an allen drei Pfaden vorhanden. Sechs Kopierbelege blieben gespeichert. Der fensterübergreifende Nachtest mit Explorer bleibt für v101 offen. [Prüfprotokoll mit SHA-256](../evidence/windows-goal-local/file-03-windows-v101-six-native-pane-drags-ed05fefc.json)
 
+Im entpackten Windows-v101-Paket verschoben drei Mausgesten eine Einzeldatei, einen verschachtelten Ordner und zwei gemeinsam markierte Dateien von der internen SSD auf WD Elements (D:). Nach dem App-Neustart stellte dreimal Strg+Z die vier Dateien, ihre ursprünglichen Pfade und den leeren Unterordner wieder her. Beide Kontrolldateien und alle Testinhalte stimmten bei beiden Prüfungen per SHA-256. [Prüfprotokoll](../evidence/windows-goal-local/file-03-windows-v101-cross-volume-pane-drag-undo-ed05fefc.json)
+
 ## Windows v101 · Gemeinsame Parallelitätsgrenze für WebDAV und NTFS
 
 Die entpackte v101-EXE zeigte mit vier unabhängig freigebbaren WebDAV-Lesevorgängen und einer wartenden NTFS-Kopie die Werte 1/1, 4/4, 4/2, 2/2 und 0/2. Beim Senken der Grenze liefen die vier begonnenen Aufträge weiter. Der lokale Auftrag startete nach dem nächsten freien Platz, während noch ein WebDAV-Auftrag lief. Alle fünf SHA-256-Prüfsummen und Kopierbelege stimmten. Nach erneutem Start blieb die Grenze zwei gespeichert. [Prüfprotokoll mit SHA-256](../evidence/windows-goal-local/windows-v101-mixed-webdav-ntfs-parallelism-ed05fefc.json)

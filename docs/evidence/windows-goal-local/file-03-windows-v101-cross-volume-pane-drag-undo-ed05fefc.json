@@ -1,0 +1,88 @@
+{
+  "case": "FILE-03",
+  "variant": "cross-volume move and undo",
+  "status": "passed",
+  "build": "Windows v101 x64 / 0.3.25rc13",
+  "product_commit": "ed05fefc",
+  "package": {
+    "entries": 749,
+    "manifest_sha256": "92435d352c22ee79c903d7c3cfedbfd197f5dc2e4304beb6b650be64ec0fb3bf",
+    "app_exe_sha256": "b33c95b76f82a3706427c3c63975beb9f4d1056f01c1fdf5c63d39c007bada54",
+    "previous_manifest_sha256": "2a9f4d397e45f0971be3fa851d422590b171f230c02c3c0d8b3cbddd98c5d245",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.help_ui"
+    ],
+    "archive_sha256": "53c49beb70f8cb12d21917ba7cd91f99f78d5b0e0ffba008db56bcd4dae3a7b7"
+  },
+  "source": "internal SSD, C:",
+  "destination": "WD Elements USB NTFS, D:",
+  "volume_id": "\\\\?\\Volume{005c1a70-98e8-48e6-8809-334901dc6e32}\\",
+  "mouse_actions": [
+    "single file",
+    "nested directory",
+    "two selected files"
+  ],
+  "native_success_statuses": [
+    "Move: 01 QA Single.txt completed",
+    "Move: 02 QA Folder completed",
+    "Move: 03 QA Multi A.txt, 2 items, completed"
+  ],
+  "original_paths_absent_after_move": true,
+  "empty_directory_preserved_in_move_and_undo": true,
+  "undo_after_relaunch": "Ctrl+Z three times in the same isolated profile",
+  "history_receipt_sizes_before_undo": [
+    1,
+    1,
+    2
+  ],
+  "history_receipts_after_undo": 0,
+  "pending_jobs_after_undo": 0,
+  "hashes": [
+    {
+      "path": "01 QA Single.txt",
+      "role": "moved",
+      "sha256_before": "55742e625bf5fc188f104553d1944ae7500462280d566a90c124ec5adb0811f5",
+      "sha256_after_move": "55742e625bf5fc188f104553d1944ae7500462280d566a90c124ec5adb0811f5",
+      "sha256_after_undo": "55742e625bf5fc188f104553d1944ae7500462280d566a90c124ec5adb0811f5"
+    },
+    {
+      "path": "02 QA Folder\\Nested\\Grüße 日本語.txt",
+      "role": "moved",
+      "sha256_before": "250bedc7dbac202b1521f24dca3af27c1aaeb37162499e544a4b2c1c242899cf",
+      "sha256_after_move": "250bedc7dbac202b1521f24dca3af27c1aaeb37162499e544a4b2c1c242899cf",
+      "sha256_after_undo": "250bedc7dbac202b1521f24dca3af27c1aaeb37162499e544a4b2c1c242899cf"
+    },
+    {
+      "path": "03 QA Multi A.txt",
+      "role": "moved",
+      "sha256_before": "ab24bcf505b71793bf05bb4b13746045f63ca987ca7256b2bbeae5b1c26caa92",
+      "sha256_after_move": "ab24bcf505b71793bf05bb4b13746045f63ca987ca7256b2bbeae5b1c26caa92",
+      "sha256_after_undo": "ab24bcf505b71793bf05bb4b13746045f63ca987ca7256b2bbeae5b1c26caa92"
+    },
+    {
+      "path": "04 QA Multi B.txt",
+      "role": "moved",
+      "sha256_before": "9557a51b7cc33f946151ecce2ebc5a07754f43a5785cf2f60c95bbdc30020ccb",
+      "sha256_after_move": "9557a51b7cc33f946151ecce2ebc5a07754f43a5785cf2f60c95bbdc30020ccb",
+      "sha256_after_undo": "9557a51b7cc33f946151ecce2ebc5a07754f43a5785cf2f60c95bbdc30020ccb"
+    },
+    {
+      "path": "05 QA Source Control.txt",
+      "role": "control",
+      "sha256_before": "c3a5373f0753a27a2d2f0892ce6697e0274b9239fd848cea1a498c23b0b4b819",
+      "sha256_after_move": "c3a5373f0753a27a2d2f0892ce6697e0274b9239fd848cea1a498c23b0b4b819",
+      "sha256_after_undo": "c3a5373f0753a27a2d2f0892ce6697e0274b9239fd848cea1a498c23b0b4b819"
+    },
+    {
+      "path": "06 QA Target Control.txt",
+      "role": "control",
+      "sha256_before": "ca94a24899809a74889fab5777541c6fb8075211a7a2723490c0d6b0e6fd7bea",
+      "sha256_after_move": "ca94a24899809a74889fab5777541c6fb8075211a7a2723490c0d6b0e6fd7bea",
+      "sha256_after_undo": "ca94a24899809a74889fab5777541c6fb8075211a7a2723490c0d6b0e6fd7bea"
+    }
+  ],
+  "target_qa_folder_removed_after_verification": true,
+  "test_windows_closed": true,
+  "scope": "Within OpenCommander, from its left pane to its right pane."
+}
