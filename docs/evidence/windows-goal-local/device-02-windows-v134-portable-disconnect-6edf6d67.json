@@ -1,0 +1,138 @@
+{
+  "case": "DEVICE-02",
+  "case_status": "partial",
+  "variant": "Application-managed physical Garmin WPD mount, idle and with a paused isolated job",
+  "expected": "Leave the isolated mount and paused job intact while the transfer is unfinished. After an idle disconnect, return to the previous folder, leave the second pane intact and show confirmation.",
+  "preceding_package": {
+    "case": "DEVICE-01",
+    "variant": "physical Garmin via Connections Disconnect / Eject",
+    "build": "Windows v133 x64",
+    "product_commit": "90288c4b",
+    "package_exe_sha256": "17171dca958e1a055f106c5ca696523c8d1c8fea8cfe403f5315be60c09faf89",
+    "writes_to_portable_device": false,
+    "physical_reconnection_performed": false,
+    "status": "incomplete",
+    "seconds_from_window_to_location": 0.672,
+    "location_label": "fenix 7X Pro (MTP)",
+    "phases": [
+      "native_location_visible",
+      "open_mount_clicked",
+      "owned_garmin_mount_created",
+      "isolated_garmin_mount_opened",
+      "native_garmin_mount_detached",
+      "native_disconnect_status_and_path_observed",
+      "incomplete",
+      "cleanup"
+    ],
+    "mount_created": true,
+    "connections_closed_after_mount": true,
+    "visible_storage_entries_count": 3,
+    "returned_to_previous_directory": false,
+    "successful_disconnect_status_visible": false,
+    "error": "AssertionError()",
+    "status_messages": [
+      "Windows drives and SMB/WebDAV shares. Connect cloud, SFTP/FTP/FTPS and HTTPS WebDAV through Online locations. Cloud mounts require WinFsp."
+    ],
+    "test_mount_removed": true,
+    "test_window_closed": true
+  },
+  "idle_disconnect": {
+    "case": "DEVICE-01",
+    "variant": "physical Garmin via Connections Disconnect / Eject",
+    "build": "Windows v134 x64",
+    "product_commit": "6edf6d67",
+    "package_exe_sha256": "48cdc59cb598fbb5167b7ae0087d0652ee512d4abeaa8b153455d9a5e54adb57",
+    "writes_to_portable_device": false,
+    "physical_reconnection_performed": false,
+    "status": "passed",
+    "seconds_from_window_to_location": 0.672,
+    "location_label": "fenix 7X Pro (MTP)",
+    "phases": [
+      "native_location_visible",
+      "open_mount_clicked",
+      "owned_garmin_mount_created",
+      "isolated_garmin_mount_opened",
+      "native_garmin_mount_detached",
+      "native_disconnect_status_and_path_observed",
+      "portable_root_listed_and_other_pane_intact",
+      "cleanup"
+    ],
+    "mount_created": true,
+    "connections_closed_after_mount": true,
+    "visible_storage_entries_count": 3,
+    "returned_to_previous_directory": true,
+    "successful_disconnect_status_visible": true,
+    "test_mount_removed": true,
+    "test_window_closed": true
+  },
+  "paused_disconnect_refused": {
+    "case": "DEVICE-01",
+    "variant": "physical Garmin disconnect protection with an isolated paused transfer",
+    "build": "Windows v134 x64",
+    "product_commit": "6edf6d67",
+    "package_exe_sha256": "48cdc59cb598fbb5167b7ae0087d0652ee512d4abeaa8b153455d9a5e54adb57",
+    "writes_to_portable_device": false,
+    "physical_reconnection_performed": false,
+    "status": "passed",
+    "seconds_from_window_to_location": 0.687,
+    "location_label": "fenix 7X Pro (MTP)",
+    "phases": [
+      "native_location_visible",
+      "open_mount_clicked",
+      "owned_garmin_mount_created",
+      "paused_job_loaded_after_restart",
+      "isolated_garmin_mount_opened",
+      "disconnect_blocked_by_the_same_paused_job",
+      "paused_queue_and_local_control_intact",
+      "cleanup"
+    ],
+    "mount_created": true,
+    "connections_closed_after_mount": true,
+    "visible_storage_entries_count": 3,
+    "paused_job_identity_unchanged": true,
+    "portable_mount_still_present": true,
+    "destination_still_absent": true,
+    "test_mount_removed": true,
+    "test_window_closed": true
+  },
+  "regression_before": {
+    "path": "build/qa-v133-connections-device-open/portable-disconnect-before.xml",
+    "sha256": "4b4d50edd46a13416536f0fc4f8c9b5189a2c09169124bde65e1d93b7f90bb9f",
+    "tests": 2,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "regression_after": {
+    "path": "build/qa-v133-connections-device-open/portable-disconnect-after.xml",
+    "sha256": "252395a292ed158787fc412622da3c242b96dd388292148978a0ca70331e6595",
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "linux_regression": {
+    "path": "build/qa-v134-portable-disconnect/linux-connections.xml",
+    "sha256": "474d53c1a997bbaa706983d116550c0fd6a1c79d771772b3ef8222a4dbae9606",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "archive": {
+    "zip_sha256": "af19f182a89244fdf91787cda78cc19182918a20fcb3e352f30f517e51e9b35b",
+    "zip_bytes": 130211032,
+    "zip_members_verified": 752
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "1b441607f5dfb3b326b1f8215629479a614cc083a976542964ccc096c041b19f"
+  },
+  "remaining": "Physical ejection and reconnect of a healthy USB mass-storage device in the current Windows package."
+}
