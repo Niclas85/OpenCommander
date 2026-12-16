@@ -1,0 +1,181 @@
+{
+  "build": "Windows v128 x64 / 0.3.25rc13",
+  "product_commit": "1df82287",
+  "package": {
+    "zip_sha256": "ee57f9ccfe71bdabe7837a47cdca455a2c16e7004c4174fa0ee2c1876e0c7428",
+    "zip_bytes": 130204477,
+    "zip_members_verified": 752
+  },
+  "setup": {
+    "product_commit": "1df82287",
+    "source_sha256": "8a8290e5f017e31302438bf524a525eccec259be0e953a49c537703fa4c3d59c",
+    "collection_sha256": "c18027ba7bcf574a2c5643510425f3d68ad10b176bfcc09877c5537b59ff5497",
+    "total": 1443,
+    "boundaries": [
+      0,
+      820,
+      1443
+    ],
+    "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+    "ffmpeg_sha256": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3"
+  },
+  "source_partitions": [
+    {
+      "path": "build/qa-v128-icloud-folder-id/full-regression-20261216-230038/partition-0.xml",
+      "sha256": "487e013326afb9fdd8b1887f181860f8d5110cb5e4c2eb866b2bbad1a0993df2",
+      "seconds": 192.124,
+      "counters": {
+        "tests": 820,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 7
+      },
+      "start_in_collection": 0,
+      "end_in_collection_exclusive": 820
+    },
+    {
+      "path": "build/qa-v128-icloud-folder-id/full-regression-20261216-230038/partition-1.xml",
+      "sha256": "806a54a20766212b95793d0b27cdc53a20068f6ca3c5123625038dc2f1781360",
+      "seconds": 479.372,
+      "counters": {
+        "tests": 623,
+        "errors": 0,
+        "failures": 2,
+        "skipped": 18
+      },
+      "start_in_collection": 820,
+      "end_in_collection_exclusive": 1443
+    }
+  ],
+  "source_counts": {
+    "passed": 1416,
+    "skipped": 25,
+    "failure": 2
+  },
+  "native_package_run": {
+    "path": "build/qa-v128-icloud-folder-id/windows-whole-suite-native-followup.xml",
+    "sha256": "bf1e8cc752e7dc8c8c829ccc24a42b434302237f053c49092c575fb57c8fefa5",
+    "seconds": 51.344,
+    "counters": {
+      "tests": 53,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    }
+  },
+  "native_counts": {
+    "passed": 53
+  },
+  "native_covered_source_skips": [
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[2-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[2-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_native_title_bars_follow_theme",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-2]"
+  ],
+  "compatibility_rerun": {
+    "path": "build/qa-v128-icloud-folder-id/full-regression-20261216-230038/previous-runtime.xml",
+    "sha256": "7d197034f5ecf14339801afd365def7653d886e874d2528dc435a903c0290849",
+    "seconds": 5.948,
+    "counters": {
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "previous_rclone_sha256": "3ac0dba3a883555f0c0daabc8a87c8f78e531f339780335e07beadf77734b5bc"
+  },
+  "retry_tests": {
+    "test_commit": "fe39cdf2",
+    "source": {
+      "path": "build/qa-v128-icloud-folder-id/full-regression-20261216-230038/folder-size-normal-retry.xml",
+      "sha256": "271a637b40dbb8163c4ae93bff71d3da452319ad8270941c17bf0e94bdaf380c",
+      "seconds": 6.489,
+      "counters": {
+        "tests": 5,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "native_package_modules": {
+      "path": "build/qa-v128-icloud-folder-id/full-regression-20261216-230038/folder-size-frozen-retry.xml",
+      "sha256": "575b12ae9ef21237e27866658053f841a7c79813cf1625d5096808a6d9eddb07",
+      "seconds": 7.594,
+      "counters": {
+        "tests": 5,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "initial_failures": {
+      "windows.tests.test_shared_ui::test_cloud_folder_size_deadline_allows_retry_before_old_response[child]": {
+        "status": "failure",
+        "message": "AssertionError: Timed out waiting for desktop event"
+      },
+      "windows.tests.test_shared_ui::test_cloud_folder_size_deadline_allows_retry_before_old_response[metadata]": {
+        "status": "failure",
+        "message": "AssertionError: Timed out waiting for desktop event"
+      }
+    },
+    "note": "The test accelerated both attempts to 400 ms. The revised test keeps the first accelerated timeout and uses the production deadline for the retry. Native tests exercised bytecode from the unchanged package."
+  },
+  "combined_counts": {
+    "passed": 1436,
+    "skipped": 7
+  },
+  "remaining_non_pass_cases": {
+    "windows.tests.test_shared_online::test_gvfs_provider_detection_limits_rename_to_same_share": {
+      "status": "skipped",
+      "message": "Linux GVFS mountinfo fixture"
+    },
+    "windows.tests.test_shared_operations::test_symlinks_are_preserved_not_traversed": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_operations::test_dangling_symlink_is_a_conflict": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_operations::test_transfer_reports_nested_file_and_byte_totals": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_resume::test_completed_files_in_folder_are_verified_not_recopied": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_resume::test_legacy_unknown_original_or_symlink_requires_inspection[symlink]": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_server_connections::test_keyring_payload_not_in_command": {
+      "status": "skipped",
+      "message": "Linux Secret Service subprocess; Windows uses Credential Manager"
+    }
+  },
+  "native_non_pass_cases": {},
+  "audio_case": {
+    "status": "passed"
+  },
+  "scope": "Two verified sequential source partitions and one native subset using modules loaded from the unpacked v128 executable. A compatibility rerun verified one source skip with the hash-checked rclone predecessor. This is an automated regression run.",
+  "recorded_at": "2026-12-16T23:13:32.420829+01:00",
+  "installed_acceptance": {
+    "passed": 135,
+    "partial": 23,
+    "total": 158
+  }
+}

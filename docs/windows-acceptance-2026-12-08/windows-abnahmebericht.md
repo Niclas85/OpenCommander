@@ -2,7 +2,7 @@
 
 ## Aktuell geprüftes Windows-Paket
 
-**Windows v128 x64 / 0.3.25rc13, Produktcommit 1df82287.** Alle 752 Paketdateien und der Starttest der installierten EXE bestanden. Die gezielten Nachtests bestanden in 251 Windows- und 175 Ubuntu-Fällen. Der letzte vollständige automatisierte Windows-Lauf stammt aus v127 und ergab 1’430 bestandene, sieben übersprungene und null fehlgeschlagene Tests. [v128-Testkonto](../evidence/windows-goal-local/windows-v128-separate-account-start-acceptance-1df82287.json) · [v127-Gesamtlauf](../evidence/windows-goal-local/windows-v127-full-regression-148c76eb.json) · [Windows-v128-ZIP](../../build/qa-v128-icloud-folder-id/package-reviewed/artifacts/OpenCommander-windows-x64.zip)
+**Windows v128 x64 / 0.3.25rc13, Produktcommit 1df82287.** Alle 752 Paketdateien und der Starttest der installierten EXE bestanden. Die gezielten Nachtests bestanden in 251 Windows- und 175 Ubuntu-Fällen. Der vollständige automatisierte v128-Lauf mit gezielten Nachtests ergab 1’436 bestandene Fälle und sieben übersprungene Fälle. Zwei Fehlschläge im ersten Durchlauf beruhten auf der künstlich verkürzten Frist des Tests. Beide Varianten bestanden mit der normalen Wiederholungsfrist. [v128-Testkonto](../evidence/windows-goal-local/windows-v128-separate-account-start-acceptance-1df82287.json) · [v128-Gesamtlauf](../evidence/windows-goal-local/windows-v128-full-regression-1df82287.json) · [Windows-v128-ZIP](../../build/qa-v128-icloud-folder-id/package-reviewed/artifacts/OpenCommander-windows-x64.zip)
 
 ## Praktischer Abnahmestand
 
@@ -2855,3 +2855,11 @@ REG-XP-025 und REG-XP-075 sind abgeschlossen. REG-XP-006 bleibt für den Explore
 ### Windows v128 · Kontextbefehl für Unicode-Ordner
 
 Im separaten Standardkonto erzeugte die Windows-Shell das Kontextmenü für einen eigenen Unicode-Ordner. Der Aufruf des registrierten Eintrags startete die installierte v128-EXE. Die App zeigte den vollständigen Pfad und die erwartete Testdatei. Die ursprüngliche Standardzuordnung blieb erhalten und das Fenster wurde geschlossen. Der Test verwendete das native Windows-Menüobjekt. Der sichtbare Aufruf in einem Explorer-Fenster sowie die Anbieter-Nachtests bleiben offen. [Prüfprotokoll](../evidence/windows-goal-local/reg-xp-006-windows-v128-native-context-command-1df82287.json)
+
+### Vollständiger automatisierter Windows-Lauf v128
+
+Die beiden Teilprüfungen aus dem Git-Archiv zu 1df82287 deckten zusammen 1’443 verschiedene Tests ab. Im ersten Durchlauf bestanden 1’416, 25 wurden übersprungen und zwei schlugen fehl. Der native Nachlauf mit Modulen aus der EXE bestand 53 Fälle. Er deckte 17 der zuvor übersprungenen Fälle ab. Der geprüfte rclone-Vorgänger deckte einen weiteren Fall ab.
+
+Die beiden fehlgeschlagenen Tests prüften die Wiederholung der Grössenberechnung bei ausstehender Metadaten- oder Unterordnerantwort. Die Testfrist von 400 Millisekunden galt versehentlich auch für die Wiederholung. Bei einer Gegenprobe waren bereits 12 Byte gezählt, doch die Frist lief vor der abschliessenden Prüfung ab. Testcommit fe39cdf2 verwendet die kurze Frist weiterhin für den blockierten Erstversuch. Die Wiederholung läuft mit der regulären App-Frist und muss weiterhin abschliessen, bevor die Antwort des ersten Versuchs freigegeben wird. Beide Varianten und drei benachbarte Tests bestanden im Quelllauf und mit Modulen aus der unveränderten v128-EXE.
+
+Über alle Läufe sind 1’436 verschiedene Fälle bestanden und sieben übersprungen. Fünf übersprungene Fälle benötigen Windows-Symlinkrechte und zwei verwenden reine Linux-Dienste. Die praktische 158er-Abnahme bleibt bei 135 bestandenen und 23 teilbelegten Fällen. [JUnit-Auswertung und SHA-256](../evidence/windows-goal-local/windows-v128-full-regression-1df82287.json)
