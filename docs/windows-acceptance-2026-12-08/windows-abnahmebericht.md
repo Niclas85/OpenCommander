@@ -2751,3 +2751,7 @@ Bei zwei bedingten DELETE-Anfragen eines bestätigten Löschvorgangs hat der iso
 Eine unabhängige Abfrage bestätigte beide Objekte im Test-Papierkorb. Nach Wiederherstellung stimmten ihre IDs, Originalpfade und SHA-256-Prüfsummen. Es gab keinen Inhaltsdownload und keine lokale Wiederherstellungsablage. Die Kontrolldatei blieb unverändert. 51 gezielte Windows-Prüfungen und der Starttest der entpackten EXE bestanden. Die Live-Varianten mit abweichenden Anbieterrechten benötigen weiterhin ein dafür vorgesehenes Microsoft-Testkonto. [Prüfbeleg und Screenshot](../evidence/windows-goal-local/windows-v124-onedrive-trash-uncertain-0c4c1d79.json)
 
 Windows-v124-Paket aus `0c4c1d79` mit 752 per Manifest geprüften Dateien und ZIP-SHA-256 `6cd5783519f7bca6d36d0917aa925e75e93bf010ae45fed25c4ea8e7c2f1ba0c`. [Windows-v124-Paket](../../build/qa-v124-onedrive-trash-uncertain/package-reviewed/artifacts/OpenCommander-windows-x64.zip)
+
+### Windows v124 · Beobachtung für PLACE-05
+
+Die entpackte Windows-App aus `0c4c1d79` zeigte WD Elements (D:) zwischen den beiden lokalen Testorten. Während der sechsminütigen Beobachtung wurde keine Abmeldung der Platte erkannt. Das Testfenster wurde regulär geschlossen. Windows erkannte danach weiterhin dieselbe WD Elements. Der physische Nachweis für PLACE-05 stammt aus v109. [Beobachtung unter v124](../evidence/windows-goal-local/place-05-windows-v124-elements-observation-0c4c1d79.json)
