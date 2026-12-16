@@ -1,5 +1,9 @@
 # Windows-Abnahme · 8. Dezember 2026
 
+## Aktuell geprüftes Windows-Paket
+
+**Windows v105 x64, Produktcommit `84e88468`.** Insgesamt sind 1’377 unterschiedliche automatisierte Windows-Tests bestanden, sieben wurden übersprungen. Die praktische Abnahme und die offenen Voraussetzungen stehen unten. [Vollständiges Prüfprotokoll](../evidence/windows-goal-local/windows-v105-full-regression-84e88468.json) · [Windows-ZIP](../../build/qa-v105-pcloud-late-mount/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [ZIP-SHA-256](../../build/qa-v105-pcloud-late-mount/package-reviewed/artifacts/SHA256SUMS)
+
 ## Praktischer Abnahmestand
 
 Von **158 Windows-Fällen** sind **129 bestanden und 29 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **214 bestanden oder gleichwertig nachgeprüft, 65 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **9 bestanden, 4 teilbelegt und 1 blockiert**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
@@ -2455,3 +2459,9 @@ Die entpackte EXE aus `cda5ee4c` verband den lokalen Prüfserver über `https://
 v104 reservierte nur die beim Einreihen bekannten Pfade. Der Windows-Regressionstest zeigte eine neu gestartete Kopie über einen inzwischen erkannten Alias, obwohl der pCloud-Papierkorbauftrag noch lief. v105 aus `84e88468` ergänzt die Pfadreservierungen nach der Laufwerkserkennung bei wartenden und laufenden pCloud-Papierkorbaufträgen. Sechs gezielte Windows-Tests bestanden. Unter Linux bestanden zwei Kontrolltests, vier Windows-Varianten wurden übersprungen.
 
 Beim Nachtest mit den abgeglichenen Modulen der neu entpackten Windows-EXE erschien ein echter externer WinFsp-Mount während eines kontrollierten Papierkorb-Aufrufs. Eine Kopie über den neuen Alias wartete, während eine unabhängige NTFS-Kopie bereits abschloss. Nach Freigabe schloss auch die Alias-Kopie ab. Die SHA-256-Prüfsummen beider Kopien stimmten. Der Windows-Starttest und der Abgleich aller 752 frisch entpackten Dateien bestanden. Für die Wiederherstellung im echten pCloud-Papierkorb fehlt weiterhin ein autorisierter Webzugang. [Testprotokoll](../evidence/windows-goal-local/windows-v105-pcloud-late-mount-84e88468.json) · [Windows-ZIP](../../build/qa-v105-pcloud-late-mount/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-v105-pcloud-late-mount/package-reviewed/artifacts/SHA256SUMS)
+
+### Windows v105 · Vollständiger Kontrolllauf
+
+Der Lauf unter Windows prüfte aus Produktcommit `84e88468` insgesamt 1’384 Tests. **1’360 bestanden, 24 wurden übersprungen, keiner schlug fehl.** Alle 20 anschliessenden nativen Prüfungen mit den aus der entpackten EXE abgeglichenen Qt-Modulen bestanden, darunter beide neuen pCloud-Fälle. Die nativen Fensterprüfungen deckten 17 der übersprungenen Fälle ab. Damit sind **1’377 unterschiedliche Tests bestanden und sieben übersprungen**. Die verbleibenden Varianten betreffen fünf Windows-Symlinkfälle mit fehlendem Recht und zwei Linux-spezifische Dienste.
+
+Der separate Paketlauf prüfte die native EXE, die grafische Testkopie, TLS und alle 752 Manifestdateien. Die App und der Pakethelfer enthalten den UI-Code aus dem Produktcommit. Windows meldet für beide «NotSigned». Der Abgleich der drei Fallmatrizen bestätigte 158 eindeutige Windows-Fälle, 300 eindeutige Regressionseinträge und 14 Zusatzvarianten. Alle Zeilen enthalten Belege, und alle erkannten lokalen Verweise waren auflösbar. 17 der 85 P0-Fälle bleiben teilbelegt. [JUnit-Auswertung, Paketprüfsummen und Fallzahlen](../evidence/windows-goal-local/windows-v105-full-regression-84e88468.json)
