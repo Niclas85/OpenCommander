@@ -246,5 +246,35 @@
       "retained_private_test_copy_sha256": "766c8e55c38549602748aabe1dcd848210ec7651857192b4fec2a307047bc7d8",
       "retained_private_test_copy_size": 30
     }
+  },
+  "unavailable_origin_then_retry": {
+    "case": "Native Microsoft WebDAV connection",
+    "build": "Windows v136 x64",
+    "product_commit": "c6c7af34",
+    "app_sha256": "9c79ee2105d61291f6882f951ad5d1fca5eecbe8f70b0ce35787390bd70d7363",
+    "expected_sha256": {
+      "QA WebDAV Gruesse.txt": "0f7a90f002f2c662067b454313f2f2b3da181a6c38089e1ee98dda390bcb00b5",
+      "QA upload control.txt": "766c8e55c38549602748aabe1dcd848210ec7651857192b4fec2a307047bc7d8",
+      "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c"
+    },
+    "private_loopback_server": true,
+    "service_before": "4  RUNNING",
+    "failed_connection_message": "Windows-WebDAV nicht erreichbar. Adresse und den Windows-Dienst WebClient prüfen oder über Online-Orte verbinden. / Windows WebDAV unavailable. Check the address and Windows WebClient service, or connect via Online locations. [WinError 1203]",
+    "original_panes_present_after_failure": true,
+    "service_after_failure": "4  RUNNING",
+    "phases": [
+      "native_webdav_failure_recoverable",
+      "native_webdav_folder_opened",
+      "valid_retry_opened",
+      "cleanup"
+    ],
+    "native_connection_displayed": true,
+    "control_files_intact": true,
+    "outcome": "passed",
+    "test_app_closed": true,
+    "temporary_native_connection_released": true,
+    "test_server_closed": true,
+    "service_after": "4  RUNNING",
+    "fault_scope": "Private loopback address with no listening WebDAV origin while Windows WebClient remains running"
   }
 }
