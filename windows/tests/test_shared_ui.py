@@ -217,6 +217,49 @@ def test_windows_default_manager_distinguishes_missing_and_empty_verb(window, mo
     assert saved[backup] == ''
 
 
+def test_windows_missing_transfer_target_requests_pause_without_marking_it_saved(window, app, monkeypatch, tmp_path):
+    from threading import Event
+    from types import SimpleNamespace
+    from opencommander import external_cloud, integrations, transfer_store
+
+    window.integration_timer.stop()
+    wait(app, lambda: not window.integration_scanning)
+    window.language = 'en'
+    monkeypatch.setattr(external_cloud, 'discover', lambda: [])
+    monkeypatch.setattr(integrations, 'invoke', lambda **_kwargs: [])
+    target = tmp_path / 'mounted-target'
+    target.mkdir()
+    monkeypatch.setattr(transfer_store, 'mount_identity',
+                        lambda path: None if Path(path) == target else {'filesystem': 'NTFS'})
+    mount = {'root': str(target), 'filesystem': 'fuse.rclone', 'device': str(target)}
+    job = window.engine.transfers.create([tmp_path / 'own-file.txt'], target, 'keep',
+                                        [{'path': str(target), 'mount': mount}])
+    other = window.engine.transfers.create([tmp_path / 'other-file.txt'], tmp_path, 'keep')
+    cards = []
+    for transfer in (job, other):
+        card = window.transfers.add(transfer)
+        card.engine = SimpleNamespace(pause=Event(), cancel=Event())
+        card.task = object()
+        card.state = 'running'
+        window.transfers.active[transfer['id']] = card
+        cards.append(card)
+    affected, unaffected = cards
+    try:
+        window.scan_integrations()
+        wait(app, lambda: not window.integration_scanning)
+        assert affected.state == 'pausing'
+        assert affected.engine.pause.is_set() and affected.engine.cancel.is_set()
+        assert 'Destination disconnected' in affected.title.text()
+        assert window.engine.transfers.get(job['id'])['status'] != 'paused'
+        assert unaffected.state == 'running' and not unaffected.engine.cancel.is_set()
+    finally:
+        for card in cards:
+            window.transfers.active.pop(card.job['id'])
+            window.engine.transfers.delete(card.job['id'])
+            card.state = 'cancelled'
+        window.transfers.clear_completed()
+
+
 def test_unmounted_windows_portable_device_visibility_is_persisted(window, app, monkeypatch):
     from PySide6.QtCore import QSettings
     from opencommander import windows_devices

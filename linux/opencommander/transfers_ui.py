@@ -92,6 +92,7 @@ class TransferCard(QFrame):
         self.metrics = job.get('progress')
         self.started = None
         self.pause_requested_at = None
+        self.destination_disconnected = False
         self.previous_elapsed = job.get('elapsed', 0)
         self.rate_sample_bytes = 0
         self.rate_sample_time = None
@@ -228,9 +229,11 @@ class TransferCard(QFrame):
         discard_pending = has_pending_discard(self.job)
         verification_pending = self.job.get('discard_pending') in (
             'provider-folder-publication', 'provider-move-receipt', 'smb-cloud-publication', 'local-cloud-publication')
-        waiting_for_destination = self.state == 'paused' and self.job.get('waiting_for_smb_destination')
+        waiting_for_destination = self.state == 'paused' and (
+            self.job.get('waiting_for_smb_destination') or self.job.get('waiting_for_rclone_destination'))
         unverified_saved_bytes = self.job.get('smb_unverified_saved_bytes', 0) if self.state == 'blocked' else 0
-        render_key = (language, self.manager.window.closing, self.state, self.error, self.blocked_by, self.provider_sync_unverified,
+        render_key = (language, self.manager.window.closing, self.state, self.destination_disconnected,
+                      self.error, self.blocked_by, self.provider_sync_unverified,
                       discard_pending, verification_pending, waiting_for_destination, unverified_saved_bytes,
                       self.minimize.isChecked(), self.metrics, self.previous_elapsed,
                       int(run_elapsed) if self.started is not None else None, directory_wait)
@@ -259,6 +262,13 @@ class TransferCard(QFrame):
         kind = ('Verschieben' if moving else 'Kopieren') if de else ('Move' if moving else 'Copy')
         name = ', '.join(Path(p).name for p in self.job['sources'])
         state = states[self.state][0 if de else 1]
+        if self.destination_disconnected:
+            if self.state == 'pausing':
+                state = ('Ziel getrennt · warte auf Dateizugriff' if de else
+                         'Destination disconnected · waiting for file access')
+            elif self.state == 'paused':
+                state = ('Pausiert – gespeichert · Ziel erneut verbinden' if de else
+                         'Paused – saved · reconnect the destination')
         minimized = self.minimize.isChecked()
         if self.job.get('blocked_private_trash'):
             kind = 'Löschen' if de else 'Delete'
@@ -752,6 +762,7 @@ class TransferOverview(QWidget):
         card.rate_sample_time = None
         card.write_rate = 0
         card.pause_requested_at = None
+        card.destination_disconnected = False
         card.previous_elapsed = card.job.get('elapsed', 0)
         # Keep saved progress while mount checks or worker startup are pending.
         if card.metrics:

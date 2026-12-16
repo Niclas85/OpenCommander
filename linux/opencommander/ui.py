@@ -3772,7 +3772,24 @@ class MainWindow(QMainWindow):
         self.integration_scanning = True
         revision = self.integration_revision
         from .external_cloud import discover
+        watched_targets = []
+        if os.name == 'nt':
+            removable = {row['path'] for row in self.integration_locations
+                         if row.get('mounted') and row.get('kind') in ('USB', 'DVD')}
+            for identifier, card in self.transfers.active.items():
+                if card.state != 'running':
+                    continue
+                for guard in card.job.get('guards', ()):
+                    mount = guard.get('mount')
+                    if guard['path'] == card.job['directory'] and mount and (
+                            mount['filesystem'] == 'fuse.rclone' or mount['root'] in removable):
+                        watched_targets.append((identifier, card.task, guard['path']))
+
         def scan():
+            from .transfer_store import mount_identity
+
+            disconnected = [(identifier, worker) for identifier, worker, path in watched_targets
+                            if mount_identity(path) is None]
             external = discover()
             try:
                 locations = invoke(cancel=self.integration_scan_cancel) if os.name == 'nt' else invoke()
@@ -3780,12 +3797,17 @@ class MainWindow(QMainWindow):
                 locations = None  # A broken GVFS service must not hide rclone cloud actions.
             if self.integration_scan_cancel.is_set():
                 raise RuntimeError('Abgebrochen / Cancelled')
-            return locations, cloud_locations(with_providers=os.name == 'nt'), external
+            return locations, cloud_locations(with_providers=os.name == 'nt'), external, disconnected
         task = Task(scan)
         def done(value, error):
             self.integration_scanning = False
             if not error:
-                locations, clouds, external = value
+                locations, clouds, external, disconnected = value
+                for identifier, worker in disconnected:
+                    card = self.transfers.active.get(identifier)
+                    if card and card.task is worker and card.state == 'running':
+                        card.destination_disconnected = True
+                        self.transfers.pause_one(identifier)
                 # A connection or device action may already have published fresher locations.
                 if locations is None or revision != self.integration_revision:
                     locations = self.integration_locations

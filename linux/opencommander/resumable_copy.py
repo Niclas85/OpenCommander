@@ -1637,6 +1637,18 @@ def pause_for_missing_smb_destination(job, error=None):
     return True
 
 
+def pause_for_missing_rclone_destination(job):
+    if os.name != 'nt':
+        return False
+    destination = next((guard for guard in job['guards'] if guard['path'] == job['directory']), {})
+    if (destination.get('mount') or {}).get('filesystem') != 'fuse.rclone' or mount_identity(job['directory']) is not None:
+        return False
+    job.update(status='paused', manual_pause=True, waiting_for_rclone_destination=True,
+               error=('Ursprüngliches Ziellaufwerk erneut verbinden und fortsetzen. / '
+                      f'Reconnect the original destination drive and resume: {job["directory"]}'))
+    return True
+
+
 def check_destination_identity(job):
     if missing_mapped_smb_destination(job):
         raise SmbDestinationMissing(job['directory'])
@@ -2445,6 +2457,7 @@ def transfer(engine, identifier):
         raise Cancelled('Abgebrochen / Cancelled')
     job.pop('discard_pending', None)
     job.pop('waiting_for_smb_destination', None)
+    job.pop('waiting_for_rclone_destination', None)
     operation = None
     history_finalization_attempted = False
     storage_failed = False
@@ -2853,7 +2866,7 @@ def transfer(engine, identifier):
         return operation
     except Cancelled:
         if engine.pause.is_set():
-            if not pause_for_missing_smb_destination(job):
+            if not (pause_for_missing_smb_destination(job) or pause_for_missing_rclone_destination(job)):
                 job.update(status='paused', error=None, manual_pause=engine.manual_pause)
             store.save(job)
         else:
@@ -2873,7 +2886,7 @@ def transfer(engine, identifier):
         # previous checkpoint is still the amount stored on the destination.
         keep_saved_progress = (isinstance(error, SourceChangedSincePause)
                                and engine.bytes_done == initially_credited_bytes)
-        if not pause_for_missing_smb_destination(job, error):
+        if not (pause_for_missing_smb_destination(job, error) or pause_for_missing_rclone_destination(job)):
             job.update(status='blocked', error=str(error))
         job.pop('smb_identity_missing_path', None)
         if isinstance(error, MissingSmbIdentity):

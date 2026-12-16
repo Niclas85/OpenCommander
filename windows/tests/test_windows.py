@@ -156,6 +156,22 @@ def test_staged_rclone_upload_waits_when_final_size_precedes_full_readback(tmp_p
     assert readings == [0.25]
 
 
+def test_disconnected_rclone_destination_preserves_the_saved_job(tmp_path, monkeypatch):
+    from opencommander import resumable_copy
+
+    directory = str(tmp_path / 'owned-mount')
+    mount = {'root': directory, 'filesystem': 'fuse.rclone', 'device': directory}
+    job = {'id': 'fixture', 'directory': directory, 'status': 'running', 'progress': {'bytes_done': 42},
+           'guards': [{'path': directory, 'mount': mount}]}
+    monkeypatch.setattr(resumable_copy, 'mount_identity', lambda _path: mount)
+    assert not resumable_copy.pause_for_missing_rclone_destination(job)
+    monkeypatch.setattr(resumable_copy, 'mount_identity', lambda _path: None)
+    assert resumable_copy.pause_for_missing_rclone_destination(job)
+    assert job['id'] == 'fixture' and job['progress'] == {'bytes_done': 42}
+    assert job['status'] == 'paused' and job['manual_pause']
+    assert job['waiting_for_rclone_destination'] and 'Reconnect the original destination' in job['error']
+
+
 @pytest.mark.parametrize('change_published_file', [False, True])
 def test_native_network_copy_proves_published_bytes_against_checkpoint(tmp_path, monkeypatch, change_published_file):
     from opencommander import resumable_copy
