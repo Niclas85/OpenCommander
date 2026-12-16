@@ -1,0 +1,25 @@
+{
+  "build": "Windows v128 x64",
+  "product_commit": "1df82287",
+  "standard_account": true,
+  "private_desktop": true,
+  "cases": {
+    "REG-XP-006": {
+      "status": "passed Windows local context variant",
+      "qacase": "Windows Explorer shell folder context",
+      "menu_entry": "OpenCommander",
+      "windows_shell_created_native_menu": true,
+      "action_invoked_from_shell_context_menu_id": true,
+      "interactive_explorer_window": false,
+      "executable_sha256": "e922943d77f891a5d6aefe1bb5a7d4808b1ec1ad20803076e64df45b23478339",
+      "exact_path_in_app": true,
+      "file_marker_sha256": "3524762fefee0f2cb3d7c14bea34d3581e1530431ca6b19e50ce0039f71bf81f",
+      "windows_default_unchanged": true,
+      "test_window_closed": true
+    }
+  },
+  "account_sid_sha256": "dcf72f102e470ea96e85130edeffb22448b2be6d6f4391ae91fbda0ae9b3a204",
+  "recorded_at": "2026-12-16T23:10:54.029389+01:00",
+  "local_run": "run-a20ea4d3bc",
+  "scope": "Native IShellFolder and IContextMenu created the menu for a local Unicode folder in a private desktop under the separate Windows test account. The app was launched by the menu entry's command ID and verified by UI Automation. No foreground Explorer window or cloud root was opened."
+}

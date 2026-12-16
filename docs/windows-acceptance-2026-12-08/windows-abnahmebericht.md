@@ -2851,3 +2851,7 @@ Das eigene unkomprimierte NTFS-Testabbild behielt seine SHA-256. Windows verweig
 Im separaten Standardkonto bestätigte die App die neue Standardzuordnung. Ein unabhängiger Prozess prüfte die tatsächlich aufgelösten Windows-Rollen. Die Windows-Shell öffnete den eigenen Desktop-Ordner mit Akzent, Leerzeichen, Prozentzeichen, Ampersand und japanischen Zeichen über die neue Standardaktion. In v128 stimmten der vollständige Pfad und der Name der Kontrolldatei. Nach der Rücknahme lieferten die drei Rollen denselben Hash wie vorher. Alle Testfenster waren geschlossen.
 
 REG-XP-025 und REG-XP-075 sind abgeschlossen. REG-XP-006 bleibt für den Explorer-Kontextmenüaufruf und seine Live-Cloud-Varianten teilbelegt. [Prüfprotokoll](../evidence/windows-goal-local/windows-v128-native-folder-association-1df82287.json)
+
+### Windows v128 · Kontextbefehl für Unicode-Ordner
+
+Im separaten Standardkonto erzeugte die Windows-Shell das Kontextmenü für einen eigenen Unicode-Ordner. Der Aufruf des registrierten Eintrags startete die installierte v128-EXE. Die App zeigte den vollständigen Pfad und die erwartete Testdatei. Die ursprüngliche Standardzuordnung blieb erhalten und das Fenster wurde geschlossen. Der Test verwendete das native Windows-Menüobjekt. Der sichtbare Aufruf in einem Explorer-Fenster sowie die Anbieter-Nachtests bleiben offen. [Prüfprotokoll](../evidence/windows-goal-local/reg-xp-006-windows-v128-native-context-command-1df82287.json)
