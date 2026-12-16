@@ -270,6 +270,85 @@ def test_onedrive_renewal_preserves_reconnected_session_and_rejects_invalid_toke
     assert not list(tmp_path.glob('onedrive-renew-*'))
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows private-profile sharing violations')
+@pytest.mark.parametrize('interruption', ['read', 'write', 'binding', 'reconnect', 'cancel'])
+def test_onedrive_persists_rotated_grant_after_local_sharing_violation(tmp_path, monkeypatch, interruption):
+    from pathlib import Path
+    from opencommander import cloud_binding, server_connections
+
+    config = tmp_path / 'rclone.conf'
+    remote = 'oc_fixture'
+    profile = dict(id=remote, kind='onedrive')
+    token = dict(access_token='old', refresh_token='original', expiry='2000-01-01T00:00:00Z')
+    original = dict(type='onedrive', token=json.dumps(token))
+    refreshed = dict(original, token=json.dumps(dict(token, access_token='new', refresh_token='rotated',
+                                                      expiry='2099-01-01T00:00:00Z')))
+    replacement = dict(original, token=json.dumps(dict(token, refresh_token='reconnected')))
+    read, write = server_connections.read_config, server_connections.write_config
+    write(config, remote, original)
+    control = dict(type='dropbox', token='{"access_token":"independent"}')
+    write(config, 'oc_control', control)
+    identity = cloud_binding.check(config, profile)
+    renewal = cloud_listing._TokenRenewal()
+    provider_calls = []
+    failed = []
+
+    def blocked():
+        failed.append(interruption)
+        if interruption == 'reconnect':
+            write(config, remote, replacement)
+        if interruption == 'cancel':
+            renewal.cancel.set()
+        raise OSError(13, 'Sharing violation', str(config), 32)
+
+    def local_read(path, **options):
+        if path == config and provider_calls and not failed and interruption == 'read':
+            blocked()
+        return read(path, **options)
+
+    def local_write(path, identifier, section):
+        if path == config and not failed and interruption in ('write', 'reconnect', 'cancel'):
+            blocked()
+        return write(path, identifier, section)
+
+    save_binding = cloud_binding._write
+
+    def local_binding(path, state):
+        if interruption == 'binding' and provider_calls and not failed and 'pending' not in state:
+            assert dict(read(config)[remote]) == refreshed
+            blocked()
+        return save_binding(path, state)
+
+    def query(command, cancel, deadline, **options):
+        provider_calls.append(command[3])
+        write(Path(command[2]), remote, refreshed)
+        return {}
+
+    monkeypatch.setattr(server_connections, 'read_config', local_read)
+    monkeypatch.setattr(server_connections, 'write_config', local_write)
+    monkeypatch.setattr(cloud_binding, '_write', local_binding)
+    monkeypatch.setattr(cloud_listing, 'query', query)
+
+    def renew():
+        cloud_listing._renew_onedrive_token('rclone', config, remote, original, renewal, CloudListings())
+
+    if interruption == 'reconnect':
+        with pytest.raises(cloud_listing.CloudAccountCheckError):
+            renew()
+        assert dict(read(config)[remote]) == replacement
+    elif interruption == 'cancel':
+        with pytest.raises(RuntimeError, match='Cancelled'):
+            renew()
+        assert dict(read(config)[remote]) == original
+    else:
+        renew()
+        assert dict(read(config)[remote]) == refreshed
+        assert cloud_binding.check(config, profile) == identity
+    assert dict(read(config)['oc_control']) == control
+    assert failed == [interruption] and provider_calls == ['about']
+    assert not list(tmp_path.glob('onedrive-renew-*'))
+
+
 @pytest.mark.skipif(os.name != 'nt', reason='Private Windows Google Drive listing renewal')
 @pytest.mark.parametrize('outcome', ['renewed', 'revoked', 'reconnected'])
 def test_drive_listing_retries_a_rejected_bearer_without_overwriting_a_reconnection(tmp_path, monkeypatch, outcome):
