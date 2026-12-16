@@ -1,0 +1,131 @@
+{
+  "exe_sha256": "ea4715e3b17dee24d5a82290462e40c53a29b37557a1cfd2dad442a9921ac624",
+  "current_app_reexecuted": false,
+  "source_evidence": {
+    "d2": {
+      "path": "docs/evidence/windows-acceptance-20261118-coordination/d2-native-exfat-full-retry.json",
+      "sha256": "15321c14c9a164418195f8355f42a92ad2b08953d56084dcd319d463bf0a3feb"
+    },
+    "d1": {
+      "path": "docs/evidence/windows-acceptance-20261118-coordination/exfat-native-d1-corrected-installed.json",
+      "sha256": "708b91c5f6df7be2d39938a33917e056aca48d0d0378d4c354f9b816036537d0"
+    },
+    "replug": {
+      "path": "docs/evidence/windows-acceptance-20261118-coordination/usb-physical-replug-after-successful-eject.json",
+      "sha256": "95e84c8b02e84023c9ee68409d56f2fdea95650caa8689c4c1ed6b005e654766"
+    },
+    "busy": {
+      "path": "docs/evidence/windows-acceptance-20261118-coordination/usb-eject-busy-live-final-package.json",
+      "sha256": "d1223f30e1ec5586a6cef9e5f166898db7523ab989a55c3adf66df0a6437ee05"
+    },
+    "eject": {
+      "path": "docs/evidence/windows-acceptance-20261118-coordination/usb-safe-eject-windows-confirmed.json",
+      "sha256": "60059ef195821b1fca4389b3faa9082c3181496571de25d475a86daf2802b643"
+    }
+  },
+  "DEVICE_01": {
+    "physical_usb_recognized_seconds_after_windows": 5.359,
+    "app_opened_volume": true,
+    "existing_current_build_proof": "place-05-windows-v109-physical-elements-return-74597d77.json",
+    "iphone_variant_pending": true
+  },
+  "DEVICE_02": {
+    "controlled_busy_eject_blocked": true,
+    "idle_app_eject_confirmed": true,
+    "same_usb_reopened": true,
+    "current_build_healthy_usb_app_eject_cycle_pending": true
+  },
+  "DEVICE_06": {
+    "native_exfat_d1_checks": [
+      "upload paths, types, sizes, sha256 and FILE_ATTRIBUTE_HIDDEN",
+      "download and undo",
+      "upload undo",
+      "rename, trash, reload and undo",
+      "case-only name conflict and undo",
+      "valid 255-character name, invalid Windows names and undo"
+    ],
+    "fixtures_removed": true,
+    "current_build_native_healthy_exfat_retest_pending": true
+  },
+  "SAFE_06": {
+    "native_windows_host_run_completed": true,
+    "separate_windows_guest_used": false,
+    "packaged_modules_under_test": true,
+    "target_transport": "native Windows exFAT",
+    "network_fault_scope": "isolated loopback WebDAV source",
+    "independently_matched_source_and_target_files": 20004,
+    "nominal_lanes": 4,
+    "queue_completion_seconds_by_lane": [
+      18034.86,
+      17158.92,
+      16786.5,
+      16815.31
+    ],
+    "manifest_results": [
+      {
+        "lane": 0,
+        "expected_sha256": "59dbf4ede4a18b55fd49c8873abd82072bff29c031d4cd100f60fba7b5ace4d9",
+        "source": {
+          "manifest_sha256": "59dbf4ede4a18b55fd49c8873abd82072bff29c031d4cd100f60fba7b5ace4d9",
+          "files": 5001,
+          "mismatch_count": 0,
+          "first_mismatches": []
+        },
+        "target": {
+          "manifest_sha256": "59dbf4ede4a18b55fd49c8873abd82072bff29c031d4cd100f60fba7b5ace4d9",
+          "files": 5001,
+          "mismatch_count": 0,
+          "first_mismatches": []
+        }
+      },
+      {
+        "lane": 1,
+        "expected_sha256": "5d29b024eb5cd9356096070e8dce9b7314be089295800634b80044f9609b6e6d",
+        "source": {
+          "manifest_sha256": "5d29b024eb5cd9356096070e8dce9b7314be089295800634b80044f9609b6e6d",
+          "files": 5001,
+          "mismatch_count": 0,
+          "first_mismatches": []
+        },
+        "target": {
+          "manifest_sha256": "5d29b024eb5cd9356096070e8dce9b7314be089295800634b80044f9609b6e6d",
+          "files": 5001,
+          "mismatch_count": 0,
+          "first_mismatches": []
+        }
+      },
+      {
+        "lane": 2,
+        "expected_sha256": "acfb49f4a8491add77684ddf55728794f1326675ce1318633468de757a2b6550",
+        "source": {
+          "manifest_sha256": "acfb49f4a8491add77684ddf55728794f1326675ce1318633468de757a2b6550",
+          "files": 5001,
+          "mismatch_count": 0,
+          "first_mismatches": []
+        },
+        "target": {
+          "manifest_sha256": "acfb49f4a8491add77684ddf55728794f1326675ce1318633468de757a2b6550",
+          "files": 5001,
+          "mismatch_count": 0,
+          "first_mismatches": []
+        }
+      },
+      {
+        "lane": 3,
+        "expected_sha256": "9127c65efd6269442fd7a3742c5dd975fc081faada313c0f84a82eb2e0b7b752",
+        "source": {
+          "manifest_sha256": "9127c65efd6269442fd7a3742c5dd975fc081faada313c0f84a82eb2e0b7b752",
+          "files": 5001,
+          "mismatch_count": 0,
+          "first_mismatches": []
+        },
+        "target": {
+          "manifest_sha256": "9127c65efd6269442fd7a3742c5dd975fc081faada313c0f84a82eb2e0b7b752",
+          "files": 5001,
+          "mismatch_count": 0,
+          "first_mismatches": []
+        }
+      }
+    ]
+  }
+}
