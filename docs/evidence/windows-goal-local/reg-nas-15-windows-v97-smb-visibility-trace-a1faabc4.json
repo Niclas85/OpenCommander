@@ -1,0 +1,16 @@
+{
+  "build": "Windows v97 diagnostic",
+  "product_commit": "a1faabc4",
+  "native_app_unmodified": false,
+  "first_available_probe_seconds_after_first_failed_stat": 21.953,
+  "last_failed_stat_seconds_after_first_failed_stat": 6.859,
+  "failed_stat_attempts": 10,
+  "visible_file_bytes": 9437184,
+  "exception": "Traceback (most recent call last):\n  File \"opencommander\\resumable_copy.py\", line 2781, in transfer\n  File \"opencommander\\operations.py\", line 865, in record\n  File \"opencommander\\operations.py\", line 803, in capture\n  File \"opencommander\\operations.py\", line 283, in fingerprint\n  File \"opencommander\\operations.py\", line 198, in visit\n  File \"pathlib.py\", line 847, in lstat\n  File \"pathlib.py\", line 840, in stat\nFileNotFoundError: [WinError 2] Das System kann die angegebene Datei nicht finden: '\\\\\\\\?\\\\R:\\\\QA Elements SMB.bin'\n\n",
+  "on_host_smb_cache_seconds": {
+    "missing": 5,
+    "file_info": 10,
+    "directory": 10
+  },
+  "observation": "Same mapped path, same server and share. A separate verified process could stat the full file after the transient missing-name reports."
+}

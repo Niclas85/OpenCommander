@@ -797,7 +797,9 @@ class FileEngine:
                     options['onedrive_tree'] = onedrive_tree
                 checked_before = self.transfer_metrics.get('verify_bytes_checked', 0) if report_bytes else 0
                 retry_time_change = os.name == 'nt'
-                missing_delays = iter((.1, .2, .4, .8, 1, 1, 1, 1, 1))
+                # The SMB directory cache can outlive the shorter negative
+                # entry cache. Keep checking while the saved share still matches.
+                missing_delays = iter((.1, .2, .4, .8) + (1,) * 23)
                 while True:
                     try:
                         return fingerprint(destination, check, report_bytes, **options)

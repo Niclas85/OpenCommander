@@ -23,7 +23,7 @@ def run(engine, job):
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='Windows SMB publication verification')
-@pytest.mark.parametrize('failure', ['transient-miss', 'persistent-miss', 'missing-child',
+@pytest.mark.parametrize('failure', ['transient-miss', 'cache-expiry', 'persistent-miss', 'missing-child',
                                      'changed-entry', 'changed-share'])
 def test_copy_receipt_retries_only_a_missing_published_smb_root(fixture, monkeypatch, failure):
     import hashlib
@@ -53,7 +53,8 @@ def test_copy_receipt_retries_only_a_missing_published_smb_root(fixture, monkeyp
 
     def temporarily_missing(path, *args, **kwargs):
         attempts.append(path)
-        if len(attempts) == 1 or failure == 'persistent-miss':
+        if (len(attempts) == 1 or failure == 'persistent-miss'
+                or (failure == 'cache-expiry' and len(attempts) <= 12)):
             if failure == 'changed-entry':
                 fingerprint(path, *args, **kwargs)
                 path.rename(path.with_suffix('.displaced'))
@@ -65,10 +66,11 @@ def test_copy_receipt_retries_only_a_missing_published_smb_root(fixture, monkeyp
     monkeypatch.setattr(operations, 'fingerprint', temporarily_missing)
     monkeypatch.setattr(operations.time, 'sleep', lambda _delay: None)
     options = dict(verify_entry=verify_entry, smb_publication_guard=check_shares, cancellable=True)
-    if failure == 'transient-miss':
+    if failure in ('transient-miss', 'cache-expiry'):
         engine.record(receipt, original, published, 'copy', **options)
         assert len(receipt['records']) == 1 and receipt['records'][0]['snapshot']
-        assert len(attempts) == 2 and len(checked_shares) == 1
+        misses = 12 if failure == 'cache-expiry' else 1
+        assert len(attempts) == misses + 1 and len(checked_shares) == misses
     else:
         expected_exception = FileNotFoundError if failure in ('persistent-miss', 'missing-child') else SafetyError
         with pytest.raises(expected_exception):

@@ -1,0 +1,30 @@
+{
+  "build": "Windows v95 x64",
+  "product_commit": "df5d954",
+  "source_commit": "1eca2f0",
+  "source_archive_sha256": "c7f6448def246f1c87f3d5c8896ac8593e67edb6bb8c2c6a61f026aae79ed43a",
+  "junit": "build/qa-v95-compact-help/windows-full-20261216-011549/windows-full.xml",
+  "junit_sha256": "a355acf93652df1cc20fd72d98d505bf65f86f4226340c8fcb00644de9723e8b",
+  "offscreen": true,
+  "counts": {
+    "tests": 1367,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 23,
+    "passed": 1343
+  },
+  "duration_seconds": 1571.98,
+  "failures": [
+    {
+      "case": "test_parallel_transfers_have_independent_controls_and_responsive_gui",
+      "message": "AssertionError: GUI heartbeat gap 0.500s; overlapping steps: [('wait for GUI heartbeats', 0.8279999999795109)]\nassert 0.5 < 0.5"
+    }
+  ],
+  "skips": {
+    "Linux GVFS mountinfo fixture": 1,
+    "Windows Developer Mode or symlink privilege required": 5,
+    "Linux Secret Service subprocess; Windows uses Credential Manager": 1,
+    "Requires Qt with native Windows window frames": 16
+  },
+  "scope": "Shared and Windows automated regression tests from a fresh Git archive, separate from the native package case matrix."
+}
