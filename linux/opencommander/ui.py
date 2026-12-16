@@ -331,8 +331,11 @@ class FileTable(QTableView):
             QTimer.singleShot(0, self, self.reveal_current_row)
 
     def reveal_current_row(self):
-        index = self.currentIndex()
-        if not self.hasFocus() or not index.isValid():
+        if self.hasFocus():
+            self.reveal_row(self.currentIndex())
+
+    def reveal_row(self, index):
+        if not index.isValid():
             return
         self.scrollTo(index)
         row = self.visualRect(index)
@@ -1427,6 +1430,12 @@ class Pane(QFrame):
                                 self.table.selectRow(index.row())
                                 self.table.setCurrentIndex(index)
                                 self.table.scrollTo(index)
+                                if os.name == 'nt':
+                                    def reveal_return_row(index=index):
+                                        if (not self.main.closing and self.main.active is self
+                                                and generation == self.generation and self.table.currentIndex() == index):
+                                            self.table.reveal_row(index)
+                                    QTimer.singleShot(0, self.table, reveal_return_row)
                             break
                     self.return_selection = None
             message = str(error) if error else warning or (self.main.tr_key('empty') if not entries else '')

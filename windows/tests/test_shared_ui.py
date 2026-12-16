@@ -442,6 +442,48 @@ def test_windows_webdav_connection_opens_the_selected_folder(window_without_inte
         dialog.close()
 
 
+@pytest.mark.parametrize('keyboard', [False, True])
+def test_windows_parent_navigation_reveals_the_previous_folder(window_without_integration_scan, app, keyboard):
+    from PySide6.QtWidgets import QAbstractButton
+
+    window = window_without_integration_scan
+    pane, sibling = window.panes
+    sibling_path = sibling.directory
+    parent = pane.directory
+    for number in range(46):
+        (parent / f'A Fixture {number:02}').mkdir()
+    child = parent / 'ZZ Previous folder'
+    child.mkdir()
+    witness = child / 'fixture.txt'
+    witness.write_bytes(b'unchanged navigation fixture')
+
+    window.resize(790, 510)
+    pane.navigate(child)
+    wait(app, lambda: pane.proxy.rowCount() == 1)
+    window.activateWindow()
+    if keyboard:
+        pane.table.setFocus()
+        wait(app, pane.table.hasFocus)
+        QTest.keyClick(pane.table, Qt.Key_Up, Qt.AltModifier)
+    else:
+        up = next(button for button in pane.findChildren(QAbstractButton) if button.text() == '↑')
+        up.setFocus()
+        up.click()
+
+    wait(app, lambda: [entry.path for entry in pane.selected()] == [child])
+    table = pane.table
+    viewports = (table.viewport(), window.content_splitter.widget(0).viewport(), window.centralWidget().viewport())
+
+    def visible_row():
+        row = table.visualRect(table.currentIndex())
+        return row.isValid() and all(viewport.rect().contains(table.viewport().mapTo(viewport, corner))
+                                     for viewport in viewports for corner in (row.topLeft(), row.bottomLeft()))
+
+    wait(app, visible_row, timeout=3)
+    assert pane.directory == parent and sibling.directory == sibling_path
+    assert witness.read_bytes() == b'unchanged navigation fixture'
+
+
 def test_windows_native_title_bars_follow_theme(tmp_path, app):
     import ctypes
     from ctypes import wintypes
