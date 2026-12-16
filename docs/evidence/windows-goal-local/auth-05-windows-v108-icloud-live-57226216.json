@@ -1,0 +1,43 @@
+{
+  "proofs": [
+    {
+      "build": "Windows v108",
+      "product_commit": "57226216",
+      "exe_sha256": "0262bc2af30022be88f72956dc58f0c29c4208ac3ae922460033de265df8ea29",
+      "new_icloud_drive_profile_saved": true,
+      "verified_live_mount": true,
+      "native_listing_completed": true,
+      "listing_has_at_least_one_entry": true,
+      "only_isolated_profile_checked": true,
+      "provider_names_or_credentials_recorded": false
+    },
+    {
+      "build": "Windows v108",
+      "product_commit": "57226216",
+      "exe_sha256": "0262bc2af30022be88f72956dc58f0c29c4208ac3ae922460033de265df8ea29",
+      "new_icloud_drive_profile_saved": true,
+      "verified_live_mount": true,
+      "native_listing_completed": true,
+      "listing_has_at_least_one_entry": true,
+      "only_isolated_profile_checked": true,
+      "provider_names_or_credentials_recorded": false
+    }
+  ],
+  "restart": {
+    "started_new_app_process": true,
+    "first_and_second_processes_closed": true,
+    "native_listing_reopened_without_manual_sign_in": true,
+    "app_saved_left_pane_as_icloud_after_restart": true
+  },
+  "user_confirmed_live_app_connection": true,
+  "case": "AUTH-05",
+  "build": "Windows v108 x64 / 0.3.25rc13",
+  "product_commit": "57226216",
+  "status": "partial: fresh live profile and post-restart directory read verified, exact MFA interaction awaiting user confirmation",
+  "archive": {
+    "zip_sha256": "4c84e613a80bcc2f7bc4d6191b567968309f69c83fe46e93bf8bc01b08ffce27",
+    "zip_bytes": 130184371,
+    "zip_members_verified": 752
+  },
+  "scope": "User authenticated in the isolated profile. Evidence does not name the account, paths or files and does not include credentials."
+}
