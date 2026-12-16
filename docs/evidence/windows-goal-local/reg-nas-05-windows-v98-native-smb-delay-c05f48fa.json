@@ -1,0 +1,75 @@
+{
+  "case": "REG-NAS-05 / JOB-04 / JOB-05 / JOB-06",
+  "package": "Windows v98 x64",
+  "commit": "c05f48fa",
+  "native_app_unmodified": true,
+  "archive_sha256": "d3099cdd5eb15c96ca5c70931ee8dd51c30f6a6df480586d51cbae3dcee42e8c",
+  "status": "passed",
+  "feedback_ms": {
+    "pause_button_disabled": 167.23,
+    "open_local_settings": 75.6,
+    "close_local_settings": 128.12,
+    "resize_and_move_main_window": 21.39,
+    "navigate_to_local_destination": 594.64,
+    "independent_local_copy_published": 115.85
+  },
+  "source_and_control_sha256": {
+    "QA Slow SMB.bin": "ee600c4b3b891aabc300eb9c09f403753a3655d5d3893e2105fb6a97361cd645",
+    "QA Independent.txt": "c1b05efe1ff3ec220d8a514052d1ad6f7b05ae32c7c26f37544b8340767ee69b",
+    "QA Local Destination Marker.txt": "3ef3477da43594310690cf0e9b38cf68ae690ce05dacd43022b779e57311fe43"
+  },
+  "wire_gate_event": {
+    "event": "reply_held",
+    "elapsed": 191.987881971,
+    "connection": 1,
+    "held_bytes": 205
+  },
+  "native_message_latency": {
+    "samples": 110,
+    "timeouts": 0,
+    "max_ms": 276.965,
+    "over_250ms": 1
+  },
+  "wire_gate_released": {
+    "event": "reply_released",
+    "elapsed": 198.637724665,
+    "connection": 1
+  },
+  "same_job_paused_at_bytes": 2097152,
+  "conflicting_move_waited": "Move · QA Slow SMB.bin · Waiting for source/destination · QA Slow SMB.bin [509f2de3]",
+  "cancel_released_original_reservation": true,
+  "unchanged_smb_control_sha256": "884b5c36a10084a64aa9ac9db154749bf82072e2e36e64f366d234993257a515",
+  "owned_window_closed": true,
+  "owned_smb_mapping_removed": true,
+  "smb_backend_closed": true,
+  "timing_evaluation": {
+    "target_ms": 250,
+    "deadline_ms": 1000,
+    "observed_over_target": [
+      "First local directory row after changing from the SMB pane"
+    ],
+    "all_verified_actions_within_deadline": true,
+    "native_message_samples_over_target": 1,
+    "timing_scope": "Native Windows UI Automation observation and targeted WM_NULL probes while a real SMB response was held."
+  },
+  "prior_probe": {
+    "functional_flow_completed": true,
+    "ui_observation": "Full descendant scan before limiting main controls by exact UI Automation name.",
+    "feedback_ms": {
+      "pause_request_feedback": 494.98,
+      "open_local_settings": 55.07,
+      "close_local_settings": 177.82,
+      "resize_and_move_main_window": 10.46,
+      "navigate_to_local_destination": 1061.67,
+      "independent_local_copy_published": 115.49
+    },
+    "native_message_latency": {
+      "samples": 131,
+      "timeouts": 0,
+      "max_ms": 166.764,
+      "over_250ms": 0
+    }
+  },
+  "remaining_scope": "Latency matrix in a separate Windows test guest; timing remains above the 250 ms target for local row appearance.",
+  "wire_log_sha256": "6a547032da174fe40cc5c25e00dab5af97e1aa027f0c6ae8347533d3e670642c"
+}

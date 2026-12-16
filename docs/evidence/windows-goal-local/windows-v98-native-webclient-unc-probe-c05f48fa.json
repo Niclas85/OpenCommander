@@ -1,0 +1,29 @@
+{
+  "case": "Native Microsoft Windows WebDAV redirector",
+  "platform": "Windows",
+  "initial_service": "1  STOPPED",
+  "package": "Windows v98 x64",
+  "product_commit": "c05f48fa",
+  "method": "Read an anonymous synthetic loopback WebDAV directory via a native UNC path.",
+  "private_http_dav_verified": true,
+  "probes": [
+    {
+      "unc": "\\\\127.0.0.1@60274\\DavWWWRoot",
+      "exit_code": 1,
+      "service": "1  STOPPED",
+      "error": "FileNotFoundError: [WinError 53] Der Netzwerkpfad wurde nicht gefunden: '\\\\\\\\127.0.0.1@60274\\\\DavWWWRoot\\\\'"
+    },
+    {
+      "unc": "\\\\localhost@60274\\DavWWWRoot",
+      "exit_code": 1,
+      "service": "1  STOPPED",
+      "error": "FileNotFoundError: [WinError 53] Der Netzwerkpfad wurde nicht gefunden: '\\\\\\\\localhost@60274\\\\DavWWWRoot\\\\'"
+    }
+  ],
+  "final_service": "1  STOPPED",
+  "private_server_closed": true,
+  "server_requests_sha256": "b0bc183b87874eee1e94561e059065c6e5165447e1426f1a52057f263c05ada3",
+  "explicit_service_start": "Access denied (system error 5), service remains stopped.",
+  "status": "blocked",
+  "blocker": "Existing Microsoft WebClient service did not start on ordinary UNC navigation and the current user cannot start it."
+}
