@@ -18,7 +18,7 @@ from .operations import (Cancelled, ConflictChanged, SafetyError, exists, select
                          validate_target, unique_path, rename_new, safe_snapshot, recorded_snapshot,
                          fingerprint, history_error_key)
 from .transfer_store import allows_alternate_name, mount_identity, prepare_component_budget, same_volume, verify_drop
-from .platform_support import canonical_path, is_link, publication_identity
+from .platform_support import canonical_path, is_link, native_path, publication_identity
 from .provider_mounts import same_mount
 
 
@@ -1020,10 +1020,19 @@ def transfer(engine, identifier):
                     raise ConflictChanged('ZIP-Ziel ist inzwischen vorhanden. / A file now exists at the ZIP destination.')
                 if creation:
                     target = cloud_targets.free_path(cloud_target, source, directory, engine.cancel, exclusive=True)
+                elif exclusive_zip or (replace and source != preferred):
+                    target = preferred
                 else:
-                    target = preferred if exclusive_zip or (replace and source != preferred) else unique_path(
+                    if cloud_target is None:
+                        if drive_folder is not None:
+                            folder = True
+                        elif cloud_version is not None:
+                            folder = cloud_version['stamp'][2]
+                        else:
+                            folder = stat.S_ISDIR(native_path(read_source).lstat().st_mode)
+                    target = unique_path(
                         directory, source.name, component_budget=component_budget, copy_suffix=copy_suffix,
-                        folder=bool(copy_suffix and folder))
+                        folder=folder)
                 if job.get('legacy_staging'):
                     stage = Path(job['legacy_staging'])
                     if stage.parent != directory or not stage.name.startswith('.OpenCommanderTransfer-') or is_link(stage) or not stage.is_dir():
@@ -1147,7 +1156,9 @@ def transfer(engine, identifier):
                         verify_mounts(active_guards)
                         if drop is not None:
                             verify_drop(drop, directory, guards=guards_by_path)
-                        target = unique_path(directory, source.name, occupied=rejected, component_budget=component_budget)
+                        target = unique_path(directory, source.name, occupied=rejected,
+                                             folder=stat.S_ISDIR(native_path(stage / 'payload').lstat().st_mode),
+                                             component_budget=component_budget)
                         root['target'] = str(target)
                     if record_publication:
                         known_previous = (root.get('publication_receipt') or {}).get('previous')

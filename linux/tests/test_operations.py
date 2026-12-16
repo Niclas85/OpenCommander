@@ -134,6 +134,31 @@ def test_copy_unicode_and_persistent_undo(fixture):
     assert not restarted.history
 
 
+@pytest.mark.parametrize('durable', [False, True])
+def test_numbered_copy_keeps_a_dotted_folder_name_whole(fixture, durable):
+    engine, left, _ = fixture
+    basename = 'QA Report [2026].v1'
+    for ending in ('', ' (2)', ' (3)'):
+        folder = left / (basename + ending)
+        folder.mkdir()
+        (folder / 'Sample.txt').write_text(ending or 'original')
+    source = left / basename
+    if durable:
+        job = engine.transfers.create([source], left, 'keep')
+        engine.transfer([source], left, job_id=job['id'])
+    else:
+        engine.transfer([source], left)
+    copied = left / (basename + ' (4)')
+    assert (copied / 'Sample.txt').read_text() == 'original'
+    assert not (left / 'QA Report [2026] (2).v1').exists()
+    engine.undo()
+    assert not copied.exists()
+    assert {folder.name: (folder / 'Sample.txt').read_text() for folder in left.iterdir()
+            if not folder.name.startswith('.')} == {
+                basename: 'original', basename + ' (2)': ' (2)', basename + ' (3)': ' (3)',
+            }
+
+
 @pytest.mark.parametrize(('budget', 'expected'), [((19, True), 5), ((19, False), 2)])
 def test_keep_both_suffix_preserves_unicode_and_extension(tmp_path, budget, expected):
     stem = '🗂' * 6

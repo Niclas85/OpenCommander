@@ -755,15 +755,16 @@ class FileEngine:
             for source in sources:
                 self.check_cancel()
                 preferred = directory / source.name
-                if source == preferred:
-                    if move:
-                        size, files = totals[source]
-                        self.bytes_done += size
-                        self.transfer_metrics['files_done'] += files
-                        continue
-                    target = unique_path(directory, source.name)
+                if source == preferred and move:
+                    size, files = totals[source]
+                    self.bytes_done += size
+                    self.transfer_metrics['files_done'] += files
+                    continue
+                if source == preferred or conflict == 'keep':
+                    target = unique_path(directory, source.name,
+                                         folder=stat.S_ISDIR(native_path(source).lstat().st_mode))
                 else:
-                    target = unique_path(directory, source.name) if conflict == 'keep' else preferred
+                    target = preferred
                 before_bytes = self.bytes_done
                 before_files = self.transfer_metrics['files_done']
                 self.report_transfer('moving' if move else 'copying', source.name)
