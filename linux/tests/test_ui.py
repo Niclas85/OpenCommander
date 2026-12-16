@@ -6378,6 +6378,23 @@ def test_icloud_password_field_does_not_reuse_plaintext_default(window, app, mon
     dialog.close()
 
 
+@pytest.mark.parametrize(('language', 'provider_notice', 'recovery_notice'), [
+    ('de', 'Papierkorb des Anbieters', 'Entfernen nutzt Wiederherstellungskopien.'),
+    ('en', 'from the provider’s trash', 'Removal uses recovery copies.'),
+])
+def test_online_setup_describes_removal_for_the_platform(window, language, provider_notice, recovery_notice):
+    window.language = language
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData('drive'))
+    try:
+        note = dialog.safety_note.text()
+        assert (provider_notice in note) == (os.name == 'nt')
+        assert (recovery_notice in note) == (os.name != 'nt')
+    finally:
+        dialog.close()
+
+
 def test_incomplete_cloud_place_opens_repair_assistant(window, app, monkeypatch):
     from opencommander import online_ui, cloud_config
     profile = {'id': 'oc_incomplete', 'kind': 'onedrive', 'name': 'Incomplete'}

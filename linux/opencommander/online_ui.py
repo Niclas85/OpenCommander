@@ -657,10 +657,18 @@ class OnlineDialog(QDialog):
                               .replace('Linux-Schlüsselbund', 'Windows-Anmeldeinformationen')
                               .replace('Linux keyring', 'Windows Credential Manager'))
         layout.addWidget(self.note)
-        safety = QLabel('Online-Aktionen prüfen vorhandene Ziele, sind aber keine atomaren Transaktionen mit anderen Clients. '
-                        'Uploads werden ohne verzögerte Schreibwarteschlange ausgeführt. Entfernen nutzt Wiederherstellungskopien.' if self.de else
-                        'Online actions check existing targets but are not atomic transactions with other clients. '
-                        'Uploads use no deferred write-back queue. Removal uses recovery copies.')
+        safety_text = ('Online-Aktionen prüfen vorhandene Ziele, sind aber keine atomaren Transaktionen mit anderen Clients. '
+                       'Uploads werden ohne verzögerte Schreibwarteschlange ausgeführt.' if self.de else
+                       'Online actions check existing targets but are not atomic transactions with other clients. '
+                       'Uploads use no deferred write-back queue.')
+        if os.name == 'nt':
+            removal_note = ('Bei unterstützten direkten Cloud-Verbindungen findest du gelöschte Dateien und Ordner '
+                            'im Papierkorb des Anbieters. Die Löschbestätigung nennt den Anbieter.' if self.de else
+                            'For supported direct cloud connections, restore deleted files and folders from the provider’s trash. '
+                            'The confirmation names the provider.')
+        else:
+            removal_note = 'Entfernen nutzt Wiederherstellungskopien.' if self.de else 'Removal uses recovery copies.'
+        safety = QLabel(f'{safety_text} {removal_note}')
         safety.setWordWrap(True)
         self.safety_note = safety
         layout.addWidget(safety)
