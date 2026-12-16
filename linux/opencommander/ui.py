@@ -448,6 +448,16 @@ class FileTable(QTableView):
         directory = entry.path if entry and entry.directory else self.pane.directory
         self.pane.main.finish_file_drop(self, event, directory)
 
+    def moveCursor(self, action, modifiers):
+        if os.name == 'nt' and action in (QAbstractItemView.MoveHome, QAbstractItemView.MoveEnd):
+            model = self.model()
+            if model is not None and self.isColumnHidden(model.columnCount() - 1):
+                # Compact Windows tables hide metadata columns. Keep the
+                # cursor in the visible name column at either end of the list.
+                row = 0 if action == QAbstractItemView.MoveHome else model.rowCount() - 1
+                return model.index(row, 0)
+        return super().moveCursor(action, modifiers)
+
     def keyPressEvent(self, event):
         if event.key() in (Qt.Key_Return, Qt.Key_Enter):
             self.pane.main.open_selected()

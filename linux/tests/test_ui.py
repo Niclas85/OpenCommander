@@ -2087,6 +2087,31 @@ def test_windows_file_keyboard_navigation_reveals_the_current_row(window_without
     wait(app, current_row_is_visible, timeout=2)
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows compact file table')
+def test_windows_compact_file_table_home_end_use_visible_rows(window_without_integration_scan, app):
+    window = window_without_integration_scan
+    pane = window.panes[0]
+    for index in range(20):
+        (pane.directory / f'File {index:02}.txt').touch()
+    pane.refresh()
+    wait(app, lambda: pane.proxy.rowCount() == 21)
+    window.resize(790, 535)
+    table = pane.table
+    table.setFocus()
+    wait(app, lambda: table.hasFocus() and table.isColumnHidden(table.model().columnCount() - 1))
+    table.setCurrentIndex(pane.proxy.index(0, 0))
+
+    QTest.keyClick(table, Qt.Key_End, Qt.ShiftModifier)
+    assert table.currentIndex().row() == 20
+    assert len(table.selectionModel().selectedRows()) == 21
+    wait(app, lambda: table.viewport().rect().contains(
+        table.visualRect(table.currentIndex()).bottomLeft()), timeout=2)
+
+    QTest.keyClick(table, Qt.Key_Home)
+    assert table.currentIndex().row() == 0
+    assert table.selectionModel().selectedRows() == [pane.proxy.index(0, 0)]
+
+
 def test_context_properties_uses_clicked_file_and_fresh_metadata(window, app, monkeypatch):
     from PySide6.QtWidgets import QMenu
     from opencommander import properties_ui
