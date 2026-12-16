@@ -1,0 +1,51 @@
+{
+  "case": "DEVICE-03",
+  "build": "Windows v127 x64",
+  "product_commit": "148c76eb",
+  "exe_sha256": "d563263b680ed7911e1adb57195daa3af1dda325c581ed12c0648ac1c920f576",
+  "source_sha256": "7d2b4eabdcbd2bdb0ee11cd00541a65b05268aaa25eae53bbd9b4dcd9db23b98",
+  "control_sha256": "c625ec26912dc0b014bd933f7b0fc4b82aeb6f2a2e08165e96108bc676b4bdbb",
+  "variant": "NTFS-backed WinFsp test mount",
+  "physical_device_used": false,
+  "job_id": "1038fc3e340b475f8cc22880632de3bf",
+  "target_bytes_before_disconnect": 4091904,
+  "seconds_from_unmount_to_notice": 2.766,
+  "visible_notice": [
+    "Copy · QA interrupted transfer.bin · Paused – saved · reconnect the destination · 99% · 16.0 MiB / 16.0 MiB",
+    "Copy · QA interrupted transfer.bin · Paused – saved · reconnect the destination · 99% · 16.0 MiB / 16.0 MiB",
+    "Copy · QA interrupted transfer.bin · Paused – saved · reconnect the destination · 99% · 16.0 MiB / 16.0 MiB"
+  ],
+  "saved_during_notice": "paused",
+  "status": "passed",
+  "no_visible_final_name": true,
+  "no_success_receipt": true,
+  "unmounted_path_empty": true,
+  "screenshot": {
+    "name": "interrupted-transfer.png",
+    "sha256": "6780b150100f611813bca6f703da5a8bfa60ab8a7af0630ea916f392de592d51",
+    "width": 1270,
+    "height": 880,
+    "local_path": "build/qa-v127-destination-disconnect/ac40393000/interrupted-transfer.png"
+  },
+  "saved_after_close": "paused",
+  "resumed_same_job": true,
+  "destination_sha256": "7d2b4eabdcbd2bdb0ee11cd00541a65b05268aaa25eae53bbd9b4dcd9db23b98",
+  "receipt_id": "38e6c57ece3548d78e6658458d850348",
+  "undo_after_restart": true,
+  "test_volume_detached": true,
+  "app_closed": true,
+  "archive_sha256": "c43ad920c4ffef9a2195f94f0d7c34f6f943b20cac32d91a0e48afb5f8a4a8a4",
+  "portable_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "3cedbd1a9dda59b59e661d21c97284e5958d11d450412a2bd8d290071d8aec07"
+  },
+  "windows_focused_passed": 11,
+  "ubuntu_focused_passed": 3,
+  "remaining": "The physical USB and native NTFS test-volume variants have not been repeated."
+}
