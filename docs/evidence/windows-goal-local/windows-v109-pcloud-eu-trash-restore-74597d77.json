@@ -1,0 +1,53 @@
+{
+  "build": "Windows v109 x64 / 0.3.25rc13",
+  "product_commit": "74597d77",
+  "region": "EU",
+  "cases": [
+    "TRASH-04",
+    "708-TRASH-PCLOUD"
+  ],
+  "status": "passed",
+  "frozen_package_trash": {
+    "build": "Windows v109",
+    "commit": "74597d77",
+    "exe_sha256": "e9d43045d4d70225da540dc595a3df0f9f37bc21e7fb64b871a4f257287ba937",
+    "region": "EU",
+    "fixture": "OpenCommander-QA-pCloud-Restore-2a6950834abc",
+    "file": "qa-2a6950834abc-file.txt",
+    "folder": "qa-2a6950834abc-folder",
+    "hashes": {
+      "qa-2a6950834abc-file.txt": "cedfea33692180b286df247a6dceed0fa4e5bd39c3ca4713e92728a7c01e24a8",
+      "qa-2a6950834abc-folder/child.txt": "9c3b7739227c055051cc0935b9ab9590b16d0280d6fb67635b84b8eff1437995",
+      "control.txt": "c92ef3ab1c3e9c8c5fa51b6793af4e3f5ab2e8050c3a105452ddee5a51bf5227"
+    },
+    "local_control_sha256": "cf09683f9117efc547a489cfd7065f495df5f54a26b9a583604c6460d2099d7e",
+    "provider_trash_receipts": 2,
+    "provider_active_listing_held_only_control": true,
+    "qa_root_left_in_place_for_provider_restore": true,
+    "private_original_qa_profile_unchanged": true,
+    "local_download_target_unchanged": true,
+    "no_app_recovery_directory": true
+  },
+  "independent_restore_verification": {
+    "fixture": "OpenCommander-QA-pCloud-Restore-2a6950834abc",
+    "file_and_folder_present_in_original_qa_location": true,
+    "restored_file_sha256_matches": true,
+    "restored_nested_file_sha256_matches": true,
+    "remote_and_local_control_unchanged": true,
+    "provider_fixture_retained": true,
+    "private_original_qa_profile_unchanged": true
+  },
+  "browser": {
+    "provider": "Authenticated pCloud web app",
+    "legacy_history_route_resolved_to": "#/trash",
+    "exact_test_file_and_folder_observed": true,
+    "restored_individually": true,
+    "original_destination_verified_in_provider_dialog": true,
+    "both_removed_from_trash_list": true
+  },
+  "qa_cleanup": {
+    "temporary_credential_copy_removed": true,
+    "restored_qa_provider_fixture_retained": true
+  },
+  "scope": "Older native GUI run verified the pCloud trash confirmation and history action. This run used the v109 frozen Windows provider modules, real pCloud EU, the provider restore dialog and independent content reads."
+}

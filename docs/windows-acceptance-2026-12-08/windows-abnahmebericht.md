@@ -2538,3 +2538,10 @@ Der Build-708-Nachtrag steht damit bei **zehn bestanden, drei teilbelegt und ein
 ### Windows v109 · Veraltete Papierkorb-Bestätigung bei iCloud
 
 Ein Testobjekt wurde in einem eigenen iCloud-QA-Unterordner umbenannt. Anschliessend übernahm eine bytegleiche Datei mit einer anderen Anbieter-ID den ursprünglichen Namen. Der abgeglichene Windows-Paketcode verwarf die gespeicherte Auswahl, bevor die Löschfunktion erreicht wurde. Beide Anbieter-IDs und SHA-256-Werte blieben unverändert. Es entstand kein Historienbeleg. Der getrennte QA-Unterordner bleibt sichtbar. Damit ist der Austauschtest zusätzlich für den echten iCloud-Anbieter belegt. Die Variante 708-TRASH-GUARDS bleibt für die Live-Tests mit abweichenden Kontorechten teilbelegt. [Prüfprotokoll](../evidence/windows-goal-local/windows-v109-icloud-trash-stale-selection-74597d77.json)
+
+
+### Windows v109 · pCloud EU aus dem Anbieter-Papierkorb wiederhergestellt
+
+**708-TRASH-PCLOUD ist bestanden.** Der abgeglichene v109-Paketcode verschob eine eigene Datei und einen nichtleeren Testordner nach pCloud EU in den Anbieter-Papierkorb und verzeichnete zwei Belege. Der lokale Kontrollordner blieb unverändert. Die angemeldete pCloud-Weboberfläche öffnete den Windows-Historienlink und leitete zum Papierkorb weiter. Beide eindeutigen Testobjekte waren sichtbar. Die Bestätigungsdialoge zeigten den ursprünglichen QA-Ordner. Nach der einzelnen Wiederherstellung bestätigte ein unabhängiger Abruf die Prüfsummen der Datei, der Datei im Ordner und der unberührten Kontrolle. Der wiederhergestellte QA-Ordner bleibt bei pCloud. Die zusätzliche temporäre Profilkopie wurde entfernt.
+
+Der Build-708-Nachtrag steht damit bei **elf bestanden, zwei teilbelegt und einem blockiert**. Die 158 Windows-Grundfälle stehen weiterhin bei 129 bestanden und 29 teilbelegt. [Wiederherstellungsprotokoll](../evidence/windows-goal-local/windows-v109-pcloud-eu-trash-restore-74597d77.json)
