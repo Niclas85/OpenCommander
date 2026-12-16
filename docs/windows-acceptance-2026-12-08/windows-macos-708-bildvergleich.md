@@ -1253,3 +1253,7 @@ Die entpackte Windows-EXE aus `fc21a26a` erstellte 20 Aufnahmen auf einem privat
 | iCloud und Hilfe | [iCloud, Deutsch hell](../../build/qa-v118-search-path/native-comparison-06ca72ac92/captures/windows/icloud-de-light-1.png) · [Hilfe, Englisch dunkel](../../build/qa-v118-search-path/native-comparison-06ca72ac92/captures/windows/help-en-dark-1.5.png) |
 
 Bei langen Suchpfaden war der Windows-Laufwerksanfang in v117 abgeschnitten. v118 verwendet die Kürzung aus der Adressleiste. Laufwerksangabe und Zielordner sind sichtbar, und der vollständige, unveränderte Suchpfad bleibt bearbeitbar. Windows zeigt Laufwerke und den lokalen Suchpfad im eigenen Qt-Dialog, mit zwei breiten Schaltflächen oberhalb der Ergebnisliste. [Vorher](../../build/qa-v117-connection-refresh-order/native-comparison-721c5a2907/captures/windows/search-de-dark-1.5-compact.png) · [Nachher](../../build/qa-v118-search-path/native-comparison-06ca72ac92/captures/windows/search-de-dark-1.5-compact.png)
+
+### Windows v120 · Tastatur im kleinen Fenster
+
+Die neu ausgewählte Datei bleibt nach einer Änderung der Höhe des Dateibereichs vollständig sichtbar. Die unveränderte v120-EXE zeigte das im Fenster mit 790 × 480 Pixeln. Der Test mit 150 Prozent Prozessskalierung bestätigte die Sichtbarkeit mit und ohne umgebrochenen Statustext. [Windows-Aufnahme nach Pfeil nach unten](../../build/qa-v120-keyboard-row-layout/4b5f5057b6/keyboard-revealed-file.png) · [Nachtest mit Prüfsummen](../evidence/windows-goal-local/windows-v120-keyboard-row-layout-cfc89262.json)

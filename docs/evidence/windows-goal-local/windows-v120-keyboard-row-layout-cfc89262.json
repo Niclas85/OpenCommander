@@ -1,0 +1,133 @@
+{
+  "build": "Windows v120 x64 / 0.3.25rc13",
+  "product_commit": "cfc89262",
+  "package": {
+    "zip_sha256": "15f8980d57be64a34f893c86c2e28320d97dda5d03269f110c77c7b2c29e7af4",
+    "zip_bytes": 130192743,
+    "zip_members_verified": 752
+  },
+  "case_ids": [
+    "PROP-05",
+    "PROP-06",
+    "PROP-07"
+  ],
+  "native_application": {
+    "build": "Windows v120",
+    "commit": "cfc89262",
+    "exe_sha256": "aff5b6dd32a8496dc354f29317cbd7b50dbc46988aed1f07d178b384c5772b60",
+    "manifest_sha256": "3fbad25163e8699686e82c438b621b166d4e1be5ccc20afec0ad914ae9542d77",
+    "method": "native Windows GUI on an unswitched private desktop, English, light, 100 percent Qt scale",
+    "input_sha256": {
+      "Control.bin": "53f879960d7142fd7c018c801fed42ddc6621c47f70a7851165de4cac259dc77",
+      "QA Alpha.txt": "8f3c01d139f445eeff5ff0598fb3b1ff5426266fb0171621995fb991309d6791",
+      "QA Zweite.txt": "3323a38fff5196ebb535bcd4d82bd704f96bb3eab54c54a072f7676b2bcbeca3"
+    },
+    "main_rect_pixels": [
+      0,
+      0,
+      790,
+      480
+    ],
+    "filter_hint_before_scroll": [
+      {
+        "Name": "2 of 3 entries · Filter active",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 207.0,
+        "Top": 399.0,
+        "Width": 91.0,
+        "Height": 30.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "initial_top_pixels": [
+      466.0,
+      518.0
+    ],
+    "first_selected": "QA Alpha.txt",
+    "before_hide_second": 396.0,
+    "focus_fixture": "The first file is clicked after partial scroll; the next file remains partially clipped.",
+    "second_before_key": 396.0,
+    "second_after_key": {
+      "Name": "QA Zweite.txt",
+      "Type": "ControlType.DataItem",
+      "Value": "",
+      "Enabled": true,
+      "Left": 207.0,
+      "Top": 352.0,
+      "Width": 160.0,
+      "Height": 52.0,
+      "Text": null,
+      "Selected": true
+    },
+    "filter_hint_after_scroll": [
+      {
+        "Name": "2 of 3 entries · Filter active",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 207.0,
+        "Top": 273.0,
+        "Width": 91.0,
+        "Height": 30.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "screenshot": {
+      "name": "build/qa-v120-keyboard-row-layout/4b5f5057b6/keyboard-revealed-file.png",
+      "sha256": "dbfba43145edf8e06ea590b088d91cd0b46c64f622ffa7bf06302db1a4730f47",
+      "width": 790,
+      "height": 480
+    },
+    "status": "passed",
+    "app_exit_code": 0
+  },
+  "native_exe_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "3fbad25163e8699686e82c438b621b166d4e1be5ccc20afec0ad914ae9542d77"
+  },
+  "baseline": {
+    "build": "Windows v119",
+    "product_commit": "c0ed40a6",
+    "junit": "build/qa-v119-complete-keyboard-row/visual-broad-windows.xml",
+    "sha256": "b4f81a6f6da92b8fc84e582c8e2011d0696151b182e0b470460dc94c6268c562",
+    "failed_case": "test_windows_file_keyboard_navigation_reveals_the_current_row[False]",
+    "observation": "A pending pane resize invalidated the vertical scroll position after selection."
+  },
+  "tests": {
+    "keyboard-windows.xml": {
+      "file": "build/qa-v120-keyboard-row-layout/keyboard-windows.xml",
+      "sha256": "0c0c1c41af1e866256141250d2ddaddde9d987d7bb80c69a6d298517678db23f",
+      "tests": 34,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "scale150-windows.xml": {
+      "file": "build/qa-v120-keyboard-row-layout/scale150-windows.xml",
+      "sha256": "84047b1641c3a858e81b80387d1c9a6833e9dc395c88be5dba1bada7b2f638cb",
+      "tests": 5,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "linux-ui.xml": {
+      "file": "build/qa-v120-keyboard-row-layout/linux-ui.xml",
+      "sha256": "c1c0df41337dc3020cb412675d6135a0de6e556a2eb2bc670e41ea6f5a3c834b",
+      "tests": 13,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    }
+  },
+  "scope": "Native Windows GUI with Qt process scale 100 and 150 percent; Linux source regression in Ubuntu WSL2."
+}
