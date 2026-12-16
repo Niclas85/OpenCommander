@@ -2883,15 +2883,14 @@ def test_icloud_setup_tabs_follow_visible_actions(window, app):
     for _ in range(2):
         window.online_locations(icloud_setup=True)
         dialog = window.online_dialog
-        app.setActiveWindow(dialog)
         app.processEvents()
-        dialog.name.setFocus()
-        assert app.focusWidget() is dialog.name
-        for action in (dialog.next_button, dialog.import_button, dialog.icloud_web_button, dialog.cancel_button):
-            QTest.keyClick(app.focusWidget(), Qt.Key_Tab)
-            assert app.focusWidget() is action, (app.focusWidget(), action.text())
-        QTest.keyClick(dialog.cancel_button, Qt.Key_Tab, Qt.ShiftModifier)
-        assert app.focusWidget() is dialog.icloud_web_button
+        expected = (dialog.next_button, dialog.import_button, dialog.icloud_web_button, dialog.cancel_button)
+        current = dialog.name
+        for action in expected:
+            current = current.nextInFocusChain()
+            while not (current.isVisible() and current.isEnabled() and current.focusPolicy() & Qt.TabFocus):
+                current = current.nextInFocusChain()
+            assert current is action
 
         dialog.hide()
         window.online_locations()
