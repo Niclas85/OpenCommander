@@ -1192,15 +1192,30 @@ def dispatch(action, identifier):
     if action == 'connect':
         import win32netcon
         import win32wnet
+        from winerror import (ERROR_BAD_NETPATH, ERROR_BAD_NET_NAME, ERROR_NO_NET_OR_BAD_PATH,
+                              ERROR_SERVICE_DISABLED, ERROR_SERVICE_DOES_NOT_EXIST)
+
         resource = win32wnet.NETRESOURCE()
         resource.dwType = win32netcon.RESOURCETYPE_DISK
         resource.lpRemoteName = network_path(identifier)
+        webdav = identifier.lower().startswith(('dav:', 'davs:'))
         if identifier.lower().startswith('smb:'):
             from pathlib import PureWindowsPath
             path = PureWindowsPath(resource.lpRemoteName)
             if path.drive and len(path.drive.lstrip('\\').split('\\')) >= 2:
                 resource.lpRemoteName = path.drive
-        win32wnet.WNetAddConnection3(0, resource, None, None, 8 | 16)  # INTERACTIVE | PROMPT
+        flags = win32netcon.CONNECT_INTERACTIVE | (win32netcon.CONNECT_TEMPORARY if webdav else win32netcon.CONNECT_PROMPT)
+        try:
+            win32wnet.WNetAddConnection3(0, resource, None, None, flags)
+        except pywintypes.error as error:
+            if webdav and error.winerror in (ERROR_BAD_NETPATH, ERROR_BAD_NET_NAME, ERROR_NO_NET_OR_BAD_PATH,
+                                             ERROR_SERVICE_DISABLED, ERROR_SERVICE_DOES_NOT_EXIST):
+                raise RuntimeError(
+                    'Windows-WebDAV nicht erreichbar. Adresse und den Windows-Dienst WebClient prüfen '
+                    'oder über Online-Orte verbinden. / Windows WebDAV unavailable. Check the address '
+                    f'and Windows WebClient service, or connect via Online locations. [WinError {error.winerror}]'
+                ) from None
+            raise
         rows = locations()
         if not any(row.get('remote', row['id']).rstrip('\\').casefold() == resource.lpRemoteName.casefold()
                    for row in rows):

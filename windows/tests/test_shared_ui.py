@@ -412,6 +412,36 @@ def test_windows_portable_disconnect_preserves_pane_and_pending_transfers(
         dialog.close()
 
 
+def test_windows_webdav_connection_opens_the_selected_folder(window_without_integration_scan, app, monkeypatch, tmp_path):
+    from opencommander import integrations, windows_native
+
+    window = window_without_integration_scan
+    folder = tmp_path / 'WebDAV test folder'
+    folder.mkdir()
+    uri = 'davs://localhost:8443/test'
+    calls = []
+
+    def invoke(action='list', identifier=''):
+        calls.append((action, identifier))
+        return []
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    monkeypatch.setattr(windows_native, 'network_path', lambda address: str(folder))
+    window.connections()
+    dialog = window.connections_dialog
+    dialog.timer.stop()
+    try:
+        wait(app, lambda: not dialog.pending)
+        dialog.address.setText(uri)
+        dialog.connect_network()
+        wait(app, lambda: not dialog.pending)
+        assert calls == [('list', ''), ('connect', uri)]
+        assert window.active.directory == folder
+        assert not dialog.isVisible()
+    finally:
+        dialog.close()
+
+
 def test_windows_native_title_bars_follow_theme(tmp_path, app):
     import ctypes
     from ctypes import wintypes

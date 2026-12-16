@@ -34,7 +34,7 @@ class ConnectionsDialog(QDialog):
         layout.addLayout(row)
         self.address = QLineEdit()
         self.address.setPlaceholderText(
-            '192.0.2.10  /  nas/Share  /  smb://nas/Share' if os.name == 'nt' else
+            '192.0.2.10  /  nas/Share  /  smb://nas/Share  /  davs://server/pfad' if os.name == 'nt' else
             'smb://server/freigabe   •   sftp://server   •   davs://server/pfad')
         layout.addWidget(self.address)
         connect = QPushButton(self.t('Netzlaufwerk verbinden', 'Connect network location'))
@@ -203,19 +203,25 @@ class ConnectionsDialog(QDialog):
         except ValueError as error:
             self.status.setText(str(error))
             return
-        if os.name == 'nt' and urlsplit(uri).scheme == 'smb':
+        scheme = urlsplit(uri).scheme
+        if os.name == 'nt' and scheme in ('smb', 'dav', 'davs'):
             from .windows_native import network_path
-            path = PureWindowsPath(network_path(uri))
-            if not path.drive or len(path.drive.lstrip('\\').split('\\')) < 2:
-                self.work(lambda: os.startfile(network_path(uri), 'explore'))
+            try:
+                path = PureWindowsPath(network_path(uri))
+            except ValueError as error:
+                self.status.setText(str(error))
                 return
-            share = PureWindowsPath(path.anchor)
-            existing = next((row for row in self.main.integration_locations if row['kind'] == 'Network'
-                             and PureWindowsPath(row.get('remote', row['path'])) == share), None)
-            if existing:
-                root = PureWindowsPath(existing['path'])
-                self.main.connection_opened(Path(root.joinpath(*path.parts[1:])))
-                return
+            if scheme == 'smb':
+                if not path.drive or len(path.drive.lstrip('\\').split('\\')) < 2:
+                    self.work(lambda: os.startfile(str(path), 'explore'))
+                    return
+                share = PureWindowsPath(path.anchor)
+                existing = next((row for row in self.main.integration_locations if row['kind'] == 'Network'
+                                 and PureWindowsPath(row.get('remote', row['path'])) == share), None)
+                if existing:
+                    root = PureWindowsPath(existing['path'])
+                    self.main.connection_opened(Path(root.joinpath(*path.parts[1:])))
+                    return
 
             def connected(locations):
                 self.populate(locations)

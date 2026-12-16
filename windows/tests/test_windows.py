@@ -2409,6 +2409,22 @@ def test_network_addresses_use_native_unc():
     assert windows_native.network_path('davs://example.org:8443/data') == r'\\example.org@SSL@8443\DavWWWRoot\data'
 
 
+def test_windows_native_webdav_path_failure_explains_webclient_and_online_locations(monkeypatch):
+    import pywintypes
+    import win32wnet
+    from winerror import ERROR_BAD_NETPATH
+    from opencommander import windows_native
+
+    def connect(*args):
+        raise pywintypes.error(ERROR_BAD_NETPATH, 'WNetAddConnection3', 'Network path unavailable')
+
+    monkeypatch.setattr(win32wnet, 'WNetAddConnection3', connect)
+    with pytest.raises(RuntimeError, match=r'WebClient.*Online locations.*53'):
+        windows_native.dispatch('connect', 'davs://localhost:8443/test')
+    with pytest.raises(pywintypes.error, match='Network path unavailable'):
+        windows_native.dispatch('connect', 'smb://localhost/test')
+
+
 def test_encrypted_openssh_key_remains_off_disk(tmp_path):
     from cryptography.hazmat.primitives.asymmetric import ed25519
     from cryptography.hazmat.primitives import serialization
