@@ -7318,10 +7318,14 @@ def test_windows_online_tab_shows_saved_connection_name(window, monkeypatch):
     pane.navigate(child, online_restore=(profile, 'QA Projects'))
     assert pane.tab_bar.tabText(0) == 'QA Projects'
     pane.navigate(root, online_restore=(profile, ''))
+    tree = pane.remote_tree
+    child_item = tree.ensure_path(child)
     renamed = dict(profile, name='iCloud & Projects')
     window.save_online_profiles([renamed])
     assert 'iCloud & Projects' in pane.title.text()
     assert pane.tab_bar.tabText(0) == 'iCloud && Projects'
+    assert pane.remote_tree is tree and tree.folders[child] is child_item
+    assert tree.folders[root].text() == 'iCloud & Projects'
     window.settings.sync()
     monkeypatch.setattr(MainWindow, 'retry_online_restore', lambda *_: None)
     restored = MainWindow(window.state_dir)

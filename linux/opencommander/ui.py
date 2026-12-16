@@ -604,6 +604,11 @@ class RemoteFolderModel(QStandardItemModel):
             icon = pane.style().standardIcon(QStyle.SP_DriveNetIcon)
         self.appendRow(self.folder(root, label, icon))
 
+    def update_display_name(self, profile):
+        if self.profile and self.profile != profile and dict(self.profile, name=profile['name']) == profile:
+            self.profile = dict(profile)
+            self.folders[self.root].setText(profile['name'])
+
     def folder(self, path, label, icon=None):
         item = QStandardItem(icon if icon and not icon.isNull() else self.folder_icon, label)
         item.setEditable(False)
@@ -2069,6 +2074,8 @@ class MainWindow(QMainWindow):
             p.title.setStyleSheet(f'color: {accent}; font-weight: 700; letter-spacing: 1px;')
             if p.remote and hasattr(p, 'tab_sessions'):
                 p.update_active_tab_title(location)
+                if location and p.remote_tree is not None:
+                    p.remote_tree.update_display_name(location[0])
         self.update_context_actions()
 
     def update_context_actions(self):
