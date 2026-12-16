@@ -1,0 +1,67 @@
+{
+  "build": "Windows v139 x64",
+  "product_commit": "71c8e46f",
+  "zip_sha256": "ea4df32c49107a08f3f0f837d8dfdc1bef25e97684e1c3a6b9bfb7067e935311",
+  "status": "failed",
+  "source_partitions": [
+    {
+      "file": "build/qa-v139-parent-viewport/full-regression-20261217-002455/partition-0.xml",
+      "sha256": "c50f445ef67080e044fd4d6471bbe5a4aeb82b939b147b64b10c35fa24f10c9c",
+      "counts": {
+        "tests": 820,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 7
+      },
+      "failures": []
+    },
+    {
+      "file": "build/qa-v139-parent-viewport/full-regression-20261217-002455/partition-1.xml",
+      "sha256": "d876c7524a8ffb6e47577860fb0ff496e607a8e80f76ce8dc06dfb1ff9b52c94",
+      "counts": {
+        "tests": 639,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 19
+      },
+      "failures": [
+        {
+          "case": "windows.tests.test_shared_ui::test_windows_parent_navigation_reveals_the_previous_folder[False]",
+          "message": "AssertionError: Timed out waiting for desktop event"
+        }
+      ]
+    }
+  ],
+  "frozen_native_module_subset": {
+    "file": "build/qa-v139-parent-viewport/windows-whole-suite-native-followup.xml",
+    "sha256": "8b871c97eba70a1cb8c4557eae121c1bfddc67d5577c99eeaf8df2e9e44fae32",
+    "counts": {
+      "tests": 66,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "failures": [
+      {
+        "case": "windows.tests.test_shared_ui::test_windows_parent_navigation_reveals_the_previous_folder[False]",
+        "message": "AssertionError: Timed out waiting for desktop event"
+      }
+    ]
+  },
+  "previous_rclone_compatibility": {
+    "file": "build/qa-v139-parent-viewport/full-regression-20261217-002455/previous-runtime.xml",
+    "sha256": "db5c4f6b33f827dd405bfefee9082e0526fb9eade22bbdb38ee90ed4aecdc669",
+    "counts": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "failures": []
+  },
+  "isolated_navigation_retest": {
+    "fresh_processes": 10,
+    "checks_passed": 20
+  },
+  "scope": "Automated checks. The file-selection timeout appears in both the full source collection and the native frozen-module subset. The isolated reruns do not clear the two sequence failures. The separate real app navigation report remains evidence of the direct scenario only."
+}

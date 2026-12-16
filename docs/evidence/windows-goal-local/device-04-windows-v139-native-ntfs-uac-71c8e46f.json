@@ -1,0 +1,15 @@
+{
+  "case": "DEVICE-04",
+  "build": "Windows v139 x64",
+  "product_commit": "71c8e46f",
+  "status": "partial",
+  "requested_access": "native Windows read-only NTFS VHD",
+  "fixture_bytes": 68157952,
+  "fixture_sha256": "b21ff728094d80f8d945a8b253203bc5a29b3a4803fc95de44f2d2a2e37a6aec",
+  "windows_shell_execute_error": "Der Vorgang wurde durch den Benutzer abgebrochen.",
+  "elevated_process_started": false,
+  "attempt_ready_marker": false,
+  "attach_attempt_by_elevated_helper": false,
+  "app_read_only_variant_started": false,
+  "physical_media_used": false
+}
