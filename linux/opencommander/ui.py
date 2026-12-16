@@ -28,6 +28,7 @@ from .filesystem import listing, archive_listing, mounted_locations, cloud_locat
 from .archive_tree import ArchiveTree
 from .cloud_tree import CloudFolderModel
 from .archives import ARCHIVE_CHANGED, archive_snapshot, file_member, is_archive
+from .linux_entry_sort import name_sort_keys
 from .operations import (FileEngine, SafetyError, Cancelled, ConflictChanged, UndoConflict, PreviewSelectionChanged,
                          exists, checked_members, history_error_key)
 from .i18n import interface_language, language_preference, text
@@ -76,6 +77,7 @@ class EntryModel(QAbstractTableModel):
         super().__init__(pane)
         self.pane = pane
         self.entries = []
+        self.name_keys = ()
         self.formatted = {}
         style = QApplication.style()
         self.folder_icon = QIcon(style.standardIcon(QStyle.SP_DirIcon).pixmap(24, 24))
@@ -182,17 +184,23 @@ class EntryModel(QAbstractTableModel):
         return self.formatted[key]
 
     def replace(self, entries):
+        keys = name_sort_keys(entries)
         self.beginResetModel()
         self.entries = entries
+        self.name_keys = keys
         self.formatted.clear()
         self.endResetModel()
 
 
 class EntryProxy(QSortFilterProxyModel):
     def lessThan(self, left, right):
-        a, b = self.sourceModel().entries[left.row()], self.sourceModel().entries[right.row()]
+        model = self.sourceModel()
+        a, b = model.entries[left.row()], model.entries[right.row()]
         if a.directory != b.directory:
             return a.directory if self.sortOrder() == Qt.AscendingOrder else b.directory
+        if (left.column() == right.column() == 0 and self.sortRole() == Qt.UserRole
+                and self.sortCaseSensitivity() == Qt.CaseSensitive and not self.isSortLocaleAware()):
+            return model.name_keys[left.row()] < model.name_keys[right.row()]
         return super().lessThan(left, right)
 
 
