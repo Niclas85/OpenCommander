@@ -1,0 +1,114 @@
+{
+  "build": "Windows v103 x64 / 0.3.25rc13",
+  "product_commit": "8f5f9e4b",
+  "first_regression_evidence": "windows-v103-full-regression-and-timing-8f5f9e4b.json",
+  "isolated_windows_source_run": {
+    "setup": {
+      "pid": 4628,
+      "started": "2026-12-16T04:21:55.9836487+01:00",
+      "product_commit": "8f5f9e4b",
+      "source_sha256": "bfe5777bc0fab43a434b33fa83dce9e1b091c81a2541055c59475ad8c025a371",
+      "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+      "ffmpeg_sha256": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3",
+      "previous_rclone_sha256": "3ac0dba3a883555f0c0daabc8a87c8f78e531f339780335e07beadf77734b5bc",
+      "command": "-u -m pytest -q -ra -p no:cacheprovider -p v101_live_reports -p qa_close_diagnostics windows/tests --junitxml=../windows-full.xml"
+    },
+    "junit": "build/qa-v103-cloud-trash-note/windows-full-isolated-20261216-042152/windows-full.xml",
+    "sha256": "c3264596bc307558d4fdca48580b683ef3eb34ac2426f2ac0182bdd05e279976",
+    "declared": {
+      "tests": 1381,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 24
+    },
+    "duration_seconds": 1000.129
+  },
+  "unique_tests": 1381,
+  "counts_with_native_followup": {
+    "passed": 1374,
+    "skipped": 7
+  },
+  "native_followup": {
+    "path": "build/qa-v103-cloud-trash-note/windows-frozen-native-frames.xml",
+    "sha256": "878124bd8dda3e61b830febe07a59908c43b1cb06802ebc52dd3250430164fa5",
+    "elapsed_seconds": 59.516,
+    "declared": {
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "unique": {
+      "passed": 17,
+      "error": 0,
+      "failure": 0,
+      "skipped": 0
+    }
+  },
+  "native_skip_cases_covered": [
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[2-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[2-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_native_title_bars_follow_theme",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-2]"
+  ],
+  "comparisons": {
+    "windows.tests.test_shared_ui::test_interrupted_onedrive_job_waits_for_resume_and_shows_confirmed_files[1-0]": {
+      "first": {
+        "status": "error",
+        "message": "failed on teardown with \"AssertionError: Timed out waiting for desktop event\""
+      },
+      "isolated": {
+        "status": "passed",
+        "message": ""
+      }
+    },
+    "windows.tests.test_shared_ui::test_parallel_transfers_have_independent_controls_and_responsive_gui": {
+      "first": {
+        "status": "failure",
+        "message": "AssertionError: GUI heartbeat gap 0.625s; overlapping steps: [('wait for GUI heartbeats', 1.452999999979511)]\nassert 0.625 < 0.5"
+      },
+      "isolated": {
+        "status": "passed",
+        "message": ""
+      }
+    },
+    "windows.tests.test_shared_ui::test_saved_winerror_19_is_visible_on_compact_card[de-Laufwerk schreibgesch\\xfctzt]": {
+      "first": {
+        "status": "error",
+        "message": "failed on teardown with \"AssertionError: Timed out waiting for desktop event\""
+      },
+      "isolated": {
+        "status": "passed",
+        "message": ""
+      }
+    }
+  },
+  "remaining_skips": {
+    "windows.tests.test_shared_online::test_gvfs_provider_detection_limits_rename_to_same_share": "Linux GVFS mountinfo fixture",
+    "windows.tests.test_shared_operations::test_symlinks_are_preserved_not_traversed": "Windows Developer Mode or symlink privilege required",
+    "windows.tests.test_shared_operations::test_dangling_symlink_is_a_conflict": "Windows Developer Mode or symlink privilege required",
+    "windows.tests.test_shared_operations::test_transfer_reports_nested_file_and_byte_totals": "Windows Developer Mode or symlink privilege required",
+    "windows.tests.test_shared_resume::test_completed_files_in_folder_are_verified_not_recopied": "Windows Developer Mode or symlink privilege required",
+    "windows.tests.test_shared_resume::test_legacy_unknown_original_or_symlink_requires_inspection[symlink]": "Windows Developer Mode or symlink privilege required",
+    "windows.tests.test_shared_server_connections::test_keyring_payload_not_in_command": "Linux Secret Service subprocess; Windows uses Credential Manager"
+  },
+  "package": {
+    "zip_sha256": "c11e4ba4ce9cd15d85901dc4f2c0dad655fa9e488cbd463658598b6ba47990a6",
+    "zip_bytes": 130177704,
+    "zip_members_verified": 752
+  },
+  "scope": "Second full run from the same archived source and runtime binaries, without parallel application acceptance tests. The close diagnostics hook runs only after a failed teardown."
+}

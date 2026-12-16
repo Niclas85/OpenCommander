@@ -27,6 +27,10 @@ Die entpackte Windows-v103-EXE hat den Anbieter-Papierkorb mit einem lokalen One
 
 Der Gesamtlauf prüfte 1’381 Windows-Fälle. Nach Zuordnung der 17 nativen Fensternachtests sind 1’371 Fälle ohne Abweichung belegt und sieben übersprungen. Ein Test mass eine GUI-Ereignislücke von 625 ms bei einer Grenze von 500 ms. Zwei weitere Fälle erfüllten ihre fachlichen Prüfschritte, doch beim Aufräumen schloss das Fenster nicht innerhalb von 20 Sekunden. Alle drei Auffälligkeiten blieben in den gezielten Wiederholungen mit unveränderten Grenzwerten aus. In einem weiteren Lauf mit 73 ausgewählten Fällen in ursprünglicher relativer Testreihenfolge bestanden 72, darunter alle drei auffälligen Fälle. Ein Fall wurde übersprungen. Die Messung aus dem Gesamtlauf bleibt als Abweichung dokumentiert. [JUnit-Auswertung, Wiederholungen und Prüfsummen](../evidence/windows-goal-local/windows-v103-full-regression-and-timing-8f5f9e4b.json)
 
+### Vollständiger Windows-v103-Kontrolllauf
+
+Der vollständige Kontrolllauf aus demselben Git-Archiv `8f5f9e4b` lief ohne parallele App-Nachtests. Von 1’381 Fällen bestanden 1’357, 24 wurden übersprungen, kein Fall schlug fehl. Die 17 nativen Fensternachtests aus derselben entpackten Version decken 17 dieser übersprungenen Fälle ab. Insgesamt sind **1’374 verschiedene Fälle bestanden und 7 übersprungen**. Die sieben Varianten betreffen fünf Windows-Symlinkrechte und zwei Linux-spezifische Abläufe. Alle drei Auffälligkeiten aus dem ersten Gesamtlauf blieben im Kontrolllauf aus. Ihre Ursache bleibt ungeklärt. [Prüfprotokoll, Vergleich und SHA-256](../evidence/windows-goal-local/windows-v103-isolated-control-regression-8f5f9e4b.json)
+
 ## Verfügbare Testumgebung · Windows v103
 
 C: hat wieder über 57 GiB frei. Die WD Elements (D:) meldet gesundes NTFS und genügend Speicherplatz für ein kleines Testabbild. Das vorhandene NTFS-Testabbild stimmt per SHA-256 mit der früheren Prüfung überein und ist ausgehängt. Der damalige native Nur-Lese-Mount scheiterte mit 0x80070522. Die aktuelle Test-Sitzung hat weiterhin kein erhöhtes Token. SanDisk (E:) meldet für exFAT weiterhin «Full Repair Needed».
