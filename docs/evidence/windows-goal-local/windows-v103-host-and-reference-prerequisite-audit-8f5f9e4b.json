@@ -1,0 +1,58 @@
+{
+  "scope": "Host and Git reference prerequisite audit only",
+  "audited_at": "2026-12-16T04:08:08.5322633+01:00",
+  "product_commit": "8f5f9e4b",
+  "mac_refs": [
+    "28cd1e4036b8a371f5f4e3fbd0eb38a7f631d4fd\trefs/heads/codex/mac-linux-parity",
+    "780b6e61579ac58a3834f11709d323872c071303\trefs/heads/codex/windows-macos-ui-reference"
+  ],
+  "volumes": [
+    {
+      "health": "Healthy",
+      "filesystem": "NTFS",
+      "free_bytes": 1274057310208,
+      "operational": "OK",
+      "letter": "D"
+    },
+    {
+      "health": "Healthy",
+      "filesystem": "NTFS",
+      "free_bytes": 61584703488,
+      "operational": "OK",
+      "letter": "C"
+    },
+    {
+      "health": "Warning",
+      "filesystem": "exFAT",
+      "free_bytes": 309016395776,
+      "operational": "Full Repair Needed",
+      "letter": "E"
+    }
+  ],
+  "ntfs_fixture": {
+    "sha256": "b21ff728094d80f8d945a8b253203bc5a29b3a4803fc95de44f2d2a2e37a6aec",
+    "bytes": 68157952,
+    "file": "OpenCommander-NTFS-readonly-QA.vhd",
+    "attached": false,
+    "prior_mount_error": "0x80070522",
+    "prior_evidence": "windows-exfat-wsl-backed-verification-3dd30fe.json"
+  },
+  "elevated_token": false,
+  "vm_tools": [],
+  "vm_services": [
+    {
+      "name": "vmcompute",
+      "status": "Running"
+    },
+    {
+      "name": "WebClient",
+      "status": "Stopped"
+    }
+  ],
+  "hyperv_guests": [],
+  "hyperv_provider_error": "HRESULT 0x8004100e,Microsoft.Management.Infrastructure.CimCmdlets.GetCimInstanceCommand",
+  "wsl_distros": [
+    "Ubuntu",
+    "OpenCommander-Ubuntu-24.04"
+  ]
+}
