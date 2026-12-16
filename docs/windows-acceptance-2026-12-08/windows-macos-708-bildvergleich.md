@@ -1219,3 +1219,7 @@ Die Aufnahmen bleiben lokal, weil Baum und Ortsleiste reale Windows-Laufwerke un
 ### Windows v112 · Lange Pfade im Dateibereich
 
 Die lange Adresszeile verlor im kleinen Windows-v111-Fenster ihren sichtbaren Anfang. Windows v112 kürzt den Text ohne Fokus in der Mitte, sodass Laufwerk und Zielordner sichtbar bleiben. Beim Fokussieren steht der vollständige Pfad zur Bearbeitung bereit. Die native Prüfung bestätigte Auswahl und Navigation mit Enter. Fünf Aufnahmen zeigen die Korrektur bei 100, 150 und 200 Prozent prozessbezogener Qt-Skalierung. [Vorher bei 150 Prozent](../../build/qa-v111-folder-default-restoration/native-comparison-b4d74b1836/captures/windows/main-de-light-1.5-compact.png) · [Nachher bei 150 Prozent](../../build/qa-v112-path-display/native-comparison-798d80c218/captures/windows/main-de-light-1.5-compact.png) · [Paket- und Testbeleg](../evidence/windows-goal-local/windows-v112-long-pane-path-visual-and-navigation-b3180637.json)
+
+### Windows v113 · Zielordner bei geringer Feldbreite
+
+Die Adresszeile verwendet die verfügbare Breite zuerst für Laufwerksanfang und Zielordner. Bei zu langem Zielnamen bleibt die mittige Kürzung als Rückfall erhalten. [Kompakte Ansicht bei 150 Prozent](../../build/qa-v113-path-destination/native-comparison-c06e69a7b4/captures/windows/main-de-light-1.5-compact.png) · [Paket- und Nachtestprotokoll](../evidence/windows-goal-local/windows-v113-narrow-pane-destination-c7683ec5.json)

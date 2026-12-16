@@ -1,0 +1,133 @@
+{
+  "build": "Windows v112 x64 / 0.3.25rc13",
+  "product_commit": "b3180637",
+  "package": {
+    "zip_sha256": "6bff99da440b42b78b8cd04c5333b96f5573690162e8baf7765364f2c7cc167f",
+    "zip_bytes": 130188883,
+    "zip_members_verified": 752
+  },
+  "setup": {
+    "product_commit": "b3180637",
+    "source_sha256": "9aad3e93bcf5ca62635eab85ec32b0e44117efd02a644200dd7ca479040e3109",
+    "collection_sha256": "9beb5c6acec9f856ada2d7ff9b5712e19f2c3dd937f28706ae71945bea183406",
+    "total": 1402,
+    "boundaries": [
+      0,
+      806,
+      1402
+    ],
+    "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+    "ffmpeg_sha256": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3",
+    "previous_rclone_sha256": "3ac0dba3a883555f0c0daabc8a87c8f78e531f339780335e07beadf77734b5bc"
+  },
+  "source_partitions": [
+    {
+      "path": "build/qa-v112-path-display/full-regression-20261216-090904/partition-0.xml",
+      "sha256": "a7a36585eaa428562dadb4f933f2286582546045bf75ecdd4c4441c610ea0d58",
+      "seconds": 341.244,
+      "counters": {
+        "tests": 806,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 7
+      },
+      "start_in_collection": 0,
+      "end_in_collection_exclusive": 806
+    },
+    {
+      "path": "build/qa-v112-path-display/full-regression-20261216-090904/partition-1.xml",
+      "sha256": "56a099f34c03da63fe43516ada2d20b225a6ac471607aa0066790ee86c699c7e",
+      "seconds": 615.1,
+      "counters": {
+        "tests": 596,
+        "errors": 0,
+        "failures": 1,
+        "skipped": 17
+      },
+      "start_in_collection": 806,
+      "end_in_collection_exclusive": 1402
+    }
+  ],
+  "source_counts": {
+    "passed": 1377,
+    "skipped": 24,
+    "failure": 1
+  },
+  "native_package_run": {
+    "path": "build/qa-v112-path-display/windows-whole-suite-native-followup.xml",
+    "sha256": "1466b33b193cde05cd70bb0f5b0e56a4b7e680dd30fe0845324f60d660cfd459",
+    "seconds": 117.177,
+    "counters": {
+      "tests": 36,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    }
+  },
+  "native_counts": {
+    "passed": 36
+  },
+  "native_covered_source_skips": [
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[2-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[2-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_native_title_bars_follow_theme",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-2]"
+  ],
+  "combined_counts": {
+    "passed": 1394,
+    "skipped": 7,
+    "failure": 1
+  },
+  "remaining_non_pass_cases": {
+    "windows.tests.test_shared_online::test_gvfs_provider_detection_limits_rename_to_same_share": {
+      "status": "skipped",
+      "message": "Linux GVFS mountinfo fixture"
+    },
+    "windows.tests.test_shared_operations::test_symlinks_are_preserved_not_traversed": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_operations::test_dangling_symlink_is_a_conflict": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_operations::test_transfer_reports_nested_file_and_byte_totals": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_resume::test_completed_files_in_folder_are_verified_not_recopied": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_resume::test_legacy_unknown_original_or_symlink_requires_inspection[symlink]": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_server_connections::test_keyring_payload_not_in_command": {
+      "status": "skipped",
+      "message": "Linux Secret Service subprocess; Windows uses Credential Manager"
+    },
+    "windows.tests.test_shared_ui::test_windows_path_field_shortens_display_without_changing_navigation": {
+      "status": "failure",
+      "message": "AssertionError: assert ('…' in 'C:\\\\Use…ordner' and False)\n +  where False = <built-in method endswith of str object at 0x0000015C39A5CE10>('Zielordner')\n +    where <built-in method endswith of str object at 0x0000015C39A5CE10> = 'C:\\\\Use…ordner'.endswith\n +    and   'Zielordner' = WindowsPath('C:/Users/nikki/IdeaProjects/OpenCommander-windows-acceptance-20261114/build/qa-v112-path-display/full-reg...TEMP/pytest-of-nikki/pytest-0/test_windows_path_field_shorte0/left/Long path component for the address bar/Zielordner').name"
+    }
+  },
+  "native_non_pass_cases": {},
+  "audio_case": {
+    "status": "passed"
+  },
+  "scope": "Two verified sequential source partitions and one native subset using modules loaded from the unpacked v112 executable. This is an automated regression run."
+}

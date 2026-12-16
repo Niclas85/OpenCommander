@@ -467,3 +467,7 @@ Betroffene Fälle **AUTH-05 und PROP-05**. In v107 lag der Freiraum zwischen Anl
 ### WIN-20261216-12 · Gesperrte Profildatei verwirft eine bereits bestätigte Anmeldung
 
 Betroffene Fälle **AUTH-05 und AUTH-06**. Eine native Dateisperre verhinderte den Austausch der privaten Windows-Konfiguration. v108 verwarf den bestätigten Entwurf. v109 aus 74597d77 lässt denselben Entwurf nach Aufheben der Sperre erneut speichern. Die kontrollierte Anmeldeprüfung wurde dabei nicht wiederholt. Abbrechen entfernte den Entwurf bei unveränderter Kontrollverbindung. [Nativer Vorher-Nachher-Test](../evidence/windows-goal-local/windows-v109-verified-sign-in-save-retry-74597d77.json)
+
+### WIN-20261216-13 · Zielordner in schmaler Windows-Adresszeile gekürzt
+
+Betroffene Fälle **NAV-01, PROP-06 und PROP-07**. Im vollständigen v112-Regressionslauf zeigte das Feld nur den abgeschnittenen Zielordner. v113 kürzt zuerst die übergeordneten Ordner. Das vollständige Feld, die Auswahl beim Fokussieren und der Ordnerwechsel per Enter wurden mit den Modulen aus der EXE nachgeprüft. [v112-Gesamtlauf](../evidence/windows-goal-local/windows-v112-full-regression-b3180637.json) · [Paket- und Nachtestprotokoll](../evidence/windows-goal-local/windows-v113-narrow-pane-destination-c7683ec5.json)

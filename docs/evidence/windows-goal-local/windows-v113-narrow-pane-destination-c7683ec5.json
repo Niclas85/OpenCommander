@@ -1,0 +1,135 @@
+{
+  "cases": [
+    "NAV-01",
+    "PROP-06",
+    "PROP-07"
+  ],
+  "issue": "WIN-20261216-13",
+  "product_commit": "c7683ec5",
+  "build": "Windows v113 x64 / 0.3.25rc13",
+  "package": {
+    "zip_sha256": "996ad476328bb743ac7ed9ef526cb106b395d151d6e04ac9a5865c7c0537e367",
+    "zip_bytes": 130190094,
+    "zip_members_verified": 752
+  },
+  "integrity": {
+    "entries": 752,
+    "manifest_sha256": "8727815925b050de6114b29e017ffc3c1503f0b9ef4a9f2ffe7da80746e05fb1",
+    "app_exe_sha256": "0947ec16145c0dbfed936987abb6cec025546b02aa6a042fe9c6bcac54e639d5",
+    "previous_manifest_sha256": "1fa857e5589bec53790bda6a7904892e49361bf4995cd88801eba6f23fd0b9f1",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.controls"
+    ]
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "fresh_extracted_files_verified": 752,
+    "manifest_sha256": "8727815925b050de6114b29e017ffc3c1503f0b9ef4a9f2ffe7da80746e05fb1"
+  },
+  "targeted_tests": {
+    "windows-source.xml": {
+      "passed": 11,
+      "path": "build/qa-v113-path-destination/windows-source.xml",
+      "sha256": "f31bbc9570ad97ba761df2147994164ee02d751cbb2e827ee94a033a82d7a3f7"
+    },
+    "windows-frozen.xml": {
+      "passed": 11,
+      "path": "build/qa-v113-path-destination/windows-frozen.xml",
+      "sha256": "9ce2be0fd39f1ba262e102559f732a9e54ac6c1884cf70a8df67eef4050d28b0"
+    },
+    "windows-source-offscreen-200.xml": {
+      "passed": 1,
+      "path": "build/qa-v113-path-destination/windows-source-offscreen-200.xml",
+      "sha256": "c53539f352615eccca4eecff1230817bc548c6057bd10b907c86e9fcc35fe181"
+    }
+  },
+  "full_v112_regression": "windows-v112-full-regression-b3180637.json",
+  "snapshots": {
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v113",
+    "exe_sha256": "0947ec16145c0dbfed936987abb6cec025546b02aa6a042fe9c6bcac54e639d5",
+    "zip_sha256": "996ad476328bb743ac7ed9ef526cb106b395d151d6e04ac9a5865c7c0537e367",
+    "product_commit": "c7683ec5",
+    "mac_reference_commit": "780b6e6",
+    "mac_behavior_commit": null,
+    "scope": "Unmodified unpacked Windows EXE and its screenshot CLI with Windows fonts, a private profile per capture and process-specific Qt scale. Native Windows Qt on an unswitched private desktop. No foreground input or system DPI change.",
+    "mac_reference": {
+      "01-hauptfenster-hell-build542.png": "8a389aa71d06bdf3fd17fccff752f1a4d29a9352c72d47c35bdeff28ac8f9636",
+      "02-suche-im-hellen-fenster.png": "e21f3083709f577721b2df2b03f37415372e6d2a2ce619d1df07858da51b3e12",
+      "03-suche-im-dunklen-fenster.png": "5b8be87ed2e237c26f1067568dd2b7402aa3f5c426098e8ca90e9519a37c0f02",
+      "04-suche-dunkel-detail.png": "9168310aa04b0e74a39599ee5e1692fae2eb02c50f5d74cc7cff674922006032",
+      "05-icloud-verbindungsdialog-build656.png": "39480ad696cf89a083aa39caa8343d2c6cb61707ae4e386f8e4f91d2b2cb201b"
+    },
+    "windows_captures": {
+      "main-en-light-1": {
+        "width": 1440,
+        "height": 880,
+        "file": "main-en-light-1.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "1b8e937026549502d95c64553ef1d20df58c5ab42b6b9c4c38bdda7af81f3ed2",
+        "elapsed_seconds": 3.735
+      },
+      "main-de-light-1.5-compact": {
+        "width": 1185,
+        "height": 780,
+        "file": "main-de-light-1.5-compact.png",
+        "language": "de",
+        "theme": "light",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "167d729a19a07ad31c50d2adb3abbbe74345966b6f64c7a46a4f62544703b7d5",
+        "elapsed_seconds": 6.281
+      },
+      "main-de-dark-1.5": {
+        "width": 2160,
+        "height": 1320,
+        "file": "main-de-dark-1.5.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "b3c7ff7978a18784a0f58ca6a03bdb1cdfd2f584dc8517e08a0bb592200c89ee",
+        "elapsed_seconds": 4.0
+      },
+      "main-en-dark-1-compact": {
+        "width": 790,
+        "height": 520,
+        "file": "main-en-dark-1-compact.png",
+        "language": "en",
+        "theme": "dark",
+        "process_qt_scale": "1",
+        "compact_window_requested": true,
+        "sha256": "eb0e7e432451225541d1f7fc5b7e4053a772c5844208f5a13e48c59f199682ff",
+        "elapsed_seconds": 3.687
+      },
+      "main-en-dark-2-compact": {
+        "width": 1580,
+        "height": 1040,
+        "file": "main-en-dark-2-compact.png",
+        "language": "en",
+        "theme": "dark",
+        "process_qt_scale": "2",
+        "compact_window_requested": true,
+        "sha256": "f29907c8afc34dc9a12ef5bf5db8cac0c52ef21e3a8f3981439af85ce139a842",
+        "elapsed_seconds": 3.875
+      }
+    },
+    "fixture_sha256": {
+      "comparison/Left/Alpha.txt": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+      "comparison/Left/Second.txt": "7ad36216eb9d9a04b7841cfc5b6d7ea7031fa4583c17a20d10deac593a2323c6",
+      "comparison/Right/Reference.txt": "53bf884b6d496192d30392ad9ed610d80580b686103f81ba6c3768041f16f572"
+    },
+    "all_capture_processes_closed": true
+  },
+  "local_capture_directory": "build/qa-v113-path-destination/native-comparison-c06e69a7b4/captures",
+  "result": "The Windows editor reserves space for the destination name before shortening parent components; editing and Enter retain the complete path.",
+  "limits": "v113 verified with targeted tests and fresh package integrity checks. The complete source regression ran on v112."
+}
