@@ -9,6 +9,8 @@
 
 **Prüfkandidat Windows v129, Produktcommit ed35b8f6.** Die entpackte EXE bestand die kompakte Tastaturnavigation und den Paketstart. Die reguläre Installation steht weiterhin auf v128. [v129-Prüfbeleg](../evidence/windows-goal-local/windows-v129-compact-keyboard-home-end-ed35b8f6.json) · [v129-Paket](../../build/qa-v129-compact-keyboard/package-reviewed/artifacts/OpenCommander-windows-x64.zip)
 
+Der vollständige v129-Regressionslauf ergab 1’437 bestandene und sieben übersprungene Fälle. Dazu gehören 53 native Paketprüfungen und ein Kompatibilitätslauf mit der vorherigen rclone-Version. Fünf Fälle benötigen Windows-Symlinkrechte, zwei verwenden Linux-Dienste. [JUnit-Auswertung und SHA-256](../evidence/windows-goal-local/windows-v129-full-regression-ed35b8f6.json)
+
 ## Praktischer Abnahmestand
 
 Von **158 Windows-Fällen** sind **135 bestanden und 23 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **226 bestanden oder gleichwertig nachgeprüft, 53 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
