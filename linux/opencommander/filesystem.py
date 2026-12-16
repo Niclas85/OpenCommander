@@ -84,11 +84,15 @@ def listing(directory: Path, hidden=False, cancel=None, *, folder_proof=None):
         return sorted(entries, key=lambda e: (not e.directory, e.name.casefold()))
     entries = []
     with checked_scan_path(directory, folder_proof) as scan_path, os.scandir(scan_path) as stream:
+        # A descriptor-based scan returns bare names. Path-based scans already
+        # supply the full entry path.
+        descriptor_scan = isinstance(scan_path, int)
         for item in stream:
             if cancel is not None and cancel.is_set():
                 return []
             if not hidden and item.name.startswith('.'):
                 continue
+            entry_path = directory / item.name if descriptor_scan else Path(item.path)
             try:
                 info = identified_entry_stat(item)
                 if not hidden and getattr(info, 'st_file_attributes', 0) & 2:
@@ -97,12 +101,12 @@ def listing(directory: Path, hidden=False, cancel=None, *, folder_proof=None):
                 stamp = tuple(file_stamp(info)) if not link and stat.S_ISREG(info.st_mode) and info.st_ino else None
                 folder_stamp = (tuple(file_stamp(info)) if folder_proof is not None and folder_identity(info) else None)
                 folder = item.is_dir() if link else stat.S_ISDIR(info.st_mode)
-                entries.append(Entry(item.name, directory / item.name, folder, info.st_size,
+                entries.append(Entry(item.name, entry_path, folder, info.st_size,
                                      info.st_mtime, link, file_stamp=stamp, folder_stamp=folder_stamp))
             except FileNotFoundError:
                 continue  # An external writer removed this entry while listing.
             except PermissionError as error:
-                entries.append(Entry(item.name, directory / item.name, False, error=str(error)))
+                entries.append(Entry(item.name, entry_path, False, error=str(error)))
     return sorted(entries, key=lambda e: (not e.directory, e.name.casefold()))
 
 
