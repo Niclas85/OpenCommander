@@ -427,6 +427,7 @@ class FileTable(QTableView):
 
     def dragEnterEvent(self, event):
         if self.pane.archive or (self.pane.main.busy and not self.pane.main.operation_running):
+            self.pane.main.clear_file_drop(self)
             event.ignore()
         else:
             self.pane.main.preview_file_drop(self, event)
@@ -435,11 +436,12 @@ class FileTable(QTableView):
         self.dragEnterEvent(event)
 
     def dragLeaveEvent(self, event):
-        self.windows_drop_preview = None
+        self.pane.main.clear_file_drop(self)
         super().dragLeaveEvent(event)
 
     def dropEvent(self, event):
         if self.pane.archive or (self.pane.main.busy and not self.pane.main.operation_running):
+            self.pane.main.clear_file_drop(self)
             event.ignore()
             return
         entry = self.pane.entry_at(self.indexAt(event.position().toPoint()))
@@ -529,6 +531,7 @@ class FolderTree(QTreeView):
 
     def dragEnterEvent(self, event):
         if self.pane.main.busy and not self.pane.main.operation_running:
+            self.pane.main.clear_file_drop(self)
             event.ignore()
         else:
             self.pane.main.preview_file_drop(self, event)
@@ -539,17 +542,18 @@ class FolderTree(QTreeView):
             self.setCurrentIndex(index)
             self.dragEnterEvent(event)
         else:
-            self.windows_drop_preview = None
+            self.pane.main.clear_file_drop(self)
             event.ignore()
 
     def dragLeaveEvent(self, event):
-        self.windows_drop_preview = None
+        self.pane.main.clear_file_drop(self)
         super().dragLeaveEvent(event)
 
     def dropEvent(self, event):
         index = self.indexAt(event.position().toPoint())
         directory = self.pane.folder_tree_path(index)
         if directory is None or (self.pane.main.busy and not self.pane.main.operation_running):
+            self.pane.main.clear_file_drop(self)
             event.ignore()
             return
         self.pane.main.finish_file_drop(self, event, directory)
@@ -2911,6 +2915,15 @@ class MainWindow(QMainWindow):
     def preview_file_drop(self, view, event):
         move = self.file_drop_move(event)
         if os.name == 'nt':
+            hover = getattr(view, 'windows_drop_hover', None)
+            if move is None:
+                if hover is not None:
+                    hover.stop()
+            else:
+                if hover is None:
+                    from .file_drag import ExplorerDropHover
+                    hover = view.windows_drop_hover = ExplorerDropHover(view)
+                hover.update(event.position().toPoint())
             view.windows_drop_preview = (event.mimeData().urls(), move)
         if move is None:
             event.ignore()
@@ -2920,13 +2933,19 @@ class MainWindow(QMainWindow):
         else:
             event.acceptProposedAction()
 
+    def clear_file_drop(self, view):
+        view.windows_drop_preview = None
+        hover = getattr(view, 'windows_drop_hover', None)
+        if hover is not None:
+            hover.stop()
+
     def finish_file_drop(self, view, event, directory):
         urls = event.mimeData().urls()
         move = self.file_drop_move(event)
+        preview = getattr(view, 'windows_drop_preview', None)
+        self.clear_file_drop(view)
         if os.name == 'nt':
             # Explorer can deliver Drop with older modifier flags than DragOver.
-            preview = getattr(view, 'windows_drop_preview', None)
-            view.windows_drop_preview = None
             if move is not None and preview is not None and preview[0] == urls:
                 move = preview[1]
         if move is None or not self.drop_urls(urls, directory, move=move):

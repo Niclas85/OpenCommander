@@ -129,6 +129,74 @@ def test_windows_explorer_drop_modifiers(window, app, monkeypatch, view_name, st
     assert source.read_bytes() == data
 
 
+def test_windows_explorer_hover_scrolls_and_stops_without_a_drop(window_without_integration_scan, app):
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDragMoveEvent
+    from opencommander.file_drag import clipped_viewport
+
+    window = window_without_integration_scan
+    window.resize(1350, 850)
+    left, right = window.panes
+    source = left.directory / 'Grüße.txt'
+    before = {f'Row {index:02d}.txt' for index in range(40)}
+    for name in before:
+        (right.directory / name).write_text(name)
+    right.refresh()
+    wait(app, lambda: right.proxy.rowCount() == len(before))
+    table = right.table
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(str(source))])
+    viewport = table.viewport()
+    app.processEvents()
+    visible = clipped_viewport(viewport, window.centralWidget())
+    assert visible.height() > 24 and table.verticalScrollBar().maximum() > 0
+    pos = QPoint(visible.center().x(), visible.bottom() - 8)
+    table.verticalScrollBar().setValue(0)
+    table.dragEnterEvent(QDragEnterEvent(pos, Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier))
+    table.dragMoveEvent(QDragMoveEvent(pos, Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier))
+    wait(app, lambda: table.verticalScrollBar().value() > 0, timeout=2)
+    table.dragLeaveEvent(QDragLeaveEvent())
+    scroll = table.verticalScrollBar().value()
+    QTest.qWait(180)
+    assert table.verticalScrollBar().value() == scroll
+    assert source.is_file()
+    assert {path.name for path in right.directory.iterdir()} == before
+    assert not window.engine.history and not window.engine.transfers.jobs()
+
+
+def test_windows_explorer_hover_expands_a_tree_branch_without_dropping(window, app):
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDragMoveEvent
+
+    left, right = window.panes
+    source = left.directory / 'Grüße.txt'
+    branch = right.directory / 'QA expand'
+    child = branch / 'QA child'
+    child.mkdir(parents=True)
+    tree = right.tree
+    model = right.tree_model
+    start = model.index(str(right.directory))
+    assert start.isValid()
+    tree.setRootIndex(start)
+    wait(app, lambda: model.index(str(branch)).isValid())
+    index = model.index(str(branch))
+    tree.collapse(index)
+    tree.scrollTo(index)
+    wait(app, lambda: not tree.visualRect(index).isEmpty())
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(str(source))])
+    rect = tree.visualRect(index)
+    pos = QPoint(rect.left() + 20, rect.center().y())
+    enter = QDragEnterEvent(pos, Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier)
+    tree.dragEnterEvent(enter)
+    assert enter.isAccepted() and not tree.isExpanded(index)
+    tree.dragMoveEvent(QDragMoveEvent(pos, Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier))
+    wait(app, lambda: tree.isExpanded(index) and model.index(str(child)).isValid(), timeout=2)
+    tree.dragLeaveEvent(QDragLeaveEvent())
+    assert source.is_file() and not list(child.iterdir())
+    assert not window.engine.history and not window.engine.transfers.jobs()
+
+
 def test_windows_default_manager_distinguishes_missing_and_empty_verb(window, monkeypatch):
     from PySide6.QtWidgets import QMessageBox
 

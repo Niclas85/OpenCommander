@@ -7,7 +7,7 @@ import time
 from zipfile import BadZipFile
 from .operations import SafetyError, make_private_directory, unpack_archive
 from .platform_support import is_link, native_path
-from PySide6.QtCore import QObject, QEvent, Qt, QTimer, QPoint, QRect, QModelIndex
+from PySide6.QtCore import QObject, QEvent, Qt, QTimer, QPoint, QRect, QModelIndex, QPersistentModelIndex
 from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import QApplication, QLabel, QRubberBand
 from .drag_visuals import object_cursor
@@ -32,6 +32,75 @@ def prune_archive_exports(state_dir):
         except OSError:
             # A recipient may still have a file open. Try again later.
             continue
+
+
+def clipped_viewport(viewport, root):
+    rect = viewport.rect()
+    ancestor = viewport.parentWidget()
+    while ancestor is not None:
+        origin = viewport.mapFrom(ancestor, QPoint())
+        rect = rect.intersected(ancestor.rect().translated(origin))
+        if ancestor is root or rect.isEmpty():
+            break
+        ancestor = ancestor.parentWidget()
+    return rect
+
+
+class ExplorerDropHover(QObject):
+    """Scroll or expand the accepted drop view without starting an operation."""
+
+    def __init__(self, view):
+        super().__init__(view)
+        self.view = view
+        self.tree = view if view is view.pane.tree else None
+        self.point = QPoint()
+        self.branch = QPersistentModelIndex()
+        self.expand_at = 0
+        self.timer = QTimer(self)
+        self.timer.setInterval(60)
+        self.timer.timeout.connect(self.tick)
+
+    def update(self, point):
+        self.point = point
+        if not self.timer.isActive():
+            self.timer.start()
+        self.update_branch(time.monotonic())
+
+    def stop(self):
+        self.timer.stop()
+        self.branch = QPersistentModelIndex()
+
+    def update_branch(self, now):
+        if self.tree is None:
+            return False
+        index = self.tree.indexAt(self.point)
+        if index != self.branch:
+            self.branch = QPersistentModelIndex(index)
+            self.expand_at = now + .65
+        if (not index.isValid() or self.tree.isExpanded(index)
+                or not self.tree.model().hasChildren(index)):
+            return False
+        if now < self.expand_at:
+            return True
+        self.tree.expand(index)
+        return False
+
+    def tick(self):
+        main = self.view.pane.main
+        viewport = self.view.viewport()
+        visible = clipped_viewport(viewport, main.centralWidget())
+        if (main.closing or (main.busy and not main.operation_running)
+                or not viewport.isVisible() or not visible.contains(self.point)):
+            self.stop()
+            return
+        if self.update_branch(time.monotonic()):
+            return
+        y = self.point.y()
+        edge = min(24, visible.height() // 3)
+        delta = -1 if y < visible.top() + edge else 1 if y > visible.bottom() - edge else 0
+        if delta:
+            bar = self.view.verticalScrollBar()
+            bar.setValue(bar.value() + delta * max(1, bar.singleStep()))
 
 
 class FileDrag(QObject):
@@ -73,15 +142,7 @@ class FileDrag(QObject):
         self.update_position(self.position)
 
     def clipped_viewport(self, viewport):
-        rect = viewport.rect()
-        ancestor = viewport.parentWidget()
-        while ancestor is not None:
-            origin = viewport.mapFrom(ancestor, QPoint())
-            rect = rect.intersected(ancestor.rect().translated(origin))
-            if ancestor is self.root or rect.isEmpty():
-                break
-            ancestor = ancestor.parentWidget()
-        return rect
+        return clipped_viewport(viewport, self.root)
 
     def target_at(self, position):
         if self.main.closing or (self.main.busy and not self.main.operation_running):
