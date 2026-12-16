@@ -1,0 +1,92 @@
+{
+  "case": "REG-NAS-15",
+  "build": "Windows v98 x64",
+  "product_commit": "c05f48fa",
+  "status": "passed",
+  "native_app_unmodified": true,
+  "local_source": "WD Elements D: physical USB, healthy NTFS",
+  "exe_sha256": "c3aa215f07e01553994b34a04116c18b1d52171ab04441d21a53d8976b95d9f5",
+  "archive_sha256": "d3099cdd5eb15c96ca5c70931ee8dd51c30f6a6df480586d51cbae3dcee42e8c",
+  "source_sha256": "f6d951d4e5c61b1a9596380a5417da4d3095d7d1e453c2039a217dc64fe467b4",
+  "payload_bytes": 9437184,
+  "independent_smb_control_sha256": "884b5c36a10084a64aa9ac9db154749bf82072e2e36e64f366d234993257a515",
+  "job_id": "9b4ee9788226468f90ebe2801384f92d",
+  "offline_status": "paused",
+  "offline_hint": "Copy · QA Elements SMB.bin · Paused · reconnect destination drive · 11% · 1.0 MiB / 9.0 MiB",
+  "offline_error": "Ursprüngliche SMB-Freigabe erneut verbinden und fortsetzen. / Reconnect the original SMB share and resume: R:\\",
+  "offline_part_bytes": 1048576,
+  "cut_event": {
+    "event": "disconnected",
+    "elapsed": 589.716419286,
+    "sessions": 1
+  },
+  "offline_prefix_bytes_read_directly_on_server": 1048576,
+  "offline_prefix_sha256": "d223546c6d82959b8d1093bc5ead5b884ee1af34428c10c0a892d27d288781d1",
+  "smb_transport_on_return": "original listener port",
+  "manual_pause_caption": "Copy · QA Elements SMB.bin · Paused – saved · 44% · 4.0 MiB / 9.0 MiB",
+  "manual_pause_offset": 4194304,
+  "target_sha256": "f6d951d4e5c61b1a9596380a5417da4d3095d7d1e453c2039a217dc64fe467b4",
+  "undo_checked": true,
+  "owned_windows_closed": true,
+  "owned_smb_mapping_removed": true,
+  "owned_usb_fixture_removed": true,
+  "isolated_backend_stopped": true,
+  "smb_wire_log_sha256": "646e2572bcc4a0ddc12c9a1a38123ad6d95972ce8f3824a56aa71949425dcc77",
+  "package_integrity": {
+    "entries": 749,
+    "manifest_sha256": "ff327e0fe5fbd65d827cbe83088bf799818d0ff7d33aff7b515b48180ce53957",
+    "app_exe_sha256": "c3aa215f07e01553994b34a04116c18b1d52171ab04441d21a53d8976b95d9f5",
+    "previous_manifest_sha256": "d1af9e809d7cddc4a189581358fa62bb8cb06a8207b180346552cd932ae6cfd9",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.operations"
+    ]
+  },
+  "package_archive": {
+    "zip_sha256": "d3099cdd5eb15c96ca5c70931ee8dd51c30f6a6df480586d51cbae3dcee42e8c",
+    "zip_bytes": 130173425,
+    "zip_members_verified": 749
+  },
+  "native_smoke": {
+    "elapsed_seconds": 6.75,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "windows_regression": {
+    "junit": "build/qa-v98-smb-cache-expiry/windows-resume-operations.xml",
+    "sha256": "3ed629541e79550de8f4f3d81c43f927d137beb0314f313f1a6c50d08e74b48a",
+    "tests": 197,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 5,
+    "passed": 192
+  },
+  "linux_regression": {
+    "junit": "build/qa-v98-smb-cache-expiry/linux-smb-regression.xml",
+    "sha256": "31af19edf078e37e0e58c7180445daf61238906c02589166f900ebf8cb520f8d",
+    "tests": 197,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 70,
+    "passed": 127
+  },
+  "focused_win_regression": {
+    "junit": "build/qa-v98-smb-cache-expiry/windows-targeted.xml",
+    "sha256": "2680c5fde41c5bc51cc124d58599476ce5b3239bbe989399dc94e7a4c6fa7501",
+    "tests": 13,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 13
+  },
+  "remaining_scope": [
+    "Physical removal of the separate NTFS volume for a drive-loss test",
+    "Four SMB destinations with the same reconnect then manual pause sequence",
+    "Separate two-hour D2 run in a pre-existing Windows test VM"
+  ]
+}

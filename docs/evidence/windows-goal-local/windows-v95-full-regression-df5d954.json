@@ -26,5 +26,22 @@
     "Linux Secret Service subprocess; Windows uses Credential Manager": 1,
     "Requires Qt with native Windows window frames": 16
   },
+  "same_source_heartbeat_followup": [
+    {
+      "junit": "build/qa-v95-compact-help/windows-full-20261216-011549/heartbeat-followup/heartbeat-1.xml",
+      "sha256": "5b3456d53410fc8c0212c3bbef0f14b1f1244266eb844cc141bab5b36273dc30",
+      "passed": 1
+    },
+    {
+      "junit": "build/qa-v95-compact-help/windows-full-20261216-011549/heartbeat-followup/heartbeat-2.xml",
+      "sha256": "1c0a95adff0b7054619fecdf4bfd069dc2197622d0ee328b101d60c760c0d848",
+      "passed": 1
+    },
+    {
+      "junit": "build/qa-v95-compact-help/windows-full-20261216-011549/heartbeat-followup/heartbeat-3.xml",
+      "sha256": "f9ef52df7264cfaac3707574dc465c0b8a92059e442641a4b01cffee541525be",
+      "passed": 1
+    }
+  ],
   "scope": "Shared and Windows automated regression tests from a fresh Git archive, separate from the native package case matrix."
 }
