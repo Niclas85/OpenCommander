@@ -1,0 +1,29 @@
+{
+  "case": "MEDIA-09",
+  "date": "2026-12-16",
+  "fixture_minimum_bytes": 2147483649,
+  "dropbox": {
+    "case": "MEDIA-09",
+    "date": "2026-12-16",
+    "product_commit": "7552ebad",
+    "provider": "Dropbox",
+    "read_only_quota_check": true,
+    "field_returned": true,
+    "exact_free_space_retained": false,
+    "requested_fixture_minimum_bytes": 2147483649,
+    "can_fit_video_in_existing_quota": false,
+    "checked_provider_exit": 0,
+    "original_qa_profile_sha256_unchanged": true,
+    "test_video_uploaded": false,
+    "scratch_profile_removed": true
+  },
+  "icloud_drive": {
+    "method": "Read-only iCloud.com account storage page in the existing browser session",
+    "free_space_label_visible": true,
+    "free_space_exceeded_minimum": false,
+    "exact_free_space_retained": false,
+    "test_video_uploaded": false,
+    "previous_browser_view_restored": true
+  },
+  "status": "partial"
+}
