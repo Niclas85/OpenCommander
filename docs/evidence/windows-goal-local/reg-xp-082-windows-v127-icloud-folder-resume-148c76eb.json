@@ -1,0 +1,81 @@
+{
+  "case": "REG-XP-082",
+  "variant": "Controlled nested folder copy with persisted queue, separate process resumption and Undo",
+  "variant_status": "passed at packaged transfer module level",
+  "case_status": "partial",
+  "recorded_at": "2026-12-16T14:15:24.995051+01:00",
+  "build": "Windows v127 x64",
+  "product_commit": "148c76eb",
+  "exe_sha256": "d563263b680ed7911e1adb57195daa3af1dda325c581ed12c0648ac1c920f576",
+  "zip_sha256": "c43ad920c4ffef9a2195f94f0d7c34f6f943b20cac32d91a0e48afb5f8a4a8a4",
+  "helper_sha256": "8b71244cad2cf791dc5725ee989625e4cbc548e5a249fb045ebaa7258efb2810",
+  "runner_sha256": {
+    "verify-icloud-frozen-folder-processes.py": "1dc301ae24e306e06dacab4448236c1d414ba7c6f11411dbe38318bdca2f9e30",
+    "frozen-icloud-folder-child.py": "fe519b3935bf9a2e8ae45ceec391d2f0f4afeee0805c06d436ada8be967cb1b4"
+  },
+  "expected": "An interrupted nested-folder copy must remain unpublished. Invalid identity must block every further write. Restoring the original tree must resume the same job, verify already complete files, publish once, and permit Undo.",
+  "method": "Windows Python processes ran the packaged source bytecode-checked against the EXE, with the iCloud transfer module loaded directly from the EXE archive. The unchanged Windows helper obtained metadata from a local TLS fixture. File contents were synthetic NTFS files. A fixture callback threw one read error before the last nested file entered staging. Separate Windows processes opened the actual SQLite queue and history for the negative cases, Resume, and Undo.",
+  "result": {
+    "product_code_matches_windows_exe": [
+      "opencommander.icloud_transfer",
+      "opencommander.operations",
+      "opencommander.resumable_copy",
+      "opencommander.transfer_store"
+    ],
+    "job_id": "f71249fd7ce245369297edf74c94fac2",
+    "history_receipt_id": "348522d24e82400d98d123188579aa0c",
+    "history_receipt_count": 1,
+    "interrupted_file": "Second.txt",
+    "status_after_fault": "blocked",
+    "final_hidden_until_resume": true,
+    "rejected_before_any_additional_staging": {
+      "nested-etag": {
+        "phase": "reject",
+        "pid": 111724,
+        "rejected": "SafetyError"
+      },
+      "nested-collision": {
+        "phase": "reject",
+        "pid": 111556,
+        "rejected": "CloudError"
+      },
+      "nested-shared": {
+        "phase": "reject",
+        "pid": 112512,
+        "rejected": "CloudError"
+      }
+    },
+    "resume_preexisting_complete_checkpoints": {
+      ".hidden": [
+        true,
+        true
+      ],
+      "Report.txt": [
+        true,
+        true
+      ],
+      "Z-Nested/Second.txt": [
+        false
+      ]
+    },
+    "source_sha256": {
+      "Report.txt": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+      "Z-Nested/Second.txt": "e8f07f8949cc0a698ea02b516044d31ca52499a34fb816aac538f8347ebc924d",
+      ".hidden": "e564b4081d7a9ea4b00dada53bdae70c99b87b6fce869f0c3dd4d2bfa1e53e1c"
+    },
+    "copied_sha256": {
+      ".hidden": "e564b4081d7a9ea4b00dada53bdae70c99b87b6fce869f0c3dd4d2bfa1e53e1c",
+      "Report.txt": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+      "Z-Nested/Second.txt": "e8f07f8949cc0a698ea02b516044d31ca52499a34fb816aac538f8347ebc924d"
+    },
+    "empty_subfolder_preserved": true,
+    "control_sha256_before_and_after": "083063521a6a0e72448f22345dbec133927172d32839d2890dc31ceaa4bcebe8",
+    "tree_alias_proof_matches": true,
+    "hidden_source_windows_attribute": true,
+    "undo_removed_only_copy": true,
+    "first_process": 105512,
+    "resume_process": 109464,
+    "undo_process": 64540
+  },
+  "limits": "The two previously completed files were reused and checked by the transfer engine. Their reads were from NTFS, so provider download counts cannot be inferred. The case remains open for the visible packaged Windows app with a mount carrying iCloud file contents, and for a comparison with two eligible live accounts."
+}

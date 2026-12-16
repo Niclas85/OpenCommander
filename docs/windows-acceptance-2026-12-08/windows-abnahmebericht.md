@@ -2811,3 +2811,11 @@ REG-XP-082 bleibt für den vollständigen Windows-Lauf mit verschachteltem Ordne
 ### Windows v127 · PLACE-05 mit WD Elements
 
 Die entpackte v127-App zeigte WD Elements (D:) zwischen «QA Place B» und «QA Place A». Windows meldete dieselbe Volume-ID während des sechsminütigen Beobachtungsfensters durchgehend als verbunden. Das Prüffenster schloss regulär und D: blieb verfügbar. Der physische Nachweis für den bestandenen Fall stammt aus v109. [Prüfprotokoll](../evidence/windows-goal-local/place-05-windows-v127-physical-elements-148c76eb.json)
+
+### Windows v127 · Verschachtelter iCloud-Prüfordner und Wiederaufnahme
+
+Die mit dem EXE-Archiv abgeglichenen Transfermodule speicherten den Auftrag nach einem simulierten Lesefehler im verschachtelten Ordner. Bis zur Wiederaufnahme blieb der Zielordner unveröffentlicht. Der unveränderte iCloud-Helfer bezog die Metadaten vom lokalen TLS-Prüfdienst. Drei getrennte Windows-Prozesse prüften einen geänderten ETag, kollidierende Namen und einen freigegebenen Eintrag. Alle behielten denselben Auftrag und Zwischenstand bei.
+
+Nach Rückkehr der ursprünglichen Metadaten setzte ein neuer Prozess dieselbe Auftrags-ID fort und verwendete die beiden vollständigen Zwischenkopien erneut. Die reguläre Datei, die versteckte Datei und die nachgeladene Datei im Unterordner stimmten per SHA-256. Der leere Unterordner blieb erhalten. Die App-Module speicherten genau einen Historienbeleg. Rückgängig in einem weiteren Prozess entfernte die Kopie und erhielt Quelle und Kontrolldatei.
+
+Die Dateiinhalte kamen aus einem synthetischen NTFS-Ordner. Der sichtbare Paketlauf mit einem Mount für iCloud-Dateiinhalte sowie der Vergleich zweier echter Testkonten bleiben offen. [Prüfprotokoll mit Prüfsummen](../evidence/windows-goal-local/reg-xp-082-windows-v127-icloud-folder-resume-148c76eb.json)
