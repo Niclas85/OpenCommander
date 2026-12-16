@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (QDialog, QFormLayout, QHBoxLayout, QLineEdit, QLa
     QStyle, QStyledItemDelegate, QStyleOptionViewItem)
 from shiboken6 import isValid
 from . import commander_tools as tools
-from .controls import scrollable_dialog_layout
+from .controls import PathEdit, scrollable_dialog_layout
 
 
 class SearchResultDelegate(QStyledItemDelegate):
@@ -54,7 +54,8 @@ class ToolsDialog(QDialog):
         self.setWindowTitle(self.t(*title))
         self.resize(940, 600)
         layout = scrollable_dialog_layout(self)
-        self.path = QLineEdit(str(main.active.directory))
+        path_edit = PathEdit if self.windows_search else QLineEdit
+        self.path = path_edit(str(main.active.directory))
         if mode == 'search':
             if self.windows_search:
                 layout.setContentsMargins(16, 16, 16, 16)

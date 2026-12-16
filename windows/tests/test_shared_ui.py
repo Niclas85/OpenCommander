@@ -41,6 +41,44 @@ def test_windows_path_field_shortens_display_without_changing_navigation(window,
     assert left.directory == right.directory
 
 
+def test_windows_search_preserves_full_path_when_shortened(window, app, monkeypatch):
+    from PySide6.QtWidgets import QStylePainter
+
+    folder = window.panes[0].directory / ('Long search path ' * 4 + 'parent') / 'Zielordner'
+    folder.mkdir(parents=True)
+    match = folder / 'qa-match.txt'
+    match.write_text('synthetic search fixture')
+    window.show_tools('search')
+    dialog = window.tools_dialog
+    try:
+        dialog.path.setText(str(folder))
+        dialog.path.setFixedWidth(dialog.path.fontMetrics().horizontalAdvance(folder.drive + '…\\Zielordner') + 40)
+        dialog.query.setFocus()
+        assert not dialog.path.hasFocus()
+        rendered = []
+        draw_text = QStylePainter.drawText
+
+        def record_text(painter, rect, flags, text):
+            rendered.append(text)
+            return draw_text(painter, rect, flags, text)
+
+        monkeypatch.setattr(QStylePainter, 'drawText', record_text)
+        dialog.path.grab()
+        assert rendered and rendered[-1].startswith(folder.drive)
+        assert '…' in rendered[-1] and rendered[-1].endswith(folder.name)
+
+        dialog.path.setFocus()
+        QTest.keyClick(dialog.path, Qt.Key_A, Qt.ControlModifier)
+        assert dialog.path.selectedText() == str(folder)
+        dialog.query.setText(match.name)
+        dialog.run_button.click()
+        wait(app, lambda: not dialog.pending)
+        assert dialog.items.topLevelItemCount() == 1
+        assert dialog.items.topLevelItem(0).toolTip(0) == str(match)
+    finally:
+        dialog.close()
+
+
 def test_windows_default_manager_distinguishes_missing_and_empty_verb(window, monkeypatch):
     from PySide6.QtWidgets import QMessageBox
 
