@@ -1,0 +1,44 @@
+{
+  "build": "Windows v94 x64",
+  "product_commit": "c6f78a8",
+  "related_cases": [
+    "PLACE-05",
+    "DEVICE-01"
+  ],
+  "windows_drive_type_for_elements": 3,
+  "helper_classifies_elements_as_usb": true,
+  "stable_volume_identity_matches_windows": true,
+  "helper_classifies_internal_ntfs_as_drive": true,
+  "fixed_media_shell_eject_flag": false,
+  "package": {
+    "entries": 749,
+    "manifest_sha256": "85aedbaa8b56a26ba22f4fa1b3fdd50a02ed427954102a3ab447da9b0d53794f",
+    "app_exe_sha256": "64ba1aa8e1ef2b1253a264b1ce4d0f4298dc0f76a1205d9cf4ebc81cfb15916a",
+    "previous_manifest_sha256": "38fd9868ca1953a0a186d2b48046d97ecc84d21bba3c2c64bc90b625a0effb06",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.controls",
+      "opencommander.ui"
+    ]
+  },
+  "visible_order_after_legacy_settings_migration": [
+    "QA Place B",
+    "Elements (D:)",
+    "QA Place A"
+  ],
+  "visible_order_after_restart": [
+    "QA Place B",
+    "Elements (D:)",
+    "QA Place A"
+  ],
+  "status": "incomplete",
+  "reason": "AssertionError('The original USB volume did not leave Windows')",
+  "test_windows_closed": true,
+  "archive_sha256": "998f10040779602966f7c1b811ae8a5351f034fe9182c8e4165dfc45f4b6bb6c",
+  "observation_timeout_seconds": 480,
+  "app_saw_disconnect": false,
+  "reconnect_phase_reached": false,
+  "app_issued_eject": false,
+  "volume_mounted_after_test": true,
+  "raw_log_sha256": "047717f7221113856fe243179b55d55dc984dcfd71db8389ef7012f5759bf190"
+}

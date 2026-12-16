@@ -2282,3 +2282,7 @@ Der Gesamtlauf aus dem frischen Git-Archiv `5fa3eef` erfasste 1’357 Tests. 1�
 ### Windows v95 · Hilfe bei 200 Prozent
 
 Bei einer simulierten kleinen Windows-Arbeitsfläche mit 200 Prozent Skalierung war der offene Hilfedialog in v94 zu hoch. In v95 scrollen Suchfeld, Themen und Tastenkürzel, während die drei Schaltflächen am unteren Rand erreichbar bleiben. Alle 16 nativen Geometrietests für 150 und 200 Prozent und neun gezielte Windows-Nachtests bestanden. Der Linux-Nachtest ergab 40 bestandene und 13 übersprungene Fälle. Die frisch entpackte v95-EXE bestand den Selbsttest und erzeugte eine Aufnahme der dunklen deutschen Hilfe bei 200 Prozent Qt-Skalierung. Die 749 Paketdateien wurden nach dem Entpacken per SHA-256 verglichen. [Prüfprotokoll](../evidence/windows-goal-local/windows-v95-compact-help-df5d954.json) · [Windows-v95-Paket](../../build/qa-v95-compact-help/package-reviewed/artifacts/OpenCommander-windows-x64.zip)
+
+### PLACE-05 · Koordinierter Nachtest mit WD Elements D:
+
+Die entpackte Windows-v94-App aus `c6f78a8` ordnete das USB-Volume zwischen zwei Testorten ein und zeigte es nach einem regulären App-Neustart an derselben Stelle. Windows meldete die ursprüngliche Volume-ID während des achtminütigen Beobachtungsfensters als verbunden. Der Test erreichte den Wiederanschluss daher nicht. Das Testfenster schloss regulär. D: war danach weiterhin verfügbar. PLACE-05 bleibt teilbelegt. [Prüfprotokoll](../evidence/windows-goal-local/place-05-windows-v94-elements-hotplug-c6f78a8.json)
