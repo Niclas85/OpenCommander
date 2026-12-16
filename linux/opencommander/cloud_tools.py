@@ -136,9 +136,7 @@ def compare(main, left, right, hidden, cancel, progress):
     for directory, profile, previous, binding in cloud_scans:
         if scan(main, profile, directory, hidden, cancel, progress) != (previous, binding):
             raise SafetyError(cloud_trash.CHANGED)
-    for directory, before, entries in local_scans:
-        commander_tools.verify_folders(directory, before, entries, cancel)
-    return rows, warnings
+    return commander_tools.verify_compare_result(rows, warnings, local_scans, hidden, cancel, progress)
 
 
 def normalized(entries):

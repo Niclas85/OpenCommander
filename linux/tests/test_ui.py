@@ -1,5 +1,6 @@
 import time
 import os
+import sys
 from pathlib import Path
 
 import pytest
@@ -8148,6 +8149,30 @@ def test_compare_exposes_read_errors_in_results_and_bounded_warnings(window, app
     assert 'Lesetest: Zugriff verweigert' in dialog.warnings.toPlainText()
     assert dialog.warnings.height() <= 92 and dialog.cancel_button.isVisible()
     dialog.close()
+
+
+@pytest.mark.skipif(not sys.platform.startswith('linux'), reason='Linux mounted folder comparison')
+def test_mounted_compare_shows_matching_bytes_without_confirming_folder_equality(window, app, monkeypatch):
+    from opencommander import commander_tools
+
+    left, right = window.panes
+    source = left.directory / 'Grüße.txt'
+    (right.directory / source.name).write_bytes(source.read_bytes())
+    for pane in (left, right):
+        (pane.directory / 'Empty folder').mkdir()
+    monkeypatch.setattr(commander_tools, 'remote_location', lambda path: path.is_relative_to(left.directory))
+    window.show_tools('compare')
+    dialog = window.tools_dialog
+    dialog.run_button.click()
+    wait(app, lambda: not dialog.pending)
+    try:
+        assert dialog.results.rows == [(source.name, 'content_matches', '')]
+        assert dialog.results.index(0, 0).data() == window.tr_key('tools_content_matches')
+        assert window.tr_key('tools_incomplete') in dialog.status.text()
+        assert dialog.warning_button.isVisible()
+        assert 'Mounted folder identity unverified' in dialog.warnings.toPlainText()
+    finally:
+        dialog.close()
 
 
 def test_compare_cancels_a_blocked_online_checksum_process(window, app, monkeypatch):

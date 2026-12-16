@@ -353,7 +353,7 @@ def main():
     if action == 'open-default':
         return open_default_file(request['id'])
     if action == 'scan':
-        from path_probe import file_stamp
+        from path_probe import file_stamp, folder_identity
 
         result = []
         with os.scandir(request['id']) as stream:
@@ -362,7 +362,8 @@ def main():
                     info = item.stat(follow_symlinks=False)
                     result.append(dict(name=item.name, path=item.path, directory=item.is_dir(),
                                        size=info.st_size, modified=info.st_mtime, link=item.is_symlink(),
-                                       file_stamp=file_stamp(info) if info.st_ino and stat.S_ISREG(info.st_mode) else None))
+                                       file_stamp=file_stamp(info) if info.st_ino and stat.S_ISREG(info.st_mode) else None,
+                                       mounted_folder_stamp=file_stamp(info) if folder_identity(info) else None))
                 except FileNotFoundError:
                     continue
                 except PermissionError as error:

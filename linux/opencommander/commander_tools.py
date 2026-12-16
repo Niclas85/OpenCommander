@@ -2,6 +2,7 @@
 import os
 import re
 import stat
+import sys
 import tempfile
 import unicodedata
 from dataclasses import dataclass
@@ -131,10 +132,40 @@ def compare(left, right, hidden, cancel, progress=lambda *args: None):
     before_left, before_right = local_folder_version(left), local_folder_version(right)
     a, aw = scan(left, hidden, cancel, progress)
     b, bw = scan(right, hidden, cancel, progress)
-    result = compare_rows(a, b, aw + bw, cancel, progress)
-    verify_folders(left, before_left, a, cancel)
-    verify_folders(right, before_right, b, cancel)
-    return result
+    rows, warnings = compare_rows(a, b, aw + bw, cancel, progress)
+    return verify_compare_result(rows, warnings, [(left, before_left, a), (right, before_right, b)],
+                                 hidden, cancel, progress)
+
+
+def verify_compare_result(rows, warnings, paths, hidden, cancel, progress):
+    unverified = []
+    for directory, before, entries in paths:
+        if before is not None:
+            verify_folders(directory, before, entries, cancel)
+            continue
+        if not sys.platform.startswith('linux'):
+            continue
+        check(cancel)
+        if not remote_location(directory):
+            raise FolderListingChanged(directory)
+        observed, observed_warnings = scan(directory, hidden, cancel, progress)
+        if observed.keys() != entries.keys():
+            raise FolderListingChanged(directory)
+        for relative, old in entries.items():
+            check(cancel)
+            new = observed[relative]
+            if old != new or old.mounted_folder_stamp != new.mounted_folder_stamp or old.file_stamp != new.file_stamp:
+                raise FolderListingChanged(old.path if old.directory else old.path.parent)
+        # Filesystem metadata can be cached across a remote folder replacement.
+        # Matching bytes are evidence about content, not about folder identity.
+        warnings = list(dict.fromkeys([*warnings, *observed_warnings]))
+        unverified.append(directory)
+    if unverified:
+        rows = [(name, 'content_matches' if state == 'equal' else state, detail) for name, state, detail in rows]
+        warnings += [f'{path}: Ordneridentität am Online-Mount nicht bestätigt / Mounted folder identity unverified'
+                     for path in unverified]
+    check(cancel)
+    return rows, warnings
 
 
 def local_version(entry):

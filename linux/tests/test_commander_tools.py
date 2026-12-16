@@ -111,6 +111,44 @@ def test_comparison_checks_content_not_just_size(tmp_path):
     assert not warnings
 
 
+@pytest.mark.skipif(not sys.platform.startswith('linux'), reason='Linux mounted folder comparison')
+@pytest.mark.parametrize('changed', [False, True], ids=['no-stable-folder-id', 'folder-change-observed'])
+def test_mounted_comparison_does_not_confirm_unverified_folder_equality(tmp_path, monkeypatch, changed):
+    from opencommander.filesystem import FolderListingChanged
+
+    online, local = tmp_path / 'online', tmp_path / 'local'
+    for directory in (online, local):
+        directory.mkdir()
+        (directory / 'empty').mkdir()
+        (directory / 'same.txt').write_bytes(b'identical file bytes')
+    (online / 'different.txt').write_bytes(b'online version')
+    (local / 'different.txt').write_bytes(b'latest version')
+    real_scan = tools.scan
+    visits = 0
+
+    def scan(root, *args):
+        nonlocal visits
+        entries, warnings = real_scan(root, *args)
+        if root == online:
+            visits += 1
+            entries['empty'].mounted_folder_stamp = (1, 20 + visits if changed else 20)
+        return entries, warnings
+
+    monkeypatch.setattr(tools, 'remote_location', lambda path: path.is_relative_to(online))
+    monkeypatch.setattr(tools, 'scan', scan)
+    if changed:
+        with pytest.raises(FolderListingChanged) as error:
+            tools.compare(online, local, False, threading.Event())
+        assert error.value.path == online / 'empty'
+    else:
+        rows, warnings = tools.compare(online, local, False, threading.Event())
+        assert {name: state for name, state, _ in rows} == {
+            'different.txt': 'different', 'same.txt': 'content_matches'}
+        assert len(warnings) == 1 and 'Mounted folder identity unverified' in warnings[0]
+    assert visits == 2
+    assert (online / 'same.txt').read_bytes() == (local / 'same.txt').read_bytes() == b'identical file bytes'
+
+
 def test_online_comparison_checksum_matches_local_bytes_through_the_helper(tmp_path, monkeypatch):
     import hashlib
 

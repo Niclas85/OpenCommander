@@ -216,6 +216,7 @@ class ToolsDialog(QDialog):
         self.items.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.items.setItemDelegate(ToolResultDelegate(self.items))
         states = {state: tr(key) for state, key in (('equal', 'tools_equal'), ('different', 'tools_different'),
+                  ('content_matches', 'tools_content_matches'),
                   ('left', 'tools_left_only'), ('right', 'tools_right_only'), ('unreadable', 'tools_unreadable'))}
         rename_path = cloud_tools.display_path(main, self.rename_profile, self.pane.directory) if self.rename_backend else None
         self.results = ToolResults(self.items, mode, states, rename_path)

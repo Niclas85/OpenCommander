@@ -201,6 +201,7 @@ DESKTOP_LABELS = {
     'tools_incomplete': ('Incomplete', 'Unvollständig'),
     'tools_warnings': ('Warnings', 'Hinweise'),
     'tools_equal': ('Equal', 'Gleich'),
+    'tools_content_matches': ('Matching contents', 'Übereinstimmender Inhalt'),
     'tools_different': ('Different', 'Unterschiedlich'),
     'tools_left_only': ('Left only', 'Nur links'),
     'tools_right_only': ('Right only', 'Nur rechts'),

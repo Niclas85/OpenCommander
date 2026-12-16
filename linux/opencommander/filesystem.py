@@ -44,6 +44,7 @@ class Entry:
     file_stamp: tuple | None = field(default=None, compare=False)
     archive_view: object | None = field(default=None, compare=False, repr=False)
     folder_stamp: tuple | None = field(default=None, compare=False, repr=False)
+    mounted_folder_stamp: tuple | None = field(default=None, compare=False, repr=False)
 
 
 class FolderListingChanged(SafetyError):
@@ -99,8 +100,10 @@ def listing(directory: Path, hidden=False, cancel=None, *, folder_proof=None):
         for record in records:
             if hidden or not record['name'].startswith('.'):
                 stamp = record.get('file_stamp')
+                directory_stamp = record.get('mounted_folder_stamp')
                 entries.append(Entry(**dict(record, path=Path(record['path']),
-                                            file_stamp=tuple(stamp) if stamp is not None else None)))
+                                            file_stamp=tuple(stamp) if stamp is not None else None,
+                                            mounted_folder_stamp=tuple(directory_stamp) if directory_stamp is not None else None)))
         return sorted(entries, key=lambda e: (not e.directory, e.name.casefold()))
     entries = []
     with checked_scan_path(directory, folder_proof) as scan_path, os.scandir(scan_path) as stream:
