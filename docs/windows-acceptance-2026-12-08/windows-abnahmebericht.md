@@ -6,7 +6,7 @@
 
 ## Praktischer Abnahmestand
 
-Von **158 Windows-Fällen** sind **131 bestanden und 27 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **214 bestanden oder gleichwertig nachgeprüft, 65 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
+Von **158 Windows-Fällen** sind **131 bestanden und 27 teilbelegt**. In der Matrix der **300 historischen Regressionen** sind **216 bestanden oder gleichwertig nachgeprüft, 63 teilbelegt, 19 blockiert und 2 nicht zutreffend**. Im Nachtrag zu Build 708 sind **12 bestanden und 2 teilbelegt**. [Windows-Fallmatrix](windows-acceptance-cases.csv) · [Regressionsmatrix](windows-mac-regressions-nachtest.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
 
 | Teilbelegte Windows-Fälle | Für den Abschluss erforderlich |
 | --- | --- |
@@ -2613,3 +2613,7 @@ Der Dropbox-Helfer aus dem geprüften Paket v111 und die Speicherübersicht auf 
 ### Windows v111 · OneDrive-Erneuerung bei nativer Dateisperre
 
 Die Module aus der entpackten v111-EXE behielten die Kontobindung bei einer echten Windows-Dateisperre (WinError 5). Nach Freigabe speicherten sie das einmalig vom simulierten Anbieter erneuerte Token. Das zweite Prüfprofil blieb unverändert und die temporären Dateien wurden entfernt. Alle 15 gezielten Prüfungen bestanden. Der echte Anbieterwiderruf bleibt offen. [Prüfprotokoll](../evidence/windows-goal-local/onedrive-v111-real-windows-config-lock-7552ebad.json)
+
+### Windows v112 · Echte SMB- und pCloud-Miniaturen gleichzeitig
+
+REG-THUMB-02 und REG-THUMB-06 sind bestanden. Während der Testadapter beide Remote-Ergebnisse hielt, erschien die lokale Kontrollminiatur. Die pCloud-Miniatur erschien noch vor Freigabe des ersten SMB-Ergebnisses. Der zweite Ordner derselben signierten SMB-Freigabe blieb bis zur Freigabe gesperrt. Die App verwarf die bereits abgebrochene erste Miniatur und zeigte anschliessend die korrekte zweite. Vier SHA-256-Werte stimmten. Die Prüffenster wurden geschlossen, das SMB-Mapping und die pCloud-Testobjekte entfernt. Ein separater Abgleich bestätigte, dass auch aus dem ersten Lauf kein Testobjekt mehr im aktiven pCloud-Ordnerbestand liegt. [Prüfprotokoll](../evidence/windows-goal-local/reg-thumb-02-06-v112-live-signed-smb-and-pcloud-b3180637.json)

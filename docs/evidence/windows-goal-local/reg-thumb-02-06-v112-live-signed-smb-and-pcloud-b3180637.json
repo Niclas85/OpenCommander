@@ -1,0 +1,44 @@
+{
+  "case": "REG-THUMB-06",
+  "provider": "pcloud",
+  "product_commit": "b3180637",
+  "exe_sha256": "86c3b5eb18a59035e6207f3ecf29ce8ac1aa30e0b49a0580dde01d6f8bdab1b2",
+  "frozen_modules": [
+    "opencommander.filesystem",
+    "opencommander.media",
+    "opencommander.online_ui",
+    "opencommander.ui",
+    "opencommander.windows_mounts"
+  ],
+  "same_smb_share_uses_one_slot": true,
+  "real_pcloud_rendered_during_smb_request": true,
+  "local_thumbnail_completed_while_both_real_remote_slots_were_held": true,
+  "cancelled_smb_result_discarded": true,
+  "second_smb_rendered_after_release": true,
+  "sha256": {
+    "smb_first": "d68fbebfa96d6d365492c3b37c3cde670a9aa07a2f5b3656551c15a4729b33a6",
+    "smb_second": "ea1dc1ec125a1ef6f7d0373cef44c1a62a6a7458ee326b916c2ca8f74c5f5353",
+    "pcloud": "3f65ec21168d4543660f553200431d27386e789d213aae52f29eb7e4f6fe96e1",
+    "local": "5e207af7a4207aabe063bf7c037ff088984f58b67fd0ee95bf83e4e28827f04d"
+  },
+  "scheduled_reads": [
+    "SMB-first.png",
+    "Cloud-control.png",
+    "SMB-second.png"
+  ],
+  "screenshot_sha256": "1eaceccf89894112843dcb2711a1076075d0d82f48ed5ad5d9306f38d4cf1120",
+  "cloud_fixture_removed": true,
+  "test_mapping_removed": true,
+  "phase": "completed",
+  "windows_closed": true,
+  "source_qa_config_unchanged": true,
+  "cases": [
+    "REG-THUMB-02",
+    "REG-THUMB-06"
+  ],
+  "native_signed_smb": true,
+  "scheduler_gate": "The test adapter held completed read/decode results. The Windows SMB and pCloud bytes were read using the packaged runtime.",
+  "screenshot": "build/qa-v112-path-display/live-thumbnails-fdb8079849/windows-live-mixed-thumbnails.png",
+  "first_attempt_fixture_removed_after_native_SHA256_readback": true,
+  "independent_pcloud_listing_found_no_thumbnail_fixture_folders": true
+}
