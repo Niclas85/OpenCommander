@@ -1,0 +1,90 @@
+{
+  "case": "REG-KEY-01 / compact window",
+  "product_commit": "df5d954",
+  "exe_sha256": "1a09610378d5ec9bbcc7878d8c551c347581a55550890e29662665f37b0f3586",
+  "manifest_sha256": "68a61c81cafb83db4787a129fca11cad3cdfdc203881697b83079c1d2b1f458c",
+  "archive_sha256": "5b739e5f2bf22f0307c2f0f5e99efee188ac2a08c270788568a5fd52f46e1ac4",
+  "process_qt_scale": "2",
+  "runs": [
+    {
+      "language": "de",
+      "dark": true,
+      "help_window_px": [
+        1340,
+        670
+      ],
+      "before": {
+        "name": "de-compact-help-start.png",
+        "sha256": "48d809a2b2e10f399b5abcb57584b4fe4e45999db6238c99925623bd97a634bd",
+        "width": 1340,
+        "height": 670
+      },
+      "scrolled": {
+        "name": "de-compact-help-scroll.png",
+        "sha256": "f25454309aa2cd9937a06870c40b9e9a04729aef2d3082524d1be2ff91903f50",
+        "width": 1340,
+        "height": 670
+      },
+      "last_topic": "Probleme lösen",
+      "close_stayed_in_place": true,
+      "filtered_and_empty": [
+        {
+          "name": "de-compact-help-filtered.png",
+          "sha256": "f6fabe47b072442d25be9969cd08b166f04bd7037edf27113a95e304cfa297eb",
+          "width": 1340,
+          "height": 670
+        },
+        {
+          "name": "de-compact-help-empty.png",
+          "sha256": "b8acc2598a3bae0f25b9da9c155ab0a1f37020229fb7f27972e6c86c9bce7f59",
+          "width": 1340,
+          "height": 670
+        }
+      ],
+      "main_app_remained_open": true,
+      "fixture_sha256": "c544c9b25b616a47b8338064fff5deaf1b3bd44752527a9ccb108ccf72708928"
+    },
+    {
+      "language": "en",
+      "dark": false,
+      "help_window_px": [
+        1340,
+        670
+      ],
+      "before": {
+        "name": "en-compact-help-start.png",
+        "sha256": "11d9c00c534f1b00bd419ad815a2435725c3b9fa87f2ba742e9d06f3b47110d0",
+        "width": 1340,
+        "height": 670
+      },
+      "scrolled": {
+        "name": "en-compact-help-scroll.png",
+        "sha256": "8c431611d0be825c010558ac0cf4b7a350bb27d9fbe42ab3fbe3ae2898bea616",
+        "width": 1340,
+        "height": 670
+      },
+      "last_topic": "Troubleshooting",
+      "close_stayed_in_place": true,
+      "filtered_and_empty": [
+        {
+          "name": "en-compact-help-filtered.png",
+          "sha256": "edcee89261ad8a110a4293e5d44df424c60ff8da71b74335d16506ecbdb0cce7",
+          "width": 1340,
+          "height": 670
+        },
+        {
+          "name": "en-compact-help-empty.png",
+          "sha256": "e0786d3558be08fdb30cc521261ed950ded848840e0d6ecac291dbfadcd177d8",
+          "width": 1340,
+          "height": 670
+        }
+      ],
+      "main_app_remained_open": true,
+      "fixture_sha256": "c544c9b25b616a47b8338064fff5deaf1b3bd44752527a9ccb108ccf72708928"
+    }
+  ],
+  "owned_windows_closed": true,
+  "status": "passed",
+  "execution": "Unmodified portable Windows EXE on an unswitched private desktop. Native F1 and mouse-wheel messages scoped to owned windows, isolated profiles, UI Automation search and Close. Both filtered screenshots reviewed visually.",
+  "capture_directory": "windows-v95-help-native"
+}

@@ -2286,3 +2286,7 @@ Bei einer simulierten kleinen Windows-Arbeitsfläche mit 200 Prozent Skalierung 
 ### PLACE-05 · Koordinierter Nachtest mit WD Elements D:
 
 Die entpackte Windows-v94-App aus `c6f78a8` ordnete das USB-Volume zwischen zwei Testorten ein und zeigte es nach einem regulären App-Neustart an derselben Stelle. Windows meldete die ursprüngliche Volume-ID während des achtminütigen Beobachtungsfensters als verbunden. Der Test erreichte den Wiederanschluss daher nicht. Das Testfenster schloss regulär. D: war danach weiterhin verfügbar. PLACE-05 bleibt teilbelegt. [Prüfprotokoll](../evidence/windows-goal-local/place-05-windows-v94-elements-hotplug-c6f78a8.json)
+
+### REG-KEY-01 · Kompaktes Hilfefenster im entpackten Windows-Paket
+
+F1 öffnete die Hilfe in der unveränderten v95-EXE. Auf einem getrennten Windows-Testdesktop wurde jedes Hilfefenster auf 1340 × 670 physische Pixel bei 200 Prozent Qt-Skalierung verkleinert. Im deutschen Dunkelmodus und im englischen Hellmodus scrollte der Inhalt per Mausrad bis zu den Tastenkürzeln. Die Suche zeigte den F2-Treffer für Umbenennen und die jeweils lokalisierte Meldung bei leerem Ergebnis. «Schliessen» blieb stehen und schloss nur die Hilfe. Beide App-Prozesse schlossen danach regulär. Dateiprüfsumme und leerer Zielordner stimmten. [Prüfprotokoll mit Bildschirmaufnahmen](../evidence/windows-goal-local/windows-v95-native-compact-help-df5d954.json)
