@@ -1,0 +1,47 @@
+{
+  "case": "REC-11",
+  "variant": "Active upload cancellation with the native Windows WebDAV origin kept online",
+  "build": "Windows v139 x64",
+  "product_commit": "71c8e46f",
+  "app_sha256": "f97d8095feab4c32a394e216564a9e900d24697fbc13fc7809a25ae9ec2204e0",
+  "expected_sha256": {
+    "QA WebDAV Gruesse.txt": "0f7a90f002f2c662067b454313f2f2b3da181a6c38089e1ee98dda390bcb00b5",
+    "QA upload control.txt": "81655a4cc626eb3c5bcda821272d23731f26a0c71d506c239005dc68d7004239",
+    "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+    "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+  },
+  "private_loopback_server": true,
+  "service_before": "4  RUNNING",
+  "native_connection_displayed": true,
+  "phases": [
+    "native_webdav_target_opened",
+    "private_upload_stage_verified",
+    "native_cancel_action",
+    "visible_cancellation_acknowledged",
+    "cancelled_upload_cleaned_without_publication",
+    "cleanup"
+  ],
+  "original_job_id": "bdfca51777764fb483883cb89e89a72e",
+  "private_stages_before_cancel": [
+    ".OpenCommanderTransfer-cebda913aa954641be43e0f1025d63ff"
+  ],
+  "total_source_bytes": 8388608,
+  "stage_bytes_when_cancel_requested": 1044480,
+  "visible_cancel_labels": [
+    "Copy · QA upload control.txt · Cancel requested · waiting for file access / cleanup · 99% · 8.0 MiB / 8.0 MiB"
+  ],
+  "control_files_intact": true,
+  "no_successful_history_receipt": true,
+  "only_the_owned_staging_removed": true,
+  "target_remained_reachable": true,
+  "outcome": "passed",
+  "test_app_closed": true,
+  "temporary_native_connection_released": true,
+  "release_winerror": 2250,
+  "test_server_closed": true,
+  "service_after": "4  RUNNING",
+  "package_zip_sha256": "ea4df32c49107a08f3f0f837d8dfdc1bef25e97684e1c3a6b9bfb7067e935311",
+  "origin_log_sha256": "ef1b44c6c2a316020e74ec99f2601a044a050a19f7758c0e8bccf5203f7fcc2c",
+  "scope": "Normal Cancel against an online Microsoft WebDAV target backed by a private loopback origin. No forced application termination or network failure in this check.",
+  "remaining_case_requirement": "D2 run in an existing separate Windows test VM with destination unavailable at cancellation and later reattached."
+}
