@@ -42,6 +42,10 @@ def drive_icon(style, kind):
         removable = QIcon(str(Path(__file__).parent / 'assets' / 'usb-drive.svg'))
         if not removable.isNull():
             return removable
+    if os.name == 'nt' and kind == 'MTP':
+        portable = QIcon.fromTheme(QIcon.ThemeIcon.Phone)
+        if not portable.isNull():
+            return portable
     icon = {'DVD': QStyle.SP_DriveCDIcon, 'Network': QStyle.SP_DriveNetIcon}.get(kind, QStyle.SP_DriveHDIcon)
     return style.standardIcon(icon)
 
