@@ -15,7 +15,7 @@ def timestamp(seconds):
     ({'started_at': timestamp(98)}, False),
     ({'completed_at': timestamp(103)}, False),
     ({'name': 'unrelated/payload'}, False),
-    ({'dstFs': 'other:'}, False),
+    ({'dstFs': 'WebDAV root'}, True),
     ({'what': 'checking'}, False),
     ({'error': 'unchunked simple update failed: 403 Forbidden\n507 Insufficient Storage'}, False),
     ({'error': 'unchunked simple update failed: 507 Insufficient Storage\nresponse body'}, True),
@@ -26,7 +26,7 @@ def test_quota_receipt_only_classifies_current_staging_upload(changes, expected)
                   started_at=timestamp(100), completed_at=timestamp(101),
                   error='unchunked simple update failed: 507 Insufficient Storage')
     record.update(changes)
-    assert quota_receipt([record], 'staging/payload', 'qa:', 99, 102) is expected
+    assert quota_receipt([record], 'staging/payload', 99, 102) is expected
 
 
 @pytest.mark.skipif(os.name == 'nt', reason='Unix socket permissions')

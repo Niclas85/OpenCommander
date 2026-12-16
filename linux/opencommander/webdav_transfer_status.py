@@ -73,10 +73,10 @@ def receipts(endpoint):
     return []
 
 
-def quota_receipt(records, relative, remote, since, now):
+def quota_receipt(records, relative, since, now):
     for record in reversed(records):
         if (not isinstance(record, dict) or record.get('name') != relative or
-                record.get('dstFs') != remote or record.get('what') != 'transferring'):
+                record.get('what') != 'transferring'):
             continue
         try:
             start = datetime.fromisoformat(record['started_at']).timestamp()
@@ -103,7 +103,8 @@ def confirms_quota(state, path, since):
         endpoint = private_socket(state, root.name)
         if endpoint is None or not stat.S_ISSOCK(endpoint.lstat().st_mode):
             return False
-        return quota_receipt(receipts(endpoint), path.relative_to(root).as_posix(),
-                             root.name + ':', since, time.time())
+        # The profile-specific socket and verified mount supply the identity.
+        # The backend's dstFs is a display string and varies by provider.
+        return quota_receipt(receipts(endpoint), path.relative_to(root).as_posix(), since, time.time())
     except (OSError, ValueError, HTTPException):
         return False
