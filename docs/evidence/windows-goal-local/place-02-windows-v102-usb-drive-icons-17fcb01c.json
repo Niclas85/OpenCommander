@@ -1,0 +1,44 @@
+{
+  "case": "PLACE-02",
+  "variant": "USB icons in Places and Connections",
+  "status": "passed",
+  "windows_package": "v102 x64 / 0.3.25rc13",
+  "product_commit": "17fcb01c",
+  "mac_design_source": "95c069a:ios/OpenCommander/ViewController+LocationsBar.swift",
+  "mac_design": "Orange external-drive icon",
+  "package": {
+    "entries": 751,
+    "manifest_sha256": "752dcf4ee420cc6a6096b2c700ad555d25696113b1736da7926d2af45575e6fc",
+    "app_exe_sha256": "807ee7151a5f929d9fca77c90f9f87f49c7a938946d75866e756a583b12e35ab",
+    "previous_manifest_sha256": "92435d352c22ee79c903d7c3cfedbfd197f5dc2e4304beb6b650be64ec0fb3bf",
+    "format": "unpacked portable Windows package",
+    "changed_modules": [
+      "opencommander.places_ui"
+    ],
+    "zip_sha256": "c839fe91da9a7754647d90191ab0751b716c110c5cb87444beb7c3bb7aebb475",
+    "zip_bytes": 130176475,
+    "zip_members_verified": 751
+  },
+  "clean_extraction_files_verified_against_manifest": 751,
+  "desktop_checks": {
+    "places_dark": "both USB buttons orange; Filesystem and mapped share retain distinct native symbols",
+    "places_light": "both USB buttons orange; Filesystem and mapped share retain distinct native symbols",
+    "connections_light": "D: and E: each show orange icon and USB label; C: shows Drive and mapped share shows Network",
+    "test_windows_closed": true
+  },
+  "render_check": {
+    "pixel_sizes": [
+      16,
+      24,
+      36,
+      48
+    ],
+    "usb_differs_from_fixed": true,
+    "fixed_network_optical_match_Qt": true
+  },
+  "source_regression": {
+    "passed": 8,
+    "failed": 0,
+    "junit_sha256": "b57a236b5084ce5821703e9de94de0f9d5bf8891b7cc391cf12b056b985f0e38"
+  }
+}

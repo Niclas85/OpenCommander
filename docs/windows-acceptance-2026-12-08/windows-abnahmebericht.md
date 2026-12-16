@@ -1,5 +1,9 @@
 # Windows-Abnahme · 8. Dezember 2026
 
+## Windows v102 · USB-Laufwerksymbole
+
+USB-Laufwerke erscheinen in der Ortsleiste und unter Verbindungen mit einem orangefarbenen Symbol. Die entpackte Windows-v102-EXE aus `17fcb01c` zeigte WD Elements und SanDisk in Hell und Dunkel als USB-Laufwerke. Im Verbindungsdialog waren das interne Laufwerk und die Netzfreigabe weiterhin anhand ihrer Windows-Symbole und Beschriftungen unterscheidbar. Acht gezielte Regressionstests bestanden. Alle 751 Dateien stimmten nach der neuen ZIP-Extraktion mit dem Manifest überein. [Prüfprotokoll](../evidence/windows-goal-local/place-02-windows-v102-usb-drive-icons-17fcb01c.json) · [Windows-v102-Paket](../../build/qa-v102-usb-icon/package-reviewed/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-v102-usb-icon/package-reviewed/artifacts/SHA256SUMS)
+
 ## Aktueller Stand · Windows v101
 
 Der reguläre Windows-Gesamtlauf aus ed05fefc prüfte 1’379 Fälle. 1’355 bestanden im automatisierten Lauf, 24 wurden dort übersprungen und kein Test schlug fehl. Die 17 Fensterfälle wurden unter Windows mit dem UI-Code aus dem geprüften Paket nachgeholt. Zusammen sind 1’372 Fälle bestanden und 7 übersprungen. Die übrigen Varianten betreffen Windows-Symlinkrechte und Linux-spezifische Dienste. [Prüfprotokoll und JUnit-Prüfsummen](../evidence/windows-goal-local/windows-v101-full-regression-ed05fefc.json)

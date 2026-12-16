@@ -6,6 +6,10 @@ Die vorhandenen Windows-Korrekturen und Prüfunterlagen blieben erhalten. Der Ar
 
 ## Bildvergleich
 
+### USB-Symbole in Windows v102
+
+USB-Laufwerke erscheinen in der Ortsleiste und unter Verbindungen mit einem orangefarbenen Symbol. Die entpackte Windows-v102-EXE aus `17fcb01c` zeigte WD Elements und SanDisk in Hell und Dunkel als USB-Laufwerke. Im Verbindungsdialog waren das interne Laufwerk und die Netzfreigabe weiterhin anhand ihrer Windows-Symbole und Beschriftungen unterscheidbar. Das orange Symbol entspricht der Kennzeichnung externer Laufwerke in der verfügbaren Mac-Referenz zu Build 708. [Prüfprotokoll](../evidence/windows-goal-local/place-02-windows-v102-usb-drive-icons-17fcb01c.json)
+
 ### Kurzhilfe in Windows v101
 
 Die Hilfe zeigt die Tastenkürzel in der gewählten Sprache. Die Suche findet auch die jeweils andere Schreibweise. Der Eintrag zur Vorschau nennt zusätzlich Strg+Y beziehungsweise Ctrl+Y. [Prüfprotokoll und SHA-256](../evidence/windows-goal-local/prop-05-windows-v101-localized-help-ed05fefc.json)
