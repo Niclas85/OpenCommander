@@ -26,7 +26,11 @@ def exec_quote(value):
     return '"' + value.replace('\\', '\\\\\\\\').replace('"', '\\\\"').replace('`', '\\\\`').replace('$', '\\\\$').replace('%', '%%') + '"'
 icon = root / '_internal/opencommander/assets/opencommander.png'
 entry = '[Desktop Entry]\nType=Application\nName=OpenCommander\nComment=Two-pane file manager\n'
-entry += 'Exec=' + exec_quote(str(root / 'opencommander')) + ' %u\n'
+executable = str(root / 'opencommander')
+# GIO checks the first Exec token before expanding Desktop Entry field codes.
+# Use a literal launcher token when the binary path itself contains a percent.
+command = ('/usr/bin/env -- ' if '%' in executable else '') + exec_quote(executable)
+entry += 'Exec=' + command + ' %u\n'
 entry += 'Icon=' + str(icon).replace('\\', '\\\\') + '\nTerminal=false\nMimeType=inode/directory;\nCategories=System;FileManager;\nStartupNotify=true\n'
 path = applications / 'opencommander.desktop'
 staged = None
