@@ -1,0 +1,107 @@
+{
+  "build": "Windows v142 x64",
+  "product_commit": "2ee029ae",
+  "exe_sha256": "efe1b1c7c6ff6b53ad2ab17f4c6b125a932cb78ab3494b24ad9cf0fec5961cbc",
+  "source_archive_sha256": "fe2a555add4b242e4af2131f8eaa4322c60e83a37c7f528894a92068fb15d270",
+  "transport": "Private native Qt desktop, with the real packaged OLE data source and Windows Shell folder IDropTarget. The inter-window mouse gesture is a separate test.",
+  "native_shell_copy": {
+    "files": {
+      "  Datei-日本語.txt": "b2fb86180e06ad7c862f08adaa6ed0d3693b90d7daae3b507d377adceec21f46",
+      "  Test.Top/  Blank file.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "  Test.Top/Sub.Dir/  入れ子𠮷.txt": "959e8f5e2e0a17dd4c525eaecc847ec4c974ad58a86a0a20b41248cbc3a280b0"
+    },
+    "empty_folder": "  Test.Top/  Empty folder",
+    "allowed_effect": "copy",
+    "file_modified_times_preserved": true
+  },
+  "cancel_callback_and_staging_cleanup_verified": true,
+  "in_app_reentry": {
+    "files": {
+      "  Datei-日本語.txt": "b2fb86180e06ad7c862f08adaa6ed0d3693b90d7daae3b507d377adceec21f46",
+      "  Test.Top/  Blank file.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "  Test.Top/Sub.Dir/  入れ子𠮷.txt": "959e8f5e2e0a17dd4c525eaecc847ec4c974ad58a86a0a20b41248cbc3a280b0"
+    },
+    "empty_folder": "  Test.Top/  Empty folder",
+    "unexpected_token_rejected": true
+  },
+  "packaged_bytecode": [
+    "opencommander.file_drag",
+    "opencommander.i18n",
+    "opencommander.ui",
+    "opencommander.windows_archive_drag"
+  ],
+  "test_app_closed": true,
+  "case": "REG-DROP-02",
+  "status": "partial",
+  "package": {
+    "product_commit": "2ee029ae",
+    "entries": 762,
+    "zip_members_verified": 762,
+    "zip_sha256": "8596a9cc1566161a74d5863d9330a8559b899930f472fc5b99152ec840e1b8ad",
+    "zip_bytes": 124525007,
+    "bundle_exe_sha256": "efe1b1c7c6ff6b53ad2ab17f4c6b125a932cb78ab3494b24ad9cf0fec5961cbc",
+    "manifest_sha256": "61e7015540cae96fce004efade8b9c2986c2aa3432a3c4edcc7b8014aeb889e1",
+    "checked_publisher_google": true,
+    "path": "build/qa-v142-archive-virtual-tree/build-source/windows/artifacts/OpenCommander-windows-x64.zip",
+    "executable_smoke": {
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    }
+  },
+  "native_executable_zip_view": {
+    "status": "passed",
+    "product_commit": "2ee029ae",
+    "build": "Windows v142 x64",
+    "exe_sha256": "efe1b1c7c6ff6b53ad2ab17f4c6b125a932cb78ab3494b24ad9cf0fec5961cbc",
+    "source_archive_sha256": "cdab92f6d47df30d4cb250b85f634d22fd8b74c91bf03588afee25a2e7a86e0f",
+    "archive_names": [
+      "  Datei-日本語.txt",
+      "  Ordner.mit.Punkt"
+    ],
+    "screenshot": {
+      "name": "zip-preserved-original-names.png",
+      "sha256": "dd4dc3463a13c87e8802b58d101d8831c750ba1fcd889ce7b8a9992820eea98b",
+      "width": 1270,
+      "height": 880,
+      "path": "build/qa-v142-archive-virtual-tree/28570dc99a/zip-preserved-original-names.png"
+    },
+    "app_closed": true
+  },
+  "windows_source_tests": {
+    "passed": 61,
+    "junit": "build/qa-v142-archive-virtual-tree/source-profile/archive-virtual-source.xml",
+    "sha256": "6aad0a56543dbd1b6825dd67b8d14aec40da504be07548a335e74232ace07f0c"
+  },
+  "linux_targeted_tests": {
+    "passed": 49,
+    "skipped": 14,
+    "log": "build/qa-v142-archive-virtual-tree/linux-archive-retest.log",
+    "sha256": "bd99c04883cc089d9a2ee90e569df74d33c2f9fc9917d176e0885cfbeb050f9a"
+  },
+  "remaining": "A real mouse drag to a separate Explorer window has not yet been repeated on v142. If the relative name exceeds the native descriptor capacity of 259 UTF-16 units, the fallback retains the warning. The interactive OLE loop cannot be exercised on the non-input test desktop. Cancellation tested the callback and staging cleanup separately.",
+  "descriptor_limit_probe": {
+    "log": "build/qa-v142-archive-virtual-tree/descriptor-limit.log",
+    "sha256": "b81425233d87c48873b6bc63d8b46875005a09cfeee9924b5f76eadc768bb569",
+    "result": [
+      {
+        "relative_utf16_units": 259,
+        "source_visible_under_native_path": true,
+        "virtual_supported": true
+      },
+      {
+        "relative_utf16_units": 260,
+        "source_visible_under_native_path": true,
+        "virtual_supported": false
+      }
+    ]
+  },
+  "native_regression": {
+    "passed": 74,
+    "junit": "build/qa-v142-archive-virtual-tree/windows-whole-suite-native-followup.xml",
+    "sha256": "6cd25f38037df93ddcc552144ea0efd943f7459529ecf903058bc9ae452f116f"
+  }
+}
