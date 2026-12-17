@@ -1,0 +1,70 @@
+--- a/lib/oauthutil/oauthutil.go
++++ b/lib/oauthutil/oauthutil.go
+@@ -356,0 +357,5 @@
++			if !ts.config.ClientCredentialFlow && ts.token != nil {
++				if receiptErr := recordMountRenewal(ts.name, ts.token.RefreshToken, token.RefreshToken); receiptErr != nil {
++					fs.Errorf(ts.name, "Could not record OpenCommander mount renewal")
++				}
++			}
+--- /dev/null
++++ b/lib/oauthutil/opencommander_mount_renewal.go
+@@ -0,0 +1,59 @@
++package oauthutil
++
++import (
++	"crypto/hmac"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"os"
++	"path/filepath"
++)
++
++type mountRenewalReceipt struct {
++	Before    string
++	After     string
++	Signature string
++}
++
++func digestMountGrant(grant string) string {
++	sum := sha256.Sum256([]byte(grant))
++	return hex.EncodeToString(sum[:])
++}
++
++// Record only a refresh transition returned by the OAuth TokenSource. A reread of
++// an independently changed config is never by itself a source of a receipt.
++func recordMountRenewal(remote, before, after string) error {
++	dir := os.Getenv("OPENCOMMANDER_MOUNT_RENEWAL_DIRECTORY")
++	if dir == "" || remote != os.Getenv("OPENCOMMANDER_MOUNT_RENEWAL_REMOTE") ||
++		before == "" || after == "" || before == after {
++		return nil
++	}
++	scope := os.Getenv("OPENCOMMANDER_MOUNT_RENEWAL_SCOPE")
++	key, err := hex.DecodeString(os.Getenv("OPENCOMMANDER_MOUNT_RENEWAL_KEY"))
++	if err != nil || len(key) != 32 || len(scope) != 64 || !filepath.IsAbs(dir) {
++		return os.ErrInvalid
++	}
++
++	receipt := mountRenewalReceipt{Before: digestMountGrant(before), After: digestMountGrant(after)}
++	mac := hmac.New(sha256.New, key)
++	mac.Write([]byte("opencommander-oauth-renewal-v1\n" + remote + "\n" + scope + "\n" + receipt.Before + "\n" + receipt.After))
++	receipt.Signature = hex.EncodeToString(mac.Sum(nil))
++
++	temporary, err := os.CreateTemp(dir, ".renewal-")
++	if err != nil {
++		return err
++	}
++	defer os.Remove(temporary.Name())
++	err = json.NewEncoder(temporary).Encode(receipt)
++	if err == nil {
++		err = temporary.Sync()
++	}
++	closeErr := temporary.Close()
++	if err == nil {
++		err = closeErr
++	}
++	if err != nil {
++		return err
++	}
++	return os.Rename(temporary.Name(), filepath.Join(dir, receipt.After+".json"))
++}

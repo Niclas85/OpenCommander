@@ -44,7 +44,7 @@ def main():
             raise SystemExit('The iCloud helper executable and license notices are required together.')
         version = subprocess.run([str(icloud_helper), 'version'], check=True, text=True,
                                  capture_output=True, timeout=10).stdout.splitlines()
-        if not version or version[0] != 'rclone v1.75.2-opencommander.3':
+        if not version or version[0] != 'rclone v1.75.2-opencommander.4':
             raise SystemExit('The iCloud helper does not match the supported version.')
     build.mkdir(exist_ok=True)
     env = dict(os.environ, QT_QPA_PLATFORM='offscreen', PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1',

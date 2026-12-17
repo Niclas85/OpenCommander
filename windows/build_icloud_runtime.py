@@ -9,19 +9,23 @@ import tarfile
 from tempfile import TemporaryDirectory
 
 SOURCE_SHA256 = '68afd7f68c84bd978966feae2116339aa7bf454b39c573910c462e87c3774d5a'
-VERSION = 'v1.75.2-opencommander.3'
+VERSION = 'v1.75.2-opencommander.4'
 REPO = Path(__file__).resolve().parents[1]
 PATCHES = (REPO / 'ios/rclone-icloud-file-revision-v1.75.2.patch',
-           REPO / 'windows/rclone-onedrive-list-parent-v1.75.2.patch')
+           REPO / 'windows/rclone-onedrive-list-parent-v1.75.2.patch',
+           REPO / 'windows/rclone-mount-renewal-v1.75.2.patch')
 MAIN = '''package main
 
 import (
+    _ "github.com/rclone/rclone/backend/dropbox"
+    _ "github.com/rclone/rclone/backend/drive"
     _ "github.com/rclone/rclone/backend/iclouddrive"
     _ "github.com/rclone/rclone/backend/local"
     _ "github.com/rclone/rclone/backend/onedrive"
     "github.com/rclone/rclone/cmd"
     _ "github.com/rclone/rclone/cmd/backend"
     _ "github.com/rclone/rclone/cmd/config"
+    _ "github.com/rclone/rclone/cmd/cmount"
     _ "github.com/rclone/rclone/cmd/copy"
     _ "github.com/rclone/rclone/cmd/copyto"
     _ "github.com/rclone/rclone/cmd/deletefile"
@@ -65,14 +69,15 @@ def main():
         for original in PATCHES:
             patch = staging / original.name
             patch.write_bytes(original.read_bytes().replace(b'\r\n', b'\n'))
-            subprocess.run(['git', 'apply', '--check', patch], cwd=source, env=git_env, check=True)
-            subprocess.run(['git', 'apply', patch], cwd=source, env=git_env, check=True)
+            options = ['--unidiff-zero'] if 'mount-renewal' in original.name else []
+            subprocess.run(['git', 'apply', *options, '--check', patch], cwd=source, env=git_env, check=True)
+            subprocess.run(['git', 'apply', *options, patch], cwd=source, env=git_env, check=True)
         entry = source / 'opencommander_main.go'
         entry.write_text(MAIN, encoding='utf-8', newline='\n')
         result = staging / 'runtime'
         result.mkdir()
         binary = result / 'OpenCommanderCloudRclone.exe'
-        subprocess.run([go, 'build', '-mod=readonly', '-trimpath', '-buildvcs=false',
+        subprocess.run([go, 'build', '-tags', 'cmount', '-mod=readonly', '-trimpath', '-buildvcs=false',
                         '-ldflags', f'-s -w -X github.com/rclone/rclone/fs.Version={VERSION}',
                         '-o', binary, entry.name], cwd=source, env=env, check=True)
         observed = subprocess.check_output([binary, 'version'], text=True).splitlines()
@@ -85,7 +90,7 @@ def main():
         for name in ('LICENSE', 'PATENTS'):
             shutil.copyfile(goroot / name, licenses / f'Go-{name}.txt')
         template = '{{if and .Module (not .Module.Main)}}{{.Module.Path}}|{{.Module.Version}}|{{.Module.Dir}}{{end}}'
-        modules = subprocess.check_output([go, 'list', '-mod=readonly', '-deps', '-f', template, entry.name],
+        modules = subprocess.check_output([go, 'list', '-tags', 'cmount', '-mod=readonly', '-deps', '-f', template, entry.name],
                                           cwd=source, env=env, text=True)
         for row in sorted(set(modules.splitlines()) - {''}):
             module, version, directory = row.split('|', 2)

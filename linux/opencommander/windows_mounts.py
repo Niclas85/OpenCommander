@@ -92,7 +92,8 @@ def processes():
     for process in psutil.process_iter(['pid', 'name', 'username', 'cmdline']):
         try:
             data = process.info
-            if (data['name'] or '').lower() != 'rclone.exe' or (data['username'] or '').casefold() != user:
+            if ((data['name'] or '').lower() not in ('rclone.exe', 'opencommandercloudrclone.exe')
+                    or (data['username'] or '').casefold() != user):
                 continue
             args = data['cmdline'] or []
             if 'mount' not in args:
@@ -468,8 +469,9 @@ def mount_profile(main, profile, cancel):
         raise RuntimeError('WinFsp-Registrierung konnte nicht gelesen werden. Windows-Zugriff prüfen und erneut verbinden. / '
                            'Could not read the WinFsp registration. Check Windows access and reconnect.') from error
     binary = rclone_runtime.ensure_cloud_backend(cancel)
+    renewal_environment = {}
     if profile['kind'] in ('onedrive', 'drive', 'dropbox') and not profile.get('external'):
-        from .cloud_binding import check
+        from .cloud_binding import check, mount_environment
         from .cloud_listing import CloudListings, LISTING_TIMEOUT
 
         # The mount would otherwise rotate an expired token outside the account-binding transaction.
@@ -477,6 +479,11 @@ def mount_profile(main, profile, cancel):
         listings.renew_oauth(binary, config, profile['id'], cancel, time.monotonic() + LISTING_TIMEOUT,
                             provider_kind=profile['kind'])
         check(config, profile)
+        verified_runtime = rclone_runtime.verified_listing_binary()
+        if verified_runtime:
+            renewal_environment = mount_environment(config, profile)
+            if renewal_environment:
+                binary = verified_runtime
     root.parent.mkdir(parents=True, exist_ok=True)
     if os.path.lexists(root):
         # Only rmdir an empty, ordinary leftover mount directory. Never recurse.
@@ -488,6 +495,12 @@ def mount_profile(main, profile, cancel):
         port = listener.getsockname()[1]
     password = secrets.token_urlsafe(32)
     env = server_connections.credential_environment(main, profile)
+    if renewal_environment:
+        # The signed receipt must describe the saved profile, without inherited
+        # backend or remote configuration overrides.
+        env = {name: value for name, value in env.items()
+               if not name.upper().startswith(('RCLONE_', 'OPENCOMMANDER_MOUNT_RENEWAL_'))}
+        env.update(renewal_environment)
     env.update(RCLONE_RC_USER='OpenCommander', RCLONE_RC_PASS=password)
     command = [binary, '--config', str(config), 'mount', remote, str(root),
                '--vfs-cache-mode', 'off', '--dir-cache-time', '5s', '--contimeout', '10s', '--timeout', '20s',

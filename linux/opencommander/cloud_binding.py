@@ -72,6 +72,11 @@ def _read(path):
             or ('pending' in state and (not isinstance(state['pending'], str) or not digest.fullmatch(state['pending'])))
             or not isinstance(state.get('retired', []), list)):
         raise ValueError('Invalid cloud account binding')
+    anchor = state.get('mount_anchor')
+    if 'mount_anchor' in state and (not isinstance(anchor, dict)
+            or any(not isinstance(anchor.get(key), str) or not digest.fullmatch(anchor[key])
+                   for key in ('scope', 'grant'))):
+        raise ValueError('Invalid cloud mount renewal anchor')
     for binding in state.get('retired', []):
         if not isinstance(binding, dict) or any(
                 not isinstance(binding.get(key), str) or not digest.fullmatch(binding[key])
@@ -125,14 +130,44 @@ def check(configuration, profile, *, snapshot=None):
             identity = _section_identity(section)
             _write(path, dict(current=observed, identity=identity))
             return identity
+        previously_anchored = state.get('mount_anchor')
+        if previously_anchored:
+            from . import mount_renewal
+
+            current_anchor = mount_renewal.anchor(section)
         if observed not in (state['current'], state.get('pending')):
-            raise CloudBindingChanged()
-        if 'pending' in state:
-            # Either side of a known token write is recoverable after a crash.
+            if not previously_anchored or not mount_renewal.verified(configuration, profile['id'],
+                                                                    previously_anchored, current_anchor):
+                raise CloudBindingChanged()
+        if state['current'] != observed or 'pending' in state:
+            # The resulting grant is recoverable after interruption, and a
+            # later mount refresh starts from the newly accepted connection.
             state['current'] = observed
-            del state['pending']
+            state.pop('pending', None)
+            if previously_anchored:
+                if current_anchor and current_anchor['scope'] == previously_anchored['scope']:
+                    state['mount_anchor'] = current_anchor
+                else:
+                    state.pop('mount_anchor', None)
             _write(path, state)
         return state['identity']
+
+
+def mount_environment(configuration, profile):
+    from . import mount_renewal
+    from .cloud_trash import _read_section
+
+    path = _path(configuration, profile['id'])
+    with _lock:
+        section = _read_section(configuration, profile)
+        check(configuration, profile, snapshot=section)
+        environment = mount_renewal.environment(configuration, profile['id'], section)
+        if environment:
+            state = _read(path)
+            anchor = mount_renewal.anchor(section)
+            if state.get('mount_anchor') != anchor:
+                _write(path, dict(state, mount_anchor=anchor))
+        return environment
 
 
 @contextmanager
@@ -154,6 +189,14 @@ def renewing(configuration, identifier, before, after):
         _write(path, dict(state, current=previous, pending=next_))
         yield
         state.pop('pending', None)
+        if state.get('mount_anchor'):
+            from .mount_renewal import anchor
+
+            updated = anchor(after)
+            if updated and updated['scope'] == state['mount_anchor']['scope']:
+                state['mount_anchor'] = updated
+            else:
+                state.pop('mount_anchor', None)
         _write(path, dict(state, current=next_))
 
 
@@ -237,6 +280,7 @@ def confirm(configuration, profile, expected):
             if previous not in retired:
                 retired.append(previous)
             state['identity'] = known or token_hex(32)
+            state.pop('mount_anchor', None)
         state['current'] = observed
         state.pop('pending', None)
         _write(path, state)

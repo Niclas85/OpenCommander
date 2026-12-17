@@ -20,6 +20,62 @@ def credentials(name):
                 token=json.dumps(dict(access_token=f'access-{name}', refresh_token=f'refresh-{name}')))
 
 
+@pytest.mark.parametrize('result', ['valid', 'forged', 'other-scope', 'unrelated', 'confirmed-other-account'])
+def test_mount_renewal_requires_a_signed_chain_for_the_bound_place(place, monkeypatch, result):
+    from hashlib import sha256
+    import hmac
+    from pathlib import Path
+
+    from opencommander import windows_native
+
+    configuration, profile = place
+    remote = profile['id']
+    keyring = {}
+
+    def credentials_store(_configuration, _name, action, value=None):
+        if action == 'lookup':
+            return keyring.get('secret')
+        keyring['secret'] = value
+
+    monkeypatch.setattr(windows_native, 'keyring', credentials_store)
+    monkeypatch.setattr(windows_native, 'protect_private_directory', lambda path: None)
+    original = credentials('original')
+    write_config(configuration, remote, original)
+    identity = cloud_binding.check(configuration, profile)
+    env = cloud_binding.mount_environment(configuration, profile)
+    scope = env['OPENCOMMANDER_MOUNT_RENEWAL_SCOPE']
+    receipt_dir = Path(env['OPENCOMMANDER_MOUNT_RENEWAL_DIRECTORY'])
+    grant = lambda name: sha256(('refresh-' + name).encode()).hexdigest()
+
+    def record(before, after, *, forged=False):
+        before, after = grant(before), grant(after)
+        payload = '\n'.join(('opencommander-oauth-renewal-v1', remote, scope, before, after))
+        key = bytes(32) if forged else bytes.fromhex(keyring['secret'])
+        signature = hmac.digest(key, payload.encode(), 'sha256').hex()
+        receipt = {'Before': before, 'After': after, 'Signature': signature}
+        (receipt_dir / (after + '.json')).write_text(json.dumps(receipt), encoding='utf-8')
+
+    record('unrelated' if result == 'unrelated' else 'original', 'first', forged=result == 'forged')
+    record('first', 'new')
+    candidate = credentials('new')
+    if result == 'confirmed-other-account':
+        write_config(configuration, remote, credentials('replacement'))
+        replacement = cloud_binding.confirm(configuration, profile, cloud_binding.preview(configuration, profile))
+        assert replacement != identity
+    if result == 'other-scope':
+        candidate['drive_id'] = 'another-drive'
+    write_config(configuration, remote, candidate)
+    if result != 'valid':
+        with pytest.raises(cloud_binding.CloudBindingChanged):
+            cloud_binding.check(configuration, profile)
+        return
+
+    assert cloud_binding.check(configuration, profile) == identity
+    assert cloud_binding.profile_generation(configuration, profile) is None
+    assert cloud_binding.preview(configuration, profile)[0]['mount_anchor']['grant'] == grant('new')
+    assert cloud_binding.check(configuration, profile) == identity
+
+
 @pytest.mark.parametrize('published', [False, True])
 def test_recovers_both_sides_of_an_interrupted_token_write(place, published):
     configuration, profile = place
