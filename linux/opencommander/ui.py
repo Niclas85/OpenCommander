@@ -3307,15 +3307,15 @@ class MainWindow(QMainWindow):
                     pane.selection_changed()
         self.run_operation(action, removed)
 
-    def file_confirmation_names(self, paths):
+    def file_confirmation_names(self, paths, *, full=False):
         count = len(paths)
         lead = ''
         if count > 1:
             lead = f'{count} ausgewählt' if self.language == 'de' else f'{count} selected'
         examples = []
-        for path in paths[:3]:
+        for path in paths if full else paths[:3]:
             name = ''.join(' ' if not char.isprintable() else char for char in path.name)
-            examples.append(name if len(name) <= 48 else f'{name[:32]}…{name[-15:]}')
+            examples.append(name if full or len(name) <= 48 else f'{name[:32]}…{name[-15:]}')
         remaining = count - len(examples)
         if remaining:
             examples.append(f'… (+{remaining})')
@@ -3341,8 +3341,13 @@ class MainWindow(QMainWindow):
                 return None
             title = self.tr_key('provider_trash_confirmation')
             destinations = ', '.join(dict.fromkeys(PROVIDERS[kind] for kind in providers))
-            message = self.tr_key('provider_trash_restore').format(provider=destinations) + '\n' + self.file_confirmation_names(paths)
+            names = self.file_confirmation_names(paths)
+            message = self.tr_key('provider_trash_restore').format(provider=destinations) + '\n' + names
             dialog = QMessageBox(QMessageBox.Question, title, message, QMessageBox.NoButton, owner)
+            dialog.setTextFormat(Qt.PlainText)
+            full_names = self.file_confirmation_names(paths, full=True)
+            if full_names != names:
+                dialog.setDetailedText(full_names)
             confirm = dialog.addButton(title, QMessageBox.AcceptRole)
             cancel = dialog.addButton(self.tr_key('cancel'), QMessageBox.RejectRole)
             dialog.setDefaultButton(cancel)

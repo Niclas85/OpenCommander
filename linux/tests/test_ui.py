@@ -542,6 +542,35 @@ def test_provider_trash_has_localized_confirmation_and_safe_default(window, app,
     assert result == (([entry.path], [(selection, entry)]) if accept else None)
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows direct online trash')
+@pytest.mark.parametrize('language', ['de', 'en'])
+def test_provider_trash_confirmation_keeps_full_names_available(window, app, monkeypatch, language):
+    from PySide6.QtCore import QTimer
+    from opencommander import cloud_trash
+    from opencommander.filesystem import Entry
+
+    names = ['QA ' + 'Long report & supporting notes ' * 3 + '.txt', 'Second.txt', 'Third.txt', 'Fourth.txt']
+    directory = window.panes[0].directory
+    entries = [Entry(name, directory / name, False) for name in names]
+    window.language = language
+    monkeypatch.setattr(cloud_trash, 'provider_for', lambda *_: 'onedrive')
+    monkeypatch.setattr(cloud_trash, 'select', lambda *_: object())
+    observed = {}
+
+    def inspect_dialog():
+        dialog = app.activeModalWidget()
+        observed['summary'] = dialog.text()
+        observed['details'] = dialog.detailedText().splitlines()
+        observed['format'] = dialog.textFormat()
+        QTest.keyClick(dialog, Qt.Key_Escape)
+
+    QTimer.singleShot(0, inspect_dialog)
+    assert window.confirm_removal(entries, window) is None
+    assert names[0] not in observed['summary'] and names[-1] not in observed['summary']
+    assert observed['details'][1:] == names
+    assert observed['format'] == Qt.PlainText
+
+
 def test_path_delete_is_text_editing_not_file_removal(window, app):
     pane = window.panes[0]
     pane.table.selectRow(0)
