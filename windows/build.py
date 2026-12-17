@@ -47,7 +47,8 @@ def main():
         if not version or version[0] != 'rclone v1.75.2-opencommander.3':
             raise SystemExit('The iCloud helper does not match the supported version.')
     build.mkdir(exist_ok=True)
-    env = dict(os.environ, QT_QPA_PLATFORM='offscreen', PYTHONUTF8='1', PYTHONPATH=str(SOURCE))
+    env = dict(os.environ, QT_QPA_PLATFORM='offscreen', PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1',
+               PYTHONPATH=str(SOURCE))
     sys.path.insert(0, str(SOURCE))
     from opencommander import __version__, rclone_runtime
     import threading
