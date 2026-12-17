@@ -1,0 +1,125 @@
+{
+  "build": "Windows v161",
+  "product_commit": "f8dead0d1de95022a40bf3e92ecf193d1fc710d2",
+  "exe_sha256": "818ea92ca3165484bd133bb6f273a374f9b048bdac78c7d72fc6a84b31b10dce",
+  "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+  "counts": [
+    {
+      "phase": "transient",
+      "action": "/2/files/get_metadata",
+      "status": 401,
+      "count": 1
+    },
+    {
+      "phase": "transient",
+      "action": "/2/files/list_folder",
+      "status": 401,
+      "count": 1
+    },
+    {
+      "phase": "transient",
+      "action": "refresh",
+      "status": 503,
+      "count": 20
+    },
+    {
+      "phase": "recover",
+      "action": "/2/files/get_metadata",
+      "status": 401,
+      "count": 1
+    },
+    {
+      "phase": "recover",
+      "action": "/2/files/list_folder",
+      "status": 401,
+      "count": 1
+    },
+    {
+      "phase": "recover",
+      "action": "refresh",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "phase": "recover",
+      "action": "/2/files/get_metadata",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "phase": "recover",
+      "action": "/2/files/list_folder",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "phase": "reopen",
+      "action": "/2/files/get_metadata",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "phase": "reopen",
+      "action": "/2/files/list_folder",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "phase": "revoked",
+      "action": "/2/files/get_metadata",
+      "status": 401,
+      "count": 1
+    },
+    {
+      "phase": "revoked",
+      "action": "/2/files/list_folder",
+      "status": 401,
+      "count": 1
+    },
+    {
+      "phase": "revoked",
+      "action": "refresh",
+      "status": 400,
+      "count": 4
+    }
+  ],
+  "backend": "Unmodified packaged EXE and rclone; synthetic OAuth and Dropbox HTTPS on loopback",
+  "renewable_credential_preserved": true,
+  "account_binding_preserved": true,
+  "fresh_process_listed_without_renewal": true,
+  "rejected_grant_configuration_preserved": true,
+  "local_control_sha256": "aa426ab97d1d8b569aa837f37cef5f3071bde704b0a4c87c65696182d3153e87",
+  "all_test_processes_closed": true,
+  "recovery": "Retry button after a cold start without a cached listing",
+  "transient_notice": [
+    "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+    "Erneut laden / Retry"
+  ],
+  "revoked_control": [
+    "Repair connection …"
+  ],
+  "temporary_503_preserved_credentials": true,
+  "seconds_until_retry_visible": 18.69,
+  "zip_sha256": "32391dcf2e187c2a5f2b68777bbddf203cfbbe9945ba588b2457087871678ee0",
+  "case": "CLOUD-05",
+  "date_local": "2026-12-17",
+  "expected": "A cold launch during a temporary OAuth outage presents a retry action before repeating an already rejected bearer. Manual Retry renews the saved account once after recovery. A rejected renewal grant remains a distinct repair action.",
+  "status": "passed_controlled_cold_start",
+  "archive_members_verified": 781,
+  "package_manifest_sha256": "de13c383d16c85b27acc03fcc32f88035cc928101ca37589e826074ca87593b5",
+  "targeted_regressions_passed": 145,
+  "v160_cold_start_observation": "No Retry action observed within 46 seconds, and a second file-list request used the already rejected bearer.",
+  "remaining": "Live revocation with a dedicated provider test account, including the Microsoft variant.",
+  "warm_listing_regression": {
+    "seconds_until_retry_visible": 13.83,
+    "cached_listing_status": [
+      "Gespeicherte Dateiliste / Cached listing · 2026-12-17 08:46:15+01:00 · 15 s alt · Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+      "Erneut laden / Retry"
+    ],
+    "repair_control": [
+      "Repair connection …"
+    ],
+    "successful_renewals": 1,
+    "all_test_processes_closed": true
+  }
+}
