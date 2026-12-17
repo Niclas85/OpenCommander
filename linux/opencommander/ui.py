@@ -4541,8 +4541,13 @@ class MainWindow(QMainWindow):
             return
         self.cloud_binding_dialog_open = True
         try:
-            answer = QMessageBox.question(self, title, profile['name'] + '\n\n' + details,
-                                          QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+            prompt = QMessageBox(QMessageBox.Question, title, profile['name'] + '\n\n' + details,
+                                 QMessageBox.Yes | QMessageBox.No, self)
+            prompt.button(QMessageBox.Yes).setText('&Ja' if de else '&Yes')
+            prompt.button(QMessageBox.No).setText('&Nein' if de else '&No')
+            prompt.setDefaultButton(QMessageBox.No)
+            prompt.setEscapeButton(QMessageBox.No)
+            answer = prompt.exec()
         finally:
             self.cloud_binding_dialog_open = False
         if answer != QMessageBox.Yes:

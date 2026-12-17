@@ -572,11 +572,11 @@ def test_window_confirms_changed_account_only_after_user_accepts(place, monkeypa
         wait_for(lambda: left.retry_loading.text() == 'Confirm account binding …')
         assert not file_names(left)
 
-        def dismiss(*args):
-            assert args[-1] == QMessageBox.No
+        def dismiss(prompt):
+            assert prompt.standardButton(prompt.defaultButton()) == QMessageBox.No
             return QMessageBox.No
 
-        monkeypatch.setattr(QMessageBox, 'question', dismiss)
+        monkeypatch.setattr(QMessageBox, 'exec', dismiss)
         left.retry_loading.click()
         assert not file_names(left)
 
@@ -584,12 +584,12 @@ def test_window_confirms_changed_account_only_after_user_accepts(place, monkeypa
             write_config(configuration, profile['id'], newer)
             return QMessageBox.Yes
 
-        monkeypatch.setattr(QMessageBox, 'question', change_while_open)
+        monkeypatch.setattr(QMessageBox, 'exec', change_while_open)
         left.retry_loading.click()
         wait_for(lambda: 'account changed' in window.status.text() and not window.busy)
         assert not file_names(left)
 
-        monkeypatch.setattr(QMessageBox, 'question', lambda *_: QMessageBox.Yes)
+        monkeypatch.setattr(QMessageBox, 'exec', lambda *_: QMessageBox.Yes)
         left.retry_loading.click()
         wait_for(lambda: file_names(left) == ['access-newer.txt'])
         assert window.status.text() == 'Account binding confirmed'
@@ -598,7 +598,12 @@ def test_window_confirms_changed_account_only_after_user_accepts(place, monkeypa
         window.close()
 
 
-def test_restored_place_repeats_account_confirmation_only_on_user_request(place, monkeypatch):
+@pytest.mark.parametrize('language,title,button_labels,action', [
+    ('en', 'Confirm account binding', ('&Yes', '&No'), 'Confirm account binding …'),
+    ('de', 'Kontobindung bestätigen', ('&Ja', '&Nein'), 'Kontobindung bestätigen …'),
+])
+def test_restored_place_repeats_account_confirmation_only_on_user_request(
+        place, monkeypatch, language, title, button_labels, action):
     from time import monotonic
 
     from PySide6.QtTest import QTest
@@ -616,8 +621,11 @@ def test_restored_place_repeats_account_confirmation_only_on_user_request(place,
     write_config(config, profile['id'], credentials('current'))
     questions = []
 
-    def decline(*args):
-        questions.append(args[1])
+    def decline(prompt):
+        questions.append(prompt.windowTitle())
+        assert prompt.standardButton(prompt.defaultButton()) == QMessageBox.No
+        assert prompt.standardButton(prompt.escapeButton()) == QMessageBox.No
+        assert (prompt.button(QMessageBox.Yes).text(), prompt.button(QMessageBox.No).text()) == button_labels
         return QMessageBox.No
 
     def invalid_mount(*_):
@@ -626,9 +634,9 @@ def test_restored_place_repeats_account_confirmation_only_on_user_request(place,
     app = QApplication.instance() or QApplication([])
     monkeypatch.setattr(ui.MainWindow, 'scan_integrations', lambda self: None)
     monkeypatch.setattr(online_ui, 'mount_profile', invalid_mount)
-    monkeypatch.setattr(QMessageBox, 'question', decline)
+    monkeypatch.setattr(QMessageBox, 'exec', decline)
     window = ui.MainWindow(state, local, local)
-    window.language = 'en'
+    window.language = language
     window.online_profiles = [profile]
     pane = window.panes[0]
     window.show()
@@ -644,12 +652,12 @@ def test_restored_place_repeats_account_confirmation_only_on_user_request(place,
     try:
         pane.navigate(cloud, online_restore=(profile, ''))
         restore()
-        assert questions == ['Confirm account binding']
+        assert questions == [title]
         restore()
-        assert questions == ['Confirm account binding']
-        assert pane.retry_loading.text() == 'Confirm account binding \u2026'
+        assert questions == [title]
+        assert pane.retry_loading.text() == action
         pane.retry_loading.click()
-        assert questions == ['Confirm account binding'] * 2
+        assert questions == [title] * 2
         assert cloud_binding.preview(config, profile)[0]['identity'] == identity
     finally:
         window.close()
