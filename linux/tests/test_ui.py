@@ -5344,16 +5344,21 @@ def test_parallel_transfers_have_independent_controls_and_responsive_gui(window,
     steps = []
     timer = QTimer(window)
     timer.setInterval(10)
-    timer.timeout.connect(lambda: ticks.append(time.monotonic()))
+    timer.setTimerType(Qt.TimerType.PreciseTimer)
+    timer.timeout.connect(lambda: ticks.append(time.perf_counter()))
     timer.start()
     try:
-        steps.append((time.monotonic(), 'queue first transfer'))
+        # Measure from before the first input until after the last one. Give
+        # Qt a turn between inputs that a user would send separately.
+        wait(app, lambda: len(ticks) >= 2)
+        steps.append((time.perf_counter(), 'queue first transfer'))
         window.transfer(paths=[first], directory=target.directory)
-        steps.append((time.monotonic(), 'queue second transfer'))
+        app.processEvents()
+        steps.append((time.perf_counter(), 'queue second transfer'))
         window.transfer(paths=[second], directory=target.directory)
-        steps.append((time.monotonic(), 'wait for both transfers to start'))
+        steps.append((time.perf_counter(), 'wait for both transfers to start'))
         wait(app, lambda: all(event.is_set() for event in entered.values()))
-        steps.append((time.monotonic(), 'toggle transfer details and pause first job'))
+        steps.append((time.perf_counter(), 'toggle transfer details and pause first job'))
         assert len(window.transfers.active) == 2
         cards = {Path(card.job['sources'][0]).name: card for card in window.transfers.cards.values()}
         one, two = cards[first.name], cards[second.name]
@@ -5367,24 +5372,30 @@ def test_parallel_transfers_have_independent_controls_and_responsive_gui(window,
         assert two.route.isVisible() and two.details.isVisible()
         assert one.state == two.state == 'running'
         assert not one.engine.cancel.is_set() and not two.engine.cancel.is_set()
+        app.processEvents()
         QTest.mouseClick(one.minimize, Qt.LeftButton)
         assert one.route.isVisible() and one.details.isVisible()
+        app.processEvents()
         QTest.mouseClick(one.pause, Qt.LeftButton)
         assert one.state == 'pausing' and one.engine.pause.is_set() and one.engine.cancel.is_set()
         assert not two.engine.cancel.is_set()
         assert 'warte' in one.title.text() or 'waiting' in one.title.text()
-        steps.append((time.monotonic(), 'open Settings / Locations'))
+        app.processEvents()
+        steps.append((time.perf_counter(), 'open Settings / Locations'))
         window.location_settings()
         assert window.location_settings_dialog.isVisible()
-        steps.append((time.monotonic(), 'close Settings / Locations'))
+        app.processEvents()
+        steps.append((time.perf_counter(), 'close Settings / Locations'))
         window.location_settings_dialog.close()
-        steps.append((time.monotonic(), 'navigate to the other directory'))
+        app.processEvents()
+        steps.append((time.perf_counter(), 'navigate to the other directory'))
         source.navigate(target.directory)
-        steps.append((time.monotonic(), 'wait for GUI heartbeats'))
-        wait(app, lambda: len(ticks) >= 5)
+        steps.append((time.perf_counter(), 'wait for GUI heartbeats'))
+        previous_ticks = len(ticks)
+        wait(app, lambda: len(ticks) >= previous_ticks + 2)
         start, end = max(zip(ticks, ticks[1:]), key=lambda interval: interval[1] - interval[0])
         gap = end - start
-        steps.append((time.monotonic(), 'heartbeat check finished'))
+        steps.append((time.perf_counter(), 'heartbeat check finished'))
         overlapping = [(name, after - before) for (before, name), (after, _) in zip(steps, steps[1:])
                        if before < end and after > start]
         assert gap < .5, f'GUI heartbeat gap {gap:.3f}s; overlapping steps: {overlapping}'
