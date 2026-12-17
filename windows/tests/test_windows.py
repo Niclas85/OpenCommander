@@ -3476,3 +3476,19 @@ def test_offline_cloud_cancellation_retains_cleanup_until_provider_is_verified(t
     assert worker.transfers.get('job') is None and not stage.exists() and not worker.history
     assert sentinel.read_bytes() == b'unrelated destination content'
     assert source.read_bytes() == b'untouched source'
+
+
+def test_replacement_path_preserves_the_actual_wsl_directory_entry(tmp_path, monkeypatch):
+    import win32api
+
+    from opencommander import operations, windows_native
+
+    original = tmp_path / 'QA FALL.TXT'
+    original.write_bytes(b'previous version')
+    alias = tmp_path / 'QA Fall.txt'
+    assert alias.samefile(original)
+    monkeypatch.setattr(windows_native, 'lexical_remote_location', lambda path: True)
+    monkeypatch.setattr(operations, 'windows_smb_share', lambda path: r'\\wsl.localhost\qa')
+    monkeypatch.setattr(win32api, 'GetLongPathName', lambda path: str(alias))
+
+    assert operations.replacement_path(alias).name == original.name

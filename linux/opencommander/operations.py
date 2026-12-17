@@ -397,6 +397,7 @@ def replacement_path(target):
 
     if managed(target):
         return target
+    share = None
     if lexical_remote_location(target):
         share = windows_smb_share(target)
         if not share or share.endswith('\\davwwwroot'):
@@ -412,6 +413,24 @@ def replacement_path(target):
         if exc.winerror not in (ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND):
             raise
         return target
+    if share and name == target.name and share.startswith(('\\\\wsl.localhost\\', '\\\\wsl$\\')):
+        # The WSL redirector can echo the queried spelling even after looking
+        # up an existing alias on a case-insensitive filesystem such as exFAT.
+        try:
+            identity = native_path(target).lstat()
+            aliases = []
+            if identity.st_ino:
+                with os.scandir(native_path(target.parent)) as entries:
+                    for entry in entries:
+                        if entry.name == name:
+                            return target
+                        if (entry.name.casefold() == name.casefold()
+                                and os.path.samestat(identity, os.lstat(entry.path))):
+                            aliases.append(entry.name)
+            if len(aliases) == 1:
+                name = aliases[0]
+        except OSError:
+            pass
     return target.with_name(name)
 
 
