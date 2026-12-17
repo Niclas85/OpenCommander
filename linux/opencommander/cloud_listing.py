@@ -335,6 +335,8 @@ def _retry_oauth_listing(command, config, remote, provider_kind, expected, cance
 _TEXT_LOG_PREFIX = re.compile(r'^\d{4}[-/]\d{2}[-/]\d{2}[ T]\S+\s+(ERROR|NOTICE|CRITICAL)\s*:\s*')
 _QUOTED_TEXT = re.compile(r""""(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'""")
 _JSON_ERROR_CODE = re.compile(r'(?<!\\)"(?:error|code|\.tag)"\s*:\s*"([a-z_]+)"', re.IGNORECASE)
+_QUOTED_OAUTH_ERROR = re.compile(
+    r'(?:^|:\s+)oauth2:\s+"(invalid_grant|temporarily_unavailable)"(?=$|[\s:])', re.IGNORECASE)
 _UNAUTHORIZED_STATUS = re.compile(
     r'^401(?:[ \t]+unauthorized)?(?=$|[:,]|[ \t]*$|[ \t]+\{)'
     r'|:[ \t]*401[ \t]+unauthorized[ \t]*$'
@@ -402,6 +404,8 @@ def provider_messages(stderr):
                 if separator:
                     line = diagnostic
         messages.extend(_JSON_ERROR_CODE.findall(line))
+        # Go's OAuth client sometimes logs just a quoted error code, with no JSON body.
+        messages.extend(_QUOTED_OAUTH_ERROR.findall(line))
         messages.append(_QUOTED_TEXT.sub(' ', line))
     return '\n'.join(messages).lower()
 
@@ -458,10 +462,11 @@ def provider_error(stderr, *, provider_kind=None):
         return CloudError(_CLOUD_RATE_LIMIT, True)
     if 'permission denied' in value or 'access denied' in value:
         return CloudError(_CLOUD_ACCESS_DENIED)
-    if _SERVICE_UNAVAILABLE_STATUS.search(value) or _TRANSPORT_EOF.search(value) or any(term in value for term in (
+    if ('temporarily_unavailable' in value.splitlines() or _SERVICE_UNAVAILABLE_STATUS.search(value)
+            or _TRANSPORT_EOF.search(value) or any(term in value for term in (
                                       'timeout', 'timed out', 'temporary failure', 'connection reset',
                                       'connection refused', 'network is unreachable', 'no such host',
-                                      'server error', '503 service', 'bad gateway', '504 gateway', '500 internal')):
+                                      'server error', '503 service', 'bad gateway', '504 gateway', '500 internal'))):
         return CloudError('Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error', True)
     return CloudError('Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable')
 

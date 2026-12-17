@@ -768,6 +768,22 @@ def test_cloud_auth_requires_provider_diagnostic_evidence(diagnostic, auth_faile
     assert 'report.txt' not in str(error)
 
 
+@pytest.mark.parametrize(('code', 'retryable'), [('temporarily_unavailable', True), ('invalid_grant', False)])
+def test_rclone_quoted_oauth_token_error(code, retryable):
+    diagnostic = json.dumps({
+        'level': 'error',
+        'msg': f'error listing: Post "https://api.dropboxapi.com/2/files/list_folder": '
+               f'couldn\'t fetch token: oauth2: "{code}"',
+        'object': 'PRIVATE_FIXTURE',
+    })
+    error = cloud_listing.provider_error(diagnostic, provider_kind='dropbox')
+    assert error.retryable is retryable
+    assert error.repair_login is not retryable
+    assert not error.retry_authorization
+    assert ('Temporary cloud connection error' if retryable else 'Sign in again') in str(error)
+    assert 'PRIVATE_FIXTURE' not in str(error)
+
+
 @pytest.mark.parametrize('message', ['507 Insufficient Storage', '403 storageQuotaExceeded',
                                      'storage quota exceeded', 'insufficient_space'])
 def test_storage_quota_requests_freeing_space_without_retrying_or_exposing_provider_output(message):
