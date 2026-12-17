@@ -1,0 +1,467 @@
+{
+  "package": {
+    "product_commit": "0e93fb11c32538c487f7867d18fc17a83c4d2fb5",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "dcfd08002d3a78b29d688721caa3d6e8fd21c96154525e0a41e2e53ae61016bf",
+    "zip_bytes": 127202515,
+    "bundle_exe_sha256": "5bb6a30c6be531e4a3c7a68e8cddb6d6356adff1f501ca54a7e6ecc3c667a96f",
+    "manifest_sha256": "7c7b748ef462361b4c7b0a10d3389a2482302370b1e536fc4734534bfb238110",
+    "checked_publisher_google": true
+  },
+  "before": {
+    "package": {
+      "product_commit": "4508795539491f2d6d9bd9436ba736ed8e263e1d",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "76064bac109e21d4af2fe349a8b7b1e6fd69a5ea8911403f2631f1fc7751cf3d",
+      "zip_bytes": 127203893,
+      "bundle_exe_sha256": "db7f4050aa4f0fb194bb6444ff357c89eb50d9960fa4c71f934b9646f1d84499",
+      "manifest_sha256": "9717ee6bed6fb52f3852641fd45973abcd1b68b2db0ecf197185199a43f413a1",
+      "checked_publisher_google": true
+    },
+    "scope": "Unmodified Windows v180 package and real bundled OneDrive helper against a local synthetic Graph service.",
+    "application_routes": [
+      "Direct managed root at startup",
+      "Saved OneDrive place in the other pane"
+    ],
+    "shared_requests": 1,
+    "departed_pane_stayed_local": true,
+    "right_received_shared_reply": [
+      {
+        "Name": "OneDrive file A.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 905.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": false
+      }
+    ],
+    "late_old_binding_rejected": [
+      {
+        "Name": "Cloud-Konto geändert. Kontobindung erneut bestätigen. / Cloud account changed. Confirm the account binding again.",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 905.0,
+        "Top": 353.0,
+        "Width": 468.0,
+        "Height": 26.0,
+        "Text": null,
+        "Selected": null
+      },
+      {
+        "Name": "Confirm account binding …",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 905.0,
+        "Top": 382.0,
+        "Width": 468.0,
+        "Height": 30.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "fixture_requests": [
+      {
+        "account": "A",
+        "phase": "join",
+        "kind": "metadata",
+        "path": "/v2.0/drives/synthetic-drive-a/root",
+        "fixture": true
+      },
+      {
+        "account": "A",
+        "phase": "join",
+        "kind": "metadata",
+        "path": "/v2.0/drives/synthetic-drive-a/root/delta",
+        "fixture": true
+      },
+      {
+        "account": "A",
+        "phase": "join",
+        "kind": "metadata",
+        "path": "/v2.0/drives/synthetic-drive-a",
+        "fixture": true
+      },
+      {
+        "account": "A",
+        "phase": "join",
+        "kind": "metadata",
+        "path": "/v2.0/drives/synthetic-drive-a/root",
+        "fixture": true
+      },
+      {
+        "account": "A",
+        "phase": "join",
+        "kind": "children",
+        "path": "/v2.0/drives/synthetic-drive-a/items/fixture-root-id/children",
+        "fixture": true
+      },
+      {
+        "account": "A",
+        "phase": "switch",
+        "kind": "metadata",
+        "path": "/v2.0/drives/synthetic-drive-a/root",
+        "fixture": true
+      },
+      {
+        "account": "A",
+        "phase": "switch",
+        "kind": "children",
+        "path": "/v2.0/drives/synthetic-drive-a/items/fixture-root-id/children",
+        "fixture": true
+      },
+      {
+        "account": "B",
+        "phase": "confirmed",
+        "kind": "metadata",
+        "path": "/v2.0/drives/synthetic-drive-b/root",
+        "fixture": true
+      },
+      {
+        "account": "B",
+        "phase": "confirmed",
+        "kind": "metadata",
+        "path": "/v2.0/drives/synthetic-drive-b/root/delta",
+        "fixture": true
+      },
+      {
+        "account": "B",
+        "phase": "confirmed",
+        "kind": "metadata",
+        "path": "/v2.0/drives/synthetic-drive-b",
+        "fixture": true
+      },
+      {
+        "account": "B",
+        "phase": "confirmed",
+        "kind": "metadata",
+        "path": "/v2.0/drives/synthetic-drive-b/root",
+        "fixture": true
+      },
+      {
+        "account": "B",
+        "phase": "confirmed",
+        "kind": "children",
+        "path": "/v2.0/drives/synthetic-drive-b/items/fixture-root-id/children",
+        "fixture": true
+      }
+    ],
+    "control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+    "confirm_button": [
+      {
+        "Name": "Yes",
+        "Action": "invoke"
+      }
+    ],
+    "new_account_row": [
+      {
+        "Name": "OneDrive file B.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 905.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": false
+      }
+    ],
+    "same_root_id": "fixture-root-id",
+    "screenshots": [
+      {
+        "name": "onedrive-old-binding-rejected.png",
+        "sha256": "6d6884f3c3656a752425019f4ba1e75608f74cff10cc728fea9b929cb74bd046",
+        "width": 1400,
+        "height": 960,
+        "repository_local_path": "build/qa-v181-account-binding-status/native-onedrive-root-race/e03fe7fdd0/onedrive-old-binding-rejected.png"
+      },
+      {
+        "name": "onedrive-new-binding-confirmed.png",
+        "sha256": "33e557032caef61b3a919d9d1aebb96fd491e111a97ecd9b872eaf3da8df0d3e",
+        "width": 1400,
+        "height": 960,
+        "repository_local_path": "build/qa-v181-account-binding-status/native-onedrive-root-race/e03fe7fdd0/onedrive-new-binding-confirmed.png"
+      }
+    ],
+    "blocked_status": [
+      {
+        "Name": "Connected: OneDrive Session QA",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 18.0,
+        "Top": 932.0,
+        "Width": 1353.0,
+        "Height": 13.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "recovered_status": [
+      {
+        "Name": "Connected: OneDrive Session QA",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 18.0,
+        "Top": 932.0,
+        "Width": 1353.0,
+        "Height": 13.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "confirmed_account_reads": 1,
+    "binding_changed_after_confirmation": true,
+    "no_new_listing_before_confirmation": true,
+    "closed": true,
+    "mount_detached": true,
+    "explicit_id_navigation_exercised": false
+  },
+  "after": {
+    "package": {
+      "product_commit": "0e93fb11c32538c487f7867d18fc17a83c4d2fb5",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "dcfd08002d3a78b29d688721caa3d6e8fd21c96154525e0a41e2e53ae61016bf",
+      "zip_bytes": 127202515,
+      "bundle_exe_sha256": "5bb6a30c6be531e4a3c7a68e8cddb6d6356adff1f501ca54a7e6ecc3c667a96f",
+      "manifest_sha256": "7c7b748ef462361b4c7b0a10d3389a2482302370b1e536fc4734534bfb238110",
+      "checked_publisher_google": true
+    },
+    "scope": "Unmodified Windows v180 package and real bundled OneDrive helper against a local synthetic Graph service.",
+    "application_routes": [
+      "Direct managed root at startup",
+      "Saved OneDrive place in the other pane"
+    ],
+    "shared_requests": 1,
+    "departed_pane_stayed_local": true,
+    "right_received_shared_reply": [
+      {
+        "Name": "OneDrive file A.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 905.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": false
+      }
+    ],
+    "late_old_binding_rejected": [
+      {
+        "Name": "Cloud-Konto geändert. Kontobindung erneut bestätigen. / Cloud account changed. Confirm the account binding again.",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 905.0,
+        "Top": 353.0,
+        "Width": 468.0,
+        "Height": 26.0,
+        "Text": null,
+        "Selected": null
+      },
+      {
+        "Name": "Confirm account binding …",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 905.0,
+        "Top": 382.0,
+        "Width": 468.0,
+        "Height": 30.0,
+        "Text": null,
+        "Selected": null
+      },
+      {
+        "Name": "Confirm account binding for OneDrive Session QA",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 18.0,
+        "Top": 932.0,
+        "Width": 1353.0,
+        "Height": 13.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "fixture_requests": [
+      {
+        "account": "A",
+        "phase": "join",
+        "kind": "metadata",
+        "path": "/v2.0/drives/synthetic-drive-a/root",
+        "fixture": true
+      },
+      {
+        "account": "A",
+        "phase": "join",
+        "kind": "metadata",
+        "path": "/v2.0/drives/synthetic-drive-a/root/delta",
+        "fixture": true
+      },
+      {
+        "account": "A",
+        "phase": "join",
+        "kind": "metadata",
+        "path": "/v2.0/drives/synthetic-drive-a",
+        "fixture": true
+      },
+      {
+        "account": "A",
+        "phase": "join",
+        "kind": "metadata",
+        "path": "/v2.0/drives/synthetic-drive-a/root",
+        "fixture": true
+      },
+      {
+        "account": "A",
+        "phase": "join",
+        "kind": "children",
+        "path": "/v2.0/drives/synthetic-drive-a/items/fixture-root-id/children",
+        "fixture": true
+      },
+      {
+        "account": "A",
+        "phase": "switch",
+        "kind": "metadata",
+        "path": "/v2.0/drives/synthetic-drive-a/root",
+        "fixture": true
+      },
+      {
+        "account": "A",
+        "phase": "switch",
+        "kind": "children",
+        "path": "/v2.0/drives/synthetic-drive-a/items/fixture-root-id/children",
+        "fixture": true
+      },
+      {
+        "account": "B",
+        "phase": "confirmed",
+        "kind": "metadata",
+        "path": "/v2.0/drives/synthetic-drive-b/root",
+        "fixture": true
+      },
+      {
+        "account": "B",
+        "phase": "confirmed",
+        "kind": "metadata",
+        "path": "/v2.0/drives/synthetic-drive-b/root/delta",
+        "fixture": true
+      },
+      {
+        "account": "B",
+        "phase": "confirmed",
+        "kind": "metadata",
+        "path": "/v2.0/drives/synthetic-drive-b",
+        "fixture": true
+      },
+      {
+        "account": "B",
+        "phase": "confirmed",
+        "kind": "metadata",
+        "path": "/v2.0/drives/synthetic-drive-b/root",
+        "fixture": true
+      },
+      {
+        "account": "B",
+        "phase": "confirmed",
+        "kind": "children",
+        "path": "/v2.0/drives/synthetic-drive-b/items/fixture-root-id/children",
+        "fixture": true
+      }
+    ],
+    "control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+    "confirm_button": [
+      {
+        "Name": "Yes",
+        "Action": "invoke"
+      }
+    ],
+    "new_account_row": [
+      {
+        "Name": "OneDrive file B.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 905.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": false
+      }
+    ],
+    "same_root_id": "fixture-root-id",
+    "screenshots": [
+      {
+        "name": "onedrive-old-binding-rejected.png",
+        "sha256": "5ac6a994160fecd1c64ae0b122d037dd36e9cfa3b68a7264a4410d8a5f623819",
+        "width": 1400,
+        "height": 960,
+        "repository_local_path": "build/qa-v181-account-binding-status/native-onedrive-root-race/a342dc547a/onedrive-old-binding-rejected.png"
+      },
+      {
+        "name": "onedrive-new-binding-confirmed.png",
+        "sha256": "aacfa69e2a211b93833dbd6a3fa077d9f344530f0400da830b5fe22cd4785ad0",
+        "width": 1400,
+        "height": 960,
+        "repository_local_path": "build/qa-v181-account-binding-status/native-onedrive-root-race/a342dc547a/onedrive-new-binding-confirmed.png"
+      }
+    ],
+    "blocked_status": [
+      {
+        "Name": "Confirm account binding for OneDrive Session QA",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 18.0,
+        "Top": 932.0,
+        "Width": 1353.0,
+        "Height": 13.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "recovered_status": [
+      {
+        "Name": "Connected: OneDrive Session QA",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 18.0,
+        "Top": 932.0,
+        "Width": 1353.0,
+        "Height": 13.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "confirmed_account_reads": 1,
+    "binding_changed_after_confirmation": true,
+    "no_new_listing_before_confirmation": true,
+    "closed": true,
+    "mount_detached": true,
+    "explicit_id_navigation_exercised": false
+  },
+  "targeted_tests": {
+    "passed": 5,
+    "junit_sha256": "0d39bf670c32c4a420d1eaa14e8c3dd4d8a558c1c87664bbbb5453e34043b154"
+  },
+  "cloud_tests": {
+    "passed": 174,
+    "junit_sha256": "f66278298754e9a10b09dd36cfe1c2f1036a1e7346c91f925ae748d28704fcbe"
+  },
+  "remaining": "Windows opens the OneDrive root through a path or saved place. There is no distinct UI route that accepts an explicit OneDrive object ID."
+}
