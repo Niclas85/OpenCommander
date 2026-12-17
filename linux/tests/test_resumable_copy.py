@@ -1447,6 +1447,43 @@ def test_resume_recreates_rejected_webdav_stage_exclusively(fixture, monkeypatch
     assert original.read_bytes() == b'Generated copy payload'
 
 
+@pytest.mark.parametrize('scenario', ('missing', 'occupied', 'external', 'wrong_mount'))
+def test_dropbox_stage_recovery_checks_provider_before_exclusive_creation(tmp_path, monkeypatch, scenario):
+    import threading
+    from opencommander import cloud_targets, cloud_trash, online_ui, provider_mounts
+
+    state = tmp_path / 'state'
+    profile = 'oc_dropbox_fixture'
+    root = online_ui.mount_path(state, profile)
+    config = online_ui.private_config(state)
+    config.write_text(f'[{profile}]\ntype = dropbox\n')
+    directory = root / 'Work'
+    stage = directory / '.OpenCommanderTransfer-private'
+    target = stage / 'payload'
+    scope = dict(config=str(config), kind='dropbox', remote=profile + ':QA', folder='Work')
+    if scenario == 'external':
+        scope['external_config'] = 'external'
+    mounted = tmp_path if scenario == 'wrong_mount' else root
+    monkeypatch.setattr(provider_mounts, 'rclone_mount', lambda path: (mounted, 'fixture'))
+    verified = []
+    probes = []
+    monkeypatch.setattr(cloud_trash, 'verify_directory', lambda scope, cancel: verified.append(scope))
+
+    def lookup(scope, parent, name, cancel, *, allow_missing):
+        probes.append((parent, name, allow_missing))
+        return ['existing-object'] if scenario == 'occupied' else None
+
+    monkeypatch.setattr(cloud_trash, 'fresh_stamp', lookup)
+    result = cloud_targets.missing_dropbox_stage_file(
+        state, dict(profile=profile, scope=scope), directory, stage, target, threading.Event())
+    assert result is (scenario == 'missing')
+    if scenario in ('missing', 'occupied'):
+        assert verified == [scope]
+        assert probes == [('Work/.OpenCommanderTransfer-private', 'payload', True)]
+    else:
+        assert not verified and not probes
+
+
 def test_rclone_resume_restarts_only_verified_partial_file(fixture, monkeypatch):
     from opencommander import provider_mounts
     engine, source, target = fixture

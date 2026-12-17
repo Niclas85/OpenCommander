@@ -223,13 +223,17 @@ def copy_file(engine, source, target):
                         if error.errno != errno.EIO or not has_checkpoint or job.get('move'):
                             raise
                         from .server_connections import webdav_recovery_scope
-                        if not webdav_recovery_scope(engine.state_dir, target):
+                        from .cloud_targets import missing_dropbox_stage_file
+
+                        binding = job.get('cloud_target')
+                        if not (webdav_recovery_scope(engine.state_dir, target) or
+                                (binding and missing_dropbox_stage_file(
+                                    engine.state_dir, binding, Path(job['directory']),
+                                    staging_for(job, job['roots'][index]), target, engine.cancel))):
                             raise
                         engine.check_cancel()
-                        # With cache off, a rejected WebDAV PUT can leave an
-                        # unreadable FUSE entry even though the server has no file.
-                        # A fresh exclusive create can recover it without
-                        # truncating an existing or unverifiable partial file.
+                        # Cache-off mounts can retain a failed upload as an unreadable entry.
+                        # Exclusive creation protects any existing staged file.
                         fd = create_staging_file(target)
                 if previous_fd is not None:
                     with os.fdopen(previous_fd, 'rb') as previous:

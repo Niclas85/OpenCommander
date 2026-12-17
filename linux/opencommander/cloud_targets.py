@@ -94,6 +94,33 @@ def can_replace(local, remote):
     return local[2] == stat.S_IFDIR if remote[1] else local[2] == stat.S_IFREG and local[3] == remote[2]
 
 
+def missing_dropbox_stage_file(state, binding, directory, stage, target, cancel):
+    """Check the provider before recreating a stale entry on a managed mount."""
+    from .online_ui import mount_path
+    from .provider_mounts import rclone_mount
+
+    scope = binding['scope']
+    if scope['kind'] != 'dropbox' or scope.get('external_config'):
+        return False
+    profile = binding['profile']
+    mount = rclone_mount(directory)
+    root = mount_path(state, profile)
+    if (not mount or mount[0] != root or Path(scope['config']) != Path(state) / 'online' / 'rclone.conf'
+            or scope['remote'].partition(':')[0] != profile):
+        return False
+    if stage.parent != directory or not target.is_relative_to(stage / 'payload'):
+        return False
+    relative = directory.relative_to(root).as_posix()
+    folder = '' if relative == '.' else cloud_trash.relative_path(relative)
+    if scope['folder'] != folder:
+        return False
+    cloud_trash.configuration_section(Path(scope['config']), scope['remote'], 'dropbox')
+    cloud_trash.verify_directory(scope, cancel)
+    parent = '/'.join(filter(None, (folder, target.parent.relative_to(directory).as_posix())))
+    cloud_trash.relative_path(parent)
+    return cloud_trash.fresh_stamp(scope, parent, target.name, cancel, allow_missing=True) is None
+
+
 def free_path(binding, source, directory, cancel, *, folder=False, exclusive=False, copy_suffix=''):
     names = listing(binding['scope'], cancel)
     if exclusive:
