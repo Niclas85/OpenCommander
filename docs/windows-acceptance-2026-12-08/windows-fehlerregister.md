@@ -531,3 +531,7 @@ Die entpackte v151-EXE übergab einen bereits abgelaufenen Zugang direkt an den 
 ### WIN-20261217-09 · Abgelehnte Kontobestätigung erschien erneut
 
 Die entpackte v155-EXE öffnete die Kontobestätigung nach «Nein» bei einer erneuten Hintergrundaktualisierung nochmals. Unter v156 blieb der Dialog geschlossen. Im Dateibereich war die Schaltfläche zur bewussten Wiederholung sichtbar. Beide Sprachvarianten schlossen anschliessend regulär. [Paketnachtest und SHA-256](../evidence/windows-goal-local/windows-v156-cloud-confirmation-979bd92d.json) · [Englisch bei 100 %](../evidence/windows-goal-local/v156-account-confirmation-en-1.png) · [Deutsch bei 150 %](../evidence/windows-goal-local/v156-account-confirmation-de-1.5.png)
+
+### WIN-20261217-10 · Deutsche Kontobestätigung hatte englische Schaltflächen
+
+In der nativen v156-Ansicht bei 150 Prozent hiessen die Schaltflächen trotz deutschem Dialog «Yes» und «No». V157 zeigt «Ja» und «Nein» und behält die ablehnende Voreinstellung. Die entpackte EXE bestand in beiden Sprachen und zusätzlich auf Deutsch im dunklen Design bei 200 Prozent Qt-Skalierung. [Deutsch bei 150 %](../evidence/windows-goal-local/v157-account-confirmation-de-1.5.png) · [Englisch bei 100 %](../evidence/windows-goal-local/v157-account-confirmation-en-1.png) · [Deutsch dunkel bei 200 %](../evidence/windows-goal-local/v157-account-confirmation-de-2.png) · [Paketnachtest und SHA-256](../evidence/windows-goal-local/windows-v157-cloud-confirmation-d44e7850.json)

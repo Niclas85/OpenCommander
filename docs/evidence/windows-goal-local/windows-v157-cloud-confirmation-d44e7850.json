@@ -1,0 +1,225 @@
+{
+  "product_commit": "d44e7850",
+  "package": {
+    "product_commit": "d44e7850",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "56c9a101c9cf3b8fb6861f4fda02dc7fb9c54dd08d6e7194abe90b673482890b",
+    "zip_bytes": 127179017,
+    "bundle_exe_sha256": "abb88b256f8f0d221ba26ef3ef25126ca0b84a1bb95e3b724dde7e563fa3c2ba",
+    "manifest_sha256": "292bc1b3810e02b8321691727a07dcc034c0e618a96bc076656dab73477b2c8a",
+    "checked_publisher_google": true
+  },
+  "one_drive_reopen": {
+    "test": "AUTH-07",
+    "result": "passed",
+    "package": {
+      "product_commit": "d44e7850",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "56c9a101c9cf3b8fb6861f4fda02dc7fb9c54dd08d6e7194abe90b673482890b",
+      "zip_bytes": 127179017,
+      "bundle_exe_sha256": "abb88b256f8f0d221ba26ef3ef25126ca0b84a1bb95e3b724dde7e563fa3c2ba",
+      "manifest_sha256": "292bc1b3810e02b8321691727a07dcc034c0e618a96bc076656dab73477b2c8a",
+      "checked_publisher_google": true
+    },
+    "mount_helper_sha256": "701d8b2982d5e14de46cc1b95619ba3f4d003f3695c3e349f3dbee443639414e",
+    "actual_same_mount_process": true,
+    "provider_fixture": "isolated loopback Microsoft Graph and OAuth with real WinFsp",
+    "file_before": "QA saved session.txt",
+    "file_after": "QA saved session.txt",
+    "no_new_account_confirmation": true,
+    "original_binding_preserved": true,
+    "control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+    "processes_closed_and_mount_detached": true,
+    "screenshot": {
+      "name": "v157-onedrive-restored-after-mount-renewal.png",
+      "sha256": "a10a18561c0996d9cb869fb20a0d2dd10a2dec907d78511001272a79fa36b35c",
+      "width": 462,
+      "height": 196
+    },
+    "screenshot_scope": "Native capture limited to the left file list to omit private host paths and system locations.",
+    "provider_events": [
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      },
+      {
+        "phase": "rotate",
+        "method": "POST",
+        "kind": "refresh",
+        "fixture": true,
+        "app_closed": true
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      }
+    ]
+  },
+  "invalid_receipt_and_explicit_confirmation": [
+    {
+      "case": "AUTH-07",
+      "product_commit": "d44e7850",
+      "package_sha256": "56c9a101c9cf3b8fb6861f4fda02dc7fb9c54dd08d6e7194abe90b673482890b",
+      "invalid_signature_rejected_by_packaged_ui": true,
+      "prior_account_retained": true,
+      "new_mount_started": false,
+      "fixture_only": true,
+      "dark": false,
+      "localized_buttons": [
+        "No",
+        "Yes"
+      ],
+      "language": "en",
+      "qt_scale_factor": "1",
+      "control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+      "visible_status": [
+        "Cloud-Konto geändert. Kontobindung erneut bestätigen. / Cloud account changed. Confirm the account binding again.",
+        "Cloud-Konto geändert. Kontobindung erneut bestätigen. / Cloud account changed. Confirm the account binding again. · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit"
+      ],
+      "own_process_exited": true,
+      "normal_close": true,
+      "screenshot": {
+        "name": "v157-account-confirmation-en-1.png",
+        "sha256": "a2557dc7c5950a8aa9d6901799033153a8bde2146f274339243a5cb5e668c6cd",
+        "width": 516,
+        "height": 173
+      },
+      "automatic_dialog_stayed_dismissed": true,
+      "explicit_retry_reopened_confirmation": true,
+      "test_credential_removed": true
+    },
+    {
+      "case": "AUTH-07",
+      "product_commit": "d44e7850",
+      "package_sha256": "56c9a101c9cf3b8fb6861f4fda02dc7fb9c54dd08d6e7194abe90b673482890b",
+      "invalid_signature_rejected_by_packaged_ui": true,
+      "prior_account_retained": true,
+      "new_mount_started": false,
+      "fixture_only": true,
+      "dark": false,
+      "localized_buttons": [
+        "Ja",
+        "Nein"
+      ],
+      "language": "de",
+      "qt_scale_factor": "1.5",
+      "control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+      "visible_status": [
+        "Cloud-Konto geändert. Kontobindung erneut bestätigen. / Cloud account changed. Confirm the account binding again.",
+        "Cloud-Konto geändert. Kontobindung erneut bestätigen. / Cloud account changed. Confirm the account binding again. · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit"
+      ],
+      "own_process_exited": true,
+      "normal_close": true,
+      "screenshot": {
+        "name": "v157-account-confirmation-de-1.5.png",
+        "sha256": "c40508743eabb89233a0e5da1a00194b71f3b4502a5f730f6a063394c21032b9",
+        "width": 766,
+        "height": 249
+      },
+      "automatic_dialog_stayed_dismissed": true,
+      "explicit_retry_reopened_confirmation": true,
+      "test_credential_removed": true
+    },
+    {
+      "case": "AUTH-07",
+      "product_commit": "d44e7850",
+      "package_sha256": "56c9a101c9cf3b8fb6861f4fda02dc7fb9c54dd08d6e7194abe90b673482890b",
+      "invalid_signature_rejected_by_packaged_ui": true,
+      "prior_account_retained": true,
+      "new_mount_started": false,
+      "fixture_only": true,
+      "dark": true,
+      "localized_buttons": [
+        "Ja",
+        "Nein"
+      ],
+      "language": "de",
+      "qt_scale_factor": "2",
+      "control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+      "visible_status": [
+        "Cloud-Konto geändert. Kontobindung erneut bestätigen. / Cloud account changed. Confirm the account binding again.",
+        "Cloud-Konto geändert. Kontobindung erneut bestätigen. / Cloud account changed. Confirm the account binding again. · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit"
+      ],
+      "own_process_exited": true,
+      "normal_close": true,
+      "screenshot": {
+        "name": "v157-account-confirmation-de-2.png",
+        "sha256": "c6c96fdeb5450a45b1333b06d89352d619285b263e613cb61c8083d0ded665a6",
+        "width": 1016,
+        "height": 319
+      },
+      "automatic_dialog_stayed_dismissed": true,
+      "explicit_retry_reopened_confirmation": true,
+      "test_credential_removed": true
+    }
+  ],
+  "targeted_tests": {
+    "targeted-final": {
+      "path": "docs/evidence/windows-goal-local/v157-cloud-confirmation-targeted-final.xml",
+      "sha256": "3fe320acadbfe53b99a12d03ef227e11043fe288b18d2bee4f735486be242753",
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "after": {
+      "path": "docs/evidence/windows-goal-local/v157-cloud-confirmation-after.xml",
+      "sha256": "f30228c0a5c2473a7016de4d99893d16beca4e42490e7b3def8c0c2ee06a883f",
+      "tests": 61,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "ubuntu": {
+      "path": "docs/evidence/windows-goal-local/v157-cloud-confirmation-ubuntu.xml",
+      "sha256": "1127219c2d05b60c3fa6643f8a6340ed5a8cce23bd90198316ebc657b833364a",
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 12
+    }
+  },
+  "previous_product_baseline": "windows-v156-cloud-confirmation-979bd92d.json"
+}

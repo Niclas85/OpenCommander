@@ -6,6 +6,10 @@ Die vorhandenen Windows-Korrekturen und Prüfunterlagen blieben erhalten. Der Ar
 
 ## Bildvergleich
 
+### Windows v157 · Lokalisierte Kontobestätigung
+
+Die Schaltflächen entsprechen der Sprache der App. Im nativen Windows-Dialog bleibt die ablehnende Aktion vorgewählt. [Deutsch bei 150 %](../evidence/windows-goal-local/v157-account-confirmation-de-1.5.png) · [Englisch bei 100 %](../evidence/windows-goal-local/v157-account-confirmation-en-1.png) · [Deutsch dunkel bei 200 %](../evidence/windows-goal-local/v157-account-confirmation-de-2.png) · [Paketnachtest und SHA-256](../evidence/windows-goal-local/windows-v157-cloud-confirmation-d44e7850.json)
+
 ### Windows v156 · Kontobestätigung und erneuter Aufruf
 
 Der Windows-Dialog blieb nach dem Ablehnen geschlossen. Die Dateiansicht bot einen bewussten erneuten Aufruf an. [Englisch bei 100 %](../evidence/windows-goal-local/v156-account-confirmation-en-1.png) · [Deutsch bei 150 %](../evidence/windows-goal-local/v156-account-confirmation-de-1.5.png) · [Paketnachtest und SHA-256](../evidence/windows-goal-local/windows-v156-cloud-confirmation-979bd92d.json)
