@@ -143,6 +143,49 @@ def test_cancel_waiting_smb_replacement_keeps_cleanup_pending_until_reconnect(fi
     assert file.read_bytes() == b'new bytes' and original.read_bytes() == b'original bytes'
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Native Windows WebDAV redirector errors')
+@pytest.mark.parametrize('winerror', [53, 5])
+def test_webdav_discard_records_cleanup_only_when_the_network_path_is_unavailable(fixture, monkeypatch, winerror):
+    from opencommander import resumable_copy
+
+    engine, source, target = fixture
+    file = source / 'partial.bin'
+    file.write_bytes(b'test source')
+    unrelated = target / 'unrelated.txt'
+    unrelated.write_bytes(b'test control')
+    job = engine.transfers.create([file], target, 'keep', guards_for([file, target]))
+    stage = target / ('.OpenCommanderTransfer-' + job['id'])
+    stage.mkdir()
+    (stage / 'payload').write_bytes(b'partial')
+    job.update(roots=[dict(source=str(file), target=str(target / file.name), staging=str(stage), status='copying')],
+               status='blocked')
+    engine.transfers.save(job)
+    exists = resumable_copy.exists
+
+    def test_stage(path):
+        if path == stage:
+            raise OSError(0, 'Synthetic Windows network check', str(path), winerror)
+        return exists(path)
+
+    with monkeypatch.context() as offline:
+        offline.setattr(resumable_copy, 'native_webdav_stage', lambda path: path == target)
+        offline.setattr(resumable_copy, 'exists', test_stage)
+        expected = SafetyError if winerror == 53 else PermissionError
+        with pytest.raises(expected):
+            discard(engine, job['id'])
+    reopened = FileEngine(engine.state_dir)
+    saved = reopened.transfers.get(job['id'])
+    assert saved['status'] == 'blocked'
+    assert saved.get('discard_pending') == ('mount' if winerror == 53 else None)
+    assert (stage / 'payload').read_bytes() == b'partial'
+    if winerror == 53:
+        assert 'Reconnect destination to discard partial copy' in saved['error']
+        discard(reopened, job['id'])
+        assert reopened.transfers.get(job['id']) is None and not stage.exists()
+        assert not (target / file.name).exists() and not reopened.history
+    assert unrelated.read_bytes() == b'test control' and file.read_bytes() == b'test source'
+
+
 @pytest.mark.skipif(os.name != 'nt', reason='Windows SMB file identities')
 @pytest.mark.parametrize('change', ['unchanged', 'replacement-file', 'different-share'])
 def test_waiting_smb_trash_is_restored_and_claimed_once(fixture, monkeypatch, change):

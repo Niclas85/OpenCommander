@@ -2287,6 +2287,16 @@ def discard(engine, identifier, *, cancel=None):
         engine.transfers.save(job)
         raise SafetyError(message) from None
     except Exception as error:
+        # UNC mount identity is derived from the path. It can still match after WebClient loses the server.
+        if (isinstance(error, OSError) and getattr(error, 'winerror', None) == 53
+                and native_webdav_stage(directory)
+                and any(root.get('staging') and root['status'] != 'done' for root in job.get('roots') or ())):
+            job.setdefault('discard_pending', 'mount')
+            message = ('Ziellaufwerk zum Entfernen des Zwischenstands verbinden / '
+                       'Reconnect destination to discard partial copy')
+            job.update(status='blocked', error=message)
+            engine.transfers.save(job)
+            raise SafetyError(message) from error
         if cloud_staging and isinstance(error, CloudError) and error.retryable:
             # An unavailable provider is different from a proven replacement folder.
             job.setdefault('discard_pending', 'cloud-staging')
