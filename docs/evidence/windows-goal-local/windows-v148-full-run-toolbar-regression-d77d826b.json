@@ -1,0 +1,31 @@
+{
+  "build": "Windows v148 x64",
+  "product_commit": "d77d826b",
+  "partition_results": [
+    {
+      "partition": 0,
+      "sha256": "492006f7db04a102acabac3cd0a4830963278b11b41ebe6965657e88d2bfb0db",
+      "tests": 845,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 7,
+      "failed_test": [
+        "windows.tests.test_shared_ui::test_filter_language_and_theme"
+      ],
+      "reason": [
+        "AssertionError: assert 'In anderen Bereich kopieren' == 'Kopieren'\n  \n  - Kopieren\n  + In anderen Bereich kopieren"
+      ]
+    },
+    {
+      "partition": 1,
+      "sha256": "4ae72a2a5786c884818494b1095a7242c0b5f79ebc39dfd9a9bb3fd45614da82",
+      "tests": 645,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 19,
+      "failed_test": [],
+      "reason": []
+    }
+  ],
+  "correction_commit": "4b4f1fca"
+}

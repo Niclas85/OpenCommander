@@ -1337,3 +1337,25 @@ Der Mac-Bericht zum Fenster aus Build 542 nennt ein D2-Profil mit 20’004 Datei
 | Grosse Dateiliste und Fokus | In `Batch-034` mit 200 Dateien machte Ende die letzte Unicode-Datei vollständig sichtbar. Alt+Hoch wählte danach im Elternverzeichnis wieder `Batch-034`. Der Bildbeleg zeigt den Windows-Fokus im Dateibereich. [Bildmanifest mit Screenshots](../evidence/windows-goal-local/windows-v144-native-d2-reference-view-aa5005b1.json) |
 
 Die 500-MB-Daten dienten hier der Ansicht und Bedienung im Windows-Paket. Der zweistündige Lastlauf mit kontrolliertem Netzfehler bleibt für den separaten Windows-Gast offen.
+
+### Windows v148 · Kontextmenü und Vorschau
+
+Für Kontextmenü und Vorschau dient der Quellcode als Mac-Referenz. `Pane.swift` in Build 708 (`95c069ae`) legt die Dateiauswahl bei «Kopieren» und «Ausschneiden» in die Zwischenablage. Die entpackte Windows-v148-EXE zeigt dafür Ctrl+C und Ctrl+X. Die direkten Übertragungen in den anderen Bereich verwenden F5 und F6. Windows stellt die Vorschau im eigenen Qt-Dialog bereit. Eine eindeutig zugeordnete Build-718-Referenz fehlt weiterhin.
+
+| Ansicht | Englisch, hell, 100 % | Deutsch, dunkel, 150 % |
+| --- | --- | --- |
+| Dateikontextmenü | [Menü](../evidence/windows-goal-local/v148-context-menu-en-light-1.png) | [Menü](../evidence/windows-goal-local/v148-context-menu-de-dark-1.5.png) |
+| Textvorschau per Kontextmenü | [Textvorschau](../evidence/windows-goal-local/v148-text-preview-en-light-1.png) | [Textvorschau](../evidence/windows-goal-local/v148-text-preview-de-dark-1.5.png) |
+| Bildvorschau per Leertaste | [Bildvorschau](../evidence/windows-goal-local/v148-image-preview-en-light-1.png) | [Bildvorschau](../evidence/windows-goal-local/v148-image-preview-de-dark-1.5.png) |
+
+Im kompakten deutschen Fenster brachte die Scrollleiste die Dateizeile vollständig ins Sichtfeld. Escape schloss beide Vorschauen. Die Dateiauswahl blieb erhalten, die Pfeiltaste wechselte zur nächsten Datei und alle Prüfsummen blieben gleich. Die Prozentwerte sind Qt-Prozessskalierungen. [Bild- und Testmanifest](../evidence/windows-goal-local/windows-v148-context-clipboard-and-preview-d77d826b.json)
+
+### Windows v149 · Kontextmenü, Werkzeugleiste und Vorschau
+
+Die Korrektur in `4b4f1fca` begrenzt die längere Beschriftung für F5 und F6 auf das Dateikontextmenü. Die kurze Windows-Werkzeugleiste verwendet wieder «Kopieren» und «Verschieben». Beide Sprachvarianten kopierten über das Kontextmenü, bestätigten die SHA-256-Werte und entfernten die Zielkopie über Rückgängig. Beim deutschen Vorschautest blieb das Kontextmenü nach dem Schliessen der Bildvorschau beim zweiten skriptgesteuerten Rechtsklick geschlossen. Der getrennte Kopiertest startete im ersten Kontextmenü und bestand. [Testprotokoll](../evidence/windows-goal-local/windows-v149-context-menu-toolbar-preview-4b4f1fca.json)
+
+| Ansicht | Englisch, hell, 100 % | Deutsch, dunkel, 150 % |
+| --- | --- | --- |
+| Dateikontextmenü | [Menü](../evidence/windows-goal-local/v149-context-menu-en-light-1.png) | [Menü](../evidence/windows-goal-local/v149-context-menu-de-dark-1.5.png) |
+| Textvorschau | [Textvorschau](../evidence/windows-goal-local/v149-text-preview-en-light-1.png) | [Textvorschau](../evidence/windows-goal-local/v149-text-preview-de-dark-1.5.png) |
+| Bildvorschau | [Bildvorschau](../evidence/windows-goal-local/v149-image-preview-en-light-1.png) | [Bildvorschau](../evidence/windows-goal-local/v149-image-preview-de-dark-1.5.png) |

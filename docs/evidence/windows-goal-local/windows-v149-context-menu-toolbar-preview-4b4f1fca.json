@@ -1,0 +1,171 @@
+{
+  "package": {
+    "product_commit": "4b4f1fca",
+    "entries": 757,
+    "zip_members_verified": 757,
+    "zip_sha256": "f6c18c1e415cdfb1aa35cd2e23d909d7e8d4aecd1a2f23a2ff073333237a4213",
+    "zip_bytes": 124505400,
+    "bundle_exe_sha256": "59015f930abce225fd90071258f40bc5ddb45d28a4d631b2b3fd177182e7d17b",
+    "manifest_sha256": "f4452c0740c113dee6b2e2d775d4534993aca6ac73dc60dd1b2f3475e503ed5a",
+    "checked_publisher_google": true
+  },
+  "cases": [
+    {
+      "language": "en",
+      "theme": "light",
+      "qt_scale": "1",
+      "parent_window_px": [
+        0,
+        0,
+        1270,
+        810
+      ],
+      "context_actions": [
+        "Copy to other pane\tF5",
+        "Move to other pane\tF6"
+      ],
+      "views": [
+        {
+          "name": "v149-context-menu-en-light-1.png",
+          "sha256": "35a7bf00a985da7ece647ec35503fbb7739a1393569855d8f844ca96f55019ab",
+          "width": 231,
+          "height": 246
+        },
+        {
+          "name": "v149-text-preview-en-light-1.png",
+          "sha256": "d6d5affa5ff8360a0d1bb755139adfe801560988f7b71b932336866a6837ccd3",
+          "width": 866,
+          "height": 689
+        },
+        {
+          "name": "v149-image-preview-en-light-1.png",
+          "sha256": "1db0d83557a8944ac165fa66a727d5ca11b588fe7427180885fcb2028ce95aff",
+          "width": 1056,
+          "height": 799
+        }
+      ],
+      "text_verified": true,
+      "image_fixture_colours_verified": true,
+      "selection_retained": true,
+      "row_top_before_scroll": 387.0,
+      "row_top_after_scroll": 387.0,
+      "escape_closed_both_previews": true,
+      "fixture_sha256_unchanged": true,
+      "test_window_closed": true,
+      "direct_pane_copy_sha256": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+      "copy_undo_verified": true
+    },
+    {
+      "language": "de",
+      "theme": "dark",
+      "qt_scale": "1.5",
+      "parent_window_px": [
+        0,
+        0,
+        1185,
+        780
+      ],
+      "context_actions": [
+        "Öffnen",
+        "Öffnen mit …",
+        "Vorschau",
+        "Kopieren",
+        "Ausschneiden",
+        "In anderen Bereich kopieren\tF5",
+        "In anderen Bereich verschieben\tF6",
+        "Umbenennen",
+        "ZIP erstellen",
+        "Löschen",
+        "Eigenschaften"
+      ],
+      "views": [
+        {
+          "name": "v149-context-menu-de-dark-1.5.png",
+          "sha256": "572e137ffaa2787e472cc372113603fc928e14dbd4544262805596e66800642a",
+          "width": 434,
+          "height": 369
+        },
+        {
+          "name": "v149-text-preview-de-dark-1.5.png",
+          "sha256": "8d96e8e3a12a617fcbcec5dda7165af549870e49b73f121c145f0eb18f75d94b",
+          "width": 1291,
+          "height": 1014
+        },
+        {
+          "name": "v149-image-preview-de-dark-1.5.png",
+          "sha256": "f3630468c1c52ccf7d82fb5e6ba94488a51d70c38999c0e6b7742f11f01cce8c",
+          "width": 1576,
+          "height": 1179
+        }
+      ],
+      "text_verified": true,
+      "image_fixture_colours_verified": true,
+      "selection_retained": true,
+      "row_top_before_scroll": 645.0,
+      "row_top_after_scroll": 541.0,
+      "escape_closed_both_previews": true,
+      "fixture_sha256_unchanged": true,
+      "test_window_closed": true,
+      "direct_pane_copy_sha256": null,
+      "copy_undo_verified": false
+    }
+  ],
+  "fixture_sha256": {
+    "Left/Alpha.txt": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+    "Left/QA Preview.png": "e48d9bd148ab233c4c6360bd84b9a276f2b02139d700139edf8396520f944f2f",
+    "Left/Second.txt": "7ad36216eb9d9a04b7841cfc5b6d7ea7031fa4583c17a20d10deac593a2323c6",
+    "Right/Reference.txt": "53bf884b6d496192d30392ad9ed610d80580b686103f81ba6c3768041f16f572"
+  },
+  "private_desktop": true,
+  "foreground_switch": false,
+  "scope": "Actual application windows and accessibility. Clipboard transfer callbacks are verified separately in native module tests.",
+  "focused_regressions": {
+    "focused.xml": {
+      "name": "v149-context-focused.xml",
+      "sha256": "cdafe6c85d558d6142fcbb765b2357a4370fb33b2fe7b63549d18b1311522825",
+      "passed": 9
+    },
+    "linux-context.xml": {
+      "name": "v149-context-linux-context.xml",
+      "sha256": "8debb1fb55b992a91ef3bd4aeaf83eda7d199936f6122b0da29cf573d343b071",
+      "passed": 7
+    }
+  },
+  "previous_failure": "windows-v148-full-run-toolbar-regression-d77d826b.json",
+  "clipboard": "UI shows Windows clipboard menu commands. The selected command callbacks are checked by the regression suite; this run did not exercise the interactive clipboard.",
+  "compact_copy_probe": "The scripted second right-click after preview did not reopen the menu. The separate German 150% run selected the transfer command from the first native menu. The target SHA-256, undo and unchanged controls were verified.",
+  "compact_first_menu_copy_retest": {
+    "language": "de",
+    "theme": "dark",
+    "qt_scale": "1.5",
+    "parent_window_px": [
+      0,
+      0,
+      1185,
+      780
+    ],
+    "context_actions": [
+      "Öffnen",
+      "Öffnen mit …",
+      "Vorschau",
+      "Kopieren",
+      "Ausschneiden",
+      "In anderen Bereich kopieren\tF5",
+      "In anderen Bereich verschieben\tF6",
+      "Umbenennen",
+      "ZIP erstellen",
+      "Löschen",
+      "Eigenschaften"
+    ],
+    "menu": {
+      "name": "v149-context-menu-de-dark-1.5.png",
+      "sha256": "572e137ffaa2787e472cc372113603fc928e14dbd4544262805596e66800642a",
+      "width": 434,
+      "height": 369
+    },
+    "direct_pane_copy_sha256": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+    "copy_undo_verified": true,
+    "fixture_sha256_unchanged": true,
+    "test_window_closed": true
+  }
+}

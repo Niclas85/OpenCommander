@@ -1,0 +1,16 @@
+{
+  "case": "DEVICE-04",
+  "date_local": "2026-12-17",
+  "windows_build": "v148 x64",
+  "product_commit": "d77d826b",
+  "expectation": "A dedicated image is attached as native read-only NTFS before exercising Windows app file actions",
+  "outcome": "partial",
+  "stage": "Windows elevation request",
+  "windows_error": "Der Vorgang wurde durch den Benutzer abgebrochen.",
+  "helper_receipt_present": false,
+  "mounted_fixture_volume_count": 0,
+  "fixture_name": "OpenCommander-NTFS-readonly-QA.vhd",
+  "fixture_size": 68157952,
+  "fixture_sha256_after": "b21ff728094d80f8d945a8b253203bc5a29b3a4803fc95de44f2d2a2e37a6aec",
+  "remaining": "Attach a disposable read-only NTFS test volume through Windows and verify the normal installed or unpacked app against it."
+}

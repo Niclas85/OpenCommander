@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="4.180" timestamp="2026-12-17T02:50:38.585286+01:00" hostname="MINIPC-3D9PL"><testcase classname="windows.tests.test_shared_ui" name="test_windows_file_context_menu_separates_clipboard_and_pane_transfer[en-Copy-Cut-Copy to other pane]" time="1.144"><failure message="assert {'Copy', 'Copy to other pane', 'Cut'} &lt;= dict_keys(['Open', 'Open with …', 'Preview', 'Copy', 'Move', 'Rename', 'Create ZIP', 'Extract', 'Delete', 'Properties'])&#10; +  where dict_keys(['Open', 'Open with …', 'Preview', 'Copy', 'Move', 'Rename', 'Create ZIP', 'Extract', 'Delete', 'Properties']) = &lt;built-in method keys of dict object at 0x0000025AAE368580&gt;()&#10; +    where &lt;built-in method keys of dict object at 0x0000025AAE368580&gt; = {'Open': &lt;PySide6.QtGui.QAction(0x25aada8c820 text=&quot;Open&quot; toolTip=&quot;Open (Ctrl+O)&quot; shortcuts=QList(QKeySequence(&quot;Ctrl+O... shortcuts=QList(QKeySequence(&quot;F5&quot;)) menuRole=TextHeuristicRole enabled=true visible=true) at 0x0000025AAE733140&gt;, ...}.keys">window = &lt;opencommander.ui.MainWindow(0x25aaf7b4580) at 0x0000025AAE2F2240&gt;
+app = &lt;PySide6.QtWidgets.QApplication(0x25aab356750) at 0x0000025AB1D64080&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000025AAE8BCBF0&gt;
+language = 'en', copy_label = 'Copy', cut_label = 'Cut'
+transfer_label = 'Copy to other pane'
+
+    @pytest.mark.parametrize('language, copy_label, cut_label, transfer_label', [
+        ('en', 'Copy', 'Cut', 'Copy to other pane'),
+        ('de', 'Kopieren', 'Ausschneiden', 'In anderen Bereich kopieren'),
+    ])
+    def test_windows_file_context_menu_separates_clipboard_and_pane_transfer(
+            window, app, monkeypatch, language, copy_label, cut_label, transfer_label):
+        from PySide6.QtGui import QKeySequence
+        from PySide6.QtWidgets import QMenu
+        from opencommander import ui
+
+        window.change_language(language)
+        pane, other = window.panes
+        original = pane.directory / 'Menu fixture.txt'
+        original.write_text('Context menu fixture', encoding='utf-8')
+        pane.refresh()
+
+        def row():
+            return next((pane.proxy.index(i, 0) for i in range(pane.proxy.rowCount())
+                         if pane.entry_at(pane.proxy.index(i, 0)).path == original), None)
+
+        wait(app, lambda: row() is not None)
+        calls = []
+        monkeypatch.setattr(window, 'copy_clipboard', lambda move: calls.append(('clipboard', move)))
+        monkeypatch.setattr(window, 'transfer', lambda move: calls.append(('pane', move)))
+
+        actions = {}
+
+        class InspectableMenu:
+            def __init__(self, parent):
+                self.menu = QMenu(parent)
+
+            def __getattr__(self, key):
+                return getattr(self.menu, key)
+
+            def exec(self, *_):
+                actions.update((action.text(), action) for action in self.menu.actions())
+
+        monkeypatch.setattr(ui, 'QMenu', InspectableMenu)
+        window.activate(other)
+        pane.table.context_menu(pane.table.visualRect(row()).center())
+        assert window.active is pane
+        assert [entry.path for entry in pane.selected()] == [original]
+&gt;       assert {copy_label, cut_label, transfer_label} &lt;= actions.keys()
+E       assert {'Copy', 'Copy to other pane', 'Cut'} &lt;= dict_keys(['Open', 'Open with …', 'Preview', 'Copy', 'Move', 'Rename', 'Create ZIP', 'Extract', 'Delete', 'Properties'])
+E        +  where dict_keys(['Open', 'Open with …', 'Preview', 'Copy', 'Move', 'Rename', 'Create ZIP', 'Extract', 'Delete', 'Properties']) = &lt;built-in method keys of dict object at 0x0000025AAE368580&gt;()
+E        +    where &lt;built-in method keys of dict object at 0x0000025AAE368580&gt; = {'Open': &lt;PySide6.QtGui.QAction(0x25aada8c820 text="Open" toolTip="Open (Ctrl+O)" shortcuts=QList(QKeySequence("Ctrl+O... shortcuts=QList(QKeySequence("F5")) menuRole=TextHeuristicRole enabled=true visible=true) at 0x0000025AAE733140&gt;, ...}.keys
+
+windows\tests\test_shared_ui.py:47: AssertionError</failure></testcase><testcase classname="windows.tests.test_shared_ui" name="test_windows_file_context_menu_separates_clipboard_and_pane_transfer[de-Kopieren-Ausschneiden-In anderen Bereich kopieren]" time="0.752"><failure message="assert {'Ausschneiden', 'In anderen Bereich kopieren', 'Kopieren'} &lt;= dict_keys(['Öffnen', 'Öffnen mit …', 'Vorschau', 'Kopieren', 'Verschieben', 'Umbenennen', 'ZIP erstellen', 'Entpacken', 'Löschen', 'Eigenschaften'])&#10; +  where dict_keys(['Öffnen', 'Öffnen mit …', 'Vorschau', 'Kopieren', 'Verschieben', 'Umbenennen', 'ZIP erstellen', 'Entpacken', 'Löschen', 'Eigenschaften']) = &lt;built-in method keys of dict object at 0x0000025AB33FAF40&gt;()&#10; +    where &lt;built-in method keys of dict object at 0x0000025AB33FAF40&gt; = {'Öffnen': &lt;PySide6.QtGui.QAction(0x25aaf298650 text=&quot;Öffnen&quot; toolTip=&quot;Öffnen (Ctrl+O)&quot; shortcuts=QList(QKeySequence(&quot;... shortcuts=QList(QKeySequence(&quot;F5&quot;)) menuRole=TextHeuristicRole enabled=true visible=true) at 0x0000025AAE732A40&gt;, ...}.keys">window = &lt;opencommander.ui.MainWindow(0x25aaf268830) at 0x0000025AAE47D9C0&gt;
+app = &lt;PySide6.QtWidgets.QApplication(0x25aab356750) at 0x0000025AB1D64080&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000025AAE5CC200&gt;
+language = 'de', copy_label = 'Kopieren', cut_label = 'Ausschneiden'
+transfer_label = 'In anderen Bereich kopieren'
+
+    @pytest.mark.parametrize('language, copy_label, cut_label, transfer_label', [
+        ('en', 'Copy', 'Cut', 'Copy to other pane'),
+        ('de', 'Kopieren', 'Ausschneiden', 'In anderen Bereich kopieren'),
+    ])
+    def test_windows_file_context_menu_separates_clipboard_and_pane_transfer(
+            window, app, monkeypatch, language, copy_label, cut_label, transfer_label):
+        from PySide6.QtGui import QKeySequence
+        from PySide6.QtWidgets import QMenu
+        from opencommander import ui
+
+        window.change_language(language)
+        pane, other = window.panes
+        original = pane.directory / 'Menu fixture.txt'
+        original.write_text('Context menu fixture', encoding='utf-8')
+        pane.refresh()
+
+        def row():
+            return next((pane.proxy.index(i, 0) for i in range(pane.proxy.rowCount())
+                         if pane.entry_at(pane.proxy.index(i, 0)).path == original), None)
+
+        wait(app, lambda: row() is not None)
+        calls = []
+        monkeypatch.setattr(window, 'copy_clipboard', lambda move: calls.append(('clipboard', move)))
+        monkeypatch.setattr(window, 'transfer', lambda move: calls.append(('pane', move)))
+
+        actions = {}
+
+        class InspectableMenu:
+            def __init__(self, parent):
+                self.menu = QMenu(parent)
+
+            def __getattr__(self, key):
+                return getattr(self.menu, key)
+
+            def exec(self, *_):
+                actions.update((action.text(), action) for action in self.menu.actions())
+
+        monkeypatch.setattr(ui, 'QMenu', InspectableMenu)
+        window.activate(other)
+        pane.table.context_menu(pane.table.visualRect(row()).center())
+        assert window.active is pane
+        assert [entry.path for entry in pane.selected()] == [original]
+&gt;       assert {copy_label, cut_label, transfer_label} &lt;= actions.keys()
+E       assert {'Ausschneiden', 'In anderen Bereich kopieren', 'Kopieren'} &lt;= dict_keys(['Öffnen', 'Öffnen mit …', 'Vorschau', 'Kopieren', 'Verschieben', 'Umbenennen', 'ZIP erstellen', 'Entpacken', 'Löschen', 'Eigenschaften'])
+E        +  where dict_keys(['Öffnen', 'Öffnen mit …', 'Vorschau', 'Kopieren', 'Verschieben', 'Umbenennen', 'ZIP erstellen', 'Entpacken', 'Löschen', 'Eigenschaften']) = &lt;built-in method keys of dict object at 0x0000025AB33FAF40&gt;()
+E        +    where &lt;built-in method keys of dict object at 0x0000025AB33FAF40&gt; = {'Öffnen': &lt;PySide6.QtGui.QAction(0x25aaf298650 text="Öffnen" toolTip="Öffnen (Ctrl+O)" shortcuts=QList(QKeySequence("... shortcuts=QList(QKeySequence("F5")) menuRole=TextHeuristicRole enabled=true visible=true) at 0x0000025AAE732A40&gt;, ...}.keys
+
+windows\tests\test_shared_ui.py:47: AssertionError</failure></testcase></testsuite></testsuites>
