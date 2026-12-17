@@ -1856,7 +1856,8 @@ class MainWindow(QMainWindow):
         self.toolbar_scroll.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
         self.toolbar_scroll.setWidget(self.toolbar)
         if os.name == 'nt':
-            self.toolbar_scroll.horizontalScrollBar().rangeChanged.connect(self.reveal_focused_toolbar_action)
+            self.toolbar_scroll.horizontalScrollBar().rangeChanged.connect(
+                lambda: self.reveal_focused_strip_item(self.toolbar_scroll))
         chrome_layout.addWidget(self.toolbar_scroll)
         self.places = QHBoxLayout()
         places_widget = QWidget()
@@ -1867,6 +1868,9 @@ class MainWindow(QMainWindow):
         places_scroll.setWidget(places_widget)
         places_scroll.setObjectName('locationsScroll')
         places_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        if os.name == 'nt':
+            places_scroll.horizontalScrollBar().rangeChanged.connect(
+                lambda: self.reveal_focused_strip_item(places_scroll))
         scrollbar_height = places_scroll.horizontalScrollBar().sizeHint().height()
         places_scroll.setFixedHeight(49 + scrollbar_height)
         self.locations_strip = QFrame()
@@ -2136,10 +2140,10 @@ class MainWindow(QMainWindow):
         bar = self.toolbar_scroll.horizontalScrollBar()
         self.toolbar_scroll.setFixedHeight(self.toolbar.sizeHint().height() + (bar.sizeHint().height() if needs_scroll else 0))
 
-    def reveal_focused_toolbar_action(self):
+    def reveal_focused_strip_item(self, scroll):
         focused = self.focusWidget()
-        if focused is not None and self.toolbar.isAncestorOf(focused):
-            self.toolbar_scroll.ensureWidgetVisible(focused, 0, 0)
+        if focused is not None and scroll.widget().isAncestorOf(focused):
+            scroll.ensureWidgetVisible(focused, 0, 0)
 
     def show_transfers(self):
         self.transfers.toggle.setChecked(True)

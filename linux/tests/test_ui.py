@@ -6563,6 +6563,38 @@ def test_windows_compact_toolbar_keeps_focused_action_visible_after_resize(windo
     assert scroll.viewport().rect().contains(visible)
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows compact places focus')
+def test_windows_compact_places_keeps_focused_favorite_visible_after_resize(window_without_integration_scan, app, tmp_path):
+    window = window_without_integration_scan
+    window.change_language('en')
+    rows = []
+    for index in range(6):
+        path = tmp_path / f'favorite-{index}'
+        path.mkdir()
+        rows.append(dict(path=str(path), name=f'QA Favorite {index:02d} · Sample Folder',
+                         enabled=True, custom=True))
+    window.location_preferences = rows
+    window.place_order = ['path:' + row['path'] for row in rows]
+    window.update_places()
+    scroll = window.findChild(QScrollArea, 'locationsScroll')
+    favorite = next(button for button in window.place_buttons if button.place_key == window.place_order[-1])
+
+    def visible():
+        left = favorite.mapTo(scroll.viewport(), favorite.rect().topLeft()).x()
+        return 0 <= left and left + favorite.width() <= scroll.viewport().width()
+
+    scroll.setFixedWidth(1600)
+    app.processEvents()
+    scroll.ensureWidgetVisible(favorite, 0, 0)
+    wait(app, visible)
+    favorite.setFocus(Qt.TabFocusReason)
+    wide_range = scroll.horizontalScrollBar().maximum()
+    scroll.setFixedWidth(650)
+    wait(app, lambda: scroll.horizontalScrollBar().maximum() > wide_range)
+    assert window.focusWidget() is favorite
+    assert visible()
+
+
 def test_terminal_cloud_auth_error_does_not_save_or_mount(window, app, monkeypatch):
     from opencommander import online_ui
     window.online_locations()
