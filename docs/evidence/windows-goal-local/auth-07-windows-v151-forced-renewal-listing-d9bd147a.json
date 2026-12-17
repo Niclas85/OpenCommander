@@ -1,0 +1,196 @@
+{
+  "case": "AUTH-07",
+  "build": "Windows v151 x64",
+  "product_commit": "d9bd147a",
+  "package": {
+    "product_commit": "d9bd147a",
+    "entries": 757,
+    "zip_members_verified": 757,
+    "zip_sha256": "ceb829ed2518c174cf279e23ec72d45bafed970f7e5bc1bcfbaa306bf13eb467",
+    "zip_bytes": 124505838,
+    "bundle_exe_sha256": "2e299c5d8eb8c23794885621475d18b2eb14ce5d7bc06b6c3f6ea8cb18918906",
+    "manifest_sha256": "c86c503a276c66fde9ca2be62904604a0b42ec34ac97ea4d080afd63ee4cba57",
+    "checked_publisher_google": true
+  },
+  "component": "Forced OAuth renewal after an access token is rejected during a folder listing",
+  "source_and_platform_runs": [
+    {
+      "commit": "a66a5dd9",
+      "file": "build/qa-v151-forced-renewal-listing/before.xml",
+      "sha256": "02dec9f524a24bababade2f1758b6681bc30cca0031fe6a4257a6e0f6e738688",
+      "counts": {
+        "tests": 10,
+        "failures": 4,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failed_cases": [
+        "test_forced_listing_refresh_preserves_only_a_valid_rotated_grant[temporary-drive]",
+        "test_forced_listing_refresh_preserves_only_a_valid_rotated_grant[temporary-dropbox]",
+        "test_forced_listing_refresh_preserves_only_a_valid_rotated_grant[second-401-drive]",
+        "test_forced_listing_refresh_preserves_only_a_valid_rotated_grant[second-401-dropbox]"
+      ]
+    },
+    {
+      "commit": "d9bd147a",
+      "file": "build/qa-v151-forced-renewal-listing/after-final.xml",
+      "sha256": "7d92e7ed58364bce0baa096ef35a8b93c88ed7ea06d7199dc95f176e305b5d89",
+      "counts": {
+        "tests": 135,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "published_evidence": "v151-forced-renewal-after-final.xml"
+    },
+    {
+      "commit": "d9bd147a",
+      "file": "build/qa-v151-forced-renewal-listing/linux-listing.xml",
+      "sha256": "064d654a9bf9a2676dc9791274ef88cc302d579f90d3594630a96b4f7979181f",
+      "counts": {
+        "tests": 114,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 16
+      },
+      "published_evidence": "v151-forced-renewal-linux-listing.xml"
+    }
+  ],
+  "native_window_runs": [
+    {
+      "provider": "drive",
+      "product_commit": "d9bd147a",
+      "executable_sha256": "2e299c5d8eb8c23794885621475d18b2eb14ce5d7bc06b6c3f6ea8cb18918906",
+      "package_sha256": "ceb829ed2518c174cf279e23ec72d45bafed970f7e5bc1bcfbaa306bf13eb467",
+      "original_backend_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+      "synthetic_backend_sha256": "55c2566519bb24e96ac3b85bb3eb4ae78eb80ef9594dae2d7ef075428683658c",
+      "events": [
+        "STALE_BEARER_REJECTED",
+        "FORCED_RENEWAL_COMPLETED_BEFORE_LIST_ERROR",
+        "REOPENED_WITH_ROTATED_GRANT"
+      ],
+      "same_binding": true,
+      "isolated_profile": true,
+      "first_file_list_error": 503,
+      "status": [
+        "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying"
+      ],
+      "visible_after_restart": [
+        "QA forced renewal.txt"
+      ],
+      "screenshots": [
+        {
+          "name": "v151-drive-forced-listing-error.png",
+          "sha256": "898fbbfe985940badf77d2bc6a2e26fcafb8fd6fa4f7580860c7b86e9c844eca",
+          "width": 470,
+          "height": 150
+        },
+        {
+          "name": "v151-drive-forced-listing-reopened.png",
+          "sha256": "8f75bc1b29def101bbb9fe803ebbb33c6b9ff45f284dbf5866f3538a9e21c527",
+          "width": 470,
+          "height": 150
+        }
+      ],
+      "repair_prompt_seen": false,
+      "controls_unchanged": true,
+      "test_windows_closed": true,
+      "private_windows_desktop": true,
+      "native_winfsp_local_mount": true,
+      "native_winfsp_local_mount_detached": true,
+      "simulated_backend_failure": "HTTP 503"
+    },
+    {
+      "provider": "dropbox",
+      "product_commit": "d9bd147a",
+      "executable_sha256": "2e299c5d8eb8c23794885621475d18b2eb14ce5d7bc06b6c3f6ea8cb18918906",
+      "package_sha256": "ceb829ed2518c174cf279e23ec72d45bafed970f7e5bc1bcfbaa306bf13eb467",
+      "original_backend_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+      "synthetic_backend_sha256": "55c2566519bb24e96ac3b85bb3eb4ae78eb80ef9594dae2d7ef075428683658c",
+      "events": [
+        "STALE_BEARER_REJECTED",
+        "FORCED_RENEWAL_COMPLETED_BEFORE_LIST_ERROR",
+        "REOPENED_WITH_ROTATED_GRANT",
+        "REOPENED_WITH_ROTATED_GRANT"
+      ],
+      "same_binding": true,
+      "isolated_profile": true,
+      "first_file_list_error": 401,
+      "status": [
+        "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying"
+      ],
+      "visible_after_restart": [
+        "QA forced renewal.txt"
+      ],
+      "screenshots": [
+        {
+          "name": "v151-dropbox-forced-listing-error.png",
+          "sha256": "898fbbfe985940badf77d2bc6a2e26fcafb8fd6fa4f7580860c7b86e9c844eca",
+          "width": 470,
+          "height": 150
+        },
+        {
+          "name": "v151-dropbox-forced-listing-reopened.png",
+          "sha256": "8f75bc1b29def101bbb9fe803ebbb33c6b9ff45f284dbf5866f3538a9e21c527",
+          "width": 470,
+          "height": 150
+        }
+      ],
+      "repair_prompt_seen": false,
+      "controls_unchanged": true,
+      "test_windows_closed": true,
+      "private_windows_desktop": true,
+      "native_winfsp_local_mount": true,
+      "native_winfsp_local_mount_detached": true,
+      "simulated_backend_failure": "invalid_access_token"
+    }
+  ],
+  "scope": "The two private test installations used the original packaged app executable and a local deterministic rclone fixture. No production cloud profile was used.",
+  "native_v150_baselines": [
+    {
+      "provider": "drive",
+      "product_commit": "a66a5dd9",
+      "package_sha256": "c63887504ac7ff3983fe6b2a0a727afcd122e6485f43610c3509dad7dd17ce0d",
+      "executable_sha256": "07da0033de6ff948e745f730e5289d45f22a278786d22d345e5b2d34fd3b478f",
+      "synthetic_backend_sha256": "55c2566519bb24e96ac3b85bb3eb4ae78eb80ef9594dae2d7ef075428683658c",
+      "events": [
+        "STALE_BEARER_REJECTED",
+        "FORCED_RENEWAL_COMPLETED_BEFORE_LIST_ERROR",
+        "STALE_BEARER_REJECTED",
+        "STALE_BEARER_REJECTED",
+        "FORCED_RENEWAL_COMPLETED_BEFORE_LIST_ERROR",
+        "STALE_BEARER_REJECTED"
+      ],
+      "status": [
+        "The cloud session expired or is invalid. Sign in again in Settings → Online locations.",
+        "Sign in again to QA forced renewal"
+      ],
+      "retained_original_grant": true,
+      "test_windows_closed": true,
+      "native_winfsp_local_mount_detached": true,
+      "isolated_profile": true,
+      "private_windows_desktop": true
+    },
+    {
+      "provider": "dropbox",
+      "product_commit": "a66a5dd9",
+      "package_sha256": "c63887504ac7ff3983fe6b2a0a727afcd122e6485f43610c3509dad7dd17ce0d",
+      "executable_sha256": "07da0033de6ff948e745f730e5289d45f22a278786d22d345e5b2d34fd3b478f",
+      "synthetic_backend_sha256": "55c2566519bb24e96ac3b85bb3eb4ae78eb80ef9594dae2d7ef075428683658c",
+      "events": [
+        "STALE_BEARER_REJECTED",
+        "FORCED_RENEWAL_COMPLETED_BEFORE_LIST_ERROR",
+        "STALE_BEARER_REJECTED",
+        "FORCED_RENEWAL_COMPLETED_BEFORE_LIST_ERROR"
+      ],
+      "status": [
+        "Dropbox hat die Sitzung vorübergehend abgewiesen. Die Anmeldung bleibt gespeichert. Ordner erneut laden. / Dropbox temporarily rejected the session. Your sign-in is still saved. Reload the folder."
+      ],
+      "retained_original_grant": true,
+      "test_windows_closed": true,
+      "native_winfsp_local_mount_detached": true,
+      "isolated_profile": true,
+      "private_windows_desktop": true
+    }
+  ]
+}
