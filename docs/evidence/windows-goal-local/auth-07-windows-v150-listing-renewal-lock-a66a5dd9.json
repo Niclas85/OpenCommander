@@ -1,0 +1,454 @@
+{
+  "case": "AUTH-07",
+  "build": "Windows v150 x64",
+  "product_commit": "a66a5dd9",
+  "package": {
+    "product_commit": "a66a5dd9",
+    "entries": 757,
+    "zip_members_verified": 757,
+    "zip_sha256": "c63887504ac7ff3983fe6b2a0a727afcd122e6485f43610c3509dad7dd17ce0d",
+    "zip_bytes": 124504256,
+    "bundle_exe_sha256": "07da0033de6ff948e745f730e5289d45f22a278786d22d345e5b2d34fd3b478f",
+    "manifest_sha256": "7a01d537b1d75235e1729fcd588316bed85c1583a6eb810879dc77a798c151d0",
+    "checked_publisher_google": true
+  },
+  "source_checks": [
+    {
+      "commit": "4b4f1fca",
+      "file": "build/qa-v150-listing-renewal-lock/before-final.xml",
+      "sha256": "c18cb6315d1170b753667464a905c305a5d0659cb0499b7356beee460c772be1",
+      "counters": {
+        "tests": 5,
+        "failures": 5,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failed_native_lock_cases": [
+        "test_rotated_listing_token_survives_a_real_windows_profile_lock[onedrive-listed]",
+        "test_rotated_listing_token_survives_a_real_windows_profile_lock[drive-listed]",
+        "test_rotated_listing_token_survives_a_real_windows_profile_lock[dropbox-failed]",
+        "test_rotated_listing_token_survives_a_real_windows_profile_lock[drive-rejected]",
+        "test_rotated_listing_token_survives_a_real_windows_profile_lock[dropbox-rejected]"
+      ]
+    },
+    {
+      "commit": "a66a5dd9",
+      "file": "build/qa-v150-listing-renewal-lock/focused-final.xml",
+      "sha256": "0843bd0650abf3a2f9bb437a02eafacf7872238bae1a59c796251bbf22b78af0",
+      "counters": {
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "published_evidence": "v150-listing-renewal-lock-focused-final.xml"
+    },
+    {
+      "commit": "a66a5dd9",
+      "file": "build/qa-v150-listing-renewal-lock/linux-listing.xml",
+      "sha256": "ad629d2673c1c6ddda668bde8cb4ec47873f98efacbc4dc7925bbb6768ee3b67",
+      "counters": {
+        "tests": 114,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 16
+      },
+      "published_evidence": "v150-listing-renewal-lock-linux-listing.xml"
+    }
+  ],
+  "native_window_run": {
+    "status": "passed",
+    "product_commit": "a66a5dd9",
+    "exe_sha256": "07da0033de6ff948e745f730e5289d45f22a278786d22d345e5b2d34fd3b478f",
+    "backend_fixture_sha256": "cd32d44a33b0f171da793fa12ed3d89967803c66c2f9e20fc0f7cfb803b3e1fa",
+    "bundled_backend_sha256": "8b71244cad2cf791dc5725ee989625e4cbc548e5a249fb045ebaa7258efb2810",
+    "isolated_profile": true,
+    "private_windows_desktop": true,
+    "native_exe_restarted": true,
+    "automatic_login_prompt_seen": false,
+    "same_binding_after_failed_listing": true,
+    "unrelated_configuration_unchanged": true,
+    "all_test_windows_closed": true,
+    "native_profile_lock_seconds": 1.389999999999418,
+    "events": [
+      "ROTATED_BEFORE_FAILED_FILE_API",
+      "FAILED_FILE_API_WHILE_PROFILE_LOCKED",
+      "REOPEN_WITH_NEW_GRANT"
+    ],
+    "temporary_status": [
+      "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying"
+    ],
+    "visible_after_restart": [
+      "QA saved session.txt"
+    ],
+    "control_sha256": "b2e36adf15cb39c2662f4e4de54ec95eacef5d86bd1906d2c64cf068a219f49e",
+    "captures": [
+      {
+        "name": "v150-failed-listing-temporary.png",
+        "sha256": "898fbbfe985940badf77d2bc6a2e26fcafb8fd6fa4f7580860c7b86e9c844eca",
+        "width": 470,
+        "height": 150
+      },
+      {
+        "name": "v150-failed-listing-reopened.png",
+        "sha256": "6b0b71b1c700bd273cb085303ee55ee1565606e997cf1deb67fad3708f42c553",
+        "width": 470,
+        "height": 150
+      }
+    ],
+    "scope": "The copied package kept its exact EXE and a deterministic backend fixture simulated the provider."
+  },
+  "reference": "macOS 28cd1e40, bounded local retry after authorization or refresh",
+  "scope": "Synthetic provider responses and an actual Windows file sharing lock on a private profile.",
+  "native_v149_baseline": {
+    "commit": "4b4f1fca",
+    "app_sha256": "59015f930abce225fd90071258f40bc5ddb45d28a4d631b2b3fd177182e7d17b",
+    "package_sha256": "f6c18c1e415cdfb1aa35cd2e23d909d7e8d4aecd1a2f23a2ff073333237a4213",
+    "fixture_sha256": "cd32d44a33b0f171da793fa12ed3d89967803c66c2f9e20fc0f7cfb803b3e1fa",
+    "lock_seconds": 1.4059999999990396,
+    "performed_provider_rotation": true,
+    "new_grant_saved": false,
+    "closed": true,
+    "events": [
+      "ROTATED_BEFORE_FAILED_FILE_API",
+      "FAILED_FILE_API_WHILE_PROFILE_LOCKED"
+    ],
+    "visible_error": [
+      "WinError 5"
+    ]
+  },
+  "native_unmodified_package_graph_run": {
+    "case": "708-ONEDRIVE-SESSION",
+    "package": "Windows v150 / a66a5dd9",
+    "manifest_sha256": "7a01d537b1d75235e1729fcd588316bed85c1583a6eb810879dc77a798c151d0",
+    "exe_sha256": "07da0033de6ff948e745f730e5289d45f22a278786d22d345e5b2d34fd3b478f",
+    "helper_sha256": "60a6983e2038e604ee2fe617db287dda166ec09e7b3f1b9448bb24f10569d50b",
+    "transport": "synthetic Graph and OAuth endpoints on loopback served bundled rclone",
+    "recoverable_error_http_status": 503,
+    "revoked_error": "simulated HTTP 400 invalid_grant",
+    "initial_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null
+      }
+    ],
+    "transient_retry": [
+      {
+        "Name": "Erneut laden / Retry",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 382.0,
+        "Width": 468.0,
+        "Height": 30.0,
+        "Text": null
+      }
+    ],
+    "synthetic_control_rclone_diagnostic": "{\"time\":\"2026-12-17T04:35:11.8347095+01:00\",\"level\":\"error\",\"msg\":\"error listing: couldn't list files: serviceUnavailable: synthetic transient Graph error\",\"object\":\"\",\"objectType\":\"string\",\"source\":\"walk/walk.go:175\"}\n{\"time\":\"2026-12-17T04:35:11.8352132+01:00\",\"level\":\"notice\",\"msg\":\"Failed to lsjson with 2 errors: last error was: error in ListJSON: couldn't list files: serviceUnavailable: synthetic transient Graph error\",\"source\":\"cmd/cmd.go:336\"}\n",
+    "recovery_trigger": "automatic refresh",
+    "transient_message": [
+      {
+        "Name": "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 353.0,
+        "Width": 468.0,
+        "Height": 26.0,
+        "Text": null
+      }
+    ],
+    "recovered_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null
+      }
+    ],
+    "reopened_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null
+      }
+    ],
+    "revoked_repair": [
+      {
+        "Name": "Repair connection …",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 369.0,
+        "Width": 468.0,
+        "Height": 30.0,
+        "Text": null
+      }
+    ],
+    "revoked_message": [
+      {
+        "Name": "The cloud session expired or is invalid. Sign in again in Settings → Online locations.",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 353.0,
+        "Width": 468.0,
+        "Height": 13.0,
+        "Text": null
+      },
+      {
+        "Name": "Sign in again to OneDrive Session QA",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 18.0,
+        "Top": 932.0,
+        "Width": 1353.0,
+        "Height": 13.0,
+        "Text": null
+      }
+    ],
+    "request_events": [
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      },
+      {
+        "phase": "recovered",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "recovered",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      },
+      {
+        "phase": "rotate",
+        "method": "POST",
+        "kind": "refresh",
+        "fixture": true
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      },
+      {
+        "phase": "revoked",
+        "method": "POST",
+        "kind": "refresh",
+        "fixture": true
+      },
+      {
+        "phase": "revoked",
+        "method": "POST",
+        "kind": "refresh",
+        "fixture": true
+      },
+      {
+        "phase": "revoked",
+        "method": "POST",
+        "kind": "refresh",
+        "fixture": true
+      },
+      {
+        "phase": "revoked",
+        "method": "POST",
+        "kind": "refresh",
+        "fixture": true
+      }
+    ],
+    "saved_identity_unchanged": true,
+    "rotation_kept_same_account": true,
+    "first_binding_changed_on_rotation": true,
+    "rotated_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null
+      }
+    ],
+    "reopened_after_rotation_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null
+      }
+    ],
+    "revoked_refresh_requests": 4,
+    "local_control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+    "bundled_provider_unmodified": true,
+    "native_profile_lock_seconds": 1.3909999999996217,
+    "desktop_switched": false,
+    "reopened_screenshot": {
+      "name": "onedrive-restored-session.png",
+      "sha256": "89887bbe577ef560ba17ef415bcb81ccb0b31e740b4df71fd64fdd36340fb9f9",
+      "width": 1400,
+      "height": 960,
+      "local_path": "build/qa-v150-listing-renewal-lock/6b48e41978/onedrive-restored-session.png"
+    },
+    "revoked_screenshot": {
+      "name": "onedrive-reauthentication.png",
+      "sha256": "6a25d22279bd56516f7810b3a9ec949a50d58dd7c99a3623fa65be1ac374d99d",
+      "width": 1400,
+      "height": 960,
+      "local_path": "build/qa-v150-listing-renewal-lock/6b48e41978/onedrive-reauthentication.png"
+    },
+    "all_owned_app_processes_closed": true,
+    "verified_bundled_backend_sha256": "8b71244cad2cf791dc5725ee989625e4cbc548e5a249fb045ebaa7258efb2810"
+  }
+}
