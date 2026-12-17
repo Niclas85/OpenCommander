@@ -1,0 +1,38 @@
+{
+  "case": "MEDIA-09",
+  "version": "Windows v159 x64",
+  "product_commit": "eec043fa",
+  "exe_sha256": "cb949e8ab04ec3712f88084b35f93da7511265a151cee4186a9b3798a8c6f183",
+  "zip_sha256": "6170cecb80e0f9d70ddd0aa337b7914071b0a445ab2f52c6a1d9e3879d0c9365",
+  "scope": "Unmodified packaged Windows EXE and rclone; Windows WinFsp; isolated WebDAV on 127.0.0.1",
+  "fixture_announced_sizes": {
+    "exact.mp4": 2147483648,
+    "over.mp4": 2147483649,
+    "small.png": 143
+  },
+  "status": "passed_controlled_variants",
+  "oversize_notice": [
+    "Online-Medium zu gro\u00df / Online media too large (limit 2048 MiB)"
+  ],
+  "oversize_get_count": 0,
+  "exact_video_get_count": 1,
+  "timeout_notice": [
+    "Online-Medium: Zeit\u00fcberschreitung / Online media timed out"
+  ],
+  "elapsed_from_preview_seconds": 31.89,
+  "elapsed_after_wire_stall_seconds": 29.7,
+  "temporary_media_cache_removed": true,
+  "control_screenshot": {
+    "name": "media-09-v159-winfsp-exact-video-limit-eec043fa-control.png",
+    "sha256": "cf20d6b64f655f2d017d925e7c563d0b5f9ad7bf292a60ab14c8b140bdb0735c",
+    "width": 1056,
+    "height": 799
+  },
+  "control_get_count": 4,
+  "window_closed": true,
+  "owned_mount_process_stopped": true,
+  "date_local": "2026-12-17",
+  "owned_mount_path_removed": true,
+  "wire_video_payload_sent_bytes": 0,
+  "remaining": "Live oversized-video checks in dedicated Dropbox and iCloud Drive test folders."
+}
