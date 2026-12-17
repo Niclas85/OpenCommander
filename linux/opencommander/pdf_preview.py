@@ -1,6 +1,6 @@
 """Read-only PDF preview for the shared Qt desktop interface."""
 
-from PySide6.QtCore import QPointF
+from PySide6.QtCore import QPointF, QTimer
 from PySide6.QtPdf import QPdfDocument
 from PySide6.QtPdfWidgets import QPdfView
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
@@ -39,6 +39,9 @@ class PdfPreview(QWidget):
         for percent in (75, 100, 125, 150, 200):
             self.zoom.addItem(f'{percent} %', percent / 100)
         self.zoom.currentIndexChanged.connect(self.update_zoom)
+        self.zoom_restore = QTimer(self)
+        self.zoom_restore.setSingleShot(True)
+        self.zoom_restore.timeout.connect(self.restore_zoom_page)
         command_bar.addWidget(self.zoom)
         self.navigation = QWidget()
         self.navigation.setLayout(command_bar)
@@ -74,11 +77,22 @@ class PdfPreview(QWidget):
 
     def update_zoom(self):
         zoom = self.zoom.currentData()
+        if not self.zoom_restore.isActive():
+            navigator = self.view.pageNavigator()
+            self.zoom_destination = navigator.currentPage(), navigator.currentLocation()
         if isinstance(zoom, QPdfView.ZoomMode):
             self.view.setZoomMode(zoom)
         else:
             self.view.setZoomMode(QPdfView.ZoomMode.Custom)
             self.view.setZoomFactor(zoom)
+        # The new zoom can resize the viewport when scrollbars appear.
+        self.zoom_restore.start(0)
+
+    def restore_zoom_page(self):
+        page, location = self.zoom_destination
+        navigator = self.view.pageNavigator()
+        if page != navigator.currentPage():
+            navigator.jump(page, location, self.view.zoomFactor())
 
     def unlock(self):
         password = self.password.text()
@@ -105,4 +119,5 @@ class PdfPreview(QWidget):
             self.message.setText(self.translate('pdf_cannot_read'))
 
     def release(self):
+        self.zoom_restore.stop()
         self.document.close()

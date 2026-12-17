@@ -2290,6 +2290,13 @@ def test_pdf_preview_renders_and_releases_its_copy(window, app, monkeypatch, pre
     assert panel.page.text() == '1 / 2' and not panel.previous.isEnabled()
     QTest.mouseClick(panel.following, Qt.LeftButton)
     wait(app, lambda: panel.page.text() == '2 / 2' and not panel.following.isEnabled())
+    panel.zoom.setCurrentIndex(panel.zoom.findText('200 %'))
+    app.processEvents()
+    assert panel.view.zoomFactor() == 2.0 and panel.page.text() == '2 / 2'
+    panel.zoom.setCurrentIndex(panel.zoom.findText('75 %'))
+    panel.zoom.setCurrentIndex(1)
+    app.processEvents()
+    assert panel.view.zoomMode() == QPdfView.ZoomMode.FitToWidth and panel.page.text() == '2 / 2'
     QTest.mouseClick(panel.previous, Qt.LeftButton)
     wait(app, lambda: panel.page.text() == '1 / 2')
     panel.zoom.setCurrentIndex(panel.zoom.findText('150 %'))
