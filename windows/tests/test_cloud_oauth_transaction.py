@@ -422,6 +422,60 @@ def test_cloud_probe_does_not_publish_its_synthetic_expiry(tmp_path, monkeypatch
     assert config.read_bytes() == original
 
 
+def test_incomplete_onedrive_draft_can_be_checked_again_without_new_consent(window, app, monkeypatch):
+    config = online_ui.private_config(window.state_dir)
+    profile = dict(id='oc_owned', name='OneDrive QA', kind='onedrive')
+    control = dict(id='oc_other', name='Independent QA', kind='dropbox')
+    old = dict(type='onedrive', token='previous signed-in session')
+    other = dict(type='dropbox', token='independent signed-in session')
+    server_connections.write_config(config, profile['id'], old)
+    server_connections.write_config(config, control['id'], other)
+    window.online_profiles = [profile, control]
+    window.save_online_profiles()
+    window.language = 'en'
+    original = config.read_bytes()
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.profile = profile
+    dialog.cloud_auth = True
+    assert dialog.begin_login(reconnecting=True)
+    dialog.login_ready = True
+    draft = dict(access_token='authorized', refresh_token='renewable grant', expiry='2030-01-01T00:00:00Z')
+    renewed = dict(draft, access_token='verified access', refresh_token='verified grant')
+    server_connections.write_config(dialog.login_config, profile['id'], dict(type='onedrive', token=json.dumps(draft)))
+    draft_bytes = dialog.login_config.read_bytes()
+    attempts, opened = [], []
+
+    def response(command, cancel, deadline, *, provider_kind):
+        private = Path(command[command.index('--config') + 1])
+        assert provider_kind == 'onedrive' and private != dialog.login_config
+        assert config.read_bytes() == original
+        section = dict(server_connections.read_config(private)[profile['id']])
+        attempts.append(json.loads(section['token']))
+        changed = dict(access_token='incomplete') if len(attempts) == 1 else renewed
+        server_connections.write_config(private, profile['id'], dict(section, token=json.dumps(changed)))
+        return []
+
+    monkeypatch.setattr(cloud_listing, 'query', response)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda _: 'controlled')
+    monkeypatch.setattr(online_ui, 'mount_profile',
+                        lambda main, saved, cancel: opened.append(saved['id']) or main.active.directory)
+    dialog.verify_login()
+    wait(app, lambda: not dialog.pending)
+    assert 'refresh' in dialog.status.text() and 'incomplete' in dialog.status.text()
+    assert dialog.next_button.text() == 'Test and save'
+    assert dialog.login_config.read_bytes() == draft_bytes and config.read_bytes() == original
+    assert not opened
+    dialog.next_button.click()
+    wait(app, lambda: not dialog.pending and bool(opened))
+    assert attempts == [draft, draft]
+    assert opened == [profile['id']]
+    saved = server_connections.read_config(config)
+    assert json.loads(saved[profile['id']]['token']) == renewed
+    assert dict(saved[control['id']]) == other
+    dialog.close()
+
+
 def test_saved_connections_preserve_unreadable_scope_while_adding_an_account(window, app, monkeypatch):
     from opencommander import external_cloud, integrations
     from opencommander.external_cloud import profile_at_path
