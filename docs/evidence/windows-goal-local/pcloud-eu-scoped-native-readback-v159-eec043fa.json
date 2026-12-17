@@ -1,0 +1,40 @@
+{
+  "case": "708-TRASH-PCLOUD",
+  "date_local": "2026-12-17",
+  "status": "passed_read_only",
+  "build": "Windows v159 x64",
+  "product_commit": "eec043fa",
+  "exe_sha256": "cb949e8ab04ec3712f88084b35f93da7511265a151cee4186a9b3798a8c6f183",
+  "zip_sha256": "6170cecb80e0f9d70ddd0aa337b7914071b0a445ab2f52c6a1d9e3879d0c9365",
+  "scope": "Live pCloud EU over verified HTTPS, read-only and bound by an explicit nonroot folder ID to the retained QA folder. The app and mount run on a private desktop. Mount polling was disabled so no account-wide change notifications were requested.",
+  "separate_qa_folder": true,
+  "existing_expected_objects": 1,
+  "content_sha256": {
+    "child.txt": "9c3b7739227c055051cc0935b9ab9590b16d0280d6fb67635b84b8eff1437995"
+  },
+  "no_provider_writes": true,
+  "root_listing_matched": true,
+  "screenshot_local_only": "build/qa-v159-folder-size-identity-final/0c27e4e995/pcloud-qa-live.png",
+  "screenshot_sha256": "7eeaefc26ee6a55bfeea0253428cbcd429252f9d5104815123a4c4fbcafdeacd",
+  "app_closed": true,
+  "isolated_mount_removed": true,
+  "temporary_credential_file_removed": true,
+  "original_qa_credentials_byte_identical": true,
+  "observed_native_file_list": [
+    "child.txt"
+  ],
+  "observed_native_status": "Connected: pCloud EU QA",
+  "restore_path_read_only_probe": {
+    "method": "trash_restorepath",
+    "read_only": true,
+    "qa_item_only": true,
+    "file_was_active_at_probe": true,
+    "http_status": 404,
+    "provider_code": null,
+    "response_content_type": "text/html",
+    "response_metadata_retained": false
+  },
+  "browser_preflight": "Browser runtime reset and retry both failed while writing kernel assets, Windows error 3. The independent Windows Computer Use kernel failed with the same error.",
+  "prior_live_restore_evidence": "windows-v109-pcloud-eu-trash-restore-74597d77.json",
+  "remaining_v159": "A fresh provider-trash and provider-side restoration of a new QA item in this build. This readback covered the retained object previously restored in v109."
+}
