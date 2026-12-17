@@ -1420,6 +1420,70 @@ def test_move_source_changed_after_copy_is_retained(fixture, monkeypatch):
     assert engine.transfers.get(job['id'])['status'] == 'blocked'
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows WebDAV cleanup retry')
+@pytest.mark.parametrize('outcome', ['recover', 'destination-changed', 'unexpected-item', 'still-unavailable'])
+def test_resumed_webdav_move_retries_only_its_verified_source_cleanup(fixture, monkeypatch, outcome):
+    from opencommander import resumable_copy
+
+    engine, source, target = fixture
+    file = source / 'move.bin'
+    file.write_bytes(b'original')
+    force_cross_device(monkeypatch, file)
+    job = engine.transfers.create([file], target, 'keep', move=True)
+    original_remove = resumable_copy.remove_move_backup
+    with monkeypatch.context() as disconnected:
+        def lose_connection(*_args):
+            raise OSError(0, 'Test connection unavailable', None, 53)
+
+        disconnected.setattr(resumable_copy, 'remove_move_backup', lose_connection)
+        with pytest.raises(OSError):
+            run(engine, job)
+
+    saved = engine.transfers.get(job['id'])
+    backup = Path(saved['roots'][0]['source_backup'])
+    destination = target / file.name
+    assert saved['roots'][0]['status'] == 'cleanup'
+    assert backup.read_bytes() == destination.read_bytes() == b'original'
+    if outcome == 'unexpected-item':
+        (backup.parent / 'independent.txt').write_bytes(b'preserve')
+    exists = resumable_copy.exists
+    observing_backup = False
+    attempts = []
+
+    def cached_view(path):
+        if path == backup and not observing_backup:
+            return False
+        return exists(path)
+
+    def refresh_after_delay(delay):
+        nonlocal observing_backup
+        attempts.append(delay)
+        observing_backup = outcome != 'still-unavailable'
+        if outcome == 'destination-changed':
+            destination.write_bytes(b'independent change')
+
+    resumed = FileEngine(engine.state_dir)
+    monkeypatch.setattr(resumable_copy, 'exists', cached_view)
+    monkeypatch.setattr(resumable_copy, 'native_webdav_stage', lambda path: path == backup)
+    monkeypatch.setattr(resumed.cancel, 'wait', refresh_after_delay)
+    assert resumable_copy.remove_move_backup is original_remove
+
+    if outcome == 'recover':
+        operation = run(resumed, job)
+        assert attempts and operation['label'] == 'move'
+        assert not backup.parent.exists() and not resumed.transfers.jobs()
+        assert not file.exists() and destination.read_bytes() == b'original'
+    else:
+        message = {'destination-changed': 'Changed target', 'unexpected-item': 'WinError 145',
+                   'still-unavailable': 'Source cleanup is still pending'}[outcome]
+        with pytest.raises((OSError, SafetyError), match=message):
+            run(resumed, job)
+        assert backup.read_bytes() == b'original'
+        assert resumed.transfers.get(job['id'])['roots'][0]['status'] == 'cleanup'
+        if outcome == 'unexpected-item':
+            assert not attempts and (backup.parent / 'independent.txt').read_bytes() == b'preserve'
+
+
 @pytest.mark.parametrize('changed', [False, True])
 def test_provider_move_cleanup_honors_versioned_content_proof(fixture, monkeypatch, changed):
     from opencommander import provider_mounts

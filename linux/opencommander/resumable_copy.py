@@ -1398,6 +1398,7 @@ def remove_move_backup(engine, job, index, path, origin):
 
 def finish_move(engine, job, index, root, operation):
     source, target = Path(root['source']), Path(root['target'])
+    resuming_cleanup = root['status'] == 'cleanup'
     if os.name == 'nt':
         from .windows_mounts import ensure_move_destination
         ensure_move_destination(target.parent)
@@ -1522,10 +1523,32 @@ def finish_move(engine, job, index, root, operation):
                 record['provider_move_receipt'] = receipt
             engine.save()
         return
-    if exists(backup):
-        remove_move_backup(engine, job, index, backup, backup)
-    if exists(backup.parent):
-        native_path(backup.parent).rmdir()
+    retry_webdav = resuming_cleanup and native_webdav_stage(backup)
+    retry_delays = iter((1, 2, 4, 8, 16))
+    while True:
+        if exists(backup):
+            remove_move_backup(engine, job, index, backup, backup)
+        try:
+            if exists(backup.parent):
+                native_path(backup.parent).rmdir()
+            break
+        except OSError as error:
+            if not retry_webdav or getattr(error, 'winerror', None) != 145:
+                raise
+            # WebClient may hide a file after a failed DELETE even while its parent is still nonempty.
+            if is_link(backup.parent) or any(item.name != backup.name for item in native_path(backup.parent).iterdir()):
+                raise
+            delay = next(retry_delays, None)
+            if delay is None:
+                raise SafetyError(
+                    'Quellbereinigung steht noch aus. WebDAV-Verbindung erneut öffnen und fortsetzen. / '
+                    'Source cleanup is still pending. Reopen the WebDAV connection and resume.') from error
+            engine.cancel.wait(delay)
+            engine.check_cancel()
+            if is_link(backup.parent):
+                raise SafetyError(f'Ungültiger Verschiebe-Zwischenstand / Invalid move recovery path: {backup}')
+            if recorded_snapshot(record, target, engine.check_cancel) != record['snapshot']:
+                raise SafetyError('Ziel geändert; Quellkopie bleibt erhalten / Changed target; source backup retained')
     with engine.history_lock:
         record.pop('source_backup', None)
         engine.save()
