@@ -225,6 +225,85 @@ def test_refreshing_a_saved_listing_cannot_overwrite_a_reconnection(place, monke
     assert not list(configuration.parent.glob('cloud-listing-*'))
 
 
+@pytest.mark.parametrize('provider, flow', [
+    ('onedrive', 'listed'), ('drive', 'listed'), ('dropbox', 'failed'),
+    ('drive', 'rejected'), ('dropbox', 'rejected'),
+])
+def test_rotated_listing_token_survives_a_real_windows_profile_lock(place, monkeypatch, provider, flow):
+    from pathlib import Path
+    from types import SimpleNamespace
+    import win32con
+    import win32file
+    from opencommander import server_connections
+
+    configuration, profile = place
+    profile['kind'] = provider
+    remote = profile['id']
+    state = configuration.parent.parent
+    folder = online_ui.mount_path(state, remote)
+    before = dict(access_token='old access', refresh_token='single-use grant', expiry='2099-01-01T00:00:00Z')
+    after = dict(access_token='new access', refresh_token='rotated grant', expiry='2099-02-01T00:00:00Z')
+    original = dict(type=provider, token=json.dumps(before))
+    renewed = dict(original, token=json.dumps(after))
+    control = dict(type='dropbox', token='independent fixture')
+    write_config(configuration, remote, original)
+    write_config(configuration, 'oc_control', control)
+    identity = cloud_binding.check(configuration, profile)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture')
+    monkeypatch.setattr(online_ui.rclone_runtime, 'verified_listing_binary', lambda: None)
+    query_calls, native_errors, pending_handles = [], [], []
+
+    def query(command, *_args, **options):
+        working = Path(command[2])
+        query_calls.append(working)
+        assert working != configuration
+        if flow == 'rejected' and len(query_calls) == 1:
+            diagnostic = ('HTTP status 401: Invalid Credentials' if provider == 'drive'
+                          else 'error listing: invalid_access_token/...')
+            raise cloud_listing.provider_error(diagnostic, **options)
+        if len(query_calls) == (2 if flow == 'rejected' else 1):
+            write_config(working, remote, renewed)
+            pending_handles.append(win32file.CreateFile(str(configuration), win32con.GENERIC_READ,
+                                   win32con.FILE_SHARE_READ, None, win32con.OPEN_EXISTING, 0, None))
+            if flow == 'failed':
+                raise cloud_listing.CloudError('temporary listing failure', True)
+        else:
+            assert dict(read_config(working)[remote]) == renewed
+        return [dict(Name='after-restart.txt', IsDir=False, Size=4)]
+
+    def save(path, identifier, section):
+        if path != configuration or not pending_handles:
+            return write_config(path, identifier, section)
+        try:
+            return write_config(path, identifier, section)
+        except OSError as error:
+            native_errors.append(error.winerror)
+            raise
+        finally:
+            pending_handles.pop().Close()
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    monkeypatch.setattr(server_connections, 'write_config', save)
+    main = SimpleNamespace(state_dir=state, online_profiles=[profile])
+    try:
+        if flow == 'failed':
+            with pytest.raises(cloud_listing.CloudError, match='temporary listing failure'):
+                online_ui.list_cloud(main, profile, folder, threading.Event(), timeout=.8)
+        else:
+            assert [entry.name for entry in online_ui.list_cloud(main, profile, folder, threading.Event())] == ['after-restart.txt']
+        assert native_errors and native_errors[0] in (5, 32, 33) and len(native_errors) == 1
+        assert len(query_calls) == (2 if flow == 'rejected' else 1)
+        assert dict(read_config(configuration)[remote]) == renewed
+        assert cloud_binding.check(configuration, profile) == identity
+        assert dict(read_config(configuration)['oc_control']) == control
+        reopened = SimpleNamespace(state_dir=state, online_profiles=[profile])
+        assert [entry.name for entry in online_ui.list_cloud(reopened, profile, folder, threading.Event())] == ['after-restart.txt']
+        assert all(not item.parent.exists() for item in query_calls)
+    finally:
+        for handle in pending_handles:
+            handle.Close()
+
+
 @pytest.mark.parametrize('outcome', ['restored', 'revoked', 'expired-grant', 'rejected'])
 def test_saved_dropbox_listing_renews_after_a_rejected_bearer(place, monkeypatch, outcome):
     from pathlib import Path

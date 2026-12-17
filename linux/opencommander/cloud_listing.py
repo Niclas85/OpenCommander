@@ -159,42 +159,44 @@ def _renew_onedrive_token(binary, config, remote, expected, renewal, listings, *
             raise error or CloudError('OneDrive-Anmeldung konnte nicht erneuert werden. Ordner erneut laden. / '
                                       'Could not renew OneDrive sign-in. Reload the folder.', True)
         replaced = dict(expected, token=updated['token'])
-        _save_onedrive_renewal(config, remote, expected, replaced, renewal.cancel, listings)
+        _save_oauth_renewal(config, remote, expected, replaced, renewal.cancel,
+                            configuration_access=listings.configuration_access)
 
 
-def _save_onedrive_renewal(config, remote, expected, replaced, cancel, listings):
+def _save_oauth_renewal(config, remote, expected, replaced, cancel, *, configuration_access=None):
+    from .cloud_binding import CloudBindingChanged, check, renewing
     from .server_connections import read_config, write_config
 
-    # Microsoft may already have rotated the grant. Retry only local persistence.
+    # A provider may already have rotated the grant. Retry only local persistence.
+    # Listing reads already hold the configuration lock. Background renewal acquires it here.
     delays = iter((.15, .4, 1, 2, 4)) if os.name == 'nt' else iter(())
     deadline = time.monotonic() + 10
-    profile = dict(id=remote, kind='onedrive')
+    profile = dict(id=remote, kind=expected['type'])
+    changed = (CloudAccountCheckError('OneDrive-Konto wurde geändert. Ordner erneut laden. / '
+                                     'OneDrive account changed. Reload the folder.', True)
+               if configuration_access else CloudBindingChanged())
     attempted = False
     while True:
         try:
-            with listings.configuration_access(config, cancel, deadline):
+            access = configuration_access(config, cancel, deadline) if configuration_access else nullcontext()
+            with access:
                 configuration = read_config(config, strict=True)
                 current = dict(configuration[remote]) if configuration.has_section(remote) else None
                 if cancel.is_set():
                     raise RuntimeError('Abgebrochen / Cancelled')
                 if attempted and current == replaced:
-                    from .cloud_binding import check
-
                     # The token may already be saved while the binding update is still pending.
                     check(config, profile, snapshot=replaced)
                     return
                 if current != expected:
-                    raise CloudAccountCheckError('OneDrive-Konto wurde geändert. Ordner erneut laden. / '
-                                                 'OneDrive account changed. Reload the folder.', True)
+                    raise changed
                 if os.name == 'nt':
-                    from .cloud_binding import renewing
-
                     attempted = True
                     with renewing(config, remote, expected, replaced):
                         write_config(config, remote, replaced)
-                        if dict(read_config(config, strict=True)[remote]) != replaced:
-                            raise CloudAccountCheckError('OneDrive-Konto wurde geändert. Ordner erneut laden. / '
-                                                         'OneDrive account changed. Reload the folder.', True)
+                        saved = read_config(config, strict=True)
+                        if not saved.has_section(remote) or dict(saved[remote]) != replaced:
+                            raise changed
                 else:
                     write_config(config, remote, replaced)
                 return
@@ -203,14 +205,13 @@ def _save_onedrive_renewal(config, remote, expected, replaced, cancel, listings)
                 raise
             delay = next(delays, None)
             if delay is None or time.monotonic() + delay >= deadline:
-                raise CloudError('OneDrive-Anmeldung konnte vorübergehend nicht gespeichert werden. Ordner erneut laden. / '
-                                 'Could not save OneDrive sign-in temporarily. Reload the folder.', True) from None
+                raise CloudError('Cloud-Anmeldung konnte vorübergehend nicht gespeichert werden. Ordner erneut laden. / '
+                                 'Could not save cloud sign-in temporarily. Reload the folder.', True) from None
             if cancel.wait(delay):
                 raise RuntimeError('Abgebrochen / Cancelled') from None
 
 
 def _read_saved_oauth_listing(command, config, remote, expected, read, verify_account, cancel):
-    from .cloud_binding import CloudBindingChanged, renewing
     from .server_connections import read_config, write_config
     from .windows_native import protect_private_directory
 
@@ -261,13 +262,7 @@ def _read_saved_oauth_listing(command, config, remote, expected, read, verify_ac
                 except (AttributeError, KeyError, TypeError, ValueError):
                     raise failure from None
             verify_account()
-            current = read_config(config, strict=True)
-            if not current.has_section(remote) or dict(current[remote]) != expected:
-                raise CloudBindingChanged()
-            if cancel.is_set():
-                raise RuntimeError('Abgebrochen / Cancelled')
-            with renewing(config, remote, expected, renewed):
-                write_config(config, remote, renewed)
+            _save_oauth_renewal(config, remote, expected, renewed, cancel)
             if failure is not None and failure.retry_authorization:
                 raise CloudError('Cloud-Dateiliste konnte vorübergehend nicht geladen werden. Ordner erneut laden. / '
                                  'Could not load the cloud file list temporarily. Reload the folder.', True) from None
@@ -277,7 +272,6 @@ def _read_saved_oauth_listing(command, config, remote, expected, read, verify_ac
 
 
 def _retry_oauth_listing(command, config, remote, provider_kind, expected, cancel, deadline, rejection):
-    from .cloud_binding import CloudBindingChanged, renewing
     from .server_connections import read_config, write_config
     from .windows_native import protect_private_directory
 
@@ -315,14 +309,8 @@ def _retry_oauth_listing(command, config, remote, provider_kind, expected, cance
         if not isinstance(fresh_refresh, str):
             raise rejection
         fresh['refresh_token'] = fresh_refresh
-        if cancel.is_set():
-            raise RuntimeError('Abgebrochen / Cancelled')
-        current = read_config(config)
-        if not current.has_section(remote) or dict(current[remote]) != expected:
-            raise CloudBindingChanged()
         updated = dict(expected, token=json.dumps(fresh))
-        with renewing(config, remote, expected, updated):
-            write_config(config, remote, updated)
+        _save_oauth_renewal(config, remote, expected, updated, cancel)
         return rows
 
 
