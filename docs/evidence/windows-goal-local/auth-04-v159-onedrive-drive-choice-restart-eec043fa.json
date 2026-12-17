@@ -1,0 +1,119 @@
+{
+  "case": "AUTH-04",
+  "date_local": "2026-12-17",
+  "build": "Windows v159 x64",
+  "product_commit": "eec043fa",
+  "exe_sha256": "cb949e8ab04ec3712f88084b35f93da7511265a151cee4186a9b3798a8c6f183",
+  "zip_sha256": "6170cecb80e0f9d70ddd0aa337b7914071b0a445ab2f52c6a1d9e3879d0c9365",
+  "expected": "An ambiguous list requires a deliberate selection. A unique personal drive is only a recommendation. After confirmation and restart, only the chosen drive is opened.",
+  "wizard_scope": "Verified v159 embedded Python code in the native Windows Qt backend, separate desktop and private profiles, with controlled provider, listing probe and mount callbacks.",
+  "restart_scope": "Unmodified v159 EXE, helper, WinFsp and packaged rclone on a separate desktop. Two complete process starts per saved profile, with a loopback Graph fixture and synthetic credentials. Only the fixture transport and credential keys were set for the restart, leaving the selected drive ID intact.",
+  "outcome": "partial",
+  "remaining": "A dedicated Microsoft test account with multiple real OneDrive drives and fresh browser consent is required for the provider integration variant.",
+  "wizard_checks": {
+    "100": {
+      "de": {
+        "hint_visible": true,
+        "answer_visible": true,
+        "confirm_visible": true,
+        "accessible_name": "OneDrive-Laufwerk",
+        "no_save_before_confirm": true,
+        "ambiguous_needs_selection": true,
+        "no_save_after_choice_before_confirmation": true,
+        "chosen_label": "OneDrive \u2013 pers\u00f6nliche Dateien \u00b7 personal-second",
+        "tested_ambiguous_two_personal": true,
+        "tested_override_of_personal_recommendation": false,
+        "saved_drive": "personal-second",
+        "mount_selected_twice": true,
+        "fixture_sha256": "1fb454a14682d497791555e073dc6bcfb25e464bafd64220f3cd735309329170",
+        "screenshot": "auth-04-v159-onedrive-drive-choice-restart-eec043fa-de-100.png",
+        "screenshot_sha256": "8114ab48d043faad1418f122bb24356dfbf2dc8b522a78e24ceea5a96e55f177"
+      },
+      "en": {
+        "hint_visible": true,
+        "answer_visible": true,
+        "confirm_visible": true,
+        "accessible_name": "OneDrive drive",
+        "no_save_before_confirm": true,
+        "ambiguous_needs_selection": true,
+        "no_save_after_choice_before_confirmation": true,
+        "chosen_label": "OneDrive (business)",
+        "tested_ambiguous_two_personal": false,
+        "tested_override_of_personal_recommendation": true,
+        "saved_drive": "business",
+        "mount_selected_twice": true,
+        "fixture_sha256": "1fb454a14682d497791555e073dc6bcfb25e464bafd64220f3cd735309329170",
+        "screenshot": "auth-04-v159-onedrive-drive-choice-restart-eec043fa-en-100.png",
+        "screenshot_sha256": "a9d47ea4f163a8f7048913417fea15d50754aabfa1a0bc461c81f13bcf0f3011"
+      }
+    },
+    "150": {
+      "de": {
+        "hint_visible": true,
+        "answer_visible": true,
+        "confirm_visible": true,
+        "accessible_name": "OneDrive-Laufwerk",
+        "no_save_before_confirm": true,
+        "ambiguous_needs_selection": true,
+        "no_save_after_choice_before_confirmation": true,
+        "chosen_label": "OneDrive \u2013 pers\u00f6nliche Dateien \u00b7 personal-second",
+        "tested_ambiguous_two_personal": true,
+        "tested_override_of_personal_recommendation": false,
+        "saved_drive": "personal-second",
+        "mount_selected_twice": true,
+        "fixture_sha256": "1fb454a14682d497791555e073dc6bcfb25e464bafd64220f3cd735309329170",
+        "screenshot": "auth-04-v159-onedrive-drive-choice-restart-eec043fa-de-150.png",
+        "screenshot_sha256": "8e9db82cb159e3f0d9e5c9e24bf32deef23a9f4ee764ba4d72b2ba19d5d69d3c"
+      },
+      "en": {
+        "hint_visible": true,
+        "answer_visible": true,
+        "confirm_visible": true,
+        "accessible_name": "OneDrive drive",
+        "no_save_before_confirm": true,
+        "ambiguous_needs_selection": true,
+        "no_save_after_choice_before_confirmation": true,
+        "chosen_label": "OneDrive (business)",
+        "tested_ambiguous_two_personal": false,
+        "tested_override_of_personal_recommendation": true,
+        "saved_drive": "business",
+        "mount_selected_twice": true,
+        "fixture_sha256": "1fb454a14682d497791555e073dc6bcfb25e464bafd64220f3cd735309329170",
+        "screenshot": "auth-04-v159-onedrive-drive-choice-restart-eec043fa-en-150.png",
+        "screenshot_sha256": "6ecbf1611b79e08fb3e1a25f97359c140c32c3479bffd64c20a1b96f4d5b81cf"
+      }
+    }
+  },
+  "packaged_restart_checks": {
+    "de": {
+      "persisted_drive": "personal-second",
+      "independent_app_processes": [
+        40248,
+        33176
+      ],
+      "payload_sha256_per_start": [
+        "04127f81563be8853ac552e83109267c1f2d4d2f7ae9b1a91c4477bae8f0ea0d",
+        "04127f81563be8853ac552e83109267c1f2d4d2f7ae9b1a91c4477bae8f0ea0d"
+      ],
+      "scope_correct_for_every_wire_request": true,
+      "listing_calls": 4,
+      "no_login_or_refresh": true,
+      "window_closed_and_mount_removed": true
+    },
+    "en": {
+      "persisted_drive": "business",
+      "independent_app_processes": [
+        40024,
+        40560
+      ],
+      "payload_sha256_per_start": [
+        "bf81aa9aea8ca5f886b024d25a80b093da4756a5b844c52aa2b75eb0c22293a8",
+        "bf81aa9aea8ca5f886b024d25a80b093da4756a5b844c52aa2b75eb0c22293a8"
+      ],
+      "scope_correct_for_every_wire_request": true,
+      "listing_calls": 4,
+      "no_login_or_refresh": true,
+      "window_closed_and_mount_removed": true
+    }
+  }
+}

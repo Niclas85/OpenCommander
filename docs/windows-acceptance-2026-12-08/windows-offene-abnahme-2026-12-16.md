@@ -14,7 +14,7 @@ Die praktische Matrix führt 158 Fälle. Davon sind 135 bestanden und 23 teilbel
 | REC-10 | Separater Windows-Gast für einen erzwungenen Prozessabbruch genau nach verifizierter Zielkopie und vor Ende der Löschbereinigung beim Verschieben. |
 | REC-11 | Separater Windows-Gast mit D2 und kontrolliert abtrennbarem Ziel. Abbruch bei getrenntem Ziel speichern und nach Wiederverbindung die gezielte Bereinigung prüfen. |
 | AUTH-01 | Dedizierte OneDrive-, Google-Drive- und Dropbox-Testkonten für frische Browser-Zustimmung und Dateiliste im aktuellen Paket. |
-| AUTH-04 | Dediziertes OneDrive-Testkonto, das tatsächlich mehrere Speicher anbietet. Eigenen Hauptspeicher auswählen und die Auswahl nach Neustart prüfen. |
+| AUTH-04 | Dediziertes Microsoft-Testkonto mit mehreren echten Speichern für Browser-Zustimmung, Auswahl und Wiederöffnung. Explizite Auswahl bei zwei persönlichen Speichern und Abwahl der Empfehlung sind in v159 auf Deutsch und Englisch belegt. Zwei Starts je Testprofil bestätigten gespeicherte ID, korrekte Dateiliste und SHA-256 der Testdatei. [Prüfbeleg](../evidence/windows-goal-local/auth-04-v159-onedrive-drive-choice-restart-eec043fa.json) |
 | AUTH-06 | Isoliertes Apple-Testkonto mit Gerätebestätigung für falschen Code, abgelaufene Sitzung und verweigerten iCloud-Webzugriff. |
 | AUTH-09 | Zweiter registrierter Google-OAuth-Client und separates Google-Testkonto für neue Zustimmung beim Clientwechsel und anschliessende Dateiliste. |
 | CLOUD-05 | Dedizierter Anbieter-Testzugang, dessen Autorisierung tatsächlich widerrufen werden darf und der anschliessend wieder angemeldet werden kann. Die Microsoft-Widerrufsvariante ist ausdrücklich offen. |
