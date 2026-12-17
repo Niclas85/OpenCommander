@@ -2,6 +2,58 @@
 from test_ui import *
 
 
+@pytest.mark.parametrize('language, copy_label, cut_label, transfer_label', [
+    ('en', 'Copy', 'Cut', 'Copy to other pane'),
+    ('de', 'Kopieren', 'Ausschneiden', 'In anderen Bereich kopieren'),
+])
+def test_windows_file_context_menu_separates_clipboard_and_pane_transfer(
+        window, app, monkeypatch, language, copy_label, cut_label, transfer_label):
+    from PySide6.QtGui import QKeySequence
+    from PySide6.QtWidgets import QMenu
+    from opencommander import ui
+
+    window.change_language(language)
+    pane, other = window.panes
+    original = pane.directory / 'Menu fixture.txt'
+    original.write_text('Context menu fixture', encoding='utf-8')
+    pane.refresh()
+
+    def row():
+        return next((pane.proxy.index(i, 0) for i in range(pane.proxy.rowCount())
+                     if pane.entry_at(pane.proxy.index(i, 0)).path == original), None)
+
+    wait(app, lambda: row() is not None)
+    calls = []
+    monkeypatch.setattr(window, 'copy_clipboard', lambda move: calls.append(('clipboard', move)))
+    monkeypatch.setattr(window, 'transfer', lambda move: calls.append(('pane', move)))
+
+    actions = {}
+
+    class InspectableMenu:
+        def __init__(self, parent):
+            self.menu = QMenu(parent)
+
+        def __getattr__(self, key):
+            return getattr(self.menu, key)
+
+        def exec(self, *_):
+            actions.update((action.text(), action) for action in self.menu.actions())
+
+    monkeypatch.setattr(ui, 'QMenu', InspectableMenu)
+    window.activate(other)
+    pane.table.context_menu(pane.table.visualRect(row()).center())
+    assert window.active is pane
+    assert [entry.path for entry in pane.selected()] == [original]
+    assert {copy_label, cut_label, transfer_label} <= actions.keys()
+    assert actions[copy_label].shortcut() == QKeySequence('Ctrl+C')
+    assert actions[cut_label].shortcut() == QKeySequence('Ctrl+X')
+    assert actions[transfer_label].shortcut() == QKeySequence('F5')
+    for label in (copy_label, cut_label, transfer_label):
+        actions[label].trigger()
+    assert calls == [('clipboard', False), ('clipboard', True), ('pane', False)]
+    assert not (other.directory / original.name).exists()
+
+
 def test_windows_path_field_shortens_display_without_changing_navigation(window, app, monkeypatch):
     from PySide6.QtWidgets import QStyle, QStyleOptionFrame, QStylePainter
 

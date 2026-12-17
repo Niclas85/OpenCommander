@@ -515,7 +515,14 @@ class FileTable(QTableView):
                 self.selectRow(index.row())
             self.selectionModel().setCurrentIndex(index, QItemSelectionModel.NoUpdate)
             self.pane.main.activate(self.pane)
-            for key in ('open', 'open_with', 'preview', 'copy', 'move', 'rename', 'zip', 'extract', 'trash', 'info'):
+            for key in ('open', 'open_with', 'preview'):
+                menu.addAction(self.pane.main.actions[key])
+            if os.name == 'nt' and not self.pane.archive:
+                menu.addSeparator()
+                for action in self.clipboard_menu_actions.values():
+                    menu.addAction(action)
+                menu.addSeparator()
+            for key in ('copy', 'move', 'rename', 'zip', 'extract', 'trash', 'info'):
                 menu.addAction(self.pane.main.actions[key])
             from .cloud_actions import add_cloud_actions
             add_cloud_actions(menu, self.pane)
@@ -1965,14 +1972,18 @@ class MainWindow(QMainWindow):
         self.history_dock.hide()
         # Clipboard shortcuts belong to file lists. Text edits retain their normal shortcuts.
         for pane in self.panes:
-            for sequence, callback in [('Ctrl+C', lambda: self.copy_clipboard(False)),
-                ('Ctrl+X', lambda: self.copy_clipboard(True)), ('Ctrl+V', self.paste_clipboard),
-                ('Ctrl+A', pane.table.selectAll)]:
+            if os.name == 'nt':
+                pane.table.clipboard_menu_actions = {}
+            for label, sequence, callback in [('copy', 'Ctrl+C', lambda: self.copy_clipboard(False)),
+                ('cut', 'Ctrl+X', lambda: self.copy_clipboard(True)), (None, 'Ctrl+V', self.paste_clipboard),
+                (None, 'Ctrl+A', pane.table.selectAll)]:
                 action = QAction(pane.table)
                 action.setShortcut(QKeySequence(sequence))
                 action.setShortcutContext(Qt.WidgetShortcut)
                 action.triggered.connect(callback)
                 pane.table.addAction(action)
+                if os.name == 'nt' and label:
+                    pane.table.clipboard_menu_actions[label] = action
         for sequence, callback in [('Ctrl+L', self.focus_path), ('Alt+Up', lambda: self.active.up()),
              ('Alt+Left', lambda: self.active.travel(-1)), ('Alt+Right', lambda: self.active.travel(1))]:
             action = QAction(self)
@@ -3770,8 +3781,10 @@ class MainWindow(QMainWindow):
         self.tools_button.setText('Werkzeuge' if self.language == 'de' else 'Tools')
         self.new_menu_button.setText('Neu' if self.language == 'de' else 'New')
         for key, action in self.actions.items():
-            action.setText(self.tr_key(key))
-            action.setToolTip(self.tr_key(key) + (f' ({action.shortcut().toString()})' if not action.shortcut().isEmpty() else ''))
+            label_key = f'{key}_other_pane' if os.name == 'nt' and key in ('copy', 'move') else key
+            text = self.tr_key(label_key)
+            action.setText(text)
+            action.setToolTip(text + (f' ({action.shortcut().toString()})' if not action.shortcut().isEmpty() else ''))
         for key, de, en in [('search', 'Suchen', 'Search'), ('compare', 'Ordner vergleichen', 'Compare folders'), ('multi_rename', 'Mehrfach umbenennen', 'Multi-rename')]:
             self.actions[key].setText(de if self.language == 'de' else en)
         self.actions['open_with'].setText('Öffnen mit …' if self.language == 'de' else 'Open with …')
@@ -3789,6 +3802,9 @@ class MainWindow(QMainWindow):
         self.history_dock.setWindowTitle(self.tr_key('history'))
         self.history_reattach_button.setText('Historie wieder andocken' if self.language == 'de' else 'Dock history again')
         for pane in self.panes:
+            if os.name == 'nt':
+                for key, action in pane.table.clipboard_menu_actions.items():
+                    action.setText(self.tr_key(key))
             pane.retranslate()
         self.activate(self.active or self.panes[0])
         self.update_places()
