@@ -1,0 +1,30 @@
+{
+  "case": "AUTH-09",
+  "build": "Windows v164 x64",
+  "commit": "ab164fdcc8b305f523907e2bd503cc6ecb11e1dc",
+  "app_sha256": "8a8dea8de1a90e4c178da2de12cca777b83a7c589b09081831ad44a0c45ee6a5",
+  "archive_sha256": "41dfe0141b99d424c1cfb50e28321e95440571c01f893164c3cb3d2296def2cf",
+  "private_helper_only": true,
+  "provider_requests": 0,
+  "real_credentials": false,
+  "phases": [
+    "blank_reconnect_kept_the_old_binding_and_cancel_removed_the_draft",
+    "partial_client_pair_explained_without_backend_start",
+    "replacement_client_is_only_in_the_draft_without_old_token",
+    "restarted_app_still_uses_the_original_session_after_cancelled_client_change",
+    "cleanup"
+  ],
+  "fixture_observations": [
+    "original-pair-and-token",
+    "new-pair-without-old-token",
+    "original-pair-and-token"
+  ],
+  "outcome": "passed",
+  "app_closed": true,
+  "original_config_unchanged": true,
+  "date_local": "2026-12-17",
+  "helper_scope": "Test-only rclone substitute in a separate copy of the bundle. It accepted only version checks and config update for the designated synthetic remote inside its private login draft. No browser was opened and no authorization result was returned.",
+  "helper_sha256": "88ff1e40306a2a0fea2ac40737005e35f1472414e897bc41deaa01b2c625c3c4",
+  "matrix_status": "Teilbelegt",
+  "remaining": "Live consent and a verified file list with a second registered Google OAuth client and dedicated Google test account."
+}
