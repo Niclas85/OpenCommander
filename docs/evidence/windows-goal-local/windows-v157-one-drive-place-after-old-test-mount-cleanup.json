@@ -1,0 +1,53 @@
+{
+  "cases": [
+    "PLACE-01",
+    "PLACE-02"
+  ],
+  "package": {
+    "product_commit": "d44e7850",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "56c9a101c9cf3b8fb6861f4fda02dc7fb9c54dd08d6e7194abe90b673482890b",
+    "zip_bytes": 127179017,
+    "bundle_exe_sha256": "abb88b256f8f0d221ba26ef3ef25126ca0b84a1bb95e3b724dde7e563fa3c2ba",
+    "manifest_sha256": "292bc1b3810e02b8321691727a07dcc034c0e618a96bc076656dab73477b2c8a",
+    "checked_publisher_google": true
+  },
+  "owned_closed_provider_test_mounts_removed": [
+    {
+      "fixture": "6b48e41978",
+      "mount_detached": true,
+      "daemon_exited": true,
+      "mount_control_removed": true,
+      "provider_was_offline_loopback": true,
+      "write_back_cache_enabled": false
+    },
+    {
+      "fixture": "a26eb5a98f",
+      "mount_detached": true,
+      "daemon_exited": true,
+      "mount_control_removed": true,
+      "provider_was_offline_loopback": true,
+      "write_back_cache_enabled": false
+    },
+    {
+      "fixture": "b78de12e49",
+      "mount_detached": true,
+      "daemon_exited": true,
+      "mount_control_removed": true,
+      "provider_was_offline_loopback": true,
+      "write_back_cache_enabled": false
+    }
+  ],
+  "native_accessibility_place_labels_before": [
+    "OneDrive Session QA",
+    "oc_QaSession",
+    "oc_QaSession",
+    "oc_QaSession"
+  ],
+  "native_accessibility_place_labels_after": [
+    "OneDrive Session QA"
+  ],
+  "checked": "Same actual unpacked Windows package before and after cleanup. The managed test mount was reopened and listed the same file in both runs.",
+  "scope": "Only private test mount processes with offline loopback providers and no write-back cache were detached."
+}
