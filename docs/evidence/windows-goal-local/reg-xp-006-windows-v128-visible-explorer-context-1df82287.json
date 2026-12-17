@@ -1,0 +1,28 @@
+{
+  "case": "REG-XP-006",
+  "window_class": "CabinetWClass",
+  "windows_context_class": "#32768",
+  "marker_sha256": "24a77ad9187262ef760ee22beb67255c28cc6515181d272b2417242a2f023e39",
+  "selected_demo_folder": "QA Ordner ü % & 日本語",
+  "command_binary_sha256": "e922943d77f891a5d6aefe1bb5a7d4808b1ec1ad20803076e64df45b23478339",
+  "exact_registered_argument": "%1",
+  "visible_menu_entries": [
+    {
+      "Name": "OpenCommander",
+      "Type": "NativeMenuItem",
+      "X": 495,
+      "Y": 280
+    }
+  ],
+  "activated": false,
+  "menu_item_inside_popup_bounds": true,
+  "test_window_closed": true,
+  "registration_unchanged": true,
+  "default_folder_verb_unchanged": true,
+  "date_local": "2026-12-17",
+  "registered_build": "Windows v128 x64",
+  "product_commit": "1df82287",
+  "scope": "Visible classic context menu for a synthetic local Unicode folder in a real Explorer window. Existing Windows registration was read and left unchanged.",
+  "technique": "Shift and right-click on the selected synthetic folder. Native popup was owned by Explorer. GetMenuStringW identified the entry and GetMenuItemRect confirmed it was inside the visible popup.",
+  "remaining": "Activation from the visible popup in an isolated Windows user session and live Google Drive and Dropbox checks."
+}
