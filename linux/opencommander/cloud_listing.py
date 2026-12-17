@@ -8,6 +8,7 @@ import time
 import weakref
 
 from .desktop import host_environment
+from . import provider_process
 
 
 class CloudError(RuntimeError):
@@ -54,31 +55,40 @@ def provider_error(stderr):
 def query(command, cancel, deadline, *, environment=None, single_item=False):
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
+    environment = host_environment() if environment is None else environment
+    try:
+        result = provider_process.run(command, environment=environment, deadline=deadline, cancel=cancel)
+        if result is None:
+            result = _direct_query(command, cancel, deadline, environment)
+    except subprocess.TimeoutExpired:
+        raise CloudError('Cloud antwortet nicht rechtzeitig. Erneut laden oder Verbindung prüfen. / Cloud request timed out', True) from None
+    if result.returncode:
+        raise provider_error(result.stderr)
+    try:
+        rows = json.loads(result.stdout)
+        valid = (isinstance(rows, dict) if single_item else
+                 isinstance(rows, list) and all(isinstance(row, dict) for row in rows))
+        if not valid:
+            raise ValueError('Invalid provider response')
+    except (ValueError, TypeError):
+        raise CloudError('Ungültige Antwort vom Cloud-Dienst. Erneut laden. / Invalid cloud response') from None
+    return rows
+
+
+def _direct_query(command, cancel, deadline, environment):
     with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                          stderr=subprocess.PIPE, text=True,
-                          env=host_environment() if environment is None else environment) as process:
+                          stderr=subprocess.PIPE, text=True, env=environment) as process:
         try:
-            while True:
-                if cancel.is_set():
-                    raise RuntimeError('Abgebrochen / Cancelled')
-                if time.monotonic() >= deadline:
-                    raise CloudError('Cloud antwortet nicht rechtzeitig. Erneut laden oder Verbindung prüfen. / Cloud request timed out', True)
+            while not cancel.is_set():
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise subprocess.TimeoutExpired(command, 0)
                 try:
-                    output, error = process.communicate(timeout=min(.1, max(.001, deadline - time.monotonic())))
-                    break
+                    output, error = process.communicate(timeout=min(.1, remaining))
                 except subprocess.TimeoutExpired:
                     continue
-            if process.returncode:
-                raise provider_error(error)
-            try:
-                result = json.loads(output)
-                valid = (isinstance(result, dict) if single_item else
-                         isinstance(result, list) and all(isinstance(row, dict) for row in result))
-                if not valid:
-                    raise ValueError('Invalid provider response')
-            except (ValueError, TypeError):
-                raise CloudError('Ungültige Antwort vom Cloud-Dienst. Erneut laden. / Invalid cloud response') from None
-            return result
+                return subprocess.CompletedProcess(command, process.returncode, output, error)
+            raise RuntimeError('Abgebrochen / Cancelled')
         finally:
             if process.poll() is None:
                 process.kill()

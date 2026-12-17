@@ -10,7 +10,7 @@ import unicodedata
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import cloud_listing, rclone_runtime
+from . import cloud_listing, provider_process, rclone_runtime
 from .desktop import host_environment
 from .external_cloud import config_for, remote_for, root_for
 from .operations import Cancelled, SafetyError
@@ -359,9 +359,13 @@ def execute(main, profile, entries, engine, *, acknowledged=None):
             else:
                 command = ['deletefile', '--', scoped_remote(scope, relative)]
             try:
-                result = subprocess.run(base + flags + command, stdin=subprocess.DEVNULL,
-                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                        timeout=30, env=environment())
+                command = base + flags + command
+                env = environment()
+                result = provider_process.run(command, environment=env, deadline=time.monotonic() + 30,
+                                              capture=False)
+                if result is None:
+                    result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                            stderr=subprocess.DEVNULL, timeout=30, env=env)
             except (OSError, subprocess.TimeoutExpired):
                 result = None
             if result is None or result.returncode:

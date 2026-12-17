@@ -10,6 +10,7 @@ from PySide6.QtCore import QLockFile, QTimer
 from PySide6.QtWidgets import QApplication
 from .ui import MainWindow
 from . import __version__
+from .provider_process import initialize as initialize_provider_processes
 from .platform_support import PLATFORM_NAME, data_directory
 from .desktop import ask_default, claim_instance, folder_argument, socket_name, listen
 from .x11_drop import install_x11_drop_filter
@@ -56,6 +57,7 @@ def main():
     if instance != 'primary':
         print('OpenCommander could not open this profile or contact its window.', file=sys.stderr)
         return 1
+    initialize_provider_processes()
     window = MainWindow(state, args.left, args.right)
     server = listen(window, name)
     window.show()
