@@ -598,6 +598,63 @@ def test_window_confirms_changed_account_only_after_user_accepts(place, monkeypa
         window.close()
 
 
+def test_restored_place_repeats_account_confirmation_only_on_user_request(place, monkeypatch):
+    from time import monotonic
+
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication, QMessageBox
+
+    from opencommander import ui
+
+    config, profile = place
+    state = config.parent.parent
+    local = state / 'local'
+    local.mkdir()
+    cloud = online_ui.mount_path(state, profile['id'])
+    write_config(config, profile['id'], credentials('accepted'))
+    identity = cloud_binding.check(config, profile)
+    write_config(config, profile['id'], credentials('current'))
+    questions = []
+
+    def decline(*args):
+        questions.append(args[1])
+        return QMessageBox.No
+
+    def invalid_mount(*_):
+        raise cloud_binding.CloudBindingChanged()
+
+    app = QApplication.instance() or QApplication([])
+    monkeypatch.setattr(ui.MainWindow, 'scan_integrations', lambda self: None)
+    monkeypatch.setattr(online_ui, 'mount_profile', invalid_mount)
+    monkeypatch.setattr(QMessageBox, 'question', decline)
+    window = ui.MainWindow(state, local, local)
+    window.language = 'en'
+    window.online_profiles = [profile]
+    pane = window.panes[0]
+    window.show()
+
+    def restore():
+        window.retry_online_restore(profile)
+        deadline = monotonic() + 6
+        while window.opening_online and monotonic() < deadline:
+            app.processEvents()
+            QTest.qWait(20)
+        assert not window.opening_online
+
+    try:
+        pane.navigate(cloud, online_restore=(profile, ''))
+        restore()
+        assert questions == ['Confirm account binding']
+        restore()
+        assert questions == ['Confirm account binding']
+        assert pane.retry_loading.text() == 'Confirm account binding \u2026'
+        pane.retry_loading.click()
+        assert questions == ['Confirm account binding'] * 2
+        assert cloud_binding.preview(config, profile)[0]['identity'] == identity
+    finally:
+        window.close()
+
+
 def test_remounted_path_refuses_previous_cloud_transfer_and_undo(place, monkeypatch):
     from pathlib import Path
     from types import SimpleNamespace

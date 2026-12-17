@@ -1103,7 +1103,10 @@ class Pane(QFrame):
         self.loading_bar.hide()
         self.repair_profile = None
         self.reconfirm_profile = None
-        if self.online_restore is not None and getattr(error, 'repair_login', False):
+        if self.online_restore is not None and getattr(error, 'reconfirm_binding', False):
+            self.reconfirm_profile = self.online_restore[0]
+            self.retry_loading.setText('Kontobindung bestätigen …' if self.main.language == 'de' else 'Confirm account binding …')
+        elif self.online_restore is not None and getattr(error, 'repair_login', False):
             self.repair_profile = self.online_restore[0]
             self.retry_loading.setText('Verbindung reparieren …' if self.main.language == 'de' else 'Repair connection …')
             self.main.update_online_listing_status(self.repair_profile, sign_in_required=True)
@@ -1274,7 +1277,11 @@ class Pane(QFrame):
 
     def retry_or_repair(self):
         if self.reconfirm_profile is not None:
-            self.main.confirm_cloud_binding(self.reconfirm_profile)
+            profile = self.reconfirm_profile
+            if self.online_restore is not None:
+                self.main.confirm_cloud_binding(profile, on_confirm=lambda: self.main.retry_online_restore(profile))
+            else:
+                self.main.confirm_cloud_binding(profile)
         elif self.repair_profile is not None:
             self.main.edit_online_profile(self.repair_profile)
         else:
@@ -1682,6 +1689,8 @@ class MainWindow(QMainWindow):
         except (TypeError, ValueError):
             self.online_profiles = []
         self.external_cloud_profiles = []
+        self.cloud_binding_dialog_open = False
+        self.declined_cloud_bindings = {}
         from PySide6.QtCore import QLocale
         locale = os.environ.get('LANG', QLocale.system().name() if os.name == 'nt' else 'en')
         self.language = str(self.settings.value('language', 'de' if locale.startswith('de') else 'en'))
@@ -4507,13 +4516,13 @@ class MainWindow(QMainWindow):
             dialog.saved.setCurrentIndex(index)
             dialog.edit_saved()
 
-    def confirm_cloud_binding(self, profile, *, on_confirm=None):
+    def confirm_cloud_binding(self, profile, *, on_confirm=None, automatic=False):
         from .cloud_binding import CloudBindingChanged, confirm, preview
         from .external_cloud import config_for, profile_at_path
         from .online_ui import mount_path, profile_mount_lock
         from .windows_mounts import detach_for_cloud_binding
 
-        if self.closing or self.busy or profile not in self.online_profiles:
+        if self.closing or self.busy or self.cloud_binding_dialog_open or profile not in self.online_profiles:
             return
         de = self.language == 'de'
         config = config_for(self, profile)
@@ -4527,9 +4536,19 @@ class MainWindow(QMainWindow):
                    'Frühere Übertragungen und Rückgängig-Aktionen bleiben dem bisherigen Konto zugeordnet.'
                    if de else 'Confirm the new binding only if this configuration belongs to the account you intend to use. '
                    'Earlier transfers and Undo remain associated with the original account.')
-        if QMessageBox.question(self, title, profile['name'] + '\n\n' + details,
-                                QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+        identifier = profile['id']
+        if automatic and self.declined_cloud_bindings.get(identifier) == pending[1]:
             return
+        self.cloud_binding_dialog_open = True
+        try:
+            answer = QMessageBox.question(self, title, profile['name'] + '\n\n' + details,
+                                          QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        finally:
+            self.cloud_binding_dialog_open = False
+        if answer != QMessageBox.Yes:
+            self.declined_cloud_bindings[identifier] = pending[1]
+            return
+        self.declined_cloud_bindings.pop(identifier, None)
         if self.closing or self.busy or profile not in self.online_profiles:
             return
         views = []
@@ -4623,7 +4642,8 @@ class MainWindow(QMainWindow):
                 from .cloud_config import CloudSetupError
                 if getattr(error, 'reconfirm_binding', False):
                     self.confirm_cloud_binding(
-                        profile, on_confirm=lambda: self.open_online_profile(profile, restored_views=restored_views))
+                        profile, automatic=bool(restored_views),
+                        on_confirm=lambda: self.open_online_profile(profile, restored_views=restored_views))
                 elif isinstance(error, CloudSetupError) and not restored_views:
                     self.online_locations()
                     dialog = self.online_dialog
