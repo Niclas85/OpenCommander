@@ -1,0 +1,132 @@
+{
+  "case": "FILE-03",
+  "product_commit": "7d237b52",
+  "package_sha256": "f18a93977e33d3c539d861daadf95261c9cb28dbe26ef2b81d734473c739376a",
+  "exe_sha256": "c156b888dab3633df2aa9bd43668d544a8f2e92067407ade1a29c573a9137359",
+  "explorer_window_class": "CabinetWClass",
+  "gestures": [
+    {
+      "direction": "OpenCommander to Explorer",
+      "variant": "single",
+      "added_sha256": {
+        "App Single 日本語.txt": "97be91a9c01fd262261905dbbdfda3a0ce2fa509694d0e9759a8eaf0eb02f575"
+      },
+      "empty_subfolder_preserved": false,
+      "source_intact": true
+    },
+    {
+      "direction": "OpenCommander to Explorer",
+      "variant": "folder",
+      "added_sha256": {
+        "App Folder/Nested.txt": "0a507c7fd96755ae339441484f2a08bac70118f38f7facd114ea234c708f21a4"
+      },
+      "empty_subfolder_preserved": true,
+      "source_intact": true
+    },
+    {
+      "direction": "OpenCommander to Explorer",
+      "variant": "multiple",
+      "added_sha256": {
+        "App Multi A.txt": "fde5e784cc168f69482d146b8b6c0debe427c7b1b1dede8f7c646a9289e99ce5",
+        "App Multi B.txt": "ece2ec464fc241ab7c57ea902dd858303e8612f0231811956bb06b3f84eebb85"
+      },
+      "empty_subfolder_preserved": false,
+      "source_intact": true
+    },
+    {
+      "direction": "Explorer to OpenCommander",
+      "variant": "single",
+      "added_sha256": {
+        "Explorer Single 日本語.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae"
+      },
+      "empty_subfolder_preserved": false,
+      "source_intact": true
+    },
+    {
+      "direction": "Explorer to OpenCommander",
+      "variant": "folder",
+      "added_sha256": {
+        "Explorer Folder/Nested.txt": "b66120b70c4c213ec2d5944298b842633a46c2e98c0072ecf3d7411ae1b01742"
+      },
+      "empty_subfolder_preserved": true,
+      "source_intact": true
+    },
+    {
+      "direction": "Explorer to OpenCommander",
+      "variant": "multiple",
+      "added_sha256": {
+        "Explorer Multi A.txt": "f8fea2e1fbc02a57887971239bfc6bdabe19282a47a9ab1cb6088e78149ae6d6",
+        "Explorer Multi B.txt": "c826c8bfc7379379f008745fc588e47f8a7fe8634606f6e6dd69c17027b6ef98"
+      },
+      "empty_subfolder_preserved": false,
+      "source_intact": true
+    }
+  ],
+  "test_windows_closed": true,
+  "date_local": "2026-12-17",
+  "case_ids": [
+    "FILE-03",
+    "REG-DROP-03"
+  ],
+  "build": "Windows v158 x64",
+  "test_mode": "Actual copy mouse gestures in Windows Explorer and the unpacked Windows executable. Six combinations verified across two runs.",
+  "undo_after_app_restart": [
+    {
+      "variant": "folder",
+      "removed_sha256": {
+        "Explorer Folder/Nested.txt": "b66120b70c4c213ec2d5944298b842633a46c2e98c0072ecf3d7411ae1b01742"
+      },
+      "unaffected_sources": true,
+      "protected_control_sha256": "a8186f033229b2c4083e28ced0a53d2a74609c9c9156ccf7dcdf81d5b5f67a27",
+      "private_recovery_preserved": true
+    },
+    {
+      "variant": "single",
+      "removed_sha256": {
+        "Explorer Single 日本語.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae"
+      },
+      "unaffected_sources": true,
+      "protected_control_sha256": "a8186f033229b2c4083e28ced0a53d2a74609c9c9156ccf7dcdf81d5b5f67a27"
+    },
+    {
+      "variant": "single",
+      "removed_sha256": {
+        "Explorer Single 日本語.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae"
+      },
+      "unaffected_sources": true,
+      "protected_control_sha256": "a8186f033229b2c4083e28ced0a53d2a74609c9c9156ccf7dcdf81d5b5f67a27"
+    },
+    {
+      "variant": "multiple",
+      "removed_sha256": {
+        "Explorer Multi A.txt": "f8fea2e1fbc02a57887971239bfc6bdabe19282a47a9ab1cb6088e78149ae6d6",
+        "Explorer Multi B.txt": "c826c8bfc7379379f008745fc588e47f8a7fe8634606f6e6dd69c17027b6ef98"
+      },
+      "unaffected_sources": true,
+      "protected_control_sha256": "a8186f033229b2c4083e28ced0a53d2a74609c9c9156ccf7dcdf81d5b5f67a27"
+    }
+  ],
+  "observed_incomplete_attempts": [
+    "One incoming folder drop did not copy in the combined attempt with programmatic Explorer selection for all variants. A fresh run using direct mouse selection confirmed the folder.",
+    "One incoming multi-selection drop did not copy in the longer sequence after other gestures. A fresh run starting with this case transferred both files. The tool did not establish whether an OLE drop reached the app in the incomplete attempts."
+  ],
+  "selected_incoming_multiple": "Explorer selected both synthetic files through Shell.Application; the mouse drag began on the last selected file.",
+  "synthetic_fixture_sha256": {
+    "initial_app": {
+      "App Multi A.txt": "fde5e784cc168f69482d146b8b6c0debe427c7b1b1dede8f7c646a9289e99ce5",
+      "App Multi B.txt": "ece2ec464fc241ab7c57ea902dd858303e8612f0231811956bb06b3f84eebb85",
+      "App Single 日本語.txt": "97be91a9c01fd262261905dbbdfda3a0ce2fa509694d0e9759a8eaf0eb02f575",
+      "App Folder/Nested.txt": "0a507c7fd96755ae339441484f2a08bac70118f38f7facd114ea234c708f21a4"
+    },
+    "initial_explorer": {
+      "Explorer Multi A.txt": "f8fea2e1fbc02a57887971239bfc6bdabe19282a47a9ab1cb6088e78149ae6d6",
+      "Explorer Multi B.txt": "c826c8bfc7379379f008745fc588e47f8a7fe8634606f6e6dd69c17027b6ef98",
+      "Explorer Single 日本語.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae",
+      "Explorer Folder/Nested.txt": "b66120b70c4c213ec2d5944298b842633a46c2e98c0072ecf3d7411ae1b01742"
+    },
+    "initial_right": {
+      "QA Sentinel.txt": "a8186f033229b2c4083e28ced0a53d2a74609c9c9156ccf7dcdf81d5b5f67a27"
+    }
+  },
+  "product_changes_for_this_retest": false
+}
