@@ -1,0 +1,257 @@
+{
+  "build": "Windows v182 x64 / 0.3.25rc13",
+  "product_commit": "3a5b957cd62123f7e1e8c966e5a7b75a5e35d08d",
+  "package": {
+    "product_commit": "3a5b957cd62123f7e1e8c966e5a7b75a5e35d08d",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "b9eea98b203876271d3a166170c3de47c9cda372f8cef405976f1ef814546bcc",
+    "zip_bytes": 127206452,
+    "bundle_exe_sha256": "63a69400478c5cb13171fbf85ee159d15196e20aec43088fcd64f76b859066cb",
+    "manifest_sha256": "bb5572a70d6b9dc5b02a77bf3c5460c82baa1c129a166fe1d3a7c1b60fbbc62d",
+    "checked_publisher_google": true
+  },
+  "setup": {
+    "product_commit": "3a5b957cd62123f7e1e8c966e5a7b75a5e35d08d",
+    "source_sha256": "862edbc349acb7803c7a7f99d20bbf5433fba4d854e11782abbe513c524f0134",
+    "collection_sha256": "cdeade6b21344d800638e57dbc059aa6d8dc27ce4ce99c5e221e985812c22059",
+    "total": 1582,
+    "boundaries": [
+      0,
+      884,
+      1582
+    ],
+    "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+    "ffmpeg_sha256": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3"
+  },
+  "source_partitions": [
+    {
+      "path": "build/qa-v182-history-controls/full-regression-20261217-144010/partition-0.xml",
+      "sha256": "dce1fd751396e4cce1f3dc677770ce3726061308746d595733496e9abfcbee99",
+      "seconds": 324.302,
+      "counters": {
+        "tests": 884,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 7
+      },
+      "start_in_collection": 0,
+      "end_in_collection_exclusive": 884
+    },
+    {
+      "path": "build/qa-v182-history-controls/full-regression-20261217-144010/partition-1.xml",
+      "sha256": "5e9d13d87d58ff28fe6b60daf565f4ac18d0c0e071d44c74de96ff595b0d9f8e",
+      "seconds": 674.332,
+      "counters": {
+        "tests": 698,
+        "errors": 0,
+        "failures": 1,
+        "skipped": 19
+      },
+      "start_in_collection": 884,
+      "end_in_collection_exclusive": 1582
+    }
+  ],
+  "source_counts": {
+    "passed": 1555,
+    "skipped": 26,
+    "failure": 1
+  },
+  "native_package_run": {
+    "path": "build/qa-v182-history-controls/full-native-regression.xml",
+    "sha256": "985ac2dd6ad8d0f6432618d0d337147f1e2dee2ebee2c13fe4e75b0201d0fe5f",
+    "seconds": 233.544,
+    "counters": {
+      "tests": 182,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    }
+  },
+  "native_counts": {
+    "passed": 182
+  },
+  "native_covered_source_skips": [
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[2-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[2-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_native_title_bars_follow_theme",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_portable_device_uses_device_icon"
+  ],
+  "compatibility_rerun": {
+    "path": "build/qa-v182-history-controls/full-regression-20261217-144010/previous-runtime.xml",
+    "sha256": "069ada3241b97568c9d220aaadd37fc08195496a61f5eec9ce22a134ad9939bd",
+    "seconds": 6.557,
+    "counters": {
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "previous_rclone_sha256": "3ac0dba3a883555f0c0daabc8a87c8f78e531f339780335e07beadf77734b5bc"
+  },
+  "combined_counts": {
+    "passed": 1574,
+    "skipped": 7,
+    "failure": 1
+  },
+  "remaining_non_pass_cases": {
+    "windows.tests.test_shared_online::test_gvfs_provider_detection_limits_rename_to_same_share": {
+      "status": "skipped",
+      "message": "Linux GVFS mountinfo fixture"
+    },
+    "windows.tests.test_shared_operations::test_symlinks_are_preserved_not_traversed": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_operations::test_dangling_symlink_is_a_conflict": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_operations::test_transfer_reports_nested_file_and_byte_totals": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_resume::test_completed_files_in_folder_are_verified_not_recopied": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_resume::test_legacy_unknown_original_or_symlink_requires_inspection[symlink]": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_server_connections::test_keyring_payload_not_in_command": {
+      "status": "skipped",
+      "message": "Linux Secret Service subprocess; Windows uses Credential Manager"
+    },
+    "windows.tests.test_shared_ui::test_parallel_transfers_have_independent_controls_and_responsive_gui": {
+      "status": "failure",
+      "message": "AssertionError: GUI heartbeat gap 0.547s; overlapping steps: [('wait for both transfers to start', 0.3430000000007567), ('toggle transfer details and pause first job', 0.14099999999598367), ('open Settings / Locations', 0.01600000000325963), ('close Settings / Locations', 0.0), ('navigate to the other directory', 0.06199999999807915), ('wait for GUI heartbeats', 0.06300000000192085)]\nassert 0.5469999999986612 < 0.5"
+    }
+  },
+  "native_non_pass_cases": {},
+  "audio_case": {
+    "status": "passed"
+  },
+  "scope": "Two verified source partitions in separate private profiles and one native subset using modules loaded from the unpacked v182 executable. A compatibility rerun verified one source skip with the hash-checked rclone predecessor. This is an automated regression run.",
+  "explorer_hover_regression": {
+    "windows.tests.test_shared_ui::test_windows_explorer_hover_scrolls_and_stops_without_a_drop": {
+      "status": "passed"
+    },
+    "windows.tests.test_shared_ui::test_windows_explorer_hover_tracks_the_pointer_after_the_view_moves[True]": {
+      "status": "passed"
+    },
+    "windows.tests.test_shared_ui::test_windows_explorer_hover_tracks_the_pointer_after_the_view_moves[False]": {
+      "status": "passed"
+    },
+    "windows.tests.test_shared_ui::test_windows_explorer_hover_expands_a_tree_branch_without_dropping": {
+      "status": "passed"
+    }
+  },
+  "runtime_mount_helper_sha256": "701d8b2982d5e14de46cc1b95619ba3f4d003f3695c3e349f3dbee443639414e",
+  "parallel_responsiveness_followup": [
+    {
+      "file": "followup-0.xml",
+      "test": "test_parallel_transfers_have_independent_controls_and_responsive_gui",
+      "suite_tests": 1,
+      "suite_failed": 0,
+      "failure": null,
+      "path": "build/qa-v182-history-controls/parallel-followup-c0f3f57e93/followup-0.xml",
+      "sha256": "c6281e486d3e7618318762d7e0e4cc0147f204dcaa20821ad0e9c7e4eecad9bc"
+    },
+    {
+      "file": "followup-1.xml",
+      "test": "test_parallel_transfers_have_independent_controls_and_responsive_gui",
+      "suite_tests": 7,
+      "suite_failed": 0,
+      "failure": null,
+      "path": "build/qa-v182-history-controls/parallel-followup-c0f3f57e93/followup-1.xml",
+      "sha256": "62b10f1f9e4191aa9e4ff88a525d6238db90c0421d8f5bc919dd0b8ef9b05f8c"
+    },
+    {
+      "file": "followup-2.xml",
+      "test": "test_parallel_transfers_have_independent_controls_and_responsive_gui",
+      "suite_tests": 1,
+      "suite_failed": 0,
+      "failure": null,
+      "path": "build/qa-v182-history-controls/parallel-followup-c0f3f57e93/followup-2.xml",
+      "sha256": "5543c0908ff7c8464a6b845715679c30bd35d54758f58efc17912ec58d635c76"
+    }
+  ],
+  "practical_acceptance_counts": {
+    "Bestanden": 136,
+    "Teilbelegt": 22
+  },
+  "acceptance_evidence_audit": {
+    "matrix_counts": {
+      "windows-acceptance-cases.csv": {
+        "Bestanden": 136,
+        "Teilbelegt": 22
+      },
+      "windows-mac-regressions-nachtest.csv": {
+        "Bereits behoben und nachgeprüft": 138,
+        "Nachgestellt, Fehler tritt nicht auf": 71,
+        "Bestanden": 18,
+        "Teilbelegt": 52,
+        "Blockiert": 19,
+        "Nicht zutreffend": 2
+      },
+      "windows-build-708-varianten.csv": {
+        "Bestanden": 12,
+        "Teilbelegt": 2
+      }
+    },
+    "open_practical_case_ids": [
+      "START-09",
+      "PLACE-06",
+      "REC-03",
+      "REC-06",
+      "REC-07",
+      "REC-08",
+      "REC-09",
+      "REC-10",
+      "REC-11",
+      "AUTH-01",
+      "AUTH-04",
+      "AUTH-06",
+      "AUTH-09",
+      "CLOUD-05",
+      "CLOUD-09",
+      "DEVICE-01",
+      "DEVICE-02",
+      "DEVICE-03",
+      "DEVICE-05",
+      "DEVICE-06",
+      "MEDIA-09",
+      "SAFE-06"
+    ],
+    "open_practical_case_priorities": {
+      "P2": 1,
+      "P1": 7,
+      "P0": 14
+    },
+    "unique_local_evidence_links": 1053,
+    "unique_linked_files_present": 1053,
+    "unique_linked_files_present_but_not_tracked": 404,
+    "missing_files": {},
+    "unique_linked_file_bytes": 12130926,
+    "manifest_sha256": "37d2a824c965b8e705af749c4e83fc7569ab8b3f0ff6cbf38dfc89265d231b5a"
+  },
+  "package_runtime_evidence": [
+    "docs/evidence/windows-goal-local/windows-v182-history-dock-controls-3a5b957c.json",
+    "docs/evidence/windows-goal-local/job-06-v182-native-parallel-responsiveness-3a5b957c.json"
+  ]
+}
