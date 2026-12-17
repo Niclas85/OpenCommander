@@ -1,0 +1,214 @@
+{
+  "case": "REG-PROP-01",
+  "product_commit": "eec043fa",
+  "build": "Windows v159 x64",
+  "date_local": "2026-12-17",
+  "archive_verification": {
+    "product_commit": "eec043fa",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "6170cecb80e0f9d70ddd0aa337b7914071b0a445ab2f52c6a1d9e3879d0c9365",
+    "zip_bytes": 127179692,
+    "bundle_exe_sha256": "cb949e8ab04ec3712f88084b35f93da7511265a151cee4186a9b3798a8c6f183",
+    "manifest_sha256": "7d0e1d5d44177c67681da3b6595f6a6b2c76ebfe9d1487682ed9b6aa6e28951e",
+    "checked_publisher_google": true
+  },
+  "source_tests": {
+    "tests": 23,
+    "sha256": "c387e728c2f3f054d7b863da57dd2f47604be4e186bfb5378f07390851a71e41",
+    "passed": [
+      "test_directory_size_skips_known_links_and_continues_after_a_missing_entry",
+      "test_directory_size_rejects_replaced_folder[False]",
+      "test_directory_size_rejects_replaced_folder[True]",
+      "test_rclone_folder_size_ignores_unstable_directory_ids_but_checks_the_volume",
+      "test_directory_size_marks_results_without_a_folder_id",
+      "test_directory_size_preserves_denied_path_error",
+      "test_directory_size_rechecks_path_without_an_initial_folder_id[False]",
+      "test_directory_size_rechecks_path_without_an_initial_folder_id[True]",
+      "test_unknown_values_not_false_or_zero_and_directory_size",
+      "test_winfsp_folder_identity_uses_creation_time_instead_of_unstable_index",
+      "test_windows_directory_size_uses_request_language_for_replacement[en-The folder was replaced. Reopen its properties.]",
+      "test_windows_directory_size_uses_request_language_for_replacement[de-Der Ordner wurde ausgetauscht. Eigenschaften erneut \\xf6ffnen.]",
+      "test_windows_directory_size_uses_request_language_for_replacement[None-Der Ordner wurde ausgetauscht. Eigenschaften erneut \\xf6ffnen. / The folder was replaced. Reopen its properties.]",
+      "test_directory_size_survives_late_properties_result[False]",
+      "test_directory_size_survives_late_properties_result[True]",
+      "test_recalculating_folder_size_replaces_stale_total[en-Calculate folder size-Calculating folder size \\u2026]",
+      "test_recalculating_folder_size_replaces_stale_total[de-Ordnergr\\xf6\\xdfe berechnen-Ordnergr\\xf6\\xdfe wird berechnet \\u2026]",
+      "test_directory_size_waits_to_verify_identity_against_pending_properties",
+      "test_folder_size_explains_limited_folder_identity[de-Ordnergr\\xf6\\xdfe berechnen-Die Gr\\xf6\\xdfe gilt f\\xfcr den aktuellen Pfad.]",
+      "test_folder_size_explains_limited_folder_identity[en-Calculate folder size-The size is for the current path.]",
+      "test_repeated_enter_during_folder_size_does_not_close_properties",
+      "test_cloud_folder_size_deadline_allows_retry_before_old_response[metadata]",
+      "test_cloud_folder_size_deadline_allows_retry_before_old_response[child]"
+    ]
+  },
+  "frozen_native_helper_tests": {
+    "tests": 13,
+    "sha256": "478cabed59c54fbca773f4993d0900be6eeb8f5e94cb9038e0b91c4a803337e7",
+    "passed": [
+      "test_directory_size_skips_known_links_and_continues_after_a_missing_entry",
+      "test_directory_size_rejects_replaced_folder[False]",
+      "test_directory_size_rejects_replaced_folder[True]",
+      "test_rclone_folder_size_ignores_unstable_directory_ids_but_checks_the_volume",
+      "test_directory_size_marks_results_without_a_folder_id",
+      "test_directory_size_preserves_denied_path_error",
+      "test_directory_size_rechecks_path_without_an_initial_folder_id[False]",
+      "test_directory_size_rechecks_path_without_an_initial_folder_id[True]",
+      "test_unknown_values_not_false_or_zero_and_directory_size",
+      "test_winfsp_folder_identity_uses_creation_time_instead_of_unstable_index",
+      "test_windows_directory_size_uses_request_language_for_replacement[en-The folder was replaced. Reopen its properties.]",
+      "test_windows_directory_size_uses_request_language_for_replacement[de-Der Ordner wurde ausgetauscht. Eigenschaften erneut \\xf6ffnen.]",
+      "test_windows_directory_size_uses_request_language_for_replacement[None-Der Ordner wurde ausgetauscht. Eigenschaften erneut \\xf6ffnen. / The folder was replaced. Reopen its properties.]"
+    ]
+  },
+  "desktop_tests": {
+    "en": {
+      "package_commit": "eec043fa",
+      "zip_sha256": "6170cecb80e0f9d70ddd0aa337b7914071b0a445ab2f52c6a1d9e3879d0c9365",
+      "helper_sha256": "d5abf754114bbc342eb604a8f443ff40c7a200d77001300f6db443983530a197",
+      "exe_sha256": "cb949e8ab04ec3712f88084b35f93da7511265a151cee4186a9b3798a8c6f183",
+      "case": "REG-PROP-01",
+      "original_exe_via_win32_uia": true,
+      "ui_controls": [
+        "Complete: 17 B (17 Bytes)\nThe size is for the current path. This mount does not report a stable folder ID.",
+        "Complete: 17 B (17 Bytes)\nThe size is for the current path. This mount does not report a stable folder ID.",
+        "The folder was replaced. Reopen its properties.",
+        "Complete: 71 B (71 Bytes)\nThe size is for the current path. This mount does not report a stable folder ID."
+      ],
+      "win32_stat": {
+        "before": {
+          "volume": 4280538566,
+          "file_index": 5,
+          "creation_ns": 1796986800000000000,
+          "modified_ns": 1796986800000000000
+        },
+        "unchanged_after_cache_expiry": {
+          "volume": 4280538566,
+          "file_index": 10,
+          "creation_ns": 1796986800000000000,
+          "modified_ns": 1796986800000000000
+        },
+        "replacement": {
+          "volume": 4280538566,
+          "file_index": 16,
+          "creation_ns": 1797073200000000000,
+          "modified_ns": 1797073200000000000
+        }
+      },
+      "helper_folder_identity": {
+        "original": [
+          4280538566,
+          1796986800000000000
+        ],
+        "replacement": [
+          4280538566,
+          1797073200000000000
+        ]
+      },
+      "independent_http_sha256": {
+        "Archived/a.txt": "c752f777fbc22579a2f7d77a5b84d9ffa5fbc32716a6cb02c4a447a34cfb31a9",
+        "Fixture/b.txt": "3e9667f06738818fb4b571d35a9ea30722c0e524e67fbe7370d922069217d620",
+        "control.txt": "3742b11e4cb6940022b9e24e56e73d6ac057a14925bfb1248aa294378e639a80"
+      },
+      "status": "detectable replacement rejected",
+      "pictures": [
+        {
+          "name": "original-dialog.png",
+          "sha256": "016651c3b50c9e4690934c8930bad691a9f34b07a1bd2662d01fb0b69f71312c",
+          "width": 696,
+          "height": 759,
+          "local_path": "build/qa-v159-folder-size-identity-final/8a47f49c44/original-dialog.png"
+        },
+        {
+          "name": "reopened-dialog.png",
+          "sha256": "77d4e50399a2978ead3f9007c79e136d269544c6ae9cc2f81ee687964d4464c0",
+          "width": 696,
+          "height": 759,
+          "local_path": "build/qa-v159-folder-size-identity-final/8a47f49c44/reopened-dialog.png"
+        }
+      ],
+      "language": "en",
+      "dark": false,
+      "dpi_for_window": 96,
+      "qt_scale": "1",
+      "test_desktop_switched": false,
+      "owned_mount_process_closed": true,
+      "owned_exe_closed": true
+    },
+    "de": {
+      "package_commit": "eec043fa",
+      "zip_sha256": "6170cecb80e0f9d70ddd0aa337b7914071b0a445ab2f52c6a1d9e3879d0c9365",
+      "helper_sha256": "d5abf754114bbc342eb604a8f443ff40c7a200d77001300f6db443983530a197",
+      "exe_sha256": "cb949e8ab04ec3712f88084b35f93da7511265a151cee4186a9b3798a8c6f183",
+      "case": "REG-PROP-01",
+      "original_exe_via_win32_uia": true,
+      "ui_controls": [
+        "Vollständig: 17 B (17 Bytes)\nDie Größe gilt für den aktuellen Pfad. Diese Einbindung meldet keine eindeutige Ordnerkennung.",
+        "Vollständig: 17 B (17 Bytes)\nDie Größe gilt für den aktuellen Pfad. Diese Einbindung meldet keine eindeutige Ordnerkennung.",
+        "Vollständig: 71 B (71 Bytes)\nDie Größe gilt für den aktuellen Pfad. Diese Einbindung meldet keine eindeutige Ordnerkennung.",
+        "Vollständig: 71 B (71 Bytes)\nDie Größe gilt für den aktuellen Pfad. Diese Einbindung meldet keine eindeutige Ordnerkennung."
+      ],
+      "win32_stat": {
+        "before": {
+          "volume": 4280538566,
+          "file_index": 5,
+          "creation_ns": 1796986800000000000,
+          "modified_ns": 1796986800000000000
+        },
+        "unchanged_after_cache_expiry": {
+          "volume": 4280538566,
+          "file_index": 10,
+          "creation_ns": 1796986800000000000,
+          "modified_ns": 1796986800000000000
+        },
+        "replacement": {
+          "volume": 4280538566,
+          "file_index": 16,
+          "creation_ns": 1796986800000000000,
+          "modified_ns": 1796986800000000000
+        }
+      },
+      "helper_folder_identity": {
+        "original": [
+          4280538566,
+          1796986800000000000
+        ],
+        "replacement": [
+          4280538566,
+          1796986800000000000
+        ]
+      },
+      "independent_http_sha256": {
+        "Archived/a.txt": "c752f777fbc22579a2f7d77a5b84d9ffa5fbc32716a6cb02c4a447a34cfb31a9",
+        "Fixture/b.txt": "3e9667f06738818fb4b571d35a9ea30722c0e524e67fbe7370d922069217d620",
+        "control.txt": "3742b11e4cb6940022b9e24e56e73d6ac057a14925bfb1248aa294378e639a80"
+      },
+      "status": "path-size limitation displayed",
+      "pictures": [
+        {
+          "name": "original-dialog.png",
+          "sha256": "56a92b85af25023ea0e8ea88375164e1eaf3cbc695a4c4c4982289253979f422",
+          "width": 1036,
+          "height": 1119,
+          "local_path": "build/qa-v159-folder-size-identity-final/bfa8991982/original-dialog.png"
+        },
+        {
+          "name": "reopened-dialog.png",
+          "sha256": "c58db30f8a25df577b69cc6b09d99d914de98e5f225a9e23d44fa9f589ff95d9",
+          "width": 1036,
+          "height": 1119,
+          "local_path": "build/qa-v159-folder-size-identity-final/bfa8991982/reopened-dialog.png"
+        }
+      ],
+      "language": "de",
+      "dark": true,
+      "dpi_for_window": 96,
+      "qt_scale": "1.5",
+      "test_desktop_switched": false,
+      "owned_mount_process_closed": true,
+      "owned_exe_closed": true
+    }
+  },
+  "correction": "Missing folder IDs now cause an explicit current-path note. If a plain directory ceases to be a directory or the identity observation changes during enumeration, the helper rejects the result. Permission errors remain visible.",
+  "remaining": "WinFsp may still report identical weak volume and birth-time values for different objects. The current-path note applies. A real Windows symbolic-link replacement remains untested."
+}
