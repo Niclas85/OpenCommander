@@ -3352,8 +3352,35 @@ class MainWindow(QMainWindow):
             cancel = dialog.addButton(self.tr_key('cancel'), QMessageBox.RejectRole)
             dialog.setDefaultButton(cancel)
             dialog.setEscapeButton(cancel)
-            dialog.exec()
-            return (paths, selections) if dialog.clickedButton() is confirm else None
+            stopped = threading.Event()
+            prepared = 'onedrive' not in providers
+            if not prepared:
+                from .cloud_trash import prepare_trash_confirmation
+
+                confirm.setEnabled(False)
+                dialog.setInformativeText('OneDrive-Dateiversionen werden geprüft …' if self.language == 'de'
+                                          else 'Checking OneDrive item versions …')
+                task = Task(lambda: prepare_trash_confirmation(self, selections, stopped))
+
+                def ready(value, error):
+                    nonlocal prepared, selections
+                    if stopped.is_set() or self.closing:
+                        return
+                    if error:
+                        dialog.setInformativeText(str(error))
+                    else:
+                        selections = value
+                        prepared = True
+                        dialog.setInformativeText('')
+                        confirm.setEnabled(True)
+
+                task.signals.result.connect(ready)
+                self.start_background(task)
+            try:
+                dialog.exec()
+            finally:
+                stopped.set()
+            return (paths, selections) if prepared and dialog.clickedButton() is confirm else None
         answer = QMessageBox.question(owner, title, message, QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
         return (paths, selections) if answer == QMessageBox.Yes else None
 

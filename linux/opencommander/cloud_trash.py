@@ -37,6 +37,7 @@ class Selection:
     relative: str
     version: tuple
     identity: str
+    recycle_etag: str | None = None
 
 
 def unavailable_message():
@@ -333,6 +334,7 @@ def native_google_document(entry):
 
 def selection_record(selection):
     saved = asdict(selection)
+    saved.pop('recycle_etag')
     saved['path'] = str(selection.path)
     saved['version'] = list(selection.version)
     return saved
@@ -1258,6 +1260,30 @@ def reconcile_saved_drive_trash(main, engine, pending):
     return confirmed
 
 
+def _onedrive_recycle_target(config, selection, entry, cancel):
+    from .onedrive_recycle import prepare_recycle
+
+    profile = selection.profile
+    base = PurePosixPath(profile.get('remote_directory', '').strip('/'))
+    relative = (base / selection.relative).as_posix()
+    return prepare_recycle(config, profile['id'], relative, entry, cancel)
+
+
+def prepare_trash_confirmation(main, selections, cancel):
+    prepared = []
+    for selection, entry in selections:
+        profile = selection.profile
+        if profile['kind'] == 'onedrive':
+            verify_read_selection(main, selection, cancel)
+            config = config_for(main, profile)
+            target = _onedrive_recycle_target(config, selection, entry, cancel)
+            if _identity(config, profile) != selection.identity:
+                raise SafetyError(_CHANGED)
+            selection = replace(selection, recycle_etag=target.etag)
+        prepared.append((selection, entry))
+    return prepared
+
+
 def move_to_trash(main, engine, selections):
     operation = engine.begin('provider_trash')
     try:
@@ -1279,11 +1305,10 @@ def move_to_trash(main, engine, selections):
             intent = engine.remember_provider_trash(operation, selection) if profile['kind'] == 'drive' else None
             try:
                 if profile['kind'] == 'onedrive':
-                    from .onedrive_recycle import prepare_recycle, recycle
-                    base = PurePosixPath(profile.get('remote_directory', '').strip('/'))
-                    drive_relative = (base / relative).as_posix()
-                    target = prepare_recycle(config, profile['id'], drive_relative, entry, engine.cancel)
-                    if _identity(config, profile) != selection.identity:
+                    from .onedrive_recycle import recycle
+                    target = _onedrive_recycle_target(config, selection, entry, engine.cancel)
+                    if ((_identity(config, profile) != selection.identity)
+                            or (selection.recycle_etag is not None and selection.recycle_etag != target.etag)):
                         raise SafetyError(_CHANGED)
                     recycle(config, profile['id'], target, engine.cancel)
                 else:

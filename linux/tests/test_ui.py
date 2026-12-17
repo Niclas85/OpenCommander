@@ -555,6 +555,7 @@ def test_provider_trash_confirmation_keeps_full_names_available(window, app, mon
     window.language = language
     monkeypatch.setattr(cloud_trash, 'provider_for', lambda *_: 'onedrive')
     monkeypatch.setattr(cloud_trash, 'select', lambda *_: object())
+    monkeypatch.setattr(cloud_trash, 'prepare_trash_confirmation', lambda _, items, __: items)
     observed = {}
 
     def inspect_dialog():
@@ -569,6 +570,52 @@ def test_provider_trash_confirmation_keeps_full_names_available(window, app, mon
     assert names[0] not in observed['summary'] and names[-1] not in observed['summary']
     assert observed['details'][1:] == names
     assert observed['format'] == Qt.PlainText
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows direct OneDrive trash')
+def test_onedrive_trash_confirmation_waits_for_provider_version(window, app, monkeypatch):
+    from threading import Event
+
+    from PySide6.QtCore import QTimer
+    from opencommander import cloud_trash
+
+    entry = window.panes[0].model.entries[0]
+    window.language = 'en'
+    entry_selection, prepared_selection = object(), object()
+    release = Event()
+    observed = {}
+    monkeypatch.setattr(cloud_trash, 'provider_for', lambda *_: 'onedrive')
+    monkeypatch.setattr(cloud_trash, 'select', lambda *_: entry_selection)
+
+    def prepare(_, selections, cancel):
+        assert selections == [(entry_selection, entry)] and not cancel.is_set()
+        if not release.wait(10):
+            raise AssertionError('Confirmation window did not inspect its pending state')
+        return [(prepared_selection, entry)]
+
+    monkeypatch.setattr(cloud_trash, 'prepare_trash_confirmation', prepare)
+
+    def inspect_dialog():
+        dialog = app.activeModalWidget()
+        confirm = next(button for button in dialog.buttons() if button.text() == 'Move to trash')
+        observed['disabled_during_check'] = not confirm.isEnabled()
+        observed['status'] = dialog.informativeText()
+        release.set()
+
+        def accept_ready():
+            if confirm.isEnabled():
+                confirm.click()
+            elif dialog.informativeText() != observed['status']:
+                dialog.reject()
+            else:
+                QTimer.singleShot(25, accept_ready)
+
+        QTimer.singleShot(0, accept_ready)
+
+    QTimer.singleShot(0, inspect_dialog)
+    result = window.confirm_removal([entry], window)
+    assert observed['disabled_during_check'] and 'Checking OneDrive item versions' in observed['status']
+    assert result == ([entry.path], [(prepared_selection, entry)])
 
 
 def test_path_delete_is_text_editing_not_file_removal(window, app):

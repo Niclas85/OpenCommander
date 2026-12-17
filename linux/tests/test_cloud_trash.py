@@ -200,6 +200,39 @@ def test_onedrive_trash_checks_path_from_provider_root(drive, monkeypatch, remot
 
 
 
+@pytest.mark.parametrize('changed', [False, True])
+def test_onedrive_trash_uses_the_version_from_its_confirmation(drive, monkeypatch, changed):
+    from threading import Event
+
+    from opencommander import onedrive_recycle
+
+    main, config, profile, entry, info = drive
+    profile['kind'] = 'onedrive'
+    config.write_text('[oc_fixture]\ntype = onedrive\n', encoding='utf-8')
+    selection = cloud_trash.select(main, entry)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone')
+    monkeypatch.setattr(cloud_trash, '_parent_rows', lambda *args: [info])
+    old = onedrive_recycle.RecycleTarget('fixture-drive', 'fixture-item', '"original"')
+    new = onedrive_recycle.RecycleTarget('fixture-drive', 'fixture-item', '"changed"')
+    observed = iter([old, new if changed else old])
+    monkeypatch.setattr(onedrive_recycle, 'prepare_recycle', lambda *_: next(observed))
+    recycled = []
+    monkeypatch.setattr(onedrive_recycle, 'recycle', lambda _, __, target, ___: recycled.append(target))
+
+    prepared = cloud_trash.prepare_trash_confirmation(main, [(selection, entry)], Event())
+    assert prepared[0][0].recycle_etag == old.etag
+    assert 'recycle_etag' not in cloud_trash.selection_record(prepared[0][0])
+    engine = FileEngine(main.state_dir)
+    if changed:
+        with pytest.raises(SafetyError, match='Cloud item or connection changed'):
+            cloud_trash.move_to_trash(main, engine, prepared)
+        assert not recycled and not engine.history
+    else:
+        operation = cloud_trash.move_to_trash(main, engine, prepared)
+        assert recycled == [old]
+        assert len(operation['records']) == 1
+
+
 def test_verified_drive_read_rejects_changed_content_type(drive, monkeypatch):
     from dataclasses import replace
     from threading import Event
