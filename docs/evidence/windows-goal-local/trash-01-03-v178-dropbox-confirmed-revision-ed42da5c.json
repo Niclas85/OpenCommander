@@ -1,0 +1,115 @@
+{
+  "issue": "WIN-20261217-30",
+  "v177_reproduction": {
+    "commit": "501ab8e558628023ecd1ff74cb566f5ab67f5cf1",
+    "exe_sha256": "e5117ea32a495be222170b6bc3a6208606003388c0ee4890112d7103e9a502cc",
+    "zip_sha256": "9603ec3e10478cdf2cd4cb3454e9cac7d199e8a46b2aa4c97cfb3fa724aeada9",
+    "outcome": "reproduced",
+    "history_on_stale": 1,
+    "changed_sha256": "d96ebb1d61a87daf48aa88e9a685477da718df72bded71841113944d7a894eb8",
+    "restored_sha256": "d96ebb1d61a87daf48aa88e9a685477da718df72bded71841113944d7a894eb8",
+    "same_id": "id:fixture-recycle",
+    "same_size": 4,
+    "same_modified": "2026-10-10T12:00:00Z",
+    "old_revision": "01234567890a",
+    "updated_revision": "01234567890b",
+    "events": [],
+    "confirmation": {
+      "name": "confirmation-ready.png",
+      "sha256": "77a315d9c82663c303faa31c95d4e5ef2243544a841a3a43c02a72a4cb6c2da3",
+      "width": 516,
+      "height": 145,
+      "repository_local_path": "build/qa-v177-explorer-hover-layout/dropbox-version-confirmation/0bbc25fa02/confirmation-ready.png"
+    },
+    "rejection": null,
+    "legacy_fixture_delete_called": true,
+    "local_control_sha256": "8d3509b680d547880fd1e8b918e18b370b8b8267f737e32998f6ddc6408faad6",
+    "closed": true,
+    "scope": "Private Dropbox HTTPS fixture. Unmodified application executable and scoped rclone fixture."
+  },
+  "v178": {
+    "commit": "ed42da5c430a4adebb55c29a6d71e6e717d5d7ac",
+    "exe_sha256": "fb96d7a12f6f9ade9d9a9110d9c55d943b1b18e6beaa02759c517a83b4a92635",
+    "zip_sha256": "2599ef8c68ce2e224b820668b85f9f4132e579367560d3d82b457d5b0c862711",
+    "outcome": "passed",
+    "history_on_stale": 0,
+    "changed_sha256": "d96ebb1d61a87daf48aa88e9a685477da718df72bded71841113944d7a894eb8",
+    "restored_sha256": "d96ebb1d61a87daf48aa88e9a685477da718df72bded71841113944d7a894eb8",
+    "same_id": "id:fixture-recycle",
+    "same_size": 4,
+    "same_modified": "2026-10-10T12:00:00Z",
+    "old_revision": "01234567890a",
+    "updated_revision": "01234567890b",
+    "events": [
+      {
+        "phase": "initial-confirmation",
+        "operation": "metadata",
+        "status": 200,
+        "version": "01234567890a"
+      },
+      {
+        "phase": "changed-after-confirmation",
+        "operation": "delete",
+        "status": 409,
+        "version": "01234567890b",
+        "requested_version": "01234567890a"
+      },
+      {
+        "phase": "fresh-confirmation",
+        "operation": "metadata",
+        "status": 200,
+        "version": "01234567890b"
+      },
+      {
+        "phase": "fresh-confirmation",
+        "operation": "delete",
+        "status": 200,
+        "version": "01234567890b",
+        "requested_version": "01234567890b"
+      }
+    ],
+    "confirmation": {
+      "name": "confirmation-ready.png",
+      "sha256": "77a315d9c82663c303faa31c95d4e5ef2243544a841a3a43c02a72a4cb6c2da3",
+      "width": 516,
+      "height": 145,
+      "repository_local_path": "build/qa-v178-dropbox-trash-confirm-version/dropbox-version-confirmation/cba10098d2/confirmation-ready.png",
+      "repository_path": "docs/evidence/windows-goal-local/trash-01-03-v178-dropbox-confirmed-revision-ed42da5c-confirmation.png"
+    },
+    "rejection": {
+      "name": "changed-version-rejected.png",
+      "sha256": "7f026b25e903463dcf110b46825985bfd2e063fce85f9e63d7a5569ce7f18379",
+      "width": 1400,
+      "height": 960,
+      "repository_local_path": "build/qa-v178-dropbox-trash-confirm-version/dropbox-version-confirmation/cba10098d2/changed-version-rejected.png"
+    },
+    "legacy_fixture_delete_called": false,
+    "local_control_sha256": "8d3509b680d547880fd1e8b918e18b370b8b8267f737e32998f6ddc6408faad6",
+    "closed": true,
+    "scope": "Private Dropbox HTTPS fixture. Unmodified application executable and scoped rclone fixture."
+  },
+  "package": {
+    "product_commit": "ed42da5c430a4adebb55c29a6d71e6e717d5d7ac",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "2599ef8c68ce2e224b820668b85f9f4132e579367560d3d82b457d5b0c862711",
+    "zip_bytes": 127200575,
+    "bundle_exe_sha256": "fb96d7a12f6f9ade9d9a9110d9c55d943b1b18e6beaa02759c517a83b4a92635",
+    "manifest_sha256": "f57877de6e2c23fead47c4b66403f02cab9c2c8b62d12e4dd657b0004e49e21c",
+    "checked_publisher_google": true
+  },
+  "targeted_tests": {
+    "passed": 17,
+    "junit_sha256": "23bda7835a68fb8c8faff7f2a0f999424b64b57bb742f22793216b3413b08c7f"
+  },
+  "practical_status": {
+    "TRASH-01": "Bestanden",
+    "TRASH-03": "Bestanden",
+    "708-TRASH-GUARDS": "Teilbelegt"
+  },
+  "remaining": "Live provider variants with different account permissions remain open.",
+  "cloud_regression": {
+    "passed": 161,
+    "junit_sha256": "1793cc339e9ba5f949f115335465821a2e7d476fc447f17ab267926ae643a445"
+  }
+}
