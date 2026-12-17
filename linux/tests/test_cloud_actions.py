@@ -1,5 +1,7 @@
 from pathlib import Path
+from io import BytesIO
 from types import SimpleNamespace
+from urllib.error import HTTPError
 import json
 import os
 import threading
@@ -105,6 +107,29 @@ def test_share_link_rejects_root_or_outside_target(tmp_path, relative):
     main, profile = main_fixture(tmp_path)
     with pytest.raises(ValueError):
         cloud.share_link(main, profile, relative, threading.Event())
+
+
+@pytest.mark.parametrize(('rejection', 'denied'), [
+    ({'.tag': 'access_denied'}, True),
+    ({'.tag': 'settings_error', 'settings_error': {'.tag': 'not_authorized'}}, True),
+    ({'.tag': 'settings_error', 'settings_error': {'.tag': 'invalid_settings'}}, False),
+    ({'.tag': 'settings_error', 'settings_error': []}, False),
+])
+def test_dropbox_share_distinguishes_policy_denials_from_other_conflicts(monkeypatch, rejection, denied):
+    requests = []
+
+    def request(req, timeout):
+        requests.append(req.full_url)
+        body = BytesIO(json.dumps({'error': rejection, 'error_summary': 'PRIVATE_FIXTURE'}).encode())
+        raise HTTPError(req.full_url, 409, 'Conflict', {}, body)
+
+    monkeypatch.setattr(cloud, 'build_opener', lambda *_: SimpleNamespace(open=request))
+    with pytest.raises(RuntimeError) as failure:
+        cloud._dropbox_share({}, 'id:fixture', False, 'synthetic', threading.Event())
+    assert ('Check account policy' in str(failure.value)) is denied
+    assert isinstance(failure.value, cloud.ShareOutcomeUnknown) is not denied
+    assert 'PRIVATE_FIXTURE' not in str(failure.value)
+    assert requests == [cloud._DROPBOX + 'create_shared_link_with_settings']
 
 
 @pytest.mark.parametrize('provider,item,other', [

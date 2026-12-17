@@ -95,8 +95,14 @@ def _provider_share_request(url, token, cancel, *, body=None, headers=None, writ
                     conflict = json.loads(error.read(65_536)).get('error')
                 except (ValueError, AttributeError, OSError):
                     conflict = None
-                if isinstance(conflict, dict) and conflict.get('.tag') == 'shared_link_already_exists':
-                    raise _ExistingDropboxLink() from None
+                if isinstance(conflict, dict):
+                    tag = conflict.get('.tag')
+                    if tag == 'shared_link_already_exists':
+                        raise _ExistingDropboxLink() from None
+                    settings_error = conflict.get('settings_error')
+                    if (tag == 'access_denied' or (tag == 'settings_error' and isinstance(settings_error, dict)
+                                                  and settings_error.get('.tag') == 'not_authorized')):
+                        raise share_command_error('access denied') from None
         if status in (401, 403, 429):
             raise share_command_error(f'HTTP {status}') from None
         if status in (404, 412) or not writing:
