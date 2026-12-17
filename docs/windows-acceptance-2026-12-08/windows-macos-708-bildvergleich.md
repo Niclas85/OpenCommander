@@ -6,6 +6,23 @@ Die vorhandenen Windows-Korrekturen und Prüfunterlagen blieben erhalten. Der Ar
 
 ## Bildvergleich
 
+### Windows v158 · Native Vergleichsaufnahmen
+
+Die entpackte EXE aus 7d237b52 erzeugte 20 Aufnahmen im privaten Windows-Desktop. Dieselben synthetischen Verzeichnisse lagen den Ansichten zugrunde. Deutsch und Englisch, Hell und Dunkel, kleine Fenster sowie 100, 150 und 200 Prozent Qt-Prozessskalierung sind belegt. Der temporäre Laufwerksbuchstabe wurde anschliessend entfernt. Alle fünf älteren Mac-PNGs stimmen mit der Git-Bildreferenz überein. [Bildmanifest und SHA-256](../evidence/windows-goal-local/windows-v158-native-visual-comparison-7d237b52.json)
+
+| Ansicht | Windows-Aufnahmen |
+| --- | --- |
+| Werkzeugleiste, Orte und Zweifensterlayout | [Windows](../../build/qa-v158-place-identity/native-comparison-c1384fe49f/captures/windows/main-en-light-1.png) · [Windows](../../build/qa-v158-place-identity/native-comparison-c1384fe49f/captures/windows/main-de-light-1.5-compact.png) |
+| Suche und Ergebnispfade | [Windows](../../build/qa-v158-place-identity/native-comparison-c1384fe49f/captures/windows/search-de-dark-1.5-compact.png) · [Windows](../../build/qa-v158-place-identity/native-comparison-c1384fe49f/captures/windows/search-results-de-dark-1.5.png) |
+| Verbindungen und Orte | [Windows](../../build/qa-v158-place-identity/native-comparison-c1384fe49f/captures/windows/connections-de-dark-1.5-compact.png) · [Windows](../../build/qa-v158-place-identity/native-comparison-c1384fe49f/captures/windows/locations-en-light-1.5-compact.png) |
+| iCloud-Assistent | [Windows](../../build/qa-v158-place-identity/native-comparison-c1384fe49f/captures/windows/icloud-de-light-1.png) · [Windows](../../build/qa-v158-place-identity/native-comparison-c1384fe49f/captures/windows/icloud-de-dark-2-compact.png) |
+| Übertragungen und Historie | [Windows](../../build/qa-v158-place-identity/native-comparison-c1384fe49f/captures/windows/transfers-de-dark-1.5-compact.png) · [Windows](../../build/qa-v158-place-identity/native-comparison-c1384fe49f/captures/windows/history-de-dark-1.5-compact.png) |
+| Hilfe | [Windows](../../build/qa-v158-place-identity/native-comparison-c1384fe49f/captures/windows/help-de-light-1.png) · [Windows](../../build/qa-v158-place-identity/native-comparison-c1384fe49f/captures/windows/help-en-dark-1.5.png) |
+
+Die Farbgruppen und zwei Dateibereiche bleiben im Windows-Layout sichtbar. Windows verwendet Laufwerksbuchstaben, eigene Gerätesymbole und einen Übertragungsstreifen mit der Parallelitätswahl. Im schmalen Fenster haben Werkzeugleiste und Orte separate Scrollspuren. Die Suche verwendet die Feldreihenfolge der Referenz und hält die Ergebnisliste im selben Dialog. Der iCloud-Assistent zeigt dieselben drei Zugangswege und Abbrechen als Schaltflächen eines Windows-Dialogs. Für Historie, Übertragungen und Verbindungen fehlen aktuelle Mac-Gegenaufnahmen. Die PNGs belegen die Darstellung. Die Verhaltensparität zu Build 718 bleibt mangels eindeutig zugeordneter Mac-Referenz offen.
+
+Ein separater Mausrollentest in «Einstellungen / Orte» zeigte die erste, die letzte und danach wieder die erste der 70 eigenen Zeilen. Beide Fenster schlossen regulär. Der Test lief auf Englisch in Hell bei 100 Prozent und auf Deutsch in Dunkel bei 150 Prozent.
+
 ### Windows v158 · ZIP-Übergabe an den Explorer
 
 Windows verwendet den nativen Dateideskriptor für verschachtelte Namen, deren führende Leerzeichen erhalten bleiben müssen. Ab 260 UTF-16-Einheiten zeigt die App vor dem Übergeben den Hinweis zum Entpacken in OpenCommander. [Hinweis im Windows-Paket](../evidence/windows-goal-local/v158-archive-handoff-warning.png) · [Prüfbelege, Paket-SHA-256 und Screenshot](../evidence/windows-goal-local/windows-v158-explorer-and-archive-name-limit-7d237b52.json)
