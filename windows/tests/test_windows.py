@@ -3636,6 +3636,33 @@ def test_offline_cloud_cancellation_retains_cleanup_until_provider_is_verified(t
     assert source.read_bytes() == b'untouched source'
 
 
+def test_local_replace_and_undo_preserve_unicode_destination_spelling(tmp_path, monkeypatch):
+    import win32api
+
+    from opencommander.transfer_store import guards_for
+
+    target = tmp_path / 'target'
+    target.mkdir()
+    original = target / 'Grüße 日本語.BIN'
+    original.write_bytes(b'previous version')
+    source = tmp_path / 'Grüße 日本語.bin'
+    source.write_bytes(b'new version')
+    assert (target / source.name).samefile(original)
+    monkeypatch.setattr(win32api, 'GetLongPathName', lambda path: path)
+
+    state = tmp_path / 'state'
+    engine = FileEngine(state)
+    job = engine.transfers.create([source], target, 'replace', guards_for([source, target]))
+    engine.transfer([source], target, False, 'replace', job['id'])
+    assert {path.name for path in target.iterdir() if path.is_file()} == {original.name}
+    assert original.read_bytes() == b'new version'
+
+    FileEngine(state).undo()
+    assert {path.name for path in target.iterdir() if path.is_file()} == {original.name}
+    assert original.read_bytes() == b'previous version'
+    assert source.read_bytes() == b'new version'
+
+
 def test_replacement_path_preserves_the_actual_wsl_directory_entry(tmp_path, monkeypatch):
     import win32api
 

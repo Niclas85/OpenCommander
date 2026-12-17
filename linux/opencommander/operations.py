@@ -418,12 +418,21 @@ def replacement_path(target):
                 return target.with_name(aliases[0])
             raise SafetyError(f'WebDAV-Zielname nicht eindeutig bestätigt / WebDAV destination name could not be confirmed: {target}')
 
-    import win32api
     from pywintypes import error
     from winerror import ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND
 
+    path = str(native_path(target))
     try:
-        name = Path(win32api.GetLongPathName(str(native_path(target)))).name
+        if share is None and not any(char in target.name for char in '*?'):
+            from win32file import FindFilesW
+
+            # GetLongPathName can echo an already-long name with the caller's case.
+            # An exact directory lookup returns cFileName, the stored spelling.
+            entries = FindFilesW(path)
+            return target.with_name(entries[0][8]) if len(entries) == 1 else target
+        import win32api
+
+        name = Path(win32api.GetLongPathName(path)).name
     except error as exc:
         if exc.winerror not in (ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND):
             raise
