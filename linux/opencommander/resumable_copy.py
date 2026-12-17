@@ -812,6 +812,7 @@ def transfer(engine, identifier):
         return
     operation = None
     drop = job.get('drop')
+    resume_paper_exports = bool(job.get('dropbox_exports'))
     started = time.monotonic()
     move = job.get('move', False)
     engine.source_tree = None
@@ -1138,7 +1139,8 @@ def transfer(engine, identifier):
                 if cloud_version is not None:
                     cloud_read.verify_transfer(cloud_version, source_tree, engine.cancel, engine.check_cancel)
                     for relative, export in provider_exports.items():
-                        dropbox_exports.verify_job_file(engine, job, index, relative, export)
+                        dropbox_exports.verify_job_file(engine, job, index, relative, export,
+                                                        recheck_export=resume_paper_exports)
                 if os.name == 'posix':
                     from .vfs_writeback import wait_for_publication
                     wait_for_publication(engine, stage / 'payload', lambda: store.file_checkpoints(identifier, index))

@@ -7652,7 +7652,8 @@ def test_icloud_batch_rename_with_versioned_items_and_history(window, app, monke
     assert contents == {report: b'one', child: b'two'} and not root.exists()
 
 
-@pytest.mark.parametrize('scenario', ['preview', 'zip', 'copy', 'replace', 'resume', 'changed_revision', 'move',
+@pytest.mark.parametrize('scenario', ['preview', 'zip', 'copy', 'replace', 'resume', 'changed_revision',
+                                      'changed_content_same_revision', 'move',
                                       'bad_hash', 'redirect', 'size_limit', 'changed_during_export', 'clipboard', 'drag', 'folder_copy',
                                       'folder_zip', 'folder_move', 'rename_html', 'rename_markdown', 'rename_case',
                                       'rename_collision', 'rename_lost_reply', 'rename_changed_content',
@@ -7956,7 +7957,7 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
         if scenario == 'replace':
             output.write_bytes(b'previous export')
             monkeypatch.setattr(window, 'transfer_conflict_choice', lambda *_args: 'replace')
-        if scenario in ('resume', 'changed_revision'):
+        if scenario in ('resume', 'changed_revision', 'changed_content_same_revision'):
             report = FileEngine.report_transfer
             paused = []
 
@@ -7977,23 +7978,27 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
         return
     assert requests == expected
     signal_index = 0
-    if scenario in ('resume', 'changed_revision'):
+    if scenario in ('resume', 'changed_revision', 'changed_content_same_revision'):
         job, = window.engine.transfers.jobs()
         assert job['status'] == 'paused' and not output.exists()
         [proof] = job['dropbox_exports'].values()
         assert proof['size'] == len(contents) and proof['revision'] == 'original'
         if scenario == 'changed_revision':
             metadata['rev'] = 'edited-with-same-display-time'
+        if scenario == 'changed_content_same_revision':
+            contents = b'<p>Dropbox published a new Paper export with the same file revision</p>'
         window.engine = FileEngine(window.state_dir)
         window.run_operation(None, transfer_id=job['id'])
         wait(app, lambda: changes.count() == 2)
         signal_index += 1
 
-    if scenario in ('changed_revision', 'bad_hash', 'redirect', 'size_limit', 'changed_during_export'):
+    if scenario in ('changed_revision', 'changed_content_same_revision', 'bad_hash', 'redirect',
+                    'size_limit', 'changed_during_export'):
         assert changes.at(signal_index)[0] is not None and not output.exists()
         if scenario == 'size_limit':
             assert str(changes.at(signal_index)[0]) == dropbox_exports.TOO_LARGE
-        assert all(not operation['records'] for operation in window.engine.history) and requests == expected
+        assert all(not operation['records'] for operation in window.engine.history)
+        assert requests == (expected * 2 if scenario == 'changed_content_same_revision' else expected)
         return
     assert changes.at(signal_index)[0] is None and not window.engine.transfers.jobs()
     if scenario in ('zip', 'folder_zip'):
@@ -8011,7 +8016,7 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
         assert output.read_bytes() == b'previous export'
     else:
         assert not output.exists()
-    assert requests == expected and metadata['rev'] == 'original'
+    assert requests == (expected * 2 if scenario == 'resume' else expected) and metadata['rev'] == 'original'
 
 
 def test_search_uses_lazy_rows_and_clears_results_when_the_query_changes(window, app, monkeypatch):

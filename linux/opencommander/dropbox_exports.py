@@ -1,6 +1,7 @@
 """Read a non-downloadable Dropbox file by ID and verify the exported bytes."""
 from contextlib import nullcontext
 from datetime import datetime
+from hashlib import sha256
 from html import escape
 import http.client
 import json
@@ -289,14 +290,20 @@ def prepare_job_file(engine, job, index, relative, version):
     return proof['size']
 
 
-def verify_job_file(engine, job, index, relative, version):
+def verify_job_file(engine, job, index, relative, version, *, recheck_export=False):
     _, proof = job_file(engine, job, index, relative)
     if not proof:
         raise SafetyError(FAILED)
     session, data, inspect = source(version, engine.check_cancel)
-    item, _ = inspect(session.fetch('files/get_metadata', data))
+    item, export_format = inspect(session.fetch('files/get_metadata', data))
     if item['rev'] != proof['revision']:
         raise SafetyError(cloud_trash.CHANGED)
+    if recheck_export:
+        # An edit can reach Paper exports before Dropbox changes the file revision.
+        current = sha256()
+        content_digest(session, item, export_format, on_chunk=current.update)
+        if current.hexdigest() != proof['sha256']:
+            raise SafetyError(cloud_trash.CHANGED)
 
 
 def clean_job(engine, job):
