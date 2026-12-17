@@ -7343,7 +7343,8 @@ def test_dropbox_multi_rename_in_dialog_and_history(window, app, monkeypatch, sc
 
 @pytest.mark.parametrize('scenario', ['success', 'collision', 'changed_descendant', 'changed_account',
                                       'case_lost_reply', 'mixed_file_selection', 'changed_before_undo', 'single'])
-def test_pcloud_folder_batch_rename_and_history(window, app, monkeypatch, scenario):
+@pytest.mark.parametrize('root_id', ['d9', '9'])
+def test_pcloud_folder_batch_rename_and_history(window, app, monkeypatch, scenario, root_id):
     from copy import deepcopy
     from opencommander import cloud_trash, online_ui, pcloud_batch_rename as pcloud, ui
     from opencommander.operations import FileEngine, SafetyError
@@ -7356,7 +7357,7 @@ def test_pcloud_folder_batch_rename_and_history(window, app, monkeypatch, scenar
     config = online_ui.private_config(window.state_dir)
 
     def write_token(token):
-        config.write_text('[oc_pcloud]\ntype = pcloud\nhostname = eapi.pcloud.com\nroot_folder_id = d9\n'
+        config.write_text(f'[oc_pcloud]\ntype = pcloud\nhostname = eapi.pcloud.com\nroot_folder_id = {root_id}\n'
                           'token = {"access_token":"' + token + '"}\n')
 
     write_token('fixture_original_bearer')

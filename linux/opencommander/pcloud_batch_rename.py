@@ -103,7 +103,8 @@ class Session:
         self.check = check
         section = self.section()
         self.host = section.get('hostname') or 'api.pcloud.com'
-        self.root = folder_number(section.get('root_folder_id') or 'd0')
+        root = section.get('root_folder_id') or 'd0'
+        self.root = folder_number(f'd{root}' if root.isascii() and root.isdecimal() else root)
         try:
             token = json.loads(section['token'])
             self.token = token['access_token']
