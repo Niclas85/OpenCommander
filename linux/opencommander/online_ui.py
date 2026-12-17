@@ -435,8 +435,8 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
         onedrive_remote = profile['id']
 
         def prepare(waiters, deadline, rejected=None):
-            return listings.renew_onedrive(rclone_runtime.binary() or binary, config_path, onedrive_remote,
-                                          waiters, deadline, rejected=rejected)
+            return listings.renew_oauth(rclone_runtime.binary() or binary, config_path, onedrive_remote,
+                                        waiters, deadline, provider_kind='onedrive', rejected=rejected)
 
     oauth_remote = profile['id'] if identity is not None and profile['kind'] in ('drive', 'dropbox') else None
     rows = listings.read(key, command, cancel, timeout,

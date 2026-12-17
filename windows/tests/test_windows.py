@@ -2765,37 +2765,43 @@ def test_winfsp_mount_clears_temporary_control_credential_if_backend_cannot_star
     assert not (tmp_path / 'state-online-mounts' / 'oc_fixture').exists()
 
 
-@pytest.mark.parametrize('revoked', [False, True])
-def test_onedrive_cold_mount_renews_before_starting_the_daemon(tmp_path, monkeypatch, revoked):
+@pytest.mark.parametrize('provider', ['onedrive', 'drive', 'dropbox'])
+@pytest.mark.parametrize('outcome', ['expired', 'revoked', 'current', 'changed-snapshot'])
+def test_oauth_cold_mount_renews_before_starting_the_daemon(tmp_path, monkeypatch, provider, outcome):
     import winreg
     from contextlib import nullcontext
     from opencommander import cloud_binding, cloud_listing, rclone_runtime, server_connections
     from opencommander.online_ui import private_config
 
     main = SimpleNamespace(state_dir=tmp_path / 'state', cloud_listings=cloud_listing.CloudListings())
-    profile = {'id': 'oc_fixture', 'kind': 'onedrive'}
+    profile = {'id': 'oc_fixture', 'kind': provider}
     remote = profile['id']
     config = private_config(main.state_dir)
-    token = {'access_token': 'old', 'refresh_token': 'original', 'expiry': '2000-01-01T00:00:00Z'}
-    expired = dict(type='onedrive', token=json.dumps(token))
-    fresh = dict(expired, token=json.dumps(dict(token, access_token='fresh', refresh_token='rotated',
-                                                expiry='2099-01-01T00:00:00Z')))
-    server_connections.write_config(config, remote, expired)
+    expiry = '2099-01-01T00:00:00Z' if outcome == 'current' else '2000-01-01T00:00:00Z'
+    token = dict(access_token='old', refresh_token='original', expiry=expiry)
+    saved = dict(type=provider, token=json.dumps(token))
+    fresh = dict(saved, token=json.dumps(dict(token, access_token='fresh', refresh_token='rotated',
+                                              expiry='2099-01-01T00:00:00Z')))
+    control = dict(type='local', description='independent test location')
+    server_connections.write_config(config, remote, saved)
+    server_connections.write_config(config, 'oc_control', control)
     identity = cloud_binding.check(config, profile)
     events = []
 
     def query(command, cancel, deadline, **kwargs):
         events.append('renewal')
         staged = Path(command[2])
-        assert staged != config and command[3] == 'about'
-        if revoked:
+        assert staged != config and command[3] == 'about' and command[-1] == remote + ':'
+        assert dict(server_connections.read_config(staged)[remote]) == saved
+        if outcome == 'revoked':
             raise cloud_listing.provider_error('invalid_grant')
-        server_connections.write_config(staged, remote, fresh)
+        updated = dict(fresh, client_id='different client') if outcome == 'changed-snapshot' else fresh
+        server_connections.write_config(staged, remote, updated)
         return {}
 
     def start_daemon(*args, **kwargs):
         events.append('daemon')
-        assert dict(server_connections.read_config(config)[remote]) == fresh
+        assert dict(server_connections.read_config(config)[remote]) == (saved if outcome == 'current' else fresh)
         assert cloud_binding.check(config, profile) == identity
         raise PermissionError('fixture backend not launched')
 
@@ -2806,15 +2812,22 @@ def test_onedrive_cold_mount_renews_before_starting_the_daemon(tmp_path, monkeyp
     monkeypatch.setattr(server_connections, 'credential_environment', lambda *_: {})
     monkeypatch.setattr(cloud_listing, 'query', query)
     monkeypatch.setattr(windows_mounts.subprocess, 'Popen', start_daemon)
-    if revoked:
+    if outcome == 'revoked':
         with pytest.raises(cloud_listing.CloudAuthenticationError, match='Sign in again'):
             windows_mounts.mount_profile(main, profile, threading.Event())
         assert events == ['renewal']
-        assert dict(server_connections.read_config(config)[remote]) == expired
+        assert dict(server_connections.read_config(config)[remote]) == saved
+    elif outcome == 'changed-snapshot':
+        with pytest.raises(cloud_listing.CloudAccountCheckError):
+            windows_mounts.mount_profile(main, profile, threading.Event())
+        assert events == ['renewal']
+        assert dict(server_connections.read_config(config)[remote]) == saved
     else:
         with pytest.raises(PermissionError, match='fixture backend not launched'):
             windows_mounts.mount_profile(main, profile, threading.Event())
-        assert events == ['renewal', 'daemon']
+        assert events == (['daemon'] if outcome == 'current' else ['renewal', 'daemon'])
+    assert cloud_binding.check(config, profile) == identity
+    assert dict(server_connections.read_config(config)['oc_control']) == control
 
 
 def test_mount_control_credential_does_not_resolve_mount_leaf(tmp_path, monkeypatch):

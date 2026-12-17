@@ -206,14 +206,15 @@ def test_slow_onedrive_renewal_outlives_expired_folder_reads(tmp_path, monkeypat
         name = 'new.txt' if 'fixture-new' in token_identity() else 'old.txt'
         return [{'Name': name}]
 
-    monkeypatch.setattr(cloud_listing, '_renew_onedrive_token', about)
+    monkeypatch.setattr(cloud_listing, '_renew_oauth_token', about)
     monkeypatch.setattr(cloud_listing, 'query', query)
     assert listings.read(key, ['warm'], threading.Event(), account_identity=token_identity) == [{'Name': 'old.txt'}]
     requests.clear()
 
     def read(folder):
         return listings.read(folder, [folder[2]], threading.Event(), timeout=.3, account_identity=token_identity,
-                             prepare=lambda cancel, deadline: listings.renew_onedrive('rclone', config, remote, cancel, deadline))
+                             prepare=lambda cancel, deadline: listings.renew_oauth('rclone', config, remote, cancel, deadline,
+                                                                                  provider_kind='onedrive'))
 
     try:
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
@@ -264,8 +265,8 @@ def test_onedrive_renewal_preserves_reconnected_session_and_rejects_invalid_toke
 
     monkeypatch.setattr(cloud_listing, 'query', query)
     with pytest.raises(CloudError):
-        cloud_listing._renew_onedrive_token('rclone', config, remote, original,
-                                           cloud_listing._TokenRenewal(), CloudListings())
+        cloud_listing._renew_oauth_token('rclone', config, remote, original,
+                                        cloud_listing._TokenRenewal(), CloudListings())
     assert dict(server_connections.read_config(config)[remote]) == (replacement if reconnected else original)
     assert not list(tmp_path.glob('onedrive-renew-*'))
 
@@ -330,7 +331,7 @@ def test_onedrive_persists_rotated_grant_after_local_sharing_violation(tmp_path,
     monkeypatch.setattr(cloud_listing, 'query', query)
 
     def renew():
-        cloud_listing._renew_onedrive_token('rclone', config, remote, original, renewal, CloudListings())
+        cloud_listing._renew_oauth_token('rclone', config, remote, original, renewal, CloudListings())
 
     if interruption == 'reconnect':
         with pytest.raises(cloud_listing.CloudAccountCheckError):
@@ -449,7 +450,8 @@ def test_onedrive_listing_renews_a_rejected_bearer_before_expiry(tmp_path, monke
     listings = CloudListings()
 
     def prepare(waiters, deadline, rejected=None):
-        return listings.renew_onedrive('rclone', config, remote, waiters, deadline, rejected=rejected)
+        return listings.renew_oauth('rclone', config, remote, waiters, deadline,
+                                    provider_kind='onedrive', rejected=rejected)
 
     def listing():
         return listings.read(('onedrive', 'fixture'), ['rclone', '--config', str(config), 'lsjson', remote + ':'],

@@ -103,6 +103,7 @@ class _CachedListing(NamedTuple):
 
 LISTING_TIMEOUT = 30
 _CACHE_LIFETIME = 300
+_OAUTH_PROVIDER_NAMES = {'onedrive': 'OneDrive', 'drive': 'Google Drive', 'dropbox': 'Dropbox'}
 _RENEWED_LISTING_UNAVAILABLE = ('Cloud-Dateiliste konnte vorübergehend nicht geladen werden. Ordner erneut laden. / '
                                 'Could not load the cloud file list temporarily. Reload the folder.')
 
@@ -114,12 +115,12 @@ class _TokenRenewal:
         self.error = None
 
 
-def _onedrive_expiry(section):
-    if section.get('type') != 'onedrive' or section.get('client_credentials', 'false').lower() != 'false':
+def _oauth_expiry(section):
+    if section.get('type') not in _OAUTH_PROVIDER_NAMES or section.get('client_credentials', 'false').lower() != 'false':
         return None
     try:
         token = json.loads(section.get('token', ''))
-        if not all(isinstance(token.get(key), str) and token[key] for key in ('access_token', 'refresh_token')):
+        if not all(isinstance(token.get(key), str) and token[key].strip() for key in ('access_token', 'refresh_token')):
             return None
         expiry = datetime.fromisoformat(token['expiry'].replace('Z', '+00:00'))
         return expiry if expiry.tzinfo is not None else None
@@ -127,15 +128,12 @@ def _onedrive_expiry(section):
         return None
 
 
-def _onedrive_refresh_needed(section):
-    expiry = _onedrive_expiry(section)
-    return expiry is not None and expiry <= datetime.now(timezone.utc) + timedelta(seconds=15)
-
-
-def _renew_onedrive_token(binary, config, remote, expected, renewal, listings, *, force=False):
+def _renew_oauth_token(binary, config, remote, expected, renewal, listings, *, force=False):
     from .server_connections import read_config, write_config
 
-    with TemporaryDirectory(prefix='onedrive-renew-', dir=Path(config).parent) as directory:
+    provider_kind = expected['type']
+    provider_name = _OAUTH_PROVIDER_NAMES[provider_kind]
+    with TemporaryDirectory(prefix=f'{provider_kind}-renew-', dir=Path(config).parent) as directory:
         from .windows_native import protect_private_directory
         protect_private_directory(Path(directory))
         isolated = Path(directory) / 'rclone.conf'
@@ -145,21 +143,27 @@ def _renew_onedrive_token(binary, config, remote, expected, renewal, listings, *
             staged = dict(expected, token=json.dumps(dict(token, expiry='1970-01-01T00:00:00Z')))
         write_config(isolated, remote, staged)
         # Use the existing rclone client and its configured OAuth settings.
-        # About reads drive metadata and never asks Graph for directory children.
+        # About requests provider quota information instead of listing files.
         deadline = time.monotonic() + 75
         command = [binary, '--config', str(isolated), 'about', '--json', '--contimeout', '10s',
                    '--timeout', '70s', '--retries', '1', '--low-level-retries', '1', '--', remote + ':']
         error = None
         try:
             environment = {key: value for key, value in host_environment().items() if not key.upper().startswith('RCLONE_')}
-            query(command, renewal.cancel, deadline, provider_kind='onedrive', result_type=dict, environment=environment)
+            query(command, renewal.cancel, deadline, provider_kind=provider_kind, result_type=dict, environment=environment)
         except CloudError as failure:
+            if failure.repair_login and not failure.retry_authorization:
+                raise
             error = failure
-        updated = dict(read_config(isolated)[remote])
-        expires = _onedrive_expiry(updated)
+        configuration = read_config(isolated, strict=True)
+        updated = dict(configuration[remote]) if configuration.has_section(remote) else {}
+        if dict(updated, token=expected['token']) != expected:
+            raise CloudAccountCheckError(f'{provider_name}-Kontokonfiguration konnte nicht bestätigt werden. / '
+                                         f'Could not verify the {provider_name} account configuration.', True)
+        expires = _oauth_expiry(updated)
         if updated.get('token') == staged.get('token') or expires is None or expires <= datetime.now(timezone.utc):
-            raise error or CloudError('OneDrive-Anmeldung konnte nicht erneuert werden. Ordner erneut laden. / '
-                                      'Could not renew OneDrive sign-in. Reload the folder.', True)
+            raise error or CloudError(f'{provider_name}-Anmeldung konnte nicht erneuert werden. Ordner erneut laden. / '
+                                      f'Could not renew {provider_name} sign-in. Reload the folder.', True)
         replaced = dict(expected, token=updated['token'])
         _save_oauth_renewal(config, remote, expected, replaced, renewal.cancel,
                             configuration_access=listings.configuration_access)
@@ -174,8 +178,9 @@ def _save_oauth_renewal(config, remote, expected, replaced, cancel, *, configura
     delays = iter((.15, .4, 1, 2, 4)) if os.name == 'nt' else iter(())
     deadline = time.monotonic() + 10
     profile = dict(id=remote, kind=expected['type'])
-    changed = (CloudAccountCheckError('OneDrive-Konto wurde geändert. Ordner erneut laden. / '
-                                     'OneDrive account changed. Reload the folder.', True)
+    provider_name = _OAUTH_PROVIDER_NAMES[profile['kind']]
+    changed = (CloudAccountCheckError(f'{provider_name}-Konto wurde geändert. Ordner erneut laden. / '
+                                     f'{provider_name} account changed. Reload the folder.', True)
                if configuration_access else CloudBindingChanged())
     attempted = False
     while True:
@@ -622,36 +627,38 @@ class CloudListings:
         with self.lock:
             return bool(self.renewals)
 
-    def renew_onedrive(self, binary, config, remote, waiters, deadline, *, rejected=None):
+    def renew_oauth(self, binary, config, remote, waiters, deadline, *, provider_kind, rejected=None):
         from .server_connections import read_config
 
+        provider_name = _OAUTH_PROVIDER_NAMES[provider_kind]
         key = (os.path.normcase(os.path.abspath(config)), remote)
         with self.lock:
             if self.retired:
                 raise RuntimeError('Abgebrochen / Cancelled')
             renewal = self.renewals.get(key)
             if renewal is None:
-                profiles = read_config(config)
+                profiles = read_config(config, strict=True)
                 if not profiles.has_section(remote):
                     return False
                 expected = dict(profiles[remote])
-                if rejected is None:
-                    if not _onedrive_refresh_needed(expected):
-                        return False
-                elif expected != rejected or _onedrive_expiry(expected) is None:
+                expires = _oauth_expiry(expected)
+                if expected.get('type') != provider_kind or expires is None:
+                    return False
+                if rejected is None and expires > datetime.now(timezone.utc) + timedelta(seconds=15):
+                    return False
+                if rejected is not None and expected != rejected:
                     return False
                 renewal = self.renewals[key] = _TokenRenewal()
 
                 def work():
                     try:
-                        _renew_onedrive_token(binary, config, remote, expected, renewal, self,
-                                              force=rejected is not None)
+                        _renew_oauth_token(binary, config, remote, expected, renewal, self, force=rejected is not None)
                     except CloudError as error:
                         renewal.error = error
                     except Exception:
                         if not renewal.cancel.is_set():
-                            renewal.error = CloudError('OneDrive-Anmeldung konnte nicht erneuert werden. / '
-                                                       'Could not renew OneDrive sign-in.', True)
+                            renewal.error = CloudError(f'{provider_name}-Anmeldung konnte nicht erneuert werden. / '
+                                                       f'Could not renew {provider_name} sign-in.', True)
                     finally:
                         with self.lock:
                             self.renewals.pop(key, None)
@@ -661,8 +668,8 @@ class CloudListings:
         while not waiters.is_set():
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                raise CloudRequestTimeout('OneDrive-Anmeldung wird noch erneuert. Ordner erneut laden. / '
-                                          'OneDrive sign-in is still being renewed. Reload the folder.', True)
+                raise CloudRequestTimeout(f'{provider_name}-Anmeldung wird noch erneuert. Ordner erneut laden. / '
+                                          f'{provider_name} sign-in is still being renewed. Reload the folder.', True)
             if renewal.finished.wait(min(.05, remaining)):
                 if waiters.is_set():
                     break
