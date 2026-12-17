@@ -1,0 +1,67 @@
+{
+  "build": "Windows v144 x64",
+  "product_commit": "aa5005b1",
+  "native_test_commit": "2a9c7715",
+  "associated_case": "AUTH-01",
+  "status": "live providers pending",
+  "package": {
+    "product_commit": "aa5005b1",
+    "entries": 757,
+    "zip_members_verified": 757,
+    "zip_sha256": "2568e1739d701b7a05842103b8c713a9a18be95af94b3f7c5ca70408c8ded5eb",
+    "zip_bytes": 124495938,
+    "bundle_exe_sha256": "deb949d52c99b51f4f38f15f1e4e803b2fd87a6394e5a401e1090f0a06846625",
+    "manifest_sha256": "d5d2fc28f38e0846cbcb4aad7520d408c9b701d60764382f0e8c06b0f40d91c8",
+    "checked_publisher_google": true,
+    "path": "build/qa-v144-renewable-cloud-draft/build-source/windows/artifacts/OpenCommander-windows-x64.zip",
+    "smoke": {
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    }
+  },
+  "baseline_against_v143": {
+    "path": "build/qa-v144-renewable-cloud-draft/before.xml",
+    "sha256": "884811c86d3f14084b2c0c5a66c12756430fe9052f578a604692b2fc3119786f",
+    "tests": 6,
+    "failures": 6,
+    "errors": 0,
+    "skipped": 0
+  },
+  "windows_targeted": {
+    "path": "build/qa-v144-renewable-cloud-draft/renewable-draft-targeted.xml",
+    "sha256": "09d0396bdb5675b3ebae5ee344045f86d789486f42b2102d4993085e5a92846c",
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "windows_packaged_native": {
+    "path": "build/qa-v144-renewable-cloud-draft/windows-whole-suite-native-followup.xml",
+    "sha256": "e53478f9636acca2f0a4320393367f25f9f39f1c487df3d64eb9167695822a13",
+    "tests": 78,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "linux_control": {
+    "passed": 25,
+    "skipped": 1
+  },
+  "screenshot": {
+    "path": "docs/evidence/windows-goal-local/v144-onedrive-verify-again-aa5005b1.png",
+    "sha256": "a5b0262656a7a15cc11c8803a98439f703c1252e7c26a8865e3cc734d17710d9",
+    "scope": "Synthetic OneDrive draft in private native Windows Qt session"
+  },
+  "evidence": [
+    "Verified OneDrive, Google Drive and Dropbox normal and forced-retry reads in isolated copies.",
+    "An incomplete token cannot replace the renewable draft.",
+    "An already rotated credential is reused without forcing a second rotation.",
+    "A synthetic expiry is removed before publishing a successful result.",
+    "OneDrive Test and save retries using the same draft without another authorization."
+  ],
+  "provider_limit": "No live account, token revocation, or browser consent was exercised."
+}
