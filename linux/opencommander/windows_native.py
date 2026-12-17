@@ -1037,7 +1037,7 @@ def directory_size(path, expected_identity=None, *, report_identity=False, langu
             directory = stat.S_ISDIR(info.st_mode) and getattr(info, 'st_reparse_tag', 0) not in (
                 stat.IO_REPARSE_TAG_MOUNT_POINT, stat.IO_REPARSE_TAG_SYMLINK)
             return directory, folder_identity(root, info) if directory else None
-        except OSError:
+        except (FileNotFoundError, NotADirectoryError):
             return False, None
 
     directory, original = read_folder()

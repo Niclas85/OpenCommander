@@ -1946,6 +1946,20 @@ def test_directory_size_marks_results_without_a_folder_id(tmp_path, monkeypatch)
     assert 'folder_identity' not in result
 
 
+def test_directory_size_preserves_denied_path_error(tmp_path, monkeypatch):
+    original_lstat = Path.lstat
+
+    def lstat(path, *args, **kwargs):
+        if path == tmp_path:
+            raise PermissionError('fixture access denied')
+        return original_lstat(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'lstat', lstat)
+
+    with pytest.raises(PermissionError, match='fixture access denied'):
+        windows_native.directory_size(tmp_path)
+
+
 @pytest.mark.parametrize('replacement_is_directory', [False, True])
 def test_directory_size_rechecks_path_without_an_initial_folder_id(tmp_path, monkeypatch, replacement_is_directory):
     folder = tmp_path / 'selected'
