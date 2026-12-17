@@ -2766,10 +2766,11 @@ def test_winfsp_mount_clears_temporary_control_credential_if_backend_cannot_star
 
 
 @pytest.mark.parametrize('provider', ['onedrive', 'drive', 'dropbox'])
-@pytest.mark.parametrize('outcome', ['expired', 'revoked', 'current', 'changed-snapshot'])
+@pytest.mark.parametrize('outcome', ['expired', 'near-expiry', 'revoked', 'current', 'changed-snapshot'])
 def test_oauth_cold_mount_renews_before_starting_the_daemon(tmp_path, monkeypatch, provider, outcome):
     import winreg
     from contextlib import nullcontext
+    from datetime import datetime, timedelta, timezone
     from opencommander import cloud_binding, cloud_listing, rclone_runtime, server_connections
     from opencommander.online_ui import private_config
 
@@ -2778,6 +2779,16 @@ def test_oauth_cold_mount_renews_before_starting_the_daemon(tmp_path, monkeypatc
     remote = profile['id']
     config = private_config(main.state_dir)
     expiry = '2099-01-01T00:00:00Z' if outcome == 'current' else '2000-01-01T00:00:00Z'
+    if outcome == 'near-expiry':
+        now = datetime(2030, 1, 1, tzinfo=timezone.utc)
+
+        class FixedClock(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return now.astimezone(tz) if tz else now.replace(tzinfo=None)
+
+        monkeypatch.setattr(cloud_listing, 'datetime', FixedClock)
+        expiry = (now + timedelta(seconds=12)).isoformat()
     token = dict(access_token='old', refresh_token='original', expiry=expiry)
     saved = dict(type=provider, token=json.dumps(token))
     fresh = dict(saved, token=json.dumps(dict(token, access_token='fresh', refresh_token='rotated',
@@ -2792,7 +2803,15 @@ def test_oauth_cold_mount_renews_before_starting_the_daemon(tmp_path, monkeypatc
         events.append('renewal')
         staged = Path(command[2])
         assert staged != config and command[3] == 'about' and command[-1] == remote + ':'
-        assert dict(server_connections.read_config(staged)[remote]) == saved
+        staged_config = dict(server_connections.read_config(staged)[remote])
+        if outcome == 'near-expiry':
+            # rclone can keep reusing the still-valid bearer unless the private
+            # copy marks it expired before requesting metadata.
+            if json.loads(staged_config['token'])['expiry'] != '1970-01-01T00:00:00Z':
+                return {}
+            assert staged_config == dict(saved, token=json.dumps(dict(token, expiry='1970-01-01T00:00:00Z')))
+        else:
+            assert staged_config == saved
         if outcome == 'revoked':
             raise cloud_listing.provider_error('invalid_grant')
         updated = dict(fresh, client_id='different client') if outcome == 'changed-snapshot' else fresh

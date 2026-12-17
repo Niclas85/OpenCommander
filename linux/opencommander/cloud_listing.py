@@ -644,15 +644,18 @@ class CloudListings:
                 expires = _oauth_expiry(expected)
                 if expected.get('type') != provider_kind or expires is None:
                     return False
-                if rejected is None and expires > datetime.now(timezone.utc) + timedelta(seconds=15):
+                now = datetime.now(timezone.utc)
+                if rejected is None and expires > now + timedelta(seconds=15):
                     return False
                 if rejected is not None and expected != rejected:
                     return False
+                # rclone can still accept a bearer in our pre-mount renewal window.
+                force_refresh = rejected is not None or expires > now
                 renewal = self.renewals[key] = _TokenRenewal()
 
                 def work():
                     try:
-                        _renew_oauth_token(binary, config, remote, expected, renewal, self, force=rejected is not None)
+                        _renew_oauth_token(binary, config, remote, expected, renewal, self, force=force_refresh)
                     except CloudError as error:
                         renewal.error = error
                     except Exception:
