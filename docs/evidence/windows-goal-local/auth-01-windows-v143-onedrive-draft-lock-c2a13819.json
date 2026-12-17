@@ -1,0 +1,95 @@
+{
+  "build": "Windows v143 x64",
+  "product_commit": "c2a13819",
+  "oauth_correction_commit": "d599270a",
+  "before_v142": {
+    "status": "gap_reproduced",
+    "native_windows_error": 5,
+    "synthetic_authorizations": 1,
+    "prior_draft_sha256": "e12f370cfcdc3f27c0552190ae5ffafe531636c7fe84cdfb6a9b55595d9b369f",
+    "prior_draft_unchanged": true,
+    "no_live_provider_or_saved_account": true
+  },
+  "after_v143": {
+    "status": "passed",
+    "synthetic_authorizations": 1,
+    "write_attempts": 4,
+    "native_windows_errors": [
+      5,
+      5,
+      5
+    ],
+    "unchanged_independent_profile": true,
+    "credential_draft_sha256": "30e6fd1d3e32342b68fe12e0d4f2842ae53f9c2e828f8d2cc31688f1f884faec",
+    "same_authorization_saved": true
+  },
+  "native_oauth_and_transaction_tests": {
+    "passed": 69,
+    "path": "build/qa-v143-onedrive-draft-retry/windows-whole-suite-native-followup.xml",
+    "sha256": "d0a85a8e04d356ec7df59372cf85ba36f094c78b8db35e4e7cc8860cda0c0648"
+  },
+  "source_oauth_tests": {
+    "passed": 21,
+    "path": "build/qa-v143-onedrive-draft-retry/native-oauth-targeted.xml",
+    "sha256": "76281847d3ad536392b15393ee2d17184cd21946e82917ff4331ff79b4590dbb"
+  },
+  "linux_oauth_tests": {
+    "passed": 18,
+    "skipped": 1
+  },
+  "package": {
+    "product_commit": "c2a13819",
+    "entries": 757,
+    "zip_members_verified": 757,
+    "zip_sha256": "0cea5e674d236b1d9eba29de94885080490c7ff2c6ec6c11693f9b5b0501ac3b",
+    "zip_bytes": 124496090,
+    "bundle_exe_sha256": "8db935de0d666a51f0bb2c13b9eba813a59120cf7a23bca583201ec9cf251751",
+    "manifest_sha256": "db3d7f442096d9665d7ca2953caba4d86240117114d4cc94b803206297158fdd",
+    "checked_publisher_google": true,
+    "path": "build/qa-v143-onedrive-draft-retry/build-source/windows/artifacts/OpenCommander-windows-x64.zip",
+    "executable_smoke": {
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "python_test_caches_in_zip": 0
+  },
+  "preserved_native_zip_export": {
+    "build": "Windows v143 x64",
+    "product_commit": "c2a13819",
+    "exe_sha256": "8db935de0d666a51f0bb2c13b9eba813a59120cf7a23bca583201ec9cf251751",
+    "source_archive_sha256": "5df07acfa63bb1b079be6e86f950bc2e54cd83bf993ab03f654b216a4844e4ca",
+    "transport": "Private native Qt desktop, with the real packaged OLE data source and Windows Shell folder IDropTarget. The inter-window mouse gesture is a separate test.",
+    "native_shell_copy": {
+      "files": {
+        "  Datei-日本語.txt": "b2fb86180e06ad7c862f08adaa6ed0d3693b90d7daae3b507d377adceec21f46",
+        "  Test.Top/  Blank file.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "  Test.Top/Sub.Dir/  入れ子𠮷.txt": "959e8f5e2e0a17dd4c525eaecc847ec4c974ad58a86a0a20b41248cbc3a280b0"
+      },
+      "empty_folder": "  Test.Top/  Empty folder",
+      "allowed_effect": "copy",
+      "file_modified_times_preserved": true
+    },
+    "cancel_callback_and_staging_cleanup_verified": true,
+    "in_app_reentry": {
+      "files": {
+        "  Datei-日本語.txt": "b2fb86180e06ad7c862f08adaa6ed0d3693b90d7daae3b507d377adceec21f46",
+        "  Test.Top/  Blank file.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "  Test.Top/Sub.Dir/  入れ子𠮷.txt": "959e8f5e2e0a17dd4c525eaecc847ec4c974ad58a86a0a20b41248cbc3a280b0"
+      },
+      "empty_folder": "  Test.Top/  Empty folder",
+      "unexpected_token_rejected": true
+    },
+    "packaged_bytecode": [
+      "opencommander.file_drag",
+      "opencommander.i18n",
+      "opencommander.ui",
+      "opencommander.windows_archive_drag"
+    ],
+    "test_app_closed": true
+  },
+  "scope": "Real Windows file locks in a private configuration with synthetic already-granted consent. A dedicated live Microsoft account and the cross-window Explorer mouse gesture remain separate checks."
+}
