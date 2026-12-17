@@ -147,10 +147,10 @@ def online_image(entry, size, cancel, report=lambda *_: None, *, reader=None):
     with tempfile.TemporaryDirectory(prefix='opencommander-image-') as temp:
         if reader is not None:
             miniature = size.width() <= 96
-            target = reader(entry, Path(temp) / 'image', cancel, report, limit=limit,
-                            timeout=30 if miniature else 180, idle_timeout=10 if miniature else 30)
-        else:
-            target = download_online(entry, Path(temp) / 'image', cancel, report, limit=limit, timeout=180)
+            return reader(entry, Path(temp) / 'image', cancel, report, limit=limit,
+                          timeout=30 if miniature else 180, idle_timeout=10 if miniature else 30,
+                          decode=lambda target: read_image(target, size))
+        target = download_online(entry, Path(temp) / 'image', cancel, report, limit=limit, timeout=180)
         return read_image(target, size)
 
 

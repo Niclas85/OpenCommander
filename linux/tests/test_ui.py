@@ -9691,6 +9691,62 @@ def test_mounted_image_preview_rejects_changed_listing_version(window, app, monk
         viewer.close()
 
 
+def test_cloud_image_preview_rejects_version_changed_during_decode(window, app, monkeypatch):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    from PySide6.QtGui import QColor, QImage
+    from opencommander import cloud_read, cloud_trash, filesystem, media, online_ui
+
+    profile = dict(kind='dropbox', id='oc_preview', name='Test Cloud')
+    window.online_profiles = [profile]
+    config = online_ui.private_config(window.state_dir)
+    config.write_text('[oc_preview]\ntype = dropbox\n')
+    photo = online_ui.mount_path(window.state_dir, profile['id']) / 'Image.png'
+    photo.parent.mkdir(parents=True)
+    image = QImage(16, 16, QImage.Format_RGB32)
+    image.fill(QColor('blue'))
+    assert image.save(str(photo))
+    original = photo.read_bytes()
+    row = dict(Name=photo.name, Path=photo.name, ID='test-image', Size=len(original), IsDir=False)
+    stamp = cloud_trash.selection_stamp(cloud_trash.configuration_digest(config, 'oc_preview:', 'dropbox'), row)
+    entry = filesystem.Entry(photo.name, photo, False, len(original), cloud_stamp=stamp)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    queries = []
+
+    def listing(*_args, **_kwargs):
+        queries.append(row['Size'])
+        return [dict(row)]
+
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', listing)
+
+    def download(command, *, stdout, **_kwargs):
+        assert command[-1] == 'oc_preview:Image.png'
+        stdout.write(original)
+        return nullcontext(SimpleNamespace(poll=lambda: 0, returncode=0))
+
+    monkeypatch.setattr(cloud_read, 'subprocess', SimpleNamespace(Popen=download, DEVNULL=None))
+    read = media.read_image
+    decoded = []
+
+    def decode(path, size):
+        result = read(path, size)
+        decoded.append(result.pixelColor(0, 0))
+        row['Size'] += 1  # A newly saved version of the same object during decoding.
+        return result
+
+    monkeypatch.setattr(media, 'read_image', decode)
+    viewer = media.MediaViewer(window, [entry], 0)
+    viewer.show()
+    try:
+        wait(app, lambda: viewer.download_progress.isHidden())
+        assert decoded == [QColor('blue')]
+        assert viewer.message.text() == cloud_trash.CHANGED
+        assert viewer.current_image.isNull() and not viewer.delete_button.isEnabled()
+        assert queries == [len(original), len(original) + 1]
+    finally:
+        viewer.close()
+
+
 @pytest.mark.parametrize('kind', ['onedrive', 'pcloud'])
 def test_preview_removal_uses_the_cloud_provider_trash(window, app, monkeypatch, kind):
     import subprocess

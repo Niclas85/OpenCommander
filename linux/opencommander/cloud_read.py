@@ -95,7 +95,7 @@ def export_versions(version, tree):
 
 
 def download(version, target, cancel, report=lambda *_: None, *, prefix=None, timeout=900, idle_timeout=30,
-             still_selected=lambda: True, error=DOWNLOAD_FAILED, export_limit=PREVIEW_LIMIT):
+             still_selected=lambda: True, error=DOWNLOAD_FAILED, export_limit=PREVIEW_LIMIT, decode=None):
     scope, stamp, relative = version['scope'], version['stamp'], version['relative']
     deadline = time.monotonic() + timeout
 
@@ -115,7 +115,11 @@ def download(version, target, cancel, report=lambda *_: None, *, prefix=None, ti
     check_version()
     if dropbox_exports.is_export(scope, stamp):
         dropbox_exports.download(version, target, limit=export_limit, check=check, report=report, confirm=check_version)
-        return target
+        if decode is None:
+            return target
+        result = decode(target)
+        check_version()
+        return result
     size = stamp[3] if prefix is None else min(stamp[3], prefix)
     full = size == stamp[3]
     flags = ['--drive-skip-gdocs=true'] if scope['kind'] == 'drive' else []
@@ -159,15 +163,18 @@ def download(version, target, cancel, report=lambda *_: None, *, prefix=None, ti
                                               check=check, error=error)
             if proof[algorithm] != expected:
                 raise SafetyError(cloud_trash.CHANGED)
+    # A preview is only current once both the download and decoding are done.
+    result = target if decode is None else decode(target)
     check_version()
     report(size, size)
-    return target
+    return result
 
 
 def preview(main, profile, entry, target, cancel, report=lambda *_: None, *, limit=PREVIEW_LIMIT,
-            prefix=None, timeout=900, idle_timeout=30):
+            prefix=None, timeout=900, idle_timeout=30, decode=None):
     version = listed_version(main, profile, entry)
     if prefix is None and version['stamp'][3] > limit:
         raise SafetyError(f'Online-Vorschau zu gross / Online preview too large ({limit // 1024**2} MiB)')
     return download(version, Path(target), cancel, report, prefix=prefix, timeout=timeout, idle_timeout=idle_timeout,
-                    still_selected=lambda: cloud_trash.location(main, entry.path) == profile, export_limit=limit)
+                    still_selected=lambda: cloud_trash.location(main, entry.path) == profile, export_limit=limit,
+                    decode=decode)
