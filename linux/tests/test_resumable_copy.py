@@ -1378,6 +1378,52 @@ def test_move_pause_during_source_cleanup_resumes_remaining_files(fixture, monke
     assert (folder / 'a').read_bytes() == b'a' and (folder / 'b').read_bytes() == b'b'
 
 
+@pytest.mark.parametrize('second_stamp', ['same', 'missing', 'replaced'])
+def test_pcloud_move_cleanup_revalidates_after_mount_reports_missing(fixture, monkeypatch, second_stamp):
+    from opencommander import cloud_trash
+    from opencommander import resumable_copy as copies
+
+    engine, source, _ = fixture
+    container = source / '.OpenCommanderMove-test'
+    container.mkdir()
+    initial = ['original-folder-id', True]
+    later = {'same': initial, 'missing': None, 'replaced': ['new-folder-id', True]}[second_stamp]
+    stamps = iter([initial, later])
+    monkeypatch.setattr(cloud_trash, 'configuration_digest', lambda *_: 'config-proof')
+    monkeypatch.setattr(engine.cancel, 'wait', lambda _delay: False)
+    reads = []
+    def fresh_stamp(scope, relative, name, cancel, *, allow_missing):
+        assert relative == 'nested' and name == container.name and allow_missing
+        reads.append(cancel)
+        return next(stamps)
+
+    monkeypatch.setattr(cloud_trash, 'fresh_stamp', fresh_stamp)
+    remove = Path.rmdir
+    calls = []
+    def initially_missing(path):
+        if path != container:
+            return remove(path)
+        calls.append(path)
+        if len(calls) == 1:
+            if second_stamp == 'missing':
+                remove(path)
+            raise FileNotFoundError(path)
+        return remove(path)
+
+    monkeypatch.setattr(Path, 'rmdir', initially_missing)
+    version = dict(scope={'config': str(source / 'qa.conf'), 'kind': 'pcloud'},
+                   relative='nested/source.bin', stamp=['config-proof'], identity_remote='test:', external=False)
+    if second_stamp == 'replaced':
+        with pytest.raises(SafetyError, match='Cloud selection changed'):
+            copies.remove_move_container(engine, container, [], version)
+        assert len(calls) == 1 and container.is_dir()
+    else:
+        copies.remove_move_container(engine, container, [], version)
+        assert len(calls) == (1 if second_stamp == 'missing' else 2)
+        assert not container.exists()
+    assert reads == [engine.cancel, engine.cancel]
+
+
 def test_independent_engines_serialize_shared_history(fixture):
     import concurrent.futures
     engine, source, target = fixture

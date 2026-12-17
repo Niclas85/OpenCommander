@@ -566,6 +566,51 @@ def remove_move_backup(engine, job, index, path, origin):
         path.unlink()
 
 
+def remove_move_container(engine, container, guards, version):
+    if not exists(container):
+        return
+    try:
+        container.rmdir()
+    except FileNotFoundError:
+        if not version or version['external'] or version['scope']['kind'] != 'pcloud':
+            raise
+        from . import cloud_trash
+
+        scope = version['scope']
+        parent = version['relative'].rpartition('/')[0]
+
+        def current_stamp():
+            verify_mounts(guards)
+            digest = cloud_trash.configuration_digest(Path(scope['config']), version['identity_remote'], 'pcloud')
+            if digest != version['stamp'][0]:
+                raise SafetyError(cloud_trash.CHANGED)
+            return cloud_trash.fresh_stamp(scope, parent, container.name, engine.cancel, allow_missing=True)
+
+        initial = current_stamp()
+        if initial is None:
+            return
+        if not initial[1]:
+            raise SafetyError(cloud_trash.CHANGED)
+        # pCloud's mounted directory can report ENOENT immediately after the
+        # backup file is removed. Recheck the same provider folder before
+        # retrying only the non-recursive removal of the empty container.
+        for delay in (.25, 1, 2, 3):
+            engine.cancel.wait(delay)
+            engine.check_cancel()
+            current = current_stamp()
+            if current is None:
+                return
+            if current[:2] != initial[:2]:
+                raise SafetyError(cloud_trash.CHANGED)
+            try:
+                container.rmdir()
+                return
+            except FileNotFoundError:
+                continue
+        if current_stamp() is not None:
+            raise
+
+
 def finish_move(engine, job, index, root, operation, guards, scope=None):
     source, target = Path(root['source']), Path(root['target'])
     record = next(row for row in operation['records'] if row['destination'] == str(target))
@@ -610,8 +655,7 @@ def finish_move(engine, job, index, root, operation, guards, scope=None):
         cloud_readback.confirm_metadata(engine, scope, target, proof['stamps'])
     if exists(backup):
         remove_move_backup(engine, job, index, backup, backup)
-    if exists(backup.parent):
-        backup.parent.rmdir()
+    remove_move_container(engine, backup.parent, guards, job.get('cloud_sources', {}).get(str(source)))
     with engine.history_lock:
         record.pop('source_backup', None)
         engine.save()
