@@ -6,6 +6,10 @@ Die vorhandenen Windows-Korrekturen und Prüfunterlagen blieben erhalten. Der Ar
 
 ## Bildvergleich
 
+### Windows v156 · Kontobestätigung und erneuter Aufruf
+
+Der Windows-Dialog blieb nach dem Ablehnen geschlossen. Die Dateiansicht bot einen bewussten erneuten Aufruf an. [Englisch bei 100 %](../evidence/windows-goal-local/v156-account-confirmation-en-1.png) · [Deutsch bei 150 %](../evidence/windows-goal-local/v156-account-confirmation-de-1.5.png) · [Paketnachtest und SHA-256](../evidence/windows-goal-local/windows-v156-cloud-confirmation-979bd92d.json)
+
 ### Windows v154 · Dateikontextmenü per Tastatur
 
 Das Menü folgt der Dateiauswahl und zeigt Windows-Tastenkürzel. Die Mehrfachauswahl blieb erhalten. [Englisch hell bei 100 %](../evidence/windows-goal-local/v154-keyboard-context-en-1.png) · [Deutsch dunkel bei 150 %](../evidence/windows-goal-local/v154-keyboard-context-de-1.5.png) · [Prüfbeleg für das Tastaturmenü](../evidence/windows-goal-local/windows-v154-native-keyboard-context-menu-f56440c7.json)
