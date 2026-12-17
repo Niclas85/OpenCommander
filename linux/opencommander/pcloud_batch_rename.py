@@ -1,5 +1,6 @@
 """Rename pCloud folders by ID using the API's no-replacement folder behavior."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from email.utils import parsedate_to_datetime
 import hashlib
 import http.client
 import json
@@ -10,7 +11,7 @@ from urllib.parse import urlencode
 
 from . import cloud_rename, cloud_targets, cloud_trash, commander_tools
 from .cloud_rename import Rejected
-from .operations import SafetyError
+from .operations import Cancelled, SafetyError
 
 
 HOSTS = {'api.pcloud.com', 'eapi.pcloud.com'}
@@ -221,6 +222,64 @@ class Session:
     def verify_content(self, current, before, tree, *, previous=None):
         if current['id'] != before['id'] or self.tree(current, previous=previous) != tree:
             raise SafetyError(cloud_trash.CHANGED)
+
+
+def thumbnail_revisions(main, profile, directory, entries, cancel):
+    """Read pCloud's content hashes with one scoped folder listing."""
+    from .external_cloud import root_for
+    from .media import media_kind
+
+    images = [entry for entry in entries if not entry.directory and entry.cloud_stamp
+              and media_kind(entry.name) == 'image']
+    if not images:
+        return entries
+
+    def check():
+        if cancel.is_set():
+            raise Cancelled('Cancelled')
+
+    scope = cloud_trash.remote_scope(main, profile)
+    relative = directory.relative_to(root_for(main, profile)).as_posix()
+    scope['folder'] = relative if relative != '.' else ''
+    versions = {}
+    duplicates = set()
+    try:
+        session = Session(scope, check)
+        _, rows = session.listing(session.parent)
+        for row in rows:
+            check()
+            if not isinstance(row, dict) or row.get('isfolder') is not False or row.get('parentfolderid') != session.parent:
+                continue
+            identifier = row.get('id')
+            name = row.get('name')
+            size = row.get('size')
+            content_hash = row.get('hash')
+            if (not isinstance(identifier, str) or not isinstance(name, str) or type(size) is not int
+                    or type(content_hash) is not int or not 0 <= content_hash < 2**64):
+                continue
+            try:
+                modified = parsedate_to_datetime(row['modified']).timestamp()
+            except (KeyError, ValueError, TypeError, OverflowError):
+                continue
+            if identifier in versions:
+                duplicates.add(identifier)
+            versions[identifier] = (name, size, modified, str(content_hash))
+    except Cancelled:
+        raise
+    except SafetyError:
+        versions.clear()
+
+    revisions = {}
+    for entry in images:
+        identifier = entry.cloud_stamp[1]
+        details = versions.get(identifier)
+        if identifier not in duplicates and details and details[:3] == (entry.name, entry.size, entry.modified):
+            revisions[id(entry)] = details[3]
+        else:
+            # A missing revision is safe for this listing only.
+            revisions[id(entry)] = ''
+    return [replace(entry, thumbnail_revision=revisions[id(entry)]) if id(entry) in revisions else entry
+            for entry in entries]
 
 
 def acknowledge(session, current, proof):

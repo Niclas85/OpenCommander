@@ -1175,15 +1175,19 @@ class Pane(QFrame):
         def work():
             if cancel.is_set():
                 return []
-            if prefetched is not None:
+            if prefetched is not None and (not profile or profile['kind'] != 'pcloud'):
                 return prefetched
             if view is not None:
                 return archive_listing(view.path, prefix, hidden=hidden, cancel=cancel, expected=view.stamp)
             if profile:
                 from .online_ui import list_cloud
                 from .cloud_listing import CloudRows
-                rows = list_cloud(self.main, profile, directory, cancel)
-                return CloudRows([entry for entry in rows if hidden or not entry.name.startswith('.')],
+                rows = prefetched if prefetched is not None else list_cloud(self.main, profile, directory, cancel)
+                entries = [entry for entry in rows if hidden or not entry.name.startswith('.')]
+                if profile['kind'] == 'pcloud':
+                    from .pcloud_batch_rename import thumbnail_revisions
+                    entries = thumbnail_revisions(self.main, profile, directory, entries, cancel)
+                return CloudRows(entries,
                                  getattr(rows, 'warning', ''))
             if archive:
                 return archive_listing(archive, prefix, hidden=hidden, cancel=cancel)

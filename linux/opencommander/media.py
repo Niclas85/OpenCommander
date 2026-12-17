@@ -213,8 +213,10 @@ class ThumbnailCache:
 
     @staticmethod
     def key(entry, pane):
-        if entry.cloud_stamp is not None:
-            version = ('cloud', json.dumps(entry.cloud_stamp, sort_keys=True))
+        if entry.thumbnail_revision == '':
+            version = ('listing', pane.number, pane.generation)
+        elif entry.cloud_stamp is not None:
+            version = ('cloud', json.dumps(entry.cloud_stamp, sort_keys=True), entry.thumbnail_revision)
         elif entry.file_stamp is not None:
             version = ('file', entry.file_stamp)
         else:

@@ -45,6 +45,7 @@ class Entry:
     archive_view: object | None = field(default=None, compare=False, repr=False)
     folder_stamp: tuple | None = field(default=None, compare=False, repr=False)
     mounted_folder_stamp: tuple | None = field(default=None, compare=False, repr=False)
+    thumbnail_revision: str | None = field(default=None, compare=False, repr=False)
 
 
 class FolderListingChanged(SafetyError):

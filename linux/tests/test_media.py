@@ -203,3 +203,50 @@ print(json.dumps({'done': True, 'bytes': 12}))
         with pytest.raises(TimeoutError, match='timed out'):
             download_online(entry, target, threading.Event(), progress, idle_timeout=.5)
         assert observed == [(6, 12)] and target.read_bytes() == b'first '
+
+
+def test_pcloud_thumbnail_revision_changes_with_unchanged_listing_metadata(tmp_path, monkeypatch):
+    from threading import Event
+    from types import SimpleNamespace
+
+    from opencommander import cloud_trash, external_cloud, pcloud_batch_rename
+    from opencommander.filesystem import Entry
+    from opencommander.media import ThumbnailCache
+
+    modified = 'Tue, 01 Apr 2025 09:30:04 +0000'
+    entries = [
+        Entry(name, tmp_path / name, False, 4662, 1743499804,
+              cloud_stamp=('account', identifier, False, 4662, '2025-04-01T09:30:04Z', {}, ''))
+        for identifier, name in [('f17', 'one.jpg'), ('f18', 'two.jpg')]
+    ]
+    profile = {'kind': 'pcloud'}
+    scope = {'kind': 'pcloud', 'config': 'private.conf', 'remote': 'photos:test-folder'}
+    rows = [
+        dict(id=entry.cloud_stamp[1], name=entry.name, isfolder=False, parentfolderid=20,
+             size=entry.size, modified=modified, hash=index + 40)
+        for index, entry in enumerate(entries)
+    ]
+    monkeypatch.setattr(external_cloud, 'root_for', lambda *_: tmp_path)
+    monkeypatch.setattr(cloud_trash, 'remote_scope', lambda *_: scope.copy())
+    def session(scoped, check):
+        assert scoped == dict(scope, folder='')
+        check()
+        return SimpleNamespace(parent=20, listing=lambda folder: (None, rows))
+
+    monkeypatch.setattr(pcloud_batch_rename, 'Session', session)
+    cancel = Event()
+    pane = SimpleNamespace(number=1, generation=1)
+    initial = pcloud_batch_rename.thumbnail_revisions(None, profile, tmp_path, entries, cancel)
+    keys = [ThumbnailCache.key(entry, pane) for entry in initial]
+    rows[0]['hash'] += 3
+    pane.generation += 1
+    updated = pcloud_batch_rename.thumbnail_revisions(None, profile, tmp_path, entries, cancel)
+    assert [entry.cloud_stamp for entry in updated] == [entry.cloud_stamp for entry in entries]
+    assert ThumbnailCache.key(updated[0], pane) != keys[0]
+    assert ThumbnailCache.key(updated[1], pane) == keys[1]
+    rows[0]['size'] += 1
+    unverified, _ = pcloud_batch_rename.thumbnail_revisions(None, profile, tmp_path, entries, cancel)
+    fallback_key = ThumbnailCache.key(unverified, pane)
+    pane.generation += 1
+    assert fallback_key[3][0] == 'listing'
+    assert ThumbnailCache.key(unverified, pane) != fallback_key
