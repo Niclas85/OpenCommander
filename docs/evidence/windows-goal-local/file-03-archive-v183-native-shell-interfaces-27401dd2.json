@@ -1,0 +1,303 @@
+{
+  "package": {
+    "product_commit": "27401dd28625eae1d8919466e2a7a69a52d4bd8b",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "aeca04c36002f08aa408f20d6b640f5d8c52819ad8ec262112437b3ba65e620c",
+    "zip_bytes": 127207461,
+    "bundle_exe_sha256": "db7cd499e1c18e4c602b2c90c94d36be07ad2d46cea707110f0a05e808a54430",
+    "manifest_sha256": "59beaf47cf3525c1067ff6969ca02010cde24ed502ad63c55f51f96677bb54d7",
+    "checked_publisher_google": true
+  },
+  "graphical_explorer_attempt": {
+    "case": "FILE-03",
+    "product_commit": "27401dd28625eae1d8919466e2a7a69a52d4bd8b",
+    "package_sha256": "aeca04c36002f08aa408f20d6b640f5d8c52819ad8ec262112437b3ba65e620c",
+    "exe_sha256": "db7cd499e1c18e4c602b2c90c94d36be07ad2d46cea707110f0a05e808a54430",
+    "explorer_window_class": "CabinetWClass",
+    "gestures": [],
+    "undo": [],
+    "verified_inbound_targets": [],
+    "test_windows_closed": true,
+    "locked_desktop_points": [
+      {
+        "x": 300,
+        "y": 614,
+        "owning_win32_class": "LockScreenBackstopFrame"
+      },
+      {
+        "x": 400,
+        "y": 614,
+        "owning_win32_class": "LockScreenBackstopFrame"
+      },
+      {
+        "x": 2000,
+        "y": 450,
+        "owning_win32_class": "LockScreenBackstopFrame"
+      },
+      {
+        "x": 2000,
+        "y": 800,
+        "owning_win32_class": "LockScreenBackstopFrame"
+      }
+    ],
+    "raw_proof": {
+      "path": "build/qa-v183-folder-tree-layout/explorer-roundtrip/visible-93af831a/roundtrip-proof.json",
+      "sha256": "3d542913b10b319756b5f4678ef42614017c857b0165c70f94c5ef624bb80fc2"
+    },
+    "roundtrip_reached_interactive_drag": false
+  },
+  "shell_zip_comparison": {
+    "package": {
+      "product_commit": "27401dd28625eae1d8919466e2a7a69a52d4bd8b",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "aeca04c36002f08aa408f20d6b640f5d8c52819ad8ec262112437b3ba65e620c",
+      "zip_bytes": 127207461,
+      "bundle_exe_sha256": "db7cd499e1c18e4c602b2c90c94d36be07ad2d46cea707110f0a05e808a54430",
+      "manifest_sha256": "59beaf47cf3525c1067ff6969ca02010cde24ed502ad63c55f51f96677bb54d7",
+      "checked_publisher_google": true
+    },
+    "archive_sha256": "306a7d6026ca333e4fc6bfdb8c36645ae27189fc5af1aea4330adca39c8b49f1",
+    "cases": {
+      "single": {
+        "files": {
+          "Independent control.txt": "a8060295eeceb619c33c4ab55a52af127c45b4a4711170c2a04cd7b4d50da04b",
+          "日本語.txt": "a4aeb10ff7329184f3026f85590443254fbb267683dd6c12d0940773934fb3e8"
+        },
+        "empty_directories": [],
+        "virtual_files": {
+          "日本語.txt": "a4aeb10ff7329184f3026f85590443254fbb267683dd6c12d0940773934fb3e8"
+        },
+        "virtual_folders": [],
+        "shell_names": {
+          "日本語.txt": "日本語.txt"
+        },
+        "native_shell_copy_completed": true,
+        "reference_sha256": "a8060295eeceb619c33c4ab55a52af127c45b4a4711170c2a04cd7b4d50da04b"
+      },
+      "folder": {
+        "files": {
+          "Independent control.txt": "a8060295eeceb619c33c4ab55a52af127c45b4a4711170c2a04cd7b4d50da04b",
+          "Dossier Unicode/Grüß 📁.txt": "522c8cd5ecd1a91ed3ec4615fadf7db0f54a3ecca8ad0d7a7a1e5dcdadf9b299"
+        },
+        "empty_directories": [
+          "Dossier Unicode/Empty"
+        ],
+        "virtual_files": {
+          "Dossier Unicode/  Grüß 📁.txt": "522c8cd5ecd1a91ed3ec4615fadf7db0f54a3ecca8ad0d7a7a1e5dcdadf9b299"
+        },
+        "virtual_folders": [
+          "Dossier Unicode",
+          "Dossier Unicode/Empty"
+        ],
+        "shell_names": {
+          "Dossier Unicode/  Grüß 📁.txt": "Dossier Unicode/Grüß 📁.txt"
+        },
+        "native_shell_copy_completed": true,
+        "reference_sha256": "a8060295eeceb619c33c4ab55a52af127c45b4a4711170c2a04cd7b4d50da04b"
+      },
+      "multiple": {
+        "files": {
+          "Alpha.txt": "180a0ee2c748a65c8eac464d92fda25ca4398b1e9a04f0e2aef9a8959b6d5da6",
+          "Beta.txt": "cc3bf6e9e42665d8e9bc06edee848c95bc6fb3be636a8009ddcae8805386ddcf",
+          "Independent control.txt": "a8060295eeceb619c33c4ab55a52af127c45b4a4711170c2a04cd7b4d50da04b"
+        },
+        "empty_directories": [],
+        "virtual_files": {
+          "Alpha.txt": "180a0ee2c748a65c8eac464d92fda25ca4398b1e9a04f0e2aef9a8959b6d5da6",
+          "Beta.txt": "cc3bf6e9e42665d8e9bc06edee848c95bc6fb3be636a8009ddcae8805386ddcf"
+        },
+        "virtual_folders": [],
+        "shell_names": {
+          "Beta.txt": "Beta.txt",
+          "Alpha.txt": "Alpha.txt"
+        },
+        "native_shell_copy_completed": true,
+        "reference_sha256": "a8060295eeceb619c33c4ab55a52af127c45b4a4711170c2a04cd7b4d50da04b"
+      },
+      "mixed": {
+        "files": {
+          "Independent control.txt": "a8060295eeceb619c33c4ab55a52af127c45b4a4711170c2a04cd7b4d50da04b",
+          "日本語.txt": "a4aeb10ff7329184f3026f85590443254fbb267683dd6c12d0940773934fb3e8",
+          "Dossier Unicode/Grüß 📁.txt": "522c8cd5ecd1a91ed3ec4615fadf7db0f54a3ecca8ad0d7a7a1e5dcdadf9b299"
+        },
+        "empty_directories": [
+          "Dossier Unicode/Empty"
+        ],
+        "virtual_files": {
+          "日本語.txt": "a4aeb10ff7329184f3026f85590443254fbb267683dd6c12d0940773934fb3e8",
+          "Dossier Unicode/  Grüß 📁.txt": "522c8cd5ecd1a91ed3ec4615fadf7db0f54a3ecca8ad0d7a7a1e5dcdadf9b299"
+        },
+        "virtual_folders": [
+          "Dossier Unicode",
+          "Dossier Unicode/Empty"
+        ],
+        "shell_names": {
+          "Dossier Unicode/  Grüß 📁.txt": "Dossier Unicode/Grüß 📁.txt",
+          "日本語.txt": "日本語.txt"
+        },
+        "native_shell_copy_completed": true,
+        "reference_sha256": "a8060295eeceb619c33c4ab55a52af127c45b4a4711170c2a04cd7b4d50da04b"
+      }
+    },
+    "scope": "ZIP selection and extraction use bytecode from the verified v183 executable. A COM IDataObject consumer checks the virtual names and streams. Windows Shell IFileOperation independently copies the staged selection. No graphical Explorer gesture is claimed.",
+    "frozen_modules": [
+      "opencommander.archives",
+      "opencommander.filesystem",
+      "opencommander.operations",
+      "opencommander.platform_support",
+      "opencommander.windows_archive_drag"
+    ],
+    "raw_proof": {
+      "path": "build/qa-v183-folder-tree-layout/native-shell-qa-8015a46719/native-shell-zip-proof.json",
+      "sha256": "73a4d94ebc475f9c995bf528aa7ebcb66dcc1a0b9f5f9a149d9173a2309ac916"
+    }
+  },
+  "shell_inbound": {
+    "package": {
+      "product_commit": "27401dd28625eae1d8919466e2a7a69a52d4bd8b",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "aeca04c36002f08aa408f20d6b640f5d8c52819ad8ec262112437b3ba65e620c",
+      "zip_bytes": 127207461,
+      "bundle_exe_sha256": "db7cd499e1c18e4c602b2c90c94d36be07ad2d46cea707110f0a05e808a54430",
+      "manifest_sha256": "59beaf47cf3525c1067ff6969ca02010cde24ed502ad63c55f51f96677bb54d7",
+      "checked_publisher_google": true
+    },
+    "cases": {
+      "single": {
+        "source_names": [
+          "QA α single.txt"
+        ],
+        "move": false,
+        "sha256": {
+          "Independent control.txt": "7959302fc9f531bf1d6b49e983afddc7935a59b97ecddc3a540ed039866d0c13",
+          "QA α single.txt": "aaf9c509e935a9baaa577fd8b496936110523a77a52026ff15120d4b21deba5e"
+        },
+        "folder_empty_child_preserved": false,
+        "undo": true
+      },
+      "folder": {
+        "source_names": [
+          "QA Folder"
+        ],
+        "move": false,
+        "sha256": {
+          "Independent control.txt": "7959302fc9f531bf1d6b49e983afddc7935a59b97ecddc3a540ed039866d0c13",
+          "QA Folder/Nested β.txt": "2bebfc645445f07814e9caf9246701e910b2c6dfb93aae92375be282e04b80bb"
+        },
+        "folder_empty_child_preserved": true,
+        "undo": true
+      },
+      "multiple": {
+        "source_names": [
+          "QA Multi A.txt",
+          "QA Multi B.txt"
+        ],
+        "move": false,
+        "sha256": {
+          "Independent control.txt": "7959302fc9f531bf1d6b49e983afddc7935a59b97ecddc3a540ed039866d0c13",
+          "QA Multi B.txt": "211acecdc5dd084b3a8cb4af3be9ecc36093108cf8f4faeb5551475bc2172e6c",
+          "QA Multi A.txt": "559f1a616690e6eeaac9ee92b4b4c39a908eb36fd85e11ee68f39e7f03ec20ea"
+        },
+        "folder_empty_child_preserved": false,
+        "undo": true
+      },
+      "move": {
+        "source_names": [
+          "QA Move.txt"
+        ],
+        "move": true,
+        "sha256": {
+          "Independent control.txt": "7959302fc9f531bf1d6b49e983afddc7935a59b97ecddc3a540ed039866d0c13",
+          "QA Move.txt": "c6a5c0238ae553be7a36810166046f8e68312b056687b91646e40056a9ed00d9"
+        },
+        "folder_empty_child_preserved": false,
+        "undo": true
+      }
+    },
+    "control_sha256": {
+      "Independent control.txt": "7959302fc9f531bf1d6b49e983afddc7935a59b97ecddc3a540ed039866d0c13"
+    },
+    "window_closed": true,
+    "scope": "Real Windows Shell folder IDataObject produced CF_HDROP; its verified filenames were delivered to the frozen Qt FileTable drop handler in a private desktop. No foreground Explorer gesture was injected.",
+    "frozen_modules": [
+      "opencommander.archives",
+      "opencommander.cloud_binding",
+      "opencommander.cloud_config",
+      "opencommander.cloud_listing",
+      "opencommander.cloud_trash",
+      "opencommander.controls",
+      "opencommander.desktop",
+      "opencommander.drag_visuals",
+      "opencommander.external_cloud",
+      "opencommander.file_drag",
+      "opencommander.filesystem",
+      "opencommander.formatting",
+      "opencommander.i18n",
+      "opencommander.icloud_transfer",
+      "opencommander.location_preferences",
+      "opencommander.media",
+      "opencommander.onedrive_recycle",
+      "opencommander.onedrive_upload",
+      "opencommander.online_ui",
+      "opencommander.operations",
+      "opencommander.places_ui",
+      "opencommander.platform_support",
+      "opencommander.provider_mounts",
+      "opencommander.rclone_runtime",
+      "opencommander.resumable_copy",
+      "opencommander.server_connections",
+      "opencommander.server_ui",
+      "opencommander.transfer_store",
+      "opencommander.transfers_ui",
+      "opencommander.ui",
+      "opencommander.windows_devices",
+      "opencommander.windows_mounts",
+      "opencommander.windows_native"
+    ],
+    "raw_proof": {
+      "path": "build/qa-v183-folder-tree-layout/native-shell-qa-b6092fee2e/native-shell-inbound-proof.json",
+      "sha256": "0174ca5f8e662d2c01aed4198d880599fcfaa72e847096402a9286c57a9ee082"
+    }
+  },
+  "unmodified_archive_exe": {
+    "case": "REG-DROP-02",
+    "product_commit": "27401dd28625eae1d8919466e2a7a69a52d4bd8b",
+    "package": {
+      "product_commit": "27401dd28625eae1d8919466e2a7a69a52d4bd8b",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "aeca04c36002f08aa408f20d6b640f5d8c52819ad8ec262112437b3ba65e620c",
+      "zip_bytes": 127207461,
+      "bundle_exe_sha256": "db7cd499e1c18e4c602b2c90c94d36be07ad2d46cea707110f0a05e808a54430",
+      "manifest_sha256": "59beaf47cf3525c1067ff6969ca02010cde24ed502ad63c55f51f96677bb54d7",
+      "checked_publisher_google": true
+    },
+    "windows_input": "Owner-checked Win32 mouse messages in a private desktop, moved outside the application frame",
+    "status": [
+      "A nested ZIP name is too long for the Windows handoff. Extract in OpenCommander to keep the full name."
+    ],
+    "shell_destination_untouched_before_extraction": true,
+    "archive_sha256": "23545aaadcd3f20320d3f90eaab4b22d962087c21ad0ac88d2fc8016d7619fb1",
+    "extracted_sha256": "4aee3386685c2579259a8ffed87adc6ff96f1b73eb162e78de3debb1d61a94e9",
+    "empty_directory_preserved": true,
+    "closed": true,
+    "screenshot": {
+      "name": "v183-archive-handoff-warning.png",
+      "sha256": "1d76124bbaa71171baa3169c207f1d3ba3f83db9c1de46d41a6e500d28a58816",
+      "width": 1160,
+      "height": 38,
+      "repository_local_path": "build/qa-v183-folder-tree-layout/native-shell-qa-46a745069f/v183-archive-handoff-warning.png"
+    },
+    "raw_proof": {
+      "path": "build/qa-v183-folder-tree-layout/native-shell-qa-46a745069f/archive-exe-proof.json",
+      "sha256": "db75af714ddc7d68ade9f5134411b90df485a4accbbe1139a6fccccd698fe038"
+    }
+  },
+  "direct_ole_target_attempt": {
+    "result": "stopped_without_copy",
+    "scope": "Independent filesystem IDropTarget did not return in the private desktop. The synthetic test process was stopped. No destination copy was created."
+  }
+}
