@@ -7659,6 +7659,8 @@ def test_icloud_batch_rename_with_versioned_items_and_history(window, app, monke
                                       'rename_edit_before_undo', 'rename_batch', 'rename_delayed_listing',
                                       'rename_title_in_export', 'rename_lost_reply_with_title',
                                       'rename_delayed_html_heading', 'rename_delayed_markdown_heading',
+                                      'rename_case_delayed_heading_stable_revision',
+                                      'rename_case_edited_body_stable_revision',
                                       'rename_delayed_heading_and_body_edit'])
 def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scenario):
     from io import BytesIO
@@ -7691,8 +7693,11 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
     requests = []
     native_moves = []
     stale_listing = scenario == 'rename_delayed_listing'
-    delayed_heading = scenario in ('rename_delayed_html_heading', 'rename_delayed_markdown_heading',
-                                   'rename_delayed_heading_and_body_edit')
+    stable_revision = scenario in ('rename_case_delayed_heading_stable_revision',
+                                   'rename_case_edited_body_stable_revision')
+    case_only = scenario == 'rename_case' or stable_revision
+    delayed_heading = stable_revision or scenario in ('rename_delayed_html_heading', 'rename_delayed_markdown_heading',
+                                                      'rename_delayed_heading_and_body_edit')
     paper_heading = 'Notiz'
 
     def display_name():
@@ -7805,7 +7810,7 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
         monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path) == root or remote_location(path))
         pane.navigate(root, reconnect=False)
         wait(app, lambda: any(item.name == selection['Name'] for item in pane.model.entries))
-        title = 'notiz' if scenario == 'rename_case' else 'Neu [C]'
+        title = 'notiz' if case_only else 'Neu [C]'
         if scenario == 'rename_batch':
             pane.table.selectRow(0)
             window.show_tools('rename')
@@ -7826,7 +7831,7 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
             assert metadata['name'] == 'Notiz.paper'
             return
         assert metadata['name'] == title + '.paper' and metadata['id'] == 'id:paper' and not root.exists()
-        if scenario == 'rename_case':
+        if case_only:
             assert len(native_moves) == 2 and native_moves[0].startswith('.OpenCommander-Rename-')
         else:
             assert native_moves == [title + '.paper']
@@ -7849,21 +7854,24 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
             metadata['rev'] = 'editor-after'
         if delayed_heading:
             paper_heading = title
-            metadata.update(rev='published-heading', client_modified='2026-12-12T12:00:09Z')
-            if scenario == 'rename_delayed_heading_and_body_edit':
+            if not stable_revision:
+                metadata.update(rev='published-heading', client_modified='2026-12-12T12:00:09Z')
+            if scenario in ('rename_delayed_heading_and_body_edit', 'rename_case_edited_body_stable_revision'):
                 contents = b'<p>Edited after rename</p>'
             window.engine = FileEngine(window.state_dir)
             window.reload_history()
         window.actions['undo'].trigger()
         wait(app, lambda: changes.count() == 2 and not pane.loading_bar.isVisible())
         if scenario in ('rename_changed_content', 'rename_edit_before_undo', 'rename_lost_reply_with_title',
-                        'rename_delayed_heading_and_body_edit'):
-            assert changes.at(1)[0] is not None and window.engine.history and len(native_moves) == 1
+                        'rename_delayed_heading_and_body_edit', 'rename_case_edited_body_stable_revision'):
+            assert changes.at(1)[0] is not None and window.engine.history and len(native_moves) == (2 if case_only else 1)
             assert metadata['name'] == title + '.paper'
             if scenario != 'rename_lost_reply_with_title':
                 assert contents.startswith(b'<p>Edited')
         else:
             assert changes.at(1)[0] is None and not window.engine.history
+            if case_only:
+                assert len(native_moves) == 4 and native_moves[2] == native_moves[0]
             assert metadata['name'] == 'Notiz.paper' and contents == b'<p>Dropbox Paper fixture</p>'
             assert any(item.name == selection['Name'] for item in pane.model.entries)
             assert len(requests) >= 2

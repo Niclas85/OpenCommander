@@ -280,14 +280,17 @@ def refresh_paper_confirmation(engine, session, proof):
     if session.binding != proof['account'] or session.parent != proof['parent']:
         raise SafetyError(cloud_trash.CHANGED)
     current = session.item(proof['original']['id'])
-    if current == confirmed:
+    if current == confirmed and tree['digest'] == expected:
         return
     session.require_location(current, destination)
     if current != dict(confirmed, modified=current.get('modified'), rev=current.get('rev')):
         raise SafetyError(cloud_trash.CHANGED)
-    # Dropbox can publish the new title and revision after its move reply.
-    # Match every export byte against the heading-only change computed before the move.
-    if dropbox_exports.content_digest(session, current, tree['format']) != expected:
+    # Dropbox can publish the new heading later without updating the revision.
+    # Only accept the recorded export or the exact projected heading change.
+    digest = dropbox_exports.content_digest(session, current, tree['format'])
+    if current == confirmed and digest == tree['digest']:
+        return
+    if digest != expected:
         raise SafetyError(cloud_trash.CHANGED)
     proof['confirmed'] = current
     proof['tree'] = dict(tree, digest=expected)
