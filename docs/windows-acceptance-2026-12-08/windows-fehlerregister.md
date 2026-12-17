@@ -617,3 +617,7 @@ Vor der Korrektur begann der Bildlauf beim Verschieben der Ansicht unter dem geh
 ### WIN-20261217-30 · Dropbox-Papierkorb überschritt die bestätigte Dateirevision
 
 Im entpackten Windows-Paket v177 wurde im lokalen Dropbox-Testdienst die nach Öffnen des Dialogs geänderte Datei verschoben. ID, Grösse und Änderungszeit blieben gleich. V178 liest die Dropbox-Revision vor der Bestätigung und bindet die Papierkorbaktion daran. Die alte Revision wurde mit HTTP 409 abgewiesen. Die geänderten Bytes blieben erhalten und die Historie blieb leer. Nach einer neuen Bestätigung akzeptierte der Testdienst die aktuelle Revision mit HTTP 200. Die Wiederherstellung im Testdienst lieferte dieselbe SHA-256. Lokale Kontrolldateien blieben unverändert. [Reproduktion und Paketnachtest](../evidence/windows-goal-local/trash-01-03-v178-dropbox-confirmed-revision-ed42da5c.json)
+
+### v178 · Prüfkorrektur beim Ziehen in einen Ordner
+
+Im ersten Qt-Offscreen-Test prüften Kopieren und Verschieben die bereits ausgeblendete Ziehvorschau, bevor Qt das Objekt aus der Warteschlange gelöscht hatte. Der Test prüft jetzt das sofortige Ausblenden und separat das Löschen des Objekts im nächsten Ereignisschritt. 13 Offscreen-Nachtests bestanden. Die 11 zusätzlichen nativen Tests mit Modulen aus der entpackten v178-EXE bestanden bereits vor der Testkorrektur. Produktpaket ed42da5c, Testkorrektur 6884cf04. [JUnit-Nachweise und Prüfsummen](../evidence/windows-goal-local/file-03-v178-drag-preview-test-lifecycle-ed42da5c.json)

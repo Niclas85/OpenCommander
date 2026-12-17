@@ -1,0 +1,45 @@
+{
+  "case": "FILE-03",
+  "package": {
+    "product_commit": "ed42da5c430a4adebb55c29a6d71e6e717d5d7ac",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "2599ef8c68ce2e224b820668b85f9f4132e579367560d3d82b457d5b0c862711",
+    "zip_bytes": 127200575,
+    "bundle_exe_sha256": "fb96d7a12f6f9ade9d9a9110d9c55d943b1b18e6beaa02759c517a83b4a92635",
+    "manifest_sha256": "f57877de6e2c23fead47c4b66403f02cab9c2c8b62d12e4dd657b0004e49e21c",
+    "checked_publisher_google": true
+  },
+  "test_correction_commit": "6884cf0413dcc81cbe13846a765fbc66c6791c71",
+  "offscreen_reproduction": {
+    "tests": 8,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0,
+    "sha256": "276288dcdf0930d979fccb6136564d44ae67396058f672f7ee39413a5651b223",
+    "path": "build/qa-v178-dropbox-trash-confirm-version/full-regression-20261217-130805/drag-offscreen-follow-up/results.xml",
+    "failure_messages": {
+      "test_mouse_gesture_starts_drag_and_transfers[folder-False]": "assert not [<PySide6.QtWidgets.QLabel(0x1e0ff38a180, name=\"fileDragPreview\") at 0x000001E0811495C0>]\n +  where [<PySide6.QtWidgets.QLabel(0x1e0ff38a180, name=\"fileDragPreview\") at 0x000001E0811495C0>] = <built-in method findChildren of MainWindow object at 0x000001E0FD1FAAC0>(<class 'PySide6.QtWidgets.QLabel'>, 'fileDragPreview')\n +    where <built-in method findChildren of MainWindow object at 0x000001E0FD1FAAC0> = <opencommander.ui.MainWindow(0x1e0fc8ec830) at 0x000001E0FD1FAAC0>.findChildren",
+      "test_mouse_gesture_starts_drag_and_transfers[folder-True]": "assert not [<PySide6.QtWidgets.QLabel(0x1e0fe4d44a0, name=\"fileDragPreview\") at 0x000001E0811F6140>]\n +  where [<PySide6.QtWidgets.QLabel(0x1e0fe4d44a0, name=\"fileDragPreview\") at 0x000001E0811F6140>] = <built-in method findChildren of MainWindow object at 0x000001E0FD769E40>(<class 'PySide6.QtWidgets.QLabel'>, 'fileDragPreview')\n +    where <built-in method findChildren of MainWindow object at 0x000001E0FD769E40> = <opencommander.ui.MainWindow(0x1e0fc8eb750) at 0x000001E0FD769E40>.findChildren"
+    }
+  },
+  "native_modules": {
+    "tests": 11,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "sha256": "d21dd8bf80e77e591003a9ee6ea73755661f26f84c53ac70dbcd2bc609ccf35f",
+    "path": "build/qa-v178-dropbox-trash-confirm-version/native-v178-drag-follow-up.xml",
+    "failure_messages": {}
+  },
+  "corrected_offscreen": {
+    "tests": 13,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "sha256": "eb4fa418ad84ffd08c9e0d7d6b7ddff6328864913a397c68d0dae1a1c4e0d4bc",
+    "path": "build/qa-v178-dropbox-trash-confirm-version/full-regression-20261217-130805/drag-offscreen-corrected/results.xml",
+    "failure_messages": {}
+  },
+  "finding": "The offscreen assertion checked QObject destruction before Qt handled DeferredDelete. After release the product already hid the drag preview. The revised test checks synchronous invisibility and destruction after processing Qt deferred deletion, then validates output data and history."
+}
