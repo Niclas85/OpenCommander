@@ -1,6 +1,6 @@
 # Offene Windows-Abnahme vom 16. Dezember 2026
 
-Die praktische Matrix führt 158 Fälle. Davon sind 135 bestanden und 23 teilbelegt. Die folgenden Voraussetzungen ergeben sich aus dem Soll und den bereits vorhandenen Paketbelegen. Die automatisierten Tests haben eine eigene Auswertung. [Praktische Prüffälle](windows-acceptance-cases.csv)
+Die praktische Matrix führt 158 Fälle. Davon sind 136 bestanden und 22 teilbelegt. Die folgenden Voraussetzungen ergeben sich aus dem Soll und den bereits vorhandenen Paketbelegen. Die automatisierten Tests haben eine eigene Auswertung. [Praktische Prüffälle](windows-acceptance-cases.csv)
 
 | Fall | Fehlender Nachweis und Voraussetzung |
 | --- | --- |
@@ -22,7 +22,6 @@ Die praktische Matrix führt 158 Fälle. Davon sind 135 bestanden und 23 teilbel
 | DEVICE-01 | Echtes iPhone mit Datenkabel, entsperrtem Gerät, Gerätefreigabe und entbehrlicher Testaufnahme. Medienzugriff und Aktualisierung beim Abziehen prüfen. |
 | DEVICE-02 | Gesundes entbehrliches physisches USB-Medium mit einer Person zum Wiederanschluss. Im aktuellen Paket sicheren Auswurf im Leerlauf und erneutes Öffnen prüfen. |
 | DEVICE-03 | Gesundes entbehrliches Wechselmedium und eine Person am Gerät für den kontrollierten Verlust während der Kopie. Für den ergänzenden Nachtest ein nativ eingebundenes eigenes NTFS-Testabbild bereitstellen. |
-| DEVICE-04 | Kopieren, Umbenennen, Löschen und Rückgängig auf beschreibbarem NTFS bestanden in v159 mit SHA-256. Die Test-VHD wurde schreibgeschützt eingehängt und wieder ausgehängt. Für den v159-Nachtest fehlt der Laufwerksbuchstabe des NTFS-Testvolumes. Windows beendete die Administratorabfrage, bevor der Helfer ihn zuweisen konnte. [NTFS-Prüfbeleg](../evidence/windows-goal-local/device-04-windows-v159-native-ntfs-eec043fa.json) |
 | DEVICE-05 | Separater Windows-Gast und ein gezielt unbrauchbares, entbehrliches Testabbild für den nativen Mountfehler. |
 | DEVICE-06 | Gesundes natives exFAT-Testvolume für D1, Namensgrenzen, Unicode und SHA-256 mit dem aktuellen Paket. Für die verbleibende Read-only-Variante ein entsprechend eingebundenes eigenes Testabbild. |
 | MEDIA-09 | Live-Grenzprüfung mit einem synthetischen Video über 2 GiB in dedizierten Dropbox- und iCloud-Testordnern. Die exakte Grenze, Zeitlimit, Cachebereinigung und folgende Bildvorschau sind in v159 über WinFsp-WebDAV belegt. [Prüfbeleg](../evidence/windows-goal-local/media-09-v159-winfsp-exact-video-limit-eec043fa.json) |

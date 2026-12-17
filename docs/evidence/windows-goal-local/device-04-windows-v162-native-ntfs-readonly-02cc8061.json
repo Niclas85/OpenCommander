@@ -1,0 +1,48 @@
+{
+  "case": "DEVICE-04",
+  "status": "passed",
+  "volume_fs": "NTFS",
+  "volume_readonly": true,
+  "tested_exe_sha256": "b9274a59566a9856081df536a462fc558e92f5cbdfe61dd19edfb9a5370ed0c1",
+  "image_sha256_before": "9e7ba00cc82fe1206090e3f62e871edf61aefccf51924276ee38daf3f60444e6",
+  "build": "Windows v162 x64",
+  "product_commit": "02cc80614571d834a2c22181d55d94b7a259e42d",
+  "source_sha256": "98a302a4f7b4a51d047035b4e632498bcc820a64ca52b0c629cb45799b9d6e82",
+  "local_control_sha256": "2427f54fa04515c3656b95c387db2b9e0bfd75485b512f7041cbfa1b7550182d",
+  "copy_out_sha256": "98a302a4f7b4a51d047035b4e632498bcc820a64ca52b0c629cb45799b9d6e82",
+  "phases": [
+    "copy_out_and_undo",
+    "copy_in_rejected",
+    "rename_rejected",
+    "delete_rejected_and_original_bytes_preserved",
+    "window_closed"
+  ],
+  "write_rejection": "[WinError 19] Das Medium ist schreibgeschützt:",
+  "copy_in_screenshot": {
+    "name": "device-04-windows-v162-native-ntfs-readonly-02cc8061.png",
+    "sha256": "c749c4816a25fc8176840947742fb6fe6e35dd652f552c0f550b928b19e01b63",
+    "width": 1400,
+    "height": 960
+  },
+  "rename_notice": [
+    "Copy · QA rejected incoming copy.txt · Drive is write-protected · 0% · 0 B / 24 B",
+    "Copy · QA rejected incoming copy.txt · Drive is write-protected · 0% · 0 B / 24 B",
+    "Drive is write-protected."
+  ],
+  "delete_notice": [
+    "Copy · QA rejected incoming copy.txt · Drive is write-protected · 0% · 0 B / 24 B",
+    "Copy · QA rejected incoming copy.txt · Drive is write-protected · 0% · 0 B / 24 B",
+    "Delete · oc-qa-readonly.bin · Drive is write-protected",
+    "Delete · oc-qa-readonly.bin · Drive is write-protected",
+    "Drive is write-protected."
+  ],
+  "test_window_closed": true,
+  "date_local": "2026-12-17",
+  "zip_sha256": "ce60b53d49079751f76f70e42d7ab589e4ad0711520474589e8e462f210b9911",
+  "readonly_image_sha256_after": "9e7ba00cc82fe1206090e3f62e871edf61aefccf51924276ee38daf3f60444e6",
+  "image_attached_after": false,
+  "writable_result": "passed on Windows v159",
+  "writable_evidence": "device-04-windows-v159-native-ntfs-eec043fa.json",
+  "fixture": "Fresh 96 MiB fixed VHD, formatted by Windows as NTFS, detached and reattached read-only",
+  "older_fixture": "Windows attached the byte-identical older fixture and assigned a letter, but could not open its filesystem. It was detached unchanged."
+}
