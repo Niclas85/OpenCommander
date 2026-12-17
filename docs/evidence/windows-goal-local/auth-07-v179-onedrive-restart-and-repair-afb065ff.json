@@ -1,0 +1,454 @@
+{
+  "package": {
+    "product_commit": "afb065ff7112316b37ed41daa67403565059e8f4",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "46722f0598f3173cdf18710ff9329411a2f77599540fb9608f8798d91bd2fda1",
+    "zip_bytes": 127203353,
+    "bundle_exe_sha256": "de7aafb873a5549d202ea930b21ef0412d0a6f0d9dbc22035e4e0c7fff0457c3",
+    "manifest_sha256": "494d51ef7df0e0361046e9b1343806805ed2e064318c5f547ff2bc9885c0c5e3",
+    "checked_publisher_google": true
+  },
+  "session": {
+    "case": "708-ONEDRIVE-SESSION",
+    "package": "Windows v179 / afb065ff",
+    "manifest_sha256": "494d51ef7df0e0361046e9b1343806805ed2e064318c5f547ff2bc9885c0c5e3",
+    "exe_sha256": "de7aafb873a5549d202ea930b21ef0412d0a6f0d9dbc22035e4e0c7fff0457c3",
+    "helper_sha256": "0a5df47d1d49b5455cf48a3507388603690f6e11a2166ce7aea3b87bffb44e9a",
+    "remote_sha256_after_restart": "524df931fcb267557d0373ec2ed34f83b38130c3bc307992585960ff7f160be8",
+    "remote_sha256_after_rotation": "524df931fcb267557d0373ec2ed34f83b38130c3bc307992585960ff7f160be8",
+    "transport": "synthetic Graph and OAuth endpoints on loopback served bundled rclone",
+    "recoverable_error_http_status": 503,
+    "revoked_error": "simulated HTTP 400 invalid_grant",
+    "initial_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": false
+      }
+    ],
+    "transient_retry": [
+      {
+        "Name": "Erneut laden / Retry",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 382.0,
+        "Width": 468.0,
+        "Height": 30.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "recovery_trigger": "automatic refresh",
+    "transient_message": [
+      {
+        "Name": "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 353.0,
+        "Width": 468.0,
+        "Height": 26.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "recovered_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": false
+      }
+    ],
+    "reopened_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": false
+      }
+    ],
+    "revoked_repair": [
+      {
+        "Name": "Repair connection …",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 382.0,
+        "Width": 468.0,
+        "Height": 30.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "revoked_message": [
+      {
+        "Name": "Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 353.0,
+        "Width": 468.0,
+        "Height": 26.0,
+        "Text": null,
+        "Selected": null
+      },
+      {
+        "Name": "Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 18.0,
+        "Top": 932.0,
+        "Width": 1353.0,
+        "Height": 13.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "request_events": [
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root/delta",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "recovered",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "recovered",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "content",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/fixture-file/content"
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "content",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/fixture-file/content"
+      },
+      {
+        "phase": "rotate",
+        "method": "POST",
+        "kind": "refresh",
+        "fixture": true
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root/delta",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "content",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/fixture-file/content"
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "content",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/fixture-file/content"
+      },
+      {
+        "phase": "revoked",
+        "method": "POST",
+        "kind": "refresh",
+        "fixture": true
+      },
+      {
+        "phase": "revoked",
+        "method": "POST",
+        "kind": "refresh",
+        "fixture": true
+      }
+    ],
+    "saved_identity_unchanged": true,
+    "rotation_kept_same_account": true,
+    "first_binding_changed_on_rotation": true,
+    "rotated_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": false
+      }
+    ],
+    "reopened_after_rotation_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": false
+      }
+    ],
+    "revoked_refresh_requests": 2,
+    "local_control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+    "desktop_switched": false,
+    "owned_test_mount_detached": true,
+    "all_owned_app_processes_closed": true,
+    "raw_fixture_report_sha256": "c8d8d9a543512a5e3d884e9f5dfdbf52131a7b47da325416fe2d8c84f7bb53cb"
+  },
+  "fixture_report": "build/qa-v179-pane-file-size/1f63a20fef/onedrive-session-proof.json",
+  "live_variant_remaining": "A separately revocable Microsoft test account is required for provider revocation and consent in the browser."
+}
