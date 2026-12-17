@@ -1,0 +1,484 @@
+{
+  "case": "FILE-03",
+  "product_commit": "7d237b52",
+  "package_sha256": "f18a93977e33d3c539d861daadf95261c9cb28dbe26ef2b81d734473c739376a",
+  "exe_sha256": "c156b888dab3633df2aa9bd43668d544a8f2e92067407ade1a29c573a9137359",
+  "explorer_window_class": "CabinetWClass",
+  "gestures": [
+    {
+      "direction": "OpenCommander to Explorer",
+      "variant": "single",
+      "added_sha256": {
+        "App Single 日本語.txt": "97be91a9c01fd262261905dbbdfda3a0ce2fa509694d0e9759a8eaf0eb02f575"
+      },
+      "empty_subfolder_preserved": false,
+      "source_intact": true
+    },
+    {
+      "direction": "OpenCommander to Explorer",
+      "variant": "folder",
+      "added_sha256": {
+        "App Folder/Nested.txt": "0a507c7fd96755ae339441484f2a08bac70118f38f7facd114ea234c708f21a4"
+      },
+      "empty_subfolder_preserved": true,
+      "source_intact": true
+    },
+    {
+      "direction": "OpenCommander to Explorer",
+      "variant": "multiple",
+      "added_sha256": {
+        "App Multi A.txt": "fde5e784cc168f69482d146b8b6c0debe427c7b1b1dede8f7c646a9289e99ce5",
+        "App Multi B.txt": "ece2ec464fc241ab7c57ea902dd858303e8612f0231811956bb06b3f84eebb85"
+      },
+      "empty_subfolder_preserved": false,
+      "source_intact": true
+    },
+    {
+      "direction": "Explorer to OpenCommander",
+      "variant": "single",
+      "added_sha256": {
+        "Explorer Single 日本語.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae"
+      },
+      "empty_subfolder_preserved": false,
+      "source_intact": true
+    },
+    {
+      "direction": "Explorer to OpenCommander",
+      "variant": "folder",
+      "added_sha256": {
+        "Explorer Folder/Nested.txt": "b66120b70c4c213ec2d5944298b842633a46c2e98c0072ecf3d7411ae1b01742"
+      },
+      "empty_subfolder_preserved": true,
+      "source_intact": true
+    },
+    {
+      "direction": "Explorer to OpenCommander",
+      "variant": "multiple",
+      "added_sha256": {
+        "Explorer Multi A.txt": "f8fea2e1fbc02a57887971239bfc6bdabe19282a47a9ab1cb6088e78149ae6d6",
+        "Explorer Multi B.txt": "c826c8bfc7379379f008745fc588e47f8a7fe8634606f6e6dd69c17027b6ef98"
+      },
+      "empty_subfolder_preserved": false,
+      "source_intact": true
+    }
+  ],
+  "undo": [
+    {
+      "variant": "multiple",
+      "only_expected_files_removed": true
+    },
+    {
+      "variant": "folder",
+      "only_expected_files_removed": true
+    },
+    {
+      "variant": "single",
+      "only_expected_files_removed": true
+    }
+  ],
+  "verified_inbound_targets": [
+    {
+      "variant": "single",
+      "point": [
+        1066,
+        823
+      ],
+      "table": {
+        "left": 805,
+        "top": 398,
+        "width": 348,
+        "height": 449
+      },
+      "legacy_controls": [],
+      "legacy_point": [
+        1006,
+        747
+      ],
+      "legacy_point_in_table": true
+    },
+    {
+      "variant": "folder",
+      "point": [
+        1066,
+        729
+      ],
+      "table": {
+        "left": 805,
+        "top": 398,
+        "width": 348,
+        "height": 355
+      },
+      "legacy_controls": [],
+      "legacy_point": [
+        1006,
+        747
+      ],
+      "legacy_point_in_table": true
+    },
+    {
+      "variant": "multiple",
+      "point": [
+        1066,
+        681
+      ],
+      "table": {
+        "left": 805,
+        "top": 398,
+        "width": 348,
+        "height": 307
+      },
+      "legacy_controls": [
+        "Maximum 4 parallel transfers"
+      ],
+      "legacy_point": [
+        1006,
+        747
+      ],
+      "legacy_point_in_table": false
+    }
+  ],
+  "copy_history_app_entries": 3,
+  "untouched_sources_and_sentinel": true,
+  "uia_during_held_drag": false,
+  "test_windows_closed": true,
+  "date_local": "2026-12-17",
+  "historical_fixed_coordinates": {
+    "control": [
+      {
+        "Name": "Maximum 4 parallel transfers",
+        "Left": 974,
+        "Top": 736,
+        "Width": 40,
+        "Height": 33
+      }
+    ],
+    "old_result": {
+      "case": "FILE-03",
+      "product_commit": "7d237b52",
+      "package_sha256": "f18a93977e33d3c539d861daadf95261c9cb28dbe26ef2b81d734473c739376a",
+      "exe_sha256": "c156b888dab3633df2aa9bd43668d544a8f2e92067407ade1a29c573a9137359",
+      "explorer_window_class": "CabinetWClass",
+      "gestures": [
+        {
+          "direction": "OpenCommander to Explorer",
+          "variant": "single",
+          "added_sha256": {
+            "App Single 日本語.txt": "97be91a9c01fd262261905dbbdfda3a0ce2fa509694d0e9759a8eaf0eb02f575"
+          },
+          "empty_subfolder_preserved": false,
+          "source_intact": true
+        },
+        {
+          "direction": "OpenCommander to Explorer",
+          "variant": "folder",
+          "added_sha256": {
+            "App Folder/Nested.txt": "0a507c7fd96755ae339441484f2a08bac70118f38f7facd114ea234c708f21a4"
+          },
+          "empty_subfolder_preserved": true,
+          "source_intact": true
+        },
+        {
+          "direction": "OpenCommander to Explorer",
+          "variant": "multiple",
+          "added_sha256": {
+            "App Multi A.txt": "fde5e784cc168f69482d146b8b6c0debe427c7b1b1dede8f7c646a9289e99ce5",
+            "App Multi B.txt": "ece2ec464fc241ab7c57ea902dd858303e8612f0231811956bb06b3f84eebb85"
+          },
+          "empty_subfolder_preserved": false,
+          "source_intact": true
+        },
+        {
+          "direction": "Explorer to OpenCommander",
+          "variant": "single",
+          "added_sha256": {
+            "Explorer Single 日本語.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae"
+          },
+          "empty_subfolder_preserved": false,
+          "source_intact": true
+        },
+        {
+          "direction": "Explorer to OpenCommander",
+          "variant": "folder",
+          "added_sha256": {
+            "Explorer Folder/Nested.txt": "b66120b70c4c213ec2d5944298b842633a46c2e98c0072ecf3d7411ae1b01742"
+          },
+          "empty_subfolder_preserved": true,
+          "source_intact": true
+        }
+      ],
+      "undo": [],
+      "unexpected_tree": {
+        "Explorer Single 日本語.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae",
+        "QA Sentinel.txt": "a8186f033229b2c4083e28ced0a53d2a74609c9c9156ccf7dcdf81d5b5f67a27",
+        "Explorer Folder/Nested.txt": "b66120b70c4c213ec2d5944298b842633a46c2e98c0072ecf3d7411ae1b01742"
+      },
+      "app_status": [],
+      "test_windows_closed": true
+    },
+    "interpretation": "The previous gestures targeted a fixed window position. That point was in the transfer strip when the file table had reduced height. A repeat without UI automation during the held gesture still lost the fixed-position drop. Targeting the live right file table avoids the transfer controls."
+  },
+  "explorer_ole_control": {
+    "case": "FILE-03 / REG-DROP-03",
+    "target": "WinForms native Windows OLE FileDrop receiver",
+    "gestures": [
+      {
+        "test": "multi",
+        "method": "mouse_first",
+        "expected": [
+          "Explorer A.txt",
+          "Explorer B.txt"
+        ],
+        "events": [
+          {
+            "event": "Enter",
+            "keys": 9,
+            "effect": "Copy",
+            "files": [
+              "Explorer A.txt",
+              "Explorer B.txt"
+            ]
+          },
+          {
+            "event": "Leave",
+            "keys": null,
+            "effect": null,
+            "files": []
+          },
+          {
+            "event": "Enter",
+            "keys": 9,
+            "effect": "Copy",
+            "files": [
+              "Explorer A.txt",
+              "Explorer B.txt"
+            ]
+          },
+          {
+            "event": "Drop",
+            "keys": 8,
+            "effect": "Copy",
+            "files": [
+              "Explorer A.txt",
+              "Explorer B.txt"
+            ]
+          }
+        ],
+        "matched": true
+      },
+      {
+        "test": "multi",
+        "method": "shell_last",
+        "expected": [
+          "Explorer A.txt",
+          "Explorer B.txt"
+        ],
+        "events": [
+          {
+            "event": "Enter",
+            "keys": 9,
+            "effect": "Copy",
+            "files": [
+              "Explorer B.txt",
+              "Explorer A.txt"
+            ]
+          },
+          {
+            "event": "Leave",
+            "keys": null,
+            "effect": null,
+            "files": []
+          },
+          {
+            "event": "Enter",
+            "keys": 9,
+            "effect": "Copy",
+            "files": [
+              "Explorer B.txt",
+              "Explorer A.txt"
+            ]
+          },
+          {
+            "event": "Drop",
+            "keys": 8,
+            "effect": "Copy",
+            "files": [
+              "Explorer B.txt",
+              "Explorer A.txt"
+            ]
+          }
+        ],
+        "matched": true
+      },
+      {
+        "test": "single",
+        "method": "mouse_first",
+        "expected": [
+          "Explorer Single.txt"
+        ],
+        "events": [
+          {
+            "event": "Enter",
+            "keys": 9,
+            "effect": "Copy",
+            "files": [
+              "Explorer Single.txt"
+            ]
+          },
+          {
+            "event": "Leave",
+            "keys": null,
+            "effect": null,
+            "files": []
+          },
+          {
+            "event": "Enter",
+            "keys": 9,
+            "effect": "Copy",
+            "files": [
+              "Explorer Single.txt"
+            ]
+          },
+          {
+            "event": "Drop",
+            "keys": 8,
+            "effect": "Copy",
+            "files": [
+              "Explorer Single.txt"
+            ]
+          }
+        ],
+        "matched": true
+      },
+      {
+        "test": "folder",
+        "method": "mouse_first",
+        "expected": [
+          "Explorer Folder"
+        ],
+        "events": [
+          {
+            "event": "Enter",
+            "keys": 9,
+            "effect": "Copy",
+            "files": [
+              "Explorer Folder"
+            ]
+          },
+          {
+            "event": "Leave",
+            "keys": null,
+            "effect": null,
+            "files": []
+          },
+          {
+            "event": "Enter",
+            "keys": 9,
+            "effect": "Copy",
+            "files": [
+              "Explorer Folder"
+            ]
+          },
+          {
+            "event": "Drop",
+            "keys": 8,
+            "effect": "Copy",
+            "files": [
+              "Explorer Folder"
+            ]
+          }
+        ],
+        "matched": true
+      },
+      {
+        "test": "multi",
+        "method": "shell_last",
+        "expected": [
+          "Explorer A.txt",
+          "Explorer B.txt"
+        ],
+        "events": [
+          {
+            "event": "Enter",
+            "keys": 9,
+            "effect": "Copy",
+            "files": [
+              "Explorer B.txt",
+              "Explorer A.txt"
+            ]
+          },
+          {
+            "event": "Leave",
+            "keys": null,
+            "effect": null,
+            "files": []
+          },
+          {
+            "event": "Enter",
+            "keys": 9,
+            "effect": "Copy",
+            "files": [
+              "Explorer B.txt",
+              "Explorer A.txt"
+            ]
+          },
+          {
+            "event": "Drop",
+            "keys": 8,
+            "effect": "Copy",
+            "files": [
+              "Explorer B.txt",
+              "Explorer A.txt"
+            ]
+          }
+        ],
+        "matched": true
+      },
+      {
+        "test": "multi",
+        "method": "mouse_first",
+        "expected": [
+          "Explorer A.txt",
+          "Explorer B.txt"
+        ],
+        "events": [
+          {
+            "event": "Enter",
+            "keys": 9,
+            "effect": "Copy",
+            "files": [
+              "Explorer A.txt",
+              "Explorer B.txt"
+            ]
+          },
+          {
+            "event": "Leave",
+            "keys": null,
+            "effect": null,
+            "files": []
+          },
+          {
+            "event": "Enter",
+            "keys": 9,
+            "effect": "Copy",
+            "files": [
+              "Explorer A.txt",
+              "Explorer B.txt"
+            ]
+          },
+          {
+            "event": "Drop",
+            "keys": 8,
+            "effect": "Copy",
+            "files": [
+              "Explorer A.txt",
+              "Explorer B.txt"
+            ]
+          }
+        ],
+        "matched": true
+      }
+    ],
+    "test_windows_closed": true
+  },
+  "product_code_changed": false
+}
