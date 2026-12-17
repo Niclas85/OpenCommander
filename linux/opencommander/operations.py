@@ -400,8 +400,23 @@ def replacement_path(target):
     share = None
     if lexical_remote_location(target):
         share = windows_smb_share(target)
-        if not share or has_webdav_unc_root(share):
+        if not share:
             return target
+        if has_webdav_unc_root(share):
+            if not exists(target):
+                return target
+            # The redirector can resolve an alias but publish a MOVE with its
+            # requested spelling. Use the exposed directory entry for both moves.
+            aliases = []
+            with os.scandir(native_path(target.parent)) as entries:
+                for entry in entries:
+                    if entry.name == target.name:
+                        return target
+                    if entry.name.lower() == target.name.lower():
+                        aliases.append(entry.name)
+            if len(aliases) == 1:
+                return target.with_name(aliases[0])
+            raise SafetyError(f'WebDAV-Zielname nicht eindeutig bestätigt / WebDAV destination name could not be confirmed: {target}')
 
     import win32api
     from pywintypes import error

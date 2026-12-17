@@ -2581,6 +2581,7 @@ def test_mapped_subfolder_keeps_the_protocol_of_its_unc_root(monkeypatch, share,
     monkeypatch.setattr(windows_native, 'lexical_remote_location', lambda _: True)
     monkeypatch.setattr(resumable_copy, 'needs_native_network_readback', lambda _: True)
     monkeypatch.setattr(win32api, 'GetLongPathName', lambda _: r'U:\qA.TXT')
+    monkeypatch.setattr(operations, 'exists', lambda _: False)
     assert resumable_copy.is_windows_smb_partial(path) is smb
     assert resumable_copy.native_webdav_stage(path) is not smb
     assert operations.replacement_path(path).name == ('qA.TXT' if smb else 'QA.txt')
@@ -3649,3 +3650,19 @@ def test_replacement_path_preserves_the_actual_wsl_directory_entry(tmp_path, mon
     monkeypatch.setattr(win32api, 'GetLongPathName', lambda path: str(alias))
 
     assert operations.replacement_path(alias).name == original.name
+
+
+def test_replacement_path_preserves_the_actual_webdav_directory_entry(tmp_path, monkeypatch):
+    from opencommander import operations
+
+    original = tmp_path / 'qa UPLOAD control.txt'
+    original.write_bytes(b'previous version')
+    alias = tmp_path / 'QA upload control.txt'
+    assert alias.exists()
+    monkeypatch.setattr(windows_native, 'lexical_remote_location', lambda _: True)
+    monkeypatch.setattr(operations, 'windows_smb_share', lambda _: r'\\127.0.0.1@12345\DavWWWRoot\Scope')
+
+    assert operations.replacement_path(alias).name == original.name
+    assert operations.replacement_path(original).name == original.name
+    missing = tmp_path / 'QA other.txt'
+    assert operations.replacement_path(missing).name == missing.name
