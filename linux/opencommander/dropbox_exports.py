@@ -11,7 +11,7 @@ import shutil
 import tempfile
 import time
 
-from . import cloud_checksums, cloud_trash
+from . import cloud_checksums, cloud_targets, cloud_trash
 from .operations import SafetyError, exists
 from .platform_support import is_link
 
@@ -133,8 +133,11 @@ class PaperTitleDigest:
 
     def __init__(self, export_format, old, new):
         self.export_format = export_format
-        self.old = old.encode() if export_format == 'markdown' else escape(old, quote=False).encode()
-        self.new = new.encode() if export_format == 'markdown' else escape(new, quote=False).encode()
+        def encode(title):
+            return title.encode() if export_format == 'markdown' else escape(title, quote=False).encode()
+
+        self.old = {encode(title) for title in old}
+        self.new = encode(new)
         self.prefix = b''
         self.digest = None
 
@@ -160,17 +163,37 @@ class PaperTitleDigest:
             if not style:
                 return
             prefix, suffix = style[0], b'</span>'
-        if heading == prefix + self.old + suffix:
+        heading_end = len(heading) - len(suffix)
+        if heading.startswith(prefix) and heading.endswith(suffix) and heading[len(prefix):heading_end] in self.old:
             self.digest = cloud_checksums.new_digest('dropbox')
             self.digest.update(prefix + self.new + suffix + found + rest)
 
 
 def rename_proof(session, item, export_format, name):
-    title = PaperTitleDigest(export_format, item['name'].removesuffix('.paper'), name.removesuffix('.paper'))
-    proof = dict(format=export_format, digest=content_digest(session, item, export_format, on_chunk=title.update))
+    old = item['name'].removesuffix('.paper')
+    new = name.removesuffix('.paper')
+    title = PaperTitleDigest(export_format, [old], new)
+    normalized = PaperTitleDigest(export_format, [old], '')
+
+    def update(block):
+        title.update(block)
+        normalized.update(block)
+
+    proof = dict(format=export_format, digest=content_digest(session, item, export_format, on_chunk=update))
     if title.digest is not None:
         proof['renamed_heading_digest'] = title.digest.hexdigest()
+    if cloud_targets.key(old) == cloud_targets.key(new) and normalized.digest is not None:
+        proof['normalized_heading_digest'] = normalized.digest.hexdigest()
     return proof
+
+
+def verify_rename_export(session, item, tree, names):
+    export_format = tree['format']
+    heading = PaperTitleDigest(export_format, [name.removesuffix('.paper') for name in names], '')
+    digest = content_digest(session, item, export_format, on_chunk=heading.update)
+    if heading.digest is None or heading.digest.hexdigest() != tree['normalized_heading_digest']:
+        raise SafetyError(cloud_trash.CHANGED)
+    return digest
 
 
 def source(version, check):

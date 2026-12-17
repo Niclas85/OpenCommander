@@ -261,13 +261,30 @@ def confirm_export_name(engine, scope, row):
     raise SafetyError(UNCONFIRMED)
 
 
+def verify_paper_step(session, item, proof, name):
+    session.require_location(item, name)
+    confirmed = proof['confirmed']
+    if item != dict(confirmed, name=name, path=item['path'], modified=item['modified'], rev=item['rev']):
+        raise SafetyError(cloud_trash.CHANGED)
+    tree = proof['tree']
+    reserved = (proof['original']['name'], proof['stage'], proof['destination'])
+    digest = dropbox_exports.verify_rename_export(session, item, tree, reserved)
+    if confirmed == proof['original'] and not proof.get('pending') and (item != confirmed or digest != tree['digest']):
+        raise SafetyError(cloud_trash.CHANGED)
+    return digest
+
+
 def acknowledge_export(session, item, proof):
     if item['id'] != proof['original']['id'] or item['folder']:
         raise SafetyError(cloud_trash.CHANGED)
     # Paper's exported title can change on rename. Pin the new revision and
     # its export from the MoveV2 response before allowing a subsequent Undo.
     tree = proof['tree']
-    return dict(tree, digest=dropbox_exports.content_digest(session, item, tree['format']))
+    if 'normalized_heading_digest' in tree:
+        digest = verify_paper_step(session, item, proof, proof['pending'])
+    else:
+        digest = dropbox_exports.content_digest(session, item, tree['format'])
+    return dict(tree, digest=digest)
 
 
 def refresh_paper_confirmation(engine, session, proof):
@@ -319,9 +336,11 @@ def apply(main, engine, plan, *, label='multi_rename'):
     try:
         for row in plan.rows:
             extension = '.paper' if row.native_name and row.before['name'].endswith('.paper') else ''
+            verify = verify_paper_step if isinstance(row.tree, dict) and 'normalized_heading_digest' in row.tree else None
             cloud_rename.publish_staged(engine, operation, session, row, 'dropbox_rename',
                                         native_name=row.native_name, stage_suffix=extension,
-                                        acknowledge=acknowledge_export if row.native_name is not None else None)
+                                        acknowledge=acknowledge_export if row.native_name is not None else None,
+                                        verify=verify)
             if row.native_name is not None:
                 confirm_export_name(engine, plan.scope, row)
     finally:
@@ -334,6 +353,8 @@ def restore(engine, operation, record):
     cloud_targets.listing(proof['scope'], engine.cancel)
     session = Session(proof['scope'], engine.check_cancel)
     acknowledge = acknowledge_export if isinstance(proof['tree'], dict) else None
-    if acknowledge is not None:
+    verify = verify_paper_step if acknowledge and 'normalized_heading_digest' in proof['tree'] else None
+    if acknowledge is not None and verify is None:
         refresh_paper_confirmation(engine, session, proof)
-    cloud_rename.restore_staged(engine, operation, record, session, proof, UNCONFIRMED, acknowledge=acknowledge)
+    cloud_rename.restore_staged(engine, operation, record, session, proof, UNCONFIRMED,
+                               acknowledge=acknowledge, verify=verify)

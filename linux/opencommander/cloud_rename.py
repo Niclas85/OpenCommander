@@ -106,7 +106,8 @@ def remove_record(engine, operation, record):
             raise
 
 
-def publish_staged(engine, operation, session, row, field, *, native_name=None, stage_suffix='', acknowledge=None):
+def publish_staged(engine, operation, session, row, field, *, native_name=None, stage_suffix='',
+                   acknowledge=None, verify=None):
     engine.check_cancel()
     name = native_name if native_name is not None else row.destination.name
     stage = None
@@ -117,21 +118,24 @@ def publish_staged(engine, operation, session, row, field, *, native_name=None, 
     record = append_record(engine, operation, row, field, proof)
     try:
         if stage:
-            move_step(engine, session, proof, stage, acknowledge=acknowledge)
-        move_step(engine, session, proof, name, acknowledge=acknowledge)
+            move_step(engine, session, proof, stage, acknowledge=acknowledge, verify=verify)
+        move_step(engine, session, proof, name, acknowledge=acknowledge, verify=verify)
     except SafetyError:
         if proof['confirmed'] == row.before and 'pending' not in proof:
             remove_record(engine, operation, record)
         raise
 
 
-def move_step(engine, session, proof, name, *, acknowledge=None):
+def move_step(engine, session, proof, name, *, acknowledge=None, verify=None):
     if session.folder_id() != proof['parent']:
         raise SafetyError(cloud_trash.CHANGED)
     current = session.item(proof['original']['id'])
-    if current != proof['confirmed']:
-        raise SafetyError(cloud_trash.CHANGED)
-    session.verify_content(current, proof['original'], proof['tree'])
+    if verify is not None:
+        verify(session, current, proof, proof['confirmed']['name'])
+    else:
+        if current != proof['confirmed']:
+            raise SafetyError(cloud_trash.CHANGED)
+        session.verify_content(current, proof['original'], proof['tree'])
     engine.check_cancel()
     proof['pending'] = name
     engine.save()
@@ -151,23 +155,27 @@ def move_step(engine, session, proof, name, *, acknowledge=None):
     engine.save()
 
 
-def restore_staged(engine, operation, record, session, proof, unconfirmed, *, acknowledge=None):
+def restore_staged(engine, operation, record, session, proof, unconfirmed, *, acknowledge=None, verify=None):
     before = proof['original']
     if session.binding != proof['account'] or session.parent != proof['parent']:
         raise SafetyError(cloud_trash.CHANGED)
     current = session.item(before['id'])
-    session.verify_content(current, before, proof['tree'])
-    if pending := proof.get('pending'):
+    pending = proof.get('pending')
+    if verify is None:
+        session.verify_content(current, before, proof['tree'])
+    else:
+        verify(session, current, proof, current['name'] if pending else proof['confirmed']['name'])
+    if pending:
         if current == proof['confirmed']:
             raise SafetyError(unconfirmed)
         session.require_location(current, pending)
         proof['confirmed'] = current
         del proof['pending']
         engine.save()
-    elif current != proof['confirmed']:
+    elif verify is None and current != proof['confirmed']:
         raise SafetyError(cloud_trash.CHANGED)
     if current['name'] != before['name']:
         if proof['stage'] and current['name'] == proof['destination']:
-            move_step(engine, session, proof, proof['stage'], acknowledge=acknowledge)
-        move_step(engine, session, proof, before['name'], acknowledge=acknowledge)
+            move_step(engine, session, proof, proof['stage'], acknowledge=acknowledge, verify=verify)
+        move_step(engine, session, proof, before['name'], acknowledge=acknowledge, verify=verify)
     remove_record(engine, operation, record)

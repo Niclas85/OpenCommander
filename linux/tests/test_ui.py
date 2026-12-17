@@ -7660,6 +7660,7 @@ def test_icloud_batch_rename_with_versioned_items_and_history(window, app, monke
                                       'rename_title_in_export', 'rename_lost_reply_with_title',
                                       'rename_delayed_html_heading', 'rename_delayed_markdown_heading',
                                       'rename_case_delayed_heading_stable_revision',
+                                      'rename_case_delayed_stage_heading',
                                       'rename_case_edited_body_stable_revision',
                                       'rename_delayed_heading_and_body_edit'])
 def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scenario):
@@ -7695,10 +7696,12 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
     stale_listing = scenario == 'rename_delayed_listing'
     stable_revision = scenario in ('rename_case_delayed_heading_stable_revision',
                                    'rename_case_edited_body_stable_revision')
-    case_only = scenario == 'rename_case' or stable_revision
-    delayed_heading = stable_revision or scenario in ('rename_delayed_html_heading', 'rename_delayed_markdown_heading',
-                                                      'rename_delayed_heading_and_body_edit')
+    delayed_stage = scenario == 'rename_case_delayed_stage_heading'
+    case_only = scenario == 'rename_case' or stable_revision or delayed_stage
+    delayed_heading = stable_revision or delayed_stage or scenario in (
+        'rename_delayed_html_heading', 'rename_delayed_markdown_heading', 'rename_delayed_heading_and_body_edit')
     paper_heading = 'Notiz'
+    stage_export_read = False
 
     def display_name():
         return metadata['name'].removesuffix('.paper') + suffix
@@ -7715,7 +7718,7 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
         return contents
 
     def request(token, route, data, namespace=None):
-        nonlocal contents
+        nonlocal contents, paper_heading, stage_export_read
         assert token == 'fixture-access' and namespace is None
         if route == 'users/get_current_account':
             return dict(account_id='dbid:fixture', root_info={'home_namespace_id': '123'})
@@ -7737,6 +7740,9 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
         if nested and data == {'path': '/Folder'}:
             return {'.tag': 'folder', 'id': folder['ID'], 'name': 'Folder', 'path_lower': '/folder'}
         assert data == {'path': selection['ID']}
+        if delayed_stage and stage_export_read:
+            stage_export_read = False
+            paper_heading = metadata['name'].removesuffix('.paper')
         return dict(metadata)
 
     class Response(BytesIO):
@@ -7753,8 +7759,11 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
                                    export_hash='0' * 64 if scenario == 'bad_hash' else checksum.hexdigest())))
 
         def read(self, size):
+            nonlocal stage_export_read
             assert scenario != 'size_limit'
             result = super().read(size)
+            if result and delayed_stage and len(native_moves) in (1, 3):
+                stage_export_read = True
             if result and scenario == 'changed_during_export':
                 metadata['rev'] = 'concurrent edit'
             return result
