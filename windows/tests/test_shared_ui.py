@@ -1558,3 +1558,32 @@ def test_settled_transfer_details_use_the_state_not_the_last_active_phase(window
     assert card.render().startswith(f'{expected} · 50%')
     assert card.progress.value() == 50
     window.engine.transfers.delete(job['id'])
+
+def test_windows_folder_tree_localizes_only_unlabeled_local_drives(window, app):
+    from pathlib import Path
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QFileSystemModel
+
+    root = Path(window.panes[0].directory.anchor)
+    windows_path = str(root)
+    window.set_integration_locations([
+        dict(id=windows_path, path=windows_path, name=windows_path, kind='Drive', mounted=True),
+    ])
+    indexes = [pane.tree_model.index(windows_path) for pane in window.panes]
+    assert all(index.isValid() for index in indexes)
+    window.change_language('en')
+    for pane, index in zip(window.panes, indexes):
+        assert pane.tree_model.data(index, Qt.DisplayRole) == f'Local Disk ({root.drive})'
+        assert pane.tree_model.filePath(index).casefold() == root.as_posix().casefold()
+        assert pane.tree_model.data(pane.tree_model.index(str(pane.directory))) == pane.directory.name
+
+    window.change_language('de')
+    for pane, index in zip(window.panes, indexes):
+        assert pane.tree_model.data(index, Qt.AccessibleTextRole) == f'Lokaler Datenträger ({root.drive})'
+
+    window.set_integration_locations([
+        dict(id=windows_path, path=windows_path, name='Named Volume', kind='Drive', mounted=True),
+    ])
+    window.update_places()
+    for pane, index in zip(window.panes, indexes):
+        assert pane.tree_model.data(index) == QFileSystemModel.data(pane.tree_model, index, Qt.DisplayRole)

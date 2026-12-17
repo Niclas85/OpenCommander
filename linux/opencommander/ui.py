@@ -561,6 +561,31 @@ class FileTable(QTableView):
             menu.deleteLater()
 
 
+class WindowsFolderModel(QFileSystemModel):
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.drive_names = {}
+
+    def set_drive_names(self, names):
+        previous = self.drive_names
+        if names == previous:
+            return
+        self.drive_names = names
+        for row in range(self.rowCount()):
+            index = self.index(row, 0)
+            path = self.filePath(index).casefold()
+            if previous.get(path) != names.get(path):
+                self.dataChanged.emit(index, index, [Qt.DisplayRole, Qt.AccessibleTextRole])
+
+    def data(self, index, role=Qt.DisplayRole):
+        if (self.drive_names and role in (Qt.DisplayRole, Qt.AccessibleTextRole)
+                and index.column() == 0 and not index.parent().isValid()):
+            name = self.drive_names.get(self.filePath(index).casefold())
+            if name:
+                return name
+        return super().data(index, role)
+
+
 class FolderTree(QTreeView):
     def __init__(self, pane):
         super().__init__(pane)
@@ -799,7 +824,7 @@ class Pane(QFrame):
         if os.name == 'nt':
             splitter.setObjectName('filePaneSplitter')
             splitter.setHandleWidth(8)
-        self.tree_model = QFileSystemModel(self)
+        self.tree_model = WindowsFolderModel(self) if os.name == 'nt' else QFileSystemModel(self)
         self.tree_model.setFilter(QDir.AllDirs | QDir.NoDotAndDotDot | (QDir.Hidden if main.hidden else QDir.Filter(0)))
         self.tree_model.setRootPath('' if os.name == 'nt' else '/')
         self.tree = FolderTree(self)
@@ -4296,6 +4321,15 @@ class MainWindow(QMainWindow):
         self.connections_dialog.refresh()
 
     def update_places(self):
+        if os.name == 'nt':
+            drive_names = {
+                row['path'].replace('\\', '/').casefold():
+                    f"{self.tr_key('local_disk')} ({Path(row['path']).drive})"
+                for row in self.integration_locations
+                if row.get('kind') == 'Drive' and row.get('path') and row['name'] == row['path']
+            }
+            for pane in self.panes:
+                pane.tree_model.set_drive_names(drive_names)
         if getattr(self, 'place_drag_active', False):
             self.places_update_pending = True
             return
