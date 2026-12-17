@@ -248,13 +248,24 @@ def fresh_stamp(scope, parent, name, cancel, *, allow_missing=False, deadline=No
     return list(stamp[1:])
 
 
+def directory_stamp(scope, cancel):
+    if folder := scope['folder']:
+        parent, _, name = folder.rpartition('/')
+        return fresh_stamp(scope, parent, name, cancel)
+    # pCloud's lsjson --stat can omit a folder ID. Look up the saved start
+    # folder by exact name in its parent, inside the same configured remote.
+    remote, _, start = scope['remote'].partition(':')
+    parent, _, name = relative_path(start).rpartition('/')
+    return fresh_stamp(dict(scope, remote=remote + ':'), parent, name, cancel)
+
+
 def directory_scope(main, profile, directory, cancel):
     relative = directory.relative_to(root_for(main, profile)).as_posix()
     folder = relative_path(relative) if relative != '.' else ''
     scope = dict(remote_scope(main, profile), folder=folder)
-    if folder:
-        parent, _, name = folder.rpartition('/')
-        stamp = fresh_stamp(scope, parent, name, cancel)
+    if folder or (scope['kind'] == 'pcloud' and not profile.get('external')
+                  and scope['remote'].partition(':')[2]):
+        stamp = directory_stamp(scope, cancel)
         if stamp[1] is not True:
             raise SafetyError(CHANGED)
         scope['folder_id'] = stamp[0]
@@ -283,9 +294,8 @@ def same_directory_identity(kind, expected, actual):
 
 def verify_directory(scope, cancel):
     verify_scope_config(scope)
-    if folder := scope['folder']:
-        parent, _, name = folder.rpartition('/')
-        stamp = fresh_stamp(scope, parent, name, cancel)
+    if scope['folder'] or 'folder_id' in scope:
+        stamp = directory_stamp(scope, cancel)
         if not stamp[1] or not same_directory_identity(scope['kind'], scope['folder_id'], stamp[0]):
             raise SafetyError(CHANGED)
         verify_scope_config(scope)

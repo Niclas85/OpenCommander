@@ -10,6 +10,39 @@ from opencommander.operations import FileEngine, SafetyError, UndoConflict
 from opencommander.transfer_store import drop_identity
 
 
+@pytest.mark.parametrize('start,parent', [('QA', ''), ('Private/Nested QA', 'Private')])
+def test_verify_pcloud_start_folder_binds_provider_identity(tmp_path, monkeypatch, start, parent):
+    from threading import Event
+    from types import SimpleNamespace
+    from opencommander import online_ui
+
+    profile = dict(id='pcloud_fixture', kind='pcloud', remote_directory=start)
+    main = SimpleNamespace(state_dir=tmp_path)
+    root = online_ui.mount_path(tmp_path, profile['id'])
+    folder_id = 'd123'
+    name = start.rsplit('/', 1)[-1]
+
+    def rows(scope, relative, _cancel, **_):
+        assert scope['remote'] == 'pcloud_fixture:'
+        assert relative == parent
+        return [dict(Name=name, Path=name, ID=folder_id, IsDir=True, Size=0)]
+
+    monkeypatch.setattr(cloud_trash, 'fresh_rows', rows)
+    cancel = Event()
+    scope = cloud_trash.directory_scope(main, profile, root, cancel)
+    assert scope['remote'] == f'pcloud_fixture:{start}'
+    assert scope['folder'] == '' and scope['folder_id'] == folder_id
+    cloud_trash.verify_directory(scope, cancel)
+    folder_id = 'd456'
+    with pytest.raises(SafetyError, match='changed'):
+        cloud_trash.verify_directory(scope, cancel)
+
+    # A scope written before this change cannot infer the previous ID.
+    legacy = dict(scope)
+    del legacy['folder_id']
+    cloud_trash.verify_directory(legacy, cancel)
+
+
 @pytest.mark.parametrize('case', ('verified', 'changed_id', 'different_provider_bytes', 'wrong_mount'))
 def test_pcloud_undo_can_use_a_verified_publication_without_a_local_snapshot(tmp_path, monkeypatch, case):
     from opencommander import online_ui, provider_mounts, transfer_store
