@@ -225,11 +225,10 @@ def copy_file(engine, source, target):
                         from .server_connections import webdav_recovery_scope
                         from .cloud_targets import missing_dropbox_stage_file
 
-                        binding = job.get('cloud_target')
                         if not (webdav_recovery_scope(engine.state_dir, target) or
-                                (binding and missing_dropbox_stage_file(
-                                    engine.state_dir, binding, Path(job['directory']),
-                                    staging_for(job, job['roots'][index]), target, engine.cancel))):
+                                (scope is not None and missing_dropbox_stage_file(
+                                    engine.state_dir, job, staging_for(job, job['roots'][index]),
+                                    target, engine.cancel))):
                             raise
                         engine.check_cancel()
                         # Cache-off mounts can retain a failed upload as an unreadable entry.

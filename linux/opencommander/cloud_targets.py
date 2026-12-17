@@ -94,15 +94,25 @@ def can_replace(local, remote):
     return local[2] == stat.S_IFDIR if remote[1] else local[2] == stat.S_IFREG and local[3] == remote[2]
 
 
-def missing_dropbox_stage_file(state, binding, directory, stage, target, cancel):
+def missing_dropbox_stage_file(state, job, stage, target, cancel):
     """Check the provider before recreating a stale entry on a managed mount."""
+    from .cloud_readback import target_scope
     from .online_ui import mount_path
     from .provider_mounts import rclone_mount
 
-    scope = binding['scope']
-    if scope['kind'] != 'dropbox' or scope.get('external_config'):
+    scope = target_scope(job)
+    if scope is None or scope['kind'] != 'dropbox' or scope.get('external_config'):
         return False
-    profile = binding['profile']
+    directory = Path(job['directory'])
+    if binding := job.get('cloud_target'):
+        profile = binding['profile']
+    else:
+        # Archive uploads store their scope in the archive request and their
+        # managed profile in the destination mount guard.
+        profile = next((guard.get('profile') for guard in job['guards']
+                        if guard['path'] == job['directory']), None)
+    if not profile:
+        return False
     mount = rclone_mount(directory)
     root = mount_path(state, profile)
     if (not mount or mount[0] != root or Path(scope['config']) != Path(state) / 'online' / 'rclone.conf'

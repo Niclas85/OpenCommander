@@ -1447,8 +1447,10 @@ def test_resume_recreates_rejected_webdav_stage_exclusively(fixture, monkeypatch
     assert original.read_bytes() == b'Generated copy payload'
 
 
-@pytest.mark.parametrize('scenario', ('missing', 'occupied', 'external', 'wrong_mount'))
-def test_dropbox_stage_recovery_checks_provider_before_exclusive_creation(tmp_path, monkeypatch, scenario):
+@pytest.mark.parametrize('destination', ('cloud_target', 'archive', 'extraction'))
+@pytest.mark.parametrize('scenario', ('missing', 'occupied', 'external', 'wrong_mount', 'wrong_profile'))
+def test_dropbox_stage_recovery_checks_provider_before_exclusive_creation(tmp_path, monkeypatch,
+                                                                         scenario, destination):
     import threading
     from opencommander import cloud_targets, cloud_trash, online_ui, provider_mounts
 
@@ -1474,8 +1476,13 @@ def test_dropbox_stage_recovery_checks_provider_before_exclusive_creation(tmp_pa
         return ['existing-object'] if scenario == 'occupied' else None
 
     monkeypatch.setattr(cloud_trash, 'fresh_stamp', lookup)
+    recorded_profile = 'oc_other' if scenario == 'wrong_profile' else profile
+    job = dict(directory=str(directory), guards=[dict(path=str(directory), profile=recorded_profile)])
+    job[destination] = dict(scope=scope)
+    if destination == 'cloud_target':
+        job[destination]['profile'] = recorded_profile
     result = cloud_targets.missing_dropbox_stage_file(
-        state, dict(profile=profile, scope=scope), directory, stage, target, threading.Event())
+        state, job, stage, target, threading.Event())
     assert result is (scenario == 'missing')
     if scenario in ('missing', 'occupied'):
         assert verified == [scope]
