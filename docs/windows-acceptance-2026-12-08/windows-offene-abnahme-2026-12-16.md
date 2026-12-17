@@ -22,7 +22,10 @@ Die praktische Matrix führt 158 Fälle. Davon sind 135 bestanden und 23 teilbel
 | DEVICE-01 | Echtes iPhone mit Datenkabel, entsperrtem Gerät, Gerätefreigabe und entbehrlicher Testaufnahme. Medienzugriff und Aktualisierung beim Abziehen prüfen. |
 | DEVICE-02 | Gesundes entbehrliches physisches USB-Medium mit einer Person zum Wiederanschluss. Im aktuellen Paket sicheren Auswurf im Leerlauf und erneutes Öffnen prüfen. |
 | DEVICE-03 | Gesundes entbehrliches Wechselmedium und eine Person am Gerät für den kontrollierten Verlust während der Kopie. Für den ergänzenden Nachtest ein nativ eingebundenes eigenes NTFS-Testabbild bereitstellen. |
-| DEVICE-04 | Eigenes nativ schreibgeschützt eingebundenes NTFS-Testabbild. Windows beendete die Administratorabfrage vor dem Helferstart. Kopieren, Umbenennen, Löschen und Rückgängig auf beschreibbarem NTFS bestanden in v158. [NTFS-Prüfbeleg](../evidence/windows-goal-local/device-04-windows-v158-native-ntfs-7d237b52.json) |
+| DEVICE-04 | Kopieren, Umbenennen, Löschen und Rückgängig auf beschreibbarem NTFS bestanden in v159 mit SHA-256.
+Die Test-VHD wurde schreibgeschützt eingehängt und wieder ausgehängt. Für den v159-Nachtest fehlt der Laufwerksbuchstabe
+des NTFS-Testvolumes. Windows beendete die Administratorabfrage, bevor der Helfer ihn zuweisen konnte.
+[NTFS-Prüfbeleg](../evidence/windows-goal-local/device-04-windows-v159-native-ntfs-eec043fa.json) |
 | DEVICE-05 | Separater Windows-Gast und ein gezielt unbrauchbares, entbehrliches Testabbild für den nativen Mountfehler. |
 | DEVICE-06 | Gesundes natives exFAT-Testvolume für D1, Namensgrenzen, Unicode und SHA-256 mit dem aktuellen Paket. Für die verbleibende Read-only-Variante ein entsprechend eingebundenes eigenes Testabbild. |
 | MEDIA-09 | Dedizierte Dropbox- und iCloud-Testordner mit synthetischem Video über 2 GiB für die Live-Grenzprüfung. |

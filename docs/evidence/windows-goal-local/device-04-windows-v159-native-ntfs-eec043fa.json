@@ -1,0 +1,40 @@
+{
+  "case": "DEVICE-04",
+  "scope": "Native Windows packaged GUI, writable NTFS",
+  "build": "Windows v159 x64",
+  "product_commit": "eec043fa",
+  "exe_sha256": "cb949e8ab04ec3712f88084b35f93da7511265a151cee4186a9b3798a8c6f183",
+  "zip_sha256": "6170cecb80e0f9d70ddd0aa337b7914071b0a445ab2f52c6a1d9e3879d0c9365",
+  "expected_sha256": "563aae1ce383851e716e1566e4e36d4786f2f14a7685a625e9384e2854e63f97",
+  "control_expected_sha256": "4d4638489cd8333e13a5d0aebaf1798789f450e2cfb0167442671c848d94c0a6",
+  "phases": {
+    "copy": "563aae1ce383851e716e1566e4e36d4786f2f14a7685a625e9384e2854e63f97",
+    "rename": "563aae1ce383851e716e1566e4e36d4786f2f14a7685a625e9384e2854e63f97",
+    "delete": true,
+    "undo": "563aae1ce383851e716e1566e4e36d4786f2f14a7685a625e9384e2854e63f97",
+    "original_and_control_unchanged": true,
+    "test_window_closed": true
+  },
+  "date_local": "2026-12-17",
+  "outcome": "partial",
+  "writable_status": "passed",
+  "readonly_v159_gui_executed": false,
+  "readonly_mount_attempts": [
+    {
+      "result": "Windows rejected inherited NTFS compression on the fixture copy",
+      "hresult": "0xc03a001a"
+    },
+    {
+      "result": "Native VHD attached read-only, but the helper could not resolve the expected NTFS label, filesystem and drive letter together; native partition details were not captured in this attempt",
+      "disk_readonly": true,
+      "detached": true
+    },
+    {
+      "result": "Windows cancelled RunAs before the revised helper could inspect the partition or assign an access path"
+    }
+  ],
+  "fixture_sha256_before_and_after": "b21ff728094d80f8d945a8b253203bc5a29b3a4803fc95de44f2d2a2e37a6aec",
+  "fixture_attached_at_end": false,
+  "external_disks_used": false,
+  "remaining": "Expose the attached NTFS fixture through a temporary drive letter and verify copy-out, Undo and visible write, rename and delete rejection in v159."
+}
