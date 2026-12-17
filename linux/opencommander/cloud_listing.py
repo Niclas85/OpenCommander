@@ -209,6 +209,53 @@ def _save_onedrive_renewal(config, remote, expected, replaced, cancel, listings)
                 raise RuntimeError('Abgebrochen / Cancelled') from None
 
 
+def _read_saved_oauth_listing(command, config, remote, expected, read, verify_account, cancel):
+    from .cloud_binding import CloudBindingChanged, renewing
+    from .server_connections import read_config, write_config
+    from .windows_native import protect_private_directory
+
+    def renewable_value(section):
+        try:
+            token = json.loads(section.get('token', ''))
+        except (TypeError, ValueError):
+            return None
+        return token if (isinstance(token, dict) and all(
+            isinstance(token.get(key), str) and token[key].strip()
+            for key in ('access_token', 'refresh_token'))) else None
+
+    if not expected or expected.get('client_credentials', 'false').lower() != 'false':
+        return read(command)
+    initial = renewable_value(expected)
+    if initial is None:
+        return read(command)
+
+    # A managed account's refresh grant may rotate during an ordinary read.
+    # Only publish a complete result under the existing account binding.
+    with TemporaryDirectory(prefix='cloud-listing-', dir=Path(config).parent) as directory:
+        staged = Path(directory) / 'rclone.conf'
+        protect_private_directory(staged.parent)
+        write_config(staged, remote, expected)
+        rows = read([command[0], '--config', str(staged), *command[3:]])
+        if cancel.is_set():
+            raise RuntimeError('Abgebrochen / Cancelled')
+        config_data = read_config(staged, strict=True)
+        renewed = dict(config_data[remote]) if config_data.has_section(remote) else {}
+        token = renewable_value(renewed)
+        if token is None or dict(renewed, token=expected['token']) != expected:
+            raise CloudError('Cloud-Anmeldung konnte vorübergehend nicht erneuert werden. Ordner erneut laden. / '
+                             'Could not renew the cloud sign-in temporarily. Reload the folder.', True)
+        if token != initial:
+            verify_account()
+            current = read_config(config, strict=True)
+            if not current.has_section(remote) or dict(current[remote]) != expected:
+                raise CloudBindingChanged()
+            if cancel.is_set():
+                raise RuntimeError('Abgebrochen / Cancelled')
+            with renewing(config, remote, expected, renewed):
+                write_config(config, remote, renewed)
+        return rows
+
+
 def _retry_oauth_listing(command, config, remote, provider_kind, expected, cancel, deadline, rejection):
     from .cloud_binding import CloudBindingChanged, renewing
     from .server_connections import read_config, write_config
@@ -777,24 +824,39 @@ class CloudListings:
         retried_authorization = False
         renewal_remote = oauth_remote or onedrive_remote
         provider_kind = key[0] if isinstance(key, tuple) and key else None
+
+        def read_listing(expected, *, kind=None):
+            def read(arguments):
+                if kind is not None:
+                    return query(arguments, waiters, deadline, provider_kind=kind)
+                return query(arguments, waiters, deadline)
+
+            if renewal_remote and configuration is not None:
+                return _read_saved_oauth_listing(command, configuration, renewal_remote, expected, read,
+                                                 verify_account, waiters)
+            return read(command)
+
+        def configured_oauth():
+            if not renewal_remote or configuration is None:
+                return None
+            from .server_connections import read_config
+
+            profile = read_config(configuration)
+            return dict(profile[renewal_remote]) if profile.has_section(renewal_remote) else None
+
         for attempt in range(3):
             with self.lock:
                 revision = self.revision
             try:
                 rejected_onedrive = None
                 with self.configuration_access(configuration, waiters, deadline):
-                    expected = None
-                    if renewal_remote and not retried_authorization:
-                        from .server_connections import read_config
-                        profile = read_config(configuration)
-                        if profile.has_section(renewal_remote):
-                            expected = dict(profile[renewal_remote])
+                    expected = configured_oauth()
                     try:
-                        rows = (query(command, waiters, deadline, provider_kind=provider_kind)
-                                if provider_kind == 'iclouddrive' or (provider_kind == 'dropbox' and oauth_remote)
-                                else query(command, waiters, deadline))
+                        kind = provider_kind if provider_kind == 'iclouddrive' or (
+                            provider_kind == 'dropbox' and oauth_remote) else None
+                        rows = read_listing(expected, kind=kind)
                     except CloudAuthenticationError as error:
-                        if expected is None or not error.retry_authorization or waiters.is_set():
+                        if retried_authorization or expected is None or not error.retry_authorization or waiters.is_set():
                             raise
                         retried_authorization = True
                         verify_account()
@@ -815,7 +877,7 @@ class CloudListings:
                             waiters.renewing = False
                     verify_account()
                     with self.configuration_access(configuration, waiters, deadline):
-                        rows = query(command, waiters, deadline, provider_kind='onedrive')
+                        rows = read_listing(configured_oauth(), kind='onedrive')
             except CloudError as error:
                 # OneDrive may reject a cached bearer while rclone is renewing the session.
                 # A fresh read sees the latest private config; never retry a write or revocation.

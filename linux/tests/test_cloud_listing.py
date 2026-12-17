@@ -369,7 +369,9 @@ def test_drive_listing_retries_a_rejected_bearer_without_overwriting_a_reconnect
     def query(command, cancel, deadline, **kwargs):
         staged = Path(command[2])
         calls.append(staged)
-        if staged == config:
+        if len(calls) == 1:
+            assert staged != config
+            assert json.loads(read_config(staged)[remote]['token']) == token
             diagnostic = 'invalid_grant' if outcome == 'revoked' else 'googleapi: Error 401: Invalid credentials'
             raise cloud_listing.provider_error(diagnostic)
         assert command[3:] == ['lsjson', remote + ':folder']
@@ -401,7 +403,7 @@ def test_drive_listing_retries_a_rejected_bearer_without_overwriting_a_reconnect
             listing()
         assert dict(read_config(config)[remote]) == relogin
     assert len(calls) == (1 if outcome == 'revoked' else 2)
-    assert not list(tmp_path.glob('drive-renew-*'))
+    assert all(staged != config and not staged.parent.exists() for staged in calls)
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='Private Windows OneDrive listing renewal')

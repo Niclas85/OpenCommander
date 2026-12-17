@@ -92,6 +92,86 @@ def test_list_blocks_unknown_account_before_provider_request(place, monkeypatch)
     assert len(calls) == 1
 
 
+@pytest.mark.parametrize('provider', ['onedrive', 'drive', 'dropbox'])
+@pytest.mark.parametrize('complete', [False, True])
+def test_saved_listing_preserves_bound_credentials_during_backend_refresh(place, monkeypatch, provider, complete):
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    configuration, profile = place
+    profile['kind'] = provider
+    remote = profile['id']
+    state = configuration.parent.parent
+    folder = online_ui.mount_path(state, remote)
+    before = dict(access_token='initial access', refresh_token='initial grant', expiry='2099-01-01T00:00:00Z')
+    after = dict(access_token='renewed access', expiry='2099-02-01T00:00:00Z')
+    if complete:
+        after['refresh_token'] = 'renewed grant'
+    original = dict(type=provider, token=json.dumps(before))
+    control = dict(type='dropbox', token='independent test session')
+    write_config(configuration, remote, original)
+    write_config(configuration, 'oc_control', control)
+    identity = cloud_binding.check(configuration, profile)
+    whole_before = configuration.read_bytes()
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture')
+    monkeypatch.setattr(online_ui.rclone_runtime, 'verified_listing_binary', lambda: None)
+    calls = []
+
+    def query(command, cancel, deadline, **options):
+        working = Path(command[2])
+        calls.append(working)
+        if len(calls) == 1:
+            write_config(working, remote, dict(original, token=json.dumps(after)))
+        else:
+            assert json.loads(read_config(working)[remote]['token']) == after
+        return [dict(Name='verified.txt', IsDir=False, Size=5)]
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    main = SimpleNamespace(state_dir=state, online_profiles=[profile])
+    if complete:
+        assert [entry.name for entry in online_ui.list_cloud(main, profile, folder, threading.Event())] == ['verified.txt']
+        reopened = SimpleNamespace(state_dir=state, online_profiles=[profile])
+        assert [entry.name for entry in online_ui.list_cloud(reopened, profile, folder, threading.Event())] == ['verified.txt']
+        assert json.loads(read_config(configuration)[remote]['token']) == after
+    else:
+        with pytest.raises(cloud_listing.CloudError) as rejected:
+            online_ui.list_cloud(main, profile, folder, threading.Event(), timeout=.5)
+        assert rejected.value.retryable and not rejected.value.repair_login
+        assert configuration.read_bytes() == whole_before
+    assert calls and all(path != configuration and not path.exists() for path in calls)
+    assert cloud_binding.check(configuration, profile) == identity
+    assert dict(read_config(configuration)['oc_control']) == control
+
+
+def test_refreshing_a_saved_listing_cannot_overwrite_a_reconnection(place, monkeypatch):
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    configuration, profile = place
+    profile['kind'] = 'drive'
+    remote = profile['id']
+    original = dict(credentials('before'), type='drive')
+    replacement = dict(credentials('different account'), type='drive')
+    write_config(configuration, remote, original)
+    state = configuration.parent.parent
+    main = SimpleNamespace(state_dir=state, online_profiles=[profile])
+    folder = online_ui.mount_path(state, remote)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture')
+
+    def query(command, *_):
+        snapshot = Path(command[2])
+        assert snapshot != configuration
+        write_config(snapshot, remote, dict(credentials('rotated grant'), type='drive'))
+        write_config(configuration, remote, replacement)
+        return [dict(Name='previous-account.txt', IsDir=False, Size=1)]
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    with pytest.raises(cloud_binding.CloudBindingChanged):
+        online_ui.list_cloud(main, profile, folder, threading.Event())
+    assert dict(read_config(configuration)[remote]) == replacement
+    assert not list(configuration.parent.glob('cloud-listing-*'))
+
+
 @pytest.mark.parametrize('outcome', ['restored', 'revoked', 'expired-grant', 'rejected'])
 def test_saved_dropbox_listing_renews_after_a_rejected_bearer(place, monkeypatch, outcome):
     from pathlib import Path
@@ -115,10 +195,10 @@ def test_saved_dropbox_listing_renews_after_a_rejected_bearer(place, monkeypatch
         calls.append(staged)
         access_rejected = '{"level":"error","msg":"error listing: invalid_access_token/..."}'
         if len(calls) == 3:
-            assert staged == configuration
+            assert staged != configuration
             assert json.loads(read_config(staged)[remote]['token'])['access_token'] == 'new'
             return [dict(Name='after-restart.txt', IsDir=False, Size=3)]
-        if staged == configuration or outcome == 'rejected':
+        if len(calls) == 1 or outcome == 'rejected':
             raise cloud_listing.provider_error(access_rejected, **options)
         assert json.loads(read_config(staged)[remote]['token']) == dict(token, expiry='1970-01-01T00:00:00Z')
         if outcome == 'revoked':
@@ -141,8 +221,7 @@ def test_saved_dropbox_listing_renews_after_a_rejected_bearer(place, monkeypatch
         assert failure.value.repair_login is (outcome in ('revoked', 'expired-grant'))
         assert dict(read_config(configuration)[remote]) == original
     assert cloud_binding.check(configuration, profile) == identity
-    assert len(calls) == 2 and calls[0] == configuration and calls[1] != configuration
-    assert not calls[1].parent.exists()
+    assert len(calls) == 2 and all(path != configuration and not path.parent.exists() for path in calls)
     if outcome == 'restored':
         reopened = SimpleNamespace(state_dir=state, online_profiles=[profile])
         rows = online_ui.list_cloud(reopened, profile, folder, threading.Event())
