@@ -66,6 +66,43 @@ def test_old_mapped_smb_job_never_uses_unverified_letter(tmp_path, monkeypatch):
     assert not engine.transfers.jobs()
 
 
+def test_old_webdav_reservation_blocks_before_publication(tmp_path, monkeypatch):
+    import hashlib
+    from opencommander import resumable_copy
+    from opencommander.transfer_store import guards_for
+
+    source = tmp_path / 'source.txt'
+    contents = b'keep source'
+    source.write_bytes(contents)
+    target = tmp_path / 'destination'
+    target.mkdir()
+    engine = FileEngine(tmp_path / 'state')
+    job = engine.transfers.create([source], target, 'keep', guards_for([source, target]))
+    stage = target / '.OpenCommanderTransfer-legacy'
+    stage.mkdir()
+    reservation = stage / ('.OpenCommanderAllocate-' + hashlib.sha256(b'.').hexdigest())
+    reservation.touch()
+    job['roots'] = [dict(source=str(source), status='copying', size=len(contents), files=1,
+                         staging=str(stage), target=str(target / source.name), smb_identity_tracked=True)]
+    engine.transfers.save(job)
+    monkeypatch.setattr(resumable_copy, 'native_webdav_stage', lambda path: Path(path) == stage)
+
+    with pytest.raises(SafetyError, match='Cancel this transfer and retry the remaining items'):
+        engine.transfer([source], target, job_id=job['id'])
+
+    saved = engine.transfers.get(job['id'])
+    assert saved['status'] == 'blocked' and saved['roots'][0]['status'] == 'copying'
+    assert list(stage.iterdir()) == [reservation]
+    assert reservation.read_bytes() == b''
+    assert source.read_bytes() == contents
+    assert not (target / source.name).exists()
+
+    resumable_copy.discard(engine, job['id'])
+    assert not engine.transfers.jobs() and not stage.exists()
+    engine.transfer([source], target)
+    assert (target / source.name).read_bytes() == contents
+
+
 def test_tools_rejects_ntfs_junction_even_with_matching_mount_process(tmp_path, monkeypatch):
     import _winapi
     from threading import Event

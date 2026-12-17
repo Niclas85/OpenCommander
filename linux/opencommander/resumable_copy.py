@@ -321,11 +321,14 @@ def verify_smb_identity(target, saved, info=None):
                                  f'SMB partial file was replaced or could not be verified: {target}')
 
 
+SMB_RESERVATION_PREFIX = '.OpenCommanderAllocate-'
+
+
 def allocate_smb_staging_file(target, stage, store, identifier, index, relative, saved):
     # Give the empty file its durable identity before it can appear at the
     # payload path. A lost rename acknowledgement can then be retried safely.
     name = hashlib.sha256(os.fsencode(relative)).hexdigest()
-    pending = native_path(stage / ('.OpenCommanderAllocate-' + name))
+    pending = native_path(stage / (SMB_RESERVATION_PREFIX + name))
     if not saved.get('smb_partial_identity'):
         try:
             descriptor = os.open(pending, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_BINARY, 0o600)
@@ -360,6 +363,16 @@ def allocate_smb_staging_file(target, stage, store, identifier, index, relative,
 
 
 def preflight_completed_smb_files(engine, job, index, root, stage):
+    if root.get('smb_identity_tracked') and native_webdav_stage(stage) and exists(stage):
+        # Older Windows builds could leave a reservation without a recorded file identity.
+        # At this point nothing in the transfer needs to be published or removed.
+        with os.scandir(native_path(stage)) as entries:
+            if any(entry.name.startswith(SMB_RESERVATION_PREFIX) for entry in entries):
+                raise SafetyError(
+                    'Unbestätigte Dateireservierung aus einem früheren WebDAV-Auftrag. '
+                    'Übertragung abbrechen und fehlende Elemente erneut übertragen. / '
+                    'Unverified reservation from an earlier WebDAV transfer. '
+                    'Cancel this transfer and retry the remaining items.')
     for relative, saved in engine.transfers.checkpoints(job['id'], index).items():
         if (not saved.get('complete') or not stat.S_ISREG(saved['source'][0])
                 or not (root.get('smb_identity_tracked') or 'smb_partial_identity' in saved)):
@@ -1356,8 +1369,14 @@ def cleanup_completed_stage(job, root):
         if not webdav or getattr(error, 'winerror', None) != 145:
             raise
         payload = stage / 'payload'
+        entries = list(stage.iterdir())
+        if root.get('smb_identity_tracked') and any(entry.name.startswith(SMB_RESERVATION_PREFIX) for entry in entries):
+            raise SafetyError(
+                'Ziel bereits übertragen. Alter WebDAV-Zwischenordner bleibt zur Prüfung erhalten. / '
+                'Destination was already written. The old WebDAV staging folder was retained for inspection.\n'
+                f'{stage}') from error
         # WebClient can keep listing the old payload after a successful MOVE.
-        if list(stage.iterdir()) != [payload] or exists(payload):
+        if entries != [payload] or exists(payload):
             raise
         rename_new(stage, cleanup)
         cleanup.rmdir()
