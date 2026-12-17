@@ -1,0 +1,152 @@
+{
+  "issue": "WIN-20261217-28",
+  "case": "PROP-04",
+  "package": {
+    "product_commit": "729ca9bd4695f8b651501e9bec1d9c9b8b35634d",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "52cf562226b7b29e60c0ffac4fba2b3c3b7ee51088248032f58cd5c70564a688",
+    "zip_bytes": 127195520,
+    "bundle_exe_sha256": "0da532a0c063f15c83115e7baca8e45a3e06ce5fc7540901f3d095676d8db151",
+    "manifest_sha256": "f9be48ef1eacb19817d9aab4722afd9668a7206446b985b14371e4c8c645a7fa",
+    "checked_publisher_google": true
+  },
+  "runs": {
+    "en": {
+      "commit": "729ca9bd4695f8b651501e9bec1d9c9b8b35634d",
+      "exe_sha256": "0da532a0c063f15c83115e7baca8e45a3e06ce5fc7540901f3d095676d8db151",
+      "zip_sha256": "52cf562226b7b29e60c0ffac4fba2b3c3b7ee51088248032f58cd5c70564a688",
+      "language": "en",
+      "qt_scale": 1.0,
+      "entries": [
+        {
+          "Name": "Local Disk (C:)",
+          "Type": "ControlType.TreeItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 744.0,
+          "Top": 321.0,
+          "Width": 1051.0,
+          "Height": 29.0,
+          "Text": null,
+          "Selected": false,
+          "Focused": false
+        },
+        {
+          "Name": "Local Disk (C:)",
+          "Type": "ControlType.TreeItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 48.0,
+          "Top": 321.0,
+          "Width": 1051.0,
+          "Height": 29.0,
+          "Text": null,
+          "Selected": false,
+          "Focused": false
+        }
+      ],
+      "screenshots": [
+        {
+          "name": "tree-label-en-1.png",
+          "sha256": "bc163c842c6b220f5da385163992d12d333844f8ea3ec60d442bd721daa7a1bc",
+          "width": 192,
+          "height": 23,
+          "repository_local_path": "docs/evidence/windows-goal-local/v176-folder-tree-language/tree-label-en-1.png"
+        },
+        {
+          "name": "tree-label-en-2.png",
+          "sha256": "bc163c842c6b220f5da385163992d12d333844f8ea3ec60d442bd721daa7a1bc",
+          "width": 192,
+          "height": 23,
+          "repository_local_path": "docs/evidence/windows-goal-local/v176-folder-tree-language/tree-label-en-2.png"
+        }
+      ],
+      "test_app_closed": true
+    },
+    "de": {
+      "commit": "729ca9bd4695f8b651501e9bec1d9c9b8b35634d",
+      "exe_sha256": "0da532a0c063f15c83115e7baca8e45a3e06ce5fc7540901f3d095676d8db151",
+      "zip_sha256": "52cf562226b7b29e60c0ffac4fba2b3c3b7ee51088248032f58cd5c70564a688",
+      "language": "de",
+      "qt_scale": 1.5,
+      "entries": [
+        {
+          "Name": "Lokaler Datenträger (C:)",
+          "Type": "ControlType.TreeItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 1116.0,
+          "Top": 474.0,
+          "Width": 1549.0,
+          "Height": 43.0,
+          "Text": null,
+          "Selected": false,
+          "Focused": false
+        },
+        {
+          "Name": "Lokaler Datenträger (C:)",
+          "Type": "ControlType.TreeItem",
+          "Value": "",
+          "Enabled": true,
+          "Left": 67.0,
+          "Top": 474.0,
+          "Width": 1549.0,
+          "Height": 43.0,
+          "Text": null,
+          "Selected": false,
+          "Focused": false
+        }
+      ],
+      "screenshots": [
+        {
+          "name": "tree-label-de-1.png",
+          "sha256": "252eda695abfd00f5a3e0de4279930de502a2735b5169d96fea60a1a586cfe0d",
+          "width": 288,
+          "height": 34,
+          "repository_local_path": "docs/evidence/windows-goal-local/v176-folder-tree-language/tree-label-de-1.png"
+        },
+        {
+          "name": "tree-label-de-2.png",
+          "sha256": "ff065a7e75f205879da0ef0dd815cadd4fef0923a9184f0a9ce4d3fe5d96d8de",
+          "width": 288,
+          "height": 34,
+          "repository_local_path": "docs/evidence/windows-goal-local/v176-folder-tree-language/tree-label-de-2.png"
+        }
+      ],
+      "test_app_closed": true
+    }
+  },
+  "baseline": {
+    "display": "Lokaler Datenträger (C:)",
+    "places": 2,
+    "app_language": "en",
+    "package": {
+      "product_commit": "4d12164719a7fa7fa1e75428384869db91c2eb71",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "406fe4f368ec570b2bb085354823534ad50a44d80be925f68374530bb636e42c",
+      "zip_bytes": 127193755,
+      "bundle_exe_sha256": "d4f2413d98d1699823863700481958c745f95d49cbe0833af0e80946b998043a",
+      "manifest_sha256": "721922cfe7903cb1838545922a9a7ab5cc13813aebabccd5f452d3ce0cfb8054",
+      "checked_publisher_google": true
+    },
+    "test_log_sha256": "aa4da3387dc484eb6565d858a360f1dcb8ec67df5eb3377ad030eafebc32e69b",
+    "screenshots": [
+      {
+        "repository_local_path": "build/qa-v175-onedrive-trash-confirm-version/tree-locale/dfa6507da0/baseline-tree-label-1.png",
+        "sha256": "f764ba1300e692cb804c654277f40ee5498edd5dc41fd9133731689a42b49e55"
+      },
+      {
+        "repository_local_path": "build/qa-v175-onedrive-trash-confirm-version/tree-locale/dfa6507da0/baseline-tree-label-2.png",
+        "sha256": "8a908292114c1bef7549e134365904f3705a8d3d4d62a4b7e6b4573d4230590c"
+      }
+    ],
+    "exit_note": "The baseline harness timed out on closing; only its owned fixture process was stopped."
+  },
+  "targeted": {
+    "passed": 5,
+    "junit_sha256": "580e03b7ef80cb75ae1123d65819812d6760b8e40b8f614c8f60f8332653546e"
+  },
+  "matrix_impact": "Additional regression evidence for an already passed case."
+}

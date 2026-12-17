@@ -12,6 +12,15 @@ Zwischen dem dokumentierten 709-Commit 0842dfc und dem veröffentlichten 722-Com
 
 ## Bildvergleich
 
+### Windows v176 · Laufwerksnamen im Ordnerbaum
+
+Im englischen v175 zeigten beide Ordnerbäume «Lokaler Datenträger (C:)». Die entpackte v176 zeigte «Local Disk (C:)» bei 100 Prozent und «Lokaler Datenträger (C:)» bei 150 Prozent auf beiden Seiten. Der Qt-Nachtest prüfte den direkten Sprachwechsel und die unveränderte Qt-Anzeige für benannte Volumes. [Bildbeleg mit Prüfsummen](../evidence/windows-goal-local/prop-04-v176-windows-tree-drive-language-729ca9bd.json)
+
+| Ansicht | Linker Baum | Rechter Baum |
+| --- | --- | --- |
+| Englisch, Hell, 100 % | [Links](../evidence/windows-goal-local/v176-folder-tree-language/tree-label-en-1.png) | [Rechts](../evidence/windows-goal-local/v176-folder-tree-language/tree-label-en-2.png) |
+| Deutsch, Dunkel, 150 % | [Links](../evidence/windows-goal-local/v176-folder-tree-language/tree-label-de-1.png) | [Rechts](../evidence/windows-goal-local/v176-folder-tree-language/tree-label-de-2.png) |
+
 ### Windows v173 · Sichtbarer Tastaturfokus in der Orte-Leiste
 
 In v172 lag ein per Tab fokussierter Favorit nach dem Verkleinern ausserhalb der sichtbaren Orte-Leiste. Die Leertaste öffnete den Ort trotzdem. In v173 scrollt dieselbe Leiste beim Verkleinern zum fokussierten Favoriten. Im entpackten Paket bestand der Ablauf auf Deutsch im dunklen Design bei 150 Prozent und auf Englisch im hellen Design bei 100 Prozent Qt-Prozessskalierung. Die Leertaste öffnete den gewählten Testordner im aktiven Dateibereich. Der zweite Bereich, die Favoritenreihenfolge und die Prüfsummen der Testdateien blieben unverändert. Die Tastaturprobe an der Werkzeugleiste bestand ebenfalls. [v172 Deutsch bei 150 %](../../build/qa-v172-toolbar-resize-focus/places-focus/ffac5861f0/places-focus-compact.png) · [v173 Deutsch bei 150 %](../../build/qa-v173-places-resize-focus/places-focus/c3b0fcbf10/places-focus-compact.png) · [v173 Englisch bei 100 %](../../build/qa-v173-places-resize-focus/places-focus/c087af2496/places-focus-compact.png) · [Prüfprotokoll](../evidence/windows-goal-local/place-01-prop-06-07-v173-places-resize-focus-911ed389.json)

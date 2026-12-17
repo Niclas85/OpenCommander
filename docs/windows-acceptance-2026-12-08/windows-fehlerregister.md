@@ -605,3 +605,7 @@ V173 kürzte den langen Dateinamen in der Bestätigung zum Anbieter-Papierkorb s
 ### WIN-20261217-27 · OneDrive-Papierkorb überschritt die bestätigte Dateiversion
 
 Im entpackten Windows-Paket v174 verschob die OneDrive-Papierkorbaktion die nach Öffnen des Dialogs geänderten Bytes, obwohl die Objekt-ID, Grösse und angezeigte Änderungszeit gleich geblieben waren. V175 liest die OneDrive-Objektversion im Hintergrund, bevor die Bestätigung verfügbar ist. Im lokalen Testdienst erkannte sie beim Bestätigen die geänderte ETag und liess den Bestand ohne Löschaufruf und ohne Historieneintrag erhalten. Eine neue Bestätigung verschob die aktualisierte Datei mit der passenden ETag in den Testpapierkorb. Wiederherstellung und SHA-256 stimmten. Es gab keinen Inhaltsabruf und keinen lokalen Wiederherstellungsordner. [Reproduktion und Paketnachtest](../evidence/windows-goal-local/trash-01-03-v175-onedrive-confirmed-version-4d121647.json)
+
+### WIN-20261217-28 · Laufwerksname im Ordnerbaum
+
+Im englischen v175 zeigten beide Ordnerbäume «Lokaler Datenträger (C:)». Die entpackte v176 zeigte «Local Disk (C:)» bei 100 Prozent und «Lokaler Datenträger (C:)» bei 150 Prozent auf beiden Seiten. Der Qt-Nachtest prüfte den direkten Sprachwechsel und die unveränderte Qt-Anzeige für benannte Volumes. [Paketnachtest](../evidence/windows-goal-local/prop-04-v176-windows-tree-drive-language-729ca9bd.json)
