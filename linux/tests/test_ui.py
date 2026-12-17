@@ -7661,7 +7661,7 @@ def test_icloud_batch_rename_with_versioned_items_and_history(window, app, monke
                                       'rename_title_in_export', 'rename_lost_reply_with_title',
                                       'rename_delayed_html_heading', 'rename_delayed_markdown_heading',
                                       'rename_case_delayed_heading_stable_revision',
-                                      'rename_case_delayed_stage_heading',
+                                      'rename_case_delayed_stage_heading', 'rename_case_lost_undo_bridge_reply',
                                       'rename_case_edited_body_stable_revision',
                                       'rename_delayed_heading_and_body_edit'])
 def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scenario):
@@ -7695,8 +7695,9 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
     requests = []
     native_moves = []
     stale_listing = scenario == 'rename_delayed_listing'
-    stable_revision = scenario in ('rename_case_delayed_heading_stable_revision',
-                                   'rename_case_edited_body_stable_revision')
+    lost_undo_bridge = scenario == 'rename_case_lost_undo_bridge_reply'
+    stable_revision = lost_undo_bridge or scenario in ('rename_case_delayed_heading_stable_revision',
+                                                        'rename_case_edited_body_stable_revision')
     delayed_stage = scenario == 'rename_case_delayed_stage_heading'
     case_only = scenario == 'rename_case' or stable_revision or delayed_stage
     delayed_heading = stable_revision or delayed_stage or scenario in (
@@ -7737,6 +7738,8 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
                 if scenario == 'rename_changed_content':
                     contents = b'<p>Edited by another client</p>'
                     metadata['rev'] = 'edited'
+            if lost_undo_bridge and len(native_moves) == 3:
+                raise SafetyError(dropbox_batch_rename.UNCONFIRMED)
             return response
         assert route == 'files/get_metadata'
         if nested and data == {'path': '/Folder'}:
@@ -7889,9 +7892,19 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
             if scenario != 'rename_lost_reply_with_title':
                 assert contents.startswith(b'<p>Edited')
         else:
-            assert changes.at(1)[0] is None and not window.engine.history
+            if lost_undo_bridge:
+                assert changes.at(1)[0] is not None and len(native_moves) == 3
+                window.engine = FileEngine(window.state_dir)
+                recovered_record, = window.engine.history[0]['records']
+                assert recovered_record['dropbox_rename']['pending'] == native_moves[-1]
+                window.reload_history()
+                window.actions['undo'].trigger()
+                wait(app, lambda: changes.count() == 3 and not pane.loading_bar.isVisible())
+            assert changes.at(changes.count() - 1)[0] is None and not window.engine.history
             if case_only:
-                assert len(native_moves) == 4 and native_moves[2] == native_moves[0]
+                assert len(native_moves) == 4
+                assert native_moves[2].startswith('.OpenCommander-Rename-')
+                assert native_moves[2] != native_moves[0]
             assert metadata['name'] == 'Notiz.paper' and contents == b'<p>Dropbox Paper fixture</p>'
             assert any(item.name == selection['Name'] for item in pane.model.entries)
             assert len(requests) >= 2

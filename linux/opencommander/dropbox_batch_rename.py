@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import time
+import uuid
 
 from . import cloud_checksums, cloud_rename, cloud_targets, cloud_trash, commander_tools, dropbox_exports
 from .cloud_rename import Rejected
@@ -268,6 +269,8 @@ def verify_paper_step(session, item, proof, name):
         raise SafetyError(cloud_trash.CHANGED)
     tree = proof['tree']
     reserved = (proof['original']['name'], proof['stage'], proof['destination'])
+    if 'undo_stage' in proof:
+        reserved += (proof['undo_stage'],)
     in_transition = confirmed != proof['original'] or bool(proof.get('pending'))
     digest = dropbox_exports.verify_rename_export(session, item, tree, reserved, in_transition=in_transition)
     if not in_transition and (item != confirmed or digest != tree['digest']):
@@ -357,5 +360,9 @@ def restore(engine, operation, record):
     verify = verify_paper_step if acknowledge and 'normalized_heading_digest' in proof['tree'] else None
     if acknowledge is not None and verify is None:
         refresh_paper_confirmation(engine, session, proof)
+    if proof['stage'] and acknowledge is not None and 'undo_stage' not in proof:
+        # Reusing the forward path can leave Dropbox exporting that temporary title
+        # after the original name is restored. Keep both names for journal recovery.
+        proof['undo_stage'] = '.OpenCommander-Rename-' + uuid.uuid4().hex + '.paper'
     cloud_rename.restore_staged(engine, operation, record, session, proof, UNCONFIRMED,
                                acknowledge=acknowledge, verify=verify)

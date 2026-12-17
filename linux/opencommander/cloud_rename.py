@@ -175,7 +175,8 @@ def restore_staged(engine, operation, record, session, proof, unconfirmed, *, ac
     elif verify is None and current != proof['confirmed']:
         raise SafetyError(cloud_trash.CHANGED)
     if current['name'] != before['name']:
-        if proof['stage'] and current['name'] == proof['destination']:
-            move_step(engine, session, proof, proof['stage'], acknowledge=acknowledge, verify=verify)
+        stage = proof.get('undo_stage', proof['stage'])
+        if stage and current['name'] == proof['destination']:
+            move_step(engine, session, proof, stage, acknowledge=acknowledge, verify=verify)
         move_step(engine, session, proof, before['name'], acknowledge=acknowledge, verify=verify)
     remove_record(engine, operation, record)
