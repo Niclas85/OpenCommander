@@ -88,8 +88,13 @@ def reservation_path(value):
         prefix = prefix / part
         if remote_location(prefix):
             return prefix.joinpath(*parts[index+1:])
-        if prefix.is_symlink():
-            link = prefix.readlink()
+        try:
+            link = prefix.readlink() if prefix.is_symlink() else None
+        except OSError:
+            # An unavailable mount can hide an alias. Keep the unresolved
+            # suffix reserved and let the worker verify the original mount.
+            return prefix.joinpath(*parts[index+1:])
+        if link is not None:
             prefix = Path(os.path.abspath(link if link.is_absolute() else prefix.parent / link))
             if remote_location(prefix):
                 return prefix.joinpath(*parts[index+1:])

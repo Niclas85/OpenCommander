@@ -11578,6 +11578,32 @@ def test_transfer_resource_checks_never_probe_provider_paths(tmp_path, monkeypat
     assert conflicts(resources(copy), resources(move))
 
 
+
+@pytest.mark.skipif(os.name == 'nt', reason='Linux path reservation probes aliases one component at a time')
+def test_blocked_transfer_keeps_reservation_when_mount_path_is_inaccessible(tmp_path, monkeypatch):
+    from opencommander.transfers_ui import conflicts, resources
+
+    mount = tmp_path / 'unavailable_mount'
+    mount.mkdir()
+    alias = tmp_path / 'target_alias'
+    alias.symlink_to(mount, target_is_directory=True)
+    inaccessible = mount / 'private'
+    original_probe = Path.is_symlink
+
+    def probe(path):
+        if path == inaccessible:
+            raise PermissionError(path)
+        return original_probe(path)
+
+    monkeypatch.setattr(Path, 'is_symlink', probe)
+    copy = dict(sources=[str(tmp_path / 'payload')], directory=str(alias / 'private'))
+    reservations = resources(copy)
+    assert (alias / 'private' / 'payload', True) in reservations
+    assert (inaccessible / 'payload', True) in reservations
+    assert conflicts(reservations, [(inaccessible / 'payload', False)])
+    assert not conflicts(reservations, [(tmp_path / 'other', True)])
+
+
 def test_parallel_paused_job_reserves_source_against_later_move(window, app, monkeypatch):
     import threading
     from opencommander.operations import FileEngine
