@@ -10,6 +10,8 @@ Im vollständigen automatisierten v158-Regressionslauf bestanden 1’523 verschi
 
 **DEVICE-04 in Windows v158.** Kopieren, Umbenennen, Löschen und Rückgängig bestanden auf beschreibbarem NTFS in der entpackten EXE. SHA-256 von Kopie und wiederhergestellter Datei stimmte mit der Quelle überein. Windows beendete die erneute Administratorabfrage vor dem Einbinden des eigenen schreibgeschützten Abbilds. Dieser Teil bleibt offen. [NTFS-Prüfbeleg](../evidence/windows-goal-local/device-04-windows-v158-native-ntfs-7d237b52.json)
 
+**PLACE-06 in Windows v158.** Das native Windows-DVD-Abbild wurde während einer gehaltenen Orte-Ziehgeste erkannt. Die App aktualisierte die Ortsleiste erst nach dem Loslassen. Der neue Platz und beide Dateibereiche blieben auch nach Neustart erhalten. Das Abbild wurde ausgehängt und per SHA-256 geprüft. Der physische USB-Wiederanschluss während der Ziehgeste bleibt offen. [Prüfbeleg](../evidence/windows-goal-local/place-06-windows-v158-native-optical-arrival-7d237b52.json)
+
 Die praktische Windows-Matrix steht bei 135 bestandenen und 23 teilbelegten Fällen. REG-DROP-02 ist in der historischen Matrix abgeschlossen. [Verbleibende praktische Nachweise](windows-offene-abnahme-2026-12-16.md)
 
 **Ortsleiste im entpackten v157-Paket.** Drei verwaiste OneDrive-Testmounts erschienen zusätzlich zum aktiven Testort. Sie wurden regulär ausgehängt. Der gleiche Paketstand zeigte daraufhin genau einen eigenen OneDrive-Ort unter dem gespeicherten Namen und öffnete die erwartete Testdatei. [Native Prüfung und Bereinigungsnachweis](../evidence/windows-goal-local/windows-v157-one-drive-place-after-old-test-mount-cleanup.json)

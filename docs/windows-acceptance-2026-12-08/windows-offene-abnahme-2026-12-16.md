@@ -5,7 +5,7 @@ Die praktische Matrix führt 158 Fälle. Davon sind 135 bestanden und 23 teilbel
 | Fall | Fehlender Nachweis und Voraussetzung |
 | --- | --- |
 | START-09 | In einem vorhandenen separaten Windows-Gast den benötigten optionalen Windows-Dienst gezielt unverfügbar machen und die Bedienbarkeit prüfen. Die ffmpeg-Variante ist belegt. |
-| PLACE-06 | Gesundes USB-Medium mit einer Person am Gerät wieder anschliessen, während die Orts-Ziehgeste aktiv bleibt. Reihenfolge nach Loslassen prüfen. |
+| PLACE-06 | Physisches Testmedium während gehaltener Orte-Ziehgeste wieder anschliessen und anschliessend die gespeicherte Reihenfolge prüfen. Das native schreibgeschützte Windows-DVD-Abbild bestand denselben Ablauf in v158. [Prüfbeleg](../evidence/windows-goal-local/place-06-windows-v158-native-optical-arrival-7d237b52.json) |
 | REC-03 | Separaten Windows-Gast mit D2-Testjournal und eigenem Ziel für den erzwungenen Prozessabbruch während einer laufenden Kopie bereitstellen. |
 | REC-06 | Im separaten Windows-Gast einen eigenen D2-Zwischenstand verändern und die Sperre sichtbar im Paket prüfen. |
 | REC-07 | Im separaten Windows-Gast die Quelle eines pausierten D2-Auftrags ändern und die unveränderten Daten sowie die Wiederaufnahmesperre prüfen. |

@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "product_commit": "7d237b52",
+  "exe_sha256": "c156b888dab3633df2aa9bd43668d544a8f2e92067407ade1a29c573a9137359",
+  "virtual_drive": "OCQA_EJECT (F:)",
+  "real_mouse_drag": true,
+  "os_detected_mount_before_mouse_release": true,
+  "seconds_held_after_mount_detected": 7.55,
+  "volume_hidden_in_places_during_drag": true,
+  "order_after_restart": [
+    "OCQA_EJECT (F:)",
+    "Testort B",
+    "Testort A"
+  ],
+  "both_file_panes_unchanged": true,
+  "physical_usb_volumes_unchanged": true,
+  "test_windows_closed": true,
+  "iso_sha256": "af45aabfc612f844a7c75f22798151e059e984c9e4e3df3333d4bb34883c0dcd",
+  "native_filesystem": "CDFS",
+  "mode": "Native read-only Windows optical image",
+  "virtual_drive_removed": true,
+  "case": "PLACE-06",
+  "build": "Windows v158 x64",
+  "case_status": "partial",
+  "date_local": "2026-12-17",
+  "visible_order_by_phase": {
+    "start": [
+      "OCQA_EJECT (F:)",
+      "Testort A",
+      "Testort B"
+    ],
+    "absent": [
+      "Testort A",
+      "Testort B"
+    ],
+    "during-drag": [
+      "Testort A",
+      "Testort B"
+    ],
+    "after": [
+      "OCQA_EJECT (F:)",
+      "Testort B",
+      "Testort A"
+    ],
+    "reopened": [
+      "OCQA_EJECT (F:)",
+      "Testort B",
+      "Testort A"
+    ]
+  },
+  "missing": "Physical USB reattachment during the held gesture with the documented test setup.",
+  "earlier_confirmation_audit": "The historical USB harness displayed “Ergebnis gespeichert” for both pass and fail. The matching output file was not recovered. The wording does not establish the historical test status."
+}
