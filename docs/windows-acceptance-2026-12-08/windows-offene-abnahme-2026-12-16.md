@@ -1,6 +1,6 @@
 # Offene Windows-Funktionsabnahme vom 17. Dezember 2026
 
-Die praktische Matrix führt 158 Fälle. Davon sind 146 bestanden und 12 teilbelegt. Die folgenden Voraussetzungen ergeben sich aus dem Soll und den bereits vorhandenen Paketbelegen. Die automatisierten Tests haben eine eigene Auswertung. [Praktische Prüffälle](windows-acceptance-cases.csv)
+Die praktische Matrix führt 158 Fälle. Davon sind 148 bestanden und 10 teilbelegt. Die folgenden Voraussetzungen ergeben sich aus dem Soll und den bereits vorhandenen Paketbelegen. Die automatisierten Tests haben eine eigene Auswertung. [Praktische Prüffälle](windows-acceptance-cases.csv)
 
 Normale App- und Cloud-Tests laufen direkt auf dem Windows-Rechner. Für freigegebene Live-Prüfungen sind die vorhandenen Nutzerkonten im vereinbarten QA-Umfang vorgesehen. Dazu gehören Dateiliste, erneutes Öffnen der bestehenden Verbindung und Dateiaktionen mit eigenen Testdateien in einem dafür vorgesehenen Ordner. Für OneDrive und Google Drive gilt die vereinbarte Begrenzung auf ein isoliertes Profil und den QA-Ordner. Ein echter kontoweiter Widerruf oder eine Änderung der Anbieterrichtlinie braucht einen getrennten Testzugang oder eine ausdrückliche Freigabe für genau diesen Eingriff. Für die aktuelle Abnahme gelten kurze Funktionstests direkt auf Windows. VM-Varianten und der zweistündige Dauerlauf entfallen gemäss Vorgabe vom 17. Dezember. Die bereits geprüfte kurze Parallelitätsprobe zählt als SAFE-06-Funktionsnachweis.
 
@@ -14,8 +14,6 @@ Normale App- und Cloud-Tests laufen direkt auf dem Windows-Rechner. Für freigeg
 | CLOUD-05 | Dedizierter Anbieter-Testzugang für einen echten Widerruf, insbesondere Microsoft. In v161 sind Kaltstart während eines simulierten Dropbox-OAuth-Ausfalls, manuelle Wiederholung, Neustart und Abgrenzung zum widerrufenen Erneuerungstoken belegt. [Prüfbeleg](../evidence/windows-goal-local/cloud-05-v161-dropbox-cold-start-f8dead0d.json) |
 | CLOUD-09 | Dediziertes Anbieter-Testkonto, dessen Richtlinie die öffentliche Linkfreigabe tatsächlich verbietet. Erstellen und Widerrufen eigener Links sind live belegt. Die native Dialogprüfung mit v162 bestätigte die simulierten Dropbox-Richtlinienablehnungen in beiden Sprachen. [Prüfbeleg](../evidence/windows-goal-local/cloud-09-v162-dropbox-sharing-policy-02cc8061.json) |
 | DEVICE-01 | Echtes iPhone mit Datenkabel, entsperrtem Gerät, Gerätefreigabe und entbehrlicher Testaufnahme. Medienzugriff und Aktualisierung beim Abziehen prüfen. |
-| DEVICE-02 | Gesundes entbehrliches physisches USB-Medium mit einer Person zum Wiederanschluss. Im aktuellen Paket sicheren Auswurf im Leerlauf und erneutes Öffnen prüfen. |
-| DEVICE-03 | Gesundes entbehrliches Wechselmedium und eine Person am Gerät für den kontrollierten Verlust während der Kopie. Für den ergänzenden Nachtest ein nativ eingebundenes eigenes NTFS-Testabbild bereitstellen. Das 96-MiB-Szenario in v171 mit NTFS-Backing über WinFsp ist belegt. [Prüfbeleg](../evidence/windows-goal-local/device-03-v171-winfsp-reconnect-progress-83ec0480.json) |
 | DEVICE-06 | Gesundes natives exFAT-Testvolume für D1, Namensgrenzen, Unicode und SHA-256 mit dem aktuellen Paket. Für die verbleibende Read-only-Variante ein entsprechend eingebundenes eigenes Testabbild. |
 | MEDIA-09 | Live-Grenzprüfung mit einem synthetischen Video über 2 GiB in dedizierten Dropbox- und iCloud-Testordnern. Die exakte Grenze, Zeitlimit, Cachebereinigung und folgende Bildvorschau sind in v159 über WinFsp-WebDAV belegt. [Prüfbeleg](../evidence/windows-goal-local/media-09-v159-winfsp-exact-video-limit-eec043fa.json) |
 
@@ -24,3 +22,5 @@ Die vier Start- und Installationsfälle wurden mit v128 im separaten Windows-Sta
 Die neun abgeschlossenen Funktionsfälle und ihre Zuordnung zu den Windows-Paketbelegen sind dokumentiert. [Kurzabnahme und SHA-256](../evidence/windows-goal-local/windows-v183-short-native-function-acceptance-27401dd2.json)
 
 REC-09 bestand den Nachtest in v183 mit zwei nativen Windows-Testabbildern. Der physische Wechsellauf aus einem früheren Windows-Paket bleibt separat ausgewiesen. [Laufwerkswechsel, Fortsetzen und Rückgängig](../evidence/windows-goal-local/rec-09-v183-native-drive-swap-resume-27401dd2.json)
+
+DEVICE-02 und DEVICE-03 bestanden die kurze Funktionsprüfung am aktuellen Windows-Paket mit eigenen Testmedien. [Einbinden, Auswerfen und Wiederaufnahme](../evidence/windows-goal-local/device-02-03-v183-native-mount-eject-recovery-27401dd2.json)

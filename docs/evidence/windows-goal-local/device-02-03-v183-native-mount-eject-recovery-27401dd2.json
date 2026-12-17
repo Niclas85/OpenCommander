@@ -1,0 +1,149 @@
+{
+  "package": {
+    "product_commit": "27401dd28625eae1d8919466e2a7a69a52d4bd8b",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "aeca04c36002f08aa408f20d6b640f5d8c52819ad8ec262112437b3ba65e620c",
+    "zip_bytes": 127207461,
+    "bundle_exe_sha256": "db7cd499e1c18e4c602b2c90c94d36be07ad2d46cea707110f0a05e808a54430",
+    "manifest_sha256": "59beaf47cf3525c1067ff6969ca02010cde24ed502ad63c55f51f96677bb54d7",
+    "checked_publisher_google": true
+  },
+  "scope": "Short tests in the stock Windows application on the Windows host. A private native CDFS image and an NTFS-backed WinFsp test volume were used. The connected physical USB disk was left untouched. The earlier physical DEVICE-02 evidence remains in the matrix.",
+  "device_02": {
+    "app_version": "v183",
+    "scope": "privates Windows-DVD-Abbild CDFS",
+    "exe_sha256": "db7cd499e1c18e4c602b2c90c94d36be07ad2d46cea707110f0a05e808a54430",
+    "package": {
+      "product_commit": "27401dd28625eae1d8919466e2a7a69a52d4bd8b",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "aeca04c36002f08aa408f20d6b640f5d8c52819ad8ec262112437b3ba65e620c",
+      "zip_bytes": 127207461,
+      "bundle_exe_sha256": "db7cd499e1c18e4c602b2c90c94d36be07ad2d46cea707110f0a05e808a54430",
+      "manifest_sha256": "59beaf47cf3525c1067ff6969ca02010cde24ed502ad63c55f51f96677bb54d7",
+      "checked_publisher_google": true
+    },
+    "iso_sha256_before": "ce5b440808ede7b432c8016d175f86f099b56489ca719824e301c834274ebbbe",
+    "independent_readonly_error": 13,
+    "paused_eject_rejected": true,
+    "paused_job_id": "e3eb3fcdc83946edbe45f37d8b7ac70e",
+    "warning": "An unfinished transfer uses this drive.",
+    "resumed_copy_sha256": "66f81bd67691d80e74888344b79a46f284a2a16ded943bacbfe6f3f0e8a615e8",
+    "source_file_sha256": "66f81bd67691d80e74888344b79a46f284a2a16ded943bacbfe6f3f0e8a615e8",
+    "history_receipt_id": "4fb00f1a30294ccabf8de81c07df1f78",
+    "reinserted": true,
+    "reopened_in_app": true,
+    "reinserted_sha256": "66f81bd67691d80e74888344b79a46f284a2a16ded943bacbfe6f3f0e8a615e8",
+    "status": "verified",
+    "windows_volume_label": "OCQA_EJECT",
+    "windows_filesystem": "CDFS",
+    "attachment_removed": true,
+    "place_removed": true,
+    "original_left_folder_restored": true,
+    "action_surface": "Connections dialog",
+    "second_pane_visible": true,
+    "own_test_window_closed": true,
+    "own_disk_detached": true,
+    "iso_sha256_after": "ce5b440808ede7b432c8016d175f86f099b56489ca719824e301c834274ebbbe"
+  },
+  "device_03": {
+    "case": "DEVICE-03",
+    "build": "Windows v183 x64",
+    "product_commit": "27401dd28625eae1d8919466e2a7a69a52d4bd8b",
+    "archive_sha256": "aeca04c36002f08aa408f20d6b640f5d8c52819ad8ec262112437b3ba65e620c",
+    "exe_sha256": "db7cd499e1c18e4c602b2c90c94d36be07ad2d46cea707110f0a05e808a54430",
+    "source_sha256": "7605c57ebf5729cb024a76f7b123f529ada1e9cc3a4a0a7a2b8cd133cc556c4b",
+    "control_sha256": "c625ec26912dc0b014bd933f7b0fc4b82aeb6f2a2e08165e96108bc676b4bdbb",
+    "variant": "NTFS-backed WinFsp test mount",
+    "physical_device_used": false,
+    "job_id": "622c358c93eb41ba910fe229f8899a61",
+    "target_bytes_before_disconnect": 4222976,
+    "seconds_from_unmount_to_notice": 1.109,
+    "visible_notice": [
+      "Copy · QA interrupted transfer.bin · Paused · reconnect destination drive · Target progress unverified",
+      "Copy · QA interrupted transfer.bin · Paused · reconnect destination drive · Target progress unverified",
+      "Copy · QA interrupted transfer.bin · Paused · reconnect destination drive · Target progress unverified"
+    ],
+    "saved_during_notice": "paused",
+    "handed_to_windows_before_disconnect": 16777216,
+    "buffered_bytes_details": [
+      "Paused · reconnect destination drive · Target progress unverified\nHanded to Windows: 16.0 MiB / 96.0 MiB\nTotal active time 0 s\nQA interrupted transfer.bin\nUrsprüngliches Ziellaufwerk erneut verbinden und fortsetzen. / Reconnect the original destination drive and resume: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v183-folder-tree-layout\\device-03\\9a28ba346c\\QA mounted transfer target\nLast error before resume: [Errno 9] Bad file descriptor"
+    ],
+    "bytes_after_disconnect": 4222976,
+    "expected_bytes": 100663296,
+    "persisted_destination_guard": {
+      "path": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v183-folder-tree-layout\\device-03\\9a28ba346c\\QA mounted transfer target",
+      "mount": {
+        "root": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v183-folder-tree-layout\\device-03\\9a28ba346c\\QA mounted transfer target",
+        "filesystem": "fuse.rclone",
+        "device": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v183-folder-tree-layout\\device-03\\9a28ba346c\\QA mounted transfer target"
+      }
+    },
+    "visible_compact_before_restart": [
+      "Copy · QA interrupted transfer.bin · Paused · reconnect destination drive · Target progress unverified",
+      "Copy · QA interrupted transfer.bin · Paused · reconnect destination drive · Target progress unverified"
+    ],
+    "status": "passed",
+    "no_visible_final_name": true,
+    "no_success_receipt": true,
+    "unmounted_path_empty": true,
+    "screenshot": {
+      "name": "interrupted-transfer.png",
+      "sha256": "c409be6d5da7a0099b3f89120a728caf0bb14a706ee031e9a6f55a35a232e186",
+      "width": 1270,
+      "height": 880
+    },
+    "saved_after_close": "paused",
+    "visible_without_mount_after_restart": [
+      "Paused · reconnect destination drive · Target progress unverified\nHanded to Windows: 16.0 MiB / 96.0 MiB\nTotal active time 0 s\nQA interrupted transfer.bin\nUrsprüngliches Ziellaufwerk erneut verbinden und fortsetzen. / Reconnect the original destination drive and resume: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v183-folder-tree-layout\\device-03\\9a28ba346c\\QA mounted transfer target\nLast error before resume: [Errno 9] Bad file descriptor"
+    ],
+    "restart_screenshot": {
+      "name": "interrupted-after-restart.png",
+      "sha256": "dc46770bc9acce0f2f3f17c66cb54ce1fa502af4ea5af0470141d4071d011e64",
+      "width": 1270,
+      "height": 880
+    },
+    "verified_completion_labels": [
+      "Completed · 100% · 96.0 MiB / 96.0 MiB · 1 / 1 files\nTotal active time 1 s\n\nrclone: Unvollständige Datei beim Fortsetzen neu geschrieben; fertige Dateien erhalten / Partial file restarted on resume; completed files retained\nLast error before resume: Ursprüngliches Ziellaufwerk erneut verbinden und fortsetzen. / Reconnect the original destination drive and resume: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v183-folder-tree-layout\\device-03\\9a28ba346c\\QA mounted transfer target"
+    ],
+    "resumed_same_job": true,
+    "destination_sha256": "7605c57ebf5729cb024a76f7b123f529ada1e9cc3a4a0a7a2b8cd133cc556c4b",
+    "receipt_id": "7cfc0b658627456886b144d806cfdb20",
+    "undo_after_restart": true,
+    "test_volume_detached": true,
+    "app_closed": true
+  },
+  "assets": [
+    {
+      "repository_local_path": "build/qa-v183-folder-tree-layout/2948588cee/optical/optical-blocked.json",
+      "sha256": "e1416e8243d28d66b8932ded52613edf38858c0bb91fa88b02c6e84777e74831"
+    },
+    {
+      "repository_local_path": "build/qa-v183-folder-tree-layout/2948588cee/optical/optical-reopened.json",
+      "sha256": "8475d5d4f7f193868acce642c69d0a2aa3e85a8788188c2d54c770766861ce23"
+    },
+    {
+      "repository_local_path": "build/qa-v183-folder-tree-layout/2948588cee/optical/optical-confirm-owned.json",
+      "sha256": "50963fc57e6f6f27d464853f1c8b95eaec7fdea4e044237a478460957e918c74"
+    },
+    {
+      "repository_local_path": "build/qa-v183-folder-tree-layout/device-03/9a28ba346c/interrupted-transfer.png",
+      "sha256": "c409be6d5da7a0099b3f89120a728caf0bb14a706ee031e9a6f55a35a232e186"
+    },
+    {
+      "repository_local_path": "build/qa-v183-folder-tree-layout/device-03/9a28ba346c/interrupted-after-restart.png",
+      "sha256": "dc46770bc9acce0f2f3f17c66cb54ce1fa502af4ea5af0470141d4071d011e64"
+    }
+  ],
+  "raw_proofs": [
+    {
+      "repository_local_path": "build/qa-v183-folder-tree-layout/2948588cee/optical/proof.json",
+      "sha256": "df3568c3723a6869818e3ef9b3cc5c76c19b993234250daec24f71a1c1038efb"
+    },
+    {
+      "repository_local_path": "build/qa-v183-folder-tree-layout/device-03/9a28ba346c/target-disconnect-proof.json",
+      "sha256": "485b095bd4e009975cde0bca854c3e9ceca3fda0f8805bd56e7146fcb2c2b67a"
+    }
+  ]
+}
