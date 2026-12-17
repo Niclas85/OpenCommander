@@ -1,6 +1,7 @@
 TEXT = {
 'en': {
  'provider_trash':'Online trash', 'provider_trash_confirmation':'Move to trash',
+ 'provider_trash_check':'Checking item versions …',
  'provider_trash_restore':'The selected items will go to the online trash at {provider}. Restore them there.',
  'mkdir':'New folder', 'copy':'Copy', 'move':'Move', 'rename':'Rename', 'trash':'Remove', 'zip':'Create ZIP',
  'copy_other_pane':'Copy to other pane', 'move_other_pane':'Move to other pane',
@@ -38,6 +39,7 @@ TEXT = {
 },
 'de': {
  'provider_trash':'Online-Papierkorb', 'provider_trash_confirmation':'In den Papierkorb legen',
+ 'provider_trash_check':'Dateiversionen werden geprüft …',
  'provider_trash_restore':'Die ausgewählten Elemente kommen in den Online-Papierkorb bei {provider}. Dort kannst du sie wiederherstellen.',
  'mkdir':'Neuer Ordner', 'copy':'Kopieren', 'move':'Verschieben', 'rename':'Umbenennen', 'trash':'Entfernen', 'zip':'ZIP erstellen',
  'copy_other_pane':'In anderen Bereich kopieren', 'move_other_pane':'In anderen Bereich verschieben',

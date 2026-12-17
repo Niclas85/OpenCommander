@@ -37,7 +37,7 @@ class Selection:
     relative: str
     version: tuple
     identity: str
-    recycle_etag: str | None = None
+    recycle_version: str | None = None
 
 
 def unavailable_message():
@@ -334,7 +334,7 @@ def native_google_document(entry):
 
 def selection_record(selection):
     saved = asdict(selection)
-    saved.pop('recycle_etag')
+    saved.pop('recycle_version')
     saved['path'] = str(selection.path)
     saved['version'] = list(selection.version)
     return saved
@@ -1269,6 +1269,79 @@ def _onedrive_recycle_target(config, selection, entry, cancel):
     return prepare_recycle(config, profile['id'], relative, entry, cancel)
 
 
+def requires_trash_version(kind, directory):
+    return kind == 'onedrive' or (kind == 'dropbox' and not directory)
+
+
+def _dropbox_file_trash(config, selection, cancel, *, revision=None):
+    """Read or recycle an app-managed Dropbox file by its verified path and revision."""
+    from http.client import HTTPException
+    from urllib.error import HTTPError, URLError
+    from urllib.request import Request, build_opener
+
+    from .cloud_actions import _NoRedirect
+    from .operations import Cancelled
+
+    profile = selection.profile
+    section = _read_section(config, profile)
+    if _identity(config, profile, snapshot=section) != selection.identity:
+        raise SafetyError(_CHANGED)
+    try:
+        token = json.loads(section['token'])['access_token']
+    except (KeyError, TypeError, ValueError):
+        raise SafetyError(_UNSAFE) from None
+    namespace = section.get('root_namespace', '')
+    if (not isinstance(token, str) or not re.fullmatch(r'[!-~]{1,16384}', token)
+            or (namespace and not re.fullmatch(r'[0-9]{1,32}', namespace))
+            or any(section.get(name) for name in ('impersonate', 'endpoint'))):
+        raise SafetyError(_UNSAFE)
+
+    base = profile.get('remote_directory', '').strip('/')
+    path = '/' + (PurePosixPath(base) / selection.relative).as_posix()
+    body = {'path': path}
+    route = 'get_metadata'
+    if revision is not None:
+        if not re.fullmatch(r'[0-9a-f]{9,256}', revision):
+            raise SafetyError(_CHANGED)
+        body['parent_rev'] = revision
+        route = 'delete_v2'
+    headers = {'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json',
+               'Cache-Control': 'no-cache'}
+    if namespace:
+        headers['Dropbox-API-Path-Root'] = json.dumps({'.tag': 'namespace_id', 'namespace_id': namespace})
+    request = Request('https://api.dropboxapi.com/2/files/' + route,
+                      data=json.dumps(body).encode('utf-8'), headers=headers)
+    if cancel.is_set():
+        raise Cancelled()
+    try:
+        with build_opener(_NoRedirect).open(request, timeout=10) as response:
+            data = response.read(65537)
+        result = json.loads(data) if len(data) <= 65536 else None
+    except HTTPError as error:
+        with error:
+            status = error.code
+        if status in (404, 409):
+            raise SafetyError(_CHANGED) from None
+        if status == 403:
+            raise _ProviderTrashDenied('Dropbox verweigert den Papierkorb. Berechtigungen prüfen. / '
+                                       'Dropbox denied the trash operation. Check permissions.') from None
+        if status == 401:
+            raise SafetyError('Dropbox-Anmeldung prüfen. / Check Dropbox sign-in.') from None
+        raise SafetyError(_UNCERTAIN if revision is not None else _UNSAFE) from None
+    except (URLError, OSError, HTTPException, ValueError):
+        raise SafetyError(_UNCERTAIN if revision is not None else _UNSAFE) from None
+    if revision is not None and isinstance(result, dict):
+        result = result.get('metadata')
+    current_revision = result.get('rev') if isinstance(result, dict) else None
+    if (not isinstance(current_revision, str) or not re.fullmatch(r'[0-9a-f]{9,256}', current_revision)
+            or result.get('id') != selection.version[0] or result.get('.tag') != 'file'
+            or result.get('size') != selection.version[2]):
+        raise SafetyError(_UNCERTAIN if revision is not None else _CHANGED)
+    if revision is not None and current_revision != revision:
+        raise SafetyError(_UNCERTAIN)
+    return current_revision
+
+
 def prepare_trash_confirmation(main, selections, cancel):
     prepared = []
     for selection, entry in selections:
@@ -1279,7 +1352,12 @@ def prepare_trash_confirmation(main, selections, cancel):
             target = _onedrive_recycle_target(config, selection, entry, cancel)
             if _identity(config, profile) != selection.identity:
                 raise SafetyError(_CHANGED)
-            selection = replace(selection, recycle_etag=target.etag)
+            selection = replace(selection, recycle_version=target.etag)
+        elif requires_trash_version(profile['kind'], entry.directory):
+            verify_read_selection(main, selection, cancel)
+            config = config_for(main, profile)
+            revision = _dropbox_file_trash(config, selection, cancel)
+            selection = replace(selection, recycle_version=revision)
         prepared.append((selection, entry))
     return prepared
 
@@ -1308,9 +1386,13 @@ def move_to_trash(main, engine, selections):
                     from .onedrive_recycle import recycle
                     target = _onedrive_recycle_target(config, selection, entry, engine.cancel)
                     if ((_identity(config, profile) != selection.identity)
-                            or (selection.recycle_etag is not None and selection.recycle_etag != target.etag)):
+                            or (selection.recycle_version is not None and selection.recycle_version != target.etag)):
                         raise SafetyError(_CHANGED)
                     recycle(config, profile['id'], target, engine.cancel)
+                elif requires_trash_version(profile['kind'], entry.directory):
+                    if selection.recycle_version is None:
+                        raise SafetyError(_CHANGED)
+                    _dropbox_file_trash(config, selection, engine.cancel, revision=selection.recycle_version)
                 else:
                     _send_to_trash(main, binary, config, selection, entry.directory, engine.cancel)
             except _ProviderTrashDenied:

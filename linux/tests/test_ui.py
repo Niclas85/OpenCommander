@@ -572,8 +572,9 @@ def test_provider_trash_confirmation_keeps_full_names_available(window, app, mon
     assert observed['format'] == Qt.PlainText
 
 
-@pytest.mark.skipif(os.name != 'nt', reason='Windows direct OneDrive trash')
-def test_onedrive_trash_confirmation_waits_for_provider_version(window, app, monkeypatch):
+@pytest.mark.skipif(os.name != 'nt', reason='Windows direct online trash')
+@pytest.mark.parametrize('provider', ['onedrive', 'dropbox'])
+def test_provider_trash_confirmation_waits_for_version(window, app, monkeypatch, provider):
     from threading import Event
 
     from PySide6.QtCore import QTimer
@@ -584,7 +585,7 @@ def test_onedrive_trash_confirmation_waits_for_provider_version(window, app, mon
     entry_selection, prepared_selection = object(), object()
     release = Event()
     observed = {}
-    monkeypatch.setattr(cloud_trash, 'provider_for', lambda *_: 'onedrive')
+    monkeypatch.setattr(cloud_trash, 'provider_for', lambda *_: provider)
     monkeypatch.setattr(cloud_trash, 'select', lambda *_: entry_selection)
 
     def prepare(_, selections, cancel):
@@ -614,7 +615,7 @@ def test_onedrive_trash_confirmation_waits_for_provider_version(window, app, mon
 
     QTimer.singleShot(0, inspect_dialog)
     result = window.confirm_removal([entry], window)
-    assert observed['disabled_during_check'] and 'Checking OneDrive item versions' in observed['status']
+    assert observed['disabled_during_check'] and observed['status'] == window.tr_key('provider_trash_check')
     assert result == ([entry.path], [(prepared_selection, entry)])
 
 

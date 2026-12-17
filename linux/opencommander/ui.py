@@ -3350,7 +3350,7 @@ class MainWindow(QMainWindow):
         return self.tr_key('confirm_trash') + '\n' + self.file_confirmation_names(paths)
 
     def confirm_removal(self, entries, owner):
-        from .cloud_trash import PROVIDERS, provider_for, select, unavailable_message
+        from .cloud_trash import PROVIDERS, provider_for, requires_trash_version, select, unavailable_message
         paths = [entry.path for entry in entries]
         providers = [provider_for(self, path) for path in paths] if os.name == 'nt' else []
         selections = None
@@ -3378,13 +3378,13 @@ class MainWindow(QMainWindow):
             dialog.setDefaultButton(cancel)
             dialog.setEscapeButton(cancel)
             stopped = threading.Event()
-            prepared = 'onedrive' not in providers
+            prepared = not any(requires_trash_version(kind, entry.directory)
+                               for kind, entry in zip(providers, entries))
             if not prepared:
                 from .cloud_trash import prepare_trash_confirmation
 
                 confirm.setEnabled(False)
-                dialog.setInformativeText('OneDrive-Dateiversionen werden geprüft …' if self.language == 'de'
-                                          else 'Checking OneDrive item versions …')
+                dialog.setInformativeText(self.tr_key('provider_trash_check'))
                 task = Task(lambda: prepare_trash_confirmation(self, selections, stopped))
 
                 def ready(value, error):

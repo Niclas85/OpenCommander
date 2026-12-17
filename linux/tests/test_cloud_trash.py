@@ -101,6 +101,59 @@ def test_onedrive_publication_receipt_binds_the_item_and_quickxorhash(drive, mon
         cloud_trash.mounted_move_file_receipt(main, entry.path, Event())
 
 
+@pytest.mark.parametrize('changed', [False, True])
+def test_dropbox_file_recycles_only_the_confirmed_revision(drive, monkeypatch, changed):
+    from dataclasses import replace
+    from io import BytesIO
+    import json
+    from threading import Event
+    from urllib.error import HTTPError
+    import urllib.request
+
+    main, config, profile, original, info = drive
+    profile['kind'] = 'dropbox'
+    config.write_text('[oc_fixture]\ntype = dropbox\nroot_namespace = 123\n'
+                      'token = {"access_token":"synthetic","refresh_token":"fixture"}\n',
+                      encoding='utf-8')
+    info['ID'] = 'id:fixture'
+    entry = replace(original, provider_id=info['ID'], provider_version=cloud_trash.version(info))
+    selection = cloud_trash.select(main, entry)
+    engine = FileEngine(main.state_dir)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone')
+    monkeypatch.setattr(cloud_trash, '_parent_rows', lambda *args: [info])
+    monkeypatch.setattr(cloud_trash.subprocess, 'run', lambda *args, **kwargs: pytest.fail('Unconditional trash attempt'))
+
+    live_revision = '01234567890a'
+    requests = []
+
+    def request(req, timeout):
+        payload = json.loads(req.data)
+        requests.append((req.full_url.rsplit('/', 1)[-1], payload))
+        assert json.loads(req.get_header('Dropbox-api-path-root'))['namespace_id'] == '123'
+        assert payload['path'] == '/qa/fixture.txt'
+        row = {'.tag': 'file', 'id': info['ID'], 'size': info['Size'], 'rev': live_revision}
+        if req.full_url.endswith('/delete_v2'):
+            if payload['parent_rev'] != live_revision:
+                raise HTTPError(req.full_url, 409, 'stale revision', {}, BytesIO())
+            row = {'metadata': row}
+        return BytesIO(json.dumps(row).encode())
+
+    monkeypatch.setattr(urllib.request, 'build_opener', lambda *_: SimpleNamespace(open=request))
+    prepared = cloud_trash.prepare_trash_confirmation(main, [(selection, entry)], Event())
+    assert prepared[0][0].recycle_version == live_revision
+    assert 'recycle_version' not in cloud_trash.selection_record(prepared[0][0])
+    if changed:
+        live_revision = '01234567890b'
+        with pytest.raises(SafetyError, match='Cloud item or connection changed'):
+            cloud_trash.move_to_trash(main, engine, prepared)
+        assert not engine.history
+    else:
+        cloud_trash.move_to_trash(main, engine, prepared)
+        assert len(engine.history) == 1
+    assert requests == [('get_metadata', {'path': '/qa/fixture.txt'}),
+                        ('delete_v2', {'path': '/qa/fixture.txt', 'parent_rev': '01234567890a'})]
+
+
 def test_stale_or_ambiguous_selection_never_launches_delete(drive, monkeypatch):
     main, _, _, entry, info = drive
     selection = cloud_trash.select(main, entry)
@@ -220,8 +273,8 @@ def test_onedrive_trash_uses_the_version_from_its_confirmation(drive, monkeypatc
     monkeypatch.setattr(onedrive_recycle, 'recycle', lambda _, __, target, ___: recycled.append(target))
 
     prepared = cloud_trash.prepare_trash_confirmation(main, [(selection, entry)], Event())
-    assert prepared[0][0].recycle_etag == old.etag
-    assert 'recycle_etag' not in cloud_trash.selection_record(prepared[0][0])
+    assert prepared[0][0].recycle_version == old.etag
+    assert 'recycle_version' not in cloud_trash.selection_record(prepared[0][0])
     engine = FileEngine(main.state_dir)
     if changed:
         with pytest.raises(SafetyError, match='Cloud item or connection changed'):
