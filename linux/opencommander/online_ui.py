@@ -75,6 +75,64 @@ def private_config(state):
 
 
 def probe_cloud_profile(binary, config, profile, cancel):
+    from .cloud_listing import CloudAccountCheckError
+
+    kind, identifier = profile['kind'], profile['id']
+    if os.name != 'nt' or kind not in ('drive', 'dropbox', 'onedrive'):
+        return _probe_cloud_profile(binary, config, profile, cancel)
+    parsed = server.read_config(config, strict=True)
+    original = dict(parsed[identifier]) if parsed.has_section(identifier) else {}
+    renewable = _renewable_cloud_token(original)
+    if renewable is None:
+        return _probe_cloud_profile(binary, config, profile, cancel)
+
+    # rclone may update its configuration while checking the listing. A
+    # renewable draft remains authoritative until the new token is verified.
+    with tempfile.TemporaryDirectory(prefix='cloud-verify-', dir=config.parent) as directory:
+        from .windows_native import protect_private_directory
+
+        protected = Path(directory)
+        protect_private_directory(protected)
+        snapshot = protected / 'rclone.conf'
+        server.write_config(snapshot, identifier, original)
+        _probe_cloud_profile(binary, snapshot, profile, cancel, initial_token=renewable)
+        if cancel.is_set():
+            raise RuntimeError('Abgebrochen / Cancelled')
+        parsed = server.read_config(snapshot, strict=True)
+        updated = dict(parsed[identifier]) if parsed.has_section(identifier) else {}
+        token = _renewable_cloud_token(updated)
+        if token is None or not isinstance(token.get('access_token'), str) or not token['access_token'].strip():
+            raise _incomplete_cloud_sign_in()
+        if dict(updated, token=original['token']) != original:
+            raise CloudAccountCheckError('Cloud-Profil während der Prüfung geändert. / '
+                                         'The cloud profile changed during verification.')
+        if token != renewable:
+            current = server.read_config(config, strict=True)
+            if not current.has_section(identifier) or dict(current[identifier]) != original:
+                raise CloudAccountCheckError('Cloud-Profil während der Prüfung geändert. / '
+                                             'The cloud profile changed during verification.')
+            server.write_config(config, identifier, dict(original, token=updated['token']))
+
+
+def _renewable_cloud_token(section):
+    if section.get('client_credentials', 'false').lower() != 'false':
+        return None
+    try:
+        token = json.loads(section.get('token', ''))
+    except ValueError:
+        return None
+    refresh = token.get('refresh_token') if isinstance(token, dict) else None
+    return token if isinstance(refresh, str) and refresh.strip() else None
+
+
+def _incomplete_cloud_sign_in():
+    from .cloud_listing import CloudError
+
+    return CloudError('Erneuerte Cloud-Anmeldung unvollständig. Verbindung erneut prüfen. / '
+                      'The refreshed cloud sign-in is incomplete. Check the connection again.', True)
+
+
+def _probe_cloud_profile(binary, config, profile, cancel, *, initial_token=None):
     from .cloud_listing import CloudAuthenticationError, query
     from .external_cloud import remote_for
 
@@ -91,14 +149,12 @@ def probe_cloud_profile(binary, config, profile, cancel):
     except CloudAuthenticationError as error:
         if not error.retry_authorization or kind not in ('drive', 'dropbox', 'onedrive'):
             raise
-        section = dict(server.read_config(config)[identifier])
-        if section.get('client_credentials', 'false').lower() != 'false':
-            raise
-        try:
-            token = json.loads(section.get('token', ''))
-        except ValueError:
-            token = None
-        if not isinstance(token, dict) or not isinstance(token.get('refresh_token'), str) or not token['refresh_token']:
+        parsed = server.read_config(config, strict=True)
+        section = dict(parsed[identifier]) if parsed.has_section(identifier) else {}
+        token = _renewable_cloud_token(section)
+        if token is None:
+            if initial_token is not None:
+                raise _incomplete_cloud_sign_in() from None
             raise
         if cancel.is_set():
             raise RuntimeError('Abgebrochen / Cancelled')
@@ -111,12 +167,18 @@ def probe_cloud_profile(binary, config, profile, cancel):
             if os.name == 'nt':
                 from .windows_native import protect_private_directory
                 protect_private_directory(retry.parent)
-            token['expiry'] = '1970-01-01T00:00:00Z'
+            forced = initial_token is None or token == initial_token
+            if forced:
+                token['expiry'] = '1970-01-01T00:00:00Z'
             server.write_config(retry, identifier, dict(section, token=json.dumps(token)))
             read(retry)
             if cancel.is_set():
                 raise RuntimeError('Abgebrochen / Cancelled')
-            server.write_config(config, identifier, dict(server.read_config(retry)[identifier]))
+            updated = dict(server.read_config(retry, strict=True)[identifier])
+            # A successful read does not mean rclone replaced the synthetic expiry.
+            if initial_token is not None and forced and _renewable_cloud_token(updated) == token:
+                updated['token'] = section['token']
+            server.write_config(config, identifier, updated)
 
 
 def verify_imported_cloud_profile(config, profile, source, remote, cancel):

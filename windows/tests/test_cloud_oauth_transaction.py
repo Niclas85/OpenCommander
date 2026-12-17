@@ -299,7 +299,7 @@ def test_connection_check_renews_once_after_unauthorized(window, app, monkeypatc
         data = server_connections.read_config(path)
         token = json.loads(data[saved['id']]['token'])
         if len(paths) == 1:
-            assert path == first_config and token == draft
+            assert path != first_config and token == draft
         else:
             assert len(paths) == 2 and path != first_config
             assert token['refresh_token'] == draft['refresh_token']
@@ -329,6 +329,97 @@ def test_connection_check_renews_once_after_unauthorized(window, app, monkeypatc
             assert 'Google-Anmeldung' in dialog.status.text()
         assert dialog.saved_controls.isEnabled() and dialog.saved.findData(control) >= 0
     dialog.close()
+
+
+@pytest.mark.parametrize('kind', ['onedrive', 'drive', 'dropbox'])
+@pytest.mark.parametrize('force_retry', [False, True])
+def test_cloud_probe_cannot_replace_a_renewable_draft_with_an_incomplete_token(tmp_path, monkeypatch, kind, force_retry):
+    from threading import Event
+
+    config = tmp_path / 'draft.conf'
+    remote = 'oc_selected'
+    profile = dict(id=remote, kind=kind)
+    token = dict(access_token='existing access', refresh_token='existing renewal', expiry='2030-01-01T00:00:00Z')
+    control = dict(type='dropbox', token='separate test authorization')
+    server_connections.write_config(config, remote, dict(type=kind, token=json.dumps(token)))
+    server_connections.write_config(config, 'oc_other', control)
+    original = config.read_bytes()
+    attempts = []
+
+    def query(command, cancel, deadline, *, provider_kind):
+        draft = Path(command[command.index('--config') + 1])
+        assert provider_kind == kind
+        attempts.append(draft)
+        if force_retry and len(attempts) == 1:
+            raise cloud_listing.provider_error('HTTP 401 Unauthorized', provider_kind=kind)
+        section = dict(server_connections.read_config(draft)[remote])
+        section['token'] = json.dumps(dict(access_token='new access', expiry=token['expiry']))
+        server_connections.write_config(draft, remote, section)
+        return []
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    with pytest.raises(cloud_listing.CloudError) as reported:
+        online_ui.probe_cloud_profile('synthetic backend', config, profile, Event())
+    assert reported.value.retryable
+    assert len(attempts) == (2 if force_retry else 1)
+    assert all(path != config and not path.exists() for path in attempts)
+    assert config.read_bytes() == original
+
+
+def test_cloud_probe_reuses_already_rotated_token_before_retry(tmp_path, monkeypatch):
+    from threading import Event
+
+    config = tmp_path / 'draft.conf'
+    remote = 'oc_selected'
+    profile = dict(id=remote, kind='onedrive')
+    token = dict(access_token='previous access', refresh_token='previous renewal', expiry='2026-01-01T00:00:00Z')
+    rotated = dict(access_token='renewed access', refresh_token='renewed grant', expiry='2030-01-01T00:00:00Z')
+    section = dict(type='onedrive', token=json.dumps(token))
+    control = dict(type='dropbox', token='independent credential')
+    server_connections.write_config(config, remote, section)
+    server_connections.write_config(config, 'oc_other', control)
+    attempts = []
+
+    def query(command, cancel, deadline, *, provider_kind):
+        draft = Path(command[command.index('--config') + 1])
+        assert provider_kind == 'onedrive' and draft != config
+        assert dict(server_connections.read_config(config)[remote]) == section
+        current = json.loads(server_connections.read_config(draft)[remote]['token'])
+        attempts.append(current)
+        if current == token:
+            server_connections.write_config(draft, remote, dict(section, token=json.dumps(rotated)))
+            raise cloud_listing.provider_error('HTTP 401 Unauthorized', provider_kind=provider_kind)
+        return []
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    online_ui.probe_cloud_profile('synthetic backend', config, profile, Event())
+    assert attempts == [token, rotated]
+    updated = server_connections.read_config(config)
+    assert json.loads(updated[remote]['token']) == rotated
+    assert dict(updated['oc_other']) == control
+
+
+def test_cloud_probe_does_not_publish_its_synthetic_expiry(tmp_path, monkeypatch):
+    from threading import Event
+
+    config = tmp_path / 'draft.conf'
+    remote = 'oc_selected'
+    token = dict(access_token='existing access', refresh_token='existing renewal', expiry='2030-01-01T00:00:00Z')
+    server_connections.write_config(config, remote, dict(type='onedrive', token=json.dumps(token)))
+    original = config.read_bytes()
+    attempts = []
+
+    def query(command, cancel, deadline, *, provider_kind):
+        snapshot = Path(command[command.index('--config') + 1])
+        attempts.append(json.loads(server_connections.read_config(snapshot)[remote]['token']))
+        if len(attempts) == 1:
+            raise cloud_listing.provider_error('HTTP 401 Unauthorized', provider_kind=provider_kind)
+        return []
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    online_ui.probe_cloud_profile('synthetic backend', config, dict(id=remote, kind='onedrive'), Event())
+    assert attempts == [token, dict(token, expiry='1970-01-01T00:00:00Z')]
+    assert config.read_bytes() == original
 
 
 def test_saved_connections_preserve_unreadable_scope_while_adding_an_account(window, app, monkeypatch):
