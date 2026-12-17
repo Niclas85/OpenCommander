@@ -7480,6 +7480,37 @@ def test_persisted_cloud_cancellation_offers_verification(window, language, acti
     assert card.resume.text() == ('Bereinigung fortsetzen' if language == 'de' else 'Continue cleanup')
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Native Windows WebDAV progress')
+@pytest.mark.parametrize('language, unknown, buffered', [
+    ('de', 'Serverfortschritt unbekannt', 'An Windows übergeben'),
+    ('en', 'Server progress unknown', 'Handed to Windows'),
+])
+def test_webdav_upload_does_not_display_buffered_bytes_as_server_progress(window, language, unknown, buffered):
+    from opencommander.transfers_ui import TransferCard
+
+    window.language = language
+    source, target = window.panes
+    route = r'\\localhost@51281\DavWWWRoot\QA'
+    original = window.engine.transfers.create([source.directory / 'fixture'], target.directory, 'keep')
+    original.update(directory=route, status='blocked', discard_pending='mount',
+                    progress=dict(phase='uploading', name='fixture', bytes_done=16*1024**2,
+                                  bytes_total=16*1024**2, files_done=0, files_total=1))
+    window.engine.transfers.save(original)
+    saved = window.engine.transfers.get(original['id'])
+    card = TransferCard(window.transfers, saved)
+    assert unknown in card.title.text() and '99%' not in card.title.text()
+    assert buffered in card.details.text() and '16.0 MiB / 16.0 MiB' in card.details.text()
+    assert card.progress.isHidden()
+    card.state = 'running'
+    card.render()
+    assert not card.progress.isHidden() and card.progress.maximum() == 0
+    assert unknown in card.title.text()
+    card.state = 'complete'
+    card.render()
+    assert '100%' in card.title.text() and unknown not in card.details.text()
+    assert card.progress.maximum() == card.progress.value() == 100
+
+
 def test_resume_all_keeps_previous_error_when_provider_binding_is_missing(window, app):
     source, target = (pane.directory for pane in window.panes)
     file = source / 'Grüße.txt'

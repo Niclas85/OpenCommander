@@ -13,7 +13,7 @@ from .operations import Cancelled
 from .platform_support import write_protection_message
 from .resumable_copy import (cloud_transfer, completed_provider_move, has_pending_discard, interrupted_cloud_mkdir,
                              interrupted_cloud_publication, interrupted_dropbox_staging, interrupted_local_cloud_move,
-                             interrupted_onedrive_progress)
+                             interrupted_onedrive_progress, native_webdav_stage)
 from .transfer_store import TransferStorageFull
 from .controls import ElidedLabel
 from .formatting import human_duration
@@ -325,7 +325,28 @@ class TransferCard(QFrame):
         self.cancel.setEnabled(self.state != 'cancelling' and not self.manager.window.closing and not storage_blocked)
         value = self.metrics
         details = state
-        if value:
+        # WebClient acknowledges local writes before it uploads them. Its
+        # write counter cannot establish how many bytes reached the server.
+        webdav_unconfirmed = (value and self.state != 'complete' and value['phase'] != 'planning'
+                              and native_webdav_stage(Path(self.job['directory'])))
+        active = self.state in ('running', 'pausing', 'cancelling')
+        self.progress.setVisible(not webdav_unconfirmed or active)
+        if webdav_unconfirmed:
+            unknown = 'Serverfortschritt unbekannt' if de else 'Server progress unknown'
+            handed = 'An Windows übergeben' if de else 'Handed to Windows'
+            elapsed = human_duration(self.previous_elapsed + run_elapsed, language)
+            timing = f'{"Zeit insgesamt (aktiv)" if de else "Total active time"} {elapsed}'
+            total = '—' if value.get('unknown_size') else human_size(value['bytes_total'])
+            details = f'{state} · {unknown}\n{handed}: {human_size(value["bytes_done"])} / {total}\n{timing}\n{value["name"]}'
+            if value['phase'] == 'readback':
+                checked = human_size(min(value['readback_bytes_checked'], value['readback_bytes_total']))
+                check_total = human_size(value['readback_bytes_total'])
+                details += f'\n{"Erneut gelesen" if de else "Read back"}: {checked} / {check_total}'
+            if minimized:
+                self.title.setText(f'{kind} · {name} · {state} · {unknown}')
+            if active:
+                self.progress.setRange(0, 0)
+        elif value:
             count, total = value['bytes_done'], value['bytes_total']
             phase = 'complete' if self.state == 'complete' else value['phase']
             percent = 100 if self.state == 'complete' else min(99, int(count * 100 / total)) if total else min(99, int(value['files_done'] * 100 / value['files_total'])) if value['files_total'] else 0
