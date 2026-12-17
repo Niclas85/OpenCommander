@@ -1935,6 +1935,48 @@ def test_rclone_folder_size_ignores_unstable_directory_ids_but_checks_the_volume
             windows_native.directory_size(folder, changed_identity)
 
 
+def test_directory_size_marks_results_without_a_folder_id(tmp_path, monkeypatch):
+    (tmp_path / 'payload').write_bytes(b'data')
+    monkeypatch.setattr(windows_native, 'folder_identity', lambda path, info: None)
+
+    result = windows_native.directory_size(tmp_path, report_identity=True)
+
+    assert result['bytes'] == 4 and result['complete']
+    assert result['folder_identity_limited'] is True
+    assert 'folder_identity' not in result
+
+
+@pytest.mark.parametrize('replacement_is_directory', [False, True])
+def test_directory_size_rechecks_path_without_an_initial_folder_id(tmp_path, monkeypatch, replacement_is_directory):
+    folder = tmp_path / 'selected'
+    folder.mkdir()
+    (folder / 'payload').write_bytes(b'original')
+    original_identity = windows_native.folder_identity
+    original_scan = os.scandir
+    swapped = False
+
+    def identity(path, info):
+        return original_identity(path, info) if swapped else None
+
+    def scan(path):
+        nonlocal swapped
+        if path == folder and not swapped:
+            folder.rename(tmp_path / 'original')
+            if replacement_is_directory:
+                folder.mkdir()
+            else:
+                folder.write_bytes(b'replacement file')
+            swapped = True
+        return original_scan(path)
+
+    monkeypatch.setattr(windows_native, 'folder_identity', identity)
+    monkeypatch.setattr(windows_native.os, 'scandir', scan)
+
+    with pytest.raises(RuntimeError, match='folder was replaced'):
+        windows_native.directory_size(folder, report_identity=True, language='en')
+    assert (tmp_path / 'original' / 'payload').read_bytes() == b'original'
+
+
 @pytest.mark.parametrize("exists, winerror", [(True, 2), (False, 2), (True, 3), (False, 3)])
 def test_bridge_scan_distinguishes_empty_and_missing_windows_directories(tmp_path, monkeypatch, exists, winerror):
     directory = tmp_path / "provider-directory"

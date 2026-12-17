@@ -1031,28 +1031,31 @@ def directory_size(path, expected_identity=None, *, report_identity=False, langu
         'en': 'The folder was replaced. Reopen its properties.',
     }
     changed = replacement_message.get(language, ' / '.join(replacement_message.values()))
-    def read_identity():
+    def read_folder():
         try:
-            return folder_identity(root, root.lstat())
+            info = root.lstat()
+            directory = stat.S_ISDIR(info.st_mode) and getattr(info, 'st_reparse_tag', 0) not in (
+                stat.IO_REPARSE_TAG_MOUNT_POINT, stat.IO_REPARSE_TAG_SYMLINK)
+            return directory, folder_identity(root, info) if directory else None
         except OSError:
-            return None
+            return False, None
 
-    original = read_identity()
-    if expected_identity is not None and original != expected_identity:
+    directory, original = read_folder()
+    if expected_identity is not None and (not directory or original != expected_identity):
         raise RuntimeError(changed)
-    if original is None and (root.is_symlink() or root.is_junction() or not root.is_dir()):
+    if not directory:
         raise ValueError('Not a directory, or a link: ' + str(root))
     result = dict(bytes=0, files=0, directories=0, errors=0, complete=True)
 
     def finish():
-        if original is not None:
-            if read_identity() != original:
-                raise RuntimeError(changed)
-            if report_identity:
+        directory, current = read_folder()
+        if not directory or current != original:
+            raise RuntimeError(changed)
+        if report_identity:
+            if original is not None:
                 result['folder_identity'] = original
-                # rclone reports a volume and timestamp without a stable folder ID.
-                if len(original) == 2:
-                    result['folder_identity_limited'] = True
+            if original is None or len(original) == 2:
+                result['folder_identity_limited'] = True
         return result
 
     queue = [root]
