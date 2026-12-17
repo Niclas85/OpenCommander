@@ -126,7 +126,7 @@
     "outcome": "The initial concurrent probe saw both local file rows but timed out waiting for the localized drive label. A sequential restart passed and closed normally."
   },
   "prior_offscreen_failure": "The original v176 offscreen suite reproduced a timeout in an existing edge-scroll test. The exact geometry from that failed attempt was never captured.",
-  "remaining": "Two long sequences failed to deliver the final inbound multiple drop; isolated incoming multiple selection and Undo passed.",
+  "remaining": "No outstanding long-sequence failure for this Explorer fixture. The recorded timeouts used a point outside the target file table.",
   "explorer_hold_actual_exe": {
     "case": "FILE-03",
     "package": "Windows v177",
@@ -496,6 +496,185 @@
       },
       "history_empty": true
     },
-    "attempt_notes": "Both six-gesture sequences stopped at the final incoming multiple-file drag. A fresh process completed this drag with direct mouse selection. The follow-up Undo verification separates visible file content from the guarded recovery directories. The Windows console could not print the Unicode fixture name at shutdown of the two-Undo helper. The test proof, filesystem and app-close checks were verified."
+    "attempt_notes": "Both six-gesture sequences stopped at the final incoming multiple-file drag. A fresh process completed this drag with direct mouse selection. The follow-up Undo verification separates visible file content from the guarded recovery directories. The Windows console could not print the Unicode fixture name at shutdown of the two-Undo helper. The test proof, filesystem and app-close checks were verified.",
+    "complete_dynamic_target_run": {
+      "case": "FILE-03",
+      "product_commit": "501ab8e558628023ecd1ff74cb566f5ab67f5cf1",
+      "package_sha256": "9603ec3e10478cdf2cd4cb3454e9cac7d199e8a46b2aa4c97cfb3fa724aeada9",
+      "exe_sha256": "e5117ea32a495be222170b6bc3a6208606003388c0ee4890112d7103e9a502cc",
+      "explorer_window_class": "CabinetWClass",
+      "gestures": [
+        {
+          "direction": "OpenCommander to Explorer",
+          "variant": "single",
+          "added_sha256": {
+            "App Single 日本語.txt": "97be91a9c01fd262261905dbbdfda3a0ce2fa509694d0e9759a8eaf0eb02f575"
+          },
+          "empty_subfolder_preserved": false,
+          "source_intact": true
+        },
+        {
+          "direction": "OpenCommander to Explorer",
+          "variant": "folder",
+          "added_sha256": {
+            "App Folder/Nested.txt": "0a507c7fd96755ae339441484f2a08bac70118f38f7facd114ea234c708f21a4"
+          },
+          "empty_subfolder_preserved": true,
+          "source_intact": true
+        },
+        {
+          "direction": "OpenCommander to Explorer",
+          "variant": "multiple",
+          "added_sha256": {
+            "App Multi A.txt": "fde5e784cc168f69482d146b8b6c0debe427c7b1b1dede8f7c646a9289e99ce5",
+            "App Multi B.txt": "ece2ec464fc241ab7c57ea902dd858303e8612f0231811956bb06b3f84eebb85"
+          },
+          "empty_subfolder_preserved": false,
+          "source_intact": true
+        },
+        {
+          "direction": "Explorer to OpenCommander",
+          "variant": "single",
+          "added_sha256": {
+            "Explorer Single 日本語.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae"
+          },
+          "empty_subfolder_preserved": false,
+          "source_intact": true
+        },
+        {
+          "direction": "Explorer to OpenCommander",
+          "variant": "folder",
+          "added_sha256": {
+            "Explorer Folder/Nested.txt": "b66120b70c4c213ec2d5944298b842633a46c2e98c0072ecf3d7411ae1b01742"
+          },
+          "empty_subfolder_preserved": true,
+          "source_intact": true
+        },
+        {
+          "direction": "Explorer to OpenCommander",
+          "variant": "multiple",
+          "added_sha256": {
+            "Explorer Multi A.txt": "f8fea2e1fbc02a57887971239bfc6bdabe19282a47a9ab1cb6088e78149ae6d6",
+            "Explorer Multi B.txt": "c826c8bfc7379379f008745fc588e47f8a7fe8634606f6e6dd69c17027b6ef98"
+          },
+          "empty_subfolder_preserved": false,
+          "source_intact": true
+        }
+      ],
+      "undo": [
+        {
+          "variant": "multiple",
+          "only_expected_files_removed": true,
+          "retained_sha256": {
+            "Explorer Multi A.txt": "f8fea2e1fbc02a57887971239bfc6bdabe19282a47a9ab1cb6088e78149ae6d6",
+            "Explorer Multi B.txt": "c826c8bfc7379379f008745fc588e47f8a7fe8634606f6e6dd69c17027b6ef98"
+          }
+        },
+        {
+          "variant": "folder",
+          "only_expected_files_removed": true,
+          "retained_sha256": {
+            "Explorer Multi A.txt": "f8fea2e1fbc02a57887971239bfc6bdabe19282a47a9ab1cb6088e78149ae6d6",
+            "Explorer Multi B.txt": "c826c8bfc7379379f008745fc588e47f8a7fe8634606f6e6dd69c17027b6ef98",
+            "Explorer Folder/Nested.txt": "b66120b70c4c213ec2d5944298b842633a46c2e98c0072ecf3d7411ae1b01742"
+          }
+        },
+        {
+          "variant": "single",
+          "only_expected_files_removed": true,
+          "retained_sha256": {
+            "Explorer Multi A.txt": "f8fea2e1fbc02a57887971239bfc6bdabe19282a47a9ab1cb6088e78149ae6d6",
+            "Explorer Multi B.txt": "c826c8bfc7379379f008745fc588e47f8a7fe8634606f6e6dd69c17027b6ef98",
+            "Explorer Folder/Nested.txt": "b66120b70c4c213ec2d5944298b842633a46c2e98c0072ecf3d7411ae1b01742",
+            "Explorer Single 日本語.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae"
+          }
+        }
+      ],
+      "verified_inbound_targets": [
+        {
+          "variant": "single",
+          "point": [
+            1062,
+            654
+          ],
+          "table": {
+            "left": 805,
+            "top": 398,
+            "width": 348,
+            "height": 449
+          },
+          "old_fixed_point": [
+            1006,
+            747
+          ],
+          "old_point_in_table": true
+        },
+        {
+          "variant": "folder",
+          "point": [
+            1062,
+            633
+          ],
+          "table": {
+            "left": 805,
+            "top": 398,
+            "width": 348,
+            "height": 355
+          },
+          "old_fixed_point": [
+            1006,
+            747
+          ],
+          "old_point_in_table": true
+        },
+        {
+          "variant": "multiple",
+          "point": [
+            1062,
+            635
+          ],
+          "table": {
+            "left": 805,
+            "top": 398,
+            "width": 348,
+            "height": 307
+          },
+          "old_fixed_point": [
+            1006,
+            747
+          ],
+          "old_point_in_table": false
+        }
+      ],
+      "copy_history_app_entries": 3,
+      "untouched_sources_and_sentinel": true,
+      "test_windows_closed": true,
+      "result_sha256": "36df21fb3c7b3f08a77ce67c8f336f0f267a47d1c22495051944caf9fe963f23"
+    }
+  },
+  "explorer_drop_target_diagnosis": {
+    "scope": "Real Explorer into an instrumented Qt runtime loading code verified against the v177 executable.",
+    "old_target": [
+      1006,
+      747
+    ],
+    "actual_table_bounds": {
+      "left": 805,
+      "top": 398,
+      "width": 348,
+      "height": 307
+    },
+    "old_target_within_table": false,
+    "cursor_control_held_on_release": true,
+    "incoming_url_count": 2,
+    "drag_accepted_on_enter": true,
+    "drag_left_table_before_release": true,
+    "drop_received_by_file_table": false,
+    "release_delay_after_leave_s": 2.625,
+    "log_sha256": {
+      "action-markers.jsonl": "850248923edd204ba0c1d9b25e8f093eec2344c6d7bcdf1d3f15d264c23e5e72",
+      "drag-events.jsonl": "dabef96500b41212c82270e004da232b2f3bc58cfd2f94b5762c50699e7c74b4",
+      "failed-drop-status.json": "365c776dc7ffc704681a28f9c9485d39cc8fa4295a68a96acd871d4ba6b8a95d"
+    }
   }
 }
