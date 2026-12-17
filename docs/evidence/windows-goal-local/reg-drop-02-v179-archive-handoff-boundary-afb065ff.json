@@ -1,0 +1,31 @@
+{
+  "case": "REG-DROP-02",
+  "product_commit": "afb065ff7112316b37ed41daa67403565059e8f4",
+  "package": {
+    "product_commit": "afb065ff7112316b37ed41daa67403565059e8f4",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "46722f0598f3173cdf18710ff9329411a2f77599540fb9608f8798d91bd2fda1",
+    "zip_bytes": 127203353,
+    "bundle_exe_sha256": "de7aafb873a5549d202ea930b21ef0412d0a6f0d9dbc22035e4e0c7fff0457c3",
+    "manifest_sha256": "494d51ef7df0e0361046e9b1343806805ed2e064318c5f547ff2bc9885c0c5e3",
+    "checked_publisher_google": true
+  },
+  "windows_input": "Owner-checked Win32 mouse messages in a private desktop, moved outside the application frame",
+  "status": [
+    "A nested ZIP name is too long for the Windows handoff. Extract in OpenCommander to keep the full name."
+  ],
+  "shell_destination_untouched_before_extraction": true,
+  "archive_sha256": "f7731d302ab708bce8c90a2678f8ae6c587a110346baf5c2557ea2ade6a42b66",
+  "extracted_sha256": "4aee3386685c2579259a8ffed87adc6ff96f1b73eb162e78de3debb1d61a94e9",
+  "empty_directory_preserved": true,
+  "closed": true,
+  "screenshot": {
+    "name": "v179-archive-handoff-warning.png",
+    "sha256": "1d76124bbaa71171baa3169c207f1d3ba3f83db9c1de46d41a6e500d28a58816",
+    "width": 1160,
+    "height": 38,
+    "repository_path": "docs/evidence/windows-goal-local/reg-drop-02-v179-archive-handoff-boundary-afb065ff.png"
+  },
+  "scope": "Native unpacked v179. The test moved a selected ZIP folder outside the app, verified the handoff was stopped, then used F5 for the successful internal extraction."
+}
