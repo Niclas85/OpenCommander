@@ -12,6 +12,21 @@ Zwischen dem dokumentierten 709-Commit 0842dfc und dem veröffentlichten 722-Com
 
 ## Bildvergleich
 
+### Windows v178 · Vergleichsaufnahmen des entpackten Pakets
+
+V178 erzeugte 20 Aufnahmen im privaten Windows-Desktop. Die Reihe enthält Hell und Dunkel, Deutsch und Englisch, kompakte Fenster sowie 100, 150 und 200 Prozent Qt-Prozessskalierung. Die fünf älteren Mac-Referenzbilder stimmen per SHA-256 mit der Git-Referenz überein. [Bildmanifest](../evidence/windows-goal-local/windows-v178-native-visual-comparison-ed42da5c.json)
+
+| Ansicht | Windows v178 |
+| --- | --- |
+| Werkzeugleiste, Orte und Dateibereiche | [Windows](../../build/qa-v178-dropbox-trash-confirm-version/native-comparison-486eb4a890/captures/windows/main-en-light-1.png) · [Windows](../../build/qa-v178-dropbox-trash-confirm-version/native-comparison-486eb4a890/captures/windows/main-de-light-1.5-compact.png) |
+| Suche und Ergebnispfade | [Windows](../../build/qa-v178-dropbox-trash-confirm-version/native-comparison-486eb4a890/captures/windows/search-de-dark-1.5-compact.png) · [Windows](../../build/qa-v178-dropbox-trash-confirm-version/native-comparison-486eb4a890/captures/windows/search-results-de-dark-1.5.png) |
+| Verbindungen und Orte | [Windows](../../build/qa-v178-dropbox-trash-confirm-version/native-comparison-486eb4a890/captures/windows/connections-de-dark-1.5-compact.png) · [Windows](../../build/qa-v178-dropbox-trash-confirm-version/native-comparison-486eb4a890/captures/windows/locations-en-light-1.5-compact.png) |
+| iCloud-Assistent | [Windows](../../build/qa-v178-dropbox-trash-confirm-version/native-comparison-486eb4a890/captures/windows/icloud-de-light-1.png) · [Windows](../../build/qa-v178-dropbox-trash-confirm-version/native-comparison-486eb4a890/captures/windows/icloud-de-dark-2-compact.png) |
+| Übertragungen und Historie | [Windows](../../build/qa-v178-dropbox-trash-confirm-version/native-comparison-486eb4a890/captures/windows/transfers-de-dark-1.5-compact.png) · [Windows](../../build/qa-v178-dropbox-trash-confirm-version/native-comparison-486eb4a890/captures/windows/history-de-dark-1.5-compact.png) |
+| Hilfe | [Windows](../../build/qa-v178-dropbox-trash-confirm-version/native-comparison-486eb4a890/captures/windows/help-de-light-1.png) · [Windows](../../build/qa-v178-dropbox-trash-confirm-version/native-comparison-486eb4a890/captures/windows/help-en-dark-1.5.png) |
+
+Die Werkzeugleiste folgt der Reihenfolge der älteren Mac-Aufnahme und scrollt im kompakten Windows-Fenster horizontal. Die Suche zeigt den Fokus auf dem Dateimuster und führt Treffer mit ihrem Pfad auf. Der iCloud-Assistent zeigt drei Zugangswege und Abbrechen in einem eigenen Windows-Dialog. Windows verwendet Laufwerksbuchstaben, native Ordnersymbole und die Parallelitätswahl in der unteren Leiste. Für Historie, Übertragungen, Verbindungen und Hilfe fehlen Mac-Gegenaufnahmen. Die Verhaltensreferenz zu Build 718 fehlt weiterhin.
+
 ### Windows v176 · Laufwerksnamen im Ordnerbaum
 
 Im englischen v175 zeigten beide Ordnerbäume «Lokaler Datenträger (C:)». Die entpackte v176 zeigte «Local Disk (C:)» bei 100 Prozent und «Lokaler Datenträger (C:)» bei 150 Prozent auf beiden Seiten. Der Qt-Nachtest prüfte den direkten Sprachwechsel und die unveränderte Qt-Anzeige für benannte Volumes. [Bildbeleg mit Prüfsummen](../evidence/windows-goal-local/prop-04-v176-windows-tree-drive-language-729ca9bd.json)
