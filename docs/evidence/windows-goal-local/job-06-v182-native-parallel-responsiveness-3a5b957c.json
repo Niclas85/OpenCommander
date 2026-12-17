@@ -1,0 +1,113 @@
+{
+  "package": {
+    "product_commit": "3a5b957cd62123f7e1e8c966e5a7b75a5e35d08d",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "b9eea98b203876271d3a166170c3de47c9cda372f8cef405976f1ef814546bcc",
+    "zip_bytes": 127206452,
+    "bundle_exe_sha256": "63a69400478c5cb13171fbf85ee159d15196e20aec43088fcd64f76b859066cb",
+    "manifest_sha256": "bb5572a70d6b9dc5b02a77bf3c5460c82baa1c129a166fe1d3a7c1b60fbbc62d",
+    "checked_publisher_google": true
+  },
+  "native": {
+    "case": "708-QUEUE",
+    "package": "Windows v182 / 3a5b957c",
+    "manifest_sha256": "bb5572a70d6b9dc5b02a77bf3c5460c82baa1c129a166fe1d3a7c1b60fbbc62d",
+    "exe_sha256": "63a69400478c5cb13171fbf85ee159d15196e20aec43088fcd64f76b859066cb",
+    "zip_sha256": "b9eea98b203876271d3a166170c3de47c9cda372f8cef405976f1ef814546bcc",
+    "transfer_ids": {
+      "QA remote 0.bin": "7e0e7c86ec8d4f82aa75c4e99ae17891",
+      "QA remote 1.bin": "83ae730846104cc08b9a6d6ad47d2e1f",
+      "QA remote 2.bin": "78ccfa9fbc1c461eaa51419378453faf",
+      "QA remote 3.bin": "0d0e66e7714d4310a0242700e2c83e09",
+      "QA local final.bin": "42978403c1bf4506ab46aea2bd854008"
+    },
+    "observed": [
+      [
+        {
+          "Name": "Parallel: 1/1",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true
+        }
+      ],
+      [
+        {
+          "Name": "Parallel: 4/4",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true
+        }
+      ],
+      [
+        {
+          "Name": "Parallel: 4/2",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true
+        }
+      ],
+      [
+        {
+          "Name": "Parallel: 2/2",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true
+        }
+      ],
+      [
+        {
+          "Name": "Parallel: 0/2",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true
+        }
+      ]
+    ],
+    "gui_response": {
+      "message": "WM_NULL",
+      "timeout_ms": 500,
+      "settings": {
+        "opened": 53778.281,
+        "dialog_confirmed_visible": 53781.484,
+        "closed": 53782.203
+      },
+      "count": 101,
+      "timeouts": 0,
+      "max_ms": 32.0,
+      "while_dialog_visible": 15,
+      "sample_sha256": "b5c43c954f44d1a74018fb83d59f1d102208e9cbcb8d99a971043c9aef90a429"
+    },
+    "local_started_with_a_webdav_job_still_running": true,
+    "parallel_limit_after_restart": [
+      {
+        "Name": "Parallel: 0/2",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true
+      }
+    ],
+    "file_sha256": {
+      "QA remote 0.bin": "0c54450dbbfa8a39de61b088280dd8ce058b363d1b58bcdef53d50151cf9e766",
+      "QA remote 1.bin": "a7957689e3de21b25e34883377b83ed53db2cac4a48c29c24722d839ebccd94e",
+      "QA remote 2.bin": "caa03ff13e7c4681d680bc579ec38f741e5b2f2189bc5770b5dac8785ad7af60",
+      "QA remote 3.bin": "40ee91dd80dd4a091ba663647255bfdf5d9cfa4aa3f4c4d47dc837b8ba526702",
+      "QA local final.bin": "1448d06b08f61f56e5729215c0a505235f72e759aaa111eede0087cc27feded0"
+    },
+    "independent_control_sha256": "23367708d51e18b1b25719fb18e93b848945f42b5fcaf2dafe5aabc8fb9725b6",
+    "copy_receipts": 5,
+    "status": "passed",
+    "measured_parallelism": [
+      "1/1",
+      "4/4",
+      "4/2",
+      "2/2",
+      "0/2"
+    ],
+    "owned_test_window_closed": true,
+    "mount_process_closed": true
+  },
+  "raw_samples_path": "build/qa-v182-history-controls/3f543e503e/native-window-acknowledgements.json",
+  "raw_proof_path": "build/qa-v182-history-controls/3f543e503e/parallel-proof.json",
+  "raw_proof_sha256": "201dfcf140386a660b1ca4b5aff8828366ee9ee8ee51b6110466aa3a4f8704e6"
+}
