@@ -1,0 +1,129 @@
+{
+  "case": "REC-11",
+  "variant": "Cancellation pending while native Windows WebDAV target is offline",
+  "build": "Windows v163 x64",
+  "product_commit": "fe9f5a754f878f9af2a97decb9a6939f60549acb",
+  "app_sha256": "e6cf33c0efb450d9710925397678227cf2ba9292aabcaf8c9879361b7643b3ef",
+  "expected_sha256": {
+    "QA WebDAV Gruesse.txt": "0f7a90f002f2c662067b454313f2f2b3da181a6c38089e1ee98dda390bcb00b5",
+    "QA upload control.txt": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+    "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+    "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+  },
+  "private_loopback_server": true,
+  "service_before": "4  RUNNING",
+  "zip_sha256": "90aa9805adc27b237c2eb2f62fd9adb364b9786a34426476992c3a826277c95c",
+  "test_vm_used": false,
+  "job_id": "1a5f25d352294ddfac16485311475dd3",
+  "stage_name": ".OpenCommanderTransfer-902459c0294b48ebabac5895d90b9fbf",
+  "stage_bytes_at_disconnect": 3141632,
+  "source_bytes": 16777216,
+  "phases": [
+    "disconnected_after_confirming_partial_upload",
+    "cancel_action_invoked_while_target_offline",
+    "cancelled_offline_with_deferred_cleanup_visible",
+    "same_pending_job_after_restart_while_offline",
+    "reconnection_cleaned_only_the_cancelled_stage",
+    "cleanup"
+  ],
+  "cancel_action": {
+    "Name": "Cancel",
+    "Action": "invoke"
+  },
+  "waiting_labels": [
+    "Copy · QA upload control.txt · Cancellation pending · cleanup required · 99% · 16.0 MiB / 16.0 MiB",
+    "Copy · QA upload control.txt · Cancellation pending · cleanup required · 99% · 16.0 MiB / 16.0 MiB"
+  ],
+  "offline_screenshot": {
+    "name": "offline-cancellation.png",
+    "local_run": "build/qa-v163-webdav-offline-cancel/3fed824c26",
+    "sha256": "0449a481bdff707a0770bcaaf0099028cd9338f461386c59a5b51ee558332370",
+    "width": 1400,
+    "height": 960
+  },
+  "restart_labels": [
+    "Copy · QA upload control.txt · Cancellation pending · cleanup required · 99% · 16.0 MiB / 16.0 MiB"
+  ],
+  "outcome": "passed",
+  "restored_sha256": {
+    "QA WebDAV Gruesse.txt": "0f7a90f002f2c662067b454313f2f2b3da181a6c38089e1ee98dda390bcb00b5",
+    "QA upload control.txt": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+    "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+    "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+  },
+  "no_final_publication": true,
+  "no_history_receipt": true,
+  "test_app_closed": true,
+  "private_mapping_released": true,
+  "origins_closed": true,
+  "service_after": "4  RUNNING",
+  "recorded_local": "2026-12-17",
+  "baseline": {
+    "case": "REC-11",
+    "variant": "Cancellation pending while native Windows WebDAV target is offline",
+    "build": "Windows v162 x64",
+    "product_commit": "02cc80614571d834a2c22181d55d94b7a259e42d",
+    "app_sha256": "b9274a59566a9856081df536a462fc558e92f5cbdfe61dd19edfb9a5370ed0c1",
+    "expected_sha256": {
+      "QA WebDAV Gruesse.txt": "0f7a90f002f2c662067b454313f2f2b3da181a6c38089e1ee98dda390bcb00b5",
+      "QA upload control.txt": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+      "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+      "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+    },
+    "private_loopback_server": true,
+    "service_before": "4  RUNNING",
+    "zip_sha256": "ce60b53d49079751f76f70e42d7ab589e4ad0711520474589e8e462f210b9911",
+    "test_vm_used": false,
+    "job_id": "5d10104b7ce64a82a6a733c740b21162",
+    "stage_name": ".OpenCommanderTransfer-857bff1d44c348d2be72a6bbcf98dfda",
+    "stage_bytes_at_disconnect": 4288512,
+    "source_bytes": 16777216,
+    "phases": [
+      "disconnected_after_confirming_partial_upload",
+      "cleanup"
+    ],
+    "outcome": "incomplete",
+    "error": "TimeoutError('saved cancellation pending for unreachable destination')",
+    "saved_jobs": [
+      {
+        "id": "5d10104b7ce64a82a6a733c740b21162",
+        "status": "blocked",
+        "error": "[WinError 53] Der Netzwerkpfad wurde nicht gefunden: '\\\\\\\\?\\\\UNC\\\\127.0.0.1@56366\\\\DavWWWRoot\\\\.OpenCommanderTransfer-857bff1d44c348d2be72a6bbcf98dfda'",
+        "discard_pending": null
+      }
+    ],
+    "test_app_closed": true,
+    "private_mapping_released": true,
+    "origins_closed": true,
+    "service_after": "4  RUNNING"
+  },
+  "package_integrity": {
+    "product_commit": "fe9f5a754f878f9af2a97decb9a6939f60549acb",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "90aa9805adc27b237c2eb2f62fd9adb364b9786a34426476992c3a826277c95c",
+    "zip_bytes": 127181944,
+    "bundle_exe_sha256": "e6cf33c0efb450d9710925397678227cf2ba9292aabcaf8c9879361b7643b3ef",
+    "manifest_sha256": "f28752a2167615cc75fde8eb62109161dcc66564d84194433822b3ff0508e501",
+    "checked_publisher_google": true
+  },
+  "focused_windows_tests": {
+    "passed": 3,
+    "cases": [
+      "test_cancel_waiting_smb_replacement_keeps_cleanup_pending_until_reconnect",
+      "test_webdav_discard_records_cleanup_only_when_the_network_path_is_unavailable[53]",
+      "test_webdav_discard_records_cleanup_only_when_the_network_path_is_unavailable[5]"
+    ],
+    "junit_sha256": "35b94fe132861704d27bd68876e99c9eca65ad6a678ebf41239956a469d0bbdd"
+  },
+  "transfer_ui_tests": {
+    "passed": 5
+  },
+  "Windows_resumable_copy_suite": {
+    "passed": 131,
+    "fixture_failures": 2,
+    "reason": "The non-elevated Windows account received WinError 1314 at symlink creation before either test reached its assertions."
+  },
+  "matrix_status": "Teilbelegt",
+  "remaining": "D2 on a separate existing Windows guest with a controllably disconnectable test target"
+}

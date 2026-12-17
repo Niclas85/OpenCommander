@@ -551,3 +551,7 @@ V160 wiederholte beim Kaltstart einen bereits abgewiesenen Zugang, nachdem desse
 ### WIN-20261217-14 · Dropbox-Richtlinienablehnung wirkte wie unklarer Freigabeausgang
 
 V161 warnte bei zwei strukturierten Dropbox-Konflikten, dass möglicherweise bereits ein Link aktiv ist. Die Antworten beschrieben eine klare Zugriffs- oder Einstellungsablehnung. V162 zeigt dafür den Hinweis auf Kontorichtlinie und Berechtigungen. Im nativen Test blieben Kopieren und Öffnen deaktiviert. Ein unklarer Konflikt behielt die bisherige Warnung. Beide Sprachvarianten wurden mit eigenen Testdaten über einen lokalen HTTPS-Anbieter geprüft. [Paketnachtest](../evidence/windows-goal-local/cloud-09-v162-dropbox-sharing-policy-02cc8061.json)
+
+### WIN-20261217-15 · Ausstehender Abbruch bei verlorenem WebDAV-Ziel
+
+Windows v162 hielt einen Upload nach dem Verbindungsverlust an. Beim Abbruch blieb WinError 53 sichtbar und der gespeicherte Auftrag erhielt keinen Bereinigungsstatus. V163 speichert diesen Status, wenn der native WebDAV-Netzwerkpfad bei der Bereinigung wegfällt. Der Nachtest prüfte den Neustart bei getrenntem Ziel, dieselbe Auftrags-ID, die Wiederverbindung und die SHA-256 der unveränderten Dateien. [Fehler und Paketnachtest](../evidence/windows-goal-local/rec-11-windows-v163-native-webdav-offline-cancel-fe9f5a75.json)
