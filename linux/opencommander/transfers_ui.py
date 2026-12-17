@@ -81,6 +81,17 @@ def conflicts(left, right):
                for a, aw in left for b, bw in right)
 
 
+def native_webdav_destination(job):
+    path = Path(job['directory'])
+    if native_webdav_stage(path):
+        return True
+    if os.name != 'nt':
+        return False
+    # Use the recorded UNC target even after the drive letter has been disconnected.
+    mount = next((guard['mount'] for guard in job.get('guards', ()) if Path(guard['path']) == path), None)
+    return bool(mount and mount['filesystem'] == 'smb' and native_webdav_stage(Path(mount['device'])))
+
+
 class TransferCard(QFrame):
     def __init__(self, manager, job):
         super().__init__()
@@ -328,7 +339,7 @@ class TransferCard(QFrame):
         # WebClient acknowledges local writes before it uploads them. Its
         # write counter cannot establish how many bytes reached the server.
         webdav_unconfirmed = (value and self.state != 'complete' and value['phase'] != 'planning'
-                              and native_webdav_stage(Path(self.job['directory'])))
+                              and native_webdav_destination(self.job))
         active = self.state in ('running', 'pausing', 'cancelling')
         self.progress.setVisible(not webdav_unconfirmed or active)
         if webdav_unconfirmed:

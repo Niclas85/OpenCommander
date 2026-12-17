@@ -7481,23 +7481,33 @@ def test_persisted_cloud_cancellation_offers_verification(window, language, acti
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='Native Windows WebDAV progress')
+@pytest.mark.parametrize('route_kind', ['unc', 'mapped-webdav', 'mapped-smb'])
 @pytest.mark.parametrize('language, unknown, buffered', [
     ('de', 'Serverfortschritt unbekannt', 'An Windows übergeben'),
     ('en', 'Server progress unknown', 'Handed to Windows'),
 ])
-def test_webdav_upload_does_not_display_buffered_bytes_as_server_progress(window, language, unknown, buffered):
+def test_webdav_upload_does_not_display_buffered_bytes_as_server_progress(window, language, unknown, buffered, route_kind):
     from opencommander.transfers_ui import TransferCard
 
     window.language = language
     source, target = window.panes
     route = r'\\localhost@51281\DavWWWRoot\QA'
     original = window.engine.transfers.create([source.directory / 'fixture'], target.directory, 'keep')
+    if route_kind != 'unc':
+        device = (r'\\localhost@51281\davwwwroot\qa' if route_kind == 'mapped-webdav'
+                  else r'\\localhost\qa')
+        route = r'U:\QA'
+        original['guards'].append({'path': route, 'mount': {'root': 'U:\\', 'filesystem': 'smb', 'device': device}})
     original.update(directory=route, status='blocked', discard_pending='mount',
                     progress=dict(phase='uploading', name='fixture', bytes_done=16*1024**2,
                                   bytes_total=16*1024**2, files_done=0, files_total=1))
     window.engine.transfers.save(original)
     saved = window.engine.transfers.get(original['id'])
     card = TransferCard(window.transfers, saved)
+    if route_kind == 'mapped-smb':
+        assert unknown not in card.title.text() and '99%' in card.title.text()
+        assert not card.progress.isHidden()
+        return
     assert unknown in card.title.text() and '99%' not in card.title.text()
     assert buffered in card.details.text() and '16.0 MiB / 16.0 MiB' in card.details.text()
     assert card.progress.isHidden()
