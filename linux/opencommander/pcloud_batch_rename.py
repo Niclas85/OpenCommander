@@ -5,6 +5,7 @@ import http.client
 import json
 from pathlib import Path
 import re
+from time import sleep
 from urllib.parse import urlencode
 
 from . import cloud_rename, cloud_targets, cloud_trash, commander_tools
@@ -170,9 +171,18 @@ class Session:
                             tofolderid=self.parent, toname=name_component(name))
         return folder_metadata(result.get('metadata'))
 
-    def tree(self, folder):
+    def tree(self, folder, *, previous=None):
         children = []
-        current, rows = self.listing(folder_number(folder['id']), recursive=True)
+        identifier = folder_number(folder['id'])
+        current, rows = self.listing(identifier, recursive=True)
+        # After an acknowledged rename, recursive reads can still return the
+        # exact previous folder metadata. Retry only that read, never the move.
+        for delay in (.1, .25, .5, 1):
+            if current == folder or current != previous:
+                break
+            self.check()
+            sleep(delay)
+            current, rows = self.listing(identifier, recursive=True)
         if current != folder:
             raise SafetyError(cloud_trash.CHANGED)
         pending = [(current['id'], '', rows)]
@@ -208,9 +218,14 @@ class Session:
                 identifiers.add(identity)
         return hashlib.sha256(json.dumps(sorted(children), ensure_ascii=True).encode()).hexdigest()
 
-    def verify_content(self, current, before, tree):
-        if current['id'] != before['id'] or self.tree(current) != tree:
+    def verify_content(self, current, before, tree, *, previous=None):
+        if current['id'] != before['id'] or self.tree(current, previous=previous) != tree:
             raise SafetyError(cloud_trash.CHANGED)
+
+
+def acknowledge(session, current, proof):
+    session.verify_content(current, proof['original'], proof['tree'], previous=proof['confirmed'])
+    return proof['tree']
 
 
 @dataclass(frozen=True)
@@ -256,7 +271,7 @@ def apply(main, engine, plan, *, label='multi_rename'):
     operation = engine.begin(label)
     try:
         for row in plan.rows:
-            cloud_rename.publish_staged(engine, operation, session, row, 'pcloud_rename')
+            cloud_rename.publish_staged(engine, operation, session, row, 'pcloud_rename', acknowledge=acknowledge)
     finally:
         engine.finish(operation)
 
@@ -265,4 +280,4 @@ def restore(engine, operation, record):
     proof = record['pcloud_rename']
     cloud_targets.listing(proof['scope'], engine.cancel)
     session = Session(proof['scope'], engine.check_cancel)
-    cloud_rename.restore_staged(engine, operation, record, session, proof, UNCONFIRMED)
+    cloud_rename.restore_staged(engine, operation, record, session, proof, UNCONFIRMED, acknowledge=acknowledge)

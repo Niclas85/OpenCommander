@@ -7342,7 +7342,7 @@ def test_dropbox_multi_rename_in_dialog_and_history(window, app, monkeypatch, sc
 
 
 @pytest.mark.parametrize('scenario', ['success', 'collision', 'changed_descendant', 'changed_account',
-                                      'case_lost_reply', 'mixed_file_selection', 'changed_before_undo', 'single'])
+                                      'case_lost_reply', 'mixed_file_selection', 'changed_before_undo', 'single', 'single_stale_read'])
 @pytest.mark.parametrize('root_id', ['d9', '9'])
 def test_pcloud_folder_batch_rename_and_history(window, app, monkeypatch, scenario, root_id):
     from copy import deepcopy
@@ -7371,6 +7371,10 @@ def test_pcloud_folder_batch_rename_and_history(window, app, monkeypatch, scenar
     top = dict(id='f102', fileid=102, parentfolderid=parent, name='Keep.txt', isfolder=False,
                size=4, hash=6, modified=nested['modified'])
     moves = []
+    stale_recursive_names = {}
+    retry_delays = []
+
+    monkeypatch.setattr(pcloud, 'sleep', retry_delays.append)
 
     def api_folder(identifier, recursive):
         children = [item['folderid'] for item in folders.values() if item['parentfolderid'] == identifier]
@@ -7394,7 +7398,11 @@ def test_pcloud_folder_batch_rename_and_history(window, app, monkeypatch, scenar
             return dict(result=0, userid=account[0])
         identifier = parameters['folderid']
         if route == 'listfolder':
-            return dict(result=0, metadata=deepcopy(api_folder(identifier, parameters.get('recursive') == 1)))
+            recursive = parameters.get('recursive') == 1
+            metadata = deepcopy(api_folder(identifier, recursive))
+            if recursive and identifier in stale_recursive_names:
+                metadata['name'] = stale_recursive_names.pop(identifier)
+            return dict(result=0, metadata=metadata)
         assert route == 'renamefolder' and parameters['tofolderid'] == parent
         name = parameters['toname']
         if scenario == 'collision' and name == '002-Work':
@@ -7402,6 +7410,8 @@ def test_pcloud_folder_batch_rename_and_history(window, app, monkeypatch, scenar
         if any(row['name'].casefold() == name.casefold() for row in api_folder(parent, False)['contents']):
             raise pcloud.Rejected(cloud_trash.CHANGED)
         moves.append((identifier, name))
+        if scenario == 'single_stale_read':
+            stale_recursive_names[identifier] = folders[identifier]['name']
         folders[identifier]['name'] = name
         if scenario == 'case_lost_reply' and len(moves) == 1:
             raise SafetyError(pcloud.UNCONFIRMED)
@@ -7415,7 +7425,7 @@ def test_pcloud_folder_batch_rename_and_history(window, app, monkeypatch, scenar
     pane.navigate(directory, reconnect=False)
     original = {'Archive', 'Work', 'Keep.txt'}
     wait(app, lambda: {entry.name for entry in pane.model.entries} == original)
-    if scenario == 'single':
+    if scenario in ('single','single_stale_read'):
         result = f2_rename(window, pane, app, monkeypatch, 'Work', 'Archiv [C]')
         if error := result.at(0)[0]:
             raise error
@@ -7427,6 +7437,8 @@ def test_pcloud_folder_batch_rename_and_history(window, app, monkeypatch, scenar
         assert result.at(1)[0] is None and not window.engine.history
         assert {item.name for item in pane.model.entries} == original
         assert nested['parentfolderid'] == 32 and nested['hash'] == 2**63 + 7
+        assert moves == [(31, 'Archiv [C]'), (31, 'Work')]
+        assert len(retry_delays) == (2 if scenario == 'single_stale_read' else 0)
         return
     for index in range(pane.proxy.rowCount()):
         item = pane.proxy.index(index, 0)
