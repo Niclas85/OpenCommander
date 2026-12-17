@@ -1,0 +1,336 @@
+{
+  "build": "Windows v176 x64 / 0.3.25rc13",
+  "product_commit": "729ca9bd4695f8b651501e9bec1d9c9b8b35634d",
+  "package": {
+    "product_commit": "729ca9bd4695f8b651501e9bec1d9c9b8b35634d",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "52cf562226b7b29e60c0ffac4fba2b3c3b7ee51088248032f58cd5c70564a688",
+    "zip_bytes": 127195520,
+    "bundle_exe_sha256": "0da532a0c063f15c83115e7baca8e45a3e06ce5fc7540901f3d095676d8db151",
+    "manifest_sha256": "f9be48ef1eacb19817d9aab4722afd9668a7206446b985b14371e4c8c645a7fa",
+    "checked_publisher_google": true
+  },
+  "setup": {
+    "product_commit": "729ca9bd4695f8b651501e9bec1d9c9b8b35634d",
+    "source_sha256": "379ba20e0c8587e46d802fb1f62f27b94ef111cd6b6431470fad88ea76f9918c",
+    "collection_sha256": "7963792cf89d60d3ce5c9cada432ac617b83c822abf48ea50ed42299a6a1c5af",
+    "total": 1576,
+    "boundaries": [
+      0,
+      883,
+      1576
+    ],
+    "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+    "ffmpeg_sha256": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3"
+  },
+  "source_partitions": [
+    {
+      "path": "build/qa-v176-tree-drive-language/full-regression-20261217-114848/partition-0.xml",
+      "sha256": "8d25175560b6d287b976e4af8a7c41ad69eb32851e965ce628b69d05a444fd32",
+      "seconds": 364.715,
+      "counters": {
+        "tests": 883,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 7
+      },
+      "start_in_collection": 0,
+      "end_in_collection_exclusive": 883
+    },
+    {
+      "path": "build/qa-v176-tree-drive-language/full-regression-20261217-114848/partition-1.xml",
+      "sha256": "3d6164ad8c99a48b5ea90de5b2abf2fdc1e1ec06ab040b1f96051dcd27331d9f",
+      "seconds": 836.733,
+      "counters": {
+        "tests": 693,
+        "errors": 0,
+        "failures": 1,
+        "skipped": 19
+      },
+      "start_in_collection": 883,
+      "end_in_collection_exclusive": 1576
+    }
+  ],
+  "source_counts": {
+    "passed": 1549,
+    "skipped": 26,
+    "failure": 1
+  },
+  "native_package_run": {
+    "path": "build/qa-v176-tree-drive-language/full-native-regression.xml",
+    "sha256": "2816b4792fe6c4af3fcceaf9a196021195280ed4ff12022d1ff821045943c23c",
+    "seconds": 194.796,
+    "counters": {
+      "tests": 173,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    }
+  },
+  "native_counts": {
+    "passed": 173
+  },
+  "native_covered_source_skips": [
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[2-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[2-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_native_title_bars_follow_theme",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_portable_device_uses_device_icon"
+  ],
+  "compatibility_rerun": {
+    "path": "build/qa-v176-tree-drive-language/full-regression-20261217-114848/previous-runtime.xml",
+    "sha256": "e5cc415667bb3453f1dcf3935a69d70e6a67b98a5e421d0d3dd5e9a3c95ff1dd",
+    "seconds": 6.193,
+    "counters": {
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "previous_rclone_sha256": "3ac0dba3a883555f0c0daabc8a87c8f78e531f339780335e07beadf77734b5bc"
+  },
+  "combined_counts": {
+    "passed": 1568,
+    "skipped": 7,
+    "failure": 1
+  },
+  "remaining_non_pass_cases": {
+    "windows.tests.test_shared_online::test_gvfs_provider_detection_limits_rename_to_same_share": {
+      "status": "skipped",
+      "message": "Linux GVFS mountinfo fixture"
+    },
+    "windows.tests.test_shared_operations::test_symlinks_are_preserved_not_traversed": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_operations::test_dangling_symlink_is_a_conflict": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_operations::test_transfer_reports_nested_file_and_byte_totals": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_resume::test_completed_files_in_folder_are_verified_not_recopied": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_resume::test_legacy_unknown_original_or_symlink_requires_inspection[symlink]": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_server_connections::test_keyring_payload_not_in_command": {
+      "status": "skipped",
+      "message": "Linux Secret Service subprocess; Windows uses Credential Manager"
+    },
+    "windows.tests.test_shared_ui::test_windows_explorer_hover_scrolls_and_stops_without_a_drop": {
+      "status": "failure",
+      "message": "AssertionError: Timed out waiting for desktop event"
+    }
+  },
+  "native_non_pass_cases": {},
+  "audio_case": {
+    "status": "passed"
+  },
+  "scope": "Two verified sequential source partitions and one native subset using modules loaded from the unpacked v176 executable. A compatibility rerun verified one source skip with the hash-checked rclone predecessor. This is an automated regression run.",
+  "runtime_mount_helper_sha256": "701d8b2982d5e14de46cc1b95619ba3f4d003f3695c3e349f3dbee443639414e",
+  "hover_follow_up": {
+    "hover-targeted.xml": {
+      "path": "build/qa-v176-tree-drive-language/hover-targeted.xml",
+      "sha256": "333c37af50b38448b07a9177e1646020f4235dd57a4a9f3e10999f3cfc705fb7",
+      "counters": {
+        "tests": 6,
+        "errors": 0,
+        "failures": 1,
+        "skipped": 0
+      }
+    },
+    "native-hover-regression.xml": {
+      "path": "build/qa-v176-tree-drive-language/native-hover-regression.xml",
+      "sha256": "8393d6d6d801905668218a4a60aea2e1fdbd37bca4ef2ad5359091196155f6e2",
+      "counters": {
+        "tests": 3,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "hover-repeat.xml": {
+      "path": "build/qa-v176-tree-drive-language/hover-repeat.xml",
+      "sha256": "124b4a1391d1a73d20cf473c2d51d889a6c197467e59882fde48ce78cf75092a",
+      "counters": {
+        "tests": 10,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "hover-menu.xml": {
+      "path": "build/qa-v176-tree-drive-language/hover-menu.xml",
+      "sha256": "e556a15159a0b61a32cf535fe777d0fe80b6b000bcfe3f7ae85731151454f26b",
+      "counters": {
+        "tests": 6,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "hover-geometry-0.xml": {
+      "path": "build/qa-v176-tree-drive-language/hover-geometry-0.xml",
+      "sha256": "a4533a9a47471dc81b9bd371020b4af5abfcedd2c3724bf0ff461b81827d7990",
+      "counters": {
+        "tests": 6,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "hover-geometry-1.xml": {
+      "path": "build/qa-v176-tree-drive-language/hover-geometry-1.xml",
+      "sha256": "38a489ec3808321f7d43bd4d2c511050ad3ea666140dd5ba3e9166b227c2794f",
+      "counters": {
+        "tests": 6,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "hover-geometry-2.xml": {
+      "path": "build/qa-v176-tree-drive-language/hover-geometry-2.xml",
+      "sha256": "8d5f2a1dc647d3893292215f810237612c51f91893bf392d5308f7f2339c7519",
+      "counters": {
+        "tests": 6,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "hover_assessment": "Reproduced in two offscreen runs. The native Qt follow-up passed with modules verified against the v176 executable. No product fix or current Explorer parity claim is inferred.",
+  "practical_acceptance_counts": {
+    "Bestanden": 136,
+    "Teilbelegt": 22
+  },
+  "acceptance_evidence_audit": {
+    "matrix_counts": {
+      "windows-acceptance-cases.csv": {
+        "Bestanden": 136,
+        "Teilbelegt": 22
+      },
+      "windows-mac-regressions-nachtest.csv": {
+        "Bereits behoben und nachgeprüft": 138,
+        "Nachgestellt, Fehler tritt nicht auf": 71,
+        "Bestanden": 18,
+        "Teilbelegt": 52,
+        "Blockiert": 19,
+        "Nicht zutreffend": 2
+      },
+      "windows-build-708-varianten.csv": {
+        "Bestanden": 12,
+        "Teilbelegt": 2
+      }
+    },
+    "open_practical_case_ids": [
+      "START-09",
+      "PLACE-06",
+      "REC-03",
+      "REC-06",
+      "REC-07",
+      "REC-08",
+      "REC-09",
+      "REC-10",
+      "REC-11",
+      "AUTH-01",
+      "AUTH-04",
+      "AUTH-06",
+      "AUTH-09",
+      "CLOUD-05",
+      "CLOUD-09",
+      "DEVICE-01",
+      "DEVICE-02",
+      "DEVICE-03",
+      "DEVICE-05",
+      "DEVICE-06",
+      "MEDIA-09",
+      "SAFE-06"
+    ],
+    "open_practical_case_priorities": {
+      "P2": 1,
+      "P1": 7,
+      "P0": 14
+    },
+    "unique_local_evidence_links": 1037,
+    "unique_linked_files_present": 1037,
+    "unique_linked_files_present_but_not_tracked": 404,
+    "missing_files": {},
+    "unique_linked_file_bytes": 11929501,
+    "manifest_sha256": "6e4300630b9f4d26b81876c18ba06adb4b1db1f8b16b800e92614be10c12baf0"
+  },
+  "one_drive_recycle_actual_application": {
+    "case": "708-TRASH-GUARDS",
+    "commit": "729ca9bd4695f8b651501e9bec1d9c9b8b35634d",
+    "app_sha256": "0da532a0c063f15c83115e7baca8e45a3e06ce5fc7540901f3d095676d8db151",
+    "zip_sha256": "52cf562226b7b29e60c0ffac4fba2b3c3b7ee51088248032f58cd5c70564a688",
+    "synthetic_fixture_only": true,
+    "same_item_id": "fixture-recycle",
+    "same_display_size": 4,
+    "same_display_modified": "2026-10-10T12:00:00Z",
+    "old_etag": "\"QA-revision-1\"",
+    "changed_etag": "\"QA-revision-2\"",
+    "changed_sha256": "d96ebb1d61a87daf48aa88e9a685477da718df72bded71841113944d7a894eb8",
+    "ready_screenshot": {
+      "name": "confirmation-ready.png",
+      "sha256": "434fdeeb2556553bd48117fd294bc252714cbf6af7a710175dbb1fa02fbb8793",
+      "width": 516,
+      "height": 145,
+      "repository_local_path": "build/qa-v176-tree-drive-language/cloud-version-confirmation/8a929b03d1/confirmation-ready.png"
+    },
+    "version_requested_before_confirmation": true,
+    "changed_version_warning": [
+      "Online-Element oder Verbindung hat sich geändert. Ordner neu laden. / Cloud item or connection changed. Reload the folder."
+    ],
+    "unchanged_history_and_no_write": true,
+    "warning_screenshot": {
+      "name": "changed-version-rejected.png",
+      "sha256": "b17843dfb44590e791e23fabe34adbd34881d8be187d2656ed2e43623ce66b0b",
+      "width": 1400,
+      "height": 960,
+      "repository_local_path": "build/qa-v176-tree-drive-language/cloud-version-confirmation/8a929b03d1/changed-version-rejected.png"
+    },
+    "new_confirmation_successful": {
+      "phase": "fresh-confirmation",
+      "method": "DELETE",
+      "transport": "direct-tls",
+      "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+      "fixture": true,
+      "if_match": "\"QA-revision-2\"",
+      "server_etag": "\"QA-revision-2\"",
+      "status": 204,
+      "mutation": true
+    },
+    "fixture_restored": {
+      "restored_ids": [
+        "fixture-recycle"
+      ]
+    },
+    "restored_sha256": "d96ebb1d61a87daf48aa88e9a685477da718df72bded71841113944d7a894eb8",
+    "outcome": "passed",
+    "provider_content_gets": 0,
+    "local_recovery_folder_absent": true,
+    "test_app_closed": true
+  }
+}
