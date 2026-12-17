@@ -153,5 +153,32 @@
     "path": "build/qa-v183-folder-tree-layout/d9fb745b64/native-tree-pair.json",
     "sha256": "66d127426a71eb731ba69e1ed5fe7c8235e944fbbb3fb9e10d578fa120b1400e"
   },
-  "scope": "Two unmodified native Windows executables, one private desktop, 1201 synthetic directories per run. The profiler and injected pause were used only in the Python regression harness."
+  "scope": "Two unmodified native Windows executables, one private desktop, 1201 synthetic directories per run. The profiler and injected pause were used only in the Python regression harness.",
+  "baseline_source_regression_with_timer_change": {
+    "test_commit": "82e6e5d4ad2e86fd281bfc52b9881a543a8875dd",
+    "original_product_commit": "3a5b957cd62123f7e1e8c966e5a7b75a5e35d08d",
+    "source_partitions": [
+      {
+        "path": "build/qa-v182-parallel-timer/full-regression-20261217-145426/partition-0.xml",
+        "sha256": "e5fb659d681ca934bb27659383e95812a0e528982ad9a03bfae00a9c1accb560",
+        "tests": 884,
+        "skipped": 7
+      },
+      {
+        "path": "build/qa-v182-parallel-timer/full-regression-20261217-145426/partition-1.xml",
+        "sha256": "53936803d7f79da675641f584caa937b8f4ba0ba02bc81442b49c40b4340b8c6",
+        "tests": 698,
+        "skipped": 19
+      }
+    ],
+    "source_totals": {
+      "passed": 1556,
+      "skipped": 26,
+      "failed": 0
+    },
+    "native_subset_totals": {
+      "passed": 182,
+      "failed": 1
+    }
+  }
 }
