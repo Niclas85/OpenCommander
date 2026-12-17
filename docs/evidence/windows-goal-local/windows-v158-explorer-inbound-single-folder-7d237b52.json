@@ -1,0 +1,48 @@
+{
+  "case": "FILE-03",
+  "product_commit": "7d237b52",
+  "package_sha256": "f18a93977e33d3c539d861daadf95261c9cb28dbe26ef2b81d734473c739376a",
+  "exe_sha256": "c156b888dab3633df2aa9bd43668d544a8f2e92067407ade1a29c573a9137359",
+  "explorer_window_class": "CabinetWClass",
+  "gestures": [
+    {
+      "direction": "Explorer to OpenCommander",
+      "variant": "single",
+      "added_sha256": {
+        "Explorer Single 日本語.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae"
+      },
+      "empty_subfolder_preserved": false,
+      "source_intact": true
+    },
+    {
+      "direction": "Explorer to OpenCommander",
+      "variant": "folder",
+      "added_sha256": {
+        "Explorer Folder/Nested.txt": "b66120b70c4c213ec2d5944298b842633a46c2e98c0072ecf3d7411ae1b01742"
+      },
+      "empty_subfolder_preserved": true,
+      "source_intact": true
+    }
+  ],
+  "undo": [],
+  "app_status": [],
+  "test_windows_closed": true,
+  "date_local": "2026-12-17",
+  "scope": "Additional focused native Explorer gesture checks in the unpacked Windows v158 executable",
+  "unresolved_attempt": {
+    "direction": "Explorer to OpenCommander",
+    "variant": "multiple",
+    "explorer_selection": [
+      "Explorer Multi A",
+      "Explorer Multi B"
+    ],
+    "observed": "No copies appeared after release. No app status message was captured.",
+    "restriction": "This run did not establish whether Explorer initiated the multi-item OLE drag or OpenCommander received it."
+  },
+  "reverse_direction_current_run": "not executed because fixture checks stopped after the inconclusive incoming multiple selection",
+  "observed_target_sha256": {
+    "Explorer Single 日本語.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae",
+    "QA Sentinel.txt": "a8186f033229b2c4083e28ced0a53d2a74609c9c9156ccf7dcdf81d5b5f67a27",
+    "Explorer Folder/Nested.txt": "b66120b70c4c213ec2d5944298b842633a46c2e98c0072ecf3d7411ae1b01742"
+  }
+}
