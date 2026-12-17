@@ -1,0 +1,157 @@
+{
+  "package": {
+    "product_commit": "27401dd28625eae1d8919466e2a7a69a52d4bd8b",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "aeca04c36002f08aa408f20d6b640f5d8c52819ad8ec262112437b3ba65e620c",
+    "zip_bytes": 127207461,
+    "bundle_exe_sha256": "db7cd499e1c18e4c602b2c90c94d36be07ad2d46cea707110f0a05e808a54430",
+    "manifest_sha256": "59beaf47cf3525c1067ff6969ca02010cde24ed502ad63c55f51f96677bb54d7",
+    "checked_publisher_google": true
+  },
+  "old_package": {
+    "product_commit": "3a5b957cd62123f7e1e8c966e5a7b75a5e35d08d",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "b9eea98b203876271d3a166170c3de47c9cda372f8cef405976f1ef814546bcc",
+    "zip_bytes": 127206452,
+    "bundle_exe_sha256": "63a69400478c5cb13171fbf85ee159d15196e20aec43088fcd64f76b859066cb",
+    "manifest_sha256": "bb5572a70d6b9dc5b02a77bf3c5460c82baa1c129a166fe1d3a7c1b60fbbc62d",
+    "checked_publisher_google": true
+  },
+  "test_reports": {
+    "native_v182_timer_comparison": {
+      "path": "build/qa-v182-parallel-timer/full-native-regression.xml",
+      "sha256": "485f10e4d1c33dd86fab7b8789f7f88bcc3bea9c6b7eaca7a943851c0dc88c09",
+      "case": "test_parallel_transfers_have_independent_controls_and_responsive_gui",
+      "failed": true,
+      "message": "AssertionError: GUI heartbeat gap 0.776s; overlapping steps: [('toggle transfer details and pause first job', 1.6487437000032514)]\nassert 0.7760649000047124 < 0.5"
+    },
+    "native_v182_first_transfer_reproduction": {
+      "path": "build/qa-v182-parallel-timer/parallel-native-targeted.xml",
+      "sha256": "e035eea1c306b1f70c1d7a5c042831f5f4270f53a492d1a5f7ace886afa5ba9c",
+      "case": "test_parallel_transfers_have_independent_controls_and_responsive_gui",
+      "failed": true,
+      "message": "AssertionError: GUI heartbeat gap 0.506s; overlapping steps: [('queue first transfer', 0.5454448000018601)]\nassert 0.5056888999970397 < 0.5"
+    },
+    "test_only_650ms_stall_control": {
+      "path": "build/qa-v182-parallel-timer/negative-control.xml",
+      "sha256": "ce7543c0bcf3c4edd4f506b43e918c6f45b5366afb0e8d1abcdab3d58e0aea37",
+      "case": "test_parallel_transfers_have_independent_controls_and_responsive_gui",
+      "failed": true,
+      "message": "AssertionError: GUI heartbeat gap 0.671s; overlapping steps: [('toggle transfer details and pause first job', 0.20082299999921815), ('open Settings / Locations', 0.6686499999996158)]\nassert 0.670544600005087 < 0.5"
+    },
+    "native_v183_focused_source": {
+      "path": "build/qa-v183-folder-tree-layout/targeted-tree-source-native.xml",
+      "sha256": "03700c8fc90d407a26d9f911e39150212fea5d11e3ddb4dedae9d29fe34df0a1",
+      "case": "test_parallel_transfers_have_independent_controls_and_responsive_gui",
+      "failed": false,
+      "message": null
+    },
+    "native_v183_long_folder_source": {
+      "path": "build/qa-v183-folder-tree-layout/targeted-tree-source-native.xml",
+      "sha256": "03700c8fc90d407a26d9f911e39150212fea5d11e3ddb4dedae9d29fe34df0a1",
+      "case": "test_windows_folder_tree_sizes_the_visible_names_after_scrolling",
+      "failed": false,
+      "message": null
+    },
+    "native_v183_profiled_package": {
+      "path": "build/qa-v183-folder-tree-layout/parallel-native-profiled.xml",
+      "sha256": "28a0b68103da0d5efd24a19e81a976b53a1b61d80f7bea163656a91883264f43",
+      "case": "test_parallel_transfers_have_independent_controls_and_responsive_gui",
+      "failed": false,
+      "message": null
+    }
+  },
+  "folder_tree_model_data_callback_profile": {
+    "v182": {
+      "calls": 32000,
+      "cumulative_seconds": 0.262,
+      "trace": {
+        "path": "build/qa-v182-parallel-timer/parallel-dispatch-profile-1.txt",
+        "sha256": "23469eff961726188bfdb090f321130702b2f6a8271b4f835fd8d050dc3618fb"
+      }
+    },
+    "v183": {
+      "calls": 448,
+      "cumulative_seconds": 0.004,
+      "trace": {
+        "path": "build/qa-v183-folder-tree-layout/parallel-dispatch-profile-1.txt",
+        "sha256": "ffa185dfb2f106436275d55d9596956bf961c2c9122fc7354eddbde1719fb063"
+      }
+    }
+  },
+  "native_copy_pair": {
+    "v182": {
+      "package": {
+        "product_commit": "3a5b957cd62123f7e1e8c966e5a7b75a5e35d08d",
+        "entries": 781,
+        "zip_members_verified": 781,
+        "zip_sha256": "b9eea98b203876271d3a166170c3de47c9cda372f8cef405976f1ef814546bcc",
+        "zip_bytes": 127206452,
+        "bundle_exe_sha256": "63a69400478c5cb13171fbf85ee159d15196e20aec43088fcd64f76b859066cb",
+        "manifest_sha256": "bb5572a70d6b9dc5b02a77bf3c5460c82baa1c129a166fe1d3a7c1b60fbbc62d",
+        "checked_publisher_google": true
+      },
+      "folders": 1201,
+      "samples": 24,
+      "timeouts": 0,
+      "max_ms": 652.069,
+      "queued_at": 54643.9864708,
+      "copy_verified_at": 54645.7266407,
+      "control_sha256": "7a803aa83a1e3155896de828d2702f630168810d64c2ec862eae54e8d44e999d",
+      "copied_sha256": "12bbda7cd84cb081f7f051d607e0af12407c4bfbb12f4dd6d52ba7ced595829c",
+      "undo_verified": true,
+      "app_closed": true,
+      "screenshot": {
+        "name": "native-copy-large-tree.png",
+        "sha256": "0d83cb04a88f74f6473f502cdce7483a2b5b2a8a2f028c33540b313fe85fa11a",
+        "width": 1400,
+        "height": 960,
+        "repository_local_path": "build/qa-v183-folder-tree-layout/d9fb745b64/v182/native-copy-large-tree.png"
+      },
+      "acknowledgement_samples": {
+        "path": "build/qa-v183-folder-tree-layout/d9fb745b64/v182/native-tree-acknowledgements.json",
+        "sha256": "e19ba7adee8a12c4f34787be1f698bc4bbe057cc227b0d655a5db040b349c686"
+      }
+    },
+    "v183": {
+      "package": {
+        "product_commit": "27401dd28625eae1d8919466e2a7a69a52d4bd8b",
+        "entries": 781,
+        "zip_members_verified": 781,
+        "zip_sha256": "aeca04c36002f08aa408f20d6b640f5d8c52819ad8ec262112437b3ba65e620c",
+        "zip_bytes": 127207461,
+        "bundle_exe_sha256": "db7cd499e1c18e4c602b2c90c94d36be07ad2d46cea707110f0a05e808a54430",
+        "manifest_sha256": "59beaf47cf3525c1067ff6969ca02010cde24ed502ad63c55f51f96677bb54d7",
+        "checked_publisher_google": true
+      },
+      "folders": 1201,
+      "samples": 28,
+      "timeouts": 0,
+      "max_ms": 175.123,
+      "queued_at": 54655.5157232,
+      "copy_verified_at": 54656.6802016,
+      "control_sha256": "7a803aa83a1e3155896de828d2702f630168810d64c2ec862eae54e8d44e999d",
+      "copied_sha256": "12bbda7cd84cb081f7f051d607e0af12407c4bfbb12f4dd6d52ba7ced595829c",
+      "undo_verified": true,
+      "app_closed": true,
+      "screenshot": {
+        "name": "native-copy-large-tree.png",
+        "sha256": "ba64ca06bc4244151812aaee6132c7217f3c3d9ea743286ae391eb2933aa906f",
+        "width": 1400,
+        "height": 960,
+        "repository_local_path": "build/qa-v183-folder-tree-layout/d9fb745b64/v183/native-copy-large-tree.png"
+      },
+      "acknowledgement_samples": {
+        "path": "build/qa-v183-folder-tree-layout/d9fb745b64/v183/native-tree-acknowledgements.json",
+        "sha256": "458cc03b0be30bce86792cef0e1b047e67c203a0aa81f18a8f2e9c5f1d5bffb8"
+      }
+    }
+  },
+  "native_pair_proof": {
+    "path": "build/qa-v183-folder-tree-layout/d9fb745b64/native-tree-pair.json",
+    "sha256": "66d127426a71eb731ba69e1ed5fe7c8235e944fbbb3fb9e10d578fa120b1400e"
+  },
+  "scope": "Two unmodified native Windows executables, one private desktop, 1201 synthetic directories per run. The profiler and injected pause were used only in the Python regression harness."
+}
