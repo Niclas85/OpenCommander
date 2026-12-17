@@ -2529,6 +2529,26 @@ def test_native_webdav_stream_query_failure_requires_verified_volume_capabilitie
         assert caught.value.winerror == ERROR_NO_SYSTEM_RESOURCES
 
 
+@pytest.mark.parametrize('share, smb', [
+    (r'\\localhost@8443\DavWWWRoot', False),
+    (r'\\localhost@8443\davwwwroot\QA', False),
+    (r'\\localhost\qa', True),
+    (r'\\localhost\qa\DavWWWRoot', True),
+])
+def test_mapped_subfolder_keeps_the_protocol_of_its_unc_root(monkeypatch, share, smb):
+    import win32api
+    from opencommander import operations, resumable_copy, windows_native
+
+    path = Path(r'U:\QA.txt')
+    monkeypatch.setattr(operations, 'windows_smb_share', lambda _: share.casefold())
+    monkeypatch.setattr(windows_native, 'lexical_remote_location', lambda _: True)
+    monkeypatch.setattr(resumable_copy, 'needs_native_network_readback', lambda _: True)
+    monkeypatch.setattr(win32api, 'GetLongPathName', lambda _: r'U:\qA.TXT')
+    assert resumable_copy.is_windows_smb_partial(path) is smb
+    assert resumable_copy.native_webdav_stage(path) is not smb
+    assert operations.replacement_path(path).name == ('qA.TXT' if smb else 'QA.txt')
+
+
 def test_encrypted_openssh_key_remains_off_disk(tmp_path):
     from cryptography.hazmat.primitives.asymmetric import ed25519
     from cryptography.hazmat.primitives import serialization

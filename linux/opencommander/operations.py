@@ -15,7 +15,7 @@ import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
-from .platform_support import is_link, canonical_path, native_path
+from .platform_support import is_link, canonical_path, has_webdav_unc_root, native_path
 import re
 import shutil
 import stat
@@ -400,7 +400,7 @@ def replacement_path(target):
     share = None
     if lexical_remote_location(target):
         share = windows_smb_share(target)
-        if not share or share.endswith('\\davwwwroot'):
+        if not share or has_webdav_unc_root(share):
             return target
 
     import win32api

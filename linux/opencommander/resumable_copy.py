@@ -21,7 +21,7 @@ from .operations import (Cancelled, SafetyError, exists, make_private_directory,
                          validate_transfer_paths, unique_path, rename_new, safe_snapshot, recorded_snapshot, fingerprint,
                          replacement_path)
 from .transfer_store import TransferStorageFull, directory_identity, mount_identity, source_identity
-from .platform_support import is_link, canonical_path, native_path
+from .platform_support import is_link, canonical_path, has_webdav_unc_root, native_path
 
 
 class SourceChangedSincePause(SafetyError):
@@ -288,7 +288,7 @@ def is_windows_smb_partial(path):
         return False
     from .operations import windows_smb_share
     share = windows_smb_share(path)
-    return bool(share and not share.endswith('\\davwwwroot'))
+    return bool(share and not has_webdav_unc_root(share))
 
 
 def smb_partial_identity(info):
@@ -1315,7 +1315,18 @@ def staging_for(job, root):
 
 
 def native_webdav_stage(path):
-    return os.name == 'nt' and path.drive.casefold().endswith('\\davwwwroot')
+    if os.name != 'nt':
+        return False
+    if has_webdav_unc_root(path):
+        return True
+    from .windows_native import lexical_remote_location
+
+    if not lexical_remote_location(path):
+        return False
+    from .operations import windows_smb_share
+
+    share = windows_smb_share(path)
+    return bool(share and has_webdav_unc_root(share))
 
 
 def cleanup_completed_stage(job, root):

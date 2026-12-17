@@ -161,9 +161,10 @@ def _named_stream_sizes(path):
             import win32api
             from win32con import FILE_NAMED_STREAMS
             from .operations import windows_smb_share
+            from .platform_support import has_webdav_unc_root
 
             share = windows_smb_share(path)
-            if share and PureWindowsPath(share).drive.casefold().endswith('\\davwwwroot'):
+            if share and has_webdav_unc_root(share):
                 # WebClient can reject stream enumeration on a volume without named streams.
                 try:
                     volume_flags = win32api.GetVolumeInformation(path.anchor)[3]

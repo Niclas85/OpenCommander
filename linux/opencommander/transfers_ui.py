@@ -10,10 +10,10 @@ from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                               QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy, QComboBox)
 from .operations import Cancelled
-from .platform_support import write_protection_message
+from .platform_support import has_webdav_unc_root, write_protection_message
 from .resumable_copy import (cloud_transfer, completed_provider_move, has_pending_discard, interrupted_cloud_mkdir,
                              interrupted_cloud_publication, interrupted_dropbox_staging, interrupted_local_cloud_move,
-                             interrupted_onedrive_progress, native_webdav_stage)
+                             interrupted_onedrive_progress)
 from .transfer_store import TransferStorageFull
 from .controls import ElidedLabel
 from .formatting import human_duration
@@ -82,14 +82,14 @@ def conflicts(left, right):
 
 
 def native_webdav_destination(job):
-    path = Path(job['directory'])
-    if native_webdav_stage(path):
-        return True
     if os.name != 'nt':
         return False
+    path = Path(job['directory'])
+    if has_webdav_unc_root(path):
+        return True
     # Use the recorded UNC target even after the drive letter has been disconnected.
     mount = next((guard['mount'] for guard in job.get('guards', ()) if Path(guard['path']) == path), None)
-    return bool(mount and mount['filesystem'] == 'smb' and native_webdav_stage(Path(mount['device'])))
+    return bool(mount and mount['filesystem'] == 'smb' and has_webdav_unc_root(mount['device']))
 
 
 class TransferCard(QFrame):

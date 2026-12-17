@@ -1,10 +1,15 @@
 """Small platform boundary shared by both desktop builds."""
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import sys
 
 WINDOWS = sys.platform == 'win32'
 PLATFORM_NAME = 'Windows' if WINDOWS else 'Linux'
+
+
+def has_webdav_unc_root(path):
+    """Check the UNC share component regardless of any mapped subfolder."""
+    return PureWindowsPath(path).drive.casefold().endswith('\\davwwwroot')
 
 
 def host_environment():
