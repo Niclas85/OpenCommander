@@ -833,8 +833,9 @@ def test_windows_archive_drop_remains_readable_by_late_shell_copy(window, app, m
     pane, archive, name = archive_drag_fixture(window, app)
     offered = []
 
-    def accept(paths, preview, cursor, blocked_cursor, move, *, reenter, preserve_names, explorer_may_trim):
-        assert not move and preserve_names and not explorer_may_trim
+    def accept(paths, preview, cursor, blocked_cursor, move, *, reenter, preserve_names, explorer_may_trim,
+               virtual_export):
+        assert not move and preserve_names and not explorer_may_trim and virtual_export is None
         offered.extend(paths)
         return True
 
@@ -1283,9 +1284,12 @@ def test_private_trash_persists_only_confirmed_write_protection(window, app, mon
 def test_archive_drag_maps_explorer_names_and_warns_about_nested_paths(window, app, monkeypatch, language, outcome, nested):
     from PySide6.QtGui import QDrag
     from opencommander import ui
+    from opencommander.windows_archive_drag import ArchiveData
 
     window.change_language(language)
     pane, archive, name = archive_drag_fixture(window, app, nested_name='  nested.txt' if nested else 'nested.txt')
+    if nested:
+        monkeypatch.setattr(ArchiveData, 'from_staging', lambda root: None)
     if outcome == 'ordinary':
         index = next(pane.proxy.index(row, 0) for row in range(pane.proxy.rowCount())
                      if pane.entry_at(pane.proxy.index(row, 0)).name == 'folder.with.dot')
@@ -1324,6 +1328,51 @@ def test_archive_drag_maps_explorer_names_and_warns_about_nested_paths(window, a
         assert (offered[0].parent / name).read_text() == 'member bytes'
     elif outcome in ('internal', 'cancel'):
         assert not any(path.exists() for path in offered)
+
+
+def test_archive_virtual_drop_streams_nested_members_and_accepts_only_its_return_token(window, app, monkeypatch):
+    import pythoncom
+    from PySide6.QtCore import QMimeData, QPointF
+    from PySide6.QtGui import QDropEvent
+    from opencommander.windows_archive_drag import ArchiveData, INTERNAL_MIME
+
+    prefix = 'folder.with.dot'
+    member = '  nested-日本語.txt'
+    pane, archive, top_file = archive_drag_fixture(window, app, nested_name=member)
+    other = window.panes[1]
+    extracted = []
+
+    def handoff(data, closing):
+        assert not closing()
+        native = data.interface()
+        formats = native.EnumFormatEtc(pythoncom.DATADIR_GET).Next(16)
+        streams = [fmt for fmt in formats if fmt[0] == data.contents]
+        assert len(streams) == 2
+        assert {native.GetData(fmt).data.Read(32) for fmt in streams} == {b'member bytes', b'folder bytes'}
+        descriptor = next(fmt for fmt in formats if fmt[0] == data.descriptor)
+        names = native.GetData(descriptor).data
+        assert (prefix + '\\' + member).encode('utf-16-le') in names
+        assert top_file.encode('utf-16-le') in names
+
+        mime = QMimeData()
+        mime.setData(INTERNAL_MIME, b'unrelated')
+        event = QDropEvent(QPointF(), Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier)
+        assert not window.file_drop_urls(event)
+        mime.setData(INTERNAL_MIME, data.token + b'\0')
+        window.finish_file_drop(other.table, event, other.directory)
+        assert event.isAccepted()
+        return True
+
+    def receive(original, entries, archive_prefix, directory):
+        extracted.append((original, archive_prefix, directory, {entry.name for entry in entries}))
+
+    monkeypatch.setattr(ArchiveData, 'drag', handoff)
+    monkeypatch.setattr(window, 'drop_archive', receive)
+    pane.table.startDrag(Qt.CopyAction)
+    pane.table.file_drag.export_native()
+    assert extracted == [(archive, 'parent/', other.directory, {top_file, prefix})]
+    assert window.native_file_drag is None
+    assert not list((window.state_dir / 'archive-drag-exports').iterdir())
 
 
 @pytest.mark.parametrize(('language', 'state', 'expected'), [

@@ -1743,8 +1743,9 @@ def test_archive_drag_checks_directory_and_supports_undo(window, app, monkeypatc
 def test_archive_native_drag_stages_selection_and_cleans_up(window, app, monkeypatch):
     pane, archive, name = archive_drag_fixture(window, app)
     staged = []
-    def receive(paths, preview, cursor, blocked_cursor, move, *, reenter, preserve_names, explorer_may_trim):
-        assert not move and not explorer_may_trim and preserve_names == (os.name == 'nt')
+    def receive(paths, preview, cursor, blocked_cursor, move, *, reenter, preserve_names, explorer_may_trim,
+                virtual_export):
+        assert not move and not explorer_may_trim and preserve_names == (os.name == 'nt') and virtual_export is None
         staged.extend(paths)
         assert {path.name for path in paths} == {name, 'folder.with.dot'}
         assert (paths[0].parent / name).read_text() == 'member bytes'

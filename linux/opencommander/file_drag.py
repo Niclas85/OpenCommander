@@ -303,9 +303,14 @@ class FileDrag(QObject):
                 name.startswith(' ') for directory, directories, files in os.walk(staged)
                 if Path(directory) != staged
                 for name in (*directories, *files))
+            virtual_export = None
+            if explorer_may_trim:
+                from .windows_archive_drag import ArchiveData
+                virtual_export = ArchiveData.from_staging(root)
             return self.table.export_drag(paths, self.preview, self.cursor.pixmap(),
                                           self.blocked_cursor.pixmap(), False, preserve_names=preserve_names,
-                                          explorer_may_trim=explorer_may_trim,
+                                          explorer_may_trim=explorer_may_trim and virtual_export is None,
+                                          virtual_export=virtual_export,
                                           reenter=lambda directory: self.main.drop_archive(
                                               self.archive, self.entries, self.prefix, directory))
 

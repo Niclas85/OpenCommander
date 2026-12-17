@@ -396,20 +396,24 @@ class FileTable(QTableView):
         super().mouseMoveEvent(event)
 
     def export_drag(self, paths, preview, cursor, blocked_cursor, move, *, reenter=None,
-                    preserve_names=False, explorer_may_trim=False):
-        mime = QMimeData()
-        mime.setUrls([QUrl.fromLocalFile(str(path)) for path in paths])
-        if preserve_names:
-            names = '\0'.join(path.name for path in paths) + '\0\0'
-            mime.setData('application/x-qt-windows-mime;value="FileNameMapW"', names.encode('utf-16-le'))
-        drag = QDrag(self)
-        drag.setMimeData(mime)
-        drag.setPixmap(preview)
-        drag.setHotSpot(QPoint(-12, -12))
-        drag.setDragCursor(cursor, Qt.CopyAction)
-        drag.setDragCursor(cursor, Qt.MoveAction)
-        drag.setDragCursor(blocked_cursor, Qt.IgnoreAction)
+                    preserve_names=False, explorer_may_trim=False, virtual_export=None):
+        drag = None
         state = dict(paths=tuple(paths), directory=None)
+        if virtual_export is not None:
+            state['archive_token'] = virtual_export.token
+        else:
+            mime = QMimeData()
+            mime.setUrls([QUrl.fromLocalFile(str(path)) for path in paths])
+            if preserve_names:
+                names = '\0'.join(path.name for path in paths) + '\0\0'
+                mime.setData('application/x-qt-windows-mime;value="FileNameMapW"', names.encode('utf-16-le'))
+            drag = QDrag(self)
+            drag.setMimeData(mime)
+            drag.setPixmap(preview)
+            drag.setHotSpot(QPoint(-12, -12))
+            drag.setDragCursor(cursor, Qt.CopyAction)
+            drag.setDragCursor(cursor, Qt.MoveAction)
+            drag.setDragCursor(blocked_cursor, Qt.IgnoreAction)
         main = self.pane.main
         main.native_file_drag = state
         handoff_message = main.tr_key('windows_drag_handoff') if os.name == 'nt' else None
@@ -417,25 +421,29 @@ class FileTable(QTableView):
         if name_warning:
             handoff_message = name_warning
         previous_status = main.status.text()
-        result = Qt.IgnoreAction
+        accepted = False
         if handoff_message:
             main.status.setText(handoff_message)
             main.status.repaint()
         try:
-            result = drag.exec(Qt.CopyAction)
+            if virtual_export is not None:
+                accepted = virtual_export.drag(lambda: main.closing)
+            else:
+                accepted = drag.exec(Qt.CopyAction) == Qt.CopyAction
         finally:
             main.native_file_drag = None
             if handoff_message and main.status.text() == handoff_message:
-                accepted_elsewhere = result == Qt.CopyAction and state['directory'] is None
+                accepted_elsewhere = accepted and state['directory'] is None
                 main.status.setText(name_warning if accepted_elsewhere and name_warning else previous_status)
-            drag.deleteLater()
-        if result == Qt.CopyAction and state['directory'] is not None:
+            if drag is not None:
+                drag.deleteLater()
+        if accepted and state['directory'] is not None:
             if reenter:
                 reenter(state['directory'])
             else:
                 self.pane.main.transfer(move, paths, state['directory'])
             return False
-        return result == Qt.CopyAction
+        return accepted
 
     def dragEnterEvent(self, event):
         if self.pane.archive or (self.pane.main.busy and not self.pane.main.operation_running):
@@ -2921,8 +2929,19 @@ class MainWindow(QMainWindow):
                             if self.language == 'de' else
                             'This item cannot be dropped. Drag files or folders from a file manager.')
 
-    def file_drop_move(self, event):
-        if not event.mimeData().hasUrls():
+    def file_drop_urls(self, event):
+        mime = event.mimeData()
+        if mime.hasUrls():
+            return mime.urls()
+        native = getattr(self, 'native_file_drag', None)
+        if native and native.get('archive_token'):
+            from .windows_archive_drag import INTERNAL_MIME
+            if bytes(mime.data(INTERNAL_MIME)).rstrip(b'\0') == native['archive_token']:
+                return [QUrl.fromLocalFile(str(path)) for path in native['paths']]
+        return []
+
+    def file_drop_move(self, event, urls):
+        if not urls:
             self.report_unsupported_drop()
             return None
         if os.name == 'nt':
@@ -2942,7 +2961,8 @@ class MainWindow(QMainWindow):
         return self.mode.currentData() == 'move'
 
     def preview_file_drop(self, view, event):
-        move = self.file_drop_move(event)
+        urls = self.file_drop_urls(event)
+        move = self.file_drop_move(event, urls)
         if os.name == 'nt':
             hover = getattr(view, 'windows_drop_hover', None)
             if move is None:
@@ -2953,7 +2973,7 @@ class MainWindow(QMainWindow):
                     from .file_drag import ExplorerDropHover
                     hover = view.windows_drop_hover = ExplorerDropHover(view)
                 hover.update(event.position().toPoint())
-            view.windows_drop_preview = (event.mimeData().urls(), move)
+            view.windows_drop_preview = (urls, move)
         if move is None:
             event.ignore()
         elif os.name == 'nt':
@@ -2969,8 +2989,8 @@ class MainWindow(QMainWindow):
             hover.stop()
 
     def finish_file_drop(self, view, event, directory):
-        urls = event.mimeData().urls()
-        move = self.file_drop_move(event)
+        urls = self.file_drop_urls(event)
+        move = self.file_drop_move(event, urls)
         preview = getattr(view, 'windows_drop_preview', None)
         self.clear_file_drop(view)
         if os.name == 'nt':
