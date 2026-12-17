@@ -236,9 +236,8 @@ def preview(main, profile, entries, rule, cancel, report):
             native_name = component(row.destination.name.removesuffix(extension) + provider_suffix)
             if native_name.casefold() in RESERVED:
                 raise SafetyError('Dieser Name ist für Dropbox reserviert. / This name is reserved by Dropbox.')
-            digest = dropbox_exports.content_digest(session, before, export_format)
-            result.append(Row(row.source, row.destination, stamp, before,
-                              dict(format=export_format, digest=digest), native_name))
+            tree = dropbox_exports.rename_proof(session, before, export_format, native_name)
+            result.append(Row(row.source, row.destination, stamp, before, tree, native_name))
         else:
             before = session.item(stamp[0])
             verify_entry(session, before, row.source.name, stamp)
@@ -267,8 +266,37 @@ def acknowledge_export(session, item, proof):
         raise SafetyError(cloud_trash.CHANGED)
     # Paper's exported title can change on rename. Pin the new revision and
     # its export from the MoveV2 response before allowing a subsequent Undo.
-    export_format = proof['tree']['format']
-    return dict(format=export_format, digest=dropbox_exports.content_digest(session, item, export_format))
+    tree = proof['tree']
+    return dict(tree, digest=dropbox_exports.content_digest(session, item, tree['format']))
+
+
+def refresh_paper_confirmation(engine, session, proof):
+    tree = proof['tree']
+    expected = tree.get('renamed_heading_digest')
+    confirmed = proof['confirmed']
+    destination = proof['destination']
+    if not expected or proof.get('pending') or confirmed['name'] != destination:
+        return
+    if session.binding != proof['account'] or session.parent != proof['parent']:
+        raise SafetyError(cloud_trash.CHANGED)
+    current = session.item(proof['original']['id'])
+    if current == confirmed:
+        return
+    session.require_location(current, destination)
+    if current != dict(confirmed, modified=current.get('modified'), rev=current.get('rev')):
+        raise SafetyError(cloud_trash.CHANGED)
+    # Dropbox can publish the new title and revision after its move reply.
+    # Match every export byte against the heading-only change computed before the move.
+    if dropbox_exports.content_digest(session, current, tree['format']) != expected:
+        raise SafetyError(cloud_trash.CHANGED)
+    proof['confirmed'] = current
+    proof['tree'] = dict(tree, digest=expected)
+    try:
+        engine.save()
+    except (OSError, SafetyError):
+        proof['confirmed'] = confirmed
+        proof['tree'] = tree
+        raise
 
 
 def apply(main, engine, plan, *, label='multi_rename'):
@@ -303,4 +331,6 @@ def restore(engine, operation, record):
     cloud_targets.listing(proof['scope'], engine.cancel)
     session = Session(proof['scope'], engine.check_cancel)
     acknowledge = acknowledge_export if isinstance(proof['tree'], dict) else None
+    if acknowledge is not None:
+        refresh_paper_confirmation(engine, session, proof)
     cloud_rename.restore_staged(engine, operation, record, session, proof, UNCONFIRMED, acknowledge=acknowledge)

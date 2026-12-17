@@ -7657,7 +7657,9 @@ def test_icloud_batch_rename_with_versioned_items_and_history(window, app, monke
                                       'folder_zip', 'folder_move', 'rename_html', 'rename_markdown', 'rename_case',
                                       'rename_collision', 'rename_lost_reply', 'rename_changed_content',
                                       'rename_edit_before_undo', 'rename_batch', 'rename_delayed_listing',
-                                      'rename_title_in_export', 'rename_lost_reply_with_title'])
+                                      'rename_title_in_export', 'rename_lost_reply_with_title',
+                                      'rename_delayed_html_heading', 'rename_delayed_markdown_heading',
+                                      'rename_delayed_heading_and_body_edit'])
 def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scenario):
     from io import BytesIO
     import json
@@ -7678,7 +7680,7 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
     if nested:
         (root / folder['Name']).mkdir(parents=True)
         monkeypatch.setattr(window, 'transfer_mount_profiles', lambda _: [])
-    suffix = '.md' if scenario == 'rename_markdown' else '.html'
+    suffix = '.md' if scenario in ('rename_markdown', 'rename_delayed_markdown_heading') else '.html'
     selection = dict(Name='Notiz' + suffix, Path='Notiz' + suffix, IsDir=False, Size=-1, ID='id:paper',
                      ModTime='2026-12-12T12:00:00Z')
     metadata = {'.tag': 'file', 'id': selection['ID'], 'name': 'Notiz.paper',
@@ -7689,11 +7691,20 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
     requests = []
     native_moves = []
     stale_listing = scenario == 'rename_delayed_listing'
+    delayed_heading = scenario in ('rename_delayed_html_heading', 'rename_delayed_markdown_heading',
+                                   'rename_delayed_heading_and_body_edit')
+    paper_heading = 'Notiz'
 
     def display_name():
         return metadata['name'].removesuffix('.paper') + suffix
 
     def rendered_export():
+        if delayed_heading:
+            name = paper_heading.encode()
+            if suffix == '.md':
+                return b'# ' + name + b'\n' + contents
+            return (b'<div dir="auto" style="font-weight: 400; font-size: 40px; line-height: 48px;"'
+                    b' class="ace-line "><span>' + name + b'</span></div>' + contents)
         if scenario in ('rename_title_in_export', 'rename_lost_reply_with_title'):
             return b'<title>' + metadata['name'].removesuffix('.paper').encode() + b'</title>' + contents
         return contents
@@ -7836,9 +7847,17 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
         if scenario == 'rename_edit_before_undo':
             contents = b'<p>Edited after rename</p>'
             metadata['rev'] = 'editor-after'
+        if delayed_heading:
+            paper_heading = title
+            metadata.update(rev='published-heading', client_modified='2026-12-12T12:00:09Z')
+            if scenario == 'rename_delayed_heading_and_body_edit':
+                contents = b'<p>Edited after rename</p>'
+            window.engine = FileEngine(window.state_dir)
+            window.reload_history()
         window.actions['undo'].trigger()
         wait(app, lambda: changes.count() == 2 and not pane.loading_bar.isVisible())
-        if scenario in ('rename_changed_content', 'rename_edit_before_undo', 'rename_lost_reply_with_title'):
+        if scenario in ('rename_changed_content', 'rename_edit_before_undo', 'rename_lost_reply_with_title',
+                        'rename_delayed_heading_and_body_edit'):
             assert changes.at(1)[0] is not None and window.engine.history and len(native_moves) == 1
             assert metadata['name'] == title + '.paper'
             if scenario != 'rename_lost_reply_with_title':

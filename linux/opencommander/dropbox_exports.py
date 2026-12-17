@@ -1,6 +1,7 @@
 """Read a non-downloadable Dropbox file by ID and verify the exported bytes."""
 from contextlib import nullcontext
 from datetime import datetime
+from html import escape
 import http.client
 import json
 import os
@@ -58,7 +59,7 @@ def observe(session, row, name, stamp):
     return item, export_format
 
 
-def request(session, item, export_format, target, limit, check, report, verify_metadata):
+def request(session, item, export_format, target, limit, check, report, verify_metadata, *, on_chunk=None):
     arguments = {'path': item['id'], 'export_format': export_format}
     headers = {'Authorization': 'Bearer ' + session.token, 'Dropbox-API-Arg': json.dumps(arguments)}
     if session.root:
@@ -96,6 +97,8 @@ def request(session, item, export_format, target, limit, check, report, verify_m
                 if total > size:
                     raise SafetyError(FAILED)
                 digest.update(block)
+                if on_chunk is not None:
+                    on_chunk(block)
                 if output is not None:
                     output.write(block)
                 report(total, size)
@@ -112,16 +115,62 @@ def request(session, item, export_format, target, limit, check, report, verify_m
         connection.close()
 
 
-def content_digest(session, item, export_format):
+def content_digest(session, item, export_format, *, on_chunk=None):
     from .cloud_read import PREVIEW_LIMIT
 
     def verify(row):
         if export_item(session, row, export_format) != item:
             raise SafetyError(cloud_trash.CHANGED)
 
-    digest = request(session, item, export_format, None, PREVIEW_LIMIT, session.check, lambda *_: None, verify)
+    digest = request(session, item, export_format, None, PREVIEW_LIMIT, session.check, lambda *_: None, verify,
+                     on_chunk=on_chunk)
     verify(session.fetch('files/get_metadata', {'path': item['id']}))
     return digest
+
+
+class PaperTitleDigest:
+    """Hash the same export bytes with just the initial Paper heading replaced."""
+
+    def __init__(self, export_format, old, new):
+        self.export_format = export_format
+        self.old = old.encode() if export_format == 'markdown' else escape(old, quote=False).encode()
+        self.new = new.encode() if export_format == 'markdown' else escape(new, quote=False).encode()
+        self.prefix = b''
+        self.digest = None
+
+    def update(self, block):
+        if self.prefix is None:
+            if self.digest is not None:
+                self.digest.update(block)
+            return
+        data = self.prefix + block
+        separator = b'\n' if self.export_format == 'markdown' else b'</div>'
+        heading, found, rest = data.partition(separator)
+        if not found and len(data) < 4096:
+            self.prefix = data
+            return
+        self.prefix = None
+        if not found or len(heading) > 4096:
+            return
+        if self.export_format == 'markdown':
+            prefix, suffix = b'# ', b''
+        else:
+            style = re.match(rb'<div dir="auto" style="[^"]*\bfont-size: 40px;[^"]*" class="ace-line "><span>',
+                             heading)
+            if not style:
+                return
+            prefix, suffix = style[0], b'</span>'
+        if heading == prefix + self.old + suffix:
+            self.digest = cloud_checksums.new_digest('dropbox')
+            self.digest.update(prefix + self.new + suffix + found + rest)
+
+
+def rename_proof(session, item, export_format, name):
+    title = PaperTitleDigest(export_format, item['name'].removesuffix('.paper'), name.removesuffix('.paper'))
+    proof = dict(format=export_format, digest=content_digest(session, item, export_format, on_chunk=title.update))
+    if title.digest is not None:
+        proof['renamed_heading_digest'] = title.digest.hexdigest()
+    return proof
 
 
 def source(version, check):
