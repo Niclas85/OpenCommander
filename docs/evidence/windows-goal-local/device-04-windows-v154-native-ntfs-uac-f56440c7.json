@@ -1,0 +1,17 @@
+{
+  "case": "DEVICE-04",
+  "date_local": "2026-12-17",
+  "windows_build": "v154 x64",
+  "product_commit": "f56440c7",
+  "outcome": "partial",
+  "stage": "Windows elevation request",
+  "consent_process_observed": true,
+  "windows_error": "Der Vorgang wurde durch den Benutzer abgebrochen.",
+  "helper_receipt_present": false,
+  "mounted_fixture_volume_count": 0,
+  "fixture_name": "OpenCommander-NTFS-readonly-QA.vhd",
+  "fixture_size": 68157952,
+  "fixture_sha256_before": "b21ff728094d80f8d945a8b253203bc5a29b3a4803fc95de44f2d2a2e37a6aec",
+  "fixture_sha256_after": "b21ff728094d80f8d945a8b253203bc5a29b3a4803fc95de44f2d2a2e37a6aec",
+  "remaining": "Attach the verified test image as native read-only NTFS before the test in the v154 package."
+}

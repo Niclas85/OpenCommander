@@ -6,6 +6,10 @@ Die vorhandenen Windows-Korrekturen und Prüfunterlagen blieben erhalten. Der Ar
 
 ## Bildvergleich
 
+### Windows v154 · Dateikontextmenü per Tastatur
+
+Das Menü folgt der Dateiauswahl und zeigt Windows-Tastenkürzel. Die Mehrfachauswahl blieb erhalten. [Englisch hell bei 100 %](../evidence/windows-goal-local/v154-keyboard-context-en-1.png) · [Deutsch dunkel bei 150 %](../evidence/windows-goal-local/v154-keyboard-context-de-1.5.png) · [Prüfbeleg für das Tastaturmenü](../evidence/windows-goal-local/windows-v154-native-keyboard-context-menu-f56440c7.json)
+
 ### Vergleichsaufnahmen aus Windows v130 und v132
 
 Die entpackte v130-EXE erstellte 20 Ansichten auf Deutsch und Englisch, in Hell und Dunkel sowie bei 100, 150 und 200 Prozent Qt-Prozessskalierung. Acht ergänzende Aufnahmen zeigen Dateikontextmenü, Vorschau, Eigenschaften und abgetrennte Historie. Bei 200 Prozent liess sich die Historie wieder andocken. Sie blieb nach App-Neustart angedockt und Rückgängig erhielt die Quelle und die Kontrolldatei.

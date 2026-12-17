@@ -4225,7 +4225,7 @@ def test_online_video_cancel_keeps_player_empty(window, app, monkeypatch, tmp_pa
     viewer.cancel_download.click()
     wait(app, lambda: viewer.download_progress.isHidden())
     assert viewer.player.source().isEmpty()
-    assert not cache.exists()
+    wait(app, lambda: not cache.exists())
     viewer.close()
 
 

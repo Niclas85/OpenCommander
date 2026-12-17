@@ -1,0 +1,109 @@
+{
+  "package": {
+    "product_commit": "f56440c7",
+    "entries": 757,
+    "zip_members_verified": 757,
+    "zip_sha256": "6e43dec320198f5efbfca2957b1fcbf2b538c6700a8f79c20a0345bcd42ebeb2",
+    "zip_bytes": 124507508,
+    "bundle_exe_sha256": "fa7db8fcfa2cd26c5ed93cea6550ff10634b255f9615fc18dc5b2da080090fc7",
+    "manifest_sha256": "cc5471fa99bf214b4857d929fab26c1f531f164c42f77656832bf099fbbc2a9d",
+    "checked_publisher_google": true
+  },
+  "cases": [
+    {
+      "language": "en",
+      "qt_scale": "1",
+      "dark": false,
+      "frame": [
+        0,
+        0,
+        1270,
+        810
+      ],
+      "selection": [
+        "QA A.txt",
+        "QA B.txt"
+      ],
+      "excluded": "QA C.txt",
+      "source_sha256": {
+        "QA A.txt": "ff658cd23cce219b93cf58b946bfcd4c7fc32fea39dbacf13bb350c048f898b9",
+        "QA B.txt": "9ed1c17d43ec6a0af3305b0802a6c7aa941227e1ae3241425a027f0bdcb73411",
+        "QA C.txt": "2b2a94ddbefc9591072f0ae2caa97ff2287291cb09552692fb5f90fdc13ee0dd"
+      },
+      "keyboard_message": "WM_CONTEXTMENU (-1, -1)",
+      "matching_copies": true,
+      "undo": true,
+      "unchanged_control_sha256": "55570f086211a3719e0dad90546bd28038aaddfaa916926d783222c6357ed61a",
+      "screenshot": {
+        "name": "v154-keyboard-context-en-1.png",
+        "sha256": "35a7bf00a985da7ece647ec35503fbb7739a1393569855d8f844ca96f55019ab",
+        "width": 231,
+        "height": 246
+      },
+      "test_window_closed": true
+    },
+    {
+      "language": "de",
+      "qt_scale": "1.5",
+      "dark": true,
+      "frame": [
+        0,
+        0,
+        1190,
+        810
+      ],
+      "selection": [
+        "QA A.txt",
+        "QA B.txt"
+      ],
+      "excluded": "QA C.txt",
+      "source_sha256": {
+        "QA A.txt": "ff658cd23cce219b93cf58b946bfcd4c7fc32fea39dbacf13bb350c048f898b9",
+        "QA B.txt": "9ed1c17d43ec6a0af3305b0802a6c7aa941227e1ae3241425a027f0bdcb73411",
+        "QA C.txt": "2b2a94ddbefc9591072f0ae2caa97ff2287291cb09552692fb5f90fdc13ee0dd"
+      },
+      "keyboard_message": "WM_CONTEXTMENU (-1, -1)",
+      "matching_copies": true,
+      "undo": true,
+      "unchanged_control_sha256": "55570f086211a3719e0dad90546bd28038aaddfaa916926d783222c6357ed61a",
+      "screenshot": {
+        "name": "v154-keyboard-context-de-1.5.png",
+        "sha256": "572e137ffaa2787e472cc372113603fc928e14dbd4544262805596e66800642a",
+        "width": 434,
+        "height": 369
+      },
+      "test_window_closed": true
+    }
+  ],
+  "scope": "Private Windows desktop with actual packaged UI and synthetic NTFS files.",
+  "targeted_tests": {
+    "baseline": {
+      "path": "build/qa-v154-keyboard-context-menu/before.xml",
+      "sha256": "0e92e7c954b9c893b7a0c6724a511b13c5c19b69245a5413f463cfd73ec4cc72",
+      "tests": 2,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "windows": {
+      "path": "docs/evidence/windows-goal-local/v154-keyboard-context-windows.xml",
+      "sha256": "5a6d46aa86233c52459f7c24449136e04ab92869101db73e97e26574817287aa",
+      "tests": 38,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "linux": {
+      "path": "docs/evidence/windows-goal-local/v154-keyboard-context-linux.xml",
+      "sha256": "748fd92561651d4e196b74199bf1d25a02aca05410f6d8d7cea4c5bfdefadc9f",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    }
+  },
+  "cases_in_acceptance": [
+    "PROP-05",
+    "PROP-07"
+  ]
+}

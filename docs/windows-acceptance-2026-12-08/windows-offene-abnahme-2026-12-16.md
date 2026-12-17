@@ -1,6 +1,6 @@
 # Offene Windows-Abnahme vom 16. Dezember 2026
 
-Die praktische Matrix führt 158 Fälle. Davon sind 135 bestanden und 23 teilbelegt. Die folgenden Voraussetzungen ergeben sich aus dem Soll und den bereits vorhandenen Paketbelegen. Die automatisierten Tests haben eine eigene Auswertung. [Praktische Prüffälle](windows-acceptance-cases.csv)
+Die praktische Matrix führt 158 Fälle. Davon sind 134 bestanden, 23 teilbelegt und einer fehlgeschlagen. Die folgenden Voraussetzungen ergeben sich aus dem Soll und den bereits vorhandenen Paketbelegen. Die automatisierten Tests haben eine eigene Auswertung. [Praktische Prüffälle](windows-acceptance-cases.csv)
 
 | Fall | Fehlender Nachweis und Voraussetzung |
 | --- | --- |
@@ -16,13 +16,14 @@ Die praktische Matrix führt 158 Fälle. Davon sind 135 bestanden und 23 teilbel
 | AUTH-01 | Dedizierte OneDrive-, Google-Drive- und Dropbox-Testkonten für frische Browser-Zustimmung und Dateiliste im aktuellen Paket. |
 | AUTH-04 | Dediziertes OneDrive-Testkonto, das tatsächlich mehrere Speicher anbietet. Eigenen Hauptspeicher auswählen und die Auswahl nach Neustart prüfen. |
 | AUTH-06 | Isoliertes Apple-Testkonto mit Gerätebestätigung für falschen Code, abgelaufene Sitzung und verweigerten iCloud-Webzugriff. |
+| AUTH-07 | Nach erfolgreicher Erneuerung eines bereits laufenden WinFsp-Mounts verlangt die App eine neue Kontobestätigung. Produktkorrektur und erneuter Test mit dem isolierten OneDrive-Testdienst stehen aus. [Prüfbeleg für v153 und v154](../evidence/windows-goal-local/auth-07-windows-running-mount-renewal-v153-v154.json) |
 | AUTH-09 | Zweiter registrierter Google-OAuth-Client und separates Google-Testkonto für neue Zustimmung beim Clientwechsel und anschliessende Dateiliste. |
 | CLOUD-05 | Dedizierter Anbieter-Testzugang, dessen Autorisierung tatsächlich widerrufen werden darf und der anschliessend wieder angemeldet werden kann. Die Microsoft-Widerrufsvariante ist ausdrücklich offen. |
 | CLOUD-09 | Dediziertes Anbieter-Testkonto, dessen Richtlinie die geforderte Linkfreigabe tatsächlich verbietet. Beim Erstellen und Widerrufen eigener Links liegen bereits Live-Belege vor. |
 | DEVICE-01 | Echtes iPhone mit Datenkabel, entsperrtem Gerät, Gerätefreigabe und entbehrlicher Testaufnahme. Medienzugriff und Aktualisierung beim Abziehen prüfen. |
 | DEVICE-02 | Gesundes entbehrliches physisches USB-Medium mit einer Person zum Wiederanschluss. Im aktuellen Paket sicheren Auswurf im Leerlauf und erneutes Öffnen prüfen. |
 | DEVICE-03 | Gesundes entbehrliches Wechselmedium und eine Person am Gerät für den kontrollierten Verlust während der Kopie. Für den ergänzenden Nachtest ein nativ eingebundenes eigenes NTFS-Testabbild bereitstellen. |
-| DEVICE-04 | Eigenes nativ schreibgeschützt eingebundenes NTFS-Testabbild. Beim v148-Nachtest beendete Windows die Administratorabfrage vor dem Start des VHD-Helfers. Die SHA-256 des ausgehängten Abbilds wurde erneut bestätigt. Der beschreibbare NTFS-Teil ist belegt. [Einbindungsversuch](../evidence/windows-goal-local/device-04-windows-v148-native-ntfs-uac-d77d826b.json) |
+| DEVICE-04 | Eigenes nativ schreibgeschützt eingebundenes NTFS-Testabbild. Beim v154-Nachtest beendete Windows die aktive Administratorabfrage vor dem Start des VHD-Helfers. Die SHA-256 des ausgehängten Abbilds wurde erneut bestätigt. Der beschreibbare NTFS-Teil ist belegt. [Einbindungsversuch](../evidence/windows-goal-local/device-04-windows-v154-native-ntfs-uac-f56440c7.json) |
 | DEVICE-05 | Separater Windows-Gast und ein gezielt unbrauchbares, entbehrliches Testabbild für den nativen Mountfehler. |
 | DEVICE-06 | Gesundes natives exFAT-Testvolume für D1, Namensgrenzen, Unicode und SHA-256 mit dem aktuellen Paket. Für die verbleibende Read-only-Variante ein entsprechend eingebundenes eigenes Testabbild. |
 | MEDIA-09 | Dedizierte Dropbox- und iCloud-Testordner mit synthetischem Video über 2 GiB für die Live-Grenzprüfung. |

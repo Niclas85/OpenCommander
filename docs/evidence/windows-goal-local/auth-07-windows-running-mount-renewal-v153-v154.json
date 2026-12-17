@@ -1,0 +1,149 @@
+{
+  "case": "AUTH-07",
+  "outcome": "failed",
+  "expectation": "A valid renewal by the surviving OneDrive mount preserves access after restart.",
+  "actual": "Both packages asked for account rebinding after the mount renewed the same session. Test processes were closed. The v154 probe had to terminate its own app process after a normal close request timed out.",
+  "runs": [
+    {
+      "case": "AUTH-07",
+      "build": "Windows v153 x64",
+      "product_commit": "4646d1de",
+      "actual_app_sha256": "6673e1b7741b1687cdb9a1f8b0c3fc37fcf8e98059d8b615edea16158221db38",
+      "runtime_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+      "private_profile": true,
+      "local_graph_only": true,
+      "readonly_fixture_access_via_surviving_winfsp": true,
+      "single_refresh_after_app_closed": true,
+      "new_grant_persisted": true,
+      "initial_account_binding_preserved": true,
+      "next_app_showed_confirmation": "Confirm account binding",
+      "visible_status": [
+        "Cloud-Konto geändert. Kontobindung erneut bestätigen. / Cloud account changed. Confirm the account binding again.",
+        "Cloud-Konto geändert. Kontobindung erneut bestätigen. / Cloud account changed. Confirm the account binding again. · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit"
+      ],
+      "new_binding_approved": false,
+      "control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+      "all_windows_closed": true,
+      "mounted_fixture_detached": true,
+      "initial_listing": [
+        "QA saved session.txt"
+      ],
+      "provider_events": [
+        {
+          "phase": "healthy",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "healthy",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "healthy",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "healthy",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "healthy",
+          "method": "GET",
+          "kind": "children",
+          "fixture": true
+        },
+        {
+          "phase": "rotate",
+          "method": "POST",
+          "kind": "refresh",
+          "fixture": true,
+          "during_app_downtime": true
+        },
+        {
+          "phase": "rotate",
+          "method": "GET",
+          "kind": "children",
+          "fixture": true
+        }
+      ]
+    },
+    {
+      "case": "AUTH-07",
+      "build": "Windows v154 x64",
+      "product_commit": "f56440c7",
+      "actual_app_sha256": "fa7db8fcfa2cd26c5ed93cea6550ff10634b255f9615fc18dc5b2da080090fc7",
+      "runtime_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+      "private_profile": true,
+      "local_graph_only": true,
+      "readonly_fixture_access_via_surviving_winfsp": true,
+      "single_refresh_after_app_closed": true,
+      "new_grant_persisted": true,
+      "initial_account_binding_preserved": true,
+      "next_app_showed_confirmation": "Confirm account binding",
+      "visible_status": [
+        "Cloud-Konto geändert. Kontobindung erneut bestätigen. / Cloud account changed. Confirm the account binding again.",
+        "Cloud-Konto geändert. Kontobindung erneut bestätigen. / Cloud account changed. Confirm the account binding again. · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit"
+      ],
+      "new_binding_approved": false,
+      "reopened_exit_graceful": false,
+      "control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+      "all_windows_closed": true,
+      "mounted_fixture_detached": true,
+      "initial_listing": [
+        "QA saved session.txt"
+      ],
+      "provider_events": [
+        {
+          "phase": "healthy",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "healthy",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "healthy",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "healthy",
+          "method": "GET",
+          "kind": "metadata",
+          "fixture": true
+        },
+        {
+          "phase": "healthy",
+          "method": "GET",
+          "kind": "children",
+          "fixture": true
+        },
+        {
+          "phase": "rotate",
+          "method": "POST",
+          "kind": "refresh",
+          "fixture": true,
+          "during_app_downtime": true
+        },
+        {
+          "phase": "rotate",
+          "method": "GET",
+          "kind": "children",
+          "fixture": true
+        }
+      ]
+    }
+  ]
+}
