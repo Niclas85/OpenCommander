@@ -6,6 +6,10 @@ Die vorhandenen Windows-Korrekturen und Prüfunterlagen blieben erhalten. Der Ar
 
 ## Bildvergleich
 
+### Windows v158 · ZIP-Übergabe an den Explorer
+
+Windows verwendet den nativen Dateideskriptor für verschachtelte Namen, deren führende Leerzeichen erhalten bleiben müssen. Ab 260 UTF-16-Einheiten zeigt die App vor dem Übergeben den Hinweis zum Entpacken in OpenCommander. [Hinweis im Windows-Paket](../evidence/windows-goal-local/v158-archive-handoff-warning.png) · [Prüfbelege, Paket-SHA-256 und Screenshot](../evidence/windows-goal-local/windows-v158-explorer-and-archive-name-limit-7d237b52.json)
+
 ### Windows v157 · Lokalisierte Kontobestätigung
 
 Die Schaltflächen entsprechen der Sprache der App. Im nativen Windows-Dialog bleibt die ablehnende Aktion vorgewählt. [Deutsch bei 150 %](../evidence/windows-goal-local/v157-account-confirmation-de-1.5.png) · [Englisch bei 100 %](../evidence/windows-goal-local/v157-account-confirmation-en-1.png) · [Deutsch dunkel bei 200 %](../evidence/windows-goal-local/v157-account-confirmation-de-2.png) · [Paketnachtest und SHA-256](../evidence/windows-goal-local/windows-v157-cloud-confirmation-d44e7850.json)

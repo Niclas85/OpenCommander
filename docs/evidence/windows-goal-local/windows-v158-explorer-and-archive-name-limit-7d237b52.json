@@ -1,0 +1,186 @@
+{
+  "case": "REG-DROP-02",
+  "package": {
+    "product_commit": "7d237b52",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "f18a93977e33d3c539d861daadf95261c9cb28dbe26ef2b81d734473c739376a",
+    "zip_bytes": 127181456,
+    "bundle_exe_sha256": "c156b888dab3633df2aa9bd43668d544a8f2e92067407ade1a29c573a9137359",
+    "manifest_sha256": "ce6dd06315a526b365bb9372e72953038a942ac5a5335b027f1f731fb92cb6b4",
+    "checked_publisher_google": true
+  },
+  "v157_native_shell_boundary": {
+    "case": "REG-DROP-02",
+    "product_commit": "d44e7850",
+    "exe_sha256": "abb88b256f8f0d221ba26ef3ef25126ca0b84a1bb95e3b724dde7e563fa3c2ba",
+    "frozen_modules": [
+      "opencommander.file_drag",
+      "opencommander.i18n",
+      "opencommander.ui",
+      "opencommander.windows_archive_drag"
+    ],
+    "source_archive_unchanged": true,
+    "app_closed": true,
+    "results": [
+      {
+        "descriptor_name_utf16_units": 259,
+        "member": "Boundary-259/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/  xxxxxxDatei-𠮷.txt",
+        "expected_sha256": "eba7fbaee060ef7e2022c9c9d9c69d42617e049dd262b038841d65f7e6128bf4",
+        "native_offer": "FILEGROUPDESCRIPTORW",
+        "shell_drag_enter": 1,
+        "shell_drop": 1,
+        "native_shell_files": {
+          "Boundary-259/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/  xxxxxxDatei-𠮷.txt": "eba7fbaee060ef7e2022c9c9d9c69d42617e049dd262b038841d65f7e6128bf4"
+        },
+        "native_shell_empty_folder": true,
+        "direct_extract_kept_names_and_bytes": true
+      },
+      {
+        "descriptor_name_utf16_units": 260,
+        "member": "Boundary-260/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/  xxxxxxxDatei-𠮷.txt",
+        "expected_sha256": "10ae5793d7e275c1e2c0a0bdd8247f40694c44453f89c4e1a3b64c68446c67cb",
+        "native_offer": "CF_HDROP",
+        "status_during_offer": "File Explorer can remove leading spaces from names inside folders. Extract in OpenCommander to keep them.",
+        "shell_reply_timeout_seconds": 14,
+        "native_shell_files": {},
+        "native_shell_empty_folder": true,
+        "direct_extract_kept_names_and_bytes": true
+      }
+    ]
+  },
+  "v158_packaged_module_and_native_shell_boundary": {
+    "case": "REG-DROP-02",
+    "product_commit": "7d237b52",
+    "exe_sha256": "c156b888dab3633df2aa9bd43668d544a8f2e92067407ade1a29c573a9137359",
+    "frozen_modules": [
+      "opencommander.file_drag",
+      "opencommander.i18n",
+      "opencommander.ui",
+      "opencommander.windows_archive_drag"
+    ],
+    "source_archive_unchanged": true,
+    "app_closed": true,
+    "results": [
+      {
+        "descriptor_name_utf16_units": 259,
+        "member": "Boundary-259/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/  xxxxxxDatei-𠮷.txt",
+        "expected_sha256": "eba7fbaee060ef7e2022c9c9d9c69d42617e049dd262b038841d65f7e6128bf4",
+        "native_offer": "FILEGROUPDESCRIPTORW",
+        "shell_drag_enter": 1,
+        "shell_drop": 1,
+        "native_shell_files": {
+          "Boundary-259/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/  xxxxxxDatei-𠮷.txt": "eba7fbaee060ef7e2022c9c9d9c69d42617e049dd262b038841d65f7e6128bf4"
+        },
+        "native_shell_empty_folder": true,
+        "direct_extract_kept_names_and_bytes": true
+      },
+      {
+        "descriptor_name_utf16_units": 260,
+        "member": "Boundary-260/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/  xxxxxxxDatei-𠮷.txt",
+        "expected_sha256": "10ae5793d7e275c1e2c0a0bdd8247f40694c44453f89c4e1a3b64c68446c67cb",
+        "status": "A nested ZIP name is too long for the Windows handoff. Extract in OpenCommander to keep the full name.",
+        "native_shell_files": {},
+        "native_shell_empty_folder": false,
+        "direct_extract_kept_names_and_bytes": true
+      }
+    ]
+  },
+  "real_explorer_drag": {
+    "case": "REG-DROP-02",
+    "product_commit": "7d237b52",
+    "package_sha256": "f18a93977e33d3c539d861daadf95261c9cb28dbe26ef2b81d734473c739376a",
+    "exe_sha256": "c156b888dab3633df2aa9bd43668d544a8f2e92067407ade1a29c573a9137359",
+    "actual_explorer_class": "CabinetWClass",
+    "actual_explorer_process": true,
+    "cases": [
+      {
+        "variant": "single",
+        "files": {
+          "  Datei-日本語.txt": "5e99a2f7ef6f987f8656628a1679b1be859fb40e386c52beb8941bdbcd33b3e8"
+        },
+        "empty_folder_preserved": false
+      },
+      {
+        "variant": "folder",
+        "files": {
+          "Ordner.mit.Punkt/  Nested.txt": "ccf83cda6d331fa9b570010193ccef58e7c0240f7c34209bbd55fdc9ec99d91c"
+        },
+        "empty_folder_preserved": true
+      },
+      {
+        "variant": "multi",
+        "files": {
+          "  Datei-日本語.txt": "5e99a2f7ef6f987f8656628a1679b1be859fb40e386c52beb8941bdbcd33b3e8",
+          "Ordinary.txt": "1f3f78d918c2d3bbac01d18014b702414a3c26c2ad363c5d7a03ab8fd9d7e0a2"
+        },
+        "empty_folder_preserved": false
+      }
+    ],
+    "no_global_clipboard_used": true,
+    "source_zip_unchanged": true,
+    "untouched_control_pane": true,
+    "test_windows_closed": true
+  },
+  "real_in_app_drag_and_boundary_rejected_in_explorer": {
+    "case": "REG-DROP-02",
+    "product_commit": "7d237b52",
+    "package_sha256": "f18a93977e33d3c539d861daadf95261c9cb28dbe26ef2b81d734473c739376a",
+    "exe_sha256": "c156b888dab3633df2aa9bd43668d544a8f2e92067407ade1a29c573a9137359",
+    "actual_explorer_window": true,
+    "actual_internal_mouse_drop": {
+      "  Datei-日本語.txt": "5e99a2f7ef6f987f8656628a1679b1be859fb40e386c52beb8941bdbcd33b3e8",
+      "Ordner.mit.Punkt/  Nested.txt": "ccf83cda6d331fa9b570010193ccef58e7c0240f7c34209bbd55fdc9ec99d91c"
+    },
+    "empty_folder_preserved": true,
+    "native_explorer_long_name_guard": {
+      "message": [
+        "A nested ZIP name is too long for the Windows handoff. Extract in OpenCommander to keep the full name."
+      ],
+      "untouched_target": true,
+      "archive_unchanged": true
+    },
+    "reserved_name_guard": [
+      "Ungültiger Windows-Dateiname / Invalid Windows filename: CON.txt"
+    ],
+    "test_windows_closed": true
+  },
+  "real_internal_drag_with_260_units": {
+    "case": "REG-DROP-02",
+    "product_commit": "7d237b52",
+    "package_sha256": "f18a93977e33d3c539d861daadf95261c9cb28dbe26ef2b81d734473c739376a",
+    "exe_sha256": "c156b888dab3633df2aa9bd43668d544a8f2e92067407ade1a29c573a9137359",
+    "actual_explorer_window": true,
+    "relative_name_utf16_units": 260,
+    "native_internal_drag_member": "Boundary-260/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/  xxxxxxxDatei-𠮷.txt",
+    "native_internal_drag_sha256": "96c94bc6a479f0fd6a33d25303b235c189aa46b3cccb8d40f993bfce615e05a8",
+    "empty_directory_preserved": true,
+    "source_unchanged": true,
+    "explorer_target_untouched": true,
+    "test_windows_closed": true
+  },
+  "targeted_tests": {
+    "archive-before-final": {
+      "path": "build/qa-v158-place-identity/archive-before-final.xml",
+      "sha256": "2921cdc9527592cff5a11d3183849b7f7fff299efdb85103c9efc83bba4ce76a",
+      "tests": 2,
+      "failures": 2
+    },
+    "archive-after": {
+      "path": "docs/evidence/windows-goal-local/v158-archive-after.xml",
+      "sha256": "fdddc3037aa48d9d6fff957adda1b1f66e086abb19904d71af3567c7a7cead64",
+      "tests": 18,
+      "failures": 0
+    },
+    "archive-ubuntu": {
+      "path": "docs/evidence/windows-goal-local/v158-archive-ubuntu.xml",
+      "sha256": "83e023720e64239e9c31ca6c162885e4f6acbc0c573d1632336c868409587e58",
+      "tests": 9,
+      "failures": 0
+    }
+  },
+  "screenshot": {
+    "name": "v158-archive-handoff-warning.png",
+    "sha256": "1d76124bbaa71171baa3169c207f1d3ba3f83db9c1de46d41a6e500d28a58816"
+  }
+}
