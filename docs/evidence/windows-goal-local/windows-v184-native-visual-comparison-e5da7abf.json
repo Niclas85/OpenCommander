@@ -1,0 +1,379 @@
+{
+  "package": {
+    "product_commit": "e5da7abfd4007c05f48f53ca5439c993d7202094",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "92fc89bb3deae2ce091dbadfb80469b6270b71650c69ab46d6ad9ea035e7d672",
+    "zip_bytes": 127204637,
+    "bundle_exe_sha256": "cefe8f68ae36778fc592ca3caeb5e7feb9a30b2e8d88985c87afbd09d0c0ac69",
+    "manifest_sha256": "5839b413ff0055347d4c9d0544a78692557d9de445fe1a1c239b123637d8b1ce",
+    "checked_publisher_google": true
+  },
+  "exe_sha256": "cefe8f68ae36778fc592ca3caeb5e7feb9a30b2e8d88985c87afbd09d0c0ac69",
+  "zip_sha256": "92fc89bb3deae2ce091dbadfb80469b6270b71650c69ab46d6ad9ea035e7d672",
+  "product_commit": "e5da7abf",
+  "mac_reference_commit": "780b6e6",
+  "mac_behavior_commit": null,
+  "scope": "Unmodified unpacked Windows EXE and its screenshot CLI with Windows fonts, a private profile per capture and process-specific Qt scale. Native Windows Qt on an unswitched private desktop, using a private directory on NTFS. No foreground input or system DPI change.",
+  "mac_reference": {
+    "01-hauptfenster-hell-build542.png": "8a389aa71d06bdf3fd17fccff752f1a4d29a9352c72d47c35bdeff28ac8f9636",
+    "02-suche-im-hellen-fenster.png": "e21f3083709f577721b2df2b03f37415372e6d2a2ce619d1df07858da51b3e12",
+    "03-suche-im-dunklen-fenster.png": "5b8be87ed2e237c26f1067568dd2b7402aa3f5c426098e8ca90e9519a37c0f02",
+    "04-suche-dunkel-detail.png": "9168310aa04b0e74a39599ee5e1692fae2eb02c50f5d74cc7cff674922006032",
+    "05-icloud-verbindungsdialog-build656.png": "39480ad696cf89a083aa39caa8343d2c6cb61707ae4e386f8e4f91d2b2cb201b"
+  },
+  "windows_captures": {
+    "main-en-light-1": {
+      "width": 1440,
+      "height": 880,
+      "file": "main-en-light-1.png",
+      "language": "en",
+      "theme": "light",
+      "process_qt_scale": "1",
+      "compact_window_requested": false,
+      "sha256": "bb9d6245ba41f7cab336462cb851037d642a3f0e021964a7f1b3631be57e2510",
+      "elapsed_seconds": 3.453,
+      "repository_local_path": "build/qa-v184-native-destination-spelling/native-comparison-15650cb1bf/captures/windows/main-en-light-1.png"
+    },
+    "main-de-light-1.5-compact": {
+      "width": 1185,
+      "height": 780,
+      "file": "main-de-light-1.5-compact.png",
+      "language": "de",
+      "theme": "light",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "71583ce6fe90b1f19d09278f83ebae85b230c44c9eb610348e9596b83a035a44",
+      "elapsed_seconds": 3.532,
+      "repository_local_path": "build/qa-v184-native-destination-spelling/native-comparison-15650cb1bf/captures/windows/main-de-light-1.5-compact.png"
+    },
+    "main-de-dark-1.5": {
+      "width": 2160,
+      "height": 1320,
+      "file": "main-de-dark-1.5.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": false,
+      "sha256": "44cc195e4cec744b04f63bfa947ea17d40878a5fafce9a29444ed77dcd910522",
+      "elapsed_seconds": 3.093,
+      "repository_local_path": "build/qa-v184-native-destination-spelling/native-comparison-15650cb1bf/captures/windows/main-de-dark-1.5.png"
+    },
+    "main-en-dark-1-compact": {
+      "width": 790,
+      "height": 520,
+      "file": "main-en-dark-1-compact.png",
+      "language": "en",
+      "theme": "dark",
+      "process_qt_scale": "1",
+      "compact_window_requested": true,
+      "sha256": "0480ba9da61702cf02f567fd3a8c2e1a0697815af7244ae48cd6bf4fa03a0433",
+      "elapsed_seconds": 3.438,
+      "repository_local_path": "build/qa-v184-native-destination-spelling/native-comparison-15650cb1bf/captures/windows/main-en-dark-1-compact.png"
+    },
+    "search-en-light-1": {
+      "width": 940,
+      "height": 600,
+      "file": "search-en-light-1.png",
+      "language": "en",
+      "theme": "light",
+      "process_qt_scale": "1",
+      "compact_window_requested": false,
+      "sha256": "cd37aec60f564abe39c892d47cef448b5b660ac4e7fb73d888cea34ece0e0dd8",
+      "elapsed_seconds": 2.906,
+      "repository_local_path": "build/qa-v184-native-destination-spelling/native-comparison-15650cb1bf/captures/windows/search-en-light-1.png"
+    },
+    "search-de-dark-1.5-compact": {
+      "width": 1410,
+      "height": 900,
+      "file": "search-de-dark-1.5-compact.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "5f244301d46bd2fb911887af4a8a02c4b6cfc8322264eb0596667aea76d71aa0",
+      "elapsed_seconds": 3.094,
+      "repository_local_path": "build/qa-v184-native-destination-spelling/native-comparison-15650cb1bf/captures/windows/search-de-dark-1.5-compact.png"
+    },
+    "search-results-de-dark-1.5": {
+      "width": 1410,
+      "height": 900,
+      "file": "search-results-de-dark-1.5.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": false,
+      "sha256": "ce26893f952f6658979af03fb1d0a6a0ff4e053691cd8fe1cc341b52ac9e6e4e",
+      "elapsed_seconds": 3.281,
+      "repository_local_path": "build/qa-v184-native-destination-spelling/native-comparison-15650cb1bf/captures/windows/search-results-de-dark-1.5.png"
+    },
+    "search-results-en-light-1-compact": {
+      "width": 940,
+      "height": 600,
+      "file": "search-results-en-light-1-compact.png",
+      "language": "en",
+      "theme": "light",
+      "process_qt_scale": "1",
+      "compact_window_requested": true,
+      "sha256": "319ca3c434214310a968554d9a12462f397110eacbb4553c382d6d0a2cf16617",
+      "elapsed_seconds": 3.0,
+      "repository_local_path": "build/qa-v184-native-destination-spelling/native-comparison-15650cb1bf/captures/windows/search-results-en-light-1-compact.png"
+    },
+    "icloud-de-light-1": {
+      "width": 760,
+      "height": 400,
+      "file": "icloud-de-light-1.png",
+      "language": "de",
+      "theme": "light",
+      "process_qt_scale": "1",
+      "compact_window_requested": false,
+      "sha256": "cb98902b23cedf090fa9a4d76e725f529d3c1988568b173784ab3f8cd02e9feb",
+      "elapsed_seconds": 2.969,
+      "repository_local_path": "build/qa-v184-native-destination-spelling/native-comparison-15650cb1bf/captures/windows/icloud-de-light-1.png"
+    },
+    "connections-en-light-1.5-compact": {
+      "width": 1170,
+      "height": 720,
+      "file": "connections-en-light-1.5-compact.png",
+      "language": "en",
+      "theme": "light",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "06931ab1e5a4cd58064374a1285d673fc7080435c4be72f40d6a0e78adb48416",
+      "elapsed_seconds": 3.609,
+      "repository_local_path": "build/qa-v184-native-destination-spelling/native-comparison-15650cb1bf/captures/windows/connections-en-light-1.5-compact.png"
+    },
+    "locations-en-light-1.5-compact": {
+      "width": 1080,
+      "height": 630,
+      "file": "locations-en-light-1.5-compact.png",
+      "language": "en",
+      "theme": "light",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "3da1dbbae4756e8e1d2c591e02efc788ee973bc6a42df94e5850c7e0ab5e2ab8",
+      "elapsed_seconds": 4.078,
+      "repository_local_path": "build/qa-v184-native-destination-spelling/native-comparison-15650cb1bf/captures/windows/locations-en-light-1.5-compact.png"
+    },
+    "transfers-de-dark-1.5-compact": {
+      "width": 1185,
+      "height": 780,
+      "file": "transfers-de-dark-1.5-compact.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "fc0abda868f91e6bb6d8ae66742d95f12b5c38ac39c973316aea6fffa8f15ee3",
+      "elapsed_seconds": 3.484,
+      "repository_local_path": "build/qa-v184-native-destination-spelling/native-comparison-15650cb1bf/captures/windows/transfers-de-dark-1.5-compact.png"
+    },
+    "history-en-light-1": {
+      "width": 1440,
+      "height": 880,
+      "file": "history-en-light-1.png",
+      "language": "en",
+      "theme": "light",
+      "process_qt_scale": "1",
+      "compact_window_requested": false,
+      "sha256": "d4ad37c0c28332b8a11fa906b4200673788ba66e406e9a9c00c07a78cd63ee50",
+      "elapsed_seconds": 3.438,
+      "repository_local_path": "build/qa-v184-native-destination-spelling/native-comparison-15650cb1bf/captures/windows/history-en-light-1.png"
+    },
+    "help-en-dark-1.5": {
+      "width": 1080,
+      "height": 840,
+      "file": "help-en-dark-1.5.png",
+      "language": "en",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": false,
+      "sha256": "ee99d6010d37d72a202408fe2ea1cff85f7edbf624eb67a5740339dac9f91335",
+      "elapsed_seconds": 3.422,
+      "repository_local_path": "build/qa-v184-native-destination-spelling/native-comparison-15650cb1bf/captures/windows/help-en-dark-1.5.png"
+    },
+    "history-de-dark-1.5-compact": {
+      "width": 1185,
+      "height": 780,
+      "file": "history-de-dark-1.5-compact.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "4022e967159dfb159606e4c572b5f6b3e6693cca582d342c6e05474a4f797e0b",
+      "elapsed_seconds": 2.985,
+      "repository_local_path": "build/qa-v184-native-destination-spelling/native-comparison-15650cb1bf/captures/windows/history-de-dark-1.5-compact.png"
+    },
+    "connections-de-dark-1.5-compact": {
+      "width": 1170,
+      "height": 720,
+      "file": "connections-de-dark-1.5-compact.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "58db79e69d6a2feef83989cf95e7b1bec85dc54c45526eb3e81f05280661a608",
+      "elapsed_seconds": 3.703,
+      "repository_local_path": "build/qa-v184-native-destination-spelling/native-comparison-15650cb1bf/captures/windows/connections-de-dark-1.5-compact.png"
+    },
+    "main-en-dark-2-compact": {
+      "width": 1580,
+      "height": 1040,
+      "file": "main-en-dark-2-compact.png",
+      "language": "en",
+      "theme": "dark",
+      "process_qt_scale": "2",
+      "compact_window_requested": true,
+      "sha256": "c08482d4eda1bea356211557f36f9fda640f1d461abf674af140e69ab465d47f",
+      "elapsed_seconds": 3.032,
+      "repository_local_path": "build/qa-v184-native-destination-spelling/native-comparison-15650cb1bf/captures/windows/main-en-dark-2-compact.png"
+    },
+    "help-de-light-1": {
+      "width": 720,
+      "height": 560,
+      "file": "help-de-light-1.png",
+      "language": "de",
+      "theme": "light",
+      "process_qt_scale": "1",
+      "compact_window_requested": false,
+      "sha256": "4ef2795aaa16dc9d68f57da1b2de5e4dad3416926eace882f8270e200db08f3d",
+      "elapsed_seconds": 3.312,
+      "repository_local_path": "build/qa-v184-native-destination-spelling/native-comparison-15650cb1bf/captures/windows/help-de-light-1.png"
+    },
+    "icloud-en-dark-1.5-compact": {
+      "width": 1140,
+      "height": 600,
+      "file": "icloud-en-dark-1.5-compact.png",
+      "language": "en",
+      "theme": "dark",
+      "process_qt_scale": "1.5",
+      "compact_window_requested": true,
+      "sha256": "b0339c26594984a93fd1fa7747bede05e5265ecd24bb9031e4d0444bccc469e1",
+      "elapsed_seconds": 3.125,
+      "repository_local_path": "build/qa-v184-native-destination-spelling/native-comparison-15650cb1bf/captures/windows/icloud-en-dark-1.5-compact.png"
+    },
+    "icloud-de-dark-2-compact": {
+      "width": 1520,
+      "height": 800,
+      "file": "icloud-de-dark-2-compact.png",
+      "language": "de",
+      "theme": "dark",
+      "process_qt_scale": "2",
+      "compact_window_requested": true,
+      "sha256": "b9dfebc12b305603970426744f67b116c9da95f6a8ee8022c5fc53a7fbe5a1f2",
+      "elapsed_seconds": 3.687,
+      "repository_local_path": "build/qa-v184-native-destination-spelling/native-comparison-15650cb1bf/captures/windows/icloud-de-dark-2-compact.png"
+    }
+  },
+  "fixture_sha256": {
+    "comparison/Left/Alpha.txt": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+    "comparison/Left/Second.txt": "7ad36216eb9d9a04b7841cfc5b6d7ea7031fa4583c17a20d10deac593a2323c6",
+    "comparison/Right/Reference.txt": "53bf884b6d496192d30392ad9ed610d80580b686103f81ba6c3768041f16f572"
+  },
+  "all_capture_processes_closed": true,
+  "compared_with_previous_windows_build": {
+    "reference_manifest": "docs/evidence/windows-goal-local/windows-v183-native-visual-comparison-27401dd2.json",
+    "capture_pixel_comparison": {
+      "main-en-light-1": {
+        "identical_pixels": false,
+        "different_pixels": 1571,
+        "total_pixels": 1267200
+      },
+      "main-de-light-1.5-compact": {
+        "identical_pixels": false,
+        "different_pixels": 28094,
+        "total_pixels": 924300
+      },
+      "main-de-dark-1.5": {
+        "identical_pixels": false,
+        "different_pixels": 3579,
+        "total_pixels": 2851200
+      },
+      "main-en-dark-1-compact": {
+        "identical_pixels": true,
+        "different_pixels": 0,
+        "total_pixels": 410800
+      },
+      "search-en-light-1": {
+        "identical_pixels": false,
+        "different_pixels": 1527,
+        "total_pixels": 564000
+      },
+      "search-de-dark-1.5-compact": {
+        "identical_pixels": false,
+        "different_pixels": 3092,
+        "total_pixels": 1269000
+      },
+      "search-results-de-dark-1.5": {
+        "identical_pixels": false,
+        "different_pixels": 30753,
+        "total_pixels": 1269000
+      },
+      "search-results-en-light-1-compact": {
+        "identical_pixels": false,
+        "different_pixels": 16168,
+        "total_pixels": 564000
+      },
+      "icloud-de-light-1": {
+        "identical_pixels": true,
+        "different_pixels": 0,
+        "total_pixels": 304000
+      },
+      "connections-en-light-1.5-compact": {
+        "identical_pixels": true,
+        "different_pixels": 0,
+        "total_pixels": 842400
+      },
+      "locations-en-light-1.5-compact": {
+        "identical_pixels": true,
+        "different_pixels": 0,
+        "total_pixels": 680400
+      },
+      "transfers-de-dark-1.5-compact": {
+        "identical_pixels": true,
+        "different_pixels": 0,
+        "total_pixels": 924300
+      },
+      "history-en-light-1": {
+        "identical_pixels": false,
+        "different_pixels": 3137,
+        "total_pixels": 1267200
+      },
+      "help-en-dark-1.5": {
+        "identical_pixels": true,
+        "different_pixels": 0,
+        "total_pixels": 907200
+      },
+      "history-de-dark-1.5-compact": {
+        "identical_pixels": false,
+        "different_pixels": 4364,
+        "total_pixels": 924300
+      },
+      "connections-de-dark-1.5-compact": {
+        "identical_pixels": true,
+        "different_pixels": 0,
+        "total_pixels": 842400
+      },
+      "main-en-dark-2-compact": {
+        "identical_pixels": false,
+        "different_pixels": 48290,
+        "total_pixels": 1643200
+      },
+      "help-de-light-1": {
+        "identical_pixels": true,
+        "different_pixels": 0,
+        "total_pixels": 403200
+      },
+      "icloud-en-dark-1.5-compact": {
+        "identical_pixels": true,
+        "different_pixels": 0,
+        "total_pixels": 684000
+      },
+      "icloud-de-dark-2-compact": {
+        "identical_pixels": true,
+        "different_pixels": 0,
+        "total_pixels": 1216000
+      }
+    },
+    "scope": "Pairwise same-configuration screenshots from v183 and v184. Pixel counts can include clock, dates, and system surfaces. Identity is recorded only for an exact rendered match."
+  }
+}
