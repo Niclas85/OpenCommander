@@ -6546,6 +6546,23 @@ def test_windows_compact_toolbar_scrolls_to_its_last_action(window, app, languag
     assert scroll.viewport().rect().contains(hidden.mapTo(scroll.viewport(), hidden.rect().center()))
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows has a scrollable toolbar')
+def test_windows_compact_toolbar_keeps_focused_action_visible_after_resize(window, app):
+    window.change_language('en')
+    window.resize(1420, 700)
+    scroll = window.toolbar_scroll
+    bar = scroll.horizontalScrollBar()
+    action = window.toolbar.widgetForAction(window.actions['hidden'])
+    action.setFocus(Qt.TabFocusReason)
+    wait(app, lambda: window.focusWidget() is action and bar.maximum() == 0)
+
+    window.resize(790, 520)
+    wait(app, lambda: bar.isVisible() and bar.maximum() > 0)
+    assert window.focusWidget() is action
+    visible = action.rect().translated(action.mapTo(scroll.viewport(), action.rect().topLeft()))
+    assert scroll.viewport().rect().contains(visible)
+
+
 def test_terminal_cloud_auth_error_does_not_save_or_mount(window, app, monkeypatch):
     from opencommander import online_ui
     window.online_locations()

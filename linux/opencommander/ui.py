@@ -1855,6 +1855,8 @@ class MainWindow(QMainWindow):
         self.toolbar_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.toolbar_scroll.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
         self.toolbar_scroll.setWidget(self.toolbar)
+        if os.name == 'nt':
+            self.toolbar_scroll.horizontalScrollBar().rangeChanged.connect(self.reveal_focused_toolbar_action)
         chrome_layout.addWidget(self.toolbar_scroll)
         self.places = QHBoxLayout()
         places_widget = QWidget()
@@ -2133,6 +2135,11 @@ class MainWindow(QMainWindow):
         needs_scroll = self.toolbar.sizeHint().width() > width - 36
         bar = self.toolbar_scroll.horizontalScrollBar()
         self.toolbar_scroll.setFixedHeight(self.toolbar.sizeHint().height() + (bar.sizeHint().height() if needs_scroll else 0))
+
+    def reveal_focused_toolbar_action(self):
+        focused = self.focusWidget()
+        if focused is not None and self.toolbar.isAncestorOf(focused):
+            self.toolbar_scroll.ensureWidgetVisible(focused, 0, 0)
 
     def show_transfers(self):
         self.transfers.toggle.setChecked(True)
