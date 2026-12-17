@@ -1,0 +1,57 @@
+{
+  "checked_at_utc": "2026-12-17T14:32:39.500349+00:00",
+  "windows_product_commit": "27401dd28625eae1d8919466e2a7a69a52d4bd8b",
+  "windows_zip_sha256": "aeca04c36002f08aa408f20d6b640f5d8c52819ad8ec262112437b3ba65e620c",
+  "handoff_branch_checked": "b70467e20fdfddc418b8e3770df5753ec56e21d7",
+  "mac_parity_branch_checked": "28cd1e4036b8a371f5f4e3fbd0eb38a7f631d4fd",
+  "available_reference_png_commit": "780b6e61579ac58a3834f11709d323872c071303",
+  "github_release_request": {
+    "url": "https://api.github.com/repos/Niclas85/OpenCommander/releases/tags/macos-v1.3-build718",
+    "http_status": 404
+  },
+  "github_tags_prefix": {
+    "url": "https://api.github.com/repos/Niclas85/OpenCommander/git/matching-refs/tags/macos-v1.3-build7",
+    "results": [
+      {
+        "tag": "macos-v1.3-build722",
+        "sha": "28cd1e4036b8a371f5f4e3fbd0eb38a7f631d4fd"
+      }
+    ]
+  },
+  "verify_runs": [
+    {
+      "url": "https://github.com/Niclas85/OpenCommander/actions/runs/48802678691",
+      "head_sha": "0842dfc56d75f5acac60c99a8aecfd84a7b0affa",
+      "mac_evidence": "User identified this commit as installed Build 709.",
+      "github_artifact_names": [
+        "OpenCommander-linux-x86_64",
+        "android-lint"
+      ]
+    },
+    {
+      "url": "https://github.com/Niclas85/OpenCommander/actions/runs/49153199018",
+      "head_sha": "204780bac89993fc9c5782f7d8bd155442e1b3d2",
+      "mac_evidence": "Commit text identifies the practical verification on notarized Build 721.",
+      "github_artifact_names": [
+        "OpenCommander-linux-x86_64",
+        "android-lint"
+      ]
+    }
+  ],
+  "host": {
+    "desktop_point_window_class": [
+      "LockScreenBackstopFrame",
+      "LockScreenBackstopFrame",
+      "LockScreenBackstopFrame"
+    ],
+    "available_test_volume": {
+      "letter": "E:",
+      "file_system": "exFAT",
+      "health": "Warning",
+      "operation": "Full Repair Needed"
+    },
+    "available_separate_windows_guest": false,
+    "attached_build_718_material_or_windows_vm_disk_found": false
+  },
+  "scope": "The named GitHub release, tag family, branch, two Verify runs and local attachments were checked for an exact macOS Build 718 artifact or provenance. The older image reference is available. No exact Build 718 mapping was established."
+}
