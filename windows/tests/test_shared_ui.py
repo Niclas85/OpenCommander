@@ -2,12 +2,12 @@
 from test_ui import *
 
 
-def test_windows_pane_summary_uses_selected_or_visible_file_sizes(window, app):
+def test_windows_pane_summary_uses_selected_or_visible_file_sizes(window, app, monkeypatch):
     from PySide6.QtCore import QItemSelectionModel
 
     window.change_language('en')
     pane, other = window.panes
-    directory = other.directory / 'Folder'
+    directory = other.directory / 'Data Folder'
     directory.mkdir()
     (directory / 'Nested.txt').write_bytes(b'ignored')
     (other.directory / 'Alpha.txt').write_bytes(b'A' * 31)
@@ -22,6 +22,19 @@ def test_windows_pane_summary_uses_selected_or_visible_file_sizes(window, app):
     assert other.selected_label.text() == '2/3  ·  90 B'
     assert pane.selected_label.text() != other.selected_label.text()
     selection.clearSelection()
+
+    with monkeypatch.context() as patch:
+        mapped = []
+        entry_at = other.entry_at
+
+        def track_mapping(index):
+            mapped.append(index.row())
+            return entry_at(index)
+
+        patch.setattr(other, 'entry_at', track_mapping)
+        other.filter.setText('a')
+        assert other.selected_label.text() == '0/3  ·  ≥ 90 B'
+        assert not mapped
 
     other.filter.setText('Beta')
     assert other.selected_label.text() == '0/1  ·  59 B'

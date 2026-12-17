@@ -1606,7 +1606,7 @@ class Pane(QFrame):
             tooltip = summary
             if selected:
                 entries = selected
-            elif filtered:
+            elif shown != total:
                 entries = [self.entry_at(self.proxy.index(row, 0)) for row in range(shown)]
             else:
                 entries = self.model.entries
