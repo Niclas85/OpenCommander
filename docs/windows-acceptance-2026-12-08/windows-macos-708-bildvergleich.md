@@ -4,6 +4,12 @@ Windows-Basis `b70467e`, macOS-Verhalten `95c069a`, Bildreferenz `780b6e6`. Die 
 
 Die vorhandenen Windows-Korrekturen und Prüfunterlagen blieben erhalten. Der Arbeitszweig `codex/windows-macos-708` enthält beide Windows-Übergabecommits und die gesicherten lokalen Änderungen. Die frühere Arbeitskopie wurde in `94c95faa293bc06cce8cabc5a8363432c3242540` gesichert.
 
+## Nachweis zum gewünschten macOS Build 718
+
+Das öffentliche Apple-Silicon-ZIP stimmt mit der veröffentlichten SHA-256-Prüfsumme überein. Seine Info.plist nennt OpenCommander 1.3 und Build 722. Die Projektseite verlinkt die ältere Oktober-Preview. Für Build 718 war auf diesen Wegen kein eindeutig zugeordnetes Paket verfügbar. Die veröffentlichte Version 722 dient als ergänzende Quelle für die spätere Cloud-Sitzungslogik. [Paketmetadaten und Git-Abgleich](../evidence/windows-goal-local/macos-718-reference-search-published-722-20261217.json) · [Öffentliche Mac-Veröffentlichung](https://github.com/Niclas85/OpenCommander/releases/tag/macos-v1.3-build722) · [Projektseite macOS](https://opencommander.top/macos/)
+
+Zwischen dem dokumentierten 709-Commit 0842dfc und dem veröffentlichten 722-Commit 28cd1e4 liegen in der Git-Historie zwei Folgecommits. Sie ändern die Erneuerung bestehender Cloud-Sitzungen und das erneute Sichern von OneDrive-Daten bei vorübergehendem Keychain-Fehler. Damit ist die Zuordnung eines eventuell lokal gebauten Build 718 weiterhin offen. [Commit zur Token-Erneuerung](https://github.com/Niclas85/OpenCommander/commit/204780ba) · [Commit zur OneDrive-Keychain](https://github.com/Niclas85/OpenCommander/commit/28cd1e40)
+
 ## Bildvergleich
 
 ### Windows v158 · Native Vergleichsaufnahmen

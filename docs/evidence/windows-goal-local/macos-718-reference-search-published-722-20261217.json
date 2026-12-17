@@ -1,0 +1,47 @@
+{
+  "date_local": "2026-12-17",
+  "comparison_target": 718,
+  "comparison_target_confirmed": false,
+  "verified_published_package": {
+    "CFBundleIdentifier": "com.github.niklaus85.OpenCommander",
+    "CFBundleShortVersionString": "1.3",
+    "CFBundleVersion": "722",
+    "LSMinimumSystemVersion": "13.0",
+    "archive_sha256": "f17aa8b46f945f4f285e062c6589a9128bf5f22e9978926c01434af3a292aae5",
+    "read_only_archive_inspection": true,
+    "executed_on_windows": false,
+    "asset": "OpenCommander-1.3-macos-arm64-ntfs-20261213-b722.zip"
+  },
+  "release": "https://github.com/Niclas85/OpenCommander/releases/tag/macos-v1.3-build722",
+  "asset_page": "https://github.com/Niclas85/OpenCommander/releases/expanded_assets/macos-v1.3-build722",
+  "project_site": "https://opencommander.top/macos/",
+  "project_site_response_status": 200,
+  "project_site_linked_zip": "OpenCommander-1.3-macos-arm64-ntfs-20261023-r2.zip",
+  "project_site_linked_release_tag": "macos-v1.2-preview.20260912",
+  "named_source_commits": {
+    "709": "0842dfc5",
+    "721": "204780ba",
+    "722": "28cd1e40"
+  },
+  "checked_git_range": {
+    "from": "0842dfc5",
+    "to": "28cd1e40",
+    "ancestry": [
+      "204780bac89993fc9c5782f7d8bd155442e1b3d2\tKeep saved macOS cloud sessions through access token renewal",
+      "28cd1e4036b8a371f5f4e3fbd0eb38a7f631d4fd\tPreserve OneDrive sign-in through transient Keychain failures"
+    ],
+    "changed_paths": [
+      "M\tdocs/onedrive-online.md",
+      "M\tios/OpenCommander/CloudConnection.swift",
+      "M\tios/OpenCommander/OneDriveClient.swift",
+      "M\tios/OpenCommanderMacBridge/CloudConfigurationLease.swift",
+      "M\tios/OpenCommanderMacBridge/DesktopBridge.swift",
+      "M\tios/OpenCommanderMacBridge/RcloneRuntime.swift",
+      "M\tios/tests/CloudLeaseTests/main.swift",
+      "M\tios/tests/CloudRuntimeTests/main.swift",
+      "M\tios/tests/OneDriveTests/BrowserIntegration.swift",
+      "M\tios/tests/OneDriveTests/OneDriveTests.swift"
+    ]
+  },
+  "assessment": "The published Apple Silicon ZIP says build 722. The public release list and the project download page do not expose a confirmed Build 718 artifact. The Git range and Build 722 release describe supplementary source behavior only."
+}
