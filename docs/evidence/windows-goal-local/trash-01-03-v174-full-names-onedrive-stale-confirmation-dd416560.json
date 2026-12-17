@@ -1,0 +1,111 @@
+{
+  "issue": "WIN-20261217-26",
+  "v173": {
+    "variant": "708-TRASH-GUARDS",
+    "platform": "Windows x64",
+    "product_commit": "911ed389f6eb12b1bad8f7e98703b85bea04a055",
+    "exe_sha256": "af58f4b6b91cf20aae49e0199aa9da92550a644efddebe6b8c3fa2c513a3e6a7",
+    "zip_sha256": "b2c0a9f620006e1860992e7892aec76767e083a50b8f3d6b3d98c2c5dd314120",
+    "fixture_name": "QA Project Notes and Files Middle section for this individual report Middle section for this individual report & signed.txt",
+    "summary_text": [],
+    "initial_buttons": [],
+    "confirmation_screenshot": {
+      "name": "confirmation-inspect-long-name.png",
+      "sha256": "cbe88c57a2b1e6a0eab9c6b2554a294e60de834935a9a2dde52b683e484f131f",
+      "width": 516,
+      "height": 145,
+      "repository_local_path": "build/qa-v173-places-resize-focus/cloud-confirmation/70dfafb13a/confirmation-inspect-long-name.png"
+    },
+    "identical_app_and_helper": true,
+    "loopback_synthetic_graph_only": true,
+    "cancel_without_provider_mutation": true,
+    "outcome": "full_selected_name_unavailable",
+    "provider_content_gets": 0,
+    "local_recovery_folder_absent": true,
+    "local_control_sha256": "8d3509b680d547880fd1e8b918e18b370b8b8267f737e32998f6ddc6408faad6",
+    "test_app_closed": true,
+    "names_in_uia_summary": false,
+    "details_button_exported_by_uia": false,
+    "filename_visually_verified_as_abbreviated": true
+  },
+  "v174": {
+    "variant": "708-TRASH-GUARDS",
+    "platform": "Windows x64",
+    "product_commit": "dd41656040991bebefb62333d27432d42da7ab34",
+    "exe_sha256": "8650a1eadfb4414272a35469dfdfbd325eaaa83abfeeacc54e8d9a5c8c16b6ad",
+    "zip_sha256": "c9b05ea20b97eff991b343e7507ddb7dcd94990cef6633768143e305d0046f56",
+    "fixture_name": "QA Project Notes and Files Middle section for this individual report Middle section for this individual report & signed.txt",
+    "summary_text": [],
+    "initial_buttons": [],
+    "confirmation_screenshot": {
+      "name": "confirmation-inspect-long-name.png",
+      "sha256": "434fdeeb2556553bd48117fd294bc252714cbf6af7a710175dbb1fa02fbb8793",
+      "width": 516,
+      "height": 145,
+      "repository_local_path": "build/qa-v174-provider-trash-full-names/cloud-confirmation/f223879aae/confirmation-inspect-long-name.png"
+    },
+    "identical_app_and_helper": true,
+    "loopback_synthetic_graph_only": true,
+    "details_screenshot": {
+      "name": "confirmation-full-names.png",
+      "sha256": "165de37ce8c0c3c123ed86b2c937866ffadbc67f26348b0c377247e316a44cff",
+      "width": 516,
+      "height": 260,
+      "repository_local_path": "build/qa-v174-provider-trash-full-names/cloud-confirmation/f223879aae/confirmation-full-names.png"
+    },
+    "details_expanded": true,
+    "visible_detail_control_types": [],
+    "cancel_without_provider_mutation": true,
+    "change_warning": [
+      "Online-Element oder Verbindung hat sich geändert. Ordner neu laden. / Cloud item or connection changed. Reload the folder."
+    ],
+    "changed_item_preserved_without_provider_write": true,
+    "changed_item_sha256": "f5e16149051769973b0b285f7506bac66f69f7b8f45dc47a41df7093222073c0",
+    "fresh_selection_confirmed_provider_action": {
+      "phase": "fresh-selection",
+      "method": "DELETE",
+      "transport": "direct-tls",
+      "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+      "fixture": true,
+      "if_match": "\"QA-revision-2\"",
+      "server_etag": "\"QA-revision-2\"",
+      "status": 204,
+      "mutation": true
+    },
+    "independent_fixture_recovery": {
+      "restored_ids": [
+        "fixture-recycle"
+      ]
+    },
+    "restored_item_sha256": "f5e16149051769973b0b285f7506bac66f69f7b8f45dc47a41df7093222073c0",
+    "outcome": "passed",
+    "provider_content_gets": 0,
+    "local_recovery_folder_absent": true,
+    "local_control_sha256": "8d3509b680d547880fd1e8b918e18b370b8b8267f737e32998f6ddc6408faad6",
+    "test_app_closed": true,
+    "names_in_uia_summary": false,
+    "details_button_exported_by_uia": false,
+    "full_name_exported_by_uia": false,
+    "full_name_visually_verified_from_details_screenshot": true
+  },
+  "package": {
+    "product_commit": "dd41656040991bebefb62333d27432d42da7ab34",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "c9b05ea20b97eff991b343e7507ddb7dcd94990cef6633768143e305d0046f56",
+    "zip_bytes": 127187408,
+    "bundle_exe_sha256": "8650a1eadfb4414272a35469dfdfbd325eaaa83abfeeacc54e8d9a5c8c16b6ad",
+    "manifest_sha256": "6c4b4449ec1344d2fe09ae999a37a9505cd4b95fee7ba2043e9ba1c5be4afcf1",
+    "checked_publisher_google": true
+  },
+  "targeted_tests": {
+    "passed": 9,
+    "junit_sha256": "97c4ca7f381ee5cfc349bef938a2808270e79c0747698ca831fd2e4a8c5c5d13"
+  },
+  "acceptance_status": {
+    "TRASH-01": "Bestanden",
+    "TRASH-03": "Bestanden",
+    "708-TRASH-GUARDS": "Teilbelegt"
+  },
+  "remaining": "Live variants with different account permissions remain unresolved."
+}
