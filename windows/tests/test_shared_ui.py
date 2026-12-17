@@ -2,6 +2,38 @@
 from test_ui import *
 
 
+def test_windows_folder_tree_sizes_the_visible_names_after_scrolling(app):
+    from PySide6.QtGui import QStandardItem, QStandardItemModel
+    from PySide6.QtWidgets import QHeaderView
+    from opencommander.ui import FolderTree
+
+    tree = FolderTree(None)
+    model = QStandardItemModel(tree)
+    for index in range(1200):
+        model.appendRow(QStandardItem(f'Folder {index}'))
+    long_name = 'A long folder name that is outside the initial visible rows ' * 4
+    model.appendRow(QStandardItem(long_name))
+    tree.setModel(model)
+    tree.setTextElideMode(Qt.ElideNone)
+    tree.header().setStretchLastSection(False)
+    tree.header().setSectionResizeMode(0, QHeaderView.ResizeToContents)
+    tree.resize(240, 210)
+    tree.show()
+    try:
+        wait(app, lambda: tree.verticalScrollBar().maximum() > 0)
+        assert tree.horizontalScrollBar().maximum() == 0
+        tree.verticalScrollBar().setValue(tree.verticalScrollBar().maximum())
+        wait(app, lambda: tree.horizontalScrollBar().maximum() > 0
+             and tree.columnWidth(0) >= tree.fontMetrics().horizontalAdvance(long_name))
+        tree.verticalScrollBar().setValue(0)
+        wait(app, lambda: tree.horizontalScrollBar().maximum() == 0)
+        tree.scrollTo(model.index(model.rowCount() - 1, 0))
+        assert tree.columnWidth(0) >= tree.fontMetrics().horizontalAdvance(long_name)
+    finally:
+        tree.close()
+        tree.deleteLater()
+
+
 @pytest.mark.parametrize(('language', 'expected'), [
     ('en', 'Confirm account binding for QA OneDrive'),
     ('de', 'Kontobindung für QA OneDrive bestätigen'),

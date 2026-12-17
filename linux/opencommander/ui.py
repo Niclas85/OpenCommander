@@ -594,6 +594,11 @@ class FolderTree(QTreeView):
         self.setHorizontalScrollMode(QAbstractItemView.ScrollPerPixel)
         if os.name == 'nt':
             self.setIndentation(16)
+            self.header().setResizeContentsPrecision(0)
+            self.visible_width_timer = QTimer(self)
+            self.visible_width_timer.setSingleShot(True)
+            self.visible_width_timer.timeout.connect(lambda: self.resizeColumnToContents(0))
+            self.verticalScrollBar().valueChanged.connect(lambda: self.visible_width_timer.start(0))
         self.setAcceptDrops(True)
         self.setDragDropMode(QAbstractItemView.DropOnly)
         self.setDropIndicatorShown(True)
@@ -609,6 +614,9 @@ class FolderTree(QTreeView):
 
     def scrollTo(self, index, hint=QAbstractItemView.EnsureVisible):
         super().scrollTo(index, hint)
+        if os.name == 'nt' and self.visible_width_timer.isActive():
+            self.visible_width_timer.stop()
+            self.resizeColumnToContents(0)
         rect = self.visualRect(index)
         if rect.isValid():
             # Reveal the start of the label without scrolling to the end of
