@@ -1,13 +1,12 @@
 # Offene Windows-Funktionsabnahme vom 17. Dezember 2026
 
-Die praktische Matrix führt 158 Fälle. Davon sind 145 bestanden und 13 teilbelegt. Die folgenden Voraussetzungen ergeben sich aus dem Soll und den bereits vorhandenen Paketbelegen. Die automatisierten Tests haben eine eigene Auswertung. [Praktische Prüffälle](windows-acceptance-cases.csv)
+Die praktische Matrix führt 158 Fälle. Davon sind 146 bestanden und 12 teilbelegt. Die folgenden Voraussetzungen ergeben sich aus dem Soll und den bereits vorhandenen Paketbelegen. Die automatisierten Tests haben eine eigene Auswertung. [Praktische Prüffälle](windows-acceptance-cases.csv)
 
 Normale App- und Cloud-Tests laufen direkt auf dem Windows-Rechner. Für freigegebene Live-Prüfungen sind die vorhandenen Nutzerkonten im vereinbarten QA-Umfang vorgesehen. Dazu gehören Dateiliste, erneutes Öffnen der bestehenden Verbindung und Dateiaktionen mit eigenen Testdateien in einem dafür vorgesehenen Ordner. Für OneDrive und Google Drive gilt die vereinbarte Begrenzung auf ein isoliertes Profil und den QA-Ordner. Ein echter kontoweiter Widerruf oder eine Änderung der Anbieterrichtlinie braucht einen getrennten Testzugang oder eine ausdrückliche Freigabe für genau diesen Eingriff. Für die aktuelle Abnahme gelten kurze Funktionstests direkt auf Windows. VM-Varianten und der zweistündige Dauerlauf entfallen gemäss Vorgabe vom 17. Dezember. Die bereits geprüfte kurze Parallelitätsprobe zählt als SAFE-06-Funktionsnachweis.
 
 | Fall | Fehlender Nachweis und Voraussetzung |
 | --- | --- |
 | PLACE-06 | Physisches Testmedium während gehaltener Orte-Ziehgeste wieder anschliessen und anschliessend die gespeicherte Reihenfolge prüfen. Das native schreibgeschützte Windows-DVD-Abbild bestand denselben Ablauf in v158. [Prüfbeleg](../evidence/windows-goal-local/place-06-windows-v158-native-optical-arrival-7d237b52.json) |
-| REC-09 | Zwei gesunde entbehrliche Medien, eine Person zum Wechsel und derselbe Laufwerksbuchstabe für das Ersatzmedium. |
 | AUTH-01 | Frische Browser-Zustimmung und anschliessende Dateiliste in einem sauberen Testprofil. Die vorhandenen Nutzerkonten können dafür im vereinbarten QA-Umfang verwendet werden, sobald der Testdialog zugänglich und die vereinbarte Kontobegrenzung technisch sichergestellt ist. |
 | AUTH-04 | Dediziertes Microsoft-Testkonto mit mehreren echten Speichern für Browser-Zustimmung, Auswahl und Wiederöffnung. Explizite Auswahl bei zwei persönlichen Speichern und Abwahl der Empfehlung sind in v159 auf Deutsch und Englisch belegt. Zwei Starts je Testprofil bestätigten gespeicherte ID, korrekte Dateiliste und SHA-256 der Testdatei. [Prüfbeleg](../evidence/windows-goal-local/auth-04-v159-onedrive-drive-choice-restart-eec043fa.json) |
 | AUTH-06 | Isoliertes Apple-Testkonto mit Gerätebestätigung für falschen Code, abgelaufene Sitzung und verweigerten iCloud-Webzugriff. |
@@ -23,3 +22,5 @@ Normale App- und Cloud-Tests laufen direkt auf dem Windows-Rechner. Für freigeg
 Die vier Start- und Installationsfälle wurden mit v128 im separaten Windows-Standardkonto abgeschlossen. [Prüfbeleg](../evidence/windows-goal-local/windows-v128-separate-account-start-acceptance-1df82287.json)
 
 Die neun abgeschlossenen Funktionsfälle und ihre Zuordnung zu den Windows-Paketbelegen sind dokumentiert. [Kurzabnahme und SHA-256](../evidence/windows-goal-local/windows-v183-short-native-function-acceptance-27401dd2.json)
+
+REC-09 bestand den Nachtest in v183 mit zwei nativen Windows-Testabbildern. Der physische Wechsellauf aus einem früheren Windows-Paket bleibt separat ausgewiesen. [Laufwerkswechsel, Fortsetzen und Rückgängig](../evidence/windows-goal-local/rec-09-v183-native-drive-swap-resume-27401dd2.json)
