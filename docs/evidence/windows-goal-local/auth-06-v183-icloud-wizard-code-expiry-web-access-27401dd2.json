@@ -1,0 +1,107 @@
+{
+  "case": "AUTH-06 / REG-XP-093",
+  "package": {
+    "product_commit": "27401dd28625eae1d8919466e2a7a69a52d4bd8b",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "aeca04c36002f08aa408f20d6b640f5d8c52819ad8ec262112437b3ba65e620c",
+    "zip_bytes": 127207461,
+    "bundle_exe_sha256": "db7cd499e1c18e4c602b2c90c94d36be07ad2d46cea707110f0a05e808a54430",
+    "manifest_sha256": "59beaf47cf3525c1067ff6969ca02010cde24ed502ad63c55f51f96677bb54d7",
+    "checked_publisher_google": true,
+    "commit": "27401dd28625eae1d8919466e2a7a69a52d4bd8b",
+    "exe_sha256": "db7cd499e1c18e4c602b2c90c94d36be07ad2d46cea707110f0a05e808a54430"
+  },
+  "apple_network_requests": false,
+  "locale": "en",
+  "results": {
+    "code": {
+      "visible_message": "Bestätigungscode abgelehnt. Den neuesten Code eingeben oder einen neuen SMS-Code anfordern. / Verification code rejected. Enter the latest code or request a new SMS code.",
+      "diagnostic_redacted": true,
+      "visible_fields": [
+        {
+          "name": "Apple verification code",
+          "type": "ControlType.Text"
+        },
+        {
+          "name": "Apple verification code",
+          "type": "ControlType.ComboBox"
+        },
+        {
+          "name": "Submit verification code",
+          "type": "ControlType.Button"
+        },
+        {
+          "name": "Start a new sign-in",
+          "type": "ControlType.Button"
+        }
+      ],
+      "staged_login_remains": true,
+      "fixture_steps": [
+        "2fa",
+        "apple",
+        "password",
+        "start"
+      ],
+      "initial_code_button_enabled": true,
+      "cancel_cleared_staging_no_saved_profile": true,
+      "test_window_closed": true,
+      "temporary_profile_removed": true
+    },
+    "expiry": {
+      "visible_message": "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification.",
+      "diagnostic_redacted": true,
+      "visible_fields": [
+        {
+          "name": "Connect with Apple ID",
+          "type": "ControlType.Button"
+        },
+        {
+          "name": "Start a new sign-in",
+          "type": "ControlType.Button"
+        }
+      ],
+      "staged_login_remains": false,
+      "fixture_steps": [
+        "2fa",
+        "apple",
+        "password",
+        "start"
+      ],
+      "fresh_attempt_after_failure": true,
+      "cancel_cleared_staging_no_saved_profile": true,
+      "test_window_closed": true,
+      "temporary_profile_removed": true
+    },
+    "web": {
+      "visible_message": "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.",
+      "diagnostic_redacted": true,
+      "visible_fields": [
+        {
+          "name": "Connect with Apple ID",
+          "type": "ControlType.Button"
+        },
+        {
+          "name": "Start a new sign-in",
+          "type": "ControlType.Button"
+        }
+      ],
+      "staged_login_remains": false,
+      "fixture_steps": [
+        "2fa",
+        "apple",
+        "password",
+        "start"
+      ],
+      "fresh_attempt_after_failure": true,
+      "cancel_cleared_staging_no_saved_profile": true,
+      "test_window_closed": true,
+      "temporary_profile_removed": true
+    }
+  },
+  "scope": "The unchanged Windows bundle EXE with both cloud runtime entry points replaced in an isolated copy by the synthetic response fixture. Apple was not contacted. Only English UI actions and synthetic inputs were used. No official account or saved personal profile was opened.",
+  "raw_proof": {
+    "repository_local_path": "build/qa-v183-folder-tree-layout/06a540bbca/proof.json",
+    "sha256": "c831c12d1d1cb305ae9053ebd1420515b6278ab5c375c8c83e53e7abd6740bc3"
+  }
+}
