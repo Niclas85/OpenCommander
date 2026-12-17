@@ -1,0 +1,811 @@
+{
+  "build": "Windows v159 x64",
+  "product_commit": "eec043fa",
+  "date_local": "2026-12-17",
+  "archive_sha256": "6170cecb80e0f9d70ddd0aa337b7914071b0a445ab2f52c6a1d9e3879d0c9365",
+  "scope": "Unchanged application and helper; synthetic loopback Microsoft Graph and OAuth only.",
+  "session": {
+    "case": "708-ONEDRIVE-SESSION",
+    "package": "Windows v159 / eec043fa",
+    "manifest_sha256": "7d0e1d5d44177c67681da3b6595f6a6b2c76ebfe9d1487682ed9b6aa6e28951e",
+    "exe_sha256": "cb949e8ab04ec3712f88084b35f93da7511265a151cee4186a9b3798a8c6f183",
+    "helper_sha256": "d5abf754114bbc342eb604a8f443ff40c7a200d77001300f6db443983530a197",
+    "remote_sha256_after_restart": "524df931fcb267557d0373ec2ed34f83b38130c3bc307992585960ff7f160be8",
+    "remote_sha256_after_rotation": "524df931fcb267557d0373ec2ed34f83b38130c3bc307992585960ff7f160be8",
+    "transport": "synthetic Graph and OAuth endpoints on loopback served bundled rclone",
+    "recoverable_error_http_status": 503,
+    "revoked_error": "simulated HTTP 400 invalid_grant",
+    "initial_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": false
+      }
+    ],
+    "transient_retry": [
+      {
+        "Name": "Erneut laden / Retry",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 382.0,
+        "Width": 468.0,
+        "Height": 30.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "recovery_trigger": "automatic refresh",
+    "transient_message": [
+      {
+        "Name": "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 353.0,
+        "Width": 468.0,
+        "Height": 26.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "recovered_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": false
+      }
+    ],
+    "reopened_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": false
+      }
+    ],
+    "revoked_repair": [
+      {
+        "Name": "Repair connection …",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 382.0,
+        "Width": 468.0,
+        "Height": 30.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "revoked_message": [
+      {
+        "Name": "Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 353.0,
+        "Width": 468.0,
+        "Height": 26.0,
+        "Text": null,
+        "Selected": null
+      },
+      {
+        "Name": "Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 18.0,
+        "Top": 932.0,
+        "Width": 1353.0,
+        "Height": 13.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "request_events": [
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root/delta",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "recovered",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "recovered",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "content",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/fixture-file/content"
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "content",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/fixture-file/content"
+      },
+      {
+        "phase": "rotate",
+        "method": "POST",
+        "kind": "refresh",
+        "fixture": true
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root/delta",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "content",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/fixture-file/content"
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "content",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/fixture-file/content"
+      },
+      {
+        "phase": "revoked",
+        "method": "POST",
+        "kind": "refresh",
+        "fixture": true
+      },
+      {
+        "phase": "revoked",
+        "method": "POST",
+        "kind": "refresh",
+        "fixture": true
+      }
+    ],
+    "saved_identity_unchanged": true,
+    "rotation_kept_same_account": true,
+    "first_binding_changed_on_rotation": true,
+    "rotated_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": false
+      }
+    ],
+    "reopened_after_rotation_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": false
+      }
+    ],
+    "revoked_refresh_requests": 2,
+    "local_control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+    "desktop_switched": false,
+    "owned_test_mount_detached": true,
+    "all_owned_app_processes_closed": true,
+    "local_report_directory": "build/qa-v159-folder-size-identity-final/5e0276ece1"
+  },
+  "trash": {
+    "case": "708-TRASH-GUARDS",
+    "build": "Windows v159 eec043fa",
+    "exe_sha256": "cb949e8ab04ec3712f88084b35f93da7511265a151cee4186a9b3798a8c6f183",
+    "zip_sha256": "6170cecb80e0f9d70ddd0aa337b7914071b0a445ab2f52c6a1d9e3879d0c9365",
+    "scope": "Unchanged Windows EXE and helper from the fresh ZIP. The isolated rclone adapter forwards to the bundled rclone with a synthetic loopback Graph listing. Provider mutation travels only to the non-forwarding TLS fixture. Synthetic credentials only.",
+    "cancelled_without_mutation": true,
+    "ui_prompt": {
+      "title": "Move to trash",
+      "controls": [],
+      "picture": {
+        "name": "confirmation-initial.png",
+        "sha256": "73ca514a6de0d265a2f469b9cee6656116176847104830cdf293e3e1f6a077c0",
+        "width": 516,
+        "height": 145
+      }
+    },
+    "denial_result": {
+      "phase": "denied",
+      "method": "DELETE",
+      "transport": "direct-tls",
+      "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+      "fixture": true,
+      "if_match": "\"QA-revision-1\"",
+      "server_etag": "\"QA-revision-1\"",
+      "status": 403
+    },
+    "permission_hint": [
+      "OneDrive-Anmeldung oder Berechtigung prüfen. / Check OneDrive sign-in and permissions."
+    ],
+    "stale_result": {
+      "phase": "stale",
+      "method": "DELETE",
+      "transport": "direct-tls",
+      "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+      "fixture": true,
+      "if_match": "\"QA-revision-1\"",
+      "server_etag": "\"QA-revision-2\"",
+      "status": 412
+    },
+    "stale_hint": [
+      "OneDrive-Element hat sich geändert. Dateiliste neu laden. / OneDrive item changed; reload the folder."
+    ],
+    "reopen_preserved_listing_without_retry_or_receipt": true,
+    "fresh_confirmation_results": [
+      {
+        "phase": "granted",
+        "method": "DELETE",
+        "transport": "direct-tls",
+        "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+        "fixture": true,
+        "if_match": "\"QA-revision-2\"",
+        "server_etag": "\"QA-revision-2\"",
+        "status": 204
+      },
+      {
+        "phase": "granted",
+        "method": "DELETE",
+        "transport": "direct-tls",
+        "path": "/v1.0/drives/fixture-drive/items/fixture-folder",
+        "fixture": true,
+        "if_match": "\"QA-revision-2\"",
+        "server_etag": "\"QA-revision-2\"",
+        "status": 204
+      }
+    ],
+    "history_count": 1,
+    "receipt_items": 2,
+    "independent_fixture_restore": {
+      "restored_ids": [
+        "fixture-recycle",
+        "fixture-folder"
+      ],
+      "child_id": "fixture-child"
+    },
+    "independent_http_audit_initial": {
+      "active": {
+        "fixture-recycle": "532eaabd9574880dbf76b9b8cc00832c20a6ec113d682299550d7a6e0f345e25",
+        "fixture-folder": "d173f7eb2af0357076d1df18b477c5eacd273d00a043efc226638a99929dbafc",
+        "fixture-control": "e67e6dfefdba04199d742876d53cf1d36aaba9bd942e41873a617dcd334b1359"
+      },
+      "bin": {}
+    },
+    "independent_http_audit_final": {
+      "active": {
+        "fixture-control": "e67e6dfefdba04199d742876d53cf1d36aaba9bd942e41873a617dcd334b1359"
+      },
+      "bin": {
+        "fixture-recycle": "532eaabd9574880dbf76b9b8cc00832c20a6ec113d682299550d7a6e0f345e25",
+        "fixture-folder": "d173f7eb2af0357076d1df18b477c5eacd273d00a043efc226638a99929dbafc"
+      }
+    },
+    "untouched_local_control_sha256": "8d3509b680d547880fd1e8b918e18b370b8b8267f737e32998f6ddc6408faad6",
+    "request_events": [
+      {
+        "phase": "initial",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/root",
+        "fixture": true
+      },
+      {
+        "phase": "initial",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "fixture": true
+      },
+      {
+        "phase": "initial",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/root",
+        "fixture": true
+      },
+      {
+        "phase": "initial",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/root/delta",
+        "fixture": true
+      },
+      {
+        "phase": "initial",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive",
+        "fixture": true
+      },
+      {
+        "phase": "initial",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/root",
+        "fixture": true
+      },
+      {
+        "phase": "initial",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "fixture": true
+      },
+      {
+        "phase": "denied",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/root",
+        "fixture": true
+      },
+      {
+        "phase": "denied",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "fixture": true
+      },
+      {
+        "phase": "denied",
+        "method": "GET",
+        "transport": "direct-tls",
+        "path": "/v1.0/drives/fixture-drive/root:/QA recycle.txt",
+        "fixture": true
+      },
+      {
+        "phase": "denied",
+        "method": "DELETE",
+        "transport": "direct-tls",
+        "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+        "fixture": true,
+        "if_match": "\"QA-revision-1\"",
+        "server_etag": "\"QA-revision-1\"",
+        "status": 403
+      },
+      {
+        "phase": "denied",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/root",
+        "fixture": true
+      },
+      {
+        "phase": "denied",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "fixture": true
+      },
+      {
+        "phase": "reopen",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/root",
+        "fixture": true
+      },
+      {
+        "phase": "reopen",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "fixture": true
+      },
+      {
+        "phase": "stale",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/root",
+        "fixture": true
+      },
+      {
+        "phase": "stale",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "fixture": true
+      },
+      {
+        "phase": "stale",
+        "method": "GET",
+        "transport": "direct-tls",
+        "path": "/v1.0/drives/fixture-drive/root:/QA recycle.txt",
+        "fixture": true
+      },
+      {
+        "phase": "stale",
+        "method": "DELETE",
+        "transport": "direct-tls",
+        "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+        "fixture": true,
+        "if_match": "\"QA-revision-1\"",
+        "server_etag": "\"QA-revision-2\"",
+        "status": 412
+      },
+      {
+        "phase": "stale",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/root",
+        "fixture": true
+      },
+      {
+        "phase": "stale",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "fixture": true
+      },
+      {
+        "phase": "stale",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/root",
+        "fixture": true
+      },
+      {
+        "phase": "stale",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "fixture": true
+      },
+      {
+        "phase": "granted",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/root/delta",
+        "fixture": true
+      },
+      {
+        "phase": "granted",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/root",
+        "fixture": true
+      },
+      {
+        "phase": "granted",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "fixture": true
+      },
+      {
+        "phase": "granted",
+        "method": "GET",
+        "transport": "direct-tls",
+        "path": "/v1.0/drives/fixture-drive/root:/QA recycle.txt",
+        "fixture": true
+      },
+      {
+        "phase": "granted",
+        "method": "DELETE",
+        "transport": "direct-tls",
+        "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+        "fixture": true,
+        "if_match": "\"QA-revision-2\"",
+        "server_etag": "\"QA-revision-2\"",
+        "status": 204
+      },
+      {
+        "phase": "granted",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/root",
+        "fixture": true
+      },
+      {
+        "phase": "granted",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "fixture": true
+      },
+      {
+        "phase": "granted",
+        "method": "GET",
+        "transport": "direct-tls",
+        "path": "/v1.0/drives/fixture-drive/root:/QA recycle folder",
+        "fixture": true
+      },
+      {
+        "phase": "granted",
+        "method": "DELETE",
+        "transport": "direct-tls",
+        "path": "/v1.0/drives/fixture-drive/items/fixture-folder",
+        "fixture": true,
+        "if_match": "\"QA-revision-2\"",
+        "server_etag": "\"QA-revision-2\"",
+        "status": 204
+      },
+      {
+        "phase": "granted",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/root",
+        "fixture": true
+      },
+      {
+        "phase": "granted",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "fixture": true
+      },
+      {
+        "phase": "provider-restore",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/root",
+        "fixture": true
+      },
+      {
+        "phase": "provider-restore",
+        "method": "GET",
+        "transport": "rclone-loopback",
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "fixture": true
+      }
+    ],
+    "provider_content_gets": 0,
+    "closed": true,
+    "local_report_directory": "build/qa-v159-folder-size-identity-final/e0a7ca9a28"
+  },
+  "remaining": "The simulated invalid_grant does not establish live Microsoft revocation or reauthorization with an isolated account. Live provider verification needs a dedicated account."
+}
