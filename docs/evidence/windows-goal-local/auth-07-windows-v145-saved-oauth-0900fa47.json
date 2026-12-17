@@ -379,5 +379,12 @@
   },
   "expected": "Renewable authorization can rotate safely and the saved account still lists its files after normal app restart.",
   "tested": "Controlled ordinary backend listing cases for OneDrive, Google Drive and Dropbox. Native application exercised saved OneDrive, a temporary service error, real bundled rclone refresh over loopback, reopen and repair prompt after invalid_grant.",
-  "remaining": "No real provider account was connected for this retest. The distinct live revocation variant still requires a dedicated OneDrive test account."
+  "remaining": "No real provider account was connected for this retest. The distinct live revocation variant still requires a dedicated OneDrive test account.",
+  "qa_mount_cleanup": {
+    "verified_no_matching_test_mount_processes": true,
+    "test_mounts": [
+      "detached",
+      "detached"
+    ]
+  }
 }

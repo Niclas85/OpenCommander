@@ -96,5 +96,16 @@
     ],
     "scope": "The copied package kept its exact EXE and a deterministic backend fixture simulated the provider."
   },
-  "scope": "Native Windows EXE restarted in an isolated profile with a local Graph fixture and a controlled listing backend. No live provider account was used."
+  "scope": "Native Windows EXE restarted in an isolated profile with a local Graph fixture and a controlled listing backend. No live provider account was used.",
+  "qa_mount_cleanup": {
+    "verified_no_matching_test_mount_processes": true,
+    "test_mounts": [
+      "already detached",
+      "already detached",
+      "detached",
+      "detached",
+      "already detached",
+      "detached"
+    ]
+  }
 }
