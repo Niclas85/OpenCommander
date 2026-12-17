@@ -7521,6 +7521,38 @@ def test_webdav_upload_does_not_display_buffered_bytes_as_server_progress(window
     assert card.progress.maximum() == card.progress.value() == 100
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows WinFsp destination reconnect')
+@pytest.mark.parametrize(('language', 'unknown', 'buffered'), [
+    ('de', 'Zielfortschritt nicht bestätigt', 'An Windows übergeben'),
+    ('en', 'Target progress unverified', 'Handed to Windows'),
+])
+def test_disconnected_winfsp_destination_does_not_show_unverified_percent(window, language, unknown, buffered):
+    from opencommander.transfers_ui import TransferCard
+
+    window.language = language
+    source, target = (pane.directory for pane in window.panes)
+    store = window.engine.transfers
+    job = store.create([source / 'fixture.bin'], target, 'keep')
+    job.update(status='paused', manual_pause=True, waiting_for_rclone_destination=True,
+               progress=dict(phase='copying', name='fixture.bin', bytes_done=17*1024**2,
+                             bytes_total=96*1024**2, files_done=0, files_total=1))
+    store.save(job)
+    card = TransferCard(window.transfers, store.get(job['id']))
+
+    assert unknown in card.title.text() and '17%' not in card.title.text()
+    assert buffered in card.details.text() and '17.0 MiB / 96.0 MiB' in card.details.text()
+    assert card.progress.isHidden()
+
+    card.job.pop('waiting_for_rclone_destination')
+    card.render()
+    assert '17%' in card.title.text() and unknown not in card.details.text()
+    assert not card.progress.isHidden()
+
+    card.state = 'complete'
+    card.render()
+    assert '100%' in card.title.text() and card.progress.value() == 100
+
+
 def test_resume_all_keeps_previous_error_when_provider_binding_is_missing(window, app):
     source, target = (pane.directory for pane in window.panes)
     file = source / 'Grüße.txt'

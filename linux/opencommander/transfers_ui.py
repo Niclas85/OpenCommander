@@ -240,12 +240,13 @@ class TransferCard(QFrame):
         discard_pending = has_pending_discard(self.job)
         verification_pending = self.job.get('discard_pending') in (
             'provider-folder-publication', 'provider-move-receipt', 'smb-cloud-publication', 'local-cloud-publication')
+        waiting_for_rclone = self.state == 'paused' and self.job.get('waiting_for_rclone_destination')
         waiting_for_destination = self.state == 'paused' and (
-            self.job.get('waiting_for_smb_destination') or self.job.get('waiting_for_rclone_destination'))
+            self.job.get('waiting_for_smb_destination') or waiting_for_rclone)
         unverified_saved_bytes = self.job.get('smb_unverified_saved_bytes', 0) if self.state == 'blocked' else 0
         render_key = (language, self.manager.window.closing, self.state, self.destination_disconnected,
                       self.error, self.blocked_by, self.provider_sync_unverified,
-                      discard_pending, verification_pending, waiting_for_destination, unverified_saved_bytes,
+                      discard_pending, verification_pending, waiting_for_destination, waiting_for_rclone, unverified_saved_bytes,
                       self.minimize.isChecked(), self.metrics, self.previous_elapsed,
                       int(run_elapsed) if self.started is not None else None, directory_wait)
         if getattr(self, '_render_key', None) == render_key:
@@ -336,14 +337,17 @@ class TransferCard(QFrame):
         self.cancel.setEnabled(self.state != 'cancelling' and not self.manager.window.closing and not storage_blocked)
         value = self.metrics
         details = state
-        # WebClient acknowledges local writes before it uploads them. Its
-        # write counter cannot establish how many bytes reached the server.
-        webdav_unconfirmed = (value and self.state != 'complete' and value['phase'] != 'planning'
-                              and native_webdav_destination(self.job))
+        # Windows can acknowledge writes before WebClient or WinFsp has
+        # stored them at the destination.
+        unconfirmed = (value and self.state != 'complete' and value['phase'] != 'planning'
+                       and (waiting_for_rclone or native_webdav_destination(self.job)))
         active = self.state in ('running', 'pausing', 'cancelling')
-        self.progress.setVisible(not webdav_unconfirmed or active)
-        if webdav_unconfirmed:
-            unknown = 'Serverfortschritt unbekannt' if de else 'Server progress unknown'
+        self.progress.setVisible(not unconfirmed or active)
+        if unconfirmed:
+            if waiting_for_rclone:
+                unknown = 'Zielfortschritt nicht bestätigt' if de else 'Target progress unverified'
+            else:
+                unknown = 'Serverfortschritt unbekannt' if de else 'Server progress unknown'
             handed = 'An Windows übergeben' if de else 'Handed to Windows'
             elapsed = human_duration(self.previous_elapsed + run_elapsed, language)
             timing = f'{"Zeit insgesamt (aktiv)" if de else "Total active time"} {elapsed}'
