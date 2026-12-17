@@ -1,0 +1,116 @@
+{
+  "scope": "Native Windows UI comparison using the same 500 MB Mac D2 fixture generator and shape. Fresh random large-file payloads. No transfer or VM fault was started.",
+  "build": "Windows v144 x64",
+  "product_commit": "aa5005b1",
+  "mac_image_reference": "780b6e6",
+  "mac_fixture_generator": {
+    "generator_commit": "28cd1e40",
+    "generator_path": "ios/tests/MacAcceptanceTests/prepare-d2-fixture.py",
+    "generator_sha256": "5b39d8e33591135ba19672479529655b22bc6f5ad64272dd660ded751157786e"
+  },
+  "fixture": {
+    "profile": "500MB",
+    "files": 20004,
+    "small_files": 20000,
+    "directories": 107,
+    "logical_bytes": 500000000,
+    "mixed_bytes": 300000000,
+    "manifest_sha256": "8ea4eb8dc35ea4a334d5373e3f1c508a2c818fd7c79c1f13ef7476a13e793138",
+    "fully_written": true,
+    "sparse": false
+  },
+  "local_file_manifest": "build/qa-v144-renewable-cloud-draft/d2-ui-file-manifest.json",
+  "source_sha256_checks_after_navigation": 20004,
+  "native_screens": [
+    {
+      "build": "Windows v144 x64",
+      "product_commit": "aa5005b1",
+      "case": "D2 reference view",
+      "exe_sha256": "deb949d52c99b51f4f38f15f1e4e803b2fd87a6394e5a401e1090f0a06846625",
+      "language": "en",
+      "qt_scale": 1.0,
+      "fixture_manifest_sha256": "8ea4eb8dc35ea4a334d5373e3f1c508a2c818fd7c79c1f13ef7476a13e793138",
+      "data_profile": "500MB",
+      "file_count": 20004,
+      "directory_count": 107,
+      "logical_bytes": 500000000,
+      "selection": {
+        "name": "d2-input-selected.png",
+        "sha256": "fb2967ca892e629fb315b11b5587cf0975d2f5550163622ab9089a64f366f6bf",
+        "width": 1270,
+        "height": 880,
+        "path": "build/qa-v144-renewable-cloud-draft/586c89eb6d/d2-input-selected.png"
+      },
+      "contents": {
+        "name": "d2-input-contents.png",
+        "sha256": "46fd79dedcea919b4cf5fbd4c4df153c62ff8c4843947df057a8ed33260a6288",
+        "width": 1270,
+        "height": 880,
+        "path": "build/qa-v144-renewable-cloud-draft/586c89eb6d/d2-input-contents.png"
+      },
+      "right_pane_empty": true,
+      "closed": true
+    },
+    {
+      "build": "Windows v144 x64",
+      "product_commit": "aa5005b1",
+      "case": "D2 reference view",
+      "exe_sha256": "deb949d52c99b51f4f38f15f1e4e803b2fd87a6394e5a401e1090f0a06846625",
+      "language": "de",
+      "qt_scale": 1.5,
+      "fixture_manifest_sha256": "8ea4eb8dc35ea4a334d5373e3f1c508a2c818fd7c79c1f13ef7476a13e793138",
+      "data_profile": "500MB",
+      "file_count": 20004,
+      "directory_count": 107,
+      "logical_bytes": 500000000,
+      "selection": {
+        "name": "d2-input-selected.png",
+        "sha256": "95852e52b3f6050b16bb0be7a621d0129e4b97cc5a68ca3914e8be67a2d479aa",
+        "width": 1270,
+        "height": 880,
+        "path": "build/qa-v144-renewable-cloud-draft/781e3b24f4/d2-input-selected.png"
+      },
+      "contents": {
+        "name": "d2-input-contents.png",
+        "sha256": "09cdc0b10e804c954608593bd2902f37809a3df27f3003a84fd8c296370258d9",
+        "width": 1270,
+        "height": 880,
+        "path": "build/qa-v144-renewable-cloud-draft/781e3b24f4/d2-input-contents.png"
+      },
+      "right_pane_empty": true,
+      "closed": true
+    }
+  ],
+  "native_keyboard_batch": {
+    "build": "Windows v144 x64",
+    "product_commit": "aa5005b1",
+    "qt_scale": 1.5,
+    "language": "de",
+    "theme": "dark",
+    "exe_sha256": "deb949d52c99b51f4f38f15f1e4e803b2fd87a6394e5a401e1090f0a06846625",
+    "fixture_manifest_sha256": "8ea4eb8dc35ea4a334d5373e3f1c508a2c818fd7c79c1f13ef7476a13e793138",
+    "keyboard_end": {
+      "first_member": "Prüfung-06800-日本語.txt",
+      "last_member": "Prüfung-06999-日本語.txt",
+      "last_row_fully_visible": true,
+      "number_of_files": 200
+    },
+    "last_member_view": {
+      "name": "d2-last-unicode-member.png",
+      "sha256": "84e07fd06789e9a124d07da3ab9887821bf33dd6055b48393282105686688d55",
+      "width": 1185,
+      "height": 802,
+      "path": "build/qa-v144-renewable-cloud-draft/c3d2c23bf8/d2-last-unicode-member.png"
+    },
+    "alt_up_selected_previous_batch": true,
+    "right_pane_empty": true,
+    "parent_view": {
+      "name": "d2-parent-selection.png",
+      "sha256": "c34a348c1657b8a3728d54992919e22163493f4af393db6e9fefd2b38fb76a70",
+      "width": 1185,
+      "height": 802,
+      "path": "build/qa-v144-renewable-cloud-draft/c3d2c23bf8/d2-parent-selection.png"
+    },
+    "closed": true
+  }
+}

@@ -1325,3 +1325,15 @@ Die frisch aus dem ZIP entpackte Windows-EXE aus `2ee029ae` erzeugte 20 Aufnahme
 | iCloud und Hilfe | Windows öffnet einen kompakten iCloud-Dialog mit Anmeldung, Import und Website. Die ältere Mac-Ansicht verwendet eine grossflächige Überlagerung. Die Hilfe führt Windows-Tastenkürzel. | [iCloud hell](../../build/qa-v142-archive-virtual-tree/native-reference-views/captures/windows/icloud-de-light-1.png) · [iCloud dunkel bei 200 %](../../build/qa-v142-archive-virtual-tree/native-reference-views/captures/windows/icloud-de-dark-2-compact.png) · [Hilfe](../../build/qa-v142-archive-virtual-tree/native-reference-views/captures/windows/help-en-dark-1.5.png) |
 
 Die Aufnahmen enthalten lokale Laufwerks- und Pfadbezeichnungen und bleiben im Worktree. Eine eindeutig zugeordnete Build-718-Referenz fehlt auch nach der erneuten Aktualisierung der Git-Referenzen.
+
+### Windows v144 mit dem 500-MB-Profil aus dem Mac-D2-Test
+
+Der Mac-Bericht zum Fenster aus Build 542 nennt ein D2-Profil mit 20’004 Dateien, 107 Ordnern und 500’000’000 Byte. Der dazu veröffentlichte Generator erzeugte auf Windows dieselbe Profilstruktur. Angepasst wurden der private temporäre Ort und die Prüfung der Windows-Dateiattribute. Die grossen Dateien enthalten neu erzeugte Zufallsbytes. Für alle 20’004 Dateien stimmten Grösse und SHA-256 beim Schreiben und nach der Windows-Bedienprüfung. [Mac-D2-Bericht](https://github.com/Niclas85/OpenCommander/blob/28cd1e40/docs/mac-linux-acceptance-ledger-2026-10-18.json) · [Windows-Bild- und Datenmanifest](../evidence/windows-goal-local/windows-v144-native-d2-reference-view-aa5005b1.json)
+
+| Ansicht | Beobachtung in der entpackten Windows-EXE |
+| --- | --- |
+| D2Input ausgewählt | Beide Ansichten markieren den Ordner als Zeile im Zweifensterlayout. Windows verwendet einen lokalen NTFS-Pfad, Laufwerksbuchstaben und eine sichtbare Auftragsleiste. Die ältere Mac-Aufnahme zeigt daneben Ziele eines früheren Gastlaufs. [Windows Englisch, hell, 100 %](../../build/qa-v144-renewable-cloud-draft/586c89eb6d/d2-input-selected.png) · [Windows Deutsch, hell, 150 %](../../build/qa-v144-renewable-cloud-draft/781e3b24f4/d2-input-selected.png) |
+| D2Input geöffnet | Windows zeigte `Mixed` und `Large200MB.bin`. Der getrennte Zielbereich blieb leer. [Windows Englisch, hell, 100 %](../../build/qa-v144-renewable-cloud-draft/586c89eb6d/d2-input-contents.png) · [Windows Deutsch, hell, 150 %](../../build/qa-v144-renewable-cloud-draft/781e3b24f4/d2-input-contents.png) |
+| Grosse Dateiliste und Fokus | In `Batch-034` mit 200 Dateien machte Ende die letzte Unicode-Datei vollständig sichtbar. Alt+Hoch wählte danach im Elternverzeichnis wieder `Batch-034`. Der Bildbeleg zeigt den Windows-Fokus im Dateibereich. [Bildmanifest mit Screenshots](../evidence/windows-goal-local/windows-v144-native-d2-reference-view-aa5005b1.json) |
+
+Die 500-MB-Daten dienten hier der Ansicht und Bedienung im Windows-Paket. Der zweistündige Lastlauf mit kontrolliertem Netzfehler bleibt für den separaten Windows-Gast offen.
