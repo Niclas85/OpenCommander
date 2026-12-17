@@ -1655,6 +1655,10 @@ def test_mouse_gesture_starts_drag_and_transfers(window, app, move, target_kind)
     wait(app, lambda: not window.busy)
     assert drag.finished and left.table.file_drag is None
     from PySide6.QtWidgets import QLabel
+    previews = window.findChildren(QLabel, 'fileDragPreview')
+    assert all(not preview.isVisible() for preview in previews)
+    # Cleanup hides the preview synchronously and deletes it on the next event turn.
+    app.sendPostedEvents(None, QEvent.DeferredDelete)
     assert not window.findChildren(QLabel, 'fileDragPreview')
     assert (destination / 'Grüße.txt').read_text() == 'Hello from OpenCommander'
     assert (left.directory / 'Grüße.txt').exists() == (not move)
