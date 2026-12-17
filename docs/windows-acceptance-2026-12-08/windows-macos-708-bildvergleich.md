@@ -12,6 +12,10 @@ Zwischen dem dokumentierten 709-Commit 0842dfc und dem veröffentlichten 722-Com
 
 ## Bildvergleich
 
+### Windows v172 · Tastaturfokus nach Verkleinern
+
+In v171 blieb «Versteckte Dateien» nach dem erneuten Verkleinern fokussiert, lag aber rechts ausserhalb der sichtbaren Werkzeugleiste. Die Leertaste löste die unsichtbare Aktion aus. V172 scrollt beim Verkleinern zur fokussierten Schaltfläche. Der sichtbare Fokus blieb im entpackten Paket auf Deutsch im dunklen Design bei 150 Prozent und auf Englisch im hellen Design bei 100 Prozent Qt-Prozessskalierung erhalten. Tab, Aktivierung mit der Leertaste und die gespeicherte Einstellung nach App-Neustart wurden geprüft. Die Testdateien stimmten per SHA-256. [v171 Deutsch bei 150 %](../../build/qa-v171-winfsp-reconnect-progress/toolbar-focus/80585bf914/toolbar-focused-shrunk.png) · [v172 Deutsch bei 150 %](../../build/qa-v172-toolbar-resize-focus/toolbar-focus/ce3a2b5285/toolbar-focused-shrunk.png) · [v172 Englisch bei 100 %](../../build/qa-v172-toolbar-resize-focus/toolbar-focus/ba988d17af/toolbar-focused-shrunk.png) · [Prüfprotokoll](../evidence/windows-goal-local/prop-06-07-v172-toolbar-focus-after-resize-620bd9c5.json)
+
 ### Windows v168 · Vergleichsaufnahmen des entpackten Pakets
 
 V164 erzeugte 20 Aufnahmen im privaten Windows-Desktop. Die Reihe enthält Hell und Dunkel, Deutsch und Englisch, kompakte Fenster sowie 100, 150 und 200 Prozent Qt-Prozessskalierung. Die fünf älteren Mac-Referenzbilder stimmen per SHA-256 mit der Git-Referenz überein. [Bildmanifest](../evidence/windows-goal-local/windows-v168-native-visual-comparison-7fdc5dbe.json)

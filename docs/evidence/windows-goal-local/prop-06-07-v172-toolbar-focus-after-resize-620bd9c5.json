@@ -1,0 +1,317 @@
+{
+  "issue": "WIN-20261217-24",
+  "v171_reproduction": {
+    "commit": "83ec0480fca55791dc769c518c3beab60933928e",
+    "build": "Windows v171 x64",
+    "exe_sha256": "3febbe6f4bc12eb3d03f8768ae6e0c7353d26149e98ed8ad130f17ff3e15ef15",
+    "zip_sha256": "4b6ff951a619a08ee9d48168e8f379aa257d675f18641e6f6703c2f142a1ee84",
+    "language": "de",
+    "process_qt_scale": 1.5,
+    "window_pixels": [
+      1185,
+      780
+    ],
+    "scrollbar_visible": {
+      "Left": 36.0,
+      "Top": 211.0,
+      "Width": 1111.0,
+      "Height": 18.0
+    },
+    "first": {
+      "name": "toolbar-start.png",
+      "sha256": "bc26815d8b616f74ac5652dd6d6c49eade0efbf2442b965a4b7dcace33656354",
+      "width": 1185,
+      "height": 780,
+      "repository_local_path": "build/qa-v171-winfsp-reconnect-progress/toolbar-focus/80585bf914/toolbar-start.png"
+    },
+    "focus_order": [
+      "Suchen",
+      "Werkzeuge",
+      "Versteckte Dateien"
+    ],
+    "action_reached_by_tab": {
+      "Name": "Versteckte Dateien",
+      "Type": "ControlType.CheckBox",
+      "Value": "",
+      "Enabled": true,
+      "Left": 949.0,
+      "Top": 159.0,
+      "Width": 198.0,
+      "Height": 51.0,
+      "Text": null,
+      "Selected": null,
+      "Focused": true
+    },
+    "scrolled": {
+      "name": "toolbar-keyboard-focus.png",
+      "sha256": "12beaf364ca2d0c3dd590af81e3e24cb757a6fe50efe360569a3817b129018b6",
+      "width": 1185,
+      "height": 780,
+      "repository_local_path": "build/qa-v171-winfsp-reconnect-progress/toolbar-focus/80585bf914/toolbar-keyboard-focus.png"
+    },
+    "wide_focused_action": {
+      "Name": "Versteckte Dateien",
+      "Type": "ControlType.CheckBox",
+      "Value": "",
+      "Enabled": true,
+      "Left": 1243.0,
+      "Top": 106.0,
+      "Width": 198.0,
+      "Height": 51.0,
+      "Text": null,
+      "Selected": null,
+      "Focused": true
+    },
+    "expanded": {
+      "name": "toolbar-focused-expanded.png",
+      "sha256": "d67f26bc4212e4c7434ec43ca67439de32f0ba9e8f3c8942031fb7d99ccead32",
+      "width": 2130,
+      "height": 1080,
+      "repository_local_path": "build/qa-v171-winfsp-reconnect-progress/toolbar-focus/80585bf914/toolbar-focused-expanded.png"
+    },
+    "compact_action_after_shrink": null,
+    "shrunk": {
+      "name": "toolbar-focused-shrunk.png",
+      "sha256": "8ae580ccd938f8d965b372f5775e360e3dd39046528ff46a490667435edf9eb7",
+      "width": 1185,
+      "height": 780,
+      "repository_local_path": "build/qa-v171-winfsp-reconnect-progress/toolbar-focus/80585bf914/toolbar-focused-shrunk.png"
+    },
+    "result": "focus_not_visible_after_resize",
+    "focused_action_reported_after_shrink": {
+      "Name": "Versteckte Dateien",
+      "Type": "ControlType.CheckBox",
+      "Value": "",
+      "Enabled": true,
+      "Left": 1243.0,
+      "Top": 159.0,
+      "Width": 198.0,
+      "Height": 51.0,
+      "Text": null,
+      "Selected": null,
+      "Focused": true
+    },
+    "hidden_toggle_still_responds_without_visible_focus": true,
+    "owned_window_closed": true
+  },
+  "v172_proof": {
+    "de": {
+      "commit": "620bd9c5c0efd8babcc8107cfa488e4f8728091e",
+      "build": "Windows v172 x64",
+      "exe_sha256": "48bcea689b2391e909fae35c67defaa1bafdac225aa5f6d7c3928a5cdecda352",
+      "zip_sha256": "b881d254bfe3314d5ff434206da1787c6041863356067587b9ecb8f832bf0a76",
+      "language": "de",
+      "process_qt_scale": 1.5,
+      "window_pixels": [
+        1185,
+        780
+      ],
+      "scrollbar_visible": {
+        "Left": 36.0,
+        "Top": 211.0,
+        "Width": 1111.0,
+        "Height": 18.0
+      },
+      "first": {
+        "name": "toolbar-start.png",
+        "sha256": "bc26815d8b616f74ac5652dd6d6c49eade0efbf2442b965a4b7dcace33656354",
+        "width": 1185,
+        "height": 780,
+        "repository_local_path": "build/qa-v172-toolbar-resize-focus/toolbar-focus/ce3a2b5285/toolbar-start.png"
+      },
+      "focus_order": [
+        "Suchen",
+        "Werkzeuge",
+        "Versteckte Dateien"
+      ],
+      "action_reached_by_tab": {
+        "Name": "Versteckte Dateien",
+        "Type": "ControlType.CheckBox",
+        "Value": "",
+        "Enabled": true,
+        "Left": 949.0,
+        "Top": 159.0,
+        "Width": 198.0,
+        "Height": 51.0,
+        "Text": null,
+        "Selected": null,
+        "Focused": true
+      },
+      "scrolled": {
+        "name": "toolbar-keyboard-focus.png",
+        "sha256": "a3a9f8fc530208ac4b040b7612f6a03b1c3e63de6b3aa1fd76a9ea490b353ea2",
+        "width": 1185,
+        "height": 780,
+        "repository_local_path": "build/qa-v172-toolbar-resize-focus/toolbar-focus/ce3a2b5285/toolbar-keyboard-focus.png"
+      },
+      "wide_focused_action": {
+        "Name": "Versteckte Dateien",
+        "Type": "ControlType.CheckBox",
+        "Value": "",
+        "Enabled": true,
+        "Left": 1243.0,
+        "Top": 106.0,
+        "Width": 198.0,
+        "Height": 51.0,
+        "Text": null,
+        "Selected": null,
+        "Focused": true
+      },
+      "expanded": {
+        "name": "toolbar-focused-expanded.png",
+        "sha256": "ae0eca114ba39ccc510f704e95148b2070073cb8c3654469551abce416d518c5",
+        "width": 2130,
+        "height": 1080,
+        "repository_local_path": "build/qa-v172-toolbar-resize-focus/toolbar-focus/ce3a2b5285/toolbar-focused-expanded.png"
+      },
+      "compact_action_after_shrink": {
+        "Name": "Versteckte Dateien",
+        "Type": "ControlType.CheckBox",
+        "Value": "",
+        "Enabled": true,
+        "Left": 949.0,
+        "Top": 159.0,
+        "Width": 198.0,
+        "Height": 51.0,
+        "Text": null,
+        "Selected": null,
+        "Focused": true
+      },
+      "shrunk": {
+        "name": "toolbar-focused-shrunk.png",
+        "sha256": "a701a97c746b194e2c0fda0954877ea7a7462c8d93a4daeace4a3bd3334658f9",
+        "width": 1185,
+        "height": 780,
+        "repository_local_path": "build/qa-v172-toolbar-resize-focus/toolbar-focus/ce3a2b5285/toolbar-focused-shrunk.png"
+      },
+      "hidden_file_visible_after_space": true,
+      "native_action_applied_and_persisted": true,
+      "hidden_file_visible_after_reopen": true,
+      "hidden_file_sha256": "9ffd333fb3bae2bce40c965157e7f90a37303b63e12e4b04ee79f8c1798cae92",
+      "result": "passed",
+      "owned_window_closed": true
+    },
+    "en": {
+      "commit": "620bd9c5c0efd8babcc8107cfa488e4f8728091e",
+      "build": "Windows v172 x64",
+      "exe_sha256": "48bcea689b2391e909fae35c67defaa1bafdac225aa5f6d7c3928a5cdecda352",
+      "zip_sha256": "b881d254bfe3314d5ff434206da1787c6041863356067587b9ecb8f832bf0a76",
+      "language": "en",
+      "process_qt_scale": 1.0,
+      "window_pixels": [
+        790,
+        520
+      ],
+      "scrollbar_visible": {
+        "Left": 27.0,
+        "Top": 148.0,
+        "Width": 736.0,
+        "Height": 12.0
+      },
+      "first": {
+        "name": "toolbar-start.png",
+        "sha256": "03678d1d8fdf26d7032b9c336e41c482476af476183c07e14ea224c774f0d945",
+        "width": 790,
+        "height": 520,
+        "repository_local_path": "build/qa-v172-toolbar-resize-focus/toolbar-focus/ba988d17af/toolbar-start.png"
+      },
+      "focus_order": [
+        "Search",
+        "Tools",
+        "Hidden files"
+      ],
+      "action_reached_by_tab": {
+        "Name": "Hidden files",
+        "Type": "ControlType.CheckBox",
+        "Value": "",
+        "Enabled": true,
+        "Left": 668.0,
+        "Top": 114.0,
+        "Width": 95.0,
+        "Height": 33.0,
+        "Text": null,
+        "Selected": null,
+        "Focused": true
+      },
+      "scrolled": {
+        "name": "toolbar-keyboard-focus.png",
+        "sha256": "6cb5887cee2588b18988345615fab6344ee1aac21940cb766ec03b286fb636c1",
+        "width": 790,
+        "height": 520,
+        "repository_local_path": "build/qa-v172-toolbar-resize-focus/toolbar-focus/ba988d17af/toolbar-keyboard-focus.png"
+      },
+      "wide_focused_action": {
+        "Name": "Hidden files",
+        "Type": "ControlType.CheckBox",
+        "Value": "",
+        "Enabled": true,
+        "Left": 716.0,
+        "Top": 80.0,
+        "Width": 95.0,
+        "Height": 33.0,
+        "Text": null,
+        "Selected": null,
+        "Focused": true
+      },
+      "expanded": {
+        "name": "toolbar-focused-expanded.png",
+        "sha256": "d05ac48ee4b0b1d9f8f218da70bd3b5f57afc2690d2a2cf328ac1a7e912c96fa",
+        "width": 1420,
+        "height": 720,
+        "repository_local_path": "build/qa-v172-toolbar-resize-focus/toolbar-focus/ba988d17af/toolbar-focused-expanded.png"
+      },
+      "compact_action_after_shrink": {
+        "Name": "Hidden files",
+        "Type": "ControlType.CheckBox",
+        "Value": "",
+        "Enabled": true,
+        "Left": 668.0,
+        "Top": 114.0,
+        "Width": 95.0,
+        "Height": 33.0,
+        "Text": null,
+        "Selected": null,
+        "Focused": true
+      },
+      "shrunk": {
+        "name": "toolbar-focused-shrunk.png",
+        "sha256": "47a16d967d827160568dbc8250ea3598bbfcc00a90006dbdf29af71d20302a82",
+        "width": 790,
+        "height": 520,
+        "repository_local_path": "build/qa-v172-toolbar-resize-focus/toolbar-focus/ba988d17af/toolbar-focused-shrunk.png"
+      },
+      "hidden_file_visible_after_space": true,
+      "native_action_applied_and_persisted": true,
+      "hidden_file_visible_after_reopen": true,
+      "hidden_file_sha256": "9ffd333fb3bae2bce40c965157e7f90a37303b63e12e4b04ee79f8c1798cae92",
+      "result": "passed",
+      "owned_window_closed": true
+    }
+  },
+  "package": {
+    "product_commit": "620bd9c5c0efd8babcc8107cfa488e4f8728091e",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "b881d254bfe3314d5ff434206da1787c6041863356067587b9ecb8f832bf0a76",
+    "zip_bytes": 127189900,
+    "bundle_exe_sha256": "48bcea689b2391e909fae35c67defaa1bafdac225aa5f6d7c3928a5cdecda352",
+    "manifest_sha256": "a24a701a6d75d9d328c0230eaf1e0e1fa60c4fec5326816de614b3f33c3cec87",
+    "checked_publisher_google": true
+  },
+  "native_packaged_module_tests": {
+    "passed": 14,
+    "skipped": 0,
+    "junit_sha256": "5a5d72c5c3603db1fc7e2588ddde59145ea7da634c67e37b29e9567f5142db33",
+    "repository_local_path": "build/qa-v172-toolbar-resize-focus/full-native-regression.xml"
+  },
+  "source_tests": {
+    "passed": 8,
+    "skipped": 16,
+    "junit_sha256": "7fff7982a3116ad792e3c255c2c47a62fc04a3035e216884f53a37c36d559562",
+    "repository_local_path": "build/qa-v172-toolbar-resize-focus/targeted.xml"
+  },
+  "practical_status": {
+    "PROP-06": "Bestanden",
+    "PROP-07": "Bestanden"
+  }
+}
