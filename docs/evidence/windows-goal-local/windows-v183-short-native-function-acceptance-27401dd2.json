@@ -1,0 +1,265 @@
+{
+  "scope": "Short functional acceptance on native Windows. VM-only and two-hour endurance variants were removed from the current acceptance at the user's request. Original requirements and evidence remain in Git history. Fresh package proofs and accepted earlier Windows proofs are identified separately.",
+  "package": {
+    "product_commit": "27401dd28625eae1d8919466e2a7a69a52d4bd8b",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "aeca04c36002f08aa408f20d6b640f5d8c52819ad8ec262112437b3ba65e620c",
+    "zip_bytes": 127207461,
+    "bundle_exe_sha256": "db7cd499e1c18e4c602b2c90c94d36be07ad2d46cea707110f0a05e808a54430",
+    "manifest_sha256": "59beaf47cf3525c1067ff6969ca02010cde24ed502ad63c55f51f96677bb54d7",
+    "checked_publisher_google": true
+  },
+  "new_tests": {
+    "REC-03": {
+      "case": "REC-03",
+      "variant": "Unexpected exit of the isolated app during a native mapped WebDAV copy",
+      "build": "Windows v183 x64",
+      "product_commit": "27401dd28625eae1d8919466e2a7a69a52d4bd8b",
+      "app_sha256": "db7cd499e1c18e4c602b2c90c94d36be07ad2d46cea707110f0a05e808a54430",
+      "expected_sha256": {
+        "QA WebDAV Gruesse.txt": "0f7a90f002f2c662067b454313f2f2b3da181a6c38089e1ee98dda390bcb00b5",
+        "QA upload control.txt": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+        "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+        "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+      },
+      "private_loopback_server": true,
+      "service_before": "4  RUNNING",
+      "zip_sha256": "aeca04c36002f08aa408f20d6b640f5d8c52819ad8ec262112437b3ba65e620c",
+      "mapping": "U:",
+      "job_id": "91ae83dcd3234dacafb4b8f76ed27965",
+      "partial_bytes_before_exit": 1044480,
+      "no_target_before_restart": true,
+      "private_test_process_only": true,
+      "phases": [
+        "private_app_exited_during_active_copy",
+        "undo_removed_only_the_verified_copy",
+        "cleanup"
+      ],
+      "resume_after_exit_labels": [
+        "Copy · QA upload control.txt · Stopped – error · open details · Server progress unknown",
+        "Copy · QA upload control.txt · Stopped – error · open details · Server progress unknown"
+      ],
+      "restart_screenshot": {
+        "name": "rec-03-after-abrupt-exit.png",
+        "sha256": "636119c57bd151b67e67b8f6c5ca8b45c18fdc46e7524c0bbe9877eaf0cc4761",
+        "width": 1400,
+        "height": 960
+      },
+      "confirmed_target_sha256": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+      "source_sha256_after_resume": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+      "original_id_completed": true,
+      "successful_copy_history_id": "9b77899a852245e38e50f3e999db2dec",
+      "undo_witness_sha256": {
+        "QA WebDAV Gruesse.txt": "0f7a90f002f2c662067b454313f2f2b3da181a6c38089e1ee98dda390bcb00b5",
+        "QA upload control.txt": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+        "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+        "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+      },
+      "verified_undo": true,
+      "outcome": "passed",
+      "test_app_closed": true,
+      "temporary_mapping_removed": true,
+      "origins_closed": true,
+      "service_after": "4  RUNNING"
+    },
+    "REC-06": {
+      "case": "REC-06",
+      "job_id": "ba40430d61394cea9a6b7ec3681a4f4b",
+      "checkpoint_bytes": 1048576,
+      "original_sha256": "7f739365105c4f73f48136a3226cf0a9f799828e334df32fb0d51195cc337413",
+      "changed_file_sha256": "61ad8009495a1484e44449d277c676fb581747c378c91cdac96d5736e1c16cd6",
+      "unrelated_target_sha256": "4906ecf7a1eb2537c0c68249cc63fff04f1a26fd7f64cc98a296ff75538b8535",
+      "blocked": true,
+      "error": "Unvollständige Datei stimmt nicht überein / Partial data mismatch: \\\\?\\<QA case>\\QA target\\.OpenCommanderTransfer-4b8e0a4fc5984ccfa81914974144d8e2\\payload",
+      "labels": [
+        "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · open details · 0% · 0 B / 6.0 MiB",
+        "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · open details · 0% · 0 B / 6.0 MiB",
+        "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · open details · 0% · 0 B / 6.0 MiB"
+      ],
+      "final_absent_after_block": true,
+      "no_completed_history_after_block": true,
+      "blocked_screenshot": {
+        "name": "REC-06-blocked.png",
+        "sha256": "5dec9fd7cdcdfa69b67ee8e6aa9df2b05404c9a8120f7801aa79ddde344f36f7",
+        "width": 1400,
+        "height": 960
+      },
+      "same_id_completed_sha256": "7f739365105c4f73f48136a3226cf0a9f799828e334df32fb0d51195cc337413",
+      "undo_verified": true,
+      "outcome": "passed",
+      "test_window_closed": true
+    },
+    "REC-07": {
+      "case": "REC-07",
+      "job_id": "d0970b16851b49829427908953dc00e5",
+      "checkpoint_bytes": 1048576,
+      "original_sha256": "365a144b5c9bcf54ff4539b961d3618ffdb48571c122ce5d15d516ed5fbe6ec0",
+      "changed_file_sha256": "2f14f60e60f736a05ddf63a623988d25e803ee5350b8d61f2b6e87c676bfa7b6",
+      "unrelated_target_sha256": "4906ecf7a1eb2537c0c68249cc63fff04f1a26fd7f64cc98a296ff75538b8535",
+      "blocked": true,
+      "error": "Quelle seit Pause geändert / Source changed since pause: \\\\?\\<QA case>\\QA source\\QA short UTF-8 Grüsse.bin",
+      "labels": [
+        "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · open details · 16% · 1.0 MiB / 6.0 MiB",
+        "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · open details · 16% · 1.0 MiB / 6.0 MiB",
+        "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · open details · 16% · 1.0 MiB / 6.0 MiB"
+      ],
+      "final_absent_after_block": true,
+      "no_completed_history_after_block": true,
+      "blocked_screenshot": {
+        "name": "REC-07-blocked.png",
+        "sha256": "554573dd90d5c48ee0dc46ef9b7658cde215771a8e0ee039709ed37bea522e4d",
+        "width": 1400,
+        "height": 960
+      },
+      "outcome": "passed",
+      "test_window_closed": true
+    },
+    "REC-10": {
+      "case": "REC-10",
+      "variant": "Source cleanup interrupted after verified publication from native Windows WebDAV to NTFS",
+      "build": "Windows v183 x64",
+      "product_commit": "27401dd28625eae1d8919466e2a7a69a52d4bd8b",
+      "app_sha256": "db7cd499e1c18e4c602b2c90c94d36be07ad2d46cea707110f0a05e808a54430",
+      "expected_sha256": {
+        "QA move original.bin": "1562fbf746f639408b559535bc8e163afb0023dc191941315ffa3fc3781784b0",
+        "QA upload control.txt": "b4bf39b7cbd9c8647ffba14e1c91f7201a8ea7ff8d97e3ed3d4c3b03be1fde0a",
+        "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+        "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+      },
+      "private_loopback_server": true,
+      "service_before": "4  RUNNING",
+      "zip_sha256": "aeca04c36002f08aa408f20d6b640f5d8c52819ad8ec262112437b3ba65e620c",
+      "used_test_vm": false,
+      "app_process_forced_to_stop": false,
+      "job_id": "1e41eefd15b24a8babb706fbb614405a",
+      "verified_destination_sha256": "1562fbf746f639408b559535bc8e163afb0023dc191941315ffa3fc3781784b0",
+      "backup_sha256_before_resume": "1562fbf746f639408b559535bc8e163afb0023dc191941315ffa3fc3781784b0",
+      "interrupted_status": "blocked",
+      "interrupted_root_status": "cleanup",
+      "paused_history": [
+        false
+      ],
+      "blocked_snapshot": {
+        "name": "move-cleanup-interrupted.png",
+        "sha256": "58920af40fb2486b3dc1112361e3113617cd6a9d84d6f3a6f24f2ded4c35b415",
+        "width": 1400,
+        "height": 960
+      },
+      "phases": [
+        "verified_destination_and_original_backup_survived_cleanup_error",
+        "same_pending_move_and_identical_target_after_app_restart",
+        "resume_invoked_after_native_path_reconnected",
+        "cleanup_finished_without_duplicate_or_loss",
+        "cleanup"
+      ],
+      "resume_action": {
+        "Name": "Resume",
+        "Action": "invoke"
+      },
+      "seconds_from_first_resume_to_cleanup": 34.69,
+      "outcome": "passed",
+      "source_backup_removed": true,
+      "finished_move_receipt": "d1c994db36744d0cabf9550bb1ac7be7",
+      "final_sha256": {
+        "QA move original.bin": "1562fbf746f639408b559535bc8e163afb0023dc191941315ffa3fc3781784b0",
+        "QA upload control.txt": "b4bf39b7cbd9c8647ffba14e1c91f7201a8ea7ff8d97e3ed3d4c3b03be1fde0a",
+        "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+        "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+      },
+      "test_app_closed": true,
+      "private_mapping_released": true,
+      "servers_closed": true,
+      "service_after": "4  RUNNING",
+      "source_wire_actions": [
+        {
+          "method": "MOVE",
+          "relative_path": "/QA move original.bin",
+          "status": 201
+        },
+        {
+          "method": "DELETE",
+          "relative_path": "/.OpenCommanderMove-5e374358c606499eb813b57a65d28087/QA move original.bin",
+          "status": 503
+        },
+        {
+          "method": "DELETE",
+          "relative_path": "/.OpenCommanderMove-5e374358c606499eb813b57a65d28087/QA move original.bin",
+          "status": 204
+        },
+        {
+          "method": "DELETE",
+          "relative_path": "/.OpenCommanderMove-5e374358c606499eb813b57a65d28087",
+          "status": 204
+        }
+      ]
+    }
+  },
+  "raw_proofs": [
+    {
+      "repository_local_path": "build/qa-v183-folder-tree-layout/b88d9a04e9/proof.json",
+      "sha256": "e4e76d9b5f48abcaaca1e453b363ede62226743f185d54a56275646d4f9aa2dd"
+    },
+    {
+      "repository_local_path": "build/qa-v183-folder-tree-layout/3a3fe2a8e1/proof.json",
+      "sha256": "fed40ca9d7f55ca4430edf1ebdd0588a45836790e68471596012ab54ea04c7c6"
+    },
+    {
+      "repository_local_path": "build/qa-v183-folder-tree-layout/4fc7e48a20/proof.json",
+      "sha256": "cf2a4ee38d147d9ac9f101eb30b538346cc80c58ad40a32cf2e57ebcd437c8bb"
+    }
+  ],
+  "screenshots": [
+    {
+      "repository_local_path": "build/qa-v183-folder-tree-layout/b88d9a04e9/REC-06-blocked.png",
+      "sha256": "5dec9fd7cdcdfa69b67ee8e6aa9df2b05404c9a8120f7801aa79ddde344f36f7"
+    },
+    {
+      "repository_local_path": "build/qa-v183-folder-tree-layout/b88d9a04e9/REC-07-blocked.png",
+      "sha256": "554573dd90d5c48ee0dc46ef9b7658cde215771a8e0ee039709ed37bea522e4d"
+    },
+    {
+      "repository_local_path": "build/qa-v183-folder-tree-layout/3a3fe2a8e1/move-cleanup-interrupted.png",
+      "sha256": "58920af40fb2486b3dc1112361e3113617cd6a9d84d6f3a6f24f2ded4c35b415"
+    },
+    {
+      "repository_local_path": "build/qa-v183-folder-tree-layout/4fc7e48a20/rec-03-after-abrupt-exit.png",
+      "sha256": "636119c57bd151b67e67b8f6c5ca8b45c18fdc46e7524c0bbe9877eaf0cc4761"
+    }
+  ],
+  "existing_package_proofs": {
+    "REC-08": {
+      "repository_local_path": "docs/evidence/windows-goal-local/rec-08-11-v183-native-webdav-interrupt-restart-27401dd2.json",
+      "sha256": "4dc620ca5066d6d3b8a9f9ed66bce7be52395c34cd7d5d8d41055a879874960a"
+    },
+    "REC-11": {
+      "repository_local_path": "docs/evidence/windows-goal-local/rec-08-11-v183-native-webdav-interrupt-restart-27401dd2.json",
+      "sha256": "4dc620ca5066d6d3b8a9f9ed66bce7be52395c34cd7d5d8d41055a879874960a"
+    },
+    "SAFE-06": {
+      "repository_local_path": "docs/evidence/windows-goal-local/safe-06-packaged-windows-four-transfers-45740f0.json",
+      "sha256": "96d7827fd99cff1490511b3f278c44682f860ef5e9a10f38900b3e32901c5240"
+    },
+    "DEVICE-05": {
+      "repository_local_path": "docs/evidence/windows-goal-local/device-05-windows-drive-read-failure-7102454.json",
+      "sha256": "abd400f9bee70db9203e90a06f20859bc51a1cb97da02fa57aefaba8d9170096"
+    },
+    "START-09": [
+      {
+        "repository_local_path": "docs/evidence/windows-goal-local/start-09-optional-ffmpeg-packaged-b7be091.json",
+        "sha256": "bad1ba42da096e3660a13e72ca6ca1db49ec60669ad0703da9ee24beb3ec3d94"
+      },
+      {
+        "repository_local_path": "docs/evidence/windows-goal-local/start-09-winfsp-preflight-and-mount-retry-v43-5b70c93.json",
+        "sha256": "90b397023631a41c4a9cdca8e1ab7f3bb09a477496f041bd4be27ff78f2eea38"
+      }
+    ]
+  },
+  "SAFE-06_short_run_seconds": 67.29,
+  "SAFE-06_target_hashes": {
+    "QA-Lane-0.bin": "a07d9275bd72decaebe93f0645ec636f5b24638534b05360f46dfe14b026f053",
+    "QA-Lane-1.bin": "23a99fb6f96145f4f9264b9ca0d93b5d6d2a8d9773a77d41042b4167ffa4f03f",
+    "QA-Lane-2.bin": "087e5f07dc18ff646b34e432f166f6df1e25dcdd0ef5c2a1f890354a3b62aed6",
+    "QA-Lane-3.bin": "e2dc340766334966c9aea8416aae1f9151bfc2b62d7ef3efa43779acc8ac0442"
+  }
+}
