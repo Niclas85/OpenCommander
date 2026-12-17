@@ -1,0 +1,144 @@
+{
+  "build": "Windows v160",
+  "product_commit": "8dadbba54ac2ea036fb98bb2ae1aa3b2754db1c7",
+  "exe_sha256": "2f8861db04c713ce14afbea818efdccc9aa6b61f724d317a4d9e70fd0f8601ec",
+  "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+  "counts": [
+    {
+      "phase": "baseline",
+      "action": "/2/files/get_metadata",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "phase": "baseline",
+      "action": "/2/files/list_folder",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "phase": "transient",
+      "action": "/2/files/get_metadata",
+      "status": 401,
+      "count": 1
+    },
+    {
+      "phase": "transient",
+      "action": "/2/files/list_folder",
+      "status": 401,
+      "count": 1
+    },
+    {
+      "phase": "transient",
+      "action": "refresh",
+      "status": 503,
+      "count": 20
+    },
+    {
+      "phase": "recover",
+      "action": "/2/files/get_metadata",
+      "status": 401,
+      "count": 1
+    },
+    {
+      "phase": "recover",
+      "action": "/2/files/list_folder",
+      "status": 401,
+      "count": 1
+    },
+    {
+      "phase": "recover",
+      "action": "refresh",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "phase": "recover",
+      "action": "/2/files/get_metadata",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "phase": "recover",
+      "action": "/2/files/list_folder",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "phase": "reopen",
+      "action": "/2/files/get_metadata",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "phase": "reopen",
+      "action": "/2/files/list_folder",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "phase": "revoked",
+      "action": "/2/files/get_metadata",
+      "status": 401,
+      "count": 1
+    },
+    {
+      "phase": "revoked",
+      "action": "/2/files/list_folder",
+      "status": 401,
+      "count": 1
+    },
+    {
+      "phase": "revoked",
+      "action": "refresh",
+      "status": 400,
+      "count": 4
+    }
+  ],
+  "backend": "Unmodified packaged EXE and rclone; synthetic OAuth and Dropbox HTTPS on loopback",
+  "renewable_credential_preserved": true,
+  "account_binding_preserved": true,
+  "fresh_process_listed_without_renewal": true,
+  "rejected_grant_configuration_preserved": true,
+  "local_control_sha256": "aa426ab97d1d8b569aa837f37cef5f3071bde704b0a4c87c65696182d3153e87",
+  "all_test_processes_closed": true,
+  "recovery": "Retry button in the same process",
+  "transient_notice": [
+    "Gespeicherte Dateiliste / Cached listing · 2026-12-17 08:36:56+01:00 · 20 s alt · Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+    "Erneut laden / Retry"
+  ],
+  "revoked_control": [
+    "Repair connection …"
+  ],
+  "temporary_503_preserved_credentials": true,
+  "seconds_until_retry_visible": 16.64,
+  "zip_sha256": "6b121f8c99082d388a89e50faade9d046f337cd03b9d526a079e967410cfe487",
+  "baseline_v159": {
+    "oauth_fixture_http_status": 503,
+    "visible_message": "Cloud folder unavailable",
+    "rclone_quoted_error": "temporarily_unavailable",
+    "actual_unquoted_revocation_code_from_rclone": "invalid_grant",
+    "baseline_revoked_control": "Repair connection …"
+  },
+  "date_local": "2026-12-17",
+  "case": "CLOUD-05",
+  "archive_members_verified": 781,
+  "checksum_manifest_sha256": "e17b716e92b6e1b398a93b8f3fae55d352ee55791e574bf0610843b78e66a443",
+  "provider_test_scope": "Synthetic Dropbox HTTPS, no original accounts.",
+  "remaining": "A dedicated provider test account is still necessary for live authorization revocation, including the Microsoft variant.",
+  "focused_listing_tests": 94,
+  "focused_windows_binding_tests": 50,
+  "broader_oauth_suite": {
+    "passed": 55,
+    "timed_out": 1,
+    "not_run_after_fail_fast": 1,
+    "timed_out_test_passed_in_isolation_on_v159": true,
+    "timed_out_test_passed_in_isolation_on_v160": true,
+    "final_fail_fast_deselection_passed_in_isolation": true,
+    "unique_cases_passing_across_runs": 57
+  },
+  "cold_start_during_sustained_outage": {
+    "status": "not verified",
+    "observation": "No retry button appeared within 46 seconds when the app started during the outage without a cached listing."
+  }
+}
