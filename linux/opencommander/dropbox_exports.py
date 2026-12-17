@@ -115,15 +115,23 @@ def request(session, item, export_format, target, limit, check, report, verify_m
         connection.close()
 
 
-def content_digest(session, item, export_format, *, on_chunk=None):
+def content_digest(session, item, export_format, *, on_chunk=None, transition_names=()):
     from .cloud_read import PREVIEW_LIMIT
 
-    def verify(row):
-        if export_item(session, row, export_format) != item:
+    def verify(row, *, from_export=False):
+        observed = export_item(session, row, export_format)
+        expected = item
+        if transition_names:
+            # The export endpoint can report a previous step of the same
+            # rename. The metadata endpoint must still confirm the current name.
+            expected = dict(item, modified=observed['modified'], rev=observed['rev'])
+            if from_export and observed['name'] in transition_names:
+                expected.update(name=observed['name'], path=observed['path'])
+        if observed != expected:
             raise SafetyError(cloud_trash.CHANGED)
 
-    digest = request(session, item, export_format, None, PREVIEW_LIMIT, session.check, lambda *_: None, verify,
-                     on_chunk=on_chunk)
+    digest = request(session, item, export_format, None, PREVIEW_LIMIT, session.check, lambda *_: None,
+                     lambda row: verify(row, from_export=True), on_chunk=on_chunk)
     verify(session.fetch('files/get_metadata', {'path': item['id']}))
     return digest
 
@@ -187,10 +195,11 @@ def rename_proof(session, item, export_format, name):
     return proof
 
 
-def verify_rename_export(session, item, tree, names):
+def verify_rename_export(session, item, tree, names, *, in_transition):
     export_format = tree['format']
     heading = PaperTitleDigest(export_format, [name.removesuffix('.paper') for name in names], '')
-    digest = content_digest(session, item, export_format, on_chunk=heading.update)
+    digest = content_digest(session, item, export_format, on_chunk=heading.update,
+                            transition_names=names if in_transition else ())
     if heading.digest is None or heading.digest.hexdigest() != tree['normalized_heading_digest']:
         raise SafetyError(cloud_trash.CHANGED)
     return digest

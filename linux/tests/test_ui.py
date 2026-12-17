@@ -7758,6 +7758,9 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
                 step = len(native_moves)
                 stage_exports[step] = stage_exports.get(step, 0) + 1
             file = {key: value for key, value in metadata.items() if key != '.tag'}
+            if delayed_stage and len(native_moves) in (2, 4) and paper_heading != display_name().removesuffix(suffix):
+                previous_name = native_moves[-2]
+                file.update(name=previous_name, path_lower='/' + previous_name.lower(), rev='export-from-stage')
             exported = rendered_export()
             size = 2 * 1024 ** 3 + 1 if scenario == 'size_limit' else len(exported)
             checksum = cloud_checksums.new_digest('dropbox')
