@@ -36,7 +36,7 @@ def provider_error(stderr):
                                       'quota exceeded', '429', 'too many requests')):
         return CloudError('Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden. / Provider rate limit; retry shortly', True)
     if any(term in value for term in ('timeout', 'timed out', 'temporary failure', 'connection reset',
-                                      'connection refused', 'network is unreachable', 'no such host',
+            'connection refused', 'network is unreachable', 'no such host', '": service unavailable',
                                       'server error', '503 service', '502 bad gateway', '504 gateway', '500 internal')):
         return CloudError('Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error', True)
     if any(term in value for term in ('invalid_grant', 'invalid refresh token', 'refresh token expired',

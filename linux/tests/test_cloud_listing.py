@@ -216,6 +216,7 @@ def test_cancel_during_retry_wait_does_not_restart_query(monkeypatch):
 
 @pytest.mark.parametrize('message,retryable,authentication', [('429 Too Many Requests', True, False),
     ('403 rateLimitExceeded', True, False), ('503 Service Unavailable', True, False),
+    ('Post "https://api.example.invalid/list": Service Unavailable', True, False),
     ('403 permission denied', False, False), ('401 Unauthorized', True, False),
     ('401 Unauthorized: invalid_grant', False, True), ('refresh token expired', False, True)])
 def test_provider_errors_distinguish_throttling_from_permissions_and_login(message, retryable, authentication):
