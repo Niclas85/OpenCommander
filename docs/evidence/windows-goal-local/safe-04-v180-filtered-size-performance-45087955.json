@@ -1,0 +1,755 @@
+{
+  "package": {
+    "product_commit": "4508795539491f2d6d9bd9436ba736ed8e263e1d",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "76064bac109e21d4af2fe349a8b7b1e6fd69a5ea8911403f2631f1fc7751cf3d",
+    "zip_bytes": 127203893,
+    "bundle_exe_sha256": "db7f4050aa4f0fb194bb6444ff357c89eb50d9960fa4c71f934b9646f1d84499",
+    "manifest_sha256": "9717ee6bed6fb52f3852641fd45973abcd1b68b2db0ecf197185199a43f413a1",
+    "checked_publisher_google": true
+  },
+  "targeted_tests": {
+    "passed": 13,
+    "junit_sha256": "0960ccfad98ad2bda1085c44e57550fa9042a9f4e8392155e182c23f3330aa35"
+  },
+  "comparison": {
+    "v179": {
+      "package": {
+        "product_commit": "afb065ff7112316b37ed41daa67403565059e8f4",
+        "entries": 781,
+        "zip_members_verified": 781,
+        "zip_sha256": "46722f0598f3173cdf18710ff9329411a2f77599540fb9608f8798d91bd2fda1",
+        "zip_bytes": 127203353,
+        "bundle_exe_sha256": "de7aafb873a5549d202ea930b21ef0412d0a6f0d9dbc22035e4e0c7fff0457c3",
+        "manifest_sha256": "494d51ef7df0e0361046e9b1343806805ed2e064318c5f547ff2bc9885c0c5e3",
+        "checked_publisher_google": true
+      },
+      "scope": "Frozen main window module and native Qt, controlled in-memory file list",
+      "rows": 20001,
+      "passes": 8,
+      "median_ms": {
+        "qa": 169.618,
+        "1": 160.844,
+        "19999": 124.576,
+        "missing": 119.614,
+        "": 14.456
+      },
+      "maximum_ms": {
+        "qa": 254.239,
+        "1": 190.881,
+        "19999": 260.479,
+        "missing": 153.223,
+        "": 20.981
+      },
+      "samples": {
+        "qa": [
+          154.992,
+          167.576,
+          171.659,
+          166.711,
+          244.376,
+          254.239,
+          209.155,
+          158.635
+        ],
+        "1": [
+          143.705,
+          146.515,
+          148.968,
+          154.378,
+          190.881,
+          167.309,
+          186.587,
+          175.015
+        ],
+        "19999": [
+          101.35,
+          92.253,
+          260.479,
+          110.508,
+          213.833,
+          153.342,
+          132.732,
+          116.419
+        ],
+        "missing": [
+          114.814,
+          102.615,
+          109.242,
+          128.752,
+          146.817,
+          153.223,
+          124.414,
+          103.67
+        ],
+        "": [
+          19.76,
+          12.375,
+          11.841,
+          17.014,
+          20.981,
+          16.536,
+          11.247,
+          12.123
+        ]
+      },
+      "closed": true,
+      "report_sha256": "64d9e64db4134987c1b1c9ef70a648630c8bceaeb628284a3bf8088edbb275a9",
+      "repository_local_path": "build/qa-v179-pane-file-size/safe04-native/model-v179-3c444867ca/filter-model-benchmark.json"
+    },
+    "v180": {
+      "package": {
+        "product_commit": "4508795539491f2d6d9bd9436ba736ed8e263e1d",
+        "entries": 781,
+        "zip_members_verified": 781,
+        "zip_sha256": "76064bac109e21d4af2fe349a8b7b1e6fd69a5ea8911403f2631f1fc7751cf3d",
+        "zip_bytes": 127203893,
+        "bundle_exe_sha256": "db7f4050aa4f0fb194bb6444ff357c89eb50d9960fa4c71f934b9646f1d84499",
+        "manifest_sha256": "9717ee6bed6fb52f3852641fd45973abcd1b68b2db0ecf197185199a43f413a1",
+        "checked_publisher_google": true
+      },
+      "scope": "Frozen main window module and native Qt, controlled in-memory file list",
+      "rows": 20001,
+      "passes": 8,
+      "median_ms": {
+        "qa": 162.872,
+        "1": 158.684,
+        "19999": 122.019,
+        "missing": 130.963,
+        "": 16.36
+      },
+      "maximum_ms": {
+        "qa": 173.867,
+        "1": 281.653,
+        "19999": 159.715,
+        "missing": 160.812,
+        "": 21.192
+      },
+      "samples": {
+        "qa": [
+          167.439,
+          113.029,
+          158.305,
+          172.645,
+          173.867,
+          108.549,
+          121.943,
+          171.844
+        ],
+        "1": [
+          202.913,
+          156.71,
+          160.658,
+          210.24,
+          281.653,
+          150.592,
+          147.462,
+          156.189
+        ],
+        "19999": [
+          105.206,
+          118.02,
+          158.703,
+          155.604,
+          159.715,
+          104.616,
+          107.565,
+          126.019
+        ],
+        "missing": [
+          108.163,
+          137.952,
+          160.812,
+          152.846,
+          142.446,
+          116.703,
+          117.681,
+          123.973
+        ],
+        "": [
+          10.995,
+          15.584,
+          21.192,
+          14.615,
+          11.617,
+          20.473,
+          17.136,
+          20.444
+        ]
+      },
+      "closed": true,
+      "report_sha256": "7917e69bd8b61e7e5a584115b5df5cc712d00a474a0b4c77ee8604dfe5e31c1e",
+      "repository_local_path": "build/qa-v179-pane-file-size/safe04-native/model-v180-d3293a720d/filter-model-benchmark.json"
+    }
+  },
+  "native_runs": [
+    {
+      "case": "SAFE-04",
+      "package": "v179",
+      "commit": "afb065ff7112316b37ed41daa67403565059e8f4",
+      "exe_sha256": "de7aafb873a5549d202ea930b21ef0412d0a6f0d9dbc22035e4e0c7fff0457c3",
+      "zip_sha256": "46722f0598f3173cdf18710ff9329411a2f77599540fb9608f8798d91bd2fda1",
+      "dataset_rows": 20001,
+      "data_bytes": 0,
+      "fixture_volume": "NTFS",
+      "scope": "Unmodified native package with its own unswitched Windows desktop, no changes to launch profile or OS configuration. Only owned empty fixture filenames, and WM_NULL from a separate sampling thread.",
+      "free_bytes_before": 11910668288,
+      "measurements": [],
+      "process_to_window_ms": 1510.935,
+      "failure": "Traceback (most recent call last):\n  File \"C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v179-pane-file-size\\safe04-native\\native-safe04.py\", line 263, in <module>\n    initial=wait_count(len(fixtures))[0]\n            ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v179-pane-file-size\\safe04-native\\native-safe04.py\", line 235, in wait_count\n    return wait(lambda:[row for row in run.call(pattern) if row[\"Left\"]<window_width/2], f\"left file count {width}\",18)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v179-pane-file-size\\safe04-native\\native-safe04.py\", line 52, in wait\n    raise TimeoutError(message)\nTimeoutError: left file count 20001\n",
+      "window_closed": true,
+      "probe_replies": 168,
+      "probe_timeouts": 0,
+      "maximum_reply_ms": 890.748,
+      "maximum_successful_reply_gap_ms": 938.047,
+      "owned_empty_fixtures_removed": true,
+      "repository_local_path": "build/qa-v179-pane-file-size/safe04-native/a7fd90974f/timings.json",
+      "sha256": "8d4cd89ea17c5fd5d788a9b9c42eefdafeb9ee352c382bd309aaea73741bf50b"
+    },
+    {
+      "case": "SAFE-04",
+      "package": "v179",
+      "commit": "afb065ff7112316b37ed41daa67403565059e8f4",
+      "exe_sha256": "de7aafb873a5549d202ea930b21ef0412d0a6f0d9dbc22035e4e0c7fff0457c3",
+      "zip_sha256": "46722f0598f3173cdf18710ff9329411a2f77599540fb9608f8798d91bd2fda1",
+      "dataset_rows": 20001,
+      "data_bytes": 0,
+      "fixture_volume": "NTFS",
+      "scope": "Unmodified native package with its own unswitched Windows desktop, no changes to launch profile or OS configuration. Only owned empty fixture filenames, and WM_NULL from a separate sampling thread.",
+      "free_bytes_before": 11872813056,
+      "measurements": [],
+      "process_to_window_ms": 1448.586,
+      "initial_capture": {
+        "name": "initial-d2.png",
+        "sha256": "a2421b7c308d4c66894d1f0c6a026e03d6b641fe7574abdb07061fbe0a5f3217",
+        "width": 1400,
+        "height": 900
+      },
+      "cold_rows": "0/20001  ·  0 B",
+      "initial_observed_elapsed_ms": 2205.351,
+      "descending_first": "qa-20000.txt",
+      "failure": "Traceback (most recent call last):\n  File \"C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v179-pane-file-size\\safe04-native\\native-safe04.py\", line 297, in <module>\n    wait(lambda:[row for row in run.call(\"qa-00000.txt\") if 0<row[\"Left\"]<window_width/2 and abs(row[\"Top\"]-first[\"Top\"])<8],\n  File \"C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v179-pane-file-size\\safe04-native\\native-safe04.py\", line 52, in wait\n    raise TimeoutError(message)\nTimeoutError: ascending list shows qa-00000.txt first\n",
+      "window_closed": true,
+      "peak_working_set_bytes": 198688768,
+      "process_cpu_seconds_during_sampling": 20.96875,
+      "host": {
+        "processor": "AMD64 Family 26 Model 112 Stepping 0, AuthenticAMD",
+        "logical_processors": 32,
+        "memory_bytes": 33981009920
+      },
+      "probe_replies": 326,
+      "probe_timeouts": 0,
+      "maximum_reply_ms": 1101.474,
+      "maximum_successful_reply_gap_ms": 1148.427,
+      "owned_empty_fixtures_removed": true,
+      "repository_local_path": "build/qa-v179-pane-file-size/safe04-native/17a3e479b9/timings.json",
+      "sha256": "dbb27d162b73e271e05419a0d71fb8c8a5bb9c26248b1a142e47452c6b451807"
+    },
+    {
+      "case": "SAFE-04",
+      "package": "v179",
+      "commit": "afb065ff7112316b37ed41daa67403565059e8f4",
+      "exe_sha256": "de7aafb873a5549d202ea930b21ef0412d0a6f0d9dbc22035e4e0c7fff0457c3",
+      "zip_sha256": "46722f0598f3173cdf18710ff9329411a2f77599540fb9608f8798d91bd2fda1",
+      "dataset_rows": 20001,
+      "data_bytes": 0,
+      "fixture_volume": "NTFS",
+      "scope": "Unmodified native package with its own unswitched Windows desktop, no changes to launch profile or OS configuration. Only owned empty fixture filenames, and WM_NULL from a separate sampling thread.",
+      "free_bytes_before": 9976725504,
+      "measurements": [
+        {
+          "step": "broad filter matching the whole list",
+          "result": "0/20001  ·  0 B",
+          "row_visible": null,
+          "combined_input_and_observation_ms": 1125.953
+        },
+        {
+          "step": "broad numeric filter",
+          "result": "0/13439  ·  0 B",
+          "row_visible": null,
+          "combined_input_and_observation_ms": 532.529
+        },
+        {
+          "step": "filter unique suffix",
+          "result": "0/1  ·  0 B",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1295.351
+        },
+        {
+          "step": "filter repeated digits",
+          "result": "0/1  ·  0 B",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1381.336
+        },
+        {
+          "step": "filter no results",
+          "result": "0/0",
+          "row_visible": null,
+          "combined_input_and_observation_ms": 754.626
+        },
+        {
+          "step": "filter another unique suffix",
+          "result": "0/1  ·  0 B",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1216.216
+        }
+      ],
+      "process_to_window_ms": 1657.664,
+      "initial_capture": {
+        "name": "initial-d2.png",
+        "sha256": "d43a3c5a0ce3491df6d3b397283d586726b715db4f87bb0df57337f30c82e3ed",
+        "width": 1400,
+        "height": 900
+      },
+      "cold_rows": "0/20001  ·  0 B",
+      "initial_observed_elapsed_ms": 2492.096,
+      "descending_first": "qa-20000.txt",
+      "ascending_first": "qa-00000.txt",
+      "filtered_capture": {
+        "name": "filtered-d2.png",
+        "sha256": "5c68be3d492b2dcc335e11a889ae294d67ea9199fcce4f889a032e0944ac642b",
+        "width": 1400,
+        "height": 900
+      },
+      "failure": "Traceback (most recent call last):\n  File \"C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v179-pane-file-size\\safe04-native\\native-safe04.py\", line 327, in <module>\n    last=wait(lambda:[row for row in run.call(\"qa-00000.txt\") if row.get(\"Selected\") and\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v179-pane-file-size\\safe04-native\\native-safe04.py\", line 56, in wait\n    raise TimeoutError(message)\nTimeoutError: keyboard scroll to end\n",
+      "window_closed": true,
+      "peak_working_set_bytes": 200110080,
+      "process_cpu_seconds_during_sampling": 19.4375,
+      "host": {
+        "processor": "AMD64 Family 26 Model 112 Stepping 0, AuthenticAMD",
+        "logical_processors": 32,
+        "memory_bytes": 33981009920
+      },
+      "probe_replies": 256,
+      "probe_timeouts": 0,
+      "maximum_reply_ms": 1495.811,
+      "maximum_successful_reply_gap_ms": 1542.578,
+      "owned_empty_fixtures_removed": true,
+      "repository_local_path": "build/qa-v179-pane-file-size/safe04-native/9a04bb28b4/timings.json",
+      "sha256": "c64012eb868530d4f3393e00b6a45eb416a4084a34cc8d055f9c23f5e27e1d85"
+    },
+    {
+      "case": "SAFE-04",
+      "package": "v180",
+      "commit": "4508795539491f2d6d9bd9436ba736ed8e263e1d",
+      "exe_sha256": "db7f4050aa4f0fb194bb6444ff357c89eb50d9960fa4c71f934b9646f1d84499",
+      "zip_sha256": "76064bac109e21d4af2fe349a8b7b1e6fd69a5ea8911403f2631f1fc7751cf3d",
+      "dataset_rows": 20001,
+      "data_bytes": 0,
+      "fixture_volume": "NTFS",
+      "scope": "Unmodified native package with its own unswitched Windows desktop, no changes to launch profile or OS configuration. Only owned empty fixture filenames, and WM_NULL from a separate sampling thread.",
+      "free_bytes_before": 10007003136,
+      "measurements": [
+        {
+          "step": "broad filter matching the whole list",
+          "result": "0/20001  ·  0 B",
+          "row_visible": null,
+          "combined_input_and_observation_ms": 1158.209
+        },
+        {
+          "step": "broad numeric filter",
+          "result": "0/13439  ·  0 B",
+          "row_visible": null,
+          "combined_input_and_observation_ms": 561.754
+        },
+        {
+          "step": "filter unique suffix",
+          "result": "0/1  ·  0 B",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1421.188
+        },
+        {
+          "step": "filter repeated digits",
+          "result": "0/1  ·  0 B",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1523.955
+        },
+        {
+          "step": "filter no results",
+          "result": "0/0",
+          "row_visible": null,
+          "combined_input_and_observation_ms": 774.386
+        },
+        {
+          "step": "filter another unique suffix",
+          "result": "0/1  ·  0 B",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1328.148
+        }
+      ],
+      "process_to_window_ms": 1302.182,
+      "initial_capture": {
+        "name": "initial-d2.png",
+        "sha256": "79b17ef44ce1f0c76c2f1e045b0a08d139f38ebc7f2e1113a65af9a161bd371c",
+        "width": 1400,
+        "height": 900
+      },
+      "cold_rows": "0/20001  ·  0 B",
+      "initial_observed_elapsed_ms": 2989.812,
+      "descending_first": "qa-20000.txt",
+      "ascending_first": "qa-00000.txt",
+      "filtered_capture": {
+        "name": "filtered-d2.png",
+        "sha256": "2577498a6d210e16b586321d4c9bfc3ee6a9127412759a7a429b7cfe54208995",
+        "width": 1400,
+        "height": 900
+      },
+      "failure": "Traceback (most recent call last):\n  File \"C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v179-pane-file-size\\safe04-native\\native-safe04.py\", line 327, in <module>\n    last=wait(lambda:[row for row in run.call(\"qa-00000.txt\") if row.get(\"Selected\") and\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v179-pane-file-size\\safe04-native\\native-safe04.py\", line 56, in wait\n    raise TimeoutError(message)\nTimeoutError: keyboard scroll to end\n",
+      "window_closed": true,
+      "peak_working_set_bytes": 200437760,
+      "process_cpu_seconds_during_sampling": 20.890625,
+      "host": {
+        "processor": "AMD64 Family 26 Model 112 Stepping 0, AuthenticAMD",
+        "logical_processors": 32,
+        "memory_bytes": 33981009920
+      },
+      "probe_replies": 283,
+      "probe_timeouts": 0,
+      "maximum_reply_ms": 1393.47,
+      "maximum_successful_reply_gap_ms": 1440.361,
+      "owned_empty_fixtures_removed": true,
+      "repository_local_path": "build/qa-v179-pane-file-size/safe04-native/e8737705c4/timings.json",
+      "sha256": "cc092e44f1d7a2f6733443f595bacc5a6c4e30b0a198400a57b6e45c54732b3f"
+    },
+    {
+      "case": "SAFE-04",
+      "package": "v180",
+      "commit": "4508795539491f2d6d9bd9436ba736ed8e263e1d",
+      "exe_sha256": "db7f4050aa4f0fb194bb6444ff357c89eb50d9960fa4c71f934b9646f1d84499",
+      "zip_sha256": "76064bac109e21d4af2fe349a8b7b1e6fd69a5ea8911403f2631f1fc7751cf3d",
+      "dataset_rows": 20001,
+      "data_bytes": 0,
+      "fixture_volume": "NTFS",
+      "scope": "Unmodified native package with its own unswitched Windows desktop, no changes to launch profile or OS configuration. Only owned empty fixture filenames, and WM_NULL from a separate sampling thread.",
+      "free_bytes_before": 10008981504,
+      "measurements": [
+        {
+          "step": "broad filter matching the whole list",
+          "result": "0/20001  ·  0 B",
+          "row_visible": null,
+          "combined_input_and_observation_ms": 983.491
+        },
+        {
+          "step": "broad numeric filter",
+          "result": "0/13439  ·  0 B",
+          "row_visible": null,
+          "combined_input_and_observation_ms": 499.42
+        },
+        {
+          "step": "filter unique suffix",
+          "result": "0/1  ·  0 B",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1201.348
+        },
+        {
+          "step": "filter repeated digits",
+          "result": "0/1  ·  0 B",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1167.637
+        },
+        {
+          "step": "filter no results",
+          "result": "0/0",
+          "row_visible": null,
+          "combined_input_and_observation_ms": 747.385
+        },
+        {
+          "step": "filter another unique suffix",
+          "result": "0/1  ·  0 B",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1162.078
+        }
+      ],
+      "process_to_window_ms": 1638.336,
+      "initial_capture": {
+        "name": "initial-d2.png",
+        "sha256": "e9f151469914242aa41dfa7422e6046b9ced5964323570f411b2135564d469e5",
+        "width": 1400,
+        "height": 900
+      },
+      "cold_rows": "0/20001  ·  0 B",
+      "initial_observed_elapsed_ms": 2424.971,
+      "descending_first": "qa-20000.txt",
+      "ascending_first": "qa-00000.txt",
+      "filtered_capture": {
+        "name": "filtered-d2.png",
+        "sha256": "dca7e969ab297a0d8108485f4c608e7533ffae85cbca9b18bf351a4eefd9d462",
+        "width": 1400,
+        "height": 900
+      },
+      "failure": "Traceback (most recent call last):\n  File \"C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v179-pane-file-size\\safe04-native\\native-safe04.py\", line 331, in <module>\n    moved=wait(lambda:[row for row in run.call(\"qa-20000.txt\")\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v179-pane-file-size\\safe04-native\\native-safe04.py\", line 56, in wait\n    raise TimeoutError(message)\nTimeoutError: first file row scrolled away\n",
+      "window_closed": true,
+      "peak_working_set_bytes": 200794112,
+      "process_cpu_seconds_during_sampling": 14.921875,
+      "host": {
+        "processor": "AMD64 Family 26 Model 112 Stepping 0, AuthenticAMD",
+        "logical_processors": 32,
+        "memory_bytes": 33981009920
+      },
+      "probe_replies": 265,
+      "probe_timeouts": 0,
+      "maximum_reply_ms": 1018.072,
+      "maximum_successful_reply_gap_ms": 1065.289,
+      "owned_empty_fixtures_removed": true,
+      "repository_local_path": "build/qa-v179-pane-file-size/safe04-native/624484788d/timings.json",
+      "sha256": "691d39c74f1c0d629759815d0866d57a04db9c2c87631d88962a83babb9e2936"
+    },
+    {
+      "case": "SAFE-04",
+      "package": "v180",
+      "commit": "4508795539491f2d6d9bd9436ba736ed8e263e1d",
+      "exe_sha256": "db7f4050aa4f0fb194bb6444ff357c89eb50d9960fa4c71f934b9646f1d84499",
+      "zip_sha256": "76064bac109e21d4af2fe349a8b7b1e6fd69a5ea8911403f2631f1fc7751cf3d",
+      "dataset_rows": 20001,
+      "data_bytes": 0,
+      "fixture_volume": "NTFS",
+      "scope": "Unmodified native package with its own unswitched Windows desktop, no changes to launch profile or OS configuration. Only owned empty fixture filenames, and WM_NULL from a separate sampling thread.",
+      "free_bytes_before": 9999167488,
+      "measurements": [
+        {
+          "step": "broad filter matching the whole list",
+          "result": "0/20001  ·  0 B",
+          "row_visible": null,
+          "combined_input_and_observation_ms": 1012.227
+        },
+        {
+          "step": "broad numeric filter",
+          "result": "0/13439  ·  0 B",
+          "row_visible": null,
+          "combined_input_and_observation_ms": 512.31
+        },
+        {
+          "step": "filter unique suffix",
+          "result": "0/1  ·  0 B",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1186.199
+        },
+        {
+          "step": "filter repeated digits",
+          "result": "0/1  ·  0 B",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1321.599
+        },
+        {
+          "step": "filter no results",
+          "result": "0/0",
+          "row_visible": null,
+          "combined_input_and_observation_ms": 803.379
+        },
+        {
+          "step": "filter another unique suffix",
+          "result": "0/1  ·  0 B",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1147.657
+        }
+      ],
+      "process_to_window_ms": 955.529,
+      "initial_capture": {
+        "name": "initial-d2.png",
+        "sha256": "dc10529375265a63f33b486170e959fb4421ef926a82500bf44332d48acd64c9",
+        "width": 1400,
+        "height": 900
+      },
+      "cold_rows": "0/20001  ·  0 B",
+      "initial_observed_elapsed_ms": 2211.924,
+      "descending_first": "qa-20000.txt",
+      "ascending_first": "qa-00000.txt",
+      "filtered_capture": {
+        "name": "filtered-d2.png",
+        "sha256": "b3fd60560e7ed4a92e31bbea45e9a7b570590bc2b46ec53b78a3862f4dd42e6f",
+        "width": 1400,
+        "height": 900
+      },
+      "scroll_input": "wheel",
+      "scroll_anchor_moved": "qa-20000.txt",
+      "scroll_anchor_top_before": 387.0,
+      "scroll_anchor_top_after": null,
+      "scrolled_capture": {
+        "name": "scrolled-d2.png",
+        "sha256": "c94acc5fd2733efce0c3401abfdbd1b56171f7f582800e84d85c3de2a7c8c230",
+        "width": 1400,
+        "height": 900
+      },
+      "control_file_sha256": "6c3c270c266160a578eca81d4fc175b4db78a9d9307ecfa97ccf1f9ed9f5d640",
+      "failure": "Traceback (most recent call last):\n  File \"C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v179-pane-file-size\\safe04-native\\native-safe04.py\", line 365, in <module>\n    proof[\"forward_to_control_ms\"]=forwarded_folder(target)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v179-pane-file-size\\safe04-native\\native-safe04.py\", line 363, in forwarded_folder\n    wait_count(len(fixtures)) if path==source else wait_count(1,sentinel.stat().st_size)\n                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v179-pane-file-size\\safe04-native\\native-safe04.py\", line 248, in wait_count\n    return wait(lambda:[row for row in run.call(label) if row[\"Left\"]<window_width/2], f\"left file count {width}\",18)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v179-pane-file-size\\safe04-native\\native-safe04.py\", line 56, in wait\n    raise TimeoutError(message)\nTimeoutError: left file count 1\n",
+      "window_closed": true,
+      "peak_working_set_bytes": 200290304,
+      "process_cpu_seconds_during_sampling": 9.75,
+      "host": {
+        "processor": "AMD64 Family 26 Model 112 Stepping 0, AuthenticAMD",
+        "logical_processors": 32,
+        "memory_bytes": 33981009920
+      },
+      "probe_replies": 580,
+      "probe_timeouts": 0,
+      "maximum_reply_ms": 772.809,
+      "maximum_successful_reply_gap_ms": 813.156,
+      "owned_empty_fixtures_removed": true,
+      "repository_local_path": "build/qa-v179-pane-file-size/safe04-native/9a18b9f116/timings.json",
+      "sha256": "212496323618590d3c4f0c3f189a403083ea82a409118b01b456847b38363f96"
+    },
+    {
+      "case": "SAFE-04",
+      "package": "v180",
+      "commit": "4508795539491f2d6d9bd9436ba736ed8e263e1d",
+      "exe_sha256": "db7f4050aa4f0fb194bb6444ff357c89eb50d9960fa4c71f934b9646f1d84499",
+      "zip_sha256": "76064bac109e21d4af2fe349a8b7b1e6fd69a5ea8911403f2631f1fc7751cf3d",
+      "dataset_rows": 20001,
+      "data_bytes": 0,
+      "fixture_volume": "NTFS",
+      "scope": "Unmodified native package with its own unswitched Windows desktop, no changes to launch profile or OS configuration. Only owned empty fixture filenames, and WM_NULL from a separate sampling thread.",
+      "free_bytes_before": 9989980160,
+      "measurements": [],
+      "process_to_window_ms": 1758.786,
+      "failure": "Traceback (most recent call last):\n  File \"C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v179-pane-file-size\\safe04-native\\native-safe04.py\", line 280, in <module>\n    initial=wait_count(len(fixtures))[0]\n            ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v179-pane-file-size\\safe04-native\\native-safe04.py\", line 248, in wait_count\n    return wait(lambda:[row for row in run.call(label,mode=\"labels\") if row[\"Name\"]==label and 0<row[\"Left\"]<window_width/2 and row[\"Width\"]>0], f\"left file count {width}\",18)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v179-pane-file-size\\safe04-native\\native-safe04.py\", line 56, in wait\n    raise TimeoutError(message)\nTimeoutError: left file count 20001\n",
+      "window_closed": true,
+      "peak_working_set_bytes": 169209856,
+      "process_cpu_seconds_during_sampling": 1.359375,
+      "host": {
+        "processor": "AMD64 Family 26 Model 112 Stepping 0, AuthenticAMD",
+        "logical_processors": 32,
+        "memory_bytes": 33981009920
+      },
+      "probe_replies": 369,
+      "probe_timeouts": 0,
+      "maximum_reply_ms": 338.469,
+      "maximum_successful_reply_gap_ms": 378.553,
+      "owned_empty_fixtures_removed": true,
+      "repository_local_path": "build/qa-v179-pane-file-size/safe04-native/4c97fcc692/timings.json",
+      "sha256": "e4632ce2885785bfd11eae1b09717bd3d9c01e2b29028eee0641df659e644022"
+    },
+    {
+      "case": "SAFE-04",
+      "package": "v180",
+      "commit": "4508795539491f2d6d9bd9436ba736ed8e263e1d",
+      "exe_sha256": "db7f4050aa4f0fb194bb6444ff357c89eb50d9960fa4c71f934b9646f1d84499",
+      "zip_sha256": "76064bac109e21d4af2fe349a8b7b1e6fd69a5ea8911403f2631f1fc7751cf3d",
+      "dataset_rows": 20001,
+      "data_bytes": 0,
+      "fixture_volume": "NTFS",
+      "scope": "Unmodified native package with its own unswitched Windows desktop, no changes to launch profile or OS configuration. Only owned empty fixture filenames, and WM_NULL from a separate sampling thread.",
+      "free_bytes_before": 9989304320,
+      "measurements": [
+        {
+          "step": "broad filter matching the whole list",
+          "result": "0/20001  ·  0 B",
+          "row_visible": null,
+          "combined_input_and_observation_ms": 1103.416
+        },
+        {
+          "step": "broad numeric filter",
+          "result": "0/13439  ·  0 B",
+          "row_visible": null,
+          "combined_input_and_observation_ms": 560.263
+        },
+        {
+          "step": "filter unique suffix",
+          "result": "0/1  ·  0 B",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1413.318
+        },
+        {
+          "step": "filter repeated digits",
+          "result": "0/1  ·  0 B",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1483.974
+        },
+        {
+          "step": "filter no results",
+          "result": "0/0",
+          "row_visible": null,
+          "combined_input_and_observation_ms": 771.428
+        },
+        {
+          "step": "filter another unique suffix",
+          "result": "0/1  ·  0 B",
+          "row_visible": true,
+          "combined_input_and_observation_ms": 1324.156
+        }
+      ],
+      "process_to_window_ms": 1559.746,
+      "initial_capture": {
+        "name": "initial-d2.png",
+        "sha256": "7ae92ff11104ce4b6ac5602ddf512762cfe992754f49b942d0281a0658be6791",
+        "width": 1400,
+        "height": 900,
+        "repository_local_path": "build/qa-v179-pane-file-size/safe04-native/eb8ed39004/initial-d2.png"
+      },
+      "cold_rows": "0/20001  ·  0 B",
+      "initial_observed_elapsed_ms": 2502.924,
+      "descending_first": "qa-20000.txt",
+      "ascending_first": "qa-00000.txt",
+      "filtered_capture": {
+        "name": "filtered-d2.png",
+        "sha256": "17c0f4e7fb2a6ede13bf387a68a0051c4516e2b54c0d2c5f3af4f7ce3a68eac5",
+        "width": 1400,
+        "height": 900,
+        "repository_local_path": "build/qa-v179-pane-file-size/safe04-native/eb8ed39004/filtered-d2.png"
+      },
+      "scroll_input": "wheel",
+      "scroll_anchor_moved": "qa-20000.txt",
+      "scroll_anchor_top_before": 387.0,
+      "scroll_anchor_top_after": null,
+      "scrolled_capture": {
+        "name": "scrolled-d2.png",
+        "sha256": "3326d578e3a81005c54ff7479b9c8143d8712d6736f25110f12fb3c7f1b2515f",
+        "width": 1400,
+        "height": 900,
+        "repository_local_path": "build/qa-v179-pane-file-size/safe04-native/eb8ed39004/scrolled-d2.png"
+      },
+      "control_file_sha256": "6c3c270c266160a578eca81d4fc175b4db78a9d9307ecfa97ccf1f9ed9f5d640",
+      "forward_to_control_ms": 1328.168,
+      "forward_back_to_warm_list_ms": 1303.663,
+      "final_rows": "0/20001  ·  0 B",
+      "result": "passed",
+      "window_closed": true,
+      "peak_working_set_bytes": 200245248,
+      "process_cpu_seconds_during_sampling": 9.796875,
+      "host": {
+        "processor": "AMD64 Family 26 Model 112 Stepping 0, AuthenticAMD",
+        "logical_processors": 32,
+        "memory_bytes": 33981009920
+      },
+      "probe_replies": 244,
+      "probe_timeouts": 0,
+      "maximum_reply_ms": 851.468,
+      "maximum_successful_reply_gap_ms": 898.726,
+      "owned_empty_fixtures_removed": true,
+      "repository_local_path": "build/qa-v179-pane-file-size/safe04-native/eb8ed39004/timings.json",
+      "sha256": "e46052fe00839edb68281eb816ad9a3a1afd33a0f4d8f72394ecc20dd40ec8a4"
+    }
+  ],
+  "native_screenshots": [
+    {
+      "name": "initial-d2.png",
+      "sha256": "7ae92ff11104ce4b6ac5602ddf512762cfe992754f49b942d0281a0658be6791",
+      "width": 1400,
+      "height": 900,
+      "repository_local_path": "build/qa-v179-pane-file-size/safe04-native/eb8ed39004/initial-d2.png"
+    },
+    {
+      "name": "filtered-d2.png",
+      "sha256": "17c0f4e7fb2a6ede13bf387a68a0051c4516e2b54c0d2c5f3af4f7ce3a68eac5",
+      "width": 1400,
+      "height": 900,
+      "repository_local_path": "build/qa-v179-pane-file-size/safe04-native/eb8ed39004/filtered-d2.png"
+    },
+    {
+      "name": "scrolled-d2.png",
+      "sha256": "3326d578e3a81005c54ff7479b9c8143d8712d6736f25110f12fb3c7f1b2515f",
+      "width": 1400,
+      "height": 900,
+      "repository_local_path": "build/qa-v179-pane-file-size/safe04-native/eb8ed39004/scrolled-d2.png"
+    }
+  ],
+  "scope_notes": [
+    "The model comparison measures one filter update and one Qt event turn. It does not measure file I/O.",
+    "The package scenario records owner-checked WM_NULL reply latency separately from input and UI Automation observation.",
+    "The first probe used a regex with an exact-match observer. Other initial probes hit stale assumptions about sort position, selection of offscreen rows, or two labels with the same accessible name. The final probe checks labels by position and records the scrolled viewport."
+  ],
+  "acceptance": {
+    "native_sequence_completed": true,
+    "one_second_goal_demonstrated": true
+  }
+}
