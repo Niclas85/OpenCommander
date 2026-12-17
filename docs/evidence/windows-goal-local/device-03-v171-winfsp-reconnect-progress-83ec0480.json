@@ -1,0 +1,153 @@
+{
+  "issue": "WIN-20261217-23",
+  "v170_baseline": {
+    "case": "DEVICE-03",
+    "build": "Windows v170 x64",
+    "product_commit": "c1190420cc56c9a835871562998b1fa9c5e6211e",
+    "archive_sha256": "3796f88f9f1babbd058e874990e0c383461f58aaa27ebecb2d493b34fb474260",
+    "exe_sha256": "13fc80267ea1223e9b4e966c751489d27ada2da633cf64deaedabbf8d42b25df",
+    "source_sha256": "7605c57ebf5729cb024a76f7b123f529ada1e9cc3a4a0a7a2b8cd133cc556c4b",
+    "control_sha256": "c625ec26912dc0b014bd933f7b0fc4b82aeb6f2a2e08165e96108bc676b4bdbb",
+    "variant": "NTFS-backed WinFsp test mount",
+    "physical_device_used": false,
+    "job_id": "ed6b42d3a35044fdbb194d0c6877fd37",
+    "target_bytes_before_disconnect": 2912256,
+    "seconds_from_unmount_to_notice": 0.609,
+    "visible_notice": [
+      "Copy · QA interrupted transfer.bin · Paused · reconnect destination drive · 17% · 17.0 MiB / 96.0 MiB",
+      "Copy · QA interrupted transfer.bin · Paused · reconnect destination drive · 17% · 17.0 MiB / 96.0 MiB",
+      "Copy · QA interrupted transfer.bin · Paused · reconnect destination drive · 17% · 17.0 MiB / 96.0 MiB"
+    ],
+    "saved_during_notice": "paused",
+    "bytes_after_disconnect": 2912256,
+    "expected_bytes": 100663296,
+    "persisted_destination_guard": {
+      "path": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v170-webdav-replace-case\\device-03\\1e240d7eef\\QA mounted transfer target",
+      "mount": {
+        "root": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v170-webdav-replace-case\\device-03\\1e240d7eef\\QA mounted transfer target",
+        "filesystem": "fuse.rclone",
+        "device": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v170-webdav-replace-case\\device-03\\1e240d7eef\\QA mounted transfer target"
+      }
+    },
+    "visible_compact_before_restart": [
+      "Copy · QA interrupted transfer.bin · Paused · reconnect destination drive · 17% · 17.0 MiB / 96.0 MiB",
+      "Copy · QA interrupted transfer.bin · Paused · reconnect destination drive · 17% · 17.0 MiB / 96.0 MiB"
+    ],
+    "status": "passed",
+    "no_visible_final_name": true,
+    "no_success_receipt": true,
+    "unmounted_path_empty": true,
+    "screenshot": {
+      "name": "interrupted-transfer.png",
+      "sha256": "6949935a584dab8c2811d5400070b54d3b72e1e2ee43ddcfadc1f891167cff62",
+      "width": 1270,
+      "height": 880,
+      "repository_local_path": "build/qa-v170-webdav-replace-case/device-03/1e240d7eef/interrupted-transfer.png"
+    },
+    "saved_after_close": "paused",
+    "visible_without_mount_after_restart": [
+      "Copy · QA interrupted transfer.bin · Paused · reconnect destination drive · 17% · 17.0 MiB / 96.0 MiB",
+      "Copy · QA interrupted transfer.bin · Paused · reconnect destination drive · 17% · 17.0 MiB / 96.0 MiB"
+    ],
+    "restart_screenshot": {
+      "name": "interrupted-after-restart.png",
+      "sha256": "49c5a5e6782f6fc50acf1feb94109f3a30dc51d3796cf8458e5be113278454c3",
+      "width": 1270,
+      "height": 880,
+      "repository_local_path": "build/qa-v170-webdav-replace-case/device-03/1e240d7eef/interrupted-after-restart.png"
+    },
+    "resumed_same_job": true,
+    "destination_sha256": "7605c57ebf5729cb024a76f7b123f529ada1e9cc3a4a0a7a2b8cd133cc556c4b",
+    "receipt_id": "5845c9f123b14fb992d585fbeba17022",
+    "undo_after_restart": true,
+    "test_volume_detached": true,
+    "app_closed": true
+  },
+  "v171": {
+    "case": "DEVICE-03",
+    "build": "Windows v171 x64",
+    "product_commit": "83ec0480fca55791dc769c518c3beab60933928e",
+    "archive_sha256": "4b6ff951a619a08ee9d48168e8f379aa257d675f18641e6f6703c2f142a1ee84",
+    "exe_sha256": "3febbe6f4bc12eb3d03f8768ae6e0c7353d26149e98ed8ad130f17ff3e15ef15",
+    "source_sha256": "7605c57ebf5729cb024a76f7b123f529ada1e9cc3a4a0a7a2b8cd133cc556c4b",
+    "control_sha256": "c625ec26912dc0b014bd933f7b0fc4b82aeb6f2a2e08165e96108bc676b4bdbb",
+    "variant": "NTFS-backed WinFsp test mount",
+    "physical_device_used": false,
+    "job_id": "04ff14d5dd314daba7dc5ead637f029a",
+    "target_bytes_before_disconnect": 4157440,
+    "seconds_from_unmount_to_notice": 0.593,
+    "visible_notice": [
+      "Copy · QA interrupted transfer.bin · Paused · reconnect destination drive · Target progress unverified",
+      "Copy · QA interrupted transfer.bin · Paused · reconnect destination drive · Target progress unverified",
+      "Copy · QA interrupted transfer.bin · Paused · reconnect destination drive · Target progress unverified"
+    ],
+    "saved_during_notice": "paused",
+    "handed_to_windows_before_disconnect": 18874368,
+    "buffered_bytes_details": [
+      "Paused · reconnect destination drive · Target progress unverified\nHanded to Windows: 18.0 MiB / 96.0 MiB\nTotal active time 0 s\nQA interrupted transfer.bin\nUrsprüngliches Ziellaufwerk erneut verbinden und fortsetzen. / Reconnect the original destination drive and resume: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v171-winfsp-reconnect-progress\\device-03\\12bc846c2a\\QA mounted transfer target\nLast error before resume: [Errno 9] Bad file descriptor"
+    ],
+    "bytes_after_disconnect": 4157440,
+    "expected_bytes": 100663296,
+    "persisted_destination_guard": {
+      "path": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v171-winfsp-reconnect-progress\\device-03\\12bc846c2a\\QA mounted transfer target",
+      "mount": {
+        "root": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v171-winfsp-reconnect-progress\\device-03\\12bc846c2a\\QA mounted transfer target",
+        "filesystem": "fuse.rclone",
+        "device": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v171-winfsp-reconnect-progress\\device-03\\12bc846c2a\\QA mounted transfer target"
+      }
+    },
+    "visible_compact_before_restart": [
+      "Copy · QA interrupted transfer.bin · Paused · reconnect destination drive · Target progress unverified",
+      "Copy · QA interrupted transfer.bin · Paused · reconnect destination drive · Target progress unverified"
+    ],
+    "status": "passed",
+    "no_visible_final_name": true,
+    "no_success_receipt": true,
+    "unmounted_path_empty": true,
+    "screenshot": {
+      "name": "interrupted-transfer.png",
+      "sha256": "09edaba80501544803e788329811a6d1507b0efbe11b8b6f3a3554a830f2a1b9",
+      "width": 1270,
+      "height": 880,
+      "repository_local_path": "build/qa-v171-winfsp-reconnect-progress/device-03/12bc846c2a/interrupted-transfer.png"
+    },
+    "saved_after_close": "paused",
+    "visible_without_mount_after_restart": [
+      "Paused · reconnect destination drive · Target progress unverified\nHanded to Windows: 18.0 MiB / 96.0 MiB\nTotal active time 0 s\nQA interrupted transfer.bin\nUrsprüngliches Ziellaufwerk erneut verbinden und fortsetzen. / Reconnect the original destination drive and resume: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v171-winfsp-reconnect-progress\\device-03\\12bc846c2a\\QA mounted transfer target\nLast error before resume: [Errno 9] Bad file descriptor"
+    ],
+    "restart_screenshot": {
+      "name": "interrupted-after-restart.png",
+      "sha256": "830f8c5a640a5e166e13752804a2fd2a8afd53791cc8606039b14719534fbe7b",
+      "width": 1270,
+      "height": 880,
+      "repository_local_path": "build/qa-v171-winfsp-reconnect-progress/device-03/12bc846c2a/interrupted-after-restart.png"
+    },
+    "verified_completion_labels": [
+      "Completed · 100% · 96.0 MiB / 96.0 MiB · 1 / 1 files\nTotal active time 1 s\n\nrclone: Unvollständige Datei beim Fortsetzen neu geschrieben; fertige Dateien erhalten / Partial file restarted on resume; completed files retained\nLast error before resume: Ursprüngliches Ziellaufwerk erneut verbinden und fortsetzen. / Reconnect the original destination drive and resume: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v171-winfsp-reconnect-progress\\device-03\\12bc846c2a\\QA mounted transfer target"
+    ],
+    "resumed_same_job": true,
+    "destination_sha256": "7605c57ebf5729cb024a76f7b123f529ada1e9cc3a4a0a7a2b8cd133cc556c4b",
+    "receipt_id": "f01475eae58244249f815b724683db0a",
+    "undo_after_restart": true,
+    "test_volume_detached": true,
+    "app_closed": true
+  },
+  "package": {
+    "product_commit": "83ec0480fca55791dc769c518c3beab60933928e",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4b6ff951a619a08ee9d48168e8f379aa257d675f18641e6f6703c2f142a1ee84",
+    "zip_bytes": 127190348,
+    "bundle_exe_sha256": "3febbe6f4bc12eb3d03f8768ae6e0c7353d26149e98ed8ad130f17ff3e15ef15",
+    "manifest_sha256": "c34d1777f489e9f6b7613c253749a29f48d72c9ddd503c64b77df85e372e54b9",
+    "checked_publisher_google": true
+  },
+  "targeted_tests": {
+    "passed": 27,
+    "junit_sha256": "a7fe9de998895660165fe35bc04254453f24eab3784253cc17e5e232eae4828c"
+  },
+  "acceptance_status": {
+    "DEVICE-03": "Teilbelegt"
+  },
+  "remaining": "Physical disconnect on healthy expendable media and native writable NTFS test image."
+}
