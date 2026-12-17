@@ -1,0 +1,100 @@
+{
+  "case": "AUTH-07",
+  "variant": "saved authorization renewed before a failed file listing",
+  "status": "passed_controlled_regression",
+  "mac_source_behavior": "204780ba (source and documented Build 721 behavior)",
+  "package": {
+    "product_commit": "469e1728",
+    "entries": 757,
+    "zip_members_verified": 757,
+    "zip_sha256": "a5a160cf2de57953eabbc1a51bc5e623ab659c097072ed95715afedafcf179ad",
+    "zip_bytes": 124502580,
+    "bundle_exe_sha256": "0f9ecce102949f5bbcd19187f0ac5b54f2d20877293892360d5b47c0cc36ae66",
+    "manifest_sha256": "70c8a726bc6bfd70ca74c54cdaec1a59d3f416f599c6bc399126e54c784d379d",
+    "checked_publisher_google": true
+  },
+  "windows_source_baseline": {
+    "path": "build/qa-v146-listing-failed-after-renewal/before.xml",
+    "sha256": "c3322d6960f5442c3921eda61b32d237c4300ab679f82b547942f5cc4de35e98",
+    "tests": 6,
+    "failures": 6,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 0
+  },
+  "windows_source_binding": {
+    "path": "build/qa-v146-listing-failed-after-renewal/binding-retest.xml",
+    "sha256": "08b39c9502d3ff91bc997481cacf12ae2fd15a22d89fdc1376057b14fb9bfe51",
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 28
+  },
+  "windows_native_frozen_modules": {
+    "path": "build/qa-v146-listing-failed-after-renewal/windows-whole-suite-native-followup.xml",
+    "sha256": "69251d430c259eb6ee4de99579bdc04e4e00b7e7e101ab3d111484e0db8ef068",
+    "tests": 220,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 220
+  },
+  "ubuntu_wsl": {
+    "path": "build/qa-v146-listing-failed-after-renewal/linux-listing.xml",
+    "sha256": "92660753bfbcb55a5fa9e754faacb995c722c636aad96f0b2bda8aec96596fb0",
+    "tests": 114,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 16,
+    "passed": 98
+  },
+  "native_v145_baseline": {
+    "product_commit": "0900fa47",
+    "exe_sha256": "b9412a52aaf5a03bc89e096d7391c137ac28f08c7aca34f2474cf602fce72818",
+    "log_sha256": "7e84136b695bbd58d59b6772c6f0603cbc5221f4eb2d22b714a808d5ec22596f",
+    "observed": "The file API failed after rotation; the app still saved the old grant."
+  },
+  "native_v146_retest": {
+    "status": "passed",
+    "product_commit": "469e1728",
+    "exe_sha256": "0f9ecce102949f5bbcd19187f0ac5b54f2d20877293892360d5b47c0cc36ae66",
+    "backend_fixture_sha256": "1c2ce3da0226618b88235fedba3caecfa46220e505ee3e08f9df0a7a08dd8089",
+    "bundled_backend_sha256": "8b71244cad2cf791dc5725ee989625e4cbc548e5a249fb045ebaa7258efb2810",
+    "isolated_profile": true,
+    "private_windows_desktop": true,
+    "native_exe_restarted": true,
+    "automatic_login_prompt_seen": false,
+    "same_binding_after_failed_listing": true,
+    "unrelated_configuration_unchanged": true,
+    "all_test_windows_closed": true,
+    "events": [
+      "ROTATED_BEFORE_FAILED_FILE_API",
+      "REOPEN_WITH_NEW_GRANT",
+      "REOPEN_WITH_NEW_GRANT"
+    ],
+    "temporary_status": [
+      "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying"
+    ],
+    "visible_after_restart": [
+      "QA saved session.txt"
+    ],
+    "control_sha256": "b2e36adf15cb39c2662f4e4de54ec95eacef5d86bd1906d2c64cf068a219f49e",
+    "captures": [
+      {
+        "name": "v146-failed-listing-temporary.png",
+        "sha256": "898fbbfe985940badf77d2bc6a2e26fcafb8fd6fa4f7580860c7b86e9c844eca",
+        "width": 470,
+        "height": 150
+      },
+      {
+        "name": "v146-failed-listing-reopened.png",
+        "sha256": "6b0b71b1c700bd273cb085303ee55ee1565606e997cf1deb67fad3708f42c553",
+        "width": 470,
+        "height": 150
+      }
+    ],
+    "scope": "The copied package kept its exact EXE and a deterministic backend fixture simulated the provider."
+  },
+  "scope": "Native Windows EXE restarted in an isolated profile with a local Graph fixture and a controlled listing backend. No live provider account was used."
+}
