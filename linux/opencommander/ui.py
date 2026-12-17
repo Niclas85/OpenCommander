@@ -517,13 +517,21 @@ class FileTable(QTableView):
             self.pane.main.activate(self.pane)
             for key in ('open', 'open_with', 'preview'):
                 menu.addAction(self.pane.main.actions[key])
-            if os.name == 'nt' and not self.pane.archive:
+            clipboard_commands = os.name == 'nt' and not self.pane.archive
+            if clipboard_commands:
                 menu.addSeparator()
                 for action in self.clipboard_menu_actions.values():
                     menu.addAction(action)
                 menu.addSeparator()
             for key in ('copy', 'move', 'rename', 'zip', 'extract', 'trash', 'info'):
-                menu.addAction(self.pane.main.actions[key])
+                action = self.pane.main.actions[key]
+                if clipboard_commands and key in ('copy', 'move'):
+                    label = self.pane.main.tr_key(f'{key}_other_pane')
+                    item = menu.addAction(action.icon(), f'{label}\t{action.shortcut().toString()}', action.trigger)
+                    item.setEnabled(action.isEnabled())
+                    item.setVisible(action.isVisible())
+                else:
+                    menu.addAction(action)
             from .cloud_actions import add_cloud_actions
             add_cloud_actions(menu, self.pane)
         try:
@@ -3781,8 +3789,7 @@ class MainWindow(QMainWindow):
         self.tools_button.setText('Werkzeuge' if self.language == 'de' else 'Tools')
         self.new_menu_button.setText('Neu' if self.language == 'de' else 'New')
         for key, action in self.actions.items():
-            label_key = f'{key}_other_pane' if os.name == 'nt' and key in ('copy', 'move') else key
-            text = self.tr_key(label_key)
+            text = self.tr_key(key)
             action.setText(text)
             action.setToolTip(text + (f' ({action.shortcut().toString()})' if not action.shortcut().isEmpty() else ''))
         for key, de, en in [('search', 'Suchen', 'Search'), ('compare', 'Ordner vergleichen', 'Compare folders'), ('multi_rename', 'Mehrfach umbenennen', 'Multi-rename')]:

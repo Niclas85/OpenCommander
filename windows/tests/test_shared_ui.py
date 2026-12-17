@@ -44,11 +44,14 @@ def test_windows_file_context_menu_separates_clipboard_and_pane_transfer(
     pane.table.context_menu(pane.table.visualRect(row()).center())
     assert window.active is pane
     assert [entry.path for entry in pane.selected()] == [original]
-    assert {copy_label, cut_label, transfer_label} <= actions.keys()
+    transfer_entry = f'{transfer_label}\tF5'
+    assert {copy_label, cut_label, transfer_entry} <= actions.keys()
     assert actions[copy_label].shortcut() == QKeySequence('Ctrl+C')
     assert actions[cut_label].shortcut() == QKeySequence('Ctrl+X')
-    assert actions[transfer_label].shortcut() == QKeySequence('F5')
-    for label in (copy_label, cut_label, transfer_label):
+    assert actions[transfer_entry].shortcut().isEmpty()
+    assert window.actions['copy'].text() == copy_label
+    assert window.actions['copy'].shortcut() == QKeySequence('F5')
+    for label in (copy_label, cut_label, transfer_entry):
         actions[label].trigger()
     assert calls == [('clipboard', False), ('clipboard', True), ('pane', False)]
     assert not (other.directory / original.name).exists()
