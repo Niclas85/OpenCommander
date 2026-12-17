@@ -1,0 +1,163 @@
+{
+  "package": {
+    "product_commit": "0e93fb11c32538c487f7867d18fc17a83c4d2fb5",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "dcfd08002d3a78b29d688721caa3d6e8fd21c96154525e0a41e2e53ae61016bf",
+    "zip_bytes": 127202515,
+    "bundle_exe_sha256": "5bb6a30c6be531e4a3c7a68e8cddb6d6356adff1f501ca54a7e6ecc3c667a96f",
+    "manifest_sha256": "7c7b748ef462361b4c7b0a10d3389a2482302370b1e536fc4734534bfb238110",
+    "checked_publisher_google": true
+  },
+  "cases": [
+    {
+      "language": "en",
+      "theme": "light",
+      "qt_scale": "1",
+      "parent_window_px": [
+        0,
+        0,
+        1270,
+        810
+      ],
+      "context_actions": [
+        "Copy to other pane\tF5",
+        "Move to other pane\tF6"
+      ],
+      "views": [
+        {
+          "name": "context-menu-en-light-1.png",
+          "sha256": "35a7bf00a985da7ece647ec35503fbb7739a1393569855d8f844ca96f55019ab",
+          "width": 231,
+          "height": 246,
+          "repository_local_path": "build/qa-v181-account-binding-status/545483ce5c/context-menu-en-light-1.png"
+        },
+        {
+          "name": "text-preview-en-light-1.png",
+          "sha256": "d6d5affa5ff8360a0d1bb755139adfe801560988f7b71b932336866a6837ccd3",
+          "width": 866,
+          "height": 689,
+          "repository_local_path": "build/qa-v181-account-binding-status/545483ce5c/text-preview-en-light-1.png"
+        },
+        {
+          "name": "image-preview-en-light-1.png",
+          "sha256": "1db0d83557a8944ac165fa66a727d5ca11b588fe7427180885fcb2028ce95aff",
+          "width": 1056,
+          "height": 799,
+          "repository_local_path": "build/qa-v181-account-binding-status/545483ce5c/image-preview-en-light-1.png"
+        }
+      ],
+      "text_verified": true,
+      "image_fixture_colours_verified": true,
+      "selection_retained": true,
+      "row_top_before_scroll": 387.0,
+      "row_top_after_scroll": 387.0,
+      "escape_closed_both_previews": true,
+      "fixture_sha256_unchanged": true,
+      "test_window_closed": true,
+      "direct_pane_copy_sha256": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+      "copy_undo_verified": true
+    },
+    {
+      "language": "de",
+      "theme": "dark",
+      "qt_scale": "1.5",
+      "parent_window_px": [
+        0,
+        0,
+        1185,
+        780
+      ],
+      "context_actions": [
+        "Öffnen",
+        "Öffnen mit …",
+        "Vorschau",
+        "Kopieren",
+        "Ausschneiden",
+        "In anderen Bereich kopieren\tF5",
+        "In anderen Bereich verschieben\tF6",
+        "Umbenennen",
+        "ZIP erstellen",
+        "Löschen",
+        "Eigenschaften"
+      ],
+      "views": [
+        {
+          "name": "context-menu-de-dark-1.5.png",
+          "sha256": "572e137ffaa2787e472cc372113603fc928e14dbd4544262805596e66800642a",
+          "width": 434,
+          "height": 369,
+          "repository_local_path": "build/qa-v181-account-binding-status/545483ce5c/context-menu-de-dark-1.5.png"
+        },
+        {
+          "name": "text-preview-de-dark-1.5.png",
+          "sha256": "8d96e8e3a12a617fcbcec5dda7165af549870e49b73f121c145f0eb18f75d94b",
+          "width": 1291,
+          "height": 1014,
+          "repository_local_path": "build/qa-v181-account-binding-status/545483ce5c/text-preview-de-dark-1.5.png"
+        },
+        {
+          "name": "image-preview-de-dark-1.5.png",
+          "sha256": "f3630468c1c52ccf7d82fb5e6ba94488a51d70c38999c0e6b7742f11f01cce8c",
+          "width": 1576,
+          "height": 1179,
+          "repository_local_path": "build/qa-v181-account-binding-status/545483ce5c/image-preview-de-dark-1.5.png"
+        }
+      ],
+      "text_verified": true,
+      "image_fixture_colours_verified": true,
+      "selection_retained": true,
+      "row_top_before_scroll": 645.0,
+      "row_top_after_scroll": 541.0,
+      "escape_closed_both_previews": true,
+      "fixture_sha256_unchanged": true,
+      "test_window_closed": true,
+      "direct_pane_copy_sha256": null,
+      "copy_undo_verified": false
+    }
+  ],
+  "fixture_sha256": {
+    "Left/Alpha.txt": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+    "Left/QA Preview.png": "e48d9bd148ab233c4c6360bd84b9a276f2b02139d700139edf8396520f944f2f",
+    "Left/Second.txt": "7ad36216eb9d9a04b7841cfc5b6d7ea7031fa4583c17a20d10deac593a2323c6",
+    "Right/Reference.txt": "53bf884b6d496192d30392ad9ed610d80580b686103f81ba6c3768041f16f572"
+  },
+  "private_desktop": true,
+  "foreground_switch": false,
+  "scope": "Actual application windows and accessibility. Clipboard transfer callbacks are verified separately in native module tests.",
+  "german_context_copy_and_undo": {
+    "language": "de",
+    "theme": "dark",
+    "qt_scale": "1.5",
+    "parent_window_px": [
+      0,
+      0,
+      1185,
+      780
+    ],
+    "context_actions": [
+      "Öffnen",
+      "Öffnen mit …",
+      "Vorschau",
+      "Kopieren",
+      "Ausschneiden",
+      "In anderen Bereich kopieren\tF5",
+      "In anderen Bereich verschieben\tF6",
+      "Umbenennen",
+      "ZIP erstellen",
+      "Löschen",
+      "Eigenschaften"
+    ],
+    "menu": {
+      "name": "context-menu-de-dark-1.5.png",
+      "sha256": "572e137ffaa2787e472cc372113603fc928e14dbd4544262805596e66800642a",
+      "width": 434,
+      "height": 369,
+      "repository_local_path": "build/qa-v181-account-binding-status/d3d53d49f5/context-menu-de-dark-1.5.png"
+    },
+    "direct_pane_copy_sha256": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+    "copy_undo_verified": true,
+    "fixture_sha256_unchanged": true,
+    "test_window_closed": true
+  }
+}
