@@ -1,0 +1,312 @@
+{
+  "case": "DEVICE-06",
+  "historical_case": "REG-XP-084",
+  "variant": "exFAT filesystem via WSL, existing case alias on replace and undo",
+  "status": "partial",
+  "package": {
+    "product_commit": "9cf148b5",
+    "entries": 757,
+    "zip_members_verified": 757,
+    "zip_sha256": "6fb4f5d025fa52cbe43285f3c21b7bc674d02a1cd8ea0c8ead5b17caeca7b8c8",
+    "zip_bytes": 124503701,
+    "bundle_exe_sha256": "71fc2f2edf46461d159e6f95e46b5808ae18034555d29a3fe419cb0c6f979c2a",
+    "manifest_sha256": "014530a41f307de4a98ca91d189da3a52b8da74702cd6dcea2dab360cb793ed0",
+    "checked_publisher_google": true
+  },
+  "windows_baseline": {
+    "path": "build/qa-v147-wsl-name-casing/before.xml",
+    "sha256": "92b2bde2df655755dac1d3b7b88f30a60caf77f8a07948a53644e25baccb5a28",
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 0
+  },
+  "windows_source": {
+    "path": "build/qa-v147-wsl-name-casing/final-retest.xml",
+    "sha256": "58eef6508a6771546478ca133def11f6b4695472e7462322b283d687f074a2bd",
+    "tests": 427,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 5,
+    "passed": 422
+  },
+  "windows_native_package_subset": {
+    "path": "build/qa-v147-wsl-name-casing/windows-whole-suite-native-followup.xml",
+    "sha256": "e79d034f0f51fb636d099617201b666179ceaa5628cbbfee74ec939633adf253",
+    "tests": 27,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "passed": 26
+  },
+  "ubuntu_wsl": {
+    "path": "build/qa-v147-wsl-name-casing/linux-retest.xml",
+    "sha256": "df977d923edd7a5ac1ea8440cc108f9b0c7be7544f7a4ebe0ecaa90be352cb5e",
+    "tests": 197,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 70,
+    "passed": 127
+  },
+  "proof_sha256": "32f9a667c1b902a7de4ee5f84912dd8c87f211c67f08a1f6ead9078e1d55a25f",
+  "app_result": {
+    "case": "DEVICE-06",
+    "historical_case": "REG-XP-084",
+    "variant": "D1 NTFS to exFAT via WSL in native package",
+    "package": "Windows 0.3.25rc13 x64 v147",
+    "commit": "9cf148b5",
+    "archive_sha256": "6fb4f5d025fa52cbe43285f3c21b7bc674d02a1cd8ea0c8ead5b17caeca7b8c8",
+    "verified_zip_entries": 757,
+    "exe_sha256": "71fc2f2edf46461d159e6f95e46b5808ae18034555d29a3fe419cb0c6f979c2a",
+    "manifest": {
+      "._regulär.txt": {
+        "type": "file",
+        "size": 48,
+        "sha256": "0fd8c524d0da38db48295e1a9c6d4dfbd5a5e6015fec365e4ed86be5695613b2"
+      },
+      "Datei.bin": {
+        "type": "file",
+        "size": 1048576,
+        "sha256": "4e29ad18ab9f42d7c233500771a39d7c852b200baf328fd00fbbe3fecea1eb56"
+      },
+      "Ein Byte.txt": {
+        "type": "file",
+        "size": 1,
+        "sha256": "bbeebd879e1dff6918546dc0c179fdde505f2a21591c9a9c96e36b054ec5af83"
+      },
+      "L-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.txt": {
+        "type": "file",
+        "size": 31,
+        "sha256": "d2c3e2e738b6244053f2b4b19a44809f88d0145ce6acc7101b019c7ec02fb52e"
+      },
+      "Leer.txt": {
+        "type": "file",
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Unterordner": {
+        "type": "directory"
+      },
+      "Unterordner/Einträge": {
+        "type": "directory"
+      },
+      "Unterordner/Einträge/Probe-00.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "71b6c1d53832f789a7f2435a7c629245fa3761ad8487775ebf4957330213a706"
+      },
+      "Unterordner/Einträge/Probe-01.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "7b0c710c832f5e2d6ba6b0d459531380d8127d86b6ddf9f5e9e7df2f27f16479"
+      },
+      "Unterordner/Einträge/Probe-02.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "9aa43e6bca4131d67a35bccfe9091dcca9b445fef70e93e4fc74c55b0de00b7d"
+      },
+      "Unterordner/Einträge/Probe-03.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "b1356b18bbada05e8035982d596ec643472c68e322f60f0cd45e821ad58ef176"
+      },
+      "Unterordner/Einträge/Probe-04.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "014576359d139f9816079a38bf52d2fc72de90315c964532be80f6265b6f190f"
+      },
+      "Unterordner/Einträge/Probe-05.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "c20b99ae31856033be49014fd6ae0636f00e2660798ebd7f4744f7ede02a5fd7"
+      },
+      "Unterordner/Einträge/Probe-06.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "e2a966befdef3a722317f731c5047c207932e7f423080d602ea5cb66ac3a8fbb"
+      },
+      "Unterordner/Einträge/Probe-07.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "c1c12d3c59a499c51380e179c361417820a2f1e247731339cf34684fb77f8cf1"
+      },
+      "Unterordner/Einträge/Probe-08.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "76de5e40d6a2ea3c1d4726ab30affa1381dd9bf2045c1d7563b079d4207df977"
+      },
+      "Unterordner/Einträge/Probe-09.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "8756b3bf7be46cad8ba31371b43f3632c09e31dc0cfabc07b11731d115e7fd51"
+      },
+      "Unterordner/Einträge/Probe-10.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "636159b35205da4142a43bc02d2849d77d3ac07a0946211585cde15a9c6ff21f"
+      },
+      "Unterordner/Einträge/Probe-11.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "daaaaca03b07f5132faacccec8ede10e21646f0e837312eaa08beb7c5e9c04e0"
+      },
+      "Unterordner/Einträge/Probe-12.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "1708940227de929934e4bae47bf4a207918837bc4240070f2c6c8af5177eab17"
+      },
+      "Unterordner/Einträge/Probe-13.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "099e3bc63b2829d469d67b047e884365d23bfdc951d1b5fff8569adcb36be2c7"
+      },
+      "Unterordner/Einträge/Probe-14.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "0e7b04b34353970dd98bcf17102e4cf4028f5d3bbadc87c65d863e7e307ebd99"
+      },
+      "Unterordner/Einträge/Probe-15.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "37140d7f5da4dd6112ea92eaeca5201093a43b12cdc8a758b49fd9c840b119cd"
+      },
+      "Unterordner/Einträge/Probe-16.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "2e7e6c70feaf8c0158cc96d2bb67ea85fba4d0d2530b09d43e0009f0bfe41482"
+      },
+      "Unterordner/Einträge/Probe-17.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "4c576f5a06affcf44c6293bc5074c6cf59c2e402b1aeed46b5d3b4ac563cd414"
+      },
+      "Unterordner/Einträge/Probe-18.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "c5b788cb97713149e7cab6b0f203165f9604d8a75d7c184b74b7341ab5cf42aa"
+      },
+      "Unterordner/Einträge/Probe-19.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "df9d01a8e35e4d980bb14aa159937595bb74b0b23a5b3a611d7eeef6e0b03927"
+      },
+      "Unterordner/Einträge/Probe-20.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "5b0b42d1261263b36c896e09922f637a39b7076bc6336e65aef3537c26db0366"
+      },
+      "Unterordner/Einträge/Probe-21.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "2994e7c099720e8dd477806882ffa4fa1c9b61d486da344d7ebfeba6f332fb17"
+      },
+      "Unterordner/Einträge/Probe-22.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "2312a95d3a1d5312c4854dae4c14236334ca2ceaef4d1ff1f73611603e7772d7"
+      },
+      "Unterordner/Einträge/Probe-23.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "0c21f97d63a0f6d1c833eb65f49ce0c1b483d2bac28f7f0451405b5bf899d57f"
+      },
+      "Unterordner/Einträge/Probe-24.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "d62a27239b666a80ec6d299f1f7619a095e287349c2fa7682fbb7c23866c1be5"
+      },
+      "Unterordner/Einträge/Probe-25.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "854cc1e5022b7de515b4d989889f9a77f5dc411a48d6b5250285dc1e7acf23c5"
+      },
+      "Unterordner/Einträge/Probe-26.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "c6696b8e83309a11dcdb115603043f06bb2be42eff983e13dff8da4c6ff81506"
+      },
+      "Unterordner/Einträge/Probe-27.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "e7c686c40be35ea5ba0e66126659547eff435b4e4f41ec28510504c82c9ae3dd"
+      },
+      "Unterordner/Einträge/Probe-28.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "ec273961dc2d2fe598720c665479a0991bfdc25e35d95d87f55318ed297fa778"
+      },
+      "Unterordner/Einträge/Probe-29.txt": {
+        "type": "file",
+        "size": 11,
+        "sha256": "e6967a28b8c8b9d83ac16d831f01c2c71b25b95c8e2dd28f730efd62062de9e3"
+      },
+      "Unterordner/Grüße-日本.txt": {
+        "type": "file",
+        "size": 17,
+        "sha256": "efd77be5b46a9a3b8c5683711f885849a01354d93e6c8e088aba186312cb7671"
+      },
+      "Unterordner/Leer": {
+        "type": "directory"
+      },
+      "Versteckter Prüfmarker.txt": {
+        "type": "file",
+        "size": 22,
+        "sha256": "02becf3fa8f197d8980e6ea316f7b28f43883a6f05faed4d54c59ab07c06854d"
+      },
+      "Zweiter leerer Ordner": {
+        "type": "directory"
+      }
+    },
+    "desktop": "separate unswitched Windows desktop",
+    "initial_target_sha256": "cb92459adfb382ff8cdc41e23253c2cde2297b5bbcfad5ca02c8f069089b4b4f",
+    "source_conflict_file_sha256": "9e37377d5fd8de5d1161bd1f181169267b2c91a3382b96a152aafd61b0b671e5",
+    "target_control_sha256": "d0c7d061987f64df7683a4a8f55b9abc37110639beb3079859294d19645d0968",
+    "phases": {
+      "D1": {
+        "match": true,
+        "ui_target": 2
+      },
+      "keep_both": {
+        "Name": "Keep both",
+        "Action": "invoke"
+      },
+      "replace": {
+        "Name": "Replace",
+        "Action": "invoke",
+        "actual_name": "QA FALL.TXT"
+      },
+      "restart_and_undo": {
+        "restored_original_case_and_hash": true,
+        "removed_only_published_outputs": true,
+        "all_source_and_control_bytes_preserved": true
+      }
+    },
+    "verified_inside_exfat_mount": true,
+    "maximum_filename_utf16_units": 255,
+    "hidden_source_fixture_copied": true,
+    "destination_hidden_attribute_present": false,
+    "actual_target_names_after_undo": [
+      "QA Control.txt",
+      "QA FALL.TXT"
+    ],
+    "expected_target_names_after_undo": [
+      "QA Control.txt",
+      "QA FALL.TXT"
+    ],
+    "original_content_after_undo": "cb92459adfb382ff8cdc41e23253c2cde2297b5bbcfad5ca02c8f069089b4b4f",
+    "control_content_after_undo": "d0c7d061987f64df7683a4a8f55b9abc37110639beb3079859294d19645d0968",
+    "source_intact_after_undo": true,
+    "linux_names_after_undo": [
+      "QA Control.txt",
+      "QA FALL.TXT"
+    ],
+    "result": "passed",
+    "window_closed": true,
+    "temporary_exfat_folder_removed": true
+  },
+  "backend_filesystem": "exFAT on a private 64 MiB image",
+  "access_transport": "WSL UNC redirector",
+  "mount_and_cleanup_log_sha256": "ed57adb121e4890850cd67aeeb512b5efeb5e1d80034f82df4cd9deeef8f6f64",
+  "outstanding": "The host lacks a healthy direct Windows exFAT test volume. In the WSL run the hidden fixture bytes were preserved, but the Windows hidden attribute was not presented by the destination."
+}
