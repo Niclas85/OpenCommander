@@ -1,0 +1,328 @@
+{
+  "product_commit": "7d237b52",
+  "build": "Windows v158 x64",
+  "date_local": "2026-12-17",
+  "zip_sha256": "f18a93977e33d3c539d861daadf95261c9cb28dbe26ef2b81d734473c739376a",
+  "exact_exe_webdav_and_ntfs": {
+    "case": "708-QUEUE",
+    "package": "Windows v158 / 7d237b52",
+    "manifest_sha256": "ce6dd06315a526b365bb9372e72953038a942ac5a5335b027f1f731fb92cb6b4",
+    "exe_sha256": "c156b888dab3633df2aa9bd43668d544a8f2e92067407ade1a29c573a9137359",
+    "transfer_ids": {
+      "QA remote 0.bin": "bfdbca925bdb403dbd8d408aa472567b",
+      "QA remote 1.bin": "b26255b90a0b476290981c5d252c0a76",
+      "QA remote 2.bin": "0428948e9eef4bef8ccc7070fe06b175",
+      "QA remote 3.bin": "bbcd7fabd8434c4ebda0c56c3b61b96f",
+      "QA local final.bin": "89a47256e3c3475e9ff0fa117f2e00fa"
+    },
+    "zip_sha256": "f18a93977e33d3c539d861daadf95261c9cb28dbe26ef2b81d734473c739376a",
+    "observed": [
+      [
+        {
+          "Name": "Parallel: 1/1",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true
+        }
+      ],
+      [
+        {
+          "Name": "Parallel: 4/4",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true
+        }
+      ],
+      [
+        {
+          "Name": "Parallel: 4/2",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true
+        }
+      ],
+      [
+        {
+          "Name": "Parallel: 2/2",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true
+        }
+      ],
+      [
+        {
+          "Name": "Parallel: 0/2",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true
+        }
+      ]
+    ],
+    "local_started_with_a_webdav_job_still_running": true,
+    "parallel_limit_after_restart": [
+      {
+        "Name": "Parallel: 0/2",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true
+      }
+    ],
+    "file_sha256": {
+      "QA remote 0.bin": "0c54450dbbfa8a39de61b088280dd8ce058b363d1b58bcdef53d50151cf9e766",
+      "QA remote 1.bin": "a7957689e3de21b25e34883377b83ed53db2cac4a48c29c24722d839ebccd94e",
+      "QA remote 2.bin": "caa03ff13e7c4681d680bc579ec38f741e5b2f2189bc5770b5dac8785ad7af60",
+      "QA remote 3.bin": "40ee91dd80dd4a091ba663647255bfdf5d9cfa4aa3f4c4d47dc837b8ba526702",
+      "QA local final.bin": "1448d06b08f61f56e5729215c0a505235f72e759aaa111eede0087cc27feded0"
+    },
+    "independent_control_sha256": "23367708d51e18b1b25719fb18e93b848945f42b5fcaf2dafe5aabc8fb9725b6",
+    "copy_receipts": 5,
+    "status": "passed",
+    "measured_parallelism": [
+      "1/1",
+      "4/4",
+      "4/2",
+      "2/2",
+      "0/2"
+    ],
+    "owned_test_window_closed": true,
+    "mount_process_closed": true
+  },
+  "exact_exe_queue_pages": {
+    "case": "JOB-03 / 708-QUEUE-PAGES",
+    "old_build": "Windows v99 / d37e803d",
+    "old_package": {
+      "exe_sha256": "b8f08075a47ae311e79ce546d079f32246e4a53c8cb0f12673cc1d5ad434c72b",
+      "manifest_sha256": "39961ce6a7f056608f4cf359b4c6d41ebf18b6df3021a3a2f2037f75eb5bb722"
+    },
+    "new_build": "Windows v158 / 7d237b52",
+    "new_package": {
+      "exe_sha256": "c156b888dab3633df2aa9bd43668d544a8f2e92067407ade1a29c573a9137359",
+      "manifest_sha256": "ce6dd06315a526b365bb9372e72953038a942ac5a5335b027f1f731fb92cb6b4"
+    },
+    "screenshots": [
+      {
+        "label": "before-clear",
+        "name": "before-clear.png",
+        "sha256": "7ef6dcc9cd06ca2edd12e78f94d36716ad6ed5022550b3f714c1092757fa9a1a",
+        "original_sha256": "1879534be33030ea88610d87e6ab1e994cb98e4e323bc34206aeb4c0896f5c33",
+        "original_local_path": "build/qa-v158-place-identity/2369abda69/before-clear.png"
+      },
+      {
+        "label": "after-clear",
+        "name": "after-clear.png",
+        "sha256": "186dbd970484c7198e2a1acb62130059a5b4fd058fc36866113da60110978783",
+        "original_sha256": "ed99c08464b9aa3e89491489f09c422cc47444be98fb72c098d8958679d30e24",
+        "original_local_path": "build/qa-v158-place-identity/2369abda69/after-clear.png"
+      },
+      {
+        "label": "paused-after-restart",
+        "name": "paused-after-restart.png",
+        "sha256": "502c363ff7ef2ee01a20461478a3c10d193f488af8c65bf56f30476e3e90d68d",
+        "original_sha256": "2c323c71d4563203a12a670fe6ff1dfcc782dc611517097c5817a5b279067b15",
+        "original_local_path": "build/qa-v158-place-identity/2369abda69/paused-after-restart.png"
+      }
+    ],
+    "work_area_dpi": 96,
+    "parallel": [
+      [
+        {
+          "Name": "Parallel: 0/1",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true,
+          "Left": 880.0,
+          "Top": 691.0,
+          "Width": 63.0,
+          "Height": 35.0,
+          "Text": null,
+          "Selected": null
+        }
+      ],
+      [
+        {
+          "Name": "Parallel: 0/3",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true,
+          "Left": 880.0,
+          "Top": 691.0,
+          "Width": 63.0,
+          "Height": 35.0,
+          "Text": null,
+          "Selected": null
+        }
+      ],
+      [
+        {
+          "Name": "Parallel: 0/4",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true,
+          "Left": 880.0,
+          "Top": 691.0,
+          "Width": 63.0,
+          "Height": 35.0,
+          "Text": null,
+          "Selected": null
+        }
+      ],
+      [
+        {
+          "Name": "Parallel: 0/2",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true,
+          "Left": 880.0,
+          "Top": 691.0,
+          "Width": 63.0,
+          "Height": 35.0,
+          "Text": null,
+          "Selected": null
+        }
+      ]
+    ],
+    "page_initial": [
+      {
+        "Name": "1/2",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 1168.0,
+        "Top": 691.0,
+        "Width": 19.0,
+        "Height": 35.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "page_last": [
+      {
+        "Name": "2/2",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 1168.0,
+        "Top": 691.0,
+        "Width": 19.0,
+        "Height": 35.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "single_paused_card": [
+      {
+        "Name": "Resume",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 1246.0,
+        "Top": 868.0,
+        "Width": 65.0,
+        "Height": 30.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "staged_checkpoint_survived_cleanup": true,
+    "parallel_after_restart": [
+      {
+        "Name": "Parallel: 0/2",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 1147.0,
+        "Top": 782.0,
+        "Width": 63.0,
+        "Height": 35.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "saved_job_after_restart": "041e9d8804d84945adfe834ce3fca848",
+    "staged_checkpoint_survived_restart": true,
+    "staged_prefix_sha256": "1d784afb747dc3f14b6276bf524e38d5d140d5b3da93b4fc91b6d34bce6c2159",
+    "resumed_completed_card": "Copy · Paused sentinel.txt · Completed · 100% · 3.0 MiB / 3.0 MiB",
+    "undo_action": {
+      "Name": "Undo",
+      "Action": "invoke"
+    },
+    "status": "passed",
+    "complete_copy_hashes": {
+      "QA completed 00.txt": "496f84c685802d946f4310cf6e874598cc8a18fc70405d3c1ae11eba750bc307",
+      "QA completed 01.txt": "faf384635bc9eb11a6c06b48be24cb25609ccf08cad6c95e7a8549fccaccd7ec",
+      "QA completed 02.txt": "10f04fc66556afb0b63cf7ee86eb8f72487cbd397b50c60c93b2eb370bc2ff93",
+      "QA completed 03.txt": "9624330a9e58564a0bf6104879a54c469dea5be6006d3e952d82969c5f3cc319",
+      "QA completed 04.txt": "1427e4bb4c97839f68a9b19ff596e07c251d0950f301ed572f9e8da14e898a24",
+      "QA completed 05.txt": "1c1aa9d7a6b8414912e73011f6258835a02e57038c125f97add0c5f448a8a2ba",
+      "QA completed 06.txt": "a37edeca8865859675f0e513806af4b0cba51f5f55b685c54a6d66b263f5bd0c",
+      "QA completed 07.txt": "5940acb35d232171d32f0a0537d71b5737b3d457abeefb0dccd6a0bb1e9edf00",
+      "QA completed 08.txt": "0f6898cf46842a8a41e3ed43e37c85b37da424b4c2dfd9639c0fc1cd32133b1c",
+      "QA completed 09.txt": "8dd81a2b8ddc3eaa5f30eb105e49e1a1af0fafd97183fe4fec728871e3b2878d",
+      "QA completed 10.txt": "7161f32eb899e41518e94d2eb77a52a8c2ba7bf05fc71a474a8403e22071a9d1",
+      "QA completed 11.txt": "a3df78bbdaf37c4b55ed0b1e3c51fd682763a3da50744867888e4bdd9eebfa83",
+      "QA completed 12.txt": "e32520475e9b6dd1b7644509ccbc6757687598b9073819bc38738bc9434b235c",
+      "QA completed 13.txt": "dc6facba82e3b2560b8051ab802986f6ada30e1c0584205fb54b74a02870d99e",
+      "QA completed 14.txt": "bdc37bcf40dabaffdfd716aeb9854c5922a048f716d2dcae600637e453d9a66e",
+      "QA completed 15.txt": "6b0a2d7afd816103792d92ba8bef472822d7cc95135d018af81fa3dcaf479438",
+      "QA completed 16.txt": "7a1b219e05f5b5b42b47fcd43e5e523daec29cd3ce629e3516cf70365741f164",
+      "QA completed 17.txt": "005563b47351bc70d16c46e63213a5e99c584fd77e1d2d0d6d744da356c22b97",
+      "QA completed 18.txt": "3224d4aa1b7e8e8b40dc4a9afb3e0841a17af89182370235213a79bb6d15271f",
+      "QA completed 19.txt": "659900044028c1a33635c5c54f0e63627d6eb9defc17bd9b46cbbef28d6eb61b",
+      "QA completed 20.txt": "cf1c429a020ed9e816bec7ce6b18a9963f1a0857474154d877356bea12c3cd53",
+      "QA completed 21.txt": "2bb688cb53b3ca70a5d009d5fcccbe4d4233b2bd9464216e34d2b5d54b3bd481",
+      "QA completed 22.txt": "a4c6c7276320409288d1264e19e1ff0284fcddd5fb02d30508a03d1c2c181e46",
+      "QA completed 23.txt": "d17dfb49ef010f065570dcc3f638257088cace4eb605d09fc143646493c16f1b",
+      "QA completed 24.txt": "122297d1a904889882c4bb5b9dc3afc42ced65b1b040750f869c69ce35296306",
+      "QA completed 25.txt": "5df9d6bd97d30722e3184679ce3a0afb5cf352996df4c19ea29661317120f427",
+      "QA completed 26.txt": "f5cd12901d1684f2eb93b0a47776775f7f56dbdeab9cb03f0b7bbb6607a61953",
+      "QA completed 27.txt": "ec257a62fd1a6b6fc2a2633515556a2797a14e071020f505945fd641039412c8",
+      "QA completed 28.txt": "bee5ce9ce4c9ac393f2cf4d614dacf48f908e9c79efdd49ff757576612c24529",
+      "QA completed 29.txt": "fbbc168667c4af3315c7dd25d7a2ddafdccc4b0bfdb4e1c1e30b1f6f111ce1ba",
+      "QA completed 30.txt": "10a81794f3a0b6697f530deac62c45625265737647c362d5d753117e9793e39f",
+      "QA completed 31.txt": "087994301cf5e8cda61bde3434b2f3c57ee203d8e3060ab009d66fcd2cf56f50",
+      "QA completed 32.txt": "f406862bf9224d3d19a98702eb1610f3a443a6b110040580be104f5b573180c1",
+      "QA completed 33.txt": "f0303ce2e1cee7094e9359ace7391e830f607028ac7ba5a3afa10eefbd8892b0",
+      "QA completed 34.txt": "3094c68e8439bee9d08b9cb17afcdd161049ff4ba2e18900778211e8c4dbd03e",
+      "QA completed 35.txt": "ddc4a9c11ac7b8cf4a2383ae322b8a994ec5dfe97037edb520e1761a478e498a",
+      "QA completed 36.txt": "8b8dc9c55ded3edee4cc1608d16bb99b8e21bbcdc232c972d1180c9b35020258",
+      "QA completed 37.txt": "a37120525c0d6cd8a733611a9c0dd477915da628cea8f51744aa80c88fb29eb9",
+      "QA completed 38.txt": "223a74e0c147ce0f5908b43f121f764c249c3d8bc482f98863320db022af9bbe",
+      "QA completed 39.txt": "f82fe1f5e32eca15e9932c8e37c897ebc6a0f8800d1cc1d915aa65b115f47dfe",
+      "QA completed 40.txt": "9480b32b24746638e796ef7769df427adab87262bfe6bb5b8dac02e655fe2858",
+      "QA completed 41.txt": "fa9bc6eb4a3bd38d12732e82820ba2429fedcf408538187e4b30625f9781e1fb",
+      "QA completed 42.txt": "8eebf6a9c723c582de73673fc517e48df9f07231e97acfe4571039be7eb977ac",
+      "QA completed 43.txt": "026dfdc73244e8edf4ba51dc7c1242c5c7d3ecbee14e95fdd5c192caf378fad8",
+      "QA completed 44.txt": "fe60dbdcf6effc911995c8faf0894acae1f10b6dce684661b7ef6240a0a5d6f3",
+      "QA completed 45.txt": "3c06a035c8345d77dd4c9c3c27853487921d7d948ea1b3e5989f59697a51e7c5",
+      "QA completed 46.txt": "2fb4e38c1254f5ac2af6265d7a336adb85c04024941ae8ce9bf244ad3f384ffb",
+      "QA completed 47.txt": "d218937c1e28c924f18197f54103ec11b687bb5d6eaf537aea47217aeab40750",
+      "QA completed 48.txt": "129586c50312c75147b855f11c1c6db72a01329679deb67eca769f56d21a5c6b",
+      "QA completed 49.txt": "608b950b8a9bbbe9dc0657973371191c90ba2ba2fb80e0bde87d1b68b1630851",
+      "QA completed 50.txt": "6bef934439939c4e5cffe8ae4955ca779d67f741d8cb8bda7b30e3f9eb0f2102"
+    },
+    "paused_job_id": "041e9d8804d84945adfe834ce3fca848",
+    "paused_copy_sha256": "786e939f7cc0fa33138d59c7ae84ce06159e5c419781757725c6d59b18ac773a",
+    "resumed_after_new_process": true,
+    "undo_restored_previous_targets": true,
+    "owned_process_closed": true
+  },
+  "native_frozen_regressions": {
+    "passed": 8,
+    "junit_sha256": "c89305f90e7977f878ebf15bef15412ad17e0d24d4f1483889561720fa730115",
+    "test_names": [
+      "test_parallel_transfers_have_independent_controls_and_responsive_gui",
+      "test_parallel_selector_changes_capacity_without_interrupting_running_jobs",
+      "test_parallel_conflicting_copy_and_move_wait_for_same_path",
+      "test_parallel_cancel_one_preserves_other_transfer",
+      "test_parallel_close_saves_all_active_transfers",
+      "test_parallel_paused_job_reserves_source_against_later_move",
+      "test_parallel_reserves_keep_both_filename_family",
+      "test_windows_clear_completed_restarts_paging_and_explains_empty_filters"
+    ]
+  },
+  "screenshots": {
+    "before-clear.png": "v158-queue-before-clear.png",
+    "after-clear.png": "v158-queue-after-clear.png"
+  },
+  "provider_scope": "Four real WebDAV transfers from an isolated loopback test service. No external WebDAV server or live cloud account was used."
+}
