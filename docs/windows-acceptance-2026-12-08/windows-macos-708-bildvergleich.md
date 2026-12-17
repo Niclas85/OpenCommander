@@ -23,6 +23,24 @@ Im Mac-PNG zur hellen Suche steht rechts «0/1 | 31 bytes». Das Windows-Paket v
 
 [Nachweis mit Prüfsummen](../evidence/windows-goal-local/nav-06-07-windows-v179-pane-file-sizes-afb065ff.json)
 
+### Windows v179 · Ansichten des aktuellen Pakets
+
+Die entpackte Windows-App v179 erzeugte 20 Aufnahmen mit synthetischen NTFS-Dateien. Deutsch und Englisch, Hell und Dunkel, kompakte Fenster und 100, 150 und 200 Prozent Qt-Prozessskalierung sind dokumentiert. Die fünf Mac-PNGs stimmen mit der Git-Bildreferenz überein. [Bildmanifest](../evidence/windows-goal-local/windows-v179-native-visual-comparison-afb065ff.json)
+
+| Ansicht | Windows-Aufnahmen |
+| --- | --- |
+| Werkzeugleiste, Orte und Dateibereiche | [Ansicht 1](../../build/qa-v179-pane-file-size/native-comparison-4b0f136b7c/captures/windows/main-en-light-1.png) · [Ansicht 2](../../build/qa-v179-pane-file-size/native-comparison-4b0f136b7c/captures/windows/main-de-light-1.5-compact.png) |
+| Suche und Ergebnispfade | [Ansicht 1](../../build/qa-v179-pane-file-size/native-comparison-4b0f136b7c/captures/windows/search-en-light-1.png) · [Ansicht 2](../../build/qa-v179-pane-file-size/native-comparison-4b0f136b7c/captures/windows/search-results-de-dark-1.5.png) |
+| Orte und Verbindungen | [Ansicht 1](../../build/qa-v179-pane-file-size/native-comparison-4b0f136b7c/captures/windows/locations-en-light-1.5-compact.png) · [Ansicht 2](../../build/qa-v179-pane-file-size/native-comparison-4b0f136b7c/captures/windows/connections-de-dark-1.5-compact.png) |
+| iCloud-Assistent | [Ansicht 1](../../build/qa-v179-pane-file-size/native-comparison-4b0f136b7c/captures/windows/icloud-de-light-1.png) · [Ansicht 2](../../build/qa-v179-pane-file-size/native-comparison-4b0f136b7c/captures/windows/icloud-de-dark-2-compact.png) |
+| Übertragungen und Historie | [Ansicht 1](../../build/qa-v179-pane-file-size/native-comparison-4b0f136b7c/captures/windows/transfers-de-dark-1.5-compact.png) · [Ansicht 2](../../build/qa-v179-pane-file-size/native-comparison-4b0f136b7c/captures/windows/history-de-dark-1.5-compact.png) |
+| Hilfe | [Ansicht 1](../../build/qa-v179-pane-file-size/native-comparison-4b0f136b7c/captures/windows/help-de-light-1.png) · [Ansicht 2](../../build/qa-v179-pane-file-size/native-comparison-4b0f136b7c/captures/windows/help-en-dark-1.5.png) |
+| Kontextmenü und Vorschau | [Kontextmenü](../../build/qa-v178-dropbox-trash-confirm-version/a0d2053850/context-menu-en-light-1.png) · [Textvorschau](../../build/qa-v178-dropbox-trash-confirm-version/a0d2053850/text-preview-en-light-1.png) · [Bildvorschau](../../build/qa-v178-dropbox-trash-confirm-version/a0d2053850/image-preview-en-light-1.png) · [Kontextmenü](../../build/qa-v178-dropbox-trash-confirm-version/a0d2053850/context-menu-de-dark-1.5.png) · [Textvorschau](../../build/qa-v178-dropbox-trash-confirm-version/a0d2053850/text-preview-de-dark-1.5.png) · [Bildvorschau](../../build/qa-v178-dropbox-trash-confirm-version/a0d2053850/image-preview-de-dark-1.5.png) |
+
+Windows verwendet native Dateisymbole, Laufwerksbuchstaben und eigene Qt-Dialogfenster. Die kleinere Ansicht lässt die Werkzeugleiste horizontal scrollen. Der Suchdialog zeigt die Eingabefelder in der Reihenfolge der Mac-Bilder und belässt Treffer mit ihren Pfaden im Dialog. Beim iCloud-Assistenten bleiben Anmeldung, Import und Website getrennt sichtbar. Für die Übertragungssteuerung, Historie, Verbindungen und Hilfe fehlen entsprechende Mac-Gegenaufnahmen. Die vorhandenen Mac-Bilder stammen aus älteren Builds.
+
+Das Windows-Kontextmenü unterscheidet Zwischenablage und direkte Übertragung. Die entpackte App zeigte Text- und Bildvorschau auf Englisch in Hell bei 100 % und auf Deutsch in Dunkel bei 150 % Qt-Skalierung. Die direkte Kopie behielt ihre SHA-256. Rückgängig entfernte die Kopie und erhielt die Testdateien. [Prüfbeleg mit Prüfsummen](../evidence/windows-goal-local/windows-v179-native-context-preview-afb065ff.json)
+
 ### Windows v178 · Vergleichsaufnahmen des entpackten Pakets
 
 V178 erzeugte 20 Aufnahmen im privaten Windows-Desktop. Die Reihe enthält Hell und Dunkel, Deutsch und Englisch, kompakte Fenster sowie 100, 150 und 200 Prozent Qt-Prozessskalierung. Die fünf älteren Mac-Referenzbilder stimmen per SHA-256 mit der Git-Referenz überein. [Bildmanifest](../evidence/windows-goal-local/windows-v178-native-visual-comparison-ed42da5c.json)
