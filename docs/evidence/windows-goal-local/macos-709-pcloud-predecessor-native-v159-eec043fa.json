@@ -1,0 +1,23 @@
+{
+  "product_commit": "eec043fa",
+  "build": "Windows v159 x64",
+  "case": "708-TRASH-GUARDS",
+  "mac_reference": "0842dfc",
+  "exe_sha256": "cb949e8ab04ec3712f88084b35f93da7511265a151cee4186a9b3798a8c6f183",
+  "zip_sha256": "6170cecb80e0f9d70ddd0aa337b7914071b0a445ab2f52c6a1d9e3879d0c9365",
+  "status": "passed",
+  "independent_sha256": "52f1fda53083f4487707242b552741f004b3e5d2b67af8c84f5dcfb568cc2d4c",
+  "alias_predecessor_completed_before_provider": true,
+  "alias_copy_sha256": "4678162637f18cc73fabc9b27dab72ab12d36aeb4633c1a08f156a0bed9fcd77",
+  "delete_requests": 1,
+  "content_requests": 0,
+  "provider_trash_received": true,
+  "independent_completed_during_provider": true,
+  "provider_receipt_destination": "pCloud",
+  "window_closed": true,
+  "owned_mounts_removed": true,
+  "date_local": "2026-12-17",
+  "scope": "Unmodified v159 OpenCommander EXE and helpers. The isolated tool adapter forwarded listing and deletion to the original packaged rclone with a per-process TLS certificate and a loopback pCloud API. Separate real native WinFsp mounts used rclone and a local WebDAV alias. Only synthetic files and credentials were used.",
+  "expected": "An already paused transfer on a claimed alias must finish before provider deletion. An unrelated NTFS transfer can finish while the provider reply is held. The confirmed deletion must produce a pCloud receipt without fetching file data.",
+  "remaining": "The pCloud API was local and controlled. This proof is not a fresh login or provider-side restoration on a live pCloud EU account."
+}
