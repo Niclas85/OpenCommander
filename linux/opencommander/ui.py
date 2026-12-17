@@ -1600,8 +1600,29 @@ class Pane(QFrame):
         self.filter_hint.setText((f'{shown} von {total} Einträgen · Filter aktiv' if de else
                                   f'{shown} of {total} entries · Filter active') if shown else
                                  ('Keine Treffer für diesen Filter.' if de else 'No matches for this filter.'))
-        self.selected_label.setText(f'{len(selected)} {self.main.tr_key("selected")}  ·  '
-            f'{shown} {self.main.tr_key("item" if shown == 1 else "items")}')
+        summary = (f'{len(selected)} {self.main.tr_key("selected")}  ·  '
+                   f'{shown} {self.main.tr_key("item" if shown == 1 else "items")}')
+        if os.name == 'nt':
+            tooltip = summary
+            if selected:
+                entries = selected
+            elif filtered:
+                entries = [self.entry_at(self.proxy.index(row, 0)) for row in range(shown)]
+            else:
+                entries = self.model.entries
+            sizes = [entry.size for entry in entries
+                     if not (entry.directory or entry.link or entry.error) and entry.size >= 0
+                     and not (len(entry.provider_version or ()) == 5
+                              and str(entry.provider_version[4]).startswith('application/vnd.google-apps.'))]
+            summary = f'{len(selected)}/{shown}'
+            if sizes:
+                size = human_size(sum(sizes))
+                if len(sizes) != len(entries):
+                    size = f'≥ {size}'
+                tooltip += '\n' + self.main.tr_key('pane_file_size_summary').format(size=size)
+                summary += f'  ·  {size}'
+            self.selected_label.setToolTip(tooltip)
+        self.selected_label.setText(summary)
         if self.main.active is self:
             self.main.update_context_actions()
 

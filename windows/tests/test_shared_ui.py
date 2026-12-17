@@ -2,6 +2,38 @@
 from test_ui import *
 
 
+def test_windows_pane_summary_uses_selected_or_visible_file_sizes(window, app):
+    from PySide6.QtCore import QItemSelectionModel
+
+    window.change_language('en')
+    pane, other = window.panes
+    directory = other.directory / 'Folder'
+    directory.mkdir()
+    (directory / 'Nested.txt').write_bytes(b'ignored')
+    (other.directory / 'Alpha.txt').write_bytes(b'A' * 31)
+    (other.directory / 'Beta.txt').write_bytes(b'B' * 59)
+    other.refresh()
+    wait(app, lambda: other.selected_label.text() == '0/3  ·  ≥ 90 B')
+
+    selection = other.table.selectionModel()
+    selection.select(other.proxy.index(1, 0), QItemSelectionModel.Select | QItemSelectionModel.Rows)
+    assert other.selected_label.text() == '1/3  ·  31 B'
+    selection.select(other.proxy.index(2, 0), QItemSelectionModel.Select | QItemSelectionModel.Rows)
+    assert other.selected_label.text() == '2/3  ·  90 B'
+    assert pane.selected_label.text() != other.selected_label.text()
+    selection.clearSelection()
+
+    other.filter.setText('Beta')
+    assert other.selected_label.text() == '0/1  ·  59 B'
+    window.change_language('de')
+    assert '59 B aus bekannten Dateigrößen' in other.selected_label.toolTip()
+    other.filter.setText('Folder')
+    assert other.selected_label.text() == '0/1'
+    assert 'Dateigrößen' not in other.selected_label.toolTip()
+    other.filter.setText('No results')
+    assert other.selected_label.text() == '0/0'
+
+
 @pytest.mark.parametrize('language, copy_label, cut_label, transfer_label', [
     ('en', 'Copy', 'Cut', 'Copy to other pane'),
     ('de', 'Kopieren', 'Ausschneiden', 'In anderen Bereich kopieren'),
