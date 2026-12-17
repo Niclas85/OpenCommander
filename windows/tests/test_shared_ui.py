@@ -277,6 +277,49 @@ def test_windows_explorer_hover_scrolls_and_stops_without_a_drop(window_without_
     assert not window.engine.history and not window.engine.transfers.jobs()
 
 
+@pytest.mark.parametrize('pointer_stays_inside', [True, False])
+def test_windows_explorer_hover_tracks_the_pointer_after_the_view_moves(
+        window_without_integration_scan, app, pointer_stays_inside):
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent
+    from opencommander.file_drag import clipped_viewport
+
+    window = window_without_integration_scan
+    left, right = window.panes
+    for row in range(40):
+        (right.directory / f'Row {row:02d}.txt').write_text(str(row), encoding='utf-8')
+    right.refresh()
+    wait(app, lambda: right.proxy.rowCount() == 40)
+    table = right.table
+    viewport = table.viewport()
+    bar = table.verticalScrollBar()
+    app.processEvents()
+    visible = clipped_viewport(viewport, window.centralWidget())
+    assert visible.height() > 90 and bar.maximum() > 0
+    offset = 42 if pointer_stays_inside else 8
+    position = QPoint(visible.center().x(), visible.bottom() - offset)
+    stationary_pointer = viewport.mapToGlobal(position)
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(str(left.directory / 'Grüße.txt'))])
+    bar.setValue(0)
+    event = QDragEnterEvent(position, Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier)
+    table.dragEnterEvent(event)
+    assert event.isAccepted()
+    window.move(window.pos() - QPoint(0, offset - 8 if pointer_stays_inside else 30))
+    mapped = viewport.mapFromGlobal(stationary_pointer)
+    assert visible.contains(mapped) == pointer_stays_inside
+    try:
+        if pointer_stays_inside:
+            assert mapped.y() > visible.bottom() - 24
+            wait(app, lambda: bar.value() > 0, timeout=2)
+        else:
+            wait(app, lambda: not table.windows_drop_hover.timer.isActive(), timeout=2)
+            assert bar.value() == 0
+    finally:
+        table.dragLeaveEvent(QDragLeaveEvent())
+    assert not window.engine.transfers.jobs() and not window.engine.history
+
+
 def test_windows_explorer_hover_expands_a_tree_branch_without_dropping(window, app):
     from PySide6.QtCore import QPoint
     from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDragMoveEvent

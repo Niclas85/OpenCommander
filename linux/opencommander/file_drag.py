@@ -53,7 +53,7 @@ class ExplorerDropHover(QObject):
         super().__init__(view)
         self.view = view
         self.tree = view if view is view.pane.tree else None
-        self.point = QPoint()
+        self.global_position = QPoint()
         self.branch = QPersistentModelIndex()
         self.expand_at = 0
         self.timer = QTimer(self)
@@ -61,19 +61,19 @@ class ExplorerDropHover(QObject):
         self.timer.timeout.connect(self.tick)
 
     def update(self, point):
-        self.point = point
+        self.global_position = self.view.viewport().mapToGlobal(point)
         if not self.timer.isActive():
             self.timer.start()
-        self.update_branch(time.monotonic())
+        self.update_branch(point, time.monotonic())
 
     def stop(self):
         self.timer.stop()
         self.branch = QPersistentModelIndex()
 
-    def update_branch(self, now):
+    def update_branch(self, point, now):
         if self.tree is None:
             return False
-        index = self.tree.indexAt(self.point)
+        index = self.tree.indexAt(point)
         if index != self.branch:
             self.branch = QPersistentModelIndex(index)
             self.expand_at = now + .65
@@ -89,13 +89,15 @@ class ExplorerDropHover(QObject):
         main = self.view.pane.main
         viewport = self.view.viewport()
         visible = clipped_viewport(viewport, main.centralWidget())
+        # The pane can move while Windows supplies no new drag event.
+        point = viewport.mapFromGlobal(self.global_position)
         if (main.closing or (main.busy and not main.operation_running)
-                or not viewport.isVisible() or not visible.contains(self.point)):
+                or not viewport.isVisible() or not visible.contains(point)):
             self.stop()
             return
-        if self.update_branch(time.monotonic()):
+        if self.update_branch(point, time.monotonic()):
             return
-        y = self.point.y()
+        y = point.y()
         edge = min(24, visible.height() // 3)
         delta = -1 if y < visible.top() + edge else 1 if y > visible.bottom() - edge else 0
         if delta:
