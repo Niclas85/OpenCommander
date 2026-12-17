@@ -952,17 +952,20 @@ class FileEngine:
                     from .linux_webdav_creation import require_verifiable_undo
                     require_verifiable_undo(self.state_dir, target)
                 snapshot = recorded_snapshot(record, target, self.check_cancel, state=self.state_dir)
-                if record['snapshot'] is None or snapshot != record['snapshot']:
+                expected_snapshot = record['snapshot']
+                publication = record.get('cloud_publication')
+                # A failed mount read can hide a provider outage. Check the
+                # provider diagnosis even though Undo still needs a local proof.
+                if publication and expected_snapshot is not None and snapshot in (None, expected_snapshot):
+                    from .cloud_readback import verify_undo_target
+                    verify_undo_target(self, target, publication)
+                if expected_snapshot is None or snapshot != expected_snapshot:
                     raise UndoConflict('undo_target_changed', target)
                 if proof := record.get('cloud_creation'):
                     from .cloud_readback import confirm_metadata
                     from .cloud_targets import verify_empty_creation
                     confirm_metadata(self, proof['scope'], target, proof['stamps'])
                     verify_empty_creation(target, folder=proof['stamps']['.'][2])
-                publication = record.get('cloud_publication')
-                if publication:
-                    from .cloud_readback import verify_undo_target
-                    verify_undo_target(self, target, publication)
                 if record.get('drive_source') and not record.get('drive_source_restored'):
                     from .google_relocation import restore_proof, verify_destination_scope
                     restore_proof(self, record['drive_source'], frozen=target)

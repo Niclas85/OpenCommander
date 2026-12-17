@@ -236,6 +236,39 @@ def test_same_size_edit_even_with_original_mtime_stops_undo(fixture):
     assert target.read_text() == 'two'
 
 
+@pytest.mark.parametrize('offline', [True, False])
+def test_undo_reports_provider_outage_when_mount_cannot_verify_copy(fixture, monkeypatch, offline):
+    from opencommander import cloud_readback
+    from opencommander.cloud_listing import CloudError
+
+    engine, left, right = fixture
+    source = write(left / 'cloud copy.txt')
+    engine.transfer([source], right)
+    target = right / source.name
+    record = engine.history[0]['records'][0]
+    record['cloud_publication'] = {'scope': {}, 'stamps': {'.': ['fixture']}}
+    engine.save()
+
+    def provider_metadata(_engine, scope, path, stamps):
+        assert path == target
+        assert scope == {}
+        assert stamps == {'.': ['fixture']}
+        if offline:
+            raise CloudError('Temporary cloud connection error', retryable=True)
+
+    monkeypatch.setattr(ops, 'recorded_snapshot', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cloud_readback, 'confirm_metadata', provider_metadata)
+    expected = 'Temporary cloud connection error' if offline else 'file changed or cannot be verified'
+    with pytest.raises(SafetyError, match=expected):
+        engine.undo()
+
+    assert source.read_bytes() == target.read_bytes()
+    assert not list(right.glob('.OpenCommanderUndo-*'))
+    saved = FileEngine(engine.state_dir).history[0]
+    assert expected in saved['undo_error']['message']
+    assert not saved['records'][0]['reverted']
+
+
 @pytest.mark.parametrize('change', ['inode', 'content', 'metadata', 'mount'])
 def test_provider_undo_after_directory_cache_refresh(fixture, monkeypatch, change):
     from opencommander import provider_mounts
