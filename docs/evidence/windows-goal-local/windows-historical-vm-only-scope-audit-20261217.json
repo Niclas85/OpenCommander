@@ -1,0 +1,108 @@
+{
+  "checked_at_utc": "2026-12-17T16:25:06.375800+00:00",
+  "package_identity_verified": {
+    "product_commit": "27401dd28625eae1d8919466e2a7a69a52d4bd8b",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "aeca04c36002f08aa408f20d6b640f5d8c52819ad8ec262112437b3ba65e620c",
+    "zip_bytes": 127207461,
+    "bundle_exe_sha256": "db7cd499e1c18e4c602b2c90c94d36be07ad2d46cea707110f0a05e808a54430",
+    "manifest_sha256": "59beaf47cf3525c1067ff6969ca02010cde24ed502ad63c55f51f96677bb54d7",
+    "checked_publisher_google": true
+  },
+  "source_register": "docs/cross-platform-regressions.md",
+  "scope": "Short Windows host tests only. Guest-only preparations and endurance-run harnesses were excluded at the user's request. None was marked as passed. The 158 practical case statuses are unchanged.",
+  "excluded_historical_vm_scenarios": [
+    {
+      "id": "REG-XP-013",
+      "prior_status": "Blockiert",
+      "prior_observation": "Windows-v77-Paket und entpackte EXE sind auf dem Host geprüft. Der erforderliche Abgleich und Start im separaten Gast fehlen.",
+      "prior_blocker": "Erreichbarer separater Windows-Testgast fehlt. Paket- und EXE-Prüfsummen im Gast vor dem Start abgleichen und den Start- oder Abbruchlauf zeitlich prüfen.",
+      "current_status": "Nicht zutreffend",
+      "excluded_vm_setup": "Signatur- und Startvorprüfung im Gast."
+    },
+    {
+      "id": "REG-XP-019",
+      "prior_status": "Blockiert",
+      "prior_observation": "Voraussetzungen am nativen Windows-Testrechner geprüft. Ein Regressionslauf war damit nicht möglich.",
+      "prior_blocker": "Erreichbarer separater Windows-Testgast fehlt. Getrenntes Desktop-Testkonto und kontrollierbarer Wechsel aus einem zweiten Gastkonto.",
+      "current_status": "Nicht zutreffend",
+      "excluded_vm_setup": "Falsche automatische Anmeldung beim Administratorkonto des Gasts."
+    },
+    {
+      "id": "REG-XP-020",
+      "prior_status": "Blockiert",
+      "prior_observation": "Voraussetzungen am nativen Windows-Testrechner geprüft. Ein Regressionslauf war damit nicht möglich.",
+      "prior_blocker": "Erreichbarer separater Windows-Testgast fehlt. Gemeinsame Host-/Gast-Freigabe für das eigene 64-MiB-Abbild und unabhängige Prüfsummenmessung im Gast.",
+      "current_status": "Nicht zutreffend",
+      "excluded_vm_setup": "Bereitstellung eines NTFS-Abbilds über eine gemeinsame Host-/Gast-Freigabe."
+    },
+    {
+      "id": "REG-XP-031",
+      "prior_status": "Blockiert",
+      "prior_observation": "Voraussetzungen am nativen Windows-Testrechner geprüft. Ein Regressionslauf war damit nicht möglich.",
+      "prior_blocker": "Erreichbarer separater Windows-Testgast fehlt. Host-/Gast-Freigabe und unterstützter Windows-Dienst zum schreibgeschützten Einbinden des geprüften NTFS-Abbilds.",
+      "current_status": "Nicht zutreffend",
+      "excluded_vm_setup": "Lesen und Registrieren eines Abbilds aus einer Host-/Gast-Freigabe. Die separaten nativen NTFS-Tests bleiben in ihren Fällen offen."
+    },
+    {
+      "id": "REG-XP-039",
+      "prior_status": "Blockiert",
+      "prior_observation": "Windows-v77-Paket und entpackte EXE sind auf dem Host geprüft. Der erforderliche Abgleich und Start im separaten Gast fehlen.",
+      "prior_blocker": "Erreichbarer separater Windows-Testgast fehlt. Versionierter Wiederverbindungshelfer im Gast und eigene entbehrliche Freigabe. Der Paket-SHA ist auf dem Host geprüft.",
+      "current_status": "Nicht zutreffend",
+      "excluded_vm_setup": "Versionsprüfung des im Gast installierten Dauerlauf-Wiederverbindungshelfers."
+    },
+    {
+      "id": "REG-XP-040",
+      "prior_status": "Blockiert",
+      "prior_observation": "Voraussetzungen am nativen Windows-Testrechner geprüft. Ein Regressionslauf war damit nicht möglich.",
+      "prior_blocker": "Erreichbarer separater Windows-Testgast fehlt. Eigene entbehrliche Freigabe und der im Gast verwendete Wiederverbindungshelfer mit prüfbarem Zeitlimit.",
+      "current_status": "Nicht zutreffend",
+      "excluded_vm_setup": "Zeitlimit des Wiederverbindungshelfers beim Gast-Dauerlauf."
+    },
+    {
+      "id": "REG-XP-041",
+      "prior_status": "Blockiert",
+      "prior_observation": "Voraussetzungen am nativen Windows-Testrechner geprüft. Ein Regressionslauf war damit nicht möglich.",
+      "prior_blocker": "Erreichbarer separater Windows-Testgast fehlt. Entsperrte Gastkonsole mit Explorer und dem dort vorgesehenen Startprüfer.",
+      "current_status": "Nicht zutreffend",
+      "excluded_vm_setup": "Desktop-Startprüfer des Gast-Dauerlaufs."
+    },
+    {
+      "id": "REG-XP-043",
+      "prior_status": "Blockiert",
+      "prior_observation": "Voraussetzungen am nativen Windows-Testrechner geprüft. Ein Regressionslauf war damit nicht möglich.",
+      "prior_blocker": "Erreichbarer separater Windows-Testgast fehlt. Versionierter gemeinsamer Host-/Gast-Pfad und SHA-256-Prüfung derselben Skripte auf beiden Seiten.",
+      "current_status": "Nicht zutreffend",
+      "excluded_vm_setup": "Vergleich von Skript-Prüfsummen auf einem gemeinsamen Host-/Gast-Pfad."
+    },
+    {
+      "id": "REG-XP-054",
+      "prior_status": "Blockiert",
+      "prior_observation": "Der Bildkanal lieferte ein Bild, obwohl der QA-Desktop am physischen Windows-Rechner nicht bedienbar war.",
+      "prior_blocker": "Die geforderte Gegenprobe in einem entsperrten isolierten Gast steht aus.",
+      "current_status": "Nicht zutreffend",
+      "excluded_vm_setup": "Stillstand und Wiederaufnahme der Gastkonsole."
+    },
+    {
+      "id": "REG-XP-090",
+      "prior_status": "Blockiert",
+      "prior_observation": "Voraussetzungen am nativen Windows-Testrechner geprüft. Ein Regressionslauf war damit nicht möglich.",
+      "prior_blocker": "Erreichbarer separater Windows-Testgast fehlt. Neustartfähige separate Windows-VM mit dauerhaftem Testprofil und den ursprünglichen pausierten Aufträgen.",
+      "current_status": "Nicht zutreffend",
+      "excluded_vm_setup": "Dauerhaftigkeit des Gastprofils über einen Gast-Neustart."
+    }
+  ],
+  "still_blocked_historical_cases": [
+    "REG-XP-001",
+    "REG-XP-002",
+    "REG-XP-026",
+    "REG-XP-065",
+    "REG-XP-068",
+    "REG-XP-080",
+    "REG-XP-081",
+    "REG-XP-139",
+    "REG-XP-140"
+  ]
+}
