@@ -1,0 +1,120 @@
+{
+  "issue": "WIN-20261217-27",
+  "v174_reproduction": {
+    "case": "708-TRASH-GUARDS",
+    "commit": "dd41656040991bebefb62333d27432d42da7ab34",
+    "app_sha256": "8650a1eadfb4414272a35469dfdfbd325eaaa83abfeeacc54e8d9a5c8c16b6ad",
+    "zip_sha256": "c9b05ea20b97eff991b343e7507ddb7dcd94990cef6633768143e305d0046f56",
+    "synthetic_fixture_only": true,
+    "same_item_id": "fixture-recycle",
+    "same_display_size": 4,
+    "same_display_modified": "2026-10-10T12:00:00Z",
+    "old_etag": "\"QA-revision-1\"",
+    "changed_etag": "\"QA-revision-2\"",
+    "changed_sha256": "d96ebb1d61a87daf48aa88e9a685477da718df72bded71841113944d7a894eb8",
+    "ready_screenshot": {
+      "name": "confirmation-ready.png",
+      "sha256": "434fdeeb2556553bd48117fd294bc252714cbf6af7a710175dbb1fa02fbb8793",
+      "width": 516,
+      "height": 145,
+      "repository_local_path": "build/qa-v174-provider-trash-full-names/cloud-version-confirmation/2570ea1373/confirmation-ready.png"
+    },
+    "accepted_changed_version": true,
+    "observed_delete": [
+      {
+        "phase": "changed-after-confirmation",
+        "method": "DELETE",
+        "transport": "direct-tls",
+        "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+        "fixture": true,
+        "if_match": "\"QA-revision-2\"",
+        "server_etag": "\"QA-revision-2\"",
+        "status": 204,
+        "mutation": true
+      }
+    ],
+    "fixture_bin_sha256": "d96ebb1d61a87daf48aa88e9a685477da718df72bded71841113944d7a894eb8",
+    "fixture_restored_after_repro": {
+      "restored_ids": [
+        "fixture-recycle"
+      ]
+    },
+    "outcome": "reproduced",
+    "provider_content_gets": 0,
+    "local_recovery_folder_absent": true,
+    "test_app_closed": true
+  },
+  "v175": {
+    "case": "708-TRASH-GUARDS",
+    "commit": "4d12164719a7fa7fa1e75428384869db91c2eb71",
+    "app_sha256": "d4f2413d98d1699823863700481958c745f95d49cbe0833af0e80946b998043a",
+    "zip_sha256": "406fe4f368ec570b2bb085354823534ad50a44d80be925f68374530bb636e42c",
+    "synthetic_fixture_only": true,
+    "same_item_id": "fixture-recycle",
+    "same_display_size": 4,
+    "same_display_modified": "2026-10-10T12:00:00Z",
+    "old_etag": "\"QA-revision-1\"",
+    "changed_etag": "\"QA-revision-2\"",
+    "changed_sha256": "d96ebb1d61a87daf48aa88e9a685477da718df72bded71841113944d7a894eb8",
+    "ready_screenshot": {
+      "name": "confirmation-ready.png",
+      "sha256": "434fdeeb2556553bd48117fd294bc252714cbf6af7a710175dbb1fa02fbb8793",
+      "width": 516,
+      "height": 145,
+      "repository_local_path": "build/qa-v175-onedrive-trash-confirm-version/cloud-version-confirmation/9bc47280bb/confirmation-ready.png"
+    },
+    "version_requested_before_confirmation": true,
+    "changed_version_warning": [
+      "Online-Element oder Verbindung hat sich geändert. Ordner neu laden. / Cloud item or connection changed. Reload the folder."
+    ],
+    "unchanged_history_and_no_write": true,
+    "warning_screenshot": {
+      "name": "changed-version-rejected.png",
+      "sha256": "e8be092566f2f10fff0ba24df7252de3e1db558d14ded91408b0c5fab7288e7c",
+      "width": 1400,
+      "height": 960,
+      "repository_local_path": "build/qa-v175-onedrive-trash-confirm-version/cloud-version-confirmation/9bc47280bb/changed-version-rejected.png"
+    },
+    "new_confirmation_successful": {
+      "phase": "fresh-confirmation",
+      "method": "DELETE",
+      "transport": "direct-tls",
+      "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+      "fixture": true,
+      "if_match": "\"QA-revision-2\"",
+      "server_etag": "\"QA-revision-2\"",
+      "status": 204,
+      "mutation": true
+    },
+    "fixture_restored": {
+      "restored_ids": [
+        "fixture-recycle"
+      ]
+    },
+    "restored_sha256": "d96ebb1d61a87daf48aa88e9a685477da718df72bded71841113944d7a894eb8",
+    "outcome": "passed",
+    "provider_content_gets": 0,
+    "local_recovery_folder_absent": true,
+    "test_app_closed": true
+  },
+  "package": {
+    "product_commit": "4d12164719a7fa7fa1e75428384869db91c2eb71",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "406fe4f368ec570b2bb085354823534ad50a44d80be925f68374530bb636e42c",
+    "zip_bytes": 127193755,
+    "bundle_exe_sha256": "d4f2413d98d1699823863700481958c745f95d49cbe0833af0e80946b998043a",
+    "manifest_sha256": "721922cfe7903cb1838545922a9a7ab5cc13813aebabccd5f452d3ce0cfb8054",
+    "checked_publisher_google": true
+  },
+  "targeted_tests": {
+    "passed": 14,
+    "junit_sha256": "93d64547647c0bc8d91cdf4e48b98f0fa3494e787e45e44b3fa984640523e96b"
+  },
+  "practical_status": {
+    "TRASH-01": "Bestanden",
+    "TRASH-03": "Bestanden",
+    "708-TRASH-GUARDS": "Teilbelegt"
+  },
+  "remaining": "Live provider variants with different account permissions remain open."
+}
