@@ -933,7 +933,10 @@ class CloudListings:
                     raise
                 with self.lock:
                     cached = self.cache.get(key)
-                if error.cooldown > 10 or (cached and time.monotonic() < cached.expires_at):
+                # The forced renewal already retried a rejected bearer. Return the
+                # temporary error so the next retry can start a new authorization attempt.
+                if ((oauth_remote and retried_authorization) or error.cooldown > 10
+                        or (cached and time.monotonic() < cached.expires_at)):
                     verify_account()
                     retry_at = time.monotonic() + error.cooldown
                     with self.lock:

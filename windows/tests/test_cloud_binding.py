@@ -360,7 +360,7 @@ def test_rotated_listing_token_survives_a_real_windows_profile_lock(place, monke
             handle.Close()
 
 
-@pytest.mark.parametrize('outcome', ['restored', 'revoked', 'expired-grant', 'rejected'])
+@pytest.mark.parametrize('outcome', ['restored', 'revoked', 'expired-grant', 'rejected', 'renewal-unavailable'])
 def test_saved_dropbox_listing_renews_after_a_rejected_bearer(place, monkeypatch, outcome):
     from pathlib import Path
     from types import SimpleNamespace
@@ -384,6 +384,9 @@ def test_saved_dropbox_listing_renews_after_a_rejected_bearer(place, monkeypatch
         access_rejected = '{"level":"error","msg":"error listing: invalid_access_token/..."}'
         if len(calls) == 3:
             assert staged != configuration
+            if outcome == 'renewal-unavailable':
+                assert dict(read_config(staged)[remote]) == original
+                return [dict(Name='after-retry.txt', IsDir=False, Size=3)]
             assert json.loads(read_config(staged)[remote]['token'])['access_token'] == 'new'
             return [dict(Name='after-restart.txt', IsDir=False, Size=3)]
         if len(calls) == 1 or outcome == 'rejected':
@@ -393,6 +396,8 @@ def test_saved_dropbox_listing_renews_after_a_rejected_bearer(place, monkeypatch
             raise cloud_listing.provider_error('oauth2: cannot fetch token: {"error":"invalid_grant"}', **options)
         if outcome == 'expired-grant':
             raise cloud_listing.provider_error('HTTP 401: {".tag":"expired_refresh_token"}', **options)
+        if outcome == 'renewal-unavailable':
+            raise cloud_listing.provider_error('couldn\'t fetch token: oauth2: "temporarily_unavailable"', **options)
         refreshed = dict(access_token='new', expiry='2099-01-02T00:00:00Z')
         write_config(staged, remote, dict(original, token=json.dumps(refreshed)))
         return [dict(Name='result.txt', IsDir=False, Size=3)]
@@ -410,6 +415,14 @@ def test_saved_dropbox_listing_renews_after_a_rejected_bearer(place, monkeypatch
         assert dict(read_config(configuration)[remote]) == original
     assert cloud_binding.check(configuration, profile) == identity
     assert len(calls) == 2 and all(path != configuration and not path.parent.exists() for path in calls)
+    if outcome == 'renewal-unavailable':
+        assert failure.value.retryable
+        assert 'Temporary cloud connection error' in str(failure.value)
+        assert not failure.value.retry_authorization
+        window.cloud_listings.invalidate()
+        rows = online_ui.list_cloud(window, profile, folder, threading.Event())
+        assert [entry.name for entry in rows] == ['after-retry.txt']
+        assert len(calls) == 3
     if outcome == 'restored':
         reopened = SimpleNamespace(state_dir=state, online_profiles=[profile])
         rows = online_ui.list_cloud(reopened, profile, folder, threading.Event())
