@@ -10677,6 +10677,8 @@ def test_places_only_open_locations_and_management_is_in_settings(window, app, m
 
 @pytest.mark.parametrize(('error_number', 'key', 'dark'), [
     pytest.param(errno.EIO, 'transfer_error_remote_io', True, id='remote-io'),
+    pytest.param(errno.EACCES, 'history_error_permission', True, id='permission-dark'),
+    pytest.param(errno.EACCES, 'history_error_permission', False, id='permission-light'),
     pytest.param(getattr(errno, 'EDQUOT', None), 'history_error_quota', True, id='quota-dark'),
     pytest.param(getattr(errno, 'EDQUOT', None), 'history_error_quota', False, id='quota-light'),
 ])

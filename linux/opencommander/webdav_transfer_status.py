@@ -1,6 +1,7 @@
 """Read a specific failed WebDAV upload receipt without keeping server logs."""
 
 from datetime import datetime
+import errno
 from hashlib import sha256
 from http.client import HTTPConnection, HTTPException
 import json
@@ -13,7 +14,10 @@ import sys
 import time
 
 
-QUOTA_RECEIPT = re.compile(r'unchunked simple update failed: 507(?: Insufficient Storage)?(?:\n|$)')
+WRITE_RECEIPT = re.compile(r'unchunked simple update failed: (403(?: Forbidden)?|507(?: Insufficient Storage)?)(?:\n|$)')
+WRITE_ERRORS = {'403': errno.EACCES}
+if hasattr(errno, 'EDQUOT'):
+    WRITE_ERRORS['507'] = errno.EDQUOT
 MAX_RECEIPT_BYTES = 256 * 1024
 
 
@@ -73,7 +77,7 @@ def receipts(endpoint):
     return []
 
 
-def quota_receipt(records, relative, since, now):
+def write_receipt_errno(records, relative, since, now):
     for record in reversed(records):
         if (not isinstance(record, dict) or record.get('name') != relative or
                 record.get('what') != 'transferring'):
@@ -85,26 +89,27 @@ def quota_receipt(records, relative, since, now):
             continue
         if since <= start <= end <= now:
             error = record.get('error')
-            return isinstance(error, str) and QUOTA_RECEIPT.match(error) is not None
-    return False
+            match = WRITE_RECEIPT.match(error) if isinstance(error, str) else None
+            return WRITE_ERRORS.get(match[1][:3]) if match else None
+    return None
 
 
-def confirms_quota(state, path, since):
+def confirmed_write_errno(state, path, since):
     from .server_connections import webdav_recovery_scope
     from .transfer_store import mount_identity
 
     if not webdav_recovery_scope(state, path):
-        return False
+        return None
     try:
         mount = mount_identity(path)
         if not mount or mount['filesystem'] != 'fuse.rclone':
-            return False
+            return None
         root = Path(mount['root'])
         endpoint = private_socket(state, root.name)
         if endpoint is None or not stat.S_ISSOCK(endpoint.lstat().st_mode):
-            return False
+            return None
         # The profile-specific socket and verified mount supply the identity.
         # The backend's dstFs is a display string and varies by provider.
-        return quota_receipt(receipts(endpoint), path.relative_to(root).as_posix(), since, time.time())
+        return write_receipt_errno(receipts(endpoint), path.relative_to(root).as_posix(), since, time.time())
     except (OSError, ValueError, HTTPException):
-        return False
+        return None

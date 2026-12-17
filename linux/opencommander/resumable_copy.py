@@ -292,9 +292,9 @@ def copy_file(engine, source, target):
                         write_rest(engine, inp, fd, name, target, digests.values())
                     except OSError as error:
                         if error.errno == errno.EIO:
-                            from .webdav_transfer_status import confirms_quota
-                            if confirms_quota(engine.state_dir, target, write_started):
-                                raise OSError(errno.EDQUOT, os.strerror(errno.EDQUOT), name) from None
+                            from .webdav_transfer_status import confirmed_write_errno
+                            if number := confirmed_write_errno(engine.state_dir, target, write_started):
+                                raise OSError(number, os.strerror(number), name) from None
                         raise
             # GVFS can reject a pathname query while the SMB read handle is open.
             if signature(source.lstat()) != current or target.lstat().st_size != info.st_size:
