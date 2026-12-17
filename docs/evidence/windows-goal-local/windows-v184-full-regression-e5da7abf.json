@@ -1,0 +1,159 @@
+{
+  "build": "Windows v184 x64 / 0.3.25rc13",
+  "product_commit": "e5da7abfd4007c05f48f53ca5439c993d7202094",
+  "package": {
+    "product_commit": "e5da7abfd4007c05f48f53ca5439c993d7202094",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "92fc89bb3deae2ce091dbadfb80469b6270b71650c69ab46d6ad9ea035e7d672",
+    "zip_bytes": 127204637,
+    "bundle_exe_sha256": "cefe8f68ae36778fc592ca3caeb5e7feb9a30b2e8d88985c87afbd09d0c0ac69",
+    "manifest_sha256": "5839b413ff0055347d4c9d0544a78692557d9de445fe1a1c239b123637d8b1ce",
+    "checked_publisher_google": true
+  },
+  "setup": {
+    "product_commit": "e5da7abfd4007c05f48f53ca5439c993d7202094",
+    "source_sha256": "199318751aea4707e7ef5cded799d3a16e95d7139f605dacbe9b2508e68d4c1c",
+    "collection_sha256": "55260cf8122b67bb0c919d9a1a78d291e7890ba469df696f374d683a101a5294",
+    "total": 1584,
+    "boundaries": [
+      0,
+      884,
+      1584
+    ],
+    "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+    "ffmpeg_sha256": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3"
+  },
+  "source_partitions": [
+    {
+      "path": "build/qa-v184-native-destination-spelling/full-regression-20261217-203759/partition-0.xml",
+      "sha256": "3cb7b2892f9df6463c133d4c776024aac28249d8e9fd499921b9aed4b8d404e0",
+      "seconds": 285.238,
+      "counters": {
+        "tests": 884,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 7
+      },
+      "start_in_collection": 0,
+      "end_in_collection_exclusive": 884
+    },
+    {
+      "path": "build/qa-v184-native-destination-spelling/full-regression-20261217-203759/partition-1.xml",
+      "sha256": "86c698992b55c2645899d982f162980010222ecaaa3a73bfacc79caa955bbeee",
+      "seconds": 447.75,
+      "counters": {
+        "tests": 700,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 19
+      },
+      "start_in_collection": 884,
+      "end_in_collection_exclusive": 1584
+    }
+  ],
+  "source_counts": {
+    "passed": 1558,
+    "skipped": 26
+  },
+  "native_package_run": {
+    "path": "build/qa-v184-native-destination-spelling/full-native-regression.xml",
+    "sha256": "d8c2d3c4835849bdaee13434a38dd285336da4ff001c3eab87dbb8cb44c30147",
+    "seconds": 164.735,
+    "counters": {
+      "tests": 185,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    }
+  },
+  "native_counts": {
+    "passed": 185
+  },
+  "native_covered_source_skips": [
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[2-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[2-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_native_title_bars_follow_theme",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_portable_device_uses_device_icon"
+  ],
+  "compatibility_rerun": {
+    "path": "build/qa-v184-native-destination-spelling/full-regression-20261217-203759/previous-runtime.xml",
+    "sha256": "54e248e207c75454be71c94858465b6c665b73be0930958210aada75fd61d274",
+    "seconds": 6.371,
+    "counters": {
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "previous_rclone_sha256": "3ac0dba3a883555f0c0daabc8a87c8f78e531f339780335e07beadf77734b5bc"
+  },
+  "combined_counts": {
+    "passed": 1577,
+    "skipped": 7
+  },
+  "remaining_non_pass_cases": {
+    "windows.tests.test_shared_online::test_gvfs_provider_detection_limits_rename_to_same_share": {
+      "status": "skipped",
+      "message": "Linux GVFS mountinfo fixture"
+    },
+    "windows.tests.test_shared_operations::test_symlinks_are_preserved_not_traversed": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_operations::test_dangling_symlink_is_a_conflict": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_operations::test_transfer_reports_nested_file_and_byte_totals": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_resume::test_completed_files_in_folder_are_verified_not_recopied": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_resume::test_legacy_unknown_original_or_symlink_requires_inspection[symlink]": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_server_connections::test_keyring_payload_not_in_command": {
+      "status": "skipped",
+      "message": "Linux Secret Service subprocess; Windows uses Credential Manager"
+    }
+  },
+  "native_non_pass_cases": {},
+  "audio_case": {
+    "status": "passed"
+  },
+  "scope": "Two verified source partitions in separate private profiles and one native subset using modules loaded from the unpacked v184 executable. A compatibility rerun verified one source skip with the hash-checked rclone predecessor. This is an automated regression run.",
+  "explorer_hover_regression": {
+    "windows.tests.test_shared_ui::test_windows_explorer_hover_scrolls_and_stops_without_a_drop": {
+      "status": "passed"
+    },
+    "windows.tests.test_shared_ui::test_windows_explorer_hover_tracks_the_pointer_after_the_view_moves[True]": {
+      "status": "passed"
+    },
+    "windows.tests.test_shared_ui::test_windows_explorer_hover_tracks_the_pointer_after_the_view_moves[False]": {
+      "status": "passed"
+    },
+    "windows.tests.test_shared_ui::test_windows_explorer_hover_expands_a_tree_branch_without_dropping": {
+      "status": "passed"
+    }
+  },
+  "runtime_mount_helper_sha256": "701d8b2982d5e14de46cc1b95619ba3f4d003f3695c3e349f3dbee443639414e"
+}
