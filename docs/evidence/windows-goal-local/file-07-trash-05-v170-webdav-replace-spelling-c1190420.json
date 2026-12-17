@@ -1,0 +1,190 @@
+{
+  "issue": "WIN-20261217-22",
+  "v169_case_variant": {
+    "case": "FILE-07 / REC-08",
+    "variant": "Replace and Undo on a mapped Windows WebDAV subfolder",
+    "build": "Windows v169 x64",
+    "product_commit": "36856e59ddd863ed6a9ca6253a9577862b6e099f",
+    "app_sha256": "0cb29055edfe8d755d6f3f00c49178fe5d8c992c18f528fc80337ceb4112cab0",
+    "expected_sha256": {
+      "QA WebDAV Gruesse.txt": "0f7a90f002f2c662067b454313f2f2b3da181a6c38089e1ee98dda390bcb00b5",
+      "QA upload control.txt": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+      "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+      "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+    },
+    "private_loopback_server": true,
+    "service_before": "4  RUNNING",
+    "zip_sha256": "7eb6b9a75487138188e26f26b2b0d55bcb8e3a267a1dbd529960bfb2308d6abd",
+    "mapping": "U:",
+    "source_name": "QA upload control.txt",
+    "original_target_name": "qa UPLOAD control.txt",
+    "original_target_sha256": "fc861595dc83591d40c8e6653ee506f9a32ef224eef05952c48d49c044167dcd",
+    "outside_control_sha256": "e0d35e63f4a7b9316e18aa463562a49a35a3bdf2eabcfc5eb16911aec16c6ccd",
+    "provider_resolves_case_alias": true,
+    "conflict_action": "Replace",
+    "outcome": "reproduced_block_with_both_files_retained",
+    "error": "TimeoutError('replacement bytes visible on origin')",
+    "saved_jobs": [
+      {
+        "id": "46c14d2d0dae44f592c2d3c36cc40dc8",
+        "status": "blocked",
+        "error": "[WinError 183] Eine Datei kann nicht erstellt werden, wenn sie bereits vorhanden ist: '\\\\\\\\?\\\\U:\\\\.OpenCommanderTransfer-174564b995a24d5e9765806f4948b249\\\\payload' -> '\\\\\\\\?\\\\U:\\\\QA upload control.txt'\nRecovery retained: U:\\.OpenCommanderTransfer-174564b995a24d5e9765806f4948b249\\previous\n[WinError 183] Eine Datei kann nicht erstellt werden, wenn sie bereits vorhanden ist: '\\\\\\\\?\\\\U:\\\\.OpenCommanderTransfer-174564b995a24d5e9765806f4948b249\\\\previous' -> '\\\\\\\\?\\\\U:\\\\QA upload control.txt'",
+        "progress": {
+          "phase": "publishing",
+          "name": "QA upload control.txt",
+          "bytes_done": 16777216,
+          "bytes_resumed": 0,
+          "files_resumed": 0,
+          "has_directories": false,
+          "provider_directory": false,
+          "bytes_total": 16777216,
+          "files_total": 1,
+          "files_done": 1,
+          "verify_bytes_checked": 0,
+          "verify_files_checked": 0,
+          "resume_files_total": 0,
+          "resume_files_checked": 0,
+          "resume_bytes_total": 0,
+          "resume_bytes_checked": 0,
+          "readback_bytes_checked": 16777216,
+          "readback_bytes_total": 16777216
+        }
+      }
+    ],
+    "test_app_closed": true,
+    "temporary_mapping_removed": true,
+    "origins_closed": true,
+    "service_after": "4  RUNNING",
+    "phases": [
+      "cleanup"
+    ],
+    "confirmed_original_sha256": "fc861595dc83591d40c8e6653ee506f9a32ef224eef05952c48d49c044167dcd",
+    "confirmed_payload_sha256": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448"
+  },
+  "v169_exact_name_control": {
+    "case": "FILE-07 / REC-08",
+    "variant": "Replace and Undo on a mapped Windows WebDAV subfolder",
+    "build": "Windows v169 x64",
+    "product_commit": "36856e59ddd863ed6a9ca6253a9577862b6e099f",
+    "app_sha256": "0cb29055edfe8d755d6f3f00c49178fe5d8c992c18f528fc80337ceb4112cab0",
+    "expected_sha256": {
+      "QA WebDAV Gruesse.txt": "0f7a90f002f2c662067b454313f2f2b3da181a6c38089e1ee98dda390bcb00b5",
+      "QA upload control.txt": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+      "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+      "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+    },
+    "private_loopback_server": true,
+    "service_before": "4  RUNNING",
+    "zip_sha256": "7eb6b9a75487138188e26f26b2b0d55bcb8e3a267a1dbd529960bfb2308d6abd",
+    "mapping": "U:",
+    "source_name": "QA upload control.txt",
+    "original_target_name": "QA upload control.txt",
+    "original_target_sha256": "fc861595dc83591d40c8e6653ee506f9a32ef224eef05952c48d49c044167dcd",
+    "outside_control_sha256": "e0d35e63f4a7b9316e18aa463562a49a35a3bdf2eabcfc5eb16911aec16c6ccd",
+    "provider_resolves_case_alias": true,
+    "conflict_action": "Replace",
+    "actual_target_name_after_replace": "QA upload control.txt",
+    "confirmed_target_sha256": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+    "phases": [
+      "replace_verified",
+      "undo_verified_after_restart",
+      "cleanup"
+    ],
+    "actual_target_name_after_undo": "QA upload control.txt",
+    "restored_target_sha256": "fc861595dc83591d40c8e6653ee506f9a32ef224eef05952c48d49c044167dcd",
+    "original_name_restored": true,
+    "untouched_controls": true,
+    "server_target_names_after_undo": [
+      "QA WebDAV Gruesse.txt",
+      "QA unrelated directory",
+      "QA upload control.txt"
+    ],
+    "outcome": "passed",
+    "test_app_closed": true,
+    "temporary_mapping_removed": true,
+    "origins_closed": true,
+    "service_after": "4  RUNNING"
+  },
+  "v170": {
+    "case": "FILE-07 / TRASH-05",
+    "variant": "Replace and Undo on a mapped Windows WebDAV subfolder",
+    "build": "Windows v170 x64",
+    "product_commit": "c1190420cc56c9a835871562998b1fa9c5e6211e",
+    "app_sha256": "13fc80267ea1223e9b4e966c751489d27ada2da633cf64deaedabbf8d42b25df",
+    "expected_sha256": {
+      "QA WebDAV Gruesse.txt": "0f7a90f002f2c662067b454313f2f2b3da181a6c38089e1ee98dda390bcb00b5",
+      "QA upload control.txt": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+      "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+      "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+    },
+    "private_loopback_server": true,
+    "service_before": "4  RUNNING",
+    "zip_sha256": "3796f88f9f1babbd058e874990e0c383461f58aaa27ebecb2d493b34fb474260",
+    "mapping": "U:",
+    "source_name": "QA upload control.txt",
+    "original_target_name": "qa UPLOAD control.txt",
+    "original_target_sha256": "fc861595dc83591d40c8e6653ee506f9a32ef224eef05952c48d49c044167dcd",
+    "outside_control_sha256": "e0d35e63f4a7b9316e18aa463562a49a35a3bdf2eabcfc5eb16911aec16c6ccd",
+    "provider_resolves_case_alias": true,
+    "keep_both": {
+      "name": "QA upload control (2).txt",
+      "sha256": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+      "original_sha256": "fc861595dc83591d40c8e6653ee506f9a32ef224eef05952c48d49c044167dcd"
+    },
+    "phases": [
+      "kept_both_then_undid_only_the_new_copy",
+      "replace_verified",
+      "undo_verified_after_restart",
+      "cleanup"
+    ],
+    "conflict_action": "Replace",
+    "actual_target_name_after_replace": "qa UPLOAD control.txt",
+    "confirmed_target_sha256": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+    "replace_screenshot": {
+      "name": "mapped-webdav-replaced.png",
+      "sha256": "2e8fc12edf7c6d206d5da68ca05b2febd0cd7b6f4e3273f92e94e17a3a2188a4",
+      "width": 1400,
+      "height": 960,
+      "repository_local_path": "build/qa-v170-webdav-replace-case/05113d7727/mapped-webdav-replaced.png"
+    },
+    "actual_target_name_after_undo": "qa UPLOAD control.txt",
+    "restored_target_sha256": "fc861595dc83591d40c8e6653ee506f9a32ef224eef05952c48d49c044167dcd",
+    "original_name_restored": true,
+    "untouched_controls": true,
+    "server_target_names_after_undo": [
+      "QA WebDAV Gruesse.txt",
+      "QA unrelated directory",
+      "qa UPLOAD control.txt"
+    ],
+    "outcome": "passed",
+    "undo_screenshot": {
+      "name": "mapped-webdav-undo-restored.png",
+      "sha256": "0afb813f5dd43edb8a685548c9ed67086107895192f5a2030ba68469dc6ab878",
+      "width": 1400,
+      "height": 960,
+      "repository_local_path": "build/qa-v170-webdav-replace-case/05113d7727/mapped-webdav-undo-restored.png"
+    },
+    "test_app_closed": true,
+    "temporary_mapping_removed": true,
+    "origins_closed": true,
+    "service_after": "4  RUNNING"
+  },
+  "package": {
+    "product_commit": "c1190420cc56c9a835871562998b1fa9c5e6211e",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "3796f88f9f1babbd058e874990e0c383461f58aaa27ebecb2d493b34fb474260",
+    "zip_bytes": 127187674,
+    "bundle_exe_sha256": "13fc80267ea1223e9b4e966c751489d27ada2da633cf64deaedabbf8d42b25df",
+    "manifest_sha256": "8f6acafc16f2423618ceeec49aa74ea38f237d6e9b25113f5ceb9015a43106b0",
+    "checked_publisher_google": true
+  },
+  "targeted_tests": {
+    "passed": 40,
+    "junit_sha256": "563599723d9244f6b49104278e53f01947e79e1af50a5fccacba06b57e62a14d"
+  },
+  "practical_status": {
+    "FILE-07": "Bestanden",
+    "TRASH-05": "Bestanden"
+  }
+}
