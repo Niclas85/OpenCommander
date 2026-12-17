@@ -229,8 +229,12 @@ def share_fixture(main, profile, monkeypatch, relative='folder/Grüße.txt', *, 
 
 @pytest.mark.parametrize(('kind', 'host'), [('drive', 'drive.google.com'), ('onedrive', '1drv.ms'), ('dropbox', 'www.dropbox.com')])
 @pytest.mark.parametrize('directory', [False, True], ids=['file', 'folder'])
-def test_share_link_command_and_unicode_path(tmp_path, monkeypatch, kind, host, directory):
+@pytest.mark.parametrize('start_folder', ['', 'QA Gründer'], ids=['root', 'saved-start-folder'])
+def test_share_link_command_and_unicode_path(tmp_path, monkeypatch, kind, host, directory, start_folder):
     main, profile = main_fixture(tmp_path, kind)
+    if start_folder:
+        profile['remote_directory'] = start_folder
+    remote = 'oc_test:' + (start_folder + '/' if start_folder else '')
     relative = 'folder/Grüße' if directory else 'folder/Grüße.txt'
     with monkeypatch.context() as setup:
         _, row, selection = share_fixture(main, profile, setup, relative, directory=directory)
@@ -239,11 +243,11 @@ def test_share_link_command_and_unicode_path(tmp_path, monkeypatch, kind, host, 
 assert not any(key.startswith('RCLONE_') for key in os.environ)
 assert '--config' in sys.argv and '--ask-password=false' in sys.argv
 if 'lsjson' in sys.argv:
-    assert sys.argv[-2:] == ['--', 'oc_test:folder']
+    assert sys.argv[-2:] == ['--', {remote + 'folder'!r}]
     print(json.dumps([{row!r}]))
     sys.exit(0)
 assert 'link' in sys.argv
-assert sys.argv[-2:] == ['--', 'oc_test:' + {relative!r}]
+assert sys.argv[-2:] == ['--', {remote + relative!r}]
 if {kind!r} == 'onedrive':
     assert sys.argv[sys.argv.index('--onedrive-link-type')+1] == 'view'
     assert sys.argv[sys.argv.index('--onedrive-link-scope')+1] == 'anonymous'

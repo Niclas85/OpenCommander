@@ -69,6 +69,7 @@ def share_link(main, profile, relative, entry, cancel, timeout=30):
     cloud_trash.relative_path(relative)
     config = config_for(main, profile)
     remote = remote_for(profile, '')
+    scope = cloud_trash.remote_scope(main, profile)
     digest = cloud_trash.configuration_digest(config, remote, kind)
     if (cloud_target(main, entry) != (profile, relative) or entry.path.name != entry.name or
             not entry.cloud_stamp or entry.cloud_stamp[0] != digest or entry.cloud_stamp[2] != entry.directory):
@@ -82,7 +83,7 @@ def share_link(main, profile, relative, entry, cancel, timeout=30):
     parent = relative.rpartition('/')[0]
     deadline = time.monotonic() + timeout
     rows = cloud_listing.query(base + ['lsjson', '--no-mimetype'] + cloud_trash.listing_flags(kind) +
-                               ['--', remote_for(profile, parent)], cancel, deadline, environment=environment)
+                               ['--', cloud_trash.scoped_remote(scope, parent)], cancel, deadline, environment=environment)
     key = unicodedata.normalize('NFC', entry.name).casefold()
     matches = [row for row in rows if isinstance(row.get('Name'), str) and
                unicodedata.normalize('NFC', row['Name']).casefold() == key]
@@ -93,7 +94,7 @@ def share_link(main, profile, relative, entry, cancel, timeout=30):
     command = base + ['link']
     if kind == 'onedrive':
         command += ['--onedrive-link-type', 'view', '--onedrive-link-scope', 'anonymous']
-    command += ['--', remote_for(profile, relative)]
+    command += ['--', cloud_trash.scoped_remote(scope, relative)]
     if cancel.is_set():
         raise Cancelled('Abgebrochen / Cancelled')
     if time.monotonic() >= deadline:
