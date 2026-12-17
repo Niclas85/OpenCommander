@@ -1443,6 +1443,58 @@ def test_archive_drag_maps_explorer_names_and_warns_about_nested_paths(window, a
         assert not any(path.exists() for path in offered)
 
 
+@pytest.mark.parametrize('language', ['en', 'de'])
+def test_archive_drag_rejects_unrepresentable_virtual_filename_before_shell_transfer(window, app, monkeypatch, language):
+    from opencommander import ui
+    from opencommander.platform_support import native_path
+
+    window.change_language(language)
+    folders = ('folder.with.dot', 'a' * 118, 'b' * 110)
+    prefix = '/'.join(folders[1:]) + '/'
+    leaf = '  Datei-\U00020bb7.txt'
+    member = '/'.join((*folders, leaf))
+    assert len(member.encode('utf-16-le')) // 2 == 260
+    pane, archive, _ = archive_drag_fixture(window, app, nested_name=prefix + leaf)
+    original = archive.read_bytes()
+    local = window.panes[1].directory
+    pending = pane.selected()
+    offered = []
+
+    class DragProbe:
+        def __init__(self, table):
+            offered.append(table)
+
+        def setMimeData(self, _):
+            pass
+
+        def setPixmap(self, _):
+            pass
+
+        def setHotSpot(self, _):
+            pass
+
+        def setDragCursor(self, *_):
+            pass
+
+        def exec(self, _):
+            return Qt.IgnoreAction
+
+        def deleteLater(self):
+            pass
+
+    monkeypatch.setattr(ui, 'QDrag', DragProbe)
+    pane.table.startDrag(Qt.CopyAction)
+    pane.table.file_drag.export_native()
+    assert not offered
+    assert window.status.text() == window.tr_key('windows_archive_drag_descriptor_limit')
+    assert not list((window.state_dir / 'archive-drag-exports').iterdir())
+    assert not native_path(local).joinpath(*member.split('/')).exists()
+    window.drop_archive(archive, pending, 'parent/', local)
+    wait(app, lambda: not window.busy)
+    assert native_path(local).joinpath(*member.split('/')).read_text() == 'folder bytes'
+    assert archive.read_bytes() == original
+
+
 def test_archive_virtual_drop_streams_nested_members_and_accepts_only_its_return_token(window, app, monkeypatch):
     import pythoncom
     from PySide6.QtCore import QMimeData, QPointF

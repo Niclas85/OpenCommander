@@ -305,8 +305,11 @@ class FileDrag(QObject):
                 for name in (*directories, *files))
             virtual_export = None
             if explorer_may_trim:
-                from .windows_archive_drag import ArchiveData
-                virtual_export = ArchiveData.from_staging(root)
+                from .windows_archive_drag import ArchiveData, ArchiveVirtualNameTooLong
+                try:
+                    virtual_export = ArchiveData.from_staging(root)
+                except ArchiveVirtualNameTooLong:
+                    raise SafetyError(self.main.tr_key('windows_archive_drag_descriptor_limit')) from None
             return self.table.export_drag(paths, self.preview, self.cursor.pixmap(),
                                           self.blocked_cursor.pixmap(), False, preserve_names=preserve_names,
                                           explorer_may_trim=explorer_may_trim and virtual_export is None,

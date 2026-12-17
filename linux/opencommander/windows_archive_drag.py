@@ -25,6 +25,10 @@ _FD_UNICODE = 0x80000000
 _FILETIME_EPOCH = 116444736000000000
 
 
+class ArchiveVirtualNameTooLong(ValueError):
+    """A relative archive name does not fit in a Windows file descriptor."""
+
+
 class ArchiveData:
     _com_interfaces_ = [pythoncom.IID_IDataObject]
     _public_methods_ = ['EnumFormatEtc', 'QueryGetData', 'GetData', 'SetData', 'GetDataHere',
@@ -59,7 +63,7 @@ class ArchiveData:
                 path = directory / name
                 encoded = str(path.relative_to(root)).encode('utf-16-le')
                 if len(encoded) >= 520:
-                    return None
+                    raise ArchiveVirtualNameTooLong(str(path.relative_to(root)))
                 info = path.stat()
                 modified = info.st_mtime_ns // 100 + _FILETIME_EPOCH
                 rows.append((path, encoded, None if is_directory else info.st_size, modified))
