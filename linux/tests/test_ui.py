@@ -7702,6 +7702,7 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
         'rename_delayed_html_heading', 'rename_delayed_markdown_heading', 'rename_delayed_heading_and_body_edit')
     paper_heading = 'Notiz'
     stage_export_read = False
+    stage_exports = {}
 
     def display_name():
         return metadata['name'].removesuffix('.paper') + suffix
@@ -7742,7 +7743,10 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
         assert data == {'path': selection['ID']}
         if delayed_stage and stage_export_read:
             stage_export_read = False
-            paper_heading = metadata['name'].removesuffix('.paper')
+            heading = metadata['name'].removesuffix('.paper')
+            if paper_heading != heading:
+                paper_heading = heading
+                metadata.update(rev=metadata['rev'] + '-heading', client_modified='2026-12-12T12:00:08Z')
         return dict(metadata)
 
     class Response(BytesIO):
@@ -7750,6 +7754,9 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
 
         def getheader(self, name, _default):
             assert name == 'Dropbox-API-Result' and self.status == 200
+            if delayed_stage and len(native_moves) in (1, 3):
+                step = len(native_moves)
+                stage_exports[step] = stage_exports.get(step, 0) + 1
             file = {key: value for key, value in metadata.items() if key != '.tag'}
             exported = rendered_export()
             size = 2 * 1024 ** 3 + 1 if scenario == 'size_limit' else len(exported)
@@ -7762,7 +7769,7 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
             nonlocal stage_export_read
             assert scenario != 'size_limit'
             result = super().read(size)
-            if result and delayed_stage and len(native_moves) in (1, 3):
+            if result and delayed_stage and stage_exports.get(len(native_moves)) == 2:
                 stage_export_read = True
             if result and scenario == 'changed_during_export':
                 metadata['rev'] = 'concurrent edit'

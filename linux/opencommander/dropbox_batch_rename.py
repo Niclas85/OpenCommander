@@ -262,16 +262,32 @@ def confirm_export_name(engine, scope, row):
 
 
 def verify_paper_step(session, item, proof, name):
-    session.require_location(item, name)
     confirmed = proof['confirmed']
-    if item != dict(confirmed, name=name, path=item['path'], modified=item['modified'], rev=item['rev']):
-        raise SafetyError(cloud_trash.CHANGED)
     tree = proof['tree']
     reserved = (proof['original']['name'], proof['stage'], proof['destination'])
-    digest = dropbox_exports.verify_rename_export(session, item, tree, reserved)
-    if confirmed == proof['original'] and not proof.get('pending') and (item != confirmed or digest != tree['digest']):
-        raise SafetyError(cloud_trash.CHANGED)
-    return digest
+
+    def verify(snapshot):
+        session.require_location(snapshot, name)
+        if snapshot != dict(confirmed, name=name, path=snapshot['path'],
+                            modified=snapshot['modified'], rev=snapshot['rev']):
+            raise SafetyError(cloud_trash.CHANGED)
+        digest = dropbox_exports.verify_rename_export(session, snapshot, tree, reserved)
+        if confirmed == proof['original'] and not proof.get('pending'):
+            if snapshot != confirmed or digest != tree['digest']:
+                raise SafetyError(cloud_trash.CHANGED)
+        return digest
+
+    try:
+        return verify(item)
+    except SafetyError as error:
+        if str(error) != cloud_trash.CHANGED:
+            raise
+        # Paper may publish its heading while the export is being checked.
+        # Reopen the same item only if the provider reports a newer snapshot.
+        refreshed = session.item(item['id'])
+        if refreshed == item:
+            raise
+        return verify(refreshed)
 
 
 def acknowledge_export(session, item, proof):
