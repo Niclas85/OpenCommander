@@ -1,0 +1,157 @@
+{
+  "case": "JOB-01 / REC-08",
+  "variant": "Mapped Windows WebDAV subfolder with a real throttled loopback origin",
+  "build": "Windows v168 x64",
+  "product_commit": "7fdc5dbeb8791a3c69848be2b833a0a8acfebbb9",
+  "app_sha256": "34bc65e6c1eb568ed8a3d80ce8d9efb57a6e489e6727a6236a4efbf3d2e72eab",
+  "expected_sha256": {
+    "QA WebDAV Gruesse.txt": "0f7a90f002f2c662067b454313f2f2b3da181a6c38089e1ee98dda390bcb00b5",
+    "QA upload control.txt": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+    "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+    "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+  },
+  "private_loopback_server": true,
+  "service_before": "4  RUNNING",
+  "zip_sha256": "039fbf933b2015ad2193d3b9337af34c478e04a259cf0ab8b21cfab07cf9fd87",
+  "mapping": "U:",
+  "running_labels": [
+    "Copy · QA upload control.txt · Running · Server progress unknown"
+  ],
+  "job_id": "eb80326334a4410384e4b1b528c03587",
+  "original_guard": {
+    "root": "U:\\",
+    "filesystem": "smb",
+    "device": "\\\\127.0.0.1@57259\\davwwwroot\\qascope"
+  },
+  "bytes_on_server_at_disconnect": 4911104,
+  "bytes_in_original_file": 16777216,
+  "phases": [
+    "native_mapping_upload_interrupted_with_real_incomplete_server_file",
+    "mapped_job_kept_original_endpoint_after_restart_without_mapping",
+    "resume_without_drive_left_the_same_job_waiting_with_no_publication",
+    "same_mapped_job_finished_with_verified_server_sha256_and_100_percent",
+    "cleanup"
+  ],
+  "offline_restart_labels": [
+    "Copy · QA upload control.txt · Stopped – error · open details · Server progress unknown"
+  ],
+  "restart_screenshot": {
+    "name": "mapped-webdav-missing-after-restart.png",
+    "sha256": "a1f2b58673594561b7b9b163b582b4411b21e800a26f1d45b5e0ce121edea51a",
+    "width": 1400,
+    "height": 960,
+    "file": "build/qa-v168-webdav-scoped-mapping/a9d0f0ca13/mapped-webdav-missing-after-restart.png"
+  },
+  "attempted_resume_while_drive_missing": true,
+  "same_job_waited_for_mapping": true,
+  "partial_prefix_matches_source": true,
+  "finished_labels": [
+    "Copy · QA upload control.txt · Completed · 100% · 16.0 MiB / 16.0 MiB",
+    "Copy · QA upload control.txt · Completed · 100% · 16.0 MiB / 16.0 MiB"
+  ],
+  "confirmed_target_sha256": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+  "finished_screenshot": {
+    "name": "mapped-webdav-verified-complete.png",
+    "sha256": "c02ca40883edf9cdfdb476d03e33b322c8fcbd497b112266a95cd39d75a2a2d9",
+    "width": 1400,
+    "height": 960,
+    "file": "build/qa-v168-webdav-scoped-mapping/a9d0f0ca13/mapped-webdav-verified-complete.png"
+  },
+  "outside_of_mapping_sha256": "e0d35e63f4a7b9316e18aa463562a49a35a3bdf2eabcfc5eb16911aec16c6ccd",
+  "outcome": "passed",
+  "test_app_closed": true,
+  "temporary_mapping_removed": true,
+  "origins_closed": true,
+  "service_after": "4  RUNNING",
+  "issue": "WIN-20261217-20",
+  "baseline": {
+    "case": "JOB-01 / REC-08",
+    "variant": "Mapped Windows WebDAV subfolder with a real throttled loopback origin",
+    "build": "Windows v167 x64",
+    "product_commit": "d65567100460e666603abf91ee81459a9fe3f1fe",
+    "app_sha256": "1c72b38687e86f3f27208dfa1f0ff0d1600231e65122ec18fc6c5836f2a6c4eb",
+    "expected_sha256": {
+      "QA WebDAV Gruesse.txt": "0f7a90f002f2c662067b454313f2f2b3da181a6c38089e1ee98dda390bcb00b5",
+      "QA upload control.txt": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+      "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+      "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+    },
+    "private_loopback_server": true,
+    "service_before": "4  RUNNING",
+    "zip_sha256": "9897002334192bd174336afec134b74079b59497dc2f42fec22c414e6c677f60",
+    "mapping": "U:",
+    "baseline_job_status": "blocked",
+    "observed_endpoint": {
+      "root": "U:\\",
+      "filesystem": "smb",
+      "device": "\\\\127.0.0.1@60522\\davwwwroot\\qascope"
+    },
+    "error_from_product": "SMB meldet keine Dateiidentität / SMB does not report file identity: \\\\?\\U:\\.OpenCommanderTransfer-f19a623a43344c0e8160a676701ba57a\\payload",
+    "outcome": "reproduced",
+    "phases": [
+      "mapped_subfolder_blocks_before_publication_in_previous_package",
+      "cleanup"
+    ],
+    "test_app_closed": true,
+    "temporary_mapping_removed": true,
+    "origins_closed": true,
+    "service_after": "4  RUNNING"
+  },
+  "previous_blocked_job_cancelled_and_retried": {
+    "case": "JOB-01 / REC-08",
+    "variant": "Cancel the blocked v167 scoped WebDAV job and copy again in v168",
+    "build": "Windows v168 x64",
+    "product_commit": "7fdc5dbeb8791a3c69848be2b833a0a8acfebbb9",
+    "app_sha256": "34bc65e6c1eb568ed8a3d80ce8d9efb57a6e489e6727a6236a4efbf3d2e72eab",
+    "expected_sha256": {
+      "QA WebDAV Gruesse.txt": "0f7a90f002f2c662067b454313f2f2b3da181a6c38089e1ee98dda390bcb00b5",
+      "QA upload control.txt": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+      "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+      "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+    },
+    "private_loopback_server": true,
+    "service_before": "4  RUNNING",
+    "zip_sha256": "039fbf933b2015ad2193d3b9337af34c478e04a259cf0ab8b21cfab07cf9fd87",
+    "mapping": "U:",
+    "previous_private_reservation_size": 0,
+    "original_job_id": "8cc66b41f26f45d68be5585563e92927",
+    "phases": [
+      "previous_blocked_job_and_only_its_private_stage_cancelled",
+      "new_copy_completed_with_matching_sha256",
+      "cleanup"
+    ],
+    "confirmed_target_sha256": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+    "outside_of_mapping_sha256": "e0d35e63f4a7b9316e18aa463562a49a35a3bdf2eabcfc5eb16911aec16c6ccd",
+    "finished_labels": [
+      "Copy · QA upload control.txt · Completed · 100% · 16.0 MiB / 16.0 MiB",
+      "Copy · QA upload control.txt · Completed · 100% · 16.0 MiB / 16.0 MiB"
+    ],
+    "outcome": "passed",
+    "test_app_closed": true,
+    "temporary_mapping_removed": true,
+    "origins_closed": true,
+    "service_after": "4  RUNNING"
+  },
+  "package": {
+    "product_commit": "7fdc5dbeb8791a3c69848be2b833a0a8acfebbb9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "039fbf933b2015ad2193d3b9337af34c478e04a259cf0ab8b21cfab07cf9fd87",
+    "zip_bytes": 127184337,
+    "bundle_exe_sha256": "34bc65e6c1eb568ed8a3d80ce8d9efb57a6e489e6727a6236a4efbf3d2e72eab",
+    "manifest_sha256": "be5a9d036ba69b6eec4c729f88d7dfbe00c0a741c74978b7c0fd7fd5adcd96b6",
+    "checked_publisher_google": true
+  },
+  "targeted_windows_tests": {
+    "tests": 31,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junit_sha256": "b72e8b791e367c2b42adb29477bdc9e80e6f2a25ed9cc29560a7656a6485cc20"
+  },
+  "acceptance_status": {
+    "JOB-01": "Bestanden",
+    "REC-08": "Teilbelegt"
+  },
+  "remaining_REC_08": "A separate Windows guest with D2 and controlled device or network loss. The physical variant also requires a healthy expendable medium."
+}
