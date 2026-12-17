@@ -609,3 +609,7 @@ Im entpackten Windows-Paket v174 verschob die OneDrive-Papierkorbaktion die nach
 ### WIN-20261217-28 · Laufwerksname im Ordnerbaum
 
 Im englischen v175 zeigten beide Ordnerbäume «Lokaler Datenträger (C:)». Die entpackte v176 zeigte «Local Disk (C:)» bei 100 Prozent und «Lokaler Datenträger (C:)» bei 150 Prozent auf beiden Seiten. Der Qt-Nachtest prüfte den direkten Sprachwechsel und die unveränderte Qt-Anzeige für benannte Volumes. [Paketnachtest](../evidence/windows-goal-local/prop-04-v176-windows-tree-drive-language-729ca9bd.json)
+
+### WIN-20261217-29 · Bildlauf bei einem verschobenen Drag-Ziel
+
+Vor der Korrektur begann der Bildlauf beim Verschieben der Ansicht unter dem gehaltenen Zeiger in einer Prüffolge nicht. In der Gegenprobe scrollte die Liste weiter, obwohl der Zeiger ausserhalb lag. V177 berechnet die lokale Zeigerposition bei jedem Bildlaufschritt aus der Bildschirmposition. Beide Varianten und der bestehende Randbildlauf bestanden bei 100 und 150 Prozent Qt-Skalierung mit Modulen, deren Code mit der entpackten EXE abgeglichen wurde. Die Prüffolgen hinterliessen keine Aufträge oder Historieneinträge. [Prüfbelege](../evidence/windows-goal-local/file-03-v177-drag-hover-coordinate-layout-501ab8e5.json)

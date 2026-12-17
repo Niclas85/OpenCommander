@@ -1,0 +1,130 @@
+{
+  "issue": "WIN-20261217-29",
+  "case": "FILE-03",
+  "package": {
+    "product_commit": "501ab8e558628023ecd1ff74cb566f5ab67f5cf1",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "9603ec3e10478cdf2cd4cb3454e9cac7d199e8a46b2aa4c97cfb3fa724aeada9",
+    "zip_bytes": 127196406,
+    "bundle_exe_sha256": "e5117ea32a495be222170b6bc3a6208606003388c0ee4890112d7103e9a502cc",
+    "manifest_sha256": "34ec816ebd165748d30cccc8eb3e9a1ef1a8c46d6c4dd014865e2656cd929f2e",
+    "checked_publisher_google": true
+  },
+  "source_before": {
+    "path": "build/qa-v177-explorer-hover-layout/baseline.xml",
+    "sha256": "1d676242d21d6e56fc4dc5e92d20970543ef0891f373adcc7dc737378d58700b",
+    "counts": {
+      "tests": 2,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pointer_variants": [
+      "test_windows_explorer_hover_tracks_the_pointer_after_the_view_moves[False]",
+      "test_windows_explorer_hover_tracks_the_pointer_after_the_view_moves[True]"
+    ]
+  },
+  "source_after": {
+    "path": "build/qa-v177-explorer-hover-layout/targeted.xml",
+    "sha256": "091d2bb7a7580e371422fea88759b3c8871131437f9ce8ea8bf025dc19fbb4e6",
+    "counts": {
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pointer_variants": [
+      "test_windows_explorer_hover_tracks_the_pointer_after_the_view_moves[False]",
+      "test_windows_explorer_hover_tracks_the_pointer_after_the_view_moves[True]"
+    ]
+  },
+  "native_packaged_modules_at_qt_scale": {
+    "100": {
+      "path": "build/qa-v177-explorer-hover-layout/native-hover-1.xml",
+      "sha256": "b5fe5366270edae09317a2360712db2a89e13d7c2a1ff496fe3c7386c295e52e",
+      "counts": {
+        "tests": 28,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "pointer_variants": [
+        "test_windows_explorer_hover_tracks_the_pointer_after_the_view_moves[False]",
+        "test_windows_explorer_hover_tracks_the_pointer_after_the_view_moves[True]"
+      ]
+    },
+    "150": {
+      "path": "build/qa-v177-explorer-hover-layout/native-hover-1-5.xml",
+      "sha256": "bb581634aa443842c1dee5a0be6c6d5974d17381bb11b5f56d2ac09bb67a2bd2",
+      "counts": {
+        "tests": 28,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "pointer_variants": [
+        "test_windows_explorer_hover_tracks_the_pointer_after_the_view_moves[False]",
+        "test_windows_explorer_hover_tracks_the_pointer_after_the_view_moves[True]"
+      ]
+    }
+  },
+  "unpacked_exe_start_smoke": {
+    "commit": "501ab8e558628023ecd1ff74cb566f5ab67f5cf1",
+    "exe_sha256": "e5117ea32a495be222170b6bc3a6208606003388c0ee4890112d7103e9a502cc",
+    "zip_sha256": "9603ec3e10478cdf2cd4cb3454e9cac7d199e8a46b2aa4c97cfb3fa724aeada9",
+    "language": "en",
+    "qt_scale": 1.0,
+    "entries": [
+      {
+        "Name": "Local Disk (C:)",
+        "Type": "ControlType.TreeItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 744.0,
+        "Top": 321.0,
+        "Width": 1051.0,
+        "Height": 29.0,
+        "Text": null,
+        "Selected": false,
+        "Focused": false
+      },
+      {
+        "Name": "Local Disk (C:)",
+        "Type": "ControlType.TreeItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 48.0,
+        "Top": 321.0,
+        "Width": 1051.0,
+        "Height": 29.0,
+        "Text": null,
+        "Selected": false,
+        "Focused": false
+      }
+    ],
+    "screenshots": [
+      {
+        "name": "tree-label-en-1.png",
+        "sha256": "bc163c842c6b220f5da385163992d12d333844f8ea3ec60d442bd721daa7a1bc",
+        "width": 192,
+        "height": 23,
+        "repository_local_path": "build/qa-v177-explorer-hover-layout/tree-locale/23c88ddc13/tree-label-en-1.png"
+      },
+      {
+        "name": "tree-label-en-2.png",
+        "sha256": "bc163c842c6b220f5da385163992d12d333844f8ea3ec60d442bd721daa7a1bc",
+        "width": 192,
+        "height": 23,
+        "repository_local_path": "build/qa-v177-explorer-hover-layout/tree-locale/23c88ddc13/tree-label-en-2.png"
+      }
+    ],
+    "test_app_closed": true
+  },
+  "startup_probe_follow_up": {
+    "first_parallel_probe_log_sha256": "7d7ac6a284bc4ec93fad0da14c3b37261da02113c254d31934b98a675650538f",
+    "outcome": "The initial concurrent probe saw both local file rows but timed out waiting for the localized drive label. A sequential restart passed and closed normally."
+  },
+  "prior_offscreen_failure": "The original v176 offscreen suite reproduced a timeout in an existing edge-scroll test. The exact geometry from that failed attempt was never captured.",
+  "remaining": "Current v177 edge-hover coverage comes from native Qt drop events using matched package modules. The independent physical Windows Explorer gestures in the acceptance matrix refer to earlier builds."
+}
