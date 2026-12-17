@@ -1,0 +1,177 @@
+{
+  "case": "CLOUD-09",
+  "issue": "WIN-20261217-14",
+  "date_local": "2026-12-17",
+  "build": "Windows v162 x64",
+  "product_commit": "02cc80614571d834a2c22181d55d94b7a259e42d",
+  "exe_sha256": "b9274a59566a9856081df536a462fc558e92f5cbdfe61dd19edfb9a5370ed0c1",
+  "zip_sha256": "ce60b53d49079751f76f70e42d7ab589e4ad0711520474589e8e462f210b9911",
+  "archive_members_verified": 781,
+  "baseline": {
+    "case": "CLOUD-09",
+    "build": "Windows v161 x64",
+    "product_commit": "f8dead0d1de95022a40bf3e92ecf193d1fc710d2",
+    "exe_sha256": "818ea92ca3165484bd133bb6f273a374f9b048bdac78c7d72fc6a84b31b10dce",
+    "zip_sha256": "32391dcf2e187c2a5f2b68777bbddf203cfbbe9945ba588b2457087871678ee0",
+    "scope": "Exact Windows EXE; authenticated synthetic Dropbox protocol on a loopback HTTPS relay. A scoped helper forwards rclone metadata requests with the test CA. The application sends the sharing request itself.",
+    "variants": [
+      {
+        "reply": "access_denied",
+        "notice": [
+          "The provider did not confirm the share. A link may already be active at the provider. Check sharing there."
+        ],
+        "single_request": true,
+        "copy_open_disabled": true,
+        "create_enabled": false
+      },
+      {
+        "reply": "settings_denied",
+        "notice": [
+          "The provider did not confirm the share. A link may already be active at the provider. Check sharing there."
+        ],
+        "single_request": true,
+        "copy_open_disabled": true,
+        "create_enabled": false
+      },
+      {
+        "reply": "unclassified",
+        "notice": [
+          "The provider did not confirm the share. A link may already be active at the provider. Check sharing there."
+        ],
+        "single_request": true,
+        "copy_open_disabled": true,
+        "create_enabled": false
+      }
+    ],
+    "no_provider_content_download": true,
+    "all_test_windows_closed": true,
+    "control_sha256": "aa426ab97d1d8b569aa837f37cef5f3071bde704b0a4c87c65696182d3153e87",
+    "fixture_share_requests": 3
+  },
+  "results": {
+    "en": {
+      "case": "CLOUD-09",
+      "build": "Windows v162 x64",
+      "product_commit": "02cc80614571d834a2c22181d55d94b7a259e42d",
+      "exe_sha256": "b9274a59566a9856081df536a462fc558e92f5cbdfe61dd19edfb9a5370ed0c1",
+      "zip_sha256": "ce60b53d49079751f76f70e42d7ab589e4ad0711520474589e8e462f210b9911",
+      "scope": "Exact Windows EXE; authenticated synthetic Dropbox protocol on a loopback HTTPS relay. A scoped helper forwards rclone metadata requests with the test CA. The application sends the sharing request itself.",
+      "language": "en",
+      "variants": [
+        {
+          "reply": "access_denied",
+          "notice": [
+            "The provider denied public sharing. Check account policy and permissions."
+          ],
+          "single_request": true,
+          "copy_open_disabled": true,
+          "create_enabled": true,
+          "screenshot": {
+            "name": "cloud-09-v162-dropbox-sharing-policy-02cc8061-en-access_denied.png",
+            "sha256": "bee70b53915ee5685bb62dedd2ec03424d2884fb23aca999167638f1602e7e06",
+            "width": 636,
+            "height": 279
+          }
+        },
+        {
+          "reply": "settings_denied",
+          "notice": [
+            "The provider denied public sharing. Check account policy and permissions."
+          ],
+          "single_request": true,
+          "copy_open_disabled": true,
+          "create_enabled": true,
+          "screenshot": {
+            "name": "cloud-09-v162-dropbox-sharing-policy-02cc8061-en-settings_denied.png",
+            "sha256": "bee70b53915ee5685bb62dedd2ec03424d2884fb23aca999167638f1602e7e06",
+            "width": 636,
+            "height": 279
+          }
+        },
+        {
+          "reply": "unclassified",
+          "notice": [
+            "The provider did not confirm the share. A link may already be active at the provider. Check sharing there."
+          ],
+          "single_request": true,
+          "copy_open_disabled": true,
+          "create_enabled": false,
+          "screenshot": {
+            "name": "cloud-09-v162-dropbox-sharing-policy-02cc8061-en-unclassified.png",
+            "sha256": "f5ca90842f672bd2b14181517a516aeb69f4987e034e552b2e2b4143021acf9a",
+            "width": 636,
+            "height": 279
+          }
+        }
+      ],
+      "no_provider_content_download": true,
+      "all_test_windows_closed": true,
+      "control_sha256": "aa426ab97d1d8b569aa837f37cef5f3071bde704b0a4c87c65696182d3153e87",
+      "fixture_share_requests": 3
+    },
+    "de": {
+      "case": "CLOUD-09",
+      "build": "Windows v162 x64",
+      "product_commit": "02cc80614571d834a2c22181d55d94b7a259e42d",
+      "exe_sha256": "b9274a59566a9856081df536a462fc558e92f5cbdfe61dd19edfb9a5370ed0c1",
+      "zip_sha256": "ce60b53d49079751f76f70e42d7ab589e4ad0711520474589e8e462f210b9911",
+      "scope": "Exact Windows EXE; authenticated synthetic Dropbox protocol on a loopback HTTPS relay. A scoped helper forwards rclone metadata requests with the test CA. The application sends the sharing request itself.",
+      "language": "de",
+      "variants": [
+        {
+          "reply": "access_denied",
+          "notice": [
+            "Der Anbieter verweigert öffentliche Freigaben. Kontorichtlinie und Berechtigungen prüfen."
+          ],
+          "single_request": true,
+          "copy_open_disabled": true,
+          "create_enabled": true,
+          "screenshot": {
+            "name": "cloud-09-v162-dropbox-sharing-policy-02cc8061-de-access_denied.png",
+            "sha256": "6a13d774dc61c911f5e0ca540484c308f7ae86137aa87ad98d852ba4855e1024",
+            "width": 636,
+            "height": 279
+          }
+        },
+        {
+          "reply": "settings_denied",
+          "notice": [
+            "Der Anbieter verweigert öffentliche Freigaben. Kontorichtlinie und Berechtigungen prüfen."
+          ],
+          "single_request": true,
+          "copy_open_disabled": true,
+          "create_enabled": true,
+          "screenshot": {
+            "name": "cloud-09-v162-dropbox-sharing-policy-02cc8061-de-settings_denied.png",
+            "sha256": "4fb78fa592ee280e4e74eeecc47f783c94b99033c85b28e19db5f4bfd788f955",
+            "width": 636,
+            "height": 279
+          }
+        },
+        {
+          "reply": "unclassified",
+          "notice": [
+            "Der Anbieter hat die Freigabe nicht bestätigt. Beim Anbieter kann bereits ein Link aktiv sein. Freigaben dort prüfen."
+          ],
+          "single_request": true,
+          "copy_open_disabled": true,
+          "create_enabled": false,
+          "screenshot": {
+            "name": "cloud-09-v162-dropbox-sharing-policy-02cc8061-de-unclassified.png",
+            "sha256": "6acb3db4d9cf409be0f552056697c78f4e904616ebd0e1d498a3ba6ad3abea5e",
+            "width": 636,
+            "height": 279
+          }
+        }
+      ],
+      "no_provider_content_download": true,
+      "all_test_windows_closed": true,
+      "control_sha256": "aa426ab97d1d8b569aa837f37cef5f3071bde704b0a4c87c65696182d3153e87",
+      "fixture_share_requests": 3
+    }
+  },
+  "targeted_tests_passed": 16,
+  "status": "passed_controlled_policy_variants",
+  "remaining": "The dedicated real provider account whose policy prohibits public sharing is still unavailable.",
+  "provider_spec": "https://github.com/dropbox/dropbox-api-spec/blob/main/sharing.stone#L2631"
+}

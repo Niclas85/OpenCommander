@@ -547,3 +547,7 @@ Das entpackte v159-Paket meldete einen allgemeinen Ordner- und Berechtigungsfehl
 ### WIN-20261217-13 · Kaltstart während eines Dropbox-Anmeldeausfalls
 
 V160 wiederholte beim Kaltstart einen bereits abgewiesenen Zugang, nachdem dessen Erneuerung vorübergehend fehlgeschlagen war. Im 46-Sekunden-Prüffenster erschien kein «Erneut laden». V161 gibt den vorübergehenden Erneuerungsfehler an die Oberfläche zurück. Die Wiederholung beginnt dadurch eine neue Prüfung des Zugangs. Der Nachtest im unveränderten Windows-Paket verwendete einen privaten Testanbieter und bestätigte die erhaltene Kontobindung, die Dateiliste nach Wiederholung und Neustart und die Meldung bei einem endgültig abgelehnten Erneuerungstoken. [Paketnachtest](../evidence/windows-goal-local/cloud-05-v161-dropbox-cold-start-f8dead0d.json)
+
+### WIN-20261217-14 · Dropbox-Richtlinienablehnung wirkte wie unklarer Freigabeausgang
+
+V161 warnte bei zwei strukturierten Dropbox-Konflikten, dass möglicherweise bereits ein Link aktiv ist. Die Antworten beschrieben eine klare Zugriffs- oder Einstellungsablehnung. V162 zeigt dafür den Hinweis auf Kontorichtlinie und Berechtigungen. Im nativen Test blieben Kopieren und Öffnen deaktiviert. Ein unklarer Konflikt behielt die bisherige Warnung. Beide Sprachvarianten wurden mit eigenen Testdaten über einen lokalen HTTPS-Anbieter geprüft. [Paketnachtest](../evidence/windows-goal-local/cloud-09-v162-dropbox-sharing-policy-02cc8061.json)
