@@ -12,6 +12,17 @@ Zwischen dem dokumentierten 709-Commit 0842dfc und dem veröffentlichten 722-Com
 
 ## Bildvergleich
 
+### Windows v181 · OneDrive-Kontobestätigung
+
+Vor der Bestätigung zeigen Dateibereich und Fusszeile denselben Handlungsbedarf. Nach der Bestätigung lädt das neue Testkonto. Die Screenshots stammen aus der entpackten Windows-App mit einem lokalen Graph-Testdienst. Die Skalierung galt jeweils für den Qt-Prozess.
+
+| Variante | Vor der Bestätigung | Nach der Bestätigung |
+| --- | --- | --- |
+| Englisch, hell, 100 % | [Bestätigung erforderlich](../../build/qa-v181-account-binding-status/native-onedrive-root-race/a342dc547a/onedrive-old-binding-rejected.png) | [Neues Testkonto verbunden](../../build/qa-v181-account-binding-status/native-onedrive-root-race/a342dc547a/onedrive-new-binding-confirmed.png) |
+| Deutsch, dunkel, 150 % | [Bestätigung erforderlich](../../build/qa-v181-account-binding-status/native-onedrive-root-race-de/5d838f5f33/onedrive-old-binding-rejected.png) | [Neues Testkonto verbunden](../../build/qa-v181-account-binding-status/native-onedrive-root-race-de/5d838f5f33/onedrive-new-binding-confirmed.png) |
+
+[Prüfbeleg und Prüfsummen](../evidence/windows-goal-local/reg-xp-089-v181-onedrive-binding-status-0e93fb11.json)
+
 ### Windows v179 · Dateigrösse in der Bereichsübersicht
 
 Im Mac-PNG zur hellen Suche steht rechts «0/1 | 31 bytes». Das Windows-Paket v178 zeigte auf einem vergleichbaren synthetischen Datensatz nur die Anzahl. V179 zeigt in beiden Bereichen «ausgewählt/sichtbar» und die bekannte Dateigrösse. Rechts blieben 0/1 und 31 B sichtbar. Links meldeten zwei Dateien und zwei Ordner mindestens 54 B. Die Auswahl einer Datei zeigte links 1/4 und rechts 1/1 mit jeweils 31 B. Die entpackte EXE bestand beide Ansichten auf Englisch in Hell bei 100 % und auf Deutsch in Dunkel bei 150 % Qt-Skalierung. Alle Testdateien blieben per SHA-256 unverändert. Die Quelltests prüften Mehrfachauswahl, gefilterte Sicht, eine reine Ordneransicht und leere Treffer.
@@ -40,6 +51,21 @@ Die entpackte Windows-App v179 erzeugte 20 Aufnahmen mit synthetischen NTFS-Date
 Windows verwendet native Dateisymbole, Laufwerksbuchstaben und eigene Qt-Dialogfenster. Die kleinere Ansicht lässt die Werkzeugleiste horizontal scrollen. Der Suchdialog zeigt die Eingabefelder in der Reihenfolge der Mac-Bilder und belässt Treffer mit ihren Pfaden im Dialog. Beim iCloud-Assistenten bleiben Anmeldung, Import und Website getrennt sichtbar. Für die Übertragungssteuerung, Historie, Verbindungen und Hilfe fehlen entsprechende Mac-Gegenaufnahmen. Die vorhandenen Mac-Bilder stammen aus älteren Builds.
 
 Das Windows-Kontextmenü unterscheidet Zwischenablage und direkte Übertragung. Die entpackte App zeigte Text- und Bildvorschau auf Englisch in Hell bei 100 % und auf Deutsch in Dunkel bei 150 % Qt-Skalierung. Die direkte Kopie behielt ihre SHA-256. Rückgängig entfernte die Kopie und erhielt die Testdateien. [Prüfbeleg mit Prüfsummen](../evidence/windows-goal-local/windows-v179-native-context-preview-afb065ff.json)
+
+### Windows v181 · Ansichten des aktuellen Pakets
+
+Die entpackte Windows-App v181 erzeugte 20 Aufnahmen mit synthetischen NTFS-Dateien. Deutsch und Englisch, Hell und Dunkel, kompakte Fenster und 100, 150 und 200 Prozent Qt-Prozessskalierung sind dokumentiert. Die fünf Mac-PNGs stimmen mit der Git-Bildreferenz überein. [Bildmanifest](../evidence/windows-goal-local/windows-v181-native-visual-comparison-0e93fb11.json)
+
+| Ansicht | Windows-Aufnahmen |
+| --- | --- |
+| Werkzeugleiste, Orte und Dateibereiche | [Ansicht 1](../../build/qa-v181-account-binding-status/native-comparison-99aec82f8a/captures/windows/main-en-light-1.png) · [Ansicht 2](../../build/qa-v181-account-binding-status/native-comparison-99aec82f8a/captures/windows/main-de-light-1.5-compact.png) |
+| Suche und Ergebnispfade | [Ansicht 1](../../build/qa-v181-account-binding-status/native-comparison-99aec82f8a/captures/windows/search-en-light-1.png) · [Ansicht 2](../../build/qa-v181-account-binding-status/native-comparison-99aec82f8a/captures/windows/search-results-de-dark-1.5.png) |
+| Orte und Verbindungen | [Ansicht 1](../../build/qa-v181-account-binding-status/native-comparison-99aec82f8a/captures/windows/locations-en-light-1.5-compact.png) · [Ansicht 2](../../build/qa-v181-account-binding-status/native-comparison-99aec82f8a/captures/windows/connections-de-dark-1.5-compact.png) |
+| iCloud-Assistent | [Ansicht 1](../../build/qa-v181-account-binding-status/native-comparison-99aec82f8a/captures/windows/icloud-de-light-1.png) · [Ansicht 2](../../build/qa-v181-account-binding-status/native-comparison-99aec82f8a/captures/windows/icloud-de-dark-2-compact.png) |
+| Übertragungen und Historie | [Ansicht 1](../../build/qa-v181-account-binding-status/native-comparison-99aec82f8a/captures/windows/transfers-de-dark-1.5-compact.png) · [Ansicht 2](../../build/qa-v181-account-binding-status/native-comparison-99aec82f8a/captures/windows/history-de-dark-1.5-compact.png) |
+| Hilfe | [Ansicht 1](../../build/qa-v181-account-binding-status/native-comparison-99aec82f8a/captures/windows/help-de-light-1.png) · [Ansicht 2](../../build/qa-v181-account-binding-status/native-comparison-99aec82f8a/captures/windows/help-en-dark-1.5.png) |
+
+Windows verwendet native Dateisymbole, Laufwerksbuchstaben und eigene Qt-Dialogfenster. Die kleinere Ansicht lässt die Werkzeugleiste horizontal scrollen. Der Suchdialog zeigt die Eingabefelder in der Reihenfolge der Mac-Bilder und belässt Treffer mit ihren Pfaden im Dialog. Beim iCloud-Assistenten bleiben Anmeldung, Import und Website getrennt sichtbar. Für die Übertragungssteuerung, Historie, Verbindungen und Hilfe fehlen entsprechende Mac-Gegenaufnahmen. Die vorhandenen Mac-Bilder stammen aus älteren Builds.
 
 ### Windows v178 · Vergleichsaufnahmen des entpackten Pakets
 
