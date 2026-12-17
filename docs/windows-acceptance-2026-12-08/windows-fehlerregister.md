@@ -555,3 +555,7 @@ V161 warnte bei zwei strukturierten Dropbox-Konflikten, dass möglicherweise ber
 ### WIN-20261217-15 · Ausstehender Abbruch bei verlorenem WebDAV-Ziel
 
 Windows v162 hielt einen Upload nach dem Verbindungsverlust an. Beim Abbruch blieb WinError 53 sichtbar und der gespeicherte Auftrag erhielt keinen Bereinigungsstatus. V163 speichert diesen Status, wenn der native WebDAV-Netzwerkpfad bei der Bereinigung wegfällt. Der Nachtest prüfte den Neustart bei getrenntem Ziel, dieselbe Auftrags-ID, die Wiederverbindung und die SHA-256 der unveränderten Dateien. [Fehler und Paketnachtest](../evidence/windows-goal-local/rec-11-windows-v163-native-webdav-offline-cancel-fe9f5a75.json)
+
+### WIN-20261217-16 · Erster Wiederholungsversuch bei der WebDAV-Quellbereinigung
+
+Im nativen v163-Test blieb das verifizierte NTFS-Ziel erhalten, nachdem der eigene WebDAV-Testserver das Löschen der Quellsicherung mit HTTP 503 abgewiesen hatte. Beim ersten Fortsetzen nach einem App-Neustart meldete Windows WinError 145. Der Server erhielt keinen zweiten Löschversuch. Der Wiederholungslauf wartete 28 Sekunden, bestätigte den Zugriff auf die Quellsicherung über den nativen Pfad und schloss denselben Auftrag über «Resume» ab. Windows meldete dabei keine bestehende Zuordnung, die der Helfer hätte trennen können. Der zuerst blockierte Auftrag wurde nach Neustart des eigenen Testservers mit derselben ID ebenfalls abgeschlossen. Die Ursache des frühen Fehlers bleibt offen. [Prüfbeleg](../evidence/windows-goal-local/rec-10-windows-v163-native-webdav-move-cleanup-fe9f5a75.json)

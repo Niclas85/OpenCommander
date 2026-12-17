@@ -1,0 +1,224 @@
+{
+  "case": "REC-10",
+  "date_local": "2026-12-17",
+  "build": "Windows v163 x64",
+  "build_integrity": {
+    "product_commit": "fe9f5a754f878f9af2a97decb9a6939f60549acb",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "90aa9805adc27b237c2eb2f62fd9adb364b9786a34426476992c3a826277c95c",
+    "zip_bytes": 127181944,
+    "bundle_exe_sha256": "e6cf33c0efb450d9710925397678227cf2ba9292aabcaf8c9879361b7643b3ef",
+    "manifest_sha256": "f28752a2167615cc75fde8eb62109161dcc66564d84194433822b3ff0508e501",
+    "checked_publisher_google": true
+  },
+  "scope": "Real Windows WebClient and NTFS. A local fixture returned HTTP 503 to a source backup DELETE after target publication.",
+  "immediate_resume": {
+    "case": "REC-10",
+    "variant": "Source cleanup interrupted after verified publication from native Windows WebDAV to NTFS",
+    "build": "Windows v163 x64",
+    "product_commit": "fe9f5a754f878f9af2a97decb9a6939f60549acb",
+    "app_sha256": "e6cf33c0efb450d9710925397678227cf2ba9292aabcaf8c9879361b7643b3ef",
+    "expected_sha256": {
+      "QA move original.bin": "1562fbf746f639408b559535bc8e163afb0023dc191941315ffa3fc3781784b0",
+      "QA upload control.txt": "b4bf39b7cbd9c8647ffba14e1c91f7201a8ea7ff8d97e3ed3d4c3b03be1fde0a",
+      "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+      "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+    },
+    "private_loopback_server": true,
+    "service_before": "4  RUNNING",
+    "zip_sha256": "90aa9805adc27b237c2eb2f62fd9adb364b9786a34426476992c3a826277c95c",
+    "used_test_vm": false,
+    "app_process_forced_to_stop": false,
+    "job_id": "5c5378e31de04da5a96abf8a3a0be990",
+    "verified_destination_sha256": "1562fbf746f639408b559535bc8e163afb0023dc191941315ffa3fc3781784b0",
+    "backup_sha256_before_resume": "1562fbf746f639408b559535bc8e163afb0023dc191941315ffa3fc3781784b0",
+    "interrupted_status": "blocked",
+    "interrupted_root_status": "cleanup",
+    "paused_history": [
+      false
+    ],
+    "blocked_snapshot": {
+      "name": "move-cleanup-interrupted.png",
+      "sha256": "bcbda581de0510080409baa9cee9f84e0912432c7842d624daf55d00e3754c02",
+      "width": 1400,
+      "height": 960,
+      "local_run": "build/qa-v163-webdav-offline-cancel/c0119a1723"
+    },
+    "phases": [
+      "verified_destination_and_original_backup_survived_cleanup_error",
+      "same_pending_move_and_identical_target_after_app_restart",
+      "cleanup"
+    ],
+    "outcome": "incomplete",
+    "error": "TimeoutError('original cleanup completed')",
+    "final_visible": true,
+    "original_visible": false,
+    "saved_jobs": [
+      {
+        "id": "5c5378e31de04da5a96abf8a3a0be990",
+        "status": "blocked",
+        "error": "[WinError 145] Das Verzeichnis ist nicht leer: '\\\\\\\\?\\\\UNC\\\\127.0.0.1@60345\\\\DavWWWRoot\\\\.OpenCommanderMove-7375e4efb6374d579edbb009e9d315d9'",
+        "roots": [
+          {
+            "source": "\\\\127.0.0.1@60345\\DavWWWRoot\\QA move original.bin",
+            "status": "cleanup",
+            "size": 564000,
+            "files": 1,
+            "staging": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v163-webdav-offline-cancel\\c0119a1723\\Right QA\\.OpenCommanderTransfer-3a3014c5aaa043a2bc3588a45240bb6c",
+            "target": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v163-webdav-offline-cancel\\c0119a1723\\Right QA\\QA move original.bin",
+            "backup": null,
+            "source_backup": "\\\\127.0.0.1@60345\\DavWWWRoot\\.OpenCommanderMove-7375e4efb6374d579edbb009e9d315d9\\QA move original.bin"
+          }
+        ]
+      }
+    ],
+    "test_app_closed": true,
+    "private_mapping_released": true,
+    "servers_closed": true,
+    "service_after": "4  RUNNING",
+    "source_wire_actions": [
+      {
+        "method": "MOVE",
+        "relative_path": "/QA move original.bin",
+        "status": 201
+      },
+      {
+        "method": "DELETE",
+        "relative_path": "/.OpenCommanderMove-7375e4efb6374d579edbb009e9d315d9/QA move original.bin",
+        "status": 503
+      }
+    ]
+  },
+  "matrix_status": "Teilbelegt",
+  "remaining": "Forced application process termination at source cleanup in a separate Windows test guest.",
+  "resume_after_waiting_and_confirming_native_backup_access": {
+    "case": "REC-10",
+    "variant": "Source cleanup interrupted after verified publication from native Windows WebDAV to NTFS",
+    "build": "Windows v163 x64",
+    "product_commit": "fe9f5a754f878f9af2a97decb9a6939f60549acb",
+    "app_sha256": "e6cf33c0efb450d9710925397678227cf2ba9292aabcaf8c9879361b7643b3ef",
+    "expected_sha256": {
+      "QA move original.bin": "1562fbf746f639408b559535bc8e163afb0023dc191941315ffa3fc3781784b0",
+      "QA upload control.txt": "b4bf39b7cbd9c8647ffba14e1c91f7201a8ea7ff8d97e3ed3d4c3b03be1fde0a",
+      "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+      "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+    },
+    "private_loopback_server": true,
+    "service_before": "4  RUNNING",
+    "zip_sha256": "90aa9805adc27b237c2eb2f62fd9adb364b9786a34426476992c3a826277c95c",
+    "used_test_vm": false,
+    "app_process_forced_to_stop": false,
+    "job_id": "106a26d178f54f189701fcb33772ea11",
+    "verified_destination_sha256": "1562fbf746f639408b559535bc8e163afb0023dc191941315ffa3fc3781784b0",
+    "backup_sha256_before_resume": "1562fbf746f639408b559535bc8e163afb0023dc191941315ffa3fc3781784b0",
+    "interrupted_status": "blocked",
+    "interrupted_root_status": "cleanup",
+    "paused_history": [
+      false
+    ],
+    "blocked_snapshot": {
+      "name": "move-cleanup-interrupted.png",
+      "sha256": "434256100ca931753815a7dc7b9e210f479069baa5cb6348e2cc024db917f3b0",
+      "width": 1400,
+      "height": 960,
+      "local_run": "build/qa-v163-webdav-offline-cancel/405b0b59d0"
+    },
+    "phases": [
+      "verified_destination_and_original_backup_survived_cleanup_error",
+      "same_pending_move_and_identical_target_after_app_restart",
+      "resume_invoked_after_native_path_reconnected",
+      "cleanup_finished_without_duplicate_or_loss",
+      "cleanup"
+    ],
+    "private_connection_reset_before_resume": false,
+    "native_connection_not_mapped": 2250,
+    "resume_action": {
+      "Name": "Resume",
+      "Action": "invoke"
+    },
+    "outcome": "passed",
+    "source_backup_removed": true,
+    "finished_move_receipt": "b37d7f298e0a461daba55080791393a6",
+    "final_sha256": {
+      "QA move original.bin": "1562fbf746f639408b559535bc8e163afb0023dc191941315ffa3fc3781784b0",
+      "QA upload control.txt": "b4bf39b7cbd9c8647ffba14e1c91f7201a8ea7ff8d97e3ed3d4c3b03be1fde0a",
+      "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+      "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+    },
+    "test_app_closed": true,
+    "private_mapping_released": true,
+    "servers_closed": true,
+    "service_after": "4  RUNNING",
+    "source_wire_actions": [
+      {
+        "method": "MOVE",
+        "relative_path": "/QA move original.bin",
+        "status": 201
+      },
+      {
+        "method": "DELETE",
+        "relative_path": "/.OpenCommanderMove-c3d675521c2b41c7a355cb11e3f0f53f/QA move original.bin",
+        "status": 503
+      },
+      {
+        "method": "DELETE",
+        "relative_path": "/.OpenCommanderMove-c3d675521c2b41c7a355cb11e3f0f53f/QA move original.bin",
+        "status": 204
+      },
+      {
+        "method": "DELETE",
+        "relative_path": "/.OpenCommanderMove-c3d675521c2b41c7a355cb11e3f0f53f",
+        "status": 204
+      }
+    ]
+  },
+  "earliest_resume_failure_tracked_as": "WIN-20261217-16",
+  "successful_retry_wait_seconds": 28,
+  "same_initial_job_after_own_endpoint_restart": {
+    "case": "REC-10",
+    "variant": "Retry the exact v163 move that initially hit WinError 145 after source cleanup interruption",
+    "build": "Windows v163 x64",
+    "product_commit": "fe9f5a754f878f9af2a97decb9a6939f60549acb",
+    "app_sha256": "e6cf33c0efb450d9710925397678227cf2ba9292aabcaf8c9879361b7643b3ef",
+    "expected_sha256": {
+      "QA move original.bin": "1562fbf746f639408b559535bc8e163afb0023dc191941315ffa3fc3781784b0",
+      "QA upload control.txt": "b4bf39b7cbd9c8647ffba14e1c91f7201a8ea7ff8d97e3ed3d4c3b03be1fde0a",
+      "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+      "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+    },
+    "private_loopback_server": true,
+    "service_before": "4  RUNNING",
+    "original_job_id": "5c5378e31de04da5a96abf8a3a0be990",
+    "used_test_vm": false,
+    "zip_sha256": "90aa9805adc27b237c2eb2f62fd9adb364b9786a34426476992c3a826277c95c",
+    "phases": [
+      "original_verified_target_and_backup_survived_in_the_same_job",
+      "initially_blocked_move_completed_after_endpoint_restart",
+      "cleanup"
+    ],
+    "resume_action": {
+      "Name": "Resume",
+      "Action": "invoke"
+    },
+    "outcome": "passed",
+    "all_sha256_match": true,
+    "finished_move_receipt": "905886b65a19493d92f6ff6011cb77b0",
+    "test_app_closed": true,
+    "private_mapping_released": true,
+    "servers_closed": true,
+    "service_after": "4  RUNNING",
+    "source_wire_actions": [
+      {
+        "method": "DELETE",
+        "relative_path": "/.OpenCommanderMove-7375e4efb6374d579edbb009e9d315d9/QA move original.bin",
+        "status": 204
+      },
+      {
+        "method": "DELETE",
+        "relative_path": "/.OpenCommanderMove-7375e4efb6374d579edbb009e9d315d9",
+        "status": 204
+      }
+    ]
+  }
+}
