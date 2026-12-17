@@ -57,6 +57,64 @@ def test_windows_file_context_menu_separates_clipboard_and_pane_transfer(
     assert not (other.directory / original.name).exists()
 
 
+@pytest.mark.parametrize('reason, focus_selected', [('Keyboard', True), ('Keyboard', False), ('Mouse', True)])
+def test_windows_file_context_menu_targets_the_input_origin(window, app, monkeypatch, reason, focus_selected):
+    from PySide6.QtCore import QItemSelectionModel
+    from PySide6.QtGui import QContextMenuEvent
+    from PySide6.QtWidgets import QMenu
+    from opencommander import ui
+
+    pane, other = window.panes
+    table = pane.table
+    files = [pane.directory / name for name in ('A selected.txt', 'B selected.txt', 'C pointer.txt')]
+    for path in files:
+        path.write_text(path.name, encoding='utf-8')
+    pane.refresh()
+
+    def matching_rows():
+        indexes = (pane.proxy.index(row, 0) for row in range(pane.proxy.rowCount()))
+        by_path = {pane.entry_at(index).path: index for index in indexes}
+        return [by_path[path] for path in files] if all(path in by_path for path in files) else None
+
+    wait(app, lambda: matching_rows() is not None)
+    first, second, pointer = matching_rows()
+    selection = table.selectionModel()
+    selection.clearSelection()
+    for index in (first, second):
+        selection.select(index, QItemSelectionModel.Select | QItemSelectionModel.Rows)
+    selection.setCurrentIndex(second if focus_selected else pointer, QItemSelectionModel.NoUpdate)
+    activations, anchors = [], []
+    monkeypatch.setattr(window, 'transfer', lambda move: activations.append((move, [entry.path for entry in pane.selected()])))
+
+    class InspectableMenu:
+        def __init__(self, parent):
+            self.menu = QMenu(parent)
+
+        def __getattr__(self, name):
+            return getattr(self.menu, name)
+
+        def exec(self, anchor):
+            anchors.append(table.indexAt(table.viewport().mapFromGlobal(anchor)).row())
+            next(action for action in self.menu.actions() if action.text().endswith('\tF5')).trigger()
+
+    monkeypatch.setattr(ui, 'QMenu', InspectableMenu)
+    window.activate(other)
+    point = table.visualRect(pointer).center()
+    assert table.indexAt(point).row() == pointer.row()
+    event = QContextMenuEvent(getattr(QContextMenuEvent.Reason, reason), point, table.viewport().mapToGlobal(point))
+    app.sendEvent(table.viewport(), event)
+
+    expected = files[:2] if reason == 'Keyboard' else files[2:]
+    assert window.active is pane
+    assert [entry.path for entry in pane.selected()] == expected
+    assert activations == [(False, expected)]
+    assert len(anchors) == 1
+    if reason == 'Keyboard':
+        assert anchors[0] in (first.row(), second.row())
+    else:
+        assert anchors[0] == pointer.row()
+
+
 def test_windows_path_field_shortens_display_without_changing_navigation(window, app, monkeypatch):
     from PySide6.QtWidgets import QStyle, QStyleOptionFrame, QStylePainter
 

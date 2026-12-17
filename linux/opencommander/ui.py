@@ -17,7 +17,7 @@ from PySide6.QtCore import (Qt, Signal, QObject, QRunnable, QThreadPool, QAbstra
     QModelIndex, QSortFilterProxyModel, QUrl, QMimeData, QTimer, QDir, QFileSystemWatcher,
     QSettings, QStandardPaths, QSize, QPoint, QItemSelectionModel, QEvent, QSignalBlocker, QProcess)
 from PySide6.QtGui import (QAction, QKeySequence, QDrag, QDesktopServices, QImageReader,
-    QPixmap, QIcon, QColor, QPainter, QPen, QStandardItem, QStandardItemModel)
+    QPixmap, QIcon, QColor, QPainter, QPen, QStandardItem, QStandardItemModel, QContextMenuEvent)
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QBoxLayout,
     QLabel, QPushButton, QLineEdit, QSplitter, QTreeView, QTableView, QFileSystemModel,
     QAbstractItemView, QHeaderView, QComboBox, QProgressBar, QToolBar, QMenu, QFileDialog,
@@ -267,8 +267,11 @@ class FileTable(QTableView):
         self.verticalHeader().hide()
         self.verticalHeader().setDefaultSectionSize(52)
         self.setIconSize(QSize(72, 44))
-        self.setContextMenuPolicy(Qt.CustomContextMenu)
-        self.customContextMenuRequested.connect(self.context_menu)
+        if os.name == 'nt':
+            self.setContextMenuPolicy(Qt.DefaultContextMenu)
+        else:
+            self.setContextMenuPolicy(Qt.CustomContextMenu)
+            self.customContextMenuRequested.connect(self.context_menu)
 
     def scrollContentsBy(self, dx, dy):
         super().scrollContentsBy(dx, dy)
@@ -491,9 +494,27 @@ class FileTable(QTableView):
                 # Reveal after the selection and nested pane layouts settle.
                 QTimer.singleShot(0, self, self.reveal_current_row)
 
-    def context_menu(self, point):
+    def contextMenuEvent(self, event):
+        if os.name != 'nt':
+            super().contextMenuEvent(event)
+            return
+        if event.reason() != QContextMenuEvent.Keyboard:
+            self.context_menu(event.pos())
+        else:
+            selection = self.selectionModel()
+            index = self.currentIndex().siblingAtColumn(0)
+            if not index.isValid() or not selection.isRowSelected(index.row()):
+                index = next(iter(selection.selectedRows()), index)
+            self.reveal_row(index)
+            area = self.viewport().rect()
+            visible = self.visualRect(index).intersected(area)
+            self.context_menu(visible.center() if not visible.isEmpty() else area.center(), index=index)
+        event.accept()
+
+    def context_menu(self, point, *, index=None):
         menu = QMenu(self)
-        index = self.indexAt(point)
+        if index is None:
+            index = self.indexAt(point)
         if not index.isValid():
             self.pane.main.activate(self.pane)
             self.clearSelection()
