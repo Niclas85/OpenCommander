@@ -2482,16 +2482,27 @@ def test_windows_native_webdav_path_failure_explains_webclient_and_online_locati
 
 
 @pytest.mark.parametrize('supports_streams', [False, True, None])
-def test_native_webdav_stream_query_failure_requires_verified_volume_capabilities(monkeypatch, supports_streams):
+@pytest.mark.parametrize('route', ['unc', 'mapped-webdav', 'mapped-smb', 'mapping-changed'])
+def test_native_webdav_stream_query_failure_requires_verified_volume_capabilities(monkeypatch, supports_streams, route):
     import ctypes
     from types import SimpleNamespace
     import pywintypes
     import win32api
     import win32con
+    import win32wnet
     from winerror import ERROR_NO_SYSTEM_RESOURCES
     from opencommander import windows_native
 
-    path = Path(r'\\localhost@8443\DavWWWRoot\QA.txt')
+    path = Path(r'\\localhost@8443\DavWWWRoot\QA.txt' if route == 'unc' else r'U:\QA.txt')
+    lookup_count = 0
+
+    def mapping(drive):
+        nonlocal lookup_count
+        assert route != 'unc' and drive == 'U:'
+        lookup_count += 1
+        if route == 'mapped-smb' or (route == 'mapping-changed' and lookup_count > 1):
+            return r'\\localhost\qa'
+        return r'\\localhost@8443\DavWWWRoot\QA'
 
     def unavailable(*args):
         ctypes.set_last_error(ERROR_NO_SYSTEM_RESOURCES)
@@ -2501,7 +2512,7 @@ def test_native_webdav_stream_query_failure_requires_verified_volume_capabilitie
         pytest.fail('No stream handle was opened')
 
     def volume(root):
-        assert root == path.anchor
+        assert route != 'mapped-smb' and root == path.anchor
         if supports_streams is None:
             raise pywintypes.error(53, 'GetVolumeInformation', 'Unavailable')
         return ('QA', 0, 255, win32con.FILE_NAMED_STREAMS if supports_streams else 0, 'FAT')
@@ -2509,7 +2520,8 @@ def test_native_webdav_stream_query_failure_requires_verified_volume_capabilitie
     monkeypatch.setattr(ctypes, 'WinDLL', lambda *a, **k: SimpleNamespace(
         FindFirstStreamW=unavailable, FindNextStreamW=other, FindClose=other))
     monkeypatch.setattr(win32api, 'GetVolumeInformation', volume)
-    if supports_streams is False:
+    monkeypatch.setattr(win32wnet, 'WNetGetConnection', mapping)
+    if supports_streams is False and route in ('unc', 'mapped-webdav'):
         assert windows_native.named_stream_proof(path) == {}
     else:
         with pytest.raises(OSError) as caught:

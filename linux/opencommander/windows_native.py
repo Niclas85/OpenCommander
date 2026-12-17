@@ -157,18 +157,21 @@ def _named_stream_sizes(path):
         error = ctypes.get_last_error()
         if error in (ERROR_HANDLE_EOF, ERROR_INVALID_FUNCTION, ERROR_INVALID_PARAMETER, ERROR_NOT_SUPPORTED):
             return {}
-        if error == ERROR_NO_SYSTEM_RESOURCES and path.drive.casefold().endswith('\\davwwwroot'):
+        if error == ERROR_NO_SYSTEM_RESOURCES:
             import win32api
             from win32con import FILE_NAMED_STREAMS
+            from .operations import windows_smb_share
 
-            # WebClient can reject stream enumeration on a volume without named streams.
-            try:
-                volume_flags = win32api.GetVolumeInformation(path.anchor)[3]
-            except (OSError, pywintypes.error):
-                pass
-            else:
-                if not volume_flags & FILE_NAMED_STREAMS:
-                    return {}
+            share = windows_smb_share(path)
+            if share and PureWindowsPath(share).drive.casefold().endswith('\\davwwwroot'):
+                # WebClient can reject stream enumeration on a volume without named streams.
+                try:
+                    volume_flags = win32api.GetVolumeInformation(path.anchor)[3]
+                except (OSError, pywintypes.error):
+                    pass
+                else:
+                    if not volume_flags & FILE_NAMED_STREAMS and windows_smb_share(path) == share:
+                        return {}
         raise ctypes.WinError(error)
     sizes = {}
     folded = set()
