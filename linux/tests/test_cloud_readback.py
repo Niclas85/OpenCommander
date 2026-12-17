@@ -10,6 +10,47 @@ from opencommander.operations import FileEngine, SafetyError, UndoConflict
 from opencommander.transfer_store import drop_identity
 
 
+@pytest.mark.parametrize('case', ('verified', 'changed_id', 'different_provider_bytes', 'wrong_mount'))
+def test_pcloud_undo_can_use_a_verified_publication_without_a_local_snapshot(tmp_path, monkeypatch, case):
+    from opencommander import online_ui, provider_mounts, transfer_store
+
+    engine = FileEngine(tmp_path / 'state')
+    remote = 'oc_pcloud_fixture:QA'
+    root = online_ui.mount_path(engine.state_dir, 'oc_pcloud_fixture')
+    root.mkdir(parents=True)
+    target = root / 'example.txt'
+    payload = b'Verified file contents'
+    target.write_bytes(payload)
+    mount = dict(root=str(root), filesystem='fuse.rclone', device=remote)
+    if case == 'wrong_mount':
+        mount['device'] = 'oc_other:QA'
+    monkeypatch.setattr(provider_mounts, 'managed', lambda path: path == target)
+    monkeypatch.setattr(transfer_store, 'mount_identity', lambda _path: mount)
+    scope = dict(kind='pcloud', remote=remote, config=str(engine.state_dir / 'online/rclone.conf'), folder='')
+    stamp = ['', 'original-id', False, len(payload), '', {}, '']
+    stamps = {'.': stamp}
+    seen = {'.': list(stamp)}
+    if case == 'changed_id':
+        seen['.'][1] = 'new-id'
+    monkeypatch.setattr(cloud_readback, 'published_tree', lambda *_args: (target.name, seen))
+    digest = sha256(payload).hexdigest()
+    observed = sha256(b'Other bytes').hexdigest() if case == 'different_provider_bytes' else digest
+    monkeypatch.setattr(cloud_readback, 'server_sha256', lambda *_args: observed)
+    operation = engine.begin('extract')
+    engine.record(operation, target, target, 'copy', cloud_publication=dict(scope=scope, stamps=None))
+    record, = operation['records']
+    record['snapshot'] = None
+    cloud_readback.remember_publication(engine, record, scope, stamps, sha256=digest)
+    if case == 'verified':
+        engine.undo(operation['id'])
+        recovered, = root.glob('.OpenCommanderUndo-*/example.txt')
+        assert recovered.read_bytes() == payload and not target.exists()
+    else:
+        with pytest.raises(UndoConflict):
+            engine.undo(operation['id'])
+        assert target.read_bytes() == payload
+
+
 @pytest.mark.parametrize('kind', ['iclouddrive', 'pcloud'])
 def test_cloud_hash_readback_normalizes_icloud_names_only(monkeypatch, kind):
     filename = 'Prüfung.txt'

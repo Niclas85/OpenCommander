@@ -348,6 +348,55 @@ def mount_profile(main, profile, cancel):
         lock.release()
 
 
+def release_failed_pcloud_upload_mounts(state, profiles, jobs):
+    """Release stale destination mounts after the app has drained its workers."""
+    from .cloud_readback import target_scope
+    from .provider_mounts import unregister
+    from .transfer_store import mount_identity
+
+    if sys.platform != 'linux':
+        return
+    binary = shutil.which('fusermount3') or shutil.which('fusermount')
+    if not binary:
+        return
+    state = Path(state)
+    destinations = {}
+    pcloud_profiles = {profile['id']: profile for profile in profiles if profile['kind'] == 'pcloud'}
+    for job in jobs:
+        errors = job.get('errors', [])
+        if (job['status'] != 'blocked' or not errors or
+                errors[-1].get('key') != 'transfer_error_remote_io' or
+                not any(root['status'] == 'copying' and root.get('staging') for root in job.get('roots') or [])):
+            continue
+        scope = target_scope(job)
+        if not scope or scope['kind'] != 'pcloud' or scope.get('external_config'):
+            continue
+        identifier, _, folder = scope['remote'].partition(':')
+        profile = pcloud_profiles.get(identifier)
+        if (profile is None or folder != profile.get('remote_directory', '').strip('/') or
+                Path(scope['config']) != state / 'online' / 'rclone.conf'):
+            continue
+        root = mount_path(state, identifier)
+        for guard in job['guards']:
+            if guard['path'] != job['directory'] or guard.get('profile') != identifier:
+                continue
+            mount = guard.get('mount') or {}
+            if (mount.get('root') == str(root) and mount.get('filesystem') == 'fuse.rclone' and
+                    mount.get('device', '').partition(':')[:2] == (identifier, ':')):
+                destinations[root] = mount
+    for root, expected in destinations.items():
+        try:
+            if mount_identity(root) != expected:
+                continue
+            result = subprocess.run([binary, '-u', str(root)], capture_output=True,
+                                    timeout=5, env=host_environment())
+            if result.returncode == 0:
+                unregister(root)
+        except (OSError, subprocess.TimeoutExpired):
+            # Avoid forced unmounts and leave the saved transfer intact.
+            continue
+
+
 def _mount_profile(main, profile, cancel):
     config = private_config(main.state_dir)
     if profile['kind'] in CLOUD_KINDS:

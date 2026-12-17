@@ -1361,7 +1361,12 @@ def transfer(engine, identifier):
                         stamps = cloud_readback.verify_relocated(engine, destination_scope, target, cloud_version, source_tree)
                     else:
                         stamps = cloud_readback.verify(engine, job, index, target, destination_scope)
-                    cloud_readback.remember_publication(engine, record, destination_scope, stamps)
+                    sha256 = None
+                    if (root['status'] == 'published' and destination_scope['kind'] == 'pcloud' and
+                            not destination_scope.get('external_config') and not record.get('backup') and
+                            stamps.keys() == {'.'} and not stamps['.'][2]):
+                        sha256 = store.file(identifier, index, '.')['digest']
+                    cloud_readback.remember_publication(engine, record, destination_scope, stamps, sha256=sha256)
             verify_mounts(active_guards)
             root['status'] = 'done'
             store.save(job)

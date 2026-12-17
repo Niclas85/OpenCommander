@@ -954,13 +954,17 @@ class FileEngine:
                 snapshot = recorded_snapshot(record, target, self.check_cancel, state=self.state_dir)
                 expected_snapshot = record['snapshot']
                 publication = record.get('cloud_publication')
-                # A failed mount read can hide a provider outage. Check the
-                # provider diagnosis even though Undo still needs a local proof.
-                if publication and expected_snapshot is not None and snapshot in (None, expected_snapshot):
-                    from .cloud_readback import verify_undo_target
-                    verify_undo_target(self, target, publication)
-                if expected_snapshot is None or snapshot != expected_snapshot:
-                    raise UndoConflict('undo_target_changed', target)
+                has_local_proof = expected_snapshot is not None and snapshot == expected_snapshot
+                if publication and publication.get('sha256') and not has_local_proof:
+                    from .cloud_readback import verify_managed_pcloud_undo_file
+                    verify_managed_pcloud_undo_file(self, target, publication)
+                else:
+                    # A failed mount read can hide a provider outage.
+                    if publication and expected_snapshot is not None and snapshot in (None, expected_snapshot):
+                        from .cloud_readback import verify_undo_target
+                        verify_undo_target(self, target, publication)
+                    if not has_local_proof:
+                        raise UndoConflict('undo_target_changed', target)
                 if proof := record.get('cloud_creation'):
                     from .cloud_readback import confirm_metadata
                     from .cloud_targets import verify_empty_creation

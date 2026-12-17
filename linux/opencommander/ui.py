@@ -4415,6 +4415,16 @@ class MainWindow(QMainWindow):
             QTimer.singleShot(100, self.close)
             event.ignore()
             return
+        if not getattr(self, 'checked_failed_pcloud_mounts', False):
+            self.checked_failed_pcloud_mounts = True
+            profiles = tuple(profile for profile in self.online_profiles if profile['kind'] == 'pcloud')
+            if profiles:
+                from .online_ui import release_failed_pcloud_upload_mounts
+                self.start_background(Task(lambda: release_failed_pcloud_upload_mounts(
+                    self.state_dir, profiles, self.engine.transfers.jobs())))
+                QTimer.singleShot(100, self.close)
+                event.ignore()
+                return
         self.transfers.timer.stop()
         for pane in self.panes:
             if pane.archive_view:

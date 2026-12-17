@@ -90,12 +90,15 @@ def confirm_metadata(engine, scope, target, stamps):
         raise SafetyError(UNCONFIRMED)
 
 
-def remember_publication(engine, record, scope, stamps):
+def remember_publication(engine, record, scope, stamps, *, sha256=None):
     proof = dict(scope=scope, stamps=stamps)
+    if sha256 is not None:
+        proof['sha256'] = sha256
     with engine.history_lock:
         previous = record.get('cloud_publication')
         if previous and (previous['scope'] != scope or
-                         previous['stamps'] is not None and previous['stamps'] != stamps):
+                         previous['stamps'] is not None and previous['stamps'] != stamps or
+                         'sha256' in previous and previous['sha256'] != sha256):
             raise SafetyError(UNCONFIRMED)
         if previous != proof:
             record['cloud_publication'] = proof
@@ -126,6 +129,33 @@ def verify_undo_target(engine, target, proof):
         raise UndoConflict('undo_target_changed', target) from None
     except CloudError as error:
         raise SafetyError(str(error)) from None
+
+
+def verify_managed_pcloud_undo_file(engine, target, proof):
+    from pathlib import Path
+    from .online_ui import mount_path
+    from .resumable_copy import destination_stamp, digest_file
+    from .transfer_store import mount_identity
+
+    scope = proof['scope']
+    remote = scope['remote']
+    root = mount_path(engine.state_dir, remote.partition(':')[0])
+    mount = mount_identity(target)
+    if (scope['kind'] != 'pcloud' or scope.get('external_config') or
+            Path(scope['config']) != Path(engine.state_dir) / 'online' / 'rclone.conf' or
+            target.parent != root / scope['folder'] or not mount or
+            (mount['root'], mount['filesystem'], mount['device']) != (str(root), 'fuse.rclone', remote)):
+        raise UndoConflict('undo_target_changed', target)
+    verify_undo_target(engine, target, proof)
+    relative = '/'.join(filter(None, (scope['folder'], target.name)))
+    before = destination_stamp(target.lstat())
+    expected = proof['sha256']
+    if (server_sha256(engine, scope, relative) != expected or
+            digest_file(engine, target) != expected):
+        raise UndoConflict('undo_target_changed', target)
+    verify_undo_target(engine, target, proof)
+    if mount_identity(target) != mount or destination_stamp(target.lstat()) != before:
+        raise UndoConflict('undo_target_changed', target)
 
 
 def verify(engine, job, index, target, scope):

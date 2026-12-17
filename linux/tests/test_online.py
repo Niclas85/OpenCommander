@@ -8,6 +8,47 @@ import pytest
 from opencommander import online_ui
 
 
+@pytest.mark.parametrize('case', ('owned', 'moved_root', 'other_remote', 'paused', 'non_io_error', 'published'))
+def test_shutdown_releases_only_failed_pcloud_upload_mount(tmp_path, monkeypatch, case):
+    from opencommander import provider_mounts, transfer_store
+
+    state = tmp_path / 'state'
+    profile = dict(id='oc_pcloud_fixture', kind='pcloud', remote_directory='QA')
+    root = online_ui.mount_path(state, profile['id'])
+    mount = dict(root=str(root), filesystem='fuse.rclone', device=f"{profile['id']}:QA")
+    destination = root / 'Work'
+    scope = dict(kind='pcloud', config=str(state / 'online/rclone.conf'), remote=f"{profile['id']}:QA")
+    job = dict(status='blocked', directory=str(destination), extraction=dict(scope=scope),
+               errors=[dict(key='transfer_error_remote_io')],
+               roots=[dict(status='copying', staging=str(destination / '.OpenCommanderTransfer-fixture'))],
+               guards=[dict(path=str(destination), profile=profile['id'], mount=mount)])
+    live_mount = dict(mount)
+    if case == 'moved_root':
+        live_mount['device'] = 'oc_other:QA'
+    elif case == 'other_remote':
+        scope['remote'] = f"{profile['id']}:Other"
+    elif case == 'paused':
+        job['status'] = 'paused'
+    elif case == 'non_io_error':
+        job['errors'][-1]['key'] = 'transfer_error_connection'
+    elif case == 'published':
+        job['roots'][0]['status'] = 'published'
+    calls, released = [], []
+    monkeypatch.setattr(online_ui.sys, 'platform', 'linux')
+    monkeypatch.setattr(online_ui.shutil, 'which', lambda _: '/test/fusermount3')
+    monkeypatch.setattr(transfer_store, 'mount_identity', lambda path: live_mount if path == root else None)
+    monkeypatch.setattr(provider_mounts, 'unregister', released.append)
+
+    def unmount(command, **_kwargs):
+        calls.append(command)
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(online_ui.subprocess, 'run', unmount)
+    online_ui.release_failed_pcloud_upload_mounts(state, [profile], [job, job])
+    assert calls == ([['/test/fusermount3', '-u', str(root)]] if case == 'owned' else [])
+    assert released == ([root] if case == 'owned' else [])
+
+
 def test_private_config_and_mount_are_separate(tmp_path):
     state = tmp_path / 'state'
     state.mkdir()
