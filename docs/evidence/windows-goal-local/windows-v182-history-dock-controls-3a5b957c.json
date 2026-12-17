@@ -1,0 +1,225 @@
+{
+  "package": {
+    "product_commit": "3a5b957cd62123f7e1e8c966e5a7b75a5e35d08d",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "b9eea98b203876271d3a166170c3de47c9cda372f8cef405976f1ef814546bcc",
+    "zip_bytes": 127206452,
+    "bundle_exe_sha256": "63a69400478c5cb13171fbf85ee159d15196e20aec43088fcd64f76b859066cb",
+    "manifest_sha256": "bb5572a70d6b9dc5b02a77bf3c5460c82baa1c129a166fe1d3a7c1b60fbbc62d",
+    "checked_publisher_google": true
+  },
+  "native_runs": {
+    "v181": {
+      "package": {
+        "product_commit": "0e93fb11c32538c487f7867d18fc17a83c4d2fb5",
+        "entries": 781,
+        "zip_members_verified": 781,
+        "zip_sha256": "dcfd08002d3a78b29d688721caa3d6e8fd21c96154525e0a41e2e53ae61016bf",
+        "zip_bytes": 127202515,
+        "bundle_exe_sha256": "5bb6a30c6be531e4a3c7a68e8cddb6d6356adff1f501ca54a7e6ecc3c667a96f",
+        "manifest_sha256": "7c7b748ef462361b4c7b0a10d3389a2482302370b1e536fc4734534bfb238110",
+        "checked_publisher_google": true
+      },
+      "cases": [
+        {
+          "language": "en",
+          "qt_scale": "1",
+          "dark": false,
+          "window_pixels": [
+            1260,
+            800
+          ],
+          "floating_survived_restart": true,
+          "reattached_survived_restart": true,
+          "undo_restored_qa_target": true,
+          "source_and_control_sha256": [
+            "a9e4b582be5e0fde36d03e3073733677322ee64091f220734fdfcc587ed269db",
+            "67a390786b072c5e3748396af4ecf9ec34119931f62cdaf1bb399eca0c88af80"
+          ],
+          "screenshots": [
+            {
+              "name": "floating-after-restart-en-1.png",
+              "sha256": "a3476195df226fe84d409818a5683a98e79d0dfc0130b4d197da333bbb8e2363",
+              "width": 1260,
+              "height": 247,
+              "repository_local_path": "build/qa-v181-account-binding-status/6facffa1fc/floating-after-restart-en-1.png"
+            },
+            {
+              "name": "history-docked-en-1.png",
+              "sha256": "5bec19d6c6eabb9962bfcba1e7d0651e51e19f589de37d47cce15f0dedd94b3e",
+              "width": 1260,
+              "height": 800,
+              "repository_local_path": "build/qa-v181-account-binding-status/6facffa1fc/history-docked-en-1.png"
+            }
+          ],
+          "processes_closed": true,
+          "legacy_title_controls": [
+            "Close",
+            "Float"
+          ]
+        },
+        {
+          "language": "de",
+          "qt_scale": "1.5",
+          "dark": true,
+          "window_pixels": [
+            1185,
+            780
+          ],
+          "floating_survived_restart": true,
+          "reattached_survived_restart": true,
+          "undo_restored_qa_target": true,
+          "source_and_control_sha256": [
+            "a9e4b582be5e0fde36d03e3073733677322ee64091f220734fdfcc587ed269db",
+            "67a390786b072c5e3748396af4ecf9ec34119931f62cdaf1bb399eca0c88af80"
+          ],
+          "screenshots": [
+            {
+              "name": "floating-after-restart-de-1.5.png",
+              "sha256": "5202d84ceb931638b6ee2f10e9b741f9b87956dd90f2de03fee5a1f40c87c649",
+              "width": 1185,
+              "height": 351,
+              "repository_local_path": "build/qa-v181-account-binding-status/6facffa1fc/floating-after-restart-de-1.5.png"
+            },
+            {
+              "name": "history-docked-de-1.5.png",
+              "sha256": "399701e34a309fc757f089c83d82e1f59ec736e31dc5d1b329aa755ce8996c62",
+              "width": 1185,
+              "height": 780,
+              "repository_local_path": "build/qa-v181-account-binding-status/6facffa1fc/history-docked-de-1.5.png"
+            }
+          ],
+          "processes_closed": true,
+          "legacy_title_controls": [
+            "Close",
+            "Float"
+          ]
+        }
+      ],
+      "private_desktop": true,
+      "raw_proof": {
+        "path": "build/qa-v181-account-binding-status/6facffa1fc/native-history-dock-proof.json",
+        "sha256": "a7cac07a82446800136c3c854b3083e12737b9a3ea17278143920cd0c695769a"
+      }
+    },
+    "v182": {
+      "package": {
+        "product_commit": "3a5b957cd62123f7e1e8c966e5a7b75a5e35d08d",
+        "entries": 781,
+        "zip_members_verified": 781,
+        "zip_sha256": "b9eea98b203876271d3a166170c3de47c9cda372f8cef405976f1ef814546bcc",
+        "zip_bytes": 127206452,
+        "bundle_exe_sha256": "63a69400478c5cb13171fbf85ee159d15196e20aec43088fcd64f76b859066cb",
+        "manifest_sha256": "bb5572a70d6b9dc5b02a77bf3c5460c82baa1c129a166fe1d3a7c1b60fbbc62d",
+        "checked_publisher_google": true
+      },
+      "cases": [
+        {
+          "language": "en",
+          "qt_scale": "1",
+          "dark": false,
+          "window_pixels": [
+            1260,
+            800
+          ],
+          "floating_survived_restart": true,
+          "reattached_survived_restart": true,
+          "undo_restored_qa_target": true,
+          "source_and_control_sha256": [
+            "a9e4b582be5e0fde36d03e3073733677322ee64091f220734fdfcc587ed269db",
+            "67a390786b072c5e3748396af4ecf9ec34119931f62cdaf1bb399eca0c88af80"
+          ],
+          "localized_title_controls": {
+            "initial": [
+              "Detach history",
+              "Close history"
+            ],
+            "redocked": [
+              "Detach history",
+              "Close history"
+            ],
+            "restart": [
+              "Detach history",
+              "Close history"
+            ]
+          },
+          "screenshots": [
+            {
+              "name": "floating-after-restart-en-1.png",
+              "sha256": "aee959427b7a122fff920f12c6a45b2a8dd1071a42c0d61edb190eef52c3a980",
+              "width": 1260,
+              "height": 247,
+              "repository_local_path": "build/qa-v182-history-controls/ef41d7fa86/floating-after-restart-en-1.png"
+            },
+            {
+              "name": "history-docked-en-1.png",
+              "sha256": "f7d499a5de7cb36c208a2f7f556f4aaf57ddc7c5f3f40ccb3af348264874e2aa",
+              "width": 1260,
+              "height": 800,
+              "repository_local_path": "build/qa-v182-history-controls/ef41d7fa86/history-docked-en-1.png"
+            }
+          ],
+          "processes_closed": true
+        },
+        {
+          "language": "de",
+          "qt_scale": "1.5",
+          "dark": true,
+          "window_pixels": [
+            1185,
+            780
+          ],
+          "floating_survived_restart": true,
+          "reattached_survived_restart": true,
+          "undo_restored_qa_target": true,
+          "source_and_control_sha256": [
+            "a9e4b582be5e0fde36d03e3073733677322ee64091f220734fdfcc587ed269db",
+            "67a390786b072c5e3748396af4ecf9ec34119931f62cdaf1bb399eca0c88af80"
+          ],
+          "localized_title_controls": {
+            "initial": [
+              "Historie abtrennen",
+              "Historie schliessen"
+            ],
+            "redocked": [
+              "Historie abtrennen",
+              "Historie schliessen"
+            ],
+            "restart": [
+              "Historie abtrennen",
+              "Historie schliessen"
+            ]
+          },
+          "screenshots": [
+            {
+              "name": "floating-after-restart-de-1.5.png",
+              "sha256": "22491764e904e46a15242a18c2f9f0d9632d10d9eec7b474bd7f5b57f4b968a0",
+              "width": 1185,
+              "height": 351,
+              "repository_local_path": "build/qa-v182-history-controls/ef41d7fa86/floating-after-restart-de-1.5.png"
+            },
+            {
+              "name": "history-docked-de-1.5.png",
+              "sha256": "647affad33708a040c8a5606d6ec1d9db2f80d958202e83f008c8492eb227fe0",
+              "width": 1185,
+              "height": 780,
+              "repository_local_path": "build/qa-v182-history-controls/ef41d7fa86/history-docked-de-1.5.png"
+            }
+          ],
+          "processes_closed": true
+        }
+      ],
+      "private_desktop": true,
+      "raw_proof": {
+        "path": "build/qa-v182-history-controls/ef41d7fa86/native-history-dock-proof.json",
+        "sha256": "4f21f5244b100c81676907104abf362e187e38d5094c3c32b19b7d1a584bb168"
+      }
+    }
+  },
+  "targeted": {
+    "count": 17,
+    "sha256": "9b04715287f97ed402dcc0075d87470f54144573c49e58c46c585130454887ba",
+    "path": "build/qa-v182-history-controls/targeted.xml"
+  }
+}
