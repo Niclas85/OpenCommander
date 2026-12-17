@@ -1131,10 +1131,11 @@ class Pane(QFrame):
         if self.online_restore is not None and getattr(error, 'reconfirm_binding', False):
             self.reconfirm_profile = self.online_restore[0]
             self.retry_loading.setText('Kontobindung bestätigen …' if self.main.language == 'de' else 'Confirm account binding …')
+            self.main.update_online_listing_status(self.reconfirm_profile, state='online_binding_required')
         elif self.online_restore is not None and getattr(error, 'repair_login', False):
             self.repair_profile = self.online_restore[0]
             self.retry_loading.setText('Verbindung reparieren …' if self.main.language == 'de' else 'Repair connection …')
-            self.main.update_online_listing_status(self.repair_profile, sign_in_required=True)
+            self.main.update_online_listing_status(self.repair_profile, state='online_sign_in_required')
         else:
             self.retry_loading.setText('Erneut laden / Retry')
         self.retry_loading.show()
@@ -1475,13 +1476,14 @@ class Pane(QFrame):
             if profile and getattr(error, 'reconfirm_binding', False):
                 self.reconfirm_profile = profile
                 self.retry_loading.setText('Kontobindung bestätigen …' if self.main.language == 'de' else 'Confirm account binding …')
+                self.main.update_online_listing_status(profile, state='online_binding_required')
             elif profile and not profile.get('external') and getattr(error, 'repair_login', False):
                 self.repair_profile = profile
                 self.retry_loading.setText('Verbindung reparieren …' if self.main.language == 'de' else 'Repair connection …')
-                self.main.update_online_listing_status(profile, sign_in_required=True)
+                self.main.update_online_listing_status(profile, state='online_sign_in_required')
             elif profile and not error and not warning:
                 self.confirm_saved_parent = False
-                self.main.update_online_listing_status(profile, sign_in_required=False)
+                self.main.update_online_listing_status(profile, state='online_connected')
             self.retry_loading.setVisible(bool(error or warning))
             same_location = getattr(self, 'listed_location', None) == self.location()
             selected = {(str(entry.path), entry.member) for entry in self.selected()} if same_location else set()
@@ -4101,17 +4103,19 @@ class MainWindow(QMainWindow):
         self.status_online_id = profile['id']
         self.status.setText(self.tr_key('online_connected').format(name=profile['name']))
 
-    def update_online_listing_status(self, profile, *, sign_in_required):
+    def update_online_listing_status(self, profile, *, state):
         if profile['id'] != self.status_online_id:
             return
-        connected, required = 'online_connected', 'online_sign_in_required'
-        before, after = (connected, required) if sign_in_required else (required, connected)
+        states = ('online_connected', 'online_sign_in_required', 'online_binding_required')
         name = profile['name']
-        if self.status.text() not in (text(language, before).format(name=name) for language in ('de', 'en')):
+        if self.status.text() not in (text(language, key).format(name=name)
+                                     for language in ('de', 'en') for key in states):
             return
-        if not sign_in_required and any(p.repair_profile and p.repair_profile['id'] == profile['id'] for p in self.panes):
+        if state == 'online_connected' and any(
+                pending and pending['id'] == profile['id'] for pane in self.panes
+                for pending in (pane.repair_profile, pane.reconfirm_profile)):
             return
-        self.status.setText(self.tr_key(after).format(name=name))
+        self.status.setText(self.tr_key(state).format(name=name))
 
     def connection_opened(self, path, pane=None):
         (pane or self.active).navigate(path)

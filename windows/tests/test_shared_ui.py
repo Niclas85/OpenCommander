@@ -2,6 +2,36 @@
 from test_ui import *
 
 
+@pytest.mark.parametrize(('language', 'expected'), [
+    ('en', 'Confirm account binding for QA OneDrive'),
+    ('de', 'Kontobindung für QA OneDrive bestätigen'),
+])
+def test_windows_online_status_waits_for_account_binding(window, language, expected):
+    from opencommander.cloud_binding import CloudBindingChanged
+
+    window.change_language(language)
+    profile = {'id': 'qa-cloud', 'name': 'QA OneDrive', 'kind': 'onedrive'}
+    other_profile = {'id': 'qa-other-cloud', 'name': 'Different OneDrive', 'kind': 'onedrive'}
+    pane = window.panes[1]
+    window.show_online_connected(profile)
+    pane.online_restore = (profile, '')
+    pane.show_online_restore_error(CloudBindingChanged())
+
+    assert window.status.text() == expected
+    window.update_online_listing_status(profile, state='online_connected')
+    window.update_online_listing_status(other_profile, state='online_sign_in_required')
+    assert window.status.text() == expected
+
+    pane.online_restore = None
+    pane.reconfirm_profile = None
+    window.update_online_listing_status(profile, state='online_connected')
+    assert window.status.text() == window.tr_key('online_connected').format(name=profile['name'])
+
+    window.status.setText('Unrelated operation in progress')
+    window.update_online_listing_status(profile, state='online_binding_required')
+    assert window.status.text() == 'Unrelated operation in progress'
+
+
 def test_windows_pane_summary_uses_selected_or_visible_file_sizes(window, app, monkeypatch):
     from PySide6.QtCore import QItemSelectionModel
 
