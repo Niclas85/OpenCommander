@@ -12,6 +12,21 @@ Zwischen dem dokumentierten 709-Commit 0842dfc und dem veröffentlichten 722-Com
 
 ## Bildvergleich
 
+### Windows v168 · Vergleichsaufnahmen des entpackten Pakets
+
+V164 erzeugte 20 Aufnahmen im privaten Windows-Desktop. Die Reihe enthält Hell und Dunkel, Deutsch und Englisch, kompakte Fenster sowie 100, 150 und 200 Prozent Qt-Prozessskalierung. Die fünf älteren Mac-Referenzbilder stimmen per SHA-256 mit der Git-Referenz überein. [Bildmanifest](../evidence/windows-goal-local/windows-v168-native-visual-comparison-7fdc5dbe.json)
+
+| Ansicht | Windows v168 |
+| --- | --- |
+| Werkzeugleiste, Orte und Dateibereiche | [Windows](../../build/qa-v168-webdav-scoped-mapping/native-comparison-0762a731eb/captures/windows/main-en-light-1.png) · [Windows](../../build/qa-v168-webdav-scoped-mapping/native-comparison-0762a731eb/captures/windows/main-de-light-1.5-compact.png) |
+| Suche und Ergebnispfade | [Windows](../../build/qa-v168-webdav-scoped-mapping/native-comparison-0762a731eb/captures/windows/search-de-dark-1.5-compact.png) · [Windows](../../build/qa-v168-webdav-scoped-mapping/native-comparison-0762a731eb/captures/windows/search-results-de-dark-1.5.png) |
+| Verbindungen und Orte | [Windows](../../build/qa-v168-webdav-scoped-mapping/native-comparison-0762a731eb/captures/windows/connections-de-dark-1.5-compact.png) · [Windows](../../build/qa-v168-webdav-scoped-mapping/native-comparison-0762a731eb/captures/windows/locations-en-light-1.5-compact.png) |
+| iCloud-Assistent | [Windows](../../build/qa-v168-webdav-scoped-mapping/native-comparison-0762a731eb/captures/windows/icloud-de-light-1.png) · [Windows](../../build/qa-v168-webdav-scoped-mapping/native-comparison-0762a731eb/captures/windows/icloud-de-dark-2-compact.png) |
+| Übertragungen und Historie | [Windows](../../build/qa-v168-webdav-scoped-mapping/native-comparison-0762a731eb/captures/windows/transfers-de-dark-1.5-compact.png) · [Windows](../../build/qa-v168-webdav-scoped-mapping/native-comparison-0762a731eb/captures/windows/history-de-dark-1.5-compact.png) |
+| Hilfe | [Windows](../../build/qa-v168-webdav-scoped-mapping/native-comparison-0762a731eb/captures/windows/help-de-light-1.png) · [Windows](../../build/qa-v168-webdav-scoped-mapping/native-comparison-0762a731eb/captures/windows/help-en-dark-1.5.png) |
+
+Die Werkzeugleiste folgt der Anordnung der älteren Mac-Aufnahme. Im kompakten Windows-Fenster gibt es horizontalen Bildlauf. Windows ergänzt Laufwerksbuchstaben, systemspezifische Orte und die Parallelitätswahl im Übertragungsstreifen. In der dunklen Suchansicht stimmen Feldreihenfolge und die Testnamen in den Dateibereichen überein. Der eigenständige Windows-Suchdialog zeigt den Tastaturfokus am Dateimuster und beschriftet den Ergebnisbereich mit «Name / Pfad». Der iCloud-Dialog zeigt die drei Zugangswege und eine Abbruchaktion. Die erste Aktion ist in v168 mit «Mit Apple-ID verbinden» und in der älteren Mac-Aufnahme mit «Neue Anmeldung beginnen» beschriftet. Die englische Oberfläche übernimmt die Bezeichnung «Lokaler Datenträger» vom deutschsprachigen Windows-Dateisystemmodell. Die eindeutige Referenz für macOS Build 718 fehlt weiterhin.
+
 ### Windows v164 · Vergleichsaufnahmen des entpackten Pakets
 
 V164 erzeugte 20 Aufnahmen im privaten Windows-Desktop. Die Reihe enthält Hell und Dunkel, Deutsch und Englisch, kompakte Fenster sowie 100, 150 und 200 Prozent Qt-Prozessskalierung. Die fünf älteren Mac-Referenzbilder stimmen per SHA-256 mit der Git-Referenz überein. [Bildmanifest](../evidence/windows-goal-local/windows-v164-native-visual-comparison-ab164fdc.json)
