@@ -1,0 +1,92 @@
+{
+  "case": "DEVICE-06 / DEVICE-01",
+  "package": {
+    "product_commit": "e5da7abfd4007c05f48f53ca5439c993d7202094",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "92fc89bb3deae2ce091dbadfb80469b6270b71650c69ab46d6ad9ea035e7d672",
+    "zip_bytes": 127204637,
+    "bundle_exe_sha256": "cefe8f68ae36778fc592ca3caeb5e7feb9a30b2e8d88985c87afbd09d0c0ac69",
+    "manifest_sha256": "5839b413ff0055347d4c9d0544a78692557d9de445fe1a1c239b123637d8b1ce",
+    "checked_publisher_google": true
+  },
+  "drive_health_at_start": "Full Repair Needed",
+  "requested_unrepaired_test": true,
+  "baseline": {
+    "proof": {
+      "repository_local_path": "build/qa-v183-folder-tree-layout/8667babd62/proof.json",
+      "sha256": "f3d24df0230b13f0175f365872c26063d1e66fc6dde89a8eff43907d6b26a156"
+    },
+    "actual_restored_filename": "Grüße 日本語.bin",
+    "expected_restored_filename": "Grüße 日本語.BIN",
+    "original_local_contents_restored": true
+  },
+  "fixed": {
+    "proof": {
+      "repository_local_path": "build/qa-v184-native-destination-spelling/aace782ea1/proof.json",
+      "sha256": "6d9bb7dd79f9f61c0547fab2a6f055c7adacf01df4179298328b6c9f25e31c0e"
+    },
+    "result": {
+      "case": "DEVICE-06",
+      "package": {
+        "product_commit": "e5da7abfd4007c05f48f53ca5439c993d7202094",
+        "entries": 781,
+        "zip_members_verified": 781,
+        "zip_sha256": "92fc89bb3deae2ce091dbadfb80469b6270b71650c69ab46d6ad9ea035e7d672",
+        "zip_bytes": 127204637,
+        "bundle_exe_sha256": "cefe8f68ae36778fc592ca3caeb5e7feb9a30b2e8d88985c87afbd09d0c0ac69",
+        "manifest_sha256": "5839b413ff0055347d4c9d0544a78692557d9de445fe1a1c239b123637d8b1ce",
+        "checked_publisher_google": true
+      },
+      "status": "passed",
+      "exfat_serial": "1775278986",
+      "source_filename": "Grüße 日本語.bin",
+      "source_size": 3145728,
+      "historical_source_sha256": "739b0230c00a02b1c7a993bbb97f59e6adc351044cdb06f11023fc605c723858",
+      "source_sha256_before": "739b0230c00a02b1c7a993bbb97f59e6adc351044cdb06f11023fc605c723858",
+      "write_scope": "All targets, temporary files, and undo state were on local NTFS. The SanDisk was used as source only.",
+      "phases": {
+        "keep_both": {
+          "copy_name": "Grüße 日本語 (2).bin",
+          "copy_sha256": "739b0230c00a02b1c7a993bbb97f59e6adc351044cdb06f11023fc605c723858",
+          "original_target_sha256": "fb948bdc4170fa88bf5cecb2c7c10ccaa1ac988ef1efc46799a49a803e654ee0"
+        },
+        "replace": {
+          "copy_sha256": "739b0230c00a02b1c7a993bbb97f59e6adc351044cdb06f11023fc605c723858",
+          "stored_destination_spelling": "Grüße 日本語.BIN"
+        },
+        "undo": {
+          "prior_target_sha256": "fb948bdc4170fa88bf5cecb2c7c10ccaa1ac988ef1efc46799a49a803e654ee0",
+          "control_sha256": "d5e2b5ebe342135fe64ea8775c732390b234ca7046f77ddce53fe006fee94828",
+          "restored_destination_spelling": "Grüße 日本語.BIN",
+          "only_local_outputs_undone": true
+        }
+      },
+      "location_visible": [
+        "SanDisk (E:)",
+        "SanDisk (E:)"
+      ],
+      "source_sha256_after": "739b0230c00a02b1c7a993bbb97f59e6adc351044cdb06f11023fc605c723858",
+      "test_window_closed": true
+    }
+  },
+  "automated_tests": {
+    "windows": {
+      "tests": 263,
+      "skipped": 0,
+      "proof": {
+        "repository_local_path": "build/qa-v184-native-destination-spelling/windows-functions.xml",
+        "sha256": "7922f13b2b990de5b0b79cb6a6536260b07db29dd1848a4449c84a4adbe5125f"
+      }
+    },
+    "shared_copy": {
+      "tests": 4,
+      "skipped": 0,
+      "proof": {
+        "repository_local_path": "build/qa-v184-native-destination-spelling/shared-copy-functions.xml",
+        "sha256": "61b81f9a0b9806623e830dd5a9017d281003c259fab6a24fb66bad3d819cef6c"
+      }
+    }
+  },
+  "scope": "The physical SanDisk native exFAT volume was opened only as the source. A known pre-existing 3 MiB synthetic test file was copied to private local NTFS destinations. Replacements and Undo occurred only on NTFS. No repair, formatting, dismount or exFAT write test was performed."
+}
