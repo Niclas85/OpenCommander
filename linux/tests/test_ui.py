@@ -7224,7 +7224,8 @@ def test_dropbox_multi_rename_in_dialog_and_history(window, app, monkeypatch, sc
             return deepcopy(objects[key])
         if route == 'files/list_folder':
             assert data == dict(path=folder['id'], recursive=True, limit=500)
-            return {'entries': [dict(week, id='id:empty', name='Empty', path_lower=folder['path_lower'] + '/empty')],
+            return {'entries': [deepcopy(folder),
+                                dict(week, id='id:empty', name='Empty', path_lower=folder['path_lower'] + '/empty')],
                     'has_more': True, 'cursor': 'folder-page-2'}
         if route == 'files/list_folder/continue':
             assert data == {'cursor': 'folder-page-2'}

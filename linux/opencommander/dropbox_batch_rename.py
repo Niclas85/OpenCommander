@@ -160,17 +160,23 @@ class Session:
         prefix = folder['path'] + '/'
         route, data = 'files/list_folder', dict(path=folder['id'], recursive=True, limit=500)
         entries, identifiers, cursors = {}, {folder['id']}, set()
+        root_seen = False
         deadline = time.monotonic() + 90
         while time.monotonic() < deadline:
             page = self.fetch(route, data)
             rows, more = page.get('entries'), page.get('has_more')
-            if not isinstance(rows, list) or type(more) is not bool or len(entries) + len(rows) > cloud_trash.TREE_LIMIT:
+            if not isinstance(rows, list) or type(more) is not bool:
                 raise SafetyError(cloud_trash.CHANGED)
             for row in rows:
                 self.check()
                 item = metadata(row)
+                # Dropbox may include the selected folder in its recursive listing.
+                if not root_seen and item == folder:
+                    root_seen = True
+                    continue
                 path = item.pop('path')
-                if not path.startswith(prefix) or path in entries or item['id'] in identifiers:
+                if (len(entries) >= cloud_trash.TREE_LIMIT or not path.startswith(prefix)
+                        or path in entries or item['id'] in identifiers):
                     raise SafetyError(cloud_trash.CHANGED)
                 identifiers.add(item['id'])
                 if item.get('content'):
