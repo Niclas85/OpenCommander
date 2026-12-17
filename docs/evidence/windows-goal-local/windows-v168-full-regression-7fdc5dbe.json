@@ -1,0 +1,208 @@
+{
+  "build": "Windows v168 x64 / 0.3.25rc13",
+  "product_commit": "7fdc5dbeb8791a3c69848be2b833a0a8acfebbb9",
+  "package": {
+    "product_commit": "7fdc5dbeb8791a3c69848be2b833a0a8acfebbb9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "039fbf933b2015ad2193d3b9337af34c478e04a259cf0ab8b21cfab07cf9fd87",
+    "zip_bytes": 127184337,
+    "bundle_exe_sha256": "34bc65e6c1eb568ed8a3d80ce8d9efb57a6e489e6727a6236a4efbf3d2e72eab",
+    "manifest_sha256": "be5a9d036ba69b6eec4c729f88d7dfbe00c0a741c74978b7c0fd7fd5adcd96b6",
+    "checked_publisher_google": true
+  },
+  "setup": {
+    "product_commit": "7fdc5dbeb8791a3c69848be2b833a0a8acfebbb9",
+    "source_sha256": "182d6d31e3fd1b28fe64d718cb4e302f2636841c7e4ff814221e222959c3230c",
+    "collection_sha256": "4a5e01bf986472225f0ac8bad10995b8d68c66aecfa74ea4be4ddc66ac0ad5e6",
+    "total": 1566,
+    "boundaries": [
+      0,
+      880,
+      1566
+    ],
+    "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+    "ffmpeg_sha256": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3"
+  },
+  "source_partitions": [
+    {
+      "path": "build/qa-v168-webdav-scoped-mapping/full-regression-20261217-102630/partition-0.xml",
+      "sha256": "cbc672f2926189c1ae0c85ddcf184fbecaa58de98e0fec8a913caf43b34583ca",
+      "seconds": 293.184,
+      "counters": {
+        "tests": 880,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 7
+      },
+      "start_in_collection": 0,
+      "end_in_collection_exclusive": 880
+    },
+    {
+      "path": "build/qa-v168-webdav-scoped-mapping/full-regression-20261217-102630/partition-1.xml",
+      "sha256": "37e108f2b2c779ae4a0dc83017ecfb7926321098becc11643172c0a4dfe421d3",
+      "seconds": 588.253,
+      "counters": {
+        "tests": 686,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 19
+      },
+      "start_in_collection": 880,
+      "end_in_collection_exclusive": 1566
+    }
+  ],
+  "source_counts": {
+    "passed": 1540,
+    "skipped": 26
+  },
+  "native_package_run": {
+    "path": "build/qa-v168-webdav-scoped-mapping/full-native-regression.xml",
+    "sha256": "8300e7eb8eff8900a7bbf4df01a2247f8c33eb307a9f94bac0b305e2e35c93ff",
+    "seconds": 128.812,
+    "counters": {
+      "tests": 169,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    }
+  },
+  "native_counts": {
+    "passed": 169
+  },
+  "native_covered_source_skips": [
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[2-resolution0]",
+    "windows.tests.test_shared_ui::test_windows_main_window_refits_when_work_area_shrinks[2-resolution1]",
+    "windows.tests.test_shared_ui::test_windows_native_title_bars_follow_theme",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[help-options4-help_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[location_settings-options3-location_settings_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[online_locations-options1-online_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-1.5]",
+    "windows.tests.test_shared_ui::test_windows_open_dialog_refits_when_work_area_shrinks[show_tools-options0-tools_dialog-2]",
+    "windows.tests.test_shared_ui::test_windows_portable_device_uses_device_icon"
+  ],
+  "compatibility_rerun": {
+    "path": "build/qa-v168-webdav-scoped-mapping/full-regression-20261217-102630/previous-runtime.xml",
+    "sha256": "cbf35ec857202d713d79aef03b0a38058ab580cea9475166fc8d075271883e10",
+    "seconds": 6.398,
+    "counters": {
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "previous_rclone_sha256": "3ac0dba3a883555f0c0daabc8a87c8f78e531f339780335e07beadf77734b5bc"
+  },
+  "combined_counts": {
+    "passed": 1559,
+    "skipped": 7
+  },
+  "remaining_non_pass_cases": {
+    "windows.tests.test_shared_online::test_gvfs_provider_detection_limits_rename_to_same_share": {
+      "status": "skipped",
+      "message": "Linux GVFS mountinfo fixture"
+    },
+    "windows.tests.test_shared_operations::test_symlinks_are_preserved_not_traversed": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_operations::test_dangling_symlink_is_a_conflict": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_operations::test_transfer_reports_nested_file_and_byte_totals": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_resume::test_completed_files_in_folder_are_verified_not_recopied": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_resume::test_legacy_unknown_original_or_symlink_requires_inspection[symlink]": {
+      "status": "skipped",
+      "message": "Windows Developer Mode or symlink privilege required"
+    },
+    "windows.tests.test_shared_server_connections::test_keyring_payload_not_in_command": {
+      "status": "skipped",
+      "message": "Linux Secret Service subprocess; Windows uses Credential Manager"
+    }
+  },
+  "native_non_pass_cases": {},
+  "audio_case": {
+    "status": "passed"
+  },
+  "scope": "Two verified sequential source partitions and one native subset using modules loaded from the unpacked v168 executable. A compatibility rerun verified one source skip with the hash-checked rclone predecessor. This is an automated regression run.",
+  "runtime_mount_helper_sha256": "701d8b2982d5e14de46cc1b95619ba3f4d003f3695c3e349f3dbee443639414e",
+  "practical_acceptance_counts": {
+    "Bestanden": 136,
+    "Teilbelegt": 22
+  },
+  "practical_acceptance_audit": {
+    "matrix_counts": {
+      "windows-acceptance-cases.csv": {
+        "Bestanden": 136,
+        "Teilbelegt": 22
+      },
+      "windows-mac-regressions-nachtest.csv": {
+        "Bereits behoben und nachgeprüft": 138,
+        "Nachgestellt, Fehler tritt nicht auf": 71,
+        "Bestanden": 18,
+        "Teilbelegt": 52,
+        "Blockiert": 19,
+        "Nicht zutreffend": 2
+      },
+      "windows-build-708-varianten.csv": {
+        "Bestanden": 12,
+        "Teilbelegt": 2
+      }
+    },
+    "open_practical_case_ids": [
+      "START-09",
+      "PLACE-06",
+      "REC-03",
+      "REC-06",
+      "REC-07",
+      "REC-08",
+      "REC-09",
+      "REC-10",
+      "REC-11",
+      "AUTH-01",
+      "AUTH-04",
+      "AUTH-06",
+      "AUTH-09",
+      "CLOUD-05",
+      "CLOUD-09",
+      "DEVICE-01",
+      "DEVICE-02",
+      "DEVICE-03",
+      "DEVICE-05",
+      "DEVICE-06",
+      "MEDIA-09",
+      "SAFE-06"
+    ],
+    "unique_local_evidence_links": 1029,
+    "unique_linked_files_present": 1029,
+    "unique_linked_files_present_but_not_tracked": 404,
+    "missing_files": {},
+    "unique_linked_file_bytes": 11861472,
+    "manifest_sha256": "0765033e395f857ed0fe4a944bf26efb95d7ee609e86f375082ab45a992a7138"
+  },
+  "local_evidence_archive": {
+    "package": "OpenCommander-Windows-Abnahmebelege-v168.zip",
+    "zip_sha256": "5519f81974dcdb186ff3bf9550dda6ed8a33c98b04e557bce37d2020430e2739",
+    "zip_bytes": 4538986,
+    "evidence_files": 1029,
+    "visual_files": 25,
+    "verified_file_members": 1068,
+    "distribution": "Local deliverable only. The inherited evidence may contain machine-specific diagnostic details."
+  }
+}
