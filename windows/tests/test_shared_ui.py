@@ -888,6 +888,7 @@ def test_windows_history_keeps_long_source_and_destination_on_separate_lines(win
 
 
 def test_windows_history_window_survives_restart_and_stays_docked_after_reattach(window, app, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QAbstractButton
     from opencommander.ui import MainWindow
 
     monkeypatch.setattr(MainWindow, 'scan_integrations', lambda self: None)
@@ -902,9 +903,17 @@ def test_windows_history_window_survives_restart_and_stays_docked_after_reattach
         wait(app, instance.isVisible)
         return instance
 
+    def title_controls(instance, detach, close):
+        buttons = [instance.history_dock.findChild(QAbstractButton, name) for name in
+                   ('qt_dockwidget_floatbutton', 'qt_dockwidget_closebutton')]
+        return [(button.accessibleName(), button.toolTip()) for button in buttons] == [
+            (detach, detach), (close, close)]
+
     first = reopen()
+    first.change_language('de')
     first.engine.transfer([source], directories[1])
     first.history_dock.show()
+    wait(app, lambda: title_controls(first, 'Historie abtrennen', 'Historie schliessen'))
     first.history_dock.setFloating(True)
     wait(app, first.history_reattach_button.isVisible)
     first.close()
@@ -915,12 +924,16 @@ def test_windows_history_window_survives_restart_and_stays_docked_after_reattach
     assert second.history_dock.isFloating() and second.history_reattach_button.isVisible()
     QTest.mouseClick(second.history_reattach_button, Qt.LeftButton)
     assert not second.history_dock.isFloating() and second.history_dock.isVisible()
+    wait(app, lambda: title_controls(second, 'Historie abtrennen', 'Historie schliessen'))
+    second.change_language('en')
+    wait(app, lambda: title_controls(second, 'Detach history', 'Close history'))
     second.close()
     wait(app, lambda: not second.isVisible())
 
     third = reopen()
     wait(app, lambda: third.history_dock.isVisible() and bool(third.history_cards))
     assert not third.history_dock.isFloating() and not third.history_reattach_button.isVisible()
+    wait(app, lambda: title_controls(third, 'Detach history', 'Close history'))
     card, = third.history_cards.values()
     QTest.mouseClick(card.undo_button, Qt.LeftButton)
     wait(app, lambda: not third.busy and not target.exists())

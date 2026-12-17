@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QLabel, QPushButton, QLineEdit, QSplitter, QTreeView, QTableView, QFileSystemModel,
     QAbstractItemView, QHeaderView, QComboBox, QProgressBar, QToolBar, QMenu, QFileDialog,
     QInputDialog, QMessageBox, QDialog, QPlainTextEdit, QScrollArea, QDockWidget, QListWidget,
-    QListWidgetItem, QStyle, QFrame, QCheckBox, QSizePolicy, QTabBar)
+    QListWidgetItem, QStyle, QFrame, QCheckBox, QSizePolicy, QTabBar, QAbstractButton)
 
 from .filesystem import listing, archive_listing, mounted_locations, cloud_locations, remote_location, Entry
 from .archives import is_archive, open_archive
@@ -653,10 +653,25 @@ class FolderTree(QTreeView):
 class HistoryDock(QDockWidget):
     def __init__(self, parent):
         super().__init__(parent)
+        self.language = 'en'
         self.screen_connection = None
         self.work_area_connection = None
         self.topLevelChanged.connect(self.watch_window)
         self.visibilityChanged.connect(self.watch_window)
+        # Qt resets these names when it updates the native dock controls.
+        self.topLevelChanged.connect(self.translate_title_controls, Qt.QueuedConnection)
+        self.visibilityChanged.connect(self.translate_title_controls, Qt.QueuedConnection)
+
+    def translate_title_controls(self):
+        labels = (
+            ('Historie abtrennen', 'Historie schliessen') if self.language == 'de' else
+            ('Detach history', 'Close history')
+        )
+        for name, label in zip(('qt_dockwidget_floatbutton', 'qt_dockwidget_closebutton'), labels):
+            button = self.findChild(QAbstractButton, name)
+            if button is not None:
+                button.setAccessibleName(label)
+                button.setToolTip(label)
 
     def watch_window(self):
         if self.screen_connection is not None:
@@ -3928,6 +3943,9 @@ class MainWindow(QMainWindow):
         self.resume_button.setText('Fortsetzen' if self.language == 'de' else 'Resume')
         self.update_queue_label()
         self.history_dock.setWindowTitle(self.tr_key('history'))
+        if os.name == 'nt':
+            self.history_dock.language = self.language
+            self.history_dock.translate_title_controls()
         self.history_reattach_button.setText('Historie wieder andocken' if self.language == 'de' else 'Dock history again')
         for pane in self.panes:
             if os.name == 'nt':
