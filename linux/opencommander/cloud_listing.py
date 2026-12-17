@@ -103,6 +103,8 @@ class _CachedListing(NamedTuple):
 
 LISTING_TIMEOUT = 30
 _CACHE_LIFETIME = 300
+_RENEWED_LISTING_UNAVAILABLE = ('Cloud-Dateiliste konnte vorübergehend nicht geladen werden. Ordner erneut laden. / '
+                                'Could not load the cloud file list temporarily. Reload the folder.')
 
 
 class _TokenRenewal:
@@ -264,8 +266,7 @@ def _read_saved_oauth_listing(command, config, remote, expected, read, verify_ac
             verify_account()
             _save_oauth_renewal(config, remote, expected, renewed, cancel)
             if failure is not None and failure.retry_authorization:
-                raise CloudError('Cloud-Dateiliste konnte vorübergehend nicht geladen werden. Ordner erneut laden. / '
-                                 'Could not load the cloud file list temporarily. Reload the folder.', True) from None
+                raise CloudError(_RENEWED_LISTING_UNAVAILABLE, True) from None
         if failure is not None:
             raise failure
         return rows
@@ -283,34 +284,45 @@ def _retry_oauth_listing(command, config, remote, provider_kind, expected, cance
     if (provider_kind not in ('drive', 'dropbox') or expected.get('type') != provider_kind
             or not isinstance(refresh, str) or not refresh):
         raise rejection
-    # Rclone normally keeps a bearer until its recorded expiry. Refresh first
-    # in a private copy, and only trust the result if this exact listing succeeds.
+    # Force the bearer to expire in a private copy. The provider can rotate its
+    # refresh grant even if the following file-list request fails temporarily.
     with TemporaryDirectory(prefix=f'{provider_kind}-renew-', dir=Path(config).parent) as directory:
         staged = Path(directory) / 'rclone.conf'
         protect_private_directory(staged.parent)
         write_config(staged, remote, dict(expected, token=json.dumps(dict(token, expiry='1970-01-01T00:00:00Z'))))
+        failure = None
         try:
             rows = query([command[0], '--config', str(staged), *command[3:]], cancel, deadline,
                          provider_kind=provider_kind)
-        except CloudAuthenticationError as error:
-            if provider_kind != 'dropbox' or not error.retry_authorization:
+        except CloudError as error:
+            if not (error.retryable or error.retry_authorization):
                 raise
-            raise CloudError('Dropbox hat die Sitzung vorübergehend abgewiesen. Die Anmeldung bleibt '
-                             'gespeichert. Ordner erneut laden. / Dropbox temporarily rejected the '
-                             'session. Your sign-in is still saved. Reload the folder.') from None
+            failure = error
         try:
-            fresh = json.loads(read_config(staged)[remote]['token'])
+            section = dict(read_config(staged, strict=True)[remote])
+            if dict(section, token=expected['token']) != expected:
+                raise ValueError()
+            fresh = json.loads(section['token'])
             expiry = datetime.fromisoformat(fresh['expiry'].replace('Z', '+00:00'))
-            if expiry <= datetime.now(timezone.utc) or not isinstance(fresh['access_token'], str) or not fresh['access_token']:
+            if (expiry <= datetime.now(timezone.utc) or not isinstance(fresh['access_token'], str)
+                    or not fresh['access_token'].strip()):
+                raise ValueError()
+            fresh_refresh = fresh.get('refresh_token') or (refresh if failure is None else None)
+            if not isinstance(fresh_refresh, str) or not fresh_refresh.strip():
                 raise ValueError()
         except (ValueError, TypeError, KeyError, AttributeError):
-            raise rejection from None
-        fresh_refresh = fresh.get('refresh_token') or refresh
-        if not isinstance(fresh_refresh, str):
-            raise rejection
+            if failure is not None and failure.retry_authorization and provider_kind == 'dropbox':
+                raise CloudError('Dropbox hat die Sitzung vorübergehend abgewiesen. Die Anmeldung bleibt '
+                                 'gespeichert. Ordner erneut laden. / Dropbox temporarily rejected the '
+                                 'session. Your sign-in is still saved. Reload the folder.') from None
+            raise (failure or rejection) from None
         fresh['refresh_token'] = fresh_refresh
         updated = dict(expected, token=json.dumps(fresh))
         _save_oauth_renewal(config, remote, expected, updated, cancel)
+        if failure is not None:
+            if failure.retry_authorization:
+                raise CloudError(_RENEWED_LISTING_UNAVAILABLE, True) from None
+            raise failure
         return rows
 
 

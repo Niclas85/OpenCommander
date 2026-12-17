@@ -361,6 +361,72 @@ def test_saved_dropbox_listing_renews_after_a_rejected_bearer(place, monkeypatch
         assert len(calls) == 3
 
 
+@pytest.mark.parametrize('provider', ['drive', 'dropbox'])
+@pytest.mark.parametrize('outcome', ['temporary', 'second-401', 'revoked', 'incomplete', 'changed-config'])
+def test_forced_listing_refresh_preserves_only_a_valid_rotated_grant(place, monkeypatch, provider, outcome):
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    configuration, profile = place
+    profile['kind'] = provider
+    remote = profile['id']
+    state = configuration.parent.parent
+    folder = online_ui.mount_path(state, remote)
+    original = dict(type=provider, token=json.dumps(dict(access_token='stale', refresh_token='single-use',
+                                                         expiry='2099-01-01T00:00:00Z')))
+    fresh = dict(access_token='issued', refresh_token='rotated', expiry='2099-02-01T00:00:00Z')
+    renewed = dict(original, token=json.dumps(fresh))
+    control = dict(type='dropbox', token='independent fixture')
+    write_config(configuration, remote, original)
+    write_config(configuration, 'oc_control', control)
+    identity = cloud_binding.check(configuration, profile)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture')
+    monkeypatch.setattr(online_ui.rclone_runtime, 'verified_listing_binary', lambda: None)
+    calls = []
+    rejected = ('HTTP status 401: Invalid Credentials' if provider == 'drive'
+                else 'error listing: invalid_access_token/...')
+
+    def query(command, *_args, **options):
+        temporary = Path(command[2])
+        calls.append(temporary)
+        assert temporary != configuration
+        if len(calls) == 1:
+            assert dict(read_config(temporary)[remote]) == original
+            raise cloud_listing.provider_error(rejected, **options)
+        if len(calls) == 2:
+            assert json.loads(read_config(temporary)[remote]['token'])['expiry'] == '1970-01-01T00:00:00Z'
+            staged = dict(renewed)
+            if outcome == 'incomplete':
+                staged['token'] = json.dumps(dict(fresh, refresh_token=''))
+            if outcome == 'changed-config':
+                staged['client_id'] = 'independent registration'
+            write_config(temporary, remote, staged)
+            if outcome == 'second-401':
+                raise cloud_listing.provider_error(rejected, **options)
+            if outcome == 'revoked':
+                raise cloud_listing.provider_error('oauth2: cannot fetch token: {"error":"invalid_grant"}', **options)
+            raise cloud_listing.CloudError('temporary listing failure', True)
+        assert dict(read_config(temporary)[remote]) == renewed
+        return [dict(Name='after-restart.txt', IsDir=False, Size=4)]
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    window = SimpleNamespace(state_dir=state, online_profiles=[profile])
+    with pytest.raises(cloud_listing.CloudError) as failure:
+        online_ui.list_cloud(window, profile, folder, threading.Event(), timeout=.8)
+    assert len(calls) == 2
+    assert failure.value.repair_login is (outcome == 'revoked')
+    accepted = outcome in ('temporary', 'second-401')
+    assert dict(read_config(configuration)[remote]) == (renewed if accepted else original)
+    assert cloud_binding.check(configuration, profile) == identity
+    assert dict(read_config(configuration)['oc_control']) == control
+    if accepted:
+        assert failure.value.retryable and not failure.value.retry_authorization
+        reopened = SimpleNamespace(state_dir=state, online_profiles=[profile])
+        assert [item.name for item in online_ui.list_cloud(reopened, profile, folder, threading.Event())] == ['after-restart.txt']
+        assert len(calls) == 3
+    assert all(not location.parent.exists() for location in calls)
+
+
 @pytest.mark.parametrize(('provider', 'hash_type', 'hash_key'), [
     ('dropbox', 'dropbox', 'dropbox'),
     ('drive', 'md5', 'MD5'),
