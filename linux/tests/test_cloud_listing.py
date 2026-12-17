@@ -218,7 +218,10 @@ def test_cancel_during_retry_wait_does_not_restart_query(monkeypatch):
     ('403 rateLimitExceeded', True, False), ('503 Service Unavailable', True, False),
     ('Post "https://api.example.invalid/list": Service Unavailable', True, False),
     ('403 permission denied', False, False), ('401 Unauthorized', True, False),
-    ('401 Unauthorized: invalid_grant', False, True), ('refresh token expired', False, True)])
+    ('401 Unauthorized: invalid_grant', False, True), ('refresh token expired', False, True),
+    ("pcloud error: Invalid 'access_token' provided. (2094)", False, True),
+    ("pcloud error: Revoked 'access_token' provided, you need to re-authorize the application. (2095)", False, True),
+    ("pcloud error: Invalid 'client_id'. (2095)", False, False)])
 def test_provider_errors_distinguish_throttling_from_permissions_and_login(message, retryable, authentication):
     error = cloud_listing.provider_error(message + ' PRIVATE_FIXTURE')
     assert error.retryable is retryable and error.authentication is authentication

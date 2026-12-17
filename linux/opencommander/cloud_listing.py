@@ -39,9 +39,13 @@ def provider_error(stderr):
             'connection refused', 'network is unreachable', 'no such host', '": service unavailable',
                                       'server error', '503 service', '502 bad gateway', '504 gateway', '500 internal')):
         return CloudError('Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error', True)
-    if any(term in value for term in ('invalid_grant', 'invalid refresh token', 'refresh token expired',
-                                      'refresh token revoked', "couldn't decrypt password",
-                                      'invalid credentials', 'invalid session')):
+    pcloud_token_rejected = any(term in value for term in (
+        "pcloud error: invalid 'access_token' provided. (2094)",
+        "pcloud error: revoked 'access_token' provided",
+    ))
+    if pcloud_token_rejected or any(term in value for term in (
+            'invalid_grant', 'invalid refresh token', 'refresh token expired', 'refresh token revoked',
+            "couldn't decrypt password", 'invalid credentials', 'invalid session')):
         return CloudError('Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Verbindungen erneut anmelden. / Sign in again',
                           authentication=True)
     # A rejected access token can still be renewed using the saved login.
