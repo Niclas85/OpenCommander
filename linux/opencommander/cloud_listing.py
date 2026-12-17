@@ -229,22 +229,37 @@ def _read_saved_oauth_listing(command, config, remote, expected, read, verify_ac
     if initial is None:
         return read(command)
 
-    # A managed account's refresh grant may rotate during an ordinary read.
-    # Only publish a complete result under the existing account binding.
+    # A managed account's refresh grant may rotate before the file API replies.
+    # A failed listing can still have consumed a single-use refresh grant.
     with TemporaryDirectory(prefix='cloud-listing-', dir=Path(config).parent) as directory:
         staged = Path(directory) / 'rclone.conf'
         protect_private_directory(staged.parent)
         write_config(staged, remote, expected)
-        rows = read([command[0], '--config', str(staged), *command[3:]])
+        failure = None
+        try:
+            rows = read([command[0], '--config', str(staged), *command[3:]])
+        except CloudError as error:
+            if not (error.retryable or error.retry_authorization):
+                raise
+            failure = error
         if cancel.is_set():
             raise RuntimeError('Abgebrochen / Cancelled')
         config_data = read_config(staged, strict=True)
         renewed = dict(config_data[remote]) if config_data.has_section(remote) else {}
         token = renewable_value(renewed)
         if token is None or dict(renewed, token=expected['token']) != expected:
+            if failure is not None:
+                raise failure
             raise CloudError('Cloud-Anmeldung konnte vorübergehend nicht erneuert werden. Ordner erneut laden. / '
                              'Could not renew the cloud sign-in temporarily. Reload the folder.', True)
         if token != initial:
+            if failure is not None:
+                try:
+                    expiry = datetime.fromisoformat(token['expiry'].replace('Z', '+00:00'))
+                    if expiry <= datetime.now(timezone.utc):
+                        raise ValueError()
+                except (AttributeError, KeyError, TypeError, ValueError):
+                    raise failure from None
             verify_account()
             current = read_config(config, strict=True)
             if not current.has_section(remote) or dict(current[remote]) != expected:
@@ -253,6 +268,11 @@ def _read_saved_oauth_listing(command, config, remote, expected, read, verify_ac
                 raise RuntimeError('Abgebrochen / Cancelled')
             with renewing(config, remote, expected, renewed):
                 write_config(config, remote, renewed)
+            if failure is not None and failure.retry_authorization:
+                raise CloudError('Cloud-Dateiliste konnte vorübergehend nicht geladen werden. Ordner erneut laden. / '
+                                 'Could not load the cloud file list temporarily. Reload the folder.', True) from None
+        if failure is not None:
+            raise failure
         return rows
 
 

@@ -143,7 +143,56 @@ def test_saved_listing_preserves_bound_credentials_during_backend_refresh(place,
     assert dict(read_config(configuration)['oc_control']) == control
 
 
-def test_refreshing_a_saved_listing_cannot_overwrite_a_reconnection(place, monkeypatch):
+@pytest.mark.parametrize('provider', ['onedrive', 'drive', 'dropbox'])
+@pytest.mark.parametrize('rejected_access', [False, True])
+def test_failed_saved_listing_keeps_a_completed_refresh_for_restart(place, monkeypatch, provider, rejected_access):
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    configuration, profile = place
+    profile['kind'] = provider
+    remote = profile['id']
+    state = configuration.parent.parent
+    folder = online_ui.mount_path(state, remote)
+    before = dict(access_token='old bearer', refresh_token='single-use grant', expiry='2099-01-01T00:00:00Z')
+    after = dict(access_token='new bearer', refresh_token='new grant', expiry='2099-02-01T00:00:00Z')
+    original = dict(type=provider, token=json.dumps(before))
+    control = dict(type='dropbox', token='independent session')
+    write_config(configuration, remote, original)
+    write_config(configuration, 'oc_control', control)
+    identity = cloud_binding.check(configuration, profile)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture')
+    monkeypatch.setattr(online_ui.rclone_runtime, 'verified_listing_binary', lambda: None)
+    calls = []
+
+    def query(command, *_args, **_options):
+        working = Path(command[2])
+        calls.append(working)
+        assert working != configuration
+        if len(calls) == 1:
+            write_config(working, remote, dict(original, token=json.dumps(after)))
+            if rejected_access:
+                raise cloud_listing.provider_error('HTTP status 401: Invalid Credentials')
+            raise cloud_listing.CloudError('temporary listing failure', True)
+        assert json.loads(read_config(working)[remote]['token']) == after
+        return [dict(Name='after-restart.txt', IsDir=False, Size=4)]
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    main = SimpleNamespace(state_dir=state, online_profiles=[profile])
+    with pytest.raises(cloud_listing.CloudError) as unavailable:
+        online_ui.list_cloud(main, profile, folder, threading.Event(), timeout=.5)
+    assert unavailable.value.retryable and not unavailable.value.repair_login
+    assert len(calls) == 1
+    assert json.loads(read_config(configuration)[remote]['token']) == after
+    assert cloud_binding.check(configuration, profile) == identity
+    assert dict(read_config(configuration)['oc_control']) == control
+    reopened = SimpleNamespace(state_dir=state, online_profiles=[profile])
+    assert [entry.name for entry in online_ui.list_cloud(reopened, profile, folder, threading.Event())] == ['after-restart.txt']
+    assert len(calls) == 2 and all(not path.parent.exists() for path in calls)
+
+
+@pytest.mark.parametrize('listing_failed', [False, True])
+def test_refreshing_a_saved_listing_cannot_overwrite_a_reconnection(place, monkeypatch, listing_failed):
     from pathlib import Path
     from types import SimpleNamespace
 
@@ -152,6 +201,8 @@ def test_refreshing_a_saved_listing_cannot_overwrite_a_reconnection(place, monke
     remote = profile['id']
     original = dict(credentials('before'), type='drive')
     replacement = dict(credentials('different account'), type='drive')
+    rotated = dict(credentials('rotated grant'), type='drive')
+    rotated['token'] = json.dumps(dict(json.loads(rotated['token']), expiry='2099-02-01T00:00:00Z'))
     write_config(configuration, remote, original)
     state = configuration.parent.parent
     main = SimpleNamespace(state_dir=state, online_profiles=[profile])
@@ -161,8 +212,10 @@ def test_refreshing_a_saved_listing_cannot_overwrite_a_reconnection(place, monke
     def query(command, *_):
         snapshot = Path(command[2])
         assert snapshot != configuration
-        write_config(snapshot, remote, dict(credentials('rotated grant'), type='drive'))
+        write_config(snapshot, remote, rotated)
         write_config(configuration, remote, replacement)
+        if listing_failed:
+            raise cloud_listing.CloudError('temporary listing failure', True)
         return [dict(Name='previous-account.txt', IsDir=False, Size=1)]
 
     monkeypatch.setattr(cloud_listing, 'query', query)
