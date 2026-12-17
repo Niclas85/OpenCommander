@@ -1,0 +1,17 @@
+{
+  "checked_utc": "2026-12-17T14:35:08.761048+00:00",
+  "expired_qa_processes_closed": 33,
+  "fixture_groups": {
+    "qa-v159-folder-size-identity-final": 9,
+    "qa-v162-dropbox-share-policy": 3,
+    "qa-v176-tree-drive-language": 2,
+    "qa-v173-places-resize-focus": 6,
+    "qa-v174-provider-trash-full-names": 6,
+    "qa-v175-onedrive-trash-confirm-version": 2,
+    "qa-v161-dropbox-cold-start": 2,
+    "qa-v160-dropbox-oauth-errors": 3
+  },
+  "recognized_mounts_remaining": 0,
+  "non_qa_opencommander_processes_preserved": 1,
+  "scope": "Processes tied by command line to closed private QA profiles older than one hour in this worktree. No configurations were opened and no data or mount folders were deleted."
+}
