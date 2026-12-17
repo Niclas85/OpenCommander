@@ -1,0 +1,3194 @@
+{
+  "date_local": "2026-12-17",
+  "audited_git_commit": "8653745a3241c5b953b6e8c069952eff7a8bbaed",
+  "scope": "Path existence and SHA-256 of local evidence referenced by the active Windows matrices. This inventory does not validate the sufficiency of a case result.",
+  "matrices": {
+    "windows-acceptance-cases.csv": {
+      "cases": 158,
+      "status_counts": {
+        "Bestanden": 135,
+        "Teilbelegt": 23
+      },
+      "local_path_references": 613,
+      "tracked_path_references": 356,
+      "local_only_path_references": 257,
+      "missing": []
+    },
+    "windows-mac-regressions-nachtest.csv": {
+      "cases": 300,
+      "status_counts": {
+        "Bereits behoben und nachgeprüft": 138,
+        "Nachgestellt, Fehler tritt nicht auf": 71,
+        "Bestanden": 18,
+        "Teilbelegt": 52,
+        "Blockiert": 19,
+        "Nicht zutreffend": 2
+      },
+      "local_path_references": 535,
+      "tracked_path_references": 519,
+      "local_only_path_references": 16,
+      "missing": []
+    },
+    "windows-build-708-varianten.csv": {
+      "cases": 14,
+      "status_counts": {
+        "Bestanden": 12,
+        "Teilbelegt": 2
+      },
+      "local_path_references": 89,
+      "tracked_path_references": 85,
+      "local_only_path_references": 4,
+      "missing": []
+    }
+  },
+  "files": {
+    "docs/evidence/windows-acceptance-20261210/smoke.json": {
+      "sha256": "59c1504287a0995d2a235156dcfb03548ae66cfa69ff3820be1f403b766878c1",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-acceptance-20261210/smoke-exit.txt": {
+      "sha256": "2095d5302e465922147e220c0389f7a923ea0c1509a23097f04b3c220798aef8",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-acceptance-20261210/smoke-offscreen-exit.json": {
+      "sha256": "85239b4eb9fd3c53984a851755674dff6e1afe5641d7044d7817b7ed6030e85a",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-v83-ntfs-undo-stage-8764806.json": {
+      "sha256": "65f24abcf22e26fb19c830a8a3dfec3f61949683a2101e13b2b864086b99c704",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-acceptance-20261208/final-package-verification.json": {
+      "sha256": "f848d6fe7c3823ba7b701de893334cbff184e6146d72b684ab6a876c6d9c5f2c",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-acceptance-20261208/desktop-lock.md": {
+      "sha256": "e8145b4924f7fe51edd880d50eda01ead8a1bef7f4a67ed7a7e41109172c07e5",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-acceptance-20261118-start/start-menu-install.json": {
+      "sha256": "f855ed404c4abe68ea6c48726bd0761f6c2bb07b65a807899b74388a7ff0a69e",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/start-02-windows-v109-isolated-shell-shortcut-74597d77.json": {
+      "sha256": "b47e458d6251fe9eba1e95dd7b5e09783c6bd58a64c421f67d0a700d575e961e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v128-installation-and-acceptance-1df82287.json": {
+      "sha256": "224b18c620ca4560eda1cb238b8c9f06ca1df1809e7cfa7aa1a6b6a12fb996c7",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v128-separate-account-start-acceptance-1df82287.json": {
+      "sha256": "bae655a1d6b52045a9f729da7c60b5374242d2a5ce1b5baf9813922f2f4107d2",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-acceptance-20261118-start/isolated-shell-prompt.json": {
+      "sha256": "1b0713481f80478d2b87dc78f551fe3a1d74f7ff6bb883d436e806e7d0d9df9e",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-xp-006-windows-unicode-0a56ef2.json": {
+      "sha256": "dc7fc39df6e5d1446ad41e9b1a414df9c3b1ffbb20449103baf32424e7df4c61",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-acceptance-20261118-start/native-default-shell-api.json": {
+      "sha256": "19378b83b454004bf8faee2560ad0b0a22f77ec934e07dea5e6cb005210d3f1d",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-xp-025-windows-shell-folder-handoff-6b61c68.json": {
+      "sha256": "b16012765a1fce26d7baea52c936be7cc20dcef81d92a032634f3e151cf37712",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/start-03-windows-localized-first-start-v37-8c7596d.json": {
+      "sha256": "aeac9f4fb106801f9ebc68853e3753d08d7f59977edde5f94d94fe49e2779c36",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/start-03-windows-v111-exact-default-restoration-7552ebad.json": {
+      "sha256": "8d24a8ac7b864067565136d2eec5789c3e5945be49a04dde8a8ec4d829b0ba82",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/start-04-07-installed-9689366.json": {
+      "sha256": "8c60d396a75eeed3fa09e50690d4913b50b5e570d06aa8149c83e7f5fb2a8eb6",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-acceptance-20261208/final-cli-forwarding.json": {
+      "sha256": "d71295db9e590f93305809bab7611c64cdfcd665665b07a6f791717d102918ee",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-smb-browse-and-folder-forwarding-4f0e047.json": {
+      "sha256": "9db71d0a40e3df25d2325632080dda0f1014489b853a4c7008d32b4757f295bc",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-acceptance-20261208/final-cli-fork-processes.log": {
+      "sha256": "e2925a22f29e4602cc1f5642e30e3b9219128b42000c71eb82e1450052249cc5",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-macos-tree-width-3e581f2.json": {
+      "sha256": "43aec840d54e9a3843762dede6db74d6e9c11de8346578fa4eab00e30a72d521",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/start-08-real-version-legacy-and-manual-pause-20261211.json": {
+      "sha256": "ff7f33bef198ddcc3141418980dbacc1145756eff298f00e6ba6e3ad16b5305a",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/start-08-windows-v74-native-profile-forwarding-1c12225.json": {
+      "sha256": "15909747519748f18219ea016fc9c8e25568348c822c96c19a7672f3d633cb6c",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/start-08-v83-to-v84-native-queue-profile-efc0777.json": {
+      "sha256": "3ddd4b0fd501bb05710db960f0accbd46c339b10ae0fb880aae58f1b482f3ca4",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/start-09-optional-ffmpeg-packaged-b7be091.json": {
+      "sha256": "bad1ba42da096e3660a13e72ca6ca1db49ec60669ad0703da9ee24beb3ec3d94",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/start-09-winfsp-preflight-and-mount-retry-v43-5b70c93.json": {
+      "sha256": "90b397023631a41c4a9cdca8e1ab7f3bb09a477496f041bd4be27ff78f2eea38",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v136-native-webclient-webdav-roundtrip-c6c7af34.json": {
+      "sha256": "ba54efc4c26c7bf02390d62afeb838aecb54f51c0dfbfd8022561c8e2954cf79",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v62-pane-colors-5f1030c.json": {
+      "sha256": "54bb5c1cfa1d8dc9a1ca1bea5f7a2d8fe7c73f979c92044b2fb25e8758820635",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v113-narrow-pane-destination-c7683ec5.json": {
+      "sha256": "f2880fbd252c8e32f90b929e19a6e8ea36c51eaf20831d651b77ae8a87df1dac",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/nav-02-windows-tree-frozen-package-20261211.json": {
+      "sha256": "10e64eca0c4fbf8f01cd4ef77fb64c987a829fcc73c17b6c8130f199b34a17c7",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/nav-02-native-long-tree-84c4ea3.json": {
+      "sha256": "1cc08262a9a01a5612153f1ca8e0ca29f1c5afdaff0da0c974aaa47692f77ed0",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/nav-02-deep-tree-hover-20261211.json": {
+      "sha256": "5ac70df4f3eaced761424fc356a45a790c146d7df4d9785c8f1de49d7dd097d2",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-external-winfsp-pane-label-f3ff167.json": {
+      "sha256": "af694a2c5d50b5a076a1418d066651b72083da7f2e82f2e471ac399201e19565",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/nav-03-windows-v139-native-parent-navigation-71c8e46f.json": {
+      "sha256": "c1826db3197f4989d44ee6b2b66a464bba2dfe11365cadf9acb53aa4ab8f19b7",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/nav-03-windows-v140-native-parent-selection-a2236cfc.json": {
+      "sha256": "d44438236429f1276a1768043310776ff509091aee806d53332c0e5391edc214",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/ui-observations.json": {
+      "sha256": "c5c05cae9aaf3b4aa0efb8ca678be7e95ef4769a6d0ab11b570417ab55e9ad58",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/nav-05.json": {
+      "sha256": "6db4c723df050a07710cff13124d0a1ad4c0975c8aa0232de7bf5f61fe76b7c7",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/nav-06.json": {
+      "sha256": "181b7a935bba2c9bd06613e615b0e88288fd16b348f649f000d45dcd5750f415",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/nav-07-selection-ui.json": {
+      "sha256": "a7687a7b839cc1631f87a8fdca00cc2f328b99fc545b3c20badb306bf98b3e17",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-v75-macos-reference-views-9e17acd.json": {
+      "sha256": "f572fb87261fab70b322c54397561d1b763827b11bd1547562639a7f16f28846",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/safe-07-windows-v76-context-menu-lifetime-2930c03.json": {
+      "sha256": "b1f669ad7e87e9ee48ae3212d865f43791da25b236ef37cfc92fe9416b53bb05",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/nav-10-native-webdav-cancel-and-retry.json": {
+      "sha256": "df660fb7b4816d1247e3416f2f170386f37cbb9b9d38eb1c041b5d2441b1b6a5",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/nav-11-onedrive-folder-native-84c4ea3.json": {
+      "sha256": "97c85dd18fac8c64ebe02501c4d605e617164c1b8b1982ef62e3c208da13e64f",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/place-01-native-all-visible-usb-and-two-clouds-20261211.json": {
+      "sha256": "58f83884daf5a82b15444b0139f9c033568b092be5ae411158293f541ee78290",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-v157-one-drive-place-after-old-test-mount-cleanup.json": {
+      "sha256": "9bf1866ae2fceb0ad6aea8102bdeca347dc20bdc145ca5e00d0611f62b4c574e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/place-02-windows-v102-usb-drive-icons-17fcb01c.json": {
+      "sha256": "5b8602039f124de190572f32cbd7a6fbd30130f0cf59d0dcc8489290596fe5b7",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/cloud-08-12-and-place-02-native-pcloud-writeback-and-icons.json": {
+      "sha256": "8936021202def249f022cc2929238196f6bed5562bf217952e38118c002431cc",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-v130-v132-native-views-and-portable-icon.json": {
+      "sha256": "a05d49f3724408ab06608d8862f9e72b166a806d55c6a78aea72cd6878f90f1f",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/place-03-04-05-07-native-order-and-file-drop.json": {
+      "sha256": "4f4a29752254fa2cc2bf9fd3513a81ea69004c84caa744c7ccf5ecf60d9a7256",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/place-05-windows-v101-elements-hotplug-observation-ed05fefc.json": {
+      "sha256": "fc4c11924737beda8fd3dc428dad5274114f75a4763282f1de4b80de5ea65a87",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/place-05-06-windows-native-virtual-arrival-during-drag-9fd5283.json": {
+      "sha256": "2d341d0b61197f8eb02714a650e23063b33699968973ce7dfd4d950e8bc87b35",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/place-05-windows-v89-elements-hotplug-observation-b3b4072.json": {
+      "sha256": "40e57a05d8b44cc6eb92e4978e941fef3487a5ce7422ea0c57e769739867a566",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/place-05-windows-v94-elements-hotplug-c6f78a8.json": {
+      "sha256": "1c1f6ac4a61f0d56521dc554c52ac5783aa4f9a3821c3f2bde85dd6bad602bf1",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/place-05-windows-v109-physical-elements-return-74597d77.json": {
+      "sha256": "49b86acc9b6099feb54fb3d7c16464350c501edbed926cb558a493f12eeed932",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-acceptance-20261208/host-and-exfat.json": {
+      "sha256": "8766f43018c9c451cecb65cd7d2b049c053772c730c6d9151e8c641eb446b231",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/place-06-v113-elements-drag-wait-c7683ec5.json": {
+      "sha256": "dbc4905bbe6981c0e4f0f4e71ff4ddf0f78361e65d51a9c8c3ad8743d1bf7f69",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/place-06-windows-v158-native-optical-arrival-7d237b52.json": {
+      "sha256": "462620cc80ab6d2affc4bad958ad4b1a56cdd0e771d4918e33b63f36556ec91d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/place-08-native-favorite-preferences.json": {
+      "sha256": "14256a0e4e2dc4840ecd6ad6cd84ee3b1410f2d2b0f55f5b32ebb74d9d39d302",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-acceptance-20261210/f5-copy.json": {
+      "sha256": "bb27a17f6a2118285fb7481fb1be22601902cf87e9d9e4b3692c6fba63b4d72b",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-acceptance-20261210/f5-folder.json": {
+      "sha256": "4d8194581f91fbac3ab11cfa9ed633bcc5260ef4f35693063ced46dc0fe236e0",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-macos-708-onedrive-and-native-retests-cd994f8.json": {
+      "sha256": "8ef55d69c0bf6411d89501219c18fbff7451ff39e8b599903d14b5927c5678bf",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-queue-05-windows-v61-keyboard-resume-f3ff167.json": {
+      "sha256": "cb0b67287a0d524d8f54c546c8ff182d3203a87666900606514df188bcf896aa",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/file-02-f6-ntfs-smb-folder.json": {
+      "sha256": "7852588774f8cc03cf7990daacc8a706cc047fc10599725093606a47e4888522",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-explorer-smb-followup/smb-9689366.json": {
+      "sha256": "9a44b62fd0fc8d35e97af1ab7dad671628622c95b86adb29163b2e19cb7ae64e",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-acceptance-20261210/f6-move.json": {
+      "sha256": "c06cacdd2a04727783f423b9deb1f688dacebb225e2d68629b36aec308181088",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-acceptance-20261210/f6-folder.json": {
+      "sha256": "b872de9d4219e69bfe21025c642a41c9e961c3d8f813db69a6e265b322ee7222",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-acceptance-20261210/f6-undo.json": {
+      "sha256": "4f8d0d18f84cd60b79c9b4c7c15206b16aa167591cc27cfd77b1ce203aa0e75f",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/file-02-f6-readonly-target-native-c66626b.json": {
+      "sha256": "d4bf07d0929ddcf06f659d5995f18032242f1711bcbc685c4588ed1d3adfb691",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/file-03-windows-v101-cross-volume-pane-drag-undo-ed05fefc.json": {
+      "sha256": "49e815121432a40ea5e3996fb1baf6a796685d6605890322421801f28dd2d2c1",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/file-03-05.json": {
+      "sha256": "e1d12c1c12398866dd102cefdf73dbadaa636b1a20872c26761b3da4ac5a0cd9",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/drag-clipboard-windows.xml": {
+      "sha256": "ce1b0411f851b5fefd1b54b81f520b7316f152b7b56bb06be6017d6a19bfd1d4",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-drop-03-windows-explorer-native-79b5754.json": {
+      "sha256": "f67693fb2fbbdd286b0d956937e5a207ca9b8942be9143328cad0dca68e53841",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-02-windows-explorer-collision-0336deb.json": {
+      "sha256": "ca7cd2dc26be8cd490c9ac56dfa6d3c5bb5ab24c0f1691ef9c13f9b31fb6f2d6",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-explorer-native-six-drags-dfcc248.json": {
+      "sha256": "65a56bcbc638146976ad32d28a82e7439ebaee1a9549c955b4ba75647a47b9f3",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v63-drag-and-shell-handoff-2b5629f.json": {
+      "sha256": "0de1f5575ab7dbb32e3149aceb171f5d1ccd0b89f3cfd895d08bd63b13df0ca0",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v93-drop-target-revalidation-5fa3eef.json": {
+      "sha256": "2bbe2b0ba30fe0c1ab7fad821949e8fbfcb7f5cd70cf0f4a6f791f1d38f2a2a0",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/file-03-windows-v101-six-native-pane-drags-ed05fefc.json": {
+      "sha256": "b69476d4515809f48da8fdf5053ffcefc8307ed6450b5869027e9f3eebde2667",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v104-native-shell-drop-contract-cda5ee4c.json": {
+      "sha256": "e125c1b62bd1157965589f557b9f15e65855094d6cbd232a1a45e1639eeae89c",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v116-real-explorer-file-folder-roundtrip-d23e0ce8.json": {
+      "sha256": "5fec8b9b7f7b67a83c264b029fe60a49c8dcfb832b5b2c65ee3c9ab8ce15f08a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/file-03-windows-v122-native-explorer-modifiers-29866f7c.json": {
+      "sha256": "0e602c188f648370c8d2eec60d0d671557dbe7d6804207a8b707c68441c9461b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/file-03-windows-v123-explorer-hover-450d57c5.json": {
+      "sha256": "e16a5e3d4ea72066f86ceb055baddd0387ec0f68fd021f70c0f977dd85f9be99",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v158-explorer-and-archive-name-limit-7d237b52.json": {
+      "sha256": "c2e3e14540d2dada449c73158190818e0d5ae0992e503a6f6bcdceee3875a42a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v158-explorer-native-six-drags-7d237b52.json": {
+      "sha256": "6e8efce468fbe2854c0fc339fbe512dfe782f2270d6c935bee1b9f5653438612",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v158-explorer-verified-drop-target-7d237b52.json": {
+      "sha256": "f1ae625359bed0b8e49921c9400a596b454746590cb8b3792f4684d6879450f2",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/file-05-windows-v99-clipboard-revision-d37e803d.json": {
+      "sha256": "d91e6aa8d72885ab9d91376c61cc82f5f21dca4ad166d3bdf664631825ec7e2f",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/file-06.json": {
+      "sha256": "f76df2974ae9d6d94c4de8c3899d7170aeb09290a793a97d84aa388f0aea5f1b",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/file-06-replaced.json": {
+      "sha256": "fb95cf16a298184d2170148f13639f39453f74239f1a7241f0c1babb37c148d9",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/file-07-native-webdav-conflict-and-server-sha256.json": {
+      "sha256": "161802ab44359b32dc4742161202e70dce115fabd47c9b2138f3be0ff4697db9",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/webdav-writeback-publication-packaged-retest.json": {
+      "sha256": "1ec795dea522ca1c114bb4b5b1abefcf5973e5f04ed1f49d6c13f8e5bbb4d37f",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-07-windows-onedrive-equal-name-race-e3f0b96.json": {
+      "sha256": "f6c4e1567de07c71a76c07d18534f25a1721b6acb80e5c91e0d81e9ad07b2e2b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/file-08.json": {
+      "sha256": "0580bebfdb61562cc6a3307a029a8030d152fe315e76f14c7b8c9494a883518c",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/file-09-windows-alias-containment-native-20261211.json": {
+      "sha256": "2855ac7bf2bcb48ef81cc036e5367e05e4303b7e56df07b1139ed74a137d18b5",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-xp-015-windows-headless-transfers-7102454.json": {
+      "sha256": "443148c0faaae70a1010f81f265684b8924fe47f70100fb23cc42b918d21ec93",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/file-09-native-windows-directory-symlink-e5752d8.json": {
+      "sha256": "15d4eec40046593803d126e6c2e3911e470d6c64aa5c273f6d3fb60830662690",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/file-10-native-open-with-complete-ed3c109.json": {
+      "sha256": "be02f94bf3e5db398a4a49e89b5bfa9c5dc37430de4482cb473bc2009772f059",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/file-10-native-picker-recheck-abfa2b8.json": {
+      "sha256": "95b82670be199911a7743c279718e4b5d56b65c679c339d09f2bb280f7e6c02d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/file-10-native-windows-picker-recheck.json": {
+      "sha256": "af7f60a61df4e115b6d3be01e4a1dba555b948b0d0fd72f3d232acebdda99d32",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/file-10-native-picker-partial-c66626b.json": {
+      "sha256": "b1d49d96fcd97deef7453cdfdfa70f49e3523a87743a78678b4e251e219160dd",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/file-10-final-native-picker-window-and-associations-20261211.json": {
+      "sha256": "e3f617e14ca6b0a6754c2999b7540afeef2e844cd53f1fc7f050be7e3d272b72",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-open-01-windows-cloud-open-with-54f295f.json": {
+      "sha256": "b8dcded0eecf58043fa2c29d06b3f45d778e0a4f90554b194fb82303184538f6",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-open-02-cloud-default-open-c75847e.json": {
+      "sha256": "66239332bb3c9f3018dba42eb9d200d6febd176d25515717c5bdd02ffefc707c",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/file-10-windows-picker-57b91a2-retest.json": {
+      "sha256": "34f394547b515c31c9da525ac359e8fc34804011f8d2e110f3892805f7a4b933",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/file-10-windows-picker-b7be091-retest.json": {
+      "sha256": "b0164e7c16a8c5152dfd0e99af62609c970596ec8b23d538f9443ee8f3e33ea1",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/file-11-native-f5-full-disk-and-permission-20261211.json": {
+      "sha256": "ac2ea879d36d59be167e0574f6d13b7e1950f8fb871aebd1d4bb2ed4b9bb485b",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/file-11-native-f5-permission-denied-c66626b.json": {
+      "sha256": "2a83ea058099c92ffcff921b67daf761e1224f99ac8b542fb716354349874e7f",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-fs-02-windows-full-copy-restart-3dd30fe.json": {
+      "sha256": "1bc283df42206fb3a3c4e98ca39561bb034e2461d1645be2ca868aa4811644ae",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/file-12-webdav-winfsp-signed-smb-d1.json": {
+      "sha256": "a7539743e78227c23869d552f7d0dcdecfe321bd7b3c57c38c54db6131bc64e7",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-smb-integrity-4f0e047.json": {
+      "sha256": "baac6b8488c2a9a089a104cb8bbbd0f0376280729260c04b7fc6a744ebe17ce0",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-10-11-windows-direct-drive-writeback-439574e.json": {
+      "sha256": "eb070422868c3b05b7e81154cf788966595498a17059cf0e1afed0874d7e2094",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-14-windows-dropbox-smb-target-mismatch-e3f0b96.json": {
+      "sha256": "c46330af1eb119782101e9d955bc73ffdc3d5d48831990c51ec1aa43dff47fad",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-33-087-writeback-596ffd6.json": {
+      "sha256": "9a1de5bd14e4652fbbe3b381d00af49143d4ceaa0c1a6622c2b512672df19276",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/job-01-native-throttled-webdav-progress.json": {
+      "sha256": "21312606182aac171761c03a14c667e81e3d08ba6f6cf621f56ddc0f2128fba2",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/rec-01-d2-windows-pass.json": {
+      "sha256": "e34c93ea8024dc781afefc3c28c90acab22de5f90206932787c9f753dd25e03e",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-24-windows-dropbox-download-counter-dc5ebdd.json": {
+      "sha256": "4a80acf5b1a7b3e5d27a52263617686c027db9c7a0a7e1b21084a805583bc805",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-21-windows-dropbox-process-interruption-ed50e11.json": {
+      "sha256": "6ffdfe391e9999fdedffbc261284d6bc2d2c80df4e79ce4839134a617d7b262e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-local-transfer-status-97ed200.json": {
+      "sha256": "95a1971ff825edf707748d4a976cfd8bb73fab894ee37345b2591fe0b5ec8d09",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-23-windows-smb-rate-and-resume-v39-7c4e28e.json": {
+      "sha256": "9f785f5e627de5aa0c415260aca6179bee58f73047ee1dd07deb9c242e55bac1",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v101-mixed-webdav-ntfs-parallelism-ed05fefc.json": {
+      "sha256": "5e7459fafa30e3d603cf2f1c55749c965005f02c54d6a78f5b5baa877bb12af4",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-23-live-pcloud-write-rate-v113-c7683ec5.json": {
+      "sha256": "701195a8f8c4c2ffd38bf9da324d952f9ff7af8c8c4b7eb6eba511c132a2f5b8",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/job-02-native-duration-thresholds-and-stalled-eta.json": {
+      "sha256": "34b67900d1b9afcfcb6a4fe54c01f3679d99ed53a93bbc2c6ea3ff4db4629c82",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/job-02-stalled-eta-before.xml": {
+      "sha256": "c012d2ae48b24389eb9ba5b6737f84bfb0ad014ad85fb469daf84dee09d8ecfe",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/job-02-stalled-eta-after.xml": {
+      "sha256": "22d3fb08405383b54bce69a9cc3110d2f2be9e080375be5c32ef78ab273e7fce",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/job-03-native-parallel-1-2-4-and-local-trash.json": {
+      "sha256": "91e39db64f70bac33bbfb7e077df8b97423b376d0a62be298333e95bbcdc79b4",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-708-live-onedrive-and-ntfs-queue-8a5ded9.json": {
+      "sha256": "5529170784fef661f300bcde87bc1f3a04b282be75ee1f0d4fba38ef0ffe65a3",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-queue-filter-paging-9359732.json": {
+      "sha256": "bfc0f01cc0f16235a51eb9a92c6db9de1d4de3a99902e5cfbd6839b0ba7055ed",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v81-build-708-queue-and-paging-9f44394.json": {
+      "sha256": "f173ea60b7e883984b09829ce8010bbff86cbf06c16c7ca9f3f08dc25d100a01",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v101-queue-pages-and-resume-ed05fefc.json": {
+      "sha256": "60376ebfb4122fe71b0bffe46a412e08d1e09410d25a8907f86944b786273406",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v158-queue-and-parallelism-7d237b52.json": {
+      "sha256": "d7d61b70610b042df70266eef236e5ee3198749855b236b58fac98e2cb57bde7",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/job-04-05-native-path-reservation-baseline.json": {
+      "sha256": "5371f42a6e3ca223a9647a0bc2d85f6d6173b865811478391e99b7b729f56bf9",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/job-05-native-corrected-reservation-status.json": {
+      "sha256": "9bbb47c897176182e03c9798acf7dc2dfecabb9ab19559189825f60396bf8a4d",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/job-05-status-before.xml": {
+      "sha256": "b8e99cfb91a7a502b4582ac7a88bd29b79e6c94397a29f5f2dbcbc0bbdd2ac3e",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/job-05-status-after.xml": {
+      "sha256": "483b52da8b815484f3f05b2ce7d5f386bb27df5668a381a963a0530dd757bb51",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-nas-05-windows-v98-native-smb-delay-c05f48fa.json": {
+      "sha256": "3f67142ba3a659f18c5016bc0ad35b1f4cd569e7c0823fde0fe3493df005d17c",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v105-pcloud-late-mount-84e88468.json": {
+      "sha256": "df85c6e34c0c0f8023ad419f22fd78e525a5ffa93eddbaa6b8e199cd1428527e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-02-windows-smb-delete-queue-74a967a.json": {
+      "sha256": "7faf918c1084bcfd1861b7363607e267ca991c04cef1025477ddb89411b92dde",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v103-full-regression-and-timing-8f5f9e4b.json": {
+      "sha256": "033b43185f0a1ae3ff7f390f277262fe6bbd3aa1326c749acfcdec3c357df97b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v103-isolated-control-regression-8f5f9e4b.json": {
+      "sha256": "8381a5f91e8da3db595cb2efb0602103afdd13732a4586230546b148f7e8b42a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/job-06-windows-slow-copy-native-latency.json": {
+      "sha256": "911067dc245d3be01ec23d430ea3011e134d741063b3ac405c03ce9d8e0b8a8d",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/job-07-and-09-native-three-transfer-pause.json": {
+      "sha256": "dbd397d08009c3ac4136741a8820b8a81b8bf32aab96692c54bd119ae5a24178",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/job-07-09-pause-queue-regressions.xml": {
+      "sha256": "58b2b2af20b9e5c6b77733010c4d0bfe049ffd992c4dc6a7895dc3aab6833276",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/job-08-native-active-and-queued-cancel.json": {
+      "sha256": "69056cba1f96ca134506050c385b66ad109a502e3db662f25f9c8ca308494d76",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/job-08-cancel-regressions.xml": {
+      "sha256": "7fb5ddec91d0e9dc53eb954be8f4fe63abc2a870d0041856ccea1ac5636066e2",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/job-10-and-rec-02-native-transfer-card-restart.json": {
+      "sha256": "559a8286125e55cc7d87c78627bdb2020e40517209db0b406030cb56d4c85d99",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-05-job-11-packaged-ui.json": {
+      "sha256": "55330da359f0f1792bf8fbf5a3d6d906bc9603e96a1c8e9de062f129eef8807d",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-05-queue-instrumented.json": {
+      "sha256": "ae30c654979f3a6d079b6dca10880e3345f04bb5e8884ac70c715618f5b4c434",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-queue-01-clear-active-windows-v61-f3ff167.json": {
+      "sha256": "51fe51092724c3ce9d55d15510ec9c5c60e685a6a10cc3c4c08f3dd5db93a991",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/job-12-native-d2-and-independent-dropbox-removal-20261211.json": {
+      "sha256": "bb8438df5039959279e365b383cab2eee3de6686d2d8c5c5c8c6c39fa7d8f7f1",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/job-12-independent-dropbox-removal-d2-full-copy-in-progress-20261211.json": {
+      "sha256": "385b75c554fef41aecfc451d6a898a67162ea4edec9c65c1994cd1103afaa726",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/job-13-native-repeated-transfer-controls.json": {
+      "sha256": "485d55583f709988c24e0fea35cc30912e0c52f1d5bdd65742968fdab1300fa0",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/rec-01-d2-source.json": {
+      "sha256": "9fc0f16e5e5e3fa41fc53a900d7d220f71dab1edb1e3a58216cae89f06164812",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/rec-01-package.json": {
+      "sha256": "38321d9fee2cfe7cd3ad1e90a80bce41caece9ea092d9e0ebe4b5ebd5c2cbed6",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-18-windows-folder-resume-09edd4f.json": {
+      "sha256": "8c1480ea3992f1bbecaf732d2c6d84d385b14ced6e66415138412a384ccfcbec",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-36-provider-replacement-undo-5f009db.json": {
+      "sha256": "a59a38a0767c60027bab15ca97834fd704debe18979967b514c8c0ee6fb160f4",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-016-windows-full-target-resume-0a56ef2.json": {
+      "sha256": "f140b32da7408ed6efa80ad031c528b3e0ab8b0283d59ddf22d697a8d7e06dfc",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-16-windows-dropbox-lost-response-9d09cd3.json": {
+      "sha256": "58d6f2abc026f61bcb0fe7cef3530a020f2fbf7747b2f0593b4fb5d707ebe2f6",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-17-windows-cloud-mkdir-273bfd4.json": {
+      "sha256": "927a403f6e1f14fabbbb61c30447ef0752a8ec617b0d7a0664e2195ae003e302",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-17-windows-legacy-dropbox-c6804ec.json": {
+      "sha256": "72de899359fb65f5ee574942f0f87ca65416be14003ab097e8cea3dabbaffc7d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-20-windows-dropbox-verified-checkpoint-ac5c9a2.json": {
+      "sha256": "cb5eeb0d6acabb1f9b1f13c2f9e85ca36d146a8b9c89bf3dffe30c96b178468b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-13-windows-dropbox-smb-partial-staging-9b6e42b.json": {
+      "sha256": "1c76e4ff3badc41e8bbf8b857312ed7cdab677a3496b44969b8d0c1a6d0c0d09",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-016-windows-v73-native-target-enospc-1c1298c.json": {
+      "sha256": "60e32e6dce330308c01e8b5cb01c1a50f58073c1c5bfc2eb1aa16bb60da85225",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/rec-04-native-2gib-paused-prefix-b947691.json": {
+      "sha256": "ef8a4ee4bf90744b9d82a8ae09504da18c11fe2d25041588eaef91b5caaf7d71",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-xp-003-resume-without-append-0a56ef2.json": {
+      "sha256": "741751aa452139f13356c74fd18973020e3a683050ed32a1f60c7c9a35e34db7",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/rec-05-packaged-retest.json": {
+      "sha256": "3fbc16e1548eeb6d0960a4c50afdc4ceecbc4c5e0d42d7aa07c428e2f73a138b",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-06-windows-winfsp-outage-db63413.json": {
+      "sha256": "3165f67a28aa44d727aeaed3b9ed4f1d76ea043c7fd102232748889faa82b8c3",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/rec-04-06-07-engine-regressions-b947691.xml": {
+      "sha256": "e3b5c9e975e22f10e78a8ee7555c08e7ab3f715d148474eb7a8251b328bc1e4e",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/rec-06-07-ntfs-checkpoint-tamper-and-change-time-d0869f6.json": {
+      "sha256": "bbcd19c24d644d6f6e341e47cd8ccaf904a871fc159d1c8fb9fae93fc9337810",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-smb-partial-last-checkpoint-be8bd4b.json": {
+      "sha256": "3145030572da344e6adfbc417c1bfa432dbc10e39c5b088e09de60cd60b50982",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/rec-06-windows-v71-completed-folder-checkpoint-9371c68.json": {
+      "sha256": "37c18df4409c31a58cb4074012bfaeeb6319f53c7af450e23e99bd811621e05f",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v72-native-recovery-verification-d82f591.json": {
+      "sha256": "9f3ab198e6d53f1d3162793457e8dc06e620e2b1fa3be6112d7fcd08615ba8bd",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/rec-06-07-windows-v147-d2-host-checkpoint-9cf148b5.json": {
+      "sha256": "72b1616b068b233174c14782b36f97c7542edc4ed8b2615af8281a169ecf5fad",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-12-windows-dropbox-smb-detach-ac5c9a2.json": {
+      "sha256": "64731a9f79f16171c33e4ce9131bc2be82893aebd53609df21b8d45a010d42f5",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-15-windows-smb-reconnect-pause-c7ec9cd.json": {
+      "sha256": "1b66eafa085950d6943c9e46cdf7fb97557c3cc275fe34214c6db3d57d61f120",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-resume-missing-replaced-drive-0445728.json": {
+      "sha256": "eda03b9a3b23b0d44dfce444e771b58fbf59e0ddd775fad7b6b4b89b18982c26",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-01-real-windows-smb-session-reconnect-e5752d8.json": {
+      "sha256": "2e2c2e6049a5bc3ae6876fa79b9b6f7c818bcc885e85f97c29e1978d3ebabbd1",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-webdav-interruption-manual-pause-e07a138.json": {
+      "sha256": "587bfe5f2ab62064f531224cafb0c4c4ea29c0301bd0136c95f0a63b08d2e440",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v84-native-smb-offline-resume-efc0777.json": {
+      "sha256": "f1066b31ef7443a44ae9fedeca90e98e07e4b9ef6635390535167043770391f8",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-15-windows-v98-native-smb-reconnect-elements-c05f48fa.json": {
+      "sha256": "0ae20ca61f3f48f1a794a4db4f3853403aefd4438ca92e76012f23e85b3d3b67",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-15-windows-v98-four-smb-destinations-c05f48fa.json": {
+      "sha256": "73cf5afe101cff50aef88b859df861a85d9c57937774e76ec81c26c283cd1f58",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/rec-08-windows-v139-native-webdav-interruption-71c8e46f.json": {
+      "sha256": "74d3a26731aa89e3803c7ce2829b1548cf95cb1f2826c9f84d34d4a8a10e2a56",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-acceptance-20261114/physical-media-swap.json": {
+      "sha256": "26f45b5668a2f039eaf125d29649800b0d6e9bd5ae436464d050d8b1dc116f38",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-05-windows-dropbox-offline-cancel-439574e.json": {
+      "sha256": "bf80e18f383a319e74b335b1ecccbb05c536362e74f40d0433898202edc58a3c",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-09-windows-dropbox-local-cancel.json": {
+      "sha256": "a0e6cbb8aed7a895b31057429ed5bf5dc4acdd115d116727c700e4b2e3777525",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/rec-11-windows-v139-native-webdav-online-cancel-71c8e46f.json": {
+      "sha256": "4a825fb908ca5c1d83fba8dbb33d4c51b6be1e1a3cad80c47e5fafb3253d8de2",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/rec-12-native-corrupt-journals-b947691.json": {
+      "sha256": "50c0cf64f324b6c99ed7b659c1c0c0083a1c14fdcfcb3668c6c5ef61385eb42b",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/trash-01-04-native-d1-84c4ea3.json": {
+      "sha256": "7e09f3827fc0cdb5553612f6ed9b8ed5a3760f4e07a0f2f4aff2ae05532ebf62",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-708-trash-mounted-sync-79b5754.json": {
+      "sha256": "b3a10aae1cd5cfad2c0d3a84d615d0efe5831d2e7b1e7954aab04f6c8a24b0fa",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/media-02-trash-02-native-five-provider-jpg-and-dropbox-trash-20261211.json": {
+      "sha256": "9d2dce7ca6a09d3b98379b2b4ef8d34a15017b6b3c398a549b38aab63abcbce8",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/trash-03-native-ntfs-webdav-stale-list-20261211.json": {
+      "sha256": "18751582dc61a57ff962757afd13f28422cb78d3b571c457dbe8792741eecfb0",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-v109-icloud-cold-reopen-and-trash-restore-74597d77.json": {
+      "sha256": "a5cc239a0ebfbd62d1740c73602ec950ad7c8fbfaf5c42ad8abd7895831ec7de",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v109-pcloud-eu-trash-restore-74597d77.json": {
+      "sha256": "99f7cd618f0ef659e55ab8d3fbb691fa8367c88bfdd9ca52a3bbad6e12d61193",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/trash-05-seven-native-undo-runs-84c4ea3.json": {
+      "sha256": "dec3eb73835d2bed650c3ebaac84e4d0d93a69d8c3821117315314faec820d8c",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-16-windows-drive-d1-a93b1b3.json": {
+      "sha256": "96d5c1977a4bab1ed603cdca33244e621239fc64c4ac584e87f7a7e9edc298f6",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/trash-06-undo-conflicts-84c4ea3.json": {
+      "sha256": "5ae1ed9a302debf0ec2d94607d57000d877fc2650970db65b4a79890bd55beb1",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/trash-06-packaged-cloud-undo-protects-changed-target-67d4431.json": {
+      "sha256": "bbe0ed2c2394e626718012f6fb464a66109d1dac7c3a5ab19c930ecf27693fa5",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-ntfs-01-windows-replace-undo-7ddfc34.json": {
+      "sha256": "85129e4a798cc3cfd176a5856179f3159c6326eed4b743113de6c4a1463a697d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/trash-07-native-cancel-and-process-restart-20261211.json": {
+      "sha256": "20ec89ce0dc58f18a17de01282efc3fa657852696890d994851d7fd310d84642",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-fs-05-first-undo-windows-smb-v41-c7e17b9.json": {
+      "sha256": "d8b68f36d61eb9d8bdebb14ce2ade4c9e0ecdb56a960fd46c2ed741a39edd1b9",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/trash-08-native-picture-history-84c4ea3.json": {
+      "sha256": "3fc40c01abbed0912775fbcdfef17ee111fb81d5ade17ed217c68db99f36b8ef",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/compact-history-windows-keyboard-c140df9.json": {
+      "sha256": "838f2ea1d94bc7007176d935d29335bd34307fa054059aede819ba7d90e24fcc",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v79-history-lifetime-3b104fc.json": {
+      "sha256": "ae52cce5364e2dafaeaa0d839531c914040945e41e7bf8ea3e819e7c5c076ca8",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/trash-09-history-end-ui.json": {
+      "sha256": "bad48e92734a4305f7602abed6d4cc90f89a032394076942b4acf6719b7f94d4",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/trash-10-locked-source-native-84c4ea3.json": {
+      "sha256": "bcd1691c66f3f271e2caa355e96eedaaa931dd9bfda08beb69cd49ce1d11d41c",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-acceptance-20261208/final-targeted-ui.xml": {
+      "sha256": "21ecb61accb6a6dd58ded1abd2a826b89a554023f86d569f3ff0381634f8673f",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-acceptance-20261208/final-core.xml": {
+      "sha256": "9352f516f6f1928812858bf667e3e5253244cf342bfad1f305d4842d9ccea785",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-xp-137-oauth-port-lifetime-b7be091.json": {
+      "sha256": "1c7a0772f899c71f202b838dd336f5bee8538d41efd0832925d0b138aa6dbd6d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-137-oauth-port-packaged-b7be091.json": {
+      "sha256": "178da2187244fe0066a2c7fef2be0722588fa0fc2b49d9950c122d7beb3d3a9b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-earlier-installed-oauth-and-provider-rejection-reconciled.json": {
+      "sha256": "f032d32dc8c440376489a90ca7abb048bbb6286a6e33e65cc5afc6f289fdd3df",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/auth-01-windows-v143-onedrive-draft-lock-c2a13819.json": {
+      "sha256": "7cc084cebcebc3a87ab4752eac7bedd3ca7eb452d14c8d1dfc5fb4cedf317803",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/auth-01-windows-v144-renewable-draft-aa5005b1.json": {
+      "sha256": "eeb5392aefeca80f1c790bb583ca241050f221b0cb4b9d587c66c7f534456534",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/auth-02-native-live-browser-redispatch-20261211.json": {
+      "sha256": "f6ed7daaa8f226cff4b6adcec450fe2a72ed73c2061b8657c19e673d0b03e1ef",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-32-windows-2f07efd.json": {
+      "sha256": "657ef5a130c929a83e97f1fbc428f18411f741523e3a5c83b699814cb42f3d87",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/auth-03-native-oauth-abort-denial-timeout-restart-20261211.json": {
+      "sha256": "40a0105642cea4fc891457370f2797d422e3878032ca9cc0e5044f6abe4bb05d",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-auth-05-windows-onedrive-device-code-b7a1394.json": {
+      "sha256": "3c451cbdb3fc55e727ee9408d93c22a9f621763ad2f1f196c04801038693ab52",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-acceptance-20261118-servers/onedrive-drive-choice-live.json": {
+      "sha256": "be2c72c5f46b71c71f73c29a94e210c311bb904247074380894bcfccd9564129",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/auth-04-windows-v54-onedrive-drive-choice-5b339ab.json": {
+      "sha256": "a62c4182f2515c10c0400f830118af842c30f131b328d84081b09005bd4fcdba",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-icloud-setup-layout-1a10dd2.json": {
+      "sha256": "bd2073e792d47102612e6b8a24bc994d07d750fea441e9a3b5af0cd89a008644",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v104-icloud-tab-order-cda5ee4c.json": {
+      "sha256": "e9078cc94560a8b93ae30bc93e496423f7f8ecba1e9138288e983715985ad781",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v108-icloud-layout-57226216.json": {
+      "sha256": "94509da76865fda2e9bc405a01338811a6657ab27a1f75d48b15adc11796c625",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/auth-05-windows-v108-icloud-live-57226216.json": {
+      "sha256": "d6728f278f798335cc23727941b4a97dc57e4f0ddb60dbedfe28fcf695b37535",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/auth-05-windows-icloud-device-code-confirmed.json": {
+      "sha256": "7a6c496d41b85158206cf39842c7dcf46303c85a21f8c5f04b09c2631a2241db",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/auth-05-v113-icloud-live-two-process-restart-c7683ec5.json": {
+      "sha256": "743282e86de0b6635fd35cd61c7bc3d3624593ba81f228502c5ebfe5b6964bbc",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-acceptance-20261208/recent-mac-before.xml": {
+      "sha256": "71af56847003dc78ba1d549437a950bcbb466ed8bb53f3acf312bd19c448640a",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-native-icloud-repair-421-419a01c.json": {
+      "sha256": "f9085afa276c2547470dd0c79aa51d06319ba65692c5d023160b002063c2ada1",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-093-windows-native-icloud-wizard-3018102.json": {
+      "sha256": "f0738eb71aa81487961fb40f51549677b47fd9e7dd728cfedc375263248995b2",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v109-verified-sign-in-save-retry-74597d77.json": {
+      "sha256": "71cc6fe59d142dadd77267112488ee029ae8f34867bdbde956021d8619dc2a6e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-156-windows-v124-icloud-421-0c4c1d79.json": {
+      "sha256": "48671e32bead326a172e293e24b6ac4634e228b4f36d40f93d30e4df6a99bec6",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/auth-07-10-cloud-01-native-live-restart-disconnect-20261211.json": {
+      "sha256": "23e29cf44bcfdf7e090e0efbf268c6a4738a6753bbede0736a4d8a3a69d79006",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-v81-onedrive-session-rotation-9f44394.json": {
+      "sha256": "69d587a5f2c432b22f82f34e0d6bae77e20f70c101864b995db1939bdcecfa21",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/auth-07-windows-v145-saved-oauth-0900fa47.json": {
+      "sha256": "7487bacee1bc1d1914aa9f156e67c5d281fff7d3d33da32f1d26d6af9134e8fd",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/auth-07-windows-v146-failed-listing-renewal-469e1728.json": {
+      "sha256": "12f7f0b5e01789ec164bfde4bc52069c416f5461f85b0991d89dfd142df5f9bc",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/auth-07-windows-v150-listing-renewal-lock-a66a5dd9.json": {
+      "sha256": "f1607dc898e13f40c30382ad8c35573cbb9b359d85a1a010818637b4912387aa",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/auth-07-windows-v151-forced-renewal-listing-d9bd147a.json": {
+      "sha256": "983c09be5f87f18908b6d4c780e75230af48d90ae1a37186916bebef50d51846",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/auth-07-windows-v153-cold-mount-renewal-4646d1de.json": {
+      "sha256": "b6622a6fcdf6f8aed67e69d79cede5e35d82c7674ce604811d5ec1c9ef5bebba",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/auth-07-windows-running-mount-renewal-v153-v154.json": {
+      "sha256": "e0474a2729e15665a1333296cfab88893934cf4eb1ba100c72aac05fd1d56b57",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/auth-07-windows-v155-running-mount-renewal-4c7bee41.json": {
+      "sha256": "87714d7b89e0dee4730fbefc869c4590ae0cb1bb9fb04e0cf1a760cfa4c68e85",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v156-cloud-confirmation-979bd92d.json": {
+      "sha256": "27153a30940b2f8c6b0a4097b77424615cc08636b5f2a55d15a2c634d007f565",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v157-cloud-confirmation-d44e7850.json": {
+      "sha256": "fd4242cb05c101f1056eeff55b36ec97de8d5f70e086b08f1cd8934d0f836c86",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/auth-08-native-live-onedrive-pcloud-shortcuts-20261211.json": {
+      "sha256": "6e68b50d3cff5e67adbf446ded610f934cd4f3a69c786cebfa06b2b137591c9e",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/auth-09-windows-v102-publisher-google-package-17fcb01c.json": {
+      "sha256": "7db1b8c0f10a3dea3d91e373ca357339201be1faf8ef9d6c5353111cfee9385a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/auth-09-native-google-oauth-client-change-20261211.json": {
+      "sha256": "49fb9da246c93115e1c50a2c0f1371a11f4b893b801fecf53fa926ed6cccdee7",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-v41-cross-platform-file-operations-and-google-choice.json": {
+      "sha256": "c55206d95b86e21a54c3b938d56076b54601b4987f3fc1d58912e80e230a7efc",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/auth-09-windows-google-choice-visible-hint-v42-4721998.json": {
+      "sha256": "b8bc0b4128f49f68a78a9289865d0db9329f9953b84d5bda0976f2aca035d191",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v63-google-browser-link-2b5629f.json": {
+      "sha256": "44143156e1f3555cc324ec7a8304288d8ee506fbc70825e79c566fb56998534d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-45-onedrive-renewal-abfa2b8.json": {
+      "sha256": "65337147c0d5da94954b8d028dc27d21e928bf7fd269d8e17b51b5b75f1a0651",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-43-account-deadline-06df510.json": {
+      "sha256": "6086c5f831e60ae814e1c9c6133e32852d7dd026c8a1a31c704a09c3b2b42665",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-058-windows-cloud-restart-outage-d5c0dc3.json": {
+      "sha256": "41d03ab2cec279feeebb24b0485eaac295de300bade2b7967b60a4681c268aef",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/cloud-02-live-drive-delayed-response-20261211.json": {
+      "sha256": "f2c2d2f984f4cf1b86a349df9f9955fbd98da2a7b95d149e77c7cfadd0951281",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/cloud-03-drive-mixed-folder-replace-972e82d.json": {
+      "sha256": "5f0ffece4e16bc2e6a7bb3cd62548b77e7b711b684faeec9c65edceee9e9a614",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/cloud-03-native-five-provider-full-d1-20261211.json": {
+      "sha256": "869f16a1a75eda5339c18016ba4145b709139e86c519348b6c9651bc549a8002",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/cloud-03-empty-target-f5-fix-and-d1-progress-20261211.json": {
+      "sha256": "d271f7a2a4278b968a37a91f061db5dc8a841658914d425cd0dc24841998dcd7",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/cloud-03-d1-four-live-providers-icloud-staging-error-20261211.json": {
+      "sha256": "a9bcba35fbe9635e06254f3553a9b6df86575a1ab9000a58bbc2f1c55516e591",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-xp-103-windows-onedrive-undo-fa96067.json": {
+      "sha256": "4e22646bb0431f285a7f5999e5fea7e663d7ebcfdf374a5af4efcd7df3b7c418",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/dropbox-to-google-drive-native-outage-pause-resume-undo-20261211.json": {
+      "sha256": "bb085ad72661aeb892dc0c2c1de4f714a280d5a543675db2205dc8c2a3c3c757",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/cloud-04-isolated-live-network-loss-and-recovery-20261211.json": {
+      "sha256": "24762f0424b4ff9cafc4e73a36a72dfc62ab3067df1c319c98283f3f4a0ed584",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/dropbox-drive-packaged-outage-undo-67d4431.json": {
+      "sha256": "f796b13af3846ad7d943199a4d5c37e08adb2d7494fd716dfe99045a6a13dedc",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-082-windows-live-icloud-restart-resume-f84ba17.json": {
+      "sha256": "e81ca0e31ea2af6fd62b8a9901ce9ece35e0c42a68f86524d8811e8faa1ebf17",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-two-webdav-mounts-interruption-and-undo-e07a138.json": {
+      "sha256": "5fdc7193d03579d0c6155ba2e75ede15fe1050ab5085c8a34274d140c7c196bc",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-126-windows-v124-two-controlled-dropbox-accounts-0c4c1d79.json": {
+      "sha256": "7e43ce5d80b737120f0b50b5efd964e207be5dc0776233812be32bd13a8f55f8",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/cloud-02-05-windows-timeout-and-authorization-fixture.json": {
+      "sha256": "ca2bf21ac2244f36efdedd52c3ad1eab64cd452691425979c8a76ee48b2f15fd",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-xp-100-windows-cloud-error-fa96067.json": {
+      "sha256": "a4a84cae2273dc47239f3f608cdae8640d314c20912b905f06bf6ebd815bab9c",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/cloud-05-v84-google-drive-expiry-and-rejection-efc0777.json": {
+      "sha256": "09a8741c1012c8e7d09219dc49d8551fd67e491327edbf12bef510ba5f688f73",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/cloud-05-v85-windows-drive-listing-renewal-7c3cf42.json": {
+      "sha256": "56cd0af51de236f03c527d7d9dede134cb6df7f91ae0a39fbdaab98d48139b5c",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v91-onedrive-renewal-and-cold-mount-c3e6a7e.json": {
+      "sha256": "b6df0d074032b3533e5a004da657b816ea37044c9096c5e74356150b7db508e1",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v101-onedrive-session-after-restart-ed05fefc.json": {
+      "sha256": "50e0d655c79a702f376e7245887be4dbce48fcb827f5ee76405dff7b9262c0e6",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v106-dropbox-renewal-a4792ff9.json": {
+      "sha256": "1cdf5c631e07f6c27b5fc50714c84feb3a9ec575b9d539f8db6d179cb3a6463f",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v107-onedrive-sharing-lock-d893b082.json": {
+      "sha256": "aa543c2143b97206734f65bfb9c9daaca303c7a6910641aadbae0ae84ba79988",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/onedrive-v111-real-windows-config-lock-7552ebad.json": {
+      "sha256": "c614cc457a5079d6e6e6c4352268cc4f570bcc25eef55443461787686fbdf398",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v159-onedrive-session-trash-eec043fa.json": {
+      "sha256": "377322b01f0d837d779b62cbbfd3aedced0600dd48b89aa90aba8a3af8690173",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/cloud-06-07-and-media-09-windows-idle-and-concurrent-listing.json": {
+      "sha256": "4487f4fa0056fcb63f1d9ad3847a3e2a32dc55bbb200dc7bb36d74bb65a34695",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-xp-030-windows-retry-1ed1b4a.json": {
+      "sha256": "6c529793c6b196e1f1c8fa4860f343681ee8920a35c047f3e9b0aa93d2a4e094",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-46-drive-read-refresh-6952619.json": {
+      "sha256": "54b9258e65eb8b17c9acc7a0e6bcea337fa4cc3a11936870c5f2d96569108c6a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json": {
+      "sha256": "bf4cc88314c41491f6c48b54ebbed5d89ff2a532fce57c5a4bee7798505bc4c9",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/cloud-09-rclone-unlink-support-audit-20261211.json": {
+      "sha256": "0ccf1e7d8b2e2317a9c17dfe03d82ef4a7d319ed4883e0e3d8d8e2cace466092",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-30-35-share-confirmation-717728b.json": {
+      "sha256": "6615f75b0016286bfc7cfb9929cea94e2a6c896182965893c7fa9c52e063e468",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-069-windows-live-share-browser-revoke-f84ba17.json": {
+      "sha256": "1cb7406aa2b0483b0647fdb5d57b02cecfec2c05ffed18ee0783e5c094ca06dd",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/cloud-10-and-media-04-06-07-08-12-native-windows.json": {
+      "sha256": "f4798e6741b1d1c5517f4a80dc736a2f9fb4af4c44e414c7fb9306a234f49261",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/cloud-10-live-windows-drive-dropbox-share-cancel-419a01c.json": {
+      "sha256": "8988b7fe7b6e4fdd206810880bee87615ae7bc7b9021dd037dd1a8f72437c428",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/cloud-11-live-icloud-context-browser-and-clipboard-20261211.json": {
+      "sha256": "66b14fc92078c262381f2dccecd84564d4875188694d97bbed14ee8496382d30",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-xp-145-windows-icloud-external-writeback-ca27e95.json": {
+      "sha256": "392c69f622fb65bb3f43973ac428a18cf2d615b6f9eb162df388ff5d08db4804",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-03-v113-dropbox-move-across-cache-mode-restart-c7683ec5.json": {
+      "sha256": "d8c85e730fc9548ba5b763699ceb650e36fd82854cfc309fa3a4d87c691ce257",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-087-v113-live-dropbox-writeback-c7683ec5.json": {
+      "sha256": "c94503ad76c6ff2117e7a0eb1ea45f4c9024627e1f5e336b00a1309c3d66e259",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/server-01-02-04-05-07-09-native-windows-loopback.json": {
+      "sha256": "fac5cf166e87b3c1c0fa755220e2266584afbfb42772c4e41f2c8c143118557b",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/server-03-native-windows-encrypted-key-and-agent-expiry.json": {
+      "sha256": "4ea013f46080f5b6c90155a6258762a4c4f3db02b3f14bfb983e3e8f3450862a",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-v68-server-input-e248f47.json": {
+      "sha256": "af2d45976fea3d751684e5378767b55084c0786555baeb3ccb2b506d6c9b5094",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v78-connections-task-lifetime-304364b.json": {
+      "sha256": "5cdd4b96bfa03ccc07270ada8cd733a206d5e7b4450d614cc862aea6187c9674",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/server-06-native-windows-vault.json": {
+      "sha256": "945a1bed45b0788b6406d1af1d2c87fe43fbc504de72ea241069da9407e57c50",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-explorer-smb-followup/smb-outbound.json": {
+      "sha256": "4fe40fbb6d7828cd08d654449b67ab155e7af010300b45bf0c550f81ea832a24",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-explorer-smb-followup/smb-inbound.json": {
+      "sha256": "6069e01e44cfa37a66163a64e69f2daecaa7a5cd75408a08a3b645ed8b628308",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-explorer-smb-followup/smb-unreachable.json": {
+      "sha256": "207ed418bb09d40305cf903163cfd171dfd91cfd33543619cf89132d18ce05be",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-nas-28-windows-smb-unicode-move-d652aed.json": {
+      "sha256": "cd1f7d589cea44bcdf0a28b28e3145711bbda84eb14b58d00356315f957141b0",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v43-authenticated-webdav-tls-ip-and-hostname-5b70c93.json": {
+      "sha256": "6604e3816114e3a5578ea490692053cc9b714af3bf0c8a55ffd7fb97207dd2d2",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v68-signed-smb-server-08-e248f47.json": {
+      "sha256": "2dd918e65bf27ed7577a8f0b97609784cfa4fee0d58e4fed92bd04b52854b539",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/server-08-v85-physical-nas-folder-copy-7c3cf42.json": {
+      "sha256": "4dcb50659d879bae3c232ab2f8de485ab8606d7aef13f8ae763462fc842b763b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/server-08-v85-physical-nas-replacement-resume-undo-7c3cf42.json": {
+      "sha256": "c3d48ee98615f5ae6434ad524741fe3ea800476cc2bd699a839d610f259e0ec3",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/server-08-v85-physical-nas-return-move-and-undo-7c3cf42.json": {
+      "sha256": "92eed7ce9440857d6e18801e04647fefd64882379d7b608582d25054e68ceeae",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v64-webdav-address-password-hint-192992c.json": {
+      "sha256": "8ad0f98ccf545c2e60ce64bcbb153f63e7f41a126454659049fc56bdf2e89acf",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-095-windows-external-dvd-removal-440e16b.json": {
+      "sha256": "0557b0cfc10970d568f97c28899ce892d6c5cfa5a8dc61b19b421c4174716760",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/device-01-sandisk-read-only-20261211.json": {
+      "sha256": "be3acf2b39d16ca43c9dc1e7ad5b634bb29909eabcc50fec5dde7f625cdec29b",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-xp-095-windows-same-letter-volume-swap-3179729.json": {
+      "sha256": "fbed438e09affadf403460751c4d6f4a7476c2c600d25fbccad389074b756b0c",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-095-windows-stale-place-click-6117f01.json": {
+      "sha256": "67159315dc59a38f4a47dd47df490c289f747c7c5d85a95078f3955fb724aaf1",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-011-windows-optical-eject-return-eac9d34.json": {
+      "sha256": "e4a6e5678b99c41ab4b97800f02495a7c9170f7027ddfe30b56d3c41fc41fce9",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-native-storage-earlier-installed-evidence-reconciled.json": {
+      "sha256": "aeaf84e6b85af8dffc9f141532082a76c18af68b68445704a56d8eaac78f5de9",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/device-01-windows-v110-portable-place-visibility-5c73572a.json": {
+      "sha256": "354d830f5a11b6989be8ff42f01db7b6cf5760db5cb3f3234097f0017af66a4c",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/device-01-windows-v130-garmin-wpd-2893b19b.json": {
+      "sha256": "70cca8d0754225c8349353b840cce600dd12e17afcb680736d248322ddc1f350",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/device-01-windows-v133-connections-mount-90288c4b.json": {
+      "sha256": "d9b703d36ad292f4e357c22d90eb795de4905e16203b4a4c226f6247866293a7",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-acceptance-20261118-coordination/usb-safe-eject-windows-confirmed.json": {
+      "sha256": "60059ef195821b1fca4389b3faa9082c3181496571de25d475a86daf2802b643",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-acceptance-20261118-coordination/usb-physical-replug-after-successful-eject.json": {
+      "sha256": "95e84c8b02e84023c9ee68409d56f2fdea95650caa8689c4c1ed6b005e654766",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/device-02-windows-v124-optical-eject-0c4c1d79.json": {
+      "sha256": "4be1c9b9bfba428a4f5d315c83faaf4233732018eeb02373a0caa3663d0d56a2",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/device-02-windows-v134-portable-disconnect-6edf6d67.json": {
+      "sha256": "ba1562973e1d9662a94bf478198c0fab3ad16d0996d8b1602a7a085cdf57a151",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/device-03-windows-v125-winfsp-readback-13407cc2.json": {
+      "sha256": "8f9aeb71f2e2638f925f6f0c2d3aea66eae948d3cdbdeafaa4a6b6c7f4b8273f",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/device-03-windows-v127-destination-disconnect-148c76eb.json": {
+      "sha256": "680a11bc749e4102373cfcebbe9d9bec7765d51b3496b84fd3c073ad5df75653",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-131-windows-drag-move-undo-d05a59e.json": {
+      "sha256": "d83d25d376195e6582f9550ec7fc0f0f0c3d7f75beb55475b15edab7cbf95781",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-131-windows-ntfs-smb-chained-undo-d05a59e.json": {
+      "sha256": "fcf4222e43eed251178c90cc86ba89d33b090eef21091647894c8fd70c382f0e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/device-04-writable-native-ntfs-201-files-20261211.json": {
+      "sha256": "11aaaf24d20169ce138ccc34fad4b31d83a0f5cfab27b884829939bc8e6f4010",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-acceptance-20261208/native-probes.json": {
+      "sha256": "e4d23094e1d167ee17fa936991b6bbd87fa1d38436d1b8dfe253165e77b89e3b",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/device-04-windows-winfsp-readonly-7102454.json": {
+      "sha256": "a12ce416ea8d9aae1f1de0c07cd9de6940e33f8d9ed3416b20af8ee7ef1fddf6",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-exfat-wsl-backed-verification-3dd30fe.json": {
+      "sha256": "efea7482702f28ce0dc2c1ef2a1d9f4afe520a34c329c0673543f13f81443e40",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/device-04-windows-v128-native-ntfs-elevation-cancelled.json": {
+      "sha256": "873f4d4d5a99a0a0cfe086e8a453e6322b45f314b7a242e06e236117db830e81",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/device-04-windows-v139-native-ntfs-uac-71c8e46f.json": {
+      "sha256": "485d3ceb6807e556d17da5cd5c7fd772305da05e5056ef351c125354d4c2ddb1",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/device-04-windows-v144-native-ntfs-uac-aa5005b1.json": {
+      "sha256": "b7b1be96b4ec310cb31660bf5f91d57df0d83ff028128e12c99b6f650f0b83e6",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/device-04-windows-v148-native-ntfs-uac-d77d826b.json": {
+      "sha256": "21f5a3b8a76eefe95f8b21c6dbc8458b7074af8800b7045cf327b99a4d0b2cef",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/device-04-windows-v154-native-ntfs-uac-f56440c7.json": {
+      "sha256": "cf35f5a2536e725cf12dade766c8a88f9278b3c375eae5bc9a69c6a3a902acff",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/device-04-windows-v158-native-ntfs-7d237b52.json": {
+      "sha256": "485a88eee9e84b79f468562ac6eae97994f80eecfb60a1b7487047ad579d6b02",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/device-05-windows-drive-read-failure-7102454.json": {
+      "sha256": "abd400f9bee70db9203e90a06f20859bc51a1cb97da02fa57aefaba8d9170096",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-105-107-windows-smb-rename-d4bd0a8.json": {
+      "sha256": "8a506792cc494df998479454f7b814092c6927279f459fad8ec345462b0ce7cd",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-107-windows-smb-preview-442328e.json": {
+      "sha256": "197cb93b8d18db5257c2cf11c44e2842720e80ea455a6dc35e87c6b4c2bf632a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-d1-ntfs-to-smb-07926c1.json": {
+      "sha256": "784595911948083b5e9165e6ad21f6b97b46e48fc9bcf93d5cbf2f6ba014edf9",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-d1-smb-to-ntfs-f209080.json": {
+      "sha256": "37a61bab04c6c192a0a8f81688fe6af636860dc7f0184c0aa09a6540a89eb0b6",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-sandisk-e-exfat-read-only-chkdsk-and-dirty-status-20261216.json": {
+      "sha256": "c55cabc3373a570a17719a98e2d89887218715a3301357b1f61834073e31869e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/device-06-windows-v146-d1-native-ntfs-and-smb-469e1728.json": {
+      "sha256": "f37f98ccbbfb8439cd8492a7b6a838e4222cf04fc6e7228203a0bec33274d429",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/device-06-windows-v147-wsl-exfat-original-case-9cf148b5.json": {
+      "sha256": "c251f5d6b35557aa8787c9f3d43205555fbee9f4e206fddc2b223a8f4989dc4e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/media-image-and-av-ui.json": {
+      "sha256": "766507fcbf13bcd89e824928f3015ef463d8e7c6f62688ac85e570cf369e1e08",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-v149-context-menu-toolbar-preview-4b4f1fca.json": {
+      "sha256": "820f565c204a0ca680d80dad8c542c05ec67220a1d1957a2b1c648e4ef70d516",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/media-05-audio-state.json": {
+      "sha256": "61fd5eb7035ff6e3c9515eec7b74cd46f58254780654a2c583ff790b0a2bb673",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/media-08-native-local-single-image-b947691.json": {
+      "sha256": "97b61eee163f02a00d8001d303023299ccfaeff758b6baf1e6c65f2755e7caf8",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/media-09-live-drive-and-onedrive-video-limit-20261211.json": {
+      "sha256": "25c7b28fd1ee824413c22bf9cd75c4fb1dd5c4ac57bd660fefb931936feb7ef8",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/media-09-live-cloud-preview-timeout-and-cleanup-20261211.json": {
+      "sha256": "7877dfa359cf6923fade11e37a0415d34a0cfa8790d50ba56600ae5cf86c9e4a",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/media-09-external-winfsp-startup.json": {
+      "sha256": "01381324a9f6e6165588c22a91b26fb69dfa7da2075932cbe8b7d3d1aeebc5c2",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-xp-060-windows-cloud-preview-limits-dcadc1e.json": {
+      "sha256": "249150964d3f89ceab8f72615713f8fdb7dcc9e10db0e6f8a5264db3ba8502f5",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/media-09-pcloud-eu-native-video-limit-da7b6ae.json": {
+      "sha256": "d73bddffc102a34facf29bdbbfd35a5cc71ca1f5bfc506864cc26acf24200650",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-cloud-scope-offline-audit-and-media-fetch-limit-e5752d8.json": {
+      "sha256": "2c3aa1f81010796b1f99ba059939204804d65ee70d4826b0b0e5fed35bf11a68",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/media-09-v111-provider-quota-7552ebad.json": {
+      "sha256": "e1cad3e7ec9dbf4999869b7f77adbc46aa70c8db349f9bff15715afce4b154ad",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/media-10-frozen-before.json": {
+      "sha256": "f6cbc8131b9865c43ad13191b4c065634c3ea4fbd289fa7b5d0859b30d311743",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/media-10-frozen-after.json": {
+      "sha256": "ffd9c03e50762a16175496f3239adc3060cea950bfc6b5cee280d4676ee54c2c",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/media-10-windows-after.xml": {
+      "sha256": "e032dcfca0d5d6277c5a50355b7d7bd97b897f420f896831bc66ba667f5fad00",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/media-10-linux-after.xml": {
+      "sha256": "73975c32576be3b357b187d15da4c804014afd13e72ef30812c7886406e451bb",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/media-10-package.json": {
+      "sha256": "f9acc2c3fa09face234ea8d79da5cc3842842316e5e72235ec3ab10d946ee720",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-v80-thumbnail-task-lifetime-c055fe9.json": {
+      "sha256": "baabc326080ef0b2af0b6bc55ba559fdfac86789031ce4039448210a77f9c446",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/archive-format-ui.json": {
+      "sha256": "66e78c32ebf7697ac72cf6342d2da238c1e5658ff6dfb4485707394157e35d39",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/arch-02.json": {
+      "sha256": "09d1d1650dc99c2db3a4b76a820768481ccceae184882f0646d2a572d7800fc5",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-arch-01-02-ftp-restart-and-target-619455a.json": {
+      "sha256": "1050d19ae8fa773d604973a9c8be836a01a82bc506f8630e341c1059475cf65f",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-arch-02-03-ftp-file-reconnect-7216c6a.json": {
+      "sha256": "104e5c93e9dd6b7b65d5f7136c6729a4b7360469578bc62019b4c6e79ec7ea1b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v62-native-zip-targz-5f1030c.json": {
+      "sha256": "8c9e101a5a8e1b06eade543439cb07cc663d31f189a039494ccb32bd95f8fe70",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/arch-03.json": {
+      "sha256": "10e802b0ef73d24a1b1843c24417e4f29779099bee168dcbbc3b4b90b56b088c",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/arch-04-before-undo.json": {
+      "sha256": "6b565b56ac68c5085e489dacc48c0d73bf4af89e9d7d4a985b9e80c70c43c4e8",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/arch-04-after-undo.json": {
+      "sha256": "b48c086bb56bdf3464e4472cc60264dd7a5d4fe35263fff7119b3be1f7b531f6",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-v81-operation-and-inventory-lifetime-9f44394.json": {
+      "sha256": "3fe91e3c0635ce4ed1e2a5ffcd16492aab72131d9096327feb907708a1a56e8a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/arch-05-native-windows-extraction-path-safety-20261211.json": {
+      "sha256": "298529bc3d6e7b13edd9aa2ee61c7c8ae361555f4307cb03bac07922eece8b95",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/arch-06-native-windows-archive-message-fixed-20261211.json": {
+      "sha256": "45c09ce655b9fb1cbec2a22cedfedcdeaf9c530ff122d7debb6efb926e382044",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-arch-01-windows-ftp-extraction-a7a33e9.json": {
+      "sha256": "9223c11d1c5848a2fa3321caeaf258ba2e338a1a0caaf22e8737a82c4a121810",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/arch-07-windows-v75-encrypted-zip-9e17acd.json": {
+      "sha256": "68b10edc67747c712cea35276ca5cec51abd45b04b7a450141428f6796e9e20b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/archive-readonly-ui.json": {
+      "sha256": "8e23274bee1b84f14a8054d65758c271406b1d3e5b555114f4f73f5631537e94",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/tools-01-search-ui.json": {
+      "sha256": "f97b081ab04c5e6dc09be7f033307b04fe01244094482497f88ecc61d2411b20",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/tools-theme-package.json": {
+      "sha256": "a958c165904d1ebc107fbbdd66dffd4ab1e2b84f9ddeea1de0f69140f38497a3",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-search-layout-macos-708-71e4689.json": {
+      "sha256": "3d9668c6d642577cf7122b8b1b0ecdda0116ac4fa443e9d022dc319254d62412",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v36-search-result-paths-6b61c68.json": {
+      "sha256": "880bda55940b756953ab4e3d8d958d8c7dca3a315517a9eef2c8ce03c46c1a72",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/tools-02-real-ntfs-search-limit-and-cancel.json": {
+      "sha256": "933b7c0d575cc9d681a908c7b06af89c2713933248534e85720e7891769cc66c",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/tools-03-native-d1-compare-b947691.json": {
+      "sha256": "72301fdb0e46ae360f856e17cfb880a667ab516a25c25e356f01f881eb6d54f6",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/tools-04-native-windows-cloud-compare-cancel.json": {
+      "sha256": "39b73560ea1d2a826f7b0dc2b6c8243f1dcb07cd3a19567446c89c061ee71f8b",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/tools-05-rename-ui.json": {
+      "sha256": "f4c046fc9e7792764d754903d0e0d9cdd21d118db73bda3b1c8949e64623b7bf",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/tools-06-rename-conflicts-ui.json": {
+      "sha256": "08fc907c4f93aa0094735cfb2f130067c4d6863806bee8905f40b1942c8b0e30",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/tools-07-stale-preview-ui.json": {
+      "sha256": "7309bf41669959663929d6fdc84eeeb955f27b6f1df6a5b7673573f31c6e5054",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/tools-08-rollback-ui.json": {
+      "sha256": "513d5e25c75a44f3756263bf2fae4ece4ed226ebafdb97f137e39115d03cb8c2",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/tools-08-retained-recovery.json": {
+      "sha256": "09d47c807651b1d2910fb488d583120d8bedad643aef50e6fcd181e7023c3ddd",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/tools-09-native-rename-and-archive-limits.json": {
+      "sha256": "a2705d7cf77700574e0c87f44e7f399a8ec17d0c1aa9398f0dac041e8c307bf0",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/tools-09-native-rename-limit.jpg": {
+      "sha256": "9d3c33b58c9abcf8018d1c7976330218a67c55f4e7f0171fc19df5c22db13210",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/tools-09-rename-boundary.xml": {
+      "sha256": "4687b5851a1355d220ba4f32b75970a4245da8cbeda5a27ae90b6d75a502f455",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/prop-01-02-03-windows-properties-matrix.json": {
+      "sha256": "cbea57a99b649b0ac988138e7e9a85d88fb2e3c306db6900a076b92a94ae21f5",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/prop-02-windows-cloud-provider-metadata-9bacd8a.json": {
+      "sha256": "8e47a72b779f121b9c8153c1ddc9154caac4cb94322b4a8760dbded012c3bcfe",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-ntfs-02-windows-properties-access-7ddfc34.json": {
+      "sha256": "b4d9a73aa22b6172982c8e4e2ae2530c20c6a2f9d5403e4740beb4a3c525a997",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-38-folder-size-3a1dcbf.json": {
+      "sha256": "144fb91fcccd38ecd6ed479bc8e07fee0c4ab739283d7d4567df1ab6e36f8617",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-028-google-drive-shortcuts-d400052.json": {
+      "sha256": "346689b8ba3605bba6db4af415c2831b71468f048734155fc7cff8bf064eb9d6",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-074-windows-drive-recalculation-c47cafd.json": {
+      "sha256": "c1b0dcc672d11ee898c8a6bb9bc97cb3a18af137acc86eb6f93fa4db851673a7",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-091-windows-onedrive-folder-size-f84ba17.json": {
+      "sha256": "4ae46eb643e1e04d0949b2b3c80a3ae5e3f84431ab86aee9ff2eaa0c375df5b3",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/prop-04-05-06-07-windows-keyboard-and-layout.json": {
+      "sha256": "63a0588259ebac5d30618d8b0481398878cd5fcd58341c1919e7f99c8562397e",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-xp-009-windows-v61-delete-keyboard-focus-f3ff167.json": {
+      "sha256": "b059fb9558dd294722f3bb93ed2eeadcc6ab5af2d501d74c9498248412475b8a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/prop-05-windows-v101-localized-help-ed05fefc.json": {
+      "sha256": "21eb9a52c7b82eb5e17eb8506c37e3ed81feea5e4635f93fdcc43a1c9930ad66",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v129-compact-keyboard-home-end-ed35b8f6.json": {
+      "sha256": "528000578e370208ef250e00534f4edd0545586ba061dee1550bf245ead35ef9",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v154-native-keyboard-context-menu-f56440c7.json": {
+      "sha256": "c982e828f483a05bcd70eccc8d4cf644ec8b179cd871ecc7ec7c119c89d5b0ac",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/prop-06-windows-compact-wrapped-text-1ed1b4a.json": {
+      "sha256": "42c7f0b6095fc7e2410193ad71cfc5e9c49463e606b64e566251d1ac4abb1504",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-compact-file-keyboard-f40fbf2.json": {
+      "sha256": "6fb8c005eed312905279cfa421ebe938bf96d3ccb0127c9ab06c2534ff84f3d3",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v65-dialog-scrollbars-9098c2f.json": {
+      "sha256": "f993baf88bc305b3248734c4dc108659d3db1398133fae5178e610234ed899d9",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v124-compact-transfer-details-0c4c1d79.json": {
+      "sha256": "72fa15aeec1b80bcd95f08b3c6ace028ac7018b0b152bfc3981c184a79ce1422",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/prop-08-windows-error-theme-matrix.json": {
+      "sha256": "29dfdd2a532564560e66d6e9ca17643e7d6bcb826fd671411570a2b2b1547026",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-01-package-acl-migration.json": {
+      "sha256": "dab5a9af2de3009f0f381f496684b1e78b71e51d0a38b4dd8fc2ab1f44237d9c",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-01-loopback-ftp-and-vault.json": {
+      "sha256": "040cc6aa5fc574ec6a3fc2541e810cb02bd584eef8fb33c5b1f1bb31a8e05252",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-01-windows-acl-regressions.xml": {
+      "sha256": "517a55dd87303e5361ad51476ba40ba6dfe1089bdab2c713af63d2eafc434af3",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-02-official-windows-runtime.json": {
+      "sha256": "1dcea45f174e4af9ac60b96c06c5bcd8989214d6c1b3d539fee7264a3fd7a457",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-03-native-windows-mount-metadata.xml": {
+      "sha256": "7368124bd1690318c775bbec1e1d9823a29425129607d4b6d4266377281308b1",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-04-four-final-native-d2-list-measurements-20261211.json": {
+      "sha256": "4dc9cee7a054feb54047718f03d84ac762d447e435062b823e8f31dbac0e8551",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-04-native-windows-directory-enumeration.json": {
+      "sha256": "383adac2d295896b3521a86da2175462781f68f1f899ae5ad206a597c6df5f99",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-04-d2-native-and-filter-fast-path.json": {
+      "sha256": "a2d3d0919a00c7af9210768d159747fc268817d35969d3b931f4e71ebe969fd3",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-04-filter-sort-tests.xml": {
+      "sha256": "68110071cfd09ec5589bcf6c934b7d9c2dc781c706ca10ccf9b457aa81378e6d",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-04-windows-regression.xml": {
+      "sha256": "2cd0883ec403c5fcc74e5f255c157b0f8c5da7a32b96bb81ef0dd6e1f9a27ab5",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-04-windows-accessibility-trace.json": {
+      "sha256": "a4e63b27702963b0f87532ad1c213df48127176f1d2ab87203715d360ebbb435",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-04-model-role-regression.xml": {
+      "sha256": "042d55684106058b5ea29aca4cb356d088cb21baadafe296a1d6bd14165b1c2c",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-04-current-package-repeat-measurement.json": {
+      "sha256": "c7ed06e5a48aaec08b0b51542010a07a7c944f03ef59098f2ef9db8d2adc7ab5",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-04-windows-current-d2-listing-measurement-20261211.json": {
+      "sha256": "f7cd801e21af5ab596027ad58703aaf9a79a26cce8e5abf0780423d5f7ac2b33",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-04-windows-v75-native-large-list-9e17acd.json": {
+      "sha256": "ca90b4c44b0af05dfdb1f3ef179b1de42045b1ba12fa89a2c0c84ee10635f1d7",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/safe-06-packaged-windows-four-transfers-45740f0.json": {
+      "sha256": "96d7827fd99cff1490511b3f278c44682f860ef5e9a10f38900b3e32901c5240",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-017-windows-d2-junction-0a56ef2.json": {
+      "sha256": "e4d7710352b8671e8a494230164f0153da509049506f7fa75f22b1b4bc3fedaa",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/safe-06-four-native-signed-smb-sessions-e5752d8.json": {
+      "sha256": "7d58bf197f84d255384646f30abd48ede5a7f48c33c7b395735c2ee38cbe61a9",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/safe-06-two-pending-smb-copies-completed-e5752d8.json": {
+      "sha256": "f2abee215faa693cea29ffaae091e259c26d71ec5d288df72e06c055ef1c29ad",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/safe-07-native-dialog-soak.json": {
+      "sha256": "c9199f84daf6803d3a9262b80c03962a560d2fc784cb7ab5ba8aa82733965571",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-07-windows-v75-native-dialog-soak-9e17acd.json": {
+      "sha256": "e515e72e92ef2c37497fd16f40c23925c76d4378b789e241e73c401664d513c6",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/safe-07-windows-v75-properties-menu-isolation-9e17acd.json": {
+      "sha256": "e37f98007f0ded74cc82691333ab3f18bbffca886ae70abc8fcc6296213c541d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/safe-07-windows-v76-persisted-copy-soak-2930c03.json": {
+      "sha256": "57c503a731f6a026e6ee8cd5a9e06a3de44119997a30e311f5e44c9a84b0d02d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/safe-07-windows-v77-background-task-lifetime-aef7b02.json": {
+      "sha256": "b6970614d3a5df3d9e0f52c26b55091da189eb327d73ce4bcf50167b27e84fc4",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-native-regression-final-20261211.xml": {
+      "sha256": "39cb3b2c06ece9dc86e8b18f16829c24fd3abbfb67e2f1eab220cfe1f4768668",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-vfs-previous-backend-final-20261211.xml": {
+      "sha256": "83e158605d73fe35d23e288296108a21f79b128b9aa82aa93df768069dd0c33d",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-acceptance-20261208/final-vfs-upgrade-real.xml": {
+      "sha256": "dcfac0d60432f23b79a2d061b1b493363cabe628b6aee9e571186dee6557f7a1",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-acceptance-20261208/final-ui-suite/progress.json": {
+      "sha256": "db22ae5a651128c6e817aa0f84e721c60896758ad2a40d27cb3bab6c211c26bd",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-09-package-handbook-c66626b.json": {
+      "sha256": "02521ce52ef329cf21341f87a38dcba03d5d216390e90793515b8bb3da10c91e",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/safe-09-windows-help-routing-c66626b.xml": {
+      "sha256": "fd82739d203f79ee4704a5230dd7ec72386bc54cc271c9865194c10f2ad616f6",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-arch-03-ftp-resume-and-grouped-undo-9ff52fd.json": {
+      "sha256": "9cb1896af56fb1ff45e1ed70903fce252ad33ab93c2694e8da8572d099272c87",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-arch-04-ftp-idle-native-23e3a7e.json": {
+      "sha256": "10ffcdf8eb8b56757252bd321a4ac29321cd02580f4785294d60af968c8d130e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-arch-05-f5-f6-and-native-ntfs-3d0e034.json": {
+      "sha256": "6a6cc9771654132f43b1477091a6189d5e6362ab27cc249fe1bcfb8d43b8f5f6",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-arch-06-zip-tar-target-and-cancel-3d0e034.json": {
+      "sha256": "1fdebaee518de748733099a04820eec0889d970720d611a92e54da76544a0280",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-arch-06-windows-v89-physical-elements-b3b4072.json": {
+      "sha256": "d07116011ed475b934c2846a2cc2abe0077e6a99a2f287dc8609ddb60ea77805",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-arch-07-cloud-archive-revision-22a55e1.json": {
+      "sha256": "e2d7886156120763a7a4b774978df899586c76e01d50dbe0f05e30a5878bff89",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-archive-refresh-history-d8c2062.json": {
+      "sha256": "936231e74f1d6168db9f957d884d065db1cbb4b9ce0326c0aef27398869cd928",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-auth-01-03-sftp-and-google-22a55e1.json": {
+      "sha256": "88fb50c351ed650f6f848310a9dba2db66f69f571d6d9563a36db2b41d05a4f5",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-138-windows-dropbox-signin-e8ed28d.json": {
+      "sha256": "22ac1c16aca1b802695ca95389bf3f00221a5a2ed17e03d6b50c23b00069bdc5",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-installed-acceptance-20261201/dropbox-live-auth-rejection.json": {
+      "sha256": "87a034dcd44c1da8755200be5aa98c76571ef32656469e359ed65df3b1193358",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-auth-04-windows-account-binding-after-51ce10e.json": {
+      "sha256": "f78a22a6d344242c5df605cf095d7c9ce4fd0888dc8fa47c4e3a5c49f1b7d324",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-auth-04-windows-binding-restart-f7a52ef.json": {
+      "sha256": "a8f0a73cf111df7e6bcb9d542ac19db90528ea3987df92325524f3543fd9f3a4",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-auth-04-windows-mount-switch-be72f5e.json": {
+      "sha256": "cfc402ef21ab1931750929d595f48ae90667c3a18fd7cfba2d84de3e1c4b08f5",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-01-onedrive-conflicts-91be0e3.json": {
+      "sha256": "f8208b347e15617f59c6d8ffc69e3681e7b8e78e5e1e6930c8f1e3eac705565c",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-02-onedrive-fresh-copy-and-version-91be0e3.json": {
+      "sha256": "b9617c56f52735cc1d8ab4a665ce7d491ce6f65b44806912f18c4345844c1cc5",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-02-blocked-resume-progress-0a25c2e.json": {
+      "sha256": "1efff96b9c9cfb8a92b7b7d3ef0ec648852381ba38af47a060887f2f58875add",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-126-dropbox-to-drive-selection-e7e94de.json": {
+      "sha256": "375cf53d3015aed325ad59eeab1eed260e17e1257d200527b2fcd7c99c7712be",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-28-live-single-file-recovery-d75b903.json": {
+      "sha256": "b87fab1ead545fbe8bb1bd73ec888f4505da3e0381d5aa9613d4dcb3c1b3e00a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-04-dropbox-drive-move-outage-e1d9951.json": {
+      "sha256": "ec09604a9292ed901f205baea7f2f7129367e3abf3e88ddb525b00bfcdf5a4c6",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-04-dropbox-drive-move-outage-a20accd.json": {
+      "sha256": "f19166e02a7225f0324a71d2e6d2004bf7b47a293c954ce55b8e4a4434f5c870",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-04-published-id-and-card-partial-a20accd.json": {
+      "sha256": "736b31b0fcbfe18e3b5bfa7ecd8e92b9efd8d8a780fce26a6550273be57bccc8",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-04-restored-drive-id-a20accd.json": {
+      "sha256": "8dd6ce2cb477d99e1f2cdda80932915a08df1261aa0442c9bb7563b421032fff",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-04-manual-pause-and-card-undo-a20accd.json": {
+      "sha256": "e2f47c60a1089a277cafccc05f3706d5b41ebefef89620976aae01ab18c8199b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-04-persistent-undo-history-195cf13.json": {
+      "sha256": "c15c25538f79d1721723eb6e7758c6f88dbfbadf4964d36647493e2acbc15c4e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-04-dropbox-source-receipt-ebcd4ae.json": {
+      "sha256": "2676c4aac0598faf3d760ca2f519b0507f5a78ea1b9cbb9c9cf205157e180dd6",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-queue-01-clear-active-8a2df5e.json": {
+      "sha256": "2660cc9f003fccacf67b7db315d3b89e709e356d3b32273a059a67072ce4804a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-06-windows-external-dropbox-stale-439574e.json": {
+      "sha256": "44bb3b2576f806fa8fa23db7813481b70afcc8780d6b84fceb7faacf6b5ebbc7",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-08-windows-dropbox-folder-c6804ec.json": {
+      "sha256": "85ff1d8baa0af69b4213f95637ce04b2de43d360aca2fee5bf7fa5a837230e10",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-15-windows-native-cloud-tree-6216468.json": {
+      "sha256": "bbe81ec3801d7d051c3a0d63e8a67cc7b476535126de8e11f238597b505cb766",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-15-windows-saved-onedrive-parent-e47ab85.json": {
+      "sha256": "f92f1947959e5a26eb9ea47b7965e066db2d188f97b455b811e4a02c02548752",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-18-onedrive-replaced-object-and-staging-d570d8f.json": {
+      "sha256": "a0c378912931d0ce6059a6ed4e30567896d02d7c8eb8a735744b19457111ab64",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-18-21-onedrive-transport-interruption-a9eaf8f.json": {
+      "sha256": "1dcd245be3e25ee158e0eeb81392162fb91b128e3e7e017dca40a0f9c3992532",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-19-onedrive-download-progress-8a5ded9.json": {
+      "sha256": "e90baa2352198cc8ec5a4e8451fe428336bb375bcd66e539bedd29facb9d7ae5",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-22-23-onedrive-two-file-ntfs-smb-0a25c2e.json": {
+      "sha256": "7a33d86dcb889cc42119bcc5f188ebaa371fa074bc8174b06c1d1a49bfa6e193",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-22-verified-onedrive-download-resume-d570d8f.json": {
+      "sha256": "06101c127afa8d2d2bab0c3199d129d80b3b018ab2ca0d708c8bcb7c2d690419",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-23-separate-copied-and-checked-d0b1c4f.json": {
+      "sha256": "8fe4e04f2203f89167bc53b4484839be9f04aed0cef016c254e00f870a0611e2",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-23-windows-write-sampling-a9bfa54.json": {
+      "sha256": "a0b607a9cd95251762ae0e845d635c24eabd8e49436e43d0e9b756fa1f4ec721",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-23-windows-offline-resume-8258e81.json": {
+      "sha256": "99626204c6ca1a155a3a6c08c9903b9cc5354dde52d760586de31b7698965364",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-23-windows-offline-read-guidance-2c50916.json": {
+      "sha256": "32cb136d9030cf205a840a322f9c919743d1c1b79a431096bd7a1ba76c2024e0",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-25-live-cancelled-folder-d9964ff.json": {
+      "sha256": "5a465510b94f6594dda03040c46d80dc770c718f7f32628d3830a983a59097f7",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-26-live-replaced-target-d9964ff.json": {
+      "sha256": "338c87d0950450cdd11fbf737d847888ed2f9bcfb0e26f4241153ee6256847be",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-27-interrupted-cloud-replace-f60c8cd.json": {
+      "sha256": "3115fc8a4e90e2bf08a309e72935afa446c1772d2222c1f16ac7cc7a0fcfbd9a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-29-live-onedrive-upload-1c0c0ed.json": {
+      "sha256": "27713cd200c2c604c0ce9377ee0283a8644177cccfe09eada90640f8d6ca7545",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v120-onedrive-sharing-loopback-cfc89262.json": {
+      "sha256": "260a4534dc6a77fc4883d21420c4455dfd20c38789d7636bc7151cffdd46a6ae",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-31-windows-f075b51.json": {
+      "sha256": "79c7e0db373ad7a2852d4ee2276f5878a527acf9112c574948a6fa2d1ac5402e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-31-windows-f075b51.xml": {
+      "sha256": "4d46bbcd3e7d17be2d9d203dda521559eba8620dc99e3427b95b0421a4883e6a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-32-oauth-2f07efd.xml": {
+      "sha256": "e25aac961ae1f3ce2e9143eed326bf1dd5b1626ccb2ea7bfc13cc6b8636d85bb",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-34-41-http503-retry-9ac7656.json": {
+      "sha256": "ca282e5b7f306d35d0b381d5aa2692914e84ccc122109af4a263a8ecbd64bf60",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-35-v113-dropbox-confirmed-provider-unconfirmed-client-c7683ec5.json": {
+      "sha256": "13b902e5fbfffdc17fe109386821ca50d0741e5ae271ba4e263c46ddb0f966ef",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-36-windows-tests-5f009db.xml": {
+      "sha256": "fb0c0ae33cf73581721ba739c756cf9ccb7e98c06c3be943f34ae9858867936e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-37-live-config-lock-eae31f1.json": {
+      "sha256": "2faeb59a3dc32b3594bfb0c908e2021c344c4f92dfc1ade26bd8ad6be675a98f",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-38-windows-tests-3a1dcbf.xml": {
+      "sha256": "5331bbca32a7bf1a974a9724e203cecdd3dcf58bd01faac749a8b59c81fc13a9",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-39-40-native-listing-deadlines-eae31f1.json": {
+      "sha256": "6ae20235cebd8aa69f2312c4146da2fd3f0b404aee1f246f49e99c12abccc096",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-41-expired-list-visible-7de68dc.json": {
+      "sha256": "28a9510cd498198ad7c223e37aebb7c75fd64755f607b96a804ff0fc7d7d3aac",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-34-41-expiry-retest-06df510.json": {
+      "sha256": "2d2d948c4e6df85dcdd7c2f0442751d48100fd2d7b89b0042e4cdb025fe7fe0b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-42-object-bound-share-c1f3d91.json": {
+      "sha256": "cc24d9ddb1c03a4d2d5cc8a1301cf12d82378b43c0028d3811a34d696598ee35",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-42-v113-dropbox-object-id-name-swap-c7683ec5.json": {
+      "sha256": "428c4d06c93c095f9fe061db884b5cc89311154cdcc799dd408731a351ca2dc8",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-44-config-switch-eae31f1.json": {
+      "sha256": "1d409a58b0fffc2ed9273240287a43a2e86cd21131b1771f92499e7e7e0a02ba",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-45-windows-tests-abfa2b8.xml": {
+      "sha256": "4197cea80a20e6205219c2b93d2eba6d594223e42966016e0c0f5a66c3e1ab8a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-46-original-refresh-abfa2b8.json": {
+      "sha256": "19ce9e7539b928a7cd5663df02ee495c41d03f612f87b0b6923054bdab42c0ca",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-01-02-archive-conflict-and-names-48b1a00.json": {
+      "sha256": "593eeac291f2befb4d037b3fd490f2594c10b60bc58ea889fed936e2bdc39a16",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-02-late-shell-archive-export-e8942f5.json": {
+      "sha256": "a34eed6d34b438433a3be72eb539e2b2684e4ed43c07885de189fc6d424d867e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-02-windows-shell-target-6952619.json": {
+      "sha256": "2ac310bb0b7c3a58955a03266f4f5005ba4c817fd4d90ad0b53a469388cb04b8",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-02-windows-explorer-archive-names-da7b6ae.json": {
+      "sha256": "d0a237b95a5248aa7e268be4844dff9447a2a82f59a83134be6caef83da9a3a8",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-explorer-existing-name-close-da7b6ae.json": {
+      "sha256": "fb0870b64eb1bdebbea76bb45e58aefb52fad4bd56f301fb0cc8d237a7208b40",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-02-explorer-name-warning-4f230a9.json": {
+      "sha256": "07d46e063e5ec550c636be4bab824e4295a440686caaffcd89e17db52d971145",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-02-v85-native-windows-shell-archive-7c3cf42.json": {
+      "sha256": "c13e8b6a2a2ed692c32aa3af202af46674651dc90d89d042751ecdff3920d3c9",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-02-v113-zip-gestures-and-windows-shell-c7683ec5.json": {
+      "sha256": "8d9c04636d14887322c6a6512c7577801adfa2caa73003cdb22416e2a4013756",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-02-v116-native-windows-explorer-first-zip-drop-d23e0ce8.json": {
+      "sha256": "7e5c580d77327226e02e3cd4532f96bc7e64595361b3f8d4480b37f4ead5fb1d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-02-v116-real-explorer-zip-file-folder-multiselect-d23e0ce8.json": {
+      "sha256": "b50290b6b06f01c15fd3e0a655c7c308ea90a828fe709775eace0ae128044c30",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-02-windows-v141-shell-name-map-f0fcca1c.json": {
+      "sha256": "1638adf68da08eed86a7e9f0518cf71b099a889a5ed5ac52cb2e4598600795fb",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-02-windows-v142-virtual-tree-2ee029ae.json": {
+      "sha256": "d0aaf7e733997b7e2aeb1a77fee6dc0e88794ae7365787ee57857adeb04bde22",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-03-visible-local-drag-and-explorer-clipboard-eae31f1.json": {
+      "sha256": "1469e5284f65475bfd9b2021f116127783a262e90ed6da732669aaa3c4cce9f8",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-03-native-shell-import-6952619.json": {
+      "sha256": "476949f96b86bb719f0062be3e84d150f4f3970bc71d0fb3c0f8ecc5c4800ea3",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-03-zip-to-explorer-native-79b5754.json": {
+      "sha256": "279be25c3e9be16b09dd423c9a7401f9530f2d8d04d0ce5d96ae668d92e37c8e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-03-dropbox-to-explorer-native-79b5754.json": {
+      "sha256": "4eed5eaf2bec9dcbfc2e5fdd427172593ebc2ad6d156557c55df4112647f7f18",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-03-double-commander-incoming-c07a5b7.json": {
+      "sha256": "84960915cd5c24e071e027ff2fa12c2f9f013d80c8f29551cabea44cc334b7f0",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-03-double-commander-outgoing-c07a5b7.json": {
+      "sha256": "5e46ad75c607cfb017c4e05d9bb7dcbb2167a426dfd0aba93bcb402f0e6d9c7f",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-03-dropbox-native-repeat-e1d9951.json": {
+      "sha256": "02e664ab69b4152dd923103a4ea50a7961ee2683a5a87182fcd10888923ff657",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-03-unsupported-native-ole-e1d9951.json": {
+      "sha256": "06ee35761aef0170a83f52ea9e619b9e7a30e3bb7e8098e87a2211867b957960",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-04-queued-ntfs-source-fc60bdc.json": {
+      "sha256": "2dc1cedeab7effdeadf31b4eff013abfb540337a32fd66fdce33f7f4a3f71d18",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-04-queue-04-volume-alias-fc60bdc.json": {
+      "sha256": "d7138f21df17f0cd82952ff868193d0e68f78a94e5736410ac126c5b7d78d554",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-drop-05-06-native-cloud-drop-e4491ac.json": {
+      "sha256": "16380eb924ba643fe626e5ec53e642e3b783b518a89e89cf9905a80452aace55",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-fs-05-windows-smb-move-undo-recovery-v40-a469bee.json": {
+      "sha256": "ac00fefa2d7b764b7dd1f54cfe803f6c61bd1ea402c20215b9196d1cb8d377f1",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-gdoc-01-native-drive-rename-and-restore-1f2ceec.json": {
+      "sha256": "f1e561d7acc6a4c918f984a6e3519c4e0d78f931b9122a04680de38767b79e10",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-gdoc-02-windows-queue-resume-b32a643.json": {
+      "sha256": "20bdb809da14a913e70ccdfbe7c1cb6c916bd9a51452c42c9c3fcd652fe61f36",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-gdoc-03-06-drive-dropbox-windows.json": {
+      "sha256": "998d3d80dad53041e55ea84882ae05d3306000e68f58d7cab9ff89926c69a645",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-gdoc-05-metadata-only-f35d7d6.json": {
+      "sha256": "6b967dc991bf6c2cdb4d432e5947744589a94b62439c7496bb0b6121559cfa85",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-gdoc-07-drive-binary-copy-3d303c6.json": {
+      "sha256": "fae8c0dcfa518d2e9fc535a62b553e23fe37210305929dc95d82bbeccb74851d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-gdoc-08-folder-rename-restart-bc58109.json": {
+      "sha256": "d3f7c12be57a95cd07e78db1cd72430340a2bf9bea2fa2fdd36576628b09c412",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-gdoc-09-mixed-native-drive-trash-43c3d79.json": {
+      "sha256": "b18c41ffbcc0dce6b56c72feafad18e34ddb4ffa359d0cd4abbbecc68ed92934",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-gdoc-09-drive-trash-process-restart-5b19b2e.json": {
+      "sha256": "06901cb137011876f21e1e907d9f267f0e5b42c20e762ca34e67aca0314f2a7c",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-undo-history-6361850.json": {
+      "sha256": "353bd7b86a239d1c42772c1ca6740d753f715a805395c68bd9090a93bcd19870",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-undo-verified-backup-d6a8b1f.json": {
+      "sha256": "a8c0102d0c131bbf7ed37966f2c732173156b0e64cc02374b6cf87cd4d58ba2e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-undo-restart-cb03019.json": {
+      "sha256": "70c6014ef6b1ee99e6c123edc271c97b68f61dbb12a5d693111bf6c35ef796c2",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-undo-tree-2b6b184.json": {
+      "sha256": "88930e9d2ceafa69d2157992c7b8967c7f37ee152713abf5fc928988b1c6364d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-undo-move-db2827a.json": {
+      "sha256": "dbed6a7072ddb68778d800dea98eed5bd93e8572529d0ce874bc426af62f7b90",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-help-keyboard-8205886.json": {
+      "sha256": "116b69759b5d3cc275b9cd90edcc2df0bb899401f688347a77936b60d13934be",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-key-01-native-help-db2827a.json": {
+      "sha256": "5f3db33d930b2a857cb8ad0e99eb0f09f5d57b213b17a2fc54fb6d493e8fbd99",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-properties-keyboard-d5dff54.json": {
+      "sha256": "806ec44117c4600e43bdf1030247b26c321d35bfe0f3b942068b5ccd5dc5b839",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-onedrive-properties-84afc4d.json": {
+      "sha256": "4514dee01cd13fd2828723ff823ddb535c262b350b90564de63d6fb0c1904718",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-onedrive-folder-c85f274.json": {
+      "sha256": "f44e3b94dd1cf2762c0fed70fe0504cb8a098a510db94f71e2427232260edbe9",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-key-02-windows-v54-winfsp-cancellation-5b339ab.json": {
+      "sha256": "ade72c1243e1844c21c2cdf58bd5fe8e44a04ccd9199d65752bff1882dc43d09",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-cloud-keyboard-refresh-d10ce9b.json": {
+      "sha256": "91ac8d4921705e1a15c5b8ab66b83a5e060d66c9a80aeb882e72b7a470b87d65",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-01-integrity-05fdf11.json": {
+      "sha256": "5a2eeac985e6e07cd321f6279cd041862b2d999820ef7666d111e6774fa4c0ae",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-01-retry-and-native-ui-20a2d3d.json": {
+      "sha256": "650013dbb2776f8457c2b69c36d267b2b50fc3f151da8a3aeed371c4d65d7ca6",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-01-03-windows-v50-smb-offline-replace-9afeca7.json": {
+      "sha256": "1c7f4492f2f2e67932f860e1075894e0b869a52225be047948d8394f8cfb3819",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-01-windows-v51-offline-smb-source-2227250.json": {
+      "sha256": "f759a32d9ba8a83b8673d013df39c511375365fd9fc78b918264efae9f7b129b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-03-smb-offline-cancel-d70b37e.json": {
+      "sha256": "893d48ee33b2d3aa207a810485a059cb7d43c0d28a854e91999463f823c9a10f",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-05-smb-ui-latency-35cd97f.json": {
+      "sha256": "5eeadc85dad9e7ff2d8b28871ee97f9efb518c60edc789125cdd9188e49c8ec3",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-06-smb-properties-e1b89ea.json": {
+      "sha256": "1336894be00d9b4a539c630e3ca345f745e3794ef30deb72c0883eb56396bb97",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-07-single-smb-readback-35cd97f.json": {
+      "sha256": "828a41f9ad176ee481bd4dcf18fac10f9231d4f64f288e1e0bb45631ff355b29",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-08-smb-flush-retry-ca5f69f.json": {
+      "sha256": "241d657c64435083ecd6cd92f9da9da22966a0c6b1c461470f16b121be400cea",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-10-atomic-smb-trash-undo-9f17584.json": {
+      "sha256": "f55f30563524aea92ffa293362f4b005c651eb204ac7236f44a0138ca38b5480",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-11-windows-v46-unc-folder-tree-23ffef1.json": {
+      "sha256": "71329c3ec451378b21c8e407f96ddc3f227c6d50ee27dde574745e7c6b180e3d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-11-windows-v47-mapped-smb-folder-tree-014f278.json": {
+      "sha256": "0488a0743425e35fc78431127f405f4c1a9035f240bdffa396436248e3c4b285",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-12-smb-resume-counters-a687509.json": {
+      "sha256": "a7effdbaf8278bef7e185e75736356fb616afbec578770fbedd3024bbd5c4352",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-13-smb-empty-allocation-120753d.json": {
+      "sha256": "e7da5c619755a460e104bd04f5659015ca65f039793f2df999bff65c1e726342",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-15-windows-v95-published-smb-name-miss-df5d954.json": {
+      "sha256": "58d27d2d352b8eeebf083d7dc67cf4e1a832b18a981a4b6099fae2a543d7fccc",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-16-readonly-smb-proof-98e5fa0.json": {
+      "sha256": "4696cb45f4745326ed3963dea5dac5c3d7d30f7cbb43ee9f4acee7022f56caa0",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-17-smb-shortened-prefix-5e7c0be.json": {
+      "sha256": "5a42583f6e04b8d45ec62e8bc97be8dee864b23bad598dc3211fe2efcb9f6d45",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-18-smb-file-ownership-f4afc88.json": {
+      "sha256": "ab4b8657cd734b56d8961e2a5293323b4488c321e8dd58cc5ae99a9ccf17eb75",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-19-smb-destination-preflight-eae31f1.json": {
+      "sha256": "70c5b6c37ca35f47a0caddc32eab8f3623db6b45f29af1f602db0d6444fd5411",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-20-smb-places-unc-alias-cd97cd8.json": {
+      "sha256": "e6650876f930981b916da2443c76c9b0970a79ac834352f1d0cb1d86f8a58037",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-21-fresh-read-48b1a00.json": {
+      "sha256": "cdbb64ca39409716ce3d43b25acf071563996cf8a47ef3441a715c59eb871829",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-22-27-directory-pause-dd45d21.json": {
+      "sha256": "e2164c3a8402f4e456bc6458dc79c582f7ce06c8ae3c85410d68841f532578a1",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-23-windows-named-stream-copy-359bc5c.json": {
+      "sha256": "08ed6d77db5c68dc4cafc0fedc6299a2dc92c18fb82df620b23fc8de3f2bee61",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-24-local-folder-size-296e5c4.json": {
+      "sha256": "1fa4c514d0a926fd190ce52a4d1d29892b2d5dc9bdb108f38a89a3b603d4ebb1",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-25-smb-share-identity-d7be5d8.json": {
+      "sha256": "acf7e8b7bde47864564da78e9f7ebe49567e2b7470026632ba9aaf15e101637b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nas-26-late-smb-membership-296e5c4.json": {
+      "sha256": "995b61dab02f605b378a12e99e9f644096cf9f3072b63c8ecdf8bcae33e52c35",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nav-01-junction-and-symlink-capability-05fdf11.json": {
+      "sha256": "26d15a9b8621e8ea00b2ff3c95f36528123bbac05dd90c056708a084ff9322ea",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-nav-02-03-network-path-f35d7d6-104f898.json": {
+      "sha256": "950fe916080751404ef2455b0edbb24ecaea35a97e72952b358a738d99f0b842",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-ntfs-03-04-windows-write-protection-fe97108.json": {
+      "sha256": "1bda683a2e02de3eb735eea66d25852d0a0f8de90fad1f1c362732d87cb51e21",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-ntfs-03-windows-v51-writable-ntfs-2227250.json": {
+      "sha256": "c262cfb44a0a22cfdb9539a9afcd7a0f5c9d67a48767223507bc4b31e5956a84",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-ntfs-03-windows-v51-private-trash-2227250.png": {
+      "sha256": "b9aee91d94b41ec4fc3454b1d49a7824bfba97f78cc5ebfd3d5142310a9b2483",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v55-winfsp-volume-properties-6a9e6e9.json": {
+      "sha256": "173cccae3dcb3ae28bbfeadfe0a64055981e3c39c14d9da8b2f1c3fa58cdb73d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-ntfs-04-persisted-private-trash-9620cd5.json": {
+      "sha256": "e41b1f77a5d502cb0112e40d442be0beeb1dacbf827773c6e892d98d4450ba46",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-open-01-native-dropbox-editor-paint-and-drive-docx-ed3c109.json": {
+      "sha256": "ca981c7d4e7a624a1e938f310c99c38a98ea32353e4a40305bcf6c09b0171fa4",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-open-02-windows-2gib-video-copy-3d303c6.json": {
+      "sha256": "f68af42b78ab113b5d3912c69e99a1c7676d7f5becdf4a2f69086a8fe32ecee1",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-preview-01-utf8-and-timeout-2937c86.json": {
+      "sha256": "4547c7e262fd13a04d81c1f8afad75be0dbd827c861462c5eeca194db8c37c0e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-preview-01-windows-smb-deadline-e5752d8.json": {
+      "sha256": "4bd2756983e04cb2d226af6d4c297e2fc3c49f26acf1c4fa0a7927be71f17965",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-preview-02-held-reads-and-size-68911a9.json": {
+      "sha256": "05318b759aa04e629f479901c3e396ada700947bc5959508bb1e02177921a7b3",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-preview-02-windows-limit-before-cleanup-9a4b1c6.json": {
+      "sha256": "9ea724dfba90c7448fc54a87f4c55180c512bbfee259082ec4bd3d2183640a47",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-preview-02-v113-live-pcloud-timeout-and-cancel-c7683ec5.json": {
+      "sha256": "6b59139123f40d081c1e6f869bd5b726a817317033ad01e6508779aa626196ad",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-folder-properties-0a56ef2.json": {
+      "sha256": "8947ad528d45269bda8587a3f64dba3b351cbbdc82b214b20ce8c8266ac4a11e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-prop-01-winfsp-folder-replacement-da42ddb.json": {
+      "sha256": "c59c10e302ea6c455f62fd66e12618a5a89cc8d36c70a4036788344bd07e7550",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-prop-01-windows-properties-language-b0c39f7.json": {
+      "sha256": "e931f661103eeb3fdeda5a40169381b9639b6f16c82aca00b91b8e56ab7154aa",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-prop-01-windows-v74-mounted-folder-id-1c12225.json": {
+      "sha256": "1029d73be69ee5977474a856309250ac86cefe1ea83265ffc8677c2d1703c258",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-prop-01-windows-v159-folder-size-identity-eec043fa.json": {
+      "sha256": "6857aa0cee71deb0582cb6e58ebf020e1e661b61dcd1774992bca0fc8f7051cf",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-queue-02-ntfs-destination-8a2df5e.json": {
+      "sha256": "50abf58b6682e60a286b740d10cb3a4eeff8ee887499c35e39ec86576cb82d3a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-queue-03-native-storage-retry-dd9c5b5.json": {
+      "sha256": "e671d5780ebbe0e79f5a4fa64c6de50d5166ee8ade895cd66e0185af620dec74",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v66-native-history-lock-resume-77f740d.json": {
+      "sha256": "e0a50a0180e5bb3d940fbf90860a8845b972facbcc28a204c0797c19f32d09bc",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v71-full-profile-startup-9371c68.json": {
+      "sha256": "37ce805d9a2290745461b2567f1e3315dd6236463d5342f6dedf3d57428ff048",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v73-native-full-profile-webdav-1c1298c.json": {
+      "sha256": "cb7ed4b4740a0e35b808d54096bcbdd2138bce5ceb2dfe43cf28ff7f9a38ba0f",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-queue-05-ntfs-shortcuts-8a2df5e.json": {
+      "sha256": "94775e7d9fbe6f964acd995f083fe738b5f41a7ba0ecd12afadd653de0a7ef93",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-queue-06-resume-errors-dd85c16.json": {
+      "sha256": "21fa9daec6566f2795c92427afc667a517b6459398ddc2d779523e6e686bcd00",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-queue-07-eta-baseline-8a2df5e.json": {
+      "sha256": "c75d0eae9aead71849288f0841f025f71d4e23a992db9a55576c1264f0a9fea9",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-queue-07-folder-eta-d93b326.json": {
+      "sha256": "02e3a6e4998b5d649c9af6cef6d47b6532ed9c20a73bbe2481ec99582214603f",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-queue-08-live-provider-receipt-d5f542d.json": {
+      "sha256": "054a4086592de7d2d4a9cf6537a03c012d2eed427472d7835117f57a442aee16",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-remote-01-rename-ack-win-0160a73.json": {
+      "sha256": "2997bcdca14af2dad2f3178d6153217a7fd0597416444d7db0f4407fc067656b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-thumb-01-native-ntfs-97c390d.json": {
+      "sha256": "4bcaf0b2f23d99792911f23e9e3c97d27e50b3b055b7212a7d7be3de527612f3",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-thumb-02-05-06-smb-94f7def.json": {
+      "sha256": "f839261ab3ab9f12c2d0af68241a68942fc39baca1b1ce4cf7b102aacfbaf987",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-thumb-02-local-video-c5c9a3e.json": {
+      "sha256": "44bc5a9e17ae19437d971ca17a4f24a9a96d94a08065aa897049e62a6d5912bf",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-thumb-02-local-video-c5c9a3e-file-table.png": {
+      "sha256": "63983fd4ee770cada337d798b0704fba3c0ff714f0f05cfb256ef5b76ea4c8ce",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-thumb-02-loopback-ftp-c5c9a3e.json": {
+      "sha256": "c23ced825b08f77ebc64048100eca3aeffa2976dcabdac4db31f6ec0e35da0c1",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-thumb-02-loopback-ftp-c5c9a3e-neighbour.png": {
+      "sha256": "d2e5f47ec65eaab4de92660cacd25f9b7c286d0af02746b22f597d1de2481631",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-thumb-02-windows-smb-scroll-v37-8c7596d.json": {
+      "sha256": "f6d4d6b026943252f4c3be83a475b88ab2a458225aa97be393a344915c01d50d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-thumb-02-windows-smb-scroll-cancel-v38-d4213be.json": {
+      "sha256": "4fdd1e41f65280031b84a08f085d39010d17afc566461dbacd13c7d65e2fa99f",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-thumb-02-windows-smb-name-filter-v39-7c4e28e.json": {
+      "sha256": "a9e0928829388ef7c077841f393c6f0f456773060c30ccf6402d31cfde15715b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-thumb-02-06-v112-live-signed-smb-and-pcloud-b3180637.json": {
+      "sha256": "5b062965aa829ec0aae8fb17fc00de1c8e3d4c93bd687a4cf620d8dd08115a26",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-thumb-03-05-verified-smb-05fdf11.json": {
+      "sha256": "4db14f8f614d0daa3c7da45c2104bbba6b9aaa05502e1d5a2cbb44f13a16fc12",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-thumb-03-native-ntfs-junction-thumbnail-e5752d8.json": {
+      "sha256": "bd13ff744298290b7b538d41e23f444ef285ca31ab535a3b893a34f946678ed0",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-thumb-03-smb-symlink-prerequisites-e5752d8.json": {
+      "sha256": "058126fe2ad06e8251993803363dac916a3e433d27e31ea96ab2e21aeaf6d298",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v77-historical-prerequisite-audit-aef7b02.json": {
+      "sha256": "9b9b81542d91aaebb0d5de04c6c48eba6f091903a947a6844b3947ee341fe248",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-004-windows-smb-source-occupied-91be0e3.json": {
+      "sha256": "c643045f0d4d81b00761a2c26d25d0d54fb40751cd2bd12a408769a61f950580",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-005-windows-shared-cloud-refresh-0a56ef2.json": {
+      "sha256": "dad4eeb7e29af3422fbfcc7d848f94c666eaeebabac4e28b1eb23d3293068470",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-icloud-shared-listing-4eee9ae.json": {
+      "sha256": "1b55bfb736238e9b4f7fd92cec0371572a255fe7e436791b60d2f94f1ae25220",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-shared-listing-fix-d52e9c4.json": {
+      "sha256": "f21a9269548f4a94653376034a0c8ba947e9c5b8b7e886b46bb0eded71e34b6e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v128-native-folder-association-1df82287.json": {
+      "sha256": "ff7e0937937b9108fe7b2730ba6dddd7740cf51be5d19591c0a8b41eb1d3e2a3",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-006-windows-v128-native-context-command-1df82287.json": {
+      "sha256": "66ee3aa8aa2ae9fae2b0906ed4290cb05e574d841bf1fefcd9610680fe3e371a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-006-windows-v128-visible-explorer-context-1df82287.json": {
+      "sha256": "aeba78c814b9ce060fca52ade955de8cd8afdb243e97be0b14bfa05f1902032f",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-008-windows-preview-keyboard-0a56ef2.json": {
+      "sha256": "2cb0711933938ff0d4ec89d0db6b408b627cb0d036b1ae124ec08cc3edf736e4",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-012-ui-test-selection-db2827a.json": {
+      "sha256": "d4976df8a732e8e6c4d727c07b574856c549461375570a8d78d02f404c9afcdd",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-acceptance-20261208/ntfs-014-022.json": {
+      "sha256": "a398b01ac571882e5d41e13bf9a0fa6a58c63cc335b8d8c2a5b3e243cca1ebd6",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-xp-014-frozen-windows-properties-pre1970-e5752d8.json": {
+      "sha256": "5d3a9e0d17d27f9e5620660d687d22495ffdbc5452f41fd0ff1ae4e57d57df41",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-014-windows-v81-ntfs-properties-9f44394.json": {
+      "sha256": "19b291c2b82ee9f65208ac48131e0a99916c5d927e45e231e4570e64bd86ef45",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-014-windows-v82-ntfs-properties-9b98f1b.json": {
+      "sha256": "4ff1d732394fe34b45b409ff6309a116809de589e4bd63887d214051223a02ad",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-014-windows-v82-ntfs-properties-de-dark-150-9b98f1b.json": {
+      "sha256": "b20b9357d14c283d4f70629dea52a45c1d3afe6597bc326c439fdeccc3a98eee",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-queue-pages-and-full-target-cd994f8.json": {
+      "sha256": "07cdd2e6bf41112669135d42816e653a4917ef9026902eddc5936dc17b27b54e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-018-windows-dropbox-hash-fields-dcadc1e.json": {
+      "sha256": "e872803f9a6c940089187aa812d9ad3cc2af3fa0efae06a7f64db01c10113f36",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-022-read-denial-and-resumption-c99c270.json": {
+      "sha256": "8e3fec471b178cf3063e9011c210c1fdd1a444dac6ceaa24b9d64bf0e402e102",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-023-118-windows-volume-diagnostics-dfcc248.json": {
+      "sha256": "fc1950265fccbb2d1b01e73e2edc3b02e1036907129afc2486de2f59186b3102",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-ntfs-platform-provenance-e3f930b.json": {
+      "sha256": "e27a1210d7ea6b8b2486c80278f07ce4a15c75f99016b4cfe912adf32936dd13",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-027-dropbox-properties-cd994f8.json": {
+      "sha256": "68fdf123572c6c675b9fc314b6104e498b8e8602af0c09067290972a3ca277b7",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-032-windows-delayed-image-preview-b4678f3.json": {
+      "sha256": "bbaddb9b5f71936c636aa8a5eba45bb646eeb2b3a0b59845cb102bb692d13fed",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-034-windows-dropbox-copy-restart-da7b6ae.json": {
+      "sha256": "62f3502fdc8cb3f686e1eecf717c36b163ce5c05d47d4852be5cfe31044d5a5f",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-035-windows-dropbox-gallery-hash-cache-91be0e3.json": {
+      "sha256": "b3cca3f042f4f655aebaac725dd7744d17bd0c61c998275d8d823fe655e592ce",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-036-packaged-smb-undo-after-restart-d0869f6.json": {
+      "sha256": "3eda3be35e3c25b8a089bb1ed67b67f06b1bdf5839b3c30ab475491ad6119da8",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-acceptance-20261208/executable-components.json": {
+      "sha256": "fd337ea376342720940e3fa0ede2ecc76282c6468e819a6017a69091bad577b8",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-acceptance-20261208/final-extracted-package-check.log": {
+      "sha256": "6fb974d7923ac1867ba04a00173d7b364caa9616b14556c90d1c7e436edb656d",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-xp-042-windows-v27-cold-launch-c5c9a3e.json": {
+      "sha256": "c9e4fc831f4f3b9a9117b7549725e0bf5b21ab6c38fb4cfc1c5ffc99b8b7dec9",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-042-windows-v27-cold-launch-c5c9a3e-help-de-150.png": {
+      "sha256": "88a15f98c680b7412beb22d0c4cb608e4e87c59c9d44a3f1384ce13cd73d8026",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v67-desktop-preflight-reg-xp-044.json": {
+      "sha256": "5c1a69bde64de948ee1a49924a036483e13f9eee823b2228375862b601e8b327",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-045-windows-exe-alias-d9d36bc.json": {
+      "sha256": "14286fd97702267e88350e23fea60b266962145a29c7faf0e91f1667969fd624",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-046-windows-google-drive-gallery-91be0e3.json": {
+      "sha256": "6e826667a4d629763a3df17bac4872f039d24b3ae08bccc59f837084b265256e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-051-windows-scoped-transfer-accessibility-b4678f3.json": {
+      "sha256": "d0f276a0668a7c0dbe8e27ffce2b67bf49cbcdd49856f2ff1cde908229d4610a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-052-053-windows-transfer-focus-6c0ddef.json": {
+      "sha256": "d76eca6c8eef5365eb1eb7d7c33e5f78eb92fecd84178c62edd41150df10b9c0",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-055-window-workarea-8a5ded9.json": {
+      "sha256": "7915a874ddfea40c880fc19305dd080df44a22f45a0b9f80a3b4f2ae53830d27",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-055-native-8a5ded9.xml": {
+      "sha256": "d7f30a74ea55c276928f742065f5407c348ec9f011b18d459b633c4054bed76f",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v48-detached-history-workarea-f989a7c.json": {
+      "sha256": "9d9f5f194eb2cfb6015ef0365fb8950a9ef013fe2b75c49a657b8155edc7afd3",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v49-compact-main-workarea-4e8cbf4.json": {
+      "sha256": "c197bed7fed43fc1dd7faa128fd6b8d3e203c1ecf09a658823fff438411f677a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v71-native-compact-200-9371c68.json": {
+      "sha256": "276e3d072cb65c36b3846a726ee53194155263d59e86a0a40f4cbafa643cae83",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v98-native-detached-history-c05f48fa.json": {
+      "sha256": "6250b12085296f69e9a4e33bb09ee5f04db7775eea07a63f7c08056bce8b20cf",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-056-057-062-properties-f209080.json": {
+      "sha256": "24318a35fb5b17812ea99e8ba4fc041cdff195f741f6bc24316663b24f00f6f4",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-059-windows-cloud-image-retry-dcadc1e.json": {
+      "sha256": "6306c13487edc1c8432f79ea6c0f6ec4987509a211254b6909b4ea710ffaf62d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-cloud-32-rclone-2f07efd.json": {
+      "sha256": "4546db2e7ded5e49911129b0501525cb2aac9ffa413701c4b686e65a23519a1c",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-062-cloud-properties-restart-6c0ddef.json": {
+      "sha256": "2eaebed9b5c9be2602716a0739008131bde94ca2c4738bc1ec96c1a18bf3d1a4",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-063-windows-2ee3560.json": {
+      "sha256": "9cea6fcb1532d7ff2609c0964c2b974b2dfbcd13870db53a73b1cb0b1288d4cf",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-oauth-transaction-8194b70.json": {
+      "sha256": "be81564a371d921d4f1ed7c1d04dd4e34947878843a17aa086bbaf0b7dbef80d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-064-windows-full-smoke-report-5123e71.json": {
+      "sha256": "6c76f3d6bb2e3b527c392f4b07b26a2947d2a5b5a8f2414a830512b8e8518164",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v103-host-and-reference-prerequisite-audit-8f5f9e4b.json": {
+      "sha256": "e16b82def63dd0c47d2dabc267a6121e5338b86809eacb52c1c7beea1cbf9c75",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-066-067-windows-history-paths-b4678f3.json": {
+      "sha256": "a3c9d95b2f44e1b4e86b2570b695c6be439debbd73e9cff6c6c0c1a867871e73",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-070-windows-dropbox-upload-errors-e6ad95b.json": {
+      "sha256": "c629007700632e3a17ec3867ab16d25c562064ad8b4cc0d07a1b8918ecb3ae7e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-071-windows-58f9957.json": {
+      "sha256": "f1b3e785da10b0fd13466d32497e9e7d8570adcc952a7b174658b7ba35cdb120",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-icloud-parity-2ee3560.json": {
+      "sha256": "60d3cdb4e261cc58cf85854ed6e372d014c566fc7f9314482b703993007da622",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-072-cloud-share-cancel-warning-fa1e718.json": {
+      "sha256": "44abff7a4b4d44ad23d9a90e9485d32a22c562a93182fc9fa5c48c6fad3b0233",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-cloud-menu-reg-xp-048-072-f5b10dd.json": {
+      "sha256": "f97a59b2d109a65e3e5557262a89bfc12bbd039e30246f5703de677220b3a82a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-073-windows-cancel-confirmed-share-fa3c6f8.json": {
+      "sha256": "327788afc8812202261fb79e3ce394a929e7e62399ecc28a47554b147bdc5d40",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-075-windows-effective-folder-association-59e35bc.json": {
+      "sha256": "8dfa52e4dad3cda906f6438455bfe8862ef36c426bad12ba5bcc790016d6ed24",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-076-077-windows-thumbnail-size-cb5539b.json": {
+      "sha256": "86f4d0ee5e51d40af5c96415927b7bce6b702a3721946aa712b6688f3c19843c",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-076-windows-google-drive-boundary-cb5539b.json": {
+      "sha256": "017fcefcd7f6140a28e06a02fd8f476271c905e32b2e104752b2e89cbfc72f09",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-saved-icloud-repair-4eee9ae.json": {
+      "sha256": "62e3c16d182f2445824dcfc4a6a50cbc761eb6508486d9100928b724e8480d07",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-082-windows-packaged-icloud-proof-5a175c1.json": {
+      "sha256": "47fdd3965c77f0fb8c5de151047c80da8b707bf2b2211839f5811a923e3cc604",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-082-windows-v127-icloud-path-checkpoint-148c76eb.json": {
+      "sha256": "dfa84ecc2f6efee87a81d5216188f11a35b69689609b5159ba9ab216cd7929a1",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-082-windows-v127-icloud-folder-resume-148c76eb.json": {
+      "sha256": "603aad9ee51b7dafb1dde8c90af3bf9c2db6c95029f54ecc2d77475e422c7868",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-082-windows-v128-native-folder-recovery-1df82287.json": {
+      "sha256": "d23a44483041f0738b6e5ea466dc5a6b4175059ee17ce3c0362b41fc12457ed8",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-083-windows-direct-icloud-service-419a01c.json": {
+      "sha256": "dfa3636610e6ea84dd6f47c879523e162e32fce2213a5609123bb95803d75871",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-084-windows-smb-search-compare-d9d36bc.json": {
+      "sha256": "41117f318bd95b3094168ae952e992019e114cae8c210c1243220dfa15687c54",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-smb-appledouble-folder-size-07926c1.json": {
+      "sha256": "698130e77e791d1de146e8d5fe75d96460ce7feb227bbc6954aa4d27f6a07bdf",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-084-windows-v71-local-ntfs-d1-9371c68.json": {
+      "sha256": "cf1e4f60ba3f94058b81040399a0ff0964af488b0bb36c0005b6a2574257e9a1",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-085-frozen-windows-ntfs-listing-e5752d8.json": {
+      "sha256": "40d31ee4aed2747375dbc74e3d36424eb7f6fc6cd0fa7578a9264729c01d7a08",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-085-windows-ntfs-visible-v44-93f6f61.json": {
+      "sha256": "ed6ab28d9519a3ab7576e74f56cc1177accb96da2de88dd0c41bf1a19e7a0e96",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-acceptance-20261208/reg-xp-086-state.xml": {
+      "sha256": "cfbabbd803491d28065bffe7675cad05f77d99afb312c93c8b52afb78c20beda",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/reg-xp-087-disconnected-undo-421571c.json": {
+      "sha256": "7df24b02edd24b8675d30d99e6605f93873f676a9c7910e5dd05980259c71fdf",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-088-writeback-detach-596ffd6.json": {
+      "sha256": "f1ba66e38bb757ebbe047e91d8cca3a03cb398b2f49e0aedfb7833b8a274073a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-113-092-windows-onedrive-parent-and-sharing-65937ba.json": {
+      "sha256": "a41d45279dbbed489961a2000209a907fccfafb8773cd61faa36c709766b3a85",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-089-windows-v52-onedrive-account-switch-3ea240c.json": {
+      "sha256": "12461689968b1513c62ee7c38faad37a4692f5a1bbb863a5b9746f8766f32666",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-091-v113-onedrive-size-graph-boundary-c7683ec5.json": {
+      "sha256": "1db4e174f1a2844bdfbfba558a540500f0aa9ef6f3c825bd2411e5966b0bb557",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-091-windows-v124-controlled-onedrive-size-0c4c1d79.json": {
+      "sha256": "1622ddcf97254332ee96e220d68b7256e7726c6e6cf552af67ccdfee0cc38a4f",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-094-windows-external-icloud-service-419a01c.json": {
+      "sha256": "c7c8fc7246c7af6a3d644f963bd77836cb4a58feeb51d1fa4da646111b15e315",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-095-windows-external-dvd-removal-440e16b-windows.xml": {
+      "sha256": "7e2df42d5fc3d562772df0e20b557710071ef8c7c95930cc380ac753338ab0da",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-095-windows-external-dvd-removal-440e16b-linux.xml": {
+      "sha256": "1ebbf64205fab4d3b03d54c041502851092f02d5a222b3b587466d6a1e06aad6",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-096-windows-dropbox-tls-eof-cd4b97f.json": {
+      "sha256": "79327121be8d92508a273128405a63205e8957d6ec7ee7c7f40e8a7603f98b0c",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-097-windows-dropbox-drive-undo-fa3c6f8.json": {
+      "sha256": "4c331590452e116eec6fecf579e5b15a2619443ecf9e5cdfe638f258a31deaa6",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-098-windows-properties-identity-806dc5d.json": {
+      "sha256": "286e47aafee560cd528afae5fc7241225571830336364f9572e4b39abc8b3acd",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-098-windows-smb-properties-identity-v37-8c7596d.json": {
+      "sha256": "eae8864c22a3cb4d1e30989a9ceec48133aee3fc84c89f3235513384790349c3",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-099-windows-packaged-keyboard-focus-cd4b97f.json": {
+      "sha256": "7a36069fb5c88df633ebaa337f6fec25ae4db8435dad04b5b9a2b7f485bcc0a8",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-108-windows-google-quota-retry-56a6a03.json": {
+      "sha256": "e4008f584d0a267db57f20214c39f1c454a5dbc609a8c22f689a1412462d304d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-109-smb-vs-cloud-writeback-audit.json": {
+      "sha256": "b76a49222580c17b963a6e3d95d9e02793a58c7897c10d6d64363ce8791f7ac0",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-110-windows-replace-spelling-76fb1d6.json": {
+      "sha256": "cf15c79f6f376a7a1602aac574c91d5b56b3a066e3139b8a73bd5e1478fddb7c",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-110-packaged-smb-unicode-d0869f6.json": {
+      "sha256": "56feabb2da2cdd86faf39258037bfb7e6b30b91488a50a8223189336344fd7b9",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-111-share-folder-language-e9390f5.json": {
+      "sha256": "359e4c223d5bf0afed64faa313de7b2cfd05a5e73e4b79f859c4ca6714cc716d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-114-cloud-draft-42e5512.json": {
+      "sha256": "84ed35862f50e2b343b73bfd9309bf8053ed6be96bc8da032d276c2e3beb1b2c",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-114-rclone-auth-status-08a6864.json": {
+      "sha256": "dd0394645df948364de58ecf83e50e6214ac8bc5c8d9b1d3ddcac84166915c88",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-115-windows-device-code-retry-47e1ffa.json": {
+      "sha256": "379a256d21cf0d63af1229af98368d5a99273199bc9dcd071276030a81857250",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-115-windows-device-code-retry-47e1ffa-de.png": {
+      "sha256": "fc394173b48b3fb037a2d852d5efe04a09955cf7fa0623cc1470d2f3b303ecd7",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-115-windows-device-code-retry-47e1ffa-en.png": {
+      "sha256": "2fc5e149edab1878eb141b1656b98fab1382acc1b478ed0de52aa9c665beb0c3",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-116-cloud-registry-67077a4.json": {
+      "sha256": "37122fdf52decdc8eaa9f382ca0b33e26061055268620ca3b9babd67be221294",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-117-windows-58f9957.json": {
+      "sha256": "01e87a1dcfa14586487ae9bd6c4a9a8f2ac6bc878452dfde87c4cef11c8384e5",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-119-cloud-menu-46c72da.json": {
+      "sha256": "39640814f196afd4dcb75205f66cbe7079723753bc1ddc3ab37637399ec806a8",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-120-windows-onedrive-folder-confirmation-cd4b97f.json": {
+      "sha256": "9eebf3f6475a77327d9040d46c869fb113caa61e63845d214e6b2ad14976b32e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-121-windows-original-cloud-binding-ce09115.json": {
+      "sha256": "cf8868480d1df821e87366be5bc1d7c8dbae55defaeecddac57972802eadbd4b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-122-onedrive-redirect-46c72da.json": {
+      "sha256": "4721960adf8f54b59721882f7d30c8f5dda6bcb4543cafac1c17f51cb099b027",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-123-windows-onedrive-gallery-ceedf2e.json": {
+      "sha256": "043799a3fc171b2962b66593859f6c696c4f376ecce727b5b30e5779fcdafae1",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-123-windows-onedrive-gallery-ceedf2e-viewport-bottom.png": {
+      "sha256": "b08ae96b849ca28c8cec25d2360649dc59a67c835048d2674a24727e0f021b4b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-123-windows-onedrive-gallery-546339d.json": {
+      "sha256": "62b8be842315956dc2b7cfda2a8cf98a84913efa31e276c8985011c2102c266b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-124-packaged-smb-folder-to-ntfs-d0869f6.json": {
+      "sha256": "028f85c35328c50b9c7aac82bc7b6899232b2144f5f58648a79f232460de227f",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-125-windows-drive-single-publication-read-9fd5283.json": {
+      "sha256": "209ceef29657f7db9d6fffa6b00f8a2d0fa345b313577ad8614fcaf93f8c6833",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-126-dropbox-resume-selection-806dc5d.json": {
+      "sha256": "aaf2391ff321eb28c176d04b559f781e2a2ee8578295bf4dbfdf886cd0f4aabf",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-126-dropbox-replaced-object-6bf59e2.json": {
+      "sha256": "3fe2fd92ef34b206aecdbcf4f16b1ca045d2a5a70ac40748c1f0b4a6cb0b083e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-126-dropbox-f6-replace-e7e94de.json": {
+      "sha256": "185edec989698c1b0e93107e71a8d400e68d9fb4214975c4e587d1102c3fd93a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-126-dropbox-target-folder-57b91a2.json": {
+      "sha256": "bd55d39abf470775a0a445e388587e80ea8f550d248e97cc3888d181d7bae3fd",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-126-dropbox-to-ntfs-f5-57b91a2.json": {
+      "sha256": "1037bc73b73d18d74a143c01be89a9ea122d611896e6d2e2f7a5a090147e579e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-127-windows-cloud-probe-401-6052d3f.json": {
+      "sha256": "e951f6b1a5977cb76266afeba40a3633098d90680a8475de99795502c01ff538",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-128-windows-smb-safe-disconnect-512cb38.json": {
+      "sha256": "b9a462b3d997a5ce60a4aa17a9cce673c6fa37ad6b3bf2724398b5a53e02e8b8",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-129-onedrive-root-retry-deadline-27adaec.json": {
+      "sha256": "b780c28243c633d91fd94bbc868ea0f552f9fd59dd0791d8b837476753ab46df",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-131-windows-ntfs-smb-chained-undo-d05a59e-windows.xml": {
+      "sha256": "be932ce4b6fdca12f6f0dd283e56e046d297995d42d08b6e2ec81cd442a62d4c",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-131-windows-ntfs-smb-chained-undo-d05a59e-linux.xml": {
+      "sha256": "824706ed1f1ee82799fe3111f714a2c452b58255d1fccbc21553bcb42296dde1",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-131-windows-v85-physical-elements-7c3cf42.json": {
+      "sha256": "9d6fbdfc4ab7feee7e895059cd544ac6d7f3f20905d505bf625fcf5b2df5174a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-132-windows-paused-eject-fdcc055.json": {
+      "sha256": "1551effc646adea1756710992641aa2f8e88dca2974693e274d9338bd2060fc9",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-133-windows-onedrive-fragment-and-preview-1608be1.json": {
+      "sha256": "af25b9bf0aabf34ff2e80fbeca0c2d75865c34b2748c974958373c178db8e44f",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-134-windows-onedrive-fault-and-progress-41dbf7d.json": {
+      "sha256": "abad892487c896381fd7c851dab6af7050c4ef008473066758e77661dabc4ba7",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-134-windows-onedrive-upload-resume-d87ce49.json": {
+      "sha256": "fad5cf0289d108cb7cb4cee73120ceb2691485b9a47232b8ff290dd8a882e354",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-135-windows-dropbox-full-profile-retry-d4cdf7a.json": {
+      "sha256": "117307a39930d243a585368a99276a116877b764932d3493dcff7b78fe16d8c7",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-136-windows-durable-cloud-receipt-546339d.json": {
+      "sha256": "092ef96039a8aa7cb4a4f5cdd352e175b3c35ca83c74a1725adc2786f38701bd",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-136-windows-history-lock-011efcf.json": {
+      "sha256": "3b83292ec185d05146fafca524aeefe3716d75376bb9989f329764a360ef2d95",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-138-windows-dropbox-footer-09a2173.json": {
+      "sha256": "17f6319746eb2c13983d36e32b43a6b060573c323f28bcc134c680e5699fb3e6",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-141-smb-appledouble-resume-e3f930b.json": {
+      "sha256": "b4dac93e071af47915176d732613de2971200a343ba78c22aadc884692f26a07",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-external-bandwidth-d52e9c4.json": {
+      "sha256": "4b8dbe747f1311c72a2f06149509e1ee236fbeb154fcaa5f90cca3e6822e1560",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-external-bandwidth-0cf2405.json": {
+      "sha256": "2552d7c906c842cfc3f6aaeb854e119c6bc934d028ffd35acdfb95c23c48bf85",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-144-recovery-storage-message-dd24190.json": {
+      "sha256": "172b75357cea2dfac960bf89434fbd0269ae7f328389bfe4b7d3803761e9f1b9",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-144-readonly-checkpoint-during-transfer-e5752d8.json": {
+      "sha256": "b8e72940fbcec7775dbf526073c8e2a79319ef728312961c9c2dd66eedaddc6b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-144-windows-readonly-journal-guidance-v27-c5c9a3e.json": {
+      "sha256": "a76c607ff964430e04c77fa2ab3e6f3b4873b3a31c2275160b32dc998f2647f5",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-144-real-webdav-checkpoint-resume-c5c9a3e.json": {
+      "sha256": "6962b3e374ca784db3b9d3a647321df86d83bdea341f604d4ac65bd388840a11",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-145-windows-icloud-external-writeback-ca27e95-pending.png": {
+      "sha256": "346c47db83a8a09fbdc15eee9eecc0d49a723bca849b01ef119d9c88f5177406",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-145-windows-icloud-external-writeback-ca27e95-sync-unverified.png": {
+      "sha256": "686bcc2bd5a1cfc0c88154887dc2fac4f66d5d239ca5e5fcca9fed677d8a9269",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-146-windows-icloud-thumbnail-b69bd19.json": {
+      "sha256": "9ad6a5461f1f2078252e4288c8af87566f7b018c0a1b7769b63fc376e171f64b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-147-live-icloud-empty-undo-ddcd924.json": {
+      "sha256": "4394e8fd83152ba194aae21db6b916a37113df93459321ec84cb5ca3a14e1001",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-148-provider-folder-progress-8e4e3bf.json": {
+      "sha256": "41a1cb371bc34c04879cd0a2bff1952dc1fdf601e23a8a16dc461fd11aec4719",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-148-149-live-onedrive-8e4e3bf.json": {
+      "sha256": "d7e85448d57996d4d54928f44f0fd42ddbfd5d3823f82b6208997b798433fde7",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-148-149-frozen-onedrive-ddcd924.json": {
+      "sha256": "aec5867324a0607264b956ab296009cde81d80e878dd5dac4371d6007b69cd47",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-150-windows-external-winfsp-cloud-1608be1.json": {
+      "sha256": "0468cca2e67305496de242bbc7d6d018b417bea7318600376cb6cf6474949389",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-151-onedrive-proxy-cache-277ac41.json": {
+      "sha256": "2c4c80fe170412ff5b027643a01c9320fb6c84f2dcf44e5a97c5d72458efba20",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-152-onedrive-video-preview-277ac41.json": {
+      "sha256": "0165cf41f5fc155292ff70c4e621b79493d037f793e3b88369c16dbc445501bd",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-153-windows-v52-onedrive-entry-3ea240c.json": {
+      "sha256": "ad1df88f9ed847533799888fd590a4c9e0343072689727c94b04489b034cf932",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-153-windows-v53-compact-device-code-71f6e33.json": {
+      "sha256": "21ddaaba53f26d36dc97e50f02d0f0c5a677fce1b5c621f9ad5b2f260aff7077",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/reg-xp-155-windows-icloud-upload-quota-ca27e95.json": {
+      "sha256": "713829bedc3396574890a990c67f32894a53c8f4a7e580a287d6ddd11fd3439b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-macos-708-release-candidate-20261211.json": {
+      "sha256": "01c88713e56510a73175ea6b34d6a4537da09bd0afadbcb0f1531e47a6dce22f",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-drive-provider-trash-8a5ded9.json": {
+      "sha256": "f53edfbd04b2b0943f25760656829405e0dcf91a6fdacd9ab231735fc1e404bc",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v103-onedrive-provider-trash-8f5f9e4b.json": {
+      "sha256": "16cdab4b33be0432c2aebb57e2fa2df8a97decab8ef1f90e37dc9bde31430d1d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-onedrive-provider-trash-8a5ded9.json": {
+      "sha256": "4c0f00fde9e1a68877e588db409fcb2a31dd1b4adce2575a0d3faa68aceb94a3",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-onedrive-trash-conditional-2e68511.json": {
+      "sha256": "3f1933795235f01e6f8b8156e9ff28ee71dd16936c125e32346c074d6274bebc",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v101-onedrive-provider-trash-ed05fefc.json": {
+      "sha256": "793cc990e406b12f35a88bb4cde00e8dbb977b664d50422d9abb2a9b3a1d34e9",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-dropbox-folder-restore-b7be091.json": {
+      "sha256": "9c7e6cfab463749ef64bcef1416f086daa980216e76394990e840a89c2941734",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-icloud-trash-dialog-949c0f2.json": {
+      "sha256": "7f850c313d54f24c1bee58517a9e43b5ec748f8b10e0d7c714866d4ace097c76",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-icloud-trash-multiple-b7be091.json": {
+      "sha256": "27deb474d1daddce5d6a039f5b968c9f69d77987069c7ba56f37d3a5cf8f77d3",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-recovery-access-pcloud-icloud.json": {
+      "sha256": "3d5880132b71f305df3fdb7241a62e6d74614df5c57ab3c1776173d11c3b5d9b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/macos-709-pcloud-eu-live-3d303c6.json": {
+      "sha256": "87f4a4abf1c547231741ef13399bc0cfeab478212743505127a92d3c0810f5dd",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-pcloud-eu-access-8a5ded9.json": {
+      "sha256": "f9cd94411240042e55e73946f9e49bcc0606eba2bba3d74fbd4823eec8ea1b5d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-pcloud-provider-trash-b7be091.json": {
+      "sha256": "19fbf38f1779e83add072a091e2bab53263fa839f35e3e0fb2e2504a427ece84",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-pcloud-recovery-history-c07a5b7.json": {
+      "sha256": "206d1980bf91dc4601307dd1ec5bf404d4937199132bea6eb8f4a1d582d34cdc",
+      "tracked_at_audited_commit": true
+    },
+    "build/windows-708-provider-server.xml": {
+      "sha256": "843575cca9645872c702f33464f607085b58169c1259c84ccbe927cb4bf5f8c6",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-708-drive-trash-stale-selection-45740f0.json": {
+      "sha256": "54e9c11c0425f20a6fd275f92529557588aafa7e9b09635e890ab10c07ceb1fe",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-drive-trash-same-id-updated-45740f0.json": {
+      "sha256": "8476527b4476c16b938f6439e0c04bfc6a9e7d83c6808c6066d46f93cc526c0f",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-drive-trash-partial-confirmation-6117f01.json": {
+      "sha256": "f4f378187f6b7a2cf062c323e7bcaed37ca25981b0b72a1029a9356e7d7dadf9",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-drive-trash-denial-history-6717cf7.json": {
+      "sha256": "61881476a6887199f27185ddc54a1b6ed40297d0c6fb6a4f28dc9efb49cb2b41",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v84-onedrive-trash-permission-efc0777.json": {
+      "sha256": "51a25a346549124d43925bcdc6a06737b88ffafac594caf7ff50ffbe81112b2b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v109-icloud-trash-stale-selection-74597d77.json": {
+      "sha256": "c809e2fc6111fcf94bfc7450c575397c4d0de94742c39eba84ec46ad87219d62",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v124-onedrive-trash-uncertain-0c4c1d79.json": {
+      "sha256": "fb0da46f242c7ebd843a3375dbfad368ad5fe9220055c3df7a41722d86977cc0",
+      "tracked_at_audited_commit": true
+    },
+    "build/windows-708-targeted.xml": {
+      "sha256": "c532d8866a8aa8b8e65e28cb2f87b350d2edfb2d4e476dd12856e73811890c46",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-708-onedrive-session-2e68511.json": {
+      "sha256": "4952a7343bcd150ddf28dd697b784b44c3c3c9703bcc9a1e5f0fa77d0498f3aa",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v85-onedrive-session-7c3cf42.json": {
+      "sha256": "36ce4280b6f85bd95cd96a0a19983b228daa44feabe52aaacd5752eb52ba281a",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-transfer-controls-d8c2062.json": {
+      "sha256": "055b10390d2290c86cafabad9abf06d28f5979531c367865cd372dd614dd559c",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v55-native-queue-6a9e6e9.json": {
+      "sha256": "0635dac7124f960d14a4cfcd751f1405a0f8847fcd90cdb412eed71ca9dd9b3b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v85-mixed-parallelism-and-queue-cleanup-7c3cf42.json": {
+      "sha256": "550437f1a7e6bd01bd663c2f5a7a66b064633b408c98c6dfdd2b5ed15a29a739",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-queue-pages-c2c5740.json": {
+      "sha256": "21084702fe2dad5f947de32c7a0989d3793db0bdbffa9df4aded94fd285baf95",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-queue-pages-db2827a.json": {
+      "sha256": "78802831acd722bb592f8ffe6a1ae6ee69f9df1f8630f875601da5c3c560431d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-queue-cleanup-resume-1a10dd2.json": {
+      "sha256": "c34ab1bc1884096a40b3371f99a0adb8cc3812df5c4c228e3ed37651e57e248b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v66-native-queue-pages-77f740d.json": {
+      "sha256": "817531bb3027b73e0c6cd25879b94fbafdc290562fe858e6fda92c5d585377c6",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-https-webdav-roundtrip-8a5ded9.json": {
+      "sha256": "4131c09959bad0485cdca6cbf4594c8b5541d6ee671ed8de82e5a88f12f9ea0e",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-708-https-webdav-native-dialog-b7be091.json": {
+      "sha256": "77082737a102eb48877be6b97453c764bf02b1df81b9f760db49f419dafd65ad",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v45-webdav-folder-tree-24c7893.json": {
+      "sha256": "35faecd8acd0ac69d7bc0c87493bc77c2d4699609cd5a791cfb43407e6d4aa5c",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v85-https-webdav-tls-and-signin-7c3cf42.json": {
+      "sha256": "ed2ed457eddbd26f479eee66c5cea9ae8899563ff3394418de40d8aefc02da1c",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v85-https-webdav-queued-roundtrip-and-disconnect-7c3cf42.json": {
+      "sha256": "a79ed2caf1388b782eb013f6aeb28a78a6005357429a4379d4edaa9639d38d2b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v104-webdav-ipv6-native-cda5ee4c.json": {
+      "sha256": "32effa896a731e00813a2fee607b98d8de76a2c805638793235a7d0316d9e233",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v109-pcloud-eu-webdav-live-74597d77.json": {
+      "sha256": "adb8c3ad3995568426f5c74bfc6f85d4435a12b51bf717b1fc4006de1cab3e2d",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v36-native-view-captures-6b61c68.json": {
+      "sha256": "b6ed7b7edb37b5cc74c40aad619d0edc360177508903511b084de3a5343a3cf7",
+      "tracked_at_audited_commit": true
+    },
+    "build/qa-folder-final-0a56ef2/windows-screenshots/captures.json": {
+      "sha256": "fa8f5ab08bed2420f8477b9945d0131eaf274942fc7ed539f22577c1effee719",
+      "tracked_at_audited_commit": false
+    },
+    "docs/evidence/windows-goal-local/windows-pane-focus-event-filter-ed3c109.json": {
+      "sha256": "581987cf0537d40e0f9d769c789716b1cb5ba7f76b8995536a7e0b1a65f33c72",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-layout-96bacd4-render-and-extraction.json": {
+      "sha256": "98da3c756774f3fde528b0e645b84614fd5f989ead431bb9f3698147a8e0aae2",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/build-708-native-windows-display-scaling-e5752d8.json": {
+      "sha256": "054f5c72e10194b190faca44a0ddf02fa22170af9ee6778aaa254e4b52fbb61b",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v35-macos-708-view-comparison-b7fbeee.json": {
+      "sha256": "a7eaaea8896ab5cf7516d5e0ad6590810244c647e63e6718c7832f9d2ba943e0",
+      "tracked_at_audited_commit": true
+    },
+    "docs/evidence/windows-goal-local/windows-v65-native-history-transfers-9098c2f.json": {
+      "sha256": "8369c9eef75406c3b6b05943f61693d6fb6fe2bb22dc2412228c5f264e23fa27",
+      "tracked_at_audited_commit": true
+    }
+  }
+}
