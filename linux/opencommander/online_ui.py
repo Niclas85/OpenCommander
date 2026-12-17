@@ -183,13 +183,23 @@ def native_login(config, identifier, kind, client, cancel, browser_callback, *, 
     device_code = kind == 'onedrive' and device_callback is not None
     token = (authorize_device(client, cancel, device_callback, german=german) if device_code
              else authorize(kind, client, cancel, browser_callback))
-    if cancel.is_set():
-        raise RuntimeError('Abgebrochen / Cancelled')
     section.update(client_id=client['client_id'], client_secret='',
                    oc_oauth_flow='device_code' if device_code else 'pkce', token=json.dumps(token))
     if kind == 'onedrive':
         section.update(access_scopes=PROVIDERS[kind][2], disable_site_permission='true')
-    server.write_config(config, identifier, section)
+    # A short Windows file lock must not discard an already granted OneDrive session.
+    delays = (0.2, 0.4, 0.8, 1.6, None) if os.name == 'nt' and kind == 'onedrive' else (None,)
+    for delay in delays:
+        if cancel.is_set():
+            raise RuntimeError('Abgebrochen / Cancelled')
+        try:
+            server.write_config(config, identifier, section)
+        except OSError as error:
+            if delay is None or getattr(error, 'winerror', None) not in (5, 32, 33):
+                raise
+            cancel.wait(delay)
+        else:
+            return
 
 
 def oauth_browser_url(stderr):
