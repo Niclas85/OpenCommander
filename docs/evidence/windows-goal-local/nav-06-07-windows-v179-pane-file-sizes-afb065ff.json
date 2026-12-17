@@ -1,0 +1,169 @@
+{
+  "package": {
+    "product_commit": "afb065ff7112316b37ed41daa67403565059e8f4",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "46722f0598f3173cdf18710ff9329411a2f77599540fb9608f8798d91bd2fda1",
+    "zip_bytes": 127203353,
+    "bundle_exe_sha256": "de7aafb873a5549d202ea930b21ef0412d0a6f0d9dbc22035e4e0c7fff0457c3",
+    "manifest_sha256": "494d51ef7df0e0361046e9b1343806805ed2e064318c5f547ff2bc9885c0c5e3",
+    "checked_publisher_google": true
+  },
+  "baseline": {
+    "package": {
+      "product_commit": "ed42da5c430a4adebb55c29a6d71e6e717d5d7ac",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "2599ef8c68ce2e224b820668b85f9f4132e579367560d3d82b457d5b0c862711",
+      "zip_bytes": 127200575,
+      "bundle_exe_sha256": "fb96d7a12f6f9ade9d9a9110d9c55d943b1b18e6beaa02759c517a83b4a92635",
+      "manifest_sha256": "f57877de6e2c23fead47c4b66403f02cab9c2c8b62d12e4dd657b0004e49e21c",
+      "checked_publisher_google": true
+    },
+    "baseline": true,
+    "cases": [
+      {
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1",
+        "left_unselected": "0 selected  ·  4 items",
+        "left_selected": "1 selected  ·  4 items",
+        "right_unselected": "0 selected  ·  1 item",
+        "right_selected": null,
+        "screenshots": [
+          {
+            "name": "summary-en-1-unselected.png",
+            "sha256": "933bdb025e7803c38a76ece26b3d4dce0a8625108cef068443d19bcbe95e416f",
+            "width": 1440,
+            "height": 900,
+            "repository_local_path": "build/qa-v179-pane-file-size/b571d18388/summary-en-1-unselected.png"
+          },
+          {
+            "name": "summary-en-1-selected.png",
+            "sha256": "c7a6835a6f4a1a88f263ca3d664de4aa4fb572f9f68384dbb07e90008e4ea220",
+            "width": 1440,
+            "height": 900,
+            "repository_local_path": "build/qa-v179-pane-file-size/b571d18388/summary-en-1-selected.png"
+          }
+        ],
+        "closed": true
+      },
+      {
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1.5",
+        "left_unselected": "0 ausgewählt  ·  4 Elemente",
+        "left_selected": null,
+        "right_unselected": "0 ausgewählt  ·  1 Element",
+        "right_selected": "1 ausgewählt  ·  1 Element",
+        "screenshots": [
+          {
+            "name": "summary-de-1.5-unselected.png",
+            "sha256": "540f91f8b2c4b14bf09adcabee9e911cea6e3765d0bd261e8eac803ac4efd36e",
+            "width": 1200,
+            "height": 840,
+            "repository_local_path": "build/qa-v179-pane-file-size/b571d18388/summary-de-1.5-unselected.png"
+          },
+          {
+            "name": "summary-de-1.5-selected.png",
+            "sha256": "7d1206aeb5e9a35340b824a254bea713183e100b87084422c3feeb7e2478db78",
+            "width": 1200,
+            "height": 840,
+            "repository_local_path": "build/qa-v179-pane-file-size/b571d18388/summary-de-1.5-selected.png"
+          }
+        ],
+        "closed": true
+      }
+    ],
+    "fixture_sha256": {
+      "Left/Alpha.txt": "55ee740f58335c97d42c32125218eb7c325fbe34206912f1aa7af7fd6580c9a1",
+      "Left/Second.txt": "e88d945bb3c8d65fe8a823d772e4e9704b69affe5b3ccd9de9f72c1f79ebfcbf",
+      "Right/Reference.txt": "86045f439179f3026e2e7cfae75d98800dc1fb3a0704b5ec659ace1914e71196",
+      "Left/Favorite A/Nested.txt": "ca7abf699d5d3f4c97e41b342ed10153927faf511eb9a5807cadaf6504fb2fb1"
+    },
+    "scope": "Unmodified unpacked Windows EXE on an unswitched private desktop with synthetic NTFS files."
+  },
+  "verified": {
+    "package": {
+      "product_commit": "afb065ff7112316b37ed41daa67403565059e8f4",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "46722f0598f3173cdf18710ff9329411a2f77599540fb9608f8798d91bd2fda1",
+      "zip_bytes": 127203353,
+      "bundle_exe_sha256": "de7aafb873a5549d202ea930b21ef0412d0a6f0d9dbc22035e4e0c7fff0457c3",
+      "manifest_sha256": "494d51ef7df0e0361046e9b1343806805ed2e064318c5f547ff2bc9885c0c5e3",
+      "checked_publisher_google": true
+    },
+    "baseline": false,
+    "cases": [
+      {
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1",
+        "left_unselected": "0/4  ·  ≥ 54 B",
+        "left_selected": "1/4  ·  31 B",
+        "right_unselected": "0/1  ·  31 B",
+        "right_selected": null,
+        "screenshots": [
+          {
+            "name": "summary-en-1-unselected.png",
+            "sha256": "4af0a22472d8197a8270dbe2160284f1100f04b489218e9e19e7ae46488edfd3",
+            "width": 1440,
+            "height": 900,
+            "repository_local_path": "build/qa-v179-pane-file-size/c5353558ca/summary-en-1-unselected.png"
+          },
+          {
+            "name": "summary-en-1-selected.png",
+            "sha256": "8f540bf8f13843f44bee384ddd7afd26a8bbf460f9d987bc9b825c6d0021569f",
+            "width": 1440,
+            "height": 900,
+            "repository_local_path": "build/qa-v179-pane-file-size/c5353558ca/summary-en-1-selected.png"
+          }
+        ],
+        "closed": true
+      },
+      {
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1.5",
+        "left_unselected": "0/4  ·  ≥ 54 B",
+        "left_selected": null,
+        "right_unselected": "0/1  ·  31 B",
+        "right_selected": "1/1  ·  31 B",
+        "screenshots": [
+          {
+            "name": "summary-de-1.5-unselected.png",
+            "sha256": "6e1f4c6b0646813989c2586b0428f18404b12624efb726d54a134c7b7d76cc56",
+            "width": 1200,
+            "height": 840,
+            "repository_local_path": "build/qa-v179-pane-file-size/c5353558ca/summary-de-1.5-unselected.png"
+          },
+          {
+            "name": "summary-de-1.5-selected.png",
+            "sha256": "93e163915f139cbcc3d044481764468523c6c1027205c4e5ac03863fa19defad",
+            "width": 1200,
+            "height": 840,
+            "repository_local_path": "build/qa-v179-pane-file-size/c5353558ca/summary-de-1.5-selected.png"
+          }
+        ],
+        "closed": true
+      }
+    ],
+    "fixture_sha256": {
+      "Left/Alpha.txt": "55ee740f58335c97d42c32125218eb7c325fbe34206912f1aa7af7fd6580c9a1",
+      "Left/Second.txt": "e88d945bb3c8d65fe8a823d772e4e9704b69affe5b3ccd9de9f72c1f79ebfcbf",
+      "Right/Reference.txt": "86045f439179f3026e2e7cfae75d98800dc1fb3a0704b5ec659ace1914e71196",
+      "Left/Favorite A/Nested.txt": "ca7abf699d5d3f4c97e41b342ed10153927faf511eb9a5807cadaf6504fb2fb1"
+    },
+    "scope": "Unmodified unpacked Windows EXE on an unswitched private desktop with synthetic NTFS files."
+  },
+  "practical_cases": [
+    "NAV-06",
+    "NAV-07",
+    "PROP-06"
+  ],
+  "targeted_tests": {
+    "passed": 15,
+    "junit_sha256": "256e563f59271606cf6d165db0a3472402640b37f370341794ba6c2a9912091f"
+  }
+}

@@ -12,6 +12,17 @@ Zwischen dem dokumentierten 709-Commit 0842dfc und dem veröffentlichten 722-Com
 
 ## Bildvergleich
 
+### Windows v179 · Dateigrösse in der Bereichsübersicht
+
+Im Mac-PNG zur hellen Suche steht rechts «0/1 | 31 bytes». Das Windows-Paket v178 zeigte auf einem vergleichbaren synthetischen Datensatz nur die Anzahl. V179 zeigt in beiden Bereichen «ausgewählt/sichtbar» und die bekannte Dateigrösse. Rechts blieben 0/1 und 31 B sichtbar. Links meldeten zwei Dateien und zwei Ordner mindestens 54 B. Die Auswahl einer Datei zeigte links 1/4 und rechts 1/1 mit jeweils 31 B. Die entpackte EXE bestand beide Ansichten auf Englisch in Hell bei 100 % und auf Deutsch in Dunkel bei 150 % Qt-Skalierung. Alle Testdateien blieben per SHA-256 unverändert. Die Quelltests prüften Mehrfachauswahl, gefilterte Sicht, eine reine Ordneransicht und leere Treffer.
+
+| Ansicht | Windows v178 | Windows v179 |
+| --- | --- | --- |
+| EN, Qt 1× | [Ohne Auswahl](../../build/qa-v179-pane-file-size/b571d18388/summary-en-1-unselected.png) · [Datei ausgewählt](../../build/qa-v179-pane-file-size/b571d18388/summary-en-1-selected.png) | [Ohne Auswahl](../../build/qa-v179-pane-file-size/c5353558ca/summary-en-1-unselected.png) · [Datei ausgewählt](../../build/qa-v179-pane-file-size/c5353558ca/summary-en-1-selected.png) |
+| DE, Qt 1.5× | [Ohne Auswahl](../../build/qa-v179-pane-file-size/b571d18388/summary-de-1.5-unselected.png) · [Datei ausgewählt](../../build/qa-v179-pane-file-size/b571d18388/summary-de-1.5-selected.png) | [Ohne Auswahl](../../build/qa-v179-pane-file-size/c5353558ca/summary-de-1.5-unselected.png) · [Datei ausgewählt](../../build/qa-v179-pane-file-size/c5353558ca/summary-de-1.5-selected.png) |
+
+[Nachweis mit Prüfsummen](../evidence/windows-goal-local/nav-06-07-windows-v179-pane-file-sizes-afb065ff.json)
+
 ### Windows v178 · Vergleichsaufnahmen des entpackten Pakets
 
 V178 erzeugte 20 Aufnahmen im privaten Windows-Desktop. Die Reihe enthält Hell und Dunkel, Deutsch und Englisch, kompakte Fenster sowie 100, 150 und 200 Prozent Qt-Prozessskalierung. Die fünf älteren Mac-Referenzbilder stimmen per SHA-256 mit der Git-Referenz überein. [Bildmanifest](../evidence/windows-goal-local/windows-v178-native-visual-comparison-ed42da5c.json)
