@@ -1,0 +1,114 @@
+{
+  "case": "708-TRASH-GUARDS",
+  "commit": "27401dd28625eae1d8919466e2a7a69a52d4bd8b",
+  "app_sha256": "db7cd499e1c18e4c602b2c90c94d36be07ad2d46cea707110f0a05e808a54430",
+  "zip_sha256": "aeca04c36002f08aa408f20d6b640f5d8c52819ad8ec262112437b3ba65e620c",
+  "synthetic_fixture_only": true,
+  "same_item_id": "fixture-recycle",
+  "same_display_size": 4,
+  "same_display_modified": "2026-10-10T12:00:00Z",
+  "old_etag": "\"QA-revision-1\"",
+  "changed_etag": "\"QA-revision-2\"",
+  "changed_sha256": "d96ebb1d61a87daf48aa88e9a685477da718df72bded71841113944d7a894eb8",
+  "ready_screenshot": {
+    "name": "confirmation-ready.png",
+    "sha256": "434fdeeb2556553bd48117fd294bc252714cbf6af7a710175dbb1fa02fbb8793",
+    "width": 516,
+    "height": 145,
+    "repository_local_path": "build/qa-v183-folder-tree-layout/cloud-trash-native/7aa118c240/confirmation-ready.png"
+  },
+  "version_requested_before_confirmation": true,
+  "changed_version_warning": [
+    "Online-Element oder Verbindung hat sich geändert. Ordner neu laden. / Cloud item or connection changed. Reload the folder."
+  ],
+  "unchanged_history_and_no_write": true,
+  "warning_screenshot": {
+    "name": "changed-version-rejected.png",
+    "sha256": "410cfb25570734accf165dd93ab6d70b05433233b6448ae06b91b5b2706d02f0",
+    "width": 1400,
+    "height": 960,
+    "repository_local_path": "build/qa-v183-folder-tree-layout/cloud-trash-native/7aa118c240/changed-version-rejected.png"
+  },
+  "new_confirmation_successful": {
+    "phase": "fresh-confirmation",
+    "method": "DELETE",
+    "transport": "direct-tls",
+    "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+    "fixture": true,
+    "if_match": "\"QA-revision-2\"",
+    "server_etag": "\"QA-revision-2\"",
+    "status": 204,
+    "mutation": true
+  },
+  "fixture_restored": {
+    "restored_ids": [
+      "fixture-recycle"
+    ]
+  },
+  "restored_sha256": "d96ebb1d61a87daf48aa88e9a685477da718df72bded71841113944d7a894eb8",
+  "outcome": "passed",
+  "folder_result": {
+    "confirmation": {
+      "title": "Move to trash",
+      "controls": [],
+      "picture": {
+        "name": "confirmation-folder-fresh-confirmation.png",
+        "sha256": "6e85d69c574531a8654ea220064b1dde05c5b515eddb2efe455db443d14fc2ae",
+        "width": 516,
+        "height": 145,
+        "repository_local_path": "build/qa-v183-folder-tree-layout/cloud-trash-native/7aa118c240/confirmation-folder-fresh-confirmation.png"
+      }
+    },
+    "delete": {
+      "phase": "folder-fresh-confirmation",
+      "method": "DELETE",
+      "transport": "direct-tls",
+      "path": "/v1.0/drives/fixture-drive/items/fixture-folder",
+      "fixture": true,
+      "if_match": "\"QA-revision-2\"",
+      "server_etag": "\"QA-revision-2\"",
+      "status": 204,
+      "mutation": true
+    },
+    "restored_child_content_sha256": "d173f7eb2af0357076d1df18b477c5eacd273d00a043efc226638a99929dbafc",
+    "unchanged_remote_control": true
+  },
+  "routing_trace_sha256": "8d5baf81086403e8ef1fb033d3e8dfa8237f5e1eb66c65d21ea1414947ec2759",
+  "provider_content_gets": 0,
+  "local_recovery_folder_absent": true,
+  "test_app_closed": true,
+  "windows_package": "v183 x64",
+  "scope": "The unmodified packaged Windows EXE used an isolated profile and local Graph test server. Two rclone entry points were replaced in an isolated linked bundle to confine transport to the fixture. No real account, Microsoft recycle bin or live account permissions were tested.",
+  "raw_proof": {
+    "path": "build/qa-v183-folder-tree-layout/cloud-trash-native/7aa118c240/version-confirmation-proof.json",
+    "sha256": "edfd8074c8a62bff44982e8d7ab2dd2994d220daca6640d77fd8eec2e91da0c6"
+  },
+  "screenshots": {
+    "ready_screenshot": {
+      "name": "confirmation-ready.png",
+      "sha256": "434fdeeb2556553bd48117fd294bc252714cbf6af7a710175dbb1fa02fbb8793",
+      "width": 516,
+      "height": 145,
+      "repository_local_path": "build/qa-v183-folder-tree-layout/cloud-trash-native/7aa118c240/confirmation-ready.png"
+    },
+    "warning_screenshot": {
+      "name": "changed-version-rejected.png",
+      "sha256": "410cfb25570734accf165dd93ab6d70b05433233b6448ae06b91b5b2706d02f0",
+      "width": 1400,
+      "height": 960,
+      "repository_local_path": "build/qa-v183-folder-tree-layout/cloud-trash-native/7aa118c240/changed-version-rejected.png"
+    },
+    "folder_confirmation": {
+      "name": "confirmation-folder-fresh-confirmation.png",
+      "sha256": "6e85d69c574531a8654ea220064b1dde05c5b515eddb2efe455db443d14fc2ae",
+      "width": 516,
+      "height": 145,
+      "repository_local_path": "build/qa-v183-folder-tree-layout/cloud-trash-native/7aa118c240/confirmation-folder-fresh-confirmation.png"
+    }
+  },
+  "fixture_cleanup": {
+    "remaining_mount_processes_after_harness": 4,
+    "explicitly_closed_after_verified_fixture_path_match": 4,
+    "remaining_after_cleanup": 0
+  }
+}
