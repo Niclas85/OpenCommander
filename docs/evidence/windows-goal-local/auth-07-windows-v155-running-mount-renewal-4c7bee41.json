@@ -1,0 +1,152 @@
+{
+  "test": "AUTH-07",
+  "result": "passed",
+  "package": {
+    "product_commit": "4c7bee41",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "3a10fe2bce5d7f3513a027d39c40b0fa135aa69b69668579e14655f1ec65e49d",
+    "zip_bytes": 127175596,
+    "bundle_exe_sha256": "d9994627f34e6da945b8ea7d15868bd790d79de3e63d91a7079b323259498211",
+    "manifest_sha256": "36b393596b792358848171e32de3ee6715025d9f26adcc4a40dfe241edc357b4",
+    "checked_publisher_google": true
+  },
+  "mount_helper_sha256": "701d8b2982d5e14de46cc1b95619ba3f4d003f3695c3e349f3dbee443639414e",
+  "actual_same_mount_process": true,
+  "provider_fixture": "isolated loopback Microsoft Graph and OAuth with real WinFsp",
+  "file_before": "QA saved session.txt",
+  "file_after": "QA saved session.txt",
+  "no_new_account_confirmation": true,
+  "original_binding_preserved": true,
+  "control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+  "processes_closed_and_mount_detached": true,
+  "screenshot": {
+    "name": "v155-onedrive-restored-after-mount-renewal.png",
+    "sha256": "a10a18561c0996d9cb869fb20a0d2dd10a2dec907d78511001272a79fa36b35c",
+    "width": 462,
+    "height": 196
+  },
+  "screenshot_scope": "Native capture limited to the left file list to omit private host paths and system locations.",
+  "provider_events": [
+    {
+      "phase": "healthy",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "healthy",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "healthy",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "healthy",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "healthy",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    },
+    {
+      "phase": "rotate",
+      "method": "POST",
+      "kind": "refresh",
+      "fixture": true,
+      "app_closed": true
+    },
+    {
+      "phase": "rotate",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    },
+    {
+      "phase": "rotated-reopened",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "rotated-reopened",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    }
+  ],
+  "mount_helper_reproducible": true,
+  "v154_failure_evidence": "auth-07-windows-running-mount-renewal-v153-v154.json",
+  "targeted_tests": {
+    "windows": {
+      "path": "v155-mount-renewal-windows.xml",
+      "sha256": "fc4883f9569f2e523c32c522d2217b070467ccb19dadff8b1142576f512765bf",
+      "tests": 63,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "ubuntu": {
+      "path": "v155-mount-renewal-ubuntu.xml",
+      "sha256": "c20f2075c4b2acaccfca3a6d61efa9ad6dfa932b3bfdd1f980e885db68bbc2ef",
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 12
+    }
+  },
+  "negative_package_attempt": {
+    "case": "AUTH-07",
+    "product_commit": "4c7bee41",
+    "package_sha256": "3a10fe2bce5d7f3513a027d39c40b0fa135aa69b69668579e14655f1ec65e49d",
+    "invalid_signature_rejected_by_packaged_ui": true,
+    "prior_account_retained": true,
+    "new_mount_started": false,
+    "fixture_only": true,
+    "control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+    "visible_status": [
+      "Cloud-Konto geändert. Kontobindung erneut bestätigen. / Cloud account changed. Confirm the account binding again.",
+      "Cloud-Konto geändert. Kontobindung erneut bestätigen. / Cloud account changed. Confirm the account binding again. · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit"
+    ],
+    "own_process_exited": true,
+    "normal_close": false,
+    "test_credential_removed": true
+  },
+  "negative_ui_close_followup": {
+    "case": "AUTH-07",
+    "product_commit": "4c7bee41",
+    "package_sha256": "3a10fe2bce5d7f3513a027d39c40b0fa135aa69b69668579e14655f1ec65e49d",
+    "invalid_signature_rejected_by_packaged_ui": true,
+    "prior_account_retained": true,
+    "new_mount_started": false,
+    "fixture_only": true,
+    "control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+    "visible_status": [
+      "Cloud-Konto geändert. Kontobindung erneut bestätigen. / Cloud account changed. Confirm the account binding again.",
+      "Cloud-Konto geändert. Kontobindung erneut bestätigen. / Cloud account changed. Confirm the account binding again. · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit"
+    ],
+    "own_process_exited": true,
+    "normal_close": true,
+    "close_observations": [
+      {
+        "seconds": 1.09,
+        "repeat_confirmation": true,
+        "repeat_declined": true,
+        "visible_status": [
+          "Cloud-Konto geändert. Kontobindung erneut bestätigen. / Cloud account changed. Confirm the account binding again.",
+          "Cloud-Konto geändert. Kontobindung erneut bestätigen. / Cloud account changed. Confirm the account binding again. · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit"
+        ]
+      }
+    ],
+    "test_credential_removed": true
+  }
+}
