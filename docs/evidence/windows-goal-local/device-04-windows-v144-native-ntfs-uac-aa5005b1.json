@@ -1,0 +1,19 @@
+{
+  "case": "DEVICE-04",
+  "date": "2026-12-17",
+  "target_build": "Windows v144 x64",
+  "target_product_commit": "aa5005b1",
+  "status": "partial",
+  "expected": "Attach the private VHD read-only with the native Windows storage stack and verify the app rejects writes while permitting reading and copying out.",
+  "fixture_bytes": 68157952,
+  "fixture_sha256_before": "b21ff728094d80f8d945a8b253203bc5a29b3a4803fc95de44f2d2a2e37a6aec",
+  "fixture_sha256_after": "b21ff728094d80f8d945a8b253203bc5a29b3a4803fc95de44f2d2a2e37a6aec",
+  "console_session_active": true,
+  "windows_consent_process_observed": true,
+  "windows_shell_execute_error": "Der Vorgang wurde durch den Benutzer abgebrochen.",
+  "elevated_helper_started": false,
+  "native_mount_attempted_by_helper": false,
+  "app_retest_started": false,
+  "physical_media_used": false,
+  "next_requirement": "Complete Windows elevation for the prepared helper so that it can attach the verified read-only image."
+}
