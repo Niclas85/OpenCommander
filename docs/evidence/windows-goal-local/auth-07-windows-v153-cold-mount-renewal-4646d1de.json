@@ -1,0 +1,700 @@
+{
+  "case": "AUTH-07",
+  "build": "Windows v153 x64",
+  "product_commit": "4646d1de",
+  "package": {
+    "product_commit": "4646d1de",
+    "entries": 757,
+    "zip_members_verified": 757,
+    "zip_sha256": "cbac5aa27fee3fac7300085d7fd32a9297c8c542c17d06eb119e434983b90884",
+    "zip_bytes": 124506552,
+    "bundle_exe_sha256": "6673e1b7741b1687cdb9a1f8b0c3fc37fcf8e98059d8b615edea16158221db38",
+    "manifest_sha256": "97f2da3553d0918983cf8090ea3f54decab9e8c21a2ea97fa340949159e237e3",
+    "checked_publisher_google": true
+  },
+  "source_checks": [
+    {
+      "commit": "d9bd147a",
+      "file": "build/qa-v152-cold-mount-renewal/before.xml",
+      "sha256": "451d41bcff6c88306657cf3c16179929cddf62a1da14ac353eef2fcb3813a493",
+      "counts": {
+        "tests": 12,
+        "failures": 7,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failed_cases": [
+        "test_oauth_cold_mount_renews_before_starting_the_daemon[expired-drive]",
+        "test_oauth_cold_mount_renews_before_starting_the_daemon[expired-dropbox]",
+        "test_oauth_cold_mount_renews_before_starting_the_daemon[revoked-drive]",
+        "test_oauth_cold_mount_renews_before_starting_the_daemon[revoked-dropbox]",
+        "test_oauth_cold_mount_renews_before_starting_the_daemon[changed-snapshot-onedrive]",
+        "test_oauth_cold_mount_renews_before_starting_the_daemon[changed-snapshot-drive]",
+        "test_oauth_cold_mount_renews_before_starting_the_daemon[changed-snapshot-dropbox]"
+      ]
+    },
+    {
+      "commit": "462ae571",
+      "file": "build/qa-v152-cold-mount-renewal/after.xml",
+      "sha256": "f072109b5780b03a0e5fb939001dccf38d33773325b28fd840982b2cd946ddf0",
+      "counts": {
+        "tests": 93,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "commit": "462ae571",
+      "file": "build/qa-v153-mount-expiry-window/before.xml",
+      "sha256": "10717ecc46f8b0b7c874cda81424b80441613d73e1f36acdff33a98e64576a2e",
+      "counts": {
+        "tests": 3,
+        "failures": 3,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failed_cases": [
+        "test_oauth_cold_mount_renews_before_starting_the_daemon[near-expiry-onedrive]",
+        "test_oauth_cold_mount_renews_before_starting_the_daemon[near-expiry-drive]",
+        "test_oauth_cold_mount_renews_before_starting_the_daemon[near-expiry-dropbox]"
+      ]
+    },
+    {
+      "commit": "4646d1de",
+      "file": "build/qa-v153-mount-expiry-window/after.xml",
+      "sha256": "b9d566e5c1613961d3ff7580c27d723cb7907bd958e6bce44631d4994e4c1ed9",
+      "counts": {
+        "tests": 96,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "published_evidence": "v153-mount-expiry-window-windows.xml"
+    },
+    {
+      "commit": "4646d1de",
+      "file": "build/qa-v153-mount-expiry-window/linux-listing.xml",
+      "sha256": "53aa0079910f459143cb7eb0444e1cce8f012baf6ac5dcd10a090aef21e75e4e",
+      "counts": {
+        "tests": 114,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 16
+      },
+      "published_evidence": "v153-mount-expiry-window-linux.xml"
+    }
+  ],
+  "native_v151_expired_baseline": [
+    {
+      "provider": "drive",
+      "commit": "d9bd147a",
+      "package_sha256": "ceb829ed2518c174cf279e23ec72d45bafed970f7e5bc1bcfbaa306bf13eb467",
+      "executable_sha256": "2e299c5d8eb8c23794885621475d18b2eb14ce5d7bc06b6c3f6ea8cb18918906",
+      "event_log": [
+        "MOUNT_WITH_EXPIRED_GRANT"
+      ],
+      "fixture_sha256": "ec688b51a66eb6725364bda2efa5ffd4b1f7e4485edf92751314614fbc88b8e9",
+      "ui": [
+        "Online-Ort nicht eingebunden. Verbindung, Anmeldung und WinFsp prüfen. / Mount failed. Check the connection, sign-in and WinFsp.",
+        "Online-Ort nicht eingebunden. Verbindung, Anmeldung und WinFsp prüfen. / Mount failed. Check the connection, sign-in and WinFsp. · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit"
+      ],
+      "old_grant_remained": true,
+      "no_mount_published": true,
+      "all_closed": true
+    },
+    {
+      "provider": "dropbox",
+      "commit": "d9bd147a",
+      "package_sha256": "ceb829ed2518c174cf279e23ec72d45bafed970f7e5bc1bcfbaa306bf13eb467",
+      "executable_sha256": "2e299c5d8eb8c23794885621475d18b2eb14ce5d7bc06b6c3f6ea8cb18918906",
+      "event_log": [
+        "MOUNT_WITH_EXPIRED_GRANT"
+      ],
+      "fixture_sha256": "ec688b51a66eb6725364bda2efa5ffd4b1f7e4485edf92751314614fbc88b8e9",
+      "ui": [
+        "Online-Ort nicht eingebunden. Verbindung, Anmeldung und WinFsp prüfen. / Mount failed. Check the connection, sign-in and WinFsp.",
+        "Online-Ort nicht eingebunden. Verbindung, Anmeldung und WinFsp prüfen. / Mount failed. Check the connection, sign-in and WinFsp. · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit"
+      ],
+      "old_grant_remained": true,
+      "no_mount_published": true,
+      "all_closed": true
+    }
+  ],
+  "native_v152_expired_retest": [
+    {
+      "provider": "drive",
+      "commit": "462ae571",
+      "package_sha256": "98e3bb8d3d451c15d8b870421e785a8a9340d57f708e864f9dfdfb03cba8bd01",
+      "executable_sha256": "bcee6d7e6cb390836d167c9e89ea6d53536822000c49e5182f86e7f01cadb544",
+      "fixture_sha256": "ec688b51a66eb6725364bda2efa5ffd4b1f7e4485edf92751314614fbc88b8e9",
+      "actual_mount_runtime_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+      "winfsp_filesystem": "FUSE-rclone",
+      "event_log": [
+        "RENEWED_IN_PRIVATE_ABOUT_REQUEST",
+        "MOUNT_WITH_RENEWED_GRANT",
+        "LIST_WITH_RENEWED_GRANT",
+        "MOUNT_WITH_RENEWED_GRANT",
+        "LIST_WITH_RENEWED_GRANT"
+      ],
+      "first_listing": [
+        "QA cold mount.txt"
+      ],
+      "restarted_listing": [
+        "QA cold mount.txt"
+      ],
+      "cleanup": [
+        "authenticated loopback unmount",
+        "authenticated loopback unmount"
+      ],
+      "private_profile": true,
+      "unchanged_binding": true,
+      "control_sha256": "0e58ef40eb93b8edcda8233539b1b52fcf1fdb07be70a0d16e7476d1777fe86a",
+      "backing_sha256": "6c40bca6029317450f75c8b984364b27c6ca355704cce861fced26e89a2030b7",
+      "screenshot": {
+        "name": "v152-drive-cold-mount-reopened.png",
+        "sha256": "e813753eccbc836241f1dd5a2ddc7aa1202359fe148208098a1ef853fbd671b9",
+        "width": 470,
+        "height": 150
+      },
+      "all_closed": true
+    },
+    {
+      "provider": "dropbox",
+      "commit": "462ae571",
+      "package_sha256": "98e3bb8d3d451c15d8b870421e785a8a9340d57f708e864f9dfdfb03cba8bd01",
+      "executable_sha256": "bcee6d7e6cb390836d167c9e89ea6d53536822000c49e5182f86e7f01cadb544",
+      "fixture_sha256": "ec688b51a66eb6725364bda2efa5ffd4b1f7e4485edf92751314614fbc88b8e9",
+      "actual_mount_runtime_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+      "winfsp_filesystem": "FUSE-rclone",
+      "event_log": [
+        "RENEWED_IN_PRIVATE_ABOUT_REQUEST",
+        "MOUNT_WITH_RENEWED_GRANT",
+        "LIST_WITH_RENEWED_GRANT",
+        "MOUNT_WITH_RENEWED_GRANT",
+        "LIST_WITH_RENEWED_GRANT"
+      ],
+      "first_listing": [
+        "QA cold mount.txt"
+      ],
+      "restarted_listing": [
+        "QA cold mount.txt"
+      ],
+      "cleanup": [
+        "authenticated loopback unmount",
+        "authenticated loopback unmount"
+      ],
+      "private_profile": true,
+      "unchanged_binding": true,
+      "control_sha256": "0e58ef40eb93b8edcda8233539b1b52fcf1fdb07be70a0d16e7476d1777fe86a",
+      "backing_sha256": "6c40bca6029317450f75c8b984364b27c6ca355704cce861fced26e89a2030b7",
+      "screenshot": {
+        "name": "v152-dropbox-cold-mount-reopened.png",
+        "sha256": "e813753eccbc836241f1dd5a2ddc7aa1202359fe148208098a1ef853fbd671b9",
+        "width": 470,
+        "height": 150
+      },
+      "all_closed": true
+    }
+  ],
+  "native_v152_near_expiry_baseline": {
+    "provider": "dropbox",
+    "commit": "462ae571",
+    "package_sha256": "98e3bb8d3d451c15d8b870421e785a8a9340d57f708e864f9dfdfb03cba8bd01",
+    "executable_sha256": "bcee6d7e6cb390836d167c9e89ea6d53536822000c49e5182f86e7f01cadb544",
+    "event_log": [
+      "ABOUT_REUSED_STILL_VALID_ACCESS_TOKEN"
+    ],
+    "fixture_sha256": "d9aa7bc1f53e60cb1d77ac084eaf4c0508a7b258d0952580cba451f4704676e7",
+    "ui": [
+      "Dropbox-Anmeldung konnte nicht erneuert werden. Ordner erneut laden. / Could not renew Dropbox sign-in. Reload the folder.",
+      "Dropbox-Anmeldung konnte nicht erneuert werden. Ordner erneut laden. / Could not renew Dropbox sign-in. Reload the folder. · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit"
+    ],
+    "old_grant_remained": true,
+    "no_mount_published": true,
+    "all_closed": true
+  },
+  "native_v153_application_runs": [
+    {
+      "provider": "drive",
+      "commit": "4646d1de",
+      "package_sha256": "cbac5aa27fee3fac7300085d7fd32a9297c8c542c17d06eb119e434983b90884",
+      "executable_sha256": "6673e1b7741b1687cdb9a1f8b0c3fc37fcf8e98059d8b615edea16158221db38",
+      "fixture_sha256": "d9aa7bc1f53e60cb1d77ac084eaf4c0508a7b258d0952580cba451f4704676e7",
+      "actual_mount_runtime_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+      "winfsp_filesystem": "FUSE-rclone",
+      "event_log": [
+        "RENEWED_IN_PRIVATE_ABOUT_REQUEST",
+        "MOUNT_WITH_RENEWED_GRANT",
+        "LIST_WITH_RENEWED_GRANT",
+        "MOUNT_WITH_RENEWED_GRANT",
+        "LIST_WITH_RENEWED_GRANT"
+      ],
+      "first_listing": [
+        "QA cold mount.txt"
+      ],
+      "restarted_listing": [
+        "QA cold mount.txt"
+      ],
+      "cleanup": [
+        "authenticated loopback unmount",
+        "authenticated loopback unmount"
+      ],
+      "private_profile": true,
+      "unchanged_binding": true,
+      "control_sha256": "0e58ef40eb93b8edcda8233539b1b52fcf1fdb07be70a0d16e7476d1777fe86a",
+      "backing_sha256": "6c40bca6029317450f75c8b984364b27c6ca355704cce861fced26e89a2030b7",
+      "screenshot": {
+        "name": "v153-drive-cold-mount-reopened.png",
+        "sha256": "e813753eccbc836241f1dd5a2ddc7aa1202359fe148208098a1ef853fbd671b9",
+        "width": 470,
+        "height": 150
+      },
+      "all_closed": true,
+      "near_expiry": false
+    },
+    {
+      "provider": "dropbox",
+      "commit": "4646d1de",
+      "package_sha256": "cbac5aa27fee3fac7300085d7fd32a9297c8c542c17d06eb119e434983b90884",
+      "executable_sha256": "6673e1b7741b1687cdb9a1f8b0c3fc37fcf8e98059d8b615edea16158221db38",
+      "fixture_sha256": "d9aa7bc1f53e60cb1d77ac084eaf4c0508a7b258d0952580cba451f4704676e7",
+      "actual_mount_runtime_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+      "winfsp_filesystem": "FUSE-rclone",
+      "event_log": [
+        "RENEWED_IN_PRIVATE_ABOUT_REQUEST",
+        "MOUNT_WITH_RENEWED_GRANT",
+        "LIST_WITH_RENEWED_GRANT",
+        "MOUNT_WITH_RENEWED_GRANT",
+        "LIST_WITH_RENEWED_GRANT"
+      ],
+      "first_listing": [
+        "QA cold mount.txt"
+      ],
+      "restarted_listing": [
+        "QA cold mount.txt"
+      ],
+      "cleanup": [
+        "authenticated loopback unmount",
+        "authenticated loopback unmount"
+      ],
+      "private_profile": true,
+      "unchanged_binding": true,
+      "control_sha256": "0e58ef40eb93b8edcda8233539b1b52fcf1fdb07be70a0d16e7476d1777fe86a",
+      "backing_sha256": "6c40bca6029317450f75c8b984364b27c6ca355704cce861fced26e89a2030b7",
+      "screenshot": {
+        "name": "v153-dropbox-cold-mount-reopened.png",
+        "sha256": "e813753eccbc836241f1dd5a2ddc7aa1202359fe148208098a1ef853fbd671b9",
+        "width": 470,
+        "height": 150
+      },
+      "all_closed": true,
+      "near_expiry": true
+    }
+  ],
+  "scope": "Exact Windows application binaries with a deterministic OAuth fixture and authentic read-only WinFsp local mounts. No production cloud account was used.",
+  "native_unmodified_package_onedrive_graph": {
+    "case": "708-ONEDRIVE-SESSION",
+    "package": "Windows v153 / 4646d1de",
+    "manifest_sha256": "97f2da3553d0918983cf8090ea3f54decab9e8c21a2ea97fa340949159e237e3",
+    "exe_sha256": "6673e1b7741b1687cdb9a1f8b0c3fc37fcf8e98059d8b615edea16158221db38",
+    "helper_sha256": "21e1b955ebec5971d13639342d56909936e9daf5874125460dfdb616a693dece",
+    "transport": "synthetic Graph and OAuth endpoints on loopback served bundled rclone",
+    "recoverable_error_http_status": 503,
+    "revoked_error": "simulated HTTP 400 invalid_grant",
+    "initial_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null
+      }
+    ],
+    "transient_retry": [
+      {
+        "Name": "Erneut laden / Retry",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 382.0,
+        "Width": 468.0,
+        "Height": 30.0,
+        "Text": null
+      }
+    ],
+    "synthetic_control_rclone_diagnostic": "{\"time\":\"2026-12-17T05:15:30.5773052+01:00\",\"level\":\"error\",\"msg\":\"error listing: couldn't list files: serviceUnavailable: synthetic transient Graph error\",\"object\":\"\",\"objectType\":\"string\",\"source\":\"walk/walk.go:175\"}\n{\"time\":\"2026-12-17T05:15:30.5773052+01:00\",\"level\":\"notice\",\"msg\":\"Failed to lsjson with 2 errors: last error was: error in ListJSON: couldn't list files: serviceUnavailable: synthetic transient Graph error\",\"source\":\"cmd/cmd.go:336\"}\n",
+    "recovery_trigger": "automatic refresh",
+    "transient_message": [
+      {
+        "Name": "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 353.0,
+        "Width": 468.0,
+        "Height": 26.0,
+        "Text": null
+      }
+    ],
+    "recovered_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null
+      }
+    ],
+    "reopened_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null
+      }
+    ],
+    "revoked_repair": [
+      {
+        "Name": "Repair connection …",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 382.0,
+        "Width": 468.0,
+        "Height": 30.0,
+        "Text": null
+      }
+    ],
+    "revoked_message": [
+      {
+        "Name": "Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 353.0,
+        "Width": 468.0,
+        "Height": 26.0,
+        "Text": null
+      },
+      {
+        "Name": "Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 18.0,
+        "Top": 932.0,
+        "Width": 1353.0,
+        "Height": 13.0,
+        "Text": null
+      }
+    ],
+    "request_events": [
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      },
+      {
+        "phase": "recovered",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "recovered",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      },
+      {
+        "phase": "rotate",
+        "method": "POST",
+        "kind": "refresh",
+        "fixture": true,
+        "before_fixture_expiry": true
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true
+      },
+      {
+        "phase": "revoked",
+        "method": "POST",
+        "kind": "refresh",
+        "fixture": true
+      },
+      {
+        "phase": "revoked",
+        "method": "POST",
+        "kind": "refresh",
+        "fixture": true
+      }
+    ],
+    "saved_identity_unchanged": true,
+    "rotation_kept_same_account": true,
+    "first_binding_changed_on_rotation": true,
+    "rotated_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null
+      }
+    ],
+    "reopened_after_rotation_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null
+      }
+    ],
+    "revoked_refresh_requests": 2,
+    "local_control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+    "bundled_provider_unmodified": true,
+    "renewed_before_original_expiry": true,
+    "desktop_switched": false,
+    "reopened_screenshot": {
+      "name": "onedrive-restored-session.png",
+      "sha256": "c4854477dbafa7ff415d0d5ae0e3c8aa991ea6033f1df1b7f2947a137ff603c9",
+      "width": 1400,
+      "height": 960,
+      "local_path": "build/qa-v153-mount-expiry-window/5a58ada66f/onedrive-restored-session.png"
+    },
+    "revoked_screenshot": {
+      "name": "onedrive-reauthentication.png",
+      "sha256": "bc6862d4d0aa00fba19769c59856342d704beca066455a9f7fa571c883ebe977",
+      "width": 1400,
+      "height": 960,
+      "local_path": "build/qa-v153-mount-expiry-window/5a58ada66f/onedrive-reauthentication.png"
+    },
+    "all_owned_app_processes_closed": true,
+    "rclone.exe_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+    "OpenCommanderCloudRclone.exe_sha256": "8b71244cad2cf791dc5725ee989625e4cbc548e5a249fb045ebaa7258efb2810"
+  },
+  "intermediate_automated_v152": {
+    "file": "build/qa-v152-cold-mount-renewal/full-regression-verified.json",
+    "sha256": "03f8a5d681474381b4a1c83f1d3bc749bdb44ac6e7cd52b86857f45e7f952a13",
+    "counts": {
+      "passed": 1508,
+      "skipped": 7
+    }
+  }
+}
