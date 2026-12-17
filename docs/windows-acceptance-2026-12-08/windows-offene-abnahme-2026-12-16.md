@@ -15,7 +15,7 @@ Normale App- und Cloud-Tests laufen direkt auf dem Windows-Rechner. Für freigeg
 | CLOUD-09 | Dediziertes Anbieter-Testkonto, dessen Richtlinie die öffentliche Linkfreigabe tatsächlich verbietet. Erstellen und Widerrufen eigener Links sind live belegt. Die native Dialogprüfung mit v162 bestätigte die simulierten Dropbox-Richtlinienablehnungen in beiden Sprachen. [Prüfbeleg](../evidence/windows-goal-local/cloud-09-v162-dropbox-sharing-policy-02cc8061.json) |
 | DEVICE-01 | Echtes iPhone mit Datenkabel, entsperrtem Gerät, Gerätefreigabe und entbehrlicher Testaufnahme. Medienzugriff und Aktualisierung beim Abziehen prüfen. |
 | DEVICE-06 | Gesundes natives exFAT-Testvolume für D1, Namensgrenzen, Unicode und SHA-256 mit dem aktuellen Paket. Für die verbleibende Read-only-Variante ein entsprechend eingebundenes eigenes Testabbild. |
-| MEDIA-09 | Live-Grenzprüfung mit einem synthetischen Video über 2 GiB in dedizierten Dropbox- und iCloud-Testordnern. Die exakte Grenze, Zeitlimit, Cachebereinigung und folgende Bildvorschau sind in v159 über WinFsp-WebDAV belegt. [Prüfbeleg](../evidence/windows-goal-local/media-09-v159-winfsp-exact-video-limit-eec043fa.json) |
+| MEDIA-09 | Live-Grenzprüfung bei Dropbox und iCloud Drive. Die Bild- und Videogrenzen, die Zeitüberschreitung und die anschliessende Bildvorschau sind in v183 am nativen WinFsp-WebDAV-Testziel belegt. [Prüfbeleg](../evidence/windows-goal-local/media-09-v183-native-image-and-video-boundaries-27401dd2.json) |
 
 Die vier Start- und Installationsfälle wurden mit v128 im separaten Windows-Standardkonto abgeschlossen. [Prüfbeleg](../evidence/windows-goal-local/windows-v128-separate-account-start-acceptance-1df82287.json)
 

@@ -1,0 +1,48 @@
+{
+  "case": "MEDIA-09",
+  "version": "Windows v183 x64",
+  "product_commit": "27401dd28625eae1d8919466e2a7a69a52d4bd8b",
+  "exe_sha256": "db7cd499e1c18e4c602b2c90c94d36be07ad2d46cea707110f0a05e808a54430",
+  "zip_sha256": "aeca04c36002f08aa408f20d6b640f5d8c52819ad8ec262112437b3ba65e620c",
+  "scope": "Unmodified packaged Windows EXE and rclone; Windows WinFsp; isolated WebDAV on 127.0.0.1",
+  "fixture_announced_sizes": {
+    "exact.mp4": 2147483648,
+    "over.mp4": 2147483649,
+    "small.png": 143,
+    "over-preview.png": 134217729
+  },
+  "status": "passed_controlled_variants",
+  "oversize_image_notice": [
+    "Online-Bild zu groß / Online image too large (limit 128 MiB)"
+  ],
+  "oversize_image_get_count": 0,
+  "oversize_notice": [
+    "Online-Medium zu groß / Online media too large (limit 2048 MiB)"
+  ],
+  "oversize_get_count": 0,
+  "exact_video_get_count": 1,
+  "timeout_notice": [
+    "Online-Medium: Zeitüberschreitung / Online media timed out"
+  ],
+  "elapsed_from_preview_seconds": 32.89,
+  "elapsed_after_wire_stall_seconds": 29.84,
+  "temporary_media_cache_removed": true,
+  "control_screenshot": {
+    "name": "small-control-after-timeout.png",
+    "sha256": "e316e0196173d2dc0b60eeea38b4d8c0695cabf49c5b33fb0baf6ddf61aacbd7",
+    "width": 1056,
+    "height": 799,
+    "repository_local_path": "build/qa-v183-folder-tree-layout/0f3a0e6138/small-control-after-timeout.png"
+  },
+  "control_get_count": 4,
+  "window_closed": true,
+  "owned_mount_process_stopped": true,
+  "owned_mount_path_removed": true,
+  "server_closed": true,
+  "wire_oversized_payload_sent_bytes": 0,
+  "raw_proof": {
+    "repository_local_path": "build/qa-v183-folder-tree-layout/0f3a0e6138/proof.json",
+    "sha256": "4c8c37210aa0cbd9df312664a4d1e4c6e018e1e3d1b0d31f99eb6517a8d3e78d"
+  },
+  "remaining": "Live oversized-video tests in Dropbox and iCloud Drive. The test server advertised boundary sizes and did not store or transfer gigabytes."
+}
