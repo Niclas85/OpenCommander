@@ -1,0 +1,107 @@
+{
+  "case": "REC-10",
+  "variant": "Source cleanup interrupted after verified publication from native Windows WebDAV to NTFS",
+  "build": "Windows v164 x64",
+  "product_commit": "ab164fdcc8b305f523907e2bd503cc6ecb11e1dc",
+  "app_sha256": "8a8dea8de1a90e4c178da2de12cca777b83a7c589b09081831ad44a0c45ee6a5",
+  "expected_sha256": {
+    "QA move original.bin": "1562fbf746f639408b559535bc8e163afb0023dc191941315ffa3fc3781784b0",
+    "QA upload control.txt": "b4bf39b7cbd9c8647ffba14e1c91f7201a8ea7ff8d97e3ed3d4c3b03be1fde0a",
+    "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+    "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+  },
+  "private_loopback_server": true,
+  "service_before": "4  RUNNING",
+  "zip_sha256": "41dfe0141b99d424c1cfb50e28321e95440571c01f893164c3cb3d2296def2cf",
+  "used_test_vm": false,
+  "app_process_forced_to_stop": false,
+  "job_id": "cc2aea1a5c204f96a1c1402293177d3a",
+  "verified_destination_sha256": "1562fbf746f639408b559535bc8e163afb0023dc191941315ffa3fc3781784b0",
+  "backup_sha256_before_resume": "1562fbf746f639408b559535bc8e163afb0023dc191941315ffa3fc3781784b0",
+  "interrupted_status": "blocked",
+  "interrupted_root_status": "cleanup",
+  "paused_history": [
+    false
+  ],
+  "blocked_snapshot": {
+    "name": "move-cleanup-interrupted.png",
+    "sha256": "8bad67ccd2bbc7cdce2ae4695eb4ccb2db2ccbfd7c371190a283338f5bb9ba8f",
+    "width": 1400,
+    "height": 960,
+    "local_run": "build/qa-v164-webdav-move-retry/9ecebe3ddf"
+  },
+  "phases": [
+    "verified_destination_and_original_backup_survived_cleanup_error",
+    "same_pending_move_and_identical_target_after_app_restart",
+    "resume_invoked_once_after_server_accepted_cleanup",
+    "cleanup_finished_without_duplicate_or_loss",
+    "cleanup"
+  ],
+  "resume_action": {
+    "Name": "Resume",
+    "Action": "invoke"
+  },
+  "seconds_from_first_resume_to_cleanup": 34.47,
+  "outcome": "passed",
+  "source_backup_removed": true,
+  "finished_move_receipt": "b6e518f052ba4cf6a20d24c8e6b809d2",
+  "final_sha256": {
+    "QA move original.bin": "1562fbf746f639408b559535bc8e163afb0023dc191941315ffa3fc3781784b0",
+    "QA upload control.txt": "b4bf39b7cbd9c8647ffba14e1c91f7201a8ea7ff8d97e3ed3d4c3b03be1fde0a",
+    "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+    "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+  },
+  "test_app_closed": true,
+  "private_mapping_released": true,
+  "servers_closed": true,
+  "service_after": "4  RUNNING",
+  "source_wire_actions": [
+    {
+      "method": "MOVE",
+      "relative_path": "/QA move original.bin",
+      "status": 201
+    },
+    {
+      "method": "DELETE",
+      "relative_path": "/.OpenCommanderMove-c702fb709fae4a7fa852393e0f59628b/QA move original.bin",
+      "status": 503
+    },
+    {
+      "method": "DELETE",
+      "relative_path": "/.OpenCommanderMove-c702fb709fae4a7fa852393e0f59628b/QA move original.bin",
+      "status": 204
+    },
+    {
+      "method": "DELETE",
+      "relative_path": "/.OpenCommanderMove-c702fb709fae4a7fa852393e0f59628b",
+      "status": 204
+    }
+  ],
+  "date_local": "2026-12-17",
+  "issue": "WIN-20261217-16",
+  "baseline": "rec-10-windows-v163-native-webdav-move-cleanup-fe9f5a75.json",
+  "package_integrity": {
+    "product_commit": "ab164fdcc8b305f523907e2bd503cc6ecb11e1dc",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "41dfe0141b99d424c1cfb50e28321e95440571c01f893164c3cb3d2296def2cf",
+    "zip_bytes": 127180174,
+    "bundle_exe_sha256": "8a8dea8de1a90e4c178da2de12cca777b83a7c589b09081831ad44a0c45ee6a5",
+    "manifest_sha256": "398c924b8df2e75cb9156d220371fe9ded3970dd85ed141bfa6a895a30ca0ec4",
+    "checked_publisher_google": true
+  },
+  "focused_tests": {
+    "passed": 12,
+    "junit_sha256": "e98844202ab35d55c828cf212d569a272da37c8818f38de1f114310d2af61be0"
+  },
+  "resumable_copy_suite": {
+    "passed": 135,
+    "junit_sha256": "cb7d35681bf67f897a3895d76d4d2160c1a623cf549546c895d8f8d7facb82cf",
+    "deselected": 2,
+    "reason": "The current Windows token cannot create the required native symlink fixtures."
+  },
+  "tester_reconnected_path_before_resume": false,
+  "tester_pause_before_resume_seconds": 0,
+  "matrix_status": "Teilbelegt",
+  "remaining": "Forced application process termination at source cleanup in a separate Windows test guest."
+}
