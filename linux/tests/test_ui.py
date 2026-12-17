@@ -11793,9 +11793,9 @@ def test_paused_transfer_source_is_protected_from_removal(window, app):
     window.transfers.clear_completed()
 
 
-@pytest.mark.parametrize('edited_in_another_app', [False, True])
+@pytest.mark.parametrize(('edited_in_another_app', 'resume_copy'), [(False, False), (True, False), (False, True)])
 def test_filesystem_rename_waits_for_paused_copy_and_keeps_source_identity(window, app, monkeypatch,
-                                                                        edited_in_another_app):
+                                                                        edited_in_another_app, resume_copy):
     from PySide6.QtWidgets import QInputDialog
 
     left, right = window.panes
@@ -11830,7 +11830,10 @@ def test_filesystem_rename_waits_for_paused_copy_and_keeps_source_identity(windo
 
     if edited_in_another_app:
         original.write_bytes(b'New synthetic revision')
-    window.transfers.cancel_one(job['id'])
+    if resume_copy:
+        window.transfers.resume_one(job['id'])
+    else:
+        window.transfers.cancel_one(job['id'])
     wait(app, lambda: not window.operation_queue and not window.busy)
     destination = left.directory / names[original.name]
     if edited_in_another_app:
@@ -11838,7 +11841,10 @@ def test_filesystem_rename_waits_for_paused_copy_and_keeps_source_identity(windo
         assert 'Source changed' in window.status.text()
     else:
         assert not original.exists() and destination.read_bytes() == initial
-    assert not list(right.directory.iterdir())
+    if resume_copy:
+        assert (right.directory / original.name).read_bytes() == initial
+    else:
+        assert not list(right.directory.iterdir())
 
 
 def test_large_history_creates_only_visible_cards_and_releases_old_cards(window, app):

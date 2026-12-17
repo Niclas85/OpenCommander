@@ -687,11 +687,21 @@ class TransferOverview(QWidget):
             self.sync_busy()
             self.render()
             return
+        waiting_file_action = False
         for callback, after, identifier in list(w.operation_queue):
             if identifier is None:
-                if (self.can_run_file_action(callback) if hasattr(callback, 'reserved') else not self.active and not w.transfers_paused):
-                    w.operation_queue.remove((callback, after, identifier))
-                    w.run_operation(callback, after)
+                if waiting_file_action:
+                    continue
+                if hasattr(callback, 'reserved'):
+                    if not self.can_run_file_action(callback):
+                        # A resumed transfer may be queued behind the action
+                        # that is waiting for it to release its reservation.
+                        waiting_file_action = True
+                        continue
+                elif self.active or w.transfers_paused:
+                    break
+                w.operation_queue.remove((callback, after, identifier))
+                w.run_operation(callback, after)
                 break
             if w.transfers_paused:
                 continue
