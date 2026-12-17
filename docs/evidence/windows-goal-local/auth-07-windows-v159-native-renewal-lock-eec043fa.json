@@ -1,0 +1,53 @@
+{
+  "status": "passed",
+  "product_commit": "eec043fa",
+  "exe_sha256": "cb949e8ab04ec3712f88084b35f93da7511265a151cee4186a9b3798a8c6f183",
+  "backend_fixture_sha256": "e9737d8a60bc6fffa04da485c8a5fd557ce5e27696dbce385b46e60436cbe76e",
+  "bundled_backend_sha256": "701d8b2982d5e14de46cc1b95619ba3f4d003f3695c3e349f3dbee443639414e",
+  "isolated_profile": true,
+  "private_windows_desktop": true,
+  "native_exe_restarted": true,
+  "automatic_login_prompt_seen": false,
+  "same_binding_after_failed_listing": true,
+  "unrelated_configuration_unchanged": true,
+  "all_test_windows_closed": true,
+  "native_profile_lock_seconds": 1.4059999999990396,
+  "events": [
+    "ROTATED_BEFORE_FAILED_FILE_API",
+    "FAILED_FILE_API_WHILE_PROFILE_LOCKED",
+    "REOPEN_WITH_NEW_GRANT"
+  ],
+  "temporary_status": [
+    "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying"
+  ],
+  "visible_after_restart": [
+    "QA saved session.txt"
+  ],
+  "control_sha256": "b2e36adf15cb39c2662f4e4de54ec95eacef5d86bd1906d2c64cf068a219f49e",
+  "captures": [
+    {
+      "name": "v159-failed-listing-temporary.png",
+      "sha256": "898fbbfe985940badf77d2bc6a2e26fcafb8fd6fa4f7580860c7b86e9c844eca",
+      "width": 470,
+      "height": 150,
+      "local_file": "build/qa-v159-folder-size-identity-final/0beb4b965c/v159-failed-listing-temporary.png"
+    },
+    {
+      "name": "v159-failed-listing-reopened.png",
+      "sha256": "6b0b71b1c700bd273cb085303ee55ee1565606e997cf1deb67fad3708f42c553",
+      "width": 470,
+      "height": 150,
+      "local_file": "build/qa-v159-folder-size-identity-final/0beb4b965c/v159-failed-listing-reopened.png"
+    }
+  ],
+  "scope": "The copied package kept its exact EXE and a deterministic backend fixture simulated the provider.",
+  "date_local": "2026-12-17",
+  "case": "AUTH-07 / 708-ONEDRIVE-SESSION",
+  "build": "Windows v159 x64",
+  "archive_sha256": "6170cecb80e0f9d70ddd0aa337b7914071b0a445ab2f52c6a1d9e3879d0c9365",
+  "private_win_fsp_mount_detached": true,
+  "full_flow_scope": "Unchanged Windows EXE. Private WinFsp mount with the bundled rclone and a scoped listing fixture. An actual Windows file-sharing lock denied writes to the synthetic profile during the test grant rotation.",
+  "fixture_adaptation": "The v150 fixture first declined the now-required startup mount. The v159 test adapter delegates only the fixture mount to the bundled rclone and keeps the listing response controlled.",
+  "comparable_reference": "Published macOS Build 722, 28cd1e40. This Windows exercise covers temporary failure while saving after refresh, using the Windows configuration persistence.",
+  "external_check_remaining": "Actual provider session revocation with a separate authorized test account."
+}
