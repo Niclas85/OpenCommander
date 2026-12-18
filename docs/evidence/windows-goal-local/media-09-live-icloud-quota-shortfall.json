@@ -1,0 +1,16 @@
+{
+  "case": "MEDIA-09",
+  "status": "partial",
+  "utc": "2026-12-18T23:31:26.395787+00:00",
+  "minimum_fixture_size_bytes": 2147483649,
+  "method": "Read-only storage quota using already validated historical iCloud QA browser session data. Only requests to the fixed Apple setup host. Redirects disabled, no login attempted.",
+  "session_validation_http": 200,
+  "quota_http": 200,
+  "enough_free_bytes_for_single_fixture": false,
+  "additional_bytes_needed": 803827137,
+  "calculation": "provider totalStorageInBytes minus usedStorageInBytes",
+  "quota_reader_reference": "https://github.com/picklepete/pyicloud/blob/master/pyicloud/services/account.py",
+  "original_qa_profile_unchanged": true,
+  "identity_and_raw_provider_payload_not_retained": true,
+  "files_changed": false
+}
