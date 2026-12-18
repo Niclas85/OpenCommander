@@ -1,0 +1,41 @@
+{
+  "build": "Installed Windows v186",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "cases": {
+    "NAV-04": {
+      "status": "passed",
+      "back_twice_forward_once_then_new_branch": true,
+      "forward_does_not_return_to_discarded_branch": true,
+      "right_pane_unchanged": true
+    },
+    "NAV-05": {
+      "status": "verified_direct_path_variants",
+      "typed_unicode_path_enter": true,
+      "missing_and_denied_paths_did_not_show_previous_entries": true,
+      "visible_error_for_both": true,
+      "missing_error_label": "Folder not found. Check the path.",
+      "denied_error_label": "[WinError 5] Zugriff verweigert: <QA path>",
+      "own_acl_restored": true,
+      "ctrl_l_not_repeated": true
+    },
+    "NAV-09": {
+      "status": "passed",
+      "right_click_replaced_old_selection": true,
+      "blank_context_cleared_selection_and_omitted_file_actions": true,
+      "submenu_created_unicode_folder_in_active_only": true
+    }
+  },
+  "status": "passed",
+  "owned_test_window_closed": true,
+  "fixture_files_unchanged": true,
+  "scope": "Installed native executable on a separate Windows test desktop. Only synthetic NTFS files, an owned temporary ACL, and app windows scoped to the test process were used."
+}

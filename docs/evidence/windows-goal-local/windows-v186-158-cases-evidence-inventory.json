@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "d5fced61ef202fc5296433b31417c4615104278d5745c6f9c8c1b715fb1ba229",
+  "matrix_sha256": "7329fd13284c053c0ed5cf6c1d6010f492bcb9c20a1e55f1ee70eff188381578",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 504,
-  "reference_count": 756,
+  "referenced_artifact_count": 506,
+  "reference_count": 761,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -83,10 +83,11 @@
     "NAV-09": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36, reguläres ZIP 31f8f30e | v76 2930c03, entpackte EXE",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36, reguläres ZIP 31f8f30e | v76 2930c03, entpackte EXE | v186 / c5f60039, installierte EXE",
       "evidence": [
         "docs/evidence/windows-goal-local/ui-observations.json",
-        "docs/evidence/windows-goal-local/safe-07-windows-v76-context-menu-lifetime-2930c03.json"
+        "docs/evidence/windows-goal-local/safe-07-windows-v76-context-menu-lifetime-2930c03.json",
+        "docs/evidence/windows-goal-local/nav-04-05-09-v186-pane-history-path-errors-and-context.json"
       ]
     },
     "PLACE-01": {
@@ -1117,19 +1118,21 @@
     "START-05": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v186 / c5f60039, installierte EXE",
       "evidence": [
         "docs/evidence/windows-acceptance-20261208/final-cli-forwarding.json",
-        "docs/evidence/windows-goal-local/windows-smb-browse-and-folder-forwarding-4f0e047.json"
+        "docs/evidence/windows-goal-local/windows-smb-browse-and-folder-forwarding-4f0e047.json",
+        "docs/evidence/windows-goal-local/start-05-06-v186-profile-handoff-and-unicode-arguments.json"
       ]
     },
     "START-06": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v186 / c5f60039, installierte EXE",
       "evidence": [
         "docs/evidence/windows-acceptance-20261208/final-cli-forwarding.json",
-        "docs/evidence/windows-acceptance-20261208/final-cli-fork-processes.log"
+        "docs/evidence/windows-acceptance-20261208/final-cli-fork-processes.log",
+        "docs/evidence/windows-goal-local/start-05-06-v186-profile-handoff-and-unicode-arguments.json"
       ]
     },
     "START-07": {
@@ -1169,17 +1172,19 @@
     "NAV-04": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36, reguläres ZIP 31f8f30e",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36, reguläres ZIP 31f8f30e | v186 / c5f60039, installierte EXE",
       "evidence": [
-        "docs/evidence/windows-goal-local/ui-observations.json"
+        "docs/evidence/windows-goal-local/ui-observations.json",
+        "docs/evidence/windows-goal-local/nav-04-05-09-v186-pane-history-path-errors-and-context.json"
       ]
     },
     "NAV-05": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36, reguläres ZIP 31f8f30e",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36, reguläres ZIP 31f8f30e | v186 / c5f60039, installierte EXE",
       "evidence": [
-        "docs/evidence/windows-goal-local/nav-05.json"
+        "docs/evidence/windows-goal-local/nav-05.json",
+        "docs/evidence/windows-goal-local/nav-04-05-09-v186-pane-history-path-errors-and-context.json"
       ]
     },
     "NAV-06": {
@@ -1917,6 +1922,7 @@
     "docs/evidence/windows-goal-local/nav-03-windows-v140-native-parent-selection-a2236cfc.json": "d44438236429f1276a1768043310776ff509091aee806d53332c0e5391edc214",
     "docs/evidence/windows-goal-local/ui-observations.json": "c5c05cae9aaf3b4aa0efb8ca678be7e95ef4769a6d0ab11b570417ab55e9ad58",
     "docs/evidence/windows-goal-local/safe-07-windows-v76-context-menu-lifetime-2930c03.json": "b1f669ad7e87e9ee48ae3212d865f43791da25b236ef37cfc92fe9416b53bb05",
+    "docs/evidence/windows-goal-local/nav-04-05-09-v186-pane-history-path-errors-and-context.json": "82d61dcb89cbef2cc8d6fdb736f51e99fadda238e29b6bce8ce20973b79570bd",
     "docs/evidence/windows-goal-local/place-01-native-all-visible-usb-and-two-clouds-20261211.json": "58f83884daf5a82b15444b0139f9c033568b092be5ae411158293f541ee78290",
     "docs/evidence/windows-goal-local/windows-external-winfsp-pane-label-f3ff167.json": "af694a2c5d50b5a076a1418d066651b72083da7f2e82f2e471ac399201e19565",
     "docs/evidence/windows-goal-local/windows-v157-one-drive-place-after-old-test-mount-cleanup.json": "9bf1866ae2fceb0ad6aea8102bdeca347dc20bdc145ca5e00d0611f62b4c574e",
@@ -2235,6 +2241,7 @@
     "docs/evidence/windows-goal-local/start-02-windows-v109-isolated-shell-shortcut-74597d77.json": "b47e458d6251fe9eba1e95dd7b5e09783c6bd58a64c421f67d0a700d575e961e",
     "docs/evidence/windows-goal-local/start-04-07-installed-9689366.json": "8c60d396a75eeed3fa09e50690d4913b50b5e570d06aa8149c83e7f5fb2a8eb6",
     "docs/evidence/windows-acceptance-20261208/final-cli-forwarding.json": "d71295db9e590f93305809bab7611c64cdfcd665665b07a6f791717d102918ee",
+    "docs/evidence/windows-goal-local/start-05-06-v186-profile-handoff-and-unicode-arguments.json": "03dd605dfe032da0b15fc081559193ca99654fcd82e4e6ca8245efb53681f81f",
     "docs/evidence/windows-acceptance-20261208/final-cli-fork-processes.log": "e2925a22f29e4602cc1f5642e30e3b9219128b42000c71eb82e1450052249cc5",
     "docs/evidence/windows-goal-local/windows-macos-tree-width-3e581f2.json": "43aec840d54e9a3843762dede6db74d6e9c11de8346578fa4eab00e30a72d521",
     "docs/evidence/windows-goal-local/start-08-real-version-legacy-and-manual-pause-20261211.json": "ff7f33bef198ddcc3141418980dbacc1145756eff298f00e6ba6e3ad16b5305a",

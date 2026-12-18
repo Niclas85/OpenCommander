@@ -1,0 +1,57 @@
+{
+  "build": "Installed Windows v186",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "cases": {
+    "START-06": {
+      "status": "passed",
+      "special_arguments": [
+        {
+          "argument_type": "absolute path",
+          "folder": "QA Grüezi & (日本語) !",
+          "exact_path_and_matching_witness": true,
+          "launcher_exit_code": 0
+        },
+        {
+          "argument_type": "file URI",
+          "folder": "QA Grüße # + & 100%",
+          "exact_path_and_matching_witness": true,
+          "launcher_exit_code": 0
+        }
+      ],
+      "invalid_file_uri_exit": 2,
+      "error_message_observed": true,
+      "error_last_line": "OpenCommander.exe: error: Invalid file URL. Use an absolute folder path or file URL.",
+      "malformed_argument_kept_original_window_and_path": true
+    },
+    "START-05": {
+      "status": "passed",
+      "first_profile_pid": 49028,
+      "second_profile_pid": 25444,
+      "same_profile_launcher_forwarded_and_exited": true,
+      "profile_lock_owner_unchanged": true,
+      "second_profile_retained_own_both_panes": true,
+      "journal_paths_private_and_no_spurious_history": true
+    }
+  },
+  "native_graceful_shutdown_both_profiles_and_lock_cleanup": true,
+  "synthetic_files_unchanged_sha256": {
+    "Initial A\\QA witness 0.txt": "d88f439c6a7ee8383897314163d267d4295c1bdc84dd02ee1e4dde41183ed04a",
+    "Opposite A\\QA witness 1.txt": "22f159b56fc609533eb34b7beb909f265c5b55281270ff1958d6fcb6db07c8ed",
+    "Initial B\\QA witness 2.txt": "406f1d91ff46e35dfbcf46d1df0b8adc73d652b7828f2942f6a8c2bde6ca1672",
+    "Opposite B\\QA witness 3.txt": "356fcb8707f3e644633bf184f85c411d2450b5014e73fa7a6f006de9f51d6bfe",
+    "QA Grüezi & (日本語) !\\QA witness 4.txt": "049904276857276bc049dcb177c65fda77a078535f712509fd19d5fe11e499e3",
+    "QA Grüße # + & 100%\\QA witness 5.txt": "feb12964bba5c5580ece5a09a52752df3de0901c0604b1ea392398e3902891d8"
+  },
+  "status": "passed",
+  "owned_windows_closed": true,
+  "scope": "Installed Windows executable. Two isolated profiles on a private desktop. Startup arguments passed directly to the Windows process without a command shell."
+}
