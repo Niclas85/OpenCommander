@@ -1,0 +1,282 @@
+{
+  "build": "Installed native Windows v186",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "scope": "Private Windows desktop, packaged executable, synthetic local NTFS media and ZIP members.",
+  "local_image_gallery_and_text": {
+    "build": "Installed Windows v186",
+    "package": {
+      "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "zip_bytes": 127207844,
+      "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+      "checked_publisher_google": true
+    },
+    "cases": {
+      "MEDIA-01": {
+        "status": "passed",
+        "picture_keyboard_round_trip": true,
+        "selection_restored_after_close": true,
+        "rendered": {
+          "01-local.jpg": {
+            "name": "render-01-local.png",
+            "sha256": "6b51bbf4e63a5201c08ddb6cf0f0bb2caa92e9ce6cef058e1576cdd00e5cae85",
+            "width": 1056,
+            "height": 799,
+            "matching_sample_pixels": 1102,
+            "local_capture_path": "build/qa-v186-executable-version/8a862ef796/render-01-local.png"
+          },
+          "02-local.jpeg": {
+            "name": "render-02-local.png",
+            "sha256": "6130adbb156116d70ce2c37228f799a3bbefff45c22f96cdff3eb92c2445fbd8",
+            "width": 1056,
+            "height": 799,
+            "matching_sample_pixels": 1102,
+            "local_capture_path": "build/qa-v186-executable-version/8a862ef796/render-02-local.png"
+          },
+          "03-local.png": {
+            "name": "render-03-local.png",
+            "sha256": "af237e2d988f1133b54823b77c7f266e36703b58ca9a0d50634152af79477b3f",
+            "width": 1056,
+            "height": 799,
+            "matching_sample_pixels": 1102,
+            "later_reopen_capture": {
+              "path": "build/qa-v186-executable-version/8a862ef796/render-03-local.png",
+              "sha256": "b06fa65c30a3d5fd13d6c3420bb3a5748113331c7437b1e6b91eaf5e3e9cd366"
+            },
+            "capture_note": "The second successful opening wrote over the original PNG screenshot."
+          },
+          "04-local.webp": {
+            "name": "render-04-local.png",
+            "sha256": "78cc597a585479a1bc29eb79b570ac7e3e2666a82c8954c24bd28d0ef887370d",
+            "width": 1056,
+            "height": 799,
+            "matching_sample_pixels": 1102,
+            "local_capture_path": "build/qa-v186-executable-version/8a862ef796/render-04-local.png"
+          },
+          "05-local.gif": {
+            "name": "render-05-local.png",
+            "sha256": "9d7dd8da6baf560ef01bd732e034d9433b7ddf33aa2f14431ba36d6f0bdce25a",
+            "width": 1056,
+            "height": 799,
+            "matching_sample_pixels": 1102,
+            "local_capture_path": "build/qa-v186-executable-version/8a862ef796/render-05-local.png"
+          }
+        }
+      },
+      "MEDIA-03": {
+        "status": "passed",
+        "errors": {
+          "06-corrupt.jpg": {
+            "retry_visible": true,
+            "messages": [
+              "Unable to read image data"
+            ]
+          },
+          "07-renamed.png": {
+            "retry_visible": true,
+            "messages": [
+              "Unsupported image format"
+            ]
+          }
+        },
+        "valid_image_reopened_after_failure": true
+      },
+      "MEDIA-10": {
+        "status": "passed",
+        "text": {
+          "QA UTF-8.txt": {
+            "visible_characters": 23,
+            "bounded": true
+          },
+          "QA binary.bin": {
+            "visible_characters": 46,
+            "bounded": true
+          },
+          "QA text limit.txt": {
+            "visible_characters": 2097191,
+            "bounded": true
+          }
+        }
+      },
+      "MEDIA-08": {
+        "status": "partial_scope",
+        "both_direction_controls_disabled_and_no_wrap": true,
+        "typed_arrows_kept_only_image_and_source_folder": true,
+        "single_image_removal_not_repeated": true
+      }
+    },
+    "initial_sha256": {
+      "QA Pictures\\01-local.jpg": "27b90a60d0fa7c09d43699e5ce41fe34bcc6b4ffc3316da19594b4d3388a0809",
+      "QA Pictures\\02-local.jpeg": "733299922a932e36fa8e15fbda8d7c6dc51a010cc4b29d58dfd6c18d160cb69f",
+      "QA Pictures\\03-local.png": "2c4adb6888232105601c70080657e28984604ccc34cc727ce5dd1d28a07961ba",
+      "QA Pictures\\04-local.webp": "63dd52524a20821baca21e7aeb09eb663787b4a3ca7a5d21a051594b9fb9d449",
+      "QA Pictures\\05-local.gif": "13ad01fd89eeda4fccd256d09c58065ea8930f0acbe5354208b72fb93532b9ed",
+      "QA Pictures\\06-corrupt.jpg": "7f61d43a19733c0f0c1e9aecf20840a921b8f222ba750391e64f41d0a9fe80d8",
+      "QA Pictures\\07-renamed.png": "5b3ea7fc92bb90d8d96defce4c7a00406450686425045897b164439ff2e77854",
+      "QA Pictures\\08-QA-video.mp4": "f71e0736734920ccd13d461d266239a87276673a5cda5e9f65641f18ad88bdd7",
+      "QA Pictures\\09-QA-audio.wav": "86ce8cac06f33fcae21d69cc4bab502157d25bdf5044d1e06781e83415f15f99",
+      "QA Pictures\\QA binary.bin": "c3446a5ef14af7478700869334b7d643cea6e211dd8c540ff7f190204fc2ec00",
+      "QA Pictures\\QA text limit.txt": "b139ef528d645e42d69f020102036c6eaa7f54d05afa9dcaceace18850d7b865",
+      "QA Pictures\\QA UTF-8.txt": "d97bfc700b80b010273f6c0d4391f66bc9a52f61896d2273177367a989b0ae4e",
+      "QA single image\\Only picture.png": "2c4adb6888232105601c70080657e28984604ccc34cc727ce5dd1d28a07961ba",
+      "QA single image\\Unrelated sentinel.txt": "f2d2a1dc07c48f72cfb73ac8bdf67869ad07050cf138405893e32928ee7b74cf",
+      "QA second pane\\QA opposite pane witness.txt": "f01d7670b9ed99de522c0434c38ed5db793132ba741d51686a79c1404a901113"
+    },
+    "all_test_contents_unchanged": true,
+    "status": "passed",
+    "owned_windows_closed": true
+  },
+  "single_image_and_archive": {
+    "build": "Installed Windows v186",
+    "package": {
+      "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "zip_bytes": 127207844,
+      "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+      "checked_publisher_google": true
+    },
+    "cases": {
+      "MEDIA-11": {
+        "status": "passed",
+        "archive_bytes_unchanged": "2414806e856b4ccedc5188e471f71d476260c6652a18d20155a2dac8fcc3e6d1",
+        "archive_deletion_control_disabled_and_delete_key_explained": true,
+        "keyboard_navigation_both_directions": true,
+        "preview_extraction_cache_removed": true,
+        "rendered": [
+          {
+            "name": "render-QA Zip first.png",
+            "sha256": "53b2a4409cf7a1ceab29eb4391548b79b5d8078dbac4191e55dbff8cf7f800ad",
+            "width": 1056,
+            "height": 799,
+            "matching_sample_pixels": 1102,
+            "local_capture_path": "build/qa-v186-executable-version/6d0203edf9/render-QA Zip first.png"
+          },
+          {
+            "name": "render-QA Zip second.png",
+            "sha256": "e1d14a8b9114c899b6ea75513ec5240e3594963bc450398099291a82b32a75dd",
+            "width": 1056,
+            "height": 799,
+            "matching_sample_pixels": 1102,
+            "local_capture_path": "build/qa-v186-executable-version/6d0203edf9/render-QA Zip second.png"
+          }
+        ]
+      },
+      "MEDIA-08": {
+        "status": "passed",
+        "no_wrap_for_single_item": true,
+        "cancel_kept_file_and_preview": true,
+        "last_removal_closed_preview": true,
+        "restored_image_sha256": "8e63dc08d44364bb53ac1321280d2c98b68661bdf7d5dba0323a89210fa66f40",
+        "unrelated_control_sha256": "dfae967912816d5da52489a70b379bb454f0f9dc5b46b2bc67fc55c0b5a3ccb9"
+      }
+    },
+    "status": "passed",
+    "owned_windows_closed": true
+  },
+  "playback_controls": {
+    "build": "Installed Windows v186",
+    "package": {
+      "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "zip_bytes": 127207844,
+      "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+      "checked_publisher_google": true
+    },
+    "case": "MEDIA-05",
+    "source_file_sha256": {
+      "QA picture.png": "8e63dc08d44364bb53ac1321280d2c98b68661bdf7d5dba0323a89210fa66f40",
+      "QA video.mp4": "9a1cd045975a64ee05251a05d4c820fe9ee8df7d045b4bfb5994e5280f2c00d2",
+      "QA audio.wav": "7f81ab7656af6047b5324dece71b552ff3b24534c920e727c321cdff8f99845d"
+    },
+    "initial_video_controls": [
+      [
+        "OpenCommander",
+        "ControlType.Pane",
+        true
+      ],
+      [
+        "3 / 3  ·  QA video.mp4",
+        "ControlType.Text",
+        true
+      ],
+      [
+        "",
+        "ControlType.Pane",
+        true
+      ],
+      [
+        "",
+        "ControlType.Group",
+        true
+      ],
+      [
+        "",
+        "ControlType.Group",
+        true
+      ],
+      [
+        "",
+        "ControlType.Text",
+        true
+      ],
+      [
+        "Previous media",
+        "ControlType.Button",
+        true
+      ],
+      [
+        "Ⅱ",
+        "ControlType.Button",
+        true
+      ],
+      [
+        "Playback position",
+        "ControlType.Slider",
+        true
+      ],
+      [
+        "Next media",
+        "ControlType.Button",
+        false
+      ],
+      [
+        "Move to trash",
+        "ControlType.Button",
+        true
+      ]
+    ],
+    "initial_video_shot": {
+      "name": "native-video-start.png",
+      "sha256": "3cb092845e54c56c986f5b7ee370b7af65bb117c259da7226ec3433779489bed",
+      "width": 1056,
+      "height": 799,
+      "local_capture_path": "build/qa-v186-executable-version/b0cbaa6552/native-video-start.png"
+    },
+    "status": "passed_visible_variant",
+    "video_play_pause_by_space": true,
+    "enabled_video_seek_control": true,
+    "image_hides_playback_controls_and_renders_after_video": true,
+    "audio_opens_with_no_stale_video_slider": true,
+    "audio_device_output_not_measured": true,
+    "owned_windows_closed": true
+  },
+  "qualification": "The audio fixture is silent. The visual state and absence of stale video controls were checked. Acoustic output was not measured."
+}

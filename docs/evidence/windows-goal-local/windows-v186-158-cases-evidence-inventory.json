@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "2fb443a47e7435c390438b5e5ef00d2c5df85adde4e0cfdc300a3eaee9334867",
+  "matrix_sha256": "d5fced61ef202fc5296433b31417c4615104278d5745c6f9c8c1b715fb1ba229",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 503,
-  "reference_count": 750,
+  "referenced_artifact_count": 504,
+  "reference_count": 756,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -907,9 +907,10 @@
     "MEDIA-01": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 99bf215, reguläres ZIP 9E8F788A",
+      "version_record": "Windows 0.3.25rc13 x64 / 99bf215, reguläres ZIP 9E8F788A | v186 / c5f60039, installierte EXE",
       "evidence": [
-        "docs/evidence/windows-goal-local/media-image-and-av-ui.json"
+        "docs/evidence/windows-goal-local/media-image-and-av-ui.json",
+        "docs/evidence/windows-goal-local/media-v186-native-local-preview-formats-controls-and-zip.json"
       ]
     },
     "MEDIA-02": {
@@ -1571,28 +1572,31 @@
     "MEDIA-03": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 99bf215, reguläres ZIP 9E8F788A | v149 / 4b4f1fca",
+      "version_record": "Windows 0.3.25rc13 x64 / 99bf215, reguläres ZIP 9E8F788A | v149 / 4b4f1fca | v186 / c5f60039, installierte EXE",
       "evidence": [
         "docs/evidence/windows-goal-local/media-image-and-av-ui.json",
-        "docs/evidence/windows-goal-local/windows-v149-context-menu-toolbar-preview-4b4f1fca.json"
+        "docs/evidence/windows-goal-local/windows-v149-context-menu-toolbar-preview-4b4f1fca.json",
+        "docs/evidence/windows-goal-local/media-v186-native-local-preview-formats-controls-and-zip.json"
       ]
     },
     "MEDIA-05": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 99bf215, reguläres ZIP 9E8F788A",
+      "version_record": "Windows 0.3.25rc13 x64 / 99bf215, reguläres ZIP 9E8F788A | v186 / c5f60039, installierte EXE",
       "evidence": [
         "docs/evidence/windows-goal-local/media-image-and-av-ui.json",
-        "docs/evidence/windows-goal-local/media-05-audio-state.json"
+        "docs/evidence/windows-goal-local/media-05-audio-state.json",
+        "docs/evidence/windows-goal-local/media-v186-native-local-preview-formats-controls-and-zip.json"
       ]
     },
     "MEDIA-08": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Korrekturen, natives Qt mit Test-ZIP 031ec7d11458",
+      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Korrekturen, natives Qt mit Test-ZIP 031ec7d11458 | v186 / c5f60039, installierte EXE",
       "evidence": [
         "docs/evidence/windows-goal-local/cloud-10-and-media-04-06-07-08-12-native-windows.json",
-        "docs/evidence/windows-goal-local/media-08-native-local-single-image-b947691.json"
+        "docs/evidence/windows-goal-local/media-08-native-local-single-image-b947691.json",
+        "docs/evidence/windows-goal-local/media-v186-native-local-preview-formats-controls-and-zip.json"
       ]
     },
     "MEDIA-09": {
@@ -1615,21 +1619,23 @@
     "MEDIA-10": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / f3bf05f, reguläres ZIP 20ca0820",
+      "version_record": "Windows 0.3.25rc13 x64 / f3bf05f, reguläres ZIP 20ca0820 | v186 / c5f60039, installierte EXE",
       "evidence": [
         "docs/evidence/windows-goal-local/media-10-frozen-before.json",
         "docs/evidence/windows-goal-local/media-10-frozen-after.json",
         "docs/evidence/windows-goal-local/media-10-windows-after.xml",
         "docs/evidence/windows-goal-local/media-10-linux-after.xml",
-        "docs/evidence/windows-goal-local/media-10-package.json"
+        "docs/evidence/windows-goal-local/media-10-package.json",
+        "docs/evidence/windows-goal-local/media-v186-native-local-preview-formats-controls-and-zip.json"
       ]
     },
     "MEDIA-11": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 99bf215, reguläres ZIP 9E8F788A",
+      "version_record": "Windows 0.3.25rc13 x64 / 99bf215, reguläres ZIP 9E8F788A | v186 / c5f60039, installierte EXE",
       "evidence": [
-        "docs/evidence/windows-goal-local/media-image-and-av-ui.json"
+        "docs/evidence/windows-goal-local/media-image-and-av-ui.json",
+        "docs/evidence/windows-goal-local/media-v186-native-local-preview-formats-controls-and-zip.json"
       ]
     },
     "MEDIA-12": {
@@ -2194,6 +2200,7 @@
     "docs/evidence/windows-goal-local/device-04-windows-v159-native-ntfs-eec043fa.json": "f3fa959970a6c36aefbe55647ba1de26ec3eaaebe4955f2b20a9e5e8ad24669b",
     "docs/evidence/windows-goal-local/device-04-windows-v162-native-ntfs-readonly-02cc8061.json": "4a8e9634d98aa7cb52a4cc4a3653d5ecf11ade47ad14f3c41e0c6e382d7fd1b2",
     "docs/evidence/windows-goal-local/media-image-and-av-ui.json": "766507fcbf13bcd89e824928f3015ef463d8e7c6f62688ac85e570cf369e1e08",
+    "docs/evidence/windows-goal-local/media-v186-native-local-preview-formats-controls-and-zip.json": "9b1874da94689d55a1e254166c0f2d50940abefeee0ec6947ef3ae38428f0164",
     "docs/evidence/windows-goal-local/archive-format-ui.json": "66e78c32ebf7697ac72cf6342d2da238c1e5658ff6dfb4485707394157e35d39",
     "docs/evidence/windows-goal-local/windows-v186-p0-archive-formats-extraction.json": "ff40430f160132f512ef27cb602a7d5ac0650d0b8ef013671ea1c1329742749b",
     "docs/evidence/windows-goal-local/arch-02.json": "09d1d1650dc99c2db3a4b76a820768481ccceae184882f0646d2a572d7800fc5",
