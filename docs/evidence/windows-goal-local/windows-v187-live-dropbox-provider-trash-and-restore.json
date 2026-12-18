@@ -1,0 +1,49 @@
+{
+  "package": {
+    "product_commit": "35415136d4d11f51e4b9b485d679d90fac71a79a",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "70a283b94244597492ccedf41a576da1be0a944169d4410ce6a47cf2ae890116",
+    "zip_bytes": 127206498,
+    "bundle_exe_sha256": "01a65814e1399ecc375e147bfe461306e41e53045008ec6d83fec6d983bdfb05",
+    "manifest_sha256": "bcf7e647b9b9a0c591cdc4a76616cc6cd5256083a87ea86c83ac5bbce436f7eb",
+    "checked_publisher_google": true
+  },
+  "network": "live providers via saved sessions",
+  "results": {
+    "provider": "Dropbox",
+    "qa_parent": "OpenCommander-QA-preview-a9bc78cdc229476da03eeeaf0a5caf5b",
+    "fixture_child": "OpenCommander-QA-v187-trash-98cc7b6fbbb741f18b6f519f499ee4de",
+    "fixture_file": "QA synthetic trash verification.txt",
+    "fixture_sha256": "8bc4efa793e956fd9bec348099fbc94bcc391bffbe08e5674d7f3ec1cbf910bb",
+    "provider_active_http_status": 200,
+    "cancel_preserves_original_id": true,
+    "provider_deleted_metadata_http_status": 200,
+    "provider_revisions_http_status": 200,
+    "provider_trash_contains_same_provider_id": true,
+    "active_provider_listing_empty": true,
+    "app_listing_item_removed": true,
+    "no_mount_content_transfer": true,
+    "no_local_destination_or_recovery_copy": true,
+    "provider_receipt": true,
+    "provider_restore_http_status": 200,
+    "provider_restore_returns_same_id_and_sha256": true,
+    "restored_file_visible_after_restart": true,
+    "status": "passed",
+    "fixture_child_no_longer_listed": true,
+    "isolated_configs_removed": true,
+    "test_window_closed": true
+  },
+  "normal_profile_unchanged": true,
+  "build": "Windows v187 extracted package",
+  "cases": [
+    "TRASH-01",
+    "TRASH-02",
+    "TRASH-04",
+    "708-TRASH-DROPBOX"
+  ],
+  "scope": "One ordinary synthetic file inside a new child of the confirmed Dropbox QA folder. Real Dropbox API, saved session, actual packaged EXE and app-managed WinFsp.",
+  "restore_method": "The independent Dropbox API confirmed deleted metadata and the original revision. Restoring by that exact path and revision returned the same provider ID and content SHA-256.",
+  "cleanup": "Moved the synthetic QA child folder to Dropbox Deleted files after verifying the restored file. No permanent deletion.",
+  "api_reference": "https://opensource.dropbox.com/SwiftyDropbox/api-docs/latest/Classes/FilesRoutes.html"
+}
