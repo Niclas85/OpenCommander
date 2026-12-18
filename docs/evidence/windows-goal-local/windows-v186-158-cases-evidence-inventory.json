@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "fa0cc54344f00f12f2fdee2700c82ec72a005681975edafaef576a248c2fc1a2",
+  "matrix_sha256": "29af5f89785d1de29fcdaaea9d801c3691b1152475e59546748b00ae67b944c5",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 565,
-  "reference_count": 848,
+  "referenced_artifact_count": 566,
+  "reference_count": 850,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -619,7 +619,7 @@
     "AUTH-01": {
       "priority": "P0",
       "recorded_result": "Teilbelegt",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v143 c2a13819 | v144 aa5005b1",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v143 c2a13819 | v144 aa5005b1 | installierte v186 / c5f60039 (Live-Neustart und kontrollierte OAuth-Rückrufe)",
       "evidence": [
         "docs/evidence/windows-acceptance-20261208/final-targeted-ui.xml",
         "docs/evidence/windows-acceptance-20261208/final-core.xml",
@@ -628,7 +628,9 @@
         "docs/evidence/windows-goal-local/reg-xp-137-oauth-port-packaged-b7be091.json",
         "docs/evidence/windows-goal-local/windows-earlier-installed-oauth-and-provider-rejection-reconciled.json",
         "docs/evidence/windows-goal-local/auth-01-windows-v143-onedrive-draft-lock-c2a13819.json",
-        "docs/evidence/windows-goal-local/auth-01-windows-v144-renewable-draft-aa5005b1.json"
+        "docs/evidence/windows-goal-local/auth-01-windows-v144-renewable-draft-aa5005b1.json",
+        "docs/evidence/windows-goal-local/windows-v186-three-live-cloud-qa-existing-sessions.json",
+        "docs/evidence/windows-goal-local/auth-03-09-v186-browser-handoff-and-client-change.json"
       ]
     },
     "AUTH-03": {
@@ -2202,10 +2204,11 @@
     "docs/evidence/windows-goal-local/windows-earlier-installed-oauth-and-provider-rejection-reconciled.json": "f032d32dc8c440376489a90ca7abb048bbb6286a6e33e65cc5afc6f289fdd3df",
     "docs/evidence/windows-goal-local/auth-01-windows-v143-onedrive-draft-lock-c2a13819.json": "7cc084cebcebc3a87ab4752eac7bedd3ca7eb452d14c8d1dfc5fb4cedf317803",
     "docs/evidence/windows-goal-local/auth-01-windows-v144-renewable-draft-aa5005b1.json": "eeb5392aefeca80f1c790bb583ca241050f221b0cb4b9d587c66c7f534456534",
+    "docs/evidence/windows-goal-local/windows-v186-three-live-cloud-qa-existing-sessions.json": "59453f3e23f0704e7abb982bbe6c452838a54cd7bd5010570b2a1a4ffcb70348",
+    "docs/evidence/windows-goal-local/auth-03-09-v186-browser-handoff-and-client-change.json": "9c3f9d981349e4c5a85e0448e7b987998222dd96d5f42f065a955b100b9ae9fc",
     "docs/evidence/windows-goal-local/reg-cloud-32-windows-2f07efd.json": "657ef5a130c929a83e97f1fbc428f18411f741523e3a5c83b699814cb42f3d87",
     "docs/evidence/windows-goal-local/auth-03-native-oauth-abort-denial-timeout-restart-20261211.json": "40a0105642cea4fc891457370f2797d422e3878032ca9cc0e5044f6abe4bb05d",
     "docs/evidence/windows-goal-local/reg-auth-05-windows-onedrive-device-code-b7a1394.json": "3c451cbdb3fc55e727ee9408d93c22a9f621763ad2f1f196c04801038693ab52",
-    "docs/evidence/windows-goal-local/auth-03-09-v186-browser-handoff-and-client-change.json": "9c3f9d981349e4c5a85e0448e7b987998222dd96d5f42f065a955b100b9ae9fc",
     "docs/evidence/windows-acceptance-20261118-servers/onedrive-drive-choice-live.json": "be2c72c5f46b71c71f73c29a94e210c311bb904247074380894bcfccd9564129",
     "docs/evidence/windows-goal-local/auth-04-windows-v54-onedrive-drive-choice-5b339ab.json": "a62c4182f2515c10c0400f830118af842c30f131b328d84081b09005bd4fcdba",
     "docs/evidence/windows-goal-local/auth-04-v159-onedrive-drive-choice-restart-eec043fa.json": "52a394d5dc36badd1468739cc8a0a07532623e9d387cd48ab720889d18a29375",
