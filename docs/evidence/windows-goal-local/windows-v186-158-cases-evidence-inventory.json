@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "838428ea1d12881a1034798927e8f5fc9f0221907a51fece4c7e0784805aa9ac",
+  "matrix_sha256": "4692efcc45557ce5a07d0317aeb73addd856467054f3589213a88cbf592e031d",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 508,
-  "reference_count": 765,
+  "referenced_artifact_count": 511,
+  "reference_count": 769,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -368,7 +368,7 @@
     "REC-03": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 und 5f009db (Einzeldatei-Live-Nachtest) | dc5ebdd | e3f0b96 | ed50e11 | ac5c9a2 für REG-CLOUD-20 | 9b6e42b für REG-CLOUD-13 | v73 1c1298c, entpackte EXE | v183 / 27401dd2 (Kurzabnahme)",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 und 5f009db (Einzeldatei-Live-Nachtest) | dc5ebdd | e3f0b96 | ed50e11 | ac5c9a2 für REG-CLOUD-20 | 9b6e42b für REG-CLOUD-13 | v73 1c1298c, entpackte EXE | v183 / 27401dd2 (Kurzabnahme) | installierte v186 / c5f60039 (physischer exFAT-Quellordner)",
       "evidence": [
         "docs/evidence/windows-goal-local/reg-cloud-36-provider-replacement-undo-5f009db.json",
         "docs/evidence/windows-goal-local/reg-xp-016-windows-full-target-resume-0a56ef2.json",
@@ -382,7 +382,8 @@
         "docs/evidence/windows-goal-local/reg-cloud-20-windows-dropbox-verified-checkpoint-ac5c9a2.json",
         "docs/evidence/windows-goal-local/reg-cloud-13-windows-dropbox-smb-partial-staging-9b6e42b.json",
         "docs/evidence/windows-goal-local/reg-xp-016-windows-v73-native-target-enospc-1c1298c.json",
-        "docs/evidence/windows-goal-local/windows-v183-short-native-function-acceptance-27401dd2.json"
+        "docs/evidence/windows-goal-local/windows-v183-short-native-function-acceptance-27401dd2.json",
+        "docs/evidence/windows-goal-local/reg-fs-04-v186-physical-exfat-source-abrupt-restart-c5f60039.json"
       ]
     },
     "REC-04": {
@@ -854,7 +855,7 @@
     "DEVICE-01": {
       "priority": "P0",
       "recorded_result": "Teilbelegt",
-      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Korrekturen, natives Qt mit Test-ZIP 75eb97e38a1b | 440e16b, 3179729 und 6117f01, entpackte EXE | Windows v110 x64 / 5c73572a, nativer Windows-Qt-Nachtest aus Paketcode | Windows v130 x64 / 2893b19b, entpackte EXE | Windows v132 x64 / 67c14b0b, entpackte EXE | Windows v133 x64 / 90288c4b, entpackte EXE | v184 / e5da7abf (physischer SanDisk, lesend)",
+      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Korrekturen, natives Qt mit Test-ZIP 75eb97e38a1b | 440e16b, 3179729 und 6117f01, entpackte EXE | Windows v110 x64 / 5c73572a, nativer Windows-Qt-Nachtest aus Paketcode | Windows v130 x64 / 2893b19b, entpackte EXE | Windows v132 x64 / 67c14b0b, entpackte EXE | Windows v133 x64 / 90288c4b, entpackte EXE | v184 / e5da7abf (physischer SanDisk, lesend) | installierte v186 / c5f60039 (vorhandener SanDisk, lesend)",
       "evidence": [
         "docs/evidence/windows-goal-local/reg-xp-095-windows-external-dvd-removal-440e16b.json",
         "docs/evidence/windows-goal-local/device-01-sandisk-read-only-20261211.json",
@@ -866,7 +867,8 @@
         "docs/evidence/windows-goal-local/device-01-windows-v130-garmin-wpd-2893b19b.json",
         "docs/evidence/windows-goal-local/windows-v130-v132-native-views-and-portable-icon.json",
         "docs/evidence/windows-goal-local/device-01-windows-v133-connections-mount-90288c4b.json",
-        "docs/evidence/windows-goal-local/device-06-v184-native-sandisk-read-and-case-undo-e5da7abf.json"
+        "docs/evidence/windows-goal-local/device-06-v184-native-sandisk-read-and-case-undo-e5da7abf.json",
+        "docs/evidence/windows-goal-local/windows-v186-standard-rights-ten-case-retest.json"
       ]
     },
     "DEVICE-03": {
@@ -1556,7 +1558,7 @@
     "DEVICE-06": {
       "priority": "P1",
       "recorded_result": "Teilbelegt",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v146 / 469e1728 | v147 / 9cf148b5 | v183 / 27401dd2 (NTFS-D1) | v183 / 27401dd2 (NTFS und natives SMB in beide Richtungen) | v184 / e5da7abf (physischer SanDisk, lesend) | v185 / 00a86747 (physischer SanDisk lesend und SMB-D1)",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v146 / 469e1728 | v147 / 9cf148b5 | v183 / 27401dd2 (NTFS-D1) | v183 / 27401dd2 (NTFS und natives SMB in beide Richtungen) | v184 / e5da7abf (physischer SanDisk, lesend) | v185 / 00a86747 (physischer SanDisk lesend und SMB-D1) | installierte v186 / c5f60039 (physischer exFAT-Lesetest und natives SMB-D1)",
       "evidence": [
         "docs/evidence/windows-acceptance-20261208/native-probes.json",
         "docs/evidence/windows-acceptance-20261208/host-and-exfat.json",
@@ -1574,7 +1576,9 @@
         "docs/evidence/windows-goal-local/device-06-v183-native-smb-d1-bidirectional-27401dd2.json",
         "docs/evidence/windows-goal-local/device-06-v184-native-sandisk-read-and-case-undo-e5da7abf.json",
         "docs/evidence/windows-goal-local/device-06-v184-sandisk-readonly-folder-250-files-e5da7abf.json",
-        "docs/evidence/windows-goal-local/device-06-v185-sandisk-and-native-smb-00a86747.json"
+        "docs/evidence/windows-goal-local/device-06-v185-sandisk-and-native-smb-00a86747.json",
+        "docs/evidence/windows-goal-local/windows-v186-standard-rights-ten-case-retest.json",
+        "docs/evidence/windows-goal-local/device-06-v186-native-d1-smb-c5f60039.json"
       ]
     },
     "MEDIA-03": {
@@ -2036,6 +2040,7 @@
     "docs/evidence/windows-goal-local/reg-cloud-13-windows-dropbox-smb-partial-staging-9b6e42b.json": "1c76e4ff3badc41e8bbf8b857312ed7cdab677a3496b44969b8d0c1a6d0c0d09",
     "docs/evidence/windows-goal-local/reg-xp-016-windows-v73-native-target-enospc-1c1298c.json": "60e32e6dce330308c01e8b5cb01c1a50f58073c1c5bfc2eb1aa16bb60da85225",
     "docs/evidence/windows-goal-local/windows-v183-short-native-function-acceptance-27401dd2.json": "d643eb83a4f87082f0b97382b9f186e1151f9ad87cb02e9302810f526e38ce11",
+    "docs/evidence/windows-goal-local/reg-fs-04-v186-physical-exfat-source-abrupt-restart-c5f60039.json": "422dbdf45921c7346d3337588e39f693f3cece1cf71d8ddba682cfe194a3b5be",
     "docs/evidence/windows-goal-local/rec-04-native-2gib-paused-prefix-b947691.json": "ef8a4ee4bf90744b9d82a8ae09504da18c11fe2d25041588eaef91b5caaf7d71",
     "docs/evidence/windows-goal-local/reg-xp-003-resume-without-append-0a56ef2.json": "741751aa452139f13356c74fd18973020e3a683050ed32a1f60c7c9a35e34db7",
     "docs/evidence/windows-goal-local/rec-05-packaged-retest.json": "3fbc16e1548eeb6d0960a4c50afdc4ceecbc4c5e0d42d7aa07c428e2f73a138b",
@@ -2192,6 +2197,7 @@
     "docs/evidence/windows-goal-local/windows-v130-v132-native-views-and-portable-icon.json": "a05d49f3724408ab06608d8862f9e72b166a806d55c6a78aea72cd6878f90f1f",
     "docs/evidence/windows-goal-local/device-01-windows-v133-connections-mount-90288c4b.json": "d9b703d36ad292f4e357c22d90eb795de4905e16203b4a4c226f6247866293a7",
     "docs/evidence/windows-goal-local/device-06-v184-native-sandisk-read-and-case-undo-e5da7abf.json": "0f2b325d8285af370b9fd56a13ce9a613e5948d63af16550d847ac2ee8c37e8c",
+    "docs/evidence/windows-goal-local/windows-v186-standard-rights-ten-case-retest.json": "95b400f45a54d90739a3bfc85e407a3fa3662e01ec03c068d0358abc3ef5ebcf",
     "docs/evidence/windows-goal-local/device-03-windows-v125-winfsp-readback-13407cc2.json": "8f9aeb71f2e2638f925f6f0c2d3aea66eae948d3cdbdeafaa4a6b6c7f4b8273f",
     "docs/evidence/windows-goal-local/device-03-windows-v127-destination-disconnect-148c76eb.json": "680a11bc749e4102373cfcebbe9d9bec7765d51b3496b84fd3c073ad5df75653",
     "docs/evidence/windows-goal-local/device-03-v171-winfsp-reconnect-progress-83ec0480.json": "f09155af6a48a412cfe80a83104d2aa880f02943de325ed2cff36fb072c188c8",
@@ -2336,6 +2342,7 @@
     "docs/evidence/windows-goal-local/device-06-v183-native-smb-d1-bidirectional-27401dd2.json": "e15fca1230dcaf94edf693178feffde02ae54941e97d25bbe6ee0531999369f6",
     "docs/evidence/windows-goal-local/device-06-v184-sandisk-readonly-folder-250-files-e5da7abf.json": "a9b41ced389948e11e70430cdb917f5680d26990c56b248670cac1cd5e854374",
     "docs/evidence/windows-goal-local/device-06-v185-sandisk-and-native-smb-00a86747.json": "5291f1c330dcd3cb0ce194212feded49dce4cd15acabfce8b90574b95501c40e",
+    "docs/evidence/windows-goal-local/device-06-v186-native-d1-smb-c5f60039.json": "3704e96a94a90b92e8c128143ca4a77994ad6e2093fd91ea0b6859ea72d9d521",
     "docs/evidence/windows-goal-local/windows-v149-context-menu-toolbar-preview-4b4f1fca.json": "820f565c204a0ca680d80dad8c542c05ec67220a1d1957a2b1c648e4ef70d516",
     "docs/evidence/windows-goal-local/media-05-audio-state.json": "61fd5eb7035ff6e3c9515eec7b74cd46f58254780654a2c583ff790b0a2bb673",
     "docs/evidence/windows-goal-local/media-08-native-local-single-image-b947691.json": "97b61eee163f02a00d8001d303023299ccfaeff758b6baf1e6c65f2755e7caf8",
