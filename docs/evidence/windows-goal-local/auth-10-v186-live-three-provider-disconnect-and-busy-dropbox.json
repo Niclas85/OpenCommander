@@ -1,0 +1,75 @@
+{
+  "case": "AUTH-10",
+  "build": "Installed Windows v186",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "idle_live_provider_checks": {
+    "onedrive": {
+      "qa_folder": "OpenCommander-QA-preview-0548973b473f48fd8ed9c54498401c77",
+      "first_mount_pid": 25024,
+      "disconnect_status_visible": true,
+      "own_mount_detached_by_app": true,
+      "test_credentials_and_connection_retained": true,
+      "status": "passed",
+      "reopened_mount_pid": 39620,
+      "preview_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+      "independent_second_pane_unchanged": true,
+      "same_saved_qa_location_reopened": true,
+      "test_state_removed": true,
+      "owned_window_closed": true
+    },
+    "drive": {
+      "qa_folder": "OpenCommander-QA-preview-f83765eddaff46fb9051dd93065570ea",
+      "first_mount_pid": 48016,
+      "disconnect_status_visible": true,
+      "own_mount_detached_by_app": true,
+      "test_credentials_and_connection_retained": true,
+      "status": "passed",
+      "reopened_mount_pid": 22544,
+      "preview_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+      "independent_second_pane_unchanged": true,
+      "same_saved_qa_location_reopened": true,
+      "test_state_removed": true,
+      "owned_window_closed": true
+    },
+    "dropbox": {
+      "qa_folder": "OpenCommander-QA-preview-a9bc78cdc229476da03eeeaf0a5caf5b",
+      "first_mount_pid": 45716,
+      "disconnect_status_visible": true,
+      "own_mount_detached_by_app": true,
+      "test_credentials_and_connection_retained": true,
+      "status": "passed",
+      "reopened_mount_pid": 51772,
+      "preview_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+      "independent_second_pane_unchanged": true,
+      "same_saved_qa_location_reopened": true,
+      "test_state_removed": true,
+      "owned_window_closed": true
+    }
+  },
+  "reserved_live_dropbox_copy": {
+    "busy_disconnect_refused": true,
+    "source_mount_kept": true,
+    "same_job_reserved": true,
+    "verified_destination_sha256": "91d3beb88a9b2f778a6c44a1c53b63d3c79931845a9aef84b3fb414610bd1938",
+    "status": "passed",
+    "idle_disconnect_after_transfer": true,
+    "reopened_saved_qa_source": true,
+    "source_sha256_after_reopen": "91d3beb88a9b2f778a6c44a1c53b63d3c79931845a9aef84b3fb414610bd1938",
+    "owned_cloud_child_removed": true,
+    "test_state_removed": true,
+    "owned_window_closed": true,
+    "local_synthetic_transfer_files_removed": true
+  },
+  "normal_profile_unchanged": true,
+  "busy_method": "Held the test process's real Dropbox content response through TLS pass-through, with TLS unchanged and the provider account untouched.",
+  "prior_unmount_failure_witness": "auth-07-10-cloud-01-native-live-restart-disconnect-20261211.json"
+}
