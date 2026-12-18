@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "7c2052596734f32888a5b430527f76c34b49a73285c125cda031139d5de25055",
+  "matrix_sha256": "bad1e2f52168c07bd9cf25989278352e0aa03d91b1811d55cd054a29ea6753c9",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 514,
-  "reference_count": 773,
+  "referenced_artifact_count": 515,
+  "reference_count": 775,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -333,19 +333,21 @@
     "JOB-12": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 5b1a0f31112e, nativer Qt-Prüflauf",
+      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 5b1a0f31112e, nativer Qt-Prüflauf | installierte v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/job-12-native-d2-and-independent-dropbox-removal-20261211.json",
         "docs/evidence/windows-goal-local/job-03-native-parallel-1-2-4-and-local-trash.json",
-        "docs/evidence/windows-goal-local/job-12-independent-dropbox-removal-d2-full-copy-in-progress-20261211.json"
+        "docs/evidence/windows-goal-local/job-12-independent-dropbox-removal-d2-full-copy-in-progress-20261211.json",
+        "docs/evidence/windows-goal-local/job-12-13-rapid-controls-and-independent-removal-installed-v186.json"
       ]
     },
     "JOB-13": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Lokales Windows-Test-ZIP cb0327f4e1e8",
+      "version_record": "Lokales Windows-Test-ZIP cb0327f4e1e8 | installierte v186 / c5f60039",
       "evidence": [
-        "docs/evidence/windows-goal-local/job-13-native-repeated-transfer-controls.json"
+        "docs/evidence/windows-goal-local/job-13-native-repeated-transfer-controls.json",
+        "docs/evidence/windows-goal-local/job-12-13-rapid-controls-and-independent-removal-installed-v186.json"
       ]
     },
     "REC-01": {
@@ -2033,6 +2035,7 @@
     "docs/evidence/windows-goal-local/job-08-cancel-regressions.xml": "7fb5ddec91d0e9dc53eb954be8f4fe63abc2a870d0041856ccea1ac5636066e2",
     "docs/evidence/windows-goal-local/job-12-native-d2-and-independent-dropbox-removal-20261211.json": "bb8438df5039959279e365b383cab2eee3de6686d2d8c5c5c8c6c39fa7d8f7f1",
     "docs/evidence/windows-goal-local/job-12-independent-dropbox-removal-d2-full-copy-in-progress-20261211.json": "385b75c554fef41aecfc451d6a898a67162ea4edec9c65c1994cd1103afaa726",
+    "docs/evidence/windows-goal-local/job-12-13-rapid-controls-and-independent-removal-installed-v186.json": "47437863f53aa80568362258d955bea284a0d6dc21fb905be39d34b66a7b66b5",
     "docs/evidence/windows-goal-local/job-13-native-repeated-transfer-controls.json": "485d55583f709988c24e0fea35cc30912e0c52f1d5bdd65742968fdab1300fa0",
     "docs/evidence/windows-goal-local/rec-01-d2-source.json": "9fc0f16e5e5e3fa41fc53a900d7d220f71dab1edb1e3a58216cae89f06164812",
     "docs/evidence/windows-goal-local/rec-01-package.json": "38321d9fee2cfe7cd3ad1e90a80bce41caece9ea092d9e0ebe4b5ebd5c2cbed6",

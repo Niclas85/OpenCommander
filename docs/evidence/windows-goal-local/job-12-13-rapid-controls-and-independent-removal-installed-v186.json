@@ -1,0 +1,147 @@
+{
+  "build": "Installed Windows v186 / c5f60039",
+  "method": "Native Windows mouse messages at verified button positions, actual packaged EXE isolated from production state, and real WinFsp file access with controlled delayed responses on loopback WebDAV. Transfer IDs, final receipts, directory contents and SHA-256 establish execution outcomes independently of HTTP request counts.",
+  "rapid_controls": {
+    "case": "JOB-13",
+    "package": "Windows v186 / c5f60039",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "transfer_ids": {
+      "QA remote 0.bin": "28b7a4bdb1164cfd84d101353ac48a83",
+      "QA remote 1.bin": "ad1e22dbb5f343638616830574c39fbf",
+      "QA local final.bin": "78cb44042bda41f29d1cd1699840c2b3"
+    },
+    "before_controls": [
+      {
+        "Name": "Parallel: 2/2",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true
+      }
+    ],
+    "input": "Three rapid Windows mouse clicks at each verified button location for Pause, Resume and Cancel.",
+    "pause_burst": {
+      "visible_text": "Copy · QA remote 0.bin · Pause requested · waiting for file access · 0% · 0 B / 3.0 MiB",
+      "elapsed_ms": 27.0696,
+      "post_return_ms": 6.763,
+      "clicks": 3,
+      "same_control_enabled": false
+    },
+    "resume_burst": {
+      "visible_text": "Copy · QA remote 0.bin · Running · 0% · 0 B / 3.0 MiB",
+      "elapsed_ms": 17.9459,
+      "post_return_ms": 6.3152,
+      "clicks": 3,
+      "same_control_enabled": true
+    },
+    "read_requests_before_resume": 2,
+    "cancel_before": {
+      "visible_text": "Copy · QA remote 1.bin · Pause requested · waiting for file access · 0% · 0 B / 3.0 MiB",
+      "elapsed_ms": 10.3591,
+      "post_return_ms": 3.6948,
+      "clicks": 3,
+      "same_control_enabled": false
+    },
+    "cancel_burst": {
+      "visible_text": "Copy · QA remote 1.bin · Cancel requested · waiting for file access / cleanup · 0% · 0 B / 3.0 MiB",
+      "elapsed_ms": 12.5552,
+      "post_return_ms": 3.4296,
+      "clicks": 3,
+      "same_control_enabled": false
+    },
+    "status": "passed",
+    "read_attempts": {
+      "QA remote 0.bin": 5,
+      "QA remote 1.bin": 2
+    },
+    "receipt_count": 2,
+    "paused_and_resumed_job": "28b7a4bdb1164cfd84d101353ac48a83",
+    "cancelled_job": "ad1e22dbb5f343638616830574c39fbf",
+    "completed_sha256": {
+      "QA remote 0.bin": "30025a84234460401d2edecfe2e407a30553deb483fd864ce90149dc1a298791",
+      "QA local final.bin": "1448d06b08f61f56e5729215c0a505235f72e759aaa111eede0087cc27feded0"
+    },
+    "independent_control_sha256": "23367708d51e18b1b25719fb18e93b848945f42b5fcaf2dafe5aabc8fb9725b6",
+    "owned_test_window_closed": true,
+    "mount_process_closed": true
+  },
+  "rapid_controls_with_independent_ntfs_removal": {
+    "case": "JOB-13",
+    "package": "Windows v186 / c5f60039",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "transfer_ids": {
+      "QA remote 0.bin": "3dd91fde8e3f400f8d6c937081580c2d",
+      "QA remote 1.bin": "bd696977498942cb8e63d10eb0f1d775",
+      "QA local final.bin": "c782be94dca143ecaf9e8feca3ec805f"
+    },
+    "before_controls": [
+      {
+        "Name": "Parallel: 2/2",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true
+      }
+    ],
+    "input": "Three rapid Windows mouse clicks at each verified button location for Pause, Resume and Cancel.",
+    "pause_burst": {
+      "visible_text": "Copy · QA remote 0.bin · Pause requested · waiting for file access · 0% · 0 B / 3.0 MiB",
+      "elapsed_ms": 34.3058,
+      "post_return_ms": 7.1903,
+      "clicks": 3,
+      "same_control_enabled": false
+    },
+    "resume_burst": {
+      "visible_text": "Copy · QA remote 0.bin · Running · 0% · 0 B / 3.0 MiB",
+      "elapsed_ms": 22.5775,
+      "post_return_ms": 7.0963,
+      "clicks": 3,
+      "same_control_enabled": true
+    },
+    "read_requests_before_resume": 2,
+    "independent_local_removal": {
+      "job_ids_still_running": [
+        "3dd91fde8e3f400f8d6c937081580c2d",
+        "bd696977498942cb8e63d10eb0f1d775"
+      ],
+      "test_file_sha256_before": "c81f32f6043494ac2796d16bc801dd77d635e27d5bccecba808ca297933391b1",
+      "confirmed_list_updated": true,
+      "independent_control_sha256": "23367708d51e18b1b25719fb18e93b848945f42b5fcaf2dafe5aabc8fb9725b6",
+      "in_progress_targets_unpublished": true
+    },
+    "cancel_before": {
+      "visible_text": "Copy · QA remote 1.bin · Pause requested · waiting for file access · 0% · 0 B / 3.0 MiB",
+      "elapsed_ms": 10.6586,
+      "post_return_ms": 3.7686,
+      "clicks": 3,
+      "same_control_enabled": false
+    },
+    "cancel_burst": {
+      "visible_text": "Copy · QA remote 1.bin · Cancel requested · waiting for file access / cleanup · 0% · 0 B / 3.0 MiB",
+      "elapsed_ms": 12.8331,
+      "post_return_ms": 3.4026,
+      "clicks": 3,
+      "same_control_enabled": false
+    },
+    "additional_case": "JOB-12 local variant",
+    "status": "passed",
+    "read_attempts": {
+      "QA remote 0.bin": 5,
+      "QA remote 1.bin": 2
+    },
+    "receipt_count": 3,
+    "paused_and_resumed_job": "3dd91fde8e3f400f8d6c937081580c2d",
+    "cancelled_job": "bd696977498942cb8e63d10eb0f1d775",
+    "completed_sha256": {
+      "QA remote 0.bin": "30025a84234460401d2edecfe2e407a30553deb483fd864ce90149dc1a298791",
+      "QA local final.bin": "1448d06b08f61f56e5729215c0a505235f72e759aaa111eede0087cc27feded0"
+    },
+    "independent_control_sha256": "23367708d51e18b1b25719fb18e93b848945f42b5fcaf2dafe5aabc8fb9725b6",
+    "owned_test_window_closed": true,
+    "mount_process_closed": true
+  },
+  "harness_observation": "The first exploratory assertion treated one HTTP GET as one job execution. WinFsp and rclone issue multiple reads. The retest observed the same saved transfer ID through pause and resume and counted successful receipts and published files.",
+  "scope": "New live Windows UI proof for rapid controls and independent NTFS removal. The earlier live Dropbox removal remains separately linked in the matrix."
+}
