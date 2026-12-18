@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "d67c0675469627fda985ba0c7b0eca3a7e900007984a785890110e6894288224",
+  "matrix_sha256": "a88a3cbe02c80ecce02c8118b6852ebf4d15fc67142d67ad082bcf9bcf4837c1",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 555,
-  "reference_count": 834,
+  "referenced_artifact_count": 556,
+  "reference_count": 837,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -521,7 +521,7 @@
     "TRASH-01": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "84c4ea3 und 79b5754 (geschützte Cloud-Orte) | v174 / dd416560 | v175 / 4d121647 | v178 / ed42da5c | v179 / afb065ff | v181 / 0e93fb11 | v186 / c5f60039, installierte EXE | v186 / c5f60039 und v187 / 35415136 | v187 / 35415136, entpackte EXE",
+      "version_record": "84c4ea3 und 79b5754 (geschützte Cloud-Orte) | v174 / dd416560 | v175 / 4d121647 | v178 / ed42da5c | v179 / afb065ff | v181 / 0e93fb11 | v186 / c5f60039, installierte EXE | v186 / c5f60039 und v187 / 35415136 | v187 / 35415136, entpackte EXE | installierte v186 / c5f60039 (Live-Dropbox)",
       "evidence": [
         "docs/evidence/windows-goal-local/trash-01-04-native-d1-84c4ea3.json",
         "docs/evidence/windows-goal-local/windows-708-trash-mounted-sync-79b5754.json",
@@ -534,16 +534,18 @@
         "docs/evidence/windows-goal-local/windows-v187-onedrive-personal-cid-trash-and-restore.json",
         "docs/evidence/windows-goal-local/windows-v186-onedrive-personal-cid-trash-reproduction.json",
         "docs/evidence/windows-goal-local/windows-v187-onedrive-personal-cid-trash-and-restore-pytest.xml",
-        "docs/evidence/windows-goal-local/windows-v187-live-dropbox-provider-trash-and-restore.json"
+        "docs/evidence/windows-goal-local/windows-v187-live-dropbox-provider-trash-and-restore.json",
+        "docs/evidence/windows-goal-local/windows-v186-live-dropbox-provider-trash-and-restore.json"
       ]
     },
     "TRASH-02": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 566530146cb2, nativer Qt-Livetest | v187 / 35415136, entpackte EXE",
+      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 566530146cb2, nativer Qt-Livetest | v187 / 35415136, entpackte EXE | installierte v186 / c5f60039 (Live-Dropbox)",
       "evidence": [
         "docs/evidence/windows-goal-local/media-02-trash-02-native-five-provider-jpg-and-dropbox-trash-20261211.json",
-        "docs/evidence/windows-goal-local/windows-v187-live-dropbox-provider-trash-and-restore.json"
+        "docs/evidence/windows-goal-local/windows-v187-live-dropbox-provider-trash-and-restore.json",
+        "docs/evidence/windows-goal-local/windows-v186-live-dropbox-provider-trash-and-restore.json"
       ]
     },
     "TRASH-03": {
@@ -562,7 +564,7 @@
     "TRASH-04": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "84c4ea3 | Windows v159 / eec043fa | v186 / c5f60039, installierte EXE | v186 / c5f60039 und v187 / 35415136 | v187 / 35415136, entpackte EXE",
+      "version_record": "84c4ea3 | Windows v159 / eec043fa | v186 / c5f60039, installierte EXE | v186 / c5f60039 und v187 / 35415136 | v187 / 35415136, entpackte EXE | installierte v186 / c5f60039 (Live-Dropbox)",
       "evidence": [
         "docs/evidence/windows-goal-local/trash-01-04-native-d1-84c4ea3.json",
         "docs/evidence/windows-goal-local/windows-v109-icloud-cold-reopen-and-trash-restore-74597d77.json",
@@ -572,7 +574,8 @@
         "docs/evidence/windows-goal-local/windows-v187-onedrive-personal-cid-trash-and-restore.json",
         "docs/evidence/windows-goal-local/windows-v186-onedrive-personal-cid-trash-reproduction.json",
         "docs/evidence/windows-goal-local/windows-v187-onedrive-personal-cid-trash-and-restore-pytest.xml",
-        "docs/evidence/windows-goal-local/windows-v187-live-dropbox-provider-trash-and-restore.json"
+        "docs/evidence/windows-goal-local/windows-v187-live-dropbox-provider-trash-and-restore.json",
+        "docs/evidence/windows-goal-local/windows-v186-live-dropbox-provider-trash-and-restore.json"
       ]
     },
     "TRASH-05": {
@@ -2164,6 +2167,7 @@
     "docs/evidence/windows-goal-local/windows-v186-onedrive-personal-cid-trash-reproduction.json": "0f6b28db822899538bb1326f3d4ee052c82ca66385a41c75df214e8514299df4",
     "docs/evidence/windows-goal-local/windows-v187-onedrive-personal-cid-trash-and-restore-pytest.xml": "59539bceb28c7fa8afb1d4e3bec19d35ba37ae388b94fb9bde83844abf4ae984",
     "docs/evidence/windows-goal-local/windows-v187-live-dropbox-provider-trash-and-restore.json": "04379cd2b9735a4ceffdb49247519111a093065cbf6de79ff098a41e63da0e81",
+    "docs/evidence/windows-goal-local/windows-v186-live-dropbox-provider-trash-and-restore.json": "34a7ba809e038505f2a955b744dcf7429a853a70dfcc8f423ebbe9d961170dda",
     "docs/evidence/windows-goal-local/media-02-trash-02-native-five-provider-jpg-and-dropbox-trash-20261211.json": "9d2dce7ca6a09d3b98379b2b4ef8d34a15017b6b3c398a549b38aab63abcbce8",
     "docs/evidence/windows-goal-local/trash-03-native-ntfs-webdav-stale-list-20261211.json": "18751582dc61a57ff962757afd13f28422cb78d3b571c457dbe8792741eecfb0",
     "docs/evidence/windows-goal-local/windows-v109-icloud-cold-reopen-and-trash-restore-74597d77.json": "a5cc239a0ebfbd62d1740c73602ec950ad7c8fbfaf5c42ad8abd7895831ec7de",
