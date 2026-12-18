@@ -131,7 +131,7 @@ def publish_file(config, profile_id, version, parent_path, name, cancel):
     parent_id = folder.get('id')
     if (not isinstance(folder.get('folder'), dict) or 'remoteItem' in folder
             or not isinstance(parent_id, str) or not re.fullmatch(r'[A-Za-z0-9._!~-]+', parent_id)
-            or (parent_path and (folder.get('parentReference') or {}).get('driveId') != drive)):
+            or (parent_path and not _same_drive_id(drive, (folder.get('parentReference') or {}).get('driveId')))):
         raise RuntimeError(_UNVERIFIED)
     if cancel.is_set():
         raise Cancelled()
@@ -164,7 +164,7 @@ def file_version(config, profile_id, relative, cancel, *, include_times=False):
     identifier, etag, ctag, size = (item.get(key) for key in ('id', 'eTag', 'cTag', 'size'))
     if (item.get('name') != parts[-1] or not isinstance(item.get('file'), dict)
             or any(key in item for key in ('remoteItem', 'deleted'))
-            or not isinstance(parent, dict) or parent.get('driveId') != drive
+            or not isinstance(parent, dict) or not _same_drive_id(drive, parent.get('driveId'))
             or not isinstance(identifier, str) or not re.fullmatch(r'[A-Za-z0-9._!~-]+', identifier)
             or not all(isinstance(tag, str) and re.fullmatch(r'"[ !#-~]+"', tag) for tag in (etag, ctag))
             or type(size) is not int or size < 0):
@@ -201,7 +201,8 @@ def folder_versions(config, profile_id, relative, check):
         if (not valid_id(identifier) or identifier in identities or item.get('name') != name
                 or not name or name in ('.', '..') or '/' in name or chr(92) in name or not name.isprintable()
                 or path in versions or any(key in item for key in ('remoteItem', 'deleted'))
-                or not isinstance(parent, dict) or parent.get('driveId') != drive or not valid_id(parent.get('id'))
+                or not isinstance(parent, dict) or not _same_drive_id(drive, parent.get('driveId'))
+                or not valid_id(parent.get('id'))
                 or (parent_id is not None and parent['id'] != parent_id)
                 or directory == file or (root and not directory)
                 or not isinstance(etag, str) or not re.fullmatch(r'"[ !#-~]+"', etag)
@@ -270,7 +271,7 @@ def prepare_recycle(config, profile_id, relative, entry, cancel):
     item_id = entry.provider_id
     if '#' in item_id:
         owner, _, item_id = item_id.partition('#')
-        if not _same_recycle_drive(drive, owner):
+        if not _same_drive_id(drive, owner):
             raise RuntimeError(_UNVERIFIED)
     if not re.fullmatch(r'[A-Za-z0-9._!~-]+', item_id):
         raise RuntimeError(_UNVERIFIED)
@@ -282,7 +283,7 @@ def prepare_recycle(config, profile_id, relative, entry, cancel):
     facets_match = isinstance(item.get('folder' if entry.directory else 'file'), dict)
     if (item.get('id') != item_id or item.get('name') != entry.name or not facets_match
             or any(key in item for key in ('remoteItem', 'root', 'deleted'))
-            or not isinstance(parent, dict) or not _same_recycle_drive(drive, parent.get('driveId')) or not parent.get('id')
+            or not isinstance(parent, dict) or not _same_drive_id(drive, parent.get('driveId')) or not parent.get('id')
             or not isinstance(etag, str) or not re.fullmatch(r'"[ !#-~]+"', etag)):
         raise RuntimeError(_CHANGED)
     if not entry.directory:
@@ -298,7 +299,7 @@ def prepare_recycle(config, profile_id, relative, entry, cancel):
     return RecycleTarget(drive, item_id, etag)
 
 
-def _same_recycle_drive(configured, observed):
+def _same_drive_id(configured, observed):
     if configured == observed:
         return True
     # Personal OneDrive CIDs are 16 hex digits. Graph and rclone can spell the

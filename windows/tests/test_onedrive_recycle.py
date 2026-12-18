@@ -206,6 +206,49 @@ def test_publish_uses_conditional_graph_patch_and_original_staging_etag(monkeypa
     ]
 
 
+@pytest.mark.parametrize(('drive', 'reported', 'accepted'), [
+    ('a0123456789bcdef', 'A0123456789BCDEF', True),
+    ('a0123456789bcdef', 'B0123456789BCDEF', False),
+    ('b!OpaqueId', 'b!opaqueid', False),
+])
+@pytest.mark.parametrize('action', ['file_version', 'folder_versions', 'publish_file'])
+def test_transfer_metadata_only_accepts_personal_cid_case_variants(monkeypatch, item, drive, reported, accepted, action):
+    config, entry, file = item
+    config.write_text(config.read_text().replace('drive_id = Drive42', f'drive_id = {drive}'))
+    file.update(cTag='"file-content"', parentReference=dict(driveId=reported, id='folder'))
+    folder = dict(id='folder', name='gallery', size=7, folder={}, eTag='"tree-version"',
+                  parentReference=dict(driveId=reported, id='root'))
+    writes = []
+
+    def request(route, token, **kwargs):
+        if 'patch' in kwargs:
+            writes.append(kwargs)
+            return {'id': file['id'], 'name': entry.name}
+        if '/children?' in route:
+            return {'value': [file]}
+        return file if action == 'file_version' else folder
+
+    monkeypatch.setattr(onedrive_recycle, '_request', request)
+    if action == 'file_version':
+        call = lambda: onedrive_recycle.file_version(config, 'oc_fixture', entry.name, Event())
+    elif action == 'folder_versions':
+        call = lambda: onedrive_recycle.folder_versions(config, 'oc_fixture', 'gallery', lambda: None)
+    else:
+        original = [drive, file['id'], file['eTag'], file['cTag'], file['size'], {}]
+        call = lambda: onedrive_recycle.publish_file(config, 'oc_fixture', original, 'gallery', entry.name, Event())
+
+    if not accepted:
+        with pytest.raises(RuntimeError, match='Could not verify'):
+            call()
+        assert not writes
+    elif action == 'publish_file':
+        call()
+        assert writes == [{'etag': file['eTag'], 'patch': {'name': entry.name,
+                           'parentReference': {'id': folder['id'], 'driveId': drive}}}]
+    else:
+        assert call()[0] == drive
+
+
 def test_publish_graph_conflict_is_not_treated_as_completion(monkeypatch):
     calls = []
 
