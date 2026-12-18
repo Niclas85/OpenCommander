@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "e64a654993b533860fa7d965a8c7ffca2799f81da8cea99f7d462c40a89d6bf0",
+  "matrix_sha256": "2cbbc42c2a40c2ae2efdb3e3b4caa5a42343db95c08d71b7f42a6f95e693baf5",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 540,
-  "reference_count": 814,
+  "referenced_artifact_count": 541,
+  "reference_count": 817,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -1072,9 +1072,10 @@
     "PROP-01": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Änderungen, ZIP 04084ef2cbfa, Qt und Paket-Helper",
+      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Änderungen, ZIP 04084ef2cbfa, Qt und Paket-Helper | installierte v186 / c5f60039",
       "evidence": [
-        "docs/evidence/windows-goal-local/prop-01-02-03-windows-properties-matrix.json"
+        "docs/evidence/windows-goal-local/prop-01-02-03-windows-properties-matrix.json",
+        "docs/evidence/windows-goal-local/prop-01-02-03-v186-installed-metadata-and-folder-size.json"
       ]
     },
     "SAFE-01": {
@@ -1791,23 +1792,25 @@
     "PROP-02": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Änderungen, ZIP 04084ef2cbfa, Qt und Paket-Helper und 9bacd8a (Google Drive und Dropbox, entpackte EXE); 7ddfc34",
+      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Änderungen, ZIP 04084ef2cbfa, Qt und Paket-Helper und 9bacd8a (Google Drive und Dropbox, entpackte EXE); 7ddfc34 | installierte v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/prop-01-02-03-windows-properties-matrix.json",
         "docs/evidence/windows-goal-local/prop-02-windows-cloud-provider-metadata-9bacd8a.json",
-        "docs/evidence/windows-goal-local/reg-ntfs-02-windows-properties-access-7ddfc34.json"
+        "docs/evidence/windows-goal-local/reg-ntfs-02-windows-properties-access-7ddfc34.json",
+        "docs/evidence/windows-goal-local/prop-01-02-03-v186-installed-metadata-and-folder-size.json"
       ]
     },
     "PROP-03": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Änderungen, ZIP 04084ef2cbfa, Qt und Paket-Helper und 3a1dcbf (Live-Nachtest der Ordnerberechnung)",
+      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Änderungen, ZIP 04084ef2cbfa, Qt und Paket-Helper und 3a1dcbf (Live-Nachtest der Ordnerberechnung) | installierte v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/reg-cloud-38-folder-size-3a1dcbf.json",
         "docs/evidence/windows-goal-local/prop-01-02-03-windows-properties-matrix.json",
         "docs/evidence/windows-goal-local/reg-xp-028-google-drive-shortcuts-d400052.json",
         "docs/evidence/windows-goal-local/reg-xp-074-windows-drive-recalculation-c47cafd.json",
-        "docs/evidence/windows-goal-local/reg-xp-091-windows-onedrive-folder-size-f84ba17.json"
+        "docs/evidence/windows-goal-local/reg-xp-091-windows-onedrive-folder-size-f84ba17.json",
+        "docs/evidence/windows-goal-local/prop-01-02-03-v186-installed-metadata-and-folder-size.json"
       ]
     },
     "PROP-04": {
@@ -2303,6 +2306,7 @@
     "docs/evidence/windows-goal-local/tools-08-rollback-ui.json": "513d5e25c75a44f3756263bf2fae4ece4ed226ebafdb97f137e39115d03cb8c2",
     "docs/evidence/windows-goal-local/tools-08-retained-recovery.json": "09d47c807651b1d2910fb488d583120d8bedad643aef50e6fcd181e7023c3ddd",
     "docs/evidence/windows-goal-local/prop-01-02-03-windows-properties-matrix.json": "cbea57a99b649b0ac988138e7e9a85d88fb2e3c306db6900a076b92a94ae21f5",
+    "docs/evidence/windows-goal-local/prop-01-02-03-v186-installed-metadata-and-folder-size.json": "6fb076e43936fcb52b278a91f9f01312876f7fe5746f04e1ef1c2374f4ae1f01",
     "docs/evidence/windows-goal-local/safe-01-package-acl-migration.json": "dab5a9af2de3009f0f381f496684b1e78b71e51d0a38b4dd8fc2ab1f44237d9c",
     "docs/evidence/windows-goal-local/safe-01-loopback-ftp-and-vault.json": "040cc6aa5fc574ec6a3fc2541e810cb02bd584eef8fb33c5b1f1bb31a8e05252",
     "docs/evidence/windows-goal-local/safe-01-windows-acl-regressions.xml": "517a55dd87303e5361ad51476ba40ba6dfe1089bdab2c713af63d2eafc434af3",

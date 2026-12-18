@@ -1,0 +1,129 @@
+{
+  "cases": [
+    "PROP-01",
+    "PROP-02",
+    "PROP-03"
+  ],
+  "tested_package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "selected_file_dialog": {
+    "NTFS": {
+      "selected_before": "AA QA prior selection.txt",
+      "clicked": "ZZ QA properties target.txt",
+      "correct_name_and_path": true,
+      "correct_size": 12345,
+      "correct_type": "file",
+      "correct_modified": "22.07.2023 21:06:40",
+      "sha256": "f22a7203957ab8564c4c7fef9e22bf6f444d6ffad8156ec5508dc1e25a95216a",
+      "read_permitted": "Yes",
+      "write_permitted": "Yes",
+      "dialog_capture": {
+        "name": "NTFS-properties.png",
+        "sha256": "418c233ea4bcc357899579bb4ff040139408df6c4b4fb2ad89296de3b99ddc8e",
+        "width": 696,
+        "height": 759,
+        "repository_local_path": "build/qa-v186-executable-version/0f173520ea/NTFS-properties.png"
+      },
+      "test_window_closed": true
+    },
+    "SMB": {
+      "status": "passed",
+      "selected_before": "AA QA prior selection.txt",
+      "clicked": "ZZ QA properties target.txt",
+      "correct_name_and_path": true,
+      "correct_size": 12345,
+      "correct_type": "file",
+      "correct_modified": "22.07.2023 21:06:40",
+      "sha256": "f22a7203957ab8564c4c7fef9e22bf6f444d6ffad8156ec5508dc1e25a95216a",
+      "read_permitted": "Not reported by filesystem",
+      "write_permitted": "Not reported by filesystem",
+      "dialog_capture": {
+        "name": "SMB-properties.png",
+        "sha256": "f9732d7f3c07a8b57c7fcac2b59b868a16dddec3c820218a7d6b2b6fd39480c7",
+        "width": 696,
+        "height": 759,
+        "repository_local_path": "build/qa-v186-executable-version/0f173520ea/SMB-properties.png"
+      },
+      "test_window_closed": true
+    },
+    "WebDAV": {
+      "status": "passed",
+      "selected_before": "AA QA prior selection.txt",
+      "clicked": "ZZ QA properties target.txt",
+      "correct_name_and_path": true,
+      "correct_size": 12345,
+      "correct_type": "file",
+      "correct_modified": "22.07.2023 21:06:40",
+      "sha256": "f22a7203957ab8564c4c7fef9e22bf6f444d6ffad8156ec5508dc1e25a95216a",
+      "read_permitted": "Not reported by filesystem",
+      "write_permitted": "Not reported by filesystem",
+      "dialog_capture": {
+        "name": "WebDAV-properties.png",
+        "sha256": "b9fc43cb39798918bdae00570fef6d69baee78077eeaa8cde1b17d1bf4a90746",
+        "width": 696,
+        "height": 759,
+        "repository_local_path": "build/qa-v186-executable-version/0f173520ea/WebDAV-properties.png"
+      },
+      "test_window_closed": true
+    }
+  },
+  "smb_qa_cleanup": true,
+  "webdav_qa_cleanup": true,
+  "folder_size": {
+    "case": "PROP-03",
+    "package": {
+      "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "zip_bytes": 127207844,
+      "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+      "checked_publisher_google": true
+    },
+    "scope": "Installed Windows v186, native NTFS, private files and a junction to an independent synthetic sibling control; one real ACL denial on the private subfolder.",
+    "whole_tree": {
+      "bytes": 793,
+      "files": 4,
+      "errors": 0,
+      "no_result_before_click": true,
+      "status": "Complete",
+      "capture": {
+        "name": "folder-size-complete.png",
+        "sha256": "2b7d9c0ad42ed216e81cf45afa2c03de8fda9a3cba6fc190e391b80a2e188cca",
+        "width": 696,
+        "height": 759,
+        "repository_local_path": "build/qa-v186-executable-version/453d7d0a9e/folder-size-complete.png"
+      }
+    },
+    "permission_denied": {
+      "bytes": 716,
+      "files": 3,
+      "errors": 1,
+      "no_result_before_click": true,
+      "status": "Incomplete (limit or access error)",
+      "capture": {
+        "name": "folder-size-partial.png",
+        "sha256": "9d9e222c9d5d4fd6fb2cdda1f38540adeeb8d405256f04e963b8509a35ec0cce",
+        "width": 696,
+        "height": 759,
+        "repository_local_path": "build/qa-v186-executable-version/453d7d0a9e/folder-size-partial.png"
+      }
+    },
+    "status": "passed",
+    "junction_content_not_counted": true,
+    "original_acl_restored": true,
+    "control_sha256": "f302957da5220938a7e3e51a8718c79b9e00dc13ab2119e8cfc978f041720382",
+    "test_link_removed": true,
+    "test_window_closed": true
+  },
+  "setup_notes": "The first native file-properties round successfully opened the context menu for the target file on each backend. Its subsequent folder context-menu automation did not resolve the Properties item. The dedicated folder run used the application's Ctrl+I shortcut. The older simulated cloud timeout proof remains separate."
+}
