@@ -6,6 +6,8 @@ Frühere Nachweise behalten jeweils ihren Build. Der lokale WebDAV-Test prüft d
 
 Die anschliessende Prüfung des normalen OpenCommander-Profils fand vier gespeicherte Verbindungen. OneDrive, Google Drive, Dropbox und iCloud Drive hatten weder eine hinterlegte QA-Ordnergrenze noch einen vorhandenen QA-Mount. Für den früheren iCloud-Testordner ist der Name belegt. Seine Auflösung im vorhandenen Client erfordert den Abruf des übergeordneten Verzeichnisses. Die Prüfung beschränkte sich auf lokale Verbindungsmetadaten. [Profilprüfung](../evidence/windows-goal-local/windows-normal-cloud-profile-qa-scope-20261218.json)
 
+Nach Freigabe der Suche im Stammordner öffneten die gespeicherten Sitzungen 4 OneDrive-, 11 Google-Drive- und 11 Dropbox-QA-Ordner zweimal mit denselben Einträgen. Die installierte v186 kopierte über je einen schreibgeschützten QA-Mount pro Anbieter eine Testdatei auf NTFS. SHA-256 und Rückgängig nach App-Neustart bestanden. Der Nachweis bestätigt die Nutzung bestehender Sitzungen. Die frische Browser-Zustimmung für AUTH-01 sowie die echten Widerrufs- und Richtlinienvarianten bleiben offen. [Live-Prüfbeleg](../evidence/windows-goal-local/windows-v186-three-live-cloud-qa-existing-sessions.json)
+
 | Fall | Ergebnis und Beleg | Voraussetzung für vollständigen Live-Fall |
 | --- | --- | --- |
 | PLACE-06 | **physische Variante offen.** Die frühere Prüfung mit einem virtuellen Windows-DVD-Datenträger ist belegt. Der bereitgestellte v186-Testordner enthält beide QA-Orte. [Beleg](../evidence/windows-goal-local/place-06-windows-v158-native-optical-arrival-7d237b52.json) | Physisches Entfernen und Anschliessen während der Ziehgeste. |

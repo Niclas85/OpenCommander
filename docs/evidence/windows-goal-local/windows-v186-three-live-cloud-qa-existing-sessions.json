@@ -1,0 +1,293 @@
+{
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "scope": "Authorized root folder search. Cloud listings and file reads targeted only the identified OpenCommander QA directories. File copy and undo wrote only to private local NTFS destinations.",
+  "saved_sessions_accepted": true,
+  "interactive_signin": false,
+  "normal_profile_unchanged": true,
+  "listing_and_reopen": {
+    "onedrive": {
+      "root_directory_lookup": "passed",
+      "qa_folders": [
+        {
+          "qa_folder": "OpenCommander-QA-148-149-6307b954ccb346c48eaafb659cbe5faa",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 1,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-148-149-63b36ba687cb4d47892676817291be1e",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 1,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-5f571b603b7a443e836cb976ff7a8bfa",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 1,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-preview-0548973b473f48fd8ed9c54498401c77",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 1,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        }
+      ],
+      "qa_candidates_found": 4
+    },
+    "drive": {
+      "root_directory_lookup": "passed",
+      "qa_folders": [
+        {
+          "qa_folder": "OpenCommander-QA-20261114-01b2d4f466f8462790409242fd6270c1",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 2,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-20261114-19179071f7a74b67b4bfc52f08c63a4f",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 2,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-20261114-27a781e269884da7b38540bfccdb725b",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 2,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-20261114-49f54816fb734cb6a100582945da05d6",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 1,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-20261114-4a286cdfa8a34ec08b2674afb00af730",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 2,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-20261114-5aff29613469411fbf6bf92b4a4939db",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 2,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-20261114-89d229069469418681f52c6ba443b24d",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 1,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-20261114-c2a001f83a8247518111eca0b2f9e623",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 1,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-20261114-c8450249bdfe488499849637bf5cfff9",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 2,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-Final-5fcbd438e30e4abdbb4fe86d1db21618",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 4,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-preview-f83765eddaff46fb9051dd93065570ea",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 1,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        }
+      ],
+      "qa_candidates_found": 11
+    },
+    "dropbox": {
+      "root_directory_lookup": "passed",
+      "qa_folders": [
+        {
+          "qa_folder": "OpenCommander-QA-20261114-01b2d4f466f8462790409242fd6270c1",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 2,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-20261114-19179071f7a74b67b4bfc52f08c63a4f",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 2,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-20261114-27a781e269884da7b38540bfccdb725b",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 2,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-20261114-49f54816fb734cb6a100582945da05d6",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 1,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-20261114-4a286cdfa8a34ec08b2674afb00af730",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 2,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-20261114-5aff29613469411fbf6bf92b4a4939db",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 2,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-20261114-89d229069469418681f52c6ba443b24d",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 1,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-20261114-c2a001f83a8247518111eca0b2f9e623",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 1,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-20261114-c8450249bdfe488499849637bf5cfff9",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 2,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-Final-5fcbd438e30e4abdbb4fe86d1db21618",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 3,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        },
+        {
+          "qa_folder": "OpenCommander-QA-preview-a9bc78cdc229476da03eeeaf0a5caf5b",
+          "listing": "passed",
+          "reopen": "passed",
+          "item_count": 1,
+          "same_relative_entries_on_reopen": true,
+          "videos_over_2_gib_in_immediate_qa_folder": 0
+        }
+      ],
+      "qa_candidates_found": 11
+    }
+  },
+  "installed_app_copy_and_undo": {
+    "onedrive": {
+      "listing_and_reopen_previously_verified": true,
+      "status": "passed",
+      "qa_folder": "OpenCommander-QA-preview-0548973b473f48fd8ed9c54498401c77",
+      "file_bytes": 40,
+      "sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+      "read_only_mount": true,
+      "local_copy_sha256_verified": true,
+      "undo_after_restart": true,
+      "unchanged_cloud_fixture": true,
+      "temporary_config_removed": true,
+      "test_window_closed": true,
+      "test_mount_detached": true
+    },
+    "drive": {
+      "listing_and_reopen_previously_verified": true,
+      "status": "passed",
+      "qa_folder": "OpenCommander-QA-preview-f83765eddaff46fb9051dd93065570ea",
+      "file_bytes": 40,
+      "sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+      "read_only_mount": true,
+      "local_copy_sha256_verified": true,
+      "undo_after_restart": true,
+      "unchanged_cloud_fixture": true,
+      "temporary_config_removed": true,
+      "test_window_closed": true,
+      "test_mount_detached": true
+    },
+    "dropbox": {
+      "listing_and_reopen_previously_verified": true,
+      "status": "passed",
+      "qa_folder": "OpenCommander-QA-preview-a9bc78cdc229476da03eeeaf0a5caf5b",
+      "file_bytes": 40,
+      "sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+      "read_only_mount": true,
+      "local_copy_sha256_verified": true,
+      "undo_after_restart": true,
+      "unchanged_cloud_fixture": true,
+      "temporary_config_removed": true,
+      "test_window_closed": true,
+      "test_mount_detached": true
+    }
+  },
+  "raw": {
+    "build/qa-v186-executable-version/installed-acceptance-prep/three-existing-oauth-qa-probe.json": "5c961f1b5304d14422ec06bbe8f5fa490dd0fd61469307cb6210796d71b74206",
+    "build/qa-v186-executable-version/1d046b14c6/proof.json": "61b744c72c087a6327d9a9ef7a9cc729b4f078b32667a7ce91441e5916336e1d"
+  },
+  "acceptance": "Live QA access with existing sessions verified. Fresh OAuth consent is still open for AUTH-01. Existing-session reads did not test revocation or restricted-link policy."
+}
