@@ -1,0 +1,27 @@
+{
+  "case": "CLOUD-09",
+  "status": "partial",
+  "utc": "2026-12-18T23:00:17.333363+00:00",
+  "build_context": "v194",
+  "product_commit": "82e20ec48c4cb32fa13fefef2bef62ebec82089a",
+  "method": "Read-only live provider preflight. No links created. No settings, permissions or data changed.",
+  "dropbox": {
+    "account_metadata_http": 200,
+    "team_present": false,
+    "team_member_id_present": false
+  },
+  "google_drive_isolated_authorization": {
+    "approved_qa_folder_lookup_http": 200,
+    "qa_folder_is_owned": true,
+    "qa_folder_can_share": true,
+    "qa_child_metadata_http": 200,
+    "immediate_qafile_count": 1,
+    "selection_complete": true,
+    "children_where_provider_reports_canShare_false": 0
+  },
+  "normal_opencommander_config_bytewise_unchanged": true,
+  "provider_docs": {
+    "dropbox_team_required_for_members_only": "https://docs.dropboxapi.com/dropbox-api/api-reference/user-endpoints/sharing/update-folder-policy",
+    "drive_checks_current_user_role_and_item_settings": "https://developers.google.com/workspace/drive/api/guides/manage-sharing"
+  }
+}
