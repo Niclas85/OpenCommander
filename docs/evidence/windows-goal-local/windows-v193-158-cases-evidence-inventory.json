@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "3af9572472cb3da5e13f46925e5974b2bb9cc75c5cdf314d63f09ef060ae1bfa",
+  "matrix_sha256": "831ea7c4c3190a4fa3116d40b7afa37e3338d43562de429127f60a5108e4a624",
   "priority_counts": [
     {
       "priority": "P0",
@@ -16,12 +16,12 @@
     {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "count": 67
+      "count": 68
     },
     {
       "priority": "P1",
       "recorded_result": "Teilbelegt",
-      "count": 5
+      "count": 4
     },
     {
       "priority": "P2",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 579,
-  "reference_count": 864,
+  "referenced_artifact_count": 580,
+  "reference_count": 865,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -1639,8 +1639,8 @@
     },
     "DEVICE-06": {
       "priority": "P1",
-      "recorded_result": "Teilbelegt",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v146 / 469e1728 | v147 / 9cf148b5 | v183 / 27401dd2 (NTFS-D1) | v183 / 27401dd2 (NTFS und natives SMB in beide Richtungen) | v184 / e5da7abf (physischer SanDisk, lesend) | v185 / 00a86747 (physischer SanDisk lesend und SMB-D1) | installierte v186 / c5f60039 (physischer exFAT-Lesetest und natives SMB-D1) | v194 / 82e20ec4 (installierte EXE)",
+      "recorded_result": "Bestanden",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v146 / 469e1728 | v147 / 9cf148b5 | v183 / 27401dd2 (NTFS-D1) | v183 / 27401dd2 (NTFS und natives SMB in beide Richtungen) | v184 / e5da7abf (physischer SanDisk, lesend) | v185 / 00a86747 (physischer SanDisk lesend und SMB-D1) | installierte v186 / c5f60039 (physischer exFAT-Lesetest und natives SMB-D1) | v194 / 82e20ec4 (installierte EXE) | v194 / 82e20ec4 (installierter bidirektionaler D1-Lauf)",
       "evidence": [
         "docs/evidence/windows-acceptance-20261208/native-probes.json",
         "docs/evidence/windows-acceptance-20261208/host-and-exfat.json",
@@ -1662,7 +1662,8 @@
         "docs/evidence/windows-goal-local/windows-v186-standard-rights-ten-case-retest.json",
         "docs/evidence/windows-goal-local/device-06-v186-native-d1-smb-c5f60039.json",
         "docs/evidence/windows-goal-local/windows-v186-read-only-device-prerequisites.json",
-        "docs/evidence/windows-goal-local/device-06-v194-installed-exfat-read-preview-and-ntfs-undo.json"
+        "docs/evidence/windows-goal-local/device-06-v194-installed-exfat-read-preview-and-ntfs-undo.json",
+        "docs/evidence/windows-goal-local/device-06-v194-native-d1-exfat-ntfs-smb.json"
       ]
     },
     "MEDIA-03": {
@@ -2500,6 +2501,7 @@
     "docs/evidence/windows-goal-local/device-06-v185-sandisk-and-native-smb-00a86747.json": "5291f1c330dcd3cb0ce194212feded49dce4cd15acabfce8b90574b95501c40e",
     "docs/evidence/windows-goal-local/device-06-v186-native-d1-smb-c5f60039.json": "3704e96a94a90b92e8c128143ca4a77994ad6e2093fd91ea0b6859ea72d9d521",
     "docs/evidence/windows-goal-local/device-06-v194-installed-exfat-read-preview-and-ntfs-undo.json": "d3568fe38837663874ce0257f3a925385bacb19420c7b1445f499033bbd285e7",
+    "docs/evidence/windows-goal-local/device-06-v194-native-d1-exfat-ntfs-smb.json": "f8345218a74a69cf26b98f23b350c29a8ed799a39d0c88a454d5513cb307e8fc",
     "docs/evidence/windows-goal-local/windows-v149-context-menu-toolbar-preview-4b4f1fca.json": "820f565c204a0ca680d80dad8c542c05ec67220a1d1957a2b1c648e4ef70d516",
     "docs/evidence/windows-goal-local/media-05-audio-state.json": "61fd5eb7035ff6e3c9515eec7b74cd46f58254780654a2c583ff790b0a2bb673",
     "docs/evidence/windows-goal-local/media-08-native-local-single-image-b947691.json": "97b61eee163f02a00d8001d303023299ccfaeff758b6baf1e6c65f2755e7caf8",
