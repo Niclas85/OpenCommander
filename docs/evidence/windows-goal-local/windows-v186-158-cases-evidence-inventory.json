@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "bcfdb2c799a7492f385d61ec09e2e54bc5c6240fbc6dbc7481b71b679262f7bf",
+  "matrix_sha256": "c244d5666833846ed33760fe420513cd757d9fdd181050aad30ae3e6f1ab8a10",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 485,
-  "reference_count": 720,
+  "referenced_artifact_count": 486,
+  "reference_count": 724,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -233,7 +233,7 @@
     "JOB-03": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Lokales Windows-Test-ZIP cb0327f4e1e8 und 9359732 (Seitenwechsel, entpackte EXE) | v81 9f44394, entpackte EXE | Windows v101 x64 / ed05fefc, entpackte EXE | v158 / 7d237b52 | v177 / 501ab8e5 | v179 / afb065ff | v181 / 0e93fb11",
+      "version_record": "Lokales Windows-Test-ZIP cb0327f4e1e8 und 9359732 (Seitenwechsel, entpackte EXE) | v81 9f44394, entpackte EXE | Windows v101 x64 / ed05fefc, entpackte EXE | v158 / 7d237b52 | v177 / 501ab8e5 | v179 / afb065ff | v181 / 0e93fb11 | v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/job-03-native-parallel-1-2-4-and-local-trash.json",
         "docs/evidence/windows-goal-local/windows-708-live-onedrive-and-ntfs-queue-8a5ded9.json",
@@ -243,7 +243,8 @@
         "docs/evidence/windows-goal-local/windows-v158-queue-and-parallelism-7d237b52.json",
         "docs/evidence/windows-goal-local/job-03-v177-native-transfer-queue-501ab8e5.json",
         "docs/evidence/windows-goal-local/job-03-v179-native-transfer-queue-afb065ff.json",
-        "docs/evidence/windows-goal-local/job-03-v181-native-transfer-queue-0e93fb11.json"
+        "docs/evidence/windows-goal-local/job-03-v181-native-transfer-queue-0e93fb11.json",
+        "docs/evidence/windows-goal-local/windows-v186-p0-queue-parallel-cancel-pause-resume.json"
       ]
     },
     "JOB-04": {
@@ -303,19 +304,21 @@
     "JOB-08": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Lokales Windows-Test-ZIP cb0327f4e1e8",
+      "version_record": "Lokales Windows-Test-ZIP cb0327f4e1e8 | v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/job-08-native-active-and-queued-cancel.json",
-        "docs/evidence/windows-goal-local/job-08-cancel-regressions.xml"
+        "docs/evidence/windows-goal-local/job-08-cancel-regressions.xml",
+        "docs/evidence/windows-goal-local/windows-v186-p0-queue-parallel-cancel-pause-resume.json"
       ]
     },
     "JOB-09": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Lokales Windows-Test-ZIP cb0327f4e1e8",
+      "version_record": "Lokales Windows-Test-ZIP cb0327f4e1e8 | v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/job-07-and-09-native-three-transfer-pause.json",
-        "docs/evidence/windows-goal-local/job-07-09-pause-queue-regressions.xml"
+        "docs/evidence/windows-goal-local/job-07-09-pause-queue-regressions.xml",
+        "docs/evidence/windows-goal-local/windows-v186-p0-queue-parallel-cancel-pause-resume.json"
       ]
     },
     "JOB-12": {
@@ -351,9 +354,10 @@
     "REC-02": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Lokales Windows-Test-ZIP cb0327f4e1e8",
+      "version_record": "Lokales Windows-Test-ZIP cb0327f4e1e8 | v186 / c5f60039",
       "evidence": [
-        "docs/evidence/windows-goal-local/job-10-and-rec-02-native-transfer-card-restart.json"
+        "docs/evidence/windows-goal-local/job-10-and-rec-02-native-transfer-card-restart.json",
+        "docs/evidence/windows-goal-local/windows-v186-p0-queue-parallel-cancel-pause-resume.json"
       ]
     },
     "REC-03": {
@@ -1953,6 +1957,7 @@
     "docs/evidence/windows-goal-local/job-03-v177-native-transfer-queue-501ab8e5.json": "1a653169e4aaf513d43e7c1832a1e07bebde16a8914e91b2b2bb8968ed036340",
     "docs/evidence/windows-goal-local/job-03-v179-native-transfer-queue-afb065ff.json": "d90ad026eb0d91eb816270aa6a693d47338f5d307edca19902e33c7276b8001b",
     "docs/evidence/windows-goal-local/job-03-v181-native-transfer-queue-0e93fb11.json": "5cbf6758354c2bd55f6e7b1093e596b7c2edc63459f0bb50122d59ca3088bf08",
+    "docs/evidence/windows-goal-local/windows-v186-p0-queue-parallel-cancel-pause-resume.json": "71cf5685bc9c3324e8873e06356c254b488dee3e1acc6402993e5b34f1759a3b",
     "docs/evidence/windows-goal-local/job-04-05-native-path-reservation-baseline.json": "5371f42a6e3ca223a9647a0bc2d85f6d6173b865811478391e99b7b729f56bf9",
     "docs/evidence/windows-goal-local/job-05-native-corrected-reservation-status.json": "9bbb47c897176182e03c9798acf7dc2dfecabb9ab19559189825f60396bf8a4d",
     "docs/evidence/windows-goal-local/job-05-status-before.xml": "b8e99cfb91a7a502b4582ac7a88bd29b79e6c94397a29f5f2dbcbc0bbdd2ac3e",
