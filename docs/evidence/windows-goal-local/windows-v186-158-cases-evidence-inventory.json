@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "4c233ff652951d7b1d55e279f93878c804566a716ac992c39241bdca58ce45b2",
+  "matrix_sha256": "bb4bd130322b4c13ad2b63c602b57aff8deadd0216a0ab3f2e3a5a97e6c02044",
   "priority_counts": [
     {
       "priority": "P0",
