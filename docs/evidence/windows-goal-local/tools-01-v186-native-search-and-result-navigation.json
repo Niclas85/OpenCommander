@@ -1,0 +1,72 @@
+{
+  "case": "TOOLS-01",
+  "build": "Installed Windows v186",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "checks": [
+    {
+      "test": "case insensitive partial match",
+      "query": "alpha",
+      "exact_paths": [
+        "Search QA\\North\\Alpha1.txt",
+        "Search QA\\North\\Alpha3.jpg",
+        "Search QA\\South\\Zürich\\Alpha1.txt",
+        "Search QA\\South\\alpha2.txt"
+      ]
+    },
+    {
+      "test": "case-sensitive wildcard with question mark",
+      "query": "Alpha?.txt",
+      "exact_paths": [
+        "Search QA\\North\\Alpha1.txt",
+        "Search QA\\South\\Zürich\\Alpha1.txt"
+      ]
+    },
+    {
+      "test": "independent absolute root",
+      "query": "Alpha*.txt",
+      "exact_paths": [
+        "Alt QA\\Alt\\Alpha5.txt"
+      ]
+    },
+    {
+      "test": "exact duplicate names at distinct paths",
+      "query": "Alpha1.txt",
+      "exact_paths": [
+        "Search QA\\North\\Alpha1.txt",
+        "Search QA\\South\\Zürich\\Alpha1.txt"
+      ]
+    },
+    {
+      "test": "native hidden attribute included after toggle",
+      "query": "Alpha4.txt",
+      "exact_paths": [
+        "Search QA\\North\\Alpha4.txt"
+      ]
+    }
+  ],
+  "synthetic_fixture_sha256": {
+    "Search QA\\North\\Alpha1.txt": "effda833f7636a00a0a860249d766d7a7640c1d14bcb0e3f3160f42e691f222f",
+    "Search QA\\South\\Zürich\\Alpha1.txt": "a3499d3ace5afb5a79993b615a7e4df66f1b50ef5c785f116aadc2da801f73fd",
+    "Search QA\\South\\Zürich\\QA South only.txt": "dce8d4f610021fb840fa76a28ef033ce2347645d6374b33d00357c7952aba1cb",
+    "Search QA\\South\\alpha2.txt": "f4e824e07541f57c747fc0c262b04b721e4bc73b0ebd45919f0be4265d5b92cb",
+    "Search QA\\North\\Alpha3.jpg": "f3ac2ee7b22ba2ac67568f049b0274c38ff7b8cb21ab589472c46b33b456303e",
+    "Search QA\\North\\Alpha4.txt": "03dd0357ef0e49d5225f4f60a405a38a105bd0bdcb91b8733303e03b7811a01c",
+    "Alt QA\\Alt\\Alpha5.txt": "2174543eb2b04d679b7b0d7426120a193ce33f879638a469a1476043e4b68055"
+  },
+  "double_click_navigated_to_exact_parent_and_selected_file": true,
+  "invalid_absolute_root_has_visible_error": true,
+  "fixture_sha256_unchanged": true,
+  "status": "passed",
+  "owned_test_window_closed": true,
+  "scope": "Native installed Windows EXE on an isolated Windows test desktop, with seven synthetic NTFS files.",
+  "activation": "Selected the exact result using its full path and delivered native Windows mouse double-click messages to the owned search dialog. The matching parent and selected row were checked in the app."
+}

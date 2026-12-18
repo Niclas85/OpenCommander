@@ -1,0 +1,38 @@
+{
+  "case": "FILE-03",
+  "build": "Installed Windows v186",
+  "status": "locked_desktop_before_first_drag",
+  "window_hit_test": {
+    "app_test_row_resolved": true,
+    "window_class_at_center": "LockScreenBackstopFrame",
+    "point_inside_app_bounds": true,
+    "hit_window_was_opencommander": false
+  },
+  "gestures_sent": 0,
+  "reason": "The lock screen intercepted the hit test above the owned test row. The driver released both test windows without injecting a mouse gesture.",
+  "native_explorer_window_class": "CabinetWClass",
+  "test_attempts": [
+    {
+      "case": "FILE-03",
+      "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+      "package_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "explorer_window_class": "CabinetWClass",
+      "gestures": [],
+      "undo": [],
+      "test_windows_closed": true
+    },
+    {
+      "case": "FILE-03",
+      "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+      "package_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "explorer_window_class": "CabinetWClass",
+      "gestures": [],
+      "undo": [],
+      "test_windows_closed": true
+    }
+  ],
+  "remaining": "An unlocked interactive Windows desktop for genuine foreground Explorer drag gestures on the installed build.",
+  "previous_witness": "file-03-v177-drag-hover-coordinate-layout-501ab8e5.json"
+}

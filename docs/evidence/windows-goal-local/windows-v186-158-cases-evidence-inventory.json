@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "87ea0ce845b85a1358cc777597238fc268dd312366775417b79d68869b9b30a9",
+  "matrix_sha256": "51944f9a93ffddad7038fe53dc5b1df11ab7486fcfd8ea9e3395e453c5658cc2",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 496,
-  "reference_count": 741,
+  "referenced_artifact_count": 498,
+  "reference_count": 743,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -154,7 +154,8 @@
         "docs/evidence/windows-goal-local/windows-v158-explorer-verified-drop-target-7d237b52.json",
         "docs/evidence/windows-goal-local/file-03-v177-drag-hover-coordinate-layout-501ab8e5.json",
         "docs/evidence/windows-goal-local/reg-drop-02-v179-archive-handoff-boundary-afb065ff.json",
-        "docs/evidence/windows-goal-local/file-03-archive-v183-native-shell-interfaces-27401dd2.json"
+        "docs/evidence/windows-goal-local/file-03-archive-v183-native-shell-interfaces-27401dd2.json",
+        "docs/evidence/windows-goal-local/file-03-v186-explorer-locked-input-desktop.json"
       ]
     },
     "FILE-06": {
@@ -1683,12 +1684,13 @@
     "TOOLS-01": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 99bf215, reguläres ZIP 9E8F788A | 71e4689 | 6b61c68 v36",
+      "version_record": "Windows 0.3.25rc13 x64 / 99bf215, reguläres ZIP 9E8F788A | 71e4689 | 6b61c68 v36 | v186 / c5f60039, installierte EXE",
       "evidence": [
         "docs/evidence/windows-goal-local/tools-01-search-ui.json",
         "docs/evidence/windows-goal-local/tools-theme-package.json",
         "docs/evidence/windows-goal-local/windows-search-layout-macos-708-71e4689.json",
-        "docs/evidence/windows-goal-local/windows-v36-search-result-paths-6b61c68.json"
+        "docs/evidence/windows-goal-local/windows-v36-search-result-paths-6b61c68.json",
+        "docs/evidence/windows-goal-local/tools-01-v186-native-search-and-result-navigation.json"
       ]
     },
     "TOOLS-02": {
@@ -1936,6 +1938,7 @@
     "docs/evidence/windows-goal-local/file-03-v177-drag-hover-coordinate-layout-501ab8e5.json": "832b40c33cb5ce49f82f6cee149a9e78162fa5adeffb8afedee5c0a358577627",
     "docs/evidence/windows-goal-local/reg-drop-02-v179-archive-handoff-boundary-afb065ff.json": "e514d7e9652ab4cf8c09a8062973ab0623cf87c062ef3f8d9d27fcd38c32de6d",
     "docs/evidence/windows-goal-local/file-03-archive-v183-native-shell-interfaces-27401dd2.json": "7b2a560ff9615cb5669eadb3c982dc1caedbc977edb779610627bdf070b74139",
+    "docs/evidence/windows-goal-local/file-03-v186-explorer-locked-input-desktop.json": "0a479f439a4247aec5eeac68dce77d2a9e8c6eff741ef13e2e4b70ae5492168c",
     "docs/evidence/windows-goal-local/file-06.json": "f76df2974ae9d6d94c4de8c3899d7170aeb09290a793a97d84aa388f0aea5f1b",
     "docs/evidence/windows-goal-local/file-06-replaced.json": "fb95cf16a298184d2170148f13639f39453f74239f1a7241f0c1babb37c148d9",
     "docs/evidence/windows-goal-local/file-07-native-webdav-conflict-and-server-sha256.json": "161802ab44359b32dc4742161202e70dce115fabd47c9b2138f3be0ff4697db9",
@@ -2333,6 +2336,7 @@
     "docs/evidence/windows-goal-local/tools-theme-package.json": "a958c165904d1ebc107fbbdd66dffd4ab1e2b84f9ddeea1de0f69140f38497a3",
     "docs/evidence/windows-goal-local/windows-search-layout-macos-708-71e4689.json": "3d9668c6d642577cf7122b8b1b0ecdda0116ac4fa443e9d022dc319254d62412",
     "docs/evidence/windows-goal-local/windows-v36-search-result-paths-6b61c68.json": "880bda55940b756953ab4e3d8d958d8c7dca3a315517a9eef2c8ce03c46c1a72",
+    "docs/evidence/windows-goal-local/tools-01-v186-native-search-and-result-navigation.json": "983d72c32624471f71f85c274aede4b0cf613e153c99bf9c450fbd8a55d5e91b",
     "docs/evidence/windows-goal-local/tools-02-real-ntfs-search-limit-and-cancel.json": "933b7c0d575cc9d681a908c7b06af89c2713933248534e85720e7891769cc66c",
     "docs/evidence/windows-goal-local/tools-04-native-windows-cloud-compare-cancel.json": "39b73560ea1d2a826f7b0dc2b6c8243f1dcb07cd3a19567446c89c061ee71f8b",
     "docs/evidence/windows-goal-local/tools-09-native-rename-and-archive-limits.json": "a2705d7cf77700574e0c87f44e7f399a8ec17d0c1aa9398f0dac041e8c307bf0",
