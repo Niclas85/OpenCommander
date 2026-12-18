@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "8956ff1178251c55d3fc095e086df09315d6d3a104437f7ff07ccb279e0da6d1",
+  "matrix_sha256": "eb39169c552f619d65fe665d3968878c64cc390556bb786e143b2c0120f03253",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 595,
-  "reference_count": 883,
+  "referenced_artifact_count": 596,
+  "reference_count": 884,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -1365,7 +1365,8 @@
         "docs/evidence/windows-goal-local/place-06-v113-elements-drag-wait-c7683ec5.json",
         "docs/evidence/windows-goal-local/place-06-windows-v158-native-optical-arrival-7d237b52.json",
         "docs/evidence/windows-goal-local/place-05-06-v186-native-remount-and-controlled-deferral.json",
-        "docs/evidence/windows-goal-local/place-06-physical-drag-historical-timing-audit.json"
+        "docs/evidence/windows-goal-local/place-06-physical-drag-historical-timing-audit.json",
+        "docs/evidence/windows-goal-local/place-06-physical-arrival-windows-event-log-correlation.json"
       ]
     },
     "PLACE-07": {
@@ -2455,6 +2456,7 @@
     "docs/evidence/windows-goal-local/place-06-v113-elements-drag-wait-c7683ec5.json": "dbc4905bbe6981c0e4f0f4e71ff4ddf0f78361e65d51a9c8c3ad8743d1bf7f69",
     "docs/evidence/windows-goal-local/place-06-windows-v158-native-optical-arrival-7d237b52.json": "462620cc80ab6d2affc4bad958ad4b1a56cdd0e771d4918e33b63f36556ec91d",
     "docs/evidence/windows-goal-local/place-06-physical-drag-historical-timing-audit.json": "e63db6c3eb36f0cff1e713fcc9120d5ab5df13d0da42fe1cbe696219d599effd",
+    "docs/evidence/windows-goal-local/place-06-physical-arrival-windows-event-log-correlation.json": "7201bda7bd08a6f8da342efd1bba1271485aeb23483f95ab4930101e38539250",
     "docs/evidence/windows-goal-local/place-08-native-favorite-preferences.json": "14256a0e4e2dc4840ecd6ad6cd84ee3b1410f2d2b0f55f5b32ebb74d9d39d302",
     "docs/evidence/windows-goal-local/file-05-windows-v99-clipboard-revision-d37e803d.json": "d91e6aa8d72885ab9d91376c61cc82f5f21dca4ad166d3bdf664631825ec7e2f",
     "docs/evidence/windows-goal-local/file-05-v186-package-verified-clipboard.json": "5c3f4e6ed3570dee73a9f1b3c5660ef0cf0bcb3dae3f535b1eff3932a241b46e",

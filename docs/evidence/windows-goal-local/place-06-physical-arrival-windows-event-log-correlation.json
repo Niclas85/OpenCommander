@@ -1,0 +1,234 @@
+{
+  "case": "PLACE-06",
+  "status": "partial",
+  "method": "Read-only comparison of the original test windows to existing Windows device and storage event logs. Event timestamps and numeric codes only; hardware serials and raw event data excluded.",
+  "matching_event_counts": {
+    "place05-confirmed-elements-replug": 4,
+    "place06-v109-elements": 0,
+    "place06-v113-elements": 0,
+    "place06-november-sandisk": 18
+  },
+  "test_windows": {
+    "place05-confirmed-elements-replug": {
+      "id": "place05-confirmed-elements-replug",
+      "start_utc": "2026-12-16T06:54:29Z",
+      "end_utc": "2026-12-16T06:57:25Z",
+      "channels": [
+        {
+          "channel": "Microsoft-Windows-Kernel-PnP/Configuration",
+          "retained_from_utc": "2025-07-24T04:08:50.5448203Z",
+          "events_in_window": 0,
+          "matching_events": []
+        },
+        {
+          "channel": "Microsoft-Windows-Kernel-PnP/Device Management",
+          "retained_from_utc": "2025-07-24T04:08:57.2282619Z",
+          "events_in_window": 2,
+          "matching_events": [
+            {
+              "utc": "2026-12-16T06:56:56.1447394Z",
+              "id": 1010
+            }
+          ]
+        },
+        {
+          "channel": "Microsoft-Windows-Storage-ClassPnP/Operational",
+          "retained_from_utc": "2026-12-11T10:13:23.6723564Z",
+          "events_in_window": 7,
+          "matching_events": [
+            {
+              "utc": "2026-12-16T06:56:56.1645333Z",
+              "id": 510
+            }
+          ]
+        },
+        {
+          "channel": "Microsoft-Windows-StorageVolume/Operational",
+          "retained_from_utc": "2025-07-24T04:08:51.8202453Z",
+          "events_in_window": 2,
+          "matching_events": [
+            {
+              "utc": "2026-12-16T06:57:05.2946183Z",
+              "id": 1001
+            },
+            {
+              "utc": "2026-12-16T06:56:56.1622665Z",
+              "id": 1002
+            }
+          ]
+        }
+      ]
+    },
+    "place06-v109-elements": {
+      "id": "place06-v109-elements",
+      "start_utc": "2026-12-16T07:00:06Z",
+      "end_utc": "2026-12-16T07:07:39Z",
+      "channels": [
+        {
+          "channel": "Microsoft-Windows-Kernel-PnP/Configuration",
+          "retained_from_utc": "2025-07-24T04:08:50.5448203Z",
+          "events_in_window": 0,
+          "matching_events": []
+        },
+        {
+          "channel": "Microsoft-Windows-Kernel-PnP/Device Management",
+          "retained_from_utc": "2025-07-24T04:08:57.2282619Z",
+          "events_in_window": 0,
+          "matching_events": []
+        },
+        {
+          "channel": "Microsoft-Windows-Storage-ClassPnP/Operational",
+          "retained_from_utc": "2026-12-11T10:13:23.6723564Z",
+          "events_in_window": 4,
+          "matching_events": []
+        },
+        {
+          "channel": "Microsoft-Windows-StorageVolume/Operational",
+          "retained_from_utc": "2025-07-24T04:08:51.8202453Z",
+          "events_in_window": 0,
+          "matching_events": []
+        }
+      ]
+    },
+    "place06-v113-elements": {
+      "id": "place06-v113-elements",
+      "start_utc": "2026-12-16T09:17:10Z",
+      "end_utc": "2026-12-16T09:24:42Z",
+      "channels": [
+        {
+          "channel": "Microsoft-Windows-Kernel-PnP/Configuration",
+          "retained_from_utc": "2025-07-24T04:08:50.5448203Z",
+          "events_in_window": 0,
+          "matching_events": []
+        },
+        {
+          "channel": "Microsoft-Windows-Kernel-PnP/Device Management",
+          "retained_from_utc": "2025-07-24T04:08:57.2282619Z",
+          "events_in_window": 0,
+          "matching_events": []
+        },
+        {
+          "channel": "Microsoft-Windows-Storage-ClassPnP/Operational",
+          "retained_from_utc": "2026-12-11T10:13:23.6723564Z",
+          "events_in_window": 7,
+          "matching_events": []
+        },
+        {
+          "channel": "Microsoft-Windows-StorageVolume/Operational",
+          "retained_from_utc": "2025-07-24T04:08:51.8202453Z",
+          "events_in_window": 0,
+          "matching_events": []
+        }
+      ]
+    },
+    "place06-november-sandisk": {
+      "id": "place06-november-sandisk",
+      "start_utc": "2026-11-20T00:00:00Z",
+      "end_utc": "2026-11-21T00:00:00Z",
+      "channels": [
+        {
+          "channel": "Microsoft-Windows-Kernel-PnP/Configuration",
+          "retained_from_utc": "2025-07-24T04:08:50.5448203Z",
+          "events_in_window": 12,
+          "matching_events": []
+        },
+        {
+          "channel": "Microsoft-Windows-Kernel-PnP/Device Management",
+          "retained_from_utc": "2025-07-24T04:08:57.2282619Z",
+          "events_in_window": 16,
+          "matching_events": [
+            {
+              "utc": "2026-11-20T05:11:42.3465421Z",
+              "id": 1010
+            },
+            {
+              "utc": "2026-11-20T05:11:42.2751216Z",
+              "id": 1010
+            },
+            {
+              "utc": "2026-11-20T05:07:25.9482904Z",
+              "id": 1010
+            },
+            {
+              "utc": "2026-11-20T05:07:25.8663136Z",
+              "id": 1010
+            },
+            {
+              "utc": "2026-11-20T04:55:04.4087578Z",
+              "id": 1010
+            },
+            {
+              "utc": "2026-11-20T04:55:04.3748287Z",
+              "id": 1010
+            },
+            {
+              "utc": "2026-11-20T04:29:53.4672281Z",
+              "id": 1010
+            },
+            {
+              "utc": "2026-11-20T04:29:53.4609091Z",
+              "id": 1010
+            }
+          ]
+        },
+        {
+          "channel": "Microsoft-Windows-Storage-ClassPnP/Operational",
+          "retained_from_utc": "2026-12-11T10:13:23.6723564Z",
+          "events_in_window": 0,
+          "matching_events": []
+        },
+        {
+          "channel": "Microsoft-Windows-StorageVolume/Operational",
+          "retained_from_utc": "2025-07-24T04:08:51.8202453Z",
+          "events_in_window": 18,
+          "matching_events": [
+            {
+              "utc": "2026-11-20T05:11:47.7660951Z",
+              "id": 1001
+            },
+            {
+              "utc": "2026-11-20T05:11:42.2755824Z",
+              "id": 1002
+            },
+            {
+              "utc": "2026-11-20T05:07:30.1832731Z",
+              "id": 1001
+            },
+            {
+              "utc": "2026-11-20T05:07:25.8796663Z",
+              "id": 1002
+            },
+            {
+              "utc": "2026-11-20T04:55:09.8026083Z",
+              "id": 1001
+            },
+            {
+              "utc": "2026-11-20T04:55:04.3997297Z",
+              "id": 1002
+            },
+            {
+              "utc": "2026-11-20T04:45:51.4332884Z",
+              "id": 1001
+            },
+            {
+              "utc": "2026-11-20T04:45:51.4023066Z",
+              "id": 1002
+            },
+            {
+              "utc": "2026-11-20T04:30:01.1287960Z",
+              "id": 1001
+            },
+            {
+              "utc": "2026-11-20T04:29:53.4623367Z",
+              "id": 1002
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "new_finding": "The existing independently proven WD Elements hotplug in PLACE-05 is corroborated by StorageVolume records within 0.31 seconds of the app test's observed transitions. Neither time-bounded PLACE-06 Elements window contains a matching device event. Historical November SanDisk events cannot be combined with the earlier held-drag evidence because the original mouse-worker reports do not timestamp drag start and release.",
+  "result_scope": "This evidence does not observe a new physical device connection and does not change the case status.",
+  "physical_device_action": false,
+  "event_channels_modified": false
+}
