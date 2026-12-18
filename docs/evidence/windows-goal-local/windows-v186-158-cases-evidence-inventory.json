@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "3a2a43820967e9048ea64a51ec400bb4df8c5851a59c1e8f3733a1bd727ba7da",
+  "matrix_sha256": "ccec2a05c20fadb0e146caaba28632348c2df43a6b8189b7e53e8f60c534bae4",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 544,
-  "reference_count": 822,
+  "referenced_artifact_count": 545,
+  "reference_count": 823,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -1561,11 +1561,12 @@
     "SERVER-05": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Korrekturen, natives Qt mit Test-ZIP 031ec7d11458 | v78 304364b, entpackte EXE",
+      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Korrekturen, natives Qt mit Test-ZIP 031ec7d11458 | v78 304364b, entpackte EXE | v186 / c5f60039 (paketgleiche Windows-Regression)",
       "evidence": [
         "docs/evidence/windows-goal-local/server-01-02-04-05-07-09-native-windows-loopback.json",
         "docs/evidence/windows-goal-local/windows-v68-server-input-e248f47.json",
-        "docs/evidence/windows-goal-local/windows-v78-connections-task-lifetime-304364b.json"
+        "docs/evidence/windows-goal-local/windows-v78-connections-task-lifetime-304364b.json",
+        "docs/evidence/windows-goal-local/server-05-v186-package-verified-inputs.json"
       ]
     },
     "SERVER-09": {
@@ -2409,6 +2410,7 @@
     "docs/evidence/windows-goal-local/server-03-native-windows-encrypted-key-and-agent-expiry.json": "4ea013f46080f5b6c90155a6258762a4c4f3db02b3f14bfb983e3e8f3450862a",
     "docs/evidence/windows-goal-local/windows-v68-server-input-e248f47.json": "af2d45976fea3d751684e5378767b55084c0786555baeb3ccb2b506d6c9b5094",
     "docs/evidence/windows-goal-local/windows-v78-connections-task-lifetime-304364b.json": "5cdd4b96bfa03ccc07270ada8cd733a206d5e7b4450d614cc862aea6187c9674",
+    "docs/evidence/windows-goal-local/server-05-v186-package-verified-inputs.json": "a03d4563c13329d90dc1543b1725e8f69f7d852dd1d2338861b0b6f6869f5f7e",
     "docs/evidence/windows-goal-local/windows-v64-webdav-address-password-hint-192992c.json": "8ad0f98ccf545c2e60ce64bcbb153f63e7f41a126454659049fc56bdf2e89acf",
     "docs/evidence/windows-acceptance-20261118-coordination/usb-safe-eject-windows-confirmed.json": "60059ef195821b1fca4389b3faa9082c3181496571de25d475a86daf2802b643",
     "docs/evidence/windows-acceptance-20261118-coordination/usb-physical-replug-after-successful-eject.json": "95e84c8b02e84023c9ee68409d56f2fdea95650caa8689c4c1ed6b005e654766",

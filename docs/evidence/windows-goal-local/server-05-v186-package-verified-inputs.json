@@ -1,0 +1,58 @@
+{
+  "case": "SERVER-05",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "verified_embedded_modules": {
+    "server_connections": "322787293a44454ced41f503687290c390a2812e9c398b29d2a949e9cb2dedac",
+    "server_ui": "c200d6316ba49fecece5e860bc880432fa458ea16d9efb044152ac722387407a",
+    "online_ui": "21fafceaaced624bd92a8010f02cb53b1373bbd68792dcaaa24b5f05e2522c22"
+  },
+  "argv": [
+    "-q",
+    "-ra",
+    "-p",
+    "no:cacheprovider",
+    "windows/tests/test_shared_server_connections.py",
+    "-k",
+    "settings_validate_and_disable_remote_shell or server_address_reports_the_actual_input_error or webdav_rejects_insecure_or_invalid_addresses or webdav_credentials_require_pair_and_limit_encoded_length",
+    "--basetemp",
+    "pytest",
+    "--junitxml",
+    "server-input.xml"
+  ],
+  "junit_sha256": "f7d2b951c9eb74765e11fee5345d148ef2ea91da61f73107970d234dece180f5",
+  "returncode": 0,
+  "cases_passed": 20,
+  "test_names": [
+    "test_settings_validate_and_disable_remote_shell",
+    "test_server_address_reports_the_actual_input_error[ftp://server.invalid/share-Select the matching protocol]",
+    "test_server_address_reports_the_actual_input_error[sftp://server.invalid:abc-Enter a port between 1 and 65535]",
+    "test_server_address_reports_the_actual_input_error[sftp://server.invalid:65536-Enter a port between 1 and 65535]",
+    "test_server_address_reports_the_actual_input_error[sftp://server.invalid:-Enter a port between 1 and 65535]",
+    "test_server_address_reports_the_actual_input_error[sftp://[2001:db8::1-Invalid server address]",
+    "test_server_address_reports_the_actual_input_error[sftp://user:qa-secret@server.invalid/share-without credentials or query parameters]",
+    "test_webdav_rejects_insecure_or_invalid_addresses[http://example.com/]",
+    "test_webdav_rejects_insecure_or_invalid_addresses[https://user:password@example.com/]",
+    "test_webdav_rejects_insecure_or_invalid_addresses[https://example.com/?]",
+    "test_webdav_rejects_insecure_or_invalid_addresses[https://example.com/#]",
+    "test_webdav_rejects_insecure_or_invalid_addresses[https://example.com:0/]",
+    "test_webdav_rejects_insecure_or_invalid_addresses[https://example.com:/]",
+    "test_webdav_rejects_insecure_or_invalid_addresses[https://example.com:65536/]",
+    "test_webdav_rejects_insecure_or_invalid_addresses[https://example.com/with space]",
+    "test_webdav_rejects_insecure_or_invalid_addresses[https://example.com\\\\\\\\path]",
+    "test_webdav_credentials_require_pair_and_limit_encoded_length[-secret]",
+    "test_webdav_credentials_require_pair_and_limit_encoded_length[qa-]",
+    "test_webdav_credentials_require_pair_and_limit_encoded_length[qa-a\\nb]",
+    "test_webdav_credentials_require_pair_and_limit_encoded_length[qa-\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc]"
+  ],
+  "scope": "Native Windows Python regression for verified package-matching address, port, key-selection and WebDAV validation. The previously recorded actual Windows sign-in rejection remains separate.",
+  "junit_evidence": "server-05-v186-package-verified-inputs.xml"
+}
