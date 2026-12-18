@@ -1,0 +1,62 @@
+{
+  "case": "NAV-06",
+  "variant": "Installed v186 sorts by three columns and filters without a hidden selection",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "sort_orders": {
+    "Name": [
+      [
+        "QA Charlie.txt",
+        "QA Bravo.txt",
+        "QA Alpha.txt"
+      ],
+      [
+        "QA Alpha.txt",
+        "QA Bravo.txt",
+        "QA Charlie.txt"
+      ]
+    ],
+    "Size": [
+      [
+        "QA Bravo.txt",
+        "QA Charlie.txt",
+        "QA Alpha.txt"
+      ],
+      [
+        "QA Alpha.txt",
+        "QA Charlie.txt",
+        "QA Bravo.txt"
+      ]
+    ],
+    "Modified": [
+      [
+        "QA Bravo.txt",
+        "QA Alpha.txt",
+        "QA Charlie.txt"
+      ],
+      [
+        "QA Charlie.txt",
+        "QA Alpha.txt",
+        "QA Bravo.txt"
+      ]
+    ]
+  },
+  "status": "passed",
+  "filter_hides_and_clears_selection": true,
+  "escape_restores_order": true,
+  "file_sha256": {
+    "QA Alpha.txt": "836203944f4c0280461ad73d31457c22ba19d1d99e232dc231000085899e00a2",
+    "QA Bravo.txt": "434fc3e61324963fec34fa816e5ab818eb0f4b7e0e9ee21d0fa9f0688e5f830a",
+    "QA Charlie.txt": "c11b021c29d08eaba9e264e598bf9bdc58d3f66125136b54f5bcdd5400f00f33"
+  },
+  "other_pane_unchanged": true,
+  "window_closed": true
+}

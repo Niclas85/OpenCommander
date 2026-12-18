@@ -1,0 +1,27 @@
+{
+  "case": "NAV-02",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "method": "Native Windows Qt tests on a private Win32 desktop, using installed v186 embedded-code-matched sources.",
+  "tests_passed": [
+    "test_windows_folder_tree_sizes_the_visible_names_after_scrolling",
+    "test_folder_tree_wider_unelided_and_width_persisted",
+    "test_windows_folder_tree_localizes_only_unlabeled_local_drives"
+  ],
+  "verified_embedded_modules": {
+    "ui": "3646e81e6f9f682d36ae87b0fa30af462684cd939c050d6978f4f46465c45ec3",
+    "filesystem": "be5cfe38b1eb817a0bcfe7f65a690d3387a4753f0a7dcbbfc0d9f73e2c9af114",
+    "provider_mounts": "c5cfab946aada51859e3009c88c68acdcf234a5055bb2ede205d74829ddd136e",
+    "windows_native": "3a25a85ef7644e21ae645e3932b47c980eef54fafb76a4df3e6ace13096303a3",
+    "i18n": "80a024571d9ad7ba396971d39362ab8339a4ce3f0341f0787e42ec3446777620"
+  },
+  "junit_sha256": "f7cbf1353e9cae374761d6214bee97e736de4a610d73c89fa602a594d05eaaa8"
+}

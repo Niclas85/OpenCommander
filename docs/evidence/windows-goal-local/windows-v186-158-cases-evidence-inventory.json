@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "6984a434cf06f82621b0af1bae4619d1ce0bed66de1419da53b4561353480e3d",
+  "matrix_sha256": "29a579946d06cc2a1bd626077b4f362d4db02631a817bb4cd9c32e692d491696",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 559,
-  "reference_count": 840,
+  "referenced_artifact_count": 562,
+  "reference_count": 843,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -1221,12 +1221,14 @@
     "NAV-02": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "84c4ea3 | v61 f3ff167, entpackte EXE",
+      "version_record": "84c4ea3 | v61 f3ff167, entpackte EXE | v186 / c5f60039 (paketidentische Module in nativem Windows-Qt)",
       "evidence": [
         "docs/evidence/windows-goal-local/nav-02-windows-tree-frozen-package-20261211.json",
         "docs/evidence/windows-goal-local/nav-02-native-long-tree-84c4ea3.json",
         "docs/evidence/windows-goal-local/nav-02-deep-tree-hover-20261211.json",
-        "docs/evidence/windows-goal-local/windows-external-winfsp-pane-label-f3ff167.json"
+        "docs/evidence/windows-goal-local/windows-external-winfsp-pane-label-f3ff167.json",
+        "docs/evidence/windows-goal-local/nav-02-v186-package-matched-folder-tree.json",
+        "docs/evidence/windows-goal-local/nav-02-v186-package-matched-folder-tree.xml"
       ]
     },
     "NAV-04": {
@@ -1250,10 +1252,11 @@
     "NAV-06": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36, reguläres ZIP 31f8f30e | v179 / afb065ff",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36, reguläres ZIP 31f8f30e | v179 / afb065ff | installierte v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/nav-06.json",
-        "docs/evidence/windows-goal-local/nav-06-07-windows-v179-pane-file-sizes-afb065ff.json"
+        "docs/evidence/windows-goal-local/nav-06-07-windows-v179-pane-file-sizes-afb065ff.json",
+        "docs/evidence/windows-goal-local/nav-06-v186-native-sort-and-filter.json"
       ]
     },
     "NAV-07": {
@@ -2374,9 +2377,12 @@
     "docs/evidence/windows-goal-local/nav-02-windows-tree-frozen-package-20261211.json": "10e64eca0c4fbf8f01cd4ef77fb64c987a829fcc73c17b6c8130f199b34a17c7",
     "docs/evidence/windows-goal-local/nav-02-native-long-tree-84c4ea3.json": "1cc08262a9a01a5612153f1ca8e0ca29f1c5afdaff0da0c974aaa47692f77ed0",
     "docs/evidence/windows-goal-local/nav-02-deep-tree-hover-20261211.json": "5ac70df4f3eaced761424fc356a45a790c146d7df4d9785c8f1de49d7dd097d2",
+    "docs/evidence/windows-goal-local/nav-02-v186-package-matched-folder-tree.json": "eae4ab76869a033e9c5690f31d0704abe38b6e1e794bb5ec33408ace97bfd88b",
+    "docs/evidence/windows-goal-local/nav-02-v186-package-matched-folder-tree.xml": "f7cbf1353e9cae374761d6214bee97e736de4a610d73c89fa602a594d05eaaa8",
     "docs/evidence/windows-goal-local/nav-05.json": "6db4c723df050a07710cff13124d0a1ad4c0975c8aa0232de7bf5f61fe76b7c7",
     "docs/evidence/windows-goal-local/nav-06.json": "181b7a935bba2c9bd06613e615b0e88288fd16b348f649f000d45dcd5750f415",
     "docs/evidence/windows-goal-local/nav-06-07-windows-v179-pane-file-sizes-afb065ff.json": "12900faa4671ab1c8d1dbcf9878189906cae927555cf1f8bf24da0a6e5a99afb",
+    "docs/evidence/windows-goal-local/nav-06-v186-native-sort-and-filter.json": "f5c3a3a04d223c5613f706821b262e2efecd6b88986a11858e26a98c2645d947",
     "docs/evidence/windows-goal-local/nav-07-selection-ui.json": "a7687a7b839cc1631f87a8fdca00cc2f328b99fc545b3c20badb306bf98b3e17",
     "docs/evidence/windows-goal-local/windows-v75-macos-reference-views-9e17acd.json": "f572fb87261fab70b322c54397561d1b763827b11bd1547562639a7f16f28846",
     "docs/evidence/windows-goal-local/nav-10-native-webdav-cancel-and-retry.json": "df660fb7b4816d1247e3416f2f170386f37cbb9b9d38eb1c041b5d2441b1b6a5",
