@@ -1,0 +1,17 @@
+{
+  "case": "REG-CLOUD-18",
+  "status": "passed for short native Windows functional scope",
+  "source": "docs/windows-regressions-from-macos.md and docs/windows-acceptance-checklist.md",
+  "scope": "Review of earlier instrumented and unmodified Windows package runs. The review did not contact providers or run new cloud transfers. The separate guest variant is outside the requested host scope.",
+  "checks": {
+    "orderly_shutdown_and_process_stop": "OneDrive live. For abrupt interruption the isolated matched-code worker stopped, and the corrected packaged EXE resumed the stored ID.",
+    "verified_partial_progress_and_content": "Only the second file was re-fetched. First file identity and bytes, both final SHA-256 values, empty folder, and undo with control preserved were recorded.",
+    "changed_local_stage_or_replacement": "Independent live OneDrive negative runs blocked without publishing.",
+    "other_providers_and_older_job": "Google Drive and Dropbox preserved confirmed file, produced one history entry and passed undo; Dropbox also resumed an older job across builds."
+  },
+  "evidence": {
+    "docs/evidence/windows-goal-local/reg-cloud-18-21-onedrive-transport-interruption-a9eaf8f.json": "1dcd245be3e25ee158e0eeb81392162fb91b128e3e7e017dca40a0f9c3992532",
+    "docs/evidence/windows-goal-local/reg-cloud-18-onedrive-replaced-object-and-staging-d570d8f.json": "a0c378912931d0ce6059a6ed4e30567896d02d7c8eb8a735744b19457111ab64",
+    "docs/evidence/windows-goal-local/reg-cloud-18-windows-folder-resume-09edd4f.json": "8c1480ea3992f1bbecaf732d2c6d84d385b14ced6e66415138412a384ccfcbec"
+  }
+}

@@ -12,6 +12,21 @@ Zwischen dem dokumentierten 709-Commit 0842dfc und dem veröffentlichten 722-Com
 
 ## Bildvergleich
 
+### Windows v185 · Ansichten des aktuellen Pakets
+
+Die entpackte Windows-App v185 erzeugte 20 Aufnahmen mit synthetischen NTFS-Dateien. Deutsch und Englisch, Hell und Dunkel, kompakte Fenster und 100, 150 und 200 Prozent Qt-Prozessskalierung sind dokumentiert. Die fünf Mac-PNGs stimmen mit der Git-Bildreferenz überein. [Bildmanifest](../evidence/windows-goal-local/windows-v185-native-visual-comparison-00a86747.json)
+
+| Ansicht | Windows-Aufnahmen |
+| --- | --- |
+| Werkzeugleiste, Orte und Dateibereiche | [Ansicht 1](../../build/qa-v185-smb-destination-spelling/native-comparison-a136a181da/captures/windows/main-en-light-1.png) · [Ansicht 2](../../build/qa-v185-smb-destination-spelling/native-comparison-a136a181da/captures/windows/main-de-light-1.5-compact.png) |
+| Suche und Ergebnispfade | [Ansicht 1](../../build/qa-v185-smb-destination-spelling/native-comparison-a136a181da/captures/windows/search-en-light-1.png) · [Ansicht 2](../../build/qa-v185-smb-destination-spelling/native-comparison-a136a181da/captures/windows/search-results-de-dark-1.5.png) |
+| Orte und Verbindungen | [Ansicht 1](../../build/qa-v185-smb-destination-spelling/native-comparison-a136a181da/captures/windows/locations-en-light-1.5-compact.png) · [Ansicht 2](../../build/qa-v185-smb-destination-spelling/native-comparison-a136a181da/captures/windows/connections-de-dark-1.5-compact.png) |
+| iCloud-Assistent | [Ansicht 1](../../build/qa-v185-smb-destination-spelling/native-comparison-a136a181da/captures/windows/icloud-de-light-1.png) · [Ansicht 2](../../build/qa-v185-smb-destination-spelling/native-comparison-a136a181da/captures/windows/icloud-de-dark-2-compact.png) |
+| Übertragungen und Historie | [Ansicht 1](../../build/qa-v185-smb-destination-spelling/native-comparison-a136a181da/captures/windows/transfers-de-dark-1.5-compact.png) · [Ansicht 2](../../build/qa-v185-smb-destination-spelling/native-comparison-a136a181da/captures/windows/history-de-dark-1.5-compact.png) |
+| Hilfe | [Ansicht 1](../../build/qa-v185-smb-destination-spelling/native-comparison-a136a181da/captures/windows/help-de-light-1.png) · [Ansicht 2](../../build/qa-v185-smb-destination-spelling/native-comparison-a136a181da/captures/windows/help-en-dark-1.5.png) |
+
+Windows verwendet native Dateisymbole, Laufwerksbuchstaben und eigene Qt-Dialogfenster. Die kleinere Ansicht lässt die Werkzeugleiste horizontal scrollen. Der Suchdialog zeigt die Eingabefelder in der Reihenfolge der Mac-Bilder und belässt Treffer mit ihren Pfaden im Dialog. Beim iCloud-Assistenten bleiben Anmeldung, Import und Website getrennt sichtbar. Für die Übertragungssteuerung, Historie, Verbindungen und Hilfe fehlen entsprechende Mac-Gegenaufnahmen. Die vorhandenen Mac-Bilder stammen aus älteren Builds.
+
 ### Windows v184 · Ansichten des aktuellen Pakets
 
 Die entpackte Windows-App v184 erzeugte 20 Aufnahmen mit synthetischen NTFS-Dateien. Deutsch und Englisch, Hell und Dunkel, kompakte Fenster und 100, 150 und 200 Prozent Qt-Prozessskalierung sind dokumentiert. Die fünf Mac-PNGs stimmen mit der Git-Bildreferenz überein. [Bildmanifest](../evidence/windows-goal-local/windows-v184-native-visual-comparison-e5da7abf.json)
