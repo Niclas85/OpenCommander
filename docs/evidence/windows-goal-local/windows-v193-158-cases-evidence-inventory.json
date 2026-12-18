@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "01a2f6c666f147fdd3e6586057acdd5ea09f78924726e1ce9054174a2d081b03",
+  "matrix_sha256": "c9238a22ce991c78a1ef3af3815277747e75879353789dc34ce56dbcc24a36b1",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 589,
-  "reference_count": 876,
+  "referenced_artifact_count": 590,
+  "reference_count": 877,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -1500,7 +1500,7 @@
     "AUTH-06": {
       "priority": "P1",
       "recorded_result": "Teilbelegt",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | Windows v113 x64 / c7683ec5 | v183 / 27401dd2 | v186 / c5f60039 (kontrollierter Anbieternachtest) | v186, v193 und v194 (statischer Abgleich der Windows-Pakete) | v194 / 82e20ec4 (gespeicherte iCloud-Sitzung und Browseranzeige)",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | Windows v113 x64 / c7683ec5 | v183 / 27401dd2 | v186 / c5f60039 (kontrollierter Anbieternachtest) | v186, v193 und v194 (statischer Abgleich der Windows-Pakete) | v194 / 82e20ec4 (gespeicherte iCloud-Sitzung und Browseranzeige) | v195 / b383bffd (entpacktes Windows-Paket)",
       "evidence": [
         "docs/evidence/windows-acceptance-20261208/recent-mac-before.xml",
         "docs/evidence/windows-acceptance-20261208/final-core.xml",
@@ -1515,7 +1515,8 @@
         "docs/evidence/windows-goal-local/auth-06-windows-v186-v193-v194-package-equivalence.json",
         "docs/evidence/windows-goal-local/windows-v194-icloud-existing-browser-and-app-session-check.json",
         "docs/evidence/windows-goal-local/media-09-icloud-v194-prior-qa-session-probe.json",
-        "docs/evidence/windows-goal-local/auth-06-v194-saved-icloud-session-live-http-trace.json"
+        "docs/evidence/windows-goal-local/auth-06-v194-saved-icloud-session-live-http-trace.json",
+        "docs/evidence/windows-goal-local/auth-06-v195-native-cold-icloud-expired-session.json"
       ]
     },
     "AUTH-08": {
@@ -2481,6 +2482,7 @@
     "docs/evidence/windows-goal-local/windows-v194-icloud-existing-browser-and-app-session-check.json": "ba98bd008aa8bd5a4a98cfc342289772c0abb7771d79141fe387faff9e145479",
     "docs/evidence/windows-goal-local/media-09-icloud-v194-prior-qa-session-probe.json": "5dcfcd892da7087e3da12aab8a501c9d4597b111421cee192fa992a1f5ef5f49",
     "docs/evidence/windows-goal-local/auth-06-v194-saved-icloud-session-live-http-trace.json": "1c4dd1fa47956ea5072ff5a959a06329e84df18f0e2c775b18600ac2b5398ff1",
+    "docs/evidence/windows-goal-local/auth-06-v195-native-cold-icloud-expired-session.json": "be6755a24879e56f361cf11fb33546c7d2e0dae11e4bef7c45513c3300b81485",
     "docs/evidence/windows-goal-local/auth-08-native-live-onedrive-pcloud-shortcuts-20261211.json": "6e68b50d3cff5e67adbf446ded610f934cd4f3a69c786cebfa06b2b137591c9e",
     "docs/evidence/windows-goal-local/auth-09-windows-v102-publisher-google-package-17fcb01c.json": "7db1b8c0f10a3dea3d91e373ca357339201be1faf8ef9d6c5353111cfee9385a",
     "docs/evidence/windows-goal-local/auth-09-native-google-oauth-client-change-20261211.json": "49fb9da246c93115e1c50a2c0f1371a11f4b893b801fecf53fa926ed6cccdee7",

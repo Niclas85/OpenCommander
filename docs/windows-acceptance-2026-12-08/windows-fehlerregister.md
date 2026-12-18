@@ -637,3 +637,7 @@ Cloud- und Dateisystemfehler können den Windows-Systemtext in der Systemsprache
 ### WIN-20261218-03 · OneDrive-Freigabe bei persönlicher Laufwerks-ID
 
 V193 blockierte eine echte OneDrive-Freigabe, weil rclone und die gespeicherte Verbindung dieselbe persönliche Laufwerks-ID unterschiedlich schrieben. Commit 82e20ec4 verwendet den bestehenden Vergleich für persönliche CIDs. Andere Laufwerke und abweichende opaque IDs werden weiterhin zurückgewiesen. Die entpackte v194-EXE erstellte den anonymen Leselink nach Bestätigung. Ein isolierter Edge bestätigte die Datei-SHA-256. Microsoft Graph bestätigte die ursprünglichen Berechtigungen nach Widerruf. Ein neuer abgemeldeter Edge erhielt keine Dateibytes mehr. Die OneDrive-Download-API antwortete mit HTTP 404. 74 gezielte Windows-Tests bestanden. [Prüfbeleg](../evidence/windows-goal-local/cloud-09-v194-live-onedrive-personal-cid-share-and-revoke.json)
+
+### WIN-20261219-01 · Abgelaufene iCloud-Sitzung beim Windows-Kaltstart
+
+V194 meldete bei einem fehlgeschlagenen iCloud-Mount nur einen allgemeinen Fehler. V195 prüft in diesem Fall die gespeicherte iCloud-Sitzung mit dem mitgelieferten Helfer. Apple liefert den Ablaufgrund als JSON im Fehlertext. Die App übernimmt daraus nur die bekannte Kennung und zeigt die Reparaturaktion im wiederhergestellten Dateibereich. Der Live-Nachtest mit gespeicherten iCloud-Dienstadressen im entpackten Paket und 115 gezielte Tests bestanden. [Testbeleg](../evidence/windows-goal-local/auth-06-v195-native-cold-icloud-expired-session.json)

@@ -1,0 +1,103 @@
+{
+  "case": "AUTH-06",
+  "status": "live expired-session variant passed",
+  "remaining": [
+    "Apple rejects an entered device verification code live",
+    "Apple web access disabled live",
+    "Expired session without an available provider endpoint cache still shows the generic mount error"
+  ],
+  "change": [
+    "ce4928ad",
+    "b383bffd"
+  ],
+  "package": {
+    "product_commit": "b383bffd758ac9431e6f22c2ab02e497df81f07b",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "dbcc34f45e3f360a453f2d50aed2b0600d6c8c779d119e88d0b1f53e01601ec4",
+    "zip_bytes": 127220830,
+    "bundle_exe_sha256": "fc1f345e264498cb88e8ae550ad7c1bee010a1127f49536d5cd5fe5bf3c76b46",
+    "manifest_sha256": "04736480b0d0e8ef68f4c027606fdfe2833564e248a09cdac54c34e0e405e5a1",
+    "checked_publisher_google": true
+  },
+  "v195_without_cached_provider_endpoints": {
+    "installed_exe_sha256": "fc1f345e264498cb88e8ae550ad7c1bee010a1127f49536d5cd5fe5bf3c76b46",
+    "archive_sha256": "dbcc34f45e3f360a453f2d50aed2b0600d6c8c779d119e88d0b1f53e01601ec4",
+    "connection_repair_available": false,
+    "ui_diagnostics": [
+      "Verbindungen",
+      "Online-Ort nicht eingebunden. Verbindung, Anmeldung und WinFsp pr\u00fcfen. / Mount failed. Check the connection, sign-in and WinFsp.",
+      "Online-Ort nicht eingebunden. Verbindung, Anmeldung und WinFsp pr\u00fcfen. / Mount failed. Check the connection, sign-in and WinFsp. \u00b7 Rechtsklick auf Ort \u2192 Bearbeiten / Right-click location \u2192 Edit"
+    ],
+    "outbound_qa_tunnel_counts": {
+      "blocked_identity": 2,
+      "allowed_setup_tls": 2
+    },
+    "profile_uses_synthetic_password_only_for_native_structure": true,
+    "test_window_closed": true,
+    "qa_mounts_removed": true,
+    "source_profiles_bytewise_unchanged": true
+  },
+  "v194_installed_baseline": {
+    "installed_exe_sha256": "88d00bd789d56bfd9e1485edaaed44f6b68588d5438165d5bc1fad49f506480c",
+    "archive_sha256": "b784311900739293adb752fccb3c77d5bc27e797924fd6e623f48725af896c7c",
+    "connection_repair_available": false,
+    "ui_diagnostics": [
+      "Verbindungen",
+      "Online-Ort nicht eingebunden. Verbindung, Anmeldung und WinFsp pr\u00fcfen. / Mount failed. Check the connection, sign-in and WinFsp.",
+      "Online-Ort nicht eingebunden. Verbindung, Anmeldung und WinFsp pr\u00fcfen. / Mount failed. Check the connection, sign-in and WinFsp. \u00b7 Rechtsklick auf Ort \u2192 Bearbeiten / Right-click location \u2192 Edit"
+    ],
+    "outbound_qa_tunnel_counts": {
+      "allowed_drive_tls": 1
+    },
+    "profile_uses_synthetic_password_only_for_native_structure": true,
+    "known_icloud_drive_service_endpoint_reused_in_isolated_cache": true,
+    "test_window_closed": true,
+    "qa_mounts_removed": true,
+    "source_profiles_bytewise_unchanged": true
+  },
+  "v195_verified_extracted_package": {
+    "installed_exe_sha256": "fc1f345e264498cb88e8ae550ad7c1bee010a1127f49536d5cd5fe5bf3c76b46",
+    "archive_sha256": "dbcc34f45e3f360a453f2d50aed2b0600d6c8c779d119e88d0b1f53e01601ec4",
+    "connection_repair_available": true,
+    "expired_session_message": [
+      "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Ger\u00e4tebest\u00e4tigung abschlie\u00dfen. / The iCloud session expired. Sign in again and complete device verification.",
+      "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Ger\u00e4tebest\u00e4tigung abschlie\u00dfen. / The iCloud session expired. Sign in again and complete device verification. \u00b7 Rechtsklick auf Ort \u2192 Bearbeiten / Right-click location \u2192 Edit"
+    ],
+    "old_cloud_file_list_cleared": true,
+    "local_control_remains_visible": true,
+    "screenshot": {
+      "name": "expired-icloud-native-v195.png",
+      "sha256": "a4a4fe1263693c836c796bc44d2d475e8342bf243afb2367a1d505266a61cc1a",
+      "width": 1400,
+      "height": 960
+    },
+    "working_qa_cloud_pane_listed_synthetic_file": true,
+    "outbound_qa_tunnel_counts": {
+      "allowed_drive_tls": 4
+    },
+    "profile_uses_synthetic_password_only_for_native_structure": true,
+    "known_icloud_drive_service_endpoint_reused_in_isolated_cache": true,
+    "test_window_closed": true,
+    "qa_mounts_removed": true,
+    "source_profiles_bytewise_unchanged": true
+  },
+  "source_probe_against_apple": {
+    "expired": {
+      "repair_login": true,
+      "message": "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Ger\u00e4tebest\u00e4tigung abschlie\u00dfen. / The iCloud session expired. Sign in again and complete device verification.",
+      "source_configuration_unchanged": true
+    },
+    "healthy": {
+      "rejected_session_guidance": false,
+      "source_configuration_unchanged": true
+    }
+  },
+  "v194_direct_live_http_trace_and_control": "auth-06-v194-saved-icloud-session-live-http-trace.json",
+  "v194_direct_trace_sha256": "1c4dd1fa47956ea5072ff5a959a06329e84df18f0e2c775b18600ac2b5398ff1",
+  "targeted_tests": {
+    "passed": 115,
+    "failures": 0
+  },
+  "tool_scope": "The app and its helpers ran on an isolated native Windows desktop. TLS was passed through unmodified to the verified iCloud setup and Drive service only. Apple identity login was blocked, both QA profiles used a synthetic password, no actual password or code was supplied, and requests were scoped to the existing QA folder. Both runs reused only the saved iCloud Drive and document endpoint addresses in a private cache."
+}
