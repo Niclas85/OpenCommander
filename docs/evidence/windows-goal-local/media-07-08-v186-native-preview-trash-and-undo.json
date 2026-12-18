@@ -1,0 +1,107 @@
+{
+  "cases": [
+    "MEDIA-07",
+    "MEDIA-08"
+  ],
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "scope": "Installed v186, real native Windows preview and a private writable WinFsp WebDAV mount. Transport gates delay only a copy read and the target image's server-side recovery rename.",
+  "cancel": {
+    "confirmation_named_picture": true,
+    "dialog_labels": [
+      "Move the selected items to OpenCommander recovery folders? Use Undo to restore them. This does not use the system Trash.\n00 QA red.jpg",
+      "Yes",
+      "No"
+    ],
+    "source_sha256_unchanged": true,
+    "same_picture_controls_enabled": true,
+    "picture_after_cancel": {
+      "name": "media-07-v186-cancel.png",
+      "sha256": "b1e26a2f458bd06d2be4db3d1c526da372acbcb9e32c7f4bac8835b41db23e0a",
+      "width": 1056,
+      "height": 799,
+      "expected_color_samples": 1496
+    }
+  },
+  "independent_copy": {
+    "sha256": "248da108e92c05b9712412390808ae9e4cf47d9256b948e4ed0757b8a8b99f76",
+    "already_running_before_confirm": true,
+    "completed_while_removal_held": true,
+    "viewer_kept_original_until_own_removal": true,
+    "pending_capture": {
+      "name": "media-07-v186-unrelated-copy-complete.png",
+      "sha256": "adc227417d01155e22bf312bdfe344cba59829f051d4adf1dc0046f9349dd106",
+      "width": 1056,
+      "height": 799
+    }
+  },
+  "confirmed": {
+    "dialog_labels": [
+      "Move the selected items to OpenCommander recovery folders? Use Undo to restore them. This does not use the system Trash.\n00 QA red.jpg",
+      "Yes",
+      "No"
+    ],
+    "advanced_to_expected_next_picture": true,
+    "next_picture_capture": {
+      "name": "media-07-v186-next-image.png",
+      "sha256": "550f4f0959b302eb82ffcd4d66781ff492e604733559e02d87c515c6f028e7bc",
+      "width": 1056,
+      "height": 799,
+      "expected_color_samples": 1496
+    },
+    "independent_server_recovery_sha256": "9a2bbe571f9156bc69b5d594e8c61cf44ffc08657b064423c96fc21708031878",
+    "source_restored_with_undo": true,
+    "unrelated_copy_retained": true
+  },
+  "last_picture": {
+    "navigation_kept_single_image": true,
+    "previous_next_disabled": true,
+    "viewer_closed_when_last_removed": true,
+    "local_pane_unchanged": true,
+    "original_file_restored_with_undo": true
+  },
+  "status": "passed",
+  "test_window_closed": true,
+  "mount_removed": true,
+  "source_fixture_sha256": {
+    "Multiple/00 QA red.jpg": "9a2bbe571f9156bc69b5d594e8c61cf44ffc08657b064423c96fc21708031878",
+    "Multiple/01 QA green.jpg": "2389ca55f35dc6eb4d2507f94c06c80b68c942d80f8267a5d2e5de4065ec5e35",
+    "Multiple/02 QA blue.jpg": "d4f6fedd91e7e440386baca68b278bdeff816af7f3b89dfcdd6e3b763c2cc1cc",
+    "Single/QA only.jpg": "64f484d54fe711a7285f3525f30b920dd16ffdff3e885ae6ecd933d79f3d1a60"
+  },
+  "wire_actions": [
+    {
+      "verb": "MOVE",
+      "path": "/Multiple/00 QA red.jpg",
+      "status": 201,
+      "destination_path": "/Multiple/.OpenCommanderTrash-82ca776b9c4c4036b2f351cb34ee6c7f/00 QA red.jpg"
+    },
+    {
+      "verb": "MOVE",
+      "path": "/Multiple/.OpenCommanderTrash-82ca776b9c4c4036b2f351cb34ee6c7f/00 QA red.jpg",
+      "status": 201,
+      "destination_path": "/Multiple/00 QA red.jpg"
+    },
+    {
+      "verb": "MOVE",
+      "path": "/Single/QA only.jpg",
+      "status": 201,
+      "destination_path": "/Single/.OpenCommanderTrash-474c3039e935446b9583766eab8c7e39/QA only.jpg"
+    },
+    {
+      "verb": "MOVE",
+      "path": "/Single/.OpenCommanderTrash-474c3039e935446b9583766eab8c7e39/QA only.jpg",
+      "status": 201,
+      "destination_path": "/Single/QA only.jpg"
+    }
+  ],
+  "setup_notes": "An initial topology put both operations on one WinFsp namespace. The backend rename and read did not complete independently in that topology. The verified short run isolates the two data paths with separate native mounts."
+}

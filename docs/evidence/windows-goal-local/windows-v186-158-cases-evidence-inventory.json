@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "8cbdac0d6d5c80b7e016dd79eda52cf3f247aebdaee6679350789feb03ae555a",
+  "matrix_sha256": "3a2a43820967e9048ea64a51ec400bb4df8c5851a59c1e8f3733a1bd727ba7da",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 543,
-  "reference_count": 820,
+  "referenced_artifact_count": 544,
+  "reference_count": 822,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -983,9 +983,10 @@
     "MEDIA-07": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Korrekturen, natives Qt mit Test-ZIP 031ec7d11458",
+      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Korrekturen, natives Qt mit Test-ZIP 031ec7d11458 | installierte v186 / c5f60039 (native WinFsp-WebDAV-Testeinbindungen)",
       "evidence": [
-        "docs/evidence/windows-goal-local/cloud-10-and-media-04-06-07-08-12-native-windows.json"
+        "docs/evidence/windows-goal-local/cloud-10-and-media-04-06-07-08-12-native-windows.json",
+        "docs/evidence/windows-goal-local/media-07-08-v186-native-preview-trash-and-undo.json"
       ]
     },
     "ARCH-01": {
@@ -1652,11 +1653,12 @@
     "MEDIA-08": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Korrekturen, natives Qt mit Test-ZIP 031ec7d11458 | v186 / c5f60039, installierte EXE",
+      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Korrekturen, natives Qt mit Test-ZIP 031ec7d11458 | v186 / c5f60039, installierte EXE | installierte v186 / c5f60039 (native WinFsp-WebDAV-Testeinbindungen)",
       "evidence": [
         "docs/evidence/windows-goal-local/cloud-10-and-media-04-06-07-08-12-native-windows.json",
         "docs/evidence/windows-goal-local/media-08-native-local-single-image-b947691.json",
-        "docs/evidence/windows-goal-local/media-v186-native-local-preview-formats-controls-and-zip.json"
+        "docs/evidence/windows-goal-local/media-v186-native-local-preview-formats-controls-and-zip.json",
+        "docs/evidence/windows-goal-local/media-07-08-v186-native-preview-trash-and-undo.json"
       ]
     },
     "MEDIA-09": {
@@ -2295,6 +2297,7 @@
     "docs/evidence/windows-goal-local/media-v186-native-local-preview-formats-controls-and-zip.json": "9b1874da94689d55a1e254166c0f2d50940abefeee0ec6947ef3ae38428f0164",
     "docs/evidence/windows-goal-local/media-02-v186-three-live-provider-jpg-qa.json": "0c6ee4746c162f724171c78d13e2da409d73c3abe5f820409a8cad2a5b311a62",
     "docs/evidence/windows-goal-local/media-04-06-v186-native-online-video-and-image-switch.json": "45ceda2b622198fac7254a6773aae1fb370cb4d968f4669074116aa6fed060b3",
+    "docs/evidence/windows-goal-local/media-07-08-v186-native-preview-trash-and-undo.json": "20b273309dd15bbfce68e8027d42dd9d0748d1efa2b4bf8ebe315588c73edf3c",
     "docs/evidence/windows-goal-local/archive-format-ui.json": "66e78c32ebf7697ac72cf6342d2da238c1e5658ff6dfb4485707394157e35d39",
     "docs/evidence/windows-goal-local/windows-v186-p0-archive-formats-extraction.json": "ff40430f160132f512ef27cb602a7d5ac0650d0b8ef013671ea1c1329742749b",
     "docs/evidence/windows-goal-local/arch-02.json": "09d1d1650dc99c2db3a4b76a820768481ccceae184882f0646d2a572d7800fc5",
