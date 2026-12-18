@@ -4,6 +4,8 @@ Die installierte EXE `c5f60039` wurde per SHA-256 mit dem geprüften Paket abgeg
 
 Frühere Nachweise behalten jeweils ihren Build. Der lokale WebDAV-Test prüft die Reaktion der installierten App auf kontrollierte Antworten. Der SanDisk-Test ist ein physischer Lesetest.
 
+Die anschliessende Prüfung des normalen OpenCommander-Profils fand vier gespeicherte Verbindungen. OneDrive, Google Drive, Dropbox und iCloud Drive hatten weder eine hinterlegte QA-Ordnergrenze noch einen vorhandenen QA-Mount. Für den früheren iCloud-Testordner ist der Name belegt. Seine Auflösung im vorhandenen Client erfordert den Abruf des übergeordneten Verzeichnisses. Die Prüfung beschränkte sich auf lokale Verbindungsmetadaten. [Profilprüfung](../evidence/windows-goal-local/windows-normal-cloud-profile-qa-scope-20261218.json)
+
 | Fall | Ergebnis und Beleg | Voraussetzung für vollständigen Live-Fall |
 | --- | --- | --- |
 | PLACE-06 | **physische Variante offen.** Die frühere Prüfung mit einem virtuellen Windows-DVD-Datenträger ist belegt. Der bereitgestellte v186-Testordner enthält beide QA-Orte. [Beleg](../evidence/windows-goal-local/place-06-windows-v158-native-optical-arrival-7d237b52.json) | Physisches Entfernen und Anschliessen während der Ziehgeste. |
