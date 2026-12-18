@@ -1,0 +1,23 @@
+{
+  "cases": [
+    "AUTH-06",
+    "MEDIA-09"
+  ],
+  "utc": "2026-12-18T17:14:43.729900+00:00",
+  "windows_app_build": "v194",
+  "browser": {
+    "existing_iCloud_drive_tab_displayed_sign_in": true,
+    "fresh_temporary_drive_tab_displayed_sign_in": true,
+    "authenticated_drive_browser_ui_observed": false,
+    "existing_tab_left_open_unchanged": true,
+    "temporary_tab_closed": true,
+    "account_settings_changed": false
+  },
+  "app_session": {
+    "evidence": "docs/evidence/windows-goal-local/windows-v194-user-install-and-saved-cloud-connections.json",
+    "sha256": "87f372ca64d3ff5c071ca3d1998151b2ffc679360be1dc4f19c497d9e2158912",
+    "normal_profile_present": true,
+    "known_qa_folder_loaded_with_existing_session": false
+  },
+  "scope": "Checked only whether a saved session already worked. No sign-in attempted, no personal file listing or files read, and no account changes. The page's sign-in button does not identify the cause of the app session failure or distinguish the requested Apple errors."
+}
