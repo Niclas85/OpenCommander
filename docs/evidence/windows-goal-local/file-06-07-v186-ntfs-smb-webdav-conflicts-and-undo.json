@@ -1,0 +1,132 @@
+{
+  "build": "Installed Windows v186",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "cases": [
+    "FILE-06",
+    "FILE-07"
+  ],
+  "native_ntfs": {
+    "cancelled_without_changes_or_receipt": true,
+    "copy_name": "QA Grüße 100% (2).txt",
+    "keep_both_preserved_both_hashes": true,
+    "replace_preserved_stored_spelling": true,
+    "backup_sha256_verified": true,
+    "status": "passed",
+    "tested_case_only_collision": true,
+    "stored_name": "qa GrÜße 100%.txt",
+    "restored_after_restart": true,
+    "original_target_sha256": "d5498d8f34f88bd1715a30888bf5a09fc4954411c8a1d98b31b8c2c76ac661db",
+    "source_sha256": "1d0f76245c7de6ff252ca3dfd8f12113cc2991e427311b05bdafbde9511cb462",
+    "control_sha256": "2e394f7d263e7e4cfd69c7f2ad90c047be3040b998e6c07a3228a1f4f237e61d",
+    "original_file_id_restored": true,
+    "owned_window_closed": true,
+    "scratch_SMB_directory_removed": null
+  },
+  "live_smb": {
+    "cancelled_without_changes_or_receipt": true,
+    "copy_name": "QA Grüße 100% (2).txt",
+    "keep_both_preserved_both_hashes": true,
+    "replace_preserved_stored_spelling": true,
+    "backup_sha256_verified": true,
+    "status": "passed",
+    "tested_case_only_collision": true,
+    "stored_name": "qa GrÜße 100%.txt",
+    "restored_after_restart": true,
+    "original_target_sha256": "d5498d8f34f88bd1715a30888bf5a09fc4954411c8a1d98b31b8c2c76ac661db",
+    "source_sha256": "1d0f76245c7de6ff252ca3dfd8f12113cc2991e427311b05bdafbde9511cb462",
+    "control_sha256": "2e394f7d263e7e4cfd69c7f2ad90c047be3040b998e6c07a3228a1f4f237e61d",
+    "original_file_id_restored": true,
+    "owned_window_closed": true,
+    "scratch_SMB_directory_removed": true
+  },
+  "initial_smb_attempt": {
+    "cancelled_without_changes_or_receipt": true,
+    "copy_name": "QA Grüße 100% (2).txt",
+    "keep_both_preserved_both_hashes": true,
+    "replace_preserved_stored_spelling": true,
+    "backup_sha256_verified": true,
+    "status": "partial",
+    "error": "TimeoutError('undo after restart restores old bytes')",
+    "owned_window_closed": true,
+    "scratch_SMB_directory_removed": true
+  },
+  "native_loopback_webdav": {
+    "case": "FILE-07 / TRASH-05",
+    "variant": "Replace and Undo on a mapped Windows WebDAV subfolder",
+    "build": "Installed Windows v186 x64",
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "app_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "expected_sha256": {
+      "QA WebDAV Gruesse.txt": "0f7a90f002f2c662067b454313f2f2b3da181a6c38089e1ee98dda390bcb00b5",
+      "QA upload control.txt": "b4bf39b7cbd9c8647ffba14e1c91f7201a8ea7ff8d97e3ed3d4c3b03be1fde0a",
+      "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+      "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+    },
+    "private_loopback_server": true,
+    "service_before": "4  RUNNING",
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "mapping": "U:",
+    "source_name": "QA upload control.txt",
+    "original_target_name": "qa UPLOAD control.txt",
+    "original_target_sha256": "fc861595dc83591d40c8e6653ee506f9a32ef224eef05952c48d49c044167dcd",
+    "outside_control_sha256": "e0d35e63f4a7b9316e18aa463562a49a35a3bdf2eabcfc5eb16911aec16c6ccd",
+    "provider_resolves_case_alias": true,
+    "keep_both": {
+      "names": [
+        "QA upload control (2).txt",
+        "QA upload control (3).txt"
+      ],
+      "copy_sha256": [
+        "b4bf39b7cbd9c8647ffba14e1c91f7201a8ea7ff8d97e3ed3d4c3b03be1fde0a",
+        "b4bf39b7cbd9c8647ffba14e1c91f7201a8ea7ff8d97e3ed3d4c3b03be1fde0a"
+      ],
+      "original_sha256": "fc861595dc83591d40c8e6653ee506f9a32ef224eef05952c48d49c044167dcd"
+    },
+    "phases": [
+      "two_distinct_copies_and_two_independent_undos",
+      "replace_verified",
+      "undo_verified_after_restart",
+      "cleanup"
+    ],
+    "conflict_action": "Replace",
+    "actual_target_name_after_replace": "qa UPLOAD control.txt",
+    "confirmed_target_sha256": "b4bf39b7cbd9c8647ffba14e1c91f7201a8ea7ff8d97e3ed3d4c3b03be1fde0a",
+    "replace_screenshot": {
+      "name": "mapped-webdav-replaced.png",
+      "sha256": "a0c299d4426116bbb8e65aeff4735ee8f8cd0dcf9970f46295e044e9258e0932",
+      "width": 1400,
+      "height": 960
+    },
+    "actual_target_name_after_undo": "qa UPLOAD control.txt",
+    "restored_target_sha256": "fc861595dc83591d40c8e6653ee506f9a32ef224eef05952c48d49c044167dcd",
+    "original_name_restored": true,
+    "untouched_controls": true,
+    "server_target_names_after_undo": [
+      "QA WebDAV Gruesse.txt",
+      "QA unrelated directory",
+      "qa UPLOAD control.txt"
+    ],
+    "outcome": "passed",
+    "undo_screenshot": {
+      "name": "mapped-webdav-undo-restored.png",
+      "sha256": "c702285cca51a8724e731ef0880152ee9e917c6b6294f6cb66334bd957efa36e",
+      "width": 1400,
+      "height": 960
+    },
+    "test_app_closed": true,
+    "temporary_mapping_removed": true,
+    "origins_closed": true,
+    "service_after": "4  RUNNING"
+  },
+  "scope": "Separate real Windows process and private synthetic source/target fixtures. SMB used an existing LAN share under a disposable QA subfolder. WebDAV used a temporary Windows redirector mapping to a loopback test origin.",
+  "smb_observation": "The first SMB attempt did not observe the original bytes after Undo within the test window. An independent repeat on the same installed EXE passed using a new test directory. The discrepancy was not attributed to a confirmed product defect."
+}

@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "7329fd13284c053c0ed5cf6c1d6010f492bcb9c20a1e55f1ee70eff188381578",
+  "matrix_sha256": "0acf1cb77b1985f25afadd88c67ad2a0b28e4debce432e90c9b35b7f03dce08d",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 506,
-  "reference_count": 761,
+  "referenced_artifact_count": 507,
+  "reference_count": 764,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -162,22 +162,24 @@
     "FILE-06": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / f3bf05f, reguläres ZIP 20ca0820 | v83 8764806",
+      "version_record": "Windows 0.3.25rc13 x64 / f3bf05f, reguläres ZIP 20ca0820 | v83 8764806 | v186 / c5f60039, installierte EXE",
       "evidence": [
         "docs/evidence/windows-goal-local/file-06.json",
         "docs/evidence/windows-goal-local/file-06-replaced.json",
-        "docs/evidence/windows-goal-local/windows-v83-ntfs-undo-stage-8764806.json"
+        "docs/evidence/windows-goal-local/windows-v83-ntfs-undo-stage-8764806.json",
+        "docs/evidence/windows-goal-local/file-06-07-v186-ntfs-smb-webdav-conflicts-and-undo.json"
       ]
     },
     "FILE-07": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Korrekturen, ZIP 0e612ef0345b (gepuffert), d38d6d01d746 (Standard) | e3f0b96 | v170 / c1190420",
+      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Korrekturen, ZIP 0e612ef0345b (gepuffert), d38d6d01d746 (Standard) | e3f0b96 | v170 / c1190420 | v186 / c5f60039, installierte EXE",
       "evidence": [
         "docs/evidence/windows-goal-local/file-07-native-webdav-conflict-and-server-sha256.json",
         "docs/evidence/windows-goal-local/webdav-writeback-publication-packaged-retest.json",
         "docs/evidence/windows-goal-local/reg-cloud-07-windows-onedrive-equal-name-race-e3f0b96.json",
-        "docs/evidence/windows-goal-local/file-07-trash-05-v170-webdav-replace-spelling-c1190420.json"
+        "docs/evidence/windows-goal-local/file-07-trash-05-v170-webdav-replace-spelling-c1190420.json",
+        "docs/evidence/windows-goal-local/file-06-07-v186-ntfs-smb-webdav-conflicts-and-undo.json"
       ]
     },
     "FILE-09": {
@@ -1663,7 +1665,7 @@
     "ARCH-04": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / f3bf05f, reguläres ZIP 20ca0820 | 0336deb, entpackte EXE | v62 5f1030c, entpackte EXE | v63 2b5629f, Paketcode und Windows-Shell-API | v81 9f44394, entpackte EXE | v83 8764806 | Windows v104 x64 / cda5ee4c, Paketcode und Windows-Shell-Drop | v158 / 7d237b52, entpackte EXE, Windows-Explorer und native Windows-Shell",
+      "version_record": "Windows 0.3.25rc13 x64 / f3bf05f, reguläres ZIP 20ca0820 | 0336deb, entpackte EXE | v62 5f1030c, entpackte EXE | v63 2b5629f, Paketcode und Windows-Shell-API | v81 9f44394, entpackte EXE | v83 8764806 | Windows v104 x64 / cda5ee4c, Paketcode und Windows-Shell-Drop | v158 / 7d237b52, entpackte EXE, Windows-Explorer und native Windows-Shell | v186 / c5f60039, installierte EXE",
       "evidence": [
         "docs/evidence/windows-goal-local/arch-04-before-undo.json",
         "docs/evidence/windows-goal-local/arch-04-after-undo.json",
@@ -1674,7 +1676,8 @@
         "docs/evidence/windows-goal-local/windows-v81-operation-and-inventory-lifetime-9f44394.json",
         "docs/evidence/windows-goal-local/windows-v83-ntfs-undo-stage-8764806.json",
         "docs/evidence/windows-goal-local/windows-v104-native-shell-drop-contract-cda5ee4c.json",
-        "docs/evidence/windows-goal-local/windows-v158-explorer-and-archive-name-limit-7d237b52.json"
+        "docs/evidence/windows-goal-local/windows-v158-explorer-and-archive-name-limit-7d237b52.json",
+        "docs/evidence/windows-goal-local/windows-v186-p0-archive-formats-extraction.json"
       ]
     },
     "ARCH-07": {
@@ -1960,6 +1963,7 @@
     "docs/evidence/windows-goal-local/file-03-v186-explorer-locked-input-desktop.json": "0a479f439a4247aec5eeac68dce77d2a9e8c6eff741ef13e2e4b70ae5492168c",
     "docs/evidence/windows-goal-local/file-06.json": "f76df2974ae9d6d94c4de8c3899d7170aeb09290a793a97d84aa388f0aea5f1b",
     "docs/evidence/windows-goal-local/file-06-replaced.json": "fb95cf16a298184d2170148f13639f39453f74239f1a7241f0c1babb37c148d9",
+    "docs/evidence/windows-goal-local/file-06-07-v186-ntfs-smb-webdav-conflicts-and-undo.json": "98046aed752a33d4045d08e43546e64d6a702c5f2db7049a8ac09bddec47a6e2",
     "docs/evidence/windows-goal-local/file-07-native-webdav-conflict-and-server-sha256.json": "161802ab44359b32dc4742161202e70dce115fabd47c9b2138f3be0ff4697db9",
     "docs/evidence/windows-goal-local/webdav-writeback-publication-packaged-retest.json": "1ec795dea522ca1c114bb4b5b1abefcf5973e5f04ed1f49d6c13f8e5bbb4d37f",
     "docs/evidence/windows-goal-local/reg-cloud-07-windows-onedrive-equal-name-race-e3f0b96.json": "f6c4e1567de07c71a76c07d18534f25a1721b6acb80e5c91e0d81e9ad07b2e2b",
