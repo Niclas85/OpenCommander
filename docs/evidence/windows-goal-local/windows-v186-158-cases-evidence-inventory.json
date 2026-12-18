@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "bad1e2f52168c07bd9cf25989278352e0aa03d91b1811d55cd054a29ea6753c9",
+  "matrix_sha256": "8fa03f5cdb3e0c68ad1656f078142bc7e921429b733c04eb39a33fecb1c61fb7",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 515,
-  "reference_count": 775,
+  "referenced_artifact_count": 516,
+  "reference_count": 777,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -1272,26 +1272,28 @@
     "PLACE-05": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 9fd5283, entpackte EXE | Windows v89 x64 / b3b4072, entpackte EXE | Windows v94 x64 / c6f78a8, entpackte EXE | Windows v109 x64 / 74597d77, physischer Wiederanschluss",
+      "version_record": "Windows 0.3.25rc13 x64 / 9fd5283, entpackte EXE | Windows v89 x64 / b3b4072, entpackte EXE | Windows v94 x64 / c6f78a8, entpackte EXE | Windows v109 x64 / 74597d77, physischer Wiederanschluss | v186 / c5f60039 (installierte EXE und kontrollierter Qt-Nachtest)",
       "evidence": [
         "docs/evidence/windows-goal-local/place-05-windows-v101-elements-hotplug-observation-ed05fefc.json",
         "docs/evidence/windows-goal-local/place-05-06-windows-native-virtual-arrival-during-drag-9fd5283.json",
         "docs/evidence/windows-goal-local/place-03-04-05-07-native-order-and-file-drop.json",
         "docs/evidence/windows-goal-local/place-05-windows-v89-elements-hotplug-observation-b3b4072.json",
         "docs/evidence/windows-goal-local/place-05-windows-v94-elements-hotplug-c6f78a8.json",
-        "docs/evidence/windows-goal-local/place-05-windows-v109-physical-elements-return-74597d77.json"
+        "docs/evidence/windows-goal-local/place-05-windows-v109-physical-elements-return-74597d77.json",
+        "docs/evidence/windows-goal-local/place-05-06-v186-native-remount-and-controlled-deferral.json"
       ]
     },
     "PLACE-06": {
       "priority": "P1",
       "recorded_result": "Teilbelegt",
-      "version_record": "Windows 0.3.25rc13 x64 / 9fd5283, entpackte EXE | Windows v113 x64 / c7683ec5, entpackte EXE | v158 / 7d237b52, entpackte EXE und natives Windows-DVD-Abbild",
+      "version_record": "Windows 0.3.25rc13 x64 / 9fd5283, entpackte EXE | Windows v113 x64 / c7683ec5, entpackte EXE | v158 / 7d237b52, entpackte EXE und natives Windows-DVD-Abbild | v186 / c5f60039 (installierte EXE und kontrollierter Qt-Nachtest)",
       "evidence": [
         "docs/evidence/windows-goal-local/place-05-06-windows-native-virtual-arrival-during-drag-9fd5283.json",
         "docs/evidence/windows-acceptance-20261208/host-and-exfat.json",
         "docs/evidence/windows-acceptance-20261208/desktop-lock.md",
         "docs/evidence/windows-goal-local/place-06-v113-elements-drag-wait-c7683ec5.json",
-        "docs/evidence/windows-goal-local/place-06-windows-v158-native-optical-arrival-7d237b52.json"
+        "docs/evidence/windows-goal-local/place-06-windows-v158-native-optical-arrival-7d237b52.json",
+        "docs/evidence/windows-goal-local/place-05-06-v186-native-remount-and-controlled-deferral.json"
       ]
     },
     "PLACE-07": {
@@ -2286,6 +2288,7 @@
     "docs/evidence/windows-goal-local/place-05-windows-v89-elements-hotplug-observation-b3b4072.json": "40e57a05d8b44cc6eb92e4978e941fef3487a5ce7422ea0c57e769739867a566",
     "docs/evidence/windows-goal-local/place-05-windows-v94-elements-hotplug-c6f78a8.json": "1c1f6ac4a61f0d56521dc554c52ac5783aa4f9a3821c3f2bde85dd6bad602bf1",
     "docs/evidence/windows-goal-local/place-05-windows-v109-physical-elements-return-74597d77.json": "49b86acc9b6099feb54fb3d7c16464350c501edbed926cb558a493f12eeed932",
+    "docs/evidence/windows-goal-local/place-05-06-v186-native-remount-and-controlled-deferral.json": "55537d9a9b9448d0bb9796184ba13fedfe8cb79b865e0a376b87c4f977ea81c0",
     "docs/evidence/windows-goal-local/place-06-v113-elements-drag-wait-c7683ec5.json": "dbc4905bbe6981c0e4f0f4e71ff4ddf0f78361e65d51a9c8c3ad8743d1bf7f69",
     "docs/evidence/windows-goal-local/place-06-windows-v158-native-optical-arrival-7d237b52.json": "462620cc80ab6d2affc4bad958ad4b1a56cdd0e771d4918e33b63f36556ec91d",
     "docs/evidence/windows-goal-local/place-08-native-favorite-preferences.json": "14256a0e4e2dc4840ecd6ad6cd84ee3b1410f2d2b0f55f5b32ebb74d9d39d302",

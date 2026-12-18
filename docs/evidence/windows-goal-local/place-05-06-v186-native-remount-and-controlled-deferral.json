@@ -1,0 +1,83 @@
+{
+  "build": "Installed Windows v186 / c5f60039",
+  "places_ordering_and_live_virtual_remount_actual_exe": {
+    "build": "Installed Windows v186",
+    "case": "PLACE-06",
+    "package": {
+      "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "zip_bytes": 127207844,
+      "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+      "checked_publisher_google": true
+    },
+    "device": "OC QA Remount (R:)",
+    "scope": "Native test volume lifecycle while the app stays open. Dedicated Windows desktop with no global pointer input.",
+    "initial_order": [
+      "QA Left",
+      "OC QA Remount (R:)",
+      "QA Right"
+    ],
+    "while_virtual_volume_absent": [
+      "QA Left",
+      "QA Right"
+    ],
+    "context_reorder_while_absent": [
+      "QA Right",
+      "QA Left"
+    ],
+    "order_after_live_remount": [
+      "QA Right",
+      "OC QA Remount (R:)",
+      "QA Left"
+    ],
+    "both_file_panes_unchanged": true,
+    "same_order_after_app_restart": true,
+    "physical_device_identity_unchanged": true,
+    "status": "passed for the virtual lifecycle; physical reconnection during a native drag remains open",
+    "virtual_drive_removed": true,
+    "owned_window_closed": true
+  },
+  "deferred_refresh_controlled_qt_drag": {
+    "case": "PLACE-06",
+    "package": {
+      "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "zip_bytes": 127207844,
+      "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+      "checked_publisher_google": true
+    },
+    "verified_exact_package_modules": [
+      "ui",
+      "places_ui",
+      "integrations",
+      "windows_native",
+      "provider_mounts"
+    ],
+    "method": "Native Qt widgets using packaged embedded-code-matched sources and real WinFsp mount. The drag execution boundary is replaced with a controlled callback. This does not assert a Windows OLE drag or a physical USB reconnection.",
+    "mount_present_in_windows_while_drag_held": true,
+    "original_buttons_retained_during_deferral": true,
+    "visible_order_during_hold": [
+      "QA Left",
+      "QA Right"
+    ],
+    "drop_reordered_existing_buttons_before_refresh": true,
+    "result": "passed controlled drag deferral",
+    "visible_order_after_drag": [
+      "QA Right",
+      "QA Left",
+      "OC QA Remount (R:)"
+    ],
+    "both_panes_unchanged": true,
+    "physical_identity_unchanged": true,
+    "virtual_drive_removed": true,
+    "test_window_closed": true
+  },
+  "remaining_physical_variant": "Physical USB removal and reattachment during a genuine held Windows mouse drag. The SanDisk was left attached as a read-only test source.",
+  "initial_harness_observation": "The first controlled test expected the old order even after it explicitly applied the drop. The correct expectation is that the existing buttons reorder on drop while device arrival is still deferred. The revised test asserts both phases."
+}
