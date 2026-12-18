@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "fa553fb9fab09db00a2459f1a432dd93cabf1ccfac3310b37121a2e15cf461d4",
+  "matrix_sha256": "7b4951baa86be087924e14aaa61a3f67994b59f03cbcb08ece545a902e435ab0",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 563,
-  "reference_count": 845,
+  "referenced_artifact_count": 564,
+  "reference_count": 847,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -552,14 +552,15 @@
     "TRASH-03": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 566530146cb2, nativer Qt-Prüflauf | v174 / dd416560 | v175 / 4d121647 | v178 / ed42da5c | v179 / afb065ff | v181 / 0e93fb11",
+      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 566530146cb2, nativer Qt-Prüflauf | v174 / dd416560 | v175 / 4d121647 | v178 / ed42da5c | v179 / afb065ff | v181 / 0e93fb11 | Vergleich v181 / 0e93fb11 mit installierter v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/trash-03-native-ntfs-webdav-stale-list-20261211.json",
         "docs/evidence/windows-goal-local/trash-01-03-v174-full-names-onedrive-stale-confirmation-dd416560.json",
         "docs/evidence/windows-goal-local/trash-01-03-v175-onedrive-confirmed-version-4d121647.json",
         "docs/evidence/windows-goal-local/trash-01-03-v178-dropbox-confirmed-revision-ed42da5c.json",
         "docs/evidence/windows-goal-local/trash-01-03-v179-dropbox-confirmed-revision-afb065ff.json",
-        "docs/evidence/windows-goal-local/trash-01-03-v181-dropbox-confirmed-revision-0e93fb11.json"
+        "docs/evidence/windows-goal-local/trash-01-03-v181-dropbox-confirmed-revision-0e93fb11.json",
+        "docs/evidence/windows-goal-local/windows-v181-v186-cloud-revision-and-listing-equivalence.json"
       ]
     },
     "TRASH-04": {
@@ -1539,13 +1540,14 @@
     "CLOUD-07": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Korrekturen, natives Qt mit Test-ZIP 75fee0ffbac0 und 06df510 (Kontopruefung) und abfa2b8 (OneDrive-Token-Erneuerung) und 6952619 (Google-Metadaten) | v181 / 0e93fb11",
+      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Korrekturen, natives Qt mit Test-ZIP 75fee0ffbac0 und 06df510 (Kontopruefung) und abfa2b8 (OneDrive-Token-Erneuerung) und 6952619 (Google-Metadaten) | v181 / 0e93fb11 | Vergleich v181 / 0e93fb11 mit installierter v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/reg-cloud-46-drive-read-refresh-6952619.json",
         "docs/evidence/windows-goal-local/reg-cloud-45-onedrive-renewal-abfa2b8.json",
         "docs/evidence/windows-goal-local/reg-cloud-43-account-deadline-06df510.json",
         "docs/evidence/windows-goal-local/cloud-06-07-and-media-09-windows-idle-and-concurrent-listing.json",
-        "docs/evidence/windows-goal-local/reg-xp-089-v181-onedrive-binding-status-0e93fb11.json"
+        "docs/evidence/windows-goal-local/reg-xp-089-v181-onedrive-binding-status-0e93fb11.json",
+        "docs/evidence/windows-goal-local/windows-v181-v186-cloud-revision-and-listing-equivalence.json"
       ]
     },
     "CLOUD-08": {
@@ -2179,6 +2181,7 @@
     "docs/evidence/windows-goal-local/windows-v186-live-dropbox-provider-trash-and-restore.json": "34a7ba809e038505f2a955b744dcf7429a853a70dfcc8f423ebbe9d961170dda",
     "docs/evidence/windows-goal-local/media-02-trash-02-native-five-provider-jpg-and-dropbox-trash-20261211.json": "9d2dce7ca6a09d3b98379b2b4ef8d34a15017b6b3c398a549b38aab63abcbce8",
     "docs/evidence/windows-goal-local/trash-03-native-ntfs-webdav-stale-list-20261211.json": "18751582dc61a57ff962757afd13f28422cb78d3b571c457dbe8792741eecfb0",
+    "docs/evidence/windows-goal-local/windows-v181-v186-cloud-revision-and-listing-equivalence.json": "5dff7567254eb7ba1c2e6d1fd7f9b5d434e80f29b1e85ccf05cf325f7ee9a6fa",
     "docs/evidence/windows-goal-local/windows-v109-icloud-cold-reopen-and-trash-restore-74597d77.json": "a5cc239a0ebfbd62d1740c73602ec950ad7c8fbfaf5c42ad8abd7895831ec7de",
     "docs/evidence/windows-goal-local/windows-v109-pcloud-eu-trash-restore-74597d77.json": "99f7cd618f0ef659e55ab8d3fbb691fa8367c88bfdd9ca52a3bbad6e12d61193",
     "docs/evidence/windows-goal-local/pcloud-eu-scoped-native-readback-v159-eec043fa.json": "ec5e2adc23ba466c61fe5d58ed70235035a18e7ebc91f958825cbe33af7d7be2",

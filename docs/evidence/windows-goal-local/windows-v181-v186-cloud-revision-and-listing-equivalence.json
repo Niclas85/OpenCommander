@@ -1,0 +1,51 @@
+{
+  "cases": [
+    "TRASH-03",
+    "CLOUD-07"
+  ],
+  "scope": "v181 controlled Dropbox revision and OneDrive listing tests. Compared embedded modules and method definitions against the installed v186. No new provider retest.",
+  "historical": {
+    "product_commit": "0e93fb11c32538c487f7867d18fc17a83c4d2fb5",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "dcfd08002d3a78b29d688721caa3d6e8fd21c96154525e0a41e2e53ae61016bf",
+    "zip_bytes": 127202515,
+    "bundle_exe_sha256": "5bb6a30c6be531e4a3c7a68e8cddb6d6356adff1f501ca54a7e6ecc3c667a96f",
+    "manifest_sha256": "7c7b748ef462361b4c7b0a10d3389a2482302370b1e536fc4734534bfb238110",
+    "checked_publisher_google": true
+  },
+  "installed": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "verified_unchanged_modules": {
+    "cloud_listing": "ae8c573640b1269980ac895a8723f6243f5861a57fab19943823fdf91cbaecbd",
+    "cloud_trash": "45ea9ac5f3db0bc7c7305d64c5be96f7b452806beaed2a889d179ec4a467ff5b",
+    "cloud_binding": "8c1a44b09ed1dabe96073beb9ffbec794ef1d3540c8dc556be1673d7c5e4ae70",
+    "external_cloud": "6e2bf03a9c836d2597a4bac94b8af04787124d3ba3cf60376c2cfdc21b02f70d",
+    "online_ui": "21fafceaaced624bd92a8010f02cb53b1373bbd68792dcaaa24b5f05e2522c22",
+    "provider_mounts": "c5cfab946aada51859e3009c88c68acdcf234a5055bb2ede205d74829ddd136e",
+    "rclone_runtime": "23f63887c3f33e535df99a3ca69a249b54b40f0f95867edd132cb2282f72b219",
+    "windows_mounts": "8f7c5a4b25a9a36fc3fe887e4050c3e3a0ffb18cdc8b37b63a1deec9db28361f",
+    "transfer_store": "02076c8ef18e99f87349671a07507cdd2b454fa497ad5e49fa8a228f2783638c"
+  },
+  "verified_unchanged_methods": {
+    "ui.Pane.refresh": "e457ffda629e85110c7fac79019bc50732ea67506ba9cbb6bf26d6161dbae976",
+    "ui.MainWindow.run_trash": "f76616f979c3d8a571286374cce6c3ec2b9ea108f01e5087ca70d3f2cc8b5178",
+    "ui.MainWindow.trash_selected": "dfb305cc4160dbd347afb9beb5102acc19bb99227eb8f914e1d3f1858dc09952",
+    "ui.MainWindow.show_online_connected": "5ba6d3353b25e10bfdb39ce224ef6ede220145bbf6bdf4c892597e0a781f2853",
+    "ui.MainWindow.update_online_listing_status": "1c36d739d399d37757d249e6db5cb00800c92bcec1d1726c8a3fefaac2607782",
+    "operations.FileEngine.record_provider_trash": "863a5d3f0599b3035202b513f5f8b846d61fb079186a903d5c1ec31fa171b211"
+  },
+  "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+  "historical_test_proofs": {
+    "trash-01-03-v181-dropbox-confirmed-revision-0e93fb11.json": "9a6f3eaf109bd95164e52a7591a9b68fd0b850f369d52038f97a9972a8d4b908",
+    "reg-xp-089-v181-onedrive-binding-status-0e93fb11.json": "ae417ca7be2d329249adfcc48a3d4d1edcd0c5c2acd53cfb8cc10d6508cbba94"
+  }
+}
