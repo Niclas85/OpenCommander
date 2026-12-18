@@ -1,0 +1,12 @@
+{
+  "case": "MEDIA-09",
+  "provider_quota_result": 0,
+  "dropbox_available_bytes": 1963106013,
+  "dropbox_can_hold_one_boundary_fixture": false,
+  "normal_profile_unchanged": true,
+  "scope": "Live Dropbox quota read with rclone from the v186 installation and an isolated copy of the existing session.",
+  "needed_bytes": 2147483649,
+  "missing_bytes": 184377636,
+  "uploaded_test_data": false,
+  "quota_changed": false
+}

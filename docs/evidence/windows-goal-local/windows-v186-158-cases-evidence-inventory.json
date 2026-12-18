@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "a88a3cbe02c80ecce02c8118b6852ebf4d15fc67142d67ad082bcf9bcf4837c1",
+  "matrix_sha256": "1b85f7c5a8ed15c61c3308129e537dcab4a89563a5d50577741db2773ab69eb7",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 556,
-  "reference_count": 837,
+  "referenced_artifact_count": 557,
+  "reference_count": 838,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -1677,7 +1677,7 @@
     "MEDIA-09": {
       "priority": "P1",
       "recorded_result": "Teilbelegt",
-      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP fda8f66a1cbf, nativer Qt-Prüflauf | e5752d8 (lokaler Vorschauhelfer) | v159 / eec043fa, entpackte EXE | v183 / 27401dd2 | v186 / c5f60039, installierte EXE | installierte v186 / c5f60039 (kontrolliertes Dropbox-Protokoll)",
+      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP fda8f66a1cbf, nativer Qt-Prüflauf | e5752d8 (lokaler Vorschauhelfer) | v159 / eec043fa, entpackte EXE | v183 / 27401dd2 | v186 / c5f60039, installierte EXE | installierte v186 / c5f60039 (kontrolliertes Dropbox-Protokoll) | rclone der installierten v186 / c5f60039 (Live-Quotenabfrage)",
       "evidence": [
         "docs/evidence/windows-goal-local/media-09-live-drive-and-onedrive-video-limit-20261211.json",
         "docs/evidence/windows-goal-local/media-09-live-cloud-preview-timeout-and-cleanup-20261211.json",
@@ -1689,7 +1689,8 @@
         "docs/evidence/windows-goal-local/media-09-v159-winfsp-exact-video-limit-eec043fa.json",
         "docs/evidence/windows-goal-local/media-09-v183-native-image-and-video-boundaries-27401dd2.json",
         "docs/evidence/windows-goal-local/media-09-v186-thumbnail-boundary-and-dropbox-fixture-search.json",
-        "docs/evidence/windows-goal-local/media-09-v186-dropbox-mounted-boundary-and-timeout.json"
+        "docs/evidence/windows-goal-local/media-09-v186-dropbox-mounted-boundary-and-timeout.json",
+        "docs/evidence/windows-goal-local/media-09-v186-dropbox-live-fixture-capacity.json"
       ]
     },
     "MEDIA-10": {
@@ -2468,6 +2469,7 @@
     "docs/evidence/windows-goal-local/media-09-v183-native-image-and-video-boundaries-27401dd2.json": "e939e9f25ac79664bb4b003dc02d316ede71f7dd6ff2d0482a21deb1017aa13d",
     "docs/evidence/windows-goal-local/media-09-v186-thumbnail-boundary-and-dropbox-fixture-search.json": "bd91d83f7f5da4b1e87072aef18eb224c96a3fb21f76b9c155e2f7b4730b0db1",
     "docs/evidence/windows-goal-local/media-09-v186-dropbox-mounted-boundary-and-timeout.json": "03218ad3e20c5642998b007ecd43e1e46647e5e2ed131beebf3c610971710e58",
+    "docs/evidence/windows-goal-local/media-09-v186-dropbox-live-fixture-capacity.json": "655435aa6fd1b79ccd6c0d2ff3eb049dad1bebcf2cfd122a754033bf6f0adfe9",
     "docs/evidence/windows-goal-local/media-10-frozen-before.json": "f6cbc8131b9865c43ad13191b4c065634c3ea4fbd289fa7b5d0859b30d311743",
     "docs/evidence/windows-goal-local/media-10-frozen-after.json": "ffd9c03e50762a16175496f3239adc3060cea950bfc6b5cee280d4676ee54c2c",
     "docs/evidence/windows-goal-local/media-10-windows-after.xml": "e032dcfca0d5d6277c5a50355b7d7bd97b897f420f896831bc66ba667f5fad00",
