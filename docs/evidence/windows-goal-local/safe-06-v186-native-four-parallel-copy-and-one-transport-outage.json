@@ -1,0 +1,132 @@
+{
+  "case": "SAFE-06",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "fixture_mib": 48,
+  "milestones": [
+    {
+      "event": "four_running",
+      "seconds": 3.25,
+      "visible": [
+        "Parallel: 4/4"
+      ],
+      "screenshot": {
+        "name": "safe-06-v186-four-running.png",
+        "sha256": "7c4fa46ffe4955992eea5b6bb607530393a03e4ebdd66bbac817d8696d1e6d7f",
+        "width": 1400,
+        "height": 960
+      }
+    },
+    {
+      "event": "one_paused_one_data_path_down",
+      "seconds": 7.67,
+      "paused": "QA-Lane-3.bin",
+      "offline": "QA-Lane-0.bin",
+      "independent": [
+        "QA-Lane-1.bin",
+        "QA-Lane-2.bin"
+      ],
+      "before": {
+        "QA-Lane-0.bin": 8,
+        "QA-Lane-1.bin": 0,
+        "QA-Lane-2.bin": 0,
+        "QA-Lane-3.bin": 0
+      }
+    },
+    {
+      "event": "independent_progress",
+      "seconds": 11.59,
+      "after": {
+        "QA-Lane-1.bin": 8,
+        "QA-Lane-2.bin": 16
+      },
+      "independent_local_view_visible": true,
+      "others_not_disconnected": true
+    },
+    {
+      "event": "offline_visible",
+      "seconds": 12.33,
+      "offline_state": "blocked",
+      "visible": [
+        "Copy · QA-Lane-0.bin · Stopped – error · open details · 16% · 2.0 MiB / 12.0 MiB",
+        "Copy · QA-Lane-0.bin · Stopped – error · open details · 16% · 2.0 MiB / 12.0 MiB",
+        "Copy · QA-Lane-3.bin · Paused – saved · 0% · 0 B / 12.0 MiB",
+        "Copy · QA-Lane-3.bin · Paused – saved · 0% · 0 B / 12.0 MiB",
+        "Copy · QA-Lane-0.bin · Stopped – error · open details · 16% · 2.0 MiB / 12.0 MiB"
+      ],
+      "screenshot": {
+        "name": "safe-06-v186-offline-visible.png",
+        "sha256": "96d7ce26504acfd555c548ecd6bb060e61601ea10d3bb9a8cc05ca18d9c99e48",
+        "width": 1400,
+        "height": 960
+      }
+    },
+    {
+      "event": "original_jobs_running_again",
+      "seconds": 15.22,
+      "jobs": {
+        "QA-Lane-3.bin": "131242f3e1364a53a5fe300be5578c02",
+        "QA-Lane-0.bin": "95133a683b3041ad809a00191c77be6c"
+      }
+    },
+    {
+      "event": "all_completed",
+      "seconds": 37.88,
+      "sha256": {
+        "QA-Lane-0.bin": "7385f03a06923e7413e78b13da9def8c9c0260af9c03fb8f8e088a10baa3cba4",
+        "QA-Lane-1.bin": "2fffa21c1f2d9eaf021fa331adfcaadf67bdce6536599dc75cad33c9b52a08ce",
+        "QA-Lane-2.bin": "47e72b52211be814d93dc48066d94f111567c8a4212d760c787425e127877e47",
+        "QA-Lane-3.bin": "5eaf9be700071bf53cf524d5d4105ea6bec22beeee9fe7bb25a9bfb0c1906004"
+      },
+      "control_sha256": "6fd2ddf0e040358996c3f3b11ce812944fd584fad1a59fcdf934598a224bc846",
+      "unchanged_control": true,
+      "receipts_for_all_original_ids": true,
+      "copy_receipts": 4,
+      "failure_route_only": {
+        "QA-Lane-0.bin": 2
+      },
+      "final_history_ids_by_file": {
+        "QA-Lane-1.bin": "596d9eaab4f842b5a60d618ea85dd6d5",
+        "QA-Lane-2.bin": "50b07bc2698c4e769f7fdf21c0a9d574",
+        "QA-Lane-3.bin": "a5fee81e5f5e47a59b3921aaeb9dbc0e",
+        "QA-Lane-0.bin": "7abb7a6fe37a4aaba370696436a7300b"
+      },
+      "screenshot": {
+        "name": "safe-06-v186-all-completed.png",
+        "sha256": "8407c9f99eda30a18669fd7dae565e6bbeace98cb8c9fb4feab9248fa1170aec",
+        "width": 1400,
+        "height": 960
+      }
+    },
+    {
+      "event": "cleanup",
+      "seconds": 38.34
+    }
+  ],
+  "scope": "One native WinFsp mount, four independently faultable WebDAV data paths and one isolated installed v186 EXE. The package-matched queue seed creates four saved jobs; dispatch, Pause, Resume and file operations are handled by the unmodified EXE.",
+  "job_ids": {
+    "QA-Lane-0.bin": "95133a683b3041ad809a00191c77be6c",
+    "QA-Lane-1.bin": "48c32449dd2d4f1c9ee5fc003cc95fa9",
+    "QA-Lane-2.bin": "339f68e7d4a24715aae6e13d887f034d",
+    "QA-Lane-3.bin": "131242f3e1364a53a5fe300be5578c02"
+  },
+  "operation_ids_by_source": {
+    "QA-Lane-0.bin": "fe137ae66b234d039795509fab500707",
+    "QA-Lane-1.bin": "596d9eaab4f842b5a60d618ea85dd6d5",
+    "QA-Lane-2.bin": "50b07bc2698c4e769f7fdf21c0a9d574",
+    "QA-Lane-3.bin": "b4479944fadf492f9162499ac61a7856"
+  },
+  "status": "passed",
+  "app_closed": true,
+  "only_owned_children_stopped": true,
+  "all_owned_mounts_detached": true,
+  "setup_limitation": "Two attempts with four separate mounted WinFsp roots did not yield a responsive automation surface. Their owned processes and mounts were cleaned. A first single-mount attempt also exhausted the harness timeout during a redundant reread of the throttled WinFsp source after the four destination files and receipts had appeared. The passing run hashes the independent HTTP fixture bytes instead of rereading them through that mount. The documented passing run used one real mount and four separately faultable HTTP responses. The older Windows test contains the separate-server variant."
+}

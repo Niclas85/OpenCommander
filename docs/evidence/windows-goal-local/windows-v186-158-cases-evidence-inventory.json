@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "07e8b47327a5d4d6d0d20b13d062fb9fd22728febe9c9e84792a7eac057dd0ce",
+  "matrix_sha256": "1b0b535e103527b2e0f43910201dce03943a6554efa0521247bc79bc54b17c59",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 535,
-  "reference_count": 808,
+  "referenced_artifact_count": 536,
+  "reference_count": 809,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -1105,7 +1105,7 @@
     "SAFE-06": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / db63413, ZIP b338e63a446d | d652aed | 45740f0; 7102454 | e5752d8 (signiertes SMB) | 45740f0 (Kurzabnahme)",
+      "version_record": "Windows 0.3.25rc13 x64 / db63413, ZIP b338e63a446d | d652aed | 45740f0; 7102454 | e5752d8 (signiertes SMB) | 45740f0 (Kurzabnahme) | installierte v186 / c5f60039 (48-MiB-Kurzlauf)",
       "evidence": [
         "docs/evidence/windows-goal-local/safe-06-packaged-windows-four-transfers-45740f0.json",
         "docs/evidence/windows-goal-local/safe-06-windows-winfsp-outage-db63413.json",
@@ -1115,7 +1115,8 @@
         "docs/evidence/windows-goal-local/safe-06-four-native-signed-smb-sessions-e5752d8.json",
         "docs/evidence/windows-goal-local/safe-06-two-pending-smb-copies-completed-e5752d8.json",
         "docs/evidence/windows-goal-local/windows-native-storage-earlier-installed-evidence-reconciled.json",
-        "docs/evidence/windows-goal-local/windows-v183-short-native-function-acceptance-27401dd2.json"
+        "docs/evidence/windows-goal-local/windows-v183-short-native-function-acceptance-27401dd2.json",
+        "docs/evidence/windows-goal-local/safe-06-v186-native-four-parallel-copy-and-one-transport-outage.json"
       ]
     },
     "SAFE-08": {
@@ -2305,6 +2306,7 @@
     "docs/evidence/windows-goal-local/reg-xp-017-windows-d2-junction-0a56ef2.json": "e4d7710352b8671e8a494230164f0153da509049506f7fa75f22b1b4bc3fedaa",
     "docs/evidence/windows-goal-local/safe-06-four-native-signed-smb-sessions-e5752d8.json": "7d58bf197f84d255384646f30abd48ede5a7f48c33c7b395735c2ee38cbe61a9",
     "docs/evidence/windows-goal-local/safe-06-two-pending-smb-copies-completed-e5752d8.json": "f2abee215faa693cea29ffaae091e259c26d71ec5d288df72e06c055ef1c29ad",
+    "docs/evidence/windows-goal-local/safe-06-v186-native-four-parallel-copy-and-one-transport-outage.json": "5e2ee9f98384b09767fbdb2e9c1054b708bc2985b18eebdadfeae5d79bab7dd1",
     "docs/evidence/windows-goal-local/windows-native-regression-final-20261211.xml": "39cb3b2c06ece9dc86e8b18f16829c24fd3abbfb67e2f1eab220cfe1f4768668",
     "docs/evidence/windows-goal-local/windows-vfs-previous-backend-final-20261211.xml": "83e158605d73fe35d23e288296108a21f79b128b9aa82aa93df768069dd0c33d",
     "docs/evidence/windows-acceptance-20261208/final-vfs-upgrade-real.xml": "dcfac0d60432f23b79a2d061b1b493363cabe628b6aee9e571186dee6557f7a1",
