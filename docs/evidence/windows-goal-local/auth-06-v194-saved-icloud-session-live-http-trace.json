@@ -1,0 +1,72 @@
+{
+  "case": "AUTH-06",
+  "utc": "2026-12-18T23:04:29.371167+00:00",
+  "build": "installed v194 / 82e20ec4",
+  "normal_saved_session_read_only_copy": {
+    "exit_code": 1,
+    "counts_by_request_phase": {
+      "other": 4
+    },
+    "provider_http_statuses": [
+      {
+        "phase": "other",
+        "code": 421
+      },
+      {
+        "phase": "other",
+        "code": 421
+      },
+      {
+        "phase": "other",
+        "code": 421
+      },
+      {
+        "phase": "other",
+        "code": 421
+      }
+    ],
+    "known_diagnostics": [
+      "invalid global session"
+    ],
+    "visible_qa_entries": null,
+    "source_config_bytewise_unchanged": true,
+    "temporary_profile_removed": true
+  },
+  "historical_qa_saved_session_control": {
+    "exit_code": 0,
+    "counts_by_request_phase": {
+      "other": 2
+    },
+    "provider_http_statuses": [
+      {
+        "phase": "other",
+        "code": 200
+      },
+      {
+        "phase": "other",
+        "code": 200
+      }
+    ],
+    "known_diagnostics": [],
+    "visible_qa_entries": 4,
+    "source_config_bytewise_unchanged": true,
+    "temporary_profile_removed": true
+  },
+  "method": "Authentication diagnostics from bundled helper. Both runs targeted the same previously confirmed synthetic QA folder. Password excluded. Only response codes and fixed diagnostic categories persisted.",
+  "no_password_or_code_attempted": true,
+  "cloud_data_modified": false,
+  "installed_app_trial_without_password": {
+    "installed_exe_sha256": "88d00bd789d56bfd9e1485edaaed44f6b68588d5438165d5bc1fad49f506480c",
+    "archive_sha256": "b784311900739293adb752fccb3c77d5bc27e797924fd6e623f48725af896c7c",
+    "connection_repair_available": false,
+    "working_qa_cloud_pane_listed_synthetic_file": false,
+    "control_status_text": [
+      "Weiter zum Passwort",
+      "iCloud-Anmeldung unvollst\u00e4ndig: Apple-ID und regul\u00e4res Apple-Passwort erneut eingeben. / Enter your Apple ID and regular password again. \u00b7 Rechtsklick auf Ort \u2192 Bearbeiten / Right-click location \u2192 Edit"
+    ],
+    "test_window_closed": true,
+    "qa_mounts_removed": true,
+    "source_profiles_bytewise_unchanged": true
+  },
+  "remaining": "Live provider session rejection confirmed in the bundled helper. The native app detected the intentionally password-free QA copy as an incomplete profile before the provider probe. Wrong verification code and disabled web access still require live Apple fixtures."
+}
