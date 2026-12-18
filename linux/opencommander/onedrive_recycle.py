@@ -270,7 +270,7 @@ def prepare_recycle(config, profile_id, relative, entry, cancel):
     item_id = entry.provider_id
     if '#' in item_id:
         owner, _, item_id = item_id.partition('#')
-        if owner != drive:
+        if not _same_recycle_drive(drive, owner):
             raise RuntimeError(_UNVERIFIED)
     if not re.fullmatch(r'[A-Za-z0-9._!~-]+', item_id):
         raise RuntimeError(_UNVERIFIED)
@@ -282,7 +282,7 @@ def prepare_recycle(config, profile_id, relative, entry, cancel):
     facets_match = isinstance(item.get('folder' if entry.directory else 'file'), dict)
     if (item.get('id') != item_id or item.get('name') != entry.name or not facets_match
             or any(key in item for key in ('remoteItem', 'root', 'deleted'))
-            or not isinstance(parent, dict) or parent.get('driveId') != drive or not parent.get('id')
+            or not isinstance(parent, dict) or not _same_recycle_drive(drive, parent.get('driveId')) or not parent.get('id')
             or not isinstance(etag, str) or not re.fullmatch(r'"[ !#-~]+"', etag)):
         raise RuntimeError(_CHANGED)
     if not entry.directory:
@@ -296,6 +296,15 @@ def prepare_recycle(config, profile_id, relative, entry, cancel):
         if item.get('size') != entry.size or abs(modified - entry.modified) >= 1:
             raise RuntimeError(_CHANGED)
     return RecycleTarget(drive, item_id, etag)
+
+
+def _same_recycle_drive(configured, observed):
+    if configured == observed:
+        return True
+    # Personal OneDrive CIDs are 16 hex digits. Graph and rclone can spell the
+    # same CID in different case. Opaque drive IDs must still compare exactly.
+    return (isinstance(observed, str) and re.fullmatch(r'[0-9a-fA-F]{16}', configured) is not None
+            and configured.lower() == observed.lower())
 
 
 def recycle(config, profile_id, target, cancel):

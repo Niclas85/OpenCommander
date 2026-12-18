@@ -43,6 +43,28 @@ def test_recycle_uses_snapshot_etag_and_checked_item_id(monkeypatch, item):
     ]
 
 
+@pytest.mark.parametrize(('drive', 'owner', 'parent', 'accepted'), [
+    ('a0123456789bcdef', 'A0123456789BCDEF', 'A0123456789BCDEF', True),
+    ('a0123456789bcdef', 'B0123456789BCDEF', 'A0123456789BCDEF', False),
+    ('a0123456789bcdef', 'A0123456789BCDEF', 'B0123456789BCDEF', False),
+    ('b!OpaqueId', 'b!opaqueid', 'b!OpaqueId', False),
+    ('b!OpaqueId', 'b!OpaqueId', 'b!opaqueid', False),
+])
+def test_recycle_only_accepts_case_variants_of_personal_cids(monkeypatch, item, drive, owner, parent, accepted):
+    config, entry, metadata = item
+    config.write_text(config.read_text().replace('drive_id = Drive42', f'drive_id = {drive}'))
+    entry.provider_id = owner + '#item42'
+    metadata['parentReference']['driveId'] = parent
+    monkeypatch.setattr(onedrive_recycle, '_request', lambda *args: metadata)
+
+    if accepted:
+        target = onedrive_recycle.prepare_recycle(config, 'oc_fixture', entry.name, entry, Event())
+        assert target == onedrive_recycle.RecycleTarget(drive, 'item42', '"version-1"')
+    else:
+        with pytest.raises(RuntimeError, match='changed|Could not verify'):
+            onedrive_recycle.prepare_recycle(config, 'oc_fixture', entry.name, entry, Event())
+
+
 @pytest.mark.parametrize('change', [
     dict(id='replacement'),
     dict(eTag='*'),
