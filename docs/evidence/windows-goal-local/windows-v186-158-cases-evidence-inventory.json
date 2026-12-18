@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "1ef4d41dbb44369337405bb7476ac2db307db62bf0acdb2d6978d3a154d095dc",
+  "matrix_sha256": "e4ddf9b760eb0baf871d91a85dee674ad8d0b2139217416db0d1c54a19c31c91",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 490,
-  "reference_count": 729,
+  "referenced_artifact_count": 491,
+  "reference_count": 730,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -1582,7 +1582,7 @@
     "MEDIA-09": {
       "priority": "P1",
       "recorded_result": "Teilbelegt",
-      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP fda8f66a1cbf, nativer Qt-Prüflauf | e5752d8 (lokaler Vorschauhelfer) | v159 / eec043fa, entpackte EXE | v183 / 27401dd2",
+      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP fda8f66a1cbf, nativer Qt-Prüflauf | e5752d8 (lokaler Vorschauhelfer) | v159 / eec043fa, entpackte EXE | v183 / 27401dd2 | v186 / c5f60039, installierte EXE",
       "evidence": [
         "docs/evidence/windows-goal-local/media-09-live-drive-and-onedrive-video-limit-20261211.json",
         "docs/evidence/windows-goal-local/media-09-live-cloud-preview-timeout-and-cleanup-20261211.json",
@@ -1592,7 +1592,8 @@
         "docs/evidence/windows-goal-local/windows-cloud-scope-offline-audit-and-media-fetch-limit-e5752d8.json",
         "docs/evidence/windows-goal-local/media-09-v111-provider-quota-7552ebad.json",
         "docs/evidence/windows-goal-local/media-09-v159-winfsp-exact-video-limit-eec043fa.json",
-        "docs/evidence/windows-goal-local/media-09-v183-native-image-and-video-boundaries-27401dd2.json"
+        "docs/evidence/windows-goal-local/media-09-v183-native-image-and-video-boundaries-27401dd2.json",
+        "docs/evidence/windows-goal-local/media-09-v186-thumbnail-boundary-and-dropbox-fixture-search.json"
       ]
     },
     "MEDIA-10": {
@@ -2298,6 +2299,7 @@
     "docs/evidence/windows-goal-local/media-09-v111-provider-quota-7552ebad.json": "e1cad3e7ec9dbf4999869b7f77adbc46aa70c8db349f9bff15715afce4b154ad",
     "docs/evidence/windows-goal-local/media-09-v159-winfsp-exact-video-limit-eec043fa.json": "afd09af3c9c1bc674c6b7af11cff64e17b682d64ff199802ba507eb05bacc43a",
     "docs/evidence/windows-goal-local/media-09-v183-native-image-and-video-boundaries-27401dd2.json": "e939e9f25ac79664bb4b003dc02d316ede71f7dd6ff2d0482a21deb1017aa13d",
+    "docs/evidence/windows-goal-local/media-09-v186-thumbnail-boundary-and-dropbox-fixture-search.json": "bd91d83f7f5da4b1e87072aef18eb224c96a3fb21f76b9c155e2f7b4730b0db1",
     "docs/evidence/windows-goal-local/media-10-frozen-before.json": "f6cbc8131b9865c43ad13191b4c065634c3ea4fbd289fa7b5d0859b30d311743",
     "docs/evidence/windows-goal-local/media-10-frozen-after.json": "ffd9c03e50762a16175496f3239adc3060cea950bfc6b5cee280d4676ee54c2c",
     "docs/evidence/windows-goal-local/media-10-windows-after.xml": "e032dcfca0d5d6277c5a50355b7d7bd97b897f420f896831bc66ba667f5fad00",

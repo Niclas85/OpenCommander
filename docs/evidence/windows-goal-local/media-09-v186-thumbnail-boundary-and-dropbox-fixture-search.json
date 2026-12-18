@@ -1,0 +1,151 @@
+{
+  "case": "MEDIA-09",
+  "status": "partial",
+  "controlled_thumbnail_boundary": {
+    "case": "MEDIA-09",
+    "version": "Installed Windows v186 x64",
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "scope": "Unmodified packaged Windows EXE and rclone; Windows WinFsp; isolated WebDAV on 127.0.0.1",
+    "status": "passed_controlled_thumbnail_boundary",
+    "screenshot": {
+      "name": "thumbnail-boundary.png",
+      "sha256": "c04ce4c2c3791a27f115e8f86ad44adfa8ba50b1485ac3585e94eef0fe4f6110",
+      "width": 1400,
+      "height": 960,
+      "storage": "Private local raw capture. The PNG is not tracked because adjacent panes show workstation paths."
+    },
+    "exact_thumbnail_gets": 3,
+    "over_thumbnail_gets": 0,
+    "small_thumbnail_gets": 2,
+    "expected_thumbnail_color_rows": 72,
+    "window_closed": true,
+    "owned_mount_path_removed": true,
+    "thumbnail_scratch_clean": true,
+    "thumbnail_fixture_sizes": {
+      "exact-thumbnail.png": 33554432,
+      "over-thumbnail.png": 33554433,
+      "small.png": 143
+    },
+    "exact_response_bytes_completed_at_least_once": 33554432,
+    "observed_view": "Visible purple thumbnails for the PNG of exactly 32 MiB and the small control. The 32 MiB plus one byte row displayed the generic file icon."
+  },
+  "live_dropbox_fixture_lookup": {
+    "case": "MEDIA-09",
+    "build": "installed Windows v186",
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "installed_rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+    "session_source": "Saved Dropbox session from normal OpenCommander profile",
+    "method": "Walked metadata recursively inside the previously confirmed Dropbox QA directories only. No file content read or written.",
+    "threshold_bytes": 2147483648,
+    "results": [
+      {
+        "qa_folder": "OpenCommander-QA-20261114-01b2d4f466f8462790409242fd6270c1",
+        "result": "listed",
+        "files_examined": 2,
+        "video_entries": 0,
+        "video_entries_over_2gib": 0,
+        "largest_video_bytes": 0,
+        "matches": []
+      },
+      {
+        "qa_folder": "OpenCommander-QA-20261114-19179071f7a74b67b4bfc52f08c63a4f",
+        "result": "listed",
+        "files_examined": 2,
+        "video_entries": 0,
+        "video_entries_over_2gib": 0,
+        "largest_video_bytes": 0,
+        "matches": []
+      },
+      {
+        "qa_folder": "OpenCommander-QA-20261114-27a781e269884da7b38540bfccdb725b",
+        "result": "listed",
+        "files_examined": 2,
+        "video_entries": 0,
+        "video_entries_over_2gib": 0,
+        "largest_video_bytes": 0,
+        "matches": []
+      },
+      {
+        "qa_folder": "OpenCommander-QA-20261114-49f54816fb734cb6a100582945da05d6",
+        "result": "listed",
+        "files_examined": 1,
+        "video_entries": 0,
+        "video_entries_over_2gib": 0,
+        "largest_video_bytes": 0,
+        "matches": []
+      },
+      {
+        "qa_folder": "OpenCommander-QA-20261114-4a286cdfa8a34ec08b2674afb00af730",
+        "result": "listed",
+        "files_examined": 2,
+        "video_entries": 0,
+        "video_entries_over_2gib": 0,
+        "largest_video_bytes": 0,
+        "matches": []
+      },
+      {
+        "qa_folder": "OpenCommander-QA-20261114-5aff29613469411fbf6bf92b4a4939db",
+        "result": "listed",
+        "files_examined": 2,
+        "video_entries": 0,
+        "video_entries_over_2gib": 0,
+        "largest_video_bytes": 0,
+        "matches": []
+      },
+      {
+        "qa_folder": "OpenCommander-QA-20261114-89d229069469418681f52c6ba443b24d",
+        "result": "listed",
+        "files_examined": 1,
+        "video_entries": 0,
+        "video_entries_over_2gib": 0,
+        "largest_video_bytes": 0,
+        "matches": []
+      },
+      {
+        "qa_folder": "OpenCommander-QA-20261114-c2a001f83a8247518111eca0b2f9e623",
+        "result": "listed",
+        "files_examined": 1,
+        "video_entries": 0,
+        "video_entries_over_2gib": 0,
+        "largest_video_bytes": 0,
+        "matches": []
+      },
+      {
+        "qa_folder": "OpenCommander-QA-20261114-c8450249bdfe488499849637bf5cfff9",
+        "result": "listed",
+        "files_examined": 2,
+        "video_entries": 0,
+        "video_entries_over_2gib": 0,
+        "largest_video_bytes": 0,
+        "matches": []
+      },
+      {
+        "qa_folder": "OpenCommander-QA-Final-5fcbd438e30e4abdbb4fe86d1db21618",
+        "result": "listed",
+        "files_examined": 1,
+        "video_entries": 0,
+        "video_entries_over_2gib": 0,
+        "largest_video_bytes": 0,
+        "matches": []
+      },
+      {
+        "qa_folder": "OpenCommander-QA-preview-a9bc78cdc229476da03eeeaf0a5caf5b",
+        "result": "listed",
+        "files_examined": 1,
+        "video_entries": 0,
+        "video_entries_over_2gib": 0,
+        "largest_video_bytes": 0,
+        "matches": []
+      }
+    ],
+    "normal_profile_unchanged": true,
+    "temporary_profile_removed": true
+  },
+  "missing_live_evidence": {
+    "Dropbox": "No video larger than 2 GiB among the 17 files under the 11 confirmed QA folders.",
+    "iCloud Drive": "The existing saved-session QA lookup was rejected. A usable saved session and a QA video exceeding 2 GiB are required.",
+    "prior_quota_check": "media-09-v111-provider-quota-7552ebad.json"
+  }
+}
