@@ -1056,5 +1056,42 @@
   "unverified": [
     "Missing source at startup",
     "Another physical exFAT medium at the same drive letter"
-  ]
+  ],
+  "retry_of_original_timed_out_job": {
+    "path": "build/qa-v186-executable-version/5192004a9c/proof.json",
+    "sha256": "32d97efc12edb891e8790ffcd9065968cb9a7aa4e606e8c02874e25377871f4d",
+    "result": {
+      "case": "REG-FS-04",
+      "variant": "Repeat startup on the exact saved job from the earlier timed-out run",
+      "package": {
+        "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+        "entries": 781,
+        "zip_members_verified": 781,
+        "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+        "zip_bytes": 127207844,
+        "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+        "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+        "checked_publisher_google": true
+      },
+      "job_id": "949595e5948d42b985c57850535e6eaa",
+      "verified_staging_before_retry": {
+        "0.txt": "4a31f3538925bbcbda013611e7e88a16a04e1c6b4247892ef7b91168949d83f0",
+        "1.txt": "8dc72de804b37485952af787498c615a3070e83b8ce74d36f9538472864ce124"
+      },
+      "product_patch_since_earlier_attempt": false,
+      "result": "passed",
+      "prior_attempt": "392e81bbf1",
+      "publication_and_history": {
+        "history_id": "7338aab1b41a483eac1eeec03a6bdb41",
+        "history_count": 1,
+        "actual_file_count": 250,
+        "all_destination_hashes_match": true,
+        "same_saved_job_without_starting_a_new_copy": true
+      },
+      "undo_after_restart": true,
+      "source_and_control_preserved": true,
+      "test_window_closed": true
+    },
+    "timeout_cause": "Undetermined. The same job resumed automatically and completed with the same package after the earlier test process had exited."
+  }
 }
