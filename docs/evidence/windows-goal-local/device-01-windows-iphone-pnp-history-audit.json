@@ -1,7 +1,7 @@
 {
   "case": "DEVICE-01",
   "status": "partial",
-  "utc": "2026-12-18T23:43:17.269858+00:00",
+  "utc": "2026-12-19T00:43:17.269858+01:00",
   "method": "Read-only Windows Plug and Play inventory including nonpresent devices, and Windows event history from 2026-11-14. Checked Apple USB vendor identity, Apple Mobile Device and iPhone. Only counts retained.",
   "present_matching_devices": 0,
   "present_or_previously_known_matching_devices": 0,
@@ -20,5 +20,26 @@
     }
   },
   "windows_device_configuration_changed": false,
-  "result": "No iPhone USB attachment found in the investigated Windows inventory or logs. The physical iPhone WPD end-to-end variant remains untested."
+  "result": "No iPhone USB attachment found in the investigated Windows inventory or logs. The physical iPhone WPD end-to-end variant remains untested.",
+  "v196_readiness_recheck": {
+    "case": "DEVICE-01",
+    "status": "partial",
+    "utc": "2026-12-19T00:44:23.781121+01:00",
+    "product_commit": "552f7fb7363222f15c9399885a7376bc9e419cb8",
+    "exe_sha256": "be1f7926b1f727565b714d847b6bdb18c8e56a71fdd4fdfb8f7976f36ceefdbf",
+    "method": "Called the shipped v196 Windows bridge in read-only list mode and inspected Windows driver/app inventory in the current user account. No private device IDs, serials or file listings retained.",
+    "windows_bridge_list_returned_locations": true,
+    "detected_iphone_places": 0,
+    "windows_inventory": {
+      "matchingApplePnpDrivers": 0,
+      "appleDevicesStoreApp": 0,
+      "portableDeviceService": "Stopped",
+      "inboxMtpInf": true,
+      "attachedAppleUsb": 0
+    },
+    "app_and_driver_settings_changed": false,
+    "portable_storage_writes": false,
+    "apple_reference": "https://support.apple.com/en-mide/120267",
+    "remaining": "Physical unlocked iPhone, USB data cable and trusted device confirmation. Then observe the native Place, open a synthetic test photo and verify the Place refreshes after disconnect."
+  }
 }
