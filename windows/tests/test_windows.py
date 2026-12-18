@@ -103,6 +103,50 @@ def test_old_webdav_reservation_blocks_before_publication(tmp_path, monkeypatch)
     assert (target / source.name).read_bytes() == contents
 
 
+@pytest.mark.parametrize('mounted_account', ['original', 'different', None])
+def test_resume_detects_reconnected_rclone_mount_before_next_scan(tmp_path, monkeypatch, mounted_account):
+    from opencommander import resumable_copy
+    from opencommander.transfer_store import guards_for
+
+    source = tmp_path / 'file.txt'
+    source.write_bytes(b'only the original mount receives these bytes')
+    target = tmp_path / 'destination'
+    target.mkdir()
+    expected = dict(root=str(target), filesystem='fuse.rclone', device=str(target), cloud_binding='original')
+    guards = guards_for([source]) + [dict(path=str(target), mount=expected)]
+    engine = FileEngine(tmp_path / 'state')
+    job = engine.transfers.create([source], target, 'keep', guards)
+    job.update(status='paused', manual_pause=True)
+    engine.transfers.save(job)
+    original_identity = resumable_copy.mount_identity
+    observed_account = None
+    registrations = []
+
+    def identity(path):
+        if Path(path) == target and observed_account is not None:
+            return dict(expected, cloud_binding=observed_account)
+        return original_identity(path)
+
+    def register(paths):
+        nonlocal observed_account
+        registrations.append(paths)
+        observed_account = mounted_account
+
+    monkeypatch.setattr(resumable_copy, 'mount_identity', identity)
+    monkeypatch.setattr(windows_mounts, 'register_mounts_for_paths', register)
+    if mounted_account == 'original':
+        engine.transfer([source], target, job_id=job['id'])
+        assert (target / source.name).read_bytes() == source.read_bytes()
+        assert not engine.transfers.jobs()
+    else:
+        message = 'Reconnect the online drive' if mounted_account is None else 'Drive missing or replaced'
+        with pytest.raises(SafetyError, match=message):
+            engine.transfer([source], target, job_id=job['id'])
+        assert engine.transfers.get(job['id'])['status'] == 'blocked'
+        assert not list(target.iterdir()) and not engine.history
+    assert registrations == [[str(target)]]
+
+
 def test_tools_rejects_ntfs_junction_even_with_matching_mount_process(tmp_path, monkeypatch):
     import _winapi
     from threading import Event

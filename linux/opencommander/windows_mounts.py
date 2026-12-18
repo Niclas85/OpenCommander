@@ -400,7 +400,7 @@ def register_live_mounts(running):
             yield entry
 
 
-def register_startup_mounts(paths):
+def register_mounts_for_paths(paths):
     paths = [Path(os.path.abspath(path)) for path in paths]
     matching = (entry for entry in processes() if any(path.is_relative_to(entry[3]) for path in paths))
     for _ in register_live_mounts(matching):

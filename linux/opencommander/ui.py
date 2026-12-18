@@ -1974,8 +1974,8 @@ class MainWindow(QMainWindow):
                     right or self.settings.value('pane2', str(local_defaults[1]))]
         from .external_cloud import profile_at_path
         if os.name == 'nt':
-            from .windows_mounts import register_startup_mounts
-            register_startup_mounts(defaults)
+            from .windows_mounts import register_mounts_for_paths
+            register_mounts_for_paths(defaults)
         online_profiles = {}
         for index, path in enumerate(defaults, 1):
             path = Path(path)

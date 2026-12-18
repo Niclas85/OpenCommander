@@ -2532,8 +2532,15 @@ def transfer(engine, identifier):
         engine.check_cancel()
         for guard in job['guards']:
             actual_mount = mount_identity(guard['path'])
+            expected_mount = guard.get('mount') or {}
+            if (os.name == 'nt' and expected_mount.get('filesystem') == 'fuse.rclone'
+                    and (actual_mount or {}).get('root') != expected_mount.get('root')):
+                # Resume can arrive before the next Windows integration scan.
+                from .windows_mounts import register_mounts_for_paths
+                register_mounts_for_paths([guard['path']])
+                engine.check_cancel()
+                actual_mount = mount_identity(guard['path'])
             if actual_mount != guard['mount']:
-                expected_mount = guard.get('mount') or {}
                 if legacy_mapped_share(guard):
                     raise SafetyError(unbound_smb_message(guard['path']))
                 if expected_mount.get('filesystem') == 'fuse.rclone' and (not actual_mount or actual_mount.get('root') != expected_mount.get('root')):
