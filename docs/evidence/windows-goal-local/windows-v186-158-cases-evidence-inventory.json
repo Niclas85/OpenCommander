@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "111726963e5747c0cc12a0e7d99975222168a5faba2d8120ba4969a5737dcd5f",
+  "matrix_sha256": "069b8e953d337a4b7a5ba51842d1df8f200f642f5be4e4fdd29710319c84932c",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 517,
-  "reference_count": 779,
+  "referenced_artifact_count": 518,
+  "reference_count": 782,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -654,7 +654,7 @@
     "AUTH-07": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 566530146cb2, nativer Qt-Livetest | v145 / 0900fa47 | v146 / 469e1728 | v150 / a66a5dd9 | v151 / d9bd147a | v153 / 4646d1de | v154 / f56440c7, entpackte EXE | v155 / 4c7bee41, entpackte EXE und neuer WinFsp-Mount | v156 / 979bd92d, entpackte EXE | v157 / d44e7850, entpackte EXE | v159 / eec043fa | v179 / afb065ff | v181 / 0e93fb11 | v186 / c5f60039, installierte EXE",
+      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 566530146cb2, nativer Qt-Livetest | v145 / 0900fa47 | v146 / 469e1728 | v150 / a66a5dd9 | v151 / d9bd147a | v153 / 4646d1de | v154 / f56440c7, entpackte EXE | v155 / 4c7bee41, entpackte EXE und neuer WinFsp-Mount | v156 / 979bd92d, entpackte EXE | v157 / d44e7850, entpackte EXE | v159 / eec043fa | v179 / afb065ff | v181 / 0e93fb11 | v186 / c5f60039, installierte EXE | v186 / c5f60039 (kontrollierter Anbieternachtest)",
       "evidence": [
         "docs/evidence/windows-goal-local/auth-07-10-cloud-01-native-live-restart-disconnect-20261211.json",
         "docs/evidence/windows-goal-local/windows-v81-onedrive-session-rotation-9f44394.json",
@@ -670,7 +670,8 @@
         "docs/evidence/windows-goal-local/auth-07-windows-v159-native-renewal-lock-eec043fa.json",
         "docs/evidence/windows-goal-local/auth-07-v179-onedrive-restart-and-repair-afb065ff.json",
         "docs/evidence/windows-goal-local/auth-07-v181-onedrive-restart-and-repair-0e93fb11.json",
-        "docs/evidence/windows-goal-local/windows-v186-live-three-cloud-app-restart.json"
+        "docs/evidence/windows-goal-local/windows-v186-live-three-cloud-app-restart.json",
+        "docs/evidence/windows-goal-local/auth-06-cloud-05-v186-isolated-authorization-failure-handling.json"
       ]
     },
     "AUTH-10": {
@@ -740,7 +741,7 @@
     "CLOUD-05": {
       "priority": "P0",
       "recorded_result": "Teilbelegt",
-      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP bef6ada30d74, nativer Qt-Prüflauf mit Testadapter | v84 efc0777, entpackte EXE und mitgeliefertes rclone | v85 7c3cf42, frisch entpackte EXE und mitgeliefertes rclone | Windows v91 x64 / c3e6a7e, entpackte EXE | Windows v101 x64 / ed05fefc, entpackte EXE | v159 / eec043fa | v160 / 8dadbba5, entpackte EXE | v161 / f8dead0d, entpackte EXE | v179 / afb065ff | v181 / 0e93fb11",
+      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP bef6ada30d74, nativer Qt-Prüflauf mit Testadapter | v84 efc0777, entpackte EXE und mitgeliefertes rclone | v85 7c3cf42, frisch entpackte EXE und mitgeliefertes rclone | Windows v91 x64 / c3e6a7e, entpackte EXE | Windows v101 x64 / ed05fefc, entpackte EXE | v159 / eec043fa | v160 / 8dadbba5, entpackte EXE | v161 / f8dead0d, entpackte EXE | v179 / afb065ff | v181 / 0e93fb11 | v186 / c5f60039 (kontrollierter Anbieternachtest)",
       "evidence": [
         "docs/evidence/windows-goal-local/cloud-02-05-windows-timeout-and-authorization-fixture.json",
         "docs/evidence/windows-goal-local/reg-xp-100-windows-cloud-error-fa96067.json",
@@ -758,7 +759,8 @@
         "docs/evidence/windows-goal-local/cloud-05-v160-dropbox-transient-and-revoked-8dadbba5.json",
         "docs/evidence/windows-goal-local/cloud-05-v161-dropbox-cold-start-f8dead0d.json",
         "docs/evidence/windows-goal-local/auth-07-v179-onedrive-restart-and-repair-afb065ff.json",
-        "docs/evidence/windows-goal-local/auth-07-v181-onedrive-restart-and-repair-0e93fb11.json"
+        "docs/evidence/windows-goal-local/auth-07-v181-onedrive-restart-and-repair-0e93fb11.json",
+        "docs/evidence/windows-goal-local/auth-06-cloud-05-v186-isolated-authorization-failure-handling.json"
       ]
     },
     "CLOUD-09": {
@@ -1431,7 +1433,7 @@
     "AUTH-06": {
       "priority": "P1",
       "recorded_result": "Teilbelegt",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | Windows v113 x64 / c7683ec5 | v183 / 27401dd2",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | Windows v113 x64 / c7683ec5 | v183 / 27401dd2 | v186 / c5f60039 (kontrollierter Anbieternachtest)",
       "evidence": [
         "docs/evidence/windows-acceptance-20261208/recent-mac-before.xml",
         "docs/evidence/windows-acceptance-20261208/final-core.xml",
@@ -1441,7 +1443,8 @@
         "docs/evidence/windows-goal-local/windows-v109-verified-sign-in-save-retry-74597d77.json",
         "docs/evidence/windows-goal-local/auth-05-v113-icloud-live-two-process-restart-c7683ec5.json",
         "docs/evidence/windows-goal-local/reg-xp-156-windows-v124-icloud-421-0c4c1d79.json",
-        "docs/evidence/windows-goal-local/auth-06-v183-icloud-wizard-code-expiry-web-access-27401dd2.json"
+        "docs/evidence/windows-goal-local/auth-06-v183-icloud-wizard-code-expiry-web-access-27401dd2.json",
+        "docs/evidence/windows-goal-local/auth-06-cloud-05-v186-isolated-authorization-failure-handling.json"
       ]
     },
     "AUTH-08": {
@@ -2146,6 +2149,7 @@
     "docs/evidence/windows-goal-local/auth-07-v179-onedrive-restart-and-repair-afb065ff.json": "8e9f402abc588b469b020cf963395dabb864b1346073fa38f4b2a2f096f03dba",
     "docs/evidence/windows-goal-local/auth-07-v181-onedrive-restart-and-repair-0e93fb11.json": "11186f309966e779db79f0a0dfe9910d6616a12d904661f28c43283457635d4c",
     "docs/evidence/windows-goal-local/windows-v186-live-three-cloud-app-restart.json": "03eddba8a06a88611d1a09e2809277531aa20445d2b3c8698330c7935c40294c",
+    "docs/evidence/windows-goal-local/auth-06-cloud-05-v186-isolated-authorization-failure-handling.json": "41cd18329fcf5ad211387b8a78169a3ff1e8d513251847762981565275cfd4a6",
     "docs/evidence/windows-goal-local/auth-10-v186-live-three-provider-disconnect-and-busy-dropbox.json": "9958ad5a5e4a6623f315832caa86438d57c444211d611172ebcde07749b49b85",
     "docs/evidence/windows-goal-local/reg-cloud-45-onedrive-renewal-abfa2b8.json": "65337147c0d5da94954b8d028dc27d21e928bf7fd269d8e17b51b5b75f1a0651",
     "docs/evidence/windows-goal-local/reg-cloud-43-account-deadline-06df510.json": "6086c5f831e60ae814e1c9c6133e32852d7dd026c8a1a31c704a09c3b2b42665",

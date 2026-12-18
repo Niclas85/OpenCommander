@@ -1,0 +1,615 @@
+{
+  "build": "Windows v186 / c5f60039",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "icloud_windows_wizard": {
+    "case": "AUTH-06 / REG-XP-093",
+    "package": {
+      "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "zip_bytes": 127207844,
+      "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+      "checked_publisher_google": true,
+      "commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+      "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0"
+    },
+    "apple_network_requests": false,
+    "locale": "en",
+    "results": {
+      "code": {
+        "visible_message": "Bestätigungscode abgelehnt. Den neuesten Code eingeben oder einen neuen SMS-Code anfordern. / Verification code rejected. Enter the latest code or request a new SMS code.",
+        "diagnostic_redacted": true,
+        "visible_fields": [
+          {
+            "name": "Apple verification code",
+            "type": "ControlType.Text"
+          },
+          {
+            "name": "Apple verification code",
+            "type": "ControlType.ComboBox"
+          },
+          {
+            "name": "Submit verification code",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Start a new sign-in",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": true,
+        "fixture_steps": [
+          "2fa",
+          "apple",
+          "password",
+          "start"
+        ],
+        "initial_code_button_enabled": true,
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      },
+      "expiry": {
+        "visible_message": "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification.",
+        "diagnostic_redacted": true,
+        "visible_fields": [
+          {
+            "name": "Connect with Apple ID",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Start a new sign-in",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": false,
+        "fixture_steps": [
+          "2fa",
+          "apple",
+          "password",
+          "start"
+        ],
+        "fresh_attempt_after_failure": true,
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      },
+      "web": {
+        "visible_message": "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.",
+        "diagnostic_redacted": true,
+        "visible_fields": [
+          {
+            "name": "Connect with Apple ID",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Start a new sign-in",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": false,
+        "fixture_steps": [
+          "2fa",
+          "apple",
+          "password",
+          "start"
+        ],
+        "fresh_attempt_after_failure": true,
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      },
+      "password": {
+        "visible_message": "Apple hat die Anmeldung abgelehnt. Apple-ID und reguläres Apple-Passwort prüfen. „Neue Anmeldung beginnen“ wählen. / Apple rejected sign-in. Check your Apple ID and regular password, then start a new sign-in.",
+        "diagnostic_redacted": true,
+        "visible_fields": [
+          {
+            "name": "Connect with Apple ID",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Start a new sign-in",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": false,
+        "fixture_steps": [
+          "apple",
+          "password",
+          "start"
+        ],
+        "fresh_attempt_after_failure": true,
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      },
+      "503": {
+        "visible_message": "iCloud ist vorübergehend nicht erreichbar. Netzwerk prüfen und erneut versuchen. / iCloud is temporarily unavailable. Check the network and try again.",
+        "diagnostic_redacted": true,
+        "visible_fields": [
+          {
+            "name": "Apple verification code",
+            "type": "ControlType.Text"
+          },
+          {
+            "name": "Apple verification code",
+            "type": "ControlType.ComboBox"
+          },
+          {
+            "name": "Submit verification code",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Start a new sign-in",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": true,
+        "fixture_steps": [
+          "2fa",
+          "apple",
+          "password",
+          "start"
+        ],
+        "initial_code_button_enabled": true,
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      }
+    }
+  },
+  "icloud_method": "Byte-identical v186 executable in a private copied fixture, with its cloud helper replaced by a local fixture that returns controlled values. All inputs were synthetic.",
+  "onedrive_windows_recovery": {
+    "case": "708-ONEDRIVE-SESSION",
+    "package": "Installed Windows v186 / c5f60039",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "helper_sha256": "11f89fb63d4dd421e52843a07d06460d66040d6ccdecda8f710f92cc4a788cf0",
+    "remote_sha256_after_restart": "524df931fcb267557d0373ec2ed34f83b38130c3bc307992585960ff7f160be8",
+    "remote_sha256_after_rotation": "524df931fcb267557d0373ec2ed34f83b38130c3bc307992585960ff7f160be8",
+    "transport": "synthetic Graph and OAuth endpoints on loopback served bundled rclone",
+    "recoverable_error_http_status": 503,
+    "revoked_error": "simulated HTTP 400 invalid_grant",
+    "initial_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": false
+      }
+    ],
+    "transient_retry": [
+      {
+        "Name": "Erneut laden / Retry",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 382.0,
+        "Width": 468.0,
+        "Height": 30.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "recovery_trigger": "automatic refresh",
+    "transient_message": [
+      {
+        "Name": "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 353.0,
+        "Width": 468.0,
+        "Height": 26.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "recovered_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": false
+      }
+    ],
+    "reopened_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": false
+      }
+    ],
+    "revoked_repair": [
+      {
+        "Name": "Repair connection …",
+        "Type": "ControlType.Button",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 382.0,
+        "Width": 468.0,
+        "Height": 30.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "revoked_message": [
+      {
+        "Name": "Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 353.0,
+        "Width": 468.0,
+        "Height": 26.0,
+        "Text": null,
+        "Selected": null
+      },
+      {
+        "Name": "Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit",
+        "Type": "ControlType.Text",
+        "Value": null,
+        "Enabled": true,
+        "Left": 18.0,
+        "Top": 932.0,
+        "Width": 1353.0,
+        "Height": 13.0,
+        "Text": null,
+        "Selected": null
+      }
+    ],
+    "request_events": [
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root/delta",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "healthy",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "temporary",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "recovered",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "recovered",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "content",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/fixture-file/content"
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive",
+        "synthetic_authorization": "initial"
+      },
+      {
+        "phase": "reopened",
+        "method": "GET",
+        "kind": "content",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/fixture-file/content"
+      },
+      {
+        "phase": "rotate",
+        "method": "POST",
+        "kind": "refresh",
+        "fixture": true
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root/delta",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotate",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "metadata",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/root",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "children",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+        "synthetic_authorization": "rotated"
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "content",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/fixture-file/content"
+      },
+      {
+        "phase": "rotated-reopened",
+        "method": "GET",
+        "kind": "content",
+        "fixture": true,
+        "path": "/v2.0/drives/fixture-drive/items/fixture-file/content"
+      },
+      {
+        "phase": "revoked",
+        "method": "POST",
+        "kind": "refresh",
+        "fixture": true
+      },
+      {
+        "phase": "revoked",
+        "method": "POST",
+        "kind": "refresh",
+        "fixture": true
+      }
+    ],
+    "saved_identity_unchanged": true,
+    "rotation_kept_same_account": true,
+    "first_binding_changed_on_rotation": true,
+    "rotated_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": false
+      }
+    ],
+    "reopened_after_rotation_ui": [
+      {
+        "Name": "QA saved session.txt",
+        "Type": "ControlType.DataItem",
+        "Value": "",
+        "Enabled": true,
+        "Left": 219.0,
+        "Top": 387.0,
+        "Width": 198.0,
+        "Height": 52.0,
+        "Text": null,
+        "Selected": false
+      }
+    ],
+    "revoked_refresh_requests": 2,
+    "local_control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+    "desktop_switched": false,
+    "owned_test_mount_detached": true,
+    "all_owned_app_processes_closed": true
+  },
+  "onedrive_method": "Actually installed EXE and packaged helper, scoped to local Graph and token test services and disposable profiles.",
+  "remaining_live_icloud": "A dedicated Apple test login with deliberately rejected physical verification code, device session expiry, and disabled web access.",
+  "remaining_live_onedrive": "A separate dedicated test authorization that can be revoked at the real provider without changing an existing saved account."
+}
