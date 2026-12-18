@@ -1,0 +1,249 @@
+{
+  "package": {
+    "product_commit": "55ee872ec32788324716da525d875bcb732ed2b7",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "222115254e2b7ab9a2496fae64c4a4dde66c56793d6078a655291389c48c6b11",
+    "zip_bytes": 127211647,
+    "bundle_exe_sha256": "472a9300484f8bb28cdee4263ac845df1cfe0f5e25cb2ee1f34dd0dc4d3b5084",
+    "manifest_sha256": "40df241eac572b72be1f2beece0f57138f3c5dbe19eccbc4cb779094cf3557e3",
+    "checked_publisher_google": true
+  },
+  "network": "live providers via saved sessions",
+  "results": {
+    "onedrive": {
+      "files": 37,
+      "subdirectories": 6,
+      "fixture_bytes": 1737,
+      "upload_verified": true,
+      "upload_sha256_manifest": {
+        "Empty root": {
+          "kind": "directory"
+        },
+        "Nested": {
+          "kind": "directory"
+        },
+        "Nested/Empty child": {
+          "kind": "directory"
+        },
+        "Nested/Text": {
+          "kind": "directory"
+        },
+        "Nested/Text/QA Gruesse 01.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "fccef504dbd2205a7ba9cc042a1db89e2405bde5ae44030041b0f0600c6d72c6"
+        },
+        "Nested/Text/QA Gruesse 03.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "9ffcc34e21244e8e28c887b15a1f69d8cb7e91c03a81ab67b51544f669a71b94"
+        },
+        "Nested/Text/QA Gruesse 05.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "3caaebf0d61078ea7ba5d83ba308ef94fc1f493ad27c736d2c0cd023aae2fa27"
+        },
+        "Nested/Text/QA Gruesse 07.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "45205789fecad6ff0d042eea60c1acf92d15a5ce20cde024be0d6a2e714bfad9"
+        },
+        "Nested/Text/QA Gruesse 09.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "d0ce99e9f0cfbe2c6672ba82d96c4d09ebe955cc337a3bd959ea3adfb01b6e37"
+        },
+        "Nested/Text/QA Gruesse 11.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "5bd672a0dd57609d30d6ed5bd8eee0831e90f00a426ff3045c1263a35478159f"
+        },
+        "Nested/Text/QA Gruesse 13.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "45d70ba76f9d49af8265410c8327a7712b3b791f75c3e5566575f6ae463d8360"
+        },
+        "Nested/Text/QA Gruesse 15.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "c29a88f9df3ac121a995989ab470b62b62605d5f04987d00ad5dc0b10cdfd8fe"
+        },
+        "Nested/Text/QA Gruesse 17.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "708093d41002abf75ea4b84ef72ef6937a27091c3ca47116b114def71f4f9e6c"
+        },
+        "Nested/Text/QA Gruesse 19.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "04b1a97a0e24698e6c5ba73ddccd77c3473550e7bb135c915326b36fb76ec165"
+        },
+        "Nested/Text/QA Gruesse 21.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "d6d304eb006f09270c1871278120ab55da20b1802e284e9ce8beaceebea2b163"
+        },
+        "Nested/Text/QA Gruesse 23.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "b0be7457e044d98d22607219e7b874d7202347d1d0fe4d7970aef79810f8ea79"
+        },
+        "Nested/Text/QA Gruesse 25.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "4068782bbbb1740128ae96b76992378b3f2426b1fa2710cc9692ae020d5a0803"
+        },
+        "Nested/Text/QA Gruesse 27.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "ff63e4438e9b85c11af72f9205e082f5758059c3788b2bc9774aa6c6b9a8efd0"
+        },
+        "Nested/Text/QA Gruesse 29.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "a36625520d67a548f6473c9cfa65c3b4c77c659aa7df528ffaae0affd6cc8c67"
+        },
+        "Nested/Text/QA Gruesse 31.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "1c3b37d2bb8be38713cd25c6e590aa5b9a1a9d7ca9dd1c5e589710d7716ab8b2"
+        },
+        "Nested/Text/QA Gruesse 33.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "801f153e70798f1c5a06b9d975995d497a1697db3c15c3481fcf08c7909454ba"
+        },
+        "Pictures": {
+          "kind": "directory"
+        },
+        "Pictures/QA image.jpg": {
+          "kind": "file",
+          "bytes": 652,
+          "sha256": "20911db76033829736abe5f03fbb1263cc59e09c7a055025877ea40722a49fd1"
+        },
+        "Pictures/QA image.png": {
+          "kind": "file",
+          "bytes": 125,
+          "sha256": "6931dae36a868cc211c8b6bbb36c9fe9e0dadd0a05a6968760a9ea8706157479"
+        },
+        "Pictures/QA image.webp": {
+          "kind": "file",
+          "bytes": 76,
+          "sha256": "8c04cb7397b36f3856514c914909604c9366bac1ae13a3de72481c0680cc7d32"
+        },
+        "Unicode 日本": {
+          "kind": "directory"
+        },
+        "Unicode 日本/QA Gruesse 00.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "28c9bfd01977ad8d71a2019f983ae860f20a2b5bb32d00d347b8b51c5bc75147"
+        },
+        "Unicode 日本/QA Gruesse 02.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "50c1b7115355a562b4dfe3ef67cbc90d3413e465d77084f57bc32d2c9776b324"
+        },
+        "Unicode 日本/QA Gruesse 04.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "9ad1bcf46a34a032e9aac21ae2998c089a1287e235bde40c06e72f748c72032f"
+        },
+        "Unicode 日本/QA Gruesse 06.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "81812c38c9c2095b62b72af583e66eb7babde4e1252a8316c83fba3e38f2a4a8"
+        },
+        "Unicode 日本/QA Gruesse 08.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "72700a8ab6fdbd2e898bc752e4ad94fdae18def02c65e1b960044117ba2ab7be"
+        },
+        "Unicode 日本/QA Gruesse 10.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "d927114d9727a2d4dd01a653e26cf5afd0a1cb7b7824ee6b60ada4c87b606889"
+        },
+        "Unicode 日本/QA Gruesse 12.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "a44e99e3e85113efe2c8928aea0e2b0f7ad16120f13ca372bf38812b73862656"
+        },
+        "Unicode 日本/QA Gruesse 14.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "ef5a80fe2aa0b4605ee54acbd5443891bd763380aa17ca1734c3a0ea84f2e907"
+        },
+        "Unicode 日本/QA Gruesse 16.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "595460cfd76147509127daa332d4ea7de406b12b4cb66677598712f9cc8d2462"
+        },
+        "Unicode 日本/QA Gruesse 18.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "cdc0769e4f7d3d580aa9f5acde56894a3ab0c7c2fac66943a6a031eb84711ffe"
+        },
+        "Unicode 日本/QA Gruesse 20.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "7118e21a5f4183324a591d806891de00bbf1b022e3c63676fe394d9700b2584d"
+        },
+        "Unicode 日本/QA Gruesse 22.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "a79107bdf8931a299597bc78839fc4ad6a5839294704ae29cad4d7e0f895582e"
+        },
+        "Unicode 日本/QA Gruesse 24.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "577587096985aede68476d49e7dffb6b8b107363f51d90147a9db42c5f51f1cf"
+        },
+        "Unicode 日本/QA Gruesse 26.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "885f30dd5f15980a8aa241717a7730b1dde06882cf31a17fcb6e080e3a9d8767"
+        },
+        "Unicode 日本/QA Gruesse 28.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "4b922578f9619d62d8feee7c51cd15ccc57fbd5779514ae1a41a130723673cd1"
+        },
+        "Unicode 日本/QA Gruesse 30.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "68d6ce78200e1662823328e56740ff06ba82b34333f675192b591c3ade6b1056"
+        },
+        "Unicode 日本/QA Gruesse 32.txt": {
+          "kind": "file",
+          "bytes": 26,
+          "sha256": "76b06630b0f7132ec00572d08e19ff68023df030e78fdadbbf86c088e80dadd8"
+        }
+      },
+      "upload_history_id": "5b1f40b9171943de992221ab7f20f777",
+      "upload_seconds_including_independent_verification": 115.67,
+      "download_verified": true,
+      "download_history_id": "3cbcd8c327024e91abad6a51c35f8885",
+      "download_seconds": 33.27,
+      "sentinel_sha256": "7be8b9952131b7ba583ed3ae04e926328edf7e44b7449d64c79d2e8e0ad76b86",
+      "status": "passed",
+      "undo_removed_only_local_download": true,
+      "original_local_fixture_unchanged": true,
+      "disposable_qa_folder_removed": true,
+      "temporary_oauth_removed": true,
+      "test_window_closed": true,
+      "owned_mount_removed": true
+    }
+  },
+  "case": "CLOUD-03",
+  "fixture_mode": "d1",
+  "scope": "Native EXE from the verified extracted package and independent rclone downloads of unique synthetic children of explicitly authorized QA folders. Existing provider sessions; no new consent or account changes.",
+  "normal_profile_unchanged": true,
+  "previous_live_run": "cloud-03-v191-onedrive-transfer-cid-d1-retest.json",
+  "targeted_native_windows_tests": {
+    "passed": 117,
+    "skipped": 3
+  },
+  "raw_proof_sha256": "4edfee3102cd3a44ce782daf3589cab6aba0d0b1783d337da54d6393641b4792"
+}
