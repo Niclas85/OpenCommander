@@ -10,6 +10,7 @@ import secrets
 import socket
 import stat
 import subprocess
+from tempfile import TemporaryDirectory
 import time
 import urllib.request
 
@@ -442,6 +443,40 @@ def discover():
     return result
 
 
+def _diagnose_icloud_mount_failure(configuration, profile, remote, cancel):
+    from . import rclone_runtime, server_connections
+    from .cloud_listing import CloudError, query
+    from .platform_support import host_environment
+    from .windows_native import protect_private_directory
+
+    binary = rclone_runtime.icloud_binary()
+    if not binary or cancel.is_set():
+        return
+    identifier = profile['id']
+    try:
+        saved = server_connections.read_config(configuration, strict=True)[identifier]
+        session_keys = ('type', 'service', 'apple_id', 'client_id', 'cookies', 'trust_token',
+                        'session_token', '_auth_session', 'encoding')
+        # Diagnose the saved session without allowing the probe to sign in again
+        # or to write to the authoritative configuration.
+        session = {key: saved[key] for key in session_keys if key in saved}
+        with TemporaryDirectory(prefix='icloud-mount-check-', dir=configuration.parent) as directory:
+            protect_private_directory(directory)
+            snapshot = Path(directory) / 'rclone.conf'
+            server_connections.write_config(snapshot, identifier, session)
+            env = {key: value for key, value in host_environment().items() if not key.upper().startswith('RCLONE_')}
+            query([binary, '--config', str(snapshot), 'lsjson', '--stat', '--ask-password=false',
+                   '--contimeout', '4s', '--timeout', '5s', '--retries', '1', '--low-level-retries', '1',
+                   '--', remote], cancel, time.monotonic() + 6, environment=env,
+                  provider_kind='iclouddrive', result_type=dict)
+    except CloudError as error:
+        if error.repair_login:
+            raise
+    except (OSError, KeyError, configparser.Error):
+        # A failed diagnosis must leave the existing mount error available.
+        pass
+
+
 def mount_profile(main, profile, cancel):
     from . import rclone_runtime, server_connections
     from .online_ui import mount_path, private_config
@@ -525,6 +560,10 @@ def mount_profile(main, profile, cancel):
                 _known_roots.add(root)
                 return root
             time.sleep(.1)
+        if cancel.is_set():
+            raise RuntimeError('Abgebrochen / Cancelled')
+        if profile['kind'] == 'iclouddrive' and process.poll() is not None:
+            _diagnose_icloud_mount_failure(config, profile, remote, cancel)
         if profile.get('kind') == 'sftp' and profile.get('auth_mode') == 'agent' and process.poll() is not None:
             raise RuntimeError(
                 'SFTP-Verbindung konnte nicht geöffnet werden. Server, WinFsp und SSH-Hostschlüssel prüfen. '

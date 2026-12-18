@@ -7,6 +7,51 @@ from opencommander import icloud_transfer
 from opencommander.operations import SafetyError
 
 
+@pytest.mark.parametrize('diagnostic,repairable', [
+    ('HTTP error 421: invalid global session', True),
+    ('requestPCS: missing PCS cookies', True),
+    ('HTTP error 421: generic gateway response', False),
+])
+def test_failed_icloud_mount_diagnoses_only_the_saved_session(tmp_path, monkeypatch, diagnostic, repairable):
+    from opencommander import cloud_listing, server_connections, windows_mounts
+
+    configuration = tmp_path / 'rclone.conf'
+    identifier = 'oc_icloud'
+    saved = {'type': 'iclouddrive', 'apple_id': 'qa@example.invalid', 'password': 'stored-secret',
+             'cookies': 'saved-cookies', 'trust_token': 'saved-trust'}
+    server_connections.write_config(configuration, identifier, saved)
+    scoped = identifier + ':OpenCommander-QA'
+    baseline = configuration.read_bytes()
+    snapshots = []
+
+    monkeypatch.setattr('opencommander.rclone_runtime.icloud_binary', lambda: 'icloud-helper.exe')
+    monkeypatch.setattr('opencommander.windows_native.protect_private_directory', lambda directory: None)
+    monkeypatch.setenv('RCLONE_ICLOUDDRIVE_PASSWORD', 'environment-secret')
+
+    def query(command, cancel, deadline, *, environment, provider_kind, result_type):
+        snapshot = Path(command[2])
+        snapshots.append(snapshot)
+        assert command[0] == 'icloud-helper.exe'
+        assert command[-1] == scoped and '--stat' in command and '--ask-password=false' in command
+        assert provider_kind == 'iclouddrive' and result_type is dict
+        assert 'RCLONE_ICLOUDDRIVE_PASSWORD' not in environment
+        assert dict(server_connections.read_config(snapshot)[identifier]) == {
+            key: value for key, value in saved.items() if key != 'password'
+        }
+        raise cloud_listing.provider_error(diagnostic, provider_kind=provider_kind)
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    profile = {'id': identifier, 'kind': 'iclouddrive'}
+    if repairable:
+        with pytest.raises(cloud_listing.CloudError) as error:
+            windows_mounts._diagnose_icloud_mount_failure(configuration, profile, scoped, Event())
+        assert error.value.repair_login
+    else:
+        assert windows_mounts._diagnose_icloud_mount_failure(configuration, profile, scoped, Event()) is None
+    assert configuration.read_bytes() == baseline
+    assert len(snapshots) == 1 and not snapshots[0].parent.exists()
+
+
 @pytest.mark.parametrize('listing_id, revision, accepted', [
     ('FOLDER::com.apple.CloudDocs::fixture#revision:Prüfung', None, True),
     ('FOLDER::com.apple.CloudDocs::fixture#old', None, False),
