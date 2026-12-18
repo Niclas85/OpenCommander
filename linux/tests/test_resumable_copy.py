@@ -3,6 +3,7 @@ from pathlib import Path
 import os
 import stat
 from types import SimpleNamespace
+from zipfile import ZipFile
 
 import pytest
 
@@ -71,6 +72,78 @@ def test_pcloud_zip_staging_size_wait_is_cancelable(fixture, monkeypatch):
     staging = SimpleNamespace(lstat=lambda: SimpleNamespace(st_size=0))
     with pytest.raises(Cancelled):
         verify_staging_size(engine, {'archive': {'scope': {'kind': 'pcloud'}}}, staging, 42)
+
+
+@pytest.mark.parametrize('stale_size_persists', [False, True])
+def test_pcloud_zip_staging_size_controls_durable_publication(fixture, monkeypatch, stale_size_persists):
+    from opencommander import resumable_copy
+
+    engine, source, destination = fixture
+    prepared = source / 'prepared.zip'
+    with ZipFile(prepared, 'w') as archive:
+        archive.writestr('document.txt', 'prepared archive contents')
+    payload = prepared.read_bytes()
+    published = destination / prepared.name
+    control = destination / 'control.txt'
+    control.write_bytes(b'unchanged')
+    job = engine.transfers.create([prepared], destination, 'keep')
+    original_copy = engine.copy_file
+    original_write = resumable_copy.write_rest
+    original_lstat = Path.lstat
+    stage = None
+    stale_reports_left = 6 if stale_size_persists else 2
+
+    def copy_as_prepared_archive(path, target):
+        # Inject the upload's provider classification at the copy stage. The real
+        # journal, staging bytes and publication all use the local test filesystem.
+        active_job, _, _ = engine.resuming_copy
+        active_job['archive'] = {'scope': {'kind': 'pcloud'}}
+        try:
+            return original_copy(path, target)
+        finally:
+            active_job.pop('archive')
+
+    def remember_closed_stage(engine, inp, fd, name, target, digests):
+        nonlocal stage
+        original_write(engine, inp, fd, name, target, digests)
+        stage = target
+        assert stage.read_bytes() == payload
+
+    def report_stale_size(path):
+        nonlocal stale_reports_left
+        info = original_lstat(path)
+        if path != stage or not stale_reports_left:
+            return info
+        stale_reports_left -= 1
+        values = list(info)
+        values[stat.ST_SIZE] = 0
+        return os.stat_result(values)
+
+    with monkeypatch.context() as simulate:
+        simulate.setattr(engine, 'copy_file', copy_as_prepared_archive)
+        simulate.setattr(resumable_copy, 'write_rest', remember_closed_stage)
+        simulate.setattr(Path, 'lstat', report_stale_size)
+        simulate.setattr(engine.cancel, 'wait', lambda _: None)
+        if stale_size_persists:
+            with pytest.raises(SafetyError, match='Staged copy size does not match'):
+                run(engine, job)
+            assert not published.exists() and not engine.history
+            assert stage.read_bytes() == payload
+        else:
+            run(engine, job)
+        assert stale_reports_left == 0
+
+    if stale_size_persists:
+        engine = FileEngine(engine.state_dir)
+        saved = engine.transfers.get(job['id'])
+        assert saved['status'] == 'blocked'
+        run(engine, saved)
+    assert not engine.transfers.jobs()
+    assert published.read_bytes() == payload
+    assert len(engine.history) == 1
+    engine.undo()
+    assert not published.exists()
+    assert prepared.read_bytes() == payload and control.read_bytes() == b'unchanged'
 
 
 def test_durable_transfer_retains_typed_failure_after_successful_resume(fixture, monkeypatch):
