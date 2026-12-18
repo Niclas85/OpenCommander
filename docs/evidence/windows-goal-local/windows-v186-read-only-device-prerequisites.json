@@ -1,0 +1,29 @@
+{
+  "utc": "2026-12-18T14:58:13.7142211Z",
+  "expectedDevice": {
+    "DriveLetter": "E",
+    "FileSystem": "exFAT",
+    "HealthStatus": "Warning",
+    "OperationalStatus": "Full Repair Needed"
+  },
+  "presentPortableDevices": [
+    {
+      "Class": "DiskDrive",
+      "Status": "OK",
+      "FriendlyName": "SanDisk SanDisk 3.2 Gen1 USB Device"
+    },
+    {
+      "Class": "WPD",
+      "Status": "OK",
+      "FriendlyName": "SanDisk"
+    }
+  ],
+  "operation": "Read-only Windows device enumeration",
+  "cases": [
+    "DEVICE-01",
+    "DEVICE-06"
+  ],
+  "device_detection_only": true,
+  "write_performed": false,
+  "eject_performed": false
+}
