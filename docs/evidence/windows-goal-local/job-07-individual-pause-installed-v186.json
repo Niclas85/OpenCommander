@@ -1,0 +1,61 @@
+{
+  "case": "JOB-07",
+  "package": "Windows v186 / c5f60039",
+  "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+  "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+  "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+  "transfer_ids": {
+    "QA remote 0.bin": "5ac738849b194938a32f54ee197cd908",
+    "QA remote 1.bin": "68c8af6bd5974634a9f02e44640e3abf",
+    "QA local final.bin": "4f291a8fc39a4993a1319c3842d662f6"
+  },
+  "before_controls": [
+    {
+      "Name": "Parallel: 2/2",
+      "Type": "ControlType.Text",
+      "Value": null,
+      "Enabled": true
+    }
+  ],
+  "initial_inflight_jobs": [
+    "QA remote 0.bin",
+    "QA remote 1.bin"
+  ],
+  "pause_feedback": {
+    "visible_text": "Copy · QA remote 0.bin · Pause requested · waiting for file access · 0% · 0 B / 3.0 MiB",
+    "elapsed_ms": 29.4447,
+    "post_return_ms": 5.8951
+  },
+  "published_while_selected_read_held": {
+    "QA remote 1.bin": "8e70d4da958883d3532630742f8c2cc21db809d8d73137893ada3a628c51ce18",
+    "QA local final.bin": "1448d06b08f61f56e5729215c0a505235f72e759aaa111eede0087cc27feded0"
+  },
+  "paused_stage": {
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "pause_persisted": {
+    "id": "5ac738849b194938a32f54ee197cd908",
+    "state": "paused",
+    "manual_pause": true,
+    "unpublished": true
+  },
+  "status": "passed",
+  "completed_sha256": {
+    "QA remote 0.bin": "30025a84234460401d2edecfe2e407a30553deb483fd864ce90149dc1a298791",
+    "QA remote 1.bin": "8e70d4da958883d3532630742f8c2cc21db809d8d73137893ada3a628c51ce18",
+    "QA local final.bin": "1448d06b08f61f56e5729215c0a505235f72e759aaa111eede0087cc27feded0"
+  },
+  "separate_operations_continued": true,
+  "saved_same_job_resumed_after_restart": true,
+  "owned_test_window_closed": true,
+  "mount_process_closed": true,
+  "method": "Installed native Windows v186 with a local loopback WebDAV mount. Two provider reads were deliberately held. The visible pause acknowledgement was measured with a stopwatch inside the Windows UI Automation client, starting immediately before posting a click to the enabled Pause button in the test window. The card caption was read via UI Automation. The executable and original ZIP checksums were verified.",
+  "initial_harness_retry": "The first UI Automation subprocess emitted a codepage-dependent dash in the visible English caption. The test client then explicitly set UTF-8 and the package was unchanged.",
+  "separate_automation_invoke_measurement": {
+    "visible_text": "Copy · QA remote 0.bin · Pause requested · waiting for file access · 0% · 0 B / 3.0 MiB",
+    "elapsed_ms": 2137.1597,
+    "invoke_return_ms": 2034.1838
+  },
+  "measurement_note": "The posted Windows mouse event showed the caption after about 29 ms. On the separate direct UI Automation Invoke call, about 2.03 s elapsed before Invoke returned and the caption observation was about 2.14 s. The two measurements exercise different Windows input paths."
+}

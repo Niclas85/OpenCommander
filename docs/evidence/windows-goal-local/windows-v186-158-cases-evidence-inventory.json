@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "a8e8622cc874d9280b9a8c56f0f34ff745f1fd77f658bfef904ef46c8025adc7",
+  "matrix_sha256": "835f3ebd0a093d9092dadf850eee73c89018c41b07a82bd9ac86464b6caef1e2",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 512,
-  "reference_count": 771,
+  "referenced_artifact_count": 513,
+  "reference_count": 772,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -302,10 +302,11 @@
     "JOB-07": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Lokales Windows-Test-ZIP cb0327f4e1e8",
+      "version_record": "Lokales Windows-Test-ZIP cb0327f4e1e8 | installierte v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/job-07-and-09-native-three-transfer-pause.json",
-        "docs/evidence/windows-goal-local/job-07-09-pause-queue-regressions.xml"
+        "docs/evidence/windows-goal-local/job-07-09-pause-queue-regressions.xml",
+        "docs/evidence/windows-goal-local/job-07-individual-pause-installed-v186.json"
       ]
     },
     "JOB-08": {
@@ -2025,6 +2026,7 @@
     "docs/evidence/windows-goal-local/job-06-prop-06-v183-native-folder-tree-27401dd2.json": "0f8a7e049220acec6bd549ad83f8bc6ec1b8513b9eef0da27c7dbaf738249c27",
     "docs/evidence/windows-goal-local/job-07-and-09-native-three-transfer-pause.json": "dbd397d08009c3ac4136741a8820b8a81b8bf32aab96692c54bd119ae5a24178",
     "docs/evidence/windows-goal-local/job-07-09-pause-queue-regressions.xml": "58b2b2af20b9e5c6b77733010c4d0bfe049ffd992c4dc6a7895dc3aab6833276",
+    "docs/evidence/windows-goal-local/job-07-individual-pause-installed-v186.json": "e89ce1cd96431bd47932b7f69f833f4cc547fee71621e7595636d06e610c37bd",
     "docs/evidence/windows-goal-local/job-08-native-active-and-queued-cancel.json": "69056cba1f96ca134506050c385b66ad109a502e3db662f25f9c8ca308494d76",
     "docs/evidence/windows-goal-local/job-08-cancel-regressions.xml": "7fb5ddec91d0e9dc53eb954be8f4fe63abc2a870d0041856ccea1ac5636066e2",
     "docs/evidence/windows-goal-local/job-12-native-d2-and-independent-dropbox-removal-20261211.json": "bb8438df5039959279e365b383cab2eee3de6686d2d8c5c5c8c6c39fa7d8f7f1",
