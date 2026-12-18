@@ -1,0 +1,23 @@
+{
+  "utc": "2026-12-18T16:20:07.491387+00:00",
+  "checks": {
+    "AUTH-04": {
+      "http_status": 200,
+      "drive_candidates_verified": true,
+      "drive_count": 6,
+      "drive_types": {
+        "personal": 6
+      },
+      "saved_drive_present": true
+    },
+    "MEDIA-09": {
+      "http_status": 200,
+      "free_bytes": 1963106013,
+      "required_bytes": 2147483649,
+      "missing_bytes": 184377636,
+      "boundary_fixture_capacity_verified": true
+    }
+  },
+  "scope": "Read-only account metadata queried with existing sessions. No file listing, upload, fresh authorization, or mutation of profile data.",
+  "normal_profile_unchanged": true
+}
