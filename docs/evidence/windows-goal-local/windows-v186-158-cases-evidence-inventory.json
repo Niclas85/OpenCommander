@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "983854e566787317ab57487b2dc2b61427064a7d62f40f9ec7762d6ce6272483",
+  "matrix_sha256": "e4b4703adac946552e85f492b2540156c867a8f731a65135277a90b9bc334451",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 529,
-  "reference_count": 802,
+  "referenced_artifact_count": 530,
+  "reference_count": 803,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -74,10 +74,11 @@
     "NAV-03": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | Windows v139 x64 / 71c8e46f | Windows v140 x64 / a2236cfc, entpackte EXE",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | Windows v139 x64 / 71c8e46f | Windows v140 x64 / a2236cfc, entpackte EXE | installierte v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/nav-03-windows-v139-native-parent-navigation-71c8e46f.json",
-        "docs/evidence/windows-goal-local/nav-03-windows-v140-native-parent-selection-a2236cfc.json"
+        "docs/evidence/windows-goal-local/nav-03-windows-v140-native-parent-selection-a2236cfc.json",
+        "docs/evidence/windows-goal-local/nav-03-v186-installed-parent-selection.json"
       ]
     },
     "NAV-09": {
@@ -1961,6 +1962,7 @@
     "docs/evidence/windows-goal-local/windows-v186-p0-file-copy-move-ntfs-smb.json": "edb3ff9b0713d40d3487503fa43fd508d0fd3ff4119cccde53eaf15e4ed28b10",
     "docs/evidence/windows-goal-local/nav-03-windows-v139-native-parent-navigation-71c8e46f.json": "c1826db3197f4989d44ee6b2b66a464bba2dfe11365cadf9acb53aa4ab8f19b7",
     "docs/evidence/windows-goal-local/nav-03-windows-v140-native-parent-selection-a2236cfc.json": "d44438236429f1276a1768043310776ff509091aee806d53332c0e5391edc214",
+    "docs/evidence/windows-goal-local/nav-03-v186-installed-parent-selection.json": "3565b00fa99a824742380da80b68f3b67b513ec4b9a10a7ff90074598b0d1055",
     "docs/evidence/windows-goal-local/ui-observations.json": "c5c05cae9aaf3b4aa0efb8ca678be7e95ef4769a6d0ab11b570417ab55e9ad58",
     "docs/evidence/windows-goal-local/safe-07-windows-v76-context-menu-lifetime-2930c03.json": "b1f669ad7e87e9ee48ae3212d865f43791da25b236ef37cfc92fe9416b53bb05",
     "docs/evidence/windows-goal-local/nav-04-05-09-v186-pane-history-path-errors-and-context.json": "82d61dcb89cbef2cc8d6fdb736f51e99fadda238e29b6bce8ce20973b79570bd",

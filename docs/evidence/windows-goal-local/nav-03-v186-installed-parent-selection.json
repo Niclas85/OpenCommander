@@ -1,0 +1,111 @@
+{
+  "case": "NAV-03",
+  "expected": "Up button and Alt+Up select the exited child folder and scroll it fully into view.",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "runs": [
+    {
+      "case": "NAV-03",
+      "build": "Windows v186 x64",
+      "product_commit": "c5f60039",
+      "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "scale": 1.0,
+      "language": "en",
+      "window_size": [
+        790,
+        535
+      ],
+      "checks": [
+        {
+          "method": "Up button",
+          "sibling_dirs": 46,
+          "child_selected": true,
+          "visible_row_top": 393.0,
+          "visible_row_bottom": 445.0,
+          "table_top": 347.0,
+          "table_bottom": 445.0
+        },
+        {
+          "method": "Alt+Up",
+          "sibling_dirs": 46,
+          "child_selected": true,
+          "visible_row_top": 393.0,
+          "visible_row_bottom": 445.0,
+          "table_top": 347.0,
+          "table_bottom": 445.0
+        }
+      ],
+      "up_button_screenshot": {
+        "name": "nav-03-v186-en-button.png",
+        "sha256": "11141389f9d49e10d5457d53dfa38a5c82208e8cb7ee15427508d934fa827da4",
+        "width": 790,
+        "height": 535
+      },
+      "files_unchanged": 94,
+      "screenshot": {
+        "name": "nav-03-v186-en-shortcut.png",
+        "sha256": "90f72e80be3f0deb6b4808a6b1f5a811cdd98a318cd9882edfa2e3eb870116ca",
+        "width": 790,
+        "height": 535
+      },
+      "status": "passed",
+      "test_app_closed": true
+    },
+    {
+      "case": "NAV-03",
+      "build": "Windows v186 x64",
+      "product_commit": "c5f60039",
+      "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "scale": 1.5,
+      "language": "de",
+      "window_size": [
+        1185,
+        802
+      ],
+      "checks": [
+        {
+          "method": "Up button",
+          "sibling_dirs": 46,
+          "child_selected": true,
+          "visible_row_top": 601.0,
+          "visible_row_bottom": 679.0,
+          "table_top": 531.0,
+          "table_bottom": 679.0
+        },
+        {
+          "method": "Alt+Up",
+          "sibling_dirs": 46,
+          "child_selected": true,
+          "visible_row_top": 601.0,
+          "visible_row_bottom": 679.0,
+          "table_top": 531.0,
+          "table_bottom": 679.0
+        }
+      ],
+      "up_button_screenshot": {
+        "name": "nav-03-v186-de-button.png",
+        "sha256": "ace79c70798c0cc13ef566bc6f6b5e25edf09711ca3443a8dfaf9522bd2a9a31",
+        "width": 1185,
+        "height": 802
+      },
+      "files_unchanged": 94,
+      "screenshot": {
+        "name": "nav-03-v186-de-shortcut.png",
+        "sha256": "b83f084bfa33e2d75e185a90323b2e0573b41d08826d03132e32d95fb7d63789",
+        "width": 1185,
+        "height": 802
+      },
+      "status": "passed",
+      "test_app_closed": true
+    }
+  ],
+  "scope": "Actual installed EXE on a private Windows desktop with synthetic NTFS data. English light at 100% and German dark at 150% per-process Qt scaling. Windows desktop scaling was left as found."
+}
