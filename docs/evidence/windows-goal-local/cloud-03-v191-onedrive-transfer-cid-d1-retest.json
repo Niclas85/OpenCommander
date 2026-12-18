@@ -1,0 +1,56 @@
+{
+  "package": {
+    "product_commit": "cc3bd5349ee2d8f28481963eb4316dda6af5dfc3",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "d3c4d0e025c41a5e8c58c90d1405090ec1d9b37afccb677ec0e5a87c608b4d1c",
+    "zip_bytes": 127207714,
+    "bundle_exe_sha256": "f462c63b2fc354a8343847af73b14e94605ab5300732e71a8ade9e8bc50877a9",
+    "manifest_sha256": "988e6df3106ec77a5bf360b9277d208a894788817b47f98eeb29763a1cb946de",
+    "checked_publisher_google": true
+  },
+  "network": "live providers via saved sessions",
+  "results": {
+    "onedrive": {
+      "files": 37,
+      "subdirectories": 6,
+      "fixture_bytes": 1737,
+      "status": "incomplete",
+      "error": "RuntimeError('File changed while verifying: \\\\\\\\?\\\\<QA run>\\\\onedrive\\\\profile-online-mounts\\\\oc_QaD1onedrive\\\\QA D1\\\\Nested\\\\Text')",
+      "queued": {
+        "11eb010a7ae748508efa5c6bd5d96642": {
+          "status": "blocked",
+          "error": "File changed while verifying: \\\\?\\<QA run>\\onedrive\\profile-online-mounts\\oc_QaD1onedrive\\QA D1\\Nested\\Text"
+        }
+      },
+      "visible": [
+        "Connections",
+        "Transfers · 1 saved · 1 errors",
+        "Copy · QA D1 · Stopped – error · open details 99%",
+        "Copy · QA D1 · Stopped – error · open details 99%",
+        "QA D1",
+        "qa-v181-account-binding-status",
+        "Copy · QA D1 · Stopped – error · open details 99%",
+        "1 saved · 1 errors"
+      ],
+      "disposable_qa_folder_removed": true,
+      "temporary_oauth_removed": true,
+      "test_window_closed": true,
+      "owned_mount_removed": true
+    }
+  },
+  "case": "CLOUD-03",
+  "fixture_mode": "d1",
+  "scope": "Actual installed EXE and independent rclone downloads of unique synthetic children of explicitly authorized QA folders. Existing provider sessions; no new consent or account changes.",
+  "normal_profile_unchanged": true,
+  "previous_live_run": "cloud-03-v186-v190-scoped-live-transfer-retest.json",
+  "tested_binary": "Unchanged executable extracted from the verified v191 Windows package. The workstation installation remains v186.",
+  "focused_windows_tests": {
+    "passed": 53,
+    "files": [
+      "windows/tests/test_onedrive_recycle.py",
+      "windows/tests/test_onedrive_upload.py"
+    ]
+  },
+  "raw_proof_sha256": "c315f58372aefd55620d8828eb8798063f31a61e2e6a355e8bd8eec23fcc0175"
+}
