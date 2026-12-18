@@ -1,0 +1,66 @@
+{
+  "case": "CLOUD-12",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "scope": "Installed Windows v186, external native WinFsp rclone mount with full write cache, loopback WebDAV, independent HTTP GET, and tests with synthetic files only.",
+  "rounds": {
+    "normal": {
+      "job_id": "9bfc97324a97460db3698b7977f6cdac",
+      "server_file_absent_while_cache_dirty": true,
+      "no_history_while_dirty": true,
+      "confirmed_sha256": "4e4df1b15ac36fdd1300e1f4250bc590327a5102e04f8214538a3be4b4d191f8",
+      "history_id": "560f52b795c947ad92bc0deadf37d8a6",
+      "visible_unverified": [
+        "Cloud sync unverified · QA normal writeback.bin",
+        "Cloud sync unverified · QA normal writeback.bin",
+        "Cloud sync unverified · QA normal writeback.bin"
+      ],
+      "screenshot": {
+        "name": "cloud-12-v186-normal-writeback.png",
+        "sha256": "2dcd973b3a53ba03182a43d9c90a0010881ae724c556c5c5814be5ccad478db7",
+        "width": 1400,
+        "height": 960
+      },
+      "seconds": 13.22
+    },
+    "reconnected": {
+      "job_id": "d4bc48dff7504fef96643ab6fa3839f3",
+      "server_file_absent_when_disconnected": true,
+      "stopped_status": "paused",
+      "no_history_while_disconnected": true,
+      "reopened_app_before_resume": true,
+      "confirmed_sha256": "5a990ca5900c55bb3bda3568c8344c6d58581c9b223050da8c792aa5a0bc7467",
+      "history_id": "2559db077a3142a2acaf461b2ae477c8",
+      "visible_unverified": [
+        "Cloud sync unverified · QA normal writeback.bin",
+        "Cloud sync unverified · QA normal writeback.bin",
+        "Cloud sync unverified · QA interrupted writeback.bin",
+        "Cloud sync unverified · QA interrupted writeback.bin",
+        "Cloud sync unverified · QA interrupted writeback.bin"
+      ],
+      "screenshot": {
+        "name": "cloud-12-v186-reconnected-writeback.png",
+        "sha256": "77ba15b147c942f5b031d108ccb09bfe1effaa3d3e6ebe49fc0a4187a61a33da",
+        "width": 1400,
+        "height": 960
+      }
+    }
+  },
+  "status": "passed",
+  "warning_persisted_after_restart": true,
+  "own_server_control_unchanged": true,
+  "source_unchanged": true,
+  "backend_no_staging": true,
+  "test_window_closed": true,
+  "own_mount_detached": true,
+  "backend_stopped": true,
+  "immediate_retry_before_rediscovery": "After remounting, an immediate Resume in the running v186 was rejected with the online-drive reconnection warning. No target or additional successful receipt was created. The completed retest reopened the app against the original external mount before pressing Resume."
+}
