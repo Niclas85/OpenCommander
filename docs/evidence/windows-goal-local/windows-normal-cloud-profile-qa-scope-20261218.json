@@ -31,5 +31,22 @@
   "practical_tests": {
     "passed": 148,
     "partial": 10
+  },
+  "followup_after_parent_lookup_authorization": {
+    "provider": "iCloud Drive",
+    "qa_fixture": "OpenCommander-QA-Restore-36d3ac031a4b",
+    "scope": "read-only",
+    "lookup_of_qa_parent_permitted": true,
+    "signin_password_available_to_probe": false,
+    "user_profile_unmodified": true,
+    "result": "existing_session_not_usable_without_new_sign_in",
+    "exit_code": 1,
+    "diagnostic_keywords": [
+      "failed",
+      "invalid",
+      "session",
+      "error"
+    ],
+    "temporary_config_removed": true
   }
 }
