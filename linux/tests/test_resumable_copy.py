@@ -40,6 +40,39 @@ def test_transfer_error_keeps_confirmed_causes_and_explains_remote_io(tmp_path, 
     assert transfer_error_key(job, error) == expected
 
 
+@pytest.mark.parametrize(('job', 'sizes', 'waits', 'valid'), [
+    ({'archive': {'scope': {'kind': 'pcloud'}}}, [0, 0, 42], [.2, .4], True),
+    ({'archive': {'scope': {'kind': 'pcloud'}}}, [0] * 6, [.2, .4, .8, 1.2, 2.4], False),
+    ({'archive': {'scope': {'kind': 'pcloud', 'external_config': True}}}, [0], [], False),
+    ({}, [0], [], False),
+])
+def test_only_managed_pcloud_zip_waits_for_matching_staging_size(fixture, monkeypatch, job, sizes, waits, valid):
+    from opencommander.resumable_copy import verify_staging_size
+
+    engine, _, _ = fixture
+    observed_waits = []
+    monkeypatch.setattr(engine.cancel, 'wait', observed_waits.append)
+    samples = iter(sizes)
+    staging = SimpleNamespace(lstat=lambda: SimpleNamespace(st_size=next(samples)))
+
+    if valid:
+        verify_staging_size(engine, job, staging, 42)
+    else:
+        with pytest.raises(SafetyError, match='Staged copy size does not match'):
+            verify_staging_size(engine, job, staging, 42)
+    assert observed_waits == waits
+
+
+def test_pcloud_zip_staging_size_wait_is_cancelable(fixture, monkeypatch):
+    from opencommander.resumable_copy import verify_staging_size
+
+    engine, _, _ = fixture
+    monkeypatch.setattr(engine.cancel, 'wait', lambda delay: engine.cancel.set())
+    staging = SimpleNamespace(lstat=lambda: SimpleNamespace(st_size=0))
+    with pytest.raises(Cancelled):
+        verify_staging_size(engine, {'archive': {'scope': {'kind': 'pcloud'}}}, staging, 42)
+
+
 def test_durable_transfer_retains_typed_failure_after_successful_resume(fixture, monkeypatch):
     import errno
 

@@ -300,9 +300,10 @@ def copy_file(engine, source, target):
                                 raise OSError(number, os.strerror(number), name) from None
                         raise
             # GVFS can reject a pathname query while the SMB read handle is open.
-            if signature(source.lstat()) != current or target.lstat().st_size != info.st_size:
+            if signature(source.lstat()) != current:
                 engine.check_cancel()
                 raise SafetyError(f'Quelle während Kopie geändert / Source changed while copying: {source}')
+            verify_staging_size(engine, job, target, info.st_size)
             engine.copy_metadata(source, target)
             saved['digest'] = digests['sha256'].hexdigest()
             if target_algorithm:
@@ -325,6 +326,21 @@ def copy_file(engine, source, target):
         else:
             engine.transfer_metrics['files_done'] += 1
         engine.report_transfer('resuming' if credited else 'copying', name)
+
+
+def verify_staging_size(engine, job, target, size):
+    if target.lstat().st_size == size:
+        return
+    archive = job.get('archive')
+    if archive and archive['scope']['kind'] == 'pcloud' and not archive['scope'].get('external_config'):
+        # The cache-off mount can briefly report the previous size after closing a ZIP upload.
+        for delay in (.2, .4, .8, 1.2, 2.4):
+            engine.cancel.wait(delay)
+            engine.check_cancel()
+            if target.lstat().st_size == size:
+                return
+    engine.check_cancel()
+    raise SafetyError(f'Grösse der Zwischendatei stimmt nicht / Staged copy size does not match: {target}')
 
 
 def write_rest(engine, inp, fd, name, target, digests):
