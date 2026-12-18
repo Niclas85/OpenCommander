@@ -1,0 +1,198 @@
+{
+  "build": "Installed Windows v186 / c5f60039",
+  "actual_exe_sftp_file_roundtrips": {
+    "cases": [
+      "SERVER-01",
+      "SERVER-02"
+    ],
+    "package": {
+      "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "zip_bytes": 127207844,
+      "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+      "checked_publisher_google": true
+    },
+    "scope": "Unmodified installed EXE and rclone WinFsp with synthetic configured SFTP profiles and new loopback servers.",
+    "variants": {
+      "password": {
+        "sha256": {
+          "download": "68adc10ee2bddf9c1c5a87f71059f947d7b54274a2375676420d5667166733ed",
+          "upload": "5979515a9d2864f3ec5237ba437b89fe87b575964d5b4091edbc4518e5a9dc1b"
+        },
+        "status": "passed",
+        "correct_start_directory": true,
+        "credentials_or_key_material_absent_from_profile": true,
+        "private_key_bytes_unchanged": false,
+        "temporary_credential_removed": true,
+        "test_window_closed": true,
+        "synthetic_fixture_files_removed": true
+      },
+      "ed25519": {
+        "sha256": {
+          "download": "77cd9aabdd82ca30ff99bdc1825c331766938914049ca4856f05755e5df19aac",
+          "upload": "4332b69e90e39baed33f78a043bbf3ab1355b3829e23be10465aa0269fed3d32"
+        },
+        "status": "passed",
+        "correct_start_directory": true,
+        "credentials_or_key_material_absent_from_profile": true,
+        "private_key_bytes_unchanged": true,
+        "temporary_credential_removed": true,
+        "test_window_closed": true,
+        "synthetic_fixture_files_removed": true
+      },
+      "rsa-pem": {
+        "sha256": {
+          "download": "555cd8e53bfb2fa5e9e66e5c27bbff2ec2aad0ac39625d8c05eb03ed04ce5d5c",
+          "upload": "7ced2bf9958fb93a44290257ac5f1c738c0fc655f77262f1d447d48ff23d17d3"
+        },
+        "status": "passed",
+        "correct_start_directory": true,
+        "credentials_or_key_material_absent_from_profile": true,
+        "private_key_bytes_unchanged": true,
+        "temporary_credential_removed": true,
+        "test_window_closed": true,
+        "synthetic_fixture_files_removed": true
+      }
+    }
+  },
+  "embedded_module_matched_sftp_identity_dialog": {
+    "status": "passed",
+    "installed_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "loopback_windows_ssh_preflight_and_winfsp": true,
+    "visible_dialog_fingerprint_matches_independent_public_key": true,
+    "refused_unknown_key_writes_no_profile_or_known_hosts": true,
+    "explicitly_confirmed_key_opens_real_file_view": true,
+    "same_address_new_host_key_rejected_before_mount_and_no_confirmation": true,
+    "previous_known_key_and_secret_retained": true,
+    "synthetic_fixture_cleaned": true,
+    "package": {
+      "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "zip_bytes": 127207844,
+      "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+      "checked_publisher_google": true
+    },
+    "verified_embedded_ui_modules": [
+      "ui",
+      "online_ui",
+      "server_connections",
+      "windows_mounts",
+      "windows_native"
+    ],
+    "controlled_loopback_only": true
+  },
+  "embedded_module_matched_sftp_key_dialog": {
+    "status": "passed",
+    "runs": [
+      {
+        "type": "openssh",
+        "status": "passed",
+        "upload_download_sha256": "2312394bd99545d9de131c24efb781e765ac1aec243f2ed9347597a793a415e9",
+        "file_bytes_unchanged": true,
+        "private_material_absent_from_args_and_profile": true,
+        "unlocked_again_after_app_close": false
+      },
+      {
+        "type": "pem",
+        "status": "passed",
+        "upload_download_sha256": "2312394bd99545d9de131c24efb781e765ac1aec243f2ed9347597a793a415e9",
+        "file_bytes_unchanged": true,
+        "private_material_absent_from_args_and_profile": true,
+        "unlocked_again_after_app_close": false
+      },
+      {
+        "type": "encrypted-openssh",
+        "status": "passed",
+        "upload_download_sha256": "2312394bd99545d9de131c24efb781e765ac1aec243f2ed9347597a793a415e9",
+        "file_bytes_unchanged": true,
+        "private_material_absent_from_args_and_profile": true,
+        "unlocked_again_after_app_close": true
+      }
+    ],
+    "fixture_cleaned": true,
+    "scope": "installed Windows Qt modules, SFTP with a key-only loopback server, WinFsp and native Windows SSH helper",
+    "installed_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "package": {
+      "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "zip_bytes": 127207844,
+      "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+      "checked_publisher_google": true
+    },
+    "verified_embedded_ui_modules": [
+      "ui",
+      "online_ui",
+      "server_connections",
+      "windows_mounts",
+      "windows_native"
+    ],
+    "controlled_loopback_only": true
+  },
+  "embedded_module_matched_ftp_ftps_dialog": {
+    "case": "SERVER-07",
+    "environment": "Windows Qt dialog from current test package sources, actual frozen helper and rclone, separate WinFsp connections, only isolated loopback endpoints and synthetic profile",
+    "package_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "ftp": {
+      "warning": "FTP sendet Passwort und Dateien unverschlüsselt. Besser SFTP oder FTPS verwenden. Trotzdem verbinden? / FTP is unencrypted. Continue?",
+      "decline_kept_original_view": true,
+      "explicit_accept_opened_test_files": true,
+      "app_and_independent_server_sha256": "d991d9b846852f70da7857bf755c947d121b79c1a87e631bfd07d11ec6ed656c",
+      "independent_plain_ftp": {
+        "sha256": "d991d9b846852f70da7857bf755c947d121b79c1a87e631bfd07d11ec6ed656c",
+        "tls_version": null,
+        "server_certificate_sha256": null
+      }
+    },
+    "ftps": {
+      "configuration": {
+        "explicit_tls": "true",
+        "tls": "false",
+        "no_check_certificate": "false"
+      },
+      "trusted_mount_opened_same_bytes": "545ec22de20333258062853eb892384e0d7f5b9bf8d01d2667d53e030628fd3f",
+      "independent_tls_connection_and_protected_data": {
+        "sha256": "545ec22de20333258062853eb892384e0d7f5b9bf8d01d2667d53e030628fd3f",
+        "tls_version": "TLSv1.2",
+        "server_certificate_sha256": "9facdbad8421b102785b2bedfa0fdb9f12af17609bba260624234bf373ec0549"
+      },
+      "same_certificate_rejected_without_process_trust": true,
+      "independent_tls_verification_error": "self-signed certificate",
+      "app_error": "Online-Ort nicht eingebunden. Verbindung, Anmeldung und WinFsp prüfen. / Mount failed. Check the connection, sign-in and WinFsp.",
+      "rejection_seconds": 0.91,
+      "plaintext_fallback": false
+    },
+    "scp_help_explicit_and_no_choice": true,
+    "the_test_dialog_closed_after_success": true,
+    "windows_trust_store_unchanged_by_fixture": true,
+    "fixture_mounts_servers_and_temp_profile_closed": true,
+    "package": {
+      "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "zip_bytes": 127207844,
+      "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+      "checked_publisher_google": true
+    },
+    "verified_embedded_ui_modules": [
+      "ui",
+      "online_ui",
+      "server_connections",
+      "windows_mounts",
+      "windows_native"
+    ],
+    "controlled_loopback_only": true
+  },
+  "external_servers": "These fixtures listen on 127.0.0.1. The previously configured production endpoints were untouched.",
+  "first_native_fixture_retry": "The initially prepared SFTP profile intentionally used a private test known_hosts path. The installed app requires the exact known_hosts location inside the current profile's home. The retry used the actual path under the private QA home and cleaned it after the test."
+}
