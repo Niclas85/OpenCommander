@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "088672e1b8fda4c552419c093e7c202ce37a62fecc876178889423075855d35a",
+  "matrix_sha256": "bc1b30583a539bd0ef10ab28c93e8b923865c4618438eff671ea2b57e5b9b572",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 569,
-  "reference_count": 853,
+  "referenced_artifact_count": 571,
+  "reference_count": 855,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -619,7 +619,7 @@
     "AUTH-01": {
       "priority": "P0",
       "recorded_result": "Teilbelegt",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v143 c2a13819 | v144 aa5005b1 | installierte v186 / c5f60039 (Live-Neustart und kontrollierte OAuth-Rückrufe)",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v143 c2a13819 | v144 aa5005b1 | installierte v186 / c5f60039 (Live-Neustart und kontrollierte OAuth-Rückrufe) | v193 / d86ce537 (eingebettete Windows-Module mit echtem Browseraufruf)",
       "evidence": [
         "docs/evidence/windows-acceptance-20261208/final-targeted-ui.xml",
         "docs/evidence/windows-acceptance-20261208/final-core.xml",
@@ -630,7 +630,8 @@
         "docs/evidence/windows-goal-local/auth-01-windows-v143-onedrive-draft-lock-c2a13819.json",
         "docs/evidence/windows-goal-local/auth-01-windows-v144-renewable-draft-aa5005b1.json",
         "docs/evidence/windows-goal-local/windows-v186-three-live-cloud-qa-existing-sessions.json",
-        "docs/evidence/windows-goal-local/auth-03-09-v186-browser-handoff-and-client-change.json"
+        "docs/evidence/windows-goal-local/auth-03-09-v186-browser-handoff-and-client-change.json",
+        "docs/evidence/windows-goal-local/auth-01-v193-live-provider-browser-entry.json"
       ]
     },
     "AUTH-03": {
@@ -1352,7 +1353,8 @@
         "docs/evidence/windows-acceptance-20261208/desktop-lock.md",
         "docs/evidence/windows-goal-local/place-06-v113-elements-drag-wait-c7683ec5.json",
         "docs/evidence/windows-goal-local/place-06-windows-v158-native-optical-arrival-7d237b52.json",
-        "docs/evidence/windows-goal-local/place-05-06-v186-native-remount-and-controlled-deferral.json"
+        "docs/evidence/windows-goal-local/place-05-06-v186-native-remount-and-controlled-deferral.json",
+        "docs/evidence/windows-goal-local/place-06-physical-drag-historical-timing-audit.json"
       ]
     },
     "PLACE-07": {
@@ -2209,6 +2211,7 @@
     "docs/evidence/windows-goal-local/auth-01-windows-v144-renewable-draft-aa5005b1.json": "eeb5392aefeca80f1c790bb583ca241050f221b0cb4b9d587c66c7f534456534",
     "docs/evidence/windows-goal-local/windows-v186-three-live-cloud-qa-existing-sessions.json": "59453f3e23f0704e7abb982bbe6c452838a54cd7bd5010570b2a1a4ffcb70348",
     "docs/evidence/windows-goal-local/auth-03-09-v186-browser-handoff-and-client-change.json": "9c3f9d981349e4c5a85e0448e7b987998222dd96d5f42f065a955b100b9ae9fc",
+    "docs/evidence/windows-goal-local/auth-01-v193-live-provider-browser-entry.json": "d7bd26d55b8141d90194b7e58aef2b560ccfa34efa57886b5c593284ac2a708f",
     "docs/evidence/windows-goal-local/reg-cloud-32-windows-2f07efd.json": "657ef5a130c929a83e97f1fbc428f18411f741523e3a5c83b699814cb42f3d87",
     "docs/evidence/windows-goal-local/auth-03-native-oauth-abort-denial-timeout-restart-20261211.json": "40a0105642cea4fc891457370f2797d422e3878032ca9cc0e5044f6abe4bb05d",
     "docs/evidence/windows-goal-local/reg-auth-05-windows-onedrive-device-code-b7a1394.json": "3c451cbdb3fc55e727ee9408d93c22a9f621763ad2f1f196c04801038693ab52",
@@ -2413,6 +2416,7 @@
     "docs/evidence/windows-goal-local/place-05-06-v186-native-remount-and-controlled-deferral.json": "55537d9a9b9448d0bb9796184ba13fedfe8cb79b865e0a376b87c4f977ea81c0",
     "docs/evidence/windows-goal-local/place-06-v113-elements-drag-wait-c7683ec5.json": "dbc4905bbe6981c0e4f0f4e71ff4ddf0f78361e65d51a9c8c3ad8743d1bf7f69",
     "docs/evidence/windows-goal-local/place-06-windows-v158-native-optical-arrival-7d237b52.json": "462620cc80ab6d2affc4bad958ad4b1a56cdd0e771d4918e33b63f36556ec91d",
+    "docs/evidence/windows-goal-local/place-06-physical-drag-historical-timing-audit.json": "e63db6c3eb36f0cff1e713fcc9120d5ab5df13d0da42fe1cbe696219d599effd",
     "docs/evidence/windows-goal-local/place-08-native-favorite-preferences.json": "14256a0e4e2dc4840ecd6ad6cd84ee3b1410f2d2b0f55f5b32ebb74d9d39d302",
     "docs/evidence/windows-goal-local/file-05-windows-v99-clipboard-revision-d37e803d.json": "d91e6aa8d72885ab9d91376c61cc82f5f21dca4ad166d3bdf664631825ec7e2f",
     "docs/evidence/windows-goal-local/file-05-v186-package-verified-clipboard.json": "5c3f4e6ed3570dee73a9f1b3c5660ef0cf0bcb3dae3f535b1eff3932a241b46e",

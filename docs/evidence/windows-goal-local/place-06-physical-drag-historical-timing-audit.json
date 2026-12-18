@@ -1,0 +1,63 @@
+{
+  "case": "PLACE-06",
+  "kind": "historical primary evidence review",
+  "records": {
+    "usb-physical-native-hotplug-20261120.json": {
+      "sha256": "a5e88691e83649c497828203bc1b30729d9941014b92d10adb55c73cb4a43ff4",
+      "recorded_status": "failed",
+      "held_marker_seen": true,
+      "physical_attachment_while_held": false,
+      "physical_volume_restored_to_saved_position": false
+    },
+    "usb-physical-native-hotplug-coordinated.json": {
+      "sha256": "bf71158f84254a381bb8a7524a14e849e8eb6d5b511dff9da2fd7cc70ea5aae9",
+      "recorded_status": "partially_passed",
+      "held_marker_seen": false,
+      "physical_attachment_while_held": false,
+      "physical_volume_restored_to_saved_position": true
+    },
+    "usb-physical-native-hotplug-extended-20261120.json": {
+      "sha256": "14b1b3672bdd5792e59489c66b8b6c5d022ff550f8f89b08feb19680ef89d8e9",
+      "recorded_status": "partially_passed",
+      "held_marker_seen": true,
+      "physical_attachment_while_held": false,
+      "physical_volume_restored_to_saved_position": true
+    },
+    "usb-physical-native-hotplug-foreground.json": {
+      "sha256": "333302f6e381ab91eeaba6a05a8edc9a6ec4084c4cfce9905cb40645be432fbc",
+      "recorded_status": "failed",
+      "held_marker_seen": true,
+      "physical_attachment_while_held": false,
+      "physical_volume_restored_to_saved_position": false
+    },
+    "usb-physical-native-hotplug-local-coordinated-20261120.json": {
+      "sha256": "631f3b5c9c59bacfef1456ec87e0de62cd4a6ae9ea26aca0f93c38e8c96078d0",
+      "recorded_status": "partially_passed",
+      "held_marker_seen": true,
+      "physical_attachment_while_held": false,
+      "physical_volume_restored_to_saved_position": true
+    },
+    "usb-physical-native-hotplug-onscreen-20261120.json": {
+      "sha256": "f817316bfa3e65cf9a48312a818338ae81d0296d41d133bf9b49a0b02a7b2871",
+      "recorded_status": "failed",
+      "held_marker_seen": true,
+      "physical_attachment_while_held": false,
+      "physical_volume_restored_to_saved_position": false
+    },
+    "usb-physical-native-hotplug-resumed-retry-20261120.json": {
+      "sha256": "24f4d37a53c9a7c55656f2d2ba022712c04df58d920ab62a30fddf14b4f301cf",
+      "recorded_status": "failed",
+      "held_marker_seen": true,
+      "physical_attachment_while_held": false,
+      "physical_volume_restored_to_saved_position": false
+    },
+    "usb-physical-sort-and-native-hotplug-retry.json": {
+      "sha256": "6aa3b575a02282e5521e867119aa507a24dbfe3b7dafcdcfdf53054ff39318ef",
+      "recorded_status": "failed",
+      "held_marker_seen": true,
+      "physical_attachment_while_held": false,
+      "physical_volume_restored_to_saved_position": false
+    }
+  },
+  "conclusion": "The reports show that a physical volume could return to its saved position. No run detected the physical arrival during the held drag. No new device action was attempted."
+}

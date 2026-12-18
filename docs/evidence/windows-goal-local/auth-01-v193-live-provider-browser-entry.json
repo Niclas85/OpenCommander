@@ -1,0 +1,75 @@
+{
+  "case": "AUTH-01",
+  "build": "v193",
+  "commit": "d86ce537e0a372aeb770155e6af0dde4fcaa562f",
+  "exe_sha256": "2e5aaff6a7f6130ce1b7e7b99534f355b35f08a771ef848f7924d274f5892e27",
+  "providers": {
+    "onedrive": {
+      "automatic_browser_handoff": true,
+      "expected_oauth_provider": "login.microsoftonline.com",
+      "loopback_listener_running": true,
+      "authorization_path": "bundled rclone",
+      "isolated_edge_rendered_provider_screen": true,
+      "arrival_hostname": "login.microsoftonline.com",
+      "title_indicated_error": false,
+      "window_pending_before_cancel": true,
+      "no_profile_or_token_saved": true,
+      "closed_loopback_after_cancel": true
+    },
+    "drive": {
+      "automatic_browser_handoff": true,
+      "expected_oauth_provider": "accounts.google.com",
+      "loopback_listener_running": true,
+      "authorization_path": "bundled rclone",
+      "isolated_edge_rendered_provider_screen": true,
+      "arrival_hostname": "accounts.google.com",
+      "title_indicated_error": false,
+      "window_pending_before_cancel": true,
+      "no_profile_or_token_saved": true,
+      "closed_loopback_after_cancel": true
+    },
+    "dropbox": {
+      "automatic_browser_handoff": true,
+      "expected_oauth_provider": "www.dropbox.com",
+      "loopback_listener_running": true,
+      "authorization_path": "bundled rclone",
+      "isolated_edge_rendered_provider_screen": true,
+      "arrival_hostname": "www.dropbox.com",
+      "title_indicated_error": false,
+      "window_pending_before_cancel": true,
+      "no_profile_or_token_saved": true,
+      "closed_loopback_after_cancel": true
+    }
+  },
+  "authorization_completed": false,
+  "no_account_profile_imported": true,
+  "verified_executed_package_modules": [
+    "opencommander.cloud_config",
+    "opencommander.online_ui",
+    "opencommander.public_oauth",
+    "opencommander.rclone_runtime",
+    "opencommander.ui"
+  ],
+  "isolated_profiles_removed": true,
+  "historical_build": "Windows 0.3.25rc13 installed",
+  "historical_live_sign_in_evidence": {
+    "drive": {
+      "path": "docs/evidence/windows-installed-acceptance-20261201/google-live-signin.json",
+      "sha256": "07bf87ccc3d4e14eda9204a31b6566cb3d84b44cec037f7e4860e4b5f09ffb4a"
+    },
+    "onedrive": {
+      "path": "docs/evidence/windows-installed-acceptance-20261201/onedrive-live-signin.json",
+      "sha256": "a77c5483fb210baed1a1909cfdd2783014e8285950c96ad5809b2b9014061e18"
+    },
+    "dropbox": {
+      "path": "docs/evidence/windows-installed-acceptance-20261201/dropbox-live-signin.json",
+      "sha256": "f593d468d9767c8c2a416a900961604f0769d33f78d632d4eb72f41b883afdf9"
+    }
+  },
+  "historical_report": {
+    "path": "docs/windows-installierte-abnahme-2026-12-01.md",
+    "sha256": "1aa8febc4bd81f3067f31e26a3380310fbaa61f00d547f26e82aa31ff8ca418b"
+  },
+  "method": "Executed bytecode-verified modules from the installed application on a private Windows desktop. Captured the automatic Qt launch request and opened that request in a separate empty Edge profile.",
+  "scope": "Observed the start of real OAuth for all three providers. Rendering their HTTPS screens did not verify credentials, consent, the code exchange or the resulting first listing. No input was sent to any provider form."
+}
