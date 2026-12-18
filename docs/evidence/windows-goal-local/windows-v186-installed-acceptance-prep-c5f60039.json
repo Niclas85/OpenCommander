@@ -1,0 +1,35 @@
+{
+  "version": "v186",
+  "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+  "package_zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+  "installed_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+  "verified_files": 781,
+  "installed_file_version": "0.3.25rc13",
+  "signature": "NotSigned",
+  "default_folder_and_drive_verbs_preserved": true,
+  "current_user_start_menu_and_explorer_verified": true,
+  "installed_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "previous_running_instance_preserved": true,
+  "isolated_local_fixtures_verified": 41,
+  "d1": 37,
+  "prepared_case_ids": [
+    "PLACE-06",
+    "AUTH-01",
+    "AUTH-04",
+    "AUTH-06",
+    "AUTH-09",
+    "CLOUD-05",
+    "CLOUD-09",
+    "DEVICE-01",
+    "DEVICE-06",
+    "MEDIA-09"
+  ],
+  "prep_status": "Installed and prepared. Live cases keep their partial status."
+}
