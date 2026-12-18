@@ -1,0 +1,42 @@
+{
+  "case": "TRASH-06",
+  "build": "Installed Windows v186",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "variants": {
+    "edited_copy_target": {
+      "history_id": "09332ca2c5d04d1080df0ffe10d5f7fa",
+      "error_code": "destination_changed",
+      "ui": [
+        "Undo stopped. The destination changed or could not be verified.\nC:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v186-executable-version\\33305852dc\\edited_copy_target\\target\\QA unique guarded item.txt"
+      ],
+      "preserved_new_content_sha256": "91e5a919c577316ff9b832e5f8e12e3b9123840b8b8288787261374c80051075",
+      "original_copied_content_sha256": "1a29202f529c09c46df48a4790ecd4efc59683976359e93f7aa2ad51d56ecc45",
+      "preserved_backup_sha256": "91a45e02b20bdb62f9105f017de10c28f189bdf049f565005e38d41c3c6f9c10",
+      "retry_after_resolving_conflict": "existing fixture does not restore the original file fingerprint; safe refusal observed on the exploratory run",
+      "owned_window_closed": true
+    },
+    "occupied_move_source": {
+      "history_id": "c6edc6a578904c87856aff5a8e4afa4e",
+      "error_code": "source_occupied",
+      "ui": [
+        "Undo stopped. The original path is occupied.\nC:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v186-executable-version\\33305852dc\\occupied_move_source\\source\\QA unique guarded item.txt"
+      ],
+      "preserved_new_content_sha256": "91e5a919c577316ff9b832e5f8e12e3b9123840b8b8288787261374c80051075",
+      "original_copied_content_sha256": "1a29202f529c09c46df48a4790ecd4efc59683976359e93f7aa2ad51d56ecc45",
+      "preserved_backup_sha256": null,
+      "retry_after_resolving_conflict": "passed",
+      "owned_window_closed": true
+    }
+  },
+  "method": "F5 Replace / F6 Move and Undo via the actual v186 EXE on a private native Windows desktop, using two independent isolated NTFS profiles. Each first Undo was after a clean app restart. The test compared SHA-256 independently of the app, read the saved history ID and conflict code, and checked the visible status via UI Automation.",
+  "scope": "Both local conflict variants. Previous real Dropbox and Google Drive evidence remains linked on the same matrix row."
+}

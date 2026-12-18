@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "0acf1cb77b1985f25afadd88c67ad2a0b28e4debce432e90c9b35b7f03dce08d",
+  "matrix_sha256": "838428ea1d12881a1034798927e8f5fc9f0221907a51fece4c7e0784805aa9ac",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 507,
-  "reference_count": 764,
+  "referenced_artifact_count": 508,
+  "reference_count": 765,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -569,12 +569,13 @@
     "TRASH-06": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "84c4ea3 und 67d4431 (entpackte EXE mit Dropbox und Google Drive) | 74a967a für REG-NAS-02; 7ddfc34",
+      "version_record": "84c4ea3 und 67d4431 (entpackte EXE mit Dropbox und Google Drive) | 74a967a für REG-NAS-02; 7ddfc34 | installiertes v186 / c5f60039 (NTFS-Nachtest)",
       "evidence": [
         "docs/evidence/windows-goal-local/trash-06-undo-conflicts-84c4ea3.json",
         "docs/evidence/windows-goal-local/trash-06-packaged-cloud-undo-protects-changed-target-67d4431.json",
         "docs/evidence/windows-goal-local/reg-nas-02-windows-smb-delete-queue-74a967a.json",
-        "docs/evidence/windows-goal-local/reg-ntfs-01-windows-replace-undo-7ddfc34.json"
+        "docs/evidence/windows-goal-local/reg-ntfs-01-windows-replace-undo-7ddfc34.json",
+        "docs/evidence/windows-goal-local/trash-06-undo-conflicts-installed-v186.json"
       ]
     },
     "TRASH-07": {
@@ -2086,6 +2087,7 @@
     "docs/evidence/windows-goal-local/trash-06-undo-conflicts-84c4ea3.json": "5ae1ed9a302debf0ec2d94607d57000d877fc2650970db65b4a79890bd55beb1",
     "docs/evidence/windows-goal-local/trash-06-packaged-cloud-undo-protects-changed-target-67d4431.json": "bbe0ed2c2394e626718012f6fb464a66109d1dac7c3a5ab19c930ecf27693fa5",
     "docs/evidence/windows-goal-local/reg-ntfs-01-windows-replace-undo-7ddfc34.json": "85129e4a798cc3cfd176a5856179f3159c6326eed4b743113de6c4a1463a697d",
+    "docs/evidence/windows-goal-local/trash-06-undo-conflicts-installed-v186.json": "5be72dc7643a67534eaf90c188f62cbff1f85c61b116d5b668e96f4fbc61fe91",
     "docs/evidence/windows-goal-local/trash-07-native-cancel-and-process-restart-20261211.json": "20ec89ce0dc58f18a17de01282efc3fa657852696890d994851d7fd310d84642",
     "docs/evidence/windows-goal-local/reg-fs-05-first-undo-windows-smb-v41-c7e17b9.json": "d8b68f36d61eb9d8bdebb14ce2ade4c9e0ecdb56a960fd46c2ed741a39edd1b9",
     "docs/evidence/windows-acceptance-20261208/final-targeted-ui.xml": "21ecb61accb6a6dd58ded1abd2a826b89a554023f86d569f3ff0381634f8673f",
