@@ -1,0 +1,38 @@
+{
+  "case": "AUTH-09",
+  "build": "Windows v184 x64",
+  "commit": "e5da7abfd4007c05f48f53ca5439c993d7202094",
+  "app_sha256": "cefe8f68ae36778fc592ca3caeb5e7feb9a30b2e8d88985c87afbd09d0c0ac69",
+  "archive_sha256": "92fc89bb3deae2ce091dbadfb80469b6270b71650c69ab46d6ad9ea035e7d672",
+  "private_helper_only": true,
+  "provider_requests": 0,
+  "real_credentials": false,
+  "saved_config_was_original_until_verification": true,
+  "phases": [
+    "previous_profile_remained_unchanged_while_candidate_listing_was_pending",
+    "candidate_saved_after_the_scoped_file_list_was_verified",
+    "reopened_the_saved_profile_without_a_new_sign_in",
+    "cleanup"
+  ],
+  "new_client_and_renewable_token_saved_with_original_scope": true,
+  "unrelated_configuration_preserved": true,
+  "new_saved_client_reopened_with_no_new_sign_in": true,
+  "visible_fixture_file": "QA after client change.txt",
+  "outcome": "passed",
+  "test_mount_detached": true,
+  "fixture_observations": [
+    "new-pair-without-old-token",
+    "verifying-scoped-draft",
+    "mounted-scoped-saved-profile",
+    "listing-scoped-saved-profile",
+    "mounted-scoped-saved-profile",
+    "listing-scoped-saved-profile"
+  ],
+  "app_closed": true,
+  "raw_proof": {
+    "repository_local_path": "build/qa-v184-native-destination-spelling/google-client-success/f7a2c5671e/proof.json",
+    "sha256": "be5083226573d28e37646ca56b683ff665b3ae5ab0fc1a3b12dceac665f21e45"
+  },
+  "test_helper_sha256": "eb28a4ba6f1778f06c11e822b3800547c6f6a796c77d9d74e5d0b369b68dd168",
+  "scope": "The unchanged v184 Windows EXE used only a test backend in a separate bundle. A synthetic approved browser result was provided locally, followed by a real UI restart and native WinFsp mount backed by a local directory. Google and the user's saved accounts were not contacted."
+}
