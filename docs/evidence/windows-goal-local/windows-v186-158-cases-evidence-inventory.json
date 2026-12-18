@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "42fbea9d541ad316b8cccbcc997020cc12d301a199b8127eda2f19fc45378db0",
+  "matrix_sha256": "d292837e6bff0574dd7769ecb9db07b84266548e06e0f19f12ac41c085cb6bbe",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 499,
-  "reference_count": 744,
+  "referenced_artifact_count": 500,
+  "reference_count": 745,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -710,7 +710,7 @@
     "CLOUD-04": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 5b1a0f31112e, nativer Qt-Livetest und 67d4431 (vollständiger Kopierablauf in der entpackten EXE) | v60 e07a138, entpackte EXE",
+      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 5b1a0f31112e, nativer Qt-Livetest und 67d4431 (vollständiger Kopierablauf in der entpackten EXE) | v60 e07a138, entpackte EXE | v186 / c5f60039, installierte EXE",
       "evidence": [
         "docs/evidence/windows-goal-local/dropbox-to-google-drive-native-outage-pause-resume-undo-20261211.json",
         "docs/evidence/windows-goal-local/cloud-04-isolated-live-network-loss-and-recovery-20261211.json",
@@ -719,7 +719,8 @@
         "docs/evidence/windows-goal-local/reg-xp-082-windows-live-icloud-restart-resume-f84ba17.json",
         "docs/evidence/windows-goal-local/windows-webdav-interruption-manual-pause-e07a138.json",
         "docs/evidence/windows-goal-local/windows-two-webdav-mounts-interruption-and-undo-e07a138.json",
-        "docs/evidence/windows-goal-local/reg-xp-126-windows-v124-two-controlled-dropbox-accounts-0c4c1d79.json"
+        "docs/evidence/windows-goal-local/reg-xp-126-windows-v124-two-controlled-dropbox-accounts-0c4c1d79.json",
+        "docs/evidence/windows-goal-local/cloud-04-v186-live-dropbox-to-drive-outage-pause-resume-undo.json"
       ]
     },
     "CLOUD-05": {
@@ -2117,6 +2118,7 @@
     "docs/evidence/windows-goal-local/reg-xp-082-windows-live-icloud-restart-resume-f84ba17.json": "e81ca0e31ea2af6fd62b8a9901ce9ece35e0c42a68f86524d8811e8faa1ebf17",
     "docs/evidence/windows-goal-local/windows-two-webdav-mounts-interruption-and-undo-e07a138.json": "5fdc7193d03579d0c6155ba2e75ede15fe1050ab5085c8a34274d140c7c196bc",
     "docs/evidence/windows-goal-local/reg-xp-126-windows-v124-two-controlled-dropbox-accounts-0c4c1d79.json": "7e43ce5d80b737120f0b50b5efd964e207be5dc0776233812be32bd13a8f55f8",
+    "docs/evidence/windows-goal-local/cloud-04-v186-live-dropbox-to-drive-outage-pause-resume-undo.json": "f2ec555beba274c82667bb09d044d63565f49113c0864130ddb7819336d02512",
     "docs/evidence/windows-goal-local/cloud-02-05-windows-timeout-and-authorization-fixture.json": "ca2bf21ac2244f36efdedd52c3ad1eab64cd452691425979c8a76ee48b2f15fd",
     "docs/evidence/windows-goal-local/reg-xp-100-windows-cloud-error-fa96067.json": "a4a84cae2273dc47239f3f608cdae8640d314c20912b905f06bf6ebd815bab9c",
     "docs/evidence/windows-goal-local/windows-native-icloud-repair-421-419a01c.json": "f9085afa276c2547470dd0c79aa51d06319ba65692c5d023160b002063c2ada1",

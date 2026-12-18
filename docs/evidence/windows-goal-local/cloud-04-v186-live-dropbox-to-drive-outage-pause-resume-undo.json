@@ -1,0 +1,40 @@
+{
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "network": "live providers via saved sessions",
+  "results": {
+    "status": "passed",
+    "job_id": "623d4198444a4fc993a1626e0064dbcd",
+    "initial_offline_job_status": "blocked",
+    "tls_cut_source_bytes": 1054482,
+    "refused_source_tls_connections": 17,
+    "no_final_target_while_blocked": true,
+    "pause_control_clicked_for_job": true,
+    "same_job_reconnected_and_manually_paused": true,
+    "no_final_target_while_paused": true,
+    "both_live_providers_match_sha256": true,
+    "exactly_one_target_and_receipt": true,
+    "undo_removed_target_and_preserved_source": true,
+    "local_control_unchanged": true,
+    "fixtures_cleaned": true,
+    "owned_test_config_removed": true,
+    "owned_test_window_closed": true
+  },
+  "case": "CLOUD-04",
+  "build": "Installed Windows v186",
+  "fixture_bytes": 8388608,
+  "fixture_sha256": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+  "normal_profile_unchanged": true,
+  "scope": "Native installed v186. Small Dropbox-to-Google Drive copy through app-managed WinFsp, using existing sessions restricted to disposable child directories of confirmed QA folders.",
+  "fault": "Loopback TLS pass-through cut only the isolated test process's Dropbox connections. The byte counter measures encrypted transport bytes, not the saved payload checkpoint.",
+  "control": "An independent rclone session outside the fault path verified actual provider listings and SHA-256. The local control file remained unchanged. Interactive local navigation during the outage was not exercised in this round.",
+  "automation": "The transfer queue contained one job. The stable Pause all and Resume all controls therefore only operated on that original job. An earlier attempt through a rebuilding individual card verified interruption and saved pause, but failed to re-acquire the card control for the second resume."
+}
