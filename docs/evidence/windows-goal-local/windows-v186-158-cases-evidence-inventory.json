@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "4752c7ef0bd195141751940b668583c78955c73e95d48df1c6ab84c9a7be3a6e",
+  "matrix_sha256": "e239368412dfe66d75766a498e81d4fcecc323ba09e629bd53b44a4174e78285",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 531,
-  "reference_count": 804,
+  "referenced_artifact_count": 532,
+  "reference_count": 805,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -711,10 +711,11 @@
     "CLOUD-02": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 5b1a0f31112e, nativer Qt-Livetest und 06df510 (Kontopruefung)",
+      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 5b1a0f31112e, nativer Qt-Livetest und 06df510 (Kontopruefung) | installierte v186 / c5f60039 (Live-Sitzung mit separater TLS-Verzögerung)",
       "evidence": [
         "docs/evidence/windows-goal-local/reg-cloud-43-account-deadline-06df510.json",
-        "docs/evidence/windows-goal-local/cloud-02-live-drive-delayed-response-20261211.json"
+        "docs/evidence/windows-goal-local/cloud-02-live-drive-delayed-response-20261211.json",
+        "docs/evidence/windows-goal-local/cloud-02-v186-live-drive-list-delay-retry.json"
       ]
     },
     "CLOUD-03": {
@@ -2188,6 +2189,7 @@
     "docs/evidence/windows-goal-local/reg-cloud-43-account-deadline-06df510.json": "6086c5f831e60ae814e1c9c6133e32852d7dd026c8a1a31c704a09c3b2b42665",
     "docs/evidence/windows-goal-local/reg-xp-058-windows-cloud-restart-outage-d5c0dc3.json": "41d03ab2cec279feeebb24b0485eaac295de300bade2b7967b60a4681c268aef",
     "docs/evidence/windows-goal-local/cloud-02-live-drive-delayed-response-20261211.json": "f2c2d2f984f4cf1b86a349df9f9955fbd98da2a7b95d149e77c7cfadd0951281",
+    "docs/evidence/windows-goal-local/cloud-02-v186-live-drive-list-delay-retry.json": "0bed3d5e7cd8a444404f5bd77f9740f981e7e4579b07984a89aa8dcabe80d76b",
     "docs/evidence/windows-goal-local/cloud-03-drive-mixed-folder-replace-972e82d.json": "5f0ffece4e16bc2e6a7bb3cd62548b77e7b711b684faeec9c65edceee9e9a614",
     "docs/evidence/windows-goal-local/cloud-03-native-five-provider-full-d1-20261211.json": "869f16a1a75eda5339c18016ba4145b709139e86c519348b6c9651bc549a8002",
     "docs/evidence/windows-goal-local/cloud-03-empty-target-f5-fix-and-d1-progress-20261211.json": "d271f7a2a4278b968a37a91f061db5dc8a841658914d425cd0dc24841998dcd7",

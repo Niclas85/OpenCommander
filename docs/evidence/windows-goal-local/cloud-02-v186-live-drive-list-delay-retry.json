@@ -1,0 +1,45 @@
+{
+  "case": "CLOUD-02",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "scope": "Actual saved Google Drive session from the installed v186 in an isolated configuration. Only the disposable QA child was created or removed. TLS delay was private to the test process.",
+  "network_isolated_to_test_process": true,
+  "local_pane_response_seconds": 1.66,
+  "timeout_after_delay_observed_seconds": 21.34,
+  "timeout_notices": [
+    "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+    "Erneut laden / Retry"
+  ],
+  "timeout_screenshot": {
+    "name": "cloud-02-v186-drive-timeout.png",
+    "sha256": "21a480d423076124f65944972f3ede374ee8be21929a23d5744711e0c544a4f5",
+    "width": 1400,
+    "height": 960
+  },
+  "manual_retry_clicked": true,
+  "status": "passed",
+  "actual_live_provider": true,
+  "delayed_tunnels": 5,
+  "confirmed_source_sha256": "84b65e8c5d3fd1859040d4f183ebc0caae4d8378ff3d4637fcc1362e7f55da71",
+  "separate_local_pane_navigation": true,
+  "cancellation_and_root_reopen": true,
+  "retry_recovered_remote_file": true,
+  "recovered_screenshot": {
+    "name": "cloud-02-v186-drive-recovered.png",
+    "sha256": "16edf2dfc7412427e186234b8257a6d5e555bb7a313e0a845652a4397176eec8",
+    "width": 1400,
+    "height": 960
+  },
+  "window_closed": true,
+  "disposable_fixture_removed": true,
+  "temporary_oauth_configs_removed": true,
+  "normal_profile_unchanged": true
+}
