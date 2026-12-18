@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "30b505668219f83d4812a39dfb3778c2ec13487994635113d7d5dae63377eea9",
+  "matrix_sha256": "bcfdb2c799a7492f385d61ec09e2e54bc5c6240fbc6dbc7481b71b679262f7bf",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 484,
-  "reference_count": 715,
+  "referenced_artifact_count": 485,
+  "reference_count": 720,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -960,42 +960,47 @@
     "TOOLS-03": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "b947691",
+      "version_record": "b947691 | v186 / c5f60039",
       "evidence": [
-        "docs/evidence/windows-goal-local/tools-03-native-d1-compare-b947691.json"
+        "docs/evidence/windows-goal-local/tools-03-native-d1-compare-b947691.json",
+        "docs/evidence/windows-goal-local/windows-v186-p0-native-compare-and-batch-rename.json"
       ]
     },
     "TOOLS-05": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 99bf215, reguläres ZIP 9E8F788A",
+      "version_record": "Windows 0.3.25rc13 x64 / 99bf215, reguläres ZIP 9E8F788A | v186 / c5f60039",
       "evidence": [
-        "docs/evidence/windows-goal-local/tools-05-rename-ui.json"
+        "docs/evidence/windows-goal-local/tools-05-rename-ui.json",
+        "docs/evidence/windows-goal-local/windows-v186-p0-native-compare-and-batch-rename.json"
       ]
     },
     "TOOLS-06": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 99bf215, reguläres ZIP 9E8F788A",
+      "version_record": "Windows 0.3.25rc13 x64 / 99bf215, reguläres ZIP 9E8F788A | v186 / c5f60039",
       "evidence": [
-        "docs/evidence/windows-goal-local/tools-06-rename-conflicts-ui.json"
+        "docs/evidence/windows-goal-local/tools-06-rename-conflicts-ui.json",
+        "docs/evidence/windows-goal-local/windows-v186-p0-native-compare-and-batch-rename.json"
       ]
     },
     "TOOLS-07": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 99bf215, reguläres ZIP 9E8F788A",
+      "version_record": "Windows 0.3.25rc13 x64 / 99bf215, reguläres ZIP 9E8F788A | v186 / c5f60039",
       "evidence": [
-        "docs/evidence/windows-goal-local/tools-07-stale-preview-ui.json"
+        "docs/evidence/windows-goal-local/tools-07-stale-preview-ui.json",
+        "docs/evidence/windows-goal-local/windows-v186-p0-native-compare-and-batch-rename.json"
       ]
     },
     "TOOLS-08": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 99bf215, reguläres ZIP 9E8F788A",
+      "version_record": "Windows 0.3.25rc13 x64 / 99bf215, reguläres ZIP 9E8F788A | v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/tools-08-rollback-ui.json",
-        "docs/evidence/windows-goal-local/tools-08-retained-recovery.json"
+        "docs/evidence/windows-goal-local/tools-08-retained-recovery.json",
+        "docs/evidence/windows-goal-local/windows-v186-p0-native-compare-and-batch-rename.json"
       ]
     },
     "PROP-01": {
@@ -2154,6 +2159,7 @@
     "docs/evidence/windows-goal-local/arch-05-native-windows-extraction-path-safety-20261211.json": "298529bc3d6e7b13edd9aa2ee61c7c8ae361555f4307cb03bac07922eece8b95",
     "docs/evidence/windows-goal-local/arch-06-native-windows-archive-message-fixed-20261211.json": "45c09ce655b9fb1cbec2a22cedfedcdeaf9c530ff122d7debb6efb926e382044",
     "docs/evidence/windows-goal-local/tools-03-native-d1-compare-b947691.json": "72301fdb0e46ae360f856e17cfb880a667ab516a25c25e356f01f881eb6d54f6",
+    "docs/evidence/windows-goal-local/windows-v186-p0-native-compare-and-batch-rename.json": "ce60b7735aa054cc2d8ad8b54c352a8e5f861a8815849d4168605874189e47d7",
     "docs/evidence/windows-goal-local/tools-05-rename-ui.json": "f4c046fc9e7792764d754903d0e0d9cdd21d118db73bda3b1c8949e64623b7bf",
     "docs/evidence/windows-goal-local/tools-06-rename-conflicts-ui.json": "08fc907c4f93aa0094735cfb2f130067c4d6863806bee8905f40b1942c8b0e30",
     "docs/evidence/windows-goal-local/tools-07-stale-preview-ui.json": "7309bf41669959663929d6fdc84eeeb955f27b6f1df6a5b7673573f31c6e5054",

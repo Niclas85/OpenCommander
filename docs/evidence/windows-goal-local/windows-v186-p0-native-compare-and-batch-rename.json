@@ -1,0 +1,170 @@
+{
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "scope": "Native EXE with synthetic NTFS data and separate Windows test profiles. Component tests are counted separately.",
+  "compare": {
+    "raw": {
+      "path": "build/qa-v186-executable-version/70b1be7175/proof.json",
+      "sha256": "39dd54a0c5f743e467f4d11f6f91bf303abef616eb3c55500966772d1b484588"
+    },
+    "result": {
+      "case": "TOOLS-03",
+      "package": {
+        "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+        "entries": 781,
+        "zip_members_verified": 781,
+        "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+        "zip_bytes": 127207844,
+        "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+        "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+        "checked_publisher_google": true
+      },
+      "scope": "Installed native Windows EXE. Two synthetic NTFS trees; the exclusive handle targets only the owned fixture.",
+      "fixture_sha256": {
+        "Left QA": {
+          "01-Equal.txt": "0967115f2813a3541eaef77de9d9d5773f1c0c04314b0bbfe4ff3b3b1c55b5d5",
+          "02-SameSize.txt": "63c1dd951ffedf6f7fd968ad4efa39b8ed584f162f46e715114ee184f8de9201",
+          "03-Left.txt": "187313ff761d580c41ee4df87d40d286cb322691eecc31f53e9667f89c098bf6",
+          "05-Locked.txt": "50bb2b6f8db4172c7601245f49c91c80e3ecf5018cff613478a803406e347124"
+        },
+        "Right QA": {
+          "01-Equal.txt": "0967115f2813a3541eaef77de9d9d5773f1c0c04314b0bbfe4ff3b3b1c55b5d5",
+          "02-SameSize.txt": "4a8d8134f29b0b7b60c126f5532bc9f5d9bb73037373cf6fb872d81f1dcefdfd",
+          "04-Right.txt": "ecd7d76b14460ff053b351ebf4fa2c48d42afd7afebaa7827e4f0323c78907c3",
+          "05-Locked.txt": "50bb2b6f8db4172c7601245f49c91c80e3ecf5018cff613478a803406e347124"
+        }
+      },
+      "exclusive_lock_results": {
+        "01-Equal.txt": "Equal",
+        "02-SameSize.txt": "Different",
+        "03-Left.txt": "Left only",
+        "04-Right.txt": "Right only",
+        "05-Locked.txt": "Unreadable"
+      },
+      "results_after_lock_release": {
+        "01-Equal.txt": "Equal",
+        "02-SameSize.txt": "Different",
+        "03-Left.txt": "Left only",
+        "04-Right.txt": "Right only",
+        "05-Locked.txt": "Equal"
+      },
+      "all_inputs_unchanged": true,
+      "result": "passed",
+      "test_window_closed": true
+    }
+  },
+  "rename": {
+    "raw": {
+      "path": "build/qa-v186-executable-version/8ced722c18/proof.json",
+      "sha256": "167e7a6ecce167a2c679f690bc07b145ccdecd547b5f7e7c74085f5ba8ff636b"
+    },
+    "result": {
+      "package": {
+        "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+        "entries": 781,
+        "zip_members_verified": 781,
+        "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+        "zip_bytes": 127207844,
+        "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+        "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+        "checked_publisher_google": true
+      },
+      "scope": "Native installed v186 multi-rename in isolated NTFS fixtures.",
+      "cases": {
+        "TOOLS-06": {
+          "duplicate_target_diagnostic": [
+            "Doppeltes Ziel / Duplicate destination: same.txt"
+          ],
+          "original_bytes_preserved": true
+        },
+        "TOOLS-07": {
+          "changed_rule_disabled_apply": true,
+          "external_change_preserved": true,
+          "warning": [
+            "Vorschau veraltet / Preview is stale: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v186-executable-version\\8ced722c18\\Left QA\\alpha.txt"
+          ],
+          "changed_sha256": "421052c062732de2752fb5a09602b972664d534e0fff2aeafe0afc380c638578"
+        },
+        "TOOLS-05": {
+          "expected_and_actual_sha256": {
+            "QA-02-XlphX.txt": "d518a85fdb5c0a9bc005678bd0d6638a86e807db521480a41be4fe7f37ce54ff",
+            "QA-03-betX.txt": "2d9241903097dda99d583cb2cbd6387efbea22574dcf6fb049d23271199513f5"
+          },
+          "receipt": "29bd329453ec424c80b8304b856c285a"
+        }
+      },
+      "initial_fields": [
+        "[N][E]",
+        "",
+        "",
+        "1",
+        "3"
+      ],
+      "result": "passed",
+      "window_closed": true
+    }
+  },
+  "rename_rollback": {
+    "raw": {
+      "path": "build/qa-v186-executable-version/5dee53da51/proof.json",
+      "sha256": "918d528a848de9bdb8db8aed629e5b9ca98f5f2112aba0482417571afa70af1a"
+    },
+    "result": {
+      "package": {
+        "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+        "entries": 781,
+        "zip_members_verified": 781,
+        "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+        "zip_bytes": 127207844,
+        "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+        "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+        "checked_publisher_google": true
+      },
+      "scope": "Installed v186 on NTFS with an existing Windows file handle denying delete access to the second synthetic file.",
+      "cases": {
+        "TOOLS-08": {
+          "retry_and_undo_after_releasing_lock": true,
+          "original_hashes": {
+            "alpha.txt": "d518a85fdb5c0a9bc005678bd0d6638a86e807db521480a41be4fe7f37ce54ff",
+            "beta.txt": "2d9241903097dda99d583cb2cbd6387efbea22574dcf6fb049d23271199513f5"
+          }
+        }
+      },
+      "rollback": {
+        "partial_first_rename_observed": true,
+        "filesystem_events": [
+          [
+            4,
+            "alpha.txt"
+          ],
+          [
+            5,
+            "QA-02-XlphX.txt"
+          ]
+        ],
+        "warning": [
+          "[WinError 32] Der Prozess kann nicht auf die Datei zugreifen, da sie von einem anderen Prozess verwendet wird: '\\\\\\\\?\\\\C:\\\\Users\\\\nikki\\\\IdeaProjects\\\\OpenCommander-windows-acceptance-20261114\\\\build\\\\qa-v186-executable-version\\\\5dee53da51\\\\Left QA\\\\beta.txt' -> '\\\\\\\\?\\\\C:\\\\Users\\\\nikki\\\\IdeaProjects\\\\OpenCommander-windows-acceptance-20261114\\\\build\\\\qa-v186-executable-version\\\\5dee53da51\\\\Left QA\\\\QA-03-betX.txt'"
+        ],
+        "all_original_hashes_restored": true,
+        "no_success_history_for_rolled_back_batch": true
+      },
+      "result": "passed",
+      "window_closed": true
+    }
+  },
+  "component_tests": {
+    "passed": 16,
+    "xml": {
+      "path": "build/qa-v186-executable-version/p0-commander-tools.xml",
+      "sha256": "d947ac947d2a6aa81d695f46b454e401f62953c5a7945566c492cd9ad6c19dd0"
+    }
+  }
+}
