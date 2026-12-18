@@ -1,0 +1,130 @@
+{
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "native": {
+    "NTFS": {
+      "beleg": "build/qa-v186-executable-version/ed81d93b00/proof.json",
+      "sha256": "2ab110109e6cedfd6f8aa71ff5a3efff77393ce0b47007a6cf037d28c5df6069",
+      "result": {
+        "package": {
+          "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+          "entries": 781,
+          "zip_members_verified": 781,
+          "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+          "zip_bytes": 127207844,
+          "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+          "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+          "checked_publisher_google": true
+        },
+        "mode": "NTFS",
+        "results": {
+          "FILE-01": {
+            "result": "passed",
+            "receipt_ids": [
+              "e8d7a245bdb34bf5a3a862da0c1b617f",
+              "c46df2a6d26d4e149a66c11cad41d053"
+            ]
+          },
+          "FILE-02": {
+            "result": "passed",
+            "receipt_ids": [
+              "58ddbc5488fe430ba181aba3c73e5473",
+              "78bb5d20964144ec8bbcce89ec7a5bd0"
+            ]
+          },
+          "NAV-01": {
+            "result": "passed_directional_action",
+            "two_panes": true,
+            "right_to_left_honored": true
+          },
+          "TRASH-05": {
+            "result": "passed_copy_move_variants",
+            "undos_after_restart": 4
+          }
+        },
+        "original_left": {
+          "QA P0 Copied Folder": "directory",
+          "QA P0 copy.txt": "62ef9b11ec979e29f2beff73046f64cdeb74f23aeb86cd832dc0378b7e5883fc",
+          "QA P0 Moved Folder": "directory",
+          "QA P0 Copied Folder/Child": "directory",
+          "QA P0 Moved Folder/Child": "directory",
+          "QA P0 Copied Folder/Child/Test.txt": "0ef75586040eae32f63b448fbcc5445e528ea7d4cd6b043fbc9a2d30beda04cd",
+          "QA P0 Moved Folder/Child/Test.txt": "cde1d402c1730237e5c7ca3fa4cac71d1d4d9f9cff87b13d70cffea9b9c3ca14"
+        },
+        "original_right": {
+          "QA P0 Control.txt": "a9c6c6e1bc400f91eb6bc8358c27ae22d58c8a68bcdf40c4dc81d37ddafdf9f6",
+          "QA P0 move back.txt": "9903916a09fa2230b82fdd3ca4480679d16cc2d76d30224d8b8eaf589bcc5a31"
+        },
+        "test_window_closed": true,
+        "nas_scratch_removed": true
+      }
+    },
+    "SMB": {
+      "beleg": "build/qa-v186-executable-version/fcc4add7a5/proof.json",
+      "sha256": "cfe9df973a8ba304d2f9c87758b79136d7ec05406aacf0bd2e235e7cb2be8bef",
+      "result": {
+        "package": {
+          "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+          "entries": 781,
+          "zip_members_verified": 781,
+          "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+          "zip_bytes": 127207844,
+          "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+          "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+          "checked_publisher_google": true
+        },
+        "mode": "SMB",
+        "results": {
+          "FILE-01": {
+            "result": "passed",
+            "receipt_ids": [
+              "c1552ef02c17455cb3af31fc3e934317",
+              "e67ec277e3ad44a3beb5e935268badd6"
+            ]
+          },
+          "FILE-02": {
+            "result": "passed",
+            "receipt_ids": [
+              "aaa79e0aa84a4a1c80440a3ffd874d31",
+              "e29c43de1410446ea8d805c0c2bae7a6"
+            ]
+          },
+          "NAV-01": {
+            "result": "passed_directional_action",
+            "two_panes": true,
+            "right_to_left_honored": true
+          },
+          "TRASH-05": {
+            "result": "passed_copy_move_variants",
+            "undos_after_restart": 4
+          }
+        },
+        "original_left": {
+          "QA P0 Copied Folder": "directory",
+          "QA P0 copy.txt": "62ef9b11ec979e29f2beff73046f64cdeb74f23aeb86cd832dc0378b7e5883fc",
+          "QA P0 Moved Folder": "directory",
+          "QA P0 Copied Folder/Child": "directory",
+          "QA P0 Moved Folder/Child": "directory",
+          "QA P0 Copied Folder/Child/Test.txt": "0ef75586040eae32f63b448fbcc5445e528ea7d4cd6b043fbc9a2d30beda04cd",
+          "QA P0 Moved Folder/Child/Test.txt": "cde1d402c1730237e5c7ca3fa4cac71d1d4d9f9cff87b13d70cffea9b9c3ca14"
+        },
+        "original_right": {
+          "QA P0 Control.txt": "a9c6c6e1bc400f91eb6bc8358c27ae22d58c8a68bcdf40c4dc81d37ddafdf9f6",
+          "QA P0 move back.txt": "9903916a09fa2230b82fdd3ca4480679d16cc2d76d30224d8b8eaf589bcc5a31"
+        },
+        "test_window_closed": true,
+        "nas_scratch_removed": true
+      }
+    }
+  },
+  "test_scope": "Visible copies and moves with synthetic files and folders, and scoped undo after restart. Hidden application undo backups were excluded from the restored visible file inventory.",
+  "harness_adjustment": "For SMB, wait for journal retirement after verified publication and source cleanup before restarting. NTFS visible undo comparison accounts for retained undo backup directories."
+}
