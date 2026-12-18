@@ -1,0 +1,234 @@
+{
+  "case": "SAFE-08",
+  "scope": "Short source regression, native Windows Python and Qt offscreen, with isolated profiles. These counts never count as manual installed-EXE tests.",
+  "runs": {
+    "v186": {
+      "package": {
+        "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+        "entries": 781,
+        "zip_members_verified": 781,
+        "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+        "zip_bytes": 127207844,
+        "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+        "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+        "checked_publisher_google": true
+      },
+      "executable_source_modules_matching_embedded_bytecode": {
+        "operations": "bba994e210c4c009425914e75e9044b8999d2f7b6881fbbcbc49e7235dfb5399",
+        "resumable_copy": "b46b0df21b935919757c1ad780cd321f61d312d335dec8726f9be8509c44f915",
+        "transfer_store": "02076c8ef18e99f87349671a07507cdd2b454fa497ad5e49fa8a228f2783638c",
+        "windows_mounts": "8f7c5a4b25a9a36fc3fe887e4050c3e3a0ffb18cdc8b37b63a1deec9db28361f",
+        "windows_native": "3a25a85ef7644e21ae645e3932b47c980eef54fafb76a4df3e6ace13096303a3",
+        "ui": "3646e81e6f9f682d36ae87b0fa30af462684cd939c050d6978f4f46465c45ec3",
+        "cloud_binding": "8c1a44b09ed1dabe96073beb9ffbec794ef1d3540c8dc556be1673d7c5e4ae70",
+        "server_connections": "322787293a44454ced41f503687290c390a2812e9c398b29d2a949e9cb2dedac",
+        "online_ui": "21fafceaaced624bd92a8010f02cb53b1373bbd68792dcaaa24b5f05e2522c22"
+      },
+      "checked_test_sources": {
+        "test_windows.py": "8dc4a46d9f7edf7042eef26727b7a14771a290b9cd6841315a330fc692452e5a",
+        "test_shared_resume.py": "d3f4d13178bef3bed6e814aa1cb3349eb777b1e8a86a7a1a761b82e9ed17f25a",
+        "test_cloud_binding.py": "096cfd8383cd9320e38b8b4d18d4bbca919c04997b490d25a4fc12dd913af382",
+        "test_shared_cloud_listing.py": "0be9f28655a22b07fe496ce3a46451f5bf49f6f6603d10be1ba64f54500c24d2",
+        "test_shared_vfs_cache_recovery.py": "7dcb1b129294dc6a2da2afdcb4b4175ced51681704142941fad6fc38a70e7542",
+        "conftest.py": "b9fc986ad5fde1bb77f76796906f43de5eb20c3fd6caf8cabced9f55c5ce26e2"
+      },
+      "test_files": [
+        "test_windows.py",
+        "test_shared_resume.py",
+        "test_cloud_binding.py",
+        "test_shared_cloud_listing.py",
+        "test_shared_vfs_cache_recovery.py"
+      ],
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "-ra",
+        "-p",
+        "no:cacheprovider",
+        "windows/tests/test_windows.py",
+        "windows/tests/test_shared_resume.py",
+        "windows/tests/test_cloud_binding.py",
+        "windows/tests/test_shared_cloud_listing.py",
+        "windows/tests/test_shared_vfs_cache_recovery.py",
+        "--basetemp",
+        "<QA temp>",
+        "--junitxml",
+        "<QA report>"
+      ],
+      "returncode": 0,
+      "counters": {
+        "tests": 547,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 3
+      },
+      "passed": 544,
+      "seconds": 64.51,
+      "skips": [
+        {
+          "case": "windows.tests.test_shared_resume::test_completed_files_in_folder_are_verified_not_recopied",
+          "reason": "Windows Developer Mode or symlink privilege required"
+        },
+        {
+          "case": "windows.tests.test_shared_resume::test_legacy_unknown_original_or_symlink_requires_inspection[symlink]",
+          "reason": "Windows Developer Mode or symlink privilege required"
+        },
+        {
+          "case": "windows.tests.test_shared_vfs_cache_recovery::test_pending_full_cache_upload_survives_runtime_upgrade",
+          "reason": "Windows compatibility test requires a previous rclone binary"
+        }
+      ],
+      "failures": [],
+      "junit_sha256": "a569ee93c5298c1fe8cd9923aa4e12885d589c00862fc1d1a40580e2c2c87071",
+      "log_sha256": "89e5ec0036771c8478e8535c9aa00959dd68e7648076183ffbd30f40c579d643",
+      "junit_evidence": "safe-08-v186-windows-focused-regression.xml",
+      "separate_previous_rclone_compatibility": {
+        "passed": 1,
+        "old_rclone_sha256": "3ac0dba3a883555f0c0daabc8a87c8f78e531f339780335e07beadf77734b5bc",
+        "junit_evidence": "safe-08-v186-windows-previous-rclone.xml",
+        "sha256": "4643f0f37dcf90d7634987c74c77e0be17168fcabe43f2eec124959fd0d7ea42"
+      }
+    },
+    "v190": {
+      "package": {
+        "product_commit": "b8efb80da10af4557dedb830fddf34b141a15603",
+        "entries": 781,
+        "zip_members_verified": 781,
+        "zip_sha256": "de416be04d57d24e3f75fe008397b323af6c37d25e30a1b54431e76517527c1d",
+        "zip_bytes": 127208712,
+        "bundle_exe_sha256": "92ded6c0a0e1fafe675ad7af6e25c47eeeff2832bdf351ff1385bb08a3856530",
+        "manifest_sha256": "9b0b555074a30f4878df8f7954a518631f6caeac26e78f261554fb748e19807f",
+        "checked_publisher_google": true
+      },
+      "executable_source_modules_matching_embedded_bytecode": {
+        "operations": "bba994e210c4c009425914e75e9044b8999d2f7b6881fbbcbc49e7235dfb5399",
+        "resumable_copy": "732d4ae0762c4f0844e33a4a695a16470e357b05dbc8bb1f3c3f7229639894fa",
+        "transfer_store": "02076c8ef18e99f87349671a07507cdd2b454fa497ad5e49fa8a228f2783638c",
+        "windows_mounts": "8b8343b54aa843418bf9b7c1cfc6b8f8364fef2940939641e7b1fbc7996c4d32",
+        "windows_native": "3a25a85ef7644e21ae645e3932b47c980eef54fafb76a4df3e6ace13096303a3",
+        "ui": "0b96485bcff511cb95efddc21bd3f785987d192033f9c426a2075e40170cde81",
+        "cloud_binding": "d86f74242502b73b9ed2a88bf6bb6f8d06aac2493409d24280352b49d78d002b",
+        "server_connections": "322787293a44454ced41f503687290c390a2812e9c398b29d2a949e9cb2dedac",
+        "online_ui": "21fafceaaced624bd92a8010f02cb53b1373bbd68792dcaaa24b5f05e2522c22"
+      },
+      "checked_test_sources": {
+        "test_windows.py": "eaf8e0126891c8350d9c8dab8476eb1f9ec7363288bb9868d60b73a2d48c3b16",
+        "test_shared_resume.py": "d3f4d13178bef3bed6e814aa1cb3349eb777b1e8a86a7a1a761b82e9ed17f25a",
+        "test_cloud_binding.py": "096cfd8383cd9320e38b8b4d18d4bbca919c04997b490d25a4fc12dd913af382",
+        "test_shared_cloud_listing.py": "0be9f28655a22b07fe496ce3a46451f5bf49f6f6603d10be1ba64f54500c24d2",
+        "test_shared_vfs_cache_recovery.py": "7dcb1b129294dc6a2da2afdcb4b4175ced51681704142941fad6fc38a70e7542",
+        "conftest.py": "b9fc986ad5fde1bb77f76796906f43de5eb20c3fd6caf8cabced9f55c5ce26e2"
+      },
+      "test_files": [
+        "test_windows.py",
+        "test_shared_resume.py",
+        "test_cloud_binding.py",
+        "test_shared_cloud_listing.py",
+        "test_shared_vfs_cache_recovery.py"
+      ],
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "-ra",
+        "-p",
+        "no:cacheprovider",
+        "windows/tests/test_windows.py",
+        "windows/tests/test_shared_resume.py",
+        "windows/tests/test_cloud_binding.py",
+        "windows/tests/test_shared_cloud_listing.py",
+        "windows/tests/test_shared_vfs_cache_recovery.py",
+        "--basetemp",
+        "<QA temp>",
+        "--junitxml",
+        "<QA report>"
+      ],
+      "returncode": 0,
+      "counters": {
+        "tests": 552,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 3
+      },
+      "passed": 549,
+      "seconds": 64.02,
+      "skips": [
+        {
+          "case": "windows.tests.test_shared_resume::test_completed_files_in_folder_are_verified_not_recopied",
+          "reason": "Windows Developer Mode or symlink privilege required"
+        },
+        {
+          "case": "windows.tests.test_shared_resume::test_legacy_unknown_original_or_symlink_requires_inspection[symlink]",
+          "reason": "Windows Developer Mode or symlink privilege required"
+        },
+        {
+          "case": "windows.tests.test_shared_vfs_cache_recovery::test_pending_full_cache_upload_survives_runtime_upgrade",
+          "reason": "Windows compatibility test requires a previous rclone binary"
+        }
+      ],
+      "failures": [],
+      "junit_sha256": "588cba24ee6dd32e7ef42d5f4ab1f382d78e1b7db7a3dac422e98f7dbf2f92de",
+      "log_sha256": "d7f45f8b5866c8a61b5b4ef715501a9364fdb83e8b79df719a669186913a4f21",
+      "junit_evidence": "safe-08-v190-windows-focused-regression.xml",
+      "separate_previous_rclone_compatibility": {
+        "passed": 1,
+        "old_rclone_sha256": "3ac0dba3a883555f0c0daabc8a87c8f78e531f339780335e07beadf77734b5bc",
+        "junit_evidence": "safe-08-v190-windows-previous-rclone.xml",
+        "sha256": "42c7b6b83fab4a86bf5788012b83accc2f54d8b71a742c3986a058cd40c0af13"
+      }
+    }
+  },
+  "previous_full_suite": {
+    "evidence": "windows-v181-full-regression-0e93fb11.json",
+    "source_counts": {
+      "passed": 1556,
+      "skipped": 26
+    },
+    "native_counts": {
+      "passed": 181
+    },
+    "verified_raw_artifacts": [
+      {
+        "build": "v181",
+        "path": "build/qa-v181-account-binding-status/full-regression-20261217-141933/partition-0.xml",
+        "sha256": "93c41e725e17359d65d2da5dcded19baeb70ded5abb8ba10c368b86e3a1ba7e8",
+        "counters": {
+          "tests": 884,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 7
+        }
+      },
+      {
+        "build": "v181",
+        "path": "build/qa-v181-account-binding-status/full-regression-20261217-141933/partition-1.xml",
+        "sha256": "bcd389166f52d86ab6f7822e077a7bffc9ad4336e77fa533ea42a9d55d3fe160",
+        "counters": {
+          "tests": 698,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 19
+        }
+      },
+      {
+        "build": "v181",
+        "path": "build/qa-v181-account-binding-status/full-native-regression.xml",
+        "sha256": "80011a859609a8b62b4e3980a7695f21c6c79ddd8ddd8b62839125bbb8c39fb4",
+        "counters": {
+          "tests": 181,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        }
+      }
+    ]
+  },
+  "installed_app_evidence_links": [
+    "safe-06-v186-native-four-parallel-copy-and-one-transport-outage.json",
+    "media-02-v186-three-live-provider-jpg-qa.json",
+    "rec-09-v186-native-drive-swap-resume.json"
+  ]
+}
