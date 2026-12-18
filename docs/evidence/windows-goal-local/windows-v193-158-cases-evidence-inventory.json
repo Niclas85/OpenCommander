@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "1b0cb123996e7c927422acb7c8a110ffb4c2088c1539bd1c477d8801fd5ccc38",
+  "matrix_sha256": "8956ff1178251c55d3fc095e086df09315d6d3a104437f7ff07ccb279e0da6d1",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 594,
-  "reference_count": 881,
+  "referenced_artifact_count": 595,
+  "reference_count": 883,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -619,7 +619,7 @@
     "AUTH-01": {
       "priority": "P0",
       "recorded_result": "Teilbelegt",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v143 c2a13819 | v144 aa5005b1 | installierte v186 / c5f60039 (Live-Neustart und kontrollierte OAuth-Rückrufe) | v193 / d86ce537 (eingebettete Windows-Module mit echtem Browseraufruf) | v194 / 82e20ec4 (installierte EXE) | v194 / 82e20ec4 (echte Google-Zustimmung und Neustart der installierten EXE)",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v143 c2a13819 | v144 aa5005b1 | installierte v186 / c5f60039 (Live-Neustart und kontrollierte OAuth-Rückrufe) | v193 / d86ce537 (eingebettete Windows-Module mit echtem Browseraufruf) | v194 / 82e20ec4 (installierte EXE) | v194 / 82e20ec4 (echte Google-Zustimmung und Neustart der installierten EXE) | v196 / 552f7fb7 (entpackte native Windows-EXE)",
       "evidence": [
         "docs/evidence/windows-acceptance-20261208/final-targeted-ui.xml",
         "docs/evidence/windows-acceptance-20261208/final-core.xml",
@@ -635,7 +635,8 @@
         "docs/evidence/windows-goal-local/windows-v194-user-install-and-saved-cloud-connections.json",
         "docs/evidence/windows-goal-local/auth-09-v194-real-google-client-change-and-native-restart.json",
         "docs/evidence/windows-goal-local/auth-01-v194-onedrive-fresh-browser-and-dropbox-login-prerequisite.json",
-        "docs/evidence/windows-goal-local/auth-01-dropbox-federated-signin-code-prerequisite.json"
+        "docs/evidence/windows-goal-local/auth-01-dropbox-federated-signin-code-prerequisite.json",
+        "docs/evidence/windows-goal-local/auth-07-v196-three-saved-cloud-sessions-native-restarts.json"
       ]
     },
     "AUTH-03": {
@@ -684,7 +685,7 @@
     "AUTH-07": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 566530146cb2, nativer Qt-Livetest | v145 / 0900fa47 | v146 / 469e1728 | v150 / a66a5dd9 | v151 / d9bd147a | v153 / 4646d1de | v154 / f56440c7, entpackte EXE | v155 / 4c7bee41, entpackte EXE und neuer WinFsp-Mount | v156 / 979bd92d, entpackte EXE | v157 / d44e7850, entpackte EXE | v159 / eec043fa | v179 / afb065ff | v181 / 0e93fb11 | v186 / c5f60039, installierte EXE | v186 / c5f60039 (kontrollierter Anbieternachtest)",
+      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 566530146cb2, nativer Qt-Livetest | v145 / 0900fa47 | v146 / 469e1728 | v150 / a66a5dd9 | v151 / d9bd147a | v153 / 4646d1de | v154 / f56440c7, entpackte EXE | v155 / 4c7bee41, entpackte EXE und neuer WinFsp-Mount | v156 / 979bd92d, entpackte EXE | v157 / d44e7850, entpackte EXE | v159 / eec043fa | v179 / afb065ff | v181 / 0e93fb11 | v186 / c5f60039, installierte EXE | v186 / c5f60039 (kontrollierter Anbieternachtest) | v196 / 552f7fb7 (entpackte native Windows-EXE)",
       "evidence": [
         "docs/evidence/windows-goal-local/auth-07-10-cloud-01-native-live-restart-disconnect-20261211.json",
         "docs/evidence/windows-goal-local/windows-v81-onedrive-session-rotation-9f44394.json",
@@ -701,7 +702,8 @@
         "docs/evidence/windows-goal-local/auth-07-v179-onedrive-restart-and-repair-afb065ff.json",
         "docs/evidence/windows-goal-local/auth-07-v181-onedrive-restart-and-repair-0e93fb11.json",
         "docs/evidence/windows-goal-local/windows-v186-live-three-cloud-app-restart.json",
-        "docs/evidence/windows-goal-local/auth-06-cloud-05-v186-isolated-authorization-failure-handling.json"
+        "docs/evidence/windows-goal-local/auth-06-cloud-05-v186-isolated-authorization-failure-handling.json",
+        "docs/evidence/windows-goal-local/auth-07-v196-three-saved-cloud-sessions-native-restarts.json"
       ]
     },
     "AUTH-10": {
@@ -2242,6 +2244,7 @@
     "docs/evidence/windows-goal-local/auth-09-v194-real-google-client-change-and-native-restart.json": "83ee1cfe56b4ee095ffead05b5dd0f03d78e2b96b22f33fb851f8a2c6ec441a7",
     "docs/evidence/windows-goal-local/auth-01-v194-onedrive-fresh-browser-and-dropbox-login-prerequisite.json": "89af76383660348deb93c94f3cafde88003616935ba638bfe73dc65fb3ac9436",
     "docs/evidence/windows-goal-local/auth-01-dropbox-federated-signin-code-prerequisite.json": "030b88601067a3158eed4497a28bd453a589efe02f0969f1ac6fbad0e27f1de2",
+    "docs/evidence/windows-goal-local/auth-07-v196-three-saved-cloud-sessions-native-restarts.json": "744c537d79a68f6e71cc1a8a4a604e9868ebeb1e6c8f519cbbbe306ca6fa1e36",
     "docs/evidence/windows-goal-local/reg-cloud-32-windows-2f07efd.json": "657ef5a130c929a83e97f1fbc428f18411f741523e3a5c83b699814cb42f3d87",
     "docs/evidence/windows-goal-local/auth-03-native-oauth-abort-denial-timeout-restart-20261211.json": "40a0105642cea4fc891457370f2797d422e3878032ca9cc0e5044f6abe4bb05d",
     "docs/evidence/windows-goal-local/reg-auth-05-windows-onedrive-device-code-b7a1394.json": "3c451cbdb3fc55e727ee9408d93c22a9f621763ad2f1f196c04801038693ab52",

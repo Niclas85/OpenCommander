@@ -1,0 +1,81 @@
+{
+  "cases": [
+    "AUTH-07"
+  ],
+  "utc": "2026-12-18T23:38:25.272976+00:00",
+  "package": {
+    "product_commit": "552f7fb7363222f15c9399885a7376bc9e419cb8",
+    "entries": 783,
+    "zip_members_verified": 783,
+    "zip_sha256": "52ef53ed9b83c939ef5f6580f22c88fbb2bcb95b8c29da246e6be8e32f93c2a8",
+    "zip_bytes": 127219840,
+    "bundle_exe_sha256": "be1f7926b1f727565b714d847b6bdb18c8e56a71fdd4fdfb8f7976f36ceefdbf",
+    "manifest_sha256": "72606ca9886130af0e295ecd4566d0d09b4eaf7d95dcea9002a47a9cd3b6678e",
+    "checked_publisher_google": true
+  },
+  "scope": "The genuine saved cloud sessions from the normal profile were copied into one protected test directory per provider. Each native App process started at its approved QA folder. No sign-in or browser consent was started by the runner. Only bounded known synthetic bytes were hashed.",
+  "connection_results": {
+    "drive": {
+      "cold_starts": [
+        {
+          "process": 1,
+          "native_qa_list_visible": true,
+          "matched_file_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+          "no_login_dialog_observed": true
+        },
+        {
+          "process": 2,
+          "native_qa_list_visible": true,
+          "matched_file_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+          "no_login_dialog_observed": true
+        }
+      ],
+      "exact_qa_folder": true,
+      "synthetic_sha256_expected": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+      "native_windows_and_mounts_closed": true,
+      "temp_profile_removed": true
+    },
+    "dropbox": {
+      "cold_starts": [
+        {
+          "process": 1,
+          "native_qa_list_visible": true,
+          "matched_file_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+          "no_login_dialog_observed": true
+        },
+        {
+          "process": 2,
+          "native_qa_list_visible": true,
+          "matched_file_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+          "no_login_dialog_observed": true
+        }
+      ],
+      "exact_qa_folder": true,
+      "synthetic_sha256_expected": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+      "native_windows_and_mounts_closed": true,
+      "temp_profile_removed": true
+    },
+    "onedrive": {
+      "cold_starts": [
+        {
+          "process": 1,
+          "native_qa_list_visible": true,
+          "matched_file_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+          "no_login_dialog_observed": true
+        },
+        {
+          "process": 2,
+          "native_qa_list_visible": true,
+          "matched_file_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+          "no_login_dialog_observed": true
+        }
+      ],
+      "exact_qa_folder": true,
+      "synthetic_sha256_expected": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+      "native_windows_and_mounts_closed": true,
+      "temp_profile_removed": true
+    }
+  },
+  "normal_profile_and_preferences_bytewise_unchanged": true,
+  "related": "AUTH-01: the existing saved connections are verified. This test does not exercise fresh Dropbox browser OAuth."
+}
