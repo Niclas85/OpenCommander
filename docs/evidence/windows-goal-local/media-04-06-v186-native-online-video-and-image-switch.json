@@ -1,0 +1,93 @@
+{
+  "cases": [
+    "MEDIA-04",
+    "MEDIA-06"
+  ],
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "scope": "Actual installed Windows v186 and its bundled rclone on a private read-only native WinFsp mount. Delays limited to synthetic loopback WebDAV fixtures.",
+  "source_sha256": {
+    "01 QA slow red.jpg": "8f88613f1ed6e1b22f1b667c3dba3e6b52de4a6bd0b741bee57d9661cac6519e",
+    "02 QA slow green.jpg": "0a1892884398028b85f2e18758607d20627f7408267df98b5aafb1c5197f15b6",
+    "03 QA latest blue.jpg": "d376e53b92d610213dbd024dd709eb91d752018bf8f2383b71f8505d17f99758",
+    "04 QA short online video.mp4": "7fbc8250d280c175851fae862cac152582a3a59fc0bcabdce21b5acdf34ddc0c"
+  },
+  "source_sizes": {
+    "01 QA slow red.jpg": 28630,
+    "02 QA slow green.jpg": 28630,
+    "03 QA latest blue.jpg": 28631,
+    "04 QA short online video.mp4": 1268250
+  },
+  "video": {
+    "loading_labels": [
+      "Caching online media. Playback starts after download …",
+      "Cancel download"
+    ],
+    "loading_capture": {
+      "name": "video-loading.png",
+      "sha256": "3ebc1da1cce4d631321f1516c7a8d1ec3d5f717c27637c12cbade2948a369969",
+      "width": 1056,
+      "height": 799,
+      "repository_local_path": "build/qa-v186-executable-version/2912cf04d9/video-loading.png"
+    },
+    "download_progress_labels": [
+      "Downloading media: 82% · 1.0 / 1.2 MiB · 9 s · 0.1 MiB/s"
+    ],
+    "download_progress_capture": {
+      "name": "media-04-06-v186-progress.png",
+      "sha256": "8ea16198baf6a5e2abdcee69ffe793119f02be40cf507dad9d65e5718332abe6",
+      "width": 1056,
+      "height": 799
+    },
+    "seconds_video_ms": 24000.0,
+    "paused_position_ms": 583.0,
+    "after_seek_ms": 16265.0,
+    "playback_started": true,
+    "space_paused": true,
+    "playback_capture": {
+      "name": "media-04-06-v186-seek.png",
+      "sha256": "a39ef12b697ade35db7393e7a8181140bad688b3be71156f4fc772cd7662f144",
+      "width": 1056,
+      "height": 799
+    },
+    "cache_removed_after_closing_active_playback": true
+  },
+  "image_switch": {
+    "first_blue": {
+      "name": "switch-blue-visible.png",
+      "sha256": "620cef0ede6b19430b62e7bbba47540e705119f0e1e529ac2705084205969fbc",
+      "width": 1056,
+      "height": 799,
+      "expected_color_samples": 1496,
+      "repository_local_path": "build/qa-v186-executable-version/2912cf04d9/switch-blue-visible.png"
+    },
+    "blue_after_old_replies": {
+      "name": "media-04-06-v186-latest-image.png",
+      "sha256": "620cef0ede6b19430b62e7bbba47540e705119f0e1e529ac2705084205969fbc",
+      "width": 1056,
+      "height": 799,
+      "expected_color_samples": 1496
+    },
+    "two_right_arrow_switches": true,
+    "closed_while_slow_download_pending": true,
+    "preview_cache_empty": true,
+    "local_pane_still_visible": true
+  },
+  "status": "passed",
+  "test_window_closed": true,
+  "mount_removed": true,
+  "content_requests": {
+    "01 QA slow red.jpg": 3,
+    "02 QA slow green.jpg": 2,
+    "04 QA short online video.mp4": 2,
+    "03 QA latest blue.jpg": 4
+  }
+}
