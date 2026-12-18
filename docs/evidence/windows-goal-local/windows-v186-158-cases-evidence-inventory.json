@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "eb729b16054929db0c3df0debc405ee245e8c99552c59b8a3e90190d2f3d59f5",
+  "matrix_sha256": "14c57881b7908c2be2e7248bc7c57442ab90d06e083cca392b2b56a6bb60253b",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 552,
-  "reference_count": 830,
+  "referenced_artifact_count": 553,
+  "reference_count": 832,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -1190,12 +1190,14 @@
     "START-07": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 9689366; 3e581f2 | Windows v128 x64 / 1df82287, installiert im separaten Windows-Testkonto",
+      "version_record": "Windows 0.3.25rc13 x64 / 9689366; 3e581f2 | Windows v128 x64 / 1df82287, installiert im separaten Windows-Testkonto | installierte v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/start-04-07-installed-9689366.json",
         "docs/windows-acceptance-2026-12-08/windows-nachtrag-2026-12-10.md",
         "docs/evidence/windows-goal-local/windows-macos-tree-width-3e581f2.json",
-        "docs/evidence/windows-goal-local/windows-v128-separate-account-start-acceptance-1df82287.json"
+        "docs/evidence/windows-goal-local/windows-v128-separate-account-start-acceptance-1df82287.json",
+        "docs/evidence/windows-goal-local/start-07-v186-installed-settings-persistence.json",
+        "docs/evidence/windows-goal-local/windows-v186-installed-native-visual-comparison-and-settings.json"
       ]
     },
     "START-08": {
@@ -2352,6 +2354,8 @@
     "docs/evidence/windows-goal-local/start-05-06-v186-profile-handoff-and-unicode-arguments.json": "03dd605dfe032da0b15fc081559193ca99654fcd82e4e6ca8245efb53681f81f",
     "docs/evidence/windows-acceptance-20261208/final-cli-fork-processes.log": "e2925a22f29e4602cc1f5642e30e3b9219128b42000c71eb82e1450052249cc5",
     "docs/evidence/windows-goal-local/windows-macos-tree-width-3e581f2.json": "43aec840d54e9a3843762dede6db74d6e9c11de8346578fa4eab00e30a72d521",
+    "docs/evidence/windows-goal-local/start-07-v186-installed-settings-persistence.json": "f66ccd587a3765bb070d28e1d05611fbc9c4893684b847ccf09ce92a499c8f35",
+    "docs/evidence/windows-goal-local/windows-v186-installed-native-visual-comparison-and-settings.json": "b5ed77f381d4031576af47f77386012672247acf98c9df898f661a85261b6e2c",
     "docs/evidence/windows-goal-local/start-08-real-version-legacy-and-manual-pause-20261211.json": "ff7f33bef198ddcc3141418980dbacc1145756eff298f00e6ba6e3ad16b5305a",
     "docs/evidence/windows-goal-local/start-08-windows-v74-native-profile-forwarding-1c12225.json": "15909747519748f18219ea016fc9c8e25568348c822c96c19a7672f3d633cb6c",
     "docs/evidence/windows-goal-local/start-08-v83-to-v84-native-queue-profile-efc0777.json": "3ddd4b0fd501bb05710db960f0accbd46c339b10ae0fb880aae58f1b482f3ca4",
@@ -2488,7 +2492,6 @@
     "docs/evidence/windows-goal-local/reg-xp-091-windows-onedrive-folder-size-f84ba17.json": "4ae46eb643e1e04d0949b2b3c80a3ae5e3f84431ab86aee9ff2eaa0c375df5b3",
     "docs/evidence/windows-goal-local/prop-04-05-06-07-windows-keyboard-and-layout.json": "63a0588259ebac5d30618d8b0481398878cd5fcd58341c1919e7f99c8562397e",
     "docs/evidence/windows-goal-local/prop-04-v176-windows-tree-drive-language-729ca9bd.json": "90daa23591d1b337c84cfa14b87cca0eef1a68a19162b742110995fa0dd3b23c",
-    "docs/evidence/windows-goal-local/windows-v186-installed-native-visual-comparison-and-settings.json": "b5ed77f381d4031576af47f77386012672247acf98c9df898f661a85261b6e2c",
     "docs/evidence/windows-goal-local/reg-xp-009-windows-v61-delete-keyboard-focus-f3ff167.json": "b059fb9558dd294722f3bb93ed2eeadcc6ab5af2d501d74c9498248412475b8a",
     "docs/evidence/windows-goal-local/prop-05-windows-v101-localized-help-ed05fefc.json": "21eb9a52c7b82eb5e17eb8506c37e3ed81feea5e4635f93fdcc43a1c9930ad66",
     "docs/evidence/windows-goal-local/windows-v129-compact-keyboard-home-end-ed35b8f6.json": "528000578e370208ef250e00534f4edd0545586ba061dee1550bf245ead35ef9",
