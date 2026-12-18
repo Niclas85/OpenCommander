@@ -1,0 +1,48 @@
+{
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "network": "live providers via saved sessions",
+  "results": {
+    "link_absent_after_cancel": true,
+    "exact_read_only_object": true,
+    "anonymous_payload_sha256": "2eeecb385207face077ffa6fc52870b29811cca2e8f4ed8905587eaa03698e01",
+    "signed_out_browser_before": {
+      "visible": true,
+      "denied": false,
+      "status": 200,
+      "separate_profile": true
+    },
+    "revoked_anonymous_download": {
+      "http": 200,
+      "original_bytes_denied": true
+    },
+    "signed_out_browser_after": {
+      "visible": false,
+      "denied": true,
+      "status": 200,
+      "separate_profile": true
+    },
+    "status": "passed",
+    "revoked": true,
+    "anonymous_access_denied_after_revocation": true,
+    "source_bytes_preserved": true,
+    "all_owned_test_links_revoked": true,
+    "synthetic_folder_removed": true,
+    "test_window_closed": true,
+    "isolated_configs_removed": true
+  },
+  "case": "CLOUD-09",
+  "scope": "Live positive Dropbox sharing in installed v186 using the existing session and one synthetic file inside a new child of a confirmed QA folder.",
+  "normal_profile_unchanged": true,
+  "previous_attempt": "The anonymous Edge dump timed out. The test revoked its own link and removed its QA file. The verified run used isolated Edge with its developer-tools connection to detect the rendered result.",
+  "raw_proof_sha256": "94b35fc4a00b6c85afad6180fe149acc829577cda9e387cf4037fc2760775099",
+  "provider_policy_disallowing_public_links_tested_live": false
+}
