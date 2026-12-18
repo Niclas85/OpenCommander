@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "8750ba447da6b9702f3ac9bebfb08a8545211bcbb263093ca26c72f86a6007d3",
+  "matrix_sha256": "bef9696b7223a989b6eabb0cad5a4f8b5cf51816ebb7cb35d57a999bed7917e8",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 591,
-  "reference_count": 878,
+  "referenced_artifact_count": 592,
+  "reference_count": 879,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -1729,7 +1729,8 @@
         "docs/evidence/windows-goal-local/media-09-v193-dropbox-live-qa-inventory-and-hard-quota.json",
         "docs/evidence/windows-goal-local/windows-v194-icloud-existing-browser-and-app-session-check.json",
         "docs/evidence/windows-goal-local/media-09-windows-existing-icloud-winfsp-qa-probe.json",
-        "docs/evidence/windows-goal-local/media-09-icloud-v194-prior-qa-session-probe.json"
+        "docs/evidence/windows-goal-local/media-09-icloud-v194-prior-qa-session-probe.json",
+        "docs/evidence/windows-goal-local/media-09-v196-icloud-live-qa-recursive-metadata.json"
       ]
     },
     "MEDIA-10": {
@@ -2543,6 +2544,7 @@
     "docs/evidence/windows-goal-local/windows-v193-live-availability-drive-choice-and-media-quota.json": "af187e7b567ba06182048c0fd4677f490e82ff1d4ccfc85bb0084183993325cf",
     "docs/evidence/windows-goal-local/media-09-v193-dropbox-live-qa-inventory-and-hard-quota.json": "e7dcce80f48a66f65f0ae0b1e81ad992d73fb642f8efcbf7d365affa02c2822e",
     "docs/evidence/windows-goal-local/media-09-windows-existing-icloud-winfsp-qa-probe.json": "e4e023c84eb113a13e17bacb97c4f7232bbcad7666781dede72ceb9267fa0198",
+    "docs/evidence/windows-goal-local/media-09-v196-icloud-live-qa-recursive-metadata.json": "a699e0b7fb8f6bd2cceded03ae8ba8e0edc7ee551a8754b11a94aaa25150eaf3",
     "docs/evidence/windows-goal-local/media-10-frozen-before.json": "f6cbc8131b9865c43ad13191b4c065634c3ea4fbd289fa7b5d0859b30d311743",
     "docs/evidence/windows-goal-local/media-10-frozen-after.json": "ffd9c03e50762a16175496f3239adc3060cea950bfc6b5cee280d4676ee54c2c",
     "docs/evidence/windows-goal-local/media-10-windows-after.xml": "e032dcfca0d5d6277c5a50355b7d7bd97b897f420f896831bc66ba667f5fad00",

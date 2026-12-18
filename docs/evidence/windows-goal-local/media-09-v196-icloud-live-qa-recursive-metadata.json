@@ -1,0 +1,37 @@
+{
+  "case": "MEDIA-09",
+  "status": "partial",
+  "utc": "2026-12-18T23:29:48.850452+00:00",
+  "package": {
+    "product_commit": "552f7fb7363222f15c9399885a7376bc9e419cb8",
+    "entries": 783,
+    "zip_members_verified": 783,
+    "zip_sha256": "52ef53ed9b83c939ef5f6580f22c88fbb2bcb95b8c29da246e6be8e32f93c2a8",
+    "zip_bytes": 127219840,
+    "bundle_exe_sha256": "be1f7926b1f727565b714d847b6bdb18c8e56a71fdd4fdfb8f7976f36ceefdbf",
+    "manifest_sha256": "72606ca9886130af0e295ecd4566d0d09b4eaf7d95dcea9002a47a9cd3b6678e",
+    "checked_publisher_google": true
+  },
+  "fixture_minimum_bytes": 2147483649,
+  "icloud_scopes": {
+    "iCloud restore QA": {
+      "status": "listed recursively",
+      "files": 5,
+      "videos": 0,
+      "videos_over_2_gib": 0,
+      "all_files_over_2_gib": 0,
+      "fixture_paths_in_log": false
+    },
+    "iCloud native round-trip QA": {
+      "status": "not found",
+      "exit_code": 3
+    },
+    "iCloud D1 and D3 QA": {
+      "status": "not found",
+      "exit_code": 3
+    }
+  },
+  "method": "Metadata only through the verified v196 bundle helper, using one validated saved QA session. The listings targeted only the three exact previously authorized iCloud QA folders and their descendants. Authentication password excluded. No file bytes downloaded or uploaded.",
+  "previous_qa_profile_bytewise_unchanged": true,
+  "temporary_session_copy_removed": true
+}
