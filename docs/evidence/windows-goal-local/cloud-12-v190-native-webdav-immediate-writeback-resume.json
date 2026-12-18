@@ -1,0 +1,88 @@
+{
+  "case": "CLOUD-12",
+  "package": {
+    "product_commit": "b8efb80da10af4557dedb830fddf34b141a15603",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "de416be04d57d24e3f75fe008397b323af6c37d25e30a1b54431e76517527c1d",
+    "zip_bytes": 127208712,
+    "bundle_exe_sha256": "92ded6c0a0e1fafe675ad7af6e25c47eeeff2832bdf351ff1385bb08a3856530",
+    "manifest_sha256": "9b0b555074a30f4878df8f7954a518631f6caeac26e78f261554fb748e19807f",
+    "checked_publisher_google": true
+  },
+  "scope": "Fresh extraction of v190 on native Windows. Actual external WinFsp rclone mount in full-cache mode with a private loopback WebDAV backend. No installed copy was changed.",
+  "rounds": {
+    "normal": {
+      "job_id": "163b052818754a7f8898316559ec7010",
+      "server_file_absent_while_cache_dirty": true,
+      "no_history_while_dirty": true,
+      "confirmed_sha256": "4e4df1b15ac36fdd1300e1f4250bc590327a5102e04f8214538a3be4b4d191f8",
+      "history_id": "e0a3076e06594a619b8e35ee994861b1",
+      "visible_unverified": [
+        "Cloud sync unverified · QA normal writeback.bin",
+        "Cloud sync unverified · QA normal writeback.bin",
+        "Cloud sync unverified · QA normal writeback.bin"
+      ],
+      "screenshot": {
+        "name": "cloud-12-v190-normal-writeback.png",
+        "sha256": "2d13514bc9c89581acfc46fb2ffd8610348d2af10a78cd3ce78bf7c0648edb1b",
+        "width": 1400,
+        "height": 960
+      },
+      "seconds": 13.3
+    },
+    "reconnected": {
+      "job_id": "46d4fa1934ce428db10943dfd9b1d27d",
+      "server_file_absent_when_disconnected": true,
+      "stopped_status": "paused",
+      "no_history_while_disconnected": true,
+      "reopened_app_before_resume": false,
+      "same_app_process": true,
+      "seconds_from_mount_start_to_resume": 2.84,
+      "seconds_from_mount_ready_to_resume": 2.59,
+      "confirmed_sha256": "5a990ca5900c55bb3bda3568c8344c6d58581c9b223050da8c792aa5a0bc7467",
+      "history_id": "1e69740fc91c40f5bcc57786c49cccfe",
+      "visible_unverified": [
+        "Cloud sync unverified · QA normal writeback.bin",
+        "Cloud sync unverified · QA normal writeback.bin",
+        "Cloud sync unverified · QA interrupted writeback.bin",
+        "Cloud sync unverified · QA interrupted writeback.bin",
+        "Cloud sync unverified · QA interrupted writeback.bin"
+      ],
+      "screenshot": {
+        "name": "cloud-12-v190-reconnected-writeback.png",
+        "sha256": "e72fb4a16154dd94682adb21fe9ae9cdd0bd90f295d817379a5fe45c003ab013",
+        "width": 1400,
+        "height": 960
+      }
+    }
+  },
+  "status": "passed",
+  "warning_persisted_after_restart": true,
+  "own_server_control_unchanged": true,
+  "source_unchanged": true,
+  "backend_no_staging": true,
+  "test_window_closed": true,
+  "own_mount_detached": true,
+  "backend_stopped": true,
+  "targeted_source_regression": {
+    "passed": 9,
+    "mount_rediscovery_variants": [
+      "original mount",
+      "mount absent",
+      "different account generation"
+    ],
+    "related_checks": [
+      "legacy SMB",
+      "WebDAV reservation",
+      "missing and replaced NTFS source"
+    ]
+  },
+  "related_windows_regression": {
+    "selected": "mount or smb or writeback or resume",
+    "passed": 80,
+    "failed": 0,
+    "deselected": 189
+  },
+  "prior_installed_package_proof": "cloud-12-v186-native-webdav-writeback-warning-and-reconnect.json"
+}
