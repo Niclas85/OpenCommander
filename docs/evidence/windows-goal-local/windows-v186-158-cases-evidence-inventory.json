@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "f1447b74020df8e549347b107e94d3818b33120671987e1ef7485cf519c4c686",
+  "matrix_sha256": "96f0b5df5493761762cb3f6e83450ac1fd7af7ad0499125f06c0c4309c8180bb",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 524,
-  "reference_count": 789,
+  "referenced_artifact_count": 525,
+  "reference_count": 792,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -399,9 +399,10 @@
     "REC-04": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "b947691",
+      "version_record": "b947691 | installierte v186 / c5f60039",
       "evidence": [
-        "docs/evidence/windows-goal-local/rec-04-native-2gib-paused-prefix-b947691.json"
+        "docs/evidence/windows-goal-local/rec-04-native-2gib-paused-prefix-b947691.json",
+        "docs/evidence/windows-goal-local/rec-04-06-07-v186-native-ntfs-resume-and-integrity.json"
       ]
     },
     "REC-05": {
@@ -417,7 +418,7 @@
     "REC-06": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 und d0869f6 (NTFS-Nachtest in der entpackten EXE) | v71 9371c68, entpackte EXE | v72 d82f591, entpackte EXE | v147 / 9cf148b5 (Hostprobe) | v183 / 27401dd2 (Kurzabnahme)",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 und d0869f6 (NTFS-Nachtest in der entpackten EXE) | v71 9371c68, entpackte EXE | v72 d82f591, entpackte EXE | v147 / 9cf148b5 (Hostprobe) | v183 / 27401dd2 (Kurzabnahme) | installierte v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/rec-04-06-07-engine-regressions-b947691.xml",
         "docs/evidence/windows-goal-local/rec-06-07-ntfs-checkpoint-tamper-and-change-time-d0869f6.json",
@@ -426,18 +427,20 @@
         "docs/evidence/windows-goal-local/rec-06-windows-v71-completed-folder-checkpoint-9371c68.json",
         "docs/evidence/windows-goal-local/windows-v72-native-recovery-verification-d82f591.json",
         "docs/evidence/windows-goal-local/rec-06-07-windows-v147-d2-host-checkpoint-9cf148b5.json",
-        "docs/evidence/windows-goal-local/windows-v183-short-native-function-acceptance-27401dd2.json"
+        "docs/evidence/windows-goal-local/windows-v183-short-native-function-acceptance-27401dd2.json",
+        "docs/evidence/windows-goal-local/rec-04-06-07-v186-native-ntfs-resume-and-integrity.json"
       ]
     },
     "REC-07": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 und d0869f6 (NTFS-Nachtest in der entpackten EXE) | v147 / 9cf148b5 (Hostprobe) | v183 / 27401dd2 (Kurzabnahme)",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 und d0869f6 (NTFS-Nachtest in der entpackten EXE) | v147 / 9cf148b5 (Hostprobe) | v183 / 27401dd2 (Kurzabnahme) | installierte v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/rec-04-06-07-engine-regressions-b947691.xml",
         "docs/evidence/windows-goal-local/rec-06-07-ntfs-checkpoint-tamper-and-change-time-d0869f6.json",
         "docs/evidence/windows-goal-local/rec-06-07-windows-v147-d2-host-checkpoint-9cf148b5.json",
-        "docs/evidence/windows-goal-local/windows-v183-short-native-function-acceptance-27401dd2.json"
+        "docs/evidence/windows-goal-local/windows-v183-short-native-function-acceptance-27401dd2.json",
+        "docs/evidence/windows-goal-local/rec-04-06-07-v186-native-ntfs-resume-and-integrity.json"
       ]
     },
     "REC-08": {
@@ -2070,6 +2073,7 @@
     "docs/evidence/windows-goal-local/windows-v183-short-native-function-acceptance-27401dd2.json": "d643eb83a4f87082f0b97382b9f186e1151f9ad87cb02e9302810f526e38ce11",
     "docs/evidence/windows-goal-local/reg-fs-04-v186-physical-exfat-source-abrupt-restart-c5f60039.json": "422dbdf45921c7346d3337588e39f693f3cece1cf71d8ddba682cfe194a3b5be",
     "docs/evidence/windows-goal-local/rec-04-native-2gib-paused-prefix-b947691.json": "ef8a4ee4bf90744b9d82a8ae09504da18c11fe2d25041588eaef91b5caaf7d71",
+    "docs/evidence/windows-goal-local/rec-04-06-07-v186-native-ntfs-resume-and-integrity.json": "0c917c79ce0907bbc861821d3179b0c1dba8ad7c265594282252b8274eeff5f4",
     "docs/evidence/windows-goal-local/reg-xp-003-resume-without-append-0a56ef2.json": "741751aa452139f13356c74fd18973020e3a683050ed32a1f60c7c9a35e34db7",
     "docs/evidence/windows-goal-local/rec-05-packaged-retest.json": "3fbc16e1548eeb6d0960a4c50afdc4ceecbc4c5e0d42d7aa07c428e2f73a138b",
     "docs/evidence/windows-goal-local/safe-06-windows-winfsp-outage-db63413.json": "3165f67a28aa44d727aeaed3b9ed4f1d76ea043c7fd102232748889faa82b8c3",

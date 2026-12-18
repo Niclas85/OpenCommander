@@ -1,0 +1,88 @@
+{
+  "build": "Windows v186 x64",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "profiles": [
+    {
+      "case": "REC-04",
+      "job_id": "da768b1f1f264c6ba3f295ec70d17cde",
+      "checkpoint_bytes": 1048576,
+      "checkpoint_sha256": "e14754b8ad7d7514c749f706fb3c162296e53622615aaf2a6292e9306dba4c8c",
+      "checkpoint_ntfs_file_id": 4222124654681948,
+      "original_sha256": "c26848e1b8453cc7f0a5b8765dc891e7adad47547463cb4ad1e8de14876b7261",
+      "unrelated_target_sha256": "4906ecf7a1eb2537c0c68249cc63fff04f1a26fd7f64cc98a296ff75538b8535",
+      "outcome": "passed",
+      "same_id_completed_sha256": "c26848e1b8453cc7f0a5b8765dc891e7adad47547463cb4ad1e8de14876b7261",
+      "staged_ntfs_file_id_reused": true,
+      "undo_verified": true,
+      "test_window_closed": true
+    },
+    {
+      "case": "REC-06",
+      "job_id": "a5c918db101e4b8a93ed3be0cc792f23",
+      "checkpoint_bytes": 1048576,
+      "checkpoint_sha256": "b8b43d54228c5fc42728e2b4d8dc79373b384eeb1b1450c5f7b19333630418d4",
+      "checkpoint_ntfs_file_id": 3096224747839373,
+      "original_sha256": "7f739365105c4f73f48136a3226cf0a9f799828e334df32fb0d51195cc337413",
+      "unrelated_target_sha256": "4906ecf7a1eb2537c0c68249cc63fff04f1a26fd7f64cc98a296ff75538b8535",
+      "changed_file_sha256": "61ad8009495a1484e44449d277c676fb581747c378c91cdac96d5736e1c16cd6",
+      "blocked": true,
+      "error": "Unvollständige Datei stimmt nicht überein / Partial data mismatch: \\\\?\\<QA case>\\QA target\\.OpenCommanderTransfer-21aa2a9ede8644b5951ce3a04831be6f\\payload",
+      "labels": [
+        "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · details below",
+        "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · details below",
+        "Stopped – error · details below · 0% · 0 B / 6.0 MiB · 0 / 1 files\nTotal active time 0 s\nQA short UTF-8 Grüsse.bin\nUnvollständige Datei stimmt nicht überein / Partial data mismatch: \\\\?\\C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v186-executable-version\\add11bb48f\\REC-06\\QA target\\.OpenCommanderTransfer-21aa2a9ede8644b5951ce3a04831be6f\\payload",
+        "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · open details · 0% · 0 B / 6.0 MiB"
+      ],
+      "final_absent_after_block": true,
+      "no_completed_history_after_block": true,
+      "blocked_screenshot": {
+        "name": "REC-06-blocked.png",
+        "sha256": "5e95e0943c626084fa4529d8656cebab806be5dc0dbe0dea8cc778b22d672774",
+        "width": 1400,
+        "height": 960
+      },
+      "same_id_completed_sha256": "7f739365105c4f73f48136a3226cf0a9f799828e334df32fb0d51195cc337413",
+      "undo_verified": true,
+      "outcome": "passed",
+      "test_window_closed": true
+    },
+    {
+      "case": "REC-07",
+      "job_id": "b48718a786744d08b26209a01dba7460",
+      "checkpoint_bytes": 1048576,
+      "checkpoint_sha256": "4855058386faa38522c79a586a94d0a96a3b1801bbe1325da14335e8e8c5fa73",
+      "checkpoint_ntfs_file_id": 3096224747839386,
+      "original_sha256": "365a144b5c9bcf54ff4539b961d3618ffdb48571c122ce5d15d516ed5fbe6ec0",
+      "unrelated_target_sha256": "4906ecf7a1eb2537c0c68249cc63fff04f1a26fd7f64cc98a296ff75538b8535",
+      "changed_file_sha256": "2f14f60e60f736a05ddf63a623988d25e803ee5350b8d61f2b6e87c676bfa7b6",
+      "blocked": true,
+      "error": "Quelle seit Pause geändert / Source changed since pause: \\\\?\\<QA case>\\QA source\\QA short UTF-8 Grüsse.bin",
+      "labels": [
+        "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · details below",
+        "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · details below",
+        "Stopped – error · details below · 16% · 1.0 MiB / 6.0 MiB · 0 / 1 files\nTotal active time 0 s\nQA short UTF-8 Grüsse.bin\nQuelle seit Pause geändert / Source changed since pause: \\\\?\\C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-v186-executable-version\\add11bb48f\\REC-07\\QA source\\QA short UTF-8 Grüsse.bin",
+        "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · open details · 16% · 1.0 MiB / 6.0 MiB"
+      ],
+      "final_absent_after_block": true,
+      "no_completed_history_after_block": true,
+      "blocked_screenshot": {
+        "name": "REC-07-blocked.png",
+        "sha256": "38643a24d7f4a8969fe84bf5f21d29d19ee37072384d7e22c7b5b10aeca1f273",
+        "width": 1400,
+        "height": 960
+      },
+      "outcome": "passed",
+      "test_window_closed": true
+    }
+  ],
+  "scope": "Short function tests on the physical Windows host with private NTFS files. The initial pause was created with bytecode-matching packaged engine source. Resume, inspection, undo and close used the unmodified Windows EXE. No VM or endurance run."
+}
