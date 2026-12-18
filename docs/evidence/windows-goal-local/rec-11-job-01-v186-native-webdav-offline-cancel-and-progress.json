@@ -1,0 +1,106 @@
+{
+  "case": "JOB-01 / REC-11",
+  "variant": "Unconfirmed Windows WebDAV progress during upload, offline cancellation and restart, followed by verified completion",
+  "build": "Installed Windows v186 x64",
+  "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+  "app_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+  "expected_sha256": {
+    "QA WebDAV Gruesse.txt": "0f7a90f002f2c662067b454313f2f2b3da181a6c38089e1ee98dda390bcb00b5",
+    "QA upload control.txt": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+    "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+    "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790",
+    "Independent staging sentinel.bin": "e142209fb4e0ea20f53510b8366845750f454af5cb331bdabc66a73124ecffd5"
+  },
+  "private_loopback_server": true,
+  "service_before": "4  RUNNING",
+  "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+  "test_vm_used": false,
+  "running_labels": [
+    "Copy · QA upload control.txt · Running · Server progress unknown"
+  ],
+  "job_id": "84d8b39f25a24750a95eb098f13ed156",
+  "stage_name": ".OpenCommanderTransfer-589ec071cec644bfad7b3a1af7c20000",
+  "stage_bytes_at_disconnect": 4911104,
+  "source_bytes": 16777216,
+  "phases": [
+    "disconnected_after_confirming_partial_upload",
+    "cancel_action_invoked_while_target_offline",
+    "cancelled_offline_with_deferred_cleanup_visible",
+    "same_pending_job_after_restart_while_offline",
+    "reconnection_cleaned_only_the_cancelled_stage",
+    "undo_removed_only_the_verified_copy",
+    "healthy_copy_showed_100_percent_after_server_bytes_matched",
+    "cleanup"
+  ],
+  "cancel_action": {
+    "Name": "Cancel",
+    "Action": "invoke"
+  },
+  "waiting_labels": [
+    "Copy · QA upload control.txt · Cancellation pending · cleanup required · Server progress unknown",
+    "Copy · QA upload control.txt · Cancellation pending · cleanup required · Server progress unknown"
+  ],
+  "offline_screenshot": {
+    "name": "offline-cancellation.png",
+    "sha256": "557b0bd9ccefd79a827e80421d800f860ded2786a3cd4287e9b5d4dd245a6e13",
+    "width": 1400,
+    "height": 960,
+    "local_evidence_path": "build/qa-v186-executable-version/22bf0b7898/offline-cancellation.png"
+  },
+  "buffered_details": [
+    "Cancellation pending · cleanup required · Server progress unknown\nHanded to Windows: 16.0 MiB / 16.0 MiB\nTotal active time 12 s\nQA upload control.txt\nZiellaufwerk zum Entfernen des Zwischenstands verbinden / Reconnect destination to discard partial copy\nLast error before resume: [WinError 53] Der Netzwerkpfad wurde nicht gefunden: '\\\\\\\\?\\\\UNC\\\\127.0.0.1@63628\\\\DavWWWRoot\\\\.OpenCommanderTransfer-589ec071cec644bfad7b3a1af7c20000\\\\payload'"
+  ],
+  "expanded_screenshot": {
+    "name": "offline-local-buffer-detail.png",
+    "sha256": "865d174c42fdf8b0e7b618e53d6827b7b24c999d199e9307384083a3a1ab2e7e",
+    "width": 1400,
+    "height": 960,
+    "local_evidence_path": "build/qa-v186-executable-version/22bf0b7898/offline-local-buffer-detail.png"
+  },
+  "restart_labels": [
+    "Copy · QA upload control.txt · Cancellation pending · cleanup required · Server progress unknown"
+  ],
+  "offline_cancel_passed": true,
+  "restored_sha256": {
+    "QA WebDAV Gruesse.txt": "0f7a90f002f2c662067b454313f2f2b3da181a6c38089e1ee98dda390bcb00b5",
+    "QA upload control.txt": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+    "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+    "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790",
+    "Independent staging sentinel.bin": "e142209fb4e0ea20f53510b8366845750f454af5cb331bdabc66a73124ecffd5"
+  },
+  "no_final_publication": true,
+  "no_history_receipt": true,
+  "unrelated_staging_shaped_folder_preserved": true,
+  "confirmed_labels": [
+    "Copy · QA upload control.txt · Completed · 100% · 16.0 MiB / 16.0 MiB",
+    "Copy · QA upload control.txt · Completed · 100% · 16.0 MiB / 16.0 MiB"
+  ],
+  "confirmed_target_sha256": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+  "completed_screenshot": {
+    "name": "healthy-webdav-verified-100-percent.png",
+    "sha256": "ccd102ef8687d20bab1445074345d5fcfa3f9e8be447ecffd9ea39249e7d3bc6",
+    "width": 1400,
+    "height": 960,
+    "local_evidence_path": "build/qa-v186-executable-version/22bf0b7898/healthy-webdav-verified-100-percent.png"
+  },
+  "successful_copy_history_id": "eca674937603432eb8a1fbfdf89e67be",
+  "undo_witness_sha256": {
+    "QA WebDAV Gruesse.txt": "0f7a90f002f2c662067b454313f2f2b3da181a6c38089e1ee98dda390bcb00b5",
+    "QA upload control.txt": "b4bf792217e2148742b6b066540515a737dac294c7abc4c44beee10b73697448",
+    "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+    "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+  },
+  "verified_undo": true,
+  "outcome": "passed",
+  "successful_retry_history_id": "eca674937603432eb8a1fbfdf89e67be",
+  "test_app_closed": true,
+  "private_mapping_released": true,
+  "origins_closed": true,
+  "service_after": "4  RUNNING",
+  "independent_staging_sentinel_sha256_after_undo": "e142209fb4e0ea20f53510b8366845750f454af5cb331bdabc66a73124ecffd5",
+  "cases": [
+    "REC-11",
+    "JOB-01"
+  ],
+  "scope": "Installed native Windows EXE and real Windows WebClient redirector. The outage was limited to the isolated loopback WebDAV origin. Standard account privileges."
+}
