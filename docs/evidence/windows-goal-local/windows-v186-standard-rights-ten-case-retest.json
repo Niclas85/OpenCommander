@@ -1,0 +1,208 @@
+{
+  "installed_package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "scope": "Ten pending cases reviewed with standard Windows rights. The physical SanDisk was a read-only source. Local challenge responses were not provider activity.",
+  "browser_visible_observation": "iCloud Drive displayed Anmelden.",
+  "qa_profile": {
+    "saved_online_profiles": 0,
+    "rclone_configs": 0
+  },
+  "native_installed": {
+    "DEVICE-06": {
+      "raw": {
+        "path": "build/qa-v186-executable-version/27880cd21b/proof.json",
+        "sha256": "5e2fe2e964f40fa7486a38d69d8312528ca503e6284eaacef92d626248e2992b"
+      },
+      "result": {
+        "case": "DEVICE-06",
+        "package": {
+          "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+          "entries": 781,
+          "zip_members_verified": 781,
+          "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+          "zip_bytes": 127207844,
+          "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+          "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+          "checked_publisher_google": true
+        },
+        "status": "passed",
+        "exfat_serial": "1775278986",
+        "source_filename": "Grüße 日本語.bin",
+        "source_size": 3145728,
+        "historical_source_sha256": "739b0230c00a02b1c7a993bbb97f59e6adc351044cdb06f11023fc605c723858",
+        "source_sha256_before": "739b0230c00a02b1c7a993bbb97f59e6adc351044cdb06f11023fc605c723858",
+        "write_scope": "All targets, temporary files, and undo state were on local NTFS. The SanDisk was used as source only.",
+        "phases": {
+          "preview": {
+            "file": "0.txt",
+            "visible_content_verified": true,
+            "sha256": "4a31f3538925bbcbda013611e7e88a16a04e1c6b4247892ef7b91168949d83f0"
+          },
+          "keep_both": {
+            "copy_name": "Grüße 日本語 (2).bin",
+            "copy_sha256": "739b0230c00a02b1c7a993bbb97f59e6adc351044cdb06f11023fc605c723858",
+            "original_target_sha256": "fb948bdc4170fa88bf5cecb2c7c10ccaa1ac988ef1efc46799a49a803e654ee0"
+          },
+          "replace": {
+            "copy_sha256": "739b0230c00a02b1c7a993bbb97f59e6adc351044cdb06f11023fc605c723858",
+            "stored_destination_spelling": "Grüße 日本語.BIN"
+          },
+          "undo": {
+            "prior_target_sha256": "fb948bdc4170fa88bf5cecb2c7c10ccaa1ac988ef1efc46799a49a803e654ee0",
+            "control_sha256": "d5e2b5ebe342135fe64ea8775c732390b234ca7046f77ddce53fe006fee94828",
+            "restored_destination_spelling": "Grüße 日本語.BIN",
+            "only_local_outputs_undone": true
+          }
+        },
+        "location_visible": [
+          "SanDisk (E:)",
+          "SanDisk (E:)"
+        ],
+        "source_sha256_after": "739b0230c00a02b1c7a993bbb97f59e6adc351044cdb06f11023fc605c723858",
+        "test_window_closed": true
+      }
+    },
+    "MEDIA-09": {
+      "raw": {
+        "path": "build/qa-v186-executable-version/2414d5a2e3/proof.json",
+        "sha256": "de55a31d3859ec10cf56ec3925ff0fc309d094ff7106cba0d2ad2f4660c44633"
+      },
+      "result": {
+        "case": "MEDIA-09",
+        "version": "Windows v183 x64",
+        "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+        "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+        "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+        "scope": "Unmodified packaged Windows EXE and rclone; Windows WinFsp; isolated WebDAV on 127.0.0.1",
+        "fixture_announced_sizes": {
+          "exact.mp4": 2147483648,
+          "over.mp4": 2147483649,
+          "small.png": 143,
+          "over-preview.png": 134217729
+        },
+        "status": "passed_controlled_variants",
+        "oversize_image_notice": [
+          "Online-Bild zu groß / Online image too large (limit 128 MiB)"
+        ],
+        "oversize_image_get_count": 0,
+        "oversize_notice": [
+          "Online-Medium zu groß / Online media too large (limit 2048 MiB)"
+        ],
+        "oversize_get_count": 0,
+        "exact_video_get_count": 1,
+        "timeout_notice": [
+          "Online-Medium: Zeitüberschreitung / Online media timed out"
+        ],
+        "elapsed_from_preview_seconds": 32.51,
+        "elapsed_after_wire_stall_seconds": 29.11,
+        "temporary_media_cache_removed": true,
+        "control_screenshot": {
+          "name": "small-control-after-timeout.png",
+          "sha256": "e316e0196173d2dc0b60eeea38b4d8c0695cabf49c5b33fb0baf6ddf61aacbd7",
+          "width": 1056,
+          "height": 799
+        },
+        "control_get_count": 4,
+        "window_closed": true,
+        "owned_mount_process_stopped": true,
+        "owned_mount_path_removed": true,
+        "server_closed": true,
+        "wire_oversized_payload_sent_bytes": 0
+      }
+    }
+  },
+  "cases": {
+    "PLACE-06": {
+      "result": "physische Variante offen",
+      "observed": "Die frühere Prüfung mit einem virtuellen Windows-DVD-Datenträger ist belegt. Der bereitgestellte v186-Testordner enthält beide QA-Orte.",
+      "missing_for_full_case": "Physisches Entfernen und Anschliessen während der Ziehgeste.",
+      "evidence": {
+        "path": "docs/evidence/windows-goal-local/place-06-windows-v158-native-optical-arrival-7d237b52.json",
+        "sha256": "462620cc80ab6d2affc4bad958ad4b1a56cdd0e771d4918e33b63f36556ec91d"
+      }
+    },
+    "AUTH-01": {
+      "result": "Live offen",
+      "observed": "Das v186-QA-Profil enthält null Cloud-Verbindungen und keine rclone-Konfiguration. Die automatisierten Anmeldungstests liefen mit kontrollierten Antworten.",
+      "missing_for_full_case": "Frische Browser-Zustimmung für OneDrive, Google Drive und Dropbox in einer für QA freigegebenen Sitzung. Für OneDrive und Google muss die Begrenzung vor dem ersten Dateizugriff gesichert sein.",
+      "evidence": {
+        "path": "docs/evidence/windows-goal-local/windows-v186-unattended-retest-20261218.json",
+        "sha256": "ba6a736134b0db3e9819e0b51f19d7984f3bd1203036bf6f4ae101ac94d32304"
+      }
+    },
+    "AUTH-04": {
+      "result": "Live offen",
+      "observed": "Die kontrollierte Auswahl aus mehreren Speichern wurde in v159 mit erneutem Öffnen geprüft.",
+      "missing_for_full_case": "Microsoft-Testkonto mit mindestens zwei tatsächlich angebotenen Speichern und Zugriff auf den QA-Ordner.",
+      "evidence": {
+        "path": "docs/evidence/windows-goal-local/auth-04-v159-onedrive-drive-choice-restart-eec043fa.json",
+        "sha256": "52a394d5dc36badd1468739cc8a0a07532623e9d387cd48ab720889d18a29375"
+      }
+    },
+    "AUTH-06": {
+      "result": "Live offen",
+      "observed": "Die bisherigen kontrollierten App-Tests prüften falschen Code, abgelaufene Sitzung und verweigerten Webzugriff. Der iCloud-Browser-Tab zeigte bei der aktuellen Prüfung «Anmelden».",
+      "missing_for_full_case": "Apple-Testkonto samt Zugriff auf ein vertrauenswürdiges Gerät und die drei Live-Fehlerzustände.",
+      "evidence": {
+        "path": "docs/evidence/windows-goal-local/auth-06-v183-icloud-wizard-code-expiry-web-access-27401dd2.json",
+        "sha256": "a33765ee8ed869169b62d9bc78bcfa620091474007df0038bc39fc8272238f9c"
+      }
+    },
+    "AUTH-09": {
+      "result": "Live offen",
+      "observed": "Der simulierte Google-Clientwechsel mit erneuter Dateiliste nach Neustart ist in v184 belegt.",
+      "missing_for_full_case": "Zweiter registrierter Google-Desktop-Client mit Testfreigabe und erreichbarem QA-Konto.",
+      "evidence": {
+        "path": "docs/evidence/windows-goal-local/auth-09-v184-google-client-success-and-restart-e5da7abf.json",
+        "sha256": "3543d36fdb7f3d1d7f97104a661027cea95f5f57709460a0f901cac0ce0599c5"
+      }
+    },
+    "CLOUD-05": {
+      "result": "Live offen",
+      "observed": "Kaltstart, Wiederholung und Abgrenzung zum widerrufenen Token sind am kontrollierten Testdienst belegt.",
+      "missing_for_full_case": "Widerrufbare Anbieter-Testautorisierung, insbesondere OneDrive.",
+      "evidence": {
+        "path": "docs/evidence/windows-goal-local/cloud-05-v161-dropbox-cold-start-f8dead0d.json",
+        "sha256": "e5aa82a6127ae562b0ae4517b99387cdf11238dd17ecd2576a717516125d5ca1"
+      }
+    },
+    "CLOUD-09": {
+      "result": "Live-Richtlinienfall offen",
+      "observed": "Frühere Prüfläufe belegen Links für eigene Dateien und die simulierte Ablehnung durch Dropbox. Im v186-QA-Profil ist keine weitere Cloud-Sitzung vorhanden.",
+      "missing_for_full_case": "Anbieterkonto, dessen Richtlinie öffentliche Freigabelinks für das Testobjekt tatsächlich sperrt.",
+      "evidence": {
+        "path": "docs/evidence/windows-goal-local/cloud-09-v162-dropbox-sharing-policy-02cc8061.json",
+        "sha256": "55a1fb55f18c7a439ecf269efcca20c0ec38650becaaf3b67c1ea32713fb5866"
+      }
+    },
+    "DEVICE-01": {
+      "result": "Gerätevariante offen",
+      "observed": "Die Windows-Geräteabfrage zeigte den SanDisk und kein iPhone. Die automatisierten Geräteprüfungen bestanden.",
+      "missing_for_full_case": "Entsperrtes iPhone mit Datenkabel, Gerätefreigabe und Testaufnahme.",
+      "evidence": {
+        "path": "docs/evidence/windows-goal-local/windows-v186-unattended-retest-20261218.json",
+        "sha256": "ba6a736134b0db3e9819e0b51f19d7984f3bd1203036bf6f4ae101ac94d32304"
+      }
+    },
+    "DEVICE-06": {
+      "result": "Leseteil in installierter v186 bestanden",
+      "observed": "Physischer SanDisk. Die Testdatei öffnete sich in der Vorschau. Beide Kopieroptionen und Rückgängig nach Neustart bestanden mit SHA-256 auf NTFS.",
+      "missing_for_full_case": "Gesundes, beschreibbares natives exFAT für den Schreibteil. Windows meldet beim vorhandenen SanDisk «Full Repair Needed».",
+      "evidence": "native_installed.DEVICE-06"
+    },
+    "MEDIA-09": {
+      "result": "Kontrollierter Test in installierter v186 bestanden",
+      "observed": "Am lokalen WebDAV-Testdienst wies die App das Bild über 128 MiB und das Video über 2 GiB vor dem Inhaltsabruf ab. Bei genau 2 GiB endete der gezielt stockende Abruf mit Timeout. Cache und Test-Mount wurden entfernt. Die Kontroll-PNG öffnete sich anschliessend.",
+      "missing_for_full_case": "Je ein vorhandenes eigenes Video über 2 GiB im freigegebenen Dropbox- und iCloud-QA-Ordner und eine dafür nutzbare Sitzung.",
+      "evidence": "native_installed.MEDIA-09"
+    }
+  }
+}
