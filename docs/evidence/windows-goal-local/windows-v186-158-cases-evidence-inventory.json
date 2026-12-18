@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "fdaddae5636188c4bc6ddb5fd74e91e1e331293b73dc9db2f8adac7ee20d0dd8",
+  "matrix_sha256": "8d817deb6dd50b5c80ba97a682d2bdc1ca05cc121cf4efb786d9ff332e3c119a",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 521,
-  "reference_count": 786,
+  "referenced_artifact_count": 522,
+  "reference_count": 787,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -206,12 +206,13 @@
     "FILE-12": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Korrekturen, ZIP 2e1f660f1c45 | 439574e | e3f0b96",
+      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Korrekturen, ZIP 2e1f660f1c45 | 439574e | e3f0b96 | installierte v186 / c5f60039 (SMB-Fehlernachtest)",
       "evidence": [
         "docs/evidence/windows-goal-local/file-12-webdav-winfsp-signed-smb-d1.json",
         "docs/evidence/windows-goal-local/windows-smb-integrity-4f0e047.json",
         "docs/evidence/windows-goal-local/reg-cloud-10-11-windows-direct-drive-writeback-439574e.json",
-        "docs/evidence/windows-goal-local/reg-nas-14-windows-dropbox-smb-target-mismatch-e3f0b96.json"
+        "docs/evidence/windows-goal-local/reg-nas-14-windows-dropbox-smb-target-mismatch-e3f0b96.json",
+        "docs/evidence/windows-goal-local/file-12-v186-smb-metadata-and-payload-recovery.json"
       ]
     },
     "JOB-01": {
@@ -2001,6 +2002,7 @@
     "docs/evidence/windows-goal-local/windows-smb-integrity-4f0e047.json": "baac6b8488c2a9a089a104cb8bbbd0f0376280729260c04b7fc6a744ebe17ce0",
     "docs/evidence/windows-goal-local/reg-cloud-10-11-windows-direct-drive-writeback-439574e.json": "eb070422868c3b05b7e81154cf788966595498a17059cf0e1afed0874d7e2094",
     "docs/evidence/windows-goal-local/reg-nas-14-windows-dropbox-smb-target-mismatch-e3f0b96.json": "c46330af1eb119782101e9d955bc73ffdc3d5d48831990c51ec1aa43dff47fad",
+    "docs/evidence/windows-goal-local/file-12-v186-smb-metadata-and-payload-recovery.json": "a5a822b260d6dd8317bc9c71968aa3bf7dd8c13aabc75709bd8bcbcd3b767833",
     "docs/evidence/windows-goal-local/reg-cloud-33-087-writeback-596ffd6.json": "9a1de5bd14e4652fbbe3b381d00af49143d4ceaa0c1a6622c2b512672df19276",
     "docs/evidence/windows-goal-local/job-01-native-throttled-webdav-progress.json": "21312606182aac171761c03a14c667e81e3d08ba6f6cf621f56ddc0f2128fba2",
     "docs/evidence/windows-goal-local/rec-01-d2-windows-pass.json": "e34c93ea8024dc781afefc3c28c90acab22de5f90206932787c9f753dd25e03e",

@@ -1,0 +1,48 @@
+{
+  "case": "FILE-12",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "modules_matched_to_packaged_exe": [
+    "operations",
+    "resumable_copy",
+    "windows_native",
+    "transfer_store"
+  ],
+  "method": "Faults are injected at the exact packaged source transfer engine only, on owned scratch files on native SMB. Resume and Undo are tested in the installed v186 EXE.",
+  "source_hashes": {
+    "QA Unsupported Metadata.bin": "83f27b06da746056c7045ffd317a7b559ed8cad44eaa45b3e052a4cfa6e5ed0f",
+    "QA Payload Error.bin": "50961ff0d9460a19ca6c367426c19389884018706522a963bd97331a6d97e1b7"
+  },
+  "optional_metadata": {
+    "injections": 1,
+    "winerror": 50,
+    "warnings": [
+      "NAS/Online: Dateiattribute nur teilweise übernommen / Some file attributes unsupported"
+    ],
+    "published_sha256": "83f27b06da746056c7045ffd317a7b559ed8cad44eaa45b3e052a4cfa6e5ed0f"
+  },
+  "blocked_payload": {
+    "job_id": "0a61e710d80a45efa4b5b7ec8c5630a8",
+    "staged_bytes": 1048576,
+    "staged_sha256": "b698c78b4c6ab4f6e08d8e2d4d96dbed3e4c4f926cf58f0107d4a0898f230a14",
+    "no_published_file": true,
+    "no_failed_receipt": true
+  },
+  "visible_payload_failure": [
+    "Stopped – error · details below · 0% · 0 B / 3.0 MiB · 0 / 1 files\nTotal active time 4 s\nQA Payload Error.bin\n[Errno 5] Synthetic payload I/O failure in the isolated test"
+  ],
+  "resumed_sha256": "50961ff0d9460a19ca6c367426c19389884018706522a963bd97331a6d97e1b7",
+  "status": "passed",
+  "source_files_unchanged": true,
+  "undo_only_removed_the_checked_copy": true,
+  "closed": true,
+  "owned_smb_folder_removed": true
+}
