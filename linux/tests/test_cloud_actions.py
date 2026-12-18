@@ -207,6 +207,36 @@ def test_selected_share_survives_a_name_swap_without_sharing_replacement(tmp_pat
         assert len(actions) == 2 and states == {item: True, other: False}
 
 
+@pytest.mark.parametrize('drive,owner,parent,allowed', [
+    ('a123456789abcdef', 'A123456789ABCDEF', 'A123456789ABCDEF', True),
+    ('a123456789abcdef', 'b123456789abcdef', 'A123456789ABCDEF', False),
+    ('a123456789abcdef', 'A123456789ABCDEF', 'b123456789abcdef', False),
+    ('b!Abc123', 'b!abc123', 'b!Abc123', False),
+    ('b!Abc123', 'b!Abc123', 'b!abc123', False),
+])
+def test_onedrive_share_matches_personal_cid_without_folding_opaque_ids(monkeypatch, drive, owner, parent, allowed):
+    item = 'A123456789ABCDEF!fixture'
+    requests = []
+
+    def request(url, token, cancel, *, writing=False, **kwargs):
+        requests.append((url, writing))
+        if writing:
+            assert kwargs['body'] == {'type': 'view', 'scope': 'anonymous', 'retainInheritedPermissions': True}
+            return {'link': {'type': 'view', 'scope': 'anonymous', 'webUrl': 'https://1drv.ms/u/fixture'}}
+        return {'id': item, 'file': {}, 'parentReference': {'driveId': parent}}
+
+    monkeypatch.setattr(cloud, '_provider_share_request', request)
+    args = {'drive_id': drive}, f'{owner}#{item}', False, 'FIXTURE', threading.Event()
+    if allowed:
+        assert cloud._onedrive_share(*args) == 'https://1drv.ms/u/fixture'
+        assert requests[-1][0].endswith('/items/A123456789ABCDEF%21fixture/createLink')
+        assert [writing for _, writing in requests] == [False, True]
+    else:
+        with pytest.raises(RuntimeError, match='Could not verify this item or account'):
+            cloud._onedrive_share(*args)
+        assert not any(writing for _, writing in requests)
+
+
 def test_cloud_context_capabilities_files_folders_multiselect(tmp_path):
     app = QApplication.instance() or QApplication([])
     for kind, enabled in [('drive', True), ('onedrive', True), ('dropbox', True), ('iclouddrive', False)]:

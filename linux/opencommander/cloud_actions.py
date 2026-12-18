@@ -16,6 +16,7 @@ from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEd
 from .desktop import host_environment
 from .cloud_listing import provider_messages
 from .external_cloud import profile_at_path, config_for, remote_for
+from .onedrive_recycle import _same_drive_id
 from . import rclone_runtime
 
 WEBSITES = {'drive': 'https://drive.google.com/drive/my-drive',
@@ -160,7 +161,7 @@ def _onedrive_share(section, item, directory, token, cancel):
     drive = section.get('drive_id', '')
     if '#' in item:
         owner, _, item = item.partition('#')
-        if owner != drive:
+        if not _same_drive_id(drive, owner):
             raise RuntimeError(_UNVERIFIED_SHARE)
     if not all(re.fullmatch(r'[A-Za-z0-9._!~-]{1,1024}', value) for value in (drive, item)):
         raise RuntimeError(_UNVERIFIED_SHARE)
@@ -170,7 +171,7 @@ def _onedrive_share(section, item, directory, token, cancel):
     parent = info.get('parentReference')
     if (info.get('id') != item or not isinstance(info.get('folder' if directory else 'file'), dict)
             or any(info.get(key) is not None for key in ('remoteItem', 'root', 'deleted'))
-            or not isinstance(parent, dict) or parent.get('driveId') != drive):
+            or not isinstance(parent, dict) or not _same_drive_id(drive, parent.get('driveId'))):
         raise RuntimeError(_UNVERIFIED_SHARE)
     receipt = _provider_share_request(path + '/createLink', token, cancel,
         body={'type': 'view', 'scope': 'anonymous', 'retainInheritedPermissions': True}, writing=True)
