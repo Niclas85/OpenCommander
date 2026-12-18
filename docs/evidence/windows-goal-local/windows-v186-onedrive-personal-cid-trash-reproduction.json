@@ -1,0 +1,49 @@
+{
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "network": "live providers via saved sessions",
+  "results": {
+    "provider": "OneDrive",
+    "qa_parent": "OpenCommander-QA-preview-0548973b473f48fd8ed9c54498401c77",
+    "fixture_child": "OpenCommander-QA-v186-trash-c1665b65183e4b9cadfb42d88fe1f761",
+    "fixture_file": "QA synthetic trash verification.txt",
+    "fixture_sha256": "8bc4efa793e956fd9bec348099fbc94bcc391bffbe08e5674d7f3ec1cbf910bb",
+    "phase": "confirm trash and independently check provider",
+    "drive_id_spelling_identical": false,
+    "drive_id_casefold_equal": true,
+    "graph_item_id_format_supported": true,
+    "graph_get_before_trash_http_status": 200,
+    "cancel_preserves_original_id": true,
+    "status": "partial",
+    "error_type": "TimeoutError",
+    "failure_line": 55,
+    "detail": "confirm provider trash",
+    "fixture_child_no_longer_listed": true,
+    "isolated_configs_removed": true,
+    "test_window_closed": true
+  },
+  "normal_profile_unchanged": true,
+  "build": "Installed Windows v186",
+  "interpretation": "The live confirmation control did not become actionable. The app checks Graph and rclone drive ownership before enabling confirmation. Both return the saved 16-digit personal CID in another case. The file item ID itself matches exactly.",
+  "identity_probe_shapes": {
+    "drive_type": "personal",
+    "config_and_graph_drive_hex16": true,
+    "graph_drive_casefold_matches": true,
+    "graph_drive_exact_matches": false,
+    "rclone_owner_hex16": true,
+    "rclone_owner_casefold_matches": true,
+    "rclone_owner_exact_matches": false,
+    "rclone_item_matches_graph_item_exactly": true,
+    "rclone_item_matches_graph_item_casefold": true
+  },
+  "fixture_scope": "One synthetic text file in a disposable child of the confirmed QA directory. Normal credentials read into an isolated config and removed after use. No new sign-in.",
+  "case": "708-TRASH-ONEDRIVE"
+}

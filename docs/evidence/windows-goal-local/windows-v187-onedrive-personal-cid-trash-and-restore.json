@@ -1,0 +1,63 @@
+{
+  "package": {
+    "product_commit": "35415136d4d11f51e4b9b485d679d90fac71a79a",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "70a283b94244597492ccedf41a576da1be0a944169d4410ce6a47cf2ae890116",
+    "zip_bytes": 127206498,
+    "bundle_exe_sha256": "01a65814e1399ecc375e147bfe461306e41e53045008ec6d83fec6d983bdfb05",
+    "manifest_sha256": "bcf7e647b9b9a0c591cdc4a76616cc6cd5256083a87ea86c83ac5bbce436f7eb",
+    "checked_publisher_google": true
+  },
+  "network": "live providers via saved sessions",
+  "results": {
+    "provider": "OneDrive",
+    "qa_parent": "OpenCommander-QA-preview-0548973b473f48fd8ed9c54498401c77",
+    "fixture_child": "OpenCommander-QA-v186-trash-10bbc4753514490eb628489185d4745c",
+    "fixture_file": "QA synthetic trash verification.txt",
+    "fixture_sha256": "8bc4efa793e956fd9bec348099fbc94bcc391bffbe08e5674d7f3ec1cbf910bb",
+    "drive_id_spelling_identical": false,
+    "drive_id_casefold_equal": true,
+    "graph_item_id_format_supported": true,
+    "graph_get_before_trash_http_status": 200,
+    "cancel_preserves_original_id": true,
+    "graph_get_after_trash_http_status": 404,
+    "graph_deleted_facet_visible": false,
+    "provider_identity_absent_from_active_graph": true,
+    "active_provider_listing_empty": true,
+    "app_listing_item_removed": true,
+    "no_mount_content_transfer": true,
+    "no_local_destination_or_recovery_copy": true,
+    "provider_receipt": true,
+    "graph_restore_http_status": 200,
+    "provider_trash_contains_same_provider_id_confirmed_by_restore": true,
+    "provider_restore_returns_same_id_and_sha256": true,
+    "restored_file_visible_after_restart": true,
+    "status": "passed",
+    "fixture_child_no_longer_listed": true,
+    "isolated_configs_removed": true,
+    "test_window_closed": true
+  },
+  "normal_profile_unchanged": true,
+  "build": "Windows v187 extracted package",
+  "cases": [
+    "TRASH-01",
+    "TRASH-04",
+    "708-TRASH-ONEDRIVE"
+  ],
+  "defect": "WIN-20261218-01",
+  "scope": "One ordinary synthetic QA file. Live app-owned WinFsp location using the existing OneDrive session. No new sign-in.",
+  "previous_native_failure": "windows-v186-onedrive-personal-cid-trash-reproduction.json",
+  "readonly_live_before_after": {
+    "original_preparation_rejected_own_item": true,
+    "fixed_preparation_checks_same_item_id": true,
+    "conditional_etag_present": true,
+    "no_provider_mutation": true
+  },
+  "targeted_source_tests": {
+    "passed": 72,
+    "failed": 0,
+    "junit": "windows-v187-onedrive-personal-cid-trash-and-restore-pytest.xml"
+  },
+  "package_test": "Publisher package check passed and all 781 ZIP files matched the built package."
+}
