@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "ccec2a05c20fadb0e146caaba28632348c2df43a6b8189b7e53e8f60c534bae4",
+  "matrix_sha256": "e7570cbedaff5cdc210af74f6b25143c5e9935709d93e9467770d00619729512",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 545,
-  "reference_count": 823,
+  "referenced_artifact_count": 546,
+  "reference_count": 824,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -723,7 +723,7 @@
     "CLOUD-03": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 5b1a0f31112e, nativer Qt-Prüflauf und 5f009db (Einzeldatei-Live-Nachtest) | a93b1b3 | e3f0b96 | ac5c9a2 für REG-CLOUD-20 | 9b6e42b für REG-CLOUD-09 | 9b6e42b für REG-CLOUD-13",
+      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 5b1a0f31112e, nativer Qt-Prüflauf und 5f009db (Einzeldatei-Live-Nachtest) | a93b1b3 | e3f0b96 | ac5c9a2 für REG-CLOUD-20 | 9b6e42b für REG-CLOUD-09 | 9b6e42b für REG-CLOUD-13 | installierte v186 / c5f60039 und entpacktes v190 / b8efb80d (Live-Nachtests)",
       "evidence": [
         "docs/evidence/windows-goal-local/reg-cloud-36-provider-replacement-undo-5f009db.json",
         "docs/evidence/windows-goal-local/cloud-03-drive-mixed-folder-replace-972e82d.json",
@@ -735,7 +735,8 @@
         "docs/evidence/windows-goal-local/reg-cloud-07-windows-onedrive-equal-name-race-e3f0b96.json",
         "docs/evidence/windows-goal-local/reg-cloud-20-windows-dropbox-verified-checkpoint-ac5c9a2.json",
         "docs/evidence/windows-goal-local/reg-cloud-09-windows-dropbox-local-cancel.json",
-        "docs/evidence/windows-goal-local/reg-cloud-13-windows-dropbox-smb-partial-staging-9b6e42b.json"
+        "docs/evidence/windows-goal-local/reg-cloud-13-windows-dropbox-smb-partial-staging-9b6e42b.json",
+        "docs/evidence/windows-goal-local/cloud-03-v186-v190-scoped-live-transfer-retest.json"
       ]
     },
     "CLOUD-04": {
@@ -2215,6 +2216,7 @@
     "docs/evidence/windows-goal-local/cloud-03-empty-target-f5-fix-and-d1-progress-20261211.json": "d271f7a2a4278b968a37a91f061db5dc8a841658914d425cd0dc24841998dcd7",
     "docs/evidence/windows-goal-local/cloud-03-d1-four-live-providers-icloud-staging-error-20261211.json": "a9bcba35fbe9635e06254f3553a9b6df86575a1ab9000a58bbc2f1c55516e591",
     "docs/evidence/windows-goal-local/reg-xp-103-windows-onedrive-undo-fa96067.json": "4e22646bb0431f285a7f5999e5fea7e663d7ebcfdf374a5af4efcd7df3b7c418",
+    "docs/evidence/windows-goal-local/cloud-03-v186-v190-scoped-live-transfer-retest.json": "8c245aab423470c362cd3e6fd024de70312c402ee29236e4e6e693f6db1fd6a4",
     "docs/evidence/windows-goal-local/dropbox-to-google-drive-native-outage-pause-resume-undo-20261211.json": "bb085ad72661aeb892dc0c2c1de4f714a280d5a543675db2205dc8c2a3c3c757",
     "docs/evidence/windows-goal-local/cloud-04-isolated-live-network-loss-and-recovery-20261211.json": "24762f0424b4ff9cafc4e73a36a72dfc62ab3067df1c319c98283f3f4a0ed584",
     "docs/evidence/windows-goal-local/dropbox-drive-packaged-outage-undo-67d4431.json": "f796b13af3846ad7d943199a4d5c37e08adb2d7494fd716dfe99045a6a13dedc",

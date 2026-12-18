@@ -1,0 +1,277 @@
+{
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "network": "live providers via saved sessions",
+  "results": {
+    "drive": {
+      "files": 37,
+      "subdirectories": 6,
+      "fixture_bytes": 1635,
+      "status": "incomplete",
+      "error": "TimeoutError('whole D1 upload and one completed receipt')",
+      "queued": {
+        "8f4621fb85d542b19a1038c0f4d10a79": {
+          "status": "running",
+          "error": null
+        }
+      },
+      "visible": [
+        "Connections",
+        "Copy · QA D1 · Running · 11% · 184 B / 1.6 KiB",
+        "Copy · QA D1 · Running · 11% · 184 B / 1.6 KiB",
+        "QA D1"
+      ],
+      "disposable_qa_folder_removed": true,
+      "temporary_oauth_removed": true,
+      "test_window_closed": true,
+      "owned_mount_removed": true
+    },
+    "dropbox": {
+      "files": 37,
+      "subdirectories": 6,
+      "fixture_bytes": 1703,
+      "status": "incomplete",
+      "error": "TimeoutError('whole D1 upload and one completed receipt')",
+      "queued": {
+        "08054e4f49eb43218d9e9691bb5b0d6c": {
+          "status": "running",
+          "error": null
+        }
+      },
+      "visible": [
+        "Connections",
+        "Copy · QA D1 · Running · 11% · 200 B / 1.7 KiB",
+        "Copy · QA D1 · Running · 11% · 200 B / 1.7 KiB",
+        "QA D1"
+      ],
+      "disposable_qa_folder_removed": true,
+      "temporary_oauth_removed": true,
+      "test_window_closed": true,
+      "owned_mount_removed": true
+    },
+    "onedrive": {
+      "files": 37,
+      "subdirectories": 6,
+      "fixture_bytes": 1737,
+      "status": "incomplete",
+      "error": "TimeoutError('whole D1 upload and one completed receipt')",
+      "queued": {
+        "bb9c29697a69428caec89f85eec4c75d": {
+          "status": "blocked",
+          "error": "OneDrive-Element konnte nicht sicher zugeordnet werden. / Could not verify the OneDrive item."
+        }
+      },
+      "visible": [
+        "Connections",
+        "Transfers · 1 saved · 1 errors",
+        "Copy · QA D1 · Stopped – error · open details 0%",
+        "Copy · QA D1 · Stopped – error · open details 0%",
+        "QA D1",
+        "QA D1",
+        "QA D1",
+        "Copy · QA D1 · Stopped – error · open details 0%",
+        "1 saved · 1 errors"
+      ],
+      "disposable_qa_folder_removed": true,
+      "temporary_oauth_removed": true,
+      "test_window_closed": true,
+      "owned_mount_removed": true
+    }
+  },
+  "case": "CLOUD-03",
+  "scope": "Actual installed EXE and independent rclone downloads of unique synthetic children of explicitly authorized QA folders. Existing provider sessions; no new consent or account changes.",
+  "normal_profile_unchanged": true,
+  "journal_observations": [
+    {
+      "observed_utc": "2026-12-18T13:52:59.401616+00:00",
+      "provider": "drive",
+      "job": "8f4621fb85d542b19a1038c0f4d10a79",
+      "status": "running",
+      "manifest_files": 37,
+      "recorded_checkpoints": 4
+    },
+    {
+      "observed_utc": "2026-12-18T13:55:01.183216+00:00",
+      "provider": "drive",
+      "job": "8f4621fb85d542b19a1038c0f4d10a79",
+      "status": "paused",
+      "manifest_files": 37,
+      "recorded_checkpoints": 13
+    },
+    {
+      "observed_utc": "2026-12-18T13:55:01.183216+00:00",
+      "provider": "dropbox",
+      "job": "08054e4f49eb43218d9e9691bb5b0d6c",
+      "status": "running",
+      "manifest_files": 37,
+      "recorded_checkpoints": 5
+    },
+    {
+      "observed_utc": "2026-12-18T13:57:19.842518+00:00",
+      "provider": "drive",
+      "job": "8f4621fb85d542b19a1038c0f4d10a79",
+      "status": "paused",
+      "manifest_files": 37,
+      "recorded_checkpoints": 13
+    },
+    {
+      "observed_utc": "2026-12-18T13:57:19.843519+00:00",
+      "provider": "dropbox",
+      "job": "08054e4f49eb43218d9e9691bb5b0d6c",
+      "status": "paused",
+      "manifest_files": 37,
+      "recorded_checkpoints": 13
+    },
+    {
+      "observed_utc": "2026-12-18T13:57:19.843519+00:00",
+      "provider": "onedrive",
+      "job": "bb9c29697a69428caec89f85eec4c75d",
+      "status": "running",
+      "manifest_files": 37,
+      "recorded_checkpoints": 25
+    }
+  ],
+  "raw_proof_sha256": "88727e4f063467d60eb7517060302947ed9b83562c13275b7d9f0c88a7ac36db",
+  "historical_complete_five_provider_evidence": "cloud-03-native-five-provider-full-d1-20261211.json",
+  "followups": {
+    "short_v186": {
+      "package": {
+        "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+        "entries": 781,
+        "zip_members_verified": 781,
+        "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+        "zip_bytes": 127207844,
+        "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+        "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+        "checked_publisher_google": true
+      },
+      "network": "live providers via saved sessions",
+      "results": {
+        "drive": {
+          "files": 1,
+          "subdirectories": 2,
+          "fixture_bytes": 23,
+          "upload_verified": true,
+          "upload_sha256_manifest": {
+            "Empty root": {
+              "kind": "directory"
+            },
+            "Nested": {
+              "kind": "directory"
+            },
+            "Nested/QA Gruesse 00.txt": {
+              "kind": "file",
+              "bytes": 23,
+              "sha256": "1efe8548bf3ef7b2620f9344eb7030dd418435a3d4559f814ec764675e69bb40"
+            }
+          },
+          "upload_history_id": "85b275e7ec3846b08ac240e52a2f85a6",
+          "upload_seconds_including_independent_verification": 66.62,
+          "download_verified": true,
+          "download_history_id": "90afe96caf0f49df8745c44b2edfe7cd",
+          "download_seconds": 11.2,
+          "sentinel_sha256": "7be8b9952131b7ba583ed3ae04e926328edf7e44b7449d64c79d2e8e0ad76b86",
+          "status": "passed",
+          "undo_removed_only_local_download": true,
+          "original_local_fixture_unchanged": true,
+          "disposable_qa_folder_removed": true,
+          "temporary_oauth_removed": true,
+          "test_window_closed": true,
+          "owned_mount_removed": true
+        },
+        "dropbox": {
+          "files": 1,
+          "subdirectories": 2,
+          "fixture_bytes": 25,
+          "upload_verified": true,
+          "upload_sha256_manifest": {
+            "Empty root": {
+              "kind": "directory"
+            },
+            "Nested": {
+              "kind": "directory"
+            },
+            "Nested/QA Gruesse 00.txt": {
+              "kind": "file",
+              "bytes": 25,
+              "sha256": "146c21898731ab10f132932a274ed61467ebef70a6bd305b36beac1d282de689"
+            }
+          },
+          "upload_history_id": "4b921e9e6eaa49f796fa96ec70f71865",
+          "upload_seconds_including_independent_verification": 61.7,
+          "download_verified": true,
+          "download_history_id": "b3006e852d3f4fdabe3830af2694d165",
+          "download_seconds": 8.31,
+          "sentinel_sha256": "7be8b9952131b7ba583ed3ae04e926328edf7e44b7449d64c79d2e8e0ad76b86",
+          "status": "passed",
+          "undo_removed_only_local_download": true,
+          "original_local_fixture_unchanged": true,
+          "disposable_qa_folder_removed": true,
+          "temporary_oauth_removed": true,
+          "test_window_closed": true,
+          "owned_mount_removed": true
+        }
+      },
+      "case": "CLOUD-03",
+      "fixture_mode": "short",
+      "scope": "Actual installed EXE and independent rclone downloads of unique synthetic children of explicitly authorized QA folders. Existing provider sessions; no new consent or account changes.",
+      "normal_profile_unchanged": true,
+      "raw_proof_sha256": "c5a7075e3fb454efe09e61b71fcb5eb5613e9c822d988ceed8d50015bc83bf43"
+    },
+    "full_onedrive_v190": {
+      "package": {
+        "product_commit": "b8efb80da10af4557dedb830fddf34b141a15603",
+        "entries": 781,
+        "zip_members_verified": 781,
+        "zip_sha256": "de416be04d57d24e3f75fe008397b323af6c37d25e30a1b54431e76517527c1d",
+        "zip_bytes": 127208712,
+        "bundle_exe_sha256": "92ded6c0a0e1fafe675ad7af6e25c47eeeff2832bdf351ff1385bb08a3856530",
+        "manifest_sha256": "9b0b555074a30f4878df8f7954a518631f6caeac26e78f261554fb748e19807f",
+        "checked_publisher_google": true
+      },
+      "network": "live providers via saved sessions",
+      "results": {
+        "onedrive": {
+          "files": 37,
+          "subdirectories": 6,
+          "fixture_bytes": 1737,
+          "status": "incomplete",
+          "error": "RuntimeError('OneDrive-Element konnte nicht sicher zugeordnet werden. / Could not verify the OneDrive item.')",
+          "queued": {
+            "43ce44e4af844be6bbc7f7532701aea3": {
+              "status": "blocked",
+              "error": "OneDrive-Element konnte nicht sicher zugeordnet werden. / Could not verify the OneDrive item."
+            }
+          },
+          "visible": [
+            "Connections",
+            "Transfers · 1 saved · 1 errors",
+            "Copy · QA D1 · Stopped – error · open details 0%",
+            "Copy · QA D1 · Stopped – error · open details 0%",
+            "QA D1",
+            "qa-v181-account-binding-status",
+            "Copy · QA D1 · Stopped – error · open details 0%",
+            "1 saved · 1 errors"
+          ],
+          "disposable_qa_folder_removed": true,
+          "temporary_oauth_removed": true,
+          "test_window_closed": true,
+          "owned_mount_removed": true
+        }
+      },
+      "case": "CLOUD-03",
+      "fixture_mode": "d1",
+      "scope": "Actual installed EXE and independent rclone downloads of unique synthetic children of explicitly authorized QA folders. Existing provider sessions; no new consent or account changes.",
+      "normal_profile_unchanged": true,
+      "raw_proof_sha256": "f8a1813edb19534449e1e9b7cf1842d0d685c004f145e6fe325995f3dd66b395"
+    }
+  }
+}
