@@ -1,0 +1,45 @@
+{
+  "case": "TRASH-07",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "status": "passed",
+  "scope": "real NTFS, two distinct Windows Qt processes with modules from verified frozen Windows package",
+  "installed_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+  "timing_gate": "Controlled checkpoint holds the genuine read during the second record. File I/O and recovery are real NTFS operations.",
+  "file_size_bytes": 16777216,
+  "file_count": 2,
+  "two_distinct_processes": true,
+  "process_ids": [
+    7436,
+    41120
+  ],
+  "data": {
+    "cancel": {
+      "cancel_clicked_while_verifying_second_record": true,
+      "one_durable_record_remaining": true,
+      "ui_reported_cancellation": true,
+      "elapsed_s": 0.219
+    },
+    "restart": {
+      "fresh_process_read_partial_history": true,
+      "visible_undo_completed": true,
+      "original_files_intact": true,
+      "recovery_copies_match_sha256": true
+    }
+  },
+  "fixture_cleaned": true,
+  "verified_embedded": {
+    "operations": "bba994e210c4c009425914e75e9044b8999d2f7b6881fbbcbc49e7235dfb5399",
+    "resumable_copy": "b46b0df21b935919757c1ad780cd321f61d312d335dec8726f9be8509c44f915",
+    "ui": "3646e81e6f9f682d36ae87b0fa30af462684cd939c050d6978f4f46465c45ec3",
+    "windows_native": "3a25a85ef7644e21ae645e3932b47c980eef54fafb76a4df3e6ace13096303a3"
+  }
+}

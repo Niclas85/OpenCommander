@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "e4adddd996adefebd5ef51122fb0e8eae5ca184903ceb1c0d0d2e920eb6165b2",
+  "matrix_sha256": "d67c0675469627fda985ba0c7b0eca3a7e900007984a785890110e6894288224",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 554,
-  "reference_count": 833,
+  "referenced_artifact_count": 555,
+  "reference_count": 834,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -603,11 +603,12 @@
     "TRASH-07": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 566530146cb2, nativer Qt-Prüflauf und 5f009db (Einzeldatei-Live-Nachtest)",
+      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 566530146cb2, nativer Qt-Prüflauf und 5f009db (Einzeldatei-Live-Nachtest) | v186 / c5f60039 (paketidentische Module in zwei nativen Qt-Prozessen)",
       "evidence": [
         "docs/evidence/windows-goal-local/reg-cloud-36-provider-replacement-undo-5f009db.json",
         "docs/evidence/windows-goal-local/trash-07-native-cancel-and-process-restart-20261211.json",
-        "docs/evidence/windows-goal-local/reg-fs-05-first-undo-windows-smb-v41-c7e17b9.json"
+        "docs/evidence/windows-goal-local/reg-fs-05-first-undo-windows-smb-v41-c7e17b9.json",
+        "docs/evidence/windows-goal-local/trash-07-v186-package-matched-undo-cancel-restart.json"
       ]
     },
     "AUTH-01": {
@@ -2176,6 +2177,7 @@
     "docs/evidence/windows-goal-local/trash-06-undo-conflicts-installed-v186.json": "5be72dc7643a67534eaf90c188f62cbff1f85c61b116d5b668e96f4fbc61fe91",
     "docs/evidence/windows-goal-local/trash-07-native-cancel-and-process-restart-20261211.json": "20ec89ce0dc58f18a17de01282efc3fa657852696890d994851d7fd310d84642",
     "docs/evidence/windows-goal-local/reg-fs-05-first-undo-windows-smb-v41-c7e17b9.json": "d8b68f36d61eb9d8bdebb14ce2ade4c9e0ecdb56a960fd46c2ed741a39edd1b9",
+    "docs/evidence/windows-goal-local/trash-07-v186-package-matched-undo-cancel-restart.json": "b5748abbfed04d786c32240ce28ebdabc1fa82a02cbfd3cf7739e55e27a165d4",
     "docs/evidence/windows-acceptance-20261208/final-targeted-ui.xml": "21ecb61accb6a6dd58ded1abd2a826b89a554023f86d569f3ff0381634f8673f",
     "docs/evidence/windows-acceptance-20261208/final-core.xml": "9352f516f6f1928812858bf667e3e5253244cf342bfad1f305d4842d9ccea785",
     "docs/evidence/windows-goal-local/reg-xp-137-oauth-port-lifetime-b7be091.json": "1c7a0772f899c71f202b838dd336f5bee8538d41efd0832925d0b138aa6dbd6d",
