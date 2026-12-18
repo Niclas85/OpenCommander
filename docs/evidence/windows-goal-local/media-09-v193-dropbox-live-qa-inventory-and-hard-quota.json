@@ -1,0 +1,32 @@
+{
+  "cases": [
+    "MEDIA-09",
+    "CLOUD-09"
+  ],
+  "build": "v193",
+  "commit": "d86ce537e0a372aeb770155e6af0dde4fcaa562f",
+  "exe_sha256": "2e5aaff6a7f6130ce1b7e7b99534f355b35f08a771ef848f7924d274f5892e27",
+  "utc": "2026-12-18T16:32:59.163925+00:00",
+  "source": "Dropbox live metadata, using the existing authorized saved session",
+  "listing_scope": "Only the eleven previously confirmed OpenCommander QA directories. Provider root not listed.",
+  "qa_folders_confirmed": 11,
+  "qa_folders_read": 11,
+  "folder_errors": [],
+  "returned_files_with_nonmatching_display_path": 0,
+  "scoped_distinct_files": 17,
+  "scoped_total_file_bytes": 29360700,
+  "scoped_videos": 0,
+  "scoped_videos_at_or_above_boundary": 0,
+  "qa_metadata_read_only_shared_files": 0,
+  "qa_metadata_files_in_shared_folder": 0,
+  "allocation_kind": "individual",
+  "allocated_bytes": 2147483648,
+  "used_bytes": 184377635,
+  "available_bytes": 1963106013,
+  "required_bytes": 2147483649,
+  "missing_bytes": 184377636,
+  "optimistic_free_bytes_after_removing_every_listed_qa_file": 1992466713,
+  "scope_limit": "Existing QA metadata alone does not prove the account's public-link policy. No sharing requests or file content reads were attempted.",
+  "remote_changes": false,
+  "normal_profile_unchanged": true
+}
