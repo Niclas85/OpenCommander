@@ -1,0 +1,51 @@
+{
+  "case": "DEVICE-06",
+  "package": {
+    "product_commit": "82e20ec48c4cb32fa13fefef2bef62ebec82089a",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "b784311900739293adb752fccb3c77d5bc27e797924fd6e623f48725af896c7c",
+    "zip_bytes": 127214749,
+    "bundle_exe_sha256": "88d00bd789d56bfd9e1485edaaed44f6b68588d5438165d5bc1fad49f506480c",
+    "manifest_sha256": "9cfa0cece15f342fac4044ae6971c73d3ef28def5e75d8d841b82085674c3590",
+    "checked_publisher_google": true
+  },
+  "status": "passed",
+  "exfat_serial": "1775278986",
+  "source_filename": "Grüße 日本語.bin",
+  "source_size": 3145728,
+  "historical_source_sha256": "739b0230c00a02b1c7a993bbb97f59e6adc351044cdb06f11023fc605c723858",
+  "source_sha256_before": "739b0230c00a02b1c7a993bbb97f59e6adc351044cdb06f11023fc605c723858",
+  "write_scope": "All targets, temporary files, and undo state were on local NTFS. The SanDisk was used as source only.",
+  "phases": {
+    "preview": {
+      "file": "0.txt",
+      "visible_content_verified": true,
+      "sha256": "4a31f3538925bbcbda013611e7e88a16a04e1c6b4247892ef7b91168949d83f0"
+    },
+    "keep_both": {
+      "copy_name": "Grüße 日本語 (2).bin",
+      "copy_sha256": "739b0230c00a02b1c7a993bbb97f59e6adc351044cdb06f11023fc605c723858",
+      "original_target_sha256": "fb948bdc4170fa88bf5cecb2c7c10ccaa1ac988ef1efc46799a49a803e654ee0"
+    },
+    "replace": {
+      "copy_sha256": "739b0230c00a02b1c7a993bbb97f59e6adc351044cdb06f11023fc605c723858",
+      "stored_destination_spelling": "Grüße 日本語.BIN"
+    },
+    "undo": {
+      "prior_target_sha256": "fb948bdc4170fa88bf5cecb2c7c10ccaa1ac988ef1efc46799a49a803e654ee0",
+      "control_sha256": "d5e2b5ebe342135fe64ea8775c732390b234ca7046f77ddce53fe006fee94828",
+      "restored_destination_spelling": "Grüße 日本語.BIN",
+      "only_local_outputs_undone": true
+    }
+  },
+  "actual_executable": "C:\\Users\\nikki\\AppData\\Local\\Programs\\OpenCommander-v194\\OpenCommander.exe",
+  "location_visible": [
+    "SanDisk (E:)",
+    "SanDisk (E:)"
+  ],
+  "source_sha256_after": "739b0230c00a02b1c7a993bbb97f59e6adc351044cdb06f11023fc605c723858",
+  "test_window_closed": true,
+  "package_baseline": "Windows v194 installed at user level",
+  "exfat_target_write_validation": "Still open. The original SanDisk was used only as read-only source and never ejected."
+}

@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "0e4f8428a26b70a77d0b916c3cc2b9b4347529e954bab1178c76cb59ffaa26cf",
+  "matrix_sha256": "fc103625771b6c168992f34d7bc0a56608f974884fec0fb246b0485fda36b1ce",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 576,
-  "reference_count": 860,
+  "referenced_artifact_count": 578,
+  "reference_count": 862,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -619,7 +619,7 @@
     "AUTH-01": {
       "priority": "P0",
       "recorded_result": "Teilbelegt",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v143 c2a13819 | v144 aa5005b1 | installierte v186 / c5f60039 (Live-Neustart und kontrollierte OAuth-Rückrufe) | v193 / d86ce537 (eingebettete Windows-Module mit echtem Browseraufruf)",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v143 c2a13819 | v144 aa5005b1 | installierte v186 / c5f60039 (Live-Neustart und kontrollierte OAuth-Rückrufe) | v193 / d86ce537 (eingebettete Windows-Module mit echtem Browseraufruf) | v194 / 82e20ec4 (installierte EXE)",
       "evidence": [
         "docs/evidence/windows-acceptance-20261208/final-targeted-ui.xml",
         "docs/evidence/windows-acceptance-20261208/final-core.xml",
@@ -631,7 +631,8 @@
         "docs/evidence/windows-goal-local/auth-01-windows-v144-renewable-draft-aa5005b1.json",
         "docs/evidence/windows-goal-local/windows-v186-three-live-cloud-qa-existing-sessions.json",
         "docs/evidence/windows-goal-local/auth-03-09-v186-browser-handoff-and-client-change.json",
-        "docs/evidence/windows-goal-local/auth-01-v193-live-provider-browser-entry.json"
+        "docs/evidence/windows-goal-local/auth-01-v193-live-provider-browser-entry.json",
+        "docs/evidence/windows-goal-local/windows-v194-user-install-and-saved-cloud-connections.json"
       ]
     },
     "AUTH-03": {
@@ -1638,7 +1639,7 @@
     "DEVICE-06": {
       "priority": "P1",
       "recorded_result": "Teilbelegt",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v146 / 469e1728 | v147 / 9cf148b5 | v183 / 27401dd2 (NTFS-D1) | v183 / 27401dd2 (NTFS und natives SMB in beide Richtungen) | v184 / e5da7abf (physischer SanDisk, lesend) | v185 / 00a86747 (physischer SanDisk lesend und SMB-D1) | installierte v186 / c5f60039 (physischer exFAT-Lesetest und natives SMB-D1)",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v146 / 469e1728 | v147 / 9cf148b5 | v183 / 27401dd2 (NTFS-D1) | v183 / 27401dd2 (NTFS und natives SMB in beide Richtungen) | v184 / e5da7abf (physischer SanDisk, lesend) | v185 / 00a86747 (physischer SanDisk lesend und SMB-D1) | installierte v186 / c5f60039 (physischer exFAT-Lesetest und natives SMB-D1) | v194 / 82e20ec4 (installierte EXE)",
       "evidence": [
         "docs/evidence/windows-acceptance-20261208/native-probes.json",
         "docs/evidence/windows-acceptance-20261208/host-and-exfat.json",
@@ -1659,7 +1660,8 @@
         "docs/evidence/windows-goal-local/device-06-v185-sandisk-and-native-smb-00a86747.json",
         "docs/evidence/windows-goal-local/windows-v186-standard-rights-ten-case-retest.json",
         "docs/evidence/windows-goal-local/device-06-v186-native-d1-smb-c5f60039.json",
-        "docs/evidence/windows-goal-local/windows-v186-read-only-device-prerequisites.json"
+        "docs/evidence/windows-goal-local/windows-v186-read-only-device-prerequisites.json",
+        "docs/evidence/windows-goal-local/device-06-v194-installed-exfat-read-preview-and-ntfs-undo.json"
       ]
     },
     "MEDIA-03": {
@@ -2217,6 +2219,7 @@
     "docs/evidence/windows-goal-local/windows-v186-three-live-cloud-qa-existing-sessions.json": "59453f3e23f0704e7abb982bbe6c452838a54cd7bd5010570b2a1a4ffcb70348",
     "docs/evidence/windows-goal-local/auth-03-09-v186-browser-handoff-and-client-change.json": "9c3f9d981349e4c5a85e0448e7b987998222dd96d5f42f065a955b100b9ae9fc",
     "docs/evidence/windows-goal-local/auth-01-v193-live-provider-browser-entry.json": "d7bd26d55b8141d90194b7e58aef2b560ccfa34efa57886b5c593284ac2a708f",
+    "docs/evidence/windows-goal-local/windows-v194-user-install-and-saved-cloud-connections.json": "87f372ca64d3ff5c071ca3d1998151b2ffc679360be1dc4f19c497d9e2158912",
     "docs/evidence/windows-goal-local/reg-cloud-32-windows-2f07efd.json": "657ef5a130c929a83e97f1fbc428f18411f741523e3a5c83b699814cb42f3d87",
     "docs/evidence/windows-goal-local/auth-03-native-oauth-abort-denial-timeout-restart-20261211.json": "40a0105642cea4fc891457370f2797d422e3878032ca9cc0e5044f6abe4bb05d",
     "docs/evidence/windows-goal-local/reg-auth-05-windows-onedrive-device-code-b7a1394.json": "3c451cbdb3fc55e727ee9408d93c22a9f621763ad2f1f196c04801038693ab52",
@@ -2493,6 +2496,7 @@
     "docs/evidence/windows-goal-local/device-06-v184-sandisk-readonly-folder-250-files-e5da7abf.json": "a9b41ced389948e11e70430cdb917f5680d26990c56b248670cac1cd5e854374",
     "docs/evidence/windows-goal-local/device-06-v185-sandisk-and-native-smb-00a86747.json": "5291f1c330dcd3cb0ce194212feded49dce4cd15acabfce8b90574b95501c40e",
     "docs/evidence/windows-goal-local/device-06-v186-native-d1-smb-c5f60039.json": "3704e96a94a90b92e8c128143ca4a77994ad6e2093fd91ea0b6859ea72d9d521",
+    "docs/evidence/windows-goal-local/device-06-v194-installed-exfat-read-preview-and-ntfs-undo.json": "d3568fe38837663874ce0257f3a925385bacb19420c7b1445f499033bbd285e7",
     "docs/evidence/windows-goal-local/windows-v149-context-menu-toolbar-preview-4b4f1fca.json": "820f565c204a0ca680d80dad8c542c05ec67220a1d1957a2b1c648e4ef70d516",
     "docs/evidence/windows-goal-local/media-05-audio-state.json": "61fd5eb7035ff6e3c9515eec7b74cd46f58254780654a2c583ff790b0a2bb673",
     "docs/evidence/windows-goal-local/media-08-native-local-single-image-b947691.json": "97b61eee163f02a00d8001d303023299ccfaeff758b6baf1e6c65f2755e7caf8",

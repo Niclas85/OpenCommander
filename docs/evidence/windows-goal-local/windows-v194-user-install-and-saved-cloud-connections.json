@@ -1,0 +1,75 @@
+{
+  "package": {
+    "build": "v194",
+    "product_commit": "82e20ec48c4cb32fa13fefef2bef62ebec82089a",
+    "installed_sha256": "88d00bd789d56bfd9e1485edaaed44f6b68588d5438165d5bc1fad49f506480c",
+    "zip_sha256": "b784311900739293adb752fccb3c77d5bc27e797924fd6e623f48725af896c7c",
+    "verified_files": 781,
+    "user_only": true,
+    "previous_installation_preserved": true,
+    "default_explorer_verbs_preserved": true,
+    "start_menu_and_explorer_verified": true
+  },
+  "native_profile_count_by_type": {
+    "onedrive": 1,
+    "drive": 1,
+    "dropbox": 1,
+    "iclouddrive": 1,
+    "sftp": 1
+  },
+  "normal_profile_preferences_and_navigation_preserved": true,
+  "active_language_matches_preserved_setting": true,
+  "no_new_sign_in": true,
+  "cloud_connections": {
+    "drive": {
+      "independent_qa_file_count": 1,
+      "root_opened_in_installed_app": true,
+      "entered_qa_location": true,
+      "pane_number": 1,
+      "status": "passed",
+      "actual_profile_connection": true,
+      "qa_folder_opened": true,
+      "independently_matched_visible_files": 1
+    },
+    "dropbox": {
+      "independent_qa_file_count": 1,
+      "root_opened_in_installed_app": true,
+      "entered_qa_location": true,
+      "pane_number": 1,
+      "status": "passed",
+      "actual_profile_connection": true,
+      "qa_folder_opened": true,
+      "independently_matched_visible_files": 1
+    },
+    "onedrive": {
+      "independent_qa_file_count": 1,
+      "root_opened_in_installed_app": true,
+      "entered_qa_location": true,
+      "pane_number": 1,
+      "status": "passed",
+      "actual_profile_connection": true,
+      "qa_folder_opened": true,
+      "independently_matched_visible_files": 1
+    },
+    "iclouddrive": {
+      "saved_connection_and_credentials_preserved": true,
+      "scope": "Read-only confirmed QA folder with copied existing session material. Password deliberately omitted.",
+      "saved_session_qa_request": "existing_session_not_usable_without_new_sign_in",
+      "provider_error_categories": [
+        "failed",
+        "invalid",
+        "session",
+        "error"
+      ],
+      "reported_http_codes": [],
+      "private_account_session_state_available": false,
+      "new_login_started": false,
+      "qa_config_removed": true
+    }
+  },
+  "normal_cloud_config_file_bytewise_preserved": true,
+  "history_preserved_bytewise": true,
+  "existing_job_database_data_preserved": true,
+  "remote_file_changes": false,
+  "test_windows_and_mounts_closed": true
+}
