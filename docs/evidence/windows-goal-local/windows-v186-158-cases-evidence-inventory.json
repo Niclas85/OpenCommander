@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "87b6152c207f0210637bba02f8ab88a023f3af6fa91f9d4a4dae33f2daad79a2",
+  "matrix_sha256": "6b3433fa1d92260294606b3dd7ae6f9443f5e6846369fefe1fab0e48c51770ae",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 548,
-  "reference_count": 826,
+  "referenced_artifact_count": 550,
+  "reference_count": 828,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -1946,10 +1946,12 @@
     "SAFE-09": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "c66626b",
+      "version_record": "c66626b | installierte v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/safe-09-package-handbook-c66626b.json",
-        "docs/evidence/windows-goal-local/safe-09-windows-help-routing-c66626b.xml"
+        "docs/evidence/windows-goal-local/safe-09-windows-help-routing-c66626b.xml",
+        "docs/evidence/windows-goal-local/safe-09-v186-installed-handbook-offline.json",
+        "docs/evidence/windows-goal-local/safe-09-v186-installed-handbook-offline.xml"
       ]
     },
     "START-09": {
@@ -2512,6 +2514,8 @@
     "docs/evidence/windows-goal-local/safe-07-windows-v77-background-task-lifetime-aef7b02.json": "b6970614d3a5df3d9e0f52c26b55091da189eb327d73ce4bcf50167b27e84fc4",
     "docs/evidence/windows-goal-local/safe-09-package-handbook-c66626b.json": "02521ce52ef329cf21341f87a38dcba03d5d216390e90793515b8bb3da10c91e",
     "docs/evidence/windows-goal-local/safe-09-windows-help-routing-c66626b.xml": "fd82739d203f79ee4704a5230dd7ec72386bc54cc271c9865194c10f2ad616f6",
+    "docs/evidence/windows-goal-local/safe-09-v186-installed-handbook-offline.json": "07cb43f2ff398d0c0756bc0288988dc91d30e84fcf4a4d9769bf88e8a46f7f2e",
+    "docs/evidence/windows-goal-local/safe-09-v186-installed-handbook-offline.xml": "c7ab070db2adeade57381ecec1b974e7a0ac1bab3ba198565d84ae1458c7e74f",
     "docs/evidence/windows-goal-local/start-09-optional-ffmpeg-packaged-b7be091.json": "bad1ba42da096e3660a13e72ca6ca1db49ec60669ad0703da9ee24beb3ec3d94",
     "docs/evidence/windows-goal-local/windows-v136-native-webclient-webdav-roundtrip-c6c7af34.json": "ba54efc4c26c7bf02390d62afeb838aecb54f51c0dfbfd8022561c8e2954cf79"
   }
