@@ -256,7 +256,8 @@ def test_native_network_copy_proves_published_bytes_against_checkpoint(tmp_path,
 
 
 @pytest.mark.parametrize('move', [False, True])
-def test_ntfs_queued_transfer_rejects_byte_identical_replacement_before_planning(tmp_path, move):
+@pytest.mark.parametrize('replace_source', [False, True], ids=['missing', 'replaced'])
+def test_ntfs_queued_transfer_rejects_missing_or_replaced_source_before_planning(tmp_path, move, replace_source):
     from opencommander.transfer_store import guards_for, mount_identity
 
     destination = tmp_path / 'destination'
@@ -273,16 +274,19 @@ def test_ntfs_queued_transfer_rejects_byte_identical_replacement_before_planning
     job.update(status='paused', manual_pause=True)
     engine.transfers.save(job)
     source.rename(original)
-    source.write_bytes(original.read_bytes())
-    os.utime(source, ns=(info.st_atime_ns, info.st_mtime_ns))
-    assert source.stat().st_ino != info.st_ino
+    if replace_source:
+        source.write_bytes(original.read_bytes())
+        os.utime(source, ns=(info.st_atime_ns, info.st_mtime_ns))
+        assert source.stat().st_ino != info.st_ino
     reopened = FileEngine(state)
-    with pytest.raises(SafetyError, match='Source file or folder was replaced'):
+    reason = 'was replaced' if replace_source else 'is missing'
+    with pytest.raises(SafetyError, match=f'Source file or folder {reason}'):
         reopened.transfer([source], destination, move=move, job_id=job['id'])
     assert list(destination.iterdir()) == [] and not reopened.history
     assert reopened.transfers.get(job['id'])['roots'] is None
-    assert source.read_bytes() == original.read_bytes()
-    source.rename(tmp_path / 'replacement.txt')
+    if replace_source:
+        assert source.read_bytes() == original.read_bytes()
+        source.rename(tmp_path / 'replacement.txt')
     original.rename(source)
     reopened.transfer([source], destination, move=move, job_id=job['id'])
     assert not reopened.transfers.jobs()

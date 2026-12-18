@@ -2467,8 +2467,9 @@ def check_source_identity(job, source):
         return
     try:
         unchanged = source_identity(source) == expected
-    except FileNotFoundError:
-        unchanged = False
+    except FileNotFoundError as error:
+        raise SafetyError('Quelldatei oder Quellordner fehlt. Original wiederherstellen und fortsetzen / '
+                          f'Source file or folder is missing. Restore the original and resume: {source}') from error
     if not unchanged:
         raise SafetyError('Die Quelldatei oder der Quellordner wurde ersetzt. Original wiederherstellen und fortsetzen / '
                           f'Source file or folder was replaced. Restore the original and resume: {source}')
