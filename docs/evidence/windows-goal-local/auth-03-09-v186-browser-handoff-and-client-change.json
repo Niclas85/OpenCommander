@@ -1,0 +1,163 @@
+{
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "google_cancel_identical_v186_exe_with_controlled_helper": {
+    "case": "AUTH-09",
+    "build": "Windows v186 x64",
+    "commit": "ab164fdcc8b305f523907e2bd503cc6ecb11e1dc",
+    "app_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "archive_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "private_helper_only": true,
+    "provider_requests": 0,
+    "real_credentials": false,
+    "phases": [
+      "blank_reconnect_kept_the_old_binding_and_cancel_removed_the_draft",
+      "partial_client_pair_explained_without_backend_start",
+      "replacement_client_is_only_in_the_draft_without_old_token",
+      "restarted_app_still_uses_the_original_session_after_cancelled_client_change",
+      "cleanup"
+    ],
+    "fixture_observations": [
+      "original-pair-and-token",
+      "new-pair-without-old-token",
+      "original-pair-and-token"
+    ],
+    "outcome": "passed",
+    "app_closed": true,
+    "original_config_unchanged": true
+  },
+  "google_success_identical_v186_exe_with_controlled_helper": {
+    "case": "AUTH-09",
+    "build": "Windows v186 x64",
+    "commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "app_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "archive_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "private_helper_only": true,
+    "provider_requests": 0,
+    "real_credentials": false,
+    "saved_config_was_original_until_verification": true,
+    "phases": [
+      "previous_profile_remained_unchanged_while_candidate_listing_was_pending",
+      "candidate_saved_after_the_scoped_file_list_was_verified",
+      "reopened_the_saved_profile_without_a_new_sign_in",
+      "cleanup"
+    ],
+    "new_client_and_renewable_token_saved_with_original_scope": true,
+    "unrelated_configuration_preserved": true,
+    "new_saved_client_reopened_with_no_new_sign_in": true,
+    "visible_fixture_file": "QA after client change.txt",
+    "outcome": "passed",
+    "test_mount_detached": true,
+    "fixture_observations": [
+      "new-pair-without-old-token",
+      "verifying-scoped-draft",
+      "mounted-scoped-saved-profile",
+      "listing-scoped-saved-profile",
+      "mounted-scoped-saved-profile",
+      "listing-scoped-saved-profile"
+    ],
+    "app_closed": true
+  },
+  "real_rclone_callback_and_isolated_edge_with_provider_redirect_blocked": {
+    "package": "v186",
+    "language": "en",
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "verified_frozen_modules": [
+      "ui",
+      "online_ui",
+      "rclone_runtime",
+      "cloud_config"
+    ],
+    "rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+    "runs": [
+      {
+        "kind": "launcher-accepted",
+        "oauth_attempt": {
+          "synthetic_client_selected": true,
+          "rclone_state_matched": true,
+          "callback_port": 53682,
+          "provider_host": "accounts.google.com"
+        },
+        "copy_link_visible": true,
+        "action_image": {
+          "repository_local_path": "build/qa-v186-executable-version/16e99263e0/launcher-accepted/sign-in-actions.png",
+          "sha256": "e753927fea0b1c735b88576cb2ac73a0cb436ad8c6ca8a2002f6185674ff9b2b"
+        },
+        "copied_link_matches_pending_attempt": true,
+        "alternate_browser": {
+          "browser": "Microsoft Edge headless, isolated user data",
+          "provider_https_attempted_via_local_proxy": true,
+          "provider_navigation_blocked": true,
+          "browser_exit_code": 0
+        },
+        "retry_keeps_same_loopback": true,
+        "loopback_released": true,
+        "late_link_discarded": true,
+        "no_login_draft_or_persistent_config_change": true,
+        "own_window_closed": true
+      },
+      {
+        "kind": "launcher-refused",
+        "oauth_attempt": {
+          "synthetic_client_selected": true,
+          "rclone_state_matched": true,
+          "callback_port": 53682,
+          "provider_host": "accounts.google.com"
+        },
+        "copy_link_visible": true,
+        "action_image": {
+          "repository_local_path": "build/qa-v186-executable-version/16e99263e0/launcher-refused/sign-in-actions.png",
+          "sha256": "738720621b37573949fd8678592d796f2836b64d9f4a46f50c4e7df8b78d4edb"
+        },
+        "copied_link_matches_pending_attempt": true,
+        "retry_keeps_same_loopback": true,
+        "loopback_released": true,
+        "late_link_discarded": true,
+        "no_login_draft_or_persistent_config_change": true,
+        "own_window_closed": true
+      }
+    ]
+  },
+  "abort_denial_timeout_restart_used_real_rclone_and_controlled_responses": {
+    "case": "AUTH-03",
+    "platform": "windows",
+    "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "provider_results": {
+      "dropbox": {
+        "cancel": true,
+        "superseded_browser_notification_ignored": true,
+        "denial": true,
+        "timeout": true,
+        "restart": true
+      },
+      "drive": {
+        "cancel": true,
+        "superseded_browser_notification_ignored": true,
+        "denial": true,
+        "timeout": true,
+        "restart": true
+      },
+      "onedrive": {
+        "cancel": true,
+        "superseded_browser_notification_ignored": true,
+        "denial": true,
+        "timeout": true,
+        "restart": true
+      }
+    },
+    "against_actual_native_rclone_loopback": true,
+    "provider_denial_was_simulated": true,
+    "timeout_override_seconds": 8,
+    "no_tokens_or_callback_values_written": true
+  },
+  "limits": "A real new consent with a second Google desktop OAuth client remains open. The native rclone login URLs were observed at loopback, not authorized at the providers. A fresh isolated Edge reached the deny-by-default proxy only. The successful client switch used a synthetic browser outcome in a separately copied v186 package."
+}
