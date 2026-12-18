@@ -1,0 +1,48 @@
+{
+  "case": "MEDIA-09",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "scope": "Installed Windows v186, actual bundled rclone and WinFsp; isolated Dropbox API and content responses on loopback only; controls read no cloud account.",
+  "announced_sizes": {
+    "QA Exact.mp4": 2147483648,
+    "QA Over.mp4": 2147483649,
+    "QA Control.png": 217
+  },
+  "oversize_notice": [
+    "Online-Medium zu groß / Online media too large (limit 2048 MiB)"
+  ],
+  "oversize_content_requests": 0,
+  "exact_content_requests": 1,
+  "exact_idle_seconds_after_headers": 29.92,
+  "exact_timeout_notice": [
+    "Online-Medium: Zeitüberschreitung / Online media timed out"
+  ],
+  "temporary_preview_cache_empty": true,
+  "status": "passed",
+  "retained_control_png_color_pixels": 14300,
+  "control_capture": {
+    "name": "dropbox-small-control.png",
+    "sha256": "23fbfdfcc51bdfe1aa9622c6a8aae4069ef11313ca40e4cc430f0513d58a9a88",
+    "width": 1056,
+    "height": 799,
+    "evidence_file": "media-09-v186-dropbox-control-after-timeout.png"
+  },
+  "control_content_requests": 4,
+  "control_bytes_sha256": "25c06087b69ec262a5487d884a1c8a2570a0c04f33fbaecfee179c2f7a642d8c",
+  "test_window_closed": true,
+  "fixture_mount_removed": true,
+  "observed_content_requests": {
+    "QA Control.png": 4,
+    "QA Exact.mp4": 6
+  },
+  "remaining_live_checks": "The isolated Dropbox server tests actual Windows mount and app behaviour, but supplies synthetic listings and data. A QA video over 2 GiB on real Dropbox and real iCloud Drive remains missing. The saved iCloud session was not usable in the previous scoped lookup.",
+  "harness_adjustment": "The first fixture exposed its synthetic config file to external-profile discovery, which switched to a live-style metadata listing instead of the privately configured WinFsp mount. The accepted run provided the synthetic connection only in the test mount process, and confined both test processes to the local proxy."
+}
