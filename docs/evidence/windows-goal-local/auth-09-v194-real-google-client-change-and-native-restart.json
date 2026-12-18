@@ -1,0 +1,43 @@
+{
+  "case": "AUTH-09",
+  "status": "passed",
+  "utc": "2026-12-18T22:50:51.085872+00:00",
+  "registered_client": "OpenCommander Windows Native QA 194",
+  "browser": "The already signed-in Google account explicitly approved the OpenCommander authorization. Local loopback success was visible. The temporary tabs were closed.",
+  "existing_auth09_v193_evidence": {
+    "path": "docs/evidence/windows-goal-local/auth-09-v193-live-google-client-selection-and-reconnect.json",
+    "sha256": "27fb61bf8ca94780c24178c8bf73cdcb78c8e0d0b23012408863a1465f1df04b",
+    "covered": "Blank and incomplete user input, real provider routing, cancelled changes retaining the previous configuration."
+  },
+  "production_package_modules_and_fresh_two_client_authorization": {
+    "case": "AUTH-09",
+    "build": "v194",
+    "commit": "82e20ec48c4cb32fa13fefef2bef62ebec82089a",
+    "exe_sha256": "88d00bd789d56bfd9e1485edaaed44f6b68588d5438165d5bc1fad49f506480c",
+    "protected_local_export_verified": true,
+    "second_client_distinct_from_packaged_publisher": true,
+    "scope": "New Google OAuth Desktop client associated only with the isolated profile. The first file list is scoped to the confirmed synthetic QA folder.",
+    "normal_profile_opened": false,
+    "remote_file_changes": false,
+    "status": "passed",
+    "actual_client_switch_started_with_old_token_excluded": true,
+    "previous_draft_remained_unchanged_during_authorization": true,
+    "fresh_consent_completed": true,
+    "scoped_qa_listing_visible": true,
+    "matched_qa_fixture_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+    "owned_test_window_and_mount_closed": true,
+    "callback_closed": true
+  },
+  "actual_installed_executable_restart": {
+    "actual_installed_v194_exe_after_restart": true,
+    "exe_sha256": "88d00bd789d56bfd9e1485edaaed44f6b68588d5438165d5bc1fad49f506480c",
+    "approved_qa_pane_opened_again": true,
+    "new_callback_started": false,
+    "matched_fixture_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+    "isolated_app_and_mount_closed": true
+  },
+  "qa_export_and_session_kept_in_protected_local_profile": true,
+  "related_case": {
+    "AUTH-01": "Google Drive variant passed end to end; OneDrive and Dropbox live consent still pending."
+  }
+}
