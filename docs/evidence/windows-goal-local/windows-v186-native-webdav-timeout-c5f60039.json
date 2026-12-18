@@ -1,0 +1,36 @@
+{
+  "case": "708-WEBDAV-LOCAL",
+  "build": "c5f60039",
+  "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+  "untrusted_certificate_rejected_without_profile": true,
+  "authenticated_tls_probe_timed_out": {
+    "visible_message": "WebDAV antwortet nicht rechtzeitig. / WebDAV server timed out.",
+    "response_held_seconds": 7.437,
+    "saved_profile_count": 0,
+    "mount_count": 0,
+    "transport": "Local HTTPS PROPFIND request received; response held until the packaged app timed out."
+  },
+  "bad_password_rejected_without_profile": true,
+  "valid_webdav_profile_connected": true,
+  "dialog_errors": [
+    "WebDAV-TLS-Zertifikat konnte nicht geprüft werden. / Could not verify the WebDAV TLS certificate.",
+    "WebDAV-Anmeldung abgelehnt. Benutzer, Passwort und Freigabe prüfen. / WebDAV sign-in rejected. Check your username, password and share permissions."
+  ],
+  "read_own_remote_file_sha256": "9168d6a7419df0c4871e5132f367d66b9a4584cd4ebdb52f3acad14ca664f62a",
+  "both_test_windows_closed": true,
+  "own_server_stopped": true,
+  "held_https_test_server_stopped": true,
+  "system_trust_store_unchanged": true,
+  "product": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "raw_proof_sha256": "73d9663b909faf42f19dd694df80ae1ad2e67db3ebbea76469d2d279e2071673",
+  "scope": "Unmodified Windows EXE, private application profiles and native WinFsp. Both HTTPS servers were local test endpoints. The previous live pCloud EU evidence remains separate."
+}
