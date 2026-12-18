@@ -1,0 +1,35 @@
+{
+  "scope": "Read-only local metadata audit of the normal Windows OpenCommander profile. No token values in evidence, no cloud requests or profile changes.",
+  "providers": {
+    "onedrive": {
+      "saved_connection": true,
+      "explicit_folder_path": false,
+      "explicit_provider_root_folder_id": false,
+      "mount_path_present": false
+    },
+    "drive": {
+      "saved_connection": true,
+      "explicit_folder_path": false,
+      "explicit_provider_root_folder_id": false,
+      "mount_path_present": false
+    },
+    "dropbox": {
+      "saved_connection": true,
+      "explicit_folder_path": false,
+      "explicit_provider_root_folder_id": false,
+      "mount_path_present": false
+    },
+    "iclouddrive": {
+      "saved_connection": true,
+      "explicit_folder_path": false,
+      "explicit_provider_root_folder_id": false,
+      "mount_path_present": false
+    }
+  },
+  "result": "No existing saved connection can be opened directly at an established QA boundary using the normal OpenCommander UI.",
+  "documented_icloud_qa_fixture": "The formerly retained iCloud QA folder is addressed by name. The shipped iCloud backend has no folder-ID root configuration and resolves paths via the parent listing.",
+  "practical_tests": {
+    "passed": 148,
+    "partial": 10
+  }
+}
