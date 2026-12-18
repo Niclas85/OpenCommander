@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "2cbbc42c2a40c2ae2efdb3e3b4caa5a42343db95c08d71b7f42a6f95e693baf5",
+  "matrix_sha256": "36322a74246f6f2f75332400c6331e695d6a1609a00cd5f618fea496cfeac06f",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 541,
-  "reference_count": 817,
+  "referenced_artifact_count": 542,
+  "reference_count": 818,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -489,13 +489,14 @@
     "REC-10": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v163 / fe9f5a75 | v164 / ab164fdc | v183 / 27401dd2 (Kurzabnahme)",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v163 / fe9f5a75 | v164 / ab164fdc | v183 / 27401dd2 (Kurzabnahme) | installierte v186 / c5f60039 (nativer WebClient/WebDAV)",
       "evidence": [
         "docs/evidence/windows-acceptance-20261208/desktop-lock.md",
         "docs/evidence/windows-goal-local/windows-macos-708-onedrive-and-native-retests-cd994f8.json",
         "docs/evidence/windows-goal-local/rec-10-windows-v163-native-webdav-move-cleanup-fe9f5a75.json",
         "docs/evidence/windows-goal-local/rec-10-windows-v164-webdav-first-resume-ab164fdc.json",
-        "docs/evidence/windows-goal-local/windows-v183-short-native-function-acceptance-27401dd2.json"
+        "docs/evidence/windows-goal-local/windows-v183-short-native-function-acceptance-27401dd2.json",
+        "docs/evidence/windows-goal-local/rec-10-v186-native-webdav-move-source-cleanup-recovery.json"
       ]
     },
     "REC-11": {
@@ -2129,6 +2130,7 @@
     "docs/evidence/windows-goal-local/rec-09-v186-native-drive-swap-resume.json": "ce5509123df5574f3d0503d6038e871d2da87cbe9c4f23a2027e98419e96b3f8",
     "docs/evidence/windows-goal-local/rec-10-windows-v163-native-webdav-move-cleanup-fe9f5a75.json": "b1dc0e0fba9d36faa164373e4ab797611e17bc85a05ab9d9371b680326f8c83d",
     "docs/evidence/windows-goal-local/rec-10-windows-v164-webdav-first-resume-ab164fdc.json": "c993ab0ea5a69e38116da2171ff3d1f0420c3bb0cbb7791144dc3a0c6901091f",
+    "docs/evidence/windows-goal-local/rec-10-v186-native-webdav-move-source-cleanup-recovery.json": "3c317cb26e966e95f8d490e32e0b88b7f952d182645898009e01ed3f82373583",
     "docs/evidence/windows-goal-local/reg-cloud-05-windows-dropbox-offline-cancel-439574e.json": "bf80e18f383a319e74b335b1ecccbb05c536362e74f40d0433898202edc58a3c",
     "docs/evidence/windows-goal-local/reg-cloud-09-windows-dropbox-local-cancel.json": "a0e6cbb8aed7a895b31057429ed5bf5dc4acdd115d116727c700e4b2e3777525",
     "docs/evidence/windows-goal-local/rec-11-windows-v139-native-webdav-online-cancel-71c8e46f.json": "4a825fb908ca5c1d83fba8dbb33d4c51b6be1e1a3cad80c47e5fafb3253d8de2",

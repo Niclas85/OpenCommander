@@ -1,0 +1,99 @@
+{
+  "case": "REC-10",
+  "variant": "Source cleanup interrupted after verified publication from native Windows WebDAV to NTFS",
+  "build": "Windows v186 x64",
+  "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+  "app_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+  "expected_sha256": {
+    "QA move original.bin": "1562fbf746f639408b559535bc8e163afb0023dc191941315ffa3fc3781784b0",
+    "QA upload control.txt": "b4bf39b7cbd9c8647ffba14e1c91f7201a8ea7ff8d97e3ed3d4c3b03be1fde0a",
+    "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+    "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+  },
+  "private_loopback_server": true,
+  "service_before": "4  RUNNING",
+  "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "used_test_vm": false,
+  "app_process_forced_to_stop": false,
+  "job_id": "8129fec9d6fa46e1b066b890ff3ecb26",
+  "verified_destination_sha256": "1562fbf746f639408b559535bc8e163afb0023dc191941315ffa3fc3781784b0",
+  "backup_sha256_before_resume": "1562fbf746f639408b559535bc8e163afb0023dc191941315ffa3fc3781784b0",
+  "interrupted_status": "blocked",
+  "interrupted_root_status": "cleanup",
+  "paused_history": [
+    false
+  ],
+  "blocked_snapshot": {
+    "name": "move-cleanup-interrupted.png",
+    "sha256": "f3cde3482cdb87d8dd267283374eb63a49e54831a016a165befec62fbf2b824d",
+    "width": 1400,
+    "height": 960,
+    "repository_local_path": "build/qa-v186-executable-version/e25863f839/move-cleanup-interrupted.png"
+  },
+  "published_ntfs_file_id": 562949957461459,
+  "blocked_card_labels": [
+    "Move · QA move original.bin · Stopped – error · open details · 99% · 550.8 KiB / 550.8 KiB",
+    "Move · QA move original.bin · Stopped – error · open details · 99% · 550.8 KiB / 550.8 KiB",
+    "Move · QA move original.bin · Stopped – error · open details · 99% · 550.8 KiB / 550.8 KiB"
+  ],
+  "phases": [
+    "verified_destination_and_original_backup_survived_cleanup_error",
+    "same_pending_move_and_identical_target_after_app_restart",
+    "resume_invoked_after_native_path_reconnected",
+    "cleanup_finished_without_duplicate_or_loss",
+    "cleanup"
+  ],
+  "resume_action": {
+    "Name": "Resume",
+    "Action": "invoke"
+  },
+  "seconds_from_first_resume_to_cleanup": 34.17,
+  "same_published_ntfs_file_after_resume": true,
+  "outcome": "passed",
+  "source_backup_removed": true,
+  "finished_move_receipt": "db03a6b444ad4941b51bfb29b3806a3c",
+  "final_sha256": {
+    "QA move original.bin": "1562fbf746f639408b559535bc8e163afb0023dc191941315ffa3fc3781784b0",
+    "QA upload control.txt": "b4bf39b7cbd9c8647ffba14e1c91f7201a8ea7ff8d97e3ed3d4c3b03be1fde0a",
+    "QA previous pane.txt": "323f912fab50b390000a4cb90021726f542bba82e89e8dfdaeb8c35ac958409c",
+    "QA independent sentinel.txt": "675a06ef072a5408669326d70f7af2fcd932f05c41a3d5228b9a05cb77ea5790"
+  },
+  "success_receipts": 1,
+  "no_staging_in_destination": true,
+  "test_app_closed": true,
+  "private_mapping_released": true,
+  "servers_closed": true,
+  "service_after": "4  RUNNING",
+  "source_wire_actions": [
+    {
+      "method": "MOVE",
+      "relative_path": "/QA move original.bin",
+      "status": 201
+    },
+    {
+      "method": "DELETE",
+      "relative_path": "/.OpenCommanderMove-0b6386a3656244ccb4370fd06ea3d367/QA move original.bin",
+      "status": 503
+    },
+    {
+      "method": "DELETE",
+      "relative_path": "/.OpenCommanderMove-0b6386a3656244ccb4370fd06ea3d367/QA move original.bin",
+      "status": 204
+    },
+    {
+      "method": "DELETE",
+      "relative_path": "/.OpenCommanderMove-0b6386a3656244ccb4370fd06ea3d367",
+      "status": 204
+    }
+  ]
+}
