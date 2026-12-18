@@ -1,0 +1,313 @@
+{
+  "case": "FILE-11",
+  "v186_baseline_ntfs_access_denied": {
+    "case": "FILE-11",
+    "package": {
+      "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "zip_bytes": 127207844,
+      "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+      "checked_publisher_google": true
+    },
+    "scope": "Installed EXE, real NTFS ACL on one owned disposable directory",
+    "source_sha256": "6ab454ae468be4be2554df474a3fa85c58eb14c9beccb9074a171629df090252",
+    "unrelated_destination_sha256": "5291c13119b9ea6e41de6825d19ec3cf64701232f0abda2ba0404df3e16fecee",
+    "independent_windows_denial_code": 5,
+    "blocked": {
+      "job_id": "7da4204653d146a385689abfe19403bb",
+      "header": [
+        "Copy · QA copy denied.bin · Stopped – error · open details · 0% · 0 B / 1.0 MiB",
+        "Copy · QA copy denied.bin · Stopped – error · open details · 0% · 0 B / 1.0 MiB",
+        "Copy · QA copy denied.bin · Stopped – error · open details · 0% · 0 B / 1.0 MiB"
+      ],
+      "detail": [
+        "Stopped – error · details below · 0% · 0 B / 1.0 MiB · 0 / 1 files\nTotal active time 0 s\n\n[WinError 5] Zugriff verweigert: '\\\\\\\\?\\\\C:\\\\Users\\\\nikki\\\\IdeaProjects\\\\OpenCommander-windows-acceptance-20261114\\\\build\\\\qa-v186-executable-version\\\\81f12cfc9f\\\\QA ACL Protected\\\\.OpenCommanderTransfer-dfcd8a9059c543a990caad3b69a8e6d6'"
+      ],
+      "no_published_target": true,
+      "no_success_receipt": true
+    },
+    "cancelled_without_source_or_target_change": true,
+    "successful_copy_after_restoring_original_acl_sha256": "6ab454ae468be4be2554df474a3fa85c58eb14c9beccb9074a171629df090252",
+    "status": "passed",
+    "undo_only_removed_own_copy": true,
+    "original_acl_restored": true,
+    "test_window_closed": true,
+    "raw_proof_sha256": "f655fade9d04a59f6761ae2be9f2cd18fff5c878ce39dd15f626136a9923f88c"
+  },
+  "v186_native_quota": {
+    "case": "REG-XP-016 / REC-03",
+    "package": "installed v186",
+    "product_commit": "c5f60039",
+    "archive_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "language": "en",
+    "files_verified": 781,
+    "initial_source_sha256": "8629c97e42cfc3355e3cb73ff85f0439975c469a1b5e13c65fcb5a24700149bc",
+    "target_volume": {
+      "fs": "OCQAQuota",
+      "capacity_bytes": 12582912,
+      "volume_serial": 557167655
+    },
+    "initial": {
+      "job_id": "02d934fd8cc8403ba27ab33c8c71deac",
+      "partial_bytes": 1048576,
+      "partial_sha256": "a184e296cb15e22b32a4c33c1750ad9026b662bd97e98c6de45ba455d684818a",
+      "target_free_before_pause": 5242368,
+      "control_sha256": "41819048812d29cb34e53173d14f38df7a4ec723817721d1d23a0b535923b43e"
+    },
+    "screenshots": [
+      {
+        "name": "paused-before-full.png",
+        "sha256": "4c31a38c8feaa2ee0f05b221905c3dfd9e94f8678019bacadde7c7993c3f59ef",
+        "original_sha256": "6fd49fabef402e85a2fbb2a8a5f6bf0423edf33740b58eede318001ecc4a764f"
+      },
+      {
+        "name": "stopped-at-target-enospc.png",
+        "sha256": "0f28757be752aa769fe8e22bbdbfd3dd1ee63773b7d0c006fd0f6fd4b970af94",
+        "original_sha256": "deadc431cbb483f99013e49bb5051a16c6bd617627c8b008df4323885ec47e21"
+      },
+      {
+        "name": "completed-after-freeing-space.png",
+        "sha256": "9dd5289a024736bf7c9545729503c1f5c0aa09743e2deaddd3ffb1813ca06df7",
+        "original_sha256": "fecd753963948b0b0cf3a852455ffe0c5183c11e53904ebfb828ab014edc49be"
+      }
+    ],
+    "blocked": {
+      "job_id": "02d934fd8cc8403ba27ab33c8c71deac",
+      "target_free": 1048064,
+      "error": "[Errno 28] No space left on device",
+      "partial_bytes": 4194304,
+      "partial_sha256": "5437a8f4ca0cba79b9351e81a4aa7fd6d7e47c5e487b69a9a66096160ac17f8f",
+      "public_destination_absent": true,
+      "receipts": 0,
+      "visible_card": [
+        "Copy · QA Quota Resume.bin · Stopped – error · open details · 50% · 4.0 MiB / 8.0 MiB",
+        "Copy · QA Quota Resume.bin · Stopped – error · open details · 50% · 4.0 MiB / 8.0 MiB",
+        "Copy · QA Quota Resume.bin · Stopped – error · open details · 50% · 4.0 MiB / 8.0 MiB"
+      ],
+      "visible_detail": "Stopped – error · details below · 50% · 4.0 MiB / 8.0 MiB · 0 / 1 files\nTotal active time 0 s\nQA Quota Resume.bin\nNot enough free space. Free up space, then choose Resume.\n[Errno 28] No space left on device"
+    },
+    "released": {
+      "free_bytes": 8388096,
+      "same_volume": true
+    },
+    "completed": {
+      "job_id": "02d934fd8cc8403ba27ab33c8c71deac",
+      "title": "Copy · QA Quota Resume.bin · Completed · 100% · 8.0 MiB / 8.0 MiB",
+      "target_sha256": "8629c97e42cfc3355e3cb73ff85f0439975c469a1b5e13c65fcb5a24700149bc",
+      "control_sha256": "41819048812d29cb34e53173d14f38df7a4ec723817721d1d23a0b535923b43e",
+      "receipts": 1
+    },
+    "undo_verified": true,
+    "result": "passed",
+    "owned_app_closed": true,
+    "owned_volume_closed": true,
+    "raw_proof_sha256": "a95a02cd9efc1f4b45261587b00da43ebe5d0a644dfae7bcbe39a8409404aeac"
+  },
+  "corrected_bundle": {
+    "product_commit": "d785e22c99ff444686783123a02687642ed0303e",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "8f229611179a779a677eed4d9392619f7cff0644746b7f8c2445c7821f02857b",
+    "zip_bytes": 127208350,
+    "bundle_exe_sha256": "8eb73be7240c4833e535819ab51dd30f06736814e3b55f2a520eb5a14ef8dffc",
+    "manifest_sha256": "a5d084669779eb9b21af24771ed23b94607f9f6a6e225597109697667e1efb7b",
+    "checked_publisher_google": true
+  },
+  "verified_archive_repository_path": "build/qa-v188-local-transfer-permissions/build-source/windows/artifacts/OpenCommander-windows-x64.zip",
+  "corrected_bundle_ntfs_acl": {
+    "en": {
+      "case": "FILE-11",
+      "package": {
+        "product_commit": "d785e22c99ff444686783123a02687642ed0303e",
+        "entries": 781,
+        "zip_members_verified": 781,
+        "zip_sha256": "8f229611179a779a677eed4d9392619f7cff0644746b7f8c2445c7821f02857b",
+        "zip_bytes": 127208350,
+        "bundle_exe_sha256": "8eb73be7240c4833e535819ab51dd30f06736814e3b55f2a520eb5a14ef8dffc",
+        "manifest_sha256": "a5d084669779eb9b21af24771ed23b94607f9f6a6e225597109697667e1efb7b",
+        "checked_publisher_google": true
+      },
+      "scope": "Installed EXE, real NTFS ACL on one owned disposable directory",
+      "source_sha256": "6ab454ae468be4be2554df474a3fa85c58eb14c9beccb9074a171629df090252",
+      "unrelated_destination_sha256": "5291c13119b9ea6e41de6825d19ec3cf64701232f0abda2ba0404df3e16fecee",
+      "independent_windows_denial_code": 5,
+      "ui_language": "en",
+      "localized_permission_guidance": "Access denied. Check read access to the source and write access to the destination.",
+      "blocked": {
+        "job_id": "36f9a6ab01714cfdb7d2d7833e26aca5",
+        "header": [
+          "Copy · QA copy denied.bin · Stopped – error · open details · 0% · 0 B / 1.0 MiB",
+          "Copy · QA copy denied.bin · Stopped – error · open details · 0% · 0 B / 1.0 MiB",
+          "Copy · QA copy denied.bin · Stopped – error · open details · 0% · 0 B / 1.0 MiB"
+        ],
+        "detail": [
+          "Stopped – error · details below · 0% · 0 B / 1.0 MiB · 0 / 1 files\nTotal active time 0 s\n\nAccess denied. Check read access to the source and write access to the destination. Then choose Resume.\n[WinError 5] Zugriff verweigert: '\\\\\\\\?\\\\C:\\\\Users\\\\nikki\\\\IdeaProjects\\\\OpenCommander-windows-acceptance-20261114\\\\build\\\\qa-v188-local-transfer-permissions\\\\9188a845b4\\\\QA ACL Protected\\\\.OpenCommanderTransfer-b78ee1597ecd4530b2c92ece06b5adcf'"
+        ],
+        "no_published_target": true,
+        "no_success_receipt": true
+      },
+      "cancelled_without_source_or_target_change": true,
+      "successful_copy_after_restoring_original_acl_sha256": "6ab454ae468be4be2554df474a3fa85c58eb14c9beccb9074a171629df090252",
+      "status": "passed",
+      "undo_only_removed_own_copy": true,
+      "original_acl_restored": true,
+      "test_window_closed": true,
+      "raw_proof_sha256": "0f8931c0e89b97cddd2c58cd32d06f50c6e8417719709260a2d317c49236e5fa"
+    },
+    "de": {
+      "case": "FILE-11",
+      "package": {
+        "product_commit": "d785e22c99ff444686783123a02687642ed0303e",
+        "entries": 781,
+        "zip_members_verified": 781,
+        "zip_sha256": "8f229611179a779a677eed4d9392619f7cff0644746b7f8c2445c7821f02857b",
+        "zip_bytes": 127208350,
+        "bundle_exe_sha256": "8eb73be7240c4833e535819ab51dd30f06736814e3b55f2a520eb5a14ef8dffc",
+        "manifest_sha256": "a5d084669779eb9b21af24771ed23b94607f9f6a6e225597109697667e1efb7b",
+        "checked_publisher_google": true
+      },
+      "scope": "Installed EXE, real NTFS ACL on one owned disposable directory",
+      "source_sha256": "6ab454ae468be4be2554df474a3fa85c58eb14c9beccb9074a171629df090252",
+      "unrelated_destination_sha256": "5291c13119b9ea6e41de6825d19ec3cf64701232f0abda2ba0404df3e16fecee",
+      "independent_windows_denial_code": 5,
+      "ui_language": "de",
+      "localized_permission_guidance": "Zugriff verweigert. Prüfe den Lesezugriff auf die Quelle und den Schreibzugriff auf das Ziel.",
+      "blocked": {
+        "job_id": "46d44923ae984ab7ae5c9d08dca89f05",
+        "header": [
+          "Kopieren · QA copy denied.bin · Angehalten – Fehler · Details öffnen · 0% · 0 B / 1.0 MiB",
+          "Kopieren · QA copy denied.bin · Angehalten – Fehler · Details öffnen · 0% · 0 B / 1.0 MiB",
+          "Kopieren · QA copy denied.bin · Angehalten – Fehler · Details öffnen · 0% · 0 B / 1.0 MiB"
+        ],
+        "detail": [
+          "Angehalten – Fehler · Details unten · 0% · 0 B / 1.0 MiB · 0 / 1 Dateien\nZeit insgesamt (aktiv) 0 s\n\nZugriff verweigert. Prüfe den Lesezugriff auf die Quelle und den Schreibzugriff auf das Ziel. Wähle danach «Fortsetzen».\n[WinError 5] Zugriff verweigert: '\\\\\\\\?\\\\C:\\\\Users\\\\nikki\\\\IdeaProjects\\\\OpenCommander-windows-acceptance-20261114\\\\build\\\\qa-v188-local-transfer-permissions\\\\36a25d830e\\\\QA ACL Protected\\\\.OpenCommanderTransfer-87d2c07836b4494c9502a315ca60a954'"
+        ],
+        "no_published_target": true,
+        "no_success_receipt": true
+      },
+      "cancelled_without_source_or_target_change": true,
+      "successful_copy_after_restoring_original_acl_sha256": "6ab454ae468be4be2554df474a3fa85c58eb14c9beccb9074a171629df090252",
+      "status": "passed",
+      "undo_only_removed_own_copy": true,
+      "original_acl_restored": true,
+      "test_window_closed": true,
+      "raw_proof_sha256": "65672c81a52f0b596326f23de6699ea5d4012af003c2723d35c73ec1718ac355"
+    }
+  },
+  "corrected_bundle_permission_retry_same_job": {
+    "case": "FILE-11",
+    "package": {
+      "product_commit": "d785e22c99ff444686783123a02687642ed0303e",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "8f229611179a779a677eed4d9392619f7cff0644746b7f8c2445c7821f02857b",
+      "zip_bytes": 127208350,
+      "bundle_exe_sha256": "8eb73be7240c4833e535819ab51dd30f06736814e3b55f2a520eb5a14ef8dffc",
+      "manifest_sha256": "a5d084669779eb9b21af24771ed23b94607f9f6a6e225597109697667e1efb7b",
+      "checked_publisher_google": true
+    },
+    "scope": "Installed EXE, real NTFS ACL on one owned disposable directory",
+    "source_sha256": "6ab454ae468be4be2554df474a3fa85c58eb14c9beccb9074a171629df090252",
+    "unrelated_destination_sha256": "5291c13119b9ea6e41de6825d19ec3cf64701232f0abda2ba0404df3e16fecee",
+    "independent_windows_denial_code": 5,
+    "ui_language": "en",
+    "localized_permission_guidance": "Access denied. Check read access to the source and write access to the destination.",
+    "blocked": {
+      "job_id": "70d0d8d91d5c491bad3d8fce340397e4",
+      "header": [
+        "Copy · QA copy denied.bin · Stopped – error · open details · 0% · 0 B / 1.0 MiB",
+        "Copy · QA copy denied.bin · Stopped – error · open details · 0% · 0 B / 1.0 MiB",
+        "Copy · QA copy denied.bin · Stopped – error · open details · 0% · 0 B / 1.0 MiB"
+      ],
+      "detail": [
+        "Stopped – error · details below · 0% · 0 B / 1.0 MiB · 0 / 1 files\nTotal active time 0 s\n\nAccess denied. Check read access to the source and write access to the destination. Then choose Resume.\n[WinError 5] Zugriff verweigert: '\\\\\\\\?\\\\C:\\\\Users\\\\nikki\\\\IdeaProjects\\\\OpenCommander-windows-acceptance-20261114\\\\build\\\\qa-v188-local-transfer-permissions\\\\498a5bc0ec\\\\QA ACL Protected\\\\.OpenCommanderTransfer-198b62b202b244f9a7bc8627fb6e715c'"
+      ],
+      "no_published_target": true,
+      "no_success_receipt": true
+    },
+    "same_job_resumed_after_acl_restored": "70d0d8d91d5c491bad3d8fce340397e4",
+    "successful_copy_after_restoring_original_acl_sha256": "6ab454ae468be4be2554df474a3fa85c58eb14c9beccb9074a171629df090252",
+    "status": "passed",
+    "undo_only_removed_own_copy": true,
+    "original_acl_restored": true,
+    "test_window_closed": true,
+    "raw_proof_sha256": "7fcdfa4a6b1a5831770ce82d7de71a248c327a4b941445359192baea4f5a43c9"
+  },
+  "corrected_bundle_native_quota": {
+    "case": "REG-XP-016 / REC-03",
+    "package": "v188",
+    "product_commit": "d785e22c99ff444686783123a02687642ed0303e",
+    "archive_sha256": "8f229611179a779a677eed4d9392619f7cff0644746b7f8c2445c7821f02857b",
+    "exe_sha256": "8eb73be7240c4833e535819ab51dd30f06736814e3b55f2a520eb5a14ef8dffc",
+    "language": "en",
+    "files_verified": 781,
+    "initial_source_sha256": "f784c413345c3b42d946251ea8a92c30a0155d8c455a923ce7b71659ee635fde",
+    "target_volume": {
+      "fs": "OCQAQuota",
+      "capacity_bytes": 12582912,
+      "volume_serial": 557167998
+    },
+    "initial": {
+      "job_id": "2a564d7916df4dd89f5a3571ec265a39",
+      "partial_bytes": 1048576,
+      "partial_sha256": "527124221ff97e054b5beb126b3cdb30ff9f182bedfd23c0690e47f3efb2a73c",
+      "target_free_before_pause": 5242368,
+      "control_sha256": "41819048812d29cb34e53173d14f38df7a4ec723817721d1d23a0b535923b43e"
+    },
+    "screenshots": [
+      {
+        "name": "paused-before-full.png",
+        "sha256": "4c31a38c8feaa2ee0f05b221905c3dfd9e94f8678019bacadde7c7993c3f59ef",
+        "original_sha256": "998e0a304df13203ae2eb446ff8b6d2efede79337bf818abc511a6184bd78b2d"
+      },
+      {
+        "name": "stopped-at-target-enospc.png",
+        "sha256": "4cc0fa6b07b15d4dd715bf0ae87d33cab34046808b2bccb3cc40875eee9df5d2",
+        "original_sha256": "7e685054fa6b80f31bfe687b21712c8c92667a881e27e64623d290e28f9b4423"
+      },
+      {
+        "name": "completed-after-freeing-space.png",
+        "sha256": "9dd5289a024736bf7c9545729503c1f5c0aa09743e2deaddd3ffb1813ca06df7",
+        "original_sha256": "d4d15c4186cd5e107c529f4eebd3645aca49a3bbbadddb4485634bde4054dee5"
+      }
+    ],
+    "blocked": {
+      "job_id": "2a564d7916df4dd89f5a3571ec265a39",
+      "target_free": 1048064,
+      "error": "[Errno 28] No space left on device",
+      "partial_bytes": 4194304,
+      "partial_sha256": "b61e6e3b730c6107ef51d162c8074b69ed95af12fd489260f750d63c46318ea2",
+      "public_destination_absent": true,
+      "receipts": 0,
+      "visible_card": [
+        "Copy · QA Quota Resume.bin · Stopped – error · open details · 50% · 4.0 MiB / 8.0 MiB",
+        "Copy · QA Quota Resume.bin · Stopped – error · open details · 50% · 4.0 MiB / 8.0 MiB",
+        "Copy · QA Quota Resume.bin · Stopped – error · open details · 50% · 4.0 MiB / 8.0 MiB"
+      ],
+      "visible_detail": "Stopped – error · details below · 50% · 4.0 MiB / 8.0 MiB · 0 / 1 files\nTotal active time 0 s\nQA Quota Resume.bin\nNot enough free space. Free up space, then choose Resume.\n[Errno 28] No space left on device"
+    },
+    "released": {
+      "free_bytes": 8388096,
+      "same_volume": true
+    },
+    "completed": {
+      "job_id": "2a564d7916df4dd89f5a3571ec265a39",
+      "title": "Copy · QA Quota Resume.bin · Completed · 100% · 8.0 MiB / 8.0 MiB",
+      "target_sha256": "f784c413345c3b42d946251ea8a92c30a0155d8c455a923ce7b71659ee635fde",
+      "control_sha256": "41819048812d29cb34e53173d14f38df7a4ec723817721d1d23a0b535923b43e",
+      "receipts": 1
+    },
+    "undo_verified": true,
+    "result": "passed",
+    "owned_app_closed": true,
+    "owned_volume_closed": true,
+    "raw_proof_sha256": "d861e72461f16dbabd4fa669d97c221603fe8df1ea6d95adc2079810e03773dc"
+  },
+  "source_regression": "Two parametrized transfers passed. Both languages explain disk-full and access-denied failures and preserve the raw diagnostic while making Resume visible.",
+  "test_environment": "Real NTFS deny ACL on a disposable folder and an isolated 12 MiB WinFsp memory volume. Desktop, regular installation, physical volumes and existing profiles were preserved.",
+  "legacy_harness_label": "The raw v186 quota test retained a v73 banner from its driver. Both EXE and ZIP SHA-256 matched the installed v186 baseline, and the manifest verified all 781 entries."
+}

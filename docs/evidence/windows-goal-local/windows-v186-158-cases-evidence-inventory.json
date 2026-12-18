@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "56b24dca7a3b1e086f3b118ad0a0f202646b391f1f1845350ecefca3c1ecd186",
+  "matrix_sha256": "fdaddae5636188c4bc6ddb5fd74e91e1e331293b73dc9db2f8adac7ee20d0dd8",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 520,
-  "reference_count": 785,
+  "referenced_artifact_count": 521,
+  "reference_count": 786,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -195,11 +195,12 @@
     "FILE-11": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP fda8f66a1cbf",
+      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP fda8f66a1cbf | installiertes v186 / c5f60039 und entpacktes Korrekturpaket d785e22c",
       "evidence": [
         "docs/evidence/windows-goal-local/file-11-native-f5-full-disk-and-permission-20261211.json",
         "docs/evidence/windows-goal-local/file-11-native-f5-permission-denied-c66626b.json",
-        "docs/evidence/windows-goal-local/reg-fs-02-windows-full-copy-restart-3dd30fe.json"
+        "docs/evidence/windows-goal-local/reg-fs-02-windows-full-copy-restart-3dd30fe.json",
+        "docs/evidence/windows-goal-local/file-11-v186-v188-native-enospc-and-acl.json"
       ]
     },
     "FILE-12": {
@@ -1995,6 +1996,7 @@
     "docs/evidence/windows-goal-local/file-11-native-f5-full-disk-and-permission-20261211.json": "ac2ea879d36d59be167e0574f6d13b7e1950f8fb871aebd1d4bb2ed4b9bb485b",
     "docs/evidence/windows-goal-local/file-11-native-f5-permission-denied-c66626b.json": "2a83ea058099c92ffcff921b67daf761e1224f99ac8b542fb716354349874e7f",
     "docs/evidence/windows-goal-local/reg-fs-02-windows-full-copy-restart-3dd30fe.json": "1bc283df42206fb3a3c4e98ca39561bb034e2461d1645be2ca868aa4811644ae",
+    "docs/evidence/windows-goal-local/file-11-v186-v188-native-enospc-and-acl.json": "bdbc35ce4fcccb1290b53e2c926dc57d7593aa17a80d07c99ed2a2f5bd6ff8a8",
     "docs/evidence/windows-goal-local/file-12-webdav-winfsp-signed-smb-d1.json": "a7539743e78227c23869d552f7d0dcdecfe321bd7b3c57c38c54db6131bc64e7",
     "docs/evidence/windows-goal-local/windows-smb-integrity-4f0e047.json": "baac6b8488c2a9a089a104cb8bbbd0f0376280729260c04b7fc6a744ebe17ce0",
     "docs/evidence/windows-goal-local/reg-cloud-10-11-windows-direct-drive-writeback-439574e.json": "eb070422868c3b05b7e81154cf788966595498a17059cf0e1afed0874d7e2094",
