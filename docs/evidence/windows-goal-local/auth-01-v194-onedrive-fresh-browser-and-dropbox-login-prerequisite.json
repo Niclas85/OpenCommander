@@ -1,0 +1,65 @@
+{
+  "case": "AUTH-01",
+  "status": "partial",
+  "utc": "2026-12-18T22:54:27.715940+00:00",
+  "google_drive": {
+    "status": "passed",
+    "proof": "docs/evidence/windows-goal-local/auth-09-v194-real-google-client-change-and-native-restart.json",
+    "sha256": "83ee1cfe56b4ee095ffead05b5dd0f03d78e2b96b22f33fb851f8a2c6ec441a7"
+  },
+  "onedrive": {
+    "browser": "The existing authenticated Microsoft session completed a fresh OAuth exchange for the separate profile. The local Success page was visible. No account password was entered.",
+    "fresh_session": {
+      "case": "AUTH-01",
+      "provider": "onedrive",
+      "build": "v194",
+      "commit": "82e20ec48c4cb32fa13fefef2bef62ebec82089a",
+      "exe_sha256": "88d00bd789d56bfd9e1485edaaed44f6b68588d5438165d5bc1fad49f506480c",
+      "status": "passed",
+      "separate_synthetic_qa_directory": true,
+      "remote_file_changes": false,
+      "browser_handoff": true,
+      "expected_provider": "login.microsoftonline.com",
+      "normal_profile_unchanged": true,
+      "onedrive_steps_completed": [
+        "config_drive_ok",
+        "config_driveid",
+        "config_type"
+      ],
+      "fresh_consent_completed": true,
+      "scoped_qa_listing_visible": true,
+      "matched_qa_fixture_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+      "owned_window_and_mount_closed": true,
+      "callback_closed": true
+    },
+    "installed_application_restart": {
+      "actual_installed_v194_exe_after_restart": true,
+      "exe_sha256": "88d00bd789d56bfd9e1485edaaed44f6b68588d5438165d5bc1fad49f506480c",
+      "approved_qa_pane_opened_again": true,
+      "new_callback_started": false,
+      "matched_fixture_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+      "isolated_app_and_mount_closed": true
+    }
+  },
+  "dropbox": {
+    "browser": "The real authorization page requested a Dropbox account sign-in. The attempt was cancelled without creating credentials or granting account access.",
+    "test": {
+      "case": "AUTH-01",
+      "provider": "dropbox",
+      "build": "v194",
+      "commit": "82e20ec48c4cb32fa13fefef2bef62ebec82089a",
+      "exe_sha256": "88d00bd789d56bfd9e1485edaaed44f6b68588d5438165d5bc1fad49f506480c",
+      "status": "partial",
+      "separate_synthetic_qa_directory": true,
+      "remote_file_changes": false,
+      "browser_handoff": true,
+      "expected_provider": "www.dropbox.com",
+      "normal_profile_unchanged": true,
+      "browser_requested_account_login": true,
+      "exception": "TimeoutError",
+      "owned_window_and_mount_closed": true,
+      "callback_closed": true
+    }
+  },
+  "remaining": "E2E Dropbox browser consent and first scoped QA directory listing in Windows v194."
+}

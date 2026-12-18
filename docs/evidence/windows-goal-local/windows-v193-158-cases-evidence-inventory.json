@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "46d38f122ecb9a0ffdf2db54919be6be9699e4f06cae45610c689286c546fb51",
+  "matrix_sha256": "984214918c74a80efb180223a50077c9e4fc2c6d9dfeca24fbd5d6d383b259aa",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 583,
-  "reference_count": 869,
+  "referenced_artifact_count": 584,
+  "reference_count": 870,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -633,7 +633,8 @@
         "docs/evidence/windows-goal-local/auth-03-09-v186-browser-handoff-and-client-change.json",
         "docs/evidence/windows-goal-local/auth-01-v193-live-provider-browser-entry.json",
         "docs/evidence/windows-goal-local/windows-v194-user-install-and-saved-cloud-connections.json",
-        "docs/evidence/windows-goal-local/auth-09-v194-real-google-client-change-and-native-restart.json"
+        "docs/evidence/windows-goal-local/auth-09-v194-real-google-client-change-and-native-restart.json",
+        "docs/evidence/windows-goal-local/auth-01-v194-onedrive-fresh-browser-and-dropbox-login-prerequisite.json"
       ]
     },
     "AUTH-03": {
@@ -2228,6 +2229,7 @@
     "docs/evidence/windows-goal-local/auth-01-v193-live-provider-browser-entry.json": "d7bd26d55b8141d90194b7e58aef2b560ccfa34efa57886b5c593284ac2a708f",
     "docs/evidence/windows-goal-local/windows-v194-user-install-and-saved-cloud-connections.json": "87f372ca64d3ff5c071ca3d1998151b2ffc679360be1dc4f19c497d9e2158912",
     "docs/evidence/windows-goal-local/auth-09-v194-real-google-client-change-and-native-restart.json": "83ee1cfe56b4ee095ffead05b5dd0f03d78e2b96b22f33fb851f8a2c6ec441a7",
+    "docs/evidence/windows-goal-local/auth-01-v194-onedrive-fresh-browser-and-dropbox-login-prerequisite.json": "89af76383660348deb93c94f3cafde88003616935ba638bfe73dc65fb3ac9436",
     "docs/evidence/windows-goal-local/reg-cloud-32-windows-2f07efd.json": "657ef5a130c929a83e97f1fbc428f18411f741523e3a5c83b699814cb42f3d87",
     "docs/evidence/windows-goal-local/auth-03-native-oauth-abort-denial-timeout-restart-20261211.json": "40a0105642cea4fc891457370f2797d422e3878032ca9cc0e5044f6abe4bb05d",
     "docs/evidence/windows-goal-local/reg-auth-05-windows-onedrive-device-code-b7a1394.json": "3c451cbdb3fc55e727ee9408d93c22a9f621763ad2f1f196c04801038693ab52",
