@@ -1,0 +1,207 @@
+{
+  "case": "JOB-06",
+  "method": "Installed v186 with real native WinFsp I/O through a controlled WebDAV loopback. The server wrote the first 2 MiB of an 8 MiB file and held the rest during all measured actions. The UI ran on a separate native Windows desktop. Actions use Windows mouse/button messages, Enter, or SetWindowPos, with observation by window visibility, window position, or UI Automation for the local-folder row. The WM_NULL measurement is a separate responsiveness probe.",
+  "build": "Installed Windows v186 / c5f60039",
+  "runs": [
+    {
+      "case": "JOB-06",
+      "package": "Windows v186 / c5f60039",
+      "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+      "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "observations": [
+        {
+          "action": "settings_dialog_visible",
+          "elapsed_ms": 40.46
+        },
+        {
+          "action": "online_locations_dialog_visible",
+          "elapsed_ms": 53.85
+        },
+        {
+          "action": "tools_popup_visible",
+          "elapsed_ms": 12.87
+        },
+        {
+          "action": "window_position_changed",
+          "elapsed_ms": 4.35
+        },
+        {
+          "action": "settings_dialog_visible",
+          "elapsed_ms": 18.38
+        },
+        {
+          "action": "online_locations_dialog_visible",
+          "elapsed_ms": 14.19
+        },
+        {
+          "action": "tools_popup_visible",
+          "elapsed_ms": 13.49
+        },
+        {
+          "action": "window_position_changed",
+          "elapsed_ms": 4.28
+        },
+        {
+          "action": "local_folder_content_visible",
+          "elapsed_ms": 235.48
+        }
+      ],
+      "actual_response_bytes_before_ui": 2097152,
+      "input_content_size": 8388608,
+      "status": "passed",
+      "target_sha256": "4316b9cbd275ed597bbb5f88a0ad8baa8ae791bc225b0304382c011f84604e9a",
+      "local_marker_sha256": "5793f4ee015bef92d246abf61f45046ec79187b4a20d3e46ad28ceec5730edd2",
+      "independent_control_sha256": "23367708d51e18b1b25719fb18e93b848945f42b5fcaf2dafe5aabc8fb9725b6",
+      "owned_test_window_closed": true,
+      "mount_process_closed": true,
+      "windows_message_probe": {
+        "count": 177,
+        "timeouts": 0,
+        "maximum_ms": 134.87
+      },
+      "raw_evidence": {
+        "path": "build/qa-v186-executable-version/5a7ec327e9/responsiveness-proof.json",
+        "sha256": "476665c57e8c0a65adf55b70cc02eeeccc7c4754be36c52cb61d0b13e2b6b791"
+      }
+    },
+    {
+      "case": "JOB-06",
+      "package": "Windows v186 / c5f60039",
+      "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+      "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "observations": [
+        {
+          "action": "settings_dialog_visible",
+          "elapsed_ms": 35.58
+        },
+        {
+          "action": "online_locations_dialog_visible",
+          "elapsed_ms": 54.37
+        },
+        {
+          "action": "tools_popup_visible",
+          "elapsed_ms": 13.94
+        },
+        {
+          "action": "window_position_changed",
+          "elapsed_ms": 4.31
+        },
+        {
+          "action": "settings_dialog_visible",
+          "elapsed_ms": 18.38
+        },
+        {
+          "action": "online_locations_dialog_visible",
+          "elapsed_ms": 17.54
+        },
+        {
+          "action": "tools_popup_visible",
+          "elapsed_ms": 53.95
+        },
+        {
+          "action": "window_position_changed",
+          "elapsed_ms": 4.46
+        },
+        {
+          "action": "local_folder_content_visible",
+          "elapsed_ms": 262.25
+        }
+      ],
+      "actual_response_bytes_before_ui": 2097152,
+      "input_content_size": 8388608,
+      "status": "passed",
+      "target_sha256": "4316b9cbd275ed597bbb5f88a0ad8baa8ae791bc225b0304382c011f84604e9a",
+      "local_marker_sha256": "5793f4ee015bef92d246abf61f45046ec79187b4a20d3e46ad28ceec5730edd2",
+      "independent_control_sha256": "23367708d51e18b1b25719fb18e93b848945f42b5fcaf2dafe5aabc8fb9725b6",
+      "owned_test_window_closed": true,
+      "mount_process_closed": true,
+      "windows_message_probe": {
+        "count": 178,
+        "timeouts": 0,
+        "maximum_ms": 149.78
+      },
+      "raw_evidence": {
+        "path": "build/qa-v186-executable-version/ebfaae62e4/responsiveness-proof.json",
+        "sha256": "506c305fe8138ad79f836ee281751c0cdc67411e1210ddcda8d107e21265d19b"
+      }
+    },
+    {
+      "case": "JOB-06",
+      "package": "Windows v186 / c5f60039",
+      "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+      "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "observations": [
+        {
+          "action": "settings_dialog_visible",
+          "elapsed_ms": 36.22
+        },
+        {
+          "action": "online_locations_dialog_visible",
+          "elapsed_ms": 50.68
+        },
+        {
+          "action": "tools_popup_visible",
+          "elapsed_ms": 13.66
+        },
+        {
+          "action": "window_position_changed",
+          "elapsed_ms": 4.37
+        },
+        {
+          "action": "settings_dialog_visible",
+          "elapsed_ms": 22.42
+        },
+        {
+          "action": "online_locations_dialog_visible",
+          "elapsed_ms": 18.04
+        },
+        {
+          "action": "tools_popup_visible",
+          "elapsed_ms": 13.47
+        },
+        {
+          "action": "window_position_changed",
+          "elapsed_ms": 4.4
+        },
+        {
+          "action": "local_folder_content_visible",
+          "elapsed_ms": 243.18,
+          "uia_queries": [
+            {
+              "began_ms": 2.82,
+              "ended_ms": 227.34,
+              "marker_visible": false
+            },
+            {
+              "began_ms": 239.54,
+              "ended_ms": 243.1,
+              "marker_visible": true
+            }
+          ]
+        }
+      ],
+      "actual_response_bytes_before_ui": 2097152,
+      "input_content_size": 8388608,
+      "status": "passed",
+      "target_sha256": "4316b9cbd275ed597bbb5f88a0ad8baa8ae791bc225b0304382c011f84604e9a",
+      "local_marker_sha256": "5793f4ee015bef92d246abf61f45046ec79187b4a20d3e46ad28ceec5730edd2",
+      "independent_control_sha256": "23367708d51e18b1b25719fb18e93b848945f42b5fcaf2dafe5aabc8fb9725b6",
+      "owned_test_window_closed": true,
+      "mount_process_closed": true,
+      "windows_message_probe": {
+        "count": 173,
+        "timeouts": 0,
+        "maximum_ms": 138.89
+      },
+      "raw_evidence": {
+        "path": "build/qa-v186-executable-version/0cd8d59081/responsiveness-proof.json",
+        "sha256": "6e43469f7be10bdfb56df4984e7f1437dd570a2c516914d3bae0570ab90f224e"
+      }
+    }
+  ],
+  "threshold_observation": "One local-folder observation exceeded the 250 ms preferred target but remained under the 1 s limit. The figures measure input to observation including the UI Automation lookup for its row. On the diagnostic run the first UI Automation query took about 225 ms; the next returned the visible row at 243 ms. The scan timing alone does not identify when Windows first painted the row.",
+  "harness_adjustments": "Before the three recorded passes, the harness had to account for the settings dialog closing when opening the online manager and use a selected folder row plus Enter rather than a double-click message. The folder was verified through its distinct visible marker."
+}

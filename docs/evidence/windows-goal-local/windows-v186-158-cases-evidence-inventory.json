@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "835f3ebd0a093d9092dadf850eee73c89018c41b07a82bd9ac86464b6caef1e2",
+  "matrix_sha256": "7c2052596734f32888a5b430527f76c34b49a73285c125cda031139d5de25055",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 513,
-  "reference_count": 772,
+  "referenced_artifact_count": 514,
+  "reference_count": 773,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -288,7 +288,7 @@
     "JOB-06": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Korrekturen, ZIP 2e1f660f1c45 | Windows v98 x64 / c05f48fa, entpackte EXE | v182 / 3a5b957c | v183 / 27401dd2",
+      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Korrekturen, ZIP 2e1f660f1c45 | Windows v98 x64 / c05f48fa, entpackte EXE | v182 / 3a5b957c | v183 / 27401dd2 | installierte v186 / c5f60039 (gesteuerte WebDAV-Kopie)",
       "evidence": [
         "docs/evidence/windows-goal-local/windows-v103-full-regression-and-timing-8f5f9e4b.json",
         "docs/evidence/windows-goal-local/windows-v103-isolated-control-regression-8f5f9e4b.json",
@@ -296,7 +296,8 @@
         "docs/evidence/windows-goal-local/job-01-native-throttled-webdav-progress.json",
         "docs/evidence/windows-goal-local/reg-nas-05-windows-v98-native-smb-delay-c05f48fa.json",
         "docs/evidence/windows-goal-local/job-06-v182-native-parallel-responsiveness-3a5b957c.json",
-        "docs/evidence/windows-goal-local/job-06-prop-06-v183-native-folder-tree-27401dd2.json"
+        "docs/evidence/windows-goal-local/job-06-prop-06-v183-native-folder-tree-27401dd2.json",
+        "docs/evidence/windows-goal-local/job-06-installed-v186-responsive-during-copy.json"
       ]
     },
     "JOB-07": {
@@ -2024,6 +2025,7 @@
     "docs/evidence/windows-goal-local/job-06-windows-slow-copy-native-latency.json": "911067dc245d3be01ec23d430ea3011e134d741063b3ac405c03ce9d8e0b8a8d",
     "docs/evidence/windows-goal-local/job-06-v182-native-parallel-responsiveness-3a5b957c.json": "e15c1f7479868707f72bfd20a99dff45aebcf7c5b3d54c5677a8e7f96f53ac6b",
     "docs/evidence/windows-goal-local/job-06-prop-06-v183-native-folder-tree-27401dd2.json": "0f8a7e049220acec6bd549ad83f8bc6ec1b8513b9eef0da27c7dbaf738249c27",
+    "docs/evidence/windows-goal-local/job-06-installed-v186-responsive-during-copy.json": "bc64c52eac6781ae4fdc158924d0852afe8015c0c46877b880bec607496d3dbb",
     "docs/evidence/windows-goal-local/job-07-and-09-native-three-transfer-pause.json": "dbd397d08009c3ac4136741a8820b8a81b8bf32aab96692c54bd119ae5a24178",
     "docs/evidence/windows-goal-local/job-07-09-pause-queue-regressions.xml": "58b2b2af20b9e5c6b77733010c4d0bfe049ffd992c4dc6a7895dc3aab6833276",
     "docs/evidence/windows-goal-local/job-07-individual-pause-installed-v186.json": "e89ce1cd96431bd47932b7f69f833f4cc547fee71621e7595636d06e610c37bd",
