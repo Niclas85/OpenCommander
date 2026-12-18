@@ -1,0 +1,47 @@
+{
+  "cases": [
+    "MEDIA-09",
+    "AUTH-06"
+  ],
+  "status": "partial",
+  "utc": "2026-12-18T23:02:59.646992+00:00",
+  "build": "installed v194 / 82e20ec4",
+  "helper_sha256": "701d8b2982d5e14de46cc1b95619ba3f4d003f3695c3e349f3dbee443639414e",
+  "method": "Reused only existing cookies and session fields from two confirmed historical QA profiles. Listing restricted to the proven synthetic QA directory.",
+  "test_profiles": [
+    {
+      "profile": "qa_20261201",
+      "exists": true,
+      "persistent_session_fields": [
+        "cookies",
+        "trust_token"
+      ],
+      "exit_code": 0,
+      "immediate_qa_entries": 4,
+      "videos_over_2_gib": 0,
+      "private_copy_removed": true,
+      "prior_profile_bytewise_unchanged": true
+    },
+    {
+      "profile": "qa_v108",
+      "exists": true,
+      "persistent_session_fields": [
+        "cookies",
+        "trust_token"
+      ],
+      "exit_code": 0,
+      "immediate_qa_entries": 4,
+      "videos_over_2_gib": 0,
+      "private_copy_removed": true,
+      "prior_profile_bytewise_unchanged": true
+    }
+  ],
+  "normal_profile_accessed": false,
+  "passwords_available_to_test": false,
+  "provider_data_modified": false,
+  "local_private_test_copies_removed": true,
+  "icloud_storage_read_only": {
+    "exit_code": 2,
+    "provider_quota_method_unsupported": false
+  }
+}
