@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "c244d5666833846ed33760fe420513cd757d9fdd181050aad30ae3e6f1ab8a10",
+  "matrix_sha256": "5593f64ad0187ff8a6b3e2e463d28d6f95fc4ed4321e7cefc32cca9c114063de",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 486,
-  "reference_count": 724,
+  "referenced_artifact_count": 487,
+  "reference_count": 726,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -626,7 +626,7 @@
     "AUTH-07": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 566530146cb2, nativer Qt-Livetest | v145 / 0900fa47 | v146 / 469e1728 | v150 / a66a5dd9 | v151 / d9bd147a | v153 / 4646d1de | v154 / f56440c7, entpackte EXE | v155 / 4c7bee41, entpackte EXE und neuer WinFsp-Mount | v156 / 979bd92d, entpackte EXE | v157 / d44e7850, entpackte EXE | v159 / eec043fa | v179 / afb065ff | v181 / 0e93fb11",
+      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 566530146cb2, nativer Qt-Livetest | v145 / 0900fa47 | v146 / 469e1728 | v150 / a66a5dd9 | v151 / d9bd147a | v153 / 4646d1de | v154 / f56440c7, entpackte EXE | v155 / 4c7bee41, entpackte EXE und neuer WinFsp-Mount | v156 / 979bd92d, entpackte EXE | v157 / d44e7850, entpackte EXE | v159 / eec043fa | v179 / afb065ff | v181 / 0e93fb11 | v186 / c5f60039, installierte EXE",
       "evidence": [
         "docs/evidence/windows-goal-local/auth-07-10-cloud-01-native-live-restart-disconnect-20261211.json",
         "docs/evidence/windows-goal-local/windows-v81-onedrive-session-rotation-9f44394.json",
@@ -641,7 +641,8 @@
         "docs/evidence/windows-goal-local/windows-v157-cloud-confirmation-d44e7850.json",
         "docs/evidence/windows-goal-local/auth-07-windows-v159-native-renewal-lock-eec043fa.json",
         "docs/evidence/windows-goal-local/auth-07-v179-onedrive-restart-and-repair-afb065ff.json",
-        "docs/evidence/windows-goal-local/auth-07-v181-onedrive-restart-and-repair-0e93fb11.json"
+        "docs/evidence/windows-goal-local/auth-07-v181-onedrive-restart-and-repair-0e93fb11.json",
+        "docs/evidence/windows-goal-local/windows-v186-live-three-cloud-app-restart.json"
       ]
     },
     "AUTH-10": {
@@ -655,12 +656,13 @@
     "CLOUD-01": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 566530146cb2, nativer Qt-Livetest und 06df510 (Kontopruefung) und abfa2b8 (OneDrive-Token-Erneuerung) und d5c0dc3 (Netzausfall beim Neustart, entpackte EXE)",
+      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 566530146cb2, nativer Qt-Livetest und 06df510 (Kontopruefung) und abfa2b8 (OneDrive-Token-Erneuerung) und d5c0dc3 (Netzausfall beim Neustart, entpackte EXE) | v186 / c5f60039, installierte EXE",
       "evidence": [
         "docs/evidence/windows-goal-local/reg-cloud-45-onedrive-renewal-abfa2b8.json",
         "docs/evidence/windows-goal-local/reg-cloud-43-account-deadline-06df510.json",
         "docs/evidence/windows-goal-local/auth-07-10-cloud-01-native-live-restart-disconnect-20261211.json",
-        "docs/evidence/windows-goal-local/reg-xp-058-windows-cloud-restart-outage-d5c0dc3.json"
+        "docs/evidence/windows-goal-local/reg-xp-058-windows-cloud-restart-outage-d5c0dc3.json",
+        "docs/evidence/windows-goal-local/windows-v186-live-three-cloud-app-restart.json"
       ]
     },
     "CLOUD-02": {
@@ -2072,6 +2074,7 @@
     "docs/evidence/windows-goal-local/auth-07-windows-v159-native-renewal-lock-eec043fa.json": "f29324a75b7eb1f2697144a352cbdbedc232c4b64a47a19e59516fa25214cbe3",
     "docs/evidence/windows-goal-local/auth-07-v179-onedrive-restart-and-repair-afb065ff.json": "8e9f402abc588b469b020cf963395dabb864b1346073fa38f4b2a2f096f03dba",
     "docs/evidence/windows-goal-local/auth-07-v181-onedrive-restart-and-repair-0e93fb11.json": "11186f309966e779db79f0a0dfe9910d6616a12d904661f28c43283457635d4c",
+    "docs/evidence/windows-goal-local/windows-v186-live-three-cloud-app-restart.json": "03eddba8a06a88611d1a09e2809277531aa20445d2b3c8698330c7935c40294c",
     "docs/evidence/windows-goal-local/reg-cloud-45-onedrive-renewal-abfa2b8.json": "65337147c0d5da94954b8d028dc27d21e928bf7fd269d8e17b51b5b75f1a0651",
     "docs/evidence/windows-goal-local/reg-cloud-43-account-deadline-06df510.json": "6086c5f831e60ae814e1c9c6133e32852d7dd026c8a1a31c704a09c3b2b42665",
     "docs/evidence/windows-goal-local/reg-xp-058-windows-cloud-restart-outage-d5c0dc3.json": "41d03ab2cec279feeebb24b0485eaac295de300bade2b7967b60a4681c268aef",

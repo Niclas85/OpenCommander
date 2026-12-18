@@ -1,0 +1,107 @@
+{
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "network": "live providers via saved sessions",
+  "results": {
+    "onedrive": {
+      "qa_folder": "OpenCommander-QA-preview-0548973b473f48fd8ed9c54498401c77",
+      "opens": [
+        {
+          "run": 1,
+          "first_visible_listing_seconds": 5.39,
+          "qa_files_visible": [
+            "Preview.txt"
+          ],
+          "app_created_scoped_mount": true,
+          "owner_process_id": 38516
+        },
+        {
+          "run": 2,
+          "first_visible_listing_seconds": 3.22,
+          "qa_files_visible": [
+            "Preview.txt"
+          ],
+          "app_created_scoped_mount": true,
+          "owner_process_id": 42420
+        }
+      ],
+      "status": "passed",
+      "owned_test_profile_removed": true,
+      "owned_test_window_closed": true
+    },
+    "drive": {
+      "qa_folder": "OpenCommander-QA-preview-f83765eddaff46fb9051dd93065570ea",
+      "opens": [
+        {
+          "run": 1,
+          "first_visible_listing_seconds": 4.8,
+          "qa_files_visible": [
+            "Preview.txt"
+          ],
+          "app_created_scoped_mount": true,
+          "owner_process_id": 27932
+        },
+        {
+          "run": 2,
+          "first_visible_listing_seconds": 4.06,
+          "qa_files_visible": [
+            "Preview.txt"
+          ],
+          "app_created_scoped_mount": true,
+          "owner_process_id": 35116
+        }
+      ],
+      "status": "passed",
+      "owned_test_profile_removed": true,
+      "owned_test_window_closed": true
+    },
+    "dropbox": {
+      "qa_folder": "OpenCommander-QA-preview-a9bc78cdc229476da03eeeaf0a5caf5b",
+      "opens": [
+        {
+          "run": 1,
+          "first_visible_listing_seconds": 3.56,
+          "qa_files_visible": [
+            "Preview.txt"
+          ],
+          "app_created_scoped_mount": true,
+          "owner_process_id": 47576
+        },
+        {
+          "run": 2,
+          "first_visible_listing_seconds": 2.64,
+          "qa_files_visible": [
+            "Preview.txt"
+          ],
+          "app_created_scoped_mount": true,
+          "owner_process_id": 44688
+        }
+      ],
+      "status": "passed",
+      "owned_test_profile_removed": true,
+      "owned_test_window_closed": true
+    }
+  },
+  "normal_profile_unchanged": true,
+  "interactive_sign_in_performed": false,
+  "build": "Installed Windows v186",
+  "method": [
+    "Opened each saved credential in its own isolated app settings, restricted to a previously confirmed QA folder.",
+    "Started the installed EXE twice per provider on a private Windows desktop. Activated each saved place in the app.",
+    "Verified an app-started mount with the expected private config and QA path, and the synthetic file in each UI list.",
+    "Closed the app and detached the test mount before starting again. No remote file mutations were made."
+  ],
+  "case_coverage": {
+    "AUTH-07": "Live Windows restart and reuse of three valid saved provider sessions.",
+    "CLOUD-01": "Two app starts and initial QA listing timings. Warm cache, child navigation and cancellation are covered only by other evidence."
+  },
+  "runner_sha256": "ef25a1a8d4b0b9669688ef8ef360db16d0e29b9a4a6206afabf37087159ee264"
+}
