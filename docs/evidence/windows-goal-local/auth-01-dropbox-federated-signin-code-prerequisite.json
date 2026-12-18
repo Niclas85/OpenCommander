@@ -1,0 +1,21 @@
+{
+  "case": "AUTH-01",
+  "provider": "Dropbox",
+  "utc": "2026-12-18T22:56:17.960426+00:00",
+  "build": "installed Windows v194",
+  "normal_opencommander_dropbox_authorization": {
+    "approved_qa_listing_succeeded": true,
+    "normal_config_updated_only_dropbox_token_by_native_refresh": true,
+    "credential_or_email_values_retained": false,
+    "account_email_verified": true,
+    "matches_active_google_browser_account": true
+  },
+  "browser": {
+    "existing_dropbox_account_reached_verification_code_screen": true,
+    "provider_displayed_email_code_sent": true,
+    "authentication_complete": false,
+    "account_created": false,
+    "oauth_grant_completed": false,
+    "verification_tab_preserved": true
+  }
+}
