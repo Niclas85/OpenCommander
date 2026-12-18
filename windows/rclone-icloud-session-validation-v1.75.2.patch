@@ -1,0 +1,16 @@
+--- a/backend/iclouddrive/api/client.go
++++ b/backend/iclouddrive/api/client.go
+@@ -139 +139,2 @@
+-		if err := c.Session.ValidateSession(ctx); err == nil {
++		err := c.Session.ValidateSession(ctx)
++		if err == nil {
+@@ -143,0 +145,5 @@
++		// A session-only caller must receive the validation error instead of
++		// starting an Apple ID login with an empty password.
++		if c.password == "" {
++			return err
++		}
+@@ -146,0 +153,3 @@
++	if c.password == "" {
++		return errors.New("no saved iCloud session")
++	}

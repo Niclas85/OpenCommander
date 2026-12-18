@@ -71,7 +71,7 @@ def main():
             raise SystemExit('The iCloud helper executable and license notices are required together.')
         version = subprocess.run([str(icloud_helper), 'version'], check=True, text=True,
                                  capture_output=True, timeout=10).stdout.splitlines()
-        if not version or version[0] != 'rclone v1.75.2-opencommander.4':
+        if not version or version[0] != 'rclone v1.75.2-opencommander.5':
             raise SystemExit('The iCloud helper does not match the supported version.')
     build.mkdir(exist_ok=True)
     env = dict(os.environ, QT_QPA_PLATFORM='offscreen', PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1',
@@ -158,7 +158,8 @@ def main():
     shutil.copytree(ROOT / 'handbook', bundle / 'source/windows/handbook', dirs_exist_ok=True)
     shutil.copy2(SOURCE / 'requirements.txt', bundle / 'source/linux/requirements.txt')
     for name in ('launcher.py', 'helper.py', 'requirements.txt', 'requirements-dev.txt',
-                 'build.py', 'build_icloud_runtime.py', 'rclone-onedrive-list-parent-v1.75.2.patch',
+                 'build.py', 'build_icloud_runtime.py', 'rclone-icloud-session-validation-v1.75.2.patch',
+                 'rclone-onedrive-list-parent-v1.75.2.patch', 'rclone-mount-renewal-v1.75.2.patch',
                  'build.ps1', 'app.manifest'):
         shutil.copy2(ROOT / name, bundle / 'source/windows' / name)
     (bundle / 'source/ios').mkdir(parents=True, exist_ok=True)

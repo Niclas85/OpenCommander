@@ -9,9 +9,10 @@ import tarfile
 from tempfile import TemporaryDirectory
 
 SOURCE_SHA256 = '68afd7f68c84bd978966feae2116339aa7bf454b39c573910c462e87c3774d5a'
-VERSION = 'v1.75.2-opencommander.4'
+VERSION = 'v1.75.2-opencommander.5'
 REPO = Path(__file__).resolve().parents[1]
 PATCHES = (REPO / 'ios/rclone-icloud-file-revision-v1.75.2.patch',
+           REPO / 'windows/rclone-icloud-session-validation-v1.75.2.patch',
            REPO / 'windows/rclone-onedrive-list-parent-v1.75.2.patch',
            REPO / 'windows/rclone-mount-renewal-v1.75.2.patch')
 MAIN = '''package main
@@ -69,7 +70,8 @@ def main():
         for original in PATCHES:
             patch = staging / original.name
             patch.write_bytes(original.read_bytes().replace(b'\r\n', b'\n'))
-            options = ['--unidiff-zero'] if 'mount-renewal' in original.name else []
+            options = (['--unidiff-zero'] if any(name in original.name for name in
+                       ('mount-renewal', 'icloud-session-validation')) else [])
             subprocess.run(['git', 'apply', *options, '--check', patch], cwd=source, env=git_env, check=True)
             subprocess.run(['git', 'apply', *options, patch], cwd=source, env=git_env, check=True)
         entry = source / 'opencommander_main.go'

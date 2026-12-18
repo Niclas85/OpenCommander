@@ -10,6 +10,8 @@ from opencommander.operations import SafetyError
 
 @pytest.mark.parametrize('diagnostic,repairable', [
     ('HTTP error 421: invalid global session', True),
+    ('validateSession failed: HTTP error 421 (Misdirected Request)', True),
+    ('validateSession failed: HTTP error 503 (Service Unavailable)', False),
     (json.dumps({'level': 'fatal', 'msg': 'HTTP error 421 returned body: '
                  + json.dumps(json.dumps({'reason': 'Invalid global session'}))}), True),
     (json.dumps({'level': 'fatal', 'msg': 'HTTP error 421 returned body: '

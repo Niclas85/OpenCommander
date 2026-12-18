@@ -28,7 +28,8 @@ def icloud_session_expired(text):
     if any(term in text for term in ('trust token expired', 'session expired', 'invalid session', 'invalid global session')):
         return True
     return bool(re.search(r'\b421\b', text) and any(term in text for term in
-                ('failed to validate session', 'apple session validation', 'icloud session validation')))
+                ('failed to validate session', 'validatesession failed',
+                 'apple session validation', 'icloud session validation')))
 
 
 def icloud_session_message():
