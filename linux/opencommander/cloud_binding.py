@@ -51,6 +51,12 @@ def describe_transfer_failure(message, *, german, can_resume=False):
             summary += (' Platz freigeben und »Fortsetzen« wählen.' if german else
                         ' Free up space, then choose Resume.')
         return summary + '\n' + message
+    if message.startswith(('[WinError 5]', '[Errno 13]')):
+        summary = ('Zugriff verweigert. Prüfe den Lesezugriff auf die Quelle und den Schreibzugriff auf das Ziel.'
+                   if german else 'Access denied. Check read access to the source and write access to the destination.')
+        if can_resume:
+            summary += ' Wähle danach «Fortsetzen».' if german else ' Then choose Resume.'
+        return summary + '\n' + message
     return message
 
 

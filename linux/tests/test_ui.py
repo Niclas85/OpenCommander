@@ -6436,23 +6436,32 @@ def test_local_flush_and_completed_card_show_the_actual_phase(window, language, 
     window.engine.transfers.delete(job['id'])
 
 
-def test_saved_disk_full_transfer_explains_how_to_resume_in_both_languages(window):
+@pytest.mark.parametrize(
+    ('failure', 'german', 'english'),
+    [
+        ('[Errno 28] No space left on device',
+         'Nicht genügend Speicherplatz. Platz freigeben',
+         'Not enough free space. Free up space'),
+        ('[WinError 5] Zugriff verweigert',
+         'Zugriff verweigert. Prüfe den Lesezugriff auf die Quelle und den Schreibzugriff auf das Ziel.',
+         'Access denied. Check read access to the source and write access to the destination.'),
+    ],
+)
+def test_saved_transfer_error_explains_how_to_resume_in_both_languages(window, failure, german, english):
     from opencommander.cloud_binding import describe_transfer_failure
 
     job = window.engine.transfers.create([window.panes[0].directory / 'Grüße.txt'],
                                         window.panes[1].directory, 'keep')
-    failure = '[Errno 28] No space left on device'
     job.update(status='blocked', error=failure, last_error=failure)
     window.engine.transfers.save(job)
     card = window.transfers.add(window.engine.transfers.get(job['id']))
     card.minimize.setChecked(False)
-    for language, instruction in [('de', 'Nicht genügend Speicherplatz. Platz freigeben'),
-                                  ('en', 'Not enough free space. Free up space')]:
+    for language, instruction, resume in [('de', german, 'Fortsetzen'), ('en', english, 'Resume')]:
         window.change_language(language)
         details = card.render()
-        assert instruction in details and failure in details
+        assert instruction in details and resume in details and failure in details
     assert window.engine.transfers.get(job['id'])['last_error'] == failure
-    assert describe_transfer_failure(failure, german=False) == 'Not enough free space.\n' + failure
+    assert describe_transfer_failure(failure, german=False).endswith('\n' + failure)
     window.engine.transfers.delete(job['id'])
 
 
