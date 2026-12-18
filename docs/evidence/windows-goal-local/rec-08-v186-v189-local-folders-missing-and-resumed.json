@@ -1,0 +1,183 @@
+{
+  "case": "REC-08",
+  "expected": "A paused job remains recoverable if its original local source or destination folder is absent. No replacement destination or completed history is created. Once restored, resume and undo affect only the QA copy.",
+  "setup": "Isolated native NTFS folders renamed temporarily, with a 1 MiB checkpoint in a 6 MiB synthetic transfer. Checkpoint preparation used bytecode-matching modules from each package. Resume and undo used each package EXE. Physical devices and global network were unchanged.",
+  "finding": "Installed v186 correctly blocked missing source but diagnosed it as a replacement. The packaged v189 candidate distinguished a missing source. A truly replaced source still reports replacement.",
+  "focused_source_regression": {
+    "passed": 4,
+    "variants": [
+      "missing copy",
+      "missing move",
+      "replaced copy",
+      "replaced move"
+    ]
+  },
+  "tested_builds": {
+    "v186": {
+      "build": "Windows v186 x64",
+      "package": {
+        "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+        "entries": 781,
+        "zip_members_verified": 781,
+        "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+        "zip_bytes": 127207844,
+        "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+        "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+        "checked_publisher_google": true
+      },
+      "profiles": [
+        {
+          "case": "source",
+          "job_id": "f26f139a3d894cf285de93b2fd41c778",
+          "checkpoint_bytes": 1048576,
+          "checkpoint_sha256": "00fae18fde3de5af4f33639f12e0c4df7d6048fa9e54e0ac21caea621f51fda8",
+          "checkpoint_ntfs_file_id": 1970324840997125,
+          "original_sha256": "2e5162e4c16abda86732fd8311ac042dc214c53406bf8ca9b1f163928bae3dcf",
+          "unrelated_target_sha256": "4906ecf7a1eb2537c0c68249cc63fff04f1a26fd7f64cc98a296ff75538b8535",
+          "blocked": true,
+          "error": "Die Quelldatei oder der Quellordner wurde ersetzt. Original wiederherstellen und fortsetzen / Source file or folder was replaced. Restore the original and resume: <QA case>\\QA source\\QA short UTF-8 Grüsse.bin",
+          "labels": [
+            "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · details below",
+            "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · details below",
+            "Stopped – error · details below · 16% · 1.0 MiB / 6.0 MiB · 0 / 1 files\nTotal active time 0 s\nQA short UTF-8 Grüsse.bin\nDie Quelldatei oder der Quellordner wurde ersetzt. Original wiederherstellen und fortsetzen / Source file or folder was replaced. Restore the original and resume: <QA case>\\QA source\\QA short UTF-8 Grüsse.bin",
+            "Folder not found. Check the path.",
+            "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · open details · 16% · 1.0 MiB / 6.0 MiB"
+          ],
+          "final_absent_after_block": true,
+          "missing_directory_not_recreated": true,
+          "no_completed_history_after_block": true,
+          "partial_unchanged_after_block": true,
+          "blocked_screenshot": {
+            "name": "rec-08-v186-missing-source.png",
+            "sha256": "771481d37523707161df56f33f5330bc0a01990d0db217b4368a9373e65836c9",
+            "width": 1400,
+            "height": 960
+          },
+          "same_id_completed_sha256": "2e5162e4c16abda86732fd8311ac042dc214c53406bf8ca9b1f163928bae3dcf",
+          "staged_ntfs_file_id_reused": true,
+          "outcome": "passed",
+          "undo_verified": true,
+          "test_window_closed": true
+        },
+        {
+          "case": "target",
+          "job_id": "223b5a049b9b41bda3463ca36e95ec6f",
+          "checkpoint_bytes": 1048576,
+          "checkpoint_sha256": "5673a7ca4290d3d7f28ae33d7df68976734f84fef29df8b8892c612c456ba9f1",
+          "checkpoint_ntfs_file_id": 1970324840997163,
+          "original_sha256": "dde197e26811235bc5e7846eb92e5a1226a5a199bf39d67c7595efe9cfede93d",
+          "unrelated_target_sha256": "4906ecf7a1eb2537c0c68249cc63fff04f1a26fd7f64cc98a296ff75538b8535",
+          "blocked": true,
+          "error": "Zielordner fehlt oder wurde ersetzt. Ursprünglichen Zielordner wiederherstellen und fortsetzen. / Destination folder is missing or was replaced. Restore the original folder and resume: <QA case>\\QA target",
+          "labels": [
+            "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · details below",
+            "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · details below",
+            "Stopped – error · details below · 16% · 1.0 MiB / 6.0 MiB · 0 / 1 files\nTotal active time 0 s\nQA short UTF-8 Grüsse.bin\nZielordner fehlt oder wurde ersetzt. Ursprünglichen Zielordner wiederherstellen und fortsetzen. / Destination folder is missing or was replaced. Restore the original folder and resume: <QA case>\\QA target",
+            "Folder not found. Check the path.",
+            "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · open details · 16% · 1.0 MiB / 6.0 MiB"
+          ],
+          "final_absent_after_block": true,
+          "missing_directory_not_recreated": true,
+          "no_completed_history_after_block": true,
+          "partial_unchanged_after_block": true,
+          "blocked_screenshot": {
+            "name": "rec-08-v186-missing-target.png",
+            "sha256": "422d2896894a1ad7dc6db18619ac4b776fd30eaff371b7f2f4c584b7f7859b80",
+            "width": 1400,
+            "height": 960
+          },
+          "same_id_completed_sha256": "dde197e26811235bc5e7846eb92e5a1226a5a199bf39d67c7595efe9cfede93d",
+          "staged_ntfs_file_id_reused": true,
+          "outcome": "passed",
+          "undo_verified": true,
+          "test_window_closed": true
+        }
+      ],
+      "scope": "Short function tests on the physical Windows host with private NTFS files. The initial pause was created with bytecode-matching packaged engine source. Resume, inspection, undo and close used the unmodified Windows EXE. No VM or endurance run."
+    },
+    "v189": {
+      "build": "Windows v189 x64",
+      "package": {
+        "product_commit": "3708e931c1a8dc3e395e7743f46c8e6f1173d30f",
+        "entries": 781,
+        "zip_members_verified": 781,
+        "zip_sha256": "d1d1eb6862d4e8365755c124ed9cbc5007e2cdb28eb5d4ba271c42b87806aded",
+        "zip_bytes": 127210205,
+        "bundle_exe_sha256": "ead88549064a703c5ff36235fca63e95b76ff833daf99b34a44c51f6b0a96bf9",
+        "manifest_sha256": "0921c03aa2004067a9bfe59bf1f760e92df5d77475d7bc9baaaec65c8bb89c1f",
+        "checked_publisher_google": true
+      },
+      "profiles": [
+        {
+          "case": "source",
+          "job_id": "0655fb1f9d28400380fa0ce84917ee06",
+          "checkpoint_bytes": 1048576,
+          "checkpoint_sha256": "00fae18fde3de5af4f33639f12e0c4df7d6048fa9e54e0ac21caea621f51fda8",
+          "checkpoint_ntfs_file_id": 844424934158900,
+          "original_sha256": "2e5162e4c16abda86732fd8311ac042dc214c53406bf8ca9b1f163928bae3dcf",
+          "unrelated_target_sha256": "4906ecf7a1eb2537c0c68249cc63fff04f1a26fd7f64cc98a296ff75538b8535",
+          "blocked": true,
+          "error": "Quelldatei oder Quellordner fehlt. Original wiederherstellen und fortsetzen / Source file or folder is missing. Restore the original and resume: <QA case>\\QA source\\QA short UTF-8 Grüsse.bin",
+          "labels": [
+            "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · details below",
+            "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · details below",
+            "<QA case>\\QA source\\QA short UTF-8 Grüsse.bin → <QA case>\\QA target",
+            "Stopped – error · details below · 16% · 1.0 MiB / 6.0 MiB · 0 / 1 files\nTotal active time 0 s\nQA short UTF-8 Grüsse.bin\nQuelldatei oder Quellordner fehlt. Original wiederherstellen und fortsetzen / Source file or folder is missing. Restore the original and resume: <QA case>\\QA source\\QA short UTF-8 Grüsse.bin",
+            "Folder not found. Check the path.",
+            "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · open details · 16% · 1.0 MiB / 6.0 MiB"
+          ],
+          "final_absent_after_block": true,
+          "missing_directory_not_recreated": true,
+          "no_completed_history_after_block": true,
+          "partial_unchanged_after_block": true,
+          "blocked_screenshot": {
+            "name": "rec-08-v189-missing-source.png",
+            "sha256": "e29073b991a3a6de32f81835efde8f89778d995690322bc05108ebe527b05213",
+            "width": 1400,
+            "height": 960
+          },
+          "same_id_completed_sha256": "2e5162e4c16abda86732fd8311ac042dc214c53406bf8ca9b1f163928bae3dcf",
+          "staged_ntfs_file_id_reused": true,
+          "outcome": "passed",
+          "undo_verified": true,
+          "test_window_closed": true
+        },
+        {
+          "case": "target",
+          "job_id": "69e6e52478d24433a1a2858ca2241069",
+          "checkpoint_bytes": 1048576,
+          "checkpoint_sha256": "5673a7ca4290d3d7f28ae33d7df68976734f84fef29df8b8892c612c456ba9f1",
+          "checkpoint_ntfs_file_id": 1688849864290912,
+          "original_sha256": "dde197e26811235bc5e7846eb92e5a1226a5a199bf39d67c7595efe9cfede93d",
+          "unrelated_target_sha256": "4906ecf7a1eb2537c0c68249cc63fff04f1a26fd7f64cc98a296ff75538b8535",
+          "blocked": true,
+          "error": "Zielordner fehlt oder wurde ersetzt. Ursprünglichen Zielordner wiederherstellen und fortsetzen. / Destination folder is missing or was replaced. Restore the original folder and resume: <QA case>\\QA target",
+          "labels": [
+            "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · details below",
+            "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · details below",
+            "<QA case>\\QA source\\QA short UTF-8 Grüsse.bin → <QA case>\\QA target",
+            "Stopped – error · details below · 16% · 1.0 MiB / 6.0 MiB · 0 / 1 files\nTotal active time 0 s\nQA short UTF-8 Grüsse.bin\nZielordner fehlt oder wurde ersetzt. Ursprünglichen Zielordner wiederherstellen und fortsetzen. / Destination folder is missing or was replaced. Restore the original folder and resume: <QA case>\\QA target",
+            "Folder not found. Check the path.",
+            "Copy · QA short UTF-8 Grüsse.bin · Stopped – error · open details · 16% · 1.0 MiB / 6.0 MiB"
+          ],
+          "final_absent_after_block": true,
+          "missing_directory_not_recreated": true,
+          "no_completed_history_after_block": true,
+          "partial_unchanged_after_block": true,
+          "blocked_screenshot": {
+            "name": "rec-08-v189-missing-target.png",
+            "sha256": "1992513424204cbcdf4d93630ebfe2fff6464dc8dceea2c28e48dffe62cbd427",
+            "width": 1400,
+            "height": 960
+          },
+          "same_id_completed_sha256": "dde197e26811235bc5e7846eb92e5a1226a5a199bf39d67c7595efe9cfede93d",
+          "staged_ntfs_file_id_reused": true,
+          "outcome": "passed",
+          "undo_verified": true,
+          "test_window_closed": true
+        }
+      ],
+      "scope": "Short function tests on the physical Windows host with private NTFS files. The initial pause was created with bytecode-matching packaged engine source. Resume, inspection, undo and close used the unmodified Windows EXE. No VM or endurance run."
+    }
+  }
+}

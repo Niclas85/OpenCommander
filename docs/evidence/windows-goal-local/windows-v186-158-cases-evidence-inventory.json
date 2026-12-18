@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "3c8e1c0f732234732ca0e29c049925fbbc983870f46b8faa0eb8665787e4ce9f",
+  "matrix_sha256": "3f01425580b7638e5dec6d388101f7e9cf7d189b22326acb81ebd46c341aa2df",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 527,
-  "reference_count": 800,
+  "referenced_artifact_count": 528,
+  "reference_count": 801,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -447,7 +447,7 @@
     "REC-08": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | e3f0b96 | ac5c9a2 für REG-CLOUD-12 | c7ec9cd für REG-NAS-15 | e5752d8 für nativen SMB-Nachtest | v60 e07a138, entpackte EXE | v84 efc0777, entpackte EXE | Windows v98 x64 / c05f48fa, entpackte EXE | Windows v139 x64 / 71c8e46f, entpackte EXE | v167 / d6556710 | v168 / 7fdc5dbe | v169 / 36856e59 | v183 / 27401dd2 | v183 / 27401dd2 (Kurzabnahme) | v186 / c5f60039",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | e3f0b96 | ac5c9a2 für REG-CLOUD-12 | c7ec9cd für REG-NAS-15 | e5752d8 für nativen SMB-Nachtest | v60 e07a138, entpackte EXE | v84 efc0777, entpackte EXE | Windows v98 x64 / c05f48fa, entpackte EXE | Windows v139 x64 / 71c8e46f, entpackte EXE | v167 / d6556710 | v168 / 7fdc5dbe | v169 / 36856e59 | v183 / 27401dd2 | v183 / 27401dd2 (Kurzabnahme) | v186 / c5f60039 | installierte v186 / c5f60039 und entpacktes Korrekturpaket v189 / 3708e931",
       "evidence": [
         "docs/evidence/windows-acceptance-20261208/desktop-lock.md",
         "docs/evidence/windows-goal-local/windows-smb-integrity-4f0e047.json",
@@ -466,7 +466,8 @@
         "docs/evidence/windows-goal-local/job-01-rec-08-v169-legacy-webdav-reservation-36856e59.json",
         "docs/evidence/windows-goal-local/rec-08-11-v183-native-webdav-interrupt-restart-27401dd2.json",
         "docs/evidence/windows-goal-local/windows-v183-short-native-function-acceptance-27401dd2.json",
-        "docs/evidence/windows-goal-local/cloud-04-v186-live-dropbox-to-drive-outage-pause-resume-undo.json"
+        "docs/evidence/windows-goal-local/cloud-04-v186-live-dropbox-to-drive-outage-pause-resume-undo.json",
+        "docs/evidence/windows-goal-local/rec-08-v186-v189-local-folders-missing-and-resumed.json"
       ]
     },
     "REC-09": {
@@ -2103,6 +2104,7 @@
     "docs/evidence/windows-goal-local/rec-08-windows-v139-native-webdav-interruption-71c8e46f.json": "74d3a26731aa89e3803c7ce2829b1548cf95cb1f2826c9f84d34d4a8a10e2a56",
     "docs/evidence/windows-goal-local/rec-08-11-v183-native-webdav-interrupt-restart-27401dd2.json": "4dc620ca5066d6d3b8a9f9ed66bce7be52395c34cd7d5d8d41055a879874960a",
     "docs/evidence/windows-goal-local/cloud-04-v186-live-dropbox-to-drive-outage-pause-resume-undo.json": "f2ec555beba274c82667bb09d044d63565f49113c0864130ddb7819336d02512",
+    "docs/evidence/windows-goal-local/rec-08-v186-v189-local-folders-missing-and-resumed.json": "b77792b8717ba2fde54755970577d7c848f0dd1145490ac20f1343879f2fc683",
     "docs/evidence/windows-acceptance-20261208/host-and-exfat.json": "8766f43018c9c451cecb65cd7d2b049c053772c730c6d9151e8c641eb446b231",
     "docs/evidence/windows-acceptance-20261114/physical-media-swap.json": "26f45b5668a2f039eaf125d29649800b0d6e9bd5ae436464d050d8b1dc116f38",
     "docs/evidence/windows-goal-local/rec-09-v183-native-drive-swap-resume-27401dd2.json": "d65083f4c9ae450369e0f5ffdacc890b753cdba90abbe572d126f7d2369ccd9c",
