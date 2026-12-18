@@ -19,6 +19,33 @@ def run(*args, **kwargs):
     subprocess.run([str(arg) for arg in args], check=True, **kwargs)
 
 
+def write_version_resource(path, version, executable, description):
+    from packaging.version import Version
+    from PyInstaller.utils.win32.versioninfo import (
+        FixedFileInfo, StringFileInfo, StringStruct, StringTable, VarFileInfo, VarStruct, VSVersionInfo,
+    )
+
+    parsed = Version(version)
+    numeric = (parsed.major, parsed.minor, parsed.micro, 0)
+    info = VSVersionInfo(
+        ffi=FixedFileInfo(filevers=numeric, prodvers=numeric, mask=0x3F,
+                          flags=0x2 if parsed.is_prerelease else 0,
+                          OS=0x40004, fileType=1, subtype=0, date=(0, 0)),
+        kids=[
+            StringFileInfo([StringTable('040904B0', [
+                StringStruct('FileDescription', description),
+                StringStruct('FileVersion', version),
+                StringStruct('OriginalFilename', executable),
+                StringStruct('ProductName', 'OpenCommander'),
+                StringStruct('ProductVersion', version),
+            ])]),
+            VarFileInfo([VarStruct('Translation', [0x0409, 1200])]),
+        ],
+    )
+    path.write_text(str(info), encoding='utf-8')
+    return path
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--skip-tests', action='store_true')
@@ -64,6 +91,10 @@ def main():
     icon = build / 'opencommander.ico'
     if not image.save(str(icon)):
         raise RuntimeError('Could not generate Windows icon')
+    app_version = write_version_resource(build / 'application-version.txt', __version__,
+                                         'OpenCommander.exe', 'OpenCommander')
+    helper_version = write_version_resource(build / 'helper-version.txt', __version__,
+                                            'OpenCommanderHelper.exe', 'OpenCommander Windows helper')
     common = [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onedir',
               '--workpath', str(build), '--distpath', str(dist), '--specpath', str(build),
               '--paths', str(SOURCE), '--hidden-import', 'win32timezone']
@@ -77,7 +108,7 @@ def main():
                 command.append(provider)
             run(*command, source, target, env=env)
             oauth.extend(['--add-data', str(target) + ';opencommander/assets'])
-    run(*common, '--name', 'OpenCommander', '--windowed', '--icon', icon,
+    run(*common, '--name', 'OpenCommander', '--windowed', '--icon', icon, '--version-file', app_version,
         '--manifest', ROOT / 'app.manifest',
         '--add-data', str(SOURCE / 'opencommander/assets') + ';opencommander/assets',
         '--copy-metadata', 'PySide6-Addons', '--copy-metadata', 'PySide6-Essentials',
@@ -88,7 +119,8 @@ def main():
         '--hidden-import', 'opencommander.windows_bridge', '--hidden-import', 'opencommander.media_fetch',
         '--hidden-import', 'opencommander.device_bridge',
         *oauth, ROOT / 'launcher.py', env=env)
-    run(*common, '--name', 'OpenCommanderHelper', '--console', '--manifest', ROOT / 'app.manifest',
+    run(*common, '--name', 'OpenCommanderHelper', '--console', '--version-file', helper_version,
+        '--manifest', ROOT / 'app.manifest',
         '--exclude-module', 'PySide6', '--exclude-module', 'libarchive',
         '--hidden-import', 'opencommander.windows_bridge', '--hidden-import', 'opencommander.media_fetch',
         '--hidden-import', 'opencommander.device_bridge',
