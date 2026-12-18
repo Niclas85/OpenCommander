@@ -1,0 +1,98 @@
+{
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "network": "live providers via saved sessions",
+  "results": {
+    "onedrive": {
+      "sha256": "c913f18150c3103167c6e1c40924283e2cfc6632aae43c21c52355eb25ca89e1",
+      "image_bytes": 911,
+      "thumbnail_capture": {
+        "name": "media-02-v186-onedrive-thumbnail.png",
+        "sha256": "4a9a7d8f80e8ca7018f4c493e19a7e23b4dac4e92293e4d510fc05b8a29c7a6d",
+        "width": 1400,
+        "height": 960
+      },
+      "thumbnail_sample_pixels": 748,
+      "preview_capture": {
+        "name": "media-02-v186-onedrive-preview.png",
+        "sha256": "f0f9924d0e0d6bbfb2485a4d5013add99ad750c573f39f8536195d7ddf7cb848",
+        "width": 1056,
+        "height": 799
+      },
+      "preview_sample_pixels": 22560,
+      "status": "passed",
+      "provider_sha256_matches": true,
+      "local_control_visible_after_preview": true,
+      "test_window_closed": true,
+      "test_mount_detached": true,
+      "fixture_removed": true,
+      "temporary_oauth_configs_removed": true
+    },
+    "drive": {
+      "sha256": "45069a720dbde2e0352415f6de856c57db504b316155cc67db5dfb772249f226",
+      "image_bytes": 911,
+      "thumbnail_capture": {
+        "name": "media-02-v186-drive-thumbnail.png",
+        "sha256": "61c2a17aab6432ccb3710a9169b72693762b716039b875b18693b56172c86c30",
+        "width": 1400,
+        "height": 960
+      },
+      "thumbnail_sample_pixels": 748,
+      "preview_capture": {
+        "name": "media-02-v186-drive-preview.png",
+        "sha256": "35a147d548e5c1af93598ca84c838a93a05f775d88c0c6ccef27735b474fed72",
+        "width": 1056,
+        "height": 799
+      },
+      "preview_sample_pixels": 22560,
+      "status": "passed",
+      "provider_sha256_matches": true,
+      "local_control_visible_after_preview": true,
+      "test_window_closed": true,
+      "test_mount_detached": true,
+      "fixture_removed": true,
+      "temporary_oauth_configs_removed": true
+    },
+    "dropbox": {
+      "sha256": "3349377f2958b349bf1d851ee841458f9efba68628216f94c40983b57f546b5d",
+      "image_bytes": 911,
+      "thumbnail_capture": {
+        "name": "media-02-v186-dropbox-thumbnail.png",
+        "sha256": "5ec64499d8beefed0ce641dfb9f729167f40488012cb283eafa5b79233e6fdfc",
+        "width": 1400,
+        "height": 960
+      },
+      "thumbnail_sample_pixels": 748,
+      "preview_capture": {
+        "name": "media-02-v186-dropbox-preview.png",
+        "sha256": "82ba2eeb5d440f7614570cd3f024d2dbc2ead82842033ff391b95241fd252d71",
+        "width": 1056,
+        "height": 799
+      },
+      "preview_sample_pixels": 22560,
+      "status": "passed",
+      "provider_sha256_matches": true,
+      "local_control_visible_after_preview": true,
+      "test_window_closed": true,
+      "test_mount_detached": true,
+      "fixture_removed": true,
+      "temporary_oauth_configs_removed": true
+    }
+  },
+  "case": "MEDIA-02",
+  "scope": "Unmodified installed v186 in an isolated Windows desktop. Live saved sessions, only disposable children of confirmed QA folders.",
+  "normal_profile_unchanged": true,
+  "runs": {
+    "dropbox": "first run",
+    "onedrive": "retry with capture restricted to rendered frames",
+    "drive": "retry with capture restricted to rendered frames"
+  }
+}

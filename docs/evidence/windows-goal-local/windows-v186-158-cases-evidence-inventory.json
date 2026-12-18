@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "e239368412dfe66d75766a498e81d4fcecc323ba09e629bd53b44a4174e78285",
+  "matrix_sha256": "ea5f58914915819afbed8cb5cd9a4fd83e3cc3fbd8170617ead8ad722c2979bb",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 532,
-  "reference_count": 805,
+  "referenced_artifact_count": 533,
+  "reference_count": 806,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -952,9 +952,10 @@
     "MEDIA-02": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 566530146cb2, nativer Qt-Livetest",
+      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 566530146cb2, nativer Qt-Livetest | installierte v186 / c5f60039 (Live-Nachtest mit drei gespeicherten Sitzungen)",
       "evidence": [
-        "docs/evidence/windows-goal-local/media-02-trash-02-native-five-provider-jpg-and-dropbox-trash-20261211.json"
+        "docs/evidence/windows-goal-local/media-02-trash-02-native-five-provider-jpg-and-dropbox-trash-20261211.json",
+        "docs/evidence/windows-goal-local/media-02-v186-three-live-provider-jpg-qa.json"
       ]
     },
     "MEDIA-04": {
@@ -2274,6 +2275,7 @@
     "docs/evidence/windows-goal-local/device-04-windows-v162-native-ntfs-readonly-02cc8061.json": "4a8e9634d98aa7cb52a4cc4a3653d5ecf11ade47ad14f3c41e0c6e382d7fd1b2",
     "docs/evidence/windows-goal-local/media-image-and-av-ui.json": "766507fcbf13bcd89e824928f3015ef463d8e7c6f62688ac85e570cf369e1e08",
     "docs/evidence/windows-goal-local/media-v186-native-local-preview-formats-controls-and-zip.json": "9b1874da94689d55a1e254166c0f2d50940abefeee0ec6947ef3ae38428f0164",
+    "docs/evidence/windows-goal-local/media-02-v186-three-live-provider-jpg-qa.json": "0c6ee4746c162f724171c78d13e2da409d73c3abe5f820409a8cad2a5b311a62",
     "docs/evidence/windows-goal-local/archive-format-ui.json": "66e78c32ebf7697ac72cf6342d2da238c1e5658ff6dfb4485707394157e35d39",
     "docs/evidence/windows-goal-local/windows-v186-p0-archive-formats-extraction.json": "ff40430f160132f512ef27cb602a7d5ac0650d0b8ef013671ea1c1329742749b",
     "docs/evidence/windows-goal-local/arch-02.json": "09d1d1650dc99c2db3a4b76a820768481ccceae184882f0646d2a572d7800fc5",
