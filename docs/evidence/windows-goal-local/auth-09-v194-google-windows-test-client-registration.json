@@ -1,0 +1,28 @@
+{
+  "case": "AUTH-09",
+  "utc": "2026-12-18T22:44:54.753979+00:00",
+  "registration": {
+    "google_project": "opencommander-511504",
+    "new_client_label": "OpenCommander Windows Native QA 194",
+    "type": "Desktop",
+    "console_confirmed_creation": true,
+    "preexisting_desktop_clients_seen": 4,
+    "prior_clients_or_secrets_changed": false
+  },
+  "windows": {
+    "installed_build": "v194",
+    "isolated_qa_profile_prepared": true,
+    "qa_window_opened": true,
+    "qa_window_activation_failed": true,
+    "qa_window_closed": true,
+    "export_present_in_local_private_qa_directory": false
+  },
+  "browser_export": {
+    "download_action_triggered": true,
+    "download_completion_observed": false,
+    "browser_export_dialog_preserved": true
+  },
+  "fresh_user_consent_completed": false,
+  "qa_drive_listing_verified": false,
+  "status": "partially evidenced"
+}

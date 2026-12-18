@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "831ea7c4c3190a4fa3116d40b7afa37e3338d43562de429127f60a5108e4a624",
+  "matrix_sha256": "45e6908d3c1d9ae02303077377c5df11a189160ad6891dd732ac1a89ad4d5590",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 580,
-  "reference_count": 865,
+  "referenced_artifact_count": 581,
+  "reference_count": 866,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -1522,7 +1522,7 @@
     "AUTH-09": {
       "priority": "P1",
       "recorded_result": "Teilbelegt",
-      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP fda8f66a1cbf, nativer Qt-Prüflauf | 4721998 v42 | v63 2b5629f, nativer Windows-Qt-Dialog mit abgeglichenem Paketcode | v164 / ab164fdc | v184 / e5da7abf (isolierte erfolgreiche Anmeldung) | v186 / c5f60039 | v193 / d86ce537 (Windows-Paketdialog, echtes rclone und Google-Browserstart)",
+      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP fda8f66a1cbf, nativer Qt-Prüflauf | 4721998 v42 | v63 2b5629f, nativer Windows-Qt-Dialog mit abgeglichenem Paketcode | v164 / ab164fdc | v184 / e5da7abf (isolierte erfolgreiche Anmeldung) | v186 / c5f60039 | v193 / d86ce537 (Windows-Paketdialog, echtes rclone und Google-Browserstart) | installierte v194 / 82e20ec4 (separate Desktop-Registrierung)",
       "evidence": [
         "docs/evidence/windows-goal-local/auth-09-windows-v102-publisher-google-package-17fcb01c.json",
         "docs/evidence/windows-goal-local/auth-09-native-google-oauth-client-change-20261211.json",
@@ -1537,7 +1537,8 @@
         "docs/evidence/windows-goal-local/auth-09-windows-v164-google-client-cancel-ab164fdc.json",
         "docs/evidence/windows-goal-local/auth-09-v184-google-client-success-and-restart-e5da7abf.json",
         "docs/evidence/windows-goal-local/auth-03-09-v186-browser-handoff-and-client-change.json",
-        "docs/evidence/windows-goal-local/auth-09-v193-live-google-client-selection-and-reconnect.json"
+        "docs/evidence/windows-goal-local/auth-09-v193-live-google-client-selection-and-reconnect.json",
+        "docs/evidence/windows-goal-local/auth-09-v194-google-windows-test-client-registration.json"
       ]
     },
     "CLOUD-06": {
@@ -2472,6 +2473,7 @@
     "docs/evidence/windows-goal-local/auth-09-windows-v164-google-client-cancel-ab164fdc.json": "498069c013480c9cf115100c3527734cc94f20387f2dc2dd544d012d019acd13",
     "docs/evidence/windows-goal-local/auth-09-v184-google-client-success-and-restart-e5da7abf.json": "3543d36fdb7f3d1d7f97104a661027cea95f5f57709460a0f901cac0ce0599c5",
     "docs/evidence/windows-goal-local/auth-09-v193-live-google-client-selection-and-reconnect.json": "27fb61bf8ca94780c24178c8bf73cdcb78c8e0d0b23012408863a1465f1df04b",
+    "docs/evidence/windows-goal-local/auth-09-v194-google-windows-test-client-registration.json": "c35ea8ee3ecf9e2981b23434121e4c5ce7c94c7c98383005058634f1144ac5c4",
     "docs/evidence/windows-goal-local/cloud-06-07-and-media-09-windows-idle-and-concurrent-listing.json": "4487f4fa0056fcb63f1d9ad3847a3e2a32dc55bbb200dc7bb36d74bb65a34695",
     "docs/evidence/windows-goal-local/reg-xp-030-windows-retry-1ed1b4a.json": "6c529793c6b196e1f1c8fa4860f343681ee8920a35c047f3e9b0aa93d2a4e094",
     "docs/evidence/windows-goal-local/reg-cloud-46-drive-read-refresh-6952619.json": "54b9258e65eb8b17c9acc7a0e6bcea337fa4cc3a11936870c5f2d96569108c6a",
