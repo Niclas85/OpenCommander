@@ -1,0 +1,69 @@
+{
+  "case": "AUTH-09",
+  "package": "Installed Windows v193, executed code inspected from PYZ against its shipped sources",
+  "product_commit": "d86ce537e0a372aeb770155e6af0dde4fcaa562f",
+  "exe_sha256": "2e5aaff6a7f6130ce1b7e7b99534f355b35f08a771ef848f7924d274f5892e27",
+  "local_publisher_inventory": {
+    "bundled_package_identity_files": 507,
+    "distinct_publisher_client_ids": 1,
+    "packages_using_installed_publisher_identity": 507,
+    "available_saved_google_profiles": 1,
+    "saved_profiles_with_installed_publisher_identity": 1,
+    "valid_but_different_saved_google_client_count": 0,
+    "package_source": "Bundled publication configurations and Google profile client identity fields only. No token read or transmitted."
+  },
+  "actual_provider_browser_entry": {
+    "case": "AUTH-09",
+    "build": "v193",
+    "commit": "d86ce537e0a372aeb770155e6af0dde4fcaa562f",
+    "exe_sha256": "2e5aaff6a7f6130ce1b7e7b99534f355b35f08a771ef848f7924d274f5892e27",
+    "scope": "Actual bundled rclone reached two different Google OAuth client identities. The second identity is the backend's shared client, not a second OpenCommander registration.",
+    "production_profiles_opened": false,
+    "fresh_consent_completed": false,
+    "provider_account_files_read": false,
+    "genuine_browser_route": {
+      "publisher": {
+        "partial_pair_is_explained_and_does_not_launch": true,
+        "real_route_matches_selected_identity": true,
+        "sign_in_or_account_picker": true,
+        "explicit_oauth_error": false,
+        "cancel_removed_draft_and_no_account_saved": true
+      },
+      "shared": {
+        "shared_authorization_requires_explicit_choice": true,
+        "real_route_matches_selected_identity": true,
+        "sign_in_or_account_picker": true,
+        "explicit_oauth_error": false,
+        "cancel_removed_draft_and_no_account_saved": true
+      }
+    },
+    "actual_authorization_requests_used_two_distinct_client_ids": true,
+    "isolated_profiles_removed": true
+  },
+  "isolated_reconnect": {
+    "case": "AUTH-09",
+    "build": "v193",
+    "exe_sha256": "2e5aaff6a7f6130ce1b7e7b99534f355b35f08a771ef848f7924d274f5892e27",
+    "reconnect_variants": {
+      "shared_to_publisher": {
+        "real_rclone_handoff_uses_registered_publisher": true,
+        "saved_section_unchanged_while_authorization_pending": true,
+        "prior_shared_client_synthetic_token_not_carried_into_new_draft": true,
+        "cancel_kept_previous_configuration_bytewise": true,
+        "reopened_window_still_has_original_saved_profile": true
+      },
+      "blank_fields_keep_explicit_client": {
+        "real_rclone_handoff_uses_registered_publisher": true,
+        "saved_section_unchanged_while_authorization_pending": true,
+        "blank_edit_preserves_explicit_client_pair": true,
+        "cancel_kept_previous_configuration_bytewise": true,
+        "reopened_window_still_has_original_saved_profile": true
+      }
+    },
+    "saved_profile_fixtures_used_synthetic_tokens": true,
+    "original_user_profile_read_or_changed": false,
+    "no_personal_access_authorized": true,
+    "temporary_profiles_removed": true
+  },
+  "remaining": "Completing fresh consent with an independent Google Desktop registration and verifying its scoped live listing would require an authorized second application and interactive consent."
+}
