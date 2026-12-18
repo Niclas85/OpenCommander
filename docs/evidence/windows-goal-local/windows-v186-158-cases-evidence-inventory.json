@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "bb4bd130322b4c13ad2b63c602b57aff8deadd0216a0ab3f2e3a5a97e6c02044",
+  "matrix_sha256": "eb729b16054929db0c3df0debc405ee245e8c99552c59b8a3e90190d2f3d59f5",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 551,
-  "reference_count": 829,
+  "referenced_artifact_count": 552,
+  "reference_count": 830,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -94,13 +94,14 @@
     "PLACE-01": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 566530146cb2, nativer Qt-Prüflauf mit USB und echten Cloud-Anbietern | v61 f3ff167, entpackte EXE | v157 / d44e7850, entpackte EXE | v173 / 911ed389 | v181 / 0e93fb11",
+      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP 566530146cb2, nativer Qt-Prüflauf mit USB und echten Cloud-Anbietern | v61 f3ff167, entpackte EXE | v157 / d44e7850, entpackte EXE | v173 / 911ed389 | v181 / 0e93fb11 | installierte v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/place-01-native-all-visible-usb-and-two-clouds-20261211.json",
         "docs/evidence/windows-goal-local/windows-external-winfsp-pane-label-f3ff167.json",
         "docs/evidence/windows-goal-local/windows-v157-one-drive-place-after-old-test-mount-cleanup.json",
         "docs/evidence/windows-goal-local/place-01-prop-06-07-v173-places-resize-focus-911ed389.json",
-        "docs/evidence/windows-goal-local/place-01-prop-06-07-v181-scroll-focus-0e93fb11.json"
+        "docs/evidence/windows-goal-local/place-01-prop-06-07-v181-scroll-focus-0e93fb11.json",
+        "docs/evidence/windows-goal-local/place-01-v186-native-local-favorites-routing.json"
       ]
     },
     "FILE-01": {
@@ -1997,6 +1998,7 @@
     "docs/evidence/windows-goal-local/windows-v157-one-drive-place-after-old-test-mount-cleanup.json": "9bf1866ae2fceb0ad6aea8102bdeca347dc20bdc145ca5e00d0611f62b4c574e",
     "docs/evidence/windows-goal-local/place-01-prop-06-07-v173-places-resize-focus-911ed389.json": "f0599c5728f7b36c694c01e161e3fbe1b49da092b18af9c445ee5e6e1c78aaaa",
     "docs/evidence/windows-goal-local/place-01-prop-06-07-v181-scroll-focus-0e93fb11.json": "e41f2222b5a5ca02390e1033871bf422c541f5e3a9d986dedb0f881a261e8fec",
+    "docs/evidence/windows-goal-local/place-01-v186-native-local-favorites-routing.json": "f1e90631996cc191891413b3162484b4ef144e715dcbcc75d5c9dd265ad026d8",
     "docs/evidence/windows-acceptance-20261210/f5-copy.json": "bb27a17f6a2118285fb7481fb1be22601902cf87e9d9e4b3692c6fba63b4d72b",
     "docs/evidence/windows-acceptance-20261210/f5-folder.json": "4d8194581f91fbac3ab11cfa9ed633bcc5260ef4f35693063ced46dc0fe236e0",
     "docs/evidence/windows-goal-local/windows-macos-708-onedrive-and-native-retests-cd994f8.json": "8ef55d69c0bf6411d89501219c18fbff7451ff39e8b599903d14b5927c5678bf",
