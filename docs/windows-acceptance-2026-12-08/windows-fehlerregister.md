@@ -641,3 +641,5 @@ V193 blockierte eine echte OneDrive-Freigabe, weil rclone und die gespeicherte V
 ### WIN-20261219-01 · Abgelaufene iCloud-Sitzung beim Windows-Kaltstart
 
 V194 meldete bei einem fehlgeschlagenen iCloud-Mount nur einen allgemeinen Fehler. V195 prüft in diesem Fall die gespeicherte iCloud-Sitzung mit dem mitgelieferten Helfer. Apple liefert den Ablaufgrund als JSON im Fehlertext. Die App übernimmt daraus nur die bekannte Kennung und zeigt die Reparaturaktion im wiederhergestellten Dateibereich. Der Live-Nachtest mit gespeicherten iCloud-Dienstadressen im entpackten Paket und 115 gezielte Tests bestanden. [Testbeleg](../evidence/windows-goal-local/auth-06-v195-native-cold-icloud-expired-session.json)
+
+V196 erweitert die Prüfung auf einen leeren Cache für iCloud-Dienstadressen. Der Helfer gibt die Apple-Sitzungsablehnung zurück, sobald die Prüfung ohne gespeichertes Passwort läuft. Der entpackte Windows-Build zeigte beim Kaltstart die Reparaturaktion. 117 gezielte Tests bestanden. [Nachtest](../evidence/windows-goal-local/auth-06-v196-native-live-icloud-empty-endpoint-cache.json)

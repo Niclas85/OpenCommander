@@ -1,0 +1,182 @@
+{
+  "case": "AUTH-06",
+  "status": "live empty-endpoint-cache expired-session variant passed",
+  "package": {
+    "product_commit": "552f7fb7363222f15c9399885a7376bc9e419cb8",
+    "entries": 783,
+    "zip_members_verified": 783,
+    "zip_sha256": "52ef53ed9b83c939ef5f6580f22c88fbb2bcb95b8c29da246e6be8e32f93c2a8",
+    "zip_bytes": 127219840,
+    "bundle_exe_sha256": "be1f7926b1f727565b714d847b6bdb18c8e56a71fdd4fdfb8f7976f36ceefdbf",
+    "manifest_sha256": "72606ca9886130af0e295ecd4566d0d09b4eaf7d95dcea9002a47a9cd3b6678e",
+    "checked_publisher_google": true
+  },
+  "helper_sha256": "efbf058c3b5a98b0c2ea77235eee59b6daa3481bb5a4cb503ba42366800a80de",
+  "helper_version": "v1.75.2-opencommander.5",
+  "installed_v194_helper_empty_cache_baseline": {
+    "case": "AUTH-06",
+    "utc": "2026-12-18T23:23:10.542348+00:00",
+    "build": "installed v194 / 82e20ec4",
+    "normal_saved_session_read_only_copy": {
+      "hosts": [
+        "idmsa.apple.com",
+        "setup.icloud.com"
+      ],
+      "exit_code": 1,
+      "counts_by_request_phase": {
+        "apple_session_validation": 1,
+        "other": 3
+      },
+      "provider_http_statuses": [
+        {
+          "phase": "apple_session_validation",
+          "code": 421
+        },
+        {
+          "phase": "other",
+          "code": 200
+        },
+        {
+          "phase": "other",
+          "code": 200
+        },
+        {
+          "phase": "other",
+          "code": 400
+        }
+      ],
+      "known_diagnostics": [],
+      "visible_qa_entries": null,
+      "source_config_bytewise_unchanged": true,
+      "temporary_profile_removed": true
+    },
+    "historical_qa_saved_session_control": {
+      "hosts": [
+        "p45-drivews.icloud.com",
+        "setup.icloud.com"
+      ],
+      "exit_code": 0,
+      "counts_by_request_phase": {
+        "apple_session_validation": 1,
+        "other": 2
+      },
+      "provider_http_statuses": [
+        {
+          "phase": "apple_session_validation",
+          "code": 200
+        },
+        {
+          "phase": "other",
+          "code": 200
+        },
+        {
+          "phase": "other",
+          "code": 200
+        }
+      ],
+      "known_diagnostics": [],
+      "visible_qa_entries": 4,
+      "source_config_bytewise_unchanged": true,
+      "temporary_profile_removed": true
+    },
+    "method": "Authentication diagnostics from bundled helper. Both runs targeted the same previously confirmed synthetic QA folder. Password excluded. Only response codes and fixed diagnostic categories persisted.",
+    "no_password_or_code_attempted": null,
+    "cloud_data_modified": false,
+    "credential_note": "No real password or verification code was provided. The previous helper nonetheless attempted Apple identity authentication with an empty password after the failed session check."
+  },
+  "patched_helper_empty_cache_after": {
+    "case": "AUTH-06",
+    "utc": "2026-12-18T23:24:54.613074+00:00",
+    "build": "Windows helper rclone v1.75.2-opencommander.5 standalone",
+    "normal_saved_session_read_only_copy": {
+      "hosts": [
+        "setup.icloud.com"
+      ],
+      "validation_error_preserved": true,
+      "exit_code": 1,
+      "counts_by_request_phase": {
+        "apple_session_validation": 1
+      },
+      "provider_http_statuses": [
+        {
+          "phase": "apple_session_validation",
+          "code": 421
+        }
+      ],
+      "known_diagnostics": [],
+      "visible_qa_entries": null,
+      "source_config_bytewise_unchanged": true,
+      "temporary_profile_removed": true
+    },
+    "historical_qa_saved_session_control": {
+      "hosts": [
+        "p45-drivews.icloud.com",
+        "setup.icloud.com"
+      ],
+      "validation_error_preserved": false,
+      "exit_code": 0,
+      "counts_by_request_phase": {
+        "apple_session_validation": 1,
+        "other": 2
+      },
+      "provider_http_statuses": [
+        {
+          "phase": "apple_session_validation",
+          "code": 200
+        },
+        {
+          "phase": "other",
+          "code": 200
+        },
+        {
+          "phase": "other",
+          "code": 200
+        }
+      ],
+      "known_diagnostics": [],
+      "visible_qa_entries": 4,
+      "source_config_bytewise_unchanged": true,
+      "temporary_profile_removed": true
+    },
+    "method": "Authentication diagnostics from bundled helper. Both runs targeted the same previously confirmed synthetic QA folder. Password excluded. Only response codes and fixed diagnostic categories persisted.",
+    "no_password_or_code_attempted": true,
+    "cloud_data_modified": false
+  },
+  "verified_v196_extracted_application": {
+    "archive_sha256": "52ef53ed9b83c939ef5f6580f22c88fbb2bcb95b8c29da246e6be8e32f93c2a8",
+    "connection_repair_available": true,
+    "qa_endpoint_cache_empty_before_app_start": true,
+    "expired_session_message": [
+      "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Ger\u00e4tebest\u00e4tigung abschlie\u00dfen. / The iCloud session expired. Sign in again and complete device verification.",
+      "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Ger\u00e4tebest\u00e4tigung abschlie\u00dfen. / The iCloud session expired. Sign in again and complete device verification. \u00b7 Rechtsklick auf Ort \u2192 Bearbeiten / Right-click location \u2192 Edit"
+    ],
+    "old_cloud_file_list_cleared": true,
+    "local_control_remains_visible": true,
+    "screenshot": {
+      "name": "expired-icloud-native-v196.png",
+      "sha256": "783e911d676ef4d766cf6c24077c435ed2c9fb9e0ce24f38e8ec2a8fae1720bd",
+      "width": 1400,
+      "height": 960
+    },
+    "working_qa_cloud_pane_listed_synthetic_file": true,
+    "outbound_qa_tunnel_counts": {
+      "allowed_setup_tls": 3,
+      "blocked_identity": 1,
+      "allowed_drive_tls": 2
+    },
+    "profile_uses_synthetic_password_only_for_native_structure": true,
+    "test_window_closed": true,
+    "qa_mounts_removed": true,
+    "source_profiles_bytewise_unchanged": true,
+    "exe_sha256": "be1f7926b1f727565b714d847b6bdb18c8e56a71fdd4fdfb8f7976f36ceefdbf"
+  },
+  "targeted_tests": {
+    "passed": 117,
+    "failures": 0
+  },
+  "scope": "The app, its native mounts and the proxy ran on a private Windows desktop with a new cache. No service addresses were preloaded. The proxy only permitted TLS to the iCloud setup and known Drive service and did not allow Apple ID authentication. The restored test profile used a placeholder instead of the account password. All data operations were read-only in the existing iCloud QA directory.",
+  "remaining": [
+    "Live wrong Apple verification code",
+    "Live disabled iCloud web access"
+  ]
+}
