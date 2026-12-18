@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "8fa03f5cdb3e0c68ad1656f078142bc7e921429b733c04eb39a33fecb1c61fb7",
+  "matrix_sha256": "111726963e5747c0cc12a0e7d99975222168a5faba2d8120ba4969a5737dcd5f",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 516,
-  "reference_count": 777,
+  "referenced_artifact_count": 517,
+  "reference_count": 779,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -764,23 +764,25 @@
     "CLOUD-09": {
       "priority": "P0",
       "recorded_result": "Teilbelegt",
-      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP fda8f66a1cbf | v162 / 02cc8061, entpackte EXE",
+      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP fda8f66a1cbf | v162 / 02cc8061, entpackte EXE | v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json",
         "docs/evidence/windows-goal-local/cloud-09-rclone-unlink-support-audit-20261211.json",
         "docs/evidence/windows-goal-local/reg-cloud-30-35-share-confirmation-717728b.json",
         "docs/evidence/windows-acceptance-20261208/desktop-lock.md",
         "docs/evidence/windows-goal-local/reg-xp-069-windows-live-share-browser-revoke-f84ba17.json",
-        "docs/evidence/windows-goal-local/cloud-09-v162-dropbox-sharing-policy-02cc8061.json"
+        "docs/evidence/windows-goal-local/cloud-09-v162-dropbox-sharing-policy-02cc8061.json",
+        "docs/evidence/windows-goal-local/cloud-09-10-sharing-confirmation-and-policy-v186.json"
       ]
     },
     "CLOUD-10": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Korrekturen, natives Qt mit Test-ZIP 031ec7d11458 | Entpackte EXE 419a01c mit echten Google-Drive- und Dropbox-Testkonten",
+      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Korrekturen, natives Qt mit Test-ZIP 031ec7d11458 | Entpackte EXE 419a01c mit echten Google-Drive- und Dropbox-Testkonten | v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/cloud-10-and-media-04-06-07-08-12-native-windows.json",
-        "docs/evidence/windows-goal-local/cloud-10-live-windows-drive-dropbox-share-cancel-419a01c.json"
+        "docs/evidence/windows-goal-local/cloud-10-live-windows-drive-dropbox-share-cancel-419a01c.json",
+        "docs/evidence/windows-goal-local/cloud-09-10-sharing-confirmation-and-policy-v186.json"
       ]
     },
     "CLOUD-12": {
@@ -2179,6 +2181,7 @@
     "docs/evidence/windows-goal-local/reg-cloud-30-35-share-confirmation-717728b.json": "6615f75b0016286bfc7cfb9929cea94e2a6c896182965893c7fa9c52e063e468",
     "docs/evidence/windows-goal-local/reg-xp-069-windows-live-share-browser-revoke-f84ba17.json": "1cb7406aa2b0483b0647fdb5d57b02cecfec2c05ffed18ee0783e5c094ca06dd",
     "docs/evidence/windows-goal-local/cloud-09-v162-dropbox-sharing-policy-02cc8061.json": "55a1fb55f18c7a439ecf269efcca20c0ec38650becaaf3b67c1ea32713fb5866",
+    "docs/evidence/windows-goal-local/cloud-09-10-sharing-confirmation-and-policy-v186.json": "5023c3fe855318355da1312fadba01bbce28b3a18bb3fdb8341c70bf5d0c8350",
     "docs/evidence/windows-goal-local/cloud-10-and-media-04-06-07-08-12-native-windows.json": "f4798e6741b1d1c5517f4a80dc736a2f9fb4af4c44e414c7fb9306a234f49261",
     "docs/evidence/windows-goal-local/cloud-10-live-windows-drive-dropbox-share-cancel-419a01c.json": "8988b7fe7b6e4fdd206810880bee87615ae7bc7b9021dd037dd1a8f72437c428",
     "docs/evidence/windows-goal-local/cloud-08-12-and-place-02-native-pcloud-writeback-and-icons.json": "8936021202def249f022cc2929238196f6bed5562bf217952e38118c002431cc",

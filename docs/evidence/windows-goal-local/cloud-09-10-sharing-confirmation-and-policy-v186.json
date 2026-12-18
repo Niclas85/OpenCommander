@@ -1,0 +1,164 @@
+{
+  "build": "Installed v186 / c5f60039",
+  "controlled_dropbox_error_responses": [
+    {
+      "case": "CLOUD-09",
+      "build": "Windows v186 x64",
+      "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+      "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "scope": "Exact Windows EXE; authenticated synthetic Dropbox protocol on a loopback HTTPS relay. A scoped helper forwards rclone metadata requests with the test CA. The application sends the sharing request itself.",
+      "language": "en",
+      "variants": [
+        {
+          "reply": "access_denied",
+          "notice": [
+            "The provider denied public sharing. Check account policy and permissions."
+          ],
+          "single_request": true,
+          "copy_open_disabled": true,
+          "create_enabled": true,
+          "screenshot": {
+            "name": "access_denied.png",
+            "sha256": "877f9d13265100ea4b79e440628c729fa9e4f36f7d6c940ff22e4dd9e219e231",
+            "width": 636,
+            "height": 279,
+            "local_scratch_source": "build/qa-v186-executable-version/db15e1c970/access_denied.png"
+          }
+        },
+        {
+          "reply": "settings_denied",
+          "notice": [
+            "The provider denied public sharing. Check account policy and permissions."
+          ],
+          "single_request": true,
+          "copy_open_disabled": true,
+          "create_enabled": true,
+          "screenshot": {
+            "name": "settings_denied.png",
+            "sha256": "877f9d13265100ea4b79e440628c729fa9e4f36f7d6c940ff22e4dd9e219e231",
+            "width": 636,
+            "height": 279,
+            "local_scratch_source": "build/qa-v186-executable-version/db15e1c970/settings_denied.png",
+            "evidence_file": "cloud-09-v186-en-provider-policy.png"
+          }
+        },
+        {
+          "reply": "unclassified",
+          "notice": [
+            "The provider did not confirm the share. A link may already be active at the provider. Check sharing there."
+          ],
+          "single_request": true,
+          "copy_open_disabled": true,
+          "create_enabled": false,
+          "screenshot": {
+            "name": "unclassified.png",
+            "sha256": "d3b647c84fae3d1f7b6615267c13514b79e1c804745f0a6292b7ae770e4bc8fb",
+            "width": 636,
+            "height": 279,
+            "local_scratch_source": "build/qa-v186-executable-version/db15e1c970/unclassified.png"
+          }
+        }
+      ],
+      "zero_public_share_requests_before_consent": true,
+      "no_provider_content_download": true,
+      "all_test_windows_closed": true,
+      "control_sha256": "aa426ab97d1d8b569aa837f37cef5f3071bde704b0a4c87c65696182d3153e87",
+      "fixture_share_requests": 3
+    },
+    {
+      "case": "CLOUD-09",
+      "build": "Windows v186 x64",
+      "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+      "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "scope": "Exact Windows EXE; authenticated synthetic Dropbox protocol on a loopback HTTPS relay. A scoped helper forwards rclone metadata requests with the test CA. The application sends the sharing request itself.",
+      "language": "de",
+      "variants": [
+        {
+          "reply": "access_denied",
+          "notice": [
+            "Der Anbieter verweigert öffentliche Freigaben. Kontorichtlinie und Berechtigungen prüfen."
+          ],
+          "single_request": true,
+          "copy_open_disabled": true,
+          "create_enabled": true,
+          "screenshot": {
+            "name": "access_denied.png",
+            "sha256": "4fb78fa592ee280e4e74eeecc47f783c94b99033c85b28e19db5f4bfd788f955",
+            "width": 636,
+            "height": 279,
+            "local_scratch_source": "build\\qa-v186-executable-version\\39b10352cd\\access_denied.png"
+          }
+        },
+        {
+          "reply": "settings_denied",
+          "notice": [
+            "Der Anbieter verweigert öffentliche Freigaben. Kontorichtlinie und Berechtigungen prüfen."
+          ],
+          "single_request": true,
+          "copy_open_disabled": true,
+          "create_enabled": true,
+          "screenshot": {
+            "name": "settings_denied.png",
+            "sha256": "4fb78fa592ee280e4e74eeecc47f783c94b99033c85b28e19db5f4bfd788f955",
+            "width": 636,
+            "height": 279,
+            "local_scratch_source": "build\\qa-v186-executable-version\\39b10352cd\\settings_denied.png",
+            "evidence_file": "cloud-09-v186-de-provider-policy.png"
+          }
+        },
+        {
+          "reply": "unclassified",
+          "notice": [
+            "Der Anbieter hat die Freigabe nicht bestätigt. Beim Anbieter kann bereits ein Link aktiv sein. Freigaben dort prüfen."
+          ],
+          "single_request": true,
+          "copy_open_disabled": true,
+          "create_enabled": false,
+          "screenshot": {
+            "name": "unclassified.png",
+            "sha256": "30160d6fd2fc0c584ddbd6983d963f59419f17da84c6d4c04744bc3ac8a890fd",
+            "width": 636,
+            "height": 279,
+            "local_scratch_source": "build\\qa-v186-executable-version\\39b10352cd\\unclassified.png"
+          }
+        }
+      ],
+      "zero_public_share_requests_before_consent": true,
+      "no_provider_content_download": true,
+      "all_test_windows_closed": true,
+      "control_sha256": "aa426ab97d1d8b569aa837f37cef5f3071bde704b0a4c87c65696182d3153e87",
+      "fixture_share_requests": 3
+    }
+  ],
+  "live_onedrive_existing_saved_session": {
+    "package": {
+      "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "zip_bytes": 127207844,
+      "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+      "checked_publisher_google": true
+    },
+    "network": "live providers via saved sessions",
+    "results": {
+      "provider": "OneDrive",
+      "fixture_name": "QA synthetic share cancellation.txt",
+      "fixture_sha256": "78378cf7145e1eb78b7087e00149f5e875cd8987692c3b6ec0c71c67491f75f1",
+      "status": "passed",
+      "provider_acl_unchanged_before_and_after_cancel": true,
+      "provider_item_metadata_and_content_unchanged": true,
+      "visible_read_permission_warning": true,
+      "no_link_value_or_enabled_copy_open_before_confirmation": true,
+      "test_child_removed": true,
+      "isolated_material_removed": true,
+      "closed": true
+    },
+    "normal_profile_unchanged": true
+  },
+  "remaining_live_policy_case": "A provider account that enforces a prohibition on a public link for the authorized QA fixture. No existing provider policy was changed.",
+  "test_retry": "The first OneDrive UI pass used the wrong pywin32 namespace to validate window ownership. Its own synthetic remote fixture and scoped profile were removed. The next attempt had unchanged real ACL and content but a single immediate UI Automation lookup returned no row. The final retry waited for the file row to become visible again and passed all checks."
+}
