@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "4692efcc45557ce5a07d0317aeb73addd856467054f3589213a88cbf592e031d",
+  "matrix_sha256": "a8e8622cc874d9280b9a8c56f0f34ff745f1fd77f658bfef904ef46c8025adc7",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 511,
-  "reference_count": 769,
+  "referenced_artifact_count": 512,
+  "reference_count": 771,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -255,7 +255,7 @@
     "JOB-04": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows-Test-ZIPs cb0327f4e1e8 und c9fce4c9313c | Windows v98 x64 / c05f48fa, entpackte EXE | Windows v105 x64 / 84e88468 | v159 / eec043fa",
+      "version_record": "Windows-Test-ZIPs cb0327f4e1e8 und c9fce4c9313c | Windows v98 x64 / c05f48fa, entpackte EXE | Windows v105 x64 / 84e88468 | v159 / eec043fa | installierte v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/job-04-05-native-path-reservation-baseline.json",
         "docs/evidence/windows-goal-local/job-05-native-corrected-reservation-status.json",
@@ -264,13 +264,14 @@
         "docs/evidence/windows-goal-local/windows-708-live-onedrive-and-ntfs-queue-8a5ded9.json",
         "docs/evidence/windows-goal-local/reg-nas-05-windows-v98-native-smb-delay-c05f48fa.json",
         "docs/evidence/windows-goal-local/windows-v105-pcloud-late-mount-84e88468.json",
-        "docs/evidence/windows-goal-local/macos-709-pcloud-predecessor-native-v159-eec043fa.json"
+        "docs/evidence/windows-goal-local/macos-709-pcloud-predecessor-native-v159-eec043fa.json",
+        "docs/evidence/windows-goal-local/job-04-05-path-reservations-installed-v186.json"
       ]
     },
     "JOB-05": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows-Test-ZIPs cb0327f4e1e8 und c9fce4c9313c | 74a967a für REG-NAS-02 | Windows v98 x64 / c05f48fa, entpackte EXE | Windows v105 x64 / 84e88468 | v159 / eec043fa",
+      "version_record": "Windows-Test-ZIPs cb0327f4e1e8 und c9fce4c9313c | 74a967a für REG-NAS-02 | Windows v98 x64 / c05f48fa, entpackte EXE | Windows v105 x64 / 84e88468 | v159 / eec043fa | installierte v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/job-04-05-native-path-reservation-baseline.json",
         "docs/evidence/windows-goal-local/job-05-native-corrected-reservation-status.json",
@@ -280,7 +281,8 @@
         "docs/evidence/windows-goal-local/reg-nas-02-windows-smb-delete-queue-74a967a.json",
         "docs/evidence/windows-goal-local/reg-nas-05-windows-v98-native-smb-delay-c05f48fa.json",
         "docs/evidence/windows-goal-local/windows-v105-pcloud-late-mount-84e88468.json",
-        "docs/evidence/windows-goal-local/macos-709-pcloud-predecessor-native-v159-eec043fa.json"
+        "docs/evidence/windows-goal-local/macos-709-pcloud-predecessor-native-v159-eec043fa.json",
+        "docs/evidence/windows-goal-local/job-04-05-path-reservations-installed-v186.json"
       ]
     },
     "JOB-06": {
@@ -2014,6 +2016,7 @@
     "docs/evidence/windows-goal-local/reg-nas-05-windows-v98-native-smb-delay-c05f48fa.json": "3f67142ba3a659f18c5016bc0ad35b1f4cd569e7c0823fde0fe3493df005d17c",
     "docs/evidence/windows-goal-local/windows-v105-pcloud-late-mount-84e88468.json": "df85c6e34c0c0f8023ad419f22fd78e525a5ffa93eddbaa6b8e199cd1428527e",
     "docs/evidence/windows-goal-local/macos-709-pcloud-predecessor-native-v159-eec043fa.json": "3b2a38724acc39777feda69abd7cc7203326f8f3059d895bb116bc8d21be60c9",
+    "docs/evidence/windows-goal-local/job-04-05-path-reservations-installed-v186.json": "daa6660ff0aad7b189d999ff325de5698aead3898e9729d9c6e0b01dc5a11ab9",
     "docs/evidence/windows-goal-local/reg-nas-02-windows-smb-delete-queue-74a967a.json": "7faf918c1084bcfd1861b7363607e267ca991c04cef1025477ddb89411b92dde",
     "docs/evidence/windows-goal-local/windows-v103-full-regression-and-timing-8f5f9e4b.json": "033b43185f0a1ae3ff7f390f277262fe6bbd3aa1326c749acfcdec3c357df97b",
     "docs/evidence/windows-goal-local/windows-v103-isolated-control-regression-8f5f9e4b.json": "8381a5f91e8da3db595cb2efb0602103afdd13732a4586230546b148f7e8b42a",

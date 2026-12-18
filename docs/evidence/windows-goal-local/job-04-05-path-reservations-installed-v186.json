@@ -1,0 +1,80 @@
+{
+  "build": "Installed Windows v186 / c5f60039",
+  "ntfs_paused_source_native_ui": {
+    "cases": [
+      "JOB-04",
+      "JOB-05"
+    ],
+    "package": {
+      "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+      "entries": 781,
+      "zip_members_verified": 781,
+      "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+      "zip_bytes": 127207844,
+      "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+      "checked_publisher_google": true
+    },
+    "method": "Two paused NTFS staging fixtures created with this package's FileEngine; all subsequent actions via the installed Windows UI.",
+    "reserved_id": "405ce013763a430daab5053d5bf81a57",
+    "separate_paused_id": "660869adbde244439d63d1cf864bb66a",
+    "held_stage_sha256": "c0832867e9de41154c14e521267ea6472bf49f50e89da71cfc23697737e083e3",
+    "separate_stage_sha256": "d40c68c8983025fe8874f49926a0d5f319129926f756e9a69dc853a99b34e35c",
+    "sha256": {
+      "QA Reserved.bin": "749f9e0ce2d132b5899ec87483d5d4b320ee84feb0f3774e7d12b0c0dee7a145",
+      "QA Separately Paused.bin": "179766bcb4490fc2641dae2964ee68ab808728672094dc3ecf84d4178ccb98f3",
+      "QA Independent.txt": "f50d458e960ed160be269983ea04d3f3391a01d19b7f70e4ff56d4db373ec265",
+      "QA To Trash.txt": "8fcced6784afacc26a6fd008dbe705b204295d140a7338520eea0dc2f5d65b5d"
+    },
+    "queued_move_id": "c5408b9345ec4ad1b8e62db7fd475075",
+    "visible_wait_reason": [
+      "Move · QA Reserved.bin · Waiting for source/destination · QA Reserved.bin [405ce013]",
+      "Move · QA Reserved.bin · Waiting for source/destination · QA Reserved.bin [405ce013]"
+    ],
+    "independent_copy_and_removal_completed_while_move_waited": true,
+    "released_move_sha256": "749f9e0ce2d132b5899ec87483d5d4b320ee84feb0f3774e7d12b0c0dee7a145",
+    "other_copy_still_paused": true,
+    "cancelled_stage_removed": true,
+    "queued_ids_survived_restart": true,
+    "status": "passed",
+    "moved_file_restored_sha256": "749f9e0ce2d132b5899ec87483d5d4b320ee84feb0f3774e7d12b0c0dee7a145",
+    "owned_window_closed": true
+  },
+  "active_copy_from_local_controlled_webdav": {
+    "case": "JOB-04",
+    "package": "Windows v186 / c5f60039",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "initialized_via_package_store": true,
+    "running_copy": "bc8222330f7940a8adf883ae235f359d",
+    "overlapping_move": "ba94c67fdbbe49c7bc9f3ec9f859b70e",
+    "independent_copy": "f025a8344d7640e39ea50e87cc06b045",
+    "while_blocked": {
+      "controls": [
+        "Move · QA remote 0.bin · Waiting for source/destination · QA remote 0.bin [bc822233]",
+        "Move · QA remote 0.bin · Waiting for source/destination · QA remote 0.bin [bc822233]"
+      ],
+      "states": {
+        "ba94c67fdbbe49c7bc9f3ec9f859b70e": "queued",
+        "bc8222330f7940a8adf883ae235f359d": "running"
+      },
+      "independent_sha256": "1448d06b08f61f56e5729215c0a505235f72e759aaa111eede0087cc27feded0",
+      "no_partial_final_target": true
+    },
+    "status": "passed",
+    "first_target": "QA remote 0.bin",
+    "first_sha256": "30025a84234460401d2edecfe2e407a30553deb483fd864ce90149dc1a298791",
+    "second_target": "QA remote 0 (2).bin",
+    "second_sha256": "075af9399a5393fdc2d80d93bb3a09f0be956ec21579dbdaa328fa972f5d579b",
+    "independent_control_sha256": "23367708d51e18b1b25719fb18e93b848945f42b5fcaf2dafe5aabc8fb9725b6",
+    "receipts": 3,
+    "owned_test_window_closed": true,
+    "mount_process_closed": true,
+    "history_while_blocked": {
+      "completed_receipts": 1,
+      "pending_placeholder_without_records": 1
+    },
+    "initial_harness_observation": "The first run waited for exactly one raw history entry. The independent file had already been published. The raw history also contained a recordless pending placeholder. Follow-up runs checked durable queue completion, the independent hash, and the history entry kinds before release."
+  }
+}
