@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 import Darwin
 import QuickLookUI
 import NetFS
+import FileProvider
 
 /// Raw SSH diagnostics stay private and bounded; only a stable error key leaves
 /// the transport. Continue draining after the cap so a banner cannot block SSH.
@@ -1932,6 +1933,40 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol, @unchecked Sendable 
                 let verified = resolved?.resolvingSymlinksInPath().path == requestedPath
                 completion(verified ? nil : unverified)
             }
+        }
+    }
+
+    func verifyFileProviderItem(_ url: URL, inDomainRoot root: URL, completion: @escaping (NSError?) -> Void) {
+        Task {
+            do {
+                let (item, domain) = try await NSFileProviderManager.identifierForUserVisibleFile(at: url)
+                let (rootItem, rootDomain) = try await NSFileProviderManager.identifierForUserVisibleFile(at: root)
+                guard item != rootItem, item != .rootContainer, item != .trashContainer, domain == rootDomain else {
+                    throw CocoaError(.fileWriteNoPermission)
+                }
+                let name = root.lastPathComponent.lowercased()
+                let allowedProviders: Set<String>
+                if name.hasPrefix("dropbox") {
+                    allowedProviders = ["com.getdropbox.dropbox.fileprovider"]
+                } else if name.hasPrefix("onedrive") {
+                    allowedProviders = ["com.microsoft.onedrive-mac.fileprovider", "com.microsoft.onedrive.fileprovider"]
+                } else {
+                    allowedProviders = []
+                }
+                if !allowedProviders.isEmpty {
+                    // A similar display name alone cannot authorize the
+                    // provider-specific coordinated deletion.
+                    var identifier = [UInt8](repeating: 0, count: 1024)
+                    let size = getxattr(root.path, "com.apple.file-provider-domain-id",
+                                        &identifier, identifier.count, 0, XATTR_NOFOLLOW)
+                    let registered = String(decoding: identifier.prefix(max(size, 0)), as: UTF8.self)
+                        .split(separator: "/", maxSplits: 1, omittingEmptySubsequences: false)
+                    guard registered.count == 2, allowedProviders.contains(registered[0].lowercased()) else {
+                        throw CocoaError(.fileWriteNoPermission)
+                    }
+                }
+                completion(nil)
+            } catch { completion(error as NSError) }
         }
     }
 

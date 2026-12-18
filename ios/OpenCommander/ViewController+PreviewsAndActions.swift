@@ -634,6 +634,23 @@ extension ViewController {
             updateGlobalStatus(L10n.get("zip_read_only"))
             return
         }
+
+#if targetEnvironment(macCatalyst)
+        let cloudTargets = sources.compactMap { HostFileSystem.syncedCloudTrashTarget($0.url) }
+        if cloudTargets.count == sources.count {
+            let title = L10n.get("move_to_trash")
+            let selection = FileConfirmationSummary.message(for: sources) { $0.name() }
+            let providers = Set(cloudTargets.map(\.provider)).sorted().map(CloudConnection.displayName(for:))
+            let restore = L10n.get("cloud_provider_restore", providers.joined(separator: ", "))
+            let alert = UIAlertController(title: title, message: selection + "\n\n" + restore, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: title, style: .destructive) { [weak self] _ in
+                self?.trashSyncedCloudItems(cloudTargets, expectedIdentity: nil, completion: { _ in })
+            })
+            alert.addAction(UIAlertAction(title: L10n.get("cancel"), style: .cancel))
+            present(alert, animated: true)
+            return
+        }
+#endif
         
         let alert = UIAlertController(title: L10n.get("delete_title"), message: String(format: L10n.get("delete_message"), sources.count), preferredStyle: .alert)
 #if targetEnvironment(macCatalyst)
@@ -662,6 +679,13 @@ extension ViewController {
                                         completion: @escaping (Bool) -> Void) {
         guard !sources.isEmpty, sources.allSatisfy({ $0.isPhysical() }), let queue = transferQueue else { completion(false); return }
         guard expectedIdentity == nil || sources.count == 1 else { completion(false); return }
+        if toTrash && !forgetLocationAfterDeletion {
+            let targets = sources.compactMap { HostFileSystem.syncedCloudTrashTarget($0.url) }
+            if targets.count == sources.count {
+                trashSyncedCloudItems(targets, expectedIdentity: expectedIdentity, completion: completion)
+                return
+            }
+        }
         guard forgetLocationAfterDeletion || !sources.contains(where: { HostFileSystem.needsOnlineTrash($0.url) }) else {
             let message = L10n.get("cloud_trash_open_online")
             updateGlobalStatus(message)
@@ -694,6 +718,72 @@ extension ViewController {
             }
         }
         showTransferQueue(); updateGlobalStatus(L10n.get("transfer_delete_queued"))
+    }
+
+    private func trashSyncedCloudItems(_ targets: [HostFileSystem.SyncedCloudTrashTarget],
+                                       expectedIdentity: DurableTransferQueue.DeletionIdentity?,
+                                       completion: @escaping (Bool) -> Void) {
+        guard let bridge = DesktopBridge.shared else {
+            updateGlobalStatus(L10n.get("desktop_bridge_unavailable"))
+            completion(false)
+            return
+        }
+        let sources = targets.map(\.url)
+        guard !operationInProgress, allowForegroundCloudMutation(), allowTransferPaths(writing: sources),
+              let coordinator = transferCoordinator else { completion(false); return }
+        let key = CommanderTransferCoordinator.Key(owner: .local, id: UUID())
+        guard coordinator.acquire(key, claim: .init(local: CommanderLocalReservation(writing: sources))) else {
+            updateGlobalStatus(L10n.get("transfer_paths_busy"))
+            completion(false)
+            return
+        }
+        let title = L10n.get("move_to_trash")
+        showProgress(title, progress: 0, indeterminate: true)
+        Task {
+            defer { coordinator.release(key) }
+            var firstFailure: String?
+            for (index, target) in targets.enumerated() {
+                let source = target.url
+                let destination = L10n.get("cloud_provider_trash", CloudConnection.displayName(for: target.provider))
+                var record = CloudOperationRecord(action: title, source: source.path, destination: destination,
+                                                  actionKey: "move_to_trash", identifier: UUID().uuidString)
+                do {
+                    try await Task.detached(priority: .userInitiated) {
+                        let selected = try DurableTransferQueue.DeletionIdentity.read(source)
+                        guard selected.kind != UInt32(S_IFLNK), expectedIdentity == nil || selected == expectedIdentity else {
+                            throw DurableFileCopy.Failure.changedSource
+                        }
+                        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+                            bridge.verifyFileProviderItem(source, inDomainRoot: target.domainRoot) { error in
+                                if let error { continuation.resume(throwing: error) }
+                                else { continuation.resume() }
+                            }
+                        }
+                        guard HostFileSystem.syncedCloudTrashTarget(source) == target,
+                              try DurableTransferQueue.DeletionIdentity.read(source) == selected else {
+                            throw DurableFileCopy.Failure.changedSource
+                        }
+                        if target.provider == "dropbox" || target.provider == "onedrive" {
+                            try HostFileSystem.trashUploadedProviderItem(source, expectedIdentity: selected)
+                        } else {
+                            try FileManager.default.trashItem(at: source, resultingItemURL: nil)
+                        }
+                    }.value
+                } catch {
+                    record.status = "failed"
+                    record.failure = HistoryFailure(error)
+                    if firstFailure == nil {
+                        firstFailure = L10n.get("cannot_move_to_trash", FileConfirmationSummary.name(source.lastPathComponent)) + "\n" + error.localizedDescription
+                    }
+                }
+                operationHistory.append(.cloud(record: record))
+                updateProgress(progress: (index + 1) * 100 / sources.count)
+            }
+            refreshAllPanes(clearSelectionIn: [leftPane, rightPane].compactMap { $0 })
+            finishProgress(firstFailure ?? L10n.get("transfer_external_sync_unverified"))
+            if let firstFailure { enqueueOperationNotice(title: title, message: firstFailure) }
+            completion(firstFailure == nil)
+        }
     }
 #endif
     func executeDeleteOperation(panes: [CommanderPane], sources: [FileEntry], toTrash: Bool, completion: @escaping (Bool) -> Void = { _ in }) {

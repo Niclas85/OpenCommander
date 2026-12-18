@@ -566,6 +566,37 @@ check(!HostFileSystem.isCloudStorage(fixture.appendingPathComponent("Library/Clo
 check(!HostFileSystem.isCloudStorage(fixture.appendingPathComponent("Documents"), home: fixture), "local not mistaken for cloud")
 print("PASS cloud path classification and component boundaries")
 
+let googleTrashItem = myDrive.appendingPathComponent("Grüße.txt")
+let trashCandidate = { HostFileSystem.syncedCloudTrashTarget($0, home: fixture) }
+check(trashCandidate(googleTrashItem)?.provider == "drive", "live Google Drive item can use its provider trash")
+check(trashCandidate(fixture.appendingPathComponent("Google Drive/Meine Ablage/Grüße.txt"))?.url.path == googleTrashItem.path,
+      "Google Drive alias resolves to the same provider item")
+check(trashCandidate(google) == nil && trashCandidate(myDrive) == nil, "Google Drive account and top-level folders are protected")
+check(trashCandidate(archived.appendingPathComponent("Meine Ablage/file")) == nil, "preserved domains do not use the provider trash")
+check(trashCandidate(fixture.appendingPathComponent("Library/CloudStorage/GoogleDrive-test@example.invalid (09.09.26 08:32)/Meine Ablage/file")) == nil,
+      "date-stamped copies do not use the provider trash")
+let microsoftItem = oneDrive.appendingPathComponent("report.txt")
+check(trashCandidate(microsoftItem)?.provider == "onedrive" &&
+      trashCandidate(microsoftItem)?.domainRoot.path == oneDrive.resolvingSymlinksInPath().path,
+      "OneDrive files use the same verified account root")
+check(trashCandidate(sharedOneDrive.appendingPathComponent("Shared Library")) == nil &&
+      trashCandidate(sharedOneDrive.appendingPathComponent("Shared Library/report.txt"))?.provider == "onedrive",
+      "shared library roots are protected but their contents use OneDrive trash")
+check(trashCandidate(fixture.appendingPathComponent("Library/CloudStorage/Dropbox-Personal/report.txt"))?.provider == "dropbox",
+      "synced Dropbox item can use its provider trash")
+let iCloudRoot = fixture.appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs", isDirectory: true)
+check(trashCandidate(iCloudRoot.appendingPathComponent("report.txt"))?.provider == "iclouddrive",
+      "synced iCloud Drive item can use its provider trash")
+check(trashCandidate(iCloudRoot.appendingPathComponent("Desktop", isDirectory: true)) == nil &&
+      trashCandidate(iCloudRoot.appendingPathComponent("Documents", isDirectory: true)) == nil,
+      "iCloud Drive protects macOS-managed top-level folders")
+check(trashCandidate(oneDrive) == nil && trashCandidate(iCloudRoot) == nil &&
+      trashCandidate(fixture.appendingPathComponent("Library/CloudStorage/pCloud/report.txt")) == nil,
+      "account roots and unknown sync providers cannot use this path")
+check(trashCandidate(fixture.appendingPathComponent("Library/CloudStorageOther/GoogleDrive-lookalike/Meine Ablage/file")) == nil,
+      "similar local paths cannot use the provider trash")
+print("PASS sync trash routing for Google Drive, OneDrive, Dropbox and iCloud protects provider roots and archives")
+
 try Data("fixture, not user content".utf8).write(to: myDrive.appendingPathComponent("Grüße.txt"))
 try Data().write(to: myDrive.appendingPathComponent(".hidden"))
 let child = myDrive.appendingPathComponent("Ordner")

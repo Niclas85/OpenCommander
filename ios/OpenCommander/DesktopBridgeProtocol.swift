@@ -38,6 +38,7 @@ protocol DesktopBridgeProtocol: Sendable {
     func setFolderApplication(_ application: URL, completion: @escaping (NSError?) -> Void)
     func registerFinderFolderService(_ handler: @escaping (URL) -> Bool)
     func openFile(_ url: URL, application: URL?, completion: @escaping (Bool, NSError?) -> Void)
+    func verifyFileProviderItem(_ url: URL, inDomainRoot root: URL, completion: @escaping (NSError?) -> Void)
     func alternateWebApplications(for url: URL) -> [URL]
     func promptForRename(initialName: String, title: String, cancelTitle: String,
                          completion: @escaping (String?) -> Void) -> Bool

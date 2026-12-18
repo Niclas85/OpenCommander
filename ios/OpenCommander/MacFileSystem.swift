@@ -1204,9 +1204,7 @@ enum HostFileSystem {
         func append(_ url: URL, name: String, provider: String? = nil) {
             let resolved = url.resolvingSymlinksInPath().standardizedFileURL
             guard isDirectory(resolved), addedPaths.insert(resolved.path).inserted else { return }
-            let datedGoogleCopy = resolved.lastPathComponent.hasPrefix("GoogleDrive-") &&
-                resolved.lastPathComponent.range(of: #" \(\d{2}\.\d{2}\.\d{2} \d{2}:\d{2}\)$"#, options: .regularExpression) != nil
-            let archived = datedGoogleCopy || fm.fileExists(atPath: resolved.appendingPathComponent(".drive_fs_ignore_preserved_domain").path)
+            let archived = isPreservedCloudDirectory(resolved)
             let disabled = !archived && knownProviderDisabled(resolved, defaults: providerDefaults)
             result.append(StorageLocation(name: name, url: resolved, kind: .cloudStorage,
                 isLocalArchive: archived, isDisabled: disabled, syncProvider: provider))
@@ -1266,6 +1264,13 @@ enum HostFileSystem {
         return nil
     }
 
+    private static func isPreservedCloudDirectory(_ url: URL) -> Bool {
+        let name = url.lastPathComponent
+        let datedGoogleCopy = name.hasPrefix("GoogleDrive-") &&
+            name.range(of: #" \(\d{2}\.\d{2}\.\d{2} \d{2}:\d{2}\)$"#, options: .regularExpression) != nil
+        return datedGoogleCopy || FileManager.default.fileExists(atPath: url.appendingPathComponent(".drive_fs_ignore_preserved_domain").path)
+    }
+
     static func isDirectory(_ url: URL) -> Bool {
         // File Provider placeholders expose their type as URL metadata even when
         // no content is downloaded. Fall back to stat for ordinary symlinks.
@@ -1297,10 +1302,95 @@ enum HostFileSystem {
         return synced
     }
 
+    struct SyncedCloudTrashTarget: Equatable, Sendable {
+        let url: URL
+        let domainRoot: URL
+        let provider: String
+    }
+
+    /// Resolve aliases above the source, leaving the selected entry untouched.
+    /// The native bridge must independently verify the File Provider domain.
+    static func syncedCloudTrashTarget(_ url: URL, home: URL = homeDirectory) -> SyncedCloudTrashTarget? {
+        guard url.isFileURL else { return nil }
+        let parent = url.deletingLastPathComponent().resolvingSymlinksInPath().standardizedFileURL
+        let name = url.lastPathComponent
+        guard CloudConnection.validName(name) else { return nil }
+        let target = parent.appendingNativePath(name)
+        let iCloud = home.appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs", isDirectory: true)
+            .resolvingSymlinksInPath().standardizedFileURL
+        if parent.pathComponents.starts(with: iCloud.pathComponents) {
+            if parent.path == iCloud.path && ["desktop", "documents"].contains(name.lowercased()) { return nil }
+            return SyncedCloudTrashTarget(url: target, domainRoot: iCloud, provider: "iclouddrive")
+        }
+
+        let root = home.appendingPathComponent("Library/CloudStorage", isDirectory: true)
+            .resolvingSymlinksInPath().standardizedFileURL
+        let rootComponents = root.pathComponents
+        let parentComponents = parent.pathComponents
+        guard parentComponents.count > rootComponents.count,
+              parentComponents.starts(with: rootComponents) else { return nil }
+        let domainName = parentComponents[rootComponents.count]
+        let domainRoot = root.appendingPathComponent(domainName, isDirectory: true)
+        guard let provider = syncProvider(for: domainName), !isPreservedCloudDirectory(domainRoot) else { return nil }
+        // Google Drive and OneDrive shared-library domains expose virtual
+        // top-level folders outside the user's ordinary document hierarchy.
+        let sharedLibrary = domainName.lowercased().hasPrefix("onedrive-sharedlibraries") ||
+            domainName.lowercased().hasPrefix("onedrive-freigegebenebibliotheken")
+        if (provider == "drive" || sharedLibrary) && parentComponents.count == rootComponents.count + 1 { return nil }
+        return SyncedCloudTrashTarget(url: target, domainRoot: domainRoot, provider: provider)
+    }
+
     static func usesPrivateWebDAVTrash(_ url: URL) -> Bool {
         let parent = url.deletingLastPathComponent().resolvingSymlinksInPath().standardizedFileURL
         return webDAVTrashPolicy(at: parent.appendingPathComponent(url.lastPathComponent).path) == .recovery
     }
+
+#if targetEnvironment(macCatalyst)
+    /// For verified OneDrive and Dropbox domains, a coordinated delete reaches
+    /// the provider's recovery area even when Foundation's trash API rejects
+    /// the item. Check for local changes that have not reached the server first.
+    static func trashUploadedProviderItem(_ source: URL,
+                                          expectedIdentity: DurableTransferQueue.DeletionIdentity) throws {
+        let keys: Set<URLResourceKey> = [.isSymbolicLinkKey, .isUbiquitousItemKey,
+            .ubiquitousItemIsUploadedKey, .ubiquitousItemIsUploadingKey, .ubiquitousItemUploadingErrorKey]
+        func requireUploaded(_ url: URL) throws {
+            let fresh = URL(fileURLWithPath: url.path)
+            let status = try fresh.resourceValues(forKeys: keys)
+            guard status.isSymbolicLink == false, status.isUbiquitousItem == true,
+                  status.ubiquitousItemIsUploaded == true, status.ubiquitousItemIsUploading == false,
+                  status.ubiquitousItemUploadingError == nil else {
+                throw CocoaError(.fileWriteNoPermission, userInfo: [NSURLErrorKey: fresh])
+            }
+        }
+
+        var coordinationError: NSError?
+        var result: Result<Void, Error>?
+        NSFileCoordinator().coordinate(writingItemAt: source, options: .forDeleting,
+                                       error: &coordinationError) { url in
+            result = Result {
+                try requireUploaded(url)
+                let files = FileManager.default
+                if expectedIdentity.kind == UInt32(S_IFDIR) {
+                    var enumerationError: Error?
+                    guard let children = files.enumerator(at: url, includingPropertiesForKeys: Array(keys),
+                                                          errorHandler: { _, error in
+                        enumerationError = error
+                        return false
+                    }) else { throw CocoaError(.fileReadUnknown, userInfo: [NSURLErrorKey: url]) }
+                    for case let child as URL in children { try requireUploaded(child) }
+                    if let enumerationError { throw enumerationError }
+                }
+                guard try DurableTransferQueue.DeletionIdentity.read(url) == expectedIdentity else {
+                    throw DurableFileCopy.Failure.changedSource
+                }
+                try files.removeItem(at: url)
+            }
+        }
+        if let coordinationError { throw coordinationError }
+        guard let result else { throw CocoaError(.fileWriteUnknown, userInfo: [NSURLErrorKey: source]) }
+        try result.get()
+    }
+#endif
 
     /// The online API cannot identify aliases exported as local paths. Claim
     /// pCloud WebDAV and possibly cloud-backed mounts while trash is in flight.
@@ -1398,7 +1488,7 @@ enum HostFileSystem {
             // provider; do not read file contents or recursively hydrate the drive.
             var coordinationError: NSError?
             var result: Result<[URL], Error>?
-            NSFileCoordinator().coordinate(readingItemAt: url, options: .withoutChanges,
+            NSFileCoordinator().coordinate(readingItemAt: url, options: [.withoutChanges, .immediatelyAvailableMetadataOnly],
                 error: &coordinationError) { coordinatedURL in
                     result = Result { try read(coordinatedURL) }
                 }

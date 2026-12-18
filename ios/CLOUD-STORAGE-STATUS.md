@@ -1,5 +1,94 @@
 # macOS cloud browsing — 9 September 2026
 
+## Google Drive for desktop trash — 17 December 2026
+
+- The generic cloud warning previously blocked **Delete** inside Google Drive's
+  synced folders, including online-only items under **My Drive**. OpenCommander
+  now verifies the original entry with macOS File Provider and sends it straight
+  to the system trash API for Google Drive for desktop to sync. OpenCommander
+  creates no recovery copy. The app refreshes both panes and records the result
+  in History. Restore the items in Google Drive.
+- Regression check for a platform with a Google Drive sync integration. Create
+  a small text file and a folder containing a file in Google Drive. Wait for the
+  sync client to show the two entries as online-only. Open that synced folder
+  in OpenCommander, select the text file and folder, then choose **Delete** and
+  **Move to Trash**. Both rows should disappear. Check the same items in Google
+  Drive's online trash after sync. Check that provider roots and preserved
+  archives never enter this path.
+- The arm64 Mac Catalyst test app passed the two-item test. Both items had zero
+  allocated blocks before selection. The list went from two entries to zero,
+  History recorded two entries, and the Google Drive API confirmed both original
+  item IDs in the provider trash. `sh tests/run-cloud-storage-tests.sh` also passed.
+
+## Initial provider trash audit — 17 December 2026
+
+`sh tests/run-cloud-client-tests.sh --provider-trash-only` passed for all five
+online backends. The tests covered files and folders, rejected replaced or
+ambiguous selections and changed account bindings, and verified that deletion
+passes no download or local recovery destination to the backend.
+`sh tests/run-remote-tests.sh` also passed the pCloud/WebDAV mount-policy checks.
+
+The table records the initial audit. The follow-up below documents the
+completed live checks.
+
+| Provider | Live result | macOS sync or mount |
+| --- | --- | --- |
+| Google Drive | Direct backend moved a test file and populated folder to Google Drive trash. The Drive API confirmed both original IDs. | The two-item File Provider test above passed in the Mac app. |
+| OneDrive | The dedicated suite passed 157 checks, including conditional Graph recycle and five selected folders. The installed app was signed in, but a transfer reservation blocked creation of a new fixture. [Build 706 live evidence](../docs/cross-platform-regressions.md#onedrive-ordner-in-der-mehrfachauswahl-löschen-und-anmeldung-wiederherstellen) covers the native Microsoft connection. | The sync folder uses the online-location guidance. A live sweep of an active OneDrive File Provider account is outstanding. |
+| Dropbox | Direct backend moved a test file and populated folder. Dropbox returned both paths as deleted and the active test folder was empty. | The sync folder uses the online-location guidance. No Dropbox sync client was active for a live test. |
+| iCloud Drive | The direct backend accepted trash for a test file and populated folder, and its active list became empty. Independent verification in Recently Deleted is outstanding. | The system sync folder uses the online-location guidance. |
+| pCloud | The automated direct-backend test passed. A connected direct account is needed for live trash verification. | An OpenCommander-mounted pCloud WebDAV share points to the online location or provider website for trash. No pCloud WebDAV share was mounted for a live test. |
+
+The live backend checks used small synthetic objects through the same provider
+runtime commands as the app. The production OneDrive transfer reservation was
+left in place. The audit updated the test record without extending the Google
+File Provider change to other sync folders.
+
+### Sync-folder follow-up and pCloud live test — 17 December 2026
+
+- The native trash route covers verified Google Drive, OneDrive, Dropbox and
+  iCloud Drive File Provider entries. The bridge checks that the selected item
+  belongs to the same domain as the account root. Account roots, preserved
+  Google archives, OneDrive shared-library roots and macOS-managed top-level
+  iCloud Desktop and Documents folders are protected. Legacy sync folders
+  without a verified File Provider domain retain the online-location guidance.
+- The previous iCloud listing stalled inside Foundation file coordination.
+  Using `immediatelyAvailableMetadataOnly` for directory enumeration loaded
+  the synthetic fixture in the rebuilt Mac Catalyst app. A single app action
+  trashed a Unicode text file and a populated folder. Both rows disappeared,
+  History showed two successes, and the authenticated iCloud endpoint reported
+  the active fixture directory empty. After sign-in, iCloud.com **Recently
+  Deleted** showed both test objects as `Prüfung` (the web view hides the
+  `.txt` extension) and `Testordner`, with 29 days remaining on each.
+- pCloud EU was tested through **pCloud online** in the Mac app. A synthetic
+  file and a populated folder disappeared from the active listing and recorded
+  two successes in History. Both appeared in the signed-in pCloud browser trash.
+- The official OneDrive client was reconnected to the existing personal
+  account. Its proposed sync folder was rejected during setup, so a new folder
+  named `OneDrive-Personal-Sync` was created on the Mac. The `OneDrive` alias
+  inside it resolves to the registered cloud root. Synthetic fixture upload to
+  the personal OneDrive was verified on the web.
+- Foundation trash rejected an uploaded file with `NSCocoaErrorDomain 513`
+  during the live probes. The app now uses coordinated deletion for files and
+  folders in verified OneDrive and Dropbox File Provider domains. It validates
+  the provider and item identity and checks the upload state of each selected
+  item and all descendants before deletion. A Dropbox test with pending uploads
+  was refused and the fixture contents were verified byte for byte.
+- After the Dropbox upload completed, the arm64 Mac Catalyst Build 723 test
+  app moved an uploaded file and a populated folder from each sync folder.
+  History recorded four successful operations and all four items disappeared
+  from their active folders. The provider web recycle bins showed both
+  OneDrive fixtures (`a79071d2`) and both Dropbox fixtures (`bd1156e3`).
+  Dropbox grouped the items and displayed both exact fixture names in its
+  recovery details. The items were left in the provider recycle bins.
+- The cloud storage suite and the direct provider-trash regression checks
+  for all five online backends passed.
+- Build 723 was signed with Developer ID and Apple accepted the complete
+  package with no issues. The installed app passed the NTFS distribution gate
+  for the stapled ticket, Gatekeeper, writable FSKit and the helper. It
+  replaced Build 722 in `/Applications` and started successfully without a
+  Mac restart. Build 722 was retained as a rollback copy.
+
 ## Implemented
 
 - Discover all directory-based File Providers below `~/Library/CloudStorage`,
@@ -60,15 +149,10 @@ Follow-up: the Google Drive account subsequently reported a provider failure
 when opening online-only content. See [image preview findings](IMAGE-PREVIEW-STATUS.md).
 Successful metadata listing does not establish that cloud contents can download.
 
-OneDrive.app is installed on this Mac, but no OneDrive provider or conventional
-home sync folder was exposed at test time. Its discovery is fixture-tested,
-not a live signed-in OneDrive account test. Custom sync roots remain accessible
-through Choose Other Folder. Installing a client alone is not a configured
-cloud filesystem. This change does not implement provider login/synchronization,
-Finder badges, pin/evict controls, Google web-document conversion, or independent
-cloud APIs. Online-only content opening/copying and real-cloud write/conflict/
-offline recovery tests remain separate work. No real cloud file contents or
-external-drive data were modified in these tests.
+Legacy or custom sync roots remain accessible through Choose Other Folder.
+An active File Provider domain is required for the native provider-trash
+path. Finder badges and pin/evict controls are outside this sync-folder
+implementation. The live trash tests used synthetic objects.
 
 References: [Google's File Provider integration](https://support.google.com/drive/answer/12178485?hl=de),
 [Microsoft's Files On-Demand overview](https://support.microsoft.com/en-us/onedrive/save-disk-space-with-onedrive-files-on-demand-for-mac),
