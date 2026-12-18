@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "849f221a3c77bc7c74e9c135accc23c3d7297542c9e349ba17600b565fc4b051",
+  "matrix_sha256": "6984a434cf06f82621b0af1bae4619d1ce0bed66de1419da53b4561353480e3d",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 558,
-  "reference_count": 839,
+  "referenced_artifact_count": 559,
+  "reference_count": 840,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -412,11 +412,12 @@
     "REC-05": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 0a56ef2, ZIP 07f8788c4bbc",
+      "version_record": "Windows 0.3.25rc13 x64 / 0a56ef2, ZIP 07f8788c4bbc | installierte v186 / c5f60039 (native WinFsp-WebDAV-Mounts)",
       "evidence": [
         "docs/evidence/windows-goal-local/reg-xp-003-resume-without-append-0a56ef2.json",
         "docs/evidence/windows-goal-local/rec-05-packaged-retest.json",
-        "docs/evidence/windows-goal-local/safe-06-windows-winfsp-outage-db63413.json"
+        "docs/evidence/windows-goal-local/safe-06-windows-winfsp-outage-db63413.json",
+        "docs/evidence/windows-goal-local/rec-05-v186-native-resume-without-append.json"
       ]
     },
     "REC-06": {
@@ -2128,6 +2129,7 @@
     "docs/evidence/windows-goal-local/reg-xp-003-resume-without-append-0a56ef2.json": "741751aa452139f13356c74fd18973020e3a683050ed32a1f60c7c9a35e34db7",
     "docs/evidence/windows-goal-local/rec-05-packaged-retest.json": "3fbc16e1548eeb6d0960a4c50afdc4ceecbc4c5e0d42d7aa07c428e2f73a138b",
     "docs/evidence/windows-goal-local/safe-06-windows-winfsp-outage-db63413.json": "3165f67a28aa44d727aeaed3b9ed4f1d76ea043c7fd102232748889faa82b8c3",
+    "docs/evidence/windows-goal-local/rec-05-v186-native-resume-without-append.json": "bc279ac0ce343a4dfb3012609b0a977faa567d656e5f4df06f049a99338e9d69",
     "docs/evidence/windows-goal-local/rec-04-06-07-engine-regressions-b947691.xml": "e3b5c9e975e22f10e78a8ee7555c08e7ab3f715d148474eb7a8251b328bc1e4e",
     "docs/evidence/windows-goal-local/rec-06-07-ntfs-checkpoint-tamper-and-change-time-d0869f6.json": "bbcd19c24d644d6f6e341e47cd8ccaf904a871fc159d1c8fb9fae93fc9337810",
     "docs/evidence/windows-goal-local/windows-smb-partial-last-checkpoint-be8bd4b.json": "3145030572da344e6adfbc417c1bfa432dbc10e39c5b088e09de60cd60b50982",

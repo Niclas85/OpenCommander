@@ -1,0 +1,51 @@
+{
+  "case": "REC-05",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "scope": "Installed v186 with two private loopback WinFsp WebDAV endpoints and VFS cache off.",
+  "steps": [
+    "append attempt did not persist on mounted backend; original bytes unchanged",
+    "paused target retains one verified file and one verified prefix",
+    "original job completed; completed file retained its native ID and part was rewritten"
+  ],
+  "append_probe_error": null,
+  "append_write_not_persisted": true,
+  "job_id": "f5aff57ee8344964bea078260ed2acb3",
+  "first_completed_checkpoint": {
+    "bytes": 38,
+    "file_id": 1125899910899524,
+    "sha256": "8841d08a1d31484bf588ba5a07b89f420565d268dff04c96f2e5548a1e7514c1"
+  },
+  "paused_partial": {
+    "bytes": 3145728,
+    "file_id": 1970324840953306,
+    "sha256": "d7d5c3b5c750b32786905ce54c5f4f9d11384fa1bffb0485763bdfb3494931e0"
+  },
+  "status": "passed",
+  "completed": {
+    "A-finished.txt": {
+      "bytes": 38,
+      "file_id": 1125899910899524,
+      "sha256": "8841d08a1d31484bf588ba5a07b89f420565d268dff04c96f2e5548a1e7514c1"
+    },
+    "Z-large.bin": {
+      "bytes": 12582912,
+      "file_id": 3659174698340074,
+      "sha256": "e344a261d5074e09942c191e318eee894294e853e4f3197372acf89d955d4ebd"
+    }
+  },
+  "one_visible_copy_receipt": true,
+  "two_distinct_native_processes": true,
+  "staging_removed": true,
+  "unrelated_file_unchanged": true,
+  "app_closed": true,
+  "fixture_endpoints_closed": true
+}
