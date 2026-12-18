@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "0cf6ba22ce192c0ace80fa3aff1b1a451e2e2646b269ef432de970b385da1774",
+  "matrix_sha256": "f7516b398ce462e13eceaf593c0605db0c4dca0a6c4121d3b109a5a20d873926",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 538,
-  "reference_count": 811,
+  "referenced_artifact_count": 539,
+  "reference_count": 813,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -136,7 +136,7 @@
     "FILE-03": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / f3bf05f, reguläres ZIP 20ca0820 und 79b5754 (lokales Drag-and-drop mit Explorer) | 0336deb, entpackte EXE | dfcc248 | v63 2b5629f, Paketcode und Windows-Shell-API | Windows v93 x64 / 5fa3eef, entpackte EXE | Windows v101 x64 / ed05fefc, entpackte EXE | Windows v104 x64 / cda5ee4c, Paketcode und Windows-Shell-Drop | v158 / 7d237b52, entpackte EXE, Windows-Explorer und native Windows-Shell | v177 / 501ab8e5 | v179 / afb065ff | v183 / 27401dd2",
+      "version_record": "Windows 0.3.25rc13 x64 / f3bf05f, reguläres ZIP 20ca0820 und 79b5754 (lokales Drag-and-drop mit Explorer) | 0336deb, entpackte EXE | dfcc248 | v63 2b5629f, Paketcode und Windows-Shell-API | Windows v93 x64 / 5fa3eef, entpackte EXE | Windows v101 x64 / ed05fefc, entpackte EXE | Windows v104 x64 / cda5ee4c, Paketcode und Windows-Shell-Drop | v158 / 7d237b52, entpackte EXE, Windows-Explorer und native Windows-Shell | v177 / 501ab8e5 | v179 / afb065ff | v183 / 27401dd2 | installierte v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/file-03-windows-v101-cross-volume-pane-drag-undo-ed05fefc.json",
         "docs/evidence/windows-goal-local/file-03-05.json",
@@ -157,7 +157,8 @@
         "docs/evidence/windows-goal-local/file-03-v177-drag-hover-coordinate-layout-501ab8e5.json",
         "docs/evidence/windows-goal-local/reg-drop-02-v179-archive-handoff-boundary-afb065ff.json",
         "docs/evidence/windows-goal-local/file-03-archive-v183-native-shell-interfaces-27401dd2.json",
-        "docs/evidence/windows-goal-local/file-03-v186-explorer-locked-input-desktop.json"
+        "docs/evidence/windows-goal-local/file-03-v186-explorer-locked-input-desktop.json",
+        "docs/evidence/windows-goal-local/file-03-04-v186-installed-internal-drag-and-keyboard-mode.json"
       ]
     },
     "FILE-06": {
@@ -1345,10 +1346,11 @@
     "FILE-04": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | installierte v186 / c5f60039",
       "evidence": [
         "docs/windows-acceptance-2026-12-08/windows-nachtrag-2026-12-10.md",
-        "docs/evidence/windows-acceptance-20261210/f6-folder.json"
+        "docs/evidence/windows-acceptance-20261210/f6-folder.json",
+        "docs/evidence/windows-goal-local/file-03-04-v186-installed-internal-drag-and-keyboard-mode.json"
       ]
     },
     "FILE-05": {
@@ -2009,6 +2011,7 @@
     "docs/evidence/windows-goal-local/reg-drop-02-v179-archive-handoff-boundary-afb065ff.json": "e514d7e9652ab4cf8c09a8062973ab0623cf87c062ef3f8d9d27fcd38c32de6d",
     "docs/evidence/windows-goal-local/file-03-archive-v183-native-shell-interfaces-27401dd2.json": "7b2a560ff9615cb5669eadb3c982dc1caedbc977edb779610627bdf070b74139",
     "docs/evidence/windows-goal-local/file-03-v186-explorer-locked-input-desktop.json": "0a479f439a4247aec5eeac68dce77d2a9e8c6eff741ef13e2e4b70ae5492168c",
+    "docs/evidence/windows-goal-local/file-03-04-v186-installed-internal-drag-and-keyboard-mode.json": "f3cacbafb6ce69b2751f25a9a8f95e4d1893ca10436ecba01538eb556b749eb3",
     "docs/evidence/windows-goal-local/file-06.json": "f76df2974ae9d6d94c4de8c3899d7170aeb09290a793a97d84aa388f0aea5f1b",
     "docs/evidence/windows-goal-local/file-06-replaced.json": "fb95cf16a298184d2170148f13639f39453f74239f1a7241f0c1babb37c148d9",
     "docs/evidence/windows-goal-local/file-06-07-v186-ntfs-smb-webdav-conflicts-and-undo.json": "98046aed752a33d4045d08e43546e64d6a702c5f2db7049a8ac09bddec47a6e2",

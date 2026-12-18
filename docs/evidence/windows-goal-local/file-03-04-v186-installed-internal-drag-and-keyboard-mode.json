@@ -1,0 +1,86 @@
+{
+  "cases": [
+    "FILE-03",
+    "FILE-04"
+  ],
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "scope": "Unmodified installed v186, synthetic on-window Windows mouse messages and keyboard shortcuts on an isolated Win32 desktop. All file actions use separate NTFS fixtures. Internal pane drag only. Native Explorer and physical foreground input remain separate tests.",
+  "operations": [
+    {
+      "action": "internal drag",
+      "mode": "copy",
+      "name": "01 QA drag copy.txt",
+      "sha256": "447793724775666d6e8a4ecd20694d8ab7c9e0d8403418a4008a51481decc414",
+      "receipt": "672faac6ca5a44a5aee8b4a6e4597212",
+      "held_screenshot": {
+        "name": "file-03-held-copy.png",
+        "sha256": "2c6995123abc2895ba9bcf6e70c09010aea2c0fde92bf11e740108ce04f6c856",
+        "width": 1400,
+        "height": 960,
+        "repository_local_path": "build/qa-v186-executable-version/e7ce37f000/file-03-held-copy.png"
+      },
+      "source_exists": true,
+      "no_action_before_release": true
+    },
+    {
+      "action": "internal drag",
+      "mode": "move",
+      "name": "02 QA drag move.txt",
+      "sha256": "14b84d09fb25997e29f66f015080c7aa4bedb14d5f1ee865ddf5d55ca99415e4",
+      "receipt": "f2fbdf9131b04c37bd6b734e3aa9cffe",
+      "held_screenshot": {
+        "name": "file-03-held-move.png",
+        "sha256": "20b74e0a360fc3ef8120dd254523d98df02bc80729b1bea60396fc043e20499d",
+        "width": 1400,
+        "height": 960,
+        "repository_local_path": "build/qa-v186-executable-version/e7ce37f000/file-03-held-move.png"
+      },
+      "source_exists": false,
+      "no_action_before_release": true
+    },
+    {
+      "action": "F5",
+      "mode": "copy",
+      "toggle": "move",
+      "name": "03 QA F5 copy.txt",
+      "sha256": "b6cda581a28aba0e9e967ed5ab2a73da66613365ac43683fd6a172ecb3790646",
+      "receipt": "2be50cb2713348848f179cc9f6541950",
+      "source_exists": true
+    },
+    {
+      "action": "F6",
+      "mode": "move",
+      "toggle": "copy",
+      "name": "04 QA F6 move.txt",
+      "sha256": "584f26ab2e6499fab5fd559d55347194c0d22b06defb8e6c05472852b54604fb",
+      "receipt": "6a01413c1abb445ca97bdcfd92bc59eb",
+      "source_exists": false
+    }
+  ],
+  "internal_drag_status": "passed",
+  "shortcut_status": "passed",
+  "after_screenshot": {
+    "name": "file-04-after-shortcuts.png",
+    "sha256": "de17aa4d48f25ee11a34560303f063d1529ff5cdc23aee4ae263ff817c513fde",
+    "width": 1400,
+    "height": 960,
+    "repository_local_path": "build/qa-v186-executable-version/e7ce37f000/file-04-after-shortcuts.png"
+  },
+  "undo_after_restart": true,
+  "independent_destination_control_sha256": "28d98611f159021205c958b3d9bd2081297c2a042627b804c7c21d6fd1739598",
+  "source_and_target_restored": true,
+  "test_window_closed": true,
+  "captured_held_states": {
+    "copy": "Copy · 1 shown on the drag object with the actual target pane highlighted",
+    "move": "Move · 1 shown on the drag object with the actual target pane highlighted"
+  }
+}
