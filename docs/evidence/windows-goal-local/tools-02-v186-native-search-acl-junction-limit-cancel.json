@@ -1,0 +1,29 @@
+{
+  "case": "TOOLS-02",
+  "build": "Installed Windows v186",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "scope": "Native app, private Windows desktop, disposable real NTFS files and owned local junction and ACL.",
+  "native_zero_byte_files_created": 100001,
+  "creation_seconds": 16.17,
+  "os_denied_own_folder_listing": true,
+  "one_correct_partial_result_without_following_junction": true,
+  "ui_reports_incomplete_for_acl": true,
+  "cancel_while_running_with_no_published_rows": true,
+  "cancel_control_and_ui_confirmation_seconds": 6.16,
+  "start_reenabled_after_cancel": true,
+  "limit_reported": 100000,
+  "status": "passed",
+  "qa_fixture_tree_removed": true,
+  "owned_test_window_closed": true,
+  "cancel_measurement": "6.16 seconds measured end to end, including starting the Windows UI Automation helper and reading the visible cancellation result.",
+  "fixture_cleanup": "The initial ACL was restored, the test junction removed separately, and then the owned zero-byte fixture directory was removed."
+}

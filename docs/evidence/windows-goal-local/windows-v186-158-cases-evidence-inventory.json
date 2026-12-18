@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "51944f9a93ffddad7038fe53dc5b1df11ab7486fcfd8ea9e3395e453c5658cc2",
+  "matrix_sha256": "42fbea9d541ad316b8cccbcc997020cc12d301a199b8127eda2f19fc45378db0",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 498,
-  "reference_count": 743,
+  "referenced_artifact_count": 499,
+  "reference_count": 744,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -1696,9 +1696,10 @@
     "TOOLS-02": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Änderungen, ZIP 2e1f660f1c45, nativer Qt-Nachtest",
+      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Änderungen, ZIP 2e1f660f1c45, nativer Qt-Nachtest | v186 / c5f60039, installierte EXE",
       "evidence": [
-        "docs/evidence/windows-goal-local/tools-02-real-ntfs-search-limit-and-cancel.json"
+        "docs/evidence/windows-goal-local/tools-02-real-ntfs-search-limit-and-cancel.json",
+        "docs/evidence/windows-goal-local/tools-02-v186-native-search-acl-junction-limit-cancel.json"
       ]
     },
     "TOOLS-04": {
@@ -2338,6 +2339,7 @@
     "docs/evidence/windows-goal-local/windows-v36-search-result-paths-6b61c68.json": "880bda55940b756953ab4e3d8d958d8c7dca3a315517a9eef2c8ce03c46c1a72",
     "docs/evidence/windows-goal-local/tools-01-v186-native-search-and-result-navigation.json": "983d72c32624471f71f85c274aede4b0cf613e153c99bf9c450fbd8a55d5e91b",
     "docs/evidence/windows-goal-local/tools-02-real-ntfs-search-limit-and-cancel.json": "933b7c0d575cc9d681a908c7b06af89c2713933248534e85720e7891769cc66c",
+    "docs/evidence/windows-goal-local/tools-02-v186-native-search-acl-junction-limit-cancel.json": "1c7fe4d8162b4b09ab709021d974bebb36cff3a88052b28217fe367707a9d502",
     "docs/evidence/windows-goal-local/tools-04-native-windows-cloud-compare-cancel.json": "39b73560ea1d2a826f7b0dc2b6c8243f1dcb07cd3a19567446c89c061ee71f8b",
     "docs/evidence/windows-goal-local/tools-09-native-rename-and-archive-limits.json": "a2705d7cf77700574e0c87f44e7f399a8ec17d0c1aa9398f0dac041e8c307bf0",
     "docs/evidence/windows-goal-local/tools-09-native-rename-limit.jpg": "9d3c33b58c9abcf8018d1c7976330218a67c55f4e7f0171fc19df5c22db13210",
