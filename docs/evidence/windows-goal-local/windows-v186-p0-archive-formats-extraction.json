@@ -1,0 +1,366 @@
+{
+  "ARCH-01": {
+    "raw": {
+      "path": "build/qa-v186-executable-version/a80ce1b093/proof.json",
+      "sha256": "e6f0b13d9b823aa4222328cf178a8c83d9137bc710d799f219cb68c5778d654b"
+    },
+    "detail": {
+      "package": {
+        "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+        "entries": 781,
+        "zip_members_verified": 781,
+        "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+        "zip_bytes": 127207844,
+        "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+        "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+        "checked_publisher_google": true
+      },
+      "case": "ARCH-01",
+      "formats": [
+        {
+          "format": "zip",
+          "fixture_sha256": "7bb40f54a665719a94e828043b85ad865e9add3a235c7bc2c5de40dfafe866cb",
+          "visible_entries_and_sizes": [
+            "19 B",
+            "QA-Ordner",
+            "payload.txt"
+          ],
+          "archive_virtual_path_opened": true,
+          "result": "passed",
+          "test_window_closed": true
+        },
+        {
+          "format": "tar",
+          "fixture_sha256": "aaed0675ecb48d093232f1da566b72d9e6df737839cd784a4a4388a053063d59",
+          "visible_entries_and_sizes": [
+            "19 B",
+            "QA-Ordner",
+            "payload.txt"
+          ],
+          "archive_virtual_path_opened": true,
+          "result": "passed",
+          "test_window_closed": true
+        },
+        {
+          "format": "tar.gz",
+          "fixture_sha256": "f61269c96ff7ea7af92ae1992d7a1008b63a1d711c4739d6f703db6b36f150b6",
+          "visible_entries_and_sizes": [
+            "19 B",
+            "QA-Ordner",
+            "payload.txt"
+          ],
+          "archive_virtual_path_opened": true,
+          "result": "passed",
+          "test_window_closed": true
+        },
+        {
+          "format": "tar.bz2",
+          "fixture_sha256": "71e23753fd84cc87a6e7b9a7bec8085bae77f6e31ec785fa427243a37c07164e",
+          "visible_entries_and_sizes": [
+            "19 B",
+            "QA-Ordner",
+            "payload.txt"
+          ],
+          "archive_virtual_path_opened": true,
+          "result": "passed",
+          "test_window_closed": true
+        },
+        {
+          "format": "tar.xz",
+          "fixture_sha256": "3278756ea05d76a80f7557cc4eaa2b1fde6783e6a378c6c714aee92e0459cf82",
+          "visible_entries_and_sizes": [
+            "19 B",
+            "QA-Ordner",
+            "payload.txt"
+          ],
+          "archive_virtual_path_opened": true,
+          "result": "passed",
+          "test_window_closed": true
+        },
+        {
+          "format": "tar.zst",
+          "fixture_sha256": "e98589db6001e7a880ec8f4667ab1c57d363b826453fbc36b3427c763de04c39",
+          "visible_entries_and_sizes": [
+            "19 B",
+            "QA-Ordner",
+            "payload.txt"
+          ],
+          "archive_virtual_path_opened": true,
+          "result": "passed",
+          "test_window_closed": true
+        },
+        {
+          "format": "7z",
+          "fixture_sha256": "9c8af13752af961ab7e84c1ca1db4b451b550dc54da815b92073f4b0da075b7f",
+          "visible_entries_and_sizes": [
+            "19 B",
+            "QA-Ordner",
+            "payload.txt"
+          ],
+          "archive_virtual_path_opened": true,
+          "result": "passed",
+          "test_window_closed": true
+        },
+        {
+          "format": "rar",
+          "fixture_sha256": "35d75e315d164d2e329afc28f7d844f013271b4fcffd4ddd78efcdd114a383a7",
+          "visible_entries_and_sizes": [
+            "29 B",
+            "helloworld.txt"
+          ],
+          "archive_virtual_path_opened": true,
+          "result": "passed",
+          "test_window_closed": true
+        }
+      ]
+    }
+  },
+  "ARCH-02": {
+    "zip": {
+      "raw": {
+        "path": "build/qa-v186-executable-version/3887f576e0/archive-proof.json",
+        "sha256": "9a6b7cfd9cb164e154c1a7b623dd4b8fa8907e280ad513d4a9508e38f94de3d4"
+      },
+      "detail": {
+        "case": "REG-ARCH-05 and ordinary NTFS variant of REG-ARCH-06 / ARCH-02 / ARCH-04",
+        "build": "Windows v186 c5f60039",
+        "format": "zip",
+        "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+        "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+        "archive_sha256": "845f57a154a65a4a6e5315eb9ba50aa174c26cfb5a4548296bb700ba80a6bb99",
+        "expected_member_sha256": {
+          "QA Prüfung.txt": "428dc94d5a0f0873829be053f8603e8e39b29b44578c36b0828a1aa0901a6522",
+          "QA Ordner/Grösse 日本.txt": "d11534178737337d1be1b3027f934ad6872bbf958f2f5b8d696d9aeacce00c87",
+          "QA Outside.txt": "d5ba44ed2e93495cf49d39edc1450c3ded637ad85757c6d30f88f268d09df1f4"
+        },
+        "original_targets_sha256": {
+          "QA Control.txt": "8f4381676efc48ddca8e5ba8268190121733018d1c4f4ec25edd6cda25c5c5c3",
+          "QA Prüfung.txt": "3060537c325f8648aa3f3a9e7bd479602a26ddfc7d22a63364912f0cdfed07e9"
+        },
+        "snapshots": [
+          {
+            "name": "selected-archive-outputs.png",
+            "sha256": "9503b0567aaec3bc44ed1682a92ea573c5b664107fb6c29b0bc8c34e1835e716",
+            "width": 1400,
+            "height": 960
+          },
+          {
+            "name": "full-archive-output.png",
+            "sha256": "b1ed26d88379fb4046b8c932eba2e1c8ae54ff9254014272083864f501087fb0",
+            "width": 1400,
+            "height": 960
+          }
+        ],
+        "dpi": 96,
+        "read_only_message": [
+          {
+            "Name": "Archive contents are read-only. Use Extract or Copy to unpack them.",
+            "Type": "ControlType.Text",
+            "Value": null,
+            "Enabled": true,
+            "Left": 18.0,
+            "Top": 932.0,
+            "Width": 1353.0,
+            "Height": 13.0,
+            "Text": null,
+            "Selected": null
+          }
+        ],
+        "single_member_only": true,
+        "folder_only_and_empty_child": true,
+        "visible_selected_outputs": [
+          {
+            "Name": "QA Ordner",
+            "Type": "ControlType.DataItem",
+            "Value": "",
+            "Enabled": true,
+            "Left": 905.0,
+            "Top": 387.0,
+            "Width": 198.0,
+            "Height": 52.0,
+            "Text": null,
+            "Selected": false
+          },
+          {
+            "Name": "QA Prüfung (2).txt",
+            "Type": "ControlType.DataItem",
+            "Value": "",
+            "Enabled": true,
+            "Left": 905.0,
+            "Top": 491.0,
+            "Width": 198.0,
+            "Height": 52.0,
+            "Text": null,
+            "Selected": false
+          }
+        ],
+        "two_undo_actions_in_new_process": true,
+        "whole_archive_by_f5_with_no_selection": true,
+        "visible_full_outputs": [
+          {
+            "Name": "QA Ordner",
+            "Type": "ControlType.DataItem",
+            "Value": "",
+            "Enabled": true,
+            "Left": 905.0,
+            "Top": 387.0,
+            "Width": 198.0,
+            "Height": 52.0,
+            "Text": null,
+            "Selected": false
+          },
+          {
+            "Name": "QA Outside.txt",
+            "Type": "ControlType.DataItem",
+            "Value": "",
+            "Enabled": true,
+            "Left": 905.0,
+            "Top": 491.0,
+            "Width": 198.0,
+            "Height": 52.0,
+            "Text": null,
+            "Selected": false
+          },
+          {
+            "Name": "QA Prüfung (2).txt",
+            "Type": "ControlType.DataItem",
+            "Value": "",
+            "Enabled": true,
+            "Left": 905.0,
+            "Top": 543.0,
+            "Width": 198.0,
+            "Height": 52.0,
+            "Text": null,
+            "Selected": false
+          }
+        ],
+        "all_original_bytes_preserved": true,
+        "result": "passed",
+        "window_closed": true
+      }
+    },
+    "tar.gz": {
+      "raw": {
+        "path": "build/qa-v186-executable-version/0e2b9e7188/archive-proof.json",
+        "sha256": "d085282bcd5097acf64d02e3cb2a9a1e1b76daff8ffdad2b66d9c1cb9131bcde"
+      },
+      "detail": {
+        "case": "REG-ARCH-05 and ordinary NTFS variant of REG-ARCH-06 / ARCH-02 / ARCH-04",
+        "build": "Windows v186 c5f60039",
+        "format": "tar.gz",
+        "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+        "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+        "archive_sha256": "9007c9859cbe8555d62abd68f910035762828f8c2f2ded7959d8914803760c8b",
+        "expected_member_sha256": {
+          "QA Prüfung.txt": "428dc94d5a0f0873829be053f8603e8e39b29b44578c36b0828a1aa0901a6522",
+          "QA Ordner/Grösse 日本.txt": "d11534178737337d1be1b3027f934ad6872bbf958f2f5b8d696d9aeacce00c87",
+          "QA Outside.txt": "d5ba44ed2e93495cf49d39edc1450c3ded637ad85757c6d30f88f268d09df1f4"
+        },
+        "original_targets_sha256": {
+          "QA Control.txt": "8f4381676efc48ddca8e5ba8268190121733018d1c4f4ec25edd6cda25c5c5c3",
+          "QA Prüfung.txt": "3060537c325f8648aa3f3a9e7bd479602a26ddfc7d22a63364912f0cdfed07e9"
+        },
+        "snapshots": [
+          {
+            "name": "selected-archive-outputs.png",
+            "sha256": "d8815d2ce6423f26bb4dcf1d6188817194f539c69c0fb1517eaa789a29112191",
+            "width": 1400,
+            "height": 960
+          },
+          {
+            "name": "full-archive-output.png",
+            "sha256": "b4f96334bb44530752989c8872a42591f8f406bc960413751139ee909786587d",
+            "width": 1400,
+            "height": 960
+          }
+        ],
+        "dpi": 96,
+        "read_only_message": [
+          {
+            "Name": "Archive contents are read-only. Use Extract or Copy to unpack them.",
+            "Type": "ControlType.Text",
+            "Value": null,
+            "Enabled": true,
+            "Left": 18.0,
+            "Top": 932.0,
+            "Width": 1353.0,
+            "Height": 13.0,
+            "Text": null,
+            "Selected": null
+          }
+        ],
+        "single_member_only": true,
+        "folder_only_and_empty_child": true,
+        "visible_selected_outputs": [
+          {
+            "Name": "QA Ordner",
+            "Type": "ControlType.DataItem",
+            "Value": "",
+            "Enabled": true,
+            "Left": 905.0,
+            "Top": 387.0,
+            "Width": 198.0,
+            "Height": 52.0,
+            "Text": null,
+            "Selected": false
+          },
+          {
+            "Name": "QA Prüfung (2).txt",
+            "Type": "ControlType.DataItem",
+            "Value": "",
+            "Enabled": true,
+            "Left": 905.0,
+            "Top": 491.0,
+            "Width": 198.0,
+            "Height": 52.0,
+            "Text": null,
+            "Selected": false
+          }
+        ],
+        "two_undo_actions_in_new_process": true,
+        "whole_archive_by_f5_with_no_selection": true,
+        "visible_full_outputs": [
+          {
+            "Name": "QA Ordner",
+            "Type": "ControlType.DataItem",
+            "Value": "",
+            "Enabled": true,
+            "Left": 905.0,
+            "Top": 387.0,
+            "Width": 198.0,
+            "Height": 52.0,
+            "Text": null,
+            "Selected": false
+          },
+          {
+            "Name": "QA Outside.txt",
+            "Type": "ControlType.DataItem",
+            "Value": "",
+            "Enabled": true,
+            "Left": 905.0,
+            "Top": 491.0,
+            "Width": 198.0,
+            "Height": 52.0,
+            "Text": null,
+            "Selected": false
+          },
+          {
+            "Name": "QA Prüfung (2).txt",
+            "Type": "ControlType.DataItem",
+            "Value": "",
+            "Enabled": true,
+            "Left": 905.0,
+            "Top": 543.0,
+            "Width": 198.0,
+            "Height": 52.0,
+            "Text": null,
+            "Selected": false
+          }
+        ],
+        "all_original_bytes_preserved": true,
+        "result": "passed",
+        "window_closed": true
+      }
+    }
+  }
+}

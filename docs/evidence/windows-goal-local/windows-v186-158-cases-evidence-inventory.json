@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "b9c951e4a144822de09196dbb9404bf2197d162479cdc9c8136ac0807024ef3a",
+  "matrix_sha256": "30b505668219f83d4812a39dfb3778c2ec13487994635113d7d5dae63377eea9",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 483,
-  "reference_count": 713,
+  "referenced_artifact_count": 484,
+  "reference_count": 715,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -922,20 +922,22 @@
     "ARCH-01": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / f3bf05f, reguläres ZIP 20ca0820",
+      "version_record": "Windows 0.3.25rc13 x64 / f3bf05f, reguläres ZIP 20ca0820 | v186 / c5f60039",
       "evidence": [
-        "docs/evidence/windows-goal-local/archive-format-ui.json"
+        "docs/evidence/windows-goal-local/archive-format-ui.json",
+        "docs/evidence/windows-goal-local/windows-v186-p0-archive-formats-extraction.json"
       ]
     },
     "ARCH-02": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 7216c6a, nativer Nachtest aus entpacktem ZIP | v62 5f1030c, entpackte EXE",
+      "version_record": "Windows 0.3.25rc13 x64 / 7216c6a, nativer Nachtest aus entpacktem ZIP | v62 5f1030c, entpackte EXE | v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/arch-02.json",
         "docs/evidence/windows-goal-local/reg-arch-01-02-ftp-restart-and-target-619455a.json",
         "docs/evidence/windows-goal-local/reg-arch-02-03-ftp-file-reconnect-7216c6a.json",
-        "docs/evidence/windows-goal-local/windows-v62-native-zip-targz-5f1030c.json"
+        "docs/evidence/windows-goal-local/windows-v62-native-zip-targz-5f1030c.json",
+        "docs/evidence/windows-goal-local/windows-v186-p0-archive-formats-extraction.json"
       ]
     },
     "ARCH-05": {
@@ -2144,6 +2146,7 @@
     "docs/evidence/windows-goal-local/device-04-windows-v162-native-ntfs-readonly-02cc8061.json": "4a8e9634d98aa7cb52a4cc4a3653d5ecf11ade47ad14f3c41e0c6e382d7fd1b2",
     "docs/evidence/windows-goal-local/media-image-and-av-ui.json": "766507fcbf13bcd89e824928f3015ef463d8e7c6f62688ac85e570cf369e1e08",
     "docs/evidence/windows-goal-local/archive-format-ui.json": "66e78c32ebf7697ac72cf6342d2da238c1e5658ff6dfb4485707394157e35d39",
+    "docs/evidence/windows-goal-local/windows-v186-p0-archive-formats-extraction.json": "ff40430f160132f512ef27cb602a7d5ac0650d0b8ef013671ea1c1329742749b",
     "docs/evidence/windows-goal-local/arch-02.json": "09d1d1650dc99c2db3a4b76a820768481ccceae184882f0646d2a572d7800fc5",
     "docs/evidence/windows-goal-local/reg-arch-01-02-ftp-restart-and-target-619455a.json": "1050d19ae8fa773d604973a9c8be836a01a82bc506f8630e341c1059475cf65f",
     "docs/evidence/windows-goal-local/reg-arch-02-03-ftp-file-reconnect-7216c6a.json": "104e5c93e9dd6b7b65d5f7136c6729a4b7360469578bc62019b4c6e79ec7ea1b",
