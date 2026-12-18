@@ -1,0 +1,93 @@
+{
+  "case": "AUTH-04",
+  "build": "installed Windows v186",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "picker_execution": "Picker and UI modules verified byte-for-byte against the installed executable's embedded Python archive. Native Windows Qt with controlled provider responses.",
+  "restart_execution": "Installed native EXE in four independent processes on a private Windows desktop. Local Graph fixture enforced the drive ID and authorization on every file request.",
+  "status": "partial",
+  "picker": {
+    "de": {
+      "hint_visible": true,
+      "answer_visible": true,
+      "confirm_visible": true,
+      "accessible_name": "OneDrive-Laufwerk",
+      "no_save_before_confirm": true,
+      "ambiguous_needs_selection": true,
+      "no_save_after_choice_before_confirmation": true,
+      "chosen_label": "OneDrive – persönliche Dateien · personal-second",
+      "tested_ambiguous_two_personal": true,
+      "tested_override_of_personal_recommendation": false,
+      "saved_drive": "personal-second",
+      "mount_selected_twice": true,
+      "fixture_sha256": "1fb454a14682d497791555e073dc6bcfb25e464bafd64220f3cd735309329170"
+    },
+    "en": {
+      "hint_visible": true,
+      "answer_visible": true,
+      "confirm_visible": true,
+      "accessible_name": "OneDrive drive",
+      "no_save_before_confirm": true,
+      "ambiguous_needs_selection": true,
+      "no_save_after_choice_before_confirmation": true,
+      "chosen_label": "OneDrive (business)",
+      "tested_ambiguous_two_personal": false,
+      "tested_override_of_personal_recommendation": true,
+      "saved_drive": "business",
+      "mount_selected_twice": true,
+      "fixture_sha256": "1fb454a14682d497791555e073dc6bcfb25e464bafd64220f3cd735309329170"
+    }
+  },
+  "restarts": {
+    "de": {
+      "persisted_drive": "personal-second",
+      "independent_app_processes": [
+        39344,
+        48880
+      ],
+      "payload_sha256_per_start": [
+        "04127f81563be8853ac552e83109267c1f2d4d2f7ae9b1a91c4477bae8f0ea0d",
+        "04127f81563be8853ac552e83109267c1f2d4d2f7ae9b1a91c4477bae8f0ea0d"
+      ],
+      "scope_correct_for_every_wire_request": true,
+      "listing_calls": 4,
+      "no_login_or_refresh": true,
+      "window_closed_and_mount_removed": true
+    },
+    "en": {
+      "persisted_drive": "business",
+      "independent_app_processes": [
+        49708,
+        27940
+      ],
+      "payload_sha256_per_start": [
+        "bf81aa9aea8ca5f886b024d25a80b093da4756a5b844c52aa2b75eb0c22293a8",
+        "bf81aa9aea8ca5f886b024d25a80b093da4756a5b844c52aa2b75eb0c22293a8"
+      ],
+      "scope_correct_for_every_wire_request": true,
+      "listing_calls": 4,
+      "no_login_or_refresh": true,
+      "window_closed_and_mount_removed": true
+    }
+  },
+  "screenshots": {
+    "de": {
+      "path": "auth-04-v186-onedrive-drive-choice-and-restart-de.png",
+      "sha256": "8114ab48d043faad1418f122bb24356dfbf2dc8b522a78e24ceea5a96e55f177"
+    },
+    "en": {
+      "path": "auth-04-v186-onedrive-drive-choice-and-restart-en.png",
+      "sha256": "a9d47ea4f163a8f7048913417fea15d50754aabfa1a0bc461c81f13bcf0f3011"
+    }
+  },
+  "live_reference": "windows-v186-live-three-cloud-app-restart.json",
+  "remaining": "A newly authenticated Microsoft QA session that offers multiple actual candidate drives. Existing OneDrive reconnects to its already selected drive and cannot exercise the live picker."
+}

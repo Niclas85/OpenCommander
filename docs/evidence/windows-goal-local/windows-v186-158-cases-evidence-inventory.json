@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "5593f64ad0187ff8a6b3e2e463d28d6f95fc4ed4321e7cefc32cca9c114063de",
+  "matrix_sha256": "1ef4d41dbb44369337405bb7476ac2db307db62bf0acdb2d6978d3a154d095dc",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 487,
-  "reference_count": 726,
+  "referenced_artifact_count": 490,
+  "reference_count": 729,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -600,12 +600,15 @@
     "AUTH-04": {
       "priority": "P0",
       "recorded_result": "Teilbelegt",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | Windows v54 / 5b339ab | v159 / eec043fa, nativer Qt-Assistent und entpackte EXE",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | Windows v54 / 5b339ab | v159 / eec043fa, nativer Qt-Assistent und entpackte EXE | v186 / c5f60039, installierte EXE und eingebettete Dialogmodule",
       "evidence": [
         "docs/evidence/windows-acceptance-20261208/desktop-lock.md",
         "docs/evidence/windows-acceptance-20261118-servers/onedrive-drive-choice-live.json",
         "docs/evidence/windows-goal-local/auth-04-windows-v54-onedrive-drive-choice-5b339ab.json",
-        "docs/evidence/windows-goal-local/auth-04-v159-onedrive-drive-choice-restart-eec043fa.json"
+        "docs/evidence/windows-goal-local/auth-04-v159-onedrive-drive-choice-restart-eec043fa.json",
+        "docs/evidence/windows-goal-local/auth-04-v186-onedrive-drive-choice-and-restart.json",
+        "docs/evidence/windows-goal-local/auth-04-v186-onedrive-drive-choice-and-restart-de.png",
+        "docs/evidence/windows-goal-local/auth-04-v186-onedrive-drive-choice-and-restart-en.png"
       ]
     },
     "AUTH-05": {
@@ -2054,6 +2057,9 @@
     "docs/evidence/windows-acceptance-20261118-servers/onedrive-drive-choice-live.json": "be2c72c5f46b71c71f73c29a94e210c311bb904247074380894bcfccd9564129",
     "docs/evidence/windows-goal-local/auth-04-windows-v54-onedrive-drive-choice-5b339ab.json": "a62c4182f2515c10c0400f830118af842c30f131b328d84081b09005bd4fcdba",
     "docs/evidence/windows-goal-local/auth-04-v159-onedrive-drive-choice-restart-eec043fa.json": "52a394d5dc36badd1468739cc8a0a07532623e9d387cd48ab720889d18a29375",
+    "docs/evidence/windows-goal-local/auth-04-v186-onedrive-drive-choice-and-restart.json": "2f39aef8bcc120e647212029a26814abf5adf31c136c7092352036135380d5a5",
+    "docs/evidence/windows-goal-local/auth-04-v186-onedrive-drive-choice-and-restart-de.png": "8114ab48d043faad1418f122bb24356dfbf2dc8b522a78e24ceea5a96e55f177",
+    "docs/evidence/windows-goal-local/auth-04-v186-onedrive-drive-choice-and-restart-en.png": "a9d47ea4f163a8f7048913417fea15d50754aabfa1a0bc461c81f13bcf0f3011",
     "docs/evidence/windows-goal-local/windows-icloud-setup-layout-1a10dd2.json": "bd2073e792d47102612e6b8a24bc994d07d750fea441e9a3b5af0cd89a008644",
     "docs/evidence/windows-goal-local/windows-v104-icloud-tab-order-cda5ee4c.json": "e9078cc94560a8b93ae30bc93e496423f7f8ecba1e9138288e983715985ad781",
     "docs/evidence/windows-goal-local/windows-v108-icloud-layout-57226216.json": "94509da76865fda2e9bc405a01338811a6657ab27a1f75d48b15adc11796c625",
