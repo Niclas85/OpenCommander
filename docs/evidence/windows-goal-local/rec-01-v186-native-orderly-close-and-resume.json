@@ -1,0 +1,35 @@
+{
+  "case": "REC-01",
+  "package": "Windows v186 / c5f60039",
+  "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+  "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+  "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+  "method": "Normal WM_CLOSE during a real WinFsp directory copy with the second WebDAV read held. Synthetic local WebDAV only.",
+  "before_close": {
+    "id": "47fee286d36c4df6967fd85db95edb19",
+    "confirmed_file": "QA remote 0.bin",
+    "confirmed_sha256": "30025a84234460401d2edecfe2e407a30553deb483fd864ce90149dc1a298791",
+    "confirmed_ntfs_id": 1125899910864917,
+    "source_requests": {
+      "QA remote 0.bin": 3,
+      "QA remote 1.bin": 1
+    }
+  },
+  "close_feedback": [
+    "Copy · QA orderly close folder · Pause requested · waiting for file access · 50% · 3.0 MiB / 6.0 MiB",
+    "Copy · QA orderly close folder · Pause requested · waiting for file access · 50% · 3.0 MiB / 6.0 MiB",
+    "Kopierstand wird gespeichert … / Saving copy progress …"
+  ],
+  "status": "passed",
+  "same_job_after_restart": "47fee286d36c4df6967fd85db95edb19",
+  "first_file_not_downloaded_again": true,
+  "verified_first_ntfs_id_reused": true,
+  "published_sha256": {
+    "QA remote 0.bin": "30025a84234460401d2edecfe2e407a30553deb483fd864ce90149dc1a298791",
+    "QA remote 1.bin": "8e70d4da958883d3532630742f8c2cc21db809d8d73137893ada3a628c51ce18"
+  },
+  "undo_verified": true,
+  "test_process_closed": true,
+  "test_mount_removed": true,
+  "first_harness_retry": "The initial server fixture lacked the URL-encoding import. It never provided a usable WebDAV listing. The import was corrected before the measured test."
+}

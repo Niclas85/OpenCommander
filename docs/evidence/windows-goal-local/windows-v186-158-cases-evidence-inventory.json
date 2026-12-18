@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "96f0b5df5493761762cb3f6e83450ac1fd7af7ad0499125f06c0c4309c8180bb",
+  "matrix_sha256": "869fc3eb0a3407eb3019ee836e87226353ee2925dab6ff7fe18d7048d547a0c3",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 525,
-  "reference_count": 792,
+  "referenced_artifact_count": 526,
+  "reference_count": 793,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -357,13 +357,14 @@
     "REC-01": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 40d7849, reguläres ZIP F339CDB5 | 71e4689 und 09edd4f | v61 f3ff167, entpackte EXE",
+      "version_record": "Windows 0.3.25rc13 x64 / 40d7849, reguläres ZIP F339CDB5 | 71e4689 und 09edd4f | v61 f3ff167, entpackte EXE | installierte v186 / c5f60039",
       "evidence": [
         "docs/evidence/windows-goal-local/rec-01-d2-windows-pass.json",
         "docs/evidence/windows-goal-local/rec-01-d2-source.json",
         "docs/evidence/windows-goal-local/rec-01-package.json",
         "docs/evidence/windows-goal-local/reg-cloud-18-windows-folder-resume-09edd4f.json",
-        "docs/evidence/windows-goal-local/reg-queue-05-windows-v61-keyboard-resume-f3ff167.json"
+        "docs/evidence/windows-goal-local/reg-queue-05-windows-v61-keyboard-resume-f3ff167.json",
+        "docs/evidence/windows-goal-local/rec-01-v186-native-orderly-close-and-resume.json"
       ]
     },
     "REC-02": {
@@ -2061,6 +2062,7 @@
     "docs/evidence/windows-goal-local/rec-01-d2-source.json": "9fc0f16e5e5e3fa41fc53a900d7d220f71dab1edb1e3a58216cae89f06164812",
     "docs/evidence/windows-goal-local/rec-01-package.json": "38321d9fee2cfe7cd3ad1e90a80bce41caece9ea092d9e0ebe4b5ebd5c2cbed6",
     "docs/evidence/windows-goal-local/reg-cloud-18-windows-folder-resume-09edd4f.json": "8c1480ea3992f1bbecaf732d2c6d84d385b14ced6e66415138412a384ccfcbec",
+    "docs/evidence/windows-goal-local/rec-01-v186-native-orderly-close-and-resume.json": "84fb7521ec4e2be07bdfe32c89a223498b9bfa948647fd28cc4aef85df99f175",
     "docs/evidence/windows-goal-local/job-10-and-rec-02-native-transfer-card-restart.json": "559a8286125e55cc7d87c78627bdb2020e40517209db0b406030cb56d4c85d99",
     "docs/evidence/windows-goal-local/reg-cloud-36-provider-replacement-undo-5f009db.json": "a59a38a0767c60027bab15ca97834fd704debe18979967b514c8c0ee6fb160f4",
     "docs/evidence/windows-goal-local/reg-xp-016-windows-full-target-resume-0a56ef2.json": "f140b32da7408ed6efa80ad031c528b3e0ab8b0283d59ddf22d697a8d7e06dfc",
