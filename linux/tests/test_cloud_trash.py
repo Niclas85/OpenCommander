@@ -326,11 +326,26 @@ def test_dropbox_folder_fingerprint_distinguishes_a_byte_identical_replacement(d
     monkeypatch.setattr(cloud_trash, '_read_selected_item', lambda *args, **kwargs: None)
     monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone')
     monkeypatch.setattr(cloud_listing, 'query', query)
+    root = dict(ID='id:folder', Name='folder', Path='folder', IsDir=True, Size=-1,
+                ModTime=version[3])
+    monkeypatch.setattr(cloud_trash, '_parent_rows', lambda *args, **kwargs: [root])
+
+    def published_inventory():
+        return cloud_trash.dropbox_destination_inventory(main, folder, profile, 'folder', Event())
+
+    binding, published = published_inventory()
+    assert binding == cloud_trash._identity(config, profile)
+    assert published == {'.': (('id:folder', True), None), 'sub': (('id:sub', True), None),
+                         'sub/file.txt': (('id:first', False, 5, rows[1]['ModTime']), 'a' * 64)}
     original = cloud_trash.dropbox_folder_fingerprint(main, selection, Event())
     rows.reverse()
     assert cloud_trash.dropbox_folder_fingerprint(main, selection, Event()) == original
     rows[0]['ID'] = 'id:replacement'
     assert cloud_trash.dropbox_folder_fingerprint(main, selection, Event()) != original
+    assert published_inventory()[1] != published
+    root.update(ID=None)
+    with pytest.raises(SafetyError):
+        published_inventory()
 
 
 @pytest.mark.parametrize('mode', ['single', 'folder'])

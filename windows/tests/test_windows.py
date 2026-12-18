@@ -340,9 +340,10 @@ def test_ntfs_queued_transfer_rejects_missing_or_replaced_source_before_planning
     assert source.read_bytes() == b'byte-identical fixture' and not (destination / source.name).exists()
 
 
+@pytest.mark.parametrize('provider', ['drive', 'dropbox'])
 @pytest.mark.parametrize('variant', ['unchanged', 'volatile_directory', 'replaced_directory', 'volatile_file',
                                      'wrong_bytes', 'replaced_id', 'extra_member'])
-def test_drive_publication_uses_one_payload_read_and_rechecks_provider_identity(tmp_path, monkeypatch, variant):
+def test_provider_publication_uses_one_payload_read_and_rechecks_provider_identity(tmp_path, monkeypatch, provider, variant):
     from hashlib import md5, sha256
     import stat
     from opencommander import operations, provider_mounts, windows_mounts, windows_native
@@ -350,7 +351,17 @@ def test_drive_publication_uses_one_payload_read_and_rechecks_provider_identity(
 
     destination = tmp_path / 'published'
     (destination / 'Leer').mkdir(parents=True)
-    data = b'Expected Google Drive bytes'
+    data = b'Expected provider bytes'
+    dropbox = provider == 'dropbox'
+    if dropbox:
+        data = data.ljust(4 * 1024 * 1024, b'X') + b'second block'
+
+    def content_hash(payload):
+        if dropbox:
+            size = 4 * 1024 * 1024
+            return sha256(b''.join(sha256(payload[index:index+size]).digest()
+                                  for index in range(0, len(payload), size))).hexdigest()
+        return md5(payload, usedforsecurity=False).hexdigest()
     published = destination / 'Grüße.txt'
     published.write_bytes(data)
     engine = FileEngine(tmp_path / 'state')
@@ -367,7 +378,7 @@ def test_drive_publication_uses_one_payload_read_and_rechecks_provider_identity(
         return original_open(path, *args, **kwargs)
 
     def unexpected_extra_read(*_):
-        pytest.fail('Drive publication started an additional uncached payload read')
+        pytest.fail('Provider publication started an additional uncached payload read')
 
     monkeypatch.setattr(Path, 'open', count_open)
     monkeypatch.setattr(windows_native, 'uncached_digest', unexpected_extra_read)
@@ -377,6 +388,7 @@ def test_drive_publication_uses_one_payload_read_and_rechecks_provider_identity(
             self.original = original
             self.st_ino = original.st_ino + offset
             self.st_size = original.st_size + offset
+            self.st_mtime_ns = original.st_mtime_ns + (offset if dropbox else 0)
 
         def __getattr__(self, name):
             return getattr(self.original, name)
@@ -389,21 +401,21 @@ def test_drive_publication_uses_one_payload_read_and_rechecks_provider_identity(
         info = original_lstat(path)
         if path == unstable and variant in ('volatile_directory', 'replaced_directory', 'volatile_file'):
             stat_reads.append(path)
-            return RefreshedStat(info, len(stat_reads))
+            return RefreshedStat(info, len(stat_reads) - 1)
         return info
 
     monkeypatch.setattr(Path, 'lstat', refreshed_stat)
 
     def inventory():
         requests.append(len(files))
-        google_content = b'Other Google Drive bytes' if variant == 'wrong_bytes' else data
+        provider_content = b'Other provider bytes' if variant == 'wrong_bytes' else data
         tree = {
             '.': (('root-id', True, -1, ''), None),
             'Leer': (('empty-id', True, -1, ''), None),
-            'Grüße.txt': (('file-id', False, len(data), ''), md5(google_content, usedforsecurity=False).hexdigest()),
+            'Grüße.txt': (('file-id', False, len(data), ''), content_hash(provider_content)),
         }
         if variant == 'extra_member':
-            tree['foreign.txt'] = (('foreign-id', False, 0, ''), md5(b'', usedforsecurity=False).hexdigest())
+            tree['foreign.txt'] = (('foreign-id', False, 0, ''), content_hash(b''))
         if variant == 'replaced_id' and len(requests) == 2:
             tree['Grüße.txt'] = (('new-id', False, len(data), ''), tree['Grüße.txt'][1])
         if variant == 'replaced_directory' and len(requests) == 2:
@@ -416,13 +428,14 @@ def test_drive_publication_uses_one_payload_read_and_rechecks_provider_identity(
 
     def record():
         engine.record(operation, tmp_path / 'source', destination, 'copy', cancellable=True,
-                      verify_entry=check_checkpoint, provider_inventory=inventory)
+                      verify_entry=check_checkpoint, provider_inventory=inventory,
+                      provider_checksum='dropbox' if dropbox else 'md5')
 
     if variant in ('unchanged', 'volatile_directory'):
         record()
         assert operation['records'][0]['snapshot'] == expected_snapshot
     else:
-        message = 'File changed while verifying' if variant == 'volatile_file' else 'Google Drive'
+        message = 'File changed while verifying' if variant == 'volatile_file' else ('Dropbox' if dropbox else 'Google Drive')
         with pytest.raises(SafetyError, match=message):
             record()
         assert not operation['records']

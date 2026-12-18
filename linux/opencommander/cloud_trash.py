@@ -220,6 +220,11 @@ def verify_read_selection(main, selection, cancel):
 
 def dropbox_folder_fingerprint(main, selection, cancel):
     """Bind a mounted Dropbox folder copy to its provider objects and file hashes."""
+    inventory = _dropbox_folder_inventory(main, selection, cancel)
+    return sha256(json.dumps([selection.identity, selection.version, inventory], sort_keys=True).encode()).hexdigest()
+
+
+def _dropbox_folder_inventory(main, selection, cancel):
     from .cloud_listing import query
 
     if selection.profile['kind'] != 'dropbox' or selection.version[1] is not True:
@@ -261,7 +266,34 @@ def dropbox_folder_fingerprint(main, selection, cancel):
             raise SafetyError(_CHANGED)
         inventory[path] = (identifier, False, size, modified, checksum)
     _read_selected_item(main, selection, cancel, deadline=deadline)
-    return sha256(json.dumps([selection.identity, selection.version, inventory], sort_keys=True).encode()).hexdigest()
+    return inventory
+
+
+def dropbox_destination_inventory(main, path, profile, relative, cancel):
+    """Read the published Dropbox tree from the same managed profile as the mounted copy."""
+    from .provider_mounts import mount_namespace_path
+
+    path = mount_namespace_path(path)
+    config = config_for(main, profile)
+    binding = _identity(config, profile)
+    binary = rclone_runtime.binary()
+    if not relative or not binary or profile_at_path(main, path, {'dropbox'}) != (profile, relative):
+        raise SafetyError(_CHANGED)
+    selection = Selection(path, path.name, profile, relative, (), binding)
+    rows = _parent_rows(binary, config, selection, cancel)
+    name = unicodedata.normalize('NFC', path.name).casefold()
+    matches = [row for row in rows if isinstance(row.get('Name'), str)
+               and unicodedata.normalize('NFC', row['Name']).casefold() == name]
+    if len(matches) != 1 or matches[0].get('Path') != path.name:
+        raise SafetyError(_CHANGED)
+    root = version(matches[0], kind='dropbox')
+    if not isinstance(root[0], str) or not root[0] or root[1] is not True:
+        raise SafetyError(_CHANGED)
+    selection = Selection(path, path.name, profile, relative, root, binding)
+    inventory = {'.': (root[:2], None)}
+    for path_name, entry in _dropbox_folder_inventory(main, selection, cancel).items():
+        inventory[path_name] = (entry[:2], None) if entry[1] else (entry[:-1], entry[-1])
+    return binding, inventory
 
 
 def read_verified_profile(main, selection, cancel):

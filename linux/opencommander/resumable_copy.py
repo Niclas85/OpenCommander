@@ -1833,6 +1833,34 @@ def direct_cross_cloud_move(job):
             and len(kinds) == 2 and kinds <= {'drive', 'dropbox', 'onedrive'})
 
 
+def _dropbox_transfer_inventory(engine, job, target):
+    from .provider_mounts import mount_namespace_path
+
+    target = mount_namespace_path(target)
+    required = next((row for row in job['profiles']
+                     if row['kind'] == 'dropbox' and target.is_relative_to(Path(row['root']))), None)
+    if required is None:
+        return None
+
+    from .cloud_binding import require_profile_generation
+    from .cloud_trash import _drive_history_main, dropbox_destination_inventory
+    from .external_cloud import profile_at_path
+
+    main = _drive_history_main(engine)
+    match = profile_at_path(main, target, {'dropbox'})
+    if match is None or match[0].get('external'):
+        return None
+    profile, relative = match
+    if profile['id'] != required['id']:
+        raise SafetyError('Gespeicherte Dropbox-Verbindung wurde geändert / Saved Dropbox connection changed')
+
+    def inventory():
+        require_profile_generation(main, profile, required, for_transfer=True)
+        return dropbox_destination_inventory(main, target, profile, relative, engine.cancel)
+
+    return inventory
+
+
 def onedrive_transfer_location(engine, job, target):
     from .provider_mounts import mount_namespace_path
 
@@ -2853,6 +2881,8 @@ def transfer(engine, identifier):
                         if verify_cloud_copy and native_path(target).is_dir():
                             if drive_inventory is not None:
                                 verification['provider_inventory'] = lambda: drive_inventory(target)
+                            elif (dropbox_inventory := _dropbox_transfer_inventory(engine, job, target)) is not None:
+                                verification.update(provider_inventory=dropbox_inventory, provider_checksum='dropbox')
                             else:
                                 location = onedrive_transfer_location(engine, job, target)
                                 if location is not None:
