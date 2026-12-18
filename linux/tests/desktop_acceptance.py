@@ -655,7 +655,7 @@ def rename_and_create(observation, root):
     errors = []
     for invalid, message in (
         (conflict, 'An item already exists at the destination. Existing data will not be replaced.'),
-        ('../escape.txt', 'Invalid name'),
+        ('../escape.txt', 'Ungültiger Dateiname. / Invalid filename.'),
     ):
         click(visible_file(renamed)[1])
         key('F2')
