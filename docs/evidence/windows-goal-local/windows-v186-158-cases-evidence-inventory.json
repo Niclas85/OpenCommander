@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "7b4951baa86be087924e14aaa61a3f67994b59f03cbcb08ece545a902e435ab0",
+  "matrix_sha256": "fa0cc54344f00f12f2fdee2700c82ec72a005681975edafaef576a248c2fc1a2",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 564,
-  "reference_count": 847,
+  "referenced_artifact_count": 565,
+  "reference_count": 848,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -1141,7 +1141,7 @@
     "SAFE-08": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v181 / 0e93fb11 (historische Vollsuite), installierte v186 / c5f60039 und Korrekturpaket v190 / b8efb80d (fokussierter Quellregressionslauf)",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v181 / 0e93fb11 (historische Vollsuite), installierte v186 / c5f60039 und Korrekturpaket v190 / b8efb80d (fokussierter Quellregressionslauf) | v193 / d86ce537 (vollständige automatisierte Windows-Regression)",
       "evidence": [
         "docs/evidence/windows-goal-local/windows-native-regression-final-20261211.xml",
         "docs/evidence/windows-goal-local/windows-vfs-previous-backend-final-20261211.xml",
@@ -1150,7 +1150,8 @@
         "docs/evidence/windows-acceptance-20261208/final-targeted-ui.xml",
         "docs/evidence/windows-acceptance-20261208/final-ui-suite/progress.json",
         "docs/evidence/windows-goal-local/safe-08-v186-v190-windows-focused-regression.json",
-        "docs/evidence/windows-goal-local/windows-v181-full-regression-0e93fb11.json"
+        "docs/evidence/windows-goal-local/windows-v181-full-regression-0e93fb11.json",
+        "docs/evidence/windows-goal-local/windows-v193-full-regression-d86ce537.json"
       ]
     },
     "START-02": {
@@ -2367,6 +2368,7 @@
     "docs/evidence/windows-acceptance-20261208/final-ui-suite/progress.json": "db22ae5a651128c6e817aa0f84e721c60896758ad2a40d27cb3bab6c211c26bd",
     "docs/evidence/windows-goal-local/safe-08-v186-v190-windows-focused-regression.json": "96c8b00cc953fd4e608e0785307b822672d1225d0b5227d0a6510fda262c8684",
     "docs/evidence/windows-goal-local/windows-v181-full-regression-0e93fb11.json": "364427c41130251414b631e3266820c18457a64c0042b8e9bac278b51e9b7d60",
+    "docs/evidence/windows-goal-local/windows-v193-full-regression-d86ce537.json": "0553108afd2cda43678d2fb674872917cfda36cd5edfb3682e9a06875cbecee3",
     "docs/evidence/windows-acceptance-20261208/final-package-verification.json": "f848d6fe7c3823ba7b701de893334cbff184e6146d72b684ab6a876c6d9c5f2c",
     "docs/evidence/windows-acceptance-20261118-start/start-menu-install.json": "f855ed404c4abe68ea6c48726bd0761f6c2bb07b65a807899b74388a7ff0a69e",
     "docs/evidence/windows-goal-local/start-02-windows-v109-isolated-shell-shortcut-74597d77.json": "b47e458d6251fe9eba1e95dd7b5e09783c6bd58a64c421f67d0a700d575e961e",
