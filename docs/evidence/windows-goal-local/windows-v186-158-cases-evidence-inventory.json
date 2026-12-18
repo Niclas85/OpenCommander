@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "3f01425580b7638e5dec6d388101f7e9cf7d189b22326acb81ebd46c341aa2df",
+  "matrix_sha256": "983854e566787317ab57487b2dc2b61427064a7d62f40f9ec7762d6ce6272483",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 528,
-  "reference_count": 801,
+  "referenced_artifact_count": 529,
+  "reference_count": 802,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -473,14 +473,15 @@
     "REC-09": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v183 / 27401dd2 (native CDFS-Funktionsprüfung)",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v183 / 27401dd2 (native CDFS-Funktionsprüfung) | installierte v186 / c5f60039 (native CDFS-Funktionsprüfung)",
       "evidence": [
         "docs/evidence/windows-acceptance-20261208/host-and-exfat.json",
         "docs/evidence/windows-acceptance-20261208/desktop-lock.md",
         "docs/evidence/windows-acceptance-20261114/physical-media-swap.json",
         "docs/evidence/windows-goal-local/windows-resume-missing-replaced-drive-0445728.json",
         "docs/evidence/windows-goal-local/windows-smb-partial-last-checkpoint-be8bd4b.json",
-        "docs/evidence/windows-goal-local/rec-09-v183-native-drive-swap-resume-27401dd2.json"
+        "docs/evidence/windows-goal-local/rec-09-v183-native-drive-swap-resume-27401dd2.json",
+        "docs/evidence/windows-goal-local/rec-09-v186-native-drive-swap-resume.json"
       ]
     },
     "REC-10": {
@@ -2108,6 +2109,7 @@
     "docs/evidence/windows-acceptance-20261208/host-and-exfat.json": "8766f43018c9c451cecb65cd7d2b049c053772c730c6d9151e8c641eb446b231",
     "docs/evidence/windows-acceptance-20261114/physical-media-swap.json": "26f45b5668a2f039eaf125d29649800b0d6e9bd5ae436464d050d8b1dc116f38",
     "docs/evidence/windows-goal-local/rec-09-v183-native-drive-swap-resume-27401dd2.json": "d65083f4c9ae450369e0f5ffdacc890b753cdba90abbe572d126f7d2369ccd9c",
+    "docs/evidence/windows-goal-local/rec-09-v186-native-drive-swap-resume.json": "ce5509123df5574f3d0503d6038e871d2da87cbe9c4f23a2027e98419e96b3f8",
     "docs/evidence/windows-goal-local/rec-10-windows-v163-native-webdav-move-cleanup-fe9f5a75.json": "b1dc0e0fba9d36faa164373e4ab797611e17bc85a05ab9d9371b680326f8c83d",
     "docs/evidence/windows-goal-local/rec-10-windows-v164-webdav-first-resume-ab164fdc.json": "c993ab0ea5a69e38116da2171ff3d1f0420c3bb0cbb7791144dc3a0c6901091f",
     "docs/evidence/windows-goal-local/reg-cloud-05-windows-dropbox-offline-cancel-439574e.json": "bf80e18f383a319e74b335b1ecccbb05c536362e74f40d0433898202edc58a3c",

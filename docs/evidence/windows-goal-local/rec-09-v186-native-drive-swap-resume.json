@@ -1,0 +1,69 @@
+{
+  "case": "REC-09",
+  "build": "Windows v186 x64",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "read_only_native_test_media": true,
+  "used_vm": false,
+  "test_window_closed": true,
+  "phases": {
+    "absent": {
+      "job_id": "bc8ea95e454243d495dfa30b1f5fb0b4",
+      "message": "Laufwerk fehlt oder ist nicht erreichbar. Ursprünglichen Datenträger verbinden und fortsetzen. / Drive missing or unavailable. Reconnect the original drive and resume: <test volume>/QA source test.bin",
+      "status": [
+        "Copy · QA source test.bin · Stopped – error · open details · 33% · 1.0 MiB / 3.0 MiB",
+        "Copy · QA source test.bin · Stopped – error · open details · 33% · 1.0 MiB / 3.0 MiB",
+        "Copy · QA source test.bin · Stopped – error · open details · 33% · 1.0 MiB / 3.0 MiB"
+      ],
+      "stage_sha256": "4e29ad18ab9f42d7c233500771a39d7c852b200baf328fd00fbbe3fecea1eb56",
+      "screenshot": {
+        "name": "rec-09-v186-drive-swap-absent.png",
+        "sha256": "e594852c3da3b6964df2b979c970de75441e819342511e047aa946fc37ba4df1",
+        "width": 1400,
+        "height": 960
+      }
+    },
+    "replacement": {
+      "job_id": "bc8ea95e454243d495dfa30b1f5fb0b4",
+      "message": "Am Laufwerkspfad ist ein anderer Datenträger verbunden. Ursprünglichen Datenträger verbinden und fortsetzen. / A different drive is connected at this path. Reconnect the original drive and resume: <test volume>/QA source test.bin",
+      "status": [
+        "Copy · QA source test.bin · Stopped – error · open details · 33% · 1.0 MiB / 3.0 MiB",
+        "Copy · QA source test.bin · Stopped – error · open details · 33% · 1.0 MiB / 3.0 MiB",
+        "Copy · QA source test.bin · Stopped – error · open details · 33% · 1.0 MiB / 3.0 MiB"
+      ],
+      "stage_sha256": "4e29ad18ab9f42d7c233500771a39d7c852b200baf328fd00fbbe3fecea1eb56",
+      "screenshot": {
+        "name": "rec-09-v186-drive-swap-replacement.png",
+        "sha256": "b92c8177b6d18346dadc544dbbffba71987f0dab4698bb947ba022d3a26aa884",
+        "width": 1400,
+        "height": 960
+      },
+      "replacement_content_sha256": "e3bb886c0d623a0119250b845213ca90760e1063776a9df959b7a18037d7aec4",
+      "replacement_media_unchanged": true
+    },
+    "original": {
+      "job_id": "bc8ea95e454243d495dfa30b1f5fb0b4",
+      "sha256": "5131fe52df4b0cfffce23632b895029323db415e06deaa2146195938e5bb30f2",
+      "history_count": 1
+    }
+  },
+  "job_id": "bc8ea95e454243d495dfa30b1f5fb0b4",
+  "drive": "D:\\",
+  "original_device": "620538362",
+  "stage_sha256": "4e29ad18ab9f42d7c233500771a39d7c852b200baf328fd00fbbe3fecea1eb56",
+  "test_volume_content_sha256": "5131fe52df4b0cfffce23632b895029323db415e06deaa2146195938e5bb30f2",
+  "replacement_device": "620538363",
+  "verified_undo": true,
+  "outcome": "passed",
+  "images_unmounted": true,
+  "image_sha256_unchanged": true,
+  "scope": "Two private read-only CDFS media at one Windows drive letter. Checkpoint prepared by modules verified against the installed executable. The installed v186 performed both resume rejections, successful resume and Undo. The earlier physical exFAT/NTFS media swap remains a separate proof."
+}
