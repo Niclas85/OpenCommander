@@ -176,10 +176,10 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, ig
             # The caller brackets the checksum read with the same Graph version.
             # WinFsp can synthesize a new inode and write time after a rename.
             return info.st_dev, info.st_mode, info.st_size
-        if provider_checksums is not None and stat.S_ISDIR(info.st_mode):
-            # WinFsp may replace a directory's synthetic inode or stat size
-            # while reading its children. The paired Drive inventories prove
-            # directory identity, and the walk checks its membership again.
+        if (provider_checksums is not None or onedrive_tree is not None) and stat.S_ISDIR(info.st_mode):
+            # WinFsp may refresh synthetic directory attributes during the walk.
+            # Paired provider inventories bind the directory and the walk checks
+            # membership again before the caller accepts the copy.
             return info.st_dev, info.st_mode
         identity = info.st_dev, info.st_ino, info.st_mode, info.st_size
         return (*identity, getattr(info, 'st_birthtime_ns', None)) if across_reads else identity
@@ -188,7 +188,8 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, ig
         current = item.lstat()
         if metadata_identity(initial) != metadata_identity(current):
             raise SafetyError(f'File changed while verifying: {item}')
-        if onedrive_version is None and initial.st_mtime_ns != current.st_mtime_ns:
+        graph_directory = onedrive_tree is not None and stat.S_ISDIR(initial.st_mode)
+        if onedrive_version is None and not graph_directory and initial.st_mtime_ns != current.st_mtime_ns:
             raise VerificationTimeChanged(f'File changed while verifying: {item}')
 
     def visit(item, is_root=False):

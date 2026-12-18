@@ -209,3 +209,41 @@ def test_onedrive_version_checks_bytes_without_requiring_win_fsp_inode(tmp_path,
         assert os.name == 'nt'
         with pytest.raises(SafetyError, match='Published file changed during final verification'):
             operations.fingerprint(target, onedrive_version=version, **options)
+
+
+def test_onedrive_tree_verification_accepts_refreshed_directory_stat(tmp_path, monkeypatch):
+    import stat
+    from opencommander import operations
+
+    root = tmp_path / 'published'
+    directory = root / 'Nested'
+    directory.mkdir(parents=True)
+    native_directory = operations.native_path(directory)
+    original = directory.lstat()
+    real_lstat = Path.lstat
+    reads = 0
+
+    def refreshed_stat(path, *args, **kwargs):
+        nonlocal reads
+        if path != native_directory:
+            return real_lstat(path, *args, **kwargs)
+        reads += 1
+        return SimpleNamespace(st_dev=original.st_dev, st_mode=original.st_mode,
+                               st_ino=original.st_ino + reads, st_size=original.st_size + reads,
+                               st_mtime_ns=original.st_mtime_ns + reads)
+
+    checked = {}
+
+    def verify_entry(path, mode, contents):
+        assert stat.S_ISDIR(mode)
+        checked[path.name] = contents
+
+    monkeypatch.setattr(type(directory), 'lstat', refreshed_stat)
+    with pytest.raises(SafetyError, match='File changed while verifying'):
+        operations.fingerprint(root, ignore_inode=True, verify_entry=verify_entry)
+    tree = {'.': (True, None, 'Folder1', 'Parent', None),
+            'Nested': (True, None, 'Folder2', 'Folder1', None)}
+    assert operations.fingerprint(root, ignore_inode=True, verify_entry=verify_entry, onedrive_tree=tree)
+    assert checked == {'Nested': [], 'published': ['Nested']}
+    with pytest.raises(SafetyError, match='OneDrive destination tree changed'):
+        operations.fingerprint(root, verify_entry=verify_entry, onedrive_tree={'.': tree['.']})
