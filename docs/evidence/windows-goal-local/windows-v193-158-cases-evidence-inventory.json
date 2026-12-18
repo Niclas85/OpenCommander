@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "86e54cb5c273e195804597a51b8ec7cdad9650ef476a97e4981fd4ae8ca2cb80",
+  "matrix_sha256": "8b61e05c3f9e84c3f2a28144702b9092cae64e3b943d175e43ba667fedfa3f57",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 586,
-  "reference_count": 872,
+  "referenced_artifact_count": 587,
+  "reference_count": 873,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -797,7 +797,8 @@
         "docs/evidence/windows-goal-local/auth-07-v179-onedrive-restart-and-repair-afb065ff.json",
         "docs/evidence/windows-goal-local/auth-07-v181-onedrive-restart-and-repair-0e93fb11.json",
         "docs/evidence/windows-goal-local/auth-06-cloud-05-v186-isolated-authorization-failure-handling.json",
-        "docs/evidence/windows-goal-local/cloud-05-v193-real-provider-rejection-of-synthetic-credentials.json"
+        "docs/evidence/windows-goal-local/cloud-05-v193-real-provider-rejection-of-synthetic-credentials.json",
+        "docs/evidence/windows-goal-local/cloud-05-dropbox-live-revocation-test-profile-audit.json"
       ]
     },
     "CLOUD-09": {
@@ -2301,6 +2302,7 @@
     "docs/evidence/windows-goal-local/cloud-05-v160-dropbox-transient-and-revoked-8dadbba5.json": "802f15a86f325022e2a981e1e9557078e69accb68a497ef0cbdae7c351513958",
     "docs/evidence/windows-goal-local/cloud-05-v161-dropbox-cold-start-f8dead0d.json": "e5aa82a6127ae562b0ae4517b99387cdf11238dd17ecd2576a717516125d5ca1",
     "docs/evidence/windows-goal-local/cloud-05-v193-real-provider-rejection-of-synthetic-credentials.json": "d2de19125db13aba3f5c30f841bd76268f55073333ea670c24cd4f4f85e319f7",
+    "docs/evidence/windows-goal-local/cloud-05-dropbox-live-revocation-test-profile-audit.json": "d8ac5c64443ba30fec9d9e0fe82d4b6c47e6ac2c7f7e067303922f22617fe8fa",
     "docs/evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json": "bf4cc88314c41491f6c48b54ebbed5d89ff2a532fce57c5a4bee7798505bc4c9",
     "docs/evidence/windows-goal-local/cloud-09-rclone-unlink-support-audit-20261211.json": "0ccf1e7d8b2e2317a9c17dfe03d82ef4a7d319ed4883e0e3d8d8e2cace466092",
     "docs/evidence/windows-goal-local/reg-cloud-30-35-share-confirmation-717728b.json": "6615f75b0016286bfc7cfb9929cea94e2a6c896182965893c7fa9c52e063e468",

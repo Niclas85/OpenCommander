@@ -1,0 +1,17 @@
+{
+  "case": "CLOUD-05",
+  "status": "partial",
+  "utc": "2026-12-18T23:01:49.762823+00:00",
+  "build": "v194 / 82e20ec4",
+  "test": "Local eligibility audit for a real Dropbox provider revocation",
+  "qa_groups_checked": 55,
+  "qa_rclone_configs_checked": 883,
+  "fixture_refresh_tokens_or_custom_endpoints": 85,
+  "eligible_independent_provider_grant_found": false,
+  "comparison": "Dropbox refresh-token comparison performed in memory. No token values or fingerprints written to this report.",
+  "provider_behavior": "Dropbox invalidates the associated refresh token and other access tokens derived from it when revoking an access token.",
+  "source": "https://docs.dropboxapi.com/dropbox-api/api-reference/user-endpoints/auth/token-revoke",
+  "provider_requests_during_audit": 0,
+  "files_or_profile_settings_changed": false,
+  "remaining": "A live grant issued solely for the dedicated Dropbox test account is needed. Verify that the app can list the QA folder before revocation, that the provider then rejects the grant, that the installed app clears the displayed cached files and offers reconnection, and that a separate fresh test grant can reopen the QA folder."
+}
