@@ -1,0 +1,44 @@
+{
+  "cases": [
+    "SERVER-06"
+  ],
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "scope": "Unmodified installed v186, app-owned WinFsp mount and loopback rclone SFTP backed by synthetic files. The session-only password was entered in the installed app's modal prompt. A dedicated synthetic credential was placed in and then removed from Windows Credential Manager using the app helper. The latest run exercised a missing credential entry. The older controlled vault-error proof remains separate.",
+  "rounds": {
+    "session_only": {
+      "sha256": "aeb07a10ba1b7acb31d57d9fd35f1417b103275042e3bfe8bab1e1845ae6a5a1",
+      "no_vault_entry": true,
+      "no_plaintext_in_profile": true
+    },
+    "restart_without_saved_password": {
+      "password_prompted": true,
+      "cancelled_without_mount": true
+    },
+    "restart_with_vault_password": {
+      "sha256": "aeb07a10ba1b7acb31d57d9fd35f1417b103275042e3bfe8bab1e1845ae6a5a1",
+      "password_prompted": false,
+      "no_plaintext_in_profile": true
+    },
+    "missing_vault_entry": {
+      "diagnostic": [
+        "Anmeldung benötigt: „Erneut anmelden“ wählen / Sign in again to enter credentials · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit"
+      ],
+      "no_mount": true,
+      "no_plaintext_in_profile": true
+    }
+  },
+  "synthetic_sha256": "aeb07a10ba1b7acb31d57d9fd35f1417b103275042e3bfe8bab1e1845ae6a5a1",
+  "status": "passed",
+  "test_vault_entry_removed": true,
+  "test_window_closed": true,
+  "fixture_files_removed": true
+}

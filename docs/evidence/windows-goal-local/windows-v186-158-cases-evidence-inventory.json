@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "e4b4703adac946552e85f492b2540156c867a8f731a65135277a90b9bc334451",
+  "matrix_sha256": "4752c7ef0bd195141751940b668583c78955c73e95d48df1c6ab84c9a7be3a6e",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 530,
-  "reference_count": 803,
+  "referenced_artifact_count": 531,
+  "reference_count": 804,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -845,9 +845,10 @@
     "SERVER-06": {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 11 x64 / c66626b mit lokalen Änderungen, nativer Quellcode und rclone/WinFsp",
+      "version_record": "Windows 11 x64 / c66626b mit lokalen Änderungen, nativer Quellcode und rclone/WinFsp | installierte v186 / c5f60039 (lokaler SFTP-Testserver)",
       "evidence": [
-        "docs/evidence/windows-goal-local/server-06-native-windows-vault.json"
+        "docs/evidence/windows-goal-local/server-06-native-windows-vault.json",
+        "docs/evidence/windows-goal-local/server-06-v186-native-sftp-session-and-vault.json"
       ]
     },
     "SERVER-07": {
@@ -2226,6 +2227,7 @@
     "docs/evidence/windows-goal-local/server-01-02-04-05-07-09-native-windows-loopback.json": "fac5cf166e87b3c1c0fa755220e2266584afbfb42772c4e41f2c8c143118557b",
     "docs/evidence/windows-goal-local/server-01-02-03-04-07-v186-loopback-protocol-acceptance.json": "2abc76b9079b9592c941e089ec82fb9f1406066921421fbb004ad2722f84e965",
     "docs/evidence/windows-goal-local/server-06-native-windows-vault.json": "945a1bed45b0788b6406d1af1d2c87fe43fbc504de72ea241069da9407e57c50",
+    "docs/evidence/windows-goal-local/server-06-v186-native-sftp-session-and-vault.json": "71225e72d1d20b5b7d67a5325b5c478158c03b8a06ef3eb0e090ca3c14259c95",
     "docs/windows-acceptance-2026-12-08/windows-explorer-smb-nachtest.md": "1a37389558ca676d6f1d4bde8a76accef8e6ce285cf1b35cb11b1768a3e0a459",
     "docs/evidence/windows-explorer-smb-followup/smb-outbound.json": "4fe40fbb6d7828cd08d654449b67ab155e7af010300b45bf0c550f81ea832a24",
     "docs/evidence/windows-explorer-smb-followup/smb-inbound.json": "6069e01e44cfa37a66163a64e69f2daecaa7a5cd75408a08a3b645ed8b628308",
