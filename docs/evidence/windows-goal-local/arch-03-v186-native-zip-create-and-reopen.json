@@ -1,0 +1,29 @@
+{
+  "case": "ARCH-03",
+  "variant": "ZIP creation from native multi-selection with existing target name",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "status": "passed",
+  "exact_multi_selection": true,
+  "no_existing_archive_overwrite": true,
+  "archive_name": "Archive (2).zip",
+  "archive_sha256": "68c7253821bc56924547ed182d19faa55e6b573b57f46b77d241dafa4987d1ab",
+  "member_sha256": {
+    "QA Prüfung.txt": "34494a8783cb24506035d57c1d37436d276d91f2c2330224ff37310186338d16",
+    "Grösse 日本.txt": "f9bd265ab835edf9799f80198f4f422de3d15b4b4b14c38a0785234a819f136d"
+  },
+  "crc_valid": true,
+  "empty_directory_present": true,
+  "reopened_archive_in_app": true,
+  "source_and_other_pane_unchanged": true,
+  "window_closed": true,
+  "harness_output_note": "The outer wrapper could not reprint the completed test output containing Japanese characters to a CP1252 console. The inner UTF-8 log and structured result were complete after the app exited normally."
+}

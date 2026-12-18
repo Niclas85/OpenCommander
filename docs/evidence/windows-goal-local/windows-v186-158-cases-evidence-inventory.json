@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "1b85f7c5a8ed15c61c3308129e537dcab4a89563a5d50577741db2773ab69eb7",
+  "matrix_sha256": "849f221a3c77bc7c74e9c135accc23c3d7297542c9e349ba17600b565fc4b051",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 557,
-  "reference_count": 838,
+  "referenced_artifact_count": 558,
+  "reference_count": 839,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -1727,9 +1727,10 @@
     "ARCH-03": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36, reguläres ZIP 31f8f30e",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36, reguläres ZIP 31f8f30e | installierte v186 / c5f60039",
       "evidence": [
-        "docs/evidence/windows-goal-local/arch-03.json"
+        "docs/evidence/windows-goal-local/arch-03.json",
+        "docs/evidence/windows-goal-local/arch-03-v186-native-zip-create-and-reopen.json"
       ]
     },
     "ARCH-04": {
@@ -2477,6 +2478,7 @@
     "docs/evidence/windows-goal-local/media-10-package.json": "f9acc2c3fa09face234ea8d79da5cc3842842316e5e72235ec3ab10d946ee720",
     "docs/evidence/windows-goal-local/windows-v80-thumbnail-task-lifetime-c055fe9.json": "baabc326080ef0b2af0b6bc55ba559fdfac86789031ce4039448210a77f9c446",
     "docs/evidence/windows-goal-local/arch-03.json": "10e802b0ef73d24a1b1843c24417e4f29779099bee168dcbbc3b4b90b56b088c",
+    "docs/evidence/windows-goal-local/arch-03-v186-native-zip-create-and-reopen.json": "a5f0e732509c675940fd116d778555e1c199089e54524f275d13076501b1f649",
     "docs/evidence/windows-goal-local/arch-04-before-undo.json": "6b565b56ac68c5085e489dacc48c0d73bf4af89e9d7d4a985b9e80c70c43c4e8",
     "docs/evidence/windows-goal-local/arch-04-after-undo.json": "b48c086bb56bdf3464e4472cc60264dd7a5d4fe35263fff7119b3be1f7b531f6",
     "docs/evidence/windows-goal-local/windows-v81-operation-and-inventory-lifetime-9f44394.json": "3fe91e3c0635ce4ed1e2a5ffcd16492aab72131d9096327feb907708a1a56e8a",
