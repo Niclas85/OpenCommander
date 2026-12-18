@@ -383,7 +383,7 @@ def icloud_upload_error(diagnostic):
     return None
 
 
-def provider_messages(stderr):
+def provider_messages(stderr, *, provider_kind=None):
     messages = []
     for line in stderr.splitlines():
         line = line.strip()
@@ -407,6 +407,16 @@ def provider_messages(stderr):
         # Go's OAuth client sometimes logs just a quoted error code, with no JSON body.
         messages.extend(_QUOTED_OAUTH_ERROR.findall(line))
         messages.append(_QUOTED_TEXT.sub(' ', line))
+        if provider_kind == 'iclouddrive':
+            prefix, separator, body = line.partition(' returned body: ')
+            if separator and re.search(r'\bHTTP error 421\b', _QUOTED_TEXT.sub(' ', prefix), re.IGNORECASE):
+                try:
+                    # rclone embeds Apple's structured error as a quoted JSON string.
+                    apple_error = json.loads(json.JSONDecoder().raw_decode(body)[0])
+                except (TypeError, ValueError):
+                    continue
+                if isinstance(apple_error, dict) and str(apple_error.get('reason', '')).casefold() == 'invalid global session':
+                    messages.append('invalid global session')
     return '\n'.join(messages).lower()
 
 
@@ -429,7 +439,7 @@ def upload_rejection(stderr):
 
 def provider_error(stderr, *, provider_kind=None):
     # Only classify stderr: never display provider output or credential fragments.
-    value = provider_messages(stderr)
+    value = provider_messages(stderr, provider_kind=provider_kind)
     if (provider_kind == 'iclouddrive' or (provider_kind is None and '421' in value)) and icloud_session_expired(value):
         return CloudError(icloud_session_message(), repair_login=True)
     if provider_kind == 'iclouddrive' and icloud_web_approval_required(value):

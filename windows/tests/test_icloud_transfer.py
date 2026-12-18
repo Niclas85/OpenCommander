@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from threading import Event
 
@@ -9,6 +10,10 @@ from opencommander.operations import SafetyError
 
 @pytest.mark.parametrize('diagnostic,repairable', [
     ('HTTP error 421: invalid global session', True),
+    (json.dumps({'level': 'fatal', 'msg': 'HTTP error 421 returned body: '
+                 + json.dumps(json.dumps({'reason': 'Invalid global session'}))}), True),
+    (json.dumps({'level': 'fatal', 'msg': 'HTTP error 421 returned body: '
+                 + json.dumps(json.dumps({'reason': 'Invalid global session in filename'}))}), False),
     ('requestPCS: missing PCS cookies', True),
     ('HTTP error 421: generic gateway response', False),
 ])
@@ -127,7 +132,6 @@ def test_icloud_copy_pins_provider_proof_and_checks_it_at_publication(monkeypatc
 def test_icloud_upload_uses_matching_current_rclone_result(tmp_path, monkeypatch, variant, expected):
     from datetime import datetime, timedelta, timezone
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-    import json
     from threading import Thread
     from opencommander import windows_mounts
 
