@@ -3663,7 +3663,8 @@ def test_local_replace_and_undo_preserve_unicode_destination_spelling(tmp_path, 
     assert source.read_bytes() == b'new version'
 
 
-def test_replacement_path_preserves_the_actual_wsl_directory_entry(tmp_path, monkeypatch):
+@pytest.mark.parametrize('share', [r'\\wsl.localhost\qa', r'\\test-server\qa'])
+def test_replacement_path_preserves_the_actual_smb_directory_entry(tmp_path, monkeypatch, share):
     import win32api
 
     from opencommander import operations, windows_native
@@ -3673,7 +3674,7 @@ def test_replacement_path_preserves_the_actual_wsl_directory_entry(tmp_path, mon
     alias = tmp_path / 'QA Fall.txt'
     assert alias.samefile(original)
     monkeypatch.setattr(windows_native, 'lexical_remote_location', lambda path: True)
-    monkeypatch.setattr(operations, 'windows_smb_share', lambda path: r'\\wsl.localhost\qa')
+    monkeypatch.setattr(operations, 'windows_smb_share', lambda path: share)
     monkeypatch.setattr(win32api, 'GetLongPathName', lambda path: str(alias))
 
     assert operations.replacement_path(alias).name == original.name

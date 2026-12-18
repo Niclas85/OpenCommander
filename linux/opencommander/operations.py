@@ -419,13 +419,13 @@ def replacement_path(target):
             raise SafetyError(f'WebDAV-Zielname nicht eindeutig bestätigt / WebDAV destination name could not be confirmed: {target}')
 
     from pywintypes import error
+    from win32file import FindFilesW
     from winerror import ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND
 
     path = str(native_path(target))
+    literal_name = not any(char in target.name for char in '*?')
     try:
-        if share is None and not any(char in target.name for char in '*?'):
-            from win32file import FindFilesW
-
+        if share is None and literal_name:
             # GetLongPathName can echo an already-long name with the caller's case.
             # An exact directory lookup returns cFileName, the stored spelling.
             entries = FindFilesW(path)
@@ -437,6 +437,17 @@ def replacement_path(target):
         if exc.winerror not in (ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND):
             raise
         return target
+    if share and name == target.name and literal_name:
+        # SMB can also echo caller casing. Query the entry before publishing
+        # the replacement under the stored destination name.
+        try:
+            entries = FindFilesW(path)
+        except error as exc:
+            if exc.winerror not in (ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND):
+                raise
+        else:
+            if len(entries) == 1:
+                name = entries[0][8]
     if share and name == target.name and share.startswith(('\\\\wsl.localhost\\', '\\\\wsl$\\')):
         # The WSL redirector can echo the queried spelling even after looking
         # up an existing alias on a case-insensitive filesystem such as exFAT.
