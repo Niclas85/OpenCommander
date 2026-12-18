@@ -1,0 +1,14 @@
+{
+  "case": "MEDIA-09",
+  "utc": "2026-12-18T22:46:10.291283+00:00",
+  "method": "Scoped read of the previously confirmed synthetic QA directory through an existing native Windows WinFsp/rclone iCloud mount.",
+  "current_mount_observed": true,
+  "mount_is_windows_mounted": true,
+  "known_qa_directory_listing": "unavailable",
+  "windows_error": 1117,
+  "usable_large_media_fixture_confirmed": false,
+  "new_sign_in": false,
+  "no_listing_outside_qa_directory": true,
+  "remote_changes": false,
+  "existing_mount_left_attached": true
+}
