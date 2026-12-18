@@ -1,0 +1,35 @@
+{
+  "case": "FILE-05",
+  "package": {
+    "product_commit": "c5f600392c08fbe3fae2c78536fe770778f2a8f9",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "4454b73d18598c16088685d780e810a89afdb41cd8954f88c10577895a2e7ef5",
+    "zip_bytes": 127207844,
+    "bundle_exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+    "manifest_sha256": "955aae4557a9ddcbac92c4c354947f0e18eb362646f945428d5b64d5fa566a70",
+    "checked_publisher_google": true
+  },
+  "verified_module_sources": {
+    "ui": "3646e81e6f9f682d36ae87b0fa30af462684cd939c050d6978f4f46465c45ec3",
+    "operations": "bba994e210c4c009425914e75e9044b8999d2f7b6881fbbcbc49e7235dfb5399",
+    "file_drag": "3800251228a5bf3c78fa01d373bafc0a11561b131285ffff9e610bd5651d3acf",
+    "controls": "d21f03a60b116cdb85aa3b88d095419ed6b36839b81ca5ec6aaf36b095c61b67",
+    "windows_native": "3a25a85ef7644e21ae645e3932b47c980eef54fafb76a4df3e6ace13096303a3"
+  },
+  "returncode": 0,
+  "scope": "Qt offscreen clipboard on native Windows, package-matching code. The installed-EXE route to a new independent Windows window station was denied under standard rights before any clipboard access.",
+  "native_separate_window_station_creation_error": 5,
+  "normal_windows_clipboard_used": false,
+  "junit_sha256": "18171dfb4d134e8b80d14460bb3011be14bfafd741c8364172f886214fdaa950",
+  "test_names": [
+    "test_title_click_routes_clipboard_paste_to_clicked_pane",
+    "test_clipboard_cut_paste_uses_active_destination",
+    "test_completed_cut_keeps_new_clipboard_selection_with_same_paths[False]",
+    "test_completed_cut_keeps_new_clipboard_selection_with_same_paths[True]",
+    "test_paste_reports_unsupported_file_address_without_copy[https://example.invalid/test.txt]",
+    "test_paste_reports_unsupported_file_address_without_copy[file:relative.txt]"
+  ],
+  "previous_live_windows_clipboard_evidence": "file-03-05.json",
+  "junit_evidence": "file-05-v186-package-verified-clipboard.xml"
+}

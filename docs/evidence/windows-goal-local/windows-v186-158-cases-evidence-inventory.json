@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "f7516b398ce462e13eceaf593c0605db0c4dca0a6c4121d3b109a5a20d873926",
+  "matrix_sha256": "e64a654993b533860fa7d965a8c7ffca2799f81da8cea99f7d462c40a89d6bf0",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 539,
-  "reference_count": 813,
+  "referenced_artifact_count": 540,
+  "reference_count": 814,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -1356,10 +1356,11 @@
     "FILE-05": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / f3bf05f, reguläres ZIP 20ca0820 | Windows v99 x64 / d37e803d, abgeglichener Paketcode",
+      "version_record": "Windows 0.3.25rc13 x64 / f3bf05f, reguläres ZIP 20ca0820 | Windows v99 x64 / d37e803d, abgeglichener Paketcode | v186 / c5f60039 (paketgleicher Qt-Nachtest)",
       "evidence": [
         "docs/evidence/windows-goal-local/file-03-05.json",
-        "docs/evidence/windows-goal-local/file-05-windows-v99-clipboard-revision-d37e803d.json"
+        "docs/evidence/windows-goal-local/file-05-windows-v99-clipboard-revision-d37e803d.json",
+        "docs/evidence/windows-goal-local/file-05-v186-package-verified-clipboard.json"
       ]
     },
     "FILE-08": {
@@ -2351,6 +2352,7 @@
     "docs/evidence/windows-goal-local/place-06-windows-v158-native-optical-arrival-7d237b52.json": "462620cc80ab6d2affc4bad958ad4b1a56cdd0e771d4918e33b63f36556ec91d",
     "docs/evidence/windows-goal-local/place-08-native-favorite-preferences.json": "14256a0e4e2dc4840ecd6ad6cd84ee3b1410f2d2b0f55f5b32ebb74d9d39d302",
     "docs/evidence/windows-goal-local/file-05-windows-v99-clipboard-revision-d37e803d.json": "d91e6aa8d72885ab9d91376c61cc82f5f21dca4ad166d3bdf664631825ec7e2f",
+    "docs/evidence/windows-goal-local/file-05-v186-package-verified-clipboard.json": "5c3f4e6ed3570dee73a9f1b3c5660ef0cf0bcb3dae3f535b1eff3932a241b46e",
     "docs/evidence/windows-goal-local/file-08.json": "0580bebfdb61562cc6a3307a029a8030d152fe315e76f14c7b8c9494a883518c",
     "docs/evidence/windows-goal-local/file-10-native-open-with-complete-ed3c109.json": "be02f94bf3e5db398a4a49e89b5bfa9c5dc37430de4482cb473bc2009772f059",
     "docs/evidence/windows-goal-local/file-10-native-picker-recheck-abfa2b8.json": "95b82670be199911a7743c279718e4b5d56b65c679c339d09f2bb280f7e6c02d",
