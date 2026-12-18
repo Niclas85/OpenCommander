@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "23d7177b3b9dbcf1c34e71bed89594205b1e48541a43c0328c4deb47dbaa80f9",
+  "matrix_sha256": "342ee9274f4b17831265cb68b59d220d1c30aa82700371ae7e6a2c91d3a75503",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 501,
-  "reference_count": 746,
+  "referenced_artifact_count": 502,
+  "reference_count": 748,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -1747,11 +1747,12 @@
     "PROP-04": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Änderungen, nativer Qt-Quellcode, Paket ZIP 881fd6bcade5 | v157 / d44e7850, entpackte EXE | v176 / 729ca9bd",
+      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Änderungen, nativer Qt-Quellcode, Paket ZIP 881fd6bcade5 | v157 / d44e7850, entpackte EXE | v176 / 729ca9bd | v186 / c5f60039, installierte EXE",
       "evidence": [
         "docs/evidence/windows-goal-local/prop-04-05-06-07-windows-keyboard-and-layout.json",
         "docs/evidence/windows-goal-local/windows-v157-cloud-confirmation-d44e7850.json",
-        "docs/evidence/windows-goal-local/prop-04-v176-windows-tree-drive-language-729ca9bd.json"
+        "docs/evidence/windows-goal-local/prop-04-v176-windows-tree-drive-language-729ca9bd.json",
+        "docs/evidence/windows-goal-local/windows-v186-installed-native-visual-comparison-and-settings.json"
       ]
     },
     "PROP-05": {
@@ -1770,7 +1771,7 @@
     "PROP-06": {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Änderungen, nativer Qt-Quellcode, Paket ZIP 881fd6bcade5 sowie 1ed1b4a (entpacktes Paket) | c140df9, entpackte EXE | v59 f40fbf2, entpackte EXE | v62 5f1030c | v65 9098c2f | v113 c7683ec5 | Windows v129 x64 / ed35b8f6, entpackte EXE | v159 / eec043fa, entpackte EXE | v172 / 620bd9c5 | v173 / 911ed389 | v179 / afb065ff | v181 / 0e93fb11 | v183 / 27401dd2",
+      "version_record": "Windows 0.3.25rc13 x64 / c66626b mit lokalen Änderungen, nativer Qt-Quellcode, Paket ZIP 881fd6bcade5 sowie 1ed1b4a (entpacktes Paket) | c140df9, entpackte EXE | v59 f40fbf2, entpackte EXE | v62 5f1030c | v65 9098c2f | v113 c7683ec5 | Windows v129 x64 / ed35b8f6, entpackte EXE | v159 / eec043fa, entpackte EXE | v172 / 620bd9c5 | v173 / 911ed389 | v179 / afb065ff | v181 / 0e93fb11 | v183 / 27401dd2 | v186 / c5f60039, installierte EXE",
       "evidence": [
         "docs/evidence/windows-goal-local/prop-04-05-06-07-windows-keyboard-and-layout.json",
         "docs/evidence/windows-goal-local/prop-06-windows-compact-wrapped-text-1ed1b4a.json",
@@ -1786,7 +1787,8 @@
         "docs/evidence/windows-goal-local/place-01-prop-06-07-v173-places-resize-focus-911ed389.json",
         "docs/evidence/windows-goal-local/nav-06-07-windows-v179-pane-file-sizes-afb065ff.json",
         "docs/evidence/windows-goal-local/place-01-prop-06-07-v181-scroll-focus-0e93fb11.json",
-        "docs/evidence/windows-goal-local/job-06-prop-06-v183-native-folder-tree-27401dd2.json"
+        "docs/evidence/windows-goal-local/job-06-prop-06-v183-native-folder-tree-27401dd2.json",
+        "docs/evidence/windows-goal-local/windows-v186-installed-native-visual-comparison-and-settings.json"
       ]
     },
     "PROP-07": {
@@ -2356,6 +2358,7 @@
     "docs/evidence/windows-goal-local/reg-xp-091-windows-onedrive-folder-size-f84ba17.json": "4ae46eb643e1e04d0949b2b3c80a3ae5e3f84431ab86aee9ff2eaa0c375df5b3",
     "docs/evidence/windows-goal-local/prop-04-05-06-07-windows-keyboard-and-layout.json": "63a0588259ebac5d30618d8b0481398878cd5fcd58341c1919e7f99c8562397e",
     "docs/evidence/windows-goal-local/prop-04-v176-windows-tree-drive-language-729ca9bd.json": "90daa23591d1b337c84cfa14b87cca0eef1a68a19162b742110995fa0dd3b23c",
+    "docs/evidence/windows-goal-local/windows-v186-installed-native-visual-comparison-and-settings.json": "b5ed77f381d4031576af47f77386012672247acf98c9df898f661a85261b6e2c",
     "docs/evidence/windows-goal-local/reg-xp-009-windows-v61-delete-keyboard-focus-f3ff167.json": "b059fb9558dd294722f3bb93ed2eeadcc6ab5af2d501d74c9498248412475b8a",
     "docs/evidence/windows-goal-local/prop-05-windows-v101-localized-help-ed05fefc.json": "21eb9a52c7b82eb5e17eb8506c37e3ed81feea5e4635f93fdcc43a1c9930ad66",
     "docs/evidence/windows-goal-local/windows-v129-compact-keyboard-home-end-ed35b8f6.json": "528000578e370208ef250e00534f4edd0545586ba061dee1550bf245ead35ef9",

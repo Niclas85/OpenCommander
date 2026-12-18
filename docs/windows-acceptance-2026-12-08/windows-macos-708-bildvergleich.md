@@ -12,6 +12,23 @@ Zwischen dem dokumentierten 709-Commit 0842dfc und dem veröffentlichten 722-Com
 
 ## Bildvergleich
 
+### Windows v186 · Installierte App
+
+Die installierte v186 erzeugte 20 Aufnahmen mit synthetischen NTFS-Dateien. Die Reihe deckt Deutsch und Englisch, Hell und Dunkel sowie kleine Fenster bei 100, 150 und 200 Prozent Qt-Prozessskalierung ab. Die Windows-Systemskalierung blieb unverändert. Im nativen Einstellungsdialog gewechselte Sprache und Erscheinungsbild blieben nach zwei App-Neustarts erhalten. [Bildmanifest und Einstellungsprüfung](../evidence/windows-goal-local/windows-v186-installed-native-visual-comparison-and-settings.json)
+
+| Ansicht | Windows-Aufnahme |
+| --- | --- |
+| Werkzeugleiste und Dateibereiche | [Werkzeugleiste und Dateibereiche](../../build/qa-v186-executable-version/native-comparison-10a07f96c7/captures/windows/main-de-light-1.5-compact.png) |
+| Suche mit Ergebnispfaden | [Suche mit Ergebnispfaden](../../build/qa-v186-executable-version/native-comparison-10a07f96c7/captures/windows/search-results-de-dark-1.5.png) |
+| Orte | [Orte](../../build/qa-v186-executable-version/native-comparison-10a07f96c7/captures/windows/locations-en-light-1.5-compact.png) |
+| Verbindungen | [Verbindungen](../../build/qa-v186-executable-version/native-comparison-10a07f96c7/captures/windows/connections-de-dark-1.5-compact.png) |
+| iCloud-Assistent | [iCloud-Assistent](../../build/qa-v186-executable-version/native-comparison-10a07f96c7/captures/windows/icloud-de-dark-2-compact.png) |
+| Übertragungen | [Übertragungen](../../build/qa-v186-executable-version/native-comparison-10a07f96c7/captures/windows/transfers-de-dark-1.5-compact.png) |
+| Historie | [Historie](../../build/qa-v186-executable-version/native-comparison-10a07f96c7/captures/windows/history-de-dark-1.5-compact.png) |
+| Hilfe | [Hilfe](../../build/qa-v186-executable-version/native-comparison-10a07f96c7/captures/windows/help-en-dark-1.5.png) |
+
+Die Fenster übernehmen die Anordnung der Mac-Referenz mit Baum und Dateiliste je Seite. Windows zeigt Laufwerksbuchstaben und native Symbole, nutzt separate Qt-Dialoge und macht die Werkzeugleiste im kleinen Fenster horizontal scrollbar. Suchtreffer zeigen den umgebrochenen vollständigen Pfad. Für Übertragungen, Historie, Verbindungen und Hilfe enthält die Mac-Referenz keine Gegenaufnahme.
+
 ### Windows v185 · Ansichten des aktuellen Pakets
 
 Die entpackte Windows-App v185 erzeugte 20 Aufnahmen mit synthetischen NTFS-Dateien. Deutsch und Englisch, Hell und Dunkel, kompakte Fenster und 100, 150 und 200 Prozent Qt-Prozessskalierung sind dokumentiert. Die fünf Mac-PNGs stimmen mit der Git-Bildreferenz überein. [Bildmanifest](../evidence/windows-goal-local/windows-v185-native-visual-comparison-00a86747.json)
