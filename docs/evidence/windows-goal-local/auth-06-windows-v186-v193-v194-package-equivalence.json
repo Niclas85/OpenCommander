@@ -1,0 +1,84 @@
+{
+  "case": "AUTH-06",
+  "method": "For each real package, compile its shipped source and compare it to the module actually embedded in the EXE. Compare selected function syntax trees between packages without source coordinates. Compare provider helpers byte by byte.",
+  "scope": "This is static verification of the checked code paths, not a new live iCloud or Apple account test.",
+  "packages": {
+    "v186": {
+      "exe_sha256": "ef90aaa9a20ab614861a38a68a3cf37f941c48d4d9d8a511cc9b2bc0fc6f0bd0",
+      "shipped_sources_equal_exe_bytecode": {
+        "online_ui": "21fafceaaced624bd92a8010f02cb53b1373bbd68792dcaaa24b5f05e2522c22",
+        "cloud_config": "d3681ca6ddd88a84e4593e3dd50a706103b0dd6088eb98bed2d198c9c9421da5",
+        "cloud_listing": "ae8c573640b1269980ac895a8723f6243f5861a57fab19943823fdf91cbaecbd"
+      }
+    },
+    "v193": {
+      "exe_sha256": "2e5aaff6a7f6130ce1b7e7b99534f355b35f08a771ef848f7924d274f5892e27",
+      "shipped_sources_equal_exe_bytecode": {
+        "online_ui": "21fafceaaced624bd92a8010f02cb53b1373bbd68792dcaaa24b5f05e2522c22",
+        "cloud_config": "d3681ca6ddd88a84e4593e3dd50a706103b0dd6088eb98bed2d198c9c9421da5",
+        "cloud_listing": "ae8c573640b1269980ac895a8723f6243f5861a57fab19943823fdf91cbaecbd"
+      }
+    },
+    "v194": {
+      "exe_sha256": "88d00bd789d56bfd9e1485edaaed44f6b68588d5438165d5bc1fad49f506480c",
+      "shipped_sources_equal_exe_bytecode": {
+        "online_ui": "21fafceaaced624bd92a8010f02cb53b1373bbd68792dcaaa24b5f05e2522c22",
+        "cloud_config": "d3681ca6ddd88a84e4593e3dd50a706103b0dd6088eb98bed2d198c9c9421da5",
+        "cloud_listing": "ae8c573640b1269980ac895a8723f6243f5861a57fab19943823fdf91cbaecbd"
+      }
+    }
+  },
+  "identical_functions": {
+    "online_ui": {
+      "begin_login": true,
+      "cancel_online_login": true,
+      "clear_auth_step": true,
+      "command_json": true,
+      "continue_auth": true,
+      "discard_login": true,
+      "question": true,
+      "reconnect_saved": true,
+      "request_icloud_sms": true,
+      "verify_login": true
+    },
+    "cloud_config": {
+      "icloud_credentials_rejected": true,
+      "icloud_rate_limited": true,
+      "icloud_session_expired": true,
+      "icloud_web_approval_required": true,
+      "login_error": true
+    },
+    "cloud_listing": {
+      "provider_error": true,
+      "provider_messages": true
+    }
+  },
+  "identical_bundled_tools": {
+    "sha256": {
+      "OpenCommanderCloudRclone.exe": "701d8b2982d5e14de46cc1b95619ba3f4d003f3695c3e349f3dbee443639414e",
+      "rclone.exe": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4"
+    }
+  },
+  "controlled_windows_wizard_baseline": {
+    "path": "docs/evidence/windows-goal-local/auth-06-cloud-05-v186-isolated-authorization-failure-handling.json",
+    "sha256": "41cd18329fcf5ad211387b8a78169a3ff1e8d513251847762981565275cfd4a6",
+    "tested_variants": [
+      "503",
+      "code",
+      "expiry",
+      "password",
+      "web"
+    ],
+    "apple_network_requests": false
+  },
+  "old_successful_provider_listing": {
+    "path": "docs/evidence/windows-installed-acceptance-20261201/icloud-live-listing.json",
+    "sha256": "aed4252cc14625bc55c70a4a3dd99acba5f4963f31e9bc4e02846d6853a527e5",
+    "confirms_negative_cases": false
+  },
+  "missing_live_evidence": [
+    "Wrong Apple verification code",
+    "Expired Apple session during the tested workflow",
+    "Web data access disabled or not approved in the Apple account"
+  ]
+}
