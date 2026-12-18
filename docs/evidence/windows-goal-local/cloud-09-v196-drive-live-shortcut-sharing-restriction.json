@@ -1,0 +1,72 @@
+{
+  "case": "CLOUD-09",
+  "status": "partial",
+  "utc": "2026-12-18T23:35:45.405190+00:00",
+  "provider": "Google Drive",
+  "package": {
+    "product_commit": "552f7fb7363222f15c9399885a7376bc9e419cb8",
+    "entries": 783,
+    "zip_members_verified": 783,
+    "zip_sha256": "52ef53ed9b83c939ef5f6580f22c88fbb2bcb95b8c29da246e6be8e32f93c2a8",
+    "zip_bytes": 127219840,
+    "bundle_exe_sha256": "be1f7926b1f727565b714d847b6bdb18c8e56a71fdd4fdfb8f7976f36ceefdbf",
+    "manifest_sha256": "72606ca9886130af0e295ecd4566d0d09b4eaf7d95dcea9002a47a9cd3b6678e",
+    "checked_publisher_google": true
+  },
+  "scope": "Created only a unique synthetic text object and its shortcut under the previously authorized QA folder. Queried Google metadata and ACLs. No existing file changed.",
+  "variant": "Google's live shortcut ACL restriction and the packaged app's corresponding guard, distinct from an organisation-wide sharing policy.",
+  "provider_shortcut_listing_found_once": true,
+  "listing_id_equals_shortcut": false,
+  "listing_id_equals_target": false,
+  "listing_id_contains_shortcut_and_target": true,
+  "listing_mime_is_shortcut": false,
+  "listing_mime_is_resolved_target": true,
+  "native_context_menu_variant": {
+    "shortcut": [
+      "Open",
+      "Open with \u2026",
+      "Preview",
+      "Copy",
+      "Cut",
+      "Copy to other pane\tF5",
+      "Move to other pane\tF6",
+      "Rename",
+      "Create ZIP",
+      "Delete",
+      "Properties",
+      "Online \u00b7 Drive QA shortcut",
+      "Move to online trash \u2026",
+      "Copy online path",
+      "Manage sharing on provider website \u2026"
+    ],
+    "ordinary_qa_file": [
+      "Copy to other pane\tF5",
+      "Move to other pane\tF6",
+      "Online \u00b7 Drive QA shortcut",
+      "Share with link \u2026",
+      "Move to online trash \u2026",
+      "Copy online path",
+      "Manage sharing on provider website \u2026"
+    ]
+  },
+  "native_app_closed": true,
+  "native_qa_mount_removed": true,
+  "packaged_guard_state": "Online-Element oder Verbindung nicht sicher zugeordnet. Ordner neu laden oder Freigaben beim Dienst verwalten. / Could not verify this item or account. Reload the folder or manage sharing on the provider website.",
+  "packaged_guard_requests": [
+    "metadata"
+  ],
+  "provider_shortcut_permission_write_http": 403,
+  "known_provider_error_reasons": [
+    "insufficientFilePermissions"
+  ],
+  "shortcut_acl_unchanged": true,
+  "target_acl_unchanged": true,
+  "own_fixtures_removed": true,
+  "stored_qa_profile_bytewise_unchanged": true,
+  "google_shortcut_policy_documentation": "https://developers.google.com/workspace/drive/api/guides/shortcuts",
+  "shared_drive_fixture_preflight": {
+    "connected_google_identity_matches_the_existing_test_identity": true,
+    "shared_drives_available_to_the_connected_identity": 0
+  },
+  "remaining": "A live restriction imposed by an account or organisation-wide anonymous-sharing policy. Shortcut object restrictions were tested separately."
+}
