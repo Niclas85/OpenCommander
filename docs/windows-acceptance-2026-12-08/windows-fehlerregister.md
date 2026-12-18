@@ -633,3 +633,7 @@ In der installierten v186 blieb die Bestätigung für eine eigene OneDrive-Datei
 ### WIN-20261218-02 · Zugriffsfehler in der Sprache der App
 
 Cloud- und Dateisystemfehler können den Windows-Systemtext in der Systemsprache enthalten. Im englischen v186-Transferdialog stand beim verweigerten NTFS-Zugriff nur der deutsche Systemtext. Das Korrekturpaket erklärt die nötigen Dateirechte in der Sprache der App. Der Windows-Fehlercode und Systemtext stehen weiterhin in den Details. Nachtests in Deutsch und Englisch bestanden in der entpackten EXE. Der separate Platzmangeltest auf dem 12-MiB-Volume bestätigte erneut Fortsetzen und Rückgängig mit SHA-256. [Paketnachtest](../evidence/windows-goal-local/file-11-v186-v188-native-enospc-and-acl.json)
+
+### WIN-20261218-03 · OneDrive-Freigabe bei persönlicher Laufwerks-ID
+
+V193 blockierte eine echte OneDrive-Freigabe, weil rclone und die gespeicherte Verbindung dieselbe persönliche Laufwerks-ID unterschiedlich schrieben. Commit 82e20ec4 verwendet den bestehenden Vergleich für persönliche CIDs. Andere Laufwerke und abweichende opaque IDs werden weiterhin zurückgewiesen. Die entpackte v194-EXE erstellte den anonymen Leselink nach Bestätigung. Ein isolierter Edge bestätigte die Datei-SHA-256. Microsoft Graph bestätigte die ursprünglichen Berechtigungen nach Widerruf. Ein neuer abgemeldeter Edge erhielt keine Dateibytes mehr. Die OneDrive-Download-API antwortete mit HTTP 404. 74 gezielte Windows-Tests bestanden. [Prüfbeleg](../evidence/windows-goal-local/cloud-09-v194-live-onedrive-personal-cid-share-and-revoke.json)

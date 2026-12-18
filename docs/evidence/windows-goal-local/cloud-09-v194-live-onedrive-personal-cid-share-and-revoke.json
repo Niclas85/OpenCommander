@@ -1,0 +1,125 @@
+{
+  "case": "CLOUD-09",
+  "defect": "Personal OneDrive drive IDs containing the same CID in different case failed the item ownership check.",
+  "baseline_v193": {
+    "case": "CLOUD-09",
+    "build": "v193",
+    "commit": "d86ce537e0a372aeb770155e6af0dde4fcaa562f",
+    "exe_sha256": "2e5aaff6a7f6130ce1b7e7b99534f355b35f08a771ef848f7924d274f5892e27",
+    "provider": "OneDrive",
+    "scope": "Created and revoked a read-only anonymous link for a unique synthetic file within an approved QA directory.",
+    "permanent_account_settings_changed": false,
+    "no_public_link_value_recorded": true,
+    "provider_policy_denial_variant_tested": false,
+    "configured_and_rclone_drive_same": true,
+    "drive_spelling_differs": true,
+    "independent_fixture_sha256": "e4c1318fdea8fe4cdf07134f8b8d4fbe6187dfd1fd380ac08f3cce7e0ab17e07",
+    "confirmed_no_acl_change_before_explicit_action": true,
+    "installed_share_baseline_failed": true,
+    "observed_policy_message": false,
+    "isolated_app_and_mount_closed": true,
+    "synthetic_file_and_own_nested_folder_removed": true,
+    "verified_embedded_modules": [
+      "opencommander.cloud_actions",
+      "opencommander.ui",
+      "opencommander.windows_mounts"
+    ],
+    "normal_profile_bytewise_unchanged": true
+  },
+  "retest_v194": {
+    "case": "CLOUD-09",
+    "build": "v194",
+    "commit": "82e20ec48c4cb32fa13fefef2bef62ebec82089a",
+    "package_zip_sha256": "b784311900739293adb752fccb3c77d5bc27e797924fd6e623f48725af896c7c",
+    "archive_members_verified": 781,
+    "exe_sha256": "88d00bd789d56bfd9e1485edaaed44f6b68588d5438165d5bc1fad49f506480c",
+    "provider": "OneDrive",
+    "scope": "Created and revoked a read-only anonymous link for a unique synthetic file within an approved QA directory.",
+    "permanent_account_settings_changed": false,
+    "no_public_link_value_recorded": true,
+    "provider_policy_denial_variant_tested": false,
+    "configured_and_rclone_drive_same": true,
+    "drive_spelling_differs": true,
+    "independent_fixture_sha256": "0103c8dc259c9024670343c26529f5f0a43133d6eeec2facf40f949da7ce4bbd",
+    "confirmed_no_acl_change_before_explicit_action": true,
+    "freshly_extracted_windows_exe_used_for_native_context_menu": true,
+    "provider_acl_confirmed_one_anonymous_read_grant": true,
+    "fresh_anonymous_edge_before_revoke": {
+      "titleIdentified": true,
+      "domHasContent": false,
+      "verifiedHash": "0103c8dc259c9024670343c26529f5f0a43133d6eeec2facf40f949da7ce4bbd",
+      "testedDownloadControl": false,
+      "denialDocument": false,
+      "authenticationHost": false,
+      "browserHost": "onedrive.live.com",
+      "normalPageText": true,
+      "noAnonymousPreview": true,
+      "statusCodes": [
+        200,
+        400,
+        403
+      ]
+    },
+    "provider_revoked_exact_issued_link_and_original_acl_restored": true,
+    "fresh_anonymous_edge_after_revoke": {
+      "titleIdentified": false,
+      "domHasContent": false,
+      "verifiedHash": null,
+      "testedDownloadControl": false,
+      "denialDocument": false,
+      "authenticationHost": false,
+      "browserHost": "onedrive.live.com",
+      "normalPageText": true,
+      "noAnonymousPreview": false,
+      "statusCodes": [
+        200
+      ]
+    },
+    "independent_post_revoke_requests": {
+      "fresh_public_download_url": {
+        "http": 200,
+        "synthetic_payload_present": false,
+        "mime_type": "text/html"
+      },
+      "onedrive_shares_api": {
+        "http": 404,
+        "synthetic_payload_present": false
+      },
+      "graph_shares_api": {
+        "http": 401,
+        "synthetic_payload_present": false
+      }
+    },
+    "authenticated_synthetic_fixture_still_bytewise_unchanged": true,
+    "isolated_app_and_mount_closed": true,
+    "synthetic_file_and_own_nested_folder_removed": true,
+    "verified_embedded_modules": [
+      "cloud_actions",
+      "onedrive_recycle",
+      "operations"
+    ],
+    "normal_profile_bytewise_unchanged": true,
+    "protected_temporary_profiles_removed": true
+  },
+  "package": {
+    "product_commit": "82e20ec48c4cb32fa13fefef2bef62ebec82089a",
+    "entries": 781,
+    "zip_members_verified": 781,
+    "zip_sha256": "b784311900739293adb752fccb3c77d5bc27e797924fd6e623f48725af896c7c",
+    "zip_bytes": 127214749,
+    "bundle_exe_sha256": "88d00bd789d56bfd9e1485edaaed44f6b68588d5438165d5bc1fad49f506480c",
+    "manifest_sha256": "9cfa0cece15f342fac4044ae6971c73d3ef28def5e75d8d841b82085674c3590",
+    "checked_publisher_google": true
+  },
+  "tests": {
+    "new_regression_baseline": {
+      "passed": 4,
+      "failed": 1
+    },
+    "windows_shared_cloud_actions_and_trash": {
+      "passed": 74,
+      "failed": 0
+    }
+  },
+  "remaining": "A provider-enforced anonymous sharing policy denial needs a test account where that policy applies."
+}
