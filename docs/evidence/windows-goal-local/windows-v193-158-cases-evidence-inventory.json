@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "b454fac88295233157c7ec3435b3b6519482dc23246c00817baef92128d841bd",
+  "matrix_sha256": "93cd11dbc760321090055a9ce376ed8610a71a98e41262907010ccb01b46e015",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 601,
-  "reference_count": 889,
+  "referenced_artifact_count": 602,
+  "reference_count": 890,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -821,7 +821,8 @@
         "docs/evidence/windows-goal-local/cloud-09-v186-dropbox-live-signed-out-and-revoked.json",
         "docs/evidence/windows-goal-local/cloud-09-v194-live-onedrive-personal-cid-share-and-revoke.json",
         "docs/evidence/windows-goal-local/cloud-09-live-policy-fixture-preflight-v194.json",
-        "docs/evidence/windows-goal-local/cloud-09-v196-drive-live-shortcut-sharing-restriction.json"
+        "docs/evidence/windows-goal-local/cloud-09-v196-drive-live-shortcut-sharing-restriction.json",
+        "docs/evidence/windows-goal-local/cloud-09-dropbox-live-team-policy-capability.json"
       ]
     },
     "CLOUD-10": {
@@ -2333,6 +2334,7 @@
     "docs/evidence/windows-goal-local/cloud-09-v194-live-onedrive-personal-cid-share-and-revoke.json": "e178bb73c7a6198c723bdda75fccbfc9c9717ca29abe7cc9a8c23e2d33559943",
     "docs/evidence/windows-goal-local/cloud-09-live-policy-fixture-preflight-v194.json": "21acabea6b2c41e989ae227748448faf3797487959bc6fce8cb5bb9f2093962a",
     "docs/evidence/windows-goal-local/cloud-09-v196-drive-live-shortcut-sharing-restriction.json": "0d71061eacbb21a1bb592cf82ddab346400b21c9a1def24d37a357f78fb4d929",
+    "docs/evidence/windows-goal-local/cloud-09-dropbox-live-team-policy-capability.json": "8e07a221911456a733cfc9da797c47c9259e7d8161fed257726cd975dfbc0c51",
     "docs/evidence/windows-goal-local/cloud-10-and-media-04-06-07-08-12-native-windows.json": "f4798e6741b1d1c5517f4a80dc736a2f9fb4af4c44e414c7fb9306a234f49261",
     "docs/evidence/windows-goal-local/cloud-10-live-windows-drive-dropbox-share-cancel-419a01c.json": "8988b7fe7b6e4fdd206810880bee87615ae7bc7b9021dd037dd1a8f72437c428",
     "docs/evidence/windows-goal-local/cloud-08-12-and-place-02-native-pcloud-writeback-and-icons.json": "8936021202def249f022cc2929238196f6bed5562bf217952e38118c002431cc",

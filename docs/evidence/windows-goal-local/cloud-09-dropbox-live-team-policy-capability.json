@@ -1,0 +1,18 @@
+{
+  "case": "CLOUD-09",
+  "provider": "Dropbox",
+  "mode": "read-only capability preflight",
+  "utc": "2026-12-19T06:03:47.595411+00:00",
+  "provider_reference": "https://docs.dropboxapi.com/dropbox-api/api-reference/user-endpoints/users/get-current-account",
+  "folder_policy_reference": "https://docs.dropboxapi.com/dropbox-api/api-reference/user-endpoints/sharing/share-folder",
+  "approved_qa_listing_available": true,
+  "account_capability_http": 200,
+  "account_type": "basic",
+  "team_context_present": false,
+  "paired_account_reported": false,
+  "normal_config_bytewise_unchanged": true,
+  "isolated_config_removed": true,
+  "changes_to_links_accounts_and_files": false,
+  "raw_response_and_account_identifiers_saved": false,
+  "conclusion": "The saved Dropbox connection has no team context. Dropbox documents that members-only shared link policy requires a team. No restricted link operation was attempted."
+}
