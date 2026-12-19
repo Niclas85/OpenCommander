@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "installed_exe_sha256": "ea4715e3b17dee24d5a82290462e40c53a29b37557a1cfd2dad442a9921ac624",
+  "checks": {
+    "physical_volume_visible": true,
+    "opened_in_active_pane": true
+  },
+  "absent_at_start": true,
+  "volume": {
+    "root": "E:\\",
+    "filesystem": "exFAT",
+    "device": "1775278986"
+  },
+  "place_visible_after_detection_s": 5.359
+}

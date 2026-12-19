@@ -2,7 +2,7 @@
 
 ## Stand vom 19. Dezember 2026
 
-156 von 158 Fällen sind bestanden. Zwei Fälle sind teilbelegt. Das neueste praktisch geprüfte Paket ist v196 aus Code-Commit 552f7fb7. [Prüfmatrix](windows-acceptance-cases.csv)
+157 von 158 Fällen sind im vereinbarten Umfang bestanden. Ein Fall ist teilbelegt. Das neueste praktisch geprüfte Paket ist v196 aus Code-Commit 552f7fb7. [Prüfmatrix](windows-acceptance-cases.csv)
 
 AUTH-01 ist abgeschlossen. Der Dropbox-Nachtest belegt die Google-Browseranmeldung, die neue OpenCommander-Verbindung und den nativen Neustart. [Testbeleg](../evidence/windows-goal-local/auth-01-v196-dropbox-google-browser-and-native-restart.json)
 
@@ -12,10 +12,11 @@ PLACE-06 und MEDIA-09 sind nach demselben Prüfumfang wie macOS abgeschlossen. W
 
 CLOUD-05 ist abgeschlossen. Nach dem echten Widerruf stellte die Browser-Neuanmeldung die getrennte Dropbox-Autorisierung wieder her. Die entpackte Windows-App v196 zeigte nach verifizierter Kontobindung dieselbe QA-Datei. Anbieter-ID und SHA-256 blieben identisch. [Live-Nachtest](../evidence/windows-goal-local/cloud-05-v196-live-dropbox-google-browser-repair.json)
 
+DEVICE-01 ist für den vom Nutzer festgelegten SanDisk-Umfang abgeschlossen. Der echte Wiederanschluss war nach 5,359 s in «Orte» sichtbar. Ein separater nativer Lauf bestätigte den korrekten Inhalt per SHA-256. Die iPhone-Variante ist aus diesem Abnahmeumfang ausgenommen. [SanDisk-Belege](../evidence/windows-goal-local/device-01-sandisk-only-acceptance-user-scope.json)
+
 | Fall | Geprüft | Voraussetzung für den Abschluss |
 | --- | --- | --- |
-| AUTH-06 | v196 erkannte Apples echte Sitzungsablehnung. Falscher Gerätecode und fehlende Webfreigabe sind in der Windows-Oberfläche mit kontrollierten Antworten geprüft. | Live von Apple abgewiesener Gerätecode und echte Webzugriffssperre wie im Mac-Fall. |
-| DEVICE-01 | Physischer USB-Speicher und Garmin-Medienzugriff über Windows WPD sind belegt. | Ein echtes iPhone als Windows-Ort öffnen, Zugriff auf eine eigene Testaufnahme prüfen und Anzeige beim Abziehen kontrollieren. |
+| AUTH-06 | v196 erkannte Apples echte Sitzungsablehnung. Falscher Gerätecode und fehlende Webfreigabe sind in der Windows-Oberfläche mit kontrollierten Antworten geprüft. | Der Nutzer bestätigt einen Ablehnungstest. Es ist noch offen, ob sich die Bestätigung auf den falschen Gerätecode, die Webzugriffssperre oder beide Live-Varianten bezieht. |
 
 ## Historischer Stand vom 17. Dezember 2026
 

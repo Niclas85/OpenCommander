@@ -1,0 +1,25 @@
+{
+  "case": "DEVICE-01",
+  "status": "passed",
+  "scope": "Physical SanDisk exFAT only, explicitly requested by the user.",
+  "iphone_variant": "not applicable to the requested Windows acceptance scope; untested",
+  "real_usb_reattachment": {
+    "native_installed_exe_sha256": "ea4715e3b17dee24d5a82290462e40c53a29b37557a1cfd2dad442a9921ac624",
+    "initially_absent": true,
+    "opened_in_active_pane": true,
+    "seconds_after_windows_recognition": 5.359
+  },
+  "native_readback": {
+    "build": "installed Windows v194 / 82e20ec4",
+    "source_sha256": "739b0230c00a02b1c7a993bbb97f59e6adc351044cdb06f11023fc605c723858",
+    "preview_verified": true
+  },
+  "method": "Audit of prior native Windows test evidence, same physical volume proved by matching stored volume serials.",
+  "evidence_sha256": {
+    "docs/evidence/windows-acceptance-20261118-coordination/usb-physical-replug-after-successful-eject.json": "95e84c8b02e84023c9ee68409d56f2fdea95650caa8689c4c1ed6b005e654766",
+    "docs/evidence/windows-goal-local/device-01-sandisk-read-only-20261211.json": "be3acf2b39d16ca43c9dc1e7ad5b634bb29909eabcc50fec5dde7f625cdec29b",
+    "docs/evidence/windows-goal-local/device-06-v194-installed-exfat-read-preview-and-ntfs-undo.json": "d3568fe38837663874ce0257f3a925385bacb19420c7b1445f499033bbd285e7",
+    "docs/evidence/windows-goal-local/windows-native-storage-earlier-installed-evidence-reconciled.json": "aeaf84e6b85af8dffc9f141532082a76c18af68b68445704a56d8eaac78f5de9"
+  },
+  "new_usb_ejection_or_repair_requested": false
+}
