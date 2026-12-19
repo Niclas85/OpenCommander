@@ -1,0 +1,42 @@
+{
+  "case": "AUTH-01",
+  "status": "passed",
+  "provider": "Dropbox",
+  "browser": {
+    "google_sign_in_accepted": true,
+    "optional_passkey_setup_deferred": true,
+    "authenticated_dropbox_home_visible": true,
+    "bundled_rclone_consent_allowed": true,
+    "loopback_success_visible": true
+  },
+  "fresh_qa_profile": {
+    "case": "AUTH-01",
+    "provider": "dropbox",
+    "build": "v196",
+    "commit": "552f7fb7363222f15c9399885a7376bc9e419cb8",
+    "exe_sha256": "be1f7926b1f727565b714d847b6bdb18c8e56a71fdd4fdfb8f7976f36ceefdbf",
+    "status": "passed",
+    "separate_synthetic_qa_directory": true,
+    "remote_file_changes": false,
+    "browser_handoff": true,
+    "expected_provider": "www.dropbox.com",
+    "normal_profile_unchanged": true,
+    "fresh_consent_completed": true,
+    "scoped_qa_listing_visible": true,
+    "matched_qa_fixture_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+    "owned_window_and_mount_closed": true,
+    "callback_closed": true
+  },
+  "native_restart": {
+    "actual_extracted_v196_exe_after_restart": true,
+    "exe_sha256": "be1f7926b1f727565b714d847b6bdb18c8e56a71fdd4fdfb8f7976f36ceefdbf",
+    "approved_qa_pane_opened_again": true,
+    "new_callback_started": false,
+    "matched_fixture_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+    "isolated_app_and_mount_closed": true
+  },
+  "other_live_provider_evidence": [
+    "auth-09-v194-real-google-client-change-and-native-restart.json",
+    "auth-01-v194-onedrive-fresh-browser-and-dropbox-login-prerequisite.json"
+  ]
+}

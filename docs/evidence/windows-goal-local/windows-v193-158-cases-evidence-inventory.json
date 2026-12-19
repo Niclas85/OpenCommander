@@ -1,17 +1,17 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "a0574b7509261542aa79ead9e73e0a4c3ec309ef8a8e26a95a7f8ab5c6309fbd",
+  "matrix_sha256": "79b50be40b3f7ba0efb5f3652b7c8db41b649b34272401671ffaed0e09a167f3",
   "priority_counts": [
     {
       "priority": "P0",
       "recorded_result": "Bestanden",
-      "count": 81
+      "count": 82
     },
     {
       "priority": "P0",
       "recorded_result": "Teilbelegt",
-      "count": 4
+      "count": 3
     },
     {
       "priority": "P1",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 597,
-  "reference_count": 885,
+  "referenced_artifact_count": 598,
+  "reference_count": 886,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -618,8 +618,8 @@
     },
     "AUTH-01": {
       "priority": "P0",
-      "recorded_result": "Teilbelegt",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v143 c2a13819 | v144 aa5005b1 | installierte v186 / c5f60039 (Live-Neustart und kontrollierte OAuth-Rückrufe) | v193 / d86ce537 (eingebettete Windows-Module mit echtem Browseraufruf) | v194 / 82e20ec4 (installierte EXE) | v194 / 82e20ec4 (echte Google-Zustimmung und Neustart der installierten EXE) | v196 / 552f7fb7 (entpackte native Windows-EXE)",
+      "recorded_result": "Bestanden",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | v143 c2a13819 | v144 aa5005b1 | installierte v186 / c5f60039 (Live-Neustart und kontrollierte OAuth-Rückrufe) | v193 / d86ce537 (eingebettete Windows-Module mit echtem Browseraufruf) | v194 / 82e20ec4 (installierte EXE) | v194 / 82e20ec4 (echte Google-Zustimmung und Neustart der installierten EXE) | v196 / 552f7fb7 (entpackte native Windows-EXE) | v196 / 552f7fb7 (Dropbox OAuth und nativer Neustart)",
       "evidence": [
         "docs/evidence/windows-acceptance-20261208/final-targeted-ui.xml",
         "docs/evidence/windows-acceptance-20261208/final-core.xml",
@@ -636,7 +636,8 @@
         "docs/evidence/windows-goal-local/auth-09-v194-real-google-client-change-and-native-restart.json",
         "docs/evidence/windows-goal-local/auth-01-v194-onedrive-fresh-browser-and-dropbox-login-prerequisite.json",
         "docs/evidence/windows-goal-local/auth-01-dropbox-federated-signin-code-prerequisite.json",
-        "docs/evidence/windows-goal-local/auth-07-v196-three-saved-cloud-sessions-native-restarts.json"
+        "docs/evidence/windows-goal-local/auth-07-v196-three-saved-cloud-sessions-native-restarts.json",
+        "docs/evidence/windows-goal-local/auth-01-v196-dropbox-google-browser-and-native-restart.json"
       ]
     },
     "AUTH-03": {
@@ -2247,6 +2248,7 @@
     "docs/evidence/windows-goal-local/auth-01-v194-onedrive-fresh-browser-and-dropbox-login-prerequisite.json": "89af76383660348deb93c94f3cafde88003616935ba638bfe73dc65fb3ac9436",
     "docs/evidence/windows-goal-local/auth-01-dropbox-federated-signin-code-prerequisite.json": "c581f202d1948583b9af3a62715e85d6e40a7b1962ddd7a4f5e757faa632d18b",
     "docs/evidence/windows-goal-local/auth-07-v196-three-saved-cloud-sessions-native-restarts.json": "744c537d79a68f6e71cc1a8a4a604e9868ebeb1e6c8f519cbbbe306ca6fa1e36",
+    "docs/evidence/windows-goal-local/auth-01-v196-dropbox-google-browser-and-native-restart.json": "9333a4f83fd001e402387ed97193f79f9eb582427879ff826102af589c664e75",
     "docs/evidence/windows-goal-local/reg-cloud-32-windows-2f07efd.json": "657ef5a130c929a83e97f1fbc428f18411f741523e3a5c83b699814cb42f3d87",
     "docs/evidence/windows-goal-local/auth-03-native-oauth-abort-denial-timeout-restart-20261211.json": "40a0105642cea4fc891457370f2797d422e3878032ca9cc0e5044f6abe4bb05d",
     "docs/evidence/windows-goal-local/reg-auth-05-windows-onedrive-device-code-b7a1394.json": "3c451cbdb3fc55e727ee9408d93c22a9f621763ad2f1f196c04801038693ab52",

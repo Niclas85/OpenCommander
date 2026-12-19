@@ -2,11 +2,12 @@
 
 ## Stand vom 19. Dezember 2026
 
-151 von 158 Fällen sind bestanden. Sieben Fälle sind teilbelegt. Das neueste praktisch geprüfte Paket ist v196 aus Code-Commit 552f7fb7. [Prüfmatrix](windows-acceptance-cases.csv)
+152 von 158 Fällen sind bestanden. Sechs Fälle sind teilbelegt. Das neueste praktisch geprüfte Paket ist v196 aus Code-Commit 552f7fb7. [Prüfmatrix](windows-acceptance-cases.csv)
+
+AUTH-01 ist abgeschlossen. Der Dropbox-Nachtest belegt die Google-Browseranmeldung, die neue OpenCommander-Verbindung und den nativen Neustart. [Testbeleg](../evidence/windows-goal-local/auth-01-v196-dropbox-google-browser-and-native-restart.json)
 
 | Fall | Geprüft | Voraussetzung für den Abschluss |
 | --- | --- | --- |
-| AUTH-01 | Neue Browser-Zustimmung und QA-Dateiliste für Google Drive und OneDrive. Die gespeicherte Dropbox-Sitzung öffnet den QA-Ordner in v196 auch nach Neustart. [Neustartprüfung](../evidence/windows-goal-local/auth-07-v196-three-saved-cloud-sessions-native-restarts.json) | Dropbox-Bestätigung im Browser und danach erste Dateiliste im frischen Testprofil. |
 | AUTH-06 | v196 zeigt Apples Live-Sitzungsablehnung und die Reparaturaktion auch bei leerem Cache für Dienstadressen. [Live-Nachtest](../evidence/windows-goal-local/auth-06-v196-native-live-icloud-empty-endpoint-cache.json) | Apple-Testkonto und bestätigungsfähiges Gerät für einen falschen Code und für gesperrten Webzugriff. |
 | CLOUD-05 | Abweisung, Cachebereinigung und Wiederanmeldung sind im kontrollierten Test belegt. Die ermittelten Dropbox-QA-Konfigurationen enthalten keinen separaten widerrufbaren Anbieterzugang. [Kontoprüfung](../evidence/windows-goal-local/cloud-05-dropbox-live-revocation-test-profile-audit.json) | Eigenes Anbieter-Testkonto mit gültiger, getrennt widerrufbarer Autorisierung. |
 | CLOUD-09 | Öffentliche Leselinks und Widerruf bei Google Drive, OneDrive und Dropbox geprüft. Google sperrte die direkte Freigabe einer QA-Verknüpfung. [Live-Nachtest](../evidence/windows-goal-local/cloud-09-v196-drive-live-shortcut-sharing-restriction.json) | Anbieter-Testkonto mit einer Kontorichtlinie, die öffentliche Links sperrt. |
