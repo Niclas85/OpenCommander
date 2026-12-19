@@ -1,0 +1,56 @@
+{
+  "case": "CLOUD-05",
+  "status": "passed",
+  "browser": "Codex in-app browser",
+  "browser_used_existing_dropbox_session_established_with_google": true,
+  "oauth_success_callback_observed": true,
+  "restarted_google_login_prompt_required": false,
+  "test_scope": "The same revoked grant and logical QA profile were restored from the cold-start checkpoint in a private test profile. The initial authorization was exercised by the v196 packaged Qt modules. The authorized state was then reopened from a protected profile copy in the actual v196 executable.",
+  "native_repair_entry": {
+    "case": "CLOUD-05",
+    "provider": "dropbox",
+    "build": "v196",
+    "commit": "552f7fb7363222f15c9399885a7376bc9e419cb8",
+    "exe_sha256": "be1f7926b1f727565b714d847b6bdb18c8e56a71fdd4fdfb8f7976f36ceefdbf",
+    "same_revoked_profile_id": true,
+    "repair_clicked_from_empty_cloud_pane": true,
+    "separate_synthetic_qa_directory": true,
+    "remote_file_changes": false,
+    "browser_handoff": true,
+    "expected_provider": "www.dropbox.com",
+    "normal_profile_unchanged": true
+  },
+  "provider_oracle": {
+    "case": "CLOUD-05",
+    "build": "v196",
+    "commit": "552f7fb7363222f15c9399885a7376bc9e419cb8",
+    "exe_sha256": "be1f7926b1f727565b714d847b6bdb18c8e56a71fdd4fdfb8f7976f36ceefdbf",
+    "prior_provider_revoke_http": 200,
+    "prior_revoked_grant_listing_http": 401,
+    "reopened_same_cold_start_qa_profile": true,
+    "different_new_access_and_refresh_tokens": true,
+    "same_provider_file_id_and_basename": true,
+    "fixture_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+    "original_profile_configs_bytewise_unchanged": true,
+    "cloud_file_mutations_performed": false
+  },
+  "native_executable_reopen": {
+    "case": "CLOUD-05",
+    "same_provider_file_id": true,
+    "new_access_and_refresh_tokens": true,
+    "same_revoked_profile_id": true,
+    "actual_extracted_v196_exe_after_restart": true,
+    "exe_sha256": "be1f7926b1f727565b714d847b6bdb18c8e56a71fdd4fdfb8f7976f36ceefdbf",
+    "approved_qa_pane_opened_again": true,
+    "new_callback_started": false,
+    "same_dropbox_account_verified": true,
+    "private_account_binding_confirmed": true,
+    "matched_fixture_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+    "isolated_app_and_mount_closed": true
+  },
+  "notes": [
+    "The successful browser callback replaced the revoked credentials. The repair flow produced a separate account-binding prompt. The provider confirmed the account identity before the test approved the binding in the private profile.",
+    "After confirmation in the packaged v196 app, the same QA file appeared. A packaged mount read and a separate provider-scoped read matched the original SHA-256.",
+    "The regular Dropbox authorization and profile stayed unchanged."
+  ]
+}

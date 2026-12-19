@@ -2,7 +2,7 @@
 
 ## Stand vom 19. Dezember 2026
 
-155 von 158 Fällen sind bestanden. Drei Fälle sind teilbelegt. Das neueste praktisch geprüfte Paket ist v196 aus Code-Commit 552f7fb7. [Prüfmatrix](windows-acceptance-cases.csv)
+156 von 158 Fällen sind bestanden. Zwei Fälle sind teilbelegt. Das neueste praktisch geprüfte Paket ist v196 aus Code-Commit 552f7fb7. [Prüfmatrix](windows-acceptance-cases.csv)
 
 AUTH-01 ist abgeschlossen. Der Dropbox-Nachtest belegt die Google-Browseranmeldung, die neue OpenCommander-Verbindung und den nativen Neustart. [Testbeleg](../evidence/windows-goal-local/auth-01-v196-dropbox-google-browser-and-native-restart.json)
 
@@ -10,10 +10,11 @@ CLOUD-09 ist nach demselben Prüfumfang wie macOS abgeschlossen. Die drei Anbiet
 
 PLACE-06 und MEDIA-09 sind nach demselben Prüfumfang wie macOS abgeschlossen. Windows belegt den Gerätewechsel bei gehaltener Ziehgeste mit einem nativen Abbild. Die Mediengrenzen sind über Metadaten ohne Inhaltsabruf belegt. Sichtbare Timeouts und Bereinigung wurden mit kleinen Medien bei allen fünf Anbietern live geprüft. [Abgleich und Testbelege](../evidence/windows-goal-local/windows-macos-five-open-cases-scope-reconciliation.json)
 
+CLOUD-05 ist abgeschlossen. Nach dem echten Widerruf stellte die Browser-Neuanmeldung die getrennte Dropbox-Autorisierung wieder her. Die entpackte Windows-App v196 zeigte nach verifizierter Kontobindung dieselbe QA-Datei. Anbieter-ID und SHA-256 blieben identisch. [Live-Nachtest](../evidence/windows-goal-local/cloud-05-v196-live-dropbox-google-browser-repair.json)
+
 | Fall | Geprüft | Voraussetzung für den Abschluss |
 | --- | --- | --- |
 | AUTH-06 | v196 erkannte Apples echte Sitzungsablehnung. Falscher Gerätecode und fehlende Webfreigabe sind in der Windows-Oberfläche mit kontrollierten Antworten geprüft. | Live von Apple abgewiesener Gerätecode und echte Webzugriffssperre wie im Mac-Fall. |
-| CLOUD-05 | Echter Dropbox-Widerruf einer getrennten Autorisierung im selben Konto. V196 räumte die alte Liste und bot die Reparatur an, auch nach Kaltstart. | Aus dem widerrufenen Profil den echten Browser-Rückruf abschliessen und dieselbe QA-Datei erneut mit SHA-256 prüfen. Die getrennte Autorisierung im selben Konto genügt. |
 | DEVICE-01 | Physischer USB-Speicher und Garmin-Medienzugriff über Windows WPD sind belegt. | Ein echtes iPhone als Windows-Ort öffnen, Zugriff auf eine eigene Testaufnahme prüfen und Anzeige beim Abziehen kontrollieren. |
 
 ## Historischer Stand vom 17. Dezember 2026
