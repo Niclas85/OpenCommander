@@ -1,0 +1,791 @@
+{
+  "build": "Windows v197 / 0.3.25rc13",
+  "package": {
+    "product_commit": "1572418d07473fe20c872d8ceb1be2c5f8d71ab7",
+    "entries": 783,
+    "zip_members_verified": 783,
+    "zip_sha256": "2262d08156868004b1f3e488c0b32247b9bb93abee2e546bdf8f45585fe32798",
+    "zip_bytes": 127224128,
+    "bundle_exe_sha256": "2cdd1d6cf9b1ec0f545889531ceae8d0271f8100bc78898747290daaad28f69e",
+    "manifest_sha256": "f512debfe332b7f5dae8d704217b05007e273a61ab3b6d12078756820e60835b",
+    "checked_publisher_google": true
+  },
+  "providers": {
+    "drive": {
+      "case": "TRASH-01 / TRASH-03 / JOB-12",
+      "provider": "Google Drive",
+      "fixture_label": "QA723-bb9f90fa47",
+      "exe_sha256": "2cdd1d6cf9b1ec0f545889531ceae8d0271f8100bc78898747290daaad28f69e",
+      "zip_sha256": "2262d08156868004b1f3e488c0b32247b9bb93abee2e546bdf8f45585fe32798",
+      "independent_browser_trash_and_restore": "verified",
+      "status": "live native trash, provider restoration and readback passed",
+      "original_profile_bytewise_unchanged": true,
+      "selection": [
+        [
+          "QA723-bb9f90fa47-Ordner",
+          true
+        ],
+        [
+          "QA723-bb9f90fa47-Datei.txt",
+          true
+        ],
+        [
+          "QA723-bb9f90fa47-Kontrolle.txt",
+          false
+        ]
+      ],
+      "dialog_synthetic_text": [
+        "Die ausgewählten Elemente kommen in den Online-Papierkorb bei Google Drive. Dort kannst du sie wiederherstellen.\n2 ausgewählt\nQA723-bb9f90fa47-Ordner\nQA723-bb9f90fa47-Datei.txt"
+      ],
+      "confirmation_title": "In den Papierkorb legen",
+      "confirmed_selection_sizes": [
+        2
+      ],
+      "app_window_screenshot": {
+        "name": "provider-confirmation-2.png",
+        "sha256": "e6d1dad25e31fefb3a92dd2e765d0092e5af9275c77c609376911c63d74f22ac",
+        "width": 1400,
+        "height": 960
+      },
+      "all_selected_rows_removed_immediately": true,
+      "control_file_sha256": "0ebdf28f01f0bf827c574133f0069b5d0442ca73ae1d9137fe90c971d7a487c2",
+      "provider_history_receipts": 2,
+      "local_recovery_absent": true,
+      "control_only_after_native_restart": true,
+      "provider_trash_exact_ids_verified": true,
+      "restored_structure_and_sha256": {
+        "QA723-bb9f90fa47-Datei.txt": "e9372f68d3294bed6c1ecedc576ab7d4d54ee58d569bbbec7ca44d3151249e96",
+        "QA723-bb9f90fa47-Ordner/Kind.txt": "c7a2e3080e5623aafefe6c894d639b44dd413f21bc8c544bf1cdb83362c1cf3a",
+        "QA723-bb9f90fa47-Kontrolle.txt": "0ebdf28f01f0bf827c574133f0069b5d0442ca73ae1d9137fe90c971d7a487c2"
+      },
+      "test_app_and_mount_closed": true,
+      "cloud_fixture_retained_for_scoped_audit": true
+    },
+    "dropbox": {
+      "case": "TRASH-01 / TRASH-03 / JOB-12",
+      "provider": "Dropbox",
+      "fixture_label": "QA723-134a150148",
+      "exe_sha256": "2cdd1d6cf9b1ec0f545889531ceae8d0271f8100bc78898747290daaad28f69e",
+      "zip_sha256": "2262d08156868004b1f3e488c0b32247b9bb93abee2e546bdf8f45585fe32798",
+      "independent_browser_trash_and_restore": "verified",
+      "status": "live native trash, provider restoration and readback passed",
+      "original_profile_bytewise_unchanged": true,
+      "selection": [
+        [
+          "QA723-134a150148-Ordner",
+          true
+        ],
+        [
+          "QA723-134a150148-Datei.txt",
+          true
+        ],
+        [
+          "QA723-134a150148-Kontrolle.txt",
+          false
+        ]
+      ],
+      "dialog_synthetic_text": [
+        "Die ausgewählten Elemente kommen in den Online-Papierkorb bei Dropbox. Dort kannst du sie wiederherstellen.\n2 ausgewählt\nQA723-134a150148-Ordner\nQA723-134a150148-Datei.txt"
+      ],
+      "confirmation_title": "In den Papierkorb legen",
+      "confirmed_selection_sizes": [
+        2
+      ],
+      "app_window_screenshot": {
+        "name": "provider-confirmation-2.png",
+        "sha256": "61e555f9c011ce8d2aab4aac8eaa12846d4bbfc4acee16e9001fc20091ce68ae",
+        "width": 1400,
+        "height": 960
+      },
+      "all_selected_rows_removed_immediately": true,
+      "control_file_sha256": "0ebdf28f01f0bf827c574133f0069b5d0442ca73ae1d9137fe90c971d7a487c2",
+      "provider_history_receipts": 2,
+      "local_recovery_absent": true,
+      "control_only_after_native_restart": true,
+      "restored_structure_and_sha256": {
+        "QA723-134a150148-Datei.txt": "e9372f68d3294bed6c1ecedc576ab7d4d54ee58d569bbbec7ca44d3151249e96",
+        "QA723-134a150148-Ordner/Kind.txt": "c7a2e3080e5623aafefe6c894d639b44dd413f21bc8c544bf1cdb83362c1cf3a",
+        "QA723-134a150148-Kontrolle.txt": "0ebdf28f01f0bf827c574133f0069b5d0442ca73ae1d9137fe90c971d7a487c2"
+      },
+      "test_app_and_mount_closed": true,
+      "cloud_fixture_retained_for_scoped_audit": true
+    },
+    "onedrive": {
+      "case": "TRASH-01 / TRASH-03 / JOB-12",
+      "provider": "OneDrive",
+      "fixture_label": "QA723-fb3842ecaa",
+      "exe_sha256": "2cdd1d6cf9b1ec0f545889531ceae8d0271f8100bc78898747290daaad28f69e",
+      "zip_sha256": "2262d08156868004b1f3e488c0b32247b9bb93abee2e546bdf8f45585fe32798",
+      "independent_browser_trash_and_restore": "verified",
+      "status": "live native trash, provider restoration and readback passed",
+      "original_profile_bytewise_unchanged": true,
+      "selection": [
+        [
+          "QA723-fb3842ecaa-Mehrfach-1",
+          true
+        ],
+        [
+          "QA723-fb3842ecaa-Mehrfach-2",
+          true
+        ],
+        [
+          "QA723-fb3842ecaa-Mehrfach-3",
+          true
+        ],
+        [
+          "QA723-fb3842ecaa-Mehrfach-4",
+          true
+        ],
+        [
+          "QA723-fb3842ecaa-Mehrfach-5",
+          true
+        ],
+        [
+          "QA723-fb3842ecaa-Kontrolle.txt",
+          false
+        ]
+      ],
+      "dialog_synthetic_text": [
+        "Die ausgewählten Elemente kommen in den Online-Papierkorb bei OneDrive. Dort kannst du sie wiederherstellen.\n5 ausgewählt\nQA723-fb3842ecaa-Mehrfach-1\nQA723-fb3842ecaa-Mehrfach-2\nQA723-fb3842ecaa-Mehrfach-3\n… (+2)"
+      ],
+      "confirmation_title": "In den Papierkorb legen",
+      "confirmed_selection_sizes": [
+        2,
+        5
+      ],
+      "app_window_screenshot": {
+        "name": "provider-confirmation-2.png",
+        "sha256": "f930ac54fa2173a843d23ef9bc7cb830596f93d096691ec8416a2d8dc9cefa6d",
+        "width": 1400,
+        "height": 960
+      },
+      "all_selected_rows_removed_immediately": true,
+      "control_file_sha256": "0ebdf28f01f0bf827c574133f0069b5d0442ca73ae1d9137fe90c971d7a487c2",
+      "provider_history_receipts": 7,
+      "local_recovery_absent": true,
+      "control_only_after_native_restart": true,
+      "restored_structure_and_sha256": {
+        "QA723-fb3842ecaa-Datei.txt": "e9372f68d3294bed6c1ecedc576ab7d4d54ee58d569bbbec7ca44d3151249e96",
+        "QA723-fb3842ecaa-Ordner/Kind.txt": "c7a2e3080e5623aafefe6c894d639b44dd413f21bc8c544bf1cdb83362c1cf3a",
+        "QA723-fb3842ecaa-Kontrolle.txt": "0ebdf28f01f0bf827c574133f0069b5d0442ca73ae1d9137fe90c971d7a487c2",
+        "QA723-fb3842ecaa-Mehrfach-1/Kind.txt": "71fd24563ffbcf708eb7f530fad516adc598ae9ebc4584293ada692b09c8ec3a",
+        "QA723-fb3842ecaa-Mehrfach-2/Kind.txt": "2c0ac1cedd88dbda3b83744320cc2daf7fa36f268fed0677e813b845d6df2c07",
+        "QA723-fb3842ecaa-Mehrfach-3/Kind.txt": "f422a0811a90a3d46d1b8504b02e8e8955ede4d5318a0d6424770d4f5d1c3e6d",
+        "QA723-fb3842ecaa-Mehrfach-4/Kind.txt": "0a377945696bfaa36dc201a462c32b6551d899201ad0cd193d0f140d1ac56137",
+        "QA723-fb3842ecaa-Mehrfach-5/Kind.txt": "1e9396359cd97095f36868ed868407ccdcad25bc05b32ef8f26f9ff8fc0200c0"
+      },
+      "test_app_and_mount_closed": true,
+      "cloud_fixture_retained_for_scoped_audit": true
+    },
+    "pcloud": {
+      "case": "TRASH-01 / TRASH-03 / JOB-12",
+      "provider": "pCloud",
+      "fixture_label": "QA723-b2c478eba5",
+      "exe_sha256": "2cdd1d6cf9b1ec0f545889531ceae8d0271f8100bc78898747290daaad28f69e",
+      "zip_sha256": "2262d08156868004b1f3e488c0b32247b9bb93abee2e546bdf8f45585fe32798",
+      "independent_browser_trash_and_restore": "verified",
+      "status": "live native trash, provider restoration and readback passed",
+      "original_profile_bytewise_unchanged": true,
+      "selection": [
+        [
+          "QA723-b2c478eba5-Ordner",
+          true
+        ],
+        [
+          "QA723-b2c478eba5-Datei.txt",
+          true
+        ],
+        [
+          "QA723-b2c478eba5-Kontrolle.txt",
+          false
+        ]
+      ],
+      "dialog_synthetic_text": [
+        "Die ausgewählten Elemente kommen in den Online-Papierkorb bei pCloud. Dort kannst du sie wiederherstellen.\n2 ausgewählt\nQA723-b2c478eba5-Ordner\nQA723-b2c478eba5-Datei.txt"
+      ],
+      "confirmation_title": "In den Papierkorb legen",
+      "confirmed_selection_sizes": [
+        2
+      ],
+      "app_window_screenshot": {
+        "name": "provider-confirmation-2.png",
+        "sha256": "1d175f833c3badb59f144784bdeba1ce4d7c3b347018da9ea7cb6033da157248",
+        "width": 1400,
+        "height": 960
+      },
+      "all_selected_rows_removed_immediately": true,
+      "control_file_sha256": "0ebdf28f01f0bf827c574133f0069b5d0442ca73ae1d9137fe90c971d7a487c2",
+      "provider_history_receipts": 2,
+      "local_recovery_absent": true,
+      "control_only_after_native_restart": true,
+      "restored_structure_and_sha256": {
+        "QA723-b2c478eba5-Datei.txt": "e9372f68d3294bed6c1ecedc576ab7d4d54ee58d569bbbec7ca44d3151249e96",
+        "QA723-b2c478eba5-Ordner/Kind.txt": "c7a2e3080e5623aafefe6c894d639b44dd413f21bc8c544bf1cdb83362c1cf3a",
+        "QA723-b2c478eba5-Kontrolle.txt": "0ebdf28f01f0bf827c574133f0069b5d0442ca73ae1d9137fe90c971d7a487c2"
+      },
+      "test_app_and_mount_closed": true,
+      "cloud_fixture_retained_for_scoped_audit": true
+    },
+    "iclouddrive": {
+      "case": "TRASH-01 / TRASH-03 / JOB-12",
+      "provider": "iCloud Drive",
+      "fixture_label": "QA723-5d8b234679",
+      "exe_sha256": "2cdd1d6cf9b1ec0f545889531ceae8d0271f8100bc78898747290daaad28f69e",
+      "zip_sha256": "2262d08156868004b1f3e488c0b32247b9bb93abee2e546bdf8f45585fe32798",
+      "independent_browser_trash_and_restore": "pending",
+      "status": "native live trash confirmed, browser restore and payload check pending",
+      "original_profile_bytewise_unchanged": true,
+      "selection": [
+        [
+          "QA723-5d8b234679-Datei.txt",
+          true
+        ],
+        [
+          "QA723-5d8b234679-Kontrolle.txt",
+          false
+        ]
+      ],
+      "dialog_synthetic_text": [
+        "Die ausgewählten Elemente kommen in den Online-Papierkorb bei iCloud Drive. Dort kannst du sie wiederherstellen.\nQA723-5d8b234679-Datei.txt"
+      ],
+      "confirmation_title": "In den Papierkorb legen",
+      "confirmed_selection_sizes": [
+        1,
+        1
+      ],
+      "delete_shortcut_exercised": true,
+      "all_selected_rows_removed_immediately": true,
+      "reason": "cat failed: other",
+      "test_app_and_mount_closed": true,
+      "cloud_fixture_retained_for_scoped_audit": true,
+      "control_only_after_native_restart": true,
+      "provider_history_receipts": 2,
+      "local_recovery_absent": true,
+      "browser_portal_state": "iCloud.com requires sign-in in both the existing and temporary browser tab"
+    }
+  },
+  "source_qa_notes": "Only synthetic files nested within existing QA directories were written. Own prior trial/control fixtures were retained for traceability. No existing user profile was updated.",
+  "saved_sessions_native_restart": {
+    "cases": [
+      "AUTH-01",
+      "AUTH-02",
+      "AUTH-07"
+    ],
+    "utc": "2026-12-19T17:26:44.757547+00:00",
+    "package": {
+      "product_commit": "1572418d07473fe20c872d8ceb1be2c5f8d71ab7",
+      "entries": 783,
+      "zip_members_verified": 783,
+      "zip_sha256": "2262d08156868004b1f3e488c0b32247b9bb93abee2e546bdf8f45585fe32798",
+      "zip_bytes": 127224128,
+      "bundle_exe_sha256": "2cdd1d6cf9b1ec0f545889531ceae8d0271f8100bc78898747290daaad28f69e",
+      "manifest_sha256": "f512debfe332b7f5dae8d704217b05007e273a61ab3b6d12078756820e60835b",
+      "checked_publisher_google": true
+    },
+    "scope": "The genuine saved cloud sessions from the normal profile were copied into one protected test directory per provider. Each native App process started at its approved QA folder. No sign-in or browser consent was started by the runner. Only bounded known synthetic bytes were hashed.",
+    "connection_results": {
+      "drive": {
+        "cold_starts": [
+          {
+            "process": 1,
+            "native_qa_list_visible": true,
+            "matched_file_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+            "no_login_dialog_observed": true
+          },
+          {
+            "process": 2,
+            "native_qa_list_visible": true,
+            "matched_file_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+            "no_login_dialog_observed": true
+          }
+        ],
+        "exact_qa_folder": true,
+        "synthetic_sha256_expected": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+        "native_windows_and_mounts_closed": true,
+        "temp_profile_removed": true
+      },
+      "onedrive": {
+        "cold_starts": [
+          {
+            "process": 1,
+            "native_qa_list_visible": true,
+            "matched_file_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+            "no_login_dialog_observed": true
+          },
+          {
+            "process": 2,
+            "native_qa_list_visible": true,
+            "matched_file_sha256": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+            "no_login_dialog_observed": true
+          }
+        ],
+        "exact_qa_folder": true,
+        "synthetic_sha256_expected": "70ab37ba4ef2dad2cdd596a193b7677459b39875b0dc0d461ddb5b9d5f3ebd28",
+        "native_windows_and_mounts_closed": true,
+        "temp_profile_removed": true
+      }
+    },
+    "normal_profile_and_preferences_bytewise_unchanged": true
+  },
+  "visual": {
+    "package": "OpenCommander 0.3.25rc13 Windows x64 v197",
+    "exe_sha256": "2cdd1d6cf9b1ec0f545889531ceae8d0271f8100bc78898747290daaad28f69e",
+    "zip_sha256": "2262d08156868004b1f3e488c0b32247b9bb93abee2e546bdf8f45585fe32798",
+    "product_commit": "1572418d",
+    "mac_reference_commit": "780b6e6",
+    "mac_behavior_commit": "b69d3b7",
+    "scope": "Unmodified unpacked Windows EXE and its screenshot CLI with Windows fonts, a private profile per capture and process-specific Qt scale. Native Windows Qt on an unswitched private desktop, using a private directory on NTFS. No foreground input or system DPI change.",
+    "mac_reference": {
+      "01-hauptfenster-hell-build542.png": "8a389aa71d06bdf3fd17fccff752f1a4d29a9352c72d47c35bdeff28ac8f9636",
+      "02-suche-im-hellen-fenster.png": "e21f3083709f577721b2df2b03f37415372e6d2a2ce619d1df07858da51b3e12",
+      "03-suche-im-dunklen-fenster.png": "5b8be87ed2e237c26f1067568dd2b7402aa3f5c426098e8ca90e9519a37c0f02",
+      "04-suche-dunkel-detail.png": "9168310aa04b0e74a39599ee5e1692fae2eb02c50f5d74cc7cff674922006032",
+      "05-icloud-verbindungsdialog-build656.png": "39480ad696cf89a083aa39caa8343d2c6cb61707ae4e386f8e4f91d2b2cb201b"
+    },
+    "windows_captures": {
+      "main-en-light-1": {
+        "width": 1440,
+        "height": 880,
+        "file": "main-en-light-1.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "a1511d0dd197f5480af25a9eeea3c4d17573f9592fb19a7ef933133351e29a20",
+        "elapsed_seconds": 3.156
+      },
+      "main-de-light-1.5-compact": {
+        "width": 1185,
+        "height": 780,
+        "file": "main-de-light-1.5-compact.png",
+        "language": "de",
+        "theme": "light",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "a8ff8d03753875c7d2e40d4bd81b0e75ec51e596d3abbd8162b42f8a5d507b51",
+        "elapsed_seconds": 3.141
+      },
+      "main-de-dark-1.5": {
+        "width": 2160,
+        "height": 1320,
+        "file": "main-de-dark-1.5.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "66d9d130497e17fa3b289ebafd10c4ac7a372e94c923c0316b1caba0d471b7ad",
+        "elapsed_seconds": 3.265
+      },
+      "main-en-dark-1-compact": {
+        "width": 790,
+        "height": 520,
+        "file": "main-en-dark-1-compact.png",
+        "language": "en",
+        "theme": "dark",
+        "process_qt_scale": "1",
+        "compact_window_requested": true,
+        "sha256": "6532b61121db2ea0e2d4d46011310de448bf3966c2b9f1a0fae1c08312942a6b",
+        "elapsed_seconds": 3.0
+      },
+      "search-en-light-1": {
+        "width": 940,
+        "height": 600,
+        "file": "search-en-light-1.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "482d094ae763d0aa559e163d83709b7ee9b497c2f8907c3a41cdf7e11672cd2c",
+        "elapsed_seconds": 3.109
+      },
+      "search-de-dark-1.5-compact": {
+        "width": 1410,
+        "height": 900,
+        "file": "search-de-dark-1.5-compact.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "3bba987bcc651508dd8c1692470e0212045129ba2da67a0f31fbbdc25cfe29af",
+        "elapsed_seconds": 3.344
+      },
+      "search-results-de-dark-1.5": {
+        "width": 1410,
+        "height": 900,
+        "file": "search-results-de-dark-1.5.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "8863e954c7c536705f34ba0673c2a6fa4c796f0d861084f1301dbe65c0a5f434",
+        "elapsed_seconds": 3.14
+      },
+      "search-results-en-light-1-compact": {
+        "width": 940,
+        "height": 600,
+        "file": "search-results-en-light-1-compact.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": true,
+        "sha256": "70145ad370790a8bd8ca5e51edaa75cf8473e7972652774e7595af5cf06051fb",
+        "elapsed_seconds": 3.172
+      },
+      "icloud-de-light-1": {
+        "width": 760,
+        "height": 400,
+        "file": "icloud-de-light-1.png",
+        "language": "de",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "cb98902b23cedf090fa9a4d76e725f529d3c1988568b173784ab3f8cd02e9feb",
+        "elapsed_seconds": 3.094
+      },
+      "connections-en-light-1.5-compact": {
+        "width": 1170,
+        "height": 720,
+        "file": "connections-en-light-1.5-compact.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "06931ab1e5a4cd58064374a1285d673fc7080435c4be72f40d6a0e78adb48416",
+        "elapsed_seconds": 3.281
+      },
+      "locations-en-light-1.5-compact": {
+        "width": 1080,
+        "height": 630,
+        "file": "locations-en-light-1.5-compact.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "e2b3deb2597e83039527ec4887ba06ccd20da856238e77f16912f20eefee822e",
+        "elapsed_seconds": 3.234
+      },
+      "transfers-de-dark-1.5-compact": {
+        "width": 1185,
+        "height": 780,
+        "file": "transfers-de-dark-1.5-compact.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "d394ecac499f18e9fe4eb14d129a5217c6bb1c0c8c747873f750f7498b46348b",
+        "elapsed_seconds": 3.125
+      },
+      "history-en-light-1": {
+        "width": 1440,
+        "height": 880,
+        "file": "history-en-light-1.png",
+        "language": "en",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "f45f4cff19e0864765289c0e7f1dd695ea864c467454c1638dccc6d11fdda49e",
+        "elapsed_seconds": 3.094
+      },
+      "help-en-dark-1.5": {
+        "width": 1080,
+        "height": 840,
+        "file": "help-en-dark-1.5.png",
+        "language": "en",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "ee99d6010d37d72a202408fe2ea1cff85f7edbf624eb67a5740339dac9f91335",
+        "elapsed_seconds": 3.093
+      },
+      "history-de-dark-1.5-compact": {
+        "width": 1185,
+        "height": 780,
+        "file": "history-de-dark-1.5-compact.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "7ca477c0fe9f3756e046afe78b020b5b18bc7f100c7fd9cb2bafbe60cbdc2755",
+        "elapsed_seconds": 3.14
+      },
+      "connections-de-dark-1.5-compact": {
+        "width": 1170,
+        "height": 720,
+        "file": "connections-de-dark-1.5-compact.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "58db79e69d6a2feef83989cf95e7b1bec85dc54c45526eb3e81f05280661a608",
+        "elapsed_seconds": 3.391
+      },
+      "main-en-dark-2-compact": {
+        "width": 1580,
+        "height": 1040,
+        "file": "main-en-dark-2-compact.png",
+        "language": "en",
+        "theme": "dark",
+        "process_qt_scale": "2",
+        "compact_window_requested": true,
+        "sha256": "f32b612a482da23d2ec6c178898bb017056969a622198a43655d6a18ffc534e8",
+        "elapsed_seconds": 3.125
+      },
+      "help-de-light-1": {
+        "width": 720,
+        "height": 560,
+        "file": "help-de-light-1.png",
+        "language": "de",
+        "theme": "light",
+        "process_qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "4ef2795aaa16dc9d68f57da1b2de5e4dad3416926eace882f8270e200db08f3d",
+        "elapsed_seconds": 3.0
+      },
+      "icloud-en-dark-1.5-compact": {
+        "width": 1140,
+        "height": 600,
+        "file": "icloud-en-dark-1.5-compact.png",
+        "language": "en",
+        "theme": "dark",
+        "process_qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "b0339c26594984a93fd1fa7747bede05e5265ecd24bb9031e4d0444bccc469e1",
+        "elapsed_seconds": 3.11
+      },
+      "icloud-de-dark-2-compact": {
+        "width": 1520,
+        "height": 800,
+        "file": "icloud-de-dark-2-compact.png",
+        "language": "de",
+        "theme": "dark",
+        "process_qt_scale": "2",
+        "compact_window_requested": true,
+        "sha256": "b9dfebc12b305603970426744f67b116c9da95f6a8ee8022c5fc53a7fbe5a1f2",
+        "elapsed_seconds": 3.375
+      }
+    },
+    "fixture_sha256": {
+      "comparison/Left/Alpha.txt": "86d92ea24971ac5b9b35620f073a6ebf2e9e44aa882cc1422044d109f2bfe198",
+      "comparison/Left/Second.txt": "7ad36216eb9d9a04b7841cfc5b6d7ea7031fa4583c17a20d10deac593a2323c6",
+      "comparison/Right/Reference.txt": "53bf884b6d496192d30392ad9ed610d80580b686103f81ba6c3768041f16f572"
+    },
+    "all_capture_processes_closed": true
+  },
+  "run_location": "build/qa-v197-macos-723",
+  "screenshots": "Windows app windows and dialogs only. Capture gallery remains local because app paths and the device bar are visible.",
+  "native_drive_context_menu_cancel": {
+    "context_action": "In den Online-Papierkorb legen …",
+    "same_provider_confirmation": true,
+    "original_file_still_listed_after_cancel": true,
+    "write_or_history_entry": false,
+    "test_app_and_mount_closed": true
+  },
+  "registered_onedrive_roots_read_only": {
+    "matched_roots": 1,
+    "method": "Shipped compiled module and Cloud Files root query. No content opened."
+  },
+  "targeted_source_tests": {
+    "tests": 139,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junit_sha256": "c41cc4eede23955ba454f5ca1b18012faff20d91bc728dc8ddad7e2304d38939"
+  },
+  "baseline_inventory": {
+    "cases": {
+      "Bestanden": 158
+    },
+    "regressions": {
+      "Bereits behoben und nachgeprüft": 138,
+      "Nachgestellt, Fehler tritt nicht auf": 71,
+      "Bestanden": 19,
+      "Teilbelegt": 51,
+      "Blockiert": 9,
+      "Nicht zutreffend": 12
+    },
+    "new_build_result": "Historical statuses retained. The separate repeat inventory records only v197 deltas."
+  },
+  "native_transfers": {
+    "parallel": {
+      "case": "708-QUEUE",
+      "package": "Windows v197 / 1572418d",
+      "manifest_sha256": "f512debfe332b7f5dae8d704217b05007e273a61ab3b6d12078756820e60835b",
+      "exe_sha256": "2cdd1d6cf9b1ec0f545889531ceae8d0271f8100bc78898747290daaad28f69e",
+      "transfer_ids": {
+        "QA remote 0.bin": "56a3b2a40c9e406597cb4c6fa3fa5262",
+        "QA remote 1.bin": "35ebca1126f2481c96a64527166c317a",
+        "QA remote 2.bin": "ab973169da134daa979670d7644f7a6c",
+        "QA remote 3.bin": "2e85bca067c048cb9a8a1c4204c7c8be",
+        "QA local final.bin": "e9e5d5be52e74a84a9f5cb08173e3bd1"
+      },
+      "zip_sha256": "2262d08156868004b1f3e488c0b32247b9bb93abee2e546bdf8f45585fe32798",
+      "observed": [
+        [
+          {
+            "Name": "Parallel: 1/1",
+            "Type": "ControlType.Text",
+            "Value": null,
+            "Enabled": true
+          }
+        ],
+        [
+          {
+            "Name": "Parallel: 4/4",
+            "Type": "ControlType.Text",
+            "Value": null,
+            "Enabled": true
+          }
+        ],
+        [
+          {
+            "Name": "Parallel: 4/2",
+            "Type": "ControlType.Text",
+            "Value": null,
+            "Enabled": true
+          }
+        ],
+        [
+          {
+            "Name": "Parallel: 2/2",
+            "Type": "ControlType.Text",
+            "Value": null,
+            "Enabled": true
+          }
+        ],
+        [
+          {
+            "Name": "Parallel: 0/2",
+            "Type": "ControlType.Text",
+            "Value": null,
+            "Enabled": true
+          }
+        ]
+      ],
+      "local_started_with_a_webdav_job_still_running": true,
+      "parallel_limit_after_restart": [
+        {
+          "Name": "Parallel: 0/2",
+          "Type": "ControlType.Text",
+          "Value": null,
+          "Enabled": true
+        }
+      ],
+      "file_sha256": {
+        "QA remote 0.bin": "0c54450dbbfa8a39de61b088280dd8ce058b363d1b58bcdef53d50151cf9e766",
+        "QA remote 1.bin": "a7957689e3de21b25e34883377b83ed53db2cac4a48c29c24722d839ebccd94e",
+        "QA remote 2.bin": "caa03ff13e7c4681d680bc579ec38f741e5b2f2189bc5770b5dac8785ad7af60",
+        "QA remote 3.bin": "40ee91dd80dd4a091ba663647255bfdf5d9cfa4aa3f4c4d47dc837b8ba526702",
+        "QA local final.bin": "1448d06b08f61f56e5729215c0a505235f72e759aaa111eede0087cc27feded0"
+      },
+      "independent_control_sha256": "23367708d51e18b1b25719fb18e93b848945f42b5fcaf2dafe5aabc8fb9725b6",
+      "copy_receipts": 5,
+      "status": "passed",
+      "measured_parallelism": [
+        "1/1",
+        "4/4",
+        "4/2",
+        "2/2",
+        "0/2"
+      ],
+      "owned_test_window_closed": true,
+      "mount_process_closed": true
+    },
+    "pages_resume_undo": {
+      "case": "JOB-03 / 708-QUEUE-PAGES",
+      "old_build": "Windows v99 / d37e803d",
+      "old_package": {
+        "exe_sha256": "b8f08075a47ae311e79ce546d079f32246e4a53c8cb0f12673cc1d5ad434c72b",
+        "manifest_sha256": "39961ce6a7f056608f4cf359b4c6d41ebf18b6df3021a3a2f2037f75eb5bb722"
+      },
+      "new_build": "Windows v197 / 1572418d",
+      "new_package": {
+        "exe_sha256": "2cdd1d6cf9b1ec0f545889531ceae8d0271f8100bc78898747290daaad28f69e",
+        "manifest_sha256": "f512debfe332b7f5dae8d704217b05007e273a61ab3b6d12078756820e60835b"
+      },
+      "screenshots": [
+        {
+          "label": "before-clear",
+          "name": "before-clear.png",
+          "sha256": "7ef6dcc9cd06ca2edd12e78f94d36716ad6ed5022550b3f714c1092757fa9a1a",
+          "original_sha256": "fc13c10b1931ac8100047c0c4cd67d4c14c11832b1765eabf849609e458e4f08"
+        },
+        {
+          "label": "after-clear",
+          "name": "after-clear.png",
+          "sha256": "186dbd970484c7198e2a1acb62130059a5b4fd058fc36866113da60110978783",
+          "original_sha256": "90938a8f26fefad0d81254627fd775f85d2da3b413b41a76e2a058dc01ea378c"
+        },
+        {
+          "label": "paused-after-restart",
+          "name": "paused-after-restart.png",
+          "sha256": "502c363ff7ef2ee01a20461478a3c10d193f488af8c65bf56f30476e3e90d68d",
+          "original_sha256": "a7f131094b415994a8068afc9a58301914245cd5ff95d5ad343c8b42df014d6e"
+        }
+      ],
+      "status": "passed",
+      "complete_copy_hashes": {
+        "QA completed 00.txt": "496f84c685802d946f4310cf6e874598cc8a18fc70405d3c1ae11eba750bc307",
+        "QA completed 01.txt": "faf384635bc9eb11a6c06b48be24cb25609ccf08cad6c95e7a8549fccaccd7ec",
+        "QA completed 02.txt": "10f04fc66556afb0b63cf7ee86eb8f72487cbd397b50c60c93b2eb370bc2ff93",
+        "QA completed 03.txt": "9624330a9e58564a0bf6104879a54c469dea5be6006d3e952d82969c5f3cc319",
+        "QA completed 04.txt": "1427e4bb4c97839f68a9b19ff596e07c251d0950f301ed572f9e8da14e898a24",
+        "QA completed 05.txt": "1c1aa9d7a6b8414912e73011f6258835a02e57038c125f97add0c5f448a8a2ba",
+        "QA completed 06.txt": "a37edeca8865859675f0e513806af4b0cba51f5f55b685c54a6d66b263f5bd0c",
+        "QA completed 07.txt": "5940acb35d232171d32f0a0537d71b5737b3d457abeefb0dccd6a0bb1e9edf00",
+        "QA completed 08.txt": "0f6898cf46842a8a41e3ed43e37c85b37da424b4c2dfd9639c0fc1cd32133b1c",
+        "QA completed 09.txt": "8dd81a2b8ddc3eaa5f30eb105e49e1a1af0fafd97183fe4fec728871e3b2878d",
+        "QA completed 10.txt": "7161f32eb899e41518e94d2eb77a52a8c2ba7bf05fc71a474a8403e22071a9d1",
+        "QA completed 11.txt": "a3df78bbdaf37c4b55ed0b1e3c51fd682763a3da50744867888e4bdd9eebfa83",
+        "QA completed 12.txt": "e32520475e9b6dd1b7644509ccbc6757687598b9073819bc38738bc9434b235c",
+        "QA completed 13.txt": "dc6facba82e3b2560b8051ab802986f6ada30e1c0584205fb54b74a02870d99e",
+        "QA completed 14.txt": "bdc37bcf40dabaffdfd716aeb9854c5922a048f716d2dcae600637e453d9a66e",
+        "QA completed 15.txt": "6b0a2d7afd816103792d92ba8bef472822d7cc95135d018af81fa3dcaf479438",
+        "QA completed 16.txt": "7a1b219e05f5b5b42b47fcd43e5e523daec29cd3ce629e3516cf70365741f164",
+        "QA completed 17.txt": "005563b47351bc70d16c46e63213a5e99c584fd77e1d2d0d6d744da356c22b97",
+        "QA completed 18.txt": "3224d4aa1b7e8e8b40dc4a9afb3e0841a17af89182370235213a79bb6d15271f",
+        "QA completed 19.txt": "659900044028c1a33635c5c54f0e63627d6eb9defc17bd9b46cbbef28d6eb61b",
+        "QA completed 20.txt": "cf1c429a020ed9e816bec7ce6b18a9963f1a0857474154d877356bea12c3cd53",
+        "QA completed 21.txt": "2bb688cb53b3ca70a5d009d5fcccbe4d4233b2bd9464216e34d2b5d54b3bd481",
+        "QA completed 22.txt": "a4c6c7276320409288d1264e19e1ff0284fcddd5fb02d30508a03d1c2c181e46",
+        "QA completed 23.txt": "d17dfb49ef010f065570dcc3f638257088cace4eb605d09fc143646493c16f1b",
+        "QA completed 24.txt": "122297d1a904889882c4bb5b9dc3afc42ced65b1b040750f869c69ce35296306",
+        "QA completed 25.txt": "5df9d6bd97d30722e3184679ce3a0afb5cf352996df4c19ea29661317120f427",
+        "QA completed 26.txt": "f5cd12901d1684f2eb93b0a47776775f7f56dbdeab9cb03f0b7bbb6607a61953",
+        "QA completed 27.txt": "ec257a62fd1a6b6fc2a2633515556a2797a14e071020f505945fd641039412c8",
+        "QA completed 28.txt": "bee5ce9ce4c9ac393f2cf4d614dacf48f908e9c79efdd49ff757576612c24529",
+        "QA completed 29.txt": "fbbc168667c4af3315c7dd25d7a2ddafdccc4b0bfdb4e1c1e30b1f6f111ce1ba",
+        "QA completed 30.txt": "10a81794f3a0b6697f530deac62c45625265737647c362d5d753117e9793e39f",
+        "QA completed 31.txt": "087994301cf5e8cda61bde3434b2f3c57ee203d8e3060ab009d66fcd2cf56f50",
+        "QA completed 32.txt": "f406862bf9224d3d19a98702eb1610f3a443a6b110040580be104f5b573180c1",
+        "QA completed 33.txt": "f0303ce2e1cee7094e9359ace7391e830f607028ac7ba5a3afa10eefbd8892b0",
+        "QA completed 34.txt": "3094c68e8439bee9d08b9cb17afcdd161049ff4ba2e18900778211e8c4dbd03e",
+        "QA completed 35.txt": "ddc4a9c11ac7b8cf4a2383ae322b8a994ec5dfe97037edb520e1761a478e498a",
+        "QA completed 36.txt": "8b8dc9c55ded3edee4cc1608d16bb99b8e21bbcdc232c972d1180c9b35020258",
+        "QA completed 37.txt": "a37120525c0d6cd8a733611a9c0dd477915da628cea8f51744aa80c88fb29eb9",
+        "QA completed 38.txt": "223a74e0c147ce0f5908b43f121f764c249c3d8bc482f98863320db022af9bbe",
+        "QA completed 39.txt": "f82fe1f5e32eca15e9932c8e37c897ebc6a0f8800d1cc1d915aa65b115f47dfe",
+        "QA completed 40.txt": "9480b32b24746638e796ef7769df427adab87262bfe6bb5b8dac02e655fe2858",
+        "QA completed 41.txt": "fa9bc6eb4a3bd38d12732e82820ba2429fedcf408538187e4b30625f9781e1fb",
+        "QA completed 42.txt": "8eebf6a9c723c582de73673fc517e48df9f07231e97acfe4571039be7eb977ac",
+        "QA completed 43.txt": "026dfdc73244e8edf4ba51dc7c1242c5c7d3ecbee14e95fdd5c192caf378fad8",
+        "QA completed 44.txt": "fe60dbdcf6effc911995c8faf0894acae1f10b6dce684661b7ef6240a0a5d6f3",
+        "QA completed 45.txt": "3c06a035c8345d77dd4c9c3c27853487921d7d948ea1b3e5989f59697a51e7c5",
+        "QA completed 46.txt": "2fb4e38c1254f5ac2af6265d7a336adb85c04024941ae8ce9bf244ad3f384ffb",
+        "QA completed 47.txt": "d218937c1e28c924f18197f54103ec11b687bb5d6eaf537aea47217aeab40750",
+        "QA completed 48.txt": "129586c50312c75147b855f11c1c6db72a01329679deb67eca769f56d21a5c6b",
+        "QA completed 49.txt": "608b950b8a9bbbe9dc0657973371191c90ba2ba2fb80e0bde87d1b68b1630851",
+        "QA completed 50.txt": "6bef934439939c4e5cffe8ae4955ca779d67f741d8cb8bda7b30e3f9eb0f2102"
+      },
+      "paused_job_id": "43aa7b853be044d8ad0b2ddfbc2666f0",
+      "paused_copy_sha256": "6ab684508a528ff5a1b93e299c6697862149ea65449fdfc9a18db6419cab01b1",
+      "resumed_after_new_process": true,
+      "undo_restored_previous_targets": true,
+      "owned_process_closed": true,
+      "page_before_clear": [
+        "1/2",
+        "2/2"
+      ],
+      "page_navigation_after_clear": "hidden"
+    }
+  }
+}
