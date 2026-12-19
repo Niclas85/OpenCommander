@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "79b50be40b3f7ba0efb5f3652b7c8db41b649b34272401671ffaed0e09a167f3",
+  "matrix_sha256": "5fbc0c2697083572fbe9fddc5d96a5ad0a4df35c723a957f2e7d436d6d2db710",
   "priority_counts": [
     {
       "priority": "P0",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 598,
-  "reference_count": 886,
+  "referenced_artifact_count": 599,
+  "reference_count": 887,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -780,7 +780,7 @@
     "CLOUD-05": {
       "priority": "P0",
       "recorded_result": "Teilbelegt",
-      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP bef6ada30d74, nativer Qt-Prüflauf mit Testadapter | v84 efc0777, entpackte EXE und mitgeliefertes rclone | v85 7c3cf42, frisch entpackte EXE und mitgeliefertes rclone | Windows v91 x64 / c3e6a7e, entpackte EXE | Windows v101 x64 / ed05fefc, entpackte EXE | v159 / eec043fa | v160 / 8dadbba5, entpackte EXE | v161 / f8dead0d, entpackte EXE | v179 / afb065ff | v181 / 0e93fb11 | v186 / c5f60039 (kontrollierter Anbieternachtest) | v193 / d86ce537 (bytecodegleiche Windows-Module mit realen Anbietern)",
+      "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP bef6ada30d74, nativer Qt-Prüflauf mit Testadapter | v84 efc0777, entpackte EXE und mitgeliefertes rclone | v85 7c3cf42, frisch entpackte EXE und mitgeliefertes rclone | Windows v91 x64 / c3e6a7e, entpackte EXE | Windows v101 x64 / ed05fefc, entpackte EXE | v159 / eec043fa | v160 / 8dadbba5, entpackte EXE | v161 / f8dead0d, entpackte EXE | v179 / afb065ff | v181 / 0e93fb11 | v186 / c5f60039 (kontrollierter Anbieternachtest) | v193 / d86ce537 (bytecodegleiche Windows-Module mit realen Anbietern) | v196 / 552f7fb7 (Dropbox-Live-Widerruf)",
       "evidence": [
         "docs/evidence/windows-goal-local/cloud-02-05-windows-timeout-and-authorization-fixture.json",
         "docs/evidence/windows-goal-local/reg-xp-100-windows-cloud-error-fa96067.json",
@@ -801,7 +801,8 @@
         "docs/evidence/windows-goal-local/auth-07-v181-onedrive-restart-and-repair-0e93fb11.json",
         "docs/evidence/windows-goal-local/auth-06-cloud-05-v186-isolated-authorization-failure-handling.json",
         "docs/evidence/windows-goal-local/cloud-05-v193-real-provider-rejection-of-synthetic-credentials.json",
-        "docs/evidence/windows-goal-local/cloud-05-dropbox-live-revocation-test-profile-audit.json"
+        "docs/evidence/windows-goal-local/cloud-05-dropbox-live-revocation-test-profile-audit.json",
+        "docs/evidence/windows-goal-local/cloud-05-v196-dropbox-live-isolated-token-revocation.json"
       ]
     },
     "CLOUD-09": {
@@ -2318,6 +2319,7 @@
     "docs/evidence/windows-goal-local/cloud-05-v161-dropbox-cold-start-f8dead0d.json": "e5aa82a6127ae562b0ae4517b99387cdf11238dd17ecd2576a717516125d5ca1",
     "docs/evidence/windows-goal-local/cloud-05-v193-real-provider-rejection-of-synthetic-credentials.json": "d2de19125db13aba3f5c30f841bd76268f55073333ea670c24cd4f4f85e319f7",
     "docs/evidence/windows-goal-local/cloud-05-dropbox-live-revocation-test-profile-audit.json": "d8ac5c64443ba30fec9d9e0fe82d4b6c47e6ac2c7f7e067303922f22617fe8fa",
+    "docs/evidence/windows-goal-local/cloud-05-v196-dropbox-live-isolated-token-revocation.json": "4dbc64f3f18a7831c2501f9a1a748dc342381fc934ceb8d2a4ef2ae2b1963309",
     "docs/evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json": "bf4cc88314c41491f6c48b54ebbed5d89ff2a532fce57c5a4bee7798505bc4c9",
     "docs/evidence/windows-goal-local/cloud-09-rclone-unlink-support-audit-20261211.json": "0ccf1e7d8b2e2317a9c17dfe03d82ef4a7d319ed4883e0e3d8d8e2cace466092",
     "docs/evidence/windows-goal-local/reg-cloud-30-35-share-confirmation-717728b.json": "6615f75b0016286bfc7cfb9929cea94e2a6c896182965893c7fa9c52e063e468",
