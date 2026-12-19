@@ -351,7 +351,7 @@ def test_onedrive_persists_rotated_grant_after_local_sharing_violation(tmp_path,
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='Private Windows Google Drive listing renewal')
-@pytest.mark.parametrize('outcome', ['renewed', 'revoked', 'reconnected'])
+@pytest.mark.parametrize('outcome', ['renewed', 'revoked', 'reconnected', 'repeated_401', 'rotated_then_401'])
 def test_drive_listing_retries_a_rejected_bearer_without_overwriting_a_reconnection(tmp_path, monkeypatch, outcome):
     from pathlib import Path
     from opencommander.cloud_binding import CloudBindingChanged, check
@@ -378,7 +378,10 @@ def test_drive_listing_retries_a_rejected_bearer_without_overwriting_a_reconnect
         assert command[3:] == ['lsjson', remote + ':folder']
         assert str(json.loads(read_config(staged)[remote]['token'])['expiry']) == '1970-01-01T00:00:00Z'
         refreshed = {'access_token': 'fresh', 'expiry': '2099-01-02T00:00:00Z'}
-        write_config(staged, remote, dict(original, token=json.dumps(refreshed)))
+        if outcome != 'repeated_401':
+            write_config(staged, remote, dict(original, token=json.dumps(refreshed)))
+        if outcome in ('repeated_401', 'rotated_then_401'):
+            raise cloud_listing.provider_error('googleapi: Error 401: Invalid credentials')
         if outcome == 'reconnected':
             write_config(config, remote, relogin)
         return [{'Name': 'fresh.txt'}]
@@ -399,10 +402,18 @@ def test_drive_listing_retries_a_rejected_bearer_without_overwriting_a_reconnect
         with pytest.raises(cloud_listing.CloudAuthenticationError, match='Sign in again'):
             listing()
         assert dict(read_config(config)[remote]) == original
-    else:
+    elif outcome == 'reconnected':
         with pytest.raises(CloudBindingChanged):
             listing()
         assert dict(read_config(config)[remote]) == relogin
+    else:
+        with pytest.raises(cloud_listing.CloudError) as caught:
+            listing()
+        assert caught.value.retryable and not caught.value.repair_login
+        saved = json.loads(read_config(config)[remote]['token'])
+        assert saved['refresh_token'] == 'original'
+        assert saved['access_token'] == ('fresh' if outcome == 'rotated_then_401' else 'old')
+        assert check(config, profile) == identity
     assert len(calls) == (1 if outcome == 'revoked' else 2)
     assert all(staged != config and not staged.parent.exists() for staged in calls)
 

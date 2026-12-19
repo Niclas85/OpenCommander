@@ -312,14 +312,12 @@ def _retry_oauth_listing(command, config, remote, provider_kind, expected, cance
             if (expiry <= datetime.now(timezone.utc) or not isinstance(fresh['access_token'], str)
                     or not fresh['access_token'].strip()):
                 raise ValueError()
-            fresh_refresh = fresh.get('refresh_token') or (refresh if failure is None else None)
+            fresh_refresh = fresh.get('refresh_token') or refresh
             if not isinstance(fresh_refresh, str) or not fresh_refresh.strip():
                 raise ValueError()
         except (ValueError, TypeError, KeyError, AttributeError):
-            if failure is not None and failure.retry_authorization and provider_kind == 'dropbox':
-                raise CloudError('Dropbox hat die Sitzung vorübergehend abgewiesen. Die Anmeldung bleibt '
-                                 'gespeichert. Ordner erneut laden. / Dropbox temporarily rejected the '
-                                 'session. Your sign-in is still saved. Reload the folder.') from None
+            if failure is not None and failure.retry_authorization:
+                raise CloudError(_RENEWED_LISTING_UNAVAILABLE, True) from None
             raise (failure or rejection) from None
         fresh['refresh_token'] = fresh_refresh
         updated = dict(expected, token=json.dumps(fresh))

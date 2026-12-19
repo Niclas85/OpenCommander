@@ -1152,6 +1152,17 @@ class OnlineDialog(QDialog):
         profiles = [row for row in self.main.online_profiles if row['id'] != profile['id']] + [profile]
         if not self.can_save_profiles(profiles):
             return
+        if kind == 'webdav':
+            try:
+                duplicate = server.duplicate_webdav_profile(self.config, self.main.online_profiles, profile['id'], section)
+            except (OSError, ValueError, configparser.Error):
+                self.status.setText('Gespeicherte WebDAV-Verbindungen konnten nicht geprüft werden.' if self.de else
+                                    'Could not check saved WebDAV connections.')
+                return
+            if duplicate:
+                self.status.setText(('Diese WebDAV-Adresse ist für diesen Benutzer bereits gespeichert. Öffne den vorhandenen Ort.'
+                                     if self.de else 'This WebDAV address is already saved for this user. Open the existing location.'))
+                return
         if remote_location(mount_path(self.main.state_dir, profile['id'])):
             self.status.setText('Vor Änderungen an der Anmeldung bitte Trennen wählen / Disconnect before editing login')
             return

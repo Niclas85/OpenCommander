@@ -61,7 +61,7 @@ class ServerForm(QWidget):
         self.authentication_changed()
 
     def matches_webdav_login(self, url, user):
-        return self.existing_secret and self.loaded_endpoint == (url, user)
+        return self.existing_secret and self.loaded_endpoint == server.webdav_endpoint(url, user)
 
     def update_password_hint(self):
         hint = ''
@@ -118,7 +118,12 @@ class ServerForm(QWidget):
         section = parser[profile['id']]
         self.identifier = profile['id']
         self.host.setText(section.get('url' if profile['kind'] == 'webdav' else 'host', ''))
-        self.loaded_endpoint = (section.get('url'), section.get('user', ''))
+        self.loaded_endpoint = None
+        if profile['kind'] == 'webdav':
+            try:
+                self.loaded_endpoint = server.webdav_endpoint(section.get('url', ''), section.get('user', ''))
+            except ValueError:
+                pass
         self.port.setText(section.get('port', '22' if profile['kind'] == 'sftp' else '21'))
         self.user.setText(section.get('user', ''))
         mode = profile.get('auth_mode', 'key' if section.get('key_file') else

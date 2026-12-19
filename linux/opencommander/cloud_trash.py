@@ -67,6 +67,12 @@ def provider_for(main, path):
         for root, kind in roots.items():
             if kind and path.is_relative_to(canonical_path(root)):
                 return kind
+        from .windows_native import registered_sync_item
+
+        if registered_sync_item(path):
+            # Cloud Files membership alone does not identify a provider account
+            # or guarantee remote trash semantics and upload completion.
+            return 'sync'
     for root in getattr(main, 'local_cloud_places', ()):
         if path.is_relative_to(root):
             return local_provider_kind(root)

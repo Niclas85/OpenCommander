@@ -81,6 +81,28 @@ def webdav_address(address):
         raise ValueError(message) from None
 
 
+def webdav_endpoint(address, user):
+    """Compare collection addresses without changing the configured request URL."""
+    parsed = urlsplit(webdav_address(address))
+    return parsed.hostname.lower(), parsed.port or 443, parsed.path.removesuffix('/'), user
+
+
+def duplicate_webdav_profile(config, profiles, identifier, section):
+    endpoint = webdav_endpoint(section['url'], section['user'])
+    saved = read_config(config, strict=True)
+    for profile in profiles:
+        remote = profile['id']
+        if remote == identifier or profile['kind'] != 'webdav' or remote not in saved:
+            continue
+        previous = saved[remote]
+        try:
+            if webdav_endpoint(previous.get('url', ''), previous.get('user', '')) == endpoint:
+                return profile
+        except ValueError:
+            continue
+    return None
+
+
 def check_webdav_credentials(user, password):
     if (bool(user) != bool(password) or ':' in user
             or any(len(value.encode('utf-8')) > 255 or any(not c.isprintable() for c in value)

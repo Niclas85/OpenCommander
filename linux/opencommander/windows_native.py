@@ -20,6 +20,37 @@ import pywintypes
 _REMOVED_MEDIA_ERRORS = frozenset((2, 3, 15, 21, 1112, 1167))
 
 
+@functools.lru_cache(maxsize=1)
+def _sync_root_query():
+    try:
+        query = ctypes.WinDLL('CldApi.dll').CfGetSyncRootInfoByPath
+    except (OSError, AttributeError):
+        return None
+    query.argtypes = (wintypes.LPCWSTR, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD,
+                      ctypes.POINTER(wintypes.DWORD))
+    query.restype = ctypes.c_long
+    return query
+
+
+def registered_sync_item(path):
+    """Detect Cloud Files membership without reading or hydrating a file."""
+    path = Path(path)
+    if not path.is_absolute() or path.anchor.startswith('\\\\') or remote_location(path):
+        return False
+    query = _sync_root_query()
+    if query is not None:
+        file_id = ctypes.c_int64()
+        # CF_SYNC_ROOT_INFO_BASIC returns the sync root's file ID.
+        if query(str(path), 0, ctypes.byref(file_id), ctypes.sizeof(file_id), None) == 0:
+            return True
+    try:
+        tag = path.lstat().st_reparse_tag
+    except (OSError, AttributeError):
+        return False
+    # IO_REPARSE_TAG_CLOUD and CLOUD_1 through CLOUD_F.
+    return (tag & ~0xF000) == 0x9000001A
+
+
 def replace_history_file(source, destination):
     from winerror import ERROR_ACCESS_DENIED, ERROR_LOCK_VIOLATION, ERROR_SHARING_VIOLATION
 

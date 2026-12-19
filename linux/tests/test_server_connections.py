@@ -221,6 +221,20 @@ def test_webdav_rejects_insecure_or_invalid_addresses(url):
         server.webdav_address(url)
 
 
+def test_webdav_duplicate_compares_collection_and_account_without_changing_url(tmp_path):
+    config = tmp_path / 'rclone.conf'
+    fields = dict(type='webdav', url='https://EXAMPLE.com:443/dav/Team/', user='qa')
+    server.write_config(config, 'oc_saved', fields)
+    profile = dict(id='oc_saved', kind='webdav')
+    query = dict(fields, url='https://example.com/dav/Team')
+    assert server.duplicate_webdav_profile(config, [profile], 'oc_new', query) == profile
+    assert server.duplicate_webdav_profile(config, [profile], 'oc_saved', query) is None
+    for different in (dict(query, user='another'), dict(query, url='https://example.com/dav/team'),
+                      dict(query, url='https://example.com:8443/dav/Team')):
+        assert server.duplicate_webdav_profile(config, [profile], 'oc_new', different) is None
+    assert server.read_config(config)['oc_saved']['url'] == fields['url']
+
+
 def test_webdav_sign_in_uses_tls_and_does_not_store_credentials(tmp_path, monkeypatch):
     section, detail = server.settings('webdav', 'https://[2001:db8::1]:8443/dav', '', 'qa@example.test', 'password')
     profile = dict(id='oc_fixture', kind='webdav', **detail)

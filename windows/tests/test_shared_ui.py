@@ -887,6 +887,34 @@ def test_windows_custom_sync_location_and_junction_cannot_use_local_trash(window
         alias.rmdir()
 
 
+def test_windows_registered_sync_folder_cannot_enter_local_trash(window, tmp_path, monkeypatch):
+    from opencommander import cloud_trash, windows_native
+    from opencommander.filesystem import Entry
+    from PySide6.QtWidgets import QMessageBox
+
+    folder = tmp_path / 'Unknown Sync Offering'
+    folder.mkdir()
+    pending_upload = folder / 'new local file.txt'
+    pending_upload.write_bytes(b'waiting for upload')
+    lookups = []
+
+    def query(path, kind, buffer, size, length):
+        lookups.append((Path(path), kind))
+        return 0 if Path(path) == folder else -1
+
+    monkeypatch.setattr(windows_native, '_sync_root_query', lambda: query)
+    monkeypatch.setattr(window, 'local_cloud_providers', {}, raising=False)
+    monkeypatch.setattr(QMessageBox, 'information', lambda *_: None)
+    monkeypatch.setattr(QMessageBox, 'question', lambda *_: pytest.fail('Local trash confirmation appeared'))
+    assert cloud_trash.provider_for(window, folder) == 'sync'
+    assert window.confirm_removal([Entry(folder.name, folder, True)], window) is None
+    window.run_trash([folder])
+    assert (folder, 0) in lookups
+    assert pending_upload.read_bytes() == b'waiting for upload'
+    assert not window.engine.history
+    assert 'provider website' in window.status.text()
+
+
 def test_windows_history_keeps_long_source_and_destination_on_separate_lines(window, app):
     from opencommander.controls import ElidedLabel
 
