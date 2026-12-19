@@ -1,0 +1,52 @@
+{
+  "case": "CLOUD-09",
+  "result": "passed",
+  "acceptance_criteria": "Public read-only link for the confirmed synthetic object, access in a signed-out browser, provider-side revocation for Drive, Dropbox and OneDrive, and a clear account-policy error on controlled provider rejection.",
+  "mac_reference": {
+    "commit": "6f073a1e20e82f7b0c9a26415039eeab6f4c2ba4",
+    "path": "docs/mac-linux-acceptance-ledger-2026-10-18.json",
+    "line": 7841,
+    "status": "native_verified",
+    "setup": "Live success and revocation across the three providers, controlled OneDrive Graph HTTP 403 for the policy notice."
+  },
+  "windows_live": {
+    "providers": [
+      "Google Drive",
+      "Dropbox",
+      "OneDrive Personal"
+    ],
+    "conclusions": [
+      "Explicit consent and public read-only link for the intended synthetic object.",
+      "Signed-out browser and independent exact bytes or SHA-256 per provider.",
+      "Provider-side revocation corroborated by original permission state."
+    ],
+    "evidence": [
+      "docs/evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json",
+      "docs/evidence/windows-goal-local/cloud-09-v186-dropbox-live-signed-out-and-revoked.json",
+      "docs/evidence/windows-goal-local/cloud-09-v194-live-onedrive-personal-cid-share-and-revoke.json"
+    ]
+  },
+  "windows_controlled": {
+    "builds": [
+      "v120 / cfc89262",
+      "v186 / c5f60039"
+    ],
+    "conclusions": [
+      "OneDrive Graph HTTP 403: one request, policy notice, no link published.",
+      "Dropbox access_denied and settings_denied: localized policy notice in German and English, one request and no link presented."
+    ],
+    "evidence": [
+      "docs/evidence/windows-goal-local/windows-v120-onedrive-sharing-loopback-cfc89262.json",
+      "docs/evidence/windows-goal-local/cloud-09-10-sharing-confirmation-and-policy-v186.json"
+    ]
+  },
+  "additional_validation_outside_case": "A live policy set by an organization remains a separate unexecuted variant. The Google shortcut restriction and the Dropbox account capability are separate observations.",
+  "consulted_windows_evidence_sha256": {
+    "docs/evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json": "bf4cc88314c41491f6c48b54ebbed5d89ff2a532fce57c5a4bee7798505bc4c9",
+    "docs/evidence/windows-goal-local/cloud-09-v186-dropbox-live-signed-out-and-revoked.json": "f71409d9334fc51b1876c2b2ade5a094b654f668c86fc4a51fb5d9b29a95fa11",
+    "docs/evidence/windows-goal-local/cloud-09-v194-live-onedrive-personal-cid-share-and-revoke.json": "e178bb73c7a6198c723bdda75fccbfc9c9717ca29abe7cc9a8c23e2d33559943",
+    "docs/evidence/windows-goal-local/windows-v120-onedrive-sharing-loopback-cfc89262.json": "260a4534dc6a77fc4883d21420c4455dfd20c38789d7636bc7151cffdd46a6ae",
+    "docs/evidence/windows-goal-local/cloud-09-10-sharing-confirmation-and-policy-v186.json": "5023c3fe855318355da1312fadba01bbce28b3a18bb3fdb8341c70bf5d0c8350"
+  },
+  "new_execution": false
+}
