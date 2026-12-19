@@ -2,19 +2,19 @@
 
 ## Stand vom 19. Dezember 2026
 
-153 von 158 Fällen sind bestanden. Fünf Fälle sind teilbelegt. Das neueste praktisch geprüfte Paket ist v196 aus Code-Commit 552f7fb7. [Prüfmatrix](windows-acceptance-cases.csv)
+155 von 158 Fällen sind bestanden. Drei Fälle sind teilbelegt. Das neueste praktisch geprüfte Paket ist v196 aus Code-Commit 552f7fb7. [Prüfmatrix](windows-acceptance-cases.csv)
 
 AUTH-01 ist abgeschlossen. Der Dropbox-Nachtest belegt die Google-Browseranmeldung, die neue OpenCommander-Verbindung und den nativen Neustart. [Testbeleg](../evidence/windows-goal-local/auth-01-v196-dropbox-google-browser-and-native-restart.json)
 
 CLOUD-09 ist nach demselben Prüfumfang wie macOS abgeschlossen. Die drei Anbieter bestanden die Live-Freigabe und den Widerruf. Eine kontrollierte Graph-403-Antwort belegte die verständliche Kontorichtlinienmeldung in der nativen Windows-Oberfläche. Die echte Organisationsrichtlinie bleibt als Zusatzprüfung dokumentiert. [Abgleich und Windows-Belege](../evidence/windows-goal-local/cloud-09-windows-macos-acceptance-scope-reconciliation.json)
 
+PLACE-06 und MEDIA-09 sind nach demselben Prüfumfang wie macOS abgeschlossen. Windows belegt den Gerätewechsel bei gehaltener Ziehgeste mit einem nativen Abbild. Die Mediengrenzen sind über Metadaten ohne Inhaltsabruf belegt. Sichtbare Timeouts und Bereinigung wurden mit kleinen Medien bei allen fünf Anbietern live geprüft. [Abgleich und Testbelege](../evidence/windows-goal-local/windows-macos-five-open-cases-scope-reconciliation.json)
+
 | Fall | Geprüft | Voraussetzung für den Abschluss |
 | --- | --- | --- |
-| AUTH-06 | v196 zeigt Apples Live-Sitzungsablehnung und die Reparaturaktion auch bei leerem Cache für Dienstadressen. [Live-Nachtest](../evidence/windows-goal-local/auth-06-v196-native-live-icloud-empty-endpoint-cache.json) | Apple-Testkonto und bestätigungsfähiges Gerät für einen falschen Code und für gesperrten Webzugriff. |
-| CLOUD-05 | Dropbox hat eine separate QA-Autorisierung im bestehenden Konto tatsächlich widerrufen. Windows v196 entfernte die alte Dateiliste und bot erneute Anmeldung an. Die ursprüngliche Verbindung funktionierte weiterhin. [Live-Testbeleg](../evidence/windows-goal-local/cloud-05-v196-dropbox-live-isolated-token-revocation.json) Der Kaltstart mit der widerrufenen Autorisierung zeigte ebenfalls die Reparaturaktion und liess die lokale Ansicht nutzbar. [Kaltstartbeleg](../evidence/windows-goal-local/cloud-05-v196-dropbox-live-revocation-cold-start.json) | Dedizierte Testkonten für den echten Widerruf der übrigen Anbieter und für den vollständigen Kontotest. |
-| DEVICE-01 | Physische USB- und WPD-Geräte sind belegt. Windows meldet aktuell kein iPhone und das geprüfte Geräteprotokoll enthält keinen früheren Treffer. [Gerätebeleg](../evidence/windows-goal-local/device-01-windows-iphone-pnp-history-audit.json) | Entsperrtes iPhone am Datenkabel, Gerätefreigabe und eigene Testaufnahme. Medien öffnen und Entfernen in der Ortsleiste prüfen. |
-| PLACE-06 | Native Ziehgeste mit virtuellem Laufwerk und physischer Wiederanschluss ausserhalb der Geste belegt. [Windows-Ereignisabgleich](../evidence/windows-goal-local/place-06-physical-arrival-windows-event-log-correlation.json) | Physisches Testlaufwerk einstecken, während die Orte-Ziehgeste gehalten wird. Danach Reihenfolge in derselben App und nach Neustart prüfen. |
-| MEDIA-09 | Der Live-Nachweis mit einem Video über 2 GiB liegt für Google Drive, OneDrive und pCloud vor. [iCloud-Kontingent](../evidence/windows-goal-local/media-09-live-icloud-quota-shortfall.json) · [Dropbox-Kontingent](../evidence/windows-goal-local/media-09-v193-dropbox-live-qa-inventory-and-hard-quota.json) | Je ein synthetisches Video ab 2’147’483’649 Byte in einem freigegebenen Dropbox- und iCloud-QA-Ordner. Dropbox benötigt dafür ein grösseres Kontingent. In iCloud fehlen derzeit 803’827’137 Byte. Die fünf vorhandenen QA-Dateien belegen zusammen 333 Byte. [Grössenprüfung](../evidence/windows-goal-local/media-09-v196-icloud-qa-fixture-size.json) |
+| AUTH-06 | v196 erkannte Apples echte Sitzungsablehnung. Falscher Gerätecode und fehlende Webfreigabe sind in der Windows-Oberfläche mit kontrollierten Antworten geprüft. | Live von Apple abgewiesener Gerätecode und echte Webzugriffssperre wie im Mac-Fall. |
+| CLOUD-05 | Echter Dropbox-Widerruf einer getrennten Autorisierung im selben Konto. V196 räumte die alte Liste und bot die Reparatur an, auch nach Kaltstart. | Aus dem widerrufenen Profil den echten Browser-Rückruf abschliessen und dieselbe QA-Datei erneut mit SHA-256 prüfen. Die getrennte Autorisierung im selben Konto genügt. |
+| DEVICE-01 | Physischer USB-Speicher und Garmin-Medienzugriff über Windows WPD sind belegt. | Ein echtes iPhone als Windows-Ort öffnen, Zugriff auf eine eigene Testaufnahme prüfen und Anzeige beim Abziehen kontrollieren. |
 
 ## Historischer Stand vom 17. Dezember 2026
 

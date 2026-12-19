@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "3e21d52608aef5b05bb8abf8262fd79a0cd07701f91bf9f596e433cfc9380df1",
+  "matrix_sha256": "95a6a286f63e6d4dd6161e09c0faf981c95782f1ce94c9ec8861119fcd4c9ed9",
   "priority_counts": [
     {
       "priority": "P0",
@@ -16,12 +16,12 @@
     {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "count": 69
+      "count": 71
     },
     {
       "priority": "P1",
       "recorded_result": "Teilbelegt",
-      "count": 3
+      "count": 1
     },
     {
       "priority": "P2",
@@ -29,8 +29,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 604,
-  "reference_count": 892,
+  "referenced_artifact_count": 605,
+  "reference_count": 899,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -803,7 +803,9 @@
         "docs/evidence/windows-goal-local/cloud-05-v193-real-provider-rejection-of-synthetic-credentials.json",
         "docs/evidence/windows-goal-local/cloud-05-dropbox-live-revocation-test-profile-audit.json",
         "docs/evidence/windows-goal-local/cloud-05-v196-dropbox-live-isolated-token-revocation.json",
-        "docs/evidence/windows-goal-local/cloud-05-v196-dropbox-live-revocation-cold-start.json"
+        "docs/evidence/windows-goal-local/cloud-05-v196-dropbox-live-revocation-cold-start.json",
+        "docs/evidence/windows-goal-local/auth-01-v196-dropbox-google-browser-and-native-restart.json",
+        "docs/evidence/windows-goal-local/windows-macos-five-open-cases-scope-reconciliation.json"
       ]
     },
     "CLOUD-09": {
@@ -938,7 +940,8 @@
         "docs/evidence/windows-goal-local/device-06-v184-native-sandisk-read-and-case-undo-e5da7abf.json",
         "docs/evidence/windows-goal-local/windows-v186-standard-rights-ten-case-retest.json",
         "docs/evidence/windows-goal-local/windows-v186-read-only-device-prerequisites.json",
-        "docs/evidence/windows-goal-local/device-01-windows-iphone-pnp-history-audit.json"
+        "docs/evidence/windows-goal-local/device-01-windows-iphone-pnp-history-audit.json",
+        "docs/evidence/windows-goal-local/windows-macos-five-open-cases-scope-reconciliation.json"
       ]
     },
     "DEVICE-03": {
@@ -1363,7 +1366,7 @@
     },
     "PLACE-06": {
       "priority": "P1",
-      "recorded_result": "Teilbelegt",
+      "recorded_result": "Bestanden",
       "version_record": "Windows 0.3.25rc13 x64 / 9fd5283, entpackte EXE | Windows v113 x64 / c7683ec5, entpackte EXE | v158 / 7d237b52, entpackte EXE und natives Windows-DVD-Abbild | v186 / c5f60039 (installierte EXE und kontrollierter Qt-Nachtest)",
       "evidence": [
         "docs/evidence/windows-goal-local/place-05-06-windows-native-virtual-arrival-during-drag-9fd5283.json",
@@ -1373,7 +1376,9 @@
         "docs/evidence/windows-goal-local/place-06-windows-v158-native-optical-arrival-7d237b52.json",
         "docs/evidence/windows-goal-local/place-05-06-v186-native-remount-and-controlled-deferral.json",
         "docs/evidence/windows-goal-local/place-06-physical-drag-historical-timing-audit.json",
-        "docs/evidence/windows-goal-local/place-06-physical-arrival-windows-event-log-correlation.json"
+        "docs/evidence/windows-goal-local/place-06-physical-arrival-windows-event-log-correlation.json",
+        "docs/evidence/windows-goal-local/place-03-04-05-07-native-order-and-file-drop.json",
+        "docs/evidence/windows-goal-local/windows-macos-five-open-cases-scope-reconciliation.json"
       ]
     },
     "PLACE-07": {
@@ -1528,7 +1533,8 @@
         "docs/evidence/windows-goal-local/media-09-icloud-v194-prior-qa-session-probe.json",
         "docs/evidence/windows-goal-local/auth-06-v194-saved-icloud-session-live-http-trace.json",
         "docs/evidence/windows-goal-local/auth-06-v195-native-cold-icloud-expired-session.json",
-        "docs/evidence/windows-goal-local/auth-06-v196-native-live-icloud-empty-endpoint-cache.json"
+        "docs/evidence/windows-goal-local/auth-06-v196-native-live-icloud-empty-endpoint-cache.json",
+        "docs/evidence/windows-goal-local/windows-macos-five-open-cases-scope-reconciliation.json"
       ]
     },
     "AUTH-08": {
@@ -1721,7 +1727,7 @@
     },
     "MEDIA-09": {
       "priority": "P1",
-      "recorded_result": "Teilbelegt",
+      "recorded_result": "Bestanden",
       "version_record": "Windows 0.3.25rc13 x64 / Test-ZIP fda8f66a1cbf, nativer Qt-Prüflauf | e5752d8 (lokaler Vorschauhelfer) | v159 / eec043fa, entpackte EXE | v183 / 27401dd2 | v186 / c5f60039, installierte EXE | installierte v186 / c5f60039 (kontrolliertes Dropbox-Protokoll) | rclone der installierten v186 / c5f60039 (Live-Quotenabfrage) | v193 / d86ce537 (Live-Quotenabfrage) | v194 / 82e20ec4 (gespeicherte iCloud-Sitzung und Browseranzeige)",
       "evidence": [
         "docs/evidence/windows-goal-local/media-09-live-drive-and-onedrive-video-limit-20261211.json",
@@ -1743,7 +1749,8 @@
         "docs/evidence/windows-goal-local/media-09-icloud-v194-prior-qa-session-probe.json",
         "docs/evidence/windows-goal-local/media-09-v196-icloud-live-qa-recursive-metadata.json",
         "docs/evidence/windows-goal-local/media-09-live-icloud-quota-shortfall.json",
-        "docs/evidence/windows-goal-local/media-09-v196-icloud-qa-fixture-size.json"
+        "docs/evidence/windows-goal-local/media-09-v196-icloud-qa-fixture-size.json",
+        "docs/evidence/windows-goal-local/windows-macos-five-open-cases-scope-reconciliation.json"
       ]
     },
     "MEDIA-10": {
@@ -2326,6 +2333,7 @@
     "docs/evidence/windows-goal-local/cloud-05-dropbox-live-revocation-test-profile-audit.json": "d8ac5c64443ba30fec9d9e0fe82d4b6c47e6ac2c7f7e067303922f22617fe8fa",
     "docs/evidence/windows-goal-local/cloud-05-v196-dropbox-live-isolated-token-revocation.json": "4dbc64f3f18a7831c2501f9a1a748dc342381fc934ceb8d2a4ef2ae2b1963309",
     "docs/evidence/windows-goal-local/cloud-05-v196-dropbox-live-revocation-cold-start.json": "f7870f5f65e49d55289d891d48a0db98df8dff853ca2a1ac5b1cfa002a85909a",
+    "docs/evidence/windows-goal-local/windows-macos-five-open-cases-scope-reconciliation.json": "3513b84746d53203f5d5139e4c39fd57f43ddde64d1b85ca15ffde74eea3f88b",
     "docs/evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json": "bf4cc88314c41491f6c48b54ebbed5d89ff2a532fce57c5a4bee7798505bc4c9",
     "docs/evidence/windows-goal-local/cloud-09-rclone-unlink-support-audit-20261211.json": "0ccf1e7d8b2e2317a9c17dfe03d82ef4a7d319ed4883e0e3d8d8e2cace466092",
     "docs/evidence/windows-goal-local/reg-cloud-30-35-share-confirmation-717728b.json": "6615f75b0016286bfc7cfb9929cea94e2a6c896182965893c7fa9c52e063e468",

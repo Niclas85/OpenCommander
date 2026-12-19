@@ -1,0 +1,63 @@
+{
+  "mac_reference": {
+    "commit": "6f073a1e20e82f7b0c9a26415039eeab6f4c2ba4",
+    "path": "docs/mac-linux-acceptance-ledger-2026-10-18.json"
+  },
+  "method": "Review of existing native evidence. No new test execution and no transfer of Mac passes to Windows.",
+  "cases": {
+    "PLACE-06": {
+      "windows_status": "Bestanden",
+      "mac_ledger_line": 498,
+      "mac_acceptance": "Native HFS+ image insertion during active drag, with working drop and stable panes. Escape is additionally exercised in the Mac record.",
+      "windows_observed": "Real native drag and OS arrival of a read-only CDFS image on Windows v158, plus a native WinFsp run. The device appeared after drop, order persisted on restart and neither pane changed. Windows Escape was separately exercised in PLACE-07.",
+      "evidence_sha256": {
+        "docs/evidence/windows-goal-local/place-06-windows-v158-native-optical-arrival-7d237b52.json": "462620cc80ab6d2affc4bad958ad4b1a56cdd0e771d4918e33b63f36556ec91d",
+        "docs/evidence/windows-goal-local/place-05-06-windows-native-virtual-arrival-during-drag-9fd5283.json": "2d341d0b61197f8eb02714a650e23063b33699968973ce7dfd4d950e8bc87b35",
+        "docs/evidence/windows-goal-local/place-03-04-05-07-native-order-and-file-drop.json": "4f4a29752254fa2cc2bf9fd3513a81ea69004c84caa744c7ccf5ecf60d9a7256"
+      }
+    },
+    "MEDIA-09": {
+      "windows_status": "Bestanden",
+      "mac_ledger_line": 10500,
+      "mac_acceptance": "The Mac closeout explicitly accepted reported metadata for the oversize boundary and live timeout, retry and cleanup using small media.",
+      "windows_observed": "Windows v183 and v186 rejected oversized metadata without content reads at the thumbnail, image and video thresholds. All five live providers have visible timeout and cache cleanup proofs.",
+      "evidence_sha256": {
+        "docs/evidence/windows-goal-local/media-09-v183-native-image-and-video-boundaries-27401dd2.json": "e939e9f25ac79664bb4b003dc02d316ede71f7dd6ff2d0482a21deb1017aa13d",
+        "docs/evidence/windows-goal-local/media-09-v186-thumbnail-boundary-and-dropbox-fixture-search.json": "bd91d83f7f5da4b1e87072aef18eb224c96a3fb21f76b9c155e2f7b4730b0db1",
+        "docs/evidence/windows-goal-local/media-09-v186-dropbox-mounted-boundary-and-timeout.json": "03218ad3e20c5642998b007ecd43e1e46647e5e2ed131beebf3c610971710e58",
+        "docs/evidence/windows-goal-local/media-09-live-cloud-preview-timeout-and-cleanup-20261211.json": "7877dfa359cf6923fade11e37a0415d34a0cfa8790d50ba56600ae5cf86c9e4a"
+      }
+    },
+    "CLOUD-05": {
+      "windows_status": "Teilbelegt",
+      "mac_ledger_line": 7195,
+      "mac_acceptance": "Mac Build 691 revoked the independent Dropbox grant in the same account and completed the real OAuth repair in the revoked profile, reopening the same file.",
+      "windows_observed": "Windows v196 proves the real revoke and recovery prompt, including cold start. The successful fresh sign-in in AUTH-01 preceded revocation. Post-revocation OAuth repair must be witnessed end to end in the revoked profile.",
+      "evidence_sha256": {
+        "docs/evidence/windows-goal-local/cloud-05-v196-dropbox-live-isolated-token-revocation.json": "4dbc64f3f18a7831c2501f9a1a748dc342381fc934ceb8d2a4ef2ae2b1963309",
+        "docs/evidence/windows-goal-local/cloud-05-v196-dropbox-live-revocation-cold-start.json": "f7870f5f65e49d55289d891d48a0db98df8dff853ca2a1ac5b1cfa002a85909a",
+        "docs/evidence/windows-goal-local/auth-01-v196-dropbox-google-browser-and-native-restart.json": "9333a4f83fd001e402387ed97193f79f9eb582427879ff826102af589c664e75"
+      }
+    },
+    "AUTH-06": {
+      "windows_status": "Teilbelegt",
+      "mac_ledger_line": 5637,
+      "mac_acceptance": "Mac Builds 692 and 694 used a genuinely rejected device code and a provider HTTP 423 for absent web approval. Build 686 covered a genuinely expired session.",
+      "windows_observed": "Windows v196 verifies a live Apple session rejection. The native Windows code and web authorization messages have only controlled evidence.",
+      "evidence_sha256": {
+        "docs/evidence/windows-goal-local/auth-06-v196-native-live-icloud-empty-endpoint-cache.json": "868bffa58b0bae7485f5feddcf88189cc8745d1d17e701f81c989e08400f8822",
+        "docs/evidence/windows-goal-local/auth-06-v183-icloud-wizard-code-expiry-web-access-27401dd2.json": "a33765ee8ed869169b62d9bc78bcfa620091474007df0038bc39fc8272238f9c"
+      }
+    },
+    "DEVICE-01": {
+      "windows_status": "Teilbelegt",
+      "mac_ledger_line": 8651,
+      "mac_acceptance": "The Mac ledger includes a physical iPhone as a place with Image Capture opening, in addition to physical USB-storage discovery.",
+      "windows_observed": "Windows verifies physical general USB storage and Garmin WPD. Actual iPhone enumeration and media access remain unverified, as does its removal refresh.",
+      "evidence_sha256": {
+        "docs/evidence/windows-goal-local/device-01-windows-v130-garmin-wpd-2893b19b.json": "70cca8d0754225c8349353b840cce600dd12e17afcb680736d248322ddc1f350",
+        "docs/evidence/windows-goal-local/device-01-windows-iphone-pnp-history-audit.json": "0b8676b95df62d7a71a2eca33f5758055b72b2820ee243560a09627d28d278e7"
+      }
+    }
+  }
+}
