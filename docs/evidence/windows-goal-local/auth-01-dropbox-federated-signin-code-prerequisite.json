@@ -17,5 +17,24 @@
     "account_created": false,
     "oauth_grant_completed": false,
     "verification_tab_preserved": true
+  },
+  "v196_fresh_isolated_callback_attempt": {
+    "case": "AUTH-01",
+    "provider": "dropbox",
+    "build": "v196",
+    "commit": "552f7fb7363222f15c9399885a7376bc9e419cb8",
+    "exe_sha256": "be1f7926b1f727565b714d847b6bdb18c8e56a71fdd4fdfb8f7976f36ceefdbf",
+    "status": "partial",
+    "separate_synthetic_qa_directory": true,
+    "remote_file_changes": false,
+    "browser_handoff": true,
+    "expected_provider": "www.dropbox.com",
+    "normal_profile_unchanged": true,
+    "browser_requested_account_login": true,
+    "exception": "TimeoutError",
+    "owned_window_and_mount_closed": true,
+    "callback_closed": true,
+    "browser_result": "Existing Dropbox tab still awaited the verification code. The fresh loopback URL was not opened as the browser was not authenticated.",
+    "fresh_provider_consent_completed": false
   }
 }
