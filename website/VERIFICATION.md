@@ -58,3 +58,9 @@ The official Sites helper requires Git Bash and Node on `PATH` for its packaging
 - `privacy.html` enthält die Google-Drive-Ergänzungen (Schutz, Aufbewahrung und Löschen, Stand 7. Dezember 2026).
 - Lokaler Build: 13 HTML-Seiten, 12 Sitemap-Einträge, 436 geprüfte lokale Verweise (0 Fehler), 8 valide JSON-LD-Blöcke, `node --check` für `site.js` und `platform.mjs` bestanden.
 - Headless-Chrome-Prüfung (24 Kombinationen: `/`, `/neu/`, `/macos/`, `/cloud/`, `/docs/`, `/privacy` bei 390 px und 1440 px im hellen und dunklen Design): 0 Überläufe, je genau ein `<h1>`, 0 JavaScript-Fehler.
+
+## Windows-v197-Vorabversion · 19. Dezember 2026
+
+- Startseite, Windows-Seite, Dokumentation und Neuigkeiten verlinken das portable Paket für Windows 11 x64. Die Cloud-Anleitung beschreibt den Anbieter-Papierkorb und den offenen iCloud-Nachweis.
+- Die Windows-Dokumentation enthält Startanleitung und SHA-256-Prüfung. Die Windows-Plattformseite führt Paket und Release-Hinweise auch in den strukturierten Daten.
+- Die fünf betroffenen Seiten wurden auf opencommander.top geprüft. Sites-Version 12 stammt aus Hosting-Commit 3523c8f0a3968fe2673db7ea3115d4f70bd1b7f4.

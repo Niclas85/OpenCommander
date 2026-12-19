@@ -30,13 +30,13 @@ PLATFORMS = [
          setup=['Installiere OpenCommander aus dem App Store auf deinem iPhone oder iPad.', 'Öffne „Speicherorte & Medien“ und gib den gewünschten Ordner oder die gewünschte Mediathek frei.', 'Öffne Quelle und Ziel in den beiden Bereichen. Kopiere eine Testdatei und prüfe sie am Ziel.'],
          limit='Die App kann auf ihren eigenen Bereich und ausdrücklich freigegebene Orte zugreifen. Private Daten anderer Apps und Systemordner bleiben geschützt. Cloud-Orte hängen von Apples Dateien-Auswahl und installierten Anbieter-Apps ab. Nur lokal verfügbare, ungeschützte Musiktitel lassen sich exportieren.',
          url='https://apps.apple.com/de/app/opencommander/id6804432999', cta='Im App Store öffnen', source='/tree/main/ios', free=True),
-    dict(slug='windows', name='Windows', os='Windows 11 x64 (geprüft)', status='Entwicklungsversion · Anleitung & Quellcode',
+    dict(slug='windows', name='Windows', os='Windows 11 x64 (geprüft)', status='Öffentliche Vorabversion v197',
          title='Dateimanager für Windows – Dateien, Clouds und Server',
          intro='OpenCommander verbindet zwei Dateibereiche mit Windows-Laufwerken, NAS, Cloud-Konten und Serververbindungen. Windows und Linux teilen sich den Qt-Funktionskern.',
          features=['Google Drive, OneDrive, Dropbox und iCloud direkt verbinden', 'SMB, SFTP, FTP/FTPS und WebDAV nutzen', 'Dateien suchen, Ordner vergleichen und mehrere Dateien umbenennen', 'Übertragungen pausieren und unterstützte Aufträge nach einem Neustart fortsetzen', 'Handys und Kameras über Windows Portable Devices / MTP einbinden'],
-         setup=['Lies die Windows-Anleitung für die benötigte Umgebung und den Paketbau aus dem Quellcode.', 'Richte für Cloud- und MTP-Einbindungen WinFsp ein. Die Anleitung beschreibt die zusätzlichen Komponenten.', 'Starte OpenCommander und prüfe zunächst lokale Ordner. Verbinde anschließend die benötigten Clouds oder Server.'],
-         limit='Der veröffentlichte Prüfbericht dokumentiert Windows 11 x64 mit 0.3.25rc10. Der gemeinsame Qt-Quellcode ist inzwischen bei 0.3.25rc13. Es gibt noch kein öffentliches Windows-Release auf GitHub; das lokal geprüfte Paket ist unsigniert. Windows 10, ARM64 und nicht getestete MTP-Geräte sind nicht zugesichert. Die öffentliche Google-OAuth-Prüfung ist noch offen.',
-         url='/docs/#windows', cta='Windows-Anleitung öffnen', source='/tree/codex/linux-desktop/windows', image='desktop-dark.png',
+         setup=['Lade das ZIP für Windows 11 x64 herunter und entpacke es vollständig.', 'Starte OpenCommander.exe im entpackten Ordner. Lass die mitgelieferten Unterordner neben der EXE.', 'Prüfe zuerst lokale Ordner. Für Cloud- und MTP-Einbindungen installiere danach bei Bedarf WinFsp.'],
+         limit='Die portable Vorabversion v197 (0.3.25rc13) wurde unter Windows 11 x64 geprüft und ist unsigniert. Windows 10 und ARM64 wurden für dieses Paket nicht geprüft. Die Wiederherstellung bei iCloud.com und weitere Windows-Nachtests sind offen.',
+         url='https://github.com/Niclas85/OpenCommander/releases/download/windows-v197/OpenCommander-windows-x64.zip', cta='Windows v197 herunterladen', source='/tree/windows-v197/windows', image='desktop-dark.png',
          caption='Die gemeinsame Qt-Bedienung, hier in der Linux-Version abgebildet. Windows-Systemdialoge und Gerätezugriffe unterscheiden sich.'),
     dict(slug='linux', name='Linux', os='Linux x86_64; Paketbau auf Ubuntu 24.04', status='Entwicklungsversion · Handbuch & Quellcode',
          title='Dateimanager für Linux – zwei Bereiche, Cloud und NAS',
@@ -76,6 +76,10 @@ def software(p):
     if p.get('free'):
         result['offers']={'@type':'Offer','price':'0','priceCurrency':'EUR','url':p['url']}
         result['installUrl']=p['url']
+    if p['slug']=='windows':
+        result['softwareVersion']='0.3.25rc13'
+        result['downloadUrl']=p['url']
+        result['releaseNotes']=GITHUB+'/releases/tag/windows-v197'
     if p['slug']=='macos':
         result.pop('license')
         result['softwareVersion']='1.3 NTFS r2 preview'
@@ -113,7 +117,9 @@ def render_platform(p):
     if p.get('image'):
         image=f'<figure class="guide-figure"><a href="/assets/{p["image"]}"><img src="/assets/{p["image"]}" width="1500" height="960" loading="lazy" alt="{escape(p["caption"],quote=True)}"></a><figcaption>{p["caption"]}</figcaption></figure>'
     release_links = ''
-    if p['slug'] == 'macos':
+    if p['slug'] == 'windows':
+        release_links = '<p><a href="https://github.com/Niclas85/OpenCommander/releases/tag/windows-v197">Release-Hinweise</a> · <a href="https://github.com/Niclas85/OpenCommander/releases/download/windows-v197/SHA256SUMS">SHA-256-Prüfsumme</a> · <a href="https://github.com/Niclas85/OpenCommander/tree/windows-v197/windows">Quellcode</a></p><h3>Cloud-Papierkorb</h3><p>Im direkten Online-Ort öffnet «Löschen» die Bestätigung «In den Papierkorb legen». Stelle gelöschte Dateien und Ordner im Papierkorb des jeweiligen Anbieters wieder her. Das wurde mit OneDrive, Google Drive, Dropbox und pCloud EU geprüft. Bei iCloud Drive ist das Löschen in der App bestätigt. Der Nachweis und die Wiederherstellung auf iCloud.com stehen aus. Bei Sync-Ordnern mit unklarer Anbieterzuordnung führt OpenCommander zum direkten Online-Ort oder zur Anbieterwebsite.</p>'
+    elif p['slug'] == 'macos':
         release_links = (f'<ul class="release-links"><li><a href="{MAC_B695_REPORT}">Abnahmebericht Build 695 (157/157)</a></li>'
                          f'<li><a href="{MAC_B695_NOTES}">Release-Hinweise Build 695 (8. Dez. 2026)</a></li>'
                          f'<li><a href="{MAC_B695_TAG}">Git-Tag macos-v1.3-build695</a></li>'
@@ -123,7 +129,7 @@ def render_platform(p):
     return head(p['title'],p['intro'],path,graph)+f'''
 <main id="inhalt"><section class="guide-hero wrap"><nav class="breadcrumbs" aria-label="Brotkrumennavigation"><a href="/">OpenCommander</a><span>/</span><span>{p['name']}</span></nav><div class="guide-hero-grid"><div><p class="eyebrow">OPENCOMMANDER FÜR {p['name'].upper()}</p><h1>{p['title']}</h1><p class="guide-lead">{p['intro']}</p><div class="actions"><a class="button" href="{p['url']}">{p['cta']}</a><a class="text-link" href="{GITHUB+p['source']}">Quellcode ansehen →</a></div></div><aside class="release-card" aria-label="Verfügbarkeit"><img src="/assets/icon.png" width="70" height="70" alt=""><p class="eyebrow">DEINE VERSION</p><h2>{p['name']}</h2><strong>{p['status']}</strong><p>{p['os']}</p><a href="/docs/#unterschiede">Alle Plattformen vergleichen →</a></aside></div></section>
 <section class="guide-section wrap"><div class="guide-columns"><div><p class="eyebrow">IM ALLTAG</p><h2>Was du damit machen kannst</h2><ul class="check-list">{features}</ul></div><div><p class="eyebrow">LOSLEGEN</p><h2>Dein Einstieg in drei Schritten</h2><ol class="guide-steps">{setup}</ol></div></div>{image}</section>
-<section class="guide-section guide-soft"><div class="wrap guide-narrow"><p class="eyebrow">GUT ZU WISSEN</p><h2>Voraussetzungen & Grenzen</h2><p>{p['limit']}</p>{release_links}<p>Rückgängig ist nur für unterstützte Aktionen und verfügbare Wiederherstellungsdaten möglich. Es ersetzt keine Sicherung.</p><p class="source-note">Stand: 11. Dezember 2026. Grundlage: Projektquellcode, Mac-Abnahmebericht, Handbuch und verlinkte Store- beziehungsweise Release-Seiten.</p></div></section>
+<section class="guide-section guide-soft"><div class="wrap guide-narrow"><p class="eyebrow">GUT ZU WISSEN</p><h2>Voraussetzungen & Grenzen</h2><p>{p['limit']}</p>{release_links}<p>Rückgängig ist nur für unterstützte Aktionen und verfügbare Wiederherstellungsdaten möglich. Es ersetzt keine Sicherung.</p><p class="source-note">Stand: {'19. Dezember 2026' if p['slug']=='windows' else '11. Dezember 2026'}. Grundlage: Projektquellcode, Mac-Abnahmebericht, Handbuch und verlinkte Store- beziehungsweise Release-Seiten.</p></div></section>
 <section class="guide-section wrap guide-next"><div><h2>Mehr aus deinen Dateien machen</h2><p>Die Dokumentation erklärt die Bedienung und die Unterschiede zwischen den Versionen.</p></div><div class="actions"><a class="button" href="/docs/">Dokumentation öffnen →</a><a class="text-link" href="/cloud/">Cloud-Verwaltung verstehen →</a></div></section></main>'''+footer()
 
 
@@ -134,6 +140,7 @@ def render_cloud():
     return head(title,description,'/cloud/',graph)+'''
 <main id="inhalt"><section class="guide-hero wrap"><nav class="breadcrumbs" aria-label="Brotkrumennavigation"><a href="/">OpenCommander</a><span>/</span><span>Cloud-Verwaltung</span></nav><p class="eyebrow">VIER CLOUDS. EIN DATEIMANAGER.</p><h1>Google Drive, OneDrive,<br>Dropbox & iCloud.<br><em>Gemeinsam im Blick.</em></h1><p class="guide-lead">Öffne einen verbundenen Cloud-Ordner als Quelle oder Ziel. Windows, Linux und macOS (ab Build 695 vollständig abgenommen) unterstützen alle vier Anbieter direkt; auf dem Mac stehen zusätzlich vom System eingebundene Cloud-Ordner bereit.</p><div class="actions"><a class="button" href="#verbinden">Cloud-Konten verbinden ↓</a><a class="text-link" href="/docs/handbuch/#cloud">Zum vollständigen Handbuch →</a></div><div class="provider-strip" aria-label="Unterstützte Cloud-Dienste"><span><img src="/assets/drive.svg" width="36" height="36" alt="">Google Drive</span><span><img src="/assets/onedrive.svg" width="36" height="36" alt="">OneDrive</span><span><img src="/assets/dropbox.svg" width="36" height="36" alt="">Dropbox</span><span><img src="/assets/iclouddrive.svg" width="36" height="36" alt="">iCloud Drive</span></div></section>
 <section class="guide-section guide-soft"><div class="wrap guide-columns"><div><p class="eyebrow">DEIN WORKFLOW</p><h2>Quelle links.<br>Ziel rechts.</h2><p>Ein Dokument von Google Drive nach OneDrive kopieren, einen Dropbox-Ordner auf dem Computer sichern oder Dateien nach iCloud Drive übertragen: Wähle in jedem Dateibereich den gewünschten verbundenen Ort.</p></div><div><h3>Was „Cloud zu Cloud“ hier bedeutet</h3><p>OpenCommander ist eine Desktop-App. Die Dateiübertragung läuft über deinen Computer und dessen Internetverbindung; sie ist kein garantierter direkter Transfer zwischen den Servern der Anbieter. Für laufende Aufträge muss der Computer verbunden bleiben.</p><p>Das Öffnen einer Cloud richtet keinen automatischen Abgleich aller Ordner ein. Dateikopien und Verschiebeaktionen startest du selbst. Anbieterlimits und mögliche Kosten deines Cloud-Kontos gelten weiterhin.</p></div></div></section>
+<section class="guide-section wrap" id="windows-papierkorb"><h2>Anbieter-Papierkorb unter Windows</h2><p>Im direkten Online-Ort öffnet «Löschen» die Bestätigung «In den Papierkorb legen». Stelle gelöschte Dateien und Ordner im Papierkorb des jeweiligen Anbieters wieder her. Das wurde mit OneDrive, Google Drive, Dropbox und pCloud EU geprüft. Bei iCloud Drive ist das Löschen in der App bestätigt. Der Nachweis und die Wiederherstellung auf iCloud.com stehen aus. Bei Sync-Ordnern mit unklarer Anbieterzuordnung führt OpenCommander zum direkten Online-Ort oder zur Anbieterwebsite.</p><p><a href="/windows/">Windows v197 und Download</a></p></section>
 <section class="guide-section wrap" id="verbinden"><p class="eyebrow">KONTEN EINRICHTEN</p><h2>Vier Dienste, klare Anmeldung</h2><p class="section-intro">Öffne „Einstellungen / Orte → Online-Orte verwalten …“. Benenne jede Verbindung verständlich, etwa „OneDrive Privat“, und wähle den Dienst. Unter Windows benötigen die Einbindungen WinFsp. Linux verwendet rclone und FUSE.</p><p class="section-intro"><strong>Auf dem Mac:</strong> Öffne «Verbindungen…». Wähle den Dienst oder öffne die vorhandene Verbindung zum erneuten Anmelden. Lokal synchronisierte Ordner findest du unter «Orte». Prüfe den <a href="/macos/">Funktionsstand deiner Mac-Version</a>.</p><div class="provider-guides">
 <article><img src="/assets/drive.svg" width="38" height="38" alt=""><h3>Google Drive verbinden</h3><p>Wähle „Google Drive online“ und starte die angebotene Browser-Anmeldung. Bestätige das gewünschte Google-Konto und den Zugriff.</p><p><strong>Aktueller Stand:</strong> Die öffentliche Google-OAuth-Prüfung ist noch offen. Warnhinweise und Nutzergrenzen können auftreten. Das Handbuch beschreibt bei Bedarf die Einrichtung mit eigenen Desktop-OAuth-Client-Daten.</p><a href="/docs/handbuch/#cloud">Google-Einrichtung im Handbuch →</a></article>
 <article><img src="/assets/onedrive.svg" width="38" height="38" alt=""><h3>OneDrive verbinden</h3><p>Wähle „OneDrive online“ und „Mit Microsoft im Browser anmelden“. Bestätige Konto und Zugriffsfreigabe. Wenn mehrere Laufwerke angeboten werden, wähle den Bereich mit deinen Dateien.</p><p>Kontrolliere anschließend die angezeigten Ordner. So erkennst du, ob du das gewünschte private oder geschäftliche Konto verbunden hast.</p><a href="/docs/handbuch/#cloud">OneDrive-Einrichtung im Handbuch →</a></article>
@@ -147,7 +154,7 @@ def render_cloud():
 
 def render_news():
     title = 'Was ist neu in OpenCommander?'
-    description = 'macOS Build 708 im Entwicklungsstand, die Abnahme von Build 695 und die öffentlich verfügbare notarisierte Mac-Vorschau mit NTFS.'
+    description = 'Windows v197 als öffentliche Vorabversion und Projektnachrichten zur Mac-Version von OpenCommander.'
     path = '/neu/'
     graph = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'WebPage', '@id': BASE + path + '#page', 'url': BASE + path,
@@ -158,9 +165,15 @@ def render_news():
   <nav class="breadcrumbs" aria-label="Brotkrumennavigation"><a href="/">OpenCommander</a><span>/</span><span>Neuigkeiten</span></nav>
   <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Projektstand &amp; Releases</p>
   <h1>{title}</h1>
-  <p class="guide-lead">Aktueller Abnahmestand auf macOS, die öffentlich herunterladbare Mac-Vorschau und die Entwicklungen für Windows, Linux und Mobilgeräte.</p>
+  <p class="guide-lead">Veröffentlichungen und Entwicklungsstand für Windows, macOS, Linux und Mobilgeräte.</p>
 </section>
 <div class="wrap guide-narrow news-feed">
+  <article class="news-card featured reveal-card" aria-labelledby="news-windows-v197">
+    <div class="news-meta"><span class="availability preview">Öffentliche Vorabversion v197</span><span class="source-note"><time datetime="2026-12-19">19. Dezember 2026</time></span></div>
+    <h2 id="news-windows-v197">OpenCommander v197 für Windows ist verfügbar</h2>
+    <p>Das portable Paket für Windows 11 x64 enthält den geprüften Anbieter-Papierkorb für OneDrive, Google Drive, Dropbox und pCloud EU. Die Wiederherstellung auf iCloud.com steht noch aus.</p>
+    <div class="actions"><a class="button" href="https://github.com/Niclas85/OpenCommander/releases/download/windows-v197/OpenCommander-windows-x64.zip">Windows v197 herunterladen</a><a class="text-link" href="/docs/#windows">Einrichtung und Prüfsumme</a></div>
+  </article>
   <article class="news-card featured reveal-card" aria-labelledby="news-mac-b708">
     <div class="news-meta">
       <span class="availability preview">Mac-Entwicklungsstand · Build 708</span>
