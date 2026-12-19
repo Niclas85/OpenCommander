@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>OpenCommander · Anwenderhandbuch für Windows</title>
+  <link rel="icon" href="assets/opencommander.png">
+  <link rel="stylesheet" href="handbuch.css">
+  <script src="handbuch.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="brand" href="#anfang">
+    <img src="assets/opencommander.png" width="34" height="34" alt="">
+    <span>OpenCommander<small>ANWENDERHANDBUCH</small></span>
+  </a>
+  <div class="top-actions">
+    <span class="version">Windows {{version}}</span>
+    <button type="button" id="theme-toggle">◐ <span>Darstellung</span></button>
+    <button type="button" id="print-button">Drucken / PDF</button>
+    <button type="button" id="menu-toggle" aria-expanded="false" aria-controls="sidebar">Kapitel</button>
+  </div>
+</header>
+<aside class="sidebar" id="sidebar">
+  <label class="search-label" for="search">Im Handbuch suchen</label>
+  <div class="search-wrap">
+    <input id="search" type="search" autocomplete="off" placeholder="z. B. WinFsp, Pause …">
+  </div>
+  <div id="search-status" role="status" aria-live="polite"></div>
+  <div id="search-results" hidden></div>
+  <nav aria-label="Kapitel">
+    <a href="#start">Starten und installieren</a>
+    <a href="#tastatur">Dateien und Tastenkürzel</a>
+    <a href="#uebertragungen">Übertragungen und Wiederherstellung</a>
+    <a href="#cloud">Cloud und Freigabelinks</a>
+    <a href="#server">SFTP, FTP und FTPS</a>
+    <a href="#laufwerke">NAS, USB, Handys und Kameras</a>
+    <a href="#medien">Medien, Archive und Werkzeuge</a>
+    <a href="#probleme">Fehler beheben und Profildaten finden</a>
+  </nav>
+</aside>
+<main id="inhalt">
+  <div id="anfang" class="hero">
+    <h1>OpenCommander für Windows</h1>
+    <p class="hero-intro">Dateien zwischen lokalen Ordnern, Geräten, NAS und Cloud-Konten verwalten. Dieses Handbuch steht offline zur Verfügung.</p>
+    <div class="hero-actions">
+      <a class="primary" href="#start">Installation und erster Start</a>
+      <a href="#probleme">Hilfe bei Fehlern</a>
+    </div>
+  </div>
+
+  <section class="chapter" id="start" aria-labelledby="title-start">
+    <h2 id="title-start">Starten und installieren</h2>
+    <p>Entpacke das Windows-x64-ZIP vollständig und starte <code>OpenCommander.exe</code>. Lasse die Ordner <code>_internal</code>, <code>helpers</code>, <code>tools</code> und <code>docs</code> neben der Programmdatei.</p>
+    <p><code>install-local.ps1</code> richtet den Startmenüeintrag und das Explorer-Kontextmenü für dein Benutzerkonto ein. Beim ersten regulären Start kannst du separat entscheiden, ob Ordner standardmäßig mit OpenCommander geöffnet werden. <code>uninstall-local.ps1</code> entfernt diese Integration. Profildaten bleiben erhalten.</p>
+    <p>Ein abweichendes Profil kannst du beim Einrichten mit <code>-StateDirectory</code> oder beim Start mit <code>--state-dir</code> angeben. Ein weiterer Aufruf mit demselben Profil reicht den Ordner an das vorhandene Fenster weiter. Unterschiedliche Profile öffnen unabhängige Fenster.</p>
+  </section>
+
+  <section class="chapter" id="tastatur" aria-labelledby="title-tastatur">
+    <h2 id="title-tastatur">Dateien und Tastenkürzel</h2>
+    <p>Jede Seite hat ihren eigenen Pfad und Ordnerbaum. Wähle die Quelldateien im aktiven Bereich. <kbd>F5</kbd> kopiert und <kbd>F6</kbd> verschiebt sie in den gegenüberliegenden Ordner. Der Schalter „Ziehen“ steuert die Aktion beim Ziehen.</p>
+    <ul>
+      <li><kbd>Strg</kbd> + <kbd>L</kbd> aktiviert die Pfadeingabe. <kbd>Alt</kbd> + <kbd>↑</kbd> öffnet den übergeordneten Ordner.</li>
+      <li><kbd>F2</kbd> benennt um. <kbd>Strg</kbd> + <kbd>Umschalt</kbd> + <kbd>N</kbd> legt einen Ordner an.</li>
+      <li><kbd>Strg</kbd> + <kbd>C</kbd>, <kbd>Strg</kbd> + <kbd>X</kbd> und <kbd>Strg</kbd> + <kbd>V</kbd> verwenden die Zwischenablage.</li>
+      <li><kbd>Leertaste</kbd> öffnet die Vorschau, <kbd>Strg</kbd> + <kbd>I</kbd> die Eigenschaften.</li>
+    </ul>
+    <figure>
+      <button class="screenshot" type="button" aria-label="Bild der gemeinsamen Dateiansicht vergrößern">
+        <img src="assets/01-oberflaeche-dunkel.png" width="1200" height="720" loading="lazy" alt="Zwei Dateibereiche und die Orte-Leiste">
+        <span class="zoom-hint" aria-hidden="true">↗ Vergrößern</span>
+      </button>
+      <figcaption>Gemeinsame Dateiansicht mit zwei Bereichen. Die Abbildung stammt aus der Linux-Ausgabe.</figcaption>
+    </figure>
+  </section>
+
+  <section class="chapter" id="uebertragungen" aria-labelledby="title-uebertragungen">
+    <h2 id="title-uebertragungen">Übertragungen und Wiederherstellung</h2>
+    <p>Die Auftragskarte zeigt Status, Fortschritt, Pause, Fortsetzen und Abbrechen. Ein pausierter Auftrag speichert seine Zwischendaten. Wenn der ursprüngliche Datenträger fehlt oder ersetzt wurde, stecke das ursprüngliche Medium wieder ein und setze den Auftrag erst dann fort.</p>
+    <p>„Entfernen“ verschiebt Dateien in die OpenCommander-Wiederherstellung auf dem jeweiligen Laufwerk. Über die Historie kannst du unterstützte Änderungen rückgängig machen. Der OpenCommander-Papierkorb verwaltet seine Wiederherstellungsdaten separat vom Windows-Papierkorb.</p>
+  </section>
+
+  <section class="chapter" id="cloud" aria-labelledby="title-cloud">
+    <h2 id="title-cloud">Cloud und Freigabelinks</h2>
+    <p>Öffne „Einstellungen / Orte“ und verwalte dort die Online-Orte. Google Drive, OneDrive, Dropbox und pCloud werden im Browser verbunden. iCloud erfordert eine Apple-ID und gegebenenfalls eine Zwei-Faktor-Bestätigung. Für app-eigene Einbindungen benötigt Windows den installierten WinFsp-Treiber. rclone ist im Paket enthalten.</p>
+    <p>Bei geeigneten Dateien auf Google Drive, OneDrive und Dropbox kannst du über das Kontextmenü einen Freigabelink anfordern. Prüfe vor dem Bestätigen die angezeigten Berechtigungen. Widerrufe nicht mehr benötigte Freigaben beim Anbieter.</p>
+  </section>
+
+  <section class="chapter" id="server" aria-labelledby="title-server">
+    <h2 id="title-server">NAS und Server verbinden</h2>
+    <p>Öffne „Einstellungen / Orte“ und dann „Verbindungen verwalten“. Für ein SMB-NAS kannst du eine IP-Adresse oder einen Servernamen eingeben. Windows zeigt die angebotenen Freigaben an. Mit einer Adresse wie <code>192.168.0.22/Public</code> öffnest du die gewünschte Freigabe direkt. Eine passende bereits eingebundene Freigabe wird wiederverwendet.</p>
+    <p>Gib für SFTP, FTP und FTPS den Host und optional Port und Startordner an. Der Host akzeptiert auch eine vollständige Serveradresse wie <code>sftp://nas.example.org:22/daten</code>. Benutzername und Passwort gehören in die eigenen Anmeldefelder. Prüfe bei SFTP den Fingerabdruck des Servers. Die Windows-OpenSSH-Werkzeuge werden dafür benötigt.</p>
+    <p>SFTP unterstützt Passwort, einen geeigneten privaten OpenSSH- oder PEM-Schlüssel und den unterstützten SSH-Agenten. Passwort und Passphrase kannst du optional in Windows-Anmeldeinformationen speichern. FTPS prüft das TLS-Zertifikat. Einfaches FTP überträgt Dateien und Zugangsdaten unverschlüsselt.</p>
+  </section>
+
+  <section class="chapter" id="laufwerke" aria-labelledby="title-laufwerke">
+    <h2 id="title-laufwerke">NAS, USB, Handys und Kameras</h2>
+    <p>NAS-Freigaben kannst du als UNC-Pfad wie <code>\\server\Freigabe</code> oder über ein Windows-Netzlaufwerk öffnen. Bei USB-Datenträgern beende offene Dateiaktionen, bevor du den Windows-Auswurf anforderst.</p>
+    <p>Entsperre ein angeschlossenes Handy oder eine Kamera und aktiviere, sofern unterstützt, Dateiübertragung. Das Gerät erscheint als MTP-Ort. Der Zugriff erfolgt über Windows Portable Devices und WinFsp. Schreibbare Ordner und unterstützte Dateiaktionen hängen vom Gerät ab.</p>
+  </section>
+
+  <section class="chapter" id="medien" aria-labelledby="title-medien">
+    <h2 id="title-medien">Medien, Archive und Werkzeuge</h2>
+    <p>In der Vorschau wechseln die Pfeiltasten zwischen Medien. Die Leertaste pausiert Audio oder Video. Online-Medien können vor der Wiedergabe vorübergehend heruntergeladen werden. Eine separate <code>ffmpeg</code>-EXE ist nur für optionale Videominiaturen erforderlich. Zur Wiedergabe dient der enthaltene Qt-Medienbackend.</p>
+    <p>Öffne Archive in der Dateiliste. Markiere Mitglieder zum Entpacken in den anderen Bereich. Unterstützte Leseformate umfassen ZIP, TAR und seine komprimierten Varianten, 7z und RAR. „ZIP erstellen“ erzeugt ein neues ZIP mit den ausgewählten Dateien und Ordnern.</p>
+    <p>Im Werkzeugmenü findest du die Suche in Unterordnern, den Ordnervergleich und das Mehrfachumbenennen. „Eigenschaften“ zeigt Metadaten des Eintrags. Bei Ordnern kannst du die Inhaltsgröße ausdrücklich berechnen lassen.</p>
+  </section>
+
+  <section class="chapter" id="probleme" aria-labelledby="title-probleme">
+    <h2 id="title-probleme">Fehler beheben und Profildaten finden</h2>
+    <details><summary>Ein Online-Ort öffnet sich nicht</summary><p>Prüfe, ob WinFsp installiert ist und ob der Anbieter eine neue Anmeldung verlangt. Bei SFTP prüfe zusätzlich Hostschlüssel und Startordner. Wähle danach „Erneut verbinden“.</p></details>
+    <details><summary>Ein Auftrag wartet auf einen Datenträger</summary><p>Verbinde das ursprüngliche Laufwerk und prüfe den erwarteten Zielpfad. Die Zuordnung des Laufwerksbuchstabens allein genügt bei einem Ersatzdatenträger nicht.</p></details>
+    <p>Das Standardprofil liegt unter <code>%LOCALAPPDATA%\OpenCommander</code>. Es enthält Einstellungen, Historie, Auftragsjournal und die zugriffsbeschränkte Online-Konfiguration. Wiederherstellungsinformationen liegen auch in versteckten <code>.OpenCommander*</code>-Ordnern auf den beteiligten Datenträgern.</p>
+    <p>Die <a href="linux-referenz.html">ausführliche Linux-Referenz</a> erläutert die gemeinsamen Dateifunktionen mit weiteren Abbildungen. Für Installation, Treiber, Zugangsdaten und Laufwerke gelten unter Windows die Anleitungen auf dieser Seite.</p>
+  </section>
+  <footer><strong>OpenCommander</strong><span>Windows-Anwenderhandbuch</span><a href="#anfang">Zum Anfang ↑</a></footer>
+</main>
+<dialog id="lightbox" aria-labelledby="lightbox-caption">
+  <div class="lightbox-toolbar">
+    <p id="lightbox-caption"></p>
+    <button id="zoom-lightbox" type="button" aria-pressed="false">Originalgröße</button>
+    <button id="close-lightbox" type="button" autofocus>Schließen <kbd>Esc</kbd></button>
+  </div>
+  <div class="lightbox-image"><img id="lightbox-image" alt=""></div>
+</dialog>
+<noscript>Alle Kapitel bleiben ohne JavaScript lesbar. Die Suche und Bildvergrößerung benötigen JavaScript.</noscript>
+</body>
+</html>

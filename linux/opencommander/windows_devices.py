@@ -196,8 +196,9 @@ before hashing; do not weaken the fingerprint or save that temporary value.
 """
     import base64
     import urllib.request
-    from .provider_mounts import portable
+    from .provider_mounts import mount_namespace_path, portable
     from .windows_native import keyring
+    path = mount_namespace_path(path)
     root = portable(path)
     if root is None:
         return
@@ -205,7 +206,7 @@ before hashing; do not weaken the fingerprint or save that temporary value.
     if control is None:
         raise OSError('Portable device mount control is unavailable')
     value = json.loads(control)
-    relative = Path(path).parent.relative_to(root).as_posix()
+    relative = path.parent.relative_to(root).as_posix() if path != root else '.'
     request = urllib.request.Request(f'http://127.0.0.1:{int(value["port"])}/vfs/refresh',
         data=json.dumps({'dir': '' if relative == '.' else relative}).encode(),
         headers={'Content-Type': 'application/json', 'Authorization': 'Basic ' + base64.b64encode(

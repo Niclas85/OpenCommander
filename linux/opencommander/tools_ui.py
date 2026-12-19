@@ -1,12 +1,42 @@
 """Asynchronous search, comparison and preview-first batch rename dialogs."""
+import os
 import threading
 import time
 from pathlib import Path
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLineEdit, QLabel,
-    QPushButton, QCheckBox, QTreeWidget, QTreeWidgetItem, QProgressBar, QSpinBox)
+from PySide6.QtCore import QRect, QSize, Qt
+from PySide6.QtGui import QPalette
+from PySide6.QtWidgets import (QDialog, QFormLayout, QHBoxLayout, QLineEdit, QLabel,
+    QPushButton, QCheckBox, QTreeWidget, QTreeWidgetItem, QProgressBar, QSpinBox, QHeaderView,
+    QStyle, QStyledItemDelegate, QStyleOptionViewItem)
 from shiboken6 import isValid
 from . import commander_tools as tools
+from .controls import PathEdit, scrollable_dialog_layout
+
+
+class SearchResultDelegate(QStyledItemDelegate):
+    padding = 5
+
+    def sizeHint(self, option, index):
+        width = max(1, self.parent().header().sectionSize(0) - 2 * self.padding)
+        bounds = option.fontMetrics.boundingRect(QRect(0, 0, width, 0), Qt.TextWrapAnywhere, index.data())
+        return QSize(0, bounds.height() + 2 * self.padding)
+
+    def paint(self, painter, option, index):
+        option = QStyleOptionViewItem(option)
+        self.initStyleOption(option, index)
+        text = option.text
+        option.text = ''
+        widget = self.parent()
+        widget.style().drawControl(QStyle.CE_ItemViewItem, option, painter, widget)
+
+        padding = self.padding
+        painter.save()
+        painter.setFont(option.font)
+        painter.setClipRect(option.rect)
+        role = QPalette.HighlightedText if option.state & QStyle.State_Selected else QPalette.Text
+        painter.setPen(option.palette.color(role))
+        painter.drawText(option.rect.adjusted(padding, padding, -padding, -padding), Qt.TextWrapAnywhere, text)
+        painter.restore()
 
 
 class ToolsDialog(QDialog):
@@ -18,20 +48,39 @@ class ToolsDialog(QDialog):
         self.plan = None
         self.paths = [entry.path for entry in main.active.selected()]
         self.de = main.language == 'de'
+        self.windows_search = os.name == 'nt' and mode == 'search'
         title = {'search': ('Dateien suchen', 'Search files'), 'compare': ('Ordner vergleichen', 'Compare folders'),
                  'rename': ('Mehrfach umbenennen', 'Multi-rename')}[mode]
         self.setWindowTitle(self.t(*title))
         self.resize(940, 600)
-        layout = QVBoxLayout(self)
-        self.path = QLineEdit(str(main.active.directory))
+        layout = scrollable_dialog_layout(self)
+        path_edit = PathEdit if self.windows_search else QLineEdit
+        self.path = path_edit(str(main.active.directory))
         if mode == 'search':
-            layout.addWidget(QLabel(self.t('Suchpfad', 'Search path')))
-            layout.addWidget(self.path)
-            self.query = QLineEdit()
+            if self.windows_search:
+                layout.setContentsMargins(16, 16, 16, 16)
+                heading = QLabel(self.t('Dateien suchen', 'Find files'))
+                font = heading.font()
+                font.setPointSizeF(font.pointSizeF() * 1.4)
+                font.setBold(True)
+                heading.setFont(font)
+                layout.addWidget(heading)
+            hint = QLabel(self.t('Suche im angegebenen Ordner und seinen Unterordnern. Symbolischen Links wird nicht gefolgt.',
+                                 'Search the chosen folder and its subfolders. Symbolic links are not followed.'))
+            hint.setWordWrap(True)
+            layout.addWidget(hint)
+            form = QFormLayout()
+            form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
+            form.setRowWrapPolicy(QFormLayout.WrapLongRows)
+            form.addRow(self.t('Suchpfad', 'Search folder'), self.path)
+            self.query = QLineEdit('*')
+            if self.windows_search:
+                self.query.setObjectName('searchQuery')
             self.query.setPlaceholderText(self.t('Teilname oder Muster mit * und ?', 'Part of name or pattern with * and ?'))
-            layout.addWidget(self.query)
-            self.sensitive = QCheckBox(self.t('Groß-/Kleinschreibung beachten', 'Case sensitive'))
-            layout.addWidget(self.sensitive)
+            form.addRow(self.t('Dateiname (* und ? möglich)', 'File name (* and ? allowed)'), self.query)
+            self.sensitive = QCheckBox(self.t('Groß-/Kleinschreibung beachten', 'Match case'))
+            form.addRow(self.sensitive)
+            layout.addLayout(form)
         elif mode == 'compare':
             layout.addWidget(QLabel('\n'.join(str(pane.directory) for pane in main.panes)))
             layout.addWidget(QLabel(self.t('SHA-256-Inhaltsvergleich kann Cloud-Dateien herunterladen.',
@@ -58,17 +107,24 @@ class ToolsDialog(QDialog):
                 widget.valueChanged.connect(self.invalidate)
             layout.addLayout(row)
         self.items = QTreeWidget()
-        self.items.setHeaderLabels([self.t('Name / Pfad', 'Name / Path'), self.t('Ergebnis', 'Result')])
-        self.items.setColumnWidth(0, 620)
-        self.items.itemDoubleClicked.connect(self.open_result)
-        layout.addWidget(self.items)
+        if self.windows_search:
+            self.items.setHeaderLabels([self.t('Name / Pfad', 'Name / Path')])
+            self.items.setRootIsDecorated(False)
+            self.items.setWordWrap(True)
+            self.items.setItemDelegate(SearchResultDelegate(self.items))
+            header = self.items.header()
+            header.setSectionResizeMode(QHeaderView.Stretch)
+            header.sectionResized.connect(lambda *_: self.items.scheduleDelayedItemsLayout())
+            self.items.itemActivated.connect(self.open_result)
+        else:
+            self.items.setHeaderLabels([self.t('Name / Pfad', 'Name / Path'), self.t('Ergebnis', 'Result')])
+            self.items.setColumnWidth(0, 620)
+            self.items.itemDoubleClicked.connect(self.open_result)
         self.progress = QProgressBar()
         self.progress.setRange(0, 0)
         self.progress.hide()
-        layout.addWidget(self.progress)
         self.status = QLabel()
         self.status.setWordWrap(True)
-        layout.addWidget(self.status)
         row = QHBoxLayout()
         self.run_button = QPushButton(self.t('Vorschau', 'Preview') if mode == 'rename' else self.t('Starten', 'Start'))
         self.run_button.clicked.connect(self.run)
@@ -78,11 +134,24 @@ class ToolsDialog(QDialog):
         self.apply_button.setEnabled(False)
         self.apply_button.clicked.connect(self.apply)
         row.addWidget(self.apply_button)
-        self.cancel_button = QPushButton(self.t('Abbrechen', 'Cancel'))
-        self.cancel_button.clicked.connect(lambda: self.cancel.set())
-        self.cancel_button.setEnabled(False)
+        self.cancel_button = QPushButton(self.t('Abbrechen / Schließen', 'Cancel / Close') if mode == 'search' else self.t('Abbrechen', 'Cancel'))
+        self.cancel_button.clicked.connect(self.reject if mode == 'search' else lambda: self.cancel.set())
+        self.cancel_button.setEnabled(mode == 'search')
+        if mode == 'search':
+            self.run_button.setDefault(True)
+            self.query.selectAll()
+            self.query.setFocus()
         row.addWidget(self.cancel_button)
-        layout.addLayout(row)
+        if self.windows_search:
+            layout.addLayout(row)
+        else:
+            layout.addWidget(self.items)
+        layout.addWidget(self.progress)
+        layout.addWidget(self.status)
+        if self.windows_search:
+            layout.addWidget(self.items, 1)
+        else:
+            layout.addLayout(row)
 
     def t(self, de, en):
         return de if self.de else en
@@ -126,7 +195,7 @@ class ToolsDialog(QDialog):
             self.pending = False
             self.progress.hide()
             self.run_button.setEnabled(True)
-            self.cancel_button.setEnabled(False)
+            self.cancel_button.setEnabled(self.mode == 'search')
             if error:
                 self.status.setText(str(error))
                 return
@@ -149,6 +218,8 @@ class ToolsDialog(QDialog):
                     if self.mode == 'search':
                         item = QTreeWidgetItem([f'{result.name}\n{result.path}', ''])
                         item.setData(0, Qt.UserRole, str(result.path))
+                        if self.windows_search:
+                            item.setToolTip(0, str(result.path))
                     else:
                         name, state, detail = result
                         item = QTreeWidgetItem([name, states[state]])
@@ -162,7 +233,10 @@ class ToolsDialog(QDialog):
     def open_result(self, item, column):
         path = item.data(0, Qt.UserRole)
         if path:
-            self.main.active.navigate(Path(path).parent)
+            entry = Path(path)
+            pane = self.main.active
+            pane.navigate(entry.parent)
+            pane.return_selection = entry.name
 
     def apply(self):
         if self.plan and not self.main.busy and self.apply_button.isEnabled():

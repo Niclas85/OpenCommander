@@ -4,6 +4,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QTableWidget,
     QTableWidgetItem, QPushButton, QLabel, QFileDialog, QComboBox, QCheckBox,
     QAbstractItemView, QHeaderView)
+from .controls import fit_to_work_area
 
 
 class LocationSettingsDialog(QDialog):
@@ -38,6 +39,7 @@ class LocationSettingsDialog(QDialog):
         self.theme_checkbox.toggled.connect(lambda checked: main.toggle_theme() if checked != main.dark else None)
         layout.addWidget(self.theme_checkbox)
         self.table = QTableWidget(0, 3)
+        self.table.setTabKeyNavigation(False)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SingleSelection)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
@@ -46,13 +48,12 @@ class LocationSettingsDialog(QDialog):
         self.table.setHorizontalHeaderLabels(['Sichtbar', 'Name', 'Pfad'] if self.de else ['Visible', 'Name', 'Path'])
         layout.addWidget(self.table)
         self.help_label = QLabel()
+        self.help_label.setWordWrap(True)
         layout.addWidget(self.help_label)
         buttons = QHBoxLayout()
         self.buttons = []
-        for title, callback in [('Ordner hinzufügen…' if self.de else 'Add folder…', self.add_folder),
-                                ('Nur Verknüpfung entfernen' if self.de else 'Remove shortcut only', self.remove),
-                                ('Fertig' if self.de else 'Done', self.accept)]:
-            button = QPushButton(title)
+        for callback in (self.add_folder, self.remove, self.accept):
+            button = QPushButton()
             button.clicked.connect(callback)
             self.buttons.append(button)
             buttons.addWidget(button)
@@ -73,6 +74,7 @@ class LocationSettingsDialog(QDialog):
         self.main.change_language(self.language_combo.currentData())
         self.de = self.main.language == 'de'
         self.retranslate()
+        fit_to_work_area(self)
 
     def retranslate(self):
         self.setWindowTitle('Einstellungen / Orte' if self.de else 'Settings / Locations')
@@ -85,7 +87,11 @@ class LocationSettingsDialog(QDialog):
                                'Nur Verknüpfungen werden geändert; Dateien bleiben erhalten.' if self.de
                                else 'Reorder places in the top bar by dragging or right-clicking.\n'
                                'Only shortcuts are changed; files are preserved.')
-        titles = ['Ordner hinzufügen…', 'Nur Verknüpfung entfernen', 'Fertig'] if self.de else ['Add folder…', 'Remove shortcut only', 'Done']
+        compact = self.screen().availableGeometry().width() < 720
+        if self.de:
+            titles = ('Ordner hinzufügen…', 'Verknüpfung entfernen' if compact else 'Nur Verknüpfung entfernen', 'Fertig')
+        else:
+            titles = ('Add folder…', 'Remove shortcut' if compact else 'Remove shortcut only', 'Done')
         for button, title in zip(self.buttons, titles):
             button.setText(title)
         self.update_remove()

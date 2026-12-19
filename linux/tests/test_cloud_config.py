@@ -7,6 +7,20 @@ import pytest
 from opencommander import cloud_config, online_ui, rclone_runtime
 
 
+@pytest.mark.parametrize(('error', 'expected'), [
+    ('access_denied', cloud_config.BROWSER_DENIED),
+    ('Error: Auth Error\nCode: ""\nDescription: No code returned by remote server: access_denied: private reply',
+     cloud_config.BROWSER_DENIED),
+    ('Error: Auth Error\nDescription: No code returned by remote server: server_error: access_denied in private reply',
+     'Online configuration failed.'),
+    ('oauth authentication: context deadline exceeded', cloud_config.BROWSER_TIMEOUT),
+])
+def test_rclone_browser_failure_explains_category_without_echoing_details(error, expected):
+    message = cloud_config.login_error('dropbox', error)
+    assert expected in message
+    assert 'private reply' not in message
+
+
 @pytest.mark.parametrize('error,expected', [
     ('403 shared client_id is retired; quota rateLimitExceeded', 'Herausgeber'),
     ('401 invalid_grant', 'Erneut anmelden'),
@@ -22,6 +36,12 @@ def test_google_failure_explains_action_without_echoing_private_reply(error, exp
 @pytest.mark.parametrize('error,expected', [
     ('SRP complete: HTTP error 401 Unauthorized', '401'),
     ('Missing PCS cookies from the request', 'Webzugriff'),
+    ('requestPCS: HTTP error 503', 'vorübergehend'),
+    ('requestPCS: HTTP error 500: Missing X-APPLE-WEBAUTH-TOKEN cookie', 'Webzugriff'),
+    ('trust token expired', 'iCloud-Sitzung ist abgelaufen'),
+    ('failed to validate session: HTTP error 421', 'iCloud-Sitzung ist abgelaufen'),
+    ('HTTP 421: Invalid global session', 'iCloud-Sitzung ist abgelaufen'),
+    ('HTTP 421: unrelated request error', 'iCloud-Anmeldung fehlgeschlagen'),
     ('password: base64 decode failed when revealing password - is it obscured?', 'Passwort'),
 ])
 def test_icloud_auth_failure_explains_category_without_echoing_reply(error, expected):
@@ -74,3 +94,20 @@ def test_icloud_cannot_complete_before_device_verification(tmp_path):
         cloud_config.validate(config, 'oc_test')
     config.write_text(config.read_text() + 'trust_token = synthetic-fixture\ncookies = synthetic-fixture\n')
     cloud_config.validate(config, 'oc_test')
+
+
+@pytest.mark.parametrize(('hostname', 'extra', 'valid'), [
+    ('api.pcloud.com', '', True),
+    ('eapi.pcloud.com', '', True),
+    ('eapi.pcloud.com', 'token_url = https://example.invalid/token', False),
+    ('example.invalid', '', False),
+])
+def test_pcloud_uses_only_provider_endpoints(tmp_path, hostname, extra, valid):
+    config = tmp_path / 'cloud.conf'
+    config.write_text('[oc_test]\ntype = pcloud\nhostname = ' + hostname +
+                      '\ntoken = {"access_token":"fixture"}\n' + extra, encoding='utf-8')
+    if valid:
+        cloud_config.validate(config, 'oc_test')
+    else:
+        with pytest.raises(cloud_config.CloudSetupError, match='pCloud'):
+            cloud_config.validate(config, 'oc_test')

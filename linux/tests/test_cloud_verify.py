@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 from pathlib import Path
 from types import SimpleNamespace
 import threading
@@ -15,12 +16,22 @@ def test_pending_or_present_local_cache_never_allows_remote_proof(tmp_path, monk
     cache = tmp_path / 'cache'
     namespace = cache / 'vfsMeta/gdrive';namespace.mkdir(parents=True)
     profile = dict(kind='drive', mount_root=str(mount), remote_base='gdrive:', config_path=str(tmp_path / 'config'))
-    process = tmp_path / '123';process.mkdir()
-    (process / 'cmdline').write_bytes(('rclone\0mount\0gdrive:\0'+str(mount)+'\0--cache-dir\0'+str(cache)+'\0--vfs-cache-mode\0full\0').encode())
-    real_path = Path
-    monkeypatch.setattr(cloud_verify, 'Path', lambda value: tmp_path if str(value) == '/proc' else real_path(value))
-    monkeypatch.setattr(external_cloud, 'discover', lambda: [profile])
-    monkeypatch.setattr(provider_mounts, 'rclone_mount', lambda path: (mount, 'fixture'))
+    arguments = ['rclone', 'mount', 'gdrive:', str(mount), '--cache-dir', str(cache), '--vfs-cache-mode', 'full']
+    if os.name == 'nt':
+        from opencommander import windows_mounts
+
+        nested = mount / 'nested'
+        monkeypatch.setattr(provider_mounts, '_roots', {mount, nested})
+        monkeypatch.setattr(windows_mounts, 'discover', lambda: [profile])
+        monkeypatch.setattr(windows_mounts, 'processes', lambda: [(None, arguments, 'gdrive:', mount)])
+        assert cloud_verify.evicted_target(nested / 'saved.jpg') is None
+    else:
+        process = tmp_path / '123'
+        process.mkdir()
+        (process / 'cmdline').write_bytes('\0'.join(arguments).encode())
+        monkeypatch.setattr(cloud_verify, 'Path', lambda value: tmp_path if str(value) == '/proc' else Path(value))
+        monkeypatch.setattr(external_cloud, 'discover', lambda: [profile])
+        monkeypatch.setattr(provider_mounts, 'rclone_mount', lambda path: (mount, 'fixture'))
     path = mount / 'saved.jpg'
     assert cloud_verify.evicted_target(path) is not None
     meta = namespace / 'saved.jpg';meta.write_text('{"Dirty":true}')

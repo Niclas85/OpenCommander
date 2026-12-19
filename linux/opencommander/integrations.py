@@ -8,13 +8,19 @@ from urllib.parse import urlsplit
 from .desktop import host_environment
 
 
-def validate_uri(value):
+def validate_uri(value, *, allow_bare_smb=False):
     value = value.strip()
+    if allow_bare_smb and '://' not in value:
+        value = 'smb://' + value.lstrip('\\').replace('\\', '/')
     parsed = urlsplit(value)
     if parsed.scheme not in ('smb', 'sftp', 'dav', 'davs', 'ftp') or not parsed.hostname:
         raise ValueError('Adresse: smb://server/freigabe, sftp://server oder davs://server/pfad')
-    if parsed.password is not None or any(ord(c) < 32 for c in value):
+    if parsed.password is not None or any(not c.isprintable() for c in value):
         raise ValueError('Passwörter bitte ausschließlich im System-Anmeldedialog eingeben.')
+    if allow_bare_smb and parsed.scheme == 'smb':
+        if (parsed.username is not None or parsed.query or parsed.fragment or parsed.port not in (None, 445)
+                or any(char.isspace() for char in parsed.hostname)):
+            raise ValueError('SMB-Adresse ohne Zugangsdaten, Parameter oder eigenen Port eingeben / Enter an SMB address without credentials, parameters or a custom port')
     return value
 
 

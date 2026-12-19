@@ -1,8 +1,7 @@
 """Simple server form shared by new and saved connections."""
-import configparser
 from pathlib import Path
 from PySide6.QtWidgets import (QWidget, QFormLayout, QHBoxLayout, QLineEdit,
-                              QComboBox, QSpinBox, QCheckBox, QPushButton, QFileDialog)
+                              QComboBox, QCheckBox, QPushButton, QFileDialog)
 from . import server_connections as server
 
 
@@ -13,15 +12,15 @@ class ServerForm(QWidget):
         self.identifier = None
         self.existing_secret = False
         self.loaded_mode = None
+        self.loaded_endpoint = None
         self.profile_kind = None
         de = owner.de
         form = QFormLayout(self)
         form.setVerticalSpacing(8)
         self.host = QLineEdit()
-        self.host.setPlaceholderText('nas.example.org')
+        self.host.setPlaceholderText('nas.example.org  /  sftp://nas.example.org:22/daten')
         form.addRow('Server', self.host)
-        self.port = QSpinBox()
-        self.port.setRange(1, 65535)
+        self.port = QLineEdit()
         form.addRow('Port', self.port)
         self.user = QLineEdit()
         form.addRow('Benutzer' if de else 'User', self.user)
@@ -57,7 +56,28 @@ class ServerForm(QWidget):
         for field in (self.host, self.port, self.user, self.mode, self.key, self.secret, self.directory):
             field.setMinimumHeight(34)
         self.mode.currentIndexChanged.connect(self.authentication_changed)
+        self.host.textChanged.connect(self.update_password_hint)
+        self.user.textChanged.connect(self.update_password_hint)
         self.authentication_changed()
+
+    def matches_webdav_login(self, url, user):
+        return self.existing_secret and self.loaded_endpoint == server.webdav_endpoint(url, user)
+
+    def update_password_hint(self):
+        hint = ''
+        if self.existing_secret:
+            de = self.owner.de
+            hint = 'Leer = gespeicherte Anmeldung verwenden' if de else 'Leave empty to use the saved credentials'
+            if self.profile_kind == 'webdav':
+                try:
+                    url = server.webdav_address(self.host.text().strip())
+                except ValueError:
+                    hint = ''
+                else:
+                    if not self.matches_webdav_login(url, self.user.text().strip()):
+                        hint = ('Passwort für diese Adresse und diesen Benutzer eingeben' if de else
+                                'Enter the password for this address and user')
+        self.secret.setPlaceholderText(hint)
 
     def browse(self):
         path, _ = QFileDialog.getOpenFileName(self, 'Private SSH key', str(Path.home() / '.ssh'))
@@ -84,15 +104,27 @@ class ServerForm(QWidget):
         self.mode.setEnabled(kind == 'sftp')
         if kind != 'sftp':
             self.mode.setCurrentIndex(0)
-        self.port.setValue(22 if kind == 'sftp' else 21)
+        self.port.setText('22' if kind == 'sftp' else '21')
+        self.host.setPlaceholderText('https://ewebdav.pcloud.com' if kind == 'webdav' else
+                                     'nas.example.org  /  sftp://nas.example.org:22/daten')
+        for field in (self.port, self.mode, self.directory):
+            visible = kind != 'webdav'
+            field.setVisible(visible)
+            self.layout().labelForField(field).setVisible(visible)
+        self.update_password_hint()
 
     def load(self, profile):
-        parser = configparser.ConfigParser(interpolation=None)
-        parser.read(self.owner.config)
+        parser = server.read_config(self.owner.config)
         section = parser[profile['id']]
         self.identifier = profile['id']
-        self.host.setText(section.get('host', ''))
-        self.port.setValue(section.getint('port', 22 if profile['kind'] == 'sftp' else 21))
+        self.host.setText(section.get('url' if profile['kind'] == 'webdav' else 'host', ''))
+        self.loaded_endpoint = None
+        if profile['kind'] == 'webdav':
+            try:
+                self.loaded_endpoint = server.webdav_endpoint(section.get('url', ''), section.get('user', ''))
+            except ValueError:
+                pass
+        self.port.setText(section.get('port', '22' if profile['kind'] == 'sftp' else '21'))
         self.user.setText(section.get('user', ''))
         mode = profile.get('auth_mode', 'key' if section.get('key_file') else
                            'agent' if section.getboolean('key_use_agent', False) else 'password')
@@ -102,9 +134,9 @@ class ServerForm(QWidget):
         self.directory.setText(profile.get('remote_directory', ''))
         self.secret.clear()
         self.existing_secret = bool(profile.get('remember_secret'))
-        self.secret.setPlaceholderText('Leer = gespeicherte Anmeldung verwenden' if self.existing_secret else '')
+        self.update_password_hint()
         self.remember.setChecked(self.existing_secret)
 
     def values(self, kind):
-        return server.settings(kind, self.host.text(), self.port.value(), self.user.text(),
+        return server.settings(kind, self.host.text(), self.port.text(), self.user.text(),
                                self.mode.currentData(), self.key.text(), self.directory.text())

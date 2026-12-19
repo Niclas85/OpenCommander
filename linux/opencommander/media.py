@@ -1,7 +1,10 @@
 """Bounded asynchronous thumbnails and an in-app image/audio/video browser."""
 from collections import OrderedDict
+from contextlib import ExitStack
 from functools import lru_cache
 from pathlib import Path
+from queue import Empty, SimpleQueue
+import os
 import shutil
 import subprocess
 import json
@@ -9,14 +12,24 @@ import tempfile
 import threading
 import time
 
-from PySide6.QtCore import Qt, QSize, QUrl, QThreadPool
+from PySide6.QtCore import Qt, QSize, QUrl, QThreadPool, QTimer
 from PySide6.QtGui import QImageReader, QImage, QPixmap, QIcon, QShortcut, QKeySequence
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-                              QStackedWidget, QSlider, QMessageBox, QProgressBar)
+                              QStackedWidget, QSlider, QProgressBar)
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PySide6.QtMultimediaWidgets import QVideoWidget
 from .desktop import host_environment
 from .formatting import human_duration
+
+ONLINE_THUMBNAIL_LIMIT = 32 * 1024**2
+ONLINE_IDLE_TIMEOUT = 30
+ONLINE_TEXT_TIMEOUT = 15
+ONLINE_TIMEOUT_MESSAGE = 'Online-Medium: Zeitüberschreitung / Online media timed out'
+
+
+class OnlineSourceChanged(ValueError):
+    pass
+
 
 IMAGES = {'.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.tif', '.tiff', '.svg', '.heic', '.avif'}
 VIDEOS = {'.mp4', '.mov', '.mkv', '.webm', '.avi', '.m4v', '.mpeg', '.mpg'}
@@ -45,17 +58,60 @@ def read_image(path, size):
     image = reader.read()
     if image.isNull():
         raise ValueError(reader.errorString())
-    return image.scaled(size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+    if image.width() > size.width() or image.height() > size.height():
+        return image.scaled(size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+    return image
 
 
+def read_online_prefix(path, limit):
+    """Read only the requested bytes and bound a blocked network filesystem call."""
+    from .platform_support import helper_command, native_path
 
-def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 1024**3, timeout=900):
+    request = json.dumps(dict(source=str(native_path(path)), limit=limit, prefix=True)).encode('utf-8')
+    command = helper_command('media_fetch')
+    if os.name == 'nt':
+        with ExitStack() as cleanup:
+            process = cleanup.enter_context(subprocess.Popen(
+                command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL, env=host_environment()))
+            try:
+                content, _ = process.communicate(request, timeout=ONLINE_TEXT_TIMEOUT)
+            except subprocess.TimeoutExpired:
+                pending_cleanup = cleanup.pop_all()
+
+                def reap():
+                    with pending_cleanup:
+                        if process.poll() is None:
+                            process.kill()
+
+                # Windows may hold the pipe open while the redirector unwinds the SMB read.
+                threading.Thread(target=reap, daemon=True).start()
+                raise TimeoutError from None
+            if process.returncode:
+                raise OSError
+            return content
+    try:
+        result = subprocess.run(command, input=request, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, timeout=ONLINE_TEXT_TIMEOUT, check=True,
+                                env=host_environment())
+    except subprocess.TimeoutExpired:
+        raise TimeoutError from None
+    except subprocess.CalledProcessError:
+        raise OSError from None
+    return result.stdout
+
+
+def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 1024**3, timeout=900,
+                    smb_thumbnail=False, limit_exceeded=None):
     """Isolate remote reads in a cancellable process; preserve the file suffix for playback."""
+    limit_message = f'Online-Medium zu groß / Online media too large (limit {limit // 1024**2} MiB)'
     if entry.size > limit:
-        raise ValueError(f'Online-Medium zu groß / Online media too large (limit {limit // 1024**2} MiB)')
+        raise ValueError(limit_message)
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
-    request = json.dumps(dict(source=str(entry.path), target=str(target), limit=limit))
+    request = dict(source=str(entry.path), target=str(target), limit=limit)
+    if smb_thumbnail:
+        request['thumbnail'] = dict(size=entry.size, snapshot=entry.thumbnail_snapshot)
     from .platform_support import helper_command
     command = helper_command('media_fetch')
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -63,47 +119,141 @@ def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 
         deadline = time.monotonic() + timeout
         activity = time.monotonic()
         count = -1
-        first = True
+        messages = SimpleQueue()
+
+        def read_progress():
+            try:
+                for line in process.stdout:
+                    messages.put(line)
+            finally:
+                messages.put(None)
+
+        # communicate(timeout=...) only returns partial pipe data on POSIX.
+        reader = threading.Thread(target=read_progress, daemon=True)
+        reader.start()
         try:
+            process.stdin.write(json.dumps(request).encode())
+            process.stdin.close()
+            result = {}
             while True:
                 if cancel.is_set():
                     raise RuntimeError('Abgebrochen / Cancelled')
-                if time.monotonic() > deadline or time.monotonic() - activity > 30:
-                    raise TimeoutError('Online-Medium: Zeitüberschreitung / Online media timed out')
+                now = time.monotonic()
+                if now > deadline or now - activity > ONLINE_IDLE_TIMEOUT:
+                    raise TimeoutError(ONLINE_TIMEOUT_MESSAGE)
                 try:
-                    output, _ = process.communicate(input=request.encode() if first else None, timeout=0.1)
+                    line = messages.get(timeout=0.1)
+                except Empty:
+                    continue
+                if line is None:
                     break
-                except subprocess.TimeoutExpired as waiting:
-                    first = False
-                    lines = (waiting.output or b'').split(b'\n')
-                    if len(lines) > 1:
-                        value = json.loads(lines[-2])
-                        current = value.get('bytes', 0)
-                        if current != count:
-                            count = current
-                            activity = time.monotonic()
-                            report(count, entry.size)
-            values = [json.loads(line) for line in output.splitlines()]
-            if process.returncode or not values or not values[-1].get('done'):
-                raise RuntimeError(values[-1].get('error', 'Online media download failed') if values else 'Online media download failed')
-            report(values[-1]['bytes'], entry.size)
+                result = json.loads(line)
+                if result.get('reason') == 'too-large':
+                    if limit_exceeded is not None:
+                        limit_exceeded(limit_message)
+                    raise ValueError(limit_message)
+                if result.get('reason') == 'source-changed':
+                    raise OnlineSourceChanged
+                current = result.get('bytes')
+                if current is not None and current > count:
+                    activity = now
+                    count = current
+                    report(count, entry.size)
+            if process.wait(timeout=2) or not result.get('done'):
+                raise RuntimeError(result.get('error', 'Online media download failed'))
             if cancel.is_set():
                 raise RuntimeError('Abgebrochen / Cancelled')
-            return target
+            return result['snapshot'] if smb_thumbnail else target
         finally:
             if process.poll() is None:
                 process.kill()
-                process.communicate()
+            reader.join()
 
 
-def online_image(entry, size, cancel, report=lambda *_: None):
+def verify_smb_thumbnail(path, snapshot):
+    from .platform_support import helper_command
+
+    request = json.dumps({'source': str(path), 'verify-thumbnail': snapshot}).encode()
+    try:
+        result = subprocess.run(helper_command('media_fetch'), input=request, capture_output=True,
+                                env=host_environment(), timeout=ONLINE_TEXT_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        raise TimeoutError(ONLINE_TIMEOUT_MESSAGE) from None
+    response = json.loads(result.stdout) if result.stdout else {}
+    if response.get('reason') == 'source-changed':
+        raise OnlineSourceChanged
+    if result.returncode or not response.get('done'):
+        raise OSError('SMB-Miniatur konnte nicht geprüft werden / Could not verify SMB thumbnail')
+
+
+def online_image(entry, size, cancel, report=lambda *_: None, *, limit_exceeded=None):
     """Sequential bounded download, then decode locally (no remote seeks)."""
-    limit = (32 if size.width() <= 96 else 128) * 1024**2
+    limit = ONLINE_THUMBNAIL_LIMIT if size.width() <= 96 else 128 * 1024**2
     if entry.size > limit:
         raise ValueError(f'Online-Bild zu groß / Online image too large (limit {limit // 1024**2} MiB)')
     with tempfile.TemporaryDirectory(prefix='opencommander-image-') as temp:
-        target = download_online(entry, Path(temp) / 'image', cancel, report, limit=limit, timeout=180)
+        target = Path(temp) / 'image'
+        if entry.thumbnail_share and size.width() <= 96:
+            snapshot = download_online(entry, target, cancel, report, limit=limit, timeout=180, smb_thumbnail=True)
+            image = read_image(target, size)
+            if cancel.is_set():
+                raise RuntimeError('Abgebrochen / Cancelled')
+            verify_smb_thumbnail(entry.path, snapshot)
+            return image
+        target = download_online(entry, target, cancel, report, limit=limit, timeout=180,
+                                 limit_exceeded=limit_exceeded)
         return read_image(target, size)
+
+
+def icloud_thumbnail(main, entry, cancel):
+    """Decode only bytes bracketed by the iCloud revision on the displayed row."""
+    from .cloud_listing import provider_error
+    from .cloud_trash import _environment, select, verify_read_selection
+    from .external_cloud import remote_for
+    from .icloud_transfer import scoped_config
+    from .operations import SafetyError
+    from .rclone_runtime import icloud_binary
+
+    binary = icloud_binary()
+    if not binary or entry.size > ONLINE_THUMBNAIL_LIMIT:
+        raise OnlineSourceChanged
+    try:
+        selection = select(main, entry)
+        if selection.profile['kind'] != 'iclouddrive':
+            raise OnlineSourceChanged
+        verify_read_selection(main, selection, cancel)
+        with scoped_config(main, selection.profile) as config, tempfile.TemporaryDirectory(
+                prefix='opencommander-icloud-thumbnail-') as temporary:
+            target = Path(temporary) / 'image'
+            command = [binary, '--config', str(config), 'copyto',
+                       '--contimeout', '8s', '--timeout', '15s', '--retries', '1',
+                       '--low-level-retries', '1', '--max-transfer', str(ONLINE_THUMBNAIL_LIMIT),
+                       '--cutoff-mode', 'HARD', '--', remote_for(selection.profile, selection.relative), str(target)]
+            with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                  stderr=subprocess.PIPE, encoding='utf-8', env=_environment()) as process:
+                deadline = time.monotonic() + ONLINE_IDLE_TIMEOUT
+                try:
+                    while not cancel.is_set() and time.monotonic() < deadline:
+                        try:
+                            _, error = process.communicate(timeout=.1)
+                            break
+                        except subprocess.TimeoutExpired:
+                            continue
+                    else:
+                        raise TimeoutError(ONLINE_TIMEOUT_MESSAGE)
+                finally:
+                    if process.poll() is None:
+                        process.kill()
+                        process.communicate()
+                if process.returncode:
+                    raise provider_error(error, provider_kind='iclouddrive')
+            if target.stat().st_size != entry.size:
+                raise OnlineSourceChanged
+            image = read_image(target, QSize(96, 64))
+        verify_read_selection(main, selection, cancel)
+        return image
+    except SafetyError:
+        raise OnlineSourceChanged from None
 
 
 def thumbnail(path, kind):
@@ -124,19 +274,29 @@ class ThumbnailCache:
         self.main = main
         self.pool = QThreadPool(main)
         self.pool.setMaxThreadCount(2)
+        self.remote_pool = QThreadPool(main) if os.name == 'nt' else self.pool
+        self.remote_pool.setMaxThreadCount(2)
         self.cache = OrderedDict()
         self.pending = set()
         self.remote_jobs = {}
         self.failures = {}
+
+    @staticmethod
+    def key(entry):
+        key = (str(entry.path), entry.size, entry.modified)
+        return (*key, entry.thumbnail_version) if entry.thumbnail_version else key
 
     def get(self, entry, model, row):
         if getattr(self.main, "closing", False):
             return None
         kind = media_kind(entry.name)
         remote = getattr(model.pane, 'remote', False)
-        if (remote and kind != 'image') or entry.directory or entry.error or entry.member or kind not in ('image', 'video'):
+        share = entry.thumbnail_share if remote else ''
+        if (entry.directory or entry.error or entry.member or kind not in ('image', 'video')
+                or (share and entry.link)
+                or (remote and (kind != 'image' or entry.size > ONLINE_THUMBNAIL_LIMIT))):
             return None
-        key = (str(entry.path), entry.size, entry.modified)
+        key = self.key(entry)
         if key in self.cache and self.cache[key] is None and time.monotonic() >= self.failures.get(key, float('inf')):
             self.cache.pop(key)
             self.failures.pop(key, None)
@@ -144,28 +304,45 @@ class ThumbnailCache:
             self.cache.move_to_end(key)
             return self.cache[key]
         # Only visible cells request icons; never queue an entire directory.
-        if key in self.pending or len(self.pending) >= 8 or (remote and len(self.remote_jobs) >= 2):
+        if key in self.pending or (os.name != 'nt' and len(self.pending) >= 8):
+            return None
+        if remote:
+            if len(self.remote_jobs) >= 2 or (share and any(job[2] == share for job in self.remote_jobs.values())):
+                return None
+        elif len(self.pending) - len(self.remote_jobs) >= 8:
             return None
         from .ui import Task
         self.pending.add(key)
         cancel = threading.Event()
         pane = model.pane
+        generation = getattr(pane, 'generation', None)
         if remote:
-            self.remote_jobs[key] = (pane, cancel)
-        task = Task(lambda: online_image(entry, QSize(96, 64), cancel,
-                         lambda count, total: task.signals.progress.emit(min(99, count * 100 // total) if total else 0, entry.name))
-                    if remote else thumbnail(entry.path, kind))
+            self.remote_jobs[key] = (pane, cancel, share)
+        def load():
+            if not remote:
+                return thumbnail(entry.path, kind)
+            if entry.thumbnail_version[:1] == ('icloud-etag',):
+                return icloud_thumbnail(self.main, entry, cancel)
+            return online_image(entry, QSize(96, 64), cancel,
+                                lambda count, total: signals.progress.emit(
+                                    min(99, count * 100 // total) if total else 0, entry.name))
+
+        task = Task(load)
+        signals = task.signals
         if remote:
-            task.signals.progress.connect(lambda percent, name: pane.thumbnail_status.setText(
+            signals.progress.connect(lambda percent, name: pane.thumbnail_status.setText(
                 f'Vorschaubilder laden / Loading thumbnails: {percent}% · {name}') if not cancel.is_set() else None, Qt.QueuedConnection)
-        self.main.tasks.add(task)
         def done(image, error):
             self.pending.discard(key)
             self.remote_jobs.pop(key, None)
-            if remote and not any(owner is pane for owner, _ in self.remote_jobs.values()):
+            if remote and not any(owner is pane for owner, _, _ in self.remote_jobs.values()):
                 pane.thumbnail_status.clear()
-            self.main.tasks.discard(task)
             if not cancel.is_set():
+                if (isinstance(error, OnlineSourceChanged) and generation == pane.generation
+                        and entry.path not in pane.thumbnail_relist_attempted):
+                    pane.thumbnail_relist_attempted.add(entry.path)
+                    pane.refresh(automatic=True)
+                    return
                 self.cache[key] = QIcon(QPixmap.fromImage(image)) if not error and not image.isNull() else None
                 if error:
                     self.failures[key] = time.monotonic() + 30
@@ -175,15 +352,20 @@ class ThumbnailCache:
             # A changed directory/sort must not attach the image to the old row.
             for visible_pane in self.main.panes:
                 visible_pane.table.viewport().update()
-        task.signals.result.connect(done, Qt.QueuedConnection)
-        self.pool.start(task)
+        signals.result.connect(done, Qt.QueuedConnection)
+        self.main.start_background(task, pool=self.remote_pool if remote else self.pool)
         return None
 
-    def cancel_remote(self, pane=None):
-        for owner, cancel in self.remote_jobs.values():
-            if pane is None or owner is pane:
+    def cancel_remote(self, pane=None, *, keep=()):
+        still_visible = False
+        for key, (owner, cancel, _) in self.remote_jobs.items():
+            if pane is not None and owner is not pane:
+                continue
+            if key in keep:
+                still_visible |= not cancel.is_set()
+            else:
                 cancel.set()
-        if pane is not None:
+        if pane is not None and not still_visible:
             pane.thumbnail_status.clear()
 
 
@@ -220,6 +402,16 @@ class MediaViewer(QDialog):
         self.cancel_download.hide()
         self.cancel_download.clicked.connect(self.load_cancelled)
         layout.addWidget(self.cancel_download)
+        self.retry_load = QPushButton('Erneut laden' if main.language == 'de' else 'Retry')
+        self.retry_load.setObjectName('previewRetry')
+        self.retry_load.hide()
+        self.retry_load.clicked.connect(self.load)
+        layout.addWidget(self.retry_load)
+        self.download_idle = QTimer(self)
+        self.download_idle.setSingleShot(True)
+        self.download_idle.setTimerType(Qt.PreciseTimer)
+        self.download_idle.setInterval(ONLINE_IDLE_TIMEOUT * 1000)
+        self.download_idle.timeout.connect(lambda: self.stop_download(ONLINE_TIMEOUT_MESSAGE))
         self.player = QMediaPlayer(self)
         self.audio = QAudioOutput(self)
         self.audio.setVolume(0.6)
@@ -264,6 +456,9 @@ class MediaViewer(QDialog):
 
     def load(self):
         from .ui import Task
+        if self.closed or self.deleting:
+            return
+        self.retry_load.hide()
         self.load_cancel.set()
         self.load_cancel = threading.Event()
         cancel = self.load_cancel
@@ -275,6 +470,9 @@ class MediaViewer(QDialog):
         remote = not entry.member and remote_location(entry.path)
         remote_image = kind == 'image' and remote
         remote_playback = kind in ('video', 'audio') and remote
+        self.download_idle.stop()
+        if remote:
+            self.download_idle.start()
         self.download_progress.setVisible(remote)
         self.cancel_download.setVisible(remote)
         self.cancel_download.setEnabled(True)
@@ -283,8 +481,6 @@ class MediaViewer(QDialog):
         self.player.stop()
         self.player.setSource(QUrl())
         self.clear_media_cache()
-        cache = tempfile.TemporaryDirectory(prefix='opencommander-media-') if remote_playback else None
-        self.media_cache = cache
         started = time.monotonic()
         def report(count, total):
             elapsed = max(0.1, time.monotonic() - started)
@@ -306,34 +502,59 @@ class MediaViewer(QDialog):
             if self.closed or generation != self.generation:
                 return None
             if remote_image:
-                return entry.path, online_image(entry, QSize(2560, 1600), cancel, report)
-            if remote_playback:
-                try:
-                    path = download_online(entry, Path(cache.name) / ('preview' + entry.path.suffix), cancel, report)
-                    return path, None
-                except Exception:
+                return entry.path, online_image(
+                    entry, QSize(2560, 1600), cancel, report, limit_exceeded=task.signals.early_failure.emit), None
+            cache = None
+            try:
+                path = entry.path
+                if remote_playback or entry.member:
+                    # The worker owns the file until its I/O has completed.
+                    cache = tempfile.TemporaryDirectory(prefix='opencommander-media-')
+                    directory = Path(cache.name)
+                    if entry.member:
+                        path = self.main.materialize(entry, directory=directory)
+                    else:
+                        path = download_online(entry, directory / ('preview' + entry.path.suffix), cancel, report,
+                                               limit_exceeded=task.signals.early_failure.emit)
+                image = read_image(path, QSize(2560, 1600)) if kind == 'image' else None
+                return path, image, cache
+            except Exception:
+                if cache is not None:
                     cache.cleanup()
-                    raise
-            path = self.main.materialize(entry)
-            return path, read_image(path, QSize(2560, 1600)) if kind == 'image' else None
+                raise
         task = Task(work)
         def downloading(percent, label):
             if not self.closed and generation == self.generation:
+                self.download_idle.start()
                 self.download_progress.setRange(0, 100 if entry.size else 0)
                 self.download_progress.setValue(percent)
                 self.message.setText(('Medium herunterladen: ' if self.main.language == 'de' else 'Downloading media: ') + f'{percent}% · ' + label)
+        def limit_exceeded(message):
+            if not self.closed and generation == self.generation:
+                self.stop_download(message)
+
         task.signals.progress.connect(downloading, Qt.QueuedConnection)
+        task.signals.early_failure.connect(limit_exceeded, Qt.QueuedConnection)
         self.main.tasks.add(task)
         def done(value, error):
+            # The worker and its callbacks capture each other. Disconnect once
+            # the last queued result arrives so the image can be released.
+            task.signals.result.disconnect(done)
+            task.signals.progress.disconnect(downloading)
+            task.signals.early_failure.disconnect(limit_exceeded)
             self.main.tasks.discard(task)
             if self.closed or generation != self.generation:
+                if value is not None and value[2] is not None:
+                    value[2].cleanup()
                 return
+            self.download_idle.stop()
             self.download_progress.hide()
             self.cancel_download.hide()
             self.message.setText(str(error) if error else '')
+            self.retry_load.setVisible(bool(error))
             if error or value is None:
                 return
-            path, image = value
+            path, image, self.media_cache = value
             if kind == 'image':
                 self.current_image = image
                 self.fit_image()
@@ -355,10 +576,10 @@ class MediaViewer(QDialog):
         if entry.member:
             self.message.setText(self.main.tr_key('zip_readonly'))
             return
-        if QMessageBox.question(self, self.main.tr_key('trash'),
-                self.main.tr_key('confirm_trash') + '\n' + str(entry.path),
-                QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+        confirmed = self.main.confirm_removal([entry], self)
+        if not confirmed:
             return
+        paths, selections = confirmed
         self.deleting = True
         self.load_cancel.set()
         self.generation += 1
@@ -381,7 +602,7 @@ class MediaViewer(QDialog):
                 return
             self.index = min(self.index, len(self.entries) - 1)
             self.load()
-        self.main.run_trash([entry.path], finished)
+        self.main.run_trash(paths, finished, selections=selections)
 
     def fit_image(self):
         if not self.current_image.isNull():
@@ -397,9 +618,18 @@ class MediaViewer(QDialog):
             self.player.pause() if self.player.playbackState() == QMediaPlayer.PlayingState else self.player.play()
 
     def load_cancelled(self):
+        self.stop_download('Laden abgebrochen.' if self.main.language == 'de' else 'Download cancelled.')
+
+    def stop_download(self, message):
+        # A remote filesystem can keep a terminated helper blocked in I/O.
+        # Keep cleanup in the worker, while the viewer discards the old result.
+        self.download_idle.stop()
         self.load_cancel.set()
-        self.cancel_download.setEnabled(False)
-        self.message.setText('Laden wird abgebrochen …' if self.main.language == 'de' else 'Cancelling download …')
+        self.generation += 1
+        self.download_progress.hide()
+        self.cancel_download.hide()
+        self.message.setText(message)
+        self.retry_load.show()
 
     def clear_media_cache(self):
         if self.media_cache is not None:
@@ -408,11 +638,14 @@ class MediaViewer(QDialog):
 
     def shutdown(self):
         self.closed = True
+        self.download_idle.stop()
         self.load_cancel.set()
         self.generation += 1
         self.player.stop()
         self.player.setSource(QUrl())
         self.clear_media_cache()
+        self.current_image = QImage()
+        self.image_label.clear()
 
     def closeEvent(self, event):
         self.shutdown()

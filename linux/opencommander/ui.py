@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
+from math import ceil
 from pathlib import Path, PurePosixPath
+from weakref import ref
 import json
 import os
 import shutil
@@ -12,22 +15,22 @@ import zipfile
 
 from PySide6.QtCore import (Qt, Signal, QObject, QRunnable, QThreadPool, QAbstractTableModel,
     QModelIndex, QSortFilterProxyModel, QUrl, QMimeData, QTimer, QDir, QFileSystemWatcher,
-    QSettings, QStandardPaths, QSize, QPoint, QItemSelectionModel, QEvent)
+    QSettings, QStandardPaths, QSize, QPoint, QItemSelectionModel, QEvent, QSignalBlocker, QProcess)
 from PySide6.QtGui import (QAction, QKeySequence, QDrag, QDesktopServices, QImageReader,
-    QPixmap, QIcon, QColor, QPainter, QPen)
-from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
+    QPixmap, QIcon, QColor, QPainter, QPen, QStandardItem, QStandardItemModel, QContextMenuEvent)
+from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QBoxLayout,
     QLabel, QPushButton, QLineEdit, QSplitter, QTreeView, QTableView, QFileSystemModel,
     QAbstractItemView, QHeaderView, QComboBox, QProgressBar, QToolBar, QMenu, QFileDialog,
-    QInputDialog, QMessageBox, QDialog, QTextEdit, QScrollArea, QDockWidget, QListWidget,
-    QListWidgetItem, QStyle, QFrame, QCheckBox)
+    QInputDialog, QMessageBox, QDialog, QPlainTextEdit, QScrollArea, QDockWidget, QListWidget,
+    QListWidgetItem, QStyle, QFrame, QCheckBox, QSizePolicy, QTabBar, QAbstractButton)
 
 from .filesystem import listing, archive_listing, mounted_locations, cloud_locations, remote_location, Entry
 from .archives import is_archive, open_archive
-from .operations import FileEngine, SafetyError, Cancelled, exists, unique_path, checked_members
+from .operations import FileEngine, SafetyError, Cancelled, UndoConflict, exists, unique_path, checked_members, unpack_archive
 from .i18n import text
 from . import __version__
 from .media import media_kind, ThumbnailCache, MediaViewer
-from .controls import ModeToggle
+from .controls import ModeToggle, PathEdit, fit_dialog_to_work_area, fit_to_work_area
 from .formatting import human_duration
 from .location_preferences import load_preferences, configured_locations
 from .places_ui import PlaceButton, load_order, ordered_places, provider_icon
@@ -44,6 +47,7 @@ def human_size(value):
 class TaskSignals(QObject):
     result = Signal(object, object)
     progress = Signal(int, str)
+    early_failure = Signal(str)
     metrics = Signal(object)
 
 
@@ -63,10 +67,16 @@ class Task(QRunnable):
 
 
 class EntryModel(QAbstractTableModel):
+    supported_roles = frozenset((
+        Qt.DisplayRole, Qt.DecorationRole, Qt.ToolTipRole,
+        Qt.TextAlignmentRole, Qt.ForegroundRole, Qt.UserRole,
+    ))
+
     def __init__(self, pane):
         super().__init__(pane)
         self.pane = pane
         self.entries = []
+        self.order = (0, Qt.AscendingOrder)
         self.formatted = {}
         style = QApplication.style()
         self.folder_icon = QIcon(style.standardIcon(QStyle.SP_DirIcon).pixmap(24, 24))
@@ -88,14 +98,12 @@ class EntryModel(QAbstractTableModel):
 
     def flags(self, index):
         flags = super().flags(index)
-        if self.pane.archive:
-            return flags
         if not index.isValid():
-            return flags | Qt.ItemIsDropEnabled
+            return flags if self.pane.archive else flags | Qt.ItemIsDropEnabled
         entry = self.entries[index.row()]
         if not entry.error:
             flags |= Qt.ItemIsDragEnabled
-        if entry.directory:
+        if entry.directory and not self.pane.archive:
             flags |= Qt.ItemIsDropEnabled
         return flags
 
@@ -109,18 +117,24 @@ class EntryModel(QAbstractTableModel):
         if orientation == Qt.Horizontal and role == Qt.DisplayRole:
             return self.pane.main.tr_key(('name', 'size', 'type', 'modified')[section])
 
+    @staticmethod
+    def type_sort_value(entry):
+        return '0' if entry.directory else Path(entry.name).suffix
+
     def data(self, index, role=Qt.DisplayRole):
-        if not index.isValid():
+        if role not in self.supported_roles or not index.isValid():
             return None
         item = self.entries[index.row()]
         column = index.column()
+        if role == Qt.DisplayRole and column == 0:
+            return item.name
         if role == Qt.UserRole:
             if column == 0:
                 return item.name.casefold()
             if column == 1:
                 return item.size
             if column == 2:
-                return '0' if item.directory else Path(item.name).suffix
+                return self.type_sort_value(item)
             return item.modified
         if role == Qt.ForegroundRole and column == 0:
             dark = self.pane.main.dark
@@ -141,13 +155,17 @@ class EntryModel(QAbstractTableModel):
         if role == Qt.TextAlignmentRole and column == 1:
             return int(Qt.AlignRight | Qt.AlignVCenter)
         if role == Qt.ToolTipRole:
-            return str(item.path) + (f'!/{item.member}' if item.member else '') + ('\n' + item.error if item.error else '')
+            tooltip = str(item.path) + (f'!/{item.member}' if item.member else '')
+            if item.error:
+                return tooltip + '\n' + item.error
+            if (os.name == 'nt' and column == 0 and not (item.directory or item.member or self.pane.remote)
+                    and media_kind(item.name) == 'video' and not shutil.which('ffmpeg')):
+                return tooltip + '\n' + self.pane.main.tr_key('video_thumbnail_requires_ffmpeg')
+            return tooltip
         if role != Qt.DisplayRole:
             return None
         if item.error:
             return (item.name, '—', '⚠', '—')[column]
-        if column == 0:
-            return item.name
         key = (index.row(), column, self.pane.main.language)
         if key not in self.formatted:
             if column == 1:
@@ -165,17 +183,66 @@ class EntryModel(QAbstractTableModel):
 
     def replace(self, entries):
         self.beginResetModel()
-        self.entries = entries
+        self.entries = [entries[row] for row in self.sorted_rows(entries)]
         self.formatted.clear()
         self.endResetModel()
 
+    def sorted_rows(self, entries):
+        column, order = self.order
+        descending = order == Qt.DescendingOrder
+        # Calculate each key once. Encoding strings preserves QString's
+        # UTF-16 ordering, including supplementary Unicode characters.
+        keys = (lambda entry: entry.name.casefold().encode('utf-16-be', 'surrogatepass'),
+                lambda entry: entry.size,
+                lambda entry: self.type_sort_value(entry).encode('utf-16-be', 'surrogatepass'),
+                lambda entry: entry.modified)
+        key = keys[column]
+        return sorted(range(len(entries)), key=lambda row: (entries[row].directory == descending, key(entries[row])),
+                      reverse=descending)
+
+    def sort(self, column, order=Qt.AscendingOrder):
+        if column not in range(4) or self.order == (column, order):
+            return
+        self.order = (column, order)
+        rows = self.sorted_rows(self.entries)
+        self.layoutAboutToBeChanged.emit()
+        old = self.persistentIndexList()
+        positions = {old_row: new_row for new_row, old_row in enumerate(rows)} if old else {}
+        self.entries = [self.entries[row] for row in rows]
+        self.formatted.clear()
+        self.changePersistentIndexList(old, [self.index(positions[index.row()], index.column()) for index in old])
+        self.layoutChanged.emit()
+
 
 class EntryProxy(QSortFilterProxyModel):
-    def lessThan(self, left, right):
-        a, b = self.sourceModel().entries[left.row()], self.sourceModel().entries[right.row()]
-        if a.directory != b.directory:
-            return a.directory if self.sortOrder() == Qt.AscendingOrder else b.directory
-        return super().lessThan(left, right)
+    def sort(self, column, order=Qt.AscendingOrder):
+        # Keep filtering in Qt. Sort the full source list once in Python to
+        # avoid a Python/Qt callback on every comparison or filter reset.
+        model = self.sourceModel()
+        if model is not None:
+            model.sort(column, order)
+
+
+class FilePaneSplitter(QSplitter):
+    def __init__(self):
+        super().__init__(Qt.Horizontal)
+        self.splitterMoved.connect(self.updateGeometry)
+
+    def minimumSizeHint(self):
+        size = super().minimumSizeHint()
+        # QSplitter's regular size hint does not account for labels wrapping
+        # to multiple lines inside a child at its actual width.
+        for index in range(self.count()):
+            panel = self.widget(index)
+            layout = panel.layout()
+            if layout is not None and layout.hasHeightForWidth():
+                size.setHeight(max(size.height(), layout.minimumHeightForWidth(panel.width())))
+        return size
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if event.size().width() != event.oldSize().width():
+            self.updateGeometry()
 
 
 class FileTable(QTableView):
@@ -185,6 +252,7 @@ class FileTable(QTableView):
         self.file_drag = None
         self.drag_position = QPoint()
         self.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.setTabKeyNavigation(False)
         self.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.setDragEnabled(True)
         self.setAcceptDrops(True)
@@ -194,19 +262,109 @@ class FileTable(QTableView):
         self.setShowGrid(False)
         self.setSortingEnabled(True)
         self.setHorizontalScrollMode(QAbstractItemView.ScrollPerPixel)
+        if os.name == 'nt':
+            self.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
         self.verticalHeader().hide()
         self.verticalHeader().setDefaultSectionSize(52)
         self.setIconSize(QSize(72, 44))
-        self.setContextMenuPolicy(Qt.CustomContextMenu)
-        self.customContextMenuRequested.connect(self.context_menu)
+        if os.name == 'nt':
+            self.setContextMenuPolicy(Qt.DefaultContextMenu)
+        else:
+            self.setContextMenuPolicy(Qt.CustomContextMenu)
+            self.customContextMenuRequested.connect(self.context_menu)
+
+    def scrollContentsBy(self, dx, dy):
+        super().scrollContentsBy(dx, dy)
+        if dy:
+            self.cancel_hidden_thumbnails()
+
+    def cancel_hidden_thumbnails(self):
+        if os.name != 'nt' or not self.pane.remote:
+            return
+        cache = self.pane.main.thumbnails
+        if not cache.remote_jobs:
+            return
+        first = self.rowAt(0)
+        last = self.rowAt(self.viewport().height() - 1)
+        proxy = self.pane.proxy
+        if last < 0:
+            last = proxy.rowCount() - 1
+        visible = (cache.key(self.pane.entry_at(proxy.index(row, 0)))
+                   for row in range(first, last + 1)) if first >= 0 else ()
+        cache.cancel_remote(self.pane, keep=set(visible))
+
+    def minimumSizeHint(self):
+        size = super().minimumSizeHint()
+        if os.name == 'nt':
+            row_height = self.verticalHeader().defaultSectionSize()
+            controls_height = (self.horizontalHeader().sizeHint().height()
+                               + self.horizontalScrollBar().sizeHint().height()
+                               + 2 * self.frameWidth())
+            size.setHeight(max(size.height(), row_height + controls_height))
+        return size
+
+    def updateGeometries(self):
+        super().updateGeometries()
+        if os.name == 'nt':
+            # Wrapped pane messages can exhaust the layout's height budget.
+            # Keep the complete row in the table and let the outer pane scroll.
+            self.setMinimumHeight(self.minimumSizeHint().height())
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if (os.name == 'nt' and self.pane.main.active is self.pane
+                and event.size().height() < event.oldSize().height()):
+            QTimer.singleShot(0, self, self.reveal_active_row)
+        header = self.horizontalHeader()
+        if header.count() != 4:
+            return
+        available = self.viewport().width()
+        name_space = self.iconSize().width() + self.fontMetrics().horizontalAdvance('Project overview') + 18
+        budget = max(0, available - name_space)
+        for column, width in ((1, 84), (2, 64), (3, 122)):
+            fits = budget >= width
+            header.setSectionHidden(column, not fits)
+            if fits:
+                header.resizeSection(column, width)
+                budget -= width
 
     def focusInEvent(self, event):
         self.pane.main.activate(self.pane)
         super().focusInEvent(event)
+        if os.name == 'nt' and event.reason() in (Qt.TabFocusReason, Qt.BacktabFocusReason, Qt.ShortcutFocusReason):
+            QTimer.singleShot(0, self, self.reveal_current_row)
+
+    def reveal_current_row(self):
+        if self.hasFocus():
+            self.reveal_row(self.currentIndex())
+
+    def reveal_active_row(self):
+        if self.pane.main.active is self.pane and not self.pane.main.closing:
+            self.reveal_row(self.currentIndex())
+
+    def reveal_row(self, index, hint=QAbstractItemView.EnsureVisible):
+        if not index.isValid():
+            return
+        self.scrollTo(index, hint)
+        row = self.visualRect(index)
+        parent = self.parentWidget()
+        while parent is not None:
+            if isinstance(parent, QScrollArea):
+                # Scrolling the table alone cannot reveal a row clipped by the
+                # file pane or the outer workspace in a short Windows window.
+                viewport = parent.viewport()
+                top = self.viewport().mapTo(viewport, row.topLeft()).y()
+                bottom = top + row.height()
+                bar = parent.verticalScrollBar()
+                if top < 0:
+                    bar.setValue(bar.value() + top)
+                elif bottom > viewport.height():
+                    bar.setValue(bar.value() + min(top, bottom - viewport.height()))
+            parent = parent.parentWidget()
 
     def startDrag(self, supported):
         entries = self.pane.selected()
-        if self.file_drag or self.pane.archive or (self.pane.main.busy and not self.pane.main.operation_running) or not entries:
+        if self.file_drag or (self.pane.main.busy and not self.pane.main.operation_running) or not entries:
             return
         ratio = max(1.0, self.devicePixelRatioF())
         preview = QPixmap(round(300 * ratio), round(64 * ratio))
@@ -217,7 +375,8 @@ class FileTable(QTableView):
         painter.setPen(QPen(QColor('#88baff'), 1))
         painter.setBrush(QColor('#242e40'))
         painter.drawRoundedRect(0, 0, 299, 63, 10, 10)
-        icon = self.pane.main.thumbnails.cache.get((str(entries[0].path), entries[0].size, entries[0].modified))
+        thumbnails = self.pane.main.thumbnails
+        icon = thumbnails.cache.get(thumbnails.key(entries[0]))
         if icon is None:
             icon = self.pane.model.folder_icon if entries[0].directory else self.pane.model.file_icon
         painter.drawPixmap(10, 10, icon.pixmap(42, 42))
@@ -228,7 +387,7 @@ class FileTable(QTableView):
         painter.drawText(62, 25, painter.fontMetrics().elidedText(entries[0].name, Qt.ElideMiddle, 225))
         font.setBold(False)
         painter.setFont(font)
-        mode = self.pane.main.mode.currentData() == 'move'
+        mode = not self.pane.archive and self.pane.main.mode.currentData() == 'move'
         label = ('Verschieben' if mode else 'Kopieren') if self.pane.main.language == 'de' else ('Move' if mode else 'Copy')
         painter.drawText(62, 47, f'{label} · {len(entries)}')
         painter.end()
@@ -239,44 +398,88 @@ class FileTable(QTableView):
         self.drag_position = event.globalPosition().toPoint()
         super().mouseMoveEvent(event)
 
-    def export_drag(self, paths, preview, cursor, blocked_cursor, move):
-        mime = QMimeData()
-        mime.setUrls([QUrl.fromLocalFile(str(path)) for path in paths])
-        drag = QDrag(self)
-        drag.setMimeData(mime)
-        drag.setPixmap(preview)
-        drag.setHotSpot(QPoint(-12, -12))
-        drag.setDragCursor(cursor, Qt.CopyAction)
-        drag.setDragCursor(cursor, Qt.MoveAction)
-        drag.setDragCursor(blocked_cursor, Qt.IgnoreAction)
+    def export_drag(self, paths, preview, cursor, blocked_cursor, move, *, reenter=None,
+                    preserve_names=False, explorer_may_trim=False, virtual_export=None):
+        drag = None
         state = dict(paths=tuple(paths), directory=None)
-        self.pane.main.native_file_drag = state
+        if virtual_export is not None:
+            state['archive_token'] = virtual_export.token
+        else:
+            mime = QMimeData()
+            mime.setUrls([QUrl.fromLocalFile(str(path)) for path in paths])
+            if preserve_names:
+                names = '\0'.join(path.name for path in paths) + '\0\0'
+                mime.setData('application/x-qt-windows-mime;value="FileNameMapW"', names.encode('utf-16-le'))
+            drag = QDrag(self)
+            drag.setMimeData(mime)
+            drag.setPixmap(preview)
+            drag.setHotSpot(QPoint(-12, -12))
+            drag.setDragCursor(cursor, Qt.CopyAction)
+            drag.setDragCursor(cursor, Qt.MoveAction)
+            drag.setDragCursor(blocked_cursor, Qt.IgnoreAction)
+        main = self.pane.main
+        main.native_file_drag = state
+        handoff_message = main.tr_key('windows_drag_handoff') if os.name == 'nt' else None
+        name_warning = main.tr_key('windows_archive_drag_name_warning') if handoff_message and explorer_may_trim else ''
+        if name_warning:
+            handoff_message = name_warning
+        previous_status = main.status.text()
+        accepted = False
+        if handoff_message:
+            main.status.setText(handoff_message)
+            main.status.repaint()
         try:
-            result = drag.exec(Qt.CopyAction)
+            if virtual_export is not None:
+                accepted = virtual_export.drag(lambda: main.closing)
+            else:
+                accepted = drag.exec(Qt.CopyAction) == Qt.CopyAction
         finally:
-            self.pane.main.native_file_drag = None
-            drag.deleteLater()
-        if result == Qt.CopyAction and state['directory'] is not None:
-            self.pane.main.transfer(move, paths, state['directory'])
+            main.native_file_drag = None
+            if handoff_message and main.status.text() == handoff_message:
+                accepted_elsewhere = accepted and state['directory'] is None
+                main.status.setText(name_warning if accepted_elsewhere and name_warning else previous_status)
+            if drag is not None:
+                drag.deleteLater()
+        if accepted and state['directory'] is not None:
+            if reenter:
+                reenter(state['directory'])
+            else:
+                self.pane.main.transfer(move, paths, state['directory'])
+            return False
+        return accepted
 
     def dragEnterEvent(self, event):
-        if event.mimeData().hasUrls() and not self.pane.archive and not (self.pane.main.busy and not self.pane.main.operation_running):
-            event.acceptProposedAction()
-        else:
+        if self.pane.archive or (self.pane.main.busy and not self.pane.main.operation_running):
+            self.pane.main.clear_file_drop(self)
             event.ignore()
+        else:
+            self.pane.main.preview_file_drop(self, event)
 
     def dragMoveEvent(self, event):
         self.dragEnterEvent(event)
 
+    def dragLeaveEvent(self, event):
+        self.pane.main.clear_file_drop(self)
+        super().dragLeaveEvent(event)
+
     def dropEvent(self, event):
         if self.pane.archive or (self.pane.main.busy and not self.pane.main.operation_running):
+            self.pane.main.clear_file_drop(self)
             event.ignore()
             return
         entry = self.pane.entry_at(self.indexAt(event.position().toPoint()))
         directory = entry.path if entry and entry.directory else self.pane.directory
-        self.pane.main.drop_urls(event.mimeData().urls(), directory)
-        event.setDropAction(Qt.CopyAction)
-        event.accept()
+        self.pane.main.finish_file_drop(self, event, directory)
+
+    def moveCursor(self, action, modifiers):
+        if os.name == 'nt' and action in (QAbstractItemView.MoveHome, QAbstractItemView.MoveEnd):
+            model = self.model()
+            if model is not None and self.isColumnHidden(model.columnCount() - 1):
+                # Compact Windows tables hide metadata columns. Keep the
+                # cursor in the visible name column at either end of the list.
+                row = 0 if action == QAbstractItemView.MoveHome else model.rowCount() - 1
+                return model.index(row, 0)
+        return super().moveCursor(action, modifiers)
 
     def keyPressEvent(self, event):
         if event.key() in (Qt.Key_Return, Qt.Key_Enter):
@@ -284,14 +487,37 @@ class FileTable(QTableView):
         elif event.key() == Qt.Key_Space and not event.modifiers():
             self.pane.main.preview_selected()
         else:
+            previous = self.currentIndex()
             super().keyPressEvent(event)
+            if os.name == 'nt' and self.hasFocus() and (self.currentIndex() != previous or event.key() in (
+                    Qt.Key_Up, Qt.Key_Down, Qt.Key_PageUp, Qt.Key_PageDown, Qt.Key_Home, Qt.Key_End)):
+                # Reveal after the selection and nested pane layouts settle.
+                QTimer.singleShot(0, self, self.reveal_current_row)
 
-    def context_menu(self, point):
-        index = self.indexAt(point)
+    def contextMenuEvent(self, event):
+        if os.name != 'nt':
+            super().contextMenuEvent(event)
+            return
+        if event.reason() != QContextMenuEvent.Keyboard:
+            self.context_menu(event.pos())
+        else:
+            selection = self.selectionModel()
+            index = self.currentIndex().siblingAtColumn(0)
+            if not index.isValid() or not selection.isRowSelected(index.row()):
+                index = next(iter(selection.selectedRows()), index)
+            self.reveal_row(index)
+            area = self.viewport().rect()
+            visible = self.visualRect(index).intersected(area)
+            self.context_menu(visible.center() if not visible.isEmpty() else area.center(), index=index)
+        event.accept()
+
+    def context_menu(self, point, *, index=None):
+        menu = QMenu(self)
+        if index is None:
+            index = self.indexAt(point)
         if not index.isValid():
             self.pane.main.activate(self.pane)
             self.clearSelection()
-            menu = QMenu(self)
             if not self.pane.archive:
                 new = menu.addMenu('Neu' if self.pane.main.language == 'de' else 'New')
                 new.addAction(self.pane.main.actions['new_folder'])
@@ -304,19 +530,60 @@ class FileTable(QTableView):
             refresh = menu.addAction(self.pane.main.tr_key('refresh'))
             refresh.triggered.connect(self.pane.refresh)
             menu.addAction(self.pane.main.actions['hidden'])
+        else:
+            if not self.selectionModel().isRowSelected(index.row()):
+                self.clearSelection()
+                self.selectRow(index.row())
+            self.selectionModel().setCurrentIndex(index, QItemSelectionModel.NoUpdate)
+            self.pane.main.activate(self.pane)
+            for key in ('open', 'open_with', 'preview'):
+                menu.addAction(self.pane.main.actions[key])
+            clipboard_commands = os.name == 'nt' and not self.pane.archive
+            if clipboard_commands:
+                menu.addSeparator()
+                for action in self.clipboard_menu_actions.values():
+                    menu.addAction(action)
+                menu.addSeparator()
+            for key in ('copy', 'move', 'rename', 'zip', 'extract', 'trash', 'info'):
+                action = self.pane.main.actions[key]
+                if clipboard_commands and key in ('copy', 'move'):
+                    label = self.pane.main.tr_key(f'{key}_other_pane')
+                    item = menu.addAction(action.icon(), f'{label}\t{action.shortcut().toString()}', action.trigger)
+                    item.setEnabled(action.isEnabled())
+                    item.setVisible(action.isVisible())
+                else:
+                    menu.addAction(action)
+            from .cloud_actions import add_cloud_actions
+            add_cloud_actions(menu, self.pane)
+        try:
             menu.exec(self.viewport().mapToGlobal(point))
+        finally:
+            menu.deleteLater()
+
+
+class WindowsFolderModel(QFileSystemModel):
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.drive_names = {}
+
+    def set_drive_names(self, names):
+        previous = self.drive_names
+        if names == previous:
             return
-        if not self.selectionModel().isRowSelected(index.row()):
-            self.clearSelection()
-            self.selectRow(index.row())
-        self.selectionModel().setCurrentIndex(index, QItemSelectionModel.NoUpdate)
-        self.pane.main.activate(self.pane)
-        menu = QMenu(self)
-        for key in ('open', 'open_with', 'preview', 'copy', 'move', 'rename', 'zip', 'extract', 'trash', 'info'):
-            menu.addAction(self.pane.main.actions[key])
-        from .cloud_actions import add_cloud_actions
-        add_cloud_actions(menu, self.pane)
-        menu.exec(self.viewport().mapToGlobal(point))
+        self.drive_names = names
+        for row in range(self.rowCount()):
+            index = self.index(row, 0)
+            path = self.filePath(index).casefold()
+            if previous.get(path) != names.get(path):
+                self.dataChanged.emit(index, index, [Qt.DisplayRole, Qt.AccessibleTextRole])
+
+    def data(self, index, role=Qt.DisplayRole):
+        if (self.drive_names and role in (Qt.DisplayRole, Qt.AccessibleTextRole)
+                and index.column() == 0 and not index.parent().isValid()):
+            name = self.drive_names.get(self.filePath(index).casefold())
+            if name:
+                return name
+        return super().data(index, role)
 
 
 class FolderTree(QTreeView):
@@ -324,58 +591,244 @@ class FolderTree(QTreeView):
         super().__init__(pane)
         self.pane = pane
         self.setHeaderHidden(True)
+        self.setHorizontalScrollMode(QAbstractItemView.ScrollPerPixel)
+        if os.name == 'nt':
+            self.setIndentation(16)
+            self.header().setResizeContentsPrecision(0)
+            self.visible_width_timer = QTimer(self)
+            self.visible_width_timer.setSingleShot(True)
+            self.visible_width_timer.timeout.connect(lambda: self.resizeColumnToContents(0))
+            self.verticalScrollBar().valueChanged.connect(lambda: self.visible_width_timer.start(0))
         self.setAcceptDrops(True)
         self.setDragDropMode(QAbstractItemView.DropOnly)
         self.setDropIndicatorShown(True)
 
+    def resizeEvent(self, event):
+        if os.name == 'nt':
+            # Reduce indentation in a narrow pane so the selected name can
+            # appear without hiding the first letters in shallower rows.
+            indentation = 12 if event.size().width() < 220 else 16
+            if self.indentation() != indentation:
+                self.setIndentation(indentation)
+        super().resizeEvent(event)
+
+    def scrollTo(self, index, hint=QAbstractItemView.EnsureVisible):
+        super().scrollTo(index, hint)
+        if os.name == 'nt' and self.visible_width_timer.isActive():
+            self.visible_width_timer.stop()
+            self.resizeColumnToContents(0)
+        rect = self.visualRect(index)
+        if rect.isValid():
+            # Reveal the start of the label without scrolling to the end of
+            # the entire column, which can hide labels in shallower rows.
+            label_width = self.fontMetrics().horizontalAdvance('MMMM')
+            last_start = max(0, self.viewport().width() - label_width)
+            offset = min(rect.left(), 0) + max(0, rect.left() - last_start)
+            horizontal = self.horizontalScrollBar()
+            if offset:
+                horizontal.setValue(horizontal.value() + offset)
+
     def dragEnterEvent(self, event):
-        if event.mimeData().hasUrls() and not (self.pane.main.busy and not self.pane.main.operation_running):
-            event.acceptProposedAction()
-        else:
+        if self.pane.main.busy and not self.pane.main.operation_running:
+            self.pane.main.clear_file_drop(self)
             event.ignore()
+        else:
+            self.pane.main.preview_file_drop(self, event)
 
     def dragMoveEvent(self, event):
         index = self.indexAt(event.position().toPoint())
-        if index.isValid() and self.pane.tree_model.isDir(index):
+        if self.pane.folder_tree_path(index) is not None:
             self.setCurrentIndex(index)
             self.dragEnterEvent(event)
         else:
+            self.pane.main.clear_file_drop(self)
             event.ignore()
+
+    def dragLeaveEvent(self, event):
+        self.pane.main.clear_file_drop(self)
+        super().dragLeaveEvent(event)
 
     def dropEvent(self, event):
         index = self.indexAt(event.position().toPoint())
-        if not index.isValid() or not self.pane.tree_model.isDir(index) or (self.pane.main.busy and not self.pane.main.operation_running):
+        directory = self.pane.folder_tree_path(index)
+        if directory is None or (self.pane.main.busy and not self.pane.main.operation_running):
+            self.pane.main.clear_file_drop(self)
             event.ignore()
             return
-        self.pane.main.drop_urls(event.mimeData().urls(), Path(self.pane.tree_model.filePath(index)))
-        event.setDropAction(Qt.CopyAction)
-        event.accept()
+        self.pane.main.finish_file_drop(self, event, directory)
+
+
+class HistoryDock(QDockWidget):
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.language = 'en'
+        self.screen_connection = None
+        self.work_area_connection = None
+        self.topLevelChanged.connect(self.watch_window)
+        self.visibilityChanged.connect(self.watch_window)
+        # Qt resets these names when it updates the native dock controls.
+        self.topLevelChanged.connect(self.translate_title_controls, Qt.QueuedConnection)
+        self.visibilityChanged.connect(self.translate_title_controls, Qt.QueuedConnection)
+
+    def translate_title_controls(self):
+        labels = (
+            ('Historie abtrennen', 'Historie schliessen') if self.language == 'de' else
+            ('Detach history', 'Close history')
+        )
+        for name, label in zip(('qt_dockwidget_floatbutton', 'qt_dockwidget_closebutton'), labels):
+            button = self.findChild(QAbstractButton, name)
+            if button is not None:
+                button.setAccessibleName(label)
+                button.setToolTip(label)
+
+    def watch_window(self):
+        if self.screen_connection is not None:
+            QObject.disconnect(self.screen_connection)
+            self.screen_connection = None
+        handle = self.windowHandle() if self.isFloating() and self.isVisible() else None
+        if handle is not None:
+            self.screen_connection = handle.screenChanged.connect(self.watch_screen)
+        self.watch_screen(handle.screen() if handle is not None else None)
+
+    def watch_screen(self, screen):
+        if self.work_area_connection is not None:
+            QObject.disconnect(self.work_area_connection)
+            self.work_area_connection = None
+        if screen is not None:
+            self.work_area_connection = screen.availableGeometryChanged.connect(self.fit_to_screen)
+            QTimer.singleShot(0, self, self.fit_to_screen)
+
+    def fit_to_screen(self):
+        if self.isFloating() and self.isVisible() and not self.isMinimized():
+            fit_to_work_area(self)
+
+
+class RemoteFolderModel(QStandardItemModel):
+    path_role = Qt.UserRole + 1
+    loaded_role = Qt.UserRole + 2
+
+    def __init__(self, pane, profile, root):
+        super().__init__(pane)
+        self.profile, self.root = dict(profile) if profile else None, root
+        self.folders = {}
+        self.folder_icon = pane.style().standardIcon(QStyle.SP_DirIcon)
+        if profile:
+            label = profile['name']
+            icon = provider_icon(profile['kind'])
+        else:
+            from .provider_mounts import mount_namespace_path
+            mount = mount_namespace_path(root)
+            label = mount.name or mount.drive
+            icon = pane.style().standardIcon(QStyle.SP_DriveNetIcon)
+        self.appendRow(self.folder(root, label, icon))
+
+    def update_display_name(self, profile):
+        if self.profile and self.profile != profile and dict(self.profile, name=profile['name']) == profile:
+            self.profile = dict(profile)
+            self.folders[self.root].setText(profile['name'])
+
+    def folder(self, path, label, icon=None):
+        item = QStandardItem(icon if icon and not icon.isNull() else self.folder_icon, label)
+        item.setEditable(False)
+        item.setData(str(path), self.path_role)
+        placeholder = QStandardItem()
+        placeholder.setEnabled(False)
+        item.appendRow(placeholder)
+        self.folders[path] = item
+        return item
+
+    def ensure_path(self, path):
+        current = self.root
+        for component in path.relative_to(current).parts:
+            child = current / component
+            if child not in self.folders:
+                parent = self.folders[current]
+                if parent.rowCount() == 1 and parent.child(0).data(self.path_role) is None:
+                    parent.removeRow(0)
+                parent.appendRow(self.folder(child, component))
+            current = child
+        return self.folders[current]
+
+    def populate(self, path, entries):
+        current = self.ensure_path(path)
+        names = {path / entry.name: entry.name for entry in entries
+                 if entry.directory and not any(char in entry.name for char in ('\\', ':'))
+                 and Path(entry.name).parts == (entry.name,)}
+        for row in range(current.rowCount() - 1, -1, -1):
+            value = current.child(row).data(self.path_role)
+            if value is None or Path(value) not in names:
+                if value is not None:
+                    removed = Path(value)
+                    for descendant in tuple(self.folders):
+                        if descendant.is_relative_to(removed):
+                            del self.folders[descendant]
+                current.removeRow(row)
+        for child, label in sorted(names.items(), key=lambda pair: pair[1].casefold()):
+            if child not in self.folders:
+                current.appendRow(self.folder(child, label))
+        current.setData(True, self.loaded_role)
+        return current.index()
+
+
+@dataclass
+class PaneTab:
+    location: tuple
+    navigation: list
+    navigation_index: int
 
 
 class Pane(QFrame):
-    def __init__(self, main, number, directory):
+    activation_events = (QEvent.MouseButtonPress, QEvent.MouseButtonDblClick, QEvent.FocusIn)
+    MAX_TABS = 32
+
+    def __init__(self, main, number, directory, *, online_restore=None):
         super().__init__()
         self.main, self.number = main, number
         self.directory, self.archive, self.prefix = Path(directory), None, ''
         self.navigation, self.nav_index = [], -1
         self.generation = 0
+        self.thumbnail_relist_attempted = set()
         self.load_cancel = threading.Event()
+        self.cloud_fallback_timer = QTimer(self)
+        self.cloud_fallback_timer.setSingleShot(True)
+        self.cloud_fallback_timer.setTimerType(Qt.PreciseTimer)
+        self.cloud_fallback_timer.timeout.connect(self.expire_cloud_fallback)
+        self.cloud_fallback_message = ''
+        self.cloud_fallback_expired_message = ''
+        self.cloud_archive_selections = {}
+        self.opening_cloud_archive = False
         self.remote = False
         self.setObjectName('pane')
         self.setProperty('side', str(number))
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(10, 10, 10, 8)
-        layout.setSpacing(8)
+        layout.setContentsMargins(8, 6, 8, 5)
+        layout.setSpacing(4)
         title_row = QHBoxLayout()
         self.title = QLabel()
         self.title.setTextFormat(Qt.PlainText)
         self.title.setObjectName('paneTitle')
-        title_row.addWidget(self.title)
-        title_row.addStretch()
+        self.title.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+        title_row.addWidget(self.title, 1)
         self.selected_label = QLabel()
         self.selected_label.setObjectName('muted')
         title_row.addWidget(self.selected_label)
         layout.addLayout(title_row)
+        if os.name == 'nt':
+            tabs_row = QHBoxLayout()
+            tabs_row.setSpacing(4)
+            self.tab_bar = QTabBar()
+            self.tab_bar.setObjectName('paneTabs')
+            self.tab_bar.setElideMode(Qt.ElideMiddle)
+            self.tab_bar.setExpanding(False)
+            self.tab_bar.setUsesScrollButtons(True)
+            self.tab_bar.setDocumentMode(True)
+            self.tab_bar.setDrawBase(False)
+            tabs_row.addWidget(self.tab_bar, 1)
+            self.add_tab_button = QPushButton('+')
+            self.add_tab_button.setFixedWidth(28)
+            self.add_tab_button.clicked.connect(self.new_tab)
+            tabs_row.addWidget(self.add_tab_button)
+            layout.addLayout(tabs_row)
         navigation = QHBoxLayout()
         for label, hint, callback in [('‹', 'Alt+Left', lambda: self.travel(-1)),
                                       ('›', 'Alt+Right', lambda: self.travel(1)),
@@ -385,30 +838,56 @@ class Pane(QFrame):
             button.setToolTip(hint)
             button.clicked.connect(callback)
             navigation.addWidget(button)
-        self.path_edit = QLineEdit()
+        self.path_edit = PathEdit() if os.name == 'nt' else QLineEdit()
         self.path_edit.setAccessibleName(f'Path {number}')
         self.path_edit.returnPressed.connect(self.navigate_text)
         navigation.addWidget(self.path_edit, 1)
         layout.addLayout(navigation)
-        splitter = QSplitter(Qt.Horizontal)
-        self.tree_model = QFileSystemModel(self)
+        splitter = FilePaneSplitter() if os.name == 'nt' else QSplitter(Qt.Horizontal)
+        if os.name == 'nt':
+            splitter.setObjectName('filePaneSplitter')
+            splitter.setHandleWidth(8)
+        self.tree_model = WindowsFolderModel(self) if os.name == 'nt' else QFileSystemModel(self)
         self.tree_model.setFilter(QDir.AllDirs | QDir.NoDotAndDotDot | (QDir.Hidden if main.hidden else QDir.Filter(0)))
         self.tree_model.setRootPath('' if os.name == 'nt' else '/')
         self.tree = FolderTree(self)
+        self.tree.setObjectName('folderTree')
         self.tree.setModel(self.tree_model)
         self.tree.setRootIndex(self.tree_model.index('' if os.name == 'nt' else '/'))
         for column in range(1, 4):
             self.tree.hideColumn(column)
-        self.tree.clicked.connect(lambda index: self.navigate(Path(self.tree_model.filePath(index))))
+        self.remote_tree = None
+        self.remote_tree_cancel = {}
+        self.tree.clicked.connect(self.open_tree_folder)
+        self.tree.activated.connect(self.activate_remote_tree_folder)
+        self.tree.expanded.connect(self.expand_remote_tree)
         self.tree_model.directoryLoaded.connect(self.tree_directory_loaded)
-        self.tree.setMinimumWidth(150)
+        self.tree.setMinimumWidth(110)
         self.tree.setTextElideMode(Qt.ElideNone)
         self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.tree.header().setStretchLastSection(False)
-        splitter.addWidget(self.tree)
+        if os.name == 'nt':
+            tree_panel = QWidget()
+            tree_panel.setObjectName('treePanel')
+            tree_layout = QVBoxLayout(tree_panel)
+            tree_layout.setContentsMargins(5, 4, 3, 3)
+            tree_layout.setSpacing(2)
+            self.tree_label = QLabel()
+            self.tree_label.setObjectName('paneSectionLabel')
+            tree_layout.addWidget(self.tree_label)
+            tree_layout.addWidget(self.tree, 1)
+            splitter.addWidget(tree_panel)
+        else:
+            splitter.addWidget(self.tree)
         right = QWidget()
+        right.setMinimumWidth(170)
         right_layout = QVBoxLayout(right)
         right_layout.setContentsMargins(0, 0, 0, 0)
+        right_layout.setSpacing(3)
+        if os.name == 'nt':
+            self.files_label = QLabel()
+            self.files_label.setObjectName('paneSectionLabel')
+            right_layout.addWidget(self.files_label)
         self.filter = QLineEdit()
         self.filter.setClearButtonEnabled(True)
         right_layout.addWidget(self.filter)
@@ -437,22 +916,27 @@ class Pane(QFrame):
         self.filter.textChanged.connect(lambda _: self.selection_changed())
         self.table = FileTable(self)
         self.table.setModel(self.proxy)
+        if os.name == 'nt':
+            self.filter.textChanged.connect(self.table.cancel_hidden_thumbnails)
+        self.table.horizontalHeader().setMinimumSectionSize(56)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
-        for column, width in ((1, 90), (2, 70), (3, 125)):
-            self.table.setColumnWidth(column, width)
         self.table.sortByColumn(0, Qt.AscendingOrder)
         self.table.doubleClicked.connect(lambda index: self.open_entry(self.entry_at(index)))
         self.table.selectionModel().selectionChanged.connect(self.selection_changed)
-        right_layout.addWidget(self.table)
+        if os.name != 'nt':
+            right_layout.addWidget(self.table)
         self.message = QLabel()
         self.message.setWordWrap(True)
         self.message.setObjectName('muted')
+        if os.name == 'nt':
+            self.message.hide()
         right_layout.addWidget(self.message)
         self.thumbnail_status = QLabel()
         self.thumbnail_status.setObjectName('muted')
         self.thumbnail_status.setWordWrap(True)
         self.thumbnail_status.setTextFormat(Qt.PlainText)
-        right_layout.addWidget(self.thumbnail_status)
+        if os.name != 'nt':
+            right_layout.addWidget(self.thumbnail_status)
         loading_row = QHBoxLayout()
         self.loading_bar = QProgressBar()
         self.loading_bar.setRange(0, 0)
@@ -462,23 +946,30 @@ class Pane(QFrame):
         self.stop_loading.clicked.connect(self.cancel_loading)
         self.stop_loading.hide()
         self.retry_loading = QPushButton('Erneut laden / Retry')
-        self.retry_loading.clicked.connect(lambda: self.refresh())
+        self.repair_profile = None
+        self.reconfirm_profile = None
+        self.retry_loading.clicked.connect(self.retry_or_repair)
         self.retry_loading.hide()
         loading_row.addWidget(self.loading_bar)
         loading_row.addWidget(self.stop_loading)
         loading_row.addWidget(self.retry_loading)
         right_layout.addLayout(loading_row)
+        if os.name == 'nt':
+            right_layout.addWidget(self.table, 1)
+            right_layout.addWidget(self.thumbnail_status)
         splitter.addWidget(right)
         splitter.setStretchFactor(1, 1)
         self.tree_splitter = splitter
+        windows_split = os.name == 'nt'
+        sizes = [180, 460] if windows_split else [280, 350]
+        minimums = [tree_panel.minimumSizeHint().width(), right.minimumWidth()] if windows_split else [150, 240]
         saved_sizes = main.settings.value(f'pane{number}_tree_sizes')
         if isinstance(saved_sizes, list) and len(saved_sizes) == 2:
             try:
-                splitter.setSizes([max(150, int(saved_sizes[0])), max(240, int(saved_sizes[1]))])
+                sizes = [max(minimum, int(size)) for size, minimum in zip(saved_sizes, minimums)]
             except (ValueError, TypeError):
-                splitter.setSizes([280, 350])
-        else:
-            splitter.setSizes([280, 350])
+                pass
+        splitter.setSizes(sizes)
         splitter.splitterMoved.connect(lambda *_: main.settings.setValue(f'pane{number}_tree_sizes', splitter.sizes()))
         layout.addWidget(splitter, 1)
         self.watcher = QFileSystemWatcher(self)
@@ -487,19 +978,23 @@ class Pane(QFrame):
         self.refresh_timer.setInterval(250)
         self.refresh_timer.timeout.connect(lambda: self.refresh() if not self.main.busy else None)
         self.watcher.directoryChanged.connect(lambda _: self.refresh_timer.start())
-        self.navigate(self.directory)
+        self.navigate(self.directory, online_restore=online_restore)
+        if os.name == 'nt':
+            self.restore_tabs(online_restore is not None)
         QApplication.instance().installEventFilter(self)
 
     def eventFilter(self, watched, event):
         # Include labels, empty margins, headers, scrollbars and later-created
         # children; focus in an editor must keep its normal editing behaviour.
-        if (event.type() in (QEvent.MouseButtonPress, QEvent.MouseButtonDblClick, QEvent.FocusIn)
-                and isinstance(watched, QWidget)
+        kind = event.type()
+        if kind not in self.activation_events:
+            return False
+        if (isinstance(watched, QWidget)
                 and (watched is self or self.isAncestorOf(watched))
                 and self in self.main.panes):
             if self.main.active is not self:
                 self.main.activate(self)
-            if event.type() != QEvent.FocusIn and watched.focusPolicy() == Qt.NoFocus:
+            if kind != QEvent.FocusIn and watched.focusPolicy() == Qt.NoFocus:
                 target = watched
                 while target is not None and target is not self and target.focusPolicy() == Qt.NoFocus:
                     target = target.parentWidget()
@@ -508,11 +1003,102 @@ class Pane(QFrame):
                 target.setFocus(Qt.MouseFocusReason)
         return super().eventFilter(watched, event)
 
+    def restore_tabs(self, has_saved_online_view):
+        try:
+            data = json.loads(self.main.settings.value(f'pane{self.number}_tabs', '{}'))
+            directories = data['directories']
+            index = data['selected']
+            if not 0 <= index < len(directories) <= self.MAX_TABS:
+                raise ValueError()
+            if not all(isinstance(value, str) and Path(value).is_absolute() for value in directories):
+                raise ValueError()
+        except (KeyError, ValueError, TypeError):
+            directories, index = [str(self.directory)], 0
+        if not has_saved_online_view:
+            directories[index] = str(self.directory)
+        self.tab_sessions = [
+            PaneTab((Path(directory), None, ''), [(Path(directory), None, '')], 0) for directory in directories
+        ]
+        self.tab_index = index
+        for tab in self.tab_sessions:
+            self.tab_bar.addTab(self.tab_title(tab.location))
+        self.tab_bar.setCurrentIndex(index)
+        self.tab_bar.setTabsClosable(len(self.tab_sessions) > 1)
+        self.update_active_tab()
+        self.tab_bar.currentChanged.connect(self.switch_tab)
+        self.tab_bar.tabCloseRequested.connect(self.close_tab)
+        self.save_tabs()
+
+    def tab_title(self, location, online_location=None):
+        directory, archive, _ = location
+        label = (archive or directory).name or str(directory)
+        if not archive and online_location and not online_location[1]:
+            label = online_location[0]['name']
+        return label.replace('&', '&&')
+
+    def update_active_tab_title(self, online_location):
+        title = self.tab_title(self.location(), online_location)
+        if self.tab_bar.tabText(self.tab_index) != title:
+            self.tab_bar.setTabText(self.tab_index, title)
+
+    def update_active_tab(self):
+        from .external_cloud import profile_at_path
+
+        self.tab_bar.setEnabled(not self.remote)
+        self.add_tab_button.setEnabled(not self.remote and len(self.tab_sessions) < self.MAX_TABS)
+        self.update_active_tab_title(profile_at_path(self.main, self.directory) if self.remote else None)
+        self.tab_bar.setTabToolTip(self.tab_index, self.path_edit.text())
+
+    def save_tabs(self):
+        data = {'directories': [str(tab.location[0]) for tab in self.tab_sessions], 'selected': self.tab_index}
+        self.main.settings.setValue(f'pane{self.number}_tabs', json.dumps(data, ensure_ascii=False))
+
+    def new_tab(self):
+        if self.remote or len(self.tab_sessions) >= self.MAX_TABS:
+            return
+        location = self.location()
+        self.tab_sessions.append(PaneTab(location, [location], 0))
+        index = self.tab_bar.addTab(self.tab_title(location))
+        self.tab_bar.setTabsClosable(True)
+        self.tab_bar.setCurrentIndex(index)
+
+    def switch_tab(self, index):
+        if index < 0 or self.remote:
+            return
+        tab = self.tab_sessions[index]
+        self.tab_index = index
+        self.navigation = tab.navigation
+        self.nav_index = tab.navigation_index
+        self.navigate(*tab.location, remember=False)
+
+    def close_tab(self, index=None):
+        if self.remote or len(self.tab_sessions) <= 1:
+            return
+        current = self.tab_index
+        if index is None:
+            index = current
+        self.tab_sessions.pop(index)
+        next_tab = min(current, len(self.tab_sessions) - 1) if index == current else current - int(index < current)
+        with QSignalBlocker(self.tab_bar):
+            self.tab_bar.removeTab(index)
+            self.tab_bar.setCurrentIndex(next_tab)
+            self.tab_bar.setTabsClosable(len(self.tab_sessions) > 1)
+        if index == current:
+            self.switch_tab(next_tab)
+        else:
+            self.tab_index = next_tab
+            self.save_tabs()
+        self.add_tab_button.setEnabled(True)
+
     def location(self):
         return (self.directory, self.archive, self.prefix)
 
-    def navigate(self, directory, archive=None, prefix='', remember=True):
+    def navigate(self, directory, archive=None, prefix='', remember=True, *, archive_rows=None,
+                 online_restore=None, confirm_saved_parent=False):
         self.main.activate(self)
+        self.opening_cloud_archive = False
+        self.online_restore = online_restore
+        self.confirm_saved_parent = confirm_saved_parent
         directory = Path(os.path.abspath(directory))
         previous_directory, previous_archive, previous_prefix = self.location()
         self.return_selection = None
@@ -535,17 +1121,171 @@ class Pane(QFrame):
         self.filter.clear()
         if self.watcher.directories():
             self.watcher.removePaths(self.watcher.directories())
-        self.remote = remote_location(directory)
+        self.remote = online_restore is not None or remote_location(directory)
+        self.prepare_remote_tree()
+        if hasattr(self, 'tab_sessions'):
+            self.update_active_tab()
+            if not self.remote:
+                self.tab_sessions[self.tab_index] = PaneTab(self.location(), self.navigation, self.nav_index)
+                self.save_tabs()
         if not self.remote:
             self.watcher.addPath(str(directory))
         self.main.settings.setValue(f'pane{self.number}', str(directory))
         self.sync_tree()
-        self.refresh()
+        if online_restore is not None:
+            self.show_online_restore_loading()
+        else:
+            self.refresh(archive_rows=archive_rows)
+
+    def show_listing_message(self, message):
+        self.message.setText(message)
+        if os.name == 'nt':
+            self.message.setVisible(bool(message))
+
+    def show_online_restore_loading(self):
+        self.retry_loading.hide()
+        self.loading_bar.show()
+        self.show_listing_message(self.main.tr_key('loading'))
+
+    def show_online_restore_error(self, error):
+        self.loading_bar.hide()
+        self.repair_profile = None
+        self.reconfirm_profile = None
+        if self.online_restore is not None and getattr(error, 'reconfirm_binding', False):
+            self.reconfirm_profile = self.online_restore[0]
+            self.retry_loading.setText('Kontobindung bestätigen …' if self.main.language == 'de' else 'Confirm account binding …')
+            self.main.update_online_listing_status(self.reconfirm_profile, state='online_binding_required')
+        elif self.online_restore is not None and getattr(error, 'repair_login', False):
+            self.repair_profile = self.online_restore[0]
+            self.retry_loading.setText('Verbindung reparieren …' if self.main.language == 'de' else 'Repair connection …')
+            self.main.update_online_listing_status(self.repair_profile, state='online_sign_in_required')
+        else:
+            self.retry_loading.setText('Erneut laden / Retry')
+        self.retry_loading.show()
+        self.show_listing_message(str(error))
 
     def tree_directory_loaded(self, *_):
         if any(getattr(pane.table, 'file_drag', None) for pane in self.main.panes):
             return  # Loading a hovered folder must not scroll the tree away.
         self.sync_tree()
+
+    def folder_tree_path(self, index):
+        if not index.isValid():
+            return None
+        if self.remote_tree is not None:
+            path = index.data(RemoteFolderModel.path_role)
+            return Path(path) if path else None
+        return Path(self.tree_model.filePath(index)) if self.tree_model.isDir(index) else None
+
+    def open_tree_folder(self, index):
+        path = self.folder_tree_path(index)
+        if path is not None:
+            self.navigate(path)
+
+    def activate_remote_tree_folder(self, index):
+        if self.remote_tree is not None and self.folder_tree_path(index) != self.directory:
+            self.open_tree_folder(index)
+
+    def prepare_remote_tree(self, *, reset=False):
+        profile = root = None
+        if os.name == 'nt' and self.remote and not self.archive:
+            from .external_cloud import KINDS, profile_at_path, root_for
+            from .provider_mounts import mount_namespace_path, mounted_provider_roots, rclone_mount
+            from .server_connections import SERVER_KINDS
+            from .windows_native import lexical_remote_location
+            location = profile_at_path(self.main, self.directory, KINDS.union(SERVER_KINDS))
+            if location is not None:
+                profile = location[0]
+                root = root_for(self.main, profile)
+            elif (mount := rclone_mount(self.directory)) and mount[0] in mounted_provider_roots():
+                root = mount[0]
+            else:
+                # Keep the UNC alias or drive letter. Never resolve a network path in Qt.
+                anchor = Path(self.directory.anchor)
+                drive = mount_namespace_path(anchor).drive
+                unc = drive.startswith('\\\\') and not drive.startswith(('\\\\?\\', '\\\\.\\'))
+                if unc or (len(drive) == 2 and drive.endswith(':') and lexical_remote_location(anchor)):
+                    root = anchor
+        if root is not None:
+            if reset or self.remote_tree is None or (self.remote_tree.root, self.remote_tree.profile) != (root, profile):
+                old = self.remote_tree
+                self.cancel_remote_tree()
+                self.remote_tree = RemoteFolderModel(self, profile, root)
+                self.tree.setModel(self.remote_tree)
+                if old is not None:
+                    old.deleteLater()
+            self.tree.setCurrentIndex(QModelIndex())
+        elif self.remote_tree is not None:
+            old = self.remote_tree
+            self.cancel_remote_tree()
+            self.remote_tree = None
+            self.tree.setModel(self.tree_model)
+            self.tree.setRootIndex(self.tree_model.index(''))
+            for column in range(1, 4):
+                self.tree.hideColumn(column)
+            old.deleteLater()
+
+    def cancel_remote_tree(self):
+        for cancel in self.remote_tree_cancel.values():
+            cancel.set()
+        self.remote_tree_cancel.clear()
+
+    def select_remote_tree_folder(self, directory, entries, parent_entries):
+        model = self.remote_tree
+        with QSignalBlocker(self.tree):
+            if parent_entries is not None:
+                model.populate(directory.parent, parent_entries)
+            index = model.populate(directory, entries)
+            self.tree.expand(index)
+            parent = index.parent()
+            while parent.isValid():
+                self.tree.expand(parent)
+                parent = parent.parent()
+            self.tree.setCurrentIndex(index)
+            self.tree.scrollTo(index)
+
+    def expand_remote_tree(self, index):
+        model = self.remote_tree
+        if model is None or index.data(RemoteFolderModel.loaded_role):
+            return
+        directory = self.folder_tree_path(index)
+        if directory is None or directory in self.remote_tree_cancel or self.main.closing:
+            return
+        from .online_ui import list_cloud
+        from .cloud_listing import CloudAccountCheckError, CloudAuthenticationError
+        from .server_connections import SERVER_KINDS
+        cancel = threading.Event()
+        self.remote_tree_cancel[directory] = cancel
+        hidden = self.main.hidden
+
+        def read_folders():
+            if model.profile is None or model.profile['kind'] in SERVER_KINDS:
+                return listing(directory, hidden, cancel=cancel)
+            return list_cloud(self.main, model.profile, directory, cancel)
+
+        task = Task(read_folders)
+
+        def done(rows, error):
+            if self.remote_tree is not model or cancel.is_set():
+                return
+            self.remote_tree_cancel.pop(directory, None)
+            item = model.folders.get(directory)
+            if item is None:
+                return
+            warning = getattr(rows, 'warning', '')
+            if isinstance(error, (CloudAccountCheckError, CloudAuthenticationError)):
+                self.prepare_remote_tree(reset=True)
+                return
+            if error or warning:
+                item.setToolTip(str(error) if error else warning)
+                return
+            item.setToolTip('')
+            visible = [row for row in rows if self.main.hidden or not row.name.startswith('.')]
+            with QSignalBlocker(self.tree):
+                model.populate(directory, visible)
+
+        task.signals.result.connect(done, Qt.QueuedConnection)
+        self.main.start_background(task)
 
     def sync_tree(self):
         if self.remote or getattr(self.main, "closing", False):
@@ -584,19 +1324,50 @@ class Pane(QFrame):
         else:
             self.navigate(self.directory.parent)
 
+    def retry_or_repair(self):
+        if self.reconfirm_profile is not None:
+            profile = self.reconfirm_profile
+            if self.online_restore is not None:
+                self.main.confirm_cloud_binding(profile, on_confirm=lambda: self.main.retry_online_restore(profile))
+            else:
+                self.main.confirm_cloud_binding(profile)
+        elif self.repair_profile is not None:
+            self.main.edit_online_profile(self.repair_profile)
+        else:
+            self.refresh()
+
     def cancel_loading(self):
+        self.repair_profile = None
+        self.reconfirm_profile = None
+        self.retry_loading.setText('Erneut laden / Retry')
+        self.opening_cloud_archive = False
         self.load_cancel.set()
         self.generation += 1
         self.loading_bar.hide()
         self.stop_loading.hide()
         self.retry_loading.show()
-        self.message.setText('Abgebrochen / Cancelled')
+        self.show_listing_message('Abgebrochen / Cancelled')
 
-    def refresh(self, automatic=False):
-        if getattr(self.main, "closing", False):
+    def expire_cloud_fallback(self):
+        self.listed_location = None
+        self.model.replace([])
+        if self.remote_tree is not None:
+            self.prepare_remote_tree(reset=True)
+        self.selection_changed()
+        if self.message.text() == self.cloud_fallback_message:
+            self.show_listing_message(self.cloud_fallback_expired_message)
+
+    def refresh(self, automatic=False, *, archive_rows=None):
+        # A provider discovery refresh must not cancel a user-initiated archive check.
+        if getattr(self.main, "closing", False) or self.opening_cloud_archive:
+            return
+        if self.online_restore is not None:
+            if not automatic:
+                self.main.retry_online_restore(self.online_restore[0])
             return
         if not automatic:
             self.cloud_retry_count = 0
+            self.thumbnail_relist_attempted.clear()
         self.main.thumbnails.cancel_remote(self)
         self.load_cancel.set()
         self.load_cancel = threading.Event()
@@ -604,20 +1375,40 @@ class Pane(QFrame):
         self.generation += 1
         generation = self.generation
         directory, archive, prefix = self.location()
-        self.message.setText(self.main.tr_key('loading'))
-        if getattr(self, 'listed_location', None) != self.location():
+        tree_request = self.remote_tree_cancel.pop(directory, None)
+        if tree_request is not None:
+            tree_request.set()
+        archive_selection = self.cloud_archive_selections.get(archive)
+        self.message.setToolTip('')
+        self.show_listing_message(self.main.tr_key('loading'))
+        if self.confirm_saved_parent or getattr(self, 'listed_location', None) != self.location():
+            self.cloud_fallback_timer.stop()
             self.model.replace([])
         self.loading_bar.show()
         self.stop_loading.show()
+        self.repair_profile = None
+        self.reconfirm_profile = None
+        self.retry_loading.setText('Erneut laden / Retry')
         self.retry_loading.hide()
         hidden = self.main.hidden
+        local_thumbnails = os.name == 'nt' and not self.remote
+        windows_network = os.name == 'nt' and self.remote
         profile = None
         if self.remote and not archive:
-            from .external_cloud import root_for
-            profile = next((dict(row) for row in self.main.online_profiles + self.main.external_cloud_profiles
-                            if row['kind'] in ('onedrive', 'drive', 'dropbox', 'iclouddrive') and
-                            (directory == root_for(self.main, row) or
-                             root_for(self.main, row) in directory.parents)), None)
+            from .external_cloud import KINDS, profile_at_path
+            location = profile_at_path(self.main, directory, KINDS)
+            if location is not None:
+                profile = dict(location[0])
+        from .cloud_listing import CloudAccountCheckError, CloudAuthenticationError, CloudError, LISTING_TIMEOUT
+        from .cloud_config import CLOUD_PROVIDERS
+        guarded = os.name == 'nt' and profile and profile['kind'] in CLOUD_PROVIDERS and not profile.get('external')
+        confirm_parent = bool(self.confirm_saved_parent and guarded and profile['kind'] == 'onedrive')
+        awaiting_parent = ('Gespeicherter OneDrive-Ordner wartet auf Bestätigung.' if self.main.language == 'de' else
+                           'Waiting to verify the saved OneDrive folder.')
+        # The bound listing has separate deadlines for the two account checks and the provider read.
+        timeout = 3 * LISTING_TIMEOUT + 2 if guarded else LISTING_TIMEOUT + 2 if profile else 17
+        if confirm_parent:
+            timeout *= 2
         started = time.monotonic()
         timer = QTimer(self)
         timer.setInterval(250)
@@ -626,43 +1417,108 @@ class Pane(QFrame):
                 timer.stop()
                 return
             elapsed = time.monotonic() - started
-            self.message.setText(f'{self.main.tr_key("loading")} · {human_duration(elapsed, self.main.language)} · {"Cloud" if profile else "Netzwerk / Network"}')
-            if elapsed >= (32 if profile else 17):
+            self.show_listing_message(f'{self.main.tr_key("loading")} · {human_duration(elapsed, self.main.language)} · {"Cloud" if profile else "Netzwerk / Network"}')
+            if elapsed >= timeout:
                 self.cancel_loading()
-                self.message.setText('Verbindung antwortet nicht rechtzeitig. Erneut laden oder anderen Ordner öffnen. / Connection timed out; retry or open another folder.')
+                self.show_listing_message('Verbindung antwortet nicht rechtzeitig. Erneut laden oder anderen Ordner öffnen. / Connection timed out; retry or open another folder.')
                 timer.stop()
         if self.remote:
             timer.timeout.connect(waiting)
             timer.start()
+        confirmed_parent_entries = None
+
         def work():
+            nonlocal confirmed_parent_entries
             if cancel.is_set():
                 return []
             if profile:
                 from .online_ui import list_cloud
                 from .cloud_listing import CloudRows
+                if confirm_parent:
+                    siblings = list_cloud(self.main, profile, directory.parent, cancel)
+                    if getattr(siblings, 'warning', ''):
+                        # A cached list may be shown in an open pane, but never validates a saved path.
+                        return CloudRows([], awaiting_parent, retry_at=getattr(siblings, 'retry_at', None))
+                    if not any(entry.directory and Path(entry.name) == Path(directory.name) for entry in siblings):
+                        raise CloudError('Gespeicherter OneDrive-Ordner nicht gefunden. / Saved OneDrive folder not found.')
+                    confirmed_parent_entries = [entry for entry in siblings if hidden or not entry.name.startswith('.')]
                 rows = list_cloud(self.main, profile, directory, cancel)
+                if confirm_parent and getattr(rows, 'warning', ''):
+                    return CloudRows([], awaiting_parent, retry_at=getattr(rows, 'retry_at', None))
                 return CloudRows([entry for entry in rows if hidden or not entry.name.startswith('.')],
-                                 getattr(rows, 'warning', ''))
-            return archive_listing(archive, prefix) if archive else listing(directory, hidden, cancel=cancel)
+                                 getattr(rows, 'warning', ''), expires_at=getattr(rows, 'expires_at', None),
+                                 retry_at=getattr(rows, 'retry_at', None))
+            if archive:
+                if archive_rows is not None:
+                    return archive_rows
+                return self.read_archive(archive, prefix, archive_selection, cancel)
+            rows = listing(directory, hidden, cancel=cancel)
+            if local_thumbnails and not cancel.is_set():
+                from .windows_native import lexical_remote_location, thumbnail_versions
+                media = {entry.name: entry for entry in rows if not entry.directory and not entry.error
+                         and media_kind(entry.name) in ('image', 'video')}
+                if media and not lexical_remote_location(directory):
+                    try:
+                        versions = thumbnail_versions(directory, media, cancel)
+                    except OSError:
+                        versions = {}
+                    # Drivers without file-version metadata still get fresh icons after F5.
+                    listing_version = ('listing', time.monotonic_ns())
+                    for name, entry in media.items():
+                        entry.thumbnail_version = versions.get(name, listing_version)
+            elif windows_network and rows and not cancel.is_set():
+                from .operations import windows_smb_share
+                from .windows_native import thumbnail_versions
+                share = windows_smb_share(directory)
+                if share:
+                    # A drive mapped to a subdirectory and the UNC root share the same lane.
+                    share = Path(share).drive.casefold()
+                    listing_version = ('smb-listing', time.monotonic_ns())
+                    images = {entry.name: entry for entry in rows if not (entry.directory or entry.error)
+                              and media_kind(entry.name) == 'image'}
+                    try:
+                        versions = thumbnail_versions(directory, images, cancel, smb=True) if images else {}
+                    except OSError:
+                        versions = {}
+                    for name, entry in images.items():
+                        entry.thumbnail_share = share
+                        entry.thumbnail_version = listing_version
+                        entry.thumbnail_snapshot = versions.get(name, ())
+            return rows
         task = Task(work)
         def done(entries, error):
             timer.stop()
             timer.deleteLater()
             if generation != self.generation:
                 return
+            self.cloud_fallback_timer.stop()
             self.loading_bar.hide()
             self.stop_loading.hide()
             warning = getattr(entries, 'warning', '')
             retryable = bool(getattr(error, 'retryable', False) or warning)
+            if profile and getattr(error, 'reconfirm_binding', False):
+                self.reconfirm_profile = profile
+                self.retry_loading.setText('Kontobindung bestätigen …' if self.main.language == 'de' else 'Confirm account binding …')
+                self.main.update_online_listing_status(profile, state='online_binding_required')
+            elif profile and not profile.get('external') and getattr(error, 'repair_login', False):
+                self.repair_profile = profile
+                self.retry_loading.setText('Verbindung reparieren …' if self.main.language == 'de' else 'Repair connection …')
+                self.main.update_online_listing_status(profile, state='online_sign_in_required')
+            elif profile and not error and not warning:
+                self.confirm_saved_parent = False
+                self.main.update_online_listing_status(profile, state='online_connected')
             self.retry_loading.setVisible(bool(error or warning))
-            preserved = bool(error and retryable and getattr(self, 'listed_location', None) == self.location())
             same_location = getattr(self, 'listed_location', None) == self.location()
             selected = {(str(entry.path), entry.member) for entry in self.selected()} if same_location else set()
             current = self.entry_at(self.table.currentIndex()) if same_location else None
             current_key = (str(current.path), current.member) if current else None
-            if not preserved:
-                self.model.replace(entries or [])
-            if not error:
+            self.model.replace(entries or [])
+            if self.remote_tree is not None:
+                if isinstance(error, (CloudAccountCheckError, CloudAuthenticationError)):
+                    self.prepare_remote_tree(reset=True)
+                elif not error and not warning:
+                    self.select_remote_tree_folder(directory, entries, confirmed_parent_entries)
+            if not error and not (confirm_parent and warning):
                 self.listed_location = (directory, archive, prefix)
                 for row, entry in enumerate(self.model.entries):
                     key = (str(entry.path), entry.member)
@@ -681,24 +1537,73 @@ class Pane(QFrame):
                         if entry.name == name:
                             index = self.proxy.mapFromSource(self.model.index(row, 0))
                             if index.isValid():
-                                self.table.selectRow(index.row())
-                                self.table.setCurrentIndex(index)
+                                selection = self.table.selectionModel()
+                                selection.setCurrentIndex(index, QItemSelectionModel.NoUpdate)
+                                selection.select(index, QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
                                 self.table.scrollTo(index)
+                                if os.name == 'nt':
+                                    def reveal_return_row(index=index):
+                                        if (not self.main.closing and self.main.active is self
+                                                and generation == self.generation and self.table.currentIndex() == index):
+                                            self.table.reveal_row(index, QAbstractItemView.PositionAtTop)
+                                    QTimer.singleShot(0, self.table, reveal_return_row)
                             break
                     self.return_selection = None
             message = str(error) if error else warning or (self.main.tr_key('empty') if not entries else '')
-            if preserved and self.model.entries:
-                message = 'Zuletzt geladene Dateiliste / Last loaded listing · ' + message
-            self.message.setText(message)
+            if isinstance(error, CloudAuthenticationError):
+                message = self.main.tr_key('online_authentication_error')
+            if os.name == 'nt' and error and not profile and archive is None:
+                code = getattr(error, 'winerror', None)
+                german = self.main.language == 'de'
+                if code == 1005:
+                    message = ('Windows erkennt das Dateisystem dieses Laufwerks nicht.' if german else
+                               'Windows does not recognize this drive’s file system.')
+                    self.message.setToolTip(str(error))
+                elif code in (21, 1112, 1117, 1167):
+                    message = ('Laufwerk nicht lesbar. Prüfe die Verbindung und lade erneut.' if german else
+                               'Cannot read the drive. Check its connection, then retry.')
+                    self.message.setToolTip(str(error))
+                elif not self.remote:
+                    if isinstance(error, NotADirectoryError) or code == 267:
+                        message = ('Dieser Pfad führt zu keinem Ordner.' if german else
+                                   'This path does not point to a folder.')
+                    elif isinstance(error, FileNotFoundError) or code in (2, 3):
+                        message = ('Ordner nicht gefunden. Prüfe den Pfad.' if german else
+                                   'Folder not found. Check the path.')
+            retry_status = ''
             self.selection_changed()
             if profile and retryable and self.cloud_retry_count < 3 and not cancel.is_set():
                 self.cloud_retry_count += 1
-                delay = self.cloud_retry_count * 10
-                self.message.setText(message + f' · Erneuter Versuch in {delay} s / Retrying')
+                retry_at = getattr(entries, 'retry_at', None)
+                delay = self.cloud_retry_count * 10 if retry_at is None else max(0, retry_at - time.monotonic())
+                retry_status = f' · Erneuter Versuch in {ceil(delay)} s / Retrying'
+
                 def retry():
                     if generation == self.generation and not cancel.is_set() and not self.main.closing:
                         self.refresh(automatic=True)
-                QTimer.singleShot(delay * 1000, self, retry)
+
+                if retry_at is None:
+                    QTimer.singleShot(delay * 1000, self, retry)
+                else:
+                    # A coarse Qt timer can fire before the provider allows a new request.
+                    retry_timer = QTimer(self)
+                    retry_timer.setSingleShot(True)
+                    retry_timer.setTimerType(Qt.PreciseTimer)
+                    retry_timer.timeout.connect(retry)
+                    retry_timer.timeout.connect(retry_timer.deleteLater)
+                    retry_timer.start(ceil(delay * 1000))
+            self.show_listing_message(message + retry_status)
+            expires_at = getattr(entries, 'expires_at', None)
+            if expires_at is not None:
+                self.cloud_fallback_message = self.message.text()
+                expired = ('Gespeicherte Dateiliste abgelaufen.' if self.main.language == 'de'
+                           else 'Cached listing expired.')
+                self.cloud_fallback_expired_message = expired + retry_status
+                remaining = expires_at - time.monotonic()
+                if remaining <= 0:
+                    self.expire_cloud_fallback()
+                else:
+                    self.cloud_fallback_timer.start(int(remaining * 1000) + 1)
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.main.start_background(task)
 
@@ -720,8 +1625,29 @@ class Pane(QFrame):
         self.filter_hint.setText((f'{shown} von {total} Einträgen · Filter aktiv' if de else
                                   f'{shown} of {total} entries · Filter active') if shown else
                                  ('Keine Treffer für diesen Filter.' if de else 'No matches for this filter.'))
-        self.selected_label.setText(f'{len(selected)} {self.main.tr_key("selected")}  ·  '
-            f'{self.proxy.rowCount()} {self.main.tr_key("items")}')
+        summary = (f'{len(selected)} {self.main.tr_key("selected")}  ·  '
+                   f'{shown} {self.main.tr_key("item" if shown == 1 else "items")}')
+        if os.name == 'nt':
+            tooltip = summary
+            if selected:
+                entries = selected
+            elif shown != total:
+                entries = [self.entry_at(self.proxy.index(row, 0)) for row in range(shown)]
+            else:
+                entries = self.model.entries
+            sizes = [entry.size for entry in entries
+                     if not (entry.directory or entry.link or entry.error) and entry.size >= 0
+                     and not (len(entry.provider_version or ()) == 5
+                              and str(entry.provider_version[4]).startswith('application/vnd.google-apps.'))]
+            summary = f'{len(selected)}/{shown}'
+            if sizes:
+                size = human_size(sum(sizes))
+                if len(sizes) != len(entries):
+                    size = f'≥ {size}'
+                tooltip += '\n' + self.main.tr_key('pane_file_size_summary').format(size=size)
+                summary += f'  ·  {size}'
+            self.selected_label.setToolTip(tooltip)
+        self.selected_label.setText(summary)
         if self.main.active is self:
             self.main.update_context_actions()
 
@@ -730,7 +1656,7 @@ class Pane(QFrame):
             return
         self.main.activate(self)
         if entry.error:
-            self.message.setText(entry.error)
+            self.show_listing_message(entry.error)
             return
         if entry.member:
             if entry.directory:
@@ -740,11 +1666,63 @@ class Pane(QFrame):
         elif entry.directory:
             self.navigate(entry.path)
         elif is_archive(entry.path):
-            self.navigate(entry.path.parent, entry.path)
+            try:
+                selected_archive = self.main.cloud_read_selection(entry)
+            except SafetyError as error:
+                self.show_listing_message(str(error))
+                self.main.status.setText(str(error))
+                return
+            if selected_archive is None:
+                self.navigate(entry.path.parent, entry.path)
+            else:
+                self.open_cloud_archive(entry.path, selected_archive)
         else:
             self.main.open_entry(entry)
 
+    def read_archive(self, path, prefix, selection, cancel):
+        if selection is None:
+            return archive_listing(path, prefix)
+        from .cloud_trash import verify_read_selection
+        verify_read_selection(self.main, selection, cancel)
+        rows = archive_listing(path, prefix)
+        verify_read_selection(self.main, selection, cancel)
+        return rows
+
+    def open_cloud_archive(self, path, selection):
+        self.opening_cloud_archive = True
+        self.load_cancel.set()
+        self.load_cancel = threading.Event()
+        self.generation += 1
+        generation = self.generation
+        cancel = self.load_cancel
+        self.show_listing_message(self.main.tr_key('loading'))
+        self.loading_bar.show()
+        self.stop_loading.show()
+        task = Task(lambda: self.read_archive(path, '', selection, cancel))
+
+        def done(rows, error):
+            if generation != self.generation or cancel.is_set() or self.main.closing:
+                return
+            self.opening_cloud_archive = False
+            self.loading_bar.hide()
+            self.stop_loading.hide()
+            if error:
+                self.show_listing_message(str(error))
+                self.main.status.setText(str(error))
+                return
+            self.cloud_archive_selections[path] = selection
+            self.navigate(path.parent, path, archive_rows=rows)
+
+        task.signals.result.connect(done, Qt.QueuedConnection)
+        self.main.start_background(task)
+
     def retranslate(self):
+        if os.name == 'nt':
+            self.tree_label.setText(self.main.tr_key('tree'))
+            self.files_label.setText(self.main.tr_key('files'))
+            label = 'Neuer Ordner-Tab (Strg+T)' if self.main.language == 'de' else 'New folder tab (Ctrl+T)'
+            self.add_tab_button.setAccessibleName(label)
+            self.add_tab_button.setToolTip(label)
         self.filter.setPlaceholderText(self.main.tr_key('filter'))
         de = self.main.language == 'de'
         self.filter.setAccessibleName('Dateien im aktuellen Ordner filtern' if de else 'Filter files in this folder')
@@ -755,22 +1733,35 @@ class Pane(QFrame):
         self.selection_changed()
 
 
+TEXT_PREVIEW_LIMIT = 2 * 1024**2
+
+
 class MainWindow(QMainWindow):
     operation_finished = Signal(object)
 
     def __init__(self, state_dir, left=None, right=None):
         super().__init__()
+        self.work_area_connection = None
         self.state_dir = Path(state_dir)
         self.engine = FileEngine(self.state_dir)
         self.settings = QSettings(str(self.state_dir / 'settings.ini'), QSettings.IniFormat)
         self.location_preferences = load_preferences(self.settings.value('locations', '[]'))
         self.place_order = load_order(self.settings.value('place_order', '[]'))
         try:
-            profiles = json.loads(self.settings.value('online_profiles', '[]'))
-            self.online_profiles = [row for row in profiles if isinstance(row, dict) and isinstance(row.get('id'), str) and row['id'].startswith('oc_') and row['id'][3:].isalnum() and isinstance(row.get('name'), str)] if isinstance(profiles, list) else []
+            raw_profiles = self.settings.value('online_profiles', '[]')
+            if os.name == 'nt':
+                from .external_cloud import read_windows_profiles
+
+                self.online_profiles, _ = read_windows_profiles(
+                    raw_profiles, self.settings.value('online_profile_scope_version', 0))
+            else:
+                profiles = json.loads(raw_profiles)
+                self.online_profiles = [row for row in profiles if isinstance(row, dict) and isinstance(row.get('id'), str) and row['id'].startswith('oc_') and row['id'][3:].isalnum() and isinstance(row.get('name'), str)] if isinstance(profiles, list) else []
         except (TypeError, ValueError):
             self.online_profiles = []
         self.external_cloud_profiles = []
+        self.cloud_binding_dialog_open = False
+        self.declined_cloud_bindings = {}
         from PySide6.QtCore import QLocale
         locale = os.environ.get('LANG', QLocale.system().name() if os.name == 'nt' else 'en')
         self.language = str(self.settings.value('language', 'de' if locale.startswith('de') else 'en'))
@@ -779,6 +1770,9 @@ class MainWindow(QMainWindow):
         self.busy = False
         self.operation_running = False
         self.operation_queue = []
+        self.clipboard_revision = 0
+        QApplication.clipboard().dataChanged.connect(self.clipboard_changed)
+        self.smb_trash_preparations = set()
         self.active_transfer_id = None
         self.transfers_paused = False
         self.cancel_requested = False
@@ -794,39 +1788,73 @@ class MainWindow(QMainWindow):
         from .platform_support import PLATFORM_NAME
         self.setWindowTitle(f'OpenCommander · {PLATFORM_NAME} {__version__}')
         self.resize(1440, 880)
-        self.setMinimumSize(1000, 580)
         icon = Path(__file__).resolve().parent / 'assets' / 'opencommander.png'
         self.setWindowIcon(QIcon(str(icon)))
-        central = QWidget()
-        layout = QVBoxLayout(central)
-        layout.setContentsMargins(16, 12, 16, 10)
-        layout.setSpacing(10)
-        self.setCentralWidget(central)
-        header = QHBoxLayout()
-        brand = QLabel('OpenCommander')
-        brand.setObjectName('brand')
-        header.addWidget(brand)
+        self.workspace = QWidget()
+        layout = QVBoxLayout(self.workspace)
+        layout.setContentsMargins(10, 8, 10, 6)
+        layout.setSpacing(5)
+        if os.name == 'nt':
+            self.workspace.setObjectName('commanderWorkspace')
+            workspace_scroll = QScrollArea()
+            workspace_scroll.setWidgetResizable(True)
+            workspace_scroll.setWidget(self.workspace)
+            self.setCentralWidget(workspace_scroll)
+        else:
+            self.setCentralWidget(self.workspace)
+        self.chrome = QFrame()
+        self.chrome.setObjectName('commanderHeader')
+        chrome_layout = QVBoxLayout(self.chrome)
+        chrome_layout.setContentsMargins(8, 6, 8, 6)
+        chrome_layout.setSpacing(4)
+        layout.addWidget(self.chrome)
+        self.header_layout = QBoxLayout(QBoxLayout.LeftToRight)
+        branding = QHBoxLayout()
+        preferences = QHBoxLayout()
+        self.brand_label = QLabel('OpenCommander')
+        self.brand_label.setObjectName('brand')
+        branding.addWidget(self.brand_label)
         label = QLabel(PLATFORM_NAME.upper() + ' ' + __version__)
         label.setObjectName('badge')
-        header.addWidget(label)
-        header.addStretch()
+        label.setMinimumWidth(1)
+        self.version_badge = label
+        branding.addWidget(label)
+        branding.addStretch()
         self.mode_label = QLabel()
-        header.addWidget(self.mode_label)
+        self.mode_label.setMinimumWidth(1)
+        preferences.addWidget(self.mode_label)
         self.mode = ModeToggle()
-        header.addWidget(self.mode)
+        preferences.addWidget(self.mode)
         self.theme_button = QCheckBox()
         self.theme_button.setChecked(self.dark)
         self.theme_button.clicked.connect(self.toggle_theme)
         self.theme_button.setObjectName("darkModeCheckbox")
-        header.addWidget(self.theme_button)
+        preferences.addWidget(self.theme_button)
+        self.header_help_button = QPushButton()
+        self.header_help_button.clicked.connect(self.help)
         self.location_settings_button = QPushButton()
         self.location_settings_button.clicked.connect(self.location_settings)
-        header.addWidget(self.location_settings_button)
+        self.transfer_button = QPushButton()
+        self.transfer_button.clicked.connect(self.show_transfers)
+        self.connections_button = QPushButton()
+        self.connections_button.clicked.connect(self.connections)
+        if os.name == 'nt':
+            preferences.addWidget(self.header_help_button)
+        preferences.addWidget(self.location_settings_button)
+        for button in (self.transfer_button, self.connections_button):
+            if os.name == 'nt':
+                preferences.addWidget(button)
+            else:
+                button.hide()
+        if os.name != 'nt':
+            self.header_help_button.hide()
         settings_action = QAction(self)
         settings_action.setShortcut(QKeySequence('Ctrl+,'))
         settings_action.triggered.connect(self.location_settings)
         self.addAction(settings_action)
-        layout.addLayout(header)
+        self.header_layout.addLayout(branding, 1)
+        self.header_layout.addLayout(preferences)
+        chrome_layout.addLayout(self.header_layout)
         self.actions = {}
         callbacks = {
             'copy': (lambda: self.transfer(False), 'F5'), 'move': (lambda: self.transfer(True), 'F6'),
@@ -854,30 +1882,54 @@ class MainWindow(QMainWindow):
             self.addAction(action)
         self.actions['hidden'].setCheckable(True)
         self.actions['hidden'].setChecked(self.hidden)
-        for key in ('search', 'rename', 'new_folder', 'trash', 'zip', 'extract', 'preview', 'undo', 'history', 'help'):
+        tools_button = QPushButton('Werkzeuge' if self.language == 'de' else 'Tools')
+        tools_menu = QMenu(tools_button)
+        tools_menu.addAction(self.actions['compare'])
+        tools_menu.addAction(self.actions['multi_rename'])
+        if os.name == 'nt':
+            tools_menu.addSeparator()
+            self.tool_transfers = tools_menu.addAction('', self.show_transfers)
+            self.tool_connections = tools_menu.addAction('', self.connections)
+            tools_menu.addAction(self.actions['help'])
+        tools_button.setMenu(tools_menu)
+        tools_button.setProperty('actionKind', 'tools')
+        self.tools_button = tools_button
+        toolbar_order = ('rename', 'new_folder', 'trash', 'zip', 'extract', 'preview', 'undo', 'history', 'search') if os.name == 'nt' else (
+            'search', 'rename', 'new_folder', 'trash', 'zip', 'extract', 'preview', 'undo', 'history', 'help')
+        if os.name != 'nt':
+            self.toolbar.addWidget(tools_button)
+        for key in toolbar_order:
             if key == 'new_folder':
                 button = QPushButton('Neu' if self.language == 'de' else 'New')
                 new_menu = QMenu(button)
                 new_menu.addAction(self.actions['new_folder'])
                 new_menu.addAction(self.actions['new_file'])
                 button.setMenu(new_menu)
+                button.setProperty('actionKind', 'new_folder')
                 self.toolbar.addWidget(button)
                 self.new_menu_button = button
                 continue
             self.toolbar.addAction(self.actions[key])
-            self.toolbar.widgetForAction(self.actions[key]).setProperty('actionKind', key)
-        tools_button = QPushButton('Werkzeuge' if self.language == 'de' else 'Tools')
-        tools_menu = QMenu(tools_button)
-        tools_menu.addAction(self.actions['compare'])
-        tools_menu.addAction(self.actions['multi_rename'])
-        tools_button.setMenu(tools_menu)
-        self.toolbar.addWidget(tools_button)
-        self.tools_button = tools_button
-        self.hidden_checkbox = QCheckBox()
-        self.hidden_checkbox.setChecked(self.hidden)
-        self.hidden_checkbox.clicked.connect(self.toggle_hidden)
-        self.toolbar.addWidget(self.hidden_checkbox)
-        layout.addWidget(self.toolbar)
+            button = self.toolbar.widgetForAction(self.actions[key])
+            button.setProperty('actionKind', key)
+            button.setFocusPolicy(Qt.StrongFocus)
+        if os.name == 'nt':
+            self.toolbar.addWidget(tools_button)
+        self.toolbar.addAction(self.actions['hidden'])
+        self.toolbar.widgetForAction(self.actions['hidden']).setFocusPolicy(Qt.StrongFocus)
+        # Keep custom toolbar widgets reachable without imposing their combined
+        # minimum width on the main window.
+        self.toolbar.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        self.toolbar_scroll = QScrollArea()
+        self.toolbar_scroll.setObjectName('toolbarScroll')
+        self.toolbar_scroll.setWidgetResizable(True)
+        self.toolbar_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.toolbar_scroll.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+        self.toolbar_scroll.setWidget(self.toolbar)
+        if os.name == 'nt':
+            self.toolbar_scroll.horizontalScrollBar().rangeChanged.connect(
+                lambda: self.reveal_focused_strip_item(self.toolbar_scroll))
+        chrome_layout.addWidget(self.toolbar_scroll)
         self.places = QHBoxLayout()
         places_widget = QWidget()
         places_widget.setObjectName('places')
@@ -885,28 +1937,73 @@ class MainWindow(QMainWindow):
         places_scroll = QScrollArea()
         places_scroll.setWidgetResizable(True)
         places_scroll.setWidget(places_widget)
-        places_scroll.setFixedHeight(68)
-        layout.addWidget(places_scroll)
+        places_scroll.setObjectName('locationsScroll')
+        places_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        if os.name == 'nt':
+            places_scroll.horizontalScrollBar().rangeChanged.connect(
+                lambda: self.reveal_focused_strip_item(places_scroll))
+        scrollbar_height = places_scroll.horizontalScrollBar().sizeHint().height()
+        places_scroll.setFixedHeight(49 + scrollbar_height)
+        self.locations_strip = QFrame()
+        self.locations_strip.setObjectName('locationsStrip')
+        locations_layout = QHBoxLayout(self.locations_strip)
+        locations_layout.setContentsMargins(8, 2, 5, 2)
+        locations_layout.setSpacing(5)
+        self.locations_label = QLabel()
+        self.locations_label.setObjectName('locationsLabel')
+        locations_layout.addWidget(self.locations_label)
+        locations_layout.addWidget(places_scroll, 1)
+        self.locations_label.setVisible(os.name == 'nt')
+        layout.addWidget(self.locations_strip)
         self.integration_locations = []
+        self.integration_revision = 0
         self.integration_scanning = False
+        self.integration_scan_cancel = threading.Event()
         self.integration_timer = QTimer(self)
         self.integration_timer.timeout.connect(self.scan_integrations)
         self.integration_timer.start(5000)
         QTimer.singleShot(0, self.scan_integrations)
         split = QSplitter(Qt.Horizontal)
+        if os.name == 'nt':
+            split.setObjectName('commanderPanes')
+            split.setHandleWidth(8)
         downloads = Path(QStandardPaths.writableLocation(QStandardPaths.DownloadLocation))
         from .platform_support import root_directory
-        defaults = [left or self.settings.value('pane1', str(root_directory())), right or self.settings.value('pane2', str(downloads or Path.home()))]
+        local_defaults = (root_directory(), downloads or Path.home())
+        defaults = [left or self.settings.value('pane1', str(local_defaults[0])),
+                    right or self.settings.value('pane2', str(local_defaults[1]))]
+        from .external_cloud import profile_at_path
+        if os.name == 'nt':
+            from .windows_mounts import register_mounts_for_paths
+            register_mounts_for_paths(defaults)
+        online_profiles = {}
         for index, path in enumerate(defaults, 1):
-            pane = Pane(self, index, Path(path))
+            path = Path(path)
+            # The provider registry is not populated at startup. Avoid asking
+            # QFileSystemModel or QImageReader to probe a restored WinFsp path.
+            online = profile_at_path(self, path) if os.name == 'nt' else None
+            pane = Pane(self, index, path, online_restore=online)
             self.panes.append(pane)
             split.addWidget(pane)
+            if online:
+                profile, _ = online
+                online_profiles[profile['id']] = profile
+        for profile in online_profiles.values():
+            QTimer.singleShot(0, lambda profile=profile: self.retry_online_restore(profile))
         split.setSizes([700, 700])
         self.content_splitter = QSplitter(Qt.Vertical)
         self.content_splitter.setObjectName('fileTransferSplitter')
         self.content_splitter.setHandleWidth(8)
         self.content_splitter.setChildrenCollapsible(False)
-        self.content_splitter.addWidget(split)
+        file_scroll = QScrollArea()
+        file_scroll.setWidgetResizable(True)
+        file_scroll.setWidget(split)
+        if os.name == 'nt':
+            # Leave enough room to scroll a complete file row into view when the
+            # transfer pane and the docked history are open in a short window.
+            row_height = self.panes[0].table.verticalHeader().defaultSectionSize()
+            file_scroll.setMinimumHeight(row_height + row_height // 2)
+        self.content_splitter.addWidget(file_scroll)
         self.transfer_area = QWidget()
         transfer_layout = QVBoxLayout(self.transfer_area)
         transfer_layout.setContentsMargins(0, 0, 0, 0)
@@ -917,7 +2014,9 @@ class MainWindow(QMainWindow):
         self.transfer_area.hide()
         layout.addWidget(self.content_splitter, 1)
         self.status = QLabel()
+        self.status_online_id = None
         self.status.setObjectName('muted')
+        self.status.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
         self.status.setTextInteractionFlags(Qt.TextSelectableByMouse)
         self.transfer_details = QLabel()
         self.transfer_details.setObjectName('transferDetails')
@@ -945,45 +2044,75 @@ class MainWindow(QMainWindow):
         self.resume_button.clicked.connect(self.resume_saved_transfers)
         self.resume_button.hide()
         footer.addWidget(self.resume_button)
+        self.transfer_retry_button = QPushButton()
+        self.transfer_retry_button.clicked.connect(self.retry_transfer_storage)
+        self.transfer_retry_button.hide()
+        footer.addWidget(self.transfer_retry_button)
         footer.addWidget(self.progress)
         footer.addWidget(self.cancel_button)
         layout.addLayout(footer)
         from .transfers_ui import TransferOverview
         self.transfers = TransferOverview(self)
         transfer_layout.insertWidget(0, self.transfers)
-        self.history_dock = QDockWidget(self)
+        self.history_dock = HistoryDock(self) if os.name == 'nt' else QDockWidget(self)
+        self.history_dock.setObjectName('HistoryDock')
         self.history_list = QListWidget()
         self.history_cards = {}
         self.history_operations = {}
         self.history_list.viewport().installEventFilter(self)
         self.history_list.setHorizontalScrollMode(QAbstractItemView.ScrollPerPixel)
+        self.history_list.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
+        self.history_list.itemActivated.connect(self.open_history_item_details)
         self.history_list.setSpacing(8)
         self.history_list.setFlow(QListWidget.LeftToRight)
         self.history_list.setWrapping(False)
         self.history_list.horizontalScrollBar().valueChanged.connect(self.load_history_previews)
         self.history_dock.setMinimumWidth(380)
-        self.history_dock.setMinimumHeight(345)
+        self.history_dock.setMinimumHeight(120)
         self.history_list.verticalScrollBar().valueChanged.connect(self.load_history_previews)
         self.history_dock.visibilityChanged.connect(self.history_visibility_changed)
-        self.history_dock.setWidget(self.history_list)
+        history_content = QWidget(self.history_dock)
+        history_layout = QVBoxLayout(history_content)
+        history_layout.setContentsMargins(0, 0, 0, 0)
+        self.history_reattach_button = QPushButton(history_content)
+        self.history_reattach_button.clicked.connect(lambda: self.history_dock.setFloating(False))
+        self.history_reattach_button.hide()
+        self.history_dock.topLevelChanged.connect(self.history_reattach_button.setVisible)
+        history_layout.addWidget(self.history_reattach_button)
+        history_layout.addWidget(self.history_list)
+        # The same window shortcut also applies when the dock is its own window.
+        history_content.addAction(self.actions['undo'])
+        self.history_dock.setWidget(history_content)
         self.addDockWidget(Qt.BottomDockWidgetArea, self.history_dock)
         self.history_dock.hide()
         # Clipboard shortcuts belong to file lists. Text edits retain their normal shortcuts.
         for pane in self.panes:
-            for sequence, callback in [('Ctrl+C', lambda: self.copy_clipboard(False)),
-                ('Ctrl+X', lambda: self.copy_clipboard(True)), ('Ctrl+V', self.paste_clipboard),
-                ('Ctrl+A', pane.table.selectAll)]:
+            if os.name == 'nt':
+                pane.table.clipboard_menu_actions = {}
+            for label, sequence, callback in [('copy', 'Ctrl+C', lambda: self.copy_clipboard(False)),
+                ('cut', 'Ctrl+X', lambda: self.copy_clipboard(True)), (None, 'Ctrl+V', self.paste_clipboard),
+                (None, 'Ctrl+A', pane.table.selectAll)]:
                 action = QAction(pane.table)
                 action.setShortcut(QKeySequence(sequence))
                 action.setShortcutContext(Qt.WidgetShortcut)
                 action.triggered.connect(callback)
                 pane.table.addAction(action)
+                if os.name == 'nt' and label:
+                    pane.table.clipboard_menu_actions[label] = action
         for sequence, callback in [('Ctrl+L', self.focus_path), ('Alt+Up', lambda: self.active.up()),
              ('Alt+Left', lambda: self.active.travel(-1)), ('Alt+Right', lambda: self.active.travel(1))]:
             action = QAction(self)
             action.setShortcut(QKeySequence(sequence))
             action.triggered.connect(callback)
             self.addAction(action)
+        if os.name == 'nt':
+            for sequence, callback in [('Ctrl+T', lambda: self.active.new_tab()),
+                                       ('Ctrl+W', lambda: self.active.close_tab()),
+                                       ('Ctrl+Shift+T', self.show_transfers)]:
+                action = QAction(self)
+                action.setShortcut(QKeySequence(sequence))
+                action.triggered.connect(callback)
+                self.addAction(action)
         self.retranslate()
         self.apply_theme()
         self.activate(self.panes[0])
@@ -991,32 +2120,135 @@ class MainWindow(QMainWindow):
         saved_geometry = self.settings.value('geometry')
         if saved_geometry is not None:
             self.restoreGeometry(saved_geometry)
+        if os.name == 'nt':
+            history_state = self.settings.value('history_dock_state')
+            if history_state is not None:
+                self.restoreState(history_state)
         self.reload_history()
         self.history_dock.setVisible(self.settings.value('history_visible', False, type=bool))
+        startup_errors = []
         if self.engine.load_error:
-            self.status.setText(self.engine.load_error)
+            label = 'Verlauf konnte nicht gelesen werden' if self.language == 'de' else 'History could not be read'
+            startup_errors.append(f'{label} ({self.engine.load_error})')
         if self.engine.transfers.error:
-            self.status.setText(self.engine.transfers.error)
-        else:
+            startup_errors.append(self.transfer_storage_message())
+        if startup_errors:
+            startup_errors.append('Bei anhaltendem Fehler betroffene Daten aus einer intakten Sicherung wiederherstellen.'
+                                  if self.language == 'de' else 'If the error persists, restore the affected data from a valid backup.')
+            self.status.setText('\n'.join(startup_errors))
+        if not self.engine.transfers.error:
             QTimer.singleShot(0, lambda: self.resume_saved_transfers(automatic=True))
+        if os.name == 'nt' and not self.engine.load_error and self.engine.pending_provider_trash:
+            pending = tuple(self.engine.pending_provider_trash)
+            QTimer.singleShot(0, lambda: self.reconcile_drive_trash(pending))
+
+    def reconcile_drive_trash(self, pending):
+        if self.closing:
+            return
+        from .cloud_trash import reconcile_saved_drive_trash
+        engine = self.engine.fork()
+        def finished(count):
+            if count:
+                self.reload_history()
+                self.cloud_listings.invalidate()
+                self.refresh_all()
+        self.run_readonly(lambda: reconcile_saved_drive_trash(self, engine, pending), finished)
 
     def tr_key(self, key):
         return text(self.language, key)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        if os.name == 'nt' and self.work_area_connection is None:
+            self.windowHandle().screenChanged.connect(self.watch_work_area)
+            self.watch_work_area(self.screen())
+        else:
+            self.fit_window_to_screen()
+
+    def watch_work_area(self, screen):
+        if self.work_area_connection is not None:
+            QObject.disconnect(self.work_area_connection)
+            self.work_area_connection = None
+        if screen is not None:
+            self.work_area_connection = screen.availableGeometryChanged.connect(self.work_area_changed)
+            self.work_area_changed()
+
+    def work_area_changed(self):
+        self.fit_window_to_screen()
+        # Windows applies the new layout's native minimum size on the event loop.
+        QTimer.singleShot(0, self, self.fit_window_to_screen)
+
+    def fit_window_to_screen(self):
+        if not self.isVisible() or self.isMinimized():
+            return
+        self.update_header_layout(min(self.width(), self.screen().availableGeometry().width()))
+        self.workspace.layout().activate()
+        self.layout().activate()
+        fit_to_work_area(self)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if hasattr(self, 'location_settings_button'):
+            self.update_header_layout(event.size().width())
+
+    def update_header_layout(self, width):
+        compact = width < (1040 if os.name == 'nt' else 900)
+        short = compact and self.screen().availableGeometry().height() < 420
+        self.header_layout.setDirection(QBoxLayout.TopToBottom if compact and not short else QBoxLayout.LeftToRight)
+        self.brand_label.setVisible(not short)
+        self.version_badge.setVisible(not compact)
+        self.mode_label.setVisible(not compact)
+        if short:
+            label = 'Einstellungen' if self.language == 'de' else 'Settings'
+        else:
+            label = self.location_settings_button.accessibleName()
+        self.location_settings_button.setText(label)
+        if os.name == 'nt':
+            for control in (self.header_help_button, self.transfer_button, self.connections_button):
+                control.setVisible(not short)
+                control.setMaximumWidth(110 if compact else 167)
+        needs_scroll = self.toolbar.sizeHint().width() > width - 36
+        bar = self.toolbar_scroll.horizontalScrollBar()
+        self.toolbar_scroll.setFixedHeight(self.toolbar.sizeHint().height() + (bar.sizeHint().height() if needs_scroll else 0))
+
+    def reveal_focused_strip_item(self, scroll):
+        focused = self.focusWidget()
+        if focused is not None and scroll.widget().isAncestorOf(focused):
+            scroll.ensureWidgetVisible(focused, 0, 0)
+
+    def show_transfers(self):
+        self.transfers.toggle.setChecked(True)
+        if os.name == 'nt':
+            self.transfers.focus_first_card()
+        else:
+            self.transfers.toggle.setFocus(Qt.ShortcutFocusReason)
 
     def activate(self, pane):
         self.active = pane
         for p in self.panes:
             accent = ('#6caaff' if p.number == 1 else '#60c69d') if self.dark else ('#1e66c1' if p.number == 1 else '#1f8a5b')
             active = '  •  ' + self.tr_key('active') if p == pane else ''
-            from .external_cloud import root_for
-            profile = next((row for row in self.online_profiles + self.external_cloud_profiles if p.directory == root_for(self, row) or
-                            root_for(self, row) in p.directory.parents), None)
+            from .external_cloud import profile_at_path
+            location = profile_at_path(self, p.directory)
             device = next((row for row in self.integration_locations if row.get('path') and
                            (p.directory == Path(row['path']) or Path(row['path']) in p.directory.parents)), None)
-            name = profile['name'] if profile else device['name'] if device else ''
+            name = location[0]['name'] if location else device['name'] if device else ''
+            if os.name == 'nt' and not location:
+                from .provider_mounts import mount_namespace_path, mounted_provider_roots, rclone_mount
+                mount = rclone_mount(p.directory)
+                if mount and mount[0] in mounted_provider_roots():
+                    root = mount[0]
+                    device = next((row for row in self.integration_locations if row.get('path')
+                                   and mount_namespace_path(row['path']) == root), None)
+                    name = device['name'] if device else root.name or root.drive
             place = '  ·  ' + name if name else ''
             p.title.setText(self.tr_key('left' if p.number == 1 else 'right') + place + active)
+            p.title.setToolTip(p.title.text())
             p.title.setStyleSheet(f'color: {accent}; font-weight: 700; letter-spacing: 1px;')
+            if p.remote and hasattr(p, 'tab_sessions'):
+                p.update_active_tab_title(location)
+                if location and p.remote_tree is not None:
+                    p.remote_tree.update_display_name(location[0])
         self.update_context_actions()
 
     def update_context_actions(self):
@@ -1028,13 +2260,17 @@ class MainWindow(QMainWindow):
         self.actions['extract'].setVisible(archive)
         self.actions['extract'].setEnabled(archive and not self.closing)
 
-    def start_background(self, task):
+    def start_background(self, task, *, pool=None):
         self.tasks.add(task)
-        task.signals.result.connect(lambda *_: self.tasks.discard(task))
-        self.pool.start(task)
+        # The sender must not retain the task through its own result callback.
+        task_ref = ref(task)
+        task.signals.result.connect(lambda *_: self.tasks.discard(task_ref()))
+        (self.pool if pool is None else pool).start(task)
 
     def cancel_operations(self):
         if not self.closing:
+            for pending in self.smb_trash_preparations:
+                pending.set()
             self.transfers.cancel_all()
 
     def save_transfer_panel_height(self, *_):
@@ -1046,12 +2282,17 @@ class MainWindow(QMainWindow):
             return
         header = self.transfers.toggle.sizeHint().height() + 8
         if expanded:
-            default = min(220, header + sum(card.sizeHint().height() + 3 for card in list(self.transfers.cards.values())[:3]))
+            filter_height = self.transfers.status_filter.sizeHint().height() + self.transfers.body.layout().spacing()
+            default = min(220, header + filter_height +
+                          sum(card.sizeHint().height() + 3 for card in list(self.transfers.cards.values())[:3]))
             height = self.settings.value('transfer_panel_height', max(header + 40, default), type=int)
         else:
             height = header
-        total = max(300, self.content_splitter.height())
-        height = max(header, min(height, total - 180))
+        total = self.content_splitter.height()
+        file_height = 100
+        if os.name == 'nt' and not self.settings.contains('transfer_panel_height'):
+            file_height = self.content_splitter.widget(0).widget().minimumSizeHint().height()
+        height = max(header, min(height, total // 2, total - file_height))
         self.content_splitter.setSizes([total - height, height])
 
     def pause_transfers(self):
@@ -1063,10 +2304,18 @@ class MainWindow(QMainWindow):
         job = engine.transfers.get(identifier)
         if job is None:
             return
+        if 'completion_receipt' in job:
+            from .resumable_copy import finalize_saved_cloud_receipt
+
+            engine.check_cancel()
+            return finalize_saved_cloud_receipt(engine, job)
         try:
             engine.check_cancel()
+            from .cloud_binding import require_profile_generation
             from .online_ui import mount_profile, mount_path
+            from .resumable_copy import check_destination_identity
             from .transfer_store import mount_identity
+            check_destination_identity(job)
             for required in job['profiles']:
                 profile = next((dict(row) for row in self.online_profiles if row['id'] == required['id']), None)
                 if profile is None or profile['kind'] != required['kind'] or profile.get('remote_directory', '') != required['remote_directory']:
@@ -1074,6 +2323,7 @@ class MainWindow(QMainWindow):
                 root = mount_path(self.state_dir, profile['id'])
                 if str(root) != required['root']:
                     raise SafetyError('Online-Mountpfad geändert / Cloud mount path changed')
+                require_profile_generation(self, profile, required, for_transfer=True)
                 mount_profile(self, profile, engine.cancel)
                 for guard in job['guards']:
                     if guard.get('profile') == profile['id'] and guard['mount'] is None:
@@ -1081,26 +2331,249 @@ class MainWindow(QMainWindow):
                         if identity is None or identity['root'] != str(root) or identity['filesystem'] != 'fuse.rclone':
                             raise SafetyError('Online-Laufwerk fehlt / Cloud mount missing')
                         guard['mount'] = identity
+            from .icloud_transfer import prepare_copy as prepare_icloud_copy
+
+            engine.icloud_source_validator = prepare_icloud_copy(self, job, engine.cancel) if os.name == 'nt' else None
+            dropbox_folders = {}
+            if dropbox_sources := job.get('dropbox_source_selections'):
+                from .cloud_trash import dropbox_folder_fingerprint, selection_from_record, verify_read_selection
+
+                saved = job.get('dropbox_folder_fingerprints', {})
+                roots = job['roots']
+                pending = job['sources'] if roots is None else (
+                    row['source'] for row in roots if row['status'] in ('pending', 'copying', 'publishing'))
+                for path in pending:
+                    if path not in dropbox_sources:
+                        continue
+                    selection = selection_from_record(dropbox_sources[path])
+                    if not job.get('move') and selection.version[1] is True:
+                        fingerprint = dropbox_folder_fingerprint(self, selection, engine.cancel)
+                        if saved.get(path, fingerprint) != fingerprint:
+                            raise SafetyError('Dropbox-Quellordner geändert / Dropbox source folder changed')
+                        saved[path] = fingerprint
+                        dropbox_folders[path] = (selection, fingerprint)
+                    else:
+                        verify_read_selection(self, selection, engine.cancel)
+                if dropbox_folders:
+                    job['dropbox_folder_fingerprints'] = saved
+            engine.drive_copy_validator = None
+            engine.drive_destination_inventory = None
+            if os.name == 'nt' and not job.get('move'):
+                drive_target = next((required for required in job['profiles']
+                                     if required['kind'] == 'drive'
+                                     and Path(job['directory']).is_relative_to(Path(required['root']))), None)
+                if drive_target is not None:
+                    from .cloud_trash import drive_copy_inventory
+                    from .external_cloud import profile_at_path
+
+                    def verify_drive_destination(path):
+                        matched = profile_at_path(self, path, {'drive'})
+                        if matched and matched[0]['id'] == drive_target['id']:
+                            require_profile_generation(self, matched[0], drive_target, for_transfer=True)
+                            inventory = drive_copy_inventory(self, path, engine.cancel)
+                            if inventory is not None:
+                                return inventory
+                        raise SafetyError('Google-Drive-Ziel konnte nicht bestätigt werden / Could not verify Google Drive destination')
+
+                    engine.drive_destination_inventory = verify_drive_destination
+            if job.get('drive_rename'):
+                from .cloud_trash import rename_native_drive, replace_drive_folder, selection_from_record
+                from .resumable_copy import destination_mount_matches
+                selection = selection_from_record(job['drive_rename'])
+                if (not destination_mount_matches(job) or job['sources'] != [str(selection.path)]
+                        or not job.get('move') or job['conflict'] not in ('keep', 'replace')
+                        or job['conflict'] == 'replace' and not selection.version[1]):
+                    raise SafetyError('Gespeicherter Google-Auftrag wurde geändert / Saved Google transfer changed')
+                directory = Path(job['directory'])
+                if selection.version[1] and directory.is_relative_to(selection.path):
+                    raise SafetyError('Ein Ordner kann nicht in sich selbst verschoben werden. / A folder cannot be moved into itself.')
+                same_directory = selection.path.parent == directory
+                if not job.get('drive_rename_target'):
+                    if same_directory:
+                        engine.transfers.delete(identifier)
+                        return
+                    job['drive_rename_target'] = str(directory / selection.name if job['conflict'] == 'replace'
+                                                     else unique_path(directory, selection.name))
+                destination = Path(job['drive_rename_target'])
+                if destination.parent != directory:
+                    raise SafetyError('Gespeichertes Google-Ziel wurde geändert / Saved Google target changed')
+                job['operation'] = identifier
+                engine.transfers.save(job)
+                if job['conflict'] == 'replace':
+                    operation = replace_drive_folder(engine, self, job, selection, destination)
+                else:
+                    operation = rename_native_drive(engine, self, selection, destination,
+                                                    label='rename' if same_directory else 'move', job_id=identifier)
+                engine.transfers.delete(identifier)
+                return operation
+            if job.get('drive_export'):
+                from .cloud_trash import prepare_drive_export, prepare_drive_export_move
+                engine.drive_copy_validator = prepare_drive_export(self, engine, job)
+                if job['drive_export'].get('native_move'):
+                    verify_source = prepare_drive_export_move(self, engine, job)
+                    verify_payload = engine.drive_copy_validator
+                    if verify_payload is not None:
+                        def verify_move(source, payload):
+                            verify_payload(source, payload)
+                            verify_source()
+                        engine.drive_copy_validator = verify_move
+                    engine.drive_export_main = self
+            elif os.name == 'nt' and any(row['kind'] == 'drive' for row in job['profiles']):
+                from .cloud_trash import drive_copy_inventory, verify_drive_copy_payload
+                from .provider_mounts import mount_namespace_path
+                saved = job.get('drive_copy_fingerprints', {})
+                selections = job.get('drive_copy_selections', {})
+                roots = job['roots']
+                states = {'pending', 'copying', 'publishing'}
+                if job.get('move'):
+                    states.add('published')  # A published export cannot authorize removal of a native original.
+                pending = job['sources'] if roots is None else (
+                    root['source'] for root in roots if root['status'] in states)
+                snapshots = {}
+                for source in pending:
+                    path = mount_namespace_path(source)
+                    version = selections.get(str(path))
+                    proof = drive_copy_inventory(self, path, engine.cancel, selected_version=version)
+                    if proof is None:
+                        if str(path) in saved:
+                            raise SafetyError('Google-Drive-Quelle geändert / Google Drive source changed')
+                        continue
+                    fingerprint, inventory = proof
+                    if saved.get(str(path), fingerprint) != fingerprint:
+                        raise SafetyError('Google-Drive-Quelle geändert / Google Drive source changed')
+                    saved[str(path)] = fingerprint
+                    snapshots[path] = inventory
+                job['drive_copy_fingerprints'] = saved
+
+                def verify_drive_copy(source, payload):
+                    path = mount_namespace_path(source)
+                    if path not in snapshots:
+                        return
+                    verify_drive_copy_payload(payload, snapshots[path], engine.check_cancel)
+                    latest = drive_copy_inventory(self, path, engine.cancel, selected_version=selections.get(str(path)))
+                    if latest is None or latest[0] != saved[str(path)]:
+                        raise SafetyError('Google-Drive-Quelle geändert / Google Drive source changed')
+
+                engine.drive_copy_validator = verify_drive_copy
+            if dropbox_folders:
+                verify_existing = engine.drive_copy_validator
+
+                def verify_copy_sources(source, payload):
+                    if verify_existing is not None:
+                        verify_existing(source, payload)
+                    if bound := dropbox_folders.get(str(source)):
+                        selection, saved_fingerprint = bound
+                        if dropbox_folder_fingerprint(self, selection, engine.cancel) != saved_fingerprint:
+                            raise SafetyError('Dropbox-Quellordner geändert / Dropbox source folder changed')
+
+                engine.drive_copy_validator = verify_copy_sources
             engine.transfers.save(job)
         except Exception as error:
+            from .resumable_copy import pause_for_missing_smb_destination
+
             if engine.cancel.is_set():
                 if engine.pause.is_set():
-                    job.update(status='paused', error=None)
+                    if not pause_for_missing_smb_destination(job, error):
+                        job.pop('waiting_for_smb_destination', None)
+                        job.update(status='paused', error=None, manual_pause=engine.manual_pause)
                     engine.transfers.save(job)
                 else:
                     from .resumable_copy import discard
                     discard(engine, identifier)
                 raise Cancelled('Cancelled') from error
-            job.update(status='blocked', error=str(error))
+            message = str(error)
+            previous = job.get('error')
+            failures = list(job.get('errors', []))
+            if previous and previous != message:
+                job['last_error'] = previous
+                if not failures or failures[-1]['message'] != previous:
+                    failures.append(dict(time=None, message=previous))
+            if not failures or failures[-1]['message'] != message:
+                failures.append(dict(time=time.time(), message=message))
+            if not pause_for_missing_smb_destination(job, error):
+                job.pop('waiting_for_smb_destination', None)
+                job.update(status='blocked', error=message)
+            job['errors'] = failures[-20:]
             engine.transfers.save(job)
             raise
-        return engine.transfer(tuple(Path(p) for p in job['sources']), Path(job['directory']), job.get('move', False), job['conflict'], identifier)
+        directory = Path(job['directory'])
+        return engine.transfer(tuple(Path(p) for p in job['sources']), directory, job.get('move', False), job['conflict'], identifier)
 
     def resume_saved_transfers(self, automatic=False):
         self.transfers.restore(automatic)
+        if automatic and os.name == 'nt' and not (self.closing or self.engine.transfers.error or self.engine.load_error):
+            queued = {getattr(callback, 'smb_trash_id', None) for callback, _, _ in self.operation_queue}
+            for request in self.engine.transfers.waiting_smb_trash():
+                if request['id'] not in queued:
+                    self.run_trash([item['path'] for item in request['targets']], waiting_smb=request)
 
     def update_queue_label(self):
         self.transfers.render()
+
+    def transfer_storage_message(self):
+        if self.transfers.storage_blocked:
+            return ('Nicht genug Speicherplatz im Profil. Speicher freigeben und Speichern erneut versuchen.'
+                    if self.language == 'de' else
+                    'The profile is out of space. Free space and retry saving.')
+        if self.language == 'de':
+            return ('Kopierwarteschlange konnte nicht gelesen werden.\n'
+                    'Prüfe den freien Speicherplatz, den Zugriff auf das Profil und die Übertragungen vor dem nächsten Versuch.')
+        return ('Transfer queue could not be read.\n'
+                'Check free disk space, profile access and your transfers before retrying.')
+
+    def retry_transfer_storage(self):
+        if self.closing or not self.transfer_retry_button.isEnabled():
+            return
+        waiting = set(self.transfers.storage_blocked)
+        if waiting:
+            from sqlite3 import Error as SQLiteError
+
+            self.transfer_retry_button.setEnabled(False)
+
+            def retry():
+                try:
+                    return self.engine.transfers.pause_after_storage_failure(waiting)
+                except (OSError, SQLiteError, RuntimeError):
+                    return None
+
+            def saved(jobs):
+                self.transfer_retry_button.setEnabled(True)
+                if jobs is None:
+                    self.status.setText(self.transfer_storage_message())
+                    return
+                self.transfers.storage_blocked.difference_update(waiting)
+                ready = []
+                for job in jobs:
+                    card = self.transfers.add(job)
+                    card.job = job
+                    card.state, card.error = 'paused', ''
+                    if 'completion_receipt' in job:
+                        ready.append(job['id'])
+                self.status.setText('Gespeichert. Zum Weiterarbeiten Fortsetzen wählen.' if self.language == 'de'
+                                    else 'Saved. Choose Resume to continue.')
+                for identifier in ready:
+                    self.transfers.submit(identifier)
+                self.transfers.render()
+
+            self.run_readonly(retry, saved)
+            return
+        if not self.engine.transfers.error:
+            return
+        self.transfer_retry_button.setEnabled(False)
+
+        def finished(error):
+            self.transfer_retry_button.setEnabled(True)
+            if error:
+                self.status.setText(self.transfer_storage_message())
+            else:
+                self.status.setText('Kopierwarteschlange wieder verfügbar' if self.language == 'de' else
+                                    'Transfer queue available again')
+                self.resume_saved_transfers(automatic=True)
+                if self.transfers.storage_blocked:
+                    self.retry_transfer_storage()
+            self.transfers.render()
+
+        self.run_readonly(self.engine.transfers.reopen, finished)
 
     def run_readonly(self, callback, after):
         task = Task(callback)
@@ -1121,7 +2594,7 @@ class MainWindow(QMainWindow):
         reserved_action = hasattr(callback, 'reserved')
         allowed = self.transfers.can_run_file_action(callback) if reserved_action else not self.busy
         if (self.busy and not self.operation_running) or not allowed:
-            if self.operation_running or (reserved_action and not self.busy):
+            if self.operation_running or (reserved_action and not self.busy) or getattr(callback, 'smb_trash_id', None):
                 self.operation_queue.append((callback, after, None))
                 self.update_queue_label()
                 self.status.setText(getattr(callback, 'label', 'Dateivorgang / File operation') + ' · Wartet auf laufenden Vorgang / Waiting for current operation')
@@ -1130,6 +2603,8 @@ class MainWindow(QMainWindow):
         self.transfers.generic_engine = engine
         self.busy = self.operation_running = True
         self.transfers.generic_running = True
+        if hasattr(callback, 'transfer_predecessors'):
+            self.transfers.parallel_file_action = callback
         for card in self.history_cards.values():
             if card:
                 card.undo_button.setEnabled(False)
@@ -1142,6 +2617,7 @@ class MainWindow(QMainWindow):
         self.actions['undo'].setEnabled(False)
         self.update_queue_label()
         task = Task(callback)
+        signals = task.signals
         started = time.monotonic()
         latest = [None]
         timer = QTimer(self)
@@ -1156,6 +2632,7 @@ class MainWindow(QMainWindow):
             percent = 100 if phase == 'complete' else min(99, int(count * 100 / total)) if total else min(99, int(value['files_done'] * 100 / value['files_total'])) if value['files_total'] else 0
             phases = {'planning': ('Dateien und Größe ermitteln', 'Counting files and size'),
                       'copying': ('Kopieren', 'Copying'), 'moving': ('Verschieben', 'Moving'),
+                      'flushing': ('Schreiben abschließen', 'Finishing writes'),
                       'uploading': ('Schreiben abschließen / Upload', 'Finishing writes / upload'),
                       'verifying': ('Prüfen und abschließen', 'Verifying and finalizing'),
                       'publishing': ('Zielordner übernehmen', 'Publishing destination'),
@@ -1196,17 +2673,26 @@ class MainWindow(QMainWindow):
             now = time.monotonic()
             if now - last_progress[0] >= 0.1:
                 last_progress[0] = now
-                task.signals.progress.emit(count // 1024, name)
+                signals.progress.emit(count // 1024, name)
         engine.progress = progress
         def show_progress(kib, name):
             if not engine.cancel.is_set():
                 self.status.setText(f'{self.tr_key("working")}  {human_size(kib * 1024)}  ·  {name}')
-        task.signals.progress.connect(show_progress, Qt.QueuedConnection)
+        signals.progress.connect(show_progress, Qt.QueuedConnection)
         def done(value, error):
             self.busy = False
             self.operation_running = False
             self.active_transfer_id = None
+            from .platform_support import write_protection_message
+            error_text = str(error) if error else ''
+            protection = write_protection_message(error_text, german=self.language == 'de')
+            if protection:
+                error_text = protection + '.'
+            if isinstance(error, UndoConflict):
+                from .history_ui import describe_undo_conflict
+                error_text = describe_undo_conflict(error.details, self.language == 'de')
             self.transfers.generic_running = False
+            self.transfers.parallel_file_action = None
             self.transfers.sync_busy()
             timer.stop()
             timer.deleteLater()
@@ -1216,7 +2702,7 @@ class MainWindow(QMainWindow):
                     latest[0]['phase'] = 'paused' if engine.pause.is_set() else 'cancelled'
                 show_metrics()
                 if error and not isinstance(error, Cancelled):
-                    self.transfer_details.setText(self.transfer_details.text() + '\n' + str(error))
+                    self.transfer_details.setText(self.transfer_details.text() + '\n' + error_text)
                 elif isinstance(value, dict) and value.get('warnings'):
                     self.transfer_details.setText(self.transfer_details.text() + '\n' + '\n'.join(value['warnings']))
             engine.progress = lambda *_: None
@@ -1227,11 +2713,12 @@ class MainWindow(QMainWindow):
             self.update_context_actions()
             if not self.closing:
                 self.reload_history()
-                if hasattr(self, 'cloud_listings'):
-                    self.cloud_listings.invalidate()
-                self.refresh_all()
+                if getattr(callback, 'refresh_after_operation', True):
+                    if hasattr(self, 'cloud_listings'):
+                        self.cloud_listings.invalidate()
+                    self.refresh_all()
             self.status.setText(('Pausiert – Zwischenstand gespeichert / Paused – progress saved' if engine.pause.is_set() else
-                                 'Abgebrochen / Cancelled') if isinstance(error, Cancelled) else str(error) if error else self.tr_key('done'))
+                                 'Abgebrochen / Cancelled') if isinstance(error, Cancelled) else error_text if error else self.tr_key('done'))
             if not error and after and not self.closing:
                 after(value)
             if getattr(callback, 'finished', None):
@@ -1241,26 +2728,25 @@ class MainWindow(QMainWindow):
             self.update_queue_label()
             if not self.busy and not self.operation_queue:
                 self.cancel_requested = False
-        task.signals.result.connect(done, Qt.QueuedConnection)
-        self.tasks.add(task)
-        task.signals.result.connect(lambda *_: self.tasks.discard(task), Qt.QueuedConnection)
-        self.operation_pool.start(task)
+        signals.result.connect(done, Qt.QueuedConnection)
+        self.start_background(task, pool=self.operation_pool)
 
-    def conflict_mode(self, paths, directory):
-        if remote_location(directory) or any(remote_location(p) for p in paths):
-            return 'keep'  # Resolve collisions in the worker, never stat a provider on the GUI thread.
-        if not any(exists(Path(directory) / Path(p).name) and Path(p) != Path(directory) / Path(p).name for p in paths):
+    def conflict_mode(self, collisions, move=False):
+        if not collisions:
             return 'keep'
         dialog = QMessageBox(self)
-        dialog.setWindowTitle(self.tr_key('copy'))
+        dialog.setWindowTitle(self.tr_key('move' if move else 'copy'))
         dialog.setText(self.tr_key('conflict'))
+        dialog.setInformativeText('\n'.join(collisions[:10]) +
+                                  (f'\n… (+{len(collisions) - 10})' if len(collisions) > 10 else ''))
         keep = dialog.addButton(self.tr_key('keep'), QMessageBox.AcceptRole)
         replace = dialog.addButton(self.tr_key('replace'), QMessageBox.DestructiveRole)
         dialog.addButton(self.tr_key('cancel'), QMessageBox.RejectRole)
         dialog.exec()
         return 'keep' if dialog.clickedButton() == keep else 'replace' if dialog.clickedButton() == replace else None
 
-    def transfer(self, move=False, paths=None, directory=None, after=None):
+    def transfer(self, move=False, paths=None, directory=None, after=None, *, conflict=None,
+                 drive_export=None, drive_rename=None):
         if self.closing or (self.busy and not self.operation_running):
             return
         pane = self.active
@@ -1281,7 +2767,37 @@ class MainWindow(QMainWindow):
             return
         paths = tuple(Path(path) for path in paths)
         try:
-            existing = self.engine.transfers.matching(paths, directory, move)
+            if os.name == 'nt' and len(paths) == 1 and conflict is None:
+                from .cloud_trash import dropbox_move_profile, drive_native_same_profile, native_google_document, select
+                from .external_cloud import profile_at_path
+                entry = next((row for row in pane.model.entries if row.path == paths[0]), None)
+                if entry is not None and move and entry.directory:
+                    location = profile_at_path(self, directory, {'drive'})
+                    source = profile_at_path(self, entry.path, {'drive'})
+                    if source and location and source[0] == location[0] and not source[0].get('external'):
+                        drive_rename = select(self, entry)
+                elif entry is not None and native_google_document(entry):
+                    selection = self.cloud_read_selection(entry)
+                    if move and selection and drive_native_same_profile(self, selection, directory):
+                        drive_rename = selection
+                    elif move and selection and not dropbox_move_profile(self, directory):
+                        raise SafetyError('Google-Dokument mit F5 als DOCX exportieren oder nach Dropbox verschieben. / '
+                                          'Use F5 to export the Google document as DOCX or move it to Dropbox.')
+                    else:
+                        drive_export = selection
+            if drive_export:
+                from .provider_mounts import mount_namespace_path
+                target = str(mount_namespace_path(directory))
+                existing = next((job for job in self.engine.transfers.jobs()
+                                 if job['directory'] == target and job.get('drive_export')
+                                 and job['drive_export']['selection']['path'] == str(drive_export.path)
+                                 and job['drive_export']['selection']['identity'] == drive_export.identity
+                                 and job['drive_export']['selection']['version'] == list(drive_export.version)
+                                 and bool(job['drive_export'].get('native_move')) == bool(move)), None)
+            else:
+                existing = self.engine.transfers.matching(paths, directory, move)
+                if drive_rename and existing and not existing.get('drive_rename'):
+                    raise SafetyError('Früheren Verschiebeauftrag zuerst prüfen. / Inspect the earlier move job first.')
         except Exception as error:
             self.status.setText(str(error))
             return
@@ -1289,43 +2805,346 @@ class MainWindow(QMainWindow):
             self.transfers_paused = False
             self.run_operation(None, after, transfer_id=existing['id'])
             self.transfers.toggle.setChecked(True)
-            self.transfers.scroll.ensureWidgetVisible(self.transfers.cards[existing['id']])
-            self.status.setText('Vorhandener Kopier-/Verschiebeauftrag ausgewählt; gespeicherten Stand fortsetzen.' if self.language == 'de' else
-                                'Existing transfer selected; continuing saved progress.')
+            card = self.transfers.cards[existing['id']]
+            self.transfers.scroll.ensureWidgetVisible(card)
+            self.status.setText(card.title.text())
             return
-        mode = self.conflict_mode(paths, directory)
+        if conflict is None and remote_location(directory):
+            def scan_conflicts():
+                names = {directory / entry.name for entry in listing(directory, hidden=True)}
+                return [p.name for p in paths if p != directory / p.name and directory / p.name in names]
+
+            def checked(collisions, error):
+                if self.closing:
+                    return
+                if error:
+                    self.status.setText(str(error))
+                    return
+                mode = self.conflict_mode(collisions, move)
+                if mode:
+                    self.transfer(move, paths, directory, after, conflict=mode,
+                                  drive_export=drive_export, drive_rename=drive_rename)
+
+            task = Task(scan_conflicts)
+            task.signals.result.connect(checked)
+            self.start_background(task)
+            return
+        from .transfer_store import directory_identity, guards_for, mount_identity
+        destination_before_conflict = None
+        if os.name == 'nt' and conflict is None:
+            try:
+                target_mount = mount_identity(directory)
+                if target_mount and target_mount['filesystem'].casefold() == 'ntfs':
+                    destination_before_conflict = directory_identity(directory)
+                    if destination_before_conflict is None:
+                        raise NotADirectoryError(str(directory))
+            except OSError as error:
+                self.status.setText(str(error))
+                return
+        mode = conflict or self.conflict_mode([
+            p.name for p in paths if p != directory / p.name and exists(directory / p.name)
+        ], move)
         if mode:
-            from .transfer_store import guards_for
+            from .cloud_trash import selection_record
             from .online_ui import mount_path
+            if drive_rename and mode != 'keep' and not drive_rename.version[1]:
+                self.status.setText('Für dieses Google-Objekt bitte »Beide behalten« wählen oder einen freien Zielnamen verwenden. / '
+                                    'Choose Keep both or use a free destination name for this Google item.')
+                return
+            export_record = stage = None
             endpoints = paths + (directory,)
+            if drive_export:
+                from .cloud_trash import drive_export_record, dropbox_move_profile
+                de = self.language == 'de'
+                title = 'Google-Dokument als DOCX exportieren' if de else 'Export Google document as DOCX'
+                message = ('Eine DOCX-Kopie am Ziel speichern?' if de else 'Save a DOCX copy at the destination?')
+                if move:
+                    message = ('Als DOCX nach Dropbox verschieben und das native Original für Rückgängig aufbewahren?'
+                               if de else 'Move to Dropbox as DOCX and retain the native original for Undo?')
+                if QMessageBox.question(self, title, f'{message}\n{drive_export.name}',
+                                        QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+                    return
+                try:
+                    destination_binding = dropbox_move_profile(self, directory) if move else None
+                    if move and destination_binding is None:
+                        raise SafetyError('Dropbox-Verbindung wurde geändert / Dropbox connection changed')
+                    stage, export_record = drive_export_record(self.engine, drive_export)
+                    if destination_binding is not None:
+                        export_record['native_move'] = destination_binding
+                except (OSError, SafetyError) as error:
+                    self.status.setText(str(error))
+                    return
+                paths = (stage / drive_export.name,)
+                endpoints = (stage, directory)
             guards = guards_for(endpoints)
             profiles = []
             for profile in self.online_profiles:
                 root = mount_path(self.state_dir, profile['id'])
                 matching = [guard for guard in guards if Path(guard['path']) == root or root in Path(guard['path']).parents]
                 if matching:
-                    profiles.append(dict(id=profile['id'], kind=profile['kind'], root=str(root), remote_directory=profile.get('remote_directory', '')))
+                    from .cloud_config import CLOUD_PROVIDERS
+
+                    requirement = dict(id=profile['id'], kind=profile['kind'], root=str(root),
+                                       remote_directory=profile.get('remote_directory', ''))
+                    if os.name == 'nt' and profile['kind'] in CLOUD_PROVIDERS:
+                        from .cloud_binding import profile_generation
+                        from .external_cloud import config_for
+
+                        try:
+                            generation = profile_generation(config_for(self, profile), profile)
+                        except (OSError, ValueError, RuntimeError) as error:
+                            if stage is not None:
+                                stage.rmdir()
+                            self.status.setText(str(error))
+                            return
+                        if generation is not None:
+                            requirement['cloud_binding'] = generation
+                    profiles.append(requirement)
                     for guard in matching:
                         guard['profile'] = profile['id']
                         if not remote_location(root):
                             guard['mount'] = None
             try:
-                job = self.engine.transfers.create(paths, directory, mode, guards, profiles, move=move)
+                drive_selections = {}
+                if os.name == 'nt' and not drive_rename and any(profile['kind'] == 'drive' for profile in profiles):
+                    from .provider_mounts import mount_namespace_path
+                    chosen = set(paths)
+                    drive_selections = {str(mount_namespace_path(entry.path)): entry.provider_version
+                                        for entry in pane.model.entries
+                                        if entry.path in chosen and entry.provider_version}
+                dropbox_sources = {}
+                icloud_sources = {}
+                source_kinds = {'dropbox'} if move else {'dropbox', 'iclouddrive'}
+                if os.name == 'nt' and any(profile['kind'] in source_kinds for profile in profiles):
+                    from .cloud_trash import has_provider_identity, select
+                    from .external_cloud import profile_at_path
+                    from .provider_mounts import mount_namespace_path
+
+                    requested = {mount_namespace_path(path) for path in paths}
+                    for source_pane in (pane, target_pane):
+                        for entry in source_pane.model.entries:
+                            path = mount_namespace_path(entry.path)
+                            if path not in requested or not has_provider_identity(entry):
+                                continue
+                            location = profile_at_path(self, entry.path, source_kinds)
+                            if location and not location[0].get('external'):
+                                if location[0]['kind'] == 'dropbox' and str(path) not in dropbox_sources:
+                                    dropbox_sources[str(path)] = selection_record(select(self, entry))
+                                elif location[0]['kind'] == 'iclouddrive':
+                                    icloud_sources.setdefault(str(path), entry.provider_version)
+                job = self.engine.transfers.create(paths, directory, mode, guards, profiles, move=move and not export_record,
+                                                   destination_before_conflict=destination_before_conflict,
+                                                   drive_copy_selections=drive_selections,
+                                                   dropbox_source_selections=dropbox_sources,
+                                                   icloud_source_selections=icloud_sources,
+                                                   drive_export=export_record,
+                                                   drive_rename=selection_record(drive_rename) if drive_rename else None)
             except Exception as error:
+                if stage is not None:
+                    stage.rmdir()
                 self.status.setText(str(error))
                 return
             self.run_operation(None, after, transfer_id=job['id'])
 
-    def drop_urls(self, urls, directory):
-        paths = [Path(url.toLocalFile()) for url in urls if url.isLocalFile()]
-        if len(paths) != len(urls):
-            self.status.setText('Only local file URLs are supported.')
+    def archive_destination_guard(self, directory):
+        from .platform_support import canonical_path
+
+        def directory_id():
+            info = directory.stat()
+            return info.st_dev, info.st_ino, canonical_path(directory)
+
+        original = directory_id()
+        state = canonical_path(self.state_dir)
+        if original[2] == state or state in original[2].parents:
+            raise SafetyError('The recovery profile cannot be a destination')
+
+        def check_target():
+            try:
+                same = directory_id() == original
+            except OSError:
+                same = False
+            if not same:
+                raise SafetyError('Der Zielordner wurde geändert. / The destination folder changed.')
+
+        return check_target
+
+    def drop_archive(self, archive, entries, prefix, directory):
+        def identity(path):
+            info = path.stat()
+            return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+
+        try:
+            check_target = self.archive_destination_guard(directory)
+            archive_id = identity(archive)
+            collisions = [entry.name for entry in entries if exists(directory / entry.name)]
+        except (OSError, SafetyError) as error:
+            self.status.setText(str(error))
             return
+
+        mode = self.conflict_mode(collisions)
+        if not mode:
+            return
+        def check_archive():
+            if identity(archive) != archive_id:
+                raise SafetyError('Das Archiv wurde geändert. / The archive changed.')
+
+        versions = [pane.cloud_archive_selections[archive] for pane in self.panes
+                    if archive in pane.cloud_archive_selections]
+        cloud_selection = versions[0] if versions else None
+        if any(version != cloud_selection for version in versions):
+            self.status.setText('Online-Archiv wurde geändert. Neu öffnen. / Cloud archive changed. Reopen it.')
+            return
+        self.run_archive_extraction(archive, directory, [entry.member for entry in entries],
+                                    prefix=prefix, conflict=mode, check_target=check_target,
+                                    check_archive=check_archive, cloud_selection=cloud_selection)
+
+    def is_direct_cloud_file(self, entry):
+        if os.name != 'nt' or entry.member or entry.directory:
+            return False
+        from .external_cloud import KINDS, profile_at_path
+        matched = profile_at_path(self, entry.path, KINDS)
+        return bool(matched and matched[0]['kind'] in KINDS and not matched[0].get('external'))
+
+    def cloud_read_selection(self, entry):
+        if self.is_direct_cloud_file(entry):
+            from .cloud_trash import select
+            return select(self, entry)
+        return None
+
+    def run_archive_extraction(self, archive, directory, members, *, check_target,
+                               prefix='', conflict='keep', check_archive=lambda: None, cloud_selection=None):
+        from .online_ui import mount_path
+
+        profiles = []
+        if os.name == 'nt':
+            for profile in self.online_profiles:
+                if profile['kind'] not in ('ftp', 'ftps'):
+                    continue
+                root = mount_path(self.state_dir, profile['id'])
+                if directory == root or root in directory.parents:
+                    profiles.append(dict(id=profile['id'], kind=profile['kind'], root=str(root),
+                                         remote_directory=profile.get('remote_directory', '')))
+
+        def extract():
+            check_archive()
+
+            def check_source():
+                if cloud_selection is not None:
+                    from .cloud_trash import verify_read_selection
+                    verify_read_selection(self, cloud_selection, self.engine.cancel)
+
+            if profiles:
+                from .windows_mounts import ftp_mount_identity
+                connection = ftp_mount_identity(directory)
+                if connection is None:
+                    raise SafetyError('FTP-Verbindung zum Entpacken erneut öffnen / Reopen the FTP connection to extract')
+                source_version = None
+                if cloud_selection is not None:
+                    from hashlib import sha256
+                    version = [cloud_selection.identity, cloud_selection.version]
+                    source_version = sha256(json.dumps(version).encode()).hexdigest()
+                return self.engine.queue_ftp_archive(archive, directory, members, prefix, conflict,
+                                                     check_target, connection, profiles,
+                                                     check_source=check_source, source_version=source_version)
+            self.engine.extract_zip(archive, directory, members, prefix=prefix,
+                                    conflict=conflict, check_target=check_target, check_source=check_source)
+
+        def ready(job):
+            if job is not None:
+                self.transfers.submit(job['id'])
+
+        self.run_operation(extract, ready)
+
+    def report_unsupported_drop(self):
+        self.status.setText('Dieses Element kann nicht abgelegt werden. Ziehe Dateien oder Ordner aus einem Dateimanager.'
+                            if self.language == 'de' else
+                            'This item cannot be dropped. Drag files or folders from a file manager.')
+
+    def file_drop_urls(self, event):
+        mime = event.mimeData()
+        if mime.hasUrls():
+            return mime.urls()
+        native = getattr(self, 'native_file_drag', None)
+        if native and native.get('archive_token'):
+            from .windows_archive_drag import INTERNAL_MIME
+            if bytes(mime.data(INTERNAL_MIME)).rstrip(b'\0') == native['archive_token']:
+                return [QUrl.fromLocalFile(str(path)) for path in native['paths']]
+        return []
+
+    def file_drop_move(self, event, urls):
+        if not urls:
+            self.report_unsupported_drop()
+            return None
+        if os.name == 'nt':
+            modifiers = event.modifiers()
+            shortcut = Qt.ControlModifier | Qt.ShiftModifier
+            if (event.proposedAction() == Qt.LinkAction or modifiers & Qt.AltModifier
+                    or modifiers & shortcut == shortcut):
+                self.status.setText('Verknüpfungen lassen sich hier nicht ablegen.' if self.language == 'de' else
+                                    'Shortcuts cannot be dropped here.')
+                return None
+            # The app acknowledges Copy because it owns any subsequent Move.
+            if not event.possibleActions() & Qt.CopyAction:
+                self.report_unsupported_drop()
+                return None
+            if modifiers & shortcut:
+                return bool(modifiers & Qt.ShiftModifier)
+        return self.mode.currentData() == 'move'
+
+    def preview_file_drop(self, view, event):
+        urls = self.file_drop_urls(event)
+        move = self.file_drop_move(event, urls)
+        if os.name == 'nt':
+            hover = getattr(view, 'windows_drop_hover', None)
+            if move is None:
+                if hover is not None:
+                    hover.stop()
+            else:
+                if hover is None:
+                    from .file_drag import ExplorerDropHover
+                    hover = view.windows_drop_hover = ExplorerDropHover(view)
+                hover.update(event.position().toPoint())
+            view.windows_drop_preview = (urls, move)
+        if move is None:
+            event.ignore()
+        elif os.name == 'nt':
+            event.setDropAction(Qt.MoveAction if move and event.possibleActions() & Qt.MoveAction else Qt.CopyAction)
+            event.accept()
+        else:
+            event.acceptProposedAction()
+
+    def clear_file_drop(self, view):
+        view.windows_drop_preview = None
+        hover = getattr(view, 'windows_drop_hover', None)
+        if hover is not None:
+            hover.stop()
+
+    def finish_file_drop(self, view, event, directory):
+        urls = self.file_drop_urls(event)
+        move = self.file_drop_move(event, urls)
+        preview = getattr(view, 'windows_drop_preview', None)
+        self.clear_file_drop(view)
+        if os.name == 'nt':
+            # Explorer can deliver Drop with older modifier flags than DragOver.
+            if move is not None and preview is not None and preview[0] == urls:
+                move = preview[1]
+        if move is None or not self.drop_urls(urls, directory, move=move):
+            event.ignore()
+            return
+        event.setDropAction(Qt.CopyAction)
+        event.accept()
+
+    def drop_urls(self, urls, directory, *, move):
+        paths = [Path(url.toLocalFile()) for url in urls]
+        if not urls or any(not url.isLocalFile() or not path.is_absolute() for url, path in zip(urls, paths)):
+            self.report_unsupported_drop()
+            return False
         native = getattr(self, 'native_file_drag', None)
         if native is not None and tuple(paths) == native['paths']:
             native['directory'] = directory
-            return  # A native outbound drag re-entered; commit after exec ends.
-        self.transfer(self.mode.currentData() == 'move', paths, directory)
+        else:
+            self.transfer(move, paths, directory)
+        return True
 
     def copy_clipboard(self, move):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
@@ -1345,31 +3164,45 @@ class MainWindow(QMainWindow):
         QApplication.clipboard().setMimeData(mime)
         self.status.setText(self.tr_key('cut' if move else 'clipboard'))
 
+    def clipboard_changed(self):
+        self.clipboard_revision += 1
+
     def paste_clipboard(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
             return
-        mime = QApplication.clipboard().mimeData()
+        clipboard = QApplication.clipboard()
+        revision = self.clipboard_revision
+        mime = clipboard.mimeData()
         if mime is None:
             return
         gnome = bytes(mime.data('x-special/gnome-copied-files'))
         urls = mime.urls()
+        invalid_source = ('Die Zwischenablage enthält eine nicht unterstützte Dateiadresse. / '
+                          'The clipboard contains an unsupported file address.')
         if not urls and gnome:
-            urls = [QUrl(line) for line in gnome.decode().splitlines()[1:]]
-        if not urls or any(not url.isLocalFile() for url in urls):
+            try:
+                urls = [QUrl(line) for line in gnome.decode().splitlines()[1:]]
+            except UnicodeDecodeError:
+                self.status.setText(invalid_source)
+                return
+        if not urls:
+            return
+        paths = [Path(url.toLocalFile()) for url in urls]
+        if any(not url.isLocalFile() or not path.is_absolute() for url, path in zip(urls, paths)):
+            self.status.setText(invalid_source)
             return
         move = gnome.startswith(b'cut\n') or bytes(mime.data('application/x-kde-cutselection')) == b'1'
         if os.name == 'nt':
             effect = bytes(mime.data('application/x-qt-windows-mime;value="Preferred DropEffect"'))
             move = move or (len(effect) == 4 and int.from_bytes(effect, 'little') == 2)
-        paths, directory = [Path(url.toLocalFile()) for url in urls], self.active.directory
-        mode = self.conflict_mode(paths, directory)
-        if mode:
-            before = [u.toString() for u in urls]
-            def finished(_):
-                current = QApplication.clipboard().mimeData()
-                if move and current and [u.toString() for u in current.urls()] == before:
-                    QApplication.clipboard().clear()
-            self.transfer(move, paths, directory, finished)
+        directory = self.active.directory
+        before = [u.toString() for u in urls]
+        def finished(_):
+            if move and self.clipboard_revision == revision:
+                current = clipboard.mimeData()
+                if current and [u.toString() for u in current.urls()] == before:
+                    clipboard.clear()
+        self.transfer(move, paths, directory, finished)
 
     def selected_one(self):
         selected = self.active.selected()
@@ -1385,7 +3218,52 @@ class MainWindow(QMainWindow):
         if entry:
             name, accepted = QInputDialog.getText(self, self.tr_key('rename'), self.tr_key('name_prompt'), text=entry.name)
             if accepted and name != entry.name:
-                self.run_operation(lambda: self.engine.rename(entry.path, name))
+                from .cloud_trash import native_google_document, rename_native_drive, select
+                from .external_cloud import profile_at_path
+                try:
+                    if os.name == 'nt' and entry.directory:
+                        matched = profile_at_path(self, entry.path, {'drive'})
+                        if matched and not matched[0].get('external'):
+                            self.queue_drive_folder_rename(select(self, entry), entry.path.with_name(name))
+                            return
+                    selection = self.cloud_read_selection(entry) if os.name == 'nt' and native_google_document(entry) else None
+                    destination = entry.path.with_name(name) if selection else None
+                except (ValueError, SafetyError, OSError) as error:
+                    self.status.setText(str(error))
+                    return
+                if selection and native_google_document(entry):
+                    def provider_write():
+                        rename_document.refresh_after_operation = True
+
+                    def rename_document():
+                        return rename_native_drive(self.engine, self, selection, destination, on_write=provider_write)
+
+                    rename_document.refresh_after_operation = False
+                    self.run_operation(rename_document)
+                else:
+                    self.run_operation(lambda: self.engine.rename(entry.path, name))
+
+    def queue_drive_folder_rename(self, selection, destination):
+        from .cloud_trash import selection_record
+        from .online_ui import mount_path
+        from .platform_support import validate_component
+        from .transfer_store import guards_for
+
+        validate_component(destination.name)
+        profile = selection.profile
+        root = mount_path(self.state_dir, profile['id'])
+        connection = dict(id=profile['id'], kind='drive', root=str(root),
+                          remote_directory=profile.get('remote_directory', ''))
+        saved = selection_record(selection)
+        job = next((row for row in self.engine.transfers.jobs()
+                    if row.get('drive_rename') == saved and row.get('drive_rename_target') == str(destination)), None)
+        if job is None:
+            guards = guards_for((selection.path, destination.parent))
+            for guard in guards:
+                guard['profile'] = profile['id']
+            job = self.engine.transfers.create((selection.path,), destination.parent, 'keep', guards, [connection],
+                                               move=True, drive_rename=saved, drive_rename_target=destination)
+        self.run_operation(None, transfer_id=job['id'])
 
     def new_folder(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
@@ -1393,7 +3271,16 @@ class MainWindow(QMainWindow):
         directory = self.active.directory
         name, accepted = QInputDialog.getText(self, self.tr_key('new_folder'), self.tr_key('name_prompt'))
         if accepted:
-            self.run_operation(lambda: self.engine.mkdir(directory, name))
+            from .external_cloud import profile_at_path
+            match = profile_at_path(self, directory, {'onedrive'}) if os.name == 'nt' else None
+            direct_onedrive = match is not None and not match[0].get('external')
+
+            def report_created(operation):
+                if operation and operation.get('undo_unavailable'):
+                    self.status.setText(self.tr_key('folder_created_without_undo').format(name=name))
+
+            self.run_operation(lambda: self.engine.mkdir(directory, name, direct_onedrive=direct_onedrive),
+                               after=report_created)
 
     def new_file(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
@@ -1404,19 +3291,83 @@ class MainWindow(QMainWindow):
         if accepted:
             self.run_operation(lambda: self.engine.new_file(directory, name))
 
-    def run_trash(self, paths, finished=None):
+    def prepare_waiting_smb_trash(self, paths):
+        store = self.engine.transfers
+        cancelled = threading.Event()
+        self.smb_trash_preparations.add(cancelled)
+        task = Task(lambda: None if cancelled.is_set() else store.save_waiting_smb_trash(paths))
+
+        def prepared(request, error):
+            self.smb_trash_preparations.discard(cancelled)
+            if cancelled.is_set() and request:
+                store.take_waiting_smb_trash(request['id'])
+            elif not self.closing and error:
+                self.status.setText(str(error))
+            elif not self.closing and request:
+                self.run_trash(paths, waiting_smb=request)
+
+        task.signals.result.connect(prepared, Qt.QueuedConnection)
+        self.start_background(task)
+
+    def run_trash(self, paths, finished=None, *, selections=None, waiting_smb=None):
         from .transfers_ui import resources
+        from .cloud_trash import move_to_trash, provider_for, unavailable_message
         paths = [Path(path) for path in paths]
-        if not paths:
+        if self.closing or not paths:
+            return
+        if os.name == 'nt' and waiting_smb is None and selections is None and any(provider_for(self, path) for path in paths):
+            self.status.setText(unavailable_message())
+            return
+        pcloud_trash = os.name == 'nt' and selections and any(selection.profile['kind'] == 'pcloud' for selection, _ in selections)
+        if pcloud_trash and self.engine.transfers.error:
+            message = ('Kopierwarteschlange nicht lesbar. pCloud-Papierkorb bleibt gesperrt.' if self.language == 'de' else
+                       'Transfer queue unreadable. pCloud trash remains unavailable.')
+            self.status.setText(message)
+            if finished:
+                finished(None, SafetyError(message))
             return
         engine = self.engine.fork()
         def action():
-            return engine.trash(paths)
+            if selections is not None:
+                return move_to_trash(self, engine, selections)
+            if waiting_smb is not None:
+                engine.transfers.claim_waiting_smb_trash(waiting_smb)
+            if os.name == 'nt' and any(provider_for(self, path) for path in paths):
+                raise SafetyError(unavailable_message())
+            try:
+                return engine.trash(paths)
+            except OSError as error:
+                source = getattr(error, 'blocked_trash_source', None)
+                if source is not None and waiting_smb is None:
+                    action.blocked_trash = engine.transfers.save_blocked_private_trash(source, error)
+                raise
         action.engine = engine
         action.reserved = list(dict.fromkeys(pair for path in paths for pair in resources(
             dict(sources=[str(path)], directory=str(path.parent), move=True))))
+        if pcloud_trash:
+            from .windows_mounts import pcloud_trash_mounts
+            action.reserved.extend((root, True) for root in pcloud_trash_mounts(self))
+            action.transfer_predecessors = frozenset(self.transfers.cards)
         action.label = ('Entfernen' if self.language == 'de' else 'Remove') + f' · {len(paths)} ' + ('Elemente' if self.language == 'de' else 'items')
-        action.finished = finished
+        def trash_finished(value, error):
+            if hasattr(action, 'blocked_trash') and not self.closing:
+                self.transfers.add(action.blocked_trash)
+                self.show_transfers()
+            if finished:
+                finished(value, error)
+
+        action.finished = trash_finished
+        if waiting_smb is not None:
+            action.smb_trash_id = waiting_smb['id']
+            action.finished = lambda _, __: engine.transfers.take_waiting_smb_trash(action.smb_trash_id)
+        elif (os.name == 'nt' and selections is None and finished is None
+              and not (self.busy and not self.operation_running)
+              and not self.transfers.can_run_file_action(action)):
+            from .operations import windows_smb_share
+
+            if all(windows_smb_share(path) for path in paths):
+                self.prepare_waiting_smb_trash(paths)
+                return
         def removed(operation):
             # Only hide entries acknowledged by a completed recovery operation.
             removed_paths = {record['source'] for record in operation['records']}
@@ -1427,13 +3378,94 @@ class MainWindow(QMainWindow):
                     pane.selection_changed()
         self.run_operation(action, removed)
 
+    def file_confirmation_names(self, paths, *, full=False):
+        count = len(paths)
+        lead = ''
+        if count > 1:
+            lead = f'{count} ausgewählt' if self.language == 'de' else f'{count} selected'
+        examples = []
+        for path in paths if full else paths[:3]:
+            name = ''.join(' ' if not char.isprintable() else char for char in path.name)
+            examples.append(name if full or len(name) <= 48 else f'{name[:32]}…{name[-15:]}')
+        remaining = count - len(examples)
+        if remaining:
+            examples.append(f'… (+{remaining})')
+        return '\n'.join(filter(None, [lead, *examples]))
+
+    def trash_confirmation(self, paths):
+        return self.tr_key('confirm_trash') + '\n' + self.file_confirmation_names(paths)
+
+    def confirm_removal(self, entries, owner):
+        from .cloud_trash import PROVIDERS, provider_for, requires_trash_version, select, unavailable_message
+        paths = [entry.path for entry in entries]
+        providers = [provider_for(self, path) for path in paths] if os.name == 'nt' else []
+        selections = None
+        title, message = self.tr_key('trash'), self.trash_confirmation(paths)
+        if any(providers):
+            try:
+                if not all(providers):
+                    raise SafetyError(unavailable_message())
+                selections = [(select(self, entry), entry) for entry in entries]
+            except SafetyError as error:
+                self.status.setText(str(error))
+                QMessageBox.information(owner, self.tr_key('trash'), str(error))
+                return None
+            title = self.tr_key('provider_trash_confirmation')
+            destinations = ', '.join(dict.fromkeys(PROVIDERS[kind] for kind in providers))
+            names = self.file_confirmation_names(paths)
+            message = self.tr_key('provider_trash_restore').format(provider=destinations) + '\n' + names
+            dialog = QMessageBox(QMessageBox.Question, title, message, QMessageBox.NoButton, owner)
+            dialog.setTextFormat(Qt.PlainText)
+            full_names = self.file_confirmation_names(paths, full=True)
+            if full_names != names:
+                dialog.setDetailedText(full_names)
+            confirm = dialog.addButton(title, QMessageBox.AcceptRole)
+            cancel = dialog.addButton(self.tr_key('cancel'), QMessageBox.RejectRole)
+            dialog.setDefaultButton(cancel)
+            dialog.setEscapeButton(cancel)
+            stopped = threading.Event()
+            prepared = not any(requires_trash_version(kind, entry.directory)
+                               for kind, entry in zip(providers, entries))
+            if not prepared:
+                from .cloud_trash import prepare_trash_confirmation
+
+                confirm.setEnabled(False)
+                dialog.setInformativeText(self.tr_key('provider_trash_check'))
+                task = Task(lambda: prepare_trash_confirmation(self, selections, stopped))
+
+                def ready(value, error):
+                    nonlocal prepared, selections
+                    if stopped.is_set() or self.closing:
+                        return
+                    if error:
+                        dialog.setInformativeText(str(error))
+                    else:
+                        selections = value
+                        prepared = True
+                        dialog.setInformativeText('')
+                        confirm.setEnabled(True)
+
+                task.signals.result.connect(ready)
+                self.start_background(task)
+            try:
+                dialog.exec()
+            finally:
+                stopped.set()
+            return (paths, selections) if prepared and dialog.clickedButton() is confirm else None
+        answer = QMessageBox.question(owner, title, message, QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        return (paths, selections) if answer == QMessageBox.Yes else None
+
     def trash_selected(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
             return
-        paths = [entry.path for entry in self.active.selected()]
-        if paths and QMessageBox.question(self, self.tr_key('trash'), self.tr_key('confirm_trash'),
-                QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes:
-            self.run_trash(paths)
+        entries = self.active.selected()
+        if not entries:
+            self.status.setText(self.tr_key('no_selection'))
+            return
+        confirmed = self.confirm_removal(entries, self)
+        if confirmed:
+            paths, selections = confirmed
+            self.run_trash(paths, selections=selections)
 
     def zip_selected(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
@@ -1461,6 +3493,7 @@ class MainWindow(QMainWindow):
         directory = Path(directory or other.directory)
         members = None
         archive = pane.archive
+        cloud_selection = pane.cloud_archive_selections.get(archive)
         if archive:
             selected = pane.selected()
             members = [entry.member for entry in selected] if selected else ([pane.prefix] if pane.prefix else None)
@@ -1469,14 +3502,25 @@ class MainWindow(QMainWindow):
             if not entry or not is_archive(entry.path):
                 return
             archive = entry.path
-        self.run_operation(lambda: self.engine.extract_zip(archive, directory, members))
+            try:
+                cloud_selection = self.cloud_read_selection(entry)
+            except SafetyError as error:
+                self.status.setText(str(error))
+                return
+        try:
+            check_target = self.archive_destination_guard(directory)
+        except (OSError, SafetyError) as error:
+            self.status.setText(str(error))
+            return
+        self.run_archive_extraction(archive, directory, members, check_target=check_target,
+                                    cloud_selection=cloud_selection)
 
     def undo(self, operation_id=None):
         if self.busy:
             return
         if isinstance(operation_id, bool):
             operation_id = None
-        if self.engine.history:
+        if operation_id or self.engine.latest_undoable():
             self.run_operation(lambda: self.engine.undo(operation_id))
         else:
             self.status.setText(self.tr_key('no_history'))
@@ -1489,7 +3533,7 @@ class MainWindow(QMainWindow):
                 self.load_history_previews()
 
     def reload_history(self):
-        self.actions['undo'].setEnabled(bool(self.engine.history) and not self.busy)
+        self.actions['undo'].setEnabled(self.engine.latest_undoable() is not None and not self.busy)
         if not self.history_dock.isVisible():
             self.history_dirty = True
             return
@@ -1497,19 +3541,39 @@ class MainWindow(QMainWindow):
         position = self.history_list.horizontalScrollBar().value()
         self.history_list.clear()
         self.history_cards.clear()
-        self.history_operations = {operation['id']: operation for operation in self.engine.history}
-        for operation in reversed(self.engine.history):
+        operations = list(self.engine.history)
+        if os.name == 'nt' and not self.engine.transfers.error:
+            from .history_ui import failed_upload_history
+
+            operations.extend(failed_upload_history(self.engine.transfers.jobs()))
+            operations.sort(key=lambda operation: operation['time'])
+        self.history_operations = {operation['id']: operation for operation in operations}
+        for operation in reversed(operations):
             item = QListWidgetItem()
             item.setData(Qt.UserRole, operation['id'])
             item.setSizeHint(QSize(350, 220))
             self.history_list.addItem(item)
-        self.actions['undo'].setEnabled(bool(self.engine.history) and not self.busy)
+        self.actions['undo'].setEnabled(self.engine.latest_undoable() is not None and not self.busy)
         self.history_list.horizontalScrollBar().setValue(position)
         QTimer.singleShot(0, self.load_history_previews)
 
+    def open_history_item_details(self, item):
+        self.load_history_previews()
+        if card := self.history_list.itemWidget(item):
+            card.show_info()
+
     def eventFilter(self, watched, event):
-        if hasattr(self, 'history_list') and watched is self.history_list.viewport() and event.type() in (QEvent.Resize, QEvent.Show):
-            QTimer.singleShot(0, self.load_history_previews)
+        if hasattr(self, 'history_list'):
+            viewport = self.history_list.viewport()
+            if watched is viewport and event.type() in (QEvent.Resize, QEvent.Show):
+                QTimer.singleShot(0, self.load_history_previews)
+            elif event.type() == QEvent.FocusIn and isinstance(watched, QPushButton) and viewport.isAncestorOf(watched):
+                bounds = watched.rect().translated(watched.mapTo(viewport, QPoint()))
+                for start, end, extent, scrollbar in (
+                        (bounds.left(), bounds.right(), viewport.width(), self.history_list.horizontalScrollBar()),
+                        (bounds.top(), bounds.bottom(), viewport.height(), self.history_list.verticalScrollBar())):
+                    if start < 0 or end >= extent:
+                        scrollbar.setValue(scrollbar.value() + (start if start < 0 else end - extent + 1))
         return super().eventFilter(watched, event)
 
     def load_history_previews(self, *args):
@@ -1541,6 +3605,8 @@ class MainWindow(QMainWindow):
                     if operation is None:
                         continue
                     card = HistoryCard(self, operation)
+                    for button in card.findChildren(QPushButton):
+                        button.installEventFilter(self)
                     self.history_list.setItemWidget(item, card)
                     self.history_cards[row] = card
                 self.history_cards[row].request_preview()
@@ -1573,22 +3639,96 @@ class MainWindow(QMainWindow):
         if entry.member and entry.directory:
             self.status.setText(self.tr_key('zip_readonly'))
             return
+        de = self.language == 'de'
         from .integrations import invoke
-        def choose():
-            return invoke('open-with', str(self.materialize(entry)))
-        def done(result):
-            if not result['launched']:
-                self.status.setText('Abgebrochen' if self.language == 'de' else 'Cancelled')
-            elif entry.member:
-                self.status.setText(self.tr_key('archive_copy'))
-        self.run_readonly(choose, done)
+        owner = int(self.winId()) if os.name == 'nt' else None
 
-    def materialize(self, entry):
+        def choose(path, *, saved=False):
+            def done(result):
+                if not result['launched']:
+                    self.status.setText('Abgebrochen' if de else 'Cancelled')
+                elif saved:
+                    self.status.setText('Lokale Kopie geöffnet' if de else 'Opened local copy')
+                elif entry.member:
+                    self.status.setText(self.tr_key('archive_copy'))
+
+            self.run_readonly(lambda: invoke('open-with', {'path': str(path), 'owner': owner}
+                                             if owner else str(path)), done)
+
+        try:
+            selection = self.cloud_read_selection(entry)
+        except SafetyError as error:
+            self.status.setText(str(error))
+            return
+        if selection is not None:
+            self.save_copy_for_opening(entry, lambda path: choose(path, saved=True), selection=selection)
+            return
+        if owner and not entry.member and not entry.directory and is_archive(entry.path):
+            from .external_cloud import profile_at_path
+            if profile_at_path(self, entry.path, ('ftp', 'ftps')):
+                self.save_copy_for_opening(entry, lambda path: choose(path, saved=True))
+                return
+        if entry.member:
+            self.run_readonly(lambda: self.materialize(entry), choose)
+        else:
+            choose(entry.path)
+
+    def save_copy_for_opening(self, entry, opened, *, selection=None):
+        de = self.language == 'de'
+        downloads = QStandardPaths.writableLocation(QStandardPaths.DownloadLocation)
+        default = Path(downloads or Path.home()) / entry.name
+        from .cloud_trash import native_google_document
+        if selection is not None and native_google_document(entry):
+            title = 'Google-Dokument als DOCX exportieren' if de else 'Export Google document as DOCX'
+        elif selection is not None:
+            title = 'Dateikopie speichern' if de else 'Save file copy'
+        else:
+            title = 'Archivkopie speichern' if de else 'Save archive copy'
+        filename, _ = QFileDialog.getSaveFileName(
+            self, title, str(default), options=QFileDialog.Option.DontConfirmOverwrite)
+        if not filename:
+            self.status.setText('Abgebrochen' if de else 'Cancelled')
+            return
+        target = Path(filename)
+        if remote_location(target.parent):
+            self.status.setText('Lokalen Speicherort auswählen' if de else 'Choose a local destination')
+            return
+
+        def copy():
+            engine = self.engine.fork()
+            if selection is not None:
+                from .cloud_trash import verify_read_selection
+                from .transfer_store import directory_identity
+                before = directory_identity(target.parent)
+
+                def verify():
+                    verify_read_selection(self, selection, engine.cancel)
+                    if before is None or directory_identity(target.parent) != before:
+                        raise SafetyError('Lokaler Zielordner wurde geändert / Local destination folder changed')
+
+                engine.protect_state([target])
+                verify()
+            else:
+                from .windows_mounts import ftp_mount_identity
+                if not ftp_mount_identity(entry.path):
+                    raise SafetyError('FTP-Verbindung erneut öffnen' if de else 'Reopen the FTP connection')
+                verify = None
+            try:
+                engine.copy_to(entry.path, target, before_publish=verify)
+            except FileExistsError as error:
+                raise SafetyError('Neuen Dateinamen auswählen' if de else 'Choose a new file name') from error
+            return target
+
+        self.status.setText('Lokale Kopie wird vorbereitet …' if de else 'Preparing local copy …')
+        self.run_readonly(copy, opened)
+
+    def materialize(self, entry, *, directory=None):
         if not entry.member:
             return entry.path
-        cache = self.state_dir / 'previews'
-        cache.mkdir(exist_ok=True, mode=0o700)
-        directory = Path(tempfile.mkdtemp(dir=cache))
+        if directory is None:
+            cache = self.state_dir / 'previews'
+            cache.mkdir(exist_ok=True, mode=0o700)
+            directory = Path(tempfile.mkdtemp(dir=cache))
         target = directory / entry.name
         try:
             with open_archive(entry.path) as archive:
@@ -1613,15 +3753,26 @@ class MainWindow(QMainWindow):
     def open_entry(self, entry):
         if self.closing:
             return
-        if media_kind(entry.name):
-            self.open_media(entry)
-            return
-        def opened(path):
+
+        def opened(path, *, saved=False):
             if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
                 self.status.setText(self.tr_key('error') + ': ' + str(path))
+            elif saved:
+                self.status.setText('Lokale Kopie geöffnet' if self.language == 'de' else 'Opened local copy')
             elif entry.member:
                 self.status.setText(self.tr_key('archive_copy'))
-        self.run_readonly(lambda: self.materialize(entry), opened)
+
+        try:
+            selection = self.cloud_read_selection(entry)
+        except SafetyError as error:
+            self.status.setText(str(error))
+            return
+        if selection is not None:
+            self.save_copy_for_opening(entry, lambda path: opened(path, saved=True), selection=selection)
+        elif media_kind(entry.name):
+            self.open_media(entry)
+        else:
+            self.run_readonly(lambda: self.materialize(entry), opened)
 
     def open_media(self, entry):
         pane = self.active
@@ -1633,6 +3784,7 @@ class MainWindow(QMainWindow):
             self.preview_dialog.close()
         self.preview_dialog = MediaViewer(self, entries, entries.index(entry))
         self.preview_dialog.show()
+        fit_dialog_to_work_area(self.preview_dialog)
 
     @staticmethod
     def is_image(path):
@@ -1645,47 +3797,88 @@ class MainWindow(QMainWindow):
             return
         if media_kind(entry.name):
             self.open_media(entry)
+        elif self.is_direct_cloud_file(entry) and entry.size > TEXT_PREVIEW_LIMIT:
+            self.show_preview(entry.path, entry, message=self.tr_key('cloud_preview_large'))
         else:
             self.run_readonly(lambda: self.materialize(entry), lambda path: self.show_preview(path, entry))
 
-    def show_preview(self, path, entry=None):
+    def show_preview(self, path, entry=None, *, message=None):
         dialog = QDialog(self)
         dialog.setAttribute(Qt.WA_DeleteOnClose)
         dialog.setWindowTitle(path.name)
         dialog.resize(850, 650)
         layout = QVBoxLayout(dialog)
-        area = QTextEdit()
+        area = QPlainTextEdit()
         area.setReadOnly(True)
-        area.setPlainText(self.tr_key('loading'))
+        area.setPlainText(message if message is not None else self.tr_key('loading'))
         layout.addWidget(area)
-        task = Task(lambda: self.read_text_preview(path))
-        def done(content, error):
-            if isValid(area):
-                area.setPlainText(str(error) if error else content)
-        task.signals.result.connect(done)
-        self.start_background(task)
+        if message is None:
+            task = Task(lambda: self.read_text_preview(path))
+
+            def done(content, error):
+                if not isValid(area):
+                    return
+                text = str(error) if error else content
+                # Wrapping very long lines can block Qt's GUI layout. Keep their text intact.
+                if any(len(line) > 4096 for line in text.split('\n')):
+                    area.setLineWrapMode(QPlainTextEdit.NoWrap)
+                area.setPlainText(text)
+
+            task.signals.result.connect(done)
+            self.start_background(task)
         button = QPushButton(self.tr_key('open_external'))
-        button.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))))
+        if entry and self.is_direct_cloud_file(entry):
+            button.clicked.connect(lambda: self.open_entry(entry))
+        else:
+            button.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))))
         layout.addWidget(button)
         if entry and not entry.member:
             delete = QPushButton('In Papierkorb' if self.language == 'de' else 'Move to trash')
             def remove():
-                if not self.closing and not (self.busy and not self.operation_running) and QMessageBox.question(dialog, self.tr_key('trash'),
-                        self.tr_key('confirm_trash') + '\n' + str(entry.path),
-                        QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes:
-                    self.run_trash([entry.path], lambda value, error: dialog.close() if not error and isValid(dialog) else None)
+                if self.closing or (self.busy and not self.operation_running):
+                    return
+                confirmed = self.confirm_removal([entry], dialog)
+                if confirmed:
+                    paths, selections = confirmed
+                    self.run_trash(paths, lambda value, error: dialog.close() if not error and isValid(dialog) else None,
+                                   selections=selections)
             delete.clicked.connect(remove)
             layout.addWidget(delete)
         self.preview_dialog = dialog
         dialog.show()
+        fit_dialog_to_work_area(dialog)
 
     def read_text_preview(self, path):
+        from codecs import getincrementaldecoder
+        from .platform_support import native_path
+
+        limit = TEXT_PREVIEW_LIMIT
         try:
-            with path.open('rb') as stream:
-                content = stream.read(2 * 1024**2)
-            return content.decode('utf-8') if b'\0' not in content else self.tr_key('preview_large')
-        except (UnicodeError, OSError):
+            # At most three bytes can follow the cutoff in one UTF-8 character.
+            if remote_location(path):
+                from .media import read_online_prefix
+                content = read_online_prefix(path, limit + 3)
+            else:
+                with native_path(path).open('rb') as stream:
+                    content = stream.read(limit + 3)
+            truncated = len(content) > limit
+            prefix = content[:limit]
+            if b'\0' in prefix:
+                return self.tr_key('preview_binary')
+            decoder = getincrementaldecoder('utf-8')()
+            text = decoder.decode(prefix, final=not truncated)
+            pending, _ = decoder.getstate()
+            if pending:
+                lead = pending[0]
+                width = 4 if lead >= 0xF0 else 3 if lead >= 0xE0 else 2
+                decoder.decode(content[limit:limit + width - len(pending)], final=True)
+        except UnicodeError:
+            return self.tr_key('preview_binary')
+        except TimeoutError:
+            return self.tr_key('preview_timeout')
+        except OSError:
             return self.tr_key('open_external')
+        return text + ('\n\n' + self.tr_key('preview_large') if truncated else '')
 
     def info(self):
         entry = self.selected_one()
@@ -1693,6 +3886,7 @@ class MainWindow(QMainWindow):
             from .properties_ui import PropertiesDialog
             self.properties_dialog = PropertiesDialog(self, entry)
             self.properties_dialog.show()
+            fit_dialog_to_work_area(self.properties_dialog)
 
     def help(self):
         from .help_ui import HelpDialog
@@ -1701,6 +3895,7 @@ class MainWindow(QMainWindow):
             dialog = self.help_dialog = HelpDialog(self)
         dialog.retranslate()
         dialog.show()
+        fit_dialog_to_work_area(dialog)
         dialog.raise_()
         dialog.activateWindow()
 
@@ -1710,7 +3905,6 @@ class MainWindow(QMainWindow):
 
     def toggle_hidden(self):
         self.hidden = not self.hidden
-        self.hidden_checkbox.setChecked(self.hidden)
         self.settings.setValue('hidden', self.hidden)
         self.actions['hidden'].setChecked(self.hidden)
         for pane in self.panes:
@@ -1723,17 +3917,30 @@ class MainWindow(QMainWindow):
         self.retranslate()
 
     def retranslate(self):
-        self.location_settings_button.setText('Einstellungen / Orte' if self.language == 'de' else 'Settings / Locations')
+        settings_label = 'Einstellungen / Orte' if self.language == 'de' else 'Settings / Locations'
+        self.location_settings_button.setAccessibleName(settings_label)
+        self.location_settings_button.setToolTip(settings_label)
+        de = self.language == 'de'
+        self.header_help_button.setText(self.tr_key('help'))
+        self.transfer_button.setText('Übertragungen' if de else 'Transfers')
+        self.connections_button.setText('Verbindungen' if de else 'Connections')
+        if os.name == 'nt':
+            self.tool_transfers.setText(self.transfer_button.text())
+            self.transfer_button.setToolTip(('Übertragungen' if de else 'Transfers') + ' (Ctrl+Shift+T)')
+            self.tool_connections.setText(self.connections_button.text())
+        self.locations_label.setText('Orte' if de else 'Locations')
+        self.update_header_layout(self.width())
         self.tools_button.setText('Werkzeuge' if self.language == 'de' else 'Tools')
         self.new_menu_button.setText('Neu' if self.language == 'de' else 'New')
         for key, action in self.actions.items():
-            action.setText(self.tr_key(key))
-            action.setToolTip(self.tr_key(key) + (f' ({action.shortcut().toString()})' if not action.shortcut().isEmpty() else ''))
+            text = self.tr_key(key)
+            action.setText(text)
+            action.setToolTip(text + (f' ({action.shortcut().toString()})' if not action.shortcut().isEmpty() else ''))
         for key, de, en in [('search', 'Suchen', 'Search'), ('compare', 'Ordner vergleichen', 'Compare folders'), ('multi_rename', 'Mehrfach umbenennen', 'Multi-rename')]:
             self.actions[key].setText(de if self.language == 'de' else en)
         self.actions['open_with'].setText('Öffnen mit …' if self.language == 'de' else 'Open with …')
+        self.update_header_layout(self.width())
         self.mode.set_labels(self.tr_key('copy'), self.tr_key('move'))
-        self.hidden_checkbox.setText(self.tr_key('hidden'))
         self.mode_label.setText('Beim Ziehen:' if self.language == 'de' else 'When dragging:')
         self.mode.setToolTip('Gilt für Drag & Drop. F5 kopiert, F6 verschiebt unabhängig davon.' if self.language == 'de' else
                              'Used for drag and drop. F5 always copies and F6 always moves.')
@@ -1744,67 +3951,202 @@ class MainWindow(QMainWindow):
         self.resume_button.setText('Fortsetzen' if self.language == 'de' else 'Resume')
         self.update_queue_label()
         self.history_dock.setWindowTitle(self.tr_key('history'))
+        if os.name == 'nt':
+            self.history_dock.language = self.language
+            self.history_dock.translate_title_controls()
+        self.history_reattach_button.setText('Historie wieder andocken' if self.language == 'de' else 'Dock history again')
         for pane in self.panes:
+            if os.name == 'nt':
+                for key, action in pane.table.clipboard_menu_actions.items():
+                    action.setText(self.tr_key(key))
             pane.retranslate()
         self.activate(self.active or self.panes[0])
         self.update_places()
         self.reload_history()
+        self.transfers.render()
+
+    def extend_pcloud_trash_reservations(self):
+        actions = [action for action, _, _ in self.operation_queue
+                   if hasattr(action, 'transfer_predecessors')]
+        running = self.transfers.parallel_file_action
+        if running is not None:
+            actions.append(running)
+        if not actions:
+            return
+        from .windows_mounts import pcloud_trash_mounts
+
+        # Keep earlier claims until the action ends, even if a mount disappears.
+        mounts = {(root, True) for root in pcloud_trash_mounts(self)}
+        for action in actions:
+            action.reserved.extend(mounts.difference(action.reserved))
+
+    def set_integration_locations(self, locations):
+        self.integration_revision += 1
+        self.integration_locations = locations
 
     def scan_integrations(self):
         if self.integration_scanning or self.closing:
             return
         from .integrations import invoke
         self.integration_scanning = True
+        revision = self.integration_revision
         from .external_cloud import discover
+        watched_targets = []
+        if os.name == 'nt':
+            removable = {row['path'] for row in self.integration_locations
+                         if row.get('mounted') and row.get('kind') in ('USB', 'DVD')}
+            for identifier, card in self.transfers.active.items():
+                if card.state != 'running':
+                    continue
+                for guard in card.job.get('guards', ()):
+                    mount = guard.get('mount')
+                    if guard['path'] == card.job['directory'] and mount and (
+                            mount['filesystem'] == 'fuse.rclone' or mount['root'] in removable):
+                        watched_targets.append((identifier, card.task, guard['path']))
+
         def scan():
+            from .transfer_store import mount_identity
+
+            disconnected = [(identifier, worker) for identifier, worker, path in watched_targets
+                            if mount_identity(path) is None]
             external = discover()
             try:
-                locations = invoke()
+                locations = invoke(cancel=self.integration_scan_cancel) if os.name == 'nt' else invoke()
             except Exception:
                 locations = None  # A broken GVFS service must not hide rclone cloud actions.
-            return locations, cloud_locations(), external
+            if self.integration_scan_cancel.is_set():
+                raise RuntimeError('Abgebrochen / Cancelled')
+            return locations, cloud_locations(with_providers=os.name == 'nt'), external, disconnected
         task = Task(scan)
-        self.tasks.add(task)
         def done(value, error):
-            self.tasks.discard(task)
             self.integration_scanning = False
             if not error:
-                locations, clouds, external = value
-                if locations is None:
+                locations, clouds, external, disconnected = value
+                for identifier, worker in disconnected:
+                    card = self.transfers.active.get(identifier)
+                    if card and card.task is worker and card.state == 'running':
+                        card.destination_disconnected = True
+                        self.transfers.pause_one(identifier)
+                # A connection or device action may already have published fresher locations.
+                if locations is None or revision != self.integration_revision:
                     locations = self.integration_locations
                 from .online_ui import mount_path
-                saved_roots = {str(mount_path(self.state_dir, row['id'])) for row in self.online_profiles}
-                external = [row for row in external if row['mount_root'] not in saved_roots]
+                if os.name == 'nt':
+                    # A surviving mount with unavailable saved metadata is still app-owned.
+                    namespace = mount_path(self.state_dir, '')
+                    external = [row for row in external if not Path(row['mount_root']).is_relative_to(namespace)]
+                else:
+                    saved_roots = {str(mount_path(self.state_dir, row['id'])) for row in self.online_profiles}
+                    external = [row for row in external if row['mount_root'] not in saved_roots]
                 external_changed = external != self.external_cloud_profiles
-                if external_changed or locations != self.integration_locations or clouds != getattr(self, 'local_cloud_places', []):
+                cloud_providers_changed = False
+                if os.name == 'nt':
+                    cloud_providers_changed = clouds != getattr(self, 'local_cloud_providers', None)
+                    self.local_cloud_providers = clouds
+                    clouds = list(clouds)
+                if (external_changed or locations != self.integration_locations
+                        or clouds != getattr(self, 'local_cloud_places', []) or cloud_providers_changed):
+                    if os.name == 'nt':
+                        from .provider_mounts import mount_namespace_path
+                        from .windows_native import same_removable_media
+
+                        available = {row['path']: row for row in locations if row.get('mounted') and row.get('path')}
+                        removed = set()
+                        for previous in self.integration_locations:
+                            path = previous.get('path')
+                            if not path or not previous.get('mounted') or previous.get('kind') not in ('USB', 'DVD'):
+                                continue
+                            current = available.get(path)
+                            if not same_removable_media(previous, current):
+                                removed.add(mount_namespace_path(path))
                     self.integration_locations = locations
                     self.local_cloud_places = clouds
                     self.external_cloud_profiles = external
                     self.update_places()
-                    if external_changed:
-                        for pane in self.panes:
-                            if pane.remote and not pane.archive:
-                                pane.refresh()
+                    if os.name == 'nt' and removed and self.leave_removed_paths(removed):
+                        self.status.setText('Datenträger entfernt.' if self.language == 'de' else 'Drive removed.')
+                if os.name == 'nt':
+                    self.extend_pcloud_trash_reservations()
+                    from .provider_mounts import managed
+                for pane in self.panes:
+                    newly_managed = os.name == 'nt' and not pane.remote and managed(pane.directory)
+                    if newly_managed:
+                        pane.remote = True
+                        watched = pane.watcher.directories()
+                        if watched:
+                            pane.watcher.removePaths(watched)
+                        if self.active:
+                            self.activate(self.active)
+                    if newly_managed or (external_changed and pane.remote and not pane.archive):
+                        pane.prepare_remote_tree()
+                        pane.refresh()
         task.signals.result.connect(done, Qt.QueuedConnection)
-        self.pool.start(task)
+        self.start_background(task)
 
-    def save_online_profiles(self):
-        self.settings.setValue('online_profiles', json.dumps(self.online_profiles, ensure_ascii=False))
+    def online_profiles_value(self, profiles):
+        if os.name == 'nt':
+            from .external_cloud import encode_windows_profiles
+
+            return encode_windows_profiles(profiles, self.settings.value('online_profiles', '[]'),
+                                           self.settings.value('online_profile_scope_version', 0))
+        return json.dumps(profiles, ensure_ascii=False)
+
+    def save_online_profiles(self, profiles=None):
+        profiles = self.online_profiles if profiles is None else profiles
+        value = self.online_profiles_value(profiles)
+        self.settings.setValue('online_profiles', value)
+        if os.name == 'nt':
+            self.settings.setValue('online_profile_scope_version', 1)
         self.settings.sync()
+        self.online_profiles = profiles
         self.update_places()
 
-    def online_locations(self):
+    def reload_cloud_listings(self):
+        from .external_cloud import KINDS, profile_at_path
+
+        previous = self.__dict__.pop('cloud_listings', None)
+        if previous is not None:
+            previous.retire()
+        for pane in self.panes:
+            if pane.remote and not pane.archive and profile_at_path(self, pane.directory, KINDS):
+                pane.listed_location = None
+                pane.refresh()
+
+    def online_locations(self, *, icloud_setup=False):
         if self.closing:
             return
         from .online_ui import OnlineDialog
         if not hasattr(self, 'online_dialog'):
             self.online_dialog = OnlineDialog(self)
+        if os.name == 'nt' and not (self.online_dialog.pending or
+                                   self.online_dialog.isVisible() and self.online_dialog.state):
+            self.online_dialog.set_icloud_setup(icloud_setup)
         self.online_dialog.show()
+        fit_dialog_to_work_area(self.online_dialog)
         self.online_dialog.raise_()
+
+    def show_online_connected(self, profile):
+        self.status_online_id = profile['id']
+        self.status.setText(self.tr_key('online_connected').format(name=profile['name']))
+
+    def update_online_listing_status(self, profile, *, state):
+        if profile['id'] != self.status_online_id:
+            return
+        states = ('online_connected', 'online_sign_in_required', 'online_binding_required')
+        name = profile['name']
+        if self.status.text() not in (text(language, key).format(name=name)
+                                     for language in ('de', 'en') for key in states):
+            return
+        if state == 'online_connected' and any(
+                pending and pending['id'] == profile['id'] for pane in self.panes
+                for pending in (pane.repair_profile, pane.reconfirm_profile)):
+            return
+        self.status.setText(self.tr_key(state).format(name=name))
 
     def connection_opened(self, path, pane=None):
         (pane or self.active).navigate(path)
         self.update_places()
+        self.reconcile_server_trash(path)
         # Both setup dialogs can be modeless siblings. Hide them only after
         # a successful connection, including when a saved place opens directly.
         for name in ('online_dialog', 'connections_dialog'):
@@ -1815,15 +4157,186 @@ class MainWindow(QMainWindow):
                     timer.stop()
                 dialog.hide()
 
+    def leave_removed_paths(self, roots):
+        from .provider_mounts import mount_namespace_path
+
+        def removed(path):
+            path = mount_namespace_path(path)
+            return any(path.is_relative_to(root) for root in roots)
+
+        active = self.active
+        affected = False
+        for pane in self.panes:
+            if not removed(pane.directory):
+                continue
+            previous = Path.home()
+            for path, archive, _ in reversed(pane.navigation[:pane.nav_index + 1]):
+                if archive or removed(path) or remote_location(path):
+                    continue
+                try:
+                    if path.is_dir():
+                        previous = path
+                        break
+                except OSError:
+                    continue
+            pane.navigate(previous)
+            affected = True
+        if affected:
+            self.activate(active)
+        return affected
+
+    def windows_eject_reservations(self, root, status):
+        from .provider_mounts import mount_namespace_path
+
+        reserved = {mount_namespace_path(path) for card in self.transfers.cards.values()
+                    if card.state not in ('complete', 'cancelled') for path, _ in card.reserved}
+        if any(path.is_relative_to(root) for path in reserved):
+            status.setText('Ein offener Auftrag verwendet diesen Datenträger.' if self.language == 'de' else
+                           'An unfinished transfer uses this drive.')
+            return None
+        return sorted({path.anchor for path in reserved if len(path.drive) == 2})
+
+    def show_windows_safe_removal(self, location):
+        import win32api
+        from .integrations import invoke
+        from .provider_mounts import mount_namespace_path
+
+        de = self.language == 'de'
+        if self.closing or self.busy:
+            self.status.setText('Zuerst laufenden Dateivorgang abschließen.' if de else
+                                'Wait for the current file operation.')
+            return
+        reserved = self.windows_eject_reservations(mount_namespace_path(location['path']), self.status)
+        if reserved is None:
+            return
+        request = dict(location, reserved_drives=reserved)
+        task = Task(lambda: invoke('check-safe-removal', request))
+        self.busy = True
+
+        def checked(_, error):
+            self.busy = False
+            if self.closing:
+                return
+            if error:
+                self.status.setText(str(error))
+                return
+            directory = Path(win32api.GetSystemDirectory())
+            started, _ = QProcess.startDetached(
+                str(directory / 'rundll32.exe'),
+                [str(directory / 'shell32.dll') + ',Control_RunDLL', str(directory / 'hotplug.dll')])
+            if not started:
+                self.status.setText('Windows-Auswurfdialog konnte nicht geöffnet werden.' if de else
+                                    'Could not open Windows Safely Remove Hardware.')
+
+        task.signals.result.connect(checked, Qt.QueuedConnection)
+        self.start_background(task)
+
+    def disconnect_windows_place(self, location, dialog=None):
+        from .integrations import invoke
+        from .provider_mounts import mount_namespace_path
+
+        de = self.language == 'de'
+        eject = bool(location.get('eject'))
+        portable_device = location.get('kind') == 'MTP'
+        if eject:
+            title = 'Datenträger auswerfen' if de else 'Eject drive'
+            prompt = 'Datenträger auswerfen: ' if de else 'Eject drive: '
+            pending = 'Datenträger wird ausgeworfen …' if de else 'Ejecting drive …'
+            finished = 'Datenträger ausgeworfen.' if de else 'Drive ejected.'
+        elif portable_device:
+            title = 'Tragbares Gerät trennen' if de else 'Disconnect portable device'
+            prompt = 'Gerät trennen: ' if de else 'Disconnect: '
+            pending = 'Gerät wird getrennt …' if de else 'Disconnecting portable device …'
+            finished = 'Tragbares Gerät getrennt.' if de else 'Portable device disconnected.'
+        else:
+            title = 'Netzlaufwerk trennen' if de else 'Disconnect network location'
+            prompt = 'Verbindung trennen: ' if de else 'Disconnect: '
+            pending = 'Verbindung wird getrennt …' if de else 'Disconnecting network location …'
+            finished = 'Netzlaufwerk getrennt.' if de else 'Network location disconnected.'
+        status = dialog.status if dialog else self.status
+        if self.closing or self.busy or (dialog and dialog.pending):
+            status.setText('Zuerst laufenden Dateivorgang abschließen.' if de else 'Wait for the current file operation.')
+            return
+        if not location['path'] or QMessageBox.question(dialog or self, title, prompt + location['name']) != QMessageBox.Yes:
+            return
+        if self.closing or self.busy or (dialog and dialog.pending):
+            status.setText('Zuerst laufenden Dateivorgang abschließen.' if de else 'Wait for the current file operation.')
+            return
+
+        root = mount_namespace_path(location['path'])
+        if eject or portable_device:
+            reserved_drives = self.windows_eject_reservations(root, status)
+            if reserved_drives is None:
+                return
+        released = {}
+        for pane in self.panes:
+            if mount_namespace_path(pane.directory).is_relative_to(root):
+                watched = pane.watcher.directories()
+                if watched:
+                    pane.watcher.removePaths(watched)
+                    released[pane] = (pane.directory, watched)
+
+        self.busy = True
+        if dialog:
+            dialog.pending = True
+            dialog.progress.show()
+        status.setText(pending)
+        if eject:
+            request = dict(location, reserved_drives=reserved_drives)
+            task = Task(lambda: invoke('eject', request))
+        elif portable_device:
+            task = Task(lambda: invoke('unmount', location['id']))
+        else:
+            request = dict(id=location['id'], remote=location.get('remote') or location['path'])
+            task = Task(lambda: invoke('disconnect-network', request))
+
+        def done(locations, error):
+            self.busy = False
+            if dialog:
+                dialog.pending = False
+                dialog.progress.hide()
+            if error:
+                for pane, (directory, paths) in released.items():
+                    if pane.directory == directory and not pane.remote:
+                        pane.watcher.addPaths(paths)
+                status.setText(str(error))
+                return
+
+            self.leave_removed_paths({root})
+            if dialog:
+                dialog.populate(locations)
+            else:
+                self.set_integration_locations(locations)
+                self.update_places()
+            status.setText(finished)
+
+        task.signals.result.connect(done, Qt.QueuedConnection)
+        self.start_background(task)
+
+    def reconcile_server_trash(self, root):
+        if os.name != 'nt' or not any(
+                record.get('server_trash_pending') and record['server_trash']['root'] == str(root)
+                for operation in self.engine.history for record in operation['records']):
+            return
+        engine = self.engine.fork()
+
+        def finished(count):
+            if count:
+                self.reload_history()
+                self.refresh_all()
+
+        self.run_readonly(lambda: engine.reconcile_server_trash(root), finished)
+
     def show_tools(self, mode):
         if self.closing:
             return
         if any(pane.archive for pane in (self.panes if mode == 'compare' else [self.active])):
-            self.status.setText('Werkzeuge unterstützen keine ZIP-Inhalte / Tools do not support ZIP contents')
+            self.status.setText('Werkzeuge sind in Archiven nicht verfügbar / Tools are unavailable inside archives')
             return
         from .tools_ui import ToolsDialog
         self.tools_dialog = ToolsDialog(self, mode)
         self.tools_dialog.show()
+        fit_dialog_to_work_area(self.tools_dialog)
 
     def location_settings(self):
         if self.closing:
@@ -1836,6 +4349,7 @@ class MainWindow(QMainWindow):
         from .location_settings import LocationSettingsDialog
         self.location_settings_dialog = LocationSettingsDialog(self, getattr(self, 'known_locations', []))
         self.location_settings_dialog.show()
+        fit_dialog_to_work_area(self.location_settings_dialog)
         self.location_settings_dialog.raise_()
         self.location_settings_dialog.activateWindow()
 
@@ -1853,13 +4367,25 @@ class MainWindow(QMainWindow):
             self.connections_dialog = ConnectionsDialog(self)
         self.connections_dialog.timer.start(5000)
         self.connections_dialog.show()
+        fit_dialog_to_work_area(self.connections_dialog)
         self.connections_dialog.raise_()
         self.connections_dialog.refresh()
 
     def update_places(self):
+        if os.name == 'nt':
+            drive_names = {
+                row['path'].replace('\\', '/').casefold():
+                    f"{self.tr_key('local_disk')} ({Path(row['path']).drive})"
+                for row in self.integration_locations
+                if row.get('kind') == 'Drive' and row.get('path') and row['name'] == row['path']
+            }
+            for pane in self.panes:
+                pane.tree_model.set_drive_names(drive_names)
         if getattr(self, 'place_drag_active', False):
             self.places_update_pending = True
             return
+        focused = QApplication.focusWidget()
+        focused_key = focused.place_key if focused in getattr(self, 'place_buttons', ()) else None
         while self.places.count():
             item = self.places.takeAt(0)
             if item.widget():
@@ -1878,26 +4404,38 @@ class MainWindow(QMainWindow):
         locations += [(path.name, path) for path in mounts + getattr(self, 'local_cloud_places', [])]
         from .online_ui import mount_path
         from .provider_mounts import register
+        portable_paths = {}
         if os.name == 'nt':
             from .windows_devices import paths as device_paths
+            portable_paths = {row['id']: device_paths(row['id'])[0] for row in self.integration_locations
+                              if row.get('kind') == 'MTP'}
+            removable_keys = {'device:' + row['id']: 'device:' + row['volume_id'] for row in self.integration_locations
+                              if row.get('kind') == 'USB' and row.get('volume_id')}
+            if removable_keys and any(key in removable_keys for key in self.place_order):
+                self.place_order = list(dict.fromkeys(removable_keys.get(key, key) for key in self.place_order))
+                self.settings.setValue('place_order', json.dumps(self.place_order))
+                self.settings.sync()
             for device in self.integration_locations:
                 if device.get('kind') == 'MTP' and device.get('mounted') and device.get('path'):
                     root = Path(device['path'])
-                    if root == device_paths(device['id'])[0] and (root.is_mount() or root.is_junction()):
+                    if root == portable_paths[device['id']] and (root.is_mount() or root.is_junction()):
                         register(root, portable=True)
         online_mounts = [(row['name'], mount_path(self.state_dir, row['id'])) for row in self.online_profiles]
         for _, path in online_mounts:
             if remote_location(path):
                 register(path)
         locations += online_mounts
-        from .places_ui import external_place_name, local_provider_kind
+        from .places_ui import drive_icon, external_place_name, local_provider_kind
         locations += [(external_place_name(row, self.language), Path(row['mount_root']))
                       for row in self.external_cloud_profiles]
         trash = PlaceButton(self, 'Papierkorb' if self.language == 'de' else 'Trash', 'trash')
         trash.setIcon(self.style().standardIcon(QStyle.SP_TrashIcon))
         trash.clicked.connect(self.show_trash)
         rows = [dict(key='trash', button=trash)]
-        self.known_locations = locations
+        self.known_locations = locations + [
+            (device['name'], portable_paths[device['id']]) for device in self.integration_locations
+            if device['id'] in portable_paths and not device.get('path')
+        ]
         locations = [(name, Path(path)) for name, path in configured_locations(locations, self.location_preferences)]
         seen = set()
         for name, path in locations:
@@ -1910,25 +4448,55 @@ class MainWindow(QMainWindow):
             profile = next((row for row in self.online_profiles if mount_path(self.state_dir, row['id']) == path), None)
             from .external_cloud import root_for
             icon_profile = profile or next((row for row in self.external_cloud_profiles if root_for(self, row) == path), None)
+            sync_kind = (getattr(self, 'local_cloud_providers', {}).get(path) or local_provider_kind(path)
+                         if path in getattr(self, 'local_cloud_places', ()) else None)
+            device = next((row for row in self.integration_locations if row.get('path') == str(path)), None)
+            if os.name == 'nt' and device:
+                eject = device.get('eject')
+                disconnect = device.get('kind') in ('Network', 'MTP') and device.get('unmount')
+                if eject or disconnect:
+                    if eject:
+                        button.disconnect_title = 'Datenträger auswerfen' if self.language == 'de' else 'Eject drive'
+                    elif device['kind'] == 'MTP':
+                        button.disconnect_title = 'Tragbares Gerät trennen' if self.language == 'de' else 'Disconnect portable device'
+                    else:
+                        button.disconnect_title = 'Netzlaufwerk trennen' if self.language == 'de' else 'Disconnect network location'
+                    button.disconnect_place = lambda device=dict(device): self.disconnect_windows_place(device)
+                elif device.get('kind') == 'USB':
+                    button.disconnect_title = ('Windows-Auswurfdialog öffnen …' if self.language == 'de' else
+                                               'Open Windows Safely Remove Hardware …')
+                    button.disconnect_place = lambda device=dict(device): self.show_windows_safe_removal(device)
             if icon_profile:
                 button.setIcon(provider_icon(icon_profile.get('kind')))
-            elif path in getattr(self, 'local_cloud_places', []) and local_provider_kind(path):
-                button.setIcon(provider_icon(local_provider_kind(path)))
+            elif sync_kind:
+                button.setIcon(provider_icon(sync_kind))
+            elif os.name == 'nt' and device:
+                button.setIcon(drive_icon(self.style(), device['kind']))
             else:
-                device = next((row for row in self.integration_locations if row.get('path') == str(path)), None)
                 standard = QStyle.SP_DriveHDIcon if device else QStyle.SP_DirHomeIcon if path == Path.home() else QStyle.SP_DirIcon
                 button.setIcon(self.style().standardIcon(standard))
             if profile:
                 button.clicked.connect(lambda checked=False, profile=profile: self.open_online_profile(profile))
+            elif os.name == 'nt' and device and device.get('kind') in ('USB', 'DVD'):
+                button.clicked.connect(lambda checked=False, device=dict(device): self.open_removable_place(device))
             else:
                 button.clicked.connect(lambda checked=False, path=path: self.active.navigate(path))
             button.edit_place = lambda profile=profile: self.edit_online_profile(profile) if profile else self.location_settings()
             rows.append(dict(key=button.place_key, button=button))
+        preferences_by_path = {Path(row['path']): row for row in self.location_preferences}
         for device in self.integration_locations:
             if device.get('mounted') or device.get('path'):
                 continue
-            button = PlaceButton(self, device['name'], 'device:' + device['id'])
-            button.setIcon(self.style().standardIcon(QStyle.SP_DriveHDIcon))
+            portable_path = portable_paths.get(device['id'])
+            preference = preferences_by_path.get(portable_path)
+            if preference and not preference['enabled']:
+                continue
+            name = preference['name'] if preference else device['name']
+            button = PlaceButton(self, name, 'device:' + device['id'])
+            if portable_path is not None:
+                button.edit_place = self.location_settings
+            button.setIcon(drive_icon(self.style(), device['kind']) if os.name == 'nt' else
+                           self.style().standardIcon(QStyle.SP_DriveHDIcon))
             button.setObjectName('unmountedDevice')
             button.setToolTip('Datenträger einbinden und öffnen' if self.language == 'de' else 'Mount and open drive')
             button.clicked.connect(lambda checked=False, device=dict(device): self.open_device(device))
@@ -1944,6 +4512,13 @@ class MainWindow(QMainWindow):
         self.places.addStretch()
         if self.active and self.panes:
             self.activate(self.active)
+        if focused_key is not None:
+            target = next((button for button in self.place_buttons if button.place_key == focused_key and button.isEnabled()), None)
+            if target is not None:
+                target.show()
+                target.setFocus(Qt.OtherFocusReason)
+            elif self.active is not None:
+                self.active.table.setFocus(Qt.OtherFocusReason)
 
     def place_key(self, path):
         from .online_ui import mount_path
@@ -1988,7 +4563,37 @@ class MainWindow(QMainWindow):
         if hasattr(button, 'edit_place'):
             menu.addSeparator()
             menu.addAction('Bearbeiten …' if self.language == 'de' else 'Edit …', button.edit_place)
+        if hasattr(button, 'disconnect_place'):
+            menu.addAction(button.disconnect_title, button.disconnect_place)
         menu.exec(button.mapToGlobal(point))
+
+    def open_removable_place(self, device):
+        from .integrations import invoke
+        from .windows_native import same_removable_media
+
+        pane = self.active
+        generation = pane.generation
+        request = object()
+        pane.removable_open_request = request
+        task = Task(lambda: invoke('drive-location', device['path']))
+
+        def done(current, error):
+            if self.closing or pane.removable_open_request is not request:
+                return
+            if error or not same_removable_media(device, current, require_identity=True):
+                self.status.setText('Datenträger hat sich geändert. Datenträger erneut auswählen.'
+                                    if self.language == 'de' else 'Drive changed. Select the drive again.')
+                self.scan_integrations()
+                return
+            if pane.generation != generation:
+                return
+            active = self.active
+            pane.navigate(Path(current['path']))
+            if active is not pane:
+                self.activate(active)
+
+        task.signals.result.connect(done, Qt.QueuedConnection)
+        self.start_background(task)
 
     def open_device(self, device):
         if self.closing:
@@ -2014,7 +4619,7 @@ class MainWindow(QMainWindow):
             if error:
                 self.status.setText(str(error))
             else:
-                self.integration_locations = locations
+                self.set_integration_locations(locations)
                 mounted = next((row for row in locations if row.get('mounted') and row.get('path') and
                                 (row.get('volume_id') == device['id'] or row['id'] == device['id'])), None)
                 if mounted:
@@ -2039,21 +4644,107 @@ class MainWindow(QMainWindow):
             dialog.saved.setCurrentIndex(index)
             dialog.edit_saved()
 
-    def open_online_profile(self, profile):
+    def confirm_cloud_binding(self, profile, *, on_confirm=None, automatic=False):
+        from .cloud_binding import CloudBindingChanged, confirm, preview
+        from .external_cloud import config_for, profile_at_path
+        from .online_ui import mount_path, profile_mount_lock
+        from .windows_mounts import detach_for_cloud_binding
+
+        if self.closing or self.busy or self.cloud_binding_dialog_open or profile not in self.online_profiles:
+            return
+        de = self.language == 'de'
+        config = config_for(self, profile)
+        try:
+            pending = preview(config, profile)
+        except (OSError, ValueError, RuntimeError):
+            self.status.setText('Kontobindung konnte nicht gelesen werden. / Could not read the account binding.')
+            return
+        title = 'Kontobindung bestätigen' if de else 'Confirm account binding'
+        details = ('Wenn diese Konfiguration zum gewünschten Konto gehört, bestätige die neue Bindung. '
+                   'Frühere Übertragungen und Rückgängig-Aktionen bleiben dem bisherigen Konto zugeordnet.'
+                   if de else 'Confirm the new binding only if this configuration belongs to the account you intend to use. '
+                   'Earlier transfers and Undo remain associated with the original account.')
+        identifier = profile['id']
+        if automatic and self.declined_cloud_bindings.get(identifier) == pending[1]:
+            return
+        self.cloud_binding_dialog_open = True
+        try:
+            prompt = QMessageBox(QMessageBox.Question, title, profile['name'] + '\n\n' + details,
+                                 QMessageBox.Yes | QMessageBox.No, self)
+            prompt.button(QMessageBox.Yes).setText('&Ja' if de else '&Yes')
+            prompt.button(QMessageBox.No).setText('&Nein' if de else '&No')
+            prompt.setDefaultButton(QMessageBox.No)
+            prompt.setEscapeButton(QMessageBox.No)
+            answer = prompt.exec()
+        finally:
+            self.cloud_binding_dialog_open = False
+        if answer != QMessageBox.Yes:
+            self.declined_cloud_bindings[identifier] = pending[1]
+            return
+        self.declined_cloud_bindings.pop(identifier, None)
+        if self.closing or self.busy or profile not in self.online_profiles:
+            return
+        views = []
+        for pane in self.panes:
+            location = profile_at_path(self, pane.directory)
+            if location and location[0] == profile:
+                views.append((pane, pane.generation, location[1]))
+        root = mount_path(self.state_dir, profile['id'])
+
+        def apply():
+            with profile_mount_lock(self, profile):
+                if preview(config, profile) != pending:
+                    raise CloudBindingChanged()
+                detached = detach_for_cloud_binding(root, config, profile)
+                confirm(config, profile, pending)
+                return detached
+
+        def done(detached, error):
+            self.busy = False
+            if self.closing:
+                return
+            if error:
+                self.status.setText(str(error))
+                return
+            self.status.setText('Kontobindung bestätigt' if de else 'Account binding confirmed')
+            if on_confirm:
+                on_confirm()
+            elif detached and views:
+                self.open_online_profile(profile, restored_views=views)
+            else:
+                for pane, generation, _ in views:
+                    if pane.generation == generation:
+                        pane.refresh()
+
+        self.busy = True
+        task = Task(apply)
+        task.signals.result.connect(done, Qt.QueuedConnection)
+        self.start_background(task)
+
+    def retry_online_restore(self, profile):
+        views = [(pane, pane.generation, pane.online_restore[1]) for pane in self.panes
+                 if pane.online_restore is not None and pane.online_restore[0] == profile]
+        if views:
+            self.open_online_profile(profile, restored_views=views)
+
+    def open_online_profile(self, profile, *, restored_views=()):
         if self.closing:
             return
         from .online_ui import mount_profile, mount_path
         if not hasattr(self, 'server_secrets'):
             self.server_secrets = {}
         path = mount_path(self.state_dir, profile['id'])
-        if remote_location(path):
-            self.connection_opened(path)
-            return
+        if not restored_views:
+            from .provider_mounts import managed
+            if (managed(path) if os.name == 'nt' else remote_location(path)):
+                self.connection_opened(path)
+                return
         pending = getattr(self, 'opening_online', {})
         self.opening_online = pending
         if profile['id'] in pending:
             return
-        if (profile.get('server_login') and profile.get('secret_required', profile.get('auth_mode') == 'password')
+        if (not restored_views and profile.get('server_login')
+                and profile.get('secret_required', profile.get('auth_mode') == 'password')
                 and not profile.get('remember_secret') and profile['id'] not in self.server_secrets):
             secret, accepted = QInputDialog.getText(self, profile['name'],
                 'Passwort / Passphrase' if self.language == 'de' else 'Password / Passphrase', QLineEdit.Password)
@@ -2068,6 +4759,9 @@ class MainWindow(QMainWindow):
         pane = self.active
         generation = pane.generation
         self.status.setText(('Verbinden: ' if self.language == 'de' else 'Connecting: ') + profile['name'])
+        for view, saved_generation, _ in restored_views:
+            if view.online_restore is not None and view.generation == saved_generation:
+                view.show_online_restore_loading()
         task = Task(lambda: mount_profile(self, dict(profile), cancel))
         def done(path, error):
             pending.pop(profile['id'], None)
@@ -2075,8 +4769,15 @@ class MainWindow(QMainWindow):
                 return
             if error:
                 self.status.setText(str(error) + ' · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit')
+                for view, saved_generation, _ in restored_views:
+                    if view.online_restore is not None and view.generation == saved_generation:
+                        view.show_online_restore_error(error)
                 from .cloud_config import CloudSetupError
-                if isinstance(error, CloudSetupError):
+                if getattr(error, 'reconfirm_binding', False):
+                    self.confirm_cloud_binding(
+                        profile, automatic=bool(restored_views),
+                        on_confirm=lambda: self.open_online_profile(profile, restored_views=restored_views))
+                elif isinstance(error, CloudSetupError) and not restored_views:
                     self.online_locations()
                     dialog = self.online_dialog
                     if not dialog.pending:
@@ -2087,9 +4788,22 @@ class MainWindow(QMainWindow):
                             dialog.edit_saved()
                             dialog.reconnect_saved()
             else:
-                if pane.generation == generation:
+                if restored_views:
+                    active = self.active
+                    parent_views = {Path(relative).parent for view, generation, relative in restored_views
+                                    if relative and view.generation == generation}
+                    for view, saved_generation, relative in restored_views:
+                        if view.generation == saved_generation:
+                            saved_folder = Path(relative)
+                            confirm_parent = (os.name == 'nt' and profile['kind'] == 'onedrive'
+                                              and len(saved_folder.parts) > 1 and saved_folder not in parent_views)
+                            view.navigate(path / saved_folder, confirm_saved_parent=confirm_parent)
+                    if active is not self.active:
+                        self.activate(active)
+                    self.reconcile_server_trash(path)
+                elif pane.generation == generation:
                     self.connection_opened(path, pane)
-                self.status.setText(('Verbunden: ' if self.language == 'de' else 'Connected: ') + profile['name'])
+                self.show_online_connected(profile)
                 self.update_places()
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.start_background(task)
@@ -2108,6 +4822,12 @@ class MainWindow(QMainWindow):
             dialog.theme_checkbox.blockSignals(False)
 
     def apply_theme(self):
+        if QApplication.platformName() == 'windows':
+            hints = QApplication.styleHints()
+            if hints.accessibility().contrastPreference() == Qt.ContrastPreference.HighContrast:
+                hints.unsetColorScheme()
+            else:
+                hints.setColorScheme(Qt.ColorScheme.Dark if self.dark else Qt.ColorScheme.Light)
         bg, panel, inset, fg, muted, border, selection = (
             ('#171e2d', '#242e40', '#1c2638', '#e8eef9', '#afbed3', '#40516b', '#334f76') if self.dark else
             ('#eaf0fa', '#ffffff', '#f0f4fc', '#202c43', '#53647c', '#c9d6e8', '#dceaff'))
@@ -2115,23 +4835,57 @@ class MainWindow(QMainWindow):
             ('#88baff', '#79dcb9', '#cfadff', '#f1c36d', '#ff919c') if self.dark else
             ('#185bb5', '#147454', '#753bb0', '#885400', '#b42338'))
         check_icon = (Path(__file__).parent / 'assets/check.svg').as_posix()
+        windows_style = ''
+        if os.name == 'nt':
+            windows_style = f'''
+                QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
+                QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: transparent; }}
+                QTableCornerButton::section {{ background: {inset}; border: none; }}
+                QDockWidget#HistoryDock::title {{
+                    background: {panel};
+                    color: {fg};
+                    border-top: 1px solid {border};
+                    padding-left: 8px;
+                }}
+                QDockWidget#HistoryDock::close-button, QDockWidget#HistoryDock::float-button {{
+                    background: #eaf0fa;
+                    border: 1px solid #c9d6e8;
+                    border-radius: 3px;
+                }}
+                QDockWidget#HistoryDock::close-button:hover, QDockWidget#HistoryDock::float-button:hover {{
+                    background: #dceaff;
+                    border-color: #185bb5;
+                }}
+            '''
         self.setStyleSheet(f'''
             QMainWindow, QDialog, QWidget#places, QWidget#onlineBody, QScrollArea {{ background: {bg}; border: none; }}
+            QWidget#scrollableDialogContent, QWidget#commanderWorkspace {{ background: {bg}; }}
+            QSplitter#commanderPanes {{ background: {bg}; }}
             QWidget {{ color: {fg}; font-family: "DejaVu Sans"; font-size: 12px; }}
+            QFrame#commanderHeader, QFrame#locationsStrip {{ background: {panel}; border: 1px solid {border}; border-radius: 8px; }}
+            QTabBar#paneTabs::tab {{ background: {inset}; color: {fg}; border: 1px solid {border};
+                                    border-radius: 5px; padding: 4px 8px; margin-right: 3px; }}
+            QTabBar#paneTabs::tab:selected {{ background: {selection}; border-color: {blue}; }}
+            QLabel#locationsLabel, QLabel#paneSectionLabel {{ color: {blue}; font-weight: 650; padding: 2px 3px; }}
+            QFrame#pane[side="2"] QLabel#paneSectionLabel {{ color: {green}; }}
+            QWidget#treePanel, QTreeView#folderTree {{ background: {inset}; border-radius: 5px; }}
             QFrame#pane {{ background: {panel}; border: 1px solid {border}; border-radius: 10px; }}
             QFrame#pane[side="1"] {{ border-top: 3px solid {blue}; }}
             QFrame#pane[side="2"] {{ border-top: 3px solid {green}; }}
             QWidget#historyCard {{ background: {inset}; border: 1px solid {border}; border-radius: 8px; }}
             QWidget#transferOverview, QWidget#transferBody, QWidget#transferItems, QScrollArea#transferScroll {{ background: {bg}; border: none; }}
+            {f'QWidget#transferOverview QFrame#historyCard {{ border-width: 2px; }} QWidget#transferOverview QFrame#historyCard:focus {{ border-color: {blue}; }}' if os.name == 'nt' else ''}
             QLabel {{ background: transparent; }}
             QLabel#transferTitle {{ font-weight: 600; }}
             QLabel#transferTitle[transferState="complete"] {{ color: {green}; }}
-            QLabel#transferTitle[transferState="paused"], QLabel#transferTitle[transferState="pausing"] {{ color: {gold}; }}
+            QLabel#transferTitle[transferState="paused"], QLabel#transferTitle[transferState="pausing"],
+            QLabel#transferTitle[transferState="sync-unverified"] {{ color: {gold}; }}
             QLabel#transferTitle[transferState="blocked"] {{ color: {red}; }}
             QLabel#brand {{ color: {blue}; font-size: 25px; font-weight: 700; }}
             QLabel#badge {{ color: #6caaff; background: {inset}; padding: 5px 9px; border-radius: 4px; font-size: 10px; font-weight: 700; }}
             QLabel#muted {{ color: {muted}; font-size: 11px; }}
             QLineEdit, QComboBox, QSpinBox {{ background: {inset}; border: 1px solid {border}; padding: 7px; border-radius: 5px; selection-background-color: {selection}; }}
+            QLineEdit#searchQuery {{ selection-color: {fg}; }}
             QSpinBox QLineEdit {{ background: transparent; border: none; padding: 0; }}
             QPushButton, QToolButton {{ background: {panel}; border: 1px solid {border}; border-radius: 5px; padding: 7px 10px; }}
             QPushButton:hover, QToolButton:hover, QToolButton:checked {{ background: {selection}; }}
@@ -2141,7 +4895,8 @@ class MainWindow(QMainWindow):
             QToolButton[actionKind="zip"], QToolButton[actionKind="extract"] {{ color: {purple}; border-bottom: 2px solid {purple}; }}
             QToolButton[actionKind="rename"], QToolButton[actionKind="undo"] {{ color: {gold}; border-bottom: 2px solid {gold}; }}
             QToolButton[actionKind="trash"] {{ color: {red}; border-bottom: 2px solid {red}; }}
-            QToolButton[actionKind="new_folder"] {{ background: {'#173f2a' if self.dark else '#e9f8ef'}; color: {green}; }}
+            QToolButton[actionKind="new_folder"], QPushButton[actionKind="new_folder"], QPushButton[actionKind="tools"] {{ background: {'#173f2a' if self.dark else '#e9f8ef'}; color: {green}; }}
+            QToolButton[actionKind="search"] {{ background: {'#1f344d' if self.dark else '#e8f1ff'}; color: {blue}; }}
             QToolButton[actionKind="rename"], QToolButton[actionKind="preview"] {{ background: {'#1f344d' if self.dark else '#e8f1ff'}; color: {blue}; }}
             QToolButton[actionKind="trash"] {{ background: {'#51231f' if self.dark else '#ffe4e0'}; color: {red}; }}
             QToolButton[actionKind="zip"], QToolButton[actionKind="extract"] {{ background: {'#4b3514' if self.dark else '#fff4d8'}; color: {gold}; }}
@@ -2153,16 +4908,26 @@ class MainWindow(QMainWindow):
             QCheckBox#modeSwitch::indicator {{ width: 42px; height: 22px; border-radius: 11px; background: {blue}; }}
             QCheckBox#modeSwitch::indicator:checked {{ background: {green}; }}
             QToolBar {{ background: transparent; border: none; spacing: 6px; }}
-            QTreeView, QTableView, QListWidget, QTextEdit {{ background: {panel}; alternate-background-color: {inset}; border: none; selection-background-color: {selection}; selection-color: {fg}; }}
+            QTreeView, QTableView, QListWidget, QTextEdit, QPlainTextEdit {{ background: {panel}; alternate-background-color: {inset}; border: none; selection-background-color: {selection}; selection-color: {fg}; }}
             QTreeView::item {{ height: 29px; }}
             QHeaderView::section {{ background: {inset}; color: {muted}; border: none; padding: 8px 5px; font-size: 11px; }}
             QSplitter::handle {{ background: {bg}; width: 8px; }}
+            QSplitter#filePaneSplitter::handle {{ background: {border}; border: 2px solid {panel}; }}
+            QSplitter#filePaneSplitter::handle:hover {{ background: {blue}; }}
             QScrollBar:vertical {{ background: {inset}; width: 10px; }}
             QScrollBar::handle:vertical {{ background: {border}; min-height: 24px; border-radius: 4px; }}
+            QScrollBar:horizontal {{ background: {inset}; height: 12px; margin: 1px 0; border-radius: 5px; }}
+            QScrollBar::handle:horizontal {{ background: {border}; min-width: 34px; border-radius: 4px; }}
+            QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {{ width: 0; }}
+            QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {{ background: transparent; }}
             QProgressBar {{ background: {inset}; border: 1px solid {border}; border-radius: 4px; height: 8px; }}
             QProgressBar::chunk {{ background: #6caaff; }}
             QMenu, QComboBox QAbstractItemView {{ background: {panel}; color: {fg}; }}
             QMenu::item:selected {{ background: {selection}; }}
+            QPushButton:focus, QToolButton:focus, QLineEdit:focus, QComboBox:focus, QSpinBox:focus {{ border-color: {blue}; }}
+            QCheckBox::indicator:focus {{ border-color: {blue}; }}
+            QTreeView:focus, QTableView:focus, QListWidget:focus, QTextEdit:focus, QPlainTextEdit:focus {{ border: 1px solid {blue}; }}
+            {windows_style}
         ''')
 
     def closeEvent(self, event):
@@ -2173,8 +4938,10 @@ class MainWindow(QMainWindow):
             return
         if self.busy and self.active_transfer_id:
             self.closing = True
+            self.integration_scan_cancel.set()
             self.transfers_paused = True
-            self.transfers.pause_all()
+            # Windows waits for Resume when the main window was closed during a transfer.
+            self.transfers.pause_all(manual=os.name == 'nt')
             self.status.setText('Kopierstand wird gespeichert … / Saving copy progress …')
             QTimer.singleShot(100, self.close)
             event.ignore()
@@ -2184,8 +4951,12 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         self.closing = True
+        self.integration_scan_cancel.set()
         for cancel in getattr(self, 'opening_online', {}).values():
             cancel.set()
+        listings = getattr(self, 'cloud_listings', None)
+        if listings:
+            listings.retire()
         self.integration_timer.stop()
         for pane in self.panes:
             pane.refresh_timer.stop()
@@ -2193,20 +4964,32 @@ class MainWindow(QMainWindow):
                 pane.watcher.removePaths(pane.watcher.directories())
         if hasattr(self, 'connections_dialog'):
             self.connections_dialog.timer.stop()
+        if hasattr(self, 'online_dialog'):
+            self.online_dialog.discard_login()
         # Listing workers must finish before their signal receivers are destroyed.
         if getattr(self, 'preview_dialog', None) is not None and isValid(self.preview_dialog):
             self.preview_dialog.close()
         self.thumbnails.cancel_remote()
         for pane in self.panes:
             pane.load_cancel.set()
+            pane.cancel_remote_tree()
         if hasattr(self, 'tools_dialog'):
             self.tools_dialog.cancel.set()
-        if self.tasks or self.pool.activeThreadCount() or self.operation_pool.activeThreadCount() or self.transfers.pool.activeThreadCount() or self.thumbnails.pool.activeThreadCount():
+        if (self.tasks or self.pool.activeThreadCount() or self.operation_pool.activeThreadCount()
+                or self.transfers.pool.activeThreadCount() or self.thumbnails.pool.activeThreadCount()
+                or self.thumbnails.remote_pool.activeThreadCount()
+                or (listings and listings.renewals_pending())):
             self.status.setText('Hintergrundzugriffe werden beendet … / Finishing background requests …')
             QTimer.singleShot(100, self.close)
             event.ignore()
             return
         self.transfers.timer.stop()
+        for pane in self.panes:
+            QApplication.instance().removeEventFilter(pane)
         self.settings.setValue('geometry', self.saveGeometry())
+        if os.name == 'nt':
+            self.settings.setValue('history_dock_state', self.saveState())
+            # Closing the dock's own window also changes the user's preference.
+            self.settings.setValue('history_visible', not self.history_dock.isHidden())
         self.settings.sync()
         event.accept()

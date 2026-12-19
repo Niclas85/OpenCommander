@@ -12,18 +12,46 @@ from .platform_support import host_environment
 
 
 def folder_argument(value):
-    if value.startswith('file:'):
-        url = QUrl(value)
-        if not url.isLocalFile() or (os.name != 'nt' and url.host() not in ('', 'localhost')):
+    if value[:5].lower() == 'file:':
+        url = QUrl(value, QUrl.StrictMode)
+        host = url.host()
+        if (not url.isValid() or not url.isLocalFile() or url.hasQuery() or url.hasFragment()
+                or url.userInfo() or url.port() != -1):
+            raise ValueError('Invalid file URL. Use an absolute folder path or file URL.')
+        if host.casefold() == 'localhost':
+            url.setHost('')
+        elif host and os.name != 'nt':
             raise ValueError('Only local folder URLs are supported.')
         value = url.toLocalFile()
+        if '\0' in value or not Path(value).is_absolute():
+            raise ValueError('Invalid file URL. Use an absolute folder path or file URL.')
     elif '://' in value:
         raise ValueError('Use Connections for network addresses.')
     return Path(os.path.abspath(os.path.expanduser(value)))
 
 
 def socket_name(state):
-    return 'opencommander-' + hashlib.sha256(os.fsencode(state.resolve())).hexdigest()[:24]
+    try:
+        location = state.resolve()
+    except OSError as error:
+        if os.name != 'nt':
+            raise
+        import win32con
+        import win32file
+        from winerror import ERROR_UNRECOGNIZED_VOLUME
+        if error.winerror != ERROR_UNRECOGNIZED_VOLUME:
+            raise
+        from .platform_support import native_path
+        # Some WinFsp volumes lack a DOS volume mapping. The normalized NT name
+        # still identifies the same open directory through its aliases.
+        share = win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE | win32con.FILE_SHARE_DELETE
+        directory = win32file.CreateFile(str(native_path(state)), 0, share, None, win32con.OPEN_EXISTING,
+                                         win32con.FILE_FLAG_BACKUP_SEMANTICS, None)
+        try:
+            location = win32file.GetFinalPathNameByHandle(directory, win32con.VOLUME_NAME_NT)
+        finally:
+            directory.Close()
+    return 'opencommander-' + hashlib.sha256(os.fsencode(location)).hexdigest()[:24]
 
 
 def forward(name, folder):

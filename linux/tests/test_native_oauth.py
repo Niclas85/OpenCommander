@@ -2,6 +2,7 @@ import base64
 import hashlib
 import io
 import json
+import os
 import secrets
 import socket
 import threading
@@ -45,6 +46,15 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows shared OneDrive sign-in')
+def test_saved_rclone_onedrive_does_not_switch_to_bundled_native_client(tmp_path, monkeypatch):
+    config = tmp_path / 'rclone.conf'
+    config.write_text('[oc_fixture]\ntype = onedrive\n', encoding='utf-8')
+    monkeypatch.setattr(public_oauth, 'native_client', lambda kind: identity(kind))
+    assert public_oauth.select_native('onedrive') == identity('onedrive')
+    assert public_oauth.select_native('onedrive', config=config, remote='oc_fixture') is None
+
+
 @pytest.mark.parametrize('kind', ['onedrive', 'dropbox'])
 def test_loopback_pkce_checks_state_and_exchanges_code_without_secret(kind, monkeypatch):
     cancel = threading.Event(); result = {}; errors = []; exchange = {}
@@ -82,6 +92,49 @@ def test_loopback_pkce_checks_state_and_exchanges_code_without_secret(kind, monk
     challenge = base64.urlsafe_b64encode(hashlib.sha256(exchange['code_verifier'].encode()).digest()).rstrip(b'=').decode()
     assert result['code_challenge'] == [challenge]
     assert exchange['code'] == 'fixture-code'
+
+
+@pytest.mark.parametrize('kind', ['onedrive', 'dropbox'])
+def test_loopback_rejects_ambiguous_callbacks_without_ending_sign_in(kind, monkeypatch):
+    cancel = threading.Event()
+    requests = []
+    replies = []
+
+    monkeypatch.setattr(native_oauth, 'token_request', lambda *args: requests.append(args))
+
+    def callback(url):
+        parts = urlsplit(url)
+        state = parse_qs(parts.query)['state'][0]
+        base = f'{parts.scheme}://{parts.netloc}/?{urlencode({"state": state})}'
+        malformed = (
+            'error', 'error=', 'error=%20', 'error=denied&error=other',
+            'error=denied&error=', 'code=fixture&error=denied',
+            'code=fixture&error=', 'code=&error=denied',
+            'code=fixture&code=', 'state=&code=fixture',
+        )
+
+        def browser():
+            for fields in (*malformed, 'error=access_denied&error_description=fixture-detail'):
+                try:
+                    response = urlopen(f'{base}&{fields}', timeout=2)
+                except HTTPError as error:
+                    response = error
+                except OSError:
+                    break
+                with response:
+                    replies.append((response.code, response.read()))
+
+        thread = threading.Thread(target=browser, daemon=True)
+        thread.start()
+        workers.append(thread)
+
+    workers = []
+    with pytest.raises(RuntimeError, match='Browser sign-in denied'):
+        native_oauth.authorize(kind, identity(kind), cancel, callback, timeout=5)
+    workers[0].join(3)
+    assert [status for status, _ in replies] == [400] * 10 + [200]
+    assert b'fixture-detail' not in replies[-1][1]
+    assert requests == []
 
 
 def test_cancel_closes_loopback_even_when_client_sends_incomplete_request():
@@ -136,3 +189,101 @@ def test_cancel_during_token_exchange_does_not_wait_for_provider(monkeypatch):
     assert entered.wait(2)
     cancel.set();worker.join(1);release.set()
     assert not worker.is_alive() and result==['Abgebrochen / Cancelled']
+
+@pytest.fixture
+def microsoft_device_reply():
+    return {'verification_uri': 'https://www.microsoft.com/devicelogin', 'user_code': 'TEST-CODE',
+            'device_code': 'test-opaque-device-handle', 'interval': 1, 'expires_in': 60}
+
+
+@pytest.mark.parametrize(('stage', 'code', 'message'), [
+    ('token', 'authorization_declined', 'wurde abgelehnt'),
+    ('token', 'bad_verification_code', 'ungültig oder abgelaufen'),
+    ('token', 'expired_token', 'ungültig oder abgelaufen'),
+    ('token', 'provider_detail', 'konnte nicht abgeschlossen werden'),
+    ('device', 'invalid_client', 'App-Registrierung ist ungültig'),
+])
+def test_microsoft_device_errors_are_localized_and_do_not_include_provider_details(
+        monkeypatch, microsoft_device_reply, stage, code, message):
+    calls = []
+
+    def reply(endpoint, values):
+        calls.append((endpoint, values))
+        if stage == 'token' and endpoint == native_oauth.MICROSOFT_DEVICE_ENDPOINT:
+            return microsoft_device_reply
+        return {'error': code, 'error_description': 'private-provider-fixture'}
+
+    monkeypatch.setattr(native_oauth, 'device_reply', reply)
+    ready = []
+    with pytest.raises(RuntimeError, match=message) as error:
+        native_oauth.authorize_device(identity('onedrive'), threading.Event(), lambda *args: ready.append(args), german=True)
+    assert 'private-provider-fixture' not in str(error.value)
+    assert bool(ready) == (stage == 'token')
+    if ready:
+        endpoint, values = calls[1]
+        assert endpoint == native_oauth.PROVIDERS['onedrive'][1]
+        assert values['grant_type'] == native_oauth.DEVICE_GRANT
+        assert values['device_code'] == microsoft_device_reply['device_code']
+
+
+def test_microsoft_device_rejects_non_microsoft_verification_url(monkeypatch, microsoft_device_reply):
+    monkeypatch.setattr(native_oauth, 'device_reply',
+                        lambda *_: dict(microsoft_device_reply, verification_uri='https://example.invalid/devicelogin'))
+    with pytest.raises(RuntimeError, match='could not be completed'):
+        native_oauth.authorize_device(identity('onedrive'), threading.Event(), lambda *_: pytest.fail('Untrusted URL shown'))
+
+
+def test_microsoft_device_cancel_ignores_late_token(monkeypatch, microsoft_device_reply):
+    started, finish, cancel = (threading.Event() for _ in range(3))
+
+    def reply(endpoint, _):
+        if endpoint == native_oauth.MICROSOFT_DEVICE_ENDPOINT:
+            return microsoft_device_reply
+        started.set()
+        assert finish.wait(8)
+        return dict(token(), expires_in=3600)
+
+    monkeypatch.setattr(native_oauth, 'device_reply', reply)
+
+    def stop():
+        assert started.wait(5)
+        cancel.set()
+
+    helper = threading.Thread(target=stop, daemon=True)
+    helper.start()
+    try:
+        with pytest.raises(RuntimeError, match='Cancelled'):
+            native_oauth.authorize_device(identity('onedrive'), cancel, lambda *_: None)
+    finally:
+        finish.set()
+        helper.join(timeout=5)
+    assert cancel.is_set()
+
+def test_microsoft_device_native_login_saves_only_successful_token(monkeypatch, tmp_path, microsoft_device_reply):
+    previous = token()
+    replacement = dict(token(), expires_in=3600)
+    config = online_ui.private_config(tmp_path)
+    client = identity('onedrive')
+    online_ui.server.write_config(config, 'oc_test', {
+        'type': 'onedrive', 'token': json.dumps(previous),
+        'client_id': client['client_id'], 'oc_oauth_flow': 'device_code',
+    })
+    replies = iter([microsoft_device_reply, {'error': 'authorization_declined'},
+                    microsoft_device_reply, {'error': 'authorization_pending'}, replacement])
+    monkeypatch.setattr(native_oauth, 'device_reply', lambda *_: next(replies))
+    codes = []
+
+    def authenticate():
+        online_ui.native_login(config, 'oc_test', 'onedrive', client, threading.Event(),
+                               lambda _: pytest.fail('Unexpected PKCE callback'),
+                               device_callback=lambda *values: codes.append(values))
+
+    with pytest.raises(RuntimeError, match='sign-in was denied'):
+        authenticate()
+    assert json.loads(online_ui.server.read_config(config)['oc_test']['token']) == previous
+    authenticate()
+    saved = online_ui.server.read_config(config)['oc_test']
+    assert saved['oc_oauth_flow'] == 'device_code'
+    assert json.loads(saved['token'])['refresh_token'] == replacement['refresh_token']
+    assert public_oauth.select_native('onedrive', config=config, remote='oc_test') == client
+    assert len(codes) == 2

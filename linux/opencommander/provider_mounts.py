@@ -7,25 +7,49 @@ _roots = set()
 _portable_roots = set()
 
 
+def mount_namespace_path(path):
+    """Compare mount paths lexically, including Windows I/O path prefixes."""
+    path = Path(os.path.abspath(path))
+    if os.name == 'nt':
+        value = str(path)
+        if value.casefold().startswith('\\\\?\\unc\\'):
+            return Path('\\\\' + value[8:])
+        if value.startswith('\\\\?\\') and len(path.drive) == 6 and path.drive[-1] == ':':
+            return Path(value[4:])
+    return path
+
+
 def register(path, *, portable=False):
-    root = Path(os.path.abspath(path))
+    root = mount_namespace_path(path)
     _roots.add(root)
     if portable:
         _portable_roots.add(root)
 
 
+def _registered_root(path):
+    return next((part for part in (path, *path.parents) if part in _roots), None)
+
+
 def portable(path):
-    path = Path(os.path.abspath(path))
-    return next((root for root in _portable_roots & _roots if root == path or root in path.parents), None)
+    path = mount_namespace_path(path)
+    root = _registered_root(path)
+    return root if root in _portable_roots else None
 
 
 def managed(path):
-    path = Path(os.path.abspath(path))
+    path = mount_namespace_path(path)
     return any(root == path or root in path.parents for root in _roots)
 
 
+def mounted_provider_roots():
+    return _roots - _portable_roots
+
+
 def same_mount(a, b):
-    a, b = Path(os.path.abspath(a)), Path(os.path.abspath(b))
+    a, b = mount_namespace_path(a), mount_namespace_path(b)
+    if os.name == 'nt':
+        first = _registered_root(a)
+        return first is not None and first == _registered_root(b)
     if any((root == a or root in a.parents) and (root == b or root in b.parents) for root in _roots):
         return True
     first = provider_mount(a)
@@ -35,8 +59,8 @@ def same_mount(a, b):
 def rclone_mount(path):
     """Recognize an external rclone mount without contacting its provider."""
     if os.name == 'nt':
-        path = Path(os.path.abspath(path))
-        return next(((root, str(root)) for root in _roots if root == path or root in path.parents), None)
+        root = _registered_root(mount_namespace_path(path))
+        return (root, str(root)) if root is not None else None
     mount = _closest_mount(path)
     return mount[:2] if mount and mount[2] == 'fuse.rclone' else None
 

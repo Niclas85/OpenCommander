@@ -17,11 +17,28 @@ def test_settings_validate_and_disable_remote_shell(tmp_path):
     section, _ = server.settings('ftps', 'nas.example.org', 21, 'alice', 'password')
     assert section['explicit_tls'] == 'true'
     assert section['no_check_certificate'] == 'false'
-    for host in ('-oProxyCommand=evil', 'sftp://server', 'server/path', 'server\noption'):
+    for host in ('-invalid-host', 'ftp://server', 'sftp://user@server', 'sftp://server?option=one', 'server\noption'):
         with pytest.raises(ValueError):
             server.settings('sftp', host, 22, 'alice', 'password')
     with pytest.raises(ValueError):
         server.settings('ftp', 'server', 21, 'alice', 'agent')
+    section, profile = server.settings('sftp', 'sftp://[2001:db8::1]:2222/Gr%C3%BC%C3%9Fe', 22, 'alice', 'password')
+    assert section['host'] == '2001:db8::1' and section['port'] == '2222'
+    assert profile['remote_directory'] == '/Grüße'
+
+
+@pytest.mark.parametrize(('address', 'message'), [
+    ('ftp://server.invalid/share', 'Select the matching protocol'),
+    ('sftp://server.invalid:abc', 'Enter a port between 1 and 65535'),
+    ('sftp://server.invalid:65536', 'Enter a port between 1 and 65535'),
+    ('sftp://server.invalid:', 'Enter a port between 1 and 65535'),
+    ('sftp://[2001:db8::1', 'Invalid server address'),
+    ('sftp://user:qa-secret@server.invalid/share', 'without credentials or query parameters'),
+])
+def test_server_address_reports_the_actual_input_error(address, message):
+    with pytest.raises(ValueError, match=message) as error:
+        server.settings('sftp', address, 22, 'alice', 'password')
+    assert 'qa-secret' not in str(error.value)
 
 
 def test_reconfigure_removes_old_secrets_without_affecting_cloud(tmp_path):
@@ -85,6 +102,21 @@ def test_trust_unknown_known_and_changed(tmp_path):
         server.hostkey_status(target, a)
 
 
+def test_known_host_check_reports_missing_openssh(tmp_path, monkeypatch):
+    target = tmp_path / 'known_hosts'
+    incoming = b'example.invalid ssh-ed25519 fixture-key\n'
+    target.write_bytes(incoming)
+
+    def unavailable(*args, **kwargs):
+        raise FileNotFoundError('fixture ssh-keygen unavailable')
+
+    monkeypatch.setattr(server.subprocess, 'run', unavailable)
+    with pytest.raises(RuntimeError, match='Install the OpenSSH client'):
+        server.hostkey_status(target, incoming)
+    assert target.read_bytes() == incoming
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='Linux Secret Service subprocess; Windows uses Credential Manager')
 def test_keyring_payload_not_in_command(tmp_path, monkeypatch):
     calls = []
     def run(command, **kwargs):
@@ -177,3 +209,92 @@ def test_real_local_sftp_password_key_and_encrypted_key(tmp_path):
         if agent_pid:
             import signal
             os.kill(agent_pid, signal.SIGTERM)
+
+
+@pytest.mark.parametrize('url', [
+    'http://example.com/', 'https://user:password@example.com/', 'https://example.com/?',
+    'https://example.com/#', 'https://example.com:0/', 'https://example.com:/',
+    'https://example.com:65536/', 'https://example.com/with space', 'https://example.com\\\\path',
+])
+def test_webdav_rejects_insecure_or_invalid_addresses(url):
+    with pytest.raises(ValueError, match='valid WebDAV HTTPS address'):
+        server.webdav_address(url)
+
+
+def test_webdav_duplicate_compares_collection_and_account_without_changing_url(tmp_path):
+    config = tmp_path / 'rclone.conf'
+    fields = dict(type='webdav', url='https://EXAMPLE.com:443/dav/Team/', user='qa')
+    server.write_config(config, 'oc_saved', fields)
+    profile = dict(id='oc_saved', kind='webdav')
+    query = dict(fields, url='https://example.com/dav/Team')
+    assert server.duplicate_webdav_profile(config, [profile], 'oc_new', query) == profile
+    assert server.duplicate_webdav_profile(config, [profile], 'oc_saved', query) is None
+    for different in (dict(query, user='another'), dict(query, url='https://example.com/dav/team'),
+                      dict(query, url='https://example.com:8443/dav/Team')):
+        assert server.duplicate_webdav_profile(config, [profile], 'oc_new', different) is None
+    assert server.read_config(config)['oc_saved']['url'] == fields['url']
+
+
+def test_webdav_sign_in_uses_tls_and_does_not_store_credentials(tmp_path, monkeypatch):
+    section, detail = server.settings('webdav', 'https://[2001:db8::1]:8443/dav', '', 'qa@example.test', 'password')
+    profile = dict(id='oc_fixture', kind='webdav', **detail)
+    assert section['url'] == 'https://[2001:db8::1]:8443/dav'
+    assert section['auth_redirect'] == 'false' and detail['secret_required']
+    assert 'pass' not in section
+    monkeypatch.setenv('RCLONE_NO_CHECK_CERTIFICATE', 'true')
+    monkeypatch.setenv('RCLONE_WEBDAV_AUTH_REDIRECT', 'true')
+    monkeypatch.setenv('RCLONE_CONFIG_OC_FIXTURE_URL', 'http://incorrect.test')
+    monkeypatch.setattr(server.rclone_runtime, 'ensure_cloud_backend', lambda cancel: 'rclone')
+    monkeypatch.setattr(server.rclone_runtime, 'binary', lambda: 'rclone')
+    calls = []
+
+    def launch(command, **kwargs):
+        calls.append((command, kwargs))
+        if command[1] == 'obscure':
+            return SimpleNamespace(returncode=0, stdout='obscured-only\n')
+        return SimpleNamespace(returncode=1, stderr=b'401 Unauthorized and secret fixture')
+
+    monkeypatch.setattr(server.subprocess, 'run', launch)
+    import threading
+    with pytest.raises(RuntimeError, match='WebDAV sign-in rejected') as result:
+        server.verify_webdav(tmp_path, profile, section, 'secret fixture', threading.Event())
+    assert 'secret fixture' not in str(result.value)
+    command, args = calls[-1]
+    assert 'secret fixture' not in str(command) and '--dirs-only' in command
+    assert command[2] == ('NUL' if os.name == 'nt' else os.devnull)
+    assert args['env']['RCLONE_NO_CHECK_CERTIFICATE'] == 'false'
+    assert 'RCLONE_WEBDAV_AUTH_REDIRECT' not in args['env']
+    assert args['env']['RCLONE_CONFIG_OC_FIXTURE_AUTH_REDIRECT'] == 'false'
+    assert args['env']['RCLONE_CONFIG_OC_FIXTURE_URL'] == section['url']
+    assert args['env']['RCLONE_CONFIG_OC_FIXTURE_PASS'] == 'obscured-only'
+    for forbidden in ('pass', 'headers', 'bearer_token_command'):
+        with pytest.raises(ValueError, match='Invalid WebDAV configuration'):
+            server.check_webdav_section(dict(section, **{forbidden: 'unexpected'}), profile)
+
+
+@pytest.mark.parametrize(('user', 'password'), [('', 'secret'), ('qa', ''), ('qa', 'a\nb'), ('qa', 'ü' * 128)])
+def test_webdav_credentials_require_pair_and_limit_encoded_length(user, password):
+    with pytest.raises(ValueError, match='WebDAV username and password'):
+        server.check_webdav_credentials(user, password)
+    server.check_webdav_credentials('', '')
+    server.check_webdav_credentials('qa', 'ü' * 127)
+@pytest.mark.skipif(os.name != 'nt', reason='Validates Windows WinFsp FTP mount identity')
+@pytest.mark.parametrize('flag', [
+    ('--ftp-idle-timeout', '8s'),
+    ('--ftp-idle-timeout=8s',),
+])
+def test_ftp_mount_identity_ignores_pool_timeout_but_rejects_endpoint_overrides(tmp_path, monkeypatch, flag):
+    from opencommander import provider_mounts, windows_mounts
+
+    root = tmp_path / 'mount'
+    config = tmp_path / 'rclone.conf'
+    config.write_text('[oc_fixture]\ntype=ftp\nhost=localhost\nport=2121\nuser=fixture\n', encoding='utf-8')
+    args = ['rclone', '--config', str(config), 'mount', 'oc_fixture:', str(root)]
+    monkeypatch.setattr(provider_mounts, 'rclone_mount', lambda _: (root, 'fixture'))
+    monkeypatch.setattr(windows_mounts, 'processes', lambda: [(None, args, 'oc_fixture:', root)])
+    original = windows_mounts.ftp_mount_identity(root)
+    assert original
+    args.extend(flag)
+    assert windows_mounts.ftp_mount_identity(root) == original
+    args.extend(['--ftp-host', 'alternate.example'])
+    assert windows_mounts.ftp_mount_identity(root) is None

@@ -1,4 +1,4 @@
-param([string]$Python = 'python', [switch]$SkipTests, [switch]$RequirePublisherGoogle)
+param([string]$Python = 'python', [switch]$SkipTests, [switch]$RequirePublisherGoogle, [string]$ICloudRuntime)
 $ErrorActionPreference = 'Stop'
 $env:PYTHONUTF8 = '1'
 $taskRoot = $PSScriptRoot
@@ -13,5 +13,6 @@ if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
 $buildArguments = @()
 if ($SkipTests) { $buildArguments += '--skip-tests' }
 if ($RequirePublisherGoogle) { $buildArguments += '--require-publisher-google' }
+if ($ICloudRuntime) { $buildArguments += @('--icloud-runtime', $ICloudRuntime) }
 & $venv (Join-Path $taskRoot 'build.py') @buildArguments
 if ($LASTEXITCODE -ne 0) { throw 'Windows build failed.' }

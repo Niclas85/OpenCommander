@@ -21,14 +21,28 @@ def runtime_root():
     return base / 'opencommander/runtime'
 
 
+def _bundled_windows_tool(name):
+    if os.name != 'nt' or not getattr(sys, 'frozen', False):
+        return None
+    application = Path(sys.executable).parent
+    if Path(sys.executable).name.casefold() == 'opencommanderhelper.exe' and application.name == 'helpers':
+        application = application.parent
+    bundled = application / 'tools' / name
+    return str(bundled) if bundled.is_file() else None
+
+
+def icloud_binary():
+    return verified_listing_binary() or _bundled_windows_tool('OpenCommanderICloudRclone.exe')
+
+
+def verified_listing_binary():
+    return _bundled_windows_tool('OpenCommanderCloudRclone.exe')
+
+
 def binary():
-    if os.name == 'nt' and getattr(sys, 'frozen', False):
-        application = Path(sys.executable).parent
-        if Path(sys.executable).name.casefold() == 'opencommanderhelper.exe' and application.name == 'helpers':
-            application = application.parent
-        bundled = application / 'tools/rclone.exe'
-        if bundled.is_file():
-            return str(bundled)
+    bundled = _bundled_windows_tool('rclone.exe')
+    if bundled:
+        return bundled
     local = runtime_root() / ('rclone.exe' if os.name == 'nt' else 'rclone')
     return str(local) if local.is_file() and os.access(local, os.X_OK) else shutil.which('rclone')
 

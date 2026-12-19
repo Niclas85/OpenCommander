@@ -37,6 +37,14 @@ with tempfile.TemporaryDirectory() as directory:
     assert source.read_bytes() == target.read_bytes()
     backend = subprocess.run([str(bundle / 'tools/rclone.exe'), 'version'], capture_output=True, check=True, timeout=10)
     assert b'rclone v' in backend.stdout
+    icloud = bundle / 'tools/OpenCommanderCloudRclone.exe'
+    if icloud.is_file():
+        result = subprocess.run([str(icloud), 'version'], capture_output=True, check=True, timeout=10)
+        assert result.stdout.splitlines()[0] == b'rclone v1.75.2-opencommander.5'
+        mount = subprocess.run([str(icloud), 'mount', '--help'], capture_output=True, check=True, timeout=10)
+        assert b'--vfs-cache-mode' in mount.stdout
+        notices = bundle / 'licenses/OpenCommanderCloudRclone-Licenses'
+        assert (notices / 'rclone.txt').is_file() and any((notices / 'modules').rglob('LICENSE*'))
     # Exercise the frozen SSH scanner and its crypto dependencies against a real
     # server. Compare its public key; discovery must never authenticate or trust it.
     from cryptography.hazmat.primitives.asymmetric import ed25519

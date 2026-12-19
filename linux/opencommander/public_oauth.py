@@ -1,9 +1,9 @@
 """Publisher-provided Google Desktop OAuth identity; never account tokens."""
-import configparser
 import json
 import os
 from pathlib import Path
 import re
+from .server_connections import read_config
 
 
 def normalized(value):
@@ -16,7 +16,14 @@ def normalized(value):
     identifier, secret = desktop.get('client_id'), desktop.get('client_secret')
     if not isinstance(identifier, str) or not re.fullmatch(r'[A-Za-z0-9._-]+\.apps\.googleusercontent\.com', identifier):
         raise ValueError('Ungültige Desktop-Client-ID / Invalid Desktop client ID')
-    if not isinstance(secret, str) or not secret or len(secret) > 1024 or any(ord(c) < 32 for c in secret):
+    if (
+        not isinstance(secret, str)
+        or not secret
+        or secret != secret.strip()
+        or any(ord(char) < 32 or char in '\x7f\x85\u2028\u2029'
+               or 0xD800 <= ord(char) <= 0xDFFF for char in secret)
+        or len(secret.encode('utf-8')) > 1024
+    ):
         raise ValueError('Ungültige Desktop-Client-Konfiguration / Invalid Desktop client configuration')
     if 'installed' in value and set(value) != {'installed'}:
         raise ValueError('Zusätzliche Kontodaten nicht erlaubt / Additional account data forbidden')
@@ -53,8 +60,7 @@ def select_client(identifier, secret, config=None, remote=None):
     if identifier or secret:
         return identifier, secret
     if config and remote:
-        parser = configparser.ConfigParser(interpolation=None)
-        parser.read(config)
+        parser = read_config(config)
         if parser.has_section(remote) and parser[remote].get('client_id'):
             # Reconnect must preserve the user's own OAuth application and token.
             return '', ''
@@ -105,12 +111,15 @@ def select_native(kind, identifier='', config=None, remote=None):
     if identifier:
         return normalized_native(kind, {'client_id': identifier, 'flow': 'pkce'})
     if config and remote:
-        parser = configparser.ConfigParser(interpolation=None)
-        parser.read(config)
-        if parser.has_section(remote) and parser[remote].get('client_id'):
-            if parser[remote].get('oc_oauth_flow') == 'pkce':
-                return normalized_native(kind, {'client_id': parser[remote]['client_id'], 'flow': 'pkce'})
-            return None  # Never migrate existing custom clients silently.
+        parser = read_config(config)
+        if parser.has_section(remote):
+            if parser[remote].get('client_id'):
+                flow = parser[remote].get('oc_oauth_flow')
+                if flow == 'pkce' or (kind == 'onedrive' and flow == 'device_code'):
+                    return normalized_native(kind, {'client_id': parser[remote]['client_id'], 'flow': 'pkce'})
+                return None  # Never migrate existing custom clients silently.
+            if kind == 'onedrive' and os.name == 'nt':
+                return None  # Saved rclone connections use the same shared client after reconnecting.
     return native_client(kind)
 
 

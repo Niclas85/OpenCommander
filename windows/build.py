@@ -19,21 +19,65 @@ def run(*args, **kwargs):
     subprocess.run([str(arg) for arg in args], check=True, **kwargs)
 
 
+def write_version_resource(path, version, executable, description):
+    from packaging.version import Version
+    from PyInstaller.utils.win32.versioninfo import (
+        FixedFileInfo, StringFileInfo, StringStruct, StringTable, VarFileInfo, VarStruct, VSVersionInfo,
+    )
+
+    parsed = Version(version)
+    numeric = (parsed.major, parsed.minor, parsed.micro, 0)
+    info = VSVersionInfo(
+        ffi=FixedFileInfo(filevers=numeric, prodvers=numeric, mask=0x3F,
+                          flags=0x2 if parsed.is_prerelease else 0,
+                          OS=0x40004, fileType=1, subtype=0, date=(0, 0)),
+        kids=[
+            StringFileInfo([StringTable('040904B0', [
+                StringStruct('FileDescription', description),
+                StringStruct('FileVersion', version),
+                StringStruct('OriginalFilename', executable),
+                StringStruct('ProductName', 'OpenCommander'),
+                StringStruct('ProductVersion', version),
+            ])]),
+            VarFileInfo([VarStruct('Translation', [0x0409, 1200])]),
+        ],
+    )
+    path.write_text(str(info), encoding='utf-8')
+    return path
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--skip-tests', action='store_true')
     parser.add_argument('--require-publisher-google', action='store_true',
                         help='Fail unless a publisher Desktop OAuth export is provided and packaged.')
+    parser.add_argument('--icloud-runtime', type=Path,
+                        help='iCloud helper and notices directory, defaults to build/icloud-runtime if present.')
     args = parser.parse_args()
     if sys.platform != 'win32' or sys.maxsize < 2**32:
         raise SystemExit('Build on Windows with 64-bit Python 3.12 or newer.')
     if args.require_publisher_google and not os.environ.get('OPENCOMMANDER_GOOGLE_OAUTH_FILE'):
         raise SystemExit('Publisher Google Desktop OAuth export required: set OPENCOMMANDER_GOOGLE_OAUTH_FILE.')
     build, dist = ROOT / 'build', ROOT / 'dist'
+    icloud_runtime = args.icloud_runtime
+    if icloud_runtime is None and (build / 'icloud-runtime').exists():
+        icloud_runtime = build / 'icloud-runtime'
+    if icloud_runtime is not None:
+        icloud_helper = icloud_runtime.resolve() / 'OpenCommanderCloudRclone.exe'
+        icloud_notices = icloud_helper.parent / 'OpenCommanderCloudRclone-Licenses'
+        if (not icloud_helper.is_file() or not all((icloud_notices / name).is_file()
+                for name in ('rclone.txt', 'Go-LICENSE.txt', 'Go-PATENTS.txt'))
+                or not (icloud_notices / 'modules').is_dir()):
+            raise SystemExit('The iCloud helper executable and license notices are required together.')
+        version = subprocess.run([str(icloud_helper), 'version'], check=True, text=True,
+                                 capture_output=True, timeout=10).stdout.splitlines()
+        if not version or version[0] != 'rclone v1.75.2-opencommander.5':
+            raise SystemExit('The iCloud helper does not match the supported version.')
     build.mkdir(exist_ok=True)
-    env = dict(os.environ, QT_QPA_PLATFORM='offscreen', PYTHONUTF8='1', PYTHONPATH=str(SOURCE))
+    env = dict(os.environ, QT_QPA_PLATFORM='offscreen', PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1',
+               PYTHONPATH=str(SOURCE))
     sys.path.insert(0, str(SOURCE))
-    from opencommander import rclone_runtime
+    from opencommander import __version__, rclone_runtime
     import threading
     rclone_runtime.runtime_root = lambda: build / 'runtime'
     backend = Path(rclone_runtime.ensure_cloud_backend(threading.Event()))
@@ -47,6 +91,10 @@ def main():
     icon = build / 'opencommander.ico'
     if not image.save(str(icon)):
         raise RuntimeError('Could not generate Windows icon')
+    app_version = write_version_resource(build / 'application-version.txt', __version__,
+                                         'OpenCommander.exe', 'OpenCommander')
+    helper_version = write_version_resource(build / 'helper-version.txt', __version__,
+                                            'OpenCommanderHelper.exe', 'OpenCommander Windows helper')
     common = [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onedir',
               '--workpath', str(build), '--distpath', str(dist), '--specpath', str(build),
               '--paths', str(SOURCE), '--hidden-import', 'win32timezone']
@@ -60,7 +108,7 @@ def main():
                 command.append(provider)
             run(*command, source, target, env=env)
             oauth.extend(['--add-data', str(target) + ';opencommander/assets'])
-    run(*common, '--name', 'OpenCommander', '--windowed', '--icon', icon,
+    run(*common, '--name', 'OpenCommander', '--windowed', '--icon', icon, '--version-file', app_version,
         '--manifest', ROOT / 'app.manifest',
         '--add-data', str(SOURCE / 'opencommander/assets') + ';opencommander/assets',
         '--copy-metadata', 'PySide6-Addons', '--copy-metadata', 'PySide6-Essentials',
@@ -71,7 +119,8 @@ def main():
         '--hidden-import', 'opencommander.windows_bridge', '--hidden-import', 'opencommander.media_fetch',
         '--hidden-import', 'opencommander.device_bridge',
         *oauth, ROOT / 'launcher.py', env=env)
-    run(*common, '--name', 'OpenCommanderHelper', '--console', '--manifest', ROOT / 'app.manifest',
+    run(*common, '--name', 'OpenCommanderHelper', '--console', '--version-file', helper_version,
+        '--manifest', ROOT / 'app.manifest',
         '--exclude-module', 'PySide6', '--exclude-module', 'libarchive',
         '--hidden-import', 'opencommander.windows_bridge', '--hidden-import', 'opencommander.media_fetch',
         '--hidden-import', 'opencommander.device_bridge',
@@ -83,6 +132,9 @@ def main():
     (bundle / '_internal/icuuc.dll').unlink(missing_ok=True)
     (bundle / 'tools').mkdir(exist_ok=True)
     shutil.copy2(backend, bundle / 'tools/rclone.exe')
+    if icloud_runtime is not None:
+        shutil.copy2(icloud_helper, bundle / 'tools' / icloud_helper.name)
+        shutil.copytree(icloud_notices, bundle / 'licenses' / icloud_notices.name)
     if (backend.parent / 'rclone-README.txt').is_file():
         shutil.copy2(backend.parent / 'rclone-README.txt', bundle / 'tools/rclone-README.txt')
     shutil.copytree(dist / 'OpenCommanderHelper', bundle / 'helpers', dirs_exist_ok=True)
@@ -91,7 +143,11 @@ def main():
     shutil.copy2(REPO / 'LICENSE', bundle / 'LICENSE')
     shutil.copy2(SOURCE / 'THIRD-PARTY.md', bundle / 'THIRD-PARTY-LINUX.md')
     shutil.copytree(SOURCE / 'licenses', bundle / 'licenses', dirs_exist_ok=True)
-    shutil.copytree(SOURCE / 'docs/handbuch', bundle / 'docs/handbuch', dirs_exist_ok=True)
+    handbook = bundle / 'docs/handbuch'
+    shutil.copytree(SOURCE / 'docs/handbuch', handbook, dirs_exist_ok=True)
+    (handbook / 'index.html').replace(handbook / 'linux-referenz.html')
+    windows_handbook = (ROOT / 'handbook/index.html').read_text(encoding='utf-8')
+    (handbook / 'index.html').write_text(windows_handbook.replace('{{version}}', __version__), encoding='utf-8')
     shutil.copytree(REPO / 'release/linux', bundle / 'docs/public-release', dirs_exist_ok=True)
     shutil.copytree(SOURCE / 'opencommander', bundle / 'source/linux/opencommander', dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns('__pycache__', '*-oauth.json'))
@@ -99,9 +155,15 @@ def main():
     shutil.copytree(Path(paramiko.__file__).parent, bundle / 'source/vendor/paramiko', dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns('__pycache__'))
     (bundle / 'source/windows').mkdir(parents=True, exist_ok=True)
+    shutil.copytree(ROOT / 'handbook', bundle / 'source/windows/handbook', dirs_exist_ok=True)
     shutil.copy2(SOURCE / 'requirements.txt', bundle / 'source/linux/requirements.txt')
-    for name in ('launcher.py', 'helper.py', 'requirements.txt', 'requirements-dev.txt', 'build.py', 'build.ps1', 'app.manifest'):
+    for name in ('launcher.py', 'helper.py', 'requirements.txt', 'requirements-dev.txt',
+                 'build.py', 'build_icloud_runtime.py', 'rclone-icloud-session-validation-v1.75.2.patch',
+                 'rclone-onedrive-list-parent-v1.75.2.patch', 'rclone-mount-renewal-v1.75.2.patch',
+                 'build.ps1', 'app.manifest'):
         shutil.copy2(ROOT / name, bundle / 'source/windows' / name)
+    (bundle / 'source/ios').mkdir(parents=True, exist_ok=True)
+    shutil.copy2(REPO / 'ios/rclone-icloud-file-revision-v1.75.2.patch', bundle / 'source/ios')
     run(sys.executable, '-m', 'pip', 'freeze', stdout=(bundle / 'dependencies.txt').open('w'))
     # Test the actual GUI executable including the separately frozen helper.
     report = build / 'package-smoke.json'
@@ -111,8 +173,9 @@ def main():
     if smoke.returncode:
         raise RuntimeError('Packaged application smoke test failed')
     import json
-    if not json.loads(report.read_text(encoding='utf-8'))['ok']:
-        raise RuntimeError('Packaged application did not confirm smoke test success')
+    results = json.loads(report.read_text(encoding='utf-8'))
+    if not results['ok'] or not results.get('windows_tls_checked'):
+        raise RuntimeError('Packaged application did not confirm smoke test and HTTPS runtime success')
     publisher_check = ['--require-publisher-google'] if args.require_publisher_google else []
     run(sys.executable, ROOT / 'tests/package_check.py', bundle, *publisher_check, env=env)
     artifacts = ROOT / 'artifacts'

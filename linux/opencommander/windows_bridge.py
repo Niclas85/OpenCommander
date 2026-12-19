@@ -11,7 +11,10 @@ def main():
         request = json.load(sys.stdin)
         print(json.dumps({'locations': dispatch(request['action'], request['id'])}))
     except Exception as error:
-        print(json.dumps({'error': str(error)}))
+        response = {'error': str(error)}
+        if isinstance(code := getattr(error, 'winerror', None), int):
+            response['winerror'] = code
+        print(json.dumps(response))
         return 1
     return 0
 

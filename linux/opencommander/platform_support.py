@@ -1,10 +1,15 @@
 """Small platform boundary shared by both desktop builds."""
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import sys
 
 WINDOWS = sys.platform == 'win32'
 PLATFORM_NAME = 'Windows' if WINDOWS else 'Linux'
+
+
+def has_webdav_unc_root(path):
+    """Check the UNC share component regardless of any mapped subfolder."""
+    return PureWindowsPath(path).drive.casefold().endswith('\\davwwwroot')
 
 
 def host_environment():
@@ -17,6 +22,14 @@ def host_environment():
     env.pop('QT_PLUGIN_PATH', None)
     env.pop('QT_QPA_PLATFORM_PLUGIN_PATH', None)
     return env
+
+
+def write_protection_message(message, *, german):
+    # Windows reports ERROR_WRITE_PROTECT (19) separately from denied access.
+    # Transfer journals keep the original message, so the code also works after restart.
+    if WINDOWS and message.startswith('[WinError 19]'):
+        return 'Laufwerk schreibgeschützt' if german else 'Drive is write-protected'
+    return ''
 
 
 def data_directory():
@@ -32,7 +45,11 @@ def root_directory():
 def helper_command(name):
     if WINDOWS:
         if getattr(sys, 'frozen', False):
-            return [str(Path(sys.executable).parent / 'helpers/OpenCommanderHelper.exe'), name]
+            executable = Path(sys.executable)
+            if (executable.name.casefold() == 'opencommanderhelper.exe'
+                    and executable.parent.name.casefold() == 'helpers'):
+                return [str(executable), name]
+            return [str(executable.parent / 'helpers/OpenCommanderHelper.exe'), name]
         return [sys.executable, str(Path(__file__).with_name(name + '.py'))]
     return ['/usr/bin/python3', str(Path(__file__).with_name(name + '.py'))]
 
@@ -67,6 +84,7 @@ def initialize():
 
 
 def is_link(path):
+    path = native_path(path)
     return path.is_symlink() or (WINDOWS and path.is_junction())
 
 
@@ -100,8 +118,9 @@ def canonical_path(path):
     """
     if not WINDOWS:
         return Path(path).resolve()
+    from .provider_mounts import mount_namespace_path
     from .windows_native import lexical_remote_location as remote_location
-    path = Path(os.path.abspath(path))
+    path = mount_namespace_path(path)
     for _ in range(32):
         prefix = Path(path.anchor)
         if remote_location(prefix):
@@ -110,9 +129,10 @@ def canonical_path(path):
             prefix /= part
             if remote_location(prefix):
                 return prefix.joinpath(*path.parts[index + 1:])
-            if prefix.is_symlink() or prefix.is_junction():
-                destination = os.readlink(prefix)
-                if destination.startswith('\\\\?\\UNC\\'):
+            probe = native_path(prefix)
+            if probe.is_symlink() or probe.is_junction():
+                destination = os.readlink(probe)
+                if destination.casefold().startswith('\\\\?\\unc\\'):
                     destination = '\\\\' + destination[8:]
                 elif destination.startswith(('\\\\?\\', '\\??\\')):
                     destination = destination[4:]

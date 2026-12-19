@@ -1,8 +1,11 @@
 import json
 import os
 import subprocess
+import sys
 import threading
 import io
+from contextlib import ExitStack
+from pathlib import Path
 from types import SimpleNamespace
 import pytest
 from opencommander import online_ui
@@ -42,6 +45,45 @@ def test_password_passed_without_arguments_or_logs(tmp_path, monkeypatch):
     assert 'shell' not in arguments
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows Job Object lifetime')
+def test_browser_backend_exits_when_windows_owner_is_terminated():
+    import win32api
+    import win32con
+    import win32event
+
+    owner_program = """
+import os
+import subprocess
+import sys
+sys.path.insert(0, sys.argv[1])
+from opencommander.windows_native import owned_oauth_process
+
+backend = "import time; print('listening', flush=True); time.sleep(15)"
+with owned_oauth_process([sys.executable, '-c', backend], stdout=subprocess.PIPE, text=True) as process:
+    if process.stdout.readline().strip() == 'listening':
+        print(os.getpid(), process.pid, flush=True)
+    process.wait()
+"""
+    # The virtual-environment redirector can have a different PID from its Python owner.
+    source_root = Path(online_ui.__file__).resolve().parents[1]
+    with subprocess.Popen([sys.executable, '-c', owner_program, str(source_root)],
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as launcher:
+        try:
+            ready = launcher.stdout.readline()
+            assert ready, launcher.communicate(timeout=5)[1]
+            owner_pid, backend_pid = map(int, ready.split())
+            with ExitStack() as handles:
+                owner = win32api.OpenProcess(win32con.PROCESS_TERMINATE, False, owner_pid)
+                handles.callback(owner.Close)
+                backend = win32api.OpenProcess(win32con.SYNCHRONIZE, False, backend_pid)
+                handles.callback(backend.Close)
+                win32api.TerminateProcess(owner, 1)
+                assert win32event.WaitForSingleObject(backend, 5000) == win32event.WAIT_OBJECT_0
+        finally:
+            if launcher.poll() is None:
+                launcher.kill()
+
+
 def test_ftps_and_ssh_mount_reject_insecure_configuration(tmp_path):
     main = SimpleNamespace(state_dir=tmp_path / 'state')
     config = online_ui.private_config(main.state_dir)
@@ -74,11 +116,35 @@ def test_cancel_before_start(tmp_path):
         online_ui.command_json(config, ['config', 'providers'], cancel)
 
 
-def test_rclone_mount_transfer_trash_and_recovery(tmp_path):
-    from pathlib import Path
+@pytest.fixture
+def rclone_mount_runtime(monkeypatch):
+    binary = online_ui.shutil.which('rclone')
+    if binary is None:
+        pytest.skip('rclone unavailable')
+    if os.name == 'nt':
+        import winreg
+        from opencommander.windows_mounts import unmount
+
+        try:
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\WinFsp', 0,
+                                winreg.KEY_READ | winreg.KEY_WOW64_32KEY):
+                pass
+        except FileNotFoundError:
+            pytest.skip('WinFsp unavailable')
+        monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: binary)
+        return unmount
+    if not Path('/dev/fuse').exists() or not online_ui.shutil.which('fusermount3'):
+        pytest.skip('FUSE unavailable')
+
+    def unmount(path):
+        result = subprocess.run(['fusermount3', '-u', str(path)], capture_output=True, timeout=10)
+        assert result.returncode == 0
+
+    return unmount
+
+
+def test_rclone_mount_transfer_trash_and_recovery(tmp_path, rclone_mount_runtime):
     from opencommander.operations import FileEngine
-    if not Path('/dev/fuse').exists() or not online_ui.shutil.which('rclone') or not online_ui.shutil.which('fusermount3'):
-        pytest.skip('FUSE/rclone unavailable')
     state, backing = tmp_path / 'state', tmp_path / 'backing'
     state.mkdir(); backing.mkdir()
     main = SimpleNamespace(state_dir=state)
@@ -93,15 +159,19 @@ def test_rclone_mount_transfer_trash_and_recovery(tmp_path):
     assert image.save(str(photo))
     mount = None
     try:
-        mount = online_ui.mount_profile(main, dict(id='oc_fixture', kind='alias'), threading.Event())
+        profile = dict(id='oc_fixture', kind='alias')
         from opencommander import provider_mounts
-        provider_mounts._roots.discard(mount)
-        assert not provider_mounts.managed(mount)
+        mount = online_ui.mount_profile(main, profile, threading.Event())
+        if os.name == 'nt':
+            assert provider_mounts.managed(mount)
+        else:
+            provider_mounts._roots.discard(mount)
+            assert not provider_mounts.managed(mount)
         assert provider_mounts.same_mount(mount / 'a', mount / 'b')
         remote_photo = mount / photo.name
         preview = online_image(Entry(photo.name, remote_photo, False, photo.stat().st_size), QSize(96, 64), threading.Event())
         assert not preview.isNull()
-        source = tmp_path / 'fixture.txt'; source.write_text('generated FUSE fixture')
+        source = tmp_path / 'fixture.txt'; source.write_text('generated rclone fixture')
         engine = FileEngine(state)
         engine.transfer([source], mount)
         assert (backing / source.name).read_text() == source.read_text()
@@ -116,8 +186,7 @@ def test_rclone_mount_transfer_trash_and_recovery(tmp_path):
         assert (backing / source.name).read_text() == source.read_text()
     finally:
         if mount is not None:
-            result = subprocess.run(['fusermount3', '-u', str(mount)], capture_output=True, timeout=10)
-            assert result.returncode == 0
+            rclone_mount_runtime(mount)
 
 
 @pytest.mark.parametrize('host,port', [('-oBad', 22), ('host;cmd', 22), ('host\ncmd', 22), ('valid.host', 0)])
@@ -159,7 +228,7 @@ def test_real_oauth_delivers_browser_url_without_external_launch(tmp_path, monke
     launcher = tmp_path / 'xdg-open'
     launcher.write_text('#!/bin/sh\ntouch "' + str(marker) + '"\n')
     launcher.chmod(0o700)
-    monkeypatch.setenv('PATH', str(tmp_path) + ':' + os.environ.get('PATH', ''))
+    monkeypatch.setenv('PATH', str(tmp_path) + os.pathsep + os.environ.get('PATH', ''))
     cancel = threading.Event()
     received = []
     def browser(url):
@@ -179,7 +248,7 @@ def test_managed_fuse_record_waits_for_stable_verification(tmp_path, monkeypatch
     target = tmp_path / 'mount' / 'file'
     monkeypatch.setattr(provider_mounts, 'managed', lambda path: path == target)
     snapshots = iter(['initial-attributes', 'refreshed-attributes', 'refreshed-attributes'])
-    monkeypatch.setattr(operations, 'safe_snapshot', lambda _, check=None, **kwargs: next(snapshots))
+    monkeypatch.setattr(operations, 'safe_snapshot', lambda _, check=None, progress=None, **kwargs: next(snapshots))
     operation = engine.begin('move')
     engine.record(operation, tmp_path / 'source', target, 'move')
     assert operation['records'][0]['snapshot'] == 'refreshed-attributes'
@@ -188,11 +257,13 @@ def test_managed_fuse_record_waits_for_stable_verification(tmp_path, monkeypatch
 def test_verification_rejects_change_during_content_read(tmp_path, monkeypatch):
     from pathlib import Path
     from opencommander import operations
+    from opencommander.platform_support import native_path
     target = tmp_path / 'file'
     target.write_text('initial')
+    io_target = native_path(target)
     original = Path.open
     def changed_open(path, *args, **kwargs):
-        if path == target and args == ('rb',):
+        if path == io_target and args == ('rb',):
             with original(path, 'w') as stream:
                 stream.write('changed content and size')
         return original(path, *args, **kwargs)
@@ -204,6 +275,17 @@ def test_verification_rejects_change_during_content_read(tmp_path, monkeypatch):
 def test_rclone_detection_respects_other_nested_mounts(tmp_path, monkeypatch):
     from pathlib import Path
     from opencommander import provider_mounts
+    if os.name == 'nt':
+        parent, nested = tmp_path / 'cloud', tmp_path / 'cloud' / 'nested'
+        monkeypatch.setattr(provider_mounts, '_roots', {parent, nested})
+        monkeypatch.setattr(provider_mounts, '_portable_roots', {parent})
+        assert provider_mounts.same_mount(parent / 'a', parent / 'b')
+        assert not provider_mounts.same_mount(parent / 'a', nested / 'b')
+        assert provider_mounts.same_mount(nested / 'a', nested / 'b')
+        assert provider_mounts.rclone_mount(nested / 'b') == (nested, str(nested))
+        assert provider_mounts.portable(nested / 'b') is None
+        assert not provider_mounts.same_mount(parent / 'a', tmp_path / 'elsewhere' / 'b')
+        return
     monkeypatch.setattr(provider_mounts, '_roots', set())
     data = ('1 0 0:1 / / rw - ext4 /dev/root rw\n'
             '2 1 0:2 / /cloud rw - fuse.rclone remote: rw\n'
@@ -246,17 +328,22 @@ def test_rclone_rename_fails_closed_when_target_cannot_be_checked(tmp_path, monk
     monkeypatch.setattr(provider_mounts, 'same_mount', lambda *args: True)
     source, target = tmp_path / 'source', tmp_path / 'target'
     source.write_text('source retained')
+    if os.name == 'nt':
+        target.write_text('target retained')
     real_stat = Path.lstat
     def denied(path, *args, **kwargs):
-        if path == target:
+        if provider_mounts.mount_namespace_path(path) == target:
             raise PermissionError('Target cannot be checked')
         return real_stat(path, *args, **kwargs)
     monkeypatch.setattr(Path, 'lstat', denied)
-    with pytest.raises(PermissionError):
+    with pytest.raises(FileExistsError if os.name == 'nt' else PermissionError):
         operations.rename_new(source, target)
     assert source.read_text() == 'source retained'
+    if os.name == 'nt':
+        assert target.read_text() == 'target retained'
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='Linux GVFS mountinfo fixture')
 def test_gvfs_provider_detection_limits_rename_to_same_share(monkeypatch):
     from pathlib import Path
     from opencommander import provider_mounts
@@ -288,9 +375,21 @@ def test_cloud_list_direct_metadata_and_cancellation(tmp_path, monkeypatch):
                       '{"Name":"folder","IsDir":True,"Size":-1,"ModTime":""},'
                       '{"Name":"../escape","IsDir":False,"Size":1}]))\n')
     script.chmod(0o700)
+    if os.name == 'nt':
+        import sys
+        from opencommander import cloud_listing
+        popen = cloud_listing.subprocess.Popen
+
+        def launch_fixture(command, *args, **kwargs):
+            if command[0] == str(script):
+                command = [sys.executable, *command]
+            return popen(command, *args, **kwargs)
+
+        monkeypatch.setattr(cloud_listing.subprocess, 'Popen', launch_fixture)
     monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: str(script))
-    main = SimpleNamespace(state_dir=tmp_path / 'state')
     profile = dict(id='oc_fixture', kind='onedrive')
+    main = SimpleNamespace(state_dir=tmp_path / 'state', online_profiles=[profile])
+    online_ui.private_config(main.state_dir).write_text("[oc_fixture]\ntype=onedrive\n", encoding='utf-8')
     root = online_ui.mount_path(main.state_dir, profile['id'])
     cancel = threading.Event()
     entries = online_ui.list_cloud(main, profile, root, cancel)
@@ -308,19 +407,36 @@ def test_cloud_list_direct_metadata_and_cancellation(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match='rechtzeitig'):
         online_ui.list_cloud(main, profile, root, cancel, timeout=.2)
     main.cloud_listings = CloudListings()
-    script.write_text('#!/usr/bin/python3\nimport sys\nprint("401 unauthorized SECRET-TOKEN",file=sys.stderr)\nsys.exit(1)\n')
+    script.write_text('#!/usr/bin/python3\nimport json, sys\n'
+                      'print(json.dumps({"level":"error","object":"401 Unauthorized.txt",'
+                      '"msg":"HTTP status code: 401: unauthorized SECRET-TOKEN"}),file=sys.stderr)\n'
+                      'sys.exit(1)\n')
     with pytest.raises(RuntimeError) as error:
         online_ui.list_cloud(main, profile, root, cancel)
     assert 'Anmeldung' in str(error.value)
     assert 'SECRET-TOKEN' not in str(error.value)
 
 
+def test_listing_recognizes_rclone_auth_status_without_treating_file_names_as_errors():
+    from opencommander.cloud_listing import CloudAuthenticationError, provider_error
+
+    diagnostic = json.dumps({
+        'level': 'error', 'msg': "couldn't list files: controlled directory response: 401 Unauthorized",
+    })
+    assert isinstance(provider_error(diagnostic), CloudAuthenticationError)
+    for message in ('operation failed for "Draft: 401 Unauthorized"', 'Could not open: 401 Unauthorized.txt',
+                    'response: 401 Unauthorized: 503 Service Unavailable'):
+        diagnostic = json.dumps({'level': 'error', 'object': 'Draft: 401 Unauthorized', 'msg': message})
+        assert not isinstance(provider_error(diagnostic), CloudAuthenticationError)
+
+
 def test_remote_alias_detected_without_probing_provider(tmp_path, monkeypatch):
     from opencommander.filesystem import remote_location
-    from pathlib import Path
+    from opencommander.provider_mounts import mount_namespace_path
+    from desktop_test_support import directory_alias
     mount = tmp_path / 'cloud'
+    mount.mkdir()
     alias = tmp_path / 'OneDrive'
-    alias.symlink_to(mount)
     if os.name == 'nt':
         from opencommander import provider_mounts
         monkeypatch.setattr(provider_mounts, '_roots', {mount})
@@ -328,18 +444,45 @@ def test_remote_alias_detected_without_probing_provider(tmp_path, monkeypatch):
     real_read, real_link = Path.read_text, os.readlink
     monkeypatch.setattr(Path, 'read_text', lambda path, *a, **kw: data if str(path) == '/proc/self/mountinfo' else real_read(path, *a, **kw))
     def readlink(path):
-        assert mount != Path(path) and mount not in Path(path).parents, 'Must not probe the provider'
+        assert not mount_namespace_path(path).is_relative_to(mount), 'Must not probe the provider'
         return real_link(path)
     monkeypatch.setattr(os, 'readlink', readlink)
-    assert remote_location(alias / 'folder/photo.jpg')
-    assert not remote_location(tmp_path / 'local')
+    with directory_alias(alias, mount):
+        assert remote_location(alias / 'folder/photo.jpg')
+        assert not remote_location(tmp_path / 'local')
 
 
-def test_parallel_mount_requests_launch_one_daemon(tmp_path, monkeypatch):
+def test_parallel_mount_requests_launch_one_daemon(tmp_path, monkeypatch, request):
     import concurrent.futures
     from opencommander import provider_mounts
     main = SimpleNamespace(state_dir=tmp_path / 'state')
     config = online_ui.private_config(main.state_dir)
+    if os.name == 'nt':
+        from opencommander.windows_mounts import processes
+
+        unmount = request.getfixturevalue('rclone_mount_runtime')
+        backing = tmp_path / 'backing'
+        backing.mkdir()
+        config.write_text('[oc_parallel]\ntype = alias\nremote = ' + str(backing) + '\n')
+        profile = dict(id='oc_parallel', kind='alias')
+        barrier = threading.Barrier(2, timeout=5)
+
+        def open_mount():
+            barrier.wait()
+            return online_ui.mount_profile(main, profile, threading.Event())
+
+        mount = None
+        try:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+                first = pool.submit(open_mount)
+                second = pool.submit(open_mount)
+                mount = first.result(timeout=30)
+                assert second.result(timeout=30) == mount
+            assert [root for _, _, _, root in processes() if root == mount] == [mount]
+        finally:
+            if mount is not None:
+                unmount(mount)
+        return
     config.write_text('[oc_parallel]\ntype = drive\ntoken = {"access_token":"synthetic-fixture"}\n')
     profile = dict(id='oc_parallel', kind='drive')
     entered, release, mounted = threading.Event(), threading.Event(), threading.Event()
@@ -390,11 +533,8 @@ def test_waiting_for_same_mount_is_independently_cancellable(tmp_path, monkeypat
         assert first.result(timeout=5) == tmp_path
 
 
-def test_rclone_cache_off_partial_resume(tmp_path):
-    from pathlib import Path
+def test_rclone_cache_off_partial_resume(tmp_path, rclone_mount_runtime):
     from opencommander.operations import FileEngine, Cancelled
-    if not Path('/dev/fuse').exists() or not online_ui.shutil.which('rclone') or not online_ui.shutil.which('fusermount3'):
-        pytest.skip('FUSE/rclone unavailable')
     backing = tmp_path / 'backing'
     backing.mkdir()
     main = SimpleNamespace(state_dir=tmp_path / 'state')
@@ -420,27 +560,40 @@ def test_rclone_cache_off_partial_resume(tmp_path):
         assert not resumed.transfers.jobs()
     finally:
         if mount is not None:
-            result = subprocess.run(['fusermount3', '-u', str(mount)], capture_output=True, timeout=10)
-            assert result.returncode == 0
+            rclone_mount_runtime(mount)
 
 
-def test_new_mount_limits_retry_wait_without_writeback(tmp_path, monkeypatch):
+def test_new_mount_limits_retry_wait_without_writeback(tmp_path, monkeypatch, request):
     main = SimpleNamespace(state_dir=tmp_path / 'state')
     config = online_ui.private_config(main.state_dir)
-    config.write_text('[oc_fixture]\ntype = alias\nremote = /tmp\n')
-    calls = []
-    def launch(command, **kwargs):
-        calls.append(command)
-        return SimpleNamespace(returncode=0)
-    monkeypatch.setattr(online_ui.subprocess, 'run', launch)
-    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: '/usr/bin/rclone')
-    monkeypatch.setattr(online_ui.shutil, 'which', lambda name: '/usr/bin/' + name)
-    monkeypatch.setattr(online_ui.server, 'credential_environment', lambda *args: {})
-    monkeypatch.setattr(online_ui, 'remote_location', lambda path: bool(calls))
-    from opencommander import provider_mounts
-    monkeypatch.setattr(provider_mounts, 'register', lambda path: None)
-    online_ui.mount_profile(main, dict(id='oc_fixture', kind='alias'), threading.Event())
-    command = calls[0]
+    backing = tmp_path / 'backing'
+    backing.mkdir()
+    config.write_text('[oc_fixture]\ntype = alias\nremote = ' + str(backing) + '\n')
+    profile = dict(id='oc_fixture', kind='alias')
+    if os.name == 'nt':
+        from opencommander.windows_mounts import processes
+        unmount = request.getfixturevalue('rclone_mount_runtime')
+        mount = online_ui.mount_profile(main, profile, threading.Event())
+        try:
+            command, = [args for _, args, _, root in processes() if root == mount]
+        finally:
+            unmount(mount)
+    else:
+        from opencommander import provider_mounts
+        calls = []
+
+        def launch(command, **kwargs):
+            calls.append(command)
+            return SimpleNamespace(returncode=0)
+
+        monkeypatch.setattr(online_ui.subprocess, 'run', launch)
+        monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: '/usr/bin/rclone')
+        monkeypatch.setattr(online_ui.shutil, 'which', lambda name: '/usr/bin/' + name)
+        monkeypatch.setattr(online_ui.server, 'credential_environment', lambda *args: {})
+        monkeypatch.setattr(online_ui, 'remote_location', lambda path: bool(calls))
+        monkeypatch.setattr(provider_mounts, 'register', lambda path: None)
+        online_ui.mount_profile(main, profile, threading.Event())
+        command, = calls
     assert command[command.index('--low-level-retries') + 1] == '2'
     assert command[command.index('--timeout') + 1] == '20s'
     assert command[command.index('--vfs-cache-mode') + 1] == 'off'

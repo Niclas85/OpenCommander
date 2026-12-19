@@ -1,13 +1,14 @@
 import argparse
 import os
+import shutil
 from pathlib import Path
 import sys
 import tempfile
 import time
 import json
 
-from PySide6.QtCore import QLockFile, QTimer
-from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import QLocale, QLockFile, QSettings, QTimer
+from PySide6.QtWidgets import QApplication, QMessageBox
 from .ui import MainWindow
 from . import __version__
 from .platform_support import PLATFORM_NAME, data_directory
@@ -22,6 +23,10 @@ def main():
     parser.add_argument('--right', type=Path)
     parser.add_argument('--state-dir', type=Path)
     parser.add_argument('--screenshot', type=Path)
+    parser.add_argument('--screenshot-view', choices=('main', 'search', 'search-results', 'icloud', 'connections',
+                                                     'locations', 'history', 'transfers', 'help'),
+                        default='main', help=argparse.SUPPRESS)
+    parser.add_argument('--screenshot-compact', action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('--smoke-test', action='store_true')
     parser.add_argument('--smoke-report', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -30,6 +35,13 @@ def main():
             args.left = folder_argument(args.folder)
         except ValueError as error:
             parser.error(str(error))
+    if args.smoke_test and os.name == 'nt':
+        import ssl
+
+        try:
+            ssl.create_default_context()
+        except OSError as error:
+            raise RuntimeError('Windows HTTPS runtime could not initialize TLS.') from error
     fixture = tempfile.TemporaryDirectory(prefix='opencommander-smoke-') if args.smoke_test else None
     if fixture:
         root = Path(fixture.name)
@@ -48,12 +60,67 @@ def main():
     app.setOrganizationName('OpenCommander')
     app.setStyle('Fusion')
     lock = QLockFile(str(state / 'session.lock'))
-    if not lock.tryLock(0):
+    while True:
+        try:
+            profile_full = shutil.disk_usage(state).free == 0
+        except OSError:
+            profile_full = False
+        # Qt can leave an empty lock open when it cannot write the owner data.
+        if not profile_full and lock.tryLock(0):
+            break
         if forward(socket_name(state), args.left):
             return 0
-        print('OpenCommander is already using this profile. Please close the older version and restart.', file=sys.stderr)
+        if profile_full:
+            profile_in_use = lock.getLockInfo()[0]
+        else:
+            profile_in_use = lock.error() == QLockFile.LockError.LockFailedError
+        if profile_in_use:
+            print('OpenCommander is already using this profile. Please close the older version and restart.', file=sys.stderr)
+            return 1
+        settings = QSettings(str(state / 'settings.ini'), QSettings.IniFormat)
+        default_language = 'de' if QLocale.system().name().startswith('de') else 'en'
+        de = settings.value('language', default_language) == 'de'
+        if profile_full:
+            message = ('Auf dem Laufwerk des OpenCommander-Profils ist kein Speicherplatz frei. '
+                       'Gib Speicherplatz frei und wähle „Erneut versuchen“.' if de else
+                       'The drive containing the OpenCommander profile is full. Free some space, then choose Retry.')
+            if args.smoke_test or args.screenshot:
+                print(message, file=sys.stderr)
+                return 1
+            warning = QMessageBox(QMessageBox.Warning, 'OpenCommander', message,
+                                  QMessageBox.Retry | QMessageBox.Cancel)
+            if de:
+                warning.button(QMessageBox.Retry).setText('Erneut versuchen')
+                warning.button(QMessageBox.Cancel).setText('Abbrechen')
+            warning.setDefaultButton(QMessageBox.Cancel)
+            if warning.exec() == QMessageBox.Retry:
+                continue
+        else:
+            message = ('OpenCommander konnte das Profil nicht sperren. Prüfe den Zugriff auf den Profilordner.' if de else
+                       'OpenCommander could not lock the profile. Check access to the profile directory.')
+            if args.smoke_test or args.screenshot:
+                print(message, file=sys.stderr)
+            else:
+                QMessageBox.critical(None, 'OpenCommander', message)
         return 1
+    if os.name == 'nt':
+        from .windows_native import protect_profile_metadata
+        try:
+            protect_profile_metadata(state)
+        except OSError as error:
+            message = f'Windows-Profil konnte nicht geschützt werden / Could not secure the Windows profile.\n{error}'
+            if args.smoke_test or args.screenshot:
+                print(message, file=sys.stderr)
+            else:
+                QMessageBox.critical(None, 'OpenCommander', message)
+            return 1
     window = MainWindow(state, args.left, args.right)
+    if os.name == 'nt':
+        from .file_drag import prune_archive_exports
+        from .ui import Task
+        window.start_background(Task(lambda: prune_archive_exports(state)))
+    if args.screenshot and args.screenshot_compact:
+        window.resize(790, 520)
     server = listen(window, socket_name(state))
     window.show()
     if not args.smoke_test and not args.screenshot:
@@ -107,8 +174,18 @@ def main():
             external=True, mount_root=str(sample_path.parent), remote_base='smoke:', config_path=str(sample_path.parent / 'unused.conf'))]
         cloud_menu = QMenu(window)
         add_cloud_actions(cloud_menu, SimpleNamespace(main=window, archive=None, selected=lambda: [entry]))
-        assert cloud_menu.actions()[-1].menu().actions()[0].isEnabled()
+        assert cloud_menu.actions()[-1].menu().actions()[0].isEnabled() == (os.name != 'nt')
         window.external_cloud_profiles = []
+        if os.name == 'nt':
+            from .online_ui import mount_path
+            profile = dict(id='oc_smoke', kind='drive', name='Google Drive smoke')
+            window.online_profiles = [profile]
+            item = Entry('verified.jpg', mount_path(state, profile['id']) / 'verified.jpg', False,
+                         provider_id='verifiedID', provider_version=('verifiedID', False))
+            cloud_menu = QMenu(window)
+            add_cloud_actions(cloud_menu, SimpleNamespace(main=window, archive=None, selected=lambda: [item]))
+            assert cloud_menu.actions()[-1].menu().actions()[0].isEnabled()
+            window.online_profiles = []
         window.open_entry(entry)
         from .media import online_image
         from .ui import Task
@@ -157,13 +234,55 @@ def main():
         QTimer.singleShot(0, start_gui_copy)
     if args.screenshot or args.smoke_test:
         smoke_deadline = time.monotonic() + 20
+
+        def exit_after_window_closes():
+            if window.isVisible():
+                QTimer.singleShot(50, exit_after_window_closes)
+            else:
+                app.exit(exit_status[0])
+
+        screenshot_widget = None
+
         def finish():
+            nonlocal screenshot_widget
+            if args.screenshot and screenshot_widget is None:
+                screenshot_widget = window
+                view = args.screenshot_view
+                if view in ('search', 'search-results'):
+                    window.show_tools('search')
+                    screenshot_widget = window.tools_dialog
+                    if view == 'search-results':
+                        screenshot_widget.run_button.click()
+                elif view == 'icloud':
+                    window.online_locations(icloud_setup=True)
+                    screenshot_widget = window.online_dialog
+                    index = screenshot_widget.provider.findData('iclouddrive')
+                    screenshot_widget.provider.setCurrentIndex(index)
+                elif view == 'connections':
+                    window.connections()
+                    screenshot_widget = window.connections_dialog
+                elif view == 'locations':
+                    window.location_settings()
+                    screenshot_widget = window.location_settings_dialog
+                elif view == 'history':
+                    if not window.history_dock.isVisible():
+                        window.toggle_history()
+                elif view == 'transfers':
+                    window.show_transfers()
+                elif view == 'help':
+                    window.help()
+                    screenshot_widget = window.help_dialog
+                QTimer.singleShot(250, finish)
+                return
+            if args.screenshot and getattr(screenshot_widget, 'pending', False) and time.monotonic() < smoke_deadline:
+                QTimer.singleShot(100, finish)
+                return
             if args.smoke_test and (not smoke_copy['done'] or not smoke_download[0]) and time.monotonic() < smoke_deadline:
                 QTimer.singleShot(100, finish)
                 return
             if args.screenshot:
                 args.screenshot.parent.mkdir(parents=True, exist_ok=True)
-                if not window.grab().save(str(args.screenshot)):
+                if not screenshot_widget.grab().save(str(args.screenshot)):
                     exit_status[0] = 1
             if args.smoke_test:
                 if not smoke_copy['done'] or smoke_copy['error']:
@@ -175,10 +294,32 @@ def main():
                 else:
                     print('PASS: ' + PLATFORM_NAME + ' desktop, GUI Copy action/queue/100% completion, JPEG viewer, online-image download, TAR/7z, external Drive menu and persisted copy pause/resume')
                 if args.smoke_report:
-                    args.smoke_report.write_text(json.dumps(dict(ok=exit_status[0] == 0, platform=PLATFORM_NAME,
-                        image=not window.preview_dialog.current_image.isNull(), download=smoke_download[0],
-                        gui_copy=smoke_copy['done'] and not smoke_copy['error'])), encoding='utf-8')
-                window.close()
+                    temporary_report = None
+                    try:
+                        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=args.smoke_report.parent,
+                                                         prefix='.opencommander-smoke-', delete=False) as report:
+                            temporary_report = Path(report.name)
+                            json.dump(dict(ok=exit_status[0] == 0, platform=PLATFORM_NAME,
+                                image=not window.preview_dialog.current_image.isNull(), download=smoke_download[0],
+                                gui_copy=smoke_copy['done'] and not smoke_copy['error'],
+                                windows_tls_checked=os.name == 'nt'), report)
+                            report.flush()
+                            os.fsync(report.fileno())
+                        os.replace(temporary_report, args.smoke_report)
+                    except OSError as error:
+                        exit_status[0] = 1
+                        print(f'FAIL: could not save smoke report: {error}', file=sys.stderr)
+                    finally:
+                        if temporary_report is not None:
+                            try:
+                                temporary_report.unlink(missing_ok=True)
+                            except OSError as error:
+                                exit_status[0] = 1
+                                print(f'FAIL: could not clean up smoke report: {error}', file=sys.stderr)
+            window.close()
+            # A packaged Qt session can keep running after the main window
+            # closes. These command-line diagnostics are one-shot operations.
+            exit_after_window_closes()
         QTimer.singleShot(2000, finish)
     result = app.exec()
     server.close()

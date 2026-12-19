@@ -1,0 +1,877 @@
+--- a/backend/iclouddrive/iclouddrive.go
++++ b/backend/iclouddrive/iclouddrive.go
+@@ -696,6 +696,7 @@
+ 	f.features = (&fs.Features{
+ 		CanHaveEmptyDirectories: true,
+ 		PartialUploads:          false,
++		ReadMetadata:            true,
+ 	}).Fill(ctx, f)
+ 
+ 	rootID := f.rootID
+@@ -825,6 +826,16 @@
+ // ID returns the ID of the Object if known, or "" if not
+ func (o *Object) ID() string {
+ 	return o.driveID
++}
++
++// Metadata exposes the opaque Apple revision associated with this object.
++// The ordinary object ID remains stable across revisions.
++func (o *Object) Metadata(_ context.Context) (fs.Metadata, error) {
++	if o.driveID == "" || o.etag == "" || len(o.etag) > 1024 ||
++		strings.IndexFunc(o.etag, func(c rune) bool { return c < 32 || c == 127 }) >= 0 {
++		return nil, nil
++	}
++	return fs.Metadata{"icloud-etag": o.etag}, nil
+ }
+ 
+ // Fs implements fs.Object.
+--- /dev/null
++++ b/backend/iclouddrive/opencommander_metadata_test.go
+@@ -0,0 +1,67 @@
++//go:build !plan9 && !solaris
++
++package iclouddrive
++
++import (
++	"context"
++	"strings"
++	"testing"
++
++	"github.com/rclone/rclone/fs"
++	"github.com/rclone/rclone/fs/operations"
++)
++
++func TestOpenCommanderICloudRevisionMetadata(t *testing.T) {
++	before := Object{driveID: "FILE::test", etag: "revision-1", size: 32}
++	after := before
++	after.etag = "revision-2"
++	meta1, err := before.Metadata(context.Background())
++	if err != nil || len(meta1) != 1 || meta1["icloud-etag"] != "revision-1" {
++		t.Fatal("first revision unavailable")
++	}
++	meta2, err := after.Metadata(context.Background())
++	if err != nil || len(meta2) != 1 || meta2["icloud-etag"] != "revision-2" || before.ID() != after.ID() {
++		t.Fatal("same object must expose a changed revision")
++	}
++	for _, obj := range []Object{
++		{driveID: "FILE::test"},
++		{etag: "revision-1"},
++		{driveID: "FILE::test", etag: "invalid\nrevision"},
++		{driveID: "FILE::test", etag: strings.Repeat("a", 1025)},
++	} {
++		got, err := obj.Metadata(context.Background())
++		if err != nil || len(got) != 0 {
++			t.Fatal("incomplete or malformed identity exposed a revision")
++		}
++	}
++}
++
++type revisionListingFixture struct {
++	*Fs
++	item *Object
++}
++
++func (f *revisionListingFixture) List(_ context.Context, _ string) (fs.DirEntries, error) {
++	return fs.DirEntries{f.item}, nil
++}
++
++func TestOpenCommanderICloudRevisionInJSONListing(t *testing.T) {
++	backend := &Fs{name: "synthetic", features: &fs.Features{ReadMetadata: true}}
++	item := &Object{fs: backend, remote: "File.txt", driveID: "FILE::test", etag: "revision-1", size: 8}
++	provider := &revisionListingFixture{Fs: backend, item: item}
++	for _, expected := range []string{"revision-1", "revision-2"} {
++		item.etag = expected
++		count := 0
++		err := operations.ListJSON(context.Background(), provider, "",
++			&operations.ListJSONOpt{Metadata: true, NoMimeType: true}, func(row *operations.ListJSONItem) error {
++				count++
++				if row.ID != item.ID() || row.Size != item.Size() || row.Metadata["icloud-etag"] != expected {
++					t.Fatal("JSON listing lost the provider revision or stable identity")
++				}
++				return nil
++			})
++		if err != nil || count != 1 {
++			t.Fatalf("expected one listing entry, got %d, %v", count, err)
++		}
++	}
++}
+--- /dev/null
++++ b/backend/iclouddrive/api/opencommander_storage_scope.go
+@@ -0,0 +1,61 @@
++package api
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"net/http"
++
++	"github.com/rclone/rclone/lib/rest"
++)
++
++// StorageScope returns an account-scoped identifier from a fresh Apple
++// session validation. It does not use the account name or cached account data.
++func (c *Client) StorageScope(ctx context.Context) (string, error) {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++
++	var info struct {
++		DsInfo *struct {
++			ID json.Number `json:"dsid"`
++		} `json:"dsInfo"`
++		Challenge bool `json:"hsaChallengeRequired"`
++	}
++	opts := rest.Opts{
++		Method:        http.MethodPost,
++		Path:          "/validate",
++		ExtraHeaders:  c.Session.GetHeaders(nil),
++		RootURL:       setupEndpoint,
++		ContentLength: int64Ptr(0),
++	}
++	response, err := c.Session.Request(ctx, opts, nil, &info)
++	if err != nil {
++		if ctx.Err() != nil {
++			return "", ctx.Err()
++		}
++		if response != nil && response.StatusCode >= 400 {
++			return "", fmt.Errorf("iCloud storage proof: HTTP %d", response.StatusCode)
++		}
++		return "", errors.New("iCloud storage proof unavailable")
++	}
++	if info.Challenge {
++		return "", errors.New("trust token expired, please reauth")
++	}
++	if info.DsInfo == nil {
++		return "", errors.New("iCloud storage proof unavailable")
++	}
++	id := string(info.DsInfo.ID)
++	if len(id) == 0 || len(id) > 32 || id[0] == '0' {
++		return "", errors.New("iCloud storage proof unavailable")
++	}
++	for _, digit := range []byte(id) {
++		if digit < '0' || digit > '9' {
++			return "", errors.New("iCloud storage proof unavailable")
++		}
++	}
++	hash := sha256.Sum256([]byte("OpenCommander/iCloudDrive/account/v1\x00" + id))
++	return "icloud:" + hex.EncodeToString(hash[:]), nil
++}
+--- /dev/null
++++ b/backend/iclouddrive/api/opencommander_storage_scope_test.go
+@@ -0,0 +1,98 @@
++package api
++
++import (
++	"context"
++	"fmt"
++	"io"
++	"net/http"
++	"regexp"
++	"strings"
++	"testing"
++
++	"github.com/rclone/rclone/lib/rest"
++)
++
++type storageProofTransport func(*http.Request) (*http.Response, error)
++
++func (transport storageProofTransport) RoundTrip(request *http.Request) (*http.Response, error) {
++	return transport(request)
++}
++
++func TestOpenCommanderStorageScope(t *testing.T) {
++	var account string
++	for _, test := range []struct {
++		label  string
++		status int
++		body   string
++		good   bool
++	}{
++		{"numeric ID", 200, `{"dsInfo":{"dsid":12345678901234}}`, true},
++		{"quoted ID and private fields", 200, `{"dsInfo":{"dsid":"12345678901234","appleId":"PRIVATE"},"sessionToken":"PRIVATE"}`, true},
++		{"different account", 200, `{"dsInfo":{"dsid":"12345678901235"}}`, true},
++		{"no account info", 200, `{}`, false},
++		{"no DSID", 200, `{"dsInfo":{"appleId":"PRIVATE"}}`, false},
++		{"noncanonical ID", 200, `{"dsInfo":{"dsid":"01"}}`, false},
++		{"non-integer ID", 200, `{"dsInfo":{"dsid":1e9}}`, false},
++		{"authorization rejected", 401, `{"dsInfo":{"dsid":12345678901234},"message":"PRIVATE"}`, false},
++		{"device challenge", 200, `{"dsInfo":{"dsid":12345678901234},"hsaChallengeRequired":true}`, false},
++	} {
++		t.Run(test.label, func(t *testing.T) {
++			calls := 0
++			client := &Client{
++				appleID: "LOCAL-ALIAS",
++				Session: &Session{srv: rest.NewClient(&http.Client{Transport: storageProofTransport(func(req *http.Request) (*http.Response, error) {
++					calls++
++					if req.Method != http.MethodPost || req.URL.String() != setupEndpoint+"/validate" {
++						t.Fatal("unexpected provider route")
++					}
++					return &http.Response{StatusCode: test.status, Status: fmt.Sprint(test.status), Header: http.Header{"Content-Type": {"application/json"}},
++						Body: io.NopCloser(strings.NewReader(test.body)), Request: req}, nil
++				})})},
++			}
++			scope, err := client.StorageScope(context.Background())
++			if calls != 1 || (err == nil) != test.good {
++				t.Fatalf("expected one provider validation and accepted=%v, got %d, %v", test.good, calls, err)
++			}
++			if test.good {
++				if !regexp.MustCompile(`^icloud:[a-f0-9]{64}$`).MatchString(scope) {
++					t.Fatal("provider identity was not pseudonymized")
++				}
++				switch test.label {
++				case "numeric ID":
++					account = scope
++				case "quoted ID and private fields":
++					if scope != account {
++						t.Fatal("equivalent server IDs produced different scopes")
++					}
++				case "different account":
++					if scope == account {
++						t.Fatal("different authenticated accounts shared a scope")
++					}
++				}
++			} else if scope != "" || strings.Contains(err.Error(), "PRIVATE") {
++				t.Fatal("unverified or private provider identity escaped")
++			}
++		})
++	}
++}
++
++func TestOpenCommanderStorageScopeDoesNotReusePreviousResult(t *testing.T) {
++	round := 0
++	client := &Client{Session: &Session{srv: rest.NewClient(&http.Client{
++		Transport: storageProofTransport(func(req *http.Request) (*http.Response, error) {
++			round++
++			body := `{}`
++			if round == 1 {
++				body = `{"dsInfo":{"dsid":"12345678901234"}}`
++			}
++			return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": {"application/json"}},
++				Body: io.NopCloser(strings.NewReader(body)), Request: req}, nil
++		}),
++	})}}
++	if value, err := client.StorageScope(context.Background()); err != nil || value == "" {
++		t.Fatal("initial authenticated scope unavailable")
++	}
++	if value, err := client.StorageScope(context.Background()); err == nil || value != "" || round != 2 {
++		t.Fatal("previous storage scope was reused after a response without an account ID")
++	}
++}
+--- /dev/null
++++ b/backend/iclouddrive/opencommander_scope.go
+@@ -0,0 +1,15 @@
++//go:build !plan9 && !solaris
++
++package iclouddrive
++
++import "context"
++
++// UserInfo exposes only the account scope for iCloud Drive. In particular,
++// return neither the Apple account name nor any authentication material.
++func (f *Fs) UserInfo(ctx context.Context) (map[string]string, error) {
++	scope, err := f.icloud.StorageScope(ctx)
++	if err != nil {
++		return nil, err
++	}
++	return map[string]string{"storageScope": scope}, nil
++}
+--- /dev/null
++++ b/backend/iclouddrive/opencommander_path.go
+@@ -0,0 +1,139 @@
++//go:build !plan9 && !solaris
++
++package iclouddrive
++
++import (
++	"context"
++	"errors"
++	"net/http"
++	"strings"
++
++	"github.com/rclone/rclone/backend/iclouddrive/api"
++	"github.com/rclone/rclone/fs"
++	"golang.org/x/text/unicode/norm"
++)
++
++const openCommanderRoot = "FOLDER::com.apple.CloudDocs::root"
++
++var errOpenCommanderPath = errors.New("iCloud path identity could not be verified")
++
++type openCommanderPathProof struct {
++	Version    int      `json:"version"`
++	Namespace  string   `json:"namespace"`
++	Components []string `json:"components"`
++	ItemID     string   `json:"itemID"`
++	ParentID   string   `json:"parentID,omitempty"`
++	Directory  bool     `json:"directory"`
++	ETag       string   `json:"etag,omitempty"`
++}
++
++func (f *Fs) Command(ctx context.Context, name string, args []string, options map[string]string) (any, error) {
++	if name != "opencommander-path-proof" && name != "opencommander-tree-proof" {
++		return nil, fs.ErrorCommandNotFound
++	}
++	if f.root != "" || len(args) != 1 || len(options) != 0 {
++		return nil, errOpenCommanderPath
++	}
++	children := func(ctx context.Context, parent string) ([]*api.DriveItem, error) {
++		var items []*api.DriveItem
++		if err := f.pacer.Call(func() (bool, error) {
++			var err error
++			var response *http.Response
++			items, response, err = f.service.GetItemsByDriveID(ctx, []string{parent}, true)
++			return shouldRetry(ctx, response, err)
++		}); err != nil {
++			return nil, err
++		}
++		return items, nil
++	}
++	if name == "opencommander-tree-proof" {
++		return resolveOpenCommanderTree(ctx, args[0], f.icloud.StorageScope, children, f.opt.Enc.ToStandardName)
++	}
++	return resolveOpenCommanderPath(ctx, args[0], f.icloud.StorageScope, children, f.opt.Enc.ToStandardName)
++}
++
++func validOpenCommanderText(value string, maximum int) bool {
++	return value != "" && len(value) <= maximum &&
++		strings.IndexFunc(value, func(c rune) bool { return c < 32 || c == 127 }) < 0
++}
++
++func validOpenCommanderComponent(value string) bool {
++	return validOpenCommanderText(value, 4096) && value != "." && value != ".." && !strings.ContainsAny(value, "/\\")
++}
++
++func resolveOpenCommanderPath(
++	ctx context.Context, path string,
++	account func(context.Context) (string, error),
++	children func(context.Context, string) ([]*api.DriveItem, error),
++	standardName func(string) string,
++) (openCommanderPathProof, error) {
++	var empty openCommanderPathProof
++	var components []string
++	if path != "" {
++		components = strings.Split(path, "/")
++		if len(path) > 4096 || len(components) > 100 {
++			return empty, errOpenCommanderPath
++		}
++		for _, component := range components {
++			if !validOpenCommanderComponent(component) {
++				return empty, errOpenCommanderPath
++			}
++		}
++	}
++	if err := ctx.Err(); err != nil {
++		return empty, err
++	}
++	scope, err := account(ctx)
++	if err != nil {
++		return empty, err
++	}
++	proof := openCommanderPathProof{Version: 1, Namespace: scope, Components: make([]string, 0, len(components)), ItemID: openCommanderRoot, Directory: true}
++	seen := map[string]bool{openCommanderRoot: true}
++	for index, component := range components {
++		if err := ctx.Err(); err != nil {
++			return empty, err
++		}
++		rows, err := children(ctx, proof.ItemID)
++		if err != nil {
++			return empty, err
++		}
++		if len(rows) != 1 || rows[0] == nil || rows[0].Drivewsid != proof.ItemID || !rows[0].IsFolder() || len(rows[0].Items) > 100000 {
++			return empty, errOpenCommanderPath
++		}
++		var match *api.DriveItem
++		var canonicalName string
++		for _, item := range rows[0].Items {
++			if item == nil {
++				return empty, errOpenCommanderPath
++			}
++			name := openCommanderName(item, standardName)
++			if !strings.EqualFold(norm.NFC.String(name), norm.NFC.String(component)) {
++				continue
++			}
++			if match != nil {
++				return empty, errOpenCommanderPath
++			}
++			match, canonicalName = item, name
++		}
++		if !validOpenCommanderNode(match, proof.ItemID) || !validOpenCommanderComponent(canonicalName) ||
++			seen[match.Drivewsid] || (match.Type == "FILE" && index != len(components)-1) {
++			return empty, errOpenCommanderPath
++		}
++		directory := match.Type == "FOLDER"
++		seen[match.Drivewsid] = true
++		proof.Components = append(proof.Components, canonicalName)
++		proof.ParentID, proof.ItemID = proof.ItemID, match.Drivewsid
++		proof.Directory, proof.ETag = directory, match.Etag
++	}
++	verifiedScope, err := account(ctx)
++	if err != nil {
++		return empty, err
++	}
++	if verifiedScope != scope {
++		return empty, errOpenCommanderPath
++	}
++	if err := ctx.Err(); err != nil {
++		return empty, err
++	}
++	return proof, nil
++}
+--- /dev/null
++++ b/backend/iclouddrive/opencommander_path_test.go
+@@ -0,0 +1,110 @@
++//go:build !plan9 && !solaris
++
++package iclouddrive
++
++import (
++	"context"
++	"errors"
++	"reflect"
++	"strings"
++	"testing"
++
++	"github.com/rclone/rclone/backend/iclouddrive/api"
++)
++
++func TestOpenCommanderPathProofAliases(t *testing.T) {
++	folder := &api.DriveItem{Drivewsid: "FOLDER::com.apple.CloudDocs::folder", ParentID: openCommanderRoot,
++		Name: "Prüfung", Type: "FOLDER", Etag: "folder-revision"}
++	leaf := &api.DriveItem{Drivewsid: "FILE::com.apple.CloudDocs::leaf", ParentID: folder.Drivewsid,
++		Name: "Report", Extension: "txt", Type: "FILE", Etag: "file-revision"}
++	byID := map[string]*api.DriveItem{
++		openCommanderRoot: {Type: "FOLDER", Drivewsid: openCommanderRoot, Items: []*api.DriveItem{folder}},
++		folder.Drivewsid:  {Type: "FOLDER", Drivewsid: folder.Drivewsid, Items: []*api.DriveItem{leaf}},
++	}
++	const scope = "icloud:synthetic-storage"
++	account := func(context.Context) (string, error) { return scope, nil }
++	children := func(_ context.Context, id string) ([]*api.DriveItem, error) { return []*api.DriveItem{byID[id]}, nil }
++	name := func(s string) string { return s }
++
++	a, err := resolveOpenCommanderPath(context.Background(), "PRÜFUNG/report.TXT", account, children, name)
++	if err != nil {
++		t.Fatal(err)
++	}
++	b, err := resolveOpenCommanderPath(context.Background(), "Prüfung/Report.txt", account, children, name)
++	if err != nil || !reflect.DeepEqual(a, b) || a.Namespace != scope || a.ParentID != folder.Drivewsid ||
++		a.ItemID != leaf.Drivewsid || a.Directory || a.ETag != leaf.Etag ||
++		!reflect.DeepEqual(a.Components, []string{folder.Name, leaf.FullName()}) {
++		t.Fatal("same-account path spellings did not resolve to the same physical object")
++	}
++	other, err := resolveOpenCommanderPath(context.Background(), "Prüfung/Report.txt", func(context.Context) (string, error) {
++		return "icloud:other-storage", nil
++	}, children, name)
++	if err != nil || other.Namespace == a.Namespace {
++		t.Fatal("matching provider object IDs in different accounts received one scope")
++	}
++}
++
++func TestOpenCommanderPathProofRefusesUnverifiedIdentity(t *testing.T) {
++	for _, scenario := range []string{"collision", "wrong parent", "shared", "alias", "other zone", "unknown type",
++		"missing revision", "cycle", "missing child", "changed account", "empty reply", "ambiguous reply", "invalid path", "cancelled"} {
++		t.Run(scenario, func(t *testing.T) {
++			ctx, cancel := context.WithCancel(context.Background())
++			defer cancel()
++			path := "file"
++			if scenario == "invalid path" {
++				path = "../file"
++			}
++			if scenario == "cancelled" {
++				cancel()
++			}
++			calls := 0
++			account := func(context.Context) (string, error) {
++				calls++
++				if scenario == "changed account" && calls > 1 {
++					return "icloud:other", nil
++				}
++				return "icloud:expected", nil
++			}
++			children := func(_ context.Context, _ string) ([]*api.DriveItem, error) {
++				item := &api.DriveItem{Type: "FILE", Name: "file", ParentID: openCommanderRoot,
++					Drivewsid: "FILE::com.apple.CloudDocs::entry", Etag: "revision"}
++				row := &api.DriveItem{Type: "FOLDER", Drivewsid: openCommanderRoot, Items: []*api.DriveItem{item}}
++				switch scenario {
++				case "collision":
++					duplicate := *item
++					duplicate.Name = "FILE"
++					row.Items = append(row.Items, &duplicate)
++				case "wrong parent":
++					item.ParentID = "wrong"
++				case "shared":
++					item.ShareCount = 1
++				case "alias":
++					item.ShareAliasCount = 1
++				case "other zone":
++					item.Drivewsid = "FILE::com.apple.SharedZone::entry"
++				case "unknown type":
++					item.Type = "ALIAS"
++				case "missing revision":
++					item.Etag = ""
++				case "cycle":
++					item.Drivewsid = openCommanderRoot
++				case "missing child":
++					row.Items = nil
++				case "empty reply":
++					return nil, nil
++				case "ambiguous reply":
++					return []*api.DriveItem{row, row}, nil
++				}
++				return []*api.DriveItem{row}, nil
++			}
++			proof, err := resolveOpenCommanderPath(ctx, path, account, children, strings.Clone)
++			if err == nil || proof.Version != 0 || proof.ItemID != "" ||
++				(scenario == "cancelled" && !errors.Is(err, context.Canceled)) {
++				t.Fatal("unverified path produced a storage proof")
++			}
++			if (scenario == "invalid path" || scenario == "cancelled") && calls != 0 {
++				t.Fatal("invalid or cancelled input contacted the provider")
++			}
++		})
++	}
++}
+--- /dev/null
++++ b/backend/iclouddrive/opencommander_tree.go
+@@ -0,0 +1,160 @@
++//go:build !plan9 && !solaris
++
++package iclouddrive
++
++import (
++	"context"
++	"encoding/json"
++	"slices"
++	"sort"
++	"strings"
++
++	"github.com/rclone/rclone/backend/iclouddrive/api"
++	"golang.org/x/text/cases"
++	"golang.org/x/text/unicode/norm"
++)
++
++const (
++	maxOpenCommanderTreeEntries = 100_000
++	// Conservative bound for the compact JSON returned through the app bridge.
++	maxOpenCommanderTreeBytes = 16 * 1024 * 1024
++)
++
++type openCommanderTreeEntry struct {
++	Path      string `json:"path"`
++	ItemID    string `json:"itemID"`
++	ParentID  string `json:"parentID"`
++	Directory bool   `json:"directory"`
++	ETag      string `json:"etag"`
++}
++
++type openCommanderTreeProof struct {
++	Version int                      `json:"version"`
++	Root    openCommanderPathProof   `json:"root"`
++	Entries []openCommanderTreeEntry `json:"entries"`
++}
++
++func openCommanderName(item *api.DriveItem, standardName func(string) string) string {
++	name := standardName(item.Name)
++	if item.Extension != "" {
++		name += "." + standardName(item.Extension)
++	}
++	return name
++}
++
++func validOpenCommanderNode(item *api.DriveItem, parent string) bool {
++	if item == nil || item.ParentID != parent || item.ShareCount != 0 || item.ShareAliasCount != 0 ||
++		(item.Status != "" && item.Status != "OK") || !validOpenCommanderText(item.Drivewsid, 1024) ||
++		strings.Contains(item.Drivewsid, "#") || !validOpenCommanderText(item.Etag, 1024) {
++		return false
++	}
++	switch item.Type {
++	case "FILE":
++		prefix := "FILE::com.apple.CloudDocs::"
++		return strings.HasPrefix(item.Drivewsid, prefix) && len(item.Drivewsid) > len(prefix)
++	case "FOLDER":
++		prefix := "FOLDER::com.apple.CloudDocs::"
++		return strings.HasPrefix(item.Drivewsid, prefix) && len(item.Drivewsid) > len(prefix)
++	default:
++		return false
++	}
++}
++
++func resolveOpenCommanderTree(
++	ctx context.Context, path string,
++	account func(context.Context) (string, error),
++	children func(context.Context, string) ([]*api.DriveItem, error),
++	standardName func(string) string,
++) (openCommanderTreeProof, error) {
++	var empty openCommanderTreeProof
++	if path == "" {
++		return empty, errOpenCommanderPath
++	}
++	root, err := resolveOpenCommanderPath(ctx, path, account, children, standardName)
++	if err != nil {
++		return empty, err
++	}
++	if !root.Directory {
++		return empty, errOpenCommanderPath
++	}
++	sizeBudget := maxOpenCommanderTreeBytes - 64*1024
++	tree := openCommanderTreeProof{Version: 1, Root: root, Entries: make([]openCommanderTreeEntry, 0)}
++	seen := map[string]bool{root.ItemID: true, root.ParentID: true, openCommanderRoot: true}
++	folderNames := cases.Fold()
++	canonicalRootLength := len(strings.Join(root.Components, "/"))
++	var visit func(openCommanderTreeEntry, int) error
++	visit = func(folder openCommanderTreeEntry, depth int) error {
++		if err := ctx.Err(); err != nil {
++			return err
++		}
++		rows, err := children(ctx, folder.ItemID)
++		if err != nil {
++			return err
++		}
++		if len(rows) != 1 || !validOpenCommanderNode(rows[0], folder.ParentID) ||
++			rows[0].Type != "FOLDER" || rows[0].Drivewsid != folder.ItemID || rows[0].Etag != folder.ETag ||
++			len(rows[0].Items) > maxOpenCommanderTreeEntries-len(tree.Entries) {
++			return errOpenCommanderPath
++		}
++		names := make(map[string]bool, len(rows[0].Items))
++		for _, item := range rows[0].Items {
++			if err := ctx.Err(); err != nil {
++				return err
++			}
++			if !validOpenCommanderNode(item, folder.ItemID) || seen[item.Drivewsid] {
++				return errOpenCommanderPath
++			}
++			name := openCommanderName(item, standardName)
++			if !validOpenCommanderComponent(name) || depth >= 100 {
++				return errOpenCommanderPath
++			}
++			key := folderNames.String(norm.NFC.String(name))
++			if names[key] {
++				return errOpenCommanderPath
++			}
++			names[key] = true
++			seen[item.Drivewsid] = true
++			relative := name
++			if folder.Path != "" {
++				relative = folder.Path + "/" + name
++			}
++			if canonicalRootLength+1+len(relative) > 4096 || len(tree.Entries) >= maxOpenCommanderTreeEntries {
++				return errOpenCommanderPath
++			}
++			entry := openCommanderTreeEntry{Path: relative, ItemID: item.Drivewsid, ParentID: folder.ItemID,
++				Directory: item.Type == "FOLDER", ETag: item.Etag}
++			serialized, err := json.Marshal(entry)
++			if err != nil {
++				return err
++			}
++			// The CLI indents each field and adds separators around objects.
++			sizeBudget -= len(serialized) + 128
++			if sizeBudget < 0 {
++				return errOpenCommanderPath
++			}
++			tree.Entries = append(tree.Entries, entry)
++			if entry.Directory {
++				if err := visit(entry, depth+1); err != nil {
++					return err
++				}
++			}
++		}
++		return nil
++	}
++	if err := visit(openCommanderTreeEntry{ItemID: root.ItemID, ParentID: root.ParentID, Directory: true, ETag: root.ETag}, len(root.Components)); err != nil {
++		return empty, err
++	}
++	verified, err := resolveOpenCommanderPath(ctx, path, account, children, standardName)
++	if err != nil {
++		return empty, err
++	}
++	if verified.Namespace != root.Namespace || verified.ItemID != root.ItemID || verified.ParentID != root.ParentID ||
++		verified.ETag != root.ETag || !verified.Directory || !slices.Equal(verified.Components, root.Components) {
++		return empty, errOpenCommanderPath
++	}
++	sort.Slice(tree.Entries, func(i, j int) bool { return tree.Entries[i].Path < tree.Entries[j].Path })
++	if err := ctx.Err(); err != nil {
++		return empty, err
++	}
++	return tree, nil
++}
+--- /dev/null
++++ b/backend/iclouddrive/opencommander_tree_test.go
+@@ -0,0 +1,176 @@
++//go:build !plan9 && !solaris
++
++package iclouddrive
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"reflect"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/rclone/rclone/backend/iclouddrive/api"
++)
++
++func treeFixtureNode(parent, kind, id, name string) *api.DriveItem {
++	return &api.DriveItem{Drivewsid: kind + "::com.apple.CloudDocs::" + id, ParentID: parent,
++		Name: name, Type: kind, Etag: id + "-revision"}
++}
++
++func treeFixture() map[string]*api.DriveItem {
++	folder := treeFixtureNode(openCommanderRoot, "FOLDER", "selected", "Prüfung")
++	nested := treeFixtureNode(folder.Drivewsid, "FOLDER", "nested", "Ordner")
++	empty := treeFixtureNode(folder.Drivewsid, "FOLDER", "empty", "Leer")
++	first := treeFixtureNode(folder.Drivewsid, "FILE", "first", ".Versteckt")
++	second := treeFixtureNode(nested.Drivewsid, "FILE", "second", "Bericht")
++	second.Extension = "txt"
++	folder.Items = []*api.DriveItem{nested, empty, first}
++	nested.Items = []*api.DriveItem{second}
++	return map[string]*api.DriveItem{
++		openCommanderRoot: {Drivewsid: openCommanderRoot, Type: "FOLDER", Items: []*api.DriveItem{folder}},
++		folder.Drivewsid:  folder, nested.Drivewsid: nested, empty.Drivewsid: empty,
++	}
++}
++
++func TestOpenCommanderTreeProofDeterministicAndDirectoryBounded(t *testing.T) {
++	rows := treeFixture()
++	calls := make(map[string]int)
++	accountCalls := 0
++	account := func(context.Context) (string, error) { accountCalls++; return "icloud:test-account", nil }
++	children := func(_ context.Context, id string) ([]*api.DriveItem, error) {
++		calls[id]++
++		if node := rows[id]; node != nil {
++			return []*api.DriveItem{node}, nil
++		}
++		return nil, errors.New("unexpected per-file lookup")
++	}
++	first, err := resolveOpenCommanderTree(context.Background(), "PRÜFUNG", account, children, strings.Clone)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var paths []string
++	for _, e := range first.Entries {
++		paths = append(paths, e.Path)
++	}
++	if !slices.Equal(paths, []string{".Versteckt", "Leer", "Ordner", "Ordner/Bericht.txt"}) ||
++		first.Entries[3].ParentID != first.Entries[2].ItemID ||
++		first.Entries[3].ETag != "second-revision" || !first.Entries[1].Directory ||
++		accountCalls != 4 || len(calls) != 4 || calls[openCommanderRoot] != 2 || calls[first.Root.ItemID] != 1 {
++		t.Fatalf("unexpected tree contents or request counts: %v %v", paths, calls)
++	}
++	slices.Reverse(rows[first.Root.ItemID].Items)
++	second, err := resolveOpenCommanderTree(context.Background(), "Prüfung", account, children, strings.Clone)
++	if err != nil || !reflect.DeepEqual(first, second) {
++		t.Fatalf("alias spelling or provider visit order changed the proof: %v", err)
++	}
++}
++
++func TestOpenCommanderTreeProofRejectsUnverifiedDescendants(t *testing.T) {
++	for _, name := range []string{"hidden shared leaf", "nested alias", "wrong parent", "wrong folder ID", "folder revision",
++		"root revision after walk", "case collision", "full fold collision", "unknown zone", "missing version",
++		"duplicate object", "oversized path", "missing folder", "account rollover", "cancelled", "cancelled during walk", "account root", "leaf root"} {
++		t.Run(name, func(t *testing.T) {
++			ctx, cancel := context.WithCancel(context.Background())
++			defer cancel()
++			entries := treeFixture()
++			root := entries[openCommanderRoot]
++			folder := root.Items[0]
++			nested := folder.Items[0]
++			leaf := nested.Items[0]
++			path := "Prüfung"
++			var accountCalls, rootCalls int
++			switch name {
++			case "hidden shared leaf":
++				leaf.ShareCount = 1
++			case "nested alias":
++				nested.ShareAliasCount = 1
++			case "wrong parent":
++				leaf.ParentID = folder.Drivewsid
++			case "unknown zone":
++				leaf.Drivewsid = "FILE::com.apple.SharedZone::unknown"
++			case "missing version":
++				leaf.Etag = ""
++			case "duplicate object":
++				duplicate := *leaf
++				duplicate.Name = "Andere"
++				nested.Items = append(nested.Items, &duplicate)
++			case "case collision":
++				nested.Items = append(nested.Items, treeFixtureNode(nested.Drivewsid, "FILE", "another", "BERICHT.txt"))
++			case "full fold collision":
++				leaf.Name = "Straße"
++				nested.Items = append(nested.Items, treeFixtureNode(nested.Drivewsid, "FILE", "another", "STRASSE.txt"))
++			case "oversized path":
++				leaf.Name = strings.Repeat("x", 4096)
++			case "missing folder":
++				delete(entries, nested.Drivewsid)
++			case "cancelled":
++				cancel()
++			case "account root":
++				path = ""
++			case "leaf root":
++				path = "Prüfung/Ordner/Bericht.txt"
++			}
++			account := func(context.Context) (string, error) {
++				accountCalls++
++				if name == "account rollover" && accountCalls >= 3 {
++					return "icloud:other", nil
++				}
++				return "icloud:fixture", nil
++			}
++			children := func(_ context.Context, id string) ([]*api.DriveItem, error) {
++				row := entries[id]
++				if row == nil {
++					return nil, nil
++				}
++				if id == openCommanderRoot {
++					rootCalls++
++					if rootCalls == 2 && name == "root revision after walk" {
++						folder.Etag = "new-revision"
++					}
++				}
++				if id == nested.Drivewsid {
++					if name == "cancelled during walk" {
++						cancel()
++					}
++					changed := *row
++					if name == "folder revision" {
++						changed.Etag = "new-revision"
++					}
++					if name == "wrong folder ID" {
++						changed.Drivewsid = folder.Drivewsid
++					}
++					return []*api.DriveItem{&changed}, nil
++				}
++				return []*api.DriveItem{row}, nil
++			}
++			proof, err := resolveOpenCommanderTree(ctx, path, account, children, strings.Clone)
++			if err == nil || proof.Version != 0 || proof.Root.ItemID != "" || proof.Entries != nil {
++				t.Fatal("unverified item produced a proof")
++			}
++		})
++	}
++}
++
++func TestOpenCommanderTreeProofWideDirectory(t *testing.T) {
++	entries := treeFixture()
++	root := entries[openCommanderRoot]
++	folder := root.Items[0]
++	folder.Items = nil
++	for n := 0; n < 20_003; n++ {
++		id := fmt.Sprintf("item-%06d", n)
++		folder.Items = append(folder.Items, treeFixtureNode(folder.Drivewsid, "FILE", id, id+".txt"))
++	}
++	calls := 0
++	result, err := resolveOpenCommanderTree(context.Background(), "Prüfung",
++		func(context.Context) (string, error) { return "icloud:fixture", nil },
++		func(_ context.Context, id string) ([]*api.DriveItem, error) {
++			calls++
++			return []*api.DriveItem{entries[id]}, nil
++		},
++		strings.Clone)
++	if err != nil || len(result.Entries) != 20_003 || calls != 3 {
++		t.Fatalf("wide listing proof: %d entries, %d provider reads, %v", len(result.Entries), calls, err)
++	}
++}

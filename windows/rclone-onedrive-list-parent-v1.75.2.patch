@@ -1,0 +1,21 @@
+diff --git a/backend/onedrive/onedrive.go b/backend/onedrive/onedrive.go
+--- a/backend/onedrive/onedrive.go
++++ b/backend/onedrive/onedrive.go
+@@ -1440,7 +1440,17 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	// Use the parent of the link in this listing, not the remote item's parent.
++	// A foreign page must never be published as a partial successful listing.
++	itemID, driveID, _ := f.parseNormalizedID(directoryID)
++	if driveID == "" {
++		driveID = f.opt.DriveID
++	}
+ 	err = f.listAll(ctx, directoryID, false, false, func(info *api.Item) error {
++		if info.ParentReference == nil || info.ParentReference.DriveID != driveID ||
++			info.ParentReference.GetID() != driveID+"#"+itemID {
++			return errors.New("OpenCommander: OneDrive listing item has an unverified parent")
++		}
+ 		entry, err := f.itemToDirEntry(ctx, dir, info)
+ 		if err != nil {
+ 			return err

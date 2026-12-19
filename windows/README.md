@@ -1,7 +1,7 @@
 # OpenCommander für Windows
 
 Native Windows-App mit derselben Qt-Oberfläche und demselben Funktionskern wie
-Linux **0.3.25rc10**. Kein WSL und keine separate Python-Installation für das
+die Linux-Ausgabe. Die Paketversion steht im Programmfenster. Kein WSL und keine separate Python-Installation für das
 fertige Paket nötig. Zielplattform: **Windows 11, x64**. Windows 10 und ARM64
 sind mit diesem Paket nicht geprüft.
 
@@ -109,6 +109,9 @@ Vorgang ausgegeben. Die Inhalte werden für Rückgängig weiterhin vollständig 
 Die native COM-API und die Dateibrücke sind automatisiert geprüft; die Abnahme
 an einem echten Handy oder einer Kamera steht mangels angeschlossenem Gerät aus.
 
+Das Windows-Anwenderhandbuch lässt sich mit **F1** oder über
+`docs/handbuch/index.html` im Paket offline öffnen.
+
 ## Daten und Wiederherstellung
 
 Einstellungen, Historie und Warteschlange: `%LOCALAPPDATA%\OpenCommander`.
@@ -130,6 +133,22 @@ Python 3.12+ x64 verwenden:
 Der Build führt die Windows-Tests und einen Quellcode-Smoke-Test aus, erstellt
 GUI und Helfer mit PyInstaller und prüft dann das fertige Paket. Das ZIP und
 seine SHA-256-Prüfsumme liegen unter `windows/artifacts/`.
+
+Für iCloud-Dateiversionen und die Prüfung der OneDrive-Ordnerzuordnung zuerst den
+separaten Cloud-Helfer bauen. Benötigt werden Go 1.27.4 für Windows x64 und das
+rclone-Quellarchiv v1.75.2. Der Befehl prüft die Quellprüfsumme, wendet die
+Provider-Patches an und sammelt die Lizenzhinweise.
+
+```powershell
+New-Item -ItemType Directory -Force windows/build | Out-Null
+python windows/build_icloud_runtime.py C:/Downloads/rclone-v1.75.2.tar.gz windows/build/icloud-runtime C:/Tools/go/bin/go.exe
+.\windows\build.ps1
+```
+
+Der Windows-Build übernimmt den Helfer und die Hinweise aus `windows/build/icloud-runtime`.
+Ein bereits gebauter Helfer kann mit `-ICloudRuntime` übergeben werden.
+[rclone-Quellarchiv](https://codeload.github.com/rclone/rclone/tar.gz/refs/tags/v1.75.2) ·
+[Go-Downloads](https://go.dev/dl/)
 
 ```powershell
 windows/.venv/Scripts/python.exe -m pytest windows/tests -q

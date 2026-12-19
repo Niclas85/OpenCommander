@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 import threading
+import tempfile
 import weakref
 import time
 import uuid
@@ -16,10 +17,13 @@ import re
 import queue
 from datetime import datetime
 from pathlib import Path
-from PySide6.QtCore import Qt, Signal, Slot, QUrl, QTimer
+from urllib.parse import urlsplit
+from PySide6.QtCore import Qt, Signal, Slot, QUrl, QTimer, QSignalBlocker
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
-    QComboBox, QPushButton, QProgressBar, QMessageBox, QWidget, QScrollArea, QLayout, QSizePolicy, QCheckBox)
+    QComboBox, QPushButton, QProgressBar, QMessageBox, QWidget, QScrollArea, QLayout, QSizePolicy, QCheckBox, QApplication,
+    QDialogButtonBox, QFileDialog, QFormLayout)
+from .cloud_config import BROWSER_PROVIDERS, CLOUD_PROVIDERS
 from .desktop import host_environment
 from .filesystem import remote_location
 from . import rclone_runtime
@@ -29,8 +33,8 @@ from .places_ui import provider_icon
 
 
 PROVIDERS = [('OneDrive online', 'onedrive'), ('Google Drive online', 'drive'),
-             ('Dropbox online', 'dropbox'), ('iCloud Drive online', 'iclouddrive'),
-             ('FTP', 'ftp'), ('FTPS (TLS)', 'ftps'), ('SSH / SFTP', 'sftp')]
+             ('Dropbox online', 'dropbox'), ('iCloud Drive online', 'iclouddrive'), ('pCloud online', 'pcloud'),
+             ('FTP', 'ftp'), ('FTPS (TLS)', 'ftps'), ('SSH / SFTP', 'sftp'), ('HTTPS / WebDAV', 'webdav')]
 
 
 def automatic_auth_answer(kind, option):
@@ -52,17 +56,168 @@ def automatic_auth_answer(kind, option):
     return None
 
 
+def private_config_path(state):
+    return Path(state) / 'online' / 'rclone.conf'
+
+
 def private_config(state):
-    path = Path(state) / 'online' / 'rclone.conf'
+    path = private_config_path(state)
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    os.chmod(path.parent, 0o700)
     if os.name == 'nt':
-        from .windows_native import protect_private_directory
-        protect_private_directory(path.parent)
+        from .windows_native import protect_cloud_config
+        protect_cloud_config(path.parent.parent)
+    else:
+        os.chmod(path.parent, 0o700)
     descriptor = os.open(path, os.O_CREAT | os.O_WRONLY, 0o600)
     os.close(descriptor)
     os.chmod(path, 0o600)
     return path
+
+
+def probe_cloud_profile(binary, config, profile, cancel):
+    from .cloud_listing import CloudAccountCheckError
+
+    kind, identifier = profile['kind'], profile['id']
+    if os.name != 'nt' or kind not in ('drive', 'dropbox', 'onedrive'):
+        return _probe_cloud_profile(binary, config, profile, cancel)
+    parsed = server.read_config(config, strict=True)
+    original = dict(parsed[identifier]) if parsed.has_section(identifier) else {}
+    renewable = _renewable_cloud_token(original)
+    if renewable is None:
+        return _probe_cloud_profile(binary, config, profile, cancel)
+
+    # rclone may update its configuration while checking the listing. A
+    # renewable draft remains authoritative until the new token is verified.
+    with tempfile.TemporaryDirectory(prefix='cloud-verify-', dir=config.parent) as directory:
+        from .windows_native import protect_private_directory
+
+        protected = Path(directory)
+        protect_private_directory(protected)
+        snapshot = protected / 'rclone.conf'
+        server.write_config(snapshot, identifier, original)
+        _probe_cloud_profile(binary, snapshot, profile, cancel, initial_token=renewable)
+        if cancel.is_set():
+            raise RuntimeError('Abgebrochen / Cancelled')
+        parsed = server.read_config(snapshot, strict=True)
+        updated = dict(parsed[identifier]) if parsed.has_section(identifier) else {}
+        token = _renewable_cloud_token(updated)
+        if token is None or not isinstance(token.get('access_token'), str) or not token['access_token'].strip():
+            raise _incomplete_cloud_sign_in()
+        if dict(updated, token=original['token']) != original:
+            raise CloudAccountCheckError('Cloud-Profil während der Prüfung geändert. / '
+                                         'The cloud profile changed during verification.')
+        if token != renewable:
+            current = server.read_config(config, strict=True)
+            if not current.has_section(identifier) or dict(current[identifier]) != original:
+                raise CloudAccountCheckError('Cloud-Profil während der Prüfung geändert. / '
+                                             'The cloud profile changed during verification.')
+            server.write_config(config, identifier, dict(original, token=updated['token']))
+
+
+def _renewable_cloud_token(section):
+    if section.get('client_credentials', 'false').lower() != 'false':
+        return None
+    try:
+        token = json.loads(section.get('token', ''))
+    except ValueError:
+        return None
+    refresh = token.get('refresh_token') if isinstance(token, dict) else None
+    return token if isinstance(refresh, str) and refresh.strip() else None
+
+
+def _incomplete_cloud_sign_in():
+    from .cloud_listing import CloudError
+
+    return CloudError('Erneuerte Cloud-Anmeldung unvollständig. Verbindung erneut prüfen. / '
+                      'The refreshed cloud sign-in is incomplete. Check the connection again.', True)
+
+
+def _probe_cloud_profile(binary, config, profile, cancel, *, initial_token=None):
+    from .cloud_listing import CloudAuthenticationError, query
+    from .external_cloud import remote_for
+
+    kind, identifier = profile['kind'], profile['id']
+    deadline = time.monotonic() + 30
+
+    def read(configuration):
+        query([binary, '--config', str(configuration), '--ask-password=false', 'lsjson', '--no-mimetype',
+               '--contimeout', '5s', '--timeout', '10s', '--retries', '1', '--low-level-retries', '1',
+               '--', remote_for(profile, '')], cancel, deadline, provider_kind=kind)
+
+    try:
+        read(config)
+    except CloudAuthenticationError as error:
+        if not error.retry_authorization or kind not in ('drive', 'dropbox', 'onedrive'):
+            raise
+        parsed = server.read_config(config, strict=True)
+        section = dict(parsed[identifier]) if parsed.has_section(identifier) else {}
+        token = _renewable_cloud_token(section)
+        if token is None:
+            if initial_token is not None:
+                raise _incomplete_cloud_sign_in() from None
+            raise
+        if cancel.is_set():
+            raise RuntimeError('Abgebrochen / Cancelled')
+
+        # Let rclone use the provider's existing OAuth configuration. Force a
+        # renewal only in a disposable copy so a rejected probe cannot alter
+        # the draft or any saved connection.
+        with tempfile.TemporaryDirectory(prefix='cloud-probe-', dir=config.parent) as directory:
+            retry = Path(directory) / 'rclone.conf'
+            if os.name == 'nt':
+                from .windows_native import protect_private_directory
+                protect_private_directory(retry.parent)
+            forced = initial_token is None or token == initial_token
+            if forced:
+                token['expiry'] = '1970-01-01T00:00:00Z'
+            server.write_config(retry, identifier, dict(section, token=json.dumps(token)))
+            read(retry)
+            if cancel.is_set():
+                raise RuntimeError('Abgebrochen / Cancelled')
+            updated = dict(server.read_config(retry, strict=True)[identifier])
+            # A successful read does not mean rclone replaced the synthetic expiry.
+            if initial_token is not None and forced and _renewable_cloud_token(updated) == token:
+                updated['token'] = section['token']
+            server.write_config(config, identifier, updated)
+
+
+def verify_imported_cloud_profile(config, profile, source, remote, cancel):
+    """Check a single copied configuration without reading or refreshing the original via rclone."""
+    from .cloud_config import validate
+
+    parser = configparser.ConfigParser(interpolation=None, delimiters=('=',))
+    try:
+        if not source.is_file():
+            raise OSError
+        with source.open(encoding='utf-8-sig') as handle:
+            data = handle.read(2 * 1024 * 1024 + 1)
+        if len(data) > 2 * 1024 * 1024:
+            raise ValueError
+        parser.read_string(data)
+    except (OSError, ValueError, configparser.Error):
+        raise ValueError('Private rclone-Konfiguration nicht lesbar. Eine unverschlüsselte .conf-Datei auswählen. / '
+                         'Cannot read configuration. Choose an unencrypted rclone .conf file.') from None
+    if parser.defaults() or remote not in parser or parser[remote].get('type') != profile['kind']:
+        raise ValueError('Der rclone-Profilname muss zum gewählten Cloud-Dienst gehören. / '
+                         'The rclone remote must match the selected cloud provider.')
+    section = dict(parser[remote])
+    if any(any(character in value for character in '\r\n\x00') for value in section.values()):
+        raise ValueError('Ungültige mehrzeilige rclone-Einstellung / Invalid multiline rclone setting')
+    if cancel.is_set():
+        raise RuntimeError('Abgebrochen / Cancelled')
+    identifier = profile['id']
+    with tempfile.TemporaryDirectory(prefix='cloud-import-', dir=config.parent) as directory:
+        from .windows_native import protect_private_directory
+        protect_private_directory(Path(directory))
+        staging = Path(directory) / 'rclone.conf'
+        server.write_config(staging, identifier, section)
+        validate(staging, identifier)
+        binary = rclone_runtime.ensure_cloud_backend(cancel)
+        probe_cloud_profile(binary, staging, profile, cancel)
+        try:
+            return dict(server.read_config(staging)[identifier])
+        except (OSError, UnicodeError, KeyError, configparser.Error):
+            raise ValueError('Privates Profil konnte nicht geprüft werden. / Cannot verify the private profile.') from None
 
 
 def save_drive_client(config, identifier, client_id, client_secret):
@@ -70,8 +225,7 @@ def save_drive_client(config, identifier, client_id, client_secret):
     if not re.fullmatch(r'[A-Za-z0-9._-]+\.apps\.googleusercontent\.com', client_id) or not client_secret or any(
             ord(c) < 32 for c in client_secret):
         raise ValueError('Google OAuth-Client-ID und Client-Secret gemeinsam eingeben. / Enter both Google OAuth client fields')
-    parser = configparser.ConfigParser(interpolation=None)
-    parser.read(config)
+    parser = server.read_config(config)
     section = dict(parser[identifier]) if parser.has_section(identifier) else {'type': 'drive'}
     if section.get('type') != 'drive':
         raise ValueError('Kein Google-Drive-Profil / Not a Google Drive profile')
@@ -81,21 +235,33 @@ def save_drive_client(config, identifier, client_id, client_secret):
     server.write_config(config, identifier, section)
 
 
-def native_login(config, identifier, kind, client, cancel, browser_callback):
-    from .native_oauth import authorize, PROVIDERS
+def native_login(config, identifier, kind, client, cancel, browser_callback, *, device_callback=None, german=False):
+    from .native_oauth import authorize, authorize_device, PROVIDERS
     # Keep the previous login intact until the user has successfully authorized.
-    parser = configparser.ConfigParser(interpolation=None)
-    parser.read(config)
+    parser = server.read_config(config)
     section = dict(parser[identifier]) if parser.has_section(identifier) else {'type': kind}
     if section.get('type') != kind:
         raise ValueError('Online-Profil gehört zu einem anderen Dienst / Provider mismatch')
-    token = authorize(kind, client, cancel, browser_callback)
-    if cancel.is_set():
-        raise RuntimeError('Abgebrochen / Cancelled')
-    section.update(client_id=client['client_id'], client_secret='', oc_oauth_flow='pkce', token=json.dumps(token))
+    device_code = kind == 'onedrive' and device_callback is not None
+    token = (authorize_device(client, cancel, device_callback, german=german) if device_code
+             else authorize(kind, client, cancel, browser_callback))
+    section.update(client_id=client['client_id'], client_secret='',
+                   oc_oauth_flow='device_code' if device_code else 'pkce', token=json.dumps(token))
     if kind == 'onedrive':
         section.update(access_scopes=PROVIDERS[kind][2], disable_site_permission='true')
-    server.write_config(config, identifier, section)
+    # A short Windows file lock must not discard an already granted OneDrive session.
+    delays = (0.2, 0.4, 0.8, 1.6, None) if os.name == 'nt' and kind == 'onedrive' else (None,)
+    for delay in delays:
+        if cancel.is_set():
+            raise RuntimeError('Abgebrochen / Cancelled')
+        try:
+            server.write_config(config, identifier, section)
+        except OSError as error:
+            if delay is None or getattr(error, 'winerror', None) not in (5, 32, 33):
+                raise
+            cancel.wait(delay)
+        else:
+            return
 
 
 def oauth_browser_url(stderr):
@@ -127,8 +293,12 @@ def command_json(config, arguments, cancel, result=None, timeout=180, browser_ca
         env['RCLONE_CONFIG_' + arguments[2].upper() + '_CONFIG_AUTH_NO_BROWSER'] = 'true'
     browser_sent = False
     command = [executable, '--config', str(config), *arguments]
-    with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                          stderr=subprocess.PIPE, text=True, env=env) as process:
+    launch = subprocess.Popen
+    if os.name == 'nt' and browser_callback is not None:
+        from .windows_native import owned_oauth_process
+        launch = owned_oauth_process
+    with launch(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE, text=True, env=env) as process:
         # Windows communicate(timeout) does not expose partial stderr. Drain both
         # pipes ourselves so the browser URL arrives while OAuth is still waiting.
         output_parts, error_parts, read_errors = [], [], []
@@ -204,21 +374,75 @@ def mount_path(state, identifier):
 def list_cloud(main, profile, directory, cancel, timeout=30):
     """Read provider metadata directly; a stale FUSE daemon cannot stall listing."""
     from .filesystem import Entry
+    from .cloud_trash import version as provider_version
     from .external_cloud import root_for, config_for, remote_for
     root = root_for(main, profile)
     relative = Path(directory).relative_to(root).as_posix()
     remote = remote_for(profile, '' if relative == '.' else relative)
-    binary = rclone_runtime.binary()
+    config_path = config_for(main, profile)
+    icloud_thumbnail_listing = None
+    if profile['kind'] == 'iclouddrive':
+        from .cloud_config import ICLOUD_DRIVE_REQUIRED, is_icloud_drive
+        from .cloud_listing import CloudError
+
+        try:
+            drive = is_icloud_drive(server.read_config(config_path)[remote.partition(':')[0]])
+        except (OSError, KeyError, ValueError, configparser.Error):
+            drive = False
+        if not drive:
+            raise CloudError(ICLOUD_DRIVE_REQUIRED, repair_login=not profile.get('external'))
+        if os.name == 'nt':
+            icloud_thumbnail_listing = ('icloud-listing', object())
+    binary = None
+    if profile['kind'] == 'iclouddrive' and not profile.get('external'):
+        binary = rclone_runtime.icloud_binary()
+    icloud_versioned = binary is not None
+    if profile['kind'] == 'onedrive' and not profile.get('external'):
+        binary = rclone_runtime.verified_listing_binary()
+    binary = binary or rclone_runtime.binary()
     if not binary:
         raise RuntimeError('Cloud-Backend fehlt. Online-Orte öffnen und erneut anmelden. / Cloud backend unavailable')
-    command = [binary, '--config', str(config_for(main, profile)),
+    command = [binary, '--config', str(config_path),
                'lsjson', remote, '--no-mimetype', '--contimeout', '5s', '--timeout', '10s',
                '--retries', '1', '--low-level-retries', '1']
+    thumbnail_hash_type = None
+    if os.name == 'nt' and not profile.get('external'):
+        if profile['kind'] in ('drive', 'iclouddrive'):
+            command.append('--metadata')
+        # These backends include the content hash in the listing metadata.
+        thumbnail_hash_type = {'drive': 'md5', 'dropbox': 'dropbox'}.get(profile['kind'])
+        if thumbnail_hash_type:
+            command.extend(('--hash-type', thumbnail_hash_type))
     from .cloud_listing import CloudListings, CloudRows
     # One cache per window/profile session; no credentials or listings on disk.
     main.__dict__.setdefault('cloud_listings', CloudListings())
-    key = (profile['kind'], str(config_for(main, profile)), remote, str(root))
-    rows = main.cloud_listings.read(key, command, cancel, timeout)
+    key = (profile['kind'], str(config_path), remote, str(root))
+    identity = None
+    if os.name == 'nt' and profile['kind'] in CLOUD_PROVIDERS and not profile.get('external'):
+        from .cloud_trash import _identity
+        from .external_cloud import profile_at_path
+
+        def identity():
+            location = profile_at_path(main, directory)
+            if location is None or location[0] != profile:
+                return None
+            return _identity(config_path, profile)
+
+    listings = main.cloud_listings
+    prepare = None
+    onedrive_remote = None
+    if identity is not None and profile['kind'] == 'onedrive':
+        onedrive_remote = profile['id']
+
+        def prepare(waiters, deadline, rejected=None):
+            return listings.renew_oauth(rclone_runtime.binary() or binary, config_path, onedrive_remote,
+                                        waiters, deadline, provider_kind='onedrive', rejected=rejected)
+
+    oauth_remote = profile['id'] if identity is not None and profile['kind'] in ('drive', 'dropbox') else None
+    rows = listings.read(key, command, cancel, timeout,
+                        configuration=config_path if os.name == 'nt' else None,
+                        account_identity=identity, prepare=prepare,
+                        oauth_remote=oauth_remote, onedrive_remote=onedrive_remote)
     result = []
     for row in rows:
         name = row.get('Name')
@@ -230,12 +454,28 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
             modified = datetime.fromisoformat(row.get('ModTime', '').replace('Z', '+00:00')).timestamp()
         except (ValueError, OverflowError, AttributeError):
             modified = 0
-        result.append(Entry(name, Path(directory) / name, row['IsDir'], max(0, row.get('Size', 0)), modified))
-    return CloudRows(result, rows.warning)
+        provider_id = row.get('ID')
+        entry = Entry(name, Path(directory) / name, row['IsDir'], max(0, row.get('Size', 0)), modified,
+                      provider_id=provider_id if isinstance(provider_id, str) else '',
+                      provider_version=provider_version(row, kind=profile['kind']))
+        hashes = row.get('Hashes')
+        if icloud_thumbnail_listing and not entry.directory:
+            revision = entry.provider_version[4]
+            if (icloud_versioned and entry.provider_id and not rows.warning
+                    and isinstance(revision, str) and re.fullmatch(r'[ -~]{1,1024}', revision)):
+                entry.thumbnail_version = ('icloud-etag', entry.provider_id, revision)
+            else:
+                entry.thumbnail_version = icloud_thumbnail_listing
+        elif thumbnail_hash_type and not entry.directory and isinstance(hashes, dict):
+            content_hash = next((value for key, value in hashes.items() if key.casefold() == thumbnail_hash_type), '')
+            if isinstance(content_hash, str) and content_hash:
+                entry.thumbnail_version = (entry.provider_id, content_hash.casefold())
+        result.append(entry)
+    return CloudRows(result, rows.warning, expires_at=rows.expires_at, retry_at=rows.retry_at)
 
 
 def ssh_fingerprints(host, port):
-    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.:-]*', host) or not 1 <= int(port) <= 65535:
+    if not server.valid_server_host(host) or not 1 <= int(port) <= 65535:
         raise ValueError('Ungültiger SSH-Server / Invalid SSH host')
     if os.name == 'nt':
         from .windows_native import invoke
@@ -281,15 +521,16 @@ _mount_locks = weakref.WeakValueDictionary()
 _mount_locks_guard = threading.Lock()
 
 
+def profile_mount_lock(main, profile):
+    key = (str(main.state_dir), profile['id'])
+    with _mount_locks_guard:
+        return _mount_locks.setdefault(key, threading.Lock())
+
+
 def mount_profile(main, profile, cancel):
     # Parallel transfers and pane navigation can request the same mount.
     # Only one daemon may be launched; waiting remains independently cancellable.
-    key = (str(main.state_dir), profile['id'])
-    with _mount_locks_guard:
-        lock = _mount_locks.get(key)
-        if lock is None:
-            lock = threading.Lock()
-            _mount_locks[key] = lock
+    lock = profile_mount_lock(main, profile)
     while not lock.acquire(timeout=.1):
         if cancel.is_set():
             raise RuntimeError('Abgebrochen / Cancelled')
@@ -303,12 +544,17 @@ def mount_profile(main, profile, cancel):
 
 def _mount_profile(main, profile, cancel):
     config = private_config(main.state_dir)
-    if profile['kind'] in ('drive', 'onedrive', 'dropbox', 'iclouddrive'):
+    if profile['kind'] in CLOUD_PROVIDERS:
         from .cloud_config import validate
         validate(config, profile['id'])
-    settings = configparser.ConfigParser(interpolation=None)
-    settings.read(config)
+        if os.name == 'nt':
+            from .cloud_binding import check
+
+            check(config, profile)
+    settings = server.read_config(config)
     section = settings[profile['id']]
+    if profile['kind'] == 'webdav':
+        server.check_webdav_section(section, profile)
     if profile['kind'] == 'ftps' and (section.get('explicit_tls') != 'true' or
                                      section.get('tls', 'false') == 'true' or
                                      section.get('no_check_certificate', 'false') == 'true'):
@@ -349,6 +595,8 @@ def _mount_profile(main, profile, cancel):
 
 class OnlineDialog(QDialog):
     browser_requested = Signal(object, str)
+    device_code_requested = Signal(object, str, str)
+    login_check_notice = Signal(object, str)
 
     def __init__(self, main):
         super().__init__(main)
@@ -360,26 +608,49 @@ class OnlineDialog(QDialog):
         self.state = ''
         self.auth_option_name = ''
         self.icloud_sms_requested_at = None
+        self.icloud_rate_limit_until = None
         self.connected_profile_id = None
         self.cloud_auth = False
+        self.icloud_setup = False
+        self.onedrive_rclone = False
         self.browser_url = None
         self.browser_requested.connect(self.browser_ready)
+        self.device_code_requested.connect(self.device_code_ready)
+        self.login_check_notice.connect(self.show_login_check_notice)
+        self.device_user_code = None
         self.config = private_config(main.state_dir)
+        self.login_directory = None
+        self.login_ready = False
+        self.login_verified = False
         self.setWindowTitle('Online-Orte' if self.de else 'Online locations')
         self.resize(760, 520)
         outer = QVBoxLayout(self)
+        self.icloud_header = QWidget()
+        self.icloud_header.hide()
+        self.icloud_header_layout = QHBoxLayout(self.icloud_header)
+        self.icloud_header_layout.setContentsMargins(0, 0, 0, 0)
+        title = QLabel('iCloud Drive online')
+        title.setObjectName('paneSectionLabel')
+        self.icloud_header_layout.addWidget(title, 1)
+        outer.addWidget(self.icloud_header)
         scroll = QScrollArea()
+        self.form_scroll = scroll
+        self.icloud_footer_spacer = None
         scroll.setWidgetResizable(True)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         body = QWidget()
         body.setObjectName('onlineBody')
         layout = QVBoxLayout(body)
+        self.form_layout = layout
         layout.setSizeConstraint(QLayout.SetMinAndMaxSize)
         scroll.setWidget(body)
         outer.addWidget(scroll, 1)
+        self.saved_controls = QWidget()
+        layout.addWidget(self.saved_controls)
+        saved_layout = QVBoxLayout(self.saved_controls)
+        saved_layout.setContentsMargins(0, 0, 0, 0)
         self.saved = QComboBox()
         self.reload()
-        layout.addWidget(self.saved)
+        saved_layout.addWidget(self.saved)
         row = QHBoxLayout()
         open_button = QPushButton('Im aktiven Bereich öffnen' if self.de else 'Open in active pane')
         open_button.clicked.connect(self.open_saved)
@@ -397,7 +668,7 @@ class OnlineDialog(QDialog):
         hide_button = QPushButton('Verknüpfung entfernen' if self.de else 'Remove shortcut')
         hide_button.clicked.connect(self.remove_saved)
         row.addWidget(hide_button)
-        layout.addLayout(row)
+        saved_layout.addLayout(row)
         trust_button = QPushButton('SSH-Serverschlüssel prüfen …' if self.de else 'Check SSH host key …')
         trust_button.clicked.connect(self.check_hostkey)
         self.trust_button = trust_button
@@ -407,22 +678,27 @@ class OnlineDialog(QDialog):
         layout.addWidget(self.name)
         save_name = QPushButton('Anzeigename speichern' if self.de else 'Save display name')
         save_name.clicked.connect(self.save_display_name)
+        self.save_name_button = save_name
         layout.addWidget(save_name)
         self.provider = QComboBox()
         for label, kind in PROVIDERS:
             self.provider.addItem(provider_icon(kind), label, kind)
         layout.addWidget(self.provider)
         self.provider.currentIndexChanged.connect(self.provider_changed)
+        self.microsoft_device_code = QCheckBox('Microsoft-Gerätecode verwenden' if self.de else 'Use Microsoft device code')
+        self.microsoft_device_code.toggled.connect(self.provider_changed)
+        layout.addWidget(self.microsoft_device_code)
         self.icloud_web_button = QPushButton('iCloud.com ansehen (keine App-Verbindung)' if self.de else 'View iCloud.com (does not connect the app)')
         self.icloud_web_button.setFlat(True)
         self.icloud_web_button.setAutoDefault(False)
         self.icloud_web_button.clicked.connect(self.open_icloud_web)
         layout.addWidget(self.icloud_web_button)
-        self.icloud_web_hint = QLabel('Webansicht: Hier erfolgt die Anmeldung auf iCloud.com. '
-            'Eine Dateiverbindung in OpenCommander wird dadurch nicht eingerichtet; '
-            'dafür unten „Mit Apple-ID verbinden“ verwenden.' if self.de else
-            'Web view: sign in on iCloud.com. This does not configure an OpenCommander file connection; '
-            'use “Connect with Apple ID” below for that.')
+        self.icloud_web_feedback = QLabel()
+        self.icloud_web_feedback.setTextFormat(Qt.PlainText)
+        self.icloud_web_feedback.setWordWrap(True)
+        self.icloud_web_feedback.hide()
+        layout.addWidget(self.icloud_web_feedback)
+        self.icloud_web_hint = QLabel()
         self.icloud_web_hint.setWordWrap(True)
         self.icloud_web_hint.setTextFormat(Qt.PlainText)
         layout.addWidget(self.icloud_web_hint)
@@ -455,11 +731,20 @@ class OnlineDialog(QDialog):
                               .replace('Linux-Schlüsselbund', 'Windows-Anmeldeinformationen')
                               .replace('Linux keyring', 'Windows Credential Manager'))
         layout.addWidget(self.note)
-        safety = QLabel('Online-Aktionen prüfen vorhandene Ziele, sind aber keine atomaren Transaktionen mit anderen Clients. '
-                        'Uploads werden ohne verzögerte Schreibwarteschlange ausgeführt. Entfernen nutzt Wiederherstellungskopien.' if self.de else
-                        'Online actions check existing targets but are not atomic transactions with other clients. '
-                        'Uploads use no deferred write-back queue. Removal uses recovery copies.')
+        safety_text = ('Online-Aktionen prüfen vorhandene Ziele, sind aber keine atomaren Transaktionen mit anderen Clients. '
+                       'Uploads werden ohne verzögerte Schreibwarteschlange ausgeführt.' if self.de else
+                       'Online actions check existing targets but are not atomic transactions with other clients. '
+                       'Uploads use no deferred write-back queue.')
+        if os.name == 'nt':
+            removal_note = ('Bei unterstützten direkten Cloud-Verbindungen findest du gelöschte Dateien und Ordner '
+                            'im Papierkorb des Anbieters. Die Löschbestätigung nennt den Anbieter.' if self.de else
+                            'For supported direct cloud connections, restore deleted files and folders from the provider’s trash. '
+                            'The confirmation names the provider.')
+        else:
+            removal_note = 'Entfernen nutzt Wiederherstellungskopien.' if self.de else 'Removal uses recovery copies.'
+        safety = QLabel(f'{safety_text} {removal_note}')
         safety.setWordWrap(True)
+        self.safety_note = safety
         layout.addWidget(safety)
         self.help = QLabel()
         self.help.setWordWrap(True)
@@ -471,6 +756,8 @@ class OnlineDialog(QDialog):
         self.answer.hide()
         layout = outer  # Keep login/progress/cancel reachable while reading long instructions.
         self.auth_field_label = QLabel()
+        self.auth_field_label.setWordWrap(True)
+        self.auth_field_label.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Minimum)
         self.auth_field_label.setTextFormat(Qt.PlainText)
         self.auth_field_label.hide()
         layout.addWidget(self.auth_field_label)
@@ -499,33 +786,171 @@ class OnlineDialog(QDialog):
         self.browser_button.clicked.connect(self.open_browser)
         self.browser_button.hide()
         layout.addWidget(self.browser_button)
-        cancel_button = QPushButton('Abbrechen / Cancel')
+        self.copy_browser_button = QPushButton('Anmeldelink kopieren' if self.de else 'Copy sign-in link')
+        self.copy_browser_button.setAutoDefault(False)
+        self.copy_browser_button.clicked.connect(self.copy_browser)
+        self.copy_browser_button.hide()
+        layout.addWidget(self.copy_browser_button)
+        cancel_button = QPushButton('Abbrechen' if self.de else 'Cancel')
         cancel_button.setObjectName('cancelOnlineLogin')
-        cancel_button.clicked.connect(lambda: self.cancel.set())
+        self.cancel_button = cancel_button
+        cancel_button.clicked.connect(self.cancel_online_login)
         layout.addWidget(cancel_button)
         restart = QPushButton('Neue Anmeldung beginnen' if self.de else 'Start a new sign-in')
-        def reset():
-            if not self.pending:
-                self.state = ''
-                self.auth_option_name = ''
-                self.icloud_sms_requested_at = None
-                self.update_icloud_sms_button()
-                self.auth_field_label.hide()
-                self.provider.setEnabled(True)
-                self.profile = None
-                self.connected_profile_id = None
-                self.editing_profile = None
-                self.server_form.identifier = None
-                self.server_form.existing_secret = False
-                self.server_form.secret.clear()
-                self.server_form.secret.setPlaceholderText('')
-                self.answer.clear()
-                self.answer.hide()
-                self.status.clear()
-                self.provider_changed()
-        restart.clicked.connect(reset)
+        restart.clicked.connect(self.reset_login)
+        self.restart_button = restart
         layout.addWidget(restart)
+        self.import_button = QPushButton('Vorhandene private Konfiguration verwenden …' if self.de else
+                                         'Use an existing private configuration …')
+        self.import_button.setAutoDefault(False)
+        self.import_button.clicked.connect(self.import_cloud_configuration)
+        layout.addWidget(self.import_button)
         self.provider_changed()
+
+    def set_icloud_setup(self, enabled):
+        if enabled != self.icloud_setup:
+            self.icloud_setup = enabled
+            self.layout_icloud_setup()
+        self.setWindowTitle('iCloud Drive online' if enabled else
+                            ('Online-Orte' if self.de else 'Online locations'))
+        for widget in (self.saved_controls, self.save_name_button, self.provider, self.note, self.safety_note):
+            widget.setVisible(not enabled)
+        if enabled:
+            self.provider.setCurrentIndex(self.provider.findData('iclouddrive'))
+        self.restart_button.setVisible(not enabled or self.profile is not None)
+
+    def layout_icloud_setup(self):
+        outer = self.layout()
+        web_widgets = (self.icloud_web_hint, self.icloud_web_button, self.icloud_web_feedback)
+        if self.icloud_setup:
+            self.locations_size = self.size()
+            self.resize(self.width(), 400)
+            self.form_layout.setAlignment(Qt.AlignTop)
+            self.icloud_header.show()
+            self.icloud_header_layout.addWidget(self.cancel_button)
+            outer.insertWidget(outer.indexOf(self.next_button) + 1, self.import_button)
+            for widget in web_widgets:
+                outer.addWidget(widget)
+            if os.name == 'nt':
+                # Extra room belongs below the actions instead of between the
+                # instructions and sign-in. The form can still scroll when it grows.
+                outer.setStretchFactor(self.form_scroll, 0)
+                self.form_scroll.setSizeAdjustPolicy(QScrollArea.AdjustToContents)
+                outer.addStretch(1)
+                self.icloud_footer_spacer = outer.itemAt(outer.count() - 1)
+            # Reparenting into the fixed footer changes Qt's implicit tab order.
+            self.setTabOrder(self.next_button, self.import_button)
+            self.setTabOrder(self.import_button, self.restart_button)
+            self.setTabOrder(self.restart_button, self.icloud_web_button)
+            self.setTabOrder(self.icloud_web_button, self.cancel_button)
+            self.name.setPlaceholderText('iCloud Drive online')
+        else:
+            if self.icloud_footer_spacer is not None:
+                outer.removeItem(self.icloud_footer_spacer)
+                self.icloud_footer_spacer = None
+                self.form_scroll.setSizeAdjustPolicy(QScrollArea.AdjustIgnored)
+                outer.setStretchFactor(self.form_scroll, 1)
+            self.resize(self.locations_size)
+            self.form_layout.setAlignment(Qt.Alignment())
+            self.icloud_header.hide()
+            outer.insertWidget(outer.indexOf(self.restart_button), self.cancel_button)
+            outer.addWidget(self.import_button)
+            for widget in (self.icloud_web_button, self.icloud_web_feedback, self.icloud_web_hint):
+                self.form_layout.insertWidget(self.form_layout.indexOf(self.google_custom), widget)
+            self.setTabOrder(self.microsoft_device_code, self.icloud_web_button)
+            self.setTabOrder(self.copy_browser_button, self.cancel_button)
+            self.setTabOrder(self.cancel_button, self.restart_button)
+            self.setTabOrder(self.restart_button, self.import_button)
+            self.name.setPlaceholderText('Anzeigename / Display name')
+        self.provider_changed()
+
+    @property
+    def login_config(self):
+        return private_config_path(self.login_directory.name) if self.login_directory else self.config
+
+    def begin_login(self, *, reconnecting=False):
+        self.discard_login()
+        try:
+            self.login_directory = tempfile.TemporaryDirectory(prefix='cloud-login-', dir=self.config.parent)
+            directory = Path(self.login_directory.name)
+            if os.name == 'nt':
+                from .windows_native import protect_private_directory
+                protect_private_directory(directory)
+            config = private_config(directory)
+            if reconnecting:
+                identifier = self.profile['id']
+                previous = server.read_config(self.config)
+                if previous.has_section(identifier):
+                    server.write_config(config, identifier, dict(previous[identifier]))
+        except (OSError, ValueError, configparser.Error):
+            self.discard_login()
+            self.status.setText('Private Anmeldung konnte nicht vorbereitet werden. / Cannot prepare the private sign-in.')
+            return False
+        return True
+
+    def discard_login(self):
+        if self.login_ready:
+            self.saved_controls.setEnabled(True)
+            self.save_name_button.setEnabled(True)
+            self.import_button.setEnabled(True)
+        self.login_ready = False
+        self.login_verified = False
+        if self.login_directory:
+            self.login_directory.cleanup()
+            self.login_directory = None
+
+    def clear_auth_step(self):
+        self.state = ''
+        self.auth_option_name = ''
+        self.icloud_sms_requested_at = None
+        if self.icloud_rate_limit_until is not None:
+            self.icloud_rate_limit_until = None
+            self.next_button.setEnabled(not self.pending)
+        self.auth_field_label.hide()
+        self.answer.clear()
+        self.answer.hide()
+        self.update_icloud_sms_button()
+        self.provider_changed()
+
+    def reset_login(self):
+        if self.pending:
+            return
+        self.discard_login()
+        self.profile = None
+        self.provider.setEnabled(True)
+        self.connected_profile_id = None
+        self.editing_profile = None
+        self.server_form.identifier = None
+        self.server_form.existing_secret = False
+        self.server_form.secret.clear()
+        self.server_form.secret.setPlaceholderText('')
+        self.onedrive_rclone = False
+        self.clear_auth_step()
+        self.restart_button.setVisible(not self.icloud_setup)
+        self.status.clear()
+
+    def setup_onedrive(self, *, use_rclone):
+        from .public_oauth import native_client
+
+        self.reset_login()
+        self.provider.setCurrentIndex(self.provider.findData('onedrive'))
+        self.onedrive_rclone = use_rclone
+        with QSignalBlocker(self.microsoft_device_code), QSignalBlocker(self.google_custom):
+            self.microsoft_device_code.setChecked(not use_rclone)
+            self.google_custom.setChecked(not use_rclone and native_client('onedrive') is None)
+        self.google_client_id.clear()
+        self.google_client_secret.clear()
+        self.provider_changed()
+        if not use_rclone:
+            QTimer.singleShot(0, self.reveal_device_code_form)
+
+    def reveal_device_code_form(self):
+        if (not self.isVisible() or self.pending or self.state
+                or not self.microsoft_device_code.isChecked()):
+            return
+        target = self.google_client_id if self.google_client_id.isVisible() else self.next_button
+        target.setFocus()
+        self.form_scroll.verticalScrollBar().setValue(self.help.y() - self.form_layout.spacing())
 
     def reload(self, select_id=None):
         current = self.saved.currentData()
@@ -536,22 +961,25 @@ class OnlineDialog(QDialog):
             if profile['id'] == selected:
                 self.saved.setCurrentIndex(self.saved.count() - 1)
 
-    def work(self, callback, after, finished=None):
+    def work(self, callback, after, finished=None, *, signing_in=False, on_error=None):
         if self.pending:
             return
         from .ui import Task
         self.pending = True
+        if self.icloud_setup or signing_in:
+            self.restart_button.show()
         self.update_icloud_sms_button()
         self.cancel = threading.Event()
-        self.browser_url = None
-        self.browser_button.hide()
+        self.hide_sign_in_browser()
         self.progress.show()
         self.next_button.setEnabled(False)
         self.open_button.setEnabled(False)
         self.provider.setEnabled(False)
         self.server_form.setEnabled(False)
+        self.microsoft_device_code.setEnabled(False)
         self.answer.setEnabled(False)
         self.icloud_web_button.setEnabled(False)
+        self.import_button.setEnabled(False)
         for field in (self.google_custom, self.google_client_id, self.google_client_secret, self.google_guide):
             field.setEnabled(False)
         self.status.setText('Bitte warten … / Please wait …')
@@ -560,18 +988,28 @@ class OnlineDialog(QDialog):
             if finished:
                 finished()
             self.pending = False
-            self.browser_url = None
-            self.browser_button.hide()
+            self.hide_sign_in_browser()
             self.progress.hide()
             self.next_button.setEnabled(True)
             self.open_button.setEnabled(True)
             self.provider.setEnabled(True)
             self.server_form.setEnabled(True)
+            self.microsoft_device_code.setEnabled(True)
             self.answer.setEnabled(True)
             self.icloud_web_button.setEnabled(True)
+            self.import_button.setEnabled(True)
             for field in (self.google_custom, self.google_client_id, self.google_client_secret, self.google_guide):
                 field.setEnabled(True)
+            if on_error is not None and (error or self.cancel.is_set()):
+                on_error(error)
+                return
             self.status.setText(str(error) if error else '')
+            if signing_in and (error or self.cancel.is_set()):
+                self.discard_login()
+                self.clear_auth_step()
+                if self.cancel.is_set():
+                    self.status.setText('Abgebrochen / Cancelled')
+                return
             expired = error and ('Authentication timed out' in str(error) or 'Sign-in timed out' in str(error))
             if error and self.profile and self.state and (self.profile['kind'] == 'iclouddrive' or expired):
                 # Fatal backend sign-in failures cannot resume an advanced-option
@@ -588,8 +1026,24 @@ class OnlineDialog(QDialog):
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.main.start_background(task)
 
+    def can_save_profiles(self, profiles):
+        try:
+            self.main.online_profiles_value(profiles)
+        except (TypeError, ValueError):
+            self.status.setText(
+                'Gespeicherte Verbindungen sind beschädigt oder die Verbindungskennung ist mehrdeutig.'
+                if self.de else 'Saved connections are damaged or the connection identity is ambiguous.')
+            return False
+        return True
+
     def next(self):
         if self.pending:
+            return
+        if self.login_ready:
+            if self.login_verified:
+                self.save_authenticated_profile()
+            else:
+                self.verify_login()
             return
         if not self.state and self.connected_profile_id:
             self.open_saved()
@@ -598,10 +1052,9 @@ class OnlineDialog(QDialog):
             if self.answer.currentData() == 'false':
                 # rclone asks for a client after No. Generic automatic defaults
                 # would submit empty values and return to the same warning.
-                self.state = ''
-                self.auth_option_name = ''
+                self.discard_login()
+                self.clear_auth_step()
                 self.provider.setEnabled(True)
-                self.answer.hide()
                 self.google_custom.setChecked(True)
                 self.provider_changed()
                 self.status.setText('Google-Client-ID und Client-Secret eingeben. Die Anleitung oben erklärt die Einrichtung.' if self.de else
@@ -620,10 +1073,12 @@ class OnlineDialog(QDialog):
             if kind == 'ftp' and QMessageBox.question(self, 'FTP', 'FTP überträgt Zugangsdaten unverschlüsselt. Fortfahren? / FTP is unencrypted. Continue?') != QMessageBox.Yes:
                 return
             self.profile = dict(id='oc_' + uuid.uuid4().hex, name=self.name.text().strip() or self.provider.currentText(), kind=kind)
-            self.cloud_auth = kind in ('onedrive', 'drive', 'dropbox', 'iclouddrive')
+            if not self.can_save_profiles([*self.main.online_profiles, self.profile]):
+                return
+            self.cloud_auth = kind in CLOUD_PROVIDERS
             arguments = ['config', 'create', self.profile['id'], 'ftp' if kind == 'ftps' else kind,
                          '--non-interactive']
-            if kind not in ('onedrive', 'drive', 'dropbox'):
+            if kind not in BROWSER_PROVIDERS:
                 arguments += ['--all']
             if kind == 'ftps':
                 arguments += ['explicit_tls', 'true']
@@ -642,25 +1097,37 @@ class OnlineDialog(QDialog):
             try:
                 if kind in ('onedrive', 'dropbox') and self.google_custom.isChecked() and not self.google_client_id.text().strip():
                     raise ValueError('Client-ID / App key eingeben / Enter the public application ID')
-                native = select_native(kind, self.google_client_id.text().strip()) if kind in ('onedrive', 'dropbox') else None
+                shared_onedrive = kind == 'onedrive' and self.onedrive_rclone
+                native = (select_native(kind, self.google_client_id.text().strip())
+                          if kind in ('onedrive', 'dropbox') and not shared_onedrive else None)
             except ValueError as error:
                 self.status.setText(str(error)); return
+            use_device_code = os.name == 'nt' and kind == 'onedrive' and self.microsoft_device_code.isChecked()
+            if use_device_code and native is None:
+                self.google_custom.setChecked(True)
+                self.google_client_id.setFocus()
+                self.status.setText(
+                    'Für den Microsoft-Gerätecode die Client-ID einer öffentlichen Microsoft-App eingeben.'
+                    if self.de else 'Enter the client ID of a public Microsoft app to use a device code.')
+                return
             self.native_authenticated = False
             self.google_client_secret.clear()
+            if self.cloud_auth and not self.begin_login():
+                return
+            config = self.login_config
             def start():
                 if self.cloud_auth:
                     rclone_runtime.ensure_cloud_backend(self.cancel)
                 if native:
-                    native_login(self.config, self.profile['id'], kind, native, self.cancel,
-                                 lambda url: self.browser_requested.emit(self.cancel, url))
-                    value = command_json(self.config, ['config', 'update', self.profile['id'], '--non-interactive'], self.cancel)
+                    self.authorize_native(config, self.profile['id'], kind, native, use_device_code)
+                    value = command_json(config, ['config', 'update', self.profile['id'], '--non-interactive'], self.cancel)
                     value['_oc_native_authenticated'] = True
                     return value
                 if kind == 'drive' and (client_id or client_secret):
-                    save_drive_client(self.config, self.profile['id'], client_id, client_secret)
-                    return command_json(self.config, ['config', 'update', self.profile['id'], '--non-interactive'], self.cancel)
-                return command_json(self.config, arguments, self.cancel)
-            self.work(start, self.question)
+                    save_drive_client(config, self.profile['id'], client_id, client_secret)
+                    return command_json(config, ['config', 'update', self.profile['id'], '--non-interactive'], self.cancel)
+                return command_json(config, arguments, self.cancel)
+            self.work(start, self.question, signing_in=self.cloud_auth)
             if self.cloud_auth:
                 self.status.setText('Anmeldung wird vorbereitet; aktuelles Backend wird bei Bedarf geladen … / Preparing sign-in …')
         else:
@@ -679,8 +1146,23 @@ class OnlineDialog(QDialog):
                 'FTP sendet Passwort und Dateien unverschlüsselt. Besser SFTP oder FTPS verwenden. Trotzdem verbinden? / FTP is unencrypted. Continue?',
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
             return
+        default_name = urlsplit(section['url']).hostname if kind == 'webdav' else section['user'] + '@' + section['host']
         profile = dict(id=self.server_form.identifier or 'oc_' + uuid.uuid4().hex,
-                       name=self.name.text().strip() or section['user'] + '@' + section['host'], kind=kind, **extra)
+                       name=self.name.text().strip() or default_name, kind=kind, **extra)
+        profiles = [row for row in self.main.online_profiles if row['id'] != profile['id']] + [profile]
+        if not self.can_save_profiles(profiles):
+            return
+        if kind == 'webdav':
+            try:
+                duplicate = server.duplicate_webdav_profile(self.config, self.main.online_profiles, profile['id'], section)
+            except (OSError, ValueError, configparser.Error):
+                self.status.setText('Gespeicherte WebDAV-Verbindungen konnten nicht geprüft werden.' if self.de else
+                                    'Could not check saved WebDAV connections.')
+                return
+            if duplicate:
+                self.status.setText(('Diese WebDAV-Adresse ist für diesen Benutzer bereits gespeichert. Öffne den vorhandenen Ort.'
+                                     if self.de else 'This WebDAV address is already saved for this user. Open the existing location.'))
+                return
         if remote_location(mount_path(self.main.state_dir, profile['id'])):
             self.status.setText('Vor Änderungen an der Anmeldung bitte Trennen wählen / Disconnect before editing login')
             return
@@ -691,6 +1173,18 @@ class OnlineDialog(QDialog):
             return
         remember = self.server_form.remember.isChecked() and extra['auth_mode'] != 'agent'
         use_existing = not secret and existing_secret and self.server_form.loaded_mode == extra['auth_mode']
+        if kind == 'webdav':
+            use_existing = use_existing and self.server_form.matches_webdav_login(section['url'], section['user'])
+            remember = remember and bool(section['user'])
+            if not secret and existing_secret and section['user'] and not use_existing:
+                self.status.setText('Passwort für diese WebDAV-Adresse und diesen Benutzer eingeben.' if self.de else
+                                    'Enter the password for this WebDAV address and user.')
+                return
+            try:
+                server.check_webdav_credentials(section['user'], secret or ('saved' if use_existing else ''))
+            except ValueError as error:
+                self.status.setText(str(error))
+                return
         if extra['secret_required'] and not secret and not use_existing:
             self.status.setText('Passwort/Passphrase eingeben / Enter password or passphrase')
             return
@@ -701,6 +1195,10 @@ class OnlineDialog(QDialog):
                 password = server.keyring(self.main.state_dir, profile['id'], 'lookup') if use_existing else secret
                 if password is None and extra['auth_mode'] != 'agent':
                     raise RuntimeError('Passwort/Passphrase erneut eingeben / Enter credentials again')
+                if os.name == 'nt' and kind == 'sftp' and extra['auth_mode'] == 'password':
+                    server.verify_sftp_password(self.main.state_dir, profile, section, password, self.cancel)
+                if kind == 'webdav':
+                    server.verify_webdav(self.main.state_dir, profile, section, password, self.cancel)
                 if remember:
                     server.keyring(self.main.state_dir, profile['id'], 'store', password)
                 elif existing_secret:
@@ -715,14 +1213,14 @@ class OnlineDialog(QDialog):
                 if not hasattr(self.main, 'server_secrets'):
                     self.main.server_secrets = {}
                 self.main.server_secrets[profile['id']] = password
-                self.main.online_profiles = [row for row in self.main.online_profiles if row['id'] != profile['id']] + [profile]
-                self.main.save_online_profiles()
+                self.main.save_online_profiles(profiles)
                 self.reload()
                 self.saved.setCurrentIndex(self.saved.findData(profile))
                 self.server_form.identifier = profile['id']
                 self.server_form.existing_secret = remember
                 self.server_form.loaded_mode = profile['auth_mode']
-                self.server_form.secret.setPlaceholderText('Leer = gespeicherte Anmeldung verwenden' if remember else '')
+                self.server_form.loaded_endpoint = (section.get('url'), section['user'])
+                self.server_form.update_password_hint()
                 pane = self.main.active
                 self.work(lambda: mount_profile(self.main, profile, self.cancel),
                           lambda path: (self.main.connection_opened(path, pane),
@@ -754,7 +1252,13 @@ class OnlineDialog(QDialog):
     def continue_auth(self, answer, *, state=None):
         if self.pending:
             return
+        if self.profile['kind'] == 'onedrive' and self.auth_option_name == 'config_driveid' and not answer.strip():
+            self.status.setText('Wähle ein OneDrive-Laufwerk.' if self.de else 'Choose a OneDrive drive.')
+            self.answer.setFocus()
+            return
         if self.profile['kind'] == 'iclouddrive':
+            if self.icloud_rate_limit_until is not None and time.monotonic() < self.icloud_rate_limit_until:
+                return
             field = self.auth_option_name
             if field in ('apple_id', 'config_2fa', 'config_2fa_sms', 'config_2fa_phone'):
                 answer = answer.strip()
@@ -767,7 +1271,7 @@ class OnlineDialog(QDialog):
                 self.answer.setFocus()
                 return
         arguments = ['config', 'update', self.profile['id'], '--continue', '--non-interactive', '--state', self.state if state is None else state]
-        if self.profile['kind'] not in ('onedrive', 'drive', 'dropbox'):
+        if self.profile['kind'] not in BROWSER_PROVIDERS:
             arguments += ['--all']
         password_result = getattr(self, 'answer_is_password', False)
         if password_result and not answer and getattr(self, 'password_default', ''):
@@ -777,11 +1281,11 @@ class OnlineDialog(QDialog):
             self.answer.lineEdit().clear()
         def authenticate():
             cancel = self.cancel
-            return command_json(self.config, arguments, cancel, result=answer, timeout=600,
+            return command_json(self.login_config, arguments, cancel, result=answer, timeout=600,
                                 browser_callback=lambda url: self.browser_requested.emit(cancel, url),
                                 password_result=password_result)
-        self.work(authenticate, self.question)
-        if self.profile['kind'] in ('drive', 'onedrive', 'dropbox') and answer == 'true':
+        self.work(authenticate, self.question, signing_in=self.login_directory is not None)
+        if self.profile['kind'] in BROWSER_PROVIDERS and answer == 'true':
             self.status.setText('Bitte im Browser anmelden. Das Fenster bleibt währenddessen geöffnet. / Sign in in your browser.')
 
     def update_icloud_sms_button(self):
@@ -792,9 +1296,16 @@ class OnlineDialog(QDialog):
         remaining = max(0, 30 - int(time.monotonic() - self.icloud_sms_requested_at)) if self.icloud_sms_requested_at is not None else 0
         caption = ('SMS-Code erneut senden' if self.de else 'Resend SMS code') if self.auth_option_name == 'config_2fa_sms' else ('SMS-Code anfordern' if self.de else 'Request SMS code')
         self.icloud_sms_button.setText(caption + (f' ({remaining} s)' if remaining else ''))
-        self.icloud_sms_button.setEnabled(available and not self.pending and not remaining)
-        if available and remaining:
-            self.icloud_sms_timer.start()
+        rate_limit = self.icloud_rate_limit_until
+        wait_for_service = rate_limit is not None and time.monotonic() < rate_limit
+        if rate_limit is not None:
+            self.next_button.setEnabled(not self.pending and not wait_for_service)
+            if not wait_for_service:
+                self.icloud_rate_limit_until = None
+        self.icloud_sms_button.setEnabled(available and not self.pending and not remaining and not wait_for_service)
+        if (available and remaining) or wait_for_service:
+            if not self.icloud_sms_timer.isActive():
+                self.icloud_sms_timer.start()
         else:
             self.icloud_sms_timer.stop()
 
@@ -809,6 +1320,35 @@ class OnlineDialog(QDialog):
         self.continue_auth('sms', state='2fa_do')
         self.update_icloud_sms_button()
 
+    def authorize_native(self, config, identifier, kind, native, use_device_code):
+        cancel = self.cancel
+        options = {}
+        if use_device_code:
+            options = {'device_callback': lambda url, code: self.device_code_requested.emit(cancel, url, code),
+                       'german': self.de}
+        native_login(config, identifier, kind, native, cancel, lambda url: self.browser_requested.emit(cancel, url), **options)
+
+    def hide_sign_in_browser(self):
+        self.browser_url = None
+        self.device_user_code = None
+        self.browser_button.setText('Anmeldebrowser nach vorne holen' if self.de else 'Show sign-in browser')
+        self.browser_button.hide()
+        self.copy_browser_button.hide()
+
+    @Slot(object, str, str)
+    def device_code_ready(self, cancel, url, code):
+        if cancel is self.cancel and self.pending and not cancel.is_set():
+            self.device_user_code = code
+            self.browser_url = url
+            self.browser_button.setText('Code kopieren und Browser öffnen' if self.de else 'Copy code and open browser')
+            self.browser_button.show()
+            self.status.setText(self.device_code_message())
+
+    def device_code_message(self):
+        code = self.device_user_code
+        return (f'Microsoft-Anmeldecode: {code}. Im Browser mit Strg+V einfügen und den Zugriff bestätigen.'
+                if self.de else f'Microsoft sign-in code: {code}. Paste it in the browser with Ctrl+V and confirm access.')
+
     @Slot(object, str)
     def browser_ready(self, cancel, url):
         if cancel is self.cancel and self.pending and not cancel.is_set():
@@ -819,14 +1359,50 @@ class OnlineDialog(QDialog):
     def open_browser(self):
         if not self.pending or self.cancel.is_set() or not self.browser_url:
             return
-        self.open_browser_url(self.browser_url)
+        if self.device_user_code:
+            QApplication.clipboard().setText(self.device_user_code)
+            self.browser_button.setText('Code erneut kopieren und Browser öffnen' if self.de else 'Copy code and reopen browser')
+        opened = self.open_browser_url(self.browser_url)
+        # Windows can accept the handoff without showing a browser window.
+        google_handoff = os.name == 'nt' and self.provider.currentData() == 'drive'
+        self.copy_browser_button.setVisible(not opened or google_handoff)
+        if not opened:
+            message = self.browser_open_failure()
+            if self.device_user_code:
+                message = self.device_code_message() + '\n' + message
+            self.status.setText(message)
+        elif self.device_user_code:
+            self.status.setText(self.device_code_message())
+
+    def copy_browser(self):
+        if self.pending and not self.cancel.is_set() and self.browser_url:
+            QApplication.clipboard().setText(self.browser_url)
+            message = ('Anmeldelink kopiert. Öffne ihn im Browser.' if self.de else
+                       'Sign-in link copied. Open it in your browser.')
+            if self.device_user_code:
+                message = self.device_code_message() + '\n' + message
+            self.status.setText(message)
+
+    def cancel_online_login(self):
+        if self.icloud_setup and not self.pending:
+            self.reject()
+            return
+        self.cancel.set()
+        if self.login_directory and not self.pending:
+            self.discard_login()
+            self.clear_auth_step()
+            self.status.setText('Abgebrochen / Cancelled')
+        self.hide_sign_in_browser()
 
     def open_icloud_web(self):
         if self.pending or self.provider.currentData() != 'iclouddrive':
             return
         if self.open_browser_url('https://www.icloud.com/iclouddrive/'):
-            self.status.setText('iCloud-Webansicht geöffnet. Die Dateiverbindung wird separat mit „Mit Apple-ID verbinden“ eingerichtet.' if self.de else
-                                'iCloud web view opened. Configure the file connection separately with “Connect with Apple ID”.')
+            message = 'iCloud-Webansicht geöffnet.' if self.de else 'iCloud web view opened.'
+        else:
+            message = self.browser_open_failure()
+        self.icloud_web_feedback.setText(message)
+        self.icloud_web_feedback.show()
 
     def open_browser_url(self, url):
         # Qt requests an XDG activation token from the focused Wayland window.
@@ -847,10 +1423,11 @@ class OnlineDialog(QDialog):
                     os.environ.pop(key, None)
                 else:
                     os.environ[key] = value
-        if not opened:
-            self.status.setText('Browser konnte nicht geöffnet werden. Bitte Standardbrowser prüfen und erneut versuchen.' if self.de else
-                                'Could not open browser. Check your default browser and try again.')
         return opened
+
+    def browser_open_failure(self):
+        return ('Browser konnte nicht geöffnet werden. Bitte Standardbrowser prüfen und erneut versuchen.' if self.de else
+                'Could not open browser. Check your default browser and try again.')
 
     def google_mode_changed(self, checked):
         if not checked:
@@ -865,23 +1442,146 @@ class OnlineDialog(QDialog):
         if self.provider.currentData() in urls:
             QDesktopServices.openUrl(QUrl(urls[self.provider.currentData()]))
 
+    def import_cloud_configuration(self):
+        kind = self.provider.currentData()
+        if self.pending or self.state or self.login_ready or kind not in CLOUD_PROVIDERS:
+            return
+        if not self.can_save_profiles(self.main.online_profiles):
+            return
+        dialog = QDialog(self)
+        dialog.setWindowTitle(self.import_button.text().rstrip(' …'))
+        dialog.resize(600, 240)
+        form = QFormLayout(dialog)
+        hint = QLabel('OpenCommander prüft den Ordner und übernimmt das gewählte Profil in die private App-Konfiguration. '
+                      'Die ausgewählte Datei bleibt unverändert.' if self.de else
+                      'OpenCommander checks the folder and copies the selected profile into its private configuration. '
+                      'The selected file stays unchanged.')
+        hint.setWordWrap(True)
+        form.addRow(hint)
+        name = QLineEdit(self.name.text().strip() or self.provider.currentText())
+        remote = QLineEdit()
+        path = QLineEdit()
+        folder = QLineEdit()
+        name.setObjectName('cloudImportName')
+        path.setObjectName('cloudImportPath')
+        remote.setObjectName('cloudImportRemote')
+        folder.setObjectName('cloudImportFolder')
+        folder.setPlaceholderText('Leer für den obersten Ordner' if self.de else 'Leave empty for the top-level folder')
+        file_row = QHBoxLayout()
+        file_row.addWidget(path)
+        browse = QPushButton('Auswählen …' if self.de else 'Browse …')
+        browse.setAutoDefault(False)
+        file_row.addWidget(browse)
+        def choose_file():
+            selected, _ = QFileDialog.getOpenFileName(dialog, dialog.windowTitle(), path.text(),
+                'rclone (*.conf);;Alle Dateien (*)' if self.de else 'rclone (*.conf);;All files (*)')
+            if selected:
+                path.setText(selected)
+                remote.setFocus()
+        browse.clicked.connect(choose_file)
+        form.addRow('Anzeigename' if self.de else 'Display name', name)
+        file_label = QLabel('Konfigurationsdatei' if self.de else 'Configuration file')
+        file_label.setBuddy(path)
+        form.addRow(file_label, file_row)
+        form.addRow('rclone-Profilname' if self.de else 'rclone remote name', remote)
+        form.addRow('Cloud-Ordner' if self.de else 'Cloud folder', folder)
+        validation = QLabel()
+        validation.setWordWrap(True)
+        validation.setTextFormat(Qt.PlainText)
+        form.addRow(validation)
+        buttons = QDialogButtonBox()
+        submit = buttons.addButton('Prüfen und speichern' if self.de else 'Test and save', QDialogButtonBox.AcceptRole)
+        buttons.addButton('Abbrechen' if self.de else 'Cancel', QDialogButtonBox.RejectRole)
+        buttons.rejected.connect(dialog.reject)
+        form.addRow(buttons)
+        def accept():
+            identifier = remote.text().strip()
+            root = folder.text().strip()
+            if (not name.text().strip() or not Path(path.text().strip()).is_absolute()
+                    or not identifier or identifier.startswith('-') or re.search(r'[:/\\\x00]', identifier)
+                    or re.search(r'[\\\x00]', root)
+                    or (root and any(part in ('', '.', '..') for part in root.split('/')))):
+                validation.setText('Anzeigename, vollständigen Dateipfad und rclone-Profilnamen eingeben. '
+                                   'Einen relativen Cloud-Ordner wie Ordner/Unterordner verwenden.' if self.de else
+                                   'Enter a display name, an absolute file path and a rclone remote name. '
+                                   'Use a relative cloud folder such as Folder/Subfolder.')
+                return
+            dialog.accept()
+        submit.clicked.connect(accept)
+        path.setFocus()
+        if dialog.exec() != QDialog.Accepted:
+            return
+        profile = dict(id='oc_' + uuid.uuid4().hex, name=name.text().strip(), kind=kind,
+                       remote_directory=folder.text().strip())
+        source = Path(path.text().strip())
+        selected_remote = remote.text().strip()
+        pane = self.main.active
+        def verified(section):
+            if self.cancel.is_set() or self.main.closing:
+                self.status.setText('Abgebrochen / Cancelled')
+                return
+            profiles = [*self.main.online_profiles, profile]
+            if not self.can_save_profiles(profiles):
+                return
+            try:
+                server.write_config(self.config, profile['id'], section)
+            except (OSError, ValueError, configparser.Error):
+                self.status.setText('Private Konfiguration konnte nicht gespeichert werden. / Cannot save private configuration.')
+                return
+            self.main.save_online_profiles(profiles)
+            self.reload(select_id=profile['id'])
+            self.connected_profile_id = profile['id']
+            self.next_button.setText('Gespeicherten Ort öffnen' if self.de else 'Open saved location')
+            def opened(location):
+                self.main.connection_opened(location, pane)
+                self.status.setText(('Verbunden und gespeichert: ' if self.de else 'Connected and saved: ') + profile['name'])
+            self.work(lambda: mount_profile(self.main, profile, self.cancel), opened)
+        self.work(lambda: verify_imported_cloud_profile(self.config, profile, source, selected_remote, self.cancel), verified)
+
     def provider_changed(self, *args):
         if self.state or self.pending:
             return
         self.connected_profile_id = None
         kind = self.provider.currentData()
+        self.note.setVisible(not self.icloud_setup)
+        self.safety_note.setVisible(not self.icloud_setup)
         self.icloud_web_button.setVisible(kind == 'iclouddrive')
         self.icloud_web_hint.setVisible(kind == 'iclouddrive')
+        if self.icloud_setup:
+            self.icloud_web_hint.setText('Die Website richtet keine Dateiverbindung ein.' if self.de else
+                                         'The website does not set up a file connection.')
+        else:
+            self.icloud_web_hint.setText('Webansicht: iCloud.com richtet keine Dateiverbindung in OpenCommander ein. '
+                                         'Verwende dafür unten „Mit Apple-ID verbinden“.' if self.de else
+                                         'Web view: iCloud.com does not set up a file connection in OpenCommander. '
+                                         'Use “Connect with Apple ID” below for that.')
+        self.icloud_web_feedback.clear()
+        self.icloud_web_feedback.hide()
+        self.import_button.setVisible(os.name == 'nt' and kind in CLOUD_PROVIDERS)
         if getattr(self, '_client_provider', kind) != kind:
+            self.onedrive_rclone = False
+            with QSignalBlocker(self.microsoft_device_code):
+                self.microsoft_device_code.setChecked(False)
             self.google_client_id.clear()
             self.google_client_secret.clear()
             self.google_custom.blockSignals(True)
             self.google_custom.setChecked(False)
             self.google_custom.blockSignals(False)
         self._client_provider = kind
+        shared_onedrive = kind == 'onedrive' and self.onedrive_rclone
+        device_available = os.name == 'nt' and kind == 'onedrive' and not shared_onedrive
+        device_mode = device_available and self.microsoft_device_code.isChecked()
+        self.microsoft_device_code.setVisible(device_available)
+        help_index = self.form_layout.indexOf(self.help)
+        if device_mode and help_index > self.form_layout.indexOf(self.google_custom):
+            self.form_layout.removeWidget(self.help)
+            self.form_layout.insertWidget(self.form_layout.indexOf(self.google_custom), self.help)
+        elif not device_mode and help_index != self.form_layout.count() - 1:
+            self.form_layout.removeWidget(self.help)
+            self.form_layout.addWidget(self.help)
         from .public_oauth import bundled_client, native_client
         public_google = bundled_client() is not None if kind == 'drive' else native_client(kind) is not None
-        oauth_kind = kind in ('drive', 'onedrive', 'dropbox')
+        oauth_kind = kind in ('drive', 'onedrive', 'dropbox') and not shared_onedrive
         brand = {'drive': 'Google', 'onedrive': 'Microsoft', 'dropbox': 'Dropbox'}.get(kind, '')
         self.google_custom.setText(('Eigene Anwendung verwenden (optional)' if self.de else 'Use your own application (optional)'))
         self.google_custom.setVisible(oauth_kind)
@@ -905,7 +1605,11 @@ class OnlineDialog(QDialog):
                                '3. Select and confirm your drive if asked.\n'
                                'The connection is saved and opened automatically. After restarting, click its saved name on the left. '
                                'Direct online access; directory lists cached briefly (5 seconds). Ctrl+R refreshes the view.'))
-            if public_google:
+            if shared_onedrive:
+                self.next_button.setText('OneDrive über rclone verbinden' if self.de else 'Connect OneDrive using rclone')
+                self.help.setText('Bei Microsoft im Browser anmelden. Diese Verbindung verwendet die rclone-Anwendung.'
+                                  if self.de else 'Sign in to Microsoft in your browser. This connection uses the rclone application.')
+            elif public_google:
                 self.help.setText(self.help.text() + (f'\nDie {brand}-Anwendung von OpenCommander ist bereits eingerichtet. Du meldest dich mit deinem eigenen Konto an; Dateien und Zugriffsrechte bleiben bei deinem Konto.' if self.de else
                     f'\nOpenCommander’s {brand} application is configured. Sign in with your own account; your files and permissions belong to your account.'))
             elif kind == 'drive':
@@ -917,8 +1621,38 @@ class OnlineDialog(QDialog):
             else:
                 self.help.setText(self.help.text() + ('\nDieses Paket verwendet derzeit die gemeinsame rclone-Anwendung. Die eigene OpenCommander-Registrierung ist noch nicht eingebettet.' if self.de else
                     '\nThis package currently uses the shared rclone application. OpenCommander’s own registration has not yet been bundled.'))
+            if device_mode:
+                self.next_button.setText('Microsoft-Anmeldecode anfordern' if self.de else 'Request Microsoft sign-in code')
+                instructions = ('Code anfordern, Microsoft im Browser öffnen und den Code eingeben.' if self.de else
+                                'Request a code, open Microsoft in the browser and enter it.')
+                if expert:
+                    instructions = ('Client-ID einer Microsoft-App mit öffentlichen Clientflows eingeben. ' if self.de else
+                                    'Enter the client ID of a Microsoft app with public client flows enabled. ') + instructions
+                self.help.setText(instructions)
+        elif kind == 'webdav':
+            self.next_button.setText('Verbinden und öffnen' if self.de else 'Connect and open')
+            self.help.setText('HTTPS-Adresse und WebDAV-Zugangsdaten eingeben. Für pCloud Europa die pCloud-E-Mail '
+                              'und das Passwort verwenden. Für Gastzugriff beide Anmeldefelder leer lassen.' if self.de else
+                              'Enter the HTTPS address and WebDAV credentials. For pCloud Europe, use your pCloud '
+                              'email address and password. Leave both sign-in fields empty for guest access.')
+        elif kind == 'pcloud':
+            self.next_button.setText('Mit pCloud im Browser anmelden' if self.de else 'Sign in with pCloud in browser')
+            self.help.setText('Melde dich im Browser bei pCloud an und erlaube den Dateizugriff. '
+                              'Die Verbindung wird anschliessend gespeichert und geöffnet.' if self.de else
+                              'Sign in to pCloud in your browser and allow file access. '
+                              'OpenCommander then saves and opens the connection.')
         elif kind == 'iclouddrive':
             self.next_button.setText('Mit Apple-ID verbinden' if self.de else 'Connect with Apple ID')
+            if self.icloud_setup:
+                self.help.setText(
+                    'Melde dich mit deiner Apple-ID und dem regulären Passwort an. App-spezifische Passwörter '
+                    'funktionieren nicht. Erlaube auf deinem Apple-Gerät den Webzugriff auf iCloud-Daten und '
+                    'bestätige die Anmeldung per Gerätecode oder SMS. OpenCommander speichert die Verbindung '
+                    'im privaten lokalen Profil.' if self.de else
+                    'Sign in with your Apple ID and regular password. App-specific passwords do not work. '
+                    'Allow web access to iCloud data on your Apple device and confirm the sign-in with a device '
+                    'code or SMS. OpenCommander saves the connection in its private local profile.')
+                return
             self.help.setText('1. Auf dem iPhone: Einstellungen → Apple Account → iCloud → „Auf iCloud-Daten im Internet zugreifen“ aktivieren.\n'
                               '2. Hier deine Apple-ID und dein reguläres Apple-Passwort eingeben. App-spezifische Passwörter funktionieren nicht.\n'
                               '3. Anmeldung auf deinem Apple-Gerät bestätigen und den Code hier eingeben. Alternativ „SMS-Code anfordern“ wählen. Ein SMS-Code kann erneut angefordert werden.\n'
@@ -933,58 +1667,63 @@ class OnlineDialog(QDialog):
                               'Each user connects their own account; credentials stay in the private local profile.')
         else:
             self.next_button.setText('Verbinden und öffnen' if self.de else 'Connect and open')
+            key_help_de = ('Verschlüsselte OpenSSH-Schlüssel werden beim Verbinden mit der Passphrase entsperrt. '
+                           if os.name == 'nt' else
+                           'Verschlüsselte OpenSSH-Schlüssel werden für eine Stunde im bestehenden SSH-Agent entsperrt. ')
+            key_help_en = ('Connecting with an encrypted OpenSSH key unlocks the key with its passphrase. '
+                           if os.name == 'nt' else
+                           'Encrypted OpenSSH keys are unlocked in your existing SSH agent for one hour. ')
             self.help.setText('Server, Benutzer und Anmeldung eingeben. SFTP ist verschlüsselt und unterstützt Passwort, SSH-Key und SSH-Agent. '
-                              'Verschlüsselte OpenSSH-Keys werden für eine Stunde im bestehenden SSH-Agent entsperrt. '
+                              f'{key_help_de}'
                               'FTPS prüft TLS-Zertifikate; FTP ist unverschlüsselt. Reine SCP-Server ohne SFTP werden nicht unterstützt. '
                               'Die Verbindung bleibt gespeichert; ohne Schlüsselbund wird die Anmeldung nach Neustart erneut abgefragt.' if self.de else
                               'Enter server, user and credentials. SFTP supports password, private key or SSH agent. '
-                              'Encrypted OpenSSH keys are unlocked in your existing SSH agent for one hour. '
+                              f'{key_help_en}'
                               'FTPS validates TLS certificates; FTP is unencrypted. SCP-only servers are unsupported. '
                               'Connections are saved; credentials are requested again after restarting unless saved in the keyring.')
 
     def question(self, value):
+        from .cloud_config import (browser_login_error, icloud_credentials_rejected, icloud_rate_limited,
+                                   icloud_service_unavailable, icloud_session_expired, icloud_web_approval_required,
+                                   login_error)
+
         if value.get('_oc_native_authenticated'):
             self.native_authenticated = True
-        if value.get('Error') and (not value.get('State') or not value.get('Option')):
-            from .cloud_config import login_error
-            self.status.setText(login_error('iclouddrive', value['Error']) if self.profile['kind'] == 'iclouddrive' else
-                                'Anmeldung nicht abgeschlossen. „Neue Anmeldung beginnen“ wählen und den neuen Browser-Tab verwenden. / Start a new sign-in and use the new browser tab.')
-            if self.profile['kind'] in ('drive', 'onedrive', 'dropbox', 'iclouddrive'):
-                self.state = ''
-                self.auth_option_name = ''
-                self.auth_field_label.hide()
-                self.answer.clear()
-                self.answer.hide()
-                self.update_icloud_sms_button()
-                self.provider_changed()
+        kind = self.profile['kind']
+        error = value.get('Error')
+        icloud_error = str(error).casefold() if error and kind == 'iclouddrive' else ''
+        restart_icloud = icloud_error and (icloud_session_expired(icloud_error)
+                                         or icloud_web_approval_required(icloud_error)
+                                         or icloud_credentials_rejected(icloud_error))
+        if error and (restart_icloud or not value.get('State') or not value.get('Option')):
+            if kind == 'iclouddrive':
+                message = login_error(kind, error)
+            else:
+                message = browser_login_error(error) if kind in BROWSER_PROVIDERS else None
+                message = message or ('Anmeldung nicht abgeschlossen. „Neue Anmeldung beginnen“ wählen und den neuen Browser-Tab verwenden. '
+                                      '/ Start a new sign-in and use the new browser tab.')
+            self.status.setText(message)
+            if self.profile['kind'] in CLOUD_PROVIDERS:
+                self.discard_login()
+                self.clear_auth_step()
             self.provider.setEnabled(not bool(self.state))
             return
+        if self.profile['kind'] == 'pcloud' and not value.get('State'):
+            from .cloud_config import CloudSetupError, validate
+            try:
+                validate(self.login_config, self.profile['id'])
+            except CloudSetupError as error:
+                self.question({'Error': str(error)})
+                return
         self.state = value.get('State', '')
         self.provider.setEnabled(not bool(self.state))
         if not self.state:
-            self.auth_option_name = ''
-            self.icloud_sms_requested_at = None
-            self.update_icloud_sms_button()
-            self.auth_field_label.hide()
-            self.main.__dict__.pop('cloud_listings', None)
-            self.main.online_profiles.append(self.profile)
-            # Re-authentication updates the existing shortcut, never duplicates it.
-            self.main.online_profiles = list({row['id']: row for row in self.main.online_profiles}.values())
-            self.main.save_online_profiles()
-            self.connected_profile_id = self.profile['id']
-            self.reload(select_id=self.profile['id'])
-            self.status.setText('Verbindung gespeichert. Beim nächsten Start den Ort links öffnen; keine neue Anmeldung nötig, solange die Sitzung gültig ist.' if self.de else
-                                'Connection saved. Open this location on the left after restarting; no new sign-in is needed while the session is valid.')
-            self.next_button.setText('Gespeicherten Ort öffnen' if self.de else 'Open saved location')
-            self.help.clear()
-            self.answer.clear()
-            self.answer.hide()
-            if self.cloud_auth:
-                profile, pane = dict(self.profile), self.main.active
-                def opened(path):
-                    self.main.connection_opened(path, pane)
-                    self.status.setText('Verbunden und gespeichert: ' + profile['name'] if self.de else 'Connected and saved: ' + profile['name'])
-                self.work(lambda: mount_profile(self.main, profile, self.cancel), opened)
+            if os.name == 'nt' and self.cloud_auth and self.login_directory:
+                self.login_ready = True
+                self.clear_auth_step()
+                self.verify_login(retry_project_quota=True)
+            else:
+                self.save_authenticated_profile()
             return
         option = value.get('Option') or {}
         self.auth_option_name = option.get('Name', '')
@@ -1009,9 +1748,9 @@ class OnlineDialog(QDialog):
                   'config_2fa_phone': ('Telefonnummer für den SMS-Code', 'Phone number for SMS code')}
         label = labels.get(self.auth_option_name) if self.profile['kind'] == 'iclouddrive' else None
         self.auth_field_label.setVisible(label is not None)
-        if label:
-            self.auth_field_label.setText(label[0 if self.de else 1])
-            self.answer.setAccessibleName(self.auth_field_label.text())
+        field_name = label[0 if self.de else 1] if label else ''
+        self.auth_field_label.setText(field_name)
+        self.answer.setAccessibleName(field_name)
         self.help.setText(option.get('Help', option.get('Name', '')))
         if self.de and self.profile['kind'] == 'iclouddrive':
             prompts = {'apple_id': 'Apple-ID (E-Mail-Adresse)',
@@ -1023,27 +1762,52 @@ class OnlineDialog(QDialog):
             if option.get('Name') == 'password':
                 # UI help only; never a credential stored in source.
                 self.help.setText('Reguläres Apple-ID-Passwort. App-spezifische Passwörter werden nicht unterstützt.')
-        self.status.setText('Eingabe nicht akzeptiert / Input not accepted' if value.get('Error') else '')
+        if icloud_error and icloud_rate_limited(icloud_error):
+            self.icloud_rate_limit_until = time.monotonic() + 30
+            self.update_icloud_sms_button()
+            self.status.setText(login_error(kind, error))
+        elif icloud_error and icloud_service_unavailable(icloud_error):
+            self.status.setText(login_error(kind, error))
+        elif icloud_error and self.auth_option_name in ('config_2fa', 'config_2fa_sms'):
+            self.status.setText('Bestätigungscode abgelehnt. Den neuesten Code eingeben oder einen neuen SMS-Code anfordern. '
+                                '/ Verification code rejected. Enter the latest code or request a new SMS code.')
+        else:
+            self.status.setText('Eingabe nicht akzeptiert / Input not accepted' if error else '')
         self.answer.clear()
         is_drive = self.profile['kind'] == 'onedrive' and option.get('Name') == 'config_driveid'
         examples = option.get('Examples', [])
-        if is_drive:
-            examples = sorted(examples, key=lambda row: not row.get('Help', '').casefold().startswith('onedrive ('))
+        personal_drives = ([row for row in examples if row.get('Help', '').strip().casefold() == 'onedrive (personal)']
+                           if is_drive else [])
+        recommended = len(personal_drives) == 1
+        if recommended:
+            examples = personal_drives + [row for row in examples if row not in personal_drives]
         is_icloud_phone = self.profile['kind'] == 'iclouddrive' and self.auth_option_name == 'config_2fa_phone'
         self.answer.setEditable(not ((is_drive or is_icloud_phone) and examples))
-        for example in examples:
+        for i, example in enumerate(examples):
             name = example.get('Help', '')
-            label = (('OneDrive – persönliche Dateien' if self.de else 'OneDrive – personal files')
-                     if is_drive and name.casefold() == 'onedrive (personal)' else name)
-            self.answer.addItem((label or str(example['Value'])) if is_drive else str(example['Value']) + ' · ' + name,
+            if example in personal_drives:
+                name = 'OneDrive – persönliche Dateien' if self.de else 'OneDrive – personal files'
+                if recommended:
+                    name += ' (empfohlen)' if self.de else ' (recommended)'
+                else:
+                    name += ' · ' + str(example['Value'])
+            self.answer.addItem((name or str(example['Value'])) if is_drive else str(example['Value']) + ' · ' + name,
                                 str(example['Value']))
             if is_drive:
-                self.answer.setItemData(self.answer.count() - 1, str(example['Value']), Qt.ToolTipRole)
-        if is_drive:
-            self.help.setText('Wähle „OneDrive – persönliche Dateien“ für deine normalen Dateien. Andere Einträge sind zusätzliche oder interne Bereiche. '
-                              'Mit „Verbinden und öffnen“ wird die Verbindung gespeichert.' if self.de else
-                              'Select “OneDrive – personal files” for your ordinary files. Other entries are additional or internal areas. '
-                              '“Connect and open” saves the connection.')
+                self.answer.setItemData(i, str(example['Value']), Qt.ToolTipRole)
+        if is_drive and examples:
+            drive_hint = (
+                ('Das empfohlene Laufwerk ist vorausgewählt. Mit „Verbinden und öffnen“ bestätigst du die Auswahl.' if self.de else
+                 'The recommended drive is selected. Choose “Connect and open” to confirm it.') if recommended else
+                ('Wähle das gewünschte Laufwerk und bestätige mit „Verbinden und öffnen“.' if self.de else
+                 'Choose the drive you want, then select “Connect and open”.'))
+            if os.name == 'nt':
+                self.help.clear()
+                self.auth_field_label.setText(drive_hint)
+                self.auth_field_label.show()
+                self.answer.setAccessibleName('OneDrive-Laufwerk' if self.de else 'OneDrive drive')
+            else:
+                self.help.setText(drive_hint)
         elif self.profile['kind'] == 'onedrive' and option.get('Name') == 'config_type':
             self.help.setText('Für normale Dateien „OneDrive Personal or Business“ wählen. SharePoint-Suche benötigt eine gesonderte Firmenfreigabe; bei gesperrter Firmenanmeldung den Administrator kontaktieren.' if self.de else
                               'Choose “OneDrive Personal or Business” for ordinary files. SharePoint search requires separate company permissions; contact your administrator if company sign-in is blocked.')
@@ -1054,7 +1818,9 @@ class OnlineDialog(QDialog):
         if self.answer_is_password:
             default = ''
         index = self.answer.findData(default)
-        if index >= 0:
+        if is_drive and examples:
+            self.answer.setCurrentIndex(0 if recommended else -1)
+        elif index >= 0:
             self.answer.setCurrentIndex(index)
         else:
             self.answer.setEditText(default)
@@ -1062,20 +1828,20 @@ class OnlineDialog(QDialog):
         if self.answer.lineEdit():
             self.answer.lineEdit().setEchoMode(QLineEdit.Password if secret else QLineEdit.Normal)
             self.answer.lineEdit().setPlaceholderText(('Leer lassen: gespeichertes Passwort behalten' if self.de else 'Leave empty to keep the saved password') if self.password_default else '')
-        if is_drive and examples:
-            preferred = next((i for i, row in enumerate(examples) if row.get('Help', '').casefold().startswith('onedrive (')), None)
-            if preferred is not None:
-                self.answer.setCurrentIndex(preferred)
         self.next_button.setText(('Verbinden und öffnen' if self.de else 'Connect and open') if is_drive else ('Weiter' if self.de else 'Next'))
         if self.profile['kind'] == 'drive' and self.auth_option_name == 'config_shared_client_id':
-            self.help.setText('Vor dem Öffnen des Browsers den Anmeldeweg wählen. Google stellt die gemeinsame rclone-Anwendung im Jahr 2026 ein. '
+            self.help.clear()
+            self.auth_field_label.setText('Vor dem Öffnen des Browsers den Anmeldeweg wählen. Google stellt die gemeinsame rclone-Anwendung im Jahr 2026 ein. '
                               'Mit ihr lässt sich die Browser-Anmeldung noch versuchen; für dauerhaften Zugriff eine eigene Google-Anwendung einrichten.' if self.de else
                               'Choose a sign-in method before the browser opens. Google is retiring rclone’s shared application during 2026. '
                               'You can try browser sign-in with it, or set up your own Google application for continued access.')
+            self.auth_field_label.show()
+            self.answer.setAccessibleName('Google-Anmeldeweg' if self.de else 'Google sign-in method')
             self.answer.clear()
             self.answer.setEditable(False)
             self.answer.addItem('Eigene Google-Anwendung einrichten' if self.de else 'Set up my own Google application', 'false')
             self.answer.addItem('Browser-Anmeldung mit gemeinsamer Anwendung versuchen' if self.de else 'Try browser sign-in with the shared application', 'true')
+            self.answer.setCurrentIndex(self.answer.findData('true'))
             self.next_button.setText('Ausgewählten Anmeldeweg starten' if self.de else 'Start selected sign-in method')
         if self.profile['kind'] == 'iclouddrive':
             buttons = {'apple_id': ('Weiter zum Passwort', 'Continue to password'),
@@ -1085,6 +1851,126 @@ class OnlineDialog(QDialog):
                        'config_2fa_phone': ('SMS-Code senden', 'Send SMS code')}
             if self.auth_option_name in buttons:
                 self.next_button.setText(buttons[self.auth_option_name][0 if self.de else 1])
+
+    @Slot(object, str)
+    def show_login_check_notice(self, cancel, text):
+        if self.pending and self.cancel is cancel and not cancel.is_set():
+            self.status.setText(text)
+
+    def verify_login(self, *, retry_project_quota=False):
+        from .cloud_listing import CloudAuthenticationError, CloudError, GoogleProjectQuotaError
+
+        profile, config = dict(self.profile), self.login_config
+        self.saved_controls.setEnabled(False)
+        self.save_name_button.setEnabled(False)
+        self.provider.setEnabled(False)
+        self.next_button.setText('Testen und speichern' if self.de else 'Test and save')
+        self.help.setText('Die Dateiliste wird geprüft. Erst danach wird die Verbindung gespeichert.' if self.de else
+                          'The file list is checked before OpenCommander saves the connection.')
+
+        def check():
+            cancel = self.cancel
+            binary = rclone_runtime.ensure_cloud_backend(cancel)
+            try:
+                probe_cloud_profile(binary, config, profile, cancel)
+            except GoogleProjectQuotaError as error:
+                if not retry_project_quota or profile['kind'] != 'drive' or not 0 < error.cooldown <= 60:
+                    raise
+                delay = error.cooldown
+                self.login_check_notice.emit(cancel, (
+                    f'Google-Anfragelimit erreicht. Die Dateiliste wird nach {delay} Sekunden einmal erneut geprüft.'
+                    if self.de else
+                    f'Google request limit reached. Retrying the file list once after {delay} seconds.'))
+                if cancel.wait(delay):
+                    return
+                self.login_check_notice.emit(cancel, 'Dateiliste wird erneut geprüft …' if self.de else
+                                             'Checking the file list again …')
+                probe_cloud_profile(binary, config, profile, cancel)
+
+        def failed(error):
+            if self.cancel.is_set():
+                self.discard_login()
+                self.clear_auth_step()
+                self.status.setText('Abgebrochen / Cancelled')
+                return
+            if isinstance(error, CloudAuthenticationError) or getattr(error, 'repair_login', False):
+                self.discard_login()
+                self.clear_auth_step()
+                if any(saved['id'] == profile['id'] for saved in self.main.online_profiles):
+                    self.reload(select_id=profile['id'])
+                    self.provider.setCurrentIndex(self.provider.findData(profile['kind']))
+                    self.editing_profile = profile
+                self.next_button.setText('Neue Anmeldung beginnen' if self.de else 'Start a new sign-in')
+                self.restart_button.hide()
+            else:
+                self.provider.setEnabled(False)
+                self.import_button.setEnabled(False)
+            if isinstance(error, CloudError):
+                diagnostic = str(error)
+                if profile['kind'] == 'drive' and isinstance(error, CloudAuthenticationError):
+                    from .cloud_config import login_error
+                    diagnostic = login_error('drive', '401')
+                german, _, english = diagnostic.partition(' / ')
+                message = german if self.de else (english or german)
+            else:
+                message = 'Dateiliste konnte nicht geprüft werden.' if self.de else 'Could not verify the file list.'
+            self.status.setText(('Verbindungsprüfung: ' if self.de else 'Connection check: ') + message)
+
+        def verified(_):
+            self.login_verified = True
+            self.save_authenticated_profile()
+
+        self.work(check, verified, on_error=failed)
+        self.status.setText('Dateiliste wird geprüft …' if self.de else 'Checking the file list …')
+
+    def save_authenticated_profile(self):
+        # Re-authentication updates the existing shortcut, never duplicates it.
+        profiles = {row['id']: row for row in self.main.online_profiles}
+        profiles[self.profile['id']] = self.profile
+        profiles = list(profiles.values())
+        if not self.can_save_profiles(profiles):
+            self.discard_login()
+            self.clear_auth_step()
+            return
+        if self.login_directory:
+            identifier = self.profile['id']
+            try:
+                section = dict(server.read_config(self.login_config, strict=True)[identifier])
+                server.write_config(self.config, identifier, section)
+            except (OSError, ValueError, KeyError, configparser.Error) as error:
+                if os.name == 'nt' and self.login_verified and getattr(error, 'winerror', None) in (5, 32, 33):
+                    self.provider.setEnabled(False)
+                    self.import_button.setEnabled(False)
+                    self.next_button.setText('Erneut speichern' if self.de else 'Retry saving')
+                    self.status.setText(
+                        'Die Anmeldung wurde bestätigt. Das lokale Profil ist belegt. Wähle «Erneut speichern».'
+                        if self.de else 'Sign-in was verified. The local profile is busy. Select “Retry saving”.')
+                    return
+                self.discard_login()
+                self.status.setText('Private Anmeldung konnte nicht gespeichert werden. / Cannot save the private sign-in.')
+                self.clear_auth_step()
+                return
+            self.discard_login()
+        self.auth_option_name = ''
+        self.icloud_sms_requested_at = None
+        self.update_icloud_sms_button()
+        self.auth_field_label.hide()
+        self.main.save_online_profiles(profiles)
+        self.main.reload_cloud_listings()
+        self.connected_profile_id = self.profile['id']
+        self.reload(select_id=self.profile['id'])
+        self.status.setText('Verbindung gespeichert. Beim nächsten Start den Ort links öffnen; keine neue Anmeldung nötig, solange die Sitzung gültig ist.' if self.de else
+                            'Connection saved. Open this location on the left after restarting; no new sign-in is needed while the session is valid.')
+        self.next_button.setText('Gespeicherten Ort öffnen' if self.de else 'Open saved location')
+        self.help.clear()
+        self.answer.clear()
+        self.answer.hide()
+        if self.cloud_auth:
+            profile, pane = dict(self.profile), self.main.active
+            def opened(path):
+                self.main.connection_opened(path, pane)
+                self.status.setText('Verbunden und gespeichert: ' + profile['name'] if self.de else 'Connected and saved: ' + profile['name'])
+            self.work(lambda: mount_profile(self.main, profile, self.cancel), opened)
 
     def edit_saved(self):
         profile = self.saved.currentData()
@@ -1096,13 +1982,18 @@ class OnlineDialog(QDialog):
         self.provider_changed()
         self.name.setText(profile['name'])
         self.editing_profile = dict(profile)
-        if profile['kind'] not in server.SERVER_KINDS:
-            self.next_button.setText('Erneut anmelden' if self.de else 'Sign in again')
-            self.help.setText('Gespeicherten Ort bearbeiten / Edit saved location')
         if profile['kind'] in server.SERVER_KINDS:
             self.server_form.load(profile)
+            self.status.setText('Trenne die Verbindung, bevor du die Server-Einstellungen speicherst.' if self.de else
+                                'Disconnect before saving the server settings.')
+        else:
+            self.next_button.setText('Erneut anmelden' if self.de else 'Sign in again')
+            self.help.clear()
+            self.note.hide()
+            self.safety_note.hide()
+            self.status.setText('Melde dich erneut an, um diese gespeicherte Verbindung zu aktualisieren.' if self.de else
+                                'Sign in again to update this saved connection.')
         self.answer.hide()
-        self.status.setText('Anzeigename speichern; für Zugangsdaten Erneut anmelden wählen. Server-Einstellungen vor dem Speichern trennen. / Save display name; sign in again to change credentials. Disconnect before saving server settings.')
 
     def save_display_name(self):
         profile = self.saved.currentData()
@@ -1110,8 +2001,10 @@ class OnlineDialog(QDialog):
         if not profile or self.pending or not name:
             return
         updated = dict(profile, name=name)
-        self.main.online_profiles = [updated if row['id'] == profile['id'] else row for row in self.main.online_profiles]
-        self.main.save_online_profiles()
+        profiles = [updated if row['id'] == profile['id'] else row for row in self.main.online_profiles]
+        if not self.can_save_profiles(profiles):
+            return
+        self.main.save_online_profiles(profiles)
         self.reload()
         index = next((i for i in range(self.saved.count()) if self.saved.itemData(i)['id'] == profile['id']), -1)
         self.saved.setCurrentIndex(index)
@@ -1124,7 +2017,7 @@ class OnlineDialog(QDialog):
 
     def reconnect_saved(self):
         profile = self.saved.currentData()
-        if not profile or self.pending:
+        if not profile or self.pending or not self.can_save_profiles(self.main.online_profiles):
             return
         self.connected_profile_id = None
         if remote_location(mount_path(self.main.state_dir, profile['id'])):
@@ -1140,10 +2033,10 @@ class OnlineDialog(QDialog):
             self.status.setText('Anmeldung bearbeiten und Verbinden wählen / Edit login and connect')
             return
         self.profile = dict(profile)
-        self.cloud_auth = profile['kind'] in ('onedrive', 'drive', 'dropbox', 'iclouddrive')
+        self.cloud_auth = profile['kind'] in CLOUD_PROVIDERS
         self.state = ''
         arguments = ['config', 'update', profile['id'], '--non-interactive']
-        if profile['kind'] not in ('onedrive', 'drive', 'dropbox'):
+        if profile['kind'] not in BROWSER_PROVIDERS:
             arguments += ['--all']
         matching_provider = self.provider.currentData() == profile['kind']
         client_id = self.google_client_id.text().strip() if profile['kind'] == 'drive' and matching_provider else ''
@@ -1158,19 +2051,26 @@ class OnlineDialog(QDialog):
             self.status.setText(str(error)); return
         self.native_authenticated = False
         self.google_client_secret.clear()
+        if self.cloud_auth and not self.begin_login(reconnecting=True):
+            return
+        config = self.login_config
+        use_device_code = False
+        if os.name == 'nt' and native and profile['kind'] == 'onedrive':
+            saved = server.read_config(config)
+            use_device_code = saved.get(profile['id'], 'oc_oauth_flow', fallback='') == 'device_code'
+            use_device_code |= matching_provider and self.microsoft_device_code.isChecked()
         def start():
             if client_id or client_secret:
-                save_drive_client(self.config, profile['id'], client_id, client_secret)
+                save_drive_client(config, profile['id'], client_id, client_secret)
             if self.cloud_auth:
                 rclone_runtime.ensure_cloud_backend(self.cancel)
             if native:
-                native_login(self.config, profile['id'], profile['kind'], native, self.cancel,
-                             lambda url: self.browser_requested.emit(self.cancel, url))
-            value = command_json(self.config, arguments, self.cancel)
+                self.authorize_native(config, profile['id'], profile['kind'], native, use_device_code)
+            value = command_json(config, arguments, self.cancel)
             if native:
                 value['_oc_native_authenticated'] = True
             return value
-        self.work(start, self.question)
+        self.work(start, self.question, signing_in=self.cloud_auth)
 
     def check_hostkey(self):
         if self.pending:
@@ -1199,8 +2099,10 @@ class OnlineDialog(QDialog):
         profile = self.saved.currentData()
         if not profile or self.pending:
             return
-        self.main.online_profiles = [row for row in self.main.online_profiles if row['id'] != profile['id']]
-        self.main.save_online_profiles()
+        profiles = [row for row in self.main.online_profiles if row['id'] != profile['id']]
+        if not self.can_save_profiles(profiles):
+            return
+        self.main.save_online_profiles(profiles)
         self.reload()
         self.status.setText('Verknüpfung entfernt; Zugangsdaten und Serverdateien erhalten. / Shortcut removed; credentials and server files retained.')
 
@@ -1236,13 +2138,21 @@ class OnlineDialog(QDialog):
 
     def reject(self):
         if self.pending:
-            self.cancel.set()
+            self.cancel_online_login()
         else:
+            if self.login_directory:
+                self.reset_login()
             super().reject()
 
     def closeEvent(self, event):
         if self.pending:
-            self.cancel.set()
-            event.ignore()
+            self.cancel_online_login()
+            if self.login_directory:
+                super().reject()
+                event.accept()
+            else:
+                event.ignore()
         else:
+            if self.login_directory:
+                self.reset_login()
             super().closeEvent(event)
