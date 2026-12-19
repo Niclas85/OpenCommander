@@ -1,0 +1,30 @@
+{
+  "case": "AUTH-06",
+  "windows_status": "passed",
+  "manual_windows_confirmation": {
+    "source": "User confirmation in project chat",
+    "statement": "Ja, ich habe beide Ablehnungen in OpenCommander unter Windows getestet.",
+    "context": "The preceding question explicitly named wrong Apple verification code and denied iCloud web access in OpenCommander on Windows.",
+    "wrong_device_code_denial_confirmed": true,
+    "blocked_web_access_denial_confirmed": true,
+    "build_reported": false,
+    "http_status_reported": false,
+    "assistant_reexecuted_these_live_variants": false
+  },
+  "other_evidence": {
+    "expired_session": {
+      "build": "v196 / 552f7fb7",
+      "method": "Live Apple session rejection",
+      "path": "docs/evidence/windows-goal-local/auth-06-v196-native-live-icloud-empty-endpoint-cache.json"
+    },
+    "all_three_error_messages": {
+      "build": "v183 / 27401dd2",
+      "method": "Controlled provider responses in native Windows UI",
+      "path": "docs/evidence/windows-goal-local/auth-06-v183-icloud-wizard-code-expiry-web-access-27401dd2.json"
+    }
+  },
+  "evidence_sha256": {
+    "docs/evidence/windows-goal-local/auth-06-v196-native-live-icloud-empty-endpoint-cache.json": "868bffa58b0bae7485f5feddcf88189cc8745d1d17e701f81c989e08400f8822",
+    "docs/evidence/windows-goal-local/auth-06-v183-icloud-wizard-code-expiry-web-access-27401dd2.json": "a33765ee8ed869169b62d9bc78bcfa620091474007df0038bc39fc8272238f9c"
+  }
+}

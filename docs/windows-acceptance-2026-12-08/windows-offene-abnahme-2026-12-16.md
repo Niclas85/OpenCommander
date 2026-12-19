@@ -1,8 +1,17 @@
-# Offene Windows-Funktionsabnahme
+# Windows-Funktionsabnahme
 
 ## Stand vom 19. Dezember 2026
 
-157 von 158 Fällen sind im vereinbarten Umfang bestanden. Ein Fall ist teilbelegt. Das neueste praktisch geprüfte Paket ist v196 aus Code-Commit 552f7fb7. [Prüfmatrix](windows-acceptance-cases.csv)
+Die Windows-Funktionsabnahme ist im vereinbarten Umfang abgeschlossen. Die Prüfläufe verteilen sich auf die in der Matrix dokumentierten Windows-Pakete. Das neueste praktisch geprüfte Paket ist v196 aus Code-Commit 552f7fb7363222f15c9399885a7376bc9e419cb8.
+
+| Ergebnis | Anzahl |
+| --- | ---: |
+| Bestanden | 158 |
+| Fehlgeschlagen | 0 |
+| Blockiert oder teilbelegt | 0 |
+| Nicht zutreffende Fälle | 0 |
+
+Der SHA-256 des v196-ZIP lautet 52ef53ed9b83c939ef5f6580f22c88fbb2bcb95b8c29da246e6be8e32f93c2a8. Die Paketprüfung verglich zuvor alle 783 ZIP-Einträge. Für diesen Abschluss wurden die Hashes des vorhandenen ZIP und der entpackten EXE erneut geprüft. [Prüfmatrix](windows-acceptance-cases.csv) · [Beleginventar](../evidence/windows-goal-local/windows-v193-158-cases-evidence-inventory.json)
 
 AUTH-01 ist abgeschlossen. Der Dropbox-Nachtest belegt die Google-Browseranmeldung, die neue OpenCommander-Verbindung und den nativen Neustart. [Testbeleg](../evidence/windows-goal-local/auth-01-v196-dropbox-google-browser-and-native-restart.json)
 
@@ -14,9 +23,7 @@ CLOUD-05 ist abgeschlossen. Nach dem echten Widerruf stellte die Browser-Neuanme
 
 DEVICE-01 ist für den vom Nutzer festgelegten SanDisk-Umfang abgeschlossen. Der echte Wiederanschluss war nach 5,359 s in «Orte» sichtbar. Ein separater nativer Lauf bestätigte den korrekten Inhalt per SHA-256. Die iPhone-Variante ist aus diesem Abnahmeumfang ausgenommen. [SanDisk-Belege](../evidence/windows-goal-local/device-01-sandisk-only-acceptance-user-scope.json)
 
-| Fall | Geprüft | Voraussetzung für den Abschluss |
-| --- | --- | --- |
-| AUTH-06 | v196 erkannte Apples echte Sitzungsablehnung. Falscher Gerätecode und fehlende Webfreigabe sind in der Windows-Oberfläche mit kontrollierten Antworten geprüft. | Der Nutzer bestätigt einen Ablehnungstest. Es ist noch offen, ob sich die Bestätigung auf den falschen Gerätecode, die Webzugriffssperre oder beide Live-Varianten bezieht. |
+AUTH-06 ist abgeschlossen. Der Nutzer hat den falschen Apple-Gerätecode und den gesperrten iCloud-Webzugriff selbst in OpenCommander unter Windows getestet. Die manuelle Bestätigung enthält keine Build-Nummer. Die native Windows-Prüfung mit kontrollierten Antworten belegt die verständlichen Meldungen und die nächsten Schritte. Das Paket v196 hat zusätzlich Apples echte Ablehnung einer abgelaufenen Sitzung sichtbar verarbeitet. [Manueller Nachweis und Paketbelege](../evidence/windows-goal-local/auth-06-windows-user-confirmed-live-code-and-web-denials.json)
 
 ## Historischer Stand vom 17. Dezember 2026
 

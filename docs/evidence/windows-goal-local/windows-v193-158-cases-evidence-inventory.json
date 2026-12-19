@@ -1,7 +1,7 @@
 {
   "scope": "The matrix IDs, steps, expected outcome, observed result, builds and existing referenced evidence were checked structurally. This inventory does not certify execution of individual cases or claim new passes.",
   "matrix": "docs/windows-acceptance-2026-12-08/windows-acceptance-cases.csv",
-  "matrix_sha256": "a0e4c9f652597bc8646fdc95f525125ffd832621888833ac68ec9c28e0d4ad4e",
+  "matrix_sha256": "6d1b506a20e3321ee14736a80df960bc98f9b894f5734f281635ef1d1eba17f7",
   "priority_counts": [
     {
       "priority": "P0",
@@ -11,12 +11,7 @@
     {
       "priority": "P1",
       "recorded_result": "Bestanden",
-      "count": 71
-    },
-    {
-      "priority": "P1",
-      "recorded_result": "Teilbelegt",
-      "count": 1
+      "count": 72
     },
     {
       "priority": "P2",
@@ -24,8 +19,8 @@
       "count": 1
     }
   ],
-  "referenced_artifact_count": 607,
-  "reference_count": 903,
+  "referenced_artifact_count": 608,
+  "reference_count": 904,
   "cases": {
     "START-01": {
       "priority": "P0",
@@ -1514,8 +1509,8 @@
     },
     "AUTH-06": {
       "priority": "P1",
-      "recorded_result": "Teilbelegt",
-      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | Windows v113 x64 / c7683ec5 | v183 / 27401dd2 | v186 / c5f60039 (kontrollierter Anbieternachtest) | v186, v193 und v194 (statischer Abgleich der Windows-Pakete) | v194 / 82e20ec4 (gespeicherte iCloud-Sitzung und Browseranzeige) | v195 / b383bffd (entpacktes Windows-Paket) | v196 / 552f7fb7 (entpacktes Windows-Paket)",
+      "recorded_result": "Bestanden",
+      "version_record": "Windows 0.3.25rc13 x64 / 79d5b36 | Windows v113 x64 / c7683ec5 | v183 / 27401dd2 | v186 / c5f60039 (kontrollierter Anbieternachtest) | v186, v193 und v194 (statischer Abgleich der Windows-Pakete) | v194 / 82e20ec4 (gespeicherte iCloud-Sitzung und Browseranzeige) | v195 / b383bffd (entpacktes Windows-Paket) | v196 / 552f7fb7 (entpacktes Windows-Paket) | Manueller Windows-Test durch den Nutzer (Build nicht protokolliert)",
       "evidence": [
         "docs/evidence/windows-acceptance-20261208/recent-mac-before.xml",
         "docs/evidence/windows-acceptance-20261208/final-core.xml",
@@ -1533,7 +1528,8 @@
         "docs/evidence/windows-goal-local/auth-06-v194-saved-icloud-session-live-http-trace.json",
         "docs/evidence/windows-goal-local/auth-06-v195-native-cold-icloud-expired-session.json",
         "docs/evidence/windows-goal-local/auth-06-v196-native-live-icloud-empty-endpoint-cache.json",
-        "docs/evidence/windows-goal-local/windows-macos-five-open-cases-scope-reconciliation.json"
+        "docs/evidence/windows-goal-local/windows-macos-five-open-cases-scope-reconciliation.json",
+        "docs/evidence/windows-goal-local/auth-06-windows-user-confirmed-live-code-and-web-denials.json"
       ]
     },
     "AUTH-08": {
@@ -2520,6 +2516,7 @@
     "docs/evidence/windows-goal-local/auth-06-v194-saved-icloud-session-live-http-trace.json": "1c4dd1fa47956ea5072ff5a959a06329e84df18f0e2c775b18600ac2b5398ff1",
     "docs/evidence/windows-goal-local/auth-06-v195-native-cold-icloud-expired-session.json": "be6755a24879e56f361cf11fb33546c7d2e0dae11e4bef7c45513c3300b81485",
     "docs/evidence/windows-goal-local/auth-06-v196-native-live-icloud-empty-endpoint-cache.json": "868bffa58b0bae7485f5feddcf88189cc8745d1d17e701f81c989e08400f8822",
+    "docs/evidence/windows-goal-local/auth-06-windows-user-confirmed-live-code-and-web-denials.json": "1e28f5644df23f4d20efd6592092a12569316baa77dc4702c0faf6493a2ff5e2",
     "docs/evidence/windows-goal-local/auth-08-native-live-onedrive-pcloud-shortcuts-20261211.json": "6e68b50d3cff5e67adbf446ded610f934cd4f3a69c786cebfa06b2b137591c9e",
     "docs/evidence/windows-goal-local/auth-09-windows-v102-publisher-google-package-17fcb01c.json": "7db1b8c0f10a3dea3d91e373ca357339201be1faf8ef9d6c5353111cfee9385a",
     "docs/evidence/windows-goal-local/auth-09-native-google-oauth-client-change-20261211.json": "49fb9da246c93115e1c50a2c0f1371a11f4b893b801fecf53fa926ed6cccdee7",
