@@ -64,3 +64,10 @@ The official Sites helper requires Git Bash and Node on `PATH` for its packaging
 - Startseite, Windows-Seite, Dokumentation und Neuigkeiten verlinken das portable Paket für Windows 11 x64. Die Cloud-Anleitung beschreibt den Anbieter-Papierkorb und den offenen iCloud-Nachweis.
 - Die Windows-Dokumentation enthält Startanleitung und SHA-256-Prüfung. Die Windows-Plattformseite führt Paket und Release-Hinweise auch in den strukturierten Daten.
 - Die fünf betroffenen Seiten wurden auf opencommander.top geprüft. Sites-Version 12 stammt aus Hosting-Commit 3523c8f0a3968fe2673db7ea3115d4f70bd1b7f4.
+
+
+## Website und Desktop-Handbuch in 20 Sprachen · 19. Dezember 2026
+
+- 240 kanonische öffentliche Seiten, gegenseitige hreflang-Verweise und 18.980 lokale Links geprüft. Jede der 20 Handbuchfassungen enthält 18 Kapitel.
+- Im Browser lieferte die englische Suche nach «restore» drei Treffer. Die Sprachauswahl zeigte 20 Einträge. Der Wechsel von Englisch zu Arabisch öffnete das entsprechende Handbuch mit Leserichtung von rechts nach links.
+- Die Übersetzungen sind maschinell erstellt. Die Browser- und Build-Prüfung erfasst Struktur und Bedienung. Eine vollständige sprachliche Fachprüfung steht aus.

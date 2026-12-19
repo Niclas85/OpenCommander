@@ -1,0 +1,83 @@
+.site-languages {
+  position: relative;
+  z-index: 15;
+  display: flex;
+  justify-content: end;
+  padding: .65rem max(1rem, calc((100% - 1120px) / 2));
+}
+.site-languages details {
+  position: relative;
+  margin: 0;
+  overflow: visible;
+  border: 0;
+  text-align: start;
+  background: transparent;
+}
+.site-languages summary {
+  cursor: pointer;
+  margin: 0;
+  padding: .35rem .75rem;
+  border: 1px solid var(--line, #8794a8);
+  border-radius: .5rem;
+  font: inherit;
+  font-size: .875rem;
+  line-height: 1.5;
+  white-space: normal;
+}
+.site-languages details[open] summary {
+  border-bottom: 1px solid var(--line, #8794a8);
+}
+.site-languages .site-language-options {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + .3rem);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(19rem, calc(100vw - 2rem));
+  max-height: min(65vh, 28rem);
+  overflow: auto;
+  padding: .35rem;
+  border: 1px solid var(--line, #8794a8);
+  border-radius: .6rem;
+  background: var(--paper, var(--bg, Canvas));
+  color: var(--ink, CanvasText);
+  box-shadow: 0 .5rem 1.25rem #0003;
+}
+.site-language-options a {
+  padding: .4rem .55rem;
+  border-radius: .3rem;
+  color: inherit;
+  font-size: .875rem;
+}
+.site-language-options a[aria-current="page"] {
+  font-weight: 700;
+  outline: 1px solid currentColor;
+  outline-offset: -2px;
+}
+.site-translation-note {
+  margin: 0 max(1rem, calc((100% - 1120px) / 2));
+  color: var(--muted, currentColor);
+  text-align: end;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+[dir="rtl"] .sidebar {
+  right: 0;
+  border-right: 0;
+  border-left: 1px solid var(--line);
+}
+@media (min-width: 851px) {
+  [dir="rtl"]:has(.sidebar) main {
+    margin-left: 0;
+    margin-right: var(--sidebar);
+  }
+}
+@media (max-width: 850px) {
+  [dir="rtl"] .sidebar { transform: translateX(100%); }
+  [dir="rtl"] .sidebar.open { transform: translateX(0); }
+  #sidebar.open { z-index: 25; }
+  .site-translation-note { text-align: start; }
+}
+@media print {
+  .site-languages { display: none; }
+}

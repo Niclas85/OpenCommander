@@ -2,18 +2,20 @@
 import { detectPlatform } from './platform.mjs';
 
 (() => {
+  const messages = JSON.parse(document.getElementById('site-strings')?.textContent || '{}');
+  const t = (key, german) => messages[key] ?? german;
   /* Mobile navigation */
   const menu = document.querySelector('.menu-toggle');
   const nav = document.querySelector('#navigation');
   function closeMenu() {
     nav?.classList.remove('open');
     menu?.setAttribute('aria-expanded', 'false');
-    menu?.setAttribute('aria-label', 'Navigation öffnen');
+    menu?.setAttribute('aria-label', t('openNavigation', 'Navigation öffnen'));
   }
   menu?.addEventListener('click', () => {
     const open = nav.classList.toggle('open');
     menu.setAttribute('aria-expanded', String(open));
-    menu.setAttribute('aria-label', open ? 'Navigation schließen' : 'Navigation öffnen');
+    menu.setAttribute('aria-label', open ? t('closeNavigation', 'Navigation schließen') : t('openNavigation', 'Navigation öffnen'));
   });
   nav?.addEventListener('click', event => {
     if (event.target.closest('a')) closeMenu();
@@ -49,10 +51,10 @@ import { detectPlatform } from './platform.mjs';
     const label = tabs.find(tab => tab.dataset.platform === id).textContent.trim();
     if (notice) {
       notice.textContent = reason === 'detected'
-        ? `Für dich vorausgewählt: ${label}. Du kannst jederzeit wechseln.`
+        ? t('detected', 'Für dich vorausgewählt: __PLATFORM__. Du kannst jederzeit wechseln.').replace('__PLATFORM__', () => label)
         : reason === 'fallback'
-          ? 'Wähle dein System. Du kannst jederzeit zwischen den Plattformen wechseln.'
-          : `Ausgewählt: ${label}. Du kannst jederzeit wechseln.`;
+          ? t('choose', 'Wähle dein System. Du kannst jederzeit zwischen den Plattformen wechseln.')
+          : t('selected', 'Ausgewählt: __PLATFORM__. Du kannst jederzeit wechseln.').replace('__PLATFORM__', () => label);
     }
   }
 
@@ -92,18 +94,18 @@ import { detectPlatform } from './platform.mjs';
   const previews = {
     overview: {
       src: '/assets/desktop-light.png',
-      alt: 'OpenCommander im hellen Design mit zwei Dateibereichen.',
-      caption: 'Hell oder dunkel: dein Arbeitsplatz, deine Darstellung. Abbildung: Linux.'
+      alt: t('previewOverviewAlt', 'OpenCommander im hellen Design mit zwei Dateibereichen.'),
+      caption: t('previewOverviewCaption', 'Hell oder dunkel: dein Arbeitsplatz, deine Darstellung. Abbildung: Linux.')
     },
     transfer: {
       src: '/assets/transfers.png',
-      alt: 'Die Übertragungsansicht mit Fortschritt und Steuerelementen für Datei-Aufträge.',
-      caption: 'Fortschritt, Pause und Fortsetzen bleiben sichtbar. Abbildung: Linux.'
+      alt: t('previewTransferAlt', 'Die Übertragungsansicht mit Fortschritt und Steuerelementen für Datei-Aufträge.'),
+      caption: t('previewTransferCaption', 'Fortschritt, Pause und Fortsetzen bleiben sichtbar. Abbildung: Linux.')
     },
     compare: {
       src: '/assets/compare.png',
-      alt: 'OpenCommander vergleicht zwei Verzeichnisse und zeigt ihre Unterschiede.',
-      caption: 'Unterschiede erkennen, bevor du Dateien organisierst. Abbildung: Linux.'
+      alt: t('previewCompareAlt', 'OpenCommander vergleicht zwei Verzeichnisse und zeigt ihre Unterschiede.'),
+      caption: t('previewCompareCaption', 'Unterschiede erkennen, bevor du Dateien organisierst. Abbildung: Linux.')
     }
   };
   const previewTabs = [...document.querySelectorAll('[data-preview]')];
@@ -138,13 +140,13 @@ import { detectPlatform } from './platform.mjs';
     const dialog = document.createElement('dialog');
     dialog.className = 'lightbox';
     dialog.setAttribute('closedby', 'any');
-    dialog.setAttribute('aria-label', 'Screenshot-Vorschau');
+    dialog.setAttribute('aria-label', t('previewDialog', 'Screenshot-Vorschau'));
     dialog.innerHTML =
       '<div class="lightbox-bar">' +
         '<p class="lightbox-caption"></p>' +
         '<div class="lightbox-actions">' +
-          '<a class="lightbox-open" target="_blank" rel="noopener">Originaldatei ↗</a>' +
-          '<button type="button" class="lightbox-close" aria-label="Ansicht schließen">×</button>' +
+          '<a class="lightbox-open" target="_blank" rel="noopener"></a>' +
+          '<button type="button" class="lightbox-close">×</button>' +
         '</div>' +
       '</div>' +
       '<div class="lightbox-body"><img alt=""></div>';
@@ -154,6 +156,8 @@ import { detectPlatform } from './platform.mjs';
     const modalCaption = dialog.querySelector('.lightbox-caption');
     const modalOpen = dialog.querySelector('.lightbox-open');
     const modalClose = dialog.querySelector('.lightbox-close');
+    modalOpen.textContent = t('originalFile', 'Originaldatei');
+    modalClose.setAttribute('aria-label', t('closePreview', 'Ansicht schließen'));
     modalClose.addEventListener('click', () => dialog.close());
 
     // Fallback for browsers without closedby="any" support (e.g. Safari)
