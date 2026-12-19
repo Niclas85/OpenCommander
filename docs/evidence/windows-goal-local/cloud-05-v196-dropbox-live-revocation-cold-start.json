@@ -1,0 +1,27 @@
+{
+  "case": "CLOUD-05",
+  "provider": "Dropbox",
+  "build": "v196",
+  "commit": "552f7fb7363222f15c9399885a7376bc9e419cb8",
+  "exe_sha256": "be1f7926b1f727565b714d847b6bdb18c8e56a71fdd4fdfb8f7976f36ceefdbf",
+  "archive_sha256": "52ef53ed9b83c939ef5f6580f22c88fbb2bcb95b8c29da246e6be8e32f93c2a8",
+  "new_revocation_or_oauth_authorization": false,
+  "provider_http": 401,
+  "provider_error": "invalid_access_token",
+  "source_settings_and_credentials_unchanged": true,
+  "actual_packaged_windows_app_cold_started": true,
+  "observed_ui_markers": [
+    "Verbindung reparieren",
+    "erneut anmelden"
+  ],
+  "credentials_absent_in_visible_status": true,
+  "reauth_message_visible": true,
+  "repair_action_visible": true,
+  "local_control_visible": true,
+  "status": "passed",
+  "qa_window_and_mount_closed": true,
+  "temporary_config_removed": true,
+  "expected": "A previously revoked QA grant must require sign-in on cold start and offer repair while leaving the other pane usable.",
+  "cleanup_method": "After normal app close, explicitly detach only the test-owned WinFsp mount with its OpenCommander control channel.",
+  "scope": "Cold start after the already recorded isolated Dropbox revocation. The Dropbox account is shared with the regular connection. Other providers and a dedicated account still require live verification."
+}
