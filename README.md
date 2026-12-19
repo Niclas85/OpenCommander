@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Niclas85/OpenCommander/codex/linux-desktop/website/assets/github-banner.svg" alt="OpenCommander – Zwei Seiten. Alles im Blick. Android, iOS, Windows, Linux und macOS" width="100%">
+  <img src="https://raw.githubusercontent.com/Niclas85/OpenCommander/main/website/assets/github-banner.svg" alt="OpenCommander – Zwei Seiten. Alles im Blick. Android, iOS, Windows, Linux und macOS" width="100%">
 </p>
 
 <p align="center">
@@ -59,7 +59,7 @@ Die iOS-Sandbox bleibt wirksam: OpenCommander erhält keinen allgemeinen Zugriff
 **macOS** basiert auf der Apple-App mit Mac-Catalyst-Anpassungen, Mac-Tastenkürzeln, Quick Look und „Öffnen mit“. Die veröffentlichte Vorschau ist für Apple Silicon. Ihr Funktionsumfang entspricht nicht in allen Punkten dem Qt-Desktop.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Niclas85/OpenCommander/codex/linux-desktop/website/assets/desktop-dark.png" alt="OpenCommander Qt unter Linux: zwei Dateiansichten, Ordnerbäume und dunkles Design" width="100%">
+  <img src="https://raw.githubusercontent.com/Niclas85/OpenCommander/main/website/assets/desktop-dark.png" alt="OpenCommander Qt unter Linux: zwei Dateiansichten, Ordnerbäume und dunkles Design" width="100%">
   <br><sub>Originalabbildung aus dem Linux-Handbuch. Die Windows-Version nutzt dieselbe Qt-Oberfläche mit eigenen Systemintegrationen.</sub>
 </p>
 
@@ -70,7 +70,7 @@ Die iOS-Sandbox bleibt wirksam: OpenCommander erhält keinen allgemeinen Zugriff
 - **[Dokumentationsportal](https://opencommander.top/docs/)** – Einstieg, Systemvoraussetzungen und Unterschiede zwischen den Plattformen.
 - **[Desktop-Handbuch](https://opencommander.top/docs/handbuch/)** – 18 Kapitel mit 20 Abbildungen, lokaler Suche, Themenwechsel und Druckansicht.
 - **[Windows-v197-Release-Hinweise](https://github.com/Niclas85/OpenCommander/releases/tag/windows-v197)** – praktisch geprüfte Funktionen und offene Nachtests.
-- **[Quellcode der Website und Online-Dokumentation](https://github.com/Niclas85/OpenCommander/tree/codex/website-news/website)** – statische Seiten und Build-Anleitung.
+- **[Quellcode der Website und Online-Dokumentation](https://github.com/Niclas85/OpenCommander/tree/main/website)** – statische Seiten und Build-Anleitung.
 - **[Entwicklung & technische Hinweise](DEVELOPMENT.md)** – Build-Anleitungen und Projektstruktur.
 
 Das eingebundene Handbuch dokumentiert Linux 0.3.21. Die Windows-Anleitung ergänzt das Handbuch um die Einrichtung und den geprüften Funktionsstand der Vorabversion v197 (0.3.25rc13). Externe Dienste können eigene Anmeldungen, Freigaben oder Prüfungen verlangen; insbesondere ist die öffentliche Google-OAuth-Verifizierung ein separater Vorgang.
