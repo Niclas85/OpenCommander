@@ -10,7 +10,7 @@
 <p align="center">
   <a href="https://opencommander.top"><strong>Webseite</strong></a> ·
   <a href="https://opencommander.top/#plattformen">Deine Version</a> ·
-  <a href="https://github.com/Niclas85/OpenCommander/releases/download/windows-v197/OpenCommander-windows-x64.zip"><strong>Windows v197 herunterladen</strong></a> ·
+  <a href="https://apps.microsoft.com/detail/9NN7TSVMRRV8"><strong>Windows im Microsoft Store herunterladen</strong></a> ·
   <a href="https://opencommander.top/docs/">Dokumentation</a> ·
   <a href="https://github.com/Niclas85/OpenCommander/issues">Fehler & Ideen</a>
 </p>
@@ -23,11 +23,11 @@ OpenCommander verbindet die Idee eines klassischen Commanders mit Oberflächen f
 | :-- | :-- | :-- | :-- |
 | Android | Android 8 und neuer | Auf Google Play | [Android-App](https://play.google.com/store/apps/details?id=com.opencommander) |
 | iPhone & iPad | iOS / iPadOS 16 und neuer | Im App Store | [iPhone- und iPad-App](https://apps.apple.com/de/app/opencommander/id6804432999) |
-| Desktop | Windows 11 x64 | Portable Vorabversion v197 | [ZIP herunterladen](https://github.com/Niclas85/OpenCommander/releases/download/windows-v197/OpenCommander-windows-x64.zip) · [Anleitung](https://opencommander.top/docs/#windows) |
+| Desktop | Windows 11 x64 | Microsoft Store und portables ZIP | **[Kostenlos im Microsoft Store](https://apps.microsoft.com/detail/9NN7TSVMRRV8)** · [Portable Vorabversion v197](https://github.com/Niclas85/OpenCommander/releases/download/windows-v197/OpenCommander-windows-x64.zip) |
 | Desktop | Linux | Entwicklungsstand, Build für Ubuntu 24.04 x86_64 dokumentiert | [Linux-Anleitung](https://opencommander.top/docs/#linux) |
 | Desktop | macOS | Apple-Silicon-Vorschau | [macOS-Preview](https://github.com/Niclas85/OpenCommander/releases/tag/macos-v1.2-preview.20260912) |
 
-> **Windows v197** ist eine öffentliche Vorabversion. Das ZIP vollständig entpacken und die unsignierte `OpenCommander.exe` im entpackten Ordner starten. [Release-Hinweise](https://github.com/Niclas85/OpenCommander/releases/tag/windows-v197) · [SHA-256-Prüfsumme](https://github.com/Niclas85/OpenCommander/releases/download/windows-v197/SHA256SUMS)
+> **Portable Vorabversion v197.** Das ZIP vollständig entpacken und die unsignierte `OpenCommander.exe` im entpackten Ordner starten. [Release-Hinweise](https://github.com/Niclas85/OpenCommander/releases/tag/windows-v197) · [SHA-256-Prüfsumme](https://github.com/Niclas85/OpenCommander/releases/download/windows-v197/SHA256SUMS)
 
 ## Dateien bewegen, ohne den Überblick zu verlieren
 
@@ -63,7 +63,7 @@ Die iOS-Sandbox bleibt wirksam: OpenCommander erhält keinen allgemeinen Zugriff
   <br><sub>Originalabbildung aus dem Linux-Handbuch. Die Windows-Version nutzt dieselbe Qt-Oberfläche mit eigenen Systemintegrationen.</sub>
 </p>
 
-**[Windows v197 herunterladen](https://github.com/Niclas85/OpenCommander/releases/download/windows-v197/OpenCommander-windows-x64.zip)** · [Windows: Einrichtung und Prüfsumme](https://opencommander.top/docs/#windows) · [Windows: Quellcode und Build](https://github.com/Niclas85/OpenCommander/tree/windows-v197/windows) · [Linux: Installation & Build](https://github.com/Niclas85/OpenCommander/blob/codex/linux-desktop/linux/README.md) · [macOS-Release](https://github.com/Niclas85/OpenCommander/releases/tag/macos-v1.2-preview.20260912)
+**[Kostenlos im Microsoft Store](https://apps.microsoft.com/detail/9NN7TSVMRRV8)** · [Portable Vorabversion v197](https://github.com/Niclas85/OpenCommander/releases/download/windows-v197/OpenCommander-windows-x64.zip) · [Windows: Einrichtung und Prüfsumme](https://opencommander.top/docs/#windows) · [Windows: Quellcode und Build](https://github.com/Niclas85/OpenCommander/tree/windows-v197/windows) · [Linux: Installation & Build](https://github.com/Niclas85/OpenCommander/blob/codex/linux-desktop/linux/README.md) · [macOS-Release](https://github.com/Niclas85/OpenCommander/releases/tag/macos-v1.2-preview.20260912)
 
 ## Dokumentation, die dich weiterbringt
 
@@ -73,7 +73,7 @@ Die iOS-Sandbox bleibt wirksam: OpenCommander erhält keinen allgemeinen Zugriff
 - **[Quellcode der Website und Online-Dokumentation](https://github.com/Niclas85/OpenCommander/tree/main/website)** – statische Seiten und Build-Anleitung.
 - **[Entwicklung & technische Hinweise](DEVELOPMENT.md)** – Build-Anleitungen und Projektstruktur.
 
-Das eingebundene Handbuch dokumentiert Linux 0.3.21. Die Windows-Anleitung ergänzt das Handbuch um die Einrichtung und den geprüften Funktionsstand der Vorabversion v197 (0.3.25rc13). Externe Dienste können eigene Anmeldungen, Freigaben oder Prüfungen verlangen; insbesondere ist die öffentliche Google-OAuth-Verifizierung ein separater Vorgang.
+Das eingebundene Handbuch dokumentiert Linux 0.3.21. Die Windows-Anleitung erklärt die Installation über den Microsoft Store und den Start der portablen Vorabversion v197 (0.3.25rc13). Externe Dienste können eigene Anmeldungen, Freigaben oder Prüfungen verlangen. Die öffentliche Google-OAuth-Verifizierung ist ein separater Vorgang.
 
 ## Mitmachen
 
