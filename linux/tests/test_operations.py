@@ -61,8 +61,12 @@ def test_new_text_file_does_not_truncate_existing_files_and_can_be_undone(fixtur
 
 
 @pytest.mark.skipif(not sys.platform.startswith('linux'), reason='Linux rclone managed mount')
-@pytest.mark.parametrize('change', ['settled-timestamp', 'different-provider-id', 'new-child', 'different-mount'])
-def test_undo_empty_onedrive_creation_checks_provider_after_mount_timestamp_changes(fixture, monkeypatch, change):
+@pytest.mark.parametrize(('kind', 'change'), [
+    (kind, change)
+    for kind in ('onedrive', 'iclouddrive')
+    for change in ('settled-timestamp', 'different-provider-id', 'new-child', 'different-mount')
+] + [('iclouddrive', 'missing-revision'), ('iclouddrive', 'changed-revision')])
+def test_undo_empty_cloud_creation_checks_provider_after_mount_timestamp_changes(fixture, monkeypatch, change, kind):
     from opencommander import cloud_readback, provider_mounts, transfer_store
     from opencommander.online_ui import mount_path
 
@@ -74,9 +78,10 @@ def test_undo_empty_onedrive_creation_checks_provider_after_mount_timestamp_chan
     target.mkdir()
     sibling = root / 'Unrelated folder'
     sibling.mkdir()
-    scope = dict(kind='onedrive', remote=identifier + ':', folder='',
+    scope = dict(kind=kind, remote=identifier + ':', folder='',
                  config=str(engine.state_dir / 'online' / 'rclone.conf'))
-    proof = dict(scope=scope, stamps={'.': ['', 'original-id', True, 0, 'provider-time', {}, '']})
+    revision = 'revision-1' if kind == 'iclouddrive' and change != 'missing-revision' else ''
+    proof = dict(scope=scope, stamps={'.': ['', 'original-id', True, 0, 'provider-time', {}, revision]})
     mount = dict(root=str(root), filesystem='fuse.rclone', device=scope['remote'])
     monkeypatch.setattr(provider_mounts, '_roots', {root})
     monkeypatch.setattr(transfer_store, 'mount_identity', lambda _path: mount.copy())
@@ -100,6 +105,8 @@ def test_undo_empty_onedrive_creation_checks_provider_after_mount_timestamp_chan
 
     if change == 'different-provider-id':
         observed_provider_stamp[1] = 'different-id'
+    elif change == 'changed-revision':
+        observed_provider_stamp[-1] = 'revision-2'
     elif change == 'new-child':
         write(target / 'ordinary file added later.txt')
     elif change == 'different-mount':

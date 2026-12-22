@@ -1088,9 +1088,9 @@ class FileEngine:
                         and sys.platform.startswith('linux') and operation['label'] == 'mkdir'
                         and record['kind'] == 'copy' and not record['backup']
                         and record.get('snapshot_version') == 2 and creation
-                        and creation['scope']['kind'] == 'onedrive'):
-                    from .cloud_readback import verify_managed_onedrive_empty_folder
-                    verify_managed_onedrive_empty_folder(self, target, creation)
+                        and creation['scope']['kind'] in ('onedrive', 'iclouddrive')):
+                    from .cloud_readback import verify_managed_empty_folder_creation
+                    verify_managed_empty_folder_creation(self, target, creation)
                     has_local_proof = True
                     creation = None
                 if publication and publication.get('sha256') and not has_local_proof:

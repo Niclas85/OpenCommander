@@ -163,7 +163,7 @@ def verify_managed_pcloud_undo_file(engine, target, proof):
         raise UndoConflict('undo_target_changed', target)
 
 
-def verify_managed_onedrive_empty_folder(engine, target, proof):
+def verify_managed_empty_folder_creation(engine, target, proof):
     """Recheck an empty created directory when its FUSE attributes have settled."""
     from pathlib import Path
     from .cloud_targets import verify_empty_creation
@@ -176,12 +176,16 @@ def verify_managed_onedrive_empty_folder(engine, target, proof):
     root = mount_path(engine.state_dir, remote.partition(':')[0])
     mount = mount_identity(target)
     stamps = proof['stamps']
-    if (scope['kind'] != 'onedrive' or scope.get('external_config') or
+    if (scope['kind'] not in ('onedrive', 'iclouddrive') or scope.get('external_config') or
             Path(scope['config']) != Path(engine.state_dir) / 'online' / 'rclone.conf' or
             target.parent != root / scope['folder'] or not mount or
             (mount['root'], mount['filesystem'], mount['device']) != (str(root), 'fuse.rclone', remote) or
             set(stamps) != {'.'} or not stamps['.'][2]):
         raise UndoConflict('undo_target_changed', target)
+    if scope['kind'] == 'iclouddrive':
+        revision = stamps['.'][-1]
+        if not isinstance(revision, str) or not revision.strip():
+            raise UndoConflict('undo_target_changed', target)
     try:
         before = destination_stamp(target.lstat())
         verify_undo_target(engine, target, proof)
