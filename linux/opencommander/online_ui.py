@@ -357,8 +357,15 @@ def list_cloud(main, profile, directory, cancel, timeout=30, *, folder_id=None, 
         if stamp is not None and recently_trashed.get(path) == stamp:
             continue
         native = profile['kind'] == 'drive' and not row['IsDir'] and row.get('Size') == -1
+        thumbnail_revision = None
+        if profile['kind'] == 'iclouddrive' and stamp is not None:
+            revision = stamp[-1]
+            if not isinstance(revision, str) or not revision.strip():
+                # An iCloud ID and timestamp can survive a content change.
+                thumbnail_revision = ''
         result.append(Entry(name, path, row['IsDir'], max(0, row.get('Size', 0)), modified,
-                            cloud_stamp=None if rows.warning else stamp, google_native=native))
+                            cloud_stamp=None if rows.warning else stamp, google_native=native,
+                            thumbnail_revision=thumbnail_revision))
     return CloudRows(result, rows.warning, retry_at=rows.retry_at)
 
 

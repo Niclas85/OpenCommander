@@ -32,6 +32,39 @@ def test_cloud_listing_distinguishes_google_native_documents_from_binary_files(t
     assert not binary.google_native and binary.cloud_stamp[3] == 0
 
 
+@pytest.mark.parametrize('metadata', [{}, {'icloud-etag': ' '}, {'icloud-etag': 42}])
+def test_icloud_thumbnail_needs_a_server_revision_for_cross_listing_cache(tmp_path, monkeypatch, metadata):
+    from opencommander.media import ThumbnailCache
+
+    main = SimpleNamespace(state_dir=tmp_path / 'state')
+    profile = dict(id='oc_fixture', kind='iclouddrive')
+    root = online_ui.mount_path(main.state_dir, profile['id'])
+    config = online_ui.private_config(main.state_dir)
+    config.write_text('[oc_fixture]\ntype = iclouddrive\nservice = drive\n')
+    row = dict(Name='Photo.png', Path='Photo.png', ID='FILE::fixture', IsDir=False,
+               Size=12, ModTime='2026-01-01T00:00:00Z', Metadata={'icloud-etag': 'first'})
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_listing, 'query', lambda *args, **kwargs: [row.copy()])
+    pane = SimpleNamespace(number=1, generation=1)
+
+    def listed_key():
+        entry, = online_ui.list_cloud(main, profile, root, threading.Event())
+        assert entry.cloud_stamp[1] == row['ID']
+        return ThumbnailCache.key(entry, pane)
+
+    first = listed_key()
+    pane.generation += 1
+    assert listed_key() == first
+    row['Metadata'] = {'icloud-etag': 'second'}
+    assert listed_key() != first
+
+    row['Metadata'] = metadata
+    unverified = listed_key()
+    assert listed_key() == unverified
+    pane.generation += 1
+    assert listed_key() != unverified
+
+
 @pytest.mark.parametrize('stable', [True, False])
 def test_cloud_listing_rechecks_identity_after_token_refresh(tmp_path, monkeypatch, stable):
     from opencommander import cloud_trash
