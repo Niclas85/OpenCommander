@@ -1355,6 +1355,41 @@ def test_legacy_staging_must_be_on_exact_target_volume(fixture):
     assert not engine.transfers.jobs()
 
 
+@pytest.mark.parametrize('number', [errno.EACCES, errno.ENOSPC])
+def test_private_recovery_storage_failure_is_saved_and_can_resume(fixture, monkeypatch, number):
+    from opencommander.i18n import transfer_error_text
+
+    engine, source, destination = fixture
+    original = source / 'synthetic.txt'
+    original.write_bytes(b'synthetic recovery data')
+    job = engine.transfers.create([original], destination, 'keep')
+    open_path = Path.open
+
+    def fail_recovery_file(path, *args, **kwargs):
+        if path.parent == engine.state_dir and path.name.startswith('.history-'):
+            raise OSError(number, 'synthetic private details', path)
+        return open_path(path, *args, **kwargs)
+
+    with monkeypatch.context() as blocked:
+        blocked.setattr(Path, 'open', fail_recovery_file)
+        with pytest.raises((OSError, SafetyError)):
+            run(engine, job)
+
+    recovered = FileEngine(engine.state_dir)
+    saved = recovered.transfers.get(job['id'])
+    assert saved['status'] == 'blocked' and not (destination / original.name).exists()
+    failure = saved['errors'][-1]
+    assert failure['key'] == 'transfer_error_recovery_storage'
+    assert 'synthetic private details' not in failure['message']
+    for language, words in [('en', ('free space', 'write access', 'transfer')),
+                            ('de', ('Speicherplatz', 'Schreibzugriff', 'Übertragung'))]:
+        message = transfer_error_text(language, failure['key'], failure['message'])
+        assert all(word in message for word in words)
+    run(recovered, saved)
+    assert (destination / original.name).read_bytes() == original.read_bytes()
+    assert recovered.transfers.finished_cards()[0]['id'] == job['id']
+
+
 def test_resumable_native_move_and_undo(fixture):
     engine, source, target = fixture
     file = source / 'move.bin'
@@ -1396,6 +1431,61 @@ def test_cross_device_move_pause_restart_and_undo(fixture, monkeypatch):
     assert not list(source.glob('.OpenCommanderMove-*'))
     resumed.undo(operation['id'])
     assert file.read_bytes() == b'a' * 3 * 1024**2
+
+
+@pytest.mark.parametrize('replacement', [None, 'before onward move', 'after first undo'])
+def test_cross_device_move_round_trip_recovers_original_identity(fixture, monkeypatch, replacement):
+    import opencommander.operations as operations
+
+    engine, source, transit = fixture
+    destination = source.parent / 'destination'
+    destination.mkdir()
+    original = source / 'Grüße Ω.txt'
+    original.write_bytes(b'original')
+    intermediate = transit / original.name
+    final = destination / original.name
+    force_cross_device(monkeypatch, original)
+    force_cross_device(monkeypatch, intermediate)
+
+    def replace_with_equal_bytes(path):
+        new_file = path.with_name('replacement')
+        new_file.write_bytes(path.read_bytes())
+        new_file.replace(path)
+
+    first = run(engine, engine.transfers.create([original], transit, 'keep', move=True))
+    if replacement == 'before onward move':
+        replace_with_equal_bytes(intermediate)
+    # Keep the moved inode allocated while the reverse copy creates a new one.
+    with intermediate.open('rb') as old:
+        second = run(engine, engine.transfers.create([intermediate], destination, 'keep', move=True))
+        assert final.read_bytes() == b'original'
+        assert not intermediate.exists() and not original.exists()
+
+        rename = operations.rename_new
+
+        def restoring_across_devices(src, dst, **kwargs):
+            if Path(src) in (final, intermediate):
+                raise OSError(errno.EXDEV, 'cross device')
+            return rename(src, dst, **kwargs)
+
+        monkeypatch.setattr(operations, 'rename_new', restoring_across_devices)
+        reopened = FileEngine(engine.state_dir)
+        reopened.undo(second['id'])
+        assert intermediate.stat().st_ino != os.fstat(old.fileno()).st_ino
+    assert intermediate.read_bytes() == b'original'
+    assert not final.exists() and not original.exists()
+    if replacement == 'after first undo':
+        replace_with_equal_bytes(intermediate)
+    reopened = FileEngine(engine.state_dir)
+    if replacement:
+        with pytest.raises(operations.UndoConflict) as error:
+            reopened.undo(first['id'])
+        assert error.value.key == 'undo_target_changed'
+        assert intermediate.read_bytes() == b'original' and not original.exists()
+    else:
+        reopened.undo(first['id'])
+        assert original.read_bytes() == b'original'
+        assert not intermediate.exists() and not final.exists()
 
 
 def test_move_source_changed_after_copy_is_retained(fixture, monkeypatch):
@@ -1448,6 +1538,57 @@ def test_provider_move_cleanup_honors_versioned_content_proof(fixture, monkeypat
         assert not engine.transfers.jobs()
         FileEngine(engine.state_dir).undo(operation['id'])
         assert file.read_bytes() == b'original'
+
+
+@pytest.mark.parametrize('case', ['verified', 'changed-provider', 'unstable-mount'])
+def test_drive_folder_move_cleanup_requires_matching_provider_and_stable_mounted_bytes(fixture, monkeypatch, case):
+    import opencommander.resumable_copy as copies
+    from opencommander.operations import UndoConflict
+
+    engine, source, target = fixture
+    folder = source / 'folder'
+    folder.mkdir()
+    (folder / 'payload').write_bytes(b'QA data')
+    job = engine.transfers.create([folder], target, 'keep', move=True)
+    destination = target / folder.name
+    destination.mkdir()
+    (destination / 'payload').write_bytes(b'QA data')
+    backup = source / '.OpenCommanderMove-qa' / folder.name
+    backup.parent.mkdir()
+    folder.rename(backup)
+    root = dict(source=str(folder), target=str(destination), status='cleanup', source_backup=str(backup))
+    job['roots'] = [root]
+    engine.transfers.checkpoint(job['id'], 0, '.', dict(complete=True, children=['payload']))
+    engine.transfers.checkpoint(job['id'], 0, 'payload', dict(
+        complete=True, source=copies.signature((backup/'payload').stat()),
+        digest=copies.digest_file(engine, backup/'payload')))
+    scope = {'kind': 'drive'}
+    proof = {'scope': scope, 'stamps': {'.': ('', 'folder-id', True)}}
+    record = dict(destination=str(destination), snapshot='before metadata refresh',
+                  snapshot_version=2, cloud_publication=proof, source_backup=str(backup))
+    snapshots = iter(('settled', 'changed again' if case == 'unstable-mount' else 'settled'))
+    monkeypatch.setattr(copies, 'recorded_snapshot', lambda *_args: next(snapshots))
+    confirmed = []
+
+    def verify_folder(_engine, path, saved_proof):
+        assert path == destination and saved_proof == proof
+        confirmed.append(path)
+        if case == 'changed-provider':
+            raise UndoConflict('undo_target_changed', path)
+
+    monkeypatch.setattr(copies.cloud_readback, 'verify_managed_drive_folder', verify_folder)
+    monkeypatch.setattr(copies.cloud_readback, 'confirm_metadata', lambda *_args: None)
+    if case == 'verified':
+        copies.finish_move(engine, job, 0, root, {'records': [record]}, [], scope)
+        assert not backup.exists() and 'source_backup' not in record
+        assert record['snapshot'] == 'settled'
+    else:
+        with pytest.raises(SafetyError, match='source backup retained'):
+            copies.finish_move(engine, job, 0, root, {'records': [record]}, [], scope)
+        assert (backup/'payload').read_bytes() == b'QA data'
+        assert record['snapshot'] == 'before metadata refresh'
+    assert confirmed == [destination]
+    assert (destination/'payload').read_bytes() == b'QA data'
 
 
 def test_move_pause_during_source_cleanup_resumes_remaining_files(fixture, monkeypatch):
@@ -1898,3 +2039,30 @@ def test_saved_file_permission_error_never_uses_remote_fallback(fixture, monkeyp
     with pytest.raises(OSError):
         resumable_copy.verify_saved_file(engine, file, 7, '0' * 64)
     assert not calls
+
+
+@pytest.mark.skipif(os.name != 'posix' or os.geteuid() == 0, reason='requires ordinary POSIX user permissions')
+@pytest.mark.parametrize('prepared', [False, True])
+def test_unreadable_regular_source_recovers_with_original_access(fixture, prepared):
+    engine, source, target = fixture
+    item = source / 'Read permission.bin'
+    item.write_bytes(b'QA' * (2 ** 21 + 1))
+    item.chmod(0o600)
+    job = engine.transfers.create([item], target, 'fail')
+    if prepared:
+        pause_after_block(engine)
+        with pytest.raises(Cancelled):
+            run(engine, job)
+        assert engine.transfers.get(job['id'])['status'] == 'paused'
+        engine = FileEngine(source.parent / 'state')
+    item.chmod(0o200)
+    try:
+        with pytest.raises(PermissionError):
+            run(engine, job)
+        assert not (target / item.name).exists()
+        assert engine.transfers.get(job['id'])['errors'][0]['key'] == 'history_error_permission'
+    finally:
+        item.chmod(0o600)
+    run(engine, job)
+    assert (target / item.name).read_bytes() == item.read_bytes()
+    assert len(engine.history) == 1

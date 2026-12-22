@@ -100,6 +100,30 @@ def locations(monitor):
     return result
 
 
+def smb_has_open_files(path):
+    """GVFS can detach an SMB share even when its FUSE files are open."""
+    prefix = path.rstrip('/') + '/'
+    user = os.getuid()
+    with os.scandir('/proc') as processes:
+        for process in processes:
+            if not process.name.isdecimal():
+                continue
+            try:
+                if process.stat(follow_symlinks=False).st_uid != user:
+                    continue
+                with os.scandir(os.path.join(process.path, 'fd')) as descriptors:
+                    for descriptor in descriptors:
+                        try:
+                            opened = os.readlink(descriptor.path)
+                        except (FileNotFoundError, PermissionError, ProcessLookupError):
+                            continue
+                        if opened == path or opened.startswith(prefix):
+                            return True
+            except (FileNotFoundError, PermissionError, ProcessLookupError):
+                continue
+    return False
+
+
 def removal_target(monitor, request):
     """Revalidate the selected mount and every affected sibling before removal."""
     planned = request
@@ -121,6 +145,9 @@ def removal_target(monitor, request):
         if selected not in expected:
             raise RuntimeError('Der ausgewählte Datenträger wurde geändert. / The selected drive has changed.')
         drive = mount.get_drive()
+        if selected[2] and urlsplit(selected[0]).scheme == 'smb' and smb_has_open_files(selected[2]):
+            raise RuntimeError('Die Freigabe wird noch verwendet. Schliesse offene Dateien und versuche es erneut. / '
+                               'The share is still in use. Close open files and try again.')
     if planned.get('physical_removal'):
         method = physical_removal(drive)
         drive_id = planned.get('drive_id')
@@ -153,6 +180,20 @@ def provider_file(path, monitor):
     return Gio.File.new_for_path(path)
 
 
+def ntfs_creation_time(path):
+    try:
+        raw = os.getxattr(path, 'system.ntfs_crtime_be', follow_symlinks=False)
+    except OSError:
+        return None
+    if len(raw) != 8:
+        return None
+    ticks = int.from_bytes(raw, 'big')
+    if ticks:
+        # NTFS stores 100-nanosecond intervals since 1601-01-01 UTC.
+        return (ticks - 116_444_736_000_000_000) / 10_000_000
+    return None
+
+
 def properties(path, monitor):
     file = provider_file(path, monitor)
     info = file.query_info('standard::*,time::*,owner::*,unix::mode,access::*',
@@ -183,6 +224,9 @@ def properties(path, monitor):
         result['readonly'] = fs.get_attribute_boolean('filesystem::readonly') if fs.has_attribute('filesystem::readonly') else None
     except GLib.Error:
         pass
+    if (result['created'] is None and result.get('filesystem') in ('fuse', 'fuseblk', 'ntfs', 'ntfs3')
+            and file.is_native() and info.get_file_type() in (Gio.FileType.REGULAR, Gio.FileType.DIRECTORY)):
+        result['created'] = ntfs_creation_time(file.get_path())
     return result
 
 
@@ -425,6 +469,7 @@ def main():
         loop.quit()
 
     key = request['id']
+    volume = None
     if action in ('connect', 'browse-shares', 'connect-location'):
         target = Gio.File.new_for_uri(key)
         target.mount_enclosing_volume(
@@ -433,6 +478,8 @@ def main():
         volume = next((v for v in monitor.get_volumes() if identity(v) == key), None)
         if volume is None:
             raise RuntimeError('Volume no longer available')
+        if volume.get_mount():
+            return locations(monitor)
         volume.mount(Gio.MountMountFlags.NONE, operation, None, done, 'mount_finish')
     elif action in ('eject', 'unmount'):
         target, physical = removal_target(monitor, key)
@@ -442,6 +489,10 @@ def main():
         raise ValueError('Unknown action')
     loop.run()
     if errors:
+        # UDisks can report an already mounted volume as a generic GIO
+        # error when the desktop mounted it while this request was pending.
+        if volume is not None and volume.get_mount():
+            return locations(monitor)
         if login:
             raise SmbLoginError(errors[0])
         raise RuntimeError(errors[0])
@@ -456,6 +507,54 @@ def main():
             result['existing_smb_login'] = True
         return result
     return locations(monitor)
+
+
+def file_transfer():
+    """Register the selected files until the drag source closes stdin."""
+    paths = json.loads(sys.stdin.readline())
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    service = 'org.freedesktop.portal.Documents'
+    path = '/org/freedesktop/portal/documents'
+    interface = 'org.freedesktop.portal.FileTransfer'
+
+    def call(name, args, signature='()'):
+        return bus.call_sync(service, path, interface, name, args, GLib.VariantType.new(signature),
+                             Gio.DBusCallFlags.NONE, 1500, None)
+
+    options = GLib.Variant('(a{sv})', ({'autostop': GLib.Variant('b', False)},))
+    key, = call('StartTransfer', options, '(s)').unpack()
+    try:
+        # Session buses limit the number of descriptors per message.
+        for index in range(0, len(paths), 12):
+            fds = Gio.UnixFDList.new()
+            handles = []
+            for selected in paths[index:index + 12]:
+                before = os.lstat(selected)
+                if not (stat.S_ISREG(before.st_mode) or stat.S_ISDIR(before.st_mode)):
+                    raise ValueError('Unsupported portal entry')
+                fd = os.open(selected, os.O_PATH | os.O_CLOEXEC)
+                try:
+                    opened = os.fstat(fd)
+                    if (opened.st_dev, opened.st_ino, opened.st_mode) != (before.st_dev, before.st_ino, before.st_mode):
+                        raise ValueError('Portal entry changed')
+                    handles.append(fds.append(fd))
+                finally:
+                    os.close(fd)
+            bus.call_with_unix_fd_list_sync(service, path, interface, 'AddFiles',
+                GLib.Variant('(saha{sv})', (key, handles, {})), GLib.VariantType.new('()'),
+                Gio.DBusCallFlags.NONE, 1500, fds, None)
+        print(key, flush=True)
+        sys.stdin.read(1)
+    finally:
+        call('StopTransfer', GLib.Variant('(s)', (key,)))
+
+
+if __name__ == '__main__' and sys.argv[1:] == ['file-transfer']:
+    try:
+        file_transfer()
+    except (BrokenPipeError, GLib.Error, OSError, ValueError):
+        sys.exit(1)
+    sys.exit(0)
 
 
 if __name__ == '__main__':

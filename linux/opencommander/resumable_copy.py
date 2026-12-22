@@ -9,12 +9,13 @@ import errno
 import os
 from pathlib import Path
 import shutil
+import sys
 import stat
 import tempfile
 import time
 
 from . import cloud_checksums, cloud_readback, dropbox_exports
-from .operations import (Cancelled, ConflictChanged, SafetyError, exists, selected_roots,
+from .operations import (Cancelled, ConflictChanged, SafetyError, UndoConflict, exists, selected_roots,
                          validate_target, unique_path, rename_new, safe_snapshot, recorded_snapshot,
                          fingerprint, history_error_key)
 from .transfer_store import allows_alternate_name, mount_identity, prepare_component_budget, same_volume, verify_drop
@@ -156,6 +157,13 @@ def copy_file(engine, source, target):
         algorithm, expected = cloud_checksums.provider_checksum(stamp)
     elif export_proof is not None:
         algorithm, expected = 'sha256', export_proof['sha256']
+    # Check denied reads before saving or comparing permission bits. Otherwise
+    # restoring the original access can look like a source change on retry.
+    if os.name == 'posix' and stat.S_ISREG(info.st_mode) and not job.get('move'):
+        owner_readable = info.st_uid == os.geteuid() and info.st_mode & stat.S_IRUSR
+        if not owner_readable and not os.access(source, os.R_OK):
+            # Let the real open decide and preserve its precise error.
+            os.close(open_regular(source, os.O_RDONLY))
     current = signature(info)
     if saved and saved['source'] != current:
         raise SafetyError(f'Quelle seit Pause geändert / Source changed since pause: {source}')
@@ -641,6 +649,13 @@ def finish_move(engine, job, index, root, operation, guards, scope=None):
         if receipt is not None:
             cloud_readback.confirm_metadata(engine, scope, target, receipt)
             cloud_readback.remember_publication(engine, record, scope, receipt)
+        onedrive_return = None
+        if (sys.platform.startswith('linux') and scope is None and version and version.get('profile')
+                and not version['external'] and version['scope']['kind'] == 'onedrive' and not version['stamp'][2]):
+            from .onedrive_move_undo import binding
+
+            onedrive_return = binding(engine, version)
+        predecessor = engine.verify_move_predecessor(operation, source, target) if scope is None else None
         engine.check_cancel()
         verify_mounts(guards)
         container = Path(tempfile.mkdtemp(prefix='.OpenCommanderMove-', dir=source.parent))
@@ -651,6 +666,10 @@ def finish_move(engine, job, index, root, operation, guards, scope=None):
         with engine.history_lock:
             record['kind'] = 'move'
             record['source_backup'] = root['source_backup']
+            if onedrive_return is not None:
+                record['onedrive_return'] = onedrive_return
+            if predecessor is not None:
+                record['move_predecessor'] = predecessor
             engine.save()
         engine.transfers.save(job)
     elif scope is not None and not record.get('cloud_publication', {}).get('stamps'):
@@ -660,8 +679,25 @@ def finish_move(engine, job, index, root, operation, guards, scope=None):
     if backup.parent.parent != source.parent or not backup.parent.name.startswith('.OpenCommanderMove-') or backup.name != source.name or is_link(backup.parent):
         raise SafetyError('Ungültiger Verschiebe-Zwischenstand / Invalid move recovery path')
     # A restart must verify the only published original before continuing cleanup.
-    if recorded_snapshot(record, target, engine.check_cancel) != record['snapshot'] or record['snapshot'] is None:
-        raise SafetyError('Ziel geändert; Quellkopie bleibt erhalten / Changed target; source backup retained')
+    snapshot = recorded_snapshot(record, target, engine.check_cancel)
+    if snapshot != record['snapshot'] or snapshot is None:
+        changed = 'Ziel geändert; Quellkopie bleibt erhalten / Changed target; source backup retained'
+        proof = record.get('cloud_publication') or {}
+        if (snapshot is None or record['snapshot'] is None or record.get('snapshot_version') != 2
+                or not scope or scope['kind'] != 'drive' or scope.get('external_config') or proof.get('scope') != scope
+                or not (proof.get('stamps') or {}).get('.', ('', '', False))[2]):
+            raise SafetyError(changed)
+        # Drive's mounted folder metadata can settle after provider readback.
+        # Keep the original provider tree and require matching mounted bytes.
+        try:
+            cloud_readback.verify_managed_drive_folder(engine, target, proof)
+        except UndoConflict:
+            raise SafetyError(changed) from None
+        if recorded_snapshot(record, target, engine.check_cancel) != snapshot:
+            raise SafetyError(changed)
+        with engine.history_lock:
+            record['snapshot'] = snapshot
+            engine.save()
     engine.report_transfer('cleanup', source.name)
     verify_mounts(guards)
     if scope is not None:
@@ -847,7 +883,25 @@ def finish_history(engine, job, operation):
     engine.finish(operation)
 
 
+class OneDriveFolderVerificationPending(SafetyError):
+    """The published folder still needs provider readback before Undo."""
+
+
+def block_transfer(job, error):
+    message = str(error)
+    job.update(status='blocked', error=message, last_error=message)
+    failure = dict(time=time.time(), message=message)
+    if key := transfer_error_key(job, error):
+        failure['key'] = key
+    job['errors'] = (job.get('errors', []) + [failure])[-20:]
+
+
 def transfer_error_key(job, error):
+    from .cloud_trash import CloudConnectionChanged
+    if isinstance(error, CloudConnectionChanged):
+        return 'transfer_error_cloud_binding'
+    if isinstance(error, OneDriveFolderVerificationPending):
+        return 'transfer_error_onedrive_folder_unverified'
     from .filesystem import remote_filesystem
 
     key = history_error_key(error)
@@ -1333,7 +1387,15 @@ def transfer(engine, identifier):
                                         (root['status'] == 'published' or (direct_cloud and root['status'] == 'renamed')))
                 cloud_creation = None
                 if creation:
-                    stamps = cloud_readback.verify(engine, job, index, target, destination_scope)
+                    try:
+                        stamps = cloud_readback.verify(engine, job, index, target, destination_scope)
+                    except Cancelled:
+                        raise
+                    except (cloud_readback.CloudError, OSError, SafetyError) as error:
+                        if (creation_folder and destination_scope['kind'] == 'onedrive'
+                                and root['status'] == 'published' and record is None):
+                            raise OneDriveFolderVerificationPending(str(error)) from error
+                        raise
                     cloud_targets.verify_empty_creation(target, folder=creation_folder)
                     cloud_creation = dict(scope=destination_scope, stamps=stamps)
                     if record is not None and record.get('cloud_creation') != cloud_creation:
@@ -1414,12 +1476,7 @@ def transfer(engine, identifier):
                 operation = new_operation(engine, job)
                 job['operation'] = operation['id']
             operation['archive_failures'] = failed_extraction['failures']
-        job.update(status='blocked', error=str(error))
-        job['last_error'] = str(error)
-        failure = dict(time=time.time(), message=str(error))
-        if key := transfer_error_key(job, error):
-            failure['key'] = key
-        job['errors'] = (job.get('errors', []) + [failure])[-20:]
+        block_transfer(job, error)
         store.save(job)
         raise
     finally:

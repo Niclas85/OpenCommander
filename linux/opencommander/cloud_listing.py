@@ -12,22 +12,38 @@ from . import provider_process
 
 
 class CloudError(RuntimeError):
-    def __init__(self, message, retryable=False, cooldown=10, *, authentication=False):
+    def __init__(self, message, retryable=False, cooldown=10, *, authentication=False, access_rejected=False):
         super().__init__(message)
         self.retryable = retryable
         self.cooldown = cooldown
         self.authentication = authentication
+        self.access_rejected = access_rejected
 
 
 class CloudRows(list):
-    def __init__(self, rows, warning=''):
+    def __init__(self, rows, warning='', *, retry_at=None):
         super().__init__(rows)
         self.warning = warning
+        self.retry_at = retry_at
 
 
-def provider_error(stderr):
+def provider_error(stderr, *, kind=None):
     # Only classify stderr: never display provider output or credential fragments.
     value = stderr.lower()
+    if re.search(r'(?:^|:\s*)(?:407\s+)?proxy authentication required(?:[.\s]|$)', value, re.MULTILINE):
+        return CloudError('Der Proxy verlangt eine Anmeldung. Prüfe die Proxy-Zugangsdaten. / '
+                          'The proxy requires authentication. Check the proxy credentials.')
+    if any(marker in value for marker in (
+            'tls: failed to verify certificate', 'x509: certificate', 'certificate verify failed')):
+        return CloudError('Das TLS-Zertifikat konnte nicht geprüft werden. Prüfe den Servernamen und die Zertifikatskette. / '
+                          'Could not verify the TLS certificate. Check the server name and certificate chain.')
+    if kind == 'iclouddrive':
+        from .cloud_config import ICloudLoginError
+        apple = ICloudLoginError(stderr)
+        if apple.key in ('icloud_error_expired', 'icloud_error_web_access'):
+            return CloudError(str(apple), authentication=True)
+        if apple.key in ('icloud_error_network', 'icloud_error_unavailable', 'icloud_error_limit'):
+            return CloudError(str(apple), retryable=True, cooldown=apple.retry_seconds or 10)
     if 'defaultperminuteperproject' in value:
         return CloudError('Google-Anfragelimit der gemeinsamen Anwendung erreicht. Unter Einstellungen → Online-Orte '
                           'eine eigene Google-Client-ID verwenden und erneut anmelden. Bitte mindestens eine Minute warten. / '
@@ -43,20 +59,26 @@ def provider_error(stderr):
         "pcloud error: invalid 'access_token' provided. (2094)",
         "pcloud error: revoked 'access_token' provided",
     ))
+    status = re.search(r'(?m)(?:^\s*|:\s+|\bhttp(?:/[\d.]+)?\s+)(?:401(?:\s+unauthorized\b|\s*$)|unauthorized\s*$)', value)
+    google_unauthorized = kind == 'drive' and re.search(r'\bgoogleapi: error 401[:,]', value)
     if pcloud_token_rejected or any(term in value for term in (
-            'invalid_grant', 'invalid refresh token', 'refresh token expired', 'refresh token revoked',
+            'invalid_grant', 'invalid_access_token', 'invalid refresh token', 'refresh token expired', 'refresh token revoked',
+            "token expired and there's no refresh token",
             "couldn't decrypt password", 'invalid credentials', 'invalid session')):
         return CloudError('Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Verbindungen erneut anmelden. / Sign in again',
-                          authentication=True)
+                          authentication=True, access_rejected=bool(google_unauthorized))
+    # A filename can occur in both the log prefix and the reported path.
+    if re.search(r'\b403\s+(?:forbidden|permission denied)\b', value):
+        return CloudError('Zugriff verweigert. Zugriffsrechte prüfen. / Access denied. Check permissions.')
     # A rejected access token can still be renewed using the saved login.
-    if re.search(r'\b401\b', value) or any(term in value for term in (
-            'unauthorized', 'invalidauthenticationtoken', 'token expired')):
+    if status or google_unauthorized or any(term in value for term in (
+            'invalidauthenticationtoken', 'token expired', 'expired_access_token')):
         return CloudError('Cloud-Dienst akzeptiert den Zugriff gerade nicht. Erneut laden. / Cloud access temporarily rejected; retry.',
-                          True)
+                          True, access_rejected=True)
     return CloudError('Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable')
 
 
-def query(command, cancel, deadline, *, environment=None, single_item=False):
+def query(command, cancel, deadline, *, environment=None, single_item=False, kind=None, recover_access=None):
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
     environment = host_environment() if environment is None else environment
@@ -67,7 +89,10 @@ def query(command, cancel, deadline, *, environment=None, single_item=False):
     except subprocess.TimeoutExpired:
         raise CloudError('Cloud antwortet nicht rechtzeitig. Erneut laden oder Verbindung prüfen. / Cloud request timed out', True) from None
     if result.returncode:
-        raise provider_error(result.stderr)
+        error = provider_error(result.stderr, kind=kind)
+        if recover_access and error.access_rejected:
+            return recover_access(cancel, deadline, error)
+        raise error
     try:
         rows = json.loads(result.stdout)
         valid = (isinstance(rows, dict) if single_item else
@@ -99,10 +124,23 @@ def _direct_query(command, cancel, deadline, environment):
                 process.communicate()
 
 
+class _ListingReaders:
+    """The provider can stop once every reader of this exact listing has left."""
+
+    def __init__(self, lock):
+        self.lock = lock
+        self.events = {}
+
+    def is_set(self):
+        with self.lock:
+            return all(event.is_set() for event in self.events.values())
+
+
 class CloudListings:
     def __init__(self):
         self.lock = threading.Lock()
         self.locks = weakref.WeakValueDictionary()
+        self.readers = {}
         self.cache = OrderedDict()
         self.cooldowns = {}
         self.revision = 0
@@ -127,13 +165,32 @@ class CloudListings:
             self.cache.clear()
             self.cooldowns.clear()
 
-    def read(self, key, command, cancel, timeout=30, *, environment=None):
+    def read(self, key, command, cancel, timeout=30, *, environment=None, kind=None, retry_at=None,
+             recover_access=None):
         requested = time.monotonic()
         deadline = requested + timeout
         with self.lock:
             self.request_serial += 1
             request_id = self.request_serial
             serial = self.locks.setdefault(key, threading.Lock())
+            readers = self.readers.setdefault(key, _ListingReaders(self.lock))
+            readers.events[request_id] = cancel
+        try:
+            result = self._read(key, command, cancel, deadline, environment, kind, request_id, serial, readers,
+                                retry_at, recover_access)
+            # The other pane still needs the cached answer, even if the pane
+            # that started the transport has navigated away.
+            if cancel.is_set():
+                raise RuntimeError('Abgebrochen / Cancelled')
+            return result
+        finally:
+            with self.lock:
+                del readers.events[request_id]
+                if not readers.events:
+                    del self.readers[key]
+
+    def _read(self, key, command, cancel, deadline, environment, kind, request_id, serial, readers, retry_at,
+              recover_access):
         while not serial.acquire(timeout=.05):
             if cancel.is_set():
                 raise RuntimeError('Abgebrochen / Cancelled')
@@ -148,16 +205,21 @@ class CloudListings:
                 cooldown = self.cooldowns.get(key)
                 completed_request = self.completed_requests.get(key, 0)
             # Repeated pane requests share one query; never present old data silently.
-            if cached and completed_request >= request_id and not cooldown:
+            refreshed_since_retry = cached and retry_at is not None and cached[0] >= retry_at
+            if cached and not cooldown and (completed_request >= request_id or refreshed_since_retry):
                 return CloudRows(cached[1])
             if cooldown and now < cooldown[0]:
-                return self.stale(key, cached, cooldown[1])
+                return self.stale(cached, cooldown[1], cooldown[0])
             for attempt in range(3):
                 with self.lock:
                     revision = self.revision
                 try:
-                    rows = (query(command, cancel, deadline) if environment is None else
-                            query(command, cancel, deadline, environment=environment))
+                    options = {} if environment is None else {'environment': environment}
+                    if kind is not None:
+                        options['kind'] = kind
+                    if recover_access is not None:
+                        options['recover_access'] = recover_access
+                    rows = query(command, readers, deadline, **options)
                 except CloudError as error:
                     if not error.retryable:
                         with self.lock:
@@ -167,9 +229,10 @@ class CloudListings:
                     with self.lock:
                         cached = self.cache.get(key)
                     if error.cooldown > 10 or (cached and time.monotonic() - cached[0] < 300):
+                        retry_at = time.monotonic() + error.cooldown
                         with self.lock:
-                            self.cooldowns[key] = (time.monotonic() + error.cooldown, error)
-                        return self.stale(key, cached, error)
+                            self.cooldowns[key] = (retry_at, error)
+                        return self.stale(cached, error, retry_at)
                     remaining = deadline - time.monotonic()
                     if attempt == 2 or remaining <= 2 ** (attempt + 1):
                         with self.lock:
@@ -194,8 +257,8 @@ class CloudListings:
         finally:
             serial.release()
 
-    def stale(self, key, cached, error):
+    def stale(self, cached, error, retry_at):
         if cached and time.monotonic() - cached[0] < 300:
             age = int(time.monotonic() - cached[0])
-            return CloudRows(cached[1], f'Gespeicherte Dateiliste · {age} s alt · {error} / Cached listing')
+            return CloudRows(cached[1], f'Gespeicherte Dateiliste · {age} s alt · {error} / Cached listing', retry_at=retry_at)
         raise error

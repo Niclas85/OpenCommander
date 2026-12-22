@@ -337,8 +337,14 @@ def format_folder_size(report, de):
     if report['complete']:
         return size + '\n' + files
     cause = status[report['limit']][0 if de else 1]
-    details = (f"{report['entries']} geprüfte Einträge · {report['errors']} Lesefehler" if de else
-               f"{report['entries']} entries checked · {report['errors']} read errors")
+    entries, errors = report['entries'], report['errors']
+    if de:
+        entry_label = 'geprüfter Eintrag' if entries == 1 else 'geprüfte Einträge'
+        error_label = 'Lesefehler'
+    else:
+        entry_label = 'entry checked' if entries == 1 else 'entries checked'
+        error_label = 'read error' if errors == 1 else 'read errors'
+    details = f'{entries} {entry_label} · {errors} {error_label}'
     return ('Teilresultat: ' if de else 'Partial result: ') + size + f'\n{files}\n{cause} · {details}'
 
 

@@ -12,7 +12,7 @@ from .cloud_trash import PROVIDER_NAMES, WEBSITES, alias_roots
 from .path_probe import link_stat
 from .controls import ActionRow, connection_path_label, size_desktop_dialog
 from .formatting import local_timestamp
-from .i18n import text
+from .i18n import text, transfer_error_text
 
 
 PAGE_SIZE = 50
@@ -43,7 +43,7 @@ def diagnostic_lines(operation, language):
         previous = ('Früherer Übertragungsfehler' if german else 'Earlier transfer error' if language == 'en'
                     else text(language, 'transfer_previous_error').rstrip(': '))
         key = failure.get('key')
-        yield f'{previous}: {text(language, key)}\n{failure["message"]}' if key else f'{previous}: {failure["message"]}'
+        yield f'{previous}: {transfer_error_text(language, key, failure["message"])}'
     for warning in operation.get('warnings', []):
         yield ('Hinweis: ' if german else 'Note: ') + warning
 

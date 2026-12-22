@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import re
+import stat
 import sys
 import unicodedata
 import uuid
@@ -26,10 +27,18 @@ def case_alias(source, target):
     if source.name == target.name or not same_name_family(source, target):
         return False
     first, second = source.lstat(), target.lstat()
-    if not first.st_ino or (first.st_dev, first.st_ino) != (second.st_dev, second.st_ino):
+    if first.st_dev != second.st_dev or stat.S_IFMT(first.st_mode) != stat.S_IFMT(second.st_mode):
         return False
     names = os.listdir(source.parent)
-    return source.name in names and target.name not in names
+    if source.name not in names or target.name in names:
+        return False
+    if first.st_ino and first.st_ino == second.st_ino:
+        return True
+    # GVFS may give two spellings of a single SMB name different FUSE inodes.
+    # Require one exact directory entry in this name family before staging.
+    from .filesystem import smb_mount_key
+    return (provider_mount(source) is not None and smb_mount_key(source.parent) is not None
+            and not any(name != source.name and same_name_family(source, source.with_name(name)) for name in names))
 
 
 def destination_available(source, target):

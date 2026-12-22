@@ -91,7 +91,11 @@ class PdfPreview(QWidget):
     def restore_zoom_page(self):
         page, location = self.zoom_destination
         navigator = self.view.pageNavigator()
-        if page != navigator.currentPage():
+        if page == navigator.currentPage():
+            # QPdfView scrolls on currentPageChanged. Zoom can move the
+            # page in the layout without changing the navigator's index.
+            navigator.currentPageChanged.emit(page)
+        else:
             navigator.jump(page, location, self.view.zoomFactor())
 
     def unlock(self):

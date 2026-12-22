@@ -22,6 +22,8 @@ def test_google_failure_explains_action_without_echoing_private_reply(error, exp
 @pytest.mark.parametrize('error,expected', [
     ('SRP complete: HTTP error 401 Unauthorized', '401'),
     ('Missing PCS cookies from the request', 'Webzugriff'),
+    ('iCloud session expired (HTTP 401)', 'iCloud-Sitzung abgelaufen'),
+    ('trust token expired', 'neuen Bestätigungscode'),
     ('password: base64 decode failed when revealing password - is it obscured?', 'Passwort'),
 ])
 def test_icloud_auth_failure_explains_category_without_echoing_reply(error, expected):
@@ -96,3 +98,51 @@ def test_icloud_cannot_complete_before_device_verification(tmp_path):
         cloud_config.validate(config, 'oc_test')
     config.write_text(config.read_text() + 'trust_token = synthetic-fixture\ncookies = synthetic-fixture\n')
     cloud_config.validate(config, 'oc_test')
+
+
+def test_config_login_exception_keeps_apple_category_without_provider_reply(tmp_path):
+    config = tmp_path / 'private.conf'
+    config.write_text('[fixture]\ntype = iclouddrive\n')
+    private = 'synthetic-private-provider-reply'
+    failure = cloud_config.config_login_exception(config, 'fixture', 'session expired ' + private)
+    assert isinstance(failure, cloud_config.ICloudLoginError)
+    assert failure.key == 'icloud_error_expired'
+    assert private not in str(failure)
+    assert private not in repr(vars(failure))
+    generic = cloud_config.config_login_exception(config, 'missing', private)
+    assert type(generic) is RuntimeError and private not in str(generic)
+
+
+@pytest.mark.parametrize('provider,reply', [
+    ('iclouddrive', 'session expired'),
+    ('drive', 'rate limit'),
+    ('onedrive', 'unavailable'),
+    (None, 'unavailable'),
+])
+def test_config_login_error_preserves_text_for_cloud_validation(tmp_path, provider, reply):
+    from opencommander.cloud_config import config_login_error
+
+    config = tmp_path / 'fixture.conf'
+    if provider:
+        config.write_text(f'[fixture]\ntype = {provider}\n')
+    private = 'synthetic-private-reply'
+    message = config_login_error(config, 'fixture', reply + ' ' + private)
+    assert isinstance(message, str)
+    assert message == cloud_config.login_error(provider, reply)
+    assert private not in message
+
+
+@pytest.mark.parametrize('service,allowed', [
+    ('', True), ('service = drive', True), ('service = photos', False),
+    ('service = other', False), ('service =', False), ('service = drive\nservice = photos', False),
+])
+def test_icloud_service_selection_before_login_or_listing(tmp_path, service, allowed):
+    config = tmp_path / 'config'
+    config.write_text('[unrelated]\ntype = iclouddrive\nservice = photos\n'
+                      '[fixture]\ntype = iclouddrive\n' + service + '\n')
+    if allowed:
+        with pytest.raises(cloud_config.CloudSetupError, match='Apple-ID'):
+            cloud_config.validate(config, 'fixture', expected_kind='iclouddrive')
+    else:
+        with pytest.raises(cloud_config.CloudSetupError, match='iCloud Drive'):
+            cloud_config.validate(config, 'fixture', expected_kind='iclouddrive')

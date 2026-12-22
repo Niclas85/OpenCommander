@@ -303,25 +303,57 @@ def remote_location(directory):
     if os.name == 'nt':
         from .windows_native import remote_location as windows_remote
         return windows_remote(directory)
+    path, _ = _linux_remote_location(directory)
+    return path is not None
+
+
+def gvfs_ftp_location(directory):
+    """Recognize an FTP submount of GVFS without contacting the server."""
+    if os.name == 'nt':
+        return False
+    path, mount = _linux_remote_location(directory)
+    if mount is None or mount.filesystem != 'fuse.gvfsd-fuse':
+        return False
+    relative = path.relative_to(mount.root).parts
+    return bool(relative and relative[0].startswith(('ftp:', 'ftps:')))
+
+
+def smb_mount_key(directory):
+    """Return the SMB share that owns a directory without contacting the server."""
+    if os.name == 'nt':
+        return None
+    path, mount = _linux_remote_location(directory)
+    if mount is None:
+        return None
+    if mount.filesystem in ('cifs', 'smb3', 'smbfs'):
+        return mount.mount_id, mount.root
+    if mount.filesystem == 'fuse.gvfsd-fuse':
+        relative = path.relative_to(mount.root).parts
+        if relative and relative[0].startswith('smb-share:'):
+            return mount.mount_id, relative[0]
+    return None
+
+
+def _linux_remote_location(directory):
     directory = Path(os.path.abspath(directory))
     mounts = []
     try:
         for mount in linux_mounts():
             if remote_filesystem(mount.filesystem):
-                mounts.append(Path(mount.root))
+                mounts.append((Path(mount.root), mount))
     except OSError:
         pass
     for _ in range(16):
-        if any(mount == directory or mount in directory.parents for mount in mounts):
-            return True
+        matches = (mount for root, mount in mounts if root == directory or root in directory.parents)
+        mount = max(matches, key=lambda item: len(item.root), default=None)
+        if mount is not None:
+            return directory, mount
         # Resolve links only on local ancestors. Never stat/readlink a provider:
         # a local Downloads/OneDrive symlink can otherwise bypass remote guards.
         prefix = Path('/')
         changed = False
         for index, part in enumerate(directory.parts[1:], 1):
             prefix /= part
-            if any(mount == prefix or mount in prefix.parents for mount in mounts):
-                return True
             try:
                 link = os.readlink(prefix)
             except OSError:
@@ -331,5 +363,6 @@ def remote_location(directory):
             changed = True
             break
         if not changed:
-            return False
-    return True  # Cyclic links must not trigger synchronous GUI filesystem probes.
+            return None, None
+    # Cyclic links must not trigger synchronous GUI filesystem probes.
+    return directory, None

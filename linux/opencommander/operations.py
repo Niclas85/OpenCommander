@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import sys
 import ctypes
+from contextlib import ExitStack
 import copy
 import errno
 import hashlib
@@ -47,6 +48,16 @@ class ConflictChanged(SafetyError):
     """The approved destination changed before the replacement was published."""
 
 
+class RecoveryStorageError(SafetyError):
+    """The private operation journal could not be written."""
+
+    key = 'transfer_error_recovery_storage'
+
+    def __init__(self):
+        from .i18n import text
+        super().__init__(text('en', self.key))
+
+
 class PreviewSelectionChanged(SafetyError):
     """A preview's confirmed file no longer owns the selected path."""
 
@@ -71,6 +82,8 @@ if hasattr(errno, 'EDQUOT'):
 def history_error_key(error):
     if isinstance(error, Cancelled):
         return 'history_error_cancelled'
+    if isinstance(error, RecoveryStorageError):
+        return error.key
     if isinstance(error, OSError):
         return HISTORY_ERRNO_KEYS.get(error.errno)
     return None
@@ -377,14 +390,20 @@ class FileEngine:
             raise SafetyError(f'History could not be read: {self.history_file}\n{self.load_error}')
         temp = self.state_dir / f'.history-{uuid.uuid4().hex}'
         try:
-            with temp.open('x', encoding='utf-8') as stream:
-                os.chmod(temp, 0o600)
-                json.dump({'version': 1, 'history': self.history}, stream, ensure_ascii=True, indent=2)
-                stream.flush()
-                os.fsync(stream.fileno())
-            os.replace(temp, self.history_file)
-        finally:
-            temp.unlink(missing_ok=True)
+            try:
+                with temp.open('x', encoding='utf-8') as stream:
+                    os.chmod(temp, 0o600)
+                    json.dump({'version': 1, 'history': self.history}, stream, ensure_ascii=True, indent=2)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                os.replace(temp, self.history_file)
+            finally:
+                temp.unlink(missing_ok=True)
+        except OSError as error:
+            storage_errors = {errno.EACCES, errno.EPERM, errno.EROFS, errno.ENOSPC, getattr(errno, 'EDQUOT', errno.ENOSPC)}
+            if error.errno in storage_errors:
+                raise RecoveryStorageError() from error
+            raise
 
     def begin(self, label):
         self.save()  # Verify recovery storage before modifying user files.
@@ -684,19 +703,21 @@ class FileEngine:
             raise
         return backup
 
-    def copy_to(self, source: Path, target: Path, replace=False):
+    def copy_to(self, source: Path, target: Path, replace=False, *, verify_payload=None):
         staging = Path(tempfile.mkdtemp(prefix='.OpenCommanderTransfer-', dir=native_path(target.parent)))
         try:
             payload = staging / 'payload'
             self.copy_file(source, payload)
             self.check_cancel()
+            if verify_payload is not None:
+                verify_payload(payload)
             return self.publish(payload, target, replace)
         finally:
             # Never discard a displaced original, even after a failed rollback.
             if not exists(staging / 'previous'):
                 shutil.rmtree(staging, ignore_errors=True)
 
-    def move_to(self, source, target, replace=False):
+    def move_to(self, source, target, replace=False, *, verify_payload=None):
         if exists(target):
             if not replace:
                 raise FileExistsError(str(target))
@@ -709,7 +730,10 @@ class FileEngine:
             except OSError as error:
                 if error.errno != errno.EXDEV:
                     raise
-            backup = self.copy_to(source, target)
+            if verify_payload is None:
+                backup = self.copy_to(source, target)
+            else:
+                backup = self.copy_to(source, target, verify_payload=verify_payload)
         try:
             remove_tree(source)
         except OSError as error:
@@ -791,10 +815,25 @@ class FileEngine:
         if not name or name in ('.', '..') or '/' in name or '\0' in name:
             raise SafetyError('Invalid name')
         target = source.parent / name
+        from . import rename_history
+
         operation = self.begin('rename')
         try:
-            rename_new(source, target)
-            self.record(operation, source, target, 'move')
+            if rename_history.same_name_family(source, target) and exists(target) and rename_history.case_alias(source, target):
+                stage, record = rename_history.prepare(self, operation, source, target, rename_history.identity(source))
+                try:
+                    rename_history.move_entry(source, target, stage, rename_new, self.check_cancel)
+                    rename_history.commit(self, record, target)
+                except (OSError, SafetyError):
+                    try:
+                        rename_history.restore(self, operation, record, rename_new)
+                    except (OSError, SafetyError):
+                        # Keep the verified intent if the original name cannot be restored.
+                        pass
+                    raise
+            else:
+                rename_new(source, target)
+                self.record(operation, source, target, 'move')
         finally:
             self.finish(operation)
 
@@ -896,6 +935,80 @@ class FileEngine:
                         error.add_note(str(persistence_error))
             raise
 
+    def _earlier_local_move(self, operation, source):
+        with self.history_lock:
+            earlier = self.history[:self.history.index(operation)]
+            for entry in reversed(earlier):
+                for record in reversed(entry['records']):
+                    if record['destination'] != str(source) and record['source'] != str(source):
+                        continue
+                    if (entry['label'] == record['kind'] == 'move' and record['destination'] == str(source)
+                            and record.get('snapshot_version', 1) == 1 and record['snapshot']
+                            and not record['reverted'] and not record.get('source_backup')):
+                        return entry['id'], record
+                    return None
+        return None
+
+    def verify_move_predecessor(self, operation, source, target):
+        """Tie an onward move to the original file while it still exists."""
+        if not sys.platform.startswith('linux') or not stat.S_ISREG(source.lstat().st_mode):
+            return None
+        predecessor = self._earlier_local_move(operation, source)
+        if predecessor is None:
+            return None
+        from .filesystem import remote_location
+        if remote_location(source) or remote_location(target):
+            return None
+        identifier, earlier = predecessor
+        if recorded_snapshot(earlier, source, self.check_cancel) == earlier['snapshot']:
+            return [identifier, earlier['snapshot']]
+        return None
+
+    def _restore_local_move(self, operation, record, target, source):
+        proof = record.get('move_predecessor')
+        predecessor = self._earlier_local_move(operation, source) if proof else None
+        if (predecessor is None or [predecessor[0], predecessor[1]['snapshot']] != proof
+                or not stat.S_ISREG(target.lstat().st_mode)):
+            self.move_to(target, source)
+            return
+        from .filesystem import remote_location
+        if remote_location(source) or remote_location(target):
+            self.move_to(target, source)
+            return
+        _, earlier = predecessor
+        content = fingerprint(target, self.check_cancel, root_name=source.name, content_only=True)
+        with ExitStack() as opened:
+            staged = {}
+
+            def verify_payload(payload):
+                stream = opened.enter_context(payload.open('rb'))
+                identity = publication_identity(payload)
+                snapshot = fingerprint(payload, self.check_cancel, root_name=source.name)
+                if (fingerprint(payload, self.check_cancel, root_name=source.name, content_only=True) != content
+                        or recorded_snapshot(record, target, self.check_cancel) != record['snapshot']
+                        or not os.path.samestat(os.fstat(stream.fileno()), payload.lstat())):
+                    raise UndoConflict('undo_target_changed', target)
+                staged.update(stream=stream, snapshot=snapshot, identity=identity)
+
+            self.move_to(target, source, verify_payload=verify_payload)
+            if not staged:
+                return  # A same-volume rename preserved the existing proof.
+            restored = safe_snapshot(source)
+            if (restored != staged['snapshot'] or not os.path.samestat(os.fstat(staged['stream'].fileno()), source.lstat())
+                    or staged['identity'] != publication_identity(source)):
+                return  # Keep the older proof if this is no longer the file we restored.
+            with self.history_lock:
+                if self._earlier_local_move(operation, source) != predecessor or earlier['snapshot'] != proof[1]:
+                    return
+                earlier['snapshot'] = restored
+                earlier.pop('undo_error', None)
+                if staged['identity'] is not None:
+                    earlier['publication_identity'] = staged['identity']
+                else:
+                    earlier.pop('publication_identity', None)
+                record['reverted'] = True
+                self._save()
+
     def _undo_operation(self, operation, *, webdav_main=None):
         for record in list(reversed(operation['records'])):
             self.check_cancel()
@@ -955,9 +1068,41 @@ class FileEngine:
                 expected_snapshot = record['snapshot']
                 publication = record.get('cloud_publication')
                 has_local_proof = expected_snapshot is not None and snapshot == expected_snapshot
+                drive_folder_move = (operation['label'] == 'move' and record.get('native_folder_verified')
+                                     and record.get('drive_source'))
+                if (not has_local_proof and snapshot is not None and expected_snapshot is not None
+                        and record['kind'] == 'copy' and (operation['label'] == 'copy' or drive_folder_move)
+                        and not record['backup']
+                        and record.get('snapshot_version') == 2 and publication
+                        and publication['scope']['kind'] == 'onedrive'
+                        and not publication['scope'].get('external_config')
+                        and (publication.get('stamps') or {}).get('.', ('', '', False))[2]):
+                    # Check the provider before retrying a stale FUSE directory
+                    # read. Undo still requires the original local fingerprint.
+                    from .cloud_readback import verify_undo_target
+                    verify_undo_target(self, target, publication)
+                    snapshot = recorded_snapshot(record, target, self.check_cancel, state=self.state_dir)
+                    has_local_proof = snapshot == expected_snapshot
+                creation = record.get('cloud_creation')
+                if (not has_local_proof and snapshot is not None and expected_snapshot is not None
+                        and sys.platform.startswith('linux') and operation['label'] == 'mkdir'
+                        and record['kind'] == 'copy' and not record['backup']
+                        and record.get('snapshot_version') == 2 and creation
+                        and creation['scope']['kind'] == 'onedrive'):
+                    from .cloud_readback import verify_managed_onedrive_empty_folder
+                    verify_managed_onedrive_empty_folder(self, target, creation)
+                    has_local_proof = True
+                    creation = None
                 if publication and publication.get('sha256') and not has_local_proof:
                     from .cloud_readback import verify_managed_pcloud_undo_file
                     verify_managed_pcloud_undo_file(self, target, publication)
+                elif (not has_local_proof and snapshot is not None and expected_snapshot is not None
+                        and operation['label'] == record['kind'] == 'copy' and not record['backup']
+                        and record.get('snapshot_version') == 2 and publication
+                        and publication['scope']['kind'] == 'drive'
+                        and (publication.get('stamps') or {}).get('.', ('', '', False))[2]):
+                    from .cloud_readback import verify_managed_drive_folder
+                    verify_managed_drive_folder(self, target, publication)
                 else:
                     # A failed mount read can hide a provider outage.
                     if publication and expected_snapshot is not None and snapshot in (None, expected_snapshot):
@@ -965,11 +1110,11 @@ class FileEngine:
                         verify_undo_target(self, target, publication)
                     if not has_local_proof:
                         raise UndoConflict('undo_target_changed', target)
-                if proof := record.get('cloud_creation'):
+                if creation:
                     from .cloud_readback import confirm_metadata
                     from .cloud_targets import verify_empty_creation
-                    confirm_metadata(self, proof['scope'], target, proof['stamps'])
-                    verify_empty_creation(target, folder=proof['stamps']['.'][2])
+                    confirm_metadata(self, creation['scope'], target, creation['stamps'])
+                    verify_empty_creation(target, folder=creation['stamps']['.'][2])
                 if record.get('drive_source') and not record.get('drive_source_restored'):
                     from .google_relocation import restore_proof, verify_destination_scope
                     restore_proof(self, record['drive_source'], frozen=target)
@@ -980,7 +1125,11 @@ class FileEngine:
                         raise UndoConflict('undo_target_changed', target)
                     if publication:
                         verify_undo_target(self, target, publication)
-                if record['kind'] == 'move':
+                if record.get('onedrive_return'):
+                    from .onedrive_move_undo import restore
+
+                    restore(self, record, source, target)
+                elif record['kind'] == 'move':
                     if exists(source):
                         raise UndoConflict('undo_source_occupied', source)
                     if record.get('webdav_mount'):
@@ -990,7 +1139,7 @@ class FileEngine:
                     else:
                         source.parent.mkdir(parents=True, exist_ok=True)
                         try:
-                            self.move_to(target, source)
+                            self._restore_local_move(operation, record, target, source)
                         except CleanupError:
                             record['reverted'] = True
                             self.save()

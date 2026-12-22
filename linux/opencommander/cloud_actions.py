@@ -1,4 +1,5 @@
 """Provider actions for saved cloud mounts; never resolve remote paths on the GUI thread."""
+from datetime import datetime
 import os
 from pathlib import Path
 import subprocess
@@ -10,6 +11,7 @@ from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QProgressBar, QApplication
 from .external_cloud import root_for, config_for, remote_for
+from .i18n import text
 from .operations import Cancelled, SafetyError
 from . import cloud_listing, cloud_trash, rclone_runtime
 
@@ -60,6 +62,22 @@ def trusted_link(value, kind):
     return host in LINK_HOSTS[kind]
 
 
+def has_share_version(stamp):
+    if stamp is None:
+        return False
+    modified, hashes, version = stamp[4:]
+    if (isinstance(version, str) and version.strip() or
+            isinstance(hashes, dict) and any(isinstance(value, str) and value.strip() for value in hashes.values())):
+        return True
+    if not isinstance(modified, str) or not modified:
+        return False
+    try:
+        timestamp = datetime.fromisoformat(modified.replace('Z', '+00:00'))
+    except ValueError:
+        return False
+    return timestamp.tzinfo is not None and timestamp.year > 1
+
+
 def share_link(main, profile, relative, entry, cancel, timeout=30):
     if cancel.is_set():
         raise Cancelled('Abgebrochen / Cancelled')
@@ -72,13 +90,17 @@ def share_link(main, profile, relative, entry, cancel, timeout=30):
     scope = cloud_trash.remote_scope(main, profile)
     digest = cloud_trash.configuration_digest(config, remote, kind)
     if (cloud_target(main, entry) != (profile, relative) or entry.path.name != entry.name or
-            not entry.cloud_stamp or entry.cloud_stamp[0] != digest or entry.cloud_stamp[2] != entry.directory):
+            not has_share_version(entry.cloud_stamp) or entry.cloud_stamp[0] != digest or entry.cloud_stamp[2] != entry.directory):
         raise SafetyError(cloud_trash.CHANGED)
     binary = rclone_runtime.binary()
     if not binary:
         raise RuntimeError('Cloud-Backend fehlt / Cloud backend unavailable')
     base = [binary, '--config', str(config), '--ask-password=false', '--contimeout', '5s',
             '--timeout', '10s', '--retries', '1', '--low-level-retries', '1']
+    if kind == 'drive':
+        # rclone normally dereferences Drive shortcuts. Only the selected
+        # object itself may be validated and submitted for sharing.
+        base.append('--drive-skip-shortcuts')
     environment = cloud_trash.environment()
     parent = relative.rpartition('/')[0]
     deadline = time.monotonic() + timeout
@@ -138,16 +160,14 @@ class ShareDialog(QDialog):
         self.cancel = threading.Event()
         self.closed = False
         self.pending = False
-        self.setWindowTitle('Teilen mit Link' if main.language == 'de' else 'Share with link')
+        self.setWindowTitle(text(main.language, 'share_title'))
         self.resize(620, 240)
-        de = main.language == 'de'
         layout = QVBoxLayout(self)
         title = QLabel(f'{profile.get("name", profile.get("label", "Cloud"))} · {entry.name}')
         title.setTextFormat(Qt.PlainText)
         title.setWordWrap(True)
         layout.addWidget(title)
-        self.message = QLabel('„Link erstellen“ erstellt oder verwendet eine Freigabe. Jeder mit dem Link kann lesen; bei Ordnern auch deren Inhalt. Kein automatisches Ablaufdatum. Rechte lassen sich auf der Website des Dienstes verwalten.' if de else
-                             'Create link creates or retrieves a share. Anyone with the link can read the file or folder contents. No automatic expiry. Manage permissions on the provider website.')
+        self.message = QLabel(text(main.language, 'share_disclosure'))
         self.message.setWordWrap(True)
         self.message.setTextFormat(Qt.PlainText)
         layout.addWidget(self.message)
@@ -157,21 +177,21 @@ class ShareDialog(QDialog):
         layout.addWidget(self.progress)
         self.url = QLineEdit()
         self.url.setReadOnly(True)
-        self.url.setPlaceholderText('Freigabelink / Share link')
+        self.url.setPlaceholderText(text(main.language, 'share_link'))
         layout.addWidget(self.url)
         row = QHBoxLayout()
-        self.create = QPushButton('Link erstellen' if de else 'Create link')
+        self.create = QPushButton(text(main.language, 'share_create'))
         self.create.clicked.connect(self.start)
         row.addWidget(self.create)
-        self.copy = QPushButton('Link kopieren' if de else 'Copy link')
+        self.copy = QPushButton(text(main.language, 'share_copy'))
         self.copy.setEnabled(False)
         self.copy.clicked.connect(lambda: QApplication.clipboard().setText(self.url.text()))
         row.addWidget(self.copy)
-        self.open = QPushButton('Link öffnen' if de else 'Open link')
+        self.open = QPushButton(text(main.language, 'share_open'))
         self.open.setEnabled(False)
         self.open.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(self.url.text())))
         row.addWidget(self.open)
-        self.close_button = QPushButton('Schließen' if de else 'Close')
+        self.close_button = QPushButton(text(main.language, 'close'))
         self.close_button.clicked.connect(self.reject)
         row.addWidget(self.close_button)
         self.close_button.setDefault(True)
@@ -185,7 +205,7 @@ class ShareDialog(QDialog):
             return
         self.pending = True
         self.create.setEnabled(False)
-        self.close_button.setText('Abbrechen' if self.main.language == 'de' else 'Cancel')
+        self.close_button.setText(text(self.main.language, 'cancel'))
         self.progress.show()
         self.message.setText('Freigabelink wird erstellt … / Creating share link …')
         task = Task(lambda: share_link(self.main, self.profile, self.relative, self.entry, self.cancel))
@@ -194,7 +214,7 @@ class ShareDialog(QDialog):
             if self.closed or self.main.closing:
                 return
             self.pending = False
-            self.close_button.setText('Schließen' if self.main.language == 'de' else 'Close')
+            self.close_button.setText(text(self.main.language, 'close'))
             self.progress.hide()
             if self.cancel.is_set() and link:
                 error = UnconfirmedShare(LINK_MAY_REMAIN)
@@ -230,16 +250,17 @@ def add_cloud_actions(menu, pane):
     de = main.language == 'de'
     menu.addSeparator()
     submenu = menu.addMenu('Online · ' + profile.get('name', profile.get('label', 'Cloud')))
-    share = submenu.addAction('Teilen mit Link …' if de else 'Share with link …')
     supported = profile['kind'] in LINK_PROVIDERS
-    share.setEnabled(supported and len(entries) == 1 and bool(relative) and entries[0].cloud_stamp is not None and not main.closing)
-    if not supported:
-        share.setToolTip('Für diesen Dienst Freigaben im Browser verwalten. / Manage sharing on the provider website.')
-    elif len(entries) != 1:
-        share.setToolTip('Eine Datei oder einen Ordner auswählen. / Select one file or folder.')
-    elif not entries[0].cloud_stamp:
-        share.setToolTip('Cloud-Ordner neu laden, um die Auswahl zu prüfen. / Reload the cloud folder to verify the selection.')
-    share.triggered.connect(lambda: ShareDialog(main, profile, relative, entries[0]).exec())
+    single_item = len(entries) == 1 and bool(relative)
+    # Keep path copying available even when the listing cannot verify the object and its version.
+    if not supported or not single_item or has_share_version(entries[0].cloud_stamp):
+        share = submenu.addAction(text(main.language, 'share_title') + ' …')
+        share.setEnabled(supported and single_item and not main.closing)
+        if not supported:
+            share.setToolTip('Für diesen Dienst Freigaben im Browser verwalten. / Manage sharing on the provider website.')
+        elif not single_item:
+            share.setToolTip('Eine Datei oder einen Ordner auswählen. / Select one file or folder.')
+        share.triggered.connect(lambda: ShareDialog(main, profile, relative, entries[0]).exec())
     copy = submenu.addAction('Online-Pfad kopieren' if de else 'Copy online path')
     copy.triggered.connect(lambda: QApplication.clipboard().setText('\n'.join('/' + target[1] for target in targets)))
     browser = submenu.addAction('Freigaben im Cloud-Browser verwalten …' if de else 'Manage sharing on provider website …')

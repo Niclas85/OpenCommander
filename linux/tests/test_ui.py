@@ -74,6 +74,91 @@ def window(tmp_path, app):
     app.processEvents()
 
 
+def test_automatic_restore_pauses_cloud_copy_waiting_for_its_completion_card(window, monkeypatch):
+    manager = window.transfers
+    store = window.engine.transfers
+    left, right = (pane.directory for pane in window.panes)
+    source = left / 'published-cloud.txt'
+    source.write_bytes(b'synthetic published cloud file')
+
+    def saved_cloud_job(root_status):
+        job = store.create([source], right, 'keep', cloud_sources={str(source): {'fixture': True}})
+        job.update(status='running', roots=[{'status': root_status}])
+        store.save(job)
+        return job['id']
+
+    published = saved_cloud_job('done')
+    unfinished = saved_cloud_job('copying')
+    submitted = []
+    monkeypatch.setattr(manager, 'submit', submitted.append)
+    manager.restore(automatic=True)
+    assert submitted == [unfinished]
+    assert store.get(published)['status'] == 'paused'
+    assert manager.cards[published].state == 'paused'
+    submitted.clear()
+    manager.restore(automatic=True)
+    assert submitted == [unfinished]
+    submitted.clear()
+    manager.restore()
+    assert set(submitted) == {published, unfinished}
+
+
+def test_retry_transfer_storage_restores_the_saved_manual_pause(tmp_path, app, monkeypatch):
+    import sqlite3
+    from PySide6.QtCore import QSettings
+    from opencommander.transfer_store import TransferStore
+
+    left, right = (tmp_path / name for name in ('left', 'right'))
+    left.mkdir()
+    right.mkdir()
+    source = left / 'paused.txt'
+    source.write_bytes(b'paused transfer')
+    state = tmp_path / 'state'
+    state.mkdir()
+    store = TransferStore(state)
+    job = store.create([source], right, 'keep')
+    job['status'] = 'paused'
+    store.save(job)
+    settings = QSettings(str(state / 'settings.ini'), QSettings.IniFormat)
+    settings.setValue('transfer_manual_pause/' + job['id'], True)
+    settings.sync()
+
+    connect = sqlite3.connect
+    profile_full = True
+
+    def connect_when_space_available(path, *args, **kwargs):
+        if profile_full and path == store.path:
+            raise sqlite3.OperationalError('database or disk is full')
+        return connect(path, *args, **kwargs)
+
+    monkeypatch.setattr(sqlite3, 'connect', connect_when_space_available)
+    main = MainWindow(state, left, right)
+    main.show()
+    try:
+        assert main.status.text() == 'database or disk is full'
+        assert main.retry_transfer_storage_button.isVisible()
+        main.retry_transfer_storage_button.click()
+        assert main.retry_transfer_storage_button.isVisible()
+
+        profile_full = False
+        main.retry_transfer_storage_button.click()
+        assert not main.retry_transfer_storage_button.isVisible()
+        assert main.engine.transfers.jobs() == [job]
+        assert main.transfers.cards[job['id']].state == 'paused'
+        assert not (right / source.name).exists()
+        main.resume_button.click()
+        wait(app, lambda: not main.busy and (right / source.name).exists())
+        assert (right / source.name).read_bytes() == source.read_bytes()
+        assert len(main.engine.history) == 1
+        assert main.engine.transfers.jobs() == []
+    finally:
+        main.close()
+        wait(app, lambda: not main.isVisible(), timeout=20)
+        main.deleteLater()
+        app.sendPostedEvents(None, QEvent.DeferredDelete)
+        app.processEvents()
+
+
 def test_toolbar_copy_and_undo(window, app):
     left, right = window.panes
     window.activate(left)
@@ -657,7 +742,8 @@ def test_waiting_copy_names_blocking_job_and_runs_after_its_cancel(window, app):
     window.transfer(paths=[original],directory=target.directory)
     waiting=next(c for c in window.transfers.cards.values() if c is not blocked)
     assert waiting.state=='waiting' and job['id'][:8] in waiting.title.text()
-    assert 'Wartet auf:' in waiting.details.text()
+    blocker = f"{original.name} [{job['id'][:8]}]"
+    assert window.tr_key('transfer_waiting_jobs').format(jobs=blocker) in waiting.details.text()
     blocked.cancel.click()
     wait(app,lambda:not window.busy and not window.operation_queue)
     assert waiting.state=='complete' and waiting.progress.value()==100
@@ -2183,8 +2269,11 @@ def test_filter_language_and_theme(window, app):
 
 def test_missing_folder_is_reported_not_shown_as_empty(window, app):
     pane = window.panes[0]
-    pane.navigate(pane.directory / 'missing')
-    wait(app, lambda: 'No such file' in pane.message.text())
+    missing = pane.directory / 'missing'
+    with pytest.raises(FileNotFoundError) as error:
+        list(missing.iterdir())
+    pane.navigate(missing)
+    wait(app, lambda: error.value.strerror in pane.message.text() and str(missing) in pane.message.text())
     assert pane.proxy.rowCount() == 0
 
 
@@ -2233,17 +2322,38 @@ def test_text_preview(window, app):
     window.preview_dialog.close()
 
 
+@pytest.mark.parametrize('language, external_label', (
+    ('fr', 'Ouvrir dans l’application par défaut'),
+    ('ar', 'فتح بالتطبيق الافتراضي'),
+    ('zh-Hans', '使用默认应用打开'),
+))
+def test_text_preview_localizes_open_in_default_application(window, app, language, external_label):
+    from PySide6.QtWidgets import QPushButton
+
+    window.change_language(language)
+    left = window.panes[0]
+    wait(app, lambda: len(left.model.entries) == 1)
+    entry, = left.model.entries
+    window.show_preview(entry)
+    external = next(button for button in window.preview_dialog.findChildren(QPushButton)
+                    if button.text() == external_label)
+    wait(app, external.isEnabled)
+    window.preview_dialog.close()
+
+
 @pytest.fixture
 def preview_pdf(tmp_path, app):
-    from PySide6.QtGui import QPainter, QPdfWriter
+    from PySide6.QtGui import QColor, QPainter, QPdfWriter
 
     path = tmp_path / 'Vorschau.pdf'
     writer = QPdfWriter(str(path))
     writer.setResolution(72)
     painter = QPainter(writer)
     assert painter.isActive()
+    painter.fillRect(painter.viewport(), QColor('red'))
     painter.drawText(70, 90, 'OpenCommander 123')
     assert writer.newPage()
+    painter.fillRect(painter.viewport(), QColor('blue'))
     painter.drawText(70, 90, 'OpenCommander 456')
     assert painter.end()
     return path
@@ -2281,6 +2391,7 @@ def test_pdf_preview_renders_and_releases_its_copy(window, app, monkeypatch, pre
     QTest.keyClick(pane.table, Qt.Key_Space)
     wait(app, lambda: hasattr(window, 'preview_dialog') and window.preview_dialog.findChild(PdfPreview))
     dialog = window.preview_dialog
+    dialog.resize(1090, 720)
     panel = dialog.findChild(PdfPreview)
     assert panel.document.pageCount() == 2
     assert 'OpenCommander 123' in panel.document.getAllText(0).text()
@@ -2290,13 +2401,22 @@ def test_pdf_preview_renders_and_releases_its_copy(window, app, monkeypatch, pre
     assert panel.page.text() == '1 / 2' and not panel.previous.isEnabled()
     QTest.mouseClick(panel.following, Qt.LeftButton)
     wait(app, lambda: panel.page.text() == '2 / 2' and not panel.following.isEnabled())
+
+    def center_is_blue():
+        image = panel.view.viewport().grab().toImage()
+        color = image.pixelColor(image.rect().center())
+        return color.blue() > 200 and color.red() < 30
+
+    wait(app, center_is_blue)
     panel.zoom.setCurrentIndex(panel.zoom.findText('200 %'))
     app.processEvents()
     assert panel.view.zoomFactor() == 2.0 and panel.page.text() == '2 / 2'
+    wait(app, center_is_blue)
     panel.zoom.setCurrentIndex(panel.zoom.findText('75 %'))
     panel.zoom.setCurrentIndex(1)
     app.processEvents()
     assert panel.view.zoomMode() == QPdfView.ZoomMode.FitToWidth and panel.page.text() == '2 / 2'
+    wait(app, center_is_blue)
     QTest.mouseClick(panel.previous, Qt.LeftButton)
     wait(app, lambda: panel.page.text() == '1 / 2')
     panel.zoom.setCurrentIndex(panel.zoom.findText('150 %'))
@@ -2414,7 +2534,8 @@ def test_direct_cloud_image_preview_and_thumbnail_verify_listed_bytes(window, ap
          (not window.preview_dialog.current_image.isNull() or window.preview_dialog.retry.isVisible()))
     viewer = window.preview_dialog
     if mode:
-        assert viewer.current_image.isNull() and 'Cloud selection changed' in viewer.message.text()
+        assert viewer.current_image.isNull()
+        assert viewer.message.text() == window.tr_key('preview_cloud_changed')
         assert len(fixture.requests) == (0 if mode == 'detached' else 1)
     else:
         assert viewer.current_image.pixelColor(0, 0) == expected and len(fixture.requests) >= 2
@@ -3450,8 +3571,9 @@ token = {"access_token":"fixture"}
     monkeypatch.setattr(rclone_runtime, 'binary', lambda: 'rclone-fixture')
     monkeypatch.setenv('RCLONE_CONFIG_OC_HEALTHY_TYPE', 'local')
 
-    def query(command, cancel, deadline, *, environment):
+    def query(command, cancel, deadline, *, environment, kind):
         remote = command[-1]
+        assert kind == next(item['kind'] for item in window.online_profiles if item['id'] == remote.split(':')[0])
         calls.append(remote)
         assert 'lsjson' in command and '--ask-password=false' in command
         assert 'RCLONE_CONFIG_OC_HEALTHY_TYPE' not in environment
@@ -4355,6 +4477,126 @@ def test_native_drop_negotiation_protects_sender_and_dispatches_selected_action(
         assert event.isAccepted() and event.dropAction() == Qt.CopyAction
 
 
+@pytest.mark.parametrize('complete_selection', [True, False])
+def test_wayland_move_receipt_waits_for_the_entire_selected_transfer(window, app, monkeypatch, complete_selection):
+    from PySide6.QtCore import QObject
+
+    left, right = window.panes
+    source = left.directory / 'Grüße.txt'
+    second = left.directory / 'Second.txt'
+    second.write_bytes(b'Second source')
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(str(path)) for path in (source, second)])
+    receipt = QObject()
+    mime.setProperty('openCommanderWaylandDropReceipt', receipt)
+    dispatched = []
+
+    def transfer(move, paths, directory, **options):
+        dispatched.append((move, paths, directory, options['on_result'], options['drop']))
+        return True
+
+    monkeypatch.setattr(window, 'transfer', transfer)
+    drop = QDropEvent(QPointF(20, 150), Qt.CopyAction | Qt.MoveAction, mime, Qt.LeftButton, Qt.NoModifier)
+    right.table.dropEvent(drop)
+    assert drop.isAccepted() and drop.dropAction() == Qt.MoveAction
+    assert receipt.property('openCommanderWaylandDropDeferred') is True
+    assert receipt.property('openCommanderWaylandDropResult') is None and not dispatched
+    wait(app, lambda: dispatched)
+    move, paths, destination, after, guards = dispatched[0]
+    assert move and paths == [source, second] and destination == right.directory
+    assert guards['sources'].keys() == {str(source), str(second)}
+    records = [dict(source=str(path), kind='move', snapshot='verified') for path in paths]
+    if not complete_selection:
+        records.pop()
+    after(dict(records=records))
+    assert receipt.property('openCommanderWaylandDropResult') is complete_selection
+
+
+@pytest.mark.parametrize('staged_move', [True, False])
+def test_wayland_reentry_uses_the_compositor_move_only_for_a_staged_drag(window, staged_move):
+    left, right = window.panes
+    source = left.directory / 'Grüße.txt'
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(str(source))])
+    mime.setProperty('openCommanderWaylandOfferAction', Qt.MoveAction.value)
+    window.native_file_drag = dict(paths=(source,), mime=mime, directory=None, move_default=False,
+                                   archive=None, source_entries=None, cloud_sources=None, staged_move=staged_move)
+    drop = QDropEvent(QPointF(20, 150), Qt.CopyAction | Qt.MoveAction, mime, Qt.LeftButton, Qt.NoModifier)
+    right.table.dropEvent(drop)
+    assert drop.isAccepted()
+    assert drop.dropAction() == (Qt.MoveAction if staged_move else Qt.CopyAction)
+    assert window.native_file_drag['move'] is staged_move
+    assert window.native_file_drag['directory'] == right.directory
+    assert not window.engine.transfers.jobs()
+
+
+def test_blocked_wayland_move_rejects_the_receipt_before_resume(window, app, monkeypatch):
+    from PySide6.QtCore import QObject
+
+    left, right = window.panes
+    source = left.directory / 'Grüße.txt'
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(str(source))])
+    receipt = QObject()
+    mime.setProperty('openCommanderWaylandDropReceipt', receipt)
+    run = window.run_copy_job
+
+    def fail(identifier, engine):
+        job = engine.transfers.get(identifier)
+        job['status'] = 'blocked'
+        engine.transfers.save(job)
+        raise PermissionError('Test destination write rejected')
+
+    monkeypatch.setattr(window, 'run_copy_job', fail)
+    drop = QDropEvent(QPointF(20, 150), Qt.CopyAction | Qt.MoveAction, mime, Qt.LeftButton, Qt.NoModifier)
+    right.table.dropEvent(drop)
+    wait(app, lambda: receipt.property('openCommanderWaylandDropResult') is False)
+    job, = window.engine.transfers.jobs()
+    assert job['status'] == 'blocked' and source.exists() and not (right.directory / source.name).exists()
+    monkeypatch.setattr(window, 'run_copy_job', run)
+    window.transfers.resume_one(job['id'])
+    wait(app, lambda: not window.engine.transfers.jobs())
+    assert window.engine.transfers.finished_card(job['id'])['status'] == 'complete'
+    assert receipt.property('openCommanderWaylandDropResult') is False
+
+
+def test_move_conflict_dialog_accepts_escape_while_shift_is_active(window, app):
+    from PySide6.QtCore import QTimer
+
+    cancelled = []
+
+    def press_escape():
+        dialog = app.activeModalWidget()
+        QTest.keyClick(dialog, Qt.Key_Escape, Qt.ShiftModifier)
+        cancelled.append(dialog.clickedButton() == dialog.escapeButton())
+        if dialog.isVisible():
+            dialog.reject()
+
+    QTimer.singleShot(0, press_escape)
+    assert window.transfer_conflict_choice('test.txt', window.panes[0].directory, True) is None
+    assert cancelled == [True]
+
+
+def test_wayland_move_rejects_a_cancelled_conflict_prompt(window, app, monkeypatch):
+    from PySide6.QtCore import QObject
+
+    left, right = window.panes
+    source = left.directory / 'Grüße.txt'
+    target = right.directory / source.name
+    target.write_bytes(b'Existing destination')
+    monkeypatch.setattr(window, 'transfer_conflict_choice', lambda *_args, **_kwargs: None)
+    receipt = QObject()
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(str(source))])
+    mime.setProperty('openCommanderWaylandDropReceipt', receipt)
+    drop = QDropEvent(QPointF(20, 150), Qt.CopyAction | Qt.MoveAction, mime, Qt.LeftButton, Qt.NoModifier)
+    right.table.dropEvent(drop)
+    wait(app, lambda: receipt.property('openCommanderWaylandDropResult') is False)
+    assert drop.isAccepted() and drop.dropAction() == Qt.MoveAction
+    assert not window.engine.transfers.jobs() and not window.engine.history
+    assert source.read_text() == 'Hello from OpenCommander' and target.read_bytes() == b'Existing destination'
+
+
 @pytest.mark.parametrize('drag', [True, False])
 def test_transfer_rechecks_target_after_conflict_dialog(window, app, monkeypatch, drag):
     left, right = window.panes
@@ -4813,7 +5055,7 @@ def test_external_writeback_move_waits_for_provider_bytes(window, app, monkeypat
         assert result.at(0)[0] is None and not requests
         assert source.read_bytes() == target.read_bytes() == payload
         [card] = window.transfers.cards.values()
-        assert 'Uploadstatus offen' in card.title.text()
+        assert window.tr_key('transfer_state_unconfirmed') in card.title.text()
         assert cloud_targets.UNVERIFIED in window.engine.history[-1]['warnings']
         return
     wait(app, verifying.is_set)
@@ -4835,8 +5077,18 @@ def test_external_writeback_move_waits_for_provider_bytes(window, app, monkeypat
         if resume == 'different_account':
             assert str(result.at(1)[0]) == cloud_trash.CHANGED
             assert len(requests) == before and source.read_bytes() == payload
-            assert window.engine.transfers.get(job['id'])['status'] == 'blocked'
-            return
+            stopped = window.engine.transfers.get(job['id'])
+            assert stopped['status'] == 'blocked'
+            assert stopped['errors'][-1]['key'] == 'transfer_error_cloud_binding'
+            assert window.tr_key('transfer_error_cloud_binding') in card.render()
+            authorize('restored-access', 'first-account')
+            card.resume.click()
+            wait(app, lambda: result.count() == 3)
+            operation = window.engine.history[-1]
+            assert operation['transfer_errors'][-1]['key'] == 'transfer_error_cloud_binding'
+            from opencommander.history_ui import diagnostic_lines
+            assert any(window.tr_key('transfer_error_cloud_binding') in line
+                       for line in diagnostic_lines(operation, window.language))
     else:
         synced.set()
         wait(app, lambda: result.count() == 1)
@@ -5018,6 +5270,8 @@ def test_native_hover_scrolls_list_before_any_drop(window, app):
     right.refresh()
     wait(app, lambda: right.proxy.rowCount() == 30)
     table = right.table
+    # This synthetic drag uses one viewport coordinate throughout the gesture.
+    table.setFixedSize(360, 300)
     scrollbar = table.verticalScrollBar()
     assert scrollbar.maximum() > 0
     scrollbar.setValue(0)
@@ -5129,7 +5383,8 @@ def test_history_thumbnail_only_reads_local_materialised_candidates(window, app,
     assert panel.cards[0].thumbnail_label.pixmap().isNull()
     panel.list.scrollToBottom()
     wait(app, lambda: 1 in panel.cards and not panel.cards[1].thumbnail_label.pixmap().isNull())
-    assert panel.preview_pool is not window.thumbnails.pool
+    assert panel.preview_pool is not window.thumbnails.local_pool
+    assert panel.preview_pool is not window.thumbnails.online_pool
     assert captured == [target]
 
 
@@ -5227,6 +5482,32 @@ def test_history_persists_undo_conflict_and_displays_it_in_the_current_language(
     assert result.at(1)[0] is None and not window.engine.history
     assert source.read_bytes() == payload and not target.exists()
     assert unrelated.read_bytes() == b'Neue unabhaengige Datei'
+
+
+@pytest.mark.parametrize('language,title,folder_text,close', [
+    ('de', 'Teilen mit Link', 'Ordnerinhalt', 'Schließen'),
+    ('fr', 'Partager par lien', 'contenu du dossier', 'Fermer'),
+    ('ja', 'リンクで共有', 'フォルダーの内容', '閉じる'),
+])
+def test_folder_share_localizes_disclosure_and_closes_without_request(
+        window, monkeypatch, language, title, folder_text, close):
+    from types import SimpleNamespace
+    from PySide6.QtCore import Qt
+    from opencommander import cloud_actions
+
+    window.change_language(language)
+    entry = SimpleNamespace(name='QA 100% %@', directory=True)
+    profile = dict(name='QA Online')
+    monkeypatch.setattr(cloud_actions, 'share_link', lambda *args: pytest.fail('Share submitted on close'))
+    dialog = cloud_actions.ShareDialog(window, profile, entry.name, entry)
+    assert dialog.windowTitle() == title
+    assert folder_text in dialog.message.text()
+    assert dialog.layout().itemAt(0).widget().text() == f'QA Online · {entry.name}'
+    assert dialog.layout().itemAt(0).widget().textFormat() == Qt.PlainText
+    assert dialog.close_button.text() == close
+    assert not dialog.url.text() and not dialog.copy.isEnabled() and not dialog.open.isEnabled()
+    dialog.close_button.click()
+    assert dialog.closed and not dialog.pending
 
 
 def test_history_localizes_a_saved_filesystem_failure_and_keeps_technical_details(window, app, monkeypatch):
@@ -5949,6 +6230,66 @@ def test_bounded_text_preview_preserves_utf8_at_the_limit(window, tmp_path):
     assert window.format_text_preview(text_snapshot(path)) == window.tr_key('preview_text_unsupported')
     path.write_bytes(b'hello\0world')
     assert window.format_text_preview(text_snapshot(path)) == window.tr_key('preview_text_unsupported')
+
+
+def test_preview_removal_message_is_available_in_every_interface_language():
+    from opencommander.i18n import language_choices, text
+
+    languages = [code for code, _ in language_choices()]
+    messages = [text(code, 'preview_remove_changed') for code in languages]
+    assert {'de', 'en', 'fr', 'ar', 'zh-Hans'} <= set(languages)
+    assert all(message.strip() and message != 'preview_remove_changed' for message in messages)
+    assert len(set(messages)) == len(languages)
+
+
+@pytest.mark.parametrize(('language', 'changed'), [
+    ('en', True), ('en', False), ('fr', True), ('ar', True), ('zh-Hans', True),
+])
+def test_cloud_document_removal_rejects_stale_preview(window, app, monkeypatch, language, changed):
+    from PySide6.QtWidgets import QLabel, QPushButton
+    from opencommander import cloud_trash, online_ui
+    from opencommander.filesystem import Entry
+    from opencommander.operations import SafetyError
+
+    window.change_language(language)
+    profile = dict(kind='pcloud', id='oc_docs', name='QA')
+    window.online_profiles = [profile]
+    path = online_ui.mount_path(window.state_dir, profile['id']) / 'note.txt'
+    cached = window.state_dir / 'previews' / 'test' / path.name
+    cached.parent.mkdir(parents=True, exist_ok=True)
+    cached.write_bytes(b'original')
+    entry = Entry(path.name, path, False, 8, cloud_stamp=('fixture', 'item', False, 8))
+    monkeypatch.setattr(window, 'materialize', lambda *args, **kwargs: cached)
+    monkeypatch.setattr(window, 'confirm_removal', lambda *args: True)
+
+    def reject(*args, **kwargs):
+        raise SafetyError(cloud_trash.CHANGED if changed else 'Offline')
+
+    monkeypatch.setattr(cloud_trash, 'execute', reject)
+    window.show_preview(entry)
+    dialog = window.preview_dialog
+    remove = dialog.findChild(QPushButton, 'documentPreviewTrash')
+    wait(app, remove.isEnabled)
+    finished = QSignalSpy(window.operation_finished)
+    remove.click()
+    wait(app, lambda: finished.count() == 1)
+    expected = window.tr_key('preview_remove_changed') if changed else 'Offline'
+    assert any(label.text() == expected for label in dialog.findChildren(QLabel))
+    assert remove.isEnabled() == (not changed)
+    assert dialog.layoutDirection() == window.layoutDirection()
+    external = next(b for b in dialog.findChildren(QPushButton) if b.text() == window.tr_key('open_external'))
+    close = next(b for b in dialog.findChildren(QPushButton) if b.text() == window.tr_key('close'))
+    assert (close.x() < external.x()) == (language == 'ar')
+    from opencommander import desktop_open
+    callbacks = []
+    monkeypatch.setattr(desktop_open, 'request_open', lambda *args, **kwargs: callbacks.append(kwargs['finished']))
+    external.click()
+    assert not remove.isEnabled()
+    callbacks.pop()(False)
+    assert external.isEnabled()
+    assert remove.isEnabled() == (not changed)
+    assert not window.engine.history
+    dialog.close()
 
 
 @pytest.mark.parametrize('replaced', [False, True], ids=['remove-and-undo', 'replacement'])
@@ -8334,6 +8675,47 @@ def test_onedrive_button_starts_browser_flow_without_expert_questions(window, ap
     dialog.close()
 
 
+@pytest.mark.parametrize('language,connect,web,password,sms', [
+    ('fr', 'Se connecter avec un identifiant Apple', 'sans connecter', 'mot de passe', 'Demander un code par SMS'),
+    ('ar', 'الاتصال باستخدام حساب Apple', 'دون ربط', 'كلمة سر', 'طلب رمز عبر SMS'),
+    ('zh-Hans', '使用 Apple 账户连接', '不会连接', '密码', '请求短信验证码'),
+])
+def test_icloud_localized_setup(window, app, monkeypatch, language, connect, web, password, sms):
+    window.change_language(language)
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData('iclouddrive'))
+    assert dialog.provider.layoutDirection() == Qt.LeftToRight
+    assert dialog.next_button.text() == connect
+    assert web in dialog.icloud_web_button.text()
+    assert connect in dialog.icloud_web_hint.text()
+    assert password in dialog.help.text() and sms in dialog.help.text()
+    assert dialog.layoutDirection() == (Qt.RightToLeft if language == 'ar' else Qt.LeftToRight)
+    opened = []
+    monkeypatch.setattr(dialog, 'open_browser_url', lambda url: opened.append(url) or True)
+    before = list(window.online_profiles)
+    dialog.icloud_web_button.click()
+    assert opened == ['https://www.icloud.com/iclouddrive/']
+    assert connect in dialog.icloud_web_hint.text() and not dialog.pending and window.online_profiles == before
+    dialog.profile = dict(id='oc_fixture', kind='iclouddrive', name='iCloud')
+    dialog.cloud_auth = True
+    for field in ('apple_id', 'password', 'config_2fa', 'config_2fa_sms', 'config_2fa_phone'):
+        dialog.question({'State': '*all-set,fixture', 'Option': {'Name': field, 'IsPassword': field == 'password',
+                                                                  'Help': 'English backend prompt'}})
+        assert dialog.answer.accessibleName() == dialog.auth_field_label.text()
+        assert dialog.help.text() and 'English backend prompt' not in dialog.help.text()
+        if field == 'config_2fa':
+            assert dialog.icloud_sms_button.text() == sms
+    for reason, key in [('session expired', 'expired'), ('missing pcs cookies', 'web_access'),
+                        ('invalid credentials', 'rejected'), ('other', 'failed')]:
+        dialog.question({'Error': reason + ' synthetic-private-reply'})
+        expected = window.tr_key('icloud_error_' + key)
+        assert dialog.status.text() == expected and not expected.startswith('icloud_error_')
+        assert 'synthetic-private-reply' not in dialog.status.text()
+    dialog.state = ''
+    dialog.close()
+
+
 def test_icloud_dialog_explains_apple_credentials_and_masks_password(window, app):
     window.online_locations()
     dialog = window.online_dialog
@@ -8394,6 +8776,29 @@ def test_icloud_backend_failure_returns_to_new_login_instead_of_advanced_state(w
     dialog.close()
 
 
+@pytest.mark.parametrize('field, state, instruction', [
+    ('config_2fa', '2fa_do', 'Neuesten Code eingeben'),
+    ('config_2fa_sms', '2fa_sms_1_sms', 'Letzten SMS-Code eingeben'),
+])
+def test_icloud_code_retry_shows_next_step_without_echoing_reply(window, app, field, state, instruction):
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData('iclouddrive'))
+    dialog.profile = dict(id='oc_fixture', kind='iclouddrive', name='iCloud')
+    dialog.cloud_auth = True
+    option = {'Name': field}
+    dialog.question({'State': state, 'Option': option})
+    dialog.answer.setEditText('123456')
+    dialog.question({'State': state, 'Option': option, 'Error': 'synthetic-private-reply 123456'})
+    assert instruction in dialog.status.text()
+    assert '123456' not in dialog.status.text()
+    assert not dialog.answer.currentText()
+    assert dialog.state == state and dialog.next_button.isEnabled()
+    assert dialog.icloud_sms_button.isVisible() and not window.online_profiles
+    dialog.state = ''
+    dialog.close()
+
+
 @pytest.mark.parametrize('field,state', [('config_2fa','2fa_do'), ('config_2fa_sms','2fa_sms_1_sms')])
 def test_icloud_sms_request_and_resend_reuse_session_without_password_login(window, app, monkeypatch, field, state):
     import threading
@@ -8404,6 +8809,10 @@ def test_icloud_sms_request_and_resend_reuse_session_without_password_login(wind
     # Start with a password step to detect inherited password semantics.
     dialog.question({'State':'*all-set,2,false','Option':{'Name':'password','IsPassword':True}})
     dialog.question({'State':state,'Option':{'Name':field}})
+    if field == 'config_2fa_sms':
+        assert not dialog.icloud_sms_button.isEnabled()
+        dialog.icloud_sms_requested_at -= 31
+        dialog.update_icloud_sms_button()
     dialog.answer.setEditText('old-code-must-not-be-submitted')
     calls=[];entered=threading.Event();release=threading.Event()
     def command(config,args,cancel,**kwargs):
@@ -8471,27 +8880,69 @@ def test_icloud_sms_phone_selection_and_trimmed_code_use_backend_values(window, 
     dialog.state='';dialog.close()
 
 
-def test_cancel_button_stops_current_online_login_worker(window, app, monkeypatch):
+@pytest.mark.parametrize('kind', ['dropbox', 'drive', 'iclouddrive'])
+def test_cancel_button_stops_current_online_login_worker(window, app, monkeypatch, kind):
+    import configparser
     import threading
     from PySide6.QtWidgets import QPushButton
     from opencommander import online_ui
+
     entered = threading.Event()
     monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda _: 'fixture')
+    monkeypatch.setattr('opencommander.public_oauth.select_native', lambda *args: None)
+
     def command(config, arguments, cancel, **kwargs):
+        online_ui.server.write_config(config, arguments[2], {'type': kind})
         entered.set()
         if not cancel.wait(3):
             raise AssertionError('Cancel button did not stop the current login')
         raise RuntimeError('Abgebrochen / Cancelled')
+
     monkeypatch.setattr(online_ui, 'command_json', command)
     window.online_locations()
     dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData(kind))
+    saved = {'type': 'dropbox', 'description': 'Existing test connection'}
+    online_ui.server.write_config(dialog.config, 'oc_saved', saved)
+    window.online_profiles = [dict(id='oc_saved', kind='dropbox', name='Saved')]
     dialog.next()
     wait(app, entered.is_set)
+    before = configparser.ConfigParser(interpolation=None)
+    before.read(dialog.config)
+    assert set(before.sections()) == {'oc_saved', dialog.profile['id']}
     dialog.findChild(QPushButton, 'cancelOnlineLogin').click()
     wait(app, lambda: not dialog.pending)
     assert 'Cancelled' in dialog.status.text()
-    assert not window.online_profiles
+    after = configparser.ConfigParser(interpolation=None)
+    after.read(dialog.config)
+    assert after.sections() == ['oc_saved']
+    assert dict(after['oc_saved']) == saved
+    assert [profile['id'] for profile in window.online_profiles] == ['oc_saved']
+    assert not dialog.state and dialog.profile is None
     dialog.close()
+
+
+@pytest.mark.parametrize('action', ['start_new', 'reject', 'close'])
+@pytest.mark.parametrize('kind', ['drive', 'iclouddrive'])
+def test_abandon_idle_cloud_login_preserves_saved_connection(window, app, action, kind):
+    import configparser
+    from opencommander import online_ui
+
+    window.online_locations()
+    dialog = window.online_dialog
+    pending = dict(id='oc_draft', kind=kind, name='Draft')
+    dialog.profile = pending
+    dialog.state = 'waiting-for-user'
+    saved = dict(id='oc_saved', kind=kind, name='Saved')
+    window.online_profiles = [saved]
+    for profile in (pending, saved):
+        online_ui.server.write_config(dialog.config, profile['id'], {'type': profile['kind']})
+    getattr(dialog, action)()
+    config = configparser.ConfigParser(interpolation=None)
+    config.read(dialog.config)
+    assert config.sections() == ['oc_saved']
+    assert window.online_profiles == [saved]
+    assert not dialog.state and dialog.profile is None
 
 
 @pytest.mark.parametrize('kind,brand', [('onedrive', 'Microsoft'), ('drive', 'Google'),
@@ -8538,6 +8989,36 @@ def test_browser_signal_runs_on_gui_and_ignores_cancelled_flow(window, monkeypat
     dialog.cancel.set()
     dialog.open_browser()
     assert opened == [url]
+    dialog.pending = False
+    dialog.close()
+
+
+def test_pending_sign_in_link_can_be_copied_and_cancelled(window, app, monkeypatch, capsys):
+    from PySide6.QtCore import qWarning
+    from opencommander import online_ui
+
+    def unavailable(url):
+        qWarning(f'Could not launch {url.toString()}')
+        return False
+
+    monkeypatch.setattr(online_ui.QDesktopServices, 'openUrl', unavailable)
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.pending = True
+    url = 'http://127.0.0.1:53682/auth?state=' + 'b' * 22
+    dialog.browser_ready(dialog.cancel, url)
+    assert not dialog.copy_browser_button.isHidden()
+    assert url not in dialog.status.text()
+    diagnostic = capsys.readouterr().err
+    assert url not in diagnostic
+    assert '[sign-in link]' in diagnostic
+    dialog.copy_browser_button.click()
+    assert app.clipboard().text() == url
+    dialog.reject()
+    assert dialog.copy_browser_button.isHidden()
+    assert dialog.browser_url is None
+    dialog.copy_browser_url()
+    assert app.clipboard().text() != url
     dialog.pending = False
     dialog.close()
 
@@ -8742,18 +9223,15 @@ def test_remote_jpg_thumbnails_and_viewer_navigation(window, app, monkeypatch):
         return records
     monkeypatch.setattr(integrations, 'invoke', invoke)
     pane.refresh()
-    wait(app, lambda: pane.proxy.rowCount() == 3)
-    entries = [entry for entry in pane.model.entries if entry.name == 'one.jpg']
-    entry = entries[0]
-    key = window.thumbnails.key(entry, pane)
-    row = pane.model.entries.index(entry)
-    window.thumbnails.get(entry, pane.model, row)
-    wait(app, lambda: key in window.thumbnails.cache)
-    assert window.thumbnails.cache[key] is not None
     try:
-        wait(app, lambda: pane.proxy.rowCount() == 3 and not pane.loading_bar.isVisible())
+        wait(app, lambda: pane.proxy.rowCount() == 3 and pane.loading_bar.isHidden())
     except AssertionError:
         raise AssertionError((str(pane.directory), pane.proxy.rowCount(), pane.message.text(), pane.loading_bar.isVisible(), [item.name for item in pane.model.entries], len(window.tasks), window.pool.activeThreadCount()))
+    entries = [entry for entry in pane.model.entries if entry.name == 'one.jpg']
+    entry = entries[0]
+    row = pane.model.entries.index(entry)
+    # A view can ask for the icon again after a pending worker slot is freed.
+    wait(app, lambda: window.thumbnails.get(entry, pane.model, row) is not None, timeout=15)
     entry = next(item for item in pane.model.entries if item.name == 'one.jpg')
     window.activate(pane)
     window.open_media(entry)
@@ -8875,6 +9353,196 @@ def test_thumbnail_scroll_cancels_offscreen_reads_and_prioritises_visible_rows(w
     finally:
         release.set()
     wait(app, lambda: not cache.pending and not pane.thumbnail_status.isVisible())
+
+
+def test_local_thumbnail_can_finish_while_both_online_slots_wait(window, app, monkeypatch):
+    from threading import Event
+    from PySide6.QtGui import QColor, QImage
+    from opencommander import media
+    from opencommander.filesystem import Entry
+
+    online, local = window.panes
+    online.remote = True
+    waiting = [Entry(f'{n}.png', online.directory / f'{n}.png', False, 32) for n in range(3)]
+    new_local = Entry('new.png', local.directory / 'new.png', False, 32)
+    started = []
+    release = Event()
+
+    def image(color):
+        result = QImage(16, 16, QImage.Format_RGB32)
+        result.fill(QColor(color))
+        return result
+
+    def online_image(entry, *args):
+        started.append(entry.path)
+        assert release.wait(10)
+        return image('blue')
+
+    monkeypatch.setattr(media, 'online_image', online_image)
+    monkeypatch.setattr(media, 'thumbnail', lambda *args, **kwargs: image('green'))
+    cache = window.thumbnails
+    try:
+        online.model.replace(waiting)
+        wait(app, lambda: len(started) == 2)
+        local.model.replace([new_local])
+        local_key = cache.key(new_local, local)
+        wait(app, lambda: cache.cache.get(local_key) is not None)
+        assert len(started) == 2
+        assert all(key[0] in started for key in cache.pending)
+        assert len(cache.pending) == 2
+        assert cache.cache[local_key].pixmap(48, 48).toImage().pixelColor(0, 0) == QColor('green')
+    finally:
+        release.set()
+    wait(app, lambda: len(started) == 3 and not cache.pending)
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux mount metadata')
+@pytest.mark.parametrize('backend', ['cifs', 'fuse.gvfsd-fuse'])
+def test_smb_thumbnail_shares_two_slots_with_cloud(window, app, monkeypatch, backend):
+    import threading
+    from PySide6.QtGui import QColor, QImage
+    from opencommander import cloud_read, filesystem, media
+    from opencommander.filesystem import Entry, LinuxMount
+
+    smb, cloud = window.panes
+    smb.remote = cloud.remote = True
+    share = smb.directory / 'smb-share:server=qa.invalid,share=images' if backend == 'fuse.gvfsd-fuse' else smb.directory
+    monkeypatch.setattr(filesystem, 'linux_mounts', lambda: iter([
+        LinuxMount(str(smb.directory), backend, '//qa.invalid/images', False, '17', '1', '/'),
+    ]))
+    smb.smb_thumbnail_mount = filesystem.smb_mount_key(share)
+    assert smb.smb_thumbnail_mount is not None
+    monkeypatch.setattr(cloud_read, 'profile_for', lambda _, entry:
+                        {'kind': 'drive'} if entry.path.parent == cloud.directory else None)
+    first, second = [Entry(name, share / name, False, 128) for name in ('a.jpg', 'b.jpg')]
+    online = Entry('cloud.jpg', cloud.directory / 'cloud.jpg', False, 128)
+    started = []
+    release = threading.Event()
+
+    def load_image(entry, size, cancel, report, *, reader=None):
+        started.append(entry.name)
+        if reader is None and entry.name == first.name:
+            assert release.wait(10)
+        image = QImage(16, 16, QImage.Format_RGB32)
+        image.fill(QColor('blue'))
+        return image
+
+    monkeypatch.setattr(media, 'online_image', load_image)
+    cache = window.thumbnails
+    try:
+        smb.model.replace([first, second])
+        cloud.model.replace([online])
+        wait(app, lambda: cache.key(online, cloud) in cache.cache and first.name in started)
+        assert second.name not in started
+        assert cache.key(first, smb) in cache.pending
+    finally:
+        release.set()
+    wait(app, lambda: cache.key(second, smb) in cache.cache and not cache.pending)
+
+
+def test_smb_thumbnail_cache_is_reused_only_within_its_listing(window, app, monkeypatch):
+    from PySide6.QtGui import QColor, QImage
+    from opencommander import media
+    from opencommander.filesystem import Entry
+
+    pane = window.panes[0]
+    pane.remote = True
+    pane.smb_thumbnail_mount = ('17', 'smb-share:server=qa.invalid,share=images')
+    path = pane.directory / 'same.jpg'
+    entry = Entry(path.name, path, False, 128, 1700000000,
+                  file_stamp=(9, 17, 0o100000, 128, 1700000000000000000, 1700000000000000000))
+    colors = iter(('blue', 'magenta'))
+    calls = []
+
+    def load_image(*args):
+        calls.append(next(colors))
+        image = QImage(16, 16, QImage.Format_RGB32)
+        image.fill(QColor(calls[-1]))
+        return image
+
+    monkeypatch.setattr(media, 'online_image', load_image)
+    pane.model.replace([entry])
+    cache = window.thumbnails
+    previous = cache.key(entry, pane)
+    wait(app, lambda: cache.cache.get(previous) is not None)
+    assert cache.get(entry, pane.model, 0) is cache.cache[previous]
+    pane.generation += 1
+    pane.model.replace([entry])
+    current = cache.key(entry, pane)
+    assert current != previous
+    wait(app, lambda: cache.cache.get(current) is not None)
+    icon = cache.get(entry, pane.model, 0)
+    assert icon.pixmap(48, 48).toImage().pixelColor(0, 0) == QColor('magenta')
+    assert calls == ['blue', 'magenta']
+
+
+@pytest.mark.parametrize('outcome', ['fresh_stamp', 'still_stale', 'leave_during_refresh'])
+def test_smb_thumbnail_refreshes_after_a_stale_stamp(window, app, monkeypatch, tmp_path, outcome):
+    from dataclasses import replace
+    from threading import Event
+    from PySide6.QtGui import QColor, QImage
+    from opencommander import media, ui
+    from opencommander.filesystem import Entry
+
+    pane = window.panes[0]
+    root = pane.directory
+    pane.remote = True
+    mount = ('17', 'smb-share:server=qa.invalid,share=images')
+    pane.smb_thumbnail_mount = mount
+    monkeypatch.setattr(ui, 'smb_mount_key', lambda directory: mount if directory == root else None)
+    old = Entry('same.jpg', root / 'same.jpg', False, 128, file_stamp=(1, 8, 0o100000, 128, 1, 1))
+    current = replace(old, modified=2, file_stamp=(1, 8, 0o100000, 128, 2, 2))
+    other = tmp_path / 'other'
+    other.mkdir()
+    marker = other / 'keep.txt'
+    marker.write_text('Local selection')
+    listing_calls = []
+    reads = []
+    scan_started = Event()
+    release_scan = Event()
+    real_listing = ui.listing
+
+    def listing(directory, *args, **kwargs):
+        if directory != root:
+            return real_listing(directory, *args, **kwargs)
+        listing_calls.append(directory)
+        scan_started.set()
+        if outcome == 'leave_during_refresh':
+            assert release_scan.wait(10)
+        return [old if outcome == 'still_stale' else current]
+
+    def load_image(entry, *args, **kwargs):
+        reads.append(entry.file_stamp)
+        if entry.file_stamp == old.file_stamp:
+            raise media.MediaVersionChanged()
+        image = QImage(16, 16, QImage.Format_RGB32)
+        image.fill(QColor('magenta'))
+        return image
+
+    monkeypatch.setattr(ui, 'listing', listing)
+    monkeypatch.setattr(media, 'online_image', load_image)
+    pane.model.replace([old])
+    try:
+        wait(app, scan_started.is_set)
+        if outcome == 'leave_during_refresh':
+            pane.navigate(other, select_name=marker.name)
+            wait(app, lambda: [entry.path for entry in pane.selected()] == [marker])
+            release_scan.set()
+            wait(app, lambda: not window.tasks)
+            assert pane.directory == other and [entry.path for entry in pane.selected()] == [marker]
+            assert reads == [old.file_stamp]
+        elif outcome == 'still_stale':
+            wait(app, lambda: len(reads) == 2 and not window.thumbnails.pending)
+            assert reads == [old.file_stamp, old.file_stamp]
+        else:
+            cache = window.thumbnails
+            wait(app, lambda: cache.cache.get(cache.key(current, pane)) is not None)
+            icon = cache.get(current, pane.model, 0)
+            assert icon.pixmap(48, 48).toImage().pixelColor(0, 0) == QColor('magenta')
+            assert reads == [old.file_stamp, current.file_stamp]
+        assert listing_calls == [root]
+    finally:
+        release_scan.set()
 
 
 def test_copy_progress_has_totals_and_keeps_summary(window, app):
@@ -9386,6 +10054,10 @@ def test_cloud_creation_requires_provider_confirmation_and_exclusive_name(window
         assert_empty()
         job, = window.engine.transfers.jobs()
         assert job['status'] == 'blocked' and not window.engine.history
+        if folder:
+            assert job['errors'][-1]['key'] == 'transfer_error_onedrive_folder_unverified'
+            card = window.transfers.cards[job['id']]
+            assert window.tr_key('transfer_error_onedrive_folder_unverified') in card.render()
         inode = target.stat().st_ino
         window.close()
         wait(app, lambda: not window.isVisible())
@@ -9450,6 +10122,38 @@ def test_zip_has_archive_icon_type_and_opens_in_pane(window, app):
     pane.table.selectRow(pane.proxy.mapFromSource(pane.model.index(row,0)).row())
     window.activate(pane);window.open_selected()
     wait(app,lambda:pane.archive==path and any(e.name=='inside.txt' for e in pane.model.entries))
+
+
+def test_cloud_folder_progress_accounts_for_files_and_bytes(window, app):
+    source=window.panes[0].directory/'QA folder'
+    job=window.engine.transfers.create([source],window.panes[1].directory,'keep')
+    job['cloud_target']={'scope': {'kind': 'onedrive'}}
+    card=window.transfers.add(job)
+    card.state='running'
+    metrics=dict(phase='copying',name='00-large.bin',bytes_done=1048861,bytes_total=1049411,
+                 files_done=14,files_total=37)
+    card.metrics=metrics
+    card.render()
+    assert card.progress.value()==37 and '37%' in card.title.text()
+
+    card.metrics=dict(metrics,phase='verifying_provider',bytes_done=1049411,files_done=37,
+                      provider_bytes_checked=1048861,provider_files_checked=14)
+    details=card.render()
+    assert card.progress.value()==37 and '37%' in card.title.text() and '14 / 37' in details
+    card.metrics=dict(card.metrics,provider_bytes_checked=1049411,provider_files_checked=37)
+    card.render()
+    assert card.progress.value()==99
+    card.state='complete'
+    card.render()
+    assert card.progress.value()==100
+
+    card.state='running'
+    card.metrics=dict(card.metrics,bytes_done=0,bytes_total=0,provider_bytes_checked=0,provider_files_checked=14)
+    assert '14 / 37' in card.render()
+    assert card.progress.value()==37
+    window.engine.transfers.delete(job['id'])
+    card.state='cancelled'
+    window.transfers.clear_completed()
 
 
 def test_transfer_verification_shows_its_own_progress_instead_of_stuck_99(window, app):
@@ -9755,12 +10459,13 @@ def test_cloud_image_preview_rejects_version_changed_during_decode(window, app, 
         return result
 
     monkeypatch.setattr(media, 'read_image', decode)
+    window.change_language('zh-Hans')
     viewer = media.MediaViewer(window, [entry], 0)
     viewer.show()
     try:
         wait(app, lambda: viewer.download_progress.isHidden())
         assert decoded == [QColor('blue')]
-        assert viewer.message.text() == cloud_trash.CHANGED
+        assert viewer.message.text() == window.tr_key('preview_cloud_changed')
         assert viewer.current_image.isNull() and not viewer.delete_button.isEnabled()
         assert queries == [len(original), len(original) + 1]
     finally:
@@ -10069,6 +10774,51 @@ def test_read_only_transfer_shows_the_mount_error_and_resumes_after_write_access
     assert undo.at(0)[0] is None and not destination.exists() and item.read_bytes() == initial
 
 
+def test_read_only_trash_restores_a_dismissible_card_without_retrying(window, app, monkeypatch):
+    from opencommander.operations import FileEngine
+
+    left, right = (pane.directory for pane in window.panes)
+    source = left / 'Grüße.txt'
+    payload = source.read_bytes()
+    attempts = []
+
+    def reject(engine, paths):
+        attempts.append(list(paths))
+        raise OSError(errno.EROFS, 'Test filesystem is read-only')
+
+    monkeypatch.setattr(FileEngine, 'trash', reject)
+    window.run_trash([source])
+    wait(app, lambda: bool(window.transfers.cards) and not window.busy)
+    [job] = window.engine.transfers.jobs()
+    [card] = window.transfers.cards.values()
+    assert job['status'] == 'blocked'
+    assert window.tr_key('history_error_read_only') in card.title.text()
+    assert card.resume.isHidden()
+    assert not window.engine.history
+
+    window.close()
+    wait(app, lambda: not window.isVisible())
+    reopened = MainWindow(window.state_dir, left, right)
+    reopened.show()
+    try:
+        wait(app, lambda: job['id'] in reopened.transfers.cards)
+        restored = reopened.transfers.cards[job['id']]
+        assert reopened.tr_key('history_error_read_only') in restored.title.text()
+        assert restored.resume.isHidden()
+        reopened.resume_saved_transfers()
+        assert not reopened.operation_queue
+        restored.cancel.click()
+        wait(app, lambda: not reopened.transfers.cards)
+        assert not reopened.engine.transfers.jobs()
+        assert not reopened.engine.transfers.finished_cards()
+        assert not reopened.engine.history
+        assert attempts == [[source]]
+        assert source.read_bytes() == payload
+    finally:
+        reopened.close()
+        wait(app, lambda: not reopened.isVisible())
+
+
 @pytest.mark.parametrize('timeout', [False, True])
 def test_sidebar_mount_failure_keeps_device_and_does_not_navigate(window, app, monkeypatch, timeout):
     from subprocess import TimeoutExpired
@@ -10214,6 +10964,43 @@ def test_safe_eject_checks_saved_jobs_across_partitions_and_ignores_old_discover
     wait(app, lambda: not window.integration_scanning)
     assert not window.integration_locations and file.read_text() == 'resume data'
     assert not any(button.text() in (first.name, second.name) for button in window.place_buttons)
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='Linux mounts that are absent from the GIO device list')
+def test_places_refresh_for_mount_changes_without_a_gio_change(window, app, monkeypatch, tmp_path):
+    from opencommander import external_cloud, integrations, ui
+
+    wait(app, lambda: not window.integration_scanning)
+    window.integration_timer.stop()
+    monkeypatch.setattr(integrations, 'invoke', lambda: [])
+    monkeypatch.setattr(external_cloud, 'discover', lambda: [])
+    monkeypatch.setattr(ui, 'cloud_locations', lambda: [])
+    mount = tmp_path / 'Test mount'
+    mount.mkdir()
+    mounts = [mount]
+    monkeypatch.setattr(ui, 'mounted_locations', lambda: list(mounts))
+    window.place_order = ['online:oc_qa1', 'path:' + str(mount), 'online:oc_qa2']
+    window.online_profiles = [
+        dict(id='oc_qa1', name='Drive test profile', kind='drive'),
+        dict(id='oc_qa2', name='Dropbox test profile', kind='dropbox'),
+    ]
+    window.update_places()
+    expected = ['Drive test profile', mount.name, 'Dropbox test profile']
+
+    def visible_order():
+        return [button.text() for button in window.place_buttons if button.text() in expected]
+
+    assert visible_order() == expected
+    mounts.clear()
+    window.scan_integrations()
+    wait(app, lambda: not window.integration_scanning)
+    assert visible_order() == [expected[0], expected[2]]
+    assert 'path:' + str(mount) in window.place_order
+
+    mounts.append(mount)
+    window.scan_integrations()
+    wait(app, lambda: not window.integration_scanning)
+    assert visible_order() == expected
 
 
 @pytest.mark.parametrize('replacement', (False, True))
@@ -10609,8 +11396,13 @@ def test_saved_cloud_tabs_coalesce_mount_and_leave_switched_tab_unchanged(window
 
 
 @pytest.mark.parametrize('mounted', [False, True])
-@pytest.mark.parametrize('rejected', ['401 Unauthorized', 'invalid_grant'])
-def test_saved_cloud_tab_offers_repair_only_for_confirmed_auth_error(window, app, monkeypatch, mounted, rejected):
+@pytest.mark.parametrize('rejected, repair_required', [
+    ('401 Unauthorized', False),
+    ('invalid_grant', True),
+    ("token expired and there's no refresh token", True),
+])
+def test_saved_cloud_tab_offers_repair_only_for_confirmed_auth_error(
+        window, app, monkeypatch, mounted, rejected, repair_required):
     from opencommander import cloud_listing, online_ui, ui
 
     profile = dict(id='oc_tabfixture', name='Test online', kind='onedrive')
@@ -10632,7 +11424,7 @@ def test_saved_cloud_tab_offers_repair_only_for_confirmed_auth_error(window, app
     wait(app, lambda: pane.retry_loading.isVisible())
     assert pane.directory == pane.tabs.current().directory == path
     assert str(error) in pane.message.text() and not pane.loading_bar.isVisible()
-    assert pane.repair_loading.isVisible() is (rejected == 'invalid_grant')
+    assert pane.repair_loading.isVisible() is repair_required
     assert not repairs
     if pane.repair_loading.isVisible():
         pane.repair_loading.click()
@@ -13096,3 +13888,225 @@ def test_oauth_provider_switch_clears_other_provider_identity_and_invalid_id_is_
     assert not dialog.pending and 'Invalid public application identifier' in dialog.status.text()
     assert dialog.google_client_secret.isHidden()
     dialog.close()
+
+
+@pytest.mark.parametrize('error,expected', [
+    ('Incorrect password', 'Apple-ID oder Passwort'),
+    ('Trust token expired', 'Sitzung abgelaufen'),
+    ('Missing PCS cookies', 'Webzugriff'),
+    ('HTTP 429 Retry-After: 45', '45 s'),
+    ('HTTP 503', 'nicht verfügbar'),
+])
+def test_icloud_wizard_rejects_stale_questions(window, app, error, expected):
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData('iclouddrive'))
+    dialog.profile = dict(id='oc_fixture', kind='iclouddrive', name='iCloud')
+    field, state = ('password', '*all-set,2,false') if 'password' in error else ('config_2fa', '2fa_do')
+    question = {'State': state, 'Option': {'Name': field}}
+    dialog.question(question)
+    dialog.question(dict(question, Error=error + ' private-fixture'))
+    assert expected in dialog.status.text() + dialog.next_button.text() and 'private-fixture' not in dialog.status.text()
+    assert not dialog.state and not dialog.auth_option_name and dialog.answer.isHidden()
+    assert not window.online_profiles
+    if '429' in error:
+        assert not dialog.next_button.isEnabled()
+        dialog.next()
+        assert not dialog.pending
+        dialog.start_new('iclouddrive')
+        assert not dialog.next_button.isEnabled()
+        dialog.icloud_retry_until -= 46
+        dialog.update_icloud_sms_button()
+    assert dialog.next_button.isEnabled()
+    dialog.close()
+
+
+@pytest.mark.parametrize('previous', ['password', 'config_2fa_phone'])
+def test_icloud_wizard_sms_waits_for_recipient_and_resend(window, app, monkeypatch, previous):
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData('iclouddrive'))
+    dialog.profile = dict(id='oc_fixture', kind='iclouddrive', name='iCloud')
+    calls = []
+    monkeypatch.setattr(dialog, 'work', lambda fn, done: calls.append(True))
+    if previous == 'config_2fa_phone':
+        dialog.question({'State': '2fa_sms_select', 'Option': {'Name': previous, 'DefaultStr': '1_sms',
+                         'Examples': [{'Value': '1_sms'}, {'Value': '02_sms'}]}})
+        assert dialog.answer.currentIndex() == -1
+        dialog.next()
+        assert not calls and 'Telefonnummer' in dialog.status.text()
+        dialog.answer.setCurrentIndex(1)
+        with monkeypatch.context() as m:
+            m.setattr(dialog, 'continue_auth', calls.append)
+            dialog.next()
+        assert calls == ['02_sms']
+    else:
+        dialog.question({'State': '*all-set,2,false', 'Option': {'Name': previous}})
+    sms = {'State': '2fa_sms_2_sms', 'Option': {'Name': 'config_2fa_sms'}}
+    dialog.question(sms)
+    assert not dialog.icloud_sms_button.isEnabled() and '30 s' in dialog.icloud_sms_button.text()
+    dialog.icloud_sms_requested_at -= 12
+    start = dialog.icloud_sms_requested_at
+    dialog.question(dict(sms, Error='HTTP 401 Incorrect verification code'))
+    assert dialog.state == sms['State'] and 'Letzten SMS-Code' in dialog.status.text()
+    assert dialog.icloud_sms_requested_at == start and dialog.next_button.isEnabled()
+    assert not dialog.icloud_sms_button.isEnabled()
+    dialog.state = ''
+    dialog.close()
+
+
+@pytest.mark.parametrize('reply', [
+    {'Error': 'trust token expired, please reauth'},
+    {'Error': 'missing PCS cookies'},
+    {'Error': 'Incorrect verification code', 'State': '2fa_do', 'Option': {'Name': 'config_2fa'}},
+])
+def test_icloud_web_feedback_preserves_guidance(window, app, monkeypatch, reply):
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData('iclouddrive'))
+    dialog.profile = dict(id='oc_fixture', kind='iclouddrive', name='iCloud')
+    dialog.question(reply)
+    before = dialog.status.text()
+    launches = []
+    monkeypatch.setattr(dialog, 'open_browser_url', lambda url: launches.append(url) or True)
+    dialog.icloud_web_button.click()
+    assert before and dialog.status.text() == before
+    assert dialog.icloud_web_hint.text() == window.tr_key('icloud_opened').format(connect=window.tr_key('icloud_connect'))
+    assert launches == ['https://www.icloud.com/iclouddrive/']
+    assert not dialog.pending and not window.online_profiles
+    dialog.state = ''
+    dialog.close()
+
+
+@pytest.mark.parametrize('gesture', ['escape', 'button'])
+def test_delayed_paste_cancel_then_paste_to_local_target(window, app, monkeypatch, tmp_path, gesture):
+    from threading import Event
+    from opencommander import integrations, ui
+    left, right = window.panes
+    source = left.directory / 'Grüße.txt'
+    remote = right.directory
+    local = tmp_path / 'local'
+    local.mkdir()
+    started, release = Event(), Event()
+    original = integrations.invoke
+
+    def invoke(action='list', identifier='', **options):
+        if action != 'transfer-conflicts':
+            return original(action, identifier, **options)
+        started.set()
+        assert release.wait(10)
+        return {}
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    monkeypatch.setattr(ui, 'remote_location', lambda path: path == remote)
+    window.activate(left)
+    left.table.selectRow(0)
+    window.copy_clipboard(True)
+    window.activate(right)
+    right.table.setFocus()
+    window.paste_clipboard()
+    try:
+        assert started.wait(4)
+        assert window.status.text() == window.tr_key('checking_destination_names')
+        window.change_language('fr' if gesture == 'escape' else 'ar')
+        assert window.status.text() == window.tr_key('checking_destination_names')
+        assert window.cancel_check_button.text() == window.tr_key('path_cancel')
+        if gesture == 'escape':
+            QTest.keyClick(right.table, Qt.Key_Escape)
+        else:
+            assert window.cancel_check_button.isVisible()
+            QTest.mouseClick(window.cancel_check_button, Qt.LeftButton)
+        assert window.status.text() == window.tr_key('path_cancelled')
+        assert not window.pending_transfer_checks
+        assert source.is_file() and not window.engine.transfers.jobs()
+        right.navigate(local)
+        wait(app, lambda: right.listed_location[0] == local)
+        window.paste_clipboard()
+        wait(app, lambda: not window.busy and not source.exists())
+        assert (local / source.name).read_text() == 'Hello from OpenCommander'
+    finally:
+        release.set()
+    wait(app, lambda: not window.tasks)
+    assert not list(remote.iterdir())
+    assert len(window.engine.history) == 1
+    assert not window.cancel_check_button.isVisible()
+
+
+def test_delayed_paste_old_reply_cannot_clear_identical_retry(window, app, monkeypatch):
+    from threading import Event
+    from opencommander import integrations, ui
+    left, right = window.panes
+    remote = right.directory
+    started, release = [Event(), Event()], [Event(), Event()]
+    calls = []
+    original = integrations.invoke
+
+    def invoke(action='list', identifier='', **options):
+        if action != 'transfer-conflicts':
+            return original(action, identifier, **options)
+        index = len(calls)
+        calls.append(identifier)
+        started[index].set()
+        assert release[index].wait(10)
+        return {}
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    monkeypatch.setattr(ui, 'remote_location', lambda path: path == remote)
+    window.activate(left)
+    left.table.selectRow(0)
+    window.copy_clipboard(False)
+    window.activate(right)
+    try:
+        window.paste_clipboard()
+        assert started[0].wait(3)
+        previous_tasks = set(window.tasks)
+        assert window.cancel_transfer_check()
+        window.paste_clipboard()
+        assert started[1].wait(3)
+        release[0].set()
+        wait(app, lambda: window.tasks.isdisjoint(previous_tasks))
+        assert window.cancel_check_button.isVisible() and len(window.pending_transfer_checks) == 1
+        assert not window.engine.transfers.jobs()
+        assert window.cancel_transfer_check()
+    finally:
+        for event in release:
+            event.set()
+    wait(app, lambda: not window.tasks)
+    assert not window.pending_transfer_checks and not window.engine.history
+    assert not list(remote.iterdir())
+
+
+@pytest.mark.parametrize('kind', ['ftp', 'ftps', 'sftp'])
+def test_return_to_saved_server_keeps_thumbnails_until_explicit_refresh(window, app, monkeypatch, kind):
+    from opencommander import ui
+
+    pane = window.active
+    folder = pane.directory
+    child = folder / 'Neighbor'
+    child.mkdir()
+    profile = dict(kind=kind, id='oc_fixture', name='Test server')
+    monkeypatch.setattr(window, 'saved_online_location', lambda path: profile if path in (folder, child) else None)
+    monkeypatch.setattr(ui, 'remote_location', lambda path: path in (folder, child))
+    invalidated = []
+    monkeypatch.setattr(window.thumbnails, 'reload_directory', invalidated.append)
+    pane.navigate(child)
+    wait(app, lambda: pane.loading_bar.isHidden())
+    pane.navigate(folder)
+    wait(app, lambda: pane.loading_bar.isHidden())
+    assert invalidated == []
+    pane.refresh(reconnect=True)
+    wait(app, lambda: pane.loading_bar.isHidden())
+    pane.refresh(reload_previews=True)
+    wait(app, lambda: pane.loading_bar.isHidden())
+    assert invalidated == [folder, folder]
+
+
+def test_server_and_preview_messages_are_translated():
+    from opencommander.i18n import desktop_locales, text
+
+    for language, catalog in desktop_locales().items():
+        for key in ('preview_cloud_changed', 'checking_destination_name', 'checking_destination_names',
+                    'path_cancel', 'path_cancelled'):
+            assert text(language, key) == catalog['messages'][key]
+            if language != 'en':
+                assert text(language, key) != text('en', key)

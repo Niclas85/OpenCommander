@@ -89,6 +89,33 @@ def test_gio_default_application_returns_native_result(monkeypatch, tmp_path, ou
     assert bool(response.get('reason')) == (outcome == 'no_association')
 
 
+@pytest.mark.skipif(not hasattr(os, 'getxattr'), reason='requires Linux extended attributes')
+@pytest.mark.parametrize(('raw', 'expected'), [
+    ((116_444_735_980_000_000).to_bytes(8, 'big'), -2),
+    ((116_444_736_030_000_000).to_bytes(8, 'big'), 3),
+    (bytes(8), None),
+    (b'bad', None),
+    (None, None),
+])
+def test_ntfs_creation_time_reads_filetime_without_following_symlinks(monkeypatch, tmp_path, raw, expected):
+    import runpy
+    import sys
+
+    path = tmp_path / 'file.txt'
+    monkeypatch.setitem(sys.modules, 'gi', SimpleNamespace())
+    monkeypatch.setitem(sys.modules, 'gi.repository', SimpleNamespace(Gio=None, GLib=None))
+    bridge = runpy.run_path(str(Path(integrations.__file__).with_name('gio_bridge.py')))
+
+    def getxattr(target, attribute, *, follow_symlinks):
+        assert (target, attribute, follow_symlinks) == (path, 'system.ntfs_crtime_be', False)
+        if raw is None:
+            raise OSError('No such attribute')
+        return raw
+
+    monkeypatch.setattr(os, 'getxattr', getxattr)
+    assert bridge['ntfs_creation_time'](path) == expected
+
+
 @pytest.mark.parametrize('winerror', [None, 1155, 1223])
 def test_windows_default_open_uses_association_without_changing_it(monkeypatch, tmp_path, winerror):
     import runpy
@@ -243,6 +270,35 @@ def test_gio_safe_eject_rechecks_physical_drive_and_sibling_mounts(monkeypatch):
     initial.get_volume = lambda: SimpleNamespace(get_activation_root=lambda: None, get_uuid=lambda: 'another-device')
     with pytest.raises(RuntimeError, match='selected drive has changed'):
         removal(monitor, plan)
+
+
+@pytest.mark.skipif(not Path('/proc/self/fd').is_dir(), reason='Linux GVFS descriptor checks')
+def test_gio_smb_disconnect_refuses_open_files_only_on_the_selected_share(tmp_path, monkeypatch):
+    import runpy
+    import sys
+
+    monkeypatch.setitem(sys.modules, 'gi', SimpleNamespace())
+    monkeypatch.setitem(sys.modules, 'gi.repository', SimpleNamespace(Gio=None, GLib=None))
+    removal = runpy.run_path(str(Path(integrations.__file__).with_name('gio_bridge.py')))['removal_target']
+    first, sibling = (tmp_path / name for name in ('share', 'share-other'))
+    first.mkdir()
+    sibling.mkdir()
+    selected = first / 'test.txt'
+    other = sibling / 'test.txt'
+    selected.write_text('synthetic selected share')
+    other.write_text('synthetic sibling share')
+    uri = 'smb://127.0.0.1/share'
+    root = SimpleNamespace(get_uri=lambda: uri, get_path=lambda: str(first))
+    mount = SimpleNamespace(is_shadowed=lambda: False, get_root=lambda: root,
+                            get_volume=lambda: None, get_drive=lambda: None)
+    monitor = SimpleNamespace(get_mounts=lambda: [mount])
+    plan = dict(mount_id=uri, physical_removal=False, mounts=[[uri, None, str(first)]])
+    with other.open():
+        assert removal(monitor, plan) == (mount, None)
+        with selected.open():
+            with pytest.raises(RuntimeError, match='share is still in use'):
+                removal(monitor, plan)
+        assert removal(monitor, plan) == (mount, None)
 
 
 def test_gio_ejects_an_unmounted_volume_only_through_its_verified_drive(monkeypatch):

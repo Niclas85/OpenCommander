@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushB
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PySide6.QtMultimediaWidgets import QVideoWidget
 from .controls import ActionRow, size_desktop_dialog
-from .desktop import host_environment, preview_source_stamp, stop_read_helper
+from .desktop import host_environment, preview_source_stamp, read_only_helper, stop_read_helper
 from .media_fetch import MediaVersionChanged
 from .operations import PreviewSelectionChanged
 from .formatting import human_duration
@@ -95,9 +95,13 @@ def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 
         raise RuntimeError('Abgebrochen / Cancelled')
     from .platform_support import helper_command
     target = Path(target)
+    from .filesystem import gvfs_ftp_location
+
+    cancellable_ftp = (Path(__file__).with_name('gvfs_ftp_target').is_file() and
+                       gvfs_ftp_location(entry.path))
     request = json.dumps(dict(source=str(native_path(entry.path)), target=str(target), limit=limit,
-                              expected=entry.file_stamp)).encode()
-    command = helper_command('media_fetch')
+                              size=entry.size, expected=entry.file_stamp)).encode()
+    command = helper_command('gvfs_ftp_media' if cancellable_ftp else 'media_fetch')
     process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                env=host_environment())
     activity = time.monotonic()
@@ -136,6 +140,12 @@ def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 
         report(result['bytes'], entry.size)
         return target
     finally:
+        if cancellable_ftp and process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                pass
         stop_read_helper(process)
 
 
@@ -150,8 +160,26 @@ def online_image(entry, size, cancel, report=lambda *_: None, *, reader=None):
             return reader(entry, Path(temp) / 'image', cancel, report, limit=limit,
                           timeout=30 if miniature else 180, idle_timeout=10 if miniature else 30,
                           decode=lambda target: read_image(target, size))
+        fresh_ftp_version = None
+        if size.width() > 96 and Path(__file__).with_name('gvfs_ftp_target').is_file():
+            from .filesystem import gvfs_ftp_location
+
+            if gvfs_ftp_location(entry.path):
+                request = dict(action='list-version', source=str(entry.path))
+                fresh_ftp_version = read_only_helper('gvfs_ftp_media', request, cancel, timeout=8)['version']
+                if fresh_ftp_version is None or fresh_ftp_version['size'] != entry.size:
+                    raise MediaVersionChanged()
         target = download_online(entry, Path(temp) / 'image', cancel, report, limit=limit, timeout=180)
-        return read_image(target, size)
+        image = read_image(target, size)
+        if fresh_ftp_version is not None:
+            current_ftp_version = read_only_helper('gvfs_ftp_media', request, cancel, timeout=8)['version']
+            if current_ftp_version != fresh_ftp_version:
+                raise MediaVersionChanged()
+        if entry.file_stamp is not None:
+            current = preview_source_stamp(entry.path, cancel, remote=True)
+            if current != list(entry.file_stamp):
+                raise MediaVersionChanged()
+        return image
 
 
 def thumbnail(path, kind, cancel=None):
@@ -192,8 +220,10 @@ def playback_time(milliseconds):
 class ThumbnailCache:
     def __init__(self, main):
         self.main = main
-        self.pool = QThreadPool(main)
-        self.pool.setMaxThreadCount(2)
+        self.local_pool = QThreadPool(main)
+        self.local_pool.setMaxThreadCount(2)
+        self.online_pool = QThreadPool(main)
+        self.online_pool.setMaxThreadCount(2)
         self.cache = OrderedDict()
         self.pending = {}
         self.failures = {}
@@ -217,6 +247,10 @@ class ThumbnailCache:
             version = ('listing', pane.number, pane.generation)
         elif entry.cloud_stamp is not None:
             version = ('cloud', json.dumps(entry.cloud_stamp, sort_keys=True), entry.thumbnail_revision)
+        elif (mount := getattr(pane, 'smb_thumbnail_mount', None)) is not None:
+            # SMB can report identical timestamps and identity after an overwrite.
+            # A fresh listing must fetch the image again.
+            version = ('smb-listing', mount, pane.number, pane.generation)
         elif entry.file_stamp is not None:
             version = ('file', entry.file_stamp)
         else:
@@ -250,7 +284,7 @@ class ThumbnailCache:
 
     def cancel_matching(self, predicate):
         affected = set()
-        for key, (owner, cancel, remote) in self.pending.items():
+        for key, (owner, cancel, remote, _) in self.pending.items():
             if predicate(key, owner):
                 cancel.set()
                 if remote:
@@ -260,7 +294,7 @@ class ThumbnailCache:
 
     def update_status(self, pane, percent=None, name=''):
         if not any(owner is pane and remote and not cancel.is_set()
-                   for owner, cancel, remote in self.pending.values()):
+                   for owner, cancel, remote, _ in self.pending.values()):
             pane.thumbnail_status.clear()
         elif percent is not None:
             progress = f'{percent}% · ' if percent >= 0 else ''
@@ -283,8 +317,7 @@ class ThumbnailCache:
             return self.cache[key]
         # Model consumers can ask for decorations offscreen. Do not let those
         # requests or queued work from an earlier viewport take a worker slot.
-        if (key in self.pending or len(self.pending) >= self.pool.maxThreadCount() or
-                not pane.table.isVisible() or not pane.loading_bar.isHidden()):
+        if (key in self.pending or not pane.table.isVisible() or not pane.loading_bar.isHidden()):
             return None
         index = pane.proxy.mapFromSource(model.index(row, 0))
         if not index.isValid() or not pane.table.visualRect(index).intersects(pane.table.viewport().rect()):
@@ -293,9 +326,19 @@ class ThumbnailCache:
         from . import cloud_read
         from .path_probe import preview_file_stamp
         profile = cloud_read.profile_for(self.main, entry)
+        server_profile = cloud_read.server_image_profile(self.main, entry) if profile is None and pane.remote else None
         remote = pane.remote or profile is not None
+        if remote and kind == 'video':
+            return None
+        pool = self.online_pool if remote else self.local_pool
+        if sum(online == remote for _, _, online, _ in self.pending.values()) >= pool.maxThreadCount():
+            return None
+        smb = pane.smb_thumbnail_mount if profile is None else None
+        if smb is not None and any(mount == smb for _, _, _, mount in self.pending.values()):
+            return None
         cancel = threading.Event()
-        self.pending[key] = pane, cancel, remote
+        generation = pane.generation
+        self.pending[key] = pane, cancel, remote, smb
 
         def work():
             if cancel.is_set():
@@ -309,6 +352,9 @@ class ThumbnailCache:
                 if profile is not None:
                     return online_image(entry, QSize(96, 64), cancel, report,
                                         reader=partial(cloud_read.preview, self.main, profile))
+                if server_profile is not None:
+                    return online_image(entry, QSize(96, 64), cancel, report,
+                                        reader=partial(cloud_read.server_image, self.main, server_profile))
                 return online_image(entry, QSize(96, 64), cancel, report)
             path = native_path(entry.path)
             if entry.file_stamp is not None and preview_file_stamp(path) != list(entry.file_stamp):
@@ -337,12 +383,23 @@ class ThumbnailCache:
             while len(self.cache) > 256:
                 evicted, _ = self.cache.popitem(last=False)
                 self.failures.pop(evicted, None)
+            if smb is not None and not cancel.is_set() and isinstance(error, MediaVersionChanged):
+                pane.retry_smb_thumbnail(entry.path, generation)
             # A changed directory/sort must not attach the image to the old row.
             for visible_pane in self.main.panes:
                 visible_pane.table.viewport().update()
         task.signals.result.connect(done, Qt.QueuedConnection)
-        self.pool.start(task)
+        pool.start(task)
         return None
+
+    def has_running_tasks(self):
+        return bool(self.local_pool.activeThreadCount() or self.online_pool.activeThreadCount())
+
+    def reload_directory(self, directory):
+        self.cancel_matching(lambda key, owner: key[0].parent == directory)
+        for key in [key for key in self.cache if key[0].parent == directory]:
+            self.cache.pop(key)
+            self.failures.pop(key, None)
 
     def cancel_for_pane(self, pane=None):
         if not self.pending:
@@ -528,6 +585,8 @@ class MediaViewer(QDialog):
         reader = partial(cloud_read.preview, self.main, profile) if profile is not None else None
         remote = not entry.member and (profile is not None or remote_location(entry.path))
         remote_image = kind == 'image' and remote
+        if remote_image and reader is None and (server_profile := cloud_read.server_image_profile(self.main, entry)) is not None:
+            reader = partial(cloud_read.server_image, self.main, server_profile)
         remote_playback = kind in ('video', 'audio') and remote
         self.download_progress.setVisible(remote)
         self.cancel_download.setVisible(remote)
@@ -577,8 +636,6 @@ class MediaViewer(QDialog):
                     image = online_image(entry, QSize(2560, 1600), cancel, report, reader=reader)
                 else:
                     image = online_image(entry, QSize(2560, 1600), cancel, report)
-                    if listed_file and preview_source_stamp(entry.path, cancel, remote=True) != proof:
-                        raise MediaVersionChanged()
                 return entry.path, image, proof
             if remote_playback:
                 path = (reader or download_online)(entry, Path(cache.name) / ('preview' + entry.path.suffix), cancel, report)
@@ -620,7 +677,10 @@ class MediaViewer(QDialog):
             if isinstance(error, MediaVersionChanged):
                 self.message.setText(self.main.tr_key('preview_file_changed'))
                 return
-            self.message.setText(str(error) if error else warning)
+            message = str(error) if error else warning
+            if message == cloud_trash.CHANGED:
+                message = self.main.tr_key('preview_cloud_changed')
+            self.message.setText(message)
             if error or value is None:
                 self.retry.show()
                 return

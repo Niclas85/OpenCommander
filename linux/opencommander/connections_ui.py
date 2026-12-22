@@ -64,7 +64,7 @@ def check_cloud(config, profile, cancel):
                '--no-mimetype', '--no-modtime', '--contimeout', '4s', '--timeout', '6s',
                '--retries', '1', '--low-level-retries', '1', '--', remote]
     try:
-        cloud_listing.query(command, cancel, time.monotonic() + 8, environment=environment())
+        cloud_listing.query(command, cancel, time.monotonic() + 8, environment=environment(), kind=profile['kind'])
     except cloud_listing.CloudError as error:
         return 'repair' if error.authentication else 'unavailable'
     except (OSError, RuntimeError):

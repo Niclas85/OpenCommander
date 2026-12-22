@@ -6,9 +6,13 @@ from PySide6.QtWidgets import (QWidget, QHBoxLayout, QLayout, QLabel, QCheckBox,
                                QStyle, QStyleOptionFrame, QStylePainter)
 
 
+def desktop_window_size(screen, width, height):
+    available = screen.availableGeometry()
+    return QSize(min(width, available.width() - 24), min(height, available.height() - 42))
+
+
 def size_desktop_dialog(dialog, width, height):
-    available = dialog.parentWidget().screen().availableGeometry()
-    dialog.resize(min(width, available.width() - 24), min(height, available.height() - 42))
+    dialog.resize(desktop_window_size(dialog.parentWidget().screen(), width, height))
 
 
 def connection_path_label(path, connection):

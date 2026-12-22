@@ -268,6 +268,31 @@ def test_case_only_rename_rejects_distinct_hard_link(tmp_path):
     assert {'Report.txt', 'report.txt'} == {path.name for path in tmp_path.iterdir()}
 
 
+@pytest.mark.parametrize('occupied', [False, True])
+def test_gvfs_smb_case_alias_uses_exact_directory_entries(tmp_path, monkeypatch, occupied):
+    from opencommander import filesystem, rename_history
+
+    source, target = tmp_path / 'Prüfung-Äz.txt', tmp_path / 'prüfung-äz.txt'
+    source.write_bytes(b'original')
+    if occupied:
+        target.write_bytes(b'independent')
+    elif target.exists():
+        pytest.skip('The source fixture needs a case-sensitive local directory')
+    other = tmp_path / 'local-stat-fixture'
+    other.write_bytes(b'stat fixture')
+    real_lstat = Path.lstat
+
+    def alias_lstat(path, *args, **kwargs):
+        if path == target and not occupied:
+            return real_lstat(other)
+        return real_lstat(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'lstat', alias_lstat)
+    monkeypatch.setattr(rename_history, 'provider_mount', lambda path: (tmp_path, 'private-gvfs'))
+    monkeypatch.setattr(filesystem, 'smb_mount_key', lambda path: ('private-gvfs', tmp_path))
+    assert rename_history.case_alias(source, target) is not occupied
+
+
 @pytest.mark.parametrize('point', ['before', 'staged', 'stage-conflict', 'renamed', 'changed', 'undo-staged'])
 def test_batch_rename_process_interruption_retains_verified_recovery(tmp_path, native_rename, point):
     original = tmp_path / 'Report.txt'

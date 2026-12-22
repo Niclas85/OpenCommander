@@ -98,3 +98,44 @@ def test_all_cloud_backends_error_recovery_and_cancellation(tmp_path, monkeypatc
     cancel = threading.Event(); cancel.set()
     with pytest.raises(RuntimeError, match='Cancelled'):
         online_ui.list_cloud(main, profile, root, cancel)
+
+
+@pytest.mark.parametrize('service,drive', [
+    ('', True), ('service = drive', True), ('service = photos', False),
+    ('service = other', False), ('service =', False),
+    ('service = drive\nservice = photos', False),
+])
+def test_icloud_service_discovery_keeps_independent_mount(tmp_path, monkeypatch, service, drive):
+    proc = tmp_path / 'proc'
+    roots = [tmp_path / 'apple', tmp_path / 'second']
+    for index, (root, kind) in enumerate(zip(roots, ['iclouddrive', 'dropbox'])):
+        process = proc / str(index + 1)
+        process.mkdir(parents=True)
+        config = tmp_path / f'fixture{index}.conf'
+        config.write_text(f'[other]\ntype = iclouddrive\nservice = photos\n[qa]\ntype = {kind}\n'
+                          + (service if index == 0 else '') + '\n')
+        args = ['rclone', 'mount', 'qa:', str(root), '--config', str(config)]
+        (process / 'cmdline').write_bytes('\0'.join(args).encode())
+        (process / 'environ').write_bytes(b'')
+    monkeypatch.setattr(provider_mounts, 'rclone_mount', lambda path: (path, '99'))
+    profiles = external_cloud.discover(proc)
+    assert {item['kind'] for item in profiles} == ({'iclouddrive', 'dropbox'} if drive else {'dropbox'})
+    main = SimpleNamespace(online_profiles=[], external_cloud_profiles=profiles)
+    for root, expected in zip(roots, [drive, True]):
+        entry = Entry('image.jpg', root / 'image.jpg', False)
+        assert bool(cloud_actions.cloud_target(main, entry)) == expected
+
+
+@pytest.mark.parametrize('service', ['photos', 'other', '', 'drive\nservice = photos'])
+def test_icloud_service_blocks_wrong_listing_before_provider(tmp_path, monkeypatch, service):
+    from opencommander.cloud_listing import CloudError
+
+    main = SimpleNamespace(state_dir=tmp_path / 'state')
+    profile = dict(id='oc_fixture', kind='iclouddrive')
+    config = online_ui.private_config(main.state_dir)
+    config.write_text(f'[oc_fixture]\ntype = iclouddrive\nservice = {service}\n')
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: pytest.fail('Unexpected provider call'))
+    root = online_ui.mount_path(main.state_dir, profile['id'])
+    with pytest.raises(CloudError, match='iCloud Drive') as error:
+        online_ui.list_cloud(main, profile, root, threading.Event())
+    assert error.value.authentication and not error.value.retryable

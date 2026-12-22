@@ -17,6 +17,66 @@ class CloudSetupError(RuntimeError):
     """Saved configuration needs the login assistant, rather than another mount."""
 
 
+class ICloudLoginError(RuntimeError):
+    def __init__(self, error):
+        self.key = icloud_error_key(error)
+        self.retry_seconds = 0
+        if self.key in ('icloud_error_limit', 'icloud_error_unavailable'):
+            delay = re.search(r'(?i)\bretry[- ]after[: ]+([0-9]{1,8})\b', str(error))
+            self.retry_seconds = int(delay[1]) if delay else (60 if self.key == 'icloud_error_limit' else 0)
+        super().__init__(ICLOUD_ERRORS[self.key])
+
+
+ICLOUD_ERRORS = {
+    'icloud_error_network': 'iCloud-Verbindung unterbrochen. Netzwerk prüfen und erneut versuchen. / Check your network and try iCloud again.',
+    'icloud_error_credentials': 'Apple-ID oder Passwort falsch. Erneut anmelden. / Incorrect Apple ID or password. Sign in again.',
+    'icloud_error_limit': 'Zu viele Anfragen. Bitte warten. / Too many requests. Please wait.',
+    'icloud_error_unavailable': 'iCloud ist vorübergehend nicht verfügbar. Erneut versuchen. / iCloud is temporarily unavailable. Try again.',
+    'icloud_error_web_access': 'iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.',
+    'icloud_error_expired': 'iCloud-Sitzung abgelaufen. Erneut mit Apple-ID anmelden und einen neuen Bestätigungscode eingeben. / iCloud session expired. Sign in again with your Apple ID and enter a new verification code.',
+    'icloud_error_rejected': 'Apple hat die Anmeldung vor der Bestätigung abgelehnt (HTTP 401). Apple-ID und aktuelles reguläres Apple-Passwort erneut eingeben. „Neue Anmeldung beginnen“ wählen. Eine Browser-Sitzung wird nicht übernommen. / Apple rejected sign-in; start a new sign-in with your Apple ID and current regular password.',
+    'icloud_error_missing_id': 'Apple-ID fehlt. Apple-ID eingeben. / Enter your Apple ID.',
+    'icloud_error_invalid_password': 'Gespeichertes Apple-Passwort ist ungültig. Reguläres Passwort erneut eingeben. / Re-enter your regular Apple password.',
+    'icloud_error_failed': 'iCloud-Anmeldung fehlgeschlagen. Apple-ID, reguläres Passwort und Webzugriff prüfen; „Neue Anmeldung beginnen“ wählen. / iCloud sign-in failed; check your credentials and web data access, then start again.',
+}
+
+
+def icloud_error_key(error):
+    text = str(error).lower()
+    # Match HTTP diagnostics, not numbers from a URL or a TCP port.
+    status = re.search(r'\bhttp(?:/[0-9.]+)?(?: error| status)?[: ]+(\d{3})\b', text)
+    code = status[1] if status else None
+    if code == '429' or 'too many requests' in text:
+        return 'icloud_error_limit'
+    if code == '503' or 'service unavailable' in text:
+        return 'icloud_error_unavailable'
+    if any(reason in text for reason in ('network is unreachable', 'connection refused', 'connection reset',
+                                         'no such host', 'temporary failure', 'i/o timeout')):
+        return 'icloud_error_network'
+    if code == '421':
+        reason = re.search(r'"reason"\s*:\s*"([^"]*)"', text)
+        session_check = re.search(r'\b(?:validate ?session|session validation|validate icloud session)\b', text)
+        if (reason and reason[1] == 'invalid global session') or (not reason and session_check):
+            return 'icloud_error_expired'
+        return 'icloud_error_failed'
+    if 'missing pcs cookies' in text or 'missing webauth cookie' in text:
+        return 'icloud_error_web_access'
+    if re.search(r'\brequestpcs(?:\([^)]*\))?:', text) and any(reason in text for reason in (
+            'waiting for device approval', 'cookies still missing', 'device approval required')):
+        return 'icloud_error_web_access'
+    if 'incorrect password' in text or 'incorrect apple id or password' in text:
+        return 'icloud_error_credentials'
+    if 'session expired' in text or 'trust token expired' in text:
+        return 'icloud_error_expired'
+    if re.search(r'\b401\b', text) or 'invalid login' in text or 'invalid credentials' in text:
+        return 'icloud_error_rejected'
+    if 'apple_id' in text and ('missing' in text or 'required' in text):
+        return 'icloud_error_missing_id'
+    if 'password' in text and ('obscured' in text or 'reveal' in text):
+        return 'icloud_error_invalid_password'
+    return 'icloud_error_failed'
+
+
 def login_error(kind, error):
     """Translate known failures without echoing provider replies or credentials."""
     if kind == 'drive':
@@ -33,31 +93,25 @@ def login_error(kind, error):
             return ('Google-Abfragelimit erreicht. Später erneut versuchen. '
                     '/ Google request limit reached; try again later.')
     if kind == 'iclouddrive':
-        text = str(error).lower()
-        if 'missing pcs cookies' in text or 'requestpcs:' in text:
-            return ('iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben '
-                    'und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.')
-        if re.search(r'\b401\b', text) or 'invalid login' in text or 'invalid credentials' in text:
-            return ('Apple hat die Anmeldung vor der Bestätigung abgelehnt (HTTP 401). '
-                    'Apple-ID und aktuelles reguläres Apple-Passwort erneut eingeben. '
-                    '„Neue Anmeldung beginnen“ wählen. Eine Browser-Sitzung wird nicht übernommen. '
-                    '/ Apple rejected sign-in; start a new sign-in with your Apple ID and current regular password.')
-        if 'apple_id' in text and ('missing' in text or 'required' in text):
-            return 'Apple-ID fehlt. Apple-ID eingeben. / Enter your Apple ID.'
-        if 'password' in text and ('obscured' in text or 'reveal' in text):
-            return 'Gespeichertes Apple-Passwort ist ungültig. Reguläres Passwort erneut eingeben. / Re-enter your regular Apple password.'
-        return ('iCloud-Anmeldung fehlgeschlagen. Apple-ID, reguläres Passwort und Webzugriff prüfen; '
-                '„Neue Anmeldung beginnen“ wählen. / iCloud sign-in failed; check your credentials and web data access, then start again.')
+        return ICLOUD_ERRORS[icloud_error_key(error)]
     return 'Online-Konfiguration fehlgeschlagen. Provider, rclone-Version und Netzwerk prüfen. / Online configuration failed.'
 
 
 def config_login_error(config, identifier, error):
+    """Return a sanitized string for callers that serialize the diagnostic."""
+    return str(config_login_exception(config, identifier, error))
+
+
+def config_login_exception(config, identifier, error):
     parser = configparser.ConfigParser(interpolation=None)
     try:
         parser.read(config)
     except (OSError, configparser.Error):
-        return login_error(None, '')
-    return login_error(parser[identifier].get('type') if identifier in parser else None, error)
+        return RuntimeError(login_error(None, ''))
+    kind = parser[identifier].get('type') if identifier in parser else None
+    if kind == 'iclouddrive':
+        return ICloudLoginError(error)
+    return RuntimeError(login_error(kind, error))
 
 
 def obscured(value):
@@ -80,10 +134,33 @@ def obscure(value, cancel):
     return result.stdout.strip()
 
 
-def validate(config, identifier, *, expected_kind=None):
+ICLOUD_DRIVE_REQUIRED = (
+    'Dieser Ort benötigt iCloud Drive. In der Verbindung den Dienst „drive“ wählen oder den Eintrag „service“ entfernen. / '
+    'This location requires iCloud Drive. Set the service to “drive” or remove the “service” setting.'
+)
+
+
+def is_icloud_drive(section):
+    return section.get('service', 'drive') == 'drive'
+
+
+def checked_section(config, identifier, *, expected_kind=None):
     parser = configparser.ConfigParser(interpolation=None)
-    parser.read(config)
+    try:
+        parser.read(config)
+    except configparser.DuplicateOptionError as error:
+        if error.section == identifier and error.option == 'service' and (
+                expected_kind == 'iclouddrive' or parser.get(identifier, 'type', fallback=None) == 'iclouddrive'):
+            raise CloudSetupError(ICLOUD_DRIVE_REQUIRED) from None
+        raise
     section = parser[identifier] if identifier in parser else {}
+    if (expected_kind == 'iclouddrive' or section.get('type') == 'iclouddrive') and not is_icloud_drive(section):
+        raise CloudSetupError(ICLOUD_DRIVE_REQUIRED)
+    return section
+
+
+def validate(config, identifier, *, expected_kind=None):
+    section = checked_section(config, identifier, expected_kind=expected_kind)
     kind = section.get('type')
     if expected_kind is not None and kind != expected_kind:
         raise CloudSetupError('Online-Profil stimmt nicht mit der Verbindung überein. / Online profile does not match the connection.')

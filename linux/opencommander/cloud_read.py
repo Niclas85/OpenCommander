@@ -1,10 +1,16 @@
 """Bounded reads of listed cloud objects into private local files."""
+from contextlib import contextmanager
+from hashlib import sha256
 from pathlib import Path
+import configparser
+import json
+import os
+import stat
 import subprocess
 import time
 
-from . import cloud_checksums, cloud_trash, dropbox_exports, google_documents
-from .external_cloud import remote_for, root_for
+from . import cloud_checksums, cloud_listing, cloud_trash, dropbox_exports, google_documents
+from .external_cloud import config_for, remote_for, root_for
 from .operations import Cancelled, SafetyError
 
 
@@ -55,7 +61,8 @@ def check_binding(main, path, version):
 def verify_version(version, cancel, *, deadline=None):
     scope, stamp, relative = version['scope'], version['stamp'], version['relative']
     parent, _, name = relative.rpartition('/')
-    if cloud_trash.fresh_stamp(scope, parent, name, cancel, deadline=deadline) != stamp[1:]:
+    observed = cloud_trash.fresh_stamp(scope, parent, name, cancel, deadline=deadline)
+    if not cloud_trash.same_object_stamp(scope.get('kind'), stamp, [stamp[0], *observed]):
         raise SafetyError(cloud_trash.CHANGED)
     if version['external']:
         digest = cloud_trash.configuration_digest(Path(scope['config']), version['identity_remote'], scope['kind'])
@@ -81,7 +88,11 @@ def read_transfer_tree(version, cancel, check):
 def verify_transfer(version, tree, cancel, check):
     if tree is None:
         verify_version(version, cancel)
-    elif read_transfer_tree(version, cancel, check) != tree:
+        return
+
+    observed = read_transfer_tree(version, cancel, check)
+    if (tree.keys() != observed.keys() or tree['children'] != observed['children'] or
+            not cloud_trash.same_tree_stamps(version['scope'].get('kind'), tree['stamps'], observed['stamps'])):
         raise SafetyError(cloud_trash.CHANGED)
 
 
@@ -94,16 +105,55 @@ def export_versions(version, tree):
             if dropbox_exports.is_export(version['scope'], stamp)}
 
 
+def check_read(cancel, deadline):
+    if cancel.is_set():
+        raise Cancelled('Cancelled')
+    if time.monotonic() >= deadline:
+        raise TimeoutError(DOWNLOAD_TIMEOUT)
+
+
+def read_bounded(args, target, size, cancel, report, *, deadline, idle_timeout, env, error=DOWNLOAD_FAILED):
+    check_read(cancel, deadline)
+    report(0, size)
+    previous = 0
+    idle_deadline = time.monotonic() + idle_timeout
+    with target.open('xb') as output, subprocess.Popen(
+            args, stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.DEVNULL,
+            env=env) as process:
+        try:
+            while process.poll() is None:
+                check_read(cancel, deadline)
+                current = target.stat().st_size
+                if current > size:
+                    raise SafetyError(cloud_trash.CHANGED)
+                if current > previous:
+                    previous = current
+                    idle_deadline = time.monotonic() + idle_timeout
+                    report(current, size)
+                if time.monotonic() >= idle_deadline:
+                    raise TimeoutError(DOWNLOAD_TIMEOUT)
+                try:
+                    process.wait(timeout=.1)
+                except subprocess.TimeoutExpired:
+                    continue
+            if process.returncode:
+                raise SafetyError(error)
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+    check_read(cancel, deadline)
+    if target.stat().st_size != size:
+        raise SafetyError(cloud_trash.CHANGED)
+
+
 def download(version, target, cancel, report=lambda *_: None, *, prefix=None, timeout=900, idle_timeout=30,
              still_selected=lambda: True, error=DOWNLOAD_FAILED, export_limit=PREVIEW_LIMIT, decode=None):
     scope, stamp, relative = version['scope'], version['stamp'], version['relative']
     deadline = time.monotonic() + timeout
 
     def check():
-        if cancel.is_set():
-            raise Cancelled('Cancelled')
-        if time.monotonic() >= deadline:
-            raise TimeoutError(DOWNLOAD_TIMEOUT)
+        check_read(cancel, deadline)
 
     def check_version():
         check()
@@ -125,37 +175,8 @@ def download(version, target, cancel, report=lambda *_: None, *, prefix=None, ti
     flags = ['--drive-skip-gdocs=true'] if scope['kind'] == 'drive' else []
     args = cloud_trash.provider_command(scope) + [
         *flags, 'cat', '--count', str(size + int(full)), '--', cloud_trash.scoped_remote(scope, relative)]
-    report(0, size)
-    previous = 0
-    idle_deadline = time.monotonic() + idle_timeout
-    with target.open('xb') as output, subprocess.Popen(
-            args, stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.DEVNULL,
-            env=cloud_trash.environment()) as process:
-        try:
-            while process.poll() is None:
-                check()
-                current = target.stat().st_size
-                if current > size:
-                    raise SafetyError(cloud_trash.CHANGED)
-                if current > previous:
-                    previous = current
-                    idle_deadline = time.monotonic() + idle_timeout
-                    report(current, size)
-                if time.monotonic() >= idle_deadline:
-                    raise TimeoutError(DOWNLOAD_TIMEOUT)
-                try:
-                    process.wait(timeout=.1)
-                except subprocess.TimeoutExpired:
-                    continue
-            if process.returncode:
-                raise SafetyError(error)
-        finally:
-            if process.poll() is None:
-                process.kill()
-                process.wait()
-    check()
-    if target.stat().st_size != size:
-        raise SafetyError(cloud_trash.CHANGED)
+    read_bounded(args, target, size, cancel, report, deadline=deadline, idle_timeout=idle_timeout,
+                 env=cloud_trash.environment(), error=error)
     if full:
         algorithm, expected = cloud_checksums.provider_checksum(stamp)
         if expected is not None:
@@ -178,3 +199,190 @@ def preview(main, profile, entry, target, cancel, report=lambda *_: None, *, lim
     return download(version, Path(target), cancel, report, prefix=prefix, timeout=timeout, idle_timeout=idle_timeout,
                     still_selected=lambda: cloud_trash.location(main, entry.path) == profile, export_limit=limit,
                     decode=decode)
+
+
+def server_config_digest(section):
+    return sha256(json.dumps(dict(section), sort_keys=True).encode()).hexdigest()
+
+
+def server_transport(profile):
+    return profile['kind'], profile.get('tls_ca_path'), profile.get('tls_ca_sha256')
+
+
+def server_image_supported(profile):
+    return profile.get('kind') in ('ftp', 'ftps') or (
+        profile.get('kind') == 'sftp' and (
+            profile.get('auth_mode') == 'password' or
+            profile.get('auth_mode') == 'key' and not profile.get('secret_required') and
+            not profile.get('agent_key')))
+
+
+def read_sftp_image_key(section):
+    """Read the selected private key without making a persistent copy."""
+    if (section.get('key_use_agent', 'false') != 'false' or section.get('key_pem') or
+            not section.get('key_file')):
+        raise ValueError('A standalone SFTP key is required')
+    fd = os.open(section['key_file'], os.O_RDONLY | os.O_NONBLOCK)
+    with os.fdopen(fd, 'rb') as stream:
+        info = os.fstat(fd)
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or
+                info.st_mode & 0o077 or not 0 < info.st_size <= 1024**2):
+            raise ValueError('Invalid SFTP private key file')
+        key = stream.read(1024**2 + 1)
+        if len(key) != info.st_size:
+            raise ValueError('SFTP private key file changed')
+        return key
+
+
+@contextmanager
+def sftp_image_key_snapshot(section, binding):
+    from .media_fetch import MediaVersionChanged
+
+    if binding is None:
+        yield section
+        return
+
+    import fcntl
+
+    try:
+        key = read_sftp_image_key(section)
+        if sha256(key).hexdigest() != binding:
+            raise MediaVersionChanged()
+        descriptor = os.memfd_create('opencommander-sftp-preview', os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
+    except (OSError, ValueError) as error:
+        raise MediaVersionChanged() from error
+
+    with os.fdopen(descriptor, 'wb') as snapshot:
+        os.fchmod(descriptor, 0o600)
+        snapshot.write(key)
+        snapshot.flush()
+        fcntl.fcntl(descriptor, fcntl.F_ADD_SEALS,
+                    fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_SEAL)
+        # rclone gets only the name of this owner-private, immutable file
+        # descriptor, never the private key bytes in its environment or argv.
+        yield dict(section, key_file=f'/proc/{os.getpid()}/fd/{descriptor}')
+
+
+def remember_server_image_mount(main, profile, root, section, env, host_keys=(), key_digest=None):
+    """Bind reads to the verified server configuration used for the mount."""
+    from .provider_mounts import rclone_mount
+
+    identifier = profile['id']
+    prefix = 'RCLONE_CONFIG_' + identifier.upper() + '_'
+    mounts = main.__dict__.setdefault('server_image_mounts', {})
+    mounts.pop(identifier, None)
+    mount = rclone_mount(root)
+    overrides = {name.upper() for name in env if name.upper().startswith('RCLONE_')}
+    permitted = {prefix + 'PASS'} if profile.get('server_login') else set()
+    backend = section.get('type')
+    sftp_key = backend == 'sftp' and profile.get('auth_mode') == 'key'
+    if (mount and mount[0] == root and overrides <= permitted and
+            (backend == 'ftp' or backend == 'sftp' and host_keys and (not sftp_key or key_digest))):
+        mounts[identifier] = (mount, server_config_digest(section), profile.get('remote_directory', ''),
+                              server_transport(profile), host_keys, key_digest)
+
+
+def server_image_profile(main, entry):
+    for profile in getattr(main, 'online_profiles', ()):
+        if (server_image_supported(profile) and profile['id'] in getattr(main, 'server_image_mounts', {}) and
+                entry.path.is_relative_to(root_for(main, profile))):
+            try:
+                cloud_trash.relative_path(entry.path.relative_to(root_for(main, profile)).as_posix())
+            except SafetyError:
+                return None
+            return profile
+    return None
+
+
+def server_image(main, profile, entry, target, cancel, report, *, limit, timeout, idle_timeout, decode):
+    from . import rclone_runtime, server_connections
+    from .desktop import preview_source_stamp
+    from .media_fetch import MediaVersionChanged
+    from .provider_mounts import rclone_mount
+
+    deadline = time.monotonic() + timeout
+    identifier = profile['id']
+    root = root_for(main, profile)
+    binding = main.server_image_mounts.get(identifier)
+    if not binding or entry.link or entry.directory or not 0 <= entry.size <= limit:
+        raise MediaVersionChanged()
+    mount, config_digest, directory, transport, host_keys, key_digest = binding
+
+    def verify_mount():
+        check_read(cancel, deadline)
+        if (main.server_image_mounts.get(identifier) != binding or server_transport(profile) != transport or
+                rclone_mount(entry.path) != mount or
+                server_image_profile(main, entry) != profile):
+            raise MediaVersionChanged()
+
+    verify_mount()
+    config = configparser.ConfigParser(interpolation=None)
+    config.read(config_for(main, profile), encoding='utf-8')
+    if not config.has_section(identifier) or server_config_digest(config[identifier]) != config_digest:
+        raise MediaVersionChanged()
+    config_section = dict(config[identifier])
+    tls_flags = ()
+    if profile['kind'] == 'ftps':
+        tls_flags = server_connections.ftps_flags(profile, config_section)
+        if ca_path := profile.get('tls_ca_path'):
+            # All child requests must use the same verified public CA, even
+            # if the original certificate file changes during the preview.
+            with Path(ca_path).open('rb') as source:
+                ca_bytes = source.read(2 * 1024**2 + 1)
+            if sha256(ca_bytes).hexdigest() != profile.get('tls_ca_sha256'):
+                raise MediaVersionChanged()
+            ca_copy = target.with_name('server-ca.pem')
+            with ca_copy.open('xb') as snapshot:
+                snapshot.write(ca_bytes)
+            tls_flags = (*tls_flags[:-1], str(ca_copy))
+    elif profile['kind'] == 'sftp':
+        if not host_keys or server_connections.sftp_host_keys(config_section) != host_keys:
+            raise MediaVersionChanged()
+        known_hosts = target.with_name('known_hosts')
+        with known_hosts.open('x', encoding='utf-8') as snapshot:
+            snapshot.write('\n'.join(host_keys) + '\n')
+        config_section['known_hosts_file'] = str(known_hosts)
+
+    relative = cloud_trash.relative_path(entry.path.relative_to(root).as_posix())
+    separator = '/' if directory and not directory.endswith('/') else ''
+    remote = identifier + ':' + directory + separator + relative
+    executable = rclone_runtime.binary()
+    if not executable:
+        raise OSError(DOWNLOAD_FAILED)
+    before = preview_source_stamp(entry.path, cancel, remote=True)
+    if (before is None or tuple(before[2:4]) != (stat.S_IFREG, entry.size) or
+            entry.file_stamp is not None and list(entry.file_stamp) != before):
+        raise MediaVersionChanged()
+
+    with sftp_image_key_snapshot(config_section, key_digest) as config_section:
+        prefix = 'RCLONE_CONFIG_' + identifier.upper() + '_'
+        credentials = server_connections.credential_environment(main, profile)
+        env = server_connections.clean_rclone_environment(credentials)
+        # Use the checked section as a process-local remote. No second config or
+        # credential file is written, and unrelated rclone overrides stay out.
+        env.update({prefix + key.upper(): value for key, value in config_section.items()})
+        if prefix + 'PASS' in credentials:
+            env[prefix + 'PASS'] = credentials[prefix + 'PASS']
+        verify_mount()
+        command = [executable, '--config', os.devnull, '--ask-password=false', *tls_flags,
+                   '--contimeout', '5s', '--timeout', '15s', '--retries', '1', '--low-level-retries', '1']
+
+        def fresh_server_version():
+            row = cloud_listing.query(command + ['lsjson', '--stat', '--no-mimetype', '--', remote],
+                                      cancel, deadline, environment=env, single_item=True)
+            if row.get('Name') != entry.name or row.get('IsDir') is not False or row.get('Size') != entry.size:
+                raise MediaVersionChanged()
+            return row.get('ModTime'), row.get('ID')
+
+        version = fresh_server_version()
+        read_bounded(command + ['cat', '--count', str(entry.size + 1), '--', remote],
+                     target, entry.size, cancel, report, deadline=deadline, idle_timeout=idle_timeout, env=env)
+        image = decode(target)
+        # A mounted directory can still report the cached stat after a
+        # provider-side replacement. Query the server again before showing or
+        # enabling removal for the decoded image.
+        if fresh_server_version() != version or preview_source_stamp(entry.path, cancel, remote=True) != before:
+            raise MediaVersionChanged()
+    verify_mount()
+    report(entry.size, entry.size)
+    return image

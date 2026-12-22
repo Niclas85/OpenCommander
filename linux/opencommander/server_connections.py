@@ -326,7 +326,11 @@ def write_config(path, identifier, section):
         raise ValueError('Invalid profile')
     parser = configparser.ConfigParser(interpolation=None)
     parser.read(path)
-    parser[identifier] = section  # Replace removes stale passwords and alternative auth modes.
+    if section is None:
+        if not parser.remove_section(identifier):
+            return
+    else:
+        parser[identifier] = section  # Replace removes stale passwords and alternative auth modes.
     fd, temporary = tempfile.mkstemp(dir=path.parent, prefix='.server-')
     try:
         with os.fdopen(fd, 'w') as stream:
@@ -430,6 +434,19 @@ def credential_environment(main, profile):
         option = 'PASS' if mode == 'password' else 'KEY_FILE_PASS'
         env['RCLONE_CONFIG_' + profile['id'].upper() + '_' + option] = obscure(rclone_runtime.binary(), secret, env)
     return env
+
+
+def sftp_host_keys(section):
+    host, port = section['host'], section.get('port', '22')
+    endpoint = host if port == '22' else f'[{host}]:{port}'
+    try:
+        result = subprocess.run(['ssh-keygen', '-F', endpoint, '-f', section['known_hosts_file']],
+                                capture_output=True, text=True, timeout=5, env=host_environment())
+    except (OSError, subprocess.TimeoutExpired):
+        return ()
+    if result.returncode:
+        return ()
+    return tuple(line for line in result.stdout.splitlines() if line and not line.startswith('#'))
 
 
 def hostkey_status(target, keys):

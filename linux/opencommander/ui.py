@@ -2,10 +2,12 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from functools import lru_cache
+from math import ceil
 from pathlib import Path, PurePosixPath
 import json
 import os
 import shutil
+import sqlite3
 import stat
 import tempfile
 import time
@@ -24,17 +26,18 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QInputDialog, QMessageBox, QDialog, QTextEdit, QScrollArea, QDockWidget, QStyle, QFrame, QCheckBox,
     QStyledItemDelegate)
 
-from .filesystem import listing, archive_listing, mounted_locations, cloud_locations, remote_location, Entry
+from .filesystem import listing, archive_listing, mounted_locations, cloud_locations, remote_location, smb_mount_key, gvfs_ftp_location, Entry
 from .archive_tree import ArchiveTree
 from .cloud_tree import CloudFolderModel
-from .archives import ARCHIVE_CHANGED, archive_snapshot, file_member, is_archive
+from .archives import ARCHIVE_CHANGED, DRAG_EXPORT_LIFETIME, archive_snapshot, file_member, is_archive
 from .linux_entry_sort import entry_sort_key
 from .operations import (FileEngine, SafetyError, Cancelled, ConflictChanged, UndoConflict, PreviewSelectionChanged,
                          exists, checked_members, history_error_key)
 from .i18n import interface_language, language_preference, text
 from . import __version__
 from .media import media_kind, ThumbnailCache, MediaViewer
-from .controls import ActionRow, LocationEdit, ModeToggle, OptionalMessage, connection_path_label, size_desktop_dialog
+from .controls import (ActionRow, LocationEdit, ModeToggle, OptionalMessage, connection_path_label,
+                       desktop_window_size, size_desktop_dialog)
 from .formatting import human_duration
 from .location_preferences import (load_preferences, configured_locations, location_identity,
                                    smb_account, smb_location, smb_name, smb_mount)
@@ -358,9 +361,13 @@ class FileTable(QTableView):
         super().mouseMoveEvent(event)
 
     def export_drag(self, paths, preview, cursor, blocked_cursor, move, *, archive=None, source_entries=None,
-                    cloud_sources=None, source_stamps=None):
+                    cloud_sources=None, source_stamps=None, staged_move=False):
         mime = QMimeData()
         mime.setUrls([QUrl.fromLocalFile(str(path)) for path in paths])
+        portal = None
+        if QApplication.platformName() == 'xcb' and paths:
+            from .x11_drop import close_file_transfer, start_file_transfer
+            portal = start_file_transfer(mime, paths)
         drag = QDrag(self)
         drag.setMimeData(mime)
         drag.setPixmap(preview)
@@ -369,16 +376,25 @@ class FileTable(QTableView):
         drag.setDragCursor(cursor, Qt.MoveAction)
         drag.setDragCursor(blocked_cursor, Qt.IgnoreAction)
         state = dict(paths=tuple(paths), mime=mime, directory=None, move_default=move, move=False, binding=None,
+                     staged_move=staged_move,
                      archive=archive, source_entries=source_entries, cloud_sources=cloud_sources,
                      source_stamps=source_stamps)
         self.pane.main.native_file_drag = state
+        result = Qt.IgnoreAction
         try:
-            result = drag.exec(Qt.CopyAction)
+            actions = Qt.CopyAction | Qt.MoveAction if staged_move else Qt.CopyAction
+            result = drag.exec(actions, Qt.CopyAction)
         finally:
             # Qt releases the parented drag and its MIME data. X11 targets
             # can still request the file URLs after exec() returns.
             self.pane.main.native_file_drag = None
-        if result == Qt.CopyAction and state['directory'] is not None:
+            if portal is not None:
+                if result == Qt.CopyAction and state['directory'] is None:
+                    QTimer.singleShot(DRAG_EXPORT_LIFETIME * 1000, lambda: close_file_transfer(portal))
+                else:
+                    close_file_transfer(portal)
+        accepted = result == Qt.CopyAction or (staged_move and result == Qt.MoveAction)
+        if accepted and state['directory'] is not None:
             if archive is not None:
                 self.pane.main.drop_archive(archive, state['directory'], drop=state['binding'])
             else:
@@ -386,7 +402,7 @@ class FileTable(QTableView):
                 self.pane.main.transfer(state['move'], original, state['directory'], drop=state['binding'],
                                         source_entries=source_entries, cloud_sources=cloud_sources)
             return False
-        return result == Qt.CopyAction
+        return accepted
 
     def dragEnterEvent(self, event):
         self.drop_hover.enter(event)
@@ -432,7 +448,8 @@ class FileTable(QTableView):
         elif event.key() == Qt.Key_Space and not event.modifiers():
             self.pane.main.preview_selected()
         elif event.key() == Qt.Key_Escape and not event.modifiers():
-            self.clearSelection()
+            if not self.pane.main.cancel_transfer_check():
+                self.clearSelection()
         else:
             super().keyPressEvent(event)
 
@@ -449,7 +466,7 @@ class FileTable(QTableView):
                 self.add_clipboard_actions(menu, selected=False)
                 menu.addSeparator()
             refresh = menu.addAction(self.pane.main.tr_key('refresh'))
-            refresh.triggered.connect(self.pane.refresh)
+            refresh.triggered.connect(lambda: self.pane.refresh(reload_previews=True))
             menu.addAction(self.pane.main.actions['hidden'])
             menu.exec(self.viewport().mapToGlobal(point))
             return
@@ -559,6 +576,8 @@ class Pane(QFrame):
         self.generation = 0
         self.load_cancel = threading.Event()
         self.remote = False
+        self.smb_thumbnail_mount = None
+        self.smb_thumbnail_retries = set()
         self.setObjectName('pane')
         self.setProperty('side', str(number))
         layout = QVBoxLayout(self)
@@ -848,7 +867,10 @@ class Pane(QFrame):
             self.watcher.addPath(str(directory))
         self.main.settings.setValue(f'pane{self.number}', str(directory))
         self.sync_tree()
-        self.refresh(reconnect=reconnect, prefetched=prefetched)
+        # Navigation may reconnect a missing mount, but entering a different
+        # folder is not an explicit request to discard its cached thumbnails.
+        self.refresh(reconnect=reconnect, prefetched=prefetched,
+                     reload_previews=reconnect and (directory == previous_directory or not self.remote))
 
     def cancel_archive_open(self):
         if self.archive_open is not None:
@@ -1107,11 +1129,12 @@ class Pane(QFrame):
         self.repair_loading.setVisible(repair)
         self.message.setText(message)
 
-    def refresh(self, automatic=False, *, reconnect=False, prefetched=None):
+    def refresh(self, automatic=False, *, reconnect=False, prefetched=None, reload_previews=None, retry_at=None):
         if getattr(self.main, "closing", False) or self.archive_open is not None:
             return
         if not automatic:
             self.cloud_retry_count = 0
+            self.smb_thumbnail_retries.clear()
         self.sync_cloud_tree()
         self.main.thumbnails.cancel_for_pane(self)
         self.load_cancel.set()
@@ -1121,6 +1144,7 @@ class Pane(QFrame):
         self.generation += 1
         generation = self.generation
         directory, archive, prefix = self.location()
+        self.smb_thumbnail_mount = smb_mount_key(directory) if self.remote and archive is None else None
         view = self.archive_view
         hit = self.return_search_hit
         self.message.setText(self.main.tr_key('loading'))
@@ -1131,6 +1155,14 @@ class Pane(QFrame):
         self.retry_loading.hide()
         self.repair_loading.hide()
         saved_profile = None if view else self.main.saved_online_location(directory)
+        if reload_previews is None:
+            reload_previews = reconnect
+        if archive is None and reload_previews:
+            ftp_profile = saved_profile and saved_profile['kind'] in ('ftp', 'ftps', 'sftp')
+            if ftp_profile or (self.remote and gvfs_ftp_location(directory)):
+                # A server may preserve size and modification time on replace.
+                # A requested reload must discard thumbnails of that listing.
+                self.main.thumbnails.reload_directory(directory)
         if saved_profile:
             self.remote = remote_location(directory)
             if not self.remote:
@@ -1182,13 +1214,14 @@ class Pane(QFrame):
             if profile:
                 from .online_ui import list_cloud
                 from .cloud_listing import CloudRows
-                rows = prefetched if prefetched is not None else list_cloud(self.main, profile, directory, cancel)
+                options = {'retry_at': retry_at} if retry_at is not None else {}
+                rows = prefetched if prefetched is not None else list_cloud(self.main, profile, directory, cancel, **options)
                 entries = [entry for entry in rows if hidden or not entry.name.startswith('.')]
                 if profile['kind'] == 'pcloud':
                     from .pcloud_batch_rename import thumbnail_revisions
                     entries = thumbnail_revisions(self.main, profile, directory, entries, cancel)
                 return CloudRows(entries,
-                                 getattr(rows, 'warning', ''))
+                                 getattr(rows, 'warning', ''), retry_at=getattr(rows, 'retry_at', None))
             if archive:
                 return archive_listing(archive, prefix, hidden=hidden, cancel=cancel)
             rows = listing(directory, hidden, cancel=cancel)
@@ -1284,14 +1317,32 @@ class Pane(QFrame):
             self.selection_changed()
             if profile and retryable and self.cloud_retry_count < 3 and not cancel.is_set():
                 self.cloud_retry_count += 1
-                delay = self.cloud_retry_count * 10
-                self.message.setText(message + f' · Erneuter Versuch in {delay} s / Retrying')
-                def retry():
-                    if generation == self.generation and not cancel.is_set() and not self.main.closing:
-                        self.refresh(automatic=True)
-                QTimer.singleShot(delay * 1000, self, retry)
+                shared_deadline = getattr(entries, 'retry_at', None)
+                deadline = shared_deadline if shared_deadline is not None else time.monotonic() + self.cloud_retry_count * 10
+
+                def update_retry_countdown():
+                    if generation != self.generation or cancel.is_set() or self.main.closing:
+                        return
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        self.refresh(automatic=True, retry_at=shared_deadline)
+                        return
+                    seconds = ceil(remaining)
+                    self.message.setText(message + f' · Erneuter Versuch in {seconds} s / Retrying')
+                    next_tick = remaining - (seconds - 1)
+                    QTimer.singleShot(max(1, ceil(next_tick * 1000)), self, update_retry_countdown)
+
+                update_retry_countdown()
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.main.start_background(task)
+
+    def retry_smb_thumbnail(self, path, generation):
+        if generation != self.generation or path in self.smb_thumbnail_retries:
+            return
+        # Some servers continue returning the same stale metadata on re-list.
+        # Give this entry one automatic retry before requiring a fresh user action.
+        self.smb_thumbnail_retries.add(path)
+        self.refresh(automatic=True)
 
     def entry_at(self, index):
         if not index.isValid():
@@ -1372,6 +1423,15 @@ class Pane(QFrame):
         self.selection_changed()
 
 
+class TransferConflictDialog(QMessageBox):
+    def keyPressEvent(self, event):
+        # A Wayland move drop can open this dialog with Shift still active.
+        if event.key() == Qt.Key_Escape and event.modifiers() == Qt.ShiftModifier:
+            self.escapeButton().click()
+            return
+        super().keyPressEvent(event)
+
+
 class MainWindow(QMainWindow):
     operation_finished = Signal(object)
 
@@ -1400,6 +1460,7 @@ class MainWindow(QMainWindow):
         self.operation_running = False
         self.operation_queue = []
         self.pending_transfer_checks = set()
+        self.cancellable_transfer_checks = {}
         self.integration_revision = 0
         self.disconnecting_device = False
         self.active_transfer_id = None
@@ -1415,7 +1476,7 @@ class MainWindow(QMainWindow):
         self.operation_pool = QThreadPool(self)
         self.operation_pool.setMaxThreadCount(1)
         self.thumbnails = ThumbnailCache(self)
-        from .platform_support import PLATFORM_NAME
+        from .platform_support import PLATFORM_NAME, WINDOWS
         self.setWindowTitle(f'OpenCommander · {PLATFORM_NAME} {__version__}')
         self.resize(1440, 880)
         self.setMinimumSize(560, 320)
@@ -1552,6 +1613,7 @@ class MainWindow(QMainWindow):
         places_row.addWidget(self.places_manage, 0, Qt.AlignVCenter)
         layout.addWidget(places_strip)
         self.integration_locations = []
+        self.known_mounts = []
         self.integration_scanning = False
         self.integration_timer = QTimer(self)
         self.integration_timer.timeout.connect(self.scan_integrations)
@@ -1601,6 +1663,14 @@ class MainWindow(QMainWindow):
         self.cancel_button.hide()
         footer = QHBoxLayout()
         footer.addWidget(self.status, 1)
+        self.cancel_check_button = QPushButton()
+        self.cancel_check_button.clicked.connect(self.cancel_transfer_check)
+        self.cancel_check_button.hide()
+        footer.addWidget(self.cancel_check_button)
+        self.retry_transfer_storage_button = QPushButton()
+        self.retry_transfer_storage_button.clicked.connect(self.retry_transfer_storage)
+        self.retry_transfer_storage_button.setVisible(self.engine.transfers.error is not None)
+        footer.addWidget(self.retry_transfer_storage_button)
         self.queue_label = QLabel()
         self.queue_label.setObjectName("operationQueue")
         footer.addWidget(self.queue_label)
@@ -1665,6 +1735,8 @@ class MainWindow(QMainWindow):
         saved_geometry = self.settings.value('geometry')
         if saved_geometry is not None:
             self.restoreGeometry(saved_geometry)
+        if not WINDOWS and not (self.isMaximized() or self.isFullScreen()):
+            self.resize(desktop_window_size(self.screen(), self.width(), self.height()))
         self.reload_history()
         self.history_dock.setVisible(self.settings.value('history_visible', False, type=bool))
         if self.engine.load_error:
@@ -1747,6 +1819,16 @@ class MainWindow(QMainWindow):
         task.signals.result.connect(finished, Qt.QueuedConnection)
         self.pool.start(task)
 
+    def cancel_transfer_check(self):
+        if not self.cancellable_transfer_checks:
+            return False
+        request, stop = self.cancellable_transfer_checks.popitem()
+        stop.set()
+        self.pending_transfer_checks.discard(request)
+        self.cancel_check_button.setVisible(bool(self.cancellable_transfer_checks))
+        self.status.setText(self.tr_key('path_cancelled'))
+        return True
+
     def cancel_operations(self):
         if not self.closing and not self.disconnecting_device:
             self.transfers.cancel_all()
@@ -1801,7 +1883,7 @@ class MainWindow(QMainWindow):
     def run_copy_job(self, identifier, engine=None):
         engine = engine or self.engine
         job = engine.transfers.get(identifier)
-        if job is None:
+        if not job or job.get('blocked_trash'):
             return
         try:
             engine.check_cancel()
@@ -1850,13 +1932,28 @@ class MainWindow(QMainWindow):
                     from .resumable_copy import discard
                     discard(engine, identifier)
                 raise Cancelled('Cancelled') from error
-            job.update(status='blocked', error=str(error))
+            from .cloud_trash import CloudConnectionChanged
+            if isinstance(error, CloudConnectionChanged):
+                from .resumable_copy import block_transfer
+                block_transfer(job, error)
+            else:
+                job.update(status='blocked', error=str(error))
             engine.transfers.save(job)
             raise
         return engine.transfer(tuple(Path(p) for p in job['sources']), Path(job['directory']), job.get('move', False), job['conflict'], identifier)
 
     def resume_saved_transfers(self, automatic=False):
         self.transfers.restore(automatic)
+
+    def retry_transfer_storage(self):
+        if self.closing:
+            return
+        if not self.engine.transfers.retry_initialization():
+            self.status.setText(self.engine.transfers.error)
+            return
+        self.retry_transfer_storage_button.hide()
+        self.status.setText(self.engine.load_error or self.tr_key('ready'))
+        self.resume_saved_transfers(automatic=True)
 
     def update_queue_label(self):
         self.transfers.render()
@@ -1877,10 +1974,10 @@ class MainWindow(QMainWindow):
         from .transfers_ui import TRANSFER_PHASES
 
         if self.closing:
-            return
+            return False
         if transfer_id:
             self.transfers.submit(transfer_id, after)
-            return
+            return True
         reserved_action = hasattr(callback, 'reserved')
         allowed = self.transfers.can_run_file_action(callback) if reserved_action else not self.busy
         if (self.busy and not self.operation_running) or not allowed:
@@ -1888,7 +1985,8 @@ class MainWindow(QMainWindow):
                 self.operation_queue.append((callback, after, None))
                 self.update_queue_label()
                 self.status.setText(getattr(callback, 'label', 'Dateivorgang / File operation') + ' · Wartet auf laufenden Vorgang / Waiting for current operation')
-            return
+                return True
+            return False
         engine = getattr(callback, 'engine', self.engine)
         self.transfers.generic_engine = engine
         self.busy = self.operation_running = True
@@ -1990,10 +2088,12 @@ class MainWindow(QMainWindow):
                 self.status.setText(self.tr_key(key))
             else:
                 self.status.setText(str(error) if error else self.tr_key('done'))
-            if not error and after and not self.closing:
-                after(value)
-            if getattr(callback, 'finished', None):
-                callback.finished(value, error)
+            try:
+                if not error and after and not self.closing:
+                    after(value)
+            finally:
+                if getattr(callback, 'finished', None):
+                    callback.finished(value, error)
             self.operation_finished.emit(error)
             self.transfers.pump()
             self.update_queue_label()
@@ -2003,9 +2103,10 @@ class MainWindow(QMainWindow):
         self.tasks.add(task)
         task.signals.result.connect(lambda *_: self.tasks.discard(task), Qt.QueuedConnection)
         self.operation_pool.start(task)
+        return True
 
     def transfer_conflict_choice(self, name, directory, can_replace, *, details=None):
-        dialog = QMessageBox(self)
+        dialog = TransferConflictDialog(self)
         german = self.language == 'de'
         dialog.setWindowTitle('Name bereits vorhanden' if german else 'Name already exists')
         dialog.setTextFormat(Qt.PlainText)
@@ -2028,7 +2129,7 @@ class MainWindow(QMainWindow):
         return {keep: 'keep', replace: 'replace', skip: 'skip'}.get(chosen)
 
     def transfer(self, move=False, paths=None, directory=None, after=None, *, drop=None, source_entries=None,
-                 cloud_sources=None, duplicate=False):
+                 cloud_sources=None, duplicate=False, on_result=None):
         if self.closing or (self.busy and not self.operation_running):
             return
         pane = self.active
@@ -2090,9 +2191,9 @@ class MainWindow(QMainWindow):
             if target_profile and target_profile['kind'] == 'drive':
                 matching_drive = [item for item in drive_entries if cloud_trash.location(self, item.path) == target_profile]
                 if len(matching_drive) == len(paths):
-                    self.relocate_google_entries(matching_drive, [directory / item.name for item in matching_drive],
-                                                 'move', drop=drop, after=after)
-                    return
+                    return self.relocate_google_entries(
+                        matching_drive, [directory / item.name for item in matching_drive],
+                        'move', drop=drop, after=after, on_result=on_result)
                 if matching_drive:
                     self.status.setText('Wähle Google-Dokumente und Drive-Ordner für dieses Verschieben separat aus. / '
                                         'Select Google documents and Drive folders separately for this move.')
@@ -2114,6 +2215,16 @@ class MainWindow(QMainWindow):
                     self.status.setText(str(error))
                     return
         from .transfer_store import capture_drop, guards_for, probe_conflicts, verify_drop
+
+        def queue_transfer(identifier):
+            if on_result is None:
+                self.run_operation(None, after, transfer_id=identifier)
+            elif self.closing:
+                return False
+            else:
+                self.transfers.submit(identifier, after, on_result=on_result)
+            return True
+
         try:
             if drop is not None:
                 verify_drop(drop, directory, paths)
@@ -2133,11 +2244,12 @@ class MainWindow(QMainWindow):
                                     'gesichert wird. / Cancel the older job and start the move again to retain the Drive original.')
                 return
             self.transfers_paused = False
-            self.run_operation(None, after, transfer_id=existing['id'])
+            if not queue_transfer(existing['id']):
+                return
             self.transfers.focus_panel(existing['id'])
             self.status.setText('Vorhandener Kopier-/Verschiebeauftrag ausgewählt; gespeicherten Stand fortsetzen.' if self.language == 'de' else
                                 'Existing transfer selected; continuing saved progress.')
-            return
+            return True
         try:
             exports, drive_files, drive_folders = {}, {}, {}
             if not move or native_move:
@@ -2232,28 +2344,30 @@ class MainWindow(QMainWindow):
             except Exception as error:
                 self.status.setText(str(error))
                 return
-            self.run_operation(None, after, transfer_id=job['id'])
+            return queue_transfer(job['id'])
 
         names = [path.name for path in paths if path != directory / path.name]
         if not names and not verified_target:
-            schedule({})
-            return
+            return schedule({})
         if not online_target:
             try:
                 conflicts = probe_conflicts(directory, names)
             except OSError as error:
                 self.status.setText(str(error))
                 return
-            schedule(conflicts)
-            return
+            return schedule(conflicts)
         from .integrations import invoke
         request = frozenset(paths), directory, move, bool(cloud_duplicate), cloud_folder
         if request in self.pending_transfer_checks:
             return
         self.pending_transfer_checks.add(request)
-        self.status.setText('Zielnamen werden geprüft …' if self.language == 'de' else 'Checking destination names …')
+        stop = threading.Event()
+        if on_result is None:
+            self.cancellable_transfer_checks[request] = stop
+            self.cancel_check_button.show()
+        self.status.setText(self.tr_key('checking_destination_names'))
         def probe():
-            binding, provider = (cloud_targets.conflicts(self, verified_target, directory, names, threading.Event())
+            binding, provider = (cloud_targets.conflicts(self, verified_target, directory, names, stop)
                                  if verified_target else (None, {}))
             local = invoke('transfer-conflicts', dict(directory=str(directory), names=names)) if mounted_target else {}
             return local, binding, provider
@@ -2261,28 +2375,40 @@ class MainWindow(QMainWindow):
         task = Task(probe)
 
         def checked(conflicts, error):
+            # A late reply must not schedule work or clear a newer identical request.
+            if stop.is_set():
+                return
+            self.cancellable_transfer_checks.pop(request, None)
+            self.cancel_check_button.setVisible(bool(self.cancellable_transfer_checks))
+            scheduled = False
             try:
                 if not self.closing:
                     if error:
                         self.status.setText(str(error))
                     else:
-                        schedule(*conflicts)
+                        scheduled = schedule(*conflicts)
             finally:
                 self.pending_transfer_checks.discard(request)
+                if on_result is not None and not scheduled:
+                    on_result(None)
 
         task.signals.result.connect(checked, Qt.QueuedConnection)
         self.start_background(task)
+        return True
 
     def file_drop_offer(self, event):
         if self.closing or (self.busy and not self.operation_running):
             return None
-        from .file_drag import native_offer
+        from .file_drag import native_offer, staged_wayland_move
         native = getattr(self, 'native_file_drag', None)
         move_default = native['move_default'] if native is not None else self.mode.currentData() == 'move'
-        return native_offer(event, move_default, archive=native is not None and native['archive'] is not None)
+        offer = native_offer(event, move_default, archive=native is not None and native['archive'] is not None)
+        if offer and staged_wayland_move(event, native):
+            return offer[0], True
+        return offer
 
     def drop_files(self, paths, move, directory, *, source_entries=None, cloud_sources=None, cloud_folder=None,
-                   source_stamps=None):
+                   source_stamps=None, on_result=None):
         from .cloud_targets import supports_readback
         from .cloud_trash import location
         from .transfer_store import capture_drop
@@ -2304,6 +2430,8 @@ class MainWindow(QMainWindow):
                                    remote_target=supports_readback(location(self, directory)))
         except OSError:
             self.status.setText('Quelle oder Ziel der Ziehaktion ist nicht verfügbar. / Drag source or destination unavailable.')
+            if on_result is not None:
+                on_result(None)
             return
         if source_stamps is not None:
             binding['sources'] = source_stamps
@@ -2314,7 +2442,21 @@ class MainWindow(QMainWindow):
             native['move'] = move
             native['binding'] = binding
             return  # A native outbound drag re-entered; commit after exec ends.
-        self.transfer(move, paths, directory, drop=binding, source_entries=source_entries, cloud_sources=cloud_sources)
+        if on_result is None:
+            self.transfer(move, paths, directory, drop=binding, source_entries=source_entries, cloud_sources=cloud_sources)
+        else:
+            # Let the Wayland callback return before any conflict prompt or
+            # queued operation. The source and target are already bound.
+            def schedule_drop():
+                scheduled = False
+                try:
+                    scheduled = self.transfer(move, paths, directory, drop=binding, source_entries=source_entries,
+                                              cloud_sources=cloud_sources, on_result=on_result)
+                finally:
+                    if not scheduled:
+                        on_result(None)
+
+            QTimer.singleShot(0, self, schedule_drop)
 
     def drop_archive(self, selection, directory, *, drop=None, cloud_folder=None):
         if cloud_folder is not None:
@@ -2566,7 +2708,7 @@ class MainWindow(QMainWindow):
             locations.extend(reservation_path(alias) for alias in aliases)
         return [(path, True) for path in dict.fromkeys(locations)]
 
-    def relocate_google_entries(self, entries, targets, label, *, drop=None, after=None):
+    def relocate_google_entries(self, entries, targets, label, *, drop=None, after=None, on_result=None):
         from . import cloud_trash, google_documents, google_relocation
         from .transfer_store import verify_drop
 
@@ -2595,12 +2737,20 @@ class MainWindow(QMainWindow):
                 profile = cloud_trash.location(self, targets[0].parent)
                 if not profile or profile['id'] != cloud_folder[0]:
                     raise SafetyError(cloud_trash.CHANGED)
+            records = []
             for selection, source, target, relative in planned:
                 self.engine.check_cancel()
-                google_relocation.relocate(self.engine, selection, source, target, relative, label,
-                                           keep_both=label == 'move', expected_parent=cloud_folder[1] if cloud_folder else None)
+                operation = google_relocation.relocate(
+                    self.engine, selection, source, target, relative, label,
+                    keep_both=label == 'move', expected_parent=cloud_folder[1] if cloud_folder else None)
+                if on_result is not None:
+                    records.extend(operation['records'])
+            if on_result is not None:
+                return {'records': records}
 
-        self.run_operation(action, after)
+        if on_result is not None:
+            action.finished = lambda value, error: on_result(None if error else value)
+        return self.run_operation(action, after)
 
     def new_folder(self):
         self.create_entry(folder=True)
@@ -2645,7 +2795,7 @@ class MainWindow(QMainWindow):
         if request in self.pending_transfer_checks:
             return
         self.pending_transfer_checks.add(request)
-        self.status.setText('Zielname wird geprüft …' if self.language == 'de' else 'Checking destination name …')
+        self.status.setText(self.tr_key('checking_destination_name'))
 
         def check():
             binding, collisions = cloud_targets.conflicts(self, profile, directory, [name], threading.Event())
@@ -2715,12 +2865,34 @@ class MainWindow(QMainWindow):
         acknowledged = set()
         def action():
             if profile:
-                if any(cloud_trash.location(self, path) != profile for path in paths):
-                    raise SafetyError(cloud_trash.CHANGED)
-                return cloud_trash.execute(self, profile, entries, engine, acknowledged=acknowledged.add)
+                try:
+                    if any(cloud_trash.location(self, path) != profile for path in paths):
+                        raise SafetyError(cloud_trash.CHANGED)
+                    return cloud_trash.execute(self, profile, entries, engine, acknowledged=acknowledged.add)
+                except SafetyError as error:
+                    if finished is not None and str(error) == cloud_trash.CHANGED:
+                        raise PreviewSelectionChanged(self.tr_key('preview_remove_changed')) from None
+                    raise
             if any(cloud_trash.needs_provider_trash(self, entry) for entry in entries):
                 raise SafetyError(self.tr_key('provider_trash_use_online'))
             try:
+                if expected is not None:
+                    from .desktop import read_only_helper
+
+                    for path in paths:
+                        if not gvfs_ftp_location(path):
+                            continue
+                        stamp = expected.get(Path(os.path.abspath(path)))
+                        if stamp is None:
+                            raise PreviewSelectionChanged(str(path))
+                        try:
+                            version = read_only_helper('gvfs_ftp_media', dict(action='list-version', source=str(path)),
+                                                       engine.cancel, timeout=8)['version']
+                        except (OSError, TimeoutError):
+                            raise PreviewSelectionChanged(str(path)) from None
+                        if (version is None or version['size'] != stamp[3] or
+                                version['modified'] is not None and version['modified'] != stamp[4] // 10**9):
+                            raise PreviewSelectionChanged(str(path))
                 return engine.trash(paths) if expected is None else engine.trash(paths, expected=expected)
             except PreviewSelectionChanged:
                 raise PreviewSelectionChanged(self.tr_key('preview_remove_changed')) from None
@@ -2748,6 +2920,16 @@ class MainWindow(QMainWindow):
                     if len(remaining) != len(pane.model.entries):
                         pane.model.replace(remaining)
                         pane.selection_changed()
+            if (finished is None and profile is None and len(paths) == 1 and
+                    history_error_key(error) == 'history_error_read_only' and
+                    not remote_location(paths[0])):
+                try:
+                    job = self.engine.transfers.record_read_only_trash(paths[0])
+                except (RuntimeError, sqlite3.Error) as storage_error:
+                    self.status.setText(f'{self.tr_key("history_error_read_only")} {storage_error}')
+                else:
+                    self.transfers.add(job)
+                    self.transfers.render()
             if finished:
                 finished(operation, error)
         action.finished = completed
@@ -2757,7 +2939,10 @@ class MainWindow(QMainWindow):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
             return
         entries = self.active.selected()
-        if entries and self.confirm_removal(entries):
+        if not entries:
+            self.status.setText(self.tr_key('no_selection'))
+            return
+        if self.confirm_removal(entries):
             self.run_trash(entries)
 
     def zip_selected(self):
@@ -3265,6 +3450,7 @@ class MainWindow(QMainWindow):
         if getattr(self, 'preview_dialog', None) is not None and isValid(self.preview_dialog):
             self.preview_dialog.close()
         dialog = QDialog(self)
+        dialog.setLayoutDirection(self.layoutDirection())
         dialog.setAttribute(Qt.WA_DeleteOnClose)
         dialog.setWindowTitle(entry.name)
         size_desktop_dialog(dialog, 850, 650)
@@ -3386,14 +3572,14 @@ class MainWindow(QMainWindow):
             content_layout.addWidget(panel, 1)
             panel.load()
 
-        def opened(retain_copy):
+        def opened(retain_copy, removal_was_enabled):
             nonlocal keep_copy, opening
             opening = False
             keep_copy |= retain_copy and not text_partial
             if not closed and isValid(button):
                 button.setEnabled(True)
                 if delete is not None:
-                    delete.setEnabled(bool(proof or entry.cloud_stamp))
+                    delete.setEnabled(removal_was_enabled)
             release_copy()
         def open_external():
             nonlocal opening
@@ -3401,10 +3587,12 @@ class MainWindow(QMainWindow):
                 return
             from .desktop_open import request_open
             opening = True
+            removal_was_enabled = delete is not None and delete.isEnabled()
             button.setEnabled(False)
             if delete is not None:
                 delete.setEnabled(False)
-            request_open(self, entry, path=None if text_partial else path, parent=dialog, finished=opened)
+            request_open(self, entry, path=None if text_partial else path, parent=dialog,
+                         finished=lambda retain: opened(retain, removal_was_enabled))
         button.clicked.connect(open_external)
         def preview_closed():
             nonlocal closed
@@ -3432,7 +3620,9 @@ class MainWindow(QMainWindow):
                     return
                 if isinstance(error, PreviewSelectionChanged):
                     proof = None
-                delete.setEnabled(bool(proof or entry.cloud_stamp))
+                    delete.setEnabled(False)
+                else:
+                    delete.setEnabled(bool(proof or entry.cloud_stamp))
                 button.setEnabled(path is not None)
                 action_status.setText(str(error))
 
@@ -3517,8 +3707,10 @@ class MainWindow(QMainWindow):
         self.language = interface_language(self.language_preference)
         self.settings.setValue('language', self.language_preference)
         self.settings.sync()
-        if self.status.text() == text(previous_language, 'ready'):
-            self.status.setText(self.tr_key('ready'))
+        for key in ('ready', 'checking_destination_name', 'checking_destination_names', 'path_checking', 'path_cancelled'):
+            if self.status.text() == text(previous_language, key):
+                self.status.setText(self.tr_key(key))
+                break
         for pane in self.panes:
             if pane.message.text() == text(previous_language, 'empty'):
                 pane.message.setText(self.tr_key('empty'))
@@ -3545,8 +3737,10 @@ class MainWindow(QMainWindow):
         self.hidden_checkbox.setText(self.tr_key('hidden'))
         self.mode.setToolTip(self.tr_key('mode_tooltip'))
         self.cancel_button.setText(self.tr_key('cancel'))
+        self.cancel_check_button.setText(self.tr_key('path_cancel'))
         self.pause_button.setText(self.tr_key('pause'))
         self.resume_button.setText(self.tr_key('resume'))
+        self.retry_transfer_storage_button.setText(self.tr_key('retry_transfer_storage'))
         self.update_queue_label()
         self.history_dock.setWindowTitle(self.tr_key('history'))
         for pane in self.panes:
@@ -3574,25 +3768,27 @@ class MainWindow(QMainWindow):
                 locations = invoke()
             except Exception:
                 locations = None  # A broken GVFS service must not hide rclone cloud actions.
-            return locations, cloud_locations(), external
+            mounts = [] if os.name == 'nt' else mounted_locations()
+            return locations, cloud_locations(), external, mounts
         task = Task(scan)
         self.tasks.add(task)
         def done(value, error):
             self.tasks.discard(task)
             self.integration_scanning = False
             if not error and revision == self.integration_revision:
-                locations, clouds, external = value
+                locations, clouds, external, mounts = value
                 if locations is None:
                     locations = self.integration_locations
                 from .online_ui import mount_path
                 saved_roots = {str(mount_path(self.state_dir, row['id'])) for row in self.online_profiles}
                 external = [row for row in external if row['mount_root'] not in saved_roots]
                 external_changed = external != self.external_cloud_profiles
-                if external_changed or locations != self.integration_locations or clouds != getattr(self, 'local_cloud_places', []):
+                if (external_changed or locations != self.integration_locations or
+                        clouds != getattr(self, 'local_cloud_places', []) or mounts != self.known_mounts):
                     self.accept_device_locations(locations)
                     self.local_cloud_places = clouds
                     self.external_cloud_profiles = external
-                    self.update_places()
+                    self.update_places(mounts=mounts)
                     dialog = getattr(self, 'connections_dialog', None)
                     if dialog is not None and dialog.isVisible():
                         dialog.render()
@@ -3816,7 +4012,7 @@ class MainWindow(QMainWindow):
         self.start_background(task)
         return True
 
-    def update_places(self):
+    def update_places(self, *, mounts=None):
         if getattr(self, 'place_drag_active', False):
             self.places_update_pending = True
             return
@@ -3838,7 +4034,9 @@ class MainWindow(QMainWindow):
         # Windows' helper already supplies labeled, available drives. Raw logical
         # drive letters can remain after safe USB removal and must not reappear
         # here as an empty folder button. Keep all volume probes off the GUI thread.
-        mounts = [] if os.name == 'nt' else mounted_locations()
+        if mounts is None:
+            mounts = [] if os.name == 'nt' else mounted_locations()
+        self.known_mounts = mounts
         locations += [(path.name, path) for path in mounts + getattr(self, 'local_cloud_places', [])
                       if str(path) not in claimed_paths]
         from .online_ui import mount_path
@@ -4409,7 +4607,7 @@ class MainWindow(QMainWindow):
         if dialog is not None and isValid(dialog):
             dialog.cancel.set()
         if (self.tasks or self.pool.activeThreadCount() or self.operation_pool.activeThreadCount() or
-                self.transfers.pool.activeThreadCount() or self.thumbnails.pool.activeThreadCount() or
+                self.transfers.pool.activeThreadCount() or self.thumbnails.has_running_tasks() or
                 self.history_panel.preview_pool.activeThreadCount()):
             self.status.setText('Hintergrundzugriffe werden beendet … / Finishing background requests …')
             QTimer.singleShot(100, self.close)

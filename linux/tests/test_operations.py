@@ -60,6 +60,67 @@ def test_new_text_file_does_not_truncate_existing_files_and_can_be_undone(fixtur
     assert (left/'Notizen.txt').read_text()=='keep'
 
 
+@pytest.mark.skipif(not sys.platform.startswith('linux'), reason='Linux rclone managed mount')
+@pytest.mark.parametrize('change', ['settled-timestamp', 'different-provider-id', 'new-child', 'different-mount'])
+def test_undo_empty_onedrive_creation_checks_provider_after_mount_timestamp_changes(fixture, monkeypatch, change):
+    from opencommander import cloud_readback, provider_mounts, transfer_store
+    from opencommander.online_ui import mount_path
+
+    engine, _, _ = fixture
+    identifier = 'oc_' + 'a' * 32
+    root = mount_path(engine.state_dir, identifier)
+    root.mkdir(parents=True)
+    target = root / 'New folder'
+    target.mkdir()
+    sibling = root / 'Unrelated folder'
+    sibling.mkdir()
+    scope = dict(kind='onedrive', remote=identifier + ':', folder='',
+                 config=str(engine.state_dir / 'online' / 'rclone.conf'))
+    proof = dict(scope=scope, stamps={'.': ['', 'original-id', True, 0, 'provider-time', {}, '']})
+    mount = dict(root=str(root), filesystem='fuse.rclone', device=scope['remote'])
+    monkeypatch.setattr(provider_mounts, '_roots', {root})
+    monkeypatch.setattr(transfer_store, 'mount_identity', lambda _path: mount.copy())
+    observed_provider_stamp = proof['stamps']['.'].copy()
+    queries = []
+
+    def published_tree(_engine, current_scope, path):
+        assert current_scope == scope and path == target
+        queries.append(path)
+        return target.name, {'.': observed_provider_stamp.copy()}
+
+    monkeypatch.setattr(cloud_readback, 'published_tree', published_tree)
+    operation = engine.begin('mkdir')
+    engine.record(operation, target, target, 'copy', cloud_creation=proof)
+    engine.finish(operation)
+    [record] = operation['records']
+    assert record['snapshot_version'] == 2 and record['snapshot']
+    before = target.stat()
+    os.utime(target, ns=(before.st_atime_ns, before.st_mtime_ns + 10**9))
+    assert ops.recorded_snapshot(record, target) != record['snapshot']
+
+    if change == 'different-provider-id':
+        observed_provider_stamp[1] = 'different-id'
+    elif change == 'new-child':
+        write(target / 'ordinary file added later.txt')
+    elif change == 'different-mount':
+        mount['device'] = 'different:'
+
+    reopened = FileEngine(engine.state_dir)
+    if change == 'settled-timestamp':
+        reopened.undo(operation['id'])
+        assert not target.exists() and sibling.is_dir()
+        [restored] = root.glob('.OpenCommanderUndo-*/New folder')
+        assert restored.is_dir() and not list(restored.iterdir())
+        assert not reopened.history and len(queries) == 2
+    else:
+        with pytest.raises(SafetyError):
+            reopened.undo(operation['id'])
+        assert reopened.history[0]['id'] == operation['id']
+        assert target.is_dir() and sibling.is_dir() and not list(root.glob('.OpenCommanderUndo-*'))
+        if change == 'new-child':
+            assert (target / 'ordinary file added later.txt').read_text() == 'fixture content'
+
+
 @pytest.mark.skipif(not sys.platform.startswith('linux'), reason='Linux managed WebDAV folder receipt')
 @pytest.mark.parametrize('change', ['root-timestamp', 'child-timestamp', 'content', 'new-root', 'different-mount'])
 def test_webdav_duplicate_undo_keeps_the_folder_and_its_descendants_bound(fixture, monkeypatch, change):

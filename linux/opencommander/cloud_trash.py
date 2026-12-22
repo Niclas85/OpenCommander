@@ -148,6 +148,19 @@ def selection_stamp(digest, row):
     return (digest, identifier, row['IsDir'], row['Size'], row.get('ModTime') or '', row.get('Hashes') or {}, version)
 
 
+def same_object_stamp(kind, previous, current):
+    # OneDrive can update a directory's aggregate size after listing the
+    # complete tree. Every other directory field and every file field matter.
+    return previous == current or (
+        kind == 'onedrive' and previous[2] and current[2] and
+        previous[:3] == current[:3] and previous[4:] == current[4:])
+
+
+def same_tree_stamps(kind, previous, current):
+    return previous.keys() == current.keys() and all(
+        same_object_stamp(kind, stamp, current[path]) for path, stamp in previous.items())
+
+
 def selection_tree(root, rows, check, *, validate_stamp):
     """Build a single-valued, complete tree from a recursive provider listing."""
     stamps = {'.': list(root)}
@@ -272,10 +285,14 @@ def directory_scope(main, profile, directory, cancel):
     return scope
 
 
+class CloudConnectionChanged(SafetyError):
+    """The saved provider configuration belongs to a different connection."""
+
+
 def verify_scope_config(scope):
     if digest := scope.get('external_config'):
         if configuration_digest(Path(scope['config']), scope['remote'], scope['kind'], stable_access_token=True) != digest:
-            raise SafetyError(CHANGED)
+            raise CloudConnectionChanged(CHANGED)
 
 
 def same_directory_identity(kind, expected, actual):

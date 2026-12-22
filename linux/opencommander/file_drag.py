@@ -42,6 +42,12 @@ def native_offer(event, move_default, *, archive=False):
     return paths, action == Qt.MoveAction
 
 
+def staged_wayland_move(event, native):
+    return bool(native and native.get('staged_move') and event.mimeData() is native['mime']
+                and event.possibleActions() & Qt.MoveAction
+                and event.mimeData().property('openCommanderWaylandOfferAction') == Qt.MoveAction.value)
+
+
 def changed_cloud_folder(previous, current):
     return bool(previous and previous[0] == current[0] and previous[1] != current[1])
 
@@ -111,10 +117,33 @@ class NativeDropHover(QObject):
             pane.main.status.setText(CHANGED)
             event.ignore()
             return
-        event.setDropAction(Qt.CopyAction)
+        options = {'cloud_folder': folder} if folder is not None else {}
+        receipt = event.mimeData().property('openCommanderWaylandDropReceipt')
+        if isinstance(receipt, QObject) and event.possibleActions() & Qt.MoveAction:
+            # The Wayland integration keeps the native offer pending while
+            # the ordinary transfer verifies and journals the moved files.
+            receipt.setProperty('openCommanderWaylandDropDeferred', True)
+            expected_sources = {str(path) for path in paths}
+
+            def complete(operation):
+                records = operation.get('records', []) if operation else []
+                moved = {record['source'] for record in records
+                         if record['kind'] == 'move' and
+                         (record.get('snapshot') or (record.get('drive_relocation') or {}).get('after'))}
+                try:
+                    receipt.setProperty('openCommanderWaylandDropResult', moved == expected_sources)
+                except RuntimeError:
+                    pass  # Closing the receiving window also destroys the Wayland offer.
+
+            options['on_result'] = complete
+            event.setDropAction(Qt.MoveAction)
+            move = True
+        elif staged_wayland_move(event, getattr(pane.main, 'native_file_drag', None)):
+            event.setDropAction(Qt.MoveAction)
+        else:
+            event.setDropAction(Qt.CopyAction)
         event.accept()
         pane.main.activate(pane)
-        options = {'cloud_folder': folder} if folder is not None else {}
         pane.main.drop_files(paths, move, directory, **options)
 
     def leave(self, event):
@@ -406,8 +435,8 @@ class FileDrag(QObject):
                                  cloud_sources=self.cloud_sources, source_stamps=self.source_stamps, **options)
 
     def export_native(self):
-        # External consumers receive file URLs as a copy offer. The source
-        # stays intact even if the native consumer reads the URLs later.
+        # Keep real local paths copy-only. Wayland can negotiate Move for
+        # temporary cloud copies without giving the receiver the original.
         if transfer_action(self.modifiers, self.move_default, archive=self.archive is not None) == Qt.IgnoreAction:
             self.cancel()
             return
@@ -424,10 +453,12 @@ class FileDrag(QObject):
         cache, paths = self.prepared if self.prepared is not None else (None, self.paths)
         self.prepared = None
         self.cleanup()
+        staged_move = (cache is not None and self.archive is None and bool(self.cloud_sources)
+                       and QApplication.platformName() == 'wayland')
         external = self.table.export_drag(paths, self.previews['copy'], self.cursors['copy'].pixmap(),
                                           self.cursors['blocked'].pixmap(), self.move_default, archive=self.archive,
                                           source_entries=self.entries, cloud_sources=self.cloud_sources,
-                                          source_stamps=self.source_stamps)
+                                          source_stamps=self.source_stamps, staged_move=staged_move)
         if cache is not None:
             if external:
                 try:

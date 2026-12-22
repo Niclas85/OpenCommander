@@ -44,6 +44,13 @@ for task_deb in "$task_runtime"/*.deb; do
     dpkg-deb -x "$task_deb" "$task_runtime/root"
 done
 task_archive=$("$task_root/.venv/bin/python" -c 'import glob; print(glob.glob("/lib/*/libarchive.so.13")[0])')
+# Build the private size-limited destination used by the GVFS FTP copy worker.
+task_fuse_headers="$task_check_dir/fuse-headers"
+mkdir -p "$task_fuse_headers"
+(cd "$task_fuse_headers" && apt-get download libfuse3-dev)
+dpkg-deb -x "$task_fuse_headers"/libfuse3-dev_*.deb "$task_fuse_headers"
+cc -std=gnu11 -O2 -D_FILE_OFFSET_BITS=64 -I "$task_fuse_headers/usr/include/fuse3" \
+    "$task_source/opencommander/gvfs_ftp_target.c" -l:libfuse3.so.3 -o "$task_check_dir/gvfs_ftp_target"
 set --
 for task_helper in $task_x11_helpers; do
     task_library=$(find "$task_runtime/root/usr/lib" -name "${task_helper#*:}" -print -quit)
@@ -76,8 +83,11 @@ PYTHONDONTWRITEBYTECODE=1 "$task_root/.venv/bin/python" -m PyInstaller --noconfi
     --specpath "$task_work" --paths "$task_source" \
     --add-data "$task_source/opencommander/assets:opencommander/assets" \
     --add-data "$task_source/opencommander/media_fetch.py:opencommander" \
+    --add-data "$task_source/opencommander/gvfs_ftp_media.py:opencommander" \
+    --add-binary "$task_check_dir/gvfs_ftp_target:opencommander" \
     --add-data "$task_source/opencommander/path_probe.py:opencommander" \
     --add-data "$task_source/opencommander/gio_bridge.py:opencommander" \
+    --add-data "$task_source/opencommander/oauth_child.py:opencommander" \
     --add-data "$task_source/opencommander/transfer_store.py:opencommander" \
     --add-data "$task_source/opencommander/secret_bridge.py:opencommander" \
     --copy-metadata PySide6-Addons --copy-metadata PySide6-Essentials --copy-metadata shiboken6 --copy-metadata libarchive-c \
@@ -100,13 +110,17 @@ for task_helper in $task_x11_helpers; do
     task_package=${task_helper%:*}
     cp "$task_runtime/root/usr/share/doc/$task_package/copyright" "$task_bundle/licenses/$task_package-copyright"
 done
-for task_package in libarchive13t64 libnettle8t64 libacl1 liblzma5 libzstd1 liblz4-1 libbz2-1.0 zlib1g libxml2 libssl3t64 libattr1; do
+for task_package in libfuse3-3 libarchive13t64 libnettle8t64 libacl1 liblzma5 libzstd1 liblz4-1 libbz2-1.0 zlib1g libxml2 libssl3t64 libattr1; do
     if [ -f "/usr/share/doc/$task_package/copyright" ]; then
         cp "/usr/share/doc/$task_package/copyright" "$task_bundle/licenses/$task_package-copyright"
     fi
 done
 cp -R "$task_source" "$task_bundle/source"
 cp "$task_check_dir/SOURCE-REVISION.json" "$task_bundle/"
+if [ -n "${OPENCOMMANDER_QT_WAYLAND_RUNTIME:-}" ]; then
+    python3 "$task_root/../release/linux/qt-wayland/stage-runtime.py" \
+        "$task_bundle" "$OPENCOMMANDER_QT_WAYLAND_RUNTIME"
+fi
 task_machine=$(uname -m)
 task_archive_name="OpenCommander-linux-$task_machine.tar.gz"
 task_candidate="$task_check_dir/$task_archive_name"

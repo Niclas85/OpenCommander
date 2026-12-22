@@ -37,7 +37,7 @@ def tracked_sources(root):
 def is_bundled(path):
     if path.parent == Path('.'):
         return path.name in ('launcher.py', 'requirements.txt', 'requirements-dev.txt')
-    return (path.parent == Path('opencommander') and path.suffix == '.py' or
+    return (path.parent == Path('opencommander') and (path.suffix == '.py' or path.name == 'gvfs_ftp_target.c') or
             path.is_relative_to('opencommander/assets'))
 
 
@@ -45,7 +45,8 @@ def stage(root, destination):
     commit, tracked = tracked_sources(root)
     linux = root / 'linux'
     files = [linux / name for name in ('launcher.py', 'requirements.txt', 'requirements-dev.txt')]
-    files += list((linux / 'opencommander').glob('*.py'))
+    files += [path for path in (linux / 'opencommander').iterdir()
+              if path.is_file() and is_bundled(path.relative_to(linux))]
     files += [asset for asset in (linux / 'opencommander/assets').rglob('*') if asset.is_file()]
     digests, blobs = {}, {}
     algorithm = 'sha1' if commit and len(commit) == 40 else 'sha256'

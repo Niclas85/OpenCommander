@@ -77,6 +77,63 @@ def test_cloud_folder_transfer_checks_nested_file_before_publication(tmp_path, m
     assert child.read_bytes() == b'original'
 
 
+@pytest.mark.parametrize('kind,change,allowed', [
+    ('onedrive', 'size_before_copy', True),
+    ('onedrive', 'directory_size', True),
+    ('onedrive', 'directory_identity', False),
+    ('onedrive', 'directory_revision', False),
+    ('onedrive', 'child_revision', False),
+    ('dropbox', 'directory_size', False),
+])
+def test_cloud_folder_download_with_updated_provider_metadata(tmp_path, monkeypatch, kind, change, allowed):
+    source = tmp_path / 'Source'
+    nested = source / 'Nested'
+    nested.mkdir(parents=True)
+    (nested / 'File.txt').write_bytes(b'original')
+    output = tmp_path / 'Output'
+    output.mkdir()
+    folder = dict(Name=source.name, Path=source.name, ID='root-id', Size=0, IsDir=True, ModTime='initial')
+    rows = [
+        dict(Name=nested.name, Path=nested.name, ID='nested-id', Size=0, IsDir=True, ModTime='initial'),
+        dict(Name='File.txt', Path='Nested/File.txt', ID='file-id', Size=8, IsDir=False, ModTime='initial'),
+    ]
+    version = dict(scope=dict(kind=kind), relative=source.name, external=False,
+                   stamp=list(cloud_trash.selection_stamp('config', folder)))
+    if change == 'size_before_copy':
+        folder['Size'] = 8
+    monkeypatch.setattr(cloud_trash, 'fresh_rows',
+                        lambda _scope, _parent, _cancel, **options: rows if options.get('recursive') else [folder])
+    engine = FileEngine(tmp_path / 'state')
+    job = engine.transfers.create([source], output, 'keep', cloud_sources={str(source): version})
+    copy = engine.copy_file
+
+    def copy_then_update_provider(path, target):
+        copy(path, target)
+        if path != source:
+            return
+        folder['Size'] = 8
+        rows[0]['Size'] = 8
+        if change == 'directory_identity':
+            folder['ID'] = 'replacement-id'
+        if change == 'directory_revision':
+            folder['ModTime'] = 'updated'
+        if change == 'child_revision':
+            rows[1]['ModTime'] = 'updated'
+
+    monkeypatch.setattr(engine, 'copy_file', copy_then_update_provider)
+    if allowed:
+        operation = resumable_copy.transfer(engine, job['id'])
+        assert (output / source.name / 'Nested' / 'File.txt').read_bytes() == b'original'
+        assert operation['records'][0]['kind'] == 'copy'
+        assert engine.transfers.get(job['id']) is None
+    else:
+        with pytest.raises(SafetyError, match='Cloud selection changed'):
+            resumable_copy.transfer(engine, job['id'])
+        assert engine.transfers.get(job['id'])['status'] == 'blocked'
+        assert not (output / source.name).exists()
+    assert (nested / 'File.txt').read_bytes() == b'original'
+
+
 @pytest.mark.parametrize('kind,name,expected', [
     ('onedrive', 'QuickXorHash', '0000000000000000000000000100000000000000'),
     ('dropbox', 'DropboxHash', '1406e05881e299367766d313e26c05564ec91bf721d31726bd6e46e60689539a'),

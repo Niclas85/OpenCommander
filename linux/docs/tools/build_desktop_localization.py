@@ -486,6 +486,240 @@ PLAYBACK_TEXT = {
 }
 
 
+# Desktop labels contributed after the pinned macOS snapshot.
+DESKTOP_ADDITIONS_AFTER = {
+    'connection_address': ('connection_address_hint', 'connection_cloud_folder', 'connection_available_locally', 'connection_network_connect'),
+    'tools_changed_folder': ('tools_content_matches',),
+    'transfer_previous_error': ('transfer_error_connection', 'transfer_error_remote_io'),
+}
+DESKTOP_ADDITIONS = {
+    'de': (
+        "IP-Adresse, Domain oder vollständige URL",
+        "Cloud-Ordner",
+        "Lokal verfügbar",
+        "Netzlaufwerk verbinden",
+        "Übereinstimmender Inhalt",
+        "Die Übertragung hat die Netzwerkverbindung verloren. Wieder verbinden und Fortsetzen wählen.",
+        "Dateizugriff bei einer Übertragung mit einem Online-Ort fehlgeschlagen. Verbindung, Rechte und freien Speicher prüfen und Fortsetzen wählen.",
+    ),
+    'en': (
+        "IP address, domain or full URL",
+        "Cloud folder",
+        "Available locally",
+        "Connect network location",
+        "Matching contents",
+        "The transfer lost its network connection. Reconnect, then choose Resume.",
+        "File access failed during a transfer involving an online location. Check the connection, permissions and free space, then choose Resume.",
+    ),
+    'fr': (
+        "Adresse IP, domaine ou URL complète",
+        "Dossier cloud",
+        "Disponible localement",
+        "Connecter un emplacement réseau",
+        "Contenu identique",
+        "La connexion réseau du transfert a été interrompue. Rétablissez-la, puis choisissez Reprendre.",
+        "L’accès au fichier a échoué pendant un transfert avec un emplacement en ligne. Vérifiez la connexion, les autorisations et l’espace libre, puis choisissez Reprendre.",
+    ),
+    'es': (
+        "Dirección IP, dominio o URL completa",
+        "Carpeta en la nube",
+        "Disponible localmente",
+        "Conectar ubicación de red",
+        "Contenido coincidente",
+        "La transferencia perdió la conexión de red. Vuelve a conectarte y selecciona Reanudar.",
+        "No se pudo acceder al archivo durante una transferencia con una ubicación en línea. Comprueba la conexión, los permisos y el espacio libre, y selecciona Reanudar.",
+    ),
+    'it': (
+        "Indirizzo IP, dominio o URL completo",
+        "Cartella cloud",
+        "Disponibile in locale",
+        "Connetti percorso di rete",
+        "Contenuto corrispondente",
+        "La connessione di rete del trasferimento è stata interrotta. Riconnettiti e seleziona Riprendi.",
+        "Accesso al file non riuscito durante un trasferimento con un percorso online. Controlla connessione, permessi e spazio libero, quindi seleziona Riprendi.",
+    ),
+    'pt': (
+        "Endereço IP, domínio ou URL completo",
+        "Pasta na nuvem",
+        "Disponível localmente",
+        "Ligar localização de rede",
+        "Conteúdo correspondente",
+        "A transferência perdeu a ligação à rede. Restabeleça a ligação e escolha Retomar.",
+        "Falha no acesso ao ficheiro durante uma transferência com uma localização online. Verifique a ligação, as permissões e o espaço livre e escolha Retomar.",
+    ),
+    'nl': (
+        "IP-adres, domein of volledige URL",
+        "Cloudmap",
+        "Lokaal beschikbaar",
+        "Netwerklocatie verbinden",
+        "Overeenkomende inhoud",
+        "De netwerkverbinding voor de overdracht is verbroken. Maak opnieuw verbinding en kies Hervatten.",
+        "Een bestand kon niet worden geopend tijdens een overdracht met een onlinelocatie. Controleer de verbinding, machtigingen en vrije ruimte en kies Hervatten.",
+    ),
+    'zh-Hans': (
+        "IP 地址、域名或完整 URL",
+        "云文件夹",
+        "可在本地使用",
+        "连接网络位置",
+        "内容一致",
+        "传输的网络连接已中断。请重新连接，然后选择“继续”。",
+        "与在线位置传输时无法访问文件。请检查连接、权限和可用空间，然后选择“继续”。",
+    ),
+    'ja': (
+        "IP アドレス、ドメイン、または完全な URL",
+        "クラウドフォルダー",
+        "ローカルで利用可能",
+        "ネットワークの場所に接続",
+        "内容が一致",
+        "転送中にネットワーク接続が切断されました。再接続して「再開」を選択してください。",
+        "オンラインの場所との転送中にファイルにアクセスできませんでした。接続、権限、空き容量を確認して「再開」を選択してください。",
+    ),
+    'ko': (
+        "IP 주소, 도메인 또는 전체 URL",
+        "클라우드 폴더",
+        "로컬에서 사용 가능",
+        "네트워크 위치 연결",
+        "내용 일치",
+        "전송 중 네트워크 연결이 끊겼습니다. 다시 연결한 뒤 재개를 선택하세요.",
+        "온라인 위치와 전송하는 동안 파일에 액세스하지 못했습니다. 연결, 권한, 여유 공간을 확인한 뒤 재개를 선택하세요.",
+    ),
+    'ar': (
+        "عنوان IP أو نطاق أو عنوان URL كامل",
+        "مجلد سحابي",
+        "متاح محليًا",
+        "الاتصال بموقع على الشبكة",
+        "المحتوى متطابق",
+        "انقطع اتصال الشبكة أثناء النقل. أعد الاتصال ثم اختر استئناف.",
+        "تعذّر الوصول إلى الملف أثناء النقل من موقع على الإنترنت أو إليه. تحقّق من الاتصال والأذونات والمساحة المتاحة، ثم اختر استئناف.",
+    ),
+    'hi': (
+        "IP पता, डोमेन या पूरा URL",
+        "क्लाउड फ़ोल्डर",
+        "स्थानीय रूप से उपलब्ध",
+        "नेटवर्क स्थान से कनेक्ट करें",
+        "सामग्री मेल खाती है",
+        "स्थानांतरण का नेटवर्क कनेक्शन टूट गया। फिर से कनेक्ट करें और जारी रखें चुनें।",
+        "ऑनलाइन स्थान से जुड़े स्थानांतरण के दौरान फ़ाइल ऐक्सेस विफल रहा। कनेक्शन, अनुमतियाँ और खाली जगह जाँचें, फिर जारी रखें चुनें।",
+    ),
+    'ru': (
+        "IP-адрес, домен или полный URL",
+        "Облачная папка",
+        "Доступно локально",
+        "Подключить сетевое расположение",
+        "Содержимое совпадает",
+        "Сетевое соединение для передачи прервано. Восстановите соединение и выберите «Продолжить».",
+        "Не удалось получить доступ к файлу при передаче через сетевое расположение. Проверьте соединение, разрешения и свободное место, затем выберите «Продолжить».",
+    ),
+    'tr': (
+        "IP adresi, alan adı veya tam URL",
+        "Bulut klasörü",
+        "Yerel olarak kullanılabilir",
+        "Ağ konumuna bağlan",
+        "İçerik eşleşiyor",
+        "Aktarımın ağ bağlantısı kesildi. Yeniden bağlanın ve Devam Et’i seçin.",
+        "Çevrimiçi konumla aktarım sırasında dosyaya erişilemedi. Bağlantıyı, izinleri ve boş alanı kontrol edin, ardından Devam Et’i seçin.",
+    ),
+    'pl': (
+        "Adres IP, domena lub pełny URL",
+        "Folder w chmurze",
+        "Dostępny lokalnie",
+        "Połącz z lokalizacją sieciową",
+        "Zgodna zawartość",
+        "Połączenie sieciowe transferu zostało przerwane. Połącz się ponownie i wybierz Wznów.",
+        "Nie udało się uzyskać dostępu do pliku podczas transferu z lokalizacją online. Sprawdź połączenie, uprawnienia i wolne miejsce, a następnie wybierz Wznów.",
+    ),
+    'id': (
+        "Alamat IP, domain, atau URL lengkap",
+        "Folder cloud",
+        "Tersedia secara lokal",
+        "Hubungkan lokasi jaringan",
+        "Konten cocok",
+        "Koneksi jaringan untuk transfer terputus. Hubungkan kembali, lalu pilih Lanjutkan.",
+        "Akses file gagal saat transfer dengan lokasi online. Periksa koneksi, izin, dan ruang kosong, lalu pilih Lanjutkan.",
+    ),
+    'vi': (
+        "Địa chỉ IP, tên miền hoặc URL đầy đủ",
+        "Thư mục đám mây",
+        "Có sẵn cục bộ",
+        "Kết nối vị trí mạng",
+        "Nội dung trùng khớp",
+        "Kết nối mạng trong khi truyền đã bị ngắt. Hãy kết nối lại rồi chọn Tiếp tục.",
+        "Không thể truy cập tệp khi truyền với một vị trí trực tuyến. Hãy kiểm tra kết nối, quyền và dung lượng trống rồi chọn Tiếp tục.",
+    ),
+    'th': (
+        "ที่อยู่ IP โดเมน หรือ URL แบบเต็ม",
+        "โฟลเดอร์บนคลาวด์",
+        "พร้อมใช้งานในเครื่อง",
+        "เชื่อมต่อตำแหน่งเครือข่าย",
+        "เนื้อหาตรงกัน",
+        "การถ่ายโอนถูกตัดการเชื่อมต่อเครือข่าย เชื่อมต่ออีกครั้งแล้วเลือกดำเนินการต่อ",
+        "เข้าถึงไฟล์ไม่ได้ระหว่างถ่ายโอนกับตำแหน่งออนไลน์ ตรวจสอบการเชื่อมต่อ สิทธิ์ และพื้นที่ว่าง แล้วเลือกดำเนินการต่อ",
+    ),
+    'uk': (
+        "IP-адреса, домен або повна URL-адреса",
+        "Хмарна папка",
+        "Доступно локально",
+        "Підключити мережеве розташування",
+        "Вміст збігається",
+        "Мережеве з’єднання під час передавання перервано. Під’єднайтеся знову й виберіть «Продовжити».",
+        "Не вдалося отримати доступ до файлу під час передавання через мережеве розташування. Перевірте з’єднання, дозволи й вільне місце та виберіть «Продовжити».",
+    ),
+    'sv': (
+        "IP-adress, domän eller fullständig URL",
+        "Molnmapp",
+        "Tillgänglig lokalt",
+        "Anslut nätverksplats",
+        "Matchande innehåll",
+        "Överföringen förlorade nätverksanslutningen. Anslut igen och välj Fortsätt.",
+        "Filåtkomst misslyckades under en överföring med en nätplats. Kontrollera anslutningen, behörigheterna och ledigt utrymme och välj Fortsätt.",
+    ),
+}
+
+
+PREVIEW_OPEN_EXTERNAL = {
+    'fr': 'Ouvrir dans l’application par défaut',
+    'es': 'Abrir en la aplicación predeterminada',
+    'it': 'Apri nell’applicazione predefinita',
+    'pt': 'Abrir na aplicação predefinida',
+    'nl': 'Openen in de standaardapp',
+    'zh-Hans': '使用默认应用打开',
+    'ja': '既定のアプリで開く',
+    'ko': '기본 앱에서 열기',
+    'ar': 'فتح بالتطبيق الافتراضي',
+    'hi': 'डिफ़ॉल्ट ऐप में खोलें',
+    'ru': 'Открыть в приложении по умолчанию',
+    'tr': 'Varsayılan uygulamada aç',
+    'pl': 'Otwórz w domyślnej aplikacji',
+    'id': 'Buka dengan aplikasi default',
+    'vi': 'Mở bằng ứng dụng mặc định',
+    'th': 'เปิดด้วยแอปเริ่มต้น',
+    'uk': 'Відкрити в типовій програмі',
+    'sv': 'Öppna i standardprogrammet',
+}
+
+
+PREVIEW_REMOVE_CHANGED = {
+    'fr': 'Le fichier sélectionné a changé. Rouvrez son aperçu avant de le supprimer.',
+    'es': 'El archivo seleccionado ha cambiado. Vuelve a abrir la vista previa antes de eliminarlo.',
+    'it': 'Il file selezionato è cambiato. Riapri l’anteprima prima di eliminarlo.',
+    'pt': 'O ficheiro selecionado foi alterado. Volte a abrir a pré-visualização antes de o eliminar.',
+    'nl': 'Het geselecteerde bestand is gewijzigd. Open het voorbeeld opnieuw voordat je het verwijdert.',
+    'zh-Hans': '所选文件已更改。请重新打开预览后再删除。',
+    'ja': '選択したファイルが変更されました。削除する前にプレビューを開き直してください。',
+    'ko': '선택한 파일이 변경되었습니다. 삭제하기 전에 미리보기를 다시 여세요.',
+    'ar': 'تغيّر الملف المحدد. أعد فتح المعاينة قبل حذفه.',
+    'hi': 'चुनी गई फ़ाइल बदल गई है। हटाने से पहले इसका पूर्वावलोकन दोबारा खोलें।',
+    'ru': 'Выбранный файл изменён. Перед удалением снова откройте его для просмотра.',
+    'tr': 'Seçilen dosya değişti. Silmeden önce önizlemeyi yeniden açın.',
+    'pl': 'Wybrany plik został zmieniony. Przed usunięciem otwórz ponownie jego podgląd.',
+    'id': 'File yang dipilih telah berubah. Buka kembali pratinjau sebelum menghapusnya.',
+    'vi': 'Tệp đã chọn đã thay đổi. Hãy mở lại bản xem trước trước khi xóa tệp.',
+    'th': 'ไฟล์ที่เลือกมีการเปลี่ยนแปลง โปรดเปิดหน้าตัวอย่างอีกครั้งก่อนลบไฟล์',
+    'uk': 'Вибраний файл змінено. Перш ніж видалити його, знову відкрийте попередній перегляд.',
+    'sv': 'Den valda filen har ändrats. Öppna förhandsvisningen igen innan du tar bort filen.',
+}
+
+
 def snapshot(path):
     return subprocess.check_output(['git', 'show', f'{REFERENCE}:{SOURCE}{path}'], cwd=ROOT, text=True, encoding='utf-8')
 
@@ -512,12 +746,192 @@ def format_fields(value, fields):
     return result
 
 
+ICLOUD_SETUP = {
+    'icloud_error_web_access': (
+        'Autorisez l’accès aux données iCloud sur le Web sur votre appareil Apple et confirmez la demande.',
+        'اسمح بالوصول إلى بيانات iCloud على الويب من جهاز Apple ووافق على الطلب.',
+        '请在 Apple 设备上允许通过网页访问 iCloud 数据，并确认访问请求。',
+    ),
+    'icloud_error_expired': (
+        'La session iCloud a expiré. Reconnectez-vous avec votre identifiant Apple et saisissez un nouveau code.',
+        'انتهت جلسة iCloud. سجّل الدخول مجددًا باستخدام حساب Apple وأدخل رمز تحقق جديدًا.',
+        'iCloud 会话已过期。请使用 Apple 账户重新登录并输入新的验证码。',
+    ),
+    'icloud_error_rejected': (
+        'Apple a refusé la connexion. Choisissez « Recommencer la connexion » puis saisissez votre identifiant Apple et votre mot de passe habituel. La session du navigateur est distincte.',
+        'رفضت Apple تسجيل الدخول. اختر «بدء تسجيل دخول جديد» ثم أدخل حساب Apple وكلمة السر المعتادة. جلسة المتصفح منفصلة.',
+        'Apple 拒绝了登录请求。请选择“重新登录”并输入 Apple 账户和常用密码。浏览器会话无法用于应用登录。',
+    ),
+    'icloud_error_missing_id': (
+        'Saisissez votre identifiant Apple.',
+        'أدخل حساب Apple.',
+        '请输入 Apple 账户。',
+    ),
+    'icloud_error_invalid_password': (
+        'Le mot de passe enregistré est invalide. Saisissez à nouveau votre mot de passe Apple habituel.',
+        'كلمة السر المحفوظة غير صالحة. أدخل كلمة سر حساب Apple المعتادة من جديد.',
+        '保存的密码无效。请重新输入 Apple 账户的常用密码。',
+    ),
+    'icloud_error_failed': (
+        'Échec de la connexion à iCloud. Vérifiez votre identifiant Apple, votre mot de passe habituel et l’accès web, puis choisissez « Recommencer la connexion ».',
+        'تعذّر تسجيل الدخول إلى iCloud. تحقق من حساب Apple وكلمة السر المعتادة والوصول عبر الويب، ثم اختر «بدء تسجيل دخول جديد».',
+        'iCloud 登录失败。请检查 Apple 账户、常用密码和网页访问权限，然后选择“重新登录”。',
+    ),
+    'icloud_title': (
+        'Emplacements en ligne',
+        'المواقع عبر الإنترنت',
+        '在线位置',
+    ),
+    'icloud_restart': (
+        'Recommencer la connexion',
+        'بدء تسجيل دخول جديد',
+        '重新登录',
+    ),
+    'icloud_storage': (
+        'OpenCommander utilise rclone pour l’accès direct. Vos identifiants restent dans votre profil privé, sans chiffrement par le trousseau.',
+        'يستخدم OpenCommander أداة rclone للوصول المباشر. تُحفظ بيانات الدخول في ملفك الشخصي الخاص دون تشفير بواسطة سلسلة المفاتيح.',
+        'OpenCommander 使用 rclone 直接访问。登录信息保存在仅限当前用户读取的配置中，不使用钥匙串加密。',
+    ),
+    'icloud_changes': (
+        'D’autres applications peuvent modifier les fichiers en même temps. OpenCommander vérifie les destinations avant toute modification et déplace les fichiers supprimés dans la corbeille du fournisseur.',
+        'قد تعدّل تطبيقات أخرى الملفات في الوقت نفسه. يتحقق OpenCommander من الوجهة قبل التعديل وينقل الملفات المحذوفة إلى سلة محذوفات المزوّد.',
+        '其他应用可能同时修改文件。OpenCommander 会在更改前检查目标，并将删除的文件移至服务商的回收站。',
+    ),
+    'icloud_connect': (
+        'Se connecter avec un identifiant Apple',
+        'الاتصال باستخدام حساب Apple',
+        '使用 Apple 账户连接',
+    ),
+    'icloud_web': (
+        'Ouvrir iCloud.com sans connecter l’application',
+        'عرض iCloud.com دون ربط التطبيق',
+        '查看 iCloud.com（不会连接应用）',
+    ),
+    'icloud_hint': (
+        'La connexion à iCloud.com ouvre uniquement la version web. Pour accéder aux fichiers dans OpenCommander, choisissez « {connect} ».',
+        'يتيح تسجيل الدخول إلى iCloud.com استخدام الموقع فقط. للوصول إلى الملفات في OpenCommander، اختر «{connect}».',
+        '登录 iCloud.com 只能使用网页版。要在 OpenCommander 中访问文件，请选择“{connect}”。',
+    ),
+    'icloud_opened': (
+        'iCloud est ouvert dans le navigateur. Pour accéder aux fichiers, choisissez « {connect} ».',
+        'فُتح iCloud في المتصفح. للوصول إلى الملفات، اختر «{connect}».',
+        '已打开 iCloud 网页版。要访问文件，请选择“{connect}”。',
+    ),
+    'icloud_help': (
+        '1. Sur l’iPhone, activez l’accès aux données iCloud sur le Web dans Réglages → Compte Apple → iCloud.\n2. Saisissez ici votre identifiant Apple et votre mot de passe habituel. Les mots de passe pour application ne fonctionnent pas.\n3. Confirmez sur votre appareil Apple et saisissez le code ou choisissez « {sms} ». Vous pouvez demander un nouveau code.\n4. Après le redémarrage, ouvrez l’emplacement enregistré. Apple peut demander un nouveau code à l’expiration de la session. Vos identifiants restent dans votre profil local privé.',
+        '1. على iPhone، افتح الإعدادات ثم حساب Apple ثم iCloud وفعّل الوصول إلى بيانات iCloud على الويب.\n2. أدخل هنا حساب Apple الخاص بك وكلمة سر الحساب المعتادة. لا تعمل كلمات السر الخاصة بالتطبيقات.\n3. وافق على جهاز Apple وأدخل الرمز أو اختر «{sms}». يمكنك طلب رمز آخر.\n4. بعد إعادة التشغيل، افتح الموقع المحفوظ. قد تطلب Apple رمزًا جديدًا عند انتهاء الجلسة. تبقى بيانات الدخول في ملفك الشخصي المحلي الخاص.',
+        '1. 在 iPhone 的“设置”→“Apple 账户”→“iCloud”中启用“在网页上访问 iCloud 数据”。\n2. 在此输入你自己的 Apple 账户和常用密码。不能使用 App 专用密码。\n3. 在 Apple 设备上确认并输入验证码，或选择“{sms}”。可以重新请求验证码。\n4. 重启后打开已保存的位置。会话过期时，Apple 可能会再次要求输入验证码。登录信息保存在你的本地私密配置中。',
+    ),
+    'icloud_sms': (
+        'Demander un code par SMS',
+        'طلب رمز عبر SMS',
+        '请求短信验证码',
+    ),
+    'icloud_resend': (
+        'Renvoyer le code par SMS',
+        'إعادة إرسال الرمز عبر SMS',
+        '重新发送短信验证码',
+    ),
+    'icloud_apple_id': (
+        'Identifiant Apple',
+        'حساب Apple',
+        'Apple 账户',
+    ),
+    'icloud_password': (
+        'Mot de passe habituel du compte Apple',
+        'كلمة سر حساب Apple المعتادة',
+        'Apple 账户常用密码',
+    ),
+    'icloud_config_2fa': (
+        'Code de validation Apple',
+        'رمز تحقق Apple',
+        'Apple 验证码',
+    ),
+    'icloud_config_2fa_sms': (
+        'Code reçu par SMS',
+        'رمز التحقق عبر SMS',
+        '短信验证码',
+    ),
+    'icloud_config_2fa_phone': (
+        'Numéro pour recevoir le SMS',
+        'رقم الهاتف لتلقي الرسالة',
+        '接收短信的电话号码',
+    ),
+    'icloud_prompt_apple_id': (
+        'Saisissez l’adresse e-mail de votre compte Apple.',
+        'أدخل عنوان البريد الإلكتروني لحساب Apple.',
+        '请输入 Apple 账户的电子邮件地址。',
+    ),
+    'icloud_prompt_password': (
+        'Saisissez votre mot de passe Apple habituel. Les mots de passe pour application ne sont pas pris en charge.',
+        'أدخل كلمة سر حساب Apple المعتادة. كلمات السر الخاصة بالتطبيقات غير مدعومة.',
+        '请输入 Apple 账户的常用密码。不支持 App 专用密码。',
+    ),
+    'icloud_prompt_config_2fa': (
+        'Confirmez sur votre appareil Apple et saisissez le code affiché. Si nécessaire, choisissez « {sms} ».',
+        'وافق على تسجيل الدخول على جهاز Apple وأدخل الرمز المعروض. إن لم يصلك الرمز، اختر «{sms}».',
+        '在 Apple 设备上确认登录并输入显示的验证码。未收到验证码时请选择“{sms}”。',
+    ),
+    'icloud_prompt_config_2fa_sms': (
+        'Saisissez le dernier code reçu par SMS. Si nécessaire, patientez puis choisissez « {resend} ». Vous devrez peut-être sélectionner à nouveau le numéro.',
+        'أدخل أحدث رمز وصلك عبر SMS. عند الحاجة، انتظر قليلًا ثم اختر «{resend}». قد يُطلب منك اختيار الرقم مجددًا.',
+        '请输入最新的短信验证码。如有需要，请稍候并选择“{resend}”。可能需要重新选择电话号码。',
+    ),
+    'icloud_prompt_config_2fa_phone': (
+        'Sélectionnez un numéro associé à votre compte Apple pour recevoir le code.',
+        'اختر رقم هاتف مسجلاً في حساب Apple لتلقي الرمز.',
+        '请选择 Apple 账户中用于接收验证码的电话号码。',
+    ),
+    'icloud_next_apple_id': (
+        'Passer au mot de passe',
+        'المتابعة إلى كلمة السر',
+        '下一步，输入密码',
+    ),
+    'icloud_next_password': (
+        'Vérifier la connexion',
+        'التحقق من تسجيل الدخول',
+        '验证登录',
+    ),
+    'icloud_next_config_2fa': (
+        'Envoyer le code de validation',
+        'إرسال رمز التحقق',
+        '提交验证码',
+    ),
+    'icloud_next_config_2fa_sms': (
+        'Valider le code reçu par SMS',
+        'تأكيد رمز SMS',
+        '确认短信验证码',
+    ),
+    'icloud_next_config_2fa_phone': (
+        'Envoyer le code par SMS',
+        'إرسال الرمز عبر SMS',
+        '发送短信验证码',
+    ),
+    'icloud_required': (
+        'Veuillez renseigner le champ « {field} ».',
+        'يرجى إدخال قيمة الحقل «{field}».',
+        '请填写“{field}”。',
+    ),
+    'icloud_retry_sms': (
+        'Code SMS non validé. Saisissez le dernier code ou demandez-en un autre.',
+        'تعذّر تأكيد رمز SMS. أدخل أحدث رمز أو اطلب رمزًا جديدًا.',
+        '短信验证码未通过验证。请输入最新验证码或重新请求。',
+    ),
+    'icloud_retry_device': (
+        'Code Apple non validé. Saisissez le dernier code ou demandez un code par SMS.',
+        'تعذّر تأكيد رمز Apple. أدخل أحدث رمز أو اطلب رمزًا عبر SMS.',
+        'Apple 验证码未通过验证。请输入最新验证码或请求短信验证码。',
+    ),
+}
+
+
 def build():
     swift = snapshot('Localization.swift')
     picker = snapshot('ViewController+DialogsAndHistory.swift').split('static var languageChoices:', 1)[1].split('    func applyLanguage', 1)[0]
     names = {code: name for name, code in re.findall(r'\("([^"]+)", "([^"]+)"\)', picker)}
     if set(names) != {'en', 'de', *EXTRA}:
         raise ValueError('Qt language choices differ from the macOS reference.')
+    desktop_keys = [key for group in DESKTOP_ADDITIONS_AFTER.values() for key in group]
     locales = {}
     for code, name in names.items():
         source = labels(swift, code)
@@ -551,7 +965,19 @@ def build():
             messages.update(zip(PLAYBACK_LABELS, PLAYBACK_TEXT[code]))
             messages['transfer_unverified_notice'] = UNVERIFIED_NOTICE[code]
             messages['archive'] = ARCHIVE[code]
+            messages['open_external'] = PREVIEW_OPEN_EXTERNAL[code]
+            messages['preview_remove_changed'] = PREVIEW_REMOVE_CHANGED[code]
             messages['settings_path'] = messages['path_label']
+        if code in ('fr', 'ar', 'zh-Hans'):
+            index = ('fr', 'ar', 'zh-Hans').index(code)
+            messages.update((key, values[index]) for key, values in ICLOUD_SETUP.items())
+        desktop = dict(zip(desktop_keys, DESKTOP_ADDITIONS[code], strict=True))
+        ordered_messages = {}
+        for key, value in messages.items():
+            ordered_messages[key] = value
+            for addition in DESKTOP_ADDITIONS_AFTER.get(key, ()):
+                ordered_messages[addition] = desktop[addition]
+        messages = ordered_messages
         if any(not value.strip() or re.search(r'%(?:\d+\$)?[ds@]', value) for value in messages.values()):
             raise ValueError(f'Invalid Qt label for {code}')
         locales[code] = {'name': name, 'messages': messages}

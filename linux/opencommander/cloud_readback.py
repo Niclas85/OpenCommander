@@ -85,8 +85,12 @@ def published_tree(engine, scope, target, *, allow_missing=False):
     return relative, tree['stamps']
 
 
+def same_publication_stamps(scope, previous, current):
+    return cloud_trash.same_tree_stamps(scope['kind'], previous, current)
+
+
 def confirm_metadata(engine, scope, target, stamps):
-    if published_tree(engine, scope, target)[1] != stamps:
+    if not same_publication_stamps(scope, stamps, published_tree(engine, scope, target)[1]):
         raise SafetyError(UNCONFIRMED)
 
 
@@ -97,7 +101,8 @@ def remember_publication(engine, record, scope, stamps, *, sha256=None):
     with engine.history_lock:
         previous = record.get('cloud_publication')
         if previous and (previous['scope'] != scope or
-                         previous['stamps'] is not None and previous['stamps'] != stamps or
+                         (previous['stamps'] is not None
+                          and not same_publication_stamps(scope, previous['stamps'], stamps)) or
                          'sha256' in previous and previous['sha256'] != sha256):
             raise SafetyError(UNCONFIRMED)
         if previous != proof:
@@ -158,25 +163,122 @@ def verify_managed_pcloud_undo_file(engine, target, proof):
         raise UndoConflict('undo_target_changed', target)
 
 
+def verify_managed_onedrive_empty_folder(engine, target, proof):
+    """Recheck an empty created directory when its FUSE attributes have settled."""
+    from pathlib import Path
+    from .cloud_targets import verify_empty_creation
+    from .online_ui import mount_path
+    from .resumable_copy import destination_stamp
+    from .transfer_store import mount_identity
+
+    scope = proof['scope']
+    remote = scope['remote']
+    root = mount_path(engine.state_dir, remote.partition(':')[0])
+    mount = mount_identity(target)
+    stamps = proof['stamps']
+    if (scope['kind'] != 'onedrive' or scope.get('external_config') or
+            Path(scope['config']) != Path(engine.state_dir) / 'online' / 'rclone.conf' or
+            target.parent != root / scope['folder'] or not mount or
+            (mount['root'], mount['filesystem'], mount['device']) != (str(root), 'fuse.rclone', remote) or
+            set(stamps) != {'.'} or not stamps['.'][2]):
+        raise UndoConflict('undo_target_changed', target)
+    try:
+        before = destination_stamp(target.lstat())
+        verify_undo_target(engine, target, proof)
+        verify_empty_creation(target, folder=True)
+        verify_undo_target(engine, target, proof)
+        if mount_identity(target) != mount or destination_stamp(target.lstat()) != before:
+            raise UndoConflict('undo_target_changed', target)
+    except OSError:
+        raise UndoConflict('undo_target_changed', target) from None
+
+
+def verify_managed_drive_folder(engine, target, proof):
+    from pathlib import Path
+    from .online_ui import mount_path
+    from .resumable_copy import destination_stamp, digest_file
+    from .transfer_store import mount_identity
+
+    scope = proof['scope']
+    remote = scope['remote']
+    root = mount_path(engine.state_dir, remote.partition(':')[0])
+    mount = mount_identity(target)
+    if (scope['kind'] != 'drive' or scope.get('external_config') or
+            Path(scope['config']) != Path(engine.state_dir) / 'online' / 'rclone.conf' or
+            target.parent != root / scope['folder'] or not mount or
+            (mount['root'], mount['filesystem'], mount['device']) != (str(root), 'fuse.rclone', remote)):
+        raise UndoConflict('undo_target_changed', target)
+
+    # When the mount fingerprint disagrees, require the original provider
+    # tree as well as the exact mounted paths, object types and file bytes.
+    verify_undo_target(engine, target, proof)
+    remaining = dict(proof['stamps'])
+
+    def verify_node(path):
+        engine.check_cancel()
+        saved = remaining.pop(path.relative_to(target).as_posix(), None)
+        info = path.lstat()
+        if not saved:
+            raise UndoConflict('undo_target_changed', target)
+        if saved[2] and stat.S_ISDIR(info.st_mode):
+            for child in path.iterdir():
+                verify_node(child)
+        else:
+            checksum = cloud_checksums.checksum_value(saved[5], 'sha256')
+            if (saved[2] or not stat.S_ISREG(info.st_mode) or info.st_size != saved[3] or
+                    not checksum or digest_file(engine, path) != checksum):
+                raise UndoConflict('undo_target_changed', target)
+        if destination_stamp(path.lstat()) != destination_stamp(info):
+            raise UndoConflict('undo_target_changed', target)
+
+    try:
+        before = destination_stamp(target.lstat())
+        verify_node(target)
+        if remaining:
+            raise UndoConflict('undo_target_changed', target)
+        verify_undo_target(engine, target, proof)
+        if mount_identity(target) != mount or destination_stamp(target.lstat()) != before:
+            raise UndoConflict('undo_target_changed', target)
+    except OSError:
+        raise UndoConflict('undo_target_changed', target) from None
+
+
 def verify(engine, job, index, target, scope):
     checkpoints = engine.transfers.file_checkpoints(job['id'], index)
     if not checkpoints:
         raise SafetyError(UNCONFIRMED)
-    engine.transfer_metrics['provider_bytes_checked'] = sum(
-        root['size'] for root in job['roots'][:index] if root['status'] == 'done')
+    verified_roots = [root for root in job['roots'][:index] if root['status'] == 'done']
+    engine.transfer_metrics['provider_bytes_checked'] = sum(root['size'] for root in verified_roots)
+    engine.transfer_metrics['provider_files_checked'] = sum(root.get('files', 0) for root in verified_roots)
     engine.report_transfer('verifying_provider', target.name)
     external = bool(scope.get('external_config'))
-    for delay in (0, .2, .6, 1.2, 2, 3, 4) if external else (0, .2, .6):
+    # A managed mount can publish a new object before the provider's list
+    # includes it. Give creations a bounded readback window as well.
+    creation = bool(job.get('new_file') or job.get('new_folder'))
+    # OneDrive can list the published folder before all its children.
+    managed_onedrive_tree = not external and scope['kind'] == 'onedrive' and len(checkpoints) > 1
+    observed_ids = {}
+    if external:
+        delays = (0, .2, .6, 1.2, 2, 3, 4)
+    elif creation:
+        delays = (0, .2, .6, 1.2, 1)
+    else:
+        delays = (0, .2, .6)
+    for delay in delays:
         if delay:
             engine.cancel.wait(delay)
             engine.check_cancel()
         relative, stamps = published_tree(engine, scope, target, allow_missing=True)
+        if managed_onedrive_tree:
+            for path, stamp in stamps.items():
+                if observed_ids.setdefault(path, stamp[1]) != stamp[1]:
+                    raise SafetyError(UNCONFIRMED)
         if stamps.keys() == checkpoints.keys():
             break
-        if stamps.keys() - checkpoints.keys() or (stamps and not external):
+        if stamps.keys() - checkpoints.keys() or (stamps and not external and not managed_onedrive_tree):
             raise SafetyError(UNCONFIRMED)
     else:
-        raise SafetyError(WAITING if external else UNCONFIRMED)
+        raise SafetyError(WAITING if external or creation else UNCONFIRMED)
     downloaded = False
     for path, checkpoint in checkpoints.items():
         engine.check_cancel()
@@ -200,6 +302,7 @@ def verify(engine, job, index, target, scope):
                 raise SafetyError(UNCONFIRMED)
             downloaded = True
         engine.transfer_metrics['provider_bytes_checked'] += size
+        engine.transfer_metrics['provider_files_checked'] += 1
         engine.report_transfer('verifying_provider', target.name if path == '.' else path)
     if downloaded:
         confirm_metadata(engine, scope, target, stamps)

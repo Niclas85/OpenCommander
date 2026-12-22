@@ -242,6 +242,7 @@ def test_share_link_command_and_unicode_path(tmp_path, monkeypatch, kind, host, 
     fake_backend(tmp_path, monkeypatch, f'''import json, os, sys
 assert not any(key.startswith('RCLONE_') for key in os.environ)
 assert '--config' in sys.argv and '--ask-password=false' in sys.argv
+assert ('--drive-skip-shortcuts' in sys.argv) == ({kind!r} == 'drive')
 if 'lsjson' in sys.argv:
     assert sys.argv[-2:] == ['--', {remote + 'folder'!r}]
     print(json.dumps([{row!r}]))
@@ -254,6 +255,21 @@ if {kind!r} == 'onedrive':
 print('https://{host}/share/test')
 ''')
     assert cloud.share_link(main, profile, relative, selection, threading.Event()) == f'https://{host}/share/test'
+
+
+def test_google_share_rejects_shortcut_omitted_by_verified_listing(tmp_path, monkeypatch):
+    main, profile = main_fixture(tmp_path)
+    _, _, selection = share_fixture(main, profile, monkeypatch, 'shortcut')
+    monkeypatch.setattr(cloud.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+
+    def list_without_shortcuts(command, *_args, **_kwargs):
+        assert '--drive-skip-shortcuts' in command
+        return []
+
+    monkeypatch.setattr(cloud.cloud_listing, 'query', list_without_shortcuts)
+    monkeypatch.setattr(cloud.subprocess, 'Popen', lambda *args, **kwargs: pytest.fail('Unexpected share mutation'))
+    with pytest.raises(SafetyError, match='refresh the view'):
+        cloud.share_link(main, profile, 'shortcut', selection, threading.Event())
 
 
 @pytest.mark.parametrize('output', ['http://drive.google.com/link', 'javascript:alert(1)', 'https://user:pass@drive.google.com/link',
@@ -323,9 +339,10 @@ def test_cloud_context_capabilities_files_folders_multiselect(tmp_path):
     app = QApplication.instance() or QApplication([])
     for kind, enabled in [('drive', True), ('onedrive', True), ('dropbox', True), ('iclouddrive', False)]:
         main, profile = main_fixture(tmp_path, kind)
+        main.language = 'en'
         root = mount_path(tmp_path, profile['id'])
         for directory in (False, True):
-            entry = Entry('item', root / 'item', directory, cloud_stamp=('digest', 'id', directory, 4, '', {}, ''))
+            entry = Entry('item', root / 'item', directory, cloud_stamp=('digest', 'id', directory, 4, '2026-12-12T19:00:00Z', {}, ''))
             pane = SimpleNamespace(main=main, archive=None, selected=lambda: [entry])
             menu = QMenu()
             cloud.add_cloud_actions(menu, pane)
@@ -336,7 +353,23 @@ def test_cloud_context_capabilities_files_folders_multiselect(tmp_path):
         entry.cloud_stamp = None
         menu = QMenu()
         cloud.add_cloud_actions(menu, pane)
-        assert not menu.actions()[-1].menu().actions()[0].isEnabled()
+        actions = menu.actions()[-1].menu().actions()
+        if enabled:
+            assert [action.text() for action in actions] == [
+                'Copy online path', 'Manage sharing on provider website …',
+            ]
+            actions[0].trigger()
+            assert app.clipboard().text() == '/item'
+        else:
+            assert not actions[0].isEnabled()
+        entry.cloud_stamp = ('digest', 'id', True, -1, '', {}, '')
+        menu = QMenu()
+        cloud.add_cloud_actions(menu, pane)
+        if enabled:
+            actions = menu.actions()[-1].menu().actions()
+            assert [action.text() for action in actions] == [
+                'Copy online path', 'Manage sharing on provider website …',
+            ]
         pane.selected = lambda: [entry, Entry('other', root / 'other', False)]
         menu = QMenu()
         cloud.add_cloud_actions(menu, pane)
@@ -346,6 +379,17 @@ def test_cloud_context_capabilities_files_folders_multiselect(tmp_path):
         cloud.add_cloud_actions(menu, pane)
         assert not menu.actions()
     app.clipboard().clear()
+
+
+@pytest.mark.parametrize('mod_time', ['', '0001-01-01T00:00:00Z'])
+def test_public_share_missing_version_stops_before_provider_access(tmp_path, monkeypatch, mod_time):
+    main, profile = main_fixture(tmp_path)
+    _, row, entry = share_fixture(main, profile, monkeypatch, 'folder', directory=True)
+    row['ModTime'] = mod_time
+    entry.cloud_stamp = cloud_trash.selection_stamp(entry.cloud_stamp[0], row)
+    monkeypatch.setattr(cloud.rclone_runtime, 'binary', lambda: pytest.fail('Unexpected provider access'))
+    with pytest.raises(SafetyError, match='refresh the view'):
+        cloud.share_link(main, profile, 'folder', entry, threading.Event())
 
 
 def trash_fixture(tmp_path, monkeypatch, kind):
@@ -359,7 +403,9 @@ def trash_fixture(tmp_path, monkeypatch, kind):
                  ModTime='2026-12-12T07:01:00Z', ID=id_)
             for name, directory, id_ in [(file_name, False, 'file-id'), (folder_name, True, 'folder-id')]]
     listings = []
-    def listing(command, cancel, deadline, *, environment):
+    def listing(command, cancel, deadline, *, environment, kind=None, recover_access=None):
+        assert kind in (None, profile['kind'])
+        assert recover_access is None or callable(recover_access)
         listings.append(command)
         assert command[-2:] == ['--', 'oc_test:Ordner']
         assert not any(key.startswith('RCLONE_') for key in environment)

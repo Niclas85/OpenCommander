@@ -156,6 +156,67 @@ TEXT = {
 
 
 DESKTOP_LABELS = {
+    'icloud_title': ('Online locations', 'Online-Orte'),
+    'icloud_restart': ('Start a new sign-in', 'Neue Anmeldung beginnen'),
+    'icloud_storage': ('OpenCommander uses rclone for direct access. Your credentials are stored in a user-only profile without keychain encryption.', 'OpenCommander verwendet rclone für den Direktzugriff. Deine Zugangsdaten bleiben im privaten Benutzerprofil ohne Schlüsselbund-Verschlüsselung.'),
+    'icloud_changes': ('Other apps may change files at the same time. OpenCommander checks targets before making changes and moves removed files to the provider’s trash.', 'Andere Programme können gleichzeitig Dateien ändern. OpenCommander prüft Ziele vor Änderungen und verschiebt entfernte Dateien in den Anbieter-Papierkorb.'),
+    'icloud_connect': ('Connect with Apple ID',
+                     'Mit Apple-ID verbinden'),
+    'icloud_web': ('View iCloud.com (does not connect the app)',
+                     'iCloud.com ansehen (keine App-Verbindung)'),
+    'icloud_hint': ('Signing in on iCloud.com only opens the web view. To access files in OpenCommander, choose “{connect}”.',
+                     'Die Anmeldung auf iCloud.com öffnet nur die Webansicht. Für den Dateizugriff in OpenCommander „{connect}“ wählen.'),
+    'icloud_opened': ('iCloud web view opened. For file access, choose “{connect}”.',
+                     'iCloud-Webansicht geöffnet. Für den Dateizugriff „{connect}“ wählen.'),
+    'icloud_help': ('1. On iPhone, enable “Access iCloud Data on the Web” in Settings → Apple Account → iCloud.\n2. Use your own Apple ID and regular Apple password in this assistant. App-specific passwords do not work.\n3. Approve on your Apple device and enter the code, or choose “{sms}”. You can request another code.\n4. After restarting, open the saved location. Apple may ask for another code when the session expires. Credentials stay in your private local profile.',
+                     '1. Auf dem iPhone unter Einstellungen → Apple Account → iCloud „Auf iCloud-Daten im Internet zugreifen“ aktivieren.\n2. Hier die Apple-ID und das reguläre Apple-Passwort eingeben. App-spezifische Passwörter funktionieren nicht.\n3. Auf dem Apple-Gerät bestätigen und den Code eingeben oder „{sms}“ wählen. Ein neuer SMS-Code kann angefordert werden.\n4. Nach dem Neustart den gespeicherten Ort öffnen. Nach Sitzungsablauf kann Apple erneut einen Code verlangen.\nJeder Benutzer verbindet sein eigenes Konto über diesen Assistenten statt einer Browseranmeldung. Zugangsdaten bleiben im privaten lokalen Profil.'),
+    'icloud_sms': ('Request SMS code',
+                     'SMS-Code anfordern'),
+    'icloud_resend': ('Resend SMS code',
+                     'SMS-Code erneut senden'),
+    'icloud_apple_id': ('Apple ID',
+                     'Apple-ID'),
+    'icloud_password': ('Regular Apple password',
+                     'Reguläres Apple-Passwort'),
+    'icloud_config_2fa': ('Apple verification code',
+                     'Apple-Bestätigungscode'),
+    'icloud_config_2fa_sms': ('SMS verification code',
+                     'SMS-Bestätigungscode'),
+    'icloud_config_2fa_phone': ('Phone number for SMS code',
+                     'Telefonnummer für den SMS-Code'),
+    'icloud_prompt_apple_id': ('Enter your Apple ID email address.',
+                     'Apple-ID (E-Mail-Adresse)'),
+    'icloud_prompt_password': ('Enter your regular Apple password. App-specific passwords are not supported.',
+                     'Reguläres Apple-ID-Passwort. App-spezifische Passwörter werden nicht unterstützt.'),
+    'icloud_prompt_config_2fa': ('Approve on your Apple device and enter its code. If no code arrives, choose “{sms}”.',
+                     'Bestätige die Anmeldung auf deinem Apple-Gerät und gib den dort angezeigten Code ein. Kein Code erhalten? „{sms}“ wählen.'),
+    'icloud_prompt_config_2fa_sms': ('Enter the latest SMS code. After a short wait, choose “{resend}” if needed. You may need to select the phone number again.',
+                     'Gib den zuletzt erhaltenen SMS-Code ein. Kein Code erhalten? Nach der kurzen Wartezeit „{resend}“ wählen. Bei mehreren hinterlegten Telefonnummern wirst du erneut nach der Nummer gefragt.'),
+    'icloud_prompt_config_2fa_phone': ('Select a phone number registered with your Apple Account to receive the code.',
+                     'Wähle eine bei deinem Apple Account hinterlegte Telefonnummer. Apple sendet den Bestätigungscode dorthin.'),
+    'icloud_next_apple_id': ('Continue to password',
+                     'Weiter zum Passwort'),
+    'icloud_next_password': ('Check sign-in',
+                     'Anmeldung prüfen'),
+    'icloud_next_config_2fa': ('Submit verification code',
+                     'Bestätigungscode senden'),
+    'icloud_next_config_2fa_sms': ('Verify SMS code',
+                     'SMS-Code bestätigen'),
+    'icloud_next_config_2fa_phone': ('Send SMS code',
+                     'SMS-Code senden'),
+    'icloud_error_network': ('Check your network and try iCloud again.',
+                     'iCloud-Verbindung unterbrochen. Netzwerk prüfen und erneut versuchen.'),
+    'icloud_error_credentials': ('Incorrect Apple ID or password. Sign in again.',
+                     'Apple-ID oder Passwort falsch. Erneut anmelden.'),
+    'icloud_error_limit': ('Too many requests. Please wait.', 'Zu viele Anfragen. Bitte warten.'),
+    'icloud_error_unavailable': ('iCloud is temporarily unavailable. Try again.',
+                     'iCloud ist vorübergehend nicht verfügbar. Erneut versuchen.'),
+    'icloud_required': ('Enter the required value for {field}.',
+                     'Bitte {field} eingeben.'),
+    'icloud_retry_sms': ('SMS code not verified. Enter the latest SMS code or request a new one.',
+                     'SMS-Code nicht bestätigt. Letzten SMS-Code eingeben oder einen neuen anfordern.'),
+    'icloud_retry_device': ('Apple verification code not verified. Enter the latest code or request an SMS code.',
+                     'Apple-Bestätigungscode nicht bestätigt. Neuesten Code eingeben oder einen SMS-Code anfordern.'),
     'help_handbook_title': ('Help and handbook', 'Hilfe und Handbuch'),
     'help_search_handbook': ('Search handbook…', 'Im Handbuch suchen…'),
     'help_previous_match': ('Previous match', 'Vorheriger Treffer'),
@@ -281,6 +342,7 @@ DESKTOP_LABELS = {
                      'Gilt für Drag & Drop. F5 kopiert, F6 verschiebt unabhängig davon.'),
     'pause': ('Pause', 'Pause'),
     'resume': ('Resume', 'Fortsetzen'),
+    'retry_transfer_storage': ('Retry saving', 'Speichern erneut versuchen'),
     'archive_folders': ('Archive folders', 'Archivordner'),
     'clear_filter': ('Clear filter', 'Filter löschen'),
     'filter_no_matches': ('No matches for this filter.', 'Keine Treffer für diesen Filter.'),
@@ -377,6 +439,19 @@ DESKTOP_LABELS = {
     'transfer_checked': ('Checked', 'Geprüft'),
     'transfer_saved_files': ('saved files', 'gespeicherte Dateien'),
     'transfer_previous_error': ('Last error before resume', 'Letzter Fehler vor Fortsetzung'),
+    'transfer_error_onedrive_folder_unverified': (
+        'The OneDrive folder was created through the mounted connection. Undo is unavailable until verification finishes. '
+        'Check the folder at the provider, then choose Resume to finish verification.',
+        'Der OneDrive-Ordner wurde über die eingebundene Verbindung angelegt. Rückgängig ist bis zur Bestätigung nicht verfügbar. '
+        'Prüfe den Ordner beim Anbieter und wähle Fortsetzen, um die Überprüfung abzuschliessen.'),
+    'transfer_error_recovery_storage': (
+        'Could not save the transfer recovery data. Check free space and write access to the recovery storage before retrying. '
+        'Review the transfer, then choose Resume.',
+        'Die Wiederaufnahmedaten konnten nicht gespeichert werden. Prüfe den freien Speicherplatz und den Schreibzugriff '
+        'auf den Wiederaufnahmespeicher. Kontrolliere die Übertragung und wähle dann Fortsetzen.'),
+    'transfer_error_cloud_binding': (
+        'This transfer belongs to a different cloud connection. Restore the original cloud connection, then choose Resume.',
+        'Dieser Auftrag gehört zu einer anderen Cloud-Verbindung. Stelle die ursprüngliche Cloud-Verbindung wieder her und wähle dann Fortsetzen.'),
     'transfer_error_connection': ('The transfer lost its network connection. Reconnect, then choose Resume.',
                                   'Die Übertragung hat die Netzwerkverbindung verloren. Wieder verbinden und Fortsetzen wählen.'),
     'transfer_error_remote_io': ('File access failed during a transfer involving an online location. Check the connection, permissions and free space, then choose Resume.',
@@ -463,3 +538,10 @@ def text(language, key):
         value = value.replace('Linux-Online-Konten', 'Online-Orte (WinFsp benötigt)').replace('Linux Online Accounts', 'Online locations (requires WinFsp)')
         value = value.replace('von Linux', 'von Windows').replace('Linux permissions', 'Windows permissions')
     return value
+
+
+
+def transfer_error_text(language, key, message):
+    if key in ('transfer_error_cloud_binding', 'transfer_error_onedrive_folder_unverified', 'transfer_error_recovery_storage'):
+        return text(language, key)
+    return f'{text(language, key)}\n{message}' if key else message

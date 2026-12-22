@@ -119,6 +119,21 @@ def test_folder_size_counts_regular_entries_and_excludes_recovery_and_links(tmp_
     assert result['bytes'] == len(b'abc1234normal file')
 
 
+@pytest.mark.parametrize(('count', 'detail'), [
+    (0, '0 entries checked · 0 read errors'),
+    (1, '1 entry checked · 1 read error'),
+    (2, '2 entries checked · 2 read errors'),
+])
+def test_partial_folder_size_inflects_diagnostic_counts(count, detail):
+    from opencommander.properties_ui import format_folder_size
+
+    report = dict(bytes=40, files=1, directories=2, complete=False, limit='',
+                  entries=count, errors=count)
+    assert format_folder_size(report, False).rsplit(' · ', 2)[-2:] == detail.split(' · ')
+    german_entries = 'geprüfter Eintrag' if count == 1 else 'geprüfte Einträge'
+    assert format_folder_size(report, True).endswith(f'{count} {german_entries} · {count} Lesefehler')
+
+
 def test_folder_size_reports_budget_and_rejects_replaced_selection(tmp_path):
     root = tmp_path / 'selected'
     root.mkdir()

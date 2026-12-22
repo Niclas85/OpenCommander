@@ -1,6 +1,7 @@
 import concurrent.futures
 import json
 import os
+import sys
 import threading
 import time
 from types import SimpleNamespace
@@ -83,6 +84,38 @@ def test_saved_onedrive_listing_retries_rejected_access_token(tmp_path, monkeypa
     entry, = online_ui.list_cloud(main, profile, root, FastCancel())
     assert entry.name == 'photo.jpg' and entry.cloud_stamp
     assert len(calls) == 2 and config.read_text() == session
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux-managed rclone renewal')
+@pytest.mark.parametrize('kind,diagnostic', [
+    ('onedrive', 'InvalidAuthenticationToken: Fixture rejected'),
+    ('dropbox', 'expired_access_token/'),
+    ('drive', 'googleapi: Error 401, Invalid Credentials, authError'),
+    ('drive', 'googleapi: Error 401: Synthetic invalid credentials\nMore details:\nReason: authError'),
+])
+def test_listing_renews_rejected_access_once_then_offers_sign_in(tmp_path, monkeypatch, kind, diagnostic):
+    main = SimpleNamespace(state_dir=tmp_path / 'state')
+    profile = dict(id='oc_fixture', kind=kind)
+    root = online_ui.mount_path(main.state_dir, profile['id'])
+    config = online_ui.private_config(main.state_dir)
+    saved_token = dict(access_token='FIXTURE_ACCESS', refresh_token='FIXTURE_REFRESH', expiry='2099-01-01T00:00:00Z')
+    original = f'[oc_fixture]\ntype = {kind}\ntoken = {json.dumps(saved_token)}\n'
+    config.write_text(original)
+    overrides = []
+
+    def rejected(command, *, environment, **kwargs):
+        override = environment.get('RCLONE_CONFIG_OC_FIXTURE_TOKEN')
+        overrides.append(json.loads(override) if override else None)
+        assert 'FIXTURE_ACCESS' not in command and 'FIXTURE_REFRESH' not in command
+        return SimpleNamespace(returncode=1, stderr=diagnostic, stdout='')
+
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_listing.provider_process, 'run', rejected)
+    with pytest.raises(CloudError, match='Sign in again') as failure:
+        online_ui.list_cloud(main, profile, root, FastCancel())
+    assert failure.value.authentication and not failure.value.retryable
+    assert overrides == [None, dict(saved_token, expiry='2000-01-01T00:00:00Z')]
+    assert config.read_text() == original
 
 
 @pytest.mark.skipif(os.name == 'nt', reason='Exercises the Linux FUSE mount subprocess')
@@ -219,6 +252,9 @@ def test_cancel_during_retry_wait_does_not_restart_query(monkeypatch):
     ('Post "https://api.example.invalid/list": Service Unavailable', True, False),
     ('403 permission denied', False, False), ('401 Unauthorized', True, False),
     ('401 Unauthorized: invalid_grant', False, True), ('refresh token expired', False, True),
+    ('Failed to lsjson: invalid_access_token', False, True),
+    ('Failed to lsjson: expired_access_token', True, False),
+    ("token expired and there's no refresh token - manually refresh with rclone config reconnect", False, True),
     ("pcloud error: Invalid 'access_token' provided. (2094)", False, True),
     ("pcloud error: Revoked 'access_token' provided, you need to re-authorize the application. (2095)", False, True),
     ("pcloud error: Invalid 'client_id'. (2095)", False, False)])
@@ -315,3 +351,178 @@ def test_google_project_quota_has_actionable_help_and_no_immediate_retries(monke
         assert 'PRIVATE_FIXTURE' not in str(error.value)
         assert error.value.cooldown == 60
     assert len(calls) == 1
+
+
+@pytest.mark.parametrize('diagnosis,category', [
+    ('trust token expired, please reauth', 'expired'),
+    ('missing PCS cookies', 'web_access'),
+    ('requestPCS: timed out waiting for device approval after 5 minutes', 'web_access'),
+    ('requestPCS(drive): timed out waiting for device approval', 'web_access'),
+    ('requestPCS: missing webauth cookie', 'web_access'),
+    ('requestPCS(drive): missing webauth cookie', 'web_access'),
+    ('requestPCS(drive): server returned success but cookies still missing', 'web_access'),
+    ('requestPCS: HTTP error 503', 'unavailable'),
+    ('requestPCS(drive): HTTP 503 Service Unavailable', 'unavailable'),
+    ('requestPCS: dial tcp example.invalid:503: connection refused', 'network'),
+    ('requestPCS(drive): network is unreachable', 'network'),
+    ('validateSession failed: HTTP error 421', 'expired'),
+    ('validateSession failed: HTTP 421 {"reason":"Misdirected Request"}', 'failed'),
+    ('HTTP 421: {"reason":"Not an invalid global session"}', 'failed'),
+    ('HTTP 421: {"reason":"Invalid global session"}', 'expired'),
+    ('HTTP 421: {"reason":"Misdirected Request"}', 'failed'),
+    ('HTTP 421', 'failed'),
+    ('requestPCS: unexpected reply', 'failed'),
+])
+def test_icloud_pcs_login_and_list_errors(tmp_path, monkeypatch, diagnosis, category):
+    from opencommander.cloud_config import ICloudLoginError
+    main = SimpleNamespace(state_dir=tmp_path / 'state')
+    profile = dict(id='oc_fixture', kind='iclouddrive')
+    root = online_ui.mount_path(main.state_dir, profile['id'])
+    online_ui.private_config(main.state_dir).write_text('[oc_fixture]\ntype = iclouddrive\n')
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    reply = SimpleNamespace(returncode=0, stderr='', stdout='[{"Name":"old.txt","IsDir":false,"Size":1}]')
+    monkeypatch.setattr(cloud_listing.provider_process, 'run', lambda *args, **kwargs: reply)
+    assert online_ui.list_cloud(main, profile, root, FastCancel())[0].name == 'old.txt'
+    reply.returncode = 1
+    reply.stderr = diagnosis + '\nfixture-private'
+    login = ICloudLoginError(reply.stderr)
+    assert login.key == 'icloud_error_' + category and 'fixture-private' not in str(login)
+    if category in ('unavailable', 'network'):
+        rows = online_ui.list_cloud(main, profile, root, FastCancel())
+        assert rows.warning and 'fixture-private' not in rows.warning
+        assert 'Webzugriff' not in rows.warning
+    else:
+        with pytest.raises(CloudError) as caught:
+            online_ui.list_cloud(main, profile, root, FastCancel())
+        assert caught.value.authentication == (category != 'failed')
+        assert 'fixture-private' not in str(caught.value)
+        if category != 'failed':
+            assert str(login) == str(caught.value)
+        assert not main.cloud_listings.cache
+    assert 'iCloud' not in str(cloud_listing.provider_error(reply.stderr))
+
+
+@pytest.mark.parametrize('leave_both', [False, True])
+def test_first_reader_leaving_only_stops_unneeded_transport(monkeypatch, leave_both):
+    listing = CloudListings()
+    started, joined, release = threading.Event(), threading.Event(), threading.Event()
+    calls = []
+
+    class WaitingReader(threading.Event):
+        def is_set(self):
+            joined.set()
+            return super().is_set()
+
+    def query(command, stop, deadline):
+        calls.append(1)
+        started.set()
+        assert release.wait(3)
+        if stop.is_set():
+            raise RuntimeError('Cancelled')
+        return [{'Name': 'shared'}]
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    first, second = threading.Event(), WaitingReader()
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        left = pool.submit(listing.read, 'folder', [], first)
+        assert started.wait(3)
+        right = pool.submit(listing.read, 'folder', [], second)
+        assert joined.wait(3)
+        first.set()
+        if leave_both:
+            second.set()
+        release.set()
+        with pytest.raises(RuntimeError, match='Cancelled'):
+            left.result(3)
+        if leave_both:
+            with pytest.raises(RuntimeError, match='Cancelled'):
+                right.result(3)
+            assert not listing.cache
+        else:
+            assert right.result(3) == [{'Name': 'shared'}]
+    assert len(calls) == 1
+    assert not listing.readers
+
+
+def test_distinct_cloud_identities_do_not_keep_each_other_alive(monkeypatch):
+    listing = CloudListings()
+    gate = threading.Barrier(2)
+    first = threading.Event()
+
+    def query(command, stop, deadline):
+        gate.wait(3)
+        first.set()
+        if stop.is_set():
+            raise RuntimeError('Cancelled')
+        return [{'Name': command[0]}]
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        left = pool.submit(listing.read, ('folder', 'first'), ['first'], first)
+        right = pool.submit(listing.read, ('folder', 'second'), ['second'], threading.Event())
+        with pytest.raises(RuntimeError, match='Cancelled'):
+            left.result(4)
+        assert right.result(4) == [{'Name': 'second'}]
+    assert not listing.readers and ('folder', 'first') not in listing.cache
+
+
+@pytest.mark.parametrize('name', ['Unauthorized report.txt', '401 report.txt'])
+@pytest.mark.parametrize('reason', ['HTTP 403 permission denied', 'object unavailable'])
+def test_provider_error_filename_is_not_an_authentication_response(name, reason):
+    error = cloud_listing.provider_error(f'ERROR : {name}: Failed to list: {reason} /folder/{name}')
+    assert not error.retryable and not error.authentication
+    assert name not in str(error) and '/folder/' not in str(error)
+    if '403' in reason:
+        assert 'Access denied' in str(error)
+
+
+
+def test_shared_retry_deadline_is_stable_and_elapsed_retries_reuse_fresh_result(monkeypatch):
+    from opencommander.cloud_listing import CloudError, CloudListings
+
+    clock = [100.0]
+    calls = []
+
+    def query(*args):
+        calls.append(clock[0])
+        if len(calls) == 2:
+            raise CloudError('offline', True, 10)
+        return [{'Name': 'old' if len(calls) == 1 else 'new'}]
+
+    monkeypatch.setattr(cloud_listing.time, 'monotonic', lambda: clock[0])
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    listing = CloudListings()
+    listing.read('one-drive', [], threading.Event())
+    clock[0] = 101
+    stale = listing.read('one-drive', [], threading.Event())
+    clock[0] = 106
+    later_pane = listing.read('one-drive', [], threading.Event())
+    assert stale.retry_at == later_pane.retry_at == 111
+    assert stale[0]['Name'] == later_pane[0]['Name'] == 'old'
+    assert len(calls) == 2
+
+    clock[0] = 111
+    first = listing.read('one-drive', [], threading.Event(), retry_at=later_pane.retry_at)
+    clock[0] = 111.5
+    second = listing.read('one-drive', [], threading.Event(), retry_at=later_pane.retry_at)
+    assert first == second == [{'Name': 'new'}]
+    assert first.retry_at is None and second.retry_at is None
+    assert len(calls) == 3
+    listing.read('one-drive', [], threading.Event())
+    assert len(calls) == 4
+
+
+
+@pytest.mark.parametrize('diagnostic,expected', [
+    ('Proxy Authentication Required', 'Check the proxy credentials'),
+    ('proxyconnect tcp: 407 Proxy Authentication Required', 'Check the proxy credentials'),
+    ('tls: failed to verify certificate: x509: certificate signed by unknown authority',
+     'Check the server name and certificate chain'),
+    ('x509: certificate has expired or is not yet valid', 'Check the server name and certificate chain'),
+])
+def test_provider_error_proxy_tls(diagnostic, expected):
+    error = cloud_listing.provider_error('Post "https://fixture.invalid/QA-PRIVATE-MARKER": '+diagnostic,
+                                         kind='onedrive')
+    assert expected in str(error)
+    assert not error.retryable and not error.authentication
+    assert 'QA-PRIVATE-MARKER' not in str(error) and 'fixture.invalid' not in str(error)

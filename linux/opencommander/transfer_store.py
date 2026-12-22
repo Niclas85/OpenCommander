@@ -31,6 +31,9 @@ class TransferStore:
         self.path = Path(state_dir) / 'transfers.sqlite3'
         self.lock = threading.RLock()
         self.error = None
+        self._initialize()
+
+    def _initialize(self):
         try:
             # Create with private permissions before SQLite opens the file.
             fd = os.open(self.path, os.O_CREAT | os.O_RDWR, 0o600)
@@ -46,6 +49,13 @@ class TransferStore:
                 db.execute('PRAGMA user_version=2')
         except (OSError, sqlite3.Error) as error:
             self.error = str(error)
+
+    def retry_initialization(self):
+        with self.lock:
+            if self.error is not None:
+                self.error = None
+                self._initialize()
+            return self.error is None
 
     @contextmanager
     def connection(self):
@@ -129,6 +139,15 @@ class TransferStore:
         with self.lock, self.connection() as db:
             db.execute('INSERT OR REPLACE INTO jobs VALUES (?, ?)', (job['id'], json.dumps(job)))
 
+    def record_read_only_trash(self, path):
+        source = Path(os.path.abspath(path))
+        job = dict(id=uuid.uuid4().hex, created=time.time(), status='blocked',
+                   sources=[], directory=str(source.parent), conflict='fail',
+                   blocked_trash=str(source), error='The file system is mounted read-only.',
+                   last_error_key='history_error_read_only')
+        self.save(job)
+        return job
+
     def jobs(self):
         with self.lock, self.connection() as db:
             return sorted((json.loads(row[0]) for row in db.execute('SELECT data FROM jobs')), key=lambda row: row['created'])
@@ -202,6 +221,10 @@ class TransferStore:
         card = {key: job[key] for key in ('id', 'created', 'directory', 'move',
                                         'external_unverified', 'cloud_duplicate', 'new_folder',
                                         'new_file', 'last_error') if key in job}
+        failure = (job.get('errors') or [{}])[-1]
+        if (failure.get('key') in ('transfer_error_cloud_binding', 'transfer_error_onedrive_folder_unverified')
+                and failure.get('message') == card.get('last_error')):
+            card['last_error_key'] = failure['key']
         sources = job['sources']
         if archive := job.get('archive'):
             card['archive'] = {key: archive[key] for key in ('name', 'inputs')}

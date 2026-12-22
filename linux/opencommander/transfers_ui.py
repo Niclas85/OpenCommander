@@ -9,6 +9,7 @@ from PySide6.QtCore import QEvent, Qt, QThreadPool, QTimer, Signal
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                               QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy)
+from .i18n import transfer_error_text
 from .operations import Cancelled, MAX_COPY_SUFFIX_UNITS, history_error_key
 from .platform_support import component_units
 from .transfer_store import allows_alternate_name
@@ -137,6 +138,13 @@ def conflicts(left, right):
                for a, aw in left for b, bw in right)
 
 
+def incomplete_progress(byte_count, byte_total, file_count=None, file_total=0):
+    fractions = [byte_count * 100 // byte_total] if byte_total else []
+    if file_count is not None and file_total:
+        fractions.append(file_count * 100 // file_total)
+    return min(99, min(fractions, default=0))
+
+
 class TransferCard(QFrame):
     def __init__(self, manager, job):
         super().__init__()
@@ -149,8 +157,9 @@ class TransferCard(QFrame):
         self.previous_elapsed = job.get('elapsed', 0)
         self.error = job.get('error') or ''
         self.blocked_by = ()
-        self.reserved = [] if self.state in FINISHED_STATES else resources(job)
+        self.reserved = [] if self.state in FINISHED_STATES or job.get('blocked_trash') else resources(job)
         self.task = self.engine = None
+        self.on_result = None
         self.pending_metrics = None
         layout = QVBoxLayout(self)
         layout.setContentsMargins(8, 3, 8, 3)
@@ -208,6 +217,8 @@ class TransferCard(QFrame):
         self.render()
 
     def display_sources(self):
+        if path := self.job.get('blocked_trash'):
+            return [path]
         return self.job.get('archive', self.job.get('extraction', {})).get('inputs', self.job['sources'])
 
     def display_route(self):
@@ -215,6 +226,8 @@ class TransferCard(QFrame):
             path = Path(value)
             return connection_path_label(path, self.manager.window.connection_location(path)) or str(path)
 
+        if path := self.job.get('blocked_trash'):
+            return label(path)
         directory = Path(self.job['directory'])
         if name := self.job.get('new_folder') or self.job.get('new_file'):
             return label(directory / name)
@@ -240,7 +253,7 @@ class TransferCard(QFrame):
         error = self.error or self.job.get('last_error')
         errors = self.job.get('errors')
         failure = errors[-1] if errors else {}
-        error_key = failure.get('key') if error == failure.get('message') else None
+        error_key = failure.get('key') if error == failure.get('message') else self.job.get('last_error_key')
         # Settled cards need no repeated text/layout work. Active elapsed time
         # only changes once per second; fresh metrics still render at 250 ms.
         render_key = (language, self.manager.window.closing, self.state, self.error, error, error_key, self.blocked_by,
@@ -255,7 +268,8 @@ class TransferCard(QFrame):
         self.route.setToolTip(route)
         self.copy_details.setText(tr('transfer_copy_details'))
         self.copy_details.setToolTip(tr('transfer_details_paths'))
-        kind = tr('extract' if self.job.get('extraction') else 'zip' if self.job.get('archive')
+        blocked_trash = self.job.get('blocked_trash')
+        kind = tr('trash' if blocked_trash else 'extract' if self.job.get('extraction') else 'zip' if self.job.get('archive')
                   else 'new_folder' if self.job.get('new_folder')
                   else 'new_file' if self.job.get('new_file')
                   else 'duplicate' if self.job.get('cloud_duplicate')
@@ -271,7 +285,7 @@ class TransferCard(QFrame):
         if minimized and len(sources) > 1:
             name = f'{Path(sources[0]).name} · {len(sources)} {tr("items")}'
         if minimized and self.state == 'blocked':
-            state = tr('transfer_state_blocked_compact')
+            state = tr('history_error_read_only') if blocked_trash else tr('transfer_state_blocked_compact')
         if self.title.property('transferState') != self.state:
             self.title.setProperty('transferState', self.state)
             self.title.style().unpolish(self.title)
@@ -287,7 +301,7 @@ class TransferCard(QFrame):
         can_pause = self.state in ('queued', 'waiting', 'running')
         self.pause.setVisible(can_pause or self.state == 'pausing')
         self.pause.setEnabled(can_pause and not self.manager.window.closing)
-        self.resume.setVisible(self.state in ('paused', 'blocked'))
+        self.resume.setVisible(not blocked_trash and self.state in ('paused', 'blocked'))
         self.resume.setEnabled(not self.manager.window.closing)
         self.cancel.setVisible(self.state not in ('complete', 'cancelled'))
         self.cancel.setEnabled(self.state != 'cancelling' and not self.manager.window.closing)
@@ -302,7 +316,11 @@ class TransferCard(QFrame):
         if value:
             count, total = value['bytes_done'], value['bytes_total']
             phase = value['phase']
-            percent = 100 if self.state == 'complete' else min(99, int(count * 100 / total)) if total else min(99, int(value['files_done'] * 100 / value['files_total'])) if value['files_total'] else 0
+            files_done, files_total = value['files_done'], value['files_total']
+            cloud_folder = files_total > 1 and bool(self.job.get('cloud_target') or self.job.get('cloud_sources'))
+            use_file_count = cloud_folder or not total
+            percent = (100 if self.state == 'complete' else incomplete_progress(
+                count, total, files_done if use_file_count else None, files_total))
             elapsed = self.previous_elapsed + (time.monotonic() - self.started if self.started else 0)
             self.progress.setRange(0, 0 if phase in ('planning', 'exporting', 'extracting_archive') and self.state == 'running' else 100)
             self.progress.setValue(percent)
@@ -322,10 +340,23 @@ class TransferCard(QFrame):
                 details = f'{label} · {human_size(count)} · {value["files_done"]} {files}\n{value["name"]}'
                 if minimized:
                     self.title.setText(f'{kind} · {name} · {state} · {label}')
-            elif phase in ('verifying', 'verifying_provider'):
-                counter = 'provider_bytes_checked' if phase == 'verifying_provider' else 'verify_bytes_checked'
-                checked = min(total, value.get(counter, 0))
+            elif phase == 'verifying_provider':
+                checked = min(total, value.get('provider_bytes_checked', 0))
+                files_checked = value.get('provider_files_checked')
+                check_percent = (100 if self.state == 'complete' else
+                                 incomplete_progress(checked, total, files_checked, files_total))
+                self.progress.setValue(check_percent)
+                details = f'{label} · {check_percent}% · {human_size(checked)} / {human_size(total)}'
+                if files_checked is not None and files_total:
+                    details += f' · {min(files_checked, files_total)} / {files_total} {files}'
+                details += f'\n{value["name"]}'
+                if minimized:
+                    self.title.setText(f'{kind} · {name} · {state} · {label} {check_percent}%')
+            elif phase == 'verifying':
+                checked = min(total, value.get('verify_bytes_checked', 0))
                 check_percent = int(checked * 100 / total) if total else 0
+                if cloud_folder and self.state != 'complete':
+                    check_percent = min(99, check_percent)
                 self.progress.setValue(check_percent)
                 details = f'{label} · {check_percent}% · {human_size(checked)} / {human_size(total)}\n{value["name"]}'
                 if minimized:
@@ -363,7 +394,7 @@ class TransferCard(QFrame):
             waiting = human_duration(time.monotonic() - self.pause_requested_at, language)
             details += f'\n{tr("transfer_preparing_pause")} · {tr("transfer_wait")} {waiting}\n{tr("transfer_pause_pending")}'
         if error:
-            summary = f'{tr(error_key)}\n{error}' if error_key else error
+            summary = transfer_error_text(language, error_key, error)
             prefix = '' if self.error else tr('transfer_previous_error').rstrip(': ') + ': '
             details += '\n' + prefix + summary
         if notice := self.job.get('notice'):
@@ -648,9 +679,11 @@ class TransferOverview(QWidget):
         self.show()
         return self.cards[job['id']]
 
-    def submit(self, identifier, after=None):
+    def submit(self, identifier, after=None, *, on_result=None):
         job = self.window.engine.transfers.get(identifier)
-        if not job or identifier in self.active:
+        if not job or job.get('blocked_trash') or identifier in self.active:
+            if on_result is not None:
+                on_result(None)
             return
         settings = self.window.settings
         pause_key = 'transfer_manual_pause/' + identifier
@@ -662,10 +695,19 @@ class TransferOverview(QWidget):
         if job.get('error'):
             card.job['last_error'] = job['error']
         card.after = after
+        if card.on_result is not None:
+            self.notify_result(card, None)
+        card.on_result = on_result
         card.state, card.error = 'queued', ''
         if identifier not in {row[2] for row in self.window.operation_queue}:
             self.window.operation_queue.append((None, after, identifier))
         self.pump()
+
+    @staticmethod
+    def notify_result(card, value):
+        callback, card.on_result = card.on_result, None
+        if callback is not None:
+            callback(value)
 
     def sync_busy(self):
         w = self.window
@@ -803,6 +845,7 @@ class TransferOverview(QWidget):
         card.engine.progress = lambda *_: None
         self.active.pop(identifier, None)
         card.engine = card.task = None
+        self.notify_result(card, value if not error and finished and finished['status'] == 'complete' else None)
         self.sync_busy()
         details = card.render()
         if not self.active:
@@ -844,6 +887,7 @@ class TransferOverview(QWidget):
             card.state = 'paused'
             card.job['status'] = 'paused'
             self.window.engine.transfers.save(card.job)
+            self.notify_result(card, None)
         self.render()
 
     def pause_all(self):
@@ -866,9 +910,23 @@ class TransferOverview(QWidget):
         for card in w.engine.transfers.finished_cards():
             self.add(card)
         for job in w.engine.transfers.jobs():
+            roots = job.get('roots')
+            # The files are already published, but the queue still owns the
+            # job. A storage retry must not silently commit its missing receipt.
+            awaits_receipt = (automatic and roots and (job.get('cloud_sources') or job.get('cloud_target'))
+                              and all(root['status'] == 'done' for root in roots))
+            if awaits_receipt and job['status'] == 'running':
+                job['status'] = 'paused'
+                try:
+                    w.engine.transfers.save(job)
+                except (OSError, sqlite3.Error) as error:
+                    w.engine.transfers.error = str(error)
+                    w.status.setText(str(error))
+                    w.retry_transfer_storage_button.show()
+                    return
             self.add(job)
             identifier = job['id']
-            if automatic and (job['status'] == 'blocked' or
+            if automatic and (awaits_receipt or job['status'] == 'blocked' or
                               w.settings.value('transfer_manual_pause/' + identifier, False, type=bool)):
                 continue
             self.submit(identifier)
@@ -878,7 +936,17 @@ class TransferOverview(QWidget):
         if self.window.closing:
             return
         card = self.cards[identifier]
-        if identifier in self.active:
+        if card.job.get('blocked_trash'):
+            try:
+                self.window.engine.transfers.delete(identifier)
+            except (RuntimeError, sqlite3.Error) as error:
+                self.window.status.setText(str(error))
+                return
+            self.cards.pop(identifier)
+            self.window.settings.remove('transfer_minimized/' + identifier)
+            card.hide()
+            card.deleteLater()
+        elif identifier in self.active:
             card.engine.pause.clear()
             card.engine.cancel.set()
             card.state = 'cancelling'
@@ -901,7 +969,7 @@ class TransferOverview(QWidget):
             self.generic_engine.cancel.set()
         for job in w.engine.transfers.jobs():
             self.add(job)
-        for identifier, card in self.cards.items():
+        for identifier, card in list(self.cards.items()):
             if card.state not in ('complete', 'cancelled'):
                 self.cancel_one(identifier)
         self.sync_busy()

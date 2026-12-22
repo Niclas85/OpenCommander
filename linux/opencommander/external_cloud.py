@@ -87,6 +87,10 @@ def discover(proc=Path('/proc'), home=None):
             parser.read(config)
             section = remote.split(':', 1)[0]
             kind = parser[section].get('type')
+            if kind == 'iclouddrive':
+                from .cloud_config import is_icloud_drive
+                if not is_icloud_drive(parser[section]):
+                    continue
             if kind not in KINDS:
                 continue
             result.append(dict(id='external_' + hashlib.sha256(str(root).encode()).hexdigest()[:16],

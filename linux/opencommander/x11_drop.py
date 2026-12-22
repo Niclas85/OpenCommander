@@ -1,8 +1,15 @@
 """Keep X11 copy acknowledgements and selection replies scoped to file drags."""
 
+from contextlib import suppress
 import ctypes
+import json
+from pathlib import Path
+import select
+import subprocess
 
 from PySide6.QtCore import QAbstractNativeEventFilter
+
+from .platform_support import host_environment
 
 
 class ClientMessage(ctypes.Structure):
@@ -74,15 +81,45 @@ def bind(library, name, result, *arguments):
     return function
 
 
-class X11FileSelection:
-    mime_type = 'text/uri-list'
+FILE_TRANSFER_MIME = 'application/vnd.portal.filetransfer'
 
+
+def start_file_transfer(mime, paths):
+    """Offer a read-only portal transfer alongside the existing file URLs."""
+    command = ['/usr/bin/python3', str(Path(__file__).with_name('gio_bridge.py')), 'file-transfer']
+    process = None
+    try:
+        process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                   stderr=subprocess.DEVNULL, text=True, env=host_environment())
+        process.stdin.write(json.dumps([str(path) for path in paths]) + '\n')
+        process.stdin.flush()
+        if select.select([process.stdout], [], [], 2.5)[0]:
+            key = process.stdout.readline().strip()
+            if key:
+                mime.setData(FILE_TRANSFER_MIME, key.encode())
+                return process
+    except OSError:
+        pass
+    if process is not None:
+        close_file_transfer(process)
+    return None
+
+
+def close_file_transfer(process):
+    with suppress(OSError):
+        process.stdin.close()
+    process.stdout.close()
+    process.poll()
+
+
+class X11FileSelection:
     def __init__(self, application, window):
         self.connection = int(application.nativeInterface().connection())
         if not self.connection:
             raise ValueError('X11 connection unavailable')
-        self.selection, self.aware, self.uri = x11_drop_atoms(
-            application, (b'XdndSelection', b'XdndAware', b'text/uri-list'))
+        self.selection, self.aware, uri, portal = x11_drop_atoms(
+            application, (b'XdndSelection', b'XdndAware', b'text/uri-list', FILE_TRANSFER_MIME.encode()))
+        self.mime_types = {uri: 'text/uri-list', portal: FILE_TRANSFER_MIME}
         self.window = window
         xcb = ctypes.CDLL('libxcb.so.1')
         xres = ctypes.CDLL('libxcb-res.so.0')
@@ -156,16 +193,17 @@ class X11FileSelection:
         return not error
 
     def handle_request(self, event):
-        # GTK may request a URI list from a hidden window without passing the
+        # GTK may request file data from a hidden window without passing the
         # drag timestamp. Reply only to the client of the window under the
         # pointer, while this application's normal file drag still owns XDND.
         drag = getattr(self.window, 'native_file_drag', None)
+        mime_type = self.mime_types.get(event.target)
         if (drag is None or event.time or event.selection != self.selection
-                or event.target != self.uri or not event.property
+                or mime_type is None or not drag['mime'].hasFormat(mime_type) or not event.property
                 or self.read(self.selection_owner(self.selection), 'window') != event.owner
                 or not self.pointer_over_drop_target(event.requestor)):
             return False
-        data = bytes(drag['mime'].data(self.mime_type))
+        data = bytes(drag['mime'].data(mime_type))
         if not data or len(data) + 32 > 4 * self.max_request(self.connection):
             return False
         if not self.send_checked(self.change_property(self.connection, 0, event.requestor, event.property,
