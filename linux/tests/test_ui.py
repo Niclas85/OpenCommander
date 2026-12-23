@@ -8738,7 +8738,7 @@ def test_onedrive_button_starts_browser_flow_without_expert_questions(window, ap
         if arguments[1] == 'create':
             return {'State': 'oauth-start', 'Option': {'Name': 'config_is_local', 'DefaultStr': 'false'}}
         return {'State': 'drive-choice', 'Option': {'Name': 'config_driveid', 'Help': 'Select drive',
-                'DefaultStr': 'drive1', 'Examples': [{'Value': 'drive1', 'Help': 'Personal drive'}]}}
+                'DefaultStr': 'drive1', 'Examples': [{'Value': 'drive1', 'Help': 'OneDrive (personal)'}]}}
     monkeypatch.setattr(online_ui, 'command_json', command)
     window.online_locations()
     dialog = window.online_dialog
@@ -14551,3 +14551,34 @@ def test_cloud_pane_clears_expired_rows_while_refresh_is_in_progress(window, app
     wait(app, lambda: pane.retry_loading.isVisible())
     assert pane.proxy.rowCount() == 0
     assert 'Last loaded listing' not in pane.message.text()
+
+
+@pytest.mark.parametrize('technical_label, duplicate', [
+    ('Archive (personal)', False),
+    ('OneDrive (business)', False),
+    ('Archive (personal)', True),
+])
+def test_onedrive_requires_explicit_drive_choice_for_technical_or_ambiguous_options(
+        window, app, monkeypatch, technical_label, duplicate):
+    from opencommander import online_ui
+
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.profile = dict(id='oc_fixture', name='Fixture', kind='onedrive')
+    dialog.cloud_auth = True
+    options = [{'Value': 'internal', 'Help': technical_label}]
+    if duplicate:
+        options.extend({'Value': identifier, 'Help': 'OneDrive (personal)'} for identifier in ('first', 'second'))
+    dialog.question({'State': 'drive-choice', 'Option': {'Name': 'config_driveid',
+                     'DefaultStr': 'internal', 'Examples': options}})
+    calls = []
+    monkeypatch.setattr(dialog, 'work', lambda work, _done: work())
+    monkeypatch.setattr(online_ui, 'command_json', lambda *args, **kw: calls.append(kw['result']))
+    assert dialog.answer.currentIndex() == -1
+    dialog.next_button.click()
+    assert not calls and 'Select a drive' in dialog.status.text()
+    dialog.answer.setCurrentIndex(dialog.answer.findData('internal'))
+    dialog.next_button.click()
+    assert calls == ['internal']
+    dialog.state = ''
+    dialog.close()
