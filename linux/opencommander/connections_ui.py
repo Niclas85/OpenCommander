@@ -531,7 +531,11 @@ class ConnectionsDialog(QDialog):
     def update_actions(self):
         selected = self.selected() or {}
         self.open_button.setEnabled(bool(selected))
-        if selected.get('setup_kind'):
+        hint = integrations.iphone_access_hint(selected, self.main.language)
+        self.open_button.setToolTip(hint)
+        if hint:
+            action = 'help'
+        elif selected.get('setup_kind'):
             action = 'connection_connect'
         elif selected and not (selected.get('mounted') or selected.get('profile') or selected.get('smb_uri')):
             action = 'connection_mount'

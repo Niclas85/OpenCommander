@@ -10909,6 +10909,20 @@ def test_iphone_place_uses_desktop_mount_or_shows_next_step(window, app, monkeyp
     window.update_places()
     button = next(button for button in window.place_buttons if button.text() == device['name'])
     assert not button.icon().isNull()
+    from opencommander.connections_ui import ConnectionsDialog
+    dialog = ConnectionsDialog(window)
+    wait(app, lambda: not dialog.pending)
+    dialog.items.setCurrentItem(connection_rows(dialog)[uri])
+    if state == 'unmounted':
+        assert dialog.open_button.text() == window.tr_key('connection_mount')
+        assert not dialog.open_button.toolTip()
+    else:
+        assert dialog.open_button.text() == window.tr_key('help')
+        assert dialog.open_button.toolTip() == button.toolTip().splitlines()[0]
+        dialog.open_button.click()
+        assert dialog.status.text() == button.toolTip().splitlines()[0]
+        assert not dialog.pending and not calls
+    dialog.close()
     button.click()
     if state == 'unmounted':
         wait(app, lambda: window.active.directory == mount and window.active.proxy.rowCount() == 1)

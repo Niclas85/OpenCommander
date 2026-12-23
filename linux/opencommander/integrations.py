@@ -117,6 +117,24 @@ def describe_disk_mounts(locations):
             location['ntfs_readonly'] = mount.readonly
 
 
+def iphone_access_hint(location, language):
+    if location.get('id') == 'iphone:setup':
+        return {
+            'de': 'Entsperre das iPhone, bestätige „Vertrauen“ auf dem Gerät und prüfe den Linux-AFC-Dienst (gvfs und usbmuxd).',
+            'fr': 'Déverrouillez l’iPhone, touchez « Se fier » et vérifiez le service AFC Linux (GVFS et usbmuxd).',
+            'ar': 'افتح قفل iPhone واضغط على «الوثوق» وتحقق من خدمة AFC على Linux ‏(GVFS وusbmuxd).',
+            'zh-Hans': '请解锁 iPhone，轻点“信任”，并检查 Linux AFC 服务（GVFS 和 usbmuxd）。',
+        }.get(language, 'Unlock the iPhone, tap Trust on the device and check the Linux AFC service (GVFS and usbmuxd).')
+    if location.get('kind') == 'Apple mobile device' and location.get('mounted') and not location.get('path'):
+        return {
+            'de': 'iPhone erkannt. Der lokale Dateipfad fehlt. Prüfe gvfs-fuse und verbinde das iPhone erneut.',
+            'fr': 'iPhone détecté sans chemin local. Vérifiez gvfs-fuse et reconnectez l’iPhone.',
+            'ar': 'تم اكتشاف iPhone دون مسار محلي. تحقق من gvfs-fuse وأعد توصيل iPhone.',
+            'zh-Hans': '已检测到 iPhone，但缺少本地路径。请检查 gvfs-fuse 并重新连接 iPhone。',
+        }.get(language, 'iPhone detected. The local file path is missing. Check gvfs-fuse and reconnect the iPhone.')
+    return ''
+
+
 def ntfs_mount_message(location, language):
     from .i18n import text
 

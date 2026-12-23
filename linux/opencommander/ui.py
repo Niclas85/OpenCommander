@@ -4135,7 +4135,9 @@ class MainWindow(QMainWindow):
             button.setIcon(QIcon.fromTheme('phone-apple-iphone', fallback) if apple else fallback)
             button.setObjectName('unmountedDevice')
             if apple:
-                button.setToolTip('Zum Öffnen das iPhone entsperren' if self.language == 'de' else 'Unlock the iPhone to open it')
+                from .integrations import iphone_access_hint
+                button.setToolTip(iphone_access_hint(device, self.language) or
+                                  ('Zum Öffnen das iPhone entsperren' if self.language == 'de' else 'Unlock the iPhone to open it'))
             else:
                 button.setToolTip('Datenträger einbinden und öffnen' if self.language == 'de' else 'Mount and open drive')
             button.clicked.connect(lambda checked=False, device=dict(device): self.open_device(device))
@@ -4222,7 +4224,7 @@ class MainWindow(QMainWindow):
 
     def open_device(self, device, finished=None):
         from subprocess import TimeoutExpired
-        from .integrations import invoke, ntfs_mount_message
+        from .integrations import invoke, iphone_access_hint, ntfs_mount_message
 
         if self.closing or self.disconnecting_device:
             return False
@@ -4234,19 +4236,15 @@ class MainWindow(QMainWindow):
             if finished:
                 finished(message)
 
-        if device['id'] == 'iphone:setup':
-            status('Entsperre das iPhone, bestätige „Vertrauen“ auf dem Gerät und prüfe den Linux-AFC-Dienst (gvfs und usbmuxd).'
-                   if de else 'Unlock the iPhone, tap Trust on the device and check the Linux AFC service (GVFS and usbmuxd).')
-            self.scan_integrations()
+        if hint := iphone_access_hint(device, self.language):
+            status(hint)
+            if device['id'] == 'iphone:setup':
+                self.scan_integrations()
             return False
         if device.get('mounted') and device.get('path'):
             self.connection_opened(Path(device['path']))
             if mount_message := ntfs_mount_message(device, self.language):
                 status(mount_message)
-            return False
-        if apple and device.get('mounted'):
-            status('iPhone erkannt. Der lokale Dateipfad fehlt. Prüfe gvfs-fuse und verbinde das iPhone erneut.'
-                   if de else 'iPhone detected. The local file path is missing. Check gvfs-fuse and reconnect the iPhone.')
             return False
         pending = getattr(self, 'opening_devices', set())
         self.opening_devices = pending
