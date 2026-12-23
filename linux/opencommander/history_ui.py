@@ -23,7 +23,30 @@ def timestamp(operation, language):
     return local_timestamp(operation.get('time'), language)
 
 
+def blocked_transfers(cards):
+    # Project the queue into the view only. A failed copy has no undo record.
+    for card in cards:
+        job = card.job
+        if card.state != 'blocked' or not job.get('errors') or any(
+                job.get(k) for k in ('archive', 'extraction', 'blocked_trash', 'new_file', 'new_folder', 'cloud_duplicate')):
+            continue
+        failure = job['errors'][-1]
+        if failure.get('key') not in ('history_error_permission', 'history_error_quota'):
+            continue
+        root = next((r for r in job.get('roots') or () if r.get('status') not in ('done', 'skipped')), None)
+        if root and root.get('source') and root.get('target'):
+            yield dict(id='blocked:' + job['id'], label='move' if job.get('move') else 'copy',
+                       time=failure.get('time', job['created']), records=[], blocked_key=failure['key'],
+                       blocked_route=dict(source=root['source'], destination=root['target']))
+
+
+def display_records(operation):
+    return [operation['blocked_route']] if 'blocked_route' in operation else operation['records']
+
+
 def diagnostic_lines(operation, language):
+    if key := operation.get('blocked_key'):
+        yield text(language, key)
     german = language == 'de'
     undo = operation.get('undo_error')
     if undo:
@@ -61,7 +84,7 @@ def describe(operation, language='de', *, path_label=str):
         lines.append(inputs + ':')
         lines.extend(map(path_label, operation['inputs']))
         lines.append('')
-    for number, record in enumerate(operation['records'], 1):
+    for number, record in enumerate(display_records(operation), 1):
         source, destination = record['source'], record['destination']
         lines.append(f'{number}. {Path(source).name}')
         if source == destination:
@@ -101,7 +124,7 @@ def operation_title(main, operation):
 
 
 def first_item_hint(operation):
-    records = operation['records']
+    records = display_records(operation)
     return ' · ' + Path(records[0]['source']).name if records else ''
 
 
@@ -112,7 +135,7 @@ class HistoryCard(QWidget):
         self.setAttribute(Qt.WA_StyledBackground)
         self.main, self.operation = main, operation
         tr = main.tr_key
-        records = operation['records']
+        records = display_records(operation)
         provider_trash = operation['label'] == 'provider_trash'
         self.title = operation_title(main, operation)
         layout = QHBoxLayout(self)
@@ -121,7 +144,7 @@ class HistoryCard(QWidget):
         self.thumbnail_label = QLabel()
         self.thumbnail_label.setFixedSize(76 if preview else 30, 54)
         self.thumbnail_label.setAlignment(Qt.AlignCenter)
-        self.thumbnail_label.setText('↶')
+        self.thumbnail_label.setText('!' if operation.get('blocked_key') else '↶')
         layout.addWidget(self.thumbnail_label)
 
         body = QVBoxLayout()
@@ -142,7 +165,8 @@ class HistoryCard(QWidget):
             status = tr('history_partial_trash' if partial else 'history_provider_trash')
         entries = {'de': ('Eintrag', 'Einträge'), 'en': ('entry', 'entries')}.get(main.language)
         entry_label = entries[len(records) != 1] if entries else tr('items')
-        state = QLabel(f'{len(records)} {entry_label} · {status}')
+        state = QLabel(tr('transfer_state_blocked') if operation.get('blocked_key') else
+                       f'{len(records)} {entry_label} · {status}')
         body.addWidget(state)
         summary = QLabel(self.path_label(records[0]['source']) + '\n→ ' +
                          self.path_label(records[0]['destination']) if records else '')
@@ -166,7 +190,7 @@ class HistoryCard(QWidget):
         item_hint = first_item_hint(operation)
         self.undo_button.setToolTip(undo_label)
         self.undo_button.setAccessibleName(undo_label + item_hint)
-        self.undo_button.setEnabled(bool(records) and not main.busy and not main.closing)
+        self.undo_button.setEnabled(bool(operation['records']) and not main.busy and not main.closing)
         self.undo_button.clicked.connect(lambda: main.undo(operation['id']))
         buttons = QVBoxLayout()
         buttons.addStretch()
@@ -174,7 +198,9 @@ class HistoryCard(QWidget):
         self.info_button.setAccessibleName(tr('history_details') + item_hint)
         self.info_button.clicked.connect(self.show_info)
         buttons.addWidget(self.info_button)
-        if provider_trash:
+        if operation.get('blocked_key'):
+            self.undo_button.hide()
+        elif provider_trash:
             self.undo_button.hide()
             kind = operation.get('provider')
             address = WEBSITES.get(kind)
@@ -330,9 +356,13 @@ class HistoryPanel(QWidget):
         self.dirty = False
         recovery_only = self.recovery.isChecked()
         engine = self.main.engine
+        blocked = [] if recovery_only else list(blocked_transfers(self.main.transfers.cards.values()))
         with engine.history_lock:
             matching = [op for op in reversed(engine.history) if not recovery_only or
                         (op['label'] == 'trash' and op.get('records'))]
+            if blocked:
+                matching.extend(blocked)
+                matching.sort(key=lambda op: op.get('time') or 0, reverse=True)
             total = len(matching)
             self.last_page = max(0, (total - 1) // PAGE_SIZE)
             self.page = max(0, min(self.page, self.last_page))

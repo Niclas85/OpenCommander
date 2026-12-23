@@ -698,7 +698,10 @@ class TransferOverview(QWidget):
         if card.on_result is not None:
             self.notify_result(card, None)
         card.on_result = on_result
+        was_blocked = card.state == 'blocked'
         card.state, card.error = 'queued', ''
+        if was_blocked:
+            self.window.reload_history()
         if identifier not in {row[2] for row in self.window.operation_queue}:
             self.window.operation_queue.append((None, after, identifier))
         self.pump()
@@ -931,6 +934,8 @@ class TransferOverview(QWidget):
                 continue
             self.submit(identifier)
         self.pump()
+        if any(card.state == 'blocked' for card in self.cards.values()):
+            w.reload_history()
 
     def cancel_one(self, identifier):
         if self.window.closing:

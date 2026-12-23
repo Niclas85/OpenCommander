@@ -14154,3 +14154,34 @@ def test_same_label_block_devices_keep_distinct_place_keys(window, app, tmp_path
     assert captions(disk) == [('device:usb-1', 'Photos')]
     assert disk['name'] == image['name'] == 'Photos'
     assert window.place_order == ['device:image-2', 'device:usb-1']
+
+
+@pytest.mark.parametrize('key', ['history_error_permission', 'history_error_quota'])
+def test_blocked_transfer_history_shows_route_without_undo(window, app, key):
+    from PySide6.QtWidgets import QTextEdit
+
+    source = window.panes[0].directory / 'Grüße.txt'
+    directory = window.panes[1].directory
+    job = window.engine.transfers.create([source], directory, 'keep')
+    target = directory / 'Chosen name.txt'
+    job.update(status='blocked', roots=[dict(source=str(source), target=str(target), status='copying')],
+               errors=[dict(time=time.time(), key=key, message='private diagnostic')])
+    window.engine.transfers.save(job)
+    window.history_dock.show()
+    window.transfers.restore(automatic=True)
+    panel = window.history_panel
+    wait(app, lambda: 0 in panel.cards)
+    card = panel.cards[0]
+    assert not card.undo_button.isVisible() and not window.engine.can_undo
+    card.info_button.click()
+    details = card.info_dialog.findChild(QTextEdit).toPlainText()
+    assert str(source) in details and str(target) in details and window.tr_key(key) in details
+    assert 'private diagnostic' not in details
+    card.info_dialog.close()
+    panel.recovery.click()
+    assert not panel.list.count()
+    panel.recovery.click()
+    assert panel.list.count() == 1
+    window.transfers.cards[job['id']].state = 'complete'
+    window.reload_history()
+    assert panel.list.count() == 0 and not window.engine.history
