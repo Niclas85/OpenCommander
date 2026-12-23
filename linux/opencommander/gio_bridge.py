@@ -204,8 +204,18 @@ def ntfs_creation_time(path):
     return None
 
 
+def native_entry_identity(file):
+    try:
+        info = os.lstat(file.get_path())
+    except OSError:
+        return None
+    return info.st_dev, info.st_ino, stat.S_IFMT(info.st_mode)
+
+
 def properties(path, monitor):
     file = provider_file(path, monitor)
+    native = file.is_native()
+    original_entry = native_entry_identity(file) if native else None
     info = file.query_info('standard::*,time::*,owner::*,unix::mode,access::*',
                            Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, None)
     def attr(key):
@@ -228,15 +238,20 @@ def properties(path, monitor):
                   content_type=attr('standard::content-type'), link=attr('standard::symlink-target'))
     try:
         fs = file.query_filesystem_info('filesystem::type,filesystem::readonly,filesystem::free,filesystem::size', None)
-        result['filesystem'] = fs.get_attribute_string('filesystem::type')
-        for key in ('free', 'size'):
-            result['filesystem_' + key] = fs.get_attribute_uint64('filesystem::' + key) if fs.has_attribute('filesystem::' + key) else None
-        result['readonly'] = fs.get_attribute_boolean('filesystem::readonly') if fs.has_attribute('filesystem::readonly') else None
+        # A native path can resolve to an underlying filesystem after the
+        # volume is unmounted. Keep the original file's attributes in that case.
+        if not native or (original_entry is not None and native_entry_identity(file) == original_entry):
+            result['filesystem'] = fs.get_attribute_string('filesystem::type')
+            for key in ('free', 'size'):
+                result['filesystem_' + key] = fs.get_attribute_uint64('filesystem::' + key) if fs.has_attribute('filesystem::' + key) else None
+            result['readonly'] = fs.get_attribute_boolean('filesystem::readonly') if fs.has_attribute('filesystem::readonly') else None
     except GLib.Error:
         pass
     if (result['created'] is None and result.get('filesystem') in ('fuse', 'fuseblk', 'ntfs', 'ntfs3')
-            and file.is_native() and info.get_file_type() in (Gio.FileType.REGULAR, Gio.FileType.DIRECTORY)):
-        result['created'] = ntfs_creation_time(file.get_path())
+            and native and info.get_file_type() in (Gio.FileType.REGULAR, Gio.FileType.DIRECTORY)):
+        created = ntfs_creation_time(file.get_path())
+        if native_entry_identity(file) == original_entry:
+            result['created'] = created
     return result
 
 
