@@ -135,6 +135,10 @@ def exercise(program, output, report, scenario):
         host(installer)
         launcher = data / 'applications' / OC_DESKTOP_ID
         assert launcher.is_file() and launcher.stat().st_uid == os.getuid()
+        desktop_entry = launcher.read_text(encoding='utf-8').splitlines()
+        assert 'StartupWMClass=OpenCommander' in desktop_entry
+        icon = program.parent / '_internal/opencommander/assets/opencommander.png'
+        assert icon.is_file() and 'Icon=' + str(icon).replace('\\', '\\\\') in desktop_entry
         assert native_default() == thunar
         start(stack, ['openbox'], env, output / 'openbox.log')
         until('Openbox', lambda: '_NET_SUPPORTING_WM_CHECK(WINDOW)' in
@@ -169,6 +173,7 @@ def exercise(program, output, report, scenario):
 
         def install(row):
             identifier = launch_from_appfinder(stack, env, output)
+            assert '"OpenCommander"' in command('xprop', '-id', identifier, 'WM_CLASS')
             until('the first-start question after App Finder launch', lambda: window(PROMPT))
             assert native_default() == thunar
             row.update(launcher=launcher.name, uid=os.getuid(), folder_association_before=thunar,

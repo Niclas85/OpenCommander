@@ -31,7 +31,9 @@ executable = str(root / 'opencommander')
 # Use a literal launcher token when the binary path itself contains a percent.
 command = ('/usr/bin/env -- ' if '%' in executable else '') + exec_quote(executable)
 entry += 'Exec=' + command + ' %u\n'
-entry += 'Icon=' + str(icon).replace('\\', '\\\\') + '\nTerminal=false\nMimeType=inode/directory;\nCategories=System;FileManager;\nStartupNotify=true\n'
+entry += 'Icon=' + str(icon).replace('\\', '\\\\') + '\n'
+entry += 'Terminal=false\nMimeType=inode/directory;\nCategories=System;FileManager;\n'
+entry += 'StartupNotify=true\nStartupWMClass=OpenCommander\n'
 path = applications / 'opencommander.desktop'
 staged = None
 try:
