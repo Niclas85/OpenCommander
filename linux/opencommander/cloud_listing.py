@@ -164,11 +164,13 @@ class _ListingAttempt:
     def is_set(self):
         return self.expired.is_set() or self.readers.is_set()
 
-    def run(self, command, deadline, options):
+    def run(self, command, deadline, options, prepare):
         result = Future()
 
         def fetch():
             try:
+                if prepare is not None:
+                    prepare(self, deadline)
                 result.set_result(query(command, self, deadline, **options))
             except Exception as error:
                 result.set_exception(error)
@@ -233,6 +235,24 @@ class CloudListings:
         self.recently_trashed = {}
         self.bindings = {}
         self.account_checks = {}
+        self.renewals = {}
+
+    def renew(self, generation, refresh, cancel, deadline):
+        # The provider may finish saving a renewed login after the last
+        # listing times out. A later reader can still join that same job.
+        with self.lock:
+            check = self.renewals.get(generation)
+            started = check is None
+            if started:
+                check = self.renewals[generation] = _AccountCheck(refresh)
+
+        def finished(_):
+            with self.lock:
+                self.renewals.pop(generation, None)
+
+        if started:
+            check.result.add_done_callback(finished)
+        check.wait(cancel, deadline)
 
     def check_identity(self, key, identity, cancel, deadline):
         # Only a running read is shared. Late workers can resolve their own
@@ -293,7 +313,7 @@ class CloudListings:
             self.cooldowns.clear()
 
     def read(self, key, command, cancel, timeout=30, *, environment=None, kind=None, retry_at=None,
-             recover_access=None, retired=None, verify=None):
+             recover_access=None, retired=None, verify=None, prepare=None):
         if retired is not None:
             key = (retired, key)
         requested = time.monotonic()
@@ -306,7 +326,7 @@ class CloudListings:
             readers.events[request_id] = cancel
         try:
             result = self._read(key, command, cancel, deadline, environment, kind, request_id, serial, readers,
-                                retry_at, recover_access, verify)
+                                retry_at, recover_access, verify, prepare)
             # The other pane still needs the cached answer, even if the pane
             # that started the transport has navigated away.
             if cancel.is_set():
@@ -325,7 +345,7 @@ class CloudListings:
                     del self.readers[key]
 
     def _read(self, key, command, cancel, deadline, environment, kind, request_id, serial, readers, retry_at,
-              recover_access, verify):
+              recover_access, verify, prepare):
         while not serial.acquire(timeout=.05):
             if readers.retired.is_set():
                 raise connection_changed()
@@ -372,7 +392,7 @@ class CloudListings:
                         options['kind'] = kind
                     if recover_access is not None:
                         options['recover_access'] = recover_access
-                    rows = _ListingAttempt(readers).run(command, deadline, options)
+                    rows = _ListingAttempt(readers).run(command, deadline, options, prepare)
                 except CloudError as error:
                     if not error.retryable:
                         with self.lock:

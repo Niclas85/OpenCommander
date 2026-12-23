@@ -819,3 +819,44 @@ def test_account_check_timeout_never_publishes_unverified_rows(tmp_path, monkeyp
         assert finished.wait(1)
     assert all(rows[0]['Name'] == 'fresh' for _, rows in main.cloud_listings.cache.values())
     assert all(digest == 'current' for digest, _ in main.cloud_listings.bindings.values())
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='managed Linux OneDrive')
+def test_expired_onedrive_shares_renewal_after_timeout(tmp_path, monkeypatch):
+    main = SimpleNamespace(state_dir=tmp_path / 'state')
+    profile = dict(id='oc_fixture', kind='onedrive')
+    root = online_ui.mount_path(main.state_dir, profile['id'])
+    config = online_ui.private_config(main.state_dir)
+    release = threading.Event()
+    entered = threading.Event()
+    commands = []
+
+    def save(year):
+        token = dict(access_token='fixture', refresh_token='refresh', expiry=f'{year}-01-01T00:00:00Z')
+        config.write_text('[oc_fixture]\ntype = onedrive\ndrive_id = fixture\ntoken = ' + json.dumps(token) + '\n')
+
+    def run(command, **kwargs):
+        commands.append(command[4])
+        if command[4] == 'about':
+            entered.set()
+            assert release.wait(4)
+            save(2099)
+            return SimpleNamespace(returncode=0, stdout='{}')
+        return SimpleNamespace(returncode=0, stdout='[]')
+
+    save(2001)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_listing.provider_process, 'run', run)
+    try:
+        for path in (root, root / 'other'):
+            with pytest.raises(CloudError) as error:
+                online_ui.list_cloud(main, profile, path, threading.Event(), timeout=.25)
+            assert error.value.retryable and entered.is_set()
+        assert commands == ['about']
+        check, = main.cloud_listings.renewals.values()
+    finally:
+        release.set()
+    check.result.result(timeout=2)
+    assert commands == ['about']
+    assert online_ui.list_cloud(main, profile, root, threading.Event()) == []
+    assert commands == ['about', 'lsjson']

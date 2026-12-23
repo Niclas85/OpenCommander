@@ -249,6 +249,20 @@ def expired_access_override(config, remote, kind, expected_digest):
     return json.dumps(token)
 
 
+def _onedrive_expiring(config, remote, digest):
+    from . import cloud_trash
+
+    try:
+        section = cloud_trash.configuration_section(config, remote, 'onedrive')
+        if cloud_trash.section_digest(remote, section) != digest:
+            return False
+        token = json.loads(section['token'])
+        expires = datetime.fromisoformat(token['expiry'].replace('Z', '+00:00'))
+        return bool(token.get('refresh_token')) and expires <= datetime.now(timezone.utc) + timedelta(seconds=10)
+    except (cloud_trash.SafetyError, KeyError, TypeError, ValueError, AttributeError):
+        return False
+
+
 def list_cloud(main, profile, directory, cancel, timeout=30, *, folder_id=None, retry_at=None):
     """Read provider metadata directly; a stale FUSE daemon cannot stall listing."""
     from .filesystem import Entry
@@ -290,13 +304,35 @@ def list_cloud(main, profile, directory, cancel, timeout=30, *, folder_id=None, 
 
     digest, retired = checked_binding('before', cancel, deadline)
     environment = cloud_trash.environment()
-    recover_access = None
+    recover_access = prepare = None
     if (sys.platform == 'linux' and not profile.get('external') and
             profile['kind'] in ('dropbox', 'drive', 'onedrive') and
             re.fullmatch(r'oc_[a-z0-9]+', profile['id'])):
         remote_name = remote_for(profile, '')
         renewal_lock = main.__dict__.setdefault('cloud_renewal_locks', {}).setdefault(profile['id'], threading.Lock())
         attempted = False
+
+        if profile['kind'] == 'onedrive':
+            # Let rclone renew through a read-only drive metadata request.
+            # This worker never requests folder contents, even if the caller
+            # has already timed out by the time the server replies.
+            probe = [binary, '--config', str(config), '--ask-password=false', 'about', '--json',
+                     '--contimeout', '5s', '--timeout', '55s', '--retries', '1',
+                     '--low-level-retries', '1', '--', remote_name]
+
+            def prepare(readers, limit):
+                generation, expected = retired, digest
+                if not _onedrive_expiring(config, remote_name, expected):
+                    return
+
+                def refresh():
+                    with renewal_lock:
+                        if not generation.is_set() and _onedrive_expiring(config, remote_name, expected):
+                            query(probe, generation, time.monotonic() + 60, environment=environment,
+                                  kind='onedrive', single_item=True)
+
+                listings.renew(generation, refresh, readers, limit)
+                verify(readers, limit)
 
         def recover_access(readers, deadline, rejection):
             nonlocal attempted
@@ -344,7 +380,7 @@ def list_cloud(main, profile, directory, cancel, timeout=30, *, folder_id=None, 
         try:
             rows = listings.read(key, command, cancel, remaining, environment=environment,
                                  kind=profile['kind'], retry_at=retry_at, recover_access=recover_access,
-                                 retired=retired, verify=verify)
+                                 retired=retired, verify=verify, prepare=prepare)
             if rows.warning:
                 # A timeout can consume the entire transport budget. Check
                 # the binding before returning any previously saved rows.
