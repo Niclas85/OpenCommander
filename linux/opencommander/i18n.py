@@ -404,6 +404,7 @@ DESKTOP_LABELS = {
                                   'Abbruch angefordert · warte auf Dateizugriff / Bereinigung'),
     'transfer_state_cancelled': ('Cancelled', 'Abgebrochen'),
     'transfer_state_blocked': ('Stopped – error · details below', 'Angehalten – Fehler · Details unten'),
+    'transfer_space_compact': ('Not enough free space on destination drive', 'Nicht genügend Speicherplatz am Ziel'),
     'transfer_state_blocked_compact': ('Stopped – error · open details', 'Angehalten – Fehler · Details öffnen'),
     'transfer_state_unconfirmed': ('Copied · upload unconfirmed', 'Kopiert · Uploadstatus offen'),
     'transfer_destination_unverified': ('destination unverified', 'Ziel ungeprüft'),

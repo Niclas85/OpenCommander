@@ -14501,3 +14501,21 @@ def test_onedrive_tab_parent_confirmation(window, app, monkeypatch, cloud_tree_f
     assert reads.count(parent) == expected_reads
     assert reads.count(child) == 1 and reads.index(parent) < reads.index(child)
     assert pane.restoring_parent is None and pane.cloud_tree.path(pane.tree.currentIndex()) == child
+
+
+def test_compact_transfer_card_localizes_current_disk_full_error(window, app):
+    job = window.engine.transfers.create([window.panes[0].directory / 'Grüße.txt'],
+                                         window.panes[1].directory, 'keep')
+    job.update(status='blocked', error='Storage failure',
+               errors=[dict(message='Storage failure', key='history_error_space')])
+    card = window.transfers.add(job)
+    card.minimize.setChecked(True)
+    for language, hint in [('de', 'Speicherplatz'), ('en', 'free space'), ('fr', 'espace libre')]:
+        window.language = language
+        card.render()
+        assert hint in card.title.text() and 'Grüße.txt' in card.title.text()
+        assert 'NAS' not in card.title.text()
+    card.error = 'Other failure'
+    card.render()
+    assert window.tr_key('transfer_state_blocked_compact') in card.title.text()
+    assert 'espace libre' not in card.title.text()
