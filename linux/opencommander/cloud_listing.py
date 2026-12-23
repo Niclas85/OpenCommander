@@ -1,5 +1,6 @@
 """Bounded, read-only cloud queries with coalescing and an explicit stale cache."""
 from collections import OrderedDict
+from concurrent.futures import Future
 import json
 import re
 import subprocess
@@ -95,7 +96,7 @@ def query(command, cancel, deadline, *, environment=None, single_item=False, kin
         if result is None:
             result = _direct_query(command, cancel, deadline, environment)
     except subprocess.TimeoutExpired:
-        raise CloudError('Cloud antwortet nicht rechtzeitig. Erneut laden oder Verbindung prüfen. / Cloud request timed out', True) from None
+        raise listing_timeout() from None
     if result.returncode:
         error = provider_error(result.stderr, kind=kind)
         if recover_access and error.access_rejected:
@@ -144,10 +145,47 @@ class _ListingReaders:
         self.retired = retired
         self.lock = lock
         self.events = {}
+        self.timeout_retry = None
 
     def is_set(self):
         with self.lock:
             return self.retired.is_set() or all(event.is_set() for event in self.events.values())
+
+
+class _ListingAttempt:
+    """A late transport must not outlive its right to publish a result."""
+
+    def __init__(self, readers):
+        self.readers = readers
+        self.expired = threading.Event()
+
+    def is_set(self):
+        return self.expired.is_set() or self.readers.is_set()
+
+    def run(self, command, deadline, options):
+        result = Future()
+
+        def fetch():
+            try:
+                result.set_result(query(command, self, deadline, **options))
+            except Exception as error:
+                result.set_exception(error)
+
+        # A provider helper can still be reaping a cancelled subprocess. Only
+        # the caller below owns the cache and the shared folder lock.
+        threading.Thread(target=fetch, daemon=True, name='cloud-listing').start()
+        try:
+            remaining = deadline - time.monotonic()
+            if remaining > 0:
+                return result.result(timeout=remaining)
+            raise TimeoutError
+        except TimeoutError:
+            self.expired.set()
+            raise listing_timeout() from None
+
+
+def listing_timeout():
+    return CloudError('Cloud antwortet nicht rechtzeitig. Erneut laden oder Verbindung prüfen. / Cloud request timed out', True)
 
 
 class CloudListings:
@@ -245,7 +283,15 @@ class CloudListings:
             if cancel.is_set():
                 raise RuntimeError('Abgebrochen / Cancelled')
             if time.monotonic() >= deadline:
-                raise CloudError('Cloud-Abfrage wartet zu lange. Erneut laden. / Cloud query timed out', True)
+                with self.lock:
+                    cached = self.cache.get(key)
+                    cooldown = self.cooldowns.get(key)
+                    if cooldown and cooldown[0] > time.monotonic():
+                        return self.stale(cached, cooldown[1], cooldown[0])
+                    error = listing_timeout()
+                    if readers.timeout_retry is None:
+                        readers.timeout_retry = time.monotonic() + error.cooldown
+                    return self.stale(cached, error, readers.timeout_retry)
         try:
             if cancel.is_set():
                 raise RuntimeError('Abgebrochen / Cancelled')
@@ -273,7 +319,7 @@ class CloudListings:
                         options['kind'] = kind
                     if recover_access is not None:
                         options['recover_access'] = recover_access
-                    rows = query(command, readers, deadline, **options)
+                    rows = _ListingAttempt(readers).run(command, deadline, options)
                 except CloudError as error:
                     if not error.retryable:
                         with self.lock:
@@ -287,6 +333,8 @@ class CloudListings:
                         with self.lock:
                             if readers.retired.is_set():
                                 raise connection_changed()
+                            if readers.timeout_retry is not None and time.monotonic() >= deadline:
+                                retry_at = readers.timeout_retry
                             self.cooldowns[key] = (retry_at, error)
                         return self.stale(cached, error, retry_at)
                     remaining = deadline - time.monotonic()

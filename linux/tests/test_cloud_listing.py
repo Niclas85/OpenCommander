@@ -709,3 +709,51 @@ def test_new_configuration_retires_other_folder_requests(tmp_path, monkeypatch, 
     assert calls.count(('right', 'first')) == int(when == 'after')
     assert read('left') == 'left-second' and read('right') == 'right-second'
     assert all(rows[0]['Name'].endswith('-second') for _, rows in listings.cache.values())
+
+
+@pytest.mark.parametrize('cached', [True, False])
+def test_late_transport_does_not_hold_either_pane_or_replace_retry(monkeypatch, cached):
+    listings = CloudListings()
+    held, release, delivered = threading.Event(), threading.Event(), threading.Event()
+    calls = []
+
+    def query(command, readers, deadline):
+        calls.append(command)
+        if command == 'late':
+            held.set()
+            assert release.wait(4)
+            delivered.set()
+        return [command]
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    if cached:
+        listings.read('folder', 'original', threading.Event())
+
+    def load():
+        return listings.read('folder', 'late', threading.Event(), timeout=.25)
+
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        try:
+            left = pool.submit(load)
+            assert held.wait(1)
+            right = pool.submit(load)
+            if cached:
+                first, second = left.result(1), right.result(1)
+                assert first == second == ['original']
+                assert 'Cached listing' in first.warning and 'Cached listing' in second.warning
+                assert first.retry_at == second.retry_at
+                assert load().warning
+            else:
+                for result in (left, right):
+                    with pytest.raises(CloudError, match='timed out') as exc:
+                        result.result(1)
+                    assert exc.value.retryable
+            assert calls.count('late') == 1
+            # Simulate expiry of the retry delay while the transport is still stuck.
+            with listings.lock:
+                listings.cooldowns.clear()
+            assert listings.read('folder', 'fresh', threading.Event()) == ['fresh']
+        finally:
+            release.set()
+        assert delivered.wait(1)
+        assert listings.cache['folder'][1] == ['fresh']
