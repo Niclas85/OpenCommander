@@ -279,11 +279,12 @@ def list_cloud(main, profile, directory, cancel, timeout=30, *, folder_id=None, 
             return cloud_trash.configuration_digest(config, remote_for(profile, ''), profile['kind'])
         except cloud_trash.SafetyError:
             return None
-    from .cloud_listing import CloudError, CloudListings, CloudRows, query
+    from .cloud_listing import CloudError, CloudListings, CloudRows, connection_changed, query
     # One cache per window/profile session; no credentials or listings on disk.
     listings = main.__dict__.setdefault('cloud_listings', CloudListings())
     deadline = time.monotonic() + timeout
-    digest = identity()
+    binding_scope = (str(config), remote_for(profile, '').partition(':')[0])
+    digest, retired = listings.binding(binding_scope, identity)
     environment = cloud_trash.environment()
     recover_access = None
     if (sys.platform == 'linux' and not profile.get('external') and
@@ -329,17 +330,16 @@ def list_cloud(main, profile, directory, cancel, timeout=30, *, folder_id=None, 
             break
         key = (profile['kind'], str(config), remote, str(root), digest, folder_id)
         rows = listings.read(key, command, cancel, remaining, environment=environment,
-                             kind=profile['kind'], retry_at=retry_at, recover_access=recover_access)
-        current = identity()
-        stable = current == digest
+                             kind=profile['kind'], retry_at=retry_at, recover_access=recover_access, retired=retired)
+        current, active = listings.binding(binding_scope, identity)
+        stable = active is retired
         if stable or current is None:
             break
         # rclone can renew tokens during the query. Query the current
         # configuration again before attaching its identity to any rows.
-        digest = current
+        digest, retired = current, active
     if not stable:
-        raise CloudError('Cloud-Verbindung hat sich beim Laden geändert. Erneut laden. / Cloud connection changed; reload.',
-                         True)
+        raise connection_changed()
     recently_trashed = listings.trash_snapshot()
     result = []
     for row in rows:

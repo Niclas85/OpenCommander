@@ -132,16 +132,22 @@ def _direct_query(command, cancel, deadline, environment):
                 process.communicate()
 
 
+def connection_changed():
+    return CloudError('Cloud-Verbindung hat sich beim Laden geändert. Erneut laden. / Cloud connection changed; reload.',
+                      True)
+
+
 class _ListingReaders:
     """The provider can stop once every reader of this exact listing has left."""
 
-    def __init__(self, lock):
+    def __init__(self, lock, retired):
+        self.retired = retired
         self.lock = lock
         self.events = {}
 
     def is_set(self):
         with self.lock:
-            return all(event.is_set() for event in self.events.values())
+            return self.retired.is_set() or all(event.is_set() for event in self.events.values())
 
 
 class CloudListings:
@@ -155,6 +161,32 @@ class CloudListings:
         self.request_serial = 0
         self.completed_requests = {}
         self.recently_trashed = {}
+        self.bindings = {}
+
+    def binding(self, scope, identity):
+        # Never hold the cache lock across a configuration read. If another
+        # pane observed a change meanwhile, discard this potentially older read.
+        for _ in range(3):
+            with self.lock:
+                previous = self.bindings.get(scope)
+            digest = identity()
+            with self.lock:
+                current = self.bindings.get(scope)
+                if current and current[0] == digest:
+                    return current
+                if current is not previous:
+                    continue
+                if current:
+                    retired = current[1]
+                    retired.set()
+                    for key in self.cache.keys() | self.cooldowns.keys() | self.completed_requests.keys():
+                        if isinstance(key, tuple) and key and key[0] is retired:
+                            self.cache.pop(key, None)
+                            self.cooldowns.pop(key, None)
+                            self.completed_requests.pop(key, None)
+                self.bindings[scope] = digest, threading.Event()
+                return self.bindings[scope]
+        raise connection_changed()
 
     def note_provider_trash(self, path, stamp):
         with self.lock:
@@ -174,14 +206,16 @@ class CloudListings:
             self.cooldowns.clear()
 
     def read(self, key, command, cancel, timeout=30, *, environment=None, kind=None, retry_at=None,
-             recover_access=None):
+             recover_access=None, retired=None):
+        if retired is not None:
+            key = (retired, key)
         requested = time.monotonic()
         deadline = requested + timeout
         with self.lock:
             self.request_serial += 1
             request_id = self.request_serial
             serial = self.locks.setdefault(key, threading.Lock())
-            readers = self.readers.setdefault(key, _ListingReaders(self.lock))
+            readers = self.readers.setdefault(key, _ListingReaders(self.lock, retired or threading.Event()))
             readers.events[request_id] = cancel
         try:
             result = self._read(key, command, cancel, deadline, environment, kind, request_id, serial, readers,
@@ -190,7 +224,13 @@ class CloudListings:
             # that started the transport has navigated away.
             if cancel.is_set():
                 raise RuntimeError('Abgebrochen / Cancelled')
+            if readers.retired.is_set():
+                raise connection_changed()
             return result
+        except RuntimeError:
+            if readers.retired.is_set() and not cancel.is_set():
+                raise connection_changed() from None
+            raise
         finally:
             with self.lock:
                 del readers.events[request_id]
@@ -200,6 +240,8 @@ class CloudListings:
     def _read(self, key, command, cancel, deadline, environment, kind, request_id, serial, readers, retry_at,
               recover_access):
         while not serial.acquire(timeout=.05):
+            if readers.retired.is_set():
+                raise connection_changed()
             if cancel.is_set():
                 raise RuntimeError('Abgebrochen / Cancelled')
             if time.monotonic() >= deadline:
@@ -209,6 +251,8 @@ class CloudListings:
                 raise RuntimeError('Abgebrochen / Cancelled')
             now = time.monotonic()
             with self.lock:
+                if readers.retired.is_set():
+                    raise connection_changed()
                 cached = self.cache.get(key)
                 cooldown = self.cooldowns.get(key)
                 completed_request = self.completed_requests.get(key, 0)
@@ -220,6 +264,8 @@ class CloudListings:
                 return self.stale(cached, cooldown[1], cooldown[0])
             for attempt in range(3):
                 with self.lock:
+                    if readers.retired.is_set():
+                        raise connection_changed()
                     revision = self.revision
                 try:
                     options = {} if environment is None else {'environment': environment}
@@ -239,17 +285,23 @@ class CloudListings:
                     if error.cooldown > 10 or (cached and time.monotonic() - cached[0] < 300):
                         retry_at = time.monotonic() + error.cooldown
                         with self.lock:
+                            if readers.retired.is_set():
+                                raise connection_changed()
                             self.cooldowns[key] = (retry_at, error)
                         return self.stale(cached, error, retry_at)
                     remaining = deadline - time.monotonic()
                     if attempt == 2 or remaining <= 2 ** (attempt + 1):
                         with self.lock:
+                            if readers.retired.is_set():
+                                raise connection_changed()
                             self.cooldowns[key] = (time.monotonic() + error.cooldown, error)
                         raise
                     if cancel.wait(min(2 ** (attempt + 1), remaining)):
                         raise RuntimeError('Abgebrochen / Cancelled')
                 else:
                     with self.lock:
+                        if readers.retired.is_set():
+                            raise connection_changed()
                         if revision != self.revision:
                             continue
                         self.cache[key] = (time.monotonic(), rows)

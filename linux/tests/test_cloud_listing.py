@@ -636,3 +636,76 @@ def test_http_transport_eof(method, reason):
                                      'Post "https://fixture.invalid": EOF while parsing JSON'])
 def test_filename_eof(message):
     assert not cloud_listing.provider_error(message).retryable
+
+
+@pytest.mark.parametrize('when', ['before', 'after'])
+def test_new_configuration_retires_other_folder_requests(tmp_path, monkeypatch, when):
+    main = SimpleNamespace(state_dir=tmp_path / 'state', cloud_listings=CloudListings())
+    profile = dict(id='oc_fixture', kind='onedrive')
+    root = online_ui.mount_path(main.state_dir, profile['id'])
+    config = online_ui.private_config(main.state_dir)
+
+    def switch(version):
+        config.write_text(f'[oc_fixture]\ntype = onedrive\ndrive_id = {version}\n')
+
+    switch('first')
+    calls = []
+    held = threading.Event()
+    joining = threading.Event()
+    release_left = threading.Event()
+    release_right = threading.Event()
+    old_readers = []
+
+    def query(command, readers, *args, **kwargs):
+        folder = command[-1].split(':')[-1]
+        version = 'first' if 'first' in config.read_text() else 'second'
+        calls.append((folder, version))
+        if folder == 'left' and version == 'first':
+            old_readers.append(readers)
+            held.set()
+            assert release_left.wait(5)
+        elif folder == 'right' and version == 'first':
+            switch('second')
+        elif folder == 'right' and version == 'second':
+            joining.set()
+            assert release_right.wait(5)
+        name = folder + '-' + version
+        return [dict(Name=name, Path=name, ID=name, IsDir=False, Size=12)]
+
+    def read(folder):
+        entry, = online_ui.list_cloud(main, profile, root / folder, threading.Event())
+        return entry.name
+
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    listings = main.cloud_listings
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        old = pool.submit(read, 'left')
+        try:
+            assert held.wait(2)
+            if when == 'before':
+                switch('second')
+            right = pool.submit(read, 'right')
+            assert joining.wait(2)
+            assert old_readers[0].is_set()
+            also_right = pool.submit(read, 'right')
+            limit = time.monotonic() + 2
+            while time.monotonic() < limit:
+                with listings.lock:
+                    if any(len(group.events) == 2 for group in listings.readers.values()):
+                        break
+                time.sleep(.01)
+            else:
+                pytest.fail('Second reader did not join the new request')
+            release_right.set()
+            assert right.result(2) == also_right.result(2) == 'right-second'
+            assert read('left') == 'left-second'
+        finally:
+            release_left.set()
+            release_right.set()
+        with pytest.raises(CloudError, match='Cloud connection changed'):
+            old.result(2)
+    assert calls.count(('left', 'second')) == calls.count(('right', 'second')) == 1
+    assert calls.count(('right', 'first')) == int(when == 'after')
+    assert read('left') == 'left-second' and read('right') == 'right-second'
+    assert all(rows[0]['Name'].endswith('-second') for _, rows in listings.cache.values())
