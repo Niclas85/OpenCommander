@@ -13,12 +13,17 @@ from . import provider_process
 
 
 class CloudError(RuntimeError):
-    def __init__(self, message, retryable=False, cooldown=10, *, authentication=False, access_rejected=False):
+    def __init__(self, message, retryable=False, cooldown=10, *, authentication=False, access_rejected=False, retry_at=None):
         super().__init__(message)
         self.retryable = retryable
         self.cooldown = cooldown
         self.authentication = authentication
         self.access_rejected = access_rejected
+        self.retry_at = retry_at
+
+    def with_retry_at(self, deadline):
+        return CloudError(str(self), self.retryable, self.cooldown, authentication=self.authentication,
+                          access_rejected=self.access_rejected, retry_at=deadline)
 
 
 LISTING_MAX_AGE = 300
@@ -420,8 +425,9 @@ class CloudListings:
                         with self.lock:
                             if readers.retired.is_set():
                                 raise connection_changed()
-                            self.cooldowns[key] = (time.monotonic() + error.cooldown, error)
-                        raise
+                            retry_at = time.monotonic() + error.cooldown
+                            self.cooldowns[key] = (retry_at, error)
+                        raise error.with_retry_at(retry_at) from None
                     if cancel.wait(min(2 ** (attempt + 1), remaining)):
                         raise RuntimeError('Abgebrochen / Cancelled')
                 else:
@@ -461,4 +467,4 @@ class CloudListings:
             age = int(time.monotonic() - cached[0])
             return CloudRows(cached[1], f'Gespeicherte Dateiliste · {age} s alt · {error} / Cached listing', retry_at=retry_at,
                              expires_at=cached[0] + LISTING_MAX_AGE)
-        raise error
+        raise error.with_retry_at(retry_at) from None

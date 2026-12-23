@@ -867,3 +867,26 @@ def test_expired_onedrive_shares_renewal_after_timeout(tmp_path, monkeypatch):
     assert commands == ['about']
     assert online_ui.list_cloud(main, profile, root, threading.Event()) == []
     assert commands == ['about', 'lsjson']
+
+
+def test_cold_timeout_keeps_original_retry_deadline_on_manual_refresh(monkeypatch):
+    clock = time.monotonic()
+    monkeypatch.setattr(cloud_listing, 'time', SimpleNamespace(monotonic=lambda: clock))
+    calls = []
+
+    def query(*args, **kwargs):
+        calls.append(True)
+        raise cloud_listing.listing_timeout()
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    listings = CloudListings()
+    with pytest.raises(CloudError, match='Cloud request timed out') as initial:
+        listings.read('cold', [], threading.Event(), 1)
+    deadline = initial.value.retry_at
+    assert deadline == clock + initial.value.cooldown
+    clock += 3
+    for _ in range(2):
+        with pytest.raises(CloudError, match='Cloud request timed out') as again:
+            listings.read('cold', [], threading.Event(), 1)
+        assert again.value.retry_at == deadline
+    assert len(calls) == 1
