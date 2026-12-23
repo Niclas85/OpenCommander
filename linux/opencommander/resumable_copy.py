@@ -785,6 +785,17 @@ def verify_mounts(guards, *, sources=()):
                               'der Kopierstand bleibt gespeichert. / Reconnect the online drive, then resume; saved progress is retained: ' +
                               guard['path'])
         if guard['path'] in sources:
+            # Report a different drive only when both filesystem identifiers
+            # are known. A missing identifier is not proof of replacement.
+            uuid = (expected or {}).get('volume', {}).get('uuid')
+            if uuid and expected.get('root'):
+                if not current or current.get('root') != expected['root']:
+                    raise SafetyError('Quelllaufwerk nicht verbunden. Original wieder verbinden. / '
+                                      'Source drive disconnected. Reconnect the original source drive: ' + guard['path'])
+                current_uuid = current.get('volume', {}).get('uuid')
+                if current_uuid and current_uuid != uuid:
+                    raise SafetyError('Anderes Quelllaufwerk verbunden. Original wieder verbinden. / '
+                                      'Different source drive connected. Reconnect the original source drive: ' + guard['path'])
             raise SafetyError('Quelllaufwerk fehlt oder wurde ersetzt. Ursprüngliches Quelllaufwerk wieder verbinden. / '
                               'Source drive missing or replaced. Reconnect the original source drive: ' + guard['path'])
         raise SafetyError(f'Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: {guard["path"]}')

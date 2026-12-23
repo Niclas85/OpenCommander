@@ -1992,7 +1992,12 @@ def test_unavailable_mount_does_not_erase_saved_progress(fixture, monkeypatch, k
         engine.transfers.save(saved)
     monkeypatch.setattr(copies, 'mount_identity', lambda _: None)
     resumed = FileEngine(engine.state_dir)
-    message='Source drive missing or replaced. Reconnect the original source drive' if kind=='local' else 'Reconnect the online drive'
+    message = 'Reconnect the online drive'
+    if kind == 'local':
+        mount = saved['guards'][0]['mount'] or {}
+        known = mount.get('volume', {}).get('uuid') and mount.get('root')
+        reason = 'disconnected' if known else 'missing or replaced'
+        message = f'Source drive {reason}. Reconnect the original source drive'
     with pytest.raises(SafetyError, match=message):
         run(resumed, saved)
     failed = resumed.transfers.get(job['id'])
@@ -2286,3 +2291,21 @@ def test_icloud_start_folder_spelling(monkeypatch, variant):
     else:
         with pytest.raises(cloud_trash.SafetyError):
             lookup()
+
+
+@pytest.mark.parametrize('observed, expected', [
+    (None, 'Source drive disconnected'),
+    (dict(root='/', volume=dict(uuid='system')), 'Source drive disconnected'),
+    (dict(root='/media/test', volume=dict(uuid='second')), 'Different source drive connected'),
+    (dict(root='/media/test'), 'Source drive missing or replaced'),
+    (dict(root='/media/test', volume=dict(uuid='')), 'Source drive missing or replaced'),
+])
+def test_source_drive_message_requires_confirmed_volume_identity(monkeypatch, observed, expected):
+    from opencommander import resumable_copy
+    saved = dict(root='/media/test', filesystem='exfat', volume=dict(uuid='first'))
+    path = '/media/test/document.bin'
+    monkeypatch.setattr(resumable_copy, 'mount_identity', lambda _: observed)
+    with pytest.raises(SafetyError, match=expected) as error:
+        resumable_copy.verify_mounts([dict(path=path, mount=saved)], sources=[path])
+    assert 'Reconnect the original source drive' in str(error.value)
+    assert path in str(error.value)
