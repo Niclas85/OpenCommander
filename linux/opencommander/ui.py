@@ -3950,7 +3950,7 @@ class MainWindow(QMainWindow):
             self.open_gvfs_location(uri)
 
     def open_gvfs_location(self, uri, *, remember=False, finished=None, credentials=None):
-        from .integrations import invoke, smb_login_uri
+        from .integrations import SmbDialogClosed, invoke, smb_login_uri
         if self.closing or self.opening_network_location or self.disconnecting_device:
             return False
         saved_uri = smb_location(uri)
@@ -3980,7 +3980,11 @@ class MainWindow(QMainWindow):
                     self.failed_network_locations.discard(key)
                 else:
                     self.failed_network_locations.add(key)
-            if error:
+            if isinstance(error, SmbDialogClosed):
+                message = ('SMB-Freigabe nicht verbunden. Öffne die Freigabe erneut und melde dich an.'
+                           if self.language == 'de' else
+                           'SMB share not connected. Reopen the share and sign in.')
+            elif error:
                 message = ('Netzlaufwerk konnte nicht verbunden werden. ' if self.language == 'de' else
                            'Could not connect the network location. ') + str(error)
             elif not path:

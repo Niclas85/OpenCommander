@@ -16,6 +16,10 @@ SMB_LOGIN_ERRORS = {
 }
 
 
+class SmbDialogClosed(RuntimeError):
+    pass
+
+
 class DesktopHelperUnavailable(RuntimeError):
     pass
 
@@ -157,6 +161,8 @@ def invoke(action='list', identifier='', cancel=None, *, credentials=None):
     if result.returncode or response.get('error'):
         if credentials is not None:
             raise RuntimeError(SMB_LOGIN_ERRORS.get(response.get('smb_error'), SMB_LOGIN_ERRORS['failed']))
+        if action == 'connect-location' and response.get('smb_error') == 'dialog-closed':
+            raise SmbDialogClosed('SMB connection not established.')
         raise RuntimeError(response.get('error', 'GVFS operation failed'))
     locations = response['locations']
     if action in ('list', 'mount', 'unmount', 'eject'):

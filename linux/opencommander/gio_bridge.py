@@ -465,7 +465,14 @@ def main():
             getattr(source, finish)(result)
         except GLib.Error as error:
             if action in ('eject', 'unmount') or not error.matches(Gio.io_error_quark(), Gio.IOErrorEnum.ALREADY_MOUNTED):
-                errors.append(login.error_code(error) if login else str(error))
+                # A dismissed GTK password prompt can report FAILED_HANDLED
+                # instead of CANCELLED. Neither proves that credentials failed.
+                if (not login and action == 'connect-location' and urlsplit(key).scheme == 'smb' and
+                        any(error.matches(Gio.io_error_quark(), code) for code in
+                            (Gio.IOErrorEnum.FAILED_HANDLED, Gio.IOErrorEnum.CANCELLED))):
+                    errors.append(SmbLoginError('dialog-closed'))
+                else:
+                    errors.append(login.error_code(error) if login else str(error))
         loop.quit()
 
     key = request['id']
@@ -493,6 +500,8 @@ def main():
         # error when the desktop mounted it while this request was pending.
         if volume is not None and volume.get_mount():
             return locations(monitor)
+        if isinstance(errors[0], SmbLoginError):
+            raise errors[0]
         if login:
             raise SmbLoginError(errors[0])
         raise RuntimeError(errors[0])

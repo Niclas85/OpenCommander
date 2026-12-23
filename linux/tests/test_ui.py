@@ -14110,3 +14110,25 @@ def test_server_and_preview_messages_are_translated():
             assert text(language, key) == catalog['messages'][key]
             if language != 'en':
                 assert text(language, key) != text('en', key)
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='GTK mount prompts are handled by GVFS')
+@pytest.mark.parametrize('language,hint', [('de', 'melde dich an'), ('en', 'sign in')])
+def test_smb_desktop_prompt_closed_preserves_pane(window, app, monkeypatch, language, hint):
+    from opencommander import integrations
+
+    directory = window.active.directory
+    window.language = language
+    original = integrations.invoke
+
+    def invoke(action='list', identifier='', **kwargs):
+        if action == 'connect-location':
+            raise integrations.SmbDialogClosed('internal helper detail')
+        return original(action, identifier, **kwargs)
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    window.open_saved_smb('smb://nas.invalid/Test')
+    wait(app, lambda: not window.opening_network_location)
+    assert window.active.directory == directory
+    assert hint in window.status.text() and 'SMB' in window.status.text()
+    assert 'internal helper detail' not in window.status.text()
