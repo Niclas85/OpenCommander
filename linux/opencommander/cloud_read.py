@@ -80,6 +80,7 @@ def _verify_icloud_binding(version):
         matches = cloud_trash.section_digest(remote, section) == version['stamp'][0]
     if not matches:
         raise SafetyError(cloud_trash.CHANGED)
+    return section
 
 
 def verify_version(version, cancel, *, deadline=None):
@@ -114,11 +115,30 @@ def read_transfer_tree(version, cancel, check):
     return tree
 
 
-def verify_download_parent(version, root, cancel):
-    """Bind a managed iCloud download to its parent before staging any data."""
+def verify_download_identity(version, root, cancel, check, *, publishing=False):
+    """Bind a managed iCloud download to the provider account and parent."""
+    from . import icloud_batch_rename as icloud
+
     scope = version['scope']
     if scope['kind'] != 'iclouddrive' or version['external']:
         return
+    expected_account = root.get('icloud_account')
+    if not expected_account and not publishing and root['status'] != 'pending':
+        raise SafetyError(
+            'iCloud-Kontonachweis fehlt. Auftrag abbrechen und neu kopieren. / '
+            'Missing iCloud account proof. Cancel the transfer and copy again.')
+    section = _verify_icloud_binding(version)
+    # A profile without a saved session can still make a fresh copy. Its
+    # partial download must never acquire a new account identity on resume.
+    if expected_account or (not publishing and section.get('cookies')):
+        check()
+        _, account_id = icloud.validate_account(icloud.cookies(section.get('cookies')))
+        check()
+        if section != _verify_icloud_binding(version):
+            raise SafetyError(cloud_trash.CHANGED)
+        if expected_account and expected_account != account_id:
+            raise cloud_trash.CloudConnectionChanged(cloud_trash.CHANGED)
+        root['icloud_account'] = account_id
     folder = version['relative'].rpartition('/')[0]
     if not folder and not scope['remote'].partition(':')[2]:
         return  # Account root has no enclosing directory listing.
@@ -128,7 +148,6 @@ def verify_download_parent(version, root, cancel):
         raise SafetyError(
             'iCloud-Ordnerkennung fehlt. Auftrag abbrechen und neu kopieren. / '
             'Missing iCloud parent ID. Cancel the transfer and copy again.')
-    _verify_icloud_binding(version)
     identity, directory, *_ = cloud_trash.directory_stamp(dict(scope, folder=folder), cancel)
     _verify_icloud_binding(version)
     if not directory or (expected and not cloud_trash.same_directory_identity('iclouddrive', expected, identity)):

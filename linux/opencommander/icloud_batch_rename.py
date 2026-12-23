@@ -133,6 +133,18 @@ def item_metadata(row, parent):
                 modified=row.get('dateModified') if kind == 'FILE' else None)
 
 
+def validate_account(cookie):
+    account = request(SETUP, VALIDATE, cookie)
+    try:
+        dsid = str(account['dsInfo']['dsid'])
+        if not re.fullmatch(r'[0-9]{1,24}', dsid):
+            raise ValueError
+        host = session_host(account['webservices']['drivews']['url'])
+    except (KeyError, TypeError, ValueError):
+        raise SafetyError(EXPIRED) from None
+    return host, hashlib.sha256(dsid.encode()).hexdigest()
+
+
 class Session:
     def __init__(self, scope, check):
         self.scope = scope
@@ -142,17 +154,10 @@ class Session:
         self.digest = cloud_trash.section_digest(scope['remote'], section)
         self.cookie = cookies(section.get('cookies'))
         self.check()
-        account = request(SETUP, VALIDATE, self.cookie)
-        try:
-            dsid = str(account['dsInfo']['dsid'])
-            if not re.fullmatch(r'[0-9]{1,24}', dsid):
-                raise ValueError
-            self.host = session_host(account['webservices']['drivews']['url'])
-        except (KeyError, TypeError, ValueError):
-            raise SafetyError(EXPIRED) from None
+        self.host, account_id = validate_account(self.cookie)
         for key in ('cookies', 'trust_token', 'password'):
             section.pop(key, None)
-        self.binding = [cloud_trash.section_digest(scope['remote'], section), hashlib.sha256(dsid.encode()).hexdigest()]
+        self.binding = [cloud_trash.section_digest(scope['remote'], section), account_id]
         prefix = scope['remote'].partition(':')[2]
         relative = '/'.join(filter(None, (prefix, scope['folder'])))
         self.parts = cloud_trash.relative_path(relative).split('/') if relative else []

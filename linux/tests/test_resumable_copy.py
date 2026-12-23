@@ -2068,14 +2068,33 @@ def test_unreadable_regular_source_recovers_with_original_access(fixture, prepar
     assert len(engine.history) == 1
 
 
+@pytest.fixture
+def icloud_account(fixture, monkeypatch):
+    from opencommander import icloud_batch_rename as icloud
+
+    _, source, _ = fixture
+    config = source / 'test.conf'
+    config.write_text('[test]\ntype = iclouddrive\napple_id = test@example.invalid\n'
+                      'cookies = X-APPLE-WEBAUTH-TOKEN=synthetic-session\n')
+    account = SimpleNamespace(identity='12345678', config=config, session='synthetic-session')
+
+    def validate(host, path, cookie, data=None):
+        assert (host, path, data) == (icloud.SETUP, icloud.VALIDATE, None)
+        assert cookie == 'X-APPLE-WEBAUTH-TOKEN=' + account.session
+        return dict(dsInfo={'dsid': account.identity},
+                    webservices={'drivews': {'url': 'https://p99-drivews.icloud.com'}})
+
+    monkeypatch.setattr(icloud, 'request', validate)
+    return account
+
+
 @pytest.mark.parametrize('folder', [False, True], ids=['file', 'nested-file'])
 @pytest.mark.parametrize('revision', [None, ' ', 42, 'version-1'])
-def test_icloud_resume_requires_a_saved_file_revision(fixture, monkeypatch, folder, revision):
+def test_icloud_resume_requires_a_saved_file_revision(fixture, monkeypatch, icloud_account, folder, revision):
     from opencommander import cloud_trash
 
     engine, source, target = fixture
-    config = source / 'test.conf'
-    config.write_text('[test]\ntype = iclouddrive\napple_id = test@example.invalid\n')
+    config = icloud_account.config
     digest = cloud_trash.configuration_digest(config, 'test:', 'iclouddrive')
     origin = source / ('Folder' if folder else 'item.txt')
     if folder:
@@ -2134,13 +2153,13 @@ def test_icloud_resume_checks_empty_subfolder_revision(identity, revision, allow
 
 
 @pytest.mark.parametrize('start_folder', [False, True])
-@pytest.mark.parametrize('change', ['parent', 'revision', 'legacy', 'after-copy'])
-def test_icloud_download_keeps_original_parent(fixture, monkeypatch, start_folder, change):
+@pytest.mark.parametrize('change', ['parent', 'revision', 'legacy', 'after-copy',
+                                    'account', 'legacy-account', 'account-after-copy'])
+def test_icloud_download_keeps_original_parent(fixture, monkeypatch, icloud_account, start_folder, change):
     from opencommander import cloud_trash
 
     engine, source, target = fixture
-    config = source / 'test.conf'
-    config.write_text('[test]\ntype = iclouddrive\napple_id = test@example.invalid\n')
+    config = icloud_account.config
     digest = cloud_trash.configuration_digest(config, 'test:', 'iclouddrive')
     folder = source / 'Parent'
     folder.mkdir()
@@ -2171,8 +2190,12 @@ def test_icloud_download_keeps_original_parent(fixture, monkeypatch, start_folde
     reopened = FileEngine(engine.state_dir)
     saved = reopened.transfers.get(job['id'])
     assert saved['roots'][0]['status'] == 'copying'
-    if change == 'legacy':
-        saved['roots'][0].pop('icloud_parent_id', None)
+    assert 'synthetic-session' not in str(saved) and icloud_account.identity not in str(saved)
+    if change == 'account':
+        icloud_account.identity = '87654321'
+    elif change in ('legacy', 'legacy-account'):
+        key = 'icloud_parent_id' if change == 'legacy' else 'icloud_account'
+        saved['roots'][0].pop(key, None)
         reopened.transfers.save(saved)
     elif change == 'parent':
         parent['ID'] = 'FOLDER::fixture::second#v1'
@@ -2184,6 +2207,8 @@ def test_icloud_download_keeps_original_parent(fixture, monkeypatch, start_folde
     def download(*args):
         reads.append(True)
         copy(*args)
+        if change == 'account-after-copy':
+            icloud_account.identity = '87654321'
         if change == 'after-copy':
             parent['ID'] = 'FOLDER::fixture::second#v1'
 
@@ -2195,6 +2220,45 @@ def test_icloud_download_keeps_original_parent(fixture, monkeypatch, start_folde
         with pytest.raises(SafetyError):
             run(reopened, saved)
         assert not (target / file.name).exists()
-        assert bool(reads) == (change == 'after-copy')
+        assert bool(reads) == (change in ('after-copy', 'account-after-copy'))
         assert reopened.transfers.get(job['id'])['status'] == 'blocked'
     assert file.read_bytes() == b'fixture'
+
+
+@pytest.mark.parametrize('session', ['renewed', 'no-initial-session', 'no-provider-id'])
+def test_icloud_account_proof_at_drive_root(icloud_account, session):
+    from threading import Event
+    from opencommander import cloud_read, cloud_trash
+
+    config = icloud_account.config
+    initial = config.read_text()
+    if session == 'no-initial-session':
+        config.write_text(initial.partition('cookies =')[0])
+    section = cloud_trash.configuration_section(config, 'test:', 'iclouddrive')
+    version = dict(scope=dict(config=str(config), kind='iclouddrive', remote='test:'),
+                   relative='file.txt', external=False, identity_remote='test:',
+                   icloud_binding=cloud_read._icloud_binding('test:', section))
+    root = dict(status='pending')
+
+    def verify(publishing=False):
+        cloud_read.verify_download_identity(version, root, Event(), lambda: None, publishing=publishing)
+
+    verify()
+    root['status'] = 'copying'
+    if session == 'no-initial-session':
+        verify(publishing=True)
+        assert 'icloud_account' not in root
+        config.write_text(initial)
+        with pytest.raises(SafetyError, match='Missing iCloud account proof'):
+            verify()
+    elif session == 'no-provider-id':
+        icloud_account.identity = None
+        with pytest.raises(SafetyError):
+            verify()
+    else:
+        proof = root['icloud_account']
+        icloud_account.session = 'renewed-session'
+        config.write_text(initial.replace('synthetic-session', icloud_account.session))
+        verify()
+        verify(publishing=True)
+        assert root['icloud_account'] == proof
