@@ -18,6 +18,7 @@ from .archives import (ARCHIVE_MEMBER_MISSING, archive_format, archive_snapshot,
                        member_path, member_timestamp)
 from .controls import connection_path_label, size_desktop_dialog
 from .external_cloud import remote_for, root_for
+from .i18n import text
 from .desktop import read_only_helper
 from .integrations import invoke
 from .operations import Cancelled, SafetyError, checked_members
@@ -82,18 +83,30 @@ def properties(entry):
                     link=os.readlink(entry.path) if stat.S_ISLNK(info.st_mode) else None)
 
 
-def format_properties(data, de=True, folder_size=None):
+def format_properties(data, de=True, folder_size=None, *, language=None):
     from .ui import human_size
-    unknown = 'Nicht vom Dateisystem gemeldet' if de else 'Not reported by filesystem'
-    if data.get('provider'):
-        unknown = 'Nicht vom Anbieter gemeldet' if de else 'Not reported by provider'
+
+    if language:
+        de = language == 'de'
+    localized = language not in (None, '', 'de', 'en')
+
+    def label(key, german, english):
+        if localized:
+            return text(language, key)
+        return german if de else english
+
+    unknown = (label('properties_provider_unknown', 'Nicht vom Anbieter gemeldet', 'Not reported by provider')
+               if data.get('provider') else
+               label('properties_unknown', 'Nicht vom Dateisystem gemeldet', 'Not reported by filesystem'))
+
     def value(key):
         result = data.get(key)
         if result is None or result == '':
             return unknown
         if isinstance(result, bool):
-            return ('Ja' if de else 'Yes') if result else ('Nein' if de else 'No')
+            return label('properties_yes', 'Ja', 'Yes') if result else label('properties_no', 'Nein', 'No')
         return str(result)
+
     def date(key):
         result = data.get(key)
         if result is None or (result == 0 and not data.get('provider')):
@@ -103,59 +116,74 @@ def format_properties(data, de=True, folder_size=None):
             return datetime.fromtimestamp(result, zone).strftime('%d.%m.%Y %H:%M:%S')
         except (OverflowError, OSError, ValueError):
             return unknown
+
     def size(key):
         result = data.get(key)
-        return unknown if result is None else f'{human_size(result)} ({result:,} Bytes)'
+        unit = 'B' if localized else 'Bytes'
+        return unknown if result is None else f'{human_size(result)} ({result:,} {unit})'
+
     def format_rows(rows):
-        return '\n\n'.join(f'{labels[0 if de else 1]}: {text}' for labels, text in rows)
+        return '\n\n'.join(f'{label(*labels)}: {detail}' for labels, detail in rows)
+
+    folder = bool(data.get('directory'))
+    kind = label('directory', 'Ordner', 'Folder') if folder else label('file', 'Datei', 'File')
+    size_description = (folder_size or label('properties_folder_uncalculated',
+                     'Ordnerinhalt nicht rekursiv berechnet', 'Folder contents not recursively calculated')) if folder else size('size')
+    name_field = (('name', 'Name', 'Name'), value('name'))
+    path_field = (('path_label', 'Pfad', 'Path'), value('path'))
+    size_field = (('size', 'Größe', 'Size'), size_description)
+    created_field = (('properties_created', 'Erstellt', 'Created'), date('created'))
+    modified_field = (('properties_modified', 'Geändert', 'Modified'), date('modified'))
     if data.get('provider'):
-        kind = ('Ordner' if de else 'Folder') if data['directory'] else ('Datei' if de else 'File')
         if data.get('content_type'):
             kind += ' · ' + data['content_type']
-        size_description = (folder_size or ('Ordnerinhalt nicht rekursiv berechnet' if de else
-                                            'Folder contents not recursively calculated')) if data['directory'] else size('size')
         return format_rows([
-            (('Name', 'Name'), value('name')), (('Typ', 'Type'), kind), (('Pfad', 'Path'), value('path')),
-            (('Größe', 'Size'), size_description), (('Erstellt', 'Created'), date('created')),
-            (('Geändert', 'Modified'), date('modified')), (('Anbieter', 'Provider'), value('provider')),
-            (('Berechtigungen', 'Permissions'), unknown),
+            name_field, (('type', 'Typ', 'Type'), kind), path_field, size_field, created_field, modified_field,
+            (('properties_provider', 'Anbieter', 'Provider'), value('provider')),
+            (('properties_permissions', 'Berechtigungen', 'Permissions'), unknown),
         ])
     if archive_kind := data.get('archive_format'):
-        rows = [(('Name', 'Name'), value('name')), (('Pfad', 'Path'), value('path')),
-                (('Archivformat', 'Archive format'), archive_kind),
-                (('Typ', 'Type'), ('Ordner' if de else 'Folder') if data['directory'] else ('Datei' if de else 'File')),
-                (('Geändert', 'Modified'), date('modified')),
-                (('Schreibgeschützt', 'Read-only'), value('readonly'))]
-        if data['directory']:
-            rows += [(('Inhalt im Archiv', 'Archive contents'), size('archive_bytes')),
-                     (('Einträge', 'Entries'), value('archive_entries'))]
+        rows = [name_field, path_field, (('properties_archive_format', 'Archivformat', 'Archive format'), archive_kind),
+                (('type', 'Typ', 'Type'), kind), modified_field,
+                (('history_error_read_only', 'Schreibgeschützt', 'Read-only'), value('readonly'))]
+        if folder:
+            rows += [(('archive_folders', 'Inhalt im Archiv', 'Archive contents'), size('archive_bytes')),
+                     (('properties_archive_entries', 'Einträge', 'Entries'), value('archive_entries'))]
         else:
-            rows.append((('Größe', 'Size'), size('size')))
+            rows.append(size_field)
             if data.get('compressed') is not None:
-                rows.append((('Komprimiert', 'Compressed'), size('compressed')))
-        note = ('\n\nZIP-Zeitstempel enthalten keine Zeitzone.' if de else '\n\nZIP timestamps do not specify a time zone.')
-        return format_rows(rows) + (note if archive_kind == 'ZIP' else '')
-    if data.get('directory'):
-        size_description = folder_size or ('Ordnerinhalt nicht rekursiv berechnet' if de else 'Folder contents not recursively calculated')
-    else:
-        size_description = size('size')
-    rows = [(('Name', 'Name'), value('name')), (('Pfad', 'Path'), value('path')),
-            (('Adresse', 'Address'), value('uri')), (('Typ', 'Type'), value('type')),
-            (('Dateiformat', 'Content type'), value('content_type')),
-            (('Größe', 'Size'), size_description),
-            (('Geändert', 'Modified'), date('modified')), (('Erstellt', 'Created'), date('created')),
-            (('Letzter Zugriff', 'Accessed'), date('accessed')),
-            (('Eigentümer', 'Owner'), value('owner')), (('Gruppe', 'Group'), value('group')),
-            (('Lesen erlaubt', 'Read permitted'), value('read')), (('Schreiben erlaubt', 'Write permitted'), value('write')),
-            (('Dateisystem', 'Filesystem'), value('filesystem')), (('Schreibgeschützt', 'Read-only filesystem'), value('readonly')),
-            (('Freier Speicher', 'Free space'), size('filesystem_free')),
-            (('Gesamter Speicher', 'Total space'), size('filesystem_size'))]
+                rows.append((('properties_compressed', 'Komprimiert', 'Compressed'), size('compressed')))
+        note = label('properties_zip_timestamp_note', 'ZIP-Zeitstempel enthalten keine Zeitzone.',
+                     'ZIP timestamps do not specify a time zone.')
+        return format_rows(rows) + ('\n\n' + note if archive_kind == 'ZIP' else '')
+    file_type = value('type')
+    if localized:
+        known_types = {'regular': 'file', 'file': 'file', 'directory': 'directory', 'symbolic-link': 'link'}
+        if key := known_types.get(file_type):
+            file_type = text(language, key)
+    rows = [name_field, path_field, (('properties_uri', 'Adresse', 'Address'), value('uri')),
+            (('type', 'Typ', 'Type'), file_type),
+            (('properties_content_type', 'Dateiformat', 'Content type'), value('content_type')),
+            size_field, modified_field, created_field,
+            (('properties_accessed', 'Letzter Zugriff', 'Accessed'), date('accessed')),
+            (('properties_owner', 'Eigentümer', 'Owner'), value('owner')),
+            (('properties_group', 'Gruppe', 'Group'), value('group')),
+            (('properties_readable', 'Lesen erlaubt', 'Read permitted'), value('read')),
+            (('properties_writable', 'Schreiben erlaubt', 'Write permitted'), value('write')),
+            (('properties_filesystem', 'Dateisystem', 'Filesystem'), value('filesystem')),
+            (('properties_readonly', 'Schreibgeschützt', 'Read-only filesystem'), value('readonly')),
+            (('properties_available', 'Freier Speicher', 'Free space'), size('filesystem_free')),
+            (('properties_capacity', 'Gesamter Speicher', 'Total space'), size('filesystem_size'))]
     if data.get('mode') is not None:
-        rows.append((('POSIX-Rechte (Provider-Angabe)', 'POSIX mode (provider reported)'), stat.filemode(data['mode'])))
+        rows.append((('properties_posix_mode', 'POSIX-Rechte (Provider-Angabe)', 'POSIX mode (provider reported)'),
+                     stat.filemode(data['mode'])))
     if data.get('link'):
-        rows.append((('Linkziel', 'Link target'), data['link']))
-    note = ('NAS-/Cloud-Rechte und Zeitstempel stammen vom jeweiligen Provider; POSIX-Rechte können synthetisch sein. Nicht gemeldete Werte werden nicht als 0 oder „Nein“ ausgegeben.' if de else
-            'NAS/cloud permissions and timestamps are provider reported; POSIX modes may be synthetic. Missing values are not shown as zero or No.')
+        rows.append((('properties_link_target', 'Linkziel', 'Link target'), data['link']))
+    note = label('properties_provider_note',
+                 'NAS-/Cloud-Rechte und Zeitstempel stammen vom jeweiligen Provider; POSIX-Rechte können synthetisch sein. '
+                 'Nicht gemeldete Werte werden nicht als 0 oder „Nein“ ausgegeben.',
+                 'NAS/cloud permissions and timestamps are provider reported; POSIX modes may be synthetic. '
+                 'Missing values are not shown as zero or No.')
     return format_rows(rows) + '\n\n' + note
 
 
@@ -356,6 +384,7 @@ class PropertiesDialog(QDialog):
         super().__init__(main)
         self.setAttribute(Qt.WA_DeleteOnClose)
         self.setWindowTitle(main.tr_key('info') + ' · ' + entry.name)
+        self.setLayoutDirection(main.layoutDirection())
         size_desktop_dialog(self, 680, 720)
         layout = QVBoxLayout(self)
         self.details = QTextEdit()
@@ -363,7 +392,8 @@ class PropertiesDialog(QDialog):
         self.details.setPlainText(main.tr_key('loading'))
         layout.addWidget(self.details)
         self.main, self.entry = main, entry
-        self.de = main.language == 'de'
+        self.language = main.language
+        self.de = self.language == 'de'
         self.closed = False
         self.scan = None
         self.identity = None
@@ -375,12 +405,15 @@ class PropertiesDialog(QDialog):
         self.pane = main.active if self.profile else None
         self.origin = (self.pane.tabs.current(), self.pane.location()) if self.pane else None
         if entry.directory and not entry.member and not entry.link:
-            self.calculation_title = 'Ordnergröße berechnen' if self.de else 'Calculate folder size'
+            if self.language in ('de', 'en'):
+                self.calculation_title = 'Ordnergröße berechnen' if self.de else 'Calculate folder size'
+            else:
+                self.calculation_title = main.tr_key('calculate_folder_size')
             self.calculate = QPushButton(self.calculation_title)
             self.calculate.setEnabled(False)
             self.calculate.clicked.connect(self.calculate_folder_size)
             layout.addWidget(self.calculate)
-        close = QPushButton('Schließen' if main.language == 'de' else 'Close')
+        close = QPushButton(main.tr_key('close'))
         close.clicked.connect(self.close)
         layout.addWidget(close)
         from .ui import Task
@@ -411,7 +444,7 @@ class PropertiesDialog(QDialog):
                 self.details.setPlainText(str(error))
                 return
             self.data, self.identity = value
-            self.details.setPlainText(format_properties(self.data, self.de))
+            self.details.setPlainText(format_properties(self.data, self.de, language=self.language))
             if self.calculate is not None:
                 self.calculate.setEnabled(bool(self.data.get('directory') and (self.entry.cloud_stamp if self.profile else self.identity)))
         task.signals.result.connect(done, Qt.QueuedConnection)
@@ -436,8 +469,8 @@ class PropertiesDialog(QDialog):
             return
         cancel = self.scan = threading.Event()
         progress = 'Ordnergröße wird berechnet …' if self.de else 'Calculating folder size …'
-        self.details.setPlainText(format_properties(self.data, self.de, progress))
-        self.calculate.setText('Abbrechen' if self.de else 'Cancel')
+        self.details.setPlainText(format_properties(self.data, self.de, progress, language=self.language))
+        self.calculate.setText(text(self.language, 'cancel'))
 
         def measure():
             if self.profile:
@@ -463,7 +496,7 @@ class PropertiesDialog(QDialog):
                 message = 'Zeitgrenze erreicht. Der Ordner antwortet nicht rechtzeitig.' if self.de else 'Time limit reached. The folder did not respond in time.'
             else:
                 message = str(error) if error else format_folder_size(value, self.de)
-            self.details.setPlainText(format_properties(self.data, self.de, message))
+            self.details.setPlainText(format_properties(self.data, self.de, message, language=self.language))
 
         task = Task(measure)
         task.signals.result.connect(counted, Qt.QueuedConnection)

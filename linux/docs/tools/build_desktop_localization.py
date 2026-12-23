@@ -25,6 +25,16 @@ KEYS = {
     'error': 'transfer_failed', 'cancel': 'cancel', 'done': 'transfer_completed', 'active': 'connection_state_active',
     'replace': 'replace', 'provider_trash': 'move_to_trash', 'restore_provider_trash': 'cloud_open_provider_website',
     'cloud_copy_online_path': 'cloud_copy_online_path', 'cloud_share_selection': 'cloud_share_selection',
+    'properties_unknown': 'properties_unknown', 'properties_yes': 'properties_yes', 'properties_no': 'properties_no',
+    'properties_uri': 'properties_uri', 'properties_accessed': 'properties_accessed',
+    'properties_owner': 'properties_owner', 'properties_group': 'properties_group',
+    'properties_readable': 'properties_readable', 'properties_writable': 'properties_writable',
+    'properties_filesystem': 'properties_filesystem', 'properties_readonly': 'properties_readonly',
+    'properties_capacity': 'properties_capacity', 'properties_available': 'properties_available',
+    'properties_link_target': 'properties_link_target', 'properties_folder_uncalculated': 'properties_folder_uncalculated',
+    'properties_provider_note': 'properties_provider_note', 'properties_archive_entries': 'properties_archive_entries',
+    'properties_compressed': 'properties_compressed', 'properties_zip_timestamp_note': 'properties_zip_timestamp_note',
+    'calculate_folder_size': 'calculate_folder_size',
     'provider_trash_title': 'cloud_provider_trash', 'provider_trash_restore_hint': 'cloud_provider_restore',
     'provider_trash_use_online': 'cloud_trash_open_online', 'connection_repair': 'cloud_sign_in_again',
     'connection_provider_site': 'cloud_open_provider_website', 'connection_disconnect': 'media_disconnect',
@@ -1190,6 +1200,53 @@ HANDBOOK_TEXT = {
 }
 
 
+PROPERTY_KEYS = (
+    'properties_provider_unknown', 'properties_modified', 'properties_created', 'properties_content_type',
+    'properties_archive_format', 'properties_provider', 'properties_permissions', 'properties_posix_mode',
+)
+PROPERTY_TEXT = {
+    'de': ('Nicht vom Anbieter gemeldet', 'Geändert', 'Erstellt', 'Dateiformat', 'Archivformat', 'Anbieter',
+           'Berechtigungen', 'POSIX-Rechte (Provider-Angabe)'),
+    'en': ('Not reported by provider', 'Modified', 'Created', 'Content type', 'Archive format', 'Provider',
+           'Permissions', 'POSIX mode (provider reported)'),
+    'fr': ('Non indiqué par le fournisseur', 'Modifié', 'Créé', 'Type de contenu', 'Format de l’archive',
+           'Fournisseur', 'Autorisations', 'Mode POSIX (indiqué par le fournisseur)'),
+    'es': ('No indicado por el proveedor', 'Modificado', 'Creado', 'Tipo de contenido', 'Formato del archivo comprimido',
+           'Proveedor', 'Permisos', 'Modo POSIX (indicado por el proveedor)'),
+    'it': ('Non indicato dal fornitore', 'Modificato', 'Creato', 'Tipo di contenuto', 'Formato dell’archivio',
+           'Fornitore', 'Permessi', 'Modalità POSIX (indicata dal fornitore)'),
+    'pt': ('Não indicado pelo fornecedor', 'Modificado', 'Criado', 'Tipo de conteúdo', 'Formato do arquivo',
+           'Fornecedor', 'Permissões', 'Modo POSIX (indicado pelo fornecedor)'),
+    'nl': ('Niet opgegeven door de aanbieder', 'Gewijzigd', 'Gemaakt', 'Inhoudstype', 'Archiefindeling',
+           'Aanbieder', 'Machtigingen', 'POSIX-modus (opgegeven door de aanbieder)'),
+    'zh-Hans': ('提供商未报告', '修改时间', '创建时间', '内容类型', '归档格式', '提供商', '权限', 'POSIX 模式（由提供商报告）'),
+    'ja': ('プロバイダから報告されていません', '変更日時', '作成日時', 'コンテンツの種類', 'アーカイブ形式', 'プロバイダ',
+           '権限', 'POSIX モード（プロバイダ報告）'),
+    'ko': ('서비스 제공업체에서 보고하지 않음', '수정 시간', '생성 시간', '콘텐츠 유형', '아카이브 형식',
+           '서비스 제공업체', '권한', 'POSIX 모드(제공업체에서 보고)'),
+    'ar': ('لم يبلّغ مزوّد الخدمة عن القيمة', 'تاريخ التعديل', 'تاريخ الإنشاء', 'نوع المحتوى', 'تنسيق الأرشيف',
+           'مزوّد الخدمة', 'الأذونات', 'وضع POSIX (حسب مزوّد الخدمة)'),
+    'hi': ('प्रदाता ने नहीं बताया', 'संशोधित', 'बनाया गया', 'सामग्री का प्रकार', 'संग्रह फ़ॉर्मैट', 'प्रदाता',
+           'अनुमतियाँ', 'POSIX मोड (प्रदाता के अनुसार)'),
+    'ru': ('Поставщик не сообщил', 'Изменён', 'Создан', 'Тип содержимого', 'Формат архива', 'Поставщик',
+           'Разрешения', 'Режим POSIX (по данным поставщика)'),
+    'tr': ('Sağlayıcı bildirmedi', 'Değiştirilme', 'Oluşturulma', 'İçerik türü', 'Arşiv biçimi',
+           'Sağlayıcı', 'İzinler', 'POSIX kipi (sağlayıcı tarafından bildirilen)'),
+    'pl': ('Dostawca nie podał wartości', 'Zmodyfikowano', 'Utworzono', 'Typ zawartości', 'Format archiwum',
+           'Dostawca', 'Uprawnienia', 'Tryb POSIX (podany przez dostawcę)'),
+    'id': ('Tidak dilaporkan oleh penyedia', 'Diubah', 'Dibuat', 'Jenis konten', 'Format arsip',
+           'Penyedia', 'Izin', 'Mode POSIX (dilaporkan oleh penyedia)'),
+    'vi': ('Nhà cung cấp không báo cáo', 'Đã sửa đổi', 'Đã tạo', 'Loại nội dung', 'Định dạng tệp lưu trữ',
+           'Nhà cung cấp', 'Quyền', 'Chế độ POSIX (do nhà cung cấp báo cáo)'),
+    'th': ('ผู้ให้บริการไม่ได้รายงาน', 'แก้ไขเมื่อ', 'สร้างเมื่อ', 'ประเภทเนื้อหา', 'รูปแบบไฟล์เก็บถาวร',
+           'ผู้ให้บริการ', 'สิทธิ์', 'โหมด POSIX (ข้อมูลจากผู้ให้บริการ)'),
+    'uk': ('Постачальник не повідомив', 'Змінено', 'Створено', 'Тип вмісту', 'Формат архіву', 'Постачальник',
+           'Дозволи', 'Режим POSIX (за даними постачальника)'),
+    'sv': ('Rapporteras inte av leverantören', 'Ändrad', 'Skapad', 'Innehållstyp', 'Arkivformat',
+           'Leverantör', 'Behörigheter', 'POSIX-läge (rapporterat av leverantören)'),
+}
+
+
 def build():
     swift = snapshot('Localization.swift')
     picker = snapshot('ViewController+DialogsAndHistory.swift').split('static var languageChoices:', 1)[1].split('    func applyLanguage', 1)[0]
@@ -1250,6 +1307,7 @@ def build():
                 ordered_messages[addition] = desktop[addition]
         ordered_messages.update(status)
         ordered_messages.update(zip(HANDBOOK_KEYS, HANDBOOK_TEXT[code], strict=True))
+        ordered_messages.update(zip(PROPERTY_KEYS, PROPERTY_TEXT[code], strict=True))
         messages = ordered_messages
         if any(not value.strip() or re.search(r'%(?:\d+\$)?[ds@]', value) for value in messages.values()):
             raise ValueError(f'Invalid Qt label for {code}')

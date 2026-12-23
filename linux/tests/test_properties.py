@@ -17,6 +17,23 @@ def test_unknown_values_not_false_or_zero_and_directory_size():
     assert '1970' not in text
 
 
+@pytest.mark.parametrize(('language', 'modified', 'content_type', 'permissions'), [
+    ('fr', 'Modifié', 'Type de contenu', 'Autorisations'),
+    ('ar', 'تاريخ التعديل', 'نوع المحتوى', 'الأذونات'),
+    ('zh-Hans', '修改时间', '内容类型', '权限'),
+])
+def test_metadata_fields_are_localized_without_replacing_values(language, modified, content_type, permissions):
+    data = dict(name='QA Français 中文.txt', path='/QA Français 中文.txt', size=42,
+                directory=False, type='regular', content_type='text/plain', modified=1)
+    local = properties_ui.format_properties(data, False, language=language)
+    assert f'{content_type}: text/plain' in local
+    assert f'{modified}: ' in local and '42 B' in local
+    assert data['path'] in local
+    cloud = properties_ui.format_properties(dict(data, provider='iCloud Drive'), False, language=language)
+    assert f'{permissions}: ' in cloud and 'iCloud Drive' in cloud
+    assert 'Not reported by provider' not in cloud
+
+
 def test_fresh_properties_not_cached_size(monkeypatch, tmp_path):
     entry = Entry('a.txt', tmp_path / 'a.txt', False, size=1)
     calls = []
