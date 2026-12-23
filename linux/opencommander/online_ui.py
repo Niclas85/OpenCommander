@@ -272,12 +272,7 @@ def list_cloud(main, profile, directory, cancel, timeout=30, *, folder_id=None, 
     scope = cloud_trash.remote_scope(main, profile)
     remote = cloud_trash.scoped_remote(scope, '' if relative == '.' else relative)
     config = config_for(main, profile)
-    binary = rclone_runtime.binary()
-    if not binary:
-        raise RuntimeError('Cloud-Backend fehlt. Online-Orte öffnen und erneut anmelden. / Cloud backend unavailable')
-    command = [binary, '--config', str(config), '--ask-password=false',
-               'lsjson', '--no-mimetype', '--contimeout', '5s', '--timeout', '10s',
-               '--retries', '1', '--low-level-retries', '1'] + cloud_trash.listing_flags(profile['kind']) + ['--', remote]
+
     def identity():
         if profile['kind'] == 'iclouddrive':
             from .cloud_config import checked_section
@@ -302,6 +297,12 @@ def list_cloud(main, profile, directory, cancel, timeout=30, *, folder_id=None, 
         return listings.binding(binding_scope, lambda: listings.check_identity(key, identity, stop, limit))
 
     digest, retired = checked_binding('before', cancel, deadline)
+    binary = rclone_runtime.binary()
+    if not binary:
+        raise RuntimeError('Cloud-Backend fehlt. Online-Orte öffnen und erneut anmelden. / Cloud backend unavailable')
+    command = [binary, '--config', str(config), '--ask-password=false',
+               'lsjson', '--no-mimetype', '--contimeout', '5s', '--timeout', '10s',
+               '--retries', '1', '--low-level-retries', '1'] + cloud_trash.listing_flags(profile['kind']) + ['--', remote]
     environment = cloud_trash.environment()
     recover_access = prepare = None
     if (sys.platform == 'linux' and not profile.get('external') and

@@ -49,7 +49,8 @@ def test_external_list_and_share_use_same_config_and_remote_root(tmp_path, monke
                       f'assert sys.argv[sys.argv.index("--config")+1] == {str(config)!r}\n'
                       'if "lsjson" in sys.argv:\n'
                       ' assert "fixture:photos/folder" in sys.argv\n'
-                      ' print(json.dumps([{"Name":"image.jpg","Path":"image.jpg","ID":"file-id","IsDir":False,"Size":12}]))\n'
+                      ' print(json.dumps([{"Name":"image.jpg","Path":"image.jpg","ID":"file-id","IsDir":False,"Size":12,'
+                      '"ModTime":"2026-12-12T19:00:00Z"}]))\n'
                       'else:\n'
                       ' assert "fixture:photos/folder/image.jpg" in sys.argv\n'
                       ' print("https://drive.google.com/share")\n')
