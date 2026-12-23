@@ -1115,12 +1115,12 @@ class OnlineDialog(QDialog):
                 self.status.setText('Dieser WebDAV-Zugang ist bereits gespeichert. Wähle «Öffnen» oder «Erneut anmelden».'
                                     if self.de else 'This WebDAV connection is already saved. Choose Open or Sign in again.')
                 return
-        elif kind == 'ftps' and self.server_form.identifier:
+        elif self.server_form.identifier:
             current = next((row for row in self.main.online_profiles if row['id'] == profile['id']), None)
             parser = configparser.ConfigParser(interpolation=None)
             parser.read(self.config)
-            if (current is None or not parser.has_section(profile['id']) or
-                    server.ftps_identity(current, parser[profile['id']]) != server.ftps_identity(profile, section)):
+            if (current is None or current.get('kind') != kind or not parser.has_section(profile['id']) or
+                    server.file_server_identity(current, parser[profile['id']]) != server.file_server_identity(profile, section)):
                 profile['id'] = 'oc_' + uuid.uuid4().hex
                 profile['name'] = self.new_sign_in_name(profile['name'])
                 existing_secret = False

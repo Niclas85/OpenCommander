@@ -137,8 +137,10 @@ def tls_ca_flags(profile, flags, protocol):
     return (*flags, '--ca-cert', path)
 
 
-def ftps_identity(profile, section):
-    return (section.get('host', '').casefold(), section.get('port', '21'), section.get('user'),
+def file_server_identity(profile, section):
+    kind = profile['kind']
+    return (kind, section.get('host', '').casefold(), section.get('port', str(DEFAULT_PORTS[kind])),
+            section.get('user'), profile.get('auth_mode', 'password'), profile.get('key_path', ''),
             profile.get('remote_directory', ''), profile.get('tls_ca_path'), profile.get('tls_ca_sha256'))
 
 

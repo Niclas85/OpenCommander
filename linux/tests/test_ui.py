@@ -3223,6 +3223,42 @@ def test_connections_routes_sftp_to_host_key_aware_setup(window, app, monkeypatc
     dialog.close()
 
 
+@pytest.mark.parametrize('kind', ['ftp', 'sftp'])
+def test_server_account_change_preserves_original_location(window, app, monkeypatch, kind):
+    import configparser
+    from opencommander import online_ui, server_connections as server
+    from PySide6.QtWidgets import QMessageBox
+
+    section, options = server.settings(kind, 'localhost', 2222, 'first', 'password')
+    original = dict(id='oc_original', kind=kind, name='QA', remember_secret=True, **options)
+    window.online_profiles = [original]
+    window.online_locations()
+    dialog = window.online_dialog
+    server.write_config(dialog.config, original['id'], section)
+    dialog.reconnect_saved()
+    form = dialog.server_form
+    monkeypatch.setattr(QMessageBox, 'question', lambda *_: QMessageBox.Yes)
+    monkeypatch.setattr(online_ui, 'mount_profile', lambda *_: window.active.directory)
+    monkeypatch.setattr(online_ui, "ssh_fingerprints", lambda *_: ("fixture", []))
+    monkeypatch.setattr(server, "hostkey_status", lambda *_: "known")
+    monkeypatch.setattr(server, 'keyring', lambda *_: pytest.fail('Original account must stay untouched'))
+    form.secret.setText('test-input')
+    form.user.setText('second')
+    assert not form.secret.text() and not form.remember.isChecked()
+    dialog.next_button.click()
+    assert not dialog.pending and 'Enter password' in dialog.status.text()
+    form.secret.setText('new-test-input')
+    dialog.next_button.click()
+    wait(app, lambda: not dialog.pending and len(window.online_profiles) == 2)
+    first, second = window.online_profiles
+    assert first == original and second['id'] != original['id'] and second['name'] != original['name']
+    config = configparser.ConfigParser(interpolation=None)
+    config.read(dialog.config)
+    assert dict(config[first['id']]) == section
+    assert config[second['id']]['user'] == 'second'
+    dialog.close()
+
+
 def test_ftps_setup_validates_before_saving_and_keeps_the_old_endpoint(window, app, monkeypatch):
     from opencommander import online_ui, server_connections as server
 

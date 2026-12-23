@@ -57,7 +57,7 @@ class ServerForm(QWidget):
         form.addRow(self.remember)
         for field in (self.host, self.port, self.user, self.mode, self.key, self.ca_certificate, self.secret, self.directory):
             field.setMinimumHeight(34)
-        for field in (self.host, self.user, self.ca_certificate, self.directory):
+        for field in (self.host, self.user, self.key, self.ca_certificate, self.directory):
             field.textChanged.connect(self.clear_endpoint_credentials)
         self.port.valueChanged.connect(self.clear_endpoint_credentials)
         self.mode.currentIndexChanged.connect(self.authentication_changed)
@@ -127,7 +127,7 @@ class ServerForm(QWidget):
         self.remember.setText(storage_label)
 
     def clear_endpoint_credentials(self):
-        if self.profile_kind in ('webdav', 'ftps'):
+        if self.profile_kind in server.SERVER_KINDS:
             self.secret.clear()
             self.secret.setPlaceholderText('')
             self.remember.setChecked(False)
