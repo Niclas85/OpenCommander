@@ -418,7 +418,7 @@ def list_cloud(main, profile, directory, cancel, timeout=30, *, folder_id=None, 
         result.append(Entry(name, path, row['IsDir'], max(0, row.get('Size', 0)), modified,
                             cloud_stamp=None if rows.warning else stamp, google_native=native,
                             thumbnail_revision=thumbnail_revision))
-    return CloudRows(result, rows.warning, retry_at=rows.retry_at)
+    return CloudRows(result, rows.warning, retry_at=rows.retry_at, expires_at=rows.expires_at)
 
 
 def ssh_fingerprints(host, port):

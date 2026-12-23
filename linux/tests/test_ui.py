@@ -11602,10 +11602,13 @@ def test_cloud_list_retains_files_on_transient_error_and_stops_retry_after_navig
             raise reply
         return reply
     monkeypatch.setattr(online_ui, 'list_cloud', cloud_list)
+    from types import SimpleNamespace
+    clock = ui.time.monotonic()
+    monkeypatch.setattr(ui, 'time', SimpleNamespace(**{**vars(ui.time), 'monotonic': lambda: clock}))
     scheduled = []
     real_single_shot = QTimer.singleShot
     def schedule_retry(delay, *args):
-        if delay in (10000, 20000):
+        if getattr(args[-1], '__name__', '') == 'update_retry_countdown':
             scheduled.append((delay, args[-1]))
         else:
             real_single_shot(delay, *args)
@@ -11615,11 +11618,13 @@ def test_cloud_list_retains_files_on_transient_error_and_stops_retry_after_navig
     pane.refresh()
     wait(app, lambda: not pane.loading_bar.isVisible())
     assert pane.proxy.rowCount() == 1 and 'Last loaded listing' in pane.message.text()
-    assert pane.retry_loading.isVisible() and scheduled[-1][0] == 10000
+    assert pane.retry_loading.isVisible() and 'in 10 s' in pane.message.text()
+    assert scheduled[-1][0] == 1000
+    clock += 10
     scheduled[-1][1]()
     wait(app, lambda: not pane.loading_bar.isVisible())
     assert pane.proxy.rowCount() == 1 and 'Gespeicherte Dateiliste' in pane.message.text()
-    assert scheduled[-1][0] == 20000
+    assert 'in 20 s' in pane.message.text() and scheduled[-1][0] == 1000
     pane.navigate(local)
     wait(app, lambda: getattr(pane, 'listed_location', None) == pane.location())
     scheduled[-1][1]()
@@ -14519,3 +14524,30 @@ def test_compact_transfer_card_localizes_current_disk_full_error(window, app):
     card.render()
     assert window.tr_key('transfer_state_blocked_compact') in card.title.text()
     assert 'espace libre' not in card.title.text()
+
+
+def test_cloud_pane_clears_expired_rows_while_refresh_is_in_progress(window, app, monkeypatch, cloud_tree_fixture):
+    import time
+    from opencommander import online_ui
+    from opencommander.cloud_listing import CloudError, CloudRows
+
+    root, *_ = cloud_tree_fixture
+    original = online_ui.list_cloud
+    expired = False
+    pane = window.panes[0]
+
+    def listing(main, profile, path, cancel):
+        if expired:
+            raise CloudError('Temporary cloud connection error', True)
+        return CloudRows(original(main, profile, path, cancel), expires_at=time.monotonic() + 300)
+
+    monkeypatch.setattr(online_ui, 'list_cloud', listing)
+    pane.navigate(root)
+    wait(app, lambda: pane.listed_location == pane.location() and pane.proxy.rowCount() > 0)
+    pane.cloud_rows_expire_at = time.monotonic() - 1
+    expired = True
+    pane.refresh()
+    assert pane.proxy.rowCount() == 0
+    wait(app, lambda: pane.retry_loading.isVisible())
+    assert pane.proxy.rowCount() == 0
+    assert 'Last loaded listing' not in pane.message.text()

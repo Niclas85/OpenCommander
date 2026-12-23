@@ -1141,12 +1141,23 @@ class Pane(QFrame):
         self.repair_loading.setVisible(repair)
         self.message.setText(message)
 
+    def expire_cloud_rows(self):
+        expiry = getattr(self, 'cloud_rows_expire_at', None)
+        if (expiry is not None and getattr(self, 'listed_location', None) == self.location()
+                and time.monotonic() >= expiry):
+            self.model.replace([])
+            self.listed_location = None
+            self.cloud_rows_expire_at = None
+            return True
+        return False
+
     def refresh(self, automatic=False, *, reconnect=False, prefetched=None, reload_previews=None, retry_at=None):
         if getattr(self.main, "closing", False) or self.archive_open is not None:
             return
         if not automatic:
             self.cloud_retry_count = 0
             self.smb_thumbnail_retries.clear()
+        self.expire_cloud_rows()
         self.sync_cloud_tree()
         self.main.thumbnails.cancel_for_pane(self)
         self.load_cancel.set()
@@ -1249,7 +1260,8 @@ class Pane(QFrame):
                     from .pcloud_batch_rename import thumbnail_revisions
                     entries = thumbnail_revisions(self.main, profile, directory, entries, cancel)
                 return CloudRows(entries,
-                                 getattr(rows, 'warning', ''), retry_at=getattr(rows, 'retry_at', None))
+                                 getattr(rows, 'warning', ''), retry_at=getattr(rows, 'retry_at', None),
+                                 expires_at=getattr(rows, 'expires_at', None))
             if archive:
                 return archive_listing(archive, prefix, hidden=hidden, cancel=cancel)
             rows = listing(directory, hidden, cancel=cancel)
@@ -1280,6 +1292,14 @@ class Pane(QFrame):
                     self.cloud_tree.set_folders(parent, confirmed)
                     self.cloud_tree.reveal(directory)
             warning = getattr(entries, 'warning', '')
+            if error:
+                self.expire_cloud_rows()
+            expiry = getattr(entries, 'expires_at', None)
+            listing_retry_at = getattr(entries, 'retry_at', None)
+            expired_message = 'Gespeicherte Dateiliste abgelaufen. Erneut laden. / Cached listing expired. Retry.'
+            if warning and expiry is not None and time.monotonic() >= expiry:
+                entries = []
+                warning = expired_message
             retryable = bool(getattr(error, 'retryable', False) or warning)
             self.retry_loading.setVisible(bool(error or warning))
             self.repair_loading.setVisible(bool(getattr(error, 'authentication', False) and saved_profile))
@@ -1304,6 +1324,7 @@ class Pane(QFrame):
             changed_hit = False
             if not error:
                 self.listed_location = (directory, archive, prefix)
+                self.cloud_rows_expire_at = expiry
                 rows_to_restore = enumerate(self.model.entries) if selected or current_key is not None else ()
                 for row, entry in rows_to_restore:
                     key = (str(entry.path), entry.member)
@@ -1350,12 +1371,15 @@ class Pane(QFrame):
             self.selection_changed()
             if profile and retryable and self.cloud_retry_count < 3 and not cancel.is_set():
                 self.cloud_retry_count += 1
-                shared_deadline = getattr(error or entries, 'retry_at', None)
+                shared_deadline = getattr(error, 'retry_at', None) if error else listing_retry_at
                 deadline = shared_deadline if shared_deadline is not None else time.monotonic() + self.cloud_retry_count * 10
 
                 def update_retry_countdown():
+                    nonlocal message
                     if generation != self.generation or cancel.is_set() or self.main.closing:
                         return
+                    if self.expire_cloud_rows():
+                        message = expired_message
                     remaining = deadline - time.monotonic()
                     if remaining <= 0:
                         self.refresh(automatic=True, retry_at=shared_deadline)

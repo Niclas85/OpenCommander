@@ -21,11 +21,15 @@ class CloudError(RuntimeError):
         self.access_rejected = access_rejected
 
 
+LISTING_MAX_AGE = 300
+
+
 class CloudRows(list):
-    def __init__(self, rows, warning='', *, retry_at=None):
+    def __init__(self, rows, warning='', *, retry_at=None, expires_at=None):
         super().__init__(rows)
         self.warning = warning
         self.retry_at = retry_at
+        self.expires_at = expires_at
 
 
 def provider_error(stderr, *, kind=None):
@@ -379,7 +383,7 @@ class CloudListings:
             # Repeated pane requests share one query; never present old data silently.
             refreshed_since_retry = cached and retry_at is not None and cached[0] >= retry_at
             if cached and not cooldown and (completed_request >= request_id or refreshed_since_retry):
-                return CloudRows(cached[1])
+                return CloudRows(cached[1], expires_at=cached[0] + LISTING_MAX_AGE)
             if cooldown and now < cooldown[0]:
                 return self.stale(cached, cooldown[1], cooldown[0])
             for attempt in range(3):
@@ -402,7 +406,7 @@ class CloudListings:
                         raise
                     with self.lock:
                         cached = self.cache.get(key)
-                    if error.cooldown > 10 or (cached and time.monotonic() - cached[0] < 300):
+                    if error.cooldown > 10 or (cached and time.monotonic() - cached[0] < LISTING_MAX_AGE):
                         retry_at = time.monotonic() + error.cooldown
                         with self.lock:
                             if readers.retired.is_set():
@@ -438,7 +442,8 @@ class CloudListings:
                             raise connection_changed()
                         if revision != self.revision:
                             continue
-                        self.cache[key] = (time.monotonic(), rows)
+                        observed_at = time.monotonic()
+                        self.cache[key] = (observed_at, rows)
                         self.completed_requests[key] = self.request_serial
                         self.cache.move_to_end(key)
                         self.cooldowns.pop(key, None)
@@ -446,13 +451,14 @@ class CloudListings:
                             old, _ = self.cache.popitem(last=False)
                             self.cooldowns.pop(old, None)
                             self.completed_requests.pop(old, None)
-                    return CloudRows(rows)
+                    return CloudRows(rows, expires_at=observed_at + LISTING_MAX_AGE)
             raise CloudError('Dateiliste während Dateiänderungen erneut laden / Reload listing after file changes', True)
         finally:
             serial.release()
 
     def stale(self, cached, error, retry_at):
-        if cached and time.monotonic() - cached[0] < 300:
+        if cached and time.monotonic() - cached[0] < LISTING_MAX_AGE:
             age = int(time.monotonic() - cached[0])
-            return CloudRows(cached[1], f'Gespeicherte Dateiliste · {age} s alt · {error} / Cached listing', retry_at=retry_at)
+            return CloudRows(cached[1], f'Gespeicherte Dateiliste · {age} s alt · {error} / Cached listing', retry_at=retry_at,
+                             expires_at=cached[0] + LISTING_MAX_AGE)
         raise error
