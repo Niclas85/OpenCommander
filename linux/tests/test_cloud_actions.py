@@ -537,3 +537,20 @@ def test_provider_trash_suppresses_stale_listing_but_keeps_replacement(tmp_path,
     rows[0]['ID'] = 'replacement'
     main.cloud_listings.invalidate()
     assert [row.name for row in list_cloud(main, profile, root, threading.Event())] == [row['Name'] for row in rows]
+
+
+@pytest.mark.parametrize('code, expected', [
+    ('accessDenied', 'Zugriff verweigert'),
+    ('activityLimitReached', 'Zu viele Anfragen'),
+    ('serviceNotAvailable', None),
+    ('unknownError: Failed to link: accessDenied', None),
+])
+def test_onedrive_share_rejection_uses_only_final_graph_code(code, expected):
+    diagnostic = f'2026/12/23 07:11:16 NOTICE: Failed to link: {code}: PRIVATE_FIXTURE'.encode()
+    result = cloud.share_rejection(diagnostic, 'de', kind='onedrive')
+    if expected:
+        assert expected in result and 'PRIVATE_FIXTURE' not in result
+    else:
+        assert result is None
+    assert cloud.share_rejection(diagnostic, 'de', kind='dropbox') is None
+    assert cloud.share_rejection(diagnostic + b'\nconnection reset', 'de', kind='onedrive') is None

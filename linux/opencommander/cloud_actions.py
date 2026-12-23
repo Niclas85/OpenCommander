@@ -79,12 +79,20 @@ def has_share_version(stamp):
     return timestamp.tzinfo is not None and timestamp.year > 1
 
 
-def share_rejection(diagnostic, language):
+def share_rejection(diagnostic, language, *, kind=None):
     # Only a definitive final status can rule out an uncertain submission.
     # Ignore names in rclone's prefix and never display the provider response.
     lines = diagnostic.rstrip().splitlines()
     if not lines:
         return None
+    if kind == 'onedrive':
+        # rclone reports the Graph error code instead of its HTTP status.
+        # Only match the code position, never text in the provider message.
+        graph = re.fullmatch(rb'(?:\d{4}/\d\d/\d\d \d\d:\d\d:\d\d NOTICE:\s+)?'
+                             rb'Failed to link: (accessDenied|activityLimitReached)(?:: .*)?', lines[-1])
+        if graph:
+            key = 'history_error_permission' if graph[1] == b'accessDenied' else 'icloud_error_limit'
+            return text(language, key)
     status = re.search(rb'(?:^|:\s+)(HTTP(?:/[\d.]+)?\s+)?'
                        rb'(401(?: Unauthorized)?|429(?: Too Many Requests)?)$', lines[-1], re.I)
     if status and (status[1] or len(status[2]) > 3):
@@ -154,7 +162,7 @@ def share_link(main, profile, relative, entry, cancel, timeout=30):
                 raise UnconfirmedShare(LINK_MAY_REMAIN)
             if process.returncode:
                 if process.returncode > 0 and not output.strip():
-                    if rejection := share_rejection(diagnostic, main.language):
+                    if rejection := share_rejection(diagnostic, main.language, kind=kind):
                         raise RuntimeError(rejection)
                 raise UnconfirmedShare('Freigabe nicht bestätigt. Anmeldung und Freigaberechte beim Anbieter prüfen. / '
                                        'Share not confirmed. Check sign-in and sharing permissions.\n' + LINK_MAY_REMAIN)
