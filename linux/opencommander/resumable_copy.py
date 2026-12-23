@@ -26,6 +26,7 @@ from .provider_mounts import same_mount
 PUBLICATION_LINK = 'publication-link'
 LOCAL_LINK_FILESYSTEMS = {'ext2', 'ext3', 'ext4', 'btrfs', 'xfs', 'f2fs', 'zfs', 'tmpfs', 'overlay'}
 LOCAL_NAME_ATTEMPTS = 4
+ONLINE_DRIVE_DISCONNECTED = 'Online-Laufwerk nicht verbunden.'
 CONNECTION_ERRORS = {getattr(errno, name, None) for name in (
     'ENETDOWN', 'ENETUNREACH', 'ENETRESET', 'EHOSTUNREACH', 'ECONNABORTED', 'ECONNREFUSED', 'ECONNRESET',
 )} - {None}
@@ -781,7 +782,7 @@ def verify_mounts(guards, *, sources=()):
             continue
         if expected and expected.get('filesystem') == 'fuse.rclone' and (
                 not current or current.get('root') != expected['root']):
-            raise SafetyError('Online-Laufwerk nicht verbunden. Wieder verbinden und danach Fortsetzen wählen; '
+            raise SafetyError(f'{ONLINE_DRIVE_DISCONNECTED} Wieder verbinden und danach Fortsetzen wählen; '
                               'der Kopierstand bleibt gespeichert. / Reconnect the online drive, then resume; saved progress is retained: ' +
                               guard['path'])
         if guard['path'] in sources:
@@ -928,6 +929,8 @@ def transfer_error_key(job, error):
         return 'transfer_error_onedrive_folder_unverified'
     from .filesystem import remote_filesystem
 
+    if isinstance(error, SafetyError) and str(error).startswith(ONLINE_DRIVE_DISCONNECTED):
+        return 'transfer_error_connection'
     key = history_error_key(error)
     if key or not isinstance(error, OSError):
         return key
@@ -1495,6 +1498,17 @@ def transfer(engine, identifier):
     except Cancelled:
         if engine.pause.is_set():
             job.update(status='paused', error=None)
+            metrics = engine.transfer_metrics
+            if metrics is not None:
+                metrics['bytes_done'] = engine.bytes_done
+            if metrics and engine.bytes_done > metrics.get('bytes_resumed', engine.bytes_done):
+                previous = job.get('last_error') or ''
+                failure = (job.get('errors') or [{}])[-1]
+                # Successful I/O supersedes reconnect guidance. Keep the original
+                # failure in the journal for diagnostics.
+                if (previous.startswith(ONLINE_DRIVE_DISCONNECTED) or
+                        (previous == failure.get('message') and failure.get('key') == 'transfer_error_connection')):
+                    job.pop('last_error', None)
             store.save(job)
         else:
             discard(engine, identifier, elapsed=time.monotonic() - started)

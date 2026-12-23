@@ -1955,6 +1955,43 @@ def test_pause_during_resume_verification_keeps_saved_baseline(fixture):
     assert values[-1]['bytes_done'] == 5 * 1024**2
 
 
+def test_manual_pause_after_reconnect_retires_old_guidance(fixture):
+    engine, source, target = fixture
+    file = source / 'copy.bin'
+    file.write_bytes(b'a' * 3 * 1024**2)
+    job = engine.transfers.create([file], target, 'keep', guards_for([file, target]))
+
+    def disconnect(*_):
+        raise OSError(errno.ECONNRESET, 'synthetic SMB disconnect')
+
+    engine.progress = disconnect
+    with pytest.raises(OSError, match='synthetic SMB disconnect'):
+        run(engine, job)
+    failed = engine.transfers.get(job['id'])
+    assert failed['errors'][-1]['key'] == 'transfer_error_connection'
+
+    waiting = FileEngine(engine.state_dir)
+    waiting.pause.set()
+    waiting.cancel.set()
+    with pytest.raises(Cancelled):
+        run(waiting, failed)
+    paused = waiting.transfers.get(job['id'])
+    assert paused['last_error'] == failed['last_error']
+
+    reopened = FileEngine(engine.state_dir)
+    pause_after_block(reopened)
+    with pytest.raises(Cancelled):
+        run(reopened, paused)
+    saved = reopened.transfers.get(job['id'])
+    assert saved['status'] == 'paused'
+    assert saved['progress']['bytes_done'] > paused['progress']['bytes_done']
+    assert not saved.get('last_error')
+    assert saved['errors'] == failed['errors']
+
+    run(FileEngine(engine.state_dir), saved)
+    assert (target / file.name).read_bytes() == file.read_bytes()
+
+
 def test_completed_checkpoint_tampering_is_still_detected(fixture):
     engine, source, target = fixture
     folder = source / 'journey'
