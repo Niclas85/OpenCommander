@@ -14157,14 +14157,18 @@ def test_same_label_block_devices_keep_distinct_place_keys(window, app, tmp_path
 
 
 @pytest.mark.parametrize('key', ['history_error_permission', 'history_error_quota'])
-def test_blocked_transfer_history_shows_route_without_undo(window, app, key):
+@pytest.mark.parametrize('stage', ['planning', 'pending', 'copying'])
+def test_blocked_transfer_history_shows_route_without_undo(window, app, key, stage):
     from PySide6.QtWidgets import QTextEdit
 
     source = window.panes[0].directory / 'Grüße.txt'
     directory = window.panes[1].directory
     job = window.engine.transfers.create([source], directory, 'keep')
     target = directory / 'Chosen name.txt'
-    job.update(status='blocked', roots=[dict(source=str(source), target=str(target), status='copying')],
+    root = dict(source=str(source), status=stage)
+    if stage == 'copying':
+        root['target'] = str(target)
+    job.update(status='blocked', roots=None if stage == 'planning' else [root],
                errors=[dict(time=time.time(), key=key, message='private diagnostic')])
     window.engine.transfers.save(job)
     window.history_dock.show()
@@ -14175,7 +14179,9 @@ def test_blocked_transfer_history_shows_route_without_undo(window, app, key):
     assert not card.undo_button.isVisible() and not window.engine.can_undo
     card.info_button.click()
     details = card.info_dialog.findChild(QTextEdit).toPlainText()
-    assert str(source) in details and str(target) in details and window.tr_key(key) in details
+    destination = target if stage == 'copying' else directory
+    assert str(source) in details and window.tr_key(key) in details
+    assert window.tr_key('history_destination') + ': ' + str(destination) in details.splitlines()
     assert 'private diagnostic' not in details
     card.info_dialog.close()
     panel.recovery.click()

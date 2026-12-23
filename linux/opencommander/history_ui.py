@@ -34,10 +34,18 @@ def blocked_transfers(cards):
         if failure.get('key') not in ('history_error_permission', 'history_error_quota'):
             continue
         root = next((r for r in job.get('roots') or () if r.get('status') not in ('done', 'skipped')), None)
-        if root and root.get('source') and root.get('target'):
-            yield dict(id='blocked:' + job['id'], label='move' if job.get('move') else 'copy',
-                       time=failure.get('time', job['created']), records=[], blocked_key=failure['key'],
-                       blocked_route=dict(source=root['source'], destination=root['target']))
+        # Permission checks may fail before a collision-free name is chosen.
+        # Show the requested directory until the job has an actual target.
+        if root:
+            source = root['source']
+            destination = root.get('target') or job['directory']
+        elif not job.get('roots') and len(job.get('sources', ())) == 1:
+            source, destination = job['sources'][0], job['directory']
+        else:
+            continue
+        yield dict(id='blocked:' + job['id'], label='move' if job.get('move') else 'copy',
+                   time=failure.get('time', job['created']), records=[], blocked_key=failure['key'],
+                   blocked_route=dict(source=source, destination=destination))
 
 
 def display_records(operation):
