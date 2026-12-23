@@ -12639,6 +12639,8 @@ def test_filesystem_rename_waits_for_paused_copy_and_keeps_source_identity(windo
 
     rename(original)
     wait(app, lambda: len(window.operation_queue) == 1)
+    assert window.status.text() == (window.tr_key('rename') + ' · ' + original.name + ' · ' +
+                                    window.tr_key('transfer_state_waiting'))
     assert original.read_bytes() == initial
     assert not (left.directory / names[original.name]).exists()
     rename(unrelated)

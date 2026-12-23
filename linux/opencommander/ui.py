@@ -1985,7 +1985,10 @@ class MainWindow(QMainWindow):
             if self.operation_running or (reserved_action and not self.busy):
                 self.operation_queue.append((callback, after, None))
                 self.update_queue_label()
-                self.status.setText(getattr(callback, 'label', 'Dateivorgang / File operation') + ' · Wartet auf laufenden Vorgang / Waiting for current operation')
+                waiting_for_path = reserved_action and not allowed and not self.transfers.generic_running
+                state = self.tr_key('transfer_state_waiting' if waiting_for_path else 'transfer_state_queued')
+                label = getattr(callback, 'label', '')
+                self.status.setText(f'{label} · {state}' if label else state)
                 return True
             return False
         engine = getattr(callback, 'engine', self.engine)
