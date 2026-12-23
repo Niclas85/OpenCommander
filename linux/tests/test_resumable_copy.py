@@ -2131,3 +2131,70 @@ def test_icloud_resume_checks_empty_subfolder_revision(identity, revision, allow
     else:
         with pytest.raises(SafetyError, match='Missing iCloud revision'):
             require_resume_revisions(version, tree)
+
+
+@pytest.mark.parametrize('start_folder', [False, True])
+@pytest.mark.parametrize('change', ['parent', 'revision', 'legacy', 'after-copy'])
+def test_icloud_download_keeps_original_parent(fixture, monkeypatch, start_folder, change):
+    from opencommander import cloud_trash
+
+    engine, source, target = fixture
+    config = source / 'test.conf'
+    config.write_text('[test]\ntype = iclouddrive\napple_id = test@example.invalid\n')
+    digest = cloud_trash.configuration_digest(config, 'test:', 'iclouddrive')
+    folder = source / 'Parent'
+    folder.mkdir()
+    file = folder / 'item.txt'
+    file.write_bytes(b'fixture')
+    row = dict(Name=file.name, Path=file.name, ID='FILE::fixture::item', Size=7, IsDir=False,
+               Metadata={'icloud-etag': 'v1'})
+    parent = dict(Name=folder.name, Path=folder.name, ID='FOLDER::fixture::original#v1', Size=-1, IsDir=True)
+    scope = dict(config=str(config), kind='iclouddrive', remote='test:Parent' if start_folder else 'test:')
+    version = dict(scope=scope, identity_remote='test:', external=False,
+                   relative=file.name if start_folder else 'Parent/item.txt',
+                   stamp=list(cloud_trash.selection_stamp(digest, row)))
+
+    def listing(scope, directory, cancel, **kwargs):
+        remote = cloud_trash.scoped_remote(scope, directory)
+        assert remote in ('test:', 'test:Parent')
+        return [row.copy() if remote == 'test:Parent' else parent.copy()]
+
+    monkeypatch.setattr(cloud_trash, 'fresh_rows', listing)
+    job = engine.transfers.create([file], target, 'keep', cloud_sources={str(file): version})
+
+    def interrupt(*args):
+        raise OSError('download stopped')
+
+    monkeypatch.setattr(engine, 'copy_file', interrupt)
+    with pytest.raises(OSError, match='download stopped'):
+        run(engine, job)
+    reopened = FileEngine(engine.state_dir)
+    saved = reopened.transfers.get(job['id'])
+    assert saved['roots'][0]['status'] == 'copying'
+    if change == 'legacy':
+        saved['roots'][0].pop('icloud_parent_id', None)
+        reopened.transfers.save(saved)
+    elif change == 'parent':
+        parent['ID'] = 'FOLDER::fixture::second#v1'
+    elif change == 'revision':
+        parent['ID'] = 'FOLDER::fixture::original#v2'
+    reads = []
+    copy = reopened.copy_file
+
+    def download(*args):
+        reads.append(True)
+        copy(*args)
+        if change == 'after-copy':
+            parent['ID'] = 'FOLDER::fixture::second#v1'
+
+    monkeypatch.setattr(reopened, 'copy_file', download)
+    if change == 'revision':
+        run(reopened, saved)
+        assert (target / file.name).read_bytes() == b'fixture'
+    else:
+        with pytest.raises(SafetyError):
+            run(reopened, saved)
+        assert not (target / file.name).exists()
+        assert bool(reads) == (change == 'after-copy')
+        assert reopened.transfers.get(job['id'])['status'] == 'blocked'
+    assert file.read_bytes() == b'fixture'

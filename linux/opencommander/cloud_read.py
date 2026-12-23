@@ -114,6 +114,29 @@ def read_transfer_tree(version, cancel, check):
     return tree
 
 
+def verify_download_parent(version, root, cancel):
+    """Bind a managed iCloud download to its parent before staging any data."""
+    scope = version['scope']
+    if scope['kind'] != 'iclouddrive' or version['external']:
+        return
+    folder = version['relative'].rpartition('/')[0]
+    if not folder and not scope['remote'].partition(':')[2]:
+        return  # Account root has no enclosing directory listing.
+    expected = root.get('icloud_parent_id')
+    if not expected and root['status'] != 'pending':
+        # An older partial copy has no evidence of the original parent.
+        raise SafetyError(
+            'iCloud-Ordnerkennung fehlt. Auftrag abbrechen und neu kopieren. / '
+            'Missing iCloud parent ID. Cancel the transfer and copy again.')
+    _verify_icloud_binding(version)
+    identity, directory, *_ = cloud_trash.directory_stamp(dict(scope, folder=folder), cancel)
+    _verify_icloud_binding(version)
+    if not directory or (expected and not cloud_trash.same_directory_identity('iclouddrive', expected, identity)):
+        raise SafetyError(cloud_trash.CHANGED)
+    if not expected:
+        root['icloud_parent_id'] = identity
+
+
 def require_resume_revisions(version, tree):
     """Do not reuse partial iCloud data on the strength of names or timestamps."""
     if version['scope']['kind'] != 'iclouddrive' or version['external']:
