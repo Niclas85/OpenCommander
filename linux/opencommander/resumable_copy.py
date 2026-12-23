@@ -1138,6 +1138,8 @@ def transfer(engine, identifier):
                     source_tree = store.drive_tree(identifier, index)
                     if source_tree is None:
                         raise SafetyError(cloud_trash.CHANGED)
+                if root['status'] == 'copying':
+                    cloud_read.require_resume_revisions(cloud_version, source_tree)
                 if root['status'] in ('pending', 'copying'):
                     cloud_read.verify_transfer(cloud_version, source_tree, engine.cancel, engine.check_cancel)
                     provider_exports = cloud_read.export_versions(cloud_version, source_tree)

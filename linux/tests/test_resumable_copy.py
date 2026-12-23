@@ -2066,3 +2066,68 @@ def test_unreadable_regular_source_recovers_with_original_access(fixture, prepar
     run(engine, job)
     assert (target / item.name).read_bytes() == item.read_bytes()
     assert len(engine.history) == 1
+
+
+@pytest.mark.parametrize('folder', [False, True], ids=['file', 'nested-file'])
+@pytest.mark.parametrize('revision', [None, ' ', 42, 'version-1'])
+def test_icloud_resume_requires_a_saved_file_revision(fixture, monkeypatch, folder, revision):
+    from opencommander import cloud_trash
+
+    engine, source, target = fixture
+    config = source / 'test.conf'
+    config.write_text('[test]\ntype = iclouddrive\napple_id = test@example.invalid\n')
+    digest = cloud_trash.configuration_digest(config, 'test:', 'iclouddrive')
+    origin = source / ('Folder' if folder else 'item.txt')
+    if folder:
+        origin.mkdir()
+    file = origin / 'item.txt' if folder else origin
+    file.write_text('fixture')
+    data = dict(Name=file.name, Path=file.name, ID='FILE::fixture::item', Size=7, IsDir=False)
+    if revision is not None:
+        data['Metadata'] = {'icloud-etag': revision}
+    root = dict(Name=origin.name, Path=origin.name, ID='FOLDER::fixture::dir#v1',
+                Size=-1, IsDir=True) if folder else data
+    version = dict(scope=dict(config=str(config), kind='iclouddrive', remote='test:'),
+                   identity_remote='test:', external=False, relative=origin.name,
+                   stamp=list(cloud_trash.selection_stamp(digest, root)))
+    monkeypatch.setattr(cloud_trash, 'fresh_rows',
+                        lambda scope, parent, cancel, **kw: [data if parent else root])
+    job = engine.transfers.create([origin], target, 'keep', cloud_sources={str(origin): version})
+
+    def interrupt(*args):
+        raise OSError('interrupted download')
+
+    monkeypatch.setattr(engine, 'copy_file', interrupt)
+    with pytest.raises(OSError, match='interrupted download'):
+        run(engine, job)
+    reopened = FileEngine(engine.state_dir)
+    saved = reopened.transfers.get(job['id'])
+    assert saved['roots'][0]['status'] == 'copying'
+    if revision == 'version-1':
+        run(reopened, saved)
+        assert (target / file.relative_to(source)).read_text() == 'fixture'
+    else:
+        with pytest.raises(SafetyError, match='iCloud'):
+            run(reopened, saved)
+        assert not (target / origin.name).exists()
+        assert reopened.transfers.get(job['id'])['status'] == 'blocked'
+    assert file.read_text() == 'fixture'
+
+
+@pytest.mark.parametrize('identity, revision, allowed', [
+    ('FOLDER::fixture::empty', '', False),
+    ('FOLDER::fixture::empty#', '', False),
+    ('FOLDER::fixture::empty#rev', '', True),
+    ('FOLDER::fixture::empty', 'rev', True),
+])
+def test_icloud_resume_checks_empty_subfolder_revision(identity, revision, allowed):
+    from opencommander.cloud_read import require_resume_revisions
+
+    version = dict(scope={'kind': 'iclouddrive'}, external=False)
+    tree = {'stamps': {'.': ['config', 'root#rev', True, -1, '', {}, ''],
+                       'Empty': ['config', identity, True, -1, '', {}, revision]}}
+    if allowed:
+        require_resume_revisions(version, tree)
+    else:
+        with pytest.raises(SafetyError, match='Missing iCloud revision'):
+            require_resume_revisions(version, tree)

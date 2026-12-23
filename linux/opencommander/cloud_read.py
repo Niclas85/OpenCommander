@@ -114,6 +114,22 @@ def read_transfer_tree(version, cancel, check):
     return tree
 
 
+def require_resume_revisions(version, tree):
+    """Do not reuse partial iCloud data on the strength of names or timestamps."""
+    if version['scope']['kind'] != 'iclouddrive' or version['external']:
+        return
+    stamps = tree['stamps'].values() if tree is not None else (version['stamp'],)
+    for stamp in stamps:
+        # rclone can include a folder revision in the ID instead of metadata.
+        revision = stamp[6] if len(stamp) > 6 else None
+        if stamp[2] and not revision:
+            revision = stamp[1].partition('#')[2]
+        if not isinstance(revision, str) or not revision.strip():
+            raise SafetyError(
+                'iCloud-Version fehlt. Auftrag abbrechen, Ansicht aktualisieren und neu kopieren. / '
+                'Missing iCloud revision. Cancel the transfer, refresh the view and copy again.')
+
+
 def verify_transfer(version, tree, cancel, check):
     if tree is None:
         verify_version(version, cancel)
