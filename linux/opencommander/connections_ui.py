@@ -99,9 +99,10 @@ class ConnectionsDialog(QDialog):
             menu.addAction(label, partial(self.start_new, kind))
         menu.addSeparator()
         self.server_action = menu.addAction('', self.focus_server_address)
+        self.accounts_action = None
         if os.name != 'nt':
             menu.addSeparator()
-            menu.addAction(self.t('Linux-Online-Konten öffnen', 'Open Linux Online Accounts'), self.accounts)
+            self.accounts_action = menu.addAction('', self.accounts)
         self.new_connection.setMenu(menu)
         header.addWidget(self.new_connection)
         self.refresh_button = QPushButton()
@@ -246,6 +247,8 @@ class ConnectionsDialog(QDialog):
         tr = self.main.tr_key
         self.setLayoutDirection(self.main.layoutDirection())
         self.setWindowTitle(tr('connection_title'))
+        if self.accounts_action is not None:
+            self.accounts_action.setText(tr('connection_linux_accounts'))
         for control, key in ((self.new_connection, 'connection_add'), (self.refresh_button, 'refresh'),
                              (self.done_button, 'settings_close'), (self.server_action, 'connection_server'),
                              (self.repair_button, 'connection_repair'), (self.disconnect_button, 'connection_eject'),
@@ -497,6 +500,9 @@ class ConnectionsDialog(QDialog):
                     suffix += ' · ' + mount_message
                 detail = location.get('smb_uri') or location['path']
                 if detail:
+                    # Isolate the displayed path so an RTL status cannot move its leading slash.
+                    if self.layoutDirection() == Qt.RightToLeft:
+                        detail = f'\u2066{detail}\u2069'
                     suffix += ' · ' + detail
                 name, kind = location['name'], location['kind']
                 title = f'{name}   [{kind}]' if kind and name.casefold() != kind.casefold() else name

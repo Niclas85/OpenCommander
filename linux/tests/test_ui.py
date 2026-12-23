@@ -14259,3 +14259,40 @@ def test_history_unconfirmed_upload_warning(window, language):
     assert warning.text() in details and cloud_targets.UNVERIFIED in details
     assert operation['warnings'] == [cloud_targets.UNVERIFIED]
     card.deleteLater()
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='Linux Online Accounts integration')
+def test_connections_filtered_icloud_language_change(window, app, monkeypatch):
+    from opencommander import integrations, ui
+    from opencommander.i18n import desktop_locales
+
+    synced = window.state_dir.parent / 'iCloud Drive'
+    synced.mkdir()
+    wait(app, lambda: not window.integration_scanning)
+    monkeypatch.setattr(ui, 'cloud_locations', lambda: [synced])
+    monkeypatch.setattr(integrations, 'invoke', lambda *_: [])
+    window.local_cloud_places = [synced]
+    window.change_language('en')
+    window.connections()
+    dialog = window.connections_dialog
+    wait(app, lambda: not dialog.pending)
+    dialog.search.setText('iCloud')
+    assert dialog.selected()['id'] == 'setup:iclouddrive'
+    QTest.keyClick(dialog.search, Qt.Key_Return)
+    QTest.keyClick(dialog.items, Qt.Key_Down)
+    assert dialog.selected()['path'] == str(synced)
+    accounts = dialog.new_connection.menu().actions()[-1]
+    for language in ('fr', 'ar', 'zh-Hans', 'de', 'en'):
+        window.change_language(language)
+        app.processEvents()
+        assert dialog.search.text() == 'iCloud' and dialog.selected()['path'] == str(synced)
+        assert dialog.open_button.text() == window.tr_key('connection_open')
+        assert dialog.address.layoutDirection() == Qt.LeftToRight
+        assert accounts.text() == window.tr_key('connection_linux_accounts')
+        display_path = f'\u2066{synced}\u2069' if language == 'ar' else str(synced)
+        assert dialog.items.currentItem().text().endswith(display_path)
+        assert dialog.items.currentItem().toolTip().endswith(display_path)
+    for code, locale in desktop_locales().items():
+        label = locale['messages']['connection_linux_accounts']
+        assert 'Linux' in label and (code == 'en' or label != accounts.text())
+    dialog.close()
