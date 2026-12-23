@@ -25,6 +25,13 @@ def profile_for(main, entry):
     return None
 
 
+def _icloud_binding(remote, section):
+    # rclone can renew session material without changing the configured Apple ID.
+    stable = {key: value for key, value in section.items()
+              if key not in ('cookies', 'password', 'trust_token', 'token')}
+    return cloud_trash.section_digest(remote, stable)
+
+
 def listed_version(main, profile, entry, *, directory=False):
     stamp = entry.cloud_stamp
     scope = cloud_trash.remote_scope(main, profile)
@@ -33,13 +40,17 @@ def listed_version(main, profile, entry, *, directory=False):
             (not directory and stamp[3] < 0 and not dropbox_exports.is_export(scope, stamp))):
         raise SafetyError(cloud_trash.CHANGED)
     identity_remote = remote_for(profile, '')
-    if cloud_trash.configuration_digest(Path(scope['config']), identity_remote, scope['kind']) != stamp[0]:
+    section = cloud_trash.configuration_section(Path(scope['config']), identity_remote, scope['kind'])
+    if cloud_trash.section_digest(identity_remote, section) != stamp[0]:
         raise SafetyError(cloud_trash.CHANGED)
     relative = cloud_trash.relative_path(entry.path.relative_to(root_for(main, profile)).as_posix())
     if relative.rsplit('/', 1)[-1] != entry.name:
         raise SafetyError(cloud_trash.CHANGED)
-    return dict(scope=scope, identity_remote=identity_remote, relative=relative, stamp=list(stamp),
-                profile=profile['id'], external=bool(profile.get('external')))
+    version = dict(scope=scope, identity_remote=identity_remote, relative=relative, stamp=list(stamp),
+                   profile=profile['id'], external=bool(profile.get('external')))
+    if scope['kind'] == 'iclouddrive' and not version['external']:
+        version['icloud_binding'] = _icloud_binding(identity_remote, section)
+    return version
 
 
 def transfer_versions(main, entries):
@@ -58,10 +69,28 @@ def check_binding(main, path, version):
         raise SafetyError(cloud_trash.CHANGED)
 
 
+def _verify_icloud_binding(version):
+    scope = version['scope']
+    remote = version['identity_remote']
+    section = cloud_trash.configuration_section(Path(scope['config']), remote, scope['kind'])
+    if 'icloud_binding' in version:
+        matches = _icloud_binding(remote, section) == version['icloud_binding']
+    else:
+        # Older queued copies only saved the full configuration digest.
+        matches = cloud_trash.section_digest(remote, section) == version['stamp'][0]
+    if not matches:
+        raise SafetyError(cloud_trash.CHANGED)
+
+
 def verify_version(version, cancel, *, deadline=None):
     scope, stamp, relative = version['scope'], version['stamp'], version['relative']
     parent, _, name = relative.rpartition('/')
+    managed_icloud = scope.get('kind') == 'iclouddrive' and not version['external']
+    if managed_icloud:
+        _verify_icloud_binding(version)
     observed = cloud_trash.fresh_stamp(scope, parent, name, cancel, deadline=deadline)
+    if managed_icloud:
+        _verify_icloud_binding(version)
     if not cloud_trash.same_object_stamp(scope.get('kind'), stamp, [stamp[0], *observed]):
         raise SafetyError(cloud_trash.CHANGED)
     if version['external']:

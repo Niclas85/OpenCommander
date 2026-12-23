@@ -559,3 +559,48 @@ def test_provider_error_proxy_tls(diagnostic, expected):
     assert expected in str(error)
     assert not error.retryable and not error.authentication
     assert 'QA-PRIVATE-MARKER' not in str(error) and 'fixture.invalid' not in str(error)
+
+
+@pytest.mark.parametrize('change', ['before', 'during', 'renew', 'legacy', 'legacy-changed'])
+def test_saved_icloud_source_checks_account_even_if_item_matches(tmp_path, monkeypatch, change):
+    from opencommander import cloud_read, cloud_trash
+    from opencommander.operations import SafetyError
+
+    main = SimpleNamespace(state_dir=tmp_path / 'state')
+    profile = dict(id='oc_fixture', kind='iclouddrive')
+    root = online_ui.mount_path(main.state_dir, profile['id'])
+    config = online_ui.private_config(main.state_dir)
+
+    def configure(account, session):
+        config.write_text('[oc_fixture]\ntype = iclouddrive\nservice = drive\n'
+                          f'apple_id = {account}@example.invalid\ncookies = {session}\n')
+
+    configure('first', 'initial-session')
+    row = dict(Name='Folder', Path='Folder', ID='FOLDER::fixture#1', IsDir=True, Size=-1,
+               Metadata={'icloud-etag': '1'})
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_listing, 'query', lambda *args, **kwargs: [row.copy()])
+    entry, = online_ui.list_cloud(main, profile, root, threading.Event())
+    version = json.loads(json.dumps(cloud_read.listed_version(main, profile, entry, directory=True)))
+    assert 'first@example.invalid' not in str(version) and 'initial-session' not in str(version)
+    if change.startswith('legacy'):
+        version.pop('icloud_binding', None)
+    if change in ('before', 'legacy-changed'):
+        configure('second', 'initial-session')
+    if change == 'renew':
+        configure('first', 'new-session')
+    calls = []
+
+    def fetch(*args, **kwargs):
+        calls.append(True)
+        if change == 'during':
+            configure('second', 'initial-session')
+        return [row.copy()]
+
+    monkeypatch.setattr(cloud_listing, 'query', fetch)
+    if change in ('legacy', 'renew'):
+        cloud_read.verify_version(version, threading.Event())
+    else:
+        with pytest.raises(SafetyError):
+            cloud_read.verify_version(version, threading.Event())
+    assert len(calls) == (0 if change in ('before', 'legacy-changed') else 1)
