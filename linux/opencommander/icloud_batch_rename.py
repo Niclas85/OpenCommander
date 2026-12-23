@@ -135,6 +135,26 @@ def item_metadata(row, parent):
                 modified=row.get('dateModified') if kind == 'FILE' else None)
 
 
+def validated_listing(response, parent, check):
+    if not isinstance(response, list) or len(response) != 1 or not isinstance(response[0], dict):
+        raise SafetyError(cloud_trash.CHANGED)
+    folder = response[0]
+    rows = folder.get('items')
+    if (folder.get('drivewsid') != parent or folder.get('status') not in (None, '', 'OK') or
+            not isinstance(rows, list) or len(rows) > cloud_trash.TREE_LIMIT):
+        raise SafetyError(cloud_trash.CHANGED)
+    items, names = {}, set()
+    for row in rows:
+        check()
+        item = item_metadata(row, parent)
+        key = cloud_targets.key(item['name'])
+        if key in names or item['id'] in items:
+            raise SafetyError(cloud_trash.CHANGED)
+        items[item['id']] = item
+        names.add(key)
+    return items
+
+
 def validate_account(cookie):
     account = request(SETUP, VALIDATE, cookie)
     try:
@@ -180,23 +200,7 @@ class Session:
     def listing(self, parent):
         parent = drive_id(parent)
         response = self.fetch(FOLDERS, [{'drivewsid': parent, 'partialData': False, 'includeHierarchy': False}])
-        if not isinstance(response, list) or len(response) != 1 or not isinstance(response[0], dict):
-            raise SafetyError(cloud_trash.CHANGED)
-        folder = response[0]
-        rows = folder.get('items')
-        if (folder.get('drivewsid') != parent or folder.get('status') not in (None, '', 'OK') or
-                not isinstance(rows, list) or len(rows) > cloud_trash.TREE_LIMIT):
-            raise SafetyError(cloud_trash.CHANGED)
-        items, names = {}, set()
-        for row in rows:
-            self.check()
-            item = item_metadata(row, parent)
-            key = cloud_targets.key(item['name'])
-            if key in names or item['id'] in items:
-                raise SafetyError(cloud_trash.CHANGED)
-            items[item['id']] = item
-            names.add(key)
-        return items
+        return validated_listing(response, parent, self.check)
 
     def folder_id(self):
         parent = ROOT
@@ -300,8 +304,15 @@ class Row:
 
 
 def verify_entry(session, item, name, stamp):
+    if item['parent'] != session.parent:
+        raise SafetyError(cloud_trash.CHANGED)
+    verify_listed_item(item, name, stamp)
+
+
+def verify_listed_item(item, name, stamp):
     _, folder, size, modified, _, etag = stamp
-    session.require_location(item, name)
+    if item['name'] != component(name):
+        raise SafetyError(cloud_trash.CHANGED)
     expected_etag = etag or stamp[0].partition('#')[2]
     if (item['kind'] != ('FOLDER' if folder else 'FILE') or (expected_etag and item['etag'] != expected_etag) or
             (not folder and item['size'] != size)):

@@ -2175,6 +2175,77 @@ def test_icloud_resume_requires_a_saved_file_revision(fixture, monkeypatch, iclo
     assert file.read_text() == 'fixture'
 
 
+@pytest.mark.parametrize('folder', [False, True], ids=['file', 'nested-file'])
+@pytest.mark.parametrize('change', ['unchanged', 'before-resume', 'during-copy'])
+def test_icloud_resume_checks_native_revision_missing_from_rclone(fixture, monkeypatch, icloud_account, folder, change):
+    from opencommander import cloud_read, cloud_trash, icloud_batch_rename as icloud
+
+    engine, source, target = fixture
+    origin = source / ('Folder' if folder else 'item.txt')
+    if folder:
+        origin.mkdir()
+    file = origin / 'item.txt' if folder else origin
+    file.write_bytes(b'fixture')
+    file_id = 'FILE::fixture::item'
+    folder_id = 'FOLDER::fixture::directory'
+    item = dict(Name=file.name, Path=file.name, ID=file_id, Size=7, IsDir=False)
+    selected = dict(Name=origin.name, Path=origin.name, ID=folder_id+'#root-rev',
+                    Size=-1, IsDir=True) if folder else item
+    monkeypatch.setattr(cloud_trash, 'fresh_rows',
+                        lambda _scope, parent, _cancel, **kwargs: [item if parent else selected])
+    cfg = Path(icloud_account.config)
+    scope = dict(config=str(cfg), kind='iclouddrive', remote='test:')
+    section = cloud_trash.configuration_section(cfg, 'test:', 'iclouddrive')
+    digest = cloud_trash.section_digest('test:', section)
+    version = dict(scope=scope, identity_remote='test:', external=False, relative=origin.name,
+                   stamp=list(cloud_trash.selection_stamp(digest, selected)),
+                   icloud_binding=cloud_read._icloud_binding('test:', section))
+    native_revision = 'original'
+    authenticate = icloud.request
+
+    def request(host, path, cookie, data=None):
+        if path != icloud.FOLDERS:
+            return authenticate(host, path, cookie, data)
+        parent = folder_id if folder else icloud.ROOT
+        assert data[0]['drivewsid'] == parent
+        return [dict(drivewsid=parent, items=[dict(drivewsid=file_id, parentId=parent, type='FILE',
+                                                  name='item', extension='txt', size=7, etag=native_revision)])]
+
+    monkeypatch.setattr(icloud, 'request', request)
+    job = engine.transfers.create([origin], target, 'keep', cloud_sources={str(origin): version})
+
+    def interrupt(*_):
+        raise OSError('interrupted download')
+
+    monkeypatch.setattr(engine, 'copy_file', interrupt)
+    with pytest.raises(OSError, match='interrupted download'):
+        run(engine, job)
+    reopened = FileEngine(engine.state_dir)
+    saved = reopened.transfers.get(job['id'])
+    assert saved['roots'][0]['icloud_native_revision_proof']
+    assert not (target / origin.name).exists()
+    if change == 'before-resume':
+        native_revision = 'changed'
+    elif change == 'during-copy':
+        copy_file = reopened.copy_file
+
+        def change_after_read(*args):
+            nonlocal native_revision
+            copy_file(*args)
+            native_revision = 'changed'
+
+        monkeypatch.setattr(reopened, 'copy_file', change_after_read)
+
+    if change == 'unchanged':
+        run(reopened, saved)
+        assert (target / file.relative_to(source)).read_bytes() == b'fixture'
+    else:
+        with pytest.raises(SafetyError, match='Cloud selection changed'):
+            run(reopened, saved)
+        assert not (target / origin.name).exists()
+        assert reopened.transfers.get(job['id'])['status'] == 'blocked'
+
+
 @pytest.mark.parametrize('identity, revision, allowed', [
     ('FOLDER::fixture::empty', '', False),
     ('FOLDER::fixture::empty#', '', False),

@@ -1182,10 +1182,11 @@ def transfer(engine, identifier):
                     if source_tree is None:
                         raise SafetyError(cloud_trash.CHANGED)
                 if root['status'] == 'copying':
-                    cloud_read.require_resume_revisions(cloud_version, source_tree)
+                    cloud_read.require_resume_revisions(cloud_version, source_tree, root if not move else None)
                 if root['status'] in ('pending', 'copying'):
                     if not move:
-                        cloud_read.verify_download_identity(cloud_version, root, engine.cancel, engine.check_cancel)
+                        cloud_read.verify_download_identity(cloud_version, root, engine.cancel, engine.check_cancel,
+                                                            tree=source_tree)
                     cloud_read.verify_transfer(cloud_version, source_tree, engine.cancel, engine.check_cancel)
                     provider_exports = cloud_read.export_versions(cloud_version, source_tree)
                     if provider_exports and move:
@@ -1309,7 +1310,7 @@ def transfer(engine, identifier):
                     cloud_read.verify_transfer(cloud_version, source_tree, engine.cancel, engine.check_cancel)
                     if not move:
                         cloud_read.verify_download_identity(cloud_version, root, engine.cancel, engine.check_cancel,
-                                                            publishing=True)
+                                                            publishing=True, tree=source_tree)
                     for relative, export in provider_exports.items():
                         dropbox_exports.verify_job_file(engine, job, index, relative, export,
                                                         recheck_export=resume_paper_exports)

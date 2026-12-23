@@ -115,8 +115,50 @@ def read_transfer_tree(version, cancel, check):
     return tree
 
 
-def verify_download_identity(version, root, cancel, check, *, publishing=False):
-    """Bind a managed iCloud download to the provider account and parent."""
+def _icloud_revision(stamp):
+    revision = stamp[6] if len(stamp) > 6 else None
+    if stamp[2] and not revision:
+        revision = stamp[1].partition('#')[2]
+    return isinstance(revision, str) and bool(revision.strip())
+
+
+def _icloud_stamps(version, tree):
+    return tree['stamps'] if tree is not None else {'.': version['stamp']}
+
+
+def _native_icloud_revision_proof(stamps, name, parent, host, cookie, check):
+    from . import icloud_batch_rename as icloud
+
+    pending = {}
+    for relative, stamp in sorted(stamps.items()):
+        if _icloud_revision(stamp):
+            continue
+        directory, _, leaf = relative.rpartition('/')
+        if relative == '.':
+            folder, leaf = icloud.drive_id(parent), name
+        else:
+            folder = icloud.stamp_id(stamps[directory or '.'][1:])
+        pending.setdefault(folder, []).append((relative, leaf, stamp))
+    if not pending:
+        return None
+
+    revisions = {}
+    for folder, selection in pending.items():
+        check()
+        response = icloud.request(host, icloud.FOLDERS, cookie,
+                                  [{'drivewsid': folder, 'partialData': False, 'includeHierarchy': False}])
+        items = icloud.validated_listing(response, folder, check)
+        for relative, leaf, stamp in selection:
+            item = items.get(icloud.stamp_id(stamp[1:]))
+            if item is None:
+                raise SafetyError(cloud_trash.CHANGED)
+            icloud.verify_listed_item(item, leaf, stamp[1:])
+            revisions[relative] = [item['id'], item['etag']]
+    return sha256(json.dumps(revisions, sort_keys=True).encode()).hexdigest()
+
+
+def verify_download_identity(version, root, cancel, check, *, publishing=False, tree=None):
+    """Bind a managed iCloud download to its account, parent and saved revisions."""
     from . import icloud_batch_rename as icloud
 
     scope = version['scope']
@@ -130,46 +172,60 @@ def verify_download_identity(version, root, cancel, check, *, publishing=False):
     section = _verify_icloud_binding(version)
     # A profile without a saved session can still make a fresh copy. Its
     # partial download must never acquire a new account identity on resume.
+    host = cookie = None
     if expected_account or (not publishing and section.get('cookies')):
         check()
-        _, account_id = icloud.validate_account(icloud.cookies(section.get('cookies')))
+        cookie = icloud.cookies(section.get('cookies'))
+        host, account_id = icloud.validate_account(cookie)
         check()
         if section != _verify_icloud_binding(version):
             raise SafetyError(cloud_trash.CHANGED)
         if expected_account and expected_account != account_id:
             raise cloud_trash.CloudConnectionChanged(cloud_trash.CHANGED)
         root['icloud_account'] = account_id
-    folder = version['relative'].rpartition('/')[0]
-    if not folder and not scope['remote'].partition(':')[2]:
-        return  # Account root has no enclosing directory listing.
-    expected = root.get('icloud_parent_id')
-    if not expected and root['status'] != 'pending':
-        # An older partial copy has no evidence of the original parent.
-        raise SafetyError(
-            'iCloud-Ordnerkennung fehlt. Auftrag abbrechen und neu kopieren. / '
-            'Missing iCloud parent ID. Cancel the transfer and copy again.')
-    identity, directory, *_ = cloud_trash.directory_stamp(dict(scope, folder=folder), cancel, download=True)
-    _verify_icloud_binding(version)
-    if not directory or (expected and not cloud_trash.same_directory_identity('iclouddrive', expected, identity)):
-        raise SafetyError(cloud_trash.CHANGED)
-    if not expected:
-        root['icloud_parent_id'] = identity
+
+    folder, _, name = version['relative'].rpartition('/')
+    parent = icloud.ROOT
+    if folder or scope['remote'].partition(':')[2]:
+        expected = root.get('icloud_parent_id')
+        if not expected and root['status'] != 'pending':
+            # An older partial copy has no evidence of the original parent.
+            raise SafetyError(
+                'iCloud-Ordnerkennung fehlt. Auftrag abbrechen und neu kopieren. / '
+                'Missing iCloud parent ID. Cancel the transfer and copy again.')
+        identity, directory, *_ = cloud_trash.directory_stamp(dict(scope, folder=folder), cancel, download=True)
+        _verify_icloud_binding(version)
+        if not directory or (expected and not cloud_trash.same_directory_identity('iclouddrive', expected, identity)):
+            raise SafetyError(cloud_trash.CHANGED)
+        if not expected:
+            root['icloud_parent_id'] = identity
+        parent = identity.partition('#')[0]
+
+    saved_proof = root.get('icloud_native_revision_proof')
+    # Never add a revision proof to an already interrupted transfer.
+    capture = (root['status'] == 'pending' and 'icloud_binding' in version and host is not None
+               and bool(version.get('stamp')))
+    if saved_proof or capture:
+        if host is None:
+            raise SafetyError(cloud_trash.CHANGED)
+        stamps = _icloud_stamps(version, tree)
+        observed = _native_icloud_revision_proof(stamps, name, parent, host, cookie, check)
+        if section != _verify_icloud_binding(version) or (saved_proof and saved_proof != observed):
+            raise SafetyError(cloud_trash.CHANGED)
+        if observed:
+            root['icloud_native_revision_proof'] = observed
 
 
-def require_resume_revisions(version, tree):
+def require_resume_revisions(version, tree, root=None):
     """Do not reuse partial iCloud data on the strength of names or timestamps."""
     if version['scope']['kind'] != 'iclouddrive' or version['external']:
         return
-    stamps = tree['stamps'].values() if tree is not None else (version['stamp'],)
-    for stamp in stamps:
-        # rclone can include a folder revision in the ID instead of metadata.
-        revision = stamp[6] if len(stamp) > 6 else None
-        if stamp[2] and not revision:
-            revision = stamp[1].partition('#')[2]
-        if not isinstance(revision, str) or not revision.strip():
-            raise SafetyError(
-                'iCloud-Version fehlt. Auftrag abbrechen, Ansicht aktualisieren und neu kopieren. / '
-                'Missing iCloud revision. Cancel the transfer, refresh the view and copy again.')
+    if root and root.get('icloud_native_revision_proof'):
+        return  # Verified against Apple by verify_download_identity before any read.
+    if not all(map(_icloud_revision, _icloud_stamps(version, tree).values())):
+        raise SafetyError(
+            'iCloud-Version fehlt. Auftrag abbrechen, Ansicht aktualisieren und neu kopieren. / '
+            'Missing iCloud revision. Cancel the transfer, refresh the view and copy again.')
 
 
 def verify_transfer(version, tree, cancel, check):
