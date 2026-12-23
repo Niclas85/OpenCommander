@@ -866,7 +866,14 @@ def _discard(engine, identifier, elapsed):
                 tree = engine.transfers.drive_tree(job['id'], index) if folder else None
                 if folder and tree is None:
                     raise SafetyError('Google-Ordnerbeleg fehlt. / Google folder proof missing.')
-                native_destination(engine.fork(), job, index, root, operation, tree)
+                reader = engine.fork()
+                record = native_destination(reader, job, index, root, operation, tree)
+                if (publication := record.get('cloud_publication')) and publication['stamps'] is None:
+                    reader.transfer_metrics = {}
+                    target = Path(root['target'])
+                    scope = publication['scope']
+                    stamps = cloud_readback.verify(reader, job, index, target, scope)
+                    cloud_readback.remember_publication(reader, record, scope, stamps)
             elif not any(record['destination'] == root['target'] for record in operation['records']):
                 if receipt.get('previous'):
                     target = Path(root['target'])
@@ -897,6 +904,11 @@ def _discard(engine, identifier, elapsed):
     zip_upload.clean(engine, job)
     extract_upload.clean(engine, job)
     cloud_targets.clean_creation(engine, job)
+    if job.get('native_move') and operation and operation['records'] and all(
+            record['kind'] == 'copy' and not record.get('drive_source') for record in operation['records']):
+        with engine.history_lock:
+            operation['label'] = 'copy'
+            engine.save()
     unverified = bool(operation and any(record.get('snapshot') is None or
                      (record.get('cloud_publication') and record['cloud_publication'].get('stamps') is None)
                      for record in operation['records']))
@@ -978,6 +990,7 @@ def transfer(engine, identifier):
         destination_scope = cloud_readback.target_scope(job)
         allow_alternate_name = allows_alternate_name(job)
         native_move = job.get('native_move') is True
+        resumed_native_exports = set(job.get('prepared_exports', ())) if native_move else set()
         drive_roots = exports.keys() | drive_folders.keys()
         if ((native_move and (not move or not drive_roots or not drive_roots.issubset(job['sources']) or
                              not exports.keys().isdisjoint(drive_folders))) or
@@ -1184,6 +1197,11 @@ def transfer(engine, identifier):
                 if export_proof is None:
                     raise SafetyError('Google-Exportbeleg fehlt. / Google export proof missing.')
                 read_source, _ = google_documents.job_source(engine, job, index, source)
+                if str(index) in resumed_native_exports and root['status'] in ('pending', 'copying'):
+                    pin = job.get('native_source_pins', {}).get(str(index))
+                    if pin is None:
+                        raise SafetyError('Google-Quellbeleg fehlt. / Google source proof missing.')
+                    google_relocation.verify_unpublished_export(engine, pin, read_source)
             if cloud_target is not None:
                 folder = drive_folder is not None or (cloud_version['stamp'][2] if cloud_version else source.is_dir())
             if root['status'] == 'pending':

@@ -379,6 +379,49 @@ with MonkeyPatch.context() as patch:
     assert drive.document['mimeType'].endswith('.document') and len(drive.patches) == 2
 
 
+@pytest.mark.parametrize('edited', [True, False], ids=['changed-content', 'version-only'])
+def test_native_move_rechecks_saved_document_before_writing(cross_move, monkeypatch, edited):
+    drive, engine, job, target, previous, _, exports = cross_move
+    with monkeypatch.context() as stopped:
+        def pause_after_export(*_):
+            engine.pause.set()
+            raise Cancelled('pause after saving the export')
+
+        stopped.setattr(google_documents, 'prepared_source', pause_after_export)
+        with pytest.raises(Cancelled):
+            resumable_copy.transfer(engine, job['id'])
+    assert len(exports) == 1 and not drive.patches and target.read_bytes() == previous
+
+    # Drive may advance the version while the other export metadata is stable.
+    drive.document['version'] = '100'
+    if edited:
+        def export_edited(_selection, path, _cancel, check):
+            check()
+            with ZipFile(path, 'w') as output:
+                output.writestr('word/document.xml', '<text>Edited fixture</text>')
+            return google_documents.snapshot(path)
+
+        monkeypatch.setattr(google_documents, 'export', export_edited)
+    resumed = FileEngine(engine.state_dir)
+    if not edited:
+        operation = resumable_copy.transfer(resumed, job['id'])
+        assert target.read_bytes() == exports[0][1] and len(drive.patches) == 1
+        resumed.undo(operation['id'])
+    else:
+        def unexpected_write(*_):
+            pytest.fail('A changed source must block before any destination copy')
+
+        monkeypatch.setattr(resumed, 'copy_file', unexpected_write)
+        with pytest.raises(SafetyError, match='Cloud selection changed'):
+            resumable_copy.transfer(resumed, job['id'])
+        assert resumed.transfers.get(job['id'])['status'] == 'blocked'
+        assert not drive.patches
+        resumable_copy.discard(resumed, job['id'])
+        reopened = FileEngine(resumed.state_dir)
+        assert not reopened.transfers.jobs() and not reopened.history
+    assert target.read_bytes() == previous
+
+
 def test_native_cross_move_cancels_as_verified_copy_before_touching_source(cross_move, monkeypatch):
     drive, engine, job, target, previous, _, exports = cross_move
 
@@ -392,6 +435,9 @@ def test_native_cross_move_cancels_as_verified_copy_before_touching_source(cross
     assert not drive.patches and drive.document['title'] == 'Plan'
     assert target.read_bytes() == exports[0][1] and not engine.transfers.jobs()
     reopened = FileEngine(engine.state_dir)
+    [operation] = reopened.history
+    assert operation['label'] == 'copy'
+    assert len(operation['records']) == 1 and 'drive_source' not in operation['records'][0]
     reopened.undo()
     assert target.read_bytes() == previous and not reopened.history
 

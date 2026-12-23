@@ -407,6 +407,18 @@ def verify_frozen_export(session, revision, relative, frozen, folder_digest=None
     return confirmed
 
 
+def verify_unpublished_export(engine, pin, frozen):
+    """Check that a saved document still represents the source before resuming writes."""
+    session = DriveSession(pin['selection'], engine)
+    if session.identity != pin['identity']:
+        raise SafetyError(cloud_trash.CHANGED)
+    initial = pin['before']
+    observed = session.revision(initial['id'])
+    if not same_export_metadata(initial, observed):
+        raise SafetyError(cloud_trash.CHANGED)
+    verify_frozen_export(session, observed, pin['selection']['relative'], frozen)
+
+
 def retain_exported_source(engine, record, pin, frozen, recovery_key, verify_target):
     current = record.get('drive_source')
     session = DriveSession(pin['selection'], engine)
