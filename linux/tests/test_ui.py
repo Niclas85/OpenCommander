@@ -9087,6 +9087,31 @@ def test_all_oauth_providers_explain_browser_and_saved_connection(window, kind, 
     dialog.close()
 
 
+@pytest.mark.parametrize('language,first_button,label', [
+    ('de', 'Weiter zur Google-Anmeldung im Browser', 'Google-Anmeldeweg wählen'),
+    ('en', 'Continue to Google browser sign-in', 'Choose a Google sign-in method'),
+])
+def test_shared_google_sign_in_exposes_method_before_opening_browser(window, monkeypatch,
+                                                                     language, first_button, label):
+    from opencommander import public_oauth
+    monkeypatch.setattr(public_oauth, 'bundled_client', lambda: None)
+    window.language = language
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData('drive'))
+    assert dialog.next_button.text() == first_button
+    dialog.profile = dict(id='oc_fixture', name='fixture', kind='drive')
+    browser_requests = QSignalSpy(dialog.browser_requested)
+    dialog.question({'State': 'shared-client', 'Option': {'Name': 'config_shared_client_id'}})
+    assert dialog.auth_field_label.isVisible()
+    assert dialog.auth_field_label.text() == dialog.answer.accessibleName() == label
+    assert dialog.auth_field_label.buddy() is dialog.answer
+    assert dialog.focusWidget() is dialog.answer
+    assert dialog.answer.currentData() == 'false'
+    assert browser_requests.count() == 0
+    dialog.close()
+
+
 def test_onedrive_selection_labels_keep_actual_ids(window):
     window.online_locations()
     dialog = window.online_dialog

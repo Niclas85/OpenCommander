@@ -877,6 +877,7 @@ class OnlineDialog(QDialog):
         layout = outer  # Keep login/progress/cancel reachable while reading long instructions.
         self.auth_field_label = QLabel()
         self.auth_field_label.setTextFormat(Qt.PlainText)
+        self.auth_field_label.setBuddy(self.answer)
         self.auth_field_label.hide()
         layout.addWidget(self.auth_field_label)
         layout.addWidget(self.answer)
@@ -1474,7 +1475,10 @@ class OnlineDialog(QDialog):
                               'After a restart, open the saved connection under Locations.')
         elif kind in BROWSER_CLOUDS:
             brand = {'onedrive': 'Microsoft', 'drive': 'Google', 'dropbox': 'Dropbox'}[kind]
-            self.next_button.setText(f'Mit {brand} im Browser anmelden' if self.de else f'Sign in with {brand} in browser')
+            button = f'Mit {brand} im Browser anmelden' if self.de else f'Sign in with {brand} in browser'
+            if kind == 'drive' and not public_google and not self.google_custom.isChecked():
+                button = 'Weiter zur Google-Anmeldung im Browser' if self.de else 'Continue to Google browser sign-in'
+            self.next_button.setText(button)
             self.help.setText((f'1. Anzeigename eingeben und Anmeldung starten.\n2. Im Browser bei {brand} anmelden und Zugriff erlauben.\n'
                                '3. Falls gefragt, das gewünschte Laufwerk auswählen und bestätigen.\n'
                                'Die Verbindung wird gespeichert und automatisch geöffnet. Nach einem Neustart links auf den gespeicherten Namen klicken. '
@@ -1614,6 +1618,7 @@ class OnlineDialog(QDialog):
             self.help.setText(self.main.tr_key('icloud_prompt_' + field).format(
                 sms=self.main.tr_key('icloud_sms'), resend=self.main.tr_key('icloud_resend')))
         else:
+            self.answer.setAccessibleName('')
             self.help.setText(option.get('Help', option.get('Name', '')))
         error = value.get('Error')
         if error and self.profile['kind'] == 'iclouddrive' and self.auth_option_name in ('config_2fa', 'config_2fa_sms'):
@@ -1667,15 +1672,20 @@ class OnlineDialog(QDialog):
             self.answer.lineEdit().setPlaceholderText(('Leer lassen: gespeichertes Passwort behalten' if self.de else 'Leave empty to keep the saved password') if self.password_default else '')
         self.next_button.setText(('Verbinden und öffnen' if self.de else 'Connect and open') if is_drive else ('Weiter' if self.de else 'Next'))
         if self.profile['kind'] == 'drive' and self.auth_option_name == 'config_shared_client_id':
-            self.help.setText('Vor dem Öffnen des Browsers den Anmeldeweg wählen. Google stellt die gemeinsame rclone-Anwendung im Jahr 2026 ein. '
+            label = 'Google-Anmeldeweg wählen' if self.de else 'Choose a Google sign-in method'
+            self.auth_field_label.setText(label)
+            self.auth_field_label.show()
+            self.answer.setAccessibleName(label)
+            self.help.setText('Google stellt die gemeinsame rclone-Anwendung im Jahr 2026 ein. '
                               'Mit ihr lässt sich die Browser-Anmeldung noch versuchen; für dauerhaften Zugriff eine eigene Google-Anwendung einrichten.' if self.de else
-                              'Choose a sign-in method before the browser opens. Google is retiring rclone’s shared application during 2026. '
+                              'Google is retiring rclone’s shared application during 2026. '
                               'You can try browser sign-in with it, or set up your own Google application for continued access.')
             self.answer.clear()
             self.answer.setEditable(False)
             self.answer.addItem('Eigene Google-Anwendung einrichten' if self.de else 'Set up my own Google application', 'false')
             self.answer.addItem('Browser-Anmeldung mit gemeinsamer Anwendung versuchen' if self.de else 'Try browser sign-in with the shared application', 'true')
             self.next_button.setText('Ausgewählten Anmeldeweg starten' if self.de else 'Start selected sign-in method')
+            self.answer.setFocus()
         if apple_field:
             self.next_button.setText(self.main.tr_key('icloud_next_' + field))
 
