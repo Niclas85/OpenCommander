@@ -757,3 +757,65 @@ def test_late_transport_does_not_hold_either_pane_or_replace_retry(monkeypatch, 
             release.set()
         assert delivered.wait(1)
         assert listings.cache['folder'][1] == ['fresh']
+
+
+@pytest.mark.parametrize('phase', ['before', 'after'])
+def test_account_check_timeout_never_publishes_unverified_rows(tmp_path, monkeypatch, phase):
+    from opencommander import cloud_trash
+
+    main = SimpleNamespace(state_dir=tmp_path / 'state', cloud_listings=CloudListings())
+    profile = dict(id='oc_fixture', kind='onedrive')
+    root = online_ui.mount_path(main.state_dir, profile['id'])
+    held, release, finished = threading.Event(), threading.Event(), threading.Event()
+    checks, requests = [], []
+    version = 'initial'
+
+    def identity(*args):
+        if version == 'unverified' and (phase == 'before' or requests):
+            checks.append(phase)
+            held.set()
+            assert release.wait(4)
+            finished.set()
+            return 'obsolete'
+        return 'current'
+
+    def query(*args, **kwargs):
+        if version == 'unverified':
+            listings = main.cloud_listings
+            limit = time.monotonic() + 1
+            while time.monotonic() < limit:
+                with listings.lock:
+                    if any(len(group.events) == 2 for group in listings.readers.values()):
+                        break
+                time.sleep(.005)
+        requests.append(version)
+        return [dict(Name=version, Path=version, ID=version, IsDir=False, Size=12)]
+
+    def load():
+        return online_ui.list_cloud(main, profile, root, threading.Event(), timeout=.4)
+
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_trash, 'configuration_digest', identity)
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    assert load()[0].name == 'initial'
+    requests.clear()
+    version = 'unverified'
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        try:
+            left = pool.submit(load)
+            right = pool.submit(load)
+            assert held.wait(1)
+            for reader in (left, right):
+                with pytest.raises(CloudError, match='timed out') as exc:
+                    reader.result(1)
+                assert exc.value.retryable and not exc.value.authentication
+            assert checks == [phase]
+            assert len(requests) == int(phase == 'after')
+            assert all(rows[0]['Name'] == 'initial' for _, rows in main.cloud_listings.cache.values())
+            version = 'fresh'
+            assert load()[0].name == 'fresh'
+        finally:
+            release.set()
+        assert finished.wait(1)
+    assert all(rows[0]['Name'] == 'fresh' for _, rows in main.cloud_listings.cache.values())
+    assert all(digest == 'current' for digest, _ in main.cloud_listings.bindings.values())

@@ -146,6 +146,8 @@ class _ListingReaders:
         self.lock = lock
         self.events = {}
         self.timeout_retry = None
+        self.checking = False
+        self.check_failed_through = 0
 
     def is_set(self):
         with self.lock:
@@ -188,6 +190,36 @@ def listing_timeout():
     return CloudError('Cloud antwortet nicht rechtzeitig. Erneut laden oder Verbindung prüfen. / Cloud request timed out', True)
 
 
+def account_timeout():
+    return CloudError('Kontoprüfung dauert zu lange. Erneut laden. / Account check timed out. Retry.', True)
+
+
+class _AccountCheck:
+    def __init__(self, identity):
+        self.result = Future()
+        self.waiters = 0
+
+        def check():
+            try:
+                self.result.set_result(identity())
+            except Exception as error:
+                self.result.set_exception(error)
+
+        threading.Thread(target=check, daemon=True, name='cloud-account-check').start()
+
+    def wait(self, cancel, deadline):
+        while not cancel.is_set():
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise account_timeout()
+            try:
+                return self.result.result(timeout=min(.05, remaining))
+            except TimeoutError:
+                if self.result.done():
+                    return self.result.result()
+        raise RuntimeError('Abgebrochen / Cancelled')
+
+
 class CloudListings:
     def __init__(self):
         self.lock = threading.Lock()
@@ -200,6 +232,23 @@ class CloudListings:
         self.completed_requests = {}
         self.recently_trashed = {}
         self.bindings = {}
+        self.account_checks = {}
+
+    def check_identity(self, key, identity, cancel, deadline):
+        # Only a running read is shared. Late workers can resolve their own
+        # future, but never modify the binding or cache after all waiters left.
+        with self.lock:
+            check = self.account_checks.get(key)
+            if check is None or check.result.done():
+                check = self.account_checks[key] = _AccountCheck(identity)
+            check.waiters += 1
+        try:
+            return check.wait(cancel, deadline)
+        finally:
+            with self.lock:
+                check.waiters -= 1
+                if not check.waiters and self.account_checks.get(key) is check:
+                    del self.account_checks[key]
 
     def binding(self, scope, identity):
         # Never hold the cache lock across a configuration read. If another
@@ -244,7 +293,7 @@ class CloudListings:
             self.cooldowns.clear()
 
     def read(self, key, command, cancel, timeout=30, *, environment=None, kind=None, retry_at=None,
-             recover_access=None, retired=None):
+             recover_access=None, retired=None, verify=None):
         if retired is not None:
             key = (retired, key)
         requested = time.monotonic()
@@ -257,7 +306,7 @@ class CloudListings:
             readers.events[request_id] = cancel
         try:
             result = self._read(key, command, cancel, deadline, environment, kind, request_id, serial, readers,
-                                retry_at, recover_access)
+                                retry_at, recover_access, verify)
             # The other pane still needs the cached answer, even if the pane
             # that started the transport has navigated away.
             if cancel.is_set():
@@ -276,7 +325,7 @@ class CloudListings:
                     del self.readers[key]
 
     def _read(self, key, command, cancel, deadline, environment, kind, request_id, serial, readers, retry_at,
-              recover_access):
+              recover_access, verify):
         while not serial.acquire(timeout=.05):
             if readers.retired.is_set():
                 raise connection_changed()
@@ -284,6 +333,8 @@ class CloudListings:
                 raise RuntimeError('Abgebrochen / Cancelled')
             if time.monotonic() >= deadline:
                 with self.lock:
+                    if readers.checking or request_id <= readers.check_failed_through:
+                        raise account_timeout()
                     cached = self.cache.get(key)
                     cooldown = self.cooldowns.get(key)
                     if cooldown and cooldown[0] > time.monotonic():
@@ -301,6 +352,8 @@ class CloudListings:
                     raise connection_changed()
                 cached = self.cache.get(key)
                 cooldown = self.cooldowns.get(key)
+                if request_id <= readers.check_failed_through:
+                    raise account_timeout()
                 completed_request = self.completed_requests.get(key, 0)
             # Repeated pane requests share one query; never present old data silently.
             refreshed_since_retry = cached and retry_at is not None and cached[0] >= retry_at
@@ -347,6 +400,18 @@ class CloudListings:
                     if cancel.wait(min(2 ** (attempt + 1), remaining)):
                         raise RuntimeError('Abgebrochen / Cancelled')
                 else:
+                    if verify is not None:
+                        with self.lock:
+                            readers.checking = True
+                        try:
+                            verify(readers, deadline)
+                        except CloudError:
+                            with self.lock:
+                                readers.check_failed_through = self.request_serial
+                            raise
+                        finally:
+                            with self.lock:
+                                readers.checking = False
                     with self.lock:
                         if readers.retired.is_set():
                             raise connection_changed()

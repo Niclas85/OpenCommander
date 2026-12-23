@@ -259,15 +259,6 @@ def list_cloud(main, profile, directory, cancel, timeout=30, *, folder_id=None, 
     scope = cloud_trash.remote_scope(main, profile)
     remote = cloud_trash.scoped_remote(scope, '' if relative == '.' else relative)
     config = config_for(main, profile)
-    if profile['kind'] == 'iclouddrive':
-        from .cloud_config import checked_section
-        from .cloud_listing import CloudError
-        try:
-            checked_section(config, scope['remote'].partition(':')[0], expected_kind='iclouddrive')
-        except CloudSetupError as error:
-            raise CloudError(str(error), authentication=True) from None
-    if profile['kind'] == 'pcloud':
-        validate(config, scope['remote'].partition(':')[0], expected_kind='pcloud')
     binary = rclone_runtime.binary()
     if not binary:
         raise RuntimeError('Cloud-Backend fehlt. Online-Orte öffnen und erneut anmelden. / Cloud backend unavailable')
@@ -275,6 +266,14 @@ def list_cloud(main, profile, directory, cancel, timeout=30, *, folder_id=None, 
                'lsjson', '--no-mimetype', '--contimeout', '5s', '--timeout', '10s',
                '--retries', '1', '--low-level-retries', '1'] + cloud_trash.listing_flags(profile['kind']) + ['--', remote]
     def identity():
+        if profile['kind'] == 'iclouddrive':
+            from .cloud_config import checked_section
+            try:
+                checked_section(config, scope['remote'].partition(':')[0], expected_kind='iclouddrive')
+            except CloudSetupError as error:
+                raise CloudError(str(error), authentication=True) from None
+        if profile['kind'] == 'pcloud':
+            validate(config, scope['remote'].partition(':')[0], expected_kind='pcloud')
         try:
             return cloud_trash.configuration_digest(config, remote_for(profile, ''), profile['kind'])
         except cloud_trash.SafetyError:
@@ -284,7 +283,12 @@ def list_cloud(main, profile, directory, cancel, timeout=30, *, folder_id=None, 
     listings = main.__dict__.setdefault('cloud_listings', CloudListings())
     deadline = time.monotonic() + timeout
     binding_scope = (str(config), remote_for(profile, '').partition(':')[0])
-    digest, retired = listings.binding(binding_scope, identity)
+
+    def checked_binding(phase, stop, limit):
+        key = (binding_scope, profile['kind'], remote, phase)
+        return listings.binding(binding_scope, lambda: listings.check_identity(key, identity, stop, limit))
+
+    digest, retired = checked_binding('before', cancel, deadline)
     environment = cloud_trash.environment()
     recover_access = None
     if (sys.platform == 'linux' and not profile.get('external') and
@@ -323,23 +327,35 @@ def list_cloud(main, profile, directory, cancel, timeout=30, *, folder_id=None, 
                                  authentication=True) from None
             finally:
                 renewal_lock.release()
-    stable = False
-    for _ in range(2):
+
+    def verify(readers, limit):
+        nonlocal replacement
+        current, active = checked_binding('after', readers, limit)
+        if active is not retired:
+            replacement = (current, active)
+            raise connection_changed()
+
+    for attempt in range(2):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
-            break
+            raise connection_changed()
         key = (profile['kind'], str(config), remote, str(root), digest, folder_id)
-        rows = listings.read(key, command, cancel, remaining, environment=environment,
-                             kind=profile['kind'], retry_at=retry_at, recover_access=recover_access, retired=retired)
-        current, active = listings.binding(binding_scope, identity)
-        stable = active is retired
-        if stable or current is None:
+        replacement = None
+        try:
+            rows = listings.read(key, command, cancel, remaining, environment=environment,
+                                 kind=profile['kind'], retry_at=retry_at, recover_access=recover_access,
+                                 retired=retired, verify=verify)
+            if rows.warning:
+                # A timeout can consume the entire transport budget. Check
+                # the binding before returning any previously saved rows.
+                verify(cancel, time.monotonic() + timeout)
             break
-        # rclone can renew tokens during the query. Query the current
-        # configuration again before attaching its identity to any rows.
-        digest, retired = current, active
-    if not stable:
-        raise connection_changed()
+        except CloudError:
+            # A provider can renew the saved login during its query. Do not
+            # publish those rows until a new query confirms the new binding.
+            if attempt or replacement is None or replacement[0] is None:
+                raise
+            digest, retired = replacement
     recently_trashed = listings.trash_snapshot()
     result = []
     for row in rows:
