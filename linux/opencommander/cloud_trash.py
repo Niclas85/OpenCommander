@@ -248,20 +248,27 @@ def fresh_rows(scope, parent, cancel, *, deadline=None, recursive=False, propert
         raise
 
 
-def fresh_stamp(scope, parent, name, cancel, *, allow_missing=False, deadline=None):
+def fresh_stamp(scope, parent, name, cancel, *, allow_missing=False, deadline=None, canonical_folder=False):
     rows = fresh_rows(scope, parent, cancel, deadline=deadline)
     key = unicodedata.normalize('NFC', name).casefold()
     matches = [row for row in rows if isinstance(row.get('Name'), str) and
                unicodedata.normalize('NFC', row['Name']).casefold() == key]
     if allow_missing and not matches:
         return None
-    stamp = selection_stamp('', matches[0]) if len(matches) == 1 and matches[0]['Name'] == name else None
+    if len(matches) != 1:
+        raise SafetyError(CHANGED)
+    row = matches[0]
+    if row['Name'] != name and not (
+            canonical_folder and row.get('IsDir') is True and
+            unicodedata.normalize('NFC', row['Name']) == unicodedata.normalize('NFC', name)):
+        raise SafetyError(CHANGED)
+    stamp = selection_stamp('', row)
     if stamp is None:
         raise SafetyError(CHANGED)
     return list(stamp[1:])
 
 
-def directory_stamp(scope, cancel):
+def directory_stamp(scope, cancel, *, download=False):
     if folder := scope['folder']:
         parent, _, name = folder.rpartition('/')
         return fresh_stamp(scope, parent, name, cancel)
@@ -269,7 +276,10 @@ def directory_stamp(scope, cancel):
     # folder by exact name in its parent, inside the same configured remote.
     remote, _, start = scope['remote'].partition(':')
     parent, _, name = relative_path(start).rpartition('/')
-    return fresh_stamp(dict(scope, remote=remote + ':'), parent, name, cancel)
+    # Only an iCloud download may resolve a saved start folder with a
+    # different Unicode composition. Keep file and mutation checks exact.
+    return fresh_stamp(dict(scope, remote=remote + ':'), parent, name, cancel,
+                       canonical_folder=download and scope['kind'] == 'iclouddrive')
 
 
 def directory_scope(main, profile, directory, cancel):

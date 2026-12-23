@@ -2262,3 +2262,27 @@ def test_icloud_account_proof_at_drive_root(icloud_account, session):
         verify()
         verify(publishing=True)
         assert root['icloud_account'] == proof
+
+
+@pytest.mark.parametrize('variant', ['unique', 'duplicate', 'case', 'file', 'strict', 'other-provider', 'nested'])
+def test_icloud_start_folder_spelling(monkeypatch, variant):
+    from opencommander import cloud_trash
+
+    saved = 'Gru\u0308ße'
+    scope = dict(kind='pcloud' if variant == 'other-provider' else 'iclouddrive',
+                 remote='test:' + saved, folder=saved if variant == 'nested' else '')
+    name = 'grüße' if variant == 'case' else 'Grüße'
+    row = dict(Name=name, Path=name, IsDir=variant != 'file', ID='FOLDER::qa::one#v1', Size=-1)
+    rows = [row]
+    if variant == 'duplicate':
+        rows.append(dict(row, Name=saved, Path=saved, ID='FOLDER::qa::two#v1'))
+    monkeypatch.setattr(cloud_trash, 'fresh_rows', lambda *args, **kwargs: rows)
+
+    def lookup():
+        return cloud_trash.directory_stamp(scope, None, download=variant != 'strict')
+
+    if variant == 'unique':
+        assert lookup()[:2] == [row['ID'], True]
+    else:
+        with pytest.raises(cloud_trash.SafetyError):
+            lookup()

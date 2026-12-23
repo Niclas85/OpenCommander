@@ -148,7 +148,7 @@ def verify_download_identity(version, root, cancel, check, *, publishing=False):
         raise SafetyError(
             'iCloud-Ordnerkennung fehlt. Auftrag abbrechen und neu kopieren. / '
             'Missing iCloud parent ID. Cancel the transfer and copy again.')
-    identity, directory, *_ = cloud_trash.directory_stamp(dict(scope, folder=folder), cancel)
+    identity, directory, *_ = cloud_trash.directory_stamp(dict(scope, folder=folder), cancel, download=True)
     _verify_icloud_binding(version)
     if not directory or (expected and not cloud_trash.same_directory_identity('iclouddrive', expected, identity)):
         raise SafetyError(cloud_trash.CHANGED)
