@@ -3579,6 +3579,39 @@ def test_connections_disconnect_failure_clears_busy(window, app, monkeypatch, tm
     dialog.close()
 
 
+def test_manual_refresh_replaces_pending_cloud_check(window, app, monkeypatch):
+    from threading import Event
+    from opencommander import connections_ui, integrations
+
+    first_started, release_first = Event(), Event()
+    checks = []
+    window.online_profiles = [dict(id='oc_test', name='QA', kind='dropbox')]
+    monkeypatch.setattr(integrations, 'invoke', lambda *_: [])
+
+    def check(config, profile, cancel):
+        checks.append(cancel)
+        if len(checks) == 1:
+            first_started.set()
+            release_first.wait(5)
+            return 'unavailable'
+        return 'active'
+
+    monkeypatch.setattr(connections_ui, 'check_cloud', check)
+    window.connections()
+    dialog = window.connections_dialog
+    try:
+        wait(app, first_started.is_set)
+        dialog.refresh_button.click()
+        assert checks[0].is_set()
+        wait(app, lambda: dialog.check_cancel is None)
+        assert len(checks) == 2 and dialog.cloud_states == {'oc_test': 'active'}
+    finally:
+        release_first.set()
+    wait(app, lambda: not window.tasks and not dialog.pending)
+    assert dialog.cloud_states == {'oc_test': 'active'}
+    dialog.close()
+
+
 def test_connections_cloud_states_and_direct_repair(window, app, monkeypatch):
     from opencommander import cloud_listing, integrations, online_ui, rclone_runtime
     from PySide6.QtWidgets import QPushButton

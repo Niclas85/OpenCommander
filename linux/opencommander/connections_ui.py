@@ -367,8 +367,8 @@ class ConnectionsDialog(QDialog):
 
     def refresh(self):
         self.refresh_devices(quiet=False)
-        if self.check_cancel is None:
-            self.check_saved_clouds()
+        # A manual retry supersedes any probe started before connectivity returned.
+        self.check_saved_clouds()
 
     def refresh_devices(self, quiet=True):
         if self.main.disconnecting_device:
