@@ -9189,6 +9189,31 @@ def test_cloud_sign_in_again_distinguishes_previous_logins(window, monkeypatch, 
     dialog.close()
 
 
+def test_saved_location_actions_follow_language(window):
+    profile = dict(id='oc_saved', name='QA Online', kind='dropbox')
+    window.online_profiles = [profile]
+    window.online_locations()
+    dialog = window.online_dialog
+    for language in ('fr', 'ar', 'zh-Hans', 'de', 'en'):
+        window.language = language
+        window.setLayoutDirection(Qt.RightToLeft if language == 'ar' else Qt.LeftToRight)
+        dialog.retranslate_server_fields()
+        assert dialog.saved.layoutDirection() == Qt.LeftToRight
+        assert dialog.layoutDirection() == window.layoutDirection()
+        buttons = (dialog.open_button, dialog.login_button, dialog.edit_button,
+                   dialog.disconnect_button, dialog.hide_button)
+        if language == 'de':
+            expected = ['Im aktiven Bereich öffnen', 'Erneut anmelden', 'Bearbeiten', 'Trennen', 'Verknüpfung entfernen']
+        elif language == 'en':
+            expected = ['Open in active pane', 'Sign in again', 'Edit', 'Disconnect', 'Remove shortcut']
+        else:
+            expected = [window.tr_key(key) for key in ('connection_open', 'connection_repair', 'settings_edit_place',
+                                                        'connection_disconnect', 'settings_remove_shortcut')]
+        assert [button.text() for button in buttons] == expected
+        assert dialog.saved.currentData() == profile
+    dialog.close()
+
+
 def test_icloud_web_view_is_explicitly_separate_and_never_saves_authentication(window, app, monkeypatch):
     window.online_locations();dialog=window.online_dialog
     dialog.provider.setCurrentIndex(dialog.provider.findData('iclouddrive'))

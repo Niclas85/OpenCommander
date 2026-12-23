@@ -733,24 +733,22 @@ class OnlineDialog(QDialog):
         saved_layout = QVBoxLayout(self.saved_controls)
         saved_layout.setContentsMargins(0, 0, 0, 0)
         self.saved = QComboBox()
+        # Keep the arrow clear of Latin profile names in a mirrored dialog,
+        # as for the provider selector. Qt still shapes RTL text in the label.
+        self.saved.setLayoutDirection(Qt.LeftToRight)
         saved_layout.addWidget(self.saved)
         row = QHBoxLayout()
-        open_button = QPushButton('Im aktiven Bereich öffnen' if self.de else 'Open in active pane')
-        open_button.clicked.connect(self.open_saved)
-        row.addWidget(open_button)
-        self.open_button = open_button
-        login_button = QPushButton('Erneut anmelden' if self.de else 'Sign in again')
-        login_button.clicked.connect(self.reconnect_saved)
-        row.addWidget(login_button)
-        edit_button = QPushButton('Bearbeiten' if self.de else 'Edit')
-        edit_button.clicked.connect(self.edit_saved)
-        row.addWidget(edit_button)
-        disconnect_button = QPushButton('Trennen' if self.de else 'Disconnect')
-        disconnect_button.clicked.connect(self.disconnect_saved)
-        row.addWidget(disconnect_button)
-        hide_button = QPushButton('Verknüpfung entfernen' if self.de else 'Remove shortcut')
-        hide_button.clicked.connect(self.remove_saved)
-        row.addWidget(hide_button)
+        self.open_button = QPushButton()
+        self.login_button = QPushButton()
+        self.edit_button = QPushButton()
+        self.disconnect_button = QPushButton()
+        self.hide_button = QPushButton()
+        self.translate_saved_actions()
+        for button, action in ((self.open_button, self.open_saved), (self.login_button, self.reconnect_saved),
+                               (self.edit_button, self.edit_saved), (self.disconnect_button, self.disconnect_saved),
+                               (self.hide_button, self.remove_saved)):
+            button.clicked.connect(action)
+            row.addWidget(button)
         saved_layout.addLayout(row)
         trust_button = QPushButton('SSH-Serverschlüssel prüfen …' if self.de else 'Check SSH host key …')
         trust_button.clicked.connect(self.check_hostkey)
@@ -908,7 +906,20 @@ class OnlineDialog(QDialog):
     def de(self):
         return self.main.language == 'de'
 
+    def translate_saved_actions(self):
+        def label(key, english, german):
+            if self.main.language in ('en', 'de'):
+                return german if self.de else english
+            return self.main.tr_key(key)
+
+        self.open_button.setText(label('connection_open', 'Open in active pane', 'Im aktiven Bereich öffnen'))
+        self.login_button.setText(label('connection_repair', 'Sign in again', 'Erneut anmelden'))
+        self.edit_button.setText(label('settings_edit_place', 'Edit', 'Bearbeiten'))
+        self.disconnect_button.setText(label('connection_disconnect', 'Disconnect', 'Trennen'))
+        self.hide_button.setText(label('settings_remove_shortcut', 'Remove shortcut', 'Verknüpfung entfernen'))
+
     def retranslate_server_fields(self):
+        self.translate_saved_actions()
         self.setLayoutDirection(self.main.layoutDirection())
         self.name.setPlaceholderText(self.main.tr_key('server_name'))
         self.cancel_button.setText(self.main.tr_key('cancel'))

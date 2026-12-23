@@ -925,6 +925,188 @@ ICLOUD_SETUP = {
 }
 
 
+# Linux-specific wording and actions added after the macOS reference.
+SHARE_KEYS = ('share_title', 'share_link', 'share_create', 'share_copy', 'share_open', 'share_disclosure')
+SHARE_TEXT = {
+    'de': ('Teilen mit Link', 'Freigabelink', 'Link erstellen', 'Link kopieren', 'Link öffnen',
+         '„Link erstellen“ erstellt oder verwendet eine Freigabe. Jeder mit dem Link kann die Datei oder den '
+         'Ordnerinhalt lesen. Der Link läuft nicht automatisch ab. Rechte lassen sich auf der Website des '
+         'Dienstes verwalten.'),
+    'en': ('Share with link', 'Share link', 'Create link', 'Copy link', 'Open link',
+         'Create link creates or retrieves a share. Anyone with the link can read the file or folder contents. '
+         'The link does not expire automatically. Manage permissions on the provider website.'),
+    'fr': ('Partager par lien', 'Lien de partage', 'Créer le lien', 'Copier le lien', 'Ouvrir le lien',
+         'Créer le lien crée ou récupère un partage. Toute personne disposant du lien peut lire le fichier ou '
+         'le contenu du dossier. Le lien n’expire pas automatiquement. Gérez les autorisations sur le site du '
+         'fournisseur.'),
+    'es': ('Compartir mediante enlace', 'Enlace para compartir', 'Crear enlace', 'Copiar enlace', 'Abrir enlace',
+         'Crear enlace crea o recupera un enlace compartido. Cualquiera que tenga el enlace puede leer el '
+         'archivo o el contenido de la carpeta. El enlace no caduca automáticamente. Gestiona los permisos en '
+         'el sitio del proveedor.'),
+    'it': ('Condividi tramite link', 'Link di condivisione', 'Crea link', 'Copia link', 'Apri link',
+         'Crea link crea o recupera un link di condivisione. Chiunque abbia il link può leggere il file o il '
+         'contenuto della cartella. Il link non scade automaticamente. Gestisci le autorizzazioni sul sito del '
+         'fornitore.'),
+    'pt': ('Partilhar por ligação', 'Ligação de partilha', 'Criar ligação', 'Copiar ligação', 'Abrir ligação',
+         'Criar ligação cria ou recupera uma partilha. Qualquer pessoa com a ligação pode ler o ficheiro ou o '
+         'conteúdo da pasta. A ligação não expira automaticamente. Faça a gestão das permissões no site do '
+         'fornecedor.'),
+    'nl': ('Delen via link', 'Deellink', 'Link maken', 'Link kopiëren', 'Link openen',
+         'Link maken maakt een deellink aan of haalt een bestaande link op. Iedereen met de link kan het '
+         'bestand of de inhoud van de map lezen. De link verloopt niet automatisch. Beheer de machtigingen op '
+         'de website van de aanbieder.'),
+    'zh-Hans': ('通过链接共享', '共享链接', '创建链接', '复制链接', '打开链接',
+         '“创建链接”会创建或获取共享链接。拥有链接的任何人都可以读取文件或文件夹内容。链接不会自动失效。请在服务提供商的网站上管理权限。'),
+    'ja': ('リンクで共有', '共有リンク', 'リンクを作成', 'リンクをコピー', 'リンクを開く',
+         '「リンクを作成」で共有リンクを作成するか、既存のリンクを取得します。リンクを知っている人は誰でも、ファイルやフォルダーの内容を閲覧できます。リンクは自動で期限切れになりません。権限はサービス提供元のウェブサイトで管理してください。'),
+    'ko': ('링크로 공유', '공유 링크', '링크 만들기', '링크 복사', '링크 열기',
+         '‘링크 만들기’는 공유 링크를 만들거나 기존 링크를 가져옵니다. 링크가 있는 사람은 누구나 파일이나 폴더 내용을 읽을 수 있습니다. 링크는 자동으로 만료되지 않습니다. 서비스 '
+         '제공업체 웹사이트에서 권한을 관리하세요.'),
+    'ar': ('مشاركة عبر رابط', 'رابط المشاركة', 'إنشاء رابط', 'نسخ الرابط', 'فتح الرابط',
+         'ينشئ خيار «إنشاء رابط» رابط مشاركة أو يسترجع رابطًا موجودًا. يمكن لأي شخص لديه الرابط قراءة الملف أو '
+         'محتويات المجلد. لا تنتهي صلاحية الرابط تلقائيًا. يمكنك إدارة الأذونات على موقع مزوّد الخدمة.'),
+    'hi': ('लिंक से साझा करें', 'साझा करने का लिंक', 'लिंक बनाएँ', 'लिंक कॉपी करें', 'लिंक खोलें',
+         '“लिंक बनाएँ” से नया साझा लिंक बनता है या मौजूदा लिंक मिलता है। जिसके पास लिंक है वह फ़ाइल या फ़ोल्डर '
+         'की सामग्री पढ़ सकता है। लिंक अपने आप समाप्त नहीं होता। अनुमतियाँ सेवा प्रदाता की वेबसाइट पर प्रबंधित '
+         'करें।'),
+    'ru': ('Доступ по ссылке', 'Ссылка для общего доступа', 'Создать ссылку', 'Копировать ссылку',
+         'Открыть ссылку',
+         'Действие «Создать ссылку» создаёт новую ссылку или получает существующую. Любой, у кого есть ссылка, '
+         'сможет читать файл или содержимое папки. Срок действия ссылки не истекает автоматически. Управляйте '
+         'разрешениями на сайте поставщика.'),
+    'tr': ('Bağlantıyla paylaş', 'Paylaşım bağlantısı', 'Bağlantı oluştur', 'Bağlantıyı kopyala', 'Bağlantıyı aç',
+         '“Bağlantı oluştur” yeni bir paylaşım bağlantısı oluşturur veya mevcut bağlantıyı getirir. Bağlantıya '
+         'sahip herkes dosyayı veya klasörün içeriğini okuyabilir. Bağlantının süresi otomatik olarak dolmaz. '
+         'İzinleri sağlayıcının web sitesinden yönetin.'),
+    'pl': ('Udostępnij przez link', 'Link do udostępniania', 'Utwórz link', 'Skopiuj link', 'Otwórz link',
+         'Opcja „Utwórz link” tworzy link do udostępniania lub pobiera istniejący. Każdy, kto ma link, może '
+         'odczytać plik lub zawartość folderu. Link nie wygasa automatycznie. Uprawnieniami można zarządzać na '
+         'stronie dostawcy.'),
+    'id': ('Bagikan melalui tautan', 'Tautan berbagi', 'Buat tautan', 'Salin tautan', 'Buka tautan',
+         '“Buat tautan” membuat tautan berbagi atau mengambil tautan yang sudah ada. Siapa pun yang memiliki '
+         'tautan dapat membaca berkas atau isi folder. Tautan tidak kedaluwarsa secara otomatis. Kelola izin '
+         'di situs web penyedia.'),
+    'vi': ('Chia sẻ bằng liên kết', 'Liên kết chia sẻ', 'Tạo liên kết', 'Sao chép liên kết', 'Mở liên kết',
+         '“Tạo liên kết” tạo liên kết chia sẻ hoặc lấy liên kết hiện có. Bất kỳ ai có liên kết đều có thể đọc '
+         'tệp hoặc nội dung thư mục. Liên kết không tự hết hạn. Quản lý quyền trên trang web của nhà cung cấp.'),
+    'th': ('แชร์ผ่านลิงก์', 'ลิงก์สำหรับแชร์', 'สร้างลิงก์', 'คัดลอกลิงก์', 'เปิดลิงก์',
+         '“สร้างลิงก์” จะสร้างหรือเรียกใช้ลิงก์แชร์ที่มีอยู่ '
+         'ทุกคนที่มีลิงก์สามารถอ่านไฟล์หรือเนื้อหาของโฟลเดอร์ได้ ลิงก์ไม่หมดอายุโดยอัตโนมัติ '
+         'จัดการสิทธิ์ได้ที่เว็บไซต์ของผู้ให้บริการ'),
+    'uk': ('Поділитися за посиланням', 'Посилання для спільного доступу', 'Створити посилання',
+         'Копіювати посилання', 'Відкрити посилання',
+         'Дія «Створити посилання» створює нове посилання або отримує наявне. Кожен, хто має посилання, може '
+         'читати файл або вміст папки. Термін дії посилання не завершується автоматично. Керуйте дозволами на '
+         'сайті постачальника.'),
+    'sv': ('Dela via länk', 'Delningslänk', 'Skapa länk', 'Kopiera länk', 'Öppna länk',
+         'Skapa länk skapar en delningslänk eller hämtar en befintlig länk. Alla med länken kan läsa filen '
+         'eller mappens innehåll. Länken upphör inte automatiskt att gälla. Hantera behörigheterna på '
+         'leverantörens webbplats.'),
+}
+
+DESKTOP_STATUS_KEYS = ('connection_linux_accounts', 'history_error_space', 'preview_cloud_changed', 'checking_destination_name',
+ 'checking_destination_names', 'path_cancel', 'path_cancelled')
+DESKTOP_STATUS_TEXT = {
+    'de': ('Linux-Online-Konten öffnen',
+         'Auf dem Ziellaufwerk ist nicht genügend freier Speicherplatz vorhanden. Geben Sie dort Speicherplatz '
+         'frei und versuchen Sie es erneut.',
+         'Die Cloud-Auswahl hat sich geändert. Aktualisiere die Dateiliste.', 'Zielname wird geprüft …',
+         'Zielnamen werden geprüft …', 'Pfadprüfung abbrechen', 'Pfadprüfung abgebrochen.'),
+    'en': ('Open Linux Online Accounts',
+         'There is not enough free space on the destination drive. Free up space there and try again.',
+         'The cloud selection changed. Refresh the file list.', 'Checking destination name …',
+         'Checking destination names …', 'Cancel path check', 'Path check cancelled.'),
+    'fr': ('Ouvrir les comptes en ligne de Linux',
+         'L’espace libre sur le lecteur de destination est insuffisant. Libérez de l’espace sur ce lecteur et '
+         'réessayez.',
+         'La sélection en ligne a changé. Actualisez la liste des fichiers.',
+         'Vérification du nom de destination…', 'Vérification des noms de destination…',
+         'Annuler la vérification du chemin', 'Vérification du chemin annulée.'),
+    'es': ('Abrir las cuentas en línea de Linux',
+         'No hay suficiente espacio libre en la unidad de destino. Libera espacio en esa unidad y vuelve a '
+         'intentarlo.',
+         'La selección en la nube ha cambiado. Actualiza la lista de archivos.',
+         'Comprobando el nombre de destino…', 'Comprobando los nombres de destino…',
+         'Cancelar comprobación de ruta', 'Comprobación de ruta cancelada.'),
+    'it': ('Apri gli account online di Linux',
+         'Lo spazio libero sull’unità di destinazione è insufficiente. Libera spazio su questa unità e '
+         'riprova.',
+         'La selezione nel cloud è cambiata. Aggiorna l’elenco dei file.', 'Verifica del nome di destinazione…',
+         'Verifica dei nomi di destinazione…', 'Annulla verifica del percorso',
+         'Verifica del percorso annullata.'),
+    'pt': ('Abrir contas online do Linux',
+         'Não há espaço livre suficiente na unidade de destino. Libere espaço nessa unidade e tente novamente.',
+         'A seleção na nuvem mudou. Atualize a lista de arquivos.', 'Verificando o nome de destino…',
+         'Verificando os nomes de destino…', 'Cancelar verificação do caminho',
+         'Verificação do caminho cancelada.'),
+    'nl': ('Onlineaccounts van Linux openen',
+         'Er is onvoldoende vrije ruimte op het doelstation. Maak daar ruimte vrij en probeer het opnieuw.',
+         'De selectie in de cloud is gewijzigd. Vernieuw de bestandslijst.', 'Doelnaam controleren…',
+         'Doelnamen controleren…', 'Padcontrole annuleren', 'Padcontrole geannuleerd.'),
+    'zh-Hans': ('打开 Linux 在线账户', '目标驱动器的可用空间不足。请释放目标驱动器上的空间，然后重试。', '所选云端项目已更改。请刷新文件列表。', '正在检查目标名称…', '正在检查各项目的目标名称…',
+         '取消路径检查', '已取消路径检查。'),
+    'ja': ('Linux のオンラインアカウントを開く', 'コピー先のドライブに十分な空き容量がありません。空き容量を確保してから、もう一度お試しください。',
+         '選択したクラウド上の項目が変更されました。ファイル一覧を更新してください。', '保存先の名前を確認中…', '各項目の保存先の名前を確認中…', 'パスの確認をキャンセル',
+         'パスの確認をキャンセルしました。'),
+    'ko': ('Linux 온라인 계정 열기', '대상 드라이브의 여유 공간이 부족합니다. 여유 공간을 확보한 후 다시 시도하세요.',
+         '선택한 클라우드 항목이 변경되었습니다. 파일 목록을 새로 고치세요.', '대상 이름 확인 중…', '각 항목의 대상 이름 확인 중…', '경로 확인 취소',
+         '경로 확인이 취소되었습니다.'),
+    'ar': ('فتح حسابات Linux عبر الإنترنت',
+         'لا توجد مساحة خالية كافية على محرك الأقراص الوجهة. حرّر بعض المساحة على محرك الأقراص هذا ثم أعد '
+         'المحاولة.',
+         'تغيّرت العناصر المحددة في السحابة. حدّث قائمة الملفات.', 'جارٍ التحقق من اسم الوجهة…',
+         'جارٍ التحقق من أسماء الوجهات…', 'إلغاء التحقق من المسار', 'أُلغي التحقق من المسار.'),
+    'hi': ('Linux के ऑनलाइन खाते खोलें',
+         'गंतव्य ड्राइव पर पर्याप्त खाली जगह नहीं है। वहाँ कुछ जगह खाली करें और फिर से कोशिश करें।',
+         'क्लाउड में चुने गए आइटम बदल गए हैं। फ़ाइल सूची रीफ़्रेश करें।', 'गंतव्य नाम की जाँच हो रही है…',
+         'गंतव्य नामों की जाँच हो रही है…', 'पथ की जाँच रद्द करें', 'पथ की जाँच रद्द कर दी गई।'),
+    'ru': ('Открыть сетевые учётные записи Linux',
+         'На целевом диске недостаточно свободного места. Освободите место на нём и повторите попытку.',
+         'Выбранные объекты в облаке изменились. Обновите список файлов.', 'Проверка имени назначения…',
+         'Проверка имён назначения…', 'Отменить проверку пути', 'Проверка пути отменена.'),
+    'tr': ('Linux çevrimiçi hesaplarını aç',
+         'Hedef sürücüde yeterli boş alan yok. Bu sürücüde yer açıp tekrar deneyin.',
+         'Bulutta seçilen öğeler değişti. Dosya listesini yenileyin.', 'Hedef adı denetleniyor…',
+         'Hedef adları denetleniyor…', 'Yol denetimini iptal et', 'Yol denetimi iptal edildi.'),
+    'pl': ('Otwórz konta online systemu Linux',
+         'Na dysku docelowym jest za mało wolnego miejsca. Zwolnij na nim miejsce i spróbuj ponownie.',
+         'Zaznaczone elementy w chmurze uległy zmianie. Odśwież listę plików.', 'Sprawdzanie nazwy docelowej…',
+         'Sprawdzanie nazw docelowych…', 'Anuluj sprawdzanie ścieżki', 'Anulowano sprawdzanie ścieżki.'),
+    'id': ('Buka akun daring Linux',
+         'Ruang kosong di drive tujuan tidak mencukupi. Kosongkan sebagian ruang di drive tersebut, lalu coba '
+         'lagi.',
+         'Pilihan di cloud telah berubah. Segarkan daftar berkas.', 'Memeriksa nama tujuan…',
+         'Memeriksa nama tujuan setiap item…', 'Batalkan pemeriksaan jalur', 'Pemeriksaan jalur dibatalkan.'),
+    'vi': ('Mở tài khoản trực tuyến của Linux',
+         'Không đủ dung lượng trống trên ổ đĩa đích. Hãy giải phóng dung lượng trên ổ đĩa đó rồi thử lại.',
+         'Các mục đã chọn trên đám mây đã thay đổi. Hãy làm mới danh sách tệp.', 'Đang kiểm tra tên đích…',
+         'Đang kiểm tra tên đích của từng mục…', 'Hủy kiểm tra đường dẫn', 'Đã hủy kiểm tra đường dẫn.'),
+    'th': ('เปิดบัญชีออนไลน์ของ Linux',
+         'พื้นที่ว่างบนไดรฟ์ปลายทางไม่เพียงพอ เพิ่มพื้นที่ว่างในไดรฟ์นั้นแล้วลองอีกครั้ง',
+         'รายการที่เลือกในคลาวด์มีการเปลี่ยนแปลง โปรดรีเฟรชรายการไฟล์', 'กำลังตรวจสอบชื่อปลายทาง…',
+         'กำลังตรวจสอบชื่อปลายทางของแต่ละรายการ…', 'ยกเลิกการตรวจสอบเส้นทาง', 'ยกเลิกการตรวจสอบเส้นทางแล้ว'),
+    'uk': ('Відкрити мережеві облікові записи Linux',
+         'На цільовому диску недостатньо вільного місця. Звільніть місце на ньому й повторіть спробу.',
+         'Вибрані об’єкти у хмарі змінилися. Оновіть список файлів.', 'Перевірка назви призначення…',
+         'Перевірка назв призначення…', 'Скасувати перевірку шляху', 'Перевірку шляху скасовано.'),
+    'sv': ('Öppna onlinekonton i Linux',
+         'Det finns inte tillräckligt med ledigt utrymme på målenheten. Frigör utrymme där och försök igen.',
+         'Markeringen i molnet har ändrats. Uppdatera fillistan.', 'Kontrollerar målnamnet…',
+         'Kontrollerar målnamnen…', 'Avbryt sökvägskontroll', 'Sökvägskontrollen avbröts.'),
+}
+
+ICLOUD_ERRORS_KEYS = ('icloud_error_network', 'icloud_error_credentials', 'icloud_error_limit', 'icloud_error_unavailable')
+ICLOUD_ERRORS_TEXT = {
+    'fr': ('Vérifiez votre connexion réseau et réessayez de vous connecter à iCloud.',
+         'Identifiant Apple ou mot de passe incorrect. Reconnectez-vous.',
+         'Trop de demandes. Veuillez patienter.', 'iCloud est temporairement indisponible. Réessayez.'),
+    'zh-Hans': ('请检查网络连接，然后重试 iCloud。', 'Apple 账户或密码错误。请重新登录。', '请求过多，请稍候。', 'iCloud 暂时不可用。请重试。'),
+    'ar': ('تحقّق من اتصال الشبكة وحاول الاتصال بـ iCloud مجددًا.',
+         'حساب Apple أو كلمة السر غير صحيحة. سجّل الدخول مجددًا.', 'طلبات كثيرة جدًا. يُرجى الانتظار.',
+         'خدمة iCloud غير متاحة مؤقتًا. حاول مجددًا.'),
+}
+
+
 def build():
     swift = snapshot('Localization.swift')
     picker = snapshot('ViewController+DialogsAndHistory.swift').split('static var languageChoices:', 1)[1].split('    func applyLanguage', 1)[0]
@@ -972,11 +1154,18 @@ def build():
             index = ('fr', 'ar', 'zh-Hans').index(code)
             messages.update((key, values[index]) for key, values in ICLOUD_SETUP.items())
         desktop = dict(zip(desktop_keys, DESKTOP_ADDITIONS[code], strict=True))
-        ordered_messages = {}
+        ordered_messages = dict(zip(SHARE_KEYS, SHARE_TEXT[code], strict=True))
+        status = dict(zip(DESKTOP_STATUS_KEYS, DESKTOP_STATUS_TEXT[code], strict=True))
+        messages['history_error_space'] = status.pop('history_error_space')
         for key, value in messages.items():
             ordered_messages[key] = value
+            if key == 'connection_add':
+                ordered_messages['connection_linux_accounts'] = status.pop('connection_linux_accounts')
+            if key == 'icloud_error_web_access' and code in ICLOUD_ERRORS_TEXT:
+                ordered_messages.update(zip(ICLOUD_ERRORS_KEYS, ICLOUD_ERRORS_TEXT[code], strict=True))
             for addition in DESKTOP_ADDITIONS_AFTER.get(key, ()):
                 ordered_messages[addition] = desktop[addition]
+        ordered_messages.update(status)
         messages = ordered_messages
         if any(not value.strip() or re.search(r'%(?:\d+\$)?[ds@]', value) for value in messages.values()):
             raise ValueError(f'Invalid Qt label for {code}')
