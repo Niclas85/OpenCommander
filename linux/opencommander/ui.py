@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QInputDialog, QMessageBox, QDialog, QTextEdit, QScrollArea, QDockWidget, QStyle, QFrame, QCheckBox,
     QStyledItemDelegate)
 
-from .filesystem import listing, archive_listing, mounted_locations, cloud_locations, remote_location, smb_mount_key, gvfs_ftp_location, Entry
+from .filesystem import listing, archive_listing, mounted_locations, cloud_locations, remote_location, smb_mount_key, smb_tree_location, gvfs_ftp_location, Entry
 from .archive_tree import ArchiveTree
 from .cloud_tree import CloudFolderModel
 from .archives import ARCHIVE_CHANGED, DRAG_EXPORT_LIFETIME, archive_snapshot, file_member, is_archive
@@ -992,11 +992,17 @@ class Pane(QFrame):
         from .external_cloud import root_for
 
         profile = None if self.archive else location(self.main, self.directory)
-        if profile is None:
+        if profile is not None:
+            self.cloud_tree.open(profile, root_for(self.main, profile))
+        elif not self.archive and self.remote and (share := smb_tree_location(self.directory)):
+            key, root = share
+            label = next((row['name'] for row in self.main.integration_locations if row.get('path') == str(root)),
+                         root.name)
+            self.cloud_tree.open_share(key, root, label)
+        else:
             self.use_local_tree()
             self.cloud_tree.leave()
             return False
-        self.cloud_tree.open(profile, root_for(self.main, profile))
         if self.tree.model() is not self.cloud_tree:
             self.tree.drop_hover.clear()
             self.tree.setModel(self.cloud_tree)
@@ -1319,7 +1325,7 @@ class Pane(QFrame):
                     self.archive_tree.clear()
                 else:
                     self.archive_tree.reveal(archive, entries, prefix, hidden)
-            elif profile and not error and self.tree.model() is self.cloud_tree:
+            elif not error and self.tree.model() is self.cloud_tree:
                 self.cloud_tree.set_folders(directory, entries if entries is not None else ())
             changed_hit = False
             if not error:

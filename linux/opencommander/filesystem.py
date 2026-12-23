@@ -320,17 +320,38 @@ def gvfs_ftp_location(directory):
 
 def smb_mount_key(directory):
     """Return the SMB share that owns a directory without contacting the server."""
+    match = _smb_mount(directory)
+    return match[0] if match else None
+
+
+def smb_tree_location(directory):
+    match = _smb_mount(directory)
+    if match is None:
+        return None
+    key, root, resolved = match
+    directory = Path(directory)
+    # Retain the entered path spelling. An alias to part of a share can expose
+    # only that branch and must not reveal unrelated siblings above the alias.
+    branch = directory
+    while resolved != root and branch.name == resolved.name:
+        branch = branch.parent
+        resolved = resolved.parent
+    return key, branch
+
+
+def _smb_mount(directory):
     if os.name == 'nt':
         return None
     path, mount = _linux_remote_location(directory)
     if mount is None:
         return None
+    root = Path(mount.root)
     if mount.filesystem in ('cifs', 'smb3', 'smbfs'):
-        return mount.mount_id, mount.root
+        return (mount.mount_id, mount.root), root, path
     if mount.filesystem == 'fuse.gvfsd-fuse':
-        relative = path.relative_to(mount.root).parts
+        relative = path.relative_to(root).parts
         if relative and relative[0].startswith('smb-share:'):
-            return mount.mount_id, relative[0]
+            return (mount.mount_id, relative[0]), root / relative[0], path
     return None
 
 

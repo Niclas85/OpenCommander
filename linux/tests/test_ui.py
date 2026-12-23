@@ -1244,6 +1244,58 @@ def test_cloud_tree_navigates_and_refreshes_provider_folders(window, app, cloud_
     assert right.location() == right_location and view.model() is model
 
 
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux SMB mount metadata')
+def test_smb_tree_reveals_selected_folder_while_listing_waits(window, app, monkeypatch):
+    from threading import Event
+    from opencommander import filesystem, ui
+    from opencommander.filesystem import Entry, LinuxMount
+
+    window.integration_timer.stop()
+    wait(app, lambda: not window.integration_scanning)
+    left, right = window.panes
+    local = left.directory
+    root = local / 'share'
+    folder = root / 'QA Ä %'
+    root.mkdir()
+    folder.mkdir()
+    monkeypatch.setattr(filesystem, 'linux_mounts', lambda: [
+        LinuxMount(str(root), 'cifs', '//qa.invalid/share', False, '17', '1', '/'),
+    ])
+    waiting, release, returned = Event(), Event(), Event()
+    local_listing = filesystem.listing
+
+    def list_folder(directory, hidden, cancel=None):
+        if directory == folder:
+            waiting.set()
+            assert release.wait(8)
+            returned.set()
+            return []
+        if directory == root:
+            return [Entry(folder.name, folder, True)]
+        return local_listing(directory, hidden, cancel)
+
+    monkeypatch.setattr(ui, 'listing', list_folder)
+    monkeypatch.setattr(filesystem, 'listing', list_folder)
+    try:
+        left.navigate(folder)
+        wait(app, waiting.is_set)
+        assert left.tree.model() is left.cloud_tree
+        selected = left.tree.currentIndex()
+        assert left.cloud_tree.path(selected) == folder
+        assert selected.data() == folder.name
+        assert left.path_edit.text() == str(folder)
+        right.navigate(local)
+        wait(app, lambda: right.listed_location[0] == local)
+        left.navigate(local)
+        wait(app, lambda: left.listed_location[0] == local)
+        assert left.tree.model() is left.tree_model
+    finally:
+        release.set()
+    wait(app, returned.is_set)
+    assert left.directory == local and left.tree.model() is left.tree_model
+
+
 @pytest.mark.parametrize('scenario', ['file', 'folder', 'folder_replaced', 'tab_changed', 'cancel'])
 def test_connection_actions_upload_to_the_verified_pane(window, app, monkeypatch, cloud_tree_fixture, scenario):
     from PySide6.QtCore import QTimer

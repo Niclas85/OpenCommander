@@ -1,4 +1,4 @@
-"""A lazy folder tree backed by the same provider listings as the file pane."""
+"""A lazy folder tree backed by the same remote listings as the file pane."""
 from collections import Counter
 from pathlib import Path
 import threading
@@ -25,14 +25,21 @@ class CloudFolderModel(QStandardItemModel):
         self.icon = view.style().standardIcon(QStyle.SP_DirIcon)
 
     def open(self, profile, root):
-        connection = profile['id'], profile['kind'], root, self.pane.main.hidden
+        self.open_connection((profile['id'], profile['kind']), root, profile['name'])
+        self.profile = dict(profile)
+
+    def open_share(self, key, root, name):
+        self.open_connection(('smb', key), root, name)
+        self.profile = None
+
+    def open_connection(self, identity, root, name):
+        connection = identity, root, self.pane.main.hidden
         if connection != self.connection:
             self.leave()
             self.connection = connection
             self.root = root
-            self.appendRow(self.new_item(root, profile['name']))
-        self.profile = dict(profile)
-        self.items[root].setText(profile['name'])
+            self.appendRow(self.new_item(root, name))
+        self.items[root].setText(name)
 
     def leave(self):
         for cancel in self.pending.values():
@@ -145,12 +152,20 @@ class CloudFolderModel(QStandardItemModel):
         if (directory is None or directory == self.pane.directory or directory in self.pending
                 or not self.pane.remote or self.pane.main.closing or self.view.model() is not self):
             return
+        from .filesystem import listing
         from .online_ui import list_cloud
         from .ui import Task
 
         cancel = self.pending[directory] = threading.Event()
         profile = self.profile
-        task = Task(lambda: list_cloud(self.pane.main, profile, directory, cancel))
+        hidden = self.pane.main.hidden
+
+        def work():
+            if profile is None:
+                return listing(directory, hidden, cancel)
+            return list_cloud(self.pane.main, profile, directory, cancel)
+
+        task = Task(work)
 
         def ready(rows, error):
             if self.pending.get(directory) is not cancel:
