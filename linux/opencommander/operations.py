@@ -1010,6 +1010,11 @@ class FileEngine:
                 self._save()
 
     def _undo_operation(self, operation, *, webdav_main=None):
+        from .cloud_targets import UNVERIFIED
+        # Matching bytes in a write-back cache cannot identify the server version.
+        if UNVERIFIED in operation.get('warnings', []):
+            raise SafetyError('Rückgängig nicht möglich. Die Serverversion kann nicht geprüft werden. / '
+                              'Cannot undo. The server version cannot be verified.')
         for record in list(reversed(operation['records'])):
             self.check_cancel()
             if record.get('drive_relocation'):

@@ -5126,6 +5126,14 @@ def test_external_writeback_move_waits_for_provider_bytes(window, app, monkeypat
         [card] = window.transfers.cards.values()
         assert window.tr_key('transfer_state_unconfirmed') in card.title.text()
         assert cloud_targets.UNVERIFIED in window.engine.history[-1]['warnings']
+        from opencommander.operations import SafetyError
+        operation = window.engine.history[-1]
+        with pytest.raises(SafetyError, match='server version'):
+            window.engine.undo(operation['id'])
+        assert window.engine.history[-1]['id'] == operation['id']
+        assert 'server version' in operation['undo_error']['message']
+        assert source.read_bytes() == target.read_bytes() == payload
+        assert not requests
         return
     wait(app, verifying.is_set)
     job, = window.engine.transfers.jobs()
