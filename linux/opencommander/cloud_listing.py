@@ -63,8 +63,11 @@ def provider_error(stderr, *, kind=None):
     ))
     status = re.search(r'(?m)(?:^\s*|:\s+|\bhttp(?:/[\d.]+)?\s+)(?:401(?:\s+unauthorized\b|\s*$)|unauthorized\s*$)', value)
     google_unauthorized = kind == 'drive' and re.search(r'\bgoogleapi: error 401[:,]', value)
-    if pcloud_token_rejected or any(term in value for term in (
-            'invalid_grant', 'invalid_access_token', 'invalid refresh token', 'refresh token expired', 'refresh token revoked',
+    # rclone may repeat the folder name before the diagnostic and in its path.
+    diagnostic = re.sub(r'\berror\s*:\s*[^\n]+?: (?=failed to list\b)', '', value)
+    oauth_error = re.search(r'(?<![\w/.-])(?:invalid_grant|invalid_access_token)\b(?![.-]\w)', diagnostic)
+    if pcloud_token_rejected or oauth_error or any(term in value for term in (
+            'invalid refresh token', 'refresh token expired', 'refresh token revoked',
             "token expired and there's no refresh token",
             "couldn't decrypt password", 'invalid credentials', 'invalid session')):
         return CloudError('Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Verbindungen erneut anmelden. / Sign in again',

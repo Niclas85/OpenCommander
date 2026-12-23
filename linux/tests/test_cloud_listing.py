@@ -286,6 +286,9 @@ def test_cancel_during_retry_wait_does_not_restart_query(monkeypatch):
     ('403 permission denied', False, False), ('401 Unauthorized', True, False),
     ('401 Unauthorized: invalid_grant', False, True), ('refresh token expired', False, True),
     ('Failed to lsjson: invalid_access_token', False, True),
+    ('HTTP 401 Unauthorized: invalid_access_token', False, True),
+    ('{"error_summary":"invalid_access_token/"}', False, True),
+    ('{"error":"invalid_grant"}', False, True),
     ('Failed to lsjson: expired_access_token', True, False),
     ("token expired and there's no refresh token - manually refresh with rclone config reconnect", False, True),
     ("pcloud error: Invalid 'access_token' provided. (2094)", False, True),
@@ -514,7 +517,8 @@ def test_distinct_cloud_identities_do_not_keep_each_other_alive(monkeypatch):
     assert not listing.readers and ('folder', 'first') not in listing.cache
 
 
-@pytest.mark.parametrize('name', ['Unauthorized report.txt', '401 report.txt'])
+@pytest.mark.parametrize('name', ['Unauthorized report.txt', '401 report.txt', 'invalid_access_token',
+                                   'invalid_grant', 'invalid_access_token report.txt'])
 @pytest.mark.parametrize('reason', ['HTTP 403 permission denied', 'object unavailable'])
 def test_provider_error_filename_is_not_an_authentication_response(name, reason):
     error = cloud_listing.provider_error(f'ERROR : {name}: Failed to list: {reason} /folder/{name}')
