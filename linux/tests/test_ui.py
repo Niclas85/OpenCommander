@@ -5536,6 +5536,7 @@ def test_history_localizes_a_saved_filesystem_failure_and_keeps_technical_detail
     card = window.history_panel.cards[0]
     summary = card.findChild(QLabel, 'historyWarning').text()
     assert 'L’espace libre' in summary and summary == window.status.text()
+    assert 'Libérez de l’espace' in summary and 'réessayez' in summary
     card.info_button.click()
     details = card.info_dialog.findChild(QTextEdit).toPlainText()
     assert 'fixture diagnostic' in details and summary in details
