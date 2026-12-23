@@ -24,6 +24,7 @@ KEYS = {
     'file': 'file', 'link': 'properties_link', 'filter': 'filter_names', 'ready': 'ready', 'empty': 'directory_empty',
     'error': 'transfer_failed', 'cancel': 'cancel', 'done': 'transfer_completed', 'active': 'connection_state_active',
     'replace': 'replace', 'provider_trash': 'move_to_trash', 'restore_provider_trash': 'cloud_open_provider_website',
+    'cloud_copy_online_path': 'cloud_copy_online_path', 'cloud_share_selection': 'cloud_share_selection',
     'provider_trash_title': 'cloud_provider_trash', 'provider_trash_restore_hint': 'cloud_provider_restore',
     'provider_trash_use_online': 'cloud_trash_open_online', 'connection_repair': 'cloud_sign_in_again',
     'connection_provider_site': 'cloud_open_provider_website', 'connection_disconnect': 'media_disconnect',

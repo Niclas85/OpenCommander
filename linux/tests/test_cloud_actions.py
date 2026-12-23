@@ -406,6 +406,29 @@ def test_cloud_context_capabilities_files_folders_multiselect(tmp_path):
     app.clipboard().clear()
 
 
+@pytest.mark.parametrize(('language', 'path_label', 'website_label'), [
+    ('fr', 'Copier le chemin en ligne', 'Ouvrir le site du fournisseur'),
+    ('ar', 'نسخ المسار على الإنترنت', 'فتح موقع مزوّد الخدمة'),
+    ('zh-Hans', '复制在线路径', '打开服务提供商的网站'),
+])
+def test_cloud_context_localizes_path_and_website_actions(tmp_path, language, path_label, website_label):
+    app = QApplication.instance() or QApplication([])
+    main, profile = main_fixture(tmp_path, 'iclouddrive')
+    main.language = language
+    entry = Entry('item', mount_path(tmp_path, profile['id']) / 'item', False)
+    pane = SimpleNamespace(main=main, archive=None, selected=lambda: [entry])
+    menu = QMenu()
+    cloud.add_cloud_actions(menu, pane)
+    share, copy, website = menu.actions()[-1].menu().actions()
+    assert not share.isEnabled()
+    assert copy.text() == path_label
+    assert website.text() == website_label
+    assert share.toolTip() == website_label
+    copy.trigger()
+    assert app.clipboard().text() == '/item'
+    app.clipboard().clear()
+
+
 @pytest.mark.parametrize('mod_time', ['', '0001-01-01T00:00:00Z'])
 def test_public_share_missing_version_stops_before_provider_access(tmp_path, monkeypatch, mod_time):
     main, profile = main_fixture(tmp_path)

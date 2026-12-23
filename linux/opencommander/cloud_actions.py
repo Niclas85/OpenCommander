@@ -274,21 +274,25 @@ def add_cloud_actions(menu, pane):
     if any(target[0]['id'] != profile['id'] for target in targets):
         return
     main = pane.main
-    de = main.language == 'de'
+    language = main.language
+    provider_site = text(language, 'connection_provider_site')
     menu.addSeparator()
     submenu = menu.addMenu('Online · ' + profile.get('name', profile.get('label', 'Cloud')))
     supported = profile['kind'] in LINK_PROVIDERS
     single_item = len(entries) == 1 and bool(relative)
     # Keep path copying available even when the listing cannot verify the object and its version.
     if not supported or not single_item or has_share_version(entries[0].cloud_stamp):
-        share = submenu.addAction(text(main.language, 'share_title') + ' …')
+        share = submenu.addAction(text(language, 'share_title') + ' …')
         share.setEnabled(supported and single_item and not main.closing)
         if not supported:
-            share.setToolTip('Für diesen Dienst Freigaben im Browser verwalten. / Manage sharing on the provider website.')
+            share.setToolTip(provider_site)
         elif not single_item:
-            share.setToolTip('Eine Datei oder einen Ordner auswählen. / Select one file or folder.')
+            share.setToolTip(text(language, 'cloud_share_selection'))
         share.triggered.connect(lambda: ShareDialog(main, profile, relative, entries[0]).exec())
-    copy = submenu.addAction('Online-Pfad kopieren' if de else 'Copy online path')
+    copy = submenu.addAction(text(language, 'cloud_copy_online_path'))
     copy.triggered.connect(lambda: QApplication.clipboard().setText('\n'.join('/' + target[1] for target in targets)))
-    browser = submenu.addAction('Freigaben im Cloud-Browser verwalten …' if de else 'Manage sharing on provider website …')
+    browser = submenu.addAction({
+        'de': 'Freigaben im Cloud-Browser verwalten …',
+        'en': 'Manage sharing on provider website …',
+    }.get(language, provider_site))
     browser.triggered.connect(lambda: QDesktopServices.openUrl(QUrl(PROVIDER_HOME[profile['kind']])))
