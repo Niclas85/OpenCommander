@@ -2917,7 +2917,8 @@ class MainWindow(QMainWindow):
                          if alias['kind'] == profile['kind'] and alias != profile]
             reserved += [(root, True) for root in cloud_trash.alias_roots(self, profile['kind'])]
         action.reserved = list(dict.fromkeys(reserved))
-        action.label = f'{self.tr_key("provider_trash" if profile else "trash")} · {len(paths)} {self.tr_key("items")}'
+        subject = paths[0].name if len(paths) == 1 else f'{len(paths)} {self.tr_key("items")}'
+        action.label = self.tr_key('provider_trash' if profile else 'trash') + ' · ' + subject
         def completed(operation, error):
             # Keep a replacement that arrived at the same path during the operation.
             removed_paths = acknowledged

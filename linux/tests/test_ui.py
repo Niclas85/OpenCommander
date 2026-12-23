@@ -13592,6 +13592,8 @@ def test_provider_trash_action_checks_transfer_paths_and_offers_web_restore(wind
     assert window.tr_key('provider_trash_restore_hint').format(provider=provider) in prompts[0][1]
     assert bool(window.operation_queue) == overlaps
     if overlaps:
+        assert window.status.text() == ' · '.join((
+            window.tr_key('provider_trash'), entry.name, window.tr_key('transfer_state_waiting')))
         assert not mutations
         blocker.state = 'complete'
         window.transfers.pump()
