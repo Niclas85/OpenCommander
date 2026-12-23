@@ -49,7 +49,8 @@ def provider_error(stderr, *, kind=None):
         return CloudError('Google-Anfragelimit der gemeinsamen Anwendung erreicht. Unter Einstellungen → Online-Orte '
                           'eine eigene Google-Client-ID verwenden und erneut anmelden. Bitte mindestens eine Minute warten. / '
                           'Google application quota exceeded; configure your own Google client ID and sign in again.', True, 60)
-    if any(term in value for term in ('ratelimitexceeded', 'rate_limit_exceeded', 'userratelimitexceeded',
+    graph_limit = kind == 'onedrive' and "couldn't list files: activitylimitreached:" in value
+    if graph_limit or any(term in value for term in ('ratelimitexceeded', 'rate_limit_exceeded', 'userratelimitexceeded',
                                       'quota exceeded', '429', 'too many requests')):
         return CloudError('Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden. / Provider rate limit; retry shortly', True)
     # rclone can report the Graph error code without the HTTP 503 status.

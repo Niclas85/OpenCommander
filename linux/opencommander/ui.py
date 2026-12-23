@@ -10,6 +10,7 @@ import os
 import shutil
 import sqlite3
 import stat
+import sys
 import tempfile
 import time
 import threading
@@ -787,6 +788,13 @@ class Pane(QFrame):
 
     def show_current_tab(self):
         tab = self.tabs.current()
+        self.restoring_parent = None
+        profile = self.main.saved_online_location(tab.directory)
+        if sys.platform == 'linux' and profile and profile['kind'] == 'onedrive' and not tab.archive:
+            from .external_cloud import root_for
+            if tab.directory != root_for(self.main, profile):
+                self.restoring_parent = tab.directory.parent
+                self.model.replace([])
         self.navigation, self.nav_index = tab.navigation, tab.nav_index
         self.navigate(*tab.location(), remember=not self.navigation)
         self.table.horizontalScrollBar().setValue(0)
@@ -844,6 +852,8 @@ class Pane(QFrame):
                 self.return_selection = previous_origin.name
             elif not archive and not previous_archive and previous_directory != directory and previous_directory.parent == directory:
                 self.return_selection = previous_directory.name
+        if directory != tab.directory or archive:
+            self.restoring_parent = None
         self.directory, self.archive, self.prefix = directory, archive, prefix
         if archive:
             self.archive_tree.prepare(archive)
@@ -991,8 +1001,9 @@ class Pane(QFrame):
             self.tree.drop_hover.clear()
             self.tree.setModel(self.cloud_tree)
             self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeToContents)
-        if self.cloud_tree.path(self.tree.currentIndex()) != self.directory:
-            self.cloud_tree.reveal(self.directory)
+        target = self.restoring_parent or self.directory
+        if self.cloud_tree.path(self.tree.currentIndex()) != target:
+            self.cloud_tree.reveal(target)
         return True
 
     def sync_tree(self):
@@ -1205,7 +1216,11 @@ class Pane(QFrame):
             timer.timeout.connect(waiting)
             timer.start()
         remote = self.remote
+        parent = self.restoring_parent
+        confirmed = None
+
         def work():
+            nonlocal confirmed
             if cancel.is_set():
                 return []
             if prefetched is not None and (not profile or profile['kind'] != 'pcloud'):
@@ -1216,6 +1231,18 @@ class Pane(QFrame):
                 from .online_ui import list_cloud
                 from .cloud_listing import CloudRows
                 options = {'retry_at': retry_at} if retry_at is not None else {}
+                if parent is not None:
+                    from .cloud_listing import CloudError
+                    folders = list_cloud(self.main, profile, parent, cancel, **options)
+                    if getattr(folders, 'warning', ''):
+                        error = CloudError('Aktuelle Ordnerbestätigung ausstehend. / Waiting for current folder listing.', True)
+                        error.retry_at = folders.retry_at
+                        raise error
+                    matches = [item for item in folders if item.name == directory.name]
+                    if len(matches) != 1 or not matches[0].directory or matches[0].link:
+                        raise CloudError('Gespeicherter Ordner fehlt. Pfad prüfen. / Saved folder missing. Check path.')
+                    confirmed = folders
+                    options = {}
                 rows = prefetched if prefetched is not None else list_cloud(self.main, profile, directory, cancel, **options)
                 entries = [entry for entry in rows if hidden or not entry.name.startswith('.')]
                 if profile['kind'] == 'pcloud':
@@ -1247,6 +1274,11 @@ class Pane(QFrame):
                 return
             self.loading_bar.hide()
             self.stop_loading.hide()
+            if confirmed is not None:
+                self.restoring_parent = None
+                if self.tree.model() is self.cloud_tree:
+                    self.cloud_tree.set_folders(parent, confirmed)
+                    self.cloud_tree.reveal(directory)
             warning = getattr(entries, 'warning', '')
             retryable = bool(getattr(error, 'retryable', False) or warning)
             self.retry_loading.setVisible(bool(error or warning))
@@ -1318,7 +1350,7 @@ class Pane(QFrame):
             self.selection_changed()
             if profile and retryable and self.cloud_retry_count < 3 and not cancel.is_set():
                 self.cloud_retry_count += 1
-                shared_deadline = getattr(entries, 'retry_at', None)
+                shared_deadline = getattr(error or entries, 'retry_at', None)
                 deadline = shared_deadline if shared_deadline is not None else time.monotonic() + self.cloud_retry_count * 10
 
                 def update_retry_countdown():

@@ -315,6 +315,13 @@ def test_onedrive_service_not_available(detail, retryable):
     assert not cloud_listing.provider_error(message, kind='drive').retryable
 
 
+def test_onedrive_activity_limit_without_numeric_status():
+    detail = "couldn't list files: activityLimitReached: Try later"
+    error = cloud_listing.provider_error(detail, kind='onedrive')
+    assert error.retryable and 'Provider rate limit' in str(error)
+    assert not cloud_listing.provider_error(detail, kind='drive').retryable
+
+
 def test_own_google_client_is_private_preserves_other_profiles_and_invalidates_old_token(tmp_path):
     import configparser
     import stat

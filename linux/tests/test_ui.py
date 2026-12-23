@@ -14460,3 +14460,44 @@ def test_connections_filtered_icloud_language_change(window, app, monkeypatch):
         label = locale['messages']['connection_linux_accounts']
         assert 'Linux' in label and (code == 'en' or label != accounts.text())
     dialog.close()
+
+
+@pytest.mark.parametrize('response', ['current', 'cached', 'missing'])
+def test_onedrive_tab_parent_confirmation(window, app, monkeypatch, cloud_tree_fixture, response):
+    import sys
+    from opencommander import online_ui
+    from opencommander.cloud_listing import CloudRows
+
+    if sys.platform != 'linux':
+        pytest.skip('Linux tab restoration')
+    root, parent, child, _, _, reads = cloud_tree_fixture
+    original = online_ui.list_cloud
+    expected_reads = 2 if response == "cached" else 1
+    pane = window.panes[0]
+
+    def listing(main, profile, directory, cancel):
+        entries = original(main, profile, directory, cancel)
+        if directory == parent:
+            if response == 'cached':
+                return CloudRows(entries, 'Cached listing')
+            if response == 'missing':
+                return []
+        return entries
+
+    monkeypatch.setattr(online_ui, 'list_cloud', listing)
+    pane.tabs.current().directory = child
+    pane.show_current_tab()
+    if response != 'current':
+        wait(app, lambda: pane.retry_loading.isVisible())
+        assert child not in reads and not pane.model.entries
+        assert pane.restoring_parent == parent
+        if response == 'missing':
+            assert 'Saved folder missing' in pane.message.text()
+            return
+        assert 'Waiting for current folder' in pane.message.text()
+        response = 'current'
+        pane.refresh()
+    wait(app, lambda: pane.listed_location == (child, None, ''))
+    assert reads.count(parent) == expected_reads
+    assert reads.count(child) == 1 and reads.index(parent) < reads.index(child)
+    assert pane.restoring_parent is None and pane.cloud_tree.path(pane.tree.currentIndex()) == child

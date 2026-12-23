@@ -138,6 +138,10 @@ class CloudFolderModel(QStandardItemModel):
 
     def load_branch(self, index):
         directory = self.path(index)
+        # A restored tab loads its parent before fetching the child. Reuse
+        # that result instead of starting another request on tree expansion.
+        if directory == self.pane.restoring_parent:
+            return
         if (directory is None or directory == self.pane.directory or directory in self.pending
                 or not self.pane.remote or self.pane.main.closing or self.view.model() is not self):
             return
