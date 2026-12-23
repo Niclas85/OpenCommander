@@ -773,7 +773,7 @@ def discard(engine, identifier, *, elapsed=0):
         raise
 
 
-def verify_mounts(guards):
+def verify_mounts(guards, *, sources=()):
     for guard in guards:
         expected = guard['mount']
         current = mount_identity(guard['path'])
@@ -784,6 +784,9 @@ def verify_mounts(guards):
             raise SafetyError('Online-Laufwerk nicht verbunden. Wieder verbinden und danach Fortsetzen wählen; '
                               'der Kopierstand bleibt gespeichert. / Reconnect the online drive, then resume; saved progress is retained: ' +
                               guard['path'])
+        if guard['path'] in sources:
+            raise SafetyError('Quelllaufwerk fehlt oder wurde ersetzt. Ursprüngliches Quelllaufwerk wieder verbinden. / '
+                              'Source drive missing or replaced. Reconnect the original source drive: ' + guard['path'])
         raise SafetyError(f'Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: {guard["path"]}')
 
 
@@ -955,7 +958,7 @@ def transfer(engine, identifier):
             raise SafetyError(google_documents.MOVE_REQUIRES_ORIGINAL)
         if native_move:
             google_relocation.verify_destination_scope(job.get('target_config'))
-        verify_mounts(job['guards'])
+        verify_mounts(job['guards'], sources=set(job['sources']))
         component_budget = prepare_component_budget(job)
         guards_by_path = {guard['path']: guard for guard in job['guards']}
         directory = Path(job['directory'])
@@ -1090,7 +1093,7 @@ def transfer(engine, identifier):
                 continue
             active_guards = [guards_by_path[path] for path in dict.fromkeys((str(source), job['directory']))
                              if path in guards_by_path]
-            verify_mounts(active_guards)
+            verify_mounts(active_guards, sources=(str(source),))
             if drop is not None:
                 verify_drop(drop, directory, (source,) if root['status'] == 'pending' else (), guards=guards_by_path)
             replacement = job.get('replacements', {}).get(str(source))
@@ -1195,7 +1198,7 @@ def transfer(engine, identifier):
                 store.save(job)
                 if (move and not retain_drive and replacement is None and not exists(target) and
                         (destination_scope is None or (direct_cloud and same_mount(source, target)))):
-                    verify_mounts(active_guards)
+                    verify_mounts(active_guards, sources=(str(source),))
                     if drop is not None:
                         verify_drop(drop, directory, (source,), guards=guards_by_path)
                     if cloud_target is not None:
@@ -1269,7 +1272,7 @@ def transfer(engine, identifier):
                     from .vfs_writeback import wait_for_publication
                     wait_for_publication(engine, stage / 'payload', lambda: store.file_checkpoints(identifier, index))
                 engine.report_transfer('publishing', source.name)
-                verify_mounts(active_guards)
+                verify_mounts(active_guards, sources=(str(source),))
                 if drop is not None:
                     verify_drop(drop, directory, guards=guards_by_path)
                 if archive is not None:
@@ -1307,7 +1310,7 @@ def transfer(engine, identifier):
                 for attempt in range(LOCAL_NAME_ATTEMPTS):
                     if rejected:
                         engine.check_cancel()
-                        verify_mounts(active_guards)
+                        verify_mounts(active_guards, sources=(str(source),))
                         if drop is not None:
                             verify_drop(drop, directory, guards=guards_by_path)
                         target = unique_path(directory, source.name, occupied=rejected,
@@ -1452,7 +1455,7 @@ def transfer(engine, identifier):
                             stamps.keys() == {'.'} and not stamps['.'][2]):
                         sha256 = store.file(identifier, index, '.')['digest']
                     cloud_readback.remember_publication(engine, record, destination_scope, stamps, sha256=sha256)
-            verify_mounts(active_guards)
+            verify_mounts(active_guards, sources=(str(source),))
             root['status'] = 'done'
             store.save(job)
             if not root.get('backup'):

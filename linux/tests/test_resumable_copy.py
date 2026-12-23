@@ -1992,7 +1992,7 @@ def test_unavailable_mount_does_not_erase_saved_progress(fixture, monkeypatch, k
         engine.transfers.save(saved)
     monkeypatch.setattr(copies, 'mount_identity', lambda _: None)
     resumed = FileEngine(engine.state_dir)
-    message='Drive missing' if kind=='local' else 'Reconnect the online drive'
+    message='Source drive missing or replaced. Reconnect the original source drive' if kind=='local' else 'Reconnect the online drive'
     with pytest.raises(SafetyError, match=message):
         run(resumed, saved)
     failed = resumed.transfers.get(job['id'])
