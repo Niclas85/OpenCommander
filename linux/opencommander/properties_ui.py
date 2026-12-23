@@ -302,6 +302,9 @@ def cloud_folder_size(main, profile, entry, cancel, *, selection=None, timeout=1
             except SafetyError:
                 report.errors += 1
                 continue
+            if child.get('Deleted') is True:
+                report.errors += 1
+                continue
             if directory and RECOVERY_DIRECTORY.fullmatch(name):
                 continue
             if child.get('IsLink') is True:

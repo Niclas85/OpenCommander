@@ -233,3 +233,36 @@ def test_cloud_properties_preserves_only_the_bound_account(tmp_path, monkeypatch
         data = properties_ui.cloud_properties(window, profile, entry, selection, threading.Event())
         assert data['path'] == 'Test Drive:/Native.docx'
         assert data['size'] is None
+
+
+@pytest.mark.parametrize('directory', [True, False])
+def test_onedrive_folder_size_skips_links_and_counts_deleted_once(tmp_path, monkeypatch, directory):
+    from types import SimpleNamespace
+    from opencommander.online_ui import mount_path, private_config
+
+    state = tmp_path / 'state'
+    config = private_config(state)
+    config.write_text('[oc_fixture]\ntype = onedrive\ndrive_id = qa-drive\n')
+    profile = dict(id='oc_fixture', kind='onedrive', name='OneDrive', remote_directory='QA')
+    main = SimpleNamespace(state_dir=state, online_profiles=[profile])
+    root = dict(Name='Folder', Path='Folder', ID='root', IsDir=True, Size=-1)
+    digest = cloud_trash.configuration_digest(config, 'oc_fixture:', 'onedrive')
+    entry = Entry('Folder', mount_path(state, profile['id']) / 'Folder', True,
+                  cloud_stamp=cloud_trash.selection_stamp(digest, root))
+    children = [
+        dict(Name='Own.txt', Path='Own.txt', ID='own', IsDir=False, Size=5),
+        dict(Name='Shared', Path='Shared', ID='link', IsDir=True, Size=-1, IsLink=True),
+        dict(Name='Removed', Path='Removed', ID='gone', IsDir=directory, Size=-1 if directory else 41, Deleted=True),
+    ]
+    calls = []
+
+    def query(command, cancel, deadline, *, environment):
+        calls.append(command[-1])
+        return {'oc_fixture:QA': [root], 'oc_fixture:QA/Folder': children}[command[-1]]
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'test-rclone')
+    report = properties_ui.cloud_folder_size(main, profile, entry, threading.Event())
+    assert calls == ['oc_fixture:QA', 'oc_fixture:QA/Folder', 'oc_fixture:QA']
+    assert (report['bytes'], report['files'], report['directories']) == (5, 1, 0)
+    assert report['errors'] == 1 and not report['complete']
