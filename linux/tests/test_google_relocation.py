@@ -108,9 +108,14 @@ class FakeBatchDrive(FakeDrive):
             self.objects[identifier] = dict(self.document, id=identifier, title=title, mimeType=mime)
         self.extra_rows = []
 
-    def list_rows(self, selection, relative, *args):
+    def list_rows(self, selection, relative, *args, **kwargs):
         if not relative:
             return super().list_rows(selection, relative, *args)
+        if relative not in self.folders:
+            parent, _, name = relative.rpartition('/')
+            folder = self.objects['project_folder']
+            if folder['title'] == name and folder['parents'] == [{'id': self.folders.get(parent)}]:
+                return []
         result = []
         for item in self.objects.values():
             if item['parents'][0]['id'] != self.folders[relative]:
@@ -198,6 +203,30 @@ def test_drive_folder_metadata_move_and_undo_preserve_child_ids(tmp_path, monkey
     assert drive.document['title'] == 'Projekt' and drive.document['parents'] == [{'id': 'folder_left'}]
     assert drive.list_rows(selection, selection['relative']) == children
     assert len(drive.patches) == 2 and not reopened.history
+
+
+def test_drive_folder_rename_resume_undo_refuses_changed_child(tmp_path, monkeypatch):
+    drive = FakeFolderDrive(tmp_path / 'drive.conf', monkeypatch)
+    engine = FileEngine(tmp_path / 'state')
+    selection = drive.selection()
+    source = tmp_path / selection['relative']
+    destination = source.with_name('pROJEKT')
+
+    # The rename is acknowledged by Drive, but the caller loses its reply.
+    drive.lose_response = True
+    with pytest.raises(SafetyError, match='Google operation not confirmed'):
+        google_relocation.relocate(engine, selection, source, destination,
+                                   'left/pROJEKT', 'rename')
+
+    record = FileEngine(engine.state_dir).history[0]['records'][0]
+    assert record['drive_relocation'].get('descendants')
+    assert not record['drive_relocation'].get('after')
+    drive.children[0] = dict(drive.children[0], ModTime='2026-01-02T00:00:00Z')
+    reopened = FileEngine(engine.state_dir)
+    with pytest.raises(SafetyError, match='Cloud selection changed'):
+        reopened.undo()
+    assert drive.document['title'] == 'pROJEKT'
+    assert len(drive.patches) == 1 and len(reopened.history) == 1
 
 
 @pytest.mark.parametrize('lost_step', ['forward', 'undo'])

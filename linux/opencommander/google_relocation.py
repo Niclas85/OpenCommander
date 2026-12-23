@@ -183,6 +183,7 @@ def require_visible(session, relative, revision):
     parent, _, name = cloud_trash.relative_path(relative).rpartition('/')
     row = matching(session.siblings(parent), name)
     require_listed_revision(session, row, name, session.parent(parent), revision)
+    return row
 
 
 def require_listed_revision(session, row, name, parent, revision):
@@ -291,6 +292,22 @@ def relocate(engine, selection, source, target, target_relative, label, *, keep_
         engine.finish(operation)
 
 
+def folder_contents(session, relative, row):
+    stamp = cloud_trash.selection_stamp(session.digest, row)
+    if stamp is None:
+        raise SafetyError(cloud_trash.CHANGED)
+    selection = dict(session.selection, relative=relative, stamp=list(stamp))
+    tree = google_documents.read_tree(selection, session.engine.cancel, session.engine.check_cancel)
+    return google_documents.descendant_digest(tree)
+
+
+def verify_relocation_location(session, relative, revision, proof):
+    row = require_visible(session, relative, revision)
+    contents = proof.get('descendants')
+    if contents is not None and folder_contents(session, relative, row) != contents:
+        raise SafetyError(cloud_trash.CHANGED)
+
+
 def publish_relocation(engine, operation, session, before, source, target, target_relative, title, parent):
     engine.check_cancel()
     parent_path, _, name = target_relative.rpartition('/')
@@ -300,6 +317,10 @@ def publish_relocation(engine, operation, session, before, source, target, targe
     engine.check_cancel()
     proof = dict(selection=session.selection, identity=session.identity, before=before, target_relative=target_relative,
                  title=title, parent=parent)
+    if session.directory:
+        source_relative = session.selection['relative']
+        row = require_visible(session, source_relative, before)
+        proof['descendants'] = folder_contents(session, source_relative, row)
     record = dict(source=str(source), destination=str(target), kind='move', backup=None, snapshot=None,
                   reverted=False, drive_relocation=proof)
     with engine.history_lock:
@@ -310,7 +331,7 @@ def publish_relocation(engine, operation, session, before, source, target, targe
             operation['records'].pop()
             raise
     proof['after'] = change(session, before, title, parent)
-    require_visible(session, target_relative, proof['after'])
+    verify_relocation_location(session, target_relative, proof['after'], proof)
     with engine.history_lock:
         engine.save()
 
@@ -453,7 +474,7 @@ def restore_proof(engine, proof, *, frozen=None):
     unmoved = (frozen is not None and saved is None and
                all(current[key] == before[key] for key in ('title', 'parent', 'mime')))
     if current == before or unmoved or (proof.get('undoing') and saved and relocated(saved, current, before['title'], before['parent'])):
-        require_visible(session, source, current)
+        verify_relocation_location(session, source, current, proof)
         if folder_digest is not None:
             verify_frozen_export(session, current, source, frozen, folder_digest)
     else:
@@ -465,7 +486,7 @@ def restore_proof(engine, proof, *, frozen=None):
             if frozen is None or not same_export_metadata(current, saved):
                 raise SafetyError(cloud_trash.CHANGED)
             current = verify_frozen_export(session, current, proof['target_relative'], frozen, folder_digest)
-        require_visible(session, proof['target_relative'], current)
+        verify_relocation_location(session, proof['target_relative'], current, proof)
         parent_path, _, name = source.rpartition('/')
         occupied = matching(session.siblings(parent_path), name)
         if session.parent(parent_path) != before['parent'] or (occupied and occupied.get('ID') != before['id']):
@@ -473,7 +494,7 @@ def restore_proof(engine, proof, *, frozen=None):
         proof['undoing'] = True
         engine.save()
         restored = change(session, current, before['title'], before['parent'])
-        require_visible(session, source, restored)
+        verify_relocation_location(session, source, restored, proof)
 
 
 def restore(engine, operation, record):
