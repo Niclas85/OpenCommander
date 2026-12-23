@@ -798,6 +798,16 @@ def verify_mounts(guards, *, sources=()):
                                       'Different source drive connected. Reconnect the original source drive: ' + guard['path'])
             raise SafetyError('Quelllaufwerk fehlt oder wurde ersetzt. Ursprüngliches Quelllaufwerk wieder verbinden. / '
                               'Source drive missing or replaced. Reconnect the original source drive: ' + guard['path'])
+        if expected and expected.get('filesystem') == 'exfat':
+            uuid = expected.get('volume', {}).get('uuid')
+            if uuid and expected.get('root'):
+                if not current or current.get('root') != expected['root']:
+                    raise SafetyError('Ziellaufwerk nicht verbunden. Original wieder verbinden. / '
+                                      'Destination drive disconnected. Reconnect the original destination drive: ' + guard['path'])
+                current_uuid = current.get('volume', {}).get('uuid')
+                if current_uuid and current_uuid != uuid:
+                    raise SafetyError('Anderes Ziellaufwerk verbunden. Original wieder verbinden. / '
+                                      'Different destination drive connected. Reconnect the original destination drive: ' + guard['path'])
         raise SafetyError(f'Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: {guard["path"]}')
 
 

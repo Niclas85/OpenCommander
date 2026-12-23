@@ -2309,3 +2309,22 @@ def test_source_drive_message_requires_confirmed_volume_identity(monkeypatch, ob
         resumable_copy.verify_mounts([dict(path=path, mount=saved)], sources=[path])
     assert 'Reconnect the original source drive' in str(error.value)
     assert path in str(error.value)
+
+
+@pytest.mark.parametrize('observed, expected', [
+    (None, 'Destination drive disconnected'),
+    (dict(root='/', volume=dict(uuid='system')), 'Destination drive disconnected'),
+    (dict(root='/media/test', volume=dict(uuid='second')), 'Different destination drive connected'),
+    (dict(root='/media/test'), 'Drive missing or replaced'),
+])
+def test_exfat_destination_message_requires_confirmed_volume_identity(monkeypatch, observed, expected):
+    from opencommander import resumable_copy
+
+    path = '/media/test/destination'
+    mount = dict(root='/media/test', filesystem='exfat', volume=dict(uuid='first'))
+    monkeypatch.setattr(resumable_copy, 'mount_identity', lambda _: observed)
+    with pytest.raises(SafetyError, match=expected) as error:
+        resumable_copy.verify_mounts([dict(path=path, mount=mount)])
+    assert path in str(error.value)
+    if observed is None or 'volume' in observed:
+        assert 'Reconnect the original destination drive' in str(error.value)
