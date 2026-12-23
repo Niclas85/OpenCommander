@@ -297,6 +297,21 @@ def test_provider_errors_distinguish_throttling_from_permissions_and_login(messa
     assert 'PRIVATE_FIXTURE' not in str(error)
 
 
+@pytest.mark.parametrize('detail, retryable', [
+    ("couldn't list files: serviceNotAvailable: Service unavailable", True),
+    ("couldn't list files: ServiceNotAvailable: Try again later", True),
+    ("couldn't list files: accessDenied: serviceNotAvailable.txt", False),
+    ("directory serviceNotAvailable: directory not found", False),
+])
+def test_onedrive_service_not_available(detail, retryable):
+    message = 'ERROR : error listing: ' + detail
+    error = cloud_listing.provider_error(message, kind='onedrive')
+    assert error.retryable is retryable
+    assert not error.authentication
+    assert detail not in str(error)
+    assert not cloud_listing.provider_error(message, kind='drive').retryable
+
+
 def test_own_google_client_is_private_preserves_other_profiles_and_invalidates_old_token(tmp_path):
     import configparser
     import stat

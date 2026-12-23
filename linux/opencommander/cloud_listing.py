@@ -51,7 +51,9 @@ def provider_error(stderr, *, kind=None):
     if any(term in value for term in ('ratelimitexceeded', 'rate_limit_exceeded', 'userratelimitexceeded',
                                       'quota exceeded', '429', 'too many requests')):
         return CloudError('Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden. / Provider rate limit; retry shortly', True)
-    if any(term in value for term in ('timeout', 'timed out', 'temporary failure', 'connection reset',
+    # rclone can report the Graph error code without the HTTP 503 status.
+    graph_unavailable = kind == 'onedrive' and "couldn't list files: servicenotavailable:" in value
+    if graph_unavailable or any(term in value for term in ('timeout', 'timed out', 'temporary failure', 'connection reset',
             'connection refused', 'network is unreachable', 'no such host', '": service unavailable',
                                       'server error', '503 service', '502 bad gateway', '504 gateway', '500 internal')):
         return CloudError('Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error', True)
