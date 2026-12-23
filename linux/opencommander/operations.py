@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import sys
 import ctypes
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager, nullcontext
 import copy
 import errno
 import hashlib
@@ -153,7 +153,7 @@ def remove_tree(path: Path):
 
 
 def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, ignore_device=False, root_name=None,
-                content_only=False, file_digests=None, duplicate_root=None) -> str:
+                content_only=False, file_digests=None, duplicate_root=None, folder_access=None) -> str:
     digest = hashlib.sha256()
 
     def normalized(name):
@@ -184,7 +184,8 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, ig
         if stat.S_ISLNK(info.st_mode) or (os.name == 'nt' and item.is_junction()):
             field(os.readlink(item))
         elif stat.S_ISDIR(info.st_mode):
-            children = sorted(item.iterdir(), key=lambda p: normalized(p.name))
+            with folder_access(item) if folder_access else nullcontext():
+                children = sorted(item.iterdir(), key=lambda p: normalized(p.name))
             field(len(children))
             for child in children:
                 visit(child, child.name)
@@ -213,8 +214,11 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, ig
     return digest.hexdigest()
 
 
-def safe_snapshot(path, check=None, progress=None, *, ignore_inode=False, ignore_device=False):
+def safe_snapshot(path, check=None, progress=None, *, ignore_inode=False, ignore_device=False, folder_access=None):
     try:
+        if folder_access:
+            return fingerprint(path, check, progress, ignore_inode=ignore_inode, ignore_device=ignore_device,
+                               folder_access=folder_access)
         if ignore_device:
             return fingerprint(path, check, progress, ignore_inode=ignore_inode, ignore_device=True)
         if progress:
@@ -355,6 +359,7 @@ class FileEngine:
         self.bytes_done = 0
         self.metrics_report = lambda _: None
         self.transfer_metrics = None
+        self.folder_check = None
         self.compatibility_warnings = set()
         from .transfer_store import TransferStore
         self.transfers = TransferStore(self.state_dir)
@@ -454,6 +459,9 @@ class FileEngine:
                         operation['records'].append(record)
                         self.save()
                     return
+        def folder_access(path):
+            return self.checking_folder(path, 'destination')
+
         def capture():
             if duplicate is not None:
                 try:
@@ -463,14 +471,19 @@ class FileEngine:
                 except (OSError, SafetyError):
                     return None
             if webdav_mount:
-                return safe_snapshot(destination, check, progress, ignore_inode=True, ignore_device=True)
+                return safe_snapshot(destination, check, progress, ignore_inode=True, ignore_device=True,
+                                     **({'folder_access': folder_access} if progress else {}))
             if provider:
                 # Provider mounts expose ephemeral inode numbers. Directory cache
                 # refresh can assign a new inode to unchanged remote bytes.
                 # Keep content, names, modes, times and mount identity in the hash;
                 # fingerprint still rejects identity changes during a read.
-                return safe_snapshot(destination, check, progress, ignore_inode=True) if progress else safe_snapshot(destination, check, ignore_inode=True)
-            return safe_snapshot(destination, check, progress) if progress else safe_snapshot(destination, check) if check else safe_snapshot(destination)
+                if progress:
+                    return safe_snapshot(destination, check, progress, ignore_inode=True, folder_access=folder_access)
+                return safe_snapshot(destination, check, ignore_inode=True)
+            if progress:
+                return safe_snapshot(destination, check, progress, folder_access=folder_access)
+            return safe_snapshot(destination, check) if check else safe_snapshot(destination)
         snapshot = capture()
         if ((expected_snapshot is not None and snapshot != expected_snapshot) or
                 (expected_identity is not None and publication_identity(destination) != expected_identity)):
@@ -547,6 +560,16 @@ class FileEngine:
     def check_cancel(self):
         if self.cancel.is_set():
             raise Cancelled('Cancelled')
+
+    @contextmanager
+    def checking_folder(self, path, side):
+        # The live access belongs to this worker only. It must never enter the
+        # saved progress snapshot or appear on a paused or finished card.
+        self.folder_check = (side, path, time.monotonic())
+        try:
+            yield
+        finally:
+            self.folder_check = None
 
     def report_transfer(self, phase, name=''):
         if self.transfer_metrics is not None:

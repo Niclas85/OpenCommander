@@ -10344,6 +10344,50 @@ def test_transfer_verification_shows_its_own_progress_instead_of_stuck_99(window
     window.transfers.clear_completed()
 
 
+def test_transfer_card_keeps_folder_wait_active_until_access_returns(window, app):
+    import time
+
+    window.change_language('en')
+    engine = window.engine
+    source = window.panes[0].directory / 'Grüße.txt'
+    directory = window.panes[1].directory
+    folder = directory / 'QA 日本語'
+    job = engine.transfers.create([source], directory, 'keep')
+    card = window.transfers.add(job)
+    card.engine = engine
+    card.state = 'running'
+    card.started = time.monotonic() - 8
+    try:
+        card.minimize.setChecked(True)
+        with engine.checking_folder(folder, 'destination'):
+            engine.folder_check = 'destination', folder, time.monotonic() - 2
+            card.render()
+            assert 'Checking destination folder · Waiting 2 s · QA 日本語' in card.title.text()
+
+            card.state = 'pausing'
+            card.pause_requested_at = time.monotonic()
+            engine.folder_check = 'destination', folder, time.monotonic() - 4
+            card.minimize.setChecked(False)
+            details = card.render()
+            assert 'Checking destination folder · Waiting 4 s' in details
+            assert str(folder) in details
+            assert 'Preparing pause' in details
+            assert 'folder_check' not in engine.transfers.get(job['id'])
+
+        card.state = 'paused'
+        card.started = None
+        assert 'Checking destination folder' not in card.render()
+        card.state = 'running'
+        with engine.checking_folder(folder, 'source'):
+            assert 'Checking source folder' in card.render()
+        assert 'Checking source folder' not in card.render()
+    finally:
+        card.engine = None
+        engine.transfers.delete(job['id'])
+        card.state = 'cancelled'
+        window.transfers.clear_completed()
+
+
 @pytest.mark.parametrize('format,suffix', [('ustar','.tar'),('7zip','.7z')])
 def test_native_archive_opens_in_pane_and_materializes_member(window, app, format, suffix):
     import libarchive

@@ -258,11 +258,14 @@ class TransferCard(QFrame):
         errors = self.job.get('errors')
         failure = errors[-1] if errors else {}
         error_key = failure.get('key') if error == failure.get('message') else self.job.get('last_error_key')
+        folder_check = self.engine.folder_check if self.engine and self.state in ('running', 'pausing') else None
+        now = time.monotonic()
         # Settled cards need no repeated text/layout work. Active elapsed time
         # only changes once per second; fresh metrics still render at 250 ms.
         render_key = (language, self.manager.window.closing, self.state, self.error, error, error_key, self.blocked_by,
                       self.minimize.isChecked(), self.metrics, self.previous_elapsed,
-                      int(time.monotonic() - self.started) if self.started else None)
+                      int(now - self.started) if self.started else None,
+                      folder_check, int(now - folder_check[2]) if folder_check else None)
         if getattr(self, '_render_key', None) == render_key:
             return self.details.text()
         self._render_key = render_key
@@ -400,8 +403,16 @@ class TransferCard(QFrame):
         else:
             self.progress.setRange(0, 0 if self.state == 'running' else 100)
             self.progress.setValue(100 if self.state == 'complete' else 0)
+        if folder_check:
+            side, folder, started = folder_check
+            label = tr('transfer_check_source_folder' if side == 'source' else 'transfer_check_destination_folder')
+            waited = human_duration(now - started, language)
+            check_status = f'{label} · {tr("transfer_wait")} {waited}'
+            details += f'\n{check_status}\n{folder}'
+            if minimized:
+                self.title.setText(f'{check_status} · {folder.name or folder} · {state}')
         if self.state == 'pausing' and self.pause_requested_at is not None:
-            waiting = human_duration(time.monotonic() - self.pause_requested_at, language)
+            waiting = human_duration(now - self.pause_requested_at, language)
             details += f'\n{tr("transfer_preparing_pause")} · {tr("transfer_wait")} {waiting}\n{tr("transfer_pause_pending")}'
         if error:
             summary = transfer_error_text(language, error_key, error)

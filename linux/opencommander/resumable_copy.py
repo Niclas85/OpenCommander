@@ -533,7 +533,8 @@ def verify_published_copy(engine, job, index, target, relative=Path('.')):
         if stat.S_ISDIR(kind):
             if is_link(target):
                 raise SafetyError(changed)
-            children = {child.name: child for child in target.iterdir()}
+            with engine.checking_folder(target, 'destination'):
+                children = {child.name: child for child in target.iterdir()}
             if set(children) != set(saved['children']):
                 raise SafetyError(changed)
             for name in saved['children']:
@@ -563,7 +564,9 @@ def verify_move_source(engine, job, index, source, origin=None):
     if not saved or not saved['complete'] or signature(info) != saved['source']:
         raise SafetyError(f'Quelle seit Kopie geändert; bleibt erhalten / Changed source retained: {source}')
     if stat.S_ISDIR(info.st_mode):
-        if sorted(child.name for child in source.iterdir()) != saved['children']:
+        with engine.checking_folder(source, 'source'):
+            children = sorted(child.name for child in source.iterdir())
+        if children != saved['children']:
             raise SafetyError(f'Quellordner geändert; bleibt erhalten / Changed source retained: {source}')
         for name in saved['children']:
             verify_move_source(engine, job, index, source / name, origin)

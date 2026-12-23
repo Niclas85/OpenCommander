@@ -463,6 +463,8 @@ DESKTOP_LABELS = {
                                'Es werden keine weiteren Datenblöcke gestartet. Der laufende Dateizugriff bzw. Upload-Abschluss muss enden. '
                                'Erst „Pausiert – gespeichert“ bestätigt den gesicherten Stand. Andere Bereiche bleiben bedienbar.'),
     'transfer_wait': ('Waiting', 'Wartezeit'),
+    'transfer_check_source_folder': ('Checking source folder', 'Quellordner prüfen'),
+    'transfer_check_destination_folder': ('Checking destination folder', 'Zielordner prüfen'),
     'transfer_waiting_jobs': ('Waiting for: {jobs}', 'Wartet auf: {jobs}'),
     'transfer_resolve_blockers': ('Resume the earlier job or cancel it to discard its partial staging.',
                                   'Diesen früheren Auftrag fortsetzen oder seinen Zwischenstand mit Abbrechen entfernen.'),
