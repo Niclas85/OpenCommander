@@ -1,6 +1,7 @@
 """Provider actions for saved cloud mounts; never resolve remote paths on the GUI thread."""
 from datetime import datetime
 import os
+import re
 from pathlib import Path
 import subprocess
 import threading
@@ -78,6 +79,21 @@ def has_share_version(stamp):
     return timestamp.tzinfo is not None and timestamp.year > 1
 
 
+def share_rejection(diagnostic, language):
+    # Only a definitive final status can rule out an uncertain submission.
+    # Ignore names in rclone's prefix and never display the provider response.
+    lines = diagnostic.rstrip().splitlines()
+    if not lines:
+        return None
+    status = re.search(rb'(?:^|:\s+)(HTTP(?:/[\d.]+)?\s+)?'
+                       rb'(401(?: Unauthorized)?|429(?: Too Many Requests)?)$', lines[-1], re.I)
+    if status and (status[1] or len(status[2]) > 3):
+        if status[2].startswith(b'401'):
+            return text(language, 'connection_needs_login') + '. ' + text(language, 'connection_repair')
+        return text(language, 'icloud_error_limit')
+    return None
+
+
 def share_link(main, profile, relative, entry, cancel, timeout=30):
     if cancel.is_set():
         raise Cancelled('Abgebrochen / Cancelled')
@@ -122,7 +138,7 @@ def share_link(main, profile, relative, entry, cancel, timeout=30):
     if time.monotonic() >= deadline:
         raise TimeoutError('Auswahlprüfung hat zu lange gedauert. / Selection verification timed out.')
     with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                          stderr=subprocess.DEVNULL, env=environment) as process:
+                          stderr=subprocess.PIPE, env=environment) as process:
         try:
             while True:
                 if cancel.is_set():
@@ -130,13 +146,16 @@ def share_link(main, profile, relative, entry, cancel, timeout=30):
                 if time.monotonic() >= deadline:
                     raise UnconfirmedShare('Zeitüberschreitung / Timed out\n' + LINK_MAY_REMAIN)
                 try:
-                    output, _ = process.communicate(timeout=min(.1, max(.001, deadline - time.monotonic())))
+                    output, diagnostic = process.communicate(timeout=min(.1, max(.001, deadline - time.monotonic())))
                     break
                 except subprocess.TimeoutExpired:
                     continue
             if cancel.is_set():
                 raise UnconfirmedShare(LINK_MAY_REMAIN)
             if process.returncode:
+                if process.returncode > 0 and not output.strip():
+                    if rejection := share_rejection(diagnostic, main.language):
+                        raise RuntimeError(rejection)
                 raise UnconfirmedShare('Freigabe nicht bestätigt. Anmeldung und Freigaberechte beim Anbieter prüfen. / '
                                        'Share not confirmed. Check sign-in and sharing permissions.\n' + LINK_MAY_REMAIN)
             try:

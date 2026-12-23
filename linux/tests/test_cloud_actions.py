@@ -289,6 +289,26 @@ def test_share_link_rejects_invalid_output(tmp_path, monkeypatch, output):
     assert 'may remain' in str(result.value)
 
 
+@pytest.mark.parametrize('diagnostic, expected', [
+    ('HTTP 401 Unauthorized', 'Erneut anmelden'),
+    ('HTTP/2 429 Too Many Requests', 'Zu viele Anfragen'),
+    ('503 Service Unavailable', cloud.LINK_MAY_REMAIN),
+    ('Could not link file: 429', cloud.LINK_MAY_REMAIN),
+    ('429 report.txt: connection reset', cloud.LINK_MAY_REMAIN),
+    ('HTTP 401 Unauthorized: timed out', cloud.LINK_MAY_REMAIN),
+])
+def test_share_link_distinguishes_rejection_from_uncertain_result(tmp_path, monkeypatch, diagnostic, expected):
+    main, profile = main_fixture(tmp_path)
+    _, _, selection = share_fixture(main, profile, monkeypatch, 'file')
+    fake_backend(tmp_path, monkeypatch,
+                 f"import sys\nprint('PRIVATE_FIXTURE: {diagnostic}', file=sys.stderr)\nsys.exit(1)\n")
+    with pytest.raises(RuntimeError) as caught:
+        cloud.share_link(main, profile, 'file', selection, threading.Event())
+    assert expected in str(caught.value)
+    assert 'PRIVATE_FIXTURE' not in str(caught.value)
+    assert (cloud.LINK_MAY_REMAIN in str(caught.value)) == (expected == cloud.LINK_MAY_REMAIN)
+
+
 def test_share_link_redacts_provider_error_and_is_bounded(tmp_path, monkeypatch):
     main, profile = main_fixture(tmp_path)
     _, _, selection = share_fixture(main, profile, monkeypatch, 'file')
