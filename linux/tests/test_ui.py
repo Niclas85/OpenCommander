@@ -13677,6 +13677,33 @@ def test_cloud_sync_location_cannot_fall_back_to_local_recovery(window, monkeypa
     assert window.status.text() == window.tr_key('provider_trash_use_online')
 
 
+@pytest.mark.parametrize('managed', [True, False], ids=['saved', 'gvfs'])
+def test_pcloud_webdav_alias_explains_removal_before_confirmation(window, monkeypatch, tmp_path, managed):
+    from PySide6.QtWidgets import QMessageBox
+    from opencommander.filesystem import Entry
+    from opencommander.online_ui import mount_path
+
+    if managed:
+        profile = dict(id='oc_dav', kind='webdav', name='QA', webdav_url='https://ewebdav.pcloud.com/')
+        window.online_profiles = [profile]
+        root = mount_path(window.state_dir, profile['id'])
+    else:
+        root = tmp_path / 'DAV'
+        window.integration_locations = [dict(id='davs://ewebdav.pcloud.com/', path=str(root), mounted=True)]
+    root.mkdir(parents=True)
+    source = root / 'QA.txt'
+    source.write_bytes(b'unchanged')
+    entry = Entry(source.name, source, False)
+    prompts = []
+    monkeypatch.setattr(window.active, 'selected', lambda: [entry])
+    monkeypatch.setattr(QMessageBox, 'question', lambda *args: pytest.fail('Unavailable removal offered'))
+    monkeypatch.setattr(QMessageBox, 'information', lambda parent, title, text: prompts.append((title, text)))
+    monkeypatch.setattr(window, 'run_trash', lambda *args: pytest.fail('Unexpected trash operation'))
+    window.trash_selected()
+    assert prompts == [('pCloud', window.tr_key('provider_trash_use_online'))]
+    assert source.read_bytes() == b'unchanged' and not window.engine.history
+
+
 @pytest.mark.parametrize('pcloud, recovery_extra', [
     (False, False), (False, True), (True, False),
 ], ids=['webdav', 'recovery-contains-another-file', 'pcloud-alias'])

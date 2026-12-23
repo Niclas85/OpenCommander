@@ -2836,7 +2836,14 @@ class MainWindow(QMainWindow):
         self.start_background(task)
 
     def confirm_removal(self, entries, parent=None):
-        from .cloud_trash import PROVIDER_NAMES, location, needs_provider_trash
+        from .cloud_trash import PROVIDER_NAMES, alias_roots, location, needs_provider_trash
+        # A WebDAV alias cannot invoke pCloud's trash. Explain the available
+        # route before offering a confirmation that run_trash would reject.
+        aliases = tuple(alias_roots(self, 'pcloud', include_unknown=False))
+        if aliases and any(any(entry.path.is_relative_to(root) for root in aliases)
+                           and not location(self, entry.path) for entry in entries):
+            QMessageBox.information(parent or self, PROVIDER_NAMES['pcloud'], self.tr_key('provider_trash_use_online'))
+            return False
         provider = any(needs_provider_trash(self, entry) for entry in entries)
         title, prompt = ('provider_trash', 'confirm_provider_trash') if provider else ('trash', 'confirm_trash')
         text = self.tr_key(prompt)
