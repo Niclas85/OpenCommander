@@ -6963,7 +6963,8 @@ def test_pcloud_files_never_fall_back_to_an_unconditional_mount_rename(window, a
     assert source.read_bytes() == b'original pCloud file' and occupied.read_bytes() == b'other client file'
 
 
-@pytest.mark.parametrize('outcome', ['success', 'batch', 'collision', 'changed', 'lost_reply', 'no_revision',
+@pytest.mark.parametrize('outcome', ['success', 'batch', 'delayed_f2', 'delayed_batch',
+                                     'collision', 'changed', 'lost_reply', 'no_revision',
                                      'no_move', 'undo_conflict', 'undo_saved_transfer'])
 def test_pcloud_webdav_rename_uses_conditional_move_and_undo(window, app, monkeypatch, outcome):
     import base64
@@ -6999,13 +7000,18 @@ def test_pcloud_webdav_rename_uses_conditional_move_and_undo(window, app, monkey
     server_connections.write_config(online_ui.private_config(window.state_dir), profile['id'], section)
     mount = online_ui.mount_path(window.state_dir, profile['id'])
     mount.mkdir(parents=True)
-    source, target = mount / 'Bericht.txt', mount / 'Neuer Bericht.txt'
+    source = mount / 'Bericht.txt'
+    target = mount / ('Grüße [QA F2].txt' if outcome == 'delayed_f2' else 'Neuer Bericht.txt')
     content = b'pCloud rename proof'
     source.write_bytes(content)
-    if outcome == 'batch':
+    batch = outcome in ('batch', 'delayed_batch')
+    delayed = outcome in ('delayed_f2', 'delayed_batch')
+    if batch:
         (mount / 'Foto2.txt').write_bytes(b'second report proof')
     etags = {path.name: f'"{number}"' for number, path in enumerate(mount.iterdir(), 1)}
     moves = []
+    stale_heads = {}
+    stale_reads = []
     authorization = 'Basic ' + base64.b64encode(b'fixture-user:fixture-only-password').decode()
 
     class Dav(BaseHTTPRequestHandler):
@@ -7030,6 +7036,11 @@ def test_pcloud_webdav_rename_uses_conditional_move_and_undo(window, app, monkey
 
         def do_HEAD(self):
             path = self.leaf(self.path)
+            if path.name in stale_heads:
+                stale_reads.append(path.name)
+                status, headers = stale_heads.pop(path.name)
+                self.reply(status, **headers)
+                return
             if not path.exists():
                 self.reply(404)
             elif outcome == 'no_revision':
@@ -7052,6 +7063,9 @@ def test_pcloud_webdav_rename_uses_conditional_move_and_undo(window, app, monkey
             elif new.exists() or etags[old.name] != expect:
                 self.reply(412)
             else:
+                if delayed:
+                    stale_heads[old.name] = (200, dict(Content_Length=str(old.stat().st_size), ETag=expect))
+                    stale_heads[new.name] = (404, {})
                 old.rename(new)
                 etags[new.name] = etags.pop(old.name)
                 if outcome == 'lost_reply' and len(moves) == 1:
@@ -7082,7 +7096,7 @@ def test_pcloud_webdav_rename_uses_conditional_move_and_undo(window, app, monkey
     changes = QSignalSpy(window.operation_finished)
     try:
         wait(app, lambda: pane.listed_location == (mount, None, ''))
-        if outcome == 'batch':
+        if batch:
             pane.table.selectAll()
             window.show_tools('rename')
             dialog = window.tools_dialog
@@ -7115,11 +7129,11 @@ def test_pcloud_webdav_rename_uses_conditional_move_and_undo(window, app, monkey
         else:
             assert (changes.at(0)[0] is not None) == (outcome == 'lost_reply')
             assert not source.exists()
-            assert bool(prompts) == (outcome != 'batch')
-            renamed = mount / 'Neu-Bericht.txt' if outcome == 'batch' else target
+            assert bool(prompts) == (not batch)
+            renamed = mount / 'Neu-Bericht.txt' if batch else target
             assert renamed.read_bytes() == content
             assert 'fixture-only-password' not in window.engine.history_file.read_text()
-            if outcome == 'batch':
+            if batch:
                 assert (mount / 'Neu-Foto2.txt').read_bytes() == b'second report proof'
                 dialog.close()
             if outcome == 'lost_reply':
@@ -7142,6 +7156,12 @@ def test_pcloud_webdav_rename_uses_conditional_move_and_undo(window, app, monkey
             else:
                 assert changes.at(1)[0] is None and not window.engine.history
                 assert source.read_bytes() == content and not renamed.exists()
+                if delayed:
+                    assert len(moves) == (4 if batch else 2)
+                    assert len(stale_reads) == 2 * len(moves)
+                if batch:
+                    assert (mount / 'Foto2.txt').read_bytes() == b'second report proof'
+                    assert not (mount / 'Neu-Foto2.txt').exists()
     finally:
         server.shutdown()
         server.server_close()

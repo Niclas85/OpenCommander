@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import re
 import ssl
+import time
 from urllib.parse import quote, urlsplit
 
 from . import cloud_rename, cloud_trash, commander_tools, server_connections
@@ -24,6 +25,7 @@ NO_REVISION = ('WebDAV liefert keine prüfbare Dateiversion. / '
 NO_MOVE = ('WebDAV meldet keine Unterstützung für bedingtes Umbenennen. / '
            'WebDAV did not advertise support for conditional rename.')
 ETAG = re.compile(r'"[\x21\x23-\x7e]{1,512}"')
+MOVE_CONFIRMATION_DELAYS = (0, .15, .35, .75, 1.5)
 
 
 def profile_for(main, path):
@@ -142,7 +144,7 @@ class Session:
         if code in (404, 409, 412, 423):
             raise ConflictChanged(cloud_trash.CHANGED)
         if code != 201:
-            raise SafetyError(UNCONFIRMED)
+            raise SafetyError(f'{UNCONFIRMED} (MOVE: HTTP {code})')
 
     def require_move(self, source):
         code, headers = self.request('OPTIONS', source)
@@ -153,6 +155,22 @@ class Session:
 
     def at_destination(self, source, destination, version):
         return self.version(source) is None and self.version(destination) == version
+
+    def confirm_move(self, source, destination, version):
+        # A successful MOVE can precede the switch to fresh metadata. Only
+        # retry the observations and keep both the version and absence checks.
+        for delay in MOVE_CONFIRMATION_DELAYS:
+            self.check()
+            if delay:
+                time.sleep(delay)
+            remaining = self.version(source)
+            published = self.version(destination)
+            if remaining is None and published == version:
+                return
+            if ((remaining is not None and remaining != version) or
+                    (published is not None and published != version)):
+                break
+        raise SafetyError(f'{UNCONFIRMED} (HEAD)')
 
 
 @dataclass(frozen=True)
@@ -235,8 +253,7 @@ def apply(main, engine, plan, *, label='multi_rename'):
             except (ConflictChanged, server_connections.WebDAVAuthenticationError):
                 cloud_rename.remove_record(engine, operation, record)
                 raise
-            if not session.at_destination(row.source, row.destination, row.proof['version']):
-                raise SafetyError(UNCONFIRMED)
+            session.confirm_move(row.source, row.destination, row.proof['version'])
     finally:
         engine.finish(operation)
 
@@ -251,6 +268,5 @@ def restore(main, engine, operation, record):
             raise SafetyError(cloud_trash.CHANGED)
         session.require_move(destination)
         session.move(destination, source, version)
-        if not session.at_destination(destination, source, version):
-            raise SafetyError(UNCONFIRMED)
+        session.confirm_move(destination, source, version)
     cloud_rename.remove_record(engine, operation, record)
