@@ -14242,3 +14242,20 @@ def test_disabled_menu_action_has_distinct_text(window, dark):
     enabled = contrast(True)
     disabled = contrast(False)
     assert 0 < disabled < enabled - 20
+
+
+@pytest.mark.parametrize('language', ['fr', 'ar', 'zh-Hans'])
+def test_history_unconfirmed_upload_warning(window, language):
+    from PySide6.QtWidgets import QLabel
+    from opencommander import cloud_targets, history_ui
+
+    window.language = language
+    operation = dict(label='copy', id='qa', time=time.time(), warnings=[cloud_targets.UNVERIFIED],
+                     records=[dict(source='QA.txt', destination='Mount/QA.txt')])
+    card = history_ui.HistoryCard(window, operation)
+    warning = card.findChild(QLabel, 'historyWarning')
+    assert warning.text() == window.tr_key('transfer_state_unconfirmed')
+    details = history_ui.describe(operation, language)
+    assert warning.text() in details and cloud_targets.UNVERIFIED in details
+    assert operation['warnings'] == [cloud_targets.UNVERIFIED]
+    card.deleteLater()

@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushB
                                QDialog, QDialogButtonBox, QListWidget, QListWidgetItem, QSizePolicy)
 from shiboken6 import isValid
 from .media import THUMBNAIL_LIMIT, media_kind, thumbnail
+from .cloud_targets import UNVERIFIED
 from .cloud_trash import PROVIDER_NAMES, WEBSITES, alias_roots
 from .path_probe import link_stat
 from .controls import ActionRow, connection_path_label, size_desktop_dialog
@@ -76,7 +77,10 @@ def diagnostic_lines(operation, language):
         key = failure.get('key')
         yield f'{previous}: {transfer_error_text(language, key, failure["message"])}'
     for warning in operation.get('warnings', []):
-        yield ('Hinweis: ' if german else 'Note: ') + warning
+        if warning == UNVERIFIED:
+            yield text(language, 'transfer_state_unconfirmed') + '\n' + warning
+        else:
+            yield ('Hinweis: ' if german else 'Note: ') + warning
 
 
 def describe(operation, language='de', *, path_label=str):
