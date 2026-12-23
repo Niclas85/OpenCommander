@@ -52,6 +52,14 @@ def usb_iphone_count(devices=Path('/sys/bus/usb/devices')):
     return count
 
 
+def block_device(volume):
+    # A short kernel name is for display only. Never use it as a persistent ID.
+    node = volume.get_identifier('unix-device') if volume else None
+    if node and Path(node).parent == Path('/dev'):
+        return Path(node).name
+    return None
+
+
 def locations(monitor):
     result = []
     mounted_afc = set()
@@ -72,6 +80,7 @@ def locations(monitor):
         ejectable = mount.can_eject()
         physical = bool(drive_id and (physical_removal(drive) or ejectable))
         result.append(dict(id=uri, volume_id=volume_id,
+                           block_device=block_device(mount.get_volume()) if parsed.scheme == 'file' else None,
                            drive_id=drive_id, physical_removal=physical,
                            name=mount.get_name(), path=path,
                            mounted=True, eject=physical or (drive is None and ejectable), unmount=mount.can_unmount(),
@@ -90,6 +99,7 @@ def locations(monitor):
             drive_id = drive.get_identifier('unix-device') if drive else None
             ejectable = bool(drive_id and not key.startswith('name:') and physical_removal(drive))
             result.append(dict(id=key, name=volume.get_name(), path=None, mounted=False, eject=ejectable,
+                               block_device=None if afc else block_device(volume),
                                unmount=False, drive_id=drive_id, physical_removal=ejectable,
                                kind='Apple mobile device' if afc else 'USB' if drive and drive.is_removable() else 'Drive'))
     awaiting_setup = usb_iphone_count() - len(apple_devices)

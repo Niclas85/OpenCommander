@@ -14132,3 +14132,25 @@ def test_smb_desktop_prompt_closed_preserves_pane(window, app, monkeypatch, lang
     assert window.active.directory == directory
     assert hint in window.status.text() and 'SMB' in window.status.text()
     assert 'internal helper detail' not in window.status.text()
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='Linux block devices in the places bar')
+def test_same_label_block_devices_keep_distinct_place_keys(window, app, tmp_path):
+    wait(app, lambda: not window.integration_scanning)
+    window.integration_timer.stop()
+    mount = tmp_path / 'Photos'
+    mount.mkdir()
+    disk = dict(name='Photos', id=mount.as_uri(), path=str(mount), volume_id='usb-1',
+                mounted=True, kind='USB', block_device='sdb1')
+    image = dict(name='Photos', id='image-2', path=None, mounted=False, kind='Drive', block_device='loop7')
+    window.place_order = ['device:image-2', 'device:usb-1']
+
+    def captions(*devices):
+        window.integration_locations = list(devices)
+        window.update_places(mounts=[mount])
+        return [(b.place_key, b.text()) for b in window.place_buttons if b.text().startswith('Photos')]
+
+    assert captions(disk, image) == [('device:image-2', 'Photos (loop7)'), ('device:usb-1', 'Photos (USB sdb1)')]
+    assert captions(disk) == [('device:usb-1', 'Photos')]
+    assert disk['name'] == image['name'] == 'Photos'
+    assert window.place_order == ['device:image-2', 'device:usb-1']

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import Counter
 from datetime import datetime, timezone
 from functools import lru_cache
 from math import ceil
@@ -4113,7 +4114,7 @@ class MainWindow(QMainWindow):
             button.edit_place = lambda profile=profile: self.edit_online_profile(profile) if profile else self.location_settings()
             if device and (device.get('eject') or device.get('unmount')):
                 button.remove_device = dict(device)
-            rows.append(dict(key=button.place_key, button=button))
+            rows.append(dict(key=button.place_key, button=button, device=device))
         for device in self.integration_locations:
             apple = device.get('kind') == 'Apple mobile device'
             if device.get('path') or (device.get('mounted') and not apple):
@@ -4130,7 +4131,16 @@ class MainWindow(QMainWindow):
             if device.get('eject') or device.get('unmount'):
                 button.remove_device = dict(device)
             button.setEnabled(device['id'] not in getattr(self, 'opening_devices', set()))
-            rows.append(dict(key=button.place_key, button=button))
+            rows.append(dict(key=button.place_key, button=button, device=device))
+        # Disambiguate only visible collisions. Keep original labels, ordering
+        # keys and actions intact when a namesake is mounted or removed.
+        counts = Counter(row['button'].text() for row in rows)
+        for row in rows:
+            button = row['button']
+            device = row.get('device')
+            if device and counts[button.text()] > 1 and (node := device.get('block_device')):
+                suffix = f'USB {node}' if device.get('kind') == 'USB' else node
+                button.setText(f'{button.text()} ({suffix})')
         self.place_buttons = [row['button'] for row in ordered_places(rows, self.place_order)]
         for button in self.place_buttons:
             hint = 'Zum Umsortieren ziehen; Rechtsklick für Optionen.' if self.language == 'de' else 'Drag to reorder; right-click for options.'
