@@ -1024,3 +1024,59 @@ def test_local_copy_undo_can_resume_either_rename(fixture, monkeypatch, crash_af
     assert target.read_text() == independent.read_text() == 'Original version'
     assert recovery.read_text() == source.read_text() == 'New version'
     assert control.read_text() == 'Independent file'
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux local move replacement')
+@pytest.mark.parametrize('checkpoint', ['source', 'destination'])
+def test_local_move_replacement_resumes_one_remaining_group_entry(fixture, monkeypatch, checkpoint):
+    from opencommander import operations
+
+    engine, left, right = fixture
+    operation = engine.begin('move')
+    identities = {}
+    for name in ('a.txt', 'b.txt'):
+        source = write(left / name, f'New {name}')
+        target = write(right / name, f'Old {name}')
+        old_target_inode = target.stat().st_ino
+        backup = engine.move_to(source, target, replace=True)
+        identities[name] = (target.stat().st_ino, old_target_inode)
+        engine.record(operation, source, target, 'move', backup, verify_backup=True)
+    engine.finish(operation)
+    original_rename = operations.rename_new
+    endpoint = (left if checkpoint == 'source' else right) / 'a.txt'
+
+    class StopProcess(BaseException):
+        pass
+
+    def interrupt(source, destination, **options):
+        original_rename(source, destination, **options)
+        if destination == endpoint:
+            raise StopProcess()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(operations, 'rename_new', interrupt)
+        with pytest.raises(StopProcess):
+            engine.undo(operation['id'])
+
+    resumed = FileEngine(engine.state_dir)
+    row = resumed.undo_target(operation['id'])
+    assert [Path(record['source']).name for record in row['records']] == ['a.txt']
+    source = left / 'a.txt'
+    original = left / 'temporary original.txt'
+    source.rename(original)
+    foreign = write(source, original.read_text())
+    foreign_inode = foreign.stat().st_ino
+    with pytest.raises(operations.UndoConflict) as error:
+        resumed.undo(operation['id'])
+    assert error.value.key == 'undo_source_occupied'
+    independent = left / 'independent.txt'
+    foreign.rename(independent)
+    original.rename(source)
+    FileEngine(engine.state_dir).undo(operation['id'])
+    assert FileEngine(engine.state_dir).history == []
+    for name in identities:
+        assert ((left / name).stat().st_ino, (right / name).stat().st_ino) == identities[name]
+        assert (left / name).read_text() == f'New {name}'
+        assert (right / name).read_text() == f'Old {name}'
+    assert independent.stat().st_ino == foreign_inode
+    assert independent.read_text() == 'New a.txt'

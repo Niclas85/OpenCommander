@@ -1067,6 +1067,56 @@ class FileEngine:
             except OSError:
                 pass
 
+    def _undo_local_move_replacement(self, record, source, target):
+        """Restore same-volume moves with an atomic rename back to the source."""
+        backup = Path(record['backup'])
+        self.protect_state([source, target, backup])
+        if not record.get('local_move_undo'):
+            if exists(source):
+                raise UndoConflict('undo_source_occupied', source)
+            if recorded_snapshot(record, target, self.check_cancel) != record['snapshot']:
+                raise UndoConflict('undo_target_changed', target)
+            if recorded_snapshot(record, backup, self.check_cancel) != record['backup_snapshot']:
+                raise UndoConflict('undo_backup_changed', target)
+            record['local_move_undo'] = True
+            try:
+                self.save()
+            except Exception:
+                record.pop('local_move_undo')
+                raise
+
+        if exists(source):
+            if fingerprint(source, self.check_cancel, root_name=target.name) != record['snapshot']:
+                raise UndoConflict('undo_source_occupied', source)
+        else:
+            if recorded_snapshot(record, target, self.check_cancel) != record['snapshot']:
+                raise UndoConflict('undo_target_changed', target)
+            if recorded_snapshot(record, backup, self.check_cancel) != record['backup_snapshot']:
+                raise UndoConflict('undo_backup_changed', target)
+            self.check_cancel()
+            rename_new(target, source)
+
+        if exists(backup):
+            if exists(target):
+                raise UndoConflict('undo_target_changed', target)
+            if recorded_snapshot(record, backup, self.check_cancel) != record['backup_snapshot']:
+                raise UndoConflict('undo_backup_changed', target)
+            self.check_cancel()
+            rename_new(backup, target)
+        else:
+            try:
+                proof = fingerprint(target, self.check_cancel, root_name=backup.name)
+            except FileNotFoundError:
+                proof = None
+            if proof != record['backup_snapshot']:
+                raise UndoConflict('undo_target_changed', target)
+        if (backup.name == 'previous' and backup.parent.parent == target.parent and
+                backup.parent.name.startswith('.OpenCommanderTransfer-')):
+            try:
+                backup.parent.rmdir()
+            except OSError:
+                pass
+
     def _undo_operation(self, operation, *, webdav_main=None):
         from .cloud_targets import UNVERIFIED
         # Matching bytes in a write-back cache cannot identify the server version.
@@ -1115,17 +1165,27 @@ class FileEngine:
                 operation['records'].remove(record)
                 self.save()
                 continue
-            if (sys.platform.startswith('linux') and operation['label'] == record['kind'] == 'copy'
+            if (sys.platform.startswith('linux') and operation['label'] == record['kind'] in ('copy', 'move')
                     and record.get('snapshot_version', 1) == 1 and not record.get('reverted')
                     and record.get('backup') and record.get('backup_snapshot') and record.get('snapshot')
                     and not record.get('cloud_publication')):
                 from .filesystem import remote_location
 
-                if remote_location(target.parent) or remote_location(Path(record['backup']).parent):
-                    if 'local_replace_undo' in record:
+                backup = Path(record['backup'])
+                local = not remote_location(target.parent) and not remote_location(backup.parent)
+                move = record['kind'] == 'move'
+                if move:
+                    local = (local and not record.get('move_predecessor') and not remote_location(source.parent)
+                             and source.parent.is_dir() and
+                             source.parent.stat().st_dev == target.parent.stat().st_dev)
+                if not local:
+                    if 'local_replace_undo' in record or record.get('local_move_undo'):
                         raise UndoConflict('undo_target_changed', target)
                 else:
-                    self._undo_local_copy_replacement(record, target)
+                    if move:
+                        self._undo_local_move_replacement(record, source, target)
+                    else:
+                        self._undo_local_copy_replacement(record, target)
                     index = operation['records'].index(record)
                     operation['records'].pop(index)
                     try:
