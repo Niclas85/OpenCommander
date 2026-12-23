@@ -134,7 +134,7 @@ def test_pcloud_only_routes_folder_rename_to_the_regional_provider(monkeypatch, 
                       {'Authorization': 'Bearer fixture_bearer', 'Accept': 'application/json'}), 'closed']
 
 
-@pytest.mark.parametrize('status', [200, 302, 409, 412, 429, 500])
+@pytest.mark.parametrize('status', [200, 302, 401, 409, 412, 429, 500])
 def test_icloud_rename_uses_one_versioned_request_without_redirects(monkeypatch, status):
     from opencommander import icloud_batch_rename as icloud
 
@@ -167,9 +167,14 @@ def test_icloud_rename_uses_one_versioned_request_without_redirects(monkeypatch,
     if status == 200:
         assert icloud.request(host, icloud.RENAME, cookie, data) == {'items': [{'status': 'OK'}]}
     else:
-        with pytest.raises(icloud.Rejected if status in (412, 429) else SafetyError) as error:
+        with pytest.raises(icloud.Rejected if status in (401, 412, 429) else SafetyError) as error:
             icloud.request(host, icloud.RENAME, cookie, data)
         assert 'fixture_session' not in str(error.value)
+        if status == 429:
+            assert 'Too many requests. Please wait.' in str(error.value)
+            assert 'Bitte warten.' in str(error.value)
+        elif status == 401:
+            assert str(error.value) == icloud.EXPIRED
     with pytest.raises(SafetyError):
         icloud.request(icloud.SETUP, icloud.RENAME, cookie, data)
     assert calls == [('POST', '/renameItems', data,

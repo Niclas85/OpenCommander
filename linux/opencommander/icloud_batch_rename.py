@@ -10,7 +10,7 @@ import time
 import unicodedata
 from urllib.parse import urlsplit
 
-from . import cloud_readback, cloud_rename, cloud_targets, cloud_trash, commander_tools
+from . import cloud_config, cloud_readback, cloud_rename, cloud_targets, cloud_trash, commander_tools
 from .cloud_rename import Rejected
 from .operations import SafetyError
 
@@ -76,7 +76,9 @@ def request(host, path, cookie, data=None):
     try:
         connection.request('POST', path, body=json.dumps(data).encode() if data is not None else None, headers=headers)
         response = connection.getresponse()
-        if response.status in (401, 403, 421, 423, 429):
+        if response.status == 429:
+            raise Rejected(cloud_config.ICLOUD_ERRORS['icloud_error_limit'])
+        if response.status in (401, 403, 421, 423):
             raise Rejected(EXPIRED)
         if response.status == 409 and path == RENAME:
             raise SafetyError(UNCONFIRMED)
