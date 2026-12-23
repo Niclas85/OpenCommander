@@ -9173,6 +9173,22 @@ def test_cloud_sign_in_again_keeps_the_original_location(window, app, monkeypatc
     dialog.close()
 
 
+@pytest.mark.parametrize('language, label', [('de', 'neue Anmeldung'), ('en', 'new sign-in')])
+def test_cloud_sign_in_again_distinguishes_previous_logins(window, monkeypatch, language, label):
+    window.language = language
+    names = ['QA', f'QA ({label})', f'qa ({label} 2)', f'QA ({label} 4)']
+    saved = [dict(id=f'oc_{i}', name=name, kind='pcloud') for i, name in enumerate(names)]
+    window.online_profiles = saved
+    window.online_locations()
+    dialog = window.online_dialog
+    monkeypatch.setattr(dialog, 'work', lambda callback, after: None)
+    dialog.reconnect_saved()
+    assert dialog.profile['name'] == f'QA ({label} 3)'
+    assert dialog.profile['id'] not in {row['id'] for row in saved}
+    assert [row['name'] for row in window.online_profiles] == names
+    dialog.close()
+
+
 def test_icloud_web_view_is_explicitly_separate_and_never_saves_authentication(window, app, monkeypatch):
     window.online_locations();dialog=window.online_dialog
     dialog.provider.setCurrentIndex(dialog.provider.findData('iclouddrive'))

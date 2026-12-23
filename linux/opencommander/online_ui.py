@@ -1097,7 +1097,7 @@ class OnlineDialog(QDialog):
                 if not any(row['id'] == profile['id'] for row in matching) or (extra['auth_mode'] == 'token' and secret):
                     # A different endpoint or bearer identity must not retarget queued work.
                     profile['id'] = 'oc_' + uuid.uuid4().hex
-                    profile['name'] += ' (neue Anmeldung)' if self.de else ' (new sign-in)'
+                    profile['name'] = self.new_sign_in_name(profile['name'])
                     existing_secret = False
             elif extra['auth_mode'] == 'password' and len(matching) == 1:
                 self.reload(matching[0]['id'])
@@ -1111,7 +1111,7 @@ class OnlineDialog(QDialog):
             if (current is None or not parser.has_section(profile['id']) or
                     server.ftps_identity(current, parser[profile['id']]) != server.ftps_identity(profile, section)):
                 profile['id'] = 'oc_' + uuid.uuid4().hex
-                profile['name'] += ' (neue Anmeldung)' if self.de else ' (new sign-in)'
+                profile['name'] = self.new_sign_in_name(profile['name'])
                 existing_secret = False
         if remote_location(mount_path(self.main.state_dir, profile['id'])):
             self.status.setText('Vor Änderungen an der Anmeldung bitte Trennen wählen / Disconnect before editing login')
@@ -1635,6 +1635,16 @@ class OnlineDialog(QDialog):
         if profile and not self.pending:
             self.main.open_online_profile(profile)
 
+    def new_sign_in_name(self, name):
+        label = 'neue Anmeldung' if self.de else 'new sign-in'
+        used = {row['name'].strip().casefold() for row in self.main.online_profiles}
+        candidate = f'{name} ({label})'
+        number = 2
+        while candidate.casefold() in used:
+            candidate = f'{name} ({label} {number})'
+            number += 1
+        return candidate
+
     def reconnect_saved(self):
         profile = self.saved.currentData()
         if not profile or self.pending:
@@ -1657,7 +1667,7 @@ class OnlineDialog(QDialog):
         kind = profile['kind']
         self.discard_unsaved_cloud_login()
         self.profile = dict(id='oc_' + uuid.uuid4().hex, kind=kind,
-                            name=profile['name'] + (' (neue Anmeldung)' if self.de else ' (new sign-in)'))
+                            name=self.new_sign_in_name(profile['name']))
         identifier = self.profile['id']
         self.cloud_auth = True
         self.state = ''
