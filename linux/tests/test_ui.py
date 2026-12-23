@@ -13282,6 +13282,24 @@ def test_help_is_nonmodal_reused_and_links_to_offline_chapter(window, app, monke
     dialog.close()
 
 
+@pytest.mark.parametrize(('language', 'shortcuts', 'cloud', 'search'), [
+    ('fr', 'Raccourcis clavier', 'Services cloud', 'Rechercher dans le manuel…'),
+    ('ar', 'اختصارات لوحة المفاتيح', 'الخدمات السحابية', 'البحث في الدليل…'),
+    ('zh-Hans', '键盘快捷键', '云服务', '在手册中搜索…'),
+])
+def test_offline_handbook_controls_use_the_selected_language(window, language, shortcuts, cloud, search):
+    window.change_language(language)
+    window.help()
+    dialog = window.help_dialog
+    assert dialog.layoutDirection() == window.layoutDirection()
+    assert dialog.handbook.layoutDirection() == Qt.LeftToRight
+    assert dialog.buttons['tastatur'].text() == shortcuts
+    assert dialog.buttons['cloud'].text() == cloud
+    assert dialog.query.accessibleName() == search
+    assert dialog.handbook.path.is_file()
+    dialog.close()
+
+
 def test_offline_handbook_search_navigates_matches_and_prints_preview(window, app, monkeypatch, tmp_path):
     from PySide6.QtPdf import QPdfDocument
     from PySide6.QtPrintSupport import QPrintPreviewDialog, QPrinter

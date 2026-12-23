@@ -196,14 +196,14 @@ class HelpDialog(QDialog):
     def retranslate(self):
         de = self.main.language == 'de'
         tr = self.main.tr_key
+        self.setLayoutDirection(self.main.layoutDirection())
         self.setWindowTitle(tr('help_handbook_title'))
-        self.intro.setText('Das Handbuch ist offline in OpenCommander verfügbar.' if de else
-                           'The German handbook is available offline in OpenCommander.')
-        titles = {'anfang': ('Start', 'Start'),
-                  'tastatur': ('Tastenkürzel', 'Shortcuts'),
-                  'cloud': ('Cloud-Dienste', 'Cloud services'),
-                  'uebertragungen': ('Übertragungen', 'Transfers'),
-                  'probleme': ('Probleme lösen', 'Troubleshooting')}
+        self.intro.setText(tr('help_handbook_intro'))
+        titles = {'anfang': 'help_chapter_start',
+                  'tastatur': 'help_chapter_shortcuts',
+                  'cloud': 'help_chapter_cloud',
+                  'uebertragungen': 'help_chapter_transfers',
+                  'probleme': 'help_chapter_troubleshooting'}
         path = handbook_path()
         present = self.handbook.path == path and path.is_file()
         if not present:
@@ -212,7 +212,7 @@ class HelpDialog(QDialog):
             self.find_matches()
         self.pages.setCurrentWidget(self.handbook if present else self.shortcuts)
         for anchor, button in self.buttons.items():
-            button.setText(titles[anchor][0 if de else 1])
+            button.setText(tr(titles[anchor]))
             button.setEnabled(present)
         shortcuts = [('F5 / F6', 'In den anderen Bereich kopieren / verschieben', 'Copy / move to the other pane'),
                      ('Strg+D' if de else 'Ctrl+D', 'Auswahl im Ordner duplizieren', 'Duplicate selection in the same folder'),
@@ -233,8 +233,7 @@ class HelpDialog(QDialog):
                      ('Strg+, / Ctrl+,', 'Einstellungen und Orte', 'Settings and locations')]
         rows = ''.join(f'<tr><td><b>{key}</b></td><td>{german if de else english}</td></tr>' for key, german, english in shortcuts)
         self.shortcuts.setHtml('<table cellpadding="7">' + rows + '</table>')
-        self.notice.setText('' if present else ('Das Handbuch fehlt im Paket. Die Kurzhilfe oben bleibt verfügbar.' if de else
-                                               'The handbook is missing from this package. Quick help remains available above.'))
+        self.notice.setText('' if present else tr('help_missing_handbook'))
         self.query.setPlaceholderText(tr('help_search_handbook'))
         self.query.setAccessibleName(self.query.placeholderText())
         self.previous.setToolTip(tr('help_previous_match'))

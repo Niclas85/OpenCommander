@@ -276,7 +276,21 @@
         "checking_destination_name": "Zielname wird geprüft …",
         "checking_destination_names": "Zielnamen werden geprüft …",
         "path_cancel": "Pfadprüfung abbrechen",
-        "path_cancelled": "Pfadprüfung abgebrochen."
+        "path_cancelled": "Pfadprüfung abgebrochen.",
+        "help_handbook_intro": "Das Handbuch ist offline in OpenCommander verfügbar.",
+        "help_chapter_start": "Start",
+        "help_chapter_shortcuts": "Tastenkürzel",
+        "help_chapter_cloud": "Cloud-Dienste",
+        "help_chapter_transfers": "Übertragungen",
+        "help_chapter_troubleshooting": "Probleme lösen",
+        "help_missing_handbook": "Das Handbuch fehlt im Paket. Die Kurzhilfe oben bleibt verfügbar.",
+        "help_search_handbook": "Im Handbuch suchen…",
+        "help_previous_match": "Vorheriger Treffer",
+        "help_next_match": "Nächster Treffer",
+        "help_no_matches": "Keine Treffer",
+        "help_print": "Drucken…",
+        "help_print_preview": "Handbuch drucken",
+        "help_open_browser": "Im Browser öffnen"
       }
     },
     "en": {
@@ -554,7 +568,21 @@
         "checking_destination_name": "Checking destination name …",
         "checking_destination_names": "Checking destination names …",
         "path_cancel": "Cancel path check",
-        "path_cancelled": "Path check cancelled."
+        "path_cancelled": "Path check cancelled.",
+        "help_handbook_intro": "The German handbook is available offline in OpenCommander.",
+        "help_chapter_start": "Start",
+        "help_chapter_shortcuts": "Shortcuts",
+        "help_chapter_cloud": "Cloud services",
+        "help_chapter_transfers": "Transfers",
+        "help_chapter_troubleshooting": "Troubleshooting",
+        "help_missing_handbook": "The handbook is missing from this package. Quick help remains available above.",
+        "help_search_handbook": "Search handbook…",
+        "help_previous_match": "Previous match",
+        "help_next_match": "Next match",
+        "help_no_matches": "No matches",
+        "help_print": "Print…",
+        "help_print_preview": "Print handbook",
+        "help_open_browser": "Open in browser"
       }
     },
     "fr": {
@@ -934,7 +962,21 @@
         "checking_destination_name": "Vérification du nom de destination…",
         "checking_destination_names": "Vérification des noms de destination…",
         "path_cancel": "Annuler la vérification du chemin",
-        "path_cancelled": "Vérification du chemin annulée."
+        "path_cancelled": "Vérification du chemin annulée.",
+        "help_handbook_intro": "Le manuel en allemand est disponible hors ligne dans OpenCommander.",
+        "help_chapter_start": "Accueil",
+        "help_chapter_shortcuts": "Raccourcis clavier",
+        "help_chapter_cloud": "Services cloud",
+        "help_chapter_transfers": "Transferts",
+        "help_chapter_troubleshooting": "Dépannage",
+        "help_missing_handbook": "Le manuel manque dans ce paquet. L’aide rapide reste disponible ci-dessus.",
+        "help_search_handbook": "Rechercher dans le manuel…",
+        "help_previous_match": "Résultat précédent",
+        "help_next_match": "Résultat suivant",
+        "help_no_matches": "Aucun résultat",
+        "help_print": "Imprimer…",
+        "help_print_preview": "Imprimer le manuel",
+        "help_open_browser": "Ouvrir dans le navigateur"
       }
     },
     "es": {
@@ -1275,7 +1317,21 @@
         "checking_destination_name": "Comprobando el nombre de destino…",
         "checking_destination_names": "Comprobando los nombres de destino…",
         "path_cancel": "Cancelar comprobación de ruta",
-        "path_cancelled": "Comprobación de ruta cancelada."
+        "path_cancelled": "Comprobación de ruta cancelada.",
+        "help_handbook_intro": "El manual en alemán está disponible sin conexión en OpenCommander.",
+        "help_chapter_start": "Inicio",
+        "help_chapter_shortcuts": "Atajos de teclado",
+        "help_chapter_cloud": "Servicios en la nube",
+        "help_chapter_transfers": "Transferencias",
+        "help_chapter_troubleshooting": "Solución de problemas",
+        "help_missing_handbook": "Falta el manual en este paquete. La ayuda rápida sigue disponible arriba.",
+        "help_search_handbook": "Buscar en el manual…",
+        "help_previous_match": "Resultado anterior",
+        "help_next_match": "Resultado siguiente",
+        "help_no_matches": "Sin resultados",
+        "help_print": "Imprimir…",
+        "help_print_preview": "Imprimir el manual",
+        "help_open_browser": "Abrir en el navegador"
       }
     },
     "it": {
@@ -1616,7 +1672,21 @@
         "checking_destination_name": "Verifica del nome di destinazione…",
         "checking_destination_names": "Verifica dei nomi di destinazione…",
         "path_cancel": "Annulla verifica del percorso",
-        "path_cancelled": "Verifica del percorso annullata."
+        "path_cancelled": "Verifica del percorso annullata.",
+        "help_handbook_intro": "Il manuale in tedesco è disponibile in OpenCommander anche offline.",
+        "help_chapter_start": "Inizio",
+        "help_chapter_shortcuts": "Scorciatoie da tastiera",
+        "help_chapter_cloud": "Servizi cloud",
+        "help_chapter_transfers": "Trasferimenti",
+        "help_chapter_troubleshooting": "Risoluzione dei problemi",
+        "help_missing_handbook": "Il manuale non è incluso in questo pacchetto. La guida rapida qui sopra è ancora disponibile.",
+        "help_search_handbook": "Cerca nel manuale…",
+        "help_previous_match": "Risultato precedente",
+        "help_next_match": "Risultato successivo",
+        "help_no_matches": "Nessun risultato",
+        "help_print": "Stampa…",
+        "help_print_preview": "Stampa il manuale",
+        "help_open_browser": "Apri nel browser"
       }
     },
     "pt": {
@@ -1957,7 +2027,21 @@
         "checking_destination_name": "Verificando o nome de destino…",
         "checking_destination_names": "Verificando os nomes de destino…",
         "path_cancel": "Cancelar verificação do caminho",
-        "path_cancelled": "Verificação do caminho cancelada."
+        "path_cancelled": "Verificação do caminho cancelada.",
+        "help_handbook_intro": "O manual em alemão está disponível offline no OpenCommander.",
+        "help_chapter_start": "Início",
+        "help_chapter_shortcuts": "Atalhos de teclado",
+        "help_chapter_cloud": "Serviços na nuvem",
+        "help_chapter_transfers": "Transferências",
+        "help_chapter_troubleshooting": "Resolução de problemas",
+        "help_missing_handbook": "O manual não está incluído neste pacote. A ajuda rápida continua disponível acima.",
+        "help_search_handbook": "Pesquisar no manual…",
+        "help_previous_match": "Resultado anterior",
+        "help_next_match": "Resultado seguinte",
+        "help_no_matches": "Sem resultados",
+        "help_print": "Imprimir…",
+        "help_print_preview": "Imprimir o manual",
+        "help_open_browser": "Abrir no navegador"
       }
     },
     "nl": {
@@ -2298,7 +2382,21 @@
         "checking_destination_name": "Doelnaam controleren…",
         "checking_destination_names": "Doelnamen controleren…",
         "path_cancel": "Padcontrole annuleren",
-        "path_cancelled": "Padcontrole geannuleerd."
+        "path_cancelled": "Padcontrole geannuleerd.",
+        "help_handbook_intro": "De Duitstalige handleiding is offline beschikbaar in OpenCommander.",
+        "help_chapter_start": "Start",
+        "help_chapter_shortcuts": "Sneltoetsen",
+        "help_chapter_cloud": "Clouddiensten",
+        "help_chapter_transfers": "Overdrachten",
+        "help_chapter_troubleshooting": "Problemen oplossen",
+        "help_missing_handbook": "De handleiding ontbreekt in dit pakket. De korte uitleg hierboven is nog beschikbaar.",
+        "help_search_handbook": "Zoeken in de handleiding…",
+        "help_previous_match": "Vorig resultaat",
+        "help_next_match": "Volgend resultaat",
+        "help_no_matches": "Geen resultaten",
+        "help_print": "Afdrukken…",
+        "help_print_preview": "Handleiding afdrukken",
+        "help_open_browser": "Openen in browser"
       }
     },
     "zh-Hans": {
@@ -2678,7 +2776,21 @@
         "checking_destination_name": "正在检查目标名称…",
         "checking_destination_names": "正在检查各项目的目标名称…",
         "path_cancel": "取消路径检查",
-        "path_cancelled": "已取消路径检查。"
+        "path_cancelled": "已取消路径检查。",
+        "help_handbook_intro": "可在 OpenCommander 中离线阅读德语手册。",
+        "help_chapter_start": "开始",
+        "help_chapter_shortcuts": "键盘快捷键",
+        "help_chapter_cloud": "云服务",
+        "help_chapter_transfers": "传输",
+        "help_chapter_troubleshooting": "故障排除",
+        "help_missing_handbook": "此软件包缺少手册。仍可查阅上方的快速帮助。",
+        "help_search_handbook": "在手册中搜索…",
+        "help_previous_match": "上一个匹配项",
+        "help_next_match": "下一个匹配项",
+        "help_no_matches": "无匹配项",
+        "help_print": "打印…",
+        "help_print_preview": "打印手册",
+        "help_open_browser": "在浏览器中打开"
       }
     },
     "ja": {
@@ -3019,7 +3131,21 @@
         "checking_destination_name": "保存先の名前を確認中…",
         "checking_destination_names": "各項目の保存先の名前を確認中…",
         "path_cancel": "パスの確認をキャンセル",
-        "path_cancelled": "パスの確認をキャンセルしました。"
+        "path_cancelled": "パスの確認をキャンセルしました。",
+        "help_handbook_intro": "ドイツ語版のマニュアルを OpenCommander でオフラインで閲覧できます。",
+        "help_chapter_start": "はじめに",
+        "help_chapter_shortcuts": "キーボードショートカット",
+        "help_chapter_cloud": "クラウドサービス",
+        "help_chapter_transfers": "転送",
+        "help_chapter_troubleshooting": "トラブルシューティング",
+        "help_missing_handbook": "このパッケージにはマニュアルがありません。上のクイックヘルプは引き続き利用できます。",
+        "help_search_handbook": "マニュアルを検索…",
+        "help_previous_match": "前の結果",
+        "help_next_match": "次の結果",
+        "help_no_matches": "結果なし",
+        "help_print": "印刷…",
+        "help_print_preview": "マニュアルを印刷",
+        "help_open_browser": "ブラウザーで開く"
       }
     },
     "ko": {
@@ -3360,7 +3486,21 @@
         "checking_destination_name": "대상 이름 확인 중…",
         "checking_destination_names": "각 항목의 대상 이름 확인 중…",
         "path_cancel": "경로 확인 취소",
-        "path_cancelled": "경로 확인이 취소되었습니다."
+        "path_cancelled": "경로 확인이 취소되었습니다.",
+        "help_handbook_intro": "OpenCommander에서 독일어 설명서를 오프라인으로 볼 수 있습니다.",
+        "help_chapter_start": "시작",
+        "help_chapter_shortcuts": "키보드 단축키",
+        "help_chapter_cloud": "클라우드 서비스",
+        "help_chapter_transfers": "전송",
+        "help_chapter_troubleshooting": "문제 해결",
+        "help_missing_handbook": "이 패키지에 설명서가 없습니다. 위의 빠른 도움말은 계속 사용할 수 있습니다.",
+        "help_search_handbook": "설명서 검색…",
+        "help_previous_match": "이전 결과",
+        "help_next_match": "다음 결과",
+        "help_no_matches": "결과 없음",
+        "help_print": "인쇄…",
+        "help_print_preview": "설명서 인쇄",
+        "help_open_browser": "브라우저에서 열기"
       }
     },
     "ar": {
@@ -3740,7 +3880,21 @@
         "checking_destination_name": "جارٍ التحقق من اسم الوجهة…",
         "checking_destination_names": "جارٍ التحقق من أسماء الوجهات…",
         "path_cancel": "إلغاء التحقق من المسار",
-        "path_cancelled": "أُلغي التحقق من المسار."
+        "path_cancelled": "أُلغي التحقق من المسار.",
+        "help_handbook_intro": "يتوفر الدليل باللغة الألمانية دون اتصال بالإنترنت في OpenCommander.",
+        "help_chapter_start": "البدء",
+        "help_chapter_shortcuts": "اختصارات لوحة المفاتيح",
+        "help_chapter_cloud": "الخدمات السحابية",
+        "help_chapter_transfers": "عمليات النقل",
+        "help_chapter_troubleshooting": "استكشاف الأخطاء وإصلاحها",
+        "help_missing_handbook": "الدليل غير مضمّن في هذه الحزمة. تظل المساعدة السريعة متاحة أعلاه.",
+        "help_search_handbook": "البحث في الدليل…",
+        "help_previous_match": "النتيجة السابقة",
+        "help_next_match": "النتيجة التالية",
+        "help_no_matches": "لا توجد نتائج",
+        "help_print": "طباعة…",
+        "help_print_preview": "طباعة الدليل",
+        "help_open_browser": "فتح في المتصفح"
       }
     },
     "hi": {
@@ -4081,7 +4235,21 @@
         "checking_destination_name": "गंतव्य नाम की जाँच हो रही है…",
         "checking_destination_names": "गंतव्य नामों की जाँच हो रही है…",
         "path_cancel": "पथ की जाँच रद्द करें",
-        "path_cancelled": "पथ की जाँच रद्द कर दी गई।"
+        "path_cancelled": "पथ की जाँच रद्द कर दी गई।",
+        "help_handbook_intro": "जर्मन मार्गदर्शिका OpenCommander में ऑफ़लाइन उपलब्ध है।",
+        "help_chapter_start": "शुरू करें",
+        "help_chapter_shortcuts": "कीबोर्ड शॉर्टकट",
+        "help_chapter_cloud": "क्लाउड सेवाएँ",
+        "help_chapter_transfers": "स्थानांतरण",
+        "help_chapter_troubleshooting": "समस्या निवारण",
+        "help_missing_handbook": "इस पैकेज में मार्गदर्शिका नहीं है। ऊपर दी गई त्वरित सहायता अभी भी उपलब्ध है।",
+        "help_search_handbook": "मार्गदर्शिका में खोजें…",
+        "help_previous_match": "पिछला परिणाम",
+        "help_next_match": "अगला परिणाम",
+        "help_no_matches": "कोई परिणाम नहीं",
+        "help_print": "प्रिंट करें…",
+        "help_print_preview": "मार्गदर्शिका प्रिंट करें",
+        "help_open_browser": "ब्राउज़र में खोलें"
       }
     },
     "ru": {
@@ -4422,7 +4590,21 @@
         "checking_destination_name": "Проверка имени назначения…",
         "checking_destination_names": "Проверка имён назначения…",
         "path_cancel": "Отменить проверку пути",
-        "path_cancelled": "Проверка пути отменена."
+        "path_cancelled": "Проверка пути отменена.",
+        "help_handbook_intro": "Руководство на немецком языке доступно в OpenCommander без интернета.",
+        "help_chapter_start": "Начало",
+        "help_chapter_shortcuts": "Сочетания клавиш",
+        "help_chapter_cloud": "Облачные сервисы",
+        "help_chapter_transfers": "Передачи",
+        "help_chapter_troubleshooting": "Устранение неполадок",
+        "help_missing_handbook": "Руководство отсутствует в этом пакете. Краткая справка выше остаётся доступной.",
+        "help_search_handbook": "Поиск в руководстве…",
+        "help_previous_match": "Предыдущий результат",
+        "help_next_match": "Следующий результат",
+        "help_no_matches": "Нет результатов",
+        "help_print": "Печать…",
+        "help_print_preview": "Печать руководства",
+        "help_open_browser": "Открыть в браузере"
       }
     },
     "tr": {
@@ -4763,7 +4945,21 @@
         "checking_destination_name": "Hedef adı denetleniyor…",
         "checking_destination_names": "Hedef adları denetleniyor…",
         "path_cancel": "Yol denetimini iptal et",
-        "path_cancelled": "Yol denetimi iptal edildi."
+        "path_cancelled": "Yol denetimi iptal edildi.",
+        "help_handbook_intro": "Almanca kılavuz OpenCommander’da çevrimdışı kullanılabilir.",
+        "help_chapter_start": "Başlangıç",
+        "help_chapter_shortcuts": "Klavye kısayolları",
+        "help_chapter_cloud": "Bulut hizmetleri",
+        "help_chapter_transfers": "Aktarımlar",
+        "help_chapter_troubleshooting": "Sorun giderme",
+        "help_missing_handbook": "Bu pakette kılavuz yok. Yukarıdaki hızlı yardım kullanılabilir.",
+        "help_search_handbook": "Kılavuzda ara…",
+        "help_previous_match": "Önceki sonuç",
+        "help_next_match": "Sonraki sonuç",
+        "help_no_matches": "Sonuç yok",
+        "help_print": "Yazdır…",
+        "help_print_preview": "Kılavuzu yazdır",
+        "help_open_browser": "Tarayıcıda aç"
       }
     },
     "pl": {
@@ -5104,7 +5300,21 @@
         "checking_destination_name": "Sprawdzanie nazwy docelowej…",
         "checking_destination_names": "Sprawdzanie nazw docelowych…",
         "path_cancel": "Anuluj sprawdzanie ścieżki",
-        "path_cancelled": "Anulowano sprawdzanie ścieżki."
+        "path_cancelled": "Anulowano sprawdzanie ścieżki.",
+        "help_handbook_intro": "Niemieckojęzyczny podręcznik jest dostępny offline w OpenCommanderze.",
+        "help_chapter_start": "Początek",
+        "help_chapter_shortcuts": "Skróty klawiszowe",
+        "help_chapter_cloud": "Usługi w chmurze",
+        "help_chapter_transfers": "Transfery",
+        "help_chapter_troubleshooting": "Rozwiązywanie problemów",
+        "help_missing_handbook": "W tym pakiecie brakuje podręcznika. Powyżej nadal jest dostępna szybka pomoc.",
+        "help_search_handbook": "Szukaj w podręczniku…",
+        "help_previous_match": "Poprzedni wynik",
+        "help_next_match": "Następny wynik",
+        "help_no_matches": "Brak wyników",
+        "help_print": "Drukuj…",
+        "help_print_preview": "Drukuj podręcznik",
+        "help_open_browser": "Otwórz w przeglądarce"
       }
     },
     "id": {
@@ -5445,7 +5655,21 @@
         "checking_destination_name": "Memeriksa nama tujuan…",
         "checking_destination_names": "Memeriksa nama tujuan setiap item…",
         "path_cancel": "Batalkan pemeriksaan jalur",
-        "path_cancelled": "Pemeriksaan jalur dibatalkan."
+        "path_cancelled": "Pemeriksaan jalur dibatalkan.",
+        "help_handbook_intro": "Panduan berbahasa Jerman tersedia secara luring di OpenCommander.",
+        "help_chapter_start": "Mulai",
+        "help_chapter_shortcuts": "Pintasan papan ketik",
+        "help_chapter_cloud": "Layanan cloud",
+        "help_chapter_transfers": "Transfer",
+        "help_chapter_troubleshooting": "Pemecahan masalah",
+        "help_missing_handbook": "Panduan tidak ada dalam paket ini. Bantuan singkat di atas tetap tersedia.",
+        "help_search_handbook": "Cari di panduan…",
+        "help_previous_match": "Hasil sebelumnya",
+        "help_next_match": "Hasil berikutnya",
+        "help_no_matches": "Tidak ada hasil",
+        "help_print": "Cetak…",
+        "help_print_preview": "Cetak panduan",
+        "help_open_browser": "Buka di peramban"
       }
     },
     "vi": {
@@ -5786,7 +6010,21 @@
         "checking_destination_name": "Đang kiểm tra tên đích…",
         "checking_destination_names": "Đang kiểm tra tên đích của từng mục…",
         "path_cancel": "Hủy kiểm tra đường dẫn",
-        "path_cancelled": "Đã hủy kiểm tra đường dẫn."
+        "path_cancelled": "Đã hủy kiểm tra đường dẫn.",
+        "help_handbook_intro": "Có thể đọc sổ tay tiếng Đức ngoại tuyến trong OpenCommander.",
+        "help_chapter_start": "Bắt đầu",
+        "help_chapter_shortcuts": "Phím tắt",
+        "help_chapter_cloud": "Dịch vụ đám mây",
+        "help_chapter_transfers": "Truyền tệp",
+        "help_chapter_troubleshooting": "Khắc phục sự cố",
+        "help_missing_handbook": "Gói này thiếu sổ tay. Bạn vẫn có thể xem trợ giúp nhanh ở trên.",
+        "help_search_handbook": "Tìm trong sổ tay…",
+        "help_previous_match": "Kết quả trước",
+        "help_next_match": "Kết quả tiếp theo",
+        "help_no_matches": "Không có kết quả",
+        "help_print": "In…",
+        "help_print_preview": "In sổ tay",
+        "help_open_browser": "Mở trong trình duyệt"
       }
     },
     "th": {
@@ -6127,7 +6365,21 @@
         "checking_destination_name": "กำลังตรวจสอบชื่อปลายทาง…",
         "checking_destination_names": "กำลังตรวจสอบชื่อปลายทางของแต่ละรายการ…",
         "path_cancel": "ยกเลิกการตรวจสอบเส้นทาง",
-        "path_cancelled": "ยกเลิกการตรวจสอบเส้นทางแล้ว"
+        "path_cancelled": "ยกเลิกการตรวจสอบเส้นทางแล้ว",
+        "help_handbook_intro": "คู่มือภาษาเยอรมันพร้อมให้อ่านแบบออฟไลน์ใน OpenCommander",
+        "help_chapter_start": "เริ่มต้น",
+        "help_chapter_shortcuts": "แป้นพิมพ์ลัด",
+        "help_chapter_cloud": "บริการคลาวด์",
+        "help_chapter_transfers": "การถ่ายโอน",
+        "help_chapter_troubleshooting": "การแก้ไขปัญหา",
+        "help_missing_handbook": "ไม่มีคู่มือในแพ็กเกจนี้ แต่ยังใช้ความช่วยเหลือแบบย่อด้านบนได้",
+        "help_search_handbook": "ค้นหาในคู่มือ…",
+        "help_previous_match": "ผลลัพธ์ก่อนหน้า",
+        "help_next_match": "ผลลัพธ์ถัดไป",
+        "help_no_matches": "ไม่พบผลลัพธ์",
+        "help_print": "พิมพ์…",
+        "help_print_preview": "พิมพ์คู่มือ",
+        "help_open_browser": "เปิดในเบราว์เซอร์"
       }
     },
     "uk": {
@@ -6468,7 +6720,21 @@
         "checking_destination_name": "Перевірка назви призначення…",
         "checking_destination_names": "Перевірка назв призначення…",
         "path_cancel": "Скасувати перевірку шляху",
-        "path_cancelled": "Перевірку шляху скасовано."
+        "path_cancelled": "Перевірку шляху скасовано.",
+        "help_handbook_intro": "Посібник німецькою мовою доступний в OpenCommander без інтернету.",
+        "help_chapter_start": "Початок",
+        "help_chapter_shortcuts": "Сполучення клавіш",
+        "help_chapter_cloud": "Хмарні служби",
+        "help_chapter_transfers": "Передавання",
+        "help_chapter_troubleshooting": "Усунення несправностей",
+        "help_missing_handbook": "У цьому пакеті немає посібника. Коротка довідка вище залишається доступною.",
+        "help_search_handbook": "Пошук у посібнику…",
+        "help_previous_match": "Попередній результат",
+        "help_next_match": "Наступний результат",
+        "help_no_matches": "Немає результатів",
+        "help_print": "Друк…",
+        "help_print_preview": "Друк посібника",
+        "help_open_browser": "Відкрити в браузері"
       }
     },
     "sv": {
@@ -6809,7 +7075,21 @@
         "checking_destination_name": "Kontrollerar målnamnet…",
         "checking_destination_names": "Kontrollerar målnamnen…",
         "path_cancel": "Avbryt sökvägskontroll",
-        "path_cancelled": "Sökvägskontrollen avbröts."
+        "path_cancelled": "Sökvägskontrollen avbröts.",
+        "help_handbook_intro": "Den tyska handboken finns tillgänglig offline i OpenCommander.",
+        "help_chapter_start": "Start",
+        "help_chapter_shortcuts": "Kortkommandon",
+        "help_chapter_cloud": "Molntjänster",
+        "help_chapter_transfers": "Överföringar",
+        "help_chapter_troubleshooting": "Felsökning",
+        "help_missing_handbook": "Handboken saknas i det här paketet. Snabbhjälpen ovan är fortfarande tillgänglig.",
+        "help_search_handbook": "Sök i handboken…",
+        "help_previous_match": "Föregående träff",
+        "help_next_match": "Nästa träff",
+        "help_no_matches": "Inga träffar",
+        "help_print": "Skriv ut…",
+        "help_print_preview": "Skriv ut handboken",
+        "help_open_browser": "Öppna i webbläsaren"
       }
     }
   }

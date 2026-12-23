@@ -1108,6 +1108,88 @@ ICLOUD_ERRORS_TEXT = {
 }
 
 
+HANDBOOK_KEYS = (
+    'help_handbook_intro', 'help_chapter_start', 'help_chapter_shortcuts', 'help_chapter_cloud',
+    'help_chapter_transfers', 'help_chapter_troubleshooting', 'help_missing_handbook', 'help_search_handbook',
+    'help_previous_match', 'help_next_match', 'help_no_matches', 'help_print', 'help_print_preview', 'help_open_browser',
+)
+HANDBOOK_TEXT = {
+    'de': ('Das Handbuch ist offline in OpenCommander verfügbar.', 'Start', 'Tastenkürzel', 'Cloud-Dienste',
+           'Übertragungen', 'Probleme lösen', 'Das Handbuch fehlt im Paket. Die Kurzhilfe oben bleibt verfügbar.',
+           'Im Handbuch suchen…', 'Vorheriger Treffer', 'Nächster Treffer', 'Keine Treffer', 'Drucken…',
+           'Handbuch drucken', 'Im Browser öffnen'),
+    'en': ('The German handbook is available offline in OpenCommander.', 'Start', 'Shortcuts', 'Cloud services',
+           'Transfers', 'Troubleshooting', 'The handbook is missing from this package. Quick help remains available above.',
+           'Search handbook…', 'Previous match', 'Next match', 'No matches', 'Print…', 'Print handbook', 'Open in browser'),
+    'fr': ('Le manuel en allemand est disponible hors ligne dans OpenCommander.', 'Accueil', 'Raccourcis clavier',
+           'Services cloud', 'Transferts', 'Dépannage', 'Le manuel manque dans ce paquet. L’aide rapide reste disponible ci-dessus.',
+           'Rechercher dans le manuel…', 'Résultat précédent', 'Résultat suivant', 'Aucun résultat', 'Imprimer…',
+           'Imprimer le manuel', 'Ouvrir dans le navigateur'),
+    'es': ('El manual en alemán está disponible sin conexión en OpenCommander.', 'Inicio', 'Atajos de teclado',
+           'Servicios en la nube', 'Transferencias', 'Solución de problemas',
+           'Falta el manual en este paquete. La ayuda rápida sigue disponible arriba.', 'Buscar en el manual…',
+           'Resultado anterior', 'Resultado siguiente', 'Sin resultados', 'Imprimir…', 'Imprimir el manual', 'Abrir en el navegador'),
+    'it': ('Il manuale in tedesco è disponibile in OpenCommander anche offline.', 'Inizio', 'Scorciatoie da tastiera',
+           'Servizi cloud', 'Trasferimenti', 'Risoluzione dei problemi',
+           'Il manuale non è incluso in questo pacchetto. La guida rapida qui sopra è ancora disponibile.',
+           'Cerca nel manuale…', 'Risultato precedente', 'Risultato successivo', 'Nessun risultato', 'Stampa…',
+           'Stampa il manuale', 'Apri nel browser'),
+    'pt': ('O manual em alemão está disponível offline no OpenCommander.', 'Início', 'Atalhos de teclado',
+           'Serviços na nuvem', 'Transferências', 'Resolução de problemas',
+           'O manual não está incluído neste pacote. A ajuda rápida continua disponível acima.', 'Pesquisar no manual…',
+           'Resultado anterior', 'Resultado seguinte', 'Sem resultados', 'Imprimir…', 'Imprimir o manual', 'Abrir no navegador'),
+    'nl': ('De Duitstalige handleiding is offline beschikbaar in OpenCommander.', 'Start', 'Sneltoetsen',
+           'Clouddiensten', 'Overdrachten', 'Problemen oplossen',
+           'De handleiding ontbreekt in dit pakket. De korte uitleg hierboven is nog beschikbaar.', 'Zoeken in de handleiding…',
+           'Vorig resultaat', 'Volgend resultaat', 'Geen resultaten', 'Afdrukken…', 'Handleiding afdrukken', 'Openen in browser'),
+    'zh-Hans': ('可在 OpenCommander 中离线阅读德语手册。', '开始', '键盘快捷键', '云服务', '传输', '故障排除',
+                '此软件包缺少手册。仍可查阅上方的快速帮助。', '在手册中搜索…', '上一个匹配项', '下一个匹配项',
+                '无匹配项', '打印…', '打印手册', '在浏览器中打开'),
+    'ja': ('ドイツ語版のマニュアルを OpenCommander でオフラインで閲覧できます。', 'はじめに', 'キーボードショートカット',
+           'クラウドサービス', '転送', 'トラブルシューティング',
+           'このパッケージにはマニュアルがありません。上のクイックヘルプは引き続き利用できます。',
+           'マニュアルを検索…', '前の結果', '次の結果', '結果なし', '印刷…', 'マニュアルを印刷', 'ブラウザーで開く'),
+    'ko': ('OpenCommander에서 독일어 설명서를 오프라인으로 볼 수 있습니다.', '시작', '키보드 단축키', '클라우드 서비스',
+           '전송', '문제 해결', '이 패키지에 설명서가 없습니다. 위의 빠른 도움말은 계속 사용할 수 있습니다.',
+           '설명서 검색…', '이전 결과', '다음 결과', '결과 없음', '인쇄…', '설명서 인쇄', '브라우저에서 열기'),
+    'ar': ('يتوفر الدليل باللغة الألمانية دون اتصال بالإنترنت في OpenCommander.', 'البدء', 'اختصارات لوحة المفاتيح',
+           'الخدمات السحابية', 'عمليات النقل', 'استكشاف الأخطاء وإصلاحها',
+           'الدليل غير مضمّن في هذه الحزمة. تظل المساعدة السريعة متاحة أعلاه.', 'البحث في الدليل…',
+           'النتيجة السابقة', 'النتيجة التالية', 'لا توجد نتائج', 'طباعة…', 'طباعة الدليل', 'فتح في المتصفح'),
+    'hi': ('जर्मन मार्गदर्शिका OpenCommander में ऑफ़लाइन उपलब्ध है।', 'शुरू करें', 'कीबोर्ड शॉर्टकट', 'क्लाउड सेवाएँ',
+           'स्थानांतरण', 'समस्या निवारण', 'इस पैकेज में मार्गदर्शिका नहीं है। ऊपर दी गई त्वरित सहायता अभी भी उपलब्ध है।',
+           'मार्गदर्शिका में खोजें…', 'पिछला परिणाम', 'अगला परिणाम', 'कोई परिणाम नहीं', 'प्रिंट करें…',
+           'मार्गदर्शिका प्रिंट करें', 'ब्राउज़र में खोलें'),
+    'ru': ('Руководство на немецком языке доступно в OpenCommander без интернета.', 'Начало', 'Сочетания клавиш',
+           'Облачные сервисы', 'Передачи', 'Устранение неполадок',
+           'Руководство отсутствует в этом пакете. Краткая справка выше остаётся доступной.', 'Поиск в руководстве…',
+           'Предыдущий результат', 'Следующий результат', 'Нет результатов', 'Печать…', 'Печать руководства', 'Открыть в браузере'),
+    'tr': ('Almanca kılavuz OpenCommander’da çevrimdışı kullanılabilir.', 'Başlangıç', 'Klavye kısayolları',
+           'Bulut hizmetleri', 'Aktarımlar', 'Sorun giderme', 'Bu pakette kılavuz yok. Yukarıdaki hızlı yardım kullanılabilir.',
+           'Kılavuzda ara…', 'Önceki sonuç', 'Sonraki sonuç', 'Sonuç yok', 'Yazdır…', 'Kılavuzu yazdır', 'Tarayıcıda aç'),
+    'pl': ('Niemieckojęzyczny podręcznik jest dostępny offline w OpenCommanderze.', 'Początek', 'Skróty klawiszowe',
+           'Usługi w chmurze', 'Transfery', 'Rozwiązywanie problemów',
+           'W tym pakiecie brakuje podręcznika. Powyżej nadal jest dostępna szybka pomoc.', 'Szukaj w podręczniku…',
+           'Poprzedni wynik', 'Następny wynik', 'Brak wyników', 'Drukuj…', 'Drukuj podręcznik', 'Otwórz w przeglądarce'),
+    'id': ('Panduan berbahasa Jerman tersedia secara luring di OpenCommander.', 'Mulai', 'Pintasan papan ketik',
+           'Layanan cloud', 'Transfer', 'Pemecahan masalah', 'Panduan tidak ada dalam paket ini. Bantuan singkat di atas tetap tersedia.',
+           'Cari di panduan…', 'Hasil sebelumnya', 'Hasil berikutnya', 'Tidak ada hasil', 'Cetak…', 'Cetak panduan', 'Buka di peramban'),
+    'vi': ('Có thể đọc sổ tay tiếng Đức ngoại tuyến trong OpenCommander.', 'Bắt đầu', 'Phím tắt', 'Dịch vụ đám mây',
+           'Truyền tệp', 'Khắc phục sự cố', 'Gói này thiếu sổ tay. Bạn vẫn có thể xem trợ giúp nhanh ở trên.',
+           'Tìm trong sổ tay…', 'Kết quả trước', 'Kết quả tiếp theo', 'Không có kết quả', 'In…', 'In sổ tay', 'Mở trong trình duyệt'),
+    'th': ('คู่มือภาษาเยอรมันพร้อมให้อ่านแบบออฟไลน์ใน OpenCommander', 'เริ่มต้น', 'แป้นพิมพ์ลัด', 'บริการคลาวด์',
+           'การถ่ายโอน', 'การแก้ไขปัญหา', 'ไม่มีคู่มือในแพ็กเกจนี้ แต่ยังใช้ความช่วยเหลือแบบย่อด้านบนได้', 'ค้นหาในคู่มือ…',
+           'ผลลัพธ์ก่อนหน้า', 'ผลลัพธ์ถัดไป', 'ไม่พบผลลัพธ์', 'พิมพ์…', 'พิมพ์คู่มือ', 'เปิดในเบราว์เซอร์'),
+    'uk': ('Посібник німецькою мовою доступний в OpenCommander без інтернету.', 'Початок', 'Сполучення клавіш',
+           'Хмарні служби', 'Передавання', 'Усунення несправностей',
+           'У цьому пакеті немає посібника. Коротка довідка вище залишається доступною.', 'Пошук у посібнику…',
+           'Попередній результат', 'Наступний результат', 'Немає результатів', 'Друк…', 'Друк посібника', 'Відкрити в браузері'),
+    'sv': ('Den tyska handboken finns tillgänglig offline i OpenCommander.', 'Start', 'Kortkommandon', 'Molntjänster',
+           'Överföringar', 'Felsökning', 'Handboken saknas i det här paketet. Snabbhjälpen ovan är fortfarande tillgänglig.',
+           'Sök i handboken…', 'Föregående träff', 'Nästa träff', 'Inga träffar', 'Skriv ut…', 'Skriv ut handboken', 'Öppna i webbläsaren'),
+}
+
+
 def build():
     swift = snapshot('Localization.swift')
     picker = snapshot('ViewController+DialogsAndHistory.swift').split('static var languageChoices:', 1)[1].split('    func applyLanguage', 1)[0]
@@ -1167,6 +1249,7 @@ def build():
             for addition in DESKTOP_ADDITIONS_AFTER.get(key, ()):
                 ordered_messages[addition] = desktop[addition]
         ordered_messages.update(status)
+        ordered_messages.update(zip(HANDBOOK_KEYS, HANDBOOK_TEXT[code], strict=True))
         messages = ordered_messages
         if any(not value.strip() or re.search(r'%(?:\d+\$)?[ds@]', value) for value in messages.values()):
             raise ValueError(f'Invalid Qt label for {code}')
