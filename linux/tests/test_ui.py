@@ -14220,3 +14220,25 @@ def test_unconfirmed_upload_header_separates_local_and_external_completion(windo
     assert window.tr_key('transfer_summary_paused') in overview.toggle.text()
     overview.forget_finished('remote')
     assert notice not in overview.toggle.text()
+
+
+@pytest.mark.parametrize('dark', [True, False])
+def test_disabled_menu_action_has_distinct_text(window, dark):
+    from PySide6.QtWidgets import QMenu
+
+    if window.dark != dark:
+        window.toggle_theme()
+    menu = QMenu(window)
+    action = menu.addAction('Share with link …')
+    menu.adjustSize()
+
+    def contrast(enabled):
+        action.setEnabled(enabled)
+        image = menu.grab(menu.actionGeometry(action)).toImage()
+        background = image.pixelColor(2, image.height() // 2).lightness()
+        return max(abs(image.pixelColor(x, y).lightness() - background)
+                   for x in range(2, image.width() - 2) for y in range(2, image.height() - 2))
+
+    enabled = contrast(True)
+    disabled = contrast(False)
+    assert 0 < disabled < enabled - 20

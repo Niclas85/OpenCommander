@@ -4574,6 +4574,7 @@ class MainWindow(QMainWindow):
             QProgressBar::chunk {{ background: #6caaff; }}
             QMenu, QComboBox QAbstractItemView {{ background: {panel}; color: {fg}; }}
             QMenu::item:selected {{ background: {selection}; }}
+            QMenu::item:disabled {{ color: {muted}; }}
         ''')
 
     def closeEvent(self, event):
