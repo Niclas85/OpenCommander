@@ -972,3 +972,55 @@ def test_local_listing_stops_when_cancelled(tmp_path, monkeypatch):
     monkeypatch.setattr(filesystem.os, 'scandir', lambda _: Stream())
     assert filesystem.listing(tmp_path, cancel=cancel) == []
     assert len(seen) == 6
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux local replacement undo')
+@pytest.mark.parametrize('crash_after', [1, 2])
+def test_local_copy_undo_can_resume_either_rename(fixture, monkeypatch, crash_after):
+    from opencommander import operations
+
+    engine, left, right = fixture
+    source = write(left / 'name.txt', 'New version')
+    target = write(right / source.name, 'Original version')
+    control = write(right / 'control.txt', 'Independent file')
+    operation = engine.begin('copy')
+    backup = engine.copy_to(source, target, replace=True)
+    engine.record(operation, source, target, 'copy', backup, verify_backup=True)
+    engine.finish(operation)
+    rename = operations.rename_new
+    renames = 0
+
+    class StopProcess(BaseException):
+        pass
+
+    def interrupt(origin, destination, **options):
+        nonlocal renames
+        rename(origin, destination, **options)
+        renames += 1
+        if renames == crash_after:
+            raise StopProcess()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(operations, 'rename_new', interrupt)
+        with pytest.raises(StopProcess):
+            engine.undo(operation['id'])
+    resumed = FileEngine(engine.state_dir)
+    record = resumed.undo_target(operation['id'])['records'][0]
+    recovery = Path(record['local_replace_undo'])
+    assert recovery.read_text() == 'New version'
+    previous = right / 'Preserved original'
+    if crash_after == 2:
+        target.rename(previous)
+    write(target, 'Original version')  # Same bytes, different file.
+    with pytest.raises(operations.UndoConflict):
+        resumed.undo(operation['id'])
+    assert target.read_text() == 'Original version'
+    independent = right / 'Preserved independent file'
+    target.rename(independent)
+    if crash_after == 2:
+        previous.rename(target)
+    FileEngine(engine.state_dir).undo(operation['id'])
+    assert FileEngine(engine.state_dir).history == []
+    assert target.read_text() == independent.read_text() == 'Original version'
+    assert recovery.read_text() == source.read_text() == 'New version'
+    assert control.read_text() == 'Independent file'

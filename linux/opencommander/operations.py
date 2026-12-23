@@ -1009,6 +1009,64 @@ class FileEngine:
                 record['reverted'] = True
                 self._save()
 
+    def _undo_local_copy_replacement(self, record, target):
+        """Resume either filesystem rename using the proof saved before it."""
+        backup = Path(record['backup'])
+        self.protect_state([backup, target])
+        pending = record.get('local_replace_undo')
+        if pending is None:
+            if recorded_snapshot(record, target, self.check_cancel) != record['snapshot']:
+                raise UndoConflict('undo_target_changed', target)
+            if recorded_snapshot(record, backup, self.check_cancel) != record['backup_snapshot']:
+                raise UndoConflict('undo_backup_changed', target)
+            directory = Path(tempfile.mkdtemp(prefix='.OpenCommanderUndo-', dir=target.parent))
+            recovery = directory / target.name
+            record['local_replace_undo'] = str(recovery)
+            try:
+                self.save()
+            except Exception:
+                record.pop('local_replace_undo')
+                directory.rmdir()
+                raise
+        else:
+            recovery = Path(pending)
+            if (recovery.parent.parent != target.parent or recovery.name != target.name or
+                    not recovery.parent.name.startswith('.OpenCommanderUndo-') or
+                    not stat.S_ISDIR(recovery.parent.lstat().st_mode)):
+                raise UndoConflict('undo_target_changed', target)
+
+        if not exists(recovery):
+            if recorded_snapshot(record, target, self.check_cancel) != record['snapshot']:
+                raise UndoConflict('undo_target_changed', target)
+            if recorded_snapshot(record, backup, self.check_cancel) != record['backup_snapshot']:
+                raise UndoConflict('undo_backup_changed', target)
+            self.check_cancel()
+            rename_new(target, recovery)
+        elif recorded_snapshot(record, recovery, self.check_cancel) != record['snapshot']:
+            raise UndoConflict('undo_target_changed', recovery)
+
+        if exists(backup):
+            if exists(target):
+                raise UndoConflict('undo_target_changed', target)
+            if recorded_snapshot(record, backup, self.check_cancel) != record['backup_snapshot']:
+                raise UndoConflict('undo_backup_changed', target)
+            self.check_cancel()
+            rename_new(backup, target)
+        else:
+            # The previous version may already have reached the visible name.
+            try:
+                proof = fingerprint(target, self.check_cancel, root_name=backup.name)
+            except FileNotFoundError:
+                proof = None
+            if proof != record['backup_snapshot']:
+                raise UndoConflict('undo_target_changed', target)
+        if (backup.name == 'previous' and backup.parent.parent == target.parent and
+                backup.parent.name.startswith('.OpenCommanderTransfer-')):
+            try:
+                backup.parent.rmdir()
+            except OSError:
+                pass
+
     def _undo_operation(self, operation, *, webdav_main=None):
         from .cloud_targets import UNVERIFIED
         # Matching bytes in a write-back cache cannot identify the server version.
@@ -1057,6 +1115,25 @@ class FileEngine:
                 operation['records'].remove(record)
                 self.save()
                 continue
+            if (sys.platform.startswith('linux') and operation['label'] == record['kind'] == 'copy'
+                    and record.get('snapshot_version', 1) == 1 and not record.get('reverted')
+                    and record.get('backup') and record.get('backup_snapshot') and record.get('snapshot')
+                    and not record.get('cloud_publication')):
+                from .filesystem import remote_location
+
+                if remote_location(target.parent) or remote_location(Path(record['backup']).parent):
+                    if 'local_replace_undo' in record:
+                        raise UndoConflict('undo_target_changed', target)
+                else:
+                    self._undo_local_copy_replacement(record, target)
+                    index = operation['records'].index(record)
+                    operation['records'].pop(index)
+                    try:
+                        self.save()
+                    except Exception:
+                        operation['records'].insert(index, record)
+                        raise
+                    continue
             if 'native_destination' in record:
                 from .google_relocation import verify_destination_scope
                 verify_destination_scope(record['native_destination'])
