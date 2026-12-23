@@ -14191,3 +14191,32 @@ def test_blocked_transfer_history_shows_route_without_undo(window, app, key, sta
     window.transfers.cards[job['id']].state = 'complete'
     window.reload_history()
     assert panel.list.count() == 0 and not window.engine.history
+
+
+@pytest.mark.parametrize('language', ['en', 'de', 'fr'])
+def test_unconfirmed_upload_header_separates_local_and_external_completion(window, language):
+    window.change_language(language)
+    overview = window.transfers
+    source, target = (pane.directory for pane in window.panes)
+
+    def add(identifier, state, external):
+        return overview.add(dict(id=identifier, sources=[str(source / 'Test.txt')], directory=str(target),
+                                 created=1, status=state, external_unverified=external))
+
+    pending = add('remote', 'complete', True)
+    overview.render()
+    notice = window.tr_key('transfer_state_unconfirmed')
+    done = window.tr_key('transfer_summary_completed')
+    assert notice in overview.toggle.text() and done not in overview.toggle.text()
+    assert pending.title.property('transferState') == 'unconfirmed'
+    add('local', 'complete', False)
+    add('cancelled', 'cancelled', True)
+    overview.toggle.setChecked(False)
+    overview.render()
+    assert f'1 {done}' in overview.toggle.text() and f'1 {notice}' in overview.toggle.text()
+    add('paused', 'paused', True)
+    overview.render()
+    assert f'1 {notice}' in overview.toggle.text()
+    assert window.tr_key('transfer_summary_paused') in overview.toggle.text()
+    overview.forget_finished('remote')
+    assert notice not in overview.toggle.text()

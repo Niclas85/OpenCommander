@@ -234,6 +234,10 @@ class TransferCard(QFrame):
         destination = directory / self.job['archive']['name'] if 'archive' in self.job else directory
         return ', '.join(label(value) for value in self.display_sources()) + ' → ' + label(destination)
 
+    @property
+    def upload_unconfirmed(self):
+        return self.state == 'complete' and bool(self.job.get('external_unverified'))
+
     def set_minimized(self, minimized, save=True):
         self.route.setVisible(not minimized)
         self.details.setVisible(not minimized)
@@ -277,7 +281,7 @@ class TransferCard(QFrame):
         sources = self.display_sources()
         name = self.job.get('new_folder') or self.job.get('new_file') or ', '.join(Path(p).name for p in sources)
         state = tr('done' if self.state == 'complete' else f'transfer_state_{self.state}')
-        if self.state == 'complete' and self.job.get('external_unverified'):
+        if self.upload_unconfirmed:
             state = tr('transfer_state_unconfirmed')
         if self.state == 'cancelled' and self.job.get('unverified_publication'):
             state += ' · ' + tr('transfer_destination_unverified')
@@ -286,8 +290,9 @@ class TransferCard(QFrame):
             name = f'{Path(sources[0]).name} · {len(sources)} {tr("items")}'
         if minimized and self.state == 'blocked':
             state = tr('history_error_read_only') if blocked_trash else tr('transfer_state_blocked_compact')
-        if self.title.property('transferState') != self.state:
-            self.title.setProperty('transferState', self.state)
+        visual_state = 'unconfirmed' if self.upload_unconfirmed else self.state
+        if self.title.property('transferState') != visual_state:
+            self.title.setProperty('transferState', visual_state)
             self.title.style().unpolish(self.title)
             self.title.style().polish(self.title)
         self.title.setText(f'{kind} · {name} · {state}')
@@ -1090,7 +1095,15 @@ class TransferOverview(QWidget):
             parts.append(f'{paused} {tr("transfer_summary_paused")}')
         if counts['blocked']:
             parts.append(f'{counts["blocked"]} {tr("transfer_summary_failed")}')
-        summary = ' · '.join(parts) or f'{counts["complete"]} {tr("transfer_summary_completed")}'
+        # Keep the upload warning visible even when all cards are collapsed.
+        unconfirmed = sum(card.upload_unconfirmed for card in self.cards.values())
+        completed = counts['complete'] - unconfirmed
+        summary_parts = parts.copy()
+        if not parts and (completed or not unconfirmed):
+            summary_parts.append(f'{completed} {tr("transfer_summary_completed")}')
+        if unconfirmed:
+            summary_parts.append(f'{unconfirmed} {tr("transfer_state_unconfirmed")}')
+        summary = ' · '.join(summary_parts)
         self.toggle.setText(f'{tr("transfers")} · {summary}')
         parallel = tr('transfer_parallel').rstrip(' :：')
         self.parallel_label.setText(f'{parallel} {active}/{self.parallel.value()}')

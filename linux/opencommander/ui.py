@@ -4525,6 +4525,7 @@ class MainWindow(QMainWindow):
             QLabel#historyWarning {{ color: {gold}; }}
             QLabel#transferTitle {{ font-weight: 600; }}
             QLabel#transferTitle[transferState="complete"] {{ color: {green}; }}
+            QLabel#transferTitle[transferState="unconfirmed"],
             QLabel#transferTitle[transferState="paused"], QLabel#transferTitle[transferState="pausing"] {{ color: {gold}; }}
             QLabel#transferTitle[transferState="blocked"] {{ color: {red}; }}
             QLabel#brand {{ color: {fg}; font-size: 19px; font-weight: 700; }}
