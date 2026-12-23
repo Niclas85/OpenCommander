@@ -604,3 +604,16 @@ def test_saved_icloud_source_checks_account_even_if_item_matches(tmp_path, monke
         with pytest.raises(SafetyError):
             cloud_read.verify_version(version, threading.Event())
     assert len(calls) == (0 if change in ('before', 'legacy-changed') else 1)
+
+
+@pytest.mark.parametrize('method,reason', [('Post', 'EOF'), ('Get', 'unexpected EOF'), ('PROPFIND', 'EOF')])
+def test_http_transport_eof(method, reason):
+    error = cloud_listing.provider_error(f'Failed to list: {method} "https://fixture.invalid/private": {reason}\n')
+    assert error.retryable and error.cooldown == 10 and not error.authentication
+    assert 'private' not in str(error)
+
+
+@pytest.mark.parametrize('message', ['directory not found: EOF', 'Failed to read /folder/unexpected EOF',
+                                     'Post "https://fixture.invalid": EOF while parsing JSON'])
+def test_filename_eof(message):
+    assert not cloud_listing.provider_error(message).retryable

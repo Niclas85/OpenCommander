@@ -75,6 +75,9 @@ def provider_error(stderr, *, kind=None):
             'invalidauthenticationtoken', 'token expired', 'expired_access_token')):
         return CloudError('Cloud-Dienst akzeptiert den Zugriff gerade nicht. Erneut laden. / Cloud access temporarily rejected; retry.',
                           True, access_rejected=True)
+    # A remote folder may itself be named EOF. Require the HTTP transport error context.
+    if re.search(r'(?m)\b(?:get|post|head|put|patch|delete|propfind) "https?://[^"\r\n]+": (?:unexpected )?eof\s*$', value):
+        return CloudError('Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error', True)
     return CloudError('Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable')
 
 
