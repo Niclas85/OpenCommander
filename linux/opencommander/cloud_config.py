@@ -17,6 +17,30 @@ class CloudSetupError(RuntimeError):
     """Saved configuration needs the login assistant, rather than another mount."""
 
 
+class BrowserLoginError(RuntimeError):
+    """A terminal browser reply that requires a fresh sign-in attempt."""
+
+    def __init__(self, reason):
+        messages = {
+            'denied': ('Browser-Anmeldung abgelehnt. Neue Anmeldung beginnen und den Zugriff bestätigen. / '
+                       'Browser sign-in denied. Start a new sign-in and approve access.'),
+            'expired': ('Browser-Anmeldung abgelaufen. Neue Anmeldung beginnen und den neuen Browser-Tab verwenden. / '
+                        'Authentication timed out. Start a new sign-in and use the new browser tab.'),
+        }
+        super().__init__(messages[reason])
+
+
+def browser_login_failure(kind, error):
+    if kind not in BROWSER_CLOUDS:
+        return None
+    value = str(error).lower()
+    if re.search(r'(?<![\w-])(?:access_denied|authorization_declined)(?![\w-])', value):
+        return BrowserLoginError('denied')
+    if re.search(r'(?<![\w-])(?:expired_token|authorization_expired)(?![\w-])', value):
+        return BrowserLoginError('expired')
+    return None
+
+
 class ICloudLoginError(RuntimeError):
     def __init__(self, error):
         self.key = icloud_error_key(error)
@@ -79,6 +103,8 @@ def icloud_error_key(error):
 
 def login_error(kind, error):
     """Translate known failures without echoing provider replies or credentials."""
+    if failure := browser_login_failure(kind, error):
+        return str(failure)
     if kind == 'drive':
         text = str(error).lower()
         if 'shared' in text and any(word in text for word in ('retired', 'quota', 'ratelimit', 'rate limit')):
@@ -111,7 +137,7 @@ def config_login_exception(config, identifier, error):
     kind = parser[identifier].get('type') if identifier in parser else None
     if kind == 'iclouddrive':
         return ICloudLoginError(error)
-    return RuntimeError(login_error(kind, error))
+    return browser_login_failure(kind, error) or RuntimeError(login_error(kind, error))
 
 
 def obscured(value):

@@ -14582,3 +14582,73 @@ def test_onedrive_requires_explicit_drive_choice_for_technical_or_ambiguous_opti
     assert calls == ['internal']
     dialog.state = ''
     dialog.close()
+
+
+@pytest.mark.parametrize('payload, message', [
+    ('access_denied', 'Browser sign-in denied'),
+    ('expired_token', 'Authentication timed out'),
+])
+@pytest.mark.parametrize('delivery', ['process_error', 'option_error'])
+def test_browser_failure_allows_only_new_confirmed_connection(window, app, monkeypatch, payload, message, delivery):
+    import configparser
+    import threading
+    from opencommander import online_ui
+    from opencommander.cloud_config import config_login_exception
+
+    window.language = 'en'
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData('onedrive'))
+    monkeypatch.setattr('opencommander.public_oauth.select_native', lambda *args: None)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda _: 'fixture')
+    entered, release = threading.Event(), threading.Event()
+    identifiers = []
+    marker = 'QA_INTERNAL_DIAGNOSTIC'
+
+    def command(config, arguments, cancel, **kwargs):
+        alias = arguments[2]
+        identifiers.append(alias)
+        online_ui.server.write_config(config, alias, {'type': 'onedrive'})
+        if len(identifiers) == 1:
+            if delivery == 'process_error':
+                raise config_login_exception(config, alias, payload + ' ' + marker)
+            return {'State': 'unfinished', 'Error': payload + ' ' + marker}
+        if len(identifiers) == 2:
+            entered.set()
+            assert release.wait(4)
+            return {}
+        return {}
+
+    def mount(main, profile, cancel):
+        return main.panes[0].directory
+
+    monkeypatch.setattr(online_ui, 'command_json', command)
+    monkeypatch.setattr(online_ui, 'mount_profile', mount)
+    dialog.next()
+    wait(app, lambda: not dialog.pending)
+    assert message in dialog.status.text() and 'Start a new sign-in' in dialog.status.text()
+    assert marker not in dialog.status.text() and not dialog.state and not window.online_profiles
+    parser = configparser.ConfigParser()
+    parser.read(dialog.config)
+    assert not parser.sections()
+
+    dialog.next()
+    wait(app, entered.is_set)
+    dialog.close()
+    assert not dialog.isVisible()
+    release.set()
+    wait(app, lambda: not dialog.pending)
+    assert not window.online_profiles and not dialog.state
+    assert not dialog.isVisible()
+
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData('onedrive'))
+    dialog.next()
+    wait(app, lambda: not dialog.pending and len(window.online_profiles) == 1)
+    assert len(set(identifiers)) == 3
+    assert window.online_profiles[0]['id'] == identifiers[-1]
+    parser = configparser.ConfigParser()
+    parser.read(dialog.config)
+    assert parser.sections() == [identifiers[-1]]
+    dialog.close()

@@ -11,6 +11,7 @@ import time
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
 from .public_oauth import normalized_native
+from .cloud_config import BrowserLoginError
 
 REDIRECT_URI = 'http://localhost:53682/'
 PROVIDERS = {
@@ -144,12 +145,12 @@ def authorize(kind, client, cancel, browser_callback, timeout=600):
             if cancel.is_set():
                 raise RuntimeError('Abgebrochen / Cancelled')
             if time.monotonic() >= deadline:
-                raise RuntimeError('Anmeldung abgelaufen. Erneut anmelden. / Sign-in timed out.')
+                raise BrowserLoginError('expired')
             server.handle_request()
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
     if outcome.get('error'):
-        raise RuntimeError('Anmeldung nicht erlaubt oder abgebrochen. / Sign-in denied or cancelled.')
+        raise BrowserLoginError('denied')
     token = exchange_cancellable(kind, {'client_id': client['client_id'], 'grant_type': 'authorization_code',
                                        'redirect_uri': REDIRECT_URI, 'code': outcome['code'], 'code_verifier': verifier}, cancel)
     if cancel.is_set():

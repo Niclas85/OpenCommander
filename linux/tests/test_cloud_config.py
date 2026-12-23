@@ -146,3 +146,16 @@ def test_icloud_service_selection_before_login_or_listing(tmp_path, service, all
     else:
         with pytest.raises(cloud_config.CloudSetupError, match='iCloud Drive'):
             cloud_config.validate(config, 'fixture', expected_kind='iclouddrive')
+
+
+@pytest.mark.parametrize('reply, expected', [
+    ('provider response error: access_denied', 'Browser sign-in denied'),
+    ('provider response error: authorization_declined', 'Browser sign-in denied'),
+    ('provider response error: expired_token', 'Authentication timed out'),
+    ('provider response error: authorization_pending', 'Online configuration failed'),
+])
+def test_browser_login_errors_translate_only_terminal_provider_replies(reply, expected):
+    detail = ' synthetic-private-reply'
+    message = cloud_config.login_error('onedrive', reply + detail)
+    assert expected in message
+    assert detail not in message

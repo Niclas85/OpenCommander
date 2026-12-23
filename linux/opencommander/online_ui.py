@@ -29,7 +29,7 @@ from . import rclone_runtime
 from . import server_connections as server
 from .server_ui import ServerForm
 from .places_ui import provider_icon
-from .cloud_config import BROWSER_CLOUDS, CLOUD_KINDS, CloudSetupError, ICloudLoginError, validate
+from .cloud_config import BROWSER_CLOUDS, CLOUD_KINDS, BrowserLoginError, CloudSetupError, ICloudLoginError, browser_login_failure, validate
 
 
 PROVIDERS = [('OneDrive online', 'onedrive'), ('Google Drive online', 'drive'),
@@ -191,8 +191,7 @@ def command_json(config, arguments, cancel, result=None, timeout=180, browser_ca
                 if cancel.is_set():
                     raise RuntimeError('Abgebrochen / Cancelled')
                 if time.monotonic() > deadline:
-                    raise RuntimeError('Browser-Anmeldung abgelaufen. „Neue Anmeldung beginnen“ wählen und nur den neu geöffneten Browser-Tab verwenden. '
-                                       'Die alte Rückleitungsadresse ist nicht mehr erreichbar. / Authentication timed out. Start a new sign-in and use the new browser tab.')
+                    raise BrowserLoginError('expired')
                 try:
                     process.wait(timeout=0.1)
                     break
@@ -1021,6 +1020,11 @@ class OnlineDialog(QDialog):
                         error = RuntimeError('Abgebrochen / Cancelled')
                 except (OSError, configparser.Error):
                     error = RuntimeError('Anmeldeversuch konnte nicht bereinigt werden. / Could not discard the sign-in attempt.')
+            if isinstance(error, BrowserLoginError):
+                try:
+                    self.start_new()
+                except (OSError, configparser.Error):
+                    error = RuntimeError('Anmeldeversuch konnte nicht bereinigt werden. / Could not discard the sign-in attempt.')
             self.progress.hide()
             self.next_button.setEnabled(True)
             self.open_button.setEnabled(True)
@@ -1512,6 +1516,14 @@ class OnlineDialog(QDialog):
         if value.get('_oc_native_authenticated'):
             self.native_authenticated = True
         # An error can include another prompt even when this sign-in is over.
+        if value.get('Error') and (failure := browser_login_failure(self.profile['kind'], value['Error'])):
+            try:
+                self.start_new()
+            except (OSError, configparser.Error):
+                self.status.setText('Anmeldeversuch konnte nicht bereinigt werden. / Could not discard the sign-in attempt.')
+            else:
+                self.status.setText(str(failure))
+            return
         apple_error = (ICloudLoginError(value['Error']) if value.get('Error')
                        and self.profile['kind'] == 'iclouddrive' else None)
         code_retry = (apple_error and apple_error.key == 'icloud_error_rejected'
@@ -1856,7 +1868,9 @@ class OnlineDialog(QDialog):
         if self.pending:
             self.cancel.set()
             self.clear_browser_url()
-            event.ignore()
+            # Let the window close immediately. The existing task still
+            # owns cleanup and cannot publish a cancelled sign-in.
+            event.accept()
         else:
             if self.discard_unsaved_cloud_login():
                 self.start_new()
