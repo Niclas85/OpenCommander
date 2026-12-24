@@ -18,11 +18,19 @@ esac
 dpkg --validate-version "$version"
 [[ $version =~ ^[0-9][a-zA-Z0-9.+~-]*$ ]]
 [[ $digest =~ ^[a-f0-9]{64}$ ]]
-test "$(dpkg --print-architecture)" = amd64
+architecture=${OPENCOMMANDER_DEB_ARCH:-$(dpkg --print-architecture)}
+case "$architecture" in
+    amd64) elf_machine='Advanced Micro Devices X86-64' ;;
+    arm64)
+        test "${5:-modern}" = modern
+        elf_machine='AArch64'
+        ;;
+    *) printf 'Unsupported Debian architecture: %s\n' "$architecture" >&2; exit 1 ;;
+esac
 test "$(sha256sum < "$archive" | cut -d' ' -f1)" = "$digest"
 mkdir -p "$out"
-dest="$out/opencommander_${version}_amd64.deb"
-qt_dest="$out/opencommander-qt_${version}_amd64.deb"
+dest="$out/opencommander_${version}_${architecture}.deb"
+qt_dest="$out/opencommander-qt_${version}_${architecture}.deb"
 test ! -e "$dest"
 test ! -e "$qt_dest"
 work=$(mktemp -d "$out/.deb.XXXXXX")
@@ -34,6 +42,8 @@ tar -xzf "$archive" -C "$root/usr/lib" --no-same-owner
 # Refuse credentials in input release archives.
 rm -- "$app/install-local.sh"
 test -x "$app/opencommander"
+actual_machine=$(LC_ALL=C readelf -h "$app/opencommander" | sed -n 's/^[[:space:]]*Machine:[[:space:]]*//p')
+test "$actual_machine" = "$elf_machine"
 test -z "$(find "$app" -type f \( -name '*oauth*.json' -o -name 'rclone.conf' -o -name '*.key' \) -print -quit)"
 find "$app" -type d -exec chmod 755 {} +
 find "$app" -type f -perm /111 -exec chmod 755 {} +
@@ -62,7 +72,7 @@ Package: opencommander
 Version: $version
 Section: utils
 Priority: optional
-Architecture: amd64
+Architecture: $architecture
 Maintainer: OpenCommander contributors <noreply@github.com>
 Homepage: https://github.com/Niclas85/OpenCommander
 Installed-Size: $(du -sk "$root/usr" | cut -f1)
@@ -82,7 +92,7 @@ Package: opencommander-qt
 Version: $version
 Section: utils
 Priority: optional
-Architecture: amd64
+Architecture: $architecture
 Maintainer: OpenCommander contributors <noreply@github.com>
 Homepage: https://github.com/Niclas85/OpenCommander
 Installed-Size: $(du -sk "$qt/usr" | cut -f1)

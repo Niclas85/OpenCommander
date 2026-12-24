@@ -1,0 +1,78 @@
+name: OpenCommander ARM64 APT validation
+on:
+  push:
+    branches: [codex/arm64-rc15-ci]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends apt-utils python3-venv libpython3.12             gcc libc6-dev binutils fonts-dejavu-core libfuse3-3 libarchive13t64 libgl1 libegl1             libxkbcommon0 libx11-6 libxcb1 libglib2.0-0t64 libfontconfig1 libdbus-1-3             libxkbcommon-x11-0 libx11-xcb1 libxrender1 libpulse0 libxrandr2 libxcb-cursor0             libxcb-icccm4 libxcb-keysyms1 libxcb-xkb1 libxcb-image0 libxcb-render-util0             libxcb-res0 libxcb-shape0 libxcb-sync1 libxcb-xfixes0 libxcb-util1
+      - name: Build and package ARM64
+        env:
+          OPENCOMMANDER_BUILD_COMMIT: ${{ github.sha }}
+        run: |
+          test "$(dpkg --print-architecture)" = arm64
+          bash linux/build.sh
+          mkdir -p arm64-validation/repository/pool/main/o/opencommander
+          result=linux/artifacts/OpenCommander-linux-aarch64.verification.json
+          digest=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha256"])' "$result")
+          SOURCE_DATE_EPOCH=1798113600 bash release/linux/build-deb.sh             linux/artifacts/OpenCommander-linux-aarch64.tar.gz             arm64-validation/repository/pool/main/o/opencommander             '0.3.25~rc15-2~ubuntu24.04.1' "$digest"
+          cp "$result" arm64-validation/
+          (cd arm64-validation/repository; apt-ftparchive packages pool > Packages)
+      - name: Verify Ubuntu and Debian packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          for target in               'noble=ubuntu@sha256:90aa95dc2dc1c90f4757324b71c82f19bcafc69e46b22ac44fa3aeef7541a563'               'trixie=debian@sha256:ce37a7687975666b0c8a9df65d81d466f03c8bc7296f4e1d36ecc5e4a592e0e7'; do
+            suite=${target%%=*}
+            image=${target#*=}
+            mkdir -p "arm64-validation/$suite"
+            docker run --rm --platform linux/arm64               -v "$PWD/arm64-validation/repository:/repository:ro"               -v "$PWD/arm64-validation/$suite:/qa" "$image" sh -euxc '
+              test "$(dpkg --print-architecture)" = arm64
+              cat /etc/os-release
+              echo "deb [trusted=yes] file:/repository ./" > /etc/apt/sources.list.d/opencommander-validation.list
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update
+              apt-get install -y --no-install-recommends opencommander=0.3.25~rc15-2~ubuntu24.04.1 xvfb x11-utils
+              dpkg --verify opencommander opencommander-qt
+              /usr/bin/opencommander --version
+              useradd -m tester
+              chown tester /qa
+              runuser -u tester -- sh -eu -c "
+                ulimit -c 0
+                export DISPLAY=:93 XDG_RUNTIME_DIR=/tmp/opencommander-runtime QT_QPA_PLATFORM=xcb LC_ALL=C.UTF-8
+                mkdir -m 700 \$XDG_RUNTIME_DIR
+                Xvfb :93 -screen 0 1280x800x24 -nolisten tcp >/qa/xvfb.log 2>&1 &
+                for i in \$(seq 1 30); do xdpyinfo >/dev/null 2>&1 && break; sleep .2; done
+                mkdir /qa/source /qa/target
+                echo synthetic >/qa/source/test.txt
+                /usr/bin/opencommander --left /qa/source --right /qa/target --state-dir /qa/normal-state >/qa/normal.log 2>&1 &
+                pid=\$!
+                for i in \$(seq 1 40); do
+                  xwininfo -root -tree | grep -F OpenCommander >/qa/windows.txt && break
+                  sleep .2
+                done
+                test -s /qa/windows.txt
+                kill \$pid
+                timeout 120 /usr/bin/opencommander --smoke-test --left /qa/source --right /qa/target --state-dir /qa/smoke-state --smoke-report /qa/smoke.json
+                cat /qa/smoke.json
+              "
+              chown -R 1001:1001 /qa
+            ' 2>&1 | tee "arm64-validation/$suite.log"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opencommander-rc15-arm64
+          path: |
+            arm64-validation/repository
+            arm64-validation/OpenCommander-linux-aarch64.verification.json
+            arm64-validation/*.log
+            arm64-validation/*/smoke.json
+            arm64-validation/*/windows.txt
