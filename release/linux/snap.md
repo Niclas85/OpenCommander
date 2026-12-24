@@ -105,3 +105,13 @@ SHA-256 `25009122431c841c1a47bacc75fac4a328dbd3f000e8cf5d84c8797c28e897e3`.
 Die Audiovorschau im Linux-Build spielte das vorhandene FreeDesktop-Testsignal
 bis zum Ende bei 1.407 Sekunden. Dieser Vorabtest lief im ausgepackten Build
 mit derselben Audio-Konfiguration wie der Snap.
+
+### Nachtest der installierten Revision 3
+
+Aktualisierung von Revision 2 auf Revision 3 über `latest/edge` erfolgreich.
+Der normale Start zeigte das App-Fenster mit erzwungenem Snap-AppArmor-Profil.
+Die isolierte Audiovorschau spielte das Testsignal ohne Wiedergabefehler bis
+zum Ende (1,407 Sekunden). Der Host meldete PulseAudio auf PipeWire 1.0.5
+und bestätigte einen aktiven, der App zugeordneten Wiedergabestream am
+Audioausgang mit 48 kHz und zwei Kanälen. Für den Start und den Nachtest waren
+keine zusätzlichen Audio-Umgebungsvariablen nötig.
