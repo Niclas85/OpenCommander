@@ -181,6 +181,30 @@ Distributionen die beiden ARM64-Pakete bytegleich herunter. Die
 öffentlichen amd64-Indizes stimmten mit den bisherigen Listen überein.
 [Signierter APT-Stand mit WebP-Korrektur](https://github.com/Niclas85/OpenCommander/tree/6dedc9bc21194f3f883008f3896967f3b1049f69)
 
+### Upgrade aus dem öffentlichen APT-Kanal
+
+Auf Ubuntu 22.04.5 LTS und Debian 12 aktualisierte APT beide Pakete,
+`opencommander` und `opencommander-qt`, von
+`0.3.25~rc15-1~jammy22.04.1` auf `0.3.25~rc15-2~jammy22.04.1`.
+Für den Ausgangsstand wurde der signierte öffentliche APT-Stand von
+Revision 1 verwendet. Danach bezog APT die signierten Indizes und das
+Upgrade aus dem laufenden öffentlichen Kanal. Die Tests liefen mit
+isolierten Profilen und virtuellen X11-Desktops auf nativen ARM64-Runnern.
+
+| System | APT-Upgrade | Normaler Start | Einstellungen erhalten | WebP-Vorschau |
+| --- | --- | --- | --- | --- |
+| [Ubuntu 22.04.5 LTS](https://github.com/Niclas85/OpenCommander/actions/runs/51621081969/job/159556793298) | Bestanden | Bestanden | Bestanden | Bestanden |
+| [Debian 12](https://github.com/Niclas85/OpenCommander/actions/runs/51621081969/job/159556792764) | Bestanden | Bestanden | Bestanden | Bestanden |
+
+Die Protokolle belegen die installierten Paketversionen vor und nach dem
+Upgrade. Beide Ordnerpfade, die Einstellung für versteckte Dateien und
+die gespeicherte Antwort auf die Standard-Dateimanager-Abfrage wurden
+verglichen. Nach dem normalen Start wurde der linke Ordner in der
+Oberfläche bestätigt und die Einstellung für versteckte Dateien durch
+Umschalten geprüft. Die interne WebP-Vorschau zeigte die erwarteten
+Bildmasse und zwei erwartete Pixelfarben der verlustfreien Testdatei.
+[Prüflauf mit Protokollen und Vorher-nachher-Nachweisen](https://github.com/Niclas85/OpenCommander/actions/runs/51621081969)
+
 ## Bau und Signierung für neuere Distributionen
 
 Das Linux-Release-Archiv und seinen im Bauprotokoll ausgewiesenen SHA-256-Wert
