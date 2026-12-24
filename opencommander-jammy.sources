@@ -1,0 +1,6 @@
+Types: deb
+URIs: https://raw.githubusercontent.com/Niclas85/OpenCommander/refs/heads/codex/apt-noble
+Suites: jammy
+Components: main
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/opencommander.gpg

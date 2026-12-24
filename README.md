@@ -1,6 +1,6 @@
 # OpenCommander für Ubuntu und Debian mit APT (amd64)
 
-Der signierte Paketkanal bietet OpenCommander 0.3.25rc15 für Ubuntu 24.04 LTS (Noble), Ubuntu 26.04 LTS (Resolute) und Debian 13 (Trixie). APT installiert die passende Qt-Laufzeit automatisch. Die Paketquelle gehört zum OpenCommander-Projekt.
+Der signierte Paketkanal bietet OpenCommander 0.3.25rc15 für Ubuntu 22.04 LTS (Jammy), Ubuntu 24.04 LTS (Noble), Ubuntu 26.04 LTS (Resolute), Debian 12 (Bookworm) und Debian 13 (Trixie). APT installiert die passende Qt-Laufzeit automatisch. Die Paketquelle gehört zum OpenCommander-Projekt.
 
 ## Einmalige Einrichtung
 
@@ -13,6 +13,10 @@ dir=$(mktemp -d)
 cd "$dir"
 . /etc/os-release
 case "${ID:-}:${VERSION_CODENAME:-}" in
+  ubuntu:jammy)
+    source_file=opencommander-jammy.sources
+    source_hash=e330a5fa6524b5b0c3591764e698b6a7b405344d8b8fb001dfa33ca599e83a93
+    ;;
   ubuntu:noble)
     source_file=opencommander.sources
     source_hash=d95ae2e2dc817d17d52d14fc868fb86e11ad43513049e0ed6d80326152d4d7ce
@@ -20,6 +24,10 @@ case "${ID:-}:${VERSION_CODENAME:-}" in
   ubuntu:resolute)
     source_file=opencommander-resolute.sources
     source_hash=895aa99fbd44a7dd7b17ef63c747be1228b3419d8a92001e0f4423125c71dcfb
+    ;;
+  debian:bookworm)
+    source_file=opencommander-bookworm.sources
+    source_hash=130753aa67b2a26d0e469bf4a743c65544109725be5ca274c519b4c9f98876a4
     ;;
   debian:trixie)
     source_file=opencommander-trixie.sources
