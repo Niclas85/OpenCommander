@@ -1,7 +1,7 @@
 name: opencommander
 version: '0.3.25rc15'
 base: core24
-grade: devel
+grade: stable
 confinement: strict
 architectures: [amd64]
 license: MIT

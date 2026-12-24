@@ -115,3 +115,20 @@ zum Ende (1,407 Sekunden). Der Host meldete PulseAudio auf PipeWire 1.0.5
 und bestätigte einen aktiven, der App zugeordneten Wiedergabestream am
 Audioausgang mit 48 kHz und zwei Kanälen. Für den Start und den Nachtest waren
 keine zusätzlichen Audio-Umgebungsvariablen nötig.
+
+### Stabiler Kanal
+
+Version `0.3.25rc15`, Revision `4`, ist auf `latest/stable` verfügbar.
+Der Store verlangt für diesen Kanal `grade: stable`. Der Vergleich mit
+der geprüften Edge-Revision 3 ergab identische Nutzdateien, Verknüpfungen
+und Dateirechte. Die Änderung beschränkt sich auf das Feld `grade` der
+Snap-Metadaten.
+
+```sh
+sudo snap install opencommander --channel=latest/stable
+```
+
+Eine vorhandene Edge-Installation kann mit `sudo snap refresh opencommander
+--channel=latest/stable` auf den stabilen Kanal wechseln.
+
+SHA-256 `1e5c35ec418dc44930ad14275552cec180fa5021f61b6f6e45e6778ca4528ef9`.
