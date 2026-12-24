@@ -4,22 +4,25 @@ set -euo pipefail
 umask 022
 archive=$(realpath "${1:?Expected the verified tar.gz}")
 out=${2:?Expected an output directory}
-version='0.3.25~rc13-1~ubuntu24.04.1'
-digest=c262b617503ea578fdc4db42a66b49ecdac9abf2f2b5f2f703606686ac6d821d
+version=${3:?Expected a Debian package version}
+digest=${4:?Expected the verified SHA-256 of the input archive}
+dpkg --validate-version "$version"
+[[ $version =~ ^[0-9][a-zA-Z0-9.+~-]*$ ]]
+[[ $digest =~ ^[a-f0-9]{64}$ ]]
 test "$(dpkg --print-architecture)" = amd64
 test "$(sha256sum < "$archive" | cut -d' ' -f1)" = "$digest"
 mkdir -p "$out"
 dest="$out/opencommander_${version}_amd64.deb"
+qt_dest="$out/opencommander-qt_${version}_amd64.deb"
 test ! -e "$dest"
+test ! -e "$qt_dest"
 work=$(mktemp -d "$out/.deb.XXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 root="$work/root"
 app="$root/usr/lib/opencommander"
 install -d "$root"/{DEBIAN,usr/{bin,lib,share/{applications,doc/opencommander,pixmaps}}}
 tar -xzf "$archive" -C "$root/usr/lib" --no-same-owner
-# The private QA build contains a desktop OAuth client. Public packages
-# rely on runtime defaults or an individually configured client.
-rm -- "$app/_internal/opencommander/assets/google-oauth.json"
+# Refuse credentials in input release archives.
 rm -- "$app/install-local.sh"
 test -x "$app/opencommander"
 test -z "$(find "$app" -type f \( -name '*oauth*.json' -o -name 'rclone.conf' -o -name '*.key' \) -print -quit)"
@@ -51,13 +54,40 @@ Architecture: amd64
 Maintainer: OpenCommander contributors <noreply@github.com>
 Homepage: https://github.com/Niclas85/OpenCommander
 Installed-Size: $(du -sk "$root/usr" | cut -f1)
-Depends: libc6 (>= 2.39), libgl1, libegl1, libxkbcommon0, libx11-6, libxcb1, libglib2.0-0t64, libfontconfig1, libdbus-1-3, libarchive13t64
+Depends: opencommander-qt (= $version), libc6 (>= 2.39), libgl1, libegl1, libxkbcommon0, libx11-6, libxcb1, libglib2.0-0t64, libfontconfig1, libdbus-1-3, libarchive13t64
 Recommends: fuse3, gvfs-backends, xdg-utils, ffmpeg
 Description: Two-pane file manager for Ubuntu
  Local, network and cloud file management with previews and a transfer queue.
 EOF
-(cd "$root"; find usr -type f -print0 | LC_ALL=C sort -z | xargs -0 md5sum > DEBIAN/md5sums)
-export SOURCE_DATE_EPOCH=1798113600
-dpkg-deb --root-owner-group --threads-max=2 -Zxz -z6 --build "$root" "$work/package.deb"
+qt="$work/qt"
+runtime=usr/lib/opencommander/_internal
+install -d "$qt/DEBIAN" "$qt/$runtime" "$qt/usr/share/doc/opencommander-qt"
+mv "$root/$runtime/PySide6" "$qt/$runtime/"
+install -m644 "$app/LICENSE" "$qt/usr/share/doc/opencommander-qt/copyright"
+sed -i "s/^Installed-Size:.*/Installed-Size: $(du -sk "$root/usr" | cut -f1)/" "$root/DEBIAN/control"
+cat > "$qt/DEBIAN/control" <<EOF
+Package: opencommander-qt
+Version: $version
+Section: utils
+Priority: optional
+Architecture: amd64
+Maintainer: OpenCommander contributors <noreply@github.com>
+Homepage: https://github.com/Niclas85/OpenCommander
+Installed-Size: $(du -sk "$qt/usr" | cut -f1)
+Description: Private Qt runtime for OpenCommander
+EOF
+for package in root qt; do
+    (
+        cd "$work/$package"
+        find usr -type f -print0 | LC_ALL=C sort -z | xargs -0 md5sum > DEBIAN/md5sums
+    )
+done
+dpkg-deb --root-owner-group --threads-max=2 -Zxz -z5 --build "$root" "$work/package.deb" &
+app_build=$!
+dpkg-deb --root-owner-group --threads-max=2 -Zxz -z5 --build "$qt" "$work/qt.deb" &
+qt_build=$!
+wait "$app_build"
+wait "$qt_build"
 mv "$work/package.deb" "$dest"
-sha256sum "$dest"
+mv "$work/qt.deb" "$qt_dest"
+sha256sum "$dest" "$qt_dest"

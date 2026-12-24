@@ -132,3 +132,10 @@ Eine vorhandene Edge-Installation kann mit `sudo snap refresh opencommander
 --channel=latest/stable` auf den stabilen Kanal wechseln.
 
 SHA-256 `1e5c35ec418dc44930ad14275552cec180fa5021f61b6f6e45e6778ca4528ef9`.
+
+Die vorhandene Edge-Installation wurde auf Ubuntu 24.04 aus
+`latest/stable` auf Revision 4 aktualisiert. Der normale Start im
+erzwungenen AppArmor-Profil bestand. Die Vorschau spielte das Testsignal
+bis zum Ende ab. PipeWire bestätigte den aktiven Wiedergabestream.
+Auch der öffentliche Download der stabilen Revision entsprach dem
+veröffentlichten Paket bytegenau.
