@@ -1,6 +1,6 @@
-# OpenCommander für Ubuntu 24.04 (amd64)
+# OpenCommander für Ubuntu und Debian mit APT (amd64)
 
-Der signierte Testkanal für Noble liefert OpenCommander 0.3.25rc15 als Paketversion `0.3.25~rc15-1~ubuntu24.04.1`. APT installiert die zugehörige Qt-Laufzeit automatisch. Die Quelle gehört zum OpenCommander-Projekt. Sie ist kein offizielles Ubuntu-Archiv.
+Der signierte Paketkanal bietet OpenCommander 0.3.25rc15 für Ubuntu 24.04 LTS (Noble), Ubuntu 26.04 LTS (Resolute) und Debian 13 (Trixie). APT installiert die passende Qt-Laufzeit automatisch. Die Paketquelle gehört zum OpenCommander-Projekt.
 
 ## Einmalige Einrichtung
 
@@ -11,11 +11,27 @@ Den Fingerabdruck des öffentlichen Schlüssels unabhängig bestätigen. Er laut
 set -eu
 dir=$(mktemp -d)
 cd "$dir"
+. /etc/os-release
+case "${ID:-}:${VERSION_CODENAME:-}" in
+  ubuntu:noble)
+    source_file=opencommander.sources
+    source_hash=d95ae2e2dc817d17d52d14fc868fb86e11ad43513049e0ed6d80326152d4d7ce
+    ;;
+  ubuntu:resolute)
+    source_file=opencommander-resolute.sources
+    source_hash=895aa99fbd44a7dd7b17ef63c747be1228b3419d8a92001e0f4423125c71dcfb
+    ;;
+  debian:trixie)
+    source_file=opencommander-trixie.sources
+    source_hash=73e8dfd1a7b8547014d1cce34075db7e694c79780375227c135a392a0a02a86a
+    ;;
+  *) printf 'Diese Distribution ist hier nicht aufgeführt.\n' >&2; exit 1 ;;
+esac
 url=https://raw.githubusercontent.com/Niclas85/OpenCommander/refs/heads/codex/apt-noble
 curl -fsSLo opencommander.gpg "$url/opencommander.gpg"
-curl -fsSLo opencommander.sources "$url/opencommander.sources"
+curl -fsSLo opencommander.sources "$url/$source_file"
 echo '632f297a8836110a21c0f788a3bd13bc98e43f1139a941855c404e47839e9754  opencommander.gpg' | sha256sum -c -
-echo 'd95ae2e2dc817d17d52d14fc868fb86e11ad43513049e0ed6d80326152d4d7ce  opencommander.sources' | sha256sum -c -
+printf '%s  opencommander.sources\n' "$source_hash" | sha256sum -c -
 sudo install -D -m 0644 opencommander.gpg /etc/apt/keyrings/opencommander.gpg
 sudo install -D -m 0644 opencommander.sources /etc/apt/sources.list.d/opencommander.sources
 sudo apt update
@@ -33,5 +49,5 @@ sudo rm /etc/apt/sources.list.d/opencommander.sources /etc/apt/keyrings/opencomm
 sudo apt update
 ```
 
-Die Datei [SHA256SUMS](SHA256SUMS) enthält die Prüfsummen der beiden Pakete, des öffentlichen Schlüssels und der Quellenkonfiguration.
+Die Datei [SHA256SUMS](SHA256SUMS) enthält die Prüfsummen der Pakete, des öffentlichen Schlüssels und der Quellenkonfigurationen.
 

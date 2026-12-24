@@ -1,0 +1,19 @@
+Architectures: amd64
+Codename: resolute
+Components: main
+Date: Thu, 24 Dec 2026 14:34:51 +0000
+Label: OpenCommander Preview
+Origin: OpenCommander
+Suite: resolute
+MD5Sum:
+ 45b9c664f128f0d6ddb25a9fb01e4e6c             1732 main/binary-amd64/Packages
+ 1ce96c0f68a03fad0bbef446f211ac7b              878 main/binary-amd64/Packages.gz
+SHA1:
+ e318192a7b7094818ce1a5668ec724afeaf9cdfb             1732 main/binary-amd64/Packages
+ d554a485fc61ce916defb6fd40052baa638a3fa5              878 main/binary-amd64/Packages.gz
+SHA256:
+ be5d8f78ed2ebb1fe0a9ab9138414d464a0a8a39328b34f0ba7d71cc6d132717             1732 main/binary-amd64/Packages
+ 4eeabdd528b1e0a5a7b98f51ab301d173710a644cf354041a066c79baa9f7e86              878 main/binary-amd64/Packages.gz
+SHA512:
+ 5cd057bdb7876acaf4aed50bb7db162fda1c4ddb349e4f73ed868750aa5f2f5af17dc36e01a963362acc9ef565dace5a2f943a5ade35ee03d2f392862ab7496d             1732 main/binary-amd64/Packages
+ 5b7318a7a7407ae7c4785e2c29ecddf9e5095a1f4cd9a2413de942160b9aefdd411f876451111634b1e2c9daf6e34780b144742a0f40eb339a7ff3d6df44e3fb              878 main/binary-amd64/Packages.gz
