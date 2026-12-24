@@ -1,301 +1,301 @@
-﻿REG-ID;Linux-Fälle;Bisheriger nativer Stand
-REG-ARCH-01;TRASH-05, ARCH-07;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-ARCH-02;TRASH-05, ARCH-02, ARCH-04;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-ARCH-03;REC-01, TRASH-05, ARCH-04;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-ARCH-04;ARCH-01, ARCH-02;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-ARCH-05;FILE-01, TRASH-05, ARCH-02, ARCH-04;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-ARCH-06;TRASH-05, DEVICE-06, ARCH-02, ARCH-04;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-ARCH-07;CLOUD-03, ARCH-01, ARCH-02;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-AUTH-01;AUTH-03, SERVER-01, SERVER-07;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-AUTH-02;AUTH-03, CLOUD-05;Teilnachweis am Ubuntu-Paket
-REG-AUTH-03;AUTH-09;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-AUTH-04;AUTH-03, CLOUD-05;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-AUTH-05;AUTH-03;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-01;FILE-07, CLOUD-03;Nachgestellt, Fehler tritt nicht auf
-REG-CLOUD-02;FILE-01, CLOUD-03;Nachgestellt, Fehler tritt nicht auf
-REG-CLOUD-03;REC-01, AUTH-07, CLOUD-01, CLOUD-12;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-04;FILE-07, REC-01, TRASH-05;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-05;REC-11, TRASH-05;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-06;TRASH-05, TRASH-06, CLOUD-12;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-07;FILE-07, REC-03, CLOUD-03;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-08;REC-01, REC-03, TRASH-05, CLOUD-03;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-09;REC-11, TRASH-05, CLOUD-03;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-10;FILE-12, JOB-01, CLOUD-12;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-11;CLOUD-03, CLOUD-12;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-12;REC-08, REC-11, CLOUD-12;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-13;REC-03, REC-11, CLOUD-03;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-14;CLOUD-08, CLOUD-11;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-15;CLOUD-07;Bestanden am Ubuntu-Paket
-REG-CLOUD-16;TRASH-05, CLOUD-03;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-17;REC-03, TRASH-05, CLOUD-03;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-18;REC-01, REC-03, CLOUD-03;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-19;JOB-01;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-20;REC-03, CLOUD-03;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-21;JOB-01, REC-03;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-22;JOB-01;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-23;JOB-01;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-24;JOB-01, REC-03;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-25;REC-03, REC-10, TRASH-05;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-26;REC-10, REC-11;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-27;REC-10, REC-11, TRASH-05;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-28;REC-10, REC-11, TRASH-05;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-29;REC-10, REC-11, TRASH-05;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-30;CLOUD-09, CLOUD-10;Bestanden am Ubuntu-Paket
-REG-CLOUD-31;AUTH-04;Bestanden am Ubuntu-Paket
-REG-CLOUD-32;AUTH-03;Bestanden am Ubuntu-Paket
-REG-CLOUD-33;JOB-01, CLOUD-12;Bestanden am Ubuntu-Paket
-REG-CLOUD-34;CLOUD-06;Bestanden am Ubuntu-Paket
-REG-CLOUD-35;CLOUD-09, CLOUD-10, PROP-08;Bestanden am Ubuntu-Paket
-REG-CLOUD-36;REC-03, TRASH-07, CLOUD-03;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-37;CLOUD-01, CLOUD-06, CLOUD-07;Bestanden am Ubuntu-Paket
-REG-CLOUD-38;PROP-03;Bestanden am Ubuntu-Paket
-REG-CLOUD-39;CLOUD-02, CLOUD-06, CLOUD-07;Bestanden am Ubuntu-Paket
-REG-CLOUD-40;CLOUD-01, CLOUD-02, CLOUD-06;Bestanden am Ubuntu-Paket
-REG-CLOUD-41;CLOUD-06;Bestanden am Ubuntu-Paket
-REG-CLOUD-42;CLOUD-09, CLOUD-10;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-CLOUD-43;CLOUD-01, CLOUD-02, CLOUD-07;Bestanden am Ubuntu-Paket
-REG-CLOUD-44;CLOUD-07;Bestanden am Ubuntu-Paket
-REG-CLOUD-45;CLOUD-01, CLOUD-06, CLOUD-07;Bestanden am Ubuntu-Paket
-REG-CLOUD-46;CLOUD-07;Bestanden am Ubuntu-Paket
-REG-DROP-01;FILE-03, FILE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-DROP-02;FILE-03, ARCH-04;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-DROP-03;FILE-03;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-DROP-04;FILE-03, REC-01, REC-09;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-DROP-05;FILE-03, REC-09, CLOUD-03, CLOUD-17, CLOUD-19;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-DROP-06;FILE-03, REC-08, TRASH-05, PROP-07;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-FS-01;FILE-06, DEVICE-06;Bestanden am Ubuntu-Paket
-REG-FS-02;DEVICE-06, PROP-08;Bestanden am Ubuntu-Paket
-REG-FS-03;REC-08, REC-09, PROP-08;Bestanden am Ubuntu-Paket
-REG-FS-04;REC-03, REC-08, REC-09, PROP-08;Bestanden am Ubuntu-Paket
-REG-FS-05;REC-08, REC-09, TRASH-07;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-GDOC-01;TRASH-05, TRASH-06, CLOUD-03, CLOUD-15, CLOUD-17, CLOUD-18, CLOUD-19, CLOUD-20;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-GDOC-02;REC-01, REC-03, TRASH-05, CLOUD-03;Bestanden am Ubuntu-Paket
-REG-GDOC-03;REC-01, REC-03, TRASH-05, TRASH-06, CLOUD-03, CLOUD-16, CLOUD-21;Bestanden am Ubuntu-Paket
-REG-GDOC-04;FILE-07, REC-03, TRASH-05, CLOUD-03, CLOUD-16, CLOUD-21;Bestanden am Ubuntu-Paket
-REG-GDOC-05;FILE-07, REC-01, REC-03, TRASH-05, CLOUD-03, CLOUD-16;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-GDOC-06;REC-03, REC-10, CLOUD-16, CLOUD-21;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-GDOC-07;FILE-10, TRASH-05, CLOUD-03, CLOUD-13;Bestanden am Ubuntu-Paket
-REG-GDOC-08;REC-03, CLOUD-03;Teilnachweis am Ubuntu-Paket
-REG-GDOC-09;CLOUD-03;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-HISTORY-01;TRASH-08, PROP-08;Bestanden mit nativem Historien-Paketnachweis
-REG-HISTORY-02;TRASH-06, PROP-08;Bestanden am Ubuntu-Paket
-REG-HISTORY-03;TRASH-06, PROP-08;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-HISTORY-04;TRASH-07;Teilnachweis am Ubuntu-Paket
-REG-HISTORY-05;REC-03, TRASH-07;Bestanden am Ubuntu-Paket
-REG-HISTORY-06;REC-03, TRASH-06, TRASH-07;Teilnachweis am Ubuntu-Paket
-REG-KEY-01;PROP-05, PROP-07;Nachgestellt, Fehler tritt nicht auf
-REG-KEY-02;PROP-03, PROP-05, PROP-07;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-KEY-03;CLOUD-07, PROP-05;Bestanden am Ubuntu-Paket mit OneDrive
-REG-NAS-01;FILE-12, REC-08;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-NAS-02;JOB-05, TRASH-06, SERVER-08;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-NAS-03;JOB-08, REC-08, REC-11, SERVER-08;Bestanden am Ubuntu-Paket
-REG-NAS-04;SERVER-08;Bestanden am Ubuntu-Paket
-REG-NAS-05;NAV-10, JOB-04, JOB-05, JOB-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-NAS-06;PROP-01, PROP-02;Bestanden am Ubuntu-Paket
-REG-NAS-07;JOB-01;Bestanden am Ubuntu-Paket
-REG-NAS-08;FILE-12, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-NAS-09;REC-08, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-NAS-10;TRASH-07, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-NAS-11;NAV-10, SERVER-08;Bestanden am Ubuntu-Paket
-REG-NAS-12;JOB-01;Bestanden am Ubuntu-Paket
-REG-NAS-13;REC-03, REC-08, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-NAS-14;FILE-12, REC-08, TRASH-05;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-NAS-15;REC-08, DEVICE-03;Bestanden am Ubuntu-Paket
-REG-NAS-16;FILE-12, REC-08;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-NAS-17;FILE-12, REC-08, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-NAS-18;FILE-12, REC-08, PROP-08;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-NAS-19;FILE-05, SERVER-08, PROP-07;Teilnachweis am Paket
-REG-NAS-20;SERVER-08, PROP-07;Bestanden am Ubuntu-Paket
-REG-NAS-21;FILE-12, TRASH-06, SERVER-08;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-NAS-22;JOB-07, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-NAS-23;FILE-12, PROP-02, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-NAS-24;PROP-03, SAFE-06;Bestanden am Ubuntu-Paket
-REG-NAS-25;REC-08;Bestanden am Ubuntu-Paket
-REG-NAS-26;FILE-12, JOB-01, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-NAS-27;JOB-01, SAFE-06;Bestanden am Ubuntu-Paket
-REG-NAS-28;SERVER-08, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-NAV-01;NAV-02, NAV-10;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-NAV-02;NAV-05, NAV-10;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-NAV-03;START-06, START-07, NAV-10;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-NAV-04;START-05, NAV-10;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-NTFS-01;REC-03, DEVICE-04, DEVICE-06;Bestanden am Ubuntu-Paket
-REG-NTFS-02;DEVICE-06, PROP-02;Bestanden mit nativem NTFS-Paketnachweis
-REG-NTFS-03;TRASH-05, DEVICE-04, PROP-08;Bestanden mit nativem NTFS-Paketnachweis
-REG-NTFS-04;TRASH-05, DEVICE-04, PROP-08;Bestanden mit nativem NTFS-Paketnachweis
-REG-OPEN-01;FILE-10, MEDIA-10;Bestanden am Ubuntu-Paket
-REG-OPEN-02;FILE-10, MEDIA-09, MEDIA-10;Bestanden am Ubuntu-Paket
-REG-PREVIEW-01;MEDIA-09, MEDIA-10;Bestanden am Ubuntu-Paket
-REG-PREVIEW-02;MEDIA-06, MEDIA-09, MEDIA-12;Bestanden am Ubuntu-Paket
-REG-PROP-01;PROP-01, PROP-03;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-QUEUE-01;JOB-11;Nachgestellt, Fehler tritt nicht auf
-REG-QUEUE-02;FILE-06, JOB-05, REC-01, REC-09;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-QUEUE-03;JOB-05, REC-02, SAFE-08;Nachgestellt, Fehler tritt nicht auf
-REG-QUEUE-04;REC-01, REC-09, DEVICE-04;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-QUEUE-05;FILE-01, FILE-02, REC-01;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-QUEUE-06;JOB-09, REC-01, REC-08;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-QUEUE-07;JOB-01;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-QUEUE-08;JOB-01, REC-03, REC-10;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-REMOTE-01;TRASH-05, TRASH-06, SERVER-01, SERVER-07;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-THUMB-01;MEDIA-12;Bestanden am Ubuntu-Paket
-REG-THUMB-02;MEDIA-02, MEDIA-12;Bestanden mit Paket- und gleichwertigen Nachweisen
-REG-THUMB-03;MEDIA-09, MEDIA-12;"Teilnachweis am Ubuntu-Paket; Mac-Lauf offen"
-REG-THUMB-04;MEDIA-12;Bestanden am Ubuntu-Paket
-REG-THUMB-05;MEDIA-12;Bestanden am Ubuntu-Paket
-REG-THUMB-06;MEDIA-02, MEDIA-12;Bestanden am Ubuntu-Paket
-REG-XP-001;REC-08;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-002;REC-08;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-003;REC-05;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-004;REC-10;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-005;CLOUD-07;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-006;START-03, CLOUD-11;Bestanden am Ubuntu-Paket
-REG-XP-007;PROP-03;Bestanden mit nativer GUI-Prüfung
-REG-XP-008;MEDIA-06;Bestanden am Ubuntu-Paket
-REG-XP-009;PROP-05, PROP-07;Bestanden mit nativem Tastaturnachweis
-REG-XP-010;PROP-06;Bestanden mit nativem Mausnachweis in beiden Designs
-REG-XP-011;DEVICE-01, DEVICE-02, DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-012;PROP-06, PROP-07;Bestanden mit nativer GUI-Prüfung
-REG-XP-013;REC-03, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-014;DEVICE-04, DEVICE-06;Bestanden mit nativer GUI-Prüfung
-REG-XP-015;SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-016;REC-03;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-017;SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-018;MEDIA-09;Bestanden mit nativer GUI-Prüfung
-REG-XP-019;START-03, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-020;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-021;PROP-03;Bestanden mit nativer GUI-Prüfung
-REG-XP-022;PROP-08;Bestanden am Ubuntu-Paket mit Testadapter
-REG-XP-023;PROP-08;Bestanden mit Ubuntu-Testtreiber und Paketbelegen
-REG-XP-024;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-025;START-03;Bestanden mit nativer GUI-Prüfung
-REG-XP-026;START-03;Bestanden mit nativer GUI-Prüfung
-REG-XP-027;PROP-01;Bestanden mit nativer GUI-Prüfung
-REG-XP-028;PROP-03;Teilnachweis am Paket
-REG-XP-029;CLOUD-07;Bestanden am Ubuntu-Paket mit Testadapter
-REG-XP-030;CLOUD-06;Bestanden mit nativer GUI-Prüfung
-REG-XP-031;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-032;MEDIA-06;Bestanden am Ubuntu-Paket mit kontrollierter ICC-Konvertierung
-REG-XP-033;DEVICE-04, DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-034;CLOUD-03;Bestanden am Ubuntu-Paket
-REG-XP-035;MEDIA-12;Bestanden am Ubuntu-Paket
-REG-XP-036;DEVICE-06;Bestanden am Ubuntu-Paket
-REG-XP-037;START-01;Nachgestellt, Fehler tritt nicht auf
-REG-XP-038;SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-039;SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-040;SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-041;SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-042;START-01, DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-043;SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-044;SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-045;SAFE-06;Bestanden mit nativer GUI-Prüfung
-REG-XP-046;MEDIA-12;Bestanden am Ubuntu-Paket
-REG-XP-047;CLOUD-10;Nachgestellt, Fehler tritt nicht auf
-REG-XP-048;CLOUD-10;Bestanden mit nativem Paket- und Anbieternachweis
-REG-XP-049;CLOUD-10;Bestanden mit nativem Paket- und Anbieternachweis
-REG-XP-050;CLOUD-10;Bestanden mit gleichwertigem nativem Nachweis
-REG-XP-051;PROP-06;Bestanden mit nativer GUI-Prüfung
-REG-XP-052;PROP-07;Bestanden mit nativer GUI-Prüfung
-REG-XP-053;PROP-07;Bestanden mit nativer GUI-Prüfung
-REG-XP-054;START-03, DEVICE-06, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-055;PROP-06;Bestanden mit nativem Paketnachweis in sechs Anzeigeprofilen
-REG-XP-056;PROP-02;Bestanden mit nativer GUI-Prüfung
-REG-XP-057;PROP-02;Bestanden mit nativer GUI-Prüfung
-REG-XP-058;CLOUD-01;Bestanden mit nativer GUI-Prüfung
-REG-XP-059;MEDIA-09;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-060;MEDIA-09;Bestanden mit nativer GUI-Prüfung
-REG-XP-061;AUTH-03;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-062;PROP-04;Bestanden mit nativer GUI-Prüfung
-REG-XP-063;AUTH-03;Bestanden mit nativer GUI-Prüfung
-REG-XP-064;AUTH-03;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-065;DEVICE-04, DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-066;FILE-01, DEVICE-04;Bestanden mit nativer GUI-Prüfung
-REG-XP-067;FILE-01, DEVICE-04;Bestanden mit nativer GUI-Prüfung
-REG-XP-068;DEVICE-04, DEVICE-06;Bestanden mit nativer GUI-Prüfung
-REG-XP-069;CLOUD-09;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-070;PROP-08;Bestanden am Ubuntu-Paket
-REG-XP-071;AUTH-06;Bestanden am Ubuntu-Paket mit Testadapter
-REG-XP-072;CLOUD-10;Bestanden mit nativem Paket- und Anbieternachweis
-REG-XP-073;CLOUD-10;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-074;PROP-03;Bestanden mit nativer GUI-Prüfung
-REG-XP-075;START-03, START-10;Bestanden mit nativer GUI-Prüfung
-REG-XP-076;MEDIA-09, MEDIA-12;Bestanden mit nativer GUI-Prüfung
-REG-XP-077;MEDIA-09;Bestanden mit nativer GUI-Prüfung
-REG-XP-078;AUTH-06;Bestanden am Ubuntu-Paket mit Testadapter
-REG-XP-079;AUTH-06, CLOUD-05;Bestanden am Ubuntu-Paket mit Testadapter
-REG-XP-080;DEVICE-04, DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-081;DEVICE-04, DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-082;CLOUD-04;Teilnachweis am Paket
-REG-XP-083;AUTH-06, CLOUD-01;Bestanden am Ubuntu-Paket mit Testadapter
-REG-XP-084;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-085;DEVICE-04, DEVICE-06;Teilnachweis am Paket
-REG-XP-086;AUTH-03;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-087;CLOUD-12;Teilnachweis am Ubuntu-Paket
-REG-XP-088;CLOUD-12;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-089;CLOUD-07;Bestanden mit nativer GUI-Prüfung
-REG-XP-090;SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-091;PROP-03;Bestanden am Ubuntu-Paket
-REG-XP-092;CLOUD-07;Bestanden am Ubuntu-Paket mit Google Drive
-REG-XP-093;AUTH-06;Bestanden am Ubuntu-Paket mit Testadapter
-REG-XP-094;CLOUD-08;Bestanden am Ubuntu-Paket mit Testadapter
-REG-XP-095;DEVICE-01, DEVICE-07;Bestanden mit nativem exFAT-Paketnachweis
-REG-XP-096;CLOUD-04, CLOUD-06;Bestanden am Ubuntu-Paket
-REG-XP-097;CLOUD-03, CLOUD-04;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-098;PROP-01, PROP-02;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-099;PROP-05;Bestanden am Ubuntu-Paket
-REG-XP-100;CLOUD-05, PROP-08;Bestanden am Ubuntu-Paket mit Testadapter
-REG-XP-101;CLOUD-04, PROP-05;Bestanden mit nativer GUI-Prüfung
-REG-XP-102;SERVER-07, PROP-01;Bestanden mit nativem FTP-Paketnachweis
-REG-XP-103;CLOUD-03;Bestanden mit nativem OneDrive-Paketnachweis
-REG-XP-104;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-105;DEVICE-06;Bestanden mit Paketnachweis auf privatem Samba
-REG-XP-106;DEVICE-06;Bestanden am Ubuntu-Paket
-REG-XP-107;DEVICE-06;Teilnachweis am Paket
-REG-XP-108;AUTH-01, AUTH-09;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-109;CLOUD-12;Bestanden mit nativer GUI-Prüfung
-REG-XP-110;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-111;CLOUD-09, CLOUD-10;Bestanden mit nativem Paketnachweis in drei Sprachen
-REG-XP-112;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-113;CLOUD-07;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-114;AUTH-03;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-115;AUTH-01;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-116;AUTH-03;Bestanden am Ubuntu-Paket
-REG-XP-117;AUTH-05;Bestanden am Ubuntu-Paket
-REG-XP-118;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-119;CLOUD-10;Bestanden am Ubuntu-Paket mit Testadapter
-REG-XP-120;CLOUD-03;Bestanden mit Live- und Paketnachweisen
-REG-XP-121;CLOUD-05;Bestanden am Ubuntu-Paket mit Testadapter
-REG-XP-122;CLOUD-10;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-123;CLOUD-04, MEDIA-12;Bestanden mit Live-Anbieter am Ubuntu-Paket
-REG-XP-124;DEVICE-04;Bestanden mit nativer GUI-Prüfung
-REG-XP-125;CLOUD-03, CLOUD-04;Bestanden mit nativem Live-Paketnachweis
-REG-XP-126;CLOUD-04;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-127;CLOUD-05;Bestanden mit nativem Paketnachweis und kontrollierten Anbieterantworten
-REG-XP-128;DEVICE-02;Bestanden mit nativem SMB-Paketnachweis
-REG-XP-129;CLOUD-04;Bestanden am Ubuntu-Paket mit Live-Anbieter
-REG-XP-130;DEVICE-04;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-131;DEVICE-04;Bestanden mit physischen Paketnachweisen
-REG-XP-132;AUTH-10;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-133;CLOUD-04, MEDIA-09;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-134;CLOUD-04;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-135;CLOUD-04;Bestanden mit Live- und Paketnachweisen
-REG-XP-136;CLOUD-04;Teilnachweis am Paket
-REG-XP-137;AUTH-01, AUTH-09;Bestanden mit nativem Paketnachweis
-REG-XP-138;CLOUD-05;Bestanden am Ubuntu-Paket
-REG-XP-139;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-140;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-141;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-142;AUTH-06;Bestanden am Ubuntu-Paket mit Testadapter
-REG-XP-143;CLOUD-08;Bestanden mit nativem Linux-FUSE-Paketnachweis
-REG-XP-144;CLOUD-04;Bestanden mit nativem Paketnachweis
-REG-XP-145;CLOUD-12;Teilnachweis am Ubuntu-Paket
-REG-XP-146;MEDIA-12;Teilnachweis am Ubuntu-Paket mit Testadapter
-REG-XP-147;CLOUD-03;Teilnachweis am Paket
-REG-XP-148;JOB-01;Bestanden mit nativem Paketnachweis
-REG-XP-149;CLOUD-03;Bestanden mit Live- und Paketnachweisen
-REG-XP-150;CLOUD-08;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-151;CLOUD-04;Bestanden mit Live- und Paketnachweisen
-REG-XP-152;MEDIA-09;Bestanden am Ubuntu-Paket mit Live-Anbieter
-REG-XP-153;AUTH-01;"Zugeordnete Linux-Belege; Mac-Lauf offen"
-REG-XP-154;AUTH-06;Bestanden am Ubuntu-Paket mit Testadapter
-REG-XP-155;MEDIA-09;Teilnachweis am Paket
-REG-XP-156;AUTH-06;Bestanden am Ubuntu-Paket mit Testadapter
-REG-XP-157;AUTH-09;Bestanden mit nativem Google-Paketnachweis
+﻿REG-ID;Linux-Fälle;Bisheriger nativer Stand;Linux-Nachtest 723;Stand Nachtest;Prüfmethode 723;Ergebnis 723
+REG-ARCH-01;TRASH-05, ARCH-07;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-ARCH-02;TRASH-05, ARCH-02, ARCH-04;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-ARCH-03;REC-01, TRASH-05, ARCH-04;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-ARCH-04;ARCH-01, ARCH-02;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-ARCH-05;FILE-01, TRASH-05, ARCH-02, ARCH-04;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-ARCH-06;TRASH-05, DEVICE-06, ARCH-02, ARCH-04;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-ARCH-07;CLOUD-03, ARCH-01, ARCH-02;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-AUTH-01;AUTH-03, SERVER-01, SERVER-07;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-AUTH-02;AUTH-03, CLOUD-05;Teilnachweis am Ubuntu-Paket;Teilnachweis, Widerruf offen;B;Dropbox live und kontrollierte Antworten;Beide Bereiche leer nach abgewiesener Anmeldung, kein alter Ordner bei Netzausfall. Echte IDs nach Wiederverbindung gleich. Ein echter Widerruf und eine neue Autorisierung bleiben offen.
+REG-AUTH-03;AUTH-09;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-AUTH-04;AUTH-03, CLOUD-05;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-AUTH-05;AUTH-03;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-01;FILE-07, CLOUD-03;Nachgestellt, Fehler tritt nicht auf;;;;
+REG-CLOUD-02;FILE-01, CLOUD-03;Nachgestellt, Fehler tritt nicht auf;;;;
+REG-CLOUD-03;REC-01, AUTH-07, CLOUD-01, CLOUD-12;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-04;FILE-07, REC-01, TRASH-05;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-05;REC-11, TRASH-05;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-06;TRASH-05, TRASH-06, CLOUD-12;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-07;FILE-07, REC-03, CLOUD-03;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-08;REC-01, REC-03, TRASH-05, CLOUD-03;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-09;REC-11, TRASH-05, CLOUD-03;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-10;FILE-12, JOB-01, CLOUD-12;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-11;CLOUD-03, CLOUD-12;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-12;REC-08, REC-11, CLOUD-12;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-13;REC-03, REC-11, CLOUD-03;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-14;CLOUD-08, CLOUD-11;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-15;CLOUD-07;Bestanden am Ubuntu-Paket;;;;
+REG-CLOUD-16;TRASH-05, CLOUD-03;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-17;REC-03, TRASH-05, CLOUD-03;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-18;REC-01, REC-03, CLOUD-03;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-19;JOB-01;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-20;REC-03, CLOUD-03;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-21;JOB-01, REC-03;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-22;JOB-01;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-23;JOB-01;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-24;JOB-01, REC-03;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-25;REC-03, REC-10, TRASH-05;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-26;REC-10, REC-11;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-27;REC-10, REC-11, TRASH-05;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-28;REC-10, REC-11, TRASH-05;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-29;REC-10, REC-11, TRASH-05;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-30;CLOUD-09, CLOUD-10;Bestanden am Ubuntu-Paket;;;;
+REG-CLOUD-31;AUTH-04;Bestanden am Ubuntu-Paket;;;;
+REG-CLOUD-32;AUTH-03;Bestanden am Ubuntu-Paket;;;;
+REG-CLOUD-33;JOB-01, CLOUD-12;Bestanden am Ubuntu-Paket;;;;
+REG-CLOUD-34;CLOUD-06;Bestanden am Ubuntu-Paket;;;;
+REG-CLOUD-35;CLOUD-09, CLOUD-10, PROP-08;Bestanden am Ubuntu-Paket;;;;
+REG-CLOUD-36;REC-03, TRASH-07, CLOUD-03;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-37;CLOUD-01, CLOUD-06, CLOUD-07;Bestanden am Ubuntu-Paket;;;;
+REG-CLOUD-38;PROP-03;Bestanden am Ubuntu-Paket;;;;
+REG-CLOUD-39;CLOUD-02, CLOUD-06, CLOUD-07;Bestanden am Ubuntu-Paket;;;;
+REG-CLOUD-40;CLOUD-01, CLOUD-02, CLOUD-06;Bestanden am Ubuntu-Paket;;;;
+REG-CLOUD-41;CLOUD-06;Bestanden am Ubuntu-Paket;;;;
+REG-CLOUD-42;CLOUD-09, CLOUD-10;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-CLOUD-43;CLOUD-01, CLOUD-02, CLOUD-07;Bestanden am Ubuntu-Paket;;;;
+REG-CLOUD-44;CLOUD-07;Bestanden am Ubuntu-Paket;;;;
+REG-CLOUD-45;CLOUD-01, CLOUD-06, CLOUD-07;Bestanden am Ubuntu-Paket;;;;
+REG-CLOUD-46;CLOUD-07;Bestanden am Ubuntu-Paket;;;;
+REG-DROP-01;FILE-03, FILE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-DROP-02;FILE-03, ARCH-04;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-DROP-03;FILE-03;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-DROP-04;FILE-03, REC-01, REC-09;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-DROP-05;FILE-03, REC-09, CLOUD-03, CLOUD-17, CLOUD-19;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-DROP-06;FILE-03, REC-08, TRASH-05, PROP-07;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-FS-01;FILE-06, DEVICE-06;Bestanden am Ubuntu-Paket;;;;
+REG-FS-02;DEVICE-06, PROP-08;Bestanden am Ubuntu-Paket;;;;
+REG-FS-03;REC-08, REC-09, PROP-08;Bestanden am Ubuntu-Paket;;;;
+REG-FS-04;REC-03, REC-08, REC-09, PROP-08;Bestanden am Ubuntu-Paket;;;;
+REG-FS-05;REC-08, REC-09, TRASH-07;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-GDOC-01;TRASH-05, TRASH-06, CLOUD-03, CLOUD-15, CLOUD-17, CLOUD-18, CLOUD-19, CLOUD-20;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-GDOC-02;REC-01, REC-03, TRASH-05, CLOUD-03;Bestanden am Ubuntu-Paket;;;;
+REG-GDOC-03;REC-01, REC-03, TRASH-05, TRASH-06, CLOUD-03, CLOUD-16, CLOUD-21;Bestanden am Ubuntu-Paket;;;;
+REG-GDOC-04;FILE-07, REC-03, TRASH-05, CLOUD-03, CLOUD-16, CLOUD-21;Bestanden am Ubuntu-Paket;;;;
+REG-GDOC-05;FILE-07, REC-01, REC-03, TRASH-05, CLOUD-03, CLOUD-16;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-GDOC-06;REC-03, REC-10, CLOUD-16, CLOUD-21;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-GDOC-07;FILE-10, TRASH-05, CLOUD-03, CLOUD-13;Bestanden am Ubuntu-Paket;;;;
+REG-GDOC-08;REC-03, CLOUD-03;Teilnachweis am Ubuntu-Paket;Linux-Funktion belegt;B;Drive live, instrumentierter Quellstart und Paket;F2 von Box nach bOX, Prozessende nach Google-Bestätigung. Fortsetzen in der Historie behielt die ID ohne zweite Änderung. Nach neuem Start stellte Rückgängig alle IDs, Dokumenttext, Binärdaten und leeren Ordner wieder her.
+REG-GDOC-09;CLOUD-03;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-HISTORY-01;TRASH-08, PROP-08;Bestanden mit nativem Historien-Paketnachweis;;;;
+REG-HISTORY-02;TRASH-06, PROP-08;Bestanden am Ubuntu-Paket;;;;
+REG-HISTORY-03;TRASH-06, PROP-08;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-HISTORY-04;TRASH-07;Teilnachweis am Ubuntu-Paket;Linux-Funktion belegt;B-Quelle;Lokale Dateifunktionen;Abbruch beim Prüfen der 8-MiB-Sicherung vor dem atomaren Umbenennen. Erneutes Öffnen und Rückgängig lieferten die alte Datei samt ID.
+REG-HISTORY-05;REC-03, TRASH-07;Bestanden am Ubuntu-Paket;;;;
+REG-HISTORY-06;REC-03, TRASH-06, TRASH-07;Teilnachweis am Ubuntu-Paket;Linux-Funktion belegt;B-Quelle;Warteschlange mit Prozessabbruch;Zwei Dateien mit Ersetzen. Getrennte Prozessabbrüche nach Quellrückkehr und nach Zielrückkehr, belegte Quelle geschützt. Alle ursprünglichen IDs und Daten blieben erhalten.
+REG-KEY-01;PROP-05, PROP-07;Nachgestellt, Fehler tritt nicht auf;;;;
+REG-KEY-02;PROP-03, PROP-05, PROP-07;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-KEY-03;CLOUD-07, PROP-05;Bestanden am Ubuntu-Paket mit OneDrive;;;;
+REG-NAS-01;FILE-12, REC-08;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-NAS-02;JOB-05, TRASH-06, SERVER-08;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-NAS-03;JOB-08, REC-08, REC-11, SERVER-08;Bestanden am Ubuntu-Paket;;;;
+REG-NAS-04;SERVER-08;Bestanden am Ubuntu-Paket;;;;
+REG-NAS-05;NAV-10, JOB-04, JOB-05, JOB-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-NAS-06;PROP-01, PROP-02;Bestanden am Ubuntu-Paket;;;;
+REG-NAS-07;JOB-01;Bestanden am Ubuntu-Paket;;;;
+REG-NAS-08;FILE-12, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-NAS-09;REC-08, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-NAS-10;TRASH-07, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-NAS-11;NAV-10, SERVER-08;Bestanden am Ubuntu-Paket;;;;
+REG-NAS-12;JOB-01;Bestanden am Ubuntu-Paket;;;;
+REG-NAS-13;REC-03, REC-08, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-NAS-14;FILE-12, REC-08, TRASH-05;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-NAS-15;REC-08, DEVICE-03;Bestanden am Ubuntu-Paket;;;;
+REG-NAS-16;FILE-12, REC-08;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-NAS-17;FILE-12, REC-08, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-NAS-18;FILE-12, REC-08, PROP-08;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-NAS-19;FILE-05, SERVER-08, PROP-07;Teilnachweis am Paket;Linux-Funktion belegt;A;Physisches SMB-NAS und bisherige Verzögerungstests;Je drei Dateien per F5 und Zwischenablage geprüft. Nach Neustart entfernte Rückgängig die drei eingefügten Dateien. Die drei privaten Sicherungen waren bytegleich. Zielbindung und Reaktion bei Verzögerung sind im früheren SMB-Lauf belegt.
+REG-NAS-20;SERVER-08, PROP-07;Bestanden am Ubuntu-Paket;;;;
+REG-NAS-21;FILE-12, TRASH-06, SERVER-08;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-NAS-22;JOB-07, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-NAS-23;FILE-12, PROP-02, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-NAS-24;PROP-03, SAFE-06;Bestanden am Ubuntu-Paket;;;;
+REG-NAS-25;REC-08;Bestanden am Ubuntu-Paket;;;;
+REG-NAS-26;FILE-12, JOB-01, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-NAS-27;JOB-01, SAFE-06;Bestanden am Ubuntu-Paket;;;;
+REG-NAS-28;SERVER-08, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-NAV-01;NAV-02, NAV-10;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-NAV-02;NAV-05, NAV-10;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-NAV-03;START-06, START-07, NAV-10;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-NAV-04;START-05, NAV-10;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-NTFS-01;REC-03, DEVICE-04, DEVICE-06;Bestanden am Ubuntu-Paket;;;;
+REG-NTFS-02;DEVICE-06, PROP-02;Bestanden mit nativem NTFS-Paketnachweis;;;;
+REG-NTFS-03;TRASH-05, DEVICE-04, PROP-08;Bestanden mit nativem NTFS-Paketnachweis;;;;
+REG-NTFS-04;TRASH-05, DEVICE-04, PROP-08;Bestanden mit nativem NTFS-Paketnachweis;;;;
+REG-OPEN-01;FILE-10, MEDIA-10;Bestanden am Ubuntu-Paket;;;;
+REG-OPEN-02;FILE-10, MEDIA-09, MEDIA-10;Bestanden am Ubuntu-Paket;;;;
+REG-PREVIEW-01;MEDIA-09, MEDIA-10;Bestanden am Ubuntu-Paket;;;;
+REG-PREVIEW-02;MEDIA-06, MEDIA-09, MEDIA-12;Bestanden am Ubuntu-Paket;;;;
+REG-PROP-01;PROP-01, PROP-03;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-QUEUE-01;JOB-11;Nachgestellt, Fehler tritt nicht auf;;;;
+REG-QUEUE-02;FILE-06, JOB-05, REC-01, REC-09;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-QUEUE-03;JOB-05, REC-02, SAFE-08;Nachgestellt, Fehler tritt nicht auf;;;;
+REG-QUEUE-04;REC-01, REC-09, DEVICE-04;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-QUEUE-05;FILE-01, FILE-02, REC-01;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-QUEUE-06;JOB-09, REC-01, REC-08;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-QUEUE-07;JOB-01;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-QUEUE-08;JOB-01, REC-03, REC-10;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-REMOTE-01;TRASH-05, TRASH-06, SERVER-01, SERVER-07;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-THUMB-01;MEDIA-12;Bestanden am Ubuntu-Paket;;;;
+REG-THUMB-02;MEDIA-02, MEDIA-12;Bestanden mit Paket- und gleichwertigen Nachweisen;;;;
+REG-THUMB-03;MEDIA-09, MEDIA-12;"Teilnachweis am Ubuntu-Paket; Mac-Lauf offen";Linux-Funktion belegt;B-Quelle;Typwechsel im Testadapter und frühere SMB-Läufe;Bei abweichender Typinformation kein Öffnen und keine Vorschaudatei. Frühere SMB-Belege decken Grössenzunahme, Austausch und veraltete Dekodierung ab. Keine echte Linkmanipulation.
+REG-THUMB-04;MEDIA-12;Bestanden am Ubuntu-Paket;;;;
+REG-THUMB-05;MEDIA-12;Bestanden am Ubuntu-Paket;;;;
+REG-THUMB-06;MEDIA-02, MEDIA-12;Bestanden am Ubuntu-Paket;;;;
+REG-XP-001;REC-08;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-002;REC-08;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-003;REC-05;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-004;REC-10;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-005;CLOUD-07;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-006;START-03, CLOUD-11;Bestanden am Ubuntu-Paket;;;;
+REG-XP-007;PROP-03;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-008;MEDIA-06;Bestanden am Ubuntu-Paket;;;;
+REG-XP-009;PROP-05, PROP-07;Bestanden mit nativem Tastaturnachweis;;;;
+REG-XP-010;PROP-06;Bestanden mit nativem Mausnachweis in beiden Designs;;;;
+REG-XP-011;DEVICE-01, DEVICE-02, DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-012;PROP-06, PROP-07;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-013;REC-03, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-014;DEVICE-04, DEVICE-06;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-015;SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-016;REC-03;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-017;SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-018;MEDIA-09;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-019;START-03, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-020;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-021;PROP-03;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-022;PROP-08;Bestanden am Ubuntu-Paket mit Testadapter;;;;
+REG-XP-023;PROP-08;Bestanden mit Ubuntu-Testtreiber und Paketbelegen;;;;
+REG-XP-024;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-025;START-03;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-026;START-03;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-027;PROP-01;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-028;PROP-03;Teilnachweis am Paket;Linux-Funktion belegt;A;Google Drive live;Die echte Ordnerverknüpfung auf 255 Byte blieb ausserhalb der Summe. 99 Byte, zwei Dateien und zwei Ordner ohne Lesefehler. Frühere Fehlervariante mit 40 Byte übernommen.
+REG-XP-029;CLOUD-07;Bestanden am Ubuntu-Paket mit Testadapter;;;;
+REG-XP-030;CLOUD-06;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-031;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-032;MEDIA-06;Bestanden am Ubuntu-Paket mit kontrollierter ICC-Konvertierung;;;;
+REG-XP-033;DEVICE-04, DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-034;CLOUD-03;Bestanden am Ubuntu-Paket;;;;
+REG-XP-035;MEDIA-12;Bestanden am Ubuntu-Paket;;;;
+REG-XP-036;DEVICE-06;Bestanden am Ubuntu-Paket;;;;
+REG-XP-037;START-01;Nachgestellt, Fehler tritt nicht auf;;;;
+REG-XP-038;SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-039;SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-040;SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-041;SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-042;START-01, DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-043;SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-044;SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-045;SAFE-06;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-046;MEDIA-12;Bestanden am Ubuntu-Paket;;;;
+REG-XP-047;CLOUD-10;Nachgestellt, Fehler tritt nicht auf;;;;
+REG-XP-048;CLOUD-10;Bestanden mit nativem Paket- und Anbieternachweis;;;;
+REG-XP-049;CLOUD-10;Bestanden mit nativem Paket- und Anbieternachweis;;;;
+REG-XP-050;CLOUD-10;Bestanden mit gleichwertigem nativem Nachweis;;;;
+REG-XP-051;PROP-06;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-052;PROP-07;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-053;PROP-07;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-054;START-03, DEVICE-06, SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-055;PROP-06;Bestanden mit nativem Paketnachweis in sechs Anzeigeprofilen;;;;
+REG-XP-056;PROP-02;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-057;PROP-02;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-058;CLOUD-01;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-059;MEDIA-09;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-060;MEDIA-09;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-061;AUTH-03;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-062;PROP-04;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-063;AUTH-03;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-064;AUTH-03;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-065;DEVICE-04, DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-066;FILE-01, DEVICE-04;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-067;FILE-01, DEVICE-04;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-068;DEVICE-04, DEVICE-06;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-069;CLOUD-09;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-070;PROP-08;Bestanden am Ubuntu-Paket;;;;
+REG-XP-071;AUTH-06;Bestanden am Ubuntu-Paket mit Testadapter;;;;
+REG-XP-072;CLOUD-10;Bestanden mit nativem Paket- und Anbieternachweis;;;;
+REG-XP-073;CLOUD-10;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-074;PROP-03;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-075;START-03, START-10;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-076;MEDIA-09, MEDIA-12;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-077;MEDIA-09;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-078;AUTH-06;Bestanden am Ubuntu-Paket mit Testadapter;;;;
+REG-XP-079;AUTH-06, CLOUD-05;Bestanden am Ubuntu-Paket mit Testadapter;;;;
+REG-XP-080;DEVICE-04, DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-081;DEVICE-04, DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-082;CLOUD-04;Teilnachweis am Paket;Linux-Funktion belegt;A;iCloud live, Leselimit am Testmount;Unterbrechung des Abrufs mit einem 64-KiB-Limit. Lokale Auswahl möglich, kein veröffentlichtes Ziel. Fortsetzen schloss dieselbe ID einmal ab. 512 KiB an Quelle, bei Apple und am Ziel bytegleich.
+REG-XP-083;AUTH-06, CLOUD-01;Bestanden am Ubuntu-Paket mit Testadapter;;;;
+REG-XP-084;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-085;DEVICE-04, DEVICE-06;Teilnachweis am Paket;Linux-Funktion belegt;B-Quelle;Privates NTFS-Abbild;Alle 200 Namen und IDs entsprachen den unabhängigen Pfadabfragen. Für den Index waren keine zusätzlichen Metadatenabfragen nötig. Die Detailansicht bleibt unverändert.
+REG-XP-086;AUTH-03;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-087;CLOUD-12;Teilnachweis am Ubuntu-Paket;Linux-Funktion belegt;B;Paket nach Aushängen eines privaten FUSE-Mounts;Nach Neustart blieb der Warnhinweis am Auftrag erhalten. Rückgängig liess die gleich datierte lokale Datei mit identischer SHA-256 unberührt. Live-Upload aus dem früheren Cachetest übernommen.
+REG-XP-088;CLOUD-12;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-089;CLOUD-07;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-090;SAFE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-091;PROP-03;Bestanden am Ubuntu-Paket;;;;
+REG-XP-092;CLOUD-07;Bestanden am Ubuntu-Paket mit Google Drive;;;;
+REG-XP-093;AUTH-06;Bestanden am Ubuntu-Paket mit Testadapter;;;;
+REG-XP-094;CLOUD-08;Bestanden am Ubuntu-Paket mit Testadapter;;;;
+REG-XP-095;DEVICE-01, DEVICE-07;Bestanden mit nativem exFAT-Paketnachweis;;;;
+REG-XP-096;CLOUD-04, CLOUD-06;Bestanden am Ubuntu-Paket;;;;
+REG-XP-097;CLOUD-03, CLOUD-04;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-098;PROP-01, PROP-02;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-099;PROP-05;Bestanden am Ubuntu-Paket;;;;
+REG-XP-100;CLOUD-05, PROP-08;Bestanden am Ubuntu-Paket mit Testadapter;;;;
+REG-XP-101;CLOUD-04, PROP-05;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-102;SERVER-07, PROP-01;Bestanden mit nativem FTP-Paketnachweis;;;;
+REG-XP-103;CLOUD-03;Bestanden mit nativem OneDrive-Paketnachweis;;;;
+REG-XP-104;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-105;DEVICE-06;Bestanden mit Paketnachweis auf privatem Samba;;;;
+REG-XP-106;DEVICE-06;Bestanden am Ubuntu-Paket;;;;
+REG-XP-107;DEVICE-06;Teilnachweis am Paket;Linux-Funktion belegt;e171a5f;Physisches SMB-NAS, Linux-Dateifunktion;Das während des wartenden Auftrags belegte Ziel führte zu FileExistsError. Alle vier Dateien unverändert, kein Ersatzname, kein Historieneintrag. Früherer Neustart und Rückgängig übernommen.
+REG-XP-108;AUTH-01, AUTH-09;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-109;CLOUD-12;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-110;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-111;CLOUD-09, CLOUD-10;Bestanden mit nativem Paketnachweis in drei Sprachen;;;;
+REG-XP-112;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-113;CLOUD-07;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-114;AUTH-03;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-115;AUTH-01;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-116;AUTH-03;Bestanden am Ubuntu-Paket;;;;
+REG-XP-117;AUTH-05;Bestanden am Ubuntu-Paket;;;;
+REG-XP-118;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-119;CLOUD-10;Bestanden am Ubuntu-Paket mit Testadapter;;;;
+REG-XP-120;CLOUD-03;Bestanden mit Live- und Paketnachweisen;;;;
+REG-XP-121;CLOUD-05;Bestanden am Ubuntu-Paket mit Testadapter;;;;
+REG-XP-122;CLOUD-10;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-123;CLOUD-04, MEDIA-12;Bestanden mit Live-Anbieter am Ubuntu-Paket;;;;
+REG-XP-124;DEVICE-04;Bestanden mit nativer GUI-Prüfung;;;;
+REG-XP-125;CLOUD-03, CLOUD-04;Bestanden mit nativem Live-Paketnachweis;;;;
+REG-XP-126;CLOUD-04;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-127;CLOUD-05;Bestanden mit nativem Paketnachweis und kontrollierten Anbieterantworten;;;;
+REG-XP-128;DEVICE-02;Bestanden mit nativem SMB-Paketnachweis;;;;
+REG-XP-129;CLOUD-04;Bestanden am Ubuntu-Paket mit Live-Anbieter;;;;
+REG-XP-130;DEVICE-04;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-131;DEVICE-04;Bestanden mit physischen Paketnachweisen;;;;
+REG-XP-132;AUTH-10;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-133;CLOUD-04, MEDIA-09;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-134;CLOUD-04;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-135;CLOUD-04;Bestanden mit Live- und Paketnachweisen;;;;
+REG-XP-136;CLOUD-04;Teilnachweis am Paket;Linux-Funktion belegt;B-Quelle;Warteschlange mit simuliertem ENOSPC;Nach gespeichertem Abschluss des Dateiobjekts fiel das Historienfinalisieren aus. Zwei Fortsetzungen ergaben eine Karte und eine Historie mit derselben Transfer-ID ohne erneutes Kopieren.
+REG-XP-137;AUTH-01, AUTH-09;Bestanden mit nativem Paketnachweis;;;;
+REG-XP-138;CLOUD-05;Bestanden am Ubuntu-Paket;;;;
+REG-XP-139;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-140;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-141;DEVICE-06;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-142;AUTH-06;Bestanden am Ubuntu-Paket mit Testadapter;;;;
+REG-XP-143;CLOUD-08;Bestanden mit nativem Linux-FUSE-Paketnachweis;;;;
+REG-XP-144;CLOUD-04;Bestanden mit nativem Paketnachweis;;;;
+REG-XP-145;CLOUD-12;Teilnachweis am Ubuntu-Paket;Linux-Funktion belegt;B;Externer iCloud-Vollcache und gesteuerte Ablehnung;EPERM für den lokalen Sicherungsbeleg vor dem Schreiben injiziert. Null Nutzbytes, kein Abschluss, kein Ziel bei Apple. Das Paket wies auf Rechte und den direkten Online-Ort hin.
+REG-XP-146;MEDIA-12;Teilnachweis am Ubuntu-Paket mit Testadapter;Linux-Funktion belegt;A;iCloud live;Nach dem Ordnerwechsel blieb die rote Vorschau korrekt. Nach dem Ersetzen zeigte sie Blau bei gleicher Länge und Zeit. Die Laufzeit lieferte keinen ETag. Der Revisionspfad ist separat mit Adapter belegt.
+REG-XP-147;CLOUD-03;Teilnachweis am Paket;Linux-Funktion belegt;A;iCloud live und Apple-Papierkorb;Leerer Ordner per Entf in den Anbieter-Papierkorb, auch nach Aktualisierung verschwunden. In iCloud einzeln wiederhergestellt. Name, leerer Inhalt und Kontrollbytes bestätigt.
+REG-XP-148;JOB-01;Bestanden mit nativem Paketnachweis;;;;
+REG-XP-149;CLOUD-03;Bestanden mit Live- und Paketnachweisen;;;;
+REG-XP-150;CLOUD-08;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-151;CLOUD-04;Bestanden mit Live- und Paketnachweisen;;;;
+REG-XP-152;MEDIA-09;Bestanden am Ubuntu-Paket mit Live-Anbieter;;;;
+REG-XP-153;AUTH-01;"Zugeordnete Linux-Belege; Mac-Lauf offen";;;;
+REG-XP-154;AUTH-06;Bestanden am Ubuntu-Paket mit Testadapter;;;;
+REG-XP-155;MEDIA-09;Teilnachweis am Paket;Linux-Funktion belegt;B;Kontrollierte HTTP-Antworten, privater Unix-Socket und Paket;413 mit strukturiertem QUOTA_EXCEEDED, einfaches 413 und 429 unterschieden. Die Historie zeigte drei verschiedene Hinweise ohne Rohdaten. Keine echte Quotenüberschreitung provoziert.
+REG-XP-156;AUTH-06;Bestanden am Ubuntu-Paket mit Testadapter;;;;
+REG-XP-157;AUTH-09;Bestanden mit nativem Google-Paketnachweis;;;;

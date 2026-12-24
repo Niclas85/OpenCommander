@@ -1,6 +1,8 @@
 # Ubuntu-Abgleich mit macOS Build 723 am 24. Dezember 2026
 
-[Aktueller Linux-Nachtest mit externen Sync-Ordnern und korrigierter pCloud-Erkennung](linux-723.md)
+[Ergänzung zu 16 Linux-Regressionen](linux-regressionen-16.md)
+
+[Linux-Nachtest mit externen Sync-Ordnern und korrigierter pCloud-Erkennung](linux-723.md)
 
 Die fünf direkten Online-Orte haben den Live-Test auf Ubuntu bestanden. Der abschliessende Dialog wurde zusätzlich mit OneDrive geprüft. Windows bleibt offen. Die hier verfügbaren Geräte und Sitzungen erlaubten keine Ausführung auf einem physischen Windows-PC.
 

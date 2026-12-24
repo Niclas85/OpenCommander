@@ -2,14 +2,17 @@
 
 Stand vom 24. Dezember 2026. Dies ist die Fortsetzung der Linux-Abnahme auf dem physischen Ubuntu-Rechner. Die Paket-GUI lief auf einem eigenen X11-Desktop mit temporären App-Profilen. Für echte Online-Orte wurden die bestehenden Anmeldungen und ausschliesslich eigene kleine Testobjekte verwendet. Die Berichte enthalten keine privaten Konto- und Verbindungsdaten.
 
+[Nachtest der 16 Teilnachweise](linux-regressionen-16.md) mit 15 belegten Linux-Funktionszielen und offenem Dropbox-Widerruf. Die ursprünglichen Zähler bleiben unten zum Vergleich erhalten.
+
 ## Geprüfte Pakete
 
-Beide Pakete tragen die Versionsnummer 0.3.25rc13 für Linux x86_64. Der Quellvergleich des Paketprüfers und der Start aus dem entpackten Archiv waren jeweils erfolgreich. Der Launcher des aktuellen Benutzers zeigt auf das zweite Paket. Die vorherigen Installationen und die Benutzerprofile blieben erhalten.
+Alle drei Pakete tragen die Versionsnummer 0.3.25rc13 für Linux x86_64. Der Quellvergleich des Paketprüfers und der Start aus dem entpackten Archiv waren jeweils erfolgreich. Der Launcher des aktuellen Benutzers zeigt auf das dritte Paket. Die vorherigen Installationen und die Benutzerprofile blieben erhalten.
 
 | Inhalt | Lokaler Build-Commit | SHA-256 des Archivs |
 | --- | --- | --- |
 | Externe Cloud-Ordner, Anmeldung, Oberfläche | `5f0922f770f6e0382b4b47b5ee5900fbaff8b8f2` | `d27c0e8b81b8ed4b0e8c654883be4b62c52f090a83814837254af02b3a311324` |
 | Zusätzlich Erkennung von GNOME-Cloud-Mounts | `74a2afc6f03dec3a1047ea41b618d1db2f182867` | `0ae95ef794f773695d4f16b21d2624ce3faefef857b6897e6b8965ebf449ceeb` |
+| Wiederaufnahme, Cloud-Diagnosen und lokale Datei-IDs | `83dce09db14738b0226ea04058a4f3149497778b` | `c262b617503ea578fdc4db42a66b49ecdac9abf2f2b5f2f703606686ac6d821d` |
 
 Die Einzel-Commits bezeichnen die lokalen Quellstände der Pakete. Der Entwicklungsbranch enthält die Änderungen und die bereinigten Prüfberichte zusammen. Die private Google-Anwendung bleibt im lokalen Paket.
 
