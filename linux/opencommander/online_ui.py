@@ -848,17 +848,17 @@ class OnlineDialog(QDialog):
         layout.addWidget(self.server_form)
         self.note = QLabel('Direkter Online-Zugriff über rclone/FUSE, ohne Sync-App. Anmeldung öffnet gegebenenfalls den Browser.\n'
                            'Cloud-Zugangsdaten: nur für deinen Benutzer lesbares Profil, keine Schlüsselbund-Verschlüsselung.\n'
-                           'Server-Passwörter: nur Sitzung oder optional Linux-Schlüsselbund; SSH-Keys bleiben in ihrer Datei.\n'
+                           'Server-Passwörter werden standardmässig im Linux-Schlüsselbund gespeichert. SSH-Keys bleiben in ihrer Datei.\n'
                            'SSH verwendet ~/.ssh/known_hosts; unbekannte/geänderte Hostschlüssel werden abgewiesen.' if self.de else
                            'Direct online access through rclone/FUSE without a sync app. Authentication may open a browser.\n'
                            'Cloud credentials: user-only OpenCommander profile; no keychain encryption.\n'
-                           'Server passwords: session only or optional Linux keyring; SSH keys stay in their file.\n'
+                           'Server passwords are saved in the Linux keyring by default. SSH keys stay in their file.\n'
                            'SSH uses ~/.ssh/known_hosts and rejects unknown/changed host keys.')
         self.note.setWordWrap(True)
         if os.name == 'nt':
             self.note.setText(self.note.text().replace('rclone/FUSE', 'rclone/WinFsp')
-                              .replace('Linux-Schlüsselbund', 'Windows-Anmeldeinformationen')
-                              .replace('Linux keyring', 'Windows Credential Manager'))
+                              .replace('werden standardmässig im Linux-Schlüsselbund gespeichert', 'können in den Windows-Anmeldeinformationen gespeichert werden')
+                              .replace('are saved in the Linux keyring by default', 'can be saved in Windows Credential Manager'))
         layout.addWidget(self.note)
         self.safety = QLabel('OpenCommander prüft Online-Ziele vor Änderungen. Andere Programme können dieselben Dateien gleichzeitig ändern. '
                         'Bei verbundenen Cloud-Diensten verschiebt Entfernen in den Anbieter-Papierkorb.' if self.de else
@@ -1188,8 +1188,9 @@ class OnlineDialog(QDialog):
         if any(c in secret for c in '\r\n\x00'):
             self.status.setText('Passwort/Passphrase darf keinen Zeilenumbruch enthalten / Credentials cannot contain newlines')
             return
-        remember = self.server_form.remember.isChecked() and extra['auth_mode'] != 'agent'
         use_existing = not secret and existing_secret and self.server_form.loaded_mode == extra['auth_mode']
+        remember = (self.server_form.remember.isChecked() and extra['auth_mode'] != 'agent'
+                    and (bool(secret) or use_existing))
         if extra['secret_required'] and not secret and not use_existing:
             self.status.setText('Zugriffstoken eingeben / Enter access token' if extra['auth_mode'] == 'token' else
                                 'Passwort/Passphrase eingeben / Enter password or passphrase')

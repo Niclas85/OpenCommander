@@ -202,6 +202,7 @@ class ConnectionsDialog(QDialog):
         login_form.addRow(QLabel(), self.smb_user)
         login_form.addRow(self.t('Arbeitsgruppe oder Domäne (optional)', 'Workgroup or domain (optional)'), self.smb_domain)
         login_form.addRow(QLabel(), self.smb_password)
+        self.smb_store_secret.setChecked(os.name != 'nt')
         login_form.addRow(self.smb_store_secret)
         server_layout.addWidget(self.smb_fields)
         server_layout.addStretch()
@@ -304,7 +305,6 @@ class ConnectionsDialog(QDialog):
             self.address.setFocus()
         else:
             self.smb_password.clear()
-            self.smb_store_secret.setChecked(False)
 
     def update_server_toggle(self):
         self.server_toggle.setText(self.main.tr_key('connection_back' if self.server_toggle.isChecked() else 'connection_server'))
@@ -626,7 +626,6 @@ class ConnectionsDialog(QDialog):
         endpoint = (address.hostname, address.port or 445) if smb else None
         if endpoint != self.smb_endpoint or not self.smb_login.isChecked():
             self.smb_password.clear()
-            self.smb_store_secret.setChecked(False)
         self.smb_endpoint = endpoint
         self.smb_login.setVisible(smb)
         self.smb_fields.setVisible(smb and self.smb_login.isChecked())
@@ -652,7 +651,6 @@ class ConnectionsDialog(QDialog):
 
     def smb_account_changed(self):
         self.smb_password.clear()
-        self.smb_store_secret.setChecked(False)
         self.network_form_changed()
 
     def open_webdav_setup(self, uri):

@@ -4509,7 +4509,8 @@ class MainWindow(QMainWindow):
             if restored:
                 pane.show_connection_error(self.tr_key('saved_location_credentials'), repair=token)
                 return
-            if token:
+            if token or (os.name != 'nt' and profile.get('kind') in ('sftp', 'ftp', 'ftps', 'webdav')):
+                # Let legacy session-only logins use the same keyring option as new ones.
                 self.edit_online_profile(profile)
                 return
             secret, accepted = QInputDialog.getText(self, profile['name'],

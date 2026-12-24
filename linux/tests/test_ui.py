@@ -1844,7 +1844,7 @@ def test_connections_smb_password_retry_browse_and_open_in_the_same_pane(window,
     assert not dialog.smb_password.text() and dialog.smb_password.echoMode() == QLineEdit.Password
 
     dialog.smb_domain.setText('WORKGROUP')
-    dialog.smb_store_secret.setChecked(True)
+    assert dialog.smb_store_secret.isChecked()
     dialog.smb_password.setText('wrong fixture')
     dialog.connect_button.click()
     wait(app, lambda: not dialog.pending)
@@ -3296,7 +3296,8 @@ def test_server_account_change_preserves_original_location(window, app, monkeypa
     monkeypatch.setattr(server, 'keyring', lambda *_: pytest.fail('Original account must stay untouched'))
     form.secret.setText('test-input')
     form.user.setText('second')
-    assert not form.secret.text() and not form.remember.isChecked()
+    assert not form.secret.text() and form.remember.isChecked() == (os.name != 'nt')
+    form.remember.setChecked(False)
     dialog.next_button.click()
     assert not dialog.pending and 'Enter password' in dialog.status.text()
     form.secret.setText('new-test-input')
@@ -3343,6 +3344,7 @@ def test_ftps_setup_validates_before_saving_and_keeps_the_old_endpoint(window, a
 
     monkeypatch.setattr(server, 'check_ftps', verify)
     form.ca_certificate.setText(str(certificate))
+    form.remember.setChecked(False)
     dialog.next_button.click()
     assert not checks and 'Passwort' in dialog.status.text()
     form.secret.setText('fixture-wrong')
@@ -3411,7 +3413,7 @@ def test_managed_webdav_signup_verifies_credentials_before_saving(window, app, m
         form.user.setText('test-user')
     assert form.user.isEnabled() == (mode == 'password')
     form.secret.setText(wrong)
-    form.remember.setChecked(True)
+    assert form.remember.isChecked()
     if mode == 'token':
         window.change_language('fr')
         assert dialog.next_button.text() == 'Connecter'
@@ -3556,6 +3558,7 @@ extendedKeyUsage=serverAuth
             dialog = window.online_dialog
             form = dialog.server_form
             assert form.ca_row.isVisible()
+            form.remember.setChecked(False)
             assert dialog.saved_controls.isHidden() and dialog.save_name.isHidden()
             form.user.setText(username)
             form.secret.setText(password)
@@ -10082,6 +10085,56 @@ def test_copy_keeps_navigation_preview_and_queue_available(window, app):
     assert not window.queue_label.text()
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='Linux desktop keyring')
+def test_legacy_session_login_persists_after_restart(window, app, monkeypatch):
+    from opencommander import online_ui, server_connections as server
+    from PySide6.QtWidgets import QInputDialog
+    import secrets
+
+    section, options = server.settings('webdav', 'https://example.invalid/test/', 443, 'qa', 'password')
+    profile = dict(id='oc_legacy', name='QA WebDAV', kind='webdav', remember_secret=False, **options)
+    window.online_profiles = [profile]
+    window.save_online_profiles()
+    server.write_config(online_ui.private_config(window.state_dir), profile['id'], section)
+    store = {}
+    def keyring(state, identifier, action, secret=None):
+        assert state == window.state_dir and identifier == profile['id']
+        if action == 'store':
+            store[identifier] = secret
+            return True
+        assert action == 'lookup'
+        return store[identifier]
+
+    monkeypatch.setattr(server, 'keyring', keyring)
+    monkeypatch.setattr(server, 'check_webdav', lambda *args: None)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda _: 'fixture')
+    monkeypatch.setattr(QInputDialog, 'getText', lambda *args: pytest.fail('Unexpected password prompt'))
+    opened = []
+    def mount(main, selected, cancel):
+        opened.append(server.server_secret(main, selected))
+        return window.panes[1].directory
+
+    monkeypatch.setattr(online_ui, 'mount_profile', mount)
+    window.open_online_profile(profile)
+    dialog = window.online_dialog
+    assert dialog.server_form.remember.isChecked()
+    secret = secrets.token_urlsafe(20)
+    dialog.server_form.secret.setText(secret)
+    dialog.next_button.click()
+    wait(app, lambda: not dialog.pending and len(opened) == 1)
+    assert window.online_profiles[0]['remember_secret']
+    assert secret not in dialog.config.read_text() and secret not in window.settings.value('online_profiles')
+    restarted = MainWindow(window.state_dir, window.panes[0].directory, window.panes[1].directory)
+    try:
+        restarted.open_online_profile(restarted.online_profiles[0])
+        wait(app, lambda: not restarted.tasks)
+        assert opened == [secret, secret]
+        assert not getattr(restarted, 'online_dialog', None)
+    finally:
+        restarted.close()
+        dialog.close()
+
+
 def test_server_form_has_password_key_agent_and_saved_values(window, app):
     from opencommander.online_ui import OnlineDialog
     from opencommander.server_connections import settings, write_config
@@ -10092,7 +10145,9 @@ def test_server_form_has_password_key_agent_and_saved_values(window, app):
     assert dialog.server_form.port.value() == 22
     from PySide6.QtWidgets import QLineEdit
     assert dialog.server_form.secret.echoMode() == QLineEdit.Password
-    assert not dialog.server_form.remember.isChecked()
+    assert dialog.server_form.remember.isChecked() == (os.name != 'nt')
+    dialog.server_form.mode.setCurrentIndex(dialog.server_form.mode.findData('agent'))
+    assert not dialog.server_form.remember.isEnabled() and not dialog.server_form.remember.isChecked()
     dialog.server_form.mode.setCurrentIndex(dialog.server_form.mode.findData('key'))
     assert dialog.server_form.key_row.isVisible()
     dialog.provider.setCurrentIndex(dialog.provider.findData('ftps'))

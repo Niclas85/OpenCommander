@@ -4,6 +4,7 @@ from pathlib import Path
 from PySide6.QtWidgets import (QWidget, QLabel, QFormLayout, QHBoxLayout, QLineEdit,
                               QComboBox, QSpinBox, QCheckBox, QPushButton, QFileDialog)
 from . import server_connections as server
+from .platform_support import WINDOWS
 
 
 class ServerForm(QWidget):
@@ -54,6 +55,7 @@ class ServerForm(QWidget):
         self.secret.setEchoMode(QLineEdit.Password)
         form.addRow(QLabel(), self.secret)
         self.remember = QCheckBox()
+        self.remember.setChecked(not WINDOWS)
         form.addRow(self.remember)
         for field in (self.host, self.port, self.user, self.mode, self.key, self.ca_certificate, self.secret, self.directory):
             field.setMinimumHeight(34)
@@ -101,6 +103,8 @@ class ServerForm(QWidget):
         self.key_row.setVisible(mode == 'key')
         self.layout().labelForField(self.key_row).setVisible(mode == 'key')
         self.secret.setEnabled(mode != 'agent')
+        if not WINDOWS and not self.remember.isEnabled() and mode != 'agent':
+            self.remember.setChecked(True)
         self.remember.setEnabled(mode != 'agent')
         self.user.setEnabled(mode != 'token')
         self.update_authentication_labels()
@@ -109,7 +113,6 @@ class ServerForm(QWidget):
             self.remember.setChecked(False)
 
     def update_authentication_labels(self):
-        from .platform_support import WINDOWS
         de = self.owner.de
         mode = self.mode.currentData()
         if self.profile_kind == 'webdav':
@@ -130,7 +133,8 @@ class ServerForm(QWidget):
         if self.profile_kind in server.SERVER_KINDS:
             self.secret.clear()
             self.secret.setPlaceholderText('')
-            self.remember.setChecked(False)
+            if WINDOWS:
+                self.remember.setChecked(False)
 
     def protocol_changed(self, kind):
         if self.profile_kind is not None and self.profile_kind != kind:
@@ -165,7 +169,7 @@ class ServerForm(QWidget):
         for field in (self.host, self.user, self.key, self.ca_certificate, self.directory, self.secret):
             field.clear()
         self.secret.setPlaceholderText('')
-        self.remember.setChecked(False)
+        self.remember.setChecked(not WINDOWS and self.mode.currentData() != 'agent')
 
     def load(self, profile):
         parser = configparser.ConfigParser(interpolation=None)
@@ -185,7 +189,7 @@ class ServerForm(QWidget):
         self.secret.clear()
         self.existing_secret = bool(profile.get('remember_secret'))
         self.secret.setPlaceholderText(self.owner.main.tr_key('server_saved_secret') if self.existing_secret else '')
-        self.remember.setChecked(self.existing_secret)
+        self.remember.setChecked(self.existing_secret or (not WINDOWS and mode != 'agent'))
 
     def values(self, kind):
         return server.settings(kind, self.host.text(), self.port.value(), self.user.text(),
