@@ -77,3 +77,31 @@ Nachtest startete den installierten Snap mit
 `QT_AUDIO_BACKEND=pulseaudio`. PulseAudio meldete einen
 Verbindungsfehler. Audioausgabe und Standardstart mit PipeWire bleiben
 auf diesem Rechner offen.
+
+## Audiokorrektur in 0.3.25rc15
+
+Der Snap startet Qt mit dem PulseAudio-Backend. In einer PipeWire-Sitzung
+verbindet sich das Backend über den lokalen PulseAudio-Socket mit
+`pipewire-pulse`. Dieser Socket ist über die Snap-Schnittstelle
+`audio-playback` zugänglich. Ein ausdrücklich konfigurierter
+`PULSE_SERVER` bleibt wirksam.
+
+Zum Prüfen den Snap aus `latest/edge` aktualisieren und wie üblich aus dem
+App-Menü starten. Eine kurze lokale Audiodatei in der Vorschau abspielen.
+Der interne Audiotest lässt sich mit einer vorhandenen Testdatei ausführen.
+
+```sh
+testdir=$(mktemp -d "$HOME/OpenCommander-Snap-Audio.XXXXXXXX")
+cp /usr/share/sounds/freedesktop/stereo/audio-test-signal.oga "$testdir/test.ogg"
+snap run opencommander --state-dir "$testdir/state" \
+  --smoke-audio "$testdir/test.ogg" --smoke-report "$testdir/audio.json"
+```
+
+Revision `3` ist auf `latest/edge` freigegeben. Der öffentliche Download
+stimmt mit dem gebauten Snap überein.
+
+SHA-256 `25009122431c841c1a47bacc75fac4a328dbd3f000e8cf5d84c8797c28e897e3`.
+
+Die Audiovorschau im Linux-Build spielte das vorhandene FreeDesktop-Testsignal
+bis zum Ende bei 1.407 Sekunden. Dieser Vorabtest lief im ausgepackten Build
+mit derselben Audio-Konfiguration wie der Snap.
