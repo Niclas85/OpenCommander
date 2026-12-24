@@ -2,7 +2,8 @@
 
 Der [signierte APT-Kanal](https://github.com/Niclas85/OpenCommander/tree/codex/apt-noble)
 liefert OpenCommander auf amd64 für Ubuntu 22.04, 24.04 und 26.04 LTS
-sowie Debian 12 und 13. Die Einrichtung der Paketquelle
+sowie Debian 12 und 13. Für Ubuntu 24.04 LTS und Debian 13 gibt es
+zusätzlich ARM64-Pakete. Die Einrichtung der Paketquelle
 ist einmalig. Danach installiert `sudo apt install opencommander` auch
 die versionsgebundene Qt-Abhängigkeit. Der gemeinsame rclone-Client kann bei
 Google-Anmeldungen an sein Limit stossen. Private Zugangsdaten und private
@@ -93,6 +94,42 @@ luden die beiden Pakete bytegleich aus dem öffentlichen APT-Kanal herunter.
 | `opencommander-qt` | `7a45031bd079467fa4b94d9aad95ca5eb2d52f41a288cb5abbc738653a4c5367` |
 
 [Veröffentlichte Quellen und Pakete](https://github.com/Niclas85/OpenCommander/tree/48816b6f126098267508b40448ad8840354a61ba)
+
+## ARM64 für Ubuntu 24.04 LTS und Debian 13
+
+Die Quellen `noble` und `trixie` bieten OpenCommander 0.3.25rc15
+auf ARM64 in der Paketversion `0.3.25~rc15-2~ubuntu24.04.1` an.
+Die vorhandenen amd64-Paketlisten bleiben bytegleich. Für ARM64 gibt es
+eigene Quellenkonfigurationen mit `Architectures: arm64`.
+
+Die Pakete wurden auf einem nativen Ubuntu-ARM64-Runner gebaut. Die
+Installation und der anschliessende GUI-Test liefen in getrennten
+ARM64-Umgebungen für Ubuntu 24.04 und Debian 13. Beide haben die
+APT-Installation, den normalen Fensterstart, Kopieren über die App bis
+100 %, Umbenennen, SHA-256-Vergleich und ZIP-Öffnen mit Inhaltsprüfung
+bestanden. Für die Fensterprüfung lief ein virtuelles X11-Display.
+[ARM64-Build und Prüflauf](https://github.com/Niclas85/OpenCommander/actions/runs/51611980164)
+
+Nach der Veröffentlichung bestanden Signaturprüfung und bytegleicher
+Download beider ARM64-Pakete aus beiden öffentlichen Quellen. Die
+öffentlichen amd64-Indizes wurden nach dem erneuten Signieren gegen
+die unveränderten Ausgangsdateien geprüft.
+
+[Öffentlicher APT-Stand](https://github.com/Niclas85/OpenCommander/tree/d3a0878ce0b6657761dab83a834d7436a3917b28)
+
+| ARM64-Paket | SHA-256 |
+| --- | --- |
+| `opencommander` | `44ab16d566c7d7923403101537133d367bdeb48226e910e0a1f5a54afa995da2` |
+| `opencommander-qt` | `7e2d651d29211a991eca6c5c370a4776edc471c67f0bc7991971f1d51830ed0a` |
+
+Für einen Neuaufbau `linux/build.sh` auf einem ARM64-System mit
+Ubuntu 24.04 ausführen und das verifizierte `aarch64`-Archiv paketieren.
+Der Paketbau prüft die ELF-Architektur und kann auf amd64 mit der
+expliziten Einstellung `OPENCOMMANDER_DEB_ARCH=arm64` ausgeführt werden.
+Zur Ergänzung einer vorhandenen Paketquelle die amd64-Paketlisten in
+den neuen Staging-Ordner übernehmen. Danach den ARM64-Index mit
+`index-apt.sh "$repo" "$SIGNING_FINGERPRINT" noble arm64` erzeugen
+und für `trixie` wiederholen.
 
 ## Bau und Signierung für neuere Distributionen
 
