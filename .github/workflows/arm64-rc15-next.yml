@@ -1,52 +1,176 @@
-name: Publish ARM64 WebP fix to APT
+name: OpenCommander ARM64 public APT upgrade
 on:
   push:
     branches: [codex/arm64-rc15-next]
     paths: [.github/workflows/arm64-rc15-next.yml]
 permissions:
-  contents: write
-  actions: read
+  contents: read
 jobs:
-  publish:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
+  upgrade:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: jammy
+            image: ubuntu@sha256:477286735e8d748f06cd3ed2891148bf5cdd1cd1651f1ec6931b79b5d308c056
+          - suite: bookworm
+            image: debian@sha256:898b9f95fe67a02cfcc6bf94ad4876c4294e434edc9052e858cb430c2af40ec5
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 80d23e43205f070ed73a931ebe52830808f3fdfe
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 51619027862
-          name: opencommander-rc15-webp-arm64-legacy
-          path: ${{ runner.temp }}/opencommander-verified
-      - name: Verify and publish the prepared APT tree
+      - name: Install previous public packages and upgrade through the live APT source
         env:
-          EXPECTED_APT_BASE: 80d23e43205f070ed73a931ebe52830808f3fdfe
-          EXPECTED_TREE: c261467505deca8cc93de055d956522cff269ba5
+          SUITE: ${{ matrix.suite }}
+          IMAGE: ${{ matrix.image }}
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$EXPECTED_APT_BASE"
-          test -z "$(git status --porcelain)"
-          printf '%s' 'H4sIAAAAAAAAA+xbS4xcV1o2aAZBaSSyQMNqpDNOIDZJdZ/3o4NH6XS3HU9iu+12kpkAis+zutL1aN+qsmMPhA0SjISQkNDsEJssWAJCEYtswIuRWAybQWKDkJB4ii0rFvCdqu52d9ntbrudBFBfRXHVveee+5/vf33f6Vs31pZXr6wt9NOZz++gOLSW9V9mFN3/bz2MYewMU4IJLozR5gxlTChzhtDP0aa9YzIa+4aQM4Pu1lb3CeOOuv5/9HiRXNvOg5Vhv+8HKTekPPisIe+EyWA8IZNBIqs5dP2A9Ltjsrx+s9VaxZhRtzPo5macybrfyuMtP/A9Erp5nMdzs9EFscBVE5k6MDHnC1SSt29ukHPf9v3+vfOv7l2Re1euDkMv77ui967cyKNhbzKuF3fMY5yce2M43Lo7bPrn99vNBDl3s+l+1M3nF+oCSHcAf/d61XySupls+9Eow1Zyfdx+20/K/YyV+sl42Pfj7ihuLpDV7s46b09yr5dJJ28++BR335/0D662vd4MP8xbYzxoNm7gB4NxHmCG0bjphsm4Oxzg693cJPyDhxHfT1pO7V2+cWX6aZyb0fjBZ+P744VWa3ayDjwA3P71cZKbzQef9GarafK2b2aueS+H9fa7wwZr8JOp/6aLaPKd7gh2kFsz33xcndPmH39Y/TCdfoHdWiBv5C7J3QFcGHIDSEb1Wyc33bgJL8P667tgDB581tl9eGfSe/BJkyvQ7eWt8cT38KzcTAYdLObFF8lad9DHuU6un6Zz4VKNqQG5OJ3eh9RM4hZJeUQefFpKHox7GIbrG3Gz9+Az+Ko3wvp9wJoHnW4H5gGuT8aYc7BA1hrSg+8QhrfWjJBEv7HmiKGKEkZXFeGra8uEXlyVRFB+kSjGGeF0ZRlX6fKtmafLsNep8TAABCVvYonbzYPPygELpg6YATDYGg5KtzNpfHUuuTNsSI37y7Mom55cIBuYNwCoT6dmkjhpZlMsp353UGPDj4dNkyu0wOnWrVvBjzZb51ojLKSdJ63UbS68dK6/Nc79bdJO51sxkbMv4ezZ1gJZzOO4OBy1m9zLfpRbEf/D1e9dXl1q/8bSS997d+3GxuVrVz9Yuba6dnX5ytr07Lm0vdUh7fZ20x2M276Jm91xjuNJk8+fRYq0CJlMA25pGhZLvulreR5nCRkNJ03MH5RuL18YIvrjXvRPh7anQxdmo0b779jEmi5kXpJk0QnNTAiBOR2CNj6xyINMQVJpPAvZyECDYLpQGp0qweZiNPXJTid87bVH7KtpdCz7DrdMCOpV8VpxGVSgUSjHjJZZOxu0N7BNCSmTDbYE9K9UvBDRK+eyFd6JRywb1PJ1POSmQ49ALjljAzXWBatE4FIzKaiQjmaak2GUsyByxOUYRU44m2Km0RgFwG2x8TD7joHcE2xSPvPMU7TMJPyneGKyRKuBkdWZMZ+kUExQ6aqZOlkquGYYJpOJ+RGbmp3CfjzYdkcfgZxHAfBe+OzwcGVNLB6Jr51xhVEtlQ+Mw49G6miNCVpFalkxmTp4Oyf+BCuPE3a7ow+1zwJF71wJSUpvUjKBmVy0iEaakBnnNgjJXLLecQRepkVKLhhX0bAUS3hoX5r2hKWw0wiPh+Lu6CNQFAgrniyXIsQCnxfORJY0ce8pi9KIgstO46MNTLLiUyo1nSQ1jmorn2DlcVDcHX2ofQgyo4T32gTuuUYGSO1CAaJSRK2UlIw6w1XIKnpuZFTMBRldcdYa7R+1bzxlDcfDcDb2CAQjzQyGBCNLRo2zALPmjbPRe5tllkHA0UmZzFS0OfqgbXLRgTvHAkZ8qIXHwW829lDbjIA9JTHUOaukoUyiJMcs4D2VgkERlNGgAlFhFOcmgp974binnnJvtX9o2y+dJ9OmUsjLaKdoRfvJD8FnsglGQAa1+Vdm08kghpvNeOFXBy+Tb/0if43kj8BVWJ0tj3xsoVle2ByPt0dLi4uNv7vQ6Y43kYij3MRhZVfjBaxy8Wo39vzIqsUDjGyxyWW0uJl9Gi3GYcofLfrt8azctqZduF1GG28PycFy19nuoIHi8uIj588+4bYdbHdufWmfL8620NuH5GUtkDbOeGvR/xj1nEVajLVehMSQVw5hIKqrnXeSWaUiGmKWxgqXnVGSPGroy+TXyWjTc6VHoKPtSNqtXfh/YTQ/fsfCivTZl/a5/+yjk4wmabjLlUl7lbT7BLVSPgapKf8ArItb+R6e3Bk9itoxZ9sFcG/GnRMLYJHjhbT4+KY0nRujyWQ7+XF++H33eQdua52v/AqUE5olboI7gx5XnjsggzzJ+5TNu7g0o+sBVLhyuj16O3gcvyXvA7oNSMlKjuvwKdu+M5ul0uMBSOniZNQshu7g4FLAPEGHM6ksHmS7UsXJ+D7u3M73u6WKkHyAUBIILqRSnyxvb7evVAJOwPMbP+iQTR8qD96TLLvPx9NnImGrLpZs4/SDTwc71Pr9SQf3jip6gykv3RnUdO/gFLk0HHZAT1Z6dQ3tt/bzXTwJK+3kPm4Y+T4kQOwBs52xMzsrfBVboDbo514CWPg8wh3k7W6VJRnUd2rIjkZA8OYGwD9kwnsubXJ/eCcf9OjBb+3b49nwpv90cXT8ON4Xa7NQAtir+NYlv7Lx5jKSaOOdKxu/du7h5/MP4a8yab3qCSRaf3+g5FeP1DxpOvpxsmMK3TPq/4dmPtdthQPHEfs/mnK1s/8jqWB0tv/DT/d/vojjc+hJrZPqgkP6Vgs6h4O35UoyWQKHUg6cJXpwPeWCd1rJEIXXibvocQlUqkgDCZeZKz5YQraHw95i39cKfDC9F+eryAcPt0dEm308o/7T3akF/sGUci2AhrUSS1CLTActOfXAsVgfwM+hLHjgIHdWWAgKmYOrisIBCC6k15yyAnrKntEkNWcS22dSldUcYgFEM8Vko4yaKumLSFxxqOhQkGORMR4sBZ/jCUrD5cKVlzkbw49t0jEhyiVHDZiSDkK7yMDCoSCMERqylVoN2aOYMkxDTEBQ56JotoWHyLJMLqlnsedJ+JxUb81F56MC76Rkev4Bc9zdi2RlgMaB2snCYCqB8GLGUBtzTjBehiw9zwY5qKTD40NwWWUdeOIpPHPI8UMhTdonQbms+c4ZFJhS3jBbqCjKeC9p0JoKqBlVbAbwwgqBglJEkJQaZp7NxYfbc9LNnHkPHNw6OqnUnJ/9EW1rvFRohCFBO0ttipfBIRW8B4A1Q+BHxYtknlsbg/IhRCOshk14FtLqBEVl/zbwPkDRE0JxQtUSlx3KBwpMsVzZ6LizQCKj/GWOlMV6AYoRovCM+l8DvjxFzB3PnJNuhs174HEbcCeV64/P4rmHIEWTVgwNi6MpOscwj44qCkO9NEYDQmlYRAxQ+BjXnWGFJcWswEqpf365PDWrYouiiH6WlNbRJOPQrSonAz0zTIiE6AoYJS3nugZCpp4V5Wt/gfkq+WdqH0+y56Rbxo/N5Tk3nHRz67CMnnvMSXciD+s8849RAX02M3SZYA03FoFs8M3Xmsx5zBx9BuzDW/RfRLBGKJvsJcgY6InXz6187PlQSRRDZ6f9j3JdkFKSSed0UTpnWFPbPwO2pWjUSwBOLZquFk4WqfNzKh975iRuTSkpqln9tOCokmnksEL6CsdKCMK6iMcbkKVEQTM1HOWT0WgQ0p0g6w6xSBdmY5LK0IIqjxaU6oMQyoHXRlN8RmBaFCKwEau0F4h59FUrQOMKVvGsSXeIOV+2KDk9vrAjdUfj0eJuwVq8PLgx+zvi83zGVOTLQ/W/FFo81P+0vv8htVCn+v+LONr1eGPt0uWrZP3SOtm4fOnq2iq5sraxsXxpbXqx9aYfbS6R2UZRq7W874/Fo6WdNximpaO1Mkx54Pt5iezGE071t+sG1RhDa3Vq1Z2yJXJzc/Iq4ZKs5kjQjTRhaknpJaXIKzUiWm/7kHtLcy+TrNd3F/Ld1rWm2+kO5q62Nibd8f4nX1lVG5P+UotwMAVe0E1tSJbW3QgPzZEghaVWPiqy/2BG8KmhdZvWNyAKdX2L6z5u+U79w0meFmRlraY0JZAjCY3tqAULNVEUeWA2Yi19wmwLnfstohnLwieZwKCSQhsWsSQwf8kCSyB+c+YZe3DCCvw+86QqArTXQF8a0FVQVAfGznmA+gft0HPmOfeE2ap58DoDhg7SXQadI2gqerVN4GM+QtHHBCkCWeANNDPPT4dl9MZlLFpX6aCLSSAAPiTDA/pyqQrdxKy1fWpMhQP949JaZQJ6Ja3bGgK9k1XRwp1UUGQZwu/psK2bJ46CNTBQqCSiCiVwZkFCIwhndOAtGswlPgPGyCygDLw0OD4YkIeNjhYoi6wNVuE06mVAywdL8EAbbC5naz2CDpxBJ65k8HJuOUegXxx0uUQWFKnAxqyB/K08E1gxH1zJilpPZc4Fmir4nD20kOfKJLAhlOqn9orJBuFSNwEYnCI5uDDs91GD9kbqstK80jFmfWSOiQRlBTmuqvziWI17Om/lDL/7AKoHHgVzwauQBFgNvOWjpwX0MzChQOsTdGFR4JzQttqD/wlv5oPuOF5UjMOLwUMRBFV3XSSkRORKKZ9jhLeUrBuhzNX5g9LOapD/YAX0E40WCarrdmaBzmHAWaLG+Iy8YAo1K3LqlYevooXjwVezgkCEzg4ekZe885TmSL2dg+mIKJACotYIZWKMhjutg2NVfiQH8RdrvmSTBHMpRiWL88FySE8D65XQKvHguM+UGo4FGIXwDFg3Us5WmSNlLMYmBRUZNLQTxxKLRh0OCPgsnHDzyXJ0FCkRAa9gAbIwh+IgpIRCeoC0QyJlYBQRu7DFc0ajpMh1pKjECp1ESfDZQmV7piB7BAJZAjLc5RFsTqLWMGchwDgtCpKfO2hbn4WNUSPdhBSOP2XNkBGKikM9QskVgwigUlkUPQG0gTHQYxadCZLbBFFjBeOgYjmEvvIo45ohQjVUL1IjxQLFCEO0hvbVPMeSS0H/qDuYKtHMeN1tKwGFqIpJ75+63j+GDizffOfGDhNodd98Z235xncvL79B37t8/ebg6qU72/Hi8nW2IW6vuut332Zrm5evDK+vdN5Z8ffY8kd3l99aubG8d761sp2/s7y+9UZj3r02udH5znWxOLz2fv+t7Y33Vj/KeUW9oq7z/j251o1DaK/3Li6vvnLtzlYQ12/nrXeFa11a+XbsrV7x1y+nlWb92vh2unfj8nevXVxfGayPlkcXWhfus7vvz9axdnX1cav4sinX/6pjjv9/Duz/SP4vjNDz/F8odsr/v4jjlM6f0vlTOn9K50/p/CmdP6Xz/9/o/NH9//H8r77G8/w4xhH8jwKsOf6H1KOn/O+LOH5n8pUzX//pM9/4+je/8i9y69+211/42/a//+yP6eL1b5K/fqH11Z/car/+wzOtn3lh98z3/+snzvzJH/d/9/d++LU/v/+f6z/604s/+ql/WFX/+o8f/NzX/v7H/zH8o9//pz8889+pnf7gt/4mye9b9c9/mX6w/hdn/urDb/z2D37zw/D67Z//s7/76pe97NNj55jL/8PLyQmecZT+E5rP5b/R8lT/fSHHjnuXHn2Ner8yXNqRhDtvxS+Rw/+M3FpvusOmO75Xp6xvJ/teawOzTG+bjLu9UesKgmzs669L5zVh/UnH9Mciw2ZEfnkwbPJ2797rs5981N95fKu18yJ8Tu2N7n3YxThYtmytZsyToEp73XA3h23z6u6nlPuTj/jeV3wRrYvd3o6yfd5/yJ8ZJSpDBQGtqnUE1UoiaD+PsUifMhippaWAUnJaX0kDnfAzYUbqu0Yg0pVPekgccJ9iNTNR11cBPE+6UOfB0nY1Bjnpmwy7NJckiA7KqAgJnFroROtrNBCc2mEl0msoOROihkY2IFkKSo4xCiLpfYCytTlFBgpsUsI4DeEMrRNAkaVOLmeGhDZGOllKdCpheSFAz3EXQJkiFdrE1pvDft6eBuLuj30eev1/2jcboCbOPIwDh5xCR6GlUgS5pYgVTEo2YZOsSNv08DCBAgEK1II12ewGJCQhXyA9T22p8qVgodjiFctUy4kKxa9imWqtFcSzeINicRhHe8KAnAI9vs7LcdybxGsZpncHVel59//NMNlkdvfdsO//zfPs+7z/YnUPuul6SpemtXWtmHvLFaQGTGdUG9IyLGt5dVOeKjj/cHd/VPq6gM8RTurrU7sotiz031xsAAvTbjCkatQ8azFQfGzZc6EY91keEWD9QIn+0J5sjvWddU2wicZtO2frUBs67r39cOsr/c+N7HS55So0atuR2TjO5tu2KLltDwZ9Vcq6YsH2XiE36tk4m+ccS1uOtH0bxqinUWtKE6Nny9FtsnzKwrIVSrb1P8nCGCZDSytnXrwzqVxCiJy6QPh95QqRKCdxiuTiNIfAFYw1jUbLaQ6OPIBAjt+r3GAS9XxL+JyWExwuB5lqBfIJpJCLnClDI/fHoALg8unvKvd+Ez/fVS5yRXLkKZHvJEkZQ6GhBzkbGnl/mqaEBE3JSUJOypF5xgUK5JA5aCRAZpZLKGgO2qJIi8NAF8DjyThoxOEFIw/GUAwaOSiOgBJwKMtjMQFB4sGCYIUQWUrkywRoGCIZ1CBPKOPcf+XGZ2nYWpka1Su6s8jQqNHJdNbijUxTG7OdsUgNJVOxMDVtQBolHUOnwCiVxqiYfECGZcFRFmoY09qeK+qt+8kwA+q6egadMNNIG+kfv1Dmf5Rp6z9kJ39sG/9B/+F8zpT8D5eDnDXov9ngF4Vzra8OP2svE2vcw92bB8YD+ua2sUbW10lfEIncdm4WPtVdsH4D0d8gyKlvJgevDjFOXkVvr15W7b0mpX38Ss3EQEquYfFoAzW+OaWvk2/wbB5pPpGDf3Qgpyk4yG98PpUePxKyI+5aVkiTQOc3XI1vWVsYvSn3+GdPyM+0O9UU1vc355wM2frbFmFwu/8q8gRbfy2yfXdMFi9U2N9RVzZabT7KGrm28krme+ZM+fOG8bxf6sdunqysK2+o6qtMPGW45F3hNPTXw38v7XPwnfPk6OMBUZWmg/tvsptO1/YnenZ2Yz7Hj+5sv2h8MyW1ZWOvmemMZXf+xtzrePx6ZfO2Teq7Z25p+Z6U8VmJLqCsqzZnKDY6opFqSXomNjBQ8ZiPd5D/ev8GaWqRa9Wnvx5xMF2oeUOS6nnQJWH14thMJxW3YMg9jP+W+YMjwgqXDBPLRRnRInbpib3cysSs8176/spdPpKitruKvZ/Un7twLMjJMVe1Pbz6b3iJk2hL5ELvhiLST1JK+g/P3/vt5XxnJ8nHuGdlyxNlrXz7QZZv7u+wFRfmJV/mKw/zxOUOK5Z6lLX4uAmT0t9J3LekjnfMg3KT/OXdjVHJi3bXJG4sPCPOSxxaGdl4Z/T3hzTXr+yfV3qpM3x9VcSetqQFyrSdt9VfFN3+5L3tEYKv2YfbiotHXn7ZY9PysYnCK4e+6V9+aNNy6WjX1VPuZsPZrY13awa65m1VdJT2XHy3Y/X48LAsesErtXfTPHY8o3tTy3+uqIxy33PnxnCT+ew3K3wO9DYe6bFfl9F6wP3iwrfW7DNFfPb8gD75I+IgPTK/uLJHfZ7rS3deL0tbfKtix2uJt0vG/nRJXJsUcGezeWDb2Ovn2qPSNNc8dCmBvb4b7M8RXU9LEja7kYoBVe7FrsDo88Vip6IKF7W+5fTcgTDssjT11bl2ssEtyXGf7zt4tNvf8cUvevxKwlLcuY5xy1xPv1bStrD6pRK+q+q82E6aN/pz3Zbkgjle749VLVkU2ioeXuu7tBpfVfdhcblfh+ppbYXjGrqKp1vjHy1yeRKjbwRn7i04uys+VbdEXdqdX7Ir4fWYBFqZfzWvvKkkqCzm088nQk4MaMwjriv++I66fOecOV7RgydrG7tj6r/e6PxVgVF4ffQm8aErixh/+5QJc/vqdvnjR2Rf7l6kqS5NWccTZwW6D958w0Vd0xfUQe9X/dnpJ65/2/hv1UQPJ/xpN438JzFp/SeHsMz/IpUD4/9s8HDyn9b+NNPZYt59zxbbmoWpYpgqhqlimCqGqWKYKoap4un24ged/JROTX6qlueIYjhyniYhSKFN4JIafYySUUelxgVxtPFEtjoRN0ZI442RhDE9luGlirJWiXh6xa8E2XhaeELEBmeFMgpXiRK4YZIk04tRck1mnI4Mi5Ybw4Sr1DwpFeocGvZSfDYkP2fGZP3/cNT/dPKfnCn637LYF/T/bAByHuQ8yHmQ8zO5KyDnQc6DnP/vlvPT/f3/Af33YMOfdjPNf1qf/6JhBfTfbDCd/OfZyfnPLwvsJkT5+Q5a3PFYuO6SKeQD2uux/F15slttp8dTGm4YnPuy7O3+0LugouDbF9YmSxo6KZWXVyuxPb+uaNu2iQD7Pe31+1x+6q8N3GNy/T+U8KfdTPOflvoXIHUK9T8bQP4T8p+Q/3xE+jrkPyH/CflPyH8+QKan/+4j/Gk30/ynVf8RPFj/NytA/hPyn5D//P/NfwIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACPFv8AVnuDIgCgAAA=' | base64 -d | tar -xzf -
-          pool=pool/main/o/opencommander
-          source="$RUNNER_TEMP/opencommander-verified/repository/$pool"
-          for name in opencommander opencommander-qt; do
-            file="${name}_0.3.25~rc15-2~jammy22.04.1_arm64.deb"
-            install -m0644 "$source/$file" "$pool/$file"
+          mkdir -p evidence
+          docker run --rm -i --platform linux/arm64 -e SUITE -v "$PWD/evidence:/qa" "$IMAGE" bash -s <<'CONTAINER' | tee evidence/upgrade.log
+          set -euo pipefail
+          export DEBIAN_FRONTEND=noninteractive
+          test "$(dpkg --print-architecture)" = arm64
+          cat /etc/os-release
+          cat /etc/debian_version
+          origin=https://raw.githubusercontent.com/Niclas85/OpenCommander
+          old_ref=80d23e43205f070ed73a931ebe52830808f3fdfe
+          public_ref=refs/heads/codex/apt-noble
+          old='0.3.25~rc15-1~jammy22.04.1'
+          new='0.3.25~rc15-2~jammy22.04.1'
+          apt-get update --error-on=any
+          apt-get install -y --no-install-recommends ca-certificates curl xvfb x11-utils openbox xdotool xclip
+          mkdir -p /etc/apt/keyrings
+          key=/etc/apt/keyrings/opencommander.gpg
+          curl -fsSL "$origin/$public_ref/opencommander.gpg" -o "$key"
+          printf '%s  %s\n' 632f297a8836110a21c0f788a3bd13bc98e43f1139a941855c404e47839e9754 "$key" | sha256sum -c -
+          printf 'deb [arch=arm64 signed-by=%s] %s/%s %s main\n' "$key" "$origin" "$old_ref" "$SUITE" > /etc/apt/sources.list.d/opencommander.list
+          apt-get update --error-on=any
+          apt-get install -y --no-install-recommends "opencommander=$old" "opencommander-qt=$old"
+          verify_version() {
+              for package in opencommander opencommander-qt; do
+                  test "$(dpkg-query -W -f='${Version}' "$package")" = "$1"
+                  dpkg-query -W -f='${Package} ${Version} ${Architecture}\n' "$package"
+              done
+          }
+          verify_version "$old"
+          useradd -m tester
+          chown tester /qa
+          cat > /qa/desktop-check.sh <<'DESKTOP'
+          #!/bin/bash
+          set -euo pipefail
+          mode=$1
+          export LC_ALL=C.UTF-8 DISPLAY=:93 QT_QPA_PLATFORM=xcb
+          XDG_RUNTIME_DIR=$(mktemp -d)
+          export XDG_RUNTIME_DIR
+          xpid= wmpid= app=
+          trap 'for pid in "$app" "$wmpid" "$xpid"; do if [[ $pid ]]; then kill "$pid" 2>/dev/null || :; fi; done; rm -rf "$XDG_RUNTIME_DIR"' EXIT
+          Xvfb :93 -screen 0 1440x900x24 -nolisten tcp >"/qa/xvfb-$mode.log" 2>&1 &
+          xpid=$!
+          for i in $(seq 1 40); do xdpyinfo >/dev/null 2>&1 && break; sleep .15; done
+          xdpyinfo >/dev/null
+          openbox >"/qa/openbox-$mode.log" 2>&1 &
+          wmpid=$!
+          for i in $(seq 1 40); do
+              xprop -root _NET_SUPPORTING_WM_CHECK | grep -q 'window id' && break
+              sleep .15
           done
-          printf '%s\n' \
-            '6f18cd4570faad3a9d9e8400cb23aa6faebcf8fe1e0f856a37a1aa483112f288  pool/main/o/opencommander/opencommander_0.3.25~rc15-2~jammy22.04.1_arm64.deb' \
-            'd287ffdc5288cb587d14168ec5c90391fbb389c6397bf3d059f6121ad769e849  pool/main/o/opencommander/opencommander-qt_0.3.25~rc15-2~jammy22.04.1_arm64.deb' | sha256sum -c -
-          git add -A
-          test "$(git write-tree)" = "$EXPECTED_TREE"
-          git diff --cached --stat
-          for suite in jammy bookworm; do
-            gpgv --keyring "$PWD/opencommander.gpg" "dists/$suite/InRelease"
-          done
-          ref=refs/heads/codex/apt-noble
-          test "$(git ls-remote origin "$ref" | cut -f1)" = "$EXPECTED_APT_BASE"
-          commit=$(git -c user.name=Codex -c user.email=codex@users.noreply.github.com commit-tree "$EXPECTED_TREE" -p "$EXPECTED_APT_BASE" -m "Publish the ARM64 WebP fix for Jammy and Bookworm")
-          git push origin "$commit:$ref"
-          test "$(git ls-remote origin "$ref" | cut -f1)" = "$commit"
+          profile=/qa/profile
+          config=$profile/settings.ini
+          start_app() {
+              /usr/bin/opencommander --state-dir "$profile" "$@" >"/qa/app-$mode.log" 2>&1 &
+              app=$!
+              window=$(timeout 18 xdotool search --sync --onlyvisible --name '^OpenCommander · Linux 0\.3\.25rc15$' | head -n1)
+              test -n "$window"
+              xdotool windowactivate --sync "$window"
+              xwininfo -id "$window" >"/qa/window-$mode.txt"
+              grep -q 'Map State: IsViewable' "/qa/window-$mode.txt"
+          }
+          stop_app() {
+              xdotool windowactivate --sync "$window"
+              xdotool key alt+F4
+              for i in $(seq 1 65); do
+                  if ! kill -0 "$app" 2>/dev/null; then break; fi
+                  sleep .15
+              done
+              if kill -0 "$app" 2>/dev/null; then echo "Normal close timed out" >&2; exit 1; fi
+              wait "$app"
+              app=
+          }
+          read_location() {
+              xdotool key --clearmodifiers ctrl+l ctrl+a ctrl+c
+              sleep .2
+              local value
+              value=$(timeout 3 xclip -selection clipboard -o)
+              case "$value" in
+                  file://*) value=${value#file://} ;;
+              esac
+              printf '%s\n' "${value%/}"
+          }
+          settings_subset() {
+              grep -E '^(default_manager_prompted|hidden|pane1|pane2)=' "$config" | sort
+          }
+          if [[ $mode = before ]]; then
+              mkdir -p /qa/{left,right,chosen}
+              touch /qa/chosen/.synthetic-hidden
+              start_app --left /qa/left --right /qa/right
+              prompt=$(timeout 10 xdotool search --sync --onlyvisible --name '^Default file manager$' | head -n1)
+              xdotool windowactivate --sync "$prompt" key Return
+              xdotool windowactivate --sync "$window"
+              xdotool key --clearmodifiers ctrl+l
+              xdotool type --clearmodifiers -- /qa/chosen
+              xdotool key Return
+              sleep 1
+              test "$(read_location)" = /qa/chosen
+              xdotool key Escape
+              xdotool key --clearmodifiers ctrl+h
+              stop_app
+              settings_subset > /qa/settings-before.txt
+              grep -Fx 'hidden=true' /qa/settings-before.txt
+              grep -Fx 'pane1=/qa/chosen' /qa/settings-before.txt
+              grep -Fx 'pane2=/qa/right' /qa/settings-before.txt
+              grep -Fx 'default_manager_prompted=true' /qa/settings-before.txt
+              echo 'PASS: previous version saved GUI preferences and both pane locations on normal close'
+          else
+              start_app
+              sleep 1
+              test "$(read_location)" = /qa/chosen
+              xdotool key Escape
+              settings_subset > /qa/settings-after-start.txt
+              cmp /qa/settings-before.txt /qa/settings-after-start.txt
+              xdotool key --clearmodifiers ctrl+h
+              stop_app
+              grep -Fx 'hidden=false' "$config"
+              mode=restore
+              start_app
+              xdotool key --clearmodifiers ctrl+h
+              stop_app
+              settings_subset > /qa/settings-after.txt
+              cmp /qa/settings-before.txt /qa/settings-after.txt
+              echo 'PASS: normal start, restored location, identical preferences and restored hidden-files toggle'
+              timeout 100 /usr/bin/opencommander --smoke-webp --smoke-report /qa/webp-smoke.json > /qa/webp.log 2>&1 || { cat /qa/webp.log; exit 1; }
+              cat /qa/webp.log
+              python3 -c 'import json; p=json.load(open("/qa/webp-smoke.json")); assert p["ok"] and p["webp_preview"] and p["qt_platform"] == "xcb" and p["window_exposed"]'
+              echo 'PASS: internal WebP preview displayed expected dimensions and two pixel colours'
+          fi
+          DESKTOP
+          runuser -u tester -- bash /qa/desktop-check.sh before
+          curl -fsSL "$origin/$public_ref/opencommander-$SUITE-arm64.sources" -o /etc/apt/sources.list.d/opencommander.sources
+          rm /etc/apt/sources.list.d/opencommander.list
+          cat /etc/apt/sources.list.d/opencommander.sources
+          apt-get update --error-on=any
+          apt-cache policy opencommander opencommander-qt | tee /qa/apt-policy.txt
+          test "$(apt-cache policy opencommander | awk '$1=="Candidate:"{print $2}')" = "$new"
+          grep -F "$origin/$public_ref" /qa/apt-policy.txt
+          apt-get -y --no-install-recommends --only-upgrade install opencommander opencommander-qt
+          verify_version "$new"
+          dpkg --verify opencommander opencommander-qt
+          runuser -u tester -- bash /qa/desktop-check.sh after
+          CONTAINER
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arm64-apt-upgrade-${{ matrix.suite }}
+          path: |
+            evidence/*.log
+            evidence/*.txt
+            evidence/webp-smoke.json
