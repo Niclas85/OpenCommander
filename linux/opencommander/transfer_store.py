@@ -256,6 +256,36 @@ class TransferStore:
             db.executemany('DELETE FROM finished_cards WHERE id=?', ((identifier,) for identifier in identifiers))
 
 
+def confined_mount_identity(path):
+    """Use a non-recycled kernel mount ID when Snap denies the mount table."""
+    import ctypes
+    import errno
+
+    # Linux struct statx is a 256-byte ABI. The mask is at offset 0 and the
+    # mount ID is at offset 0x90. Keep the full size for kernel writes.
+    class Statx(ctypes.Structure):
+        _fields_ = [('mask', ctypes.c_uint32), ('before_mount', ctypes.c_uint8 * 140),
+                    ('mount_id', ctypes.c_uint64), ('reserved', ctypes.c_uint8 * 104)]
+
+    statx = ctypes.CDLL(None, use_errno=True).statx
+    statx.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_uint,
+                      ctypes.POINTER(Statx)]
+    statx.restype = ctypes.c_int
+    unique_mount = 0x4000  # STATX_MNT_ID_UNIQUE, Linux 6.8+
+    flags = 0x4000 | 0x800  # AT_STATX_DONT_SYNC | AT_NO_AUTOMOUNT
+    result = Statx()
+    if statx(-100, os.fsencode(path), flags, unique_mount, ctypes.byref(result)):
+        number = ctypes.get_errno()
+        raise OSError(number, os.strerror(number), path)
+    if not result.mask & unique_mount:
+        raise OSError(errno.ENOTSUP, 'Kernel does not provide unique mount identifiers', path)
+
+    # The counter resets on reboot. Include the boot ID in durable guards
+    # and keep filesystem-specific optimizations disabled without metadata.
+    boot = uuid.UUID(Path('/proc/sys/kernel/random/boot_id').read_text().strip())
+    return dict(root='', filesystem='', device=f'statx:{boot}:{result.mount_id}')
+
+
 def mount_identity(path):
     """Stable mount identity without touching a possibly stalled filesystem."""
     if os.name == 'nt':
@@ -263,8 +293,13 @@ def mount_identity(path):
         return windows_identity(path)
     from .filesystem import block_properties, linux_mounts, visible_mount
     path = os.path.abspath(path)
-    candidates = [mount for mount in linux_mounts()
-                  if mount.root == path or path.startswith(mount.root.rstrip('/') + '/')]
+    try:
+        candidates = [mount for mount in linux_mounts()
+                      if mount.root == path or path.startswith(mount.root.rstrip('/') + '/')]
+    except PermissionError:
+        if os.environ.get('SNAP_NAME') != 'opencommander':
+            raise
+        return confined_mount_identity(path)
     if not candidates:
         return None
     root = max((mount.root for mount in candidates), key=len)

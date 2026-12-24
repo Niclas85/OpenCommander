@@ -68,6 +68,7 @@ def main():
     if args.smoke_test:
         import libarchive
         from .archives import open_archive
+        from .commander_tools import digest
         from .i18n import language_choices
         from .operations import checked_members
         from .operations import FileEngine, Cancelled
@@ -181,6 +182,11 @@ def main():
                     raise RuntimeError(str(value))
                 assert (gui_target / project.name / 'data.bin').read_bytes() == (project / 'data.bin').read_bytes()
                 assert (gui_target / project.name / 'Grüße.txt').read_text() == 'GUI copy fixture'
+                copied_file = gui_target / project.name / 'Grüße.txt'
+                renamed_file = copied_file.with_name('Renamed.txt')
+                window.engine.rename(copied_file, renamed_file.name)
+                assert renamed_file.is_file() and not copied_file.exists()
+                assert digest(renamed_file, threading.Event()) == digest(project / 'Grüße.txt', threading.Event())
                 card = next(iter(window.transfers.cards.values()))
                 assert card.state == 'complete' and card.progress.value() == 100
                 assert not window.engine.transfers.jobs()
@@ -225,7 +231,7 @@ def main():
                     exit_status[0] = 1
                     print('FAIL: media preview did not load')
                 else:
-                    print('PASS: ' + PLATFORM_NAME + ' desktop, GUI Copy action/queue/100% completion, JPEG viewer, online-image download, ZIP/TAR/7z, external Drive menu, persisted copy pause/resume and offline handbook')
+                    print('PASS: ' + PLATFORM_NAME + ' desktop, GUI Copy action/queue/100% completion, rename and SHA-256 comparison, JPEG viewer, online-image download, ZIP/TAR/7z, external Drive menu, persisted copy pause/resume and offline handbook')
                 if args.smoke_report:
                     handle = window.windowHandle()
                     args.smoke_report.write_text(json.dumps(dict(ok=exit_status[0] == 0, platform=PLATFORM_NAME,
