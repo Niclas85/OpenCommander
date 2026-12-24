@@ -1,99 +1,52 @@
-name: OpenCommander ARM64 additional APT suites
+name: Publish verified ARM64 APT suites
 on:
   push:
     branches: [codex/arm64-rc15-next]
+    paths: [.github/workflows/arm64-rc15-next.yml]
 permissions:
-  contents: read
+  contents: write
+  actions: read
 jobs:
-  native:
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - profile: legacy
-            runner: ubuntu-22.04-arm
-            version: 0.3.25~rc15-1~jammy22.04.1
-            targets: >-
-              jammy=ubuntu@sha256:477286735e8d748f06cd3ed2891148bf5cdd1cd1651f1ec6931b79b5d308c056
-              bookworm=debian@sha256:898b9f95fe67a02cfcc6bf94ad4876c4294e434edc9052e858cb430c2af40ec5
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - if: matrix.profile == 'legacy'
-        name: Install Jammy build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends apt-utils             gcc libc6-dev binutils fonts-dejavu-core libfuse3-3 libarchive13 libgl1 libegl1             libxkbcommon0 libx11-6 libxcb1 libglib2.0-0 libfontconfig1 libdbus-1-3             libxkbcommon-x11-0 libx11-xcb1 libxrender1 libpulse0 libxrandr2 libxcb-cursor0             libxcb-icccm4 libxcb-keysyms1 libxcb-xkb1 libxcb-image0 libxcb-render-util0             libxcb-res0 libxcb-shape0 libxcb-sync1 libxcb-xfixes0 libxcb-util1 libavcodec58 libavutil56 libswscale5 libavformat58 libswresample3 libwebp7
-      - if: matrix.profile == 'legacy'
-        name: Build and package legacy ARM64
+        with:
+          ref: d3a0878ce0b6657761dab83a834d7436a3917b28
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51615850323
+          name: opencommander-rc15-arm64-legacy
+          path: ${{ runner.temp }}/opencommander-verified
+      - name: Verify and publish the prepared APT tree
         env:
-          OPENCOMMANDER_BUILD_COMMIT: ${{ github.sha }}
-        run: |
-          test "$(dpkg --print-architecture)" = arm64
-          mkdir -p "$RUNNER_TEMP/oc-python"
-          curl -fsSL --retry 2 \
-            'https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz' \
-            -o "$RUNNER_TEMP/python.tar.gz"
-          printf '%s  %s\n' 377068f63325422b75679c9c1b3f9a73d5630ea545b289cfe4bc6b969dfd1c20 \
-            "$RUNNER_TEMP/python.tar.gz" | sha256sum -c -
-          tar -xzf "$RUNNER_TEMP/python.tar.gz" --strip-components=1 -C "$RUNNER_TEMP/oc-python"
-          export PATH="$RUNNER_TEMP/oc-python/bin:$PATH"
-          export OPENCOMMANDER_BUILD_PROFILE=legacy-arm64
-          bash linux/build.sh
-          mkdir -p arm64-validation/repository/pool/main/o/opencommander
-          result=linux/artifacts/OpenCommander-linux-aarch64.verification.json
-          digest=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha256"])' "$result")
-          SOURCE_DATE_EPOCH=1798113600 bash release/linux/build-deb.sh             linux/artifacts/OpenCommander-linux-aarch64.tar.gz             arm64-validation/repository/pool/main/o/opencommander             '0.3.25~rc15-1~jammy22.04.1' "$digest" legacy "$RUNNER_TEMP/oc-python/lib/python3.12/LICENSE.txt"
-          cp "$result" arm64-validation/
-          (cd arm64-validation/repository; apt-ftparchive packages pool > Packages)
-      - name: Verify requested ARM64 distributions
+          EXPECTED_APT_BASE: d3a0878ce0b6657761dab83a834d7436a3917b28
+          EXPECTED_TREE: 2feb6ff87096261abbdbfa427e8966d38f3a56b9
         shell: bash
         run: |
           set -euo pipefail
-          for target in ${{ matrix.targets }}; do
-            suite=${target%%=*}
-            image=${target#*=}
-            mkdir -p "arm64-validation/$suite"
-            docker run --rm --platform linux/arm64               -v "$PWD/arm64-validation/repository:/repository:ro"               -v "$PWD/arm64-validation/$suite:/qa" "$image" sh -euxc '
-              test "$(dpkg --print-architecture)" = arm64
-              cat /etc/os-release
-              echo "deb [trusted=yes] file:/repository ./" > /etc/apt/sources.list.d/opencommander-validation.list
-              export DEBIAN_FRONTEND=noninteractive
-              apt-get update
-              apt-get install -y --no-install-recommends opencommander=${{ matrix.version }} xvfb x11-utils
-              dpkg --verify opencommander opencommander-qt
-              /usr/bin/opencommander --version
-              useradd -m tester
-              chown tester /qa
-              runuser -u tester -- sh -eu -c "
-                ulimit -c 0
-                export DISPLAY=:93 XDG_RUNTIME_DIR=/tmp/opencommander-runtime QT_QPA_PLATFORM=xcb LC_ALL=C.UTF-8
-                mkdir -m 700 \$XDG_RUNTIME_DIR
-                Xvfb :93 -screen 0 1280x800x24 -nolisten tcp >/qa/xvfb.log 2>&1 &
-                for i in \$(seq 1 30); do xdpyinfo >/dev/null 2>&1 && break; sleep .2; done
-                mkdir /qa/source /qa/target
-                echo synthetic >/qa/source/test.txt
-                /usr/bin/opencommander --left /qa/source --right /qa/target --state-dir /qa/normal-state >/qa/normal.log 2>&1 &
-                pid=\$!
-                for i in \$(seq 1 40); do
-                  xwininfo -root -tree | grep -F OpenCommander >/qa/windows.txt && break
-                  sleep .2
-                done
-                test -s /qa/windows.txt
-                kill \$pid
-                timeout 120 /usr/bin/opencommander --smoke-test --left /qa/source --right /qa/target --state-dir /qa/smoke-state --smoke-report /qa/smoke.json
-                cat /qa/smoke.json
-              "
-              chown -R 1001:1001 /qa
-            ' 2>&1 | tee "arm64-validation/$suite.log"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_APT_BASE"
+          test -z "$(git status --porcelain)"
+          printf '%s' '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' | base64 -d | tar -xzf -
+          pool=pool/main/o/opencommander
+          source="$RUNNER_TEMP/opencommander-verified/repository/$pool"
+          for name in opencommander opencommander-qt; do
+            file="${name}_0.3.25~rc15-1~jammy22.04.1_arm64.deb"
+            install -m0644 "$source/$file" "$pool/$file"
           done
-      - uses: actions/upload-artifact@v4
-        with:
-          name: opencommander-rc15-arm64-${{ matrix.profile }}
-          path: |
-            arm64-validation/repository
-            arm64-validation/OpenCommander-linux-aarch64.verification.json
-            arm64-validation/*.log
-            arm64-validation/*/smoke.json
-            arm64-validation/*/windows.txt
+          printf '%s\n' \
+            '545be98075db026f4fe414996f56ee02a571618b1ff674c473084426394f46eb  pool/main/o/opencommander/opencommander_0.3.25~rc15-1~jammy22.04.1_arm64.deb' \
+            'a5b69ce14c7b87278e16714caa71822ce202af9ba81004d564b37ea449e2d1a6  pool/main/o/opencommander/opencommander-qt_0.3.25~rc15-1~jammy22.04.1_arm64.deb' | sha256sum -c -
+          git add -A
+          test "$(git write-tree)" = "$EXPECTED_TREE"
+          git diff --cached --stat
+          for suite in jammy bookworm resolute; do
+            gpgv --keyring "$PWD/opencommander.gpg" "dists/$suite/InRelease"
+          done
+          ref=refs/heads/codex/apt-noble
+          test "$(git ls-remote origin "$ref" | cut -f1)" = "$EXPECTED_APT_BASE"
+          commit=$(git -c user.name=Codex -c user.email=codex@users.noreply.github.com commit-tree "$EXPECTED_TREE" -p "$EXPECTED_APT_BASE" -m "Publish tested OpenCommander 0.3.25rc15 ARM64 packages for Jammy, Resolute and Bookworm")
+          git push origin "$commit:$ref"
+          test "$(git ls-remote origin "$ref" | cut -f1)" = "$commit"
