@@ -586,9 +586,9 @@ def _mount_profile(main, profile, cancel):
         from . import linux_ftps_mounts
         device = linux_ftps_mounts.new_device(profile['id'])
         mount_flags = ('--devname', device)
-    elif sys.platform == 'linux' and webdav:
+    elif sys.platform == 'linux' and (webdav or profile['kind'] == 'iclouddrive'):
         from .webdav_transfer_status import private_socket
-        if profile.get('auth_mode') == 'password':
+        if webdav and profile.get('auth_mode') == 'password':
             device = server.webdav_device(profile['id'], section, profile.get('tls_ca_sha256'))
             mount_flags = ('--devname', device)
         endpoint = private_socket(main.state_dir, profile['id'], create=True)

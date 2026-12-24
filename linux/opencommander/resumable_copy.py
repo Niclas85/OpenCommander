@@ -104,6 +104,40 @@ def verify_saved_file(engine, target, size, expected, *, provider=None):
         engine.report_transfer('resuming', target.name)
 
 
+def stage_local_move(engine, job, index, source, target, info, saved):
+    """Keep the inode on confirmed same-volume replacements without writing through it."""
+    identity = saved.get('local_move_identity')
+    if identity is None:
+        if (not sys.platform.startswith('linux') or not job.get('move')
+                or str(source) not in job.get('replacements', {})
+                or not job['roots'][index].get('track_destination')
+                or job.get('cloud_sources') or job.get('cloud_target') or job.get('external_unverified')
+                or info.st_nlink != 1 or not info.st_ino or exists(target)
+                or info.st_dev != target.parent.stat().st_dev or not has_stable_publication_inode(source.parent)):
+            return False
+        identity = saved['local_move_identity'] = [info.st_dev, info.st_ino]
+        # Persist intent before linking. A resumed job must never open this
+        # staging entry for append, truncation, or metadata updates.
+        engine.transfers.checkpoint(job['id'], index, '.', saved)
+    if not exists(target):
+        try:
+            os.link(source, target, follow_symlinks=False)
+        except OSError as error:
+            if error.errno not in (errno.EOPNOTSUPP, errno.ENOSYS, errno.EXDEV, errno.EMLINK, errno.EPERM):
+                raise
+            if exists(target):
+                raise
+            del saved['local_move_identity']
+            engine.transfers.checkpoint(job['id'], index, '.', saved)
+            return False
+    linked = target.lstat()
+    if [linked.st_dev, linked.st_ino] != identity or not os.path.samestat(info, linked):
+        raise SafetyError('Quelle geändert. / Source changed.')
+    saved['digest'] = digest_file(engine, target)
+    engine.bytes_done += info.st_size
+    return True
+
+
 def copy_file(engine, source, target):
     store = engine.transfers
     job, index, origin = engine.resuming_copy
@@ -209,6 +243,9 @@ def copy_file(engine, source, target):
             verify_saved_file(engine, target, info.st_size, saved['digest'], provider=pending_proof)
             if pending_proof is not None:
                 saved.update(provider_algorithm=algorithm, provider_digest=expected)
+        elif relative == '.' and expected is None and stage_local_move(
+                engine, job, index, source, target, info, saved):
+            pass
         else:
             scope = cloud_readback.target_scope(job)
             target_algorithm = cloud_readback.TARGET_ALGORITHMS.get(scope['kind']) if scope is not None else None
@@ -306,7 +343,7 @@ def copy_file(engine, source, target):
                         if error.errno == errno.EIO:
                             from .webdav_transfer_status import confirmed_write_errno
                             if number := confirmed_write_errno(engine.state_dir, target, write_started):
-                                raise OSError(number, os.strerror(number), name) from None
+                                raise UploadError(number, os.strerror(number), name) from None
                         raise
             # GVFS can reject a pathname query while the SMB read handle is open.
             if signature(source.lstat()) != current:
@@ -936,7 +973,23 @@ def block_transfer(job, error):
     job['errors'] = (job.get('errors', []) + [failure])[-20:]
 
 
+class StagingOwnershipError(PermissionError):
+    """The external write cache has no durable private staging receipt."""
+
+
+class UploadError(OSError):
+    """An exact provider write receipt was available for the failed file."""
+
+
 def transfer_error_key(job, error):
+    if isinstance(error, StagingOwnershipError):
+        return 'transfer_error_external_stage'
+    if isinstance(error, UploadError):
+        if error.errno == errno.EFBIG:
+            return 'transfer_error_upload_size'
+        if error.errno == errno.EAGAIN:
+            return 'transfer_error_upload_limit'
+
     from .cloud_trash import CloudConnectionChanged
     if isinstance(error, CloudConnectionChanged):
         return 'transfer_error_cloud_binding'
@@ -1241,7 +1294,12 @@ def transfer(engine, identifier):
                 else:
                     stage = Path(tempfile.mkdtemp(prefix='.OpenCommanderTransfer-', dir=directory))
                 root.update(status='copying', staging=str(stage), target=str(target))
-                store.save(job)
+                try:
+                    store.save(job)
+                except PermissionError as error:
+                    if not job.get('external_unverified'):
+                        raise
+                    raise StagingOwnershipError(error.errno, 'Cannot save external staging receipt') from None
                 if (move and not retain_drive and replacement is None and not exists(target) and
                         (destination_scope is None or (direct_cloud and same_mount(source, target)))):
                     verify_mounts(active_guards, sources=(str(source),))

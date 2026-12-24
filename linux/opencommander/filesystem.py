@@ -84,6 +84,12 @@ def checked_scan_path(directory, expected):
         raise FolderListingChanged(directory)
 
 
+def directory_index(directory):
+    """Read the directory index only. These IDs are hints, never publication proofs."""
+    with os.scandir(directory) as stream:
+        return {item.name: item.inode() for item in stream}
+
+
 def listing(directory: Path, hidden=False, cancel=None, *, folder_proof=None):
     if cancel is not None and cancel.is_set():
         return []

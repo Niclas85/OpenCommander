@@ -29,7 +29,13 @@ def case_alias(source, target):
     first, second = source.lstat(), target.lstat()
     if first.st_dev != second.st_dev or stat.S_IFMT(first.st_mode) != stat.S_IFMT(second.st_mode):
         return False
-    names = os.listdir(source.parent)
+    if os.name == 'posix' and first.st_ino and first.st_ino == second.st_ino:
+        from .filesystem import directory_index
+        names = directory_index(source.parent)
+        if names.get(source.name) not in (None, 0, first.st_ino):
+            return False
+    else:
+        names = os.listdir(source.parent)
     if source.name not in names or target.name in names:
         return False
     if first.st_ino and first.st_ino == second.st_ino:

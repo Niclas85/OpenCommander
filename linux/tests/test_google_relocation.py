@@ -669,3 +669,45 @@ def test_native_cross_move_undo_protects_later_changes(cross_move, change):
         reopened.undo()
     assert len(drive.patches) == 1 and drive.document['title'].startswith('.OpenCommander-Recovery-')
     assert target.read_bytes() == (b'newer edited destination' if change == 'destination_bytes' else exports[0][1])
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux process recovery')
+def test_gdoc08_process_exit_after_folder_ack(tmp_path, monkeypatch):
+    drive = FakeFolderDrive(tmp_path / 'drive.conf', monkeypatch)
+    drive.children.append(dict(Name='a.txt', Path='a.txt', ID='child_binary', IsDir=False, Size=7))
+    children = drive.children[:]
+    state = tmp_path / 'state'
+    receipt = tmp_path / 'remote.json'
+    change = google_relocation.change
+
+    def stop_after_ack(*args):
+        change(*args)
+        receipt.write_text(json.dumps([drive.document, drive.patches]))
+        os._exit(23)
+
+    pid = os.fork()
+    if pid == 0:
+        try:
+            google_relocation.change = stop_after_ack
+            google_relocation.relocate(FileEngine(state), drive.selection(), tmp_path / 'left/Projekt',
+                                       tmp_path / 'left/pROJEKT', 'left/pROJEKT', 'rename')
+        finally:
+            os._exit(24)
+    assert os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]) == 23
+    drive.document, drive.patches = json.loads(receipt.read_text())
+    engine = FileEngine(state)
+    [op] = engine.history
+    assert google_relocation.pending_folder_rename(op)
+    drive.children[0] = dict(children[0], ModTime='2026-12-01T00:00:00Z')
+    with pytest.raises(SafetyError):
+        google_relocation.confirm_folder_rename(engine, op['id'])
+    drive.children = children[:]
+    for _ in range(2):
+        google_relocation.confirm_folder_rename(engine, op['id'])
+    fresh = FileEngine(state)
+    [reconciled] = fresh.history
+    assert reconciled['id'] == op['id'] and not google_relocation.pending_folder_rename(reconciled)
+    assert len(drive.patches) == 1 and drive.document['title'] == 'pROJEKT'
+    fresh.undo(op['id'])
+    assert drive.document['title'] == 'Projekt' and drive.document['id'] == 'folder_project'
+    assert len(drive.patches) == 2 and not fresh.history and drive.children == children

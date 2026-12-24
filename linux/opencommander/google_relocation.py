@@ -330,10 +330,52 @@ def publish_relocation(engine, operation, session, before, source, target, targe
         except Exception:
             operation['records'].pop()
             raise
-    proof['after'] = change(session, before, title, parent)
-    verify_relocation_location(session, target_relative, proof['after'], proof)
+    after = change(session, before, title, parent)
+    verify_relocation_location(session, target_relative, after, proof)
     with engine.history_lock:
+        proof['after'] = after
         engine.save()
+
+
+def pending_folder_rename(operation):
+    records = operation.get('records', ())
+    if operation.get('label') != 'rename' or len(records) != 1:
+        return False
+    proof = records[0].get('drive_relocation') or {}
+    return 'descendants' in proof and not proof.get('after') and not proof.get('undoing')
+
+
+def confirm_folder_rename(engine, identifier):
+    """Reconcile a lost Drive reply in the original journal without a second PATCH."""
+    with engine.history_lock:
+        operation = next((item for item in engine.history if item['id'] == identifier), None)
+        if not operation or not pending_folder_rename(operation):
+            return
+        proof = operation['records'][0]['drive_relocation']
+    session = DriveSession(proof['selection'], engine)
+    if session.identity != proof['identity']:
+        raise SafetyError(cloud_trash.CHANGED)
+    before = proof['before']
+    current = session.revision(before['id'])
+    if (not relocated(before, current, proof['title'], proof['parent'])
+            or int(current['version']) != int(before['version']) + 1):
+        raise SafetyError(UNCONFIRMED)
+    verify_relocation_location(session, proof['target_relative'], current, proof)
+    engine.check_cancel()
+    with engine.history_lock:
+        if not any(item is operation for item in engine.history) or not pending_folder_rename(operation):
+            return
+        previous = operation.copy()
+        proof['after'] = current
+        operation.pop('error', None)
+        operation.pop('error_key', None)
+        try:
+            engine.save()
+        except Exception:
+            proof.pop('after')
+            operation.update(previous)
+            raise
+    return operation
 
 
 def verify_destination_scope(binding):

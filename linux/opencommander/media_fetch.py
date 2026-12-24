@@ -17,6 +17,8 @@ class MediaVersionChanged(RuntimeError):
 
 
 def fetch(source, target, limit, report, *, expected=None):
+    if expected is not None and (not stat.S_ISREG(expected[2]) or preview_file_stamp(source) != list(expected)):
+        raise MediaVersionChanged()
     transferred = 0
     with open(source, 'rb') as inp:
         if expected is not None and file_stamp(os.fstat(inp.fileno())) != expected:

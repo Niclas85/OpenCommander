@@ -48,6 +48,13 @@ def provider_error(stderr, *, kind=None):
         return CloudError('Das TLS-Zertifikat konnte nicht geprüft werden. Prüfe den Servernamen und die Zertifikatskette. / '
                           'Could not verify the TLS certificate. Check the server name and certificate chain.')
     if kind == 'iclouddrive':
+        import errno
+        from .webdav_transfer_status import icloud_upload_errno
+        number = icloud_upload_errno(stderr)
+        if number == getattr(errno, 'EDQUOT', errno.ENOSPC):
+            return CloudError('Speicherplatz in iCloud reicht nicht aus. / Not enough iCloud storage.')
+        if number == errno.EFBIG:
+            return CloudError('iCloud hat die Anfrage abgelehnt (HTTP 413). / iCloud rejected the request (HTTP 413).')
         from .cloud_config import ICloudLoginError
         apple = ICloudLoginError(stderr)
         if apple.key in ('icloud_error_expired', 'icloud_error_web_access'):
@@ -301,14 +308,18 @@ class CloudListings:
                 if current:
                     retired = current[1]
                     retired.set()
-                    for key in self.cache.keys() | self.cooldowns.keys() | self.completed_requests.keys():
-                        if isinstance(key, tuple) and key and key[0] is retired:
-                            self.cache.pop(key, None)
-                            self.cooldowns.pop(key, None)
-                            self.completed_requests.pop(key, None)
+                    self._drop_binding(retired)
                 self.bindings[scope] = digest, threading.Event()
                 return self.bindings[scope]
         raise connection_changed()
+
+    def _drop_binding(self, retired):
+        # Called under self.lock. Folder and root share a profile generation.
+        for key in self.cache.keys() | self.cooldowns.keys() | self.completed_requests.keys():
+            if isinstance(key, tuple) and key and key[0] is retired:
+                self.cache.pop(key, None)
+                self.cooldowns.pop(key, None)
+                self.completed_requests.pop(key, None)
 
     def note_provider_trash(self, path, stamp):
         with self.lock:
@@ -349,6 +360,15 @@ class CloudListings:
             if readers.retired.is_set():
                 raise connection_changed()
             return result
+        except CloudError as error:
+            if readers.retired.is_set() and not cancel.is_set():
+                raise connection_changed() from None
+            if error.authentication and retired is not None:
+                with self.lock:
+                    self._drop_binding(retired)
+                    # Reject a result still in flight when access was lost.
+                    self.revision += 1
+            raise
         except RuntimeError:
             if readers.retired.is_set() and not cancel.is_set():
                 raise connection_changed() from None

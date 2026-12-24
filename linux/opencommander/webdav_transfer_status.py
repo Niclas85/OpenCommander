@@ -1,5 +1,6 @@
-"""Read a specific failed WebDAV upload receipt without keeping server logs."""
+"""Read a specific failed WebDAV or iCloud upload receipt without keeping server logs."""
 
+import configparser
 from datetime import datetime
 import errno
 from hashlib import sha256
@@ -77,7 +78,51 @@ def receipts(endpoint):
     return []
 
 
-def write_receipt_errno(records, relative, since, now):
+def icloud_upload_errno(error):
+    """Recognise only an upload status and an explicit provider error code."""
+    status = re.search(r'(?i)(?:^|:\s*|\bHTTP(?:/[\d.]+)?(?: error| status)?[: ]+)(413|429)\b', error)
+    if not status:
+        return None
+    if status[1] == '429':
+        return errno.EAGAIN
+    body = error.find('{', status.end())
+    if body >= 0:
+        try:
+            decoder = json.JSONDecoder()
+            try:
+                data, _ = decoder.raw_decode(error[body:])
+            except ValueError:
+                # rclone can wrap the complete Apple JSON body as a quoted string.
+                if error[body - 1] != '"':
+                    raise
+                unquoted, _ = decoder.raw_decode(error[body - 1:])
+                data = json.loads(unquoted)
+        except (ValueError, RecursionError):
+            data = None
+        if isinstance(data, dict):
+            for obj in (data, data.get('error')):
+                if isinstance(obj, dict) and any(obj.get(k) == 'QUOTA_EXCEEDED'
+                                                 for k in ('code', 'error_code', 'errorCode', 'serverErrorCode', 'reason')):
+                    return getattr(errno, 'EDQUOT', errno.ENOSPC)
+    return errno.EFBIG
+
+
+def icloud_mount(state, root, device):
+    from .online_ui import mount_path
+
+    if (root != mount_path(state, root.name) or not re.fullmatch(r'oc_[a-zA-Z0-9_]+', root.name)
+            or not device.startswith(root.name + ':')):
+        return False
+    config = configparser.RawConfigParser()
+    try:
+        with (Path(state) / 'online' / 'rclone.conf').open(encoding='utf-8') as stream:
+            config.read_file(stream)
+        return config.get(root.name, 'type', fallback='') == 'iclouddrive'
+    except (OSError, ValueError, configparser.Error):
+        return False
+
+
+def write_receipt_errno(records, relative, since, now, *, icloud=False):
     for record in reversed(records):
         if (not isinstance(record, dict) or record.get('name') != relative or
                 record.get('what') != 'transferring'):
@@ -89,6 +134,8 @@ def write_receipt_errno(records, relative, since, now):
             continue
         if since <= start <= end <= now:
             error = record.get('error')
+            if icloud:
+                return icloud_upload_errno(error) if isinstance(error, str) else None
             match = WRITE_RECEIPT.match(error) if isinstance(error, str) else None
             return WRITE_ERRORS.get(match[1][:3]) if match else None
     return None
@@ -98,18 +145,19 @@ def confirmed_write_errno(state, path, since):
     from .server_connections import webdav_recovery_scope
     from .transfer_store import mount_identity
 
-    if not webdav_recovery_scope(state, path):
-        return None
     try:
         mount = mount_identity(path)
         if not mount or mount['filesystem'] != 'fuse.rclone':
             return None
         root = Path(mount['root'])
+        icloud = icloud_mount(state, root, mount.get('device', ''))
+        if not icloud and not webdav_recovery_scope(state, path):
+            return None
         endpoint = private_socket(state, root.name)
         if endpoint is None or not stat.S_ISSOCK(endpoint.lstat().st_mode):
             return None
         # The profile-specific socket and verified mount supply the identity.
         # The backend's dstFs is a display string and varies by provider.
-        return write_receipt_errno(receipts(endpoint), path.relative_to(root).as_posix(), since, time.time())
+        return write_receipt_errno(receipts(endpoint), path.relative_to(root).as_posix(), since, time.time(), icloud=icloud)
     except (OSError, ValueError, HTTPException):
         return None

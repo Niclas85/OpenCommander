@@ -32,7 +32,8 @@ def blocked_transfers(cards):
                 job.get(k) for k in ('archive', 'extraction', 'blocked_trash', 'new_file', 'new_folder', 'cloud_duplicate')):
             continue
         failure = job['errors'][-1]
-        if failure.get('key') not in ('history_error_permission', 'history_error_quota'):
+        if failure.get('key') not in ('history_error_permission', 'history_error_quota', 'transfer_error_external_stage',
+                                      'transfer_error_upload_limit', 'transfer_error_upload_size'):
             continue
         root = next((r for r in job.get('roots') or () if r.get('status') not in ('done', 'skipped')), None)
         # Permission checks may fail before a collision-free name is chosen.
@@ -175,7 +176,9 @@ class HistoryCard(QWidget):
         head.addWidget(heading, 1)
         head.addWidget(when)
         body.addLayout(head)
-        partial = operation.get('error') or any(r.get('reverted') or r.get('rename_pending') for r in records)
+        from .google_relocation import confirm_folder_rename, pending_folder_rename
+        pending_drive = pending_folder_rename(operation)
+        partial = pending_drive or operation.get('error') or any(r.get('reverted') or r.get('rename_pending') for r in records)
         status = tr('history_partial' if partial else 'history_saved')
         if operation.get('archive_failures') and not records:
             status = tr('history_archive_failed')
@@ -228,6 +231,13 @@ class HistoryCard(QWidget):
                 browser.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(address)))
                 buttons.addWidget(browser)
         else:
+            if pending_drive:
+                resume = QPushButton(tr('resume'))
+                resume.setAccessibleName(tr('resume') + item_hint)
+                resume.setEnabled(not main.busy and not main.closing)
+                resume.clicked.connect(lambda: main.run_operation(
+                    lambda: confirm_folder_rename(main.engine, operation['id'])))
+                buttons.addWidget(resume)
             buttons.addWidget(self.undo_button)
         buttons.addStretch()
         layout.addLayout(buttons)
