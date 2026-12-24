@@ -165,6 +165,7 @@ class Session:
     def confirm_move(self, source, destination, version):
         # A successful MOVE can precede the switch to fresh metadata. Only
         # retry the observations and keep both the version and absence checks.
+        detail = 'HEAD'
         for attempt, delay in enumerate(MOVE_CONFIRMATION_DELAYS):
             self.check()
             if delay:
@@ -172,6 +173,12 @@ class Session:
             try:
                 remaining = self.version(source)
                 if remaining is not None and remaining != version:
+                    detail = 'HEAD source version'
+                    # The old name can briefly carry a different ETag even
+                    # while size and modification time still match. Only
+                    # re-read it. Never accept or act on that other version.
+                    if remaining[1:] == version[1:]:
+                        continue
                     break
                 published = self.version(destination)
             except _ReadForbidden:
@@ -182,9 +189,12 @@ class Session:
                 continue
             if remaining is None and published == version:
                 return
+            detail = 'HEAD source present' if remaining is not None else 'HEAD destination missing'
             if published is not None and published != version:
-                break
-        raise SafetyError(f'{UNCONFIRMED} (HEAD)')
+                detail = 'HEAD destination version'
+                if published[1:] != version[1:]:
+                    break
+        raise SafetyError(f'{UNCONFIRMED} ({detail})')
 
 
 @dataclass(frozen=True)
