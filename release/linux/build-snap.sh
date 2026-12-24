@@ -9,7 +9,7 @@ stage=$(mktemp -d)
 trap 'rm -r -- "$stage"' EXIT
 chmod 0755 "$stage"
 
-mkdir -p "$stage"/{usr/lib,meta/gui,gnome-platform,gpu-2404}
+mkdir -p "$stage"/{usr/lib,meta/gui,gnome-platform,gpu-2404,bin}
 tar -xzf "$archive" --no-same-owner -C "$stage/usr/lib"
 app="$stage/usr/lib/opencommander"
 test -x "$app/opencommander"
@@ -18,5 +18,6 @@ install -m644 "$release_dir/snap/snap.yaml" "$stage/meta/snap.yaml"
 install -m644 "$release_dir/snap/opencommander.desktop" "$stage/meta/gui/opencommander.desktop"
 install -m644 "$app/_internal/opencommander/assets/opencommander.png" "$stage/meta/gui/icon.png"
 install -m644 "$app/LICENSE" "$stage/meta/LICENSE"
+install -m755 "$release_dir/snap/launch-opencommander" "$stage/bin/launch-opencommander"
 snap pack --check-skeleton "$stage"
 snap pack --compression=lzo "$stage" "$destination"

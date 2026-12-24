@@ -1,5 +1,5 @@
 name: opencommander
-version: '0.3.25rc14'
+version: '0.3.25rc15'
 base: core24
 grade: devel
 confinement: strict
@@ -22,7 +22,7 @@ plugs:
     default-provider: mesa-2404
 apps:
   opencommander:
-    command: usr/lib/opencommander/opencommander
+    command: bin/launch-opencommander
     plugs: [home, desktop, desktop-legacy, x11, wayland, opengl, network, network-bind, removable-media, audio-playback, gnome-46-2404, gpu-2404]
     environment:
       LD_LIBRARY_PATH: $SNAP/gpu-2404/usr/lib/x86_64-linux-gnu:$SNAP/gnome-platform/usr/lib/x86_64-linux-gnu:$SNAP/gnome-platform/lib/x86_64-linux-gnu:$SNAP_LIBRARY_PATH

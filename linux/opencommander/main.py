@@ -25,14 +25,17 @@ def main():
     parser.add_argument('--state-dir', type=Path)
     parser.add_argument('--screenshot', type=Path)
     parser.add_argument('--smoke-test', action='store_true')
+    parser.add_argument('--smoke-audio', type=Path, help=argparse.SUPPRESS)
     parser.add_argument('--smoke-report', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.smoke_test and args.smoke_audio:
+        parser.error('--smoke-audio requires a separate run')
     if args.folder:
         try:
             args.left = folder_argument(args.folder)
         except ValueError as error:
             parser.error(str(error))
-    fixture = tempfile.TemporaryDirectory(prefix='opencommander-smoke-') if args.smoke_test else None
+    fixture = tempfile.TemporaryDirectory(prefix='opencommander-smoke-') if args.smoke_test or args.smoke_audio else None
     if fixture:
         root = Path(fixture.name)
         args.state_dir = args.state_dir or root / 'state'
@@ -62,9 +65,43 @@ def main():
     server = listen(window, name)
     window.show()
     drop_filter = install_x11_drop_filter(app, window)
-    if not args.smoke_test and not args.screenshot:
+    if not (args.smoke_test or args.smoke_audio or args.screenshot):
         QTimer.singleShot(500, lambda: ask_default(window))
     exit_status = [0]
+    if args.smoke_audio:
+        from PySide6.QtMultimedia import QMediaPlayer
+        from .filesystem import Entry
+
+        audio = args.smoke_audio.resolve(strict=True)
+        window.open_entry(Entry(audio.name, audio, False, audio.stat().st_size))
+        preview = window.preview_dialog
+        player = preview.player
+        position = [0]
+
+        def record_position(value):
+            position[0] = max(value, position[0])
+
+        def finish_audio(error=None):
+            exposed = bool(window.windowHandle() and window.windowHandle().isExposed())
+            device = not preview.audio.device().isNull()
+            ok = not error and exposed and device and position[0] > 0
+            report = dict(ok=bool(ok), window_exposed=exposed, audio_device=device,
+                          playback_ms=position[0], error=error)
+            if args.smoke_report:
+                args.smoke_report.write_text(json.dumps(report), encoding='utf-8')
+            print(json.dumps(report), flush=True)
+            exit_status[0] = int(not ok)
+            window.close()
+            app.quit()
+
+        player.positionChanged.connect(record_position)
+        player.errorOccurred.connect(lambda _, message: finish_audio(message or 'playback failed'))
+        player.mediaStatusChanged.connect(
+            lambda status: finish_audio() if status == QMediaPlayer.EndOfMedia else None)
+        audio_deadline = QTimer(window)
+        audio_deadline.setSingleShot(True)
+        audio_deadline.timeout.connect(lambda: finish_audio('playback timed out'))
+        audio_deadline.start(12000)
     if args.smoke_test:
         import libarchive
         from .archives import open_archive

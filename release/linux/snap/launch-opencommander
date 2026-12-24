@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+# Snap audio-playback exposes the host PulseAudio socket. PipeWire desktop
+# sessions provide it through pipewire-pulse. The snap-specific runtime
+# directory is used for Qt and must stay intact.
+export QT_AUDIO_BACKEND=pulseaudio
+if [ -z "${PULSE_SERVER:-}" ]; then
+    export PULSE_SERVER="unix:/run/user/$(id -u)/pulse/native"
+fi
+
+exec "$SNAP/usr/lib/opencommander/opencommander" "$@"
