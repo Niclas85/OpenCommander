@@ -1188,10 +1188,14 @@ class OnlineDialog(QDialog):
         if any(c in secret for c in '\r\n\x00'):
             self.status.setText('Passwort/Passphrase darf keinen Zeilenumbruch enthalten / Credentials cannot contain newlines')
             return
-        use_existing = not secret and existing_secret and self.server_form.loaded_mode == extra['auth_mode']
-        remember = (self.server_form.remember.isChecked() and extra['auth_mode'] != 'agent'
+        desktop = (webdav and self.server_form.desktop_login.isChecked()
+                   and server.desktop_webdav_supported(profile))
+        if desktop:
+            profile['desktop_webdav'] = True
+        use_existing = not desktop and not secret and existing_secret and self.server_form.loaded_mode == extra['auth_mode']
+        remember = (not desktop and self.server_form.remember.isChecked() and extra['auth_mode'] != 'agent'
                     and (bool(secret) or use_existing))
-        if extra['secret_required'] and not secret and not use_existing:
+        if extra['secret_required'] and not secret and not use_existing and not desktop:
             self.status.setText('Zugriffstoken eingeben / Enter access token' if extra['auth_mode'] == 'token' else
                                 'Passwort/Passphrase eingeben / Enter password or passphrase')
             return
@@ -1202,7 +1206,10 @@ class OnlineDialog(QDialog):
             def save():
                 if self.cancel.is_set():
                     raise RuntimeError('Abgebrochen / Cancelled')
-                password = server.keyring(self.main.state_dir, profile['id'], 'lookup') if use_existing else secret
+                if desktop:
+                    password = server.desktop_webdav_login(self.main.state_dir, profile, section)
+                else:
+                    password = server.keyring(self.main.state_dir, profile['id'], 'lookup') if use_existing else secret
                 if password is None and extra['auth_mode'] != 'agent':
                     raise RuntimeError('Passwort/Passphrase erneut eingeben / Enter credentials again')
                 if webdav:
@@ -1213,18 +1220,21 @@ class OnlineDialog(QDialog):
                     server.check_ftps(executable, profile, section, password, self.cancel)
                 if remember:
                     server.keyring(self.main.state_dir, profile['id'], 'store', password)
-                elif existing_secret:
+                elif existing_secret and not desktop:
                     server.keyring(self.main.state_dir, profile['id'], 'clear')
                 if self.cancel.is_set():
                     raise RuntimeError('Abgebrochen / Cancelled')
                 server.write_config(self.config, profile['id'], section)
-                profile['remember_secret'] = remember
-                return password
+                profile['remember_secret'] = remember or desktop
+                return None if desktop else password
             def saved(password):
                 self.server_form.secret.clear()
                 if not hasattr(self.main, 'server_secrets'):
                     self.main.server_secrets = {}
-                self.main.server_secrets[profile['id']] = password
+                if desktop:
+                    self.main.server_secrets.pop(profile['id'], None)
+                else:
+                    self.main.server_secrets[profile['id']] = password
                 self.main.online_profiles = [row for row in self.main.online_profiles if row['id'] != profile['id']] + [profile]
                 self.main.save_online_profiles()
                 self.reload()

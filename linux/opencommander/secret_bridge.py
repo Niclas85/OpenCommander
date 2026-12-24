@@ -25,6 +25,19 @@ try:
         result = True
     elif action == 'clear':
         result = Secret.password_clear_sync(schema, attributes, None)
+    elif action == 'desktop_webdav':
+        network = request['network']
+        if (set(network) != {'server', 'user', 'protocol', 'port', 'authtype', 'object'}
+                or network['server'] not in ('webdav.pcloud.com', 'ewebdav.pcloud.com')
+                or network['protocol'] != 'http' or network['port'] != '443'
+                or network['authtype'] != 'basic' or not network['user'] or not network['object']):
+            raise ValueError()
+        service = Secret.Service.get_sync(Secret.ServiceFlags.OPEN_SESSION, None)
+        items = service.search_sync(Secret.get_schema(Secret.SchemaType.COMPAT_NETWORK),
+                                    network, Secret.SearchFlags.ALL, None)
+        result = None
+        if len(items) == 1 and not items[0].get_locked() and items[0].load_secret_sync(None):
+            result = items[0].get_secret().get_text()
     elif action == 'lookup':
         result = Secret.password_lookup_sync(schema, attributes, None)
     else:

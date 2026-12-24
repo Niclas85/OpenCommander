@@ -345,11 +345,50 @@ def write_config(path, identifier, section):
             os.unlink(temporary)
 
 
-def keyring(state, identifier, action, secret=None):
+def desktop_webdav_supported(profile):
+    if (os.name == 'nt' or profile.get('kind') != 'webdav' or profile.get('auth_mode') != 'password'
+            or profile.get('tls_ca_path') or profile.get('tls_ca_sha256') or not profile.get('webdav_user')):
+        return False
+    url = urlsplit(profile['webdav_url'])
+    return (url.scheme == 'https' and url.netloc in ('webdav.pcloud.com', 'ewebdav.pcloud.com')
+            and not url.query and not url.fragment)
+
+
+def desktop_webdav_login(state, profile, section):
+    from http.client import HTTPSConnection, HTTPException
+
+    webdav_flags(profile, section)
+    if not desktop_webdav_supported(profile):
+        raise WebDAVAuthenticationError('Desktop-Anmeldung nicht verfügbar / Desktop login unavailable')
+    url = urlsplit(section['url'])
+    # GNOME stores HTTPS Basic logins as HTTP with an explicit port and realm.
+    # Obtain that realm from this TLS origin without following redirects.
+    connection = HTTPSConnection(url.hostname, 443, timeout=8)
+    try:
+        connection.request('HEAD', url.path or '/')
+        response = connection.getresponse()
+        match = re.fullmatch(r'Basic realm="([^"\r\n]+)"', response.getheader('WWW-Authenticate', ''), re.I)
+        if response.status != 401 or not match:
+            raise WebDAVAuthenticationError('WebDAV-Anmeldebereich unbekannt / Unknown WebDAV realm')
+    except (OSError, HTTPException, UnicodeError):
+        raise WebDAVConnectionError('WebDAV nicht erreichbar / WebDAV unavailable') from None
+    finally:
+        connection.close()
+    attributes = dict(server=url.hostname, user=section['user'], protocol='http', port='443',
+                      authtype='basic', object=match[1])
+    password = keyring(state, profile['id'], 'desktop_webdav', network=attributes)
+    if not password:
+        raise WebDAVAuthenticationError('Keine passende entsperrte Anmeldung / No matching unlocked login')
+    return password
+
+
+def keyring(state, identifier, action, secret=None, *, network=None):
     if os.name == 'nt':
         from .windows_native import keyring as windows_keyring
         return windows_keyring(state, identifier, action, secret)
     request = dict(state=str(Path(state).resolve()), profile=identifier, action=action)
+    if network is not None:
+        request['network'] = network
     if secret is not None:
         request['secret'] = secret
     try:
@@ -366,6 +405,10 @@ def keyring(state, identifier, action, secret=None):
 
 def server_secret(main, profile):
     secret = getattr(main, 'server_secrets', {}).get(profile['id'])
+    if profile.get('desktop_webdav'):
+        config = configparser.ConfigParser(interpolation=None)
+        config.read(Path(main.state_dir) / 'online' / 'rclone.conf')
+        return desktop_webdav_login(main.state_dir, profile, config[profile['id']])
     if secret is None and profile.get('remember_secret'):
         secret = keyring(main.state_dir, profile['id'], 'lookup')
     mode = profile.get('auth_mode')

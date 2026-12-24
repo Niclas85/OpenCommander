@@ -14946,3 +14946,34 @@ def test_browser_failure_allows_only_new_confirmed_connection(window, app, monke
     parser.read(dialog.config)
     assert parser.sections() == [identifiers[-1]]
     dialog.close()
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='GNOME keyring')
+def test_gnome_webdav_login_is_explicit_and_not_copied(window, app, monkeypatch):
+    from opencommander import online_ui, server_connections as server
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.start_new('webdav')
+    form = dialog.server_form
+    form.host.setText('https://ewebdav.pcloud.com/QA/')
+    form.user.setText('qa')
+    assert form.desktop_login.isVisible() and not form.desktop_login.isChecked()
+    form.desktop_login.setChecked(True)
+    assert not form.secret.isEnabled()
+    form.host.setText('https://example.org/QA/')
+    assert not form.desktop_login.isChecked() and form.desktop_login.isHidden() and form.secret.isEnabled()
+    form.host.setText('https://ewebdav.pcloud.com/QA/')
+    form.desktop_login.setChecked(True)
+    monkeypatch.setattr(server, 'keyring', lambda *args: pytest.fail('No copying credentials'))
+    monkeypatch.setattr(server, 'desktop_webdav_login', lambda *args: 'synthetic')
+    monkeypatch.setattr(server, 'check_webdav', lambda *args: None)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda _: 'fixture')
+    monkeypatch.setattr(online_ui, 'mount_profile', lambda *args: window.active.directory)
+    dialog.next_button.click()
+    wait(app, lambda: not dialog.pending)
+    profile, = window.online_profiles
+    assert profile['desktop_webdav'] and profile['remember_secret']
+    assert profile['id'] not in window.server_secrets
+    dialog.edit_saved()
+    assert form.desktop_login.isChecked() and not form.secret.text()
+    dialog.close()

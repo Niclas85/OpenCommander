@@ -57,6 +57,10 @@ class ServerForm(QWidget):
         self.remember = QCheckBox()
         self.remember.setChecked(not WINDOWS)
         form.addRow(self.remember)
+        self.desktop_login = QCheckBox()
+        self.desktop_login.hide()
+        form.addRow(self.desktop_login)
+        self.desktop_login.toggled.connect(self.desktop_changed)
         for field in (self.host, self.port, self.user, self.mode, self.key, self.ca_certificate, self.secret, self.directory):
             field.setMinimumHeight(34)
         for field in (self.host, self.user, self.key, self.ca_certificate, self.directory):
@@ -128,8 +132,28 @@ class ServerForm(QWidget):
                                  'Save password/passphrase in Linux keyring')
         self.layout().labelForField(self.secret).setText(secret_label)
         self.remember.setText(storage_label)
+        self.desktop_login.setText('Gespeicherte pCloud-Anmeldung aus GNOME verwenden' if de else
+                                   'Use existing GNOME login for pCloud')
+
+    def desktop_changed(self, checked):
+        self.secret.clear()
+        enabled = not checked and self.mode.currentData() != 'agent'
+        self.secret.setEnabled(enabled)
+        self.remember.setEnabled(enabled)
+
+    def refresh_desktop_login(self):
+        self.desktop_login.setChecked(False)
+        supported = False
+        if self.profile_kind == 'webdav' and not WINDOWS and not self.ca_certificate.text():
+            try:
+                _, extra = self.values('webdav')
+                supported = server.desktop_webdav_supported(dict(kind='webdav', **extra))
+            except (ValueError, OSError):
+                pass
+        self.desktop_login.setVisible(supported)
 
     def clear_endpoint_credentials(self):
+        self.refresh_desktop_login()
         if self.profile_kind in server.SERVER_KINDS:
             self.secret.clear()
             self.secret.setPlaceholderText('')
@@ -187,7 +211,10 @@ class ServerForm(QWidget):
         self.ca_certificate.setText(profile.get('tls_ca_path', ''))
         self.directory.setText(profile.get('remote_directory', ''))
         self.secret.clear()
-        self.existing_secret = bool(profile.get('remember_secret'))
+        self.refresh_desktop_login()
+        if not self.desktop_login.isHidden():
+            self.desktop_login.setChecked(bool(profile.get('desktop_webdav')))
+        self.existing_secret = bool(profile.get('remember_secret')) and not profile.get('desktop_webdav')
         self.secret.setPlaceholderText(self.owner.main.tr_key('server_saved_secret') if self.existing_secret else '')
         self.remember.setChecked(self.existing_secret or (not WINDOWS and mode != 'agent'))
 

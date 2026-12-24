@@ -295,3 +295,51 @@ def test_real_local_sftp_password_key_and_encrypted_key(tmp_path):
         if agent_pid:
             import signal
             os.kill(agent_pid, signal.SIGTERM)
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='GNOME keyring')
+def test_desktop_webdav_uses_exact_origin_and_realm(tmp_path, monkeypatch):
+    import http.client
+
+    section, options = server.webdav_settings('https://ewebdav.pcloud.com/QA/', 'qa', 'password')
+    profile = dict(options, id='oc_fixture', kind='webdav', desktop_webdav=True, remember_secret=True)
+    server.write_config(private_config(tmp_path), profile['id'], section)
+    calls = []
+
+    class Challenge:
+        status = 401
+
+        def __init__(self, host, port, timeout):
+            assert (host, port) == ('ewebdav.pcloud.com', 443)
+
+        def request(self, method, path):
+            assert (method, path) == ('HEAD', '/QA/')
+
+        def getresponse(self):
+            return self
+
+        def getheader(self, key, default):
+            assert key == 'WWW-Authenticate'
+            return 'Basic realm="test realm"'
+
+        def close(self):
+            pass
+
+    def lookup(state, identifier, action, *, network):
+        assert action == 'desktop_webdav' and state == tmp_path and identifier == profile['id']
+        assert network == dict(server='ewebdav.pcloud.com', protocol='http', port='443',
+                               authtype='basic', object='test realm', user='qa')
+        calls.append(action)
+        return 'synthetic'
+
+    monkeypatch.setattr(http.client, 'HTTPSConnection', Challenge)
+    monkeypatch.setattr(server, 'keyring', lookup)
+    main = SimpleNamespace(state_dir=tmp_path)
+    assert server.server_secret(main, profile) == 'synthetic'
+    Challenge.status = 302
+    with pytest.raises(server.WebDAVAuthenticationError):
+        server.server_secret(main, profile)
+    assert calls == ['desktop_webdav']
+    for overrides in (dict(webdav_url='https://example.org/'), dict(tls_ca_path='other'),
+                      dict(auth_mode='token'), dict(webdav_url='https://ewebdav.pcloud.com:8443/QA/')):
+        assert not server.desktop_webdav_supported(dict(profile, **overrides))
