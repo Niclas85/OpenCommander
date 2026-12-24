@@ -7,7 +7,7 @@ signer=${2:?Expected the fingerprint of the authorised signing key}
 [[ $signer =~ ^[A-Fa-f0-9]{40}$ ]]
 suite=${3:-noble}
 case "$suite" in
-  noble|resolute|trixie) ;;
+  jammy|noble|resolute|bookworm|trixie) ;;
   *) printf 'Unsupported APT suite: %s\n' "$suite" >&2; exit 1 ;;
 esac
 suite_dir="dists/$suite"

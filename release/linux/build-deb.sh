@@ -6,6 +6,15 @@ archive=$(realpath "${1:?Expected the verified tar.gz}")
 out=${2:?Expected an output directory}
 version=${3:?Expected a Debian package version}
 digest=${4:?Expected the verified SHA-256 of the input archive}
+case ${5:-modern} in
+    modern) system_libraries='libc6 (>= 2.39), libglib2.0-0t64, libarchive13t64' ;;
+    legacy)
+        system_libraries='libc6 (>= 2.35), libglib2.0-0, libarchive13, libxrandr2'
+        python_license=${6:?Expected the license file of the bundled compatibility Python}
+        test -s "$python_license"
+        ;;
+    *) printf '%s\n' 'Expected Debian dependency profile modern or legacy' >&2; exit 1 ;;
+esac
 dpkg --validate-version "$version"
 [[ $version =~ ^[0-9][a-zA-Z0-9.+~-]*$ ]]
 [[ $digest =~ ^[a-f0-9]{64}$ ]]
@@ -31,6 +40,9 @@ find "$app" -type f -perm /111 -exec chmod 755 {} +
 find "$app" -type f ! -perm /111 -exec chmod 644 {} +
 ln -s ../lib/opencommander/opencommander "$root/usr/bin/opencommander"
 install -m644 "$app/LICENSE" "$root/usr/share/doc/opencommander/copyright"
+if [[ -n ${python_license:-} ]]; then
+    install -m644 "$python_license" "$root/usr/share/doc/opencommander/copyright-python"
+fi
 install -m644 "$app/_internal/opencommander/assets/opencommander.png" "$root/usr/share/pixmaps/opencommander.png"
 cat > "$root/usr/share/applications/opencommander.desktop" <<EOF
 [Desktop Entry]
@@ -54,9 +66,9 @@ Architecture: amd64
 Maintainer: OpenCommander contributors <noreply@github.com>
 Homepage: https://github.com/Niclas85/OpenCommander
 Installed-Size: $(du -sk "$root/usr" | cut -f1)
-Depends: opencommander-qt (= $version), python3, libc6 (>= 2.39), libgl1, libegl1, libxkbcommon0, libx11-6, libxcb1, libglib2.0-0t64, libfontconfig1, libdbus-1-3, libarchive13t64
+Depends: opencommander-qt (= $version), python3, $system_libraries, libgl1, libegl1, libxkbcommon0, libx11-6, libxcb1, libfontconfig1, libdbus-1-3
 Recommends: fuse3, gvfs-backends, xdg-utils, ffmpeg
-Description: Two-pane file manager for Ubuntu
+Description: Two-pane file manager for Linux
  Local, network and cloud file management with previews and a transfer queue.
 EOF
 qt="$work/qt"
