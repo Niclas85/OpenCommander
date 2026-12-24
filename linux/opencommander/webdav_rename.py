@@ -25,7 +25,7 @@ NO_REVISION = ('WebDAV liefert keine prüfbare Dateiversion. / '
 NO_MOVE = ('WebDAV meldet keine Unterstützung für bedingtes Umbenennen. / '
            'WebDAV did not advertise support for conditional rename.')
 ETAG = re.compile(r'"[\x21\x23-\x7e]{1,512}"')
-MOVE_CONFIRMATION_DELAYS = (0, .15, .35, .75, 1.5)
+MOVE_CONFIRMATION_DELAYS = (.35, .55, 1, 1.8, 3)
 
 
 def profile_for(main, path):
@@ -165,7 +165,7 @@ class Session:
     def confirm_move(self, source, destination, version):
         # A successful MOVE can precede the switch to fresh metadata. Only
         # retry the observations and keep both the version and absence checks.
-        for delay in MOVE_CONFIRMATION_DELAYS:
+        for attempt, delay in enumerate(MOVE_CONFIRMATION_DELAYS):
             self.check()
             if delay:
                 time.sleep(delay)
@@ -177,7 +177,7 @@ class Session:
             except _ReadForbidden:
                 # Only after HTTP 201, allow one fresh metadata observation.
                 # Never repeat the MOVE, a 401, or a denied preflight request.
-                if delay:
+                if attempt:
                     raise
                 continue
             if remaining is None and published == version:
@@ -267,9 +267,21 @@ def apply(main, engine, plan, *, label='multi_rename'):
             except (ConflictChanged, server_connections.WebDAVAuthenticationError):
                 cloud_rename.remove_record(engine, operation, record)
                 raise
+            # A stale pre-MOVE view must not be mistaken for a completed Undo.
+            mark_pending(engine, record, 'forward')
             session.confirm_move(row.source, row.destination, row.proof['version'])
+            mark_pending(engine, record, None)
     finally:
         engine.finish(operation)
+
+
+def mark_pending(engine, record, direction):
+    with engine.history_lock:
+        if direction is None:
+            record.pop('webdav_pending_confirmation', None)
+        else:
+            record['webdav_pending_confirmation'] = direction
+        engine.save()
 
 
 def restore(main, engine, operation, record):
@@ -277,10 +289,22 @@ def restore(main, engine, operation, record):
     proof = record['webdav_rename']
     session = bound_session(main, engine, source, destination, proof)
     version = proof['version']
-    if not session.at_destination(destination, source, version):
-        if not session.at_destination(source, destination, version):
+    pending = record.get('webdav_pending_confirmation')
+    if pending == 'reverse':
+        # Undo already received 201. Reconcile without issuing another MOVE.
+        session.confirm_move(destination, source, version)
+    else:
+        if pending == 'forward':
+            session.confirm_move(source, destination, version)
+        elif pending is not None:
+            raise SafetyError(cloud_trash.CHANGED)
+        elif session.at_destination(destination, source, version):
+            cloud_rename.remove_record(engine, operation, record)
+            return
+        elif not session.at_destination(source, destination, version):
             raise SafetyError(cloud_trash.CHANGED)
         session.require_move(destination)
         session.move(destination, source, version)
+        mark_pending(engine, record, 'reverse')
         session.confirm_move(destination, source, version)
     cloud_rename.remove_record(engine, operation, record)

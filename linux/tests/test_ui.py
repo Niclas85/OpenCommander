@@ -6965,6 +6965,7 @@ def test_pcloud_files_never_fall_back_to_an_unconditional_mount_rename(window, a
 
 @pytest.mark.parametrize('outcome', ['success', 'batch', 'delayed_f2', 'delayed_batch',
                                      'head_forbidden_once', 'head_forbidden_always',
+                                     'pending_forward', 'pending_reverse', 'stale_reverse',
                                      'head_unauthorized', 'move_forbidden', 'new_source_after_move',
                                      'collision', 'changed', 'lost_reply', 'no_revision',
                                      'no_move', 'undo_conflict', 'undo_saved_transfer'])
@@ -7015,6 +7016,9 @@ def test_pcloud_webdav_rename_uses_conditional_move_and_undo(window, app, monkey
     stale_heads = {}
     stale_reads = []
     denied = []
+    if outcome in ('pending_forward', 'pending_reverse', 'stale_reverse'):
+        monkeypatch.setattr(webdav_rename, 'MOVE_CONFIRMATION_DELAYS', (0, .01, .02))
+    stale = []
     authorization = 'Basic ' + base64.b64encode(b'fixture-user:fixture-only-password').decode()
 
     class Dav(BaseHTTPRequestHandler):
@@ -7039,6 +7043,16 @@ def test_pcloud_webdav_rename_uses_conditional_move_and_undo(window, app, monkey
 
         def do_HEAD(self):
             path = self.leaf(self.path)
+            if outcome in ('pending_forward', 'pending_reverse', 'stale_reverse') and (
+                    len(moves) == (1 if outcome == 'pending_forward' else 2)):
+                old, new, _, revision = moves[-1]
+                if len(stale) < (4 if outcome == 'stale_reverse' else 8):
+                    stale.append(path.name)
+                    if path.name == old:
+                        self.reply(200, Content_Length=str(len(content)), ETag=revision)
+                    else:
+                        self.reply(404)
+                    return
             if moves and path.name == moves[-1][1] and (
                     outcome in ('head_forbidden_always', 'head_unauthorized', 'new_source_after_move') or
                     outcome == 'head_forbidden_once' and len(denied) < len(moves)):
@@ -7132,7 +7146,27 @@ def test_pcloud_webdav_rename_uses_conditional_move_and_undo(window, app, monkey
         except AssertionError as error:
             raise AssertionError((window.status.text(), prompts, moves)) from error
         assert all(move[2] == 'F' and move[3].startswith('"') for move in moves)
-        if outcome in ('head_forbidden_always', 'head_unauthorized'):
+        if outcome in ('pending_forward', 'pending_reverse', 'stale_reverse'):
+            assert len(moves) == 1 and target.read_bytes() == content
+            if outcome == 'pending_forward':
+                assert changes.at(0)[0] is not None and len(stale) == 6
+                window.engine = FileEngine(window.state_dir)
+                window.reload_history()
+            else:
+                assert changes.at(0)[0] is None
+            window.actions['undo'].trigger()
+            wait(app, lambda: changes.count() == 2)
+            if outcome == 'pending_reverse':
+                assert changes.at(1)[0] is not None and len(stale) == 6
+                assert len(moves) == 2 and source.read_bytes() == content
+                window.engine = FileEngine(window.state_dir)
+                window.reload_history()
+                window.actions['undo'].trigger()
+                wait(app, lambda: changes.count() == 3)
+            assert changes.at(changes.count() - 1)[0] is None
+            assert not window.engine.history and len(moves) == 2
+            assert source.read_bytes() == content and not target.exists()
+        elif outcome in ('head_forbidden_always', 'head_unauthorized'):
             assert changes.at(0)[0] is not None and len(moves) == 1 and window.engine.history
             assert len(denied) == (2 if outcome == 'head_forbidden_always' else 1)
             assert not source.exists() and target.read_bytes() == content
