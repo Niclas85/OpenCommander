@@ -54,7 +54,7 @@ Architecture: amd64
 Maintainer: OpenCommander contributors <noreply@github.com>
 Homepage: https://github.com/Niclas85/OpenCommander
 Installed-Size: $(du -sk "$root/usr" | cut -f1)
-Depends: opencommander-qt (= $version), libc6 (>= 2.39), libgl1, libegl1, libxkbcommon0, libx11-6, libxcb1, libglib2.0-0t64, libfontconfig1, libdbus-1-3, libarchive13t64
+Depends: opencommander-qt (= $version), python3, libc6 (>= 2.39), libgl1, libegl1, libxkbcommon0, libx11-6, libxcb1, libglib2.0-0t64, libfontconfig1, libdbus-1-3, libarchive13t64
 Recommends: fuse3, gvfs-backends, xdg-utils, ffmpeg
 Description: Two-pane file manager for Ubuntu
  Local, network and cloud file management with previews and a transfer queue.
