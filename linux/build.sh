@@ -15,12 +15,26 @@ trap 'rm -rf -- "$task_check_dir"' 0
 trap 'exit 1' HUP INT TERM
 task_source="$task_check_dir/source"
 task_expected_commit=${OPENCOMMANDER_BUILD_COMMIT:-}
+task_profile=${OPENCOMMANDER_BUILD_PROFILE:-standard}
+case "$task_profile" in
+    standard)
+        task_requirements=requirements-dev.txt
+        task_venv="$task_root/.venv"
+        ;;
+    legacy-arm64)
+        test "$(uname -m)" = aarch64
+        task_requirements=requirements-legacy-arm64.txt
+        task_venv="$task_work/venv-legacy-arm64"
+        ;;
+    *) printf 'Unsupported Linux build profile: %s\n' "$task_profile" >&2; exit 1 ;;
+esac
+task_python="$task_venv/bin/python"
 python3 "$task_root/../release/linux/stage-source.py" "$task_root/.." "$task_source" \
     --expect-commit "$task_expected_commit" > "$task_check_dir/SOURCE-REVISION.json"
-if [ ! -x "$task_root/.venv/bin/python" ]; then
-    python3 -m venv "$task_root/.venv"
+if [ ! -x "$task_python" ]; then
+    python3 -m venv "$task_venv"
 fi
-"$task_root/.venv/bin/python" -m pip install --no-cache-dir -r "$task_source/requirements-dev.txt"
+"$task_python" -m pip install --no-cache-dir -r "$task_source/$task_requirements"
 # Supply Qt X11 helpers that can be absent on a minimal Linux build host.
 # Extract the distribution packages privately without installing them.
 task_x11_helpers='libxcb-cursor0:libxcb-cursor.so.0
@@ -43,7 +57,7 @@ done
 for task_deb in "$task_runtime"/*.deb; do
     dpkg-deb -x "$task_deb" "$task_runtime/root"
 done
-task_archive=$("$task_root/.venv/bin/python" -c 'import glob; print(glob.glob("/lib/*/libarchive.so.13")[0])')
+task_archive=$("$task_python" -c 'import glob; print(glob.glob("/lib/*/libarchive.so.13")[0])')
 # Build the private size-limited destination used by the GVFS FTP copy worker.
 task_fuse_headers="$task_check_dir/fuse-headers"
 mkdir -p "$task_fuse_headers"
@@ -62,7 +76,7 @@ for task_helper in $task_x11_helpers; do
 done
 if [ -n "${OPENCOMMANDER_GOOGLE_OAUTH_FILE:-}" ]; then
     task_oauth="$task_work/public-oauth/google-oauth.json"
-    PYTHONPATH="$task_source" PYTHONDONTWRITEBYTECODE=1 "$task_root/.venv/bin/python" -m opencommander.public_oauth \
+    PYTHONPATH="$task_source" PYTHONDONTWRITEBYTECODE=1 "$task_python" -m opencommander.public_oauth \
         "$OPENCOMMANDER_GOOGLE_OAUTH_FILE" "$task_oauth"
     set -- "$@" --add-data "$task_oauth:opencommander/assets"
 fi
@@ -73,12 +87,12 @@ for task_provider in onedrive dropbox; do
     esac
     if [ -n "$task_oauth_source" ]; then
         task_oauth="$task_work/public-oauth/$task_provider-oauth.json"
-        PYTHONPATH="$task_source" PYTHONDONTWRITEBYTECODE=1 "$task_root/.venv/bin/python" -m opencommander.public_oauth \
+        PYTHONPATH="$task_source" PYTHONDONTWRITEBYTECODE=1 "$task_python" -m opencommander.public_oauth \
             "$task_provider" "$task_oauth_source" "$task_oauth"
         set -- "$@" --add-data "$task_oauth:opencommander/assets"
     fi
 done
-PYTHONDONTWRITEBYTECODE=1 "$task_root/.venv/bin/python" -m PyInstaller --noconfirm --clean --onedir \
+PYTHONDONTWRITEBYTECODE=1 "$task_python" -m PyInstaller --noconfirm --clean --onedir \
     --name opencommander --workpath "$task_work" --distpath "$task_dist" \
     --specpath "$task_work" --paths "$task_source" \
     --add-data "$task_source/opencommander/assets:opencommander/assets" \
@@ -125,7 +139,7 @@ task_machine=$(uname -m)
 task_archive_name="OpenCommander-linux-$task_machine.tar.gz"
 task_candidate="$task_check_dir/$task_archive_name"
 (cd "$task_dist"; tar -czf "$task_candidate" opencommander)
-if ! "$task_root/.venv/bin/python" "$task_root/../release/linux/check-package.py" \
+if ! "$task_python" "$task_root/../release/linux/check-package.py" \
     "$task_candidate" --acceptance-from "$task_root/../docs" --require-source-manifest \
     --expect-commit "$task_expected_commit" > "$task_check_dir/audit.json"; then
     cat "$task_check_dir/audit.json" >&2
@@ -144,7 +158,7 @@ QT_QPA_PLATFORM="$task_qpa" QT_DEBUG_PLUGINS="${QT_DEBUG_PLUGINS:-0}" \
     --smoke-test --smoke-report "$task_check_dir/smoke.json" --screenshot "$task_check_dir/app-window.png"
 task_report_name="OpenCommander-linux-$task_machine.verification.json"
 task_screenshot_name="OpenCommander-linux-$task_machine.app-window.png"
-"$task_root/.venv/bin/python" - "$task_check_dir" "$task_report_name" "$task_machine" "$task_qpa" "$task_screenshot_name" <<'PY'
+"$task_python" - "$task_check_dir" "$task_report_name" "$task_machine" "$task_qpa" "$task_screenshot_name" "$task_profile" <<'PY'
 import hashlib
 import json
 from pathlib import Path
@@ -160,7 +174,7 @@ if (smoke.get('platform') != 'Linux' or smoke.get('qt_platform') != sys.argv[4]
 screenshot = (directory / 'app-window.png').read_bytes()
 if not screenshot.startswith(b'\x89PNG\r\n\x1a\n'):
     raise SystemExit('Extracted package did not produce a PNG of its app window.')
-report = {**audit, 'architecture': sys.argv[3], 'extracted_package_smoke': smoke,
+report = {**audit, 'architecture': sys.argv[3], 'build_profile': sys.argv[6], 'extracted_package_smoke': smoke,
           'app_window_screenshot': {'file': sys.argv[5], 'sha256': hashlib.sha256(screenshot).hexdigest()}}
 (directory / sys.argv[2]).write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
 PY

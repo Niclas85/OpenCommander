@@ -373,6 +373,7 @@ def test_cloud_context_capabilities_files_folders_multiselect(tmp_path):
             menu = QMenu()
             cloud.add_cloud_actions(menu, pane)
             submenu = menu.actions()[-1].menu()
+            assert submenu.parent() is menu
             assert submenu.actions()[0].isEnabled() == enabled
             submenu.actions()[1].trigger()
             assert app.clipboard().text() == '/item'

@@ -2,8 +2,8 @@
 
 Der [signierte APT-Kanal](https://github.com/Niclas85/OpenCommander/tree/codex/apt-noble)
 liefert OpenCommander auf amd64 für Ubuntu 22.04, 24.04 und 26.04 LTS
-sowie Debian 12 und 13. Für Ubuntu 24.04 LTS und Debian 13 gibt es
-zusätzlich ARM64-Pakete. Die Einrichtung der Paketquelle
+sowie Debian 12 und 13. Für alle fünf Distributionen gibt es
+auch ARM64-Pakete. Die Einrichtung der Paketquelle
 ist einmalig. Danach installiert `sudo apt install opencommander` auch
 die versionsgebundene Qt-Abhängigkeit. Der gemeinsame rclone-Client kann bei
 Google-Anmeldungen an sein Limit stossen. Private Zugangsdaten und private
@@ -95,9 +95,9 @@ luden die beiden Pakete bytegleich aus dem öffentlichen APT-Kanal herunter.
 
 [Veröffentlichte Quellen und Pakete](https://github.com/Niclas85/OpenCommander/tree/48816b6f126098267508b40448ad8840354a61ba)
 
-## ARM64 für Ubuntu 24.04 LTS und Debian 13
+## ARM64 für Ubuntu 24.04 und 26.04 LTS sowie Debian 13
 
-Die Quellen `noble` und `trixie` bieten OpenCommander 0.3.25rc15
+Die Quellen `noble`, `resolute` und `trixie` bieten OpenCommander 0.3.25rc15
 auf ARM64 in der Paketversion `0.3.25~rc15-2~ubuntu24.04.1` an.
 Die vorhandenen amd64-Paketlisten bleiben bytegleich. Für ARM64 gibt es
 eigene Quellenkonfigurationen mit `Architectures: arm64`.
@@ -109,6 +109,11 @@ APT-Installation, den normalen Fensterstart, Kopieren über die App bis
 100 %, Umbenennen, SHA-256-Vergleich und ZIP-Öffnen mit Inhaltsprüfung
 bestanden. Für die Fensterprüfung lief ein virtuelles X11-Display.
 [ARM64-Build und Prüflauf](https://github.com/Niclas85/OpenCommander/actions/runs/51611980164)
+
+Ubuntu 26.04.1 nutzt dieselben ARM64-Paketdateien. Auf dem nativen
+ARM64-Runner bestanden die APT-Installation und dieselben fünf
+Anwendungsprüfungen in einer separaten Ubuntu-Umgebung mit X11.
+[Prüflauf für Ubuntu 26.04.1](https://github.com/Niclas85/OpenCommander/actions/runs/51614323959/job/159534110716)
 
 Nach der Veröffentlichung bestanden Signaturprüfung und bytegleicher
 Download beider ARM64-Pakete aus beiden öffentlichen Quellen. Die
@@ -129,7 +134,51 @@ expliziten Einstellung `OPENCOMMANDER_DEB_ARCH=arm64` ausgeführt werden.
 Zur Ergänzung einer vorhandenen Paketquelle die amd64-Paketlisten in
 den neuen Staging-Ordner übernehmen. Danach den ARM64-Index mit
 `index-apt.sh "$repo" "$SIGNING_FINGERPRINT" noble arm64` erzeugen
-und für `trixie` wiederholen.
+und für `resolute` und `trixie` wiederholen.
+
+## ARM64 für Ubuntu 22.04 LTS und Debian 12
+
+Die Quellen `jammy` und `bookworm` verwenden auf ARM64 die gemeinsame
+Paketversion `0.3.25~rc15-1~jammy22.04.1`. Das Build-Profil `legacy-arm64`
+verwendet PySide6 6.8.0.2 mit einer glibc-2.31-Basis für die ARM64-Wheels.
+Der eingefrorene App-Prozess verwendet CPython 3.12.16. Lokale Dateihelfer
+verwenden weiterhin das System-Python.
+
+Für einen Neubau auf Ubuntu 22.04 ARM64 den Binärordner der geprüften
+CPython-Laufzeit vor das System-Python in `PATH` setzen. Der
+[Astral-Build für AArch64](https://github.com/astral-sh/python-build-standalone/releases/tag/20261215)
+hat den SHA-256-Wert `377068f63325422b75679c9c1b3f9a73d5630ea545b289cfe4bc6b969dfd1c20`.
+Die [CI-Konfiguration](https://github.com/Niclas85/OpenCommander/blob/7b28c738210f5c1aad4b731fa3c24e2591f83733/.github/workflows/arm64-rc15-next.yml)
+listet die Qt- und Medienbibliotheken für den Bau.
+Zum Indizieren pro Distribution einen Staging-Ordner mit den passenden
+ARM64-Paketen und den vorhandenen amd64-Listen zusammenstellen.
+
+```bash
+OPENCOMMANDER_BUILD_PROFILE=legacy-arm64 bash linux/build.sh
+bash release/linux/build-deb.sh "$JAMMY_ARCHIVE" "$repo/pool/main/o/opencommander" \
+  '0.3.25~rc15-1~jammy22.04.1' "$JAMMY_ARCHIVE_SHA256" legacy "$PYTHON_LICENSE"
+bash release/linux/index-apt.sh "$repo" "$SIGNING_FINGERPRINT" jammy arm64
+bash release/linux/index-apt.sh "$repo" "$SIGNING_FINGERPRINT" bookworm arm64
+```
+
+Auf Ubuntu 22.04.5 und Debian 12 bestanden die APT-Installation, der
+Fensterstart, Kopieren über die App bis 100 %, Umbenennen, SHA-256-Vergleich
+und ZIP-Öffnen mit Inhaltsprüfung. Die isolierten Distributionsumgebungen
+liefen auf einem nativen ARM64-Runner mit virtuellen X11-Displays.
+Das WebP-Plugin der gebündelten Qt-Version verlangt `libwebp.so.6`.
+Diese Bibliothek fehlt in beiden Zielsystemen. Die interne WebP-Vorschau
+ist für diese Pakete daher nicht freigegeben.
+[ARM64-Build und Prüflauf](https://github.com/Niclas85/OpenCommander/actions/runs/51615850323)
+
+| ARM64-Paket | SHA-256 |
+| --- | --- |
+| `opencommander` | `545be98075db026f4fe414996f56ee02a571618b1ff674c473084426394f46eb` |
+| `opencommander-qt` | `a5b69ce14c7b87278e16714caa71822ce202af9ba81004d564b37ea449e2d1a6` |
+
+Nach der Veröffentlichung prüfte APT die Signatur und lud für alle drei
+Distributionen die beiden ARM64-Pakete bytegleich herunter. Die
+öffentlichen amd64-Indizes stimmten mit den bisherigen Listen überein.
+[Signierter APT-Stand für Jammy, Bookworm und Resolute](https://github.com/Niclas85/OpenCommander/tree/80d23e43205f070ed73a931ebe52830808f3fdfe)
 
 ## Bau und Signierung für neuere Distributionen
 

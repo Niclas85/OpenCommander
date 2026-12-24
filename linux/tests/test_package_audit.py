@@ -31,10 +31,12 @@ def test_linux_build_preserves_pinned_sources_when_embedding_oauth(
     (sources / 'assets').mkdir(parents=True)
     # A source asset must be visible to the freezer and identical in the source archive.
     (sources / 'assets' / 'locale-test.json').write_text('{"label":"Ordner"}')
-    for name in ('launcher.py', 'requirements.txt', 'requirements-dev.txt', 'README.md', 'CHANGELOG.md',
+    for name in ('launcher.py', 'requirements.txt', 'requirements-dev.txt', 'requirements-build.txt',
+                 'requirements-legacy-arm64.txt', 'README.md', 'CHANGELOG.md',
                  'PARITY.md', 'TESTING.md', 'THIRD-PARTY.md', 'install-local.sh'):
         (linux / name).touch()
-    for name in ('__init__.py', 'media_fetch.py', 'path_probe.py', 'gio_bridge.py', 'transfer_store.py', 'secret_bridge.py'):
+    for name in ('__init__.py', 'media_fetch.py', 'path_probe.py', 'gio_bridge.py', 'transfer_store.py',
+                 'secret_bridge.py', 'gvfs_ftp_target.c', 'gvfs_ftp_media.py', 'oauth_child.py'):
         (sources / name).touch()
     shutil.copyfile(project / 'linux/opencommander/public_oauth.py', sources / 'public_oauth.py')
     shutil.copyfile(project / 'linux/build.sh', linux / 'build.sh')
@@ -73,11 +75,13 @@ def test_linux_build_preserves_pinned_sources_when_embedding_oauth(
 package=${{package%_fixture.deb}}
 case "$package" in
 {library_cases}
+libfuse3-dev) mkdir -p "$3/usr/include/fuse3"; exit 0 ;;
 *) exit 1 ;;
 esac
 mkdir -p "$3/usr/share/doc/$package" "$3/usr/lib/x86_64-linux-gnu"
 touch "$3/usr/share/doc/$package/copyright" "$3/usr/lib/x86_64-linux-gnu/$library"''')
 
+    script(tools / 'cc', 'while [ "$1" != "-o" ]; do shift; done; touch "$2"')
     driver = tmp_path / 'build_driver.py'
     driver.write_text('''import json
 import os
@@ -176,7 +180,8 @@ def test_linux_source_revision_pins_staged_and_bundled_source(tmp_path):
     module = source / 'opencommander/__init__.py'
     module.parent.mkdir(parents=True)
     module.write_bytes(b'entry = "reference"\n')
-    for name in ('launcher.py', 'requirements.txt', 'requirements-dev.txt'):
+    for name in ('launcher.py', 'requirements.txt', 'requirements-dev.txt', 'requirements-build.txt',
+                 'requirements-legacy-arm64.txt'):
         (source / name).touch()
 
     def git(*args):

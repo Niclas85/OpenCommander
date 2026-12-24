@@ -9,6 +9,10 @@ import re
 import subprocess
 
 
+BUILD_INPUTS = ('launcher.py', 'requirements.txt', 'requirements-dev.txt',
+                'requirements-build.txt', 'requirements-legacy-arm64.txt')
+
+
 def tracked_sources(root):
     def git(*arguments):
         return subprocess.run(['git', '-C', str(root), *arguments], check=True,
@@ -20,8 +24,7 @@ def tracked_sources(root):
         return None, {}
     if not re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', commit):
         raise SystemExit('Unrecognized Git commit identifier.')
-    listing = git('ls-tree', '-rz', commit, '--', 'linux/opencommander', 'linux/launcher.py',
-                  'linux/requirements.txt', 'linux/requirements-dev.txt')
+    listing = git('ls-tree', '-rz', commit, '--', 'linux/opencommander', *(f'linux/{name}' for name in BUILD_INPUTS))
     tracked = {}
     for line in listing.split(b'\0'):
         if not line:
@@ -36,7 +39,7 @@ def tracked_sources(root):
 
 def is_bundled(path):
     if path.parent == Path('.'):
-        return path.name in ('launcher.py', 'requirements.txt', 'requirements-dev.txt')
+        return path.name in BUILD_INPUTS
     return (path.parent == Path('opencommander') and (path.suffix == '.py' or path.name == 'gvfs_ftp_target.c') or
             path.is_relative_to('opencommander/assets'))
 
@@ -44,7 +47,7 @@ def is_bundled(path):
 def stage(root, destination):
     commit, tracked = tracked_sources(root)
     linux = root / 'linux'
-    files = [linux / name for name in ('launcher.py', 'requirements.txt', 'requirements-dev.txt')]
+    files = [linux / name for name in BUILD_INPUTS]
     files += [path for path in (linux / 'opencommander').iterdir()
               if path.is_file() and is_bundled(path.relative_to(linux))]
     files += [asset for asset in (linux / 'opencommander/assets').rglob('*') if asset.is_file()]
