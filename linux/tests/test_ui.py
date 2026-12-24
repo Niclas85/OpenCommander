@@ -6964,6 +6964,8 @@ def test_pcloud_files_never_fall_back_to_an_unconditional_mount_rename(window, a
 
 
 @pytest.mark.parametrize('outcome', ['success', 'batch', 'delayed_f2', 'delayed_batch',
+                                     'head_forbidden_once', 'head_forbidden_always',
+                                     'head_unauthorized', 'move_forbidden', 'new_source_after_move',
                                      'collision', 'changed', 'lost_reply', 'no_revision',
                                      'no_move', 'undo_conflict', 'undo_saved_transfer'])
 def test_pcloud_webdav_rename_uses_conditional_move_and_undo(window, app, monkeypatch, outcome):
@@ -7012,6 +7014,7 @@ def test_pcloud_webdav_rename_uses_conditional_move_and_undo(window, app, monkey
     moves = []
     stale_heads = {}
     stale_reads = []
+    denied = []
     authorization = 'Basic ' + base64.b64encode(b'fixture-user:fixture-only-password').decode()
 
     class Dav(BaseHTTPRequestHandler):
@@ -7036,6 +7039,12 @@ def test_pcloud_webdav_rename_uses_conditional_move_and_undo(window, app, monkey
 
         def do_HEAD(self):
             path = self.leaf(self.path)
+            if moves and path.name == moves[-1][1] and (
+                    outcome in ('head_forbidden_always', 'head_unauthorized', 'new_source_after_move') or
+                    outcome == 'head_forbidden_once' and len(denied) < len(moves)):
+                denied.append(path.name)
+                self.reply(401 if outcome == 'head_unauthorized' else 403)
+                return
             if path.name in stale_heads:
                 stale_reads.append(path.name)
                 status, headers = stale_heads.pop(path.name)
@@ -7052,6 +7061,9 @@ def test_pcloud_webdav_rename_uses_conditional_move_and_undo(window, app, monkey
             old, new = self.leaf(self.path), self.leaf(self.headers['Destination'])
             expect = self.headers['If-Match']
             moves.append((old.name, new.name, self.headers['Overwrite'], expect))
+            if outcome == 'move_forbidden':
+                self.reply(403)
+                return
             if outcome == 'collision' and len(moves) == 1:
                 new.write_bytes(b'late arrival remains intact')
                 etags[new.name] = '"new-client-id"'
@@ -7068,6 +7080,9 @@ def test_pcloud_webdav_rename_uses_conditional_move_and_undo(window, app, monkey
                     stale_heads[new.name] = (404, {})
                 old.rename(new)
                 etags[new.name] = etags.pop(old.name)
+                if outcome == 'new_source_after_move':
+                    old.write_bytes(b'another document')
+                    etags[old.name] = '"other-document"'
                 if outcome == 'lost_reply' and len(moves) == 1:
                     self.connection.shutdown(socket.SHUT_RDWR)
                     return
@@ -7117,7 +7132,17 @@ def test_pcloud_webdav_rename_uses_conditional_move_and_undo(window, app, monkey
         except AssertionError as error:
             raise AssertionError((window.status.text(), prompts, moves)) from error
         assert all(move[2] == 'F' and move[3].startswith('"') for move in moves)
-        if outcome == 'no_move':
+        if outcome in ('head_forbidden_always', 'head_unauthorized'):
+            assert changes.at(0)[0] is not None and len(moves) == 1 and window.engine.history
+            assert len(denied) == (2 if outcome == 'head_forbidden_always' else 1)
+            assert not source.exists() and target.read_bytes() == content
+        elif outcome == 'new_source_after_move':
+            assert changes.at(0)[0] is not None and len(moves) == 1 and window.engine.history
+            assert not denied and source.read_bytes() == b'another document' and target.read_bytes() == content
+        elif outcome == 'move_forbidden':
+            assert changes.at(0)[0] is not None and len(moves) == 1 and not window.engine.history
+            assert source.read_bytes() == content and not target.exists()
+        elif outcome == 'no_move':
             assert str(changes.at(0)[0]) == webdav_rename.NO_MOVE
             assert not moves and not window.engine.history and source.read_bytes() == content
         elif outcome == 'collision':
@@ -7156,6 +7181,8 @@ def test_pcloud_webdav_rename_uses_conditional_move_and_undo(window, app, monkey
             else:
                 assert changes.at(1)[0] is None and not window.engine.history
                 assert source.read_bytes() == content and not renamed.exists()
+                if outcome == 'head_forbidden_once':
+                    assert denied == [target.name, source.name] and len(moves) == 2
                 if delayed:
                     assert len(moves) == (4 if batch else 2)
                     assert len(stale_reads) == 2 * len(moves)

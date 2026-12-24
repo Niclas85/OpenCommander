@@ -40,6 +40,10 @@ def profile_for(main, path):
     return None
 
 
+class _ReadForbidden(server_connections.WebDAVAuthenticationError):
+    """A denied metadata read is never proof that a file is absent."""
+
+
 class Session:
     def __init__(self, main, profile, check):
         self.check = check
@@ -89,6 +93,8 @@ class Session:
             connection.request(method, self.resource(path),
                                headers={'Authorization': self.authorization, **(headers or {})})
             response = connection.getresponse()
+            if method == 'HEAD' and response.status == 403:
+                raise _ReadForbidden('WebDAV-Zugriff verweigert. / WebDAV access denied. (HEAD: HTTP 403)')
             if response.status in (401, 403):
                 raise server_connections.WebDAVAuthenticationError('WebDAV-Zugriff verweigert. / WebDAV access denied.')
             yield response
@@ -163,12 +169,20 @@ class Session:
             self.check()
             if delay:
                 time.sleep(delay)
-            remaining = self.version(source)
-            published = self.version(destination)
+            try:
+                remaining = self.version(source)
+                if remaining is not None and remaining != version:
+                    break
+                published = self.version(destination)
+            except _ReadForbidden:
+                # Only after HTTP 201, allow one fresh metadata observation.
+                # Never repeat the MOVE, a 401, or a denied preflight request.
+                if delay:
+                    raise
+                continue
             if remaining is None and published == version:
                 return
-            if ((remaining is not None and remaining != version) or
-                    (published is not None and published != version)):
+            if published is not None and published != version:
                 break
         raise SafetyError(f'{UNCONFIRMED} (HEAD)')
 
