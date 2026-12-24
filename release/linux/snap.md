@@ -61,3 +61,19 @@ Revision `2` ist auf `latest/edge` freigegeben. Der öffentliche Download
 entspricht dem veröffentlichten Paket bytegenau.
 
 SHA-256 `a8cd8f823e4168712832a8251c2a467f8ba12165f5e80b3d7dd7080d4c74c022`.
+
+### Nachtest der installierten Revision 2
+
+Aktualisierung aus `latest/edge` auf Ubuntu 24.04 erfolgreich. Die App
+lief unter `snap.opencommander.opencommander (enforce)`. Der Zugriff auf
+`/proc/self/mountinfo` blieb gesperrt. Im Pakettest auf der X11-Sitzung
+bestanden der Kopiervorgang über die App-Aktion bis 100 %, das
+Umbenennen der Kopie, der SHA-256-Vergleich mit der Quelle und das Öffnen
+eines ZIP-Archivs mit Prüfung des Eintragsinhalts.
+
+Der erste Durchlauf brach bei der Initialisierung von Qt Multimedia ab,
+weil PipeWire keine Hauptschleife anlegen konnte. Der vollständige
+Nachtest startete den installierten Snap mit
+`QT_AUDIO_BACKEND=pulseaudio`. PulseAudio meldete einen
+Verbindungsfehler. Audioausgabe und Standardstart mit PipeWire bleiben
+auf diesem Rechner offen.
