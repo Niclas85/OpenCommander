@@ -97,6 +97,11 @@ Homepage: https://github.com/Niclas85/OpenCommander
 Installed-Size: $(du -sk "$qt/usr" | cut -f1)
 Description: Private Qt runtime for OpenCommander
 EOF
+if [[ $architecture == arm64 && ${5:-modern} == legacy ]]; then
+    install -m644 "$app/licenses/qt6-image-formats-plugins-copyright" \
+        "$qt/usr/share/doc/opencommander-qt/copyright-qt6-image-formats-plugins"
+    printf '%s\n' 'Depends: libwebp7, libwebpdemux2, libwebpmux3' >> "$qt/DEBIAN/control"
+fi
 for package in root qt; do
     (
         cd "$work/$package"

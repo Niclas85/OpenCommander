@@ -120,6 +120,25 @@ cp "$task_root/../docs/linux-abnahmefaelle.csv" "$task_root/../docs/linux-mac-re
 cp -R "$task_root/../release/linux" "$task_bundle/docs/public-release"
 cp "$task_root/../LICENSE" "$task_bundle/LICENSE"
 cp -R "$task_root/licenses" "$task_bundle/licenses"
+if [ "$task_profile" = legacy-arm64 ]; then
+    # The ARM64 wheel's WebP plugin needs libwebp.so.6. Use Jammy's Qt 6
+    # plugin with the distribution's maintained libwebp.so.7 instead.
+    task_webp="$task_check_dir/webp"
+    mkdir -p "$task_webp"
+    (cd "$task_webp" && apt-get download qt6-image-formats-plugins:arm64=6.2.4-1)
+    task_webp_deb="$task_webp/qt6-image-formats-plugins_6.2.4-1_arm64.deb"
+    printf '%s  %s\n' e7b3220f783a1505f56f3dbbfca4fe4de0ec185ad190268ecf2c58f88b07912e \
+        "$task_webp_deb" | sha256sum -c -
+    dpkg-deb -x "$task_webp_deb" "$task_webp/root"
+    install -m0755 "$task_webp/root/usr/lib/aarch64-linux-gnu/qt6/plugins/imageformats/libqwebp.so" \
+        "$task_bundle/_internal/PySide6/Qt/plugins/imageformats/libqwebp.so"
+    cp "$task_webp/root/usr/share/doc/qt6-image-formats-plugins/copyright" \
+        "$task_bundle/licenses/qt6-image-formats-plugins-copyright"
+    # PyInstaller may also collect these through FFmpeg. Resolve them from
+    # the host so regular Ubuntu and Debian library updates apply.
+    rm -f "$task_bundle/_internal"/libwebp.so.* "$task_bundle/_internal"/libwebpdemux.so.* \
+        "$task_bundle/_internal"/libwebpmux.so.*
+fi
 for task_helper in $task_x11_helpers; do
     task_package=${task_helper%:*}
     cp "$task_runtime/root/usr/share/doc/$task_package/copyright" "$task_bundle/licenses/$task_package-copyright"
@@ -153,9 +172,13 @@ task_extracted="$task_check_dir/extracted package"
 mkdir "$task_extracted"
 tar -xzf "$task_candidate" -C "$task_extracted"
 task_qpa=${OPENCOMMANDER_SMOKE_QPA_PLATFORM:-offscreen}
+set --
+if [ "$task_profile" = legacy-arm64 ]; then
+    set -- --smoke-webp
+fi
 QT_QPA_PLATFORM="$task_qpa" QT_DEBUG_PLUGINS="${QT_DEBUG_PLUGINS:-0}" \
     timeout -k 5s 90s "$task_extracted/opencommander/opencommander" \
-    --smoke-test --smoke-report "$task_check_dir/smoke.json" --screenshot "$task_check_dir/app-window.png"
+    --smoke-test "$@" --smoke-report "$task_check_dir/smoke.json" --screenshot "$task_check_dir/app-window.png"
 task_report_name="OpenCommander-linux-$task_machine.verification.json"
 task_screenshot_name="OpenCommander-linux-$task_machine.app-window.png"
 "$task_python" - "$task_check_dir" "$task_report_name" "$task_machine" "$task_qpa" "$task_screenshot_name" "$task_profile" <<'PY'
@@ -171,6 +194,8 @@ checks = ('ok', 'image', 'download', 'gui_copy', 'localization', 'window_exposed
 if (smoke.get('platform') != 'Linux' or smoke.get('qt_platform') != sys.argv[4]
         or any(smoke.get(key) is not True for key in checks)):
     raise SystemExit('Extracted package did not confirm the Linux smoke checks.')
+if sys.argv[6] == 'legacy-arm64' and smoke.get('webp_preview') is not True:
+    raise SystemExit('Extracted ARM64 compatibility package did not show the WebP preview.')
 screenshot = (directory / 'app-window.png').read_bytes()
 if not screenshot.startswith(b'\x89PNG\r\n\x1a\n'):
     raise SystemExit('Extracted package did not produce a PNG of its app window.')
