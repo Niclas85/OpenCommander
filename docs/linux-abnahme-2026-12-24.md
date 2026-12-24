@@ -22,4 +22,10 @@ Paket-SHA-256 `5c6ff9344f7208ed7203cfc1604e118dd112e70103233fe5cc105671d33cdcfc`
 
 ## Offener Fall DEVICE-02
 
-Die Reservierung auf einem echten USB-Laufwerk, die getrennte Behandlung zweier Partitionen eines Testabbilds, Verlauf, Tabs und SMB-Trennung sind belegt. Offen ist das sichere Auswerfen eines physischen USB-Geräts mit zwei Partitionen bei pausiertem Auftrag auf der Geschwisterpartition und nach Freigabe. Zwei eigenständige Geräte haben getrennte Auswurfsperren. Die vorhandenen Partitionen blieben unverändert.
+Die Reservierung auf einem echten USB-Laufwerk, die getrennte Behandlung zweier Partitionen eines Testabbilds, Verlauf, Tabs und SMB-Trennung sind belegt.
+
+## Physischer Auswurf am USB-Testlaufwerk mit einer exFAT-Partition
+
+Über das Kontextmenü der Orte-Leiste blockierte „Safely eject“ den Auswurf bei einem gespeicherten pausierten Kopierauftrag. Das Medium blieb eingebunden. Nach Abbruch desselben Auftrags war die lokale Quelle unverändert und keine Zieldatei angelegt. Beim erneuten Auswerfen verschwand die Partition aus der Orte-Leiste und aus der GIO-Liste. Das zweite Laufwerk blieb eingebunden. Die App meldete „Disconnection has not been confirmed.“ Das Betriebssystem führte das USB-Gerät danach mit 0 Byte. Der Lauf belegt das Aushängen und die vorsichtige Rückmeldung, keine bestätigte physische Trennung.
+
+Offen bleibt der physische Auswurf eines USB-Geräts mit zwei Partitionen bei pausiertem Auftrag auf der Geschwisterpartition und nach Freigabe. Die vorhandenen Nachweise für die Sperre auf einer Geschwisterpartition stammen aus Simulationen. Zwei getrennte Laufwerke prüfen diese gemeinsame Sperre nicht.
