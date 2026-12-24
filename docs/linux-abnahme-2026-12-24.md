@@ -1,0 +1,25 @@
+# Ubuntu-Funktionsabnahme vom 24. Dezember 2026
+
+Der geprüfte Linux-Paketstand ec98937f70a5429632f09d36cd1b62fbce93accd entspricht dem Quellbaum 5a9ed3001fe8b061912e5c6990b229783c7e7baa auf dem Entwicklungsbranch bei 25295ebe7c0b8444b56b967bff540eb3277267fe.
+
+Paket-SHA-256 `5c6ff9344f7208ed7203cfc1604e118dd112e70103233fe5cc105671d33cdcfc`
+
+## Stand der 191 Linux-Fälle
+
+179 Fälle sind mit direkten oder ergänzenden gleichwertigen Nachweisen abgedeckt. Ein aktiver Fall ist offen. Elf Fälle sind ausgenommen. Der Stand umfasst frühere anwendbare Funktionsnachweise. Es gab keinen vollständigen Neulauf.
+
+- Der Ein-Konto-Umfang schliesst AUTH-12, CLOUD-10, CLOUD-12 und TOOLS-07 wegen des zusätzlichen Identitätswechsels aus. AUTH-06 und CLOUD-05 sind wegen des separaten Testkontos für Eingriffe in die Anmeldung ausgenommen.
+- Die bisherigen Ausnahmen FILE-09, FILE-14, ARCH-05, ARCH-06 und SAFE-03 bleiben bestehen.
+
+## Ergänzte Nachweise
+
+| Fall | Beobachtung und Abdeckung |
+| --- | --- |
+| PLACE-05 | Gespeicherte Reihenfolge nach Neustart und physischem Wiedereinstecken. Im Vorlauf wich die erste Abfrage ab. Bei gezielt vorgegebener Position stimmten alle sechs Orte in 16 aufeinanderfolgenden Abfragen, im Einstellungsdialog und abschliessend in der Leiste überein. |
+| PLACE-06 | Physisches Einstecken beim Ziehen in Leiste und Einstellungen. Die Ziehquelle blieb erhalten, Favorit C stand danach jeweils vor A und B. Gespeicherte Reihenfolge und Geräteanzeige geprüft. |
+| DEVICE-01 | Dieselbe exFAT-Partition erschien nach physischem Wiedereinstecken innerhalb von 2,53 Sekunden in der laufenden Anwendung. Name und Volume-ID stimmten überein. Öffnen und Inhalt sind separat durch die frühere physische USB-Neueinbindung und das geprüfte exFAT-Abbild belegt. |
+| DEVICE-07 | Import genau eines Testfotos über den realen AFC-Medienpfad per F5 in einen privaten lokalen Ordner. SHA-256 der Quelle vor und nach dem Import und der Kopie identisch. Lokale Kopie entfernt. Nach Trennung der AFC-Einbindungen verschwand der Medienort. Hinweise vor Freigabe und vollständiges Verschwinden stammen aus isolierten Gerätesimulationen. Das physische Abziehen des iPhone-Kabels wurde nicht beobachtet. |
+
+## Offener Fall DEVICE-02
+
+Die Reservierung auf einem echten USB-Laufwerk, die getrennte Behandlung zweier Partitionen eines Testabbilds, Verlauf, Tabs und SMB-Trennung sind belegt. Offen ist das sichere Auswerfen eines physischen USB-Geräts mit zwei Partitionen bei pausiertem Auftrag auf der Geschwisterpartition und nach Freigabe. Zwei eigenständige Geräte haben getrennte Auswurfsperren. Die vorhandenen Partitionen blieben unverändert.
