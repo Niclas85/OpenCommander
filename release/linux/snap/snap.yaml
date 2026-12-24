@@ -1,0 +1,32 @@
+name: opencommander
+version: '0.3.25rc14'
+base: core24
+grade: devel
+confinement: strict
+architectures: [amd64]
+license: MIT
+summary: Two-pane file manager with previews and a transfer queue
+description: |
+  Manage files in two panes, browse archives and compare checksums.
+  This preview runs with Snap confinement. Access to removable media
+  requires connecting the removable-media interface. External cloud
+  helpers and filesystem mounts may be unavailable.
+plugs:
+  gnome-46-2404:
+    interface: content
+    target: $SNAP/gnome-platform
+    default-provider: gnome-46-2404
+  gpu-2404:
+    interface: content
+    target: $SNAP/gpu-2404
+    default-provider: mesa-2404
+apps:
+  opencommander:
+    command: usr/lib/opencommander/opencommander
+    plugs: [home, desktop, desktop-legacy, x11, wayland, opengl, network, network-bind, removable-media, audio-playback, gnome-46-2404, gpu-2404]
+    environment:
+      LD_LIBRARY_PATH: $SNAP/gpu-2404/usr/lib/x86_64-linux-gnu:$SNAP/gnome-platform/usr/lib/x86_64-linux-gnu:$SNAP/gnome-platform/lib/x86_64-linux-gnu:$SNAP_LIBRARY_PATH
+      XDG_DATA_DIRS: $SNAP/usr/share:$SNAP/gnome-platform/usr/share:/usr/share
+      FONTCONFIG_PATH: $SNAP/gnome-platform/etc/fonts
+      LIBGL_DRIVERS_PATH: $SNAP/gpu-2404/usr/lib/x86_64-linux-gnu/dri
+      __EGL_VENDOR_LIBRARY_DIRS: $SNAP/gpu-2404/usr/share/glvnd/egl_vendor.d

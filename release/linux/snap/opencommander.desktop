@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=OpenCommander
+Comment=Two-pane file manager
+Exec=opencommander %u
+Icon=${SNAP}/meta/gui/icon.png
+Terminal=false
+MimeType=inode/directory;
+Categories=System;FileManager;
+StartupNotify=true
+StartupWMClass=OpenCommander
