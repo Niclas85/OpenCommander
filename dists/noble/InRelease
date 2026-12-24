@@ -4,26 +4,26 @@ Hash: SHA256
 Architectures: amd64
 Codename: noble
 Components: main
-Date: Thu, 24 Dec 2026 12:28:07 +0000
+Date: Thu, 24 Dec 2026 14:05:35 +0000
 Label: OpenCommander Preview
 Origin: OpenCommander
 Suite: noble
 MD5Sum:
- 7ebaff86dac63f45dbbc3092529e4385             1723 main/binary-amd64/Packages
- 8430beb71042a596b6012405ed7b07d9              868 main/binary-amd64/Packages.gz
+ bbb8fdf17200e7225eef7a85bafacd44             3446 main/binary-amd64/Packages
+ 66681ecbb029813db63b07c04f960a02             1272 main/binary-amd64/Packages.gz
 SHA1:
- d9db2d41720679e314efe8366a4962584eb724dd             1723 main/binary-amd64/Packages
- a896e76546aaebaf21571d571e3333a52a44466e              868 main/binary-amd64/Packages.gz
+ 9dd04b335f853b7b200a9a63629b0a24204c9ebf             3446 main/binary-amd64/Packages
+ 719a135036aadaafcd218917e718e064c6869101             1272 main/binary-amd64/Packages.gz
 SHA256:
- 4372a0939fbd1482f946b16ff52fd1eec496aa08b9f04636efe61d50a9883544             1723 main/binary-amd64/Packages
- 3e20165f67a7fbfd8f6cb0605b522c929903b78727e75f2d8270d4d70ba538b6              868 main/binary-amd64/Packages.gz
+ d9d6166083f92584ebcdf6167df40a959500aa1f2e395154ff86f94c7740f468             3446 main/binary-amd64/Packages
+ 2407c75a2de6a6993aa02206fa51aba84b768dbc66cc5aca8e0daf0be0c9fc06             1272 main/binary-amd64/Packages.gz
 SHA512:
- b65523052fcb200d8bae3d93bf0b18c17affba2633c2eca6e3dea1f5592286c72319c1ea1806125057ca015bd7860ed879a9f3431acf4e900c89001238d775d2             1723 main/binary-amd64/Packages
- 466190753fc5442af6c85d2d93723a237c3dbfbf48facbd56f3c16f510521b74ac9124a9eb1041597c57f25552b2bba0ea3b3a87d766e313611010fcf0ad10be              868 main/binary-amd64/Packages.gz
+ 6d2f6d564ed87bf278b21a5c5217195d29455b751e887f8a533a86ecbeb251dd696fa21a7b65357081eb65625c2add445c5ab7320fd2022eec4ee5206a5a79a4             3446 main/binary-amd64/Packages
+ 947106dd2b28cd9ca5e17cce45b4f94229de15286f7f270602d3365fdfdaa2cae4a9e5667925b6d9c2779a459eb3a8fc10886f29251fb4c4a6df12666432a2d9             1272 main/binary-amd64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYIAB0WIQTnNGvpcFAQ1S3qD9QwL1EhIMoQCgUCay0P1wAKCRAwL1EhIMoQ
-CmL5AP4+QUGF6lVkVdeUbOWBJ04mDJncY2R802zIu5xabFnuOQD/UplYDYluXZNC
-wB7/51VRlkdbjnP2hf9rvWUvdOwZZwA=
-=+lKX
+iHUEARYIAB0WIQTnNGvpcFAQ1S3qD9QwL1EhIMoQCgUCay0mrwAKCRAwL1EhIMoQ
+Ctd2AQDeidoz+GPUBso5KaW1HsjtQqG/JnZ0+6zEGgnm01zmjAEA+vlsRwD46PFk
+wK/isv79+X7qdnjGjgXtUjZrccZsTgI=
+=ijhj
 -----END PGP SIGNATURE-----

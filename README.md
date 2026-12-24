@@ -1,6 +1,6 @@
 # OpenCommander für Ubuntu 24.04 (amd64)
 
-Der signierte Testkanal für Noble liefert OpenCommander 0.3.25rc13 als Paketversion `0.3.25~rc13-1~ubuntu24.04.2`. APT installiert die zugehörige Qt-Laufzeit automatisch. Die Quelle gehört zum OpenCommander-Projekt. Sie ist kein offizielles Ubuntu-Archiv.
+Der signierte Testkanal für Noble liefert OpenCommander 0.3.25rc15 als Paketversion `0.3.25~rc15-1~ubuntu24.04.1`. APT installiert die zugehörige Qt-Laufzeit automatisch. Die Quelle gehört zum OpenCommander-Projekt. Sie ist kein offizielles Ubuntu-Archiv.
 
 ## Einmalige Einrichtung
 
