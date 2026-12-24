@@ -1,5 +1,7 @@
 # Linux-Veröffentlichung – Vorbereitung, keine Freigabe
 
+[Ubuntu-Paket und APT-Vorbereitung](apt.md) · [Linux-Abnahme zu Build 723](../../docs/abnahme-723/linux-regressionen-16.md)
+
 Stand: 13. Oktober 2026. Ziel: öffentliche Linux-Testversion; macOS behält seinen
 bestehenden separaten Vorschau-Release. Es wird kein GitHub-Release veröffentlicht,
 kein Tag erzeugt, keine produktive Einbindung neu gestartet.
