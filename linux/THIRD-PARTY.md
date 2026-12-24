@@ -32,6 +32,12 @@ under `licenses/<package>-copyright`. The Ubuntu source packages are
 [`xcb-util-renderutil`](https://launchpad.net/ubuntu/+source/xcb-util-renderutil)
 and [`xcb-util`](https://launchpad.net/ubuntu/+source/xcb-util).
 
+The Jammy ARM64 compatibility build uses PySide6 and Qt 6.8.0.2 with
+the WebP plugin from Ubuntu's
+[`qt6-imageformats` source package version 6.2.4-1](https://launchpad.net/ubuntu/+source/qt6-imageformats/6.2.4-1).
+Its copyright notice is included in the distribution. The plugin links to
+the system WebP libraries so Ubuntu and Debian can update the decoder.
+
 Qt Multimedia uses the dynamically linked FFmpeg libraries supplied by the Qt wheel.
 Video thumbnail generation optionally calls the separately installed system ffmpeg;
 that executable is not included in the portable package.

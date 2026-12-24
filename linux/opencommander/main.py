@@ -25,9 +25,11 @@ def main():
     parser.add_argument('--state-dir', type=Path)
     parser.add_argument('--screenshot', type=Path)
     parser.add_argument('--smoke-test', action='store_true')
+    parser.add_argument('--smoke-webp', action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('--smoke-audio', type=Path, help=argparse.SUPPRESS)
     parser.add_argument('--smoke-report', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
+    args.smoke_test = args.smoke_test or args.smoke_webp
     if args.smoke_test and args.smoke_audio:
         parser.error('--smoke-audio requires a separate run')
     if args.folder:
@@ -165,7 +167,15 @@ def main():
         sample = QImage(120, 80, QImage.Format_RGB32)
         sample.fill(QColor('#408acb'))
         sample_path = Path(fixture.name) / 'preview.JPG'
-        sample.save(str(sample_path))
+        if args.smoke_webp:
+            sample_path = sample_path.with_suffix('.webp')
+            # A lossless 16×12 image with a red left half and a blue right half.
+            # The fixture is independent of the installed WebP encoder.
+            sample_path.write_bytes(bytes.fromhex(
+                '524946462a000000574542505650384c1d0000002f0fc002000f701ea76b999f'
+                'e474fe430b62c164fed2bd2144f43f740100'))
+        else:
+            sample.save(str(sample_path))
         entry = Entry(sample_path.name, sample_path, False, sample_path.stat().st_size)
         from PySide6.QtWidgets import QMenu
         from types import SimpleNamespace
@@ -255,6 +265,12 @@ def main():
                 if not window.grab().save(str(args.screenshot)):
                     exit_status[0] = 1
             if args.smoke_test:
+                preview = window.preview_dialog
+                image = preview.current_image
+                smoke_webp = (args.smoke_webp and image.size() == QSize(16, 12)
+                              and image.pixelColor(2, 5) == QColor('#e63c24')
+                              and image.pixelColor(12, 5) == QColor('#408acb')
+                              and preview.isVisible() and not preview.image_label.pixmap().isNull())
                 if not smoke_copy['done'] or smoke_copy['error']:
                     exit_status[0] = 1
                     print('FAIL: GUI copy/queue completion:', smoke_copy['error'] or 'timeout')
@@ -264,17 +280,21 @@ def main():
                 elif not smoke_handbook:
                     exit_status[0] = 1
                     print('FAIL: packaged offline handbook and images could not be searched')
-                elif window.preview_dialog.current_image.isNull() or not smoke_download[0]:
+                elif image.isNull() or not smoke_download[0]:
                     exit_status[0] = 1
                     print('FAIL: media preview did not load')
+                elif args.smoke_webp and not smoke_webp:
+                    exit_status[0] = 1
+                    print('FAIL: WebP preview did not display the expected image')
                 else:
-                    print('PASS: ' + PLATFORM_NAME + ' desktop, GUI Copy action/queue/100% completion, rename and SHA-256 comparison, JPEG viewer, online-image download, ZIP/TAR/7z, external Drive menu, persisted copy pause/resume and offline handbook')
+                    image_format = 'WebP' if args.smoke_webp else 'JPEG'
+                    print('PASS: ' + PLATFORM_NAME + ' desktop, GUI Copy action/queue/100% completion, rename and SHA-256 comparison, ' + image_format + ' viewer, online-image download, ZIP/TAR/7z, external Drive menu, persisted copy pause/resume and offline handbook')
                 if args.smoke_report:
                     handle = window.windowHandle()
                     args.smoke_report.write_text(json.dumps(dict(ok=exit_status[0] == 0, platform=PLATFORM_NAME,
                         qt_platform=app.platformName(), window_exposed=handle is not None and handle.isExposed(),
                         offline_handbook=smoke_handbook,
-                        image=not window.preview_dialog.current_image.isNull(), download=smoke_download[0],
+                        image=not image.isNull(), webp_preview=smoke_webp, download=smoke_download[0],
                         gui_copy=smoke_copy['done'] and not smoke_copy['error'], localization=smoke_localization)), encoding='utf-8')
                 window.close()
         QTimer.singleShot(2000, finish)
