@@ -2436,3 +2436,32 @@ def test_exfat_destination_message_requires_confirmed_volume_identity(monkeypatc
     assert path in str(error.value)
     if observed is None or 'volume' in observed:
         assert 'Reconnect the original destination drive' in str(error.value)
+
+
+def test_snap_copy_when_mount_table_is_denied(fixture, monkeypatch):
+    from opencommander import filesystem, transfer_store
+
+    engine, source, target = fixture
+    file = source / 'file.txt'
+    file.write_bytes(b'Snap confinement copy')
+
+    def denied():
+        raise PermissionError('mount table denied')
+
+    monkeypatch.setattr(filesystem, 'linux_mounts', denied)
+    monkeypatch.setenv('SNAP_NAME', 'opencommander')
+    try:
+        identity = transfer_store.mount_identity(file)
+    except OSError as error:
+        if error.errno == errno.ENOTSUP:
+            pytest.skip('kernel lacks STATX_MNT_ID_UNIQUE')
+        raise
+    assert identity['device'].startswith('statx:')
+    assert transfer_store.same_volume(identity, transfer_store.mount_identity(target))
+    job = engine.transfers.create([file], target, 'keep', guards_for([file, target]))
+    assert engine.transfer([file], target, job_id=job['id'])
+    assert (target / file.name).read_bytes() == file.read_bytes()
+
+    monkeypatch.delenv('SNAP_NAME')
+    with pytest.raises(PermissionError):
+        transfer_store.mount_identity(file)

@@ -7,6 +7,7 @@ destination=$(realpath "${2:?Pass an existing output directory}")
 test "$(uname -m)" = x86_64
 stage=$(mktemp -d)
 trap 'rm -r -- "$stage"' EXIT
+chmod 0755 "$stage"
 
 mkdir -p "$stage"/{usr/lib,meta/gui,gnome-platform,gpu-2404}
 tar -xzf "$archive" --no-same-owner -C "$stage/usr/lib"
