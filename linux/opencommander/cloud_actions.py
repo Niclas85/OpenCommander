@@ -10,7 +10,7 @@ import unicodedata
 from urllib.parse import urlsplit
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QProgressBar, QApplication
+from PySide6.QtWidgets import QDialog, QMenu, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QProgressBar, QApplication
 from .external_cloud import root_for, config_for, remote_for
 from .i18n import text
 from .operations import Cancelled, SafetyError
@@ -277,7 +277,8 @@ def add_cloud_actions(menu, pane):
     language = main.language
     provider_site = text(language, 'connection_provider_site')
     menu.addSeparator()
-    submenu = menu.addMenu('Online · ' + profile.get('name', profile.get('label', 'Cloud')))
+    submenu = QMenu('Online · ' + profile.get('name', profile.get('label', 'Cloud')), menu)
+    menu.addMenu(submenu)
     supported = profile['kind'] in LINK_PROVIDERS
     single_item = len(entries) == 1 and bool(relative)
     # Keep path copying available even when the listing cannot verify the object and its version.
