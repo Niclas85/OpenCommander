@@ -1,6 +1,6 @@
 # OpenCommander für Ubuntu und Debian mit APT
 
-Der signierte Paketkanal bietet OpenCommander 0.3.25rc15 für Ubuntu 22.04 LTS (Jammy), Ubuntu 24.04 LTS (Noble), Ubuntu 26.04 LTS (Resolute), Debian 12 (Bookworm) und Debian 13 (Trixie). APT installiert die passende Qt-Laufzeit automatisch. Die Paketquelle gehört zum OpenCommander-Projekt. Die genannten Versionen werden auf amd64 unterstützt. ARM64-Pakete gibt es für Ubuntu 24.04 LTS und Debian 13.
+Der signierte Paketkanal bietet OpenCommander 0.3.25rc15 für Ubuntu 22.04 LTS (Jammy), Ubuntu 24.04 LTS (Noble), Ubuntu 26.04 LTS (Resolute), Debian 12 (Bookworm) und Debian 13 (Trixie). APT installiert die passende Qt-Laufzeit automatisch. Die Paketquelle gehört zum OpenCommander-Projekt. Alle genannten Distributionen werden auf amd64 und ARM64 unterstützt.
 
 ## Einmalige Einrichtung
 
@@ -13,6 +13,10 @@ dir=$(mktemp -d)
 cd "$dir"
 . /etc/os-release
 case "${ID:-}:${VERSION_CODENAME:-}:$(dpkg --print-architecture)" in
+  ubuntu:jammy:arm64)
+    source_file=opencommander-jammy-arm64.sources
+    source_hash=e2fd41c93617bbb196bb67ad1c2b4db4047a1be74b0b316f00c95fb8ef760ad8
+    ;;
   ubuntu:jammy:amd64)
     source_file=opencommander-jammy.sources
     source_hash=e330a5fa6524b5b0c3591764e698b6a7b405344d8b8fb001dfa33ca599e83a93
@@ -25,9 +29,17 @@ case "${ID:-}:${VERSION_CODENAME:-}:$(dpkg --print-architecture)" in
     source_file=opencommander.sources
     source_hash=d95ae2e2dc817d17d52d14fc868fb86e11ad43513049e0ed6d80326152d4d7ce
     ;;
+  ubuntu:resolute:arm64)
+    source_file=opencommander-resolute-arm64.sources
+    source_hash=a705aa3ae9032587cfa1216979f10645ab12a59746c877b65c081f7e094d8ed2
+    ;;
   ubuntu:resolute:amd64)
     source_file=opencommander-resolute.sources
     source_hash=895aa99fbd44a7dd7b17ef63c747be1228b3419d8a92001e0f4423125c71dcfb
+    ;;
+  debian:bookworm:arm64)
+    source_file=opencommander-bookworm-arm64.sources
+    source_hash=3c3e2d8243bcf2e2f213e40d2aa01c473fe2d961c48b141faddf5fa640790684
     ;;
   debian:bookworm:amd64)
     source_file=opencommander-bookworm.sources

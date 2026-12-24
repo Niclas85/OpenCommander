@@ -1,19 +1,27 @@
-Architectures: amd64
+Architectures: amd64 arm64
 Codename: bookworm
 Components: main
-Date: Thu, 24 Dec 2026 14:52:53 +0000
+Date: Thu, 24 Dec 2026 15:38:01 +0000
 Label: OpenCommander Preview
 Origin: OpenCommander
 Suite: bookworm
 MD5Sum:
  21c22fb658bd8017d5a071d260465ac5             1732 main/binary-amd64/Packages
  e23aa6588600dd3404cd8908b247c3f4              880 main/binary-amd64/Packages.gz
+ 6ef25974d92b3aa8a23d42665ad9218b             1732 main/binary-arm64/Packages
+ 462f2a96cdb2cc3c1dde4ca52fcfe3c8              881 main/binary-arm64/Packages.gz
 SHA1:
  9b364b6ec2115718dc93acd6bcdd5250aa73412e             1732 main/binary-amd64/Packages
  ca79ead560e2c6f7db1fabd72b88cf9fbd7ce668              880 main/binary-amd64/Packages.gz
+ cc411002f949ddeb211597f654781330c114b415             1732 main/binary-arm64/Packages
+ fbb010b21b391200f1eb76aeac809cf911ac7500              881 main/binary-arm64/Packages.gz
 SHA256:
  732699174ca94590f15ce6785796750b1aa8cda0aa14cee88a2475706d254ba4             1732 main/binary-amd64/Packages
  f940b4604f45414875994d8e7721ab9fe508a04eefed7baeeab74a257df61324              880 main/binary-amd64/Packages.gz
+ 82c470d3b4f033d82d1d5cd4ea70157a108562c4952026632b0e2cbd91836876             1732 main/binary-arm64/Packages
+ a51e4c1770bc638af9c545417e2eef28df8a048b9f78a767b517f314bc71d053              881 main/binary-arm64/Packages.gz
 SHA512:
  ba684b54dbb4e2fc2555aecc8a2542d14193a78b56986697b83a540c82e96d1caf7bb12574860ae6f715d5ac20a5af45c888a416e577633fba9c4da9a00ec0a8             1732 main/binary-amd64/Packages
  438177357ccc72966b916c87d9d79caf82e7d319dcc54f9ab8230e7b565365d2b92ae00720c8758cdbdbb37083ae944cf78d5923b648b22e9f68bdb256e3939c              880 main/binary-amd64/Packages.gz
+ aaab9ccc869828d841b2f0e557f86d52874b299aca6e7b8c6bb54a0f794a903bca72bf926009e730a2c2e97965a9d6df34a9c15e47eadbc3715e6dc988e51ed5             1732 main/binary-arm64/Packages
+ b211ba84f1da63f2de5e23acaec5f9bac95d04ed4877c0c68ca3f1068ff5096efdbc99b72affdf70c1abd7df2bfa68a7db0b80863a443c0431d002e1080032d7              881 main/binary-arm64/Packages.gz

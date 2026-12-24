@@ -16,3 +16,8 @@ d978b0789b853b24614303490e0ed71021b3ec89bcc3ed0e0dce0c775fd48f8c  opencommander-
 c0e1655b74fe1be8d82c81798caa8e4e4b3b34d57e15c8ecab68d9c9006cf113  opencommander-trixie-arm64.sources
 7e2d651d29211a991eca6c5c370a4776edc471c67f0bc7991971f1d51830ed0a  pool/main/o/opencommander/opencommander-qt_0.3.25~rc15-2~ubuntu24.04.1_arm64.deb
 44ab16d566c7d7923403101537133d367bdeb48226e910e0a1f5a54afa995da2  pool/main/o/opencommander/opencommander_0.3.25~rc15-2~ubuntu24.04.1_arm64.deb
+e2fd41c93617bbb196bb67ad1c2b4db4047a1be74b0b316f00c95fb8ef760ad8  opencommander-jammy-arm64.sources
+3c3e2d8243bcf2e2f213e40d2aa01c473fe2d961c48b141faddf5fa640790684  opencommander-bookworm-arm64.sources
+a705aa3ae9032587cfa1216979f10645ab12a59746c877b65c081f7e094d8ed2  opencommander-resolute-arm64.sources
+a5b69ce14c7b87278e16714caa71822ce202af9ba81004d564b37ea449e2d1a6  pool/main/o/opencommander/opencommander-qt_0.3.25~rc15-1~jammy22.04.1_arm64.deb
+545be98075db026f4fe414996f56ee02a571618b1ff674c473084426394f46eb  pool/main/o/opencommander/opencommander_0.3.25~rc15-1~jammy22.04.1_arm64.deb
