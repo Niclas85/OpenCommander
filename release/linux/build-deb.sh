@@ -22,7 +22,6 @@ architecture=${OPENCOMMANDER_DEB_ARCH:-$(dpkg --print-architecture)}
 case "$architecture" in
     amd64) elf_machine='Advanced Micro Devices X86-64' ;;
     arm64)
-        test "${5:-modern}" = modern
         elf_machine='AArch64'
         ;;
     *) printf 'Unsupported Debian architecture: %s\n' "$architecture" >&2; exit 1 ;;

@@ -1,0 +1,119 @@
+name: OpenCommander ARM64 additional APT suites
+on:
+  push:
+    branches: [codex/arm64-rc15-next]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: legacy
+            runner: ubuntu-22.04-arm
+            version: 0.3.25~rc15-1~jammy22.04.1
+            targets: >-
+              jammy=ubuntu@sha256:477286735e8d748f06cd3ed2891148bf5cdd1cd1651f1ec6931b79b5d308c056
+              bookworm=debian@sha256:898b9f95fe67a02cfcc6bf94ad4876c4294e434edc9052e858cb430c2af40ec5
+          - profile: modern
+            runner: ubuntu-24.04-arm
+            version: 0.3.25~rc15-2~ubuntu24.04.1
+            targets: resolute=ubuntu@sha256:342e1ed93443c2aa3cc044a6aea80973526c163f0944115564890a18de7d2ace
+    steps:
+      - uses: actions/checkout@v4
+      - if: matrix.profile == 'legacy'
+        name: Install Jammy build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends apt-utils             gcc libc6-dev binutils fonts-dejavu-core libfuse3-3 libarchive13 libgl1 libegl1             libxkbcommon0 libx11-6 libxcb1 libglib2.0-0 libfontconfig1 libdbus-1-3             libxkbcommon-x11-0 libx11-xcb1 libxrender1 libpulse0 libxrandr2 libxcb-cursor0             libxcb-icccm4 libxcb-keysyms1 libxcb-xkb1 libxcb-image0 libxcb-render-util0             libxcb-res0 libxcb-shape0 libxcb-sync1 libxcb-xfixes0 libxcb-util1
+      - if: matrix.profile == 'legacy'
+        name: Build and package legacy ARM64
+        env:
+          OPENCOMMANDER_BUILD_COMMIT: ${{ github.sha }}
+        run: |
+          test "$(dpkg --print-architecture)" = arm64
+          mkdir -p "$RUNNER_TEMP/oc-python"
+          curl -fsSL --retry 2 \
+            'https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz' \
+            -o "$RUNNER_TEMP/python.tar.gz"
+          printf '%s  %s\n' 377068f63325422b75679c9c1b3f9a73d5630ea545b289cfe4bc6b969dfd1c20 \
+            "$RUNNER_TEMP/python.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/python.tar.gz" --strip-components=1 -C "$RUNNER_TEMP/oc-python"
+          export PATH="$RUNNER_TEMP/oc-python/bin:$PATH"
+          export OPENCOMMANDER_BUILD_PROFILE=legacy-arm64
+          bash linux/build.sh
+          mkdir -p arm64-validation/repository/pool/main/o/opencommander
+          result=linux/artifacts/OpenCommander-linux-aarch64.verification.json
+          digest=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha256"])' "$result")
+          SOURCE_DATE_EPOCH=1798113600 bash release/linux/build-deb.sh             linux/artifacts/OpenCommander-linux-aarch64.tar.gz             arm64-validation/repository/pool/main/o/opencommander             '0.3.25~rc15-1~jammy22.04.1' "$digest" legacy "$RUNNER_TEMP/oc-python/lib/python3.12/LICENSE.txt"
+          cp "$result" arm64-validation/
+          (cd arm64-validation/repository; apt-ftparchive packages pool > Packages)
+      - if: matrix.profile == 'modern'
+        name: Fetch the released and verified ARM64 packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends apt-utils
+          mkdir -p arm64-validation/repository/pool/main/o/opencommander
+          cd arm64-validation/repository
+          for name in opencommander opencommander-qt; do
+            deb="pool/main/o/opencommander/${name}_0.3.25~rc15-2~ubuntu24.04.1_arm64.deb"
+            curl -fsSL --retry 2 "https://raw.githubusercontent.com/Niclas85/OpenCommander/d3a0878ce0b6657761dab83a834d7436a3917b28/$deb" -o "$deb"
+          done
+          cat <<'SUMS' | sha256sum -c -
+          44ab16d566c7d7923403101537133d367bdeb48226e910e0a1f5a54afa995da2  pool/main/o/opencommander/opencommander_0.3.25~rc15-2~ubuntu24.04.1_arm64.deb
+          7e2d651d29211a991eca6c5c370a4776edc471c67f0bc7991971f1d51830ed0a  pool/main/o/opencommander/opencommander-qt_0.3.25~rc15-2~ubuntu24.04.1_arm64.deb
+          SUMS
+          apt-ftparchive packages pool > Packages
+      - name: Verify requested ARM64 distributions
+        shell: bash
+        run: |
+          set -euo pipefail
+          for target in ${{ matrix.targets }}; do
+            suite=${target%%=*}
+            image=${target#*=}
+            mkdir -p "arm64-validation/$suite"
+            docker run --rm --platform linux/arm64               -v "$PWD/arm64-validation/repository:/repository:ro"               -v "$PWD/arm64-validation/$suite:/qa" "$image" sh -euxc '
+              test "$(dpkg --print-architecture)" = arm64
+              cat /etc/os-release
+              echo "deb [trusted=yes] file:/repository ./" > /etc/apt/sources.list.d/opencommander-validation.list
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update
+              apt-get install -y --no-install-recommends opencommander=${{ matrix.version }} xvfb x11-utils
+              dpkg --verify opencommander opencommander-qt
+              /usr/bin/opencommander --version
+              useradd -m tester
+              chown tester /qa
+              runuser -u tester -- sh -eu -c "
+                ulimit -c 0
+                export DISPLAY=:93 XDG_RUNTIME_DIR=/tmp/opencommander-runtime QT_QPA_PLATFORM=xcb LC_ALL=C.UTF-8
+                mkdir -m 700 \$XDG_RUNTIME_DIR
+                Xvfb :93 -screen 0 1280x800x24 -nolisten tcp >/qa/xvfb.log 2>&1 &
+                for i in \$(seq 1 30); do xdpyinfo >/dev/null 2>&1 && break; sleep .2; done
+                mkdir /qa/source /qa/target
+                echo synthetic >/qa/source/test.txt
+                /usr/bin/opencommander --left /qa/source --right /qa/target --state-dir /qa/normal-state >/qa/normal.log 2>&1 &
+                pid=\$!
+                for i in \$(seq 1 40); do
+                  xwininfo -root -tree | grep -F OpenCommander >/qa/windows.txt && break
+                  sleep .2
+                done
+                test -s /qa/windows.txt
+                kill \$pid
+                timeout 120 /usr/bin/opencommander --smoke-test --left /qa/source --right /qa/target --state-dir /qa/smoke-state --smoke-report /qa/smoke.json
+                cat /qa/smoke.json
+              "
+              chown -R 1001:1001 /qa
+            ' 2>&1 | tee "arm64-validation/$suite.log"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opencommander-rc15-arm64-${{ matrix.profile }}
+          path: |
+            arm64-validation/repository
+            arm64-validation/OpenCommander-linux-aarch64.verification.json
+            arm64-validation/*.log
+            arm64-validation/*/smoke.json
+            arm64-validation/*/windows.txt
