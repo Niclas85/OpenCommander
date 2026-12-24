@@ -124,6 +124,12 @@ def describe(operation, language='de', *, path_label=str):
             lines.append('Rücknahme teilweise ausgeführt; Wiederherstellung noch offen.' if german
                          else 'Partially undone; restoration still pending.')
         lines.append('')
+    if operation.get('label') == 'provider_trash':
+        if operation.get('trash_unconfirmed'):
+            lines.append(label('history_trash_unconfirmed'))
+            lines.extend('• ' + name for name in operation['trash_unconfirmed'])
+        if provider := PROVIDER_NAMES.get(operation.get('provider')):
+            lines.append(label('provider_trash_restore_hint').format(provider=provider))
     lines.extend(diagnostic_lines(operation, language))
     return '\n'.join(lines).strip()
 

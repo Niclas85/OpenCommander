@@ -1,0 +1,70 @@
+{
+  "onedrive": {
+    "kind": "onedrive",
+    "route": "key",
+    "commit": "7f1510325945679c0d32a26985c8a535dfb142e9",
+    "sha256": "2e2676c25e06fb4a917657146f798e8ffcbc32432fda1460e6f07f0cca175bc0",
+    "cancel_verified": true,
+    "restart": true,
+    "control": true,
+    "private_trash_empty": true,
+    "persisted": 1,
+    "confirmed": {
+      "provider": "onedrive",
+      "recorded": 1798108778.4915912,
+      "no_backup": true,
+      "route": "key",
+      "immediate": true,
+      "refresh": true
+    },
+    "browser_objects": 2,
+    "web_restore": true,
+    "control_equal": true,
+    "app_restart_visible": "control only",
+    "before_and_after_sha256": {
+      "A.txt": "050ad6653384e664f7e28b3a526069ee1765a070703eb6c4758161ad5c0d30cf",
+      "B/inside.txt": "d32d12c13351c165222998f24c0f14cd842bb31d38d3caafbf3eeeb8a18a6661",
+      "Z-control.txt": "1545cb3b429041228123413f6c8a9e693a1fb2961e4a90dbc45e282dcd46beb1"
+    },
+    "restored_folders": [
+      "B"
+    ]
+  },
+  "servers": [
+    {
+      "server": "smb",
+      "package_sha256": "2e2676c25e06fb4a917657146f798e8ffcbc32432fda1460e6f07f0cca175bc0",
+      "commit": "7f1510325945679c0d32a26985c8a535dfb142e9",
+      "step": "passed",
+      "size": 25,
+      "expected": "aa9c0022c72c58ead7d4f772f54c50cc69256db83e6f1c88257b7729351848d9",
+      "actual": "aa9c0022c72c58ead7d4f772f54c50cc69256db83e6f1c88257b7729351848d9",
+      "undo": true,
+      "source_unchanged": true
+    },
+    {
+      "server": "pcloud-dav",
+      "package_sha256": "2e2676c25e06fb4a917657146f798e8ffcbc32432fda1460e6f07f0cca175bc0",
+      "commit": "7f1510325945679c0d32a26985c8a535dfb142e9",
+      "step": "passed",
+      "size": 32,
+      "expected": "ea51dde6007e03dcc93bd7d76fe8f367e1598aa2d36bc64bfb5de9d4c4f3bda5",
+      "actual": "ea51dde6007e03dcc93bd7d76fe8f367e1598aa2d36bc64bfb5de9d4c4f3bda5",
+      "undo": true,
+      "source_unchanged": true
+    }
+  ],
+  "images": {
+    "dialog-od/confirm1.png": "b77f2843f8344fff1ba0688d0548356735730790813517cd26825ba7de10678c",
+    "dialog-od/immediate1.png": "fbefc270345c7b927e4477e453b52c9c215fbdc538a33a46dc2a1259c5241909",
+    "dialog-od/refresh1.png": "fbefc270345c7b927e4477e453b52c9c215fbdc538a33a46dc2a1259c5241909",
+    "dialog-od/restart.png": "673a6761c8d3e717f14f899948cc233dcc5ba17ec05fa9d3920e107acad99d61",
+    "dialog-od/selection1.png": "664b2ec20ee4a36d1ee5dcca3a8ed36af9dcc336ce2e307418c8fc233d8bff6b",
+    "ui-true/icloud.png": "0a63a12c9b9115a0ba558f242783ee7211c298eb065f3555649b4052cfd031f0",
+    "ui-true/main.png": "c5d620f539b0100aff0bd773802b075e37f1db63b1097880dc65595841d38db2",
+    "ui-true/search.png": "24930692ed5f65b20091317cc2b9712a0f35c70bcba210b78cbdd3f69da206ff",
+    "ui-false/icloud.png": "84852e93136fcca085fcbf9d1419c71ae139fc7988a7647d74c23de96b7050ab",
+    "ui-false/main.png": "1f7fd0c33fda752753bd7fef4f75f9249e4b5e10a4242bb27f57e2c3ed99f273",
+    "ui-false/search.png": "fc5daa15f38c845f66ffbe8ce7d8159101d90b0d107ab66e5e48aa637a8ca04a"
+  }
+}

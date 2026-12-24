@@ -531,6 +531,13 @@ def test_provider_trash_records_confirmed_items_when_second_request_fails(tmp_pa
     [operation] = FileEngine(main.state_dir).history
     assert [row['source'] for row in operation['records']] == [str(entries[0].path)]
     assert 'not confirmed' in operation['error']
+    from opencommander.history_ui import describe
+    assert operation['trash_unconfirmed'] == [entries[1].name]
+    for language, heading in [('de', 'Für diese Elemente fehlt die Bestätigung'),
+                              ('en', 'No confirmation for these items')]:
+        confirmed, pending = describe(operation, language).split(heading)
+        assert entries[0].name in confirmed and entries[1].name not in confirmed
+        assert entries[1].name in pending and 'OneDrive' in pending
 
 
 @pytest.mark.parametrize(('field', 'value'), [('ID', 'replacement-id'), ('Hashes', {'sha1': 'changed'})])

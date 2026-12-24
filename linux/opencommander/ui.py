@@ -2913,6 +2913,21 @@ class MainWindow(QMainWindow):
             kinds = {(location(self, entry.path) or {}).get('kind') for entry in entries}
             if len(kinds) == 1 and (service := PROVIDER_NAMES.get(next(iter(kinds)))):
                 text += '\n' + self.tr_key('provider_trash_restore_hint').format(provider=service)
+            names = [entry.name for entry in entries]
+            summary = '\n'.join(names[:6])
+            if len(names) > 6:
+                summary += f'\n… (+{len(names) - 6})'
+            box = QMessageBox(QMessageBox.Question, self.tr_key(title), text,
+                              QMessageBox.Yes | QMessageBox.Cancel, parent or self)
+            box.setTextFormat(Qt.PlainText)
+            box.setInformativeText(summary)
+            if len(names) > 6:
+                box.setDetailedText('\n'.join(names))
+            box.button(QMessageBox.Yes).setText(self.tr_key(title))
+            box.button(QMessageBox.Cancel).setText(self.tr_key('cancel'))
+            box.setDefaultButton(QMessageBox.Cancel)
+            box.setEscapeButton(QMessageBox.Cancel)
+            return box.exec() == QMessageBox.Yes
         if len(entries) == 1:
             text += '\n' + str(entries[0].path)
         return QMessageBox.question(parent or self, self.tr_key(title), text,
@@ -3804,8 +3819,11 @@ class MainWindow(QMainWindow):
         self.places_manage.setAccessibleName(manage_places)
         self.places_manage.setToolTip(manage_places)
         for key, action in self.actions.items():
-            action.setText(self.tr_key(key))
-            action.setToolTip(self.tr_key(key) + (f' ({action.shortcut().toString()})' if not action.shortcut().isEmpty() else ''))
+            label = self.tr_key(key)
+            if key == 'trash':
+                label = {'de': 'Löschen', 'en': 'Delete'}.get(self.language, label)
+            action.setText(label)
+            action.setToolTip(label + (f' ({action.shortcut().toString()})' if not action.shortcut().isEmpty() else ''))
         self.actions['history'].setText(self.tr_key('history') + (' −' if self.history_dock.isVisible() else ' +'))
         self.mode.set_labels(self.tr_key('copy'), self.tr_key('move'))
         self.hidden_checkbox.setText(self.tr_key('hidden'))

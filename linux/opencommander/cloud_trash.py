@@ -414,9 +414,13 @@ def execute(main, profile, entries, engine, *, acknowledged=None):
                 listings.note_provider_trash(entry.path, entry.cloud_stamp)
             engine.record_provider_trash(operation, entry.path, PROVIDER_NAMES[kind])
     except (SafetyError, cloud_listing.CloudError, Cancelled) as error:
-        if not operation['records']:
+        confirmed = len(operation['records'])
+        if not confirmed:
             raise
-        raise SafetyError(f'{len(operation["records"])}/{len(targets)} · {error}') from None
+        # The failing call may have reached the provider. Keep unconfirmed
+        # names separate from acknowledged records, including after a restart.
+        operation['trash_unconfirmed'] = [entry.name for _, entry in targets[confirmed:]]
+        raise SafetyError(f'{confirmed}/{len(targets)} · {error}') from None
     finally:
         engine.finish(operation)
     return operation

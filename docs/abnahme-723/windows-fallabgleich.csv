@@ -1,0 +1,159 @@
+﻿ID;Priorität;Fall;Registerstand v197;Prüfung auf Windows-PC;Fehlender Nachweis
+START-01;P0;Portables Paket starten;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Installation, Start und Integration
+START-02;P1;Installation im Benutzerkonto;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Installation, Start und Integration
+START-03;P0;Erster Start: Standardprogramm zustimmen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Installation, Start und Integration
+START-04;P1;Standardprogramm ablehnen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Installation, Start und Integration
+START-05;P1;Zweite Instanz und Ordnerübergabe;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Installation, Start und Integration
+START-06;P1;Startargumente und Sonderzeichen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Installation, Start und Integration
+START-07;P1;Einstellungen nach Neustart;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Installation, Start und Integration
+START-08;P1;Versionswechsel mit bestehendem Profil;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Installation, Start und Integration
+START-09;P2;Fehlende optionale Komponenten;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Installation, Start und Integration
+NAV-01;P0;Unabhängige Bereiche und aktives Ziel;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Navigation und Dateibereiche
+NAV-02;P1;Ordnerbaum und lange Namen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Navigation und Dateibereiche
+NAV-03;P0;Eine Ebene hoch und Herkunft markieren;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Navigation und Dateibereiche
+NAV-04;P1;Zurück und Vorwärts;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Navigation und Dateibereiche
+NAV-05;P1;Pfad direkt eingeben;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Navigation und Dateibereiche
+NAV-06;P1;Sortieren und Filtern;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Navigation und Dateibereiche
+NAV-07;P1;Mehrfachauswahl;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Navigation und Dateibereiche
+NAV-08;P1;Versteckte Dateien und Aktualisierung;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Navigation und Dateibereiche
+NAV-09;P0;Kontextmenü auf Datei und leerer Fläche;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Navigation und Dateibereiche
+NAV-10;P1;Laden abbrechen und weiter navigieren;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Navigation und Dateibereiche
+NAV-11;P1;Verbindung im Bereichstitel;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Navigation und Dateibereiche
+PLACE-01;P0;Ort direkt öffnen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Orte, Symbole und Reihenfolge
+PLACE-02;P1;Dienstsymbole zuordnen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Orte, Symbole und Reihenfolge
+PLACE-03;P1;Mit Ziehbild umordnen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Orte, Symbole und Reihenfolge
+PLACE-04;P1;Reihenfolge per Kontextmenü;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Orte, Symbole und Reihenfolge
+PLACE-05;P1;Reihenfolge dauerhaft speichern;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Orte, Symbole und Reihenfolge
+PLACE-06;P1;Geräteaktualisierung während Ziehen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Orte, Symbole und Reihenfolge
+PLACE-07;P1;Datei nicht als Ort verschieben;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Orte, Symbole und Reihenfolge
+PLACE-08;P1;Favorit bearbeiten, ausblenden, entfernen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Orte, Symbole und Reihenfolge
+FILE-01;P0;Kopieren mit F5;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Dateiaktionen und Konflikte
+FILE-02;P0;Verschieben mit F6;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Dateiaktionen und Konflikte
+FILE-03;P0;Drag-and-drop folgt Toggle;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Dateiaktionen und Konflikte
+FILE-04;P1;F5/F6 unabhängig vom Toggle;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Dateiaktionen und Konflikte
+FILE-05;P1;Zwischenablage;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Dateiaktionen und Konflikte
+FILE-06;P0;Lokaler Namenskonflikt;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Dateiaktionen und Konflikte
+FILE-07;P0;Online-Namenskonflikt;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Dateiaktionen und Konflikte
+FILE-08;P1;Umbenennen und neuer Ordner;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Dateiaktionen und Konflikte
+FILE-09;P0;Gefährliche Pfadkombinationen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Dateiaktionen und Konflikte
+FILE-10;P1;Öffnen und Öffnen mit;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Dateiaktionen und Konflikte
+FILE-11;P0;Fehlende Rechte und voller Datenträger;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Dateiaktionen und Konflikte
+FILE-12;P0;NAS-Metadatenfehler als Regression;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Dateiaktionen und Konflikte
+JOB-01;P0;Fortschritt vollständig;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Warteschlange, Parallelität und Bedienbarkeit
+JOB-02;P1;Zeitformate und Grenzwerte;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Warteschlange, Parallelität und Bedienbarkeit
+JOB-03;P0;Mehrere Aufträge und Parallelität;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Warteschlange, Parallelität und Bedienbarkeit
+JOB-04;P0;Überlappende Pfade schützen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Warteschlange, Parallelität und Bedienbarkeit
+JOB-05;P0;Pausierte Aufträge reservieren Pfade;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Warteschlange, Parallelität und Bedienbarkeit
+JOB-06;P0;GUI während langsamer Kopie;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Warteschlange, Parallelität und Bedienbarkeit
+JOB-07;P0;Einzelne Pause reagiert;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Warteschlange, Parallelität und Bedienbarkeit
+JOB-08;P0;Abbrechen reagiert;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Warteschlange, Parallelität und Bedienbarkeit
+JOB-09;P0;Alle pausieren und fortsetzen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Warteschlange, Parallelität und Bedienbarkeit
+JOB-10;P1;Einzelnen Vorgang minimieren;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Warteschlange, Parallelität und Bedienbarkeit
+JOB-11;P1;Viele Karten und globale Ansicht;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Warteschlange, Parallelität und Bedienbarkeit
+JOB-12;P0;Unabhängig löschen während Kopie;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Warteschlange, Parallelität und Bedienbarkeit
+JOB-13;P0;Schnelle wiederholte Steuerung;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Warteschlange, Parallelität und Bedienbarkeit
+REC-01;P0;Geordnet schließen und später fortsetzen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Neustart, Unterbrechung und Datenintegrität
+REC-02;P0;Explizit pausiert neu starten;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Neustart, Unterbrechung und Datenintegrität
+REC-03;P0;Unerwarteter Prozessabbruch;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Neustart, Unterbrechung und Datenintegrität
+REC-04;P0;Lokale Teildatei fortsetzen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Neustart, Unterbrechung und Datenintegrität
+REC-05;P0;rclone-Teildatei ohne Append;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Neustart, Unterbrechung und Datenintegrität
+REC-06;P0;Manipulierter Zwischenstand;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Neustart, Unterbrechung und Datenintegrität
+REC-07;P0;Quelle während Pause geändert;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Neustart, Unterbrechung und Datenintegrität
+REC-08;P0;Quelle oder Ziel nicht verfügbar;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Neustart, Unterbrechung und Datenintegrität
+REC-09;P0;Anderes Laufwerk am gleichen Pfad;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Neustart, Unterbrechung und Datenintegrität
+REC-10;P0;Verschieben: Cleanup unterbrechen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Neustart, Unterbrechung und Datenintegrität
+REC-11;P0;Abbruch bei offline befindlichem Ziel;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Neustart, Unterbrechung und Datenintegrität
+REC-12;P1;Beschädigtes Testjournal;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Neustart, Unterbrechung und Datenintegrität
+TRASH-01;P0;Entfernen und Bestätigung;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Papierkorb, Historie und Rückgängig
+TRASH-02;P0;Dropbox-Datei bleibt nicht stehen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Papierkorb, Historie und Rückgängig
+TRASH-03;P0;Cache-Rennen nach Entfernen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Papierkorb, Historie und Rückgängig
+TRASH-04;P0;Aus Papierkorb wiederherstellen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Papierkorb, Historie und Rückgängig
+TRASH-05;P0;Undo für jede mutierende Operation;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Papierkorb, Historie und Rückgängig
+TRASH-06;P0;Undo mit nachträglich geändertem Ziel;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Papierkorb, Historie und Rückgängig
+TRASH-07;P0;Undo abbrechen und erneut versuchen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Papierkorb, Historie und Rückgängig
+TRASH-08;P1;Historieninformationen und Bilder;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Papierkorb, Historie und Rückgängig
+TRASH-09;P1;Große Historie;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Papierkorb, Historie und Rückgängig
+TRASH-10;P1;Papierkorb offline und Rechtefehler;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Papierkorb, Historie und Rückgängig
+AUTH-01;P0;OAuth für drei Dienste;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Anmeldung und Profilverwaltung
+AUTH-02;P1;Anmeldebrowser wieder nach vorn;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Anmeldung und Profilverwaltung
+AUTH-03;P0;Abgebrochene und abgelehnte Anmeldung;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Anmeldung und Profilverwaltung
+AUTH-04;P0;OneDrive-Auswahl;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Anmeldung und Profilverwaltung
+AUTH-05;P0;iCloud mit Zwei-Faktor-Anmeldung;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Anmeldung und Profilverwaltung
+AUTH-06;P1;iCloud-Fehler und Webzugriff;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Anmeldung und Profilverwaltung
+AUTH-07;P0;Verbindungen nach Neustart;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Anmeldung und Profilverwaltung
+AUTH-08;P1;Name ändern und Verknüpfung entfernen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Anmeldung und Profilverwaltung
+AUTH-09;P1;Google eigene OAuth-Konfiguration;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Anmeldung und Profilverwaltung
+AUTH-10;P0;Trennen und erneutes Verbinden;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Anmeldung und Profilverwaltung
+CLOUD-01;P0;Erste Liste und Warmstart;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Dateien, Live-Zugriff und Freigaben
+CLOUD-02;P0;Google-Drive-Hänger als Regression;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Dateien, Live-Zugriff und Freigaben
+CLOUD-03;P0;Online-Grundoperationen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Dateien, Live-Zugriff und Freigaben
+CLOUD-04;P0;Netzausfall und Wiederkehr;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Dateien, Live-Zugriff und Freigaben
+CLOUD-05;P0;Abgelaufene Autorisierung;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Dateien, Live-Zugriff und Freigaben
+CLOUD-06;P1;Rate-Limit und temporäre Fehler;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Dateien, Live-Zugriff und Freigaben
+CLOUD-07;P1;Parallele identische Listen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Dateien, Live-Zugriff und Freigaben
+CLOUD-08;P1;Externe rclone-Einbindung;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Dateien, Live-Zugriff und Freigaben
+CLOUD-09;P0;Teilen bei Drive, OneDrive, Dropbox;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Dateien, Live-Zugriff und Freigaben
+CLOUD-10;P0;Keine Freigabe ohne Zustimmung;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Dateien, Live-Zugriff und Freigaben
+CLOUD-11;P1;iCloud, Weböffnung und Online-Pfad;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Dateien, Live-Zugriff und Freigaben
+CLOUD-12;P0;Writeback-Mount korrekt beurteilen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Cloud-Dateien, Live-Zugriff und Freigaben
+SERVER-01;P0;SFTP mit Passwort;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für SFTP, FTP, FTPS und Netzwerkorte
+SERVER-02;P0;SFTP mit privatem Schlüssel;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für SFTP, FTP, FTPS und Netzwerkorte
+SERVER-03;P1;Verschlüsselter Schlüssel und Agent;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für SFTP, FTP, FTPS und Netzwerkorte
+SERVER-04;P0;Unbekannter/geänderter Hostschlüssel;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für SFTP, FTP, FTPS und Netzwerkorte
+SERVER-05;P1;Ungültige Schlüssel und Eingaben;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für SFTP, FTP, FTPS und Netzwerkorte
+SERVER-06;P0;Passwort speichern optional;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für SFTP, FTP, FTPS und Netzwerkorte
+SERVER-07;P0;FTP und FTPS;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für SFTP, FTP, FTPS und Netzwerkorte
+SERVER-08;P0;SMB/NAS;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für SFTP, FTP, FTPS und Netzwerkorte
+SERVER-09;P1;Serverprofil bearbeiten;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für SFTP, FTP, FTPS und Netzwerkorte
+DEVICE-01;P0;Datenträger entdecken;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Datenträger und Dateisysteme
+DEVICE-02;P1;Mount und Auswerfen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Datenträger und Dateisysteme
+DEVICE-03;P0;Datenträger während Kopie verlieren;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Datenträger und Dateisysteme
+DEVICE-04;P0;NTFS lesen und schreiben;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Datenträger und Dateisysteme
+DEVICE-05;P1;Mountfehler verständlich anzeigen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Datenträger und Dateisysteme
+DEVICE-06;P1;Dateisystemvarianten;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Datenträger und Dateisysteme
+MEDIA-01;P0;JPG-Absturzregression;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Vorschau, Thumbnails und Medien
+MEDIA-02;P0;Online-JPG und Thumbnails;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Vorschau, Thumbnails und Medien
+MEDIA-03;P1;Bildformate und defekte Dateien;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Vorschau, Thumbnails und Medien
+MEDIA-04;P0;Video online mit Ladeanzeige;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Vorschau, Thumbnails und Medien
+MEDIA-05;P1;Bedienelemente nach Medientyp;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Vorschau, Thumbnails und Medien
+MEDIA-06;P0;Schneller Wechsel und Schließen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Vorschau, Thumbnails und Medien
+MEDIA-07;P0;Löschen in der Vorschau;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Vorschau, Thumbnails und Medien
+MEDIA-08;P1;Vorschau letzter/erster Eintrag;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Vorschau, Thumbnails und Medien
+MEDIA-09;P1;Größen- und Zeitlimits;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Vorschau, Thumbnails und Medien
+MEDIA-10;P1;Text und Binärvorschau;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Vorschau, Thumbnails und Medien
+MEDIA-11;P1;Archiv-Medien;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Vorschau, Thumbnails und Medien
+MEDIA-12;P1;Thumbnail-Last und Cache;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Vorschau, Thumbnails und Medien
+ARCH-01;P0;Unterstützte Formate öffnen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Archive und sichere Extraktion
+ARCH-02;P0;Gezielt und vollständig entpacken;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Archive und sichere Extraktion
+ARCH-03;P1;ZIP erstellen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Archive und sichere Extraktion
+ARCH-04;P1;Konflikte und Undo beim Extrahieren;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Archive und sichere Extraktion
+ARCH-05;P0;Traversal und absolute Pfade;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Archive und sichere Extraktion
+ARCH-06;P0;Archivbomben und Sonderdateien;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Archive und sichere Extraktion
+ARCH-07;P1;Kaputt, leer und verschlüsselt;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Archive und sichere Extraktion
+ARCH-08;P1;Read-only im Archiv;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Archive und sichere Extraktion
+TOOLS-01;P1;Rekursive Suche;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Suche, Vergleich und Mehrfach-Umbenennen
+TOOLS-02;P1;Suche abbrechen und Fehler;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Suche, Vergleich und Mehrfach-Umbenennen
+TOOLS-03;P0;Verzeichnisvergleich;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Suche, Vergleich und Mehrfach-Umbenennen
+TOOLS-04;P1;Vergleich online und Abbruch;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Suche, Vergleich und Mehrfach-Umbenennen
+TOOLS-05;P0;Mehrfach-Umbenennung mit Vorschau;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Suche, Vergleich und Mehrfach-Umbenennen
+TOOLS-06;P0;Umbenennungs-Konflikte;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Suche, Vergleich und Mehrfach-Umbenennen
+TOOLS-07;P0;Veraltete Vorschau;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Suche, Vergleich und Mehrfach-Umbenennen
+TOOLS-08;P0;Teilfehler und Rücknahme;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Suche, Vergleich und Mehrfach-Umbenennen
+TOOLS-09;P1;Werkzeuggrenzen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Suche, Vergleich und Mehrfach-Umbenennen
+PROP-01;P0;Eigenschaften des angeklickten Eintrags;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Eigenschaften, Einstellungen und Ergonomie
+PROP-02;P1;NAS-Metadaten;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Eigenschaften, Einstellungen und Ergonomie
+PROP-03;P1;Ordnergröße freiwillig berechnen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Eigenschaften, Einstellungen und Ergonomie
+PROP-04;P1;Dunkelmodus und Sprache;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Eigenschaften, Einstellungen und Ergonomie
+PROP-05;P1;Tastaturbefehle und Fokus;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Eigenschaften, Einstellungen und Ergonomie
+PROP-06;P1;Skalierung und kleine Fenster;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Eigenschaften, Einstellungen und Ergonomie
+PROP-07;P1;Tastatur und sichtbarer Fokus;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Eigenschaften, Einstellungen und Ergonomie
+PROP-08;P1;Fehlertexte und Statusfarben;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Eigenschaften, Einstellungen und Ergonomie
+SAFE-01;P0;Zugangsdaten und Dateirechte;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Sicherheit, Leistung und Dauerbetrieb
+SAFE-02;P0;Runtime-Download und Prüfsumme;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Sicherheit, Leistung und Dauerbetrieb
+SAFE-03;P0;Unvertrauenswürdige Mount-Metadaten;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Sicherheit, Leistung und Dauerbetrieb
+SAFE-04;P1;20.000 Dateien anzeigen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Sicherheit, Leistung und Dauerbetrieb
+SAFE-05;P1;Große Historie und viele Aufträge messen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Sicherheit, Leistung und Dauerbetrieb
+SAFE-06;P0;Dauerlauf mit Netzwechseln;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Sicherheit, Leistung und Dauerbetrieb
+SAFE-07;P1;Wiederholtes Öffnen/Schließen;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Sicherheit, Leistung und Dauerbetrieb
+SAFE-08;P0;Automatisierte Regression;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Sicherheit, Leistung und Dauerbetrieb
+SAFE-09;P1;Handbuch offline und Paketvollständigkeit;Nicht ausgeführt;Blockiert;Physische Windows-Sitzung mit installierter EXE für Sicherheit, Leistung und Dauerbetrieb

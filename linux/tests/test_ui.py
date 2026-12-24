@@ -9345,6 +9345,10 @@ def test_saved_connection_survives_restart_and_opens_from_sidebar(window, app, m
     finally:
         restarted.close()
         wait(app, lambda: not restarted.isVisible(), timeout=20)
+        # Closing hides a window. Destroy its panes and their application-wide
+        # event filters before running the next provider in this process.
+        restarted.deleteLater()
+        app.sendPostedEvents(None, QEvent.DeferredDelete)
 
 
 @pytest.mark.parametrize('kind',['drive','onedrive','dropbox','iclouddrive','pcloud'])
@@ -10937,7 +10941,7 @@ def test_preview_removal_uses_the_cloud_provider_trash(window, app, monkeypatch,
         return original_run(command, **kwargs)
     monkeypatch.setattr(cloud_trash.subprocess, 'run', run)
     monkeypatch.setattr(FileEngine, 'trash', lambda *args: pytest.fail('Unexpected local recovery operation'))
-    monkeypatch.setattr(QMessageBox, 'question', lambda *args: QMessageBox.Yes)
+    monkeypatch.setattr(QMessageBox, 'exec', lambda box: QMessageBox.Yes)
     viewer = MediaViewer(window, [entry], 0)
     viewer.show()
     assert viewer.delete_button.text() == window.tr_key('provider_trash')
@@ -14052,7 +14056,7 @@ def test_provider_trash_action_checks_transfer_paths_and_offers_web_restore(wind
         cloud_trash.configuration_digest(config, 'oc_cloud:', profile['kind']), provider_row)
     monkeypatch.setattr(window.active, 'selected', lambda: [entry])
     prompts = []
-    monkeypatch.setattr(QMessageBox, 'question', lambda _, title, text, *args: prompts.append((title, text)) or QMessageBox.Yes)
+    monkeypatch.setattr(QMessageBox, 'exec', lambda box: prompts.append((box.windowTitle(), box.text())) or QMessageBox.Yes)
     monkeypatch.setattr(FileEngine, 'trash', lambda *args: pytest.fail('Unexpected local recovery operation'))
     monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
     monkeypatch.setattr(cloud_trash.cloud_listing, 'query', lambda *args, **kwargs: [provider_row])
@@ -14101,6 +14105,46 @@ def test_provider_trash_action_checks_transfer_paths_and_offers_web_restore(wind
     assert urls == [cloud_trash.WEBSITES[kind]]
     assert card.undo_button.isHidden()
     card.deleteLater()
+
+
+@pytest.mark.parametrize('language,button,title', [('de', 'Löschen', 'In den Papierkorb legen'),
+                                                     ('en', 'Delete', 'Move to trash')])
+def test_provider_trash_shared_action_labels(window, language, button, title):
+    from PySide6.QtWidgets import QMenu, QToolButton
+    from PySide6.QtGui import QKeySequence
+    window.language = language
+    window.retranslate()
+    action = window.actions['trash']
+    assert action.text() == button and action.shortcut() == QKeySequence('Delete')
+    assert any(item.defaultAction() == action for item in window.toolbar.findChildren(QToolButton))
+    menu = QMenu(window)
+    window.active.table.add_selection_actions(menu)
+    assert action in menu.actions()
+    assert window.tr_key('provider_trash') == title
+
+
+@pytest.mark.parametrize('accept', [False, True])
+def test_provider_trash_confirm_lists_items_and_defaults_to_cancel(window, accept):
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QMessageBox
+    from opencommander.filesystem import Entry
+    from opencommander.online_ui import mount_path
+    profile = dict(kind='drive', name='QA', id='oc_confirm')
+    window.online_profiles = [profile]
+    root = mount_path(window.state_dir, profile['id'])
+    entries = [Entry(f'QA {number}', root / f'QA {number}', True) for number in range(7)]
+    seen = []
+    def answer():
+        box = QApplication.activeModalWidget()
+        seen.append((box.defaultButton() == box.button(QMessageBox.Cancel),
+                     box.button(QMessageBox.Yes).text(), box.informativeText(), box.detailedText()))
+        box.button(QMessageBox.Yes if accept else QMessageBox.Cancel).click()
+    QTimer.singleShot(0, answer)
+    assert window.confirm_removal(entries) == accept
+    [(safe_default, caption, summary, details)] = seen
+    assert safe_default and caption == window.tr_key('provider_trash')
+    assert 'QA 0' in summary and '(+1)' in summary
+    assert details.splitlines() == [entry.name for entry in entries]
 
 
 def test_partial_provider_trash_updates_visible_rows_and_keeps_replacement(window, app, monkeypatch):
