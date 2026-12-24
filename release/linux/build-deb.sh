@@ -103,9 +103,13 @@ for package in root qt; do
         find usr -type f -print0 | LC_ALL=C sort -z | xargs -0 md5sum > DEBIAN/md5sums
     )
 done
-dpkg-deb --root-owner-group --threads-max=2 -Zxz -z5 --build "$root" "$work/package.deb" &
+dpkg_options=(--root-owner-group -Zxz -z5)
+if [[ $(dpkg-deb --help) == *--threads-max* ]]; then
+    dpkg_options+=(--threads-max=2)
+fi
+dpkg-deb "${dpkg_options[@]}" --build "$root" "$work/package.deb" &
 app_build=$!
-dpkg-deb --root-owner-group --threads-max=2 -Zxz -z5 --build "$qt" "$work/qt.deb" &
+dpkg-deb "${dpkg_options[@]}" --build "$qt" "$work/qt.deb" &
 qt_build=$!
 wait "$app_build"
 wait "$qt_build"
