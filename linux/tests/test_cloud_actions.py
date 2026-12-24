@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 import json
@@ -584,3 +585,74 @@ def test_onedrive_share_rejection_uses_only_final_graph_code(code, expected):
         assert result is None
     assert cloud.share_rejection(diagnostic, 'de', kind='dropbox') is None
     assert cloud.share_rejection(diagnostic + b'\nconnection reset', 'de', kind='onedrive') is None
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux rclone mount')
+@pytest.mark.parametrize('kind', ['onedrive', 'dropbox'])
+@pytest.mark.parametrize('state', ['pending-child', 'pending-file', 'unconfirmed', 'offline', 'clean',
+                                   'placeholder', 'read-only', 'changed', 'pending-later'])
+def test_linux_sync_trash_checks_whole_batch_and_each_upload(tmp_path, monkeypatch, kind, state):
+    from opencommander import external_cloud, cloud_verify
+
+    main, profile, config, entries, _, _, calls = trash_fixture(tmp_path, monkeypatch, kind)
+    root = mount_path(main.state_dir, profile['id'])
+    profile.update(external=True, mount_root=str(root), remote_base='oc_test:', config_path=str(config),
+                   readback=True, trash_writable=state != 'read-only')
+    main.online_profiles = []
+    main.external_cloud_profiles = [profile]
+    monkeypatch.setattr(external_cloud, 'discover', lambda: [] if state == 'changed' else [profile])
+    meta, data = tmp_path / 'metadata', tmp_path / 'data'
+    meta.mkdir()
+    data.mkdir()
+    def cached(entry, suffix, dirty):
+        path = entry.path.relative_to(root) / suffix
+        for base in (meta, data):
+            (base / path).parent.mkdir(parents=True, exist_ok=True)
+        (data / path).write_bytes(b'test')
+        if state != 'unconfirmed':
+            (meta / path).write_text(json.dumps(dict(Dirty=dirty, Size=4)))
+    if state != 'placeholder':
+        cached(entries[0], '', state == 'pending-file')
+        cached(entries[1], 'sub/folder/inside.txt', state == 'pending-child')
+    def cache(path, remote, *, sync):
+        assert path == root and remote == profile['remote_base'] and sync
+        if state == 'pending-later' and calls:
+            cached(entries[1], 'sub/folder/inside.txt', True)
+        return None if state == 'offline' else (meta, data)
+    monkeypatch.setattr(cloud_verify, 'cache_paths', cache)
+    engine = FileEngine(main.state_dir)
+    if state in ('placeholder', 'clean'):
+        operation = cloud_trash.execute(main, profile, entries, engine)
+        assert len(calls) == len(operation['records']) == 2
+        assert all(not row['backup'] for row in operation['records'])
+    else:
+        with pytest.raises(SafetyError, match='Upload|Sync-Ordner'):
+            cloud_trash.execute(main, profile, entries, engine)
+        assert len(calls) == (1 if state == 'pending-later' else 0)
+        if calls:
+            assert engine.history[-1]['trash_unconfirmed'] == [entries[1].name]
+        else:
+            assert not engine.history
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='GNOME virtual mounts')
+@pytest.mark.parametrize('share,provider', [
+    ('dav:host=ewebdav.pcloud.com,ssl=true', 'pcloud'),
+    ('dav:ssl=true,host=WEBDAV.PCLOUD.COM', 'pcloud'),
+    ('google-drive:host=example.invalid', 'drive'),
+    ('onedrive:host=example.invalid', 'onedrive'),
+    ('dav:host=example.invalid,ssl=true', None),
+    ('smb-share:server=nas,share=qa', None),
+])
+def test_linux_unreported_gvfs_provider_uses_online_route(tmp_path, monkeypatch, share, provider):
+    from opencommander import filesystem, pcloud_batch_rename
+    root = tmp_path / 'gvfs'
+    mount = SimpleNamespace(root=str(root), filesystem='fuse.gvfsd-fuse')
+    monkeypatch.setattr(filesystem, 'linux_mounts', lambda: [mount])
+    main = SimpleNamespace(online_profiles=[], integration_locations=[])
+    path = root / share / 'QA' / 'example.txt'
+    entry = Entry(path.name, path, False)
+    assert cloud_trash.gvfs_provider_kind(path) == provider
+    assert cloud_trash.needs_provider_trash(main, entry) == bool(provider)
+    assert cloud_trash.preview_trash_key(main, entry) == ('provider_trash' if provider else 'trash')
+    assert pcloud_batch_rename.is_pcloud_path(main, path) == (provider == 'pcloud')

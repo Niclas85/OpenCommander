@@ -2,7 +2,7 @@
 from pathlib import Path
 import threading
 
-from PySide6.QtCore import QStandardPaths, QUrl
+from PySide6.QtCore import QStandardPaths, QUrl, Qt
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QFileDialog
 
@@ -113,3 +113,51 @@ def upload(pane, profile, directory, current, *, folder):
 
     main.status.setText(main.tr_key('path_checking'))
     main.run_readonly(target_identity, choose)
+
+
+def offer_online_trash(main, entries, parent=None):
+    """Navigate only. A folder name is never authority to delete an online object."""
+    from PySide6.QtWidgets import QMessageBox
+    from .cloud_actions import PROVIDER_HOME
+    from .transfers_ui import reservation_path
+
+    def providers(entry):
+        profile = cloud_trash.location(main, entry.path)
+        if profile:
+            return {profile['kind']}
+        if kind := cloud_trash.gvfs_provider_kind(entry.path):
+            return {kind}
+        paths = (entry.path, reservation_path(entry.path.parent) / entry.path.name)
+        return {kind for kind in PROVIDER_HOME
+                for root in cloud_trash.alias_roots(main, kind, include_unknown=False)
+                if any(path.is_relative_to(root) for path in paths)}
+
+    candidates = [providers(entry) for entry in entries]
+    kind = next(iter(candidates[0])) if all(len(c) == 1 and c == candidates[0] for c in candidates) else None
+    de = main.language == 'de'
+    title = cloud_trash.PROVIDER_NAMES.get(kind, main.tr_key('provider_trash'))
+    box = QMessageBox(QMessageBox.Information, title, main.tr_key('provider_trash_use_online'),
+                      QMessageBox.Cancel, parent or main)
+    box.setTextFormat(Qt.PlainText)
+    box.setInformativeText('Es wurde nichts gelöscht. Prüfe das Konto und wähle die Elemente dort erneut aus.'
+                           if de else 'Nothing was deleted. Check the account and select the items there again.')
+    cancel = box.button(QMessageBox.Cancel)
+    cancel.setText(main.tr_key('cancel'))
+    box.setDefaultButton(cancel)
+    box.setEscapeButton(cancel)
+    profiles = [p for p in main.online_profiles if p['kind'] == kind]
+    label = ('Online-Ort öffnen' if de else 'Open online location') if len(profiles) == 1 else (
+        'Verbindungen öffnen' if de else 'Open connections')
+    online = box.addButton(label, QMessageBox.ActionRole)
+    web = box.addButton(main.tr_key('restore_provider_trash'), QMessageBox.ActionRole) if kind else None
+    box.exec()
+    if main.closing:
+        return
+    if box.clickedButton() is online:
+        if len(profiles) == 1 and profiles[0] in main.online_profiles:
+            main.open_online_profile(profiles[0])
+        else:
+            main.connections()
+    elif web and box.clickedButton() is web:
+        if not QDesktopServices.openUrl(QUrl(PROVIDER_HOME[kind])):
+            main.status.setText(PROVIDER_HOME[kind])

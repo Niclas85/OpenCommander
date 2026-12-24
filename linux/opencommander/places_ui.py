@@ -44,7 +44,8 @@ def provider_icon(kind):
 def local_provider_kind(path):
     name = Path(path).name.casefold()
     return next((kind for prefix, kind in [('onedrive', 'onedrive'), ('dropbox', 'dropbox'),
-        ('google drive', 'drive'), ('icloud', 'iclouddrive')]
+        ('google drive', 'drive'), ('icloud', 'iclouddrive'), ('iclouddrive', 'iclouddrive'),
+        ('pcloud', 'pcloud'), ('pclouddrive', 'pcloud')]
         if name == prefix or name.startswith(prefix + ' ') or name.startswith(prefix + '-')), None)
 
 

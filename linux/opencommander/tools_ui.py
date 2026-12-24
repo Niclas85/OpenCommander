@@ -120,6 +120,8 @@ class ToolsDialog(QDialog):
         tr = main.tr_key
         title = tr('tools_title_' + mode)
         self.setWindowTitle(title)
+        if mode == 'search':
+            self.setObjectName('CommanderSearch')
         self.setLayoutDirection(main.layoutDirection())
         self.setWindowModality(Qt.WindowModal)
         self.setAttribute(Qt.WA_DeleteOnClose)
@@ -144,7 +146,7 @@ class ToolsDialog(QDialog):
         fields = QGridLayout()
         fields.setHorizontalSpacing(12)
         fields.setVerticalSpacing(8)
-        fields.setColumnMinimumWidth(0, 160)
+        fields.setColumnMinimumWidth(0, 210 if mode == 'search' else 160)
         fields.setColumnStretch(1, 1)
 
         def field(row, label, widget):
@@ -162,15 +164,18 @@ class ToolsDialog(QDialog):
             if self.search_profile:
                 path = cloud_tools.display_path(main, self.search_profile, self.pane.directory)
             self.path = QLineEdit(path)
+            self.path.setObjectName('CommanderSearchPath')
             self.path.setLayoutDirection(Qt.LeftToRight)
             self.path.setCursorPosition(0)
             self.path.setClearButtonEnabled(True)
             self.query = QLineEdit('*')
+            self.query.setObjectName('CommanderSearchPattern')
             self.query.setClearButtonEnabled(True)
             field(0, tr('tools_search_path'), self.path)
             field(1, tr('tools_name_pattern'), self.query)
             form.addLayout(fields)
             self.sensitive = QCheckBox(tr('tools_match_case'))
+            self.sensitive.setObjectName('CommanderSearchMatchCase')
             self.fields.append(self.sensitive)
             form.addWidget(self.sensitive)
             self.path.textChanged.connect(self.invalidate)
@@ -224,21 +229,39 @@ class ToolsDialog(QDialog):
         if mode == 'search':
             self.items.clicked.connect(self.open_result)
             self.items.installEventFilter(self)
-        row = ActionRow()
+        if mode == 'search':
+            row = QGridLayout()
+            row.setColumnStretch(0, 1)
+            row.setColumnStretch(2, 1)
+            row.setHorizontalSpacing(20)
+        else:
+            row = ActionRow()
         self.run_button = QPushButton(tr('preview' if mode == 'rename' else 'tools_start'))
         self.run_button.setDefault(True)
         self.run_button.clicked.connect(self.run)
-        row.addWidget(self.run_button)
+        self.run_button.setObjectName('CommanderToolRun')
+        if mode == 'search':
+            row.addWidget(self.run_button, 0, 1)
+        else:
+            row.addWidget(self.run_button)
         self.apply_button = QPushButton(tr('tools_apply'))
         self.apply_button.setAutoDefault(False)
         self.apply_button.setVisible(mode == 'rename')
         self.apply_button.setEnabled(False)
         self.apply_button.clicked.connect(self.apply)
-        row.addWidget(self.apply_button)
-        self.cancel_button = QPushButton(tr('close'))
+        if mode != 'search':
+            row.addWidget(self.apply_button)
+        else:
+            self.apply_button.setParent(self)
+            self.apply_button.hide()
+        self.cancel_button = QPushButton(self.close_caption())
+        self.cancel_button.setObjectName('CommanderToolClose')
         self.cancel_button.setAutoDefault(False)
         self.cancel_button.clicked.connect(self.reject)
-        row.addWidget(self.cancel_button)
+        if mode == 'search':
+            row.addWidget(self.cancel_button, 0, 2, Qt.AlignTrailing)
+        else:
+            row.addWidget(self.cancel_button)
         layout.addLayout(row)
         self.progress = QProgressBar()
         self.progress.setRange(0, 0)
@@ -311,12 +334,17 @@ class ToolsDialog(QDialog):
             return cloud_tools.search(self.main, profile, directory, query, hidden, sensitive, cancel, report)
         return tools.search(directory, query, hidden, sensitive, cancel, report)
 
+    def close_caption(self):
+        if self.mode == 'search':
+            return self.main.tr_key('cancel') + ' / ' + self.main.tr_key('close')
+        return self.main.tr_key('close')
+
     def set_working(self, working):
         self.pending = working
         self.run_button.setEnabled(not working)
         for field in self.fields:
             field.setEnabled(not working)
-        self.cancel_button.setText(self.main.tr_key('cancel' if working else 'close'))
+        self.cancel_button.setText(self.main.tr_key('cancel') if working else self.close_caption())
         self.cancel_button.setEnabled(True)
         self.progress.setVisible(working)
 

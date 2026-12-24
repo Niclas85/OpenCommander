@@ -404,7 +404,7 @@ def test_google_project_quota_has_actionable_help_and_no_immediate_retries(monke
         raise cloud_listing.provider_error('403 rateLimitExceeded defaultPerMinutePerProject PRIVATE_FIXTURE')
     monkeypatch.setattr(cloud_listing, 'query', limited)
     for _ in range(2):
-        with pytest.raises(CloudError, match='Google-Client-ID') as error:
+        with pytest.raises(CloudError, match='Anfragelimit') as error:
             listing.read('google', [], FastCancel())
         assert 'PRIVATE_FIXTURE' not in str(error.value)
         assert error.value.cooldown == 60

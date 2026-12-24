@@ -59,14 +59,18 @@ def automatic_auth_answer(kind, option):
     return None
 
 
-def private_config(state):
+def private_config(state, *, create=True):
     path = Path(state) / 'online' / 'rclone.conf'
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     os.chmod(path.parent, 0o700)
     if os.name == 'nt':
         from .windows_native import protect_private_directory
         protect_private_directory(path.parent)
-    descriptor = os.open(path, os.O_CREAT | os.O_WRONLY, 0o600)
+    try:
+        descriptor = os.open(path, (os.O_CREAT if create else 0) | os.O_WRONLY, 0o600)
+    except OSError:
+        raise OSError('Online-Profil derzeit nicht verfügbar. Speicher prüfen und erneut versuchen. / '
+                      'Online profile unavailable. Check storage and retry.') from None
     os.close(descriptor)
     os.chmod(path, 0o600)
     return path
@@ -543,12 +547,18 @@ def release_failed_pcloud_upload_mounts(state, profiles, jobs):
 
 
 def _mount_profile(main, profile, cancel):
-    config = private_config(main.state_dir)
-    if profile['kind'] in CLOUD_KINDS:
+    cloud = profile['kind'] in CLOUD_KINDS
+    config = private_config(main.state_dir, create=False) if cloud else private_config(main.state_dir)
+    if cloud:
         validate(config, profile['id'], expected_kind=profile['kind'])
     settings = configparser.ConfigParser(interpolation=None)
-    settings.read(config)
-    section = settings[profile['id']]
+    try:
+        with config.open(encoding='utf-8') as stream:
+            settings.read_file(stream)
+        section = settings[profile['id']]
+    except (configparser.Error, OSError, UnicodeError, KeyError):
+        raise OSError('Verbindungsprofil derzeit nicht lesbar. Erneut versuchen. / '
+                      'Connection profile unavailable. Retry.') from None
     webdav = profile['kind'] == 'webdav'
     security_flags = server.webdav_flags(profile, section) if webdav else ()
     if profile['kind'] == 'ftps':
@@ -770,7 +780,8 @@ class OnlineDialog(QDialog):
         self.browser_requested.connect(self.browser_ready)
         self.config = private_config(main.state_dir)
         self.setWindowTitle('Online-Orte' if self.de else 'Online locations')
-        self.resize(760, 520)
+        from .controls import size_desktop_dialog
+        size_desktop_dialog(self, 860, 680)
         outer = QVBoxLayout(self)
         self.scroll = scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -1490,7 +1501,7 @@ class OnlineDialog(QDialog):
     def position_setup(self):
         # On long forms put the setup section first, with saved actions above it.
         bar = self.scroll.verticalScrollBar()
-        if self.provider.currentData() not in server.SERVER_KINDS:
+        if self.provider.currentData() not in (*server.SERVER_KINDS, 'iclouddrive'):
             bar.setValue(0)
         else:
             bar.setValue(self.setup_heading.y() - self.scroll.widget().layout().contentsMargins().top())

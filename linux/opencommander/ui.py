@@ -2899,14 +2899,21 @@ class MainWindow(QMainWindow):
 
     def confirm_removal(self, entries, parent=None):
         from .cloud_trash import PROVIDER_NAMES, alias_roots, location, needs_provider_trash
-        # A WebDAV alias cannot invoke pCloud's trash. Explain the available
-        # route before offering a confirmation that run_trash would reject.
-        aliases = tuple(alias_roots(self, 'pcloud', include_unknown=False))
-        if aliases and any(any(entry.path.is_relative_to(root) for root in aliases)
-                           and not location(self, entry.path) for entry in entries):
-            QMessageBox.information(parent or self, PROVIDER_NAMES['pcloud'], self.tr_key('provider_trash_use_online'))
-            return False
         provider = any(needs_provider_trash(self, entry) for entry in entries)
+        if provider and sys.platform == 'linux':
+            profiles = [location(self, entry.path) for entry in entries]
+            profile = profiles[0]
+            if (not profile or any(other != profile for other in profiles)
+                    or (profile.get('external') and not (profile.get('readback') and profile.get('trash_writable')))):
+                from .connection_actions import offer_online_trash
+                offer_online_trash(self, entries, parent)
+                return False
+        elif provider:
+            aliases = tuple(alias_roots(self, 'pcloud', include_unknown=False))
+            if any(any(entry.path.is_relative_to(root) for root in aliases)
+                   and not location(self, entry.path) for entry in entries):
+                QMessageBox.information(parent or self, PROVIDER_NAMES['pcloud'], self.tr_key('provider_trash_use_online'))
+                return False
         title, prompt = ('provider_trash', 'confirm_provider_trash') if provider else ('trash', 'confirm_trash')
         text = self.tr_key(prompt)
         if provider:
@@ -4620,7 +4627,17 @@ class MainWindow(QMainWindow):
             QLabel#transferTitle[transferState="blocked"] {{ color: {red}; }}
             QLabel#brand {{ color: {fg}; font-size: 19px; font-weight: 700; }}
             QLabel#muted {{ color: {muted}; font-size: 11px; }}
-            QLineEdit, QComboBox, QSpinBox {{ background: {inset}; border: 1px solid {border}; padding: 7px; border-radius: 5px; selection-background-color: {selection}; }}
+            QLineEdit, QComboBox, QSpinBox {{ background: {inset}; border: 1px solid {border}; padding: 7px; border-radius: 5px; selection-background-color: {selection}; selection-color: {fg}; }}
+            QDialog#CommanderSearch, QDialog#CommanderSearch QWidget#scrollBody, QDialog#CommanderSearch QScrollArea,
+            QDialog#CommanderSearch QListView {{ background: {'#1c1c1e' if self.dark else '#ffffff'}; }}
+            QDialog#CommanderSearch QLineEdit {{ background: {'#050505' if self.dark else '#f4f4f6'}; }}
+            QDialog#CommanderSearch QPushButton, QCheckBox#CommanderSearchMatchCase {{
+                color: {blue}; background: transparent; border-color: transparent;
+            }}
+            QDialog#CommanderSearch QPushButton:hover, QDialog#CommanderSearch QPushButton:focus {{
+                color: {fg}; background: {selection}; border-color: {blue};
+            }}
+            QDialog#CommanderSearch QPushButton:disabled {{ color: {muted}; }}
             QSpinBox QLineEdit {{ background: transparent; border: none; padding: 0; }}
             QPushButton, QToolButton {{ background: {panel}; border: 1px solid {border}; border-radius: 5px; padding: 7px 10px; }}
             QPushButton:hover, QToolButton:hover, QToolButton:checked {{ background: {selection}; }}

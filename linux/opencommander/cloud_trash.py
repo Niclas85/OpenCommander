@@ -5,10 +5,11 @@ import hashlib
 import json
 import re
 import subprocess
+import sys
 import time
 import unicodedata
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from . import cloud_listing, provider_process, rclone_runtime
 from .desktop import host_environment
@@ -39,6 +40,29 @@ def location(main, path):
 def is_pcloud_webdav(uri):
     return (uri.scheme in ('http', 'https', 'dav', 'davs') and uri.hostname and
             uri.hostname.removesuffix('.') in ('webdav.pcloud.com', 'ewebdav.pcloud.com'))
+
+
+def gvfs_provider_kind(path):
+    """Recognize provider aliases even before the desktop volume monitor replies.
+
+    This identifies a route to offer, never an account for a destructive call.
+    Read the GVFS mount name only, without fetching remote metadata.
+    """
+    if sys.platform != 'linux':
+        return None
+    from .filesystem import _linux_remote_location
+    directory, mount = _linux_remote_location(path.parent)
+    if not mount or mount.filesystem != 'fuse.gvfsd-fuse':
+        return None
+    parts = directory.relative_to(mount.root).parts or (path.name,)
+    scheme, _, options = parts[0].partition(':')
+    if scheme in ('dav', 'davs'):
+        for pair in options.split(','):
+            key, _, value = pair.partition('=')
+            if key in ('host', 'server') and unquote(value).casefold().rstrip('.') in (
+                    'ewebdav.pcloud.com', 'webdav.pcloud.com'):
+                return 'pcloud'
+    return {'google-drive': 'drive', 'onedrive': 'onedrive'}.get(scheme)
 
 
 def alias_roots(main, kind=None, *, include_unknown=True):
@@ -72,7 +96,7 @@ def alias_roots(main, kind=None, *, include_unknown=True):
 
 
 def needs_provider_trash(main, entry):
-    if entry.cloud_stamp or location(main, entry.path):
+    if entry.cloud_stamp or location(main, entry.path) or gvfs_provider_kind(entry.path):
         return True
     roots = [*alias_roots(main)]
     roots.extend(root_for(main, row) for row in (*main.online_profiles, *getattr(main, 'external_cloud_profiles', ()))
@@ -86,7 +110,7 @@ def needs_provider_trash(main, entry):
 
 
 def preview_trash_key(main, entry):
-    online = (entry.cloud_stamp or location(main, entry.path) or
+    online = (entry.cloud_stamp or location(main, entry.path) or gvfs_provider_kind(entry.path) or
               any(entry.path.is_relative_to(root) for root in alias_roots(main)))
     return 'provider_trash' if online else 'trash'
 
@@ -371,7 +395,13 @@ def execute(main, profile, entries, engine, *, acknowledged=None):
         if not matching_selection(digest, entry, matches):
             raise SafetyError(CHANGED)
 
+    def check_uploads(batch):
+        if sys.platform == 'linux' and profile.get('external'):
+            from .vfs_writeback import require_uploaded
+            require_uploaded(profile, batch, engine.check_cancel)
+
     if len(targets) > 1:
+        check_uploads([entry for _, entry in targets])
         # Verify the whole selection before sending its first mutation.
         selection = {}
         for relative, entry in targets:
@@ -387,6 +417,7 @@ def execute(main, profile, entries, engine, *, acknowledged=None):
             # A prior request can take time. Never use a preflight listing to
             # address a destructive, path-based command after that interval.
             verify(relative, entry, {})
+            check_uploads([entry])
             engine.check_cancel()
             if configuration_digest(config, account_remote, kind) != digest:
                 raise SafetyError(CHANGED)

@@ -2,6 +2,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 import os
+import sys
 import re
 import zipfile
 import subprocess
@@ -282,6 +283,8 @@ def cloud_locations(home=None):
                               if isinstance(account, dict) and isinstance(account.get('path'), str))
         except (OSError, ValueError, AttributeError):
             pass
+    if sys.platform == 'linux':
+        candidates.extend(home / name for name in ('pCloud', 'pCloudDrive', 'pCloud Drive'))
     # Dropbox's public installation metadata may point outside the home folder.
     try:
         info = json.loads((home / '.dropbox/info.json').read_text())

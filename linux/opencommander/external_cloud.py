@@ -10,7 +10,7 @@ KINDS = {'drive', 'onedrive', 'dropbox', 'iclouddrive', 'pcloud'}
 def uses_config_namespace(kind, args, environment_keys):
     if any(arg.startswith(f'--{kind}-') for arg in args):
         return False
-    prefixes = ('RCLONE_CONFIG', f'RCLONE_{kind.upper()}_')
+    prefixes = ('RCLONE_READ_ONLY', 'RCLONE_CONFIG', f'RCLONE_{kind.upper()}_')
     return not any(key.upper().startswith(prefixes) for key in environment_keys)
 
 
@@ -96,6 +96,7 @@ def discover(proc=Path('/proc'), home=None):
             result.append(dict(id='external_' + hashlib.sha256(str(root).encode()).hexdigest()[:16],
                                kind=kind, name=root.name, external=True, mount_root=str(root),
                                config_path=str(config), remote_base=remote,
+                               trash_writable=not any(arg.split('=', 1)[0] == '--read-only' for arg in args),
                                readback=process_uses_config_namespace(process, kind, args)))
         except (OSError, ValueError, IndexError, KeyError, configparser.Error, UnicodeError):
             continue

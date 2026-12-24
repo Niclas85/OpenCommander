@@ -159,3 +159,27 @@ def test_browser_login_errors_translate_only_terminal_provider_replies(reply, ex
     message = cloud_config.login_error('onedrive', reply + detail)
     assert expected in message
     assert detail not in message
+
+
+@pytest.mark.parametrize('kind', ['drive', 'onedrive'])
+def test_temporary_login_storage_failure_preserves_profile(tmp_path, monkeypatch, kind):
+    from types import SimpleNamespace
+    from opencommander import cloud_listing, connections_ui
+
+    profile = dict(id='oc_storage', kind=kind, name='QA')
+    missing = tmp_path / 'online/rclone.conf'
+    assert connections_ui.check_cloud(missing, profile, threading.Event()) == 'unavailable'
+    with pytest.raises(OSError, match='Online-Profil'):
+        online_ui.mount_profile(SimpleNamespace(state_dir=tmp_path), profile, threading.Event())
+    assert not missing.exists()
+    config = online_ui.private_config(tmp_path)
+    assert connections_ui.check_cloud(config, profile, threading.Event()) == 'unavailable'
+    original = f'[oc_storage]\ntype = {kind}\ntoken = {{"access_token":"fixture"}}\ndrive_id = QA\ndrive_type = personal\n'
+    config.write_text(original)
+    def failed(*args, **kwargs):
+        raise cloud_listing.provider_error('Failed to save config: no space left on device. Token expired', kind=kind)
+    monkeypatch.setattr(cloud_listing, 'query', failed)
+    monkeypatch.setattr(rclone_runtime, 'binary', lambda: 'rclone-test')
+    assert connections_ui.check_cloud(config, profile, threading.Event()) == 'unavailable'
+    assert config.read_text() == original
+    assert cloud_listing.provider_error('invalid_grant', kind=kind).authentication

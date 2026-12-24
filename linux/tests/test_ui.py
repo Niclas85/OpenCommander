@@ -14234,7 +14234,15 @@ def test_pcloud_webdav_alias_explains_removal_before_confirmation(window, monkey
     prompts = []
     monkeypatch.setattr(window.active, 'selected', lambda: [entry])
     monkeypatch.setattr(QMessageBox, 'question', lambda *args: pytest.fail('Unavailable removal offered'))
-    monkeypatch.setattr(QMessageBox, 'information', lambda parent, title, text: prompts.append((title, text)))
+    if sys.platform == 'linux':
+        def explain(box):
+            assert box.defaultButton() == box.button(QMessageBox.Cancel)
+            assert any(b.text() == window.tr_key('restore_provider_trash') for b in box.buttons())
+            prompts.append((box.windowTitle(), box.text()))
+            return QMessageBox.Cancel
+        monkeypatch.setattr(QMessageBox, 'exec', explain)
+    else:
+        monkeypatch.setattr(QMessageBox, 'information', lambda parent, title, text: prompts.append((title, text)))
     monkeypatch.setattr(window, 'run_trash', lambda *args: pytest.fail('Unexpected trash operation'))
     window.trash_selected()
     assert prompts == [('pCloud', window.tr_key('provider_trash_use_online'))]
@@ -15097,3 +15105,45 @@ def test_gnome_webdav_login_is_explicit_and_not_copied(window, app, monkeypatch)
     dialog.edit_saved()
     assert form.desktop_login.isChecked() and not form.secret.text()
     dialog.close()
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux sync navigation')
+@pytest.mark.parametrize('folder,kind', [('Dropbox', 'dropbox'), ('OneDrive', 'onedrive'),
+                                         ('iCloudDrive', 'iclouddrive'), ('Google Drive', 'drive'),
+                                         ('pCloudDrive', 'pcloud')])
+@pytest.mark.parametrize('choice', ['cancel', 'web', 'online', 'multiple'])
+def test_linux_sync_trash_navigation_never_deletes(window, monkeypatch, tmp_path, folder, kind, choice):
+    window.language = "de"
+    from PySide6.QtWidgets import QMessageBox
+    from PySide6.QtCore import QTimer
+    from opencommander import connection_actions, cloud_actions
+    from opencommander.filesystem import Entry
+    root = tmp_path / folder
+    root.mkdir()
+    source = root / 'QA.txt'
+    source.write_bytes(b'original')
+    window.local_cloud_places = [root]
+    profile = dict(id='oc_qa', name='Example', kind=kind)
+    window.online_profiles = [profile]
+    if choice == 'multiple':
+        window.online_profiles.append(dict(profile, id='oc_second'))
+    seen = []
+    monkeypatch.setattr(window.active, 'selected', lambda: [Entry(source.name, source, False)])
+    monkeypatch.setattr(window, 'open_online_profile', seen.append)
+    monkeypatch.setattr(window, 'connections', lambda: seen.append('choose'))
+    monkeypatch.setattr(window, 'run_trash', lambda *_: pytest.fail('Unexpected mutation'))
+    monkeypatch.setattr(connection_actions.QDesktopServices, 'openUrl', lambda url: seen.append(url.toString()) or True)
+    def answer():
+        box = QApplication.activeModalWidget()
+        target = {'web': window.tr_key('restore_provider_trash'), 'online': 'Online-Ort öffnen',
+                  'multiple': 'Verbindungen öffnen', 'cancel': window.tr_key('cancel')}[choice]
+        button = next((b for b in box.buttons() if b.text() == target), None)
+        if button:
+            button.click()
+        else:
+            box.reject()
+    QTimer.singleShot(0, answer)
+    window.trash_selected()
+    assert seen == {'web': [cloud_actions.PROVIDER_HOME[kind]], 'online': [profile],
+                    'multiple': ['choose'], 'cancel': []}[choice]
+    assert source.read_bytes() == b'original' and not window.engine.history

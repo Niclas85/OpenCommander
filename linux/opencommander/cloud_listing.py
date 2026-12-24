@@ -55,9 +55,14 @@ def provider_error(stderr, *, kind=None):
         if apple.key in ('icloud_error_network', 'icloud_error_unavailable', 'icloud_error_limit'):
             return CloudError(str(apple), retryable=True, cooldown=apple.retry_seconds or 10)
     if 'defaultperminuteperproject' in value:
-        return CloudError('Google-Anfragelimit der gemeinsamen Anwendung erreicht. Unter Einstellungen → Online-Orte '
-                          'eine eigene Google-Client-ID verwenden und erneut anmelden. Bitte mindestens eine Minute warten. / '
-                          'Google application quota exceeded; configure your own Google client ID and sign in again.', True, 60)
+        return CloudError('Google-Anfragelimit erreicht. Warte mindestens eine Minute und lade erneut. '
+                          'Die Anmeldung bleibt gespeichert. / Google request limit reached. '
+                          'Wait at least one minute and reload. Your sign-in is preserved.', True, 60)
+    if kind in ('drive', 'onedrive') and any(term in value for term in (
+            'no space left on device', 'read-only file system', 'input/output error', 'disk quota exceeded',
+            'failed to save config', 'failed to write config')):
+        return CloudError('Online-Profil konnte nicht gespeichert werden. Speicher prüfen und erneut versuchen. / '
+                          'Could not save the online profile. Check storage and retry.', True)
     graph_limit = kind == 'onedrive' and "couldn't list files: activitylimitreached:" in value
     if graph_limit or any(term in value for term in ('ratelimitexceeded', 'rate_limit_exceeded', 'userratelimitexceeded',
                                       'quota exceeded', '429', 'too many requests')):

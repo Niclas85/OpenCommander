@@ -178,12 +178,21 @@ def is_icloud_drive(section):
 def checked_section(config, identifier, *, expected_kind=None):
     parser = configparser.ConfigParser(interpolation=None)
     try:
-        parser.read(config)
+        # ConfigParser.read silently skips unreadable files. Never turn a
+        # storage failure into an instruction to replace the user's login.
+        with open(config, encoding='utf-8') as stream:
+            parser.read_file(stream)
+    except OSError:
+        raise OSError('Online-Profil derzeit nicht lesbar. Erneut versuchen. / '
+                      'Online profile temporarily unavailable. Retry.') from None
     except configparser.DuplicateOptionError as error:
         if error.section == identifier and error.option == 'service' and (
                 expected_kind == 'iclouddrive' or parser.get(identifier, 'type', fallback=None) == 'iclouddrive'):
             raise CloudSetupError(ICLOUD_DRIVE_REQUIRED) from None
         raise
+    if expected_kind in ('drive', 'onedrive') and not parser.sections():
+        raise OSError('Online-Profil derzeit leer. Speicher prüfen und erneut versuchen. / '
+                      'Online profile is empty. Check storage and retry.')
     section = parser[identifier] if identifier in parser else {}
     if (expected_kind == 'iclouddrive' or section.get('type') == 'iclouddrive') and not is_icloud_drive(section):
         raise CloudSetupError(ICLOUD_DRIVE_REQUIRED)

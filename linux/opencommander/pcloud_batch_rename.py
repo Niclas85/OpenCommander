@@ -27,7 +27,7 @@ def is_pcloud_path(main, path):
 
     roots = list(cloud_trash.alias_roots(main, 'pcloud', include_unknown=False))
     direct = cloud_trash.location(main, path)
-    if direct and direct['kind'] == 'pcloud':
+    if (direct and direct['kind'] == 'pcloud') or cloud_trash.gvfs_provider_kind(path) == 'pcloud':
         return True
     if not roots:
         return False

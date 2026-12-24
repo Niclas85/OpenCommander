@@ -15,7 +15,7 @@ from .desktop import host_environment
 from .cloud_listing import CloudError, provider_error
 
 
-def cache_paths(path, expected_remote=None):
+def cache_paths(path, expected_remote=None, *, sync=False):
     """Resolve rclone VFS paths for an unambiguous current-user mount."""
     from .provider_mounts import rclone_mount
 
@@ -40,7 +40,7 @@ def cache_paths(path, expected_remote=None):
             scoped_parts = prefix.strip('/').split('/') if prefix.strip('/') else ()
             if (mountpoint != str(root) or not separator or not re.fullmatch(r'[A-Za-z0-9_-]+', name) or
                     any(part in ('', '.', '..') for part in scoped_parts) or
-                    (expected_remote is not None and (remote != expected_remote or prefix))):
+                    (expected_remote is not None and (remote != expected_remote or (prefix and not sync)))):
                 continue
 
             def option(name):
@@ -50,7 +50,7 @@ def cache_paths(path, expected_remote=None):
 
             cache = option('--cache-dir')
             mode = option('--vfs-cache-mode')
-            if expected_remote is None and (not cache or not mode):
+            if (expected_remote is None or sync) and (not cache or not mode):
                 keys = {b'HOME', b'XDG_CACHE_HOME', b'RCLONE_CACHE_DIR', b'RCLONE_VFS_CACHE_MODE'}
                 pairs = (item.partition(b'=') for item in (process / 'environ').read_bytes().split(b'\0'))
                 options = {key: os.fsdecode(value) for key, _, value in pairs if key in keys}
