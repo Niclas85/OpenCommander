@@ -205,6 +205,28 @@ Umschalten geprüft. Die interne WebP-Vorschau zeigte die erwarteten
 Bildmasse und zwei erwartete Pixelfarben der verlustfreien Testdatei.
 [Prüflauf mit Protokollen und Vorher-nachher-Nachweisen](https://github.com/Niclas85/OpenCommander/actions/runs/51621081969)
 
+### Pflichtprüfung vor einer APT-Veröffentlichung
+
+Den signierten APT-Kandidaten als direkten Folgecommit des aktuellen
+`codex/apt-noble`-Stands vorbereiten und unter `codex/apt-staging`
+bereitstellen. Auf dem Quellbranch `codex/apt-release` den vollständigen
+SHA des APT-Kandidaten als einzige Zeile in `release/linux/apt-candidate`
+committen und diesen Branch pushen. Den Quellbranch aus dem aktuellen
+Entwicklungsstand mit dem Workflow erstellen oder aktualisieren. Der
+[APT-Workflow](../../.github/workflows/apt-release.yml) übernimmt die
+Veröffentlichung auf `codex/apt-noble`.
+
+Für Jammy und Bookworm installiert der Workflow die bisherigen signierten
+ARM64-Pakete, speichert Einstellungen in der App und aktualisiert die
+Pakete über den signierten Kandidaten. Bei unveränderten ARM64-Paketen
+prüft er die identischen Paket-Hashes und verwendet Revision 1 als
+Upgrade-Ausgangsstand. Die beiden Prüfjobs dokumentieren den normalen
+Fensterstart, die erhaltenen Einstellungen und die WebP-Vorschau.
+Erst nach beiden erfolgreichen Prüfungen veröffentlicht der Workflow
+genau den getesteten Commit. Verschiebt sich der öffentliche Branch
+währenddessen, muss der Kandidat auf dessen neuem Stand vorbereitet
+und erneut geprüft werden.
+
 ## Bau und Signierung für neuere Distributionen
 
 Das Linux-Release-Archiv und seinen im Bauprotokoll ausgewiesenen SHA-256-Wert

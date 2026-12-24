@@ -1,0 +1,106 @@
+name: APT release gate
+
+on:
+  push:
+    branches:
+      - codex/file13-wayland-move
+      - codex/apt-release
+    paths:
+      - .github/workflows/apt-release.yml
+      - release/linux/apt-candidate
+      - release/linux/check-apt-upgrade.sh
+      - release/linux/check-apt-desktop.sh
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      published: ${{ steps.refs.outputs.published }}
+      candidate: ${{ steps.refs.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Resolve the exact APT commits
+        id: refs
+        shell: bash
+        run: |
+          set -euo pipefail
+          published=$(git ls-remote --exit-code origin refs/heads/codex/apt-noble | cut -f1)
+          [[ $published =~ ^[a-f0-9]{40}$ ]]
+          candidate=$published
+          if [[ $GITHUB_REF == refs/heads/codex/apt-release ]]; then
+            candidate=$(cat release/linux/apt-candidate)
+            [[ $candidate =~ ^[a-f0-9]{40}$ ]]
+            git fetch --no-tags --depth=2 --filter=blob:none origin "$candidate"
+            test "$(git show -s --format=%P FETCH_HEAD)" = "$published"
+          fi
+          printf 'published=%s\ncandidate=%s\n' "$published" "$candidate" | tee -a "$GITHUB_OUTPUT"
+
+  upgrade:
+    name: ARM64 APT upgrade (${{ matrix.suite }})
+    needs: prepare
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: jammy
+            image: ubuntu@sha256:477286735e8d748f06cd3ed2891148bf5cdd1cd1651f1ec6931b79b5d308c056
+          - suite: bookworm
+            image: debian@sha256:898b9f95fe67a02cfcc6bf94ad4876c4294e434edc9052e858cb430c2af40ec5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install, upgrade and verify the desktop
+        env:
+          SUITE: ${{ matrix.suite }}
+          IMAGE: ${{ matrix.image }}
+          PUBLISHED: ${{ needs.prepare.outputs.published }}
+          CANDIDATE: ${{ needs.prepare.outputs.candidate }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          docker run --rm --platform linux/arm64 \
+            --mount "type=bind,source=$PWD/release/linux,target=/test,readonly" \
+            --mount "type=bind,source=$PWD/evidence,target=/qa" \
+            "$IMAGE" bash /test/check-apt-upgrade.sh "$SUITE" "$PUBLISHED" "$CANDIDATE" \
+            2>&1 | tee evidence/upgrade.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apt-upgrade-arm64-${{ matrix.suite }}
+          path: |
+            evidence/*.log
+            evidence/*.txt
+            evidence/webp-smoke.json
+
+  publish:
+    name: Publish the tested APT commit
+    if: github.repository == 'Niclas85/OpenCommander' && github.ref == 'refs/heads/codex/apt-release'
+    needs: [prepare, upgrade]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Advance the public APT branch
+        env:
+          PUBLISHED: ${{ needs.prepare.outputs.published }}
+          CANDIDATE: ${{ needs.prepare.outputs.candidate }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          ref=refs/heads/codex/apt-noble
+          [[ $PUBLISHED =~ ^[a-f0-9]{40}$ && $CANDIDATE =~ ^[a-f0-9]{40}$ ]]
+          git fetch --no-tags --depth=2 --filter=blob:none origin "$CANDIDATE"
+          test "$(git show -s --format=%P FETCH_HEAD)" = "$PUBLISHED"
+          test "$(git ls-remote --exit-code origin "$ref" | cut -f1)" = "$PUBLISHED"
+          git push origin "$CANDIDATE:$ref"
+          test "$(git ls-remote --exit-code origin "$ref" | cut -f1)" = "$CANDIDATE"
