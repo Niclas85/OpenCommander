@@ -2,6 +2,8 @@
 
 Der signierte Paketkanal bietet OpenCommander 0.3.25rc15 für Ubuntu 22.04 LTS (Jammy), Ubuntu 24.04 LTS (Noble), Ubuntu 26.04 LTS (Resolute), Debian 12 (Bookworm) und Debian 13 (Trixie). APT installiert die passende Qt-Laufzeit automatisch. Die Paketquelle gehört zum OpenCommander-Projekt. Alle genannten Distributionen werden auf amd64 und ARM64 unterstützt.
 
+ARM64 auf Ubuntu 22.04 und Debian 12 erhält die reparierte WebP-Vorschau mit Paketrevision `0.3.25~rc15-2~jammy22.04.1`. Bei einer bereits eingerichteten Quelle genügt die reguläre APT-Aktualisierung.
+
 ## Einmalige Einrichtung
 
 Den Fingerabdruck des öffentlichen Schlüssels unabhängig bestätigen. Er lautet `E734 6BE9 7050 10D5 2DEA 0FD4 302F 5121 20CA 100A`. Die folgenden Befehle prüfen Schlüssel und Quellenkonfiguration vor der Installation. Sie benötigen curl und Administratorrechte.
