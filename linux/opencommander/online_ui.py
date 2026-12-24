@@ -1090,6 +1090,7 @@ class OnlineDialog(QDialog):
             self.discard_unsaved_cloud_login()
             self.profile = dict(id='oc_' + uuid.uuid4().hex, name=self.name.text().strip() or self.provider.currentText(), kind=kind)
             self.cloud_auth = kind in CLOUD_KINDS
+            self.shared_drive_request = None
             arguments = ['config', 'create', self.profile['id'], 'ftp' if kind == 'ftps' else kind,
                          '--non-interactive']
             if kind not in BROWSER_CLOUDS:
@@ -1107,6 +1108,10 @@ class OnlineDialog(QDialog):
             if kind == 'drive':
                 from .public_oauth import select_client
                 client_id, client_secret = select_client(client_id, client_secret)
+                if not client_id and not client_secret:
+                    # The button explicitly names rclone. Only this new login
+                    # may answer its shared-client question, and only once.
+                    self.shared_drive_request = self.profile['id']
             from .public_oauth import select_native
             try:
                 if kind in ('onedrive', 'dropbox') and self.google_custom.isChecked() and not self.google_client_id.text().strip():
@@ -1469,7 +1474,7 @@ class OnlineDialog(QDialog):
         brand = {'drive': 'Google', 'onedrive': 'Microsoft', 'dropbox': 'Dropbox'}.get(kind, '')
         self.google_custom.setText(('Eigene Anwendung verwenden (optional)' if self.de else 'Use your own application (optional)'))
         self.google_custom.setVisible(oauth_kind)
-        expert = oauth_kind and (self.google_custom.isChecked() or (kind == 'drive' and not public_google))
+        expert = oauth_kind and self.google_custom.isChecked()
         self.google_client_id.setVisible(expert)
         self.google_client_secret.setVisible(expert and kind == 'drive')
         self.google_guide.setVisible(expert)
@@ -1488,7 +1493,7 @@ class OnlineDialog(QDialog):
             brand = {'onedrive': 'Microsoft', 'drive': 'Google', 'dropbox': 'Dropbox'}[kind]
             button = f'Mit {brand} im Browser anmelden' if self.de else f'Sign in with {brand} in browser'
             if kind == 'drive' and not public_google and not self.google_custom.isChecked():
-                button = 'Weiter zur Google-Anmeldung im Browser' if self.de else 'Continue to Google browser sign-in'
+                button = 'Google im Browser anmelden (rclone)' if self.de else 'Sign in with Google in browser (rclone)'
             self.next_button.setText(button)
             self.help.setText((f'1. Anzeigename eingeben und Anmeldung starten.\n2. Im Browser bei {brand} anmelden und Zugriff erlauben.\n'
                                '3. Falls gefragt, das gewünschte Laufwerk auswählen und bestätigen.\n'
@@ -1498,12 +1503,18 @@ class OnlineDialog(QDialog):
                                '3. Select and confirm your drive if asked.\n'
                                'The connection is saved and opened automatically. After restarting, click its saved name on the left. '
                                'Direct online access; directory lists cached briefly (5 seconds). Ctrl+R refreshes the view.'))
-            if public_google:
+            if kind == 'drive' and expert:
+                self.help.setText('Eigene Google-Anwendung: Client-ID und Client-Secret einer Desktop-App eingeben. '
+                                  'Dann im Browser mit demselben Google-Konto anmelden. Die App hat eigene Kontingente.' if self.de else
+                                  'Enter the client ID and secret for your own Google Desktop app. Sign in with the same Google account in your browser. This app has its own quotas.')
+            elif public_google:
                 self.help.setText(self.help.text() + (f'\nDie {brand}-Anwendung von OpenCommander ist bereits eingerichtet. Du meldest dich mit deinem eigenen Konto an; Dateien und Zugriffsrechte bleiben bei deinem Konto.' if self.de else
                     f'\nOpenCommander’s {brand} application is configured. Sign in with your own account; your files and permissions belong to your account.'))
             elif kind == 'drive':
-                self.help.setText(self.help.text() + ('\nGoogle: Für dauerhaften Zugriff eine eigene OAuth-Anwendung vom Typ Desktop-App einrichten (Anleitung oben). Die gemeinsam genutzte rclone-Anwendung hat geteilte Abfragelimits und wird 2026 eingestellt. Client-ID und Secret bleiben im privaten Profil; anschließend im Browser anmelden.' if self.de else
-                    '\nGoogle: For continued access, create your own Desktop app OAuth client (guide above). The shared rclone app has shared rate limits and is being retired in 2026. Client ID and secret stay in the private profile; then sign in using your browser.'))
+                self.help.setText('Der Browser öffnet die gemeinsame rclone-Anmeldung. Bei Google den Zugriff bestätigen. Nach einem Neustart den gespeicherten Ort öffnen. '
+                                  'Bei Fehler 403 rate_limit_exceeded abbrechen und später erneut versuchen oder „Eigene Anwendung verwenden“ wählen.' if self.de else
+                                  'Your browser opens the shared rclone sign-in. Approve access at Google. After a restart, open the saved location. '
+                                  'For 403 rate_limit_exceeded, cancel and retry later or select “Use your own application”.')
             elif self.google_custom.isChecked():
                 self.help.setText(self.help.text() + ('\nNur die öffentliche Desktop-Client-ID / den App-Key eingeben. Die Anmeldung verwendet PKCE; kein Server-Secret erforderlich. Rückleitungsadresse: http://localhost:53682/.' if self.de else
                     '\nEnter only the public desktop client ID / app key. Sign-in uses PKCE without a server secret. Redirect URI: http://localhost:53682/.'))
@@ -1611,6 +1622,11 @@ class OnlineDialog(QDialog):
         self.answer_is_password = bool(option.get('IsPassword'))
         self.password_default = ''
         auto = automatic_auth_answer(self.profile['kind'], option) if self.cloud_auth and not value.get('Error') else None
+        if self.profile['kind'] == 'drive' and self.auth_option_name == 'config_shared_client_id':
+            requested = getattr(self, 'shared_drive_request', None)
+            self.shared_drive_request = None
+            if requested and requested == self.profile['id'] and not value.get('Error') and not self.answer_is_password:
+                auto = 'true'
         if option.get('Name') == 'config_refresh_token' and getattr(self, 'native_authenticated', False) and not value.get('Error'):
             auto = 'false'  # The PKCE flow just obtained this token; do not authenticate twice.
         if self.profile['kind'] == 'onedrive' and option.get('Name') == 'config_type' and getattr(self, 'native_authenticated', False) and not value.get('Error'):
@@ -1687,9 +1703,9 @@ class OnlineDialog(QDialog):
             self.auth_field_label.setText(label)
             self.auth_field_label.show()
             self.answer.setAccessibleName(label)
-            self.help.setText('Google stellt die gemeinsame rclone-Anwendung im Jahr 2026 ein. '
+            self.help.setText('Die gemeinsame rclone-Anwendung hat Anmeldelimits. '
                               'Mit ihr lässt sich die Browser-Anmeldung noch versuchen; für dauerhaften Zugriff eine eigene Google-Anwendung einrichten.' if self.de else
-                              'Google is retiring rclone’s shared application during 2026. '
+                              'The shared rclone application has sign-in limits. '
                               'You can try browser sign-in with it, or set up your own Google application for continued access.')
             self.answer.clear()
             self.answer.setEditable(False)

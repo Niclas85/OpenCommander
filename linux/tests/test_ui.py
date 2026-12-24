@@ -4174,7 +4174,8 @@ def test_google_native_drag_offers_export_and_reenters_with_original(window, app
         def setHotSpot(self, point): pass
         def setDragCursor(self, pixmap, action): assert not pixmap.isNull()
         def deleteLater(self): pass
-        def exec(self, actions):
+        def exec(self, actions, default):
+            assert default == Qt.CopyAction
             assert actions == Qt.CopyAction
             offered.extend(Path(url.toLocalFile()) for url in self.mime.urls())
             [staged] = offered
@@ -4411,7 +4412,8 @@ def test_google_drive_folder_offers_export_directory(window, app, monkeypatch, a
         def setHotSpot(self, point): pass
         def setDragCursor(self, pixmap, action): pass
         def deleteLater(self): pass
-        def exec(self, actions):
+        def exec(self, actions, default):
+            assert default == Qt.CopyAction
             assert actions == Qt.CopyAction
             receive(self.mime)
             return Qt.CopyAction
@@ -9191,10 +9193,10 @@ def test_all_oauth_providers_explain_browser_and_saved_connection(window, kind, 
 
 
 @pytest.mark.parametrize('language,first_button,label', [
-    ('de', 'Weiter zur Google-Anmeldung im Browser', 'Google-Anmeldeweg wählen'),
-    ('en', 'Continue to Google browser sign-in', 'Choose a Google sign-in method'),
+    ('de', 'Google im Browser anmelden (rclone)', 'Google-Anmeldeweg wählen'),
+    ('en', 'Sign in with Google in browser (rclone)', 'Choose a Google sign-in method'),
 ])
-def test_shared_google_sign_in_exposes_method_before_opening_browser(window, monkeypatch,
+def test_shared_google_sign_in_without_explicit_request_exposes_method(window, monkeypatch,
                                                                      language, first_button, label):
     from opencommander import public_oauth
     monkeypatch.setattr(public_oauth, 'bundled_client', lambda: None)
@@ -9212,6 +9214,27 @@ def test_shared_google_sign_in_exposes_method_before_opening_browser(window, mon
     assert dialog.focusWidget() is dialog.answer
     assert dialog.answer.currentData() == 'false'
     assert browser_requests.count() == 0
+    dialog.close()
+
+
+def test_google_shared_button_answers_once_and_reports_limit(window, app, monkeypatch):
+    from opencommander import online_ui, public_oauth
+    monkeypatch.setattr(public_oauth, 'bundled_client', lambda: None)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda cancel: '/fixture')
+    prompt = {'State': 'shared-client', 'Option': {'Name': 'config_shared_client_id'}}
+    monkeypatch.setattr(online_ui, 'command_json', lambda *args: prompt)
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData('drive'))
+    answers = []
+    monkeypatch.setattr(dialog, 'continue_auth', answers.append)
+    dialog.next_button.click()
+    wait(app, lambda: answers == ['true'])
+    dialog.question(prompt)
+    assert answers == ['true'] and dialog.answer.isVisible()
+    dialog.question({'Error': 'rate_limit_exceeded sensitive-fixture', **prompt})
+    assert '403' in dialog.status.text() and 'sensitive-fixture' not in dialog.status.text()
+    assert not dialog.state and not dialog.pending
     dialog.close()
 
 
@@ -11914,9 +11937,11 @@ def test_google_oauth_fields_are_provider_specific_and_stay_out_of_profile_setti
     dialog = window.online_dialog
     assert dialog.google_client_id.isHidden()
     dialog.provider.setCurrentIndex(dialog.provider.findData('drive'))
+    assert dialog.google_client_id.isHidden() and dialog.google_client_secret.isHidden()
+    dialog.google_custom.setChecked(True)
     assert not dialog.google_client_id.isHidden()
     assert dialog.google_client_secret.echoMode() == QLineEdit.Password
-    assert '2026' in dialog.help.text()
+    assert 'Desktop' in dialog.help.text()
     dialog.google_client_id.setText('fixture.apps.googleusercontent.com')
     dialog.google_client_secret.setText('fixture-client-value')
     monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda cancel: '/fixture')

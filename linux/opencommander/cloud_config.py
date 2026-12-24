@@ -22,6 +22,9 @@ class BrowserLoginError(RuntimeError):
 
     def __init__(self, reason):
         messages = {
+            'drive_limit': ('Google begrenzt neue Anmeldungen dieser Anwendung (403 rate_limit_exceeded). '
+                            'Später erneut versuchen oder eine eigene Google-Anwendung wählen. / '
+                            'Google has limited new sign-ins for this app. Retry later or use your own Google application.'),
             'denied': ('Browser-Anmeldung abgelehnt. Neue Anmeldung beginnen und den Zugriff bestätigen. / '
                        'Browser sign-in denied. Start a new sign-in and approve access.'),
             'expired': ('Browser-Anmeldung abgelaufen. Neue Anmeldung beginnen und den neuen Browser-Tab verwenden. / '
@@ -34,6 +37,8 @@ def browser_login_failure(kind, error):
     if kind not in BROWSER_CLOUDS:
         return None
     value = str(error).lower()
+    if kind == 'drive' and re.search(r'(?<![\w-])rate_limit_exceeded(?![\w-])', value):
+        return BrowserLoginError('drive_limit')
     if re.search(r'(?<![\w-])(?:access_denied|authorization_declined)(?![\w-])', value):
         return BrowserLoginError('denied')
     if re.search(r'(?<![\w-])(?:expired_token|authorization_expired)(?![\w-])', value):
