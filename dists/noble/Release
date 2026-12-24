@@ -1,19 +1,27 @@
-Architectures: amd64
+Architectures: amd64 arm64
 Codename: noble
 Components: main
-Date: Thu, 24 Dec 2026 14:05:35 +0000
+Date: Thu, 24 Dec 2026 15:15:30 +0000
 Label: OpenCommander Preview
 Origin: OpenCommander
 Suite: noble
 MD5Sum:
  bbb8fdf17200e7225eef7a85bafacd44             3446 main/binary-amd64/Packages
  66681ecbb029813db63b07c04f960a02             1272 main/binary-amd64/Packages.gz
+ a8c9ce774c48705135236d5b50e717eb             1731 main/binary-arm64/Packages
+ 6ad457abe5e9679627594445deae1b62              877 main/binary-arm64/Packages.gz
 SHA1:
  9dd04b335f853b7b200a9a63629b0a24204c9ebf             3446 main/binary-amd64/Packages
  719a135036aadaafcd218917e718e064c6869101             1272 main/binary-amd64/Packages.gz
+ 0902dfd111df8bf109bf925e98af4f94f2d99477             1731 main/binary-arm64/Packages
+ d0a02035f30714a680467a57d280f15472976f2d              877 main/binary-arm64/Packages.gz
 SHA256:
  d9d6166083f92584ebcdf6167df40a959500aa1f2e395154ff86f94c7740f468             3446 main/binary-amd64/Packages
  2407c75a2de6a6993aa02206fa51aba84b768dbc66cc5aca8e0daf0be0c9fc06             1272 main/binary-amd64/Packages.gz
+ 8649aa4f78151496aebd52fa570d0d51878c100064935c46e47263fc7f3b0c06             1731 main/binary-arm64/Packages
+ d10f646a34c56ba69083792e064e1311cb86909904017b8c2f2653357fea721d              877 main/binary-arm64/Packages.gz
 SHA512:
  6d2f6d564ed87bf278b21a5c5217195d29455b751e887f8a533a86ecbeb251dd696fa21a7b65357081eb65625c2add445c5ab7320fd2022eec4ee5206a5a79a4             3446 main/binary-amd64/Packages
  947106dd2b28cd9ca5e17cce45b4f94229de15286f7f270602d3365fdfdaa2cae4a9e5667925b6d9c2779a459eb3a8fc10886f29251fb4c4a6df12666432a2d9             1272 main/binary-amd64/Packages.gz
+ 8e313571569d4f5dbaeaa66cf3b69f38a6a74c10d0971c236fbfa3912c8ed6026502b12089ddb7d7c26c1ceb0f0fec2234883c3b0ab2a69f4b80d73d00c705e5             1731 main/binary-arm64/Packages
+ 9948676aa417440f20fd0ff7d6532dde981433311f6ddf8c6306052cdeedca13b6d2138ba2bc43e8aec8446a11beca36ebe5e7c59ff97a35ec617fb611fa8098              877 main/binary-arm64/Packages.gz

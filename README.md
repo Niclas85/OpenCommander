@@ -1,6 +1,6 @@
-# OpenCommander für Ubuntu und Debian mit APT (amd64)
+# OpenCommander für Ubuntu und Debian mit APT
 
-Der signierte Paketkanal bietet OpenCommander 0.3.25rc15 für Ubuntu 22.04 LTS (Jammy), Ubuntu 24.04 LTS (Noble), Ubuntu 26.04 LTS (Resolute), Debian 12 (Bookworm) und Debian 13 (Trixie). APT installiert die passende Qt-Laufzeit automatisch. Die Paketquelle gehört zum OpenCommander-Projekt.
+Der signierte Paketkanal bietet OpenCommander 0.3.25rc15 für Ubuntu 22.04 LTS (Jammy), Ubuntu 24.04 LTS (Noble), Ubuntu 26.04 LTS (Resolute), Debian 12 (Bookworm) und Debian 13 (Trixie). APT installiert die passende Qt-Laufzeit automatisch. Die Paketquelle gehört zum OpenCommander-Projekt. Die genannten Versionen werden auf amd64 unterstützt. ARM64-Pakete gibt es für Ubuntu 24.04 LTS und Debian 13.
 
 ## Einmalige Einrichtung
 
@@ -12,24 +12,32 @@ set -eu
 dir=$(mktemp -d)
 cd "$dir"
 . /etc/os-release
-case "${ID:-}:${VERSION_CODENAME:-}" in
-  ubuntu:jammy)
+case "${ID:-}:${VERSION_CODENAME:-}:$(dpkg --print-architecture)" in
+  ubuntu:jammy:amd64)
     source_file=opencommander-jammy.sources
     source_hash=e330a5fa6524b5b0c3591764e698b6a7b405344d8b8fb001dfa33ca599e83a93
     ;;
-  ubuntu:noble)
+  ubuntu:noble:arm64)
+    source_file=opencommander-noble-arm64.sources
+    source_hash=d978b0789b853b24614303490e0ed71021b3ec89bcc3ed0e0dce0c775fd48f8c
+    ;;
+  ubuntu:noble:amd64)
     source_file=opencommander.sources
     source_hash=d95ae2e2dc817d17d52d14fc868fb86e11ad43513049e0ed6d80326152d4d7ce
     ;;
-  ubuntu:resolute)
+  ubuntu:resolute:amd64)
     source_file=opencommander-resolute.sources
     source_hash=895aa99fbd44a7dd7b17ef63c747be1228b3419d8a92001e0f4423125c71dcfb
     ;;
-  debian:bookworm)
+  debian:bookworm:amd64)
     source_file=opencommander-bookworm.sources
     source_hash=130753aa67b2a26d0e469bf4a743c65544109725be5ca274c519b4c9f98876a4
     ;;
-  debian:trixie)
+  debian:trixie:arm64)
+    source_file=opencommander-trixie-arm64.sources
+    source_hash=c0e1655b74fe1be8d82c81798caa8e4e4b3b34d57e15c8ecab68d9c9006cf113
+    ;;
+  debian:trixie:amd64)
     source_file=opencommander-trixie.sources
     source_hash=73e8dfd1a7b8547014d1cce34075db7e694c79780375227c135a392a0a02a86a
     ;;
