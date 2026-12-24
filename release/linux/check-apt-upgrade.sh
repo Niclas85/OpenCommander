@@ -20,6 +20,13 @@ app_packages=(opencommander opencommander-qt)
 
 apt-get update --error-on=any
 apt-get install -y --no-install-recommends ca-certificates curl xvfb x11-utils openbox xdotool xclip
+# Keep the app's own documentation even in container images that omit it.
+cat > /etc/dpkg/dpkg.cfg.d/zz-opencommander-docs <<'DPKG'
+path-include=/usr/share/doc/opencommander
+path-include=/usr/share/doc/opencommander/*
+path-include=/usr/share/doc/opencommander-qt
+path-include=/usr/share/doc/opencommander-qt/*
+DPKG
 install -d /etc/apt/keyrings
 curl -fsSL "$origin/$published/opencommander.gpg" -o "$key"
 printf '%s  %s\n' 632f297a8836110a21c0f788a3bd13bc98e43f1139a941855c404e47839e9754 "$key" | sha256sum -c -
@@ -86,5 +93,9 @@ apt-cache policy "${app_packages[@]}" | tee /qa/apt-policy.txt
 grep -F "$origin/$candidate" /qa/apt-policy.txt
 apt-get -y --no-install-recommends --only-upgrade install "${app_packages[@]}"
 verify_installed "$candidate_version"
-test -z "$(dpkg --verify "${app_packages[@]}")"
+verification=$(dpkg --verify "${app_packages[@]}")
+if [[ -n $verification ]]; then
+    printf '%s\n' "$verification" >&2
+    exit 1
+fi
 runuser -u tester -- bash /test/check-apt-desktop.sh after
