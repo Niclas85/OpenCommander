@@ -1,9 +1,0 @@
---- a/src/plugins/platforms/wayland/qwaylanddatadevice.cpp
-+++ b/src/plugins/platforms/wayland/qwaylanddatadevice.cpp
-@@ -248,4 +248,6 @@
- 
-     auto *const offered = m_dragOffer.get();
-+    if (drag && offered)
-+        dragData->setProperty(offerActionProperty, offered->mimeData()->property(offerActionProperty));
-     QPointer<DeferredFileDropReceipt> receipt;
-     if (!drag && offered && dragData->property(offerActionProperty).toInt() == int(Qt::MoveAction)) {

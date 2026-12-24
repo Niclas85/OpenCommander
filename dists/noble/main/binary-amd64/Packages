@@ -1,0 +1,35 @@
+Package: opencommander-qt
+Architecture: amd64
+Version: 0.3.25~rc13-1~ubuntu24.04.2
+Priority: optional
+Section: utils
+Maintainer: OpenCommander contributors <noreply@github.com>
+Installed-Size: 147032
+Filename: pool/main/o/opencommander/opencommander-qt_0.3.25~rc13-1~ubuntu24.04.2_amd64.deb
+Size: 39413252
+MD5sum: 8844bd3d117174e0fdf259f8b9d4124d
+SHA1: 06b79a8b68cc7c1d41de014d6f1249eae94b7bd0
+SHA256: d712c51e1c481d1be59fd1ca0e459ba9654bc3a6d29ca9fd57ef474e6e19fab8
+SHA512: 92614354b3147a9f5933de231d4802767ce2d8486ed768fa932a697424710f98cca2520af9ba023955f479df9b0d9b615c5025d66f4d84d1a0f9c3d5c077b279
+Homepage: https://github.com/Niclas85/OpenCommander
+Description: Private Qt runtime for OpenCommander
+
+Package: opencommander
+Architecture: amd64
+Version: 0.3.25~rc13-1~ubuntu24.04.2
+Priority: optional
+Section: utils
+Maintainer: OpenCommander contributors <noreply@github.com>
+Installed-Size: 110396
+Depends: opencommander-qt (= 0.3.25~rc13-1~ubuntu24.04.2), libc6 (>= 2.39), libgl1, libegl1, libxkbcommon0, libx11-6, libxcb1, libglib2.0-0t64, libfontconfig1, libdbus-1-3, libarchive13t64
+Recommends: fuse3, gvfs-backends, xdg-utils, ffmpeg
+Filename: pool/main/o/opencommander/opencommander_0.3.25~rc13-1~ubuntu24.04.2_amd64.deb
+Size: 34582404
+MD5sum: 86284fb7628e27c291f32dff4502b6c4
+SHA1: 404a11ca37f124a43a5e9a21344a72b9e2db1434
+SHA256: bb1928a9b74dcd8c4c6054af3d25260abf310c112b800372d3c79ef25a4ee772
+SHA512: d4d82879b4bea81621ca2f5f3fd0a50409d0c7d4bf11b26c1d61841925f532cae743e1a000dcd1843466dfd6dea3ecc4926953907bd2c98bcce18034081ea5c0
+Homepage: https://github.com/Niclas85/OpenCommander
+Description: Two-pane file manager for Ubuntu
+ Local, network and cloud file management with previews and a transfer queue.
+

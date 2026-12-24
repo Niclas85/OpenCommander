@@ -1,6 +1,0 @@
-OpenCommander 1.3
-
-- APK-Dateien sicher im Android-Paketinstaller öffnen
-- Unterstützung für Android TV und Fernbedienungen
-- Android-10-Ordnerzugriff verbessert
-- Umbenennen, ZIP und Rückgängig erweitert

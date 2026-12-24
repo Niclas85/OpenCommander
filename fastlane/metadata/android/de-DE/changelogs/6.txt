@@ -1,1 +1,0 @@
-APK-Dateien im Android-Paketinstaller öffnen, Android-TV- und Fernbedienungsunterstützung, verbesserter Android-10-Ordnerzugriff sowie erweiterte Funktionen für Umbenennen, ZIP und Rückgängig.
