@@ -11930,6 +11930,57 @@ def test_cloud_list_retains_files_on_transient_error_and_stops_retry_after_navig
     assert pane.directory == local and not pane.loading_bar.isVisible()
 
 
+@pytest.mark.parametrize('language', ['de', 'en'])
+def test_online_dialog_browser_layout_and_compact_client_fields(window, app, monkeypatch, language):
+    from opencommander import public_oauth
+    monkeypatch.setattr(public_oauth, 'bundled_client', lambda: {'client_id': 'fixture'})
+    window.language = language
+    window.online_profiles = [dict(id='oc_example', kind='drive', name='Example ' * 40)]
+    window.online_locations()
+    dialog = window.online_dialog
+    viewport = dialog.scroll.viewport()
+
+    def visible(widget):
+        app.processEvents()
+        assert widget.isVisible()
+        assert viewport.rect().contains(widget.rect().translated(widget.mapTo(viewport, widget.rect().topLeft())))
+
+    server_kinds = ('sftp',) if os.name == 'nt' else ('webdav', 'sftp')
+    for kind in server_kinds:
+        dialog.provider.setCurrentIndex(dialog.provider.findData(kind))
+        app.processEvents()
+        visible(dialog.server_form.secret)
+        visible(dialog.server_form.remember)
+    for kind in ('dropbox', 'onedrive', 'drive'):
+        dialog.provider.setCurrentIndex(dialog.provider.findData(kind))
+        app.processEvents()
+        assert not dialog.google_custom.isVisible() and not dialog.google_client_secret.isVisible()
+        assert not dialog.save_name.isVisible() and not dialog.answer.isVisible()
+        visible(dialog.provider)
+        visible(dialog.help)
+        assert not dialog.scroll.verticalScrollBar().maximum()
+    dialog.resize(550, 390)
+    app.processEvents()
+    for action in (dialog.open_button, dialog.login_button, dialog.edit_button,
+                   dialog.disconnect_button, dialog.hide_button):
+        visible(action)
+        assert action.width() >= action.sizeHint().width()
+    dialog.advanced.click()
+    app.processEvents()
+    visible(dialog.google_custom)
+    dialog.google_custom.click()
+    app.processEvents()
+    visible(dialog.google_client_id)
+    visible(dialog.google_client_secret)
+    assert dialog.next_button.isVisible() and dialog.cancel_button.isVisible()
+    dialog.google_client_secret.setText('fixture')
+    dialog.advanced.click()
+    assert not dialog.google_custom.isChecked() and not dialog.google_client_secret.text()
+    dialog.edit_button.click()
+    assert dialog.save_name.isVisible()
+    dialog.close()
+
+
 def test_google_oauth_fields_are_provider_specific_and_stay_out_of_profile_settings(window, app, monkeypatch):
     from opencommander import online_ui
     from PySide6.QtWidgets import QLineEdit

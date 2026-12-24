@@ -22,7 +22,7 @@ from urllib.parse import urlsplit
 from PySide6.QtCore import Qt, Signal, Slot, QUrl, QTimer, qFormatLogMessage, qInstallMessageHandler
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QApplication, QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
-    QComboBox, QPushButton, QProgressBar, QMessageBox, QWidget, QScrollArea, QLayout, QSizePolicy, QCheckBox)
+    QComboBox, QPushButton, QProgressBar, QMessageBox, QWidget, QScrollArea, QGridLayout, QLayout, QSizePolicy, QCheckBox)
 from .desktop import host_environment
 from .filesystem import remote_location
 from . import rclone_runtime
@@ -772,7 +772,7 @@ class OnlineDialog(QDialog):
         self.setWindowTitle('Online-Orte' if self.de else 'Online locations')
         self.resize(760, 520)
         outer = QVBoxLayout(self)
-        scroll = QScrollArea()
+        self.scroll = scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         body = QWidget()
@@ -788,8 +788,10 @@ class OnlineDialog(QDialog):
         # Keep the arrow clear of Latin profile names in a mirrored dialog,
         # as for the provider selector. Qt still shapes RTL text in the label.
         self.saved.setLayoutDirection(Qt.LeftToRight)
+        self.saved.currentIndexChanged.connect(self.update_save_name)
+        saved_layout.addWidget(QLabel('<b>Gespeicherte Verbindungen</b>' if self.de else '<b>Saved connections</b>'))
         saved_layout.addWidget(self.saved)
-        row = QHBoxLayout()
+        self.saved_actions = QGridLayout()
         self.open_button = QPushButton()
         self.login_button = QPushButton()
         self.edit_button = QPushButton()
@@ -800,27 +802,40 @@ class OnlineDialog(QDialog):
                                (self.edit_button, self.edit_saved), (self.disconnect_button, self.disconnect_saved),
                                (self.hide_button, self.remove_saved)):
             button.clicked.connect(action)
-            row.addWidget(button)
-        saved_layout.addLayout(row)
+        saved_layout.addLayout(self.saved_actions)
+        self.arrange_saved_actions()
         trust_button = QPushButton('SSH-Serverschlüssel prüfen …' if self.de else 'Check SSH host key …')
         trust_button.clicked.connect(self.check_hostkey)
         self.trust_button = trust_button
         saved_layout.addWidget(trust_button)
         layout.addWidget(self.saved_controls)
         self.name = QLineEdit()
-        self.name.setPlaceholderText(main.tr_key('server_name'))
-        layout.addWidget(self.name)
+        name_row = QHBoxLayout()
+        name_row.addWidget(self.name, 1)
         self.save_name = QPushButton('Anzeigename speichern' if self.de else 'Save display name')
         self.save_name.clicked.connect(self.save_display_name)
-        layout.addWidget(self.save_name)
-        self.reload()
+        name_row.addWidget(self.save_name)
         self.provider = QComboBox()
         # Provider names and protocol abbreviations are Latin even in RTL dialogs.
         # Keep the drop-down arrow clear of the first characters.
         self.provider.setLayoutDirection(Qt.LeftToRight)
         for label, kind in PROVIDERS:
             self.provider.addItem(provider_icon(kind), label, kind)
-        layout.addWidget(self.provider)
+        for combo in (self.saved, self.provider):
+            combo.setMinimumContentsLength(1)
+            combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        self.advanced = QPushButton('Erweitert' if self.de else 'Advanced')
+        self.advanced.setAutoDefault(False)
+        self.advanced.setCheckable(True)
+        self.advanced.toggled.connect(self.toggle_advanced)
+        provider_row = QHBoxLayout()
+        provider_row.addWidget(self.provider, 1)
+        provider_row.addWidget(self.advanced)
+        layout.addSpacing(6)
+        self.setup_heading = QLabel('<b>Verbindung einrichten</b>' if self.de else '<b>Set up connection</b>')
+        layout.addWidget(self.setup_heading)
+        layout.addLayout(provider_row)
+        layout.addLayout(name_row)
         self.provider.currentIndexChanged.connect(self.provider_changed)
         self.icloud_web_button = QPushButton(main.tr_key('icloud_web'))
         self.icloud_web_button.setFlat(True)
@@ -831,17 +846,17 @@ class OnlineDialog(QDialog):
         self.icloud_web_hint.setWordWrap(True)
         self.icloud_web_hint.setTextFormat(Qt.PlainText)
         layout.addWidget(self.icloud_web_hint)
-        self.google_custom = QCheckBox('Eigene Google-Anwendung verwenden (optional)' if self.de else 'Use your own Google application (optional)')
+        self.google_custom = QCheckBox('Eigene OAuth-Anwendung verwenden' if self.de else 'Use your own OAuth application')
         layout.addWidget(self.google_custom)
         self.google_custom.toggled.connect(self.google_mode_changed)
         self.google_client_id = QLineEdit()
-        self.google_client_id.setPlaceholderText('Eigene Google OAuth-Client-ID / Own Google OAuth client ID')
         layout.addWidget(self.google_client_id)
         self.google_client_secret = QLineEdit()
         self.google_client_secret.setEchoMode(QLineEdit.Password)
-        self.google_client_secret.setPlaceholderText('Google OAuth Client-Secret (nur privates Profil / private profile only)')
+        self.google_client_secret.setAccessibleName('Client-Secret der App' if self.de else 'App client secret')
+        self.google_client_secret.setPlaceholderText('Client-Secret der App (kein Google-Passwort)' if self.de else 'App client secret (not your Google password)')
         layout.addWidget(self.google_client_secret)
-        self.google_guide = QPushButton('Eigene Google-Anmeldung einrichten: Anleitung' if self.de else 'Set up your own Google sign-in: guide')
+        self.google_guide = QPushButton('Anleitung zur App-Registrierung' if self.de else 'Application registration guide')
         self.google_guide.clicked.connect(self.open_oauth_guide)
         layout.addWidget(self.google_guide)
         self.server_form = ServerForm(self)
@@ -859,18 +874,19 @@ class OnlineDialog(QDialog):
             self.note.setText(self.note.text().replace('rclone/FUSE', 'rclone/WinFsp')
                               .replace('werden standardmässig im Linux-Schlüsselbund gespeichert', 'können in den Windows-Anmeldeinformationen gespeichert werden')
                               .replace('are saved in the Linux keyring by default', 'can be saved in Windows Credential Manager'))
-        layout.addWidget(self.note)
         self.safety = QLabel('OpenCommander prüft Online-Ziele vor Änderungen. Andere Programme können dieselben Dateien gleichzeitig ändern. '
                         'Bei verbundenen Cloud-Diensten verschiebt Entfernen in den Anbieter-Papierkorb.' if self.de else
                         'OpenCommander checks online targets before changes. Other applications can change the same files concurrently. '
                         'For connected cloud providers, Remove moves items to the provider trash.')
         self.safety.setWordWrap(True)
-        layout.addWidget(self.safety)
         self.help = QLabel()
         self.help.setWordWrap(True)
         self.help.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Minimum)
         self.help.setTextFormat(Qt.PlainText)
         layout.addWidget(self.help)
+        layout.addWidget(self.note)
+        layout.addWidget(self.safety)
+        layout.addStretch()
         self.answer = QComboBox()
         self.answer.setEditable(True)
         self.answer.hide()
@@ -891,6 +907,9 @@ class OnlineDialog(QDialog):
         self.icloud_sms_timer.timeout.connect(self.update_icloud_sms_button)
         self.next_button = QPushButton('Ort einrichten' if self.de else 'Configure location')
         self.next_button.setDefault(True)
+        self.next_button.setStyleSheet(
+            'QPushButton:enabled {background: #1755a1; color: white; font-weight: 600;}'
+            'QPushButton:hover {background: #1266bb;} QPushButton:focus {border: 2px solid #73bcff;}')
         self.next_button.clicked.connect(self.next)
         layout.addWidget(self.next_button)
         self.progress = QProgressBar()
@@ -912,14 +931,17 @@ class OnlineDialog(QDialog):
         self.cancel_button = QPushButton(main.tr_key('cancel'))
         self.cancel_button.setObjectName('cancelOnlineLogin')
         self.cancel_button.clicked.connect(self.reject)
-        layout.addWidget(self.cancel_button)
+        footer = QHBoxLayout()
         self.restart_button = QPushButton('Neue Anmeldung beginnen' if self.de else 'Start a new sign-in')
         self.restart_button.clicked.connect(lambda: self.start_new())
-        layout.addWidget(self.restart_button)
+        footer.addWidget(self.restart_button)
+        footer.addWidget(self.cancel_button)
+        layout.addLayout(footer)
         self.default_title = self.windowTitle()
         self.default_note = self.note.text()
         self.default_safety = self.safety.text()
         self.default_restart = self.restart_button.text()
+        self.reload()
         self.provider_changed()
 
     def discard_unsaved_cloud_login(self):
@@ -959,6 +981,31 @@ class OnlineDialog(QDialog):
     def de(self):
         return self.main.language == 'de'
 
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.arrange_saved_actions()
+        if self.google_custom.isChecked():
+            self.reveal_client_fields()
+
+    def arrange_saved_actions(self):
+        buttons = (self.open_button, self.login_button, self.edit_button, self.disconnect_button, self.hide_button)
+        gap = self.saved_actions.horizontalSpacing()
+        # Reserve the scrollbar even when it is currently hidden so wrapping
+        # does not oscillate at the threshold as the form changes height.
+        margins = self.layout().contentsMargins() + self.scroll.widget().layout().contentsMargins()
+        available = (self.width() - margins.left() - margins.right() - 2 * self.scroll.frameWidth()
+                     - self.scroll.verticalScrollBar().sizeHint().width())
+        widths = [button.sizeHint().width() for button in buttons]
+        for columns in (5, 3, 2, 1):
+            if sum(max(widths[i::columns]) for i in range(columns)) + gap * (columns - 1) <= available:
+                break
+        if getattr(self, '_saved_columns', None) == columns:
+            return
+        self._saved_columns = columns
+        for i, button in enumerate(buttons):
+            self.saved_actions.removeWidget(button)
+            self.saved_actions.addWidget(button, *divmod(i, columns))
+
     def translate_saved_actions(self):
         def label(key, english, german):
             if self.main.language in ('en', 'de'):
@@ -973,6 +1020,7 @@ class OnlineDialog(QDialog):
 
     def retranslate_server_fields(self):
         self.translate_saved_actions()
+        self.arrange_saved_actions()
         self.setLayoutDirection(self.main.layoutDirection())
         self.name.setPlaceholderText(self.main.tr_key('server_name'))
         self.cancel_button.setText(self.main.tr_key('cancel'))
@@ -991,13 +1039,22 @@ class OnlineDialog(QDialog):
                 self.saved.setCurrentIndex(self.saved.count() - 1)
         has_profiles = self.saved.count() > 0
         self.saved_controls.setVisible(has_profiles)
-        self.save_name.setVisible(has_profiles)
+        self.update_save_name()
+
+    def update_save_name(self):
+        editing = getattr(self, 'editing_profile', None)
+        selected = self.saved.currentData()
+        kind = self.provider.currentData()
+        same_profile = editing and selected and editing['id'] == selected['id'] and editing['kind'] == kind
+        self.save_name.setVisible(bool(selected and (kind in server.SERVER_KINDS or same_profile)))
 
     def work(self, callback, after):
         if self.pending:
             return
         from .ui import Task
         self.pending = True
+        if self.provider.currentData() in BROWSER_CLOUDS:
+            self.restart_button.show()
         self.update_icloud_sms_button()
         self.cancel = threading.Event()
         self.clear_browser_url()
@@ -1008,7 +1065,7 @@ class OnlineDialog(QDialog):
         self.server_form.setEnabled(False)
         self.answer.setEnabled(False)
         self.icloud_web_button.setEnabled(False)
-        for field in (self.google_custom, self.google_client_id, self.google_client_secret, self.google_guide):
+        for field in (self.advanced, self.google_custom, self.google_client_id, self.google_client_secret, self.google_guide):
             field.setEnabled(False)
         self.status.setText('Bitte warten … / Please wait …')
         task = Task(callback)
@@ -1034,7 +1091,7 @@ class OnlineDialog(QDialog):
             self.server_form.setEnabled(True)
             self.answer.setEnabled(True)
             self.icloud_web_button.setEnabled(True)
-            for field in (self.google_custom, self.google_client_id, self.google_client_secret, self.google_guide):
+            for field in (self.advanced, self.google_custom, self.google_client_id, self.google_client_secret, self.google_guide):
                 field.setEnabled(True)
             message = self.main.tr_key(error.key) if isinstance(error, server.WebDAVConnectionError) else str(error or '')
             self.status.setText(self.icloud_error_text(error) if isinstance(error, ICloudLoginError) else message)
@@ -1430,11 +1487,37 @@ class OnlineDialog(QDialog):
                                 'Could not open browser. Check your default browser and try again.')
         return opened
 
+    def position_setup(self):
+        # On long forms put the setup section first, with saved actions above it.
+        bar = self.scroll.verticalScrollBar()
+        if self.provider.currentData() not in server.SERVER_KINDS:
+            bar.setValue(0)
+        else:
+            bar.setValue(self.setup_heading.y() - self.scroll.widget().layout().contentsMargins().top())
+
+    def toggle_advanced(self, expanded):
+        if not expanded:
+            self.google_custom.setChecked(False)
+        self.provider_changed()
+
+    def reveal_client_fields(self):
+        # Wait for the scroll area to lay out the newly visible rows.
+        def reveal():
+            if self.google_custom.isVisible() and self.google_custom.isChecked():
+                field = self.google_client_secret if self.google_client_secret.isVisible() else self.google_client_id
+                # A line edit's cursor rect is smaller than the full control.
+                self.scroll.ensureVisible(0, field.geometry().bottom(), 0, self.google_guide.sizeHint().height() + 12)
+        QTimer.singleShot(0, self, reveal)
+
     def google_mode_changed(self, checked):
-        if not checked:
+        if checked:
+            self.advanced.setChecked(True)
+        else:
             self.google_client_id.clear()
             self.google_client_secret.clear()
         self.provider_changed()
+        if checked:
+            self.reveal_client_fields()
 
     def open_oauth_guide(self):
         urls = {'drive': 'https://rclone.org/drive/#making-your-own-client-id',
@@ -1462,24 +1545,36 @@ class OnlineDialog(QDialog):
         if apple:
             self.icloud_web_hint.setText(self.main.tr_key('icloud_hint').format(connect=self.main.tr_key('icloud_connect')))
         if getattr(self, '_client_provider', kind) != kind:
+            QTimer.singleShot(0, self, self.position_setup)
             self.google_client_id.clear()
             self.google_client_secret.clear()
             self.google_custom.blockSignals(True)
             self.google_custom.setChecked(False)
             self.google_custom.blockSignals(False)
+            self.advanced.blockSignals(True)
+            self.advanced.setChecked(False)
+            self.advanced.blockSignals(False)
         self._client_provider = kind
         from .public_oauth import bundled_client, native_client
-        public_google = bundled_client() is not None if kind == 'drive' else native_client(kind) is not None
+        has_bundled_client = bundled_client() is not None if kind == 'drive' else native_client(kind) is not None
         oauth_kind = kind in ('drive', 'onedrive', 'dropbox')
         brand = {'drive': 'Google', 'onedrive': 'Microsoft', 'dropbox': 'Dropbox'}.get(kind, '')
-        self.google_custom.setText(('Eigene Anwendung verwenden (optional)' if self.de else 'Use your own application (optional)'))
-        self.google_custom.setVisible(oauth_kind)
+        self.name.setPlaceholderText(('Anzeigename (optional)' if self.de else 'Display name (optional)')
+                                     if kind in BROWSER_CLOUDS else self.main.tr_key('server_name'))
+        self.update_save_name()
+        self.advanced.setVisible(oauth_kind)
+        self.google_custom.setVisible(oauth_kind and self.advanced.isChecked())
+        if kind in BROWSER_CLOUDS:
+            self.restart_button.setVisible(bool(self.profile or getattr(self, 'editing_profile', None)))
+            self.note.setText('OpenCommander speichert den Zugang in deinem lokalen Benutzerprofil ohne Schlüsselbund-Verschlüsselung.' if self.de else
+                              'OpenCommander saves access in your local user profile without keyring encryption.')
+            self.safety.setVisible(self.advanced.isChecked())
         expert = oauth_kind and self.google_custom.isChecked()
         self.google_client_id.setVisible(expert)
         self.google_client_secret.setVisible(expert and kind == 'drive')
         self.google_guide.setVisible(expert)
-        self.google_client_id.setPlaceholderText(f'{brand} – Client-ID / App key')
-        self.google_guide.setText(('Eigene Anmeldung einrichten: Anleitung' if self.de else 'Set up your own sign-in: guide'))
+        self.google_client_id.setPlaceholderText('Dropbox App Key' if kind == 'dropbox' else f'{brand} – Client-ID')
+        self.google_client_id.setAccessibleName(self.google_client_id.placeholderText())
         self.trust_button.hide()
         self.server_form.setVisible(kind in server.SERVER_KINDS)
         self.server_form.protocol_changed(kind)
@@ -1490,37 +1585,29 @@ class OnlineDialog(QDialog):
                               'Sign in to pCloud and approve file access. Your pCloud account determines the data region. '
                               'After a restart, open the saved connection under Locations.')
         elif kind in BROWSER_CLOUDS:
-            brand = {'onedrive': 'Microsoft', 'drive': 'Google', 'dropbox': 'Dropbox'}[kind]
             button = f'Mit {brand} im Browser anmelden' if self.de else f'Sign in with {brand} in browser'
-            if kind == 'drive' and not public_google and not self.google_custom.isChecked():
+            if kind == 'drive' and not has_bundled_client and not self.google_custom.isChecked():
                 button = 'Google im Browser anmelden (rclone)' if self.de else 'Sign in with Google in browser (rclone)'
             self.next_button.setText(button)
-            self.help.setText((f'1. Anzeigename eingeben und Anmeldung starten.\n2. Im Browser bei {brand} anmelden und Zugriff erlauben.\n'
-                               '3. Falls gefragt, das gewünschte Laufwerk auswählen und bestätigen.\n'
-                               'Die Verbindung wird gespeichert und automatisch geöffnet. Nach einem Neustart links auf den gespeicherten Namen klicken. '
-                               'Direkter Online-Zugriff; Ordnerlisten kurz zwischengespeichert (5 Sekunden). Strg+R aktualisiert die Ansicht.') if self.de else
-                              (f'1. Enter a display name and start sign-in.\n2. Sign in to {brand} in your browser and allow access.\n'
-                               '3. Select and confirm your drive if asked.\n'
-                               'The connection is saved and opened automatically. After restarting, click its saved name on the left. '
-                               'Direct online access; directory lists cached briefly (5 seconds). Ctrl+R refreshes the view.'))
-            if kind == 'drive' and expert:
-                self.help.setText('Eigene Google-Anwendung: Client-ID und Client-Secret einer Desktop-App eingeben. '
-                                  'Dann im Browser mit demselben Google-Konto anmelden. Die App hat eigene Kontingente.' if self.de else
-                                  'Enter the client ID and secret for your own Google Desktop app. Sign in with the same Google account in your browser. This app has its own quotas.')
-            elif public_google:
-                self.help.setText(self.help.text() + (f'\nDie {brand}-Anwendung von OpenCommander ist bereits eingerichtet. Du meldest dich mit deinem eigenen Konto an; Dateien und Zugriffsrechte bleiben bei deinem Konto.' if self.de else
-                    f'\nOpenCommander’s {brand} application is configured. Sign in with your own account; your files and permissions belong to your account.'))
-            elif kind == 'drive':
-                self.help.setText('Der Browser öffnet die gemeinsame rclone-Anmeldung. Bei Google den Zugriff bestätigen. Nach einem Neustart den gespeicherten Ort öffnen. '
-                                  'Bei Fehler 403 rate_limit_exceeded abbrechen und später erneut versuchen oder „Eigene Anwendung verwenden“ wählen.' if self.de else
-                                  'Your browser opens the shared rclone sign-in. Approve access at Google. After a restart, open the saved location. '
-                                  'For 403 rate_limit_exceeded, cancel and retry later or select “Use your own application”.')
-            elif self.google_custom.isChecked():
-                self.help.setText(self.help.text() + ('\nNur die öffentliche Desktop-Client-ID / den App-Key eingeben. Die Anmeldung verwendet PKCE; kein Server-Secret erforderlich. Rückleitungsadresse: http://localhost:53682/.' if self.de else
-                    '\nEnter only the public desktop client ID / app key. Sign-in uses PKCE without a server secret. Redirect URI: http://localhost:53682/.'))
+            if expert and kind == 'drive':
+                self.help.setText('Nur für Entwickler mit eigener Google Desktop-App. Melde dich anschliessend im Browser an.' if self.de else
+                                  'For developers with their own Google Desktop app. Then sign in using your browser.')
+            elif expert:
+                self.help.setText('Nur für Entwickler. Die App verwendet PKCE mit der Rückleitungsadresse http://localhost:53682/.' if self.de else
+                                  'For developers only. The app uses PKCE with the redirect URI http://localhost:53682/.')
             else:
-                self.help.setText(self.help.text() + ('\nDieses Paket verwendet derzeit die gemeinsame rclone-Anwendung. Die eigene OpenCommander-Registrierung ist noch nicht eingebettet.' if self.de else
-                    '\nThis package currently uses the shared rclone application. OpenCommander’s own registration has not yet been bundled.'))
+                intro = ''
+                if has_bundled_client:
+                    intro = ('OpenCommander ist bereits eingerichtet. ' if self.de else 'OpenCommander is already configured. ')
+                self.help.setText(intro + (
+                    f'Melde dich im Browser mit deinem {brand}-Konto an und erlaube den Zugriff. '
+                    'Nach einem Neustart findest du die Verbindung unter „Orte“.' if self.de else
+                    f'Sign in with your {brand} account in the browser and allow access. '
+                    'After a restart, find the saved connection under Locations.'))
+                if kind == 'drive' and not has_bundled_client:
+                    self.help.setText(self.help.text() + (
+                        '\nBei Google-Fehler 403 (rate_limit_exceeded) später erneut versuchen oder unter „Erweitert“ eine eigene App wählen.' if self.de else
+                        '\nFor Google error 403 (rate_limit_exceeded), try again later or choose your own app under Advanced.'))
         elif kind == 'iclouddrive':
             self.next_button.setText(self.main.tr_key('icloud_connect'))
             self.update_icloud_sms_button()
@@ -1726,13 +1813,20 @@ class OnlineDialog(QDialog):
         self.provider_changed()
         self.name.setText(profile['name'])
         self.editing_profile = dict(profile)
+        self.update_save_name()
         if profile['kind'] not in server.SERVER_KINDS:
+            self.restart_button.show()
             self.next_button.setText('Erneut anmelden' if self.de else 'Sign in again')
             self.help.setText('Gespeicherten Ort bearbeiten / Edit saved location')
         if profile['kind'] in server.SERVER_KINDS:
             self.server_form.load(profile)
         self.answer.hide()
-        self.status.setText('Anzeigename speichern; für Zugangsdaten Erneut anmelden wählen. Server-Einstellungen vor dem Speichern trennen. / Save display name; sign in again to change credentials. Disconnect before saving server settings.')
+        if profile['kind'] in server.SERVER_KINDS:
+            self.status.setText('Vor dem Bearbeiten der Server-Einstellungen die Verbindung trennen.' if self.de else
+                                'Disconnect before editing server settings.')
+        else:
+            self.status.setText('Mit „Erneut anmelden“ kannst du das Konto wechseln.' if self.de else
+                                'Select “Sign in again” to switch accounts.')
 
     def save_display_name(self):
         profile = self.saved.currentData()
