@@ -629,7 +629,7 @@ enum DurableFileCopy {
         try save(journal, in: staging)
         do {
             if linkPublication {
-                guard link(payloadURL.path, destination.path) == 0 else {
+                guard Darwin.link(payloadURL.path, destination.path) == 0 else {
                     throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
                 }
             } else {

@@ -1632,6 +1632,14 @@ struct CommanderFileProperties {
         return report.summary
     }
 
+    static func isReadOnlyNTFS(at url: URL) -> Bool {
+        var volume = statfs()
+        guard statfs(url.path, &volume) == 0 else { return false }
+        let native = withUnsafeBytes(of: volume.f_fstypename) { $0.prefix { $0 != 0 }.elementsEqual("ntfs".utf8) }
+        return (native || isFSKitNTFS(volume)) &&
+            (volume.f_flags & UInt32(MNT_RDONLY) != 0 || fsKitNTFSIsReadOnly(volume))
+    }
+
     static func isReadOnlyFileSystem(at url: URL) -> Bool {
         var volume = statfs()
         guard statfs(url.path, &volume) == 0 else { return false }
@@ -1932,7 +1940,7 @@ enum NativeDirectoryContents {
         let filesystem = withUnsafeBytes(of: volume.f_fstypename) {
             String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self)
         }
-        return filesystem == "exfat" || filesystem == "ntfs" || CommanderFileProperties.isFSKitNTFS(volume)
+        return filesystem == "exfat" || filesystem == "msdos" || filesystem == "ntfs" || CommanderFileProperties.isFSKitNTFS(volume)
     }
 
     static func nextName(in directory: UnsafeMutablePointer<DIR>) throws -> String? {
@@ -2496,6 +2504,7 @@ enum SafeFileOperations {
     static func snapshot(_ url: URL, rootName: String? = nil, contentOnly: Bool = false, providerIdentity: Bool = false,
                          progress: ((Int64) -> Void)? = nil, verifiedFile: (() -> Void)? = nil,
                          verifiedEntry: ((String, Data) throws -> Void)? = nil,
+                         inventory: (String, FileAttributeType, Data?) throws -> Void = { _, _, _ in },
                          regularModificationTime: ((String, Double?) throws -> Double?)? = nil,
                          ignoresICloudDirectoryTimes: Bool = false,
                          checkCancellation: () throws -> Void = {}) throws -> Data {
@@ -2505,6 +2514,7 @@ enum SafeFileOperations {
         guard !ignoresICloudDirectoryTimes || isICloudDirectory(url) else { throw conflict(url) }
         return try snapshot(url, rootName: rootName, contentOnly: contentOnly, providerIdentity: providerIdentity,
                      matchingNearTimestamp: nil, progress: progress, verifiedFile: verifiedFile, verifiedEntry: verifiedEntry,
+                     inventory: inventory,
                      regularModificationTime: regularModificationTime, ignoresICloudDirectoryTimes: ignoresICloudDirectoryTimes,
                      checkCancellation: checkCancellation)
     }
@@ -2641,6 +2651,7 @@ enum SafeFileOperations {
                                  relocationProof: ((Data) -> Void)? = nil,
                                  contentRootName: String? = nil, contentProof: ((Data) -> Void)? = nil,
                                  verifiedEntry: ((String, Data) throws -> Void)? = nil,
+                                 inventory: (String, FileAttributeType, Data?) throws -> Void = { _, _, _ in },
                                  regularModificationTime: ((String, Double?) throws -> Double?)? = nil,
                                  ignoresICloudDirectoryTimes: Bool = false,
                                  checkCancellation: () throws -> Void) throws -> Data {
@@ -2793,6 +2804,7 @@ enum SafeFileOperations {
                         .modificationDate, .posixPermissions, .ownerAccountID, .groupOwnerAccountID] {
                 guard String(describing: attributes[key]) == String(describing: after[key]) else { throw conflict(item) }
             }
+            try inventory(relative, type, entryDigest)
             if let verifiedEntry {
                 guard let entryDigest else { throw conflict(item) }
                 try verifiedEntry(relative, entryDigest)

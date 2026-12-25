@@ -948,6 +948,46 @@ if CommandLine.arguments.last == "--fskit-publication" {
     let file = nested.appendingPathComponent("Grüsse-日本語.txt")
     let content = Data("OpenCommander NTFS queue test".utf8)
     try content.write(to: file, options: .withoutOverwriting)
+    do {
+        let target = volume.appendingPathComponent("Early NTFS")
+        var early = false, planned = false
+        let stage = try NASExclusiveCopy.create(source: source, target: target, journalParent: volume,
+            earlyProgress: { early = !planned && $0 == content.count && !fm.fileExists(atPath: target.path) },
+            planningProgress: { _ in planned = true })
+        let manifest = try NASExclusiveCopy.inspect(stage)
+        precondition(early && manifest.entries.last?.preparedBytes == Int64(content.count))
+        let state = try NASExclusiveCopy.resume(stage)
+        let copy = try Data(contentsOf: target.appendingPathComponent("Unterordner/Grüsse-日本語.txt"))
+        precondition(state == .completed && copy == content)
+        print("PASS early NTFS bytes before inventory and private prefix readback")
+    }
+    do {
+        let many = root.appendingPathComponent("Early APFS source")
+        try fm.createDirectory(at: many, withIntermediateDirectories: false)
+        for n in 0..<20 {
+            try Data(repeating: UInt8(n), count: 8192).write(to: many.appendingPathComponent(String(n)))
+        }
+        let target = volume.appendingPathComponent("Early paused NTFS")
+        let start = ProcessInfo.processInfo.systemUptime
+        var first: TimeInterval?
+        let stage = try NASExclusiveCopy.create(source: many, target: target, journalParent: volume,
+            earlyProgress: { _ in if first == nil { first = ProcessInfo.processInfo.systemUptime - start } })
+        let paused = try NASExclusiveCopy.resume(stage, control: { .pause })
+        precondition(first != nil && paused == .paused && !fm.fileExists(atPath: target.path))
+        let completed = try NASExclusiveCopy.resume(stage)
+        precondition(completed == .completed)
+        for n in 0..<20 {
+            let data = try Data(contentsOf: target.appendingPathComponent(String(n)))
+            precondition(data == Data(repeating: UInt8(n), count: 8192))
+        }
+        print("PASS early NTFS 20 files pause, resume, exact bytes, first write ms", Int(first! * 1000))
+        let cancelledTarget = volume.appendingPathComponent("Cancelled NTFS")
+        let pending = try NASExclusiveCopy.create(source: many, target: cancelledTarget,
+            journalParent: volume, earlyProgress: { _ in })
+        let stopped = try NASExclusiveCopy.resume(pending, control: { .cancel }, discardCancelledPayload: true)
+        precondition(stopped == .cancelled && !fm.fileExists(atPath: cancelledTarget.path))
+        print("PASS early NTFS cancellation without public output")
+    }
     let guardedSource = volume.appendingPathComponent("Keep source if target changes.txt")
     let guardedTarget = root.appendingPathComponent("Edited during move.txt")
     let edited = Data("Independent edit on the APFS target".utf8)

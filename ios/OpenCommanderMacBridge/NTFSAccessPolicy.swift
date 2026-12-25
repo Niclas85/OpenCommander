@@ -2,6 +2,7 @@ import Foundation
 import Security
 import Darwin
 import IOKit
+import CryptoKit
 
 /// Shared by the unprivileged app and the narrowly scoped root service.
 enum NTFSAccessPolicy {
@@ -90,15 +91,40 @@ enum NTFSAccessPolicy {
         var entryID: UInt64 = 0
         return IORegistryEntryGetRegistryEntryID(media, &entryID) == KERN_SUCCESS && entryID != 0 ? entryID : nil
     }
+    // MBR partitions have no GPT DiskUUID. Derive a lease identifier valid
+    // only for this boot and this particular IOMedia attachment. Both XPC
+    // peers recompute it independently, including after unmount.
+    static func mountIdentity(_ info: [String: Any], device: String) -> String? {
+        if info["Content"] as? String == "Microsoft Basic Data" {
+            return info["DiskUUID"] as? String
+        }
+        guard validDevice(device), info["DeviceIdentifier"] as? String == device,
+              info["Content"] as? String == "Windows_NTFS", info["DiskUUID"] == nil,
+              let offset = info["PartitionMapPartitionOffset"] as? UInt64, offset > 0,
+              let size = info["IOKitSize"] as? UInt64,
+              let entry = mediaEntryID(device: device) else { return nil }
+        var boot = [CChar](repeating: 0, count: 64)
+        var length = boot.count
+        guard sysctlbyname("kern.bootsessionuuid", &boot, &length, nil, 0) == 0,
+              length > 1, length <= boot.count, boot[length - 1] == 0,
+              let session = UUID(uuidString: String(cString: boot)) else { return nil }
+        return attachmentIdentity(session: session, entry: entry, offset: offset, size: size)
+    }
+
+    static func attachmentIdentity(session: UUID, entry: UInt64, offset: UInt64, size: UInt64) -> String {
+        let key = "OpenCommander-MBR-\(session.uuidString)-\(entry)-\(offset)-\(size)"
+        let hash = SHA256.hash(data: Data(key.utf8))
+        return hash.withUnsafeBytes { UUID(uuid: $0.loadUnaligned(as: uuid_t.self)).uuidString }
+    }
+
     static func eligible(_ info: [String: Any], device: String, uuid: String) -> Bool {
         guard validDevice(device), UUID(uuidString: uuid) != nil,
               info["DeviceIdentifier"] as? String == device,
-              info["DiskUUID"] as? String == uuid,
+              mountIdentity(info, device: device) == uuid,
               info["Internal"] as? Bool == false,
               info["WholeDisk"] as? Bool == false,
               info["WritableMedia"] as? Bool == true,
               info["BusProtocol"] as? String == "USB",
-              info["Content"] as? String == "Microsoft Basic Data",
               let size = info["IOKitSize"] as? UInt64, size >= 1024 * 1024 else { return false }
         return true
     }
@@ -146,7 +172,7 @@ enum NTFSAccessPolicy {
         // Disk Arbitration names both drivers "ntfs". The VFS mount records
         // the driver and the real filesystem boundary selected by mount(8).
         return mounted.path == expectedPath && mounted.source == "/dev/" + device &&
-            mounted.type == "openntfs" && !mounted.readOnly
+            ["openntfs", "openntfs2"].contains(mounted.type) && !mounted.readOnly
     }
     static func failure(_ reason: String) -> NSError {
         NSError(domain: service, code: 1, userInfo: [NSLocalizedDescriptionKey: reason])

@@ -436,6 +436,8 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
     private(set) var navigationRevision = UUID()
     private var dropHoverWork: DispatchWorkItem?
     private let dropIndicator = CommanderDropIndicator()
+    private weak var ntfsNotice: UIButton?
+    private weak var dropFailureNotice: UILabel?
     private var dropWriteProbe: Task<Void, Never>?
     private var dropWriteTarget: URL?
     private var dropTargetWritable: Bool?
@@ -858,6 +860,22 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
         }
 #endif
 #if targetEnvironment(macCatalyst)
+        let setup = UIButton(type: .system)
+        setup.accessibilityIdentifier = "NTFSReadOnly-\(title)"
+        setup.setTitle("NTFS · " + L10n.get("volume_read_only") + " — " + L10n.get("ntfs_automatic_write_settings"), for: .normal)
+        setup.titleLabel?.numberOfLines = 0
+        setup.isHidden = true
+        setup.addAction(UIAction { [weak self] _ in self?.viewController?.showNTFSExtensionOnboarding() }, for: .touchUpInside)
+        fileColumn.addArrangedSubview(setup)
+        ntfsNotice = setup
+        let notice = UILabel()
+        notice.accessibilityIdentifier = "DropTargetNotice-\(title)"
+        notice.numberOfLines = 0
+        notice.font = .systemFont(ofSize: 13, weight: .semibold)
+        notice.textColor = .systemRed
+        notice.isHidden = true
+        fileColumn.addArrangedSubview(notice)
+        dropFailureNotice = notice
         let filter = CommanderFilterField()
         filterInput = filter
         filter.applyTheme(theme, placeholder: L10n.get("filter_names"))
@@ -1266,7 +1284,9 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
         let directory = currentDirectory!
         listingGeneration += 1
         let generation = listingGeneration
+        dropFailureNotice?.isHidden = true
         if listedDirectoryKey != directory.key() {
+            ntfsNotice?.isHidden = true
             visibleEntries.removeAll()
             allEntries.removeAll()
             selectedKeys.removeAll()
@@ -1292,9 +1312,16 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
 #endif
         queue.addOperation { [weak self] in
             let result = Result { try directory.readChildren(directoriesOnly: false) }
+#if targetEnvironment(macCatalyst)
+            let readOnlyNTFS = directory.isPhysical() && directory.url.path.hasPrefix("/Volumes/") &&
+                CommanderFileProperties.isReadOnlyNTFS(at: directory.url)
+#endif
             DispatchQueue.main.async {
                 guard let self, self.listingGeneration == generation,
                       self.currentDirectory.key() == directory.key() else { return }
+#if targetEnvironment(macCatalyst)
+                self.ntfsNotice?.isHidden = !readOnlyNTFS
+#endif
                 self.finishListing(result)
                 if metricBegan != nil { self.fileList?.layoutIfNeeded() }
                 CommanderPaneMetrics.record("listing-layout", began: metricBegan, count: self.allEntries.count, visible: self.visibleEntries.count)
@@ -2238,6 +2265,15 @@ extension CommanderPane: UITableViewDragDelegate, UITableViewDropDelegate {
         }
         return nil
     }
+    private func showDropFailure(_ target: URL, ntfs: Bool) {
+        guard let notice = dropFailureNotice else { return }
+        let message = target.lastPathComponent + " — " + L10n.get(ntfs ? "ntfs_read_only_status" : "target_not_writable")
+        notice.text = message
+        notice.isHidden = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak notice] in
+            if notice?.text == message { notice?.isHidden = true }
+        }
+    }
     private func updateDropIndicator(in table: UITableView, at point: CGPoint, target: URL) {
         if dropWriteTarget == target {
             if dropTargetWritable == true { dropIndicator.show(in: table, row: folderDropRow(in: table, at: point)) }
@@ -2250,9 +2286,16 @@ extension CommanderPane: UITableViewDragDelegate, UITableViewDropDelegate {
             // A sweep across tree rows should never query every volume it crosses.
             try? await Task.sleep(nanoseconds: 80_000_000)
             guard !Task.isCancelled else { return }
-            let binding = await Task.detached(priority: .userInitiated) { () -> FileDropDestination? in
-                guard let binding = FileDropDestination(target), FileEntry.allowsWriting(to: target), binding.isCurrent else { return nil }
-                return binding
+            let (binding, ntfs) = await Task.detached(priority: .userInitiated) { () -> (FileDropDestination?, Bool) in
+                guard let binding = FileDropDestination(target), FileEntry.allowsWriting(to: target), binding.isCurrent else {
+#if targetEnvironment(macCatalyst)
+                    let readOnlyNTFS = CommanderFileProperties.isReadOnlyNTFS(at: target)
+#else
+                    let readOnlyNTFS = false
+#endif
+                    return (nil, readOnlyNTFS)
+                }
+                return (binding, false)
             }.value
             guard !Task.isCancelled, let self, self.dropWriteTarget == target,
                   let table = self.dropHoverTable,
@@ -2262,7 +2305,9 @@ extension CommanderPane: UITableViewDragDelegate, UITableViewDropDelegate {
             self.dropTargetWritable = writable
             self.dropTargetBinding = binding
             CommanderDragDiagnostics.event(writable ? "drop target writable" : "drop target read-only")
-            guard writable, self.targetForDrop(in: table, point: point)?.url == target else { return }
+            guard self.targetForDrop(in: table, point: point)?.url == target else { return }
+            guard writable else { self.showDropFailure(target, ntfs: ntfs); return }
+            self.dropFailureNotice?.isHidden = true
             self.dropIndicator.show(in: table, row: self.folderDropRow(in: table, at: point))
         }
     }

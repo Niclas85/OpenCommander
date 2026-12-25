@@ -75,6 +75,7 @@ func confirms(_ info: [String: Any], _ mount: NTFSAccessPolicy.MountedFileSystem
                                             expectedPath: expectedPath, mounted: mount)
 }
 precondition(confirms(writable, actualMount))
+precondition(confirms(writable, .init(path: expectedPath, source: "/dev/" + disk, type: "openntfs2", readOnly: false)))
 precondition(!confirms(writable, nil))
 precondition(!confirms(mounted, actualMount))
 for (key, value) in [("DiskUUID", UUID().uuidString), ("MountPoint", "/Volumes/Other"),
@@ -199,3 +200,15 @@ helperQueue.sync { lifetime.disconnected(firstConnection) }
 precondition(idle.wait(timeout: .now() + .seconds(3)) == .success)
 precondition(idle.wait(timeout: .now() + .milliseconds(160)) == .timedOut)
 print("PASS NTFS helper exits only after its last connection closes and no new connection arrives")
+
+let bootID = UUID()
+let mbrKey = NTFSAccessPolicy.attachmentIdentity(session: bootID, entry: 123, offset: 512, size: 12345678)
+precondition(UUID(uuidString: mbrKey) != nil)
+precondition(mbrKey != NTFSAccessPolicy.attachmentIdentity(session: bootID, entry: 124, offset: 512, size: 12345678))
+precondition(mbrKey != NTFSAccessPolicy.attachmentIdentity(session: UUID(), entry: 123, offset: 512, size: 12345678))
+var mbr = mounted
+mbr["Content"] = "Windows_NTFS"
+precondition(!NTFSAccessPolicy.eligible(mbr, device: disk, uuid: uuid))
+mbr.removeValue(forKey: "DiskUUID")
+precondition(NTFSAccessPolicy.mountIdentity(mbr, device: disk) == nil)
+print("PASS MBR lease requires an attachment and rejects stale or ambiguous identities")

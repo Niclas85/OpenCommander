@@ -55,6 +55,18 @@ for row in processes.splitlines():
         drivers.append((int(columns[0]), columns[1]))
 if not drivers or not all(os.path.samefile(path, expected) for _, path in drivers):
     sys.exit(f"REFUSED: expected only the running driver from the chosen app; observed {drivers}")
+# After an atomic app update ps can still show the old launch path.
+# Verify the actual mapped binary, including its inode, before claiming a pass.
+for pid, _ in drivers:
+    mapped = subprocess.check_output(["/usr/sbin/lsof", "-a", "-p", str(pid), "-d", "txt", "-Fin"], text=True)
+    inode = None
+    for field in mapped.splitlines():
+        if field.startswith("i"):
+            inode = field[1:]
+        elif field == "n" + str(expected) and inode == str(expected.stat().st_ino):
+            break
+    else:
+        sys.exit(f"REFUSED: driver process {pid} does not have the installed binary mapped")
 with (extension / "Contents/Info.plist").open("rb") as handle:
     version = plistlib.load(handle)["CFBundleVersion"]
 digest = hashlib.sha256(expected.read_bytes()).hexdigest()

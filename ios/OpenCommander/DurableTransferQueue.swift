@@ -1573,6 +1573,7 @@ final class DurableTransferQueue {
     }
     private func run(_ job: Job, signal: Signal) {
         if job.isDeletion { runDeletion(job, signal: signal); return }
+        var freshCopyProof: Data?
         var staging = job.staging.map { URL(fileURLWithPath: $0) }
         var planningNAS = false
         var ntfsSourceMount = job.ntfsSourceMount
@@ -1733,6 +1734,19 @@ final class DurableTransferQueue {
                 try job.destinationDirectory?.verify(at: destinationParent)
                 try job.selectedSource?.verify(at: source)
                 var lastPlanReport: TimeInterval?
+                var lastEarlyReport = -Double.infinity
+                func reportEarlyCopy(_ bytes: Int64) {
+                    let now = self.uptime()
+                    guard bytes > 0, now - lastEarlyReport >= 0.2 else { return }
+                    lastEarlyReport = now
+                    self.serial.async {
+                        guard let index = self.jobs.firstIndex(where: { $0.id == job.id }) else { return }
+                        self.jobs[index].workPhase = .copying
+                        self.jobs[index].bytes = bytes
+                        self.jobs[index].lastActivity = Date()
+                        self.emitProgressIfDue()
+                    }
+                }
                 func reportPlanning(_ count: Int) {
                     let now = self.uptime()
                     guard lastPlanReport.map({ now - $0 >= 0.25 }) ?? true else { return }
@@ -1771,7 +1785,7 @@ final class DurableTransferQueue {
                                     jobs[index].nasPlanningVolumes = volumes
                                     try persist()
                                 }
-                            }, planningProgress: reportPlanning)
+                            }, earlyProgress: reportEarlyCopy, planningProgress: reportPlanning)
                     } catch let redirect as NASExclusiveCopy.NeedsLocalTreeCopy {
                         try job.destinationDirectory?.verify(at: destinationParent)
                         try redirect.volumes.verify(source: NASExclusiveCopy.volume(sourceParent, matching: redirect.volumes.source),
@@ -1786,6 +1800,7 @@ final class DurableTransferQueue {
                         staging = try DurableTreeTransfer.create(source: source, destination: destination,
                             move: job.move == true, replace: job.replace == true,
                             privateStageParent: providerStage, selectedSource: job.selectedSource, check: checkPlanning,
+                            freshCopyProof: { freshCopyProof = $0 }, earlyProgress: reportEarlyCopy,
                             planningProgress: reportPlanning)
                     } else {
                         staging = try DurableFileCopy.create(source: source, destination: destination,
@@ -1944,7 +1959,7 @@ final class DurableTransferQueue {
                 }
             } else if tree {
                 let sourceRetained = sourceRetainedCheckpoint.map { checkpoint in { checkpoint(job) } }
-                let result = try DurableTreeTransfer.resume(staging!, control: signal.atCheckpoint, progress: report, fileProgress: fileProgress,
+                let result = try DurableTreeTransfer.resume(staging!, freshCopyProof: freshCopyProof, control: signal.atCheckpoint, progress: report, fileProgress: fileProgress,
                                                             activity: activity, discardCancelledPayload: true, sourceRetained: sourceRetained)
                 discardedPrivatePayload = result.payloadDiscarded
                 cancelledRecovery = result.retainedPrevious?.path

@@ -186,6 +186,9 @@ enum NASExclusiveCopy {
         let sourceSupportsRetention = sourceType == "apfs" || sourceType == "smbfs" || isOpenCommanderNTFS(sourceType)
         let targetSupportsPublication = targetType == "apfs" || targetType == "exfat" ||
             targetType == "smbfs" || isOpenCommanderNTFS(targetType)
+        // FAT32 has neither hard links nor RENAME_EXCL. Claim fresh
+        // names with O_EXCL and keep the recovery journal on local APFS.
+        if targetType == "msdos" { return !move && !replace && sourceType == "apfs" }
         if replace && targetType != "exfat" {
             return sourceType == "exfat" && (targetType == "apfs" || targetType == "smbfs")
         }
@@ -294,6 +297,8 @@ enum NASExclusiveCopy {
         var cancelRetired: Bool?
         var symbolicLink: Data?
         var linkCompanionDigest: Data?
+        // Uncheckpointed private prefix. Resume still compares every byte.
+        var preparedBytes: Int64?
 
         var kind: mode_t { directory ? S_IFDIR : symbolicLink != nil ? S_IFLNK : S_IFREG }
         var noFollowOpenFlag: Int32 { symbolicLink != nil ? O_SYMLINK : O_NOFOLLOW }
@@ -356,6 +361,14 @@ enum NASExclusiveCopy {
             // An external change to either on-disk date invalidates the
             // saved precision. Use the new native dates for a subsequent copy.
             let creationFraction = info.st_birthtimespec.tv_nsec
+            // FAT32 exposes both times rounded down to even seconds.
+            // Trust the precision marker only while both disk dates match.
+            if resolution.modified == 2_000_000_000 {
+                return (0..<1_000_000_000).contains(modifiedNanos) &&
+                    (0..<1_000_000_000).contains(createdNanos) &&
+                    info.st_mtimespec.tv_sec == (modified & ~1) && info.st_mtimespec.tv_nsec == 0 &&
+                    info.st_birthtimespec.tv_sec == (created & ~1) && creationFraction == 0
+            }
             let modificationMatches = (0..<1_000_000_000).contains(modifiedNanos) &&
                 modified == info.st_mtimespec.tv_sec &&
                 info.st_mtimespec.tv_nsec == modifiedNanos / resolution.modified * resolution.modified
@@ -415,6 +428,7 @@ enum NASExclusiveCopy {
                 case "hfs": return ((1_000_000_000, 1_000_000_000, false, false), false, false)
                 // exFAT stores a 10 ms creation increment. After setting
                 // it, the mounted driver can report whole seconds until reopen.
+                case "msdos": return ((2_000_000_000, 2_000_000_000, true, false), true, false)
                 case "exfat": return ((10_000_000, 10_000_000, true, false), true, false)
                 // Ext4Kit reports seconds and leaves native birth time unchanged.
                 case "ext4": return ((1_000_000_000, 1_000_000_000, true, true), false, false)
@@ -504,7 +518,7 @@ enum NASExclusiveCopy {
                   let saved = UInt16(text, radix: 8), saved <= 0o777 else { throw Failure.unsupported }
             mode = saved; portable = true
         }
-        let value = Metadata(attributes: values, modified: info.st_mtimespec.tv_sec, modifiedNanos: exactDates?.modifiedNanos ?? info.st_mtimespec.tv_nsec,
+        let value = Metadata(attributes: values, modified: exactDates?.modified ?? info.st_mtimespec.tv_sec, modifiedNanos: exactDates?.modifiedNanos ?? info.st_mtimespec.tv_nsec,
                         created: exactDates?.created ?? info.st_birthtimespec.tv_sec, createdNanos: exactDates?.createdNanos ?? info.st_birthtimespec.tv_nsec,
                         mode: mode, flags: info.st_flags, acl: aclText, network: network, portableMode: portable)
         return (value, capabilities.timestampResolution != nil || capabilities.portableBirthTime)
@@ -594,7 +608,7 @@ enum NASExclusiveCopy {
                                             created: expected.created, createdNanos: expected.createdNanos)
         let immutableCreation = capabilities.timestampResolution?.immutableCreation == true
         if !immutableCreation, capabilities.timestampResolution != nil || capabilities.portableBirthTime {
-            if timestamps.hasFraction || capabilities.portableBirthTime {
+            if timestamps.hasFraction || capabilities.portableBirthTime || capabilities.timestampResolution?.modified == 2_000_000_000 {
                 try timestamps.write(to: fd)
             } else {
                 try writeMetadata {
@@ -761,6 +775,10 @@ enum NASExclusiveCopy {
         var privateExFATJournalParent: String?
         var nfsSourceRetention: Bool?
         var ntfsSourceRetention: Bool?
+        // Old journals may already own a private hard link. Only new NTFS
+        // renames claim the final name directly with O_EXCL, keeping the
+        // AppleDouble attributes attached to a single pathname.
+        var directRenameClaim: Bool?
         var moveProof: Data?
         var moveSidecarProof: Data?
         var quarantineCreated: Bool?
@@ -937,7 +955,9 @@ enum NASExclusiveCopy {
         return info
     }
     private static func hash(_ fd: Int32, size: off_t, changed: Failure,
-                             check: () throws -> Void = {}, progress: (Int64) throws -> Void = { _ in },
+                             check: () throws -> Void = {},
+                             onBlock: (UnsafeRawBufferPointer, off_t) throws -> Void = { _, _ in },
+                             progress: (Int64) throws -> Void = { _ in },
                              readIOFallback: () throws -> Data? = { nil }) throws -> Data {
         guard size >= 0 else { throw changed }
         var sum = SHA256(), buffer = [UInt8](repeating: 0, count: 1024 * 1024), offset: off_t = 0
@@ -952,6 +972,7 @@ enum NASExclusiveCopy {
                 if let digest = try readIOFallback() { return digest }
                 throw error
             }
+            try buffer.withUnsafeBytes { try onBlock(UnsafeRawBufferPointer(rebasing: $0[..<count]), offset) }
             sum.update(data: Data(buffer.prefix(count))); offset += off_t(count)
             try progress(Int64(offset))
         }
@@ -1048,6 +1069,7 @@ enum NASExclusiveCopy {
         return try sourceDigest(fd, check: check, progress: progress)
     }
     private static func sourceDigest(_ fd: Int32, check: () throws -> Void,
+                                     onBlock: (UnsafeRawBufferPointer, off_t) throws -> Void = { _, _ in },
                                      progress: (Int64, Int64) throws -> Void = { _, _ in }) throws -> Data {
         var before = stat(), after = stat()
         guard fstat(fd, &before) == 0 else { throw ioFailure(.changedSource) }
@@ -1056,7 +1078,7 @@ enum NASExclusiveCopy {
         try check()
         try progress(0, before.st_size)
         let result = try hash(fd, size: before.st_size, changed: .changedSource, check: check,
-                              progress: { try progress($0, before.st_size) })
+                              onBlock: onBlock, progress: { try progress($0, before.st_size) })
         guard fstat(fd, &after) == 0 else { throw ioFailure(.changedSource) }
         guard before.st_size == after.st_size,
               before.st_mtimespec.tv_sec == after.st_mtimespec.tv_sec,
@@ -1187,14 +1209,15 @@ enum NASExclusiveCopy {
                        smbReplacementAlias: String? = nil,
                        requiredSMBEndpoints: (source: Bool, target: Bool) = (false, false),
                        bindPlanningVolumes: (PlanningVolumes) throws -> Void = { _ in },
-                       operationID: UUID? = nil, planningProgress: (Int) -> Void = { _ in }) throws -> URL {
+                       operationID: UUID? = nil, earlyProgress: ((Int64) -> Void)? = nil,
+                       planningProgress: (Int) -> Void = { _ in }) throws -> URL {
         try check()
         let sourceParent = source.deletingLastPathComponent()
         _ = try directory(sourceParent)
         if move && CommanderFileProperties.isReadOnlyFileSystem(at: sourceParent) { throw POSIXError(.EROFS) }
         let targetParent = target.deletingLastPathComponent()
         let parent = try directory(targetParent)
-        let exFATTarget = isExFAT(targetParent)
+        let exFATTarget = isExFAT(targetParent) || filesystemType(targetParent) == "msdos"
         if exFATTarget, target.lastPathComponent.utf16.count > exFATMetadataNameLimit {
             throw Failure.exFATNameTooLong
         }
@@ -1250,6 +1273,38 @@ enum NASExclusiveCopy {
         if exists { guard try proof(target, check: check) == previous else { throw Failure.changedTarget } }
         let previousNFSModified = exists && isLoopbackNFS(targetParent) ?
             NFSModification(seconds: occupied.st_mtimespec.tv_sec, nanoseconds: occupied.st_mtimespec.tv_nsec) : nil
+        let id = (operationID ?? UUID()).uuidString
+        let stage = journalParent.appendingPathComponent(".OpenCommanderExclusive-" + id, isDirectory: true)
+        var journal = Journal(id: id, source: source.path, target: target.path, device: parent.st_dev, entries: [],
+                              previousProof: previous, smbReplacementAlias: smbReplacementAlias,
+                              previousMetadataProof: previousMetadata, previousNFSModified: previousNFSModified, move: move,
+                              sourceVolume: sourceVolume, targetVolume: targetVolume,
+                              privateExFATJournalParent: privateJournal ? journalParent.path : nil,
+                              nfsSourceRetention: nfsSourceRetention ? true : nil,
+                              ntfsSourceRetention: ntfsSourceRetention ? true : nil,
+                              directRenameClaim: ntfsSourceRetention && !replace &&
+                                  SafeFileOperations.distinctNamesInSameDirectory(source, target) ? true : nil,
+                              creationProofKey: SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) })
+        // Start writing during the first read. Bound speculative work before
+        // the recovery manifest exists and never write to public names here.
+        let stream = earlyProgress != nil && !move && !replace && operationID == nil &&
+            !privateJournal && filesystemType(sourceParent) == "apfs" &&
+            !SafeFileOperations.providerLocation(source) && usesPreparedFilePublication(journal, at: targetParent)
+        var prepared: Int64 = 0
+        var stageFD: Int32 = -1
+        func sameStage() -> Bool {
+            var current = stat(), opened = stat()
+            return fstat(stageFD, &opened) == 0 && lstat(stage.path, &current) == 0 &&
+                current.st_dev == parent.st_dev && opened.st_dev == current.st_dev &&
+                opened.st_ino == current.st_ino && privateDirectory(opened, at: stage)
+        }
+        var saved = false
+        defer {
+            if stageFD >= 0 {
+                if !saved && sameStage() { try? FileManager.default.removeItem(at: stage) }
+                close(stageFD)
+            }
+        }
         var entries: [Entry] = []
         var plannedFiles = 0
         func visit(_ url: URL, _ relative: String) throws {
@@ -1291,21 +1346,43 @@ enum NASExclusiveCopy {
                 // xattr. A move must also be able to restore its source.
                 throw Failure.unsupported
             }
-            var digest: Data?
+            var digest: Data?, prefix: Int64?
             let attributes = try captureMetadata(url, inspect: { fd in
                 var opened = stat()
                 guard fstat(fd, &opened) == 0 else { throw ioFailure(.changedSource) }
                 guard opened.st_dev == info.st_dev, opened.st_ino == info.st_ino,
                       opened.st_mode & S_IFMT == info.st_mode & S_IFMT,
                       isDirectory || opened.st_size == info.st_size else { throw Failure.changedSource }
-                if !isDirectory { digest = try sourceDigest(fd, check: check) }
+                guard !isDirectory else { return }
+                let budget: Int64 = 64 * 1024 * 1024
+                guard stream, !relative.isEmpty, info.st_size > 0, prepared < budget, plannedFiles < 256 else {
+                    digest = try sourceDigest(fd, check: check)
+                    return
+                }
+                if stageFD < 0 {
+                    guard mkdir(stage.path, 0o700) == 0 else { throw ioFailure(.conflict) }
+                    stageFD = open(stage.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+                    guard stageFD >= 0, sameStage() else { throw Failure.unsafePath }
+                }
+                let leaf = Entry(path: relative, directory: false, size: info.st_size)
+                guard let (_, output, _, _) = try openPreparedFile(stageFD, index: entries.count,
+                    journal: journal, preparing: leaf, create: true, fault: { _ in }) else { throw Failure.changedTarget }
+                defer { close(output) }
+                digest = try sourceDigest(fd, check: check, onBlock: { block, offset in
+                    guard prepared < budget else { return }
+                    try writeAll(output, bytes: block, offset: offset)
+                    prepared += Int64(block.count)
+                    prefix = offset + Int64(block.count)
+                    earlyProgress?(prepared)
+                })
+                try synchronize(output)
             }).value
             if let verifiedSourceInventory {
                 guard let planned = isDirectory ? Data() : digest,
                       verifiedSourceInventory[relative] == planned else { throw Failure.changedSource }
             }
             entries.append(Entry(path: relative, directory: isDirectory, size: isDirectory ? 0 : info.st_size,
-                                 digest: digest, metadata: attributes))
+                                 digest: digest, metadata: attributes, preparedBytes: prefix))
             if isDirectory {
                 let children = try NativeDirectoryContents.children(of: url, check: check)
                 if appleDoubleTarget {
@@ -1334,16 +1411,7 @@ enum NASExclusiveCopy {
         }
         try check()
         try selectedSource?.verify(at: source)
-        let id = (operationID ?? UUID()).uuidString
-        let stage = journalParent.appendingPathComponent(".OpenCommanderExclusive-" + id, isDirectory: true)
-        let journal = Journal(id: id, source: source.path, target: target.path, device: parent.st_dev, entries: entries,
-                              previousProof: previous, smbReplacementAlias: smbReplacementAlias,
-                              previousMetadataProof: previousMetadata, previousNFSModified: previousNFSModified, move: move,
-                              sourceVolume: sourceVolume, targetVolume: targetVolume,
-                              privateExFATJournalParent: privateJournal ? journalParent.path : nil,
-                              nfsSourceRetention: nfsSourceRetention ? true : nil,
-                              ntfsSourceRetention: ntfsSourceRetention ? true : nil,
-                              creationProofKey: SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) })
+        journal.entries = entries
         if operationID != nil {
             // The rename Undo lock protects this private parent. Publish a
             // complete journal at the stable path before touching either name.
@@ -1359,8 +1427,13 @@ enum NASExclusiveCopy {
                   renameat(fd, pending.lastPathComponent, fd, stage.lastPathComponent) == 0 else { throw ioFailure(.conflict) }
             try synchronize(fd)
         } else {
-            guard mkdir(stage.path, 0o700) == 0 else { throw ioFailure(.conflict) }
+            if stageFD >= 0 {
+                guard sameStage() else { throw Failure.changedTarget }
+            } else {
+                guard mkdir(stage.path, 0o700) == 0 else { throw ioFailure(.conflict) }
+            }
             try save(journal, stage)
+            saved = true
         }
         return stage
     }
@@ -2419,6 +2492,7 @@ enum NASExclusiveCopy {
     }
 
     private static func usesPreparedFilePublication(_ journal: Journal, at parent: URL) -> Bool {
+        if journal.directRenameClaim == true && journal.supportsSameDirectoryRename { return false }
         guard journal.privateExFATJournalParent == nil, journal.creationProofKey != nil else { return false }
         let type = filesystemType(parent)
         if type == "apfs" {
@@ -2429,9 +2503,9 @@ enum NASExclusiveCopy {
 
     /// A process can die just after exclusive creation, before the inode
     /// carries its claim. Leave that private name alone and use the next name.
-    private static func openPreparedFile(_ directory: Int32, index: Int, journal: Journal,
+    private static func openPreparedFile(_ directory: Int32, index: Int, journal: Journal, preparing: Entry? = nil,
                                          create: Bool, fault: (Checkpoint) throws -> Void) throws -> (String, Int32, stat, Data)? {
-        let entry = journal.entries[index]
+        let entry = preparing ?? journal.entries[index]
         guard let key = journal.creationProofKey else { throw Failure.invalidJournal }
         let token = Data(journal.id.utf8)
         for attempt in 0..<64 {
@@ -2449,7 +2523,8 @@ enum NASExclusiveCopy {
                     if entry.ownedInode == info.st_ino { throw Failure.changedTarget }
                     continue
                 }
-                guard (1...2).contains(info.st_nlink), info.st_size == 0,
+                guard (1...2).contains(info.st_nlink), info.st_size == (entry.preparedBytes ?? 0),
+                      info.st_size >= 0, info.st_size <= entry.size,
                       entry.ownedInode == nil || entry.ownedInode == info.st_ino else { throw Failure.changedTarget }
                 keep = true
                 return (name, existing, info, claim)
@@ -2488,7 +2563,7 @@ enum NASExclusiveCopy {
             throw ioFailure(.changedTarget)
         }
         return info.st_dev == expected.st_dev && info.st_ino == expected.st_ino &&
-            info.st_mode & S_IFMT == S_IFREG && info.st_size == 0
+            info.st_mode & S_IFMT == S_IFREG && info.st_size == expected.st_size
     }
 
     private static func confirmPreparedPublication(_ destination: URL, claim: Data, info: stat) throws {
@@ -2497,7 +2572,7 @@ enum NASExclusiveCopy {
         defer { close(fd) }
         var opened = stat()
         guard fstat(fd, &opened) == 0, opened.st_dev == info.st_dev,
-              opened.st_ino == info.st_ino, opened.st_nlink == 2, opened.st_size == 0 else { throw Failure.changedTarget }
+              opened.st_ino == info.st_ino, opened.st_nlink == 2, opened.st_size == info.st_size else { throw Failure.changedTarget }
         // The VFS can store attributes in an AppleDouble file for each name.
         // Keep the authenticated private name until the public name offers
         // the same proof, either on the inode or in its own companion.

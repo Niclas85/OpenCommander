@@ -337,7 +337,7 @@ final class NTFSAutoMount {
                 var foundWritable = false
                 var attemptedMount = false
                 for disk in partitions {
-                    guard let info = try? NTFSAccessPolicy.info(disk), let uuid = info["DiskUUID"] as? String else { continue }
+                    guard let info = try? NTFSAccessPolicy.info(disk), let uuid = NTFSAccessPolicy.mountIdentity(info, device: disk) else { continue }
                     guard let path = NTFSAccessPolicy.automaticMountSource(info, device: disk, uuid: uuid) else {
                         if retry, info["WritableVolume"] as? Bool == true,
                            let volumeUUID = UUID(uuidString: uuid) {

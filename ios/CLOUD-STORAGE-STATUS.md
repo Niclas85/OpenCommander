@@ -89,6 +89,22 @@ File Provider change to other sync folders.
   replaced Build 722 in `/Applications` and started successfully without a
   Mac restart. Build 722 was retained as a rollback copy.
 
+## Direct online trash in installed Build 723 — 18 December 2026
+
+Opened the saved online locations in the Mac app. The toolbar **Delete**
+command or the Delete key opened **Move to Trash**. After confirmation,
+the entries disappeared from the active online listings. The provider
+web interfaces confirmed the same synthetic entries:
+
+| Direct online location | Confirmed in provider trash |
+| --- | --- |
+| OneDrive online | Empty OneDrive test folder ending in `a79071d2` |
+| Google Drive online | `fixture.txt` from the dedicated Google Drive trash test folder, via the Delete key |
+| Dropbox online | Empty Dropbox test folder ending in `bd1156e3` |
+| iCloud Drive online | Empty iCloud test folder ending in `c5c78a1e466f49b9993e0329c97c5f61` in Recently Deleted |
+
+The preceding pCloud EU test used the direct **pCloud online** location.
+
 ## Implemented
 
 - Discover all directory-based File Providers below `~/Library/CloudStorage`,

@@ -252,7 +252,8 @@ enum DurableTreeTransfer {
     }
     static func create(source: URL, destination: URL, move: Bool, replace: Bool,
                        privateStageParent: URL? = nil, selectedSource: SelectedFileIdentity? = nil,
-                       check: () throws -> Void = {}, planningProgress: ((Int) -> Void)? = nil) throws -> URL {
+                       check: () throws -> Void = {}, freshCopyProof: ((Data) -> Void)? = nil,
+                       earlyProgress: ((Int64) -> Void)? = nil, planningProgress: ((Int) -> Void)? = nil) throws -> URL {
         let fm = FileManager.default, parent = destination.deletingLastPathComponent()
         let info = try directory(parent)
         let stageParent = privateStageParent ?? parent
@@ -281,14 +282,33 @@ enum DurableTreeTransfer {
         } else {
             recordTimestamp = nil
         }
-        let initial = try SafeFileOperations.snapshot(source, rootName: logicalRoot,
-            verifiedFile: planningProgress.map { report in
-                {
-                    plannedFiles += 1
-                    report(plannedFiles)
-                }
-            }, regularModificationTime: recordTimestamp, ignoresICloudDirectoryTimes: ignoresICloudDirectoryTimes,
-            checkCancellation: check)
+        let immediate = freshCopyProof != nil && !move && !replace && privateStageParent == nil &&
+            !SafeFileOperations.providerLocation(source) && !SafeFileOperations.providerLocation(parent)
+        let id = UUID(), staging = stageParent.appendingNativePath(".OpenCommanderJob-\(id.uuidString)", isDirectory: true)
+        // Clone each regular file as it is discovered on the same APFS
+        // volume. Nothing is published until the normal verification passes.
+        var fs = statfs(), rootInfo = stat()
+        let cloneTree = immediate && earlyProgress != nil && lstat(source.path, &rootInfo) == 0 &&
+            rootInfo.st_mode & S_IFMT == S_IFDIR && rootInfo.st_dev == info.st_dev &&
+            statfs(parent.path, &fs) == 0 && withUnsafeBytes(of: fs.f_fstypename) {
+                $0.prefix { $0 != 0 }.elementsEqual("apfs".utf8)
+            }
+        var privateRoot: stat?
+        var committed = false
+        var cloned: Int64 = 0
+        var clones = [String: Int]()
+        let payload = staging.appendingNativePath("payload", isDirectory: true)
+        if cloneTree {
+            guard !SafeFileOperations.exists(destination) else { throw SafeFileOperations.conflict(destination) }
+            try createPrivateDirectory(staging)
+            privateRoot = try directory(staging)
+        }
+        defer {
+            if !committed, let original = privateRoot, let current = try? directory(staging),
+               original.st_dev == current.st_dev, original.st_ino == current.st_ino {
+                try? fm.removeItem(at: staging)
+            }
+        }
         var entries: [Entry] = []
         func visit(_ item: URL, _ relative: String) throws {
             try check()
@@ -296,6 +316,28 @@ enum DurableTreeTransfer {
             let attrs = try fm.attributesOfItem(atPath: item.path)
             guard let type = attrs[.type] as? FileAttributeType, [.typeRegular, .typeDirectory, .typeSymbolicLink].contains(type) else { throw DurableFileCopy.Failure.unsafePath }
             entries.append(Entry(path: relative, kind: type.rawValue, size: type == .typeRegular ? (attrs[.size] as? NSNumber)?.int64Value ?? 0 : 0))
+            if cloneTree {
+                let index = entries.count - 1
+                guard clones.updateValue(index, forKey: relative) == nil else { throw DurableFileCopy.Failure.changedSource }
+                let target = entryURL(relative, under: payload, preserveBytes: true)
+                if type == .typeDirectory {
+                    try createPrivateDirectory(target)
+                    entries[index].directoryInode = UInt64(try directory(target).st_ino)
+                } else if type == .typeRegular {
+                    if clonefile(item.path, target.path, UInt32(CLONE_NOFOLLOW)) == 0 {
+                        var copied = stat()
+                        guard lstat(target.path, &copied) == 0, copied.st_mode & S_IFMT == S_IFREG,
+                              copied.st_size == entries[index].size else {
+                            throw DurableFileCopy.Failure.changedSource
+                        }
+                        entries[index].outputInode = UInt64(copied.st_ino)
+                        cloned += copied.st_size
+                        earlyProgress?(cloned)
+                    } else if ![ENOTSUP, EXDEV, EINVAL, EPERM, EACCES].contains(errno) {
+                        throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+                    }
+                }
+            }
             if type == .typeDirectory {
                 let children = try NativeDirectoryContents.children(of: item, preservingPathBytes: true, check: check)
                 for child in children.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
@@ -303,12 +345,35 @@ enum DurableTreeTransfer {
                 }
             }
         }
-        try visit(source, "")
+        if cloneTree { try visit(source, "") }
+        // A new local copy goes straight into private staging. Its final
+        // source check still runs before publication. Never persist this
+        // shortcut or apply it to recovery, moves, providers or replacement.
+        let initial = try SafeFileOperations.snapshot(source, rootName: logicalRoot,
+            verifiedFile: planningProgress.map { report in
+                {
+                    plannedFiles += 1
+                    report(plannedFiles)
+                }
+            }, inventory: { relative, type, bytes in
+                guard cloneTree else { return }
+                guard let index = clones.removeValue(forKey: relative), entries[index].kind == type.rawValue else {
+                    throw DurableFileCopy.Failure.changedSource
+                }
+                guard entries[index].outputInode != nil else { return }
+                let target = entryURL(entries[index].path, under: payload, preserveBytes: true)
+                entries[index].output = try digest(target, check: check, verifiedEntry: { _, actual in
+                    guard actual == bytes else { throw DurableFileCopy.Failure.changedSource }
+                })
+            }, regularModificationTime: recordTimestamp, ignoresICloudDirectoryTimes: ignoresICloudDirectoryTimes,
+            checkCancellation: check)
+        if !cloneTree { try visit(source, "") }
         if privateStageParent != nil,
            entries.count != 1 || entries.first?.kind != FileAttributeType.typeRegular.rawValue {
             throw DurableFileCopy.Failure.unsafePath
         }
-        guard try digest(source, iCloudFileModificationTimes: iCloudFileModificationTimes,
+        guard clones.isEmpty else { throw DurableFileCopy.Failure.changedSource }
+        guard try immediate || digest(source, iCloudFileModificationTimes: iCloudFileModificationTimes,
                          ignoresICloudDirectoryTimes: ignoresICloudDirectoryTimes, check: check) == initial else {
             throw DurableFileCopy.Failure.changedSource
         }
@@ -316,8 +381,7 @@ enum DurableTreeTransfer {
         guard previous == nil || replace else { throw SafeFileOperations.conflict(destination) }
         try check()
         try selectedSource?.verify(at: source)
-        let id = UUID(), staging = stageParent.appendingNativePath(".OpenCommanderJob-\(id.uuidString)", isDirectory: true)
-        try createPrivateDirectory(staging)
+        if !cloneTree { try createPrivateDirectory(staging) }
         try createPrivateDirectory(staging.appendingNativePath("archives"))
         try createPrivateDirectory(staging.appendingNativePath("entries"))
         try save(Journal(version: 2, id: id, source: source.path, destination: destination.path, sourceFingerprint: initial,
@@ -328,6 +392,8 @@ enum DurableTreeTransfer {
             preservesEntryPathBytes: true, iCloudFileModificationTimes: iCloudFileModificationTimes,
             ignoresICloudSourceDirectoryTimes: ignoresICloudDirectoryTimes ? true : nil), at: staging)
         try sync(stageParent)
+        committed = true
+        if immediate { freshCopyProof?(initial) }
         return staging
     }
     private static func leafInode(_ url: URL) throws -> UInt64 {
@@ -605,7 +671,7 @@ enum DurableTreeTransfer {
     }
 #endif
 
-    static func resume(_ staging: URL, control: () -> DurableFileCopy.Control = { .proceed },
+    static func resume(_ staging: URL, freshCopyProof: Data? = nil, control: () -> DurableFileCopy.Control = { .proceed },
                        progress: (Int64, Int64) -> Void = { _, _ in },
                        fileProgress: (Int, Int) -> Void = { _, _ in },
                        activity: @escaping (DurableFileCopy.Activity) -> Void = { _ in },
@@ -752,7 +818,9 @@ enum DurableTreeTransfer {
             try DurableFileCopy.verifySourceVolume(expected, at: source.deletingLastPathComponent())
         }
         if [.copying, .paused].contains(journal.phase) {
-            guard try verifiedDigest(source, bytes: total, iCloudFileModificationTimes: journal.iCloudFileModificationTimes,
+            let fresh = journal.phase == .copying && freshCopyProof == journal.sourceFingerprint &&
+                journal.entries.allSatisfy { $0.stage == nil }
+            guard try fresh || verifiedDigest(source, bytes: total, iCloudFileModificationTimes: journal.iCloudFileModificationTimes,
                                      ignoresICloudDirectoryTimes: journal.ignoresICloudSourceDirectoryTimes == true)
                 == journal.sourceFingerprint else { throw DurableFileCopy.Failure.changedSource }
             var done = journal.entries.filter { $0.output != nil }.reduce(Int64(0)) { $0 + $1.size }
@@ -823,7 +891,7 @@ enum DurableTreeTransfer {
                             guard childJournal.source == origin.path, childJournal.destination == target.path else { throw DurableFileCopy.Failure.invalidJournal }
                         }
                         else {
-                            let candidates = try fm.contentsOfDirectory(at: target.deletingLastPathComponent(), includingPropertiesForKeys: nil).filter { $0.lastPathComponent.hasPrefix(".OpenCommanderTransfer-") }.filter {
+                            let candidates: [URL] = fresh ? [] : try fm.contentsOfDirectory(at: target.deletingLastPathComponent(), includingPropertiesForKeys: nil).filter { $0.lastPathComponent.hasPrefix(".OpenCommanderTransfer-") }.filter {
                                 guard let saved = try? DurableFileCopy.inspect($0) else { return false }
                                 return saved.source == origin.path && saved.destination == target.path && saved.offset == 0 && saved.state == .copying
                             }

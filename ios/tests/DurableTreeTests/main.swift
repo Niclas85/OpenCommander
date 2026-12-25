@@ -570,3 +570,75 @@ try persistedUndo.undo(move: false)
 require(!SafeFileOperations.exists(interruptedTarget) && SafeFileOperations.exists(isolatedSource), "restarted copy Undo failed")
 print("PASS process SIGKILL preserves per-entry checkpoints, exact-byte resume and verified Undo without rewriting full manifest")
 print("PASS corrupt/foreign/path-substituted/public/symlink/hardlink entry checkpoints rejected; incomplete atomic writes ignored")
+
+do {
+    let input = root.appendingPathComponent("fresh-input")
+    let output = root.appendingPathComponent("fresh-output")
+    try fm.createDirectory(at: input, withIntermediateDirectories: false)
+    let child = input.appendingPathComponent("child")
+    try bytes.write(to: child)
+    var proof: Data?
+    let fresh = try DurableTreeTransfer.create(source: input, destination: output, move: false, replace: false,
+                                                freshCopyProof: { proof = $0 })
+    require(proof != nil, "expected a fresh local proof")
+    var phases: [DurableFileCopy.WorkPhase] = []
+    let result = try DurableTreeTransfer.resume(fresh, freshCopyProof: proof, activity: { phases.append($0.phase) })
+    require(result.state == .completed, "fresh tree failed")
+    checked(try Data(contentsOf: output.appendingPathComponent("child")) == bytes, "fresh output differs")
+    require(phases.firstIndex(of: .copying)! < phases.firstIndex(of: .verifying)!, "redundant pre-copy source scan")
+    let changed = root.appendingPathComponent("fresh-changed")
+    let next = try DurableTreeTransfer.create(source: input, destination: changed, move: false, replace: false,
+                                               freshCopyProof: { proof = $0 })
+    try Data(repeating: 67, count: bytes.count).write(to: child)
+    rejected({ _ = try DurableTreeTransfer.resume(next, freshCopyProof: proof) }, "changed source published")
+    require(!fm.fileExists(atPath: changed.path), "changed source visible")
+    print("PASS fresh local tree copies before second verification and rejects changed source before publication")
+}
+
+do {
+    let input = root.appendingPathComponent("early-input")
+    let output = root.appendingPathComponent("early-output")
+    let nested = input.appendingPathComponent("nested")
+    try fm.createDirectory(at: nested, withIntermediateDirectories: true)
+    try bytes.write(to: nested.appendingPathComponent("a"))
+    try bytes.write(to: input.appendingPathComponent("b"))
+    try fm.createSymbolicLink(atPath: input.appendingPathComponent("link").path, withDestinationPath: "nested/a")
+    var proof: Data?, started = false, planned = false
+    let stage = try DurableTreeTransfer.create(source: input, destination: output, move: false, replace: false,
+        freshCopyProof: { proof = $0 }, earlyProgress: { size in
+            started = size > 0 && !planned && !fm.fileExists(atPath: output.path)
+        }, planningProgress: { _ in planned = true })
+    require(started, "APFS did not copy before inventory")
+    let result = try DurableTreeTransfer.resume(stage, freshCopyProof: proof)
+    require(result.state == .completed, "early transfer failed")
+    checked(try Data(contentsOf: output.appendingPathComponent("link")) == bytes, "early nested data differs")
+    print("PASS early APFS clone before inventory with nested folder and link")
+}
+
+#if os(macOS)
+do {
+    let input = root.appendingPathComponent("many-input")
+    let output = root.appendingPathComponent("many-output")
+    try fm.createDirectory(at: input, withIntermediateDirectories: false)
+    for i in 0..<512 {
+        try Data(repeating: UInt8(truncatingIfNeeded: i), count: 4096).write(to: input.appendingPathComponent(String(i)))
+    }
+    var proof: Data?, first: TimeInterval?, planned = 0
+    let start = ProcessInfo.processInfo.systemUptime
+    let stage = try DurableTreeTransfer.create(source: input, destination: output, move: false, replace: false,
+        freshCopyProof: { proof = $0 }, earlyProgress: { _ in
+            if first == nil {
+                require(planned == 0, "waited for inventory")
+                first = ProcessInfo.processInfo.systemUptime - start
+            }
+        }, planningProgress: { planned = $0 })
+    let result = try DurableTreeTransfer.resume(stage, freshCopyProof: proof)
+    require(result.state == .completed && first != nil && planned == 512, "incomplete folder")
+    for i in 0..<512 {
+        checked(try Data(contentsOf: output.appendingPathComponent(String(i))) ==
+            Data(repeating: UInt8(truncatingIfNeeded: i), count: 4096), "wrong output")
+    }
+    print("PASS APFS 512 files first clone ms", Int(first! * 1000), "total including verification ms",
+          Int((ProcessInfo.processInfo.systemUptime - start) * 1000))
+}
+#endif
