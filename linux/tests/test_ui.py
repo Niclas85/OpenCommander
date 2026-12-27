@@ -3727,7 +3727,7 @@ def test_windows_connections_open_icloud_directly_without_changing_accounts(wind
     assert dialog.next_button.text() == 'Mit Apple-ID verbinden'
     if os.name == 'nt':
         assert dialog.windowTitle() == 'iCloud Drive online'
-        assert dialog.saved_controls.isHidden() and dialog.provider.isHidden()
+        assert not dialog.saved_controls.isVisible() and dialog.provider.isHidden()
         assert dialog.restart_button.isHidden()
         assert dialog.name.isVisible() and dialog.import_button.isVisible()
         assert dialog.icloud_web_button.isVisible() and dialog.icloud_web_hint.isVisible()
@@ -3747,7 +3747,8 @@ def test_windows_connections_open_icloud_directly_without_changing_accounts(wind
     assert not dialog.config.read_bytes()
     if os.name == 'nt':
         window.online_locations()
-        assert dialog.saved_controls.isVisible() and dialog.provider.isVisible()
+        assert not dialog.saved_controls.isVisible() and dialog.provider.isVisible()
+        assert dialog.connection_header.isVisible()
         assert dialog.restart_button.isVisible() and dialog.cancel_button.isVisible()
         assert dialog.icloud_header.isHidden() and dialog.cancel_button.parentWidget() is dialog
         assert dialog.icloud_web_button.parentWidget() is dialog.help.parentWidget()
@@ -6766,7 +6767,9 @@ def test_incomplete_cloud_place_opens_repair_assistant(window, app, monkeypatch)
     repaired = []
     monkeypatch.setattr(dialog, 'reconnect_saved', lambda: repaired.append(dict(dialog.editing_profile)))
     window.open_online_profile(profile)
-    wait(app, lambda: bool(repaired))
+    wait(app, lambda: getattr(dialog, 'editing_profile', None) == profile)
+    assert not repaired
+    dialog.next_button.click()
     assert repaired == [profile]
     assert not window.opening_online
     dialog.close()

@@ -2913,6 +2913,9 @@ def test_winfsp_preflight_reports_missing_and_unreadable_registration(tmp_path, 
     import winreg
     from opencommander import rclone_runtime
 
+    for name in ('ProgramFiles(x86)', 'ProgramW6432', 'ProgramFiles'):
+        monkeypatch.delenv(name, raising=False)
+
     def open_key(hive, name, *args):
         assert hive == winreg.HKEY_LOCAL_MACHINE and name == r'SOFTWARE\WinFsp'
         raise error
@@ -2927,9 +2930,7 @@ def test_winfsp_preflight_reports_missing_and_unreadable_registration(tmp_path, 
 
 
 def test_winfsp_mount_clears_temporary_control_credential_if_backend_cannot_start(tmp_path, monkeypatch):
-    import winreg
-    from contextlib import nullcontext
-    from opencommander import rclone_runtime, server_connections
+    from opencommander import rclone_runtime, server_connections, winfsp
 
     events = []
     def keyring(root, purpose, action, value=None):
@@ -2939,7 +2940,7 @@ def test_winfsp_mount_clears_temporary_control_credential_if_backend_cannot_star
     def unavailable(*args, **kwargs):
         raise PermissionError('fixture backend could not start')
 
-    monkeypatch.setattr(winreg, 'OpenKey', lambda *args: nullcontext())
+    monkeypatch.setattr(winfsp, 'runtime', lambda: tmp_path / 'WinFsp/bin/winfsp-x64.dll')
     monkeypatch.setattr(windows_mounts, 'processes', lambda: [])
     monkeypatch.setattr(rclone_runtime, 'ensure_cloud_backend', lambda *_: str(tmp_path / 'rclone.exe'))
     monkeypatch.setattr(windows_native, 'keyring', keyring)
@@ -2955,10 +2956,8 @@ def test_winfsp_mount_clears_temporary_control_credential_if_backend_cannot_star
 @pytest.mark.parametrize('provider', ['onedrive', 'drive', 'dropbox'])
 @pytest.mark.parametrize('outcome', ['expired', 'near-expiry', 'revoked', 'current', 'changed-snapshot'])
 def test_oauth_cold_mount_renews_before_starting_the_daemon(tmp_path, monkeypatch, provider, outcome):
-    import winreg
-    from contextlib import nullcontext
     from datetime import datetime, timedelta, timezone
-    from opencommander import cloud_binding, cloud_listing, rclone_runtime, server_connections
+    from opencommander import cloud_binding, cloud_listing, rclone_runtime, server_connections, winfsp
     from opencommander.online_ui import private_config
 
     main = SimpleNamespace(state_dir=tmp_path / 'state', cloud_listings=cloud_listing.CloudListings())
@@ -3011,7 +3010,7 @@ def test_oauth_cold_mount_renews_before_starting_the_daemon(tmp_path, monkeypatc
         assert cloud_binding.check(config, profile) == identity
         raise PermissionError('fixture backend not launched')
 
-    monkeypatch.setattr(winreg, 'OpenKey', lambda *args: nullcontext())
+    monkeypatch.setattr(winfsp, 'runtime', lambda: tmp_path / 'WinFsp/bin/winfsp-x64.dll')
     monkeypatch.setattr(windows_mounts, 'processes', lambda: [])
     monkeypatch.setattr(rclone_runtime, 'ensure_cloud_backend', lambda *_: str(tmp_path / 'rclone.exe'))
     monkeypatch.setattr(windows_native, 'keyring', lambda *args: None)

@@ -1,5 +1,15 @@
 # Eingereichter Google-Drive-Nachweis
 
+## Status am 27. Dezember 2026
+
+Das Überprüfungscenter im Projekt `opencommander-511504` zeigt fünf abgeschlossene Schritte. Schritt 6 «Funktionen der App» steht auf Fehler. Google verlangt ein Demovideo, das die Funktionsweise der App ausreichend zeigt. Die veröffentlichte Store-Version enthält den registrierten Desktop-Client «OpenCommander Linux Desktop». Eine gültige Clientregistrierung allein erteilt keine Google-Freigabe für die angefragten Bereiche.
+
+Für den Ersatznachweis eine zusammenhängende Aufnahme mit einem autorisierten separaten Testkonto verwenden. Im Browser App-Name und tatsächlich angefragten Drive-Bereich sichtbar machen. Anschliessend ohne Schnitt die Dateiliste und die beantragten Aktionen an synthetischen Dateien zeigen, einschliesslich eines vor der Anmeldung angelegten Dokuments. Den Abbruch bei einer von Google blockierten Anmeldung beachten. Google fordert nach der Korrektur eine Antwort im bestehenden Thread mit dem Trust-and-Safety-Team.
+
+[Google-Überprüfungscenter](https://console.cloud.google.com/auth/verification?project=opencommander-511504) · [Googles Anforderungen an die App-Überprüfung](https://support.google.com/cloud/answer/13804565)
+
+## Ursprüngliche Einreichung
+
 Stand: 14. Oktober 2026. Projekt `opencommander-511504`, vorhandener nativer
 Desktop-Client „OpenCommander Linux Desktop“, gemeinsame Windows-/Linux-App.
 Produktionsmodus, Domaininhaberschaft und veröffentlichtes Branding sind

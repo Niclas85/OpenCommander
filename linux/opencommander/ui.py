@@ -4112,7 +4112,7 @@ class MainWindow(QMainWindow):
                 pane.listed_location = None
                 pane.refresh()
 
-    def online_locations(self, *, icloud_setup=False):
+    def online_locations(self, *, icloud_setup=False, new_connection=False):
         if self.closing:
             return
         from .online_ui import OnlineDialog
@@ -4121,6 +4121,10 @@ class MainWindow(QMainWindow):
         if os.name == 'nt' and not (self.online_dialog.pending or
                                    self.online_dialog.isVisible() and self.online_dialog.state):
             self.online_dialog.set_icloud_setup(icloud_setup)
+            if new_connection:
+                self.online_dialog.reset_login()
+                self.online_dialog.name.clear()
+                self.online_dialog.form_scroll.verticalScrollBar().setValue(0)
         self.online_dialog.show()
         fit_dialog_to_work_area(self.online_dialog)
         self.online_dialog.raise_()
@@ -4468,6 +4472,10 @@ class MainWindow(QMainWindow):
                     button.disconnect_place = lambda device=dict(device): self.show_windows_safe_removal(device)
             if icon_profile:
                 button.setIcon(provider_icon(icon_profile.get('kind')))
+                if os.name == 'nt':
+                    from .cloud_config import CLOUD_PROVIDERS
+                    if icon_profile['kind'] in CLOUD_PROVIDERS:
+                        button.cloud_profile = dict(icon_profile)
             elif sync_kind:
                 button.setIcon(provider_icon(sync_kind))
             elif os.name == 'nt' and device:
@@ -4563,9 +4571,32 @@ class MainWindow(QMainWindow):
         if hasattr(button, 'edit_place'):
             menu.addSeparator()
             menu.addAction('Bearbeiten …' if self.language == 'de' else 'Edit …', button.edit_place)
+        profile = getattr(button, 'cloud_profile', None)
+        if profile:
+            menu.addSeparator()
+            menu.addAction(self.tr_key('info'), lambda: self.show_cloud_properties(profile))
+            menu.addAction(self.tr_key('cloud_direct'), lambda: self.open_direct_cloud(profile))
         if hasattr(button, 'disconnect_place'):
             menu.addAction(button.disconnect_title, button.disconnect_place)
         menu.exec(button.mapToGlobal(point))
+
+    def show_cloud_properties(self, profile):
+        from .cloud_connection_ui import CloudPropertiesDialog
+        dialog = CloudPropertiesDialog(self, profile)
+        dialog.show()
+        return dialog
+
+    def open_direct_cloud(self, profile, relative=''):
+        from .cloud_connection_ui import DirectCloudDialog
+        dialog = DirectCloudDialog(self, profile, relative)
+        dialog.show()
+        return dialog
+
+    def offer_winfsp_setup(self, profile, error, retry):
+        from .cloud_config import CLOUD_PROVIDERS
+        from .cloud_connection_ui import show_winfsp_setup
+        direct = (lambda: self.open_direct_cloud(profile)) if profile['kind'] in CLOUD_PROVIDERS else None
+        return show_winfsp_setup(self, error, retry, direct=direct)
 
     def open_removable_place(self, device):
         from .integrations import invoke
@@ -4727,7 +4758,7 @@ class MainWindow(QMainWindow):
         if views:
             self.open_online_profile(profile, restored_views=views)
 
-    def open_online_profile(self, profile, *, restored_views=()):
+    def open_online_profile(self, profile, *, restored_views=(), repair=False):
         if self.closing:
             return
         from .online_ui import mount_profile, mount_path
@@ -4737,6 +4768,8 @@ class MainWindow(QMainWindow):
         if not restored_views:
             from .provider_mounts import managed
             if (managed(path) if os.name == 'nt' else remote_location(path)):
+                if repair:
+                    self.reload_cloud_listings()
                 self.connection_opened(path)
                 return
         pending = getattr(self, 'opening_online', {})
@@ -4773,7 +4806,11 @@ class MainWindow(QMainWindow):
                     if view.online_restore is not None and view.generation == saved_generation:
                         view.show_online_restore_error(error)
                 from .cloud_config import CloudSetupError
-                if getattr(error, 'reconfirm_binding', False):
+                from .winfsp import WinFspUnavailable
+                if isinstance(error, WinFspUnavailable):
+                    if not restored_views:
+                        self.offer_winfsp_setup(profile, error, lambda: self.open_online_profile(profile))
+                elif getattr(error, 'reconfirm_binding', False):
                     self.confirm_cloud_binding(
                         profile, automatic=bool(restored_views),
                         on_confirm=lambda: self.open_online_profile(profile, restored_views=restored_views))
@@ -4786,7 +4823,6 @@ class MainWindow(QMainWindow):
                         if index >= 0:
                             dialog.saved.setCurrentIndex(index)
                             dialog.edit_saved()
-                            dialog.reconnect_saved()
             else:
                 if restored_views:
                     active = self.active

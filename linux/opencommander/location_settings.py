@@ -59,7 +59,7 @@ class LocationSettingsDialog(QDialog):
             buttons.addWidget(button)
         layout.addLayout(buttons)
         self.online_button = QPushButton()
-        self.online_button.clicked.connect(lambda: (self.accept(), main.online_locations()))
+        self.online_button.clicked.connect(lambda: (self.accept(), main.online_locations(new_connection=True)))
         layout.addWidget(self.online_button)
         self.connections_button = QPushButton()
         self.connections_button.clicked.connect(lambda: (self.accept(), main.connections()))

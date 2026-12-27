@@ -479,7 +479,8 @@ def provider_error(stderr, *, provider_kind=None):
     return CloudError('Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable')
 
 
-def query(command, cancel, deadline, *, environment=None, provider_kind=None, guard=None, result_type=list):
+def query(command, cancel, deadline, *, environment=None, provider_kind=None, guard=None, result_type=list,
+          optional_feature=False):
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
     if time.monotonic() >= deadline:
@@ -501,6 +502,11 @@ def query(command, cancel, deadline, *, environment=None, provider_kind=None, gu
                 except subprocess.TimeoutExpired:
                     continue
             if process.returncode:
+                if optional_feature and any(message in error.casefold() for message in
+                        ("doesn't support about", 'does not support about', "doesn't support userinfo",
+                         'does not support userinfo', 'does not support the userinfo feature',
+                         'userinfo not supported')):
+                    return {}
                 raise provider_error(error, provider_kind=provider_kind)
             try:
                 rows = json.loads(output)

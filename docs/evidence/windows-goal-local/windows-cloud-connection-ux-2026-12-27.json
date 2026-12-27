@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-27",
+  "windows_os_build": 26200,
+  "baseline": "188fd1f7",
+  "candidate": "0.3.25rc14",
+  "installed_store_version": "0.3.197.0",
+  "artifacts": {
+    "portable_sha256": "357cf4909d3772f17bc17232b4ee6361b6b043bb3294a39d9bebf21a751f77f2",
+    "exe_sha256": "13e48015a74a77679062ff5c0890164ecbeacac654557a0748a6e61b34fb8c3e",
+    "msix_sha256": "86923a305d2c091d6028746505a35e708c290d09a0ce067a832350432b594549",
+    "msix_blockmap_verified_files": 788,
+    "msix_unsigned": true
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "windows_regressions": {
+    "passed": 222,
+    "failed": 0,
+    "qt_ui_followup_passed": 30,
+    "qt_ui_followup_failed": 0,
+    "overlapping_sets": true
+  },
+  "source_live_scoped_pcloud": {
+    "provider": "pcloud",
+    "reported_total": true,
+    "reported_used": true,
+    "reported_free": true,
+    "account_from_provider": true,
+    "provider_reachable": true,
+    "synthetic_items": 3,
+    "mount_created": false,
+    "config_unchanged": true
+  },
+  "final_native_ui": {
+    "profile": "isolated pCloud QA scope and two synthetic Dropbox records",
+    "processes": [
+      15824,
+      12380,
+      12056,
+      3128
+    ],
+    "new_connection_and_manage_saved_visible": true,
+    "separate_management_actions_visible": [
+      "Repair connection",
+      "Sign in again",
+      "Disconnect"
+    ],
+    "synthetic_dropbox_profiles_persist_after_restart": 2,
+    "pcloud_location_persisted_after_restart": true,
+    "pcloud_properties_after_restart": {
+      "opened_by": "right-click context menu",
+      "provider_reachable": true,
+      "account_name": true,
+      "total": true,
+      "used": true,
+      "free": true
+    },
+    "direct_read_after_restart": {
+      "qa_entries": 3,
+      "mounted_drive": false
+    },
+    "standard_pcloud_mount": {
+      "ui_connected": true,
+      "qa_entries": 3,
+      "winfsp_setup_not_shown": true,
+      "unmounted_after_test": true
+    },
+    "qa_windows_closed": true,
+    "qa_credential_copy_removed": true,
+    "existing_store_app_left_running": true
+  },
+  "google_console": {
+    "project": "opencommander-511504",
+    "desktop_client_in_store": "OpenCommander Linux Desktop",
+    "completed_steps": 5,
+    "total_steps": 6,
+    "blocker": "Functions of the app: demo video does not sufficiently demonstrate functionality"
+  },
+  "unverified": [
+    "Google approval",
+    "fresh authorizations for Google Drive, OneDrive, Dropbox and iCloud",
+    "two separately authorized accounts of one provider",
+    "Windows reboot",
+    "clean installation of Microsoft-signed candidate",
+    "real missing-driver host"
+  ]
+}

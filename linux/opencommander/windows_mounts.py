@@ -494,15 +494,8 @@ def mount_profile(main, profile, cancel):
                 _known_roots.add(root)
                 return root
             raise RuntimeError('Verbindung startet noch; erneut versuchen / Mount is still starting; retry')
-    import winreg
-    try:
-        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\WinFsp', 0, winreg.KEY_READ | winreg.KEY_WOW64_32KEY):
-            pass
-    except FileNotFoundError:
-        raise RuntimeError('WinFsp fehlt. Bitte von https://winfsp.dev installieren, danach erneut verbinden. / Install WinFsp, then reconnect.') from None
-    except OSError as error:
-        raise RuntimeError('WinFsp-Registrierung konnte nicht gelesen werden. Windows-Zugriff prüfen und erneut verbinden. / '
-                           'Could not read the WinFsp registration. Check Windows access and reconnect.') from error
+    from .winfsp import runtime
+    winfsp_binary = runtime()
     binary = rclone_runtime.ensure_cloud_backend(cancel)
     renewal_environment = {}
     if profile['kind'] in ('onedrive', 'drive', 'dropbox') and not profile.get('external'):
@@ -536,6 +529,8 @@ def mount_profile(main, profile, cancel):
         env = {name: value for name, value in env.items()
                if not name.upper().startswith(('RCLONE_', 'OPENCOMMANDER_MOUNT_RENEWAL_'))}
         env.update(renewal_environment)
+    # cgofuse searches the DLL path before its own 32-bit registry lookup.
+    env['PATH'] = str(winfsp_binary.parent) + os.pathsep + env.get('PATH', os.defpath)
     env.update(RCLONE_RC_USER='OpenCommander', RCLONE_RC_PASS=password)
     command = [binary, '--config', str(config), 'mount', remote, str(root),
                '--vfs-cache-mode', 'off', '--dir-cache-time', '5s', '--contimeout', '10s', '--timeout', '20s',

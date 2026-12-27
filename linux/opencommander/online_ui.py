@@ -22,7 +22,7 @@ from PySide6.QtCore import Qt, Signal, Slot, QUrl, QTimer, QSignalBlocker
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
     QComboBox, QPushButton, QProgressBar, QMessageBox, QWidget, QScrollArea, QLayout, QSizePolicy, QCheckBox, QApplication,
-    QDialogButtonBox, QFileDialog, QFormLayout)
+    QDialogButtonBox, QFileDialog, QFormLayout, QInputDialog)
 from .cloud_config import BROWSER_PROVIDERS, CLOUD_PROVIDERS
 from .desktop import host_environment
 from .filesystem import remote_location
@@ -625,6 +625,25 @@ class OnlineDialog(QDialog):
         self.setWindowTitle('Online-Orte' if self.de else 'Online locations')
         self.resize(760, 520)
         outer = QVBoxLayout(self)
+        self.saved_dialog = None
+        if os.name == 'nt':
+            self.connection_header = QWidget()
+            header = QHBoxLayout(self.connection_header)
+            header.setContentsMargins(0, 0, 0, 0)
+            self.connection_title = QLabel('Neue Verbindung' if self.de else 'New connection')
+            self.connection_title.setObjectName('paneSectionLabel')
+            header.addWidget(self.connection_title, 1)
+            manage = QPushButton('Gespeicherte Konten verwalten' if self.de else 'Manage saved accounts')
+            manage.setObjectName('manageSavedOnlineAccounts')
+            manage.setAutoDefault(False)
+            manage.clicked.connect(self.manage_saved)
+            header.addWidget(manage)
+            outer.addWidget(self.connection_header)
+            self.saved_dialog = QDialog(self)
+            self.saved_dialog.setObjectName('savedOnlineAccounts')
+            self.saved_dialog.setWindowTitle(manage.text())
+            self.saved_dialog.resize(660, 175)
+            QVBoxLayout(self.saved_dialog)
         self.icloud_header = QWidget()
         self.icloud_header.hide()
         self.icloud_header_layout = QHBoxLayout(self.icloud_header)
@@ -645,7 +664,10 @@ class OnlineDialog(QDialog):
         scroll.setWidget(body)
         outer.addWidget(scroll, 1)
         self.saved_controls = QWidget()
-        layout.addWidget(self.saved_controls)
+        if self.saved_dialog is not None:
+            self.saved_dialog.layout().addWidget(self.saved_controls)
+        else:
+            layout.addWidget(self.saved_controls)
         saved_layout = QVBoxLayout(self.saved_controls)
         saved_layout.setContentsMargins(0, 0, 0, 0)
         self.saved = QComboBox()
@@ -657,10 +679,10 @@ class OnlineDialog(QDialog):
         row.addWidget(open_button)
         self.open_button = open_button
         login_button = QPushButton('Erneut anmelden' if self.de else 'Sign in again')
-        login_button.clicked.connect(self.reconnect_saved)
+        login_button.clicked.connect(self.start_saved_sign_in if self.saved_dialog is not None else self.reconnect_saved)
         row.addWidget(login_button)
         edit_button = QPushButton('Bearbeiten' if self.de else 'Edit')
-        edit_button.clicked.connect(self.edit_saved)
+        edit_button.clicked.connect(self.prepare_saved_edit if self.saved_dialog is not None else self.edit_saved)
         row.addWidget(edit_button)
         disconnect_button = QPushButton('Trennen' if self.de else 'Disconnect')
         disconnect_button.clicked.connect(self.disconnect_saved)
@@ -669,6 +691,21 @@ class OnlineDialog(QDialog):
         hide_button.clicked.connect(self.remove_saved)
         row.addWidget(hide_button)
         saved_layout.addLayout(row)
+        if self.saved_dialog is not None:
+            actions = QHBoxLayout()
+            for title, callback in (
+                ('Verbindung reparieren' if self.de else 'Repair connection', self.repair_saved),
+                ('Anzeigename ändern' if self.de else 'Change display name', self.rename_saved),
+                ('Eigenschaften' if self.de else 'Properties', self.properties_saved),
+                ('Schliessen' if self.de else 'Close', self.saved_dialog.hide),
+            ):
+                button = QPushButton(title)
+                button.clicked.connect(callback)
+                actions.addWidget(button)
+            saved_layout.addLayout(actions)
+            self.account_message = QLabel()
+            self.account_message.setWordWrap(True)
+            saved_layout.addWidget(self.account_message)
         trust_button = QPushButton('SSH-Serverschlüssel prüfen …' if self.de else 'Check SSH host key …')
         trust_button.clicked.connect(self.check_hostkey)
         self.trust_button = trust_button
@@ -680,6 +717,8 @@ class OnlineDialog(QDialog):
         save_name.clicked.connect(self.save_display_name)
         self.save_name_button = save_name
         layout.addWidget(save_name)
+        if self.saved_dialog is not None:
+            save_name.hide()
         self.provider = QComboBox()
         for label, kind in PROVIDERS:
             self.provider.addItem(provider_icon(kind), label, kind)
@@ -727,7 +766,9 @@ class OnlineDialog(QDialog):
                            'SSH uses ~/.ssh/known_hosts and rejects unknown/changed host keys.')
         self.note.setWordWrap(True)
         if os.name == 'nt':
-            self.note.setText(self.note.text().replace('rclone/FUSE', 'rclone/WinFsp')
+            self.note.setText(self.note.text()
+                              .replace('rclone/FUSE, ohne Sync-App.', 'rclone. WinFsp bindet Online-Orte als Laufwerke ein.')
+                              .replace('rclone/FUSE without a sync app.', 'rclone. WinFsp mounts locations as drives.')
                               .replace('Linux-Schlüsselbund', 'Windows-Anmeldeinformationen')
                               .replace('Linux keyring', 'Windows Credential Manager'))
         layout.addWidget(self.note)
@@ -813,8 +854,13 @@ class OnlineDialog(QDialog):
             self.layout_icloud_setup()
         self.setWindowTitle('iCloud Drive online' if enabled else
                             ('Online-Orte' if self.de else 'Online locations'))
-        for widget in (self.saved_controls, self.save_name_button, self.provider, self.note, self.safety_note):
+        for widget in (self.provider, self.note, self.safety_note):
             widget.setVisible(not enabled)
+        if self.saved_dialog is None:
+            self.saved_controls.setVisible(not enabled)
+            self.save_name_button.setVisible(not enabled)
+        else:
+            self.connection_header.setVisible(not enabled)
         if enabled:
             self.provider.setCurrentIndex(self.provider.findData('iclouddrive'))
         self.restart_button.setVisible(not enabled or self.profile is not None)
@@ -925,6 +971,9 @@ class OnlineDialog(QDialog):
         self.server_form.secret.clear()
         self.server_form.secret.setPlaceholderText('')
         self.onedrive_rclone = False
+        if self.saved_dialog is not None:
+            self.connection_title.setText('Neue Verbindung' if self.de else 'New connection')
+            self.name.clear()
         self.clear_auth_step()
         self.restart_button.setVisible(not self.icloud_setup)
         self.status.clear()
@@ -1072,7 +1121,16 @@ class OnlineDialog(QDialog):
                 return
             if kind == 'ftp' and QMessageBox.question(self, 'FTP', 'FTP überträgt Zugangsdaten unverschlüsselt. Fortfahren? / FTP is unencrypted. Continue?') != QMessageBox.Yes:
                 return
-            self.profile = dict(id='oc_' + uuid.uuid4().hex, name=self.name.text().strip() or self.provider.currentText(), kind=kind)
+            name = self.name.text().strip()
+            if not name:
+                label = self.provider.currentText()
+                existing = {row['name'].casefold() for row in self.main.online_profiles}
+                name = label
+                number = 2
+                while name.casefold() in existing:
+                    name = f'{label} ({number})'
+                    number += 1
+            self.profile = dict(id='oc_' + uuid.uuid4().hex, name=name, kind=kind)
             if not self.can_save_profiles([*self.main.online_profiles, self.profile]):
                 return
             self.cloud_auth = kind in CLOUD_PROVIDERS
@@ -1222,9 +1280,8 @@ class OnlineDialog(QDialog):
                 self.server_form.loaded_endpoint = (section.get('url'), section['user'])
                 self.server_form.update_password_hint()
                 pane = self.main.active
-                self.work(lambda: mount_profile(self.main, profile, self.cancel),
-                          lambda path: (self.main.connection_opened(path, pane),
-                                        self.status.setText('Verbunden: ' + profile['name'])))
+                self.mount_saved(profile, lambda path: (self.main.connection_opened(path, pane),
+                                                         self.status.setText('Verbunden: ' + profile['name'])))
             self.work(save, saved)
         if kind != 'sftp':
             save_and_open()
@@ -1535,7 +1592,7 @@ class OnlineDialog(QDialog):
             def opened(location):
                 self.main.connection_opened(location, pane)
                 self.status.setText(('Verbunden und gespeichert: ' if self.de else 'Connected and saved: ') + profile['name'])
-            self.work(lambda: mount_profile(self.main, profile, self.cancel), opened)
+            self.mount_saved(profile, opened)
         self.work(lambda: verify_imported_cloud_profile(self.config, profile, source, selected_remote, self.cancel), verified)
 
     def provider_changed(self, *args):
@@ -1681,6 +1738,18 @@ class OnlineDialog(QDialog):
                               f'{key_help_en}'
                               'FTPS validates TLS certificates; FTP is unencrypted. SCP-only servers are unsupported. '
                               'Connections are saved; credentials are requested again after restarting unless saved in the keyring.')
+        if kind == 'drive' and os.name == 'nt':
+            guidance = ('Wenn Google die App als nicht verifiziert anzeigt oder die Anmeldung blockiert, beende die Anmeldung im Browser. '
+                        'Verwende die Anleitung zur Einrichtung eines eigenen Desktop-Clients, sofern du einen hast.'
+                        if self.de else 'If Google reports an unverified app or blocks sign-in, exit the sign-in in your browser. '
+                        'Use the setup guide if you have your own Desktop OAuth client.')
+            self.help.setText(self.help.text() + '\n' + guidance)
+        if self.saved_dialog is not None and kind in CLOUD_PROVIDERS:
+            if any(profile['kind'] == kind for profile in self.main.online_profiles):
+                from .cloud_properties import PROVIDERS as CLOUD_NAMES
+                provider = CLOUD_NAMES[kind]
+                self.next_button.setText(f'Weiteres {provider}-Konto anmelden' if self.de
+                                         else f'Add another {provider} account')
 
     def question(self, value):
         from .cloud_config import (browser_login_error, icloud_credentials_rejected, icloud_rate_limited,
@@ -1696,7 +1765,7 @@ class OnlineDialog(QDialog):
                                          or icloud_web_approval_required(icloud_error)
                                          or icloud_credentials_rejected(icloud_error))
         if error and (restart_icloud or not value.get('State') or not value.get('Option')):
-            if kind == 'iclouddrive':
+            if kind in ('drive', 'iclouddrive'):
                 message = login_error(kind, error)
             else:
                 message = browser_login_error(error) if kind in BROWSER_PROVIDERS else None
@@ -1970,7 +2039,58 @@ class OnlineDialog(QDialog):
             def opened(path):
                 self.main.connection_opened(path, pane)
                 self.status.setText('Verbunden und gespeichert: ' + profile['name'] if self.de else 'Connected and saved: ' + profile['name'])
-            self.work(lambda: mount_profile(self.main, profile, self.cancel), opened)
+            self.mount_saved(profile, opened)
+
+    def manage_saved(self):
+        if self.pending or self.login_ready:
+            return
+        self.reload()
+        self.account_message.setText('' if self.saved.count() else
+                                     ('Noch keine Konten gespeichert.' if self.de else 'No saved accounts yet.'))
+        self.saved_dialog.open()
+
+    def prepare_saved_edit(self):
+        self.saved_dialog.hide()
+        self.edit_saved()
+        self.raise_()
+
+    def start_saved_sign_in(self):
+        self.prepare_saved_edit()
+        self.reconnect_saved()
+
+    def repair_saved(self):
+        profile = self.saved.currentData()
+        if profile and not self.pending:
+            self.saved_dialog.hide()
+            self.main.open_online_profile(profile, repair=True)
+
+    def properties_saved(self):
+        profile = self.saved.currentData()
+        if profile and profile['kind'] in CLOUD_PROVIDERS:
+            self.saved_dialog.hide()
+            self.main.show_cloud_properties(profile)
+
+    def rename_saved(self):
+        profile = self.saved.currentData()
+        if not profile or self.pending:
+            return
+        name, ok = QInputDialog.getText(self.saved_dialog,
+            'Anzeigename ändern' if self.de else 'Change display name',
+            'Anzeigename' if self.de else 'Display name', text=profile['name'])
+        if ok:
+            self.save_display_name(name=name.strip())
+
+    def mount_saved(self, profile, opened):
+        def error(failure):
+            from .winfsp import WinFspUnavailable
+            if self.cancel.is_set():
+                self.status.setText('Abgebrochen / Cancelled')
+            elif isinstance(failure, WinFspUnavailable):
+                self.status.setText(str(failure))
+                self.main.offer_winfsp_setup(profile, failure, lambda: self.mount_saved(profile, opened))
+            elif failure:
+                self.status.setText(str(failure))
+        self.work(lambda: mount_profile(self.main, profile, self.cancel), opened, on_error=error)
 
     def edit_saved(self):
         profile = self.saved.currentData()
@@ -1982,6 +2102,8 @@ class OnlineDialog(QDialog):
         self.provider_changed()
         self.name.setText(profile['name'])
         self.editing_profile = dict(profile)
+        if self.saved_dialog is not None:
+            self.connection_title.setText('Gespeicherte Verbindung bearbeiten' if self.de else 'Edit saved connection')
         if profile['kind'] in server.SERVER_KINDS:
             self.server_form.load(profile)
             self.status.setText('Trenne die Verbindung, bevor du die Server-Einstellungen speicherst.' if self.de else
@@ -1995,9 +2117,10 @@ class OnlineDialog(QDialog):
                                 'Sign in again to update this saved connection.')
         self.answer.hide()
 
-    def save_display_name(self):
+    def save_display_name(self, *, name=None):
         profile = self.saved.currentData()
-        name = self.name.text().strip()
+        if name is None:
+            name = self.name.text().strip()
         if not profile or self.pending or not name:
             return
         updated = dict(profile, name=name)
@@ -2009,10 +2132,14 @@ class OnlineDialog(QDialog):
         index = next((i for i in range(self.saved.count()) if self.saved.itemData(i)['id'] == profile['id']), -1)
         self.saved.setCurrentIndex(index)
         self.status.setText('Anzeigename gespeichert / Display name saved')
+        if self.saved_dialog is not None:
+            self.account_message.setText('Anzeigename gespeichert' if self.de else 'Display name saved')
 
     def open_saved(self):
         profile = self.saved.currentData()
         if profile and not self.pending:
+            if self.saved_dialog is not None:
+                self.saved_dialog.hide()
             self.main.open_online_profile(profile)
 
     def reconnect_saved(self):
@@ -2115,6 +2242,8 @@ class OnlineDialog(QDialog):
             return
         root = mount_path(self.main.state_dir, profile['id'])
         if not remote_location(root):
+            if self.saved_dialog is not None:
+                self.account_message.setText('Kein Laufwerk eingebunden.' if self.de else 'No drive mounted.')
             return
         for pane in self.main.panes:
             if pane.directory == root or root in pane.directory.parents:
@@ -2133,8 +2262,12 @@ class OnlineDialog(QDialog):
                 raise RuntimeError('Ort noch in Benutzung; nicht getrennt / Location still in use; not disconnected')
         # Busy belongs to the GUI scheduler; release it on the GUI thread on
         # both success and failure, after the worker's result is delivered.
-        self.work(unmount, lambda _: (self.main.update_places(), self.status.setText('Getrennt / Disconnected')),
-                  finished=lambda: setattr(self.main, 'busy', False))
+        def detached(_):
+            self.main.update_places()
+            self.status.setText('Getrennt / Disconnected')
+            if self.saved_dialog is not None:
+                self.account_message.setText('Getrennt' if self.de else 'Disconnected')
+        self.work(unmount, detached, finished=lambda: setattr(self.main, 'busy', False))
 
     def reject(self):
         if self.pending:

@@ -87,10 +87,28 @@ def browser_login_error(error):
     return None
 
 
+def google_verification_error(error):
+    reply = str(error).casefold()
+    if any(term in reply for term in ('not completed the google verification', 'has not completed the google',
+                'app verification required', 'app is not verified', 'unverified app', 'verification_pending')):
+        return ('Google blockiert die Anmeldung, weil die App-Verifizierung fehlt oder noch läuft. '
+                'Beende die Anmeldung im Browser und versuche es nach der Freigabe erneut. / '
+                'Google blocked sign-in because app verification is missing or pending. '
+                'Exit the sign-in in your browser and try again after approval.')
+    if any(term in reply for term in ('redirect_uri_mismatch', 'invalid_client', 'deleted_client',
+                                      'unauthorized_client', 'invalid_scope')):
+        return ('Google hat die OAuth-Konfiguration abgewiesen. Prüfe den Desktop-Client und die Registrierung. / '
+                'Google rejected the OAuth configuration. Check the Desktop client and app registration.')
+    if 'admin_policy_enforced' in reply or 'org_internal' in reply:
+        return ('Deine Organisation blockiert diese Google-Anmeldung. Frage die Google-Workspace-Administration. / '
+                'Your organization blocks this Google sign-in. Contact your Google Workspace administrator.')
+    return None
+
+
 def login_error(kind, error):
     """Translate known failures without echoing provider replies or credentials."""
     if kind in BROWSER_PROVIDERS:
-        message = browser_login_error(error)
+        message = (google_verification_error(error) if kind == 'drive' else None) or browser_login_error(error)
         if message:
             return message
     if kind == 'drive':

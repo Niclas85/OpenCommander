@@ -1,5 +1,15 @@
 TEXT = {
 'en': {
+ 'cloud_location_properties':'Cloud location properties', 'cloud_location':'Location', 'cloud_provider':'Provider',
+ 'cloud_account':'Account name', 'cloud_total':'Total storage', 'cloud_used':'Used storage', 'cloud_free':'Free storage',
+ 'cloud_status':'Connection status', 'cloud_unavailable':'Not available', 'cloud_close':'Close',
+ 'cloud_online':'Provider reachable', 'cloud_sign_in':'Sign in again', 'cloud_reconfirm':'Confirm account binding',
+ 'cloud_status_unknown':'Could not verify the connection', 'cloud_properties_error':'Could not load provider details. Try again.',
+ 'cloud_direct':'Browse without a drive', 'cloud_up':'Parent folder',
+ 'cloud_read_only':'This view lists files and folders directly from the provider. File changes and Explorer access require a mounted drive.',
+ 'winfsp_setup':'Set up WinFsp', 'winfsp_explain':'WinFsp is needed for a Windows drive. You can install the official driver yourself and check again here.',
+ 'winfsp_download':'Official WinFsp download', 'winfsp_recheck':'Check again',
+ 'winfsp_optional':'You can browse this cloud connection without WinFsp.',
  'provider_trash':'Online trash', 'provider_trash_confirmation':'Move to trash',
  'provider_trash_check':'Checking item versions …',
  'provider_trash_restore':'The selected items will go to the online trash at {provider}. Restore them there.',
@@ -40,6 +50,16 @@ TEXT = {
  'help_text': 'Two panes, each with its own folder tree and file list. Double-click to open. Ctrl-click or Shift-click selects multiple items. F5 copies to the other pane; F6 moves. Drag files between panes or from another application. The toolbar determines Copy or Move. Ctrl-C/X/V uses the desktop clipboard. ZIP contents can be browsed and extracted.\n\nCtrl-L: path · Alt-Up: parent · Alt-Left/Right: history · F2: rename · Ctrl-Shift-N: new folder · Delete: recoverable removal · Ctrl-Z: undo · Space: preview · Ctrl-H: hidden files · Ctrl-R: refresh.\n\nModified files and occupied original paths stop Undo. Removed copies are retained in hidden .OpenCommanderUndo-* folders. Removal uses .OpenCommanderTrash-* recovery folders, not the desktop Trash. History persists in your user data directory. Recovery does not replace a backup. Connections provides USB mounting/ejection, SMB/SFTP/WebDAV connections and Google Drive/OneDrive setup through Linux Online Accounts. Mounted drives, including NTFS and provider-mounted cloud folders, use Linux permissions and drivers. No driver installation or permission escalation is performed.',
 },
 'de': {
+ 'cloud_location_properties':'Eigenschaften des Online-Orts', 'cloud_location':'Online-Ort', 'cloud_provider':'Anbieter',
+ 'cloud_account':'Kontoname', 'cloud_total':'Gesamtspeicher', 'cloud_used':'Belegter Speicher', 'cloud_free':'Freier Speicher',
+ 'cloud_status':'Verbindungsstatus', 'cloud_unavailable':'Nicht verfügbar', 'cloud_close':'Schliessen',
+ 'cloud_online':'Anbieter erreichbar', 'cloud_sign_in':'Erneut anmelden', 'cloud_reconfirm':'Kontobindung bestätigen',
+ 'cloud_status_unknown':'Verbindung konnte nicht geprüft werden', 'cloud_properties_error':'Anbieterangaben konnten nicht geladen werden. Erneut versuchen.',
+ 'cloud_direct':'Ohne Laufwerk durchsuchen', 'cloud_up':'Übergeordneter Ordner',
+ 'cloud_read_only':'Diese Ansicht lädt die Dateiliste direkt vom Anbieter. Dateiänderungen und Explorer-Zugriff benötigen ein eingebundenes Laufwerk.',
+ 'winfsp_setup':'WinFsp einrichten', 'winfsp_explain':'Für ein Windows-Laufwerk ist WinFsp erforderlich. Installiere den offiziellen Treiber selbst und prüfe hier erneut.',
+ 'winfsp_download':'Offizieller WinFsp-Download', 'winfsp_recheck':'Erneut prüfen',
+ 'winfsp_optional':'Du kannst diese Cloud-Verbindung ohne WinFsp durchsuchen.',
  'provider_trash':'Online-Papierkorb', 'provider_trash_confirmation':'In den Papierkorb legen',
  'provider_trash_check':'Dateiversionen werden geprüft …',
  'provider_trash_restore':'Die ausgewählten Elemente kommen in den Online-Papierkorb bei {provider}. Dort kannst du sie wiederherstellen.',
@@ -87,6 +107,6 @@ def text(language, key):
     if WINDOWS and key == 'trash':
         return 'Löschen' if language == 'de' else 'Delete'
     if WINDOWS and key == 'help_text':
-        value = value.replace('Linux-Online-Konten', 'Online-Orte (WinFsp benötigt)').replace('Linux Online Accounts', 'Online locations (requires WinFsp)')
+        value = value.replace('Linux-Online-Konten', 'Online-Orte (WinFsp für Laufwerke)').replace('Linux Online Accounts', 'Online locations (WinFsp for mounts)')
         value = value.replace('von Linux', 'von Windows').replace('Linux permissions', 'Windows permissions')
     return value

@@ -46,7 +46,8 @@ class ConnectionsDialog(QDialog):
             self.main.online_locations()
             dialog = self.main.online_dialog
             if not dialog.pending:
-                dialog.state = ''
+                dialog.reset_login()
+                dialog.name.clear()
                 dialog.server_form.identifier = None
                 dialog.server_form.existing_secret = False
                 dialog.server_form.secret.clear()
@@ -87,8 +88,8 @@ class ConnectionsDialog(QDialog):
                             'More cloud services and saved servers: connect through “Online locations”.'))
         note.setWordWrap(True)
         if os.name == 'nt':
-            note.setText(self.t('Windows-Laufwerke und SMB/WebDAV-Freigaben. Cloud, SFTP/FTP/FTPS und HTTPS-WebDAV über Online-Orte verbinden. Cloud-Laufwerke benötigen WinFsp.',
-                                'Windows drives and SMB/WebDAV shares. Connect cloud, SFTP/FTP/FTPS and HTTPS WebDAV through Online locations. Cloud mounts require WinFsp.'))
+            note.setText(self.t('Windows-Laufwerke und SMB/WebDAV-Freigaben. Cloud und Server über Online-Orte verbinden. Cloud-Dateilisten sind auch ohne WinFsp verfügbar.',
+                                'Windows drives and SMB/WebDAV shares. Connect cloud and servers through Online locations. Cloud listings are available without WinFsp.'))
         layout.addWidget(note)
         self.status = QLabel()
         self.status.setWordWrap(True)
@@ -288,7 +289,7 @@ class ConnectionsDialog(QDialog):
 
     def accounts(self):
         if os.name == 'nt':
-            self.main.online_locations()
+            self.main.online_locations(new_connection=True)
             return
         try:
             integrations.open_accounts()

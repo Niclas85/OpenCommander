@@ -85,7 +85,8 @@
 
   <section class="chapter" id="cloud" aria-labelledby="title-cloud">
     <h2 id="title-cloud">Cloud und Freigabelinks</h2>
-    <p>Öffne „Einstellungen / Orte“ und verwalte dort die Online-Orte. Google Drive, OneDrive, Dropbox und pCloud werden im Browser verbunden. iCloud erfordert eine Apple-ID und gegebenenfalls eine Zwei-Faktor-Bestätigung. Für app-eigene Einbindungen benötigt Windows den installierten WinFsp-Treiber. rclone ist im Paket enthalten.</p>
+    <p>Öffne „Einstellungen / Orte“ und wähle „Neue Verbindung“. Google Drive, OneDrive, Dropbox und pCloud werden im Browser verbunden. iCloud erfordert eine Apple-ID und gegebenenfalls eine Zwei-Faktor-Bestätigung. Unter „Gespeicherte Konten verwalten“ kannst du einzelne Konten öffnen, reparieren, erneut anmelden oder trennen. Mehrere Konten desselben Anbieters bleiben einzeln gespeichert.</p>
+    <p>Ein Rechtsklick auf einen Online-Ort öffnet „Eigenschaften“. Dort zeigt OpenCommander Anbieter, Kontaktstatus und die vom Anbieter gelieferten Speicherwerte. „Ohne Laufwerk durchsuchen“ lädt die Dateiliste direkt. Für Dateiänderungen im Windows-Laufwerk und Explorer-Zugriff installierst du WinFsp über den offiziellen Download im Einrichtungsdialog.</p>
     <p>Bei geeigneten Dateien auf Google Drive, OneDrive und Dropbox kannst du über das Kontextmenü einen Freigabelink anfordern. Prüfe vor dem Bestätigen die angezeigten Berechtigungen. Widerrufe nicht mehr benötigte Freigaben beim Anbieter.</p>
   </section>
 
@@ -111,7 +112,7 @@
 
   <section class="chapter" id="probleme" aria-labelledby="title-probleme">
     <h2 id="title-probleme">Fehler beheben und Profildaten finden</h2>
-    <details><summary>Ein Online-Ort öffnet sich nicht</summary><p>Prüfe, ob WinFsp installiert ist und ob der Anbieter eine neue Anmeldung verlangt. Bei SFTP prüfe zusätzlich Hostschlüssel und Startordner. Wähle danach „Erneut verbinden“.</p></details>
+    <details><summary>Ein Online-Ort öffnet sich nicht</summary><p>Öffne „Gespeicherte Konten verwalten“ und wähle „Verbindung reparieren“. Wenn die Sitzung ungültig ist, wähle „Erneut anmelden“. Bei einer Google-Sperre beendest du die Anmeldung im Browser. Wenn Windows beim Einbinden WinFsp benötigt, öffnet die App die Einrichtung mit Download und erneuter Prüfung.</p></details>
     <details><summary>Ein Auftrag wartet auf einen Datenträger</summary><p>Verbinde das ursprüngliche Laufwerk und prüfe den erwarteten Zielpfad. Die Zuordnung des Laufwerksbuchstabens allein genügt bei einem Ersatzdatenträger nicht.</p></details>
     <p>Das Standardprofil liegt unter <code>%LOCALAPPDATA%\OpenCommander</code>. Es enthält Einstellungen, Historie, Auftragsjournal und die zugriffsbeschränkte Online-Konfiguration. Wiederherstellungsinformationen liegen auch in versteckten <code>.OpenCommander*</code>-Ordnern auf den beteiligten Datenträgern.</p>
     <p>Die <a href="linux-referenz.html">ausführliche Linux-Referenz</a> erläutert die gemeinsamen Dateifunktionen mit weiteren Abbildungen. Für Installation, Treiber, Zugangsdaten und Laufwerke gelten unter Windows die Anleitungen auf dieser Seite.</p>
