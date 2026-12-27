@@ -424,3 +424,10 @@ Der vollständige Funktionsvergleich steht in [PARITY.md](PARITY.md).
 Die gemeinsame Implementierung übernimmt den Linux-Funktionskern. Vollständige
 Live-Parität mit allen Providern, Geräten und Betriebssystemdiensten ist damit
 noch nicht nachgewiesen.
+
+### Online-Orte und Store-Installation
+
+- Frisches Windows ohne WinFsp verwenden. Lokale Ordner und SMB öffnen. Beim Öffnen eines noch nicht eingebundenen Cloud-Laufwerks den Hinweis abbrechen. Das gespeicherte Konto muss erhalten bleiben. Über „Download öffnen“ den offiziellen WinFsp-Installer beziehen, installieren und „Erneut prüfen“ wählen. Das Laufwerk muss sich danach ohne neue Anmeldung öffnen lassen, sofern das Token gültig ist.
+- Dropbox mit vorhandenem Testkonto öffnen. Im Dialog für eine neue Verbindung muss die neue Anmeldung vor den gespeicherten Konten erscheinen. Zweites Konto im Browser wählen und prüfen, dass das erste unverändert ist. Umbenennung und erneute Anmeldung des ersten Kontos separat prüfen.
+- Rechtsklick auf jeden Online-Ort → Eigenschaften. Mit der Anbieteranzeige vergleichen. Fehlende Angaben dürfen nicht als 0 erscheinen. Bei Offlinebetrieb oder Kontowechsel keine fremden oder veralteten Werte anzeigen.
+- Bei einer Google-Vertrauenswarnung abbrechen. Angezeigten Anwendungsnamen und Fehlercode ohne Konto- oder Tokenangaben dokumentieren. Verifizierungsstatus und angeforderte Berechtigungen im passenden Google-Projekt prüfen.

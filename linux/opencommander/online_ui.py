@@ -644,10 +644,13 @@ class OnlineDialog(QDialog):
         layout.setSizeConstraint(QLayout.SetMinAndMaxSize)
         scroll.setWidget(body)
         outer.addWidget(scroll, 1)
-        self.saved_controls = QWidget()
-        layout.addWidget(self.saved_controls)
+        self.saved_controls = QWidget(body)
+        self.setup_heading = QLabel()
+        self.setup_heading.setWordWrap(True)
+        layout.addWidget(self.setup_heading)
         saved_layout = QVBoxLayout(self.saved_controls)
         saved_layout.setContentsMargins(0, 0, 0, 0)
+        saved_layout.addWidget(QLabel('<b>Gespeicherte Verbindungen</b>' if self.de else '<b>Saved connections</b>'))
         self.saved = QComboBox()
         self.reload()
         saved_layout.addWidget(self.saved)
@@ -679,7 +682,12 @@ class OnlineDialog(QDialog):
         save_name = QPushButton('Anzeigename speichern' if self.de else 'Save display name')
         save_name.clicked.connect(self.save_display_name)
         self.save_name_button = save_name
-        layout.addWidget(save_name)
+        self.saved_name = QLineEdit()
+        self.saved_name.setPlaceholderText('Neuer Name der ausgewählten Verbindung' if self.de else 'New name for the selected connection')
+        self.saved.currentIndexChanged.connect(lambda _: self.saved_name.clear())
+        self.saved_name.setAccessibleName('Name der gespeicherten Verbindung' if self.de else 'Saved connection name')
+        saved_layout.addWidget(self.saved_name)
+        saved_layout.addWidget(save_name)
         self.provider = QComboBox()
         for label, kind in PROVIDERS:
             self.provider.addItem(provider_icon(kind), label, kind)
@@ -805,6 +813,7 @@ class OnlineDialog(QDialog):
         self.import_button.setAutoDefault(False)
         self.import_button.clicked.connect(self.import_cloud_configuration)
         layout.addWidget(self.import_button)
+        self.form_layout.addWidget(self.saved_controls)
         self.provider_changed()
 
     def set_icloud_setup(self, enabled):
@@ -813,8 +822,9 @@ class OnlineDialog(QDialog):
             self.layout_icloud_setup()
         self.setWindowTitle('iCloud Drive online' if enabled else
                             ('Online-Orte' if self.de else 'Online locations'))
-        for widget in (self.saved_controls, self.save_name_button, self.provider, self.note, self.safety_note):
+        for widget in (self.setup_heading, self.provider, self.note, self.safety_note):
             widget.setVisible(not enabled)
+        self.saved_controls.setVisible(not enabled and self.saved.count() > 0)
         if enabled:
             self.provider.setCurrentIndex(self.provider.findData('iclouddrive'))
         self.restart_button.setVisible(not enabled or self.profile is not None)
@@ -920,6 +930,8 @@ class OnlineDialog(QDialog):
         self.provider.setEnabled(True)
         self.connected_profile_id = None
         self.editing_profile = None
+        self.name.clear()
+        self.form_scroll.verticalScrollBar().setValue(0)
         self.server_form.identifier = None
         self.server_form.existing_secret = False
         self.server_form.secret.clear()
@@ -928,6 +940,7 @@ class OnlineDialog(QDialog):
         self.clear_auth_step()
         self.restart_button.setVisible(not self.icloud_setup)
         self.status.clear()
+        self.provider_changed()
 
     def setup_onedrive(self, *, use_rclone):
         from .public_oauth import native_client
@@ -960,6 +973,8 @@ class OnlineDialog(QDialog):
             self.saved.addItem(provider_icon(profile.get('kind')), profile['name'], profile)
             if profile['id'] == selected:
                 self.saved.setCurrentIndex(self.saved.count() - 1)
+
+        self.saved_controls.setVisible(not getattr(self, 'icloud_setup', False) and self.saved.count() > 0)
 
     def work(self, callback, after, finished=None, *, signing_in=False, on_error=None):
         if self.pending:
@@ -1543,6 +1558,8 @@ class OnlineDialog(QDialog):
             return
         self.connected_profile_id = None
         kind = self.provider.currentData()
+        self.setup_heading.setText('<b>Neue Verbindung</b><br>Hier ein weiteres Konto anmelden. Gespeicherte Verbindungen findest du unten.' if self.de else
+                                   '<b>New connection</b><br>Sign in with another account here. Saved connections are listed below.')
         self.note.setVisible(not self.icloud_setup)
         self.safety_note.setVisible(not self.icloud_setup)
         self.icloud_web_button.setVisible(kind == 'iclouddrive')
@@ -1576,9 +1593,9 @@ class OnlineDialog(QDialog):
         if device_mode and help_index > self.form_layout.indexOf(self.google_custom):
             self.form_layout.removeWidget(self.help)
             self.form_layout.insertWidget(self.form_layout.indexOf(self.google_custom), self.help)
-        elif not device_mode and help_index != self.form_layout.count() - 1:
+        elif not device_mode and help_index != self.form_layout.indexOf(self.saved_controls) - 1:
             self.form_layout.removeWidget(self.help)
-            self.form_layout.addWidget(self.help)
+            self.form_layout.insertWidget(self.form_layout.indexOf(self.saved_controls), self.help)
         from .public_oauth import bundled_client, native_client
         public_google = bundled_client() is not None if kind == 'drive' else native_client(kind) is not None
         oauth_kind = kind in ('drive', 'onedrive', 'dropbox') and not shared_onedrive
@@ -1605,10 +1622,15 @@ class OnlineDialog(QDialog):
                                '3. Select and confirm your drive if asked.\n'
                                'The connection is saved and opened automatically. After restarting, click its saved name on the left. '
                                'Direct online access; directory lists cached briefly (5 seconds). Ctrl+R refreshes the view.'))
+            if kind == 'dropbox' and not getattr(self, 'editing_profile', None):
+                self.next_button.setText('Weiteres Dropbox-Konto im Browser anmelden' if self.de else 'Connect another Dropbox account in browser')
             if shared_onedrive:
                 self.next_button.setText('OneDrive über rclone verbinden' if self.de else 'Connect OneDrive using rclone')
                 self.help.setText('Bei Microsoft im Browser anmelden. Diese Verbindung verwendet die rclone-Anwendung.'
                                   if self.de else 'Sign in to Microsoft in your browser. This connection uses the rclone application.')
+            elif kind == 'drive' and public_google and not self.google_custom.isChecked():
+                self.help.setText(self.help.text() + ('\nBei einer Google-Warnung „App nicht bestätigt“ die Anmeldung abbrechen. Die Freigabe des Drive-Zugriffs erfolgt durch Google.' if self.de else
+                    '\nIf Google reports an unverified app, cancel sign-in. Google must verify the requested Drive access.'))
             elif public_google:
                 self.help.setText(self.help.text() + (f'\nDie {brand}-Anwendung von OpenCommander ist bereits eingerichtet. Du meldest dich mit deinem eigenen Konto an; Dateien und Zugriffsrechte bleiben bei deinem Konto.' if self.de else
                     f'\nOpenCommander’s {brand} application is configured. Sign in with your own account; your files and permissions belong to your account.'))
@@ -1982,6 +2004,8 @@ class OnlineDialog(QDialog):
         self.provider_changed()
         self.name.setText(profile['name'])
         self.editing_profile = dict(profile)
+        self.setup_heading.setText('<b>Gespeicherte Verbindung bearbeiten</b>' if self.de else '<b>Edit saved connection</b>')
+        self.form_scroll.verticalScrollBar().setValue(0)
         if profile['kind'] in server.SERVER_KINDS:
             self.server_form.load(profile)
             self.status.setText('Trenne die Verbindung, bevor du die Server-Einstellungen speicherst.' if self.de else
@@ -1997,7 +2021,9 @@ class OnlineDialog(QDialog):
 
     def save_display_name(self):
         profile = self.saved.currentData()
-        name = self.name.text().strip()
+        name = self.saved_name.text().strip()
+        if not name and profile and (getattr(self, 'editing_profile', None) or {}).get('id') == profile['id']:
+            name = self.name.text().strip()
         if not profile or self.pending or not name:
             return
         updated = dict(profile, name=name)
@@ -2032,6 +2058,8 @@ class OnlineDialog(QDialog):
             self.answer.hide()
             self.status.setText('Anmeldung bearbeiten und Verbinden wählen / Edit login and connect')
             return
+        self.setup_heading.setText('<b>Gespeichertes Konto erneut anmelden</b>' if self.de else '<b>Sign in to saved account</b>')
+        self.form_scroll.verticalScrollBar().setValue(0)
         self.profile = dict(profile)
         self.cloud_auth = profile['kind'] in CLOUD_PROVIDERS
         self.state = ''

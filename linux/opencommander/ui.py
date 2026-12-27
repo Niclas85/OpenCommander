@@ -4121,6 +4121,12 @@ class MainWindow(QMainWindow):
         if os.name == 'nt' and not (self.online_dialog.pending or
                                    self.online_dialog.isVisible() and self.online_dialog.state):
             self.online_dialog.set_icloud_setup(icloud_setup)
+        dialog = self.online_dialog
+        if not dialog.isVisible() and not dialog.pending and not dialog.state and not dialog.login_ready:
+            dialog.reset_login()
+            dialog.name.clear()
+            dialog.provider_changed()
+            dialog.form_scroll.verticalScrollBar().setValue(0)
         self.online_dialog.show()
         fit_dialog_to_work_area(self.online_dialog)
         self.online_dialog.raise_()
@@ -4560,12 +4566,46 @@ class MainWindow(QMainWindow):
             action.setEnabled(0 <= index + offset < len(self.place_buttons))
             action.triggered.connect(lambda checked=False, offset=offset: self.reorder_place(
                 button.place_key, self.place_buttons[index + offset].place_key, offset < 0))
+        from .cloud_capacity import PROVIDERS
+        profile = next((row for row in self.online_profiles if button.place_key == 'online:' + row['id']
+                        and row['kind'] in PROVIDERS), None)
+        if profile:
+            menu.addSeparator()
+            menu.addAction('Eigenschaften …' if self.language == 'de' else 'Properties …',
+                           lambda: self.cloud_properties(dict(profile)))
         if hasattr(button, 'edit_place'):
             menu.addSeparator()
             menu.addAction('Bearbeiten …' if self.language == 'de' else 'Edit …', button.edit_place)
         if hasattr(button, 'disconnect_place'):
             menu.addAction(button.disconnect_title, button.disconnect_place)
         menu.exec(button.mapToGlobal(point))
+
+    def cloud_properties(self, profile):
+        from .cloud_capacity import PROVIDERS, capacity, format_capacity
+        if profile not in self.online_profiles:
+            return
+        de = self.language == 'de'
+        dialog = QMessageBox(self)
+        dialog.setWindowTitle('Eigenschaften' if de else 'Properties')
+        dialog.setTextFormat(Qt.PlainText)
+        dialog.setText(profile['name'] + ' · ' + PROVIDERS[profile['kind']])
+        dialog.setInformativeText('Speicher wird abgefragt …' if de else 'Checking storage…')
+        dialog.setStandardButtons(QMessageBox.Close)
+        cancel = threading.Event()
+        dialog.finished.connect(lambda _: cancel.set())
+        dialog.finished.connect(dialog.deleteLater)
+        task = Task(lambda: capacity(self, profile, cancel))
+
+        def done(data, error):
+            if self.closing or cancel.is_set():
+                return
+            if error or profile not in self.online_profiles:
+                data = {}
+            dialog.setInformativeText(format_capacity(data, de))
+
+        task.signals.result.connect(done, Qt.QueuedConnection)
+        dialog.show()
+        self.start_background(task)
 
     def open_removable_place(self, device):
         from .integrations import invoke
@@ -4738,6 +4778,10 @@ class MainWindow(QMainWindow):
             from .provider_mounts import managed
             if (managed(path) if os.name == 'nt' else remote_location(path)):
                 self.connection_opened(path)
+                return
+        if os.name == 'nt' and not restored_views:
+            from .windows_mounts import require_winfsp
+            if not require_winfsp(self, self.language == 'de'):
                 return
         pending = getattr(self, 'opening_online', {})
         self.opening_online = pending

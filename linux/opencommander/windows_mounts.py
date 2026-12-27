@@ -477,6 +477,59 @@ def _diagnose_icloud_mount_failure(configuration, profile, remote, cancel):
         pass
 
 
+def winfsp_installed():
+    import winreg
+    denied = None
+    for view in (winreg.KEY_WOW64_32KEY, winreg.KEY_WOW64_64KEY):
+        try:
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\WinFsp', 0, winreg.KEY_READ | view):
+                return True
+        except FileNotFoundError:
+            continue
+        except OSError as error:
+            denied = error
+    if denied:
+        raise RuntimeError('WinFsp-Registrierung konnte nicht gelesen werden. Windows-Zugriff prüfen. / '
+                           'Could not read the WinFsp registration. Check Windows access.') from denied
+    return False
+
+
+def require_winfsp(parent, de):
+    from PySide6.QtWidgets import QMessageBox
+    from PySide6.QtGui import QDesktopServices
+    from PySide6.QtCore import QUrl
+    try:
+        if winfsp_installed():
+            return True
+    except RuntimeError as error:
+        QMessageBox.warning(parent, 'WinFsp', str(error))
+        return False
+    box = QMessageBox(parent)
+    box.setWindowTitle('WinFsp')
+    box.setText('Windows benötigt WinFsp zum Einbinden dieses Online-Laufwerks.' if de else
+                'Windows needs WinFsp to mount this online drive.')
+    box.setInformativeText('Installiere den Treiber einmal über winfsp.dev. Klicke danach auf „Erneut prüfen“. Gespeicherte Konten bleiben erhalten.' if de else
+                           'Install the driver once from winfsp.dev, then choose Check again. Saved accounts are kept.')
+    download = box.addButton('Download öffnen' if de else 'Open download', QMessageBox.ActionRole)
+    retry = box.addButton('Erneut prüfen' if de else 'Check again', QMessageBox.AcceptRole)
+    cancel = box.addButton(QMessageBox.Cancel)
+    box.setDefaultButton(cancel)
+    while True:
+        box.exec()
+        if box.clickedButton() is download:
+            QDesktopServices.openUrl(QUrl('https://winfsp.dev/rel/'))
+        elif box.clickedButton() is retry:
+            try:
+                if winfsp_installed():
+                    return True
+                box.setText('WinFsp wurde noch nicht gefunden.' if de else 'WinFsp has not been detected yet.')
+            except RuntimeError as error:
+                QMessageBox.warning(parent, 'WinFsp', str(error))
+                return False
+        else:
+            return False
+
+
 def mount_profile(main, profile, cancel):
     from . import rclone_runtime, server_connections
     from .online_ui import mount_path, private_config
@@ -494,15 +547,9 @@ def mount_profile(main, profile, cancel):
                 _known_roots.add(root)
                 return root
             raise RuntimeError('Verbindung startet noch; erneut versuchen / Mount is still starting; retry')
-    import winreg
-    try:
-        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\WinFsp', 0, winreg.KEY_READ | winreg.KEY_WOW64_32KEY):
-            pass
-    except FileNotFoundError:
-        raise RuntimeError('WinFsp fehlt. Bitte von https://winfsp.dev installieren, danach erneut verbinden. / Install WinFsp, then reconnect.') from None
-    except OSError as error:
-        raise RuntimeError('WinFsp-Registrierung konnte nicht gelesen werden. Windows-Zugriff prüfen und erneut verbinden. / '
-                           'Could not read the WinFsp registration. Check Windows access and reconnect.') from error
+    if not winfsp_installed():
+        raise RuntimeError('WinFsp fehlt. Installiere WinFsp über https://winfsp.dev/rel/ und öffne den Ort erneut. / '
+                           'Install WinFsp from https://winfsp.dev/rel/ and reopen this location.')
     binary = rclone_runtime.ensure_cloud_backend(cancel)
     renewal_environment = {}
     if profile['kind'] in ('onedrive', 'drive', 'dropbox') and not profile.get('external'):
