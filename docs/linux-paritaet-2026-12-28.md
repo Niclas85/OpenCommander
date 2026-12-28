@@ -945,3 +945,58 @@ der kompakte Dialog bei 550 × 390 auf Deutsch und Englisch. Bei simuliertem
 Fehlschlag des Browserstarts wies die App auf die Linkkopie hin. Die
 Diagnose enthielt keine Anmeldeadresse. Dies sind Quelltests mit Testdaten.
 Eine echte Google-Zustimmung und ein Paketnachtest sind davon getrennt.
+
+### Installierter Nachtest der Google-Eingabe
+
+GitHub `5ffdfa64e9c7aed881b33d2eeeacbb695142f0ee`, lokaler Build
+`5e4deb96178a0dba1beec6a303fa4fd3a42a434b`, 0.3.25rc15 Linux x86_64.
+Das Archiv mit SHA-256 `4aa96d79fd36b017bcf782e81211b2e26f0413e2bf0a609423102660d519f02e`
+bestand den Paketcheck mit 110 Quelldateien und den integrierten Starttest.
+Es enthält keine OAuth-Registrierung des Herausgebers.
+
+Drei isolierte Benutzerinstallationen unter Xvfb und Openbox bei 1440 × 900.
+Über «Verbindungen» den ersten von zwei synthetischen Google-Einträgen
+bearbeitet und die eigene OAuth-Anwendung unter «Erweitert» aktiviert.
+AT-SPI bestätigte folgende vertikale Bereiche in Pixeln, Ende jeweils exklusiv.
+
+| Sprache | Kontrollkästchen | Feld für App-Geheimnis | Anleitung |
+| --- | --- | --- | --- |
+| Französisch | 221–243 | 290–322 | 328–358 |
+| Arabisch | 221–243 | 290–322 | 328–358 |
+| Vereinfachtes Chinesisch | 223–245 | 292–324 | 330–364 |
+
+Alle drei Felder erhielten per Mausklick den Eingabefokus und behielten
+ihn bei synthetischer Eingabe. Abbruch liess beide Einträge und die
+Konfigurationsdatei unverändert. Es wurde kein Browser aufgerufen.
+
+### START-05 mit Ordnerübergabe beim Schliessen
+
+Der [Linux-Job zu e1910b1b](https://github.com/Niclas85/OpenCommander/actions/runs/52362534462/job/161957898364)
+bestand mit 1934 automatisierten Tests und zwei Warnungen. Die
+[Installationsbelege](https://github.com/Niclas85/OpenCommander/actions/runs/52362534462/artifacts/18079492721)
+zum Paket `1273dcdfb04cf13555e8a8ee190a99cfa5ab862cdb8f1ced668884e124057874`
+bestätigen START-02, START-03, START-04, START-05, START-07, START-10
+und NAV-02. Bei START-05 erreichte die erste Übergabe das Profil vor
+dem ersten Fenster. Beim Schliessen wechselte die Prozess-ID und das
+separate Profil erhielt ein eigenes Fenster.
+
+Im [Thunar-Lauf auf 743c49d1](https://github.com/Niclas85/OpenCommander/actions/runs/52363440813/artifacts/18078963790)
+mit Paket `f05eb28ff405aae194dbb3f325926ad6f14c216db0d0cccd6ffae245bedd6191`
+bestanden die übrigen sechs Prüfungen. START-05 scheiterte am fehlenden
+Nachweis eines Prozesswechsels. Im Screenshot war der richtige Ordner
+«During quit» sichtbar. Die Ursache bleibt offen. Der Treiber verwendet
+nun dieselbe gezielte Schliessanforderung wie bei START-03, startet die
+Ordnerübergabe aber weiterhin sofort, ohne auf das Beenden zu warten.
+
+**Lokaler START-05-Nachtest bestanden.** Dasselbe Paket wie beim
+Google-Eingabetest auf 5ffdfa64, Benutzerinstallation im privaten
+X11-Desktop mit Nautilus als vorheriger Ordnerzuordnung. Der erste
+Versuch lief vor dem Abschluss des separaten Profils ins äussere
+Treiberzeitlimit von 85 Sekunden. Mit lokaler GIO-Umgebung und erweitertem
+Treiberzeitlimit bestand die vollständige Funktionsprüfung. Der erste
+Aufruf erfolgte vor dem Fenster, der zweite im laufenden Profil. Beim
+Schliessen über Alt+F4 wechselte die PID von 149102 auf 149349. Das neue
+Fenster zeigte den richtigen Ordner samt Testdatei. Das zweite Profil
+öffnete Fenster 12582919 unabhängig davon. Die Zuordnung blieb Nautilus.
+Screenshot-SHA-256 `bfd46f9d92f8845d0878eb7c433facac276002f39afb2eb0a03fa6b7885b772e`.
+Der separate Thunar-Nachtest mit wmctrl steht noch aus.

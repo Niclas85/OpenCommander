@@ -143,9 +143,9 @@ def exercise(program, output, report, scenario):
 
         app_dir = Path('/usr/share/applications')
         previous = next((path.name for path in app_dir.iterdir() if path.name.casefold() == 'thunar.desktop'), None)
-        if not previous and scenario == 'accept' and (app_dir / 'org.gnome.Nautilus.desktop').is_file():
+        if not previous and scenario in ('accept', 'instances') and (app_dir / 'org.gnome.Nautilus.desktop').is_file():
             previous = 'org.gnome.Nautilus.desktop'
-        assert previous, 'Install Thunar or use Nautilus for the accept scenario'
+        assert previous, 'Install Thunar or use Nautilus for the accept or instances scenario'
         set_native_default(previous)
         installer = program.with_name('install-local.sh')
         assert installer.is_file() and os.getuid() != 0
@@ -168,7 +168,7 @@ def exercise(program, output, report, scenario):
                 place(identifier, 10, 42, 1400, 780)
             return identifier
 
-        def restart(identifier, *, position=True):
+        def request_close(identifier):
             # A consent dialog can return keyboard focus asynchronously.
             # Address the same normal close request to the exact X11 window.
             if shutil.which('wmctrl'):
@@ -180,6 +180,9 @@ def exercise(program, output, report, scenario):
                 key('alt+F4')
                 close_method = 'Alt+F4'
             print(f'Closing OpenCommander via {close_method}', flush=True)
+
+        def restart(identifier, *, position=True):
+            request_close(identifier)
             until('OpenCommander gracefully closed', lambda: not window(COMMANDER))
             until('profile lock released', lambda: not settings.with_name('session.lock').exists())
             return launch('opencommander-restarted.log', position=position)
@@ -298,8 +301,8 @@ def exercise(program, output, report, scenario):
             check_folder('Existing instance')
             assert application_windows() == {identifier}
 
-            command('xdotool', 'windowactivate', '--sync', identifier)
-            key('alt+F4')
+            # Send the folder immediately, before waiting for exit or lock release.
+            request_close(identifier)
             start(stack, [program, folders['During quit']], env, output / 'handoff-close.log')
             replacement = until('next session opens after orderly quit', lambda:
                                 next((value for value in application_windows()
