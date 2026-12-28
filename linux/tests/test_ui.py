@@ -9205,8 +9205,10 @@ def test_second_instance_while_folder_listing_is_pending(window, app, monkeypatc
         wait(app, entered.is_set)
         assert pane.stop_loading.isVisible()
         assert pane.stop_loading.accessibleName() == window.tr_key('cancel_loading')
-        pane.stop_loading.click()
+        pane.stop_loading.setFocus()
+        QTest.mouseClick(pane.stop_loading, Qt.LeftButton)
         assert pane.retry_loading.isVisible()
+        assert window.active is pane and pane.table.hasFocus()
         assert pane.retry_loading.text() == window.tr_key('media_retry')
         assert not returned.is_set()
         handoff(local)
@@ -9250,8 +9252,10 @@ def test_cancelled_folder_load_ignores_stale_result(window, app, monkeypatch):
     wait(app, lambda: not window.tasks)
     assert pane.message.text() == window.tr_key('tools_cancelled')
     assert pane.retry_loading.isVisible()
-    pane.retry_loading.click()
+    pane.retry_loading.setFocus()
+    QTest.mouseClick(pane.retry_loading, Qt.LeftButton)
     wait(app, lambda: not window.tasks and pane.loading_bar.isHidden())
+    assert window.active is pane and pane.table.hasFocus()
     assert not pane.retry_loading.isVisible()
     assert [entry.name for entry in pane.model.entries] == ['Grüße.txt']
 

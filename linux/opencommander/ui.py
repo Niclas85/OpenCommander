@@ -883,13 +883,20 @@ class Pane(QFrame):
         self.refresh(reconnect=reconnect, prefetched=prefetched,
                      reload_previews=reconnect and (directory == previous_directory or not self.remote))
 
+    def set_loading_action_visible(self, button, visible):
+        # Hiding the focused button lets Qt advance to the opposite pane.
+        # Keep keyboard and subsequent folder handoffs in the current pane.
+        if not visible and button.hasFocus() and self.main.active is self:
+            self.table.setFocus(Qt.OtherFocusReason)
+        button.setVisible(visible)
+
     def cancel_archive_open(self):
         if self.archive_open is not None:
             self.archive_open.set()
             self.archive_open = None
             self.loading_bar.setRange(0, 0)
             self.loading_bar.hide()
-            self.stop_loading.hide()
+            self.set_loading_action_visible(self.stop_loading, False)
 
     def open_cloud_archive(self, path, profile, *, entry=None, prefix='', remember=True, activate=True,
                            history_index=None):
@@ -907,8 +914,8 @@ class Pane(QFrame):
         self.loading_bar.setRange(0, 0)
         self.loading_bar.show()
         self.stop_loading.show()
-        self.retry_loading.hide()
-        self.repair_loading.hide()
+        self.set_loading_action_visible(self.retry_loading, False)
+        self.set_loading_action_visible(self.repair_loading, False)
         self.message.setText(self.main.tr_key('loading') + ' · ' + path.name)
 
         def work():
@@ -943,7 +950,7 @@ class Pane(QFrame):
             self.archive_open = None
             self.loading_bar.setRange(0, 0)
             self.loading_bar.hide()
-            self.stop_loading.hide()
+            self.set_loading_action_visible(self.stop_loading, False)
             if error is not None:
                 self.message.setText(str(error))
                 return
@@ -1130,9 +1137,9 @@ class Pane(QFrame):
         self.load_cancel.set()
         self.generation += 1
         self.loading_bar.hide()
-        self.stop_loading.hide()
+        self.set_loading_action_visible(self.stop_loading, False)
         self.retry_loading.show()
-        self.repair_loading.hide()
+        self.set_loading_action_visible(self.repair_loading, False)
         self.message.setText(self.main.tr_key('tools_cancelled'))
 
     def manage_saved_connection(self):
@@ -1142,9 +1149,9 @@ class Pane(QFrame):
 
     def show_connection_error(self, message, *, repair=False):
         self.loading_bar.hide()
-        self.stop_loading.hide()
+        self.set_loading_action_visible(self.stop_loading, False)
         self.retry_loading.show()
-        self.repair_loading.setVisible(repair)
+        self.set_loading_action_visible(self.repair_loading, repair)
         self.message.setText(message)
 
     def expire_cloud_rows(self):
@@ -1181,8 +1188,8 @@ class Pane(QFrame):
             self.model.replace([])
         self.loading_bar.show()
         self.stop_loading.show()
-        self.retry_loading.hide()
-        self.repair_loading.hide()
+        self.set_loading_action_visible(self.retry_loading, False)
+        self.set_loading_action_visible(self.repair_loading, False)
         saved_profile = None if view else self.main.saved_online_location(directory)
         if reload_previews is None:
             reload_previews = reconnect
@@ -1291,7 +1298,7 @@ class Pane(QFrame):
             if generation != self.generation:
                 return
             self.loading_bar.hide()
-            self.stop_loading.hide()
+            self.set_loading_action_visible(self.stop_loading, False)
             # An XDG default can name a directory that was never created.
             # Use the first asynchronous listing instead of probing on the UI thread.
             if (self.default_downloads and generation == 1 and not remote and not archive
@@ -1314,8 +1321,8 @@ class Pane(QFrame):
                 entries = []
                 warning = expired_message
             retryable = bool(getattr(error, 'retryable', False) or warning)
-            self.retry_loading.setVisible(bool(error or warning))
-            self.repair_loading.setVisible(bool(getattr(error, 'authentication', False) and saved_profile))
+            self.set_loading_action_visible(self.retry_loading, bool(error or warning))
+            self.set_loading_action_visible(self.repair_loading, bool(getattr(error, 'authentication', False) and saved_profile))
             preserved = bool(error and retryable and getattr(self, 'listed_location', None) == self.location())
             same_location = not hit and getattr(self, 'listed_location', None) == self.location()
             selected = {(str(entry.path), entry.member) for entry in self.selected()} if same_location else set()
