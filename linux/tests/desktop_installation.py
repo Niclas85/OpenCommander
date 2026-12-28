@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -34,6 +35,19 @@ def host_command(*argv, env):
 
 def opencommander_window():
     return until('OpenCommander main window', lambda: window(COMMANDER))
+
+
+def capture_application(identifier, path):
+    if shutil.which('import'):
+        command('import', '-window', identifier, str(path))
+        return
+    import gi
+    gi.require_version('Gdk', '3.0')
+    gi.require_version('GdkX11', '3.0')
+    from gi.repository import Gdk, GdkX11
+    app = GdkX11.X11Window.foreign_new_for_display(Gdk.Display.get_default(), int(identifier))
+    image = Gdk.pixbuf_get_from_window(app, 0, 0, app.get_width(), app.get_height())
+    image.savev(str(path), 'png', [], [])
 
 
 def application_windows():
@@ -128,8 +142,11 @@ def exercise(program, output, report, scenario):
             until(f'{identifier} is the GIO folder handler', lambda: native_default() == identifier)
 
         app_dir = Path('/usr/share/applications')
-        thunar = next(path.name for path in app_dir.iterdir() if path.name.casefold() == 'thunar.desktop')
-        set_native_default(thunar)
+        previous = next((path.name for path in app_dir.iterdir() if path.name.casefold() == 'thunar.desktop'), None)
+        if not previous and scenario == 'accept' and (app_dir / 'org.gnome.Nautilus.desktop').is_file():
+            previous = 'org.gnome.Nautilus.desktop'
+        assert previous, 'Install Thunar or use Nautilus for the accept scenario'
+        set_native_default(previous)
         installer = program.with_name('install-local.sh')
         assert installer.is_file() and os.getuid() != 0
         host(installer)
@@ -139,7 +156,7 @@ def exercise(program, output, report, scenario):
         assert 'StartupWMClass=OpenCommander' in desktop_entry
         icon = program.parent / '_internal/opencommander/assets/opencommander.png'
         assert icon.is_file() and 'Icon=' + str(icon).replace('\\', '\\\\') in desktop_entry
-        assert native_default() == thunar
+        assert native_default() == previous
         start(stack, ['openbox'], env, output / 'openbox.log')
         until('Openbox', lambda: '_NET_SUPPORTING_WM_CHECK(WINDOW)' in
               command('xprop', '-root', '_NET_SUPPORTING_WM_CHECK', check=False))
@@ -175,8 +192,8 @@ def exercise(program, output, report, scenario):
             identifier = launch_from_appfinder(stack, env, output)
             assert '"OpenCommander"' in command('xprop', '-id', identifier, 'WM_CLASS')
             until('the first-start question after App Finder launch', lambda: window(PROMPT))
-            assert native_default() == thunar
-            row.update(launcher=launcher.name, uid=os.getuid(), folder_association_before=thunar,
+            assert native_default() == previous
+            row.update(launcher=launcher.name, uid=os.getuid(), folder_association_before=previous,
                        folder_association_after=native_default(), application_window=identifier)
             press_button('No')
 
@@ -185,11 +202,11 @@ def exercise(program, output, report, scenario):
             until('first-run default manager consent', lambda: window(PROMPT))
             accept = scenario == 'accept'
             press_button('Yes' if accept else 'No')
-            expected = OC_DESKTOP_ID if accept else thunar
+            expected = OC_DESKTOP_ID if accept else previous
             until('consent stored', lambda: saved_setting(settings, 'default_manager_prompted') == 'true')
             assert native_default() == expected
             if accept:
-                assert saved_setting(settings, 'previous_directory_handler') == thunar
+                assert saved_setting(settings, 'previous_directory_handler') == previous
             identifier = restart(identifier)
             assert_no_new_prompt(identifier)
             if accept:
@@ -202,7 +219,7 @@ def exercise(program, output, report, scenario):
                 key('ctrl+1')
                 select_thunar_icon(marker.name, bounds('thunar', 'Icon view'))
                 assert hashlib.sha256(marker.read_bytes()).hexdigest() == marker_digest
-            row.update(folder_association_before=thunar, folder_association_after=native_default(),
+            row.update(folder_association_before=previous, folder_association_after=native_default(),
                        folder=target.name, opened_with=expected, confirmed=accept, restarted=True,
                        fixture_sha256=marker_digest)
 
@@ -214,7 +231,7 @@ def exercise(program, output, report, scenario):
             identifier = launch('opencommander.log')
             assert_no_new_prompt(identifier)
             default_settings()
-            control(f'The current default is {thunar}')
+            control(f'The current default is {previous}')
             press_button('Make OpenCommander the default')
             control('OpenCommander is the default for folders.')
             assert native_default() == OC_DESKTOP_ID
@@ -225,15 +242,15 @@ def exercise(program, output, report, scenario):
             default_settings()
             control('OpenCommander is the default for folders.')
             press_button('Restore previous default')
-            control(f'The current default is {thunar}')
-            assert native_default() == thunar
+            control(f'The current default is {previous}')
+            assert native_default() == previous
             press_button('Make OpenCommander the default')
             control('OpenCommander is the default for folders.')
             set_native_default('pcmanfm.desktop')
             press_button('Restore previous default')
             control('The default was changed outside OpenCommander.')
             assert native_default() == 'pcmanfm.desktop'
-            row.update(initial=thunar, enabled=OC_DESKTOP_ID, restored=thunar, external_winner=native_default(),
+            row.update(initial=previous, enabled=OC_DESKTOP_ID, restored=previous, external_winner=native_default(),
                        fixture_sha256=marker_digest)
 
         def instances(row):
@@ -449,7 +466,7 @@ def exercise(program, output, report, scenario):
         identifier = window(COMMANDER)
         if identifier:
             screenshot = output / 'opencommander-window.png'
-            command('import', '-window', identifier, str(screenshot), check=False)
+            capture_application(identifier, screenshot)
             if screenshot.is_file():
                 report['app_screenshot_sha256'] = hashlib.sha256(screenshot.read_bytes()).hexdigest()
 

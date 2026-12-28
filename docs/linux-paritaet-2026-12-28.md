@@ -273,3 +273,46 @@ mit simulierter Dropbox-Anmeldung und simuliertem Schlüsselbund. Erneut
 versuchen speicherte nach nur einem Anmeldeaufruf im zweiten Versuch.
 Eine explizite neue Anmeldung verwarf die ungespeicherte Sitzungsdatei
 und gab die Anbieterauswahl wieder frei. Kein Live-Widerruf.
+
+## Ausstehende Bestätigungen und Ordnerstandard
+
+Lokales amd64-Paket aus `1f3a88185df01760079df0ebc972c83803a4adad`,
+gleicher Git-Baum `051b8312efdebf8b0d49a32c5eeafd14d49bea20` wie
+`baa5e051c44c1c32643867bb2a0f4a13af3f74ce` auf GitHub.
+SHA-256 des Archivs
+`64dd28aa49ccd6297840c18e65f85564997edfc376c171e284297a1639d71dee`.
+Privates X11 mit Xvfb und Openbox, Benutzerinstallation per install-local.sh.
+
+**TRASH-11 bleibt teilweise geprüft.** Die automatisierten Tests reproduzierten
+den Verlust der ausstehenden Namen bei fehlender erster Antwort und bei
+Teilerfolg. Nach der Korrektur bleiben die Namen bei 0/2 und 1/2 erhalten.
+Bei einem simulierten Schreibfehler vor dem Versand ging keine Anfrage ab.
+Ein fehlgeschlagener Browserstart bot in fünf getesteten Sprachen die
+Adresse zum Kopieren an. Die Zwischenablage änderte sich erst beim Klick.
+Die neuen Hinweise sind in allen 20 Sprachkatalogen vorhanden.
+
+Im installierten Paket zeigte eine synthetische Historie pCloud, Datum,
+Uhrzeit, 0/2 und QA one.txt. Der Klick übergab
+`https://my.pcloud.com/#page=trash` an einen isolierten xdg-open-Testempfänger.
+Beide offenen Namen blieben gespeichert. Das Paket beendete sich regulär.
+Die Kartenbeschriftung wurde visuell geprüft, da die Bedienungshilfe bloss
+den Listentitel meldete. SHA-256 des Bildausschnitts
+`9a83c903f9698eac86faebb3d346f36b2cabe0abe6be14f1f2fef2f1af3ebc23`.
+Die Wiederherstellung der Live-Objekte im Browser bleibt offen.
+
+**START-03 mit Nautilus bestanden.** Der ältere
+[Linux-Lauf mit Thunar](https://github.com/Niclas85/OpenCommander/actions/runs/52344716338/job/161896733017)
+überschritt beim Schliessen die Wartezeit. Sechs weitere Installationsszenarien
+bestanden dort. Lokal ersetzte OpenCommander nach Zustimmung im isolierten
+Profil Nautilus als Ordnerstandard. Nach regulärem Neustart erschien keine
+erneute Frage. GIO öffnete den Testordner im bestehenden Fenster mit
+unveränderter Datei (SHA-256
+`20d0d559fc2c8aef5e614ff0631734215996cdfbf8ba91385471b040d4796e4d`).
+Die erste lokale Belegsicherung scheiterte am fehlenden ImageMagick.
+Der vollständige Nachtest einschliesslich GDK-Fensteraufnahme bestand
+(Bild-SHA-256 `d5c736e3d2fd95e719fde85940689d006cc4d94d40593f275fb0b2f09ae1f93d`).
+Die Ursache der Zeitüberschreitung mit Thunar ist damit nicht geklärt.
+
+**iCloud, automatisiert.** Zwei simulierte Tests zu Anbieterlimits und
+Fehlerbehandlung samt Abbruch bestanden mit einer eigenen Drive-Konfiguration.
+Ein leeres Profil bleibt ein Speicherfehler. Keine neue Live-Anmeldung.

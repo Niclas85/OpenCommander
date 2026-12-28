@@ -2,6 +2,10 @@
 
 ## Linux-Abgleich vom 28. Dezember 2026
 
+[TRASH-11 im Paket zu baa5e051](docs/linux-paritaet-2026-12-28.md#ausstehende-bestätigungen-und-ordnerstandard)
+zeigt ausstehende Bestätigungen in der Historie. Die pCloud-Adresse erreichte
+den lokalen Testempfänger. Die Live-Wiederherstellung bleibt offen.
+
 Der [Paketnachtest mit individuellen Sync-Ordnern](docs/linux-paritaet-2026-12-28.md#lokales-ersetzen-und-sync-ordner)
 bestätigt im Build `3dc000e4` die Zuordnung anhand synthetischer Konfigurationen
 von Dropbox und OneDrive. Beide Dialoge boten die Website des Dienstes und
