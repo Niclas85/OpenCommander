@@ -343,7 +343,15 @@
         "sync_open_online": "Online-Ort öffnen",
         "sync_open_connections": "Verbindungen öffnen",
         "history_trash_unconfirmed": "Für diese Elemente fehlt die Bestätigung",
-        "shortcut_retained": "Gespeicherte Zugangsdaten und Serverdateien bleiben erhalten."
+        "shortcut_retained": "Gespeicherte Zugangsdaten und Serverdateien bleiben erhalten.",
+        "cloud_display_name": "Anzeigename (optional)",
+        "cloud_save_name": "Anzeigename speichern",
+        "cloud_name_saved": "Anzeigename gespeichert",
+        "connection_changed": "Die Verbindung hat sich geändert. Öffne den Ort erneut.",
+        "connection_transfer_in_use": "Ein laufender oder gespeicherter Auftrag verwendet diesen Ort.",
+        "connection_operation_busy": "Warte, bis der laufende Dateivorgang oder Verbindungsaufbau abgeschlossen ist.",
+        "cloud_switch_account": "Mit „Erneut anmelden“ kannst du das Konto wechseln.",
+        "server_disconnect_edit": "Trenne die Verbindung, bevor du die Servereinstellungen bearbeitest."
       }
     },
     "en": {
@@ -688,7 +696,15 @@
         "sync_open_online": "Open online location",
         "sync_open_connections": "Open connections",
         "history_trash_unconfirmed": "No confirmation for these items",
-        "shortcut_retained": "Saved credentials and server files are kept."
+        "shortcut_retained": "Saved credentials and server files are kept.",
+        "cloud_display_name": "Display name (optional)",
+        "cloud_save_name": "Save display name",
+        "cloud_name_saved": "Display name saved",
+        "connection_changed": "The connection changed. Reopen the location.",
+        "connection_transfer_in_use": "An active or saved transfer uses this location.",
+        "connection_operation_busy": "Wait for the current file operation or connection.",
+        "cloud_switch_account": "Select “Sign in again” to switch accounts.",
+        "server_disconnect_edit": "Disconnect before editing server settings."
       }
     },
     "fr": {
@@ -1135,7 +1151,15 @@
         "sync_open_online": "Ouvrir l’emplacement en ligne",
         "sync_open_connections": "Ouvrir les connexions",
         "history_trash_unconfirmed": "Aucune confirmation pour ces éléments",
-        "shortcut_retained": "Les identifiants enregistrés et les fichiers du serveur sont conservés."
+        "shortcut_retained": "Les identifiants enregistrés et les fichiers du serveur sont conservés.",
+        "cloud_display_name": "Nom affiché (facultatif)",
+        "cloud_save_name": "Enregistrer le nom",
+        "cloud_name_saved": "Nom enregistré",
+        "connection_changed": "La connexion a changé. Rouvrez l’emplacement.",
+        "connection_transfer_in_use": "Un transfert en cours ou enregistré utilise cet emplacement.",
+        "connection_operation_busy": "Attendez la fin de l’opération ou de la connexion en cours.",
+        "cloud_switch_account": "Pour changer de compte, choisissez « Se reconnecter ».",
+        "server_disconnect_edit": "Déconnectez-vous avant de modifier les paramètres du serveur."
       }
     },
     "es": {
@@ -1543,7 +1567,15 @@
         "sync_open_online": "Abrir ubicación en línea",
         "sync_open_connections": "Abrir conexiones",
         "history_trash_unconfirmed": "No hay confirmación para estos elementos",
-        "shortcut_retained": "Se conservan las credenciales guardadas y los archivos del servidor."
+        "shortcut_retained": "Se conservan las credenciales guardadas y los archivos del servidor.",
+        "cloud_display_name": "Nombre visible (opcional)",
+        "cloud_save_name": "Guardar nombre",
+        "cloud_name_saved": "Nombre guardado",
+        "connection_changed": "La conexión ha cambiado. Vuelve a abrir la ubicación.",
+        "connection_transfer_in_use": "Una transferencia activa o guardada usa esta ubicación.",
+        "connection_operation_busy": "Espera a que termine la operación o la conexión en curso.",
+        "cloud_switch_account": "Vuelve a iniciar sesión para cambiar de cuenta.",
+        "server_disconnect_edit": "Desconéctate antes de editar los ajustes del servidor."
       }
     },
     "it": {
@@ -1951,7 +1983,15 @@
         "sync_open_online": "Apri posizione online",
         "sync_open_connections": "Apri connessioni",
         "history_trash_unconfirmed": "Nessuna conferma per questi elementi",
-        "shortcut_retained": "Le credenziali salvate e i file sul server vengono conservati."
+        "shortcut_retained": "Le credenziali salvate e i file sul server vengono conservati.",
+        "cloud_display_name": "Nome visualizzato (facoltativo)",
+        "cloud_save_name": "Salva nome",
+        "cloud_name_saved": "Nome salvato",
+        "connection_changed": "La connessione è cambiata. Riapri la posizione.",
+        "connection_transfer_in_use": "Un trasferimento in corso o salvato usa questa posizione.",
+        "connection_operation_busy": "Attendi il completamento dell’operazione o della connessione.",
+        "cloud_switch_account": "Accedi di nuovo per cambiare account.",
+        "server_disconnect_edit": "Disconnettiti prima di modificare le impostazioni del server."
       }
     },
     "pt": {
@@ -2359,7 +2399,15 @@
         "sync_open_online": "Abrir localização online",
         "sync_open_connections": "Abrir ligações",
         "history_trash_unconfirmed": "Sem confirmação para estes itens",
-        "shortcut_retained": "As credenciais guardadas e os ficheiros no servidor são mantidos."
+        "shortcut_retained": "As credenciais guardadas e os ficheiros no servidor são mantidos.",
+        "cloud_display_name": "Nome a apresentar (opcional)",
+        "cloud_save_name": "Guardar nome",
+        "cloud_name_saved": "Nome guardado",
+        "connection_changed": "A ligação mudou. Volte a abrir a localização.",
+        "connection_transfer_in_use": "Uma transferência ativa ou guardada utiliza esta localização.",
+        "connection_operation_busy": "Aguarde a conclusão da operação ou ligação atual.",
+        "cloud_switch_account": "Inicie sessão novamente para mudar de conta.",
+        "server_disconnect_edit": "Desligue a ligação antes de editar as definições do servidor."
       }
     },
     "nl": {
@@ -2767,7 +2815,15 @@
         "sync_open_online": "Online locatie openen",
         "sync_open_connections": "Verbindingen openen",
         "history_trash_unconfirmed": "Geen bevestiging voor deze items",
-        "shortcut_retained": "Opgeslagen aanmeldgegevens en bestanden op de server blijven behouden."
+        "shortcut_retained": "Opgeslagen aanmeldgegevens en bestanden op de server blijven behouden.",
+        "cloud_display_name": "Weergavenaam (optioneel)",
+        "cloud_save_name": "Naam opslaan",
+        "cloud_name_saved": "Naam opgeslagen",
+        "connection_changed": "De verbinding is gewijzigd. Open de locatie opnieuw.",
+        "connection_transfer_in_use": "Een actieve of opgeslagen overdracht gebruikt deze locatie.",
+        "connection_operation_busy": "Wacht totdat de huidige bewerking of verbinding is voltooid.",
+        "cloud_switch_account": "Meld je opnieuw aan om van account te wisselen.",
+        "server_disconnect_edit": "Verbreek de verbinding voordat je de serverinstellingen wijzigt."
       }
     },
     "zh-Hans": {
@@ -3214,7 +3270,15 @@
         "sync_open_online": "打开在线位置",
         "sync_open_connections": "打开连接",
         "history_trash_unconfirmed": "这些项目尚未得到确认",
-        "shortcut_retained": "已保存的登录凭据和服务器上的文件将保留。"
+        "shortcut_retained": "已保存的登录凭据和服务器上的文件将保留。",
+        "cloud_display_name": "显示名称（可选）",
+        "cloud_save_name": "保存显示名称",
+        "cloud_name_saved": "已保存显示名称",
+        "connection_changed": "连接已更改。请重新打开此位置。",
+        "connection_transfer_in_use": "正在进行或已保存的传输正在使用此位置。",
+        "connection_operation_busy": "请等待当前文件操作或连接完成。",
+        "cloud_switch_account": "重新登录即可切换账号。",
+        "server_disconnect_edit": "请先断开连接，再编辑服务器设置。"
       }
     },
     "ja": {
@@ -3622,7 +3686,15 @@
         "sync_open_online": "オンラインの場所を開く",
         "sync_open_connections": "接続を開く",
         "history_trash_unconfirmed": "これらの項目は未確認です",
-        "shortcut_retained": "保存した認証情報とサーバー上のファイルは保持されます。"
+        "shortcut_retained": "保存した認証情報とサーバー上のファイルは保持されます。",
+        "cloud_display_name": "表示名（任意）",
+        "cloud_save_name": "表示名を保存",
+        "cloud_name_saved": "表示名を保存しました",
+        "connection_changed": "接続が変更されました。場所を開き直してください。",
+        "connection_transfer_in_use": "実行中または保存済みの転送がこの場所を使用しています。",
+        "connection_operation_busy": "現在のファイル操作または接続が完了するまでお待ちください。",
+        "cloud_switch_account": "アカウントを切り替えるには、再度ログインしてください。",
+        "server_disconnect_edit": "サーバー設定を変更する前に接続を解除してください。"
       }
     },
     "ko": {
@@ -4030,7 +4102,15 @@
         "sync_open_online": "온라인 위치 열기",
         "sync_open_connections": "연결 열기",
         "history_trash_unconfirmed": "이 항목들은 아직 확인되지 않았습니다",
-        "shortcut_retained": "저장된 로그인 정보와 서버의 파일은 유지됩니다."
+        "shortcut_retained": "저장된 로그인 정보와 서버의 파일은 유지됩니다.",
+        "cloud_display_name": "표시 이름(선택 사항)",
+        "cloud_save_name": "표시 이름 저장",
+        "cloud_name_saved": "표시 이름을 저장했습니다",
+        "connection_changed": "연결이 변경되었습니다. 위치를 다시 여세요.",
+        "connection_transfer_in_use": "진행 중이거나 저장된 전송에서 이 위치를 사용 중입니다.",
+        "connection_operation_busy": "현재 파일 작업이나 연결이 완료될 때까지 기다리세요.",
+        "cloud_switch_account": "계정을 전환하려면 다시 로그인하세요.",
+        "server_disconnect_edit": "서버 설정을 편집하기 전에 연결을 끊으세요."
       }
     },
     "ar": {
@@ -4477,7 +4557,15 @@
         "sync_open_online": "فتح الموقع عبر الإنترنت",
         "sync_open_connections": "فتح الاتصالات",
         "history_trash_unconfirmed": "لم يصل تأكيد لهذه العناصر",
-        "shortcut_retained": "ستبقى بيانات تسجيل الدخول المحفوظة والملفات على الخادم كما هي."
+        "shortcut_retained": "ستبقى بيانات تسجيل الدخول المحفوظة والملفات على الخادم كما هي.",
+        "cloud_display_name": "اسم العرض (اختياري)",
+        "cloud_save_name": "حفظ اسم العرض",
+        "cloud_name_saved": "تم حفظ اسم العرض",
+        "connection_changed": "تغيّر الاتصال. افتح الموقع مجددًا.",
+        "connection_transfer_in_use": "تستخدم عملية نقل نشطة أو محفوظة هذا الموقع.",
+        "connection_operation_busy": "انتظر حتى تكتمل عملية الملفات أو الاتصال الحالي.",
+        "cloud_switch_account": "سجّل الدخول مجددًا لتبديل الحساب.",
+        "server_disconnect_edit": "اقطع الاتصال قبل تعديل إعدادات الخادم."
       }
     },
     "hi": {
@@ -4885,7 +4973,15 @@
         "sync_open_online": "ऑनलाइन स्थान खोलें",
         "sync_open_connections": "कनेक्शन खोलें",
         "history_trash_unconfirmed": "इन आइटम की पुष्टि नहीं मिली",
-        "shortcut_retained": "सहेजे गए लॉगिन विवरण और सर्वर की फ़ाइलें सुरक्षित रहेंगी।"
+        "shortcut_retained": "सहेजे गए लॉगिन विवरण और सर्वर की फ़ाइलें सुरक्षित रहेंगी।",
+        "cloud_display_name": "दिखाई देने वाला नाम (वैकल्पिक)",
+        "cloud_save_name": "नाम सहेजें",
+        "cloud_name_saved": "नाम सहेजा गया",
+        "connection_changed": "कनेक्शन बदल गया है। स्थान फिर से खोलें।",
+        "connection_transfer_in_use": "इस स्थान का उपयोग किसी सक्रिय या सहेजे गए स्थानांतरण में हो रहा है।",
+        "connection_operation_busy": "मौजूदा फ़ाइल कार्रवाई या कनेक्शन पूरा होने तक प्रतीक्षा करें।",
+        "cloud_switch_account": "खाता बदलने के लिए फिर से साइन इन करें।",
+        "server_disconnect_edit": "सर्वर सेटिंग बदलने से पहले कनेक्शन बंद करें।"
       }
     },
     "ru": {
@@ -5293,7 +5389,15 @@
         "sync_open_online": "Открыть онлайн-хранилище",
         "sync_open_connections": "Открыть подключения",
         "history_trash_unconfirmed": "Нет подтверждения для этих элементов",
-        "shortcut_retained": "Сохранённые данные для входа и файлы на сервере останутся без изменений."
+        "shortcut_retained": "Сохранённые данные для входа и файлы на сервере останутся без изменений.",
+        "cloud_display_name": "Отображаемое имя (необязательно)",
+        "cloud_save_name": "Сохранить имя",
+        "cloud_name_saved": "Имя сохранено",
+        "connection_changed": "Подключение изменилось. Откройте расположение заново.",
+        "connection_transfer_in_use": "Это расположение используется в активной или сохранённой передаче.",
+        "connection_operation_busy": "Дождитесь завершения операции с файлами или подключения.",
+        "cloud_switch_account": "Чтобы сменить аккаунт, войдите снова.",
+        "server_disconnect_edit": "Перед изменением настроек сервера отключитесь."
       }
     },
     "tr": {
@@ -5701,7 +5805,15 @@
         "sync_open_online": "Çevrimiçi konumu aç",
         "sync_open_connections": "Bağlantıları aç",
         "history_trash_unconfirmed": "Bu öğeler için onay alınmadı",
-        "shortcut_retained": "Kaydedilen oturum açma bilgileri ve sunucudaki dosyalar korunur."
+        "shortcut_retained": "Kaydedilen oturum açma bilgileri ve sunucudaki dosyalar korunur.",
+        "cloud_display_name": "Görünen ad (isteğe bağlı)",
+        "cloud_save_name": "Adı kaydet",
+        "cloud_name_saved": "Ad kaydedildi",
+        "connection_changed": "Bağlantı değişti. Konumu yeniden açın.",
+        "connection_transfer_in_use": "Etkin veya kayıtlı bir aktarım bu konumu kullanıyor.",
+        "connection_operation_busy": "Geçerli dosya işleminin veya bağlantının tamamlanmasını bekleyin.",
+        "cloud_switch_account": "Hesabı değiştirmek için tekrar oturum açın.",
+        "server_disconnect_edit": "Sunucu ayarlarını düzenlemeden önce bağlantıyı kesin."
       }
     },
     "pl": {
@@ -6109,7 +6221,15 @@
         "sync_open_online": "Otwórz lokalizację online",
         "sync_open_connections": "Otwórz połączenia",
         "history_trash_unconfirmed": "Brak potwierdzenia dla tych elementów",
-        "shortcut_retained": "Zapisane dane logowania i pliki na serwerze zostaną zachowane."
+        "shortcut_retained": "Zapisane dane logowania i pliki na serwerze zostaną zachowane.",
+        "cloud_display_name": "Nazwa wyświetlana (opcjonalna)",
+        "cloud_save_name": "Zapisz nazwę",
+        "cloud_name_saved": "Zapisano nazwę",
+        "connection_changed": "Połączenie się zmieniło. Otwórz lokalizację ponownie.",
+        "connection_transfer_in_use": "Aktywny lub zapisany transfer używa tej lokalizacji.",
+        "connection_operation_busy": "Poczekaj na zakończenie bieżącej operacji na plikach lub łączenia.",
+        "cloud_switch_account": "Zaloguj się ponownie, aby zmienić konto.",
+        "server_disconnect_edit": "Rozłącz się przed zmianą ustawień serwera."
       }
     },
     "id": {
@@ -6517,7 +6637,15 @@
         "sync_open_online": "Buka lokasi daring",
         "sync_open_connections": "Buka koneksi",
         "history_trash_unconfirmed": "Belum ada konfirmasi untuk item ini",
-        "shortcut_retained": "Kredensial masuk yang tersimpan dan berkas di server tetap dipertahankan."
+        "shortcut_retained": "Kredensial masuk yang tersimpan dan berkas di server tetap dipertahankan.",
+        "cloud_display_name": "Nama tampilan (opsional)",
+        "cloud_save_name": "Simpan nama",
+        "cloud_name_saved": "Nama disimpan",
+        "connection_changed": "Koneksi berubah. Buka kembali lokasi ini.",
+        "connection_transfer_in_use": "Transfer aktif atau tersimpan menggunakan lokasi ini.",
+        "connection_operation_busy": "Tunggu hingga operasi berkas atau koneksi saat ini selesai.",
+        "cloud_switch_account": "Masuk kembali untuk beralih akun.",
+        "server_disconnect_edit": "Putuskan koneksi sebelum mengedit pengaturan server."
       }
     },
     "vi": {
@@ -6925,7 +7053,15 @@
         "sync_open_online": "Mở vị trí trực tuyến",
         "sync_open_connections": "Mở kết nối",
         "history_trash_unconfirmed": "Chưa có xác nhận cho các mục này",
-        "shortcut_retained": "Thông tin đăng nhập đã lưu và các tệp trên máy chủ được giữ nguyên."
+        "shortcut_retained": "Thông tin đăng nhập đã lưu và các tệp trên máy chủ được giữ nguyên.",
+        "cloud_display_name": "Tên hiển thị (không bắt buộc)",
+        "cloud_save_name": "Lưu tên",
+        "cloud_name_saved": "Đã lưu tên",
+        "connection_changed": "Kết nối đã thay đổi. Hãy mở lại vị trí này.",
+        "connection_transfer_in_use": "Một tác vụ truyền đang chạy hoặc đã lưu đang dùng vị trí này.",
+        "connection_operation_busy": "Hãy chờ thao tác tệp hoặc kết nối hiện tại hoàn tất.",
+        "cloud_switch_account": "Đăng nhập lại để chuyển tài khoản.",
+        "server_disconnect_edit": "Ngắt kết nối trước khi sửa cài đặt máy chủ."
       }
     },
     "th": {
@@ -7333,7 +7469,15 @@
         "sync_open_online": "เปิดตำแหน่งออนไลน์",
         "sync_open_connections": "เปิดการเชื่อมต่อ",
         "history_trash_unconfirmed": "ยังไม่ได้รับการยืนยันสำหรับรายการเหล่านี้",
-        "shortcut_retained": "ข้อมูลเข้าสู่ระบบที่บันทึกไว้และไฟล์บนเซิร์ฟเวอร์จะยังคงอยู่"
+        "shortcut_retained": "ข้อมูลเข้าสู่ระบบที่บันทึกไว้และไฟล์บนเซิร์ฟเวอร์จะยังคงอยู่",
+        "cloud_display_name": "ชื่อที่แสดง (ไม่บังคับ)",
+        "cloud_save_name": "บันทึกชื่อ",
+        "cloud_name_saved": "บันทึกชื่อแล้ว",
+        "connection_changed": "การเชื่อมต่อเปลี่ยนไป โปรดเปิดตำแหน่งอีกครั้ง",
+        "connection_transfer_in_use": "การถ่ายโอนที่กำลังทำงานหรือบันทึกไว้ใช้ตำแหน่งนี้อยู่",
+        "connection_operation_busy": "รอให้การจัดการไฟล์หรือการเชื่อมต่อปัจจุบันเสร็จสิ้น",
+        "cloud_switch_account": "เข้าสู่ระบบอีกครั้งเพื่อเปลี่ยนบัญชี",
+        "server_disconnect_edit": "ตัดการเชื่อมต่อก่อนแก้ไขการตั้งค่าเซิร์ฟเวอร์"
       }
     },
     "uk": {
@@ -7741,7 +7885,15 @@
         "sync_open_online": "Відкрити онлайн-сховище",
         "sync_open_connections": "Відкрити підключення",
         "history_trash_unconfirmed": "Немає підтвердження для цих елементів",
-        "shortcut_retained": "Збережені дані для входу та файли на сервері залишаться без змін."
+        "shortcut_retained": "Збережені дані для входу та файли на сервері залишаться без змін.",
+        "cloud_display_name": "Відображуване ім’я (необов’язково)",
+        "cloud_save_name": "Зберегти ім’я",
+        "cloud_name_saved": "Ім’я збережено",
+        "connection_changed": "З’єднання змінилося. Відкрийте розташування знову.",
+        "connection_transfer_in_use": "Активне або збережене передавання використовує це розташування.",
+        "connection_operation_busy": "Зачекайте завершення поточної операції з файлами або підключення.",
+        "cloud_switch_account": "Увійдіть знову, щоб змінити обліковий запис.",
+        "server_disconnect_edit": "Перед зміною налаштувань сервера від’єднайтеся."
       }
     },
     "sv": {
@@ -8149,7 +8301,15 @@
         "sync_open_online": "Öppna onlineplats",
         "sync_open_connections": "Öppna anslutningar",
         "history_trash_unconfirmed": "Ingen bekräftelse för dessa objekt",
-        "shortcut_retained": "Sparade inloggningsuppgifter och filer på servern finns kvar."
+        "shortcut_retained": "Sparade inloggningsuppgifter och filer på servern finns kvar.",
+        "cloud_display_name": "Visningsnamn (valfritt)",
+        "cloud_save_name": "Spara namn",
+        "cloud_name_saved": "Namnet har sparats",
+        "connection_changed": "Anslutningen har ändrats. Öppna platsen igen.",
+        "connection_transfer_in_use": "En aktiv eller sparad överföring använder platsen.",
+        "connection_operation_busy": "Vänta tills den pågående filåtgärden eller anslutningen är klar.",
+        "cloud_switch_account": "Logga in igen för att byta konto.",
+        "server_disconnect_edit": "Koppla från innan du ändrar serverinställningarna."
       }
     }
   }

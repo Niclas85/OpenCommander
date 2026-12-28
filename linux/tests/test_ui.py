@@ -11498,6 +11498,59 @@ def test_saved_online_place_opens_directly_without_settings(window, app, monkeyp
     assert calls == ['oc_fixture']
 
 
+@pytest.mark.parametrize('kind', ['drive', 'webdav'])
+def test_saved_place_edit_stays_bound_to_selected_account(window, monkeypatch, kind):
+    from opencommander.online_ui import private_config
+    profiles = [dict(id=f'oc_{i}', kind=kind, name=f'Account {i}') for i in (1, 2)]
+    window.online_profiles = profiles
+    config = private_config(window.state_dir)
+    config.write_text(''.join(f'[oc_{i}]\ntype = {kind}\nurl = https://qa{i}.invalid/\n' for i in (1, 2)))
+    initial = config.read_bytes()
+    window.edit_online_profile(profiles[0])
+    dialog = window.online_dialog
+    attempts = []
+    monkeypatch.setattr(dialog, 'reconnect_saved', lambda: attempts.append(dialog.saved.currentData()))
+    dialog.name.setText('Only for account 1')
+    dialog.saved.setCurrentIndex(1)
+    assert dialog.save_name.isHidden()
+    dialog.save_display_name()
+    assert window.online_profiles == profiles
+    if kind == 'drive':
+        dialog.next()
+        assert not attempts
+    else:
+        with monkeypatch.context() as guard:
+            guard.setattr(dialog.server_form, 'values', lambda *_: pytest.fail('Wrong saved server'))
+            dialog.connect_server()
+    assert dialog.status.text() == window.tr_key('connection_changed')
+    dialog.edit_saved()
+    assert dialog.name.text() == 'Account 2'
+    dialog.name.setText('Updated')
+    dialog.save_display_name()
+    assert window.online_profiles == [profiles[0], dict(profiles[1], name='Updated')]
+    assert config.read_bytes() == initial
+    dialog.close()
+
+
+def test_online_edit_labels_in_each_language(window, app):
+    from opencommander.i18n import language_choices
+    profile = dict(id='oc_keep', kind='drive', name='QA')
+    window.online_profiles = [profile]
+    window.edit_online_profile(profile)
+    dialog = window.online_dialog
+    dialog.resize(660, 580)
+    for code, _ in language_choices():
+        window.change_language(code)
+        app.processEvents()
+        assert dialog.name.text() == 'QA'
+        assert dialog.name.accessibleName() == window.tr_key('cloud_display_name')
+        assert dialog.save_name.text() == window.tr_key('cloud_save_name')
+        assert dialog.save_name.width() >= dialog.save_name.sizeHint().width()
+        assert dialog.next_button.text() == dialog.login_button.text()
+        assert dialog.status.text() == window.tr_key('cloud_switch_account')
+    dialog.close()
+
+
 def test_edit_saved_place_preserves_connection_and_saves_name(window, app, monkeypatch):
     from opencommander import online_ui
     profile = dict(id='oc_fixture', kind='drive', name='Original cloud')

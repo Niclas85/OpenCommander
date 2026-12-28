@@ -953,7 +953,7 @@ class OnlineDialog(QDialog):
         self.name = QLineEdit()
         name_row = QHBoxLayout()
         name_row.addWidget(self.name, 1)
-        self.save_name = QPushButton('Anzeigename speichern' if self.de else 'Save display name')
+        self.save_name = QPushButton(main.tr_key('cloud_save_name'))
         self.save_name.clicked.connect(self.save_display_name)
         name_row.addWidget(self.save_name)
         self.provider = QComboBox()
@@ -1167,15 +1167,27 @@ class OnlineDialog(QDialog):
         self.hide_button.setText(label('settings_remove_shortcut', 'Remove shortcut', 'Verknüpfung entfernen'))
 
     def retranslate_server_fields(self):
+        editing_login = (getattr(self, 'editing_profile', None) and not self.pending and not self.state
+                         and self.next_button.text() == self.login_button.text())
         self.translate_saved_actions()
+        if editing_login:
+            self.next_button.setText(self.login_button.text())
+            self.help.setText(self.main.tr_key('place_edit'))
+        if self.status.text() == getattr(self, 'edit_hint', None):
+            self.show_edit_hint()
         self.arrange_saved_actions()
         self.setLayoutDirection(self.main.layoutDirection())
-        self.name.setPlaceholderText(self.main.tr_key('server_name'))
+        self.translate_name_fields(self.provider.currentData())
         self.cancel_button.setText(self.main.tr_key('cancel'))
         self.server_form.retranslate()
         if self.provider.currentData() == 'webdav' and not self.connected_profile_id:
             self.next_button.setText(self.main.tr_key('connection_connect'))
             self.help.setText(self.main.tr_key('server_webdav_help'))
+
+    def translate_name_fields(self, kind):
+        self.name.setPlaceholderText(self.main.tr_key('cloud_display_name' if kind in BROWSER_CLOUDS else 'server_name'))
+        self.name.setAccessibleName(self.name.placeholderText())
+        self.save_name.setText(self.main.tr_key('cloud_save_name'))
 
     def reload(self, select_id=None):
         current = self.saved.currentData()
@@ -1189,12 +1201,17 @@ class OnlineDialog(QDialog):
         self.saved_controls.setVisible(has_profiles)
         self.update_save_name()
 
-    def update_save_name(self):
-        editing = getattr(self, 'editing_profile', None)
+    def display_name_target(self):
         selected = self.saved.currentData()
         kind = self.provider.currentData()
-        same_profile = editing and selected and editing['id'] == selected['id'] and editing['kind'] == kind
-        self.save_name.setVisible(bool(selected and (kind in server.SERVER_KINDS or same_profile)))
+        if not selected or selected['kind'] != kind or selected not in self.main.online_profiles:
+            return None
+        if kind in server.SERVER_KINDS:
+            return selected if self.server_form.identifier == selected['id'] else None
+        return selected if selected == getattr(self, 'editing_profile', None) else None
+
+    def update_save_name(self):
+        self.save_name.setVisible(self.display_name_target() is not None)
 
     def work(self, callback, after):
         if self.pending:
@@ -1293,6 +1310,9 @@ class OnlineDialog(QDialog):
                 return
         editing = getattr(self, 'editing_profile', None)
         if not self.state and editing and editing['kind'] not in server.SERVER_KINDS and self.provider.currentData() == editing['kind']:
+            if self.display_name_target() is None:
+                self.status.setText(self.main.tr_key('connection_changed'))
+                return
             self.reconnect_saved()
             return
         if not self.state:
@@ -1359,6 +1379,9 @@ class OnlineDialog(QDialog):
             self.continue_auth(answer)
 
     def connect_server(self):
+        if self.server_form.identifier and self.display_name_target() is None:
+            self.status.setText(self.main.tr_key('connection_changed'))
+            return
         self.config = self.default_config
         kind = self.provider.currentData()
         try:
@@ -1462,6 +1485,7 @@ class OnlineDialog(QDialog):
                 self.reload()
                 self.saved.setCurrentIndex(self.saved.findData(profile))
                 self.server_form.identifier = profile['id']
+                self.update_save_name()
                 self.server_form.existing_secret = remember
                 self.server_form.loaded_mode = profile['auth_mode']
                 self.server_form.secret.setPlaceholderText('Leer = gespeicherte Anmeldung verwenden' if remember else '')
@@ -1722,8 +1746,7 @@ class OnlineDialog(QDialog):
         has_bundled_client = bundled_client() is not None if kind == 'drive' else native_client(kind) is not None
         oauth_kind = kind in ('drive', 'onedrive', 'dropbox')
         brand = {'drive': 'Google', 'onedrive': 'Microsoft', 'dropbox': 'Dropbox'}.get(kind, '')
-        self.name.setPlaceholderText(('Anzeigename (optional)' if self.de else 'Display name (optional)')
-                                     if kind in BROWSER_CLOUDS else self.main.tr_key('server_name'))
+        self.translate_name_fields(kind)
         self.update_save_name()
         self.advanced.setVisible(oauth_kind)
         self.google_custom.setVisible(oauth_kind and self.advanced.isChecked())
@@ -1988,33 +2011,35 @@ class OnlineDialog(QDialog):
         self.provider_changed()
         self.name.setText(profile['name'])
         self.editing_profile = dict(profile)
-        self.update_save_name()
         if profile['kind'] not in server.SERVER_KINDS:
             self.restart_button.show()
-            self.next_button.setText('Erneut anmelden' if self.de else 'Sign in again')
-            self.help.setText('Gespeicherten Ort bearbeiten / Edit saved location')
+            self.next_button.setText(self.login_button.text())
+            self.help.setText(self.main.tr_key('place_edit'))
         if profile['kind'] in server.SERVER_KINDS:
+            self.config = self.default_config
             self.server_form.load(profile)
+        self.update_save_name()
         self.answer.hide()
-        if profile['kind'] in server.SERVER_KINDS:
-            self.status.setText('Vor dem Bearbeiten der Server-Einstellungen die Verbindung trennen.' if self.de else
-                                'Disconnect before editing server settings.')
-        else:
-            self.status.setText('Mit „Erneut anmelden“ kannst du das Konto wechseln.' if self.de else
-                                'Select “Sign in again” to switch accounts.')
+        self.show_edit_hint()
+
+    def show_edit_hint(self):
+        key = 'server_disconnect_edit' if self.provider.currentData() in server.SERVER_KINDS else 'cloud_switch_account'
+        self.edit_hint = self.main.tr_key(key)
+        self.status.setText(self.edit_hint)
 
     def save_display_name(self):
-        profile = self.saved.currentData()
+        profile = self.display_name_target()
         name = self.name.text().strip()
         if not profile or self.pending or not name:
             return
         updated = dict(profile, name=name)
+        self.editing_profile = updated
         self.main.online_profiles = [updated if row['id'] == profile['id'] else row for row in self.main.online_profiles]
         self.main.save_online_profiles()
         self.reload()
         index = next((i for i in range(self.saved.count()) if self.saved.itemData(i)['id'] == profile['id']), -1)
         self.saved.setCurrentIndex(index)
-        self.status.setText('Anzeigename gespeichert / Display name saved')
+        self.status.setText(self.main.tr_key('cloud_name_saved'))
 
     def open_saved(self):
         profile = self.saved.currentData()
@@ -2054,7 +2079,9 @@ class OnlineDialog(QDialog):
             self.provider.setCurrentIndex(self.provider.findData(profile['kind']))
             self.provider_changed()
             self.name.setText(profile['name'])
+            self.config = self.default_config
             self.server_form.load(profile)
+            self.update_save_name()
             self.answer.hide()
             self.status.setText('Anmeldung bearbeiten und Verbinden wählen / Edit login and connect')
             return
