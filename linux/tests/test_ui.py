@@ -10644,6 +10644,56 @@ def test_zip_has_archive_icon_type_and_opens_in_pane(window, app):
     wait(app,lambda:pane.archive==path and any(e.name=='inside.txt' for e in pane.model.entries))
 
 
+@pytest.mark.parametrize('mixed', [False, True])
+def test_directory_estimate_compares_actual_file_and_byte_progress(window, app, mixed):
+    from opencommander.transfer_store import guards_for
+    left, right = (pane.directory for pane in window.panes)
+    source = left / 'estimate'
+    source.mkdir()
+    for index in range(8):
+        (source / str(index)).write_bytes(bytes([index]) * (65536 if mixed and index == 7 else 128))
+    engine = window.engine
+    job = engine.transfers.create([source], right, 'keep', guards_for([source, right]))
+    card = window.transfers.add(job)
+    samples = []
+    engine.metrics_report = samples.append
+    engine.transfer(job['sources'], job['directory'], False, job['conflict'], job['id'])
+    for path in source.iterdir():
+        assert (right / source.name / path.name).read_bytes() == path.read_bytes()
+    halfway = next(v for v in samples if v['phase'] == 'copying' and v['files_done'] == 4)
+    card.metrics = halfway
+    card.state = 'running'
+    label = window.tr_key('transfer_remaining')
+    card.started = time.monotonic() - 2
+    details = card.render()
+    assert '/s' in details and (label in details) == (not mixed)
+    card.started -= 4
+    assert label not in card.render()
+    card.metrics = dict(halfway, phase='verifying')
+    assert label not in card.render()
+    card.metrics = dict(halfway, bytes_done=halfway['bytes_total'], files_done=8)
+    card.render()
+    assert card.progress.value() == 99
+    card.state = 'complete'
+    card.started = None
+    assert label not in card.render() and card.progress.value() == 100
+    engine.transfers.delete(job['id'])
+
+
+def test_directory_estimate_excludes_prior_run_and_waits_for_progress():
+    from opencommander.transfers_ui import CopyEstimate
+    estimate = CopyEstimate()
+    metrics = dict(phase='copying', bytes_done=600, bytes_resumed=400, bytes_total=800,
+                   files_done=6, files_resumed=4, files_total=8)
+    assert estimate.remaining(metrics, .5, 400) is None
+    assert estimate.remaining(dict(metrics, files_resumed=5), 2, 100) is None
+    assert estimate.remaining(metrics, 2, 100) == 2
+    assert estimate.remaining(dict(metrics, files_total=10), 2, 100) == 2
+    assert estimate.remaining(dict(metrics, files_total=11), 2, 100) is None
+    assert estimate.remaining(metrics, 4, 50) is None
+    assert estimate.remaining(dict(metrics, bytes_done=650), 5, 50) == 3
+
+
 def test_cloud_folder_progress_accounts_for_files_and_bytes(window, app):
     source=window.panes[0].directory/'QA folder'
     job=window.engine.transfers.create([source],window.panes[1].directory,'keep')

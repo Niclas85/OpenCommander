@@ -2036,7 +2036,7 @@ class MainWindow(QMainWindow):
         self.start_background(task)
 
     def run_operation(self, callback, after=None, transfer_id=None):
-        from .transfers_ui import TRANSFER_PHASES
+        from .transfers_ui import CopyEstimate, TRANSFER_PHASES
 
         if self.closing:
             return False
@@ -2071,6 +2071,7 @@ class MainWindow(QMainWindow):
         task = Task(callback)
         started = time.monotonic()
         latest = [None]
+        estimate = CopyEstimate()
         timer = QTimer(self)
         timer.setInterval(250)
         def show_metrics():
@@ -2091,7 +2092,7 @@ class MainWindow(QMainWindow):
                 self.progress.setRange(0, 100)
                 self.progress.setValue(percent)
                 rate = max(0, count - value.get('bytes_resumed', 0)) / max(elapsed, 0.001)
-                remaining = (total - count) / rate if rate and total > count else None
+                remaining = estimate.remaining(value, elapsed, rate)
                 eta = f' · {self.tr_key("transfer_remaining")} {human_duration(remaining, self.language)}' if remaining is not None else ''
                 files = self.tr_key('transfer_files')
                 duration = self.tr_key('transfer_time')

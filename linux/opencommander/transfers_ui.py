@@ -145,6 +145,34 @@ def incomplete_progress(byte_count, byte_total, file_count=None, file_total=0):
     return min(99, min(fractions, default=0))
 
 
+class CopyEstimate:
+    """Estimate from new work in this run only, while writes keep advancing."""
+    def __init__(self):
+        self.sample = None
+        self.changed = 0
+
+    def remaining(self, value, elapsed, rate):
+        written = value['bytes_done'] - value.get('bytes_resumed', 0)
+        if value['phase'] != 'copying' or not rate or written <= 0:
+            self.sample = None
+            return None
+        if written != self.sample:
+            self.sample = written
+            self.changed = elapsed
+        left = value['bytes_total'] - value['bytes_done']
+        if left <= 0 or elapsed - self.changed >= 3:
+            return None
+        byte_eta = left / rate
+        if value['files_total'] > 1:
+            finished = value['files_done'] - value.get('files_resumed', 0)
+            if elapsed < 1 or finished < 2:
+                return None
+            file_eta = (value['files_total'] - value['files_done']) * elapsed / finished
+            if not byte_eta / 2 <= file_eta <= byte_eta * 2:
+                return None
+        return byte_eta
+
+
 class TransferCard(QFrame):
     def __init__(self, manager, job):
         super().__init__()
@@ -153,6 +181,7 @@ class TransferCard(QFrame):
         self.state = job['status'] if job['status'] != 'running' else 'paused'
         self.metrics = job.get('progress')
         self.started = None
+        self.estimate = CopyEstimate()
         self.pause_requested_at = None
         self.previous_elapsed = job.get('elapsed', 0)
         self.error = job.get('error') or ''
@@ -341,7 +370,8 @@ class TransferCard(QFrame):
             if minimized:
                 self.title.setText(f'{kind} · {name} · {state} · {percent}% · {human_size(count)} / {human_size(total)}')
             rate = max(0, count - value.get('bytes_resumed', 0)) / max(time.monotonic() - self.started, .001) if self.started else getattr(self, 'last_rate', 0) if self.state == 'complete' else 0
-            remaining = max(0, total-count) / rate if rate and total > count and self.state == 'running' and phase == 'copying' else None
+            remaining = (self.estimate.remaining(value, now - self.started, rate)
+                         if self.started and self.state == 'running' else None)
             clock = lambda seconds: human_duration(seconds, language)
             eta = f' · {tr("transfer_remaining")} {clock(remaining)}' if remaining is not None else ''
             files = tr('transfer_files')
@@ -814,6 +844,7 @@ class TransferOverview(QWidget):
         card.engine = engine
         card.state = 'cancelling' if discard else 'running'
         card.started = time.monotonic()
+        card.estimate = CopyEstimate()
         card.pause_requested_at = None
         card.previous_elapsed = card.job.get('elapsed', 0)
         # Keep saved progress while mount checks or worker startup are pending.

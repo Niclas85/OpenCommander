@@ -1208,6 +1208,7 @@ def transfer(engine, identifier):
             engine.bytes_done += size
             engine.transfer_metrics['files_done'] += files
         engine.transfer_metrics['bytes_resumed'] = engine.bytes_done
+        engine.transfer_metrics['files_resumed'] = engine.transfer_metrics['files_done']
         if job.get('error'):
             job['last_error'] = job['error']
         engine.report_transfer('resuming' if engine.transfer_metrics['resume_files_total'] else 'copying')
