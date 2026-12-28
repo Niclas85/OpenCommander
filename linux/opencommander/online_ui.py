@@ -76,11 +76,15 @@ def private_config(state, *, create=True):
     return path
 
 
+def validate_drive_client(client_id, client_secret):
+    if (not re.fullmatch(r'[A-Za-z0-9._-]+\.apps\.googleusercontent\.com', client_id)
+            or not client_secret or any(c.isspace() or ord(c) < 32 for c in client_secret)):
+        raise ValueError('Google OAuth-Client-ID und Client-Secret gemeinsam eingeben. / Enter both Google OAuth client fields')
+
+
 def save_drive_client(config, identifier, client_id, client_secret):
     """Persist user-supplied OAuth details only in the private backend config."""
-    if not re.fullmatch(r'[A-Za-z0-9._-]+\.apps\.googleusercontent\.com', client_id) or not client_secret or any(
-            ord(c) < 32 for c in client_secret):
-        raise ValueError('Google OAuth-Client-ID und Client-Secret gemeinsam eingeben. / Enter both Google OAuth client fields')
+    validate_drive_client(client_id, client_secret)
     parser = configparser.ConfigParser(interpolation=None)
     parser.read(config)
     section = dict(parser[identifier]) if parser.has_section(identifier) else {'type': 'drive'}
@@ -1258,9 +1262,7 @@ class OnlineDialog(QDialog):
                 arguments += ['known_hosts_file', str(Path.home() / '.ssh/known_hosts')]
             client_id = self.google_client_id.text().strip() if kind == 'drive' else ''
             client_secret = self.google_client_secret.text() if kind == 'drive' else ''
-            if kind == 'drive' and self.google_custom.isChecked() and (not client_id or not client_secret):
-                self.status.setText('Google-Client-ID und Client-Secret eingeben, bevor die Browser-Anmeldung startet.' if self.de else
-                                    'Enter the Google client ID and client secret before starting browser sign-in.')
+            if kind == 'drive' and self.google_custom.isChecked() and not self.valid_google_fields():
                 return
             if kind == 'drive':
                 from .public_oauth import select_client
@@ -1606,6 +1608,14 @@ class OnlineDialog(QDialog):
                 # A line edit's cursor rect is smaller than the full control.
                 self.scroll.ensureVisible(0, field.geometry().bottom(), 0, self.google_guide.sizeHint().height() + 12)
         QTimer.singleShot(0, self, reveal)
+
+    def valid_google_fields(self):
+        try:
+            validate_drive_client(self.google_client_id.text().strip(), self.google_client_secret.text())
+        except ValueError:
+            self.status.setText(self.main.tr_key('google_client_pair'))
+            return False
+        return True
 
     def google_mode_changed(self, checked):
         if checked:
@@ -1970,6 +1980,10 @@ class OnlineDialog(QDialog):
         profile = self.saved.currentData()
         if not profile or self.pending:
             return
+        if (profile['kind'] == 'drive' and self.provider.currentData() == 'drive'
+                and (self.google_client_id.text().strip() or self.google_client_secret.text())
+                and not self.valid_google_fields()):
+            return
         if profile.get('cloud_keyring') and previous_config is None:
             def ready(path):
                 if profile == self.saved.currentData():
@@ -2007,10 +2021,20 @@ class OnlineDialog(QDialog):
         previous_config = previous_config or self.default_config
         client_id, client_secret, native = '', '', None
         from .public_oauth import select_client, select_native
+        previous_drive = None
         try:
             if kind == 'drive':
+                from .cloud_config import checked_section
+                try:
+                    previous_drive = checked_section(previous_config, profile['id'], expected_kind='drive')
+                    if previous_drive.get('type') != 'drive':
+                        raise OSError()
+                except (OSError, configparser.Error, UnicodeError, CloudSetupError):
+                    self.status.setText(cloud_vault.UNAVAILABLE)
+                    return
                 secret = self.google_client_secret.text() if matching_provider else ''
-                client_id, client_secret = select_client(requested_client, secret, previous_config, profile['id'])
+                if requested_client or secret or not previous_drive.get('client_id'):
+                    client_id, client_secret = select_client(requested_client, secret)
             elif kind in ('onedrive', 'dropbox'):
                 native = select_native(kind, requested_client, previous_config, profile['id'])
         except ValueError as error:
@@ -2025,28 +2049,30 @@ class OnlineDialog(QDialog):
             if getattr(self.main, 'use_cloud_keyring', False):
                 self.config = cloud_vault.begin(self.main.state_dir, self.profile)
             rclone_runtime.ensure_cloud_backend(self.cancel)
-            if client_id or client_secret:
-                save_drive_client(self.config, identifier, client_id, client_secret)
-                arguments = ['config', 'update', identifier] + flags
-            elif native:
+            if native:
                 native_login(self.config, identifier, kind, native, self.cancel,
                              lambda url: self.browser_requested.emit(self.cancel, url))
                 arguments = ['config', 'update', identifier] + flags
             elif kind in ('drive', 'onedrive', 'dropbox'):
-                settings = configparser.ConfigParser(interpolation=None)
-                settings.read(previous_config)
-                old = settings[profile['id']] if settings.has_section(profile['id']) else {}
+                if previous_drive is not None:
+                    old = previous_drive
+                else:
+                    settings = configparser.ConfigParser(interpolation=None)
+                    settings.read(previous_config)
+                    old = settings[profile['id']] if settings.has_section(profile['id']) else {}
                 # Inherit the OAuth application and its scope, never an account token
                 # or the old drive/root selection.
-                scope = old.get('scope', '') if kind == 'drive' else ''
-                if old.get('type') == kind and (old.get('client_id') or scope):
-                    section = {'type': kind}
-                    if old.get('client_id'):
-                        section['client_id'] = old['client_id']
-                        if old.get('client_secret'):
-                            section['client_secret'] = old['client_secret']
-                    if scope:
-                        section['scope'] = scope
+                section = {'type': kind}
+                if client_id or client_secret:
+                    validate_drive_client(client_id, client_secret)
+                    section.update(client_id=client_id, client_secret=client_secret)
+                elif old.get('type') == kind and old.get('client_id'):
+                    section['client_id'] = old['client_id']
+                    if old.get('client_secret'):
+                        section['client_secret'] = old['client_secret']
+                if kind == 'drive' and old.get('scope'):
+                    section['scope'] = old['scope']
+                if 'client_id' in section or 'scope' in section:
                     server.write_config(self.config, identifier, section)
                     arguments = ['config', 'update', identifier] + flags
             value = command_json(self.config, arguments, self.cancel)

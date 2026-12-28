@@ -12173,6 +12173,55 @@ def test_online_dialog_browser_layout_and_compact_client_fields(window, app, mon
     dialog.close()
 
 
+@pytest.mark.parametrize('mode', ['id-only', 'spaces', 'change', 'empty', 'unavailable'])
+def test_google_custom_client_reconnect_preserves_saved_account(window, app, monkeypatch, mode):
+    import configparser
+    from opencommander import online_ui
+    existing = dict(id='oc_saved', kind='drive', name='QA original')
+    window.online_profiles = [existing]
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData('drive'))
+    dialog.google_custom.setChecked(True)
+    original = dict(type='drive', client_id='first.apps.googleusercontent.com',
+                    client_secret='first-qa', token='{"access_token":"first-qa-session"}', scope='drive.file')
+    online_ui.server.write_config(dialog.config, existing['id'], original)
+    new_id = 'second.apps.googleusercontent.com'
+    if mode != 'empty':
+        dialog.google_client_id.setText(new_id)
+    dialog.google_client_secret.setText({'change': 'second-qa', 'spaces': '   ', 'unavailable': 'second-qa'}.get(mode, ''))
+    if mode == 'unavailable':
+        def unavailable(*args, **kwargs):
+            raise OSError('PRIVATE_FIXTURE')
+        monkeypatch.setattr('opencommander.cloud_config.checked_section', unavailable)
+    backend, requests = [], []
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda _: backend.append(True))
+    def authorize(config, arguments, cancel):
+        parser = configparser.ConfigParser(interpolation=None)
+        parser.read(config)
+        requests.append((arguments, dict(parser[arguments[2]])))
+        return {'State': 'fixture-wait', 'Option': {'Name': 'scope'}}
+    monkeypatch.setattr(online_ui, 'command_json', authorize)
+    dialog.reconnect_saved()
+    wait(app, lambda: not dialog.pending)
+    parser = configparser.ConfigParser(interpolation=None)
+    parser.read(dialog.config)
+    assert dict(parser[existing['id']]) == original and window.online_profiles == [existing]
+    if mode in ('id-only', 'spaces', 'unavailable'):
+        assert not backend and not requests and parser.sections() == [existing['id']]
+        expected = online_ui.cloud_vault.UNAVAILABLE if mode == 'unavailable' else window.tr_key('google_client_pair')
+        assert dialog.status.text() == expected
+    else:
+        (args, selected), = requests
+        assert args[2] != existing['id'] and 'token' not in selected
+        assert selected['client_id'] == (new_id if mode == 'change' else original['client_id'])
+        assert selected['client_secret'] == ('second-qa' if mode == 'change' else original['client_secret'])
+        assert selected.get('scope') == original['scope']
+        assert selected['client_secret'] not in str(args)
+    dialog.state = ''
+    dialog.close()
+
+
 def test_google_oauth_fields_are_provider_specific_and_stay_out_of_profile_settings(window, app, monkeypatch):
     from opencommander import online_ui
     from PySide6.QtWidgets import QLineEdit

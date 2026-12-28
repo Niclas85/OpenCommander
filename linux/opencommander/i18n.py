@@ -365,6 +365,7 @@ DESKTOP_LABELS = {
     'cloud_exit_failed': ('Could not save updated cloud sign-ins. Check the Linux keyring and retry. If you quit now, you may need to sign in again.',
                           'Aktualisierte Cloud-Anmeldungen konnten nicht gespeichert werden. Prüfe den Linux-Schlüsselbund und versuche es erneut. Wenn du jetzt beendest, musst du dich eventuell erneut anmelden.'),
     'quit_without_cloud_save': ('Quit anyway', 'Trotzdem beenden'),
+    'google_client_pair': ('Enter the Google client ID and client secret without spaces.', 'Gib die Google-Client-ID und das Client-Secret ohne Leerzeichen ein.'),
     'archive_folders': ('Archive folders', 'Archivordner'),
     'clear_filter': ('Clear filter', 'Filter löschen'),
     'filter_no_matches': ('No matches for this filter.', 'Keine Treffer für diesen Filter.'),
