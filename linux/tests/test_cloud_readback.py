@@ -259,6 +259,60 @@ def test_cloud_hash_readback_normalizes_icloud_names_only(monkeypatch, kind):
             cloud_readback.read_sha256(scope, filename, lambda: None, error='Mismatch')
 
 
+@pytest.mark.parametrize('kind,key', [('dropbox', 'DropboxHash'), ('drive', 'MD5')])
+def test_confirmed_cloud_copy_card_survives_late_cancel(tmp_path, monkeypatch, kind, key):
+    source = tmp_path / 'receipt.txt'
+    source.write_bytes(b'new contents')
+    output = tmp_path / 'mount'
+    output.mkdir()
+    target = output / source.name
+    target.write_bytes(b'old contents')
+    scope = dict(kind=kind, remote='fixture:', folder='')
+    prior = dict(Name=target.name, Path=target.name, ID='prior', IsDir=False, Size=target.stat().st_size)
+    proof = list(cloud_trash.selection_stamp('', prior)[1:])
+    binding = dict(scope=scope, replacements={str(source): proof})
+    engine = FileEngine(tmp_path / 'state')
+    job = engine.transfers.create([source], output, 'keep', cloud_target=binding,
+                                  replacements={str(source): drop_identity(target, directory=False)})
+
+    def rows(_scope, parent, _cancel, **kwargs):
+        if not target.exists() or target.read_bytes() != source.read_bytes():
+            return [prior]
+        digest = cloud_checksums.new_digest(cloud_readback.TARGET_ALGORITHMS[kind])
+        digest.update(target.read_bytes())
+        return [dict(prior, ID='published', Hashes={key: digest.hexdigest()})]
+
+    def interrupt(*args, **kwargs):
+        raise SystemExit('card not yet saved')
+
+    monkeypatch.setattr(cloud_trash, 'fresh_rows', rows)
+    monkeypatch.setattr(engine.transfers, 'finish', interrupt)
+    with pytest.raises(SystemExit, match='card not yet saved'):
+        resumable_copy.transfer(engine, job['id'])
+    reopened = FileEngine(engine.state_dir)
+    saved = reopened.transfers.get(job['id'])
+    saved['progress'] = dict(saved['completion']['progress'], files_done=0, phase='copying')
+    reopened.transfers.save(saved)
+    operation, = reopened.history
+    record, = operation['records']
+    backup = Path(record['backup'])
+    def identities():
+        return [(p.stat().st_ino, p.stat().st_ctime_ns, sha256(p.read_bytes()).digest())
+                for p in (source, target, backup)]
+    before = identities()
+    assert backup.read_bytes() == b'old contents' and target.read_bytes() == source.read_bytes()
+    monkeypatch.setattr(cloud_trash, 'fresh_rows', lambda *a, **kw: pytest.fail('unexpected provider request'))
+    resumable_copy.discard(reopened, job['id'])
+    final = FileEngine(engine.state_dir)
+    card, = final.transfers.finished_cards()
+    assert card['status'] == 'complete' and card['progress']['files_done'] == card['progress']['files_total'] == 1
+    assert identities() == before and final.history == [operation] and not final.transfers.jobs()
+    saved['roots'][0]['size'] = None
+    assert resumable_copy.committed_progress(saved, operation)['bytes_unknown']
+    record['cloud_publication']['stamps'] = None
+    assert resumable_copy.committed_progress(saved, operation) is None
+
+
 @pytest.mark.parametrize('kind,key', [('onedrive', 'QuickXorHash'), ('dropbox', 'DropboxHash'), ('drive', 'MD5')])
 def test_cloud_move_keeps_source_and_backup_until_provider_confirms_publication(tmp_path, monkeypatch, kind, key):
     source = tmp_path / 'file.txt'

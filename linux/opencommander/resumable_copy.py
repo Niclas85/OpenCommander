@@ -912,6 +912,39 @@ def new_operation(engine, job):
     return operation
 
 
+def committed_progress(job, operation):
+    """Only a completed history write after cleanup can supersede cancellation."""
+    receipt = job.get('completion')
+    roots = job.get('roots')
+    if (not receipt or not roots or not operation or operation.get('error') or
+            operation.get('paused') or receipt.get('operation') != operation['id'] or
+            job.get('operation') != operation['id'] or
+            operation['label'] not in ('copy', 'move') or job.get('external_unverified')):
+        return None
+    records = {record['destination']: record for record in operation['records']}
+    if (len(records) != len(roots) or len(records) != len(operation['records']) or
+            set(records) != {root.get('target') for root in roots}):
+        return None
+    scope = cloud_readback.target_scope(job)
+    for root in roots:
+        record = records.get(root.get('target'))
+        if (root['status'] != 'done' or not record or record.get('reverted') or
+                record['source'] != root['source'] or record['kind'] != operation['label'] or
+                record.get('snapshot') is None):
+            return None
+        publication = record.get('cloud_publication') or {}
+        if scope and (publication.get('scope') != scope or not publication.get('stamps')):
+            return None
+    files = sum(root['files'] for root in roots)
+    progress = dict(receipt['progress'], phase='complete', files_done=files, files_total=files)
+    if all(type(root.get('size')) is int and root['size'] >= 0 for root in roots):
+        size = sum(root['size'] for root in roots)
+        progress.update(bytes_done=size, bytes_total=size)
+    else:
+        progress.update(bytes_unknown=True, bytes_done=0, bytes_total=0)
+    return progress
+
+
 def _discard(engine, identifier, elapsed):
     from . import cloud_targets, cloud_trash, extract_upload, google_documents, zip_upload
 
@@ -920,6 +953,10 @@ def _discard(engine, identifier, elapsed):
         return
     extraction = job.get('extraction')
     operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
+    if progress := committed_progress(job, operation):
+        engine.transfers.finish(job, 'complete', progress=progress, elapsed=elapsed,
+                                notice='\n'.join(operation.get('warnings', [])))
+        return
     if any(root.get('staging') and root['status'] != 'done' for root in job.get('roots') or []):
         for guard in job['guards']:
             if guard['path'] == job['directory'] and not same_volume(guard['mount'], mount_identity(guard['path'])):
@@ -1623,6 +1660,10 @@ def transfer(engine, identifier):
         cloud_targets.clean_creation(engine, job)
         finish_history(engine, job, operation)
         completed, operation = operation, None
+        if completed['label'] in ('copy', 'move') and completed['records']:
+            # Preserve the final counters independently of the last UI sample.
+            job['completion'] = dict(operation=completed['id'], progress=dict(engine.transfer_metrics))
+            store.save(job)
         notice = '\n'.join(completed.get('warnings', []) + completed.get('archive_failures', []))
         store.finish(job, 'complete', progress=engine.transfer_metrics, elapsed=time.monotonic() - started, notice=notice)
         return completed

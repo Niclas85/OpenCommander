@@ -177,6 +177,36 @@ def test_durable_transfer_retains_typed_failure_after_successful_resume(fixture,
     assert (target / second.name).read_bytes() == second.read_bytes()
 
 
+def test_cancel_after_history_commit_finishes_card_once(fixture, monkeypatch):
+    engine, source, target = fixture
+    original = source / 'receipt.txt'
+    original.write_bytes(b'published once')
+    copied = target / original.name
+    job = engine.transfers.create([original], target, 'keep')
+    def interrupt(*args, **kwargs):
+        raise SystemExit('closed before card commit')
+    monkeypatch.setattr(engine.transfers, 'finish', interrupt)
+    with pytest.raises(SystemExit, match='before card'):
+        run(engine, job)
+    identity = copied.stat()
+    reopened = FileEngine(engine.state_dir)
+    saved = reopened.transfers.get(job['id'])
+    assert saved['roots'][0]['status'] == 'done'
+    assert not reopened.transfers.finished_cards()
+    discard(reopened, job['id'])
+    restored = FileEngine(engine.state_dir)
+    card, = restored.transfers.finished_cards()
+    assert card['status'] == 'complete'
+    assert card['progress']['files_done'] == card['progress']['files_total'] == 1
+    assert card['progress']['bytes_done'] == card['progress']['bytes_total'] == len(original.read_bytes())
+    assert not restored.transfers.jobs()
+    assert len(restored.history) == 1 and len(restored.history[0]['records']) == 1
+    assert copied.stat().st_ino == identity.st_ino and copied.stat().st_ctime_ns == identity.st_ctime_ns
+    assert copied.read_bytes() == original.read_bytes()
+    restored.undo()
+    assert not copied.exists() and original.read_bytes() == b'published once'
+
+
 def test_finished_card_write_failure_leaves_recoverable_job_without_a_duplicate(fixture):
     from sqlite3 import IntegrityError
 

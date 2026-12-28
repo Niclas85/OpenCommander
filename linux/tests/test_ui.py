@@ -10644,6 +10644,20 @@ def test_zip_has_archive_icon_type_and_opens_in_pane(window, app):
     wait(app,lambda:pane.archive==path and any(e.name=='inside.txt' for e in pane.model.entries))
 
 
+def test_finished_card_keeps_unknown_bytes_separate_from_file_count(window, app):
+    left, right = window.panes
+    job = window.engine.transfers.create([left.directory / 'Grüße.txt'], right.directory, 'keep')
+    card = window.transfers.add(job)
+    card.state = 'complete'
+    card.metrics = dict(phase='complete', name='Grüße.txt', bytes_unknown=True, bytes_done=0,
+                        bytes_total=0, files_done=1, files_total=1)
+    details = card.render()
+    for text in (card.title.text(), details):
+        assert '1 / 1' in text and '100%' in text and '0 B' not in text
+    assert '—' in details and card.progress.value() == 100
+    window.engine.transfers.delete(job['id'])
+
+
 @pytest.mark.parametrize('mixed', [False, True])
 def test_directory_estimate_compares_actual_file_and_byte_progress(window, app, mixed):
     from opencommander.transfer_store import guards_for
