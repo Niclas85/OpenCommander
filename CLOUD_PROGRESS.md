@@ -2,6 +2,11 @@
 
 ## Linux-Abgleich vom 28. Dezember 2026
 
+Der [Paketnachtest mit individuellen Sync-Ordnern](docs/linux-paritaet-2026-12-28.md#lokales-ersetzen-und-sync-ordner)
+bestätigt im Build `3dc000e4` die Zuordnung anhand synthetischer Konfigurationen
+von Dropbox und OneDrive. Beide Dialoge boten die Website des Dienstes und
+die Verbindungsverwaltung an. Keine echte Sync-Löschung oder Freigabe.
+
 [AUTH-07 und AUTH-12](docs/linux-paritaet-2026-12-28.md#auth-07-und-auth-12-im-installierten-linux-paket)
 haben neue Live-Teilnachweise. Das installierte Paket zu `33153c26` stellte
 nach dem Beenden und Entfernen der temporären Sitzungsdateien beim nächsten

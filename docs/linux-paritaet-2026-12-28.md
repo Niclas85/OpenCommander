@@ -123,6 +123,52 @@ Wiederherstellung gelten für die dort genannten Builds.
 
 ## Paket und Dateisysteme
 
+### Lokales Ersetzen und Sync-Ordner
+
+Geprüft wurde das Linux-amd64-Paket 0.3.25rc15 aus
+[`3dc000e4`](https://github.com/Niclas85/OpenCommander/commit/3dc000e4e71abbf812446b33976229dcd1b2ce9f)
+mit lokalem Build-Commit `2c7e7945e14dc489bed52c048bde28306f0a58ec`
+und identischem Git-Baum. Archiv-SHA-256
+`b42806d863080f6b187046ad0f501cf99bf60c623a2cea41e5f9ec2259f757c3`.
+110 Quelldateien im geprüften Manifest, Installation per `install-local.sh`
+in isolierten Benutzerprofilen, X11 mit Xvfb und Openbox.
+
+**TRASH-05 und REG-HISTORY-06, Teilnachweis.** Der
+[Linux-Lauf vor der Korrektur](https://github.com/Niclas85/OpenCommander/actions/runs/52339368680/job/161878421687)
+meldete 1’862 bestandene Tests und einen Fehler. Beim Ersetzen auf demselben
+Laufwerk verwiesen Quelle und neu veröffentlichtes Ziel vor Abschluss des
+Verschiebens auf dieselbe Datei. Im neuen Test zeigte sich das an zwei
+Hardlinks. Die App legt nun eine unabhängige Kopie an und prüft sie. Erst
+nach der Sicherung des Originals tauscht sie die Dateien auf geeigneten
+Linux-Dateisystemen atomar aus und aktualisiert den Historieneintrag.
+Während des Vorgangs ist zusätzlicher Platz für eine Dateikopie erforderlich.
+Ist der atomare Austausch nicht verfügbar, bleibt die Kopie am Ziel und
+die ursprüngliche Datei-ID kann sich ändern. Beide Varianten bestanden
+im Quelltest `test_history06_local_publication_is_independent_until_commit`.
+
+Im installierten Paket wurde links mit Strg+X ausgeschnitten, rechts mit
+Strg+V eingefügt und «Ersetzen» gewählt. Geprüft wurden die Ziel-ID, die
+gesicherte Vorgängerdatei und der einzelne Eintrag in der Historie.
+Nach regulärem Schliessen und erneutem Start stellte Strg+Z die beiden
+ursprünglichen Datei-IDs wieder her und leerte die Historie. Die unmarkierte
+Kontrolle blieb unverändert. Beide Prozesse endeten mit Status 0.
+
+| Inhalt | SHA-256 vor dem Verschieben und nach der Rücknahme |
+| --- | --- |
+| Quelle | `095c5703b443dce5c2814435c43e938397ce1bbe0b0c8a646a15e9e8f7d0c2c9` |
+| Altes Ziel | `a58542c8d4f65ba86c28d8c6e4eb01bffd2687edeb39b88246ac5792f85489e3` |
+| Kontrolle | `b78c77c8ceac7f72d780c3d4682e9a1823cbf1920ef50242e3df3e49fdff707d` |
+
+**TRASH-11, Sync-Ordner.** Das Paket erkannte zwei individuell benannte
+Verzeichnisse aus synthetischer Dropbox- und OneDrive-Konfiguration. Entf
+zeigte je den passenden Dienst mit Auswahl zwischen Website und Verbindungen.
+Abbrechen liess beide Dateimanifeste unverändert. Zehn Quellprüfungen
+bestanden, darunter eine mehrdeutige Zuordnung, bei der kein Anbieter
+vorausgewählt wird. Die Konfiguration dient ausschliesslich der Navigation.
+Installierte Sync-Clients mit echten Platzhaltern und Uploads bleiben offen.
+Der OneDrive-Pfad folgt der Option
+[`sync_dir` des Linux-Clients](https://github.com/abraunegg/onedrive/blob/master/config).
+
 ### Privater Paketnachtest mit Kontonamen
 
 Die für die Kontonamen getestete Ubuntu-amd64-Anwendung ist 0.3.25rc15 aus lokalem
@@ -180,9 +226,8 @@ bestanden nach Korrektur der Testgeometrie auch ohne Bildschirm. Die
 13 Kontonamen- und Eigenschaftstests bestanden mit kontrollierten Antworten.
 Die Zahlen überlappen und werden nicht zum Fallzähler addiert.
 
-Die bisherige CI meldete einen Konflikt zwischen der Erhaltung der lokalen
-Datei-ID beim Verschieben mit Ersetzen und der Unabhängigkeit der Ursprungsdaten
-nach einer Unterbrechung. Dieser Sonderfall bleibt offen. Kein gezielter
+Der [CI-Nachtest für die Korrektur](https://github.com/Niclas85/OpenCommander/actions/runs/52344716338)
+steht bei Erstellung des Paketnachweises noch aus. Kein gezielter
 FILE-14- oder F6-Wiederanlauf. Die lokalen Prüfungen belegen keine vollständige
 Freigabe. Der öffentliche APT- und Snap-Stand blieb unverändert.
 

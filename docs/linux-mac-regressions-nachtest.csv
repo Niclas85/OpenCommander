@@ -82,7 +82,7 @@ REG-HISTORY-02;TRASH-06, PROP-08;TRASH-06, PROP-08;windows-regressions-from-maco
 REG-HISTORY-03;TRASH-06, PROP-08;TRASH-06, PROP-08;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-HISTORY-04;TRASH-07;TRASH-07;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-HISTORY-05;REC-03, TRASH-07;REC-03, TRASH-07;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
-REG-HISTORY-06;REC-03, TRASH-06, TRASH-07;REC-03, TRASH-06, TRASH-07;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
+REG-HISTORY-06;REC-03, TRASH-06, TRASH-07;REC-03, TRASH-06, TRASH-07;windows-regressions-from-macos.md;Teilnachweis;3dc000e4;Unabhängige Veröffentlichung im Quelltest. Nach Ersetzen im installierten Paket stellte Rückgängig nach Neustart beide Datei-IDs wieder her.;;3dc000e4;docs/linux-paritaet-2026-12-28.md#lokales-ersetzen-und-sync-ordner;Abbruch und vollständige Konfliktmatrix getrennt offen.
 REG-KEY-01;PROP-05, PROP-07;PROP-05, PROP-07;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-KEY-02;PROP-03, PROP-05, PROP-07;PROP-03, PROP-05, PROP-07;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-KEY-03;PROP-05, CLOUD-07;CLOUD-07, PROP-05;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
