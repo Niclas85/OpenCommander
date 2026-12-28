@@ -314,6 +314,7 @@ def test_gio_ejects_an_unmounted_volume_only_through_its_verified_drive(monkeypa
     drive = SimpleNamespace(can_stop=lambda: True, can_eject=lambda: False, is_removable=lambda: True,
                             get_start_stop_type=lambda: shutdown, get_identifier=lambda _: '/dev/sdc')
     volume = SimpleNamespace(get_activation_root=lambda: None, get_uuid=lambda: 'fixture-ntfs',
+                             get_identifier=lambda _: '/dev/sdc1',
                              get_drive=lambda: drive, get_mount=lambda: None, can_mount=lambda: True,
                              get_name=lambda: 'NTFS Test')
     sibling_root = SimpleNamespace(get_uri=lambda: 'file:///media/Sibling', get_path=lambda: '/media/Sibling')

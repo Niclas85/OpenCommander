@@ -2,6 +2,13 @@
 
 ## Linux-Abgleich vom 28. Dezember 2026
 
+**Nachtrag:** Der [aktuelle Prüfbericht](docs/linux-paritaet-2026-12-28.md)
+enthält die Live-Aktionen aller fünf Anbieter, den OneDrive-Fünfernachtest,
+den erfolgreichen FILE-11-Nachtest und die NTFS- und exFAT-Abbilder.
+Die bestätigten Kontoabfragen stammen aus den bestehenden QA-Profilen.
+Das Standardprofil blieb unverändert. TRASH-11 bleibt bis zum Nachweis
+von Anbieter-Papierkorb und Wiederherstellung offen.
+
 Grundlage ist der Linux-Entwicklungsstand `4419b34f`. Der historische
 [Abnahmestand](docs/linux-abnahme-2026-12-24.md) umfasst 179 Fälle im
 vereinbarten Umfang mit zwölf Ausnahmen. Die folgenden Nachweise ergänzen

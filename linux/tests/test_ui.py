@@ -1098,7 +1098,8 @@ def test_drop_uses_selected_transfer_mode(window, app):
     window.mode.setCurrentIndex(1)
     mime = QMimeData()
     mime.setUrls([QUrl.fromLocalFile(str(left.directory / 'Grüße.txt'))])
-    event = QDropEvent(QPointF(20, 250), Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier)
+    event = QDropEvent(QPointF(right.table.viewport().rect().center()), Qt.CopyAction,
+                       mime, Qt.LeftButton, Qt.NoModifier)
     right.table.dropEvent(event)
     wait(app, lambda: not window.busy)
     assert event.isAccepted()
@@ -1227,6 +1228,8 @@ def cloud_tree_fixture(window, app, monkeypatch):
     from opencommander import cloud_trash, online_ui, ui
     from opencommander.filesystem import Entry
 
+    window.resize(1366, 768)
+    app.processEvents()
     window.integration_timer.stop()
     wait(app, lambda: not window.integration_scanning)
     profile = dict(id='oc_tree', kind='onedrive', name='OneDrive Prüfung')
@@ -4151,7 +4154,8 @@ def test_archive_drag_native_export_offers_files_and_copy_safe_reentry(window, a
         def setHotSpot(self, point): pass
         def setDragCursor(self, pixmap, action): assert not pixmap.isNull()
         def deleteLater(self): pass
-        def exec(self, actions):
+        def exec(self, actions, default):
+            assert default == Qt.CopyAction
             assert actions == Qt.CopyAction
             offered.extend(Path(url.toLocalFile()) for url in self.mime.urls())
             folder, = offered
@@ -4372,7 +4376,8 @@ def test_native_cloud_drag_offers_only_verified_files(window, app, monkeypatch, 
         def setDragCursor(self, _pixmap, _action): pass
         def deleteLater(self): pass
 
-        def exec(self, action):
+        def exec(self, action, default):
+            assert default == Qt.CopyAction
             assert action == Qt.CopyAction
             [url] = self.mime.urls()
             staged = Path(url.toLocalFile())
@@ -5386,7 +5391,8 @@ def test_native_export_reentry_defers_copy_until_native_drag_ends(window, app, m
         def setHotSpot(self, point): pass
         def setDragCursor(self, pixmap, action): assert not pixmap.isNull()
         def deleteLater(self): pytest.fail('Qt owns the MIME data until the native drop finishes')
-        def exec(self, action):
+        def exec(self, action, default):
+            assert default == Qt.CopyAction
             captured.extend(self.mime.urls())
             assert action == Qt.CopyAction
             if reentry is not None:
@@ -8607,7 +8613,8 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
             def setDragCursor(self, _pixmap, _action): pass
             def deleteLater(self): pass
 
-            def exec(self, action):
+            def exec(self, action, default):
+                assert default == Qt.CopyAction
                 assert action == Qt.CopyAction
                 [url] = self.mime.urls()
                 file = Path(url.toLocalFile())
@@ -11171,7 +11178,10 @@ def test_onedrive_context_menu_opens_for_remote_file_and_folder(window, app, mon
     pane.generation += 1
     pane.directory = root
     pane.remote = True
-    pane.model.replace([Entry('file.jpg', root / 'file.jpg', False), Entry('folder', root / 'folder', True)])
+    entries = [Entry('file.jpg', root / 'file.jpg', False), Entry('folder', root / 'folder', True)]
+    for entry in entries:
+        entry.cloud_stamp = ('digest', entry.name, entry.directory, 0, '2026-12-17T12:00:00Z', {}, '')
+    pane.model.replace(entries)
     recorded = []
     def inspect():
         menu = app.activePopupWidget()
@@ -13767,7 +13777,7 @@ def test_pause_request_is_immediate_and_explains_unsaved_wait(window):
     job = window.engine.transfers.create([window.panes[0].directory / 'Grüße.txt'],
                                         window.panes[1].directory, 'keep')
     card = window.transfers.add(job)
-    card.engine = SimpleNamespace(pause=threading.Event(), cancel=threading.Event())
+    card.engine = SimpleNamespace(pause=threading.Event(), cancel=threading.Event(), folder_check=None)
     card.state = 'running'
     card.started = time.monotonic()
     window.transfers.active[job['id']] = card

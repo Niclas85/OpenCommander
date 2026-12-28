@@ -407,17 +407,22 @@ def cloud_place_properties(main, profile, cancel):
             if error.authentication:
                 raise
             quota = {}
+        from .cloud_account import _account_name, provider_account
         try:
-            info = request('config', 'userinfo')
-        except cloud_listing.CloudError:
-            if not quota:
+            account = _account_name(request('config', 'userinfo'))
+        except cloud_listing.CloudError as error:
+            if error.authentication:
                 raise
-            info = {}
+            account = ''
+        if not account and not cancel.is_set() and time.monotonic() < deadline:
+            section = cloud_trash.configuration_section(config, remote, kind)
+            if cloud_trash.section_digest(remote, section, stable_access_token=True) != before:
+                raise cloud_listing.connection_changed()
+            account = provider_account(kind, section, max(.1, min(6, deadline - time.monotonic())))
+        if not quota and not account:
+            raise cloud_listing.CloudError('No account information available')
         if identity() != before:
             raise cloud_listing.connection_changed()
-        fields = {key.lower().replace('_', '').replace(' ', ''): value for key, value in info.items()}
-        account = next((value.strip() for key in ('displayname', 'name', 'email', 'username', 'account')
-                        if isinstance(value := fields.get(key), str) and value.strip()), '')
         return account, quota
     finally:
         lock.release()
