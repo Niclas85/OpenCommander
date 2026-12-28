@@ -550,9 +550,60 @@ class FuseUnavailable(RuntimeError):
     """Local mount failure, independent of the saved account."""
 
 
+class MissingFuseHelper(FuseUnavailable):
+    """Only a missing helper can be addressed by the package manager."""
+
+
+def supports_fuse_package():
+    import platform
+    if sys.platform != 'linux' or os.environ.get('SNAP') or os.environ.get('FLATPAK_ID'):
+        return False
+    try:
+        return platform.freedesktop_os_release().get('ID') in {'ubuntu', 'debian'}
+    except OSError:
+        return False
+
+
+def show_fuse_setup(parent, main, error, retry):
+    dialog = QDialog(parent)
+    dialog.setObjectName('fuseSetup')
+    dialog.setWindowTitle('FUSE')
+    dialog.setAttribute(Qt.WA_DeleteOnClose)
+    layout = QVBoxLayout(dialog)
+    message = QLabel(str(error))
+    message.setTextFormat(Qt.PlainText)
+    message.setWordWrap(True)
+    message.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
+    layout.addWidget(message)
+    if isinstance(error, MissingFuseHelper) and supports_fuse_package():
+        package = QPushButton(main.tr_key('fuse_package'))
+        package.setAutoDefault(False)
+        def offer_package():
+            if not QDesktopServices.openUrl(QUrl('apt:fuse3')):
+                message.setText(main.tr_key('fuse_manual'))
+                package.hide()
+        package.clicked.connect(offer_package)
+        layout.addWidget(package)
+    buttons = QHBoxLayout()
+    again = QPushButton(main.tr_key('media_retry'))
+    again.setAutoDefault(False)
+    close = QPushButton(main.tr_key('close'))
+    close.setDefault(True)
+    buttons.addWidget(again)
+    buttons.addWidget(close)
+    layout.addLayout(buttons)
+    again.clicked.connect(dialog.accept)
+    close.clicked.connect(dialog.reject)
+    dialog.accepted.connect(retry)
+    close.setFocus()
+    dialog.open()
+
+
 def check_fuse_failure(stderr, language):
     from .i18n import text
     for line in stderr.lower().splitlines():
+        if b'fusermount' in line and b'executable file not found' in line:
+            raise MissingFuseHelper(text(language, 'fuse_install'))
         if b'fuse: device not found' in line or (b'/dev/fuse' in line and b'no such file' in line):
             raise FuseUnavailable(text(language, 'fuse_device'))
         if any(marker in line for marker in (b'fusermount:', b'fusermount3:', b'/dev/fuse', b'fuse: mount failed')):
@@ -592,7 +643,7 @@ def _mount_profile(main, profile, cancel):
         return mount
     if not (shutil.which('fusermount3') or shutil.which('fusermount')):
         from .i18n import text
-        raise FuseUnavailable(text(getattr(main, 'language', 'en'), 'fuse_install'))
+        raise MissingFuseHelper(text(getattr(main, 'language', 'en'), 'fuse_install'))
     mount.mkdir(parents=True, mode=0o700, exist_ok=True)
     executable = rclone_runtime.ensure_cloud_backend(cancel) if webdav else rclone_runtime.binary()
     if not executable:
@@ -1136,6 +1187,10 @@ class OnlineDialog(QDialog):
                 field.setEnabled(True)
             message = self.main.tr_key(error.key) if isinstance(error, server.WebDAVConnectionError) else str(error or '')
             self.status.setText(self.icloud_error_text(error) if isinstance(error, ICloudLoginError) else message)
+            if isinstance(error, FuseUnavailable):
+                if self.isVisible() and not self.main.closing:
+                    show_fuse_setup(self, self.main, error, lambda: self.work(callback, after))
+                return
             if isinstance(error, ICloudLoginError):
                 self.apply_icloud_wait(error)
             expired = error and ('Authentication timed out' in str(error) or 'Sign-in timed out' in str(error))

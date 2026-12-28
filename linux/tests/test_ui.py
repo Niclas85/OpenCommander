@@ -11106,6 +11106,77 @@ def test_connect_dialogs_close_only_after_successful_saved_connection(window, ap
         assert 'Synthetic connection failure' in window.status.text()
 
 
+@pytest.mark.parametrize('missing,handled', [(True, True), (True, False), (False, False)])
+def test_fuse_setup_saved_place(window, app, monkeypatch, missing, handled):
+    from PySide6.QtWidgets import QDialog, QPushButton, QLabel
+    from opencommander import online_ui, ui
+    profile = dict(id='oc_fixture', kind='drive', name='Cloud fixture')
+    window.online_profiles = [profile]
+    root = online_ui.mount_path(window.state_dir, profile['id'])
+    root.mkdir(parents=True)
+    calls, urls = [], []
+    def mount(main, row, cancel):
+        calls.append(row['id'])
+        if len(calls) == 1:
+            online_ui.check_fuse_failure(b'fusermount3: executable file not found' if missing else
+                                         b'fusermount3: mount failed: Operation not permitted', 'en')
+        return root
+    monkeypatch.setattr(online_ui, 'mount_profile', mount)
+    monkeypatch.setattr(online_ui, 'supports_fuse_package', lambda: True)
+    monkeypatch.setattr(online_ui.QDesktopServices, 'openUrl', lambda url: urls.append(url.toString()) or handled)
+    monkeypatch.setattr(ui, 'remote_location', lambda path: False)
+    monkeypatch.setattr(window, 'edit_online_profile', lambda *a, **kw: pytest.fail('Unexpected sign-in'))
+    window.open_online_profile(profile)
+    wait(app, lambda: window.findChild(QDialog, 'fuseSetup'))
+    dialog = window.findChild(QDialog, 'fuseSetup')
+    buttons = {b.text(): b for b in dialog.findChildren(QPushButton)}
+    assert not urls and buttons[window.tr_key('close')].isDefault()
+    package = buttons.get(window.tr_key('fuse_package'))
+    assert bool(package) == missing
+    if missing:
+        package.click()
+        assert urls == ['apt:fuse3']
+        if not handled:
+            assert dialog.findChild(QLabel).text() == window.tr_key('fuse_manual')
+    assert calls == ['oc_fixture']
+    buttons[window.tr_key('media_retry')].click()
+    wait(app, lambda: window.active.directory == root and not window.opening_online)
+    assert calls == ['oc_fixture'] * 2
+
+
+def test_fuse_setup_after_login_retries_only_mount(window, app, monkeypatch):
+    from PySide6.QtWidgets import QDialog, QPushButton
+    from opencommander import online_ui, server_connections
+    window.use_cloud_keyring = False
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData('dropbox'))
+    calls = []
+    def command(path, args, cancel, **kwargs):
+        calls.append('login')
+        server_connections.write_config(path, dialog.profile['id'],
+                                        dict(type='dropbox', token='{"access_token":"synthetic-key"}'))
+        return {'State': ''}
+    def mount(main, profile, cancel):
+        calls.append('mount')
+        if len(calls) == 2:
+            raise online_ui.FuseUnavailable('FUSE unavailable')
+        return main.panes[1].directory
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda *_: '/fixture')
+    monkeypatch.setattr(online_ui, 'command_json', command)
+    monkeypatch.setattr(online_ui, 'mount_profile', mount)
+    dialog.next()
+    wait(app, lambda: dialog.findChild(QDialog, 'fuseSetup'))
+    notice = dialog.findChild(QDialog, 'fuseSetup')
+    assert len(window.online_profiles) == 1
+    before = dialog.config.read_bytes()
+    next(b for b in notice.findChildren(QPushButton) if b.text() == window.tr_key('media_retry')).click()
+    wait(app, lambda: not dialog.pending)
+    assert calls == ['login', 'mount', 'mount']
+    assert len(window.online_profiles) == 1 and dialog.config.read_bytes() == before
+    dialog.close()
+
+
 def test_saved_online_place_opens_directly_without_settings(window, app, monkeypatch):
     from opencommander import online_ui
     import opencommander.ui as ui

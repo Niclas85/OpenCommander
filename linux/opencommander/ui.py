@@ -4573,9 +4573,15 @@ class MainWindow(QMainWindow):
                         if from_tab:
                             target.show_connection_error(str(error), repair=False)
                     if any(not from_tab for _, _, from_tab in requested):
-                        notice = QMessageBox(QMessageBox.Warning, 'FUSE', str(error), QMessageBox.Ok, self)
-                        notice.setAttribute(Qt.WA_DeleteOnClose)
-                        notice.open()
+                        from .online_ui import show_fuse_setup
+                        expected = dict(profile)
+                        def retry():
+                            current = next((row for row in self.online_profiles if row['id'] == identifier), None)
+                            if current == expected:
+                                for target, child, from_tab in requested:
+                                    saved = mount_path(self.state_dir, identifier) / child if from_tab else None
+                                    self.open_online_profile(current, pane=target, saved_path=saved)
+                        show_fuse_setup(self, self, error, retry)
                     return
                 self.status.setText(str(error) + ' · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit')
                 from .cloud_config import CloudSetupError

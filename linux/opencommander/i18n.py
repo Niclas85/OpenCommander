@@ -303,6 +303,8 @@ DESKTOP_LABELS = {
     'cloud_total': ('Total storage', 'Speicher gesamt'),
     'cloud_used': ('Used', 'Belegt'),
     'fuse_install': ('FUSE is missing. On Ubuntu or Debian, install the fuse3 package and try again.', 'FUSE fehlt. Installiere unter Ubuntu oder Debian das Paket fuse3 und versuche es erneut.'),
+    'fuse_package': ('Open fuse3 in the package manager', 'fuse3 in der Paketverwaltung öffnen'),
+    'fuse_manual': ('Could not open the package manager. Search for fuse3 in your software centre and install it.', 'Die Paketverwaltung konnte nicht geöffnet werden. Suche im Softwarezentrum nach fuse3 und installiere das Paket.'),
     'fuse_device': ('Missing /dev/fuse. Check that this session supports FUSE.', 'Das Gerät /dev/fuse fehlt. Prüfe, ob diese Sitzung FUSE unterstützt.'),
     'fuse_denied': ('Linux blocked the mount. Check FUSE permissions for this session. Your sign-in is preserved.', 'Linux blockiert das Einhängen. Prüfe die FUSE-Berechtigungen dieser Sitzung. Die Anmeldung bleibt erhalten.'),
     'cloud_free': ('Free', 'Frei'),
