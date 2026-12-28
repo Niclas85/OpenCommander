@@ -32,6 +32,63 @@ def wait(app, predicate, timeout=None):
     raise AssertionError('Timed out waiting for desktop event')
 
 
+@pytest.mark.parametrize('kind', ['drive', 'onedrive', 'dropbox', 'pcloud', 'iclouddrive'])
+def test_cloud_place_properties(window, app, monkeypatch, kind):
+    import threading
+    from PySide6.QtCore import QTimer
+    from opencommander import cloud_listing, rclone_runtime
+    from opencommander.online_ui import private_config
+    from opencommander.properties_ui import CloudPlaceDialog
+
+    profile = dict(id='oc_demo', kind=kind, name='Demo', remote_directory='folder')
+    window.online_profiles = [profile]
+    private_config(window.state_dir).write_text(f'[oc_demo]\ntype = {kind}\n')
+    monkeypatch.setattr(rclone_runtime, 'binary', lambda: 'rclone')
+    commands = []
+
+    def request(command, cancel, deadline, **kwargs):
+        assert threading.current_thread() is not threading.main_thread()
+        assert command[-1] == 'oc_demo:'
+        commands.append(command)
+        if 'about' in command:
+            return dict(total=2048, used=0, free=-1)
+        assert 'userinfo' in command
+        return {'Name': 'QA account'}
+
+    monkeypatch.setattr(cloud_listing, 'query', request)
+    window.update_places(mounts=[])
+    button = next(b for b in window.place_buttons if hasattr(b, 'cloud_profile'))
+
+    def trigger():
+        menu = app.activePopupWidget()
+        menu.close()
+        next(a for a in menu.actions() if a.text() == window.tr_key('info')).trigger()
+
+    QTimer.singleShot(0, trigger)
+    window.place_menu(button, button.rect().center())
+    dialog = window.findChild(CloudPlaceDialog)
+    wait(app, lambda: 'QA account' in dialog.details.toPlainText())
+    result = dialog.details.toPlainText()
+    assert '2.0 KiB' in result and '0 B' in result
+    assert window.tr_key('properties_provider_unknown') in result
+    assert window.tr_key('connection_active') in result
+    assert len(commands) == 2
+    dialog.close()
+
+
+def test_cloud_place_discards_removed_profile(window, app, monkeypatch):
+    from opencommander import properties_ui
+
+    profile = dict(id='oc_saved', kind='drive', name='Demo')
+    window.online_profiles = [profile]
+    monkeypatch.setattr(properties_ui, 'cloud_place_properties', lambda *_: ('Old account', {'free': 42}))
+    dialog = properties_ui.CloudPlaceDialog(window, profile)
+    window.online_profiles.clear()
+    dialog.show()
+    wait(app, lambda: dialog.details.toPlainText() == window.tr_key('cloud_properties_location_changed'))
+    dialog.close()
+
+
 def connection_rows(dialog, *, include_setup=False):
     return {item.data(Qt.UserRole)['id']: item for index in range(dialog.items.count())
             if (item := dialog.items.item(index)).data(Qt.UserRole) is not None and
@@ -9354,6 +9411,7 @@ def test_saved_connection_survives_restart_and_opens_from_sidebar(window, app, m
 @pytest.mark.parametrize('kind',['drive','onedrive','dropbox','iclouddrive','pcloud'])
 def test_completed_cloud_login_selects_saved_place_and_next_opens_without_another_login(window, app, monkeypatch, kind):
     from opencommander import online_ui
+    window.change_language('de')
     window.online_profiles=[dict(id='oc_existing',name='Existing',kind='onedrive')]
     window.online_locations();dialog=window.online_dialog
     dialog.provider.setCurrentIndex(dialog.provider.findData(kind))
@@ -11965,10 +12023,13 @@ def test_online_dialog_browser_layout_and_compact_client_fields(window, app, mon
         assert not dialog.scroll.verticalScrollBar().maximum()
     dialog.resize(550, 390)
     app.processEvents()
+    assert dialog.setup_heading.y() < dialog.saved_controls.y()
+    dialog.scroll.ensureWidgetVisible(dialog.saved_controls, 0, 0)
     for action in (dialog.open_button, dialog.login_button, dialog.edit_button,
                    dialog.disconnect_button, dialog.hide_button):
         visible(action)
         assert action.width() >= action.sizeHint().width()
+    dialog.position_setup()
     dialog.advanced.click()
     app.processEvents()
     visible(dialog.google_custom)

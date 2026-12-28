@@ -4116,6 +4116,8 @@ class MainWindow(QMainWindow):
         return True
 
     def update_places(self, *, mounts=None):
+        from . import cloud_trash
+
         if getattr(self, 'place_drag_active', False):
             self.places_update_pending = True
             return
@@ -4196,6 +4198,8 @@ class MainWindow(QMainWindow):
             icon_profile = profile or next((row for row in self.external_cloud_profiles if root_for(self, row) == path), None)
             if icon_profile:
                 button.setIcon(provider_icon(icon_profile.get('kind')))
+                if icon_profile.get('kind') in cloud_trash.PROVIDER_NAMES:
+                    button.cloud_profile = dict(icon_profile)
             elif path in getattr(self, 'local_cloud_places', []) and local_provider_kind(path):
                 button.setIcon(provider_icon(local_provider_kind(path)))
             else:
@@ -4300,6 +4304,10 @@ class MainWindow(QMainWindow):
             action.setEnabled(0 <= index + offset < len(self.place_buttons))
             action.triggered.connect(lambda checked=False, offset=offset: self.reorder_place(
                 button.place_key, self.place_buttons[index + offset].place_key, offset < 0))
+        if hasattr(button, 'cloud_profile'):
+            from .properties_ui import CloudPlaceDialog
+            profile = button.cloud_profile
+            menu.addAction(self.tr_key('info'), lambda: CloudPlaceDialog(self, profile).show())
         if hasattr(button, 'edit_place'):
             menu.addSeparator()
             menu.addAction(self.tr_key('place_edit'), button.edit_place)

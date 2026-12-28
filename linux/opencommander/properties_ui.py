@@ -379,6 +379,97 @@ def format_folder_size(report, de):
     return ('Teilresultat: ' if de else 'Partial result: ') + size + f'\n{files}\n{cause} · {details}'
 
 
+def cloud_place_properties(main, profile, cancel):
+    """Read account metadata only. A provider can omit individual quota fields."""
+    scope = cloud_trash.remote_scope(main, profile)
+    kind = scope['kind']
+    remote = scope['remote'].partition(':')[0] + ':'
+    config = Path(scope['config'])
+    deadline = time.monotonic() + 20
+    lock = main.__dict__.setdefault('cloud_renewal_locks', {}).setdefault(profile['id'], threading.Lock())
+    while not lock.acquire(timeout=.1):
+        if cancel.is_set() or time.monotonic() >= deadline:
+            raise Cancelled()
+    try:
+        def identity():
+            return cloud_trash.configuration_digest(config, remote, kind, stable_access_token=True)
+
+        before = identity()
+        command = cloud_trash.provider_command(scope)
+
+        def request(*args):
+            return cloud_listing.query([*command, *args, '--json', '--', remote], cancel, deadline,
+                                       environment=cloud_trash.environment(), single_item=True, kind=kind)
+
+        try:
+            quota = request('about')
+        except cloud_listing.CloudError as error:
+            if error.authentication:
+                raise
+            quota = {}
+        try:
+            info = request('config', 'userinfo')
+        except cloud_listing.CloudError:
+            if not quota:
+                raise
+            info = {}
+        if identity() != before:
+            raise cloud_listing.connection_changed()
+        fields = {key.lower().replace('_', '').replace(' ', ''): value for key, value in info.items()}
+        account = next((value.strip() for key in ('displayname', 'name', 'email', 'username', 'account')
+                        if isinstance(value := fields.get(key), str) and value.strip()), '')
+        return account, quota
+    finally:
+        lock.release()
+
+
+class CloudPlaceDialog(QDialog):
+    def __init__(self, main, profile):
+        from .ui import Task
+        super().__init__(main)
+        self.setAttribute(Qt.WA_DeleteOnClose)
+        self.setWindowTitle(main.tr_key('info') + ' · ' + profile['name'])
+        size_desktop_dialog(self, 510, 340)
+        layout = QVBoxLayout(self)
+        self.details = QTextEdit()
+        self.details.setReadOnly(True)
+        layout.addWidget(self.details)
+        close = QPushButton(main.tr_key('close'))
+        close.clicked.connect(self.close)
+        layout.addWidget(close)
+        self.main = main
+        self.profile = dict(profile)
+        self.cancel = threading.Event()
+        self.finished.connect(lambda _, cancel=self.cancel: cancel.set())
+        self.render('connection_checking')
+        task = Task(lambda: cloud_place_properties(main, self.profile, self.cancel))
+        task.signals.result.connect(self.loaded, Qt.QueuedConnection)
+        main.start_background(task)
+
+    def loaded(self, result, error):
+        if self.cancel.is_set():
+            return
+        if self.profile not in self.main.online_profiles + self.main.external_cloud_profiles:
+            self.details.setPlainText(self.main.tr_key('cloud_properties_location_changed'))
+        elif error:
+            self.render('connection_needs_login' if getattr(error, 'authentication', False)
+                        else 'connection_unavailable')
+        else:
+            self.render('connection_active', *result)
+
+    def render(self, status, account='', quota=None):
+        from .ui import human_size
+        label = self.main.tr_key
+        unknown = label('properties_provider_unknown')
+        rows = [('properties_provider', cloud_trash.PROVIDER_NAMES[self.profile['kind']]),
+                ('cloud_account', account or unknown), ('cloud_status', label(status))]
+        for key in ('total', 'used', 'free'):
+            value = (quota or {}).get(key)
+            valid = type(value) is int and 0 <= value < 2**63
+            rows.append(('cloud_' + key, human_size(value) if valid else unknown))
+        self.details.setPlainText('\n\n'.join(f'{label(key)}  {value}' for key, value in rows))
+
+
 class PropertiesDialog(QDialog):
     def __init__(self, main, entry):
         super().__init__(main)

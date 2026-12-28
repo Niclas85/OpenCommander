@@ -1,5 +1,29 @@
 # OpenCommander Linux – Cloud-Fortschritt
 
+## Linux-Abgleich vom 28. Dezember 2026
+
+Grundlage ist der Linux-Entwicklungsstand `4419b34f`. Der historische
+[Abnahmestand](docs/linux-abnahme-2026-12-24.md) umfasst 179 Fälle im
+vereinbarten Umfang mit zwölf Ausnahmen. Die folgenden Nachweise ergänzen
+die Register mit 191 Fällen und 300 Regressionen.
+
+| Bereich | Ergebnis | Beleg |
+| --- | --- | --- |
+| FUSE auf Ubuntu | Drei Quelltests bestanden | [Wiederaufnahme ohne Append und ausstehender Cache-Upload](https://github.com/Niclas85/OpenCommander/actions/runs/52332138419/job/161853670824). Der Vorschautest scheiterte zunächst an fehlendem libpulse0. [Einzelnachtest mit Vorschau, Kopie und Papierkorb](https://github.com/Niclas85/OpenCommander/actions/runs/52332359702/job/161854417102) bestanden. |
+| FUSE auf dem lokalen Rechner | Blockiert | /dev/fuse lässt sich öffnen. fusermount3 meldet beim Einhängen eines temporären lokalen Alias „Operation not permitted“. |
+| Installiertes amd64-Paket | Kurztest bestanden | Ubuntu APT 0.3.25~rc15-1~ubuntu24.04.1, Xvfb mit xcb, isoliertes Profil, Kopie, Umbenennen, SHA-256, JPEG, Archive, Wiederaufnahme und Handbuch. Dieses Paket stammt aus dem bisherigen Stand. |
+| Online-Orte | GUI-Teilnachweis | Fünf simulierte Anbieter, Verwerfen einer verspäteten Antwort nach Profilentfernung, kompakte Anmeldeformulare und lokalisierte Aktionen im isolierten X11-Desktop. |
+| Live-Konten | Blockiert im Standardprofil | Keine gespeicherten Profile und leere private rclone-Konfiguration. Anbieterpapierkorb, Wiederherstellung und reale Speicherwerte sind für alle fünf Anbieter offen. |
+
+Abgerufene Vergleichsstände sind linux-macos-parity `8c6e8636`,
+linux-desktop `b70467e2`, macos-google-drive-trash `c6627c54`,
+mac-linux-parity `28cd1e40`, windows-cloud-connection-ux `1f01180e`
+und windows-cloud-ux-mac-handoff `d37937f7`. Die weiteren Bezugspunkte
+`b69d3b72`, `204780ba`, `a3977b11` und `95c069ae` betreffen
+Sync-Papierkorb, Anmeldung, WebDAV und Transferkoordination.
+
+## Historischer Stand vom 13. Dezember
+
 Stand 13. Dezember 2026. Arbeitsbranch `codex/linux-macos-parity`. Veröffentlichter Ausgangscommit `4b57f23ce3c2e7bfd4b28ab968368ceea682ac08`. Der zuletzt in Ubuntu und Debian paketierte Quellstand ist `a3b8876ff98f115511a87ae8b9654d8ff82c218b`. Das lokale Debian-x86_64-Paket hat die SHA-256 `f474b4243851890ba15c6c02f69ab0c29141447c9abf100ba909960968aa05b4`.
 
 ## Register

@@ -144,7 +144,7 @@ REG-THUMB-05;MEDIA-12;MEDIA-12;windows-regressions-from-macos.md;Nicht geprüft;
 REG-THUMB-06;MEDIA-02, MEDIA-12;MEDIA-02, MEDIA-12;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-XP-001;REC-08 · Langsame NFS-Identitätsprüfung;REC-08;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-002;REC-08 · Veraltete Erwartung im NFS-Test;REC-08;cross-platform-regressions.md;Nicht geprüft;;;;;;
-REG-XP-003;REC-05 · Fortsetzen ohne Append;REC-05;cross-platform-regressions.md;Nicht geprüft;;;;;;
+REG-XP-003;REC-05 · Fortsetzen ohne Append;REC-05;cross-platform-regressions.md;Teilnachweis;4f398b42;Linux-FUSE ohne Append nach Pause bytegleich fortgesetzt. Vorhandene fertige Geschwisterdatei im Einzelfall nicht geprüft.;;;https://github.com/Niclas85/OpenCommander/actions/runs/52332138419/job/161853670824;Ergänzender Nachweis zu REC-05
 REG-XP-004;REC-10 · Verschieben bei neu belegtem Quellpfad;REC-10;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-005;CLOUD-07 · Gemeinsamer Cloud-Abruf;CLOUD-07;cross-platform-regressions.md;Blockiert;;;;;;Alle zugeordneten nativen Fälle benötigen die im Abnahmeregister dokumentierten Geräte oder Live-Testkonten.
 REG-XP-006;CLOUD-11, START-03 · Unicode-Pfade;START-03, CLOUD-11;cross-platform-regressions.md;Nicht geprüft;;;;;;

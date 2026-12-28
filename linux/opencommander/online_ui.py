@@ -819,7 +819,6 @@ class OnlineDialog(QDialog):
         trust_button.clicked.connect(self.check_hostkey)
         self.trust_button = trust_button
         saved_layout.addWidget(trust_button)
-        layout.addWidget(self.saved_controls)
         self.name = QLineEdit()
         name_row = QHBoxLayout()
         name_row.addWidget(self.name, 1)
@@ -897,6 +896,7 @@ class OnlineDialog(QDialog):
         layout.addWidget(self.help)
         layout.addWidget(self.note)
         layout.addWidget(self.safety)
+        layout.addWidget(self.saved_controls)
         layout.addStretch()
         self.answer = QComboBox()
         self.answer.setEditable(True)
@@ -1499,12 +1499,7 @@ class OnlineDialog(QDialog):
         return opened
 
     def position_setup(self):
-        # On long forms put the setup section first, with saved actions above it.
-        bar = self.scroll.verticalScrollBar()
-        if self.provider.currentData() not in (*server.SERVER_KINDS, 'iclouddrive'):
-            bar.setValue(0)
-        else:
-            bar.setValue(self.setup_heading.y() - self.scroll.widget().layout().contentsMargins().top())
+        self.scroll.verticalScrollBar().setValue(0)
 
     def toggle_advanced(self, expanded):
         if not expanded:
@@ -1818,6 +1813,7 @@ class OnlineDialog(QDialog):
         profile = self.saved.currentData()
         if not profile or self.pending:
             return
+        self.position_setup()
         self.state = ''
         self.connected_profile_id = None
         self.provider.setCurrentIndex(self.provider.findData(profile['kind']))

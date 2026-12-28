@@ -233,7 +233,7 @@ REC-04;Neustart, Unterbrechung und Datenintegrität;P0;Lokale Teildatei fortsetz
 2. Pausieren
 3. Fortsetzen";"Bereits vorhandenes Präfix wird geprüft; geeignete Teildatei weitergeführt; kein still übernommener falscher Inhalt.";;;;Nicht ausgeführt;;;
 REC-05;Neustart, Unterbrechung und Datenintegrität;P0;rclone-Teildatei ohne Append;"Isoliertes Profil der installierten Linux-App mit eigenem Journal und kleinen Testdateien. Bei Prozessabbruch nur den Testprozess beenden.";"1. Kopie auf rclone-Testmount unterbrechen
-2. Fortsetzen auf Backend ohne Append-Unterstützung";"Betroffene Teildatei wird bei Bedarf neu geschrieben; fertige verifizierte Dateien bleiben; kein ESPIPE/EPERM-Abbruch nur wegen Append.";;REG-XP-003;;Nicht ausgeführt;;;
+2. Fortsetzen auf Backend ohne Append-Unterstützung";"Betroffene Teildatei wird bei Bedarf neu geschrieben; fertige verifizierte Dateien bleiben; kein ESPIPE/EPERM-Abbruch nur wegen Append.";;REG-XP-003;4f398b42;Bestanden mit gleichwertigem Nachweis;FUSE-Alias ohne Cache. 2 MiB nach Pause mit neuem FileEngine bytegleich fortgesetzt. Historischer Paketbeleg in docs/abnahme-723/linux-191.csv.;https://github.com/Niclas85/OpenCommander/actions/runs/52332138419/job/161853670824;
 REC-06;Neustart, Unterbrechung und Datenintegrität;P0;Manipulierter Zwischenstand;"Isoliertes Profil der installierten Linux-App mit eigenem Journal und kleinen Testdateien. Bei Prozessabbruch nur den Testprozess beenden.";"1. Pausieren
 2. Ein Byte im ausschließlich zugehörigen Test-Staging ändern
 3. Fortsetzen";"Integritätsabweichung verhindert unsichere Fortsetzung; klare Meldung; kein ungeprüftes Ziel und keine Quelllöschung.";;;;Nicht ausgeführt;;;
