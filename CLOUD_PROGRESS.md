@@ -2,6 +2,14 @@
 
 ## Linux-Abgleich vom 28. Dezember 2026
 
+[NAV-10](docs/linux-paritaet-2026-12-28.md#nav-10-und-reg-nav-04-bei-ausgeblendeten-schaltflächen) auf b3fc31ca. Nach Abbruch oder Wiederholung bleibt die aktive Seite erhalten. Der installierte französische Dialog öffnete den nächsten Ordner auf der richtigen Seite. Die verzögerte Antwort wurde im Qt-Test geprüft.
+
+[48 Paketbeobachtungen auf e1910b1b](docs/linux-nachweise-2026-12-28/e1910b1b.json)
+aus vier anhand ihrer Prüfsummen bestätigten Ubuntu-Artefakten. Die Einzelprüfungen
+überschneiden sich mit bestehenden Nachweisen. Der historische Zähler bleibt erhalten.
+START-03 und START-04 bestanden anschliessend mit Thunar und gezielter
+Schliessanforderung auf [4a29dcf3](https://github.com/Niclas85/OpenCommander/actions/runs/52364374688/artifacts/18078639973).
+
 [Kontowechsel im Dialog](docs/linux-paritaet-2026-12-28.md#auth-08-beim-wechsel-zwischen-zwei-konten)
 auf f56d0844 mit je zwei synthetischen Drive- und WebDAV-Einträgen im
 installierten Paket bestanden. Auf 4a29dcf3 blieb nach Entfernen der
@@ -118,10 +126,10 @@ Sync-Papierkorb, Anmeldung, WebDAV und Transferkoordination.
 ### Linux-Schlüsselbund und erneute Verbindung
 
 * [SERVER-01 am Paket 068f21ed](https://github.com/Niclas85/OpenCommander/actions/runs/52334649394/artifacts/18065088977) bestanden. Der Test benutzte einen isolierten Ubuntu-Runner mit OpenSSH und FUSE. Die SHA-256-Werte für Upload und Download waren auf beiden Seiten identisch. Paket-SHA-256 `088837b6077c4f4b903d13afc710903cf6c0432616ccd871b923b159d6fb179c`.
-* FILE-11 am Paket cc9e61f9 zeigte bei Platzmangel die konkrete Meldung zum vollen Ziel. Der [Testtreiber](https://github.com/Niclas85/OpenCommander/actions/runs/52333291957/artifacts/18066218196) wartete auf den allgemeinen Fehlertext. Erwartung korrigiert. Die abschliessende Wiederaufnahme bleibt bis zum Paketnachweis offen.
+* FILE-11 am Paket cc9e61f9 zeigte bei Platzmangel die konkrete Meldung zum vollen Ziel. Der [Testtreiber](https://github.com/Niclas85/OpenCommander/actions/runs/52333291957/artifacts/18066218196) wartete auf den allgemeinen Fehlertext. Erwartung korrigiert. Die [Nachtests auf b28cc64b](https://github.com/Niclas85/OpenCommander/actions/runs/52336010209/artifacts/18066349807) und [e1910b1b](https://github.com/Niclas85/OpenCommander/actions/runs/52362534462/artifacts/18080270692) bestätigen die Wiederaufnahme nach Freigabe des Platzes und die identischen Zielprüfsummen.
 * Neue Linux-Cloud-Anmeldungen nutzen Secret Service mit einer getrennten privaten Arbeitsdatei je Konto im flüchtigen Sitzungsspeicher. Änderungen durch den Anbieterprozess werden alle fünf Sekunden und beim regulären Beenden geprüft. Bestehende Profile verbleiben an ihrem bisherigen Speicherort. Bei einem gesperrten Schlüsselbund kann die Speicherung nach dem Entsperren erneut versucht werden.
 * Lokale Quellprüfungen bestanden. Fünf simulierte Anbieter mit zwei getrennten Konten je Anbieter, Konfigurationswechsel und Wiederherstellung, sechs GUI-Prüfungen für Anmeldeabschluss und Schlüsselbundfehler, zwölf GUI-Prüfungen für erneute Anmeldung sowie ein GUI-Test für eine vorübergehende Störung mit gezielter Wiederholung. Separat liessen sich zwei aufeinanderfolgende synthetische Sitzungsstände im isolierten GNOME-Schlüsselbund speichern und jeweils nach Entfernen der Arbeitsdatei wieder laden.
-* Offen bleiben die echten Anbieter, ein Rechnerneustart, die Verfügbarkeit des Secret Service unter Snap-Isolation und ein Paketnachweis der neuen Schlüsselbundfunktion.
+* Der [Paketnachweis mit fünf echten Anbietern](docs/linux-paritaet-2026-12-28.md#auth-07-und-auth-12-im-installierten-linux-paket) bestätigt die Statusabfrage nach App-Neustart mit eigenem Schlüsselbund. Rechnerneustart und Secret Service unter Snap-Isolation bleiben offen.
 
 ## Historischer Stand vom 13. Dezember
 

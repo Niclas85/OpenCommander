@@ -1000,3 +1000,74 @@ Fenster zeigte den richtigen Ordner samt Testdatei. Das zweite Profil
 öffnete Fenster 12582919 unabhängig davon. Die Zuordnung blieb Nautilus.
 Screenshot-SHA-256 `bfd46f9d92f8845d0878eb7c433facac276002f39afb2eb0a03fa6b7885b772e`.
 Der separate Thunar-Nachtest mit wmctrl steht noch aus.
+
+### Abgleich der Installations- und Dateitests
+
+Das [Register für e1910b1b](linux-nachweise-2026-12-28/e1910b1b.json)
+nennt die SHA-256-Werte der vier geprüften GitHub-Artefakte und der
+einzelnen Ergebnisdateien. Alle 48 Beobachtungen gehören zum selben
+Paket. Darunter sind mehrere Teilprüfungen pro Fall. Sie erhöhen den
+historischen Zähler der Hauptfälle nicht.
+
+* FILE-11. Nach Schreibschutz und Platzmangel entsprachen die Zielmanifeste
+  nach Wiederaufnahme jeweils den Quellmanifesten.
+* SERVER-01. Der SFTP-Upload und der Download verwendeten getrennte Aufträge.
+  Anschliessend enthielten beide Seiten die Vereinigungsmenge der Quelldateien
+  mit identischen Prüfsummen. Sitzung ohne gespeichertes Passwort.
+* FILE-13 und ARCH-09. Thunar, Ristretto, die beiden abgebrochenen
+  Hover-Vorgänge sowie der Abbruch der Exportvorbereitung bei ZIP und TAR
+  sind belegt. Die vier Abbrüche liessen beide Manifeste jeweils unverändert.
+  Für den Cloud-Export ergibt sich daraus kein neuer Nachweis.
+
+Der [Installationsnachtest auf 4a29dcf3](https://github.com/Niclas85/OpenCommander/actions/runs/52364374688/artifacts/18078639973)
+mit SHA-256 `d32ba80002eb9e3916867c2425899f797acd76f7e922fdbfe660dbf17ffb3640`
+bestand alle sieben Prüfungen. START-03 und START-04 schlossen das Fenster
+über den Fenstermanager. START-05 verwendete in diesem Stand noch Alt+F4.
+
+### NAV-10 und REG-NAV-04 bei ausgeblendeten Schaltflächen
+
+Im französischen Dialog des installierten Pakets `6b137d9e23d65174c2b7ecc5679d8d9349ffc644`
+(lokal `dbf21513d3cae921903428722d58ac01fecab272`, Paket-SHA-256
+`693c95dd972f61535dc7e694fd45bccf076ae549e5de3a728b338be15be883dd`)
+erhielt die laufende Instanz einen noch nicht verfügbaren Testordner.
+Nach dem Anlegen öffnete «Réessayer» den Ordner links. Die nächste
+Übergabe eines Unicode-Ordners erschien rechts. Das App-Bild mit SHA-256
+`a238bd25f73c873a21883999c5ce03456e5d00045ff79c99c1c2bfaf49fe4a3a`
+bestätigte die geänderte aktive Seite.
+
+Zwei X11-Quelltests reproduzierten den Wechsel des aktiven Bereichs, sobald
+die fokussierte Schaltfläche zum Abbrechen oder Wiederholen verschwand.
+Die Schaltfläche zum Abbrechen hatte zuvor auch keinen zugänglichen Namen.
+Die Ladeanzeige, der Abbruch und die Verwaltung sind in 20 Sprachen
+hinterlegt. Die Wiederholung verwendet die vorhandene Übersetzung.
+Die Korrektur gibt den Fokus vor dem Ausblenden an die Dateiliste im
+selben Bereich zurück. Neun X11-Prüfungen bestanden einschliesslich der
+separaten Eingabefelder.
+
+Für die verzögerte Ordnerantwort hielt der Test eine echte lokale
+Auflistung im Hintergrund zurück. Die zweite Instanz übergab den Ordner
+an den ersten Prozess. Nach dem Abbruch übergab ein weiterer Prozess den
+neueren lokalen Ordner. Dessen Inhalt blieb auch nach verspäteter Freigabe
+der ersten Liste sichtbar. Ein erneuter Aufruf des ersten Ordners und
+der getrennte Klick auf «Erneut versuchen» waren erfolgreich. Eine
+angehaltene Netzfreigabe war an dieser Prüfung nicht beteiligt.
+
+**Paketnachtest bestanden.** Ubuntu x86_64, Xvfb mit Openbox, 1440 × 900.
+Version 0.3.25rc15, GitHub `b3fc31ca1d3215b1c5d2f44d72aef8e6a91efbe5`,
+lokal `cc71961ca5e8e76ee33077c8d70995b923293813`, 110 Quelldateien geprüft.
+Archiv-SHA-256 `80b094167d76905de744b4061f97ccd54cd70500ce4afcc97e01235ebc7fbc2c`.
+Installation im eigenen Benutzerprofil. Die beiden weiteren Programmaufrufe
+endeten regulär. Nur das ursprüngliche Fenster mit PID 159279 blieb geöffnet.
+Nach Klick auf «Réessayer» war Retry.txt links sichtbar. Die zweite Übergabe
+öffnete «Grüße – Été» mit New.txt im gleichen linken Bereich. Rechts blieb
+Controle.txt sichtbar und das Manifest unverändert. Regulär beendet.
+Screenshot-SHA-256 `b2daab819272be1d42cf131dd1ca49819d6cda0a4f276c1ff392b9defd04e0c5`.
+
+| Prüfdatei | SHA-256 |
+| --- | --- |
+| Retry.txt | `06b29bb318814108e94270528fe7994c096308b3692923723bf1ae6f98d50b4f` |
+| New.txt | `11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437` |
+| Controle.txt | `0fcd568a5cb9bdb4677b69354b11ee415af8f784519cff3da49a26f84eaee7f2` |
+
+NAV-10 ist mit kombiniertem Nachweis abgedeckt. REG-NAV-04 bleibt für
+die Übergabe bei einer tatsächlich pausierten Netzfreigabe teilweise offen.

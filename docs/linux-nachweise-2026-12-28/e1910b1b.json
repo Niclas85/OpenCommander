@@ -1,0 +1,188 @@
+{
+  "run_id": 52362534462,
+  "commit": "e1910b1b2d60745ddb1227e6653df1e502fcba5a",
+  "package_sha256": "1273dcdfb04cf13555e8a8ee190a99cfa5ab862cdb8f1ced668884e124057874",
+  "artifacts": [
+    {
+      "id": 18080270692,
+      "sha256": "57277ba18f4ec3e5c6c4136cf9b955568d13998ae46d9a51401bc6462f4e90a5",
+      "reports": [
+        {
+          "file": "acceptance.json",
+          "sha256": "be024a7acd223a2331b62347b671e02227662f19395add7ac6e7a3b45e13d436",
+          "passed": [
+            "FILE-11"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 18078528382,
+      "sha256": "5676a02d410c375653d7990b8a5153e73a2b47a3e9bb1434cf972e6ec4e3849c",
+      "reports": [
+        {
+          "file": "build/desktop-acceptance/acceptance.json",
+          "sha256": "34c441a15cd8ec85578380e8b9962acfebd8682926c9df7e888bb3d05dd06931",
+          "passed": [
+            "FILE-01",
+            "FILE-04/F6",
+            "NAV-03",
+            "NAV-04",
+            "NAV-08",
+            "START-06",
+            "FILE-02 cross filesystem",
+            "NAV-01",
+            "NAV-06",
+            "NAV-07",
+            "FILE-08",
+            "TRASH-01",
+            "MEDIA-01",
+            "PLACE-08",
+            "TRASH-04",
+            "TRASH-08",
+            "ARCH-04"
+          ]
+        },
+        {
+          "file": "build/desktop-drag/hover/desktop-drag.json",
+          "sha256": "b6957df6535f5f796616ac358268cbb6190819365297046d3749f75fb0757008",
+          "passed": [
+            "Thunar → tree folder hover and Escape",
+            "Thunar → file table edge scroll and Escape"
+          ]
+        },
+        {
+          "file": "build/desktop-drag/transfer/desktop-drag.json",
+          "sha256": "567b9de32b746f8c3f9a92f4fc3083c294ed47e247b609eb860edef1121d54a6",
+          "passed": [
+            "Thunar → OpenCommander, two files with Ctrl",
+            "Thunar → OpenCommander with Shift",
+            "OpenCommander → Thunar"
+          ]
+        },
+        {
+          "file": "build/desktop-exports/tar/desktop-exports.json",
+          "sha256": "bc6f27b11057b68b3baa6290b9185cc52537833583506dcca3b555f1eee56d83",
+          "passed": [
+            "ARCH-09 tar: file list conflict and undo",
+            "ARCH-09 tar: tree target and undo",
+            "ARCH-09 tar: native export to Thunar",
+            "ARCH-09 tar: archive replaced during drag",
+            "ARCH-09 tar: release during external preparation"
+          ]
+        },
+        {
+          "file": "build/desktop-exports/viewer/desktop-exports.json",
+          "sha256": "8905689e2a2e34bdd5a8c1afe1858bdbaac84517581fffc1753fdbc139b62033",
+          "passed": [
+            "FILE-13: OpenCommander → Ristretto"
+          ]
+        },
+        {
+          "file": "build/desktop-exports/zip/desktop-exports.json",
+          "sha256": "4a55c3fa686ead7ee2418687dff6d86406ff77347b7d270cdbb7a47f44da4094",
+          "passed": [
+            "ARCH-09 zip: file list conflict and undo",
+            "ARCH-09 zip: tree target and undo",
+            "ARCH-09 zip: native export to Thunar",
+            "ARCH-09 zip: archive replaced during drag",
+            "ARCH-09 zip: release during external preparation"
+          ]
+        },
+        {
+          "file": "build/desktop-media/acceptance.json",
+          "sha256": "ad5e780429afd7ebdb461c601ea2c54ee52ab1b1eb17e805139efa989553eacb",
+          "passed": [
+            "MEDIA-03",
+            "MEDIA-08",
+            "MEDIA-11"
+          ]
+        },
+        {
+          "file": "build/desktop-modifiers/acceptance.json",
+          "sha256": "aa92036e16e44871338585828284f564f36c6965ddf4e1e662600c5ca9e5a07a",
+          "passed": [
+            "FILE-03"
+          ]
+        },
+        {
+          "file": "build/desktop-places/acceptance.json",
+          "sha256": "8e788fb7d63bafe18a38ee9958780fa0febd783c3075ab8ea11737db387ed322",
+          "passed": [
+            "PLACE-07",
+            "PLACE-03"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 18078728619,
+      "sha256": "60645db463449de16784e45eec41c05da7befc2c6c6d227ff8163df6834cd6ad",
+      "reports": [
+        {
+          "file": "acceptance.json",
+          "sha256": "16f1ff7ef69ff00ebdfc95626b85136edf7c5bfe17d6fcf1c73889ccc8f2605d",
+          "passed": [
+            "SERVER-01"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 18079492721,
+      "sha256": "20e09ea519f822a2ae6c49120763ae01a269da04eb25d008006adde89ec03cba",
+      "reports": [
+        {
+          "file": "accept/desktop-installation.json",
+          "sha256": "ae2b27e542e9de8353bf73c409a1a13e1636c090c60a6e8e78ed2b81f1b1d691",
+          "passed": [
+            "START-03"
+          ]
+        },
+        {
+          "file": "decline/desktop-installation.json",
+          "sha256": "46ad035228f921c7f8a4efa2d189d5d1e6be8a6ad1ae1d1d02ae78bc189f8f60",
+          "passed": [
+            "START-04"
+          ]
+        },
+        {
+          "file": "install/desktop-installation.json",
+          "sha256": "fe90a4db67211fa3a5e8e0495c459083d89d187790b258e8122fdc31733ba3ea",
+          "passed": [
+            "START-02"
+          ]
+        },
+        {
+          "file": "instances/desktop-installation.json",
+          "sha256": "fc0bbcff9e5a59277ba92b9ecea3d49698bcd3db59430043090bd3641df445f8",
+          "passed": [
+            "START-05"
+          ]
+        },
+        {
+          "file": "preferences/desktop-installation.json",
+          "sha256": "c947bd63c17809cb1dbdcbb9df473a2a5b9ec79a90c598f75916e78618c4775d",
+          "passed": [
+            "START-07"
+          ]
+        },
+        {
+          "file": "restore/desktop-installation.json",
+          "sha256": "f2133852fe7767d681268f55c7398dd711581a87308d4e24f39df39870703c42",
+          "passed": [
+            "START-10"
+          ]
+        },
+        {
+          "file": "tree/desktop-installation.json",
+          "sha256": "6c87cb75f049e2780b8fc7295dd37d1d3cc23c2cec9dc38706a5570f21406f5c",
+          "passed": [
+            "NAV-02"
+          ]
+        }
+      ]
+    }
+  ],
+  "passed_observations": 48
+}
