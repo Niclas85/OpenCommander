@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import re
 import stat
+import sys
 import os
 import threading
 import time
@@ -53,11 +54,48 @@ def archive_properties(entry):
     return data
 
 
+def local_volume_properties(path, identity, result):
+    """Read the mount of the selected inode, independently of its file permissions."""
+    from .filesystem import block_properties, linux_mounts, remote_filesystem, remote_location
+    from .provider_mounts import managed
+
+    if sys.platform != 'linux' or not identity or managed(path) or remote_location(path):
+        return
+    try:
+        fd = os.open(path, os.O_PATH | os.O_NOFOLLOW)
+        try:
+            info = os.fstat(fd)
+            if (info.st_dev, info.st_ino, stat.S_IFMT(info.st_mode)) != tuple(identity):
+                return
+            fields = Path(f'/proc/self/fdinfo/{fd}').read_text().splitlines()
+            mount_id = next((line.split(':', 1)[1].strip() for line in fields if line.startswith('mnt_id:')), None)
+            mount = next((m for m in linux_mounts() if m.mount_id == mount_id), None)
+            if not mount or remote_filesystem(mount.filesystem):
+                return
+            filesystem = mount.filesystem
+            if filesystem == 'fuseblk':
+                filesystem = block_properties(mount.source).get('ID_FS_TYPE') or result.get('filesystem') or filesystem
+            result['filesystem'] = filesystem
+            if mount.readonly:
+                result['readonly'] = True
+            volume = os.fstatvfs(fd)
+            result['readonly'] = bool(result.get('readonly') or volume.f_flag & os.ST_RDONLY)
+            unit = volume.f_frsize or volume.f_bsize
+            if unit and volume.f_blocks:
+                result['filesystem_size'] = unit * volume.f_blocks
+                result['filesystem_free'] = unit * volume.f_bavail
+        finally:
+            os.close(fd)
+    except OSError:
+        pass  # Confined apps may lack mount metadata. Keep confirmed GIO fields.
+
+
 def properties(entry):
     if entry.member:
         return archive_properties(entry)
     try:
-        return invoke('properties', str(entry.path))
+        data = invoke('properties', str(entry.path))
+        identity = data.pop('_native_identity', None)
     except (RuntimeError, FileNotFoundError):
         if os.name == 'nt':
             from .windows_native import properties as windows_properties
@@ -74,13 +112,19 @@ def properties(entry):
             group = grp.getgrgid(info.st_gid).gr_name
         except KeyError:
             group = str(info.st_gid)
-        return dict(name=entry.name, path=str(entry.path), uri=entry.path.absolute().as_uri(),
+        identity = (info.st_dev, info.st_ino, stat.S_IFMT(info.st_mode)) if not stat.S_ISLNK(info.st_mode) else None
+        data = dict(name=entry.name, path=str(entry.path), uri=entry.path.absolute().as_uri(),
                     directory=stat.S_ISDIR(info.st_mode), type='directory' if stat.S_ISDIR(info.st_mode) else 'file',
                     size=info.st_size, modified=info.st_mtime, accessed=info.st_atime,
                     created=getattr(info, 'st_birthtime', None), owner=owner, group=group,
                     mode=info.st_mode, read=os.access(entry.path, os.R_OK, follow_symlinks=False),
                     write=os.access(entry.path, os.W_OK, follow_symlinks=False),
                     link=os.readlink(entry.path) if stat.S_ISLNK(info.st_mode) else None)
+    if identity:
+        local_volume_properties(entry.path, identity, data)
+        if data.get('readonly'):
+            data['write'] = False
+    return data
 
 
 def format_properties(data, de=True, folder_size=None, *, language=None):

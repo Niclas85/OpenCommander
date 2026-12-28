@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+import stat
 import sys
 import json
 import threading
@@ -58,6 +59,72 @@ def test_local_properties_without_gvfs(monkeypatch, tmp_path):
         assert result['created'] is not None
     else:
         assert result['created'] == getattr(path.stat(), 'st_birthtime', None)
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux mount metadata')
+@pytest.mark.parametrize('driver,readonly,gio', [
+    ('ntfs3', True, False), ('fuse.ntfs-3g', False, True), ('fuseblk', True, None),
+    ('ntfs3', False, None), ('exfat', False, False)])
+def test_local_volume_mode_is_independent_of_file_access(tmp_path, monkeypatch, driver, readonly, gio):
+    from dataclasses import replace
+    from opencommander import filesystem
+    path = tmp_path / 'document.txt'
+    path.write_text('test')
+    info = path.stat()
+    mounts = list(filesystem.linux_mounts())
+    monkeypatch.setattr(filesystem, 'linux_mounts', lambda: iter(
+        replace(m, filesystem=driver, readonly=readonly) for m in mounts))
+    monkeypatch.setattr(filesystem, 'block_properties', lambda source: {'ID_FS_TYPE': 'ntfs'})
+    def query(*args):
+        if gio is None:
+            raise RuntimeError('no GVFS')
+        return dict(name=path.name, uri=path.as_uri(), readonly=gio, write=True,
+                    _native_identity=[info.st_dev, info.st_ino, stat.S_IFREG])
+    monkeypatch.setattr(properties_ui, 'invoke', query)
+    result = properties_ui.properties(Entry(path.name, path, False))
+    assert result['readonly'] is bool(readonly or gio)
+    assert result['write'] is not result['readonly']
+    assert result['filesystem'] == ('ntfs' if driver == 'fuseblk' else driver)
+    assert result['filesystem_size'] >= result['filesystem_free'] > 0
+    assert '_native_identity' not in result
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux mount metadata')
+def test_volume_flags_do_not_replace_individual_permissions(tmp_path, monkeypatch):
+    path = tmp_path / 'sample.txt'
+    path.write_text('test')
+    info = path.stat()
+    identity = [info.st_dev, info.st_ino, stat.S_IFREG]
+    def query(*args):
+        return dict(name=path.name, uri=path.as_uri(), write=False, _native_identity=identity)
+    monkeypatch.setattr(properties_ui, 'invoke', query)
+    entry = Entry(path.name, path, False)
+    data = properties_ui.properties(entry)
+    assert data['write'] is False and data['readonly'] is False
+    identity[1] += 1
+    assert 'readonly' not in properties_ui.properties(entry)
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux mount metadata')
+def test_volume_flags_respect_kernel_and_unavailable_metadata(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    path = tmp_path / 'sample.txt'
+    path.write_text('test')
+    info = path.stat()
+    def query(*args):
+        return dict(name=path.name, uri=path.as_uri(), write=True,
+                    _native_identity=[info.st_dev, info.st_ino, stat.S_IFREG])
+    monkeypatch.setattr(properties_ui, 'invoke', query)
+    entry = Entry(path.name, path, False)
+    def unavailable(fd):
+        raise OSError('unavailable')
+    monkeypatch.setattr(os, 'fstatvfs', unavailable)
+    assert 'readonly' not in properties_ui.properties(entry)
+    flags = SimpleNamespace(f_flag=os.ST_RDONLY, f_frsize=512, f_blocks=10, f_bavail=0)
+    monkeypatch.setattr(os, 'fstatvfs', lambda fd: flags)
+    data = properties_ui.properties(entry)
+    assert data['write'] is False and data['readonly'] is True
+    assert data['filesystem_free'] == 0 and data['filesystem_size'] == 5120
 
 
 def test_archive_properties_use_member_not_container(tmp_path):

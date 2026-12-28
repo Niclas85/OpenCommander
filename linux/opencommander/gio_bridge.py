@@ -252,6 +252,9 @@ def properties(path, monitor):
         created = ntfs_creation_time(file.get_path())
         if native_entry_identity(file) == original_entry:
             result['created'] = created
+    if (native and original_entry and original_entry[2] in (stat.S_IFREG, stat.S_IFDIR)
+            and native_entry_identity(file) == original_entry):
+        result['_native_identity'] = original_entry
     return result
 
 
