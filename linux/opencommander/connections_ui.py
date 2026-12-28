@@ -501,11 +501,12 @@ class ConnectionsDialog(QDialog):
                      for kind in ('onedrive', 'iclouddrive') if kind not in saved_kinds] + locations
         tr = self.main.tr_key
         listed_paths = native_paths | saved_roots
-        for path in getattr(self.main, 'local_cloud_places', ()):
+        places = getattr(self.main, 'local_cloud_places', ())
+        for path in places:
             if str(path) not in listed_paths:
                 locations.append(dict(id=path.as_uri(), name=path.name, kind=tr('connection_cloud_folder'),
                                       path=str(path), mounted=True, unmount=False, eject=False, state='local',
-                                      sync_provider=local_provider_kind(path) or 'cloud'))
+                                      sync_provider=local_provider_kind(path, places) or 'cloud'))
                 listed_paths.add(str(path))
         rendered = (locations, self.cloud_states.copy(), self.main.language)
         if self.rendered == rendered:

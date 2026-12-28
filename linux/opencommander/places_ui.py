@@ -41,7 +41,9 @@ def provider_icon(kind):
     return QIcon(str(path)) if path.is_file() else QIcon()
 
 
-def local_provider_kind(path):
+def local_provider_kind(path, locations=None):
+    if isinstance(locations, dict) and (hint := locations.get(Path(path))):
+        return None if hint == 'unknown' else hint
     name = Path(path).name.casefold()
     return next((kind for prefix, kind in [('onedrive', 'onedrive'), ('dropbox', 'dropbox'),
         ('google drive', 'drive'), ('icloud', 'iclouddrive'), ('iclouddrive', 'iclouddrive'),

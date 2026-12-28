@@ -3883,7 +3883,7 @@ class MainWindow(QMainWindow):
                 external = [row for row in external if row['mount_root'] not in saved_roots]
                 external_changed = external != self.external_cloud_profiles
                 if (external_changed or locations != self.integration_locations or
-                        clouds != getattr(self, 'local_cloud_places', []) or mounts != self.known_mounts):
+                        clouds != getattr(self, 'local_cloud_places', {}) or mounts != self.known_mounts):
                     self.accept_device_locations(locations)
                     self.local_cloud_places = clouds
                     self.external_cloud_profiles = external
@@ -4142,7 +4142,8 @@ class MainWindow(QMainWindow):
         if mounts is None:
             mounts = [] if os.name == 'nt' else mounted_locations()
         self.known_mounts = mounts
-        locations += [(path.name, path) for path in mounts + getattr(self, 'local_cloud_places', [])
+        sync_places = getattr(self, 'local_cloud_places', {})
+        locations += [(path.name, path) for path in [*mounts, *sync_places]
                       if str(path) not in claimed_paths]
         from .online_ui import mount_path
         from .provider_mounts import register
@@ -4200,8 +4201,8 @@ class MainWindow(QMainWindow):
                 button.setIcon(provider_icon(icon_profile.get('kind')))
                 if icon_profile.get('kind') in cloud_trash.PROVIDER_NAMES:
                     button.cloud_profile = dict(icon_profile)
-            elif path in getattr(self, 'local_cloud_places', []) and local_provider_kind(path):
-                button.setIcon(provider_icon(local_provider_kind(path)))
+            elif path in sync_places and (provider := local_provider_kind(path, sync_places)):
+                button.setIcon(provider_icon(provider))
             else:
                 standard = QStyle.SP_DriveHDIcon if device else QStyle.SP_DirHomeIcon if path == Path.home() else QStyle.SP_DirIcon
                 fallback = self.style().standardIcon(standard)

@@ -292,6 +292,39 @@ def test_xp155_apple_runtime_body_encoding(escaped):
     assert not cloud_listing.provider_error('HTTP error 413', kind='iclouddrive').retryable
 
 
+@pytest.mark.parametrize('exchange', [True, False], ids=['native', 'unsupported'])
+def test_history06_local_publication_is_independent_until_commit(paths, monkeypatch, exchange):
+    engine, source, target = paths
+    target.write_bytes(b'previous')
+    original, previous = source.stat().st_ino, target.stat().st_ino
+    proof = probe_conflicts(target.parent, [source.name])[source.name]
+    job = engine.transfers.create([source], target.parent, 'keep', move=True,
+                                  replacements={str(source): proof})
+    published = []
+    publish = engine.publish
+
+    def observe(payload, destination, *args, **kwargs):
+        backup = publish(payload, destination, *args, **kwargs)
+        assert source.read_bytes() == destination.read_bytes() == b'new'
+        assert source.stat().st_nlink == destination.stat().st_nlink == 1
+        assert not source.samefile(destination)
+        published.append(destination)
+        return backup
+
+    monkeypatch.setattr(engine, 'publish', observe)
+    if not exchange:
+        monkeypatch.setattr(operations, 'exchange_local_files', lambda *_: False)
+    operation = resumable_copy.transfer(engine, job['id'])
+    assert published == [target] and not source.exists()
+    assert (target.stat().st_ino == original) is exchange and target.read_bytes() == b'new'
+    reopened = FileEngine(engine.state_dir)
+    reopened.undo(operation['id'])
+    assert source.read_bytes() == b'new'
+    if exchange:
+        assert source.stat().st_ino == original
+    assert target.stat().st_ino == previous and target.read_bytes() == b'previous'
+
+
 def test_history06_pause_before_original_inode_is_published(paths, monkeypatch):
     engine, source, target = paths
     target.write_bytes(b'old')

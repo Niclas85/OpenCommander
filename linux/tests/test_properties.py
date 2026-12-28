@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+import sys
 import json
 import threading
 import zipfile
@@ -110,6 +111,25 @@ def test_cloud_locations_include_icloud_and_custom_dropbox(tmp_path):
     (tmp_path / '.dropbox/info.json').write_text(json.dumps({'personal': {'path': str(tmp_path / 'Company Dropbox')}}))
     locations = cloud_locations(tmp_path)
     assert set(locations) == {tmp_path / name for name in ('Google Drive', 'OneDrive', 'iCloud Drive', 'Company Dropbox')}
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux sync metadata')
+def test_sync_roots_with_two_claims_offer_no_specific_provider(tmp_path):
+    from types import SimpleNamespace
+    root = tmp_path / 'OneDrive'
+    root.mkdir()
+    directory = tmp_path / '.config/onedrive'
+    directory.mkdir(parents=True)
+    (directory / 'config').write_text(f'sync_dir = "{root}"\n')
+    (tmp_path / '.dropbox').mkdir()
+    (tmp_path / '.dropbox/info.json').write_text(json.dumps({'personal': {'path': str(root)}}))
+    locations = cloud_locations(tmp_path)
+    assert list(locations) == [root]
+    main = SimpleNamespace(local_cloud_places=locations, online_profiles=[])
+    assert list(cloud_trash.alias_roots(main)) == [root]
+    for kind in ('onedrive', 'dropbox'):
+        assert not list(cloud_trash.alias_roots(main, kind, include_unknown=False))
+    assert cloud_trash.needs_provider_trash(main, Entry('QA.txt', root / 'QA.txt', False))
 
 
 def test_invalid_provider_timestamp_is_unknown():

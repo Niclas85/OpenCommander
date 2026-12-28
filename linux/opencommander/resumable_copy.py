@@ -104,38 +104,14 @@ def verify_saved_file(engine, target, size, expected, *, provider=None):
         engine.report_transfer('resuming', target.name)
 
 
-def stage_local_move(engine, job, index, source, target, info, saved):
-    """Keep the inode on confirmed same-volume replacements without writing through it."""
-    identity = saved.get('local_move_identity')
-    if identity is None:
-        if (not sys.platform.startswith('linux') or not job.get('move')
-                or str(source) not in job.get('replacements', {})
-                or not job['roots'][index].get('track_destination')
-                or job.get('cloud_sources') or job.get('cloud_target') or job.get('external_unverified')
-                or info.st_nlink != 1 or not info.st_ino or exists(target)
-                or info.st_dev != target.parent.stat().st_dev or not has_stable_publication_inode(source.parent)):
-            return False
-        identity = saved['local_move_identity'] = [info.st_dev, info.st_ino]
-        # Persist intent before linking. A resumed job must never open this
-        # staging entry for append, truncation, or metadata updates.
-        engine.transfers.checkpoint(job['id'], index, '.', saved)
-    if not exists(target):
-        try:
-            os.link(source, target, follow_symlinks=False)
-        except OSError as error:
-            if error.errno not in (errno.EOPNOTSUPP, errno.ENOSYS, errno.EXDEV, errno.EMLINK, errno.EPERM):
-                raise
-            if exists(target):
-                raise
-            del saved['local_move_identity']
-            engine.transfers.checkpoint(job['id'], index, '.', saved)
-            return False
-    linked = target.lstat()
-    if [linked.st_dev, linked.st_ino] != identity or not os.path.samestat(info, linked):
-        raise SafetyError('Quelle geändert. / Source changed.')
-    saved['digest'] = digest_file(engine, target)
-    engine.bytes_done += info.st_size
-    return True
+def local_move_identity(job, index, source, target, info):
+    """Only retain original inodes for ordinary same-volume replacements."""
+    if (sys.platform == 'linux' and job.get('move') and str(source) in job.get('replacements', {})
+            and job['roots'][index].get('track_destination')
+            and not (job.get('cloud_sources') or job.get('cloud_target') or job.get('external_unverified'))
+            and info.st_nlink == 1 and info.st_dev == target.parent.stat().st_dev
+            and has_stable_publication_inode(source.parent)):
+        return publication_identity(source)
 
 
 def copy_file(engine, source, target):
@@ -234,6 +210,17 @@ def copy_file(engine, source, target):
         if 'new_folder' not in job:
             engine.copy_metadata(source, target)
     elif stat.S_ISREG(info.st_mode):
+        # Older jobs could leave a hard link to the source in staging. Never
+        # write through it or publish it as an independent copy.
+        if saved.get('local_move_identity') and exists(target):
+            raise SafetyError('Alter Verschiebe-Zwischenstand. / Inspect legacy move staging.')
+        if relative == '.' and expected is None and not saved['complete']:
+            identity = local_move_identity(job, index, source, target, info)
+            if identity and not saved.get('original_identity'):
+                saved['original_identity'] = identity
+                store.checkpoint(job['id'], index, relative, saved)
+            if saved.get('original_identity') != identity:
+                raise SafetyError('Quelle geändert. / Source changed.')
         if saved['complete']:
             # Older journals may lack proof for a provider checksum that this
             # version now recognizes. Verify the staged bytes without rewriting.
@@ -243,9 +230,6 @@ def copy_file(engine, source, target):
             verify_saved_file(engine, target, info.st_size, saved['digest'], provider=pending_proof)
             if pending_proof is not None:
                 saved.update(provider_algorithm=algorithm, provider_digest=expected)
-        elif relative == '.' and expected is None and stage_local_move(
-                engine, job, index, source, target, info, saved):
-            pass
         else:
             scope = cloud_readback.target_scope(job)
             target_algorithm = cloud_readback.TARGET_ALGORITHMS.get(scope['kind']) if scope is not None else None
@@ -357,6 +341,8 @@ def copy_file(engine, source, target):
             verify_staging_size(engine, job, target, info.st_size)
             engine.copy_metadata(source, target)
             saved['digest'] = digests['sha256'].hexdigest()
+            if saved.get('original_identity') and digest_file(engine, target) != saved['digest']:
+                raise SafetyError('Zwischenstand geändert / Partial copy changed')
             if target_algorithm:
                 saved['target_hashes'] = {target_algorithm: digests[target_algorithm].hexdigest()}
             if expected is not None:
@@ -603,7 +589,9 @@ def verify_move_source(engine, job, index, source, origin=None):
     saved = engine.transfers.file(job['id'], index, source.relative_to(origin).as_posix())
     engine.check_cancel()
     info = source.lstat()
-    if not saved or not saved['complete'] or signature(info) != saved['source']:
+    if (not saved or not saved['complete'] or signature(info) != saved['source']
+            or (saved.get('original_identity') and source == Path(job['roots'][index]['source'])
+                and publication_identity(source) != saved['original_identity'])):
         raise SafetyError(f'Quelle seit Kopie geändert; bleibt erhalten / Changed source retained: {source}')
     if stat.S_ISDIR(info.st_mode):
         with engine.checking_folder(source, 'source'):
@@ -681,6 +669,48 @@ def remove_move_container(engine, container, guards, version):
             raise
 
 
+def install_move_original(engine, job, index, root, record, backup, target):
+    """Exchange the parked original and the verified, independent publication.
+
+    The file checkpoint and publication receipt identify both sides even if
+    the process stops between the exchange and saving the new undo record.
+    """
+    receipt = root.get('publication_receipt') or {}
+    copy_id = receipt.get('identity')
+    if sys.platform != 'linux' or not copy_id or not receipt.get('previous'):
+        return
+    saved = engine.transfers.file(job['id'], index, '.')
+    original = saved.get('original_identity') if saved else None
+    if not original:
+        return
+    changed = 'Verschiebe-Zwischenstand geändert. / Move staging changed.'
+    if (not saved.get('complete') or original == copy_id
+            or record.get('publication_identity') not in (copy_id, original)):
+        raise SafetyError(changed)
+    if publication_identity(target) == copy_id:
+        if (publication_identity(backup) != original or record['snapshot'] != receipt['snapshot']
+                or recorded_snapshot(record, target, engine.check_cancel) != receipt['snapshot']):
+            raise SafetyError(changed)
+        verify_move_source(engine, job, index, backup, backup)
+        engine.check_cancel()
+        if publication_identity(backup) != original or publication_identity(target) != copy_id:
+            raise SafetyError(changed)
+        from .operations import exchange_local_files
+        if not exchange_local_files(backup, target):
+            return  # Unsupported filesystem: retain ordinary copy-and-remove semantics.
+    if publication_identity(target) != original or (
+            exists(backup) and publication_identity(backup) != copy_id):
+        raise SafetyError(changed)
+    if record['publication_identity'] == copy_id:
+        if (not exists(backup) or signature(target.lstat()) != saved['source']
+                or destination_stamp(backup.lstat()) != saved['destination_stamp']):
+            raise SafetyError(changed)
+        snapshot = fingerprint(target, engine.check_cancel, file_digests={'.': saved['digest']})
+        with engine.history_lock:
+            record.update(publication_identity=original, snapshot=snapshot)
+            engine.save()
+
+
 def finish_move(engine, job, index, root, operation, guards, scope=None):
     source, target = Path(root['source']), Path(root['target'])
     record = next(row for row in operation['records'] if row['destination'] == str(target))
@@ -724,6 +754,8 @@ def finish_move(engine, job, index, root, operation, guards, scope=None):
     backup = Path(root['source_backup'])
     if backup.parent.parent != source.parent or not backup.parent.name.startswith('.OpenCommanderMove-') or backup.name != source.name or is_link(backup.parent):
         raise SafetyError('Ungültiger Verschiebe-Zwischenstand / Invalid move recovery path')
+    if scope is None:
+        install_move_original(engine, job, index, root, record, backup, target)
     # A restart must verify the only published original before continuing cleanup.
     snapshot = recorded_snapshot(record, target, engine.check_cancel)
     if snapshot != record['snapshot'] or snapshot is None:
@@ -752,6 +784,10 @@ def finish_move(engine, job, index, root, operation, guards, scope=None):
             raise SafetyError(cloud_readback.UNCONFIRMED)
         cloud_readback.confirm_metadata(engine, scope, target, proof['stamps'])
     if exists(backup):
+        receipt = root.get('publication_receipt') or {}
+        if (receipt.get('identity') and record.get('publication_identity') != receipt['identity']
+                and publication_identity(backup) != receipt['identity']):
+            raise SafetyError('Verschiebe-Zwischenstand geändert. / Move staging changed.')
         remove_move_backup(engine, job, index, backup, backup)
     remove_move_container(engine, backup.parent, guards, job.get('cloud_sources', {}).get(str(source)))
     with engine.history_lock:

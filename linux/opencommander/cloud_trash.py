@@ -67,8 +67,9 @@ def gvfs_provider_kind(path):
 
 def alias_roots(main, kind=None, *, include_unknown=True):
     from .places_ui import local_provider_kind
-    for path in getattr(main, 'local_cloud_places', ()):
-        provider = local_provider_kind(path)
+    places = getattr(main, 'local_cloud_places', ())
+    for path in places:
+        provider = local_provider_kind(path, places)
         if kind is None or provider == kind or (include_unknown and provider is None):
             yield Path(path)
     if kind in (None, 'pcloud'):

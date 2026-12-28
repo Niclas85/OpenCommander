@@ -110,6 +110,21 @@ def exists(path: Path) -> bool:
     return os.path.lexists(path)
 
 
+def exchange_local_files(source: Path, target: Path):
+    """Linux RENAME_EXCHANGE preserves both names and never unlinks either file."""
+    rename = getattr(ctypes.CDLL(None, use_errno=True), 'renameat2', None)
+    if rename is None:
+        return False
+    rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+    rename.restype = ctypes.c_int
+    if rename(-100, os.fsencode(source), -100, os.fsencode(target), 2) == 0:
+        return True
+    number = ctypes.get_errno()
+    if number in (errno.EINVAL, errno.ENOSYS, errno.EOPNOTSUPP, errno.EXDEV):
+        return False
+    raise OSError(number, os.strerror(number), str(target))
+
+
 def rename_new(source: Path, target: Path, *, allow_provider_fallback=True):
     """Linux atomic no-replace rename, including dangling symlink conflicts."""
     if os.name == 'nt':

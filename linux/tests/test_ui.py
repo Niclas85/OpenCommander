@@ -15194,9 +15194,11 @@ def test_gnome_webdav_login_is_explicit_and_not_copied(window, app, monkeypatch)
 @pytest.mark.skipif(sys.platform != 'linux', reason='Linux sync navigation')
 @pytest.mark.parametrize('folder,kind', [('Dropbox', 'dropbox'), ('OneDrive', 'onedrive'),
                                          ('iCloudDrive', 'iclouddrive'), ('Google Drive', 'drive'),
-                                         ('pCloudDrive', 'pcloud')])
+                                         ('pCloudDrive', 'pcloud'), ('QA Team', 'dropbox'),
+                                         ('QA Office', 'onedrive')])
 @pytest.mark.parametrize('choice', ['cancel', 'web', 'online', 'multiple'])
 def test_linux_sync_trash_navigation_never_deletes(window, monkeypatch, tmp_path, folder, kind, choice):
+    import json
     window.language = "de"
     from PySide6.QtWidgets import QMessageBox
     from PySide6.QtCore import QTimer
@@ -15206,7 +15208,16 @@ def test_linux_sync_trash_navigation_never_deletes(window, monkeypatch, tmp_path
     root.mkdir()
     source = root / 'QA.txt'
     source.write_bytes(b'original')
-    window.local_cloud_places = [root]
+    from opencommander.filesystem import cloud_locations
+    if folder == 'QA Team':
+        (tmp_path / '.dropbox').mkdir()
+        (tmp_path / '.dropbox/info.json').write_text(json.dumps({'business': {'path': str(root)}}))
+    if folder == 'QA Office':
+        directory = tmp_path / '.config/onedrive'
+        directory.mkdir(parents=True)
+        (directory / 'config').write_text('# sync_dir = "~/Old"\nsync_dir = "~/QA Office"\n')
+    window.local_cloud_places = cloud_locations(tmp_path)
+    assert root in window.local_cloud_places
     profile = dict(id='oc_qa', name='Example', kind=kind)
     window.online_profiles = [profile]
     if choice == 'multiple':

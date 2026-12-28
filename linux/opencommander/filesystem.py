@@ -276,8 +276,27 @@ def mounted_locations():
     return result
 
 
+def _onedrive_sync_folder(config, home):
+    """Read only the Linux client's literal sync_dir, without shell expansion."""
+    try:
+        with config.open(encoding='utf-8') as stream:
+            for line in stream:
+                match = re.fullmatch(r'\s*sync_dir\s*=\s*"([^"\x00]+)"\s*(?:#.*)?', line)
+                if match:
+                    value = match[1]
+                    path = home / value[2:] if value.startswith('~/') else Path(value)
+                    if path.is_absolute() and path != home and path.parent != path and '..' not in path.parts:
+                        return path
+    except (OSError, ValueError):
+        pass
+
+
 def cloud_locations(home=None):
+    """Map sync roots to optional provider hints for navigation, never mutation."""
+    config = (Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config')
+              if home is None else Path(home) / '.config')
     home = Path(home or Path.home())
+    hints = {}
     candidates = [home / name for name in ('Dropbox', 'OneDrive', 'Google Drive', 'Nextcloud',
                                             'iCloud', 'iCloud Drive', 'iCloudDrive')]
     if os.name == 'nt':
@@ -291,15 +310,24 @@ def cloud_locations(home=None):
             pass
     if sys.platform == 'linux':
         candidates.extend(home / name for name in ('pCloud', 'pCloudDrive', 'pCloud Drive'))
+        if root := _onedrive_sync_folder(config / 'onedrive/config', home):
+            candidates.append(root)
+            hints[root] = 'onedrive'
     # Dropbox's public installation metadata may point outside the home folder.
     try:
         info = json.loads((home / '.dropbox/info.json').read_text())
         for account in info.values():
             if isinstance(account, dict) and isinstance(account.get('path'), str):
-                candidates.append(Path(account['path']))
+                root = Path(account['path'])
+                if not root.is_absolute() or root == home or root.parent == root or '\x00' in str(root):
+                    continue
+                candidates.append(root)
+                if sys.platform == 'linux':
+                    hints[root] = 'dropbox' if root not in hints or hints[root] == 'dropbox' else 'unknown'
     except (OSError, ValueError, AttributeError):
         pass
-    return list(dict.fromkeys(p for p in candidates if p.is_absolute() and (remote_location(p) or p.is_dir())))
+    return {p: hints.get(p) for p in dict.fromkeys(candidates)
+            if p.is_absolute() and (remote_location(p) or p.is_dir())}
 
 
 
