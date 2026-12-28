@@ -321,7 +321,7 @@ class TransferCard(QFrame):
         if minimized and len(sources) > 1:
             name = f'{Path(sources[0]).name} · {len(sources)} {tr("items")}'
         if minimized and self.state == 'blocked':
-            if blocked_trash:
+            if blocked_trash or (self.error and error_key == 'history_error_read_only'):
                 state = tr('history_error_read_only')
             elif error_key == 'history_error_space' and self.error:
                 state = tr('transfer_space_compact') if language in ('de', 'en') else tr(error_key)

@@ -189,7 +189,7 @@ def format_properties(data, de=True, folder_size=None, *, language=None):
     if archive_kind := data.get('archive_format'):
         rows = [name_field, path_field, (('properties_archive_format', 'Archivformat', 'Archive format'), archive_kind),
                 (('type', 'Typ', 'Type'), kind), modified_field,
-                (('history_error_read_only', 'Schreibgeschützt', 'Read-only'), value('readonly'))]
+                (('properties_archive_readonly', 'Schreibgeschützt', 'Read-only'), value('readonly'))]
         if folder:
             rows += [(('archive_folders', 'Inhalt im Archiv', 'Archive contents'), size('archive_bytes')),
                      (('properties_archive_entries', 'Einträge', 'Entries'), value('archive_entries'))]

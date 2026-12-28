@@ -11461,6 +11461,8 @@ def test_read_only_transfer_shows_the_mount_error_and_resumes_after_write_access
     wait(app, lambda: any(card.state == 'blocked' for card in window.transfers.cards.values()))
     [card] = window.transfers.cards.values()
     reason = window.tr_key('history_error_read_only')
+    assert reason in card.title.text()
+    assert item.name in card.title.text()
     assert reason in card.details.text() and 'test filesystem is read-only' in card.details.text()
     assert window.status.text() == reason
     assert item.read_bytes() == initial and not destination.exists()
@@ -15320,6 +15322,33 @@ def test_onedrive_tab_parent_confirmation(window, app, monkeypatch, cloud_tree_f
     assert reads.count(parent) == expected_reads
     assert reads.count(child) == 1 and reads.index(parent) < reads.index(child)
     assert pane.restoring_parent is None and pane.cloud_tree.path(pane.tree.currentIndex()) == child
+
+
+def test_compact_copy_readonly_survives_restart_without_mislabeling_permissions(window, app):
+    left, right = (p.directory for p in window.panes)
+    job = window.engine.transfers.create([left / 'Grüße.txt'], right, 'keep')
+    job.update(status='blocked', error='fixture EROFS',
+               errors=[dict(message='fixture EROFS', key='history_error_read_only')])
+    window.engine.transfers.save(job)
+    window.close()
+    wait(app, lambda: not window.isVisible())
+    reopened = MainWindow(window.state_dir, left, right)
+    reopened.show()
+    try:
+        wait(app, lambda: job['id'] in reopened.transfers.cards)
+        card = reopened.transfers.cards[job['id']]
+        for language in ('de', 'fr', 'en'):
+            reopened.language = language
+            card.render()
+            assert reopened.tr_key('history_error_read_only') in card.title.text()
+            assert 'Grüße.txt' in card.title.text()
+        card.error = 'permission denied'
+        card.render()
+        assert reopened.tr_key('history_error_read_only') not in card.title.text()
+        assert not reopened.engine.history and not list(right.iterdir())
+    finally:
+        reopened.close()
+        wait(app, lambda: not reopened.isVisible())
 
 
 def test_compact_transfer_card_localizes_current_disk_full_error(window, app):

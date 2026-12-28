@@ -127,6 +127,18 @@ def test_volume_flags_respect_kernel_and_unavailable_metadata(tmp_path, monkeypa
     assert data['filesystem_free'] == 0 and data['filesystem_size'] == 5120
 
 
+def test_archive_readonly_label_is_distinct_from_mount_error():
+    from opencommander.i18n import desktop_locales, text
+    for language, locale in desktop_locales().items():
+        label = locale['messages']['properties_archive_readonly']
+        error = text(language, 'history_error_read_only')
+        assert label and error and label != error
+        report = properties_ui.format_properties(dict(archive_format='ZIP', readonly=True), language=language)
+        assert error not in report
+        if language not in ('de', 'en'):
+            assert label in report
+
+
 def test_archive_properties_use_member_not_container(tmp_path):
     path = tmp_path / 'test.zip'
     with zipfile.ZipFile(path, 'w') as archive:
