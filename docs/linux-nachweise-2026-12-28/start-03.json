@@ -1,0 +1,21 @@
+{
+  "commit": "2a03f1b16874047a7ef3a942e2635555f4439ddf",
+  "package_sha256": "f50268da142a606385652cfe2d35a01663db49dfaf50645c9db8ed4a0719dd42",
+  "display": "X11 (Xvfb + Openbox)",
+  "scenario": "accept",
+  "result": "passed",
+  "cases": [
+    {
+      "case": "START-03",
+      "result": "passed",
+      "folder_association_before": "org.gnome.Nautilus.desktop",
+      "folder_association_after": "opencommander.desktop",
+      "folder": "Folder from desktop",
+      "opened_with": "opencommander.desktop",
+      "confirmed": true,
+      "restarted": true,
+      "fixture_sha256": "20d0d559fc2c8aef5e614ff0631734215996cdfbf8ba91385471b040d4796e4d"
+    }
+  ],
+  "app_screenshot_sha256": "3b25d92541c5c1ad9a4737d6c4178a6662a81f5a1659840fbfdf8e331b6e1e55"
+}

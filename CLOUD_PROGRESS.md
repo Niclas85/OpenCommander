@@ -2,6 +2,13 @@
 
 ## Linux-Abgleich vom 28. Dezember 2026
 
+[AUTH-08](docs/linux-paritaet-2026-12-28.md#auth-08-mit-zwei-gespeicherten-verknüpfungen)
+mit zwei synthetischen Einträgen im installierten Paket geprüft. Die
+Konfiguration blieb beim Entfernen einer Verknüpfung bytegleich. Der
+[START-03-Nachtest](docs/linux-nachweise-2026-12-28/start-03.json) bestand
+im privaten Ubuntu-Profil mit Nautilus als vorheriger Zuordnung.
+Der Linux-Job zu 66bed35b bestand mit 1926 automatisierten Tests.
+
 [SAFE-09 im Paket e0a2019e](docs/linux-paritaet-2026-12-28.md#safe-09-im-installierten-paket)
 bestanden. Die Online-Hilfe berücksichtigt alle 20 Sprachen. Druckvorschau,
 lokales Kapitel im Browser und Dateiarbeit bei offenem Handbuch sind belegt.

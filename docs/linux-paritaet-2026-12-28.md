@@ -797,3 +797,64 @@ SAFE-09 ist im historischen Register bereits mit gleichwertigem Nachweis
 enthalten. Der Paketnachtest erhöht den historischen Zähler nicht.
 Der Text des lokalen Handbuchs ist deutsch. Das Angebot der beiden Websites
 wurde geprüft, keine Website wurde veröffentlicht.
+
+### AUTH-08 mit zwei gespeicherten Verknüpfungen
+
+[Linux-Änderung e1910b1b](https://github.com/Niclas85/OpenCommander/commit/e1910b1b2d60745ddb1227e6653df1e502fcba5a),
+lokaler Paketstand `28b2b19514fe2fdfccbfbd89daa48c9c4f964da8` mit gleichem
+Git-Baum. Das x86_64-Paket enthält 110 geprüfte Quelldateien und hat SHA-256
+`0e66452afd7c3fbc014ef85574bfdd668d2f3108655ade339d24aa2d09985cdf`.
+X11 mit Openbox und eigenem Benutzerprofil. Die beiden lokalen Dropbox-Einträge
+enthielten keine Zugangsdaten. Für diesen Teilnachweis war kein Anbieterzugriff nötig.
+
+* Im Dialog «Verbindungen» war die Bearbeitung für gespeicherte Online-Orte
+  deaktiviert. Jetzt öffnet sie die Verwaltung für den gewählten Eintrag.
+  Zum Entfernen einer Verknüpfung zeigt die App den Namen und wählt Nein vor.
+  Ein frisch angemeldetes Konto konnte beim Zurücksetzen des Dialogs mit
+  einer abgebrochenen Anmeldung verwechselt werden. Jetzt wird der Dialog
+  vor dem Entfernen der Verknüpfung zurückgesetzt.
+* Fünf gezielte Qt-Prüfungen bestanden. Ein Wechsel des Eintrags, ein
+  eingehängter Ort, ein gespeicherter Transfer oder ein laufender Login
+  während der Bestätigung verhinderten jeweils das Entfernen. Alle 20
+  Sprachkataloge stimmen mit dem Generator und den Linux-Ergänzungen überein.
+* Der erste Pakettreiber suchte die Bestätigung nur als Dialog. Die Oberfläche
+  meldet sie als Alert. Danach bestätigte der Test die Vorauswahl mit Enter,
+  prüfte beide Einträge und entfernte anschliessend nur QA Second. Nach dem
+  Neustart blieb QA First erhalten. Beim Aufräumen leerte Esc den Filter
+  und das Schliessen des Dialogs lief ins Zeitlimit.
+* Der Folgelauf übernahm die geprüften Einstellungen und dieselbe synthetische
+  Konfiguration in einem frischen Profil. QA First wurde über «Bearbeiten»
+  in QA Renamed umbenannt. Die Liste zeigte nach erneutem regulärem Start
+  genau diesen Eintrag. Die Fenster liessen sich mit Alt+F4 schliessen.
+  Vor und nach beiden Änderungen blieb die SHA-256 der Konfiguration
+  `af162b2aa7754547d2eca1c00c390cc7ff49b663224f4b5828f8a749d8435587`.
+  Kein neuer Nachweis zum Datenbestand beim Live-Anbieter.
+
+### START-03 und fehlender Downloadordner
+
+[Linux-Job 161942503114](https://github.com/Niclas85/OpenCommander/actions/runs/52358040091/job/161942503114)
+zu `66bed35b` bestand mit 1926 automatisierten Tests und zwei Warnungen.
+Im [Installationsartefakt zu 9f56db28](https://github.com/Niclas85/OpenCommander/actions/runs/52358480686/artifacts/18077593201)
+bestanden sechs von sieben Szenarien. Bei START-03 wurde die Zuordnung
+gespeichert. Das Schliessen vor dem Neustart überschritt das Zeitlimit.
+Archiv-SHA-256 `6f83275d895b720f00e3894d1c98dc1ebdd4f4c5fe31f2351e5077e7dd7bbd06`.
+
+Der Screenshot zeigte unabhängig davon im rechten Fenster einen fehlenden
+Downloads-Ordner. Die Qt-Prüfung reproduzierte ausserdem den Wechsel ins
+Arbeitsverzeichnis bei leerer XDG-Angabe. Beide Fälle öffnen jetzt den
+persönlichen Ordner. Ein vorhandener Downloadordner, explizit angegebene
+Ordner und gespeicherte Pfade behalten ihr Verhalten. Die fünf Varianten
+sind geprüft. Ein Zusammenhang mit dem Timeout ist nicht belegt.
+
+[START-03 im korrigierten Paket bestanden](linux-nachweise-2026-12-28/start-03.json).
+GitHub `743c49d1d897f10fe7a4342ee96b93d83a5f35c6`, lokaler Commit mit
+identischem Git-Baum `2a03f1b16874047a7ef3a942e2635555f4439ddf`.
+SHA-256 des x86_64-Archivs
+`f50268da142a606385652cfe2d35a01663db49dfaf50645c9db8ed4a0719dd42`.
+Im privaten Ubuntu-Profil unter Xvfb und Openbox war zunächst Nautilus
+für Ordner zuständig. Nach Installation und Zustimmung schloss sich das
+Fenster mit Alt+F4. Beim Neustart erschien keine erneute Frage. Rechts war
+der persönliche Testordner sichtbar und Downloads war weiterhin nicht
+angelegt. GIO öffnete den Testordner im bestehenden OpenCommander-Fenster.
+Die Testdatei blieb bytegleich. Die Zuordnung der normalen Sitzung blieb
+unverändert. Der frühere Timeout mit Thunar bleibt separat dokumentiert.
