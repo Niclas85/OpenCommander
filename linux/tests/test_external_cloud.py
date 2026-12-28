@@ -86,6 +86,8 @@ def test_external_pcloud_listing_validates_the_real_config_section(tmp_path, mon
 def test_all_cloud_backends_error_recovery_and_cancellation(tmp_path, monkeypatch, kind):
     main = SimpleNamespace(state_dir=tmp_path / 'state')
     profile = dict(id='oc_fixture', kind=kind)
+    if kind == 'iclouddrive':
+        online_ui.private_config(main.state_dir).write_text('[oc_fixture]\ntype = iclouddrive\nservice = drive\n')
     script = tmp_path / 'rclone'
     script.write_text('#!/usr/bin/python3\nimport sys\nprint("couldn\'t decrypt password: PRIVATE_FIXTURE",file=sys.stderr)\nsys.exit(1)\n')
     script.chmod(0o700)

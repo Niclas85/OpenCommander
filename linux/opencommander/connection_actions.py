@@ -4,11 +4,46 @@ import threading
 
 from PySide6.QtCore import QStandardPaths, QUrl, Qt
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QFileDialog
+from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFileDialog, QLabel,
+                               QLineEdit, QVBoxLayout)
 
 from . import cloud_targets, cloud_trash
 from .operations import SafetyError
 from .transfer_store import capture_drop, mount_identity
+
+
+def show_provider_address(main, address):
+    """Keep the public address available when the desktop has no browser handler."""
+    dialog = QDialog(main)
+    dialog.setObjectName('providerAddress')
+    dialog.setAttribute(Qt.WA_DeleteOnClose)
+    dialog.setWindowTitle(main.tr_key('connection_provider_site'))
+    layout = QVBoxLayout(dialog)
+    notice = QLabel(main.tr_key('provider_browser_failed'))
+    notice.setWordWrap(True)
+    layout.addWidget(notice)
+    field = QLineEdit(address)
+    field.setReadOnly(True)
+    field.setLayoutDirection(Qt.LeftToRight)
+    field.setAccessibleName(dialog.windowTitle())
+    layout.addWidget(field)
+    buttons = QDialogButtonBox(QDialogButtonBox.Close)
+    close = buttons.button(QDialogButtonBox.Close)
+    close.setText(main.tr_key('close'))
+    close.setDefault(True)
+    buttons.rejected.connect(dialog.reject)
+    copy = buttons.addButton(main.tr_key('share_copy'), QDialogButtonBox.ActionRole)
+    copy.setAutoDefault(False)
+    copy.clicked.connect(lambda: QApplication.clipboard().setText(address))
+    layout.addWidget(buttons)
+    dialog.resize(min(520, main.screen().availableGeometry().width() - 24), dialog.sizeHint().height())
+    dialog.open()
+    field.selectAll()
+
+
+def open_provider_site(main, address):
+    if not QDesktopServices.openUrl(QUrl(address)):
+        show_provider_address(main, address)
 
 
 def populate(menu, pane):
@@ -48,7 +83,7 @@ def populate(menu, pane):
     if not profile.get('external'):
         add('connection_repair', lambda: main.edit_online_profile(profile, reconnect=True))
     if address := PROVIDER_HOME.get(profile['kind']):
-        add('connection_provider_site', lambda: QDesktopServices.openUrl(QUrl(address)))
+        add('connection_provider_site', lambda: open_provider_site(main, address))
     menu.addSeparator()
     add('path_up', pane.up, enabled=pane.parent_folder(connection) is not None)
     add('new_folder', main.new_folder, enabled=writable)
@@ -134,20 +169,17 @@ def offer_online_trash(main, entries, parent=None):
 
     candidates = [providers(entry) for entry in entries]
     kind = next(iter(candidates[0])) if all(len(c) == 1 and c == candidates[0] for c in candidates) else None
-    de = main.language == 'de'
     title = cloud_trash.PROVIDER_NAMES.get(kind, main.tr_key('provider_trash'))
     box = QMessageBox(QMessageBox.Information, title, main.tr_key('provider_trash_use_online'),
                       QMessageBox.Cancel, parent or main)
     box.setTextFormat(Qt.PlainText)
-    box.setInformativeText('Es wurde nichts gelöscht. Prüfe das Konto und wähle die Elemente dort erneut aus.'
-                           if de else 'Nothing was deleted. Check the account and select the items there again.')
+    box.setInformativeText(main.tr_key('sync_trash_reselect'))
     cancel = box.button(QMessageBox.Cancel)
     cancel.setText(main.tr_key('cancel'))
     box.setDefaultButton(cancel)
     box.setEscapeButton(cancel)
     profiles = [p for p in main.online_profiles if p['kind'] == kind]
-    label = ('Online-Ort öffnen' if de else 'Open online location') if len(profiles) == 1 else (
-        'Verbindungen öffnen' if de else 'Open connections')
+    label = main.tr_key('sync_open_online' if len(profiles) == 1 else 'sync_open_connections')
     online = box.addButton(label, QMessageBox.ActionRole)
     web = box.addButton(main.tr_key('restore_provider_trash'), QMessageBox.ActionRole) if kind else None
     box.exec()
@@ -159,5 +191,4 @@ def offer_online_trash(main, entries, parent=None):
         else:
             main.connections()
     elif web and box.clickedButton() is web:
-        if not QDesktopServices.openUrl(QUrl(PROVIDER_HOME[kind])):
-            main.status.setText(PROVIDER_HOME[kind])
+        open_provider_site(main, PROVIDER_HOME[kind])

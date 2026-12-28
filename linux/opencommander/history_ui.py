@@ -2,8 +2,8 @@
 from pathlib import Path
 import stat
 import threading
-from PySide6.QtCore import QEvent, Qt, QSize, QThreadPool, QTimer, QUrl
-from PySide6.QtGui import QPixmap, QDesktopServices
+from PySide6.QtCore import QEvent, Qt, QSize, QThreadPool, QTimer
+from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTextEdit,
                                QDialog, QDialogButtonBox, QListWidget, QListWidgetItem, QSizePolicy)
 from shiboken6 import isValid
@@ -182,15 +182,20 @@ class HistoryCard(QWidget):
         status = tr('history_partial' if partial else 'history_saved')
         if operation.get('archive_failures') and not records:
             status = tr('history_archive_failed')
+        pending = operation.get('trash_unconfirmed', [])
         if provider_trash:
-            status = tr('history_partial_trash' if partial else 'history_provider_trash')
+            status = tr('history_partial_trash' if partial or pending else 'history_provider_trash')
+            if pending and not records:
+                status = tr('history_trash_unconfirmed')
         entries = {'de': ('Eintrag', 'Einträge'), 'en': ('entry', 'entries')}.get(main.language)
         entry_label = entries[len(records) != 1] if entries else tr('items')
-        state = QLabel(tr('transfer_state_blocked') if operation.get('blocked_key') else
-                       f'{len(records)} {entry_label} · {status}')
+        count = f'{len(records)}/{len(records) + len(pending)}' if pending else f'{len(records)} {entry_label}'
+        state = QLabel(tr('transfer_state_blocked') if operation.get('blocked_key') else f'{count} · {status}')
         body.addWidget(state)
-        summary = QLabel(self.path_label(records[0]['source']) + '\n→ ' +
-                         self.path_label(records[0]['destination']) if records else '')
+        route = pending[0] if pending else ''
+        if records:
+            route = self.path_label(records[0]['source']) + '\n→ ' + self.path_label(records[0]['destination'])
+        summary = QLabel(route)
         summary.setObjectName('historyRoute')
         summary.setWordWrap(True)
         summary.setMaximumHeight(34)
@@ -226,9 +231,10 @@ class HistoryCard(QWidget):
             kind = operation.get('provider')
             address = WEBSITES.get(kind)
             if address:
+                from .connection_actions import open_provider_site
                 browser = QPushButton(main.tr_key('restore_provider_trash'))
                 browser.setToolTip(tr('provider_trash_restore_hint').format(provider=PROVIDER_NAMES.get(kind, kind)))
-                browser.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(address)))
+                browser.clicked.connect(lambda: open_provider_site(main, address))
                 buttons.addWidget(browser)
         else:
             if pending_drive:

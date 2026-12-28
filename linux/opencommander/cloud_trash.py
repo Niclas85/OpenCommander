@@ -427,6 +427,11 @@ def execute(main, profile, entries, engine, *, acknowledged=None):
                 command = ['rc', '--loopback', '--', 'operations/purge', 'fs=' + scope['remote'], 'remote=' + folder]
             else:
                 command = ['deletefile', '--', scoped_remote(scope, relative)]
+            if not operation['records']:
+                # A lost first reply is ambiguous too. Persist the planned
+                # selection before the provider can change anything.
+                engine.prepare_provider_trash(operation, [item.name for _, item in targets])
+                engine.check_cancel()
             try:
                 command = base + flags + command
                 env = environment()
@@ -449,9 +454,6 @@ def execute(main, profile, entries, engine, *, acknowledged=None):
         confirmed = len(operation['records'])
         if not confirmed:
             raise
-        # The failing call may have reached the provider. Keep unconfirmed
-        # names separate from acknowledged records, including after a restart.
-        operation['trash_unconfirmed'] = [entry.name for _, entry in targets[confirmed:]]
         raise SafetyError(f'{confirmed}/{len(targets)} · {error}') from None
     finally:
         engine.finish(operation)

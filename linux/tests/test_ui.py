@@ -5616,7 +5616,7 @@ def test_history_recovery_filter_restores_only_opencommander_trash(window, app, 
     assert recovery_path.read_bytes() == b'Zeile 1\nZeile 2\n'
 
     urls = []
-    monkeypatch.setattr(history_ui.QDesktopServices, 'openUrl', lambda url: urls.append(url.toString()) or True)
+    monkeypatch.setattr('PySide6.QtGui.QDesktopServices.openUrl', lambda url: urls.append(url.toString()) or True)
     window.history_dock.show()
     history = window.history_panel
     wait(app, lambda: 0 in history.cards)
@@ -14183,7 +14183,7 @@ def test_provider_trash_action_checks_transfer_paths_and_offers_web_restore(wind
     card = history_ui.HistoryCard(window, operation)
     assert provider in card.title
     urls = []
-    monkeypatch.setattr(history_ui.QDesktopServices, 'openUrl', lambda url: urls.append(url.toString()) or True)
+    monkeypatch.setattr('PySide6.QtGui.QDesktopServices.openUrl', lambda url: urls.append(url.toString()) or True)
     next(button for button in card.findChildren(QPushButton)
          if button.text() == window.tr_key('restore_provider_trash')).click()
     assert urls == [cloud_trash.WEBSITES[kind]]
@@ -14229,6 +14229,41 @@ def test_provider_trash_confirm_lists_items_and_defaults_to_cancel(window, accep
     assert safe_default and caption == window.tr_key('provider_trash')
     assert 'QA 0' in summary and '(+1)' in summary
     assert details.splitlines() == [entry.name for entry in entries]
+
+
+@pytest.mark.parametrize('kind,language', [('pcloud', 'de'), ('dropbox', 'fr'), ('drive', 'ar'),
+                                          ('onedrive', 'en'), ('iclouddrive', 'zh-Hans')])
+def test_unconfirmed_trash_exposes_public_address_when_browser_fails(window, app, monkeypatch, kind, language):
+    from PySide6.QtWidgets import QDialog, QLabel, QLineEdit, QPushButton, QDialogButtonBox
+    from opencommander import history_ui
+
+    window.change_language(language)
+    pending = dict(label='provider_trash', provider=kind, records=[], time=1, id='example',
+                   trash_unconfirmed=['QA.txt', 'QA folder'])
+    card = history_ui.HistoryCard(window, pending)
+    assert card.undo_button.isHidden()
+    assert any('0/2' in label.text() and window.tr_key('history_trash_unconfirmed') in label.text()
+               for label in card.findChildren(QLabel))
+    calls = []
+    monkeypatch.setattr('PySide6.QtGui.QDesktopServices.openUrl', lambda url: calls.append(url.toString()) or False)
+    app.clipboard().setText('QA clipboard')
+    next(button for button in card.findChildren(QPushButton)
+         if button.text() == window.tr_key('restore_provider_trash')).click()
+    dialog = window.findChild(QDialog, 'providerAddress')
+    assert dialog is not None and dialog.isVisible()
+    field = dialog.findChild(QLineEdit)
+    address = history_ui.WEBSITES[kind]
+    assert calls == [address] and field.text() == address and field.isReadOnly()
+    assert field.layoutDirection() == Qt.LeftToRight
+    assert app.clipboard().text() == 'QA clipboard'
+    assert dialog.findChild(QLabel).text() == window.tr_key('provider_browser_failed')
+    buttons = dialog.findChild(QDialogButtonBox)
+    copy = next(button for button in buttons.buttons() if button.text() == window.tr_key('share_copy'))
+    copy.click()
+    assert app.clipboard().text() == address and calls == [address]
+    buttons.button(QDialogButtonBox.Close).click()
+    assert not dialog.isVisible()
+    card.deleteLater()
 
 
 def test_partial_provider_trash_updates_visible_rows_and_keeps_replacement(window, app, monkeypatch):

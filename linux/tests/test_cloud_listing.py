@@ -186,6 +186,8 @@ def test_first_cloud_listing_recovers_after_provider_rate_limits(tmp_path, monke
     monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: str(script))
     main = SimpleNamespace(state_dir=tmp_path / 'state')
     profile = dict(id='oc_fixture', kind=kind)
+    if kind == 'iclouddrive':
+        online_ui.private_config(main.state_dir).write_text('[oc_fixture]\ntype = iclouddrive\nservice = drive\n')
     root = online_ui.mount_path(main.state_dir, profile['id'])
     rows = online_ui.list_cloud(main, profile, root, FastCancel())
     assert [row.name for row in rows] == ['photo.jpg'] and not rows.warning

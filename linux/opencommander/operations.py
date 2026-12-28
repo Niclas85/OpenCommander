@@ -554,14 +554,28 @@ class FileEngine:
                     operation['error_key'] = key
                 else:
                     operation.pop('error_key', None)
-            if not operation['records'] and not operation.get('archive_failures'):
+            if not operation['records'] and not operation.get('archive_failures') and not operation.get('trash_unconfirmed'):
                 self.history.remove(operation)
             self.save()
+
+    def prepare_provider_trash(self, operation, names):
+        with self.history_lock:
+            operation['trash_unconfirmed'] = names
+            try:
+                self.save()
+            except Exception:
+                operation.pop('trash_unconfirmed')
+                raise
 
     def record_provider_trash(self, operation, source, provider):
         # The provider owns the recovery item. Keep an audit entry without
         # opening or copying the file or promising local Undo.
         with self.history_lock:
+            pending = operation.get('trash_unconfirmed', ())
+            if len(pending) > 1:
+                operation['trash_unconfirmed'] = pending[1:]
+            else:
+                operation.pop('trash_unconfirmed', None)
             operation['records'].append({'source': str(source), 'destination': provider,
                                          'kind': 'provider_trash', 'backup': None,
                                          'snapshot': None, 'reverted': False})
@@ -569,7 +583,7 @@ class FileEngine:
 
     @property
     def can_undo(self):
-        operation = next((row for row in reversed(self.history) if row['records']), None)
+        operation = self.undo_target()
         return operation is not None and operation['label'] != 'provider_trash'
 
     def check_cancel(self):
@@ -966,7 +980,8 @@ class FileEngine:
     def undo_target(self, operation_id=None):
         with self.history_lock:
             return next((row for row in reversed(self.history)
-                         if row['records'] and (operation_id is None or row['id'] == operation_id)), None)
+                         if (row['records'] or row.get('trash_unconfirmed'))
+                         and (operation_id is None or row['id'] == operation_id)), None)
 
     def undo(self, operation_id=None, *, webdav_main=None):
         operation = self.undo_target(operation_id)

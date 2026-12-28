@@ -517,6 +517,62 @@ def test_provider_trash_refuses_ambiguous_changed_or_unverified_selection(tmp_pa
     assert not calls and not engine.history
 
 
+def test_provider_trash_requires_durable_plan_before_first_request(tmp_path, monkeypatch):
+    from opencommander.operations import RecoveryStorageError
+
+    main, profile, _, entries, _, _, calls = trash_fixture(tmp_path, monkeypatch, 'drive')
+    engine = FileEngine(main.state_dir)
+    save = engine.save
+
+    def unavailable():
+        if engine.history and engine.history[-1].get('trash_unconfirmed'):
+            raise RecoveryStorageError()
+        save()
+
+    monkeypatch.setattr(engine, 'save', unavailable)
+    with pytest.raises(RecoveryStorageError):
+        cloud_trash.execute(main, profile, entries, engine)
+    assert not calls and not engine.history and not FileEngine(main.state_dir).history
+
+
+def test_trash_dialog_labels_in_every_desktop_language():
+    from opencommander.i18n import desktop_locales, text
+    for code, locale in desktop_locales().items():
+        for key in ('provider_browser_failed', 'sync_open_online', 'sync_open_connections',
+                    'sync_trash_reselect', 'history_trash_unconfirmed', 'share_copy'):
+            assert text(code, key) == locale['messages'][key] and text(code, key).strip()
+
+
+@pytest.mark.parametrize('confirmed', [0, 1])
+def test_provider_trash_persists_outstanding_names_before_dispatch(tmp_path, monkeypatch, confirmed):
+    from opencommander.history_ui import describe
+    main, profile, _, entries, _, _, _ = trash_fixture(tmp_path, monkeypatch, 'onedrive')
+    engine = FileEngine(main.state_dir)
+    earlier = engine.begin('copy')
+    earlier['records'].append(dict(source='from', destination='to', kind='copy'))
+    engine.finish(earlier)
+    observations = []
+
+    def respond(command, **kwargs):
+        pending = FileEngine(main.state_dir).history[-1]
+        observations.append((len(pending['records']), pending.get('trash_unconfirmed')))
+        return SimpleNamespace(returncode=int(len(observations) > confirmed))
+
+    monkeypatch.setattr(cloud_trash.subprocess, 'run', respond)
+    with pytest.raises(SafetyError, match='not confirmed'):
+        cloud_trash.execute(main, profile, entries, engine)
+    names = [entry.name for entry in entries]
+    assert observations == [(n, names[n:]) for n in range(confirmed + 1)]
+    reopened = FileEngine(main.state_dir)
+    assert len(reopened.history) == 2 and not reopened.can_undo
+    pending = reopened.history[-1]
+    assert pending['trash_unconfirmed'] == names[confirmed:]
+    assert len(pending['records']) == confirmed
+    assert all(name in describe(pending, 'en') for name in names)
+    assert reopened.undo_target() == pending
+    assert reopened.undo_target(earlier['id']) == earlier
+
+
 def test_provider_trash_records_confirmed_items_when_second_request_fails(tmp_path, monkeypatch):
     main, profile, _, entries, _, _, calls = trash_fixture(tmp_path, monkeypatch, 'onedrive')
     engine = FileEngine(main.state_dir)

@@ -328,7 +328,12 @@
         "fuse_device": "Das Gerät /dev/fuse fehlt. Prüfe, ob diese Sitzung FUSE unterstützt.",
         "fuse_denied": "Linux blockiert das Einhängen. Prüfe die FUSE-Berechtigungen dieser Sitzung. Die Anmeldung bleibt erhalten.",
         "connection_retry": "Verbindung reparieren",
-        "cloud_vault_note": "Neue Cloud-Anmeldungen werden im Linux-Schlüsselbund gespeichert."
+        "cloud_vault_note": "Neue Cloud-Anmeldungen werden im Linux-Schlüsselbund gespeichert.",
+        "provider_browser_failed": "Der Browser konnte nicht geöffnet werden. Kopiere den Link und öffne ihn im Browser.",
+        "sync_trash_reselect": "Es wurde nichts gelöscht. Prüfe das Konto und wähle die Elemente dort erneut aus.",
+        "sync_open_online": "Online-Ort öffnen",
+        "sync_open_connections": "Verbindungen öffnen",
+        "history_trash_unconfirmed": "Für diese Elemente fehlt die Bestätigung"
       }
     },
     "en": {
@@ -658,7 +663,12 @@
         "fuse_device": "Missing /dev/fuse. Check that this session supports FUSE.",
         "fuse_denied": "Linux blocked the mount. Check FUSE permissions for this session. Your sign-in is preserved.",
         "connection_retry": "Repair connection",
-        "cloud_vault_note": "New cloud sign-ins are saved in the Linux keyring."
+        "cloud_vault_note": "New cloud sign-ins are saved in the Linux keyring.",
+        "provider_browser_failed": "The browser could not be opened. Copy the link and open it in your browser.",
+        "sync_trash_reselect": "Nothing was deleted. Check the account and select the items there again.",
+        "sync_open_online": "Open online location",
+        "sync_open_connections": "Open connections",
+        "history_trash_unconfirmed": "No confirmation for these items"
       }
     },
     "fr": {
@@ -1090,7 +1100,12 @@
         "fuse_device": "/dev/fuse est absent. Vérifiez la prise en charge de FUSE dans cette session.",
         "fuse_denied": "Linux bloque le montage. Vérifiez les droits FUSE de cette session. Votre connexion est conservée.",
         "connection_retry": "Réparer la connexion",
-        "cloud_vault_note": "Les nouvelles connexions cloud sont enregistrées dans le trousseau Linux."
+        "cloud_vault_note": "Les nouvelles connexions cloud sont enregistrées dans le trousseau Linux.",
+        "provider_browser_failed": "Impossible d’ouvrir le navigateur. Copiez le lien et ouvrez-le dans votre navigateur.",
+        "sync_trash_reselect": "Aucun élément supprimé. Vérifiez le compte et sélectionnez à nouveau les éléments.",
+        "sync_open_online": "Ouvrir l’emplacement en ligne",
+        "sync_open_connections": "Ouvrir les connexions",
+        "history_trash_unconfirmed": "Aucune confirmation pour ces éléments"
       }
     },
     "es": {
@@ -1483,7 +1498,12 @@
         "fuse_device": "Falta /dev/fuse. Comprueba si esta sesión admite FUSE.",
         "fuse_denied": "Linux bloqueó el montaje. Comprueba los permisos de FUSE de esta sesión. Se conserva el inicio de sesión.",
         "connection_retry": "Reparar conexión",
-        "cloud_vault_note": "Los nuevos accesos a la nube se guardan en el llavero de Linux."
+        "cloud_vault_note": "Los nuevos accesos a la nube se guardan en el llavero de Linux.",
+        "provider_browser_failed": "No se pudo abrir el navegador. Copia el enlace y ábrelo en tu navegador.",
+        "sync_trash_reselect": "No se ha eliminado nada. Comprueba la cuenta y vuelve a seleccionar los elementos.",
+        "sync_open_online": "Abrir ubicación en línea",
+        "sync_open_connections": "Abrir conexiones",
+        "history_trash_unconfirmed": "No hay confirmación para estos elementos"
       }
     },
     "it": {
@@ -1876,7 +1896,12 @@
         "fuse_device": "Manca /dev/fuse. Verifica che la sessione supporti FUSE.",
         "fuse_denied": "Linux ha bloccato il montaggio. Controlla i permessi FUSE della sessione. L’accesso è conservato.",
         "connection_retry": "Ripara connessione",
-        "cloud_vault_note": "I nuovi accessi al cloud sono salvati nel portachiavi di Linux."
+        "cloud_vault_note": "I nuovi accessi al cloud sono salvati nel portachiavi di Linux.",
+        "provider_browser_failed": "Impossibile aprire il browser. Copia il link e aprilo nel browser.",
+        "sync_trash_reselect": "Nessun elemento eliminato. Verifica l’account e seleziona di nuovo gli elementi.",
+        "sync_open_online": "Apri posizione online",
+        "sync_open_connections": "Apri connessioni",
+        "history_trash_unconfirmed": "Nessuna conferma per questi elementi"
       }
     },
     "pt": {
@@ -2269,7 +2294,12 @@
         "fuse_device": "Falta /dev/fuse. Verifique se esta sessão suporta FUSE.",
         "fuse_denied": "O Linux bloqueou a montagem. Verifique as permissões FUSE da sessão. O início de sessão é mantido.",
         "connection_retry": "Reparar ligação",
-        "cloud_vault_note": "Os novos acessos à nuvem são guardados no chaveiro do Linux."
+        "cloud_vault_note": "Os novos acessos à nuvem são guardados no chaveiro do Linux.",
+        "provider_browser_failed": "Não foi possível abrir o navegador. Copie o link e abra-o no navegador.",
+        "sync_trash_reselect": "Nada foi eliminado. Verifique a conta e volte a selecionar os itens.",
+        "sync_open_online": "Abrir localização online",
+        "sync_open_connections": "Abrir ligações",
+        "history_trash_unconfirmed": "Sem confirmação para estes itens"
       }
     },
     "nl": {
@@ -2662,7 +2692,12 @@
         "fuse_device": "/dev/fuse ontbreekt. Controleer of deze sessie FUSE ondersteunt.",
         "fuse_denied": "Linux blokkeert het aankoppelen. Controleer de FUSE-rechten van deze sessie. Je blijft aangemeld.",
         "connection_retry": "Verbinding herstellen",
-        "cloud_vault_note": "Nieuwe cloudaanmeldingen worden opgeslagen in de Linux-sleutelbos."
+        "cloud_vault_note": "Nieuwe cloudaanmeldingen worden opgeslagen in de Linux-sleutelbos.",
+        "provider_browser_failed": "De browser kon niet worden geopend. Kopieer de link en open deze in je browser.",
+        "sync_trash_reselect": "Er is niets verwijderd. Controleer het account en selecteer de items daar opnieuw.",
+        "sync_open_online": "Online locatie openen",
+        "sync_open_connections": "Verbindingen openen",
+        "history_trash_unconfirmed": "Geen bevestiging voor deze items"
       }
     },
     "zh-Hans": {
@@ -3094,7 +3129,12 @@
         "fuse_device": "缺少 /dev/fuse。请检查当前会话是否支持 FUSE。",
         "fuse_denied": "Linux 已阻止挂载。请检查当前会话的 FUSE 权限。登录信息已保留。",
         "connection_retry": "修复连接",
-        "cloud_vault_note": "新的云端登录信息保存在 Linux 密钥环中。"
+        "cloud_vault_note": "新的云端登录信息保存在 Linux 密钥环中。",
+        "provider_browser_failed": "无法打开浏览器。请复制链接并在浏览器中打开。",
+        "sync_trash_reselect": "未删除任何项目。请核对账户，然后在该账户中重新选择项目。",
+        "sync_open_online": "打开在线位置",
+        "sync_open_connections": "打开连接",
+        "history_trash_unconfirmed": "这些项目尚未得到确认"
       }
     },
     "ja": {
@@ -3487,7 +3527,12 @@
         "fuse_device": "/dev/fuse がありません。このセッションが FUSE をサポートするか確認してください。",
         "fuse_denied": "Linux がマウントを拒否しました。セッションの FUSE 権限を確認してください。ログイン情報は保持されます。",
         "connection_retry": "接続を修復",
-        "cloud_vault_note": "新しいクラウドのログイン情報は Linux キーリングに保存されます。"
+        "cloud_vault_note": "新しいクラウドのログイン情報は Linux キーリングに保存されます。",
+        "provider_browser_failed": "ブラウザーを開けませんでした。リンクをコピーしてブラウザーで開いてください。",
+        "sync_trash_reselect": "何も削除されていません。アカウントを確認し、そこで項目を選択し直してください。",
+        "sync_open_online": "オンラインの場所を開く",
+        "sync_open_connections": "接続を開く",
+        "history_trash_unconfirmed": "これらの項目は未確認です"
       }
     },
     "ko": {
@@ -3880,7 +3925,12 @@
         "fuse_device": "/dev/fuse가 없습니다. 이 세션에서 FUSE를 지원하는지 확인하세요.",
         "fuse_denied": "Linux가 마운트를 차단했습니다. 세션의 FUSE 권한을 확인하세요. 로그인은 유지됩니다.",
         "connection_retry": "연결 복구",
-        "cloud_vault_note": "새 클라우드 로그인 정보는 Linux 키링에 저장됩니다."
+        "cloud_vault_note": "새 클라우드 로그인 정보는 Linux 키링에 저장됩니다.",
+        "provider_browser_failed": "브라우저를 열 수 없습니다. 링크를 복사해 브라우저에서 여세요.",
+        "sync_trash_reselect": "삭제된 항목이 없습니다. 계정을 확인하고 해당 계정에서 항목을 다시 선택하세요.",
+        "sync_open_online": "온라인 위치 열기",
+        "sync_open_connections": "연결 열기",
+        "history_trash_unconfirmed": "이 항목들은 아직 확인되지 않았습니다"
       }
     },
     "ar": {
@@ -4312,7 +4362,12 @@
         "fuse_device": "الجهاز ‎/dev/fuse غير موجود. تحقّق من دعم الجلسة لنظام FUSE.",
         "fuse_denied": "منع Linux التركيب. تحقّق من أذونات FUSE للجلسة. يبقى تسجيل الدخول محفوظًا.",
         "connection_retry": "إصلاح الاتصال",
-        "cloud_vault_note": "تُحفظ بيانات تسجيل الدخول السحابية الجديدة في حلقة مفاتيح Linux."
+        "cloud_vault_note": "تُحفظ بيانات تسجيل الدخول السحابية الجديدة في حلقة مفاتيح Linux.",
+        "provider_browser_failed": "تعذّر فتح المتصفح. انسخ الرابط وافتحه في متصفحك.",
+        "sync_trash_reselect": "لم يُحذف أي عنصر. تحقّق من الحساب وحدّد العناصر فيه من جديد.",
+        "sync_open_online": "فتح الموقع عبر الإنترنت",
+        "sync_open_connections": "فتح الاتصالات",
+        "history_trash_unconfirmed": "لم يصل تأكيد لهذه العناصر"
       }
     },
     "hi": {
@@ -4705,7 +4760,12 @@
         "fuse_device": "/dev/fuse नहीं मिला। जाँचें कि सत्र में FUSE समर्थित है।",
         "fuse_denied": "Linux ने माउंट रोक दिया। सत्र की FUSE अनुमतियाँ जाँचें। लॉगिन सुरक्षित है।",
         "connection_retry": "कनेक्शन सुधारें",
-        "cloud_vault_note": "नए क्लाउड लॉगिन Linux कीरिंग में सहेजे जाते हैं।"
+        "cloud_vault_note": "नए क्लाउड लॉगिन Linux कीरिंग में सहेजे जाते हैं।",
+        "provider_browser_failed": "ब्राउज़र नहीं खुल सका। लिंक कॉपी करें और अपने ब्राउज़र में खोलें।",
+        "sync_trash_reselect": "कुछ भी नहीं हटाया गया। खाते की जाँच करें और वहाँ आइटम फिर से चुनें।",
+        "sync_open_online": "ऑनलाइन स्थान खोलें",
+        "sync_open_connections": "कनेक्शन खोलें",
+        "history_trash_unconfirmed": "इन आइटम की पुष्टि नहीं मिली"
       }
     },
     "ru": {
@@ -5098,7 +5158,12 @@
         "fuse_device": "Нет /dev/fuse. Проверьте поддержку FUSE в этом сеансе.",
         "fuse_denied": "Linux заблокировал подключение. Проверьте права FUSE в сеансе. Вход сохранён.",
         "connection_retry": "Восстановить подключение",
-        "cloud_vault_note": "Новые данные входа в облако сохраняются в связке ключей Linux."
+        "cloud_vault_note": "Новые данные входа в облако сохраняются в связке ключей Linux.",
+        "provider_browser_failed": "Не удалось открыть браузер. Скопируйте ссылку и откройте её в браузере.",
+        "sync_trash_reselect": "Ничего не удалено. Проверьте учётную запись и снова выберите в ней элементы.",
+        "sync_open_online": "Открыть онлайн-хранилище",
+        "sync_open_connections": "Открыть подключения",
+        "history_trash_unconfirmed": "Нет подтверждения для этих элементов"
       }
     },
     "tr": {
@@ -5491,7 +5556,12 @@
         "fuse_device": "/dev/fuse yok. Oturumun FUSE desteğini kontrol edin.",
         "fuse_denied": "Linux bağlamayı engelledi. Oturumun FUSE izinlerini kontrol edin. Oturum açma bilgileri korundu.",
         "connection_retry": "Bağlantıyı onar",
-        "cloud_vault_note": "Yeni bulut girişleri Linux anahtarlığında saklanır."
+        "cloud_vault_note": "Yeni bulut girişleri Linux anahtarlığında saklanır.",
+        "provider_browser_failed": "Tarayıcı açılamadı. Bağlantıyı kopyalayıp tarayıcınızda açın.",
+        "sync_trash_reselect": "Hiçbir öğe silinmedi. Hesabı kontrol edin ve öğeleri orada yeniden seçin.",
+        "sync_open_online": "Çevrimiçi konumu aç",
+        "sync_open_connections": "Bağlantıları aç",
+        "history_trash_unconfirmed": "Bu öğeler için onay alınmadı"
       }
     },
     "pl": {
@@ -5884,7 +5954,12 @@
         "fuse_device": "Brak /dev/fuse. Sprawdź obsługę FUSE w tej sesji.",
         "fuse_denied": "Linux zablokował montowanie. Sprawdź uprawnienia FUSE tej sesji. Logowanie zachowano.",
         "connection_retry": "Napraw połączenie",
-        "cloud_vault_note": "Nowe dane logowania do chmury są zapisywane w pęku kluczy Linuksa."
+        "cloud_vault_note": "Nowe dane logowania do chmury są zapisywane w pęku kluczy Linuksa.",
+        "provider_browser_failed": "Nie udało się otworzyć przeglądarki. Skopiuj link i otwórz go w przeglądarce.",
+        "sync_trash_reselect": "Nic nie usunięto. Sprawdź konto i ponownie wybierz na nim elementy.",
+        "sync_open_online": "Otwórz lokalizację online",
+        "sync_open_connections": "Otwórz połączenia",
+        "history_trash_unconfirmed": "Brak potwierdzenia dla tych elementów"
       }
     },
     "id": {
@@ -6277,7 +6352,12 @@
         "fuse_device": "/dev/fuse tidak ada. Periksa dukungan FUSE di sesi ini.",
         "fuse_denied": "Linux memblokir pemasangan. Periksa izin FUSE sesi ini. Login Anda tetap tersimpan.",
         "connection_retry": "Perbaiki koneksi",
-        "cloud_vault_note": "Login cloud baru disimpan di gantungan kunci Linux."
+        "cloud_vault_note": "Login cloud baru disimpan di gantungan kunci Linux.",
+        "provider_browser_failed": "Browser tidak dapat dibuka. Salin tautan dan buka di browser Anda.",
+        "sync_trash_reselect": "Tidak ada yang dihapus. Periksa akun dan pilih kembali item di sana.",
+        "sync_open_online": "Buka lokasi daring",
+        "sync_open_connections": "Buka koneksi",
+        "history_trash_unconfirmed": "Belum ada konfirmasi untuk item ini"
       }
     },
     "vi": {
@@ -6670,7 +6750,12 @@
         "fuse_device": "Thiếu /dev/fuse. Kiểm tra hỗ trợ FUSE của phiên này.",
         "fuse_denied": "Linux đã chặn thao tác gắn kết. Kiểm tra quyền FUSE của phiên này. Đăng nhập được giữ lại.",
         "connection_retry": "Sửa kết nối",
-        "cloud_vault_note": "Thông tin đăng nhập đám mây mới được lưu trong kho khóa Linux."
+        "cloud_vault_note": "Thông tin đăng nhập đám mây mới được lưu trong kho khóa Linux.",
+        "provider_browser_failed": "Không thể mở trình duyệt. Hãy sao chép liên kết và mở trong trình duyệt.",
+        "sync_trash_reselect": "Chưa xóa mục nào. Hãy kiểm tra tài khoản và chọn lại các mục trong tài khoản đó.",
+        "sync_open_online": "Mở vị trí trực tuyến",
+        "sync_open_connections": "Mở kết nối",
+        "history_trash_unconfirmed": "Chưa có xác nhận cho các mục này"
       }
     },
     "th": {
@@ -7063,7 +7148,12 @@
         "fuse_device": "ไม่พบ /dev/fuse ตรวจสอบว่าเซสชันนี้รองรับ FUSE หรือไม่",
         "fuse_denied": "Linux บล็อกการเมานต์ ตรวจสอบสิทธิ์ FUSE ของเซสชันนี้ ข้อมูลการเข้าสู่ระบบยังคงอยู่",
         "connection_retry": "ซ่อมแซมการเชื่อมต่อ",
-        "cloud_vault_note": "ข้อมูลการเข้าสู่ระบบคลาวด์ใหม่จะบันทึกในพวงกุญแจ Linux"
+        "cloud_vault_note": "ข้อมูลการเข้าสู่ระบบคลาวด์ใหม่จะบันทึกในพวงกุญแจ Linux",
+        "provider_browser_failed": "เปิดเบราว์เซอร์ไม่ได้ โปรดคัดลอกลิงก์แล้วเปิดในเบราว์เซอร์",
+        "sync_trash_reselect": "ยังไม่ได้ลบรายการใด โปรดตรวจสอบบัญชีแล้วเลือกรายการอีกครั้งในบัญชีนั้น",
+        "sync_open_online": "เปิดตำแหน่งออนไลน์",
+        "sync_open_connections": "เปิดการเชื่อมต่อ",
+        "history_trash_unconfirmed": "ยังไม่ได้รับการยืนยันสำหรับรายการเหล่านี้"
       }
     },
     "uk": {
@@ -7456,7 +7546,12 @@
         "fuse_device": "Немає /dev/fuse. Перевірте підтримку FUSE у цьому сеансі.",
         "fuse_denied": "Linux заблокував монтування. Перевірте дозволи FUSE цього сеансу. Вхід збережено.",
         "connection_retry": "Відновити з’єднання",
-        "cloud_vault_note": "Нові дані входу до хмари зберігаються у в’язці ключів Linux."
+        "cloud_vault_note": "Нові дані входу до хмари зберігаються у в’язці ключів Linux.",
+        "provider_browser_failed": "Не вдалося відкрити браузер. Скопіюйте посилання й відкрийте його у браузері.",
+        "sync_trash_reselect": "Нічого не видалено. Перевірте обліковий запис і знову виберіть у ньому елементи.",
+        "sync_open_online": "Відкрити онлайн-сховище",
+        "sync_open_connections": "Відкрити підключення",
+        "history_trash_unconfirmed": "Немає підтвердження для цих елементів"
       }
     },
     "sv": {
@@ -7849,7 +7944,12 @@
         "fuse_device": "/dev/fuse saknas. Kontrollera att sessionen stöder FUSE.",
         "fuse_denied": "Linux blockerade monteringen. Kontrollera sessionens FUSE-behörigheter. Din inloggning sparas.",
         "connection_retry": "Reparera anslutning",
-        "cloud_vault_note": "Nya molninloggningar sparas i Linux-nyckelringen."
+        "cloud_vault_note": "Nya molninloggningar sparas i Linux-nyckelringen.",
+        "provider_browser_failed": "Det gick inte att öppna webbläsaren. Kopiera länken och öppna den i webbläsaren.",
+        "sync_trash_reselect": "Inget har tagits bort. Kontrollera kontot och välj objekten där igen.",
+        "sync_open_online": "Öppna onlineplats",
+        "sync_open_connections": "Öppna anslutningar",
+        "history_trash_unconfirmed": "Ingen bekräftelse för dessa objekt"
       }
     }
   }
