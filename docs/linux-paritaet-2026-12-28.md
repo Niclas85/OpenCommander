@@ -226,8 +226,13 @@ bestanden nach Korrektur der Testgeometrie auch ohne Bildschirm. Die
 13 Kontonamen- und Eigenschaftstests bestanden mit kontrollierten Antworten.
 Die Zahlen überlappen und werden nicht zum Fallzähler addiert.
 
-Der [CI-Nachtest für die Korrektur](https://github.com/Niclas85/OpenCommander/actions/runs/52344716338)
-steht bei Erstellung des Paketnachweises noch aus. Kein gezielter
+Der [Linux-Lauf zu 3dc000e4](https://github.com/Niclas85/OpenCommander/actions/runs/52344716338/job/161896733017)
+endete mit 1878 bestandenen und zwei fehlgeschlagenen automatisierten Tests.
+Der Fehler beim Ersetzen mit Hardlinks trat nicht mehr auf. Beide Fehler
+betrafen die iCloud-Testkonfiguration. Der lokale Nachtest zu baa5e051
+bestand für beide. Separat scheiterte der Desktop-Schritt START-03 mit
+Thunar. Details unten bei „Ausstehende Bestätigungen und Ordnerstandard“.
+Kein gezielter
 FILE-14- oder F6-Wiederanlauf. Die lokalen Prüfungen belegen keine vollständige
 Freigabe. Der öffentliche APT- und Snap-Stand blieb unverändert.
 
