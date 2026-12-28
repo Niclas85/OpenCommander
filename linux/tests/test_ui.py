@@ -131,6 +131,39 @@ def window(tmp_path, app):
     app.processEvents()
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux Secret Service')
+@pytest.mark.parametrize('retry', [True, False])
+def test_close_handles_unstored_cloud_renewal(window, app, monkeypatch, retry):
+    from PySide6.QtWidgets import QMessageBox
+    from opencommander import cloud_vault
+    profile = dict(id='oc_qa', kind='drive', name='QA', cloud_keyring=True)
+    window.online_profiles = [profile]
+    window.use_cloud_keyring = True
+    calls = []
+    def flush(state, profiles):
+        calls.append(list(profiles))
+        if len(calls) == 1:
+            raise OSError('PRIVATE_FIXTURE')
+    monkeypatch.setattr(cloud_vault, 'flush', flush)
+    try:
+        window.close()
+        wait(app, lambda: window.findChild(QMessageBox, 'cloudSaveOnExit') or not window.isVisible())
+        box = window.findChild(QMessageBox, 'cloudSaveOnExit')
+        assert box is not None and window.isVisible() and box.isVisible()
+        assert 'PRIVATE_FIXTURE' not in box.text()
+        assert box.defaultButton().text() == window.tr_key('retry_transfer_storage')
+        assert calls == [[profile]]
+        window.close()
+        assert window.isVisible()
+        choice = 'retry_transfer_storage' if retry else 'quit_without_cloud_save'
+        next(button for button in box.buttons() if button.text() == window.tr_key(choice)).click()
+        wait(app, lambda: not window.isVisible())
+        assert calls == [[profile]] * (2 if retry else 1)
+        assert window.online_profiles == [profile]
+    finally:
+        window.use_cloud_keyring = False
+
+
 def test_automatic_restore_pauses_cloud_copy_waiting_for_its_completion_card(window, monkeypatch):
     manager = window.transfers
     store = window.engine.transfers

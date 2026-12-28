@@ -107,17 +107,22 @@ def save(state, profile):
     path = session_path(state, identifier)
     with _lock:
         try:
-            value = path.read_bytes()
-            digest = hashlib.sha256(value).digest()
-            if _saved.get(path) == digest:
-                return
-            validate(path, identifier, expected_kind=profile['kind'])
-            # An atomic replacement by a renewing backend is picked up on the next pass.
-            if value != path.read_bytes():
-                raise OSError(UNAVAILABLE)
-            if not credential(state, identifier, 'store', value.decode('utf-8')):
-                raise OSError(UNAVAILABLE)
-            _saved[path] = digest
+            # A backend can renew the session while Secret Service is busy.
+            # At shutdown there may be no next timer tick to pick that up.
+            for _ in range(2):
+                value = path.read_bytes()
+                digest = hashlib.sha256(value).digest()
+                if _saved.get(path) == digest:
+                    return
+                validate(path, identifier, expected_kind=profile['kind'])
+                if value != path.read_bytes():
+                    continue
+                if not credential(state, identifier, 'store', value.decode('utf-8')):
+                    raise OSError(UNAVAILABLE)
+                _saved[path] = digest
+                if value == path.read_bytes():
+                    return
+            raise OSError(UNAVAILABLE)
         except (ValueError, RuntimeError, configparser.Error, OSError):
             raise OSError(UNAVAILABLE) from None
 

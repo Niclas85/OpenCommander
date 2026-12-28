@@ -4710,7 +4710,37 @@ class MainWindow(QMainWindow):
             QMenu::item:disabled {{ color: {muted}; }}
         ''')
 
+    def save_cloud_sessions_on_exit(self, profiles):
+        from . import cloud_vault
+        self.cloud_exit_pending = True
+        task = Task(lambda: cloud_vault.flush(self.state_dir, profiles))
+
+        def resume(allow_close):
+            self.cloud_exit_pending = False
+            self.cloud_exit_handled = allow_close
+            QTimer.singleShot(0, self.close)
+
+        def saved(_, error):
+            if not error:
+                resume(True)
+                return
+            box = QMessageBox(QMessageBox.Warning, 'OpenCommander', self.tr_key('cloud_exit_failed'),
+                              QMessageBox.NoButton, self)
+            box.setObjectName('cloudSaveOnExit')
+            box.setAttribute(Qt.WA_DeleteOnClose)
+            retry = box.addButton(self.tr_key('retry_transfer_storage'), QMessageBox.AcceptRole)
+            leave = box.addButton(self.tr_key('quit_without_cloud_save'), QMessageBox.DestructiveRole)
+            box.setDefaultButton(retry)
+            box.finished.connect(lambda _: resume(box.clickedButton() == leave))
+            box.open()
+
+        task.signals.result.connect(saved, Qt.QueuedConnection)
+        self.start_background(task)
+
     def closeEvent(self, event):
+        if getattr(self, 'cloud_exit_pending', False):
+            event.ignore()
+            return
         if self.busy and self.cancel_requested:
             self.status.setText('Abbruch wird abgeschlossen … / Finishing cancellation …')
             QTimer.singleShot(100, self.close)
@@ -4771,6 +4801,12 @@ class MainWindow(QMainWindow):
                     self.state_dir, profiles, self.engine.transfers.jobs())))
                 QTimer.singleShot(100, self.close)
                 event.ignore()
+                return
+        if getattr(self, 'use_cloud_keyring', False) and not getattr(self, 'cloud_exit_handled', False):
+            profiles = tuple(dict(p) for p in self.online_profiles if p.get('cloud_keyring'))
+            if profiles:
+                event.ignore()
+                self.save_cloud_sessions_on_exit(profiles)
                 return
         self.transfers.timer.stop()
         for pane in self.panes:

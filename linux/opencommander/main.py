@@ -322,7 +322,8 @@ def main():
                 window.close()
         QTimer.singleShot(2000, finish)
     result = app.exec()
-    if getattr(window, 'use_cloud_keyring', False):
+    # A desktop session may quit the event loop without closing the window.
+    if getattr(window, 'use_cloud_keyring', False) and not getattr(window, 'cloud_exit_handled', False):
         try:
             cloud_vault.flush(state, window.online_profiles)
         except OSError:

@@ -8,6 +8,32 @@ from opencommander import cloud_config, cloud_vault, server_connections
 pytestmark = pytest.mark.skipif(sys.platform != 'linux', reason='Linux Secret Service')
 
 
+def test_flush_catches_session_renewal_during_keyring_write(tmp_path, monkeypatch):
+    runtime = tmp_path / 'runtime'
+    runtime.mkdir(mode=0o700)
+    monkeypatch.setenv('XDG_RUNTIME_DIR', str(runtime))
+    monkeypatch.setattr('opencommander.transfer_store.mount_identity', lambda _: {'filesystem': 'tmpfs'})
+    profile = dict(id='oc_qa', kind='drive')
+    path = cloud_vault.begin(tmp_path, profile)
+    def renew(version):
+        server_connections.write_config(path, profile['id'], dict(type='drive',
+                                        token='{"access_token":"synthetic-' + version + '"}'))
+    stored = []
+    def backend(state, identifier, action, value=None):
+        if action == 'store':
+            stored.append(value)
+            if len(stored) == 1:
+                renew('second')
+            return True
+        return stored[-1]
+    monkeypatch.setattr(server_connections, 'keyring', backend)
+    renew('first')
+    cloud_vault.flush(tmp_path, [profile])
+    assert len(stored) == 2 and stored[-1] == path.read_text()
+    path.unlink()
+    assert 'synthetic-second' in cloud_vault.restore(tmp_path, profile).read_text()
+
+
 @pytest.mark.parametrize('kind', cloud_config.CLOUD_KINDS)
 def test_restore_changed_session_without_logging_in(tmp_path, monkeypatch, kind):
     runtime = tmp_path / 'runtime'
@@ -53,6 +79,36 @@ def test_restore_changed_session_without_logging_in(tmp_path, monkeypatch, kind)
     assert not path.exists() and previous == credentials
     monkeypatch.setattr(server_connections, 'keyring', backend)
     assert marker in cloud_vault.restore(state, profile).read_text()
+
+
+def test_failure_saving_one_login_does_not_prevent_other_saves(tmp_path, monkeypatch):
+    runtime = tmp_path / 'runtime'
+    runtime.mkdir(mode=0o700)
+    monkeypatch.setenv('XDG_RUNTIME_DIR', str(runtime))
+    monkeypatch.setattr('opencommander.transfer_store.mount_identity', lambda _: {'filesystem': 'tmpfs'})
+    profiles = [dict(id='oc_a', kind='drive'), dict(id='oc_b', kind='drive')]
+    for profile in profiles:
+        path = cloud_vault.begin(tmp_path, profile)
+        server_connections.write_config(path, profile['id'], dict(type='drive', token='{"access_token":"qa"}'))
+    calls = []
+    def backend(state, identifier, action, value=None):
+        calls.append(identifier)
+        if len(calls) == 1:
+            raise RuntimeError('temporary keyring failure')
+        return True
+    monkeypatch.setattr(server_connections, 'keyring', backend)
+    with pytest.raises(OSError):
+        cloud_vault.flush(tmp_path, profiles)
+    assert calls == ['cloud-oc_a', 'cloud-oc_b']
+    cloud_vault.flush(tmp_path, profiles)
+    assert calls == ['cloud-oc_a', 'cloud-oc_b', 'cloud-oc_a']
+
+
+def test_exit_prompt_in_every_desktop_language():
+    from opencommander.i18n import desktop_locales, text
+    for code, locale in desktop_locales().items():
+        for key in ('cloud_exit_failed', 'retry_transfer_storage', 'quit_without_cloud_save'):
+            assert text(code, key) == locale['messages'][key] and text(code, key).strip()
 
 
 def test_snap_refresh_keeps_keyring_scope_and_distinct_profiles(tmp_path, monkeypatch):
