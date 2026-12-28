@@ -2,6 +2,11 @@
 
 ## Linux-Abgleich vom 28. Dezember 2026
 
+[AUTH-07 und FUSE-Einrichtung](docs/linux-paritaet-2026-12-28.md#fuse-einrichtung-und-erneuter-verbindungsversuch)
+haben neue Teilnachweise im Paket und mit simulierter Anmeldung. Die
+Paketverwaltung öffnet sich nur auf ausdrücklichen Wunsch. START-03 mit
+Thunar und SERVER-01 auf dem Ubuntu-Runner sind für e4e38486 belegt.
+
 [TRASH-11 im Paket zu baa5e051](docs/linux-paritaet-2026-12-28.md#ausstehende-bestätigungen-und-ordnerstandard)
 zeigt ausstehende Bestätigungen in der Historie. Die pCloud-Adresse erreichte
 den lokalen Testempfänger. Die Live-Wiederherstellung bleibt offen.

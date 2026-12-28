@@ -329,3 +329,41 @@ zu `d1a6ecf9` belegt die Kontentrennung bei simuliertem Revisionswechsel,
 die Prüfung des flüchtigen Speichers und den Paketinhalt. Die
 Store-Installation und die Hostberechtigungen blieben unverändert.
 Der echte Start mit Schlüsselbundzugriff unter Snap-Isolation bleibt offen.
+
+## FUSE-Einrichtung und erneuter Verbindungsversuch
+
+GitHub `75e85cb97b91883db46971c6cda28e17855a9513`, lokal
+`468dbf4ab384962781d3c0bc4a67cf12f6261dae`, gemeinsamer Git-Baum
+`2d5f557fc9e2c88b9ec7e0afec24b58c3e2a4261`.
+SHA-256 des amd64-Archivs
+`9e4ba3eecc5aff1d4535d72c11dd0903af5bfdf65940926290dba78934c47aaa`.
+
+* Vier automatisierte X11-Fälle bestanden. Die App bietet bei fehlendem
+  Hilfsprogramm auf Ubuntu und Debian die Paketverwaltung an. Eine fehlende
+  Zuordnung führt zur manuellen Anleitung. Bei verweigertem Einhängen entfällt
+  die Paketaktion. Eine simulierte Dropbox-Anmeldung mit anschliessendem
+  Mount-Fehler ergab einen Anmeldeaufruf, zwei Mount-Aufrufe und genau ein
+  unverändertes Profil. Die neuen Texte sind in 20 Sprachen vorhanden.
+* Im über install-local.sh eingerichteten Paket öffnete der Klick auf einen
+  synthetischen Alias in der Orteleiste den Dialog. Im Suchpfad der App fehlte
+  das Hilfsprogramm absichtlich. Erst nach dem Klick empfing das isolierte
+  Ersatzprogramm `apt:fuse3`. Die Wiederholung zeigte erneut den FUSE-Hinweis.
+  Konfiguration und Datei blieben bytegleich, die App schloss regulär.
+  SHA-256 der Datei `c836b4e656f974b4f0195cf8732db50c7c0291f7cd5250885bc0bdce306fddcf`.
+  Es gab keine Systeminstallation. Das lokale Einhängen für die fünf
+  Live-Konten bleibt offen.
+
+### Nachtest der Ordnerzuordnung und SFTP
+
+Der [Paketbeleg für die Installation](https://github.com/Niclas85/OpenCommander/actions/runs/52347259029/artifacts/18071937318)
+für `e4e38486b2e4dcffb15e3aeb070d9380a370ec15` enthält sieben bestandene
+Szenarien (START-02, START-03, START-04, START-05, START-07, START-10,
+NAV-02). START-03 mit Thunar bestätigte nach Neustart OpenCommander als
+Ordnerstandard und öffnete den Zielordner. Der frühere Timeout trat in
+diesem Lauf nicht auf. Die Ursache bleibt ungeklärt.
+
+[SERVER-01](https://github.com/Niclas85/OpenCommander/actions/runs/52347259029/artifacts/18072865535)
+bestand auf dem Ubuntu-Runner mit demselben Paket. Upload und Download
+stimmten lokal und über SFTP per SHA-256 überein. Die Anmeldung wurde
+in diesem Test nicht gespeichert. SHA-256 des Pakets beider Nachweise
+`a9a677f1b9732dbcbaaff27cbb84655643f7a13e610857535044b1681f2dee9a`.
