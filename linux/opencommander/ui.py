@@ -567,7 +567,7 @@ class FolderTree(QTreeView):
 
 
 class Pane(QFrame):
-    def __init__(self, main, number, directory, start_directory=None):
+    def __init__(self, main, number, directory, start_directory=None, *, default_downloads=False):
         super().__init__()
         self.main, self.number = main, number
         self.directory, self.archive, self.prefix = Path(directory), None, ''
@@ -576,6 +576,7 @@ class Pane(QFrame):
         self.archive_stamp = None
         self.navigation, self.nav_index = [], -1
         self.generation = 0
+        self.default_downloads = default_downloads
         self.load_cancel = threading.Event()
         self.remote = False
         self.smb_thumbnail_mount = None
@@ -1292,6 +1293,13 @@ class Pane(QFrame):
                 return
             self.loading_bar.hide()
             self.stop_loading.hide()
+            # An XDG default can name a directory that was never created.
+            # Use the first asynchronous listing instead of probing on the UI thread.
+            if (self.default_downloads and generation == 1 and not remote and not archive
+                    and isinstance(error, (FileNotFoundError, NotADirectoryError)) and directory != Path.home()):
+                self.navigation[self.nav_index] = (Path.home(), None, '')
+                self.navigate(Path.home(), remember=False, activate=False, reconnect=False)
+                return
             if confirmed is not None:
                 self.restoring_parent = None
                 if self.tree.model() is self.cloud_tree:
@@ -1686,9 +1694,12 @@ class MainWindow(QMainWindow):
         split.setHandleWidth(7)
         downloads = Path(QStandardPaths.writableLocation(QStandardPaths.DownloadLocation))
         from .platform_support import root_directory
-        defaults = [left or self.settings.value('pane1', str(root_directory())), right or self.settings.value('pane2', str(downloads or Path.home()))]
+        use_downloads = (sys.platform == 'linux' and right is None and downloads.is_absolute()
+                         and not self.settings.contains('pane2') and not self.settings.contains('pane2_tabs_v1'))
+        defaults = [left or self.settings.value('pane1', str(root_directory())),
+                    right or self.settings.value('pane2', str(downloads if downloads.is_absolute() else Path.home()))]
         for index, (path, start_directory) in enumerate(zip(defaults, (left, right)), 1):
-            pane = Pane(self, index, Path(path), start_directory)
+            pane = Pane(self, index, Path(path), start_directory, default_downloads=index == 2 and use_downloads)
             self.panes.append(pane)
             split.addWidget(pane)
         split.setSizes([700, 700])

@@ -2424,6 +2424,51 @@ def test_filter_language_and_theme(window, app):
     assert window.dark != previous
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux first-run Downloads folder')
+@pytest.mark.parametrize('mode', ['missing', 'empty', 'present', 'explicit', 'saved'])
+def test_first_run_downloads_fallback(tmp_path, app, monkeypatch, mode):
+    from PySide6.QtCore import QSettings, QStandardPaths
+    from opencommander import ui
+    home = tmp_path / 'home'
+    home.mkdir()
+    left = tmp_path / 'left'
+    left.mkdir()
+    state = tmp_path / 'state'
+    state.mkdir()
+    downloads = home / 'Downloads'
+    monkeypatch.setenv('HOME', str(home))
+    class Paths(QStandardPaths):
+        @staticmethod
+        def writableLocation(key):
+            if key == QStandardPaths.DownloadLocation:
+                return '' if mode == 'empty' else str(downloads)
+            return QStandardPaths.writableLocation(key)
+    monkeypatch.setattr(ui, 'QStandardPaths', Paths)
+    if mode == 'present':
+        downloads.mkdir()
+    if mode == 'saved':
+        settings = QSettings(str(state / 'settings.ini'), QSettings.IniFormat)
+        settings.setValue('pane2', str(downloads))
+        settings.sync()
+    expected = home if mode in ('missing', 'empty') else downloads
+    (home / 'home.txt').write_text('QA')
+    main = MainWindow(state, left, downloads if mode == 'explicit' else None)
+    main.show()
+    try:
+        pane = main.panes[1]
+        wait(app, lambda: pane.retry_loading.isVisible() or getattr(pane, 'listed_location', None))
+        assert pane.directory == expected and pane.tabs.current().directory == expected
+        assert pane.navigation == [(expected, None, '')]
+        assert main.settings.value('pane2') == str(expected)
+        assert pane.retry_loading.isVisible() == (mode in ('explicit', 'saved'))
+        if expected == home:
+            assert [entry.name for entry in pane.model.entries] == ['home.txt']
+        assert downloads.exists() == (mode == 'present')
+    finally:
+        main.close()
+        wait(app, lambda: not main.isVisible(), timeout=15)
+
+
 def test_missing_folder_is_reported_not_shown_as_empty(window, app):
     pane = window.panes[0]
     missing = pane.directory / 'missing'
