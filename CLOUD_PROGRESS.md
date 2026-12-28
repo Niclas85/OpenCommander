@@ -2,6 +2,12 @@
 
 ## Linux-Abgleich vom 28. Dezember 2026
 
+[AUTH-07 und AUTH-12](docs/linux-paritaet-2026-12-28.md#auth-07-und-auth-12-im-installierten-linux-paket)
+haben neue Live-Teilnachweise. Das installierte Paket zu `33153c26` stellte
+nach dem Beenden und Entfernen der temporären Sitzungsdateien beim nächsten
+Start alle fünf QA-Anmeldungen aus dem separaten GNOME-Schlüsselbund wieder
+her. Der Dialog meldete alle fünf Startordner als aktiv.
+
 Das private Debian-Testpaket auf amd64 speicherte bei zwei regulären
 Programmenden die jeweils aktuellen Sitzungen zweier synthetischer
 Google-Konten getrennt im GNOME-Schlüsselbund. Den Testaufbau und seine

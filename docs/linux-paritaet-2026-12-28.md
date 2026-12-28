@@ -3,6 +3,49 @@
 Der Stand mit 179 historischen Abnahmen und zwölf Ausnahmen bleibt getrennt
 vom aktuellen Nachtest. Die beiden Register enthalten 191 und 300 Zeilen mit Fall-IDs.
 
+## AUTH-07 und AUTH-12 im installierten Linux-Paket
+
+Entwicklungsstand [33153c26](https://github.com/Niclas85/OpenCommander/commit/33153c26d87d858333dca2e64c8d30f1e683e80b).
+Der lokale Build nennt `b5f7f6281630677a93c37e349485513453b42ca6` mit identischem
+Git-Baum. Das amd64-Archiv hat SHA-256
+`fcdd08fcd5818dfe42ba8dd0d0f9b5fab8f453ae82257431ead09b7bf11dd66f`.
+Die Paketprüfung bestätigte 110 Quelldateien. Die Registrierung erfolgte mit
+`install-local.sh` unter Xvfb und Openbox in einem isolierten Benutzerprofil.
+Das Paket enthält keine private Google-Konfiguration.
+
+Die Statusabfrage nutzt für einen Startordner `lsjson --stat` und verlangt
+ein Verzeichnis. Ohne Startordner fragt sie Kontoinformationen über `about`
+oder die iCloud-Sitzungsprüfung ab. In der Quell-App waren die Kontoabfragen
+für Google, OneDrive und pCloud EU sowie die Ordnerabfragen für Dropbox und
+iCloud aktiv. Im Paket waren je Anbieter ausschliesslich QA-Ordner konfiguriert.
+Die Tabelle zeigt die über AT-SPI gelesenen Zustände in «Verbindungen».
+
+| Dienst | Bisheriges Profilformat im Testprofil | Schlüsselbund beim Start | Schlüsselbund nach App-Neustart |
+| --- | --- | --- | --- |
+| Google Drive | aktiv | aktiv | aktiv |
+| OneDrive | aktiv | aktiv | aktiv |
+| Dropbox | aktiv | aktiv | aktiv |
+| pCloud EU | aktiv | aktiv | aktiv |
+| iCloud Drive | aktiv | aktiv | aktiv |
+
+Ein eigener Secret Service erhielt vor dem Start Kopien der fünf vorhandenen
+QA-Anmeldungen. Vor beiden Starts fehlten die Sitzungskopien. Nach jedem
+regulären Schliessen waren fünf nicht leere Dateien mit Modus 0600 vorhanden.
+Der Test entfernte diese Kopien nach dem Prüfen. Die gemeinsame Konfiguration
+enthielt dabei keine Zugangsdaten. Der zweite Start brauchte keine Anmeldung.
+Der private Testschlüsselbund wurde anschliessend entfernt.
+
+Automatisiert bestanden vier gezielte Qt- und Speichertests sowie fünf
+zusätzliche Prüfungen zur Kontotrennung, leeren Konfiguration und
+iCloud-Sitzung. Vor der Korrektur löste leerer Speicher bei Dropbox, pCloud
+und iCloud fälschlich eine Reparaturaufforderung aus. Die Quelltests mit
+simulierten Antworten decken unter anderem Widerruf und Netzfehler ab.
+
+Offen bleiben das Öffnen der fünf Orte in den Dateifenstern per FUSE, ein
+Rechnerneustart, die Erneuerung beim realen Anbieter und der Live-Wechsel
+zu einem zweiten Konto. Ein Anbieter-Widerruf wurde nicht ausgelöst.
+Die Register zählen hier keinen neuen vollständigen Fall.
+
 ## Live-Test TRASH-11
 
 Die Abnahme nutzte die Linux-Quell-App mit Qt und X11, einen isolierten Prozess
