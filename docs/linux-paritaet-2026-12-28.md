@@ -42,7 +42,7 @@ und iCloud fälschlich eine Reparaturaufforderung aus. Die Quelltests mit
 simulierten Antworten decken unter anderem Widerruf und Netzfehler ab.
 
 Offen bleiben das Öffnen der fünf Orte in den Dateifenstern per FUSE, ein
-Rechnerneustart, die Erneuerung beim realen Anbieter und der Live-Wechsel
+Rechnerneustart, die Erneuerung bei den übrigen drei Anbietern und der Live-Wechsel
 zu einem zweiten Konto. Ein Anbieter-Widerruf wurde nicht ausgelöst.
 Die Register zählen hier keinen neuen vollständigen Fall.
 
@@ -677,3 +677,86 @@ veröffentlichte 6 MiB mit SHA-256
 `d7b36a2987928013c6f9f72e9a766669b281e2cc08ca5a1ca9657d1a9a261711`.
 Strg+Z entfernte das Ziel, liess die Quelle unverändert und leerte die
 Historie. Dieser Teillauf belegt keinen Wechsel des Datenträgers.
+
+### NTFS-Dateiaktionen im installierten Paket
+
+[REG-NTFS-03 und REG-NTFS-04 auf Ubuntu 24.04](https://github.com/Niclas85/OpenCommander/actions/runs/52358529345/job/161944186097)
+bestanden mit `9f56db28fade033df8c814bf8db5431e704145c6`, Paket x86_64
+SHA-256 `fc1dc2706e142c236ec7eba415a88c58f3426ccfc18a9af28dad26637983e68f`.
+Der Testtreiber bediente das isoliert installierte Paket mit Maus und
+Tastatur auf X11. Das Testmedium war ein neues 64-MiB-Abbild mit ntfs-3g.
+
+* **REG-NTFS-03.** Die Kopie auf NTFS stimmte mit der oben genannten
+  Prüfsumme der Aktionsdatei überein. Umbenennung, Verschieben in den
+  privaten Papierkorb und Kopieren wurden jeweils über die Historie
+  zurückgenommen. Ohne dauerhaften Identitätsbeleg blieb genau der leere
+  Papierkorbordner stehen. Die getrennte Referenzdatei blieb unverändert.
+  Bei schreibgeschütztem NTFS waren Lesen, Kopie nach lokal und deren
+  Rücknahme möglich. Kopieren auf das Abbild und Umbenennen meldeten
+  ausdrücklich den Schreibschutz. Kein neues Ziel und kein Erfolgseintrag.
+* **REG-NTFS-04.** Nach dem Löschversuch stand der Schreibschutz in der
+  kompakten Karte. Nach regulärem Neustart mit demselben Profil erschienen
+  dieselbe Meldung und die Auftrags-ID `810c3d1f03ac49cab3b093d329e7ca9c`.
+  Abbrechen entfernte den Auftrag. Historie und abgeschlossene Karten
+  blieben leer. Die SHA-256 des Abbilds vor und nach der Nur-Lese-Prüfung
+  war `cc2d844a85b193c3d5dfdcc174dc2b467a87735f5bc0299949e2c38e5ab6c00f`.
+
+### Wiederverwendete native Nachweise
+
+Die folgenden lokalen Protokolle wurden anhand der Einzelergebnisse
+geprüft. Die genannten Paketstände bleiben getrennt vom aktuellen Paket.
+
+* **DEVICE-04 und DEVICE-06**, `678b42e1fe71c6935ef1eeb782281dee952a7808`,
+  Paket `f364b6feeb8edbbbd42a17e957444568245469691b2a4b0df5c8b16898efe356`.
+  Das Protokoll zum Nur-Lese-Lauf bestätigt den Fehlercode, unveränderte
+  Kontrolldaten und Abschluss desselben Auftrags nach Wiederherstellung
+  des Schreibzugriffs bei gleicher NTFS-UUID. Die physische NTFS-Anzeige
+  stimmte mit dem Kernel überein. Der D1-Konflikttest erhielt auf ext4,
+  physischem NTFS und exFAT je 39 Dateien, vier Unterordner, beide
+  Unicode-Normalformen und das vorherige Verzeichnis.
+* **REG-NTFS-01**, `a2f9aac704cf2cfb2ca438c3b1b39c388ed218f3`,
+  Paket `285fa346435f036ddce7c3115c87bf0f66a52a1ebeb03baac7e2637309d535fb`.
+  Die beiden Wiederanlaufprotokolle für Quelle und Ziel zeigen je 16 MiB
+  von 112 MiB vor der Unterbrechung. Ersatzmedium unverändert, gleicher
+  Auftrag blockiert und nach Rückkehr des Originals abgeschlossen. Ziel-
+  und Quellhash stimmten überein, Rücknahme erfolgreich. Die Meldung zur
+  Quelle fordert ausdrücklich zum Verbinden des ursprünglichen Laufwerks
+  auf. Die Zielmeldung nennt das fehlende oder ersetzte Laufwerk.
+* **Ersetzen und Rücknahme**, `d10b64a9fe71d63082b18901e3301608a129c4f8`,
+  Paket `298e59306e06f080336b19a043e33fd759f1bc52be217064b06ca327e3db1ded`.
+  Im normalen Lauf entsprach der Zielhash nach Rücknahme dem ursprünglichen
+  Zielhash und die Historie war leer. Bei zwischenzeitlicher Bearbeitung
+  blieben die geänderten Bytes und genau derselbe Historieneintrag erhalten.
+  Quell- und Kontrollhash stimmten in beiden Läufen mit den Ausgangswerten
+  überein.
+
+### REG-NTFS-01 in beiden Richtungen
+
+[Ubuntu-Pakettest](https://github.com/Niclas85/OpenCommander/actions/runs/52359161939/job/161946336813)
+mit `d3f5ec59fef8d23412f3048b1fccb0f5290cc02d`, Archiv-SHA-256
+`bb20f2497685c3fcb9e7f7286c709d42fe88e6ad6bf11791a50354ec58b738ef`.
+Zwei private Dateisystemabbilder zu je 64 MiB waren mit ntfs3 und exfat
+eingebunden. Der Test beendete den Kopierprozess des Quellstands nach dem
+ersten MiB ohne geordnetes Schliessen. Zwischen diesem Abbruch und dem Start
+des installierten Pakets wurde NTFS ausgehängt und wieder eingebunden.
+
+| Richtung | Auftrags-ID vor und nach Neustart | Fortsetzung | Rückgängig |
+| --- | --- | --- | --- |
+| exFAT → NTFS | `18dd3715225344e7af8c34ba9fc41903` | 1 von 6 MiB | bestanden |
+| NTFS → exFAT | `24775720feaa40459c6361415ce9b7f9` | 1 von 6 MiB | bestanden |
+
+Jeweils gleiche SHA-256 von Quelle und Ziel
+`d7b36a2987928013c6f9f72e9a766669b281e2cc08ca5a1ca9657d1a9a261711`.
+Strg+Z im Paket entfernte Ziel und Historieneintrag. Die Quelle blieb
+bytegleich. Zusammen mit den oben getrennt ausgewiesenen älteren Protokollen
+zum Ersatzmedium und Ersetzen ist REG-NTFS-01 bestanden.
+
+### Linux-Handbuch
+
+Der Generator enthält nun auch die vorhandenen Hilfetexte zu Schlüsselbund,
+FUSE, Google-OAuth, Online-Eigenschaften und Wiederherstellung. Ergänzt sind
+Vorabkopie, Restzeit, Abbruch nach Abschluss und Schreibschutz. Der lokale
+Build erzeugte 18 Kapitel und 20 Abbildungen. Suche und Druckvorschau im
+Qt-Test unter Xvfb mit Openbox bestanden. Die Online-Hilfe mit Anker
+`handbuch` und haenggi.vip mit OpenCommander-Verweisen antworteten mit HTTP 200.
+Keine Veröffentlichung.
