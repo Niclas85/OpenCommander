@@ -1794,6 +1794,8 @@ class MainWindow(QMainWindow):
         self.retranslate()
         self.apply_theme()
         self.activate(self.panes[0])
+        if sys.platform == 'linux':
+            self.active.table.setFocus(Qt.OtherFocusReason)
         self.status.setText(self.tr_key('ready'))
         saved_geometry = self.settings.value('geometry')
         if saved_geometry is not None:

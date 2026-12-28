@@ -1871,6 +1871,18 @@ def test_compact_main_window_keeps_toolbar_and_transfer_controls_reachable(windo
     assert pane.directory.name == 'right'
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux initial pane focus')
+def test_initial_focus_allows_keyboard_selection_and_tab(window, app):
+    left, right = window.panes
+    assert window.focusWidget() is left.table
+    window.activateWindow()
+    wait(app, left.table.hasFocus)
+    QTest.keyClick(app.focusWidget(), Qt.Key_A, Qt.ControlModifier)
+    assert [entry.name for entry in left.selected()] == ['Grüße.txt']
+    QTest.keyClick(app.focusWidget(), Qt.Key_Tab)
+    assert right.table.hasFocus() and window.active is right
+
+
 def test_keyboard_navigation_and_tab_shortcuts_target_active_pane(window, app, monkeypatch):
     from opencommander import ui
 
