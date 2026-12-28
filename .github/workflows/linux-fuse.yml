@@ -1,0 +1,37 @@
+name: Linux FUSE acceptance
+on:
+  push:
+    branches: [codex/linux-fuse-qa]
+permissions:
+  contents: read
+jobs:
+  fuse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Isolated local rclone mounts
+        env:
+          QT_QPA_PLATFORM: offscreen
+          PYTHONPATH: linux
+        run: |
+          set -euo pipefail
+          test -c /dev/fuse
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fuse3 rclone libegl1 libgl1 libxkbcommon0 libarchive13t64
+          python3 -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          python -m pip install -q -r linux/requirements-dev.txt
+          python linux/tests/install_runtime.py
+          python -m pytest -q -rs --tb=short --junitxml=fuse.xml \
+            linux/tests/test_online.py::test_rclone_mount_transfer_trash_and_recovery \
+            linux/tests/test_online.py::test_rclone_cache_off_partial_resume \
+            linux/tests/test_vfs_cache_recovery.py
+          python -c 'import xml.etree.ElementTree as ET; cases=ET.parse("fuse.xml").findall(".//testcase"); assert len(cases)>=3 and all(c.find("skipped") is None for c in cases)'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fuse-results
+          path: fuse.xml
