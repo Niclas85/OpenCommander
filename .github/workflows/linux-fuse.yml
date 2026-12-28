@@ -8,38 +8,67 @@ jobs:
   volume:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
-    strategy:
-      fail-fast: false
-      matrix:
-        kind: [ntfs, exfat]
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: c72e7d3cba7e2a58bd7d11cf4e6827e43856a147
-      - name: Rename on a fresh 64 MiB image
+          ref: 25293b70f39c1b4428129daab63faea634af3d3d
+      - name: Check Linux Properties on one private NTFS image, writable and read-only
         env:
-          PYTHONPATH: linux
-          KIND: ${{ matrix.kind }}
+          OPENCOMMANDER_BUILD_COMMIT: 25293b70f39c1b4428129daab63faea634af3d3d
+          OPENCOMMANDER_SMOKE_QPA_PLATFORM: xcb
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends ntfs-3g exfatprogs libegl1 libgl1 libxkbcommon0 libarchive13t64 libpulse0
-          python3 -m venv "$RUNNER_TEMP/venv"
-          source "$RUNNER_TEMP/venv/bin/activate"
-          python -m pip install -q -r linux/requirements-dev.txt
-          scratch=$(mktemp -d "$RUNNER_TEMP/oc-fs.XXXXXXXX")
+          sudo apt-get install -y --no-install-recommends ntfs-3g python3-venv python3-gi libegl1 libgl1 libxkbcommon0 libxcb-cursor0 libarchive13t64 libpulse0 ffmpeg xvfb xauth at-spi2-core openbox python3-pyatspi x11-utils xdotool dbus-x11
+          scratch=$(mktemp -d "$RUNNER_TEMP/oc-qa.XXXXXXXX")
+          xvfb-run -a --server-args="-screen 0 1440x900x24" ./linux/build.sh >"$scratch/build.log" 2>&1 || { tail -20 "$scratch/build.log"; exit 1; }
+          sha256sum linux/artifacts/*.tar.gz
+          tar -xzf linux/artifacts/*.tar.gz -C "$scratch"
+          export XDG_CONFIG_HOME="$scratch/config" XDG_DATA_HOME="$scratch/data"
+          mkdir "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
+          "$scratch/opencommander/install-local.sh"
           image="$scratch/blank.img"
-          mkdir "$scratch/target"
+          target="$scratch/mount"
+          mkdir "$target"
           truncate -s 64M "$image"
           test -f "$image"
-          if [ "$KIND" = ntfs ]; then
-            mkntfs -F -Q "$image"
-            fs=ntfs3
-          else
-            mkfs.exfat "$image"
-            fs=exfat
-          fi
-          sudo mount -t "$fs" -o loop,nodev,nosuid,noexec,uid="$(id -u)",gid="$(id -g)" "$image" "$scratch/target"
-          trap 'sudo umount "$scratch/target"' EXIT
-          python linux/tests/volume_rename.py "$scratch/target" "$KIND"
+          mkntfs -F -Q "$image"
+          trap 'if mountpoint -q "$target"; then sudo umount "$target"; fi' EXIT
+          for mode in rw ro; do
+            sudo mount -t ntfs-3g -o "$mode,loop,nodev,nosuid,noexec,permissions" "$image" "$target"
+            mountpoint -q "$target"
+            findmnt -n -o FSTYPE,OPTIONS -M "$target"
+            if [ "$mode" = rw ]; then
+              sudo install -d -m 0700 -o "$(id -u)" -g "$(id -g)" "$target/QA"
+              printf 'OpenCommander QA volume\n' > "$target/QA/Reference.txt"
+              cp "$target/QA/Reference.txt" "$target/QA/Restricted.txt"
+              chmod 400 "$target/QA/Restricted.txt"
+              printf 'QA write\n' > "$target/QA/Write.txt"
+              test "$(cat "$target/QA/Write.txt")" = 'QA write'
+            fi
+            xvfb-run -a --server-args="-screen 0 1440x900x24" dbus-run-session -- /usr/bin/python3 linux/tests/volume_properties.py "$scratch/opencommander/opencommander" "$target/QA" "$mode"
+            if [ "$mode" = ro ]; then
+              PYTHONPATH=linux linux/.venv/bin/python - "$target/QA" "$scratch/profile" <<'PY'
+          from pathlib import Path
+          import sys
+          from opencommander.operations import FileEngine, history_error_key
+          folder = Path(sys.argv[1])
+          try:
+              FileEngine(Path(sys.argv[2])).new_file(folder, 'MustNotExist.txt')
+          except OSError as exc:
+              assert history_error_key(exc) == 'history_error_read_only', exc
+              print('Read-only error correctly identified')
+          else:
+              raise AssertionError('write unexpectedly succeeded')
+          assert not (folder / 'MustNotExist.txt').exists()
+          PY
+            fi
+            sudo umount "$target"
+            if [ "$mode" = rw ]; then
+              sha256sum "$image" > "$scratch/before.sha256"
+              cat "$scratch/before.sha256"
+            else
+              sha256sum -c "$scratch/before.sha256"
+            fi
+          done
