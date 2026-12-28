@@ -12,15 +12,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: d3f5ec59fef8d23412f3048b1fccb0f5290cc02d
-      - name: Check interrupted copies between private NTFS and exFAT images
+          ref: f56d0844ca86ac7a4cc94564913539cefaca58ff
+      - name: Check busy and idle disconnect with private SFTP and FUSE
         env:
-          OPENCOMMANDER_BUILD_COMMIT: d3f5ec59fef8d23412f3048b1fccb0f5290cc02d
+          OPENCOMMANDER_BUILD_COMMIT: f56d0844ca86ac7a4cc94564913539cefaca58ff
           OPENCOMMANDER_SMOKE_QPA_PLATFORM: xcb
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends ntfs-3g exfatprogs python3-venv python3-gi libegl1 libgl1 libxkbcommon0 libxcb-cursor0 libarchive13t64 libpulse0 ffmpeg xvfb xauth at-spi2-core openbox python3-pyatspi x11-utils xdotool dbus-x11
+          sudo apt-get install -y --no-install-recommends openssh-server fuse3 gnome-keyring gir1.2-secret-1 imagemagick python3-venv python3-gi libegl1 libgl1 libxkbcommon0 libxcb-cursor0 libarchive13t64 libpulse0 ffmpeg xvfb xauth at-spi2-core openbox python3-pyatspi x11-utils xdotool dbus-x11
           scratch=$(mktemp -d "$RUNNER_TEMP/oc-qa.XXXXXXXX")
           xvfb-run -a --server-args="-screen 0 1440x900x24" ./linux/build.sh >"$scratch/build.log" 2>&1 || { tail -20 "$scratch/build.log"; exit 1; }
           sha256sum linux/artifacts/*.tar.gz
@@ -28,37 +28,51 @@ jobs:
           export XDG_CONFIG_HOME="$scratch/config" XDG_DATA_HOME="$scratch/data"
           mkdir "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
           "$scratch/opencommander/install-local.sh"
-          mkdir "$scratch/ntfs" "$scratch/exfat"
-          for kind in ntfs exfat; do
-            truncate -s 64M "$scratch/$kind.img"
-            test -f "$scratch/$kind.img"
-          done
-          mkntfs -F -Q "$scratch/ntfs.img"
-          mkfs.exfat "$scratch/exfat.img"
-          mount_fixture() {
-            local kind="$1" fs="$1"
-            if [ "$kind" = ntfs ]; then fs=ntfs3; fi
-            sudo mount -t "$fs" -o loop,nodev,nosuid,noexec,uid="$(id -u)",gid="$(id -g)" "$scratch/$kind.img" "$scratch/$kind"
-            mountpoint -q "$scratch/$kind"
-            findmnt -n -o FSTYPE,OPTIONS -M "$scratch/$kind"
-          }
-          cleanup_volumes() {
-            for kind in ntfs exfat; do
-              if mountpoint -q "$scratch/$kind"; then sudo umount "$scratch/$kind"; fi
-            done
-          }
-          trap cleanup_volumes EXIT
-          mount_fixture ntfs
-          mount_fixture exfat
-          for src in exfat ntfs; do
-            dst=ntfs
-            if [ "$src" = ntfs ]; then dst=exfat; fi
-            echo "Test $src to $dst with NTFS offline between sessions"
-            mkdir "$scratch/$src/source" "$scratch/$dst/destination"
-            args=("$scratch/profile-$src" "$scratch/$src/source/QA-$src.bin" "$scratch/$dst/destination")
-            PYTHONPATH=linux linux/.venv/bin/python linux/tests/volume_resume.py prepare "${args[@]}"
-            sudo umount "$scratch/ntfs"
-            if mountpoint -q "$scratch/ntfs"; then exit 1; fi
-            mount_fixture ntfs
-            xvfb-run -a --server-args="-screen 0 1440x900x24" dbus-run-session -- /usr/bin/python3 linux/tests/volume_resume.py finish "${args[@]}" "$scratch/opencommander/opencommander"
-          done
+          export PATH="$(linux/.venv/bin/python linux/tests/install_runtime.py):$PATH"
+          cp linux/tests/{desktop_sftp.py,desktop_acceptance.py,desktop_drag.py,run-desktop-sftp.sh} "$scratch/"
+          python3 - "$scratch/desktop_sftp.py" <<'PY'
+          from pathlib import Path
+          import sys
+          p=Path(sys.argv[1])
+          s=p.read_text()
+          s=s[:s.index('        # This disposable')] + """        remember = 'Save password/passphrase in Linux keyring'
+                  assert control(remember)[0].getState().contains(pyatspi.STATE_CHECKED)
+          """ + s[s.index("        click(control('Connect and open'"):]
+          s=s.replace("        start(stack, ['openbox']", """        subprocess.run(['gnome-keyring-daemon','--unlock','--components=secrets'],input=os.urandom(16).hex().encode(),capture_output=True,check=True,timeout=8)
+                  start(stack, ['openbox']""")
+          s=s[:s.index('        report.update(fingerprint')] + """
+                  def action(which):
+                      click(control('Actions',side='right')[1])
+                      key(which)
+                      key('Return')
+                      if which == 'End':
+                          until('Disconnect confirmation',lambda:window('^Disconnect$'))
+                          click(control('Yes',role=pyatspi.ROLE_PUSH_BUTTON)[1])
+                  def verify():
+                      visible_file(download,'right')
+                      assert mount.is_mount()
+                      assert sum(' - fuse.rclone ' in l for l in Path('/proc/self/mountinfo').read_text().splitlines())==1
+                      assert hashlib.sha256((mount/download).read_bytes()).hexdigest()==remote_before[download]
+                      assert config.read_bytes()==config_bytes
+                  verify()
+                  click(visible_file(download,'right')[1])
+                  with (mount/download).open('rb') as busy:
+                      action('End')
+                      control('Location is busy and could not be disconnected.')
+                      verify()
+                      assert visible_file(download,'right')[0].getState().contains(pyatspi.STATE_SELECTED)
+                      print('Busy disconnect preserved mount, selected file and config',flush=True)
+                  action('End')
+                  until('idle unmount',lambda:not mount.is_mount(),timeout=25)
+                  control('Disconnected. The location is saved.')
+                  print('Idle disconnect passed',flush=True)
+                  action('Home')
+                  until('remount',lambda:mount.is_mount(),timeout=35)
+                  verify()
+                  assert manifest(remote)==remote_before
+                  print('Reconnect, single FUSE mount and content verified',remote_before,flush=True)
+          """ +s[s.index('def main():'):]
+          p.write_text(s.replace("'SERVER-01'","'AUTH-10'"))
+          compile(p.read_text(),str(p),'exec')
+          PY
+          bash "$scratch/run-desktop-sftp.sh" "$scratch/opencommander/opencommander" linux/artifacts/*.tar.gz "$scratch/output"
