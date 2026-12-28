@@ -2,6 +2,11 @@
 
 ## Linux-Abgleich vom 28. Dezember 2026
 
+[TRASH-11 nach der Wiederherstellung](docs/linux-paritaet-2026-12-28.md#trash-11-nach-wiederherstellung-mit-unveränderter-anbieter-id)
+auf 1ace7aae. Nach bestätigtem Verschwinden zeigt die nächste Aktualisierung
+auch wiederhergestellte Objekte mit unveränderter ID. 15 X11-Prüfungen mit
+simulierten Anbieterantworten bestanden. Der Browsernachweis bleibt getrennt offen.
+
 [NAV-10](docs/linux-paritaet-2026-12-28.md#nav-10-und-reg-nav-04-bei-ausgeblendeten-schaltflächen) auf b3fc31ca. Nach Abbruch oder Wiederholung bleibt die aktive Seite erhalten. Der installierte französische Dialog öffnete den nächsten Ordner auf der richtigen Seite. Die verzögerte Antwort wurde im Qt-Test geprüft.
 
 [48 Paketbeobachtungen auf e1910b1b](docs/linux-nachweise-2026-12-28/e1910b1b.json)

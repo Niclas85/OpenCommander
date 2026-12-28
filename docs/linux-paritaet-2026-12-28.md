@@ -1071,3 +1071,42 @@ Screenshot-SHA-256 `b2daab819272be1d42cf131dd1ca49819d6cda0a4f276c1ff392b9defd04
 
 NAV-10 ist mit kombiniertem Nachweis abgedeckt. REG-NAV-04 bleibt für
 die Übergabe bei einer tatsächlich pausierten Netzfreigabe teilweise offen.
+
+### TRASH-11 nach Wiederherstellung mit unveränderter Anbieter-ID
+
+Linux-Quellstand GitHub `1ace7aaed268a29a5c0831d852e02dd9b18d0a1b`,
+lokal `e43480d8a85ca77c544df858b5fd98971e9f98d1`.
+Vor der Korrektur blieb die wiederhergestellte Datei im Test für alle fünf
+Anbieter innerhalb der 30-sekündigen Ausblendung unsichtbar. Das galt auch
+dann, wenn der Anbieter zwischenzeitlich das Fehlen bestätigt hatte.
+
+Jetzt beendet eine neue Auflistung nach der bestätigten Papierkorbaktion
+die Ausblendung einzeln für jeden fehlenden Namen. Dafür müssen Ordner und
+Kontokonfiguration übereinstimmen. Antworten aus dem Cache, ältere Anfragen,
+Warnungen und Listen mit fehlenden Namen reichen nicht. Kommt dasselbe
+Objekt anschliessend mit unveränderter ID und Version zurück, erscheint es
+beim Aktualisieren. Die Löschbefehle und die Historie bleiben unverändert.
+
+Zwölf gezielte Prüfungen der Abfrage und Zwischenspeicherung bestanden.
+Zusätzlich wurden die drei Bedienwege im Qt-Fenster auf X11 geprüft.
+Die Anbieterantworten und die Erkennung des Online-Orts waren simuliert.
+
+| Anbieter im Test | Werkzeugleiste | Kontextmenü | Entf |
+| --- | --- | --- | --- |
+| Google Drive | bestanden | bestanden | bestanden |
+| OneDrive | bestanden | bestanden | bestanden |
+| Dropbox | bestanden | bestanden | bestanden |
+| iCloud Drive | bestanden | bestanden | bestanden |
+| pCloud | bestanden | bestanden | bestanden |
+
+Die Auswahl enthielt eine Datei und einen Ordner. Der Bestätigungsdialog
+nannte beide und bot Abbrechen als Vorgabe an. Nach Bestätigung blieb in
+beiden Bereichen die unmarkierte Datei sichtbar. Der Ordner verschwand
+auch aus dem Baum. Nach Rückkehr der ursprünglichen Listeneinträge waren
+beide Bereiche und der Baum wieder vollständig. Die Historie enthielt nur
+die zwei bestätigten Einträge ohne lokale Sicherung oder lokale Rücknahme.
+Die drei OneDrive-Wege bestanden auch im Offscreen-Modus der CI.
+
+Keine zusätzlichen Cloud-Objekte gelöscht. Die Browserprüfung, die
+Wiederherstellung samt Unterdateien und die Inhaltsprüfung am echten
+Dienst bleiben je Anbieter offen. Dieser Quellnachweis hat keine Paket-SHA.

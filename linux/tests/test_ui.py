@@ -14901,6 +14901,115 @@ def test_provider_trash_history_disambiguates_two_icloud_places(window, app):
     assert 'QA A' not in details and 'QA B renamed' not in details
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux direct online places')
+@pytest.mark.parametrize('kind', ['onedrive', 'drive', 'dropbox', 'iclouddrive', 'pcloud'])
+@pytest.mark.parametrize('route', ['toolbar', 'menu', 'delete'])
+def test_provider_trash_and_restored_rows_in_both_panes(window, app, monkeypatch, route, kind):
+    from types import SimpleNamespace
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QMessageBox, QToolButton
+    from opencommander import cloud_trash, online_ui, ui
+
+    window.integration_timer.stop()
+    wait(app, lambda: not window.integration_scanning)
+    profile = dict(kind=kind, id='oc_fixture', name='QA ' + cloud_trash.PROVIDER_NAMES[kind])
+    window.online_profiles = [profile]
+    root = online_ui.mount_path(window.state_dir, profile['id'])
+    root.mkdir(parents=True)
+    config = online_ui.private_config(window.state_dir)
+    config.write_text(f'[oc_fixture]\ntype = {kind}\n' + 'token = {"access_token":"fixture"}\n')
+    original = [dict(Name=name, Path=name, ID=name, IsDir=folder, Size=-1 if folder else 4)
+                for name, folder in [('Folder', True), ('First.txt', False), ('Keep.txt', False)]]
+    rows = original.copy()
+    mutations = []
+    remote = ui.remote_location
+    monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path) == root or remote(path))
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', lambda *a, **kw: rows.copy())
+
+    def run(command, **kwargs):
+        if kind == 'onedrive':
+            assert '--onedrive-hard-delete=false' in command
+        if kind == 'drive':
+            assert '--drive-use-trash=true' in command
+        name = command[-1].split('=', 1)[1] if 'operations/purge' in command else command[-1].split(':', 1)[1]
+        rows.remove(next(row for row in rows if row['Name'] == name))
+        mutations.append(name)
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(cloud_trash.provider_process, 'run', run)
+    left, right = window.panes
+
+    def displayed(pane):
+        return {entry.name for entry in pane.model.entries}
+
+    names = {row['Name'] for row in original}
+    for pane in (right, left):
+        pane.navigate(root)
+        wait(app, lambda: displayed(pane) == names)
+    table = left.table
+    table.setFocus()
+    table.selectAll()
+    for i in range(left.proxy.rowCount()):
+        index = left.proxy.index(i, 0)
+        if left.entry_at(index).name == 'Keep.txt':
+            table.selectionModel().select(index, QItemSelectionModel.Deselect | QItemSelectionModel.Rows)
+    chosen = names - {'Keep.txt'}
+    assert {entry.name for entry in left.selected()} == chosen
+    prompts = []
+
+    def confirm():
+        box = QApplication.activeModalWidget()
+        if isinstance(box, QMessageBox):
+            prompts.append((box.windowTitle(), set(box.informativeText().splitlines()),
+                            box.defaultButton() == box.button(QMessageBox.Cancel)))
+            box.button(QMessageBox.Yes).click()
+
+    def choose_menu():
+        menu = QApplication.activePopupWidget()
+        if menu:
+            QTimer.singleShot(0, confirm)
+            QTest.mouseClick(menu, Qt.LeftButton, pos=menu.actionGeometry(window.actions['trash']).center())
+
+    done = QSignalSpy(window.operation_finished)
+    # A missing or disabled menu item must fail the test, not hang the Qt event loop.
+    def dismiss_dialog():
+        widget = QApplication.activeModalWidget() or QApplication.activePopupWidget()
+        if widget:
+            widget.close()
+
+    timeout = QTimer(window)
+    timeout.timeout.connect(dismiss_dialog)
+    timeout.start(5000)
+    try:
+        if route == 'menu':
+            QTimer.singleShot(0, choose_menu)
+            table.context_menu(table.visualRect(table.selectionModel().selectedRows()[0]).center())
+        else:
+            QTimer.singleShot(0, confirm)
+            if route == 'toolbar':
+                button = next(b for b in window.toolbar.findChildren(QToolButton)
+                              if b.defaultAction() == window.actions['trash'])
+                QTest.mouseClick(button, Qt.LeftButton)
+            else:
+                QTest.keyClick(table, Qt.Key_Delete)
+    finally:
+        timeout.stop()
+    assert prompts == [(window.tr_key('provider_trash'), chosen, True)]
+    wait(app, lambda: done.count() == 1 and not window.tasks)
+    assert set(mutations) == chosen and len(mutations) == 2
+    assert all(displayed(pane) == {'Keep.txt'} for pane in window.panes)
+    assert root / 'Folder' not in left.cloud_tree.items
+    rows[:] = original
+    window.refresh_all()
+    wait(app, lambda: all(displayed(pane) == names for pane in window.panes))
+    assert root / 'Folder' in left.cloud_tree.items
+    [operation] = window.engine.history
+    assert operation['provider'] == kind and len(operation['records']) == 2
+    assert all(record['backup'] is None for record in operation['records'])
+    assert not window.engine.can_undo
+
+
 def test_partial_provider_trash_updates_visible_rows_and_keeps_replacement(window, app, monkeypatch):
     from types import SimpleNamespace
     from opencommander import cloud_trash, online_ui
