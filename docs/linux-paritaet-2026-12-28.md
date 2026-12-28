@@ -928,3 +928,20 @@ war nur dieser umbenannt. Die Konfigurationen blieben bytegleich.
 
 Der Schutz vor Verwechslungen ist im Paket belegt. Der Nachweis zu
 unveränderten Dateien beim echten Anbieter bleibt separat offen.
+
+### AUTH-09 – Sprache und Browserstart im Linux-Dialog
+
+Vor der Korrektur blieb beim Wechsel von Englisch auf Deutsch der englische
+Hinweis im Feld für das App-Geheimnis stehen. Der Qt-Test vergleicht in
+20 Sprachen die acht Texte für Browseranmeldung, erweiterte Optionen,
+eigene Anwendung, App-Geheimnis, Anleitung, Linkkopie, Browserfenster und
+Neuanmeldung. Bei 660 × 580 blieben Eingabe und laufender Anmeldeschritt
+erhalten. Die sichtbaren Schaltflächen hatten Platz. Die Sprachdateien
+bestanden die Generatorprüfung.
+
+Fünf gezielte Qt-Prüfungen im Offscreen-Modus bestanden. Unter Xvfb und
+Openbox bestanden 15 Prüfungen mit teilweise gleicher Abdeckung, darunter
+der kompakte Dialog bei 550 × 390 auf Deutsch und Englisch. Bei simuliertem
+Fehlschlag des Browserstarts wies die App auf die Linkkopie hin. Die
+Diagnose enthielt keine Anmeldeadresse. Dies sind Quelltests mit Testdaten.
+Eine echte Google-Zustimmung und ein Paketnachtest sind davon getrennt.

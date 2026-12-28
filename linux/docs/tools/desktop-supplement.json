@@ -33,7 +33,15 @@
     "connection_transfer_in_use": "Ein laufender oder gespeicherter Auftrag verwendet diesen Ort.",
     "connection_operation_busy": "Warte, bis der laufende Dateivorgang oder Verbindungsaufbau abgeschlossen ist.",
     "cloud_switch_account": "Mit „Erneut anmelden“ kannst du das Konto wechseln.",
-    "server_disconnect_edit": "Trenne die Verbindung, bevor du die Servereinstellungen bearbeitest."
+    "server_disconnect_edit": "Trenne die Verbindung, bevor du die Servereinstellungen bearbeitest.",
+    "oauth_browser": "Mit {brand} im Browser anmelden",
+    "oauth_advanced": "Erweitert",
+    "oauth_custom": "Eigene OAuth-Anwendung verwenden",
+    "oauth_secret_hint": "Client-Secret der App (kein Google-Passwort)",
+    "oauth_guide": "Anleitung zur App-Registrierung",
+    "oauth_copy_link": "Anmeldelink kopieren",
+    "oauth_show_browser": "Anmeldebrowser nach vorne holen",
+    "oauth_restart": "Neue Anmeldung beginnen"
   },
   "en": {
     "properties_archive_readonly": "read-only",
@@ -69,7 +77,15 @@
     "connection_transfer_in_use": "An active or saved transfer uses this location.",
     "connection_operation_busy": "Wait for the current file operation or connection.",
     "cloud_switch_account": "Select “Sign in again” to switch accounts.",
-    "server_disconnect_edit": "Disconnect before editing server settings."
+    "server_disconnect_edit": "Disconnect before editing server settings.",
+    "oauth_browser": "Sign in with {brand} in browser",
+    "oauth_advanced": "Advanced",
+    "oauth_custom": "Use your own OAuth application",
+    "oauth_secret_hint": "App client secret (not your Google password)",
+    "oauth_guide": "Application registration guide",
+    "oauth_copy_link": "Copy sign-in link",
+    "oauth_show_browser": "Show sign-in browser",
+    "oauth_restart": "Start a new sign-in"
   },
   "fr": {
     "properties_archive_readonly": "lecture seule",
@@ -105,7 +121,15 @@
     "connection_transfer_in_use": "Un transfert en cours ou enregistré utilise cet emplacement.",
     "connection_operation_busy": "Attendez la fin de l’opération ou de la connexion en cours.",
     "cloud_switch_account": "Pour changer de compte, choisissez « Se reconnecter ».",
-    "server_disconnect_edit": "Déconnectez-vous avant de modifier les paramètres du serveur."
+    "server_disconnect_edit": "Déconnectez-vous avant de modifier les paramètres du serveur.",
+    "oauth_browser": "Se connecter à {brand} dans le navigateur",
+    "oauth_advanced": "Avancé",
+    "oauth_custom": "Utiliser sa propre application OAuth",
+    "oauth_secret_hint": "Secret client de l’application (pas le mot de passe Google)",
+    "oauth_guide": "Guide d’enregistrement de l’application",
+    "oauth_copy_link": "Copier le lien de connexion",
+    "oauth_show_browser": "Afficher le navigateur de connexion",
+    "oauth_restart": "Démarrer une nouvelle connexion"
   },
   "es": {
     "properties_archive_readonly": "solo lectura",
@@ -141,7 +165,15 @@
     "connection_transfer_in_use": "Una transferencia activa o guardada usa esta ubicación.",
     "connection_operation_busy": "Espera a que termine la operación o la conexión en curso.",
     "cloud_switch_account": "Vuelve a iniciar sesión para cambiar de cuenta.",
-    "server_disconnect_edit": "Desconéctate antes de editar los ajustes del servidor."
+    "server_disconnect_edit": "Desconéctate antes de editar los ajustes del servidor.",
+    "oauth_browser": "Iniciar sesión en {brand} en el navegador",
+    "oauth_advanced": "Avanzado",
+    "oauth_custom": "Usar una aplicación OAuth propia",
+    "oauth_secret_hint": "Secreto de cliente de la aplicación (no la contraseña de Google)",
+    "oauth_guide": "Guía de registro de la aplicación",
+    "oauth_copy_link": "Copiar enlace de inicio de sesión",
+    "oauth_show_browser": "Mostrar navegador de inicio de sesión",
+    "oauth_restart": "Iniciar una nueva sesión"
   },
   "it": {
     "properties_archive_readonly": "sola lettura",
@@ -177,7 +209,15 @@
     "connection_transfer_in_use": "Un trasferimento in corso o salvato usa questa posizione.",
     "connection_operation_busy": "Attendi il completamento dell’operazione o della connessione.",
     "cloud_switch_account": "Accedi di nuovo per cambiare account.",
-    "server_disconnect_edit": "Disconnettiti prima di modificare le impostazioni del server."
+    "server_disconnect_edit": "Disconnettiti prima di modificare le impostazioni del server.",
+    "oauth_browser": "Accedi a {brand} nel browser",
+    "oauth_advanced": "Avanzate",
+    "oauth_custom": "Usa la tua applicazione OAuth",
+    "oauth_secret_hint": "Segreto client dell’app (non la password Google)",
+    "oauth_guide": "Guida alla registrazione dell’app",
+    "oauth_copy_link": "Copia link di accesso",
+    "oauth_show_browser": "Mostra il browser di accesso",
+    "oauth_restart": "Avvia un nuovo accesso"
   },
   "pt": {
     "properties_archive_readonly": "só de leitura",
@@ -213,7 +253,15 @@
     "connection_transfer_in_use": "Uma transferência ativa ou guardada utiliza esta localização.",
     "connection_operation_busy": "Aguarde a conclusão da operação ou ligação atual.",
     "cloud_switch_account": "Inicie sessão novamente para mudar de conta.",
-    "server_disconnect_edit": "Desligue a ligação antes de editar as definições do servidor."
+    "server_disconnect_edit": "Desligue a ligação antes de editar as definições do servidor.",
+    "oauth_browser": "Iniciar sessão em {brand} no navegador",
+    "oauth_advanced": "Avançado",
+    "oauth_custom": "Usar uma aplicação OAuth própria",
+    "oauth_secret_hint": "Segredo do cliente da aplicação (não é a senha do Google)",
+    "oauth_guide": "Guia de registo da aplicação",
+    "oauth_copy_link": "Copiar ligação de acesso",
+    "oauth_show_browser": "Mostrar navegador de acesso",
+    "oauth_restart": "Iniciar nova sessão"
   },
   "nl": {
     "properties_archive_readonly": "alleen-lezen",
@@ -249,7 +297,15 @@
     "connection_transfer_in_use": "Een actieve of opgeslagen overdracht gebruikt deze locatie.",
     "connection_operation_busy": "Wacht totdat de huidige bewerking of verbinding is voltooid.",
     "cloud_switch_account": "Meld je opnieuw aan om van account te wisselen.",
-    "server_disconnect_edit": "Verbreek de verbinding voordat je de serverinstellingen wijzigt."
+    "server_disconnect_edit": "Verbreek de verbinding voordat je de serverinstellingen wijzigt.",
+    "oauth_browser": "Aanmelden bij {brand} in de browser",
+    "oauth_advanced": "Geavanceerd",
+    "oauth_custom": "Eigen OAuth-app gebruiken",
+    "oauth_secret_hint": "Clientgeheim van de app (geen Google-wachtwoord)",
+    "oauth_guide": "Handleiding voor appregistratie",
+    "oauth_copy_link": "Aanmeldlink kopiëren",
+    "oauth_show_browser": "Aanmeldbrowser tonen",
+    "oauth_restart": "Nieuwe aanmelding starten"
   },
   "zh-Hans": {
     "properties_archive_readonly": "只读",
@@ -285,7 +341,15 @@
     "connection_transfer_in_use": "正在进行或已保存的传输正在使用此位置。",
     "connection_operation_busy": "请等待当前文件操作或连接完成。",
     "cloud_switch_account": "重新登录即可切换账号。",
-    "server_disconnect_edit": "请先断开连接，再编辑服务器设置。"
+    "server_disconnect_edit": "请先断开连接，再编辑服务器设置。",
+    "oauth_browser": "在浏览器中登录 {brand}",
+    "oauth_advanced": "高级",
+    "oauth_custom": "使用自己的 OAuth 应用",
+    "oauth_secret_hint": "应用客户端密钥（不是 Google 密码）",
+    "oauth_guide": "应用注册指南",
+    "oauth_copy_link": "复制登录链接",
+    "oauth_show_browser": "显示登录浏览器",
+    "oauth_restart": "重新开始登录"
   },
   "ja": {
     "properties_archive_readonly": "読み取り専用",
@@ -321,7 +385,15 @@
     "connection_transfer_in_use": "実行中または保存済みの転送がこの場所を使用しています。",
     "connection_operation_busy": "現在のファイル操作または接続が完了するまでお待ちください。",
     "cloud_switch_account": "アカウントを切り替えるには、再度ログインしてください。",
-    "server_disconnect_edit": "サーバー設定を変更する前に接続を解除してください。"
+    "server_disconnect_edit": "サーバー設定を変更する前に接続を解除してください。",
+    "oauth_browser": "ブラウザーで {brand} にログイン",
+    "oauth_advanced": "詳細設定",
+    "oauth_custom": "独自の OAuth アプリを使用",
+    "oauth_secret_hint": "アプリのクライアント シークレット（Google パスワードではありません）",
+    "oauth_guide": "アプリの登録ガイド",
+    "oauth_copy_link": "ログインリンクをコピー",
+    "oauth_show_browser": "ログイン用ブラウザーを表示",
+    "oauth_restart": "新しくログインする"
   },
   "ko": {
     "properties_archive_readonly": "읽기 전용",
@@ -357,7 +429,15 @@
     "connection_transfer_in_use": "진행 중이거나 저장된 전송에서 이 위치를 사용 중입니다.",
     "connection_operation_busy": "현재 파일 작업이나 연결이 완료될 때까지 기다리세요.",
     "cloud_switch_account": "계정을 전환하려면 다시 로그인하세요.",
-    "server_disconnect_edit": "서버 설정을 편집하기 전에 연결을 끊으세요."
+    "server_disconnect_edit": "서버 설정을 편집하기 전에 연결을 끊으세요.",
+    "oauth_browser": "브라우저에서 {brand} 로그인",
+    "oauth_advanced": "고급",
+    "oauth_custom": "자체 OAuth 앱 사용",
+    "oauth_secret_hint": "앱 클라이언트 보안 비밀(Google 비밀번호 아님)",
+    "oauth_guide": "앱 등록 안내",
+    "oauth_copy_link": "로그인 링크 복사",
+    "oauth_show_browser": "로그인 브라우저 표시",
+    "oauth_restart": "새 로그인 시작"
   },
   "ar": {
     "properties_archive_readonly": "للقراءة فقط",
@@ -393,7 +473,15 @@
     "connection_transfer_in_use": "تستخدم عملية نقل نشطة أو محفوظة هذا الموقع.",
     "connection_operation_busy": "انتظر حتى تكتمل عملية الملفات أو الاتصال الحالي.",
     "cloud_switch_account": "سجّل الدخول مجددًا لتبديل الحساب.",
-    "server_disconnect_edit": "اقطع الاتصال قبل تعديل إعدادات الخادم."
+    "server_disconnect_edit": "اقطع الاتصال قبل تعديل إعدادات الخادم.",
+    "oauth_browser": "تسجيل الدخول إلى {brand} في المتصفح",
+    "oauth_advanced": "خيارات متقدمة",
+    "oauth_custom": "استخدام تطبيق OAuth خاص بك",
+    "oauth_secret_hint": "سرّ عميل التطبيق (وليس كلمة مرور Google)",
+    "oauth_guide": "دليل تسجيل التطبيق",
+    "oauth_copy_link": "نسخ رابط تسجيل الدخول",
+    "oauth_show_browser": "إظهار متصفح تسجيل الدخول",
+    "oauth_restart": "بدء تسجيل دخول جديد"
   },
   "hi": {
     "properties_archive_readonly": "केवल पढ़ने योग्य",
@@ -429,7 +517,15 @@
     "connection_transfer_in_use": "इस स्थान का उपयोग किसी सक्रिय या सहेजे गए स्थानांतरण में हो रहा है।",
     "connection_operation_busy": "मौजूदा फ़ाइल कार्रवाई या कनेक्शन पूरा होने तक प्रतीक्षा करें।",
     "cloud_switch_account": "खाता बदलने के लिए फिर से साइन इन करें।",
-    "server_disconnect_edit": "सर्वर सेटिंग बदलने से पहले कनेक्शन बंद करें।"
+    "server_disconnect_edit": "सर्वर सेटिंग बदलने से पहले कनेक्शन बंद करें।",
+    "oauth_browser": "ब्राउज़र में {brand} में साइन इन करें",
+    "oauth_advanced": "उन्नत",
+    "oauth_custom": "अपना OAuth ऐप इस्तेमाल करें",
+    "oauth_secret_hint": "ऐप का क्लाइंट सीक्रेट (Google पासवर्ड नहीं)",
+    "oauth_guide": "ऐप पंजीकरण गाइड",
+    "oauth_copy_link": "साइन इन लिंक कॉपी करें",
+    "oauth_show_browser": "साइन इन ब्राउज़र दिखाएँ",
+    "oauth_restart": "नया साइन इन शुरू करें"
   },
   "ru": {
     "properties_archive_readonly": "Только чтение",
@@ -465,7 +561,15 @@
     "connection_transfer_in_use": "Это расположение используется в активной или сохранённой передаче.",
     "connection_operation_busy": "Дождитесь завершения операции с файлами или подключения.",
     "cloud_switch_account": "Чтобы сменить аккаунт, войдите снова.",
-    "server_disconnect_edit": "Перед изменением настроек сервера отключитесь."
+    "server_disconnect_edit": "Перед изменением настроек сервера отключитесь.",
+    "oauth_browser": "Войти в {brand} в браузере",
+    "oauth_advanced": "Дополнительно",
+    "oauth_custom": "Использовать своё приложение OAuth",
+    "oauth_secret_hint": "Секрет клиента приложения (не пароль Google)",
+    "oauth_guide": "Инструкция по регистрации приложения",
+    "oauth_copy_link": "Копировать ссылку для входа",
+    "oauth_show_browser": "Показать браузер для входа",
+    "oauth_restart": "Начать новый вход"
   },
   "tr": {
     "properties_archive_readonly": "Salt okunur",
@@ -501,7 +605,15 @@
     "connection_transfer_in_use": "Etkin veya kayıtlı bir aktarım bu konumu kullanıyor.",
     "connection_operation_busy": "Geçerli dosya işleminin veya bağlantının tamamlanmasını bekleyin.",
     "cloud_switch_account": "Hesabı değiştirmek için tekrar oturum açın.",
-    "server_disconnect_edit": "Sunucu ayarlarını düzenlemeden önce bağlantıyı kesin."
+    "server_disconnect_edit": "Sunucu ayarlarını düzenlemeden önce bağlantıyı kesin.",
+    "oauth_browser": "Tarayıcıda {brand} ile oturum aç",
+    "oauth_advanced": "Gelişmiş",
+    "oauth_custom": "Kendi OAuth uygulamanızı kullanın",
+    "oauth_secret_hint": "Uygulama istemci sırrı (Google şifreniz değil)",
+    "oauth_guide": "Uygulama kayıt kılavuzu",
+    "oauth_copy_link": "Oturum açma bağlantısını kopyala",
+    "oauth_show_browser": "Oturum açma tarayıcısını göster",
+    "oauth_restart": "Yeni oturum aç"
   },
   "pl": {
     "properties_archive_readonly": "Tylko do odczytu",
@@ -537,7 +649,15 @@
     "connection_transfer_in_use": "Aktywny lub zapisany transfer używa tej lokalizacji.",
     "connection_operation_busy": "Poczekaj na zakończenie bieżącej operacji na plikach lub łączenia.",
     "cloud_switch_account": "Zaloguj się ponownie, aby zmienić konto.",
-    "server_disconnect_edit": "Rozłącz się przed zmianą ustawień serwera."
+    "server_disconnect_edit": "Rozłącz się przed zmianą ustawień serwera.",
+    "oauth_browser": "Zaloguj się do {brand} w przeglądarce",
+    "oauth_advanced": "Zaawansowane",
+    "oauth_custom": "Użyj własnej aplikacji OAuth",
+    "oauth_secret_hint": "Tajny klucz klienta aplikacji (nie hasło Google)",
+    "oauth_guide": "Instrukcja rejestracji aplikacji",
+    "oauth_copy_link": "Kopiuj link logowania",
+    "oauth_show_browser": "Pokaż przeglądarkę logowania",
+    "oauth_restart": "Rozpocznij nowe logowanie"
   },
   "id": {
     "properties_archive_readonly": "Hanya-baca",
@@ -573,7 +693,15 @@
     "connection_transfer_in_use": "Transfer aktif atau tersimpan menggunakan lokasi ini.",
     "connection_operation_busy": "Tunggu hingga operasi berkas atau koneksi saat ini selesai.",
     "cloud_switch_account": "Masuk kembali untuk beralih akun.",
-    "server_disconnect_edit": "Putuskan koneksi sebelum mengedit pengaturan server."
+    "server_disconnect_edit": "Putuskan koneksi sebelum mengedit pengaturan server.",
+    "oauth_browser": "Masuk ke {brand} di peramban",
+    "oauth_advanced": "Lanjutan",
+    "oauth_custom": "Gunakan aplikasi OAuth sendiri",
+    "oauth_secret_hint": "Rahasia klien aplikasi (bukan sandi Google)",
+    "oauth_guide": "Panduan pendaftaran aplikasi",
+    "oauth_copy_link": "Salin tautan masuk",
+    "oauth_show_browser": "Tampilkan peramban masuk",
+    "oauth_restart": "Mulai proses masuk baru"
   },
   "vi": {
     "properties_archive_readonly": "Chỉ đọc",
@@ -609,7 +737,15 @@
     "connection_transfer_in_use": "Một tác vụ truyền đang chạy hoặc đã lưu đang dùng vị trí này.",
     "connection_operation_busy": "Hãy chờ thao tác tệp hoặc kết nối hiện tại hoàn tất.",
     "cloud_switch_account": "Đăng nhập lại để chuyển tài khoản.",
-    "server_disconnect_edit": "Ngắt kết nối trước khi sửa cài đặt máy chủ."
+    "server_disconnect_edit": "Ngắt kết nối trước khi sửa cài đặt máy chủ.",
+    "oauth_browser": "Đăng nhập vào {brand} trong trình duyệt",
+    "oauth_advanced": "Nâng cao",
+    "oauth_custom": "Dùng ứng dụng OAuth của riêng bạn",
+    "oauth_secret_hint": "Mã bí mật của ứng dụng (không phải mật khẩu Google)",
+    "oauth_guide": "Hướng dẫn đăng ký ứng dụng",
+    "oauth_copy_link": "Sao chép liên kết đăng nhập",
+    "oauth_show_browser": "Hiện trình duyệt đăng nhập",
+    "oauth_restart": "Bắt đầu đăng nhập mới"
   },
   "th": {
     "properties_archive_readonly": "อ่านอย่างเดียว",
@@ -645,7 +781,15 @@
     "connection_transfer_in_use": "การถ่ายโอนที่กำลังทำงานหรือบันทึกไว้ใช้ตำแหน่งนี้อยู่",
     "connection_operation_busy": "รอให้การจัดการไฟล์หรือการเชื่อมต่อปัจจุบันเสร็จสิ้น",
     "cloud_switch_account": "เข้าสู่ระบบอีกครั้งเพื่อเปลี่ยนบัญชี",
-    "server_disconnect_edit": "ตัดการเชื่อมต่อก่อนแก้ไขการตั้งค่าเซิร์ฟเวอร์"
+    "server_disconnect_edit": "ตัดการเชื่อมต่อก่อนแก้ไขการตั้งค่าเซิร์ฟเวอร์",
+    "oauth_browser": "ลงชื่อเข้าใช้ {brand} ในเบราว์เซอร์",
+    "oauth_advanced": "ขั้นสูง",
+    "oauth_custom": "ใช้แอป OAuth ของคุณเอง",
+    "oauth_secret_hint": "ข้อมูลลับไคลเอนต์ของแอป (ไม่ใช่รหัสผ่าน Google)",
+    "oauth_guide": "คู่มือลงทะเบียนแอป",
+    "oauth_copy_link": "คัดลอกลิงก์ลงชื่อเข้าใช้",
+    "oauth_show_browser": "แสดงเบราว์เซอร์ลงชื่อเข้าใช้",
+    "oauth_restart": "เริ่มลงชื่อเข้าใช้ใหม่"
   },
   "uk": {
     "properties_archive_readonly": "Лише читання",
@@ -681,7 +825,15 @@
     "connection_transfer_in_use": "Активне або збережене передавання використовує це розташування.",
     "connection_operation_busy": "Зачекайте завершення поточної операції з файлами або підключення.",
     "cloud_switch_account": "Увійдіть знову, щоб змінити обліковий запис.",
-    "server_disconnect_edit": "Перед зміною налаштувань сервера від’єднайтеся."
+    "server_disconnect_edit": "Перед зміною налаштувань сервера від’єднайтеся.",
+    "oauth_browser": "Увійти в {brand} у браузері",
+    "oauth_advanced": "Додатково",
+    "oauth_custom": "Використовувати власний застосунок OAuth",
+    "oauth_secret_hint": "Секрет клієнта застосунку (не пароль Google)",
+    "oauth_guide": "Інструкція з реєстрації застосунку",
+    "oauth_copy_link": "Копіювати посилання для входу",
+    "oauth_show_browser": "Показати браузер для входу",
+    "oauth_restart": "Розпочати новий вхід"
   },
   "sv": {
     "properties_archive_readonly": "Skrivskyddad",
@@ -717,6 +869,14 @@
     "connection_transfer_in_use": "En aktiv eller sparad överföring använder platsen.",
     "connection_operation_busy": "Vänta tills den pågående filåtgärden eller anslutningen är klar.",
     "cloud_switch_account": "Logga in igen för att byta konto.",
-    "server_disconnect_edit": "Koppla från innan du ändrar serverinställningarna."
+    "server_disconnect_edit": "Koppla från innan du ändrar serverinställningarna.",
+    "oauth_browser": "Logga in på {brand} i webbläsaren",
+    "oauth_advanced": "Avancerat",
+    "oauth_custom": "Använd egen OAuth-app",
+    "oauth_secret_hint": "Appens klienthemlighet (inte ditt Google-lösenord)",
+    "oauth_guide": "Guide till appregistrering",
+    "oauth_copy_link": "Kopiera inloggningslänk",
+    "oauth_show_browser": "Visa inloggningsfönstret i webbläsaren",
+    "oauth_restart": "Starta ny inloggning"
   }
 }

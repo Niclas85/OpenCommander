@@ -9582,6 +9582,7 @@ def test_pending_sign_in_link_can_be_copied_and_cancelled(window, app, monkeypat
     url = 'http://127.0.0.1:53682/auth?state=' + 'b' * 22
     dialog.browser_ready(dialog.cancel, url)
     assert not dialog.copy_browser_button.isHidden()
+    assert dialog.status.text() == window.tr_key('provider_browser_failed')
     assert url not in dialog.status.text()
     diagnostic = capsys.readouterr().err
     assert url not in diagnostic
@@ -11529,6 +11530,38 @@ def test_saved_place_edit_stays_bound_to_selected_account(window, monkeypatch, k
     dialog.save_display_name()
     assert window.online_profiles == [profiles[0], dict(profiles[1], name='Updated')]
     assert config.read_bytes() == initial
+    dialog.close()
+
+
+def test_browser_login_translations_preserve_input_and_pending_step(window, app, monkeypatch):
+    from opencommander import public_oauth
+    from opencommander.i18n import language_choices
+    monkeypatch.setattr(public_oauth, 'bundled_client', lambda: None)
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.resize(660, 580)
+    dialog.provider.setCurrentIndex(dialog.provider.findData('drive'))
+    dialog.advanced.setChecked(True)
+    dialog.google_custom.setChecked(True)
+    dialog.google_client_secret.setText('synthetic')
+    for code, _ in language_choices():
+        window.change_language(code)
+        app.processEvents()
+        assert dialog.google_client_secret.text() == 'synthetic'
+        assert dialog.google_client_secret.placeholderText() == window.tr_key('oauth_secret_hint')
+        assert dialog.google_client_secret.accessibleName() == window.tr_key('oauth_secret_hint')
+        for control, key in [(dialog.google_custom, 'oauth_custom'), (dialog.advanced, 'oauth_advanced'),
+                             (dialog.google_guide, 'oauth_guide'), (dialog.next_button, 'oauth_browser'),
+                             (dialog.browser_button, 'oauth_show_browser'), (dialog.copy_browser_button, 'oauth_copy_link'),
+                             (dialog.restart_button, 'oauth_restart')]:
+            assert control.text() == window.tr_key(key).format(brand='Google')
+            if control.isVisible():
+                assert control.width() >= control.sizeHint().width(), (code, key)
+    dialog.pending = True
+    dialog.next_button.setText('QA step')
+    window.change_language('fr')
+    assert dialog.next_button.text() == 'QA step'
+    dialog.pending = False
     dialog.close()
 
 

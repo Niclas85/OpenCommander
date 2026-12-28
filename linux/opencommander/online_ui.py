@@ -965,7 +965,7 @@ class OnlineDialog(QDialog):
         for combo in (self.saved, self.provider):
             combo.setMinimumContentsLength(1)
             combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
-        self.advanced = QPushButton('Erweitert' if self.de else 'Advanced')
+        self.advanced = QPushButton()
         self.advanced.setAutoDefault(False)
         self.advanced.setCheckable(True)
         self.advanced.toggled.connect(self.toggle_advanced)
@@ -987,17 +987,15 @@ class OnlineDialog(QDialog):
         self.icloud_web_hint.setWordWrap(True)
         self.icloud_web_hint.setTextFormat(Qt.PlainText)
         layout.addWidget(self.icloud_web_hint)
-        self.google_custom = QCheckBox('Eigene OAuth-Anwendung verwenden' if self.de else 'Use your own OAuth application')
+        self.google_custom = QCheckBox()
         layout.addWidget(self.google_custom)
         self.google_custom.toggled.connect(self.google_mode_changed)
         self.google_client_id = QLineEdit()
         layout.addWidget(self.google_client_id)
         self.google_client_secret = QLineEdit()
         self.google_client_secret.setEchoMode(QLineEdit.Password)
-        self.google_client_secret.setAccessibleName('Client-Secret der App' if self.de else 'App client secret')
-        self.google_client_secret.setPlaceholderText('Client-Secret der App (kein Google-Passwort)' if self.de else 'App client secret (not your Google password)')
         layout.addWidget(self.google_client_secret)
-        self.google_guide = QPushButton('Anleitung zur App-Registrierung' if self.de else 'Application registration guide')
+        self.google_guide = QPushButton()
         self.google_guide.clicked.connect(self.open_oauth_guide)
         layout.addWidget(self.google_guide)
         self.server_form = ServerForm(self)
@@ -1062,11 +1060,11 @@ class OnlineDialog(QDialog):
         self.status.setWordWrap(True)
         self.status.setTextFormat(Qt.PlainText)
         layout.addWidget(self.status)
-        self.browser_button = QPushButton('Anmeldebrowser nach vorne holen' if self.de else 'Show sign-in browser')
+        self.browser_button = QPushButton()
         self.browser_button.clicked.connect(self.open_browser)
         self.browser_button.hide()
         layout.addWidget(self.browser_button)
-        self.copy_browser_button = QPushButton('Anmeldelink kopieren' if self.de else 'Copy sign-in link')
+        self.copy_browser_button = QPushButton()
         self.copy_browser_button.clicked.connect(self.copy_browser_url)
         self.copy_browser_button.hide()
         layout.addWidget(self.copy_browser_button)
@@ -1074,7 +1072,7 @@ class OnlineDialog(QDialog):
         self.cancel_button.setObjectName('cancelOnlineLogin')
         self.cancel_button.clicked.connect(self.reject)
         footer = QHBoxLayout()
-        self.restart_button = QPushButton('Neue Anmeldung beginnen' if self.de else 'Start a new sign-in')
+        self.restart_button = QPushButton()
         self.restart_button.clicked.connect(lambda: self.start_new())
         footer.addWidget(self.restart_button)
         footer.addWidget(self.cancel_button)
@@ -1082,7 +1080,7 @@ class OnlineDialog(QDialog):
         self.default_title = self.windowTitle()
         self.default_note = self.note.text()
         self.default_safety = self.safety.text()
-        self.default_restart = self.restart_button.text()
+        self.translate_browser_controls()
         self.reload()
         self.provider_changed()
 
@@ -1166,10 +1164,35 @@ class OnlineDialog(QDialog):
         self.disconnect_button.setText(label('connection_disconnect', 'Disconnect', 'Trennen'))
         self.hide_button.setText(label('settings_remove_shortcut', 'Remove shortcut', 'Verknüpfung entfernen'))
 
+    def translate_browser_controls(self):
+        label = self.main.tr_key
+        self.advanced.setText(label('oauth_advanced'))
+        self.google_custom.setText(label('oauth_custom'))
+        self.google_client_secret.setAccessibleName(label('oauth_secret_hint'))
+        self.google_client_secret.setPlaceholderText(label('oauth_secret_hint'))
+        self.google_guide.setText(label('oauth_guide'))
+        self.browser_button.setText(label('oauth_show_browser'))
+        self.copy_browser_button.setText(label('oauth_copy_link'))
+        kind = self.provider.currentData()
+        self.restart_button.setText(label('icloud_restart' if kind == 'iclouddrive' else 'oauth_restart'))
+        if (kind in BROWSER_CLOUDS and not self.pending and not self.state
+                and self.next_button.text() == getattr(self, '_browser_label', None)):
+            self.set_browser_label(kind)
+
+    def set_browser_label(self, kind):
+        brand = {'drive': 'Google', 'onedrive': 'Microsoft', 'dropbox': 'Dropbox', 'pcloud': 'pCloud'}[kind]
+        self._browser_label = self.main.tr_key('oauth_browser').format(brand=brand)
+        if kind == 'drive' and not self.has_bundled_client and not self.google_custom.isChecked():
+            if self.de:
+                self._browser_label = 'Google im Browser anmelden'
+            self._browser_label += ' (rclone)'
+        self.next_button.setText(self._browser_label)
+
     def retranslate_server_fields(self):
         editing_login = (getattr(self, 'editing_profile', None) and not self.pending and not self.state
                          and self.next_button.text() == self.login_button.text())
         self.translate_saved_actions()
+        self.translate_browser_controls()
         if editing_login:
             self.next_button.setText(self.login_button.text())
             self.help.setText(self.main.tr_key('place_edit'))
@@ -1666,7 +1689,9 @@ class OnlineDialog(QDialog):
                     os.environ.pop(key, None)
                 else:
                     os.environ[key] = value
-        if not opened:
+        if not opened and private and self.browser_url == url and self.pending:
+            self.status.setText(self.main.tr_key('provider_browser_failed'))
+        elif not opened:
             self.status.setText('Browser konnte nicht geöffnet werden. Bitte Standardbrowser prüfen und erneut versuchen.' if self.de else
                                 'Could not open browser. Check your default browser and try again.')
         return opened
@@ -1726,7 +1751,7 @@ class OnlineDialog(QDialog):
         self.setWindowTitle(self.main.tr_key('icloud_title') if apple else self.default_title)
         self.note.setText(self.main.tr_key('icloud_storage') if apple else self.default_note)
         self.safety.setText(self.main.tr_key('icloud_changes') if apple else self.default_safety)
-        self.restart_button.setText(self.main.tr_key('icloud_restart') if apple else self.default_restart)
+        self.restart_button.setText(self.main.tr_key('icloud_restart' if apple else 'oauth_restart'))
         self.icloud_web_button.setVisible(apple)
         self.icloud_web_hint.setVisible(apple)
         if apple:
@@ -1744,6 +1769,7 @@ class OnlineDialog(QDialog):
         self._client_provider = kind
         from .public_oauth import bundled_client, native_client
         has_bundled_client = bundled_client() is not None if kind == 'drive' else native_client(kind) is not None
+        self.has_bundled_client = has_bundled_client
         oauth_kind = kind in ('drive', 'onedrive', 'dropbox')
         brand = {'drive': 'Google', 'onedrive': 'Microsoft', 'dropbox': 'Dropbox'}.get(kind, '')
         self.translate_name_fields(kind)
@@ -1767,16 +1793,13 @@ class OnlineDialog(QDialog):
         self.server_form.setVisible(kind in server.SERVER_KINDS)
         self.server_form.protocol_changed(kind)
         if kind == 'pcloud':
-            self.next_button.setText('Mit pCloud im Browser anmelden' if self.de else 'Sign in with pCloud in browser')
+            self.set_browser_label(kind)
             self.help.setText('Melde dich bei pCloud an und bestätige den Dateizugriff. Dein pCloud-Konto bestimmt die Datenregion. '
                               'Nach einem Neustart öffnest du die gespeicherte Verbindung unter Orte.' if self.de else
                               'Sign in to pCloud and approve file access. Your pCloud account determines the data region. '
                               'After a restart, open the saved connection under Locations.')
         elif kind in BROWSER_CLOUDS:
-            button = f'Mit {brand} im Browser anmelden' if self.de else f'Sign in with {brand} in browser'
-            if kind == 'drive' and not has_bundled_client and not self.google_custom.isChecked():
-                button = 'Google im Browser anmelden (rclone)' if self.de else 'Sign in with Google in browser (rclone)'
-            self.next_button.setText(button)
+            self.set_browser_label(kind)
             if expert and kind == 'drive':
                 self.help.setText('Nur für Entwickler mit eigener Google Desktop-App. Melde dich anschliessend im Browser an.' if self.de else
                                   'For developers with their own Google Desktop app. Then sign in using your browser.')
