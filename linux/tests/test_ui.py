@@ -13942,6 +13942,7 @@ def test_offline_handbook_search_navigates_matches_and_prints_preview(window, ap
 
 def test_help_links_available_without_offline_handbook(window, monkeypatch):
     from opencommander import help_ui
+    window.change_language('de')
     opened = []
     monkeypatch.setattr(help_ui.QDesktopServices, 'openUrl', lambda url: opened.append(url) or True)
     monkeypatch.setattr(help_ui, 'handbook_path', lambda: window.state_dir / 'missing.html')
@@ -13953,6 +13954,27 @@ def test_help_links_available_without_offline_handbook(window, monkeypatch):
         'https://opencommander.top/docs/#handbuch',
         'https://haenggi.vip/',
     ]
+    dialog.close()
+
+
+def test_online_help_tracks_language_and_reports_browser_failure(window, monkeypatch):
+    from opencommander import help_ui, i18n
+    opened = []
+    monkeypatch.setattr(help_ui.QDesktopServices, 'openUrl', lambda url: opened.append(url.toString()) or False)
+    window.help()
+    dialog = window.help_dialog
+    for language, _ in i18n.language_choices():
+        window.change_language(language)
+        dialog.online_help.click()
+        prefix = '' if language == 'de' else language + '/'
+        expected = f'https://opencommander.top/{prefix}docs/#handbuch'
+        assert opened.pop() == expected
+        assert dialog.notice.text() == window.tr_key('provider_browser_failed') + '\n' + expected
+        dialog.more_apps.click()
+        assert opened.pop() == ('https://haenggi.vip/' if language == 'de' else 'https://haenggi.vip/en/')
+    monkeypatch.setattr(help_ui.QDesktopServices, 'openUrl', lambda url: True)
+    dialog.online_help.click()
+    assert not dialog.notice.text()
     dialog.close()
 
 

@@ -12,10 +12,17 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QPushButton, Q
 
 
 from . import __version__
+from .i18n import language_preference
 
 
-ONLINE_HELP_URL = 'https://opencommander.top/docs/#handbuch'
-MORE_APPS_URL = 'https://haenggi.vip/'
+def online_help_url(language):
+    code = language_preference(language) or 'en'
+    prefix = '' if code == 'de' else code + '/'
+    return f'https://opencommander.top/{prefix}docs/#handbuch'
+
+
+def more_apps_url(language):
+    return 'https://haenggi.vip/' if language == 'de' else 'https://haenggi.vip/en/'
 
 
 def handbook_path():
@@ -174,14 +181,14 @@ class HelpDialog(QDialog):
         self.notice = QLabel()
         self.notice.setWordWrap(True)
         self.notice.setTextFormat(Qt.PlainText)
-        self.notice.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self.notice.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
         layout.addWidget(self.notice)
         row = QHBoxLayout()
         self.online_help = QPushButton()
-        self.online_help.clicked.connect(lambda: self.open_website(ONLINE_HELP_URL))
+        self.online_help.clicked.connect(lambda: self.open_website(online_help_url(self.main.language)))
         row.addWidget(self.online_help)
         self.more_apps = QPushButton()
-        self.more_apps.clicked.connect(lambda: self.open_website(MORE_APPS_URL))
+        self.more_apps.clicked.connect(lambda: self.open_website(more_apps_url(self.main.language)))
         row.addWidget(self.more_apps)
         self.offline_browser = QPushButton()
         self.offline_browser.clicked.connect(self.open_in_browser)
@@ -297,9 +304,10 @@ class HelpDialog(QDialog):
         preview.exec()
 
     def open_website(self, address):
-        if not QDesktopServices.openUrl(QUrl(address)):
-            self.notice.setText(('Der Browser konnte nicht geöffnet werden. ' if self.main.language == 'de' else
-                                 'Could not open the browser. ') + address)
+        if QDesktopServices.openUrl(QUrl(address)):
+            self.notice.setText('' if self.handbook.path else self.main.tr_key('help_missing_handbook'))
+        else:
+            self.notice.setText(self.main.tr_key('provider_browser_failed') + '\n' + address)
 
     def open_chapter(self, anchor):
         if anchor not in self.buttons or self.handbook.path is None:
