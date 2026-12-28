@@ -386,7 +386,18 @@ def keyring(state, identifier, action, secret=None, *, network=None):
     if os.name == 'nt':
         from .windows_native import keyring as windows_keyring
         return windows_keyring(state, identifier, action, secret)
-    request = dict(state=str(Path(state).resolve()), profile=identifier, action=action)
+    scope = Path(state).resolve()
+    env = host_environment()
+    if env.get('SNAP_NAME') == 'opencommander' and env.get('SNAP'):
+        platform = Path(env['SNAP']) / 'gnome-platform/usr/lib'
+        env['PYTHONPATH'] = str(platform / 'python3/dist-packages')
+        env['GI_TYPELIB_PATH'] = str(platform / 'x86_64-linux-gnu/girepository-1.0')
+        if env.get('SNAP_USER_DATA') and env.get('SNAP_USER_COMMON'):
+            # Revision paths change on refresh. Keep distinct profile subpaths.
+            data = Path(env['SNAP_USER_DATA']).resolve()
+            if scope.is_relative_to(data):
+                scope = Path(env['SNAP_USER_COMMON']) / 'keyring' / scope.relative_to(data)
+    request = dict(state=str(scope), profile=identifier, action=action)
     if network is not None:
         request['network'] = network
     if secret is not None:
@@ -394,7 +405,7 @@ def keyring(state, identifier, action, secret=None, *, network=None):
     try:
         result = subprocess.run(['/usr/bin/python3', str(Path(__file__).with_name('secret_bridge.py'))],
                                 input=json.dumps(request), text=True, capture_output=True,
-                                env=host_environment(), timeout=60)
+                                env=env, timeout=60)
         value = json.loads(result.stdout)
     except Exception:
         raise RuntimeError('Linux-Schlüsselbund nicht verfügbar / Linux keyring unavailable') from None

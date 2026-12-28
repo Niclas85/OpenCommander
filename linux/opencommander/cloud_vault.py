@@ -24,10 +24,25 @@ def session_path(state, identifier):
     return root / ('opencommander-' + digest) / (identifier + '.conf')
 
 
-def verify_directory(path):
+def runtime_is_tmpfs(root):
+    if os.environ.get('SNAP_NAME') == 'opencommander':
+        # The confined mount guard supplies an ID, not a filesystem type.
+        import subprocess
+        from .platform_support import host_environment
+        try:
+            result = subprocess.run(['/usr/bin/stat', '-f', '-c', '%T', '--', str(root)],
+                                    env=dict(host_environment(), LC_ALL='C'), timeout=3,
+                                    capture_output=True, check=True)
+        except (OSError, subprocess.SubprocessError):
+            return False
+        return result.stdout.strip() == b'tmpfs'
     from .transfer_store import mount_identity
+    return (mount_identity(root) or {}).get('filesystem') == 'tmpfs'
+
+
+def verify_directory(path):
     root = path.parent.parent
-    if not root.is_absolute() or (mount_identity(root) or {}).get('filesystem') != 'tmpfs':
+    if not root.is_absolute() or not runtime_is_tmpfs(root):
         raise OSError(UNAVAILABLE)
     for directory in (root, path.parent):
         if directory != root:

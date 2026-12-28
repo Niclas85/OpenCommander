@@ -13,6 +13,7 @@ mkdir -p "$stage"/{usr/lib,meta/gui,gnome-platform,gpu-2404,bin}
 tar -xzf "$archive" --no-same-owner -C "$stage/usr/lib"
 app="$stage/usr/lib/opencommander"
 test -x "$app/opencommander"
+test -x "$app/_internal/opencommander/secret_bridge.py"
 test -z "$(find "$app" -name '*oauth*.json' -print -quit)"
 install -m644 "$release_dir/snap/snap.yaml" "$stage/meta/snap.yaml"
 install -m644 "$release_dir/snap/opencommander.desktop" "$stage/meta/gui/opencommander.desktop"

@@ -53,3 +53,43 @@ def test_restore_changed_session_without_logging_in(tmp_path, monkeypatch, kind)
     assert not path.exists() and previous == credentials
     monkeypatch.setattr(server_connections, 'keyring', backend)
     assert marker in cloud_vault.restore(state, profile).read_text()
+
+
+def test_snap_refresh_keeps_keyring_scope_and_distinct_profiles(tmp_path, monkeypatch):
+    import json
+    import subprocess
+    monkeypatch.setenv('SNAP_NAME', 'opencommander')
+    monkeypatch.setenv('SNAP_USER_COMMON', str(tmp_path / 'common'))
+    requests = []
+
+    def backend(argv, **kwargs):
+        env = kwargs['env']
+        assert env['PYTHONPATH'] == env['SNAP'] + '/gnome-platform/usr/lib/python3/dist-packages'
+        assert env['GI_TYPELIB_PATH'].endswith('/x86_64-linux-gnu/girepository-1.0')
+        requests.append(json.loads(kwargs['input'])['state'])
+        return subprocess.CompletedProcess(argv, 0, '{"result":true}')
+
+    monkeypatch.setattr(subprocess, 'run', backend)
+    for revision in ('4', '5'):
+        data = tmp_path / revision
+        monkeypatch.setenv('SNAP_USER_DATA', str(data))
+        monkeypatch.setenv('SNAP', '/snap/opencommander/' + revision)
+        for profile in ('primary', 'secondary'):
+            assert server_connections.keyring(data / profile, 'cloud-oc_fixture', 'lookup')
+    assert requests[:2] == requests[2:]
+    assert requests[0] != requests[1]
+
+
+def test_snap_session_requires_confirmed_memory_storage(tmp_path, monkeypatch):
+    import subprocess
+    monkeypatch.setenv('SNAP_NAME', 'opencommander')
+    monkeypatch.setenv('XDG_RUNTIME_DIR', str(tmp_path))
+    profile = dict(id='oc_fixture', kind='drive')
+    for output in (b'ext4\n', b'', b'tmpfs\n'):
+        monkeypatch.setattr(subprocess, 'run', lambda *a, **kw: subprocess.CompletedProcess(a, 0, output))
+        if output == b'tmpfs\n':
+            assert cloud_vault.begin(tmp_path, profile).stat().st_mode & 0o777 == 0o600
+        else:
+            with pytest.raises(OSError):
+                cloud_vault.begin(tmp_path, profile)
+            assert not list(tmp_path.iterdir())

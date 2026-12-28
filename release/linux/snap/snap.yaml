@@ -23,7 +23,7 @@ plugs:
 apps:
   opencommander:
     command: bin/launch-opencommander
-    plugs: [home, desktop, desktop-legacy, x11, wayland, opengl, network, network-bind, removable-media, audio-playback, gnome-46-2404, gpu-2404]
+    plugs: [home, desktop, desktop-legacy, x11, wayland, opengl, network, network-bind, removable-media, audio-playback, gnome-46-2404, gpu-2404, password-manager-service]
     environment:
       LD_LIBRARY_PATH: $SNAP/gpu-2404/usr/lib/x86_64-linux-gnu:$SNAP/gnome-platform/usr/lib/x86_64-linux-gnu:$SNAP/gnome-platform/lib/x86_64-linux-gnu:$SNAP_LIBRARY_PATH
       XDG_DATA_DIRS: $SNAP/usr/share:$SNAP/gnome-platform/usr/share:/usr/share
