@@ -183,3 +183,52 @@ def test_temporary_login_storage_failure_preserves_profile(tmp_path, monkeypatch
     assert connections_ui.check_cloud(config, profile, threading.Event()) == 'unavailable'
     assert config.read_text() == original
     assert cloud_listing.provider_error('invalid_grant', kind=kind).authentication
+
+
+@pytest.mark.parametrize('kind', ['dropbox', 'pcloud', 'iclouddrive'])
+def test_empty_cloud_storage_is_not_a_revocation(tmp_path, kind):
+    from opencommander import connections_ui
+    config = online_ui.private_config(tmp_path)
+    profile = dict(id='oc_storage', kind=kind)
+    assert connections_ui.check_cloud(config, profile, threading.Event()) == 'unavailable'
+    assert config.read_bytes() == b''
+
+
+def test_status_waiting_for_renewal_is_cancellable_per_account(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from opencommander import cloud_listing, connections_ui
+    config = online_ui.private_config(tmp_path)
+    config.write_text(''.join(f'[oc_{name}]\ntype = drive\ntoken = {{"access_token":"fixture"}}\n'
+                              for name in ('first', 'second')))
+    first = dict(id='oc_first', kind='drive')
+    second = dict(id='oc_second', kind='drive')
+    busy = threading.Lock()
+    main = SimpleNamespace(cloud_renewal_locks={'oc_first': busy})
+    calls = []
+    def query(command, *args, **kwargs):
+        calls.append(command[-1])
+        assert 'about' in command and 'lsjson' not in command
+        assert main.cloud_renewal_locks['oc_second'].locked()
+        return {'used': 0}
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    monkeypatch.setattr(rclone_runtime, 'binary', lambda: 'fixture')
+    with busy:
+        cancel = threading.Event()
+        cancel.set()
+        assert connections_ui.check_cloud(config, first, cancel, main) == 'unavailable'
+        assert connections_ui.check_cloud(config, second, threading.Event(), main) == 'active'
+    assert calls == ['oc_second:'] and not main.cloud_renewal_locks['oc_second'].locked()
+
+
+def test_icloud_root_status_uses_session_metadata_only(tmp_path, monkeypatch):
+    from opencommander import cloud_listing, connections_ui, icloud_batch_rename as icloud
+    config = online_ui.private_config(tmp_path)
+    config.write_text('[oc_qa]\ntype = iclouddrive\napple_id = test@example.invalid\n'
+                      'password = AAAAAAAAAAAAAAAAAAAAAA\ntrust_token = test\ncookies = X-APPLE-QA=test\n')
+    monkeypatch.setattr(rclone_runtime, 'binary', lambda: 'fixture')
+    monkeypatch.setattr(cloud_listing, 'query', lambda *_a, **_k: pytest.fail('Unexpected listing'))
+    calls = []
+    monkeypatch.setattr(icloud, 'validate_account', calls.append)
+    profile = dict(id='oc_qa', kind='iclouddrive')
+    assert connections_ui.check_cloud(config, profile, threading.Event()) == 'active'
+    assert calls == ['X-APPLE-QA=test']

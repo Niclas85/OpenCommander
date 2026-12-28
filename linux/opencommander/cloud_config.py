@@ -190,7 +190,7 @@ def checked_section(config, identifier, *, expected_kind=None):
                 expected_kind == 'iclouddrive' or parser.get(identifier, 'type', fallback=None) == 'iclouddrive'):
             raise CloudSetupError(ICLOUD_DRIVE_REQUIRED) from None
         raise
-    if expected_kind in ('drive', 'onedrive') and not parser.sections():
+    if expected_kind in CLOUD_KINDS and not parser.sections():
         raise OSError('Online-Profil derzeit leer. Speicher prüfen und erneut versuchen. / '
                       'Online profile is empty. Check storage and retry.')
     section = parser[identifier] if identifier in parser else {}

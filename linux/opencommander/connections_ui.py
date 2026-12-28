@@ -47,7 +47,23 @@ def connection_group(location):
     return 'volumes' if location['mounted'] else 'unmounted'
 
 
-def check_cloud(config, profile, cancel):
+def check_cloud(config, profile, cancel, main=None):
+    # Even read-only metadata requests may rotate credentials. Serialise
+    # with the account's properties and token renewal, never other accounts.
+    if main is None:
+        return _check_cloud_metadata(config, profile, cancel)
+    lock = main.__dict__.setdefault('cloud_renewal_locks', {}).setdefault(profile['id'], threading.Lock())
+    deadline = time.monotonic() + 8
+    while not lock.acquire(timeout=.05):
+        if cancel.is_set() or time.monotonic() >= deadline:
+            return 'unavailable'
+    try:
+        return _check_cloud_metadata(config, profile, cancel)
+    finally:
+        lock.release()
+
+
+def _check_cloud_metadata(config, profile, cancel):
     try:
         validate(config, profile['id'], expected_kind=profile['kind'])
         root = profile.get('remote_directory', '').strip('/')
@@ -60,11 +76,26 @@ def check_cloud(config, profile, cancel):
     binary = rclone_runtime.binary()
     if not binary or cancel.is_set():
         return 'unavailable'
-    command = [binary, '--config', str(config), '--ask-password=false', 'lsjson',
-               '--no-mimetype', '--no-modtime', '--contimeout', '4s', '--timeout', '6s',
+    # A root stat can be synthetic. Probe account metadata at the root
+    # and only the selected directory itself for a configured subfolder.
+    if not root and profile['kind'] == 'iclouddrive':
+        from . import icloud_batch_rename as icloud
+        from .cloud_trash import configuration_section
+        try:
+            section = configuration_section(config, remote, 'iclouddrive')
+            icloud.validate_account(icloud.cookies(section.get('cookies')))
+        except (SafetyError, OSError):
+            return 'unavailable'
+        return 'unavailable' if cancel.is_set() else 'active'
+    probe = ['lsjson', '--stat', '--no-mimetype', '--no-modtime'] if root else ['about', '--json']
+    command = [binary, '--config', str(config), '--ask-password=false', *probe,
+               '--contimeout', '4s', '--timeout', '6s',
                '--retries', '1', '--low-level-retries', '1', '--', remote]
     try:
-        cloud_listing.query(command, cancel, time.monotonic() + 8, environment=environment(), kind=profile['kind'])
+        row = cloud_listing.query(command, cancel, time.monotonic() + 8, environment=environment(),
+                                  kind=profile['kind'], single_item=True)
+        if root and row.get('IsDir') is not True:
+            return 'unavailable'
     except cloud_listing.CloudError as error:
         return 'repair' if error.authentication else 'unavailable'
     except (OSError, RuntimeError):
@@ -408,10 +439,10 @@ class ConnectionsDialog(QDialog):
             if profile.get('cloud_keyring'):
                 from .cloud_vault import restore
                 try:
-                    return check_cloud(restore(self.main.state_dir, profile), profile, cancel)
+                    return check_cloud(restore(self.main.state_dir, profile), profile, cancel, self.main)
                 except OSError:
                     return 'unavailable'
-            return check_cloud(config, profile, cancel)
+            return check_cloud(config, profile, cancel, self.main)
 
         def scan():
             with ThreadPoolExecutor(max_workers=3) as pool:

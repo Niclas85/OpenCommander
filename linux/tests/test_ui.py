@@ -3703,7 +3703,7 @@ def test_manual_refresh_replaces_pending_cloud_check(window, app, monkeypatch):
     window.online_profiles = [dict(id='oc_test', name='QA', kind='dropbox')]
     monkeypatch.setattr(integrations, 'invoke', lambda *_: [])
 
-    def check(config, profile, cancel):
+    def check(config, profile, cancel, main):
         checks.append(cancel)
         if len(checks) == 1:
             first_started.set()
@@ -3755,17 +3755,21 @@ token = {"access_token":"fixture"}
     monkeypatch.setattr(rclone_runtime, 'binary', lambda: 'rclone-fixture')
     monkeypatch.setenv('RCLONE_CONFIG_OC_HEALTHY_TYPE', 'local')
 
-    def query(command, cancel, deadline, *, environment, kind):
+    def query(command, cancel, deadline, *, environment, kind, single_item):
         remote = command[-1]
         assert kind == next(item['kind'] for item in window.online_profiles if item['id'] == remote.split(':')[0])
         calls.append(remote)
-        assert 'lsjson' in command and '--ask-password=false' in command
+        assert single_item and '--ask-password=false' in command
+        if remote == 'oc_healthy:Work':
+            assert 'lsjson' in command and '--stat' in command
+        else:
+            assert 'about' in command and '--json' in command and 'lsjson' not in command
         assert 'RCLONE_CONFIG_OC_HEALTHY_TYPE' not in environment
         if remote == 'oc_expired:':
             raise cloud_listing.provider_error('invalid_grant')
         if remote == 'oc_offline:':
             raise cloud_listing.provider_error('503 Service Unavailable')
-        return []
+        return {'IsDir': True}
 
     logins = []
     monkeypatch.setattr(cloud_listing, 'query', query)
