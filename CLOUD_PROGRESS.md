@@ -2,6 +2,11 @@
 
 ## Linux-Abgleich vom 28. Dezember 2026
 
+[AUTH-09 im installierten Paket](docs/linux-paritaet-2026-12-28.md#auth-09-und-reg-auth-03-im-google-dialog)
+erhält beim Wechsel der Google-Anwendung die bestehende Beschränkung
+drive.file. Das Paket wurde mit synthetischen Paaren und lokalem Testadapter
+geprüft. Der Live-Wechsel mit zwei eigenen Registrierungen bleibt offen.
+
 [Google Drive und OneDrive](docs/linux-paritaet-2026-12-28.md#live-erneuerung-für-google-drive-und-onedrive)
 erneuerten im installierten Paket zu 98a31a2e tatsächlich abgelaufene
 Zugänge. Nach Entfernen der Sitzungskopien waren beide QA-Ordner mit

@@ -467,3 +467,44 @@ Konfiguration blieb leer. Der Test entfernte beide Schlüsselbundeinträge
 und die privaten Testbereiche. Keine Änderung der Originalprofile.
 Dieser Nachweis betrifft den App-Neustart und den Online-Status. Ein
 Rechnerneustart und das Öffnen der Ordner über FUSE bleiben offen.
+
+## AUTH-09 und REG-AUTH-03 im Google-Dialog
+
+GitHub `7810c0ab40d44890a06a53d582ef6d0c8ba83127`, lokaler Build
+`0429977f8f0ec1565aad7c0f19440a4460c85883`, identischer Git-Baum
+`af6d393754fea4954a803e460bfbf5564dace3b4`. SHA-256 des amd64-Archivs
+`4aa150e5c5d49dab706f5a7495431719753d49876a60070e8547e7ca981a151f`.
+
+**Korrektur.** Beim erneuten Anmelden startete die Vorbereitung des Backends
+trotz fehlendem oder nur aus Leerzeichen bestehendem Secret. Beim expliziten
+Clientwechsel fehlte im neuen Profil der bisherige Zugriffsumfang.
+Drei gezielte Tests schlugen zunächst fehl. Nach der Korrektur bestanden
+17 automatisierte Tests zu OAuth-Feldern, Konfiguration, bisherigem Profil
+und erneuter Anmeldung. Fehler beim Lesen des bisherigen Google-Profils
+stoppen die Anmeldung. Der Hinweis zum erforderlichen Paar liegt in 20
+Sprachen vor.
+
+**AUTH-09 mit gleichwertigem Nachweis.** X11, Openbox, install-local.sh,
+synthetische Registrierung und ein lokaler Ersatz für rclone. Die Prüfung
+bediente den gespeicherten Google-Ort über das Kontextmenü und die erweiterten
+Felder des installierten Pakets. Der Ersatz prüfte die tatsächlich übergebene
+Konfiguration beim Aufruf von config update und beantwortete die Anfrage
+vor dem Browserstart.
+
+| Bedienung | Nachweis |
+| --- | --- |
+| Nur Client-ID | Hinweis nennt das fehlende Secret. Kein Backendstart. |
+| Vollständiges anderes Paar | Eigener Autorisierungsvorgang für eine neue Profil-ID mit dem zweiten Paar und drive.file. Kein bisheriger Zugang im neuen Profil. |
+| Beide Felder leer bei erneuter Anmeldung | Bestehendes Paar und drive.file übernommen. Alte Konfiguration blieb bytegleich. |
+| Expertenoption nach Eingabe aus- und einschalten | Beide Felder über die Bedienungshilfe als leer bestätigt. Anschliessend nur die ID eingegeben und vor dem Browserstart abgewiesen. |
+
+Die örtliche Prüfautomatisierung erreichte das Kontextmenü zunächst nicht
+per Tastatur. Der Klick auf „Bearbeiten“ funktionierte. Alle drei abgeschlossenen
+Paketläufe beendeten sich regulär. Kein Dialog der Originalkonten wurde
+geöffnet. Der frühere 723-Abgleich zählt AUTH-09 bereits als gleichwertig
+geprüft. Der historische Fallzähler bleibt unverändert.
+
+**Getrennt offen.** REG-AUTH-03 verlangt zusätzlich den Wechsel zwischen zwei
+echten Desktop-Registrierungen. Die Live-Erneuerung einer vorhandenen
+Google-Verbindung belegt diesen Wechsel nicht. REG-XP-108 erfordert zusätzlich
+den Standard-Browserweg, den Erstanmeldepfad und die Kontingentprüfung.
