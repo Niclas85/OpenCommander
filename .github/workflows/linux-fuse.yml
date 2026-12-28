@@ -30,6 +30,8 @@ jobs:
           "$scratch/opencommander/install-local.sh"
           export PATH="$(linux/.venv/bin/python linux/tests/install_runtime.py):$PATH"
           cp linux/tests/{desktop_sftp.py,desktop_acceptance.py,desktop_drag.py,run-desktop-sftp.sh} "$scratch/"
+          sed -i '/^cd "\$fixture"/a sudo -n install -d -o ocqa-client -m 0700 "$fixture/runtime"' "$scratch/run-desktop-sftp.sh"
+          sed -i 's/-u ocqa-client env PATH=/-u ocqa-client env XDG_RUNTIME_DIR="$fixture\/runtime" PATH=/' "$scratch/run-desktop-sftp.sh"
           python3 - "$scratch/desktop_sftp.py" <<'PY'
           from pathlib import Path
           import sys
