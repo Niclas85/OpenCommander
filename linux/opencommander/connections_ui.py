@@ -1,4 +1,4 @@
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import configparser
 from functools import partial
 from pathlib import Path
@@ -439,26 +439,41 @@ class ConnectionsDialog(QDialog):
         def check(profile):
             if cancel.is_set():
                 return 'unavailable'
-            if profile.get('cloud_keyring'):
-                from .cloud_vault import restore
-                try:
-                    return check_cloud(restore(self.main.state_dir, profile), profile, cancel, self.main)
-                except OSError:
-                    return 'unavailable'
-            return check_cloud(config, profile, cancel, self.main)
+            try:
+                source = config
+                if profile.get('cloud_keyring'):
+                    from .cloud_vault import restore
+                    source = restore(self.main.state_dir, profile)
+                return check_cloud(source, profile, cancel, self.main)
+            except (OSError, RuntimeError, ValueError, configparser.Error):
+                # A local read failure does not revoke this or any other login.
+                return 'unavailable'
 
         def scan():
             with ThreadPoolExecutor(max_workers=3) as pool:
-                return {profile['id']: state for profile, state in zip(profiles, pool.map(check, profiles))}
+                jobs = {pool.submit(check, profile): profile for profile in profiles}
+                for job in as_completed(jobs):
+                    if cancel.is_set():
+                        break
+                    task.signals.metrics.emit((jobs[job], job.result()))
 
-        def done(value, error):
-            if self.check_cancel is cancel:
-                self.check_cancel = None
-                self.cloud_states.update(value if not error else
-                                         {profile['id']: 'unavailable' for profile in profiles})
+        def received(result):
+            profile, state = result
+            if self.check_cancel is cancel and profile in self.main.online_profiles:
+                self.cloud_states[profile['id']] = state
                 self.render()
 
+        def done(_value, _error):
+            if self.check_cancel is cancel:
+                self.check_cancel = None
+                for profile in profiles:
+                    if self.cloud_states.get(profile['id']) == 'checking':
+                        self.cloud_states[profile['id']] = 'unavailable'
+                self.render()
+                self.update_actions()
+
         task = Task(scan)
+        task.signals.metrics.connect(received, Qt.QueuedConnection)
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.main.start_background(task)
 

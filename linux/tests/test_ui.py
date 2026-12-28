@@ -3825,6 +3825,50 @@ def test_connections_disconnect_failure_clears_busy(window, app, monkeypatch, tm
     dialog.close()
 
 
+def test_cloud_status_appears_while_another_account_waits(window, app, monkeypatch):
+    from threading import Event
+    from opencommander import connections_ui, integrations
+
+    slow = dict(id='oc_slow', name='Work', kind='drive')
+    fast = dict(id='oc_fast', name='Personal', kind='drive')
+    offline = dict(id='oc_offline', name='Other', kind='dropbox')
+    window.online_profiles = [slow, fast, offline]
+    monkeypatch.setattr(integrations, 'invoke', lambda *_: [])
+    waiting, release = Event(), Event()
+
+    def check(config, profile, cancel, main):
+        if profile == slow:
+            waiting.set()
+            release.wait(12)
+            return 'repair'
+        if profile == offline:
+            raise OSError('private diagnostic')
+        return 'active'
+
+    monkeypatch.setattr(connections_ui, 'check_cloud', check)
+    window.connections()
+    dialog = window.connections_dialog
+    try:
+        wait(app, waiting.is_set)
+        dialog.search.setText('Personal')
+        wait(app, lambda: dialog.cloud_states.get('oc_fast') == 'active'
+             and dialog.cloud_states.get('oc_offline') == 'unavailable', timeout=3)
+        assert dialog.cloud_states['oc_slow'] == 'checking'
+        assert dialog.selected()['id'] == 'oc_fast'
+        assert window.tr_key('connection_active') in connection_rows(dialog)['oc_fast'].text()
+        assert not hasattr(window, 'online_dialog')
+    finally:
+        release.set()
+    wait(app, lambda: dialog.check_cancel is None)
+    assert dialog.cloud_states == {'oc_slow': 'repair', 'oc_fast': 'active', 'oc_offline': 'unavailable'}
+    assert dialog.search.text() == 'Personal' and dialog.selected()['id'] == 'oc_fast'
+    dialog.search.setText('Other')
+    assert dialog.repair_button.isEnabled()
+    assert dialog.repair_button.text() == window.tr_key('connection_retry')
+    assert 'private diagnostic' not in connection_rows(dialog)['oc_offline'].text()
+    dialog.close()
+
+
 def test_manual_refresh_replaces_pending_cloud_check(window, app, monkeypatch):
     from threading import Event
     from opencommander import connections_ui, integrations
