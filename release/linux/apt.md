@@ -11,6 +11,11 @@ Google-Client-Konfigurationen gehören nicht in die Paketquelle.
 
 Öffentlicher Signierschlüssel `E734 6BE9 7050 10D5 2DEA 0FD4 302F 5121 20CA 100A`
 
+Künftige Pakete aus dem Entwicklungszweig installieren `python3-gi` und
+`gir1.2-secret-1` für die Anbindung an den Schlüsselbund. Die Desktop-Sitzung
+braucht dafür einen entsperrten Secret Service und ein privates Laufzeitverzeichnis
+auf tmpfs. Die unten aufgeführten veröffentlichten Pakete bleiben unverändert.
+
 ## Ubuntu 24.04 LTS (Noble)
 
 APT-Paketversion `0.3.25~rc15-1~ubuntu24.04.1`. Die App entspricht dem

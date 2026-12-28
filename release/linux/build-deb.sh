@@ -75,13 +75,14 @@ Architecture: $architecture
 Maintainer: OpenCommander contributors <noreply@github.com>
 Homepage: https://github.com/Niclas85/OpenCommander
 Installed-Size: $(du -sk "$root/usr" | cut -f1)
-Depends: opencommander-qt (= $version), python3, $system_libraries, libgl1, libegl1, libxkbcommon0, libx11-6, libxcb1, libfontconfig1, libdbus-1-3
+Depends: opencommander-qt (= $version), python3, python3-gi, gir1.2-secret-1, $system_libraries, libgl1, libegl1, libxkbcommon0, libx11-6, libxcb1, libfontconfig1, libdbus-1-3
 Recommends: fuse3, gvfs-backends, xdg-utils, ffmpeg
 Description: Two-pane file manager for Linux
  Local, network and cloud file management with previews and a transfer queue.
 EOF
 qt="$work/qt"
 runtime=usr/lib/opencommander/_internal
+test -x "$root/$runtime/opencommander/secret_bridge.py"
 install -d "$qt/DEBIAN" "$qt/$runtime" "$qt/usr/share/doc/opencommander-qt"
 mv "$root/$runtime/PySide6" "$qt/$runtime/"
 install -m644 "$app/LICENSE" "$qt/usr/share/doc/opencommander-qt/copyright"

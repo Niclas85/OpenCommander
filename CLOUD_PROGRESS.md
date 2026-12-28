@@ -2,6 +2,11 @@
 
 ## Linux-Abgleich vom 28. Dezember 2026
 
+Das private Debian-Testpaket auf amd64 speicherte bei zwei regulären
+Programmenden die jeweils aktuellen Sitzungen zweier synthetischer
+Google-Konten getrennt im GNOME-Schlüsselbund. Den Testaufbau und seine
+Grenzen beschreibt der [Paketnachweis](docs/linux-paritaet-2026-12-28.md#debian-paket-und-schlüsselbund).
+
 **Nachtrag:** Der [aktuelle Prüfbericht](docs/linux-paritaet-2026-12-28.md)
 enthält die Live-Aktionen aller fünf Anbieter, den OneDrive-Fünfernachtest,
 den erfolgreichen FILE-11-Nachtest und die NTFS- und exFAT-Abbilder.

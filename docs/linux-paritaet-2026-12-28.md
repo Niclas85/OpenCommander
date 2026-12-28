@@ -114,3 +114,32 @@ Datei-ID beim Verschieben mit Ersetzen und der Unabhängigkeit der Ursprungsdate
 nach einer Unterbrechung. Dieser Sonderfall bleibt offen. Kein gezielter
 FILE-14- oder F6-Wiederanlauf. Die lokalen Prüfungen belegen keine vollständige
 Freigabe. Der öffentliche APT- und Snap-Stand blieb unverändert.
+
+## Debian-Paket und Schlüsselbund
+
+Das Paket benötigte für die Schlüsselbundbrücke zwei bisher nicht deklarierte
+Abhängigkeiten. Der Paketbau verlangt jetzt die ausführbare Brücke und
+deklariert `python3-gi` und `gir1.2-secret-1`. Die Upgrade-Prüfung lädt bei
+entsprechenden Paketen die Secret-Schnittstelle mit dem System-Python.
+
+Quellbaum `ebcce4b80601de9218d54362301a0beb9cb84255` mit ergänztem
+Paketbau, private Version `0.3.25~rc15+qa1` auf amd64, ohne OAuth-Datei.
+
+| Bestandteil | SHA-256 |
+| --- | --- |
+| Archiv | `dfe9ac386ef951748a6cf3119eb935a3667e134d0abe460c242a4900438a2996` |
+| opencommander | `6d56fa66f1abea28268e043e80fa8bb4d1b45f3acee4e2b004b81f643c13a26a` |
+| opencommander-qt | `e684f43b1a6bc687d272a11a6a618daa617ed90cf14a3a343113ea5627c9fb92` |
+
+Beide Pakete mit dpkg-deb in ein gemeinsames Testverzeichnis entpackt.
+Unter Xvfb und Openbox mit eigenem D-Bus und GNOME-Schlüsselbund zwei
+synthetische Drive-Profile angelegt. Beide Einträge fehlten anfangs im
+Schlüsselbund. Vor jedem der zwei Starts wurde je Profil eine eigene
+Sitzungsdatei auf tmpfs mit einer neuen Testkennung bereitgestellt. Nach
+Alt+F4 endete die App jeweils mit Status 0. Alle vier Vergleiche der
+Schlüsselbundeinträge über die Paketbrücke mit dem erwarteten Inhalt
+bestanden. Die Werte blieben nach Entfernen der Sitzungsdateien abrufbar.
+
+Der Versuch belegt das Speichern aktualisierter Sitzungen. Die Wiederanmeldung
+nach einem Rechnerneustart, die Token-Erneuerung beim Anbieter und ein
+APT-Upgrade auf diesen privaten Build bleiben unbestätigt.

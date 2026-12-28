@@ -1,6 +1,16 @@
 #!/bin/bash
 set -euo pipefail
 mode=$1
+# Older public packages predate the Secret Service dependency.
+if [[ $mode == after && $(dpkg-query -W -f='${Depends}' opencommander) == *gir1.2-secret-1* ]]; then
+    test -x /usr/lib/opencommander/_internal/opencommander/secret_bridge.py
+    /usr/bin/python3 -I - <<'PY'
+import gi
+gi.require_version('Secret', '1')
+from gi.repository import Secret
+assert callable(Secret.password_store_sync) and callable(Secret.password_lookup_sync)
+PY
+fi
 export LC_ALL=C.UTF-8 DISPLAY=:93 QT_QPA_PLATFORM=xcb
 XDG_RUNTIME_DIR=$(mktemp -d)
 export XDG_RUNTIME_DIR
