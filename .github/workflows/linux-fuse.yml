@@ -45,10 +45,20 @@ jobs:
           s=s[:s.index('        report.update(fingerprint')] + """
                   def action(which):
                       click(control('Actions',side='right')[1])
-                      key(which)
-                      key('Return')
+                      name = 'Disconnect' if which == 'End' else 'Reconnect'
+                      def find_action():
+                          return matching(name, role=pyatspi.ROLE_MENU_ITEM)
+                      try:
+                          [item] = until(name+' menu action', find_action, timeout=5)
+                      except AssertionError:
+                          for title in ('Disconnect','Reconnect','Refresh','Actions','Selected items','Repair connection'):
+                              print(title,[(obj.getRoleName(),area.x,area.y) for obj,area in matching(title)],flush=True)
+                          raise
+                      node, area = item
+                      print(name,'enabled',node.getState().contains(pyatspi.STATE_ENABLED),area.x,area.y,flush=True)
+                      click(area)
                       if which == 'End':
-                          until('Disconnect confirmation',lambda:window('^Disconnect$'))
+                          until('Disconnect confirmation',lambda:matching('Yes',role=pyatspi.ROLE_PUSH_BUTTON))
                           click(control('Yes',role=pyatspi.ROLE_PUSH_BUTTON)[1])
                   def verify():
                       visible_file(download,'right')
