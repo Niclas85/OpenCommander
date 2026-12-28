@@ -1539,6 +1539,7 @@ class MainWindow(QMainWindow):
         self.cancel_requested = False
         self.closing = False
         self.active = None
+        self.detached_cloud_sessions = {}
         self.panes = []
         self.tasks = set()
         self.document_reads = set()
@@ -4724,6 +4725,13 @@ class MainWindow(QMainWindow):
             QMenu::item:disabled {{ color: {muted}; }}
         ''')
 
+    def cloud_session_profiles(self):
+        # A request already in flight can rotate the token after the user
+        # removes a shortcut. Keep only its vault identity until process exit.
+        profiles = self.detached_cloud_sessions.copy()
+        profiles.update((p['id'], dict(p)) for p in self.online_profiles if p.get('cloud_keyring'))
+        return tuple(profiles.values())
+
     def save_cloud_sessions_on_exit(self, profiles):
         from . import cloud_vault
         self.cloud_exit_pending = True
@@ -4817,7 +4825,7 @@ class MainWindow(QMainWindow):
                 event.ignore()
                 return
         if getattr(self, 'use_cloud_keyring', False) and not getattr(self, 'cloud_exit_handled', False):
-            profiles = tuple(dict(p) for p in self.online_profiles if p.get('cloud_keyring'))
+            profiles = self.cloud_session_profiles()
             if profiles:
                 event.ignore()
                 self.save_cloud_sessions_on_exit(profiles)

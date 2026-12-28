@@ -774,6 +774,8 @@ def remove_shortcut(parent, profile):
         # Reset while the login still counts as saved. Otherwise closing the
         # wizard can discard the configuration as an abandoned sign-in.
         wizard.start_new()
+    if profile.get('cloud_keyring'):
+        main.detached_cloud_sessions[identifier] = dict(id=identifier, kind=profile['kind'], cloud_keyring=True)
     main.online_profiles = [row for row in main.online_profiles if row['id'] != identifier]
     main.save_online_profiles()
     if wizard:

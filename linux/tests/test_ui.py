@@ -164,6 +164,47 @@ def test_close_handles_unstored_cloud_renewal(window, app, monkeypatch, retry):
         window.use_cloud_keyring = False
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux Secret Service')
+def test_removed_cloud_shortcut_keeps_last_renewal_on_exit(window, app, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+    from opencommander import cloud_vault, server_connections
+
+    runtime = tmp_path / 'runtime'
+    runtime.mkdir(mode=0o700)
+    monkeypatch.setenv('XDG_RUNTIME_DIR', str(runtime))
+    monkeypatch.setattr(cloud_vault, 'runtime_is_tmpfs', lambda _: True)
+    saved = {}
+    def keyring(state, identifier, action, value=None):
+        if action == 'store':
+            saved[identifier] = value
+            return True
+        return saved[identifier]
+    monkeypatch.setattr(server_connections, 'keyring', keyring)
+    profile = dict(id='oc_removed', kind='drive', name='QA')
+    path = cloud_vault.begin(window.state_dir, profile)
+    def renew(version):
+        server_connections.write_config(path, profile['id'], dict(
+            type='drive', token='{"access_token":"synthetic-' + version + '"}'))
+    renew('initial')
+    cloud_vault.save(window.state_dir, profile)
+    window.online_profiles = [profile]
+    window.use_cloud_keyring = True
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.profile = profile
+    monkeypatch.setattr(QMessageBox, 'exec', lambda box: QMessageBox.Yes)
+    dialog.hide_button.click()
+    dialog.close()
+    assert window.online_profiles == [] and path.is_file()
+    # A metadata request started before removal finishes after the dialog closes.
+    renew('last')
+    window.close()
+    wait(app, lambda: not window.isVisible())
+    assert window.settings.value('online_profiles') == '[]'
+    path.unlink()
+    assert 'synthetic-last' in cloud_vault.restore(window.state_dir, profile).read_text()
+
+
 def test_automatic_restore_pauses_cloud_copy_waiting_for_its_completion_card(window, monkeypatch):
     manager = window.transfers
     store = window.engine.transfers

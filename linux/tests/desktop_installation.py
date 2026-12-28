@@ -169,9 +169,19 @@ def exercise(program, output, report, scenario):
             return identifier
 
         def restart(identifier, *, position=True):
-            command('xdotool', 'windowactivate', '--sync', identifier)
-            key('alt+F4')
+            # A consent dialog can return keyboard focus asynchronously.
+            # Address the same normal close request to the exact X11 window.
+            if shutil.which('wmctrl'):
+                command('wmctrl', '-ic', identifier)
+                close_method = 'window manager'
+            else:
+                command('xdotool', 'windowactivate', '--sync', identifier)
+                until('main window focus', lambda: command('xdotool', 'getwindowfocus') == identifier)
+                key('alt+F4')
+                close_method = 'Alt+F4'
+            print(f'Closing OpenCommander via {close_method}', flush=True)
             until('OpenCommander gracefully closed', lambda: not window(COMMANDER))
+            until('profile lock released', lambda: not settings.with_name('session.lock').exists())
             return launch('opencommander-restarted.log', position=position)
 
         def dispatch_folder():

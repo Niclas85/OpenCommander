@@ -73,7 +73,7 @@ def main():
         def sync_sessions():
             if window.closing or getattr(window, 'syncing_cloud_keys', False):
                 return
-            profiles = [dict(p) for p in window.online_profiles if p.get('cloud_keyring')]
+            profiles = window.cloud_session_profiles()
             if not profiles:
                 return
             window.syncing_cloud_keys = True
@@ -325,7 +325,7 @@ def main():
     # A desktop session may quit the event loop without closing the window.
     if getattr(window, 'use_cloud_keyring', False) and not getattr(window, 'cloud_exit_handled', False):
         try:
-            cloud_vault.flush(state, window.online_profiles)
+            cloud_vault.flush(state, window.cloud_session_profiles())
         except OSError:
             print(cloud_vault.UNAVAILABLE, file=sys.stderr)
     if drop_filter is not None:
