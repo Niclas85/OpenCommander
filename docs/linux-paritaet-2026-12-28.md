@@ -393,3 +393,46 @@ hiess. Der lokale Testempfänger bestätigte exakt die öffentliche Adresse
 `https://www.icloud.com/iclouddrive/`. Der Verlauf blieb unverändert.
 Keine neue Live-Löschung. Die App kann das im Browser angemeldete Konto
 nicht prüfen. Die Wiederherstellung der Live-Objekte bleibt offen.
+
+## AUTH-07 und AUTH-12 beim Beenden
+
+GitHub `98a31a2ed98281ec804611b8b97c6310dbd145c9`, lokaler Build
+`6fe97ad6ce37eef8d4d67c72a71a45b648cca8e4`, identischer Git-Baum
+`b36a5e24739de3aea52292224eb0a878e11b6d21`.
+SHA-256 des amd64-Archivs
+`89cea64711869a23fc046875289fdd77af581430002a010aecfed1e9eb4b68bc`.
+
+**Fehler und Korrektur.** Die App hatte das Fenster vor dem letzten
+Speicherversuch geschlossen. Ein Fehler war dann nur im Terminal sichtbar.
+Wenn der Anbieter die Sitzung während des Schreibens erneuerte, konnte
+die ältere Version im Schlüsselbund verbleiben. Drei neue Tests
+reproduzierten diese Fehler. Die App prüft jetzt nach dem Schreiben nochmals
+den Sitzungsstand. Sie begrenzt die Zahl der Versuche und bietet bei einem
+Fehler vor dem Schliessen einen erneuten Speicherversuch an. Wer ausdrücklich
+„Trotzdem beenden“ wählt, kann beim späteren Start eine erneute Anmeldung
+benötigen.
+
+**Automatisiert.** Sechs unterschiedliche Fälle bestanden lokal. Geprüft
+wurden eine simulierte Erneuerung während der Speicherung, erneutes Speichern
+und ausdrückliches Beenden nach Fehler, getrennte Behandlung zweier Konten,
+die Texte in 20 Sprachen und der gespeicherte Stand paralleler Kopieraufträge
+beim Schliessen. Der simulierte Schlüsselbundfehler bei einem Konto verhinderte
+die Speicherung des zweiten Kontos nicht.
+
+**Installiertes Paket.** Isolierter X11-Desktop, eigener D-Bus, privater
+GNOME-Schlüsselbund und synthetisches Drive-Profil. Eine vorübergehend leere
+Arbeitsdatei löste die Warnung aus. Hauptfenster und Profilsperre blieben
+erhalten. Nach Bereitstellung des gültigen synthetischen Sitzungsstands und
+Klick auf „Retry saving“ beendete sich die App mit Code 0 und gab die Sperre
+frei. Die Prüfung entfernte die Sitzungsdatei, las den gespeicherten Wert
+über die mitgelieferte Brücke aus Secret Service und bestätigte die exakte
+Übereinstimmung. Der Testeintrag wurde entfernt und seine Abwesenheit geprüft.
+Kein echter OAuth-Widerruf, keine Live-Erneuerung und kein Rechnerneustart.
+
+### Abgeschlossener Linux-Lauf zum früheren Paket e4e38486
+
+Der [Linux-Job 161905448017](https://github.com/Niclas85/OpenCommander/actions/runs/52347259029/job/161905448017)
+bestand einschliesslich der beiden korrigierten iCloud-Testprofile. Pytest
+meldete 1889 bestandene Tests und zwei Warnungen zu os.fork im
+HISTORY-06-Test. Diese Zahlen gehören zum früheren Commit. Sie werden
+weder als Live-Tests noch als zusätzliche Abnahmefälle gezählt.

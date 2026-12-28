@@ -2,6 +2,12 @@
 
 ## Linux-Abgleich vom 28. Dezember 2026
 
+[Speichern beim Beenden](docs/linux-paritaet-2026-12-28.md#auth-07-und-auth-12-beim-beenden)
+ist im privaten Paket zu 98a31a2e mit GNOME-Schlüsselbund belegt.
+Eine vorübergehend leere Sitzungsdatei liess sich vor dem Beenden erneut
+speichern. Der Test nutzte synthetische Daten. Live-Erneuerung und
+Rechnerneustart bleiben offen.
+
 [TRASH-11 bei mehreren Online-Orten](docs/linux-paritaet-2026-12-28.md#trash-11-mit-mehreren-online-orten)
 zeigt den Ort der Löschung auch nach einer Umbenennung. Der Paketnachweis
 enthält zwei synthetische iCloud-Orte und zwei Bildschirmaufnahmen. Die
