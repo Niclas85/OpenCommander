@@ -2,6 +2,11 @@
 
 ## Linux-Abgleich vom 28. Dezember 2026
 
+[SAFE-09 im Paket e0a2019e](docs/linux-paritaet-2026-12-28.md#safe-09-im-installierten-paket)
+bestanden. Die Online-Hilfe berücksichtigt alle 20 Sprachen. Druckvorschau,
+lokales Kapitel im Browser und Dateiarbeit bei offenem Handbuch sind belegt.
+Der historische Zähler bleibt unverändert.
+
 [AUTH-09 im installierten Paket](docs/linux-paritaet-2026-12-28.md#auth-09-und-reg-auth-03-im-google-dialog)
 erhält beim Wechsel der Google-Anwendung die bestehende Beschränkung
 drive.file. Das Paket wurde mit synthetischen Paaren und lokalem Testadapter

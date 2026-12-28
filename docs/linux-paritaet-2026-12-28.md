@@ -760,3 +760,40 @@ Build erzeugte 18 Kapitel und 20 Abbildungen. Suche und Druckvorschau im
 Qt-Test unter Xvfb mit Openbox bestanden. Die Online-Hilfe mit Anker
 `handbuch` und haenggi.vip mit OpenCommander-Verweisen antworteten mit HTTP 200.
 Keine Veröffentlichung.
+
+### SAFE-09 im installierten Paket
+
+[Entwicklungsstand e0a2019e](https://github.com/Niclas85/OpenCommander/commit/e0a2019efbab641c6a84f02e3121757f8487cbf3)
+mit demselben Git-Baum wie der in SOURCE-REVISION.json verzeichnete lokale
+Commit `cfde556f485318cecbb522f0c6c6327d368e303d`. Alle 110 Quelldateien
+stimmten überein. SHA-256 des geprüften x86_64-Archivs
+`02f99df01ce89ff40c94fc56260d2c617625c1fc9090a2942d29c107ee2340ce`.
+Der Starttest aus dem entpackten Archiv unter X11 bestätigte sichtbares
+Fenster, lokales Bild, Suche und PDF-Ausgabe. Keine privaten OAuth-Daten
+im Paket. Installation mit install-local.sh unter isoliertem Xvfb und
+Openbox bei 1440 × 900.
+
+* F1 öffnete das mitgelieferte Handbuch. Die Suche nach OneDrive zeigte
+  1/10, 2/10 und wieder 1/10. «Drucken» öffnete die sichtbare Vorschau
+  «Handbuch drucken». Es wurde kein Druckauftrag ausgelöst.
+* «Übertragungen» und «Im Browser öffnen» übergaben die lokale URL des
+  installierten Handbuchs mit dem Anker uebertragungen an den Testhelfer.
+  Ein isoliertes WebKitGTK-Fenster öffnete diese URL. Kapitel 05 war im
+  sichtbaren Bereich, alle 25 Bildquellen waren geladen und der neue
+  Abschnitt über Schreibrechte war vorhanden.
+* Bei sichtbarem Handbuch wurde Proof.txt in Changed.txt umbenannt und
+  mit Strg+Z zurückbenannt. Dateiname und Testinhalt stimmten anschliessend.
+* Vorher führte die Online-Hilfe immer auf die deutsche Seite. Nun werden
+  alle 20 Oberflächensprachen berücksichtigt. Die öffentlichen Seiten lieferten
+  jeweils HTTP 200, das erwartete Sprachkennzeichen und den Handbuchanker.
+  «Weitere Apps» nutzt die deutsche oder englische Seite von haenggi.vip.
+  Zwei Qt-Tests bestanden einschliesslich eines simulierten Browserfehlers
+  mit kopierbarer Adresse und lokalisiertem Hinweis. Für Französisch,
+  Arabisch und vereinfachtes Chinesisch wurden beide Schaltflächen je einmal
+  im installierten Paket angeklickt und die URLs am Testhelfer geprüft.
+  Der externe Browser wurde bei diesen sechs Klicks ersetzt.
+
+SAFE-09 ist im historischen Register bereits mit gleichwertigem Nachweis
+enthalten. Der Paketnachtest erhöht den historischen Zähler nicht.
+Der Text des lokalen Handbuchs ist deutsch. Das Angebot der beiden Websites
+wurde geprüft, keine Website wurde veröffentlicht.
