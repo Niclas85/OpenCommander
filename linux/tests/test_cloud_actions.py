@@ -539,8 +539,24 @@ def test_trash_dialog_labels_in_every_desktop_language():
     from opencommander.i18n import desktop_locales, text
     for code, locale in desktop_locales().items():
         for key in ('provider_browser_failed', 'sync_open_online', 'sync_open_connections',
-                    'sync_trash_reselect', 'history_trash_unconfirmed', 'share_copy'):
+                    'sync_trash_reselect', 'history_trash_unconfirmed', 'share_copy',
+                    'trash_browser_account', 'icloud_restore_items'):
             assert text(code, key) == locale['messages'][key] and text(code, key).strip()
+        assert text(code, 'trash_browser_account').format(place='QA cloud').count('QA cloud') == 1
+
+
+def test_provider_trash_preserves_place_label_after_rename(tmp_path, monkeypatch):
+    from opencommander.history_ui import describe
+    main, profile, _, entries, _, _, _ = trash_fixture(tmp_path, monkeypatch, 'iclouddrive')
+    profile.update(name='QA Project B', username='not-for-history', token='not-for-history')
+    cloud_trash.execute(main, profile, entries, FileEngine(main.state_dir))
+    profile['name'] = 'QA New'
+    operation, = FileEngine(main.state_dir).history
+    assert operation['trash_place'] == 'QA Project B' and 'not-for-history' not in str(operation)
+    assert Path(operation['trash_root']) == mount_path(main.state_dir, profile['id'])
+    for lang, label in [('de', 'Zuletzt gelöscht'), ('en', 'Recently Deleted'), ('zh-Hans', '最近删除')]:
+        details = describe(operation, lang)
+        assert label in details and 'QA Project B' in details and 'QA New' not in details
 
 
 @pytest.mark.parametrize('confirmed', [0, 1])

@@ -2898,10 +2898,10 @@ class MainWindow(QMainWindow):
         self.start_background(task)
 
     def confirm_removal(self, entries, parent=None):
-        from .cloud_trash import PROVIDER_NAMES, alias_roots, location, needs_provider_trash
+        from .cloud_trash import PROVIDER_NAMES, alias_roots, location, needs_provider_trash, place_name, restoration_hint
         provider = any(needs_provider_trash(self, entry) for entry in entries)
+        profiles = [location(self, entry.path) for entry in entries] if provider else []
         if provider and sys.platform == 'linux':
-            profiles = [location(self, entry.path) for entry in entries]
             profile = profiles[0]
             if (not profile or any(other != profile for other in profiles)
                     or (profile.get('external') and not (profile.get('readback') and profile.get('trash_writable')))):
@@ -2917,9 +2917,10 @@ class MainWindow(QMainWindow):
         title, prompt = ('provider_trash', 'confirm_provider_trash') if provider else ('trash', 'confirm_trash')
         text = self.tr_key(prompt)
         if provider:
-            kinds = {(location(self, entry.path) or {}).get('kind') for entry in entries}
-            if len(kinds) == 1 and (service := PROVIDER_NAMES.get(next(iter(kinds)))):
-                text += '\n' + self.tr_key('provider_trash_restore_hint').format(provider=service)
+            kind = (profiles[0] or {}).get('kind')
+            if kind in PROVIDER_NAMES and all(row and row.get('kind') == kind for row in profiles):
+                place = place_name(profiles[0]) if all(row == profiles[0] for row in profiles) else ''
+                text += '\n' + restoration_hint(self.tr_key, kind, place)
             names = [entry.name for entry in entries]
             summary = '\n'.join(names[:6])
             if len(names) > 6:

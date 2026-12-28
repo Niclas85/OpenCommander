@@ -29,6 +29,20 @@ CHANGED = 'Cloud-Auswahl wurde geändert. Ansicht neu laden. / Cloud selection c
 TREE_LIMIT = 100_000
 
 
+def place_name(profile):
+    # Keep the display name at deletion time even if a profile is later renamed.
+    return ' '.join((profile.get('name') or '').split())
+
+
+def restoration_hint(label, kind, place=''):
+    lines = [label('provider_trash_restore_hint').format(provider=PROVIDER_NAMES[kind])]
+    if place:
+        lines.append(label('trash_browser_account').format(place=place))
+    if kind == 'iclouddrive':
+        lines.append(label('icloud_restore_items'))
+    return '\n'.join(lines)
+
+
 def location(main, path):
     path = Path(path)
     for profile in (*main.online_profiles, *getattr(main, 'external_cloud_profiles', ())):
@@ -412,6 +426,9 @@ def execute(main, profile, entries, engine, *, acknowledged=None):
     flags = {'drive': ['--drive-use-trash=true'], 'onedrive': ['--onedrive-hard-delete=false']}.get(kind, [])
     operation = engine.begin('provider_trash')
     operation['provider'] = kind
+    if name := place_name(profile):
+        operation['trash_place'] = name
+        operation['trash_root'] = str(root)
     try:
         for relative, entry in targets:
             engine.check_cancel()

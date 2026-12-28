@@ -14291,12 +14291,13 @@ def test_provider_trash_confirm_lists_items_and_defaults_to_cancel(window, accep
     seen = []
     def answer():
         box = QApplication.activeModalWidget()
-        seen.append((box.defaultButton() == box.button(QMessageBox.Cancel),
+        seen.append((box.text(), box.defaultButton() == box.button(QMessageBox.Cancel),
                      box.button(QMessageBox.Yes).text(), box.informativeText(), box.detailedText()))
         box.button(QMessageBox.Yes if accept else QMessageBox.Cancel).click()
     QTimer.singleShot(0, answer)
     assert window.confirm_removal(entries) == accept
-    [(safe_default, caption, summary, details)] = seen
+    [(prompt, safe_default, caption, summary, details)] = seen
+    assert window.tr_key('trash_browser_account').format(place=profile['name']) in prompt
     assert safe_default and caption == window.tr_key('provider_trash')
     assert 'QA 0' in summary and '(+1)' in summary
     assert details.splitlines() == [entry.name for entry in entries]
@@ -14335,6 +14336,30 @@ def test_unconfirmed_trash_exposes_public_address_when_browser_fails(window, app
     buttons.button(QDialogButtonBox.Close).click()
     assert not dialog.isVisible()
     card.deleteLater()
+
+
+def test_provider_trash_history_disambiguates_two_icloud_places(window, app):
+    from PySide6.QtWidgets import QPushButton, QTextEdit
+    from opencommander import history_ui, online_ui
+    window.online_profiles = [dict(id='oc_a', kind='iclouddrive', name='QA A'),
+                              dict(id='oc_b', kind='iclouddrive', name='QA B renamed')]
+    root = online_ui.mount_path(window.state_dir, 'oc_b')
+    operation = dict(label='provider_trash', id='qa', provider='iclouddrive', time=1,
+                     trash_place='QA B original', trash_root=str(root),
+                     records=[dict(kind='provider_trash', source=str(root / 'Folder' / 'note.txt'),
+                                   destination='iCloud Drive', reverted=False)])
+    card = history_ui.HistoryCard(window, operation)
+    assert 'QA B original' in card.title
+    browser = next(b for b in card.findChildren(QPushButton)
+                   if b.text() == window.tr_key('restore_provider_trash'))
+    assert window.tr_key('icloud_restore_items') in browser.accessibleDescription()
+    assert 'QA B original' in browser.toolTip()
+    card.info_button.click()
+    details = card.info_dialog.findChild(QTextEdit).toPlainText()
+    card.info_dialog.close()
+    card.deleteLater()
+    assert 'QA B original:/Folder/note.txt' in details
+    assert 'QA A' not in details and 'QA B renamed' not in details
 
 
 def test_partial_provider_trash_updates_visible_rows_and_keeps_replacement(window, app, monkeypatch):

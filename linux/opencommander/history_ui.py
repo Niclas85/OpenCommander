@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushB
 from shiboken6 import isValid
 from .media import THUMBNAIL_LIMIT, media_kind, thumbnail
 from .cloud_targets import UNVERIFIED
-from .cloud_trash import PROVIDER_NAMES, WEBSITES, alias_roots
+from .cloud_trash import PROVIDER_NAMES, WEBSITES, alias_roots, restoration_hint
 from .path_probe import link_stat
 from .controls import ActionRow, connection_path_label, size_desktop_dialog
 from .formatting import local_timestamp
@@ -129,8 +129,8 @@ def describe(operation, language='de', *, path_label=str):
         if operation.get('trash_unconfirmed'):
             lines.append(label('history_trash_unconfirmed'))
             lines.extend('• ' + name for name in operation['trash_unconfirmed'])
-        if provider := PROVIDER_NAMES.get(operation.get('provider')):
-            lines.append(label('provider_trash_restore_hint').format(provider=provider))
+        if operation.get('provider') in PROVIDER_NAMES:
+            lines.append(restoration_hint(label, operation['provider'], operation.get('trash_place')))
     lines.extend(diagnostic_lines(operation, language))
     return '\n'.join(lines).strip()
 
@@ -138,7 +138,9 @@ def describe(operation, language='de', *, path_label=str):
 def operation_title(main, operation):
     label = operation['label']
     if label == 'provider_trash' and (provider := PROVIDER_NAMES.get(operation.get('provider'))):
-        return main.tr_key('provider_trash_title').format(provider=provider)
+        title = main.tr_key('provider_trash_title').format(provider=provider)
+        place = operation.get('trash_place')
+        return f'{title} · {place}' if place and place != provider else title
     return main.tr_key('private_trash' if label == 'trash' else label)
 
 
@@ -233,7 +235,9 @@ class HistoryCard(QWidget):
             if address:
                 from .connection_actions import open_provider_site
                 browser = QPushButton(main.tr_key('restore_provider_trash'))
-                browser.setToolTip(tr('provider_trash_restore_hint').format(provider=PROVIDER_NAMES.get(kind, kind)))
+                hint = restoration_hint(tr, kind, operation.get('trash_place'))
+                browser.setToolTip(hint)
+                browser.setAccessibleDescription(hint)
                 browser.clicked.connect(lambda: open_provider_site(main, address))
                 buttons.addWidget(browser)
         else:
@@ -253,6 +257,10 @@ class HistoryCard(QWidget):
     def path_label(self, value):
         path = Path(value)
         if path.is_absolute():
+            if self.operation['label'] == 'provider_trash':
+                name, root = self.operation.get('trash_place'), self.operation.get('trash_root')
+                if name and root and path.is_relative_to(root):
+                    return connection_path_label(path, ({'name': name}, Path(root)))
             return connection_path_label(path, self.main.connection_location(path)) or value
         return value
 

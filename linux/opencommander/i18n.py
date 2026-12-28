@@ -229,6 +229,8 @@ DESKTOP_LABELS = {
     'more_apps': ('More apps', 'Weitere Apps'),
     'provider_trash_title': ('{provider} · Online trash', '{provider} · Online-Papierkorb'),
     'provider_trash_restore_hint': ('Restore deleted items on {provider}.', 'Gelöschte Elemente bei {provider} wiederherstellen.'),
+    'trash_browser_account': ('In the browser, check that the account matches “{place}”.', 'Prüfe im Browser, ob das Konto zu „{place}“ gehört.'),
+    'icloud_restore_items': ('In iCloud Drive, select Recently Deleted in the sidebar.', 'Wähle in der Seitenleiste von iCloud Drive „Zuletzt gelöscht“.'),
     'media_previous': ('Previous media', 'Vorheriges Medium'),
     'media_next': ('Next media', 'Nächstes Medium'),
     'media_cancel_download': ('Cancel download', 'Laden abbrechen'),
