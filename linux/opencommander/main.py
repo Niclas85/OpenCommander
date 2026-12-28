@@ -6,7 +6,7 @@ import tempfile
 import time
 import json
 
-from PySide6.QtCore import QLockFile, QTimer
+from PySide6.QtCore import QLockFile, QTimer, Qt
 from PySide6.QtWidgets import QApplication
 from .ui import MainWindow
 from . import __version__
@@ -64,6 +64,29 @@ def main():
         return 1
     initialize_provider_processes()
     window = MainWindow(state, args.left, args.right)
+    if sys.platform == 'linux' and not fixture:
+        from . import cloud_vault
+        from .ui import Task
+        window.use_cloud_keyring = True
+        # Backend sessions can rotate credentials during any provider operation.
+        # Only changed, valid profiles are written to Secret Service.
+        def sync_sessions():
+            if window.closing or getattr(window, 'syncing_cloud_keys', False):
+                return
+            profiles = [dict(p) for p in window.online_profiles if p.get('cloud_keyring')]
+            if not profiles:
+                return
+            window.syncing_cloud_keys = True
+            task = Task(lambda: cloud_vault.flush(state, profiles))
+            def done(_, error):
+                window.syncing_cloud_keys = False
+                if error and not window.closing:
+                    window.status.setText(cloud_vault.UNAVAILABLE)
+            task.signals.result.connect(done, Qt.QueuedConnection)
+            window.start_background(task)
+        timer = QTimer(window)
+        timer.timeout.connect(sync_sessions)
+        timer.start(5000)
     server = listen(window, name)
     window.show()
     drop_filter = install_x11_drop_filter(app, window)
@@ -299,6 +322,11 @@ def main():
                 window.close()
         QTimer.singleShot(2000, finish)
     result = app.exec()
+    if getattr(window, 'use_cloud_keyring', False):
+        try:
+            cloud_vault.flush(state, window.online_profiles)
+        except OSError:
+            print(cloud_vault.UNAVAILABLE, file=sys.stderr)
     if drop_filter is not None:
         app.removeNativeEventFilter(drop_filter)
     server.close()

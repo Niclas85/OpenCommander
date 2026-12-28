@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QVBoxLayout, QHBoxLayout, 
     QComboBox, QPushButton, QProgressBar, QMessageBox, QWidget, QScrollArea, QGridLayout, QLayout, QSizePolicy, QCheckBox)
 from .desktop import host_environment
 from .filesystem import remote_location
-from . import rclone_runtime
+from . import rclone_runtime, cloud_vault
 from . import server_connections as server
 from .server_ui import ServerForm
 from .places_ui import provider_icon
@@ -523,7 +523,7 @@ def release_failed_pcloud_upload_mounts(state, profiles, jobs):
         identifier, _, folder = scope['remote'].partition(':')
         profile = pcloud_profiles.get(identifier)
         if (profile is None or folder != profile.get('remote_directory', '').strip('/') or
-                Path(scope['config']) != state / 'online' / 'rclone.conf'):
+                not cloud_vault.matches(state, identifier, scope['config'])):
             continue
         root = mount_path(state, identifier)
         for guard in job['guards']:
@@ -562,7 +562,10 @@ def check_fuse_failure(stderr, language):
 
 def _mount_profile(main, profile, cancel):
     cloud = profile['kind'] in CLOUD_KINDS
-    config = private_config(main.state_dir, create=False) if cloud else private_config(main.state_dir)
+    if cloud and profile.get('cloud_keyring'):
+        config = cloud_vault.restore(main.state_dir, profile)
+    else:
+        config = private_config(main.state_dir, create=False) if cloud else private_config(main.state_dir)
     if cloud:
         validate(config, profile['id'], expected_kind=profile['kind'])
     settings = configparser.ConfigParser(interpolation=None)
@@ -795,7 +798,8 @@ class OnlineDialog(QDialog):
         self.cloud_auth = False
         self.browser_url = None
         self.browser_requested.connect(self.browser_ready)
-        self.config = private_config(main.state_dir)
+        self.default_config = self.config = private_config(main.state_dir)
+        self.pending_keyring = False
         self.setWindowTitle('Online-Orte' if self.de else 'Online locations')
         from .controls import size_desktop_dialog
         size_desktop_dialog(self, 860, 680)
@@ -977,7 +981,12 @@ class OnlineDialog(QDialog):
         if (not profile or profile['kind'] not in CLOUD_KINDS
                 or any(row['id'] == profile['id'] for row in self.main.online_profiles)):
             return False
-        server.write_config(self.config, profile['id'], None)
+        if profile.get('cloud_keyring'):
+            cloud_vault.session_path(self.main.state_dir, profile['id']).unlink(missing_ok=True)
+        else:
+            server.write_config(self.config, profile['id'], None)
+        self.config = self.default_config
+        self.pending_keyring = False
         self.profile = None
         return True
 
@@ -1144,6 +1153,9 @@ class OnlineDialog(QDialog):
     def next(self):
         if self.pending or (self.provider.currentData() == 'iclouddrive' and time.monotonic() < self.icloud_retry_until):
             return
+        if self.pending_keyring:
+            self.question({})
+            return
         if not self.state and self.connected_profile_id:
             self.open_saved()
             return
@@ -1173,6 +1185,7 @@ class OnlineDialog(QDialog):
             if kind == 'ftp' and QMessageBox.question(self, 'FTP', 'FTP überträgt Zugangsdaten unverschlüsselt. Fortfahren? / FTP is unencrypted. Continue?') != QMessageBox.Yes:
                 return
             self.discard_unsaved_cloud_login()
+            self.config = self.default_config
             self.profile = dict(id='oc_' + uuid.uuid4().hex, name=self.name.text().strip() or self.provider.currentText(), kind=kind)
             self.cloud_auth = kind in CLOUD_KINDS
             self.shared_drive_request = None
@@ -1208,6 +1221,8 @@ class OnlineDialog(QDialog):
             self.google_client_secret.clear()
             def start():
                 if self.cloud_auth:
+                    if getattr(self.main, 'use_cloud_keyring', False):
+                        self.config = cloud_vault.begin(self.main.state_dir, self.profile)
                     rclone_runtime.ensure_cloud_backend(self.cancel)
                 if native:
                     native_login(self.config, self.profile['id'], kind, native, self.cancel,
@@ -1228,6 +1243,7 @@ class OnlineDialog(QDialog):
             self.continue_auth(answer)
 
     def connect_server(self):
+        self.config = self.default_config
         kind = self.provider.currentData()
         try:
             section, extra = self.server_form.values(kind)
@@ -1592,6 +1608,8 @@ class OnlineDialog(QDialog):
             self.note.setText('OpenCommander speichert den Zugang in deinem lokalen Benutzerprofil ohne Schlüsselbund-Verschlüsselung.' if self.de else
                               'OpenCommander saves access in your local user profile without keyring encryption.')
             self.safety.setVisible(self.advanced.isChecked())
+        if kind in CLOUD_KINDS and getattr(self.main, 'use_cloud_keyring', False):
+            self.note.setText(self.main.tr_key('cloud_vault_note'))
         expert = oauth_kind and self.google_custom.isChecked()
         self.google_client_id.setVisible(expert)
         self.google_client_secret.setVisible(expert and kind == 'drive')
@@ -1649,7 +1667,7 @@ class OnlineDialog(QDialog):
                               'FTPS validates TLS certificates; FTP is unencrypted. SCP-only servers are unsupported. '
                               'Connections are saved; credentials are requested again after restarting unless saved in the keyring.')
 
-    def question(self, value):
+    def question(self, value, *, persisted=False):
         if value.get('_oc_native_authenticated'):
             self.native_authenticated = True
         # An error can include another prompt even when this sign-in is over.
@@ -1702,6 +1720,15 @@ class OnlineDialog(QDialog):
                     self.status.setText('pCloud-Anmeldung unvollständig. Bitte im Browser erneut anmelden.' if self.de else
                                         'pCloud sign-in is incomplete. Sign in again in your browser.')
                     return
+            if self.profile.get('cloud_keyring') and not persisted:
+                self.pending_keyring = True
+                self.next_button.setText(self.main.tr_key('media_retry'))
+                profile = dict(self.profile)
+                self.work(lambda: cloud_vault.save(self.main.state_dir, profile),
+                          lambda _: self.question(value, persisted=True))
+                return
+            self.pending_keyring = False
+            self.config = self.default_config
             self.main.__dict__.pop('cloud_listings', None)
             self.main.online_profiles.append(self.profile)
             self.main.online_profiles = list({row['id']: row for row in self.main.online_profiles}.values())
@@ -1880,9 +1907,15 @@ class OnlineDialog(QDialog):
             number += 1
         return candidate
 
-    def reconnect_saved(self):
+    def reconnect_saved(self, *, previous_config=None):
         profile = self.saved.currentData()
         if not profile or self.pending:
+            return
+        if profile.get('cloud_keyring') and previous_config is None:
+            def ready(path):
+                if profile == self.saved.currentData():
+                    self.reconnect_saved(previous_config=path)
+            self.work(lambda: cloud_vault.restore(self.main.state_dir, profile), ready)
             return
         self.connected_profile_id = None
         if profile['kind'] in server.SERVER_KINDS:
@@ -1901,6 +1934,7 @@ class OnlineDialog(QDialog):
         # Keep the old remote and the jobs bound to it intact.
         kind = profile['kind']
         self.discard_unsaved_cloud_login()
+        self.config = self.default_config
         self.profile = dict(id='oc_' + uuid.uuid4().hex, kind=kind,
                             name=self.new_sign_in_name(profile['name']))
         identifier = self.profile['id']
@@ -1911,14 +1945,15 @@ class OnlineDialog(QDialog):
             flags += ['--all']
         matching_provider = self.provider.currentData() == kind
         requested_client = self.google_client_id.text().strip() if matching_provider else ''
+        previous_config = previous_config or self.default_config
         client_id, client_secret, native = '', '', None
         from .public_oauth import select_client, select_native
         try:
             if kind == 'drive':
                 secret = self.google_client_secret.text() if matching_provider else ''
-                client_id, client_secret = select_client(requested_client, secret, self.config, profile['id'])
+                client_id, client_secret = select_client(requested_client, secret, previous_config, profile['id'])
             elif kind in ('onedrive', 'dropbox'):
-                native = select_native(kind, requested_client, self.config, profile['id'])
+                native = select_native(kind, requested_client, previous_config, profile['id'])
         except ValueError as error:
             self.status.setText(str(error))
             return
@@ -1928,6 +1963,8 @@ class OnlineDialog(QDialog):
         self.google_client_secret.clear()
         def start():
             arguments = ['config', 'create', identifier, kind] + flags
+            if getattr(self.main, 'use_cloud_keyring', False):
+                self.config = cloud_vault.begin(self.main.state_dir, self.profile)
             rclone_runtime.ensure_cloud_backend(self.cancel)
             if client_id or client_secret:
                 save_drive_client(self.config, identifier, client_id, client_secret)
@@ -1938,7 +1975,7 @@ class OnlineDialog(QDialog):
                 arguments = ['config', 'update', identifier] + flags
             elif kind in ('drive', 'onedrive', 'dropbox'):
                 settings = configparser.ConfigParser(interpolation=None)
-                settings.read(self.config)
+                settings.read(previous_config)
                 old = settings[profile['id']] if settings.has_section(profile['id']) else {}
                 # Inherit the OAuth application and its scope, never an account token
                 # or the old drive/root selection.

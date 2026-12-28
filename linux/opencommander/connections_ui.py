@@ -387,10 +387,13 @@ class ConnectionsDialog(QDialog):
             self.main.update_places()
         self.render()
 
-    def check_saved_clouds(self):
+    def check_saved_clouds(self, *, retry_id=None):
         self.stop_checks()
-        profiles = [dict(profile) for profile in self.main.online_profiles if profile.get('kind') in CLOUD_KINDS]
-        self.cloud_states = {profile['id']: 'checking' for profile in profiles}
+        profiles = [dict(profile) for profile in self.main.online_profiles if profile.get('kind') in CLOUD_KINDS
+                    and (retry_id is None or profile['id'] == retry_id)]
+        if retry_id is None:
+            self.cloud_states = {}
+        self.cloud_states.update({profile['id']: 'checking' for profile in profiles})
         self.render()
         if not profiles:
             return
@@ -402,6 +405,12 @@ class ConnectionsDialog(QDialog):
         def check(profile):
             if cancel.is_set():
                 return 'unavailable'
+            if profile.get('cloud_keyring'):
+                from .cloud_vault import restore
+                try:
+                    return check_cloud(restore(self.main.state_dir, profile), profile, cancel)
+                except OSError:
+                    return 'unavailable'
             return check_cloud(config, profile, cancel)
 
         def scan():
@@ -411,7 +420,8 @@ class ConnectionsDialog(QDialog):
         def done(value, error):
             if self.check_cancel is cancel:
                 self.check_cancel = None
-                self.cloud_states = value if not error else dict.fromkeys(self.cloud_states, 'unavailable')
+                self.cloud_states.update(value if not error else
+                                         {profile['id']: 'unavailable' for profile in profiles})
                 self.render()
 
         task = Task(scan)
@@ -542,7 +552,12 @@ class ConnectionsDialog(QDialog):
         else:
             action = 'connection_open'
         self.open_button.setText(self.main.tr_key(action))
-        self.repair_button.setEnabled(bool(selected.get('profile')) and not selected.get('external'))
+        profile = selected.get('profile') or {}
+        status = self.cloud_states.get(profile.get('id'))
+        retry = status == 'unavailable'
+        self.repair_button.setText(self.main.tr_key('connection_retry' if retry else 'connection_repair'))
+        self.repair_button.setEnabled(bool(profile) and not selected.get('external') and
+                                      status != 'checking' and not (retry and self.check_cancel is not None))
         self.disconnect_button.setEnabled(bool(selected.get('eject') or selected.get('unmount')))
         action = ('device_safe_eject' if selected.get('eject') else
                   'connection_disconnect' if selected.get('unmount') else 'connection_eject')
@@ -583,7 +598,13 @@ class ConnectionsDialog(QDialog):
         selected = self.selected()
         if not selected or not selected.get('profile') or selected.get('external') or self.pending:
             return
-        self.main.edit_online_profile(selected['profile'], reconnect=True)
+        identifier = selected['profile']['id']
+        if self.cloud_states.get(identifier) == 'unavailable':
+            if self.check_cancel is None:
+                self.check_saved_clouds(retry_id=identifier)
+            return
+        if self.cloud_states.get(identifier) != 'checking':
+            self.main.edit_online_profile(selected['profile'], reconnect=True)
 
     def open_selected(self):
         selected = self.selected()

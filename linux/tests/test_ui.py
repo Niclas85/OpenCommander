@@ -3777,6 +3777,15 @@ token = {"access_token":"fixture"}
     assert all(dialog.cloud_states[row['id']] != 'checking' for row in window.online_profiles)
     assert 'fixture' not in '\n'.join(dialog.items.item(i).text() for i in range(dialog.items.count()))
     assert not logins and not hasattr(window, 'online_dialog')
+    dialog.items.setCurrentItem(connection_rows(dialog)[offline['id']])
+    assert dialog.repair_button.text() == window.tr_key('connection_retry')
+    calls.clear()
+    dialog.repair_button.click()
+    wait(app, lambda: dialog.check_cancel is None)
+    assert calls == ['oc_offline:']
+    assert dialog.cloud_states[healthy['id']] == 'active'
+    assert dialog.cloud_states[offline['id']] == 'unavailable'
+    assert not logins and not hasattr(window, 'online_dialog')
     dialog.items.setCurrentItem(connection_rows(dialog)[expired['id']])
     dialog.search.setText('Dropbox')
     window.change_language('fr')
@@ -15208,3 +15217,43 @@ def test_linux_sync_trash_navigation_never_deletes(window, monkeypatch, tmp_path
     assert seen == {'web': [cloud_actions.PROVIDER_HOME[kind]], 'online': [profile],
                     'multiple': ['choose'], 'cancel': []}[choice]
     assert source.read_bytes() == b'original' and not window.engine.history
+
+
+@pytest.mark.skipif(__import__('sys').platform != 'linux', reason='Linux Secret Service')
+def test_keyring_retry_keeps_completed_browser_login(window, app, monkeypatch, tmp_path):
+    from opencommander import online_ui, server_connections
+    runtime = tmp_path / 'runtime-vault'
+    runtime.mkdir(mode=0o700)
+    monkeypatch.setenv('XDG_RUNTIME_DIR', str(runtime))
+    monkeypatch.setattr('opencommander.transfer_store.mount_identity', lambda _: {'filesystem': 'tmpfs'})
+    window.use_cloud_keyring = True
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData('dropbox'))
+    calls = []
+    stores = []
+    def command(path, args, cancel, **kwargs):
+        calls.append(args)
+        assert path.is_relative_to(runtime)
+        server_connections.write_config(path, dialog.profile['id'],
+                                        dict(type='dropbox', token='{"access_token":"synthetic-key"}'))
+        return {'State': ''}
+    def keyring(state, identifier, action, value):
+        stores.append(action)
+        if len(stores) == 1:
+            raise RuntimeError('locked')
+        return True
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda *_: '/fixture')
+    monkeypatch.setattr(online_ui, 'command_json', command)
+    monkeypatch.setattr(server_connections, 'keyring', keyring)
+    monkeypatch.setattr(online_ui, 'mount_profile', lambda *_: window.panes[1].directory)
+    dialog.next()
+    wait(app, lambda: not dialog.pending)
+    assert dialog.pending_keyring and not window.online_profiles
+    dialog.next()
+    wait(app, lambda: not dialog.pending)
+    assert len(calls) == 1 and stores == ['store', 'store']
+    assert window.online_profiles == [dialog.profile] and dialog.profile['cloud_keyring']
+    assert 'synthetic-key' not in str(window.settings.value('online_profiles'))
+    assert 'synthetic-key' not in dialog.default_config.read_text()
+    dialog.close()

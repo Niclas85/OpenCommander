@@ -33,6 +33,9 @@ def root_for(main, profile):
 def config_for(main, profile):
     if profile.get('external'):
         return Path(profile['config_path'])
+    if profile.get('cloud_keyring'):
+        from .cloud_vault import restore
+        return restore(main.state_dir, profile)
     from .online_ui import private_config
     return private_config(main.state_dir)
 

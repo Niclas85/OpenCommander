@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 import uuid
 
-from . import cloud_readback, cloud_trash
+from . import cloud_vault, cloud_readback, cloud_trash
 from .cloud_listing import CloudError
 from .online_ui import mount_path
 from .operations import SafetyError, UndoConflict, exists, recorded_snapshot, rename_new
@@ -45,7 +45,7 @@ def restore(engine, record, source, target):
     relative = cloud_trash.relative_path(proof['relative'])
     if (source != root / relative or scope['kind'] != 'onedrive' or
             scope['folder'] != relative.rpartition('/')[0] or
-            Path(scope['config']) != engine.state_dir / 'online' / 'rclone.conf' or
+            not cloud_vault.matches(engine.state_dir, proof['profile'], scope['config']) or
             scope['remote'].partition(':')[0] != proof['profile']):
         raise SafetyError(cloud_trash.CHANGED)
     expected_mount = dict(root=str(root), filesystem='fuse.rclone', device=scope['remote'])

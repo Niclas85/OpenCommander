@@ -13,14 +13,16 @@ try:
     gi.require_version('Secret', '1')
     from gi.repository import Secret
     request = json.load(sys.stdin)
-    schema = Secret.Schema.new('org.opencommander.Server', Secret.SchemaFlags.NONE,
+    cloud = request['profile'].startswith('cloud-oc_')
+    schema = Secret.Schema.new('org.opencommander.Cloud' if cloud else 'org.opencommander.Server', Secret.SchemaFlags.NONE,
                                {'profile': Secret.SchemaAttributeType.STRING,
                                 'state': Secret.SchemaAttributeType.STRING})
     attributes = {'profile': request['profile'], 'state': request['state']}
     action = request['action']
     if action == 'store':
         if not Secret.password_store_sync(schema, attributes, Secret.COLLECTION_DEFAULT,
-                                          'OpenCommander server login', request['secret'], None):
+                                          'OpenCommander cloud login' if cloud else 'OpenCommander server login',
+                                          request['secret'], None):
             raise RuntimeError()
         result = True
     elif action == 'clear':

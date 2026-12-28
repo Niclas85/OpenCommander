@@ -222,10 +222,10 @@ def copy_failures(observation, root, profile, output, identifier, volume):
                      and job['status'] == 'blocked'
                      and any(error.get('key') == error_key for error in job.get('errors', []))), None)
 
-    def show_error(item, explanation, screenshot):
+    def show_error(item, explanation, screenshot, *, expected='Stopped – error'):
         click(control('Errors (1)')[1])
         _, title = until('blocked copy shown in the Errors list', lambda: next(
-            (pair for pair in matching(f'Copy · {item}', contains=True) if 'Stopped – error' in pair[0].name), None))
+            (pair for pair in matching(f'Copy · {item}', contains=True) if expected in pair[0].name), None))
         details = until('details control of the blocked copy', lambda: next(
             (area for _, area in matching('Show details') if abs(area.y - title.y) < title.height), None))
         click(details)
@@ -288,7 +288,8 @@ def copy_failures(observation, root, profile, output, identifier, volume):
         retained_inode = completed.stat().st_ino
         observation['enospc'] = {'job': job['id'], 'source': original, 'destination_on_error': manifest(volume),
                                  'retained_inode': retained_inode}
-        message, screenshot = show_error(first.name, 'There is not enough free space', 'FILE-11-enospc.png')
+        message, screenshot = show_error(first.name, 'There is not enough free space', 'FILE-11-enospc.png',
+                                         expected='Not enough free space on destination drive')
         assert second.name in message or second.name in job['errors'][-1]['message']
         observation['enospc'].update(message=message, preview_sha256=screenshot)
     finally:

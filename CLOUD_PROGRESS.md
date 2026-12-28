@@ -29,6 +29,14 @@ Sync-Papierkorb, Anmeldung, WebDAV und Transferkoordination.
 * Die Vorabkopie gilt für die erste Inventur eines einzelnen lokalen Ordners auf geeigneten Linux-Dateisystemen. Sie startet ab der 16. regulären Datei, schreibt höchstens 16 MiB in bis zu 16 Dateien und prüft jedes übernommene Byte gegen die Quelle. Verschieben, Cloud und Wiederaufnahme nutzen ihre bisherigen Abläufe.
 * SERVER-01 am [Paket cc9e61f9](https://github.com/Niclas85/OpenCommander/actions/runs/52333291957), SHA-256 `25df20884ac14351430848bc2de3484c5071c37d03e2388d4332a26d0f371c9f`, scheiterte nach Bestätigung des SSH-Fingerabdrucks am Zeitlimit. Der Testbenutzer ohne Schlüsselbund wählt nun ausdrücklich die Sitzung ohne Speicherung. Der Paketnachtest steht aus.
 
+### Linux-Schlüsselbund und erneute Verbindung
+
+* [SERVER-01 am Paket 068f21ed](https://github.com/Niclas85/OpenCommander/actions/runs/52334649394/artifacts/18065088977) bestanden. Der Test benutzte einen isolierten Ubuntu-Runner mit OpenSSH und FUSE. Die SHA-256-Werte für Upload und Download waren auf beiden Seiten identisch. Paket-SHA-256 `088837b6077c4f4b903d13afc710903cf6c0432616ccd871b923b159d6fb179c`.
+* FILE-11 am Paket cc9e61f9 zeigte bei Platzmangel die konkrete Meldung zum vollen Ziel. Der [Testtreiber](https://github.com/Niclas85/OpenCommander/actions/runs/52333291957/artifacts/18066218196) wartete auf den allgemeinen Fehlertext. Erwartung korrigiert. Die abschliessende Wiederaufnahme bleibt bis zum Paketnachweis offen.
+* Neue Linux-Cloud-Anmeldungen nutzen Secret Service mit einer getrennten privaten Arbeitsdatei je Konto im flüchtigen Sitzungsspeicher. Änderungen durch den Anbieterprozess werden alle fünf Sekunden und beim regulären Beenden geprüft. Bestehende Profile verbleiben an ihrem bisherigen Speicherort. Bei einem gesperrten Schlüsselbund kann die Speicherung nach dem Entsperren erneut versucht werden.
+* Lokale Quellprüfungen bestanden. Fünf simulierte Anbieter mit zwei getrennten Konten je Anbieter, Konfigurationswechsel und Wiederherstellung, sechs GUI-Prüfungen für Anmeldeabschluss und Schlüsselbundfehler, zwölf GUI-Prüfungen für erneute Anmeldung sowie ein GUI-Test für eine vorübergehende Störung mit gezielter Wiederholung. Separat liessen sich zwei aufeinanderfolgende synthetische Sitzungsstände im isolierten GNOME-Schlüsselbund speichern und jeweils nach Entfernen der Arbeitsdatei wieder laden.
+* Offen bleiben die echten Anbieter, ein Rechnerneustart, die Verfügbarkeit des Secret Service unter Snap-Isolation und ein Paketnachweis der neuen Schlüsselbundfunktion.
+
 ## Historischer Stand vom 13. Dezember
 
 Stand 13. Dezember 2026. Arbeitsbranch `codex/linux-macos-parity`. Veröffentlichter Ausgangscommit `4b57f23ce3c2e7bfd4b28ab968368ceea682ac08`. Der zuletzt in Ubuntu und Debian paketierte Quellstand ist `a3b8876ff98f115511a87ae8b9654d8ff82c218b`. Das lokale Debian-x86_64-Paket hat die SHA-256 `f474b4243851890ba15c6c02f69ab0c29141447c9abf100ba909960968aa05b4`.

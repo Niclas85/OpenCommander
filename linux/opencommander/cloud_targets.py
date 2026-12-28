@@ -6,7 +6,7 @@ import re
 import stat
 import unicodedata
 
-from . import cloud_trash
+from . import cloud_vault, cloud_trash
 from .cloud_listing import CloudError
 from .external_cloud import root_for
 from .operations import ConflictChanged, SafetyError, exists, unique_path
@@ -115,7 +115,7 @@ def missing_dropbox_stage_file(state, job, stage, target, cancel):
         return False
     mount = rclone_mount(directory)
     root = mount_path(state, profile)
-    if (not mount or mount[0] != root or Path(scope['config']) != Path(state) / 'online' / 'rclone.conf'
+    if (not mount or mount[0] != root or not cloud_vault.matches(Path(state), profile, scope['config'])
             or scope['remote'].partition(':')[0] != profile):
         return False
     if stage.parent != directory or not target.is_relative_to(stage / 'payload'):
