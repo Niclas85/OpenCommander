@@ -254,6 +254,8 @@ def copy_file(engine, source, target):
             write_started = time.time()
             with os.fdopen(open_regular(source, os.O_RDONLY), 'rb') as inp:
                 fd = previous_fd = None
+                early = getattr(engine, 'early_copy', None)
+                adopted = early is not None and not has_checkpoint and early.adopt(source, inp, target)
                 if exists(target):
                     from .provider_mounts import portable
                     if portable(target):
@@ -293,7 +295,7 @@ def copy_file(engine, source, target):
                             for digest in digests.values():
                                 digest.update(block)
                             offset += len(block)
-                            engine.report_transfer('checking_partial', name)
+                            engine.report_transfer('copying' if adopted else 'checking_partial', name)
                     # A legacy or interrupted checkpoint can contain a full file.
                     # Its prefix was compared to the source; do not open it for
                     # writing, since cloud mounts may upload on writable close.
@@ -335,7 +337,10 @@ def copy_file(engine, source, target):
                 elif fd is None:
                     fd = create_staging_file(target)
                 engine.bytes_done += offset
-                engine.transfer_metrics['bytes_resumed'] += offset
+                if adopted:
+                    engine.progress(engine.bytes_done, name)
+                else:
+                    engine.transfer_metrics['bytes_resumed'] += offset
                 if fd is not None:
                     try:
                         write_rest(engine, inp, fd, name, target, digests.values())
@@ -1028,6 +1033,7 @@ def transfer(engine, identifier):
     started = time.monotonic()
     move = job.get('move', False)
     engine.source_tree = None
+    engine.early_copy = None
     try:
         engine.check_cancel()
         from . import cloud_read, cloud_targets, cloud_trash, extract_upload, google_documents, google_relocation, zip_upload
@@ -1082,6 +1088,12 @@ def transfer(engine, identifier):
                 if version is None or version['stamp'][2]:
                     validate_target(source, directory)
             ordinary = [source for source in ordinary if str(source) not in drive_folders and str(source) not in cloud_sources]
+            if (sys.platform == 'linux' and hasattr(os, 'O_TMPFILE') and not move and
+                    not (archive or extraction or cloud_target or job.get('legacy_staging')) and
+                    len(ordinary) == len(sources) == 1 and stat.S_ISDIR(ordinary[0].lstat().st_mode) and
+                    has_stable_publication_inode(directory) and has_stable_publication_inode(ordinary[0])):
+                from .early_copy import EarlyCopy
+                engine.early_copy = EarlyCopy(directory, engine.cancel, ordinary[0].stat().st_dev)
             totals = ({sources[0]: tuple(job['legacy_totals'])} if job.get('legacy_totals') is not None
                       else engine.plan_transfer(ordinary))
             roots = []
@@ -1605,6 +1617,9 @@ def transfer(engine, identifier):
         store.save(job)
         raise
     finally:
+        if engine.early_copy is not None:
+            engine.early_copy.close()
+            engine.early_copy = None
         engine.resuming_copy = None
         engine.source_tree = None
         if job['status'] in ('paused', 'blocked'):

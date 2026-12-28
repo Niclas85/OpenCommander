@@ -22,6 +22,13 @@ und windows-cloud-ux-mac-handoff `d37937f7`. Die weiteren Bezugspunkte
 `b69d3b72`, `204780ba`, `a3977b11` und `95c069ae` betreffen
 Sync-Papierkorb, Anmeldung, WebDAV und Transferkoordination.
 
+### Nachtest von Kopie und Verbindungen
+
+* Zehn lokale SFTP- und FUSE-Fehlerprüfungen bestanden. Die App unterscheidet fehlende Hilfsprogramme, ein fehlendes Gerät und verweigerte lokale Rechte. Die drei Hinweise stehen in 20 Sprachen zur Verfügung.
+* Vier lokale Kopiervarianten mit je 40 Dateien und je 2 KiB bestanden. Vor Abschluss der Inventur wurde eine anonyme Zieldatei mit Daten nachgewiesen. Ihre Inode-Nummer blieb bis zur Veröffentlichung erhalten. Abbruch, geänderte Quelle und fehlende Unterstützung für anonyme Dateien wurden getrennt geprüft. Der zusätzliche Test mit simuliertem Schreibfehler und Wiederaufnahme bestand nach Eingrenzung der Vorabkopie auf grössere Ordner.
+* Die Vorabkopie gilt für die erste Inventur eines einzelnen lokalen Ordners auf geeigneten Linux-Dateisystemen. Sie startet ab der 16. regulären Datei, schreibt höchstens 16 MiB in bis zu 16 Dateien und prüft jedes übernommene Byte gegen die Quelle. Verschieben, Cloud und Wiederaufnahme nutzen ihre bisherigen Abläufe.
+* SERVER-01 am [Paket cc9e61f9](https://github.com/Niclas85/OpenCommander/actions/runs/52333291957), SHA-256 `25df20884ac14351430848bc2de3484c5071c37d03e2388d4332a26d0f371c9f`, scheiterte nach Bestätigung des SSH-Fingerabdrucks am Zeitlimit. Der Testbenutzer ohne Schlüsselbund wählt nun ausdrücklich die Sitzung ohne Speicherung. Der Paketnachtest steht aus.
+
 ## Historischer Stand vom 13. Dezember
 
 Stand 13. Dezember 2026. Arbeitsbranch `codex/linux-macos-parity`. Veröffentlichter Ausgangscommit `4b57f23ce3c2e7bfd4b28ab968368ceea682ac08`. Der zuletzt in Ubuntu und Debian paketierte Quellstand ist `a3b8876ff98f115511a87ae8b9654d8ff82c218b`. Das lokale Debian-x86_64-Paket hat die SHA-256 `f474b4243851890ba15c6c02f69ab0c29141447c9abf100ba909960968aa05b4`.

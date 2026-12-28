@@ -2465,3 +2465,56 @@ def test_snap_copy_when_mount_table_is_denied(fixture, monkeypatch):
     monkeypatch.delenv('SNAP_NAME')
     with pytest.raises(PermissionError):
         transfer_store.mount_identity(file)
+
+
+@pytest.mark.skipif(not hasattr(os, 'O_TMPFILE'), reason='Linux anonymous staging')
+@pytest.mark.parametrize('action', ['finish', 'cancel', 'change', 'unsupported'])
+def test_inventory_overlaps_anonymous_copy(fixture, monkeypatch, action):
+    engine, source, target = fixture
+    for index in range(40):
+        (source / f'item-{index}').write_bytes(bytes([index]) * 2048)
+    job = engine.transfers.create([source], target, 'keep', guards_for([source, target]))
+    seen = {}
+    if action == 'unsupported':
+        real_open = os.open
+        def limited(path, flags, *args, **kwargs):
+            if flags & os.O_TMPFILE == os.O_TMPFILE:
+                raise OSError(errno.EOPNOTSUPP, 'anonymous files unavailable')
+            return real_open(path, flags, *args, **kwargs)
+        monkeypatch.setattr(os, 'open', limited)
+
+    def observe(metrics):
+        if seen or metrics['phase'] != 'planning' or not engine.early_copy or not engine.early_copy.pending:
+            return
+        path, future = next(iter(engine.early_copy.pending.items()))
+        seen['source'] = path
+        assert len(engine.early_copy.pending) == 1 and not list(target.iterdir())
+        result = future.result(timeout=3)
+        if action == 'unsupported':
+            assert result is None
+            return
+        if not result:
+            pytest.skip('filesystem lacks anonymous staging')
+        stream, _ = result
+        seen['stream'] = stream
+        info = os.fstat(stream.fileno())
+        assert info.st_nlink == 0 and info.st_size == 2048
+        seen['inode'] = info.st_ino
+        if action == 'cancel':
+            engine.cancel.set()
+        if action == 'change':
+            path.write_bytes(b'new content')
+    engine.metrics_report = observe
+    if action == 'cancel':
+        with pytest.raises(Cancelled):
+            run(engine, job)
+        assert not list(target.iterdir())
+    else:
+        run(engine, job)
+        output = target / source.name
+        assert {p.name: p.read_bytes() for p in output.iterdir()} == {p.name: p.read_bytes() for p in source.iterdir()}
+        if action == 'finish':
+            assert (output / seen['source'].name).stat().st_ino == seen['inode']
+    assert seen and engine.early_copy is None
+    if action != 'unsupported':
+        assert seen['stream'].closed

@@ -77,6 +77,13 @@ def exercise(program, fixture, output, report):
         # Feed the synthetic password via stdin to keep it out of argv and diagnostics.
         subprocess.run(['xdotool', 'type', '--clearmodifiers', '--file', '-'], input=secret,
                        text=True, check=True, timeout=8)
+        # This disposable account has no Secret Service. Select session-only
+        # explicitly now that ordinary Linux logins default to persistence.
+        remember = 'Save password/passphrase in Linux keyring'
+        toggle, area = control(remember, role=pyatspi.ROLE_CHECK_BOX)
+        if toggle.getState().contains(pyatspi.STATE_CHECKED):
+            click(area)
+        until('session-only SFTP', lambda: not control(remember)[0].getState().contains(pyatspi.STATE_CHECKED))
         click(control('Connect and open', role=pyatspi.ROLE_PUSH_BUTTON)[1])
         dialog = until('SSH identity prompt', lambda: window(r'^SSH – Serveridentität$'), timeout=25)
         control(fingerprint, contains=True)

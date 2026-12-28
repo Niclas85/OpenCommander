@@ -578,6 +578,7 @@ class FileEngine:
 
     def plan_transfer(self, sources):
         totals = {}
+        early = getattr(self, 'early_copy', None)
         self.transfer_metrics = dict(phase='planning', name='', bytes_done=0, bytes_total=0, files_done=0, files_total=0)
         self.bytes_done = 0
         self.report_transfer('planning')
@@ -591,11 +592,32 @@ class FileEngine:
                 if os.name == 'nt' and item.is_junction():
                     raise SafetyError(f'Junction nicht rekursiv kopieren / Cannot recursively copy junction: {item}')
                 if stat.S_ISDIR(info.st_mode):
-                    queue.extend(item.iterdir())
+                    if early is None:
+                        queue.extend(item.iterdir())
+                    else:
+                        # Start writes even for a single large flat directory.
+                        with os.scandir(item) as entries:
+                            for entry in entries:
+                                self.check_cancel()
+                                child = item / entry.name
+                                if not entry.is_file(follow_symlinks=False):
+                                    queue.append(child)
+                                    continue
+                                child_info = entry.stat(follow_symlinks=False)
+                                if not stat.S_ISREG(child_info.st_mode):
+                                    queue.append(child)
+                                    continue
+                                files += 1
+                                size += child_info.st_size
+                                if child_info.st_dev == early.source_device:
+                                    early.offer(child, child_info)
+                                self.report_transfer('planning', entry.name)
                 else:
                     files += 1
                     if stat.S_ISREG(info.st_mode):
                         size += info.st_size
+                        if early is not None and info.st_dev == early.source_device:
+                            early.offer(item, info)
                 self.report_transfer('planning', item.name)
             totals[source] = (size, files)
         self.transfer_metrics.update(bytes_total=sum(size for size, _ in totals.values()),

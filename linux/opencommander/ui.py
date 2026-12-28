@@ -4506,7 +4506,7 @@ class MainWindow(QMainWindow):
     def open_online_profile(self, profile, *, pane=None, saved_path=None):
         if self.closing:
             return
-        from .online_ui import mount_profile, mount_path
+        from .online_ui import FuseUnavailable, mount_profile, mount_path
         pane = pane or self.active
         identifier = profile['id']
         if identifier == getattr(self, 'disconnecting_online', None):
@@ -4566,6 +4566,16 @@ class MainWindow(QMainWindow):
             if self.closing:
                 return
             if error:
+                if isinstance(error, FuseUnavailable):
+                    self.status.setText(str(error))
+                    for target, _, from_tab in requested:
+                        if from_tab:
+                            target.show_connection_error(str(error), repair=False)
+                    if any(not from_tab for _, _, from_tab in requested):
+                        notice = QMessageBox(QMessageBox.Warning, 'FUSE', str(error), QMessageBox.Ok, self)
+                        notice.setAttribute(Qt.WA_DeleteOnClose)
+                        notice.open()
+                    return
                 self.status.setText(str(error) + ' · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit')
                 from .cloud_config import CloudSetupError
                 needs_repair = isinstance(error, CloudSetupError) or getattr(error, 'authentication', False)

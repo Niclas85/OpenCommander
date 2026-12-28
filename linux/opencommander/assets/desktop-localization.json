@@ -323,7 +323,10 @@
         "cloud_free": "Frei",
         "properties_provider": "Anbieter",
         "properties_permissions": "Berechtigungen",
-        "properties_posix_mode": "POSIX-Rechte (Provider-Angabe)"
+        "properties_posix_mode": "POSIX-Rechte (Provider-Angabe)",
+        "fuse_install": "FUSE fehlt. Installiere unter Ubuntu oder Debian das Paket fuse3 und versuche es erneut.",
+        "fuse_device": "Das Gerät /dev/fuse fehlt. Prüfe, ob diese Sitzung FUSE unterstützt.",
+        "fuse_denied": "Linux blockiert das Einhängen. Prüfe die FUSE-Berechtigungen dieser Sitzung. Die Anmeldung bleibt erhalten."
       }
     },
     "en": {
@@ -648,7 +651,10 @@
         "cloud_free": "Free",
         "properties_provider": "Provider",
         "properties_permissions": "Permissions",
-        "properties_posix_mode": "POSIX mode (provider reported)"
+        "properties_posix_mode": "POSIX mode (provider reported)",
+        "fuse_install": "FUSE is missing. On Ubuntu or Debian, install the fuse3 package and try again.",
+        "fuse_device": "Missing /dev/fuse. Check that this session supports FUSE.",
+        "fuse_denied": "Linux blocked the mount. Check FUSE permissions for this session. Your sign-in is preserved."
       }
     },
     "fr": {
@@ -1075,7 +1081,10 @@
         "cloud_free": "Libre",
         "properties_provider": "Fournisseur",
         "properties_permissions": "Autorisations",
-        "properties_posix_mode": "Mode POSIX (indiqué par le fournisseur)"
+        "properties_posix_mode": "Mode POSIX (indiqué par le fournisseur)",
+        "fuse_install": "FUSE manque. Sous Ubuntu ou Debian, installez le paquet fuse3 et réessayez.",
+        "fuse_device": "/dev/fuse est absent. Vérifiez la prise en charge de FUSE dans cette session.",
+        "fuse_denied": "Linux bloque le montage. Vérifiez les droits FUSE de cette session. Votre connexion est conservée."
       }
     },
     "es": {
@@ -1463,7 +1472,10 @@
         "cloud_free": "Libre",
         "properties_provider": "Proveedor",
         "properties_permissions": "Permisos",
-        "properties_posix_mode": "Modo POSIX (indicado por el proveedor)"
+        "properties_posix_mode": "Modo POSIX (indicado por el proveedor)",
+        "fuse_install": "Falta FUSE. En Ubuntu o Debian, instala el paquete fuse3 y vuelve a intentarlo.",
+        "fuse_device": "Falta /dev/fuse. Comprueba si esta sesión admite FUSE.",
+        "fuse_denied": "Linux bloqueó el montaje. Comprueba los permisos de FUSE de esta sesión. Se conserva el inicio de sesión."
       }
     },
     "it": {
@@ -1851,7 +1863,10 @@
         "cloud_free": "Libero",
         "properties_provider": "Fornitore",
         "properties_permissions": "Permessi",
-        "properties_posix_mode": "Modalità POSIX (indicata dal fornitore)"
+        "properties_posix_mode": "Modalità POSIX (indicata dal fornitore)",
+        "fuse_install": "FUSE assente. Su Ubuntu o Debian installa il pacchetto fuse3 e riprova.",
+        "fuse_device": "Manca /dev/fuse. Verifica che la sessione supporti FUSE.",
+        "fuse_denied": "Linux ha bloccato il montaggio. Controlla i permessi FUSE della sessione. L’accesso è conservato."
       }
     },
     "pt": {
@@ -2239,7 +2254,10 @@
         "cloud_free": "Livre",
         "properties_provider": "Fornecedor",
         "properties_permissions": "Permissões",
-        "properties_posix_mode": "Modo POSIX (indicado pelo fornecedor)"
+        "properties_posix_mode": "Modo POSIX (indicado pelo fornecedor)",
+        "fuse_install": "Falta o FUSE. No Ubuntu ou Debian, instale o pacote fuse3 e tente de novo.",
+        "fuse_device": "Falta /dev/fuse. Verifique se esta sessão suporta FUSE.",
+        "fuse_denied": "O Linux bloqueou a montagem. Verifique as permissões FUSE da sessão. O início de sessão é mantido."
       }
     },
     "nl": {
@@ -2627,7 +2645,10 @@
         "cloud_free": "Vrij",
         "properties_provider": "Aanbieder",
         "properties_permissions": "Machtigingen",
-        "properties_posix_mode": "POSIX-modus (opgegeven door de aanbieder)"
+        "properties_posix_mode": "POSIX-modus (opgegeven door de aanbieder)",
+        "fuse_install": "FUSE ontbreekt. Installeer op Ubuntu of Debian het pakket fuse3 en probeer opnieuw.",
+        "fuse_device": "/dev/fuse ontbreekt. Controleer of deze sessie FUSE ondersteunt.",
+        "fuse_denied": "Linux blokkeert het aankoppelen. Controleer de FUSE-rechten van deze sessie. Je blijft aangemeld."
       }
     },
     "zh-Hans": {
@@ -3054,7 +3075,10 @@
         "cloud_free": "可用",
         "properties_provider": "提供商",
         "properties_permissions": "权限",
-        "properties_posix_mode": "POSIX 模式（由提供商报告）"
+        "properties_posix_mode": "POSIX 模式（由提供商报告）",
+        "fuse_install": "缺少 FUSE。在 Ubuntu 或 Debian 上安装 fuse3 软件包后重试。",
+        "fuse_device": "缺少 /dev/fuse。请检查当前会话是否支持 FUSE。",
+        "fuse_denied": "Linux 已阻止挂载。请检查当前会话的 FUSE 权限。登录信息已保留。"
       }
     },
     "ja": {
@@ -3442,7 +3466,10 @@
         "cloud_free": "空き",
         "properties_provider": "プロバイダ",
         "properties_permissions": "権限",
-        "properties_posix_mode": "POSIX モード（プロバイダ報告）"
+        "properties_posix_mode": "POSIX モード（プロバイダ報告）",
+        "fuse_install": "FUSE がありません。Ubuntu または Debian で fuse3 パッケージをインストールし、再試行してください。",
+        "fuse_device": "/dev/fuse がありません。このセッションが FUSE をサポートするか確認してください。",
+        "fuse_denied": "Linux がマウントを拒否しました。セッションの FUSE 権限を確認してください。ログイン情報は保持されます。"
       }
     },
     "ko": {
@@ -3830,7 +3857,10 @@
         "cloud_free": "사용 가능",
         "properties_provider": "서비스 제공업체",
         "properties_permissions": "권한",
-        "properties_posix_mode": "POSIX 모드(제공업체에서 보고)"
+        "properties_posix_mode": "POSIX 모드(제공업체에서 보고)",
+        "fuse_install": "FUSE가 없습니다. Ubuntu 또는 Debian에서 fuse3 패키지를 설치하고 다시 시도하세요.",
+        "fuse_device": "/dev/fuse가 없습니다. 이 세션에서 FUSE를 지원하는지 확인하세요.",
+        "fuse_denied": "Linux가 마운트를 차단했습니다. 세션의 FUSE 권한을 확인하세요. 로그인은 유지됩니다."
       }
     },
     "ar": {
@@ -4257,7 +4287,10 @@
         "cloud_free": "المتاح",
         "properties_provider": "مزوّد الخدمة",
         "properties_permissions": "الأذونات",
-        "properties_posix_mode": "وضع POSIX (حسب مزوّد الخدمة)"
+        "properties_posix_mode": "وضع POSIX (حسب مزوّد الخدمة)",
+        "fuse_install": "‏FUSE غير متوفر. ثبّت حزمة fuse3 على Ubuntu أو Debian وأعد المحاولة.",
+        "fuse_device": "الجهاز ‎/dev/fuse غير موجود. تحقّق من دعم الجلسة لنظام FUSE.",
+        "fuse_denied": "منع Linux التركيب. تحقّق من أذونات FUSE للجلسة. يبقى تسجيل الدخول محفوظًا."
       }
     },
     "hi": {
@@ -4645,7 +4678,10 @@
         "cloud_free": "खाली",
         "properties_provider": "प्रदाता",
         "properties_permissions": "अनुमतियाँ",
-        "properties_posix_mode": "POSIX मोड (प्रदाता के अनुसार)"
+        "properties_posix_mode": "POSIX मोड (प्रदाता के अनुसार)",
+        "fuse_install": "FUSE उपलब्ध नहीं है। Ubuntu या Debian में fuse3 पैकेज इंस्टॉल करके फिर कोशिश करें।",
+        "fuse_device": "/dev/fuse नहीं मिला। जाँचें कि सत्र में FUSE समर्थित है।",
+        "fuse_denied": "Linux ने माउंट रोक दिया। सत्र की FUSE अनुमतियाँ जाँचें। लॉगिन सुरक्षित है।"
       }
     },
     "ru": {
@@ -5033,7 +5069,10 @@
         "cloud_free": "Свободно",
         "properties_provider": "Поставщик",
         "properties_permissions": "Разрешения",
-        "properties_posix_mode": "Режим POSIX (по данным поставщика)"
+        "properties_posix_mode": "Режим POSIX (по данным поставщика)",
+        "fuse_install": "Нет FUSE. В Ubuntu или Debian установите пакет fuse3 и повторите попытку.",
+        "fuse_device": "Нет /dev/fuse. Проверьте поддержку FUSE в этом сеансе.",
+        "fuse_denied": "Linux заблокировал подключение. Проверьте права FUSE в сеансе. Вход сохранён."
       }
     },
     "tr": {
@@ -5421,7 +5460,10 @@
         "cloud_free": "Boş",
         "properties_provider": "Sağlayıcı",
         "properties_permissions": "İzinler",
-        "properties_posix_mode": "POSIX kipi (sağlayıcı tarafından bildirilen)"
+        "properties_posix_mode": "POSIX kipi (sağlayıcı tarafından bildirilen)",
+        "fuse_install": "FUSE eksik. Ubuntu veya Debian üzerinde fuse3 paketini kurup tekrar deneyin.",
+        "fuse_device": "/dev/fuse yok. Oturumun FUSE desteğini kontrol edin.",
+        "fuse_denied": "Linux bağlamayı engelledi. Oturumun FUSE izinlerini kontrol edin. Oturum açma bilgileri korundu."
       }
     },
     "pl": {
@@ -5809,7 +5851,10 @@
         "cloud_free": "Wolne",
         "properties_provider": "Dostawca",
         "properties_permissions": "Uprawnienia",
-        "properties_posix_mode": "Tryb POSIX (podany przez dostawcę)"
+        "properties_posix_mode": "Tryb POSIX (podany przez dostawcę)",
+        "fuse_install": "Brak FUSE. W Ubuntu lub Debianie zainstaluj pakiet fuse3 i spróbuj ponownie.",
+        "fuse_device": "Brak /dev/fuse. Sprawdź obsługę FUSE w tej sesji.",
+        "fuse_denied": "Linux zablokował montowanie. Sprawdź uprawnienia FUSE tej sesji. Logowanie zachowano."
       }
     },
     "id": {
@@ -6197,7 +6242,10 @@
         "cloud_free": "Tersedia",
         "properties_provider": "Penyedia",
         "properties_permissions": "Izin",
-        "properties_posix_mode": "Mode POSIX (dilaporkan oleh penyedia)"
+        "properties_posix_mode": "Mode POSIX (dilaporkan oleh penyedia)",
+        "fuse_install": "FUSE tidak tersedia. Di Ubuntu atau Debian, instal paket fuse3 lalu coba lagi.",
+        "fuse_device": "/dev/fuse tidak ada. Periksa dukungan FUSE di sesi ini.",
+        "fuse_denied": "Linux memblokir pemasangan. Periksa izin FUSE sesi ini. Login Anda tetap tersimpan."
       }
     },
     "vi": {
@@ -6585,7 +6633,10 @@
         "cloud_free": "Còn trống",
         "properties_provider": "Nhà cung cấp",
         "properties_permissions": "Quyền",
-        "properties_posix_mode": "Chế độ POSIX (do nhà cung cấp báo cáo)"
+        "properties_posix_mode": "Chế độ POSIX (do nhà cung cấp báo cáo)",
+        "fuse_install": "Thiếu FUSE. Trên Ubuntu hoặc Debian, hãy cài gói fuse3 rồi thử lại.",
+        "fuse_device": "Thiếu /dev/fuse. Kiểm tra hỗ trợ FUSE của phiên này.",
+        "fuse_denied": "Linux đã chặn thao tác gắn kết. Kiểm tra quyền FUSE của phiên này. Đăng nhập được giữ lại."
       }
     },
     "th": {
@@ -6973,7 +7024,10 @@
         "cloud_free": "ว่าง",
         "properties_provider": "ผู้ให้บริการ",
         "properties_permissions": "สิทธิ์",
-        "properties_posix_mode": "โหมด POSIX (ข้อมูลจากผู้ให้บริการ)"
+        "properties_posix_mode": "โหมด POSIX (ข้อมูลจากผู้ให้บริการ)",
+        "fuse_install": "ไม่มี FUSE บน Ubuntu หรือ Debian ให้ติดตั้งแพ็กเกจ fuse3 แล้วลองอีกครั้ง",
+        "fuse_device": "ไม่พบ /dev/fuse ตรวจสอบว่าเซสชันนี้รองรับ FUSE หรือไม่",
+        "fuse_denied": "Linux บล็อกการเมานต์ ตรวจสอบสิทธิ์ FUSE ของเซสชันนี้ ข้อมูลการเข้าสู่ระบบยังคงอยู่"
       }
     },
     "uk": {
@@ -7361,7 +7415,10 @@
         "cloud_free": "Вільно",
         "properties_provider": "Постачальник",
         "properties_permissions": "Дозволи",
-        "properties_posix_mode": "Режим POSIX (за даними постачальника)"
+        "properties_posix_mode": "Режим POSIX (за даними постачальника)",
+        "fuse_install": "Немає FUSE. В Ubuntu або Debian установіть пакунок fuse3 і повторіть спробу.",
+        "fuse_device": "Немає /dev/fuse. Перевірте підтримку FUSE у цьому сеансі.",
+        "fuse_denied": "Linux заблокував монтування. Перевірте дозволи FUSE цього сеансу. Вхід збережено."
       }
     },
     "sv": {
@@ -7749,7 +7806,10 @@
         "cloud_free": "Ledigt",
         "properties_provider": "Leverantör",
         "properties_permissions": "Behörigheter",
-        "properties_posix_mode": "POSIX-läge (rapporterat av leverantören)"
+        "properties_posix_mode": "POSIX-läge (rapporterat av leverantören)",
+        "fuse_install": "FUSE saknas. Installera paketet fuse3 i Ubuntu eller Debian och försök igen.",
+        "fuse_device": "/dev/fuse saknas. Kontrollera att sessionen stöder FUSE.",
+        "fuse_denied": "Linux blockerade monteringen. Kontrollera sessionens FUSE-behörigheter. Din inloggning sparas."
       }
     }
   }

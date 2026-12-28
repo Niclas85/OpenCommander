@@ -546,6 +546,20 @@ def release_failed_pcloud_upload_mounts(state, profiles, jobs):
             continue
 
 
+class FuseUnavailable(RuntimeError):
+    """Local mount failure, independent of the saved account."""
+
+
+def check_fuse_failure(stderr, language):
+    from .i18n import text
+    for line in stderr.lower().splitlines():
+        if b'fuse: device not found' in line or (b'/dev/fuse' in line and b'no such file' in line):
+            raise FuseUnavailable(text(language, 'fuse_device'))
+        if any(marker in line for marker in (b'fusermount:', b'fusermount3:', b'/dev/fuse', b'fuse: mount failed')):
+            if b'operation not permitted' in line or b'permission denied' in line:
+                raise FuseUnavailable(text(language, 'fuse_denied'))
+
+
 def _mount_profile(main, profile, cancel):
     cloud = profile['kind'] in CLOUD_KINDS
     config = private_config(main.state_dir, create=False) if cloud else private_config(main.state_dir)
@@ -573,9 +587,10 @@ def _mount_profile(main, profile, cancel):
         from .provider_mounts import register
         register(mount)
         return mount
-    mount.mkdir(parents=True, mode=0o700, exist_ok=True)
     if not (shutil.which('fusermount3') or shutil.which('fusermount')):
-        raise RuntimeError('rclone und FUSE benötigt / rclone and FUSE required')
+        from .i18n import text
+        raise FuseUnavailable(text(getattr(main, 'language', 'en'), 'fuse_install'))
+    mount.mkdir(parents=True, mode=0o700, exist_ok=True)
     executable = rclone_runtime.ensure_cloud_backend(cancel) if webdav else rclone_runtime.binary()
     if not executable:
         raise RuntimeError('rclone und FUSE benötigt / rclone and FUSE required')
@@ -620,6 +635,8 @@ def _mount_profile(main, profile, cancel):
                              '--low-level-retries', '2', '--retries', '1',
                              '--umask', '077'], capture_output=True, timeout=25, env=env)
     if result.returncode or not remote_location(mount):
+        if result.returncode:
+            check_fuse_failure(result.stderr, getattr(main, 'language', 'en'))
         if result.returncode and webdav:
             raise server.webdav_error(result.stderr.decode('utf-8', errors='replace'))
         if result.returncode and profile['kind'] == 'ftps':
