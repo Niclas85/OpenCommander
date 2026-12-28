@@ -86,6 +86,8 @@ Sync-Papierkorb, Anmeldung, WebDAV und Transferkoordination.
 
 ### Nachtest von Kopie und Verbindungen
 
+* REG-QUEUE-08, [Abschlusskarte nach Neustart](docs/linux-paritaet-2026-12-28.md#abschlusskarte-nach-neustart). Nach bestätigter Historie und abgeschlossener Bereinigung bleiben die endgültigen Zähler separat gespeichert. Bei spätem Abbruch zeigte das Paket mit simuliertem Drive-Ziel 1/1. Der Live-Verschiebefall bleibt offen.
+
 * Zehn lokale SFTP- und FUSE-Fehlerprüfungen bestanden. Die App unterscheidet fehlende Hilfsprogramme, ein fehlendes Gerät und verweigerte lokale Rechte. Die drei Hinweise stehen in 20 Sprachen zur Verfügung.
 * Vier lokale Kopiervarianten mit je 40 Dateien und je 2 KiB bestanden. Vor Abschluss der Inventur wurde eine anonyme Zieldatei mit Daten nachgewiesen. Ihre Inode-Nummer blieb bis zur Veröffentlichung erhalten. Abbruch, geänderte Quelle und fehlende Unterstützung für anonyme Dateien wurden getrennt geprüft. Der zusätzliche Test mit simuliertem Schreibfehler und Wiederaufnahme bestand nach Eingrenzung der Vorabkopie auf grössere Ordner.
 * Bei der ersten Inventur eines oder mehrerer lokaler Ordner auf geeigneten Linux-Dateisystemen kann die Vorabkopie ab der ersten Datei ab 1 MiB oder ab der 16. regulären Datei beginnen. Alle Ordner teilen sich höchstens 16 MiB in bis zu 16 anonymen Dateien auf dem Zielmedium. Vor der Übernahme wird jedes Byte gegen die Quelle geprüft. Verschieben, Cloud und Wiederaufnahme nutzen ihre bisherigen Abläufe.

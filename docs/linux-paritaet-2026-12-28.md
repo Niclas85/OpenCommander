@@ -563,3 +563,46 @@ Manifestwerte für gleich grosse und gemischte Dateien in dieser Reihenfolge
 `25a35fcdc911fb21bea7ed08c65d3bad1c66a432834e9a8ee342278b7506cf13`.
 Die Zeitgrenzen bei Unterbrechung und Wiederaufnahme sind automatisiert
 belegt. Ein echter Netzausfall war kein Teil der lokalen Paketprüfung.
+
+## Abschlusskarte nach Neustart
+
+REG-QUEUE-08, Teilnachweis mit Entwicklungscommit
+`e8844ee5cd3a1716652d9afee2590ddce599092d`, lokal
+`00a033a6eaca8697c79ff6da0ba4522458a62a55`. Paket 0.3.25rc15 x86_64
+SHA-256 `6969a4fc54c00e30712147dc9585468dc02a19d5f2ee4e5da31b1c8eefb586ac`.
+
+Die lokale Kopie war abgeschlossen, doch beim Abbrechen nach dem Neustart
+erschien die Karte als abgebrochen. Vor der Korrektur schlug der Test
+`test_cancel_after_history_commit_finishes_card_once` mit diesem Befund fehl.
+Die App sichert jetzt die abschliessenden Zähler nach Bereinigung und
+Speichern der Historie. Der späte Abbruch akzeptiert den Beleg nur bei
+passenden abgeschlossenen Wurzeln, Historieneinträgen und bei Cloud-Zielen
+auch bestätigten Anbieterwerten. Für unbekannte Grössen zeigt die Karte
+einen Strich. Sieben gezielte Prüfungen bestanden, einschliesslich lokaler
+Rücknahme, normalem Abbruch, simuliertem Drive- und Dropbox-Ziel und Qt-Karte.
+
+**Paketprüfung.** Der Testtreiber bereitete mit der Kopierengine einen
+isolierten Auftrag mit simuliertem Google-Drive-Ziel vor. Er unterbrach
+vor dem Speichern der Abschlusskarte und hinterlegte als letzten sichtbaren
+Fortschritt 0/1. Das privat installierte Paket startete auf X11 mit Openbox.
+Nach Klick auf Abbrechen zeigte die Karte auch nach Neustart 100 %, 12 B von
+12 B und 1 von 1 Dateien. Genau ein Historieneintrag blieb erhalten. Inodes,
+Änderungszeiten und Prüfsummen von Quelle, Ziel und Sicherung blieben gleich.
+SHA-256 für Quelle und Ziel
+`6a5f63424a0c878f3b23b7a85dd453523605762e73f536f968f874e57f565d7e`,
+für die Sicherung
+`f726aa6fad8d88087929664b2f5cc7095d440fabc943f777697caae8475f7945`.
+Die Prüfung umfasste keine Live-Verschiebung zwischen Dropbox und Google
+Drive. Die beidseitige Rücknahme mit echten Anbieter-IDs bleibt offen.
+
+### Suchzeit der Desktopprüfung
+
+Im [älteren Linux-Lauf](https://github.com/Niclas85/OpenCommander/actions/runs/52350572602/job/161916891381)
+bestanden 1902 automatisierte Tests mit zwei Warnungen. Die Desktopgruppe
+lief bei ARCH-04 in das Vier-Minuten-Limit. Der Testtreiber beendet die Suche
+für Einzelbedienelemente jetzt beim ersten sichtbaren, vollständig geprüften
+Treffer. Abfragen nach mehreren Treffern behalten ihre bisherige Bedeutung.
+Im Paket e8844ee5 lieferten beide Sucharten dasselbe erste AT-SPI-Objekt für
+Hilfe, rechte Adresszeile, linke Ordnerzeile, rechte Dateizeile und den
+Kartentitel. Die Suche nach einem fehlenden Element blieb leer. Die lokale
+Einzelprüfung belegt keine Laufzeit der ganzen Gruppe auf GitHub.

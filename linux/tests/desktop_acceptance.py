@@ -22,7 +22,7 @@ from gi.repository import GLib
 from desktop_drag import command, drag, mouse, nodes, place, start, until, window, xdnd_owner
 
 
-def matching(name, *, side=None, role=None, contains=False, dialog=None):
+def matching(name, *, side=None, role=None, contains=False, dialog=None, first_only=False):
     """Read the visible OpenCommander controls, optionally in one file pane."""
     result = []
     for app in pyatspi.Registry.getDesktop(0):
@@ -52,13 +52,17 @@ def matching(name, *, side=None, role=None, contains=False, dialog=None):
                 if side and (area.x < 725) != (side == 'left'):
                     continue
                 result.append((node, area))
+                if first_only:
+                    # Stop the remote AT-SPI walk once the requested control is
+                    # validated. Other callers still need every visible match.
+                    return result
             except (GLib.Error, LookupError, RuntimeError, NotImplementedError):
                 continue
     return result
 
 
 def control(name, **filters):
-    return until(name, lambda: matching(name, **filters))[0]
+    return until(name, lambda: matching(name, first_only=True, **filters))[0]
 
 
 def key(sequence):
