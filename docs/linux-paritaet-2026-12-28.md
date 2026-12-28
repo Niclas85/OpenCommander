@@ -367,3 +367,29 @@ bestand auf dem Ubuntu-Runner mit demselben Paket. Upload und Download
 stimmten lokal und über SFTP per SHA-256 überein. Die Anmeldung wurde
 in diesem Test nicht gespeichert. SHA-256 des Pakets beider Nachweise
 `a9a677f1b9732dbcbaaff27cbb84655643f7a13e610857535044b1681f2dee9a`.
+
+## TRASH-11 mit mehreren Online-Orten
+
+GitHub `fa14229dcc170f507adac41ebd6f931401a6aa92`, lokal
+`03736c8207c3de1c3d43aa2010133e7581e79261`, gemeinsamer Git-Baum
+`28b0c170344e33258c34fe1fa7168ba0528581b7`. SHA-256 des amd64-Archivs
+`8dccae867c5c8979230b6016ba4bc6d0d4c5fd37158bc4cfc82b1d2b19381b52`.
+
+Ein neuer X11-Test zeigte, dass nach einer Umbenennung der Quellpfad
+den neuen Namen verwendete, während die Wiederherstellungshilfe den
+ursprünglichen Namen nannte. Der gespeicherte Name und die zugehörige
+Wurzel bestimmen jetzt die Darstellung des damaligen Pfads. Bestehende
+Einträge ohne diese Daten bleiben lesbar. 13 gezielte Tests bestanden
+nach der Korrektur. Die Katalogprüfung bestätigte beide neuen Hinweise
+in allen 20 Sprachen. Die Bezeichnung „Zuletzt gelöscht“ entspricht der
+[deutschsprachigen Apple-Anleitung](https://support.apple.com/de-ch/guide/icloud/mmae56ea1ca5/icloud).
+
+Das per install-local.sh eingerichtete Paket öffnete eine synthetische
+Historie mit zwei konfigurierten iCloud-Orten im privaten X11-Desktop.
+Die [Historie](linux-paritaet-2026-12-28/trash11-history.png) und
+[Info](linux-paritaet-2026-12-28/trash11-info.png) zeigten durchgehend
+„QA B original“ für die frühere Aktion, obwohl der Ort jetzt „QA B renamed“
+hiess. Der lokale Testempfänger bestätigte exakt die öffentliche Adresse
+`https://www.icloud.com/iclouddrive/`. Der Verlauf blieb unverändert.
+Keine neue Live-Löschung. Die App kann das im Browser angemeldete Konto
+nicht prüfen. Die Wiederherstellung der Live-Objekte bleibt offen.

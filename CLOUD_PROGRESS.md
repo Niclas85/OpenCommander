@@ -2,6 +2,11 @@
 
 ## Linux-Abgleich vom 28. Dezember 2026
 
+[TRASH-11 bei mehreren Online-Orten](docs/linux-paritaet-2026-12-28.md#trash-11-mit-mehreren-online-orten)
+zeigt den Ort der Löschung auch nach einer Umbenennung. Der Paketnachweis
+enthält zwei synthetische iCloud-Orte und zwei Bildschirmaufnahmen. Die
+Anmeldung im Browser und die Live-Wiederherstellung sind separat offen.
+
 [AUTH-07 und FUSE-Einrichtung](docs/linux-paritaet-2026-12-28.md#fuse-einrichtung-und-erneuter-verbindungsversuch)
 haben neue Teilnachweise im Paket und mit simulierter Anmeldung. Die
 Paketverwaltung öffnet sich nur auf ausdrücklichen Wunsch. START-03 mit
