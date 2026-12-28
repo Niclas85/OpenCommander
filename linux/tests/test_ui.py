@@ -15230,7 +15230,8 @@ def test_linux_sync_trash_navigation_never_deletes(window, monkeypatch, tmp_path
 
 
 @pytest.mark.skipif(__import__('sys').platform != 'linux', reason='Linux Secret Service')
-def test_keyring_retry_keeps_completed_browser_login(window, app, monkeypatch, tmp_path):
+@pytest.mark.parametrize('action', ['retry', 'restart'])
+def test_keyring_retry_keeps_completed_browser_login(window, app, monkeypatch, tmp_path, action):
     from opencommander import online_ui, server_connections
     runtime = tmp_path / 'runtime-vault'
     runtime.mkdir(mode=0o700)
@@ -15260,8 +15261,21 @@ def test_keyring_retry_keeps_completed_browser_login(window, app, monkeypatch, t
     dialog.next()
     wait(app, lambda: not dialog.pending)
     assert dialog.pending_keyring and not window.online_profiles
+    assert not dialog.provider.isEnabled()
+    assert not dialog.login_button.isEnabled()
+    assert dialog.next_button.isEnabled() and dialog.restart_button.isEnabled()
+    if action == 'restart':
+        pending_config = dialog.config
+        dialog.restart_button.click()
+        assert not dialog.pending_keyring and dialog.profile is None
+        assert dialog.provider.isEnabled() and dialog.login_button.isEnabled()
+        assert not pending_config.exists() and not window.online_profiles
+        assert len(calls) == 1 and stores == ['store']
+        dialog.close()
+        return
     dialog.next()
     wait(app, lambda: not dialog.pending)
+    assert dialog.provider.isEnabled() and dialog.login_button.isEnabled()
     assert len(calls) == 1 and stores == ['store', 'store']
     assert window.online_profiles == [dialog.profile] and dialog.profile['cloud_keyring']
     assert 'synthetic-key' not in str(window.settings.value('online_profiles'))

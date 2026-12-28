@@ -143,3 +143,17 @@ bestanden. Die Werte blieben nach Entfernen der Sitzungsdateien abrufbar.
 Der Versuch belegt das Speichern aktualisierter Sitzungen. Die Wiederanmeldung
 nach einem Rechnerneustart, die Token-Erneuerung beim Anbieter und ein
 APT-Upgrade auf diesen privaten Build bleiben unbestätigt.
+
+Die [ARM64-Upgradeprüfung](https://github.com/Niclas85/OpenCommander/actions/runs/52341458681)
+auf Ubuntu 22.04 und Debian 12 bestand mit den bereits öffentlichen Paketen.
+Der Veröffentlichungsschritt wurde übersprungen.
+
+## Anbieterwechsel bei gesperrtem Schlüsselbund
+
+Der X11-Dialog liess nach einem simulierten Speicherfehler einen Anbieterwechsel
+zu, während die nächste Aktion noch die vorherige Anmeldung speicherte.
+Der neue Test war vor der Korrektur rot. Beide Varianten bestanden danach
+mit simulierter Dropbox-Anmeldung und simuliertem Schlüsselbund. Erneut
+versuchen speicherte nach nur einem Anmeldeaufruf im zweiten Versuch.
+Eine explizite neue Anmeldung verwarf die ungespeicherte Sitzungsdatei
+und gab die Anbieterauswahl wieder frei. Kein Live-Widerruf.

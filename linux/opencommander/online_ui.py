@@ -987,6 +987,7 @@ class OnlineDialog(QDialog):
             server.write_config(self.config, profile['id'], None)
         self.config = self.default_config
         self.pending_keyring = False
+        self.saved_controls.setEnabled(True)
         self.profile = None
         return True
 
@@ -1097,7 +1098,7 @@ class OnlineDialog(QDialog):
         self.clear_browser_url()
         self.progress.show()
         self.next_button.setEnabled(False)
-        self.open_button.setEnabled(False)
+        self.saved_controls.setEnabled(False)
         self.provider.setEnabled(False)
         self.server_form.setEnabled(False)
         self.answer.setEnabled(False)
@@ -1123,8 +1124,11 @@ class OnlineDialog(QDialog):
                     error = RuntimeError('Anmeldeversuch konnte nicht bereinigt werden. / Could not discard the sign-in attempt.')
             self.progress.hide()
             self.next_button.setEnabled(True)
-            self.open_button.setEnabled(True)
-            self.provider.setEnabled(True)
+            # Retry belongs to the already authorised account. Switching
+            # providers here would present a different account for that retry.
+            waiting_for_store = self.pending_keyring and bool(error)
+            self.saved_controls.setEnabled(not waiting_for_store)
+            self.provider.setEnabled(not waiting_for_store)
             self.server_form.setEnabled(True)
             self.answer.setEnabled(True)
             self.icloud_web_button.setEnabled(True)
