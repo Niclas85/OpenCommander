@@ -41,7 +41,10 @@
     "oauth_guide": "Anleitung zur App-Registrierung",
     "oauth_copy_link": "Anmeldelink kopieren",
     "oauth_show_browser": "Anmeldebrowser nach vorne holen",
-    "oauth_restart": "Neue Anmeldung beginnen"
+    "oauth_restart": "Neue Anmeldung beginnen",
+    "loading": "Wird geladen…",
+    "cancel_loading": "Laden abbrechen",
+    "manage_saved_connection": "Verbindung verwalten"
   },
   "en": {
     "properties_archive_readonly": "read-only",
@@ -85,7 +88,10 @@
     "oauth_guide": "Application registration guide",
     "oauth_copy_link": "Copy sign-in link",
     "oauth_show_browser": "Show sign-in browser",
-    "oauth_restart": "Start a new sign-in"
+    "oauth_restart": "Start a new sign-in",
+    "loading": "Loading…",
+    "cancel_loading": "Cancel loading",
+    "manage_saved_connection": "Manage connection"
   },
   "fr": {
     "properties_archive_readonly": "lecture seule",
@@ -129,7 +135,10 @@
     "oauth_guide": "Guide d’enregistrement de l’application",
     "oauth_copy_link": "Copier le lien de connexion",
     "oauth_show_browser": "Afficher le navigateur de connexion",
-    "oauth_restart": "Démarrer une nouvelle connexion"
+    "oauth_restart": "Démarrer une nouvelle connexion",
+    "loading": "Chargement…",
+    "cancel_loading": "Annuler le chargement",
+    "manage_saved_connection": "Gérer la connexion"
   },
   "es": {
     "properties_archive_readonly": "solo lectura",
@@ -173,7 +182,10 @@
     "oauth_guide": "Guía de registro de la aplicación",
     "oauth_copy_link": "Copiar enlace de inicio de sesión",
     "oauth_show_browser": "Mostrar navegador de inicio de sesión",
-    "oauth_restart": "Iniciar una nueva sesión"
+    "oauth_restart": "Iniciar una nueva sesión",
+    "loading": "Cargando…",
+    "cancel_loading": "Cancelar la carga",
+    "manage_saved_connection": "Gestionar conexión"
   },
   "it": {
     "properties_archive_readonly": "sola lettura",
@@ -217,7 +229,10 @@
     "oauth_guide": "Guida alla registrazione dell’app",
     "oauth_copy_link": "Copia link di accesso",
     "oauth_show_browser": "Mostra il browser di accesso",
-    "oauth_restart": "Avvia un nuovo accesso"
+    "oauth_restart": "Avvia un nuovo accesso",
+    "loading": "Caricamento…",
+    "cancel_loading": "Annulla caricamento",
+    "manage_saved_connection": "Gestisci connessione"
   },
   "pt": {
     "properties_archive_readonly": "só de leitura",
@@ -261,7 +276,10 @@
     "oauth_guide": "Guia de registo da aplicação",
     "oauth_copy_link": "Copiar ligação de acesso",
     "oauth_show_browser": "Mostrar navegador de acesso",
-    "oauth_restart": "Iniciar nova sessão"
+    "oauth_restart": "Iniciar nova sessão",
+    "loading": "A carregar…",
+    "cancel_loading": "Cancelar carregamento",
+    "manage_saved_connection": "Gerir ligação"
   },
   "nl": {
     "properties_archive_readonly": "alleen-lezen",
@@ -305,7 +323,10 @@
     "oauth_guide": "Handleiding voor appregistratie",
     "oauth_copy_link": "Aanmeldlink kopiëren",
     "oauth_show_browser": "Aanmeldbrowser tonen",
-    "oauth_restart": "Nieuwe aanmelding starten"
+    "oauth_restart": "Nieuwe aanmelding starten",
+    "loading": "Laden…",
+    "cancel_loading": "Laden annuleren",
+    "manage_saved_connection": "Verbinding beheren"
   },
   "zh-Hans": {
     "properties_archive_readonly": "只读",
@@ -349,7 +370,10 @@
     "oauth_guide": "应用注册指南",
     "oauth_copy_link": "复制登录链接",
     "oauth_show_browser": "显示登录浏览器",
-    "oauth_restart": "重新开始登录"
+    "oauth_restart": "重新开始登录",
+    "loading": "正在加载…",
+    "cancel_loading": "取消加载",
+    "manage_saved_connection": "管理连接"
   },
   "ja": {
     "properties_archive_readonly": "読み取り専用",
@@ -393,7 +417,10 @@
     "oauth_guide": "アプリの登録ガイド",
     "oauth_copy_link": "ログインリンクをコピー",
     "oauth_show_browser": "ログイン用ブラウザーを表示",
-    "oauth_restart": "新しくログインする"
+    "oauth_restart": "新しくログインする",
+    "loading": "読み込み中…",
+    "cancel_loading": "読み込みをキャンセル",
+    "manage_saved_connection": "接続を管理"
   },
   "ko": {
     "properties_archive_readonly": "읽기 전용",
@@ -437,7 +464,10 @@
     "oauth_guide": "앱 등록 안내",
     "oauth_copy_link": "로그인 링크 복사",
     "oauth_show_browser": "로그인 브라우저 표시",
-    "oauth_restart": "새 로그인 시작"
+    "oauth_restart": "새 로그인 시작",
+    "loading": "불러오는 중…",
+    "cancel_loading": "불러오기 취소",
+    "manage_saved_connection": "연결 관리"
   },
   "ar": {
     "properties_archive_readonly": "للقراءة فقط",
@@ -481,7 +511,10 @@
     "oauth_guide": "دليل تسجيل التطبيق",
     "oauth_copy_link": "نسخ رابط تسجيل الدخول",
     "oauth_show_browser": "إظهار متصفح تسجيل الدخول",
-    "oauth_restart": "بدء تسجيل دخول جديد"
+    "oauth_restart": "بدء تسجيل دخول جديد",
+    "loading": "جارٍ التحميل…",
+    "cancel_loading": "إلغاء التحميل",
+    "manage_saved_connection": "إدارة الاتصال"
   },
   "hi": {
     "properties_archive_readonly": "केवल पढ़ने योग्य",
@@ -525,7 +558,10 @@
     "oauth_guide": "ऐप पंजीकरण गाइड",
     "oauth_copy_link": "साइन इन लिंक कॉपी करें",
     "oauth_show_browser": "साइन इन ब्राउज़र दिखाएँ",
-    "oauth_restart": "नया साइन इन शुरू करें"
+    "oauth_restart": "नया साइन इन शुरू करें",
+    "loading": "लोड हो रहा है…",
+    "cancel_loading": "लोड करना रद्द करें",
+    "manage_saved_connection": "कनेक्शन प्रबंधित करें"
   },
   "ru": {
     "properties_archive_readonly": "Только чтение",
@@ -569,7 +605,10 @@
     "oauth_guide": "Инструкция по регистрации приложения",
     "oauth_copy_link": "Копировать ссылку для входа",
     "oauth_show_browser": "Показать браузер для входа",
-    "oauth_restart": "Начать новый вход"
+    "oauth_restart": "Начать новый вход",
+    "loading": "Загрузка…",
+    "cancel_loading": "Отменить загрузку",
+    "manage_saved_connection": "Управление подключением"
   },
   "tr": {
     "properties_archive_readonly": "Salt okunur",
@@ -613,7 +652,10 @@
     "oauth_guide": "Uygulama kayıt kılavuzu",
     "oauth_copy_link": "Oturum açma bağlantısını kopyala",
     "oauth_show_browser": "Oturum açma tarayıcısını göster",
-    "oauth_restart": "Yeni oturum aç"
+    "oauth_restart": "Yeni oturum aç",
+    "loading": "Yükleniyor…",
+    "cancel_loading": "Yüklemeyi iptal et",
+    "manage_saved_connection": "Bağlantıyı yönet"
   },
   "pl": {
     "properties_archive_readonly": "Tylko do odczytu",
@@ -657,7 +699,10 @@
     "oauth_guide": "Instrukcja rejestracji aplikacji",
     "oauth_copy_link": "Kopiuj link logowania",
     "oauth_show_browser": "Pokaż przeglądarkę logowania",
-    "oauth_restart": "Rozpocznij nowe logowanie"
+    "oauth_restart": "Rozpocznij nowe logowanie",
+    "loading": "Wczytywanie…",
+    "cancel_loading": "Anuluj wczytywanie",
+    "manage_saved_connection": "Zarządzaj połączeniem"
   },
   "id": {
     "properties_archive_readonly": "Hanya-baca",
@@ -701,7 +746,10 @@
     "oauth_guide": "Panduan pendaftaran aplikasi",
     "oauth_copy_link": "Salin tautan masuk",
     "oauth_show_browser": "Tampilkan peramban masuk",
-    "oauth_restart": "Mulai proses masuk baru"
+    "oauth_restart": "Mulai proses masuk baru",
+    "loading": "Memuat…",
+    "cancel_loading": "Batalkan pemuatan",
+    "manage_saved_connection": "Kelola koneksi"
   },
   "vi": {
     "properties_archive_readonly": "Chỉ đọc",
@@ -745,7 +793,10 @@
     "oauth_guide": "Hướng dẫn đăng ký ứng dụng",
     "oauth_copy_link": "Sao chép liên kết đăng nhập",
     "oauth_show_browser": "Hiện trình duyệt đăng nhập",
-    "oauth_restart": "Bắt đầu đăng nhập mới"
+    "oauth_restart": "Bắt đầu đăng nhập mới",
+    "loading": "Đang tải…",
+    "cancel_loading": "Hủy tải",
+    "manage_saved_connection": "Quản lý kết nối"
   },
   "th": {
     "properties_archive_readonly": "อ่านอย่างเดียว",
@@ -789,7 +840,10 @@
     "oauth_guide": "คู่มือลงทะเบียนแอป",
     "oauth_copy_link": "คัดลอกลิงก์ลงชื่อเข้าใช้",
     "oauth_show_browser": "แสดงเบราว์เซอร์ลงชื่อเข้าใช้",
-    "oauth_restart": "เริ่มลงชื่อเข้าใช้ใหม่"
+    "oauth_restart": "เริ่มลงชื่อเข้าใช้ใหม่",
+    "loading": "กำลังโหลด…",
+    "cancel_loading": "ยกเลิกการโหลด",
+    "manage_saved_connection": "จัดการการเชื่อมต่อ"
   },
   "uk": {
     "properties_archive_readonly": "Лише читання",
@@ -833,7 +887,10 @@
     "oauth_guide": "Інструкція з реєстрації застосунку",
     "oauth_copy_link": "Копіювати посилання для входу",
     "oauth_show_browser": "Показати браузер для входу",
-    "oauth_restart": "Розпочати новий вхід"
+    "oauth_restart": "Розпочати новий вхід",
+    "loading": "Завантаження…",
+    "cancel_loading": "Скасувати завантаження",
+    "manage_saved_connection": "Керувати підключенням"
   },
   "sv": {
     "properties_archive_readonly": "Skrivskyddad",
@@ -877,6 +934,9 @@
     "oauth_guide": "Guide till appregistrering",
     "oauth_copy_link": "Kopiera inloggningslänk",
     "oauth_show_browser": "Visa inloggningsfönstret i webbläsaren",
-    "oauth_restart": "Starta ny inloggning"
+    "oauth_restart": "Starta ny inloggning",
+    "loading": "Läser in…",
+    "cancel_loading": "Avbryt inläsning",
+    "manage_saved_connection": "Hantera anslutning"
   }
 }

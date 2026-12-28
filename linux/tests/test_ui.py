@@ -9159,11 +9159,83 @@ def test_compare_cancels_a_blocked_online_checksum_process(window, app, monkeypa
     dialog.close()
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux desktop folder handoff')
+def test_second_instance_while_folder_listing_is_pending(window, app, monkeypatch, tmp_path):
+    from subprocess import Popen
+    from threading import Event
+    from PySide6.QtCore import QLockFile
+    from opencommander import desktop, ui
+
+    pane, other = window.panes
+    window.activate(pane)
+    slow, local = tmp_path / 'Share', tmp_path / 'Neu Ä'
+    slow.mkdir()
+    local.mkdir()
+    (slow / 'Old.txt').write_text('old')
+    (local / 'New.txt').write_text('new')
+    entered, release, returned = Event(), Event(), Event()
+    listing = ui.listing
+
+    def delayed(directory, hidden, cancel=None):
+        if directory == slow and not release.is_set():
+            rows = listing(directory, hidden, cancel)
+            entered.set()
+            assert release.wait(15)
+            returned.set()
+            return rows
+        return listing(directory, hidden, cancel)
+
+    monkeypatch.setattr(ui, 'listing', delayed)
+    lock = QLockFile(str(window.state_dir / 'session.lock'))
+    assert lock.tryLock(0)
+    server = desktop.listen(window, desktop.socket_name(window.state_dir))
+
+    def handoff(folder):
+        argv = [sys.executable, '-m', 'opencommander.main', '--state-dir', str(window.state_dir), str(folder)]
+        with Popen(argv) as client:
+            try:
+                wait(app, lambda: client.poll() is not None, timeout=12)
+                assert client.returncode == 0
+            finally:
+                if client.poll() is None:
+                    client.terminate()
+
+    try:
+        handoff(slow)
+        wait(app, entered.is_set)
+        assert pane.stop_loading.isVisible()
+        assert pane.stop_loading.accessibleName() == window.tr_key('cancel_loading')
+        pane.stop_loading.click()
+        assert pane.retry_loading.isVisible()
+        assert pane.retry_loading.text() == window.tr_key('media_retry')
+        assert not returned.is_set()
+        handoff(local)
+        wait(app, lambda: pane.listed_location[0] == local)
+        assert [entry.name for entry in pane.model.entries] == ['New.txt']
+        assert not returned.is_set()
+        release.set()
+        wait(app, lambda: returned.is_set() and not window.tasks)
+        assert pane.directory == local and pane.path_edit.text() == str(local)
+        assert [entry.name for entry in pane.model.entries] == ['New.txt']
+        assert other.directory == tmp_path / 'right'
+        pane.navigate(slow)
+        wait(app, lambda: pane.listed_location[0] == slow)
+        assert [entry.name for entry in pane.model.entries] == ['Old.txt']
+    finally:
+        release.set()
+        server.close()
+        lock.unlock()
+
+
 def test_cancelled_folder_load_ignores_stale_result(window, app, monkeypatch):
     import threading
     import opencommander.ui as ui
     entered, released = threading.Event(), threading.Event()
+    listing = ui.listing
+
     def slow(*args, **kwargs):
+        if released.is_set():
+            return listing(*args, **kwargs)
         entered.set()
         released.wait(2)
         return []
@@ -9176,7 +9248,12 @@ def test_cancelled_folder_load_ignores_stale_result(window, app, monkeypatch):
     assert not pane.loading_bar.isVisible()
     released.set()
     wait(app, lambda: not window.tasks)
-    assert pane.message.text() == 'Abgebrochen / Cancelled'
+    assert pane.message.text() == window.tr_key('tools_cancelled')
+    assert pane.retry_loading.isVisible()
+    pane.retry_loading.click()
+    wait(app, lambda: not window.tasks and pane.loading_bar.isHidden())
+    assert not pane.retry_loading.isVisible()
+    assert [entry.name for entry in pane.model.entries] == ['Grüße.txt']
 
 
 def test_onedrive_button_starts_browser_flow_without_expert_questions(window, app, monkeypatch):
