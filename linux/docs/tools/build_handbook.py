@@ -141,6 +141,7 @@ chapter('orte', 'Orte und Dienstsymbole', 'Häufige Ziele so anordnen, wie du ar
 <h3>Verknüpfungen bearbeiten</h3>
 <p>Unter „Einstellungen / Orte“ kannst du Namen ändern, Orte ausblenden und mit „Ordner hinzufügen…“ eine eigene Verknüpfung anlegen. „Nur Verknüpfung entfernen“ entfernt eine selbst hinzugefügte Verknüpfung. Bei automatisch erkannten Orten verwende die Sichtbarkeits-Checkbox.</p>
 <p>Rechtsklick auf einen Online-Ort → „Bearbeiten …“ öffnet seine Verwaltung. Den Anzeigenamen kannst du dort speichern, ohne das Konto neu einzurichten. Online-Verknüpfungen zu entfernen löscht keine Dateien beim Anbieter und entfernt nicht automatisch die gespeicherten Zugangsdaten.</p>
+<p>Auch unter „Verbindungen“ kannst du ein gespeichertes Online-Konto oder einen Server auswählen und mit „Bearbeiten …“ den Namen ändern. „Trennen“ beendet die aktuelle Verbindung. Der Ort bleibt gespeichert. Wenn du den Eintrag aus der Liste entfernen möchtest, schließe zuerst seine Übertragungen ab und trenne die Verbindung. Wähle „Nur Verknüpfung entfernen“ und bestätige den Namen. Gespeicherte Zugangsdaten und Serverdateien bleiben erhalten.</p>
 ''')
 
 chapter('cloud', 'Cloud-Konten einrichten', 'OneDrive, Google Drive, Dropbox, iCloud Drive und pCloud im Dateibereich öffnen.', '''

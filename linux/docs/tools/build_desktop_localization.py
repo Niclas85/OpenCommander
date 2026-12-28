@@ -1254,6 +1254,9 @@ def build():
     if set(names) != {'en', 'de', *EXTRA}:
         raise ValueError('Qt language choices differ from the macOS reference.')
     desktop_keys = [key for group in DESKTOP_ADDITIONS_AFTER.values() for key in group]
+    supplement = json.loads(Path(__file__).with_name('desktop-supplement.json').read_text(encoding='utf-8'))
+    if set(supplement) != set(names) or any(set(row) != set(supplement['en']) for row in supplement.values()):
+        raise ValueError('Incomplete Linux desktop translations.')
     locales = {}
     for code, name in names.items():
         source = labels(swift, code)
@@ -1308,7 +1311,17 @@ def build():
         ordered_messages.update(status)
         ordered_messages.update(zip(HANDBOOK_KEYS, HANDBOOK_TEXT[code], strict=True))
         ordered_messages.update(zip(PROPERTY_KEYS, PROPERTY_TEXT[code], strict=True))
-        messages = ordered_messages
+        # Keep Linux-specific labels next to related entries in the generated catalog.
+        extra = supplement[code]
+        messages = {}
+        for key, value in ordered_messages.items():
+            messages[key] = value
+            if key == 'device_ntfs_writable':
+                messages['properties_archive_readonly'] = extra.pop('properties_archive_readonly')
+            if key == 'properties_archive_format':
+                for field in ('cloud_account', 'cloud_status', 'cloud_total', 'cloud_used', 'cloud_free'):
+                    messages[field] = extra.pop(field)
+        messages.update(extra)
         if any(not value.strip() or re.search(r'%(?:\d+\$)?[ds@]', value) for value in messages.values()):
             raise ValueError(f'Invalid Qt label for {code}')
         locales[code] = {'name': name, 'messages': messages}

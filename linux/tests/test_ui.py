@@ -3772,6 +3772,91 @@ def test_manual_refresh_replaces_pending_cloud_check(window, app, monkeypatch):
     dialog.close()
 
 
+def test_connections_edit_and_remove_one_saved_shortcut(window, app, monkeypatch):
+    import json
+    from opencommander import integrations, online_ui
+    from PySide6.QtWidgets import QMessageBox
+
+    first = dict(id='oc_one', kind='dropbox', name='One')
+    second = dict(id='oc_two', kind='dropbox', name='Two')
+    window.online_profiles = [first, second]
+    config = online_ui.private_config(window.state_dir)
+    config.write_text('[oc_one]\ntype = dropbox\n[oc_two]\ntype = dropbox\n')
+    initial = config.read_bytes()
+    monkeypatch.setattr(integrations, 'invoke', lambda *_: [])
+    window.connections()
+    dialog = window.connections_dialog
+    wait(app, lambda: not dialog.pending and dialog.check_cancel is None)
+    dialog.items.setCurrentItem(connection_rows(dialog)['oc_two'])
+    assert dialog.edit_button.isEnabled()
+    dialog.edit_button.click()
+    wizard = window.online_dialog
+    assert wizard.editing_profile == second
+    wizard.name.setText('QA second')
+    wizard.save_name.click()
+    renamed = dict(second, name='QA second')
+    assert window.online_profiles == [first, renamed]
+    # A freshly connected profile can still be referenced by the wizard.
+    wizard.profile = renamed
+    wizard.close()
+    wait(app, lambda: dialog.check_cancel is None)
+    assert dialog.selected()['profile'] == renamed
+    for language in ('fr', 'ar', 'zh-Hans', 'de'):
+        window.change_language(language)
+        app.processEvents()
+        assert dialog.remove_button.isVisible()
+        assert dialog.remove_button.text() == window.tr_key('settings_remove_shortcut')
+        assert dialog.remove_button.width() >= dialog.remove_button.sizeHint().width()
+    answers = iter([QMessageBox.No, QMessageBox.Yes])
+    def answer(box):
+        assert box.defaultButton() == box.button(QMessageBox.No)
+        assert 'QA second' in box.text()
+        return next(answers)
+    monkeypatch.setattr(QMessageBox, 'exec', answer)
+    dialog.remove_button.click()
+    assert window.online_profiles == [first, renamed]
+    dialog.remove_button.click()
+    wait(app, lambda: dialog.check_cancel is None)
+    assert window.online_profiles == [first] == json.loads(window.settings.value('online_profiles'))
+    assert wizard.saved.count() == 1 and wizard.saved.currentData() == first
+    assert not wizard.editing_profile and 'oc_two' not in connection_rows(dialog)
+    assert config.read_bytes() == initial
+    dialog.close()
+
+
+@pytest.mark.parametrize('blocker', ['transfer', 'mounted', 'changed', 'login'])
+def test_shortcut_removal_guard(window, monkeypatch, blocker):
+    from opencommander import online_ui
+    from PySide6.QtWidgets import QMessageBox
+
+    profile = dict(id='oc_one', name='First', kind='dropbox')
+    window.online_profiles = [profile]
+    window.online_locations()
+    wizard = window.online_dialog
+    root = online_ui.mount_path(window.state_dir, profile['id'])
+    pending = []
+    monkeypatch.setattr(window.engine.transfers, 'jobs', lambda: pending)
+    monkeypatch.setattr(online_ui, 'remote_location', lambda path: False)
+    def answer(box):
+        if blocker == 'mounted':
+            monkeypatch.setattr(online_ui, 'remote_location', lambda path: path == root)
+        if blocker == 'changed':
+            window.online_profiles = [dict(profile, name='Second')]
+        if blocker == 'login':
+            wizard.profile = dict(profile, id='oc_login')
+        if blocker == 'transfer':
+            pending.append(dict(sources=[str(root / 'file.txt')], directory=str(window.state_dir),
+                                component_budget=(255, False), move=False))
+        return QMessageBox.Yes
+    monkeypatch.setattr(QMessageBox, 'exec', answer)
+    wizard.hide_button.click()
+    assert window.online_profiles == [dict(profile, name='Second' if blocker == 'changed' else 'First')]
+    assert wizard.status.text()
+    pending.clear()
+    wizard.profile = None
+    wizard.close()
+
+
 def test_connections_cloud_states_and_direct_repair(window, app, monkeypatch):
     from opencommander import cloud_listing, integrations, online_ui, rclone_runtime
     from PySide6.QtWidgets import QPushButton

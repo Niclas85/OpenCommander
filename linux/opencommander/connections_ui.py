@@ -166,7 +166,10 @@ class ConnectionsDialog(QDialog):
         self.disconnect_button.clicked.connect(self.disconnect)
         self.edit_button = QPushButton(self.t('Ort bearbeiten …', 'Edit location …'))
         self.edit_button.clicked.connect(self.edit_selected)
-        for button in (self.open_button, self.repair_button, self.disconnect_button, self.edit_button):
+        self.remove_button = QPushButton()
+        self.remove_button.clicked.connect(self.remove_selected)
+        self.remove_button.hide()
+        for button in (self.open_button, self.repair_button, self.disconnect_button, self.edit_button, self.remove_button):
             row.addWidget(button)
         self.items.currentItemChanged.connect(self.update_actions)
         layout.addWidget(self.connection_actions)
@@ -595,7 +598,13 @@ class ConnectionsDialog(QDialog):
                   'connection_disconnect' if selected.get('unmount') else 'connection_eject')
         self.disconnect_button.setText(self.main.tr_key(action))
         smb = self.selected_smb_uri(selected)
-        self.edit_button.setEnabled(bool(smb))
+        managed = bool(profile) and not selected.get('external')
+        self.remove_button.setText(self.main.tr_key('settings_remove_shortcut'))
+        self.remove_button.setVisible(managed)
+        self.remove_button.setEnabled(managed and not selected.get('mounted'))
+        self.remove_button.setToolTip(self.main.tr_key('connection_disconnect') if selected.get('mounted') else
+                                      self.main.tr_key('shortcut_retained'))
+        self.edit_button.setEnabled(bool(smb) or managed)
         self.edit_button.setText(self.t('Ort speichern …', 'Save location …') if smb and not selected.get('smb_uri')
                                  else self.main.tr_key('place_edit'))
 
@@ -610,10 +619,20 @@ class ConnectionsDialog(QDialog):
 
     def edit_selected(self):
         selected = self.selected() or {}
+        if selected.get('profile') and not selected.get('external'):
+            self.main.edit_online_profile(selected['profile'])
+            return
         if uri := self.selected_smb_uri(selected):
             if not selected.get('smb_uri'):
                 self.main.remember_smb(uri)
             self.main.location_settings(uri)
+
+    def remove_selected(self):
+        from .online_ui import remove_shortcut
+        selected = self.selected() or {}
+        if self.pending or selected.get('external') or selected.get('mounted') or not selected.get('profile'):
+            return
+        remove_shortcut(self, selected['profile'])
 
     def start_new(self, kind):
         if self.main.closing:

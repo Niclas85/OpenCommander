@@ -383,6 +383,7 @@ DESKTOP_LABELS = {
     'settings_default_manager': ('Default file manager …', 'Standard-Dateimanager …'),
     'settings_add_folder': ('Add folder…', 'Ordner hinzufügen…'),
     'settings_remove_shortcut': ('Remove shortcut only', 'Nur Verknüpfung entfernen'),
+    'shortcut_retained': ('Saved credentials and server files are kept.', 'Gespeicherte Zugangsdaten und Serverdateien bleiben erhalten.'),
     'settings_close': ('Done', 'Fertig'),
     'settings_add_smb': ('Add SMB location …', 'SMB-Ort hinzufügen …'),
     'settings_edit_smb': ('Edit SMB address …', 'SMB-Adresse ändern …'),

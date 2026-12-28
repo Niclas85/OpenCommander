@@ -342,7 +342,8 @@
         "sync_trash_reselect": "Es wurde nichts gelöscht. Prüfe das Konto und wähle die Elemente dort erneut aus.",
         "sync_open_online": "Online-Ort öffnen",
         "sync_open_connections": "Verbindungen öffnen",
-        "history_trash_unconfirmed": "Für diese Elemente fehlt die Bestätigung"
+        "history_trash_unconfirmed": "Für diese Elemente fehlt die Bestätigung",
+        "shortcut_retained": "Gespeicherte Zugangsdaten und Serverdateien bleiben erhalten."
       }
     },
     "en": {
@@ -686,7 +687,8 @@
         "sync_trash_reselect": "Nothing was deleted. Check the account and select the items there again.",
         "sync_open_online": "Open online location",
         "sync_open_connections": "Open connections",
-        "history_trash_unconfirmed": "No confirmation for these items"
+        "history_trash_unconfirmed": "No confirmation for these items",
+        "shortcut_retained": "Saved credentials and server files are kept."
       }
     },
     "fr": {
@@ -1132,7 +1134,8 @@
         "sync_trash_reselect": "Aucun élément supprimé. Vérifiez le compte et sélectionnez à nouveau les éléments.",
         "sync_open_online": "Ouvrir l’emplacement en ligne",
         "sync_open_connections": "Ouvrir les connexions",
-        "history_trash_unconfirmed": "Aucune confirmation pour ces éléments"
+        "history_trash_unconfirmed": "Aucune confirmation pour ces éléments",
+        "shortcut_retained": "Les identifiants enregistrés et les fichiers du serveur sont conservés."
       }
     },
     "es": {
@@ -1539,7 +1542,8 @@
         "sync_trash_reselect": "No se ha eliminado nada. Comprueba la cuenta y vuelve a seleccionar los elementos.",
         "sync_open_online": "Abrir ubicación en línea",
         "sync_open_connections": "Abrir conexiones",
-        "history_trash_unconfirmed": "No hay confirmación para estos elementos"
+        "history_trash_unconfirmed": "No hay confirmación para estos elementos",
+        "shortcut_retained": "Se conservan las credenciales guardadas y los archivos del servidor."
       }
     },
     "it": {
@@ -1946,7 +1950,8 @@
         "sync_trash_reselect": "Nessun elemento eliminato. Verifica l’account e seleziona di nuovo gli elementi.",
         "sync_open_online": "Apri posizione online",
         "sync_open_connections": "Apri connessioni",
-        "history_trash_unconfirmed": "Nessuna conferma per questi elementi"
+        "history_trash_unconfirmed": "Nessuna conferma per questi elementi",
+        "shortcut_retained": "Le credenziali salvate e i file sul server vengono conservati."
       }
     },
     "pt": {
@@ -2353,7 +2358,8 @@
         "sync_trash_reselect": "Nada foi eliminado. Verifique a conta e volte a selecionar os itens.",
         "sync_open_online": "Abrir localização online",
         "sync_open_connections": "Abrir ligações",
-        "history_trash_unconfirmed": "Sem confirmação para estes itens"
+        "history_trash_unconfirmed": "Sem confirmação para estes itens",
+        "shortcut_retained": "As credenciais guardadas e os ficheiros no servidor são mantidos."
       }
     },
     "nl": {
@@ -2760,7 +2766,8 @@
         "sync_trash_reselect": "Er is niets verwijderd. Controleer het account en selecteer de items daar opnieuw.",
         "sync_open_online": "Online locatie openen",
         "sync_open_connections": "Verbindingen openen",
-        "history_trash_unconfirmed": "Geen bevestiging voor deze items"
+        "history_trash_unconfirmed": "Geen bevestiging voor deze items",
+        "shortcut_retained": "Opgeslagen aanmeldgegevens en bestanden op de server blijven behouden."
       }
     },
     "zh-Hans": {
@@ -3206,7 +3213,8 @@
         "sync_trash_reselect": "未删除任何项目。请核对账户，然后在该账户中重新选择项目。",
         "sync_open_online": "打开在线位置",
         "sync_open_connections": "打开连接",
-        "history_trash_unconfirmed": "这些项目尚未得到确认"
+        "history_trash_unconfirmed": "这些项目尚未得到确认",
+        "shortcut_retained": "已保存的登录凭据和服务器上的文件将保留。"
       }
     },
     "ja": {
@@ -3613,7 +3621,8 @@
         "sync_trash_reselect": "何も削除されていません。アカウントを確認し、そこで項目を選択し直してください。",
         "sync_open_online": "オンラインの場所を開く",
         "sync_open_connections": "接続を開く",
-        "history_trash_unconfirmed": "これらの項目は未確認です"
+        "history_trash_unconfirmed": "これらの項目は未確認です",
+        "shortcut_retained": "保存した認証情報とサーバー上のファイルは保持されます。"
       }
     },
     "ko": {
@@ -4020,7 +4029,8 @@
         "sync_trash_reselect": "삭제된 항목이 없습니다. 계정을 확인하고 해당 계정에서 항목을 다시 선택하세요.",
         "sync_open_online": "온라인 위치 열기",
         "sync_open_connections": "연결 열기",
-        "history_trash_unconfirmed": "이 항목들은 아직 확인되지 않았습니다"
+        "history_trash_unconfirmed": "이 항목들은 아직 확인되지 않았습니다",
+        "shortcut_retained": "저장된 로그인 정보와 서버의 파일은 유지됩니다."
       }
     },
     "ar": {
@@ -4466,7 +4476,8 @@
         "sync_trash_reselect": "لم يُحذف أي عنصر. تحقّق من الحساب وحدّد العناصر فيه من جديد.",
         "sync_open_online": "فتح الموقع عبر الإنترنت",
         "sync_open_connections": "فتح الاتصالات",
-        "history_trash_unconfirmed": "لم يصل تأكيد لهذه العناصر"
+        "history_trash_unconfirmed": "لم يصل تأكيد لهذه العناصر",
+        "shortcut_retained": "ستبقى بيانات تسجيل الدخول المحفوظة والملفات على الخادم كما هي."
       }
     },
     "hi": {
@@ -4873,7 +4884,8 @@
         "sync_trash_reselect": "कुछ भी नहीं हटाया गया। खाते की जाँच करें और वहाँ आइटम फिर से चुनें।",
         "sync_open_online": "ऑनलाइन स्थान खोलें",
         "sync_open_connections": "कनेक्शन खोलें",
-        "history_trash_unconfirmed": "इन आइटम की पुष्टि नहीं मिली"
+        "history_trash_unconfirmed": "इन आइटम की पुष्टि नहीं मिली",
+        "shortcut_retained": "सहेजे गए लॉगिन विवरण और सर्वर की फ़ाइलें सुरक्षित रहेंगी।"
       }
     },
     "ru": {
@@ -5280,7 +5292,8 @@
         "sync_trash_reselect": "Ничего не удалено. Проверьте учётную запись и снова выберите в ней элементы.",
         "sync_open_online": "Открыть онлайн-хранилище",
         "sync_open_connections": "Открыть подключения",
-        "history_trash_unconfirmed": "Нет подтверждения для этих элементов"
+        "history_trash_unconfirmed": "Нет подтверждения для этих элементов",
+        "shortcut_retained": "Сохранённые данные для входа и файлы на сервере останутся без изменений."
       }
     },
     "tr": {
@@ -5687,7 +5700,8 @@
         "sync_trash_reselect": "Hiçbir öğe silinmedi. Hesabı kontrol edin ve öğeleri orada yeniden seçin.",
         "sync_open_online": "Çevrimiçi konumu aç",
         "sync_open_connections": "Bağlantıları aç",
-        "history_trash_unconfirmed": "Bu öğeler için onay alınmadı"
+        "history_trash_unconfirmed": "Bu öğeler için onay alınmadı",
+        "shortcut_retained": "Kaydedilen oturum açma bilgileri ve sunucudaki dosyalar korunur."
       }
     },
     "pl": {
@@ -6094,7 +6108,8 @@
         "sync_trash_reselect": "Nic nie usunięto. Sprawdź konto i ponownie wybierz na nim elementy.",
         "sync_open_online": "Otwórz lokalizację online",
         "sync_open_connections": "Otwórz połączenia",
-        "history_trash_unconfirmed": "Brak potwierdzenia dla tych elementów"
+        "history_trash_unconfirmed": "Brak potwierdzenia dla tych elementów",
+        "shortcut_retained": "Zapisane dane logowania i pliki na serwerze zostaną zachowane."
       }
     },
     "id": {
@@ -6501,7 +6516,8 @@
         "sync_trash_reselect": "Tidak ada yang dihapus. Periksa akun dan pilih kembali item di sana.",
         "sync_open_online": "Buka lokasi daring",
         "sync_open_connections": "Buka koneksi",
-        "history_trash_unconfirmed": "Belum ada konfirmasi untuk item ini"
+        "history_trash_unconfirmed": "Belum ada konfirmasi untuk item ini",
+        "shortcut_retained": "Kredensial masuk yang tersimpan dan berkas di server tetap dipertahankan."
       }
     },
     "vi": {
@@ -6908,7 +6924,8 @@
         "sync_trash_reselect": "Chưa xóa mục nào. Hãy kiểm tra tài khoản và chọn lại các mục trong tài khoản đó.",
         "sync_open_online": "Mở vị trí trực tuyến",
         "sync_open_connections": "Mở kết nối",
-        "history_trash_unconfirmed": "Chưa có xác nhận cho các mục này"
+        "history_trash_unconfirmed": "Chưa có xác nhận cho các mục này",
+        "shortcut_retained": "Thông tin đăng nhập đã lưu và các tệp trên máy chủ được giữ nguyên."
       }
     },
     "th": {
@@ -7315,7 +7332,8 @@
         "sync_trash_reselect": "ยังไม่ได้ลบรายการใด โปรดตรวจสอบบัญชีแล้วเลือกรายการอีกครั้งในบัญชีนั้น",
         "sync_open_online": "เปิดตำแหน่งออนไลน์",
         "sync_open_connections": "เปิดการเชื่อมต่อ",
-        "history_trash_unconfirmed": "ยังไม่ได้รับการยืนยันสำหรับรายการเหล่านี้"
+        "history_trash_unconfirmed": "ยังไม่ได้รับการยืนยันสำหรับรายการเหล่านี้",
+        "shortcut_retained": "ข้อมูลเข้าสู่ระบบที่บันทึกไว้และไฟล์บนเซิร์ฟเวอร์จะยังคงอยู่"
       }
     },
     "uk": {
@@ -7722,7 +7740,8 @@
         "sync_trash_reselect": "Нічого не видалено. Перевірте обліковий запис і знову виберіть у ньому елементи.",
         "sync_open_online": "Відкрити онлайн-сховище",
         "sync_open_connections": "Відкрити підключення",
-        "history_trash_unconfirmed": "Немає підтвердження для цих елементів"
+        "history_trash_unconfirmed": "Немає підтвердження для цих елементів",
+        "shortcut_retained": "Збережені дані для входу та файли на сервері залишаться без змін."
       }
     },
     "sv": {
@@ -8129,7 +8148,8 @@
         "sync_trash_reselect": "Inget har tagits bort. Kontrollera kontot och välj objekten där igen.",
         "sync_open_online": "Öppna onlineplats",
         "sync_open_connections": "Öppna anslutningar",
-        "history_trash_unconfirmed": "Ingen bekräftelse för dessa objekt"
+        "history_trash_unconfirmed": "Ingen bekräftelse för dessa objekt",
+        "shortcut_retained": "Sparade inloggningsuppgifter och filer på servern finns kvar."
       }
     }
   }

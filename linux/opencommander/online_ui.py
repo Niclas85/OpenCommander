@@ -728,6 +728,59 @@ def _mount_profile(main, profile, cancel):
     return mount
 
 
+def remove_shortcut(parent, profile):
+    """Remove only the selected saved place. Never unmount or modify login data."""
+    from .transfers_ui import conflicts, resources
+    main = parent.main
+    identifier = profile['id']
+    root = mount_path(main.state_dir, identifier)
+
+    def allowed():
+        wizard = getattr(main, 'online_dialog', None)
+        draft = wizard and wizard.profile and not any(
+            p['id'] == wizard.profile['id'] for p in main.online_profiles)
+        if (main.closing or main.busy or identifier in getattr(main, 'opening_online', ())
+                or (wizard and wizard.pending) or draft or parent.pending):
+            parent.status.setText(main.tr_key('connection_operation_busy'))
+            return False
+        if profile.get('external') or [p for p in main.online_profiles if p['id'] == identifier] != [profile]:
+            parent.status.setText(main.tr_key('connection_changed'))
+            return False
+        if remote_location(root):
+            parent.status.setText(main.tr_key('connection_disconnect') + ' · ' + profile['name'])
+            return False
+        try:
+            if any(conflicts([(root, True)], resources(job)) for job in main.engine.transfers.jobs()):
+                parent.status.setText(main.tr_key('connection_transfer_in_use'))
+                return False
+        except (OSError, ValueError, RuntimeError, sqlite3.Error, TypeError, KeyError):
+            parent.status.setText(main.tr_key('connection_operation_busy'))
+            return False
+        return True
+
+    if not allowed():
+        return
+    question = QMessageBox(QMessageBox.Question, main.tr_key('settings_remove_shortcut'), '',
+                           QMessageBox.Yes | QMessageBox.No, parent)
+    question.setTextFormat(Qt.PlainText)
+    question.setText(main.tr_key('settings_remove_shortcut') + ' · ' + profile['name'])
+    question.setInformativeText(main.tr_key('shortcut_retained'))
+    question.setDefaultButton(QMessageBox.No)
+    if question.exec() != QMessageBox.Yes or not allowed():
+        return
+    wizard = getattr(main, 'online_dialog', None)
+    if wizard and (identifier in ((wizard.profile or {}).get('id'), wizard.connected_profile_id,
+                                  (getattr(wizard, 'editing_profile', None) or {}).get('id'))):
+        # Reset while the login still counts as saved. Otherwise closing the
+        # wizard can discard the configuration as an abandoned sign-in.
+        wizard.start_new()
+    main.online_profiles = [row for row in main.online_profiles if row['id'] != identifier]
+    main.save_online_profiles()
+    if wizard:
+        wizard.reload()
+    parent.status.setText(main.tr_key('shortcut_retained'))
+
+
 def disconnect_profile(main, selected, *, parent=None, finished=None):
     from .transfers_ui import conflicts, resources
     from .ui import Task
@@ -2110,10 +2163,7 @@ class OnlineDialog(QDialog):
         profile = self.saved.currentData()
         if not profile or self.pending:
             return
-        self.main.online_profiles = [row for row in self.main.online_profiles if row['id'] != profile['id']]
-        self.main.save_online_profiles()
-        self.reload()
-        self.status.setText('Verknüpfung entfernt; Zugangsdaten und Serverdateien erhalten. / Shortcut removed; credentials and server files retained.')
+        remove_shortcut(self, profile)
 
     def disconnect_saved(self):
         profile = self.saved.currentData()
