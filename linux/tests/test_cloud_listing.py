@@ -347,6 +347,25 @@ def test_own_google_client_is_private_preserves_other_profiles_and_invalidates_o
         online_ui.save_drive_client(config, 'oc_drive', client, '')
 
 
+def test_trash_absence_requires_a_new_complete_listing_from_the_same_account(tmp_path):
+    listings = CloudListings()
+    item = tmp_path / 'Original.txt'
+    stamp = ('account', 'id')
+    listings.request_serial = 4
+    listings.note_provider_trash(item, stamp)
+    fresh = cloud_listing.CloudRows([], request_id=5)
+    # Neither another folder nor another login at the same path can clear it.
+    assert not listings.trash_snapshot(tmp_path.parent, 'account', fresh)
+    assert not listings.trash_snapshot(tmp_path, 'other', fresh)
+    for rows in (cloud_listing.CloudRows([]), cloud_listing.CloudRows([], request_id=4),
+                 cloud_listing.CloudRows([], 'stale', request_id=5),
+                 cloud_listing.CloudRows([{}], request_id=5),
+                 cloud_listing.CloudRows([{'Name': item.name}], request_id=5)):
+        assert listings.trash_snapshot(tmp_path, 'account', rows) == {item: stamp}
+    listings.trash_snapshot(tmp_path, 'account', fresh)
+    assert not listings.trash_snapshot(tmp_path, 'account', cloud_listing.CloudRows([]))
+
+
 def test_mutation_invalidates_old_list_and_cooldown(monkeypatch):
     listing = CloudListings()
     responses = [[{'Name': 'deleted.txt'}], CloudError('Rate limited', True), []]

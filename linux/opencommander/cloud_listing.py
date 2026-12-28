@@ -30,9 +30,10 @@ LISTING_MAX_AGE = 300
 
 
 class CloudRows(list):
-    def __init__(self, rows, warning='', *, retry_at=None, expires_at=None):
+    def __init__(self, rows, warning='', *, retry_at=None, expires_at=None, request_id=None):
         super().__init__(rows)
         self.warning = warning
+        self.request_id = request_id
         self.retry_at = retry_at
         self.expires_at = expires_at
 
@@ -323,13 +324,31 @@ class CloudListings:
 
     def note_provider_trash(self, path, stamp):
         with self.lock:
-            self.recently_trashed[path] = (time.monotonic() + 30, stamp)
+            self.recently_trashed[path] = (time.monotonic() + 30, stamp, self.request_serial)
 
-    def trash_snapshot(self):
+    def trash_snapshot(self, directory, digest, rows):
         with self.lock:
             now = time.monotonic()
             self.recently_trashed = {path: value for path, value in self.recently_trashed.items() if value[0] > now}
-            return {path: stamp for path, (_, stamp) in self.recently_trashed.items()}
+            pending = {path: value for path, value in self.recently_trashed.items()
+                       if path.parent == directory and value[1][0] == digest}
+        # Only a new provider read can confirm disappearance. A cache hit
+        # or a request already in flight at deletion cannot establish it.
+        snapshot = {path: stamp for path, (_, stamp, _) in pending.items()}
+        if not pending or rows.request_id is None or rows.warning:
+            return snapshot
+        names = set()
+        for row in rows:
+            name = row.get('Name')
+            if not isinstance(name, str) or not name:
+                return snapshot
+            names.add(name)
+        with self.lock:
+            for path, marker in pending.items():
+                if (rows.request_id > marker[2] and path.name not in names
+                        and self.recently_trashed.get(path) is marker):
+                    del self.recently_trashed[path]
+        return snapshot
 
     def invalidate(self):
         """File mutations invalidate fallback lists and any older in-flight result."""
@@ -482,7 +501,7 @@ class CloudListings:
                             old, _ = self.cache.popitem(last=False)
                             self.cooldowns.pop(old, None)
                             self.completed_requests.pop(old, None)
-                    return CloudRows(rows, expires_at=observed_at + LISTING_MAX_AGE)
+                    return CloudRows(rows, expires_at=observed_at + LISTING_MAX_AGE, request_id=request_id)
             raise CloudError('Dateiliste während Dateiänderungen erneut laden / Reload listing after file changes', True)
         finally:
             serial.release()

@@ -632,6 +632,32 @@ def test_provider_trash_rechecks_remaining_item_after_first_acknowledgement(tmp_
     assert [row['source'] for row in operation['records']] == [str(entries[0].path)]
 
 
+@pytest.mark.parametrize('kind', list(cloud_trash.WEBSITES))
+def test_provider_trash_restored_items_return_after_confirmed_absence(tmp_path, monkeypatch, kind):
+    main, profile, _, entries, rows, _, calls = trash_fixture(tmp_path, monkeypatch, kind)
+    folder = entries[0].path.parent
+    originals = rows.copy()
+    engine = FileEngine(main.state_dir)
+    cloud_trash.execute(main, profile, entries, engine)
+    main.cloud_listings.invalidate()
+
+    def visible():
+        return [entry.name for entry in list_cloud(main, profile, folder, threading.Event())]
+
+    # Initial provider lag must not make removed objects flash back into view.
+    assert visible() == []
+    rows.pop(0)
+    assert visible() == []
+    rows[:] = originals
+    assert visible() == [entries[0].name]
+    rows.clear()
+    assert visible() == []
+    rows[:] = originals
+    assert visible() == [entry.name for entry in entries]
+    assert len(calls) == 2
+    assert len(engine.history) == 1 and not engine.can_undo
+
+
 def test_provider_trash_suppresses_stale_listing_but_keeps_replacement(tmp_path, monkeypatch):
     main, profile, _, entries, rows, _, _ = trash_fixture(tmp_path, monkeypatch, 'onedrive')
     cloud_trash.execute(main, profile, entries[:1], FileEngine(main.state_dir))

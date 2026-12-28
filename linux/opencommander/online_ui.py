@@ -400,7 +400,7 @@ def list_cloud(main, profile, directory, cancel, timeout=30, *, folder_id=None, 
             if attempt or replacement is None or replacement[0] is None:
                 raise
             digest, retired = replacement
-    recently_trashed = listings.trash_snapshot()
+    recently_trashed = listings.trash_snapshot(Path(directory), digest, rows)
     result = []
     for row in rows:
         name = row.get('Name')
