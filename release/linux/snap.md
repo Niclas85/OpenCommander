@@ -139,3 +139,36 @@ erzwungenen AppArmor-Profil bestand. Die Vorschau spielte das Testsignal
 bis zum Ende ab. PipeWire bestätigte den aktiven Wiedergabestream.
 Auch der öffentliche Download der stabilen Revision entsprach dem
 veröffentlichten Paket bytegenau.
+
+## Privater Schlüsselbundtest vom 28. Dezember 2026
+
+Dieser Entwicklungsstand ist nicht im Store veröffentlicht. Für den Zugriff
+auf den Linux-Schlüsselbund deklariert er optional `password-manager-service`.
+Diese Schnittstelle ermöglicht weitreichenden Zugriff auf den Schlüsselbund.
+Beim Test blieb die Berechtigung der installierten Version unverändert.
+Die Python-Brücke nutzt die GI- und Secret-Bibliotheken der GNOME-Plattform.
+Das Profil bleibt über Snap-Revisionen dem gleichen Schlüsselbundeintrag
+zugeordnet. Die Anwendung schreibt keine Anmeldedatei nach SNAP_USER_COMMON.
+Sie verwendet den revisionsübergreifenden Pfad nur als Suchattribut.
+Der Sitzungsordner muss privat sein und auf tmpfs liegen.
+
+GitHub `d1a6ecf9d4d942d32c2ba99a599d2bd6e0dbbdc6`, lokaler Quellstand
+`6dac9b4cf6ca8e76285c99eb99c8d4f66f86fc27`, identischer Git-Baum
+`9f32116102a4bc61aefdd38b4187f0dc5b0c30cc`.
+
+| Paket | SHA-256 |
+| --- | --- |
+| amd64-Archiv | `5e656061331dd8cbe4e0c122821baa2766b97feb5cf60f882fc365a760ea6167` |
+| Privates Snap | `55d5718df3422dd21bd5eee4d73325c03815888ad8e75287bd1ef5154e7acd85` |
+
+Drei gezielte automatisierte Prüfungen bestanden. Im privaten D-Bus mit
+GNOME-Schlüsselbund gelang das Speichern einer synthetischen Anmeldung,
+Entfernen der Sitzungskopie, Wiederherstellen nach simuliertem Wechsel des
+Revisionsordners und Entfernen des Testeintrags. Die neue Kopie hatte
+Modus 0600. Das Desktopportal meldete in der Testsitzung Startfehler.
+Der Test lief ohne erzwungenes Snap-Profil.
+
+Paketprüfung bestanden mit snap pack --check-skeleton und snap pack.
+Manifest, Metadaten und ausführbare Brücke wurden abgeglichen. Die beiden
+kompilierten Funktionen wurden im eingebetteten PyInstaller-Archiv gefunden.
+Ein echter Refresh samt Schlüsselbundzugriff unter AppArmor bleibt offen.

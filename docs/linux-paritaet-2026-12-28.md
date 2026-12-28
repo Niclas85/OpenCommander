@@ -316,3 +316,11 @@ Die Ursache der Zeitüberschreitung mit Thunar ist damit nicht geklärt.
 **iCloud, automatisiert.** Zwei simulierte Tests zu Anbieterlimits und
 Fehlerbehandlung samt Abbruch bestanden mit einer eigenen Drive-Konfiguration.
 Ein leeres Profil bleibt ein Speicherfehler. Keine neue Live-Anmeldung.
+
+## Schlüsselbund im Snap
+
+Der [private Snap-Test](../release/linux/snap.md#privater-schlüsselbundtest-vom-28-dezember-2026)
+zu `d1a6ecf9` belegt die Kontentrennung bei simuliertem Revisionswechsel,
+die Prüfung des flüchtigen Speichers und den Paketinhalt. Die
+Store-Installation und die Hostberechtigungen blieben unverändert.
+Der echte Start mit Schlüsselbundzugriff unter Snap-Isolation bleibt offen.
