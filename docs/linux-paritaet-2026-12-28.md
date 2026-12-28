@@ -606,3 +606,74 @@ Im Paket e8844ee5 lieferten beide Sucharten dasselbe erste AT-SPI-Objekt für
 Hilfe, rechte Adresszeile, linke Ordnerzeile, rechte Dateizeile und den
 Kartentitel. Die Suche nach einem fehlenden Element blieb leer. Die lokale
 Einzelprüfung belegt keine Laufzeit der ganzen Gruppe auf GitHub.
+
+## NTFS und Schreibschutz
+
+**REG-NTFS-02 bestanden.** Fünf automatisierte Beispiele mit unterschiedlichen
+Treiberangaben schlugen vor der Korrektur fehl. Danach bestanden zehn
+gezielte Prüfungen. Bei fehlendem GNOME-Dateidienst ergänzt Linux die
+Eigenschaften anhand des geöffneten Eintrags und seiner Einhänge-ID.
+Bestätigter Schreibschutz hat Vorrang vor widersprüchlichen Angaben.
+Fehlende Schreibrechte einer einzelnen Datei ändern den Einhängemodus nicht.
+
+* Lokal `84a7a5ce8478871cf8f7223b7759ba5556adf8ec`, Entwicklungscommit
+  `ad514a369454a30b8b947210c7abbdc9cfa823ec`, Paket x86_64 SHA-256
+  `42ba2c146baaf8d0b6f541895a96debe4cf87e58a14080dea600ae26e494d669`.
+  Die installierte App zeigte auf ext4 nach Strg+I Schreiben für eine
+  Testdatei mit Modus 0600 und verweigerte es für die Datei mit Modus 0400.
+  Beide Angaben zum Dateisystem lauteten beschreibbar. Inodes, Modus,
+  Änderungszeiten und SHA-256 der beiden Dateien blieben erhalten.
+* [Ubuntu 24.04, Paketprüfung auf NTFS](https://github.com/Niclas85/OpenCommander/actions/runs/52357411371/job/161940364185)
+  mit `25293b70f39c1b4428129daab63faea634af3d3d`, Paket SHA-256
+  `1e2db4d071cfd0b29d22ca543c0449fa7d9c0b7ea26979c400b34b155154484b`.
+  Das isoliert installierte Paket öffnete vier Eigenschaftendialoge auf
+  demselben 64-MiB-Abbild über ntfs-3g. Bei beschreibbarer Einbindung war nur
+  die Referenzdatei beschreibbar, eine separate Schreibprobe konnte wieder
+  gelesen werden. Bei schreibgeschützter Einbindung waren beide lesbar und
+  keine beschreibbar. Die Linux-Dateioperation lehnte die Neuanlage mit
+  `history_error_read_only` ab. Die Dateiinhalte stimmten jeweils mit
+  `3c369d812b3ecdab762b76765cf3e1aa4c3a400a31df0bee41237e1f1baa7145`
+  überein. SHA-256 des Abbilds vor und nach dem Nur-Lese-Durchgang
+  `c74a452b7e739ff27ddc56fc0548c0cd54f5345e627e098f927ad188feb6a5c5`.
+
+**Kopierstart und Pause.** Im [GitHub-Lauf zu dfd75e4d](https://github.com/Niclas85/OpenCommander/actions/runs/52354468162/job/161930222991)
+bestanden 1911 Tests, zwei scheiterten. Beide Fehler wurden lokal reproduziert.
+Die Vorabkopie übernahm eine ganze 2-MiB-Datei vor dem ersten Pausenpunkt
+und liess den regulären zweiten Schreibschritt entfallen. Seit
+`66bed35b4095c1135364ebc99a8ec092c8d9f498` bleibt die erste Grenze bei 1 MiB.
+Beide unveränderten Tests und sechs verwandte Prüfungen bestanden lokal.
+Das Ergebnis des früheren CI-Laufs bleibt als Fehlschlag dokumentiert.
+
+**Schreibschutz in der Auftragskarte.** Zwei Qt-Tests reproduzierten die
+fehlende Ursache in der kompakten Kopierkarte. Seit
+`f75b71ddd6c8cd1d50f16b1ab461f10af2e624b8` nennt die Karte bestätigten
+Schreibschutz auch nach Neustart. Angezeigt wird nur die aktuelle Ursache.
+Die Meldung hat in allen 20 Sprachen einen eigenen Text, getrennt vom
+Eigenschaftsfeld für Archive. Die beiden korrigierten Qt-Fälle und der
+Sprachvergleich bestanden.
+
+**Dateiaktionen auf ext4.** Im Paket zu `f75b71dd` blieb nach Rücknahme der
+Löschung ein leeres privates Papierkorbverzeichnis zurück. Die App erfasst
+jetzt auf lokalen Dateisystemen die dauerhafte Identität ihres Verzeichnisses.
+Sie entfernt es nach erfolgreicher Rücknahme nur dann, wenn Identität und
+Pfad stimmen und es leer ist. Bei fehlendem Identitätsbeleg bleibt es erhalten.
+Sieben gezielte Prüfungen mit leerem und belegtem Ordner sowie WebDAV bestanden.
+
+**Lokaler Paketnachtest** mit `9f56db28fade033df8c814bf8db5431e704145c6`,
+lokal `22d8305c4e94de9e4b43e9322eeed952289e99bd`, SHA-256
+`c2de0980b3d2f5682e244826c828c47ea372fe5381ab66feafb667c82acee3ef`.
+Das installierte Paket kopierte per F5, benannte per F2 um, nahm die
+Umbenennung zurück, verschob die Kopie in den privaten Papierkorb und
+nahm Löschung und Kopie einzeln zurück. Nach jedem Schritt stimmten
+Historie und Inhalt. Die leere Papierkorbablage war entfernt. Die private
+Rücknahmeablage der Kopie enthielt genau die erwarteten Bytes, SHA-256
+`0a772d9ce8bb6d2bc00e5e2b1d1841cd54ecaec7d16e26305f1484a95b5529e7`.
+
+**Wiederaufnahme auf ext4.** Der Testprozess mit der Linux-Dateiengine
+endete ohne Aufräumen nach dem ersten MiB. Der erste Teilblock war
+bytegleich vorhanden. Das installierte Paket setzte Auftrag
+`28a4ec1dff4b42f8bd13b1b9344d6a72` fort, meldete 1 MiB übernommen und
+veröffentlichte 6 MiB mit SHA-256
+`d7b36a2987928013c6f9f72e9a766669b281e2cc08ca5a1ca9657d1a9a261711`.
+Strg+Z entfernte das Ziel, liess die Quelle unverändert und leerte die
+Historie. Dieser Teillauf belegt keinen Wechsel des Datenträgers.

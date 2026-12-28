@@ -119,7 +119,7 @@ REG-NAV-02;NAV-05, NAV-10;NAV-05, NAV-10;windows-regressions-from-macos.md;Nicht
 REG-NAV-03;START-06, START-07, NAV-10;START-06, START-07, NAV-10;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-NAV-04;START-05, NAV-10;START-05, NAV-10;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-NTFS-01;DEVICE-04, DEVICE-06, REC-03;REC-03, DEVICE-04, DEVICE-06;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
-REG-NTFS-02;DEVICE-06, PROP-02;DEVICE-06, PROP-02;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
+REG-NTFS-02;DEVICE-06, PROP-02;DEVICE-06, PROP-02;windows-regressions-from-macos.md;Reproduziert und behoben;25293b70;Paket-GUI auf demselben 64-MiB-NTFS-Abbild mit Schreibzugriff und mit Schreibschutz. Dateirechte separat korrekt. Schreiben verweigert und Abbild bytegleich.;REG-NTFS-02;ad514a369454a30b8b947210c7abbdc9cfa823ec;https://github.com/Niclas85/OpenCommander/actions/runs/52357411371/job/161940364185;
 REG-NTFS-03;DEVICE-04, TRASH-05, PROP-08;TRASH-05, DEVICE-04, PROP-08;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-NTFS-04;DEVICE-04, TRASH-05, PROP-08;TRASH-05, DEVICE-04, PROP-08;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-OPEN-01;FILE-10, MEDIA-10;FILE-10, MEDIA-10;windows-regressions-from-macos.md;Nicht geprüft;;Qt-Quelltest mit dauerhaft gespeicherter Kopie trotz abgebrochener Programmauswahl sowie geprüftem Google-Export.;;;linux/tests/test_ui.py::test_google_native_entry_exports_in_copy_and_open_with;Linux-Paket mit Live-Anbieter und Desktop-Programmauswahl offen.
