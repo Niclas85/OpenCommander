@@ -46,6 +46,10 @@ Rechnerneustart, die Erneuerung beim realen Anbieter und der Live-Wechsel
 zu einem zweiten Konto. Ein Anbieter-Widerruf wurde nicht ausgelöst.
 Die Register zählen hier keinen neuen vollständigen Fall.
 
+Die ergänzende Negativkontrolle über die Statusfunktion mit je einem
+nicht vorhandenen Unterordner im QA-Bereich meldete für alle fünf
+Dienste `unavailable`. Kein Ordner wurde dafür angelegt.
+
 ## Live-Test TRASH-11
 
 Die Abnahme nutzte die Linux-Quell-App mit Qt und X11, einen isolierten Prozess
@@ -87,6 +91,30 @@ identisch.
 | Hauptlauf | `a986223c93efbec64bd4d463949d0bee218e20a391356cd1cd4781187a7a0337` |
 | Fünfernachtest | `9c7cd729e62db20dfca9924361d54d4426c5327c8f5fbaa5160468dd405f67c8` |
 
+### Direkte Anbieternachweise für TRASH-11
+
+Am 28. Dezember wurden vorhandene Testobjekte über die Anbieter-Schnittstellen
+lesend geprüft. Die Abfrage löschte keine weiteren Objekte.
+
+* **Google Drive** zeigte Testdatei und Testordner mit dem Papierkorbfilter.
+  Die Drive-API bestätigte die eindeutige Zuordnung über Namen und jeweilige
+  Eltern-ID. Datei, Ordner und enthaltene Datei hatten `labels.trashed=true`,
+  die Kontrolle `false`. Der erste Hashvergleich hatte die Testlaufkennung
+  im Inhalt ausgelassen. Nach Abgleich mit dem ursprünglichen Testdatengenerator
+  stimmten die SHA-256-Werte des Anbieters für alle drei Dateien.
+* **Dropbox** meldete bei `files/get_metadata` mit `include_deleted=true`
+  für beide exakten QA-Pfade `deleted` und für die Kontrolle `file`.
+  Das belegt den Löschstatus. Die Wiederherstellbarkeit des Ordnerinhalts
+  ist damit noch offen.
+* **OneDrive, pCloud EU und iCloud** haben weiterhin nur die oben beschriebenen
+  Nachweise zur Entfernung und zur unveränderten Kontrolle im aktuellen Lauf.
+
+| Google-Drive-Objekt | SHA-256 laut Anbieter und Testdatengenerator |
+| --- | --- |
+| Testdatei | `5f3b9d4b6016ff1d5d9917e3ea58ba7b7aacaba87ab0257af0a62fa3687f966b` |
+| Datei im Testordner | `ed124f42e03c68784fcb884969505567116bb5498e5ffa0b18be13782bcf648e` |
+| Kontrolle | `a986223c93efbec64bd4d463949d0bee218e20a391356cd1cd4781187a7a0337` |
+
 **Gesamtstatus bleibt offen.** Für die Nachweise im Anbieter-Papierkorb und
 die Wiederherstellung der aktuellen Objekte fehlt eine bedienbare angemeldete
 Browsersitzung. Kontrollobjekte und Testordner verbleiben für die Prüfung.
@@ -97,7 +125,7 @@ Wiederherstellung gelten für die dort genannten Builds.
 
 ### Privater Paketnachtest mit Kontonamen
 
-Die zuletzt getestete Ubuntu-amd64-Anwendung ist 0.3.25rc15 aus lokalem
+Die für die Kontonamen getestete Ubuntu-amd64-Anwendung ist 0.3.25rc15 aus lokalem
 Commit `d59acb264d7b2196a3c99b0a9a2beacbf7b1e044`. Der GitHub-Commit
 [`e11d77c4`](https://github.com/Niclas85/OpenCommander/commit/e11d77c4ed31963fdce7ff59fb1186fd6ea6105a)
 hat denselben Git-Baum. Das private Archiv hat SHA-256

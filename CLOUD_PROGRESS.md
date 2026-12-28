@@ -20,6 +20,11 @@ Die bestätigten Kontoabfragen stammen aus den bestehenden QA-Profilen.
 Das Standardprofil blieb unverändert. TRASH-11 bleibt bis zum Nachweis
 von Anbieter-Papierkorb und Wiederherstellung offen.
 
+Der [direkte Anbieternachweis](docs/linux-paritaet-2026-12-28.md#direkte-anbieternachweise-für-trash-11)
+bestätigt für Google Drive die Papierkorbmarkierung samt Unterdatei und
+SHA-256 sowie für Dropbox die zwei gelöschten QA-Pfade. Die Wiederherstellung
+und der Browsernachweis stehen weiterhin aus.
+
 Im privaten amd64-Paket zum Quellstand `e11d77c4` zeigten alle fünf
 Online-Orte über das Kontextmenü den Kontonamen und den aktiven Status.
 Vier Anbieter meldeten Gesamt-, Frei- und Belegtspeicher. Bei iCloud zeigte
