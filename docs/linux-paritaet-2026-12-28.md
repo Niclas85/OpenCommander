@@ -858,3 +858,73 @@ der persönliche Testordner sichtbar und Downloads war weiterhin nicht
 angelegt. GIO öffnete den Testordner im bestehenden OpenCommander-Fenster.
 Die Testdatei blieb bytegleich. Die Zuordnung der normalen Sitzung blieb
 unverändert. Der frühere Timeout mit Thunar bleibt separat dokumentiert.
+
+### AUTH-08 und späte Erneuerung einer entfernten Verknüpfung
+
+[Entwicklungsstand 4a29dcf3](https://github.com/Niclas85/OpenCommander/commit/4a29dcf34688912da708009bb954aac9bb0243d9),
+lokaler Commit `b6b2e8b4ef8f8cdf0ca4af2b27af6d11eaee2dfb` mit gleichem
+Git-Baum. Archiv-SHA-256
+`51dc768ee99423dc02bb51ee257bd2ba3115eb3d4718ff56bd7f745c119c22fa`.
+Der neue Qt-Test reproduzierte den Verlust einer Erneuerung, die erst nach
+dem Entfernen der Verknüpfung eintraf. Der Schlüsselbund enthielt nach dem
+Beenden nur den alten Stand. Jetzt bleiben Anbieterart, interne ID und
+Schlüsselbundkennzeichen bis zum Beenden für die Speicherung verfügbar.
+Die Verknüpfung verschwindet aus der Liste. Alle drei gezielten Tests zur
+Erneuerung und zum Beenden bestanden nach der Korrektur.
+
+Im installierten Paket auf X11 nutzte der Test eine eigene D-Bus-Sitzung,
+einen eigenen GNOME-Schlüsselbund und einen synthetischen Google-Eintrag.
+Die Schaltfläche «Nur Verknüpfung entfernen» und die Bestätigung entfernten
+den Listeneintrag. Der ursprüngliche Schlüsselbundwert blieb gespeichert.
+Bei einer vorübergehend leeren Arbeitsdatei hielt die App beim Schliessen
+das Fenster und die Profilsperre offen. Nach Bereitstellung der erneuerten
+synthetischen Sitzung und Klick auf «Retry saving» endete der Prozess mit
+Code 0. Die Kontrolle entfernte die Arbeitsdatei und las den neuen Wert
+bytegenau über die mitgelieferte Secret-Service-Brücke zurück. Der Test
+entfernte seinen Schlüsselbundeintrag und bestätigte dessen Abwesenheit.
+Dies prüft das lokale Speichern, keine neue Anbieterautorisierung.
+
+### START-03 auf dem Ubuntu-Runner mit Thunar
+
+Die [Installation zu d3f5ec59](https://github.com/Niclas85/OpenCommander/actions/runs/52359094271/artifacts/18077633738)
+zeigte denselben Timeout beim Schliessen nach der Standardauswahl wie
+9f56db28 und denselben Screenshot-Hash. Paket-SHA-256
+`abaaec840ef181377de1927015ff82839485f78ed936f7cb04980cc86dcf6eeb`.
+Der [Linux-Job zu 9f56db28](https://github.com/Niclas85/OpenCommander/actions/runs/52358480686/job/161944027677)
+meldete 1928 bestandene automatisierte Tests und zwei Warnungen. Der Job
+scheiterte separat an START-03. Seit 4a29dcf3 richtet der Treiber die
+Schliessanforderung auf Systemen mit wmctrl an das konkrete Fenster und
+prüft vor dem Neustart zusätzlich die Freigabe der Profilsperre. Eine
+Ursache für die sporadische Zeitüberschreitung ist nicht nachgewiesen.
+
+Im [Paket zu e0a2019e](https://github.com/Niclas85/OpenCommander/actions/runs/52360908128/artifacts/18080495548)
+mit SHA-256 `83c83e57770f147e1bd33581e1afc8c8bff389b99743fe20af220040e0ad99c9`
+bestand START-03 mit Thunar unter Xvfb und Openbox einschliesslich Neustart.
+START-04 nach Ablehnung lief beim regulären Schliessen in denselben Timeout
+in desktop_installation.py, Zeile 174. Dieser Lauf liegt vor der Umstellung
+auf wmctrl.
+
+### AUTH-08 beim Wechsel zwischen zwei Konten
+
+Paket 0.3.25rc15 x86_64, GitHub `f56d0844ca86ac7a4cc94564913539cefaca58ff`,
+lokaler Stand `58c0aa966a9ea80d202cf554577ac5688ae29406`, SHA-256
+`0bc6c489cf095525f4ae9b8e17181dbfc287bdfb6a0890814d53a7b59b3a0e42`.
+Vor der Korrektur blieb beim Wechsel im WebDAV-Dialog die Speicheraktion
+sichtbar. Bei Drive konnte der Entwurf den anderen Eintrag umbenennen.
+Beide Qt-Tests zeigten den Fehler und bestanden nach der Korrektur. Mit
+zwei weiteren WebDAV-Prüfungen und dem Test der Bearbeitungsaktion in
+20 Sprachen bei 660 × 580 bestanden 5 von 5. Sprachgenerator geprüft.
+
+Installiertes Paket unter Xvfb und Openbox bei 1440 × 900, je zwei
+synthetische Einträge. Beim Wechsel vom ersten Entwurf auf den zweiten
+Eintrag verschwand die Speicheraktion und die Namen blieben erhalten.
+Nach expliziter Bearbeitung des zweiten Eintrags und regulärem Neustart
+war nur dieser umbenannt. Die Konfigurationen blieben bytegleich.
+
+| Verbindung | SHA-256 vor und nach dem Neustart |
+| --- | --- |
+| Google Drive | `3b8f06db6f6c81eb6bb22034eaa7b761d2aee7e1b79f9fba10e6596a8b32d942` |
+| WebDAV | `878c9471b527b559ad9b8878efaba156d8f985d8e356be8a49c3379f88293083` |
+
+Der Schutz vor Verwechslungen ist im Paket belegt. Der Nachweis zu
+unveränderten Dateien beim echten Anbieter bleibt separat offen.
