@@ -508,3 +508,58 @@ geprüft. Der historische Fallzähler bleibt unverändert.
 echten Desktop-Registrierungen. Die Live-Erneuerung einer vorhandenen
 Google-Verbindung belegt diesen Wechsel nicht. REG-XP-108 erfordert zusätzlich
 den Standard-Browserweg, den Erstanmeldepfad und die Kontingentprüfung.
+
+## Kopieren und Tastaturstart
+
+**JOB-01.** Entwicklungscommit `c9f5654b266c2d32619d4f845d5f99a73d559dda`,
+lokaler Build `801b4f6197bf49cb158073e9e433457e533e1a0e`, x86_64-Paket
+SHA-256 `df8e0642ad58f680a03526004e452b11a726caa8993b09a87bc0fc166af4920a`.
+Acht gezielte X11-Tests bestanden. Beim Zählen des zweiten Ordners waren
+1 MiB bereits anonym geschrieben. Das Zielverzeichnis war leer. Die fertige
+Datei hatte dieselbe Inode. Die Karte zeigte gezählte Mengen ohne erfundene
+Gesamtsumme. Abbruch, Änderung und fehlende Unterstützung wurden mitgeprüft.
+Der zeitliche Ablauf ist im Engine-Test belegt. Im privat installierten Paket
+unter Xvfb und Openbox wurden zwei Ordner per Strg-Klick ausgewählt und mit
+Strg+C und Strg+V kopiert. Alle 22 Dateien, Quellen und Zielkontrolle stimmten
+per SHA-256. Das Manifest der relativen Namen und SHA-256-Werte hatte den Hash
+`eb9930cb7dac75270162902a07848970bc2449adeefa776d234758c3c62cd41a`.
+
+**PROP-07.** Ohne Mausklick scheiterte dieselbe Kopie nach Start des ersten
+Pakets. Der linke Bereich war als aktiv markiert, die Dateiliste hatte keinen
+Fokus. Entwicklungscommit `3f09416b15a58d9299ad8bd0a1a46ecc8ddc7921`,
+lokaler Build `ea864b0217061421b3966cd279c0e2634e599493`, x86_64-Paket
+SHA-256 `bb11b4efd06184dff13bb5ed010098f6dc759e29efd05e75e54ad4be405b1dd3`.
+Mit Strg+A, Strg+C, Tab und Strg+V direkt nach dem Start stimmten im neuen
+Paket alle 22 Dateien und die Kontrolle mit demselben Manifest überein.
+Regulärer Abschluss per Alt+F4. Sechs von neun Fokusprüfungen scheiterten
+unter Xvfb ohne Fenstermanager. Mit Openbox und separat im Qt-Offscreen-Test
+bestanden jeweils alle neun. Die gesamte Auflösungs- und Dialogmatrix ist
+damit nicht erneut geprüft. Der historische Zähler bleibt unverändert.
+
+**REG-QUEUE-07.** Entwicklungscommit `dfd75e4d2864891f87f1ef95e8fd9fca599a029f`,
+lokaler Build `882db42509ee3cb9280035239ee2991a3e50283d`, x86_64-Paket
+SHA-256 `e43d0ee7110daccd0eddf549b7af1b63629eec6751d9416f09aa95b20cf8bd35`.
+Die alte Anzeige leitete die Restzeit allein aus den Bytes ab. Jetzt müssen
+bei mehreren Dateien beide Hochrechnungen innerhalb eines Faktors zwei liegen.
+Fünf gezielte X11-Tests bestanden. Zwei echte Kopien mit je acht Dateien
+lieferten die Zähler. Kontrollierte Zeitwerte prüften die Anlaufphase,
+Stillstand, erneuten Fortschritt, den Ausschluss früherer Arbeit und den
+Wechsel von höchstens 99 Prozent auf 100 Prozent nach Bestätigung.
+
+Im isoliert installierten Paket 0.3.25rc15 auf ext4 wurden die Details über
+den Pfeil der laufenden Karte geöffnet. Der erste Beobachtungsversuch mit
+800 Dateien auf tmpfs lieferte keinen sichtbaren Beleg. Die kompakte Karte
+beim Folgelauf mit 2000 Dateien zeigte nur den Fortschritt. Für die Wertung
+zählen die beiden Läufe mit ausgeklappten Details.
+
+| Daten | Während der Kopie | Abschluss |
+| --- | --- | --- |
+| 1200 × 16 KiB | 321 Dateien, 5,0 MiB, 2,5 MiB/s, ca. 5 s. Später 887 Dateien, 13,9 MiB, ca. 1 s | 1200/1200, 100 %, keine Restzeit |
+| 1199 × 128 B und 1 × 16 MiB | 308 Dateien, 38,5 KiB, 19,0 KiB/s, keine Schätzung. Auch beim Abschliessen der Schreibvorgänge keine Schätzung | 1200/1200, 100 %, keine Restzeit |
+
+Alle Quellen, Zieldateien und die unmarkierte Kontrolle stimmten per SHA-256.
+Manifestwerte für gleich grosse und gemischte Dateien in dieser Reihenfolge
+`62c2e61b7874822219a5b99bd7f7fd9a9ad67f34e463ab5990eee9b66a13c4ab` und
+`25a35fcdc911fb21bea7ed08c65d3bad1c66a432834e9a8ee342278b7506cf13`.
+Die Zeitgrenzen bei Unterbrechung und Wiederaufnahme sind automatisiert
+belegt. Ein echter Netzausfall war kein Teil der lokalen Paketprüfung.
