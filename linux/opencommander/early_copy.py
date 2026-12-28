@@ -29,7 +29,10 @@ class EarlyCopy:
             return
         if len(self.pending) >= 16 or not self.remaining or not info.st_size or self.stop.is_set():
             return
-        count = min(info.st_size, self.remaining)
+        # Keep the first pause boundary identical to write_rest. A larger
+        # anonymous prefix would defer cancellation until the entire prefix
+        # has been adopted, and can consume the budget for all other files.
+        count = min(info.st_size, self.remaining, 1024 * 1024)
         self.remaining -= count
         self.pending[source] = self.worker.submit(self._stage, source, identity(info), count)
 
