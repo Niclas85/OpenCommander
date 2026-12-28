@@ -75,4 +75,6 @@ jobs:
           p.write_text(s.replace("'SERVER-01'","'AUTH-10'"))
           compile(p.read_text(),str(p),'exec')
           PY
-          bash "$scratch/run-desktop-sftp.sh" "$scratch/opencommander/opencommander" linux/artifacts/*.tar.gz "$scratch/output"
+          appdir=$(mktemp -d /tmp/oc-fuse-app.XXXXXXXX)
+          tar -xzf linux/artifacts/*.tar.gz -C "$appdir"
+          bash "$scratch/run-desktop-sftp.sh" "$appdir/opencommander/opencommander" linux/artifacts/*.tar.gz "$scratch/output"
