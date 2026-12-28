@@ -349,7 +349,15 @@ class TransferCard(QFrame):
             details = (f'{label} · {percent}% · {human_size(count)} / {human_size(total)} · '
                        f'{value["files_done"]} / {value["files_total"]} {files}\n'
                        f'{active_time} {clock(elapsed)} · {human_size(rate)}/s{eta}\n{value["name"]}')
-            if phase in ('exporting', 'extracting_archive'):
+            if phase == 'planning' and 'scanned_files' in value:
+                summary = f'{label} · {value["scanned_files"]} {files} · {human_size(value["scanned_bytes"])}'
+                details = summary
+                if value.get('staged_bytes'):
+                    details += f'\n{tr("phase_copying")} · {human_size(value["staged_bytes"])}'
+                details += f'\n{value["name"]}'
+                if minimized:
+                    self.title.setText(f'{kind} · {name} · {state} · {summary}')
+            elif phase in ('exporting', 'extracting_archive'):
                 details = f'{label} · {human_size(count)} · {value["files_done"]} {files}\n{value["name"]}'
                 if minimized:
                     self.title.setText(f'{kind} · {name} · {state} · {label}')

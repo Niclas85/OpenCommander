@@ -1126,8 +1126,10 @@ def transfer(engine, identifier):
             ordinary = [source for source in ordinary if str(source) not in drive_folders and str(source) not in cloud_sources]
             if (sys.platform == 'linux' and hasattr(os, 'O_TMPFILE') and not move and
                     not (archive or extraction or cloud_target or job.get('legacy_staging')) and
-                    len(ordinary) == len(sources) == 1 and stat.S_ISDIR(ordinary[0].lstat().st_mode) and
-                    has_stable_publication_inode(directory) and has_stable_publication_inode(ordinary[0])):
+                    ordinary and len(ordinary) == len(sources) and
+                    all(stat.S_ISDIR(path.lstat().st_mode) for path in ordinary) and
+                    has_stable_publication_inode(directory) and
+                    all(has_stable_publication_inode(path) for path in ordinary)):
                 from .early_copy import EarlyCopy
                 engine.early_copy = EarlyCopy(directory, engine.cancel, ordinary[0].stat().st_dev)
             totals = ({sources[0]: tuple(job['legacy_totals'])} if job.get('legacy_totals') is not None

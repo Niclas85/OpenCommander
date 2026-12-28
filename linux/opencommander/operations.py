@@ -608,7 +608,15 @@ class FileEngine:
     def plan_transfer(self, sources):
         totals = {}
         early = getattr(self, 'early_copy', None)
-        self.transfer_metrics = dict(phase='planning', name='', bytes_done=0, bytes_total=0, files_done=0, files_total=0)
+        self.transfer_metrics = dict(phase='planning', name='', bytes_done=0, bytes_total=0, files_done=0, files_total=0,
+                                     scanned_files=0, scanned_bytes=0, staged_bytes=0)
+        previous_size = previous_files = 0
+
+        def inventory(name):
+            self.transfer_metrics.update(scanned_files=previous_files + files, scanned_bytes=previous_size + size,
+                                         staged_bytes=early.staged_bytes if early else 0)
+            self.report_transfer('planning', name)
+
         self.bytes_done = 0
         self.report_transfer('planning')
         for source in sources:
@@ -640,15 +648,17 @@ class FileEngine:
                                 size += child_info.st_size
                                 if child_info.st_dev == early.source_device:
                                     early.offer(child, child_info)
-                                self.report_transfer('planning', entry.name)
+                                inventory(entry.name)
                 else:
                     files += 1
                     if stat.S_ISREG(info.st_mode):
                         size += info.st_size
                         if early is not None and info.st_dev == early.source_device:
                             early.offer(item, info)
-                self.report_transfer('planning', item.name)
+                inventory(item.name)
             totals[source] = (size, files)
+            previous_size += size
+            previous_files += files
         self.transfer_metrics.update(bytes_total=sum(size for size, _ in totals.values()),
                                      files_total=sum(files for _, files in totals.values()))
         return totals

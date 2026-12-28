@@ -9982,6 +9982,25 @@ def test_smb_thumbnail_refreshes_after_a_stale_stamp(window, app, monkeypatch, t
         release_scan.set()
 
 
+def test_inventory_card_shows_discovered_files_without_false_totals(window, app):
+    from opencommander.ui import human_size
+    source, destination = window.panes
+    job = window.engine.transfers.create([source.directory], destination.directory, 'keep')
+    card = window.transfers.add(job)
+    card.state = 'running'
+    card.metrics = dict(phase='planning', name='next.bin', bytes_done=0, bytes_total=0,
+                        files_done=0, files_total=0, scanned_files=37, scanned_bytes=3145728,
+                        staged_bytes=1048576)
+    card.render()
+    assert card.progress.maximum() == 0
+    for value in [card.title.text(), card.details.text()]:
+        assert '37' in value and human_size(3145728) in value
+        assert '%' not in value and '0 / 0' not in value
+    assert human_size(1048576) in card.details.text()
+    card.state = 'complete'
+    window.engine.transfers.delete(job['id'])
+
+
 def test_copy_progress_has_totals_and_keeps_summary(window, app):
     from PySide6.QtCore import Qt
     left, right = window.panes

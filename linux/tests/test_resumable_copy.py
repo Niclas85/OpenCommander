@@ -2468,6 +2468,43 @@ def test_snap_copy_when_mount_table_is_denied(fixture, monkeypatch):
 
 
 @pytest.mark.skipif(not hasattr(os, 'O_TMPFILE'), reason='Linux anonymous staging')
+def test_first_large_file_stages_while_other_folder_is_still_counted(fixture):
+    engine, first, target = fixture
+    second = first.parent / 'second'
+    second.mkdir()
+    large = first / 'large.bin'
+    large.write_bytes(b'QA' * 524288)
+    small = second / 'small.txt'
+    small.write_bytes(b'control')
+    job = engine.transfers.create([first, second], target, 'keep', guards_for([first, second, target]))
+    seen = []
+    def observe(metrics):
+        if metrics['phase'] != 'planning':
+            return
+        if metrics['name'] == large.name:
+            assert engine.early_copy and large in engine.early_copy.pending
+            result = engine.early_copy.pending[large].result(timeout=3)
+            if result is None:
+                pytest.skip('filesystem lacks anonymous staging')
+            staged = os.fstat(result[0].fileno())
+            assert staged.st_nlink == 0 and not list(target.iterdir())
+            assert metrics['scanned_files'] == 1 and metrics['bytes_done'] == 0
+            seen.append(staged.st_ino)
+        if metrics['name'] == small.name:
+            assert metrics['scanned_files'] == 2
+            assert metrics['scanned_bytes'] == 1048583
+            assert metrics['staged_bytes'] == 1048576
+            assert not list(target.iterdir())
+            seen.append('second')
+    engine.metrics_report = observe
+    run(engine, job)
+    copied = target / first.name / large.name
+    assert seen == [copied.stat().st_ino, 'second']
+    assert copied.read_bytes() == large.read_bytes()
+    assert (target / second.name / small.name).read_bytes() == small.read_bytes()
+
+
+@pytest.mark.skipif(not hasattr(os, 'O_TMPFILE'), reason='Linux anonymous staging')
 @pytest.mark.parametrize('action', ['finish', 'cancel', 'change', 'unsupported'])
 def test_inventory_overlaps_anonymous_copy(fixture, monkeypatch, action):
     engine, source, target = fixture

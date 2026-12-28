@@ -18,13 +18,14 @@ class EarlyCopy:
         self.worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix='inventory-copy')
         self.pending = {}
         self.seen = 0
+        self.staged_bytes = 0
         self.remaining = 16 * 1024 * 1024
 
     def offer(self, source, info):
         # For small selections the extra descriptor, sync and prefix check
         # cost more than the rest of the inventory.
         self.seen += 1
-        if self.seen < 16:
+        if self.seen < 16 and info.st_size < 1024 * 1024:
             return
         if len(self.pending) >= 16 or not self.remaining or not info.st_size or self.stop.is_set():
             return
@@ -60,6 +61,7 @@ class EarlyCopy:
                 os.fsync(fd)
                 if identity(os.fstat(inp.fileno())) != stamp:
                     return
+            self.staged_bytes += output.tell()
             keep = True
             return output, stamp
         except OSError:
