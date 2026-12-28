@@ -27,6 +27,26 @@ def write(path, value='fixture content'):
     return path
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux private trash')
+@pytest.mark.parametrize('other', [False, True])
+def test_private_trash_undo_removes_only_proven_empty_container(fixture, other):
+    engine, left, _ = fixture
+    path = write(left / 'QA.txt')
+    row, = engine.trash([path])['records']
+    folder = Path(row['destination']).parent
+    if other:
+        control = write(folder / 'Control.txt', 'keep')
+    reopened = FileEngine(engine.state_dir)
+    reopened.undo()
+    assert path.read_text() == 'fixture content' and not reopened.history
+    if other:
+        assert control.read_text() == 'keep'
+    elif row.get('trash_container'):
+        assert not folder.exists()
+    else:
+        assert folder.is_dir() and not list(folder.iterdir())
+
+
 @pytest.mark.parametrize('conflict',[False,True])
 def test_ntfs_unsupported_no_replace_uses_guarded_rename_without_overwrite(fixture,monkeypatch,conflict):
     from opencommander import transfer_store

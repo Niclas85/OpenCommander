@@ -436,7 +436,7 @@ class FileEngine:
 
     def record(self, operation, source, destination, kind, backup=None, cancellable=False, *,
                cloud_creation=None, cloud_publication=None, expected_snapshot=None, webdav_mount=None,
-               verify_backup=False, expected_identity=None, expected_backup=None):
+               verify_backup=False, expected_identity=None, expected_backup=None, trash_container=None):
         check = self.check_cancel if cancellable else None
         def verification_progress(size, name):
             self.transfer_metrics['verify_bytes_checked'] = self.transfer_metrics.get('verify_bytes_checked', 0) + size
@@ -533,6 +533,8 @@ class FileEngine:
             record['cloud_publication'] = cloud_publication
         if expected_identity is not None:
             record['publication_identity'] = expected_identity
+        if trash_container is not None:
+            record['trash_container'] = trash_container
         if expected_backup is not None or (verify_backup and backup):
             backup_check = check if expected_backup is not None else None
             backup_snapshot = recorded_snapshot(record, Path(backup), backup_check, state=self.state_dir) if backup else None
@@ -966,7 +968,13 @@ class FileEngine:
                     raise UndoConflict('undo_target_changed', source)
                 root = Path(tempfile.mkdtemp(prefix='.OpenCommanderTrash-', dir=native_path(source.parent)))
                 target = root / source.name
+                container = None
                 try:
+                    if sys.platform == 'linux' and not scope:
+                        from .filesystem import remote_location
+                        from .provider_mounts import managed
+                        if not managed(root) and not remote_location(root):
+                            container = publication_identity(root)
                     if expected is not None:
                         stamp = expected.get(source)
                         if stamp is None or preview_file_stamp(native_path(source)) != stamp:
@@ -982,7 +990,7 @@ class FileEngine:
                         except OSError:
                             pass
                     raise
-                self.record(operation, source, target, 'move', webdav_mount=scope)
+                self.record(operation, source, target, 'move', webdav_mount=scope, trash_container=container)
         finally:
             self.finish(operation)
         return operation
@@ -1371,6 +1379,14 @@ class FileEngine:
                             record['reverted'] = True
                             self.save()
                             raise
+                        if (operation['label'] == 'trash' and record.get('trash_container')
+                                and target.parent.parent == source.parent
+                                and target.parent.name.startswith('.OpenCommanderTrash-')):
+                            try:
+                                if publication_identity(target.parent) == record['trash_container']:
+                                    target.parent.rmdir()
+                            except OSError:
+                                pass  # Keep occupied folders. The item itself was restored.
                 else:
                     if record.get('snapshot_version') == 4:
                         verify_webdav_recovery_mount(record, self.state_dir, target)
