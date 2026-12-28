@@ -436,3 +436,34 @@ bestand einschliesslich der beiden korrigierten iCloud-Testprofile. Pytest
 meldete 1889 bestandene Tests und zwei Warnungen zu os.fork im
 HISTORY-06-Test. Diese Zahlen gehören zum früheren Commit. Sie werden
 weder als Live-Tests noch als zusätzliche Abnahmefälle gezählt.
+
+## Live-Erneuerung für Google Drive und OneDrive
+
+Paket zu `98a31a2ed98281ec804611b8b97c6310dbd145c9`, lokaler Build
+`6fe97ad6ce37eef8d4d67c72a71a45b648cca8e4`. Archiv-SHA-256
+`89cea64711869a23fc046875289fdd77af581430002a010aecfed1e9eb4b68bc`.
+
+Beide vorhandenen QA-Profile enthielten beim Start bereits abgelaufene
+Zugänge. Die Prüfung änderte keine Ablaufzeit. Sie verwendete Kopien im
+privaten GNOME-Schlüsselbund und einen begrenzten QA-Startordner je Dienst.
+Die Google-Konfiguration verwendete eine eigene Client-ID und drive.file.
+Die installierte Linux-App fragte unter X11 im Dialog „Verbindungen“
+nur den jeweiligen QA-Ordner per Metadatenabfrage ab. Der erste Testtreiber
+ermittelte die beiden aktiven Zustände, scheiterte jedoch an der fehlenden
+Prozessreferenz. Die Tabelle stammt aus dem vollständigen Folgelauf.
+
+| Anbieter | Erststart | Neuer Zugang mit künftiger Ablaufzeit | Nach Neustart ohne Sitzungskopie | Übereinstimmung mit Schlüsselbund |
+| --- | --- | --- | --- | --- |
+| Google Drive | aktiv | ja | aktiv | ja |
+| OneDrive | aktiv | ja | aktiv | ja |
+
+Beide Prozesse beendeten sich mit Code 0 und gaben die Profilsperre frei.
+Nach dem ersten Beenden unterschied sich der Zugang jeweils vom
+ursprünglichen, und die QA-Wurzel blieb gleich. Der Test verglich die
+erneuerten Werte im Speicher mit den privaten Sitzungsdateien (0600)
+und entfernte die Dateien. Beim erneuten Start erhielt die App exakt
+die im ersten Lauf erneuerte Sitzung, ohne Browseranmeldung. Die gemeinsame
+Konfiguration blieb leer. Der Test entfernte beide Schlüsselbundeinträge
+und die privaten Testbereiche. Keine Änderung der Originalprofile.
+Dieser Nachweis betrifft den App-Neustart und den Online-Status. Ein
+Rechnerneustart und das Öffnen der Ordner über FUSE bleiben offen.

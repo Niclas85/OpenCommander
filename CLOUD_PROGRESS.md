@@ -2,11 +2,15 @@
 
 ## Linux-Abgleich vom 28. Dezember 2026
 
+[Google Drive und OneDrive](docs/linux-paritaet-2026-12-28.md#live-erneuerung-für-google-drive-und-onedrive)
+erneuerten im installierten Paket zu 98a31a2e tatsächlich abgelaufene
+Zugänge. Nach Entfernen der Sitzungskopien waren beide QA-Ordner mit
+den erneuerten Anmeldungen aus dem GNOME-Schlüsselbund wieder aktiv.
+
 [Speichern beim Beenden](docs/linux-paritaet-2026-12-28.md#auth-07-und-auth-12-beim-beenden)
 ist im privaten Paket zu 98a31a2e mit GNOME-Schlüsselbund belegt.
 Eine vorübergehend leere Sitzungsdatei liess sich vor dem Beenden erneut
-speichern. Der Test nutzte synthetische Daten. Live-Erneuerung und
-Rechnerneustart bleiben offen.
+speichern. Der Test nutzte synthetische Daten. Der Rechnerneustart bleibt offen.
 
 [TRASH-11 bei mehreren Online-Orten](docs/linux-paritaet-2026-12-28.md#trash-11-mit-mehreren-online-orten)
 zeigt den Ort der Löschung auch nach einer Umbenennung. Der Paketnachweis
