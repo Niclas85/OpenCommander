@@ -52,6 +52,29 @@ Wiederherstellung gelten für die dort genannten Builds.
 
 ## Paket und Dateisysteme
 
+### Privater Paketnachtest mit Kontonamen
+
+Die zuletzt getestete Ubuntu-amd64-Anwendung ist 0.3.25rc15 aus lokalem
+Commit `d59acb264d7b2196a3c99b0a9a2beacbf7b1e044`. Der GitHub-Commit
+[`e11d77c4`](https://github.com/Niclas85/OpenCommander/commit/e11d77c4ed31963fdce7ff59fb1186fd6ea6105a)
+hat denselben Git-Baum. Das private Archiv hat SHA-256
+`bf9b2720faf6ce373b1c6c02cf6fd3f8c356268af09e332c124ee5b600a6a12b`.
+Die Paketprüfung bestätigte alle 110 Quelldateien und die mitgelieferte eigene
+Google-Desktop-Registrierung. Diese Konfiguration und das Paket bleiben lokal.
+
+Nach dem erfolgreichen Kurztest folgte die Installation über install-local.sh
+in einem isolierten Benutzerprofil mit eigenem X11-Desktop und D-Bus.
+Ein Rechtsklick auf jeden der fünf Online-Orte und die Auswahl von
+„Eigenschaften“ ergaben im echten Paket fünf aktive Konten mit Namen.
+Google Drive, OneDrive, Dropbox und pCloud lieferten je drei Speicherwerte.
+iCloud meldete keine Speicherwerte und die App kennzeichnete alle drei Felder
+entsprechend. Die Messung protokollierte weder Kontonamen noch Kapazitäten.
+Der Testtreiber versuchte nach der fünften Abfrage irrtümlich, auf ein
+fehlendes Prozessobjekt zu warten. Zwei getrennte Starts mit regulärem
+Schliessen über Alt+F4, Exitcode 0 und freigegebener Profilsperre bestanden.
+
+### Frühere Teilprüfungen
+
 * Privates amd64-Paket aus lokalem Commit `d6e17d899a6c1aa8bc221197de15db250d38ac55`,
   inhaltsgleicher GitHub-Baum `c72e7d3cba7e2a58bd7d11cf4e6827e43856a147`.
   SHA-256 `aeff327bc3116e12892a14ca9025a93c448286ee994be6bfd101b104bc6fb596`.

@@ -9,6 +9,11 @@ Die bestätigten Kontoabfragen stammen aus den bestehenden QA-Profilen.
 Das Standardprofil blieb unverändert. TRASH-11 bleibt bis zum Nachweis
 von Anbieter-Papierkorb und Wiederherstellung offen.
 
+Im privaten amd64-Paket zum Quellstand `e11d77c4` zeigten alle fünf
+Online-Orte über das Kontextmenü den Kontonamen und den aktiven Status.
+Vier Anbieter meldeten Gesamt-, Frei- und Belegtspeicher. Bei iCloud zeigte
+die App für alle drei Felder die fehlende Anbieterangabe an.
+
 Grundlage ist der Linux-Entwicklungsstand `4419b34f`. Der historische
 [Abnahmestand](docs/linux-abnahme-2026-12-24.md) umfasst 179 Fälle im
 vereinbarten Umfang mit zwölf Ausnahmen. Die folgenden Nachweise ergänzen
