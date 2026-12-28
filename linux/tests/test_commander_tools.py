@@ -360,3 +360,29 @@ else:
     assert {'Report.txt', 'state'} == {path.name for path in tmp_path.iterdir()}
     assert original.read_text() == 'original bytes'
     assert not FileEngine(reopened.state_dir).history
+
+
+@pytest.mark.skipif(__import__('sys').platform != 'linux', reason='Linux volume rules')
+@pytest.mark.parametrize('fs', ['ntfs3', 'fuse.ntfs-3g', 'exfat'])
+def test_linux_volume_names_checked_before_batch_and_single_operations(tmp_path, monkeypatch, fs):
+    from opencommander import transfer_store
+    engine = FileEngine(tmp_path / 'state')
+    sources = [tmp_path / 'one.txt', tmp_path / 'two.txt']
+    for item in sources:
+        item.write_text(item.name)
+    identity = {'root': str(tmp_path), 'filesystem': 'ext4', 'device': 'fixture'}
+    monkeypatch.setattr(transfer_store, 'mount_identity', lambda _: identity)
+    plan = tools.rename_plan(sources, 'bad?[C][E]')
+    identity['filesystem'] = fs
+    with pytest.raises(SafetyError):
+        tools.rename_batch(engine, plan)
+    for bad in ('CON.txt', 'AUX', 'Bad*name', 'test.', 'test ', 'x|y', '😀' * 128):
+        for operation in (engine.mkdir, engine.new_file, engine.rename):
+            with pytest.raises(SafetyError):
+                operation(sources[0] if operation == engine.rename else tmp_path, bad)
+        with pytest.raises(SafetyError):
+            tools.rename_plan(sources[:1], bad)
+    valid = '冬' * 251 + '.txt'
+    assert tools.rename_plan(sources[:1], valid, available=lambda *_: True)[0].destination.name == valid
+    assert [item.read_text() for item in sources] == ['one.txt', 'two.txt']
+    assert not engine.history

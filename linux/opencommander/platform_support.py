@@ -149,13 +149,24 @@ def local_component_budget(directory, mount):
     return (limit, utf16) if limit > 0 else None
 
 
-def validate_component(name):
-    if WINDOWS:
+def local_name_budget(directory):
+    if sys.platform != 'linux':
+        return None
+    from .transfer_store import mount_identity
+    mount = mount_identity(directory)
+    return local_component_budget(directory, mount) if mount else None
+
+
+def validate_component(name, *, budget=None):
+    if WINDOWS or (budget and budget[1]):
         from pathlib import PureWindowsPath
         if (PureWindowsPath(name).is_reserved() or name.endswith((' ', '.')) or
                 any(c in '<>:"/\\|?*' or ord(c) < 32 for c in name)):
             from .operations import SafetyError
             raise SafetyError('Ungültiger Windows-Dateiname / Invalid Windows filename: ' + name)
+    if budget and component_units(name, utf16=budget[1]) > budget[0]:
+        from .operations import SafetyError
+        raise SafetyError('Dateiname zu lang / Filename too long: ' + name)
 
 
 def canonical_path(path):

@@ -254,6 +254,8 @@ def rename_plan(paths, pattern='[N][E]', find='', replacement='', start=1, digit
     if not paths or start < 0 or not 1 <= digits <= 9:
         raise SafetyError('Ungültige Auswahl / Invalid selection or counter')
     result, seen = [], set()
+    from .platform_support import local_name_budget, validate_component
+    budgets = {}
     for number, path in enumerate(rename_order(paths), start):
         if cancel is not None:
             check(cancel)
@@ -264,9 +266,12 @@ def rename_plan(paths, pattern='[N][E]', find='', replacement='', start=1, digit
         name = re.sub(r'\[([NEC])\]', lambda match: values[match[1]], pattern)
         if find:
             name = name.replace(find, replacement)
-        from .platform_support import validate_component
-        validate_component(name)
-        if not name or name in ('.', '..') or any(c in name for c in '/\0:') or len(os.fsencode(name)) > 255:
+        if path.parent not in budgets:
+            budgets[path.parent] = local_name_budget(path.parent) if inspect is local_rename_entry else None
+        budget = budgets[path.parent]
+        validate_component(name, budget=budget)
+        if (not name or name in ('.', '..') or any(c in name for c in '/\0:') or
+                (not budget and len(os.fsencode(name)) > 255)):
             raise SafetyError(f'Ungültiger Name / Invalid name: {name}')
         destination = path.parent / name
         key = unicodedata.normalize('NFC', str(destination)).casefold()
@@ -280,9 +285,15 @@ def rename_plan(paths, pattern='[N][E]', find='', replacement='', start=1, digit
 
 
 def rename_batch(engine, plan):
+    from .platform_support import local_name_budget, validate_component
+    budgets = {}
     engine.protect_state([path for row in plan for path in (row.source, row.destination)])
     for row in plan:
         engine.check_cancel()
+        parent = row.destination.parent
+        if parent not in budgets:
+            budgets[parent] = local_name_budget(parent)
+        validate_component(row.destination.name, budget=budgets[parent])
         if (identity(row.source) != row.identity or
                 (row.source.name != row.destination.name and not rename_history.destination_available(row.source, row.destination))):
             raise SafetyError(f'Vorschau veraltet / Preview is stale: {row.source}')

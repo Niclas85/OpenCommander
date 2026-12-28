@@ -853,9 +853,9 @@ class FileEngine:
         return operation
 
     def rename(self, source, name):
-        from .platform_support import validate_component
-        validate_component(name)
+        from .platform_support import local_name_budget, validate_component
         source = Path(source)
+        validate_component(name, budget=local_name_budget(source.parent))
         self.protect_state([source])
         if not name or name in ('.', '..') or '/' in name or '\0' in name:
             raise SafetyError('Invalid name')
@@ -883,8 +883,8 @@ class FileEngine:
             self.finish(operation)
 
     def mkdir(self, directory, name):
-        from .platform_support import validate_component
-        validate_component(name)
+        from .platform_support import local_name_budget, validate_component
+        validate_component(name, budget=local_name_budget(Path(directory)))
         if not name or name in ('.', '..') or '/' in name or '\0' in name:
             raise SafetyError('Invalid name')
         target = Path(directory) / name
@@ -896,8 +896,8 @@ class FileEngine:
             self.finish(operation)
 
     def new_file(self, directory, name):
-        from .platform_support import validate_component
-        validate_component(name)
+        from .platform_support import local_name_budget, validate_component
+        validate_component(name, budget=local_name_budget(Path(directory)))
         if not name or name in ('.', '..') or '/' in name or '\0' in name:
             raise SafetyError('Invalid name')
         target = Path(directory) / name
