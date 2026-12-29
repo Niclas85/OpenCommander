@@ -5283,3 +5283,22 @@ von einem lokalen HTTP-Testanbieter.
 Die iCloud-Drive-Seite verlangte bei der erneuten Prüfung im Codex-Browser
 eine Anmeldung. Die frühere Wiederherstellung über Apples Schnittstelle
 ist belegt. Die Wiederherstellung über die Website bleibt offen.
+
+### REG-NAV-04 mit ausstehender WebDAV-Antwort
+
+Die laufende Instanz des Ubuntu-Pakets `3b0d229b` bestätigte den
+Ordnerauftrag einer zweiten Instanz, während ein lokaler Proxy
+die Antwort auf die WebDAV-Auflistung über FUSE noch zurückhielt.
+Links erschienen keine Einträge des Netzordners. Rechts liess sich
+die bestehende Dateiliste filtern. Links erschien danach der neuere
+lokale Ordner mit seiner Testdatei. Die verzögerte HTTP-207-Antwort
+verdrängte den neuen Ordner weder vor noch nach dem nächsten
+Aufruf. Die Unicode-Datei-URL öffnete den zugehörigen lokalen
+Ordner im selben Prozess.
+
+Der Gegenlauf mit gewöhnlicher Datei und fehlendem Ordner zeigte
+links eine leere Liste und jeweils die passende Fehlermeldung mit
+«Retry». Der erste Durchlauf traf bei der Erfassung dieser
+Fehlermeldungen auf die Zeitgrenze des AT-SPI-Testtreibers. Der
+getrennte Gegenlauf bestätigte beide Meldungen im Fenster und die
+unveränderte Profilsperre. [Paketnachweis](linux-nachweise-2026-12-28/reg-nav-04-webdav-handoff.json).

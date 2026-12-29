@@ -1,0 +1,42 @@
+{
+  "case": "REG-NAV-04",
+  "status": "passed",
+  "package_commit": "3b0d229bafbbcf4b7f3f6223342c6e447f8d89b7",
+  "package_sha256": "e5e6c8a2f77248a4c50eb510ae33261843329eeed5fefbe0f42d18a04f853925",
+  "surface": "Ubuntu package executable in private Xvfb/Openbox. Read-only local WebDAV server and a real FUSE mount in a private network namespace. Separate processes used the same profile.",
+  "network": {
+    "handoff_acknowledged_during_held_depth_1_propfind": true,
+    "remote_rows_absent_while_held": true,
+    "right_pane_filter_worked_before_release": true,
+    "new_local_row_visible_before_release": true,
+    "upstream_http_status": 207,
+    "newer_local_row_and_filter_preserved_after_release": true,
+    "unicode_file_url_opened_in_same_instance": true,
+    "observed_checks_from_start_seconds": {
+      "initial views verified": 0.0,
+      "handoff acknowledged and listing held": 1.084,
+      "right filter verified while listing held": 21.414,
+      "new local file visible before release": 31.226,
+      "held response released and newer path preserved": 31.326,
+      "Unicode URL opened": 60.037
+    },
+    "driver_exit": "Case assertions through Unicode passed. Subsequent AT-SPI scan for the first invalid path reached the harness timeout. Invalid-path checks completed separately in the same package.",
+    "trace_sha256": "d842a595a6fd80de69ffb8c051f1af9319582f653ee9eb0bbb66169490300635",
+    "driver_sha256": "46c91367fb79b1901fdbd37fe9af6aa20ae281d6c4c1dd00f4ec4a26509b6bfb",
+    "proxy_driver_sha256": "faf9af05319c137970905214a5e6300bc162f4d3bef761f198adb76da24c3050"
+  },
+  "invalid_paths": {
+    "invalid_requests_forwarded": true,
+    "profile_lock_preserved": true,
+    "clean_close": true,
+    "synthetic_file_unchanged": true,
+    "regular_file": "Not a directory with Retry",
+    "missing_folder": "No such file or directory with Retry",
+    "screenshot_sha256": {
+      "ordinary-file.png": "968d0f14d665897d86bba93a041a4782af85d22061d927f63659563e60159774",
+      "missing-folder.png": "9ab89843d1cd85ee2c21f2d3fa688fc71554dfc2ad1eb4de4733bd3fb101086c"
+    },
+    "screenshots": "Private evidence only. Both screenshots show the invalid path, an empty left file list, and the matching error and Retry action.",
+    "driver_sha256": "f237581e17cf792d3765cdc662008f330c2a786a8f65bdf13781f54c01224a56"
+  }
+}
