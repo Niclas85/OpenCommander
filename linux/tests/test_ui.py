@@ -12860,19 +12860,31 @@ def test_provider_verification_does_not_show_completion_before_settled_target(wi
         engine.transfers.delete(job['id'])
 
 
-def test_transfer_verification_shows_its_own_progress_instead_of_stuck_99(window, app):
+@pytest.mark.parametrize("cloud_source", [False, True])
+def test_transfer_verification_shows_its_own_progress_instead_of_stuck_99(window, app, cloud_source):
+    window.change_language('en')
     job=window.engine.transfers.create([window.panes[0].directory/'Grüße.txt'],window.panes[1].directory,'keep')
+    if cloud_source:
+        job['cloud_sources'] = {job['sources'][0]: {'scope': {'kind': 'onedrive'}}}
     card=window.transfers.add(job)
     card.state='running'
     card.metrics=dict(phase='verifying',name='Grüße.txt',bytes_done=1024,bytes_total=1024,
                       files_done=1,files_total=1,verify_bytes_checked=512)
     card.render()
     assert card.progress.value()==50 and '50%' in card.title.text()
-    assert '99%' not in card.title.text() and 'Prüfen' in card.title.text()
+    assert '99%' not in card.title.text() and window.tr_key('phase_verifying') in card.title.text()
     card.metrics=dict(card.metrics,verify_bytes_checked=1024);card.render()
-    assert card.progress.value()==100
+    assert card.progress.value() == (99 if cloud_source else 100)
+    if cloud_source:
+        card.metrics = dict(card.metrics, phase='copying')
+        card.set_minimized(False)
+        assert '0 / 1' in card.render() and card.progress.value() == 99
+        card.state = 'complete'
+        card.metrics = dict(card.metrics, phase='complete')
+        assert '1 / 1' in card.render() and card.progress.value() == 100
+        card.state = 'running'
     card.metrics=dict(card.metrics,phase='publishing');card.render()
-    assert card.progress.maximum()==0 and 'übernehmen' in card.title.text()
+    assert card.progress.maximum()==0 and window.tr_key('phase_publishing') in card.title.text()
     window.engine.transfers.delete(job['id']);card.state='cancelled'
     window.transfers.clear_completed()
 

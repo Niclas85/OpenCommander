@@ -359,7 +359,10 @@ class TransferCard(QFrame):
             count, total = value['bytes_done'], value['bytes_total']
             phase = value['phase']
             files_done, files_total = value['files_done'], value['files_total']
-            cloud_folder = files_total > 1 and bool(self.job.get('cloud_target') or self.job.get('cloud_sources'))
+            cloud_source = bool(self.job.get('cloud_sources'))
+            cloud_folder = files_total > 1 and bool(self.job.get('cloud_target') or cloud_source)
+            displayed_files_done = (0 if cloud_source and files_total == 1 and phase == 'copying'
+                                    and self.state != 'complete' else files_done)
             use_file_count = cloud_folder or not total
             percent = (100 if self.state == 'complete' else incomplete_progress(
                 count, total, files_done if use_file_count else None, files_total))
@@ -377,7 +380,7 @@ class TransferCard(QFrame):
             files = tr('transfer_files')
             active_time = tr('transfer_active_time')
             details = (f'{label} · {percent}% · {human_size(count)} / {human_size(total)} · '
-                       f'{value["files_done"]} / {value["files_total"]} {files}\n'
+                       f'{displayed_files_done} / {files_total} {files}\n'
                        f'{active_time} {clock(elapsed)} · {human_size(rate)}/s{eta}\n{value["name"]}')
             if phase == 'complete' and value.get('bytes_unknown'):
                 details = f'{label} · {percent}% · — · {files_done} / {files_total} {files}\n{value["name"]}'
@@ -410,7 +413,7 @@ class TransferCard(QFrame):
             elif phase == 'verifying':
                 checked = min(total, value.get('verify_bytes_checked', 0))
                 check_percent = int(checked * 100 / total) if total else 0
-                if (cloud_folder or value.get('verify_provider_snapshot')) and self.state != 'complete':
+                if (cloud_source or cloud_folder or value.get('verify_provider_snapshot')) and self.state != 'complete':
                     check_percent = min(99, check_percent)
                 self.progress.setValue(check_percent)
                 details = f'{label} · {check_percent}% · {human_size(checked)} / {human_size(total)}\n{value["name"]}'
@@ -431,7 +434,7 @@ class TransferCard(QFrame):
                 copied = tr('transfer_already_copied')
                 details = (f'{label} · {checking} {check_percent}%\n'
                            f'{copied}: {human_size(count)} / {human_size(total)} · '
-                           f'{value["files_done"]} / {value["files_total"]} {files}\n'
+                           f'{files_done} / {files_total} {files}\n'
                            f'{active_time} {clock(elapsed)}\n{value["name"]}')
                 if minimized:
                     self.title.setText(f'{kind} · {name} · {state} · {checking} {check_percent}% · {human_size(count)} {copied.lower()}')
