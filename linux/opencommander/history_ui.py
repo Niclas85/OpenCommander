@@ -139,6 +139,8 @@ def describe(operation, language='de', *, path_label=str):
 
 def operation_title(main, operation):
     label = operation['label']
+    if label == 'scp_upload':
+        return 'SCP · ' + main.tr_key('connection_upload_files').rstrip('…')
     if label == 'provider_trash' and (provider := PROVIDER_NAMES.get(operation.get('provider'))):
         title = main.tr_key('provider_trash_title').format(provider=provider)
         place = operation.get('trash_place')
@@ -228,7 +230,7 @@ class HistoryCard(QWidget):
         self.info_button.setAccessibleName(tr('history_details') + item_hint)
         self.info_button.clicked.connect(self.show_info)
         buttons.addWidget(self.info_button)
-        if operation.get('blocked_key'):
+        if operation.get('blocked_key') or operation['label'] == 'scp_upload':
             self.undo_button.hide()
         elif provider_trash:
             self.undo_button.hide()
@@ -286,7 +288,7 @@ class HistoryCard(QWidget):
         self.info_dialog.open()
 
     def request_preview(self, panel):
-        if self.preview_requested or panel.preview_running or self.operation['label'] == 'provider_trash':
+        if self.preview_requested or panel.preview_running or self.operation['label'] in ('provider_trash', 'scp_upload'):
             return
         self.preview_requested = True
         record = next((r for r in self.operation['records']

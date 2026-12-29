@@ -81,7 +81,8 @@
     "google_setup_ready": "OpenCommander ist bereits eingerichtet.",
     "google_setup_browser": "Melde dich im Browser mit deinem Google-Konto an. Öffne die gespeicherte Verbindung nach einem Neustart unter «Orte».",
     "google_setup_limit": "Wenn Google neue Anmeldungen begrenzt (Fehler 403), versuche es später erneut. Falls du eine eigene Google-Desktop-App verwaltest, kannst du sie unter «Erweitert» auswählen.",
-    "google_setup_custom": "Gib die Client-Daten deiner Google-Desktop-App ein und melde dich dann im Browser an."
+    "google_setup_custom": "Gib die Client-Daten deiner Google-Desktop-App ein und melde dich dann im Browser an.",
+    "scp_confirm_upload": "Der SCP-Upload kann die Zieldatei ersetzen. OpenCommander kann den Upload nicht rückgängig machen. Datei nach {destination} hochladen?"
   },
   "en": {
     "cloud_store_pending": "Sign-in confirmed. Check the Linux keyring and retry saving. You don’t need to sign in again.",
@@ -165,7 +166,8 @@
     "google_setup_ready": "OpenCommander is already configured.",
     "google_setup_browser": "Sign in with your Google account in the browser. After a restart, open the saved connection under Locations.",
     "google_setup_limit": "If Google limits new sign-ins (error 403), try again later. If you manage your own Google desktop app, select it under Advanced.",
-    "google_setup_custom": "Enter the client details for your Google Desktop app, then sign in in your browser."
+    "google_setup_custom": "Enter the client details for your Google Desktop app, then sign in in your browser.",
+    "scp_confirm_upload": "An SCP upload can replace the destination file. OpenCommander cannot undo the upload. Upload to {destination}?"
   },
   "fr": {
     "cloud_store_pending": "Connexion confirmée. Vérifiez le trousseau Linux et réessayez d’enregistrer sans vous reconnecter.",
@@ -249,7 +251,8 @@
     "google_setup_ready": "OpenCommander est déjà configuré.",
     "google_setup_browser": "Connectez-vous à votre compte Google dans le navigateur. Après un redémarrage, ouvrez la connexion enregistrée dans Emplacements.",
     "google_setup_limit": "Si Google limite les nouvelles connexions (erreur 403), réessayez plus tard. Si vous gérez votre propre application de bureau Google, sélectionnez-la dans Options avancées.",
-    "google_setup_custom": "Saisissez les identifiants client de votre application de bureau Google, puis connectez-vous dans le navigateur."
+    "google_setup_custom": "Saisissez les identifiants client de votre application de bureau Google, puis connectez-vous dans le navigateur.",
+    "scp_confirm_upload": "Un envoi SCP peut remplacer le fichier de destination. OpenCommander ne peut pas annuler cet envoi. Envoyer vers {destination} ?"
   },
   "es": {
     "cloud_store_pending": "Inicio de sesión confirmado. Comprueba el llavero de Linux y vuelve a guardar sin iniciar sesión de nuevo.",
@@ -333,7 +336,8 @@
     "google_setup_ready": "OpenCommander ya está configurado.",
     "google_setup_browser": "Inicia sesión con tu cuenta de Google en el navegador. Después de reiniciar, abre la conexión guardada en Ubicaciones.",
     "google_setup_limit": "Si Google limita los nuevos inicios de sesión (error 403), vuelve a intentarlo más tarde. Si administras tu propia aplicación de escritorio de Google, selecciónala en Opciones avanzadas.",
-    "google_setup_custom": "Introduce los datos de cliente de tu aplicación de escritorio de Google y luego inicia sesión en el navegador."
+    "google_setup_custom": "Introduce los datos de cliente de tu aplicación de escritorio de Google y luego inicia sesión en el navegador.",
+    "scp_confirm_upload": "Una subida por SCP puede reemplazar el archivo de destino. OpenCommander no puede deshacer la subida. ¿Subir a {destination}?"
   },
   "it": {
     "cloud_store_pending": "Accesso confermato. Controlla il portachiavi Linux e riprova a salvare senza ripetere l’accesso.",
@@ -417,7 +421,8 @@
     "google_setup_ready": "OpenCommander è già configurato.",
     "google_setup_browser": "Accedi con il tuo account Google nel browser. Dopo il riavvio, apri la connessione salvata in Posizioni.",
     "google_setup_limit": "Se Google limita i nuovi accessi (errore 403), riprova più tardi. Se gestisci una tua app desktop Google, selezionala nelle opzioni avanzate.",
-    "google_setup_custom": "Inserisci i dati del client della tua app desktop Google, poi accedi nel browser."
+    "google_setup_custom": "Inserisci i dati del client della tua app desktop Google, poi accedi nel browser.",
+    "scp_confirm_upload": "Il caricamento tramite SCP può sostituire il file di destinazione. OpenCommander non può annullare il caricamento. Caricare su {destination}?"
   },
   "pt": {
     "cloud_store_pending": "Início de sessão confirmado. Verifique o chaveiro do Linux e tente guardar novamente sem repetir o início de sessão.",
@@ -501,7 +506,8 @@
     "google_setup_ready": "O OpenCommander já está configurado.",
     "google_setup_browser": "Inicie sessão com a sua conta Google no navegador. Após reiniciar, abra a ligação guardada em Localizações.",
     "google_setup_limit": "Se a Google limitar novos inícios de sessão (erro 403), tente novamente mais tarde. Se gerir a sua própria aplicação de computador Google, selecione-a nas opções avançadas.",
-    "google_setup_custom": "Introduza os dados do cliente da sua aplicação de computador Google e inicie sessão no navegador."
+    "google_setup_custom": "Introduza os dados do cliente da sua aplicação de computador Google e inicie sessão no navegador.",
+    "scp_confirm_upload": "Um envio por SCP pode substituir o ficheiro de destino. O OpenCommander não pode desfazer o envio. Enviar para {destination}?"
   },
   "nl": {
     "cloud_store_pending": "Aanmelding bevestigd. Controleer de Linux-sleutelbos en probeer opnieuw op te slaan. Opnieuw aanmelden is niet nodig.",
@@ -585,7 +591,8 @@
     "google_setup_ready": "OpenCommander is al ingesteld.",
     "google_setup_browser": "Meld je in de browser aan met je Google-account. Open na een herstart de opgeslagen verbinding onder Locaties.",
     "google_setup_limit": "Als Google nieuwe aanmeldingen beperkt (fout 403), probeer het later opnieuw. Beheer je een eigen Google-desktopapp, dan kun je die kiezen onder Geavanceerd.",
-    "google_setup_custom": "Voer de clientgegevens van je Google-desktopapp in en meld je daarna aan in de browser."
+    "google_setup_custom": "Voer de clientgegevens van je Google-desktopapp in en meld je daarna aan in de browser.",
+    "scp_confirm_upload": "Een SCP-upload kan het doelbestand vervangen. OpenCommander kan de upload niet ongedaan maken. Uploaden naar {destination}?"
   },
   "zh-Hans": {
     "cloud_store_pending": "登录已确认。请检查 Linux 密钥环并重试保存，无需重新登录。",
@@ -669,7 +676,8 @@
     "google_setup_ready": "OpenCommander 已完成配置。",
     "google_setup_browser": "在浏览器中登录你的 Google 账号。重启后，在“位置”中打开已保存的连接。",
     "google_setup_limit": "如果 Google 限制新登录（错误 403），请稍后重试。如果你管理自己的 Google 桌面应用，可以在“高级”中选择它。",
-    "google_setup_custom": "输入你的 Google 桌面应用客户端信息，然后在浏览器中登录。"
+    "google_setup_custom": "输入你的 Google 桌面应用客户端信息，然后在浏览器中登录。",
+    "scp_confirm_upload": "SCP 上传可能替换目标文件。OpenCommander 无法撤销此次上传。是否上传到 {destination}？"
   },
   "ja": {
     "cloud_store_pending": "ログインが確認されました。Linux キーリングを確認し、もう一度保存してください。再ログインは不要です。",
@@ -753,7 +761,8 @@
     "google_setup_ready": "OpenCommander は設定済みです。",
     "google_setup_browser": "ブラウザーで Google アカウントにログインしてください。再起動後は「場所」から保存済みの接続を開けます。",
     "google_setup_limit": "Google が新規ログインを制限している場合（エラー 403）は、後でもう一度お試しください。独自の Google デスクトップアプリを管理している場合は、詳細設定で選択できます。",
-    "google_setup_custom": "Google デスクトップアプリのクライアント情報を入力してから、ブラウザーでログインしてください。"
+    "google_setup_custom": "Google デスクトップアプリのクライアント情報を入力してから、ブラウザーでログインしてください。",
+    "scp_confirm_upload": "SCP アップロードで宛先ファイルが置き換わる場合があります。OpenCommander ではこのアップロードを取り消せません。{destination} にアップロードしますか？"
   },
   "ko": {
     "cloud_store_pending": "로그인이 확인되었습니다. Linux 키 모음을 확인하고 다시 저장해 보세요. 다시 로그인할 필요는 없습니다.",
@@ -837,7 +846,8 @@
     "google_setup_ready": "OpenCommander가 이미 설정되어 있습니다.",
     "google_setup_browser": "브라우저에서 Google 계정으로 로그인하세요. 다시 시작한 뒤에는 위치에서 저장된 연결을 여세요.",
     "google_setup_limit": "Google에서 새 로그인을 제한하면(오류 403) 나중에 다시 시도하세요. 자체 Google 데스크톱 앱을 관리한다면 고급 설정에서 선택할 수 있습니다.",
-    "google_setup_custom": "Google 데스크톱 앱의 클라이언트 정보를 입력한 뒤 브라우저에서 로그인하세요."
+    "google_setup_custom": "Google 데스크톱 앱의 클라이언트 정보를 입력한 뒤 브라우저에서 로그인하세요.",
+    "scp_confirm_upload": "SCP 업로드는 대상 파일을 덮어쓸 수 있습니다. OpenCommander에서 이 업로드를 실행 취소할 수 없습니다. {destination}에 업로드할까요?"
   },
   "ar": {
     "cloud_store_pending": "تم تأكيد تسجيل الدخول. تحقّق من حلقة مفاتيح لينكس وحاول الحفظ مجددًا. لا حاجة لتسجيل الدخول مرة أخرى.",
@@ -921,7 +931,8 @@
     "google_setup_ready": "تم إعداد OpenCommander مسبقًا.",
     "google_setup_browser": "سجّل الدخول إلى حساب Google في المتصفح. بعد إعادة التشغيل، افتح الاتصال المحفوظ من المواقع.",
     "google_setup_limit": "إذا قيّدت Google عمليات تسجيل الدخول الجديدة (الخطأ 403)، حاول مجددًا لاحقًا. إذا كنت تدير تطبيق سطح مكتب خاصًا بك على Google، يمكنك اختياره من الخيارات المتقدمة.",
-    "google_setup_custom": "أدخل بيانات عميل تطبيق Google لسطح المكتب، ثم سجّل الدخول في المتصفح."
+    "google_setup_custom": "أدخل بيانات عميل تطبيق Google لسطح المكتب، ثم سجّل الدخول في المتصفح.",
+    "scp_confirm_upload": "قد يحلّ الرفع عبر SCP محل الملف الوجهة. لا يمكن لـOpenCommander التراجع عن عملية الرفع. هل تريد الرفع إلى {destination}؟"
   },
   "hi": {
     "cloud_store_pending": "साइन-इन की पुष्टि हो गई है। Linux कीरिंग जाँचें और फिर से सहेजें। दोबारा साइन इन करने की ज़रूरत नहीं है।",
@@ -1005,7 +1016,8 @@
     "google_setup_ready": "OpenCommander पहले से कॉन्फ़िगर है।",
     "google_setup_browser": "ब्राउज़र में अपने Google खाते से साइन इन करें। दोबारा शुरू करने पर स्थानों में सहेजा गया कनेक्शन खोलें।",
     "google_setup_limit": "अगर Google नए साइन-इन सीमित करता है (त्रुटि 403), तो बाद में फिर कोशिश करें। अगर आप अपना Google डेस्कटॉप ऐप प्रबंधित करते हैं, तो उसे उन्नत विकल्पों में चुनें।",
-    "google_setup_custom": "अपने Google डेस्कटॉप ऐप की क्लाइंट जानकारी डालें, फिर ब्राउज़र में साइन इन करें।"
+    "google_setup_custom": "अपने Google डेस्कटॉप ऐप की क्लाइंट जानकारी डालें, फिर ब्राउज़र में साइन इन करें।",
+    "scp_confirm_upload": "SCP अपलोड गंतव्य फ़ाइल को बदल सकता है। OpenCommander इस अपलोड को वापस नहीं ले सकता। क्या {destination} पर अपलोड करें?"
   },
   "ru": {
     "cloud_store_pending": "Вход подтверждён. Проверьте связку ключей Linux и повторите сохранение. Входить заново не нужно.",
@@ -1089,7 +1101,8 @@
     "google_setup_ready": "OpenCommander уже настроен.",
     "google_setup_browser": "Войдите в аккаунт Google в браузере. После перезапуска откройте сохранённое подключение в разделе «Места».",
     "google_setup_limit": "Если Google ограничивает новые входы (ошибка 403), повторите попытку позже. Если у вас есть собственное приложение Google для компьютера, выберите его в дополнительных настройках.",
-    "google_setup_custom": "Введите данные клиента своего приложения Google для компьютера, затем войдите в браузере."
+    "google_setup_custom": "Введите данные клиента своего приложения Google для компьютера, затем войдите в браузере.",
+    "scp_confirm_upload": "При загрузке по SCP файл назначения может быть заменён. OpenCommander не может отменить загрузку. Загрузить в {destination}?"
   },
   "tr": {
     "cloud_store_pending": "Oturum açma onaylandı. Linux anahtarlığını kontrol edip tekrar kaydedin. Yeniden oturum açmanız gerekmez.",
@@ -1173,7 +1186,8 @@
     "google_setup_ready": "OpenCommander zaten yapılandırıldı.",
     "google_setup_browser": "Tarayıcıda Google hesabınızla oturum açın. Yeniden başlattıktan sonra kayıtlı bağlantıyı Konumlar bölümünden açın.",
     "google_setup_limit": "Google yeni oturum açma işlemlerini sınırlarsa (403 hatası), daha sonra tekrar deneyin. Kendi Google masaüstü uygulamanızı yönetiyorsanız Gelişmiş bölümünden seçin.",
-    "google_setup_custom": "Google masaüstü uygulamanızın istemci bilgilerini girin, ardından tarayıcıda oturum açın."
+    "google_setup_custom": "Google masaüstü uygulamanızın istemci bilgilerini girin, ardından tarayıcıda oturum açın.",
+    "scp_confirm_upload": "SCP yüklemesi hedef dosyanın yerini alabilir. OpenCommander bu yüklemeyi geri alamaz. {destination} konumuna yüklensin mi?"
   },
   "pl": {
     "cloud_store_pending": "Logowanie potwierdzone. Sprawdź bazę kluczy systemu Linux i ponów zapis. Nie musisz logować się ponownie.",
@@ -1257,7 +1271,8 @@
     "google_setup_ready": "OpenCommander jest już skonfigurowany.",
     "google_setup_browser": "Zaloguj się na konto Google w przeglądarce. Po ponownym uruchomieniu otwórz zapisane połączenie w sekcji Miejsca.",
     "google_setup_limit": "Jeśli Google ogranicza nowe logowania (błąd 403), spróbuj ponownie później. Jeśli masz własną aplikację komputerową Google, wybierz ją w opcjach zaawansowanych.",
-    "google_setup_custom": "Wpisz dane klienta własnej aplikacji komputerowej Google, a następnie zaloguj się w przeglądarce."
+    "google_setup_custom": "Wpisz dane klienta własnej aplikacji komputerowej Google, a następnie zaloguj się w przeglądarce.",
+    "scp_confirm_upload": "Wysyłanie przez SCP może zastąpić plik docelowy. OpenCommander nie może cofnąć wysyłania. Wysłać do {destination}?"
   },
   "id": {
     "cloud_store_pending": "Proses masuk dikonfirmasi. Periksa gantungan kunci Linux dan coba simpan lagi. Anda tidak perlu masuk lagi.",
@@ -1341,7 +1356,8 @@
     "google_setup_ready": "OpenCommander sudah dikonfigurasi.",
     "google_setup_browser": "Masuk dengan akun Google Anda di browser. Setelah memulai ulang, buka koneksi tersimpan di Lokasi.",
     "google_setup_limit": "Jika Google membatasi proses masuk baru (kesalahan 403), coba lagi nanti. Jika Anda mengelola aplikasi desktop Google sendiri, pilih di opsi Lanjutan.",
-    "google_setup_custom": "Masukkan detail klien aplikasi desktop Google Anda, lalu masuk di browser."
+    "google_setup_custom": "Masukkan detail klien aplikasi desktop Google Anda, lalu masuk di browser.",
+    "scp_confirm_upload": "Unggahan SCP dapat menggantikan berkas tujuan. OpenCommander tidak dapat membatalkan unggahan ini. Unggah ke {destination}?"
   },
   "vi": {
     "cloud_store_pending": "Đã xác nhận đăng nhập. Kiểm tra khoá hệ thống Linux rồi thử lưu lại. Bạn không cần đăng nhập lại.",
@@ -1425,7 +1441,8 @@
     "google_setup_ready": "OpenCommander đã được cấu hình.",
     "google_setup_browser": "Đăng nhập vào tài khoản Google trong trình duyệt. Sau khi khởi động lại, mở kết nối đã lưu trong Vị trí.",
     "google_setup_limit": "Nếu Google giới hạn lượt đăng nhập mới (lỗi 403), hãy thử lại sau. Nếu có ứng dụng Google dành cho máy tính do bạn quản lý, hãy chọn ứng dụng đó trong mục Nâng cao.",
-    "google_setup_custom": "Nhập thông tin ứng dụng khách của ứng dụng Google dành cho máy tính, rồi đăng nhập trong trình duyệt."
+    "google_setup_custom": "Nhập thông tin ứng dụng khách của ứng dụng Google dành cho máy tính, rồi đăng nhập trong trình duyệt.",
+    "scp_confirm_upload": "Tải lên qua SCP có thể thay thế tệp đích. OpenCommander không thể hoàn tác lần tải lên này. Tải lên {destination}?"
   },
   "th": {
     "cloud_store_pending": "ยืนยันการเข้าสู่ระบบแล้ว ตรวจสอบพวงกุญแจ Linux แล้วลองบันทึกอีกครั้งโดยไม่ต้องเข้าสู่ระบบใหม่",
@@ -1509,7 +1526,8 @@
     "google_setup_ready": "ตั้งค่า OpenCommander เรียบร้อยแล้ว",
     "google_setup_browser": "ลงชื่อเข้าใช้บัญชี Google ในเบราว์เซอร์ หลังเริ่มโปรแกรมใหม่ ให้เปิดการเชื่อมต่อที่บันทึกไว้ในตำแหน่งที่ตั้ง",
     "google_setup_limit": "หาก Google จำกัดการลงชื่อเข้าใช้ใหม่ (ข้อผิดพลาด 403) ให้ลองอีกครั้งภายหลัง หากคุณดูแลแอป Google สำหรับเดสก์ท็อปของตัวเอง ให้เลือกแอปนั้นในตัวเลือกขั้นสูง",
-    "google_setup_custom": "ป้อนข้อมูลไคลเอนต์ของแอป Google สำหรับเดสก์ท็อป แล้วลงชื่อเข้าใช้ในเบราว์เซอร์"
+    "google_setup_custom": "ป้อนข้อมูลไคลเอนต์ของแอป Google สำหรับเดสก์ท็อป แล้วลงชื่อเข้าใช้ในเบราว์เซอร์",
+    "scp_confirm_upload": "การอัปโหลดผ่าน SCP อาจแทนที่ไฟล์ปลายทาง OpenCommander ไม่สามารถเลิกทำการอัปโหลดนี้ได้ ต้องการอัปโหลดไปยัง {destination} หรือไม่?"
   },
   "uk": {
     "cloud_store_pending": "Вхід підтверджено. Перевірте в’язку ключів Linux і повторіть збереження. Входити знову не потрібно.",
@@ -1593,7 +1611,8 @@
     "google_setup_ready": "OpenCommander уже налаштовано.",
     "google_setup_browser": "Увійдіть до облікового запису Google у браузері. Після перезапуску відкрийте збережене підключення в розділі «Розташування».",
     "google_setup_limit": "Якщо Google обмежує нові входи (помилка 403), повторіть спробу пізніше. Якщо ви керуєте власним застосунком Google для комп’ютера, виберіть його в додаткових параметрах.",
-    "google_setup_custom": "Введіть дані клієнта власного застосунку Google для комп’ютера й увійдіть у браузері."
+    "google_setup_custom": "Введіть дані клієнта власного застосунку Google для комп’ютера й увійдіть у браузері.",
+    "scp_confirm_upload": "Під час завантаження через SCP цільовий файл може бути замінено. OpenCommander не може скасувати завантаження. Завантажити до {destination}?"
   },
   "sv": {
     "cloud_store_pending": "Inloggningen är bekräftad. Kontrollera Linux-nyckelringen och försök spara igen. Du behöver inte logga in på nytt.",
@@ -1677,6 +1696,7 @@
     "google_setup_ready": "OpenCommander är redan konfigurerat.",
     "google_setup_browser": "Logga in med ditt Google-konto i webbläsaren. Efter en omstart öppnar du den sparade anslutningen under Platser.",
     "google_setup_limit": "Om Google begränsar nya inloggningar (fel 403), försök igen senare. Om du hanterar en egen Google-skrivbordsapp kan du välja den under Avancerat.",
-    "google_setup_custom": "Ange klientuppgifterna för din Google-skrivbordsapp och logga sedan in i webbläsaren."
+    "google_setup_custom": "Ange klientuppgifterna för din Google-skrivbordsapp och logga sedan in i webbläsaren.",
+    "scp_confirm_upload": "En SCP-uppladdning kan ersätta målfilen. OpenCommander kan inte ångra uppladdningen. Ladda upp till {destination}?"
   }
 }

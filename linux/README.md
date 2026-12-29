@@ -417,7 +417,11 @@ Der OpenSSH-Client verwendet die eingerichteten SSH-Schlüssel oder den
 SSH-Agent und verlangt einen bereits vertrauenswürdigen Hostschlüssel.
 Bei gleichem Namen bleibt die vorhandene Datei erhalten. Die Kopie erhält
 einen neuen Namen und kann über die Historie rückgängig gemacht werden.
-Für Dateilisten und Uploads steht der SFTP-Verbindungsweg zur Verfügung.
+Zum Hochladen gibst du ebenfalls den vollständigen SCP-Zielpfad ein und
+wählst die lokale Datei. Bestätige den Vorgang, wenn die Zieldatei ersetzt
+werden darf. OpenCommander liest die übertragene Datei zurück und prüft ihre
+SHA-256-Prüfsumme. Der Eintrag in der Historie zeigt den bestätigten Upload.
+Für Dateilisten und fortsetzbare Übertragungen steht SFTP zur Verfügung.
 
 FTPS verlangt explizites TLS und Zertifikatsprüfung. SFTP prüft
 `~/.ssh/known_hosts` vor der Anmeldung: neue Server zeigen SHA-256-Fingerabdrücke,

@@ -588,7 +588,7 @@ class FileEngine:
     @property
     def can_undo(self):
         operation = self.undo_target()
-        return operation is not None and operation['label'] != 'provider_trash'
+        return operation is not None and operation['label'] not in ('provider_trash', 'scp_upload')
 
     def check_cancel(self):
         if self.cancel.is_set():
@@ -1009,6 +1009,8 @@ class FileEngine:
             return
         if operation['label'] == 'provider_trash':
             raise SafetyError('Wiederherstellung im Anbieter-Papierkorb. / Restore from the provider trash.')
+        if operation['label'] == 'scp_upload':
+            raise SafetyError('SCP-Upload kann nicht rückgängig gemacht werden. / An SCP upload cannot be undone.')
         if not self.transfers.error and any(job.get('operation') == operation['id'] for job in self.transfers.jobs()):
             raise SafetyError('Kopierauftrag zuerst fortsetzen oder abbrechen / Resume or cancel the copy job before undo')
         try:

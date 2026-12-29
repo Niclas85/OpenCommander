@@ -133,7 +133,8 @@
   <p>For SFTP, choose a password, private OpenSSH or PEM key, or an available SSH agent. Keep the private key permissions restricted. Compare the displayed host fingerprint with a separate trusted copy before connecting.</p>
   <p>FTPS uses explicit TLS with certificate verification. Plain FTP sends its traffic in clear text.</p>
   <h3>Copy one file using SCP</h3>
-  <p>In Connections, select SCP, enter the known file path as <code>scp://user@server/folder/file.txt</code>, and choose a local destination folder. OpenSSH uses your configured keys or SSH agent and requires a trusted host key. If the destination already contains the same name, OpenCommander keeps that file and gives the copy a new name. The copy appears in History. For browsing and uploads, use SFTP.</p>
+  <p>In Connections, select SCP, enter the known file path as <code>scp://user@server/folder/file.txt</code>, and choose a local destination folder. OpenSSH uses your configured keys or SSH agent and requires a trusted host key. If the destination already contains the same name, OpenCommander keeps that file and gives the copy a new name. The copy appears in History.</p>
+  <p>To upload, enter the full destination path, choose Upload files, and select one local file. Confirm the upload only if the destination file may be replaced. OpenCommander reads the uploaded file back and compares its SHA-256 checksum. A confirmed upload appears in History. Use SFTP for directory browsing and resumable transfers.</p>
 </section>
 
 <section class="chapter" id="laufwerke" aria-labelledby="title-laufwerke">

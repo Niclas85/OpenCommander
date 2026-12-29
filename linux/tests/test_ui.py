@@ -2439,6 +2439,42 @@ def test_connections_dispatches_scp_to_the_local_copy_queue(window, app, monkeyp
     dialog.close()
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='Linux OpenSSH SCP upload')
+def test_connections_scp_upload_requires_explicit_confirmation(window, app, monkeypatch):
+    from PySide6.QtWidgets import QFileDialog, QMessageBox
+    from opencommander import scp_transfer
+
+    source = window.state_dir.parent / 'scp-source.txt'
+    source.write_bytes(b'synthetic data')
+    choice = [QMessageBox.No]
+    calls = []
+    confirmed = []
+
+    def question(_parent, _title, message, _buttons, default):
+        assert default == QMessageBox.No
+        confirmed.append(message)
+        return choice[0]
+
+    monkeypatch.setattr(QFileDialog, 'getOpenFileName', lambda *_: (str(source), ''))
+    monkeypatch.setattr(QMessageBox, 'question', question)
+    monkeypatch.setattr(scp_transfer, 'upload', lambda engine, path, destination: calls.append((path, destination.uri)))
+    window.connect_to_server()
+    dialog = window.connections_dialog
+    wait(app, lambda: not dialog.pending)
+    dialog.protocol.setCurrentIndex(dialog.protocol.findData('scp'))
+    dialog.address.setText('scp://qa@127.0.0.1/data/Output.txt')
+    assert dialog.scp_upload_button.isVisible()
+    dialog.scp_upload_button.click()
+    assert not calls and not dialog.pending
+    choice[0] = QMessageBox.Yes
+    dialog.scp_upload_button.click()
+    wait(app, lambda: not dialog.pending and bool(calls))
+    expected = 'scp://qa@127.0.0.1:22/data/Output.txt'
+    assert calls == [(source, expected)]
+    assert len(confirmed) == 2 and all(expected in message for message in confirmed)
+    dialog.close()
+
+
 def test_connections_refresh_discards_older_background_mount_list(window, app, monkeypatch):
     from threading import Event
     from opencommander import integrations

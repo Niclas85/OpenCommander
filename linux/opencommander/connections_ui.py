@@ -11,7 +11,8 @@ from PySide6.QtCore import Qt, QEvent, QSize, QTimer
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QListWidget,
                               QListWidgetItem, QPushButton, QLineEdit, QProgressBar,
-                              QComboBox, QMenu, QCheckBox, QFileDialog, QFormLayout, QWidget, QScrollArea, QSizePolicy, QStyle,
+                              QComboBox, QMenu, QCheckBox, QFileDialog, QMessageBox, QFormLayout, QWidget,
+                              QScrollArea, QSizePolicy, QStyle,
                               QStyledItemDelegate)
 from . import cloud_listing, integrations, rclone_runtime, server_connections
 from .controls import ActionRow, size_desktop_dialog
@@ -241,6 +242,9 @@ class ConnectionsDialog(QDialog):
         self.connect_button = QPushButton()
         self.connect_button.clicked.connect(self.connect_network)
         server_actions.addWidget(self.connect_button)
+        self.scp_upload_button = QPushButton()
+        self.scp_upload_button.clicked.connect(lambda: self.transfer_scp(upload=True))
+        server_actions.addWidget(self.scp_upload_button)
         layout.addWidget(self.server_actions)
         self.server_actions.hide()
         self.remember = QCheckBox(self.t('SMB-Freigabe unter Orte speichern', 'Save the SMB share in Locations'))
@@ -311,7 +315,8 @@ class ConnectionsDialog(QDialog):
         for control, key in ((self.new_connection, 'connection_add'), (self.refresh_button, 'refresh'),
                              (self.done_button, 'settings_close'), (self.server_action, 'connection_server'),
                              (self.repair_button, 'connection_repair'), (self.disconnect_button, 'connection_eject'),
-                             (self.system_webdav, 'connection_system_webdav')):
+                             (self.system_webdav, 'connection_system_webdav'),
+                             (self.scp_upload_button, 'connection_upload_files')):
             control.setText(tr(key))
         self.update_server_toggle()
         self.search.setPlaceholderText(tr('connection_filter') + ' …')
@@ -770,6 +775,7 @@ class ConnectionsDialog(QDialog):
     def update_connect_button(self, uri):
         scheme = urlsplit(uri).scheme or self.protocol.currentData()
         native = os.name != 'nt'
+        self.scp_upload_button.setVisible(native and scheme == 'scp')
         self.address.setPlaceholderText('scp://user@host/folder/file.txt' if scheme == 'scp'
                                         else self.main.tr_key('connection_address_hint'))
         label = (self.t('Freigabe verbinden', 'Connect share') if self.shares.count() else
@@ -839,7 +845,7 @@ class ConnectionsDialog(QDialog):
         if self.pending or self.main.closing:
             return
         if os.name != 'nt' and self.protocol.currentData() == 'scp':
-            self.download_scp()
+            self.transfer_scp()
             return
         try:
             uri = integrations.network_address(self.address.text(), self.protocol.currentData())
@@ -881,24 +887,37 @@ class ConnectionsDialog(QDialog):
         else:
             self.work(lambda: integrations.invoke('connect', uri), self.populate)
 
-    def download_scp(self):
-        from .scp_transfer import download, parse_address
+    def transfer_scp(self, *, upload=False):
+        from . import scp_transfer
         from .transfers_ui import reservation_path
 
+        if self.pending or self.main.closing:
+            return
         try:
-            source = parse_address(self.address.text())
+            endpoint = scp_transfer.parse_address(self.address.text())
         except ValueError as error:
             self.status.setText(str(error))
             return
-        start = self.main.active.directory
-        directory = QFileDialog.getExistingDirectory(self, self.main.tr_key('copy'), str(start))
-        if not directory:
-            return
-        target = Path(directory)
-        engine = self.main.engine.fork()
-
-        def action():
-            return download(engine, source, target)
+        start = str(self.main.active.directory)
+        label = self.main.tr_key
+        if upload:
+            filename, _ = QFileDialog.getOpenFileName(self, label('connection_upload_files'), start)
+            if not filename:
+                return
+            message = label('scp_confirm_upload').format(destination=endpoint.uri)
+            if QMessageBox.question(self, label('connection_upload_files'), message,
+                                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+                return
+            path = Path(filename)
+            engine = self.main.engine.fork()
+            action = partial(scp_transfer.upload, engine, path, endpoint)
+        else:
+            directory = QFileDialog.getExistingDirectory(self, label('copy'), start)
+            if not directory:
+                return
+            path = Path(directory)
+            engine = self.main.engine.fork()
+            action = partial(scp_transfer.download, engine, endpoint, path)
 
         def done(_result, error):
             self.pending = False
@@ -906,8 +925,8 @@ class ConnectionsDialog(QDialog):
             self.status.setText(self.main.status.text() if error else self.main.tr_key('done'))
 
         action.engine = engine
-        action.reserved = [(target, True), (reservation_path(target), True)]
-        action.label = source.path.name
+        action.reserved = [(path, not upload), (reservation_path(path), not upload)]
+        action.label = endpoint.path.name
         action.finished = done
         self.pending = True
         self.progress.show()
