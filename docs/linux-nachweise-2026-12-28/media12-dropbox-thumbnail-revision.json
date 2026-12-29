@@ -1,0 +1,24 @@
+{
+  "case": "MEDIA-12",
+  "status": "partial_live",
+  "package_commit": "631822ceba4c71d27e0f942f344d9180a2587acf",
+  "package_sha256": "bed54510250a9dd9e308147ac8048a6fd0eeb2f0131d24bb29c932171d4df554",
+  "scope": "Real Dropbox FUSE mount, packaged Qt modules, isolated Ubuntu X11 session.",
+  "not_retested": [
+    "Offscreen request cancellation and limits",
+    "History preview pool"
+  ],
+  "live_results": {
+    "case": "MEDIA-12",
+    "new_thumbnail": "blue",
+    "old_and_new_thumbnail_keys_distinct": true,
+    "old_thumbnail": "red",
+    "provider": "Dropbox",
+    "provider_version_changed": true,
+    "real_fuse_mount": true,
+    "same_size_and_modtime": true,
+    "status": "observed",
+    "synthetic_fixture_removed": true,
+    "unchanged_entry_reused": true
+  }
+}
