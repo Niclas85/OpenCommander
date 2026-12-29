@@ -953,6 +953,19 @@ und behielt eine ausdrücklich angegebene Client-Konfiguration bei.
   Installer registrierte auch diese Variante in einem privaten XDG-Profil.
   Der Menüeintrag startete über GIO ein sichtbares X11-Fenster mit dem
   ausführbaren Programm aus dem geprüften Archiv.
+- Die für den Anmeldetest vorbereitete private Herausgebervariante
+  verwendet den neueren Quellstand `bca0da3254d48decc1625222db3336447d22fa07`
+  (GitHub `a11a700d38ae79444a621c2ceb27ee7bd2edd795`).
+  Das Archiv hat SHA-256
+  `e93a6a153f9879842712107a3e93d47ddcf68a19bc10a391ab5ed588ab16fd65`.
+  Quellmanifest, Paketprüfung und Herausgeberprüfung bestanden.
+  Der normal registrierte Desktop-Menüeintrag startete ein sichtbares
+  X11-Fenster im privaten Profil. Die eingebettete Laufzeit wählte
+  die Herausgeberanwendung und respektierte eine ausdrücklich
+  angegebene eigene Client-Konfiguration. Der Google-Anmeldevorgang
+  wurde nicht gestartet. Der Live-Nachtest nach Freigabe prüft
+  Browser-Rückkehr, den neuen Ort in der Verbindungsliste und die
+  gespeicherte Anmeldung nach einem App-Neustart.
 - Das Google-Überprüfungscenter bestätigte am 29. Dezember den Eingang
   des Prüfantrags. Startseite und Branding sind abgeschlossen.
   Datenschutzerklärung, App-Funktionen, Umfang und Mindestumfang des
