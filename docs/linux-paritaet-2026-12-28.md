@@ -2001,3 +2001,47 @@ Vorhandene Ubuntu-Paketbelege, kein neuer Hardwarelauf. Bei REC-09 war das Origi
 | REC-09-elements-replacement-replay | 2f7ae39d16d3a76204d4ec3a37e40fc88d67f258 | 577f67056f8a4f879a5d845d5904196d80dfd0b9ce82b0647119a906083daf30 | 84eccda791ce587081d83803aa3291ba794dbcdffb71209af3a2a5a26b894adc |
 | REC-09-private-kernel-new-device | 651eb761a50365475874e075badb840803797fb8 | c16c3ad7ba671e6e07d4c9101cb0cc958148202782c2125d7433d7490f124552 | 17c9c508096568aaa57db98242bee495a9e54bd40b2dffd58bb54b6495dc2302 |
 | rec09-two-private-mounts | d6e01c2ce08794965231d1485ccc3648023b35cb | 9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19 | e924bec7363951cfd346fb8635700d08d1c23cbc4c7ee79db149e7add35f2ce0 |
+
+## Wechselmedien und SMB
+
+Abgleich vom 29.12.2026 mit vorhandenen Ubuntu-Paketläufen. Die Commit- und Paketangaben gelten jeweils nur für den bezeichneten Lauf. Es gab keinen neuen Stecktest und keinen Zugriff auf das private NAS.
+
+**REC-08** exFAT nach Neustart ohne Original sichtbar blockiert, leerer Mountpfad unverändert. Derselbe Auftrag am Original mit SHA-256 abgeschlossen. Ergänzend SMB-Ausfall und Wiederverbindung an privater Freigabe.
+
+**DEVICE-01** Physisches exFAT-USB-Medium in laufender App nach 2,53 und 7,573 s mit passender Identität erkannt. Öffnen und Inhalt separat auf physischem NTFS und schreibgeschütztem exFAT-Abbild belegt.
+
+**DEVICE-03** Privaten Zielmount während der F5-Kopie getrennt. Bei 99 % sichtbarer Fehler mit allgemeinem Hinweis auf fehlende Datei oder Ordner. Auftrag blockiert, Quelle und Zwischenstand erhalten, keine Veröffentlichung am leeren Mountpfad. Ergänzende simulierte NTFS-Trennung vor Veröffentlichung.
+
+**DEVICE-07** Ein freigegebenes Testfoto am echten iPhone importiert und SHA-256 verglichen. Medienort nach AFC-Trennung entfernt. Vertrauenshinweis und vollständiges Verschwinden mit simuliertem Gerät geprüft. Kein physischer Kabelabzug belegt.
+
+**REG-FS-03** Beim Fortsetzen nach Neustart verschiedene Meldungen für fehlendes und fremdes exFAT-Volume. Ersatz blieb unverändert. Am Original Abschluss mit gleicher ID, einem Historieneintrag, SHA-256 und Rückgängig. Separater Abbruch blieb bis zum Original gesperrt.
+
+**REG-NAS-15** Manuelle Pause während SMB-Ausfall behielt den Hinweis. Nach Wiederverbindung und Fortschritt führte die nächste Pause zum normalen Pausenstatus. Gleiche ID, ein Historieneintrag, unabhängige SMB-Prüfsumme und separater NTFS-Hinweis belegt.
+
+Beim ersten Stecklauf wich die Reihenfolge der Orte ab. Beim zweiten stimmte sie. Auf dem erneut eingesteckten Medium wurde kein Inhalt geöffnet. Das physische NTFS-Laufwerk erschien 2,506 s nach dem Einhängen und öffnete sich im aktiven Fenster. Das exFAT-Abbild erschien nach 2,279 s ab Mount. Das iPhone blieb nach dem Trennen der AFC-Verbindungen per USB angeschlossen. Die private Testkopie wurde entfernt.
+
+**REG-FS-03 im Detail.** Unter `823a865c` erschien beim Fortsetzen zweimal derselbe Hinweis. Unter `153f162a` prüfte der Treiber 19’918’848 Byte Zwischenstand, eine bytegleiche Teildatei auf dem Ersatz und eine eigene Kontrolldatei. Beim Abbrechen forderte die App in beiden Zuständen zum Verbinden des Ziels auf. Die Unterscheidung der Meldungen ist nur für das Fortsetzen belegt. Nach Abbruch am Original waren Zwischen- und Zieldatei entfernt und die Historie leer.
+
+**REG-NAS-15 im Detail.** Unter `9657d36c` blieb der alte Hinweis nach erneutem Fortschritt stehen. Unter `57ffc77f` blieb er bei Pause während des Ausfalls mit 11’530’240 Byte erhalten. Im getrennten Wiederverbindungslauf wuchs der Zwischenstand von 9’433’088 auf 14’680’064 Byte. Die manuelle Pause zeigte keinen aktiven Fehler mehr. Der getrennte NTFS-Quellhinweis stammt aus `a2f9aac7`.
+
+| Lokaler Beleg (Standarddatei acceptance.json) | Commit | Paket-SHA-256 | Beleg-SHA-256 |
+|---|---|---|---|
+| usb-monitor-d | ec98937f70a5429632f09d36cd1b62fbce93accd | 5c6ff9344f7208ed7203cfc1604e118dd112e70103233fe5cc105671d33cdcfc | 37c3fe2af0d8499ddd3e7f7b9c2e6e4af4aab5c640337b9c3315335a313d6c2a |
+| usb-monitor-e | ec98937f70a5429632f09d36cd1b62fbce93accd | 5c6ff9344f7208ed7203cfc1604e118dd112e70103233fe5cc105671d33cdcfc | 6576553e2c741dd2215a65f18633d725fdfff73f36569c78683d88c1ee1ce5b6 |
+| DEVICE-01-elements-layer-diagnostic | bd9e693be103a21910ebd54d420091daccc79090 | dd92e22adf1bc7be7f5e7c01d5ad5d78da8e186ea2d559ee6761fc01dad9494c | 6f6233dc12d2f5580a754954f8d0c4b822b466e9ed34ca98d6736d8d5eccaaaa |
+| xp095-open | 10f852eb767ee34af3a141b1fbf0e9690ca7bb08 | 0fc18e8e12d0a34eb7d8e61947c7f246a5556dc57e28e1ebd3a0f36f9ac4afa3 | e9051b48b2c77b1501a259a750b641aa03b01a0b60b92227263039ae7f917c6a |
+| device03-live-f5-private-detach | d6e01c2ce08794965231d1485ccc3648023b35cb | 9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19 | b45328b69087e6839614168d961133b873870622cd1d761be7f68b4756776275 |
+| source-ntfs-disconnect | d6e01c2ce08794965231d1485ccc3648023b35cb | 9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19 | 26165320a291aed09018e86b153f75e07c83f7b7a0f7d217a85992095d8ae0a9 |
+| phone-import-a | ec98937f70a5429632f09d36cd1b62fbce93accd | 5c6ff9344f7208ed7203cfc1604e118dd112e70103233fe5cc105671d33cdcfc | 7fe6bdf61ab5e4182b346e9b7f53c66422389141a83e0d10282de38554d81610 |
+| phone-import-a/disconnected.json | ec98937f70a5429632f09d36cd1b62fbce93accd | 5c6ff9344f7208ed7203cfc1604e118dd112e70103233fe5cc105671d33cdcfc | 79bb0ef7efce86ab0bae46c811e963400681a80201e8154e72dad0796be50b7e |
+| device07-trust-click | ff5b31717975e1f2bf3d0f57dc44e96307b658fe | 86808be39f58c25d5c1fea81fa42b2ecc2ebc476d48af738ad57d25fc684d73b | 6010f79ec89334c89dc42dfb17342c0bf2c1798e4d814e2990ae76952d026ef6 |
+| device07-afc | 857c378bfb6cdaffcd43f4350999b8de46a0caef | 5db1ffe9c338a1ae1a1fdce68e417944c1847d1c0eb9281c6c5f0865cdb5a69c | f4221be8b66925e5eb8b79d40dd1bc82524aae35f957ff117cc3d1375a45ed6b |
+| fs03-baseline | 823a865cc44e9b3692891271e564a24e69cc0017 | 652eceaf771c022c7671b28f48063da2ddd82dd9eb4787db162e3b7db4f077c4 | 48357bc7ce3a913cb013cba431a555ee55c521908fa5a1bed6dccbebabeb14a2 |
+| fs03-resume | 153f162a60b18f2224d6ccabdd2948252633804e | 6dc86bb47c17c6049e68bd46a605e11eab65101968ffbd79617d367b788275d5 | ef2a90b08be43be4e1ce08d4e68e8704cb744b54e3c1dbaad1510a308fc0fdc5 |
+| fs03.py | 153f162a60b18f2224d6ccabdd2948252633804e | 6dc86bb47c17c6049e68bd46a605e11eab65101968ffbd79617d367b788275d5 | 94d3fc5f6ab3a52aa69406f1d33c5a4c0d79852d16553cac05666f89acc55dd3 |
+| fs03-cancel | 153f162a60b18f2224d6ccabdd2948252633804e | 6dc86bb47c17c6049e68bd46a605e11eab65101968ffbd79617d367b788275d5 | 352f5eac33368bd56705d3cc1543058f3de425b106f2279a6bc63c41a838e6b9 |
+| nas15-verified-progress | 9657d36c001b515ffbe5d12ae5f94d9f126d74a1 | f017018f46efbabfd629891cb8169dd0cdc488447d70544647518a6eac3b48b9 | 0cd504ddca564f4c931500e312cd4983b8c81bb004a2bd4413127327cb404678 |
+| nas15-pause-outage-observed | 57ffc77fc1f381639237d909c00dff3814d21a9f | b4e2b60b4900dbf7590f0d1e95b11f3edc621cc163b20db470116a94a5b73fc5 | 79d70e62240c3d097a096df626aae6b0ad451a7d1b3e5a6d92449669f17a90ea |
+| nas15-verified | 57ffc77fc1f381639237d909c00dff3814d21a9f | b4e2b60b4900dbf7590f0d1e95b11f3edc621cc163b20db470116a94a5b73fc5 | f125e159345429f042f63d8f90a58c4837193cc74a151ed7d24b2f5d0ac406fc |
+| nas15.py | 57ffc77fc1f381639237d909c00dff3814d21a9f | b4e2b60b4900dbf7590f0d1e95b11f3edc621cc163b20db470116a94a5b73fc5 | 07b2f485170ef1ff3c6fcf46c27c3a59a3073e8a3f44cbbc2d61405fb4b0e881 |
+| ntfs01-details-source | a2f9aac704cf2cfb2ca438c3b1b39c388ed218f3 | 285fa346435f036ddce7c3115c87bf0f66a52a1ebeb03baac7e2637309d535fb | 54a56cf7aa389e0003cc49efe71623cec6bc9ee96e2add73bc0a305e8527ec67 |
