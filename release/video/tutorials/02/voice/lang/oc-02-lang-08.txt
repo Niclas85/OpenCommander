@@ -1,0 +1,1 @@
+Markiere das Foto und öffne Vorschau. Der Dateiname erscheint im Bildbetrachter. Prüfe das Motiv und schliesse die Vorschau.

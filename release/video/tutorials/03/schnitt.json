@@ -1,0 +1,133 @@
+{
+  "title": "NTFS am Mac – Voraussetzungen, Grenzen und sicherer Test",
+  "label": "OPENCOMMANDER · FOLGE 03",
+  "thumbnail": "NTFS: Sicher prüfen",
+  "description": "Erklärung der Voraussetzungen für experimentelles NTFS-Schreiben. Ein Schreibtest wird erst mit einem ausdrücklich freigegebenen, entbehrlichen Laufwerk gedreht.",
+  "keywords": [
+    "NTFS macOS 15.4",
+    "OpenCommander NTFS 2",
+    "FSKit",
+    "Apple Silicon",
+    "NTFS Testlaufwerk"
+  ],
+  "path": "/macos/",
+  "script_only": false,
+  "limitation": "Stumme Erklärung. Kein NTFS-Schreibtest mangels ausdrücklich freigegebenem, entbehrlichem Laufwerk.",
+  "lang": [
+    {
+      "seconds": 5,
+      "head": "NTFS: Darf ich überhaupt testen?",
+      "cue": "Voraussetzungen erklärt · kein Schreibtest.",
+      "say": "Prüfe Mac, Systemversion und die Freigabe des Testlaufwerks.",
+      "file": "01/raw/after-preview.png",
+      "mode": "app",
+      "in": 0
+    },
+    {
+      "seconds": 12,
+      "head": "App und Mac-Version getrennt prüfen",
+      "cue": "OpenCommander 1.3 Build 725 · Apple Silicon · App ab macOS 13.",
+      "say": "Das offizielle Paket für Build 725 ist für Apple Silicon. Die App läuft ab macOS 13. Das allein genügt fürs NTFS-Schreiben nicht."
+    },
+    {
+      "seconds": 12,
+      "head": "NTFS-Schreiben ab macOS 15.4",
+      "cue": "Unter «Über diesen Mac» Plattform und Systemversion abgleichen.",
+      "say": "Für das integrierte NTFS-Schreiben ist macOS 15.4 oder neuer erforderlich. Vergleiche deine Mac-Daten mit den Voraussetzungen auf der offiziellen Seite."
+    },
+    {
+      "seconds": 13,
+      "head": "Den richtigen Download erkennen",
+      "cue": "Auf der Mac-Seite zu Build 725 und SHA-256.",
+      "say": "Wähle auf der Mac-Seite das veröffentlichte Apple-Silicon-Paket. Prüfe, ob die heruntergeladene Datei die veröffentlichte SHA-256-Prüfsumme hat."
+    },
+    {
+      "seconds": 14,
+      "head": "Welche Zusatzsoftware gehört dazu?",
+      "cue": "FSKit-Erweiterung «OpenCommander NTFS 2» und ggf. Bestätigung für den Hilfsdienst.",
+      "say": "Das Paket enthält die FSKit-Erweiterung OpenCommander NTFS 2. Laut Anleitung aktivierst du sie in den Dateisystemerweiterungen und bestätigst bei Bedarf den Hilfsdienst."
+    },
+    {
+      "seconds": 12,
+      "head": "Ein geeignetes Testlaufwerk wählen",
+      "cue": "Externer NTFS-Datenträger. Entbehrlicher Inhalt. Ausdrückliche Freigabe.",
+      "say": "Teste nur mit einem ausdrücklich freigegebenen externen NTFS-Laufwerk. Es muss entbehrlich sein. Wenn du nicht sicher bist, belasse es beim Lesen."
+    },
+    {
+      "seconds": 14,
+      "head": "Experimentelle Grenzen beachten",
+      "cue": "Bei Schreibschutz, Schäden oder Windows-Ruhezustand abbrechen.",
+      "say": "Der Schreibzugriff ist experimentell. Beschädigte oder von Windows im Ruhezustand hinterlassene Volumes können abgelehnt werden. Bei einem Hinweis auf Schreibschutz stoppst du."
+    },
+    {
+      "seconds": 12,
+      "head": "Ein späterer Test beginnt klein",
+      "cue": "Eine kurze TXT-Datei in einen freigegebenen Testordner kopieren.",
+      "say": "Für die spätere Aufnahme genügt eine kleine Textdatei. Kopiere sie in einen freigegebenen leeren Testordner und warte bis die Übertragung abgeschlossen ist."
+    },
+    {
+      "seconds": 12,
+      "head": "Erneut lesen und Inhalt vergleichen",
+      "cue": "Datei am Ziel neu öffnen. Name, Inhalt und Grösse prüfen.",
+      "say": "Öffne die Datei am Ziel nach dem Kopieren erneut. Der Erfolg ist bestätigt, wenn Inhalt und Grösse übereinstimmen. Eine Meldung allein genügt nicht."
+    },
+    {
+      "seconds": 13,
+      "head": "Sicher auswerfen",
+      "cue": "Datei schliessen. Transfers beenden. Auswerfen und auf das Verschwinden warten.",
+      "say": "Schliesse den Text und warte bis alle Transfers beendet sind. Wirf den Datenträger aus und prüfe, ob er aus der Liste verschwindet."
+    },
+    {
+      "seconds": 10,
+      "head": "Hier wurden nur Voraussetzungen geprüft",
+      "cue": "Ohne freigegebenes NTFS-Testlaufwerk bleibt die praktische Aufnahme offen.",
+      "say": "Für diese Folge war kein entbehrliches Laufwerk freigegeben. Die gezeigte App-Ansicht stammt von einem lokalen Demo-Ordner.",
+      "file": "01/raw/after-preview.png",
+      "mode": "app",
+      "in": 0
+    },
+    {
+      "seconds": 5,
+      "head": "OpenCommander für macOS",
+      "cue": "Plattformseite öffnen und den Download wählen.",
+      "say": "Den Download für macOS findest du auf opencommander Punkt top.",
+      "end": true
+    }
+  ],
+  "short": [
+    {
+      "seconds": 4,
+      "head": "NTFS: Erst Voraussetzungen prüfen",
+      "cue": "Erklärung · kein Schreibtest.",
+      "say": "Prüfe zuerst, ob dein Mac für den Test geeignet ist.",
+      "file": "01/raw/after-preview.png",
+      "mode": "app",
+      "in": 0
+    },
+    {
+      "seconds": 7,
+      "head": "Apple Silicon und macOS 15.4+",
+      "cue": "Für den Schreibzugriff. App allein ab macOS 13.",
+      "say": "NTFS-Schreiben braucht Apple Silicon und macOS 15.4 oder neuer."
+    },
+    {
+      "seconds": 7,
+      "head": "FSKit-Erweiterung im Paket",
+      "cue": "«OpenCommander NTFS 2» und Hilfsdienst laut Anleitung.",
+      "say": "Die passende Erweiterung ist im Paket enthalten. Folge der offiziellen Anleitung."
+    },
+    {
+      "seconds": 7,
+      "head": "Nur ein freigegebenes Testlaufwerk",
+      "cue": "Bei Schreibschutz oder Ruhezustand stoppen.",
+      "say": "Teste nur mit einem freigegebenen, entbehrlichen Laufwerk. Bei Schreibschutz stoppst du."
+    },
+    {
+      "seconds": 5,
+      "head": "OpenCommander für macOS",
+      "cue": "Plattformseite öffnen und den Download wählen.",
+      "say": "Den Download für macOS findest du auf opencommander Punkt top.",
+      "end": true
+    }
+  ]
+}

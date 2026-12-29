@@ -1,0 +1,151 @@
+{
+  "title": "Welcher kostenlose Dateimanager passt zu meinem Mac?",
+  "label": "OPENCOMMANDER · FOLGE 07",
+  "thumbnail": "Welcher Dateimanager passt?",
+  "description": "Ein Auswahlleitfaden ohne Rangliste. Finder und OpenCommander an der Foto-Aufgabe, Nimble Commander als offiziell geprüfte zusätzliche Option.",
+  "keywords": [
+    "kostenloser Dateimanager Mac",
+    "Finder OpenCommander Nimble Commander",
+    "GNU GPL 3.0",
+    "MIT Lizenz",
+    "Dual Pane Mac"
+  ],
+  "path": "/macos/",
+  "script_only": false,
+  "limitation": "Stummer Auswahlleitfaden. Nimble Commander nur anhand offizieller Quellen geprüft; kein Praxistest auf diesem Mac.",
+  "lang": [
+    {
+      "seconds": 5,
+      "head": "Wähle nach deiner Aufgabe",
+      "cue": "Auswahlleitfaden · keine Rangliste.",
+      "say": "Für einzelne Kopien genügt Finder. Zwei Bereiche helfen bei Wiederholungen.",
+      "file": "assets/verified-result.mp4",
+      "mode": "app",
+      "in": 0
+    },
+    {
+      "seconds": 12,
+      "head": "Finder ist mitgeliefert",
+      "cue": "Stärke: direkt verfügbar. Mac-Systembestandteil.",
+      "say": "Finder ist im Mac enthalten und schon da, wenn du eine Datei öffnen, ansehen oder einmal kopieren möchtest.",
+      "file": "02/raw/quelle.png",
+      "mode": "photo",
+      "in": 0
+    },
+    {
+      "seconds": 13,
+      "head": "Finder für den schnellen Einzelfall",
+      "cue": "Stärke: Übersicht. Grenze hier: Quelle und Ziel wechseln im einzelnen Fenster.",
+      "say": "Öffne im Finder die Übersicht mit der Leertaste. Bei unserem Beispiel im einzelnen Fenster wechselst du zum Ziel. Zwei Fenster sind ebenfalls möglich.",
+      "file": "02/raw/quelle.png",
+      "mode": "photo",
+      "in": 0
+    },
+    {
+      "seconds": 10,
+      "head": "Den Finder-Erfolg erkennen",
+      "cue": "Das Ziel zeigt drei Fotos. Die Quelldateien bleiben erhalten.",
+      "say": "Suche im Ziel die drei erwarteten Dateinamen. Sind sie vorhanden, prüfe bei Bedarf die Originale in der Quelle.",
+      "file": "02/raw/ziel.png",
+      "mode": "photo",
+      "in": 0
+    },
+    {
+      "seconds": 12,
+      "head": "OpenCommander für wiederholte Kopien",
+      "cue": "Stärke: zwei Pfade und zwei Dateilisten gleichzeitig.",
+      "say": "Bei OpenCommander bleiben Reisebilder und Alpen gleichzeitig sichtbar. Für wiederholte Kopien zwischen denselben Orten kann das praktisch sein.",
+      "file": "assets/verified-result.mp4",
+      "mode": "app",
+      "in": 0
+    },
+    {
+      "seconds": 12,
+      "head": "Was OpenCommander dafür braucht",
+      "cue": "Offizielles Mac-Paket für Apple Silicon. Die App nutzt die MIT-Lizenz.",
+      "say": "OpenCommander ist kostenlos und steht unter der MIT-Lizenz. Das offiziell angebotene Mac-Paket richtet sich an Apple Silicon. Prüfe zuerst deinen Mac."
+    },
+    {
+      "seconds": 14,
+      "head": "Nimble Commander als dritte Option",
+      "cue": "Offiziell kostenlos und quelloffen. Upstream meldet GPL-3.0.",
+      "say": "Nimble Commander bietet laut Projekt zwei Bereiche und viele Tastaturfunktionen. Der Mac App Store führt es als kostenlos. Das Repository nennt die GPL drei."
+    },
+    {
+      "seconds": 12,
+      "head": "Nimble Commander fair einordnen",
+      "cue": "Stärke: Tastatur und Archive. App-Aufnahme und Vergleichstest offen.",
+      "say": "Wer oft per Tastatur arbeitet oder Archive browsen will, kann Nimble Commander prüfen. Für diese Folge gab es keine freigegebene Installation für denselben Test."
+    },
+    {
+      "seconds": 13,
+      "head": "Mit deinem eigenen Demo-Ordner testen",
+      "cue": "Gleiche Quelle, gleiches Ziel und dieselben drei Dateien.",
+      "say": "Nutze für jeden Test dieselbe Aufgabe. Prüfe, ob du Vorschau, Zielwahl und die fertigen Kopien ohne Rätsel findest."
+    },
+    {
+      "seconds": 12,
+      "head": "Stärke und Grenze zusammen bewerten",
+      "cue": "Systemintegration, zwei sichtbare Ordner oder Tastaturbedienung.",
+      "say": "Entscheide anhand deines nächsten konkreten Problems. Achte auf Systemanforderungen und auf die Ansicht, in der du Fehler leicht erkennst.",
+      "file": "assets/verified-result.mp4",
+      "mode": "app",
+      "in": 0
+    },
+    {
+      "seconds": 10,
+      "head": "Quellen und Downloads prüfen",
+      "cue": "Finder: Apple-Hilfe. Nimble: offizielles Projekt. OpenCommander: Mac-Seite.",
+      "say": "Für Funktionen und Lizenz nimm die offiziellen Quellen. Der Link zu OpenCommander führt direkt zur Mac-Seite."
+    },
+    {
+      "seconds": 5,
+      "head": "OpenCommander für macOS",
+      "cue": "Plattformseite öffnen und den Download wählen.",
+      "say": "Den Download für macOS findest du auf opencommander Punkt top.",
+      "end": true
+    }
+  ],
+  "short": [
+    {
+      "seconds": 4,
+      "head": "Der passende Mac-Dateimanager",
+      "cue": "Auswahlhilfe · keine Rangliste.",
+      "say": "Wähle den Dateimanager für deine konkrete Aufgabe.",
+      "file": "assets/verified-result.mp4",
+      "mode": "stack",
+      "in": 0.2
+    },
+    {
+      "seconds": 6,
+      "head": "Finder: schon auf dem Mac",
+      "cue": "Für Vorschau und eine gelegentliche Kopie.",
+      "say": "Finder ist da und reicht oft für eine gelegentliche Kopie.",
+      "file": "02/raw/quelle.png",
+      "mode": "photo",
+      "in": 0
+    },
+    {
+      "seconds": 7,
+      "head": "OpenCommander: zwei Bereiche",
+      "cue": "Quelle und Ziel bleiben im selben Fenster.",
+      "say": "OpenCommander zeigt beide Ordner gleichzeitig. Das hilft bei wiederholten Kopien.",
+      "file": "assets/verified-result.mp4",
+      "mode": "stack",
+      "in": 0.2
+    },
+    {
+      "seconds": 7,
+      "head": "Nimble Commander: Tastaturfokus",
+      "cue": "Kostenlos laut App Store. Der Praxistest steht offen.",
+      "say": "Nimble Commander ist eine kostenlose Tastaturoption. Für diesen Vergleich wurde es nicht gefilmt."
+    },
+    {
+      "seconds": 5,
+      "head": "OpenCommander für macOS",
+      "cue": "Plattformseite öffnen und den Download wählen.",
+      "say": "Den Download für macOS findest du auf opencommander Punkt top.",
+      "end": true
+    }
+  ]
+}

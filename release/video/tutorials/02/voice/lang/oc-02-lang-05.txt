@@ -1,0 +1,1 @@
+Mit Befehl C kopierst du die Auswahl. Wechsle zum Album und füge mit Befehl V ein. Die Aufnahme zeigt den echten Finder-Ordnerwechsel.

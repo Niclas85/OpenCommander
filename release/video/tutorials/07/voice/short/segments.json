@@ -1,0 +1,42 @@
+[
+  {
+    "id": "oc-07-short-01",
+    "start": 0,
+    "end": 4,
+    "target_seconds": 4,
+    "text_file": "oc-07-short-01.txt",
+    "wav": "oc-07-short-01.wav"
+  },
+  {
+    "id": "oc-07-short-02",
+    "start": 4,
+    "end": 10,
+    "target_seconds": 6,
+    "text_file": "oc-07-short-02.txt",
+    "wav": "oc-07-short-02.wav"
+  },
+  {
+    "id": "oc-07-short-03",
+    "start": 10,
+    "end": 17,
+    "target_seconds": 7,
+    "text_file": "oc-07-short-03.txt",
+    "wav": "oc-07-short-03.wav"
+  },
+  {
+    "id": "oc-07-short-04",
+    "start": 17,
+    "end": 24,
+    "target_seconds": 7,
+    "text_file": "oc-07-short-04.txt",
+    "wav": "oc-07-short-04.wav"
+  },
+  {
+    "id": "oc-07-short-05",
+    "start": 24,
+    "end": 29,
+    "target_seconds": 5,
+    "text_file": "oc-07-short-05.txt",
+    "wav": "oc-07-short-05.wav"
+  }
+]

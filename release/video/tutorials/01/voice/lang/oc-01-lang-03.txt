@@ -1,0 +1,1 @@
+Öffne rechts den Ordner Alpen mit einem Doppelklick. Wenn rechts Alpen im Pfad steht, ist das richtige Ziel geöffnet.

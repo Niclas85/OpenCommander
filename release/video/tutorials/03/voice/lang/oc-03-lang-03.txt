@@ -1,0 +1,1 @@
+Für das integrierte NTFS-Schreiben ist macOS 15.4 oder neuer erforderlich. Vergleiche deine Mac-Daten mit den Voraussetzungen auf der offiziellen Seite.

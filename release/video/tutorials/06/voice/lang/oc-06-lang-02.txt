@@ -1,0 +1,1 @@
+Verwende eine isolierte Testfreigabe mit Schreibrechten. Verwende keine Produktionsdaten. Halte Distribution und Build zu Beginn der Aufnahme fest.

@@ -1,0 +1,1 @@
+Ziehe eine der markierten Zeilen in die rechte Dateiliste von Alpen. Lass die Maustaste dort los. Die Dateiliste erhält die Kopien.

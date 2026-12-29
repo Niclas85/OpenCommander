@@ -1,0 +1,1 @@
+Wenn die beiden Testverbindungen freigegeben und erreichbar sind, öffne Google Drive links und OneDrive rechts. Vergleiche die Verbindungstitel vor jedem Transfer.

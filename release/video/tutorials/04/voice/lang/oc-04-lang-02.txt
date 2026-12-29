@@ -1,0 +1,1 @@
+Verwende Windows elf und die portable OpenCommander-Vorabversion. Kontrolliere das Build im Programm und verwende nur die vorbereiteten Testordner.

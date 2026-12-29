@@ -1,0 +1,1 @@
+Das offizielle Paket für Build 725 ist für Apple Silicon. Die App läuft ab macOS 13. Das allein genügt fürs NTFS-Schreiben nicht.

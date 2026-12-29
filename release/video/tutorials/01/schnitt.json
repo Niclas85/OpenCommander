@@ -1,0 +1,209 @@
+{
+  "title": "Zwei Ordner in einem Fenster – eine kostenlose Alternative zu Total Commander",
+  "label": "OPENCOMMANDER · FOLGE 01",
+  "thumbnail": "Zwei Ordner, drei Fotos",
+  "description": "Drei Reisefotos ansehen, gezielt kopieren und das Album kontrollieren. Ein lokaler Zwei-Bereiche-Workflow für Mac.",
+  "keywords": [
+    "OpenCommander Mac",
+    "Total Commander Alternative Mac",
+    "zwei Dateibereiche",
+    "Fotos kopieren",
+    "Vorschau",
+    "Drag and Drop"
+  ],
+  "path": "/macos/",
+  "script_only": false,
+  "limitation": "Vertonung ausstehend. Das dritte Motiv ist in einer separat aufgenommenen echten macOS-Übersicht zu sehen; der dritte Klick im OpenCommander-Bildbetrachter bleibt offen.",
+  "lang": [
+    {
+      "seconds": 5,
+      "head": "Drei Kopien, fünf Originale",
+      "cue": "Rechts liegen drei Fotos. Links bleiben alle fünf.",
+      "say": "Drei Fotos sind im Album. Die Originale bleiben links im Reiseordner.",
+      "file": "assets/verified-result.mp4",
+      "mode": "app",
+      "in": 0
+    },
+    {
+      "seconds": 9,
+      "head": "Reisebilder und Auswahl öffnen",
+      "cue": "Links liegt die Quelle. Rechts liegt die Auswahl.",
+      "say": "Öffne im linken Dateibereich Reisebilder und im rechten Auswahl. Prüfe die beiden Pfadfelder über den Listen.",
+      "file": "assets/verified-base.mp4",
+      "mode": "app",
+      "in": 0.2
+    },
+    {
+      "seconds": 10,
+      "head": "Den Zielordner Alpen öffnen",
+      "cue": "Doppelklick auf Alpen. Rechts endet der Pfad auf Alpen.",
+      "say": "Öffne rechts den Ordner Alpen mit einem Doppelklick. Wenn rechts Alpen im Pfad steht, ist das richtige Ziel geöffnet.",
+      "clicks": [
+        [
+          5.67,
+          1696,
+          662
+        ]
+      ],
+      "file": "assets/verified-base.mp4",
+      "mode": "right",
+      "in": 4.4
+    },
+    {
+      "seconds": 10,
+      "head": "Alpensee.jpg in der Vorschau prüfen",
+      "cue": "Datei markieren. Oben Vorschau wählen.",
+      "say": "Markiere links Alpensee. Wähle in der Werkzeugleiste Vorschau. Das Bild und der Dateiname bestätigen deine Auswahl.",
+      "file": "assets/verified-preview.mp4",
+      "mode": "photo",
+      "in": 0.3
+    },
+    {
+      "seconds": 9,
+      "head": "Zum nächsten Bild wechseln",
+      "cue": "Rechter Pfeil. Der Dateiname wechselt auf Bergweg.jpg.",
+      "say": "Der rechte Pfeil führt zum nächsten Bild. Oben steht Bergweg. So siehst du das Motiv, bevor du es ins Album legst.",
+      "clicks": [
+        [
+          3.89,
+          2318,
+          108
+        ]
+      ],
+      "file": "assets/verified-preview.mp4",
+      "mode": "photo",
+      "in": 3
+    },
+    {
+      "seconds": 9,
+      "head": "Gipfel.jpg ebenfalls prüfen",
+      "cue": "Gipfel.jpg in der echten macOS-Übersicht · separat aufgezeichnet.",
+      "say": "Gipfel siehst du hier in der macOS Übersicht. In OpenCommander schliesst du den Bildbetrachter oben links.",
+      "file": "assets/quicklook-Gipfel.mp4",
+      "mode": "ql",
+      "in": 0.3
+    },
+    {
+      "seconds": 10,
+      "head": "Kopieren einstellen",
+      "cue": "Der Schalter steht auf Kopieren.",
+      "say": "Wähle oben Kopieren. Kontrolliere den Schalter vor dem Ziehen. Damit bleiben die Dateien im Reiseordner erhalten.",
+      "file": "assets/verified-copy.mp4",
+      "mode": "app",
+      "in": 2
+    },
+    {
+      "seconds": 12,
+      "head": "Genau drei Fotos markieren",
+      "cue": "Mit gedrückter Befehlstaste weitere Zeilen markieren.",
+      "say": "Klicke Alpensee an. Halte die Befehlstaste für Bergweg und Gipfel gedrückt. Prüfe, ob genau drei Zeilen hervorgehoben sind.",
+      "file": "assets/verified-copy.mp4",
+      "mode": "left",
+      "in": 2.7
+    },
+    {
+      "seconds": 10,
+      "head": "In die rechte Dateiliste ziehen",
+      "cue": "Auf eine freie Stelle bei Alpen ziehen und loslassen.",
+      "say": "Ziehe eine der markierten Zeilen in die rechte Dateiliste von Alpen. Lass die Maustaste dort los. Die Dateiliste erhält die Kopien.",
+      "file": "assets/verified-copy.mp4",
+      "mode": "drag",
+      "in": 5.15
+    },
+    {
+      "seconds": 12,
+      "head": "Ziel kontrollieren",
+      "cue": "Alpensee.jpg, Bergweg.jpg und Gipfel.jpg sind sichtbar.",
+      "say": "Kontrolliere die Namen rechts. Alpensee, Bergweg und Gipfel gehören ins Album. Morgenlicht und Tal bleiben nur in Reisebilder.",
+      "file": "assets/verified-result.mp4",
+      "mode": "right",
+      "in": 0.2
+    },
+    {
+      "seconds": 12,
+      "head": "Quelle kontrollieren",
+      "cue": "Alle fünf Namen sind weiterhin in Reisebilder sichtbar.",
+      "say": "Schau zurück nach links. Im Quellordner sind weiterhin alle fünf Namen sichtbar. Damit ist das Ergebnis einer Kopie direkt überprüfbar.",
+      "file": "assets/verified-result.mp4",
+      "mode": "left",
+      "in": 0.2
+    },
+    {
+      "seconds": 14,
+      "head": "Der gemeinsame Ablauf",
+      "cue": "Zwei Ordner gleichzeitig im Blick.",
+      "say": "Wer den Zwei-Bereiche-Ablauf von Total Commander kennt, findet ihn auch hier. Für diesen Vergleich zählen Quelle, Ziel und Kopieren. Weitere Funktionen können sich unterscheiden.",
+      "file": "assets/verified-result.mp4",
+      "mode": "app",
+      "in": 0.2
+    },
+    {
+      "seconds": 5,
+      "head": "OpenCommander für macOS",
+      "cue": "Plattformseite öffnen und den Download wählen.",
+      "say": "Den Download für macOS findest du auf opencommander Punkt top.",
+      "end": true
+    }
+  ],
+  "short": [
+    {
+      "seconds": 4,
+      "head": "Drei Fotos im Album",
+      "cue": "Die Originale bleiben links sichtbar.",
+      "say": "Drei Kopien im Album. Die Originale bleiben in Reisebilder.",
+      "file": "assets/verified-result.mp4",
+      "mode": "stack",
+      "in": 0.2
+    },
+    {
+      "seconds": 6,
+      "head": "Motive prüfen",
+      "cue": "Vorschau öffnen und mit dem Pfeil weitergehen.",
+      "say": "Öffne Vorschau und wechsle zum nächsten Motiv.",
+      "clicks": [
+        [
+          3.89,
+          2318,
+          108
+        ]
+      ],
+      "file": "assets/verified-preview.mp4",
+      "mode": "photo",
+      "in": 1
+    },
+    {
+      "seconds": 5,
+      "head": "Kopieren und markieren",
+      "cue": "Drei Zeilen mit der Befehlstaste auswählen.",
+      "say": "Wähle Kopieren. Markiere die drei Fotos mit der Befehlstaste.",
+      "file": "assets/verified-copy.mp4",
+      "mode": "left",
+      "in": 1.45
+    },
+    {
+      "seconds": 5,
+      "head": "Nach Alpen ziehen",
+      "cue": "In die rechte Dateiliste ziehen und loslassen.",
+      "say": "Ziehe die Auswahl in die rechte Liste und lass los.",
+      "file": "assets/verified-copy.mp4",
+      "mode": "drag",
+      "in": 5.65
+    },
+    {
+      "seconds": 5,
+      "head": "Beide Ordner prüfen",
+      "cue": "Drei Kopien rechts. Fünf Originale links.",
+      "say": "Prüfe drei Kopien rechts und fünf Originale links.",
+      "file": "assets/verified-result.mp4",
+      "mode": "stack",
+      "in": 0.2
+    },
+    {
+      "seconds": 5,
+      "head": "OpenCommander für macOS",
+      "cue": "Plattformseite öffnen und den Download wählen.",
+      "say": "Den Download für macOS findest du auf opencommander Punkt top.",
+      "end": true
+    }
+  ]
+}

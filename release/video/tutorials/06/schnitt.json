@@ -1,0 +1,118 @@
+{
+  "title": "Linux – SMB-Freigabe am NAS öffnen und Dateien übertragen",
+  "label": "OPENCOMMANDER · FOLGE 06",
+  "thumbnail": "SMB unter Linux testen",
+  "description": "Eine freigegebene Demo-Freigabe öffnen, eine kleine Datei kopieren und das Ziel auf dem NAS kontrollieren.",
+  "keywords": [
+    "OpenCommander Linux",
+    "SMB NAS Linux",
+    "Dateien kopieren NAS",
+    "SMB Freigabe nicht erreichbar",
+    "Qt Dateimanager"
+  ],
+  "path": "/linux/",
+  "script_only": true,
+  "limitation": "Keine nutzbare Linux-Aufnahmeumgebung mit freigegebener isolierter SMB-Testfreigabe festgestellt.",
+  "lang": [
+    {
+      "seconds": 5,
+      "head": "Auf dem NAS geprüft",
+      "cue": "Echtes Linux: Ziel enthält test.txt; gleiches Ergebnis nach Aktualisieren.",
+      "say": "Die Datei bleibt nach dem Aktualisieren auf dem NAS sichtbar."
+    },
+    {
+      "seconds": 12,
+      "head": "Testgrenzen festlegen",
+      "cue": "Linux-Version, OpenCommander-Version und ausdrücklich freigegebene Testfreigabe prüfen.",
+      "say": "Verwende eine isolierte Testfreigabe mit Schreibrechten. Verwende keine Produktionsdaten. Halte Distribution und Build zu Beginn der Aufnahme fest."
+    },
+    {
+      "seconds": 13,
+      "head": "Rechten Bereich wählen",
+      "cue": "Rechts aktivieren. In der Werkzeugleiste Verbindungen öffnen.",
+      "say": "Aktiviere rechts den Zielbereich. Öffne Verbindungen und wähle den SMB-Weg, den dieser Linux-Build in deiner Desktop-Umgebung anbietet."
+    },
+    {
+      "seconds": 13,
+      "head": "SMB-Testfreigabe öffnen",
+      "cue": "Demo-Adresse smb://demo-nas/Tutorial als Platzhalter. Echte freigegebene Testadresse einsetzen.",
+      "say": "Gib die freigegebene SMB-Adresse ein. Melde dich ausserhalb der Aufnahme an. Wenn die Freigabe geladen ist, muss rechts der Testordner sichtbar sein."
+    },
+    {
+      "seconds": 12,
+      "head": "Quelle und Ziel vor dem Kopieren prüfen",
+      "cue": "Links lokale Testdatei. Rechts leere SMB-Testfreigabe.",
+      "say": "Öffne links den lokalen Demo-Ordner. Prüfe dort den Namen Test Punkt Text und kontrolliere rechts den Pfad der Freigabe."
+    },
+    {
+      "seconds": 13,
+      "head": "Eine kleine Datei kopieren",
+      "cue": "Links Test.txt auswählen, F5 oder Kopieren. Ziel bestätigen.",
+      "say": "Markiere die Testdatei und verwende F fünf oder Kopieren. Prüfe das Ziel und warte auf den abgeschlossenen Transfer."
+    },
+    {
+      "seconds": 13,
+      "head": "Datei erneut lesen",
+      "cue": "Rechts aktualisieren und die Datei öffnen. Text und Grösse vergleichen.",
+      "say": "Aktualisiere rechts den Ordner. Öffne die Zieldatei neu und vergleiche ihren Inhalt und ihre Grösse mit der lokalen Quelle."
+    },
+    {
+      "seconds": 13,
+      "head": "Vom NAS aus bestätigen",
+      "cue": "Falls freigegeben, unabhängig in der isolierten Testfreigabe prüfen.",
+      "say": "Prüfe den Namen zusätzlich aus einer zweiten zulässigen Ansicht der Testfreigabe. Die ursprüngliche Datei bleibt links erhalten."
+    },
+    {
+      "seconds": 14,
+      "head": "Wenn die Freigabe nicht erreichbar ist",
+      "cue": "Separat einen harmlosen, absichtlich falschen Demo-Namen verwenden. Fehlermeldung filmen.",
+      "say": "Wenn sich die Freigabe nicht öffnen lässt, prüfe Netz, NAS und Freigabename. Starte keinen Kopierversuch, bis die gültige Freigabe wieder geladen ist."
+    },
+    {
+      "seconds": 12,
+      "head": "Nur den Testbetrieb abschliessen",
+      "cue": "Offene Testdatei schliessen. Eigene Testverbindung sauber trennen.",
+      "say": "Schliesse die Demo-Datei und trenne nur die Testverbindung. Eine nicht erreichbare Freigabe ist kein bestätigter Transfer."
+    },
+    {
+      "seconds": 5,
+      "head": "OpenCommander für Linux",
+      "cue": "Plattformseite öffnen und den Download wählen.",
+      "say": "Den Download für Linux findest du auf opencommander Punkt top.",
+      "end": true
+    }
+  ],
+  "short": [
+    {
+      "seconds": 4,
+      "head": "Eine Datei auf dem NAS",
+      "cue": "Ergebnis in einer echten SMB-Testfreigabe.",
+      "say": "Die Testdatei ist in der NAS-Freigabe angekommen."
+    },
+    {
+      "seconds": 7,
+      "head": "SMB-Freigabe öffnen",
+      "cue": "Rechts die freigegebene Testadresse wählen.",
+      "say": "Öffne rechts die freigegebene SMB-Testfreigabe."
+    },
+    {
+      "seconds": 7,
+      "head": "Test.txt kopieren",
+      "cue": "Links markieren, Kopieren wählen und warten.",
+      "say": "Wähle Test Punkt Text und kopiere die Datei nach rechts."
+    },
+    {
+      "seconds": 7,
+      "head": "Auf dem NAS überprüfen",
+      "cue": "Neu lesen. Falls unerreichbar, Verbindung zuerst prüfen.",
+      "say": "Öffne die Datei am Ziel. Bei einem Fehler prüfst du zuerst die Verbindung."
+    },
+    {
+      "seconds": 5,
+      "head": "OpenCommander für Linux",
+      "cue": "Plattformseite öffnen und den Download wählen.",
+      "say": "Den Download für Linux findest du auf opencommander Punkt top.",
+      "end": true
+    }
+  ]
+}

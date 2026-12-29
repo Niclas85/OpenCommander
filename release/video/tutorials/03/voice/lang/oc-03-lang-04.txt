@@ -1,0 +1,1 @@
+Wähle auf der Mac-Seite das veröffentlichte Apple-Silicon-Paket. Prüfe, ob die heruntergeladene Datei die veröffentlichte SHA-256-Prüfsumme hat.

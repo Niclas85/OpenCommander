@@ -1,0 +1,97 @@
+WEBVTT
+
+oc-06-lang-01-1
+00:00:00.000 --> 00:00:05.000
+Die Datei bleibt nach dem Aktualisieren
+auf dem NAS sichtbar.
+
+oc-06-lang-02-1
+00:00:05.000 --> 00:00:10.833
+Verwende eine isolierte Testfreigabe mit
+Schreibrechten. Verwende keine
+
+oc-06-lang-02-2
+00:00:10.833 --> 00:00:17.000
+Produktionsdaten. Halte Distribution und
+Build zu Beginn der Aufnahme fest.
+
+oc-06-lang-03-1
+00:00:17.000 --> 00:00:24.682
+Aktiviere rechts den Zielbereich. Öffne
+Verbindungen und wähle den SMB-Weg, den
+
+oc-06-lang-03-2
+00:00:24.682 --> 00:00:30.000
+dieser Linux-Build in deiner
+Desktop-Umgebung anbietet.
+
+oc-06-lang-04-1
+00:00:30.000 --> 00:00:36.678
+Gib die freigegebene SMB-Adresse ein.
+Melde dich ausserhalb der Aufnahme an.
+
+oc-06-lang-04-2
+00:00:36.678 --> 00:00:43.000
+Wenn die Freigabe geladen ist, muss rechts
+der Testordner sichtbar sein.
+
+oc-06-lang-05-1
+00:00:43.000 --> 00:00:50.729
+Öffne links den lokalen Demo-Ordner. Prüfe
+dort den Namen Test Punkt Text und
+
+oc-06-lang-05-2
+00:00:50.729 --> 00:00:55.000
+kontrolliere rechts den Pfad der Freigabe.
+
+oc-06-lang-06-1
+00:00:55.000 --> 00:01:04.237
+Markiere die Testdatei und verwende F fünf
+oder Kopieren. Prüfe das Ziel und warte
+
+oc-06-lang-06-2
+00:01:04.237 --> 00:01:08.000
+auf den abgeschlossenen Transfer.
+
+oc-06-lang-07-1
+00:01:08.000 --> 00:01:16.810
+Aktualisiere rechts den Ordner. Öffne die
+Zieldatei neu und vergleiche ihren Inhalt
+
+oc-06-lang-07-2
+00:01:16.810 --> 00:01:21.000
+und ihre Grösse mit der lokalen Quelle.
+
+oc-06-lang-08-1
+00:01:21.000 --> 00:01:27.864
+Prüfe den Namen zusätzlich aus einer
+zweiten zulässigen Ansicht der
+
+oc-06-lang-08-2
+00:01:27.864 --> 00:01:34.000
+Testfreigabe. Die ursprüngliche Datei
+bleibt links erhalten.
+
+oc-06-lang-09-1
+00:01:34.000 --> 00:01:41.810
+Wenn sich die Freigabe nicht öffnen lässt,
+prüfe Netz, NAS und Freigabename. Starte
+
+oc-06-lang-09-2
+00:01:41.810 --> 00:01:48.000
+keinen Kopierversuch, bis die gültige
+Freigabe wieder geladen ist.
+
+oc-06-lang-10-1
+00:01:48.000 --> 00:01:56.100
+Schliesse die Demo-Datei und trenne nur
+die Testverbindung. Eine nicht erreichbare
+
+oc-06-lang-10-2
+00:01:56.100 --> 00:02:00.000
+Freigabe ist kein bestätigter Transfer.
+
+oc-06-lang-11-1
+00:02:00.000 --> 00:02:05.000
+Den Download für Linux findest du auf
+opencommander Punkt top.

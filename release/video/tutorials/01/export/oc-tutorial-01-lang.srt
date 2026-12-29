@@ -1,0 +1,116 @@
+1
+00:00:00,000 --> 00:00:05,000
+Drei Fotos sind im Album. Die Originale
+bleiben links im Reiseordner.
+
+2
+00:00:05,000 --> 00:00:11,729
+Öffne im linken Dateibereich Reisebilder
+und im rechten Auswahl. Prüfe die beiden
+
+3
+00:00:11,729 --> 00:00:14,000
+Pfadfelder über den Listen.
+
+4
+00:00:14,000 --> 00:00:20,696
+Öffne rechts den Ordner Alpen mit einem
+Doppelklick. Wenn rechts Alpen im Pfad
+
+5
+00:00:20,696 --> 00:00:24,000
+steht, ist das richtige Ziel geöffnet.
+
+6
+00:00:24,000 --> 00:00:30,903
+Markiere links Alpensee. Wähle in der
+Werkzeugleiste Vorschau. Das Bild und der
+
+7
+00:00:30,903 --> 00:00:34,000
+Dateiname bestätigen deine Auswahl.
+
+8
+00:00:34,000 --> 00:00:40,188
+Der rechte Pfeil führt zum nächsten Bild.
+Oben steht Bergweg. So siehst du das
+
+9
+00:00:40,188 --> 00:00:43,000
+Motiv, bevor du es ins Album legst.
+
+10
+00:00:43,000 --> 00:00:49,404
+Gipfel siehst du hier in der macOS
+Übersicht. In OpenCommander schliesst du
+
+11
+00:00:49,404 --> 00:00:52,000
+den Bildbetrachter oben links.
+
+12
+00:00:52,000 --> 00:00:59,117
+Wähle oben Kopieren. Kontrolliere den
+Schalter vor dem Ziehen. Damit bleiben die
+
+13
+00:00:59,117 --> 00:01:02,000
+Dateien im Reiseordner erhalten.
+
+14
+00:01:02,000 --> 00:01:10,331
+Klicke Alpensee an. Halte die Befehlstaste
+für Bergweg und Gipfel gedrückt. Prüfe, ob
+
+15
+00:01:10,331 --> 00:01:14,000
+genau drei Zeilen hervorgehoben sind.
+
+16
+00:01:14,000 --> 00:01:19,938
+Ziehe eine der markierten Zeilen in die
+rechte Dateiliste von Alpen. Lass die
+
+17
+00:01:19,938 --> 00:01:24,000
+Maustaste dort los. Die Dateiliste erhält
+die Kopien.
+
+18
+00:01:24,000 --> 00:01:31,512
+Kontrolliere die Namen rechts. Alpensee,
+Bergweg und Gipfel gehören ins Album.
+
+19
+00:01:31,512 --> 00:01:36,000
+Morgenlicht und Tal bleiben nur in
+Reisebilder.
+
+20
+00:01:36,000 --> 00:01:43,182
+Schau zurück nach links. Im Quellordner
+sind weiterhin alle fünf Namen sichtbar.
+
+21
+00:01:43,182 --> 00:01:48,000
+Damit ist das Ergebnis einer Kopie direkt
+überprüfbar.
+
+22
+00:01:48,000 --> 00:01:54,437
+Wer den Zwei-Bereiche-Ablauf von Total
+Commander kennt, findet ihn auch hier. Für
+
+23
+00:01:54,437 --> 00:02:00,874
+diesen Vergleich zählen Quelle, Ziel und
+Kopieren. Weitere Funktionen können sich
+
+24
+00:02:00,874 --> 00:02:02,000
+unterscheiden.
+
+25
+00:02:02,000 --> 00:02:07,000
+Den Download für macOS findest du auf
+opencommander Punkt top.

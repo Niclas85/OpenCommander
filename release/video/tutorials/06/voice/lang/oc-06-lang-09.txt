@@ -1,0 +1,1 @@
+Wenn sich die Freigabe nicht öffnen lässt, prüfe Netz, NAS und Freigabename. Starte keinen Kopierversuch, bis die gültige Freigabe wieder geladen ist.

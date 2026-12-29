@@ -1,0 +1,119 @@
+WEBVTT
+
+oc-03-lang-01-1
+00:00:00.000 --> 00:00:05.000
+Prüfe Mac, Systemversion und die Freigabe
+des Testlaufwerks.
+
+oc-03-lang-02-1
+00:00:05.000 --> 00:00:12.905
+Das offizielle Paket für Build 725 ist für
+Apple Silicon. Die App läuft ab macOS 13.
+
+oc-03-lang-02-2
+00:00:12.905 --> 00:00:17.000
+Das allein genügt fürs NTFS-Schreiben
+nicht.
+
+oc-03-lang-03-1
+00:00:17.000 --> 00:00:22.879
+Für das integrierte NTFS-Schreiben ist
+macOS 15.4 oder neuer erforderlich.
+
+oc-03-lang-03-2
+00:00:22.879 --> 00:00:29.000
+Vergleiche deine Mac-Daten mit den
+Voraussetzungen auf der offiziellen Seite.
+
+oc-03-lang-04-1
+00:00:29.000 --> 00:00:34.809
+Wähle auf der Mac-Seite das
+veröffentlichte Apple-Silicon-Paket.
+
+oc-03-lang-04-2
+00:00:34.809 --> 00:00:42.000
+Prüfe, ob die heruntergeladene Datei die
+veröffentlichte SHA-256-Prüfsumme hat.
+
+oc-03-lang-05-1
+00:00:42.000 --> 00:00:48.364
+Das Paket enthält die FSKit-Erweiterung
+OpenCommander NTFS 2. Laut Anleitung
+
+oc-03-lang-05-2
+00:00:48.364 --> 00:00:53.709
+aktivierst du sie in den
+Dateisystemerweiterungen und bestätigst
+
+oc-03-lang-05-3
+00:00:53.709 --> 00:00:56.000
+bei Bedarf den Hilfsdienst.
+
+oc-03-lang-06-1
+00:00:56.000 --> 00:01:02.042
+Teste nur mit einem ausdrücklich
+freigegebenen externen NTFS-Laufwerk. Es
+
+oc-03-lang-06-2
+00:01:02.042 --> 00:01:08.000
+muss entbehrlich sein. Wenn du nicht
+sicher bist, belasse es beim Lesen.
+
+oc-03-lang-07-1
+00:01:08.000 --> 00:01:13.535
+Der Schreibzugriff ist experimentell.
+Beschädigte oder von Windows im
+
+oc-03-lang-07-2
+00:01:13.535 --> 00:01:19.965
+Ruhezustand hinterlassene Volumes können
+abgelehnt werden. Bei einem Hinweis auf
+
+oc-03-lang-07-3
+00:01:19.965 --> 00:01:22.000
+Schreibschutz stoppst du.
+
+oc-03-lang-08-1
+00:01:22.000 --> 00:01:27.804
+Für die spätere Aufnahme genügt eine
+kleine Textdatei. Kopiere sie in einen
+
+oc-03-lang-08-2
+00:01:27.804 --> 00:01:34.000
+freigegebenen leeren Testordner und warte
+bis die Übertragung abgeschlossen ist.
+
+oc-03-lang-09-1
+00:01:34.000 --> 00:01:40.538
+Öffne die Datei am Ziel nach dem Kopieren
+erneut. Der Erfolg ist bestätigt, wenn
+
+oc-03-lang-09-2
+00:01:40.538 --> 00:01:46.000
+Inhalt und Grösse übereinstimmen. Eine
+Meldung allein genügt nicht.
+
+oc-03-lang-10-1
+00:01:46.000 --> 00:01:53.008
+Schliesse den Text und warte bis alle
+Transfers beendet sind. Wirf den
+
+oc-03-lang-10-2
+00:01:53.008 --> 00:01:59.000
+Datenträger aus und prüfe, ob er aus der
+Liste verschwindet.
+
+oc-03-lang-11-1
+00:01:59.000 --> 00:02:05.000
+Für diese Folge war kein entbehrliches
+Laufwerk freigegeben. Die gezeigte
+
+oc-03-lang-11-2
+00:02:05.000 --> 00:02:09.000
+App-Ansicht stammt von einem lokalen
+Demo-Ordner.
+
+oc-03-lang-12-1
+00:02:09.000 --> 00:02:14.000
+Den Download für macOS findest du auf
+opencommander Punkt top.

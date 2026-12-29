@@ -1,0 +1,1 @@
+OpenCommander ist kostenlos und steht unter der MIT-Lizenz. Das offiziell angebotene Mac-Paket richtet sich an Apple Silicon. Prüfe zuerst deinen Mac.

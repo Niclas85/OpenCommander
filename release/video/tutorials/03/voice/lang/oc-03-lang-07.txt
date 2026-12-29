@@ -1,0 +1,1 @@
+Der Schreibzugriff ist experimentell. Beschädigte oder von Windows im Ruhezustand hinterlassene Volumes können abgelehnt werden. Bei einem Hinweis auf Schreibschutz stoppst du.

@@ -1,0 +1,1 @@
+Öffne die Datei am Ziel. Bei einem Fehler prüfst du zuerst die Verbindung.

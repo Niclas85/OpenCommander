@@ -1,0 +1,1 @@
+Ein Cache hält Daten für den Zugriff bereit. Ein lokaler Dateiname, eine Vorschau oder eine Kopie ins lokale Sync-Verzeichnis beweist keinen abgeschlossenen Upload.

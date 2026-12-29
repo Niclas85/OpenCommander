@@ -1,0 +1,130 @@
+{
+  "title": "Google Drive und OneDrive nebeneinander nutzen",
+  "label": "OPENCOMMANDER · FOLGE 05",
+  "thumbnail": "Cloud: Upload oder Cache?",
+  "description": "Lokale Sync-Ordner und direkte Online-Verbindungen unterscheiden. Der Live-Transfer bleibt bis zur Freigabe von Testkonten offen.",
+  "keywords": [
+    "Google Drive OneDrive Mac",
+    "Cloud Sync Ordner",
+    "OneDrive online",
+    "Upload verifizieren",
+    "OpenCommander Verbindungen"
+  ],
+  "path": "/macos/",
+  "script_only": false,
+  "limitation": "Stumme Offline-Erklärung. Kein Konto verbunden; Google-Drive- und OneDrive-Live-Demo sind offen.",
+  "lang": [
+    {
+      "seconds": 5,
+      "head": "Wann ist eine Datei wirklich online?",
+      "cue": "Offline-Erklärung · keine Testkonten verbunden.",
+      "say": "Eine sichtbare lokale Datei kann noch auf den Upload warten.",
+      "file": "01/raw/after-preview.png",
+      "mode": "app",
+      "in": 0
+    },
+    {
+      "seconds": 11,
+      "head": "Zwei verschiedene Verbindungswege",
+      "cue": "Lokaler Sync-Ordner über den Anbieter. Online-Zugriff über Verbindungen.",
+      "say": "Dieser Build unterscheidet lokale Sync-Ordner von Online-Verbindungen. Beim lokalen Weg bearbeitest du einen Ordner, den macOS oder der Sync-Client bereitstellt."
+    },
+    {
+      "seconds": 12,
+      "head": "Lokale Sync-Ordner erkennen",
+      "cue": "Unter Orte erscheinen bereitgestellte Ordner. Das Demo-Fenster zeigt lokale Ordner.",
+      "say": "Ein bereitgestellter Sync-Ordner kann unter Orte erscheinen. Der Pfad bezeichnet dann einen lokalen Zugang. Anmeldung und Synchronisierung verwaltet der jeweilige Anbieter.",
+      "file": "01/raw/after-preview.png",
+      "mode": "app",
+      "in": 0
+    },
+    {
+      "seconds": 13,
+      "head": "Direkten Online-Weg finden",
+      "cue": "Dokumentierter Weg in Build 725 · Verbindungen › Neue Verbindung.",
+      "say": "Für Online-Zugriff führt der dokumentierte Weg über Verbindungen und Neue Verbindung. Wähle den Anbieter und folge nur mit einem freigegebenen Testkonto der Anmeldung.",
+      "file": "01/raw/after-preview.png",
+      "mode": "app",
+      "in": 0
+    },
+    {
+      "seconds": 13,
+      "head": "Google Drive und OneDrive unterscheiden",
+      "cue": "OneDrive online ist direkt dokumentiert. Öffentliche Google-OAuth-Prüfung offen.",
+      "say": "OneDrive online ist im Build dokumentiert. Bei Google Drive weist die Projektwebsite darauf hin, dass die öffentliche OAuth-Prüfung noch offen ist. Verfügbarkeit kann vom Konto abhängen."
+    },
+    {
+      "seconds": 12,
+      "head": "Beide Seiten klar zuordnen",
+      "cue": "Geplanter Test · Google Drive links, OneDrive rechts.",
+      "say": "Wenn die beiden Testverbindungen freigegeben und erreichbar sind, öffne Google Drive links und OneDrive rechts. Vergleiche die Verbindungstitel vor jedem Transfer."
+    },
+    {
+      "seconds": 12,
+      "head": "Klein und eindeutig testen",
+      "cue": "Geplanter Test · Test.txt kopieren. Kopieren statt Verschieben.",
+      "say": "Verwende eine kleine Textdatei mit eindeutigem Namen. Wähle Kopieren, prüfe Quelle und Ziel und warte auf den endgültigen Status."
+    },
+    {
+      "seconds": 13,
+      "head": "Cache und Upload unterscheiden",
+      "cue": "Lokale Sichtbarkeit kann dem Upload vorausgehen.",
+      "say": "Ein Cache hält Daten für den Zugriff bereit. Ein lokaler Dateiname, eine Vorschau oder eine Kopie ins lokale Sync-Verzeichnis beweist keinen abgeschlossenen Upload."
+    },
+    {
+      "seconds": 14,
+      "head": "Beim Zielanbieter nachsehen",
+      "cue": "Testordner beim Zielanbieter neu laden, Datei öffnen und Inhalt prüfen.",
+      "say": "Lade den Zielordner in der Oberfläche des Zielanbieters neu. Öffne Test Punkt Text dort und vergleiche Inhalt und Grösse. Das bestätigt den Test."
+    },
+    {
+      "seconds": 12,
+      "head": "Offene Aufnahme transparent halten",
+      "cue": "Die Anmeldung und der echte Transfer bleiben bis zur Kontofreigabe offen.",
+      "say": "In dieser Folge wurden keine Konten verbunden. Für die praktische Aufnahme fehlen freigegebene Konten bei beiden Anbietern und zwei leere Testordner."
+    },
+    {
+      "seconds": 5,
+      "head": "OpenCommander für macOS",
+      "cue": "Plattformseite öffnen und den Download wählen.",
+      "say": "Den Download für macOS findest du auf opencommander Punkt top.",
+      "end": true
+    }
+  ],
+  "short": [
+    {
+      "seconds": 4,
+      "head": "Lokal heisst noch nicht online",
+      "cue": "Offline-Erklärung · kein Live-Upload.",
+      "say": "Lokal sichtbar bedeutet noch nicht online verfügbar.",
+      "file": "01/raw/after-preview.png",
+      "mode": "app",
+      "in": 0
+    },
+    {
+      "seconds": 7,
+      "head": "Sync-Ordner und Online-Ort",
+      "cue": "Orte für Sync. Verbindungen für direkten Zugriff.",
+      "say": "Lokale Sync-Ordner und direkte Online-Verbindungen sind verschiedene Arbeitswege."
+    },
+    {
+      "seconds": 7,
+      "head": "Kleine Datei kopieren",
+      "cue": "Nur im freigegebenen Testordner.",
+      "say": "Kopiere eine kleine Textdatei nur mit freigegebenen Testkonten."
+    },
+    {
+      "seconds": 7,
+      "head": "Beim Zielanbieter bestätigen",
+      "cue": "Neu laden. Datei öffnen. Inhalt prüfen.",
+      "say": "Prüfe die Datei beim Zielanbieter. Erst dann ist der Upload bestätigt."
+    },
+    {
+      "seconds": 5,
+      "head": "OpenCommander für macOS",
+      "cue": "Plattformseite öffnen und den Download wählen.",
+      "say": "Den Download für macOS findest du auf opencommander Punkt top.",
+      "end": true
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+In OpenCommander bleiben die beiden Ordner nebeneinander sichtbar.

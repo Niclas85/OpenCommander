@@ -1,0 +1,1 @@
+OneDrive online ist im Build dokumentiert. Bei Google Drive weist die Projektwebsite darauf hin, dass die öffentliche OAuth-Prüfung noch offen ist. Verfügbarkeit kann vom Konto abhängen.

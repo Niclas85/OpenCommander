@@ -1,0 +1,1 @@
+Teste nur mit einem ausdrücklich freigegebenen externen NTFS-Laufwerk. Es muss entbehrlich sein. Wenn du nicht sicher bist, belasse es beim Lesen.

@@ -1,0 +1,1 @@
+Dieser Build unterscheidet lokale Sync-Ordner von Online-Verbindungen. Beim lokalen Weg bearbeitest du einen Ordner, den macOS oder der Sync-Client bereitstellt.

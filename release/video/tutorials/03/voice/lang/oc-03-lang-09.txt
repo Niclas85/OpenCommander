@@ -1,0 +1,1 @@
+Öffne die Datei am Ziel nach dem Kopieren erneut. Der Erfolg ist bestätigt, wenn Inhalt und Grösse übereinstimmen. Eine Meldung allein genügt nicht.

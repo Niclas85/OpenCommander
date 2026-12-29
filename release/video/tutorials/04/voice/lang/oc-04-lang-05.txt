@@ -1,0 +1,1 @@
+Kopiere mit Steuerung C. Öffne Album-Explorer und füge mit Steuerung V ein. Der Ordner zeigt die drei erwarteten Namen.

@@ -1,0 +1,1 @@
+Öffne links den lokalen Demo-Ordner. Prüfe dort den Namen Test Punkt Text und kontrolliere rechts den Pfad der Freigabe.

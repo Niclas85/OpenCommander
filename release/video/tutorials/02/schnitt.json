@@ -1,0 +1,176 @@
+{
+  "title": "Finder und OpenCommander – wann helfen zwei Dateibereiche?",
+  "label": "OPENCOMMANDER · FOLGE 02",
+  "thumbnail": "Finder oder zwei Bereiche?",
+  "description": "Die gleiche Kopieraufgabe auf zwei Wegen. Vergleiche Ordnerwechsel, Zielkontrolle und die Rolle der Vorschau.",
+  "keywords": [
+    "Finder vs OpenCommander",
+    "Mac Dateien kopieren",
+    "Finder Übersicht",
+    "Quick Look",
+    "zwei Ordner"
+  ],
+  "path": "/macos/",
+  "script_only": false,
+  "limitation": "Vertonung ausstehend. Echte Finder-Fenster, echter Ordnerwechsel und echte macOS-Übersicht. Die Finder-Kopie wurde über Apple Events bedient; der Tastendruck zur Übersicht wurde wegen der Sperre nicht gefilmt.",
+  "lang": [
+    {
+      "seconds": 5,
+      "head": "Dieselben drei Fotos im Album",
+      "cue": "Finder-Ergebnis. In OpenCommander folgt dieselbe Aufgabe.",
+      "say": "Drei Fotos im Album. Beide Wege führen zum gleichen Ergebnis.",
+      "file": "02/raw/ziel.png",
+      "mode": "photo",
+      "in": 0
+    },
+    {
+      "seconds": 11,
+      "head": "Im Finder die Quelle öffnen",
+      "cue": "In der Liste von Fotos-Tutorial stehen fünf Bilddateien.",
+      "say": "Öffne den Quellordner im Finder und wähle die Listenansicht. Du erkennst die richtige Quelle an den fünf Reisefotos.",
+      "file": "02/raw/quelle.png",
+      "mode": "photo",
+      "in": 0
+    },
+    {
+      "seconds": 11,
+      "head": "Übersicht mit der Leertaste",
+      "cue": "Alpensee.jpg in der echten macOS-Übersicht · separat aufgezeichnet.",
+      "say": "Markiere Alpensee und drücke die Leertaste. So sieht die macOS Übersicht aus. Mit der Leertaste oder Escape schliesst du sie.",
+      "file": "assets/quicklook-Alpensee.mp4",
+      "mode": "ql",
+      "in": 0.25
+    },
+    {
+      "seconds": 12,
+      "head": "Drei Dateien im Finder markieren",
+      "cue": "Befehlstaste halten. Drei Dateizeilen sind markiert.",
+      "say": "Markiere Alpensee, Bergweg und Gipfel. Halte für einzelne weitere Dateien die Befehlstaste. Kontrolliere die drei markierten Zeilen.",
+      "file": "02/raw/ordnerwechsel.mp4",
+      "mode": "photo",
+      "in": 3.5
+    },
+    {
+      "seconds": 13,
+      "head": "Kopieren und Zielordner wählen",
+      "cue": "Befehl C, Ziel öffnen, Befehl V. Beide Pfade prüfen.",
+      "say": "Mit Befehl C kopierst du die Auswahl. Wechsle zum Album und füge mit Befehl V ein. Die Aufnahme zeigt den echten Finder-Ordnerwechsel.",
+      "file": "02/raw/ordnerwechsel.mp4",
+      "mode": "photo",
+      "in": 7
+    },
+    {
+      "seconds": 11,
+      "head": "Im Finder das Ergebnis prüfen",
+      "cue": "Das Testalbum zeigt drei Dateien mit den erwarteten Namen.",
+      "say": "Kontrolliere im Album die drei Namen. Wechsle zur Quelle zurück, wenn du prüfen willst, ob die Originale noch vorhanden sind.",
+      "file": "02/raw/ziel.png",
+      "mode": "photo",
+      "in": 0
+    },
+    {
+      "seconds": 12,
+      "head": "OpenCommander mit zwei Bereichen",
+      "cue": "Reisebilder links, Auswahl rechts. Pfade gleichzeitig sichtbar.",
+      "say": "Öffne dieselben Ordner in OpenCommander, links Reisebilder und rechts Alpen. Beide Pfadfelder bleiben während der Auswahl sichtbar.",
+      "file": "assets/verified-base.mp4",
+      "mode": "app",
+      "in": 5.2
+    },
+    {
+      "seconds": 10,
+      "head": "Dieselben Bilder prüfen",
+      "cue": "Vorschau wählen. Die Bildüberschrift nennt die Datei.",
+      "say": "Markiere das Foto und öffne Vorschau. Der Dateiname erscheint im Bildbetrachter. Prüfe das Motiv und schliesse die Vorschau.",
+      "clicks": [
+        [
+          3.89,
+          2318,
+          108
+        ]
+      ],
+      "file": "assets/verified-preview.mp4",
+      "mode": "photo",
+      "in": 0.4
+    },
+    {
+      "seconds": 12,
+      "head": "Auswahl in die rechte Liste kopieren",
+      "cue": "Kopieren wählen. Drei Dateien markieren und ziehen.",
+      "say": "Stelle Kopieren ein und markiere dieselben drei Dateien. Ziehe sie auf eine freie Stelle der rechten Liste und prüfe das Ergebnis.",
+      "file": "assets/verified-copy.mp4",
+      "mode": "drag",
+      "in": 4.9
+    },
+    {
+      "seconds": 12,
+      "head": "Identische Aufgabe, andere Ansicht",
+      "cue": "Rechts die drei Kopien, links die Originale.",
+      "say": "Rechts siehst du dieselben drei Fotos und links die Originale. Hier kannst du beide Zustände kontrollieren, ohne den Ordner zu wechseln.",
+      "file": "assets/verified-result.mp4",
+      "mode": "app",
+      "in": 0
+    },
+    {
+      "seconds": 13,
+      "head": "Wann genügt der Finder?",
+      "cue": "Für einen einmaligen Kopiervorgang reicht der Finder oft.",
+      "say": "Für eine gelegentliche Kopie genügt der Finder oft. Bei wiederholter Arbeit zwischen denselben Orten lohnt es sich, die Zwei-Bereiche-Ansicht auszuprobieren.",
+      "file": "02/raw/ziel.png",
+      "mode": "photo",
+      "in": 0
+    },
+    {
+      "seconds": 5,
+      "head": "OpenCommander für macOS",
+      "cue": "Plattformseite öffnen und den Download wählen.",
+      "say": "Den Download für macOS findest du auf opencommander Punkt top.",
+      "end": true
+    }
+  ],
+  "short": [
+    {
+      "seconds": 4,
+      "head": "Drei Kopien auf zwei Wegen",
+      "cue": "Ergebnis im Finder: drei Fotos.",
+      "say": "Dieselben drei Fotos, auf zwei Wegen kopiert.",
+      "file": "02/raw/ziel.png",
+      "mode": "photo",
+      "in": 0
+    },
+    {
+      "seconds": 6,
+      "head": "Finder: Vorschau und Auswahl",
+      "cue": "Übersicht separat aufgezeichnet. Im Finder öffnet die Leertaste das Bild.",
+      "say": "Im Finder öffnet die Leertaste die Übersicht. Dann markierst du deine Fotos.",
+      "file": "assets/quicklook-Alpensee.mp4",
+      "mode": "ql",
+      "in": 0.2
+    },
+    {
+      "seconds": 6,
+      "head": "Finder: Ziel wählen",
+      "cue": "Kopieren, Album öffnen und einfügen.",
+      "say": "Kopiere die Auswahl, öffne das Album und füge ein.",
+      "file": "02/raw/ordnerwechsel.mp4",
+      "mode": "photo",
+      "in": 7
+    },
+    {
+      "seconds": 8,
+      "head": "OpenCommander: Quelle und Ziel",
+      "cue": "Beide Pfade und beide Listen sind gleichzeitig sichtbar.",
+      "say": "OpenCommander zeigt die Quelle und das Album gleichzeitig. Prüfe die Namen in beiden Listen.",
+      "file": "assets/verified-result.mp4",
+      "mode": "stack",
+      "in": 0.2
+    },
+    {
+      "seconds": 5,
+      "head": "OpenCommander für macOS",
+      "cue": "Plattformseite öffnen und den Download wählen.",
+      "say": "Den Download für macOS findest du auf opencommander Punkt top.",
+      "end": true
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+WEBVTT
+
+oc-06-short-01-1
+00:00:00.000 --> 00:00:04.000
+Die Testdatei ist in der NAS-Freigabe
+angekommen.
+
+oc-06-short-02-1
+00:00:04.000 --> 00:00:11.000
+Öffne rechts die freigegebene
+SMB-Testfreigabe.
+
+oc-06-short-03-1
+00:00:11.000 --> 00:00:18.000
+Wähle Test Punkt Text und kopiere die
+Datei nach rechts.
+
+oc-06-short-04-1
+00:00:18.000 --> 00:00:25.000
+Öffne die Datei am Ziel. Bei einem Fehler
+prüfst du zuerst die Verbindung.
+
+oc-06-short-05-1
+00:00:25.000 --> 00:00:30.000
+Den Download für Linux findest du auf
+opencommander Punkt top.

@@ -1,0 +1,1 @@
+Teste nur mit einem freigegebenen, entbehrlichen Laufwerk. Bei Schreibschutz stoppst du.

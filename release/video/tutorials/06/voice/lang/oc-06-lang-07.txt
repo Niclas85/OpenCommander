@@ -1,0 +1,1 @@
+Aktualisiere rechts den Ordner. Öffne die Zieldatei neu und vergleiche ihren Inhalt und ihre Grösse mit der lokalen Quelle.

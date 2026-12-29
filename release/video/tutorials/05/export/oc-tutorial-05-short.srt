@@ -1,0 +1,28 @@
+1
+00:00:00,000 --> 00:00:04,000
+Lokal sichtbar bedeutet noch nicht online
+verfügbar.
+
+2
+00:00:04,000 --> 00:00:09,937
+Lokale Sync-Ordner und direkte
+Online-Verbindungen sind verschiedene
+
+3
+00:00:09,937 --> 00:00:11,000
+Arbeitswege.
+
+4
+00:00:11,000 --> 00:00:18,000
+Kopiere eine kleine Textdatei nur mit
+freigegebenen Testkonten.
+
+5
+00:00:18,000 --> 00:00:25,000
+Prüfe die Datei beim Zielanbieter. Erst
+dann ist der Upload bestätigt.
+
+6
+00:00:25,000 --> 00:00:30,000
+Den Download für macOS findest du auf
+opencommander Punkt top.

@@ -1,0 +1,1 @@
+Schliesse die Demo-Datei und trenne nur die Testverbindung. Eine nicht erreichbare Freigabe ist kein bestätigter Transfer.

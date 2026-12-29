@@ -1,0 +1,1 @@
+Gib die freigegebene SMB-Adresse ein. Melde dich ausserhalb der Aufnahme an. Wenn die Freigabe geladen ist, muss rechts der Testordner sichtbar sein.

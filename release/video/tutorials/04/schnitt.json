@@ -1,0 +1,117 @@
+{
+  "title": "Windows Explorer und zwei Dateibereiche – Dateien sortieren",
+  "label": "OPENCOMMANDER · FOLGE 04",
+  "thumbnail": "Explorer oder zwei Bereiche",
+  "description": "Drei Demo-Fotos mit Explorer und OpenCommander in getrennte Testalben kopieren und vergleichen.",
+  "keywords": [
+    "Windows Explorer",
+    "OpenCommander Windows v197",
+    "Dateien sortieren Windows 11",
+    "zwei Dateibereiche"
+  ],
+  "path": "/windows/",
+  "script_only": true,
+  "limitation": "Keine verfügbare Windows-Installation oder Windows-VM auf diesem Mac festgestellt.",
+  "lang": [
+    {
+      "seconds": 5,
+      "head": "Beide Alben enthalten drei Fotos",
+      "cue": "Echtes Windows 11 x64. Jeweils drei Dateien und fünf Originale.",
+      "say": "Beide Alben enthalten drei Fotos. Die Originale bleiben erhalten."
+    },
+    {
+      "seconds": 14,
+      "head": "Testdaten und Version prüfen",
+      "cue": "Demo-Reisebilder, Album-Explorer und Album-OpenCommander. v197 bestätigen.",
+      "say": "Verwende Windows elf und die portable OpenCommander-Vorabversion. Kontrolliere das Build im Programm und verwende nur die vorbereiteten Testordner."
+    },
+    {
+      "seconds": 12,
+      "head": "Quelle im Explorer öffnen",
+      "cue": "Windows-Taste E. Den leeren Demo-Stamm öffnen und Reisebilder doppelklicken.",
+      "say": "Öffne den Datei-Explorer und dann Reisebilder. Du erkennst die richtige Quelle an fünf JPEG-Dateien."
+    },
+    {
+      "seconds": 12,
+      "head": "Drei Dateien markieren",
+      "cue": "Strg-Klick auf Alpensee, Bergweg und Gipfel. Drei Zeilen markiert.",
+      "say": "Halte die Steuerungstaste gedrückt und markiere die drei Fotos. Prüfe die hervorgehobenen Dateinamen."
+    },
+    {
+      "seconds": 13,
+      "head": "Im Explorer kopieren",
+      "cue": "Strg C, ins Album-Explorer wechseln, Strg V.",
+      "say": "Kopiere mit Steuerung C. Öffne Album-Explorer und füge mit Steuerung V ein. Der Ordner zeigt die drei erwarteten Namen."
+    },
+    {
+      "seconds": 10,
+      "head": "Explorer-Ergebnis kontrollieren",
+      "cue": "Quelle und Album nacheinander öffnen. Fünf und drei Dateien.",
+      "say": "Öffne Quelle und Ziel nacheinander. Im Album liegen drei Kopien, in Reisebilder sind alle fünf Originale vorhanden."
+    },
+    {
+      "seconds": 12,
+      "head": "OpenCommander nebeneinander öffnen",
+      "cue": "Reisebilder links, Album-OpenCommander rechts. Beide Pfade filmen.",
+      "say": "Öffne links Reisebilder und rechts das zweite Testalbum. Beide Pfade müssen vor dem Kopieren stimmen."
+    },
+    {
+      "seconds": 12,
+      "head": "Auswahl in den zweiten Bereich kopieren",
+      "cue": "Strg-Klick auf dieselben Fotos. F5 oder Kopieren. Ziel bestätigen.",
+      "say": "Markiere dieselben Fotos und wähle Kopieren. Prüfe im Dialog das Ziel und warte, bis die drei Dateien erscheinen."
+    },
+    {
+      "seconds": 14,
+      "head": "Beide Listen kontrollieren",
+      "cue": "Rechts drei Ergebnisse, links fünf erhaltene Originale.",
+      "say": "Lies die Namen rechts und links. Kontrolliere dieselbe Auswahl wie im Explorer und prüfe, dass alle Originale noch vorhanden sind."
+    },
+    {
+      "seconds": 13,
+      "head": "Der sichtbare Unterschied",
+      "cue": "Ein Wechsel im Explorer, beide Ordner zusammen in OpenCommander.",
+      "say": "Der Explorer reicht für eine einfache Kopie. Zwei Dateibereiche helfen, wenn du beim nächsten Durchgang beide Orte gleichzeitig sehen möchtest."
+    },
+    {
+      "seconds": 5,
+      "head": "OpenCommander für Windows",
+      "cue": "Plattformseite öffnen und den Download wählen.",
+      "say": "Den Download für Windows findest du auf opencommander Punkt top.",
+      "end": true
+    }
+  ],
+  "short": [
+    {
+      "seconds": 4,
+      "head": "Drei Fotos sortiert",
+      "cue": "Windows-Explorer und OpenCommander mit gleichem Ergebnis.",
+      "say": "Drei Kopien in beiden Testalben."
+    },
+    {
+      "seconds": 7,
+      "head": "Explorer: auswählen und kopieren",
+      "cue": "Drei Fotos markieren, ins Testalbum wechseln und einfügen.",
+      "say": "Im Explorer markierst du drei Bilder und wechselst zum Album."
+    },
+    {
+      "seconds": 8,
+      "head": "OpenCommander: beide Seiten prüfen",
+      "cue": "Links die Quelle, rechts das Ziel. Kopieren wählen.",
+      "say": "In OpenCommander bleiben die beiden Ordner nebeneinander sichtbar."
+    },
+    {
+      "seconds": 6,
+      "head": "Drei Kopien, fünf Originale",
+      "cue": "Ziel und Quelle kontrollieren.",
+      "say": "Kontrolliere rechts die Kopien und links die Originale."
+    },
+    {
+      "seconds": 5,
+      "head": "OpenCommander für Windows",
+      "cue": "Plattformseite öffnen und den Download wählen.",
+      "say": "Den Download für Windows findest du auf opencommander Punkt top.",
+      "end": true
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Ein bereitgestellter Sync-Ordner kann unter Orte erscheinen. Der Pfad bezeichnet dann einen lokalen Zugang. Anmeldung und Synchronisierung verwaltet der jeweilige Anbieter.

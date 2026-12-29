@@ -1,0 +1,119 @@
+1
+00:00:00,000 --> 00:00:05,000
+Eine sichtbare lokale Datei kann noch auf
+den Upload warten.
+
+2
+00:00:05,000 --> 00:00:10,185
+Dieser Build unterscheidet lokale
+Sync-Ordner von Online-Verbindungen. Beim
+
+3
+00:00:10,185 --> 00:00:15,089
+lokalen Weg bearbeitest du einen Ordner,
+den macOS oder der Sync-Client
+
+4
+00:00:15,089 --> 00:00:16,000
+bereitstellt.
+
+5
+00:00:16,000 --> 00:00:21,643
+Ein bereitgestellter Sync-Ordner kann
+unter Orte erscheinen. Der Pfad bezeichnet
+
+6
+00:00:21,643 --> 00:00:27,357
+dann einen lokalen Zugang. Anmeldung und
+Synchronisierung verwaltet der jeweilige
+
+7
+00:00:27,357 --> 00:00:28,000
+Anbieter.
+
+8
+00:00:28,000 --> 00:00:34,659
+Für Online-Zugriff führt der dokumentierte
+Weg über Verbindungen und Neue Verbindung.
+
+9
+00:00:34,659 --> 00:00:41,000
+Wähle den Anbieter und folge nur mit einem
+freigegebenen Testkonto der Anmeldung.
+
+10
+00:00:41,000 --> 00:00:46,929
+OneDrive online ist im Build dokumentiert.
+Bei Google Drive weist die Projektwebsite
+
+11
+00:00:46,929 --> 00:00:51,286
+darauf hin, dass die öffentliche
+OAuth-Prüfung noch offen ist.
+
+12
+00:00:51,286 --> 00:00:54,000
+Verfügbarkeit kann vom Konto abhängen.
+
+13
+00:00:54,000 --> 00:00:59,283
+Wenn die beiden Testverbindungen
+freigegeben und erreichbar sind, öffne
+
+14
+00:00:59,283 --> 00:01:05,321
+Google Drive links und OneDrive rechts.
+Vergleiche die Verbindungstitel vor jedem
+
+15
+00:01:05,321 --> 00:01:06,000
+Transfer.
+
+16
+00:01:06,000 --> 00:01:13,048
+Verwende eine kleine Textdatei mit
+eindeutigem Namen. Wähle Kopieren, prüfe
+
+17
+00:01:13,048 --> 00:01:18,000
+Quelle und Ziel und warte auf den
+endgültigen Status.
+
+18
+00:01:18,000 --> 00:01:23,769
+Ein Cache hält Daten für den Zugriff
+bereit. Ein lokaler Dateiname, eine
+
+19
+00:01:23,769 --> 00:01:29,131
+Vorschau oder eine Kopie ins lokale
+Sync-Verzeichnis beweist keinen
+
+20
+00:01:29,131 --> 00:01:31,000
+abgeschlossenen Upload.
+
+21
+00:01:31,000 --> 00:01:38,986
+Lade den Zielordner in der Oberfläche des
+Zielanbieters neu. Öffne Test Punkt Text
+
+22
+00:01:38,986 --> 00:01:45,000
+dort und vergleiche Inhalt und Grösse. Das
+bestätigt den Test.
+
+23
+00:01:45,000 --> 00:01:51,000
+In dieser Folge wurden keine Konten
+verbunden. Für die praktische Aufnahme
+
+24
+00:01:51,000 --> 00:01:57,000
+fehlen freigegebene Konten bei beiden
+Anbietern und zwei leere Testordner.
+
+25
+00:01:57,000 --> 00:02:02,000
+Den Download für macOS findest du auf
+opencommander Punkt top.

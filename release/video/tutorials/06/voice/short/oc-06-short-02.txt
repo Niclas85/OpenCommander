@@ -1,0 +1,1 @@
+Öffne rechts die freigegebene SMB-Testfreigabe.

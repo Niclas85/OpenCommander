@@ -1,0 +1,1 @@
+Prüfe die Datei beim Zielanbieter. Erst dann ist der Upload bestätigt.

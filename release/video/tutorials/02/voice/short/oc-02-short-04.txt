@@ -1,0 +1,1 @@
+OpenCommander zeigt die Quelle und das Album gleichzeitig. Prüfe die Namen in beiden Listen.

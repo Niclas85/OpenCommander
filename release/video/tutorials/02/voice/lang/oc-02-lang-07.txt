@@ -1,0 +1,1 @@
+Öffne dieselben Ordner in OpenCommander, links Reisebilder und rechts Alpen. Beide Pfadfelder bleiben während der Auswahl sichtbar.

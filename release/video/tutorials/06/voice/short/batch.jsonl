@@ -1,0 +1,5 @@
+{"id": "oc-06-short-01", "start": 0, "end": 4, "target_seconds": 4, "text_file": "oc-06-short-01.txt", "wav": "oc-06-short-01.wav", "text": "Die Testdatei ist in der NAS-Freigabe angekommen."}
+{"id": "oc-06-short-02", "start": 4, "end": 11, "target_seconds": 7, "text_file": "oc-06-short-02.txt", "wav": "oc-06-short-02.wav", "text": "Öffne rechts die freigegebene SMB-Testfreigabe."}
+{"id": "oc-06-short-03", "start": 11, "end": 18, "target_seconds": 7, "text_file": "oc-06-short-03.txt", "wav": "oc-06-short-03.wav", "text": "Wähle Test Punkt Text und kopiere die Datei nach rechts."}
+{"id": "oc-06-short-04", "start": 18, "end": 25, "target_seconds": 7, "text_file": "oc-06-short-04.txt", "wav": "oc-06-short-04.wav", "text": "Öffne die Datei am Ziel. Bei einem Fehler prüfst du zuerst die Verbindung."}
+{"id": "oc-06-short-05", "start": 25, "end": 30, "target_seconds": 5, "text_file": "oc-06-short-05.txt", "wav": "oc-06-short-05.wav", "text": "Den Download für Linux findest du auf opencommander Punkt top."}

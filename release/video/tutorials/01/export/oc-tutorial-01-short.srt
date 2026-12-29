@@ -1,0 +1,29 @@
+1
+00:00:00,000 --> 00:00:04,000
+Drei Kopien im Album. Die Originale
+bleiben in Reisebilder.
+
+2
+00:00:04,000 --> 00:00:10,000
+Öffne Vorschau und wechsle zum nächsten
+Motiv.
+
+3
+00:00:10,000 --> 00:00:15,000
+Wähle Kopieren. Markiere die drei Fotos
+mit der Befehlstaste.
+
+4
+00:00:15,000 --> 00:00:20,000
+Ziehe die Auswahl in die rechte Liste und
+lass los.
+
+5
+00:00:20,000 --> 00:00:25,000
+Prüfe drei Kopien rechts und fünf
+Originale links.
+
+6
+00:00:25,000 --> 00:00:30,000
+Den Download für macOS findest du auf
+opencommander Punkt top.

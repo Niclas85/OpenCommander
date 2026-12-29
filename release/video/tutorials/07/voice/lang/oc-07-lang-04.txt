@@ -1,0 +1,1 @@
+Suche im Ziel die drei erwarteten Dateinamen. Sind sie vorhanden, prüfe bei Bedarf die Originale in der Quelle.

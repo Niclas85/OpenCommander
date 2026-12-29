@@ -1,0 +1,1 @@
+NTFS-Schreiben braucht Apple Silicon und macOS 15.4 oder neuer.

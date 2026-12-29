@@ -1,0 +1,1 @@
+Lade den Zielordner in der Oberfläche des Zielanbieters neu. Öffne Test Punkt Text dort und vergleiche Inhalt und Grösse. Das bestätigt den Test.

@@ -1,0 +1,1 @@
+Schliesse den Text und warte bis alle Transfers beendet sind. Wirf den Datenträger aus und prüfe, ob er aus der Liste verschwindet.

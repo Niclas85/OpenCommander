@@ -1,0 +1,1 @@
+Aktiviere rechts den Zielbereich. Öffne Verbindungen und wähle den SMB-Weg, den dieser Linux-Build in deiner Desktop-Umgebung anbietet.

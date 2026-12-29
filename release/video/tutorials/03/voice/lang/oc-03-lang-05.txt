@@ -1,0 +1,1 @@
+Das Paket enthält die FSKit-Erweiterung OpenCommander NTFS 2. Laut Anleitung aktivierst du sie in den Dateisystemerweiterungen und bestätigst bei Bedarf den Hilfsdienst.

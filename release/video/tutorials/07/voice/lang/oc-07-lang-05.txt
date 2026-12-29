@@ -1,0 +1,1 @@
+Bei OpenCommander bleiben Reisebilder und Alpen gleichzeitig sichtbar. Für wiederholte Kopien zwischen denselben Orten kann das praktisch sein.

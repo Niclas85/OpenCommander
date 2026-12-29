@@ -1,0 +1,1 @@
+Nimble Commander bietet laut Projekt zwei Bereiche und viele Tastaturfunktionen. Der Mac App Store führt es als kostenlos. Das Repository nennt die GPL drei.
