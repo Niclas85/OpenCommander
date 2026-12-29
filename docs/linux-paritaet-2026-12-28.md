@@ -267,6 +267,39 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Gleichzeitiger Schlüsselbundzugriff
+
+AUTH-07 und AUTH-12, Linux 0.3.25rc15 x86_64. Build
+`91221d0be51c1248451857a1a0b5b891e0c1b874`, GitHub
+`fbf26d402560aece2eeb432c5ba1d8f92add9703`, gleicher Dateibaum.
+Paket-SHA-256 `327ca91853cbd2ffd61dc5ffe6d885b456c9d0c7b556fb467bec1f58320639f0`. Paketprüfung bestanden.
+
+Vor der Korrektur wartete die Verbindungsprüfung eines zweiten Kontos auf
+die ausstehende Schlüsselbundabfrage des ersten Kontos. Der Qt-Test erreichte
+sein Zeitlimit. Die Sperre gilt nun pro Sitzungspfad. Gleichzeitige Anfragen
+für dieselbe Sitzung bleiben geordnet.
+
+* test_cloud_status_during_another_accounts_keyring_lookup — Konto B erschien
+  im gefilterten Dialog als aktiv, während A noch geprüft wurde. Für A gab es
+  trotz zweier Aufrufer nur einen Schlüsselbundabruf. Kein Anmeldedialog.
+* test_pending_keyring_write_does_not_delay_other_profiles — Während die
+  Speicherung von A wartete, wurde B gespeichert. Nach einem kontrollierten
+  Fehler bei A gelang der erneute Versuch. Nach Entfernen beider temporären
+  Sitzungsdateien stimmten beide wiederhergestellten Testkonfigurationen
+  bytegenau. Beide automatisierten Fälle nutzten einen Testadapter.
+
+**Paketmodule mit GNOME-Schlüsselbund.** Ein isolierter D-Bus und ein
+privater GNOME-Schlüsselbund unter /dev/shm enthielten zwei synthetische
+Dropbox-Profile. Die Qt-Oberfläche, der Sitzungsspeicher und die
+Secret-Service-Brücke stammten aus dem geprüften Paket. Ein Testhelfer
+hielt den ersten Abruf vor dem Aufruf der Brücke an. Die Anmeldung von B
+wurde währenddessen aus dem Schlüsselbund geladen. Anschliessend waren
+beide Profile aktiv. Jeder Eintrag wurde für die Statusprüfung genau einmal
+gelesen. Eine unabhängige Kontrolle bestätigte beide gespeicherten Inhalte.
+Der Anbieterstatus wurde simuliert. Kein Zugriff auf persönliche Konten,
+kein Rechnerneustart und kein Widerruf. Beide Hauptfälle bleiben im
+Zusatzabgleich teilweise offen.
+
 ## Zwei Konten nach Neustart des Schlüsselbunds
 
 AUTH-07 und AUTH-12, 29. Dezember. Linux x86_64 0.3.25rc15, GitHub

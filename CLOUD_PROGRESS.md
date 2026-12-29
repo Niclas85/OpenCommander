@@ -7,6 +7,12 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Gleichzeitiger Schlüsselbundzugriff](docs/linux-paritaet-2026-12-28.md#gleichzeitiger-schlüsselbundzugriff) – Eine blockierte
+Schlüsselbundanfrage hielt die Statusprüfung anderer Konten auf. Die App
+sperrt jetzt nur den betroffenen Sitzungspfad. Zwei neue automatisierte
+Tests und die Prüfung der eingebetteten Module mit privatem
+GNOME-Schlüsselbund bestanden.
+
 [Netzpfade und Fortschritt bei SMB](docs/linux-paritaet-2026-12-28.md#netzpfade-und-fortschritt-bei-smb) – Verspätete Antworten,
 gespeicherte Pfade und Wiederaufnahme mit 14 geprüften Dateien belegt.
 Bei der Prüfung eines Anbieterziels zeigt die Karte erst nach Abschluss
