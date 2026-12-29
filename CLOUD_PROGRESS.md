@@ -118,6 +118,12 @@ Datei, Ordnerinhalt und unveränderter Kontrolle belegt. Beide OneDrive-Serien
 mit je fünf Ordnern sind wieder vorhanden. iCloud verlangt im Browser eine
 Anmeldung. Die App-Verbindung konnte die Kontrolle weiterhin lesen.
 
+**Schlüsselbund** – Die bestätigte Anmeldung bleibt bei Speicherproblemen
+bis zum erneuten Speichern oder bewussten Verwerfen im Dialog erhalten.
+[Vier neue Varianten und isolierter Paketnachweis](docs/linux-paritaet-2026-12-28.md).
+Keine neue Anbieter-Liveprüfung.
+
+
 ## Linux-Abgleich vom 28. Dezember 2026
 
 [TRASH-11 nach der Wiederherstellung](docs/linux-paritaet-2026-12-28.md#trash-11-nach-wiederherstellung-mit-unveränderter-anbieter-id)

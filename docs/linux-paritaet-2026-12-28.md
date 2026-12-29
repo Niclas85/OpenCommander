@@ -3,6 +3,28 @@
 Der Stand mit 179 historischen Abnahmen und zwölf Ausnahmen bleibt getrennt
 vom aktuellen Nachtest. Die beiden Register enthalten 191 und 300 Zeilen mit Fall-IDs.
 
+## 29. Dezember – Bestätigte Anmeldung bei gesperrtem Schlüsselbund
+
+Entwicklungsbranch `d92e3d1b4fae96a1ca5278ff25c6c0e8aa8fbc96`, identischer
+Baum zum lokalen Build `9af01cbcf49214bb202001b25c3836f4c1276b36`.
+Linux x86_64 0.3.25rc15, TAR.GZ SHA-256
+`a088ac224bb49e7d688eeab68b8caf9f2a0b05fa4eecf736ab2a4f0583b8de4d`.
+
+- Vier neue Varianten von `test_keyring_retry_keeps_completed_browser_login`
+  mit synthetischem Dropbox-Backend scheiterten zuvor und bestehen nach der
+  Änderung. Hauptfenster schliessen zeigt die ausstehende Anmeldung wieder.
+  Dialog schliessen und Escape fragen vor dem Verwerfen nach. Bei Ablehnung
+  gelingt der zweite Speicherversuch ohne zweite Browserfreigabe. Bewusstes
+  Verwerfen entfernt die temporäre Datei. Sprachprüfung für 20 Sprachen bestanden.
+- Entpacktes Programm unter Xvfb/Openbox, privater D-Bus, Secret Service
+  unerreichbar. Die Steuerung erreichte den Dropbox-Eintrag nicht. Über den
+  iCloud-Assistenten mit simuliertem Backend erschienen nach Escape und Alt+F4
+  die Rückfragen. Eingabe auf «Nein» und Escape behielten die temporäre Sitzung.
+  Ein einziger Anmeldeaufruf, kein Testgeheimnis in settings.ini.
+- Der Schutz gilt während der laufenden Sitzung. Vor erfolgreichem Speichern
+  ist ein Rechnerneustart nicht abgesichert. Kein zusätzlicher Live-Fall,
+  keine Änderung an den 179 Abnahmen oder zwölf Ausnahmen.
+
 ## Abgleich der Register am 29. Dezember
 
 Die Spalte «Ubuntu-Stand 2026-12-24» in der [Hauptmatrix](linux-abnahmefaelle.csv)
