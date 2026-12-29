@@ -15009,6 +15009,73 @@ def test_transfers_default_to_single_rows_and_panel_height_stays_adjustable(wind
     window.transfers.clear_completed()
 
 
+def test_clear_completed_keeps_live_and_paused_jobs_and_both_panes_current(window, app, monkeypatch):
+    import threading
+    from opencommander.operations import FileEngine
+
+    left, right = window.panes
+    queue = window.transfers
+    store = window.engine.transfers
+    done, other, active, paused = [left.directory / name for name in
+                                  ('Grüße.txt', 'second.txt', 'active.txt', 'paused.txt')]
+    for path in (other, active, paused):
+        path.write_text(path.stem)
+    pending = store.create([paused], right.directory, 'keep')
+    pending['status'] = 'paused'
+    store.save(pending)
+    saved = store.get(pending['id'])
+    window.settings.setValue('transfer_manual_pause/' + saved['id'], True)
+    queue.add(saved)
+    entered, release = threading.Event(), threading.Event()
+    original = FileEngine.copy_file
+
+    def hold_active_copy(engine, src, dst):
+        if src == active and engine.resuming_copy:
+            entered.set()
+            assert release.wait(20)
+        return original(engine, src, dst)
+
+    def current():
+        return all({row.name for row in pane.model.entries} ==
+                   {path.name for path in pane.directory.iterdir() if not path.name.startswith('.')}
+                   for pane in (left, right))
+
+    monkeypatch.setattr(FileEngine, 'copy_file', hold_active_copy)
+    queue.parallel.setValue(2)
+    try:
+        window.transfer(paths=[active], directory=right.directory)
+        wait(app, entered.is_set)
+        running, = queue.active
+        for count, path in enumerate((done, other), 1):
+            window.transfer(paths=[path], directory=right.directory)
+            wait(app, lambda: len(store.finished_cards()) == count and
+                 sum(card.state == 'complete' for card in queue.cards.values()) == count)
+        snapshot = [record['id'] for record in window.engine.history]
+        copied = {str(right.directory / path.name) for path in (done, other)}
+        history = [item['id'] for item in window.engine.history
+                   if any(row.get('destination') in copied for row in item.get('records', []))]
+        assert len(history) == 2 and len(queue.cards) == 4
+        queue.clear_button.click()
+        assert set(queue.cards) == {running, saved['id']}
+        assert queue.cards[running].state == 'running' and queue.cards[saved['id']].state == 'paused'
+        assert store.get(saved['id']) == saved and not store.finished_cards()
+        assert [record['id'] for record in window.engine.history] == snapshot
+        wait(app, current)
+        for path in (done, other):
+            assert (right.directory / path.name).read_bytes() == path.read_bytes()
+    finally:
+        release.set()
+    wait(app, lambda: not window.busy)
+    assert (right.directory / active.name).read_bytes() == active.read_bytes()
+    for identifier in history:
+        window.undo(identifier)
+        wait(app, lambda: not window.busy and current())
+    assert {row.name for row in right.model.entries} == {active.name}
+    assert all(not (right.directory / path.name).exists() for path in (done, other, paused))
+    assert all(path.is_file() for path in (done, other, active, paused))
+    assert store.get(saved['id']) == saved
+
+
 def test_transfer_filters_and_clear_completed_remove_obsolete_pages(window, app):
     window.change_language('de')
     overview = window.transfers
