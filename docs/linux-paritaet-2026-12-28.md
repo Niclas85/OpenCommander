@@ -267,6 +267,43 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## REG-DROP-06
+
+Linux x86_64, 0.3.25rc15, GitHub 242f7fb013097a00adbd018ad573f39babdf81d0,
+lokaler Build 70ac07c19291aa9c066f732152cf6779c5cf65f2. Paket SHA-256
+d5457414fb506db280f75f8742e3697ae67872edf2a303c9ea1175b17df91b5b.
+
+Der erste Klick auf Rückgängig funktionierte bereits vor der Änderung.
+Beim Ziehen einer Cloud-Datei auf eine lokale Unterordnerzeile lief die
+Namensprüfung aber im GUI-Thread. Der Test mit verzögerter Antwort fand
+keine sichtbare Abbruchschaltfläche. Die Prüfung nutzt jetzt den vorhandenen
+Hintergrundauftrag. Abbrechen verwirft die spätere Antwort der alten Prüfung.
+
+Drei Varianten von linux/tests/test_ui.py::test_cloud_drop_immediate_undo
+bestanden im isolierten X11-Fenster mit simulierter OneDrive-Liste und
+synthetischen Dateiinhalten. Direkt nach dem Drop reagierte die Werkzeugleiste.
+Nach Abbruch blieben Ziel und Historie leer. Beim zweiten Drop entstand trotz
+verspäteter erster Antwort genau ein Eintrag. Die Rücknahme über die Historie
+gelang ohne Zwischenklick in die Dateiliste und nach erneutem Öffnen des Fensters.
+
+Zusätzlicher Prozesswechsel im privaten Profil zwischen Qt-Lauf mit den Modulen
+aus dem Paket und Start der entpackten ausführbaren Datei. Die Frage nach dem
+Standard-Dateimanager wurde abgelehnt. Rückgängig in der wiederhergestellten
+Historie entfernte die öffentliche Kopie. SHA-256 von Kopie und erhaltener Quelle
+edfa1616ee36eb69e3c8d42da305ddb3e3875d86c4a1fc619d746dafee0a31df,
+Kontrolldatei 6ca7ea2feefc88ecb5ed6356ed963f47dc9137f82526fdd25d618ea626d0803f.
+
+Separat übernommene Exportbelege mit geprüftem Zielnamen und Inhalt in Nautilus
+
+- FILE-13-live-onedrive-external-shift/acceptance.json, Wayland, b7f72f3d,
+  Paket 843e63d0700f62859fd56cbb5a4201cd12c02dbfb04643a66c997a9fe030c152.
+  Live-OneDrive, Anbieter-ID und Quelle blieben erhalten. Ziel-SHA-256
+  bf481788e6c976ced331ea9a81e4e1f53586266d4dc02113d4981ebfe18056d1.
+- FILE-13-ARCH-09-X11/acceptance.json, archive-file, 090ec86f,
+  Paket 3169ac3861f8a5a9a1417892e79221a0a59cef5eebf7c38a5a8cb972b88da073.
+  ZIP-Mitglied bytegleich, Archiv und Kontrolle unverändert. SHA-256
+  49e6154cac6c485620d71503d8d0fec51e09b775ae9157c6a56699fbf68ea84e.
+
 ## Ortssuche beim Aktualisieren
 
 PROP-07, GitHub dd5b2ffd5a805789bbb91f162c7a447e830a9daa, lokaler Build 14ced80a5c22085700648e9324c92673d46ba700.

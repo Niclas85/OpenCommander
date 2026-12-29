@@ -7,6 +7,10 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[REG-DROP-06](docs/linux-paritaet-2026-12-28.md#reg-drop-06) – Eine langsame Prüfung des lokalen Zielordners
+lässt sich bei einem Cloud-Drop abbrechen. Nach der Wiederholung bleibt genau
+eine Kopie, die auch nach einem Neustart rückgängig gemacht werden kann.
+
 [Ortssuche beim Aktualisieren](docs/linux-paritaet-2026-12-28.md#ortssuche-beim-aktualisieren) – PROP-07 behält den Filter bei einem Namenswechsel.
 Für REG-NAS-20 wurde der bestehende Ubuntu-Nachweis übernommen.
 
