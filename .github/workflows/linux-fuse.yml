@@ -78,17 +78,48 @@ jobs:
                       assert sum(' - fuse.rclone ' in l for l in Path('/proc/self/mountinfo').read_text().splitlines())==1
                       assert hashlib.sha256((mount/download).read_bytes()).hexdigest()==remote_before[download]
                       assert config.read_bytes()==config_bytes
+                  def status(expected):
+                      from desktop_drag import nodes
+                      known=[expected,'The connection changed. Reopen the location.','Wait for the current file operation or connection.',
+                             'Disconnecting…','Disconnected. The location is saved.', 'Location is busy and could not be disconnected.']
+                      seen=set()
+                      def probe():
+                          for app in pyatspi.Registry.getDesktop(0):
+                              if not app or 'opencommander' not in app.name.casefold():
+                                  continue
+                              for node in nodes(app):
+                                  try:
+                                      if node.getRole()!=pyatspi.ROLE_LABEL or not node.getState().contains(pyatspi.STATE_SHOWING):
+                                          continue
+                                      values=[node.name or '']
+                                      try:
+                                          values.append(node.queryText().getText(0,-1))
+                                      except Exception:
+                                          pass
+                                      for value in values:
+                                          if value in known and value not in seen:
+                                              seen.add(value)
+                                              print('Status',value,flush=True)
+                                          if value==expected:
+                                              return True
+                                  except Exception:
+                                      continue
+                      until(expected,probe,timeout=18)
                   verify()
+                  info,=[l.split(' - ')[1].split()[1] for l in Path('/proc/self/mountinfo').read_text().splitlines() if ' - fuse.rclone ' in l]
+                  print('FUSE source identifier matches',info.partition(':')[0]==mount.name,'has option suffix', '{' in info.partition(':')[0],
+                        'prefix matches',info.startswith(mount.name),'directory matches',info.endswith(':/data'),flush=True)
                   click(visible_file(download,'right')[1])
                   with (mount/download).open('rb') as busy:
                       action('End')
-                      control('Location is busy and could not be disconnected.')
+                      print('After confirmation mounted',mount.is_mount(),flush=True)
+                      status('Location is busy and could not be disconnected.')
                       verify()
                       assert visible_file(download,'right')[0].getState().contains(pyatspi.STATE_SELECTED)
                       print('Busy disconnect preserved mount, selected file and config',flush=True)
                   action('End')
                   until('idle unmount',lambda:not mount.is_mount(),timeout=25)
-                  control('Disconnected. The location is saved.')
+                  status('Disconnected. The location is saved.')
                   print('Idle disconnect passed',flush=True)
                   action('Home')
                   until('remount',lambda:mount.is_mount(),timeout=35)
