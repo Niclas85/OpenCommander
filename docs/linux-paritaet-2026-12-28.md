@@ -530,6 +530,27 @@ Ausgangszustand überein.
 - [Prüfprotokoll mit drei Inhaltsprüfsummen](linux-nachweise-2026-12-28/trash-11-google-fuse.json)
 - [Wiederherstellung über die Google Drive API](https://developers.google.com/workspace/drive/api/guides/delete)
 
+## pCloud-EU-Papierkorb im installierten Linux-Paket
+
+Im Ubuntu-X11-Paket `5a85040` öffnete der gespeicherte
+pCloud-EU-QA-Ort einen echten rclone-FUSE-Mount. Die Auswahl
+aus Testdatei und Ordner mit Unterdatei wurde per Entf in den
+pCloud-Papierkorb verschoben. Die Historie bestätigte beide
+Aktionen ohne lokale Wiederherstellungskopie. Nach Aktualisieren
+blieb die unmarkierte Kontrolle sichtbar und ihr Inhalt unverändert.
+
+Der Aufruf zur Berechnung des Wiederherstellungspfads über die
+EU-API antwortete mit HTTP 404. Im Browser-Papierkorb wurden
+beide Testzeilen über ihre zuvor gesicherten pCloud-IDs zugeordnet
+und einzeln wiederhergestellt. Beide Bestätigungen erschienen,
+danach fehlten diese IDs im Papierkorb. Am ursprünglichen
+QA-Ort stimmten beide wiederhergestellten IDs, die Ordnerstruktur
+und alle drei Inhaltsprüfsummen einschliesslich der Kontrolle.
+
+- Paket-SHA-256 `1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001`
+- [Prüfprotokoll mit drei Inhaltsprüfsummen](linux-nachweise-2026-12-28/trash-11-pcloud-fuse.json)
+- [pCloud-Dokumentation zum Wiederherstellungspfad](https://docs.pcloud.com/methods/trash/trash_restorepath.html)
+
 ## Rückmeldung bei nicht unterstütztem Ziehen
 
 Ergänzung zu REG-DROP-03. Bietet eine Desktop-App beim Ziehen nur

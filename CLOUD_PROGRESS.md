@@ -29,6 +29,8 @@ Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
 [Google-Drive-Papierkorb im installierten Linux-Paket](docs/linux-paritaet-2026-12-28.md#google-drive-papierkorb-im-installierten-linux-paket) – Datei und Ordner über echten FUSE-Mount in den Anbieter-Papierkorb verschoben und am ursprünglichen Ort wiederhergestellt. Unveränderte Kontrolle, IDs und drei Inhaltsprüfsummen bestätigt.
 
+[pCloud-EU-Papierkorb im installierten Linux-Paket](docs/linux-paritaet-2026-12-28.md#pcloud-eu-papierkorb-im-installierten-linux-paket) – Datei und Ordner über echten FUSE-Mount in den Anbieter-Papierkorb verschoben. Beide exakten IDs im Browser nachgewiesen und wiederhergestellt. Struktur, IDs und drei Prüfsummen stimmen.
+
 [Wiederhergestellte iCloud-Dateien nach App-Neustart](docs/linux-paritaet-2026-12-28.md#wiederhergestellte-icloud-dateien-nach-app-neustart) – Der gespeicherte Tab wurde aus dem flüchtigen Testprofil automatisch erneut eingebunden. Aktualisieren und Neustart bestätigten dieselben drei Prüfsummen.
 
 [Nicht unterstütztes Ziehen](docs/linux-paritaet-2026-12-28.md#rückmeldung-bei-nicht-unterstütztem-ziehen) – Der Dateibereich erklärt abgewiesene Text- und Weblink-Angebote in der gewählten App-Sprache.

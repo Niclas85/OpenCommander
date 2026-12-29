@@ -1,0 +1,25 @@
+{
+  "case": "TRASH-11",
+  "provider": "pCloud EU",
+  "build": "5a8504075642015602c9bf3d382f4d5a1a2f11f7",
+  "package_sha256": "1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001",
+  "surface": "installed Ubuntu X11 package with private rclone-FUSE",
+  "result": "passed",
+  "last_stage": "restored exact pCloud EU items and verified structure and bytes",
+  "fuse_mount_verified": true,
+  "installed_app_confirmed": 2,
+  "provider_history_without_backup": true,
+  "control_remained": true,
+  "selected_folders_absent_after_refresh": true,
+  "both_ids_confirmed_in_provider_trash": true,
+  "browser_confirmed_two_restorations": true,
+  "browser_rows_absent_after_restore": true,
+  "restored_objects": 2,
+  "all_synthetic_bytes_and_restored_ids_equal": true,
+  "sha256": {
+    "Delete.txt": "7ee297a1151a3a9e2d159dae7740e23ba9e5e104070c264c4c99629e62716fa3",
+    "Folder/Nested.txt": "2baaf78ab9cc7a50426cc5dda77b48c42d3eb89d7ffa5d803ee422ceff15b74d",
+    "Keep.txt": "1f5be1fb66207028c9b2619ee32bdbd390a47cc293d2d42a0023001503346cf5"
+  },
+  "api_restore_path_probe_http": 404
+}
