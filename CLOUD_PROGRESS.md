@@ -21,6 +21,8 @@ Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
 [REG-DROP-03](docs/linux-paritaet-2026-12-28.md#ordner-und-datei-gemeinsam-ziehen) – Gemischte Auswahl intern kopiert, verschoben und zurückgenommen. Die vollständigen externen Varianten bleiben offen.
 
+[Gemischte Auswahl mit Nautilus](docs/linux-paritaet-2026-12-28.md#gemischte-auswahl-mit-nautilus) – Unter Ubuntu X11 in beide Richtungen kopiert und nach OpenCommander verschoben. Leerer Unterordner und SHA-256 im Paket geprüft.
+
 [Trefferpfade bei gleichen Dateinamen](docs/linux-paritaet-2026-12-28.md#trefferpfade-bei-gleichen-dateinamen) – Suchtreffer zeigen den unterscheidenden Ordner in einer eigenen Zeile. Öffnen des gewählten Treffers bei 200 Prozent geprüft.
 
 [REG-NAV-01 bei 200 Prozent](docs/linux-paritaet-2026-12-28.md#ordnerverknüpfung-bei-hoher-skalierung) – Lokaler Unicode-Ordneralias und zweiter Dateibereich im Paket geprüft. Die sichtbare Orte-Scrollleiste war mit der Maus bedienbar.

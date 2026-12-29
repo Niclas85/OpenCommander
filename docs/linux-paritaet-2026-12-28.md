@@ -409,7 +409,21 @@ einer zweiten externen Desktop-App bleibt offen.
 
 ## Ordner und Datei gemeinsam ziehen
 
-**REG-DROP-03.** Gemischte Auswahl aus Datei und Ordner samt Unterordner per Mausgeste auf eine Ordnerzeile im anderen Dateibereich abgelegt. Kopieren, Verschieben und Rückgängig im Quell- und Pakettest bestätigt. Frühere native Nachweise zeigen OneDrive-Export unter Wayland und ZIP-Export unter X11 nach Nautilus. Die vollständige externe Kombination aus Ordner, Datei und Mehrfachauswahl mit zweiter Desktop-App sowie die Fehlermeldung bei nicht unterstütztem Format bleiben offen.
+**REG-DROP-03.** Gemischte Auswahl aus Datei und Ordner samt Unterordner per Mausgeste auf eine Ordnerzeile im anderen Dateibereich abgelegt. Kopieren, Verschieben und Rückgängig im Quell- und Pakettest bestätigt. Frühere native Nachweise zeigen OneDrive-Export unter Wayland und ZIP-Export unter X11 nach Nautilus. Weitere externe Kombinationen sind unten und im Ubuntu-CI-Protokoll dokumentiert.
+
+### Gemischte Auswahl mit Nautilus
+
+Im entpackten Linux-Paket `5a8504075642015602c9bf3d382f4d5a1a2f11f7`
+wurde eine Datei zusammen mit einem Ordner per Strg nach Nautilus
+kopiert. In der Gegenrichtung kopierte Strg die gemischte Auswahl
+und Umschalt verschob sie in den rechten Dateibereich. Die Dateien
+stimmten jeweils per SHA-256 überein. Der leere Unterordner, die
+verschachtelte Datei und vorhandene Zieldateien blieben wie erwartet
+erhalten. Die Prüfung lief mit Mausgesten in einer privaten
+Ubuntu-X11-Sitzung. Der Ordnertransfer mit Thunar und die noch nicht
+belegten Cloud-Exporte bleiben offen.
+
+[Manifeste für alle drei Ziehgesten](linux-nachweise-2026-12-28/file13-nautilus-mixed.json)
 
 In der privaten Ubuntu-X11-Sitzung lief die Mausgeste mit den
 eingebetteten Paketmodulen `bc25f57afdbf03214376f7150f3f7a8225014735`, Archiv-SHA-256

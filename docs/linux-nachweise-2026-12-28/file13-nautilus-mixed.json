@@ -1,0 +1,77 @@
+{
+  "commit": "5a8504075642015602c9bf3d382f4d5a1a2f11f7",
+  "package_sha256": "1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001",
+  "frontend": "installed archive, private Ubuntu X11 and Nautilus",
+  "scenarios": {
+    "OpenCommander to Nautilus, mixed copy": {
+      "source": {
+        "Outward Folder": "directory",
+        "Outward Folder/Empty": "directory",
+        "Outward Folder/Nested": "directory",
+        "Outward Folder/Nested/Payload.txt": "5dff498053914e8b9b37085e2b4dfae245c7c8ecd5f6f15ce2b11972f586f735",
+        "Outward.txt": "c75111a2625e830f379b31ddd61b1ec2d9a8bd183cc03d64c021558fdf080276"
+      },
+      "destination": {
+        "Inward Folder": "directory",
+        "Inward Folder/Empty": "directory",
+        "Inward Folder/Nested": "directory",
+        "Inward Folder/Nested/Payload.txt": "53b6a19cde52c94dc02c13db6a69f565e6755e53c69d1dac6e69305ec937d682",
+        "Inward.txt": "1f1a184ec600ad353f76f16860a71537ada98d4b8925d0b5b405eb0c2ba6c52f",
+        "Outward Folder": "directory",
+        "Outward Folder/Empty": "directory",
+        "Outward Folder/Nested": "directory",
+        "Outward Folder/Nested/Payload.txt": "5dff498053914e8b9b37085e2b4dfae245c7c8ecd5f6f15ce2b11972f586f735",
+        "Outward.txt": "c75111a2625e830f379b31ddd61b1ec2d9a8bd183cc03d64c021558fdf080276"
+      },
+      "expected_payload": {
+        "Outward Folder": "directory",
+        "Outward Folder/Empty": "directory",
+        "Outward Folder/Nested": "directory",
+        "Outward Folder/Nested/Payload.txt": "5dff498053914e8b9b37085e2b4dfae245c7c8ecd5f6f15ce2b11972f586f735",
+        "Outward.txt": "c75111a2625e830f379b31ddd61b1ec2d9a8bd183cc03d64c021558fdf080276"
+      }
+    },
+    "Nautilus to OpenCommander, mixed copy": {
+      "source": {
+        "Inward Folder": "directory",
+        "Inward Folder/Empty": "directory",
+        "Inward Folder/Nested": "directory",
+        "Inward Folder/Nested/Payload.txt": "53b6a19cde52c94dc02c13db6a69f565e6755e53c69d1dac6e69305ec937d682",
+        "Inward.txt": "1f1a184ec600ad353f76f16860a71537ada98d4b8925d0b5b405eb0c2ba6c52f"
+      },
+      "destination": {
+        "Inward Folder": "directory",
+        "Inward Folder/Empty": "directory",
+        "Inward Folder/Nested": "directory",
+        "Inward Folder/Nested/Payload.txt": "53b6a19cde52c94dc02c13db6a69f565e6755e53c69d1dac6e69305ec937d682",
+        "Inward.txt": "1f1a184ec600ad353f76f16860a71537ada98d4b8925d0b5b405eb0c2ba6c52f",
+        "Target.txt": "e18b6f4917c63da71523fe5e2db9e6533f3267dff125068c14dae7f193035dc4"
+      },
+      "expected_payload": {
+        "Inward Folder": "directory",
+        "Inward Folder/Empty": "directory",
+        "Inward Folder/Nested": "directory",
+        "Inward Folder/Nested/Payload.txt": "53b6a19cde52c94dc02c13db6a69f565e6755e53c69d1dac6e69305ec937d682",
+        "Inward.txt": "1f1a184ec600ad353f76f16860a71537ada98d4b8925d0b5b405eb0c2ba6c52f"
+      }
+    },
+    "Nautilus to OpenCommander, mixed move": {
+      "source": {},
+      "destination": {
+        "Inward Folder": "directory",
+        "Inward Folder/Empty": "directory",
+        "Inward Folder/Nested": "directory",
+        "Inward Folder/Nested/Payload.txt": "53b6a19cde52c94dc02c13db6a69f565e6755e53c69d1dac6e69305ec937d682",
+        "Inward.txt": "1f1a184ec600ad353f76f16860a71537ada98d4b8925d0b5b405eb0c2ba6c52f",
+        "Target.txt": "e18b6f4917c63da71523fe5e2db9e6533f3267dff125068c14dae7f193035dc4"
+      },
+      "expected_payload": {
+        "Inward Folder": "directory",
+        "Inward Folder/Empty": "directory",
+        "Inward Folder/Nested": "directory",
+        "Inward Folder/Nested/Payload.txt": "53b6a19cde52c94dc02c13db6a69f565e6755e53c69d1dac6e69305ec937d682",
+        "Inward.txt": "1f1a184ec600ad353f76f16860a71537ada98d4b8925d0b5b405eb0c2ba6c52f"
+      }
+    }
+  }
+}
