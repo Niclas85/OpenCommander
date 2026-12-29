@@ -338,6 +338,8 @@ DESKTOP_LABELS = {
     'server_choose_key': ('Browse …', 'Auswählen …'),
     'server_start_folder': ('Initial folder', 'Startordner'),
     'webdav_already_saved': ('This WebDAV connection is already saved. Select it in saved connections.', 'Dieser WebDAV-Zugang ist bereits gespeichert. Wähle ihn in den gespeicherten Verbindungen aus.'),
+    'server_already_saved': ('This connection is already saved. Select it in saved connections.',
+                             'Diese Verbindung ist bereits gespeichert. Wähle sie in den gespeicherten Verbindungen aus.'),
     'server_saved_secret': ('Blank keeps saved credentials', 'Leer = gespeicherte Anmeldung verwenden'),
     'server_ftp_warning': ('FTP sends your password and files without encryption. Use SFTP or FTPS if possible.',
                            'FTP überträgt Passwort und Dateien unverschlüsselt. Verwende nach Möglichkeit SFTP oder FTPS.'),

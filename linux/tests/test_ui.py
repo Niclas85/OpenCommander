@@ -4291,6 +4291,49 @@ def test_webdav_existing_endpoint_does_not_duplicate_profiles(window, monkeypatc
     dialog.close()
 
 
+@pytest.mark.parametrize('kind', ['sftp', 'ftp', 'ftps'])
+@pytest.mark.parametrize('scenario', ['new_duplicate', 'edit_into_duplicate', 'same_profile', 'other_user', 'other_folder'])
+def test_file_server_reuses_matching_saved_place(window, monkeypatch, kind, scenario):
+    from opencommander import server_connections as server
+
+    window.online_locations()
+    dialog = window.online_dialog
+    profiles = []
+    for name, directory in [('original', 'first'), ('saved', 'second')]:
+        section, options = server.settings(kind, 'qa.example.org', server.DEFAULT_PORTS[kind],
+                                           'qa', 'password', directory=directory)
+        profile = dict(id='oc_' + name, kind=kind, name=name, **options)
+        profiles.append(profile)
+        server.write_config(dialog.default_config, profile['id'], section)
+    window.online_profiles = profiles[:]
+    previous = dialog.default_config.read_bytes()
+    dialog.reload('oc_original')
+    if scenario in ('edit_into_duplicate', 'same_profile'):
+        dialog.edit_saved()
+    else:
+        dialog.start_new(kind)
+    form = dialog.server_form
+    form.host.setText('QA.Example.ORG')
+    form.port.setValue(server.DEFAULT_PORTS[kind])
+    form.user.setText('other' if scenario == 'other_user' else 'qa')
+    form.directory.setText({'same_profile': 'first', 'other_folder': 'third'}.get(scenario, 'second'))
+    form.secret.setText('synthetic')
+    calls = []
+    monkeypatch.setattr(dialog, 'work', lambda *args: calls.append('save'))
+    monkeypatch.setattr(dialog, 'confirm_ftp', lambda: True)
+    dialog.connect_server()
+    assert dialog.default_config.read_bytes() == previous
+    assert window.online_profiles == profiles
+    if scenario in ('new_duplicate', 'edit_into_duplicate'):
+        assert not calls
+        assert dialog.status.text() == window.tr_key('server_already_saved')
+        assert dialog.saved.currentData() == profiles[1]
+        assert not form.secret.text() and not form.identifier
+    else:
+        assert calls == ['save']
+    dialog.close()
+
+
 @pytest.mark.skipif(os.name == 'nt', reason='Managed WebDAV is enabled on Linux')
 def test_webdav_dialog_authenticates_a_loopback_https_server_with_its_ca(window, app, monkeypatch, tmp_path):
     import configparser

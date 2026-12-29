@@ -1607,8 +1607,6 @@ class OnlineDialog(QDialog):
         except (ValueError, OSError) as error:
             self.status.setText(str(error))
             return
-        if kind == 'ftp' and not self.confirm_ftp():
-            return
         webdav = kind == 'webdav'
         if webdav:
             endpoint = urlsplit(section['url'])
@@ -1623,30 +1621,36 @@ class OnlineDialog(QDialog):
             identity = ('webdav_url', 'webdav_user', 'auth_mode', 'tls_ca_path', 'tls_ca_sha256')
             matching = [row for row in self.main.online_profiles if row['kind'] == 'webdav' and
                         all(profile.get(key) == row.get(key) for key in identity)]
-            same_profile = any(row['id'] == profile['id'] for row in matching)
-            if extra['auth_mode'] == 'password' and matching and not same_profile:
-                self.start_new('webdav')
-                if len(matching) == 1:
-                    self.reload(matching[0]['id'])
-                else:
-                    self.saved.setCurrentIndex(-1)
-                self.status.setText(self.main.tr_key('webdav_already_saved'))
-                return
-            if self.server_form.identifier:
-                if not same_profile or (extra['auth_mode'] == 'token' and secret):
-                    # A different endpoint or bearer identity must not retarget queued work.
-                    profile['id'] = 'oc_' + uuid.uuid4().hex
-                    profile['name'] = self.new_sign_in_name(profile['name'])
-                    existing_secret = False
-        elif self.server_form.identifier:
-            current = next((row for row in self.main.online_profiles if row['id'] == profile['id']), None)
+            duplicate_key = 'webdav_already_saved' if extra['auth_mode'] == 'password' else None
+        else:
             parser = configparser.ConfigParser(interpolation=None)
-            parser.read(self.config)
-            if (current is None or current.get('kind') != kind or not parser.has_section(profile['id']) or
-                    server.file_server_identity(current, parser[profile['id']]) != server.file_server_identity(profile, section)):
-                profile['id'] = 'oc_' + uuid.uuid4().hex
-                profile['name'] = self.new_sign_in_name(profile['name'])
-                existing_secret = False
+            try:
+                parser.read(self.config, encoding='utf-8')
+            except (configparser.Error, UnicodeError):
+                self.status.setText(self.main.tr_key('connection_changed'))
+                return
+            identity = server.file_server_identity(profile, section)
+            matching = [row for row in self.main.online_profiles
+                        if row['kind'] == kind and parser.has_section(row['id']) and
+                        server.file_server_identity(row, parser[row['id']]) == identity]
+            duplicate_key = 'server_already_saved'
+        same_profile = any(row['id'] == profile['id'] for row in matching)
+        if duplicate_key and matching and not same_profile:
+            self.start_new(kind)
+            if len(matching) == 1:
+                self.reload(matching[0]['id'])
+            else:
+                self.saved.setCurrentIndex(-1)
+            self.status.setText(self.main.tr_key(duplicate_key))
+            return
+        if self.server_form.identifier and (not same_profile or
+                                            (webdav and extra['auth_mode'] == 'token' and secret)):
+            # A different endpoint or bearer identity must not retarget queued work.
+            profile['id'] = 'oc_' + uuid.uuid4().hex
+            profile['name'] = self.new_sign_in_name(profile['name'])
+            existing_secret = False
+        if kind == 'ftp' and not self.confirm_ftp():
+            return
         if remote_location(mount_path(self.main.state_dir, profile['id'])):
             self.status.setText('Vor Änderungen an der Anmeldung bitte Trennen wählen / Disconnect before editing login')
             return
