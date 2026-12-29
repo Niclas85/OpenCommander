@@ -44,7 +44,8 @@
     "oauth_restart": "Neue Anmeldung beginnen",
     "loading": "Wird geladen…",
     "cancel_loading": "Laden abbrechen",
-    "manage_saved_connection": "Verbindung verwalten"
+    "manage_saved_connection": "Verbindung verwalten",
+    "server_ftp_warning": "FTP überträgt Passwort und Dateien unverschlüsselt. Verwende nach Möglichkeit SFTP oder FTPS."
   },
   "en": {
     "properties_archive_readonly": "read-only",
@@ -91,7 +92,8 @@
     "oauth_restart": "Start a new sign-in",
     "loading": "Loading…",
     "cancel_loading": "Cancel loading",
-    "manage_saved_connection": "Manage connection"
+    "manage_saved_connection": "Manage connection",
+    "server_ftp_warning": "FTP sends your password and files without encryption. Use SFTP or FTPS if possible."
   },
   "fr": {
     "properties_archive_readonly": "lecture seule",
@@ -138,7 +140,8 @@
     "oauth_restart": "Démarrer une nouvelle connexion",
     "loading": "Chargement…",
     "cancel_loading": "Annuler le chargement",
-    "manage_saved_connection": "Gérer la connexion"
+    "manage_saved_connection": "Gérer la connexion",
+    "server_ftp_warning": "FTP transmet votre mot de passe et vos fichiers sans chiffrement. Utilisez SFTP ou FTPS si possible."
   },
   "es": {
     "properties_archive_readonly": "solo lectura",
@@ -185,7 +188,8 @@
     "oauth_restart": "Iniciar una nueva sesión",
     "loading": "Cargando…",
     "cancel_loading": "Cancelar la carga",
-    "manage_saved_connection": "Gestionar conexión"
+    "manage_saved_connection": "Gestionar conexión",
+    "server_ftp_warning": "FTP envía la contraseña y los archivos sin cifrar. Si es posible, usa SFTP o FTPS."
   },
   "it": {
     "properties_archive_readonly": "sola lettura",
@@ -232,7 +236,8 @@
     "oauth_restart": "Avvia un nuovo accesso",
     "loading": "Caricamento…",
     "cancel_loading": "Annulla caricamento",
-    "manage_saved_connection": "Gestisci connessione"
+    "manage_saved_connection": "Gestisci connessione",
+    "server_ftp_warning": "FTP invia la password e i file senza crittografia. Se possibile, usa SFTP o FTPS."
   },
   "pt": {
     "properties_archive_readonly": "só de leitura",
@@ -279,7 +284,8 @@
     "oauth_restart": "Iniciar nova sessão",
     "loading": "A carregar…",
     "cancel_loading": "Cancelar carregamento",
-    "manage_saved_connection": "Gerir ligação"
+    "manage_saved_connection": "Gerir ligação",
+    "server_ftp_warning": "O FTP envia a palavra-passe e os ficheiros sem encriptação. Se possível, utilize SFTP ou FTPS."
   },
   "nl": {
     "properties_archive_readonly": "alleen-lezen",
@@ -326,7 +332,8 @@
     "oauth_restart": "Nieuwe aanmelding starten",
     "loading": "Laden…",
     "cancel_loading": "Laden annuleren",
-    "manage_saved_connection": "Verbinding beheren"
+    "manage_saved_connection": "Verbinding beheren",
+    "server_ftp_warning": "FTP verstuurt je wachtwoord en bestanden zonder versleuteling. Gebruik indien mogelijk SFTP of FTPS."
   },
   "zh-Hans": {
     "properties_archive_readonly": "只读",
@@ -373,7 +380,8 @@
     "oauth_restart": "重新开始登录",
     "loading": "正在加载…",
     "cancel_loading": "取消加载",
-    "manage_saved_connection": "管理连接"
+    "manage_saved_connection": "管理连接",
+    "server_ftp_warning": "FTP 会以明文传输密码和文件。请尽量使用 SFTP 或 FTPS。"
   },
   "ja": {
     "properties_archive_readonly": "読み取り専用",
@@ -420,7 +428,8 @@
     "oauth_restart": "新しくログインする",
     "loading": "読み込み中…",
     "cancel_loading": "読み込みをキャンセル",
-    "manage_saved_connection": "接続を管理"
+    "manage_saved_connection": "接続を管理",
+    "server_ftp_warning": "FTP はパスワードとファイルを暗号化せずに送信します。可能であれば SFTP または FTPS を使用してください。"
   },
   "ko": {
     "properties_archive_readonly": "읽기 전용",
@@ -467,7 +476,8 @@
     "oauth_restart": "새 로그인 시작",
     "loading": "불러오는 중…",
     "cancel_loading": "불러오기 취소",
-    "manage_saved_connection": "연결 관리"
+    "manage_saved_connection": "연결 관리",
+    "server_ftp_warning": "FTP는 비밀번호와 파일을 암호화하지 않고 전송합니다. 가능하면 SFTP 또는 FTPS를 사용하세요."
   },
   "ar": {
     "properties_archive_readonly": "للقراءة فقط",
@@ -514,7 +524,8 @@
     "oauth_restart": "بدء تسجيل دخول جديد",
     "loading": "جارٍ التحميل…",
     "cancel_loading": "إلغاء التحميل",
-    "manage_saved_connection": "إدارة الاتصال"
+    "manage_saved_connection": "إدارة الاتصال",
+    "server_ftp_warning": "يرسل FTP كلمة المرور والملفات دون تشفير. استخدم SFTP أو FTPS إن أمكن."
   },
   "hi": {
     "properties_archive_readonly": "केवल पढ़ने योग्य",
@@ -561,7 +572,8 @@
     "oauth_restart": "नया साइन इन शुरू करें",
     "loading": "लोड हो रहा है…",
     "cancel_loading": "लोड करना रद्द करें",
-    "manage_saved_connection": "कनेक्शन प्रबंधित करें"
+    "manage_saved_connection": "कनेक्शन प्रबंधित करें",
+    "server_ftp_warning": "FTP पासवर्ड और फ़ाइलें बिना एन्क्रिप्शन के भेजता है। हो सके तो SFTP या FTPS का उपयोग करें।"
   },
   "ru": {
     "properties_archive_readonly": "Только чтение",
@@ -608,7 +620,8 @@
     "oauth_restart": "Начать новый вход",
     "loading": "Загрузка…",
     "cancel_loading": "Отменить загрузку",
-    "manage_saved_connection": "Управление подключением"
+    "manage_saved_connection": "Управление подключением",
+    "server_ftp_warning": "FTP передаёт пароль и файлы без шифрования. По возможности используйте SFTP или FTPS."
   },
   "tr": {
     "properties_archive_readonly": "Salt okunur",
@@ -655,7 +668,8 @@
     "oauth_restart": "Yeni oturum aç",
     "loading": "Yükleniyor…",
     "cancel_loading": "Yüklemeyi iptal et",
-    "manage_saved_connection": "Bağlantıyı yönet"
+    "manage_saved_connection": "Bağlantıyı yönet",
+    "server_ftp_warning": "FTP, parolanızı ve dosyalarınızı şifrelemeden gönderir. Mümkünse SFTP veya FTPS kullanın."
   },
   "pl": {
     "properties_archive_readonly": "Tylko do odczytu",
@@ -702,7 +716,8 @@
     "oauth_restart": "Rozpocznij nowe logowanie",
     "loading": "Wczytywanie…",
     "cancel_loading": "Anuluj wczytywanie",
-    "manage_saved_connection": "Zarządzaj połączeniem"
+    "manage_saved_connection": "Zarządzaj połączeniem",
+    "server_ftp_warning": "FTP przesyła hasło i pliki bez szyfrowania. Jeśli to możliwe, użyj SFTP lub FTPS."
   },
   "id": {
     "properties_archive_readonly": "Hanya-baca",
@@ -749,7 +764,8 @@
     "oauth_restart": "Mulai proses masuk baru",
     "loading": "Memuat…",
     "cancel_loading": "Batalkan pemuatan",
-    "manage_saved_connection": "Kelola koneksi"
+    "manage_saved_connection": "Kelola koneksi",
+    "server_ftp_warning": "FTP mengirim kata sandi dan file tanpa enkripsi. Jika memungkinkan, gunakan SFTP atau FTPS."
   },
   "vi": {
     "properties_archive_readonly": "Chỉ đọc",
@@ -796,7 +812,8 @@
     "oauth_restart": "Bắt đầu đăng nhập mới",
     "loading": "Đang tải…",
     "cancel_loading": "Hủy tải",
-    "manage_saved_connection": "Quản lý kết nối"
+    "manage_saved_connection": "Quản lý kết nối",
+    "server_ftp_warning": "FTP gửi mật khẩu và tệp mà không mã hóa. Hãy dùng SFTP hoặc FTPS nếu có thể."
   },
   "th": {
     "properties_archive_readonly": "อ่านอย่างเดียว",
@@ -843,7 +860,8 @@
     "oauth_restart": "เริ่มลงชื่อเข้าใช้ใหม่",
     "loading": "กำลังโหลด…",
     "cancel_loading": "ยกเลิกการโหลด",
-    "manage_saved_connection": "จัดการการเชื่อมต่อ"
+    "manage_saved_connection": "จัดการการเชื่อมต่อ",
+    "server_ftp_warning": "FTP ส่งรหัสผ่านและไฟล์โดยไม่เข้ารหัส หากเป็นไปได้ให้ใช้ SFTP หรือ FTPS"
   },
   "uk": {
     "properties_archive_readonly": "Лише читання",
@@ -890,7 +908,8 @@
     "oauth_restart": "Розпочати новий вхід",
     "loading": "Завантаження…",
     "cancel_loading": "Скасувати завантаження",
-    "manage_saved_connection": "Керувати підключенням"
+    "manage_saved_connection": "Керувати підключенням",
+    "server_ftp_warning": "FTP передає пароль і файли без шифрування. За можливості використовуйте SFTP або FTPS."
   },
   "sv": {
     "properties_archive_readonly": "Skrivskyddad",
@@ -937,6 +956,7 @@
     "oauth_restart": "Starta ny inloggning",
     "loading": "Läser in…",
     "cancel_loading": "Avbryt inläsning",
-    "manage_saved_connection": "Hantera anslutning"
+    "manage_saved_connection": "Hantera anslutning",
+    "server_ftp_warning": "FTP skickar lösenord och filer utan kryptering. Använd SFTP eller FTPS om det är möjligt."
   }
 }

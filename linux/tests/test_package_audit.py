@@ -263,6 +263,21 @@ def test_publisher_audit_rejects_native_secret_and_escaping_link(tmp_path):
     assert 'forbidden-field' not in result.stdout and 'forbidden-field' not in result.stderr
 
 
+def test_linux_desktop_supplement_matches_shipped_catalog():
+    # Shallow CI checkouts need not contain the pinned macOS translation commit.
+    linux = Path(__file__).resolve().parents[1]
+    source = linux / 'docs/tools/desktop-supplement.json'
+    catalog = linux / 'opencommander/assets/desktop-localization.json'
+    supplement = json.loads(source.read_text(encoding='utf-8'))
+    locales = json.loads(catalog.read_text(encoding='utf-8'))['locales']
+    assert supplement.keys() == locales.keys()
+    assert 'server_ftp_warning' in supplement['en']
+    for language, labels in supplement.items():
+        assert labels.keys() == supplement['en'].keys(), language
+        actual = locales[language]['messages']
+        assert {key: actual[key] for key in labels} == labels, language
+
+
 def test_linux_package_audit_verifies_acceptance_matrices(tmp_path):
     root = Path(__file__).resolve().parents[2]
     docs = root / 'docs'

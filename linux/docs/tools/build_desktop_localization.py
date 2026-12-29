@@ -1315,6 +1315,8 @@ def build():
         extra = supplement[code]
         messages = {}
         for key, value in ordered_messages.items():
+            if key == 'connection_connect':
+                messages['server_ftp_warning'] = extra.pop('server_ftp_warning')
             messages[key] = value
             if key == 'device_ntfs_writable':
                 messages['properties_archive_readonly'] = extra.pop('properties_archive_readonly')
