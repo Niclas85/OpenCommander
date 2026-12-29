@@ -1132,3 +1132,18 @@ Die drei OneDrive-Wege bestanden auch im Offscreen-Modus der CI.
 
 Keine zusätzlichen Cloud-Objekte gelöscht. Die spätere Browserprüfung vom
 29. Dezember ist oben separat dokumentiert. Dieser Quellnachweis hat keine Paket-SHA.
+
+## Nachtest der Ordnerübergabe am 29. Dezember 2026
+
+Im [Linux-Lauf auf a2a3592c](https://github.com/Niclas85/OpenCommander/actions/runs/52372487868/job/161992029759)
+bestand START-05 im Paket mit Schliessen über den Fenstermanager. Im
+anschliessenden Quelltest bestanden 1966 Prüfungen. Ein Test scheiterte.
+Der zweite Interpreter bei NAV-10 fand vom Repository-Stamm aus das Modul
+`opencommander.main` nicht. Das liess sich lokal ohne PYTHONPATH reproduzieren.
+
+Der Test startet den zweiten Prozess nun im Linux-Quellverzeichnis. Vom
+Repository-Stamm ohne PYTHONPATH bestand der gezielte Qt-Nachtest mit
+isoliertem Profil. Nach Abbruch der verzögerten Ordneranzeige öffnete die
+zweite Übergabe den neuen Ordner im aktiven Bereich. Der alte Rückgabewert
+überschrieb ihn nicht. Das andere Fenster blieb unverändert. Keine Änderung
+am Produkt und kein neuer Hauptfall. Der CI-Nachtest wird getrennt bewertet.

@@ -9236,7 +9236,9 @@ def test_second_instance_while_folder_listing_is_pending(window, app, monkeypatc
 
     def handoff(folder):
         argv = [sys.executable, '-m', 'opencommander.main', '--state-dir', str(window.state_dir), str(folder)]
-        with Popen(argv) as client:
+        # pytest adds linux/ to its own import path, but the new interpreter
+        # also needs to find this checkout when CI runs from the repo root.
+        with Popen(argv, cwd=Path(__file__).resolve().parents[1]) as client:
             try:
                 wait(app, lambda: client.poll() is not None, timeout=12)
                 assert client.returncode == 0
