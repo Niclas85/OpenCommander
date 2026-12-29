@@ -1352,6 +1352,8 @@ durch diese Kombination abgedeckt. Der historische Zähler bleibt unverändert.
 | [27d09828](https://github.com/Niclas85/OpenCommander/actions/runs/52474981285/job/162335433545) | 1993 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [bdb883ed](https://github.com/Niclas85/OpenCommander/actions/runs/52476341769/job/162339898199) | 1999 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [71b3dd54](https://github.com/Niclas85/OpenCommander/actions/runs/52479442304/job/162350093656) | 2006 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+| [a7af056f](https://github.com/Niclas85/OpenCommander/actions/runs/52481870400/job/162358192937) | 2013 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+| [f2700250](https://github.com/Niclas85/OpenCommander/actions/runs/52483108468/job/162362364415) | 2015 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 
 Damit ist der Nachtest des zweiten Programmstarts aus dem Repository-Stamm
 auch auf Ubuntu in der CI belegt. Beide Warnungen betreffen den Aufruf von
@@ -2460,3 +2462,92 @@ Die zwei Varianten bestanden auch gegen die Python-Module aus dem
 entpackten Linux-Paket `a7af056f`, Archiv-SHA-256
 `359294a313b59dfea3bfc94a8ac5bdbcf32a53f2f429e472311841e973985fd8`,
 JUnit-SHA-256 `32be64c3a074ef15f9279eeca0a4325af1cb0d9eeef36165bd83ea85054f1956`.
+
+## Fortgeführte Ubuntu-Abnahme
+
+**179 von 191 Hauptfällen waren abgeschlossen. Zwölf waren ausgenommen.**
+Diese Einteilung vom 24. Dezember bleibt erhalten. Die Versionsspalte
+«Linux-Stand» dokumentiert, welche Belege separat zugeordnet wurden.
+Ein dort fehlender Nachtest macht einen abgeschlossenen Ubuntu-Fall nicht
+wieder offen. FILE-09 hat zusätzlich einen Debian-Beleg und bleibt in der
+historischen Ubuntu-Spalte ausgenommen. Für weitere Arbeiten zählen
+konkrete Änderungen, Fehler und bislang unbelegte Anforderungen.
+
+Der [Index der 99 Nachweise](linux-zuordnung-2026-12-29.json) führt die
+privaten Originalberichte über ihre SHA-256 auf. Für diesen Abgleich wurden
+keine früher bestandenen Live-Hauptfälle wiederholt.
+
+* **PLACE-06 und FILE-18**. Physisches Einstecken während des Ziehens
+  in Leiste und Einstellungen, unveränderter Ziehvorgang und gespeicherte
+  Reihenfolge. Bei OneDrive blieben Nummerierung, Dateiendung, kompletter
+  Ordnername, Unterordner und Auftrags-ID beim Sprachwechsel erhalten.
+  Die beiden Originalberichte stimmen mit ihren hinterlegten Hashes überein.
+* **AUTH-02 und CLOUD-11**. Das minimierte private WebKit-Fenster wurde
+  in X11 mit unveränderter Loopback-Adresse aktiviert. Die Aktivierung
+  unter anderen Fenstermanagern ist davon abhängig, ob sie diese zulassen.
+  Die iCloud-Ansicht liess die Linkfreigabe deaktiviert und übergab die
+  offizielle Adresse an den Desktop. Der Online-Pfad war bytegenau.
+  REG-XP-006 ergänzt den Unicode-Vergleich über GIO und Nautilus.
+* **CLOUD-03**. Fünf Anbieter, getrennte D1-Rücklesungen, F2, Ordner,
+  Löschen und Wiederherstellung. Der iCloud-Beobachter meldete nach dem
+  Abschluss ein Zeitlimit. Der separate Abschlussbeleg, das unabhängige
+  Manifest und der Wiederaufnahmebeleg sind unter derselben Prüfung
+  erfasst. Geänderte Quelldatei und ersetztes Uploadziel verhinderten
+  die Veröffentlichung. Die Anbieterprüfsummen für Kopieren und Verschieben
+  sind getrennt für OneDrive, Drive und Dropbox zugeordnet.
+  REG-XP-120 bestätigt nach zunächst fehlendem Nachweis genau eine
+  OneDrive-Ordneranlage. REG-XP-125 bestätigt beim Fortsetzen des
+  Drive-Uploads eine Baumabfrage ohne weitere Inhaltsabrufe durch App-Befehle.
+  Einzelne HTTPS-Anfragen wurden nicht gezählt. REG-XP-149 trennt die
+  geänderte OneDrive-Ordnergrösse von einer geänderten Kindrevision.
+* **CLOUD-08 und CLOUD-09**. Externe FUSE-Mounts mit Dropbox-Symbol und
+  Dateimenü sowie zwei Bandbreitenvarianten mit Drive-Erkennung
+  (REG-XP-143). Unsichere Zuordnung blieb lokal. Anonymes Herunterladen
+  und Freigabeentzug bei OneDrive, Dropbox und Drive sind belegt.
+  Die Richtlinienablehnung wurde kontrolliert ausgelöst.
+* **MEDIA-02 und MEDIA-04**. Fünf Dienste mit Bildwechsel, Miniatur,
+  sichtbarem Fehler oder neu geladener Vorschau und unabhängiger
+  Kontrolle. Die früheren SMB-, FTP-, FTPS- und Drive-Belege ergänzen
+  REG-THUMB-02 und -06. Der H.264-Lauf über privates WebDAV-FUSE zeigte
+  32 Prozent beim Laden, Wiedergabe, Pause und Sprung auf Sekunde eins.
+  Die temporäre Kopie wurde entfernt. Die Bildnachweise sind hashgeprüft.
+* **SAFE-06**. Die vereinbarte Grenze von 600 Sekunden ist mit 2431,8
+  stabilen Sekunden erfüllt. Netzunterbrechung, Pause, Fortsetzen und
+  Bytegleichheit stammen aus eigenen Funktionsläufen. Der frühere
+  unklare E/A-Hinweis ist im korrigierten Paket durch einen gezielten
+  Fehlerdialog und den WebDAV-Ausfalltest ergänzt. REG-XP-045 prüft
+  Fenster-PID und die physische Programmdatei. Kein neuer Dauerlauf.
+* **AUTH-06, CLOUD-10, CLOUD-12 und DEVICE-02** bleiben ausgenommen.
+  Keine Apple-Kontoeingriffe, kein Wechsel zwischen echten Konten,
+  kein F6-Wiederanlauf und kein Zweipartitionstest. Die vorhandenen
+  Teilbelege für Freigaben, Writeback und USB bleiben bestehen.
+  REG-XP-128 ist separat durch die beiden privaten SMB-Freigaben und
+  das erfolgreiche Trennen nach Schliessen der geöffneten Datei belegt.
+
+### Gezielte Korrekturen am 29. Dezember
+
+[Code 7ecde7e0](https://github.com/Niclas85/OpenCommander/commit/7ecde7e0a20af01876cb8314c722a09cdc85d0fe)
+entspricht dem privaten Build `cfb289c0ac7fc16bf98b95394b1e780a4fd117c0`.
+Linux x86_64, Archiv-SHA-256
+`fec18b26f0bde3d83269a5f26cb1d72ea44969653507edd76f93190ff3d2e071`.
+Paketaudit und Startprüfung bestanden. Keine Veröffentlichung.
+
+Vor der Korrektur blieb der ungesendete synthetische Code beim Klick
+auf «Neue Anmeldung beginnen» im ausgeblendeten Editor erhalten.
+Die App leert nun auch den Editor und die Vorgabe der verworfenen Frage.
+Die gespeicherten Konten bleiben unangetastet. Der Qt-Test des Neustarts,
+vier asynchrone Fehlervarianten, fünf auf Deutsch festgelegte Dialogfälle
+und der Katalogvergleich für zehn Fehlermeldungen in 20 Sprachen bestanden.
+Im entpackten Paket unter isoliertem X11 zeigte die zweite Anmeldung
+die deutsche Ablaufmeldung ohne Rohantwort. Der lokale Adapter erhielt
+zwei neue Anfragen und keine Codeübermittlung. Kein Kontakt mit Apple.
+SHA-256 des GUI-Treibers
+`7f7aacffa53e220d3e351daf1a430cd40f9e852a2ec4f1f5b476915bb55f7d29`,
+des Adapters `236f95882e085fa4223a569c4aa2b95c116c41a9a811f137aafbe13213e27330`.
+
+Der [frühere OneDrive-Vorschautest](https://github.com/Niclas85/OpenCommander/actions/runs/52480981850/job/162355187717)
+scheiterte mit IndexError bei 2007 weiteren bestandenen Tests. Er las
+die Aufrufliste schon beim ersten Historieneintrag aus. Er wartet nun
+auf den Abschluss der Operation und prüft genau einen Anbieteraufruf.
+Der gezielte OneDrive-Nachtest mit Adapter bestand. Die Korrektur betrifft
+die Teststeuerung. Auf dem neuen Build wurde keine Vollsuite gestartet.

@@ -1,0 +1,643 @@
+{
+  "PLACE-06": [
+    {
+      "scenario": "PLACE-06-physical-elements-while-dragging",
+      "commit": "bd9e693be103a21910ebd54d420091daccc79090",
+      "package_sha256": "dd92e22adf1bc7be7f5e7c01d5ad5d78da8e186ea2d559ee6761fc01dad9494c",
+      "report_sha256": "f7332d0423af1223b701b83194eeef07bb592cea701f69d705caf2eb9e389c78"
+    },
+    {
+      "scenario": "PLACE-06-current-private-settings-drag",
+      "commit": "2adbd92b517927047f76dc81da5cd64d550cabdb",
+      "package_sha256": "530c8fcb5a4b227280517751d4f246a61e98e2cfed556b6405da0ae536407662",
+      "report_sha256": "7dd16fd07bc89fe25401fcb2d26b14d4294b3959565f2da744790a6ab8c2f6d1"
+    },
+    {
+      "scenario": "place06-loop-b",
+      "commit": "3dee116dbb5161e8b8e6181b1d367d6fca48bea9",
+      "package_sha256": "9dd25fa3b5a4c6fc97aba255283c8c2eb9df7422563a736ae16b792d028453a4",
+      "report_sha256": "2150d585de703a4b3021a6af04bf587050e04f1d4fc6f73d61e1b2a96bbcdeba"
+    }
+  ],
+  "FILE-18": [
+    {
+      "scenario": "FILE-18-live-onedrive-file-duplicate-completed",
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "report_sha256": "045754ad2eaa108942a9fdc18c62e261e3b31085df1515eb1858504018ae290f"
+    },
+    {
+      "scenario": "FILE-18-live-onedrive-folder-language-reviewed",
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "report_sha256": "c182a9ba5829316fd6041bbdd388a7daeebfc80b5cfbea86ab16527722cf1c15"
+    }
+  ],
+  "AUTH-02": [
+    {
+      "scenario": "oauth-private-browser-refocus",
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "report_sha256": "619fc8de20d0c2ff8d833340644933b013675d50a3c1a8d57aef318bc1283ab3"
+    },
+    {
+      "scenario": "source-oauth-browser",
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "report_sha256": "42c51ed86d8542cce570c412a3ac471c9923f422845b9e88a55306d8433e0aba"
+    },
+    {
+      "scenario": "auth-and-cloud-list-verification.json",
+      "commit": "22470dffccbff2d496150e367815dcf84d54ffc4",
+      "package_sha256": "09b497d00331619ba66e4b6ea9683a62bde34ca4178f35425093a2009138a8d4",
+      "report_sha256": "e60222b59e8abc4317ab5aa420c2c8b884bc62a14c0fda69dc5e74309ee6f397"
+    }
+  ],
+  "AUTH-06": [
+    {
+      "scenario": "auth06-icloud-native-replayed-provider-rejection",
+      "commit": "ebcc9bd30924892df3c75e253aa6a7e788c8f249",
+      "package_sha256": "540698bdaab8a4ae021ed62e8c1f109fe2aed49d4e584eeef44212435f7b89ec",
+      "report_sha256": "4f5d01487c9280099d4da48b70f749a965cd6d27de7f7744933f5d0bfc69b20c"
+    }
+  ],
+  "CLOUD-03": [
+    {
+      "scenario": "CLOUD-03-live-dropbox-scoped",
+      "commit": "651eb761a50365475874e075badb840803797fb8",
+      "package_sha256": "c16c3ad7ba671e6e07d4c9101cb0cc958148202782c2125d7433d7490f124552",
+      "report_sha256": "71801e3d62a8b766feac4851279435387eb196a058205744bbe134a04612b6af"
+    },
+    {
+      "scenario": "CLOUD-03-live-dropbox-recovery",
+      "commit": "651eb761a50365475874e075badb840803797fb8",
+      "package_sha256": "c16c3ad7ba671e6e07d4c9101cb0cc958148202782c2125d7433d7490f124552",
+      "report_sha256": "6937f7e04e94142624d3f37850c470be333848bff2d6db425fad8851e8034a01"
+    },
+    {
+      "scenario": "CLOUD-03-dropbox-direct-folder-copy",
+      "commit": "6aa02fba59cb762bd66c56197c3cae48984bfe77",
+      "package_sha256": "be29ac4971568bfc69d368327c89cf507037f04abf487e1500edaa74a1c92c0a",
+      "report_sha256": "ba76c0f3cf9043b179ef249841bcab6c820e0b2513e8590ce207c283da4b8cd5"
+    },
+    {
+      "scenario": "CLOUD-03-dropbox-actions-file-verified.json",
+      "commit": "6aa02fba59cb762bd66c56197c3cae48984bfe77",
+      "package_sha256": "be29ac4971568bfc69d368327c89cf507037f04abf487e1500edaa74a1c92c0a",
+      "report_sha256": "06fed130b0eba164dcb049708c85762cad56dfc12a722ff6b3a5c93826b0e3c7"
+    },
+    {
+      "scenario": "CLOUD-03-dropbox-actions-folder-home",
+      "commit": "6aa02fba59cb762bd66c56197c3cae48984bfe77",
+      "package_sha256": "be29ac4971568bfc69d368327c89cf507037f04abf487e1500edaa74a1c92c0a",
+      "report_sha256": "df1c260bc92370ca48306f6e4ed0fd2a9a1489966b673942996840d7423d5c38"
+    },
+    {
+      "scenario": "CLOUD-03-dropbox-paused-source-change",
+      "commit": "6aa02fba59cb762bd66c56197c3cae48984bfe77",
+      "package_sha256": "be29ac4971568bfc69d368327c89cf507037f04abf487e1500edaa74a1c92c0a",
+      "report_sha256": "72ea2eaa32d18f4490ad8f9c4768d0cafaab88c021372064538638dfe9043d38"
+    },
+    {
+      "scenario": "cloud03-current-dropbox-move-and-chooser-coverage.json",
+      "commit": "ba054370efff9ec22d647910036440dcee034702",
+      "package_sha256": "b12387effb2b0f09db5efcbe289d13fa351e6d1ad15c98d6ba1b74ac81152588",
+      "report_sha256": "0712351a7668ef786104c64c3348891670ff12a9d7ec2d55165436bb08d649ee"
+    },
+    {
+      "scenario": "CLOUD-03-current-dropbox-replaced-upload-target",
+      "commit": "ba054370efff9ec22d647910036440dcee034702",
+      "package_sha256": "b12387effb2b0f09db5efcbe289d13fa351e6d1ad15c98d6ba1b74ac81152588",
+      "report_sha256": "a3f6220697ab1687526fed66c68ca39d3a03b0ed2a630c7d596878cd25f6f5c1"
+    },
+    {
+      "scenario": "CLOUD-03-current-pcloud-actions-file",
+      "commit": "95f85af5b08290b0f6289c083d756f3c08859d69",
+      "package_sha256": "6a537ad1ba6211b51777d3384d5884227f16c3e29a0a226797bf8ce76ceb7b3d",
+      "report_sha256": "a0e158b5bc02e04da5e38a83edc342203341856934ebb170a34554896abc4eb5"
+    },
+    {
+      "scenario": "CLOUD-03-current-pcloud-actions-folder",
+      "commit": "95f85af5b08290b0f6289c083d756f3c08859d69",
+      "package_sha256": "6a537ad1ba6211b51777d3384d5884227f16c3e29a0a226797bf8ce76ceb7b3d",
+      "report_sha256": "91e48698fa1b35b2b1d1bd7de74ce04e145b3c0fa7e5324267081758c4b456c5"
+    },
+    {
+      "scenario": "CLOUD-03-current-pcloud-live-move",
+      "commit": "95f85af5b08290b0f6289c083d756f3c08859d69",
+      "package_sha256": "6a537ad1ba6211b51777d3384d5884227f16c3e29a0a226797bf8ce76ceb7b3d",
+      "report_sha256": "df94d66c9dc8e106561140976eca02c3ad7209dd071f3c0a6a88bb9a3f6d9843"
+    },
+    {
+      "scenario": "CLOUD-03-current-pcloud-replaced-upload-target-verified",
+      "commit": "0de1b2a70e6021c402f67122b7b09009ce1ee8f2",
+      "package_sha256": "56af4cdcdb95b7c4441cee02fb88d066b087c4f3eb052d39fbd2bf71d5c34c22",
+      "report_sha256": "1f907fdfb782155eaba41ed6f66f541bb30f44ed0a186f10d0f122664b8c6dbe"
+    },
+    {
+      "scenario": "CLOUD-03-current-pcloud-paused-source-change",
+      "commit": "0de1b2a70e6021c402f67122b7b09009ce1ee8f2",
+      "package_sha256": "56af4cdcdb95b7c4441cee02fb88d066b087c4f3eb052d39fbd2bf71d5c34c22",
+      "report_sha256": "328135d306309d83645d26619db5cd33088c895f07e586db18bd20e3e78dca49"
+    },
+    {
+      "scenario": "CLOUD-03-live-onedrive-actions-file",
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "report_sha256": "f118127dfb359321ae1b5b98abead861db07c7b4020ce9066a230770f5e32175"
+    },
+    {
+      "scenario": "CLOUD-03-live-onedrive-actions-folder-proof",
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "report_sha256": "f174928c599de0f5196d806df7edbc862d6b9158ccd212f7a1991ade0803dbe2"
+    },
+    {
+      "scenario": "CLOUD-03-live-onedrive-copy-move-quickxor",
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "report_sha256": "4b3d059cecaea33fbc1ce49980279332ff4aea308b596963a953460fb1ae3281"
+    },
+    {
+      "scenario": "CLOUD-03-live-onedrive-upload-target-chooser",
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "report_sha256": "fa7faae455b1d37c97894f87ee7a667c682846377252684e16c539b66919f50f"
+    },
+    {
+      "scenario": "CLOUD-03-live-onedrive-paused-source-change-restored",
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "report_sha256": "da8d807ad4b8923180655b09029b24b89729e0c9aad45b6b13ea05065f4bc1d9"
+    },
+    {
+      "scenario": "CLOUD-03-live-onedrive-ordinary-folder-copy",
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "report_sha256": "ecc46958caa10e33af5311fb07e7f915346d644b9457c46df672820a2c89fd99"
+    },
+    {
+      "scenario": "CLOUD-03-live-google-actions-file",
+      "commit": "ca9393d865db927500fdfb4e8150595877fb44f4",
+      "package_sha256": "36f3863b5947521a2d0da91519c678ef9dfa466e88da5d076d49d47bf216db51",
+      "report_sha256": "1f6402d732c5fe1bdc9815486105572f0488c3ab39958c39081a8bd2e4d0b383"
+    },
+    {
+      "scenario": "CLOUD-03-live-google-actions-folder-fixed",
+      "commit": "930d7212e8a23ad3ede3f7d1e23b27cbf3279de7",
+      "package_sha256": "6b414b7e00658225f14f0714693399e3260be07ca9f4c9b1fd92bcda11394646",
+      "report_sha256": "9b612056697b5e8dd5f06c523231bf2f92ad0f219fcb958130c5c8066ac02689"
+    },
+    {
+      "scenario": "CLOUD-03-live-google-copy-move",
+      "commit": "930d7212e8a23ad3ede3f7d1e23b27cbf3279de7",
+      "package_sha256": "6b414b7e00658225f14f0714693399e3260be07ca9f4c9b1fd92bcda11394646",
+      "report_sha256": "47f944fd4508afc953a3cef41678a24636d44a5c8f9c84a79702efc8a7beaddf"
+    },
+    {
+      "scenario": "CLOUD-03-google-paused-child-replacement",
+      "commit": "417f42a2ece72a2d47dd3c36af382ee2d314fe47",
+      "package_sha256": "2a8b4025cc79dd7db17922383703adcbd029ba357c96757a8c3b4cc1212be648",
+      "report_sha256": "b65229788d731511b44f34978bd29f4ff7e771af05f3e98e46e8847d99334e1e"
+    },
+    {
+      "scenario": "CLOUD-03-drive-upload-target",
+      "commit": "417f42a2ece72a2d47dd3c36af382ee2d314fe47",
+      "package_sha256": "2a8b4025cc79dd7db17922383703adcbd029ba357c96757a8c3b4cc1212be648",
+      "report_sha256": "8c5843935e7538a0368c09ec6cc4d89c8a9d1b9eb5e86253ac5cbe1b37c6dc59"
+    },
+    {
+      "scenario": "CLOUD-03-live-onedrive-d1-journal",
+      "commit": "e166b43c1755be072ee788c37d3557f19482e2ba",
+      "package_sha256": "0f94edd7f5e926fe4584499093927e426de2e2470f2942c39ea8d39df2defb98",
+      "report_sha256": "a7956c0265ab9c5550d7bf64e19f3e0c66dbf13512a302f7344cea0284702e05"
+    },
+    {
+      "scenario": "REG-XP-149-live-onedrive-delayed-source-size",
+      "commit": "9cda3ea92bc480a6bc8bc32ff99b251ba0eb786e",
+      "package_sha256": "8d70c323b53f9cf8aa2a123c1af977fd0b8e25b41589897b9820b163e7a09bd2",
+      "report_sha256": "ef80afae86142ed09ef945c3ae4917e2521941a8afb958fcef573ff4d70fccbe"
+    },
+    {
+      "scenario": "REG-XP-149-packaged-download-resume.json",
+      "commit": "9cda3ea92bc480a6bc8bc32ff99b251ba0eb786e",
+      "package_sha256": "8d70c323b53f9cf8aa2a123c1af977fd0b8e25b41589897b9820b163e7a09bd2",
+      "report_sha256": "a10ec248985ef42773f3ddad799b72a09a23d9ac238085889781e8123bafd650"
+    },
+    {
+      "scenario": "d1-drive-journal",
+      "commit": "fb96c9324c6459566d2f9b2b45215231e6747101",
+      "package_sha256": "7cb16daaab37404685cbcf369bc2c397e23651f9902f69bee0552bccebc0610b",
+      "report_sha256": "10b6a529a97c1d597745bab12642bec6be31a8474f3e5824abcbcf78f66d465e"
+    },
+    {
+      "scenario": "d1-dropbox",
+      "commit": "fb96c9324c6459566d2f9b2b45215231e6747101",
+      "package_sha256": "7cb16daaab37404685cbcf369bc2c397e23651f9902f69bee0552bccebc0610b",
+      "report_sha256": "8d94c6abb18e230953a161c35c81bcf709f5c41dd1e6907eff3edf7075d4f869"
+    },
+    {
+      "scenario": "d1-pcloud",
+      "commit": "fb96c9324c6459566d2f9b2b45215231e6747101",
+      "package_sha256": "7cb16daaab37404685cbcf369bc2c397e23651f9902f69bee0552bccebc0610b",
+      "report_sha256": "c8fc7aa85ca10d1b957c5965fca18d261a3e949d02cbd128b5c9e4636f134bdd"
+    },
+    {
+      "scenario": "rename-onedrive",
+      "commit": "fb96c9324c6459566d2f9b2b45215231e6747101",
+      "package_sha256": "7cb16daaab37404685cbcf369bc2c397e23651f9902f69bee0552bccebc0610b",
+      "report_sha256": "3d68c32418af8be989117aa9def770469f5222badc914672ed8511a6593d9e37"
+    },
+    {
+      "scenario": "rename-drive",
+      "commit": "fb96c9324c6459566d2f9b2b45215231e6747101",
+      "package_sha256": "7cb16daaab37404685cbcf369bc2c397e23651f9902f69bee0552bccebc0610b",
+      "report_sha256": "600df71d4170fe493d3f16c0988a51cacefbef3a59df3e303d96dcd169a5813c"
+    },
+    {
+      "scenario": "rename-pcloud",
+      "commit": "fb96c9324c6459566d2f9b2b45215231e6747101",
+      "package_sha256": "7cb16daaab37404685cbcf369bc2c397e23651f9902f69bee0552bccebc0610b",
+      "report_sha256": "cdfaf5a8e58a720b6ad89c956a3abc1f09a8132856b2348e9467796db031ae27"
+    },
+    {
+      "scenario": "rename-dropbox",
+      "commit": "fb96c9324c6459566d2f9b2b45215231e6747101",
+      "package_sha256": "7cb16daaab37404685cbcf369bc2c397e23651f9902f69bee0552bccebc0610b",
+      "report_sha256": "8bd05753523f01ebe45be3e9a87f838dbb4952c8be16832c0645942406c78e31"
+    },
+    {
+      "scenario": "trash-d1-drive",
+      "commit": "fb96c9324c6459566d2f9b2b45215231e6747101",
+      "package_sha256": "7cb16daaab37404685cbcf369bc2c397e23651f9902f69bee0552bccebc0610b",
+      "report_sha256": "f5d26e65b2821635443c554556354db03054d2577cb04e50d67308d2976f43d7"
+    },
+    {
+      "scenario": "trash-d1-dropbox",
+      "commit": "fb96c9324c6459566d2f9b2b45215231e6747101",
+      "package_sha256": "7cb16daaab37404685cbcf369bc2c397e23651f9902f69bee0552bccebc0610b",
+      "report_sha256": "3b8fe4cc10e286e776d1009e71aefeff6c93fa73f29ddd59310ee6387059ecba"
+    },
+    {
+      "scenario": "trash-d1-onedrive",
+      "commit": "fb96c9324c6459566d2f9b2b45215231e6747101",
+      "package_sha256": "7cb16daaab37404685cbcf369bc2c397e23651f9902f69bee0552bccebc0610b",
+      "report_sha256": "4eb104237f860622339557fbdd5a4ac2fb4058929246c29f8c7258efa02eae87"
+    },
+    {
+      "scenario": "trash-d1-pcloud",
+      "commit": "fb96c9324c6459566d2f9b2b45215231e6747101",
+      "package_sha256": "7cb16daaab37404685cbcf369bc2c397e23651f9902f69bee0552bccebc0610b",
+      "report_sha256": "a4e0936835b0c7ee5bb77f117c1886673c40b4c763968f7780147ee0c7cf9a36"
+    },
+    {
+      "scenario": "xp149-current-resume.json",
+      "commit": "fc32c754080c98b96882f97cf783f7a1e052bb9e",
+      "package_sha256": "2f914cf0bf14e7d455633c0583b54a659ccb6cc38e321af1fc9583107e8c5d26",
+      "report_sha256": "b6fd4302272cb2c87390578baadf00e0a533f451e83b335de2b3506a3a5becd6"
+    },
+    {
+      "scenario": "xp120-verified",
+      "commit": "e3c5364c49d279da92ab4be40277c8ca6c006a8f",
+      "package_sha256": "ea830e8e9ae2cca0ed72e849d8b167e1ce1d876e45e5ae1a9c54b1ac4858a29a",
+      "report_sha256": "b1183c86d65794225498977300638e78a1c2b0e2c44320e0f0268311b10cf287"
+    },
+    {
+      "scenario": "xp120-journal",
+      "commit": "031df0ce34c41e6da6ebbf9021c9cec39ec1eb8f",
+      "package_sha256": "7514a577ca1f21efa313df4edef262180c06cf562f41678891cee6812a2c8623",
+      "report_sha256": "4c6a0ded2c49d2863b4946f971bb6ea284792829b3c87c4e7301318475ff2e81"
+    },
+    {
+      "scenario": "xp125-drive-tree-resume",
+      "commit": "eea75a36f8b4159cd039b929b8029a84b3f25d81",
+      "package_sha256": "7852f9dd0e39d0fe99d86800258950086435f52d3d7ec758ef679978e8621b20",
+      "report_sha256": "a0605a4c3ed6f368d58e5f4e8469330d319ed5bee9324cfc8f51d648ebea1519"
+    },
+    {
+      "scenario": "cloud03-current-complete",
+      "commit": "0a6e49e2a2ffe3369dc563f00456bd89bb446577",
+      "package_sha256": "578195e9be9e376bfb99790ef6aabd5e4096fb45100109f995aa9300e3474f87",
+      "report_sha256": "6da8da74a5db78a67d3481a284dafa60d742668dbe838a9b38346d8a53c7560a",
+      "inputs": {
+        "apple_package_receipt": "c10cee95069ca321ed266c2d54fc72890a095000f414ae63f349f5bb2a0e18b1",
+        "apple_independent_d1_manifest": "fe83cead15cdca39726bff585f5395ef7b5343954e05c4c1d82ed2f055b129a7",
+        "apple_same_job_after_server_overload": "3fc6ff048b02fd44ac0e09eeb526ccbf9c13152c77847a607e332c384964160c",
+        "apple_runner_initial_observation_window": "e650ad8046d19dea770964892f946d6336e6939279e26cc8a4d5a6574a41f787",
+        "apple_d1_roundtrip_rename_trash_restore": "22286a31e119c43d60d34eb7c8f3766891c14d86d89ba7121b17a360c0bafa6c",
+        "apple_regular_tree_copy": "fd0ac50d65a406e3e91905f05d3f85fdc4618e064b325fb703c19010df35439c",
+        "apple_paused_child_replacement": "ccf5bf004448d9b2b4a36535cd56b456fa01a9c6a54fa475b866caecaa6332dc",
+        "apple_replaced_upload_target": "8ef171787b7e6a89bf00f8db0d7e72a95c047cc005479c42880d540927eb189f",
+        "apple_file_folder_upload_undo": "fc6859bcc66787c977e18cf45b9ec4d36ccfb535fc24a4acd0d11d0b3efe87df",
+        "apple_basic_lifecycle": "e9a53a49ffd87ce6c41433160b1171154d8e9626ec6bf53f39c29997c2a7084b",
+        "dropbox_provider_hash_copy": "ba76c0f3cf9043b179ef249841bcab6c820e0b2513e8590ce207c283da4b8cd5",
+        "dropbox_provider_hash_move": "aa87fb5c43593bb7dbdc63f56f6cd8b16bf45481b013777a2850ee7afa0429bd",
+        "onedrive_provider_hash_copy_move": "4b3d059cecaea33fbc1ce49980279332ff4aea308b596963a953460fb1ae3281",
+        "google_provider_hash_copy_move": "47f944fd4508afc953a3cef41678a24636d44a5c8f9c84a79702efc8a7beaddf",
+        "pcloud_paused_source": "328135d306309d83645d26619db5cd33088c895f07e586db18bd20e3e78dca49"
+      }
+    }
+  ],
+  "CLOUD-08": [
+    {
+      "scenario": "cloud08-current-external-pcloud",
+      "commit": "5592f400bf75048d01f913088c9a7db46c14dc7c",
+      "package_sha256": "f45c5267946e85e5ae3eafa04a23d9ec0b9cc35b66d2b20939f7340405aed3d0",
+      "report_sha256": "39359895bc64079bd391f4578f0836e6ac4c782b0f68806c820a52629e9980a1"
+    },
+    {
+      "scenario": "CLOUD-08-live-dropbox-external",
+      "commit": "651eb761a50365475874e075badb840803797fb8",
+      "package_sha256": "c16c3ad7ba671e6e07d4c9101cb0cc958148202782c2125d7433d7490f124552",
+      "report_sha256": "b76d9124b1e28906b03382b7e065bb85fd9fa3558c460a29fafefc43215f25e4"
+    },
+    {
+      "scenario": "xp143-fuse-bandwidth",
+      "commit": "8badc25675fec320938f92caccc850db0505bdc4",
+      "package_sha256": "85d6792528f4b894cb62c3f228cb0342f38465a843d4cd9fe5eef670e1ddb848",
+      "report_sha256": "9d083faf7e26f77d53f33684919dccf7c04f7dd2b28be7b4c66d55b677d98746"
+    }
+  ],
+  "CLOUD-09": [
+    {
+      "scenario": "CLOUD-09-current-dropbox-share-revoke-verified",
+      "commit": "0de1b2a70e6021c402f67122b7b09009ce1ee8f2",
+      "package_sha256": "56af4cdcdb95b7c4441cee02fb88d066b087c4f3eb052d39fbd2bf71d5c34c22",
+      "report_sha256": "f31ee5a6b2ba41f76a3ae4fd483866bb87143901576407f68bf93ef9fa0e25b7"
+    },
+    {
+      "scenario": "CLOUD-09-normal-google-share-after-shortcut-fix",
+      "commit": "ca9393d865db927500fdfb4e8150595877fb44f4",
+      "package_sha256": "36f3863b5947521a2d0da91519c678ef9dfa466e88da5d076d49d47bf216db51",
+      "report_sha256": "2718f63deae7a041b1250e7bf07065d1cfab936d9b7acf80b74a1ed07d50b3ae"
+    },
+    {
+      "scenario": "CLOUD-09-google-policy-refusal-visible",
+      "commit": "930d7212e8a23ad3ede3f7d1e23b27cbf3279de7",
+      "package_sha256": "6b414b7e00658225f14f0714693399e3260be07ca9f4c9b1fd92bcda11394646",
+      "report_sha256": "e10c4d27b0d7b9d9f84491ab8ccb49158ba170bff5182621f0fe826d900a745c"
+    },
+    {
+      "scenario": "CLOUD-09-onedrive-archive-download",
+      "commit": "9d551c9ae3a7afd6789258ed95c61742ddb8422d",
+      "package_sha256": "08877d1f1902e50871933723e364e3ed3f956702080620646f5ce45a101c9315",
+      "report_sha256": "b6e1a9f7c436aedda195ed27503d45e9444ba2407f598d736e01a8f43842b7ab"
+    },
+    {
+      "scenario": "cloud09-criteria-audit.json",
+      "commit": "9d551c9ae3a7afd6789258ed95c61742ddb8422d",
+      "package_sha256": "08877d1f1902e50871933723e364e3ed3f956702080620646f5ce45a101c9315",
+      "report_sha256": "8d56489d5aca3bd5f0b16848a26cd8161974b26add9b2f43c994080c62a383ad"
+    }
+  ],
+  "CLOUD-10": [
+    {
+      "scenario": "CLOUD-10-dropbox-same-id-new-version",
+      "commit": "0de1b2a70e6021c402f67122b7b09009ce1ee8f2",
+      "package_sha256": "56af4cdcdb95b7c4441cee02fb88d066b087c4f3eb052d39fbd2bf71d5c34c22",
+      "report_sha256": "0a3624d8e237c3440b711f8ab2cd60125918e6bb95600af98d2d11ead149c61d"
+    },
+    {
+      "scenario": "CLOUD-10-dropbox-same-name-new-id-verified",
+      "commit": "0de1b2a70e6021c402f67122b7b09009ce1ee8f2",
+      "package_sha256": "56af4cdcdb95b7c4441cee02fb88d066b087c4f3eb052d39fbd2bf71d5c34c22",
+      "report_sha256": "c3ebde5617005014ea8a2282c9cb2a79c4dc111be6d1a22fafd15163a9d28fc6"
+    },
+    {
+      "scenario": "CLOUD-10-dropbox-cancel-live-share",
+      "commit": "0de1b2a70e6021c402f67122b7b09009ce1ee8f2",
+      "package_sha256": "56af4cdcdb95b7c4441cee02fb88d066b087c4f3eb052d39fbd2bf71d5c34c22",
+      "report_sha256": "e835aabcfd57be96cc61fb204f4752fc25e00fe49046b01c415132b6b97c76a5"
+    },
+    {
+      "scenario": "CLOUD-10-live-google-cancel-after-ack",
+      "commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+      "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+      "report_sha256": "3ade14cbd33172b032f28207da6bfeca6ddae8c817b5146c7a5ac00f7b419d7c"
+    },
+    {
+      "scenario": "cloud10-drive-account-1",
+      "commit": "0dae89b4f9bfd5ba2c56463e4a2d24434a581b81",
+      "package_sha256": "e5ce5224ad0f41ff8aa3e54ff90a12a7f22ac76545a7cf91bb686d922b9d494c",
+      "report_sha256": "05fddf4004df2d5e0239b1b2e35ebe73d52cfe434bb91f45f7d327dce3417978"
+    },
+    {
+      "scenario": "cloud10-onedrive-account-1",
+      "commit": "0dae89b4f9bfd5ba2c56463e4a2d24434a581b81",
+      "package_sha256": "e5ce5224ad0f41ff8aa3e54ff90a12a7f22ac76545a7cf91bb686d922b9d494c",
+      "report_sha256": "5ccf73645c08f0f3d0461b57c37c9ad28ccffe38c9cf30bf3a8de212a029385b"
+    },
+    {
+      "scenario": "cloud10-dropbox-account-1",
+      "commit": "0dae89b4f9bfd5ba2c56463e4a2d24434a581b81",
+      "package_sha256": "e5ce5224ad0f41ff8aa3e54ff90a12a7f22ac76545a7cf91bb686d922b9d494c",
+      "report_sha256": "3ea4aa12d3f8b16f89360908e3d46abd23b0ab7786e6096b996f08ea161186b3"
+    }
+  ],
+  "CLOUD-11": [
+    {
+      "scenario": "xp006-a",
+      "commit": "fbd2a31aada434b9b3f3c9bac55d4386d7ebb72b",
+      "package_sha256": "181f648ae1fb93fa5e99d6632b614244ef6f76f2f4d9194682c2411e29dfcc3d",
+      "report_sha256": "a272dc2695034ca0a10885513fdd2364ed61af642a042f6e127927fc9a64fa6d"
+    },
+    {
+      "scenario": "xp006-naut",
+      "commit": "fbd2a31aada434b9b3f3c9bac55d4386d7ebb72b",
+      "package_sha256": "181f648ae1fb93fa5e99d6632b614244ef6f76f2f4d9194682c2411e29dfcc3d",
+      "report_sha256": "7d778a92bacdb9a70c30cc3009822a9feee2edd0fe2b615bdd7ddd9c4d3dd245"
+    },
+    {
+      "scenario": "cloud11-icloud-direct",
+      "commit": "2b06a30c682ed2c8095036567736ac660e5d0626",
+      "package_sha256": "ff228b023cd147e7a056910c16cd222b0358914e4c3d65fd7d4007ec8b2aeca2",
+      "report_sha256": "eb800681e75dc56439a2d975bab57a4c021fb42236bcce27a40231db9ef01218"
+    }
+  ],
+  "CLOUD-12": [
+    {
+      "scenario": "cloud12-icloud-copy-readback-retry",
+      "commit": "ebcc9bd30924892df3c75e253aa6a7e788c8f249",
+      "package_sha256": "540698bdaab8a4ae021ed62e8c1f109fe2aed49d4e584eeef44212435f7b89ec",
+      "report_sha256": "52eb3b81496c9db8d78f953865331a836b5ba7d7cade7646824f0a0898c16fd5",
+      "original_result": "partial"
+    },
+    {
+      "scenario": "cloud12-icloud-unassigned-full-cache",
+      "commit": "ebcc9bd30924892df3c75e253aa6a7e788c8f249",
+      "package_sha256": "540698bdaab8a4ae021ed62e8c1f109fe2aed49d4e584eeef44212435f7b89ec",
+      "report_sha256": "f2ffba7ae83a9025929796d4eb0c359be30201fa436089341d1d0afa6eb0f7b4",
+      "original_result": "partial"
+    }
+  ],
+  "DEVICE-02": [
+    {
+      "scenario": "DEVICE-02-elements-paused-eject",
+      "commit": "bd9e693be103a21910ebd54d420091daccc79090",
+      "package_sha256": "dd92e22adf1bc7be7f5e7c01d5ad5d78da8e186ea2d559ee6761fc01dad9494c",
+      "report_sha256": "6a6cdac65cdc9106d033f230c172f36606ea768d6aae03d98c7b9f7697c10f0b"
+    },
+    {
+      "scenario": "DEVICE-02-smb-stale-confirmation-verified",
+      "commit": "678b42e1fe71c6935ef1eeb782281dee952a7808",
+      "package_sha256": "f364b6feeb8edbbbd42a17e957444568245469691b2a4b0df5c8b16898efe356",
+      "report_sha256": "7b10856cc9d6860bdb5ab8073e8716cc4f38507cc7dbadd4791ee752d41ae232"
+    },
+    {
+      "scenario": "xp128-connections-after",
+      "commit": "5ccddcb9fb8631340f8a83ec359eea6af033f98d",
+      "package_sha256": "31562570be72cac10f67044602d78b0099273e8f1683265076abebc2560ab238",
+      "report_sha256": "9f9c899d69d8b4ca4360622abba0eb7a87175f1df5917ed9ef953462389a288d"
+    }
+  ],
+  "MEDIA-02": [
+    {
+      "scenario": "MEDIA-02-live-dropbox-jpeg-versions",
+      "commit": "ba054370efff9ec22d647910036440dcee034702",
+      "package_sha256": "b12387effb2b0f09db5efcbe289d13fa351e6d1ad15c98d6ba1b74ac81152588",
+      "report_sha256": "a4d4d3b0747f464f88be38473cb093fe47df8773b491bc74a5cff7548c4d9a52"
+    },
+    {
+      "scenario": "MEDIA-02-live-pcloud-jpeg-confirmed-seed",
+      "commit": "465217ecd1ed0d8f59e59165171ef4e64e04d0f9",
+      "package_sha256": "5596db5374368d9b3b9eb8ce65f143db1aa60985b8785e025e2f436c32b0eefd",
+      "report_sha256": "cf071b7e758d21918d8851c8999d96d6f1a4a4f4e737d075778f8ec2c2895c3b"
+    },
+    {
+      "scenario": "MEDIA-02-live-onedrive-jpeg",
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "report_sha256": "ef1f517d707c5e669f90398884e001ed833fbfd871a48b5392850a0ce9459ac9"
+    },
+    {
+      "scenario": "MEDIA-02-live-google-jpeg",
+      "commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+      "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+      "report_sha256": "5bbc071c3a262c00f700708bab343f9fa1abe4c72fb340238a5e69b8a1fd324f"
+    },
+    {
+      "scenario": "REG-THUMB-06-native-smb-drive-accessible",
+      "commit": "98aa2fb1cba9e35d63ab93670c1ee96f2aef31f6",
+      "package_sha256": "49642218d6edbc9516f28dedb85d69954f03c7fa389dc8d0d1830f42a8fa9c0d",
+      "report_sha256": "6c8a60f6bd43d80d8c39584c04baefcbbc04c37fa68f4a506aed89e7151ec352"
+    },
+    {
+      "scenario": "REG-THUMB-02-local-with-cloud-waiting",
+      "commit": "a3aa5e85c69c629e07dd3c8cb4b54fef4ab633e1",
+      "package_sha256": "9f960812f17d1330abad6900d8cfe629870a6c211f3b643bd58be1958e6831a8",
+      "report_sha256": "638aa37b8efd1ed02c38d76ef4c17ed47c86fbcb158a8d63d46f0989ad318143"
+    },
+    {
+      "scenario": "REG-THUMB-02-native-smb-visible-viewport",
+      "commit": "a3aa5e85c69c629e07dd3c8cb4b54fef4ab633e1",
+      "package_sha256": "9f960812f17d1330abad6900d8cfe629870a6c211f3b643bd58be1958e6831a8",
+      "report_sha256": "c58102e3ff784ddf1da79fa3429657e95c52295493400b51cdb9d8edf458f557"
+    },
+    {
+      "scenario": "REG-THUMB-06-native-smb-drive-accessible",
+      "commit": "a3aa5e85c69c629e07dd3c8cb4b54fef4ab633e1",
+      "package_sha256": "9f960812f17d1330abad6900d8cfe629870a6c211f3b643bd58be1958e6831a8",
+      "report_sha256": "730437386034dacabbad1edd9c4fa04174c81cfc73c2f519f095acf9dc65fe8a"
+    },
+    {
+      "scenario": "REG-THUMB-02-native-ftp-boundaries",
+      "commit": "a3aa5e85c69c629e07dd3c8cb4b54fef4ab633e1",
+      "package_sha256": "9f960812f17d1330abad6900d8cfe629870a6c211f3b643bd58be1958e6831a8",
+      "report_sha256": "6ed56bad1bf70212b3522385fe18e43b508512816fcb9a38dcd883e5de12ac50"
+    },
+    {
+      "scenario": "REG-THUMB-02-fixed-app-ftp-profile",
+      "commit": "9d8be32906a9058e16de51ec23ce8b8bf872e793",
+      "package_sha256": "92d42c53590fd6e7dabfbe120db36f5aba6e67146853ffa079eb689716e9f3e3",
+      "report_sha256": "6ab65090df3268d1276067f38c23532d968c1dcf4c9dcf803528401b61b86d22"
+    },
+    {
+      "scenario": "REG-THUMB-02-fixed-app-ftp-cache",
+      "commit": "9d8be32906a9058e16de51ec23ce8b8bf872e793",
+      "package_sha256": "92d42c53590fd6e7dabfbe120db36f5aba6e67146853ffa079eb689716e9f3e3",
+      "report_sha256": "ead23d1fa25c5e97edb2acae5fe88d38cf3656a21b41ccea2fe716808a45182b"
+    },
+    {
+      "scenario": "REG-THUMB-02-fresh-ftp-version-thumbnail",
+      "commit": "3a58f0e04640eb65a658ec2765259b26cb930974",
+      "package_sha256": "3a59b2c9544e2a9bce5f8061a4b6da6db1ef75e91566fdfe34f34afaad3e5f62",
+      "report_sha256": "28c9bdf43729dd003f6c55ae626b91b2db39fbd9e55e890fbde08bcae8b7c2a3"
+    },
+    {
+      "scenario": "REG-THUMB-02-fixed-app-ftps-profile-gated",
+      "commit": "7018758b9da589542149ded50fcc4449373bf5db",
+      "package_sha256": "43516021b87b3398925bd4a8b9c88132a9f47d3e78e22bf62bc21cfd81627b36",
+      "report_sha256": "67539475ed63c18ee5c51614b38e283083906a60b026144bf205d7ef992372d1"
+    },
+    {
+      "scenario": "ftp40",
+      "commit": "89790230427b783caac4b28b423ef95cc41758e8",
+      "package_sha256": "45c30731876114cdce10fe281bcf820e7f2d9f2d56b61a97e240fbf6401966c6",
+      "report_sha256": "68ee258c70ad91bf663ba18c513b35797f54cb244e15907e683f9159f4fb6cd3"
+    },
+    {
+      "scenario": "thumb06-two",
+      "commit": "49b4433af2a354c6628621197df1388900272811",
+      "package_sha256": "9cf4e63376c677930dd158d1bdd413e853a1882df676be62e2e57aedb928f2db",
+      "report_sha256": "079128d5d2b5a12c382a710cb928fb2c731236441919c427422d5183ac91a8c2"
+    },
+    {
+      "scenario": "media02-icloud-refresh",
+      "commit": "0a6e49e2a2ffe3369dc563f00456bd89bb446577",
+      "package_sha256": "578195e9be9e376bfb99790ef6aabd5e4096fb45100109f995aa9300e3474f87",
+      "report_sha256": "065241b666133ebb14d2b1eb4bb4300becb9865291339540a79a7937e2239651"
+    }
+  ],
+  "MEDIA-04": [
+    {
+      "scenario": "reviewed-assessment.json",
+      "commit": "99d118b93f7f0ba7bf5f8c97ab74a2c76d948f7d",
+      "package_sha256": "03106b1b91c1526d6f9204dfd25ac04c9d03a8931cfd71f3d204cadf138bf31e",
+      "report_sha256": "7e458192ea2bcee63e9c20119208aa6c7264a6d7dcb5ec23499dafb997aaede0"
+    }
+  ],
+  "SAFE-06": [
+    {
+      "scenario": "SAFE-06-private-fuse-network",
+      "commit": "090ec86f9fe82a57f459cea122302209c809c4a8",
+      "package_sha256": "3169ac3861f8a5a9a1417892e79221a0a59cef5eebf7c38a5a8cb972b88da073",
+      "report_sha256": "ce7decd37c24dbb55edbd6178c78037f9136e406d9892b3e0f166da41770f62c"
+    },
+    {
+      "scenario": "SAFE-06-package-resume-verified",
+      "commit": "b842bd31d459117b7354a6abb4fbdb86f415aa8e",
+      "package_sha256": "8f071d532da9aafe015717239a59fa2582866c04f3042908c67a32cbb509a359",
+      "report_sha256": "74d114a4f47bb192ed6867d4b16d96d335bc0b595c42a3d605375ace24f6201c"
+    },
+    {
+      "scenario": "safe06-two-hour-endurance-window-id",
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "report_sha256": "b48c3f74865700ce67e517c1b9d13e7c0a290e7ec2650f2566a0c8ea52c9b37c"
+    },
+    {
+      "scenario": "safe06-four-jobs-offline",
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "report_sha256": "27670e850448f86b4488b18f0e58e8865ea0fb21ed1c1d730aec6088512b84d1"
+    },
+    {
+      "scenario": "safe06-window-id-preflight",
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "report_sha256": "6ef8a3989ec813a756776dff4387d383c9c8fd50a8182cf718bbc87eeeb04b83"
+    },
+    {
+      "scenario": "ui-accessibility-and-stability-verification.json",
+      "commit": "8a36b49f55cac08f00e320ccfc83876806c60c9c",
+      "package_sha256": "9fd9dd1b589565077cf1fddea1ff6580ac9e56a83a5030bbc8ef307448277541",
+      "report_sha256": "2e683601ab3733816c52cea5b1aad84a6bd2b2f128e3607cc12a791f57095d4f"
+    },
+    {
+      "scenario": "xp045-window-binary-alias",
+      "commit": "18fa5d0b4cf400f6046bad712cacb2f959f463a5",
+      "package_sha256": "a59d6b1cbb2b79684c1ac31181e9fce1bac61b9956822bcfbd79a6df2033522a",
+      "report_sha256": "d5c8df5ca3868ad379c72b9f1833e318d09d8d4935784d42f69368e01a570177"
+    }
+  ]
+}

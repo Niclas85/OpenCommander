@@ -2,11 +2,19 @@
 
 ## 29. Dezember 2026
 
+**Ubuntu-Abnahme — 179 abgeschlossene Hauptfälle, 12 Ausnahmen.**
+Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
+ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
+Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
+
+[Fortgeführte Ubuntu-Abnahme](docs/linux-paritaet-2026-12-28.md#fortgeführte-ubuntu-abnahme)
+ordnet 14 frühere Blockierungen den bereits vorhandenen Belegen und
+Ausnahmen zu. Gezielte neue Prüfung des iCloud-Anmeldedialogs und
+Korrektur der Synchronisierung im OneDrive-Vorschautest.
+
 [Drive und Dropbox Paper](docs/linux-paritaet-2026-12-28.md#drive-und-dropbox-paper)
 belegt CLOUD-13 bis CLOUD-23 sowie REG-GDOC-02, -03, -07 und -08.
 Für REG-GDOC-06 bestanden zwei neue Prozessprüfungen mit Adapter.
-Der aktuelle Abgleich umfasst 120 von 191 Hauptfällen und 37 von 300
-Regressionen. 14 Hauptfälle sind noch als blockiert geführt.
 
 [Historie und Prozessabbruch](docs/linux-paritaet-2026-12-28.md#historie-und-prozessabbruch)
 ergänzt TRASH-06, -07 und -09 sowie REG-HISTORY-04 bis -06. Die neuen
