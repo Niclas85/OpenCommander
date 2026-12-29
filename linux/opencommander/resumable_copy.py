@@ -998,6 +998,9 @@ def _discard(engine, identifier, elapsed):
     job = engine.transfers.get(identifier)
     if job is None:
         return
+    if job.get('inventory_stage'):
+        from .early_copy import discard_named
+        discard_named(engine.transfers, job)
     extraction = job.get('extraction')
     operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
     if (job.get('move') and operation and len(operation['records']) == len(job.get('roots') or []) == 1
@@ -1202,6 +1205,9 @@ def transfer(engine, identifier):
         if native_move:
             google_relocation.verify_destination_scope(job.get('target_config'))
         verify_mounts(job['guards'], sources=set(job['sources']))
+        if job.get('inventory_stage'):
+            from .early_copy import discard_named
+            discard_named(store, job)
         component_budget = prepare_component_budget(job)
         guards_by_path = {guard['path']: guard for guard in job['guards']}
         directory = Path(job['directory'])
@@ -1236,10 +1242,15 @@ def transfer(engine, identifier):
                     not (archive or extraction or cloud_target or job.get('legacy_staging')) and
                     ordinary and len(ordinary) == len(sources) and
                     all(stat.S_ISDIR(path.lstat().st_mode) for path in ordinary) and
-                    has_stable_publication_inode(directory) and
                     all(has_stable_publication_inode(path) for path in ordinary)):
-                from .early_copy import EarlyCopy
-                engine.early_copy = EarlyCopy(directory, engine.cancel, ordinary[0].stat().st_dev)
+                source_device = ordinary[0].stat().st_dev
+                if has_stable_publication_inode(directory):
+                    from .early_copy import EarlyCopy
+                    engine.early_copy = EarlyCopy(directory, engine.cancel, source_device)
+                elif (job['conflict'] == 'keep' and not job.get('replacements') and
+                      (mount := mount_identity(directory)) and mount['filesystem'] == 'ntfs3'):
+                    from .early_copy import prepare_named
+                    engine.early_copy = prepare_named(store, job, directory, mount, engine.cancel, source_device)
             totals = ({sources[0]: tuple(job['legacy_totals'])} if job.get('legacy_totals') is not None
                       else engine.plan_transfer(ordinary))
             roots = []
@@ -1729,6 +1740,11 @@ def transfer(engine, identifier):
         zip_upload.clean(engine, job)
         extract_upload.clean(engine, job)
         cloud_targets.clean_creation(engine, job)
+        if job.get('inventory_stage'):
+            from .early_copy import discard_named
+            engine.early_copy.close()
+            engine.early_copy = None
+            discard_named(store, job)
         finish_history(engine, job, operation)
         completed, operation = operation, None
         if completed['label'] in ('copy', 'move') and completed['records']:
@@ -1754,6 +1770,9 @@ def transfer(engine, identifier):
                     job.pop('last_error', None)
             store.save(job)
         else:
+            if engine.early_copy is not None:
+                engine.early_copy.close()
+                engine.early_copy = None
             discard(engine, identifier, elapsed=time.monotonic() - started)
         raise
     except Exception as error:

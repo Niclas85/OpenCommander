@@ -2,6 +2,7 @@ import errno
 from pathlib import Path
 import os
 import stat
+import sys
 from types import SimpleNamespace
 from zipfile import ZipFile
 
@@ -2626,7 +2627,7 @@ def test_inventory_overlaps_anonymous_copy(fixture, monkeypatch, action):
             return
         if not result:
             pytest.skip('filesystem lacks anonymous staging')
-        stream, _ = result
+        stream, _, _ = result
         seen['stream'] = stream
         info = os.fstat(stream.fileno())
         assert info.st_nlink == 0 and info.st_size == 2048
@@ -2649,6 +2650,63 @@ def test_inventory_overlaps_anonymous_copy(fixture, monkeypatch, action):
     assert seen and engine.early_copy is None
     if action != 'unsupported':
         assert seen['stream'].closed
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux NTFS inventory staging')
+@pytest.mark.parametrize('action', ['finish', 'pause', 'discard', 'change'])
+def test_ntfs_inventory_uses_journaled_prefix(fixture, monkeypatch, action):
+    from opencommander import early_copy, resumable_copy
+
+    engine, source, target = fixture
+    first = source / 'large.bin'
+    first.write_bytes(b'A' * 1048593)
+    (source / 'small.txt').write_bytes(b'control')
+    mounted = dict(root=str(target), filesystem='ntfs3', device='qa')
+    real_identity = resumable_copy.mount_identity
+
+    def target_mount(path):
+        return mounted if path == target else real_identity(path)
+
+    monkeypatch.setattr(resumable_copy, 'mount_identity', target_mount)
+    monkeypatch.setattr(early_copy, 'mount_identity', target_mount)
+    job = engine.transfers.create([source], target, 'keep')
+    seen = []
+
+    def observe(metrics):
+        if seen or metrics['phase'] != 'planning' or first not in engine.early_copy.pending:
+            return
+        output, _, name = engine.early_copy.pending[first].result(timeout=3)
+        record = engine.transfers.get(job['id'])['inventory_stage']
+        stage = target / record['name']
+        prefix = stage / name
+        assert prefix.stat().st_ino == os.fstat(output.fileno()).st_ino
+        assert prefix.stat().st_size == 1048576
+        assert list(target.iterdir()) == [stage]
+        seen.append(prefix.stat().st_ino)
+        if action in ('pause', 'discard'):
+            engine.pause.set()
+            engine.cancel.set()
+        elif action == 'change':
+            first.write_bytes(b'B' * 1048593)
+
+    engine.metrics_report = observe
+    if action in ('finish', 'change'):
+        run(engine, job)
+        assert seen and ((target / source.name / first.name).stat().st_ino == seen[0]) == (action == 'finish')
+    else:
+        with pytest.raises(Cancelled):
+            run(engine, job)
+        engine = FileEngine(engine.state_dir)
+        assert seen and engine.transfers.get(job['id'])['status'] == 'paused'
+        if action == 'discard':
+            resumable_copy.discard(engine, job['id'])
+            assert not list(target.iterdir()) and not engine.transfers.jobs()
+            return
+        run(engine, job)
+    assert list(target.iterdir()) == [target / source.name]
+    assert (target / source.name / first.name).read_bytes() == first.read_bytes()
+    assert (target / source.name / 'small.txt').read_bytes() == b'control'
+    assert not engine.transfers.jobs()
 
 
 @pytest.mark.parametrize('number', [errno.EOPNOTSUPP, errno.EIO, errno.ENOSPC, errno.EACCES])
