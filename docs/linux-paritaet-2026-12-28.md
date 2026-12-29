@@ -267,6 +267,49 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Ablauf nach dem letzten Versuch
+
+REG-CLOUD-41, zusätzlicher Grenzfall. Nach dem dritten automatischen
+Wiederholungsversuch endete der Countdown auch dann, wenn die Ersatzliste
+noch gültig war. Damit fehlte der spätere Ablauf. Ein eigener Timer leert jetzt
+Dateiliste und Ordnerbaum am Ablaufdatum ohne weiteren Abruf. Neue Abrufe
+entwerten den alten Timer. Ablaufmeldung, Hinweis zur letzten Liste und
+Countdown sind in 20 Sprachen hinterlegt. Sprachdateien auf Konsistenz geprüft.
+
+- Drei neue Qt-Fälle vor der Korrektur fehlgeschlagen, danach alle bestanden.
+  Testuhr mit 300 Sekunden für Ersatzliste, beibehaltene Liste bei Fehler
+  und erneuten erfolgreichen Abruf. Zwei betroffene bestehende Tests bestanden.
+- Linux x86_64, Quellstand `746d0571d085a342b1b93850ec58edfbf0b5862a`,
+  GitHub `034e7dc8f167aa09e2067defb2e234830334e211` mit identischem Dateibaum.
+  Archiv-SHA-256 `111411534ff73071804ee11c35a2b81922aae4c14a9f48ad302347d883c62328`, Startprüfung bestanden.
+- Eingebettete Paketmodule in privater X11-Sitzung mit simulierter
+  OneDrive-Liste und echtem Qt-Timer bei 1366 × 768. Restfrist 1,2 Sekunden.
+  42 ms nach Ablauf waren Liste und Unterordner leer, die französische
+  Meldung und die manuelle Aktion sichtbar. Keine weitere Anfrage.
+  Frisch geladene Liste und Unterordner überstanden den alten Termin.
+  Kein neuer Live-Zugriff, keine systemweite Installation.
+
+## REG-XP-087
+
+Die folgenden früheren Ubuntu-Belege ergänzen sich. Die beiden ersten
+belegen nur den Upload und die Statusanzeige. Der dritte ergänzt die Rücknahme.
+
+- F5 von lokal auf Dropbox mit Schreibcache. Nach 3,897 s zeigte die kompakte
+  Karte die unbestätigte Synchronisierung. Anbieterinhalt nach 23,086 s
+  unabhängig per SHA-256 bestätigt. Nach Neustart dieselbe ID und ein
+  Historieneintrag. `75d60653318d5599b570d36f626968e06fc9bc56`, Paket-SHA-256 `699ab2a83a03480d57460566e4f6cec0599d1aac3914a5fa8b7b7abeecd023ad`.
+- Direkte Dropbox-Quelle auf externen Dropbox-Mount. Abschluss nach 4,904 s
+  mit Warnung. Anbieterinhalt nach 30,948 s bestätigt. Ziel vor Neustart
+  ausgehängt. Warnung, ID, Quelle und Ziel erhalten.
+  `6a9b2c17fabd3da1e5f0e17181af47847b0131c5`, Paket-SHA-256 `c814c3a4ba93bdc9068ef77dc9c863e0c1fc11faf7d2562c4ab3b9aa17da1dd5`.
+- [Ubuntu-Nachtest B](abnahme-723/linux-regressionen-16.json) mit privatem FUSE.
+  Nach Aushängen und Neustart blieb Rückgängig auf einem anderen Datenträger
+  bei gleichen Bytes und gleichem Änderungszeitpunkt gesperrt.
+  `83dce09db14738b0226ea04058a4f3149497778b`, Paket-SHA-256 `c262b617503ea578fdc4db42a66b49ecdac9abf2f2b5f2f703606686ac6d821d`.
+
+Damit ist die Linux-Funktion belegt. Der Google-Drive-NFS-Lauf der Mac-Referenz
+und das frühere Aushängen in REG-XP-088 sind dadurch nicht für Linux nachgewiesen.
+
 ## Cloud-Freigaben und Dateilisten
 
 Frühere Ubuntu-Läufe, den jeweiligen Quellständen zugeordnet. Die Archivprüfsumme bezeichnet bei Quelltests das begleitende Paket. Keine erneuten Anbieterzugriffe.

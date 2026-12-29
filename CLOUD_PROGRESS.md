@@ -7,6 +7,8 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Ablauf nach dem letzten Versuch](docs/linux-paritaet-2026-12-28.md#ablauf-nach-dem-letzten-versuch) – Veraltete Cloud-Listen verschwinden auch nach Ende der Wiederholungen. [REG-XP-087](docs/linux-paritaet-2026-12-28.md#reg-xp-087) führt vorhandene Dropbox- und FUSE-Belege zusammen.
+
 [Cloud-Freigaben und Dateilisten](docs/linux-paritaet-2026-12-28.md#cloud-freigaben-und-dateilisten) – Sieben vorhandene Ubuntu-Nachweise zugeordnet. Zwei davon enthalten Live-Zugriffe auf Dropbox bzw. Google Drive.
 
 [Profilstart und Warteschlange](docs/linux-paritaet-2026-12-28.md#profilstart-und-warteschlange) – Scheitert das Anlegen der
