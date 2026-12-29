@@ -267,6 +267,29 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## WebDAV-Fehlerhistorie und iCloud-Freigabe
+
+Vorhandene Ubuntu-Paketläufe mit privatem WebDAV-Server und simulierten Apple-Antworten. AUTH-06 mit echter Gerätebestätigung bleibt separat offen. REG-XP-070 ersetzt keinen NAS-Nachweis für PROP-08.
+
+**REG-XP-070** Privates HTTPS-WebDAV über rclone-FUSE. Fünf Paketläufe mit HTTP 507 oder HTTP 403. Die Historie der blockierten Übertragung zeigte den konkreten Grund, Quelle und logisches Ziel. Keine Zieldatei, kein Abschlussbeleg und keine rohe Anbieterdiagnose. Quelle unverändert.
+
+**REG-XP-071** Abgelaufene Sitzung, fehlender Webzugriff und abgelehnter synthetischer Gerätecode. Der private Browser-Handler empfing die Adresse. Die passende Anweisung blieb im iCloud-Assistenten sichtbar, und kein weiterer Login startete.
+
+**REG-XP-078** Kontrollierte Apple-Antworten für HTTP 503, Verbindungsfehler und fehlende Webfreigabe. Dienst- und Netzfehler liessen sich im Assistenten ausdrücklich wiederholen. Die Geräteanweisung erschien nur bei einer passenden Freigabeantwort.
+
+**REG-XP-079** Zwei zuvor geladene iCloud-Ansichten bei abgelaufener Gerätebestätigung und fehlendem Webzugriff geleert. Reparatur öffnete den eingebauten Assistenten. Beim Schliessen blieben Konfiguration und Kontrollinhalt erhalten.
+
+**REG-XP-142** Vier kontrollierte Varianten zur Apple-Gerätefreigabe im Assistenten. Beide Schreibweisen der Diagnose und fehlender Webauth-Cookie führten zur Geräteanweisung. HTTP 503 und Netzfehler blieben wiederholbar. Separate Paketansichten für ausstehende Freigabe und fehlenden Cookie.
+
+**REG-XP-154** Kontrollierte Apple-Sitzungsprüfung mit HTTP 421 ohne Erklärung. Der gespeicherte Ort und der Assistent führten zur erneuten Bestätigung. Eine HTTP-421-Antwort ohne entsprechende Apple-Diagnose blieb im Klassifizierertest ein allgemeiner Fehler.
+
+- `cec22c7b2ea1484c81d2f4be4789f6fb38173ecf` · Paket-SHA-256 `aec2406b285df6cb915726efa6f13ac1709e33961d257d2eb58de469bb784391`
+- `902f5c0954a101dd5bb812b574878a0d25483fe3` · Paket-SHA-256 `8325947bfe513c13dde8f268e0a6f45ae3eed745cc98248e6fed4b58612ca9a8`
+
+Die Protokollwahl umfasst SFTP. Ein Server, der ausschliesslich das
+SCP-Protokoll anbietet, bleibt im aktuellen Linux-Dialog offen. Die
+bestehenden SFTP-Prüfungen decken diesen Anwendungsfall nicht ab.
+
 ## Rückmeldung bei nicht unterstütztem Ziehen
 
 Ergänzung zu REG-DROP-03. Bietet eine Desktop-App beim Ziehen nur
