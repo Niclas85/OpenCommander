@@ -22,17 +22,28 @@ class Rejected(SafetyError):
     """An explicit provider rejection, before the requested change was applied."""
 
 
-def request(host, token, resource, *, name=None, etag=None):
+class NameOccupied(Rejected):
+    """Microsoft Graph rejected a move into an occupied name."""
+
+
+def request(host, token, resource, *, name=None, etag=None, parent=None):
     if host not in HOSTS.values():
         raise SafetyError(cloud_trash.CHANGED)
     headers = {'Authorization': 'Bearer ' + token, 'Accept': 'application/json'}
+    body = None
     if name is not None:
         headers.update({'Content-Type': 'application/json', 'If-Match': etag})
+        body = {'name': name}
+        if parent is not None:
+            drive, item = map(segment, parent)
+            body['parentReference'] = {'driveId': drive, 'id': item}
     connection = http.client.HTTPSConnection(host, timeout=12)
     try:
         connection.request('GET' if name is None else 'PATCH', '/v1.0/' + resource,
-                           body=None if name is None else json.dumps({'name': name}).encode(), headers=headers)
+                           body=None if body is None else json.dumps(body).encode(), headers=headers)
         response = connection.getresponse()
+        if response.status == 409 and parent is not None:
+            raise NameOccupied(cloud_targets.NAME_OCCUPIED)
         if response.status in (404, 409, 412):
             raise Rejected(cloud_trash.CHANGED)
         if response.status == 400 and name is not None:
@@ -102,11 +113,12 @@ class Session:
             raise SafetyError(cloud_trash.CHANGED)
         return request(self.host, self.token, resource, **options)
 
-    def item(self, identity, *, name=None, etag=None):
+    def item(self, identity, *, name=None, etag=None, parent=None):
         drive, item = map(segment, identity)
         resource = f'drives/{quote(drive, safe="")}/items/{quote(item, safe="")}'
         if name is not None:
-            acknowledged = self.fetch(resource, name=name, etag=etag)
+            options = {'parent': parent} if parent is not None else {}
+            acknowledged = self.fetch(resource, name=name, etag=etag, **options)
             if acknowledged.get('id') != item or acknowledged.get('name') != name:
                 raise SafetyError(UNCONFIRMED)
         try:

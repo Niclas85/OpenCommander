@@ -11,6 +11,7 @@ from pathlib import Path
 import shutil
 import sys
 import stat
+import subprocess
 import tempfile
 import time
 
@@ -556,6 +557,74 @@ def remove_completed_stage(root, stage):
         # Provider write-back can leave a pending payload in the directory.
         # Only remove an empty directory when we have no publication anchor.
         stage.rmdir()
+
+
+def publish_exclusive_onedrive(engine, scope, stage, target, root):
+    from . import cloud_trash, onedrive_batch_rename as graph
+
+    session = graph.Session(scope, engine.check_cancel)
+    identity = graph.item_id(root['cloud_upload_id'], session.drive)
+    staged = session.item(identity)
+    container = session.item(graph.item_id(root['cloud_stage_id'], session.drive))
+    if (not container['folder'] or container['name'] != stage.name or
+            not graph.same_id(staged['parent'], container['id']) or staged['name'] != 'payload'):
+        raise SafetyError(cloud_trash.CHANGED)
+    if scope['folder'] or scope['remote'].partition(':')[2]:
+        stamp = cloud_trash.directory_stamp(scope, engine.cancel)
+        if not stamp[1] or stamp[0] != scope.get('folder_id', stamp[0]):
+            raise SafetyError(cloud_trash.CHANGED)
+        parent = graph.item_id(stamp[0], session.drive)
+    else:
+        root_id = session.section().get('root_folder_id')
+        if not root_id:
+            root_id = session.fetch(f'drives/{session.drive}/root?$select=id')['id']
+        parent = graph.item_id(root_id, session.drive)
+    if not graph.same_id(parent, container['parent']):
+        raise SafetyError(cloud_trash.CHANGED)
+    graph.validate_name(target.name)
+    try:
+        moved = session.item(identity, name=target.name, etag=staged['etag'], parent=parent)
+    except graph.NameOccupied as error:
+        raise FileExistsError(errno.EEXIST, str(error), str(target)) from error
+    if (not graph.same_id(moved['parent'], parent) or moved['name'] != target.name or
+            any(moved[key] != staged[key] for key in ('folder', 'size', 'content'))):
+        raise SafetyError(cloud_readback.UNCONFIRMED)
+
+
+def wait_for_onedrive_mount(engine, scope, target):
+    from .webdav_transfer_status import forget_onedrive_directory
+
+    # The provider commits first. Refresh the mount before recording the copy.
+    forget_onedrive_directory(engine.state_dir, target.parent, scope['remote'])
+    deadline = time.monotonic() + 12
+    while not exists(target):
+        engine.check_cancel()
+        if time.monotonic() >= deadline:
+            raise SafetyError(cloud_readback.WAITING)
+        engine.cancel.wait(.2)
+
+
+def clean_exclusive_onedrive_stage(engine, scope, stage, root):
+    from . import cloud_trash, provider_process
+
+    stamp = cloud_trash.fresh_stamp(scope, scope['folder'], stage.name, engine.cancel, allow_missing=True)
+    if stamp is None:
+        return
+    if not stamp[1] or stamp[0] != root.get('cloud_stage_id'):
+        raise SafetyError(cloud_trash.CHANGED)
+    folder = '/'.join(filter(None, (scope['folder'], stage.name)))
+    command = cloud_trash.provider_command(scope) + ['rmdir', '--', cloud_trash.scoped_remote(scope, folder)]
+    env = cloud_trash.environment()
+    # The mount can keep a virtual entry for its own uploaded payload even
+    # after Graph moved it. Remove only the verified empty provider folder.
+    engine.check_cancel()
+    result = provider_process.run(command, environment=env, deadline=time.monotonic() + 25,
+                                  cancel=engine.cancel, capture=False)
+    if result is None:
+        result = subprocess.run(command, env=env, stdin=subprocess.DEVNULL,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=25)
+    if result.returncode:
+        raise SafetyError(cloud_readback.UNCONFIRMED)
 
 
 def still_staged(root, stage):
@@ -1272,7 +1341,10 @@ def _discard(engine, identifier, elapsed):
             raise SafetyError('Verschobene Daten sind am Ziel; Quellbereinigung bleibt gespeichert. Fortsetzen zum Abschließen. / Move cleanup saved; resume to finish')
         if exists(stage / 'previous'):
             continue
-        shutil.rmtree(stage, ignore_errors=False) if exists(stage) else None
+        if root['status'] == 'published' and root.get('cloud_stage_id'):
+            clean_exclusive_onedrive_stage(engine.fork(), cloud_readback.target_scope(job), stage, root)
+        elif exists(stage):
+            shutil.rmtree(stage, ignore_errors=False)
     google_documents.clean_job(engine, job)
     dropbox_exports.clean_job(engine, job)
     clean_downloads(engine, job)
@@ -1547,7 +1619,7 @@ def transfer(engine, identifier):
             if root['status'] == 'done':
                 if root.get('staging') and not root.get('backup'):
                     stage = staging_for(job, root)
-                    if exists(stage):
+                    if exists(stage) and not root.get('cloud_stage_id'):
                         # Publication was recorded before cleanup. A failed
                         # cleanup must not turn into an unchecked success.
                         if guard := guards_by_path.get(job['directory']):
@@ -1579,9 +1651,15 @@ def transfer(engine, identifier):
                 if target.parent != directory:
                     raise SafetyError('Invalid copy destination')
                 local_conflict = keep_both and root.get('track_destination')
+                if exclusive_cloud_name and root.get('cloud_upload_id'):
+                    existing = cloud_trash.fresh_stamp(destination_scope, destination_scope['folder'],
+                                                       target.name, engine.cancel, allow_missing=True)
+                    if existing and existing[0] == root['cloud_upload_id']:
+                        root['status'] = 'published'
+                        store.save(job)
                 if (root.get('publication_receipt') or {}).get('previous'):
                     resume_replacement(engine, job, root, stage, target)
-                elif still_staged(root, stage) and (local_conflict or not exists(target)):
+                elif root['status'] == 'publishing' and still_staged(root, stage) and (local_conflict or not exists(target)):
                     root['status'] = 'copying'
                     store.save(job)
             if (root['status'] in ('renaming', 'source-moving') or
@@ -1779,6 +1857,11 @@ def transfer(engine, identifier):
                     else:
                         replacement = cloud_targets.replacement_stamp(cloud_target, source, target, replacement)
                 if exclusive_cloud_name:
+                    stage_stamp = cloud_trash.fresh_stamp(destination_scope, destination_scope['folder'],
+                                                           stage.name, engine.cancel)
+                    if not stage_stamp[1]:
+                        raise SafetyError(cloud_trash.CHANGED)
+                    root['cloud_stage_id'] = stage_stamp[0]
                     folder_path = '/'.join(filter(None, (destination_scope['folder'], stage.name)))
                     root['cloud_upload_id'] = cloud_trash.fresh_stamp(
                         destination_scope, folder_path, 'payload', engine.cancel)[0]
@@ -1825,7 +1908,11 @@ def transfer(engine, identifier):
                         root['status'] = 'publishing'
                         store.save(job)
                     try:
-                        backup = engine.publish(stage / 'payload', target, replace, **options)
+                        if exclusive_cloud_name:
+                            publish_exclusive_onedrive(engine, destination_scope, stage, target, root)
+                            backup = None
+                        else:
+                            backup = engine.publish(stage / 'payload', target, replace, **options)
                     except FileExistsError as error:
                         if not still_staged(root, stage):
                             raise
@@ -1856,7 +1943,8 @@ def transfer(engine, identifier):
                 # An unconfirmed creation retries only readback. In particular,
                 # copying an empty directory would recreate a missing target.
                 cloud_targets.verify_empty_creation(target, folder=creation_folder)
-            elif root['status'] == 'published' and not (retain_drive and drive_folder is not None):
+            elif (root['status'] == 'published' and not exclusive_cloud_name and
+                  not (retain_drive and drive_folder is not None)):
                 verify_published_copy(engine, job, index, target)
             elif root['status'] in ('renamed', 'cleanup'):
                 if index not in credited_roots:
@@ -1892,6 +1980,8 @@ def transfer(engine, identifier):
                 verified_upload = (cloud_readback.verify(engine, job, index, target, destination_scope,
                                                          expected_item_id=root['cloud_upload_id'])
                                    if confirm_cloud_target and exclusive_cloud_name else None)
+                if verified_upload is not None:
+                    wait_for_onedrive_mount(engine, destination_scope, target)
                 cloud_creation = None
                 if creation:
                     try:
@@ -1955,9 +2045,11 @@ def transfer(engine, identifier):
                         sha256 = store.file(identifier, index, '.')['digest']
                     cloud_readback.remember_publication(engine, record, destination_scope, stamps, sha256=sha256)
             verify_mounts(active_guards, sources=(str(source),))
+            if exclusive_cloud_name:
+                clean_exclusive_onedrive_stage(engine, destination_scope, stage, root)
             root['status'] = 'done'
             store.save(job)
-            if not root.get('backup'):
+            if not root.get('backup') and not exclusive_cloud_name:
                 remove_completed_stage(root, stage)
         engine.report_transfer('complete')
         google_documents.clean_job(engine, job)

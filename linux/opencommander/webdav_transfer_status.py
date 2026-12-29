@@ -60,6 +60,34 @@ class ReceiptConnection(HTTPConnection):
         self.sock.connect(str(self.endpoint))
 
 
+def forget_onedrive_directory(state, directory, remote):
+    from .online_ui import mount_path
+    from .transfer_store import mount_identity
+
+    identifier = remote.partition(':')[0]
+    root = mount_path(state, identifier)
+    expected = dict(root=str(root), filesystem='fuse.rclone', device=remote)
+    if not directory.is_relative_to(root) or mount_identity(directory) != expected:
+        return
+    endpoint = private_socket(state, identifier)
+    if endpoint is None:
+        return
+    try:
+        if not stat.S_ISSOCK(endpoint.lstat().st_mode):
+            return
+        relative = directory.relative_to(root).as_posix()
+        connection = ReceiptConnection(endpoint)
+        try:
+            connection.request('POST', '/vfs/forget',
+                               body=json.dumps({} if relative == '.' else {'dir': relative}),
+                               headers={'Content-Type': 'application/json'})
+            connection.getresponse().read(MAX_RECEIPT_BYTES)
+        finally:
+            connection.close()
+    except (OSError, HTTPException):
+        pass
+
+
 def receipts(endpoint):
     connection = ReceiptConnection(endpoint)
     try:

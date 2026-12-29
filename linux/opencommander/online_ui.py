@@ -725,7 +725,7 @@ def _mount_profile(main, profile, cancel):
         # Environment credentials make rclone append a changing suffix to
         # the remote name. Keep the exact profile prefix for safe disconnect.
         mount_flags = ('--devname', server.server_device(profile, section))
-    elif sys.platform == 'linux' and (webdav or profile['kind'] == 'iclouddrive'):
+    elif sys.platform == 'linux' and (webdav or profile['kind'] in ('iclouddrive', 'onedrive')):
         from .webdav_transfer_status import private_socket
         if webdav and profile.get('auth_mode') == 'password':
             device = server.webdav_device(profile['id'], section, profile.get('tls_ca_sha256'))
@@ -733,6 +733,10 @@ def _mount_profile(main, profile, cancel):
         endpoint = private_socket(main.state_dir, profile['id'], create=True)
         if endpoint is not None and not os.path.lexists(endpoint):
             mount_flags += ('--rc', '--rc-addr', 'unix://' + str(endpoint))
+            if profile['kind'] == 'onedrive':
+                # rclone's cache commands require RC authorization. This
+                # endpoint is a Unix socket inside a user-owned 0700 directory.
+                mount_flags += ('--rc-no-auth',)
     # Cache-off keeps upload completion tied to close(), avoiding false success from
     # queued write-back. Provider operations still have their own atomicity limits.
     env = server.credential_environment(main, profile)
