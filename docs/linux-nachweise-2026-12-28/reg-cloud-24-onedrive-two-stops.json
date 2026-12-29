@@ -1,0 +1,150 @@
+{
+  "case": "REG-CLOUD-24",
+  "status": "passed",
+  "package_commit": "3600443a944983acbfac2ab16837dbcc71ed50ea",
+  "package_sha256": "36df20274d91bcf93bfc1232d2502fad54895c776d5f13b58c7768b83994e439",
+  "packaged_elf_sha256": "efc7b412c265426c287a5c800c3b0b7a2781c7687e257c0310fed9327b7e8217",
+  "scope": "Isolated Ubuntu X11 session, packaged Qt modules and live OneDrive. Three processes per destination. Both exits occurred before publication; the first after the second download was verified, the second after both destination checkpoints were validated. SMB2 destination bytes and undo also checked directly on the private loopback Samba server.",
+  "local": {
+    "first_stop": {
+      "destination_bytes_confirmed": 5,
+      "destination_files_confirmed": 1,
+      "final_target_exists": false,
+      "history": 0,
+      "verified_download_sha256": "d8470465f9e7614921a043dd05deb31e1f8926c516afc00432359aa2ebb07d30"
+    },
+    "owned_fixture_cleanup": true,
+    "provider_sources_unchanged": true,
+    "resumed": {
+      "completed": {
+        "bytes_done": 12,
+        "bytes_total": 12,
+        "files_done": 2,
+        "files_total": 2,
+        "percent": 100,
+        "phase": "complete",
+        "state": "complete",
+        "visible_count": true
+      },
+      "content_reads_on_resume": {
+        "folder/a.bin": [],
+        "folder/b.bin": []
+      },
+      "control_preserved": true,
+      "provider_calls_on_startup": 0,
+      "recovered": {
+        "bytes_done": 12,
+        "bytes_total": 12,
+        "files_done": 2,
+        "files_total": 2,
+        "percent": 99,
+        "phase": "paused",
+        "state": "paused",
+        "visible_count": true
+      },
+      "sha256": {
+        "folder/a.bin": "a7937b64b8caa58f03721bb6bacf5c78cb235febe0e70b1b84cd99541461a08e",
+        "folder/b.bin": "d8470465f9e7614921a043dd05deb31e1f8926c516afc00432359aa2ebb07d30"
+      },
+      "successful_history": 1,
+      "undo": true
+    },
+    "second_stop": {
+      "confirmed_bytes": 12,
+      "confirmed_files": 2,
+      "final_target_exists": false,
+      "history": 0,
+      "provider_calls_on_startup": 0,
+      "provider_content_reads": {
+        "folder/a.bin": [],
+        "folder/b.bin": []
+      },
+      "recovered": {
+        "bytes_done": 5,
+        "bytes_total": 12,
+        "files_done": 1,
+        "files_total": 2,
+        "percent": 41,
+        "phase": "paused",
+        "state": "paused",
+        "visible_count": true
+      },
+      "verified_sha256": {
+        "folder/a.bin": "a7937b64b8caa58f03721bb6bacf5c78cb235febe0e70b1b84cd99541461a08e",
+        "folder/b.bin": "d8470465f9e7614921a043dd05deb31e1f8926c516afc00432359aa2ebb07d30"
+      }
+    }
+  },
+  "smb": {
+    "first_stop": {
+      "destination_bytes_confirmed": 5,
+      "destination_files_confirmed": 1,
+      "final_target_exists": false,
+      "history": 0,
+      "verified_download_sha256": "d8470465f9e7614921a043dd05deb31e1f8926c516afc00432359aa2ebb07d30"
+    },
+    "owned_fixture_cleanup": true,
+    "provider_sources_unchanged": true,
+    "resumed": {
+      "completed": {
+        "bytes_done": 12,
+        "bytes_total": 12,
+        "files_done": 2,
+        "files_total": 2,
+        "percent": 100,
+        "phase": "complete",
+        "state": "complete",
+        "visible_count": true
+      },
+      "content_reads_on_resume": {
+        "folder/a.bin": [],
+        "folder/b.bin": []
+      },
+      "control_preserved": true,
+      "provider_calls_on_startup": 0,
+      "recovered": {
+        "bytes_done": 12,
+        "bytes_total": 12,
+        "files_done": 2,
+        "files_total": 2,
+        "percent": 99,
+        "phase": "paused",
+        "state": "paused",
+        "visible_count": true
+      },
+      "sha256": {
+        "folder/a.bin": "a7937b64b8caa58f03721bb6bacf5c78cb235febe0e70b1b84cd99541461a08e",
+        "folder/b.bin": "d8470465f9e7614921a043dd05deb31e1f8926c516afc00432359aa2ebb07d30"
+      },
+      "successful_history": 1,
+      "undo": true
+    },
+    "second_stop": {
+      "confirmed_bytes": 12,
+      "confirmed_files": 2,
+      "final_target_exists": false,
+      "history": 0,
+      "provider_calls_on_startup": 0,
+      "provider_content_reads": {
+        "folder/a.bin": [],
+        "folder/b.bin": []
+      },
+      "recovered": {
+        "bytes_done": 5,
+        "bytes_total": 12,
+        "files_done": 1,
+        "files_total": 2,
+        "percent": 41,
+        "phase": "paused",
+        "state": "paused",
+        "visible_count": true
+      },
+      "verified_sha256": {
+        "folder/a.bin": "a7937b64b8caa58f03721bb6bacf5c78cb235febe0e70b1b84cd99541461a08e",
+        "folder/b.bin": "d8470465f9e7614921a043dd05deb31e1f8926c516afc00432359aa2ebb07d30"
+      }
+    },
+    "smb_fixture_closed": true
+  },
+  "approved_configuration_unchanged": true
+}

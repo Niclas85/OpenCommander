@@ -778,3 +778,13 @@ Fortsetzen las beim Ordner nur die unbestätigte zweite Datei
 erneut. Die geprüfte Einzeldatei kam aus dem lokalen
 Auftragsverzeichnis. Prüfsummen, Historie und Rückgängig stimmten.
 [Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-21-onedrive-crash.json).
+
+### OneDrive-Dateizähler nach zwei Prozessabbrüchen
+
+REG-CLOUD-24 bestand live mit lokalem und SMB2-Ziel. Nach
+dem ersten Abbruch zeigte der pausierte Auftrag 1 von 2
+Dateien und 5 Bytes. Nach dem zweiten zeigte er 2 von 2
+Dateien und 12 Bytes bei 99 Prozent. Fortsetzen verwendete
+die vorhandenen Daten. Prüfsummen, Historie und Rückgängig
+stimmten an beiden Zielen.
+[Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-24-onedrive-two-stops.json).

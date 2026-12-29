@@ -5576,3 +5576,22 @@ Quell-IDs, Anbieter-Prüfwerte und die lokale Kontrolldatei
 blieben erhalten. 15 gezielte Tests und die Paket-Startprüfung
 bestanden.
 [Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-21-onedrive-crash.json).
+
+### REG-CLOUD-24 Dateizähler nach zwei Prozessabbrüchen
+
+Paket `3600443a` bestand mit einem echten OneDrive-Ordner
+aus zwei Dateien mit 5 und 7 Bytes. Der erste Testprozess
+endete, nachdem der Download der zweiten Datei geprüft war
+und die erste Datei am Ziel bestätigt war. Der Neustart zeigte
+5 von 12 Bytes und 1 von 2 Dateien im pausierten Auftrag.
+
+Der zweite Testprozess endete nach Bestätigung beider
+Zwischenkopien vor der Veröffentlichung. Der nächste Start
+zeigte 12 von 12 Bytes, 2 von 2 Dateien und 99 Prozent.
+Beide Fortsetzungen verwendeten die vorhandenen Daten. Nach
+Veröffentlichung zeigte die Karte 100 Prozent. Je ein
+Historieneintrag und Rückgängig waren am lokalen Ziel und an
+einer privaten SMB2-Freigabe bestätigt. Die Zielprüfsummen
+stimmten, bei SMB auch direkt auf dem Server. Die OneDrive-
+Quellen und die unbeteiligten Kontrolldateien blieben erhalten.
+[Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-24-onedrive-two-stops.json).
