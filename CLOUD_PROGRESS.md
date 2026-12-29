@@ -7,6 +7,9 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Ortssuche beim Aktualisieren](docs/linux-paritaet-2026-12-28.md#ortssuche-beim-aktualisieren) – PROP-07 behält den Filter bei einem Namenswechsel.
+Für REG-NAS-20 wurde der bestehende Ubuntu-Nachweis übernommen.
+
 [Papierkorb auf kleinen Bildschirmen](docs/linux-paritaet-2026-12-28.md#papierkorb-auf-kleinen-bildschirmen) – Die Bestätigung
 mit langen Namen lässt sich scrollen. Beide Aktionen blieben bei sechs
 Anzeigeprofilen sichtbar. PROP-06 mit den vorhandenen Paketbelegen

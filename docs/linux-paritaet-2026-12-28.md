@@ -267,6 +267,33 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Ortssuche beim Aktualisieren
+
+PROP-07, GitHub dd5b2ffd5a805789bbb91f162c7a447e830a9daa, lokaler Build 14ced80a5c22085700648e9324c92673d46ba700.
+Paket SHA-256 227da31dbc359d876f698d1c30d772a56b2b66d8729386b2d3aa8667131c3c35. Paketstart geprüft.
+
+Wenn der bisher markierte Ort nach einem Namenswechsel nicht mehr zum Filter passte,
+löschte die automatische erneute Auswahl den Suchtext. Beide Varianten von
+test_location_refresh_keeps_filter_when_selected_name_stops_matching schlugen vor
+der Änderung fehl und bestanden danach. Explizites Auswählen kann den Filter weiterhin aufheben.
+
+Im isolierten X11-Dialog mit Modulen aus dem Paket blieb der Fokus nach Strg+F
+und Eingabe von «team» bei null und danach einem Treffer in der Suche.
+Enter und Leertaste schalteten nur den zweiten, sichtbaren Ort um. Die Mitte
+der Zelle lag im sichtbaren Bereich. Beide Testdateien blieben laut SHA-256 unverändert.
+1366×768 und 1920×1080 mit jeweils 100, 150 und 200 % bestanden.
+Lokale Testorte, keine Aussage über Live-NAS und Cloud bei allen Skalierungen.
+
+REG-NAS-20 übernimmt nas20-visible/acceptance.json vom Ubuntu-Paket
+ac4e6cfdd5c56066d2fb6866a4393772c3b3fd3d, SHA-256
+592a53d65aa1c0746bb4781f873394fecd75bcfe9b86b1e2744be3f70d7da825.
+Während die isolierte Samba-Freigabe über GVFS wartete, blieben die lokale
+Ansicht und die simulierte Cloud bedienbar (drei HTTP-Listenabrufe).
+Die Aktualisierung setzte ausschliesslich den getrennten Ort zurück.
+Kontrolldatei der ähnlich benannten Freigabe, SHA-256
+62603e1ede6bce5b967f455b3e4756b9fe3a695f45f8287787022cf525383fa7.
+Bereinigung bestätigt. Kein erneuter SMB-Lauf.
+
 ## Papierkorb auf kleinen Bildschirmen
 
 PROP-06 und Teilprüfung TRASH-11, Linux 0.3.25rc15 amd64. Build
