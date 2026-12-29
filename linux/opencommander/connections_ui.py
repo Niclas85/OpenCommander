@@ -926,7 +926,7 @@ class ConnectionsDialog(QDialog):
         if started:
             self.pending = True
             self.progress.show()
-            self.status.setText(self.t('Verbindung wird getrennt …', 'Disconnecting …'))
+            self.status.setText(self.main.tr_key('connection_disconnecting'))
 
     def accounts(self):
         try:

@@ -4518,7 +4518,6 @@ class MainWindow(QMainWindow):
         from .integrations import invoke
         from .transfers_ui import reservation_path, resources
 
-        de = self.language == 'de'
         key = selected.get('mount_id') or selected['id']
 
         def report(message):
@@ -4529,7 +4528,7 @@ class MainWindow(QMainWindow):
         def prepare():
             if (self.closing or self.busy or self.disconnecting_device or self.opening_network_location
                     or getattr(self, 'opening_devices', set())):
-                report('Ein Dateivorgang oder ein Einbinden läuft.' if de else 'A file operation or mount is in progress.')
+                report(self.tr_key('connection_operation_busy'))
                 return None
             device = next((row for row in self.integration_locations if row['id'] == key), None)
             unmounted_eject = (device and not device.get('mounted') and device.get('eject') and
@@ -4539,7 +4538,7 @@ class MainWindow(QMainWindow):
                     any(field in selected and device.get(field) != selected[field]
                         for field in ('volume_id', 'drive_id', 'physical_removal')) or
                     not (device.get('eject') or device.get('unmount'))):
-                report('Der ausgewählte Datenträger hat sich geändert.' if de else 'The selected drive has changed.')
+                report(self.tr_key('connection_changed'))
                 return None
             mounts = [device]
             if device.get('physical_removal') and device.get('drive_id'):
@@ -4551,12 +4550,11 @@ class MainWindow(QMainWindow):
                 try:
                     jobs = self.engine.transfers.jobs()
                 except Exception:
-                    report('Die Übertragungen konnten nicht geprüft werden.' if de else 'Could not check the transfer queue.')
+                    report(self.tr_key('device_transfer_check_failed'))
                     return None
                 if any(root == path or root in path.parents or path in root.parents
                        for job in jobs for path, _ in resources(job) for root in targets):
-                    report('Ein laufender oder gespeicherter Auftrag verwendet das Laufwerk.' if de else
-                           'An active or saved transfer uses this drive.')
+                    report(self.tr_key('connection_transfer_in_use'))
                     return None
             return device, mounts
 
@@ -4581,7 +4579,7 @@ class MainWindow(QMainWindow):
             mounts=[(row['id'], row.get('volume_id'), row.get('path')) for row in mounts])
         if not device['mounted']:
             request.update(mount_id=None, unmounted_volume_id=key)
-        self.status.setText('Datenträger wird getrennt …' if de else 'Disconnecting drive …')
+        self.status.setText(self.tr_key('connection_disconnecting'))
         self.progress.setRange(0, 0)
         self.progress.show()
         self.cancel_button.hide()
@@ -4597,16 +4595,22 @@ class MainWindow(QMainWindow):
                     dialog.render()
             self.disconnecting_device = self.busy = False
             self.progress.hide()
-            still_available = not error and any(
-                (row.get('mounted') and row['id'] in affected_ids) or (drive_id and row.get('drive_id') == drive_id)
-                for row in locations)
+            remaining = [] if error else [
+                row for row in locations
+                if (row.get('mounted') and row['id'] in affected_ids)
+                or (drive_id and row.get('drive_id') == drive_id)
+            ]
             if error:
                 report(str(error))
-            elif still_available:
-                report('Trennung noch nicht bestätigt.' if de else 'Disconnection has not been confirmed.')
+            elif remaining:
+                mounted_names = dict.fromkeys(row['name'] for row in remaining if row.get('mounted') and row.get('name'))
+                message = self.tr_key('device_disconnect_unconfirmed')
+                if mounted_names:
+                    message += '\n' + '\n'.join(mounted_names)
+                report(message)
             else:
-                report('Verbindung getrennt.' if de else 'Disconnected.')
-            if error or still_available:
+                report(self.tr_key('device_disconnected'))
+            if error or remaining:
                 self.scan_integrations()
             self.transfers.pump()
 

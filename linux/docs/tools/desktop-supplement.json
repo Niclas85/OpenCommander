@@ -71,7 +71,10 @@
     "cloud_list_expired": "Gespeicherte Dateiliste abgelaufen. Erneut laden.",
     "cloud_list_previous": "Zuletzt geladene Dateiliste",
     "cloud_list_retry": "Erneuter Versuch in {seconds} s",
-    "transfer_writer_closed": "Der Schreibzugriff auf das Netzlaufwerk wurde unterbrochen. Prüfe die Verbindung und wähle «Fortsetzen»."
+    "transfer_writer_closed": "Der Schreibzugriff auf das Netzlaufwerk wurde unterbrochen. Prüfe die Verbindung und wähle «Fortsetzen».",
+    "device_disconnect_unconfirmed": "Trennung noch nicht bestätigt.",
+    "device_disconnected": "Verbindung getrennt.",
+    "device_transfer_check_failed": "Die Übertragungen konnten nicht geprüft werden."
   },
   "en": {
     "cloud_store_pending": "Sign-in confirmed. Check the Linux keyring and retry saving. You don’t need to sign in again.",
@@ -145,7 +148,10 @@
     "cloud_list_expired": "Cached listing expired. Reload.",
     "cloud_list_previous": "Last loaded listing",
     "cloud_list_retry": "Retrying in {seconds} s",
-    "transfer_writer_closed": "Writing to the network drive was interrupted. Check the connection and choose Resume."
+    "transfer_writer_closed": "Writing to the network drive was interrupted. Check the connection and choose Resume.",
+    "device_disconnect_unconfirmed": "Disconnection has not been confirmed.",
+    "device_disconnected": "Disconnected.",
+    "device_transfer_check_failed": "Could not check the transfer queue."
   },
   "fr": {
     "cloud_store_pending": "Connexion confirmée. Vérifiez le trousseau Linux et réessayez d’enregistrer sans vous reconnecter.",
@@ -219,7 +225,10 @@
     "cloud_list_expired": "La liste enregistrée a expiré. Rechargez-la.",
     "cloud_list_previous": "Dernière liste chargée",
     "cloud_list_retry": "Nouvel essai dans {seconds} s",
-    "transfer_writer_closed": "L’écriture sur le lecteur réseau a été interrompue. Vérifiez la connexion et choisissez Reprendre."
+    "transfer_writer_closed": "L’écriture sur le lecteur réseau a été interrompue. Vérifiez la connexion et choisissez Reprendre.",
+    "device_disconnect_unconfirmed": "La déconnexion n’est pas confirmée.",
+    "device_disconnected": "Déconnexion effectuée.",
+    "device_transfer_check_failed": "Impossible de vérifier les transferts."
   },
   "es": {
     "cloud_store_pending": "Inicio de sesión confirmado. Comprueba el llavero de Linux y vuelve a guardar sin iniciar sesión de nuevo.",
@@ -293,7 +302,10 @@
     "cloud_list_expired": "La lista guardada ha caducado. Vuelve a cargarla.",
     "cloud_list_previous": "Última lista cargada",
     "cloud_list_retry": "Nuevo intento en {seconds} s",
-    "transfer_writer_closed": "Se interrumpió la escritura en la unidad de red. Comprueba la conexión y selecciona Reanudar."
+    "transfer_writer_closed": "Se interrumpió la escritura en la unidad de red. Comprueba la conexión y selecciona Reanudar.",
+    "device_disconnect_unconfirmed": "La desconexión aún no está confirmada.",
+    "device_disconnected": "Desconexión completada.",
+    "device_transfer_check_failed": "No se pudo comprobar la cola de transferencias."
   },
   "it": {
     "cloud_store_pending": "Accesso confermato. Controlla il portachiavi Linux e riprova a salvare senza ripetere l’accesso.",
@@ -367,7 +379,10 @@
     "cloud_list_expired": "Elenco salvato scaduto. Ricarica.",
     "cloud_list_previous": "Ultimo elenco caricato",
     "cloud_list_retry": "Nuovo tentativo tra {seconds} s",
-    "transfer_writer_closed": "Scrittura sull’unità di rete interrotta. Verifica la connessione e scegli Riprendi."
+    "transfer_writer_closed": "Scrittura sull’unità di rete interrotta. Verifica la connessione e scegli Riprendi.",
+    "device_disconnect_unconfirmed": "Disconnessione non confermata.",
+    "device_disconnected": "Disconnessione completata.",
+    "device_transfer_check_failed": "Impossibile verificare la coda dei trasferimenti."
   },
   "pt": {
     "cloud_store_pending": "Início de sessão confirmado. Verifique o chaveiro do Linux e tente guardar novamente sem repetir o início de sessão.",
@@ -441,7 +456,10 @@
     "cloud_list_expired": "A lista guardada expirou. Recarregue-a.",
     "cloud_list_previous": "Última lista carregada",
     "cloud_list_retry": "Nova tentativa em {seconds} s",
-    "transfer_writer_closed": "A escrita na unidade de rede foi interrompida. Verifique a ligação e escolha Retomar."
+    "transfer_writer_closed": "A escrita na unidade de rede foi interrompida. Verifique a ligação e escolha Retomar.",
+    "device_disconnect_unconfirmed": "A desconexão ainda não foi confirmada.",
+    "device_disconnected": "Ligação encerrada.",
+    "device_transfer_check_failed": "Não foi possível verificar a fila de transferências."
   },
   "nl": {
     "cloud_store_pending": "Aanmelding bevestigd. Controleer de Linux-sleutelbos en probeer opnieuw op te slaan. Opnieuw aanmelden is niet nodig.",
@@ -515,7 +533,10 @@
     "cloud_list_expired": "Opgeslagen lijst verlopen. Laad opnieuw.",
     "cloud_list_previous": "Laatst geladen lijst",
     "cloud_list_retry": "Nieuwe poging over {seconds} s",
-    "transfer_writer_closed": "Schrijven naar het netwerkstation is onderbroken. Controleer de verbinding en kies Hervatten."
+    "transfer_writer_closed": "Schrijven naar het netwerkstation is onderbroken. Controleer de verbinding en kies Hervatten.",
+    "device_disconnect_unconfirmed": "Het loskoppelen is nog niet bevestigd.",
+    "device_disconnected": "Losgekoppeld.",
+    "device_transfer_check_failed": "De overdrachtswachtrij kon niet worden gecontroleerd."
   },
   "zh-Hans": {
     "cloud_store_pending": "登录已确认。请检查 Linux 密钥环并重试保存，无需重新登录。",
@@ -589,7 +610,10 @@
     "cloud_list_expired": "缓存的文件列表已过期。请重新加载。",
     "cloud_list_previous": "上次加载的列表",
     "cloud_list_retry": "{seconds} 秒后重试",
-    "transfer_writer_closed": "写入网络驱动器时中断。请检查连接并选择“继续”。"
+    "transfer_writer_closed": "写入网络驱动器时中断。请检查连接并选择“继续”。",
+    "device_disconnect_unconfirmed": "尚未确认断开连接。",
+    "device_disconnected": "已断开连接。",
+    "device_transfer_check_failed": "无法检查传输队列。"
   },
   "ja": {
     "cloud_store_pending": "ログインが確認されました。Linux キーリングを確認し、もう一度保存してください。再ログインは不要です。",
@@ -663,7 +687,10 @@
     "cloud_list_expired": "保存した一覧の有効期限が切れました。再読み込みしてください。",
     "cloud_list_previous": "前回読み込んだ一覧",
     "cloud_list_retry": "{seconds} 秒後に再試行",
-    "transfer_writer_closed": "ネットワークドライブへの書き込みが中断されました。接続を確認して「再開」を選択してください。"
+    "transfer_writer_closed": "ネットワークドライブへの書き込みが中断されました。接続を確認して「再開」を選択してください。",
+    "device_disconnect_unconfirmed": "切断はまだ確認できていません。",
+    "device_disconnected": "切断しました。",
+    "device_transfer_check_failed": "転送キューを確認できませんでした。"
   },
   "ko": {
     "cloud_store_pending": "로그인이 확인되었습니다. Linux 키 모음을 확인하고 다시 저장해 보세요. 다시 로그인할 필요는 없습니다.",
@@ -737,7 +764,10 @@
     "cloud_list_expired": "저장된 목록이 만료되었습니다. 다시 불러오세요.",
     "cloud_list_previous": "마지막으로 불러온 목록",
     "cloud_list_retry": "{seconds}초 후 다시 시도",
-    "transfer_writer_closed": "네트워크 드라이브에 쓰는 중에 중단되었습니다. 연결을 확인하고 다시 시작을 선택하세요."
+    "transfer_writer_closed": "네트워크 드라이브에 쓰는 중에 중단되었습니다. 연결을 확인하고 다시 시작을 선택하세요.",
+    "device_disconnect_unconfirmed": "연결 해제가 아직 확인되지 않았습니다.",
+    "device_disconnected": "연결을 해제했습니다.",
+    "device_transfer_check_failed": "전송 대기열을 확인할 수 없습니다."
   },
   "ar": {
     "cloud_store_pending": "تم تأكيد تسجيل الدخول. تحقّق من حلقة مفاتيح لينكس وحاول الحفظ مجددًا. لا حاجة لتسجيل الدخول مرة أخرى.",
@@ -811,7 +841,10 @@
     "cloud_list_expired": "انتهت صلاحية القائمة المحفوظة. أعد تحميلها.",
     "cloud_list_previous": "آخر قائمة تم تحميلها",
     "cloud_list_retry": "إعادة المحاولة بعد {seconds} ثانية",
-    "transfer_writer_closed": "توقفت الكتابة على محرك الشبكة. تحقّق من الاتصال واختر استئناف."
+    "transfer_writer_closed": "توقفت الكتابة على محرك الشبكة. تحقّق من الاتصال واختر استئناف.",
+    "device_disconnect_unconfirmed": "لم يتأكد قطع الاتصال بعد.",
+    "device_disconnected": "تم قطع الاتصال.",
+    "device_transfer_check_failed": "تعذر التحقق من قائمة انتظار عمليات النقل."
   },
   "hi": {
     "cloud_store_pending": "साइन-इन की पुष्टि हो गई है। Linux कीरिंग जाँचें और फिर से सहेजें। दोबारा साइन इन करने की ज़रूरत नहीं है।",
@@ -885,7 +918,10 @@
     "cloud_list_expired": "सहेजी गई सूची की अवधि समाप्त हो गई। फिर से लोड करें।",
     "cloud_list_previous": "पिछली बार लोड की गई सूची",
     "cloud_list_retry": "{seconds} सेकंड में फिर कोशिश होगी",
-    "transfer_writer_closed": "नेटवर्क ड्राइव पर लिखना रुक गया। कनेक्शन जाँचें और फिर से शुरू करें चुनें।"
+    "transfer_writer_closed": "नेटवर्क ड्राइव पर लिखना रुक गया। कनेक्शन जाँचें और फिर से शुरू करें चुनें।",
+    "device_disconnect_unconfirmed": "डिस्कनेक्ट होने की पुष्टि अभी नहीं हुई है।",
+    "device_disconnected": "डिस्कनेक्ट हो गया।",
+    "device_transfer_check_failed": "स्थानांतरण कतार की जाँच नहीं हो सकी।"
   },
   "ru": {
     "cloud_store_pending": "Вход подтверждён. Проверьте связку ключей Linux и повторите сохранение. Входить заново не нужно.",
@@ -959,7 +995,10 @@
     "cloud_list_expired": "Список устарел. Загрузите его снова.",
     "cloud_list_previous": "Последний загруженный список",
     "cloud_list_retry": "Повтор через {seconds} с",
-    "transfer_writer_closed": "Запись на сетевой диск прервана. Проверьте подключение и выберите «Продолжить»."
+    "transfer_writer_closed": "Запись на сетевой диск прервана. Проверьте подключение и выберите «Продолжить».",
+    "device_disconnect_unconfirmed": "Отключение ещё не подтверждено.",
+    "device_disconnected": "Отключено.",
+    "device_transfer_check_failed": "Не удалось проверить очередь передач."
   },
   "tr": {
     "cloud_store_pending": "Oturum açma onaylandı. Linux anahtarlığını kontrol edip tekrar kaydedin. Yeniden oturum açmanız gerekmez.",
@@ -1033,7 +1072,10 @@
     "cloud_list_expired": "Kayıtlı listenin süresi doldu. Yeniden yükleyin.",
     "cloud_list_previous": "Son yüklenen liste",
     "cloud_list_retry": "{seconds} sn sonra yeniden denenecek",
-    "transfer_writer_closed": "Ağ sürücüsüne yazma kesintiye uğradı. Bağlantıyı kontrol edip Sürdür’ü seçin."
+    "transfer_writer_closed": "Ağ sürücüsüne yazma kesintiye uğradı. Bağlantıyı kontrol edip Sürdür’ü seçin.",
+    "device_disconnect_unconfirmed": "Bağlantının kesildiği henüz doğrulanmadı.",
+    "device_disconnected": "Bağlantı kesildi.",
+    "device_transfer_check_failed": "Aktarım kuyruğu denetlenemedi."
   },
   "pl": {
     "cloud_store_pending": "Logowanie potwierdzone. Sprawdź bazę kluczy systemu Linux i ponów zapis. Nie musisz logować się ponownie.",
@@ -1107,7 +1149,10 @@
     "cloud_list_expired": "Zapisana lista wygasła. Wczytaj ponownie.",
     "cloud_list_previous": "Ostatnio wczytana lista",
     "cloud_list_retry": "Ponowna próba za {seconds} s",
-    "transfer_writer_closed": "Przerwano zapis na dysku sieciowym. Sprawdź połączenie i wybierz Wznów."
+    "transfer_writer_closed": "Przerwano zapis na dysku sieciowym. Sprawdź połączenie i wybierz Wznów.",
+    "device_disconnect_unconfirmed": "Odłączenie nie zostało jeszcze potwierdzone.",
+    "device_disconnected": "Odłączono.",
+    "device_transfer_check_failed": "Nie udało się sprawdzić kolejki przesyłania."
   },
   "id": {
     "cloud_store_pending": "Proses masuk dikonfirmasi. Periksa gantungan kunci Linux dan coba simpan lagi. Anda tidak perlu masuk lagi.",
@@ -1181,7 +1226,10 @@
     "cloud_list_expired": "Daftar tersimpan kedaluwarsa. Muat ulang.",
     "cloud_list_previous": "Daftar terakhir yang dimuat",
     "cloud_list_retry": "Mencoba lagi dalam {seconds} dtk",
-    "transfer_writer_closed": "Penulisan ke drive jaringan terputus. Periksa koneksi dan pilih Lanjutkan."
+    "transfer_writer_closed": "Penulisan ke drive jaringan terputus. Periksa koneksi dan pilih Lanjutkan.",
+    "device_disconnect_unconfirmed": "Pemutusan belum dikonfirmasi.",
+    "device_disconnected": "Sambungan diputus.",
+    "device_transfer_check_failed": "Antrean transfer tidak dapat diperiksa."
   },
   "vi": {
     "cloud_store_pending": "Đã xác nhận đăng nhập. Kiểm tra khoá hệ thống Linux rồi thử lưu lại. Bạn không cần đăng nhập lại.",
@@ -1255,7 +1303,10 @@
     "cloud_list_expired": "Danh sách đã lưu đã hết hạn. Hãy tải lại.",
     "cloud_list_previous": "Danh sách đã tải gần nhất",
     "cloud_list_retry": "Thử lại sau {seconds} giây",
-    "transfer_writer_closed": "Quá trình ghi vào ổ đĩa mạng bị gián đoạn. Kiểm tra kết nối và chọn Tiếp tục."
+    "transfer_writer_closed": "Quá trình ghi vào ổ đĩa mạng bị gián đoạn. Kiểm tra kết nối và chọn Tiếp tục.",
+    "device_disconnect_unconfirmed": "Chưa xác nhận đã ngắt kết nối.",
+    "device_disconnected": "Đã ngắt kết nối.",
+    "device_transfer_check_failed": "Không thể kiểm tra hàng đợi truyền tệp."
   },
   "th": {
     "cloud_store_pending": "ยืนยันการเข้าสู่ระบบแล้ว ตรวจสอบพวงกุญแจ Linux แล้วลองบันทึกอีกครั้งโดยไม่ต้องเข้าสู่ระบบใหม่",
@@ -1329,7 +1380,10 @@
     "cloud_list_expired": "รายการที่บันทึกไว้หมดอายุแล้ว โปรดโหลดใหม่",
     "cloud_list_previous": "รายการที่โหลดล่าสุด",
     "cloud_list_retry": "ลองอีกครั้งใน {seconds} วินาที",
-    "transfer_writer_closed": "การเขียนไปยังไดรฟ์เครือข่ายถูกขัดจังหวะ ตรวจสอบการเชื่อมต่อแล้วเลือกดำเนินการต่อ"
+    "transfer_writer_closed": "การเขียนไปยังไดรฟ์เครือข่ายถูกขัดจังหวะ ตรวจสอบการเชื่อมต่อแล้วเลือกดำเนินการต่อ",
+    "device_disconnect_unconfirmed": "ยังไม่ได้ยืนยันการยกเลิกการเชื่อมต่อ",
+    "device_disconnected": "ยกเลิกการเชื่อมต่อแล้ว",
+    "device_transfer_check_failed": "ตรวจสอบคิวการถ่ายโอนไม่ได้"
   },
   "uk": {
     "cloud_store_pending": "Вхід підтверджено. Перевірте в’язку ключів Linux і повторіть збереження. Входити знову не потрібно.",
@@ -1403,7 +1457,10 @@
     "cloud_list_expired": "Збережений список застарів. Завантажте його знову.",
     "cloud_list_previous": "Останній завантажений список",
     "cloud_list_retry": "Повторна спроба через {seconds} с",
-    "transfer_writer_closed": "Запис на мережевий диск перервано. Перевірте з’єднання та виберіть «Продовжити»."
+    "transfer_writer_closed": "Запис на мережевий диск перервано. Перевірте з’єднання та виберіть «Продовжити».",
+    "device_disconnect_unconfirmed": "Від’єднання ще не підтверджено.",
+    "device_disconnected": "Від’єднано.",
+    "device_transfer_check_failed": "Не вдалося перевірити чергу передавання."
   },
   "sv": {
     "cloud_store_pending": "Inloggningen är bekräftad. Kontrollera Linux-nyckelringen och försök spara igen. Du behöver inte logga in på nytt.",
@@ -1477,6 +1534,9 @@
     "cloud_list_expired": "Den sparade listan har gått ut. Läs in igen.",
     "cloud_list_previous": "Senast inlästa lista",
     "cloud_list_retry": "Nytt försök om {seconds} s",
-    "transfer_writer_closed": "Skrivningen till nätverksenheten avbröts. Kontrollera anslutningen och välj Återuppta."
+    "transfer_writer_closed": "Skrivningen till nätverksenheten avbröts. Kontrollera anslutningen och välj Återuppta.",
+    "device_disconnect_unconfirmed": "Frånkopplingen har ännu inte bekräftats.",
+    "device_disconnected": "Frånkopplad.",
+    "device_transfer_check_failed": "Det gick inte att kontrollera överföringskön."
   }
 }

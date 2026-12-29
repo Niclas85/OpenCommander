@@ -13553,25 +13553,29 @@ def test_unmounted_usb_eject_checks_its_mounted_sibling_and_device_disappearance
     job['status'] = 'paused'
     window.engine.transfers.save(job)
     dialog.disconnect_button.click()
-    assert not commands and not dialog.pending and 'gespeicherter Auftrag' in dialog.status.text()
+    assert not commands and not dialog.pending
+    assert dialog.status.text() == window.tr_key('connection_transfer_in_use')
     window.engine.transfers.delete(job['id'])
 
     dialog.disconnect_button.click()
     wait(app, lambda: not window.disconnecting_device and not window.integration_scanning and not dialog.pending)
     assert commands == [dict(mount_id=None, unmounted_volume_id=unmounted['id'], drive_id=flags['drive_id'],
                              physical_removal=True, mounts=[(mounted['id'], mounted['volume_id'], str(sibling))])]
-    assert dialog.status.text() == ('Trennung noch nicht bestätigt.' if remains else 'Verbindung getrennt.')
+    status_key = 'device_disconnect_unconfirmed' if remains else 'device_disconnected'
+    assert dialog.status.text() == window.tr_key(status_key)
     assert (unmounted['id'] in connection_rows(dialog)) == remains
     assert proof.read_bytes() == b'sibling fixture' and source.is_file()
     dialog.close()
 
 
-def test_partial_eject_reports_the_remaining_partition_and_keeps_its_current_folder(window, app, monkeypatch):
+@pytest.mark.parametrize('language', ['de', 'fr', 'ar'])
+def test_partial_eject_reports_the_remaining_partition_and_keeps_its_current_folder(window, app, monkeypatch, language):
     from threading import Event
     from opencommander import integrations
 
     wait(app, lambda: not window.integration_scanning)
     window.integration_timer.stop()
+    window.change_language(language)
     left, right = window.panes
     initial = left.directory
     primary, sibling = (window.state_dir.parent / name for name in ('Primary', 'Sibling'))
@@ -13607,7 +13611,7 @@ def test_partial_eject_reports_the_remaining_partition_and_keeps_its_current_fol
         release.set()
     wait(app, lambda: not window.disconnecting_device and not window.integration_scanning)
     assert window.progress.isHidden()
-    assert 'Trennung noch nicht bestätigt' in window.status.text()
+    assert window.status.text() == window.tr_key('device_disconnect_unconfirmed') + '\n' + sibling.name
     assert left.directory == initial and right.directory == sibling
     assert [entry.path for entry in right.selected()] == [sibling / 'Proof.txt']
     assert (sibling / 'Proof.txt').read_bytes() == b'partition still mounted'
