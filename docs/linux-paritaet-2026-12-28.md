@@ -5368,3 +5368,27 @@ SMB2-Testserver erreichten die Prüfung nach der Wiederaufnahme
 innerhalb des Testlimits nicht. Der Samba-Gegenlauf bestätigte die
 Kopie und den Abschluss.
 [Paketnachweis](linux-nachweise-2026-12-28/reg-nas-07-smb-verification.json).
+
+### REG-DROP-03 und FILE-13 mit Thunar unter X11
+
+Mit Ubuntu-Paket `3b0d229b` kopierte und verschob Thunar einen
+Ordner und eine gemischte Auswahl nach OpenCommander. Umgekehrt
+gelang das Kopieren. Bei gedrückter Umschalttaste blieb die Quelle
+jedoch ebenfalls bestehen, weil OpenCommander nur Kopieren anbot.
+
+Der erste Korrekturstand bot Verschieben unabhängig von der
+Umschalttaste an. Der Gegencheck zeigte, dass Thunar dadurch auch
+mit Strg verschieben konnte. Die geprüfte Änderung auf dem
+Entwicklungsbranch bietet die native Verschiebeaktion für lokale
+X11-Dateien nur an, wenn Umschalt beim Verlassen des Fensters
+gedrückt ist. Der empfangende Dateimanager führt das Verschieben
+durch. Cloud- und Archivexporte behalten ihren bestehenden Ablauf.
+
+Am neu gebauten Ubuntu-Paket `fc9cfec0` bestanden vier ausgehende
+Gesten. Umschalt verschob einen Ordner und eine gemischte Auswahl.
+Strg kopierte dieselben Auswahltypen in getrennten Testordnern
+und erhielt die Quelle. Die Zielbytes, leeren Unterordner sowie
+die unveränderte Kontroll-Datei wurden geprüft. 23 gezielte
+Quelltests und der Paketstart bestanden ebenfalls. Die übrigen
+Dateimanager- und Wayland-Kombinationen bleiben im Register offen.
+[Paketnachweis](linux-nachweise-2026-12-28/file13-thunar-outward-move.json).

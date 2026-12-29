@@ -1,0 +1,212 @@
+{
+  "cases": [
+    "FILE-13",
+    "REG-DROP-03"
+  ],
+  "scope": "Ubuntu X11 package executable and upstream Ubuntu Thunar 4.18.8, in a private desktop with synthetic local files and folders.",
+  "baseline": {
+    "case": "REG-DROP-03",
+    "status": "passed",
+    "commit": "3b0d229bafbbcf4b7f3f6223342c6e447f8d89b7",
+    "package_sha256": "e5e6c8a2f77248a4c50eb510ae33261843329eeed5fefbe0f42d18a04f853925",
+    "thunar": "thunar 4.18.8 (Xfce 4.18)",
+    "surface": "Ubuntu X11, actual installed-package executable and separately extracted Ubuntu Thunar",
+    "scenarios": {
+      "01-inward-folder-copy": {
+        "status": "passed",
+        "objects": 1,
+        "nested_and_empty_directory": true,
+        "source_retained": true,
+        "manifest": {
+          "Test 1 Folder": "directory",
+          "Test 1 Folder/Empty": "directory",
+          "Test 1 Folder/Nested": "directory",
+          "Test 1 Folder/Nested/Payload.txt": "734d2efc15fb0bd87d86f29a11aa6d672dbd7e50074eddccf0008fa31d69d08e"
+        },
+        "unrelated_destination_unchanged": true
+      },
+      "02-inward-folder-move": {
+        "status": "passed",
+        "objects": 1,
+        "nested_and_empty_directory": true,
+        "source_retained": false,
+        "manifest": {
+          "Test 2 Folder": "directory",
+          "Test 2 Folder/Empty": "directory",
+          "Test 2 Folder/Nested": "directory",
+          "Test 2 Folder/Nested/Payload.txt": "bb85b3c449ddd09a045b960f6cd693af94f114ef25eb43a6d2b50b8820d34802"
+        },
+        "unrelated_destination_unchanged": true
+      },
+      "03-inward-mixed-copy": {
+        "status": "passed",
+        "objects": 2,
+        "nested_and_empty_directory": true,
+        "source_retained": true,
+        "manifest": {
+          "Test 3 Folder": "directory",
+          "Test 3 Folder/Empty": "directory",
+          "Test 3 Folder/Nested": "directory",
+          "Test 3 Folder/Nested/Payload.txt": "abc46a002494e0c19f7b9715f2ddf3e9dbe85d5216888edce611cc823e719a97",
+          "Test 3.txt": "956400e8ebd9c87e5898be2fbc14aef6dbc98ba7fac92611dc21b6b6e43402b3"
+        },
+        "unrelated_destination_unchanged": true
+      },
+      "04-inward-mixed-move": {
+        "status": "passed",
+        "objects": 2,
+        "nested_and_empty_directory": true,
+        "source_retained": false,
+        "manifest": {
+          "Test 4 Folder": "directory",
+          "Test 4 Folder/Empty": "directory",
+          "Test 4 Folder/Nested": "directory",
+          "Test 4 Folder/Nested/Payload.txt": "29c5cf45b351881d66764ffc8d8e5562d85beee13e5c1bfc18b97172d94844fa",
+          "Test 4.txt": "7742906b13a4923433cc4cfcd4b919be8b2e3e4d90e02d375ada9f91d9e08b1c"
+        },
+        "unrelated_destination_unchanged": true
+      },
+      "05-outward-folder-copy": {
+        "status": "passed",
+        "objects": 1,
+        "nested_and_empty_directory": true,
+        "source_retained": true,
+        "manifest": {
+          "Test 5 Folder": "directory",
+          "Test 5 Folder/Empty": "directory",
+          "Test 5 Folder/Nested": "directory",
+          "Test 5 Folder/Nested/Payload.txt": "59ac65c86aa16c6a53c5699b719fa356cc07e1f6cc3ba83461c85bf6f50199be"
+        },
+        "unrelated_destination_unchanged": true
+      },
+      "06-outward-mixed-copy": {
+        "status": "passed",
+        "objects": 2,
+        "nested_and_empty_directory": true,
+        "source_retained": true,
+        "manifest": {
+          "Test 6 Folder": "directory",
+          "Test 6 Folder/Empty": "directory",
+          "Test 6 Folder/Nested": "directory",
+          "Test 6 Folder/Nested/Payload.txt": "99e5dd7eeff644cb1217dd862a634d2df60820f5cbed879298aded1af9fa0bd6",
+          "Test 6.txt": "ca7bd095f92a2f4f5729eb001acb827e8f7ea0f91b4c95dcc8abf1abece9b512"
+        },
+        "unrelated_destination_unchanged": true
+      }
+    }
+  },
+  "shift_before_fix": {
+    "case": "REG-DROP-03",
+    "status": "observed",
+    "commit": "3b0d229bafbbcf4b7f3f6223342c6e447f8d89b7",
+    "package_sha256": "e5e6c8a2f77248a4c50eb510ae33261843329eeed5fefbe0f42d18a04f853925",
+    "thunar": "thunar 4.18.8 (Xfce 4.18)",
+    "surface": "Ubuntu X11, actual installed-package executable and separately extracted Ubuntu Thunar",
+    "scenarios": {
+      "1": {
+        "selection": "folder",
+        "requested": "move",
+        "observed": "copied",
+        "manifest": {
+          "Move 1 Folder": "directory",
+          "Move 1 Folder/Empty": "directory",
+          "Move 1 Folder/Nested": "directory",
+          "Move 1 Folder/Nested/Payload.txt": "2dabca5342948a77ec913d03182e8f28c78418ed7f90c834412c2d1ecac4e51f"
+        }
+      },
+      "2": {
+        "selection": "mixed",
+        "requested": "move",
+        "observed": "copied",
+        "manifest": {
+          "Move 2 Folder": "directory",
+          "Move 2 Folder/Empty": "directory",
+          "Move 2 Folder/Nested": "directory",
+          "Move 2 Folder/Nested/Payload.txt": "a15b662e298fe931057528621c0912e21b6671ffaef259837cea326c06ad8c56",
+          "Move 2.txt": "fa2c62889e418fe08c18311facf5c571757e7dd5e9d3c93b6db4ceea0001745a"
+        }
+      }
+    }
+  },
+  "first_fix_regression": "Thunar moved a folder on Ctrl. That intermediate build was not pushed.",
+  "first_fix_evidence_sha256": "0b8cb3b4675bb43c7c0c3eff3ab79cd47fe7c6a8f17e4f0587ffdf1d37690d7a",
+  "candidate": {
+    "case": "REG-DROP-03",
+    "status": "passed",
+    "commit": "fc9cfec0ba3e549c2d7c7f0580e90999d5a6ee4a",
+    "package_sha256": "57ef0c2c829924548a2cca2d15df3bbcb513b9d2eef0962cf5f18e1fcb552a89",
+    "thunar": "thunar 4.18.8 (Xfce 4.18)",
+    "surface": "Ubuntu X11, actual installed-package executable and separately extracted Ubuntu Thunar",
+    "scenarios": {
+      "01-outward-folder-move": {
+        "status": "passed",
+        "objects": 1,
+        "nested_and_empty_directory": true,
+        "source_retained": false,
+        "manifest": {
+          "New test 1 Folder": "directory",
+          "New test 1 Folder/Empty": "directory",
+          "New test 1 Folder/Nested": "directory",
+          "New test 1 Folder/Nested/Payload.txt": "65e1a46c414eaec8d3a8c74e5c83ab234fef5765509228164b71544360b88b10"
+        },
+        "unrelated_destination_unchanged": true
+      },
+      "02-outward-mixed-move": {
+        "status": "passed",
+        "objects": 2,
+        "nested_and_empty_directory": true,
+        "source_retained": false,
+        "manifest": {
+          "New test 2 Folder": "directory",
+          "New test 2 Folder/Empty": "directory",
+          "New test 2 Folder/Nested": "directory",
+          "New test 2 Folder/Nested/Payload.txt": "d81871449c220f11a94b368b3e5693576bb89e84826ac6bac922ed96954ca7db",
+          "New test 2.txt": "feb008f0a509e26ac4fa8feb500e0ad914227e4d30494451c4993c537eb714c3"
+        },
+        "unrelated_destination_unchanged": true
+      },
+      "03-outward-folder-copy": {
+        "status": "passed",
+        "objects": 1,
+        "nested_and_empty_directory": true,
+        "source_retained": true,
+        "manifest": {
+          "New test 3 Folder": "directory",
+          "New test 3 Folder/Empty": "directory",
+          "New test 3 Folder/Nested": "directory",
+          "New test 3 Folder/Nested/Payload.txt": "4eca972e7be376bf65aec0f4311c7c0902fecf78fad4e1fc513473e96deed3c6"
+        },
+        "unrelated_destination_unchanged": true
+      },
+      "04-outward-mixed-copy": {
+        "status": "passed",
+        "objects": 2,
+        "nested_and_empty_directory": true,
+        "source_retained": true,
+        "manifest": {
+          "New test 4 Folder": "directory",
+          "New test 4 Folder/Empty": "directory",
+          "New test 4 Folder/Nested": "directory",
+          "New test 4 Folder/Nested/Payload.txt": "0f64b300fe3dd7d0e7fd24a9b8b8bd269bf3757776dbb72b5a8bead53031e576",
+          "New test 4.txt": "3cf47ebed38f329930a3620dc0c09fecbfaae29b825d715954328cca3fbbfe5a"
+        },
+        "unrelated_destination_unchanged": true
+      }
+    }
+  },
+  "source_tests_passed": 23,
+  "clean_package_smoke": {
+    "ok": true,
+    "platform": "Linux",
+    "qt_platform": "offscreen",
+    "window_exposed": true,
+    "offline_handbook": true,
+    "image": true,
+    "webp_preview": false,
+    "download": true,
+    "gui_copy": true,
+    "localization": true
+  },
+  "candidate_driver_sha256": "6f88894127cd2d60c40679baded6cdf0e4f0ec1763ad6e7c323801afc8daeb1e",
+  "candidate_report_sha256": "bf1afddc5316af7dc48b095729bfee73e8410ab47d1f439679c10da6d9c03a06"
+}
