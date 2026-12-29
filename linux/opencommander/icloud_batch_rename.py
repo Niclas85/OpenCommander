@@ -20,6 +20,9 @@ SETUP = 'setup.icloud.com'
 VALIDATE = '/setup/ws/1/validate'
 FOLDERS = '/retrieveItemDetailsInFolders'
 RENAME = '/renameItems'
+TRASH = '/moveItemsToTrash'
+TRASH_UNCONFIRMED = ('iCloud-Papierkorb nicht bestätigt. Ansicht und Anbieter-Papierkorb prüfen. / '
+                     'iCloud trash not confirmed. Check the view and provider trash.')
 # Match the browser headers used by rclone's iCloud Drive backend.
 USER_AGENT = ('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 '
               '(KHTML, like Gecko) Version/18.3.1 Safari/605.1.15')
@@ -65,14 +68,14 @@ def cookies(value):
 
 
 def request(host, path, cookie, data=None):
-    if not (host == SETUP and path == VALIDATE or drive_host(host) and path in (FOLDERS, RENAME)):
+    if not (host == SETUP and path == VALIDATE or drive_host(host) and path in (FOLDERS, RENAME, TRASH)):
         raise SafetyError(EXPIRED)
     if not cookie:
         raise SafetyError(EXPIRED)
     headers = {'Cookie': cookie, 'Content-Type': 'application/json', 'Accept': 'application/json',
                'Origin': 'https://www.icloud.com', 'Referer': 'https://www.icloud.com/', 'User-Agent': USER_AGENT}
     connection = http.client.HTTPSConnection(host, timeout=15)
-    error = UNCONFIRMED if path == RENAME else EXPIRED
+    error = {RENAME: UNCONFIRMED, TRASH: TRASH_UNCONFIRMED}.get(path, EXPIRED)
     try:
         connection.request('POST', path, body=json.dumps(data).encode() if data is not None else None, headers=headers)
         response = connection.getresponse()
@@ -323,6 +326,43 @@ def verify_listed_item(item, name, stamp):
                 raise ValueError
         except (TypeError, ValueError):
             raise SafetyError(cloud_trash.CHANGED) from None
+
+
+def prepare_trash(scope, targets, check):
+    """Capture Apple versions for the entire selection before the first move."""
+    folders = {}
+    plan = {}
+    for relative, entry in targets:
+        check()
+        parent = relative.rpartition('/')[0]
+        if parent not in folders:
+            session = Session(dict(scope, folder=parent), check)
+            folders[parent] = session, session.listing(session.parent)
+        session, listing = folders[parent]
+        stamp = entry.cloud_stamp[1:]
+        item = listing.get(stamp_id(stamp))
+        if not item:
+            raise SafetyError(cloud_trash.CHANGED)
+        verify_entry(session, item, entry.name, stamp)
+        plan[relative] = session, item
+    return plan
+
+
+def move_to_trash(session, item):
+    # Never replace the selected ETag with a newer one after a conflict.
+    identifier = item['id']
+    if session.item(identifier) != item:
+        raise SafetyError(cloud_trash.CHANGED)
+    session.check()
+    response = session.fetch(TRASH, {'items': [
+        {'drivewsid': identifier, 'etag': item['etag'], 'clientId': identifier}]})
+    rows = response.get('items') if isinstance(response, dict) else None
+    if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
+        raise SafetyError(TRASH_UNCONFIRMED)
+    if rows[0].get('status') in ('ETAG_CONFLICT', 'NOT_FOUND'):
+        raise SafetyError(cloud_trash.CHANGED)
+    if rows[0].get('status') != 'OK' or rows[0].get('drivewsid') != identifier:
+        raise SafetyError(TRASH_UNCONFIRMED)
 
 
 def preview(main, profile, entries, rule, cancel, report):

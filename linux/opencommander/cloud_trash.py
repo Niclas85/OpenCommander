@@ -423,6 +423,10 @@ def execute(main, profile, entries, engine, *, acknowledged=None):
             engine.check_cancel()
             verify(relative, entry, selection)
 
+    if kind == 'iclouddrive':
+        from . import icloud_batch_rename as apple
+        apple_plan = apple.prepare_trash(scope, targets, engine.check_cancel)
+
     flags = {'drive': ['--drive-use-trash=true'], 'onedrive': ['--onedrive-hard-delete=false']}.get(kind, [])
     operation = engine.begin('provider_trash')
     operation['provider'] = kind
@@ -439,29 +443,31 @@ def execute(main, profile, entries, engine, *, acknowledged=None):
             engine.check_cancel()
             if configuration_digest(config, account_remote, kind) != digest:
                 raise SafetyError(CHANGED)
-            if entry.directory:
-                folder = unicodedata.normalize('NFC', relative) if kind == 'iclouddrive' else relative
-                command = ['rc', '--loopback', '--', 'operations/purge', 'fs=' + scope['remote'], 'remote=' + folder]
-            else:
-                command = ['deletefile', '--', scoped_remote(scope, relative)]
             if not operation['records']:
                 # A lost first reply is ambiguous too. Persist the planned
                 # selection before the provider can change anything.
                 engine.prepare_provider_trash(operation, [item.name for _, item in targets])
                 engine.check_cancel()
-            try:
-                command = base + flags + command
-                env = environment()
-                result = provider_process.run(command, environment=env, deadline=time.monotonic() + 30,
-                                              capture=False)
-                if result is None:
-                    result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                            stderr=subprocess.DEVNULL, timeout=30, env=env)
-            except (OSError, subprocess.TimeoutExpired):
-                result = None
-            if result is None or result.returncode:
-                raise SafetyError('Cloud-Papierkorb nicht bestätigt. Ansicht und Anbieter-Papierkorb prüfen. / '
-                                  'Cloud trash not confirmed; check the view and provider trash before retrying.')
+            if kind == 'iclouddrive':
+                apple.move_to_trash(*apple_plan[relative])
+            else:
+                if entry.directory:
+                    command = ['rc', '--loopback', '--', 'operations/purge', 'fs=' + scope['remote'], 'remote=' + relative]
+                else:
+                    command = ['deletefile', '--', scoped_remote(scope, relative)]
+                try:
+                    command = base + flags + command
+                    env = environment()
+                    result = provider_process.run(command, environment=env, deadline=time.monotonic() + 30,
+                                                  capture=False)
+                    if result is None:
+                        result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                                stderr=subprocess.DEVNULL, timeout=30, env=env)
+                except (OSError, subprocess.TimeoutExpired):
+                    result = None
+                if result is None or result.returncode:
+                    raise SafetyError('Cloud-Papierkorb nicht bestätigt. Ansicht und Anbieter-Papierkorb prüfen. / '
+                                      'Cloud trash not confirmed; check the view and provider trash before retrying.')
             if acknowledged is not None:
                 acknowledged(entry.path)
             if listings := getattr(main, 'cloud_listings', None):

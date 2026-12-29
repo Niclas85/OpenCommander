@@ -452,6 +452,31 @@ def trash_fixture(tmp_path, monkeypatch, kind):
     rows = [dict(Name=name, Path=name, IsDir=directory, Size=-1 if directory else 4,
                  ModTime='2026-12-12T07:01:00Z', ID=id_)
             for name, directory, id_ in [(file_name, False, 'file-id'), (folder_name, True, 'folder-id')]]
+    if kind == 'iclouddrive':
+        from opencommander import icloud_batch_rename as apple
+        rows[0]['ID'] = 'FILE::com.apple.CloudDocs::file'
+        rows[1]['ID'] = 'FOLDER::com.apple.CloudDocs::folder#v2'
+
+        def start(session, scope, check):
+            assert scope['folder'] == 'Ordner'
+            session.parent = apple.ROOT
+            session.check = check
+
+        def apple_listing(session, parent):
+            return {row['ID'].partition('#')[0]: dict(
+                id=row['ID'].partition('#')[0], parent=parent, name=apple.component(row['Name']),
+                kind='FOLDER' if row['IsDir'] else 'FILE', modified=row['ModTime'],
+                size=row['Size'], etag='v2' if row['IsDir'] else 'v1') for row in rows}
+
+        def submit(session, path, data):
+            assert path == '/moveItemsToTrash'
+            item, = data['items']
+            calls.append(item)
+            return {'items': [dict(item, status='OK')]}
+
+        monkeypatch.setattr(apple.Session, '__init__', start)
+        monkeypatch.setattr(apple.Session, 'listing', apple_listing)
+        monkeypatch.setattr(apple.Session, 'fetch', submit)
     listings = []
     def listing(command, cancel, deadline, *, environment, kind=None, recover_access=None):
         assert kind in (None, profile['kind'])
@@ -480,9 +505,14 @@ def test_provider_trash_sends_files_and_whole_folders_without_recovery_copy(tmp_
     engine = FileEngine(main.state_dir)
     completed = cloud_trash.execute(main, profile, entries, engine)
     assert len(listings) == 4
-    assert calls[0][-3:] == ['deletefile', '--', 'oc_test:Ordner/Grüße.txt']
-    folder = 'Prüfungen' if kind == 'iclouddrive' else 'Pru\u0308fungen'
-    assert calls[1][-6:] == ['rc', '--loopback', '--', 'operations/purge', 'fs=oc_test:', 'remote=Ordner/' + folder]
+    if kind == 'iclouddrive':
+        assert len(calls) == 2
+        for item, entry, version in zip(calls, entries, ('v1', 'v2')):
+            identifier = entry.cloud_stamp[1].partition('#')[0]
+            assert item == dict(drivewsid=identifier, clientId=identifier, etag=version)
+    else:
+        assert calls[0][-3:] == ['deletefile', '--', 'oc_test:Ordner/Grüße.txt']
+        assert calls[1][-6:] == ['rc', '--loopback', '--', 'operations/purge', 'fs=oc_test:', 'remote=Ordner/Pru\u0308fungen']
     for command in calls:
         if kind == 'drive':
             assert '--drive-use-trash=true' in command
@@ -755,3 +785,38 @@ def test_linux_unreported_gvfs_provider_uses_online_route(tmp_path, monkeypatch,
     assert cloud_trash.needs_provider_trash(main, entry) == bool(provider)
     assert cloud_trash.preview_trash_key(main, entry) == ('provider_trash' if provider else 'trash')
     assert pcloud_batch_rename.is_pcloud_path(main, path) == (provider == 'pcloud')
+
+
+@pytest.mark.parametrize('outcome', ['changed', 'conflict', 'wrong_id', 'unknown'])
+def test_icloud_conditional_trash_does_not_retry_or_confirm_a_new_version(tmp_path, monkeypatch, outcome):
+    from opencommander import icloud_batch_rename as apple
+    main, profile, _, entries, _, _, calls = trash_fixture(tmp_path, monkeypatch, 'iclouddrive')
+    submit = apple.Session.fetch
+    original = apple.Session.item
+
+    def current(session, identifier):
+        row = original(session, identifier)
+        if outcome == 'changed' and calls:
+            row['etag'] = 'new'
+        return row
+
+    def reply(session, path, data):
+        response = submit(session, path, data)
+        if len(calls) == 1:
+            return response
+        if outcome == 'conflict':
+            return {'items': [dict(calls[-1], status='ETAG_CONFLICT', etag='new')]}
+        if outcome == 'wrong_id':
+            return {'items': [dict(calls[-1], status='OK', drivewsid='other')]}
+        return {}
+
+    monkeypatch.setattr(apple.Session, 'item', current)
+    monkeypatch.setattr(apple.Session, 'fetch', reply)
+    acknowledged = []
+    with pytest.raises(SafetyError, match='1/2'):
+        cloud_trash.execute(main, profile, entries, FileEngine(main.state_dir), acknowledged=acknowledged.append)
+    assert len(calls) == (1 if outcome == 'changed' else 2)
+    assert all(item['etag'] != 'new' for item in calls)
+    assert len(acknowledged) == 1
+    operation, = FileEngine(main.state_dir).history
+    assert [record['source'] for record in operation['records']] == [str(entries[0].path)]
