@@ -2,13 +2,18 @@
 
 ## 29. Dezember 2026
 
+[Historie und Prozessabbruch](docs/linux-paritaet-2026-12-28.md#historie-und-prozessabbruch)
+ergänzt TRASH-06, -07 und -09 sowie REG-HISTORY-04 bis -06. Die neuen
+lokalen Tests liefen am Paketquellstand. Die Cloud-Identitätsprüfungen
+stammen aus früheren Ubuntu-Paketläufen.
+
 [Suche und Ordnervergleich](docs/linux-paritaet-2026-12-28.md#suche-und-ordnervergleich)
 belegt TOOLS-01 und TOOLS-04 einschliesslich Google-Dokument und
 WebDAV-FUSE-Nachprüfung. TOOLS-02 bleibt teilweise belegt.
 
 [Umbenennen und Rückgängig](docs/linux-paritaet-2026-12-28.md#umbenennen-und-rückgängig)
 belegt TOOLS-05, TOOLS-06 und TOOLS-08. TOOLS-07 und FILE-17 bleiben
-teilweise offen. Der aktuelle Abgleich umfasst 106 von 191 Hauptfällen.
+teilweise offen. Der aktuelle Abgleich umfasst 109 von 191 Hauptfällen.
 Der historische Ubuntu-Stand bleibt separat erhalten.
 
 [Anmeldung und Laufwerkswahl](docs/linux-paritaet-2026-12-28.md#anmeldung-und-laufwerkswahl)

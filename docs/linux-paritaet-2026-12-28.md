@@ -2316,3 +2316,80 @@ und Screenshots der Suchgrenze stimmen mit den hinterlegten SHA-256 überein.
 Die zusätzliche iCloud-Variante von TOOLS-01 und TOOLS-04 bleibt offen.
 Die Matrix verlangt für die Suche einen direkten Ort und für den Vergleich
 zwei Cloud-Ordner, jeweils mit zusätzlichem Drive-Dokument.
+
+## Historie und Prozessabbruch
+
+Der [Belegindex](linux-historie-2026-12-29.json) verbindet frühere Ubuntu-
+Paketberichte mit den drei Hauptfällen. Die fünf Originalberichte für
+TRASH-06, der Abbruchbericht für TRASH-07 und beide Nachweise für
+TRASH-09 (Paket und Qt-Protokoll) stimmen mit ihren SHA-256 überein.
+
+* **TRASH-06**. Geändertes Ziel und belegter Ursprung wurden geschützt.
+  Nach erneutem Öffnen und Sprachwechsel blieb der Konflikt beim Vorgang.
+  Die deutsche Meldung ist im früheren Kopielauf sichtbar. Das jüngste
+  deutsche Bildschirmbild war unbrauchbar. Nach Konfliktbereinigung
+  gelang die Rücknahme. Beim OneDrive-Kopieren und -Verschieben führten
+  Ausfall und bytegleicher Ersatz nicht zur Löschung des fremden Objekts.
+  Erst nach Rückkehr der ursprünglichen ID gelang Rückgängig. Ergänzende
+  Belege betreffen Dropbox und pCloud. Das sind frühere Anbieterläufe.
+* **TRASH-07**. Im X11-Paket blieb nach Abbruch der Verifikation dieselbe
+  Rücknahme mit bytegleichem Ziel über den Neustart erhalten. Der zweite
+  Versuch entfernte nur die Zielkopie.
+* **TRASH-09**. Die Paketansicht hatte 20 Seiten mit je 50 Einträgen.
+  Der älteste Eintrag blieb nach Aus- und Einblenden erreichbar. Nur er
+  wurde zurückgenommen. Qt bestätigte die Freigabe unsichtbarer Karten.
+  Im zusätzlichen Qt-Test blieb beim Wechsel zum privaten Papierkorb die
+  unabhängige Kopie ausgeblendet. Nach Rücknahme des ältesten der 51
+  Einträge verschwand die zweite Seite. 50 Sicherungen und die
+  wiederhergestellte Datei stimmten per SHA-256. Zurück in der gesamten
+  Historie waren wieder zwei Seiten verfügbar. Der erste Testaufbau
+  endete bei der Qt-Initialisierung. Der Lauf mit offscreen bestand.
+
+### Acht zusätzliche Prüfungen am Paketquellstand
+
+Ubuntu, private Testverzeichnisse, Archiv-SHA-256
+`359294a313b59dfea3bfc94a8ac5bdbcf32a53f2f429e472311841e973985fd8`,
+Build `33d10c8f26908e8fa83a2540e418a620d48f2496`, identischer Git-Baum
+`a7af056fb2d6ccaadfc52c6dbb2d122aa597e8a2`. Die Prüfungen importierten
+die ausgelieferten Python-Module des entpackten Pakets. Sie zählen als
+Komponenten- und Qt-Prüfungen. Der frühere installierte GUI-Lauf mit
+Strg+X und Strg+V ist im Abschnitt zum lokalen Ersetzen dokumentiert.
+
+[Sechs automatisierte Prüfungen](../linux/tests/test_linux_undo_exit.py)
+in `2d06429b588f587f69029b15b13c518218f3a806` sowie zwei ergänzende
+lokale Prüfungen für Ordner und Papierkorb liefen erfolgreich.
+
+* **REG-HISTORY-04**. Linux prüft die Sicherung blockweise und benennt sie
+  auf diesem Laufwerk atomar um. Der zusätzliche Kopierschritt der
+  Mac-Variante entfällt. Während der Prüfung einer 8-MiB-Datei und im
+  separaten Ordnerlauf nach 32 von 128 Dateien stoppte Rückgängig vor
+  dem Austausch. Ziel, Quelle, Sicherung und Kontrolle blieben unverändert.
+  Kein angefangener Wiederherstellungsordner blieb zurück. Nach erneutem
+  Laden stand `undo_interrupted` beim selben Vorgang. Die Wiederholung
+  stellte die Sicherung mit ursprünglichen IDs und SHA-256 wieder her.
+* **REG-HISTORY-05**. Zwei echte Prozessenden unmittelbar nach dem
+  Weglegen und nach Wiederherstellung des früheren Ziels. Ein unabhängiges
+  Objekt mit identischem Inhalt stoppte die Fortsetzung. Nach Freigabe
+  blieben dieses Objekt, die weggelegte Version, Quelle und Kontrolle
+  erhalten. Die frühere Zielversion war wieder sichtbar. Die Historie
+  war leer.
+* **REG-HISTORY-06**. Die erste Testfassung verwendete direkt
+  `move_to(replace=True)`. Diese Hilfsfunktion kopiert und entfernt die
+  Quelle. Alle drei ID-Prüfungen scheiterten trotz identischer Bytes.
+  Die App nutzt für Ersetzen den wiederaufnehmbaren Auftrag. Mit diesem
+  Weg bestand die Gruppe aus zwei echten Verschiebungen. Das zweite
+  Objekt geht atomar vom Ziel an den Ursprung zurück. Einen separaten
+  Zwischenpfad gibt es dabei nicht. Die Prüfpunkte lagen nach gespeicherter
+  Absicht vor diesem Schritt, nach Rückkehr der Quelle und nach Rückkehr
+  des alten Ziels. Jedes Mal endete der Kindprozess ohne Aufräumen.
+  Nur ein Eintrag blieb offen. Ein unabhängiges, bytegleiches Objekt am
+  Ursprung löste `undo_source_occupied` aus. Nach Freigabe stimmten
+  die vier ursprünglichen Datei-IDs und SHA-256. Der unabhängige Inhalt
+  und die Kontrolle blieben erhalten. Die Gruppe verschwand vollständig.
+
+| Prüfumfang | SHA-256 des lokalen JUnit-Berichts |
+|---|---|
+| Fünf Prozessenden | `0ce5910dff1d64083e099c7ea1180088bd273879b0eb525b7a4e7ec2f44ae767` |
+| 8 MiB | `6ae3afc26b61304476fcf0e77f91f9881d992ff6a9d9cd806452591f82e2e0bd` |
+| 128 Dateien | `18b4326a0fcbb2f5aea7d94767b8be4124b56f53bd10a563653470180947e396` |
+| Qt-Papierkorb | `dc866666e9c0a7a375b3ca0d16c52f8ca764f8b7aba97adf4dd7dd631e95ff0c` |

@@ -1,0 +1,86 @@
+{
+  "TRASH-06": [
+    {
+      "scenario": "copy_persistence",
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "report_sha256": "fb7a0d32137abc27eac2158b202c0503f7ff441b74e487e6d754d5844d3fd816"
+    },
+    {
+      "scenario": "local_replacement",
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "report_sha256": "d70677dd89169fee773171f72deff57c6b1bded63b19d172a5bce059ee5e3a70"
+    },
+    {
+      "scenario": "local_occupied_origin",
+      "commit": "fe65fcd35fdfdda27da5e5c1087c6ab183d0ffa3",
+      "package_sha256": "f280b5a0e4e21ba512859e486733be6111a63a8a7734bac9991f636680c0dd55",
+      "report_sha256": "3a8bc1a59d7427fc839232a5332ea0e4cbcc1e1dcd8edbd5d36f246078020b2f"
+    },
+    {
+      "scenario": "cloud_copy",
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "report_sha256": "dcb78b46532bacd3d483e564b598a70da5fa4b0ad280579ab817ade461471139"
+    },
+    {
+      "scenario": "cloud_move",
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "report_sha256": "4bd3619c1b536e587d604745a2b86969fadff4f3bedd2ab7e82dd1d5cc37d4f5"
+    },
+    {
+      "scenario": "TRASH-06-live-dropbox-fixed-undo",
+      "commit": "aa2f4bf1ba4c97bbe788e36366242aeb5717cb7d",
+      "package_sha256": "93a4be90b669cc553bab61fe6fe678e63228f2ee30131d99ca059d72b077a796",
+      "report_sha256": "89f6a6597516ec7d5a4b6dc8b88d0cf9d6ff608e4c1d2949f3998180414c798c"
+    },
+    {
+      "scenario": "TRASH-06-live-dropbox-move-undo-verified",
+      "commit": "aa2f4bf1ba4c97bbe788e36366242aeb5717cb7d",
+      "package_sha256": "93a4be90b669cc553bab61fe6fe678e63228f2ee30131d99ca059d72b077a796",
+      "report_sha256": "b5bc64c1b756bef10db222a377499602aaab4994d6e18bb0e7c46889607069cf"
+    },
+    {
+      "scenario": "TRASH-06-current-pcloud-copy-undo-identity",
+      "commit": "560355b9ef0f0db714d7518f09e731f6b7d63404",
+      "package_sha256": "10d275ab591f07b29afb38e8631b4f7897e1256606147e1d64dbf7ff366f867a",
+      "report_sha256": "21bec833624678693579ed9c068a9327604cd9fa7660c2326e945b8976ce8e48"
+    },
+    {
+      "scenario": "TRASH-06-current-pcloud-move-undo-identity",
+      "commit": "560355b9ef0f0db714d7518f09e731f6b7d63404",
+      "package_sha256": "10d275ab591f07b29afb38e8631b4f7897e1256606147e1d64dbf7ff366f867a",
+      "report_sha256": "0290ab61e8e69e5d42cdf6d63b54f5d763f12177f3eda663029e21bef924fa69"
+    }
+  ],
+  "TRASH-07": [
+    {
+      "scenario": "cancel-undo-restart",
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "report_sha256": "3ec60317ab68c14f4ab7d540466fe08b043eab307e80f59ed432ed4f3b41590e"
+    }
+  ],
+  "TRASH-09": [
+    {
+      "scenario": "package_result",
+      "commit": "8a36b49f55cac08f00e320ccfc83876806c60c9c",
+      "package_sha256": "9fd9dd1b589565077cf1fddea1ff6580ac9e56a83a5030bbc8ef307448277541",
+      "report_sha256": "354525ff2e8698200973d5f9f71e44a88cfe2cc3f820cebb373c61f40dab58db"
+    },
+    {
+      "scenario": "focused_packaged_source_qt_test",
+      "commit": "8a36b49f55cac08f00e320ccfc83876806c60c9c",
+      "package_sha256": "9fd9dd1b589565077cf1fddea1ff6580ac9e56a83a5030bbc8ef307448277541",
+      "report_sha256": "5e40b6139c0823b009e70a8e4ac6efc002489222f8b6713692089b0fa6af4c3d"
+    },
+    {
+      "scenario": "qt-pagination",
+      "commit": "22470dffccbff2d496150e367815dcf84d54ffc4",
+      "package_sha256": "09b497d00331619ba66e4b6ea9683a62bde34ca4178f35425093a2009138a8d4",
+      "report_sha256": "2b90fa63ccb1c4f345da7523a9e17b7bdcb0121a26686ed088c9edca9032dbc8"
+    }
+  ]
+}
