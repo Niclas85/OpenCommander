@@ -114,6 +114,14 @@
       "single_history_entry": true,
       "status": "observed",
       "untouched_control_preserved": true
+    },
+    "private_desktop_install": {
+      "archive_sha256": "dae234da64e4e3ac6dd170be7a643a79be9e769c7789f186024816c429020835",
+      "installer": "install-local.sh",
+      "desktop_launch": "gio",
+      "isolated_xdg": true,
+      "xcb_window_visible": true,
+      "executable_matches_archive": true
     }
   }
 }

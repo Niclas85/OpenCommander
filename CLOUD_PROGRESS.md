@@ -867,3 +867,22 @@ Auftrag fort. Anbieter-ID und SHA-256 blieben erhalten. Der
 Auftrag schloss mit einem Historieneintrag und ohne zweiten
 Graph-Verschiebeaufruf ab.
 [Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-07-onedrive-name-conflict.json).
+
+### Desktop-Start und Google-Herausgeberprofil am aktuellen Paketstand
+
+Paket `6d0554c5` wurde mit dem mitgelieferten `install-local.sh`
+im isolierten XDG-Profil registriert. Der Menüeintrag startete über GIO
+ein sichtbares X11-Fenster. Der laufende Programmcode stimmte mit
+dem Archiv überein. [Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-07-onedrive-name-conflict.json).
+
+Der Funktionsbuild enthält keine Google-Herausgeberidentität. Die
+private Variante zum selben Quellstand enthält die bereits eingerichtete
+Desktop-Identität und besteht `--require-publisher-google`. Die
+eingebettete Laufzeit wählte den Herausgeber-Client für ein neues Profil
+und behielt eine ausdrücklich angegebene Client-Konfiguration bei.
+
+- SHA-256 der privaten Variante `66041b4703bb42473fd5f9c564da47d41d03c1c8a05ee2d688e8b54b6d7b53d3`
+- Der Browsernachweis vom 24. Dezember bestätigte externen Produktionsbetrieb
+  und Branding. Die Google-Prüfung für den vollen Drive-Zugriff war noch offen.
+  Für die private Variante wurde keine erneute interaktive Anmeldung gestartet
+  und die Variante wurde nicht veröffentlicht.
