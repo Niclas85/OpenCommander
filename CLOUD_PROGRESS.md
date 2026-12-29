@@ -7,6 +7,10 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Google Drive vor dem Speichern](docs/linux-paritaet-2026-12-28.md#google-drive-vor-dem-speichern) – Erst die erfolgreiche Dateiliste
+bestätigt den neuen Ort. Beim Anfragelimit bleibt die Browserfreigabe im Entwurf.
+Kontrollierte Antworten, kein neuer Live-Login.
+
 [Sieben bestehende Regressionsnachweise](docs/linux-paritaet-2026-12-28.md#ftp-onedrive-smb-und-freigaben) aus früheren Ubuntu-Läufen
 mit den Sollschritten abgeglichen. Keine neue Anmeldung und kein neuer Live-Lauf.
 

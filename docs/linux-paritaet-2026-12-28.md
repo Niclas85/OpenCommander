@@ -267,6 +267,41 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Google Drive vor dem Speichern
+
+REG-XP-108, Linux x86_64 0.3.25rc15, GitHub acaba0f8e86e7ff6d1d1d7ffd78c872a28d3bad7,
+lokaler Build 1df8cacb74890b9f7ca7073c73f61f16d4233ad8. SHA-256 817a816e61808523e1f0c2b0e4c5d275ffef2d35ed24556e98cf89bc9970dd46.
+
+Bisher konnte die App eine neue Verbindung unmittelbar nach der Browserantwort
+als gespeichert melden, obwohl der erste Abruf noch ausstand. Der Dialog prüft
+jetzt die oberste Ebene ohne rekursive Abfrage. Auch eine leere Liste ist gültig.
+Beim Google-Anfragelimit wartet die Schaltfläche 60 Sekunden. Nach der Wartezeit
+prüft die App denselben autorisierten Entwurf. Das separate Limit für neue
+Browseranmeldungen vor Erteilung einer Freigabe kann dieser Ablauf nicht aufheben.
+
+Vier Qt-Varianten von test_drive_first_listing_precedes_account_publication
+schlugen vorher fehl und bestanden nach der Änderung. Erstabruf erfolgreich,
+Wiederholen nach Limit, Abbrechen und erneuter Speicherungsversuch bei gesperrtem
+Schlüsselbund. In diesen Tests wurde das Fristende vorgezogen. Drei weitere
+Tests für den Wechsel über Verbindungen, die gemeinsame Google-Anmeldung und
+die Abfragebegrenzung bestanden. Der neue Hinweis ist für 20 Sprachen geprüft.
+
+Im isolierten X11-Fenster mit Qt-Modulen aus dem geprüften Paket, 1366×768,
+Französisch, wurde die volle Frist abgewartet. Der Standardweg beantwortete
+die Rückfragen für gemeinsamen Client und lokalen Browser automatisch.
+Die simulierte OAuth-Rückgabe führte zum ersten Listenabruf. HTTP 403 mit
+Anfragelimit zeigte den Hinweis direkt im Dialog. Während der Wartezeit
+kein neuer gespeicherter Ort. Freigabe nach 60,366 Sekunden. Ein Klick,
+zwei Listenabrufe insgesamt, derselbe Entwurf einschliesslich Dateihash.
+Einmal im simulierten Schlüsselbund gespeichert, einmal zum Öffnen übergeben
+und in der Liste ausgewählt. Die bestehende Konfiguration blieb bytegleich.
+
+Browserantwort, Anbieter, Schlüsselbund und Einbindung wurden simuliert.
+Der Paketstart wurde separat geprüft. Dieses Testpaket enthält keine
+Herausgeberregistrierung. Die frühere Live-Anmeldung aus AUTH-01 mit eigener
+QA-Registrierung belegt den neuen Standardweg nicht. Live-Erstanmeldung,
+Anbieterliste und Wiederöffnen nach Prozessneustart bleiben für diesen Stand offen.
+
 ## FTP, OneDrive, SMB und Freigaben
 
 Sieben bereits dokumentierte Ubuntu-Ergebnisse aus dem Dezember wurden
