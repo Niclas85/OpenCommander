@@ -453,9 +453,10 @@ class FileDrag(QObject):
         self.cleanup()
         platform = QApplication.platformName()
         staged_move = cache is not None and self.archive is None and bool(self.cloud_sources) and platform == 'wayland'
-        # Some X11 destinations choose Move whenever it is offered. Only
-        # advertise it when Shift was held as the local drag left this window.
-        local_move = (cache is None and platform == 'xcb' and not self.table.pane.remote
+        # Some destinations choose Move whenever it is offered. Advertise it
+        # only when the user held Shift before the native local drag started.
+        local_desktop = platform == 'xcb' or platform.startswith('wayland')
+        local_move = (cache is None and local_desktop and not self.table.pane.remote
                       and bool(self.modifiers & Qt.ShiftModifier))
         external = self.table.export_drag(paths, self.previews['copy'], self.cursors['copy'].pixmap(),
                                           self.cursors['blocked'].pixmap(), self.move_default, archive=self.archive,
