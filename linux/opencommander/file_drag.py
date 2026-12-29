@@ -435,8 +435,6 @@ class FileDrag(QObject):
                                  cloud_sources=self.cloud_sources, source_stamps=self.source_stamps, **options)
 
     def export_native(self):
-        # Keep real local paths copy-only. Wayland can negotiate Move for
-        # temporary cloud copies without giving the receiver the original.
         if transfer_action(self.modifiers, self.move_default, archive=self.archive is not None) == Qt.IgnoreAction:
             self.cancel()
             return
@@ -453,12 +451,16 @@ class FileDrag(QObject):
         cache, paths = self.prepared if self.prepared is not None else (None, self.paths)
         self.prepared = None
         self.cleanup()
-        staged_move = (cache is not None and self.archive is None and bool(self.cloud_sources)
-                       and QApplication.platformName() == 'wayland')
+        platform = QApplication.platformName()
+        staged_move = cache is not None and self.archive is None and bool(self.cloud_sources) and platform == 'wayland'
+        # Some X11 destinations choose Move whenever it is offered. Only
+        # advertise it when Shift was held as the local drag left this window.
+        local_move = (cache is None and platform == 'xcb' and not self.table.pane.remote
+                      and bool(self.modifiers & Qt.ShiftModifier))
         external = self.table.export_drag(paths, self.previews['copy'], self.cursors['copy'].pixmap(),
                                           self.cursors['blocked'].pixmap(), self.move_default, archive=self.archive,
                                           source_entries=self.entries, cloud_sources=self.cloud_sources,
-                                          source_stamps=self.source_stamps, staged_move=staged_move)
+                                          source_stamps=self.source_stamps, staged_move=staged_move, local_move=local_move)
         if cache is not None:
             if external:
                 try:

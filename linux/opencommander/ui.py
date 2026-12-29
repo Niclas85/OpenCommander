@@ -378,7 +378,7 @@ class FileTable(QTableView):
         super().mouseMoveEvent(event)
 
     def export_drag(self, paths, preview, cursor, blocked_cursor, move, *, archive=None, source_entries=None,
-                    cloud_sources=None, source_stamps=None, staged_move=False):
+                    cloud_sources=None, source_stamps=None, staged_move=False, local_move=False):
         mime = QMimeData()
         mime.setUrls([QUrl.fromLocalFile(str(path)) for path in paths])
         portal = None
@@ -397,20 +397,21 @@ class FileTable(QTableView):
                      archive=archive, source_entries=source_entries, cloud_sources=cloud_sources,
                      source_stamps=source_stamps)
         self.pane.main.native_file_drag = state
+        move_offered = staged_move or local_move
         result = Qt.IgnoreAction
         try:
-            actions = Qt.CopyAction | Qt.MoveAction if staged_move else Qt.CopyAction
+            actions = Qt.CopyAction | Qt.MoveAction if move_offered else Qt.CopyAction
             result = drag.exec(actions, Qt.CopyAction)
         finally:
             # Qt releases the parented drag and its MIME data. X11 targets
             # can still request the file URLs after exec() returns.
             self.pane.main.native_file_drag = None
             if portal is not None:
-                if result == Qt.CopyAction and state['directory'] is None:
+                if result in (Qt.CopyAction, Qt.MoveAction) and state['directory'] is None:
                     QTimer.singleShot(DRAG_EXPORT_LIFETIME * 1000, lambda: close_file_transfer(portal))
                 else:
                     close_file_transfer(portal)
-        accepted = result == Qt.CopyAction or (staged_move and result == Qt.MoveAction)
+        accepted = result == Qt.CopyAction or (move_offered and result == Qt.MoveAction)
         if accepted and state['directory'] is not None:
             if archive is not None:
                 self.pane.main.drop_archive(archive, state['directory'], drop=state['binding'])
