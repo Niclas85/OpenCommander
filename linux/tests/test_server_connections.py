@@ -215,6 +215,89 @@ def test_keyring_payload_not_in_command(tmp_path, monkeypatch):
     assert calls[0][1]['timeout'] == 60
 
 
+def test_explicit_ftps_rejects_untrusted_server_and_invalid_login(tmp_path):
+    """Exercise the real client against a disposable TLS endpoint, without a mount."""
+    import shutil
+    import socketserver
+    import ssl
+    import threading
+    from opencommander import rclone_runtime
+
+    binary = rclone_runtime.binary()
+    if not binary or not shutil.which('openssl'):
+        pytest.skip('FTPS integration requires rclone and openssl')
+
+    def certificate(name):
+        cert, key = tmp_path / (name + '.pem'), tmp_path / (name + '.key')
+        subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes',
+                        '-subj', '/CN=fixture.test', '-addext', 'subjectAltName=IP:127.0.0.1',
+                        '-days', '1', '-keyout', key, '-out', cert],
+                       capture_output=True, check=True, timeout=10)
+        return cert, key
+
+    cert, key = certificate('server')
+    other, _ = certificate('other')
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(cert, key)
+    sessions = []
+
+    class RejectLogin(socketserver.BaseRequestHandler):
+        def handle(self):
+            self.request.settimeout(4)
+            sessions.append('connected')
+            self.request.sendall(b'220 Local QA server\r\n')
+            with self.request.makefile('rb') as source:
+                if source.readline(128).strip() != b'AUTH TLS':
+                    return
+            self.request.sendall(b'234 Begin TLS\r\n')
+            try:
+                channel = context.wrap_socket(self.request, server_side=True)
+            except ssl.SSLError:
+                return
+            with channel, channel.makefile('rb') as source:
+                sessions.append('tls')
+                for line in source:
+                    command = line.split(maxsplit=1)[0]
+                    if command == b'USER':
+                        channel.sendall(b'331 Password required\r\n')
+                    elif command == b'PASS':
+                        sessions.append('rejected')
+                        channel.sendall(b'530 Login incorrect\r\n')
+                        return
+                    else:
+                        channel.sendall(b'200 OK\r\n')
+
+    with socketserver.TCPServer(('127.0.0.1', 0), RejectLogin) as endpoint:
+        worker = threading.Thread(target=endpoint.serve_forever, daemon=True)
+        worker.start()
+
+        def check(host, ca, message):
+            section, options = server.settings('ftps', host, endpoint.server_address[1], 'fixture',
+                                               'password', ca_certificate=str(ca))
+            profile = dict(id='oc_ftpstest', kind='ftps', **options)
+            with pytest.raises(RuntimeError, match=message):
+                server.check_ftps(binary, profile, section, 'fixture-only', threading.Event())
+            return profile, section
+
+        try:
+            check('127.0.0.1', other, 'Could not verify the FTPS certificate')
+            assert sessions and 'tls' not in sessions
+            sessions.clear()
+            check('localhost', cert, 'Could not verify the FTPS certificate')
+            assert sessions and 'tls' not in sessions
+            sessions.clear()
+            profile, section = check('127.0.0.1', cert, 'FTPS sign-in rejected')
+            assert 'rejected' in sessions
+            sessions.clear()
+            cert.write_bytes(other.read_bytes())
+            with pytest.raises(RuntimeError, match='FTPS CA certificate is missing or changed'):
+                server.check_ftps(binary, profile, section, 'fixture-only', threading.Event())
+            assert not sessions
+        finally:
+            endpoint.shutdown()
+            worker.join(timeout=5)
+
+
 def test_real_local_sftp_password_key_and_encrypted_key(tmp_path):
     import socket
     import time
