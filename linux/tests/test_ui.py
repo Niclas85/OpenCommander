@@ -16676,3 +16676,46 @@ def test_manual_onedrive_library_reopens_with_its_selected_id(tmp_path, app, mon
             main.deleteLater()
             app.sendPostedEvents(None, QEvent.DeferredDelete)
             app.processEvents()
+
+
+@pytest.mark.parametrize('reply,expected', [
+    ('authorization_declined', 'Anmeldung abgelehnt'),
+    ('expired_token', 'Anmeldung abgelaufen'),
+    ('bad_verification_code', 'Anmeldecode'),
+    ('invalid_client', 'App-Registrierung'),
+    ('unsupported_fixture_error', 'Online-Konfiguration fehlgeschlagen'),
+])
+def test_onedrive_sign_in_diagnostic_keeps_saved_login(window, app, monkeypatch, reply, expected):
+    import configparser
+    from opencommander import online_ui
+    from opencommander.cloud_config import config_login_exception
+
+    window.change_language('de')
+    previous = dict(id='oc_previous', name='QA', kind='onedrive')
+    window.online_profiles = [previous]
+    window.save_online_profiles()
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.start_new('onedrive')
+    monkeypatch.setattr('opencommander.public_oauth.select_native', lambda *args: None)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda _: 'fixture')
+    previous_config = {'type': 'onedrive', 'drive_id': 'qa-original'}
+    online_ui.server.write_config(dialog.config, previous['id'], previous_config)
+    marker = 'QA_PRIVATE_RESPONSE'
+
+    def rejected(config, args, cancel, **kwargs):
+        assert args[2] != previous['id']
+        online_ui.server.write_config(config, args[2], {'type': 'onedrive'})
+        raise config_login_exception(config, args[2], reply + ' ' + marker)
+
+    monkeypatch.setattr(online_ui, 'command_json', rejected)
+    dialog.next_button.click()
+    wait(app, lambda: not dialog.pending)
+    message = dialog.status.text()
+    assert expected in message
+    assert marker not in message and marker not in repr(window.engine.history)
+    assert window.online_profiles == [previous]
+    parser = configparser.ConfigParser()
+    parser.read(dialog.config)
+    assert dict(parser[previous['id']]) == previous_config
+    dialog.close()
