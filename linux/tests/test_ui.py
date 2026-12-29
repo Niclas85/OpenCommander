@@ -17395,6 +17395,63 @@ def test_compact_transfer_card_localizes_current_disk_full_error(window, app):
     assert 'espace libre' not in card.title.text()
 
 
+@pytest.mark.parametrize('outcome', ['cached', 'preserved', 'recovered'])
+def test_cloud_final_retry_expiry(window, app, monkeypatch, cloud_tree_fixture, outcome):
+    from types import SimpleNamespace
+    from opencommander import online_ui, ui
+    from opencommander.cloud_listing import CloudError, CloudRows
+    from PySide6.QtCore import QTimer
+
+    root, projects, *_ = cloud_tree_fixture
+    window.change_language('fr')
+    pane = window.panes[0]
+    original = online_ui.list_cloud
+    calls = []
+    now = ui.time.monotonic()
+    monkeypatch.setattr(ui, 'time', SimpleNamespace(**{**vars(ui.time), 'monotonic': lambda: now}))
+    timers = []
+    single = QTimer.singleShot
+
+    def schedule(delay, *args):
+        if getattr(args[-1], '__name__', '') == 'expire_after_retries':
+            timers.append((delay, args[-1]))
+        else:
+            single(delay, *args)
+
+    def listing(*args):
+        calls.append(args[2])
+        if len(calls) == 2 and outcome == 'preserved':
+            raise CloudError('Indisponible', True)
+        warning = 'Indisponible' if len(calls) == 2 else ''
+        return CloudRows(original(*args), warning, expires_at=now + 300)
+
+    monkeypatch.setattr(QTimer, 'singleShot', schedule)
+    monkeypatch.setattr(online_ui, 'list_cloud', listing)
+    pane.navigate(root)
+    wait(app, lambda: pane.listed_location == pane.location() and pane.proxy.rowCount() > 0)
+    pane.cloud_retry_count = 3
+    pane.refresh(automatic=True)
+    wait(app, lambda: pane.retry_loading.isVisible() and not pane.loading_bar.isVisible())
+    assert pane.proxy.rowCount() and projects in pane.cloud_tree.items
+    assert len(timers) == 1 and timers[0][0] == 300000
+    now += 299
+    timers.pop()[1]()
+    assert pane.proxy.rowCount() and timers[0][0] == 1000
+    if outcome == 'recovered':
+        pane.refresh()
+        wait(app, lambda: len(calls) == 3 and not pane.loading_bar.isVisible())
+    now += 1
+    timers.pop()[1]()
+    if outcome == 'recovered':
+        assert pane.proxy.rowCount() and projects in pane.cloud_tree.items
+        assert not pane.message.text()
+    else:
+        assert not pane.proxy.rowCount() and projects not in pane.cloud_tree.items
+        assert 'expiré' in pane.message.text() and ' / ' not in pane.message.text()
+        assert pane.retry_loading.isVisible() and calls == [root, root]
+    assert not timers
+
+
 def test_cloud_pane_clears_expired_rows_while_refresh_is_in_progress(window, app, monkeypatch, cloud_tree_fixture):
     import time
     from opencommander import online_ui

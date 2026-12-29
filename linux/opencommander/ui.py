@@ -1174,6 +1174,8 @@ class Pane(QFrame):
         if (expiry is not None and getattr(self, 'listed_location', None) == self.location()
                 and time.monotonic() >= expiry):
             self.model.replace([])
+            if self.tree.model() is self.cloud_tree:
+                self.cloud_tree.set_folders(self.directory, ())
             self.listed_location = None
             self.cloud_rows_expire_at = None
             return True
@@ -1334,7 +1336,7 @@ class Pane(QFrame):
                 self.expire_cloud_rows()
             expiry = getattr(entries, 'expires_at', None)
             listing_retry_at = getattr(entries, 'retry_at', None)
-            expired_message = 'Gespeicherte Dateiliste abgelaufen. Erneut laden. / Cached listing expired. Retry.'
+            expired_message = self.main.tr_key('cloud_list_expired')
             if warning and expiry is not None and time.monotonic() >= expiry:
                 entries = []
                 warning = expired_message
@@ -1404,7 +1406,7 @@ class Pane(QFrame):
                 if self.main.active is self:
                     self.main.status.setText(message)
             if preserved and self.model.entries:
-                message = 'Zuletzt geladene Dateiliste / Last loaded listing · ' + message
+                message = self.main.tr_key('cloud_list_previous') + ' · ' + message
             self.message.setText(message)
             self.selection_changed()
             if profile and retryable and self.cloud_retry_count < 3 and not cancel.is_set():
@@ -1423,11 +1425,27 @@ class Pane(QFrame):
                         self.refresh(automatic=True, retry_at=shared_deadline)
                         return
                     seconds = ceil(remaining)
-                    self.message.setText(message + f' · Erneuter Versuch in {seconds} s / Retrying')
+                    retry = self.main.tr_key('cloud_list_retry').format(seconds=seconds)
+                    self.message.setText(message + ' · ' + retry)
                     next_tick = remaining - (seconds - 1)
                     QTimer.singleShot(max(1, ceil(next_tick * 1000)), self, update_retry_countdown)
 
                 update_retry_countdown()
+            elif profile and retryable and (warning or preserved):
+                # The retry budget can run out before the cached listing expires.
+                def expire_after_retries():
+                    if generation != self.generation or cancel.is_set() or self.main.closing:
+                        return
+                    expires = getattr(self, 'cloud_rows_expire_at', None)
+                    if expires is None or self.listed_location != self.location():
+                        return
+                    if self.expire_cloud_rows():
+                        self.message.setText(self.main.tr_key('cloud_list_expired'))
+                        return
+                    remaining = expires - time.monotonic()
+                    QTimer.singleShot(max(1, ceil(remaining * 1000)), self, expire_after_retries)
+
+                expire_after_retries()
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.main.start_background(task)
 
