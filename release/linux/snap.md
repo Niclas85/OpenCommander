@@ -223,3 +223,23 @@ Dialoglauf kontrolliert vorgegeben. Der lokale Start unter
 AppArmor blieb blockiert, da `snap-confine` in der Testsitzung
 `cap_dac_override` fehlte. Die Store-Kanäle sind unverändert geblieben.
 [Nachweis](../../docs/linux-nachweise-2026-12-28/snap-fuse-guide.json).
+
+### Direkter Hinweis vor dem Backend-Start
+
+Seit `ead3f611` prüft das Snap zuerst, ob der gespeicherte Ort
+bereits eingebunden ist. Für eine neue FUSE-Einbindung zeigt es
+dann direkt den Pakethinweis. Es startet dafür keinen Backend-Prozess
+und legt keinen leeren Einhängeordner an. Canonicals Schnittstelle
+`fuse-support` unterstützt den hier benötigten unprivilegierten
+Mountvorgang nicht. Auch rclone dokumentiert diese Grenze seiner
+strikten Snap-Ausgabe.
+[Canonical](https://snapcraft.io/docs/fuse-support-interface/) ·
+[rclone](https://rclone.org/install/#snap-installation).
+
+Acht gezielte Quelltests bestanden. Im privat gepackten und
+entpackten Snap lösten Öffnen und Wiederholen denselben Hinweis
+für dieselbe synthetische Verbindung aus. Der Pakethinweis öffnete
+seinen Link erst auf Klick. Profil und Anmeldung blieben erhalten.
+Der Dialoglauf prüfte den Paketcode unter X11 mit Snap-Umgebung.
+Ein neuer unprivilegierter FUSE-Mount unter AppArmor bleibt offen.
+[Nachweis](../../docs/linux-nachweise-2026-12-28/snap-fuse-preflight.json).

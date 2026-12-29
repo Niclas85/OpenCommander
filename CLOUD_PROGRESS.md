@@ -673,3 +673,12 @@ automatischer Token-Erneuerung und iCloud Drive mit einer
 bestehenden Apple-Sitzung. In beiden Fällen blieb ein
 gespeicherter Ort.
 [Nachweis](docs/linux-paritaet-2026-12-28.md#live-nachtest-der-duplikaterkennung-für-dropbox-und-icloud-drive).
+
+### FUSE-Vorprüfung im strikten Snap
+
+Der Paketdialog erkennt beim Öffnen eines gespeicherten Ortes,
+dass der Snap keine neue unprivilegierte FUSE-Einbindung starten
+kann. Er zeigt den Pakethinweis direkt. Der isolierte Dialoglauf
+aus dem privat entpackten Snap bestätigte den vorhandenen
+Anmeldestand und zwei kurze Öffnungsversuche.
+[Nachweis und Grenze](release/linux/snap.md#direkter-hinweis-vor-dem-backend-start).

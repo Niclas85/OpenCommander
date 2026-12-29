@@ -1,0 +1,25 @@
+{
+  "package_commit": "ead3f6111feab2fdda70d84b2ade2632f1c1242e",
+  "github_code_commit": "d9f753d251f6fa7e2d0b29e9360538d5ed557a96",
+  "archive_sha256": "16955977127d329400df807b8c23ef285f290be6b1628c7a9ca1faeaabf16107",
+  "snap_sha256": "04dd3e858dc6b9eb0cea5dce28f9c6f046d82462340a6b1e725dd9701c2c37f8",
+  "binary_sha256": "57abad33a5a50120d582aa8ca6a5b377aadcb5b6a2ef5dd2adc688f69a25b296",
+  "controlled_source_tests_passed": 8,
+  "package_call_path": {
+    "detected_unsupported_snap_mount_before_backend_lookup": true,
+    "login_unchanged": true,
+    "mount_attempts": 2,
+    "mount_directory_not_created": true,
+    "package_link_opened_by_click_only": true,
+    "package_surface": "private extracted Snap, X11 with Snap environment; no AppArmor or host install",
+    "same_saved_profile": true,
+    "status": "passed"
+  },
+  "local_installed_store_revision_observed": 4,
+  "local_snapd_version_observed": "2.78+ubuntu24.04",
+  "sha256": {
+    "check.py": "507861e047618158113b79b17ee018adf10c5bb16091d6d029fc8d8704c4d29b",
+    "private-desktop.py": "8b656cf33e0a06c876ef13aafa1fbe442f8daf6d5b201573138606cfd98bd804",
+    "result.log": "933736893d7c10cdf6fcc63d45bd6dd473fbf25c36718a87e6070fac6dfe476d"
+  }
+}
