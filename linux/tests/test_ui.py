@@ -13680,6 +13680,39 @@ def test_fuse_setup_saved_place(window, app, monkeypatch, missing, handled, snap
     assert calls == ['oc_fixture'] * 2
 
 
+def test_snap_new_cloud_location_shows_packages_before_sign_in(window, app, monkeypatch):
+    from PySide6.QtWidgets import QDialog, QLabel, QPushButton
+    from opencommander import online_ui
+
+    monkeypatch.setenv('SNAP_NAME', 'opencommander')
+    window.online_locations()
+    dialog = window.online_dialog
+    monkeypatch.setattr(dialog, 'work', lambda *_: pytest.fail('Cloud sign-in started'))
+    urls = []
+    monkeypatch.setattr(online_ui.QDesktopServices, 'openUrl', lambda url: urls.append(url.toString()) or True)
+
+    for kind in ('drive', 'onedrive', 'dropbox', 'pcloud', 'iclouddrive'):
+        dialog.start_new(kind)
+        dialog.next()
+        prompt = dialog.findChild(QDialog, 'fuseSetup')
+        assert prompt is not None and prompt.isVisible()
+        assert prompt.findChild(QLabel).text() == window.tr_key('fuse_snap_new_location')
+        buttons = {button.text(): button for button in prompt.findChildren(QPushButton)}
+        assert set(buttons) == {window.tr_key('fuse_linux_packages'), window.tr_key('close')}
+        assert not urls and dialog.profile is None and not window.online_profiles
+        buttons[window.tr_key('close')].click()
+        wait(app, lambda: dialog.findChild(QDialog, 'fuseSetup') is None)
+
+    dialog.next()
+    prompt = dialog.findChild(QDialog, 'fuseSetup')
+    packages = next(button for button in prompt.findChildren(QPushButton)
+                    if button.text() == window.tr_key('fuse_linux_packages'))
+    packages.click()
+    assert urls == ['https://opencommander.top/linux/']
+    prompt.close()
+    dialog.close()
+
+
 def test_fuse_setup_after_login_retries_only_mount(window, app, monkeypatch):
     from PySide6.QtWidgets import QDialog, QPushButton
     from opencommander import online_ui, server_connections

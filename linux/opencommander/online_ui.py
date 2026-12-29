@@ -592,7 +592,7 @@ def supports_fuse_package():
         return False
 
 
-def show_fuse_setup(parent, main, error, retry):
+def show_fuse_setup(parent, main, error, retry=None):
     dialog = QDialog(parent)
     dialog.setObjectName('fuseSetup')
     dialog.setWindowTitle('FUSE')
@@ -618,16 +618,17 @@ def show_fuse_setup(parent, main, error, retry):
         package.clicked.connect(offer_package)
         layout.addWidget(package)
     buttons = QHBoxLayout()
-    again = QPushButton(main.tr_key('media_retry'))
-    again.setAutoDefault(False)
+    if retry is not None:
+        again = QPushButton(main.tr_key('media_retry'))
+        again.setAutoDefault(False)
+        buttons.addWidget(again)
+        again.clicked.connect(dialog.accept)
+        dialog.accepted.connect(retry)
     close = QPushButton(main.tr_key('close'))
     close.setDefault(True)
-    buttons.addWidget(again)
     buttons.addWidget(close)
     layout.addLayout(buttons)
-    again.clicked.connect(dialog.accept)
     close.clicked.connect(dialog.reject)
-    dialog.accepted.connect(retry)
     close.setFocus()
     dialog.open()
 
@@ -1538,6 +1539,9 @@ class OnlineDialog(QDialog):
             kind = self.provider.currentData()
             if kind in server.SERVER_KINDS:
                 self.connect_server()
+                return
+            if kind in CLOUD_KINDS and os.environ.get('SNAP_NAME') == 'opencommander':
+                show_fuse_setup(self, self.main, self.main.tr_key('fuse_snap_new_location'))
                 return
             self.discard_unsaved_cloud_login()
             self.config = self.default_config
