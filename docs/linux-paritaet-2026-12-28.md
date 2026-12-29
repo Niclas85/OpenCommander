@@ -5738,5 +5738,13 @@ noch eine Rückgängig-Aktion. Der konfliktfreie Kontroll-Upload
 bestätigte seine eigene Anbieter-ID und den Historieneintrag.
 21 gezielte Tests und die Paket-Startprüfung bestanden.
 
+Der ergänzende Live-Nachtest bestätigte «Beide behalten» im
+Paketdialog. OneDrive führte genau eine zusätzliche Datei mit
+Endung (2) und eigener Anbieter-ID. Die Prüfsumme stimmte,
+Original und Kontroll-Datei blieben erhalten. Ein erfolgreicher
+Historieneintrag dokumentierte die Kopie. Für den Test war ein
+privater Mount-Namespace nötig, da der laufende Prozess FUSE
+ausserhalb davon nicht einhängen durfte.
+
 Der direkte Graph-HTTP-409-Nachweis bleibt offen.
 [Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-07-onedrive-name-conflict.json).

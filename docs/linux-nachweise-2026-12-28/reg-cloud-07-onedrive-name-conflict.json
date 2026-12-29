@@ -35,10 +35,17 @@
     "status": "observed"
   },
   "keep_both_follow_up": {
-    "status": "blocked_before_dialog",
+    "status": "passed_live",
     "tested_package_commit": "5a68f1d0041cb195f4e40cb6b239e6e93ab9110b",
-    "provider_fixture_created_and_removed": true,
-    "mount_established": false,
-    "app_status_category": "FUSE"
+    "scope": "Packaged Qt modules, isolated X11 desktop and actual OneDrive FUSE mount in a private user and mount namespace.",
+    "default_shell_mount_obstacle": "NoNewPrivs set, no permitted capabilities, fusermount3 mount denied. Synthetic local FUSE read and unmount passed in the private namespace.",
+    "dialog": "Keep both",
+    "copy_name": "keep-both (2).txt",
+    "copy_sha256": "3986eb4aeed5da4c85734baf5abfafc05f07a0d5f3fae611377bb36a651b5c24",
+    "original_id_and_sha256_preserved": true,
+    "distinct_published_id_verified": true,
+    "control_preserved": true,
+    "successful_history_entries": 1,
+    "owned_fixture_cleanup": true
   }
 }

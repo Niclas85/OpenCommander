@@ -859,8 +859,9 @@ beim Wiederholen. Der zweite Veröffentlichungsfall verwendete
 einen Dateisystemadapter. Die bereits sichtbare Datei behielt
 ihre ID und ihre Prüfsumme. Der konfliktfreie Kontroll-Upload
 bestätigte die ID des aus dem Zwischenstand veröffentlichten
-Objekts. Der direkte Graph-HTTP-409-Nachweis bleibt offen. Beim
-gezielten Nachtest für «Beide behalten» meldete die App einen
-FUSE-Fehler vor dem Dialog. Die temporären Testdaten wurden beim
-Anbieter wieder entfernt.
+Objekts. Der direkte Graph-HTTP-409-Nachweis bleibt offen. Der
+Live-Nachtest für «Beide behalten» bestand im privaten
+Mount-Namespace. OneDrive bestätigte genau eine zusätzliche Datei
+mit Endung (2), eigener ID und korrekter SHA-256. Original und
+Kontrolldatei blieben erhalten. Die Testdaten wurden entfernt.
 [Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-07-onedrive-name-conflict.json).
