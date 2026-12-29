@@ -7,6 +7,8 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Lokalisierte Hinweise im Google-Anmeldedialog](docs/linux-paritaet-2026-12-28.md#lokalisierte-hinweise-im-google-anmeldedialog) – Die Standard- und Expertenhinweise sind in allen 20 Oberflächensprachen verfügbar. Der Paketnachtest bestätigte die Bedienbarkeit bei 150 Prozent.
+
 [Thunar und SFTP in Ubuntu-CI](docs/linux-paritaet-2026-12-28.md#thunar-und-sftp-in-ubuntu-ci) – Vorhandene Paketbelege für Thunar und echte SFTP-Übertragungen über FUSE zugeordnet.
 
 [SMB-Wiederanlauf ohne Schreibcache](docs/linux-paritaet-2026-12-28.md#smb-wiederanlauf-ohne-schreibcache) – REG-NAS-25 bestanden. Echter FUSE-Mount in privatem Linux-Namespace, App-Neustart und derselbe abgeschlossene Auftrag mit identischer SHA-256.

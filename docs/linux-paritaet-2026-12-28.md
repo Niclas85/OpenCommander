@@ -2418,6 +2418,27 @@ echten Desktop-Registrierungen. Die Live-Erneuerung einer vorhandenen
 Google-Verbindung belegt diesen Wechsel nicht. REG-XP-108 erfordert zusätzlich
 den Standard-Browserweg, den Erstanmeldepfad und die Kontingentprüfung.
 
+### Lokalisierte Hinweise im Google-Anmeldedialog
+
+Die Hinweise zur normalen Browser-Anmeldung, zur gebündelten
+Registrierung, zum Google-Anmeldelimit und zur eigenen Desktop-App
+verwenden alle 20 Oberflächensprachen. Ein Sprachwechsel aktualisiert
+den sichtbaren Hinweis im geöffneten Dialog. Die Client-Felder
+bleiben bei der Standardanmeldung eingeklappt.
+
+Sieben gezielte Qt-Tests bestanden. Im entpackten Ubuntu-Paket
+`a93d2c59` wurde der Dialog bei 1366 × 768 und 150 Prozent auf
+Französisch, Arabisch und vereinfachtem Chinesisch geprüft.
+Die Browser-Schaltfläche war sichtbar. Nach Öffnen der
+Expertenoption lag das maskierte Secret-Feld vollständig im
+sichtbaren Scrollbereich. Arabisch verwendete die Leserichtung
+von rechts nach links. In diesem Durchgang wurde keine
+Autorisierung gestartet.
+
+- Paket-SHA-256 `25a61d741d3af6ceaec11d706128a6482c1df743f2251acb02fdb9a7c20df1fb`
+- Quellbaum auf dem Entwicklungsbranch `afd7b57d0d884fcb9aa3eb367ca2781f3f5a5a62`
+- [Paketnachweis der Dialogprüfung](linux-nachweise-2026-12-28/google-oauth-dialog-locales.json)
+
 ## Kopieren und Tastaturstart
 
 **JOB-01.** Entwicklungscommit `c9f5654b266c2d32619d4f845d5f99a73d559dda`,
