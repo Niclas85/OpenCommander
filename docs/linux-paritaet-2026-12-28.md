@@ -318,6 +318,26 @@ Die Protokollwahl umfasst SFTP. Ein Server, der ausschliesslich das
 SCP-Protokoll anbietet, bleibt im aktuellen Linux-Dialog offen. Die
 bestehenden SFTP-Prüfungen decken diesen Anwendungsfall nicht ab.
 
+## IPv6 mit Freigabepfad
+
+Der Linux-Verbindungsdialog akzeptiert eine IPv6-Adresse mit direkt
+angehängtem Pfad. Bei einer separaten Portangabe steht die IPv6-Adresse
+weiterhin in eckigen Klammern. Das gilt etwa für
+`[2001:db8::1]:2222/files`.
+
+Im privaten Ubuntu-X11-Profil wurde `2001:db8::1/Team%20Share` im
+SMB-Dialog des gebauten Pakets eingegeben. Der kontrollierte Ersatz
+für GIO erhielt `smb://[2001:db8::1]/Team%20Share`. Die aktive
+Dateiansicht wechselte in den synthetischen Freigabeordner. Die
+Testdatei war lesbar und ihre SHA-256 lautete
+`1251d52d511cae35a5e4a312cfc9c97ba8961ee2d4d41c88d66f65eb6d604b6f`.
+Für SMB über ein echtes IPv6-Netz fehlt weiterhin ein Live-Nachweis.
+
+- Lokaler Build-Commit `5a8504075642015602c9bf3d382f4d5a1a2f11f7`
+- Entwicklungsbranch mit demselben Quellbaum `45c87f4c8763ed6afb67c2fc8cc672f320575db5`
+- Paket-SHA-256 `1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001`
+- 24 bestandene Adressprüfungen, vier bestandene Dialogprüfungen und bestandener Paket-Selbsttest
+
 ## Rückmeldung bei nicht unterstütztem Ziehen
 
 Ergänzung zu REG-DROP-03. Bietet eine Desktop-App beim Ziehen nur
