@@ -267,6 +267,57 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Ordnergrösse in der gewählten Sprache
+
+PROP-03, Linux 0.3.25rc15 amd64. Build
+`9698325c3780098b21b0ededbb2dd0005ea209c0`, GitHub
+`b43d0eae294599ce3843c816ad3d5e9d499ae8f0`, identischer Dateibaum.
+Paket-SHA-256 `64885ce16e009c4d29923bdafa52a3c750e7f37857768511ff4490795a0ada63`. Startprüfung im Paketbau bestanden.
+
+Die Schaltfläche war übersetzt, das Ergebnis blieb in 18 Sprachen englisch.
+Der Katalog übernimmt passende Texte aus dem macOS-Sprachbestand und ergänzt
+Fortschritt, Tiefengrenze und Ortswechsel. Der Katalogabgleich und
+`test_folder_size_report_uses_desktop_language` bestanden. Geprüft wurden
+alle 20 Katalogeinträge für die Sprachauswahl und je 18 Sprachvarianten
+für vollständige Ergebnisse, Zeit-, Eintrags-, Tiefen- und Grössenlimit
+sowie Lesefehler. Deutsch und Englisch behalten ihre bisherige Zählweise.
+
+**Paketdialog.** Der erste Testaufbau unterdrückte versehentlich auch die
+lokale Eigenschaftenabfrage und wurde verworfen. Mit freigegebener lokaler
+Abfrage berechnete der Helfer des Pakets im Qt-Dialog auf Französisch,
+Arabisch und vereinfachtem Chinesisch jeweils 2’176 B. Leserichtung,
+Fortschritt, übersetztes Teilresultat mit Tiefenlimit, Zeitüberschreitung,
+Abbruch und Ordnerwechsel geprüft. Die vier Sonderfälle verwendeten
+kontrollierte Helferantworten. Alte Grössen verschwanden. Qt offscreen
+mit eingebetteten Paketmodulen, keine neue Live-Abfrage.
+
+**Übernommene Nachweise aus früheren Paketen.** Keine Umbuchung auf den
+aktuellen Build. Die historische Abnahme bleibt unverändert.
+
+* d6e01c2ce08794965231d1485ccc3648023b35cb, SHA-256
+  `9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19`.
+  Abbruch und erneuter Scan mit 24’576 Dateien. Links und private
+  Wiederherstellungsdaten ausgeschlossen. REG-PROP-01 zeigte nach Austausch
+  keine veraltete Zahl, nach erneutem Öffnen 777 statt 111 B.
+  Privates SMB über FUSE mit drei Dateien, einem Unterordner und 788 B
+  unabhängig mit GIO abgeglichen.
+* ba054370efff9ec22d647910036440dcee034702, SHA-256
+  `b12387effb2b0f09db5efcbe289d13fa351e6d1ad15c98d6ba1b74ac81152588`.
+  Dropbox live mit 358 B, geänderter Ordner-ID und 512 B nach Aktualisierung.
+  Inhalte und Kontrolle erhalten. Sechs erfolgreiche Anzeigeprüfungen
+  mit 137 B bei 1366×768 und 1920×1080 mit je 100, 150 und 200 Prozent.
+  Unvollständige Vorläufe nicht gewertet.
+* fa2ce1b96353b89dfe954d3d55b4321be15e0e67, SHA-256
+  `c30f8677ef428c430df7f6fd0fe01a024dfc742d47f68af58490a50107c13d6b`.
+  REG-CLOUD-38 im OneDrive-Testadapter mit 5 B nach 10,772 s und 12 B nach
+  Wiederholung. Späte Antwort ersetzte die 12 B nicht. Bei Abbruch vor
+  erster Metadatenantwort 0 B bestätigt. Der Nachweis zeigt keine separate
+  Kontrolle der sichtbaren Dateiliste nach Eintreffen der späten Antwort.
+
+Offen bleiben die genaue zeitliche Zuordnung des Online-Austauschs im
+laufenden Scan sowie die zusätzlichen Volume- und Verknüpfungsvarianten
+von REG-PROP-01. Keine dieser Varianten wurde hierfür neu ausgelöst.
+
 ## Erneuerung vor der Anmeldeaufforderung
 
 CLOUD-05 und REG-AUTH-02, Linux 0.3.25rc15 amd64. Build

@@ -7,6 +7,10 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Ordnergrösse in der gewählten Sprache](docs/linux-paritaet-2026-12-28.md#ordnergrösse-in-der-gewählten-sprache) – 18 weitere
+Sprachen für Berechnung und Ergebnisse. Frühere Dropbox-, SMB- und
+Bildschirmbelege für PROP-03 übernommen. Der historische Stand bleibt gleich.
+
 [Erneuerung vor der Anmeldeaufforderung](docs/linux-paritaet-2026-12-28.md#erneuerung-vor-der-anmeldeaufforderung) – Dropbox,
 Google Drive und OneDrive im Statusdialog mit kontrollierten Antworten
 geprüft. Beim Widerruf verwirft die App die gespeicherten Ordnerlisten
