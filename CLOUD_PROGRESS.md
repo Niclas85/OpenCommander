@@ -646,3 +646,11 @@ gespeicherten Eintrag. Abweichende Benutzer und Startordner
 können weiterhin separat eingerichtet werden. Der gezielte
 Ubuntu-Paketnachtest ergänzt SERVER-09.
 [Nachweis](docs/linux-paritaet-2026-12-28.md#gespeicherte-sftp--ftp--und-ftps-verbindungen).
+
+### Doppelte Anmeldungen für denselben Cloud-Ort
+
+Der Linux-Verbindungsdialog erkennt denselben Anbieterzugang
+erst nach bestätigter Identität und mit denselben
+Verbindungseinstellungen. Andere Konten und Startordner
+bleiben separat speicherbar.
+[Nachweis](docs/linux-paritaet-2026-12-28.md#doppelte-cloud-anmeldungen-für-denselben-online-ort).

@@ -1,0 +1,15 @@
+{
+  "package_commit": "4936b693e2fd8b21027a1035e1d23896f65b3a40",
+  "github_code_commit": "2841cab3360cfb3a0608dd022b9107ab224e552f",
+  "package_sha256": "9a02bea453b0e4a5507fe39a24f53071f5f3e1bab08dc0e496e3f015d92e6134",
+  "scope": "Ubuntu x86_64 packaged Python modules under private X11 and D-Bus. Synthetic profiles and controlled provider and keyring responses. No new live sign-in.",
+  "package_audit_passed": true,
+  "standalone_application_smoke_passed": true,
+  "source_tests_passed": 51,
+  "packaged_tests_passed": 51,
+  "sha256": {
+    "pytest.xml": "2b874d567cdeaf15235910c89632eadb8ef05cb8be1ef0765dd29c35b42c2b2a",
+    "private-desktop.py": "8b656cf33e0a06c876ef13aafa1fbe442f8daf6d5b201573138606cfd98bd804",
+    "check.py": "74c38297699b4e82ae2dbb46c8b02b7b9c6386526877c447c86189c447958429"
+  }
+}

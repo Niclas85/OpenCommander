@@ -4980,3 +4980,38 @@ nicht. Bei einem anderen Benutzer oder Startordner liess er das
 Speichern zu. Die eigenständige Startprüfung des entpackten
 Programms bestand separat.
 [Paketnachweis](linux-nachweise-2026-12-28/server-duplicate.json).
+
+### Doppelte Cloud-Anmeldungen für denselben Online-Ort
+
+Linux vergleicht eine neue Anmeldung mit vorhandenen Sitzungen
+desselben Anbieters und Startordners. Zusätzlich müssen die
+Konfiguration des Laufwerks und die bestätigte Anbieteridentität
+übereinstimmen. Erst dann verwirft OpenCommander den neuen
+Anmeldeversuch vor der Schlüsselbundspeicherung und wählt den
+vorhandenen Ort. Kontonamen und E-Mail-Adressen allein reichen
+für den Vergleich nicht aus. Bei einer nicht mehr prüfbaren alten
+Sitzung kann die neue Anmeldung normal gespeichert werden.
+Ältere Einträge und daran gebundene Aufträge bleiben erhalten.
+
+Die Verbindungsprüfung verwendet Anbieter-Metadaten. Bei Google
+Drive ist das die Berechtigungs-ID, bei OneDrive der bestätigte
+Benutzer und das ausgewählte Laufwerk, bei Dropbox Konto und
+Namensräume, bei pCloud Benutzer-ID und Region und bei iCloud die
+bestätigte Apple-Sitzung mit Drive-Host. Die Prüfung durchsucht
+keine Ordner.
+[Google Drive](https://developers.google.com/workspace/drive/api/guides/user-info) ·
+[Microsoft Graph](https://learn.microsoft.com/en-us/graph/api/drive-get?view=graph-rest-1.0) ·
+[Dropbox](https://docs.dropboxapi.com/dropbox-api/api-reference/user-endpoints/users/get-current-account) ·
+[pCloud](https://docs.pcloud.com/methods/general/userinfo.html).
+
+51 gezielte Quelltests und 51 gezielte Prüfungen der Module
+aus Ubuntu-Paket `4936b693` bestanden. Der Paketdialog lief in
+einer privaten X11-Sitzung mit kontrollierten Anbieterantworten.
+Beim identischen pCloud-Ort blieb die ursprüngliche Verbindung
+erhalten. Ein anderes Konto, ein anderer Startordner und eine
+nicht prüfbare alte Sitzung führten jeweils zu einer getrennten
+speicherbaren Verbindung. Die Abfrage nutzte vorhandene
+Laufzeitsitzungen. Eine alte, nur im Schlüsselbund vorhandene
+Sitzung wurde dafür nicht geöffnet. Die eigenständige Startprüfung
+des entpackten Programms bestand separat.
+[Paketnachweis](linux-nachweise-2026-12-28/cloud-duplicate.json).
