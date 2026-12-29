@@ -3,6 +3,51 @@
 Der Stand mit 179 historischen Abnahmen und zwölf Ausnahmen bleibt getrennt
 vom aktuellen Nachtest. Die beiden Register enthalten 191 und 300 Zeilen mit Fall-IDs.
 
+## TRASH-11 iCloud-Wiederherstellung über Apple
+
+29. Dezember 2026, GitHub `2dc3788ea2fc75a7bee16889f0ec9a7722ca41fe`,
+lokaler Stand `1c196bda1da488f9cae580be3c6681dcc4c85dd8` mit gleichem Baum.
+Direkter Live-Lauf der Linux-Quellfunktionen mit rclone 1.76.1. Die
+Wiederherstellung erfolgte über einen getrennten Prüfhelfer mit bestehender
+iCloud-Sitzung. Kein installierter GUI-Lauf und kein Browsernachweis.
+
+Der frühere Testordner enthielt weiterhin nur die Kontrolle mit der erwarteten
+Prüfsumme. Die von Apple gemeldete Papierkorbliste enthielt keine Einträge
+mit der damaligen Laufkennung oder der zugehörigen Eltern-ID. Die Ursache ist
+unbekannt. Dieser frühere Versuch bleibt offen.
+
+Für den neuen Versuch entstand ein eigener QA-Unterordner mit einer Datei,
+einem Ordner mit Member.txt und einer unmarkierten Kontrolle. Der Prüfhelfer
+bestätigte die drei Inhalte vorab und sicherte Prüfsummen der vier Objekt-IDs.
+
+1. OpenCommander las die Auswahl mit `online_ui.list_cloud`. Die beiden
+   ausgewählten IDs stimmten mit dem Ausgangszustand überein.
+   `cloud_trash.execute` meldete zwei bestätigte Aktionen und zwei Einträge
+   in der Historie. Nur die Kontrolle blieb im Ausgangsordner.
+2. Apples Papierkorb enthielt beide Objekte. Der Helfer prüfte vor der
+   Wiederherstellung erneut den Testnamen, Typ, die ursprüngliche ID, den
+   Bezug zum Testverzeichnis und die aktuelle Versionskennung. Er übergab
+   ausschliesslich diese beiden IDs mit den zugehörigen ETags an
+   `putBackItemsFromTrash`. Apple antwortete mit HTTP 200 und zwei
+   Ergebnissen. Danach fehlten beide Testobjekte im Papierkorb.
+3. Ein neuer Prozess bestätigte die ursprüngliche Struktur einschliesslich
+   der einzigen Unterdatei, alle vier unveränderten IDs und die bytegleiche
+   Übereinstimmung der drei Dateien. Die Rücklesevorgänge dienten nur dem
+   Testvergleich. Die wiederhergestellten Testdaten blieben am Ausgangsort.
+
+| Inhalt | SHA-256 vor der Aktion und nach der Rückkehr |
+|---|---|
+| Testdatei | `c3850f0561b5e670587ac945c911599f281b196c3ffcdf2705ddb18bae1e0b3b` |
+| Member.txt | `7a502a71e79548b0bb3e15ee2d6b584386423f3553a1cbd5752ed799ffb46bc3` |
+| Kontrolle | `2f175c28ee7614f12e241dc55bc733d4486b8661ef1cd7bb88ffc2120c67ded4` |
+
+Als Referenz für den direkten Wiederherstellungsaufruf diente die
+[PyiCloud-Dokumentation](https://pyicloud.readthedocs.io/en/latest/api/services/drive/#pyicloud.services.drive.DriveService.recover_items_from_trash).
+Die App selbst bietet weiterhin den Anbieterweg an. Die Beobachtung
+belegt keine zusätzliche integrierte Rückgängig-Funktion. Die Webansicht,
+die echten Sync-Clients und der vollständige Durchlauf im installierten
+Paket bleiben getrennte Prüfpunkte.
+
 ## iCloud-Speicher im installierten Linux-Paket
 
 Linux x86_64 0.3.25rc15, GitHub `f5b0c3b73728d1712f35a5dba735827847a2b2ce`,
@@ -320,7 +365,7 @@ in einem frischen Prozess bestätigten nur die unveränderte Kontrolle.
 | Google Drive | bestätigt | identisch | erhalten | alle drei | bestätigt am 29.12. |
 | OneDrive | bestätigt | identisch | erhalten | alle drei | bestätigt am 29.12. |
 | Dropbox | bestätigt | identisch | erhalten | alle drei | bestätigt am 29.12. |
-| iCloud Drive | bestätigt | identisch | erhalten | [alle drei im Nachtest](#icloud-speicher-im-installierten-linux-paket) | offen |
+| iCloud Drive | bestätigt | identisch | erhalten | [alle drei im Nachtest](#icloud-speicher-im-installierten-linux-paket) | [direkt bei Apple bestätigt](#trash-11-icloud-wiederherstellung-über-apple), Browser offen |
 | pCloud EU | bestätigt | identisch | erhalten | alle drei | bestätigt am 29.12. |
 
 Beim ersten iCloud-Upload fehlte die Datei im Ordner. Der Treiber ergänzte

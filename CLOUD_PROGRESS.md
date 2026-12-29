@@ -7,6 +7,13 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[TRASH-11 iCloud](docs/linux-paritaet-2026-12-28.md#trash-11-icloud-wiederherstellung-über-apple)
+– Im neuen Live-Lauf bestätigte Apple die Wiederherstellung beider Objekte.
+Alle vier Objekt-IDs und drei Dateiinhalte stimmten. Damit liegen für alle
+fünf Anbieter Live-Belege für die Rückkehr der Testdaten vor. Bei iCloud
+erfolgte die Rückkehr über einen Prüfhelfer mit bestehender Sitzung. Der
+Browserweg und die ältere iCloud-Auswahl bleiben offen.
+
 [iCloud-Speicher](docs/linux-paritaet-2026-12-28.md#icloud-speicher-im-installierten-linux-paket)
 – Gesamt, belegt und frei im installierten Paket live mit der Apple-Antwort
 abgeglichen. Alle drei Werte stimmten. Bei den anderen vier Anbietern
