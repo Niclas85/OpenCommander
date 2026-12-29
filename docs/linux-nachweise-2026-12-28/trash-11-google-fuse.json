@@ -1,0 +1,26 @@
+{
+  "case": "TRASH-11",
+  "provider": "Google Drive",
+  "build": "5a8504075642015602c9bf3d382f4d5a1a2f11f7",
+  "package_sha256": "1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001",
+  "surface": "installed Ubuntu X11 package with private rclone-FUSE",
+  "result": "passed",
+  "last_stage": "restored folder structure and all three checksums verified",
+  "fuse_mount_verified": true,
+  "installed_app_confirmed": 2,
+  "provider_history_without_backup": true,
+  "control_remained": true,
+  "selected_folders_absent_after_refresh": true,
+  "both_ids_confirmed_in_provider_trash": true,
+  "provider_restore_http": {
+    "Delete.txt": 200,
+    "Folder": 200
+  },
+  "restored_objects": 2,
+  "all_synthetic_bytes_and_ids_equal": true,
+  "sha256": {
+    "Delete.txt": "0aec47fc8bd32d76e22a06e82dfa5059ff4992542da3fffbca57e6915b54c3ad",
+    "Folder/Nested.txt": "a8a9803d5f5f08c01c0acc87d48dc200f192afeaf8c67333b3c4dde963656ad9",
+    "Keep.txt": "b10343faaab23d6b0adce67570c946837af3504ad165bb85a744119570331a43"
+  }
+}

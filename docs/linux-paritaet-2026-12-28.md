@@ -506,6 +506,30 @@ stimmten mit dem Ausgangszustand überein.
 - [Prüfprotokoll mit sechs Inhaltsprüfsummen](linux-nachweise-2026-12-28/trash-11-onedrive-fuse.json)
 - [Microsoft Graph für die Wiederherstellung](https://learn.microsoft.com/en-us/graph/api/driveitem-restore?view=graph-rest-1.0)
 
+## Google-Drive-Papierkorb im installierten Linux-Paket
+
+Das Ubuntu-X11-Paket `5a85040` öffnete den Google-Drive-QA-Ort über
+einen echten rclone-FUSE-Mount. Der gespeicherte QA-Zugang wurde mit
+eigener OAuth-Registrierung und dem Zugriffsumfang `drive.file` im
+flüchtigen Testprofil verwendet.
+
+Die gemeinsame Auswahl aus einer synthetischen Datei und einem
+befüllten Ordner wurde per Entf in den Anbieter-Papierkorb verschoben.
+Die App bestätigte zwei Aktionen in der Historie ohne lokale
+Wiederherstellungskopie. Nach Aktualisieren blieb die unmarkierte
+Kontrolldatei sichtbar und unverändert.
+
+Google Drive bestätigte `trashed=true` für die beiden vorab
+geprüften Objekt-IDs am ursprünglichen QA-Pfad. Der Prüfhelfer
+stellte beide Objekte über die Drive API wieder her. Nach
+Aktualisieren waren sie in der App wieder sichtbar. Anbieter-IDs,
+Ordnerstruktur und drei Inhaltsprüfsummen stimmten mit dem
+Ausgangszustand überein.
+
+- Paket-SHA-256 `1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001`
+- [Prüfprotokoll mit drei Inhaltsprüfsummen](linux-nachweise-2026-12-28/trash-11-google-fuse.json)
+- [Wiederherstellung über die Google Drive API](https://developers.google.com/workspace/drive/api/guides/delete)
+
 ## Rückmeldung bei nicht unterstütztem Ziehen
 
 Ergänzung zu REG-DROP-03. Bietet eine Desktop-App beim Ziehen nur
