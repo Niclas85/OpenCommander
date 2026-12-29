@@ -31,6 +31,8 @@ Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
 [pCloud-EU-Papierkorb im installierten Linux-Paket](docs/linux-paritaet-2026-12-28.md#pcloud-eu-papierkorb-im-installierten-linux-paket) – Datei und Ordner über echten FUSE-Mount in den Anbieter-Papierkorb verschoben. Beide exakten IDs im Browser nachgewiesen und wiederhergestellt. Struktur, IDs und drei Prüfsummen stimmen.
 
+[Dropbox-Papierkorb im installierten Linux-Paket](docs/linux-paritaet-2026-12-28.md#dropbox-papierkorb-im-installierten-linux-paket) – Datei und befüllter Ordner über echtes FUSE verschoben und im Browser wiederhergestellt. Damit sind direkte Papierkorb-Aktion und Rückkehr für alle fünf Anbieter am selben Paket belegt.
+
 [Wiederhergestellte iCloud-Dateien nach App-Neustart](docs/linux-paritaet-2026-12-28.md#wiederhergestellte-icloud-dateien-nach-app-neustart) – Der gespeicherte Tab wurde aus dem flüchtigen Testprofil automatisch erneut eingebunden. Aktualisieren und Neustart bestätigten dieselben drei Prüfsummen.
 
 [Nicht unterstütztes Ziehen](docs/linux-paritaet-2026-12-28.md#rückmeldung-bei-nicht-unterstütztem-ziehen) – Der Dateibereich erklärt abgewiesene Text- und Weblink-Angebote in der gewählten App-Sprache.

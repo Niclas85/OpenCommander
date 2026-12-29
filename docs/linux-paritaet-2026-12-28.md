@@ -530,6 +530,42 @@ Ausgangszustand überein.
 - [Prüfprotokoll mit drei Inhaltsprüfsummen](linux-nachweise-2026-12-28/trash-11-google-fuse.json)
 - [Wiederherstellung über die Google Drive API](https://developers.google.com/workspace/drive/api/guides/delete)
 
+## Dropbox-Papierkorb im installierten Linux-Paket
+
+Das Ubuntu-X11-Paket `5a85040` öffnete den gespeicherten
+Dropbox-QA-Ort über einen echten rclone-FUSE-Mount. Entf
+verschob eine synthetische Datei und einen Ordner mit
+Unterdatei in einer gemeinsamen Auswahl. Die Historie
+bestätigte beide Aktionen ohne lokale Wiederherstellungskopie.
+Nach Aktualisieren blieb nur die unmarkierte Kontrolle sichtbar.
+
+Im Browser-Papierkorb wurden die zwei eindeutig benannten
+Testobjekte am ursprünglichen QA-Pfad ausgewählt und
+wiederhergestellt. Dropbox bestätigte drei Elemente
+einschliesslich der Unterdatei. Die beiden Testzeilen
+verschwanden danach aus dem Papierkorb. Die ursprüngliche
+Struktur, die IDs von Datei, Ordner und Kontrolle sowie die
+drei SHA-256 stimmten überein.
+
+- Paket-SHA-256 `1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001`
+- [Prüfprotokoll mit drei Inhaltsprüfsummen](linux-nachweise-2026-12-28/trash-11-dropbox-fuse.json)
+
+### Direkte Anbieter-Papierkörbe im selben Linux-Paket
+
+| Dienst | Live-Auswahl über FUSE | Wiederherstellung | Inhaltsprüfung |
+| --- | --- | --- | --- |
+| OneDrive Personal | Fünf befüllte Ordner | Microsoft Graph | 6 SHA-256 |
+| Google Drive | Datei und befüllter Ordner | Google Drive API | 3 SHA-256 |
+| Dropbox | Datei und befüllter Ordner | Dropbox im Browser | 3 SHA-256 |
+| iCloud Drive | Datei und befüllter Ordner | Apple-Schnittstelle | 3 SHA-256 |
+| pCloud EU | Datei und befüllter Ordner | pCloud im Browser | 3 SHA-256 |
+
+Damit sind direkte Löschung und Rückkehr für alle fünf Anbieter
+am selben Paket belegt. Die Browserprüfung für iCloud sowie
+die Prüfung der echten Sync-Clients bleiben offen. Für die
+Fehler- und Teilbestätigungsfälle gelten die getrennten Belege
+in TRASH-11.
+
 ## pCloud-EU-Papierkorb im installierten Linux-Paket
 
 Im Ubuntu-X11-Paket `5a85040` öffnete der gespeicherte

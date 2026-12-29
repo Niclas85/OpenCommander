@@ -1,0 +1,25 @@
+{
+  "case": "TRASH-11",
+  "provider": "Dropbox",
+  "build": "5a8504075642015602c9bf3d382f4d5a1a2f11f7",
+  "package_sha256": "1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001",
+  "surface": "installed Ubuntu X11 package with private rclone-FUSE",
+  "result": "passed",
+  "last_stage": "browser restored both test objects; structure and checksums verified",
+  "fuse_mount_verified": true,
+  "installed_app_confirmed": 2,
+  "provider_history_without_backup": true,
+  "control_remained": true,
+  "selected_folders_absent_after_refresh": true,
+  "browser_confirmed_objects": 2,
+  "browser_reported_total_including_nested_file": 3,
+  "browser_rows_absent_after_restore": true,
+  "restored_file_id_equal": true,
+  "restored_folder_id_equal": true,
+  "control_id_equal": true,
+  "sha256": {
+    "Unterdatei": "d4c77375ea18da82daa234149920a9d0950d94ad0a6aa29d2277e590fc1bf2bc",
+    "Testdatei": "80404f66b888c5023d974e0c94fbd59ecffa72141fe2bfc8f04d2e7889a767cd",
+    "Kontrolle": "2fc68536f32b9c5bb0cb38928f9e012854ae652798f7dbe408b841a49a1c6cc5"
+  }
+}
