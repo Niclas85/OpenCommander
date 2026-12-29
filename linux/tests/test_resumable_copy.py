@@ -2563,10 +2563,22 @@ def test_snap_copy_when_mount_table_is_denied(fixture, monkeypatch):
 
 
 @pytest.mark.skipif(not hasattr(os, 'O_TMPFILE'), reason='Linux anonymous staging')
-def test_first_large_file_stages_while_other_folder_is_still_counted(fixture):
+@pytest.mark.parametrize('source_filesystem', ['ext4', 'ntfs3', 'fuseblk'])
+def test_first_large_file_stages_while_other_folder_is_still_counted(fixture, monkeypatch, source_filesystem):
+    from opencommander import filesystem, resumable_copy
+
     engine, first, target = fixture
     second = first.parent / 'second'
     second.mkdir()
+    physical_mount = resumable_copy.local_copy_mount
+
+    def mount_for(path):
+        if path in (first, second):
+            return dict(filesystem=source_filesystem, device='/dev/qa')
+        return physical_mount(path)
+
+    monkeypatch.setattr(resumable_copy, 'local_copy_mount', mount_for)
+    monkeypatch.setattr(filesystem, 'block_properties', lambda _device: {'ID_FS_TYPE': 'ntfs'})
     large = first / 'large.bin'
     large.write_bytes(b'QA' * 524288)
     small = second / 'small.txt'
@@ -2597,6 +2609,17 @@ def test_first_large_file_stages_while_other_folder_is_still_counted(fixture):
     assert seen == [copied.stat().st_ino, 'second']
     assert copied.read_bytes() == large.read_bytes()
     assert (target / second.name / small.name).read_bytes() == small.read_bytes()
+
+
+def test_inventory_source_rejects_remote_and_unidentified_fuseblk(fixture, monkeypatch):
+    from opencommander import filesystem, resumable_copy
+
+    _, source, _ = fixture
+    for kind in ('fuse.rclone', 'fuseblk'):
+        monkeypatch.setattr(resumable_copy, 'local_copy_mount',
+                            lambda path: dict(filesystem=kind, device='/dev/qa'))
+        monkeypatch.setattr(filesystem, 'block_properties', lambda _device: {'ID_FS_TYPE': 'exfat'})
+        assert not resumable_copy.supports_inventory_source(source)
 
 
 @pytest.mark.skipif(not hasattr(os, 'O_TMPFILE'), reason='Linux anonymous staging')

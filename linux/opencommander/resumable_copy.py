@@ -465,18 +465,36 @@ def still_staged(root, stage):
     return exists(stage / 'payload') and not exists(stage / 'previous') and not root.get('backup')
 
 
-def has_stable_publication_inode(directory):
+def local_copy_mount(directory):
     from .filesystem import remote_location
     from .provider_mounts import managed, portable
 
     if managed(directory) or portable(directory) or remote_location(directory):
-        return False
+        return None
     resolved = canonical_path(directory)
     if resolved != directory and (managed(resolved) or portable(resolved) or remote_location(resolved)):
-        return False
-    mount = mount_identity(resolved)
+        return None
+    return mount_identity(resolved)
+
+
+def has_stable_publication_inode(directory):
+    mount = local_copy_mount(directory)
     supported = {'ntfs'} if os.name == 'nt' else LOCAL_LINK_FILESYSTEMS
     return bool(mount and mount['filesystem'].casefold() in supported)
+
+
+def supports_inventory_source(directory):
+    from .filesystem import NTFS_FUSE, block_properties
+
+    mount = local_copy_mount(directory)
+    if not mount:
+        return False
+    kind = mount['filesystem'].casefold()
+    # Inventory reads check the opened file's identity and compare its bytes
+    # again before adopting the prefix. They do not require a durable
+    # publication receipt on the source volume.
+    return (kind in LOCAL_LINK_FILESYSTEMS or kind in ('ntfs3', *NTFS_FUSE)
+            or (kind == 'fuseblk' and block_properties(mount['device']).get('ID_FS_TYPE') == 'ntfs'))
 
 
 def publication_receipt(engine, job, index, stage, target, *, replacing=False):
@@ -1242,13 +1260,13 @@ def transfer(engine, identifier):
                     not (archive or extraction or cloud_target or job.get('legacy_staging')) and
                     ordinary and len(ordinary) == len(sources) and
                     all(stat.S_ISDIR(path.lstat().st_mode) for path in ordinary) and
-                    all(has_stable_publication_inode(path) for path in ordinary)):
+                    all(supports_inventory_source(path) for path in ordinary)):
                 source_device = ordinary[0].stat().st_dev
                 if has_stable_publication_inode(directory):
                     from .early_copy import EarlyCopy
                     engine.early_copy = EarlyCopy(directory, engine.cancel, source_device)
                 elif (job['conflict'] == 'keep' and not job.get('replacements') and
-                      (mount := mount_identity(directory)) and mount['filesystem'] == 'ntfs3'):
+                      (mount := local_copy_mount(directory)) and mount['filesystem'] == 'ntfs3'):
                     from .early_copy import prepare_named
                     engine.early_copy = prepare_named(store, job, directory, mount, engine.cancel, source_device)
             totals = ({sources[0]: tuple(job['legacy_totals'])} if job.get('legacy_totals') is not None
