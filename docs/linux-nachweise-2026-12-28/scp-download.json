@@ -1,0 +1,13 @@
+{
+  "commit": "cccc5993d923a4b6599b41ffe7bc24c702ad06a9",
+  "package_sha256": "b382c14f79556e55154a9e40972bc488d054ef48188e5f25b477e4b1a737e375",
+  "application": "packaged Qt connection dialog in private X11",
+  "traffic": "actual OpenSSH SCP over loopback",
+  "fixture": "synthetic SSH server with SCP command and no SFTP subsystem",
+  "unknown_host_refused": true,
+  "filename_with_space": true,
+  "collision_kept_original": true,
+  "copy_undo": true,
+  "temporary_download_cleaned": true,
+  "copy_sha256": "3dfe2615879e6e4513db8630bef4a0f3b1cd1a2d881708079b0d608793ad44f1"
+}

@@ -13,7 +13,7 @@ Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
 [SMB-Wiederanlauf ohne Schreibcache](docs/linux-paritaet-2026-12-28.md#smb-wiederanlauf-ohne-schreibcache) – REG-NAS-25 bestanden. Echter FUSE-Mount in privatem Linux-Namespace, App-Neustart und derselbe abgeschlossene Auftrag mit identischer SHA-256.
 
-[WebDAV-Fehlerhistorie und iCloud-Freigabe](docs/linux-paritaet-2026-12-28.md#webdav-fehlerhistorie-und-icloud-freigabe) – Sechs vorhandene Paketnachweise zu Fehlerhistorie und Apple-Freigabe zugeordnet. Reine SCP-Server bleiben offen.
+[WebDAV-Fehlerhistorie und iCloud-Freigabe](docs/linux-paritaet-2026-12-28.md#webdav-fehlerhistorie-und-icloud-freigabe) – Sechs vorhandene Paketnachweise zu Fehlerhistorie und Apple-Freigabe zugeordnet. Einzelne Dateien von SCP-Servern können über einen bekannten Pfad kopiert werden.
 
 [IPv6 mit Freigabepfad](docs/linux-paritaet-2026-12-28.md#ipv6-mit-freigabepfad) – Im Paket sind Freigabensuche, Einbindung, Dateikopie und Wiederverbinden über echtes SMB auf IPv6-Loopback belegt.
 
@@ -611,3 +611,12 @@ Ein fehlender Wert wird einzeln gekennzeichnet. Bei einer
 ausdrücklich abgelehnten Sitzung erscheint «Anmeldung erforderlich».
 Der Paketnachtest nutzte kontrollierte Antworten ohne Dateiscan.
 [Nachweis](docs/linux-paritaet-2026-12-28.md#teilantworten-bei-icloud-speichereigenschaften).
+
+### Klassische SCP-Dateikopie unter Linux
+
+Der Verbindungsdialog kann eine einzelne Datei von einem
+SCP-Server über ihren bekannten Pfad herunterladen. Im Paket
+waren Hostschlüsselprüfung, Leerzeichen im Dateinamen,
+Namenskonflikt und Rückgängig erfolgreich. SCP-Uploads und
+Wiederaufnahme bleiben offen.
+[Nachweis](docs/linux-paritaet-2026-12-28.md#scp-dateikopie-über-einen-bekannten-pfad).

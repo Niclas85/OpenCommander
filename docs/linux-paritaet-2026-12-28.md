@@ -366,9 +366,9 @@ Vorhandene Ubuntu-Paketläufe mit privatem WebDAV-Server und simulierten Apple-A
 - `cec22c7b2ea1484c81d2f4be4789f6fb38173ecf` · Paket-SHA-256 `aec2406b285df6cb915726efa6f13ac1709e33961d257d2eb58de469bb784391`
 - `902f5c0954a101dd5bb812b574878a0d25483fe3` · Paket-SHA-256 `8325947bfe513c13dde8f268e0a6f45ae3eed745cc98248e6fed4b58612ca9a8`
 
-Die Protokollwahl umfasst SFTP. Ein Server, der ausschliesslich das
-SCP-Protokoll anbietet, bleibt im aktuellen Linux-Dialog offen. Die
-bestehenden SFTP-Prüfungen decken diesen Anwendungsfall nicht ab.
+Der spätere [SCP-Nachtest](#scp-dateikopie-über-einen-bekannten-pfad)
+ergänzt die SFTP-Prüfungen um den Download einer einzelnen Datei von
+einem Server ohne SFTP.
 
 ## IPv6 mit Freigabepfad
 
@@ -4895,3 +4895,28 @@ Sitzung zeigte der Dialog den Anmeldehinweis. Der Paketlauf
 Alle Anfragen betrafen Kontometadaten. Das synthetische Profil
 blieb unverändert.
 [Nachweis](linux-nachweise-2026-12-28/icloud-properties-partial.json).
+
+### SCP-Dateikopie über einen bekannten Pfad
+
+Die Linux-App bietet unter «Verbindungen» das Protokoll «SCP» für
+eine Datei mit bekanntem Pfad. Der lokale OpenSSH-Client verwendet
+seinen bestehenden Schlüsselzugang und verlangt einen bereits
+vertrauenswürdigen Hostschlüssel. Der Download wird zunächst in
+einem privaten Arbeitsordner empfangen. Anschliessend verwendet
+OpenCommander die lokale Kopierlogik mit Konfliktschutz und
+Historie. Der normale Verbindungsweg für Server-Dateilisten und
+Uploads ist SFTP. Upload und Wiederaufnahme über SCP sind noch offen.
+Zum Unterschied zwischen SFTP und dem klassischen SCP-Protokoll
+siehe das [OpenSSH-Handbuch](https://man.openbsd.org/scp.1).
+
+Sieben gezielte Tests, Paketaudit und Startprüfung bestanden.
+Im Ubuntu-Paket `cccc5993` verwies der Verbindungsdialog zunächst
+bei unbekanntem Host auf eine fehlgeschlagene Verbindung.
+Es entstand keine Zieldatei. Nach Bereitstellung des vorab
+geprüften synthetischen Hostschlüssels lud das Paket eine Datei
+mit Leerzeichen im Namen per SCP über Loopback herunter.
+Der Testserver bot kein SFTP-Subsystem an. Die vorhandene
+gleichnamige Datei blieb bytegleich. Die SHA-256 der neuen
+Kopie stimmte. Einmal Rückgängig nahm sie wieder aus dem
+Zielordner, und der Download-Arbeitsordner war bereinigt.
+[Nachweis](linux-nachweise-2026-12-28/scp-download.json).
