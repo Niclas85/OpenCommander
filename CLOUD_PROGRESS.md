@@ -7,6 +7,8 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[REG-XP-157](docs/linux-paritaet-2026-12-28.md#alternativer-browser-bei-der-anmeldung) – Linux bietet registrierte Browser an, wenn der Standardbrowser den laufenden Anmeldelink nicht öffnet.
+
 [REG-XP-156](docs/linux-paritaet-2026-12-28.md#gespeicherte-icloud-sitzung) – Der Verbindungsdialog erkennt eine eindeutig abgelehnte iCloud-Sitzung. Bei einer vorübergehenden Störung kann die Prüfung wiederholt werden.
 
 [Dateisysteme und Vorschauen](docs/linux-paritaet-2026-12-28.md#dateisysteme-und-vorschauen) – Neun vorhandene Ubuntu-Nachweise für exFAT, alternative Anwendungen, Textvorschau und Miniaturen zugeordnet.

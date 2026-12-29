@@ -267,6 +267,26 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Alternativer Browser bei der Anmeldung
+
+**REG-XP-157.** Früherer Paketlauf mit tatsächlichem Google-Rückruf und separatem Firefox. Neues Paket ergänzt «Öffnen mit …». Eine isoliert registrierte GIO-Anwendung empfing die Adresse derselben Anfrage. Abbruch entfernte die Aktionen. Ein alter Menüeintrag war wirkungslos. Der optionale Menüeintrag erscheint nach einem
+fehlgeschlagenen Start des Standardbrowsers. OpenCommander liest die für
+HTTPS registrierten Anwendungen aus der Linux-Desktopumgebung. Die Wahl
+ändert die Standardzuordnung nicht.
+
+- Im früheren Ubuntu-Paket `39e1f529f1f42487b6ee564a6bec4b9b2a4dee33` mit SHA-256
+  `bf692ed2b71882bfeca611df826733647974bc94554d456b59f38f43c8823542` öffnete der kopierte Link die echte
+  Google-Seite in Firefox. Die Zuordnung zum Rückruf wurde geprüft.
+  Nach Abbruch wurde der Port nach 1,407 Sekunden frei und die
+  Zwischenablage war leer. Die Anbieterfreigabe blieb aus.
+- Zwei gezielte Qt-Tests bestanden. Im lokalen Linux-x86_64-Paket
+  `2b9d0c293a72c517f4fe18fc3c1f578852087832`, Archiv-SHA-256 `3a03292c01044a9014879df25096f583bad80ec61ca8199bde135109105d10f8`, empfing eine
+  private Desktopregistrierung die synthetische Rückrufadresse über GIO.
+  Beliebige externe Adressen wies der Helfer ab. Abbrechen schloss das
+  Menü und leerte die Zwischenablage. Kein erneuter Start über die alte
+  Menüaktion. Die Launcher-Ausgabe enthielt keinen Einmallink.
+  Der Live-Lauf mit einer zweiten eigenen Google-Registrierung bleibt offen.
+
 ## Gespeicherte iCloud-Sitzung
 
 **REG-XP-156.** Früheres Ubuntu-Paket mit simulierter Apple-Antwort HTTP 421. Beide zuvor geladenen Dateilisten geleert, Reparatur zum Apple-ID-Feld, Rückkehr nach Abbruch. Im neuen Paket bietet auch der Verbindungsdialog bei eindeutig abgelehnter Sitzung «Erneut anmelden» an. Temporäre Störungen erlauben eine erneute Prüfung.
