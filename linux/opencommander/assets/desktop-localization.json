@@ -377,7 +377,8 @@
         "icloud_error_rejected": "Apple hat die Anmeldung abgelehnt (HTTP 401). Neue Anmeldung mit Apple-ID und regulärem Passwort beginnen. Eine Browser-Anmeldung genügt nicht.",
         "icloud_error_missing_id": "Apple-ID eingeben.",
         "icloud_error_invalid_password": "Gespeichertes Passwort ungültig. Reguläres Apple-Passwort erneut eingeben.",
-        "icloud_error_failed": "iCloud-Anmeldung fehlgeschlagen. Apple-ID, Passwort und Webzugriff prüfen und neu anmelden."
+        "icloud_error_failed": "iCloud-Anmeldung fehlgeschlagen. Apple-ID, Passwort und Webzugriff prüfen und neu anmelden.",
+        "cloud_preview_too_large": "Die Datei ist zu gross für die Online-Vorschau (maximal {limit} MiB)."
       }
     },
     "en": {
@@ -756,7 +757,8 @@
         "icloud_error_rejected": "Apple rejected the sign-in (HTTP 401). Start again with your Apple ID and regular password. Signing in through a browser alone is insufficient.",
         "icloud_error_missing_id": "Enter your Apple ID.",
         "icloud_error_invalid_password": "Saved password invalid. Enter your regular Apple password again.",
-        "icloud_error_failed": "Could not sign in to iCloud. Check your Apple ID, password and web access, then sign in again."
+        "icloud_error_failed": "Could not sign in to iCloud. Check your Apple ID, password and web access, then sign in again.",
+        "cloud_preview_too_large": "The file is too large for online preview (maximum {limit} MiB)."
       }
     },
     "fr": {
@@ -1227,7 +1229,8 @@
         "icloud_error_rejected": "Apple a refusé la connexion. Choisissez « Recommencer la connexion » puis saisissez votre identifiant Apple et votre mot de passe habituel. La session du navigateur est distincte.",
         "icloud_error_missing_id": "Saisissez votre identifiant Apple.",
         "icloud_error_invalid_password": "Le mot de passe enregistré est invalide. Saisissez à nouveau votre mot de passe Apple habituel.",
-        "icloud_error_failed": "Échec de la connexion à iCloud. Vérifiez votre identifiant Apple, votre mot de passe habituel et l’accès web, puis choisissez « Recommencer la connexion »."
+        "icloud_error_failed": "Échec de la connexion à iCloud. Vérifiez votre identifiant Apple, votre mot de passe habituel et l’accès web, puis choisissez « Recommencer la connexion ».",
+        "cloud_preview_too_large": "Le fichier est trop volumineux pour l’aperçu en ligne (maximum {limit} Mio)."
       }
     },
     "es": {
@@ -1669,7 +1672,8 @@
         "icloud_error_rejected": "Apple rechazó el inicio de sesión (HTTP 401). Vuelve a empezar con tu ID de Apple y contraseña habitual.",
         "icloud_error_missing_id": "Introduce tu ID de Apple.",
         "icloud_error_invalid_password": "La contraseña guardada no es válida. Introduce de nuevo tu contraseña habitual de Apple.",
-        "icloud_error_failed": "No se pudo iniciar sesión en iCloud. Comprueba tu ID de Apple, la contraseña y el acceso web e inténtalo de nuevo."
+        "icloud_error_failed": "No se pudo iniciar sesión en iCloud. Comprueba tu ID de Apple, la contraseña y el acceso web e inténtalo de nuevo.",
+        "cloud_preview_too_large": "El archivo es demasiado grande para la vista previa en línea (máximo {limit} MiB)."
       }
     },
     "it": {
@@ -2111,7 +2115,8 @@
         "icloud_error_rejected": "Apple ha rifiutato l’accesso (HTTP 401). Ricomincia con il tuo ID Apple e la password abituale.",
         "icloud_error_missing_id": "Inserisci il tuo ID Apple.",
         "icloud_error_invalid_password": "Password salvata non valida. Inserisci nuovamente la password abituale di Apple.",
-        "icloud_error_failed": "Accesso a iCloud non riuscito. Controlla ID Apple, password e accesso web e riprova."
+        "icloud_error_failed": "Accesso a iCloud non riuscito. Controlla ID Apple, password e accesso web e riprova.",
+        "cloud_preview_too_large": "Il file è troppo grande per l’anteprima online (massimo {limit} MiB)."
       }
     },
     "pt": {
@@ -2553,7 +2558,8 @@
         "icloud_error_rejected": "A Apple recusou o início de sessão (HTTP 401). Recomece com o ID Apple e a palavra-passe habitual.",
         "icloud_error_missing_id": "Introduza o ID Apple.",
         "icloud_error_invalid_password": "A palavra-passe guardada é inválida. Introduza a palavra-passe habitual da Apple.",
-        "icloud_error_failed": "Falha ao iniciar sessão no iCloud. Verifique o ID Apple, a palavra-passe e o acesso web e tente novamente."
+        "icloud_error_failed": "Falha ao iniciar sessão no iCloud. Verifique o ID Apple, a palavra-passe e o acesso web e tente novamente.",
+        "cloud_preview_too_large": "O ficheiro é demasiado grande para a pré-visualização online (máximo {limit} MiB)."
       }
     },
     "nl": {
@@ -2995,7 +3001,8 @@
         "icloud_error_rejected": "Apple heeft de aanmelding geweigerd (HTTP 401). Begin opnieuw met je Apple ID en gebruikelijke wachtwoord.",
         "icloud_error_missing_id": "Voer je Apple ID in.",
         "icloud_error_invalid_password": "Het bewaarde wachtwoord is ongeldig. Voer je gewone Apple wachtwoord opnieuw in.",
-        "icloud_error_failed": "Inloggen bij iCloud is mislukt. Controleer je Apple ID, wachtwoord en webtoegang en probeer het opnieuw."
+        "icloud_error_failed": "Inloggen bij iCloud is mislukt. Controleer je Apple ID, wachtwoord en webtoegang en probeer het opnieuw.",
+        "cloud_preview_too_large": "Het bestand is te groot voor het onlinevoorbeeld (maximaal {limit} MiB)."
       }
     },
     "zh-Hans": {
@@ -3466,7 +3473,8 @@
         "icloud_error_rejected": "Apple 拒绝了登录请求。请选择“重新登录”并输入 Apple 账户和常用密码。浏览器会话无法用于应用登录。",
         "icloud_error_missing_id": "请输入 Apple 账户。",
         "icloud_error_invalid_password": "保存的密码无效。请重新输入 Apple 账户的常用密码。",
-        "icloud_error_failed": "iCloud 登录失败。请检查 Apple 账户、常用密码和网页访问权限，然后选择“重新登录”。"
+        "icloud_error_failed": "iCloud 登录失败。请检查 Apple 账户、常用密码和网页访问权限，然后选择“重新登录”。",
+        "cloud_preview_too_large": "文件过大，无法在线预览（最大 {limit} MiB）。"
       }
     },
     "ja": {
@@ -3908,7 +3916,8 @@
         "icloud_error_rejected": "Apple がサインインを拒否しました（HTTP 401）。Apple ID と通常のパスワードでやり直してください。",
         "icloud_error_missing_id": "Apple ID を入力してください。",
         "icloud_error_invalid_password": "保存したパスワードが無効です。通常の Apple パスワードを再入力してください。",
-        "icloud_error_failed": "iCloud にサインインできませんでした。Apple ID、パスワード、Web アクセスを確認して再試行してください。"
+        "icloud_error_failed": "iCloud にサインインできませんでした。Apple ID、パスワード、Web アクセスを確認して再試行してください。",
+        "cloud_preview_too_large": "ファイルが大きすぎるためオンラインでプレビューできません（上限 {limit} MiB）。"
       }
     },
     "ko": {
@@ -4350,7 +4359,8 @@
         "icloud_error_rejected": "Apple이 로그인을 거부했습니다(HTTP 401). Apple ID와 평소 사용하는 암호로 다시 시작하세요.",
         "icloud_error_missing_id": "Apple ID를 입력하세요.",
         "icloud_error_invalid_password": "저장된 암호가 유효하지 않습니다. 평소 사용하는 Apple 암호를 다시 입력하세요.",
-        "icloud_error_failed": "iCloud 로그인에 실패했습니다. Apple ID, 암호 및 웹 접근을 확인하고 다시 시도하세요."
+        "icloud_error_failed": "iCloud 로그인에 실패했습니다. Apple ID, 암호 및 웹 접근을 확인하고 다시 시도하세요.",
+        "cloud_preview_too_large": "파일이 너무 커서 온라인으로 미리 볼 수 없습니다(최대 {limit} MiB)."
       }
     },
     "ar": {
@@ -4821,7 +4831,8 @@
         "icloud_error_rejected": "رفضت Apple تسجيل الدخول. اختر «بدء تسجيل دخول جديد» ثم أدخل حساب Apple وكلمة السر المعتادة. جلسة المتصفح منفصلة.",
         "icloud_error_missing_id": "أدخل حساب Apple.",
         "icloud_error_invalid_password": "كلمة السر المحفوظة غير صالحة. أدخل كلمة سر حساب Apple المعتادة من جديد.",
-        "icloud_error_failed": "تعذّر تسجيل الدخول إلى iCloud. تحقق من حساب Apple وكلمة السر المعتادة والوصول عبر الويب، ثم اختر «بدء تسجيل دخول جديد»."
+        "icloud_error_failed": "تعذّر تسجيل الدخول إلى iCloud. تحقق من حساب Apple وكلمة السر المعتادة والوصول عبر الويب، ثم اختر «بدء تسجيل دخول جديد».",
+        "cloud_preview_too_large": "الملف كبير جدًا للمعاينة عبر الإنترنت (الحد الأقصى {limit} MiB)."
       }
     },
     "hi": {
@@ -5263,7 +5274,8 @@
         "icloud_error_rejected": "Apple ने साइन इन अस्वीकार कर दिया (HTTP 401)। अपनी Apple ID और सामान्य पासवर्ड से फिर शुरू करें।",
         "icloud_error_missing_id": "अपनी Apple ID डालें।",
         "icloud_error_invalid_password": "सहेजा पासवर्ड अमान्य है। अपना सामान्य Apple पासवर्ड फिर डालें।",
-        "icloud_error_failed": "iCloud में साइन इन नहीं हुआ। Apple ID, पासवर्ड और वेब ऐक्सेस जाँचकर फिर प्रयास करें।"
+        "icloud_error_failed": "iCloud में साइन इन नहीं हुआ। Apple ID, पासवर्ड और वेब ऐक्सेस जाँचकर फिर प्रयास करें।",
+        "cloud_preview_too_large": "फ़ाइल ऑनलाइन पूर्वावलोकन के लिए बहुत बड़ी है (अधिकतम {limit} MiB)।"
       }
     },
     "ru": {
@@ -5705,7 +5717,8 @@
         "icloud_error_rejected": "Apple отклонила вход (HTTP 401). Начните заново с Apple ID и обычным паролем.",
         "icloud_error_missing_id": "Введите Apple ID.",
         "icloud_error_invalid_password": "Сохранённый пароль недействителен. Снова введите обычный пароль Apple.",
-        "icloud_error_failed": "Не удалось войти в iCloud. Проверьте Apple ID, пароль и веб-доступ и повторите попытку."
+        "icloud_error_failed": "Не удалось войти в iCloud. Проверьте Apple ID, пароль и веб-доступ и повторите попытку.",
+        "cloud_preview_too_large": "Файл слишком велик для онлайн-просмотра (не более {limit} МиБ)."
       }
     },
     "tr": {
@@ -6147,7 +6160,8 @@
         "icloud_error_rejected": "Apple girişi reddetti (HTTP 401). Apple Kimliğiniz ve normal parolanızla yeniden başlayın.",
         "icloud_error_missing_id": "Apple Kimliğinizi girin.",
         "icloud_error_invalid_password": "Kayıtlı parola geçersiz. Normal Apple parolanızı yeniden girin.",
-        "icloud_error_failed": "iCloud’a giriş yapılamadı. Apple Kimliği, parola ve web erişimini kontrol edip tekrar deneyin."
+        "icloud_error_failed": "iCloud’a giriş yapılamadı. Apple Kimliği, parola ve web erişimini kontrol edip tekrar deneyin.",
+        "cloud_preview_too_large": "Dosya çevrimiçi önizleme için çok büyük (en fazla {limit} MiB)."
       }
     },
     "pl": {
@@ -6589,7 +6603,8 @@
         "icloud_error_rejected": "Apple odrzuciło logowanie (HTTP 401). Zacznij od nowa, używając Apple ID i zwykłego hasła.",
         "icloud_error_missing_id": "Wpisz Apple ID.",
         "icloud_error_invalid_password": "Zapisane hasło jest nieprawidłowe. Ponownie wpisz zwykłe hasło Apple.",
-        "icloud_error_failed": "Nie udało się zalogować do iCloud. Sprawdź Apple ID, hasło i dostęp przez WWW i spróbuj ponownie."
+        "icloud_error_failed": "Nie udało się zalogować do iCloud. Sprawdź Apple ID, hasło i dostęp przez WWW i spróbuj ponownie.",
+        "cloud_preview_too_large": "Plik jest za duży do podglądu online (maksymalnie {limit} MiB)."
       }
     },
     "id": {
@@ -7031,7 +7046,8 @@
         "icloud_error_rejected": "Apple menolak proses masuk (HTTP 401). Mulai lagi dengan ID Apple dan kata sandi biasa.",
         "icloud_error_missing_id": "Masukkan ID Apple.",
         "icloud_error_invalid_password": "Kata sandi tersimpan tidak valid. Masukkan lagi kata sandi Apple yang biasa digunakan.",
-        "icloud_error_failed": "Tidak dapat masuk ke iCloud. Periksa ID Apple, kata sandi, dan akses web lalu coba lagi."
+        "icloud_error_failed": "Tidak dapat masuk ke iCloud. Periksa ID Apple, kata sandi, dan akses web lalu coba lagi.",
+        "cloud_preview_too_large": "Berkas terlalu besar untuk pratinjau daring (maksimum {limit} MiB)."
       }
     },
     "vi": {
@@ -7473,7 +7489,8 @@
         "icloud_error_rejected": "Apple đã từ chối đăng nhập (HTTP 401). Hãy bắt đầu lại bằng ID Apple và mật khẩu thông thường.",
         "icloud_error_missing_id": "Nhập ID Apple.",
         "icloud_error_invalid_password": "Mật khẩu đã lưu không hợp lệ. Nhập lại mật khẩu Apple thông thường.",
-        "icloud_error_failed": "Không thể đăng nhập iCloud. Kiểm tra ID Apple, mật khẩu và quyền truy cập web rồi thử lại."
+        "icloud_error_failed": "Không thể đăng nhập iCloud. Kiểm tra ID Apple, mật khẩu và quyền truy cập web rồi thử lại.",
+        "cloud_preview_too_large": "Tệp quá lớn để xem trước trực tuyến (tối đa {limit} MiB)."
       }
     },
     "th": {
@@ -7915,7 +7932,8 @@
         "icloud_error_rejected": "Apple ปฏิเสธการลงชื่อเข้าใช้ (HTTP 401) โปรดเริ่มใหม่ด้วย Apple ID และรหัสผ่านปกติ",
         "icloud_error_missing_id": "ป้อน Apple ID",
         "icloud_error_invalid_password": "รหัสผ่านที่บันทึกไว้ไม่ถูกต้อง โปรดป้อนรหัสผ่าน Apple ปกติอีกครั้ง",
-        "icloud_error_failed": "ลงชื่อเข้าใช้ iCloud ไม่ได้ โปรดตรวจสอบ Apple ID รหัสผ่านและการเข้าถึงเว็บแล้วลองอีกครั้ง"
+        "icloud_error_failed": "ลงชื่อเข้าใช้ iCloud ไม่ได้ โปรดตรวจสอบ Apple ID รหัสผ่านและการเข้าถึงเว็บแล้วลองอีกครั้ง",
+        "cloud_preview_too_large": "ไฟล์มีขนาดใหญ่เกินกว่าจะแสดงตัวอย่างออนไลน์ (สูงสุด {limit} MiB)"
       }
     },
     "uk": {
@@ -8357,7 +8375,8 @@
         "icloud_error_rejected": "Apple відхилила вхід (HTTP 401). Почніть знову зі своїм Apple ID і звичайним паролем.",
         "icloud_error_missing_id": "Введіть Apple ID.",
         "icloud_error_invalid_password": "Збережений пароль недійсний. Введіть звичайний пароль Apple ще раз.",
-        "icloud_error_failed": "Не вдалося ввійти в iCloud. Перевірте Apple ID, пароль і вебдоступ та спробуйте ще раз."
+        "icloud_error_failed": "Не вдалося ввійти в iCloud. Перевірте Apple ID, пароль і вебдоступ та спробуйте ще раз.",
+        "cloud_preview_too_large": "Файл завеликий для попереднього перегляду онлайн (щонайбільше {limit} МіБ)."
       }
     },
     "sv": {
@@ -8799,7 +8818,8 @@
         "icloud_error_rejected": "Apple nekade inloggningen (HTTP 401). Börja om med ditt Apple-ID och vanliga lösenord.",
         "icloud_error_missing_id": "Ange ditt Apple-ID.",
         "icloud_error_invalid_password": "Det sparade lösenordet är ogiltigt. Ange ditt vanliga Apple-lösenord igen.",
-        "icloud_error_failed": "Det gick inte att logga in på iCloud. Kontrollera Apple-ID, lösenord och webbåtkomst och försök igen."
+        "icloud_error_failed": "Det gick inte att logga in på iCloud. Kontrollera Apple-ID, lösenord och webbåtkomst och försök igen.",
+        "cloud_preview_too_large": "Filen är för stor för förhandsvisning online (högst {limit} MiB)."
       }
     }
   }

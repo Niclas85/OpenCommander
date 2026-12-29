@@ -359,8 +359,10 @@ def download(version, target, cancel, report=lambda *_: None, *, prefix=None, ti
 def preview(main, profile, entry, target, cancel, report=lambda *_: None, *, limit=PREVIEW_LIMIT,
             prefix=None, timeout=900, idle_timeout=30, decode=None):
     version = listed_version(main, profile, entry)
-    if prefix is None and version['stamp'][3] > limit:
-        raise SafetyError(f'Online-Vorschau zu gross / Online preview too large ({limit // 1024**2} MiB)')
+    if version['stamp'][3] > limit:
+        from .i18n import text
+        message = text(getattr(main, 'language', 'en'), 'cloud_preview_too_large')
+        raise SafetyError(message.format(limit=limit // 1024**2))
     return download(version, Path(target), cancel, report, prefix=prefix, timeout=timeout, idle_timeout=idle_timeout,
                     still_selected=lambda: cloud_trash.location(main, entry.path) == profile, export_limit=limit,
                     decode=decode)

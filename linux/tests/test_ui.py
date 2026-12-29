@@ -3021,6 +3021,58 @@ def test_direct_cloud_playback_loads_a_verified_local_file(window, app, verified
     wait(app, lambda: not target.exists())
 
 
+@pytest.mark.parametrize('extension', ['txt', 'mp4'])
+def test_cloud_preview_ceiling_does_not_limit_external_open(window, app, monkeypatch, verified_cloud_preview, extension):
+    from PySide6.QtWidgets import QFileDialog, QTextEdit
+    from opencommander import cloud_read, integrations
+
+    limit = 3 * 1024**2
+    content = b'HEAD' + b'a' * (limit - 7) + b'TAIL'
+    assert len(content) == limit + 1
+    preview = cloud_read.preview
+
+    def small_preview(*args, **kwargs):
+        return preview(*args, **dict(kwargs, limit=limit))
+
+    monkeypatch.setattr(cloud_read, 'preview', small_preview)
+    fixture = verified_cloud_preview
+    entry = fixture.display('QA.' + extension, content)
+    window.actions['preview'].trigger()
+    wait(app, lambda: getattr(window, 'preview_dialog', None) is not None)
+    dialog = window.preview_dialog
+    expected = window.tr_key('cloud_preview_too_large').format(limit=3)
+    if extension == 'txt':
+        text = dialog.findChild(QTextEdit)
+        wait(app, lambda: expected in text.toPlainText() or fixture.requests)
+        assert expected in text.toPlainText()
+    else:
+        wait(app, lambda: dialog.retry.isVisible() or fixture.requests)
+        assert expected in dialog.message.text()
+    assert not fixture.requests
+    dialog.close()
+    app.processEvents()
+    action = 'open' if extension == 'txt' else 'open_with'
+    dest = window.panes[1].directory / entry.name
+    calls = []
+    real = integrations.invoke
+
+    def launch(command, path, *args, **kwargs):
+        if command in ('open-default', 'open-with'):
+            calls.append((command, Path(path), Path(path).read_bytes() == content))
+            return dict(launched=True)
+        return real(command, path, *args, **kwargs)
+
+    monkeypatch.setattr(integrations, 'invoke', launch)
+    monkeypatch.setattr(QFileDialog, 'getSaveFileName', lambda *_a, **_kw: ('', ''))
+    window.actions[action].trigger()
+    assert not dest.exists() and not calls and not fixture.requests
+    monkeypatch.setattr(QFileDialog, 'getSaveFileName', lambda *_a, **_kw: (str(dest), ''))
+    window.actions[action].trigger()
+    wait(app, lambda: bool(calls))
+    assert calls == [('open-default' if extension == 'txt' else 'open-with', dest, True)]
+    assert len(fixture.requests) == 1 and dest.read_bytes() == content
+
+
 def test_direct_cloud_preview_rejects_size_before_downloading(window, app, verified_cloud_preview):
     fixture = verified_cloud_preview
     fixture.display('Large.png', b'no large test data', size=128 * 1024**2 + 1)
