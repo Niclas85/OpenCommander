@@ -1,0 +1,20 @@
+{
+  "commit": "721c875f9bc392015bd15c3a7c5b1eafb376a0a0",
+  "sha256": "27777f9269ce3a798c75cdd4ce6be83c75714f495c98c7d9a7eb3f1770f0765e",
+  "filesystem": "ntfs3",
+  "application": "embedded packaged Qt modules under private X11",
+  "files": 21,
+  "bytes_copied": 2252841,
+  "first_prefix_bytes": 1048576,
+  "first_prefix_observed_at_entry": 20,
+  "same_job_resumed": true,
+  "prefix_inode_retained": true,
+  "all_contents_sha256": true,
+  "no_destination_while_paused": true,
+  "private_staging_cleaned": true,
+  "prefix_after_restarting_inventory_bytes": 1048576,
+  "archive_and_tested_executable_sha256": "25d30bb5aaf7402a5ccfbb4427ad63221cc874f074aa4c4784fd3f16934edc9a",
+  "github_commit": "13c369b8bb2d026456e84d46559a139c61749969",
+  "targeted_source_tests_passed": 8,
+  "archive_smoke_passed": true
+}

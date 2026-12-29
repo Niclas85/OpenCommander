@@ -4734,3 +4734,25 @@ Ein separater Aufruf mit `O_TMPFILE` auf demselben Volume lieferte
 frühen Schreibbeginn daher nicht herstellen. Die Pause- und
 Wiederaufnahmelogik der normalen Kopie war nicht Gegenstand dieses
 Durchlaufs. [Paketdaten](linux-nachweise-2026-12-28/ntfs-inventory.json).
+
+Die Korrektur erweitert einfache lokale Kopien auf `ntfs3` um einen
+privaten Ordner auf dem Zielvolume. Der Auftrag speichert dessen
+Identität vor dem ersten Schreibvorgang im Journal. Vorschaudaten werden
+mit exklusiver Umbenennung an den normalen Kopierpfad übergeben und wie
+andere Teilkopien gegen die Quelle geprüft. Auf ein während der Inventur
+pausiertes Vorbereiten folgt beim Fortsetzen eine neue Inventur. Die
+normale Wiederaufnahme bereits bestätigter Daten erfolgt über die
+bestehenden Prüfpunkte.
+
+Der Nachtest lief mit den eingebetteten Qt-Modulen desselben
+amd64-Archivs in einer privaten X11-Sitzung und einem neuen
+96-MiB-NTFS-Abbild. Die Teststeuerung hielt den Durchlauf am beobachteten
+Schreibvorgang an, um die reguläre Pause auszulösen. Zu diesem Zeitpunkt
+lag 1 MiB auf `ntfs3`, während erst 20 von 21 Dateien erfasst waren.
+Das Ziel war während der Pause nicht veröffentlicht. Der Auftrag lief
+unter derselben ID zu Ende. Die Inode-Nummer der beim zweiten
+Inventurdurchlauf geschriebenen Teilkopie entsprach derjenigen der
+veröffentlichten Datei. Alle 21 Prüfsummen stimmten und der private
+Ordner war bereinigt. Paketaudit, Startprüfung und acht gezielte
+Quelltests bestanden. Der neue frühe Pfad ist für `ntfs3` geprüft.
+[Nachweis des korrigierten Pakets](linux-nachweise-2026-12-28/ntfs-inventory-fixed.json).

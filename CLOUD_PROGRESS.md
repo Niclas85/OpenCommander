@@ -544,8 +544,8 @@ Verzeichnisbaum stimmten nach erneutem Einhängen.
 
 ### Frühe NTFS-Ordnerkopie aus macOS Build 725
 
-Linux kopierte alle 20 synthetischen Dateien auf `ntfs3` bytegleich.
-Der frühe Schreibbeginn bleibt offen. Auf dem Testvolume wurden während
-der Bestandsaufnahme 0 Bytes geschrieben. Der Treiber unterstützt keine
-anonymen Vorabdateien über `O_TMPFILE`.
-[Gezielter Nachweis](docs/linux-paritaet-2026-12-28.md#kopierstart-während-der-ntfs-bestandsaufnahme).
+Einfache lokale Ordnerkopien auf `ntfs3` schreiben die ersten Daten
+bereits während der Bestandsaufnahme. Der Paketnachtest belegt auf
+einem NTFS-Abbild 1 MiB vor Abschluss der Inventur, Pause ohne sichtbares
+Ziel, Abschluss unter derselben Auftrags-ID und 21 übereinstimmende
+SHA-256-Werte. [Gezielter Nachweis](docs/linux-paritaet-2026-12-28.md#kopierstart-während-der-ntfs-bestandsaufnahme).
