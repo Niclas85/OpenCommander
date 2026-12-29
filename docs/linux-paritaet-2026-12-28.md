@@ -1477,6 +1477,50 @@ Beide bestanden mit den bisherigen Anforderungen an die Sichtbarkeit
 
 Die früheren Ubuntu-Nachweise auf d6e01c2 für gefilterte Favoriten und
 Escape aus der Warteschlange bleiben erhalten. Der neue Paketlauf verwendete
-eine lokale Testdatei und eine leere Warteschlange. Die einzelnen Befehle
-für mehrere Auftragskarten sind durch Qt-Tests abgedeckt. D1 auf NAS und
+eine lokale Testdatei und eine leere Warteschlange. Der Paketnachtest mit mehreren Karten folgt unten. D1 auf NAS und
 Cloud in den sechs Anzeigevarianten ist damit nicht vollständig geprüft.
+
+### PROP-07 mit drei Auftragskarten
+
+Im oben genannten Paket aus 825e02fd waren drei lokale Aufträge mit
+je 450 synthetischen Dateien vor dem Start als pausiert gespeichert.
+Der Test lief unter Xvfb mit Openbox bei 1366 × 768 und 200 % Qt-Skalierung.
+Neben der sichtbaren Auswahl wurde das Transferjournal lesend geprüft.
+
+* Strg+Umschalt+T wählte C. R startete nur C, P pausierte ihn wieder.
+  Umschalt+R startete A und B bei Parallelität zwei. Umschalt+P pausierte
+  alle drei. Pfeil ab und Leertaste öffneten B. C als Tastenbefehl brach
+  ausschliesslich B ab.
+* Umschalt+R setzte A und C fort. Die SHA-256-Manifeste der 900 Zieldateien
+  entsprachen vollständig den beiden Quellen. B hatte keine Zieldatei.
+  Alle 1350 Quelldateien und eine separate Kontrolle blieben unverändert.
+  Strg+Umschalt+Entf entfernte die zwei abgeschlossenen Karten. Die
+  abgebrochene Karte blieb im Journal.
+* Beim Aufklappen von B war nur der Anfang des Pfads sichtbar. Der
+  Detailtext begann bei y = 375 unterhalb des Fensters. Auch der neue
+  Qt-Test erreichte die Schaltfläche zum Kopieren der Details nicht.
+
+[1f6c2558](https://github.com/Niclas85/OpenCommander/commit/1f6c25580afc3527810d1bd87cacd28871fd7bd8)
+zeigt die geöffnete Karte im sichtbaren Bereich. Bild ab und Bild auf
+scrollen innerhalb der ausgewählten Karte. Das Linux-Handbuch enthält die
+neuen Tasten. Drei gezielte Qt-Tests bestanden nach der Korrektur.
+Lokaler Paketcommit `e923e923eda028e5d0ba17862d67b8de582ca200` mit identischem
+Git-Baum, Linux amd64 0.3.25rc15, Archiv-SHA-256
+`0faf1135c049757025573fa068f63f99ac5d6d5554b69f2c7a8f0699041f6ce1`.
+
+Der Nachtest mit drei kleinen pausierten Aufträgen zeigte bei gleicher
+Skalierung den vollständigen Detailbereich für B. Bei gespeicherter Höhe
+135 erreichte zweimal Bild ab das untere Ende mit «Copy details».
+Weitere Eingaben blieben an dieser Grenze. Nach Bild auf war die Aufnahme
+wieder bytegleich mit dem Ausgangsbild. Alle Aufträge blieben pausiert.
+Quellen und leeres Ziel blieben unverändert. Beide Starts endeten mit Code 0.
+
+| Aufnahme im verkleinerten Bereich | SHA-256 |
+| --- | --- |
+| Aufgeklappt und nach Rückkehr | `444d94a52c1baa9e58f1912d3ca42fe2948ef40a5c28b3ac4bc139b951d4d8a0` |
+| Unteres Ende | `792564ed836aa3e2abbe4ee0970c249745b335dee95d9cb2d95522a2c3f12400` |
+
+Dies ist ein lokaler Tastaturnachweis. Für REG-XP-052 und REG-XP-053
+unterscheidet sich die Linux-Auswahl mit Pfeiltasten vom beschriebenen
+Tab-Wechsel auf macOS. Die ursprünglichen Einzelaufnahmen auf dem externen
+Laufwerk waren beim Abgleich nicht verfügbar.
