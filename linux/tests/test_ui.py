@@ -6550,6 +6550,93 @@ def test_history_localizes_a_saved_filesystem_failure_and_keeps_technical_detail
     card.info_dialog.close()
 
 
+@pytest.mark.parametrize('dark', [True, False])
+def test_properties_errors_report_selected_item_without_helper_output(window, app, monkeypatch, dark):
+    from opencommander import cloud_listing, properties_ui
+    from opencommander.i18n import desktop_locales, text
+
+    if window.dark != dark:
+        window.toggle_theme()
+    original = window.panes[0].directory / 'Grüße.txt'
+    entry = next(item for item in window.panes[0].model.entries if item.path == original)
+    marker = 'synthetic-diagnostic-only'
+    errors = [(PermissionError(errno.EACCES, marker), 'history_error_permission'),
+              (ConnectionError(marker), 'properties_read_failed'),
+              (cloud_listing.CloudError(marker, retryable=True), 'properties_read_failed'),
+              (RuntimeError(marker), 'properties_read_failed')]
+    if hasattr(errno, 'EDQUOT'):
+        errors.append((OSError(errno.EDQUOT, marker), 'history_error_quota'))
+    for failure, key in errors:
+        def fail(_entry, error=failure):
+            raise error
+        monkeypatch.setattr(properties_ui, 'properties', fail)
+        dialog = properties_ui.PropertiesDialog(window, entry)
+        dialog.show()
+        try:
+            wait(app, lambda: dialog.details.toPlainText() != window.tr_key('loading'))
+            shown = dialog.details.toPlainText()
+            assert entry.name in shown and window.tr_key('info') in shown
+            assert window.tr_key(key) in shown and marker not in shown
+        finally:
+            dialog.close()
+    for language, catalog in desktop_locales().items():
+        for key in ('properties_read_failed', 'history_error_quota'):
+            assert text(language, key) == catalog['messages'][key]
+            if language != 'en':
+                assert text(language, key) != text('en', key)
+
+
+def test_properties_online_error_keeps_provider_hint_and_visible_path(window, app, monkeypatch, cloud_tree_fixture):
+    from opencommander import cloud_listing, cloud_trash
+
+    root, *_ = cloud_tree_fixture
+    pane = window.panes[0]
+    pane.navigate(root)
+    wait(app, lambda: pane.proxy.rowCount() == 2)
+    pane.table.selectRow(1)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    for reason, hint in [('network is unreachable', 'Temporary cloud connection error'),
+                         ('403 Forbidden', 'Check permissions'),
+                         ('tls: failed to verify certificate', 'certificate chain')]:
+        def offline(*args, diagnostic=reason, **kwargs):
+            raise cloud_listing.provider_error(diagnostic + ' synthetic-diagnostic-only')
+
+        monkeypatch.setattr(cloud_listing, 'query', offline)
+        window.actions['info'].trigger()
+        dialog = window.properties_dialog
+        try:
+            wait(app, lambda: dialog.details.toPlainText() != window.tr_key('loading'))
+            shown = dialog.details.toPlainText()
+            assert 'OneDrive Prüfung:/Datei.txt' in shown and hint in shown
+            assert str(root) not in shown and 'synthetic-diagnostic-only' not in shown
+        finally:
+            dialog.close()
+
+
+def test_folder_size_error_keeps_context_and_hides_diagnostic(window, app, monkeypatch):
+    from opencommander import properties_ui
+    from opencommander.filesystem import Entry
+
+    root = window.panes[1].directory
+    def probe(self, action, *_args, **_kwargs):
+        if action == 'folder-identity':
+            return [1, 2]
+        raise RuntimeError('synthetic-diagnostic-only')
+
+    monkeypatch.setattr(properties_ui.PropertiesDialog, 'folder_probe', probe)
+    dialog = properties_ui.PropertiesDialog(window, Entry(root.name, root, True))
+    dialog.show()
+    try:
+        wait(app, lambda: dialog.calculate.isEnabled())
+        dialog.calculate.click()
+        wait(app, lambda: dialog.scan is None)
+        shown = dialog.details.toPlainText()
+        assert root.name in shown and window.tr_key('properties_read_failed') in shown
+        assert 'synthetic-diagnostic-only' not in shown and dialog.calculate.isEnabled()
+    finally:
+        dialog.close()
+
+
 def test_context_properties_uses_clicked_file_and_fresh_metadata(window, app, monkeypatch):
     from PySide6.QtWidgets import QMenu
     from opencommander import properties_ui

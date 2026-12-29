@@ -38,49 +38,53 @@ class CloudRows(list):
         self.expires_at = expires_at
 
 
+class ProviderNotice(CloudError):
+    """A user-facing explanation built from a known provider error category."""
+
+
 def provider_error(stderr, *, kind=None):
     # Only classify stderr: never display provider output or credential fragments.
     value = stderr.lower()
     if re.search(r'(?:^|:\s*)(?:407\s+)?proxy authentication required(?:[.\s]|$)', value, re.MULTILINE):
-        return CloudError('Der Proxy verlangt eine Anmeldung. Prüfe die Proxy-Zugangsdaten. / '
+        return ProviderNotice('Der Proxy verlangt eine Anmeldung. Prüfe die Proxy-Zugangsdaten. / '
                           'The proxy requires authentication. Check the proxy credentials.')
     if any(marker in value for marker in (
             'tls: failed to verify certificate', 'x509: certificate', 'certificate verify failed')):
-        return CloudError('Das TLS-Zertifikat konnte nicht geprüft werden. Prüfe den Servernamen und die Zertifikatskette. / '
+        return ProviderNotice('Das TLS-Zertifikat konnte nicht geprüft werden. Prüfe den Servernamen und die Zertifikatskette. / '
                           'Could not verify the TLS certificate. Check the server name and certificate chain.')
     if kind == 'iclouddrive':
         import errno
         from .webdav_transfer_status import icloud_upload_errno
         number = icloud_upload_errno(stderr)
         if number == getattr(errno, 'EDQUOT', errno.ENOSPC):
-            return CloudError('Speicherplatz in iCloud reicht nicht aus. / Not enough iCloud storage.')
+            return ProviderNotice('Speicherplatz in iCloud reicht nicht aus. / Not enough iCloud storage.')
         if number == errno.EFBIG:
-            return CloudError('iCloud hat die Anfrage abgelehnt (HTTP 413). / iCloud rejected the request (HTTP 413).')
+            return ProviderNotice('iCloud hat die Anfrage abgelehnt (HTTP 413). / iCloud rejected the request (HTTP 413).')
         from .cloud_config import ICloudLoginError
         apple = ICloudLoginError(stderr)
         if apple.key in ('icloud_error_expired', 'icloud_error_web_access'):
-            return CloudError(str(apple), authentication=True)
+            return ProviderNotice(str(apple), authentication=True)
         if apple.key in ('icloud_error_network', 'icloud_error_unavailable', 'icloud_error_limit'):
-            return CloudError(str(apple), retryable=True, cooldown=apple.retry_seconds or 10)
+            return ProviderNotice(str(apple), retryable=True, cooldown=apple.retry_seconds or 10)
     if 'defaultperminuteperproject' in value:
-        return CloudError('Google-Anfragelimit erreicht. Warte mindestens eine Minute und lade erneut. '
+        return ProviderNotice('Google-Anfragelimit erreicht. Warte mindestens eine Minute und lade erneut. '
                           'Die Anmeldung bleibt gespeichert. / Google request limit reached. '
                           'Wait at least one minute and reload. Your sign-in is preserved.', True, 60)
     if kind in ('drive', 'onedrive') and any(term in value for term in (
             'no space left on device', 'read-only file system', 'input/output error', 'disk quota exceeded',
             'failed to save config', 'failed to write config')):
-        return CloudError('Online-Profil konnte nicht gespeichert werden. Speicher prüfen und erneut versuchen. / '
+        return ProviderNotice('Online-Profil konnte nicht gespeichert werden. Speicher prüfen und erneut versuchen. / '
                           'Could not save the online profile. Check storage and retry.', True)
     graph_limit = kind == 'onedrive' and "couldn't list files: activitylimitreached:" in value
     if graph_limit or any(term in value for term in ('ratelimitexceeded', 'rate_limit_exceeded', 'userratelimitexceeded',
                                       'quota exceeded', '429', 'too many requests')):
-        return CloudError('Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden. / Provider rate limit; retry shortly', True)
+        return ProviderNotice('Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden. / Provider rate limit; retry shortly', True)
     # rclone can report the Graph error code without the HTTP 503 status.
     graph_unavailable = kind == 'onedrive' and "couldn't list files: servicenotavailable:" in value
     if graph_unavailable or any(term in value for term in ('timeout', 'timed out', 'temporary failure', 'connection reset',
             'connection refused', 'network is unreachable', 'no such host', '": service unavailable',
                                       'server error', '503 service', '502 bad gateway', '504 gateway', '500 internal')):
-        return CloudError('Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error', True)
+        return ProviderNotice('Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error', True)
     pcloud_token_rejected = any(term in value for term in (
         "pcloud error: invalid 'access_token' provided. (2094)",
         "pcloud error: revoked 'access_token' provided",
@@ -96,20 +100,20 @@ def provider_error(stderr, *, kind=None):
             'invalid refresh token', 'refresh token expired', 'refresh token revoked',
             "token expired and there's no refresh token",
             "couldn't decrypt password", 'invalid credentials', 'invalid session')):
-        return CloudError('Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Verbindungen erneut anmelden. / Sign in again',
+        return ProviderNotice('Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Verbindungen erneut anmelden. / Sign in again',
                           authentication=True, access_rejected=bool(google_unauthorized or dropbox_access))
     # A filename can occur in both the log prefix and the reported path.
     if re.search(r'\b403\s+(?:forbidden|permission denied)\b', value):
-        return CloudError('Zugriff verweigert. Zugriffsrechte prüfen. / Access denied. Check permissions.')
+        return ProviderNotice('Zugriff verweigert. Zugriffsrechte prüfen. / Access denied. Check permissions.')
     # A rejected access token can still be renewed using the saved login.
     if status or google_unauthorized or any(term in value for term in (
             'invalidauthenticationtoken', 'token expired', 'expired_access_token')):
-        return CloudError('Cloud-Dienst akzeptiert den Zugriff gerade nicht. Erneut laden. / Cloud access temporarily rejected; retry.',
+        return ProviderNotice('Cloud-Dienst akzeptiert den Zugriff gerade nicht. Erneut laden. / Cloud access temporarily rejected; retry.',
                           True, access_rejected=True)
     # A remote folder may itself be named EOF. Require the HTTP transport error context.
     if re.search(r'(?m)\b(?:get|post|head|put|patch|delete|propfind) "https?://[^"\r\n]+": (?:unexpected )?eof\s*$', value):
-        return CloudError('Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error', True)
-    return CloudError('Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable')
+        return ProviderNotice('Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error', True)
+    return ProviderNotice('Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable')
 
 
 def query(command, cancel, deadline, *, environment=None, single_item=False, kind=None, recover_access=None):

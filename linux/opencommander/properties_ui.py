@@ -15,14 +15,14 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QTextEdit, QPushButton
 from shiboken6 import isValid
 from . import cloud_listing, cloud_targets, cloud_trash, dropbox_exports
-from .archives import (ARCHIVE_MEMBER_MISSING, archive_format, archive_snapshot, file_member,
+from .archives import (ARCHIVE_CHANGED, ARCHIVE_MEMBER_MISSING, archive_format, archive_snapshot, file_member,
                        member_path, member_timestamp)
 from .controls import connection_path_label, size_desktop_dialog
 from .external_cloud import remote_for, root_for
 from .i18n import text
 from .desktop import read_only_helper
 from .integrations import invoke
-from .operations import Cancelled, SafetyError, checked_members
+from .operations import Cancelled, SafetyError, checked_members, history_error_key
 from .path_probe import FOLDER_CHANGED, FolderReport, RECOVERY_DIRECTORY
 from .platform_support import native_path
 
@@ -554,6 +554,27 @@ class CloudPlaceDialog(QDialog):
         self.details.setPlainText('\n\n'.join(f'{label(key)}  {value}' for key, value in rows))
 
 
+def properties_error(error, language):
+    # Helper exceptions can contain private diagnostics. Only pass through
+    # classified provider notices and known selection-change messages.
+    if isinstance(error, cloud_listing.ProviderNotice):
+        return str(error)
+    if isinstance(error, SafetyError) and str(error) in (
+            ARCHIVE_CHANGED, ARCHIVE_MEMBER_MISSING, FOLDER_CHANGED, cloud_trash.CHANGED):
+        return str(error)
+    if isinstance(error, cloud_listing.CloudError) and error.authentication:
+        return text(language, 'connection_needs_login') + ' · ' + text(language, 'connection_reconnect')
+    if isinstance(error, PermissionError):
+        return text(language, 'history_error_permission')
+    if isinstance(error, TimeoutError):
+        return text(language, 'file_info_timeout')
+    key = history_error_key(error)
+    if key in ('history_error_permission', 'history_error_quota', 'history_error_space',
+               'history_error_missing', 'history_error_cancelled'):
+        return text(language, key)
+    return text(language, 'properties_read_failed')
+
+
 class PropertiesDialog(QDialog):
     def __init__(self, main, entry):
         super().__init__(main)
@@ -621,7 +642,15 @@ class PropertiesDialog(QDialog):
                 self.details.setPlainText(self.main.tr_key('cloud_properties_location_changed'))
                 return
             if error:
-                self.details.setPlainText(str(error))
+                message = properties_error(error, self.language)
+                if message != cloud_trash.CHANGED:
+                    label = entry.name if entry.member else str(entry.path)
+                    if self.profile:
+                        label = connection_path_label(entry.path, (self.profile, root_for(main, self.profile))) or entry.name
+                    elif entry.cloud_stamp:
+                        label = entry.name
+                    message = f"{main.tr_key('info')} · {label}\n{message}"
+                self.details.setPlainText(message)
                 return
             self.data, self.identity = value
             self.details.setPlainText(format_properties(self.data, self.de, language=self.language))
@@ -693,7 +722,8 @@ class PropertiesDialog(QDialog):
             elif isinstance(error, TimeoutError):
                 message = 'Zeitgrenze erreicht. Der Ordner antwortet nicht rechtzeitig.' if self.de else 'Time limit reached. The folder did not respond in time.'
             else:
-                message = str(error) if error else format_folder_size(value, language=self.language)
+                message = (properties_error(error, self.language) if error else
+                           format_folder_size(value, language=self.language))
             self.details.setPlainText(format_properties(self.data, self.de, message, language=self.language))
 
         task = Task(measure)
