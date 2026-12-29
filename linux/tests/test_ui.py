@@ -2362,6 +2362,34 @@ def test_connections_group_cloud_folders_devices_and_servers(window, app, monkey
     dialog.close()
 
 
+@pytest.mark.parametrize('remaining_match', [False, True])
+def test_location_refresh_keeps_filter_when_selected_name_stops_matching(window, app, remaining_match):
+    from opencommander.location_settings import LocationSettingsDialog
+
+    first, second = (window.state_dir.parent / part for part in ('first', 'second'))
+    first.mkdir()
+    second.mkdir()
+    dialog = LocationSettingsDialog(window, [('Team One', first), ('Other', second)])
+    dialog.show()
+    dialog.activateWindow()
+    wait(app, dialog.isActiveWindow)
+    dialog.table.setFocus()
+    QTest.keyClick(dialog.table, Qt.Key_F, Qt.ControlModifier)
+    QTest.keyClicks(dialog.search, 'team')
+    assert dialog.selected_row() == 0
+    dialog.reload_locations([('Offline', first), ('Team Two' if remaining_match else 'Other', second)])
+    assert dialog.search.hasFocus() and dialog.search.text() == 'team'
+    assert dialog.table.isRowHidden(0)
+    assert dialog.selected_row() == (1 if remaining_match else -1)
+    QTest.keyClick(dialog.search, Qt.Key_Return)
+    QTest.keyClick(dialog.table, Qt.Key_Space)
+    assert [row['enabled'] for row in dialog.rows] == [True, not remaining_match]
+    # Explicitly opening a hidden shortcut still reveals it.
+    assert dialog.select_path(str(first)) and not dialog.search.text()
+    assert dialog.selected_row() == 0
+    dialog.close()
+
+
 def test_location_settings_keyboard_filter_and_delete_only_remove_selected_shortcut(window, app):
     from opencommander.location_settings import LocationSettingsDialog
 

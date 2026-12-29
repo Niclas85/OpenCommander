@@ -313,10 +313,12 @@ class LocationSettingsDialog(QDialog):
         self.update_places_heading()
         self.filter_locations()
 
-    def select_path(self, path):
+    def select_path(self, path, *, reveal=True):
         index = next((index for index, row in enumerate(self.rows) if row['path'] == path), -1)
         if index >= 0:
             if self.table.isRowHidden(index):
+                if not reveal:
+                    return False
                 self.search.clear()
             self.table.selectRow(index)
         return index >= 0
@@ -338,7 +340,9 @@ class LocationSettingsDialog(QDialog):
         self.rows = [item['row'] for item in ordered_places(
             [dict(key=self.main.place_key(row['path']), row=row) for row in rows], self.main.place_order)]
         self.refresh()
-        self.select_path(selected)
+        # A background rescan may change a mount label. Keep the user's
+        # filter and the visible selection chosen by filter_locations().
+        self.select_path(selected, reveal=False)
 
     def add_folder(self):
         title = self.main.tr_key('settings_add_folder').rstrip(' …')
