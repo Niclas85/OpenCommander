@@ -1680,7 +1680,7 @@ Kein Live-Löschlauf und kein vollständiger Abschluss von TRASH-11.
 
 ## Warteschlange und Wiederaufnahme 29-12
 
-Die folgenden acht Abschlüsse beruhen auf vorhandenen Paketläufen. JOB-12 bleibt teilweise belegt. Die historischen Ubuntu-Wertungen bleiben erhalten. Die Paketstände sind je Nachweis getrennt aufgeführt.
+Die folgenden acht Abschlüsse beruhen auf vorhandenen Paketläufen. JOB-12 wurde im folgenden Navigationsabgleich ergänzt. Die historischen Ubuntu-Wertungen bleiben erhalten. Die Paketstände sind je Nachweis getrennt aufgeführt.
 
 **JOB-01** Ubuntu verifizierte die 80-MiB-Datei und 256 kleine Dateien. Bei der 64-MiB-Einzeldatei blieb die Anzeige vor Veröffentlichung bei 99 %, erst danach 100 %. Der WSL-Beleg ergänzt unbestimmte Planung sowie Bytes, Dateizahlen, Dauer, Rate und Restzeit für beide Kopierarten.
 
@@ -1694,7 +1694,7 @@ Die folgenden acht Abschlüsse beruhen auf vorhandenen Paketläufen. JOB-12 blei
 
 **JOB-09** Drei Aufträge mit unveränderten IDs pausiert. Keine weiteren Veröffentlichungen während Pause. Nach Alle fortsetzen maximal ein laufender Auftrag bei Limit 1 und genau ein Abschluss je ID.
 
-**JOB-12** Private lokale Papierkorbaktion vor der WebDAV-Antwort bestätigt, Kopie weiter aktiv. Kontrolle unverändert und unabhängiger Rücklese-Hash identisch. Automatische Listenaktualisierung für diesen Vorgang noch nicht nachgewiesen.
+**JOB-12** Private lokale Papierkorbaktion vor der WebDAV-Antwort bestätigt, Kopie weiter aktiv. Kontrolle unverändert und unabhängiger Rücklese-Hash identisch. Den Nachweis der automatischen Listenaktualisierung ergänzt der Qt-Test im Navigationsabgleich.
 
 **JOB-13** Wiederholte Pause und Fortsetzung behielten einen Auftrag. Abbruch während des Wechsels erzeugte weder Duplikat noch veröffentlichte Zieldatei.
 
@@ -1783,3 +1783,49 @@ Lokale Belege mit SHA-256
 
 - `verified.json` – `bf2e3b3074e52b406d58cb9cbcea0847f315dd7b878ac94962b281585da03a26`
 - `resume.png` – `6943f706478d2ce6d2616309a846393489941c31bc7d499ee931d72e8d17f2a5`
+
+## Navigation und Dateilisten 29-12
+
+Für die Paketbelege wurden die privaten Testordner und Protokolle früherer Läufe ausgewertet. Die vier neuen Qt-Prüfungen liefen isoliert auf dem Linux-Produktstand `2e2c4d17`. Der Produktcode blieb unverändert.
+
+**NAV-09** Rechtsklick wählte die angeklickte Datei statt der vorherigen Auswahl. Kopieren, Ausschneiden und Einfügen über die Dateiliste und das SFTP-Menü Aktionen bestätigt. Neuer Ordner auf leerer Fläche im richtigen Bereich. Beide Kontrolldateien blieben unverändert.
+
+**NAV-11** Die Pfadleiste zeigte QA Named WebDAV an der Wurzel und zusätzlich QA saved subfolder im Unterordner. Beim lokalen Wechsel verschwanden Verbindungsname und Online-Aktionen. Die rechte Seite blieb unverändert.
+
+**NAV-12** Zwölf Tabs pro Seite und aktive Pfade nach Neustart erhalten. Ein dreizehnter Tab wurde verhindert. Beim verzögerten Einbinden von WebDAV und Dropbox blieb die lokale Ansicht aktiv. Der gespeicherte Online-Unterordner war danach wieder erreichbar. Qt ergänzt Tasten, Plus, getrennte Verläufe und letzten Tab.
+
+**NAV-13** Direktes Google Drive mit eigenem Testordner. Verbindungsname, Aufklappen, Enter, Verlauf, versteckte Ordner und Abbruch beim Tabwechsel bestätigt. Baumkopie am markierten Ziel bytegleich. Nach Austausch des Zielordners erschien die Änderungsmeldung, beide Ordner blieben ohne Kopie und die Historie blieb unverändert.
+
+**JOB-12** Private lokale Papierkorbaktion während aktiver WebDAV-Kopie bestätigt. Kontrolle unverändert und Rücklese-Hash identisch. Qt prüfte zusätzlich die sichtbare Liste vor und während der Kopie sowie nach Rückgängig ohne manuelle Aktualisierung.
+
+**NAV-09.** Die nachträgliche Sichtprüfung der sechs lokalen und drei SFTP-Aufnahmen ergänzt den vorläufigen Status `visual_review_required`. Die Aufnahmen zeigen die Auswahlwechsel, das Einfügen in der leeren Zielfläche und das Online-Untermenü. Den Ordnernachweis liefern die Dateisystemprüfung und der Qt-Test. Zwei Varianten von `test_context_clipboard_uses_clicked_row_and_blank_space` prüften die tatsächlichen Bytes nach Einfügen auf einer ausgewählten Zeile. `test_online_actions_offer_selected_row_clipboard_commands` prüfte die drei Menübefehle für eine simulierte OneDrive-Auswahl im zuvor inaktiven Bereich.
+
+**NAV-12.** Die je zwei Aufnahmen der Kapazitätsprüfung sowie je vier Bildreferenzen für den Wechsel während der WebDAV- und Dropbox-Einbindung stimmen per SHA-256. Der bestehende Qt-Fall `test_folder_tabs_keep_independent_history_and_restore_after_restart` ergänzt die Paketbelege. Er prüft Strg+T, Plus, beide Wechselrichtungen, Strg+W und das Offenbleiben des letzten Tabs.
+
+**NAV-13.** Alle 14 referenzierten SHA-256 aus der abschliessenden Sichtprüfung stimmen. Der ältere Teilbericht zum direkten Google Drive deckt die ersten drei Schritte ab. Die unabhängige Rücklesung ergab `21315f6c98d3c36e3a52a21ba3d864ecc8b6c6b16f4b4a5864b4a078fc25a75e`. Der separate vierte Schritt belegt die Zurückweisung einer geänderten Anbieter-ID. Es gab keinen neuen Drag-Versuch.
+
+**JOB-12.** Der erweiterte Test `test_independent_removal_runs_during_copy_and_preserves_worker_state` bestätigte zwei sichtbare Dateien vor dem Vorgang, genau die Kopierquelle während des angehaltenen Lesevorgangs und wieder beide Dateien nach Rückgängig. Der Worker war beim Entfernen weiterhin aktiv. Das Ziel war nach Abschluss bytegleich.
+
+Commit `f905bc071f9f1b39130122896ccceb54418172d2` mit Paket-SHA-256 `3aa97634caf954ba43f890e9cc2658e3bfcef85c75f1811101352c0ed98090d1`.
+
+Commit `d6e01c2ce08794965231d1485ccc3648023b35cb` mit Paket-SHA-256 `9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19`.
+
+Commit `651eb761a50365475874e075badb840803797fb8` mit Paket-SHA-256 `c16c3ad7ba671e6e07d4c9101cb0cc958148202782c2125d7433d7490f124552`.
+
+Commit `563333c97a0ea9469255897f0530c7025442cbc4` mit Paket-SHA-256 `e962169bd7c4bc6e04319fdca5b5dc9311efa03cb67a5bfce16e5a0504335d2d`.
+
+Commit `ff3b4546fa6683203088d8d31f2e3705f8f8fb38` mit Paket-SHA-256 `9dcf6f024a8fac8e462002324703aa1b3172269c346865e18f4a001334675428`.
+
+Commit `5592f400bf75048d01f913088c9a7db46c14dc7c` mit Paket-SHA-256 `f45c5267946e85e5ae3eafa04a23d9ec0b9cc35b66d2b20939f7340405aed3d0`.
+
+| Build | Lokaler Beleg | SHA-256 |
+|---|---|---|
+| f905bc07 | `nav09-native-local-menus-verified/acceptance.json` | `ee79bc327ff53b64c07871ea00f70cfb89594c298a84b5e06d351ce59ba9b04f` |
+| f905bc07 | `nav09-native-visible-online-sftp/acceptance.json` | `c55e904158e55214e9e15c24b22c30c35cadda091cb6835ed59bb68fdd3f6054` |
+| f905bc07 | `nav11-native-named-webdav/acceptance.json` | `d8a84bd1215955e80bc474b3b4df32cbd8986c7c80e5fb9e16f73fc032885962` |
+| d6e01c2c | `nav12-tab-capacity-restart/acceptance.json` | `fde233a3e8638f39aefdc815353bc903c9da45643149ecbcd0092ca7608e22b5` |
+| f905bc07 | `nav12-native-visible-webdav-remount-verified/acceptance.json` | `02a6aad3bb61ab38b196bae839f3655f25a17709a2db120ab588e9167d215735` |
+| 651eb761 | `NAV-12-live-dropbox-remount/acceptance.json` | `3169aabfa78038ffeef0ff9cdfd95da02fa8520a498e9e04812b1e86ca105e68` |
+| 563333c9 | `NAV-13-live-drive-single/acceptance.json` | `2d039ac548919e1601d86ecd4b530ab1d00b4bba96457613c7793f869c466611` |
+| ff3b4546 | `nav13-drive-message/review.json` | `f85efb40f7095637b84bccc0ecb2dfbe4925570c8fece3acda788e9d0a027d8d` |
+| 5592f400 | `job12-current-webdav-private-recovery/acceptance.json` | `2ea1e86c7c72261820ab952c60be5b000b9a3bef2818c66d06f8c751c8e55337` |

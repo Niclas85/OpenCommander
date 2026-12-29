@@ -10864,6 +10864,80 @@ def test_startup_cloud_uses_direct_listing_and_can_be_cancelled(tmp_path, app, m
         app.sendPostedEvents(None, QEvent.DeferredDelete)
 
 
+@pytest.mark.parametrize('cut', [False, True])
+def test_context_clipboard_uses_clicked_row_and_blank_space(window, app, monkeypatch, cut):
+    from PySide6.QtCore import QPoint, QTimer
+    from PySide6.QtWidgets import QInputDialog
+
+    left, right = window.panes
+    source, control = left.directory / 'QA.txt', right.directory / 'control.txt'
+    source.write_bytes(b'clipboard payload')
+    control.write_bytes(b'keep this')
+    left.refresh()
+    right.refresh()
+    wait(app, lambda: left.proxy.rowCount() == 2 and right.proxy.rowCount() == 1)
+
+    def menu_at(pane, point, key):
+        selected = []
+        def inspect():
+            menu = app.activePopupWidget()
+            if menu:
+                for action in menu.actions():
+                    if action.text() == window.tr_key(key) and action.isEnabled():
+                        selected.append(action)
+                    if action.menu() and window.actions['new_folder'] in action.menu().actions() and key == 'new_folder':
+                        selected.append(window.actions['new_folder'])
+                menu.close()
+        QTimer.singleShot(0, inspect)
+        pane.table.context_menu(point)
+        assert len(selected) == 1 and window.active is pane
+        selected[0].trigger()
+
+    row = next(i for i in range(2) if left.entry_at(left.proxy.index(i, 0)).path == source)
+    left.table.selectRow(1 - row)
+    window.activate(right)
+    menu_at(left, left.table.visualRect(left.proxy.index(row, 0)).center(),
+            'clipboard_cut_files' if cut else 'clipboard_copy_files')
+    assert [item.path for item in left.selected()] == [source]
+    right.table.selectRow(0)
+    menu_at(right, right.table.visualRect(right.proxy.index(0, 0)).center(), 'clipboard_paste_files')
+    destination = right.directory / source.name
+    wait(app, lambda: not window.busy and destination.exists() and right.proxy.rowCount() == 2)
+    assert destination.read_bytes() == b'clipboard payload' and source.exists() != cut
+    assert (left.directory / 'Grüße.txt').read_text() == 'Hello from OpenCommander'
+    right.table.selectRow(0)
+    point = QPoint(5, right.table.viewport().height() - 3)
+    assert not right.table.indexAt(point).isValid()
+    monkeypatch.setattr(QInputDialog, 'getText', lambda *_a, **_kw: ('QA folder', True))
+    menu_at(right, point, 'new_folder')
+    assert not right.selected()
+    wait(app, lambda: not window.busy and (right.directory / 'QA folder').is_dir())
+    assert control.read_bytes() == b'keep this' and not (left.directory / 'QA folder').exists()
+
+
+def test_online_actions_offer_selected_row_clipboard_commands(window, app, cloud_tree_fixture):
+    from PySide6.QtCore import QTimer
+
+    left, right = window.panes
+    root = cloud_tree_fixture[0]
+    left.navigate(root)
+    wait(app, lambda: left.listed_location == left.location() and left.proxy.rowCount() == 2)
+    row = next(i for i in range(2) if left.entry_at(left.proxy.index(i, 0)).name == 'Datei.txt')
+    left.table.selectRow(row)
+    window.activate(right)
+    commands = []
+    def inspect():
+        for action in left.connection_menu.actions():
+            if action.text() == window.tr_key('connection_selection') and action.menu():
+                commands.extend(item.text() for item in action.menu().actions())
+        left.connection_menu.close()
+    QTimer.singleShot(0, inspect)
+    left.connection_actions.showMenu()
+    assert window.active is left and [entry.name for entry in left.selected()] == ['Datei.txt']
+    for key in ('clipboard_copy_files', 'clipboard_cut_files', 'clipboard_paste_files'):
+        assert commands.count(window.tr_key(key)) == 1
+
+
 def test_blank_space_context_menu_activates_pane_and_offers_folder_actions(window, app, monkeypatch):
     from PySide6.QtWidgets import QMenu
     from PySide6.QtCore import QPoint
@@ -13976,6 +14050,8 @@ def test_independent_removal_runs_during_copy_and_preserves_worker_state(window,
     file = source.directory / 'Grüße.txt'
     removed = source.directory / 'remove.txt'
     removed.write_text('recover this independently')
+    source.refresh()
+    wait(app, lambda: {entry.path for entry in source.model.entries} == {removed, file})
     entered, release = threading.Event(), threading.Event()
     original = FileEngine.copy_file
     def copying(engine, src, dst):
@@ -13990,6 +14066,8 @@ def test_independent_removal_runs_during_copy_and_preserves_worker_state(window,
     try:
         window.run_trash([removed])
         wait(app, lambda: not window.transfers.generic_running)
+        wait(app, lambda: [entry.path for entry in source.model.entries] == [file])
+        assert source.proxy.rowCount() == 1
         assert not removed.exists()
         assert window.busy and window.transfers.active
         assert not window.engine.cancel.is_set()
@@ -14002,6 +14080,8 @@ def test_independent_removal_runs_during_copy_and_preserves_worker_state(window,
     assert (target.directory / file.name).read_bytes() == file.read_bytes()
     window.undo(record['id'])
     wait(app, lambda: not window.busy)
+    wait(app, lambda: {entry.path for entry in source.model.entries} == {removed, file})
+    assert source.proxy.rowCount() == 2
     assert removed.read_text() == 'recover this independently'
 
 

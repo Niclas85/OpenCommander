@@ -2,12 +2,21 @@
 
 ## 29. Dezember 2026
 
+Der erneute Vergleich aller sechs GitHub-Branches ergab eine Änderung.
+`codex/mac-linux-parity` steht auf `d35b7f208302c39315cae0972787a51d64206e4d`.
+Seit `28cd1e40` kamen ausschliesslich fünf macOS-Werbevideos unter
+`release/video/` hinzu. Für die Linux-Funktionen bleibt der bisherige
+Vergleich gültig. Es wurden keine Videos übernommen.
+
 [REG-QUEUE-06](docs/linux-paritaet-2026-12-28.md#reg-queue-06-alle-fortsetzen)
 ist korrigiert. «Alle fortsetzen» bewahrt frühere Fehler, wenn die
 Cloud-Verbindung fehlt. Der Pakettest verwendete ein privates Journal.
 Der gemischte Qt-Test bestätigte den Abschluss der gültigen Übertragung.
 Acht weitere Hauptfälle sind durch [bestehende Übertragungsbelege](docs/linux-paritaet-2026-12-28.md#warteschlange-und-wiederaufnahme-29-12)
-abgedeckt. JOB-12 bleibt teilweise offen.
+abgedeckt. Der [Navigationsabgleich](docs/linux-paritaet-2026-12-28.md#navigation-und-dateilisten-29-12)
+ergänzt JOB-12 und deckt NAV-09, NAV-11, NAV-12 und NAV-13 ab.
+Die Belege umfassen direktes Google Drive und Dropbox sowie private
+WebDAV- und SFTP-Testorte.
 
 [TRASH-02, TRASH-03 und TRASH-10](docs/linux-paritaet-2026-12-28.md#papierkorb-abgleich-29-12)
 sind mit gleichwertigen Belegen abgedeckt. Die Paketprotokolle belegen
