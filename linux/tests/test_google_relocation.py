@@ -711,3 +711,74 @@ def test_gdoc08_process_exit_after_folder_ack(tmp_path, monkeypatch):
     fresh.undo(op['id'])
     assert drive.document['title'] == 'Projekt' and drive.document['id'] == 'folder_project'
     assert len(drive.patches) == 2 and not fresh.history and drive.children == children
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux process recovery')
+@pytest.mark.parametrize('edited', [False, True], ids=['unchanged', 'edited-content'])
+def test_interrupted_retention_after_provider_confirmation(cross_move, tmp_path, monkeypatch, edited):
+    drive, engine, job, target, previous, _, _ = cross_move
+    receipt = tmp_path / 'saved-reply.json'
+    child = """
+import json, os, sys
+from pathlib import Path
+from pytest import MonkeyPatch
+from test_google_relocation import FakeDrive
+from opencommander import google_relocation, resumable_copy
+from opencommander.operations import FileEngine
+from zipfile import ZipFile
+
+with MonkeyPatch.context() as patch:
+    engine = FileEngine(Path(sys.argv[1]))
+    drive = FakeDrive(Path(sys.argv[3]), patch)
+    original = google_relocation.change
+    def export(selection, path, cancel, check):
+        with ZipFile(path, 'w') as z:
+            z.writestr('word/document.xml', '<text>Fixture</text>')
+        return google_relocation.google_documents.snapshot(path)
+    patch.setattr(google_relocation.google_documents, 'export', export)
+    def checkpoint(*args):
+        original(*args)
+        assert len(drive.patches) == 1
+        Path(sys.argv[4]).write_text(json.dumps(drive.document))
+        os._exit(72)
+    patch.setattr(google_relocation, 'change', checkpoint)
+    resumable_copy.transfer(engine, sys.argv[2])
+"""
+    test_dir = Path(__file__).resolve().parent
+    modules = (Path(google_relocation.__file__).resolve().parents[1], test_dir)
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join(map(str, modules)))
+    result = subprocess.run([sys.executable, '-B', '-c', child, engine.state_dir, job['id'],
+                             drive.config, receipt], timeout=15, env=env, check=False)
+    assert result.returncode == 72
+    drive.document = json.loads(receipt.read_text())
+    assert drive.document['title'].startswith('.OpenCommander-Recovery-')
+    assert drive.document['id'] == 'google_native_id'
+    published = target.read_bytes()
+    with ZipFile(target) as z:
+        assert z.read('word/document.xml') == b'<text>Fixture</text>'
+    reopened = FileEngine(engine.state_dir)
+    operation, = reopened.history
+    record, = operation['records']
+    assert not record['drive_source'].get('after')
+    backup = Path(record['backup'])
+    assert backup.read_bytes() == previous
+    if edited:
+        def changed_export(selection, path, cancel, check):
+            with ZipFile(path, 'w') as z:
+                z.writestr('word/document.xml', '<text>Independent edit</text>')
+            return google_documents.snapshot(path)
+        monkeypatch.setattr(google_documents, 'export', changed_export)
+        with pytest.raises(SafetyError, match='Cloud selection changed'):
+            resumable_copy.transfer(reopened, job['id'])
+        assert reopened.transfers.get(job['id'])['status'] == 'blocked'
+        assert target.read_bytes() == published and backup.read_bytes() == previous
+        assert not drive.patches and drive.document == json.loads(receipt.read_text())
+    else:
+        resumable_copy.transfer(reopened, job['id'])
+        assert not drive.patches and not reopened.transfers.jobs()
+        assert len(reopened.history) == 1
+        assert target.read_bytes() == published
+        final = FileEngine(engine.state_dir)
+        final.undo(operation['id'])
+        assert drive.document['title'] == 'Plan' and len(drive.patches) == 1
+        assert target.read_bytes() == previous and not final.history
