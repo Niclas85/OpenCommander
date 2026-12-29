@@ -6,14 +6,26 @@ from pathlib import Path
 import re
 import stat
 import threading
+import weakref
 
 from . import server_connections
 from .cloud_config import validate
 
 UNAVAILABLE = ('Cloud-Schlüsselbund oder Laufzeitordner nicht verfügbar. Erneut versuchen. / '
                'Cloud keyring or runtime directory unavailable. Retry.')
-_lock = threading.RLock()
+_locks_guard = threading.Lock()
+_locks = weakref.WeakValueDictionary()
 _saved = {}
+
+
+def _session_lock(path):
+    # A Secret Service prompt for one account must not stall another account.
+    # Keep the registry lock only while handing out the per-session lock.
+    with _locks_guard:
+        lock = _locks.get(path)
+        if lock is None:
+            lock = _locks[path] = threading.RLock()
+        return lock
 
 
 def session_path(state, identifier):
@@ -82,7 +94,7 @@ def restore(state, profile):
     identifier = profile['id']
     path = session_path(state, identifier)
     verify_directory(path)
-    with _lock:
+    with _session_lock(path):
         if not path.exists():
             value = credential(state, identifier, 'lookup')
             if not value:
@@ -105,7 +117,7 @@ def restore(state, profile):
 def save(state, profile):
     identifier = profile['id']
     path = session_path(state, identifier)
-    with _lock:
+    with _session_lock(path):
         try:
             # A backend can renew the session while Secret Service is busy.
             # At shutdown there may be no next timer tick to pick that up.

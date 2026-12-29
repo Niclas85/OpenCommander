@@ -8,6 +8,50 @@ from opencommander import cloud_config, cloud_vault, server_connections
 pytestmark = pytest.mark.skipif(sys.platform != 'linux', reason='Linux Secret Service')
 
 
+def test_pending_keyring_write_does_not_delay_other_profiles(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+
+    runtime = tmp_path / 'runtime'
+    runtime.mkdir(mode=0o700)
+    monkeypatch.setenv('XDG_RUNTIME_DIR', str(runtime))
+    monkeypatch.setattr(cloud_vault, 'runtime_is_tmpfs', lambda root: root == runtime)
+    profiles = [dict(id='oc_' + name, kind='drive') for name in ('first', 'second')]
+    paths = [cloud_vault.begin(tmp_path, profile) for profile in profiles]
+    for path, profile in zip(paths, profiles):
+        server_connections.write_config(path, profile['id'], dict(type='drive',
+                                        token='{"access_token":"synthetic-' + profile['id'] + '"}'))
+    entered, release = threading.Event(), threading.Event()
+    stored = {}
+
+    def backend(state, identifier, action, value=None):
+        if action == 'lookup':
+            return stored[identifier]
+        if identifier == 'cloud-oc_first' and not entered.is_set():
+            entered.set()
+            assert release.wait(10)
+            raise RuntimeError('temporary failure')
+        stored[identifier] = value
+        return True
+
+    monkeypatch.setattr(server_connections, 'keyring', backend)
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        first = workers.submit(cloud_vault.save, tmp_path, profiles[0])
+        try:
+            assert entered.wait(3)
+            workers.submit(cloud_vault.save, tmp_path, profiles[1]).result(timeout=3)
+            assert stored == {'cloud-oc_second': paths[1].read_text()}
+            assert not first.done()
+        finally:
+            release.set()
+        with pytest.raises(OSError):
+            first.result()
+    cloud_vault.flush(tmp_path, profiles)
+    for profile, path in zip(profiles, paths):
+        expected = path.read_bytes()
+        path.unlink()
+        assert cloud_vault.restore(tmp_path, profile).read_bytes() == expected
+
+
 def test_flush_catches_session_renewal_during_keyring_write(tmp_path, monkeypatch):
     runtime = tmp_path / 'runtime'
     runtime.mkdir(mode=0o700)

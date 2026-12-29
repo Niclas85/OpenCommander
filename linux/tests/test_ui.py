@@ -4166,6 +4166,58 @@ def test_connections_disconnect_failure_clears_busy(window, app, monkeypatch, tm
     dialog.close()
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux Secret Service')
+def test_cloud_status_during_another_accounts_keyring_lookup(window, app, monkeypatch, tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+    from opencommander import cloud_vault, connections_ui, integrations, server_connections
+
+    runtime = tmp_path / 'private-runtime'
+    runtime.mkdir(mode=0o700)
+    monkeypatch.setenv('XDG_RUNTIME_DIR', str(runtime))
+    monkeypatch.setattr(cloud_vault, 'runtime_is_tmpfs', lambda root: root == runtime)
+    slow = dict(id='oc_slow', name='Work', kind='drive', cloud_keyring=True)
+    fast = dict(id='oc_fast', name='Personal', kind='drive', cloud_keyring=True)
+    window.online_profiles = [slow, fast]
+    monkeypatch.setattr(integrations, 'invoke', lambda *_: [])
+    entered, release = Event(), Event()
+    calls = []
+
+    def backend(state, identifier, action, value=None):
+        assert action == 'lookup'
+        calls.append(identifier)
+        if identifier == 'cloud-oc_slow':
+            entered.set()
+            assert release.wait(12)
+        return f'[{identifier.removeprefix("cloud-")}]\ntype = drive\n'
+
+    def check(config, profile, cancel, main):
+        assert config.read_text().startswith('[' + profile['id'] + ']')
+        return 'active'
+
+    monkeypatch.setattr(server_connections, 'keyring', backend)
+    monkeypatch.setattr(connections_ui, 'check_cloud', check)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pending = pool.submit(cloud_vault.restore, window.state_dir, slow)
+        try:
+            wait(app, entered.is_set)
+            window.connections()
+            dialog = window.connections_dialog
+            dialog.search.setText('Personal')
+            wait(app, lambda: dialog.cloud_states.get('oc_fast') == 'active', timeout=3)
+            assert dialog.cloud_states['oc_slow'] == 'checking'
+            assert dialog.selected()['id'] == 'oc_fast'
+            assert not pending.done()
+        finally:
+            release.set()
+        assert pending.result().name == 'oc_slow.conf'
+    wait(app, lambda: dialog.check_cancel is None)
+    assert dialog.cloud_states == {'oc_slow': 'active', 'oc_fast': 'active'}
+    assert calls == ['cloud-oc_slow', 'cloud-oc_fast']
+    assert not hasattr(window, 'online_dialog')
+    dialog.close()
+
+
 def test_cloud_status_appears_while_another_account_waits(window, app, monkeypatch):
     from threading import Event
     from opencommander import connections_ui, integrations
