@@ -231,6 +231,14 @@ def webdav_flags(profile, section):
     return flags
 
 
+def server_device(profile, section):
+    """Bind the Linux mount label to the endpoint without exposing the login or folder."""
+    endpoint = [profile['kind'], section['host'], section.get('port'), section.get('user'),
+                profile.get('remote_directory', '')]
+    digest = hashlib.sha256(json.dumps(endpoint).encode('utf-8')).hexdigest()
+    return f"{profile['id']}:{profile['kind']}-{digest}"
+
+
 def webdav_device(identifier, section, ca_sha256=None):
     """Name a verified password-based mount independently of rclone's random password encoding."""
     endpoint = json.dumps([section['url'], section['user']], ensure_ascii=False).encode('utf-8')

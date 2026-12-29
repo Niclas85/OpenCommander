@@ -659,6 +659,10 @@ def _mount_profile(main, profile, cancel):
         from . import linux_ftps_mounts
         device = linux_ftps_mounts.new_device(profile['id'])
         mount_flags = ('--devname', device)
+    elif sys.platform == 'linux' and profile['kind'] in ('sftp', 'ftp') and profile.get('server_login'):
+        # Environment credentials make rclone append a changing suffix to
+        # the remote name. Keep the exact profile prefix for safe disconnect.
+        mount_flags = ('--devname', server.server_device(profile, section))
     elif sys.platform == 'linux' and (webdav or profile['kind'] == 'iclouddrive'):
         from .webdav_transfer_status import private_socket
         if webdav and profile.get('auth_mode') == 'password':

@@ -1,6 +1,7 @@
 import json
 import os
 import subprocess
+import sys
 import threading
 import io
 from types import SimpleNamespace
@@ -468,6 +469,46 @@ def test_rclone_cache_off_partial_resume(tmp_path):
         if mount is not None:
             result = subprocess.run(['fusermount3', '-u', str(mount)], capture_output=True, timeout=10)
             assert result.returncode == 0
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux FUSE device labels')
+@pytest.mark.parametrize('kind', ['sftp', 'ftp'])
+def test_server_mount_has_stable_profile_identity(tmp_path, monkeypatch, kind):
+    from pathlib import Path
+    from opencommander import cloud_read, provider_mounts
+
+    main = SimpleNamespace(state_dir=tmp_path / 'state')
+    profile = dict(id='oc_fixture', kind=kind, auth_mode='password', server_login=True, remote_directory='/data')
+    config = online_ui.private_config(main.state_dir)
+    calls = []
+    encodings = iter('abcd')
+    monkeypatch.setattr(online_ui.subprocess, 'run', lambda command, **kwargs:
+                        calls.append(command) or SimpleNamespace(returncode=0))
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: '/usr/bin/rclone')
+    monkeypatch.setattr(online_ui.shutil, 'which', lambda name: '/usr/bin/' + name)
+    monkeypatch.setattr(online_ui.server, 'credential_environment', lambda *args:
+                        {'RCLONE_CONFIG_OC_FIXTURE_PASS': 'private-' + next(encodings)})
+    monkeypatch.setattr(online_ui, 'remote_location', lambda path: bool(calls))
+    monkeypatch.setattr(cloud_read, 'server_image_supported', lambda profile: False)
+    monkeypatch.setattr(provider_mounts, 'register', lambda path: None)
+
+    def label(host):
+        config.write_text(f'[oc_fixture]\ntype = {kind}\nhost = {host}\nuser = fixture\n'
+                          f'known_hosts_file = {Path.home() / ".ssh/known_hosts"}\n')
+        calls.clear()
+        online_ui.mount_profile(main, profile, threading.Event())
+        command, = calls
+        assert '--devname' in command
+        device = command[command.index('--devname') + 1]
+        assert device.partition(':')[:2] == ('oc_fixture', ':')
+        assert not any(value in device for value in (host, '/data', 'private-'))
+        return device
+
+    original = label('server.test')
+    assert label('server.test') == original
+    assert label('other.test') != original
+    profile['remote_directory'] = '/other'
+    assert label('server.test') != original
 
 
 def test_new_mount_limits_retry_wait_without_writeback(tmp_path, monkeypatch):
