@@ -17201,12 +17201,47 @@ def test_provider_trash_and_restored_rows_in_both_panes(window, app, monkeypatch
                 for name, folder in [('Folder', True), ('First.txt', False), ('Keep.txt', False)]]
     rows = original.copy()
     mutations = []
+    if kind == 'iclouddrive':
+        from opencommander import icloud_batch_rename as apple
+
+        host = 'drivews.icloud.com'
+        cookie = 'X-APPLE-SESSION=fixture'
+        with config.open('a') as stream:
+            stream.write(f'cookies = {cookie}\n')
+        for row in original:
+            file_kind = 'FOLDER' if row['IsDir'] else 'FILE'
+            row.update(ID=f'{file_kind}::com.apple.CloudDocs::{row["Name"].replace(".", "_")}',
+                       ModTime='2026-12-12T07:01:00Z')
+
+        def apple_request(server, route, credentials, data=None, **_options):
+            assert credentials == cookie
+            if route == apple.VALIDATE:
+                assert server == apple.SETUP and data is None
+                return {'dsInfo': {'dsid': '123'}, 'webservices': {'drivews': {'url': f'https://{host}'}}}
+            assert server == host
+            if route == apple.FOLDERS:
+                assert [request['drivewsid'] for request in data] == [apple.ROOT]
+                return [{'drivewsid': apple.ROOT, 'items': [
+                    {'drivewsid': row['ID'], 'type': 'FOLDER' if row['IsDir'] else 'FILE',
+                     'parentId': apple.ROOT, 'name': row['Name'], 'etag': 'fixture-version',
+                     'size': row['Size'], 'dateModified': row['ModTime']}
+                    for row in rows]}]
+            assert route == apple.TRASH
+            item, = data['items']
+            assert item == {'drivewsid': item['clientId'], 'clientId': item['clientId'], 'etag': 'fixture-version'}
+            row = next(row for row in rows if row['ID'] == item['drivewsid'])
+            rows.remove(row)
+            mutations.append(row['Name'])
+            return {'items': [{'drivewsid': row['ID'], 'status': 'OK'}]}
+
+        monkeypatch.setattr(apple, 'request', apple_request)
     remote = ui.remote_location
     monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path) == root or remote(path))
     monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
     monkeypatch.setattr(cloud_trash.cloud_listing, 'query', lambda *a, **kw: rows.copy())
 
     def run(command, **kwargs):
+        assert kind != 'iclouddrive', 'Apple trash must use the verified provider object'
         if kind == 'onedrive':
             assert '--onedrive-hard-delete=false' in command
         if kind == 'drive':
@@ -17276,6 +17311,7 @@ def test_provider_trash_and_restored_rows_in_both_panes(window, app, monkeypatch
         timeout.stop()
     assert prompts == [(window.tr_key('provider_trash'), chosen, True)]
     wait(app, lambda: done.count() == 1 and not window.tasks)
+    assert done.at(0)[0] is None
     assert set(mutations) == chosen and len(mutations) == 2
     assert all(displayed(pane) == {'Keep.txt'} for pane in window.panes)
     assert root / 'Folder' not in left.cloud_tree.items

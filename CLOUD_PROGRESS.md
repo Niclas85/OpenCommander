@@ -708,3 +708,11 @@ Strg+Z wieder her. Bei belegtem Namen blieb das Dokument im
 Anbieter-Papierkorb. Die bestätigte Wiederherstellung erhielt
 Google-ID, Originalordner, Dokumenttyp und Text.
 [Live-Nachweis](docs/linux-paritaet-2026-12-28.md#reg-gdoc-01-mit-direkter-rücknahme-aus-dem-google-papierkorb).
+
+### iCloud-Papierkorb über Werkzeugleiste, Kontextmenü und Entf
+
+Der GUI-Test prüft jetzt Apples tatsächlichen Papierkorbpfad
+anhand kontrollierter Antworten. Alle drei iCloud-Bedienwege
+bestanden im Ubuntu-Paket, die 15 Quelltests für alle fünf
+Anbieter ebenfalls.
+[Nachweis](docs/linux-paritaet-2026-12-28.md#icloud-papierkorb-über-drei-bedienwege).

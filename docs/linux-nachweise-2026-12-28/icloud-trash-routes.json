@@ -1,0 +1,18 @@
+{
+  "case": "TRASH-11",
+  "scope": "Three controlled GUI routes in an isolated X11 desktop using the verified Ubuntu package modules. Synthetic provider rows and Apple service responses at the transport boundary.",
+  "package_commit": "3b0d229bafbbcf4b7f3f6223342c6e447f8d89b7",
+  "package_sha256": "e5e6c8a2f77248a4c50eb510ae33261843329eeed5fefbe0f42d18a04f853925",
+  "source_tests_passed": 15,
+  "packaged_icloud_gui_tests_passed": 3,
+  "packaged_tests": [
+    "test_provider_trash_and_restored_rows_in_both_panes[toolbar-iclouddrive]",
+    "test_provider_trash_and_restored_rows_in_both_panes[menu-iclouddrive]",
+    "test_provider_trash_and_restored_rows_in_both_panes[delete-iclouddrive]"
+  ],
+  "sha256": {
+    "pytest.xml": "031a0936bd679fecafe4a759adafbe59a33de638d0d8168d0dbdbc5d147c9c0e",
+    "check.py": "5f28c93b3a8db4e565c7024c37cfafd48bb8ed075d0b1accdcd31ab71324a358",
+    "private-desktop.py": "8b656cf33e0a06c876ef13aafa1fbe442f8daf6d5b201573138606cfd98bd804"
+  }
+}

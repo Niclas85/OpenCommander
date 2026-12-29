@@ -5160,3 +5160,22 @@ Zusammen mit den bisherigen Export-, Umbenennungs- und
 Verschiebenachweisen schliesst dieser Nachtest REG-GDOC-01 ab.
 [Live-Nachweis](linux-nachweise-2026-12-28/reg-gdoc-01-trash-restart.json).
 [Google Drive API](https://developers.google.com/workspace/drive/api/guides/delete).
+
+### iCloud-Papierkorb über drei Bedienwege
+
+Der frühere GUI-Test erwartete für iCloud einen rclone-Aufruf.
+Die App verwendet für iCloud inzwischen Apples Endpunkt mit
+Objekt-ID und ETag. Der korrigierte Test simuliert Antworten
+am Übergang zum Apple-Dienst und prüft die vollständige
+Anbieterausführung, die beiden Dateilisten, die unmarkierte
+Kontrolldatei und die Historie. Eine fehlgeschlagene
+Anbieteroperation führt jetzt ausdrücklich zu einem Testfehler.
+
+Alle 15 gezielten Quelltests für Werkzeugleiste, Kontextmenü
+und Entf bei den fünf Anbietern bestanden. Die drei korrigierten
+iCloud-Fälle bestanden zusätzlich unter privatem X11 mit den
+Modulen des verifizierten Ubuntu-Pakets `3b0d229b`.
+Für die echten Anbieteraktionen gelten die separaten
+FUSE-Nachweise. Der iCloud-Browserweg und echte Sync-Clients
+bleiben offen.
+[Paketnachweis](linux-nachweise-2026-12-28/icloud-trash-routes.json).
