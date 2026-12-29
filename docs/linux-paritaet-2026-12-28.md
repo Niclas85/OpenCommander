@@ -267,6 +267,64 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## PROP-08
+
+Linux x86_64 0.3.25rc15, lokaler Build 9781c719143062ac40bffa6e34c4ef26b25b6045,
+GitHub a1f27fde59371c5ee6b59d80b58507e42c4b11d4, Paket SHA-256 84a795e2dfdec5fe10d314b0ddcb10912f358e26b5c1bacd818d04f1635b0d50.
+
+Bei einem Lesefehler und in der Ordnergrössenberechnung erschien der ungefilterte
+Diagnosetext des Hilfsprogramms. Drei neue Qt-Prüfungen schlugen vor der Korrektur
+fehl und bestanden danach. Die App nennt den ausgewählten Eintrag, zeigt einen
+Handlungshinweis und behält bekannte Anbietermeldungen bei. Die zusätzliche
+Online-Prüfung bestätigte sichtbaren OneDrive-Pfad, Netzwerkausfall, verweigerten
+Zugriff und Zertifikatshinweis mit simulierten Antworten. Ausserdem bestanden
+21 betroffene Klassifikationstests. Der Katalogvergleich und die Laufzeitwerte
+für properties_read_failed und history_error_quota decken alle 20 Sprachen ab.
+
+Der Paketstart wurde geprüft. Mit den Qt-Modulen des Pakets unter isoliertem
+X11 wurden Verbindungsfehler, EACCES und EDQUOT bei der Metadatenabfrage
+synthetisch ausgelöst. Französisch, hell und dunkel, jeweils 1366×768 und
+1920×1080 bei 100, 150 und 200 %. In allen 36 Kombinationen waren Pfad und
+übersetzte Meldung vorhanden, der Diagnosemarker fehlte und die Schaltfläche
+zum Schliessen war erreichbar. Die SHA-256 der Testdatei blieb gleich.
+
+Frühere Übertragungsbelege aus den jeweiligen acceptance.json, separat ausgewertet
+
+- prop08-physical-smb-{dark,light}-action, ebcc9bd30924892df3c75e253aa6a7e788c8f249 · SHA-256 540698bdaab8a4ae021ed62e8c1f109fe2aed49d4e584eeef44212435f7b89ec.
+  Physisches NAS, Zugriffsfehler, Vorgang und Pfade, nächster Schritt, keine
+  geheimen Diagnosefelder. Gleicher Auftrag fortgesetzt und unabhängig nachgelesen.
+- PROP-08-current-dropbox-offline-{dark,light}, ba054370efff9ec22d647910036440dcee034702 · SHA-256 b12387effb2b0f09db5efcbe289d13fa351e6d1ad15c98d6ba1b74ac81152588.
+  Echte Dropbox über unterbrochenen Testtunnel. Fehlermeldung, Quelle, Ziel und
+  Fortsetzen sichtbar, keine Tokenmarker. Eine Kopie, Quelle unverändert.
+- PROP-08-gui-quota-final, a1904f984e0040a5a93756ca57ed2ec621e19970 · SHA-256 93c283808ca6f6ac126376d4d1f98980ed50ca41d5f7b84c8140dd4f7228086d.
+  Simuliertes Speicherlimit, textlicher Stopp und Fortsetzen in beiden Farbschemata.
+  Identischer Zielhash nach Fortsetzung.
+- prop08-*-click, fb96c9324c6459566d2f9b2b45215231e6747101 · SHA-256 7cb16daaab37404685cbcf369bc2c397e23651f9902f69bee0552bccebc0610b.
+  Zwölf Anzeigevarianten mit Berechtigungsfehler. Details und Kopieren der Details
+  geprüft, keine Testmarker, jeweils derselbe Auftrag mit 37 Dateien und vier Ordnern.
+
+## PROP-01 und REG-XP-027
+
+Bestehende Paketbelege ohne Wiederholung. Die sechs Anzeigevarianten verteilen
+sich auf SMB und lokale Dateien. Kein Anspruch auf alle Kombinationen pro Anbieter.
+
+- prop01-smb-context-1366 und prop01-smb-context-1920-200,
+  d6e01c2ce08794965231d1485ccc3648023b35cb · SHA-256 9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19.
+  Jeweils andere Zeile markiert und Eigenschaften am Ziel per Kontextmenü geöffnet.
+  Drei Messungen einschliesslich Änderung und Ersatz stimmten mit GIO überein.
+- PROP-01-display-*-input und PROP-01-display-1920x1080-1-gui,
+  ba054370efff9ec22d647910036440dcee034702 · SHA-256 b12387effb2b0f09db5efcbe289d13fa351e6d1ad15c98d6ba1b74ac81152588.
+  Vier erfolgreiche lokale Läufe mit Name, Pfad, Typ, 137 Byte und Änderungszeit.
+  Bei 1366×768 und 200 % wurde das Fenster für die Zeilenauswahl verschoben.
+- PROP-01-dropbox-file-properties-verified und PROP-01-dropbox-delayed-properties-tab,
+  ba054370efff9ec22d647910036440dcee034702 · SHA-256 b12387effb2b0f09db5efcbe289d13fa351e6d1ad15c98d6ba1b74ac81152588.
+  Im echten Dropbox-Ordner war die erste Zeile markiert. Die Eigenschaften der
+  zweiten zeigten die geprüften Anbieterdaten. 137 und 219 Byte bei gleicher ID
+  mit geändertem Datum, nach Ersatz neue ID und 311 Byte. Die veraltete Auswahl
+  wurde abgewiesen. Die lokale Kontrolle blieb laut separatem Bytevergleich
+  unverändert. Nach Tabwechsel während der Anfrage erschien der Hinweis auf
+  den Ortswechsel. Beide gleichnamigen Dateien blieben erhalten.
+
 ## REG-DROP-06
 
 Linux x86_64, 0.3.25rc15, GitHub 242f7fb013097a00adbd018ad573f39babdf81d0,

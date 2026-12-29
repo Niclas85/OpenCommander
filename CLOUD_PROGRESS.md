@@ -7,6 +7,11 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[PROP-08](docs/linux-paritaet-2026-12-28.md#prop-08) – Fehler in den Eigenschaften nennen den betroffenen Eintrag.
+Speicherlimit und allgemeiner Lesehinweis sind in 20 Sprachen verfügbar.
+[PROP-01 und REG-XP-027](docs/linux-paritaet-2026-12-28.md#prop-01-und-reg-xp-027) übernehmen vorhandene Dropbox-, SMB- und lokale Belege.
+Die historische Abnahme bleibt bei 179 Abschlüssen und 12 Ausnahmen.
+
 [REG-DROP-06](docs/linux-paritaet-2026-12-28.md#reg-drop-06) – Eine langsame Prüfung des lokalen Zielordners
 lässt sich bei einem Cloud-Drop abbrechen. Nach der Wiederholung bleibt genau
 eine Kopie, die auch nach einem Neustart rückgängig gemacht werden kann.
