@@ -267,6 +267,25 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Gespeicherte iCloud-Sitzung
+
+**REG-XP-156.** Früheres Ubuntu-Paket mit simulierter Apple-Antwort HTTP 421. Beide zuvor geladenen Dateilisten geleert, Reparatur zum Apple-ID-Feld, Rückkehr nach Abbruch. Im neuen Paket bietet auch der Verbindungsdialog bei eindeutig abgelehnter Sitzung «Erneut anmelden» an. Temporäre Störungen erlauben eine erneute Prüfung.
+
+- Der frühere Paketlauf verwendete `902f5c0954a101dd5bb812b574878a0d25483fe3`, SHA-256
+  `8325947bfe513c13dde8f268e0a6f45ae3eed745cc98248e6fed4b58612ca9a8`. Der simulierte Grund «Invalid global session»
+  leerte beim Laden beide Bereiche und führte zur geführten Anmeldung.
+- Der aktuelle Linux-x86_64-Build `ea17afd8fc067c30cc22df71e0514a60a7fda5a2` hat
+  Paket-SHA-256 `b230a3334e93aab0113a55cbfd9d747dddb98ea69cc8888d9fe775aa59110180`. Im privaten Ubuntu-X11-Dialog verwendeten
+  die eingebetteten Paketmodule zwei synthetische gespeicherte Konten.
+  HTTP 421 mit Apples ausdrücklichem Sitzungsfehler bot «Erneut anmelden».
+  Bei HTTP 503 prüfte die Schaltfläche nur das gewählte Konto erneut.
+  Profile und lokale Konfiguration blieben unverändert. Der Test erfasste
+  den Aufruf des Assistenten. Die Gerätebestätigung wurde nicht ausgeführt.
+- Die sieben neuen Quellprüfungen deckten gültige Sitzung, HTTP 401,
+  zwei HTTP-421-Varianten, HTTP 403, 429 und 503 ab. Acht bestehende
+  Prüfungen zur Dateiliste und die Prüfung des Verbindungsdialogs bestanden.
+  Der Live-Nachweis für AUTH-06 bleibt separat offen.
+
 ## Dateisysteme und Vorschauen
 
 Die folgenden Linux-Nachweise stammen aus früheren Ubuntu-Paketläufen. Die Vorschau mit verzögerter HTTP-Antwort verwendet einen Testadapter. Dropbox wurde live geprüft. Für NTFS und exFAT kamen private Testabbilder zum Einsatz.
