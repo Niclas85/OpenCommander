@@ -5015,3 +5015,21 @@ Laufzeitsitzungen. Eine alte, nur im Schlüsselbund vorhandene
 Sitzung wurde dafür nicht geöffnet. Die eigenständige Startprüfung
 des entpackten Programms bestand separat.
 [Paketnachweis](linux-nachweise-2026-12-28/cloud-duplicate.json).
+
+Der ergänzende Live-Nachtest mit demselben Paket verwendete für
+pCloud EU zwei private Einträge, die dieselbe vorhandene und
+auf einen QA-Ordner begrenzte Sitzung nutzten. Die beiden
+echten Metadatenabfragen bestätigten den Treffer. Der Dialog
+wählte den bestehenden Ort und entfernte die temporäre Sitzung.
+Die Ausgangskonfiguration blieb unverändert. Der erste Lauf
+erreichte dieselben Dialogprüfungen, beendete den Desktop aber
+nicht innerhalb der zu kurzen Wartezeit des Testtreibers. Der
+Wiederholungslauf bestätigte zusätzlich das reguläre Schliessen.
+
+Die vorhandenen QA-Zugriffstokens für Google Drive und OneDrive
+wurden bei der ersten Metadatenabfrage jeweils mit HTTP 401
+abgewiesen. Für diese zwei Dienste fehlt der Live-Nachweis
+weiterhin. Der Lauf prüfte keine Token-Erneuerung und keine zwei
+unabhängigen Browser-Anmeldungen. Dropbox und iCloud waren nicht
+Teil dieses Nachtests.
+[Live-Nachweis](linux-nachweise-2026-12-28/cloud-duplicate-live.json).

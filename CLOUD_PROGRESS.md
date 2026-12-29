@@ -654,3 +654,8 @@ erst nach bestätigter Identität und mit denselben
 Verbindungseinstellungen. Andere Konten und Startordner
 bleiben separat speicherbar.
 [Nachweis](docs/linux-paritaet-2026-12-28.md#doppelte-cloud-anmeldungen-für-denselben-online-ort).
+
+pCloud EU hat den Vergleich zusätzlich mit zwei echten
+Metadatenabrufen bestätigt. Google Drive und OneDrive wiesen die
+vorhandenen QA-Zugriffstokens mit HTTP 401 ab.
+[Live-Nachweis](docs/linux-nachweise-2026-12-28/cloud-duplicate-live.json).

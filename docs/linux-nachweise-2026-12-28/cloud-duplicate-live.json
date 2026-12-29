@@ -1,0 +1,50 @@
+{
+  "scope": "Ubuntu X11, exact packaged dialog and provider modules; both entries copied the same pre-existing and scoped QA session for each provider. Only the read-only identity endpoint was contacted. No reauthorization, refresh, mount, or external file access.",
+  "package_commit": "4936b693e2fd8b21027a1035e1d23896f65b3a40",
+  "package_sha256": "9a02bea453b0e4a5507fe39a24f53071f5f3e1bab08dc0e496e3f015d92e6134",
+  "results": {
+    "pcloud_eu": {
+      "result": {
+        "copy_of_one_existing_scoped_session_per_entry": true,
+        "existing_profile_selected": true,
+        "existing_qa_profile_unchanged": true,
+        "live_metadata_requests": 2,
+        "no_mount_or_secret_store": true,
+        "only_read_only_userinfo": true,
+        "packaged_modules": [
+          "opencommander.cloud_account",
+          "opencommander.online_ui"
+        ],
+        "provider": "pCloud EU",
+        "status": "passed",
+        "temporary_session_removed": true
+      },
+      "driver_sha256": "79ebf1cd7b11badc6ec68a233169c2ec514ebf6d1e77ed4a0abc34695b6ea0d0",
+      "log_sha256": "e8036dc399ffe73183b8fa3a5fbf77ea314bba87a0fe3da4f5ca0b28107b772a"
+    },
+    "google_drive": {
+      "result": {
+        "status": "no live match",
+        "provider": "drive",
+        "http_status": [
+          401
+        ],
+        "storage_or_mount_blocked": true
+      },
+      "driver_sha256": "aa0995bbf6bc977335073a9525eda760183fdbf13e457785c76f4a34dd1f859e",
+      "log_sha256": "ca63c8fde4799a4158a61a8b9013322b5bcb9b508ca19b9f4be2f231f9abd9fb"
+    },
+    "onedrive": {
+      "result": {
+        "status": "no live match",
+        "provider": "onedrive",
+        "http_status": [
+          401
+        ],
+        "storage_or_mount_blocked": true
+      },
+      "driver_sha256": "aa0995bbf6bc977335073a9525eda760183fdbf13e457785c76f4a34dd1f859e",
+      "log_sha256": "61426e6b9e578466ddde2bf605bc473ff182ff9e8514c5e5878c6e932e9811b3"
+    }
+  }
+}
