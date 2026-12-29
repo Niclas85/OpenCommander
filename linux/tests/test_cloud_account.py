@@ -60,6 +60,10 @@ def test_apple_identity_uses_verified_session_namespace(monkeypatch):
     ('drive', {'user': {'emailAddress': 'same@example.invalid'}}, ()),
     ('onedrive', {'id': 'selected', 'owner': {'user': {'id': 'user123'}}}, ('user123', 'selected')),
     ('onedrive', {'id': 'other', 'owner': {'user': {'id': 'user123'}}}, ()),
+    ('onedrive', {'id': 'selected', 'driveType': 'personal', 'owner': {'user': {'displayName': 'QA'}}},
+     ('personal', 'selected')),
+    ('onedrive', {'id': 'other', 'driveType': 'personal'}, ()),
+    ('onedrive', {'id': 'selected', 'driveType': 'business'}, ()),
     ('dropbox', {'account_id': 'dbid:id', 'disabled': False,
                  'root_info': {'root_namespace_id': 'root', 'home_namespace_id': 'home'}}, ('dbid:id', 'root', 'home')),
     ('dropbox', {'account_id': 'dbid:id', 'disabled': False}, ()),
@@ -72,7 +76,8 @@ def test_provider_identity_requires_account_and_namespace(monkeypatch, kind, pay
             assert request.type == 'https'
             return io.BytesIO(json.dumps(payload).encode())
     monkeypatch.setattr(cloud_account, 'build_opener', lambda _: Opener())
-    section = dict(token='{"access_token":"fixture"}', drive_id='selected', hostname='eapi.pcloud.com')
+    section = dict(token='{"access_token":"fixture"}', drive_id='selected', drive_type='personal',
+                   hostname='eapi.pcloud.com')
     assert cloud_account.provider_identity(kind, section, 2) == expected
 
 

@@ -45,7 +45,8 @@ def _provider_response(kind, section, timeout, *, identify=False):
     elif kind == 'onedrive':
         if section.get('region', '') not in ('', 'global'):
             return {}
-        url = 'https://graph.microsoft.com/v1.0/me/drive?$select=owner,id'
+        fields = 'owner,id,driveType' if identify else 'owner,id'
+        url = f'https://graph.microsoft.com/v1.0/me/drive?$select={fields}'
     elif kind == 'dropbox':
         url = 'https://api.dropboxapi.com/2/users/get_current_account'
     else:
@@ -104,7 +105,12 @@ def provider_identity(kind, section, timeout):
     elif kind == 'onedrive':
         owner = payload.get('owner')
         user = owner.get('user') if isinstance(owner, dict) else None
-        identity = (user.get('id'), payload.get('id')) if isinstance(user, dict) else ()
+        if payload.get('driveType') == section.get('drive_type') == 'personal':
+            # /me/drive identifies the signed-in user's own personal drive.
+            # Graph may omit owner.user.id for a Microsoft consumer account.
+            identity = ('personal', payload.get('id'))
+        else:
+            identity = (user.get('id'), payload.get('id')) if isinstance(user, dict) else ()
     elif kind == 'dropbox':
         root = payload.get('root_info')
         identity = ((payload.get('account_id'), root.get('root_namespace_id'), root.get('home_namespace_id'))
