@@ -1353,3 +1353,33 @@ erzeugt der Generator den Katalog bytegleich. Die neue lokale Prüfung
 `test_linux_desktop_supplement_matches_shipped_catalog` bestand für 46
 Einträge in jeder der 20 Sprachen. Sie funktioniert auch ohne die ältere
 macOS-Git-Historie. Die ausgelieferten Texte blieben gleich.
+
+## AUTH-08 mit OneDrive am 29. Dezember
+
+[GitHub 0ff6f725](https://github.com/Niclas85/OpenCommander/commit/0ff6f725c37167263a1d3ac6a1cf529bb113b4ea)
+und lokaler Build `958a1fd689f9194039b28516bd6f33e642029cc6` haben denselben
+Git-Baum `5b5d434ebd64efb7e93b94b23eb743b3d692f840`. SHA-256 des lokal
+gebauten und entpackten Linux-x86_64-Archivs 0.3.25rc15
+`bd0feaf92e2134746f5e927215d0cb29103d92d9f841ab898ba2cd83ec842025`.
+
+Das Paket lief unter Ubuntu in einem eigenen Xvfb mit 1440 × 900 Pixeln.
+Die Sitzungskopie der auf den QA-Ordner beschränkten Verbindung lag auf
+tmpfs. Die App zeigte den OneDrive-Eintrag unter «Connections» als aktiv.
+Nach Auswahl und «Remove shortcut only» nannte die Bestätigung den richtigen
+Testeintrag. Nach «Yes» war die gespeicherte Liste leer. Auch nach Schliessen
+und erneutem Öffnen der Verwaltung mit Strg+K fehlte die Verknüpfung.
+Es erschien keine Anmeldeaufforderung.
+
+Eine unabhängige Sitzung las die vorhandene synthetische Kontrolldatei vor
+und nach dem Entfernen sowie nach erneutem Öffnen der Verwaltung. Die
+OneDrive-ID blieb gleich, ebenso SHA-256
+`a986223c93efbec64bd4d463949d0bee218e20a391356cd1cd4781187a7a0337`.
+Die ursprüngliche Verbindungskonfiguration blieb bytegleich.
+Die isolierte Sitzung meldete Fehler beim Desktopportal. Der Test nutzte
+die direkte OneDrive-Verbindung und benötigte weder Portal noch Mount.
+Der Rechner wurde nicht neu gestartet.
+
+Zusammen mit dem [Umbenennen und Neustart](#auth-08-mit-zwei-gespeicherten-verknüpfungen)
+und dem [Wechsel der Auswahl](#auth-08-beim-wechsel-zwischen-zwei-konten)
+ist AUTH-08 vollständig belegt. Die ältere OneDrive-Prüfung auf a0b4b919
+wird dafür nicht erneut gezählt.

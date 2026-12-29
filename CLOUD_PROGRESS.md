@@ -49,7 +49,9 @@ Schliessanforderung auf [4a29dcf3](https://github.com/Niclas85/OpenCommander/act
 auf f56d0844 mit je zwei synthetischen Drive- und WebDAV-Einträgen im
 installierten Paket bestanden. Auf 4a29dcf3 blieb nach Entfernen der
 Verknüpfung eine erneuerte Testsitzung im privaten GNOME-Schlüsselbund
-erhalten. AUTH-08 bleibt bis zur Kontrolle der Cloud-Dateien ein Teilnachweis.
+erhalten. [AUTH-08 mit OneDrive](docs/linux-paritaet-2026-12-28.md#auth-08-mit-onedrive-am-29-dezember)
+ist zusammen mit den früheren Teilprüfungen bestanden. Das Entfernen der
+privaten Verknüpfung erhielt Datei-ID, SHA-256 und ursprüngliche Konfiguration.
 
 [AUTH-08](docs/linux-paritaet-2026-12-28.md#auth-08-mit-zwei-gespeicherten-verknüpfungen)
 mit zwei synthetischen Einträgen im installierten Paket geprüft. Die
