@@ -11808,9 +11808,11 @@ def test_preview_removal_uses_the_cloud_provider_trash(window, app, monkeypatch,
     viewer.show()
     assert viewer.delete_button.text() == window.tr_key('provider_trash')
     wait(app, lambda: not viewer.current_image.isNull())
+    completed = QSignalSpy(window.operation_finished)
     viewer.delete_button.click()
-    wait(app, lambda: bool(window.engine.history))
-    assert calls[0][-3:] == ['deletefile', '--', 'oc_preview:Test.png']
+    wait(app, lambda: completed.count() == 1)
+    assert completed.at(0)[0] is None
+    assert len(calls) == 1 and calls[0][-3:] == ['deletefile', '--', 'oc_preview:Test.png']
     assert window.engine.history[-1]['label'] == 'provider_trash' and photo.read_bytes() == original
 
 
@@ -15829,6 +15831,64 @@ def test_publisher_google_client_removes_console_setup_from_user_flow(window,app
     dialog.state='';dialog.close()
 
 
+def test_icloud_restart_discards_unsubmitted_code(window, app):
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.start_new('iclouddrive')
+    dialog.profile = dict(id='oc_fixture', kind='iclouddrive', name='iCloud')
+    dialog.cloud_auth = True
+    dialog.question({'State': '2fa_do', 'Option': {'Name': 'config_2fa'}})
+    dialog.answer.setEditText('synthetic-only')
+    assert dialog.restart_button.isVisible() and dialog.answer.currentText()
+    dialog.restart_button.click()
+    assert not dialog.state and not dialog.auth_option_name
+    assert dialog.answer.isHidden() and not dialog.answer.currentText()
+    assert not dialog.password_default and not dialog.answer_is_password
+    assert not window.online_profiles
+    dialog.close()
+
+
+@pytest.mark.parametrize('failure,key', [
+    ('Trust token expired', 'icloud_error_expired'),
+    ('RequestPCS: waiting for device approval', 'icloud_error_web_access'),
+    ('HTTP 429 Retry-After: 45', 'icloud_error_limit'),
+    ('HTTP 503 Retry-After: 45', 'icloud_error_unavailable'),
+])
+def test_async_icloud_reset_and_provider_change(window, app, monkeypatch, failure, key):
+    from opencommander import online_ui
+    from opencommander.cloud_config import ICloudLoginError
+
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.start_new('iclouddrive')
+    dialog.profile = dict(id='oc_fixture', kind='iclouddrive', name='iCloud')
+    dialog.cloud_auth = True
+    dialog.question({'State': '2fa_do', 'Option': {'Name': 'config_2fa'}})
+    dialog.answer.setEditText('synthetic-only')
+
+    def failed(*args, **kwargs):
+        raise ICloudLoginError(failure + ' internal-detail')
+
+    monkeypatch.setattr(online_ui, 'command_json', failed)
+    dialog.next_button.click()
+    wait(app, lambda: not dialog.pending)
+    assert not dialog.state and not dialog.auth_option_name
+    assert dialog.answer.isHidden() and not dialog.answer.currentText()
+    assert 'internal-detail' not in dialog.status.text() and 'synthetic-only' not in dialog.status.text()
+    assert window.tr_key(key) in dialog.status.text()
+    assert dialog.provider.isEnabled() and not dialog.icloud_sms_button.isVisible()
+    limited = 'Retry-After' in failure
+    assert dialog.next_button.isEnabled() != limited
+    dialog.start_new('dropbox')
+    assert dialog.next_button.isEnabled() and not dialog.status.text()
+    dialog.start_new('iclouddrive')
+    assert dialog.next_button.isEnabled() != limited
+    if limited:
+        assert dialog.icloud_sms_timer.isActive() and ' s)' in dialog.next_button.text()
+    assert not window.online_profiles
+    dialog.close()
+
+
 def test_icloud_assistant_explains_personal_account_sms_and_web_access(window,app):
     window.online_locations();dialog=window.online_dialog
     dialog.provider.setCurrentIndex(dialog.provider.findData('iclouddrive'))
@@ -15899,6 +15959,7 @@ def test_oauth_provider_switch_clears_other_provider_identity_and_invalid_id_is_
     ('HTTP 503', 'nicht verfügbar'),
 ])
 def test_icloud_wizard_rejects_stale_questions(window, app, error, expected):
+    window.language = 'de'
     window.online_locations()
     dialog = window.online_dialog
     dialog.provider.setCurrentIndex(dialog.provider.findData('iclouddrive'))

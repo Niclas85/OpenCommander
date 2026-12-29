@@ -758,36 +758,6 @@ def format_fields(value, fields):
 
 
 ICLOUD_SETUP = {
-    'icloud_error_web_access': (
-        'Autorisez l’accès aux données iCloud sur le Web sur votre appareil Apple et confirmez la demande.',
-        'اسمح بالوصول إلى بيانات iCloud على الويب من جهاز Apple ووافق على الطلب.',
-        '请在 Apple 设备上允许通过网页访问 iCloud 数据，并确认访问请求。',
-    ),
-    'icloud_error_expired': (
-        'La session iCloud a expiré. Reconnectez-vous avec votre identifiant Apple et saisissez un nouveau code.',
-        'انتهت جلسة iCloud. سجّل الدخول مجددًا باستخدام حساب Apple وأدخل رمز تحقق جديدًا.',
-        'iCloud 会话已过期。请使用 Apple 账户重新登录并输入新的验证码。',
-    ),
-    'icloud_error_rejected': (
-        'Apple a refusé la connexion. Choisissez « Recommencer la connexion » puis saisissez votre identifiant Apple et votre mot de passe habituel. La session du navigateur est distincte.',
-        'رفضت Apple تسجيل الدخول. اختر «بدء تسجيل دخول جديد» ثم أدخل حساب Apple وكلمة السر المعتادة. جلسة المتصفح منفصلة.',
-        'Apple 拒绝了登录请求。请选择“重新登录”并输入 Apple 账户和常用密码。浏览器会话无法用于应用登录。',
-    ),
-    'icloud_error_missing_id': (
-        'Saisissez votre identifiant Apple.',
-        'أدخل حساب Apple.',
-        '请输入 Apple 账户。',
-    ),
-    'icloud_error_invalid_password': (
-        'Le mot de passe enregistré est invalide. Saisissez à nouveau votre mot de passe Apple habituel.',
-        'كلمة السر المحفوظة غير صالحة. أدخل كلمة سر حساب Apple المعتادة من جديد.',
-        '保存的密码无效。请重新输入 Apple 账户的常用密码。',
-    ),
-    'icloud_error_failed': (
-        'Échec de la connexion à iCloud. Vérifiez votre identifiant Apple, votre mot de passe habituel et l’accès web, puis choisissez « Recommencer la connexion ».',
-        'تعذّر تسجيل الدخول إلى iCloud. تحقق من حساب Apple وكلمة السر المعتادة والوصول عبر الويب، ثم اختر «بدء تسجيل دخول جديد».',
-        'iCloud 登录失败。请检查 Apple 账户、常用密码和网页访问权限，然后选择“重新登录”。',
-    ),
     'icloud_title': (
         'Emplacements en ligne',
         'المواقع عبر الإنترنت',
@@ -1106,18 +1076,6 @@ DESKTOP_STATUS_TEXT = {
          'Kontrollerar målnamnen…', 'Avbryt sökvägskontroll', 'Sökvägskontrollen avbröts.'),
 }
 
-ICLOUD_ERRORS_KEYS = ('icloud_error_network', 'icloud_error_credentials', 'icloud_error_limit', 'icloud_error_unavailable')
-ICLOUD_ERRORS_TEXT = {
-    'fr': ('Vérifiez votre connexion réseau et réessayez de vous connecter à iCloud.',
-         'Identifiant Apple ou mot de passe incorrect. Reconnectez-vous.',
-         'Trop de demandes. Veuillez patienter.', 'iCloud est temporairement indisponible. Réessayez.'),
-    'zh-Hans': ('请检查网络连接，然后重试 iCloud。', 'Apple 账户或密码错误。请重新登录。', '请求过多，请稍候。', 'iCloud 暂时不可用。请重试。'),
-    'ar': ('تحقّق من اتصال الشبكة وحاول الاتصال بـ iCloud مجددًا.',
-         'حساب Apple أو كلمة السر غير صحيحة. سجّل الدخول مجددًا.', 'طلبات كثيرة جدًا. يُرجى الانتظار.',
-         'خدمة iCloud غير متاحة مؤقتًا. حاول مجددًا.'),
-}
-
-
 HANDBOOK_KEYS = (
     'help_handbook_intro', 'help_chapter_start', 'help_chapter_shortcuts', 'help_chapter_cloud',
     'help_chapter_transfers', 'help_chapter_troubleshooting', 'help_missing_handbook', 'help_search_handbook',
@@ -1304,8 +1262,6 @@ def build():
             ordered_messages[key] = value
             if key == 'connection_add':
                 ordered_messages['connection_linux_accounts'] = status.pop('connection_linux_accounts')
-            if key == 'icloud_error_web_access' and code in ICLOUD_ERRORS_TEXT:
-                ordered_messages.update(zip(ICLOUD_ERRORS_KEYS, ICLOUD_ERRORS_TEXT[code], strict=True))
             for addition in DESKTOP_ADDITIONS_AFTER.get(key, ()):
                 ordered_messages[addition] = desktop[addition]
         ordered_messages.update(status)

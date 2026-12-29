@@ -46,7 +46,17 @@
     "cancel_loading": "Laden abbrechen",
     "manage_saved_connection": "Verbindung verwalten",
     "server_ftp_warning": "FTP überträgt Passwort und Dateien unverschlüsselt. Verwende nach Möglichkeit SFTP oder FTPS.",
-    "webdav_already_saved": "Dieser WebDAV-Zugang ist bereits gespeichert. Wähle ihn in den gespeicherten Verbindungen aus."
+    "webdav_already_saved": "Dieser WebDAV-Zugang ist bereits gespeichert. Wähle ihn in den gespeicherten Verbindungen aus.",
+    "icloud_error_network": "Netzwerk prüfen und iCloud erneut versuchen.",
+    "icloud_error_credentials": "Apple-ID oder Passwort falsch. Erneut anmelden.",
+    "icloud_error_limit": "Zu viele Anfragen. Bitte warten.",
+    "icloud_error_unavailable": "iCloud ist vorübergehend nicht verfügbar. Erneut versuchen.",
+    "icloud_error_web_access": "Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Anfrage bestätigen.",
+    "icloud_error_expired": "iCloud-Sitzung abgelaufen. Erneut mit der Apple-ID anmelden und einen neuen Bestätigungscode eingeben.",
+    "icloud_error_rejected": "Apple hat die Anmeldung abgelehnt (HTTP 401). Neue Anmeldung mit Apple-ID und regulärem Passwort beginnen. Eine Browser-Anmeldung genügt nicht.",
+    "icloud_error_missing_id": "Apple-ID eingeben.",
+    "icloud_error_invalid_password": "Gespeichertes Passwort ungültig. Reguläres Apple-Passwort erneut eingeben.",
+    "icloud_error_failed": "iCloud-Anmeldung fehlgeschlagen. Apple-ID, Passwort und Webzugriff prüfen und neu anmelden."
   },
   "en": {
     "properties_archive_readonly": "read-only",
@@ -95,7 +105,17 @@
     "cancel_loading": "Cancel loading",
     "manage_saved_connection": "Manage connection",
     "server_ftp_warning": "FTP sends your password and files without encryption. Use SFTP or FTPS if possible.",
-    "webdav_already_saved": "This WebDAV connection is already saved. Select it in saved connections."
+    "webdav_already_saved": "This WebDAV connection is already saved. Select it in saved connections.",
+    "icloud_error_network": "Check your network and try iCloud again.",
+    "icloud_error_credentials": "Incorrect Apple ID or password. Sign in again.",
+    "icloud_error_limit": "Too many requests. Please wait.",
+    "icloud_error_unavailable": "iCloud is temporarily unavailable. Try again.",
+    "icloud_error_web_access": "Allow web access to iCloud data on your Apple device and approve the request.",
+    "icloud_error_expired": "Your iCloud session expired. Sign in again with your Apple ID and enter a new verification code.",
+    "icloud_error_rejected": "Apple rejected the sign-in (HTTP 401). Start again with your Apple ID and regular password. Signing in through a browser alone is insufficient.",
+    "icloud_error_missing_id": "Enter your Apple ID.",
+    "icloud_error_invalid_password": "Saved password invalid. Enter your regular Apple password again.",
+    "icloud_error_failed": "Could not sign in to iCloud. Check your Apple ID, password and web access, then sign in again."
   },
   "fr": {
     "properties_archive_readonly": "lecture seule",
@@ -144,7 +164,17 @@
     "cancel_loading": "Annuler le chargement",
     "manage_saved_connection": "Gérer la connexion",
     "server_ftp_warning": "FTP transmet votre mot de passe et vos fichiers sans chiffrement. Utilisez SFTP ou FTPS si possible.",
-    "webdav_already_saved": "Cette connexion WebDAV est déjà enregistrée. Sélectionnez-la dans les connexions enregistrées."
+    "webdav_already_saved": "Cette connexion WebDAV est déjà enregistrée. Sélectionnez-la dans les connexions enregistrées.",
+    "icloud_error_network": "Vérifiez votre connexion réseau et réessayez de vous connecter à iCloud.",
+    "icloud_error_credentials": "Identifiant Apple ou mot de passe incorrect. Reconnectez-vous.",
+    "icloud_error_limit": "Trop de demandes. Veuillez patienter.",
+    "icloud_error_unavailable": "iCloud est temporairement indisponible. Réessayez.",
+    "icloud_error_web_access": "Autorisez l’accès aux données iCloud sur le Web sur votre appareil Apple et confirmez la demande.",
+    "icloud_error_expired": "La session iCloud a expiré. Reconnectez-vous avec votre identifiant Apple et saisissez un nouveau code.",
+    "icloud_error_rejected": "Apple a refusé la connexion. Choisissez « Recommencer la connexion » puis saisissez votre identifiant Apple et votre mot de passe habituel. La session du navigateur est distincte.",
+    "icloud_error_missing_id": "Saisissez votre identifiant Apple.",
+    "icloud_error_invalid_password": "Le mot de passe enregistré est invalide. Saisissez à nouveau votre mot de passe Apple habituel.",
+    "icloud_error_failed": "Échec de la connexion à iCloud. Vérifiez votre identifiant Apple, votre mot de passe habituel et l’accès web, puis choisissez « Recommencer la connexion »."
   },
   "es": {
     "properties_archive_readonly": "solo lectura",
@@ -193,7 +223,17 @@
     "cancel_loading": "Cancelar la carga",
     "manage_saved_connection": "Gestionar conexión",
     "server_ftp_warning": "FTP envía la contraseña y los archivos sin cifrar. Si es posible, usa SFTP o FTPS.",
-    "webdav_already_saved": "Esta conexión WebDAV ya está guardada. Selecciónala en las conexiones guardadas."
+    "webdav_already_saved": "Esta conexión WebDAV ya está guardada. Selecciónala en las conexiones guardadas.",
+    "icloud_error_network": "Comprueba la red y vuelve a intentar conectar con iCloud.",
+    "icloud_error_credentials": "El ID de Apple o la contraseña son incorrectos. Vuelve a iniciar sesión.",
+    "icloud_error_limit": "Demasiadas solicitudes. Espera un momento.",
+    "icloud_error_unavailable": "iCloud no está disponible temporalmente. Inténtalo de nuevo.",
+    "icloud_error_web_access": "Permite el acceso web a los datos de iCloud en tu dispositivo Apple y confirma la solicitud.",
+    "icloud_error_expired": "La sesión de iCloud ha caducado. Inicia sesión de nuevo e introduce un código de verificación nuevo.",
+    "icloud_error_rejected": "Apple rechazó el inicio de sesión (HTTP 401). Vuelve a empezar con tu ID de Apple y contraseña habitual.",
+    "icloud_error_missing_id": "Introduce tu ID de Apple.",
+    "icloud_error_invalid_password": "La contraseña guardada no es válida. Introduce de nuevo tu contraseña habitual de Apple.",
+    "icloud_error_failed": "No se pudo iniciar sesión en iCloud. Comprueba tu ID de Apple, la contraseña y el acceso web e inténtalo de nuevo."
   },
   "it": {
     "properties_archive_readonly": "sola lettura",
@@ -242,7 +282,17 @@
     "cancel_loading": "Annulla caricamento",
     "manage_saved_connection": "Gestisci connessione",
     "server_ftp_warning": "FTP invia la password e i file senza crittografia. Se possibile, usa SFTP o FTPS.",
-    "webdav_already_saved": "Questa connessione WebDAV è già salvata. Selezionala tra le connessioni salvate."
+    "webdav_already_saved": "Questa connessione WebDAV è già salvata. Selezionala tra le connessioni salvate.",
+    "icloud_error_network": "Controlla la rete e riprova a connetterti a iCloud.",
+    "icloud_error_credentials": "ID Apple o password errati. Accedi di nuovo.",
+    "icloud_error_limit": "Troppe richieste. Attendi.",
+    "icloud_error_unavailable": "iCloud è temporaneamente non disponibile. Riprova.",
+    "icloud_error_web_access": "Consenti l’accesso web ai dati di iCloud sul dispositivo Apple e conferma la richiesta.",
+    "icloud_error_expired": "Sessione iCloud scaduta. Accedi di nuovo e inserisci un nuovo codice di verifica.",
+    "icloud_error_rejected": "Apple ha rifiutato l’accesso (HTTP 401). Ricomincia con il tuo ID Apple e la password abituale.",
+    "icloud_error_missing_id": "Inserisci il tuo ID Apple.",
+    "icloud_error_invalid_password": "Password salvata non valida. Inserisci nuovamente la password abituale di Apple.",
+    "icloud_error_failed": "Accesso a iCloud non riuscito. Controlla ID Apple, password e accesso web e riprova."
   },
   "pt": {
     "properties_archive_readonly": "só de leitura",
@@ -291,7 +341,17 @@
     "cancel_loading": "Cancelar carregamento",
     "manage_saved_connection": "Gerir ligação",
     "server_ftp_warning": "O FTP envia a palavra-passe e os ficheiros sem encriptação. Se possível, utilize SFTP ou FTPS.",
-    "webdav_already_saved": "Esta ligação WebDAV já está guardada. Selecione-a nas ligações guardadas."
+    "webdav_already_saved": "Esta ligação WebDAV já está guardada. Selecione-a nas ligações guardadas.",
+    "icloud_error_network": "Verifique a rede e tente ligar ao iCloud novamente.",
+    "icloud_error_credentials": "ID Apple ou palavra-passe incorretos. Inicie sessão novamente.",
+    "icloud_error_limit": "Demasiados pedidos. Aguarde.",
+    "icloud_error_unavailable": "O iCloud está temporariamente indisponível. Tente novamente.",
+    "icloud_error_web_access": "Permita o acesso web aos dados do iCloud no dispositivo Apple e confirme o pedido.",
+    "icloud_error_expired": "A sessão do iCloud expirou. Inicie sessão novamente e introduza um novo código de verificação.",
+    "icloud_error_rejected": "A Apple recusou o início de sessão (HTTP 401). Recomece com o ID Apple e a palavra-passe habitual.",
+    "icloud_error_missing_id": "Introduza o ID Apple.",
+    "icloud_error_invalid_password": "A palavra-passe guardada é inválida. Introduza a palavra-passe habitual da Apple.",
+    "icloud_error_failed": "Falha ao iniciar sessão no iCloud. Verifique o ID Apple, a palavra-passe e o acesso web e tente novamente."
   },
   "nl": {
     "properties_archive_readonly": "alleen-lezen",
@@ -340,7 +400,17 @@
     "cancel_loading": "Laden annuleren",
     "manage_saved_connection": "Verbinding beheren",
     "server_ftp_warning": "FTP verstuurt je wachtwoord en bestanden zonder versleuteling. Gebruik indien mogelijk SFTP of FTPS.",
-    "webdav_already_saved": "Deze WebDAV-verbinding is al opgeslagen. Selecteer deze bij de opgeslagen verbindingen."
+    "webdav_already_saved": "Deze WebDAV-verbinding is al opgeslagen. Selecteer deze bij de opgeslagen verbindingen.",
+    "icloud_error_network": "Controleer je netwerk en probeer iCloud opnieuw.",
+    "icloud_error_credentials": "Onjuist Apple ID of wachtwoord. Log opnieuw in.",
+    "icloud_error_limit": "Te veel verzoeken. Wacht even.",
+    "icloud_error_unavailable": "iCloud is tijdelijk niet beschikbaar. Probeer het opnieuw.",
+    "icloud_error_web_access": "Sta op je Apple apparaat webtoegang tot iCloud-gegevens toe en bevestig het verzoek.",
+    "icloud_error_expired": "Je iCloud-sessie is verlopen. Log opnieuw in en voer een nieuwe verificatiecode in.",
+    "icloud_error_rejected": "Apple heeft de aanmelding geweigerd (HTTP 401). Begin opnieuw met je Apple ID en gebruikelijke wachtwoord.",
+    "icloud_error_missing_id": "Voer je Apple ID in.",
+    "icloud_error_invalid_password": "Het bewaarde wachtwoord is ongeldig. Voer je gewone Apple wachtwoord opnieuw in.",
+    "icloud_error_failed": "Inloggen bij iCloud is mislukt. Controleer je Apple ID, wachtwoord en webtoegang en probeer het opnieuw."
   },
   "zh-Hans": {
     "properties_archive_readonly": "只读",
@@ -389,7 +459,17 @@
     "cancel_loading": "取消加载",
     "manage_saved_connection": "管理连接",
     "server_ftp_warning": "FTP 会以明文传输密码和文件。请尽量使用 SFTP 或 FTPS。",
-    "webdav_already_saved": "此 WebDAV 连接已保存。请在已保存的连接中选择它。"
+    "webdav_already_saved": "此 WebDAV 连接已保存。请在已保存的连接中选择它。",
+    "icloud_error_network": "请检查网络连接，然后重试 iCloud。",
+    "icloud_error_credentials": "Apple 账户或密码错误。请重新登录。",
+    "icloud_error_limit": "请求过多，请稍候。",
+    "icloud_error_unavailable": "iCloud 暂时不可用。请重试。",
+    "icloud_error_web_access": "请在 Apple 设备上允许通过网页访问 iCloud 数据，并确认访问请求。",
+    "icloud_error_expired": "iCloud 会话已过期。请使用 Apple 账户重新登录并输入新的验证码。",
+    "icloud_error_rejected": "Apple 拒绝了登录请求。请选择“重新登录”并输入 Apple 账户和常用密码。浏览器会话无法用于应用登录。",
+    "icloud_error_missing_id": "请输入 Apple 账户。",
+    "icloud_error_invalid_password": "保存的密码无效。请重新输入 Apple 账户的常用密码。",
+    "icloud_error_failed": "iCloud 登录失败。请检查 Apple 账户、常用密码和网页访问权限，然后选择“重新登录”。"
   },
   "ja": {
     "properties_archive_readonly": "読み取り専用",
@@ -438,7 +518,17 @@
     "cancel_loading": "読み込みをキャンセル",
     "manage_saved_connection": "接続を管理",
     "server_ftp_warning": "FTP はパスワードとファイルを暗号化せずに送信します。可能であれば SFTP または FTPS を使用してください。",
-    "webdav_already_saved": "この WebDAV 接続は保存済みです。保存済みの接続から選択してください。"
+    "webdav_already_saved": "この WebDAV 接続は保存済みです。保存済みの接続から選択してください。",
+    "icloud_error_network": "ネットワークを確認し、iCloud への接続を再試行してください。",
+    "icloud_error_credentials": "Apple ID またはパスワードが違います。もう一度サインインしてください。",
+    "icloud_error_limit": "リクエストが多すぎます。しばらくお待ちください。",
+    "icloud_error_unavailable": "現在 iCloud を利用できません。後でもう一度お試しください。",
+    "icloud_error_web_access": "Apple デバイスで iCloud データへの Web アクセスを許可し、リクエストを承認してください。",
+    "icloud_error_expired": "iCloud セッションの期限が切れました。再度サインインし、新しい確認コードを入力してください。",
+    "icloud_error_rejected": "Apple がサインインを拒否しました（HTTP 401）。Apple ID と通常のパスワードでやり直してください。",
+    "icloud_error_missing_id": "Apple ID を入力してください。",
+    "icloud_error_invalid_password": "保存したパスワードが無効です。通常の Apple パスワードを再入力してください。",
+    "icloud_error_failed": "iCloud にサインインできませんでした。Apple ID、パスワード、Web アクセスを確認して再試行してください。"
   },
   "ko": {
     "properties_archive_readonly": "읽기 전용",
@@ -487,7 +577,17 @@
     "cancel_loading": "불러오기 취소",
     "manage_saved_connection": "연결 관리",
     "server_ftp_warning": "FTP는 비밀번호와 파일을 암호화하지 않고 전송합니다. 가능하면 SFTP 또는 FTPS를 사용하세요.",
-    "webdav_already_saved": "이 WebDAV 연결은 이미 저장되어 있습니다. 저장된 연결에서 선택하세요."
+    "webdav_already_saved": "이 WebDAV 연결은 이미 저장되어 있습니다. 저장된 연결에서 선택하세요.",
+    "icloud_error_network": "네트워크를 확인한 후 iCloud에 다시 연결하세요.",
+    "icloud_error_credentials": "Apple ID 또는 암호가 올바르지 않습니다. 다시 로그인하세요.",
+    "icloud_error_limit": "요청이 너무 많습니다. 잠시 기다려 주세요.",
+    "icloud_error_unavailable": "일시적으로 iCloud를 사용할 수 없습니다. 다시 시도하세요.",
+    "icloud_error_web_access": "Apple 기기에서 iCloud 데이터에 대한 웹 접근을 허용하고 요청을 승인하세요.",
+    "icloud_error_expired": "iCloud 세션이 만료되었습니다. 다시 로그인하고 새 확인 코드를 입력하세요.",
+    "icloud_error_rejected": "Apple이 로그인을 거부했습니다(HTTP 401). Apple ID와 평소 사용하는 암호로 다시 시작하세요.",
+    "icloud_error_missing_id": "Apple ID를 입력하세요.",
+    "icloud_error_invalid_password": "저장된 암호가 유효하지 않습니다. 평소 사용하는 Apple 암호를 다시 입력하세요.",
+    "icloud_error_failed": "iCloud 로그인에 실패했습니다. Apple ID, 암호 및 웹 접근을 확인하고 다시 시도하세요."
   },
   "ar": {
     "properties_archive_readonly": "للقراءة فقط",
@@ -536,7 +636,17 @@
     "cancel_loading": "إلغاء التحميل",
     "manage_saved_connection": "إدارة الاتصال",
     "server_ftp_warning": "يرسل FTP كلمة المرور والملفات دون تشفير. استخدم SFTP أو FTPS إن أمكن.",
-    "webdav_already_saved": "اتصال WebDAV هذا محفوظ بالفعل. اختره من الاتصالات المحفوظة."
+    "webdav_already_saved": "اتصال WebDAV هذا محفوظ بالفعل. اختره من الاتصالات المحفوظة.",
+    "icloud_error_network": "تحقّق من اتصال الشبكة وحاول الاتصال بـ iCloud مجددًا.",
+    "icloud_error_credentials": "حساب Apple أو كلمة السر غير صحيحة. سجّل الدخول مجددًا.",
+    "icloud_error_limit": "طلبات كثيرة جدًا. يُرجى الانتظار.",
+    "icloud_error_unavailable": "خدمة iCloud غير متاحة مؤقتًا. حاول مجددًا.",
+    "icloud_error_web_access": "اسمح بالوصول إلى بيانات iCloud على الويب من جهاز Apple ووافق على الطلب.",
+    "icloud_error_expired": "انتهت جلسة iCloud. سجّل الدخول مجددًا باستخدام حساب Apple وأدخل رمز تحقق جديدًا.",
+    "icloud_error_rejected": "رفضت Apple تسجيل الدخول. اختر «بدء تسجيل دخول جديد» ثم أدخل حساب Apple وكلمة السر المعتادة. جلسة المتصفح منفصلة.",
+    "icloud_error_missing_id": "أدخل حساب Apple.",
+    "icloud_error_invalid_password": "كلمة السر المحفوظة غير صالحة. أدخل كلمة سر حساب Apple المعتادة من جديد.",
+    "icloud_error_failed": "تعذّر تسجيل الدخول إلى iCloud. تحقق من حساب Apple وكلمة السر المعتادة والوصول عبر الويب، ثم اختر «بدء تسجيل دخول جديد»."
   },
   "hi": {
     "properties_archive_readonly": "केवल पढ़ने योग्य",
@@ -585,7 +695,17 @@
     "cancel_loading": "लोड करना रद्द करें",
     "manage_saved_connection": "कनेक्शन प्रबंधित करें",
     "server_ftp_warning": "FTP पासवर्ड और फ़ाइलें बिना एन्क्रिप्शन के भेजता है। हो सके तो SFTP या FTPS का उपयोग करें।",
-    "webdav_already_saved": "यह WebDAV कनेक्शन पहले से सहेजा गया है। इसे सहेजे गए कनेक्शन में चुनें।"
+    "webdav_already_saved": "यह WebDAV कनेक्शन पहले से सहेजा गया है। इसे सहेजे गए कनेक्शन में चुनें।",
+    "icloud_error_network": "नेटवर्क जाँचें और iCloud से फिर जुड़ें।",
+    "icloud_error_credentials": "Apple ID या पासवर्ड गलत है। फिर साइन इन करें।",
+    "icloud_error_limit": "बहुत अधिक अनुरोध हैं। कृपया प्रतीक्षा करें।",
+    "icloud_error_unavailable": "iCloud अभी उपलब्ध नहीं है। फिर प्रयास करें।",
+    "icloud_error_web_access": "अपने Apple डिवाइस पर iCloud डेटा के लिए वेब ऐक्सेस चालू करें और अनुरोध स्वीकार करें।",
+    "icloud_error_expired": "iCloud सत्र समाप्त हो गया है। फिर साइन इन करें और नया सत्यापन कोड डालें।",
+    "icloud_error_rejected": "Apple ने साइन इन अस्वीकार कर दिया (HTTP 401)। अपनी Apple ID और सामान्य पासवर्ड से फिर शुरू करें।",
+    "icloud_error_missing_id": "अपनी Apple ID डालें।",
+    "icloud_error_invalid_password": "सहेजा पासवर्ड अमान्य है। अपना सामान्य Apple पासवर्ड फिर डालें।",
+    "icloud_error_failed": "iCloud में साइन इन नहीं हुआ। Apple ID, पासवर्ड और वेब ऐक्सेस जाँचकर फिर प्रयास करें।"
   },
   "ru": {
     "properties_archive_readonly": "Только чтение",
@@ -634,7 +754,17 @@
     "cancel_loading": "Отменить загрузку",
     "manage_saved_connection": "Управление подключением",
     "server_ftp_warning": "FTP передаёт пароль и файлы без шифрования. По возможности используйте SFTP или FTPS.",
-    "webdav_already_saved": "Это подключение WebDAV уже сохранено. Выберите его в списке сохранённых подключений."
+    "webdav_already_saved": "Это подключение WebDAV уже сохранено. Выберите его в списке сохранённых подключений.",
+    "icloud_error_network": "Проверьте сеть и повторите подключение к iCloud.",
+    "icloud_error_credentials": "Неверный Apple ID или пароль. Войдите снова.",
+    "icloud_error_limit": "Слишком много запросов. Подождите.",
+    "icloud_error_unavailable": "Сервис iCloud временно недоступен. Повторите попытку.",
+    "icloud_error_web_access": "Разрешите веб-доступ к данным iCloud на устройстве Apple и подтвердите запрос.",
+    "icloud_error_expired": "Сеанс iCloud истёк. Войдите снова и введите новый код проверки.",
+    "icloud_error_rejected": "Apple отклонила вход (HTTP 401). Начните заново с Apple ID и обычным паролем.",
+    "icloud_error_missing_id": "Введите Apple ID.",
+    "icloud_error_invalid_password": "Сохранённый пароль недействителен. Снова введите обычный пароль Apple.",
+    "icloud_error_failed": "Не удалось войти в iCloud. Проверьте Apple ID, пароль и веб-доступ и повторите попытку."
   },
   "tr": {
     "properties_archive_readonly": "Salt okunur",
@@ -683,7 +813,17 @@
     "cancel_loading": "Yüklemeyi iptal et",
     "manage_saved_connection": "Bağlantıyı yönet",
     "server_ftp_warning": "FTP, parolanızı ve dosyalarınızı şifrelemeden gönderir. Mümkünse SFTP veya FTPS kullanın.",
-    "webdav_already_saved": "Bu WebDAV bağlantısı zaten kayıtlı. Kayıtlı bağlantılardan seçin."
+    "webdav_already_saved": "Bu WebDAV bağlantısı zaten kayıtlı. Kayıtlı bağlantılardan seçin.",
+    "icloud_error_network": "Ağ bağlantısını kontrol edip iCloud’u tekrar deneyin.",
+    "icloud_error_credentials": "Apple Kimliği veya parola yanlış. Yeniden giriş yapın.",
+    "icloud_error_limit": "Çok fazla istek var. Lütfen bekleyin.",
+    "icloud_error_unavailable": "iCloud geçici olarak kullanılamıyor. Tekrar deneyin.",
+    "icloud_error_web_access": "Apple aygıtınızda iCloud verilerine web erişimine izin verin ve isteği onaylayın.",
+    "icloud_error_expired": "iCloud oturumunun süresi doldu. Tekrar giriş yapıp yeni doğrulama kodunu girin.",
+    "icloud_error_rejected": "Apple girişi reddetti (HTTP 401). Apple Kimliğiniz ve normal parolanızla yeniden başlayın.",
+    "icloud_error_missing_id": "Apple Kimliğinizi girin.",
+    "icloud_error_invalid_password": "Kayıtlı parola geçersiz. Normal Apple parolanızı yeniden girin.",
+    "icloud_error_failed": "iCloud’a giriş yapılamadı. Apple Kimliği, parola ve web erişimini kontrol edip tekrar deneyin."
   },
   "pl": {
     "properties_archive_readonly": "Tylko do odczytu",
@@ -732,7 +872,17 @@
     "cancel_loading": "Anuluj wczytywanie",
     "manage_saved_connection": "Zarządzaj połączeniem",
     "server_ftp_warning": "FTP przesyła hasło i pliki bez szyfrowania. Jeśli to możliwe, użyj SFTP lub FTPS.",
-    "webdav_already_saved": "To połączenie WebDAV jest już zapisane. Wybierz je z listy zapisanych połączeń."
+    "webdav_already_saved": "To połączenie WebDAV jest już zapisane. Wybierz je z listy zapisanych połączeń.",
+    "icloud_error_network": "Sprawdź sieć i ponownie połącz się z iCloud.",
+    "icloud_error_credentials": "Nieprawidłowy Apple ID lub hasło. Zaloguj się ponownie.",
+    "icloud_error_limit": "Zbyt wiele żądań. Poczekaj.",
+    "icloud_error_unavailable": "iCloud jest chwilowo niedostępny. Spróbuj ponownie.",
+    "icloud_error_web_access": "Na urządzeniu Apple zezwól na dostęp do danych iCloud przez WWW i zatwierdź prośbę.",
+    "icloud_error_expired": "Sesja iCloud wygasła. Zaloguj się ponownie i wpisz nowy kod weryfikacyjny.",
+    "icloud_error_rejected": "Apple odrzuciło logowanie (HTTP 401). Zacznij od nowa, używając Apple ID i zwykłego hasła.",
+    "icloud_error_missing_id": "Wpisz Apple ID.",
+    "icloud_error_invalid_password": "Zapisane hasło jest nieprawidłowe. Ponownie wpisz zwykłe hasło Apple.",
+    "icloud_error_failed": "Nie udało się zalogować do iCloud. Sprawdź Apple ID, hasło i dostęp przez WWW i spróbuj ponownie."
   },
   "id": {
     "properties_archive_readonly": "Hanya-baca",
@@ -781,7 +931,17 @@
     "cancel_loading": "Batalkan pemuatan",
     "manage_saved_connection": "Kelola koneksi",
     "server_ftp_warning": "FTP mengirim kata sandi dan file tanpa enkripsi. Jika memungkinkan, gunakan SFTP atau FTPS.",
-    "webdav_already_saved": "Koneksi WebDAV ini sudah disimpan. Pilih di daftar koneksi tersimpan."
+    "webdav_already_saved": "Koneksi WebDAV ini sudah disimpan. Pilih di daftar koneksi tersimpan.",
+    "icloud_error_network": "Periksa jaringan dan coba hubungkan kembali ke iCloud.",
+    "icloud_error_credentials": "ID Apple atau kata sandi salah. Masuk kembali.",
+    "icloud_error_limit": "Terlalu banyak permintaan. Harap tunggu.",
+    "icloud_error_unavailable": "iCloud sementara tidak tersedia. Coba lagi.",
+    "icloud_error_web_access": "Izinkan akses web ke data iCloud di perangkat Apple dan setujui permintaan.",
+    "icloud_error_expired": "Sesi iCloud berakhir. Masuk kembali dan masukkan kode verifikasi baru.",
+    "icloud_error_rejected": "Apple menolak proses masuk (HTTP 401). Mulai lagi dengan ID Apple dan kata sandi biasa.",
+    "icloud_error_missing_id": "Masukkan ID Apple.",
+    "icloud_error_invalid_password": "Kata sandi tersimpan tidak valid. Masukkan lagi kata sandi Apple yang biasa digunakan.",
+    "icloud_error_failed": "Tidak dapat masuk ke iCloud. Periksa ID Apple, kata sandi, dan akses web lalu coba lagi."
   },
   "vi": {
     "properties_archive_readonly": "Chỉ đọc",
@@ -830,7 +990,17 @@
     "cancel_loading": "Hủy tải",
     "manage_saved_connection": "Quản lý kết nối",
     "server_ftp_warning": "FTP gửi mật khẩu và tệp mà không mã hóa. Hãy dùng SFTP hoặc FTPS nếu có thể.",
-    "webdav_already_saved": "Kết nối WebDAV này đã được lưu. Hãy chọn trong danh sách kết nối đã lưu."
+    "webdav_already_saved": "Kết nối WebDAV này đã được lưu. Hãy chọn trong danh sách kết nối đã lưu.",
+    "icloud_error_network": "Kiểm tra mạng và thử kết nối lại với iCloud.",
+    "icloud_error_credentials": "ID Apple hoặc mật khẩu không đúng. Hãy đăng nhập lại.",
+    "icloud_error_limit": "Quá nhiều yêu cầu. Vui lòng chờ.",
+    "icloud_error_unavailable": "iCloud tạm thời không khả dụng. Hãy thử lại.",
+    "icloud_error_web_access": "Cho phép truy cập dữ liệu iCloud qua web trên thiết bị Apple và xác nhận yêu cầu.",
+    "icloud_error_expired": "Phiên iCloud đã hết hạn. Hãy đăng nhập lại và nhập mã xác minh mới.",
+    "icloud_error_rejected": "Apple đã từ chối đăng nhập (HTTP 401). Hãy bắt đầu lại bằng ID Apple và mật khẩu thông thường.",
+    "icloud_error_missing_id": "Nhập ID Apple.",
+    "icloud_error_invalid_password": "Mật khẩu đã lưu không hợp lệ. Nhập lại mật khẩu Apple thông thường.",
+    "icloud_error_failed": "Không thể đăng nhập iCloud. Kiểm tra ID Apple, mật khẩu và quyền truy cập web rồi thử lại."
   },
   "th": {
     "properties_archive_readonly": "อ่านอย่างเดียว",
@@ -879,7 +1049,17 @@
     "cancel_loading": "ยกเลิกการโหลด",
     "manage_saved_connection": "จัดการการเชื่อมต่อ",
     "server_ftp_warning": "FTP ส่งรหัสผ่านและไฟล์โดยไม่เข้ารหัส หากเป็นไปได้ให้ใช้ SFTP หรือ FTPS",
-    "webdav_already_saved": "บันทึกการเชื่อมต่อ WebDAV นี้ไว้แล้ว โปรดเลือกจากรายการการเชื่อมต่อที่บันทึกไว้"
+    "webdav_already_saved": "บันทึกการเชื่อมต่อ WebDAV นี้ไว้แล้ว โปรดเลือกจากรายการการเชื่อมต่อที่บันทึกไว้",
+    "icloud_error_network": "ตรวจสอบเครือข่ายแล้วลองเชื่อมต่อ iCloud อีกครั้ง",
+    "icloud_error_credentials": "Apple ID หรือรหัสผ่านไม่ถูกต้อง โปรดลงชื่อเข้าใช้อีกครั้ง",
+    "icloud_error_limit": "มีคำขอมากเกินไป โปรดรอสักครู่",
+    "icloud_error_unavailable": "iCloud ไม่พร้อมใช้งานชั่วคราว โปรดลองอีกครั้ง",
+    "icloud_error_web_access": "อนุญาตให้เข้าถึงข้อมูล iCloud ผ่านเว็บบนอุปกรณ์ Apple แล้วอนุมัติคำขอ",
+    "icloud_error_expired": "เซสชัน iCloud หมดอายุแล้ว โปรดลงชื่อเข้าใช้อีกครั้งและป้อนรหัสยืนยันใหม่",
+    "icloud_error_rejected": "Apple ปฏิเสธการลงชื่อเข้าใช้ (HTTP 401) โปรดเริ่มใหม่ด้วย Apple ID และรหัสผ่านปกติ",
+    "icloud_error_missing_id": "ป้อน Apple ID",
+    "icloud_error_invalid_password": "รหัสผ่านที่บันทึกไว้ไม่ถูกต้อง โปรดป้อนรหัสผ่าน Apple ปกติอีกครั้ง",
+    "icloud_error_failed": "ลงชื่อเข้าใช้ iCloud ไม่ได้ โปรดตรวจสอบ Apple ID รหัสผ่านและการเข้าถึงเว็บแล้วลองอีกครั้ง"
   },
   "uk": {
     "properties_archive_readonly": "Лише читання",
@@ -928,7 +1108,17 @@
     "cancel_loading": "Скасувати завантаження",
     "manage_saved_connection": "Керувати підключенням",
     "server_ftp_warning": "FTP передає пароль і файли без шифрування. За можливості використовуйте SFTP або FTPS.",
-    "webdav_already_saved": "Це підключення WebDAV вже збережено. Виберіть його зі списку збережених підключень."
+    "webdav_already_saved": "Це підключення WebDAV вже збережено. Виберіть його зі списку збережених підключень.",
+    "icloud_error_network": "Перевірте мережу й повторіть підключення до iCloud.",
+    "icloud_error_credentials": "Неправильний Apple ID або пароль. Увійдіть знову.",
+    "icloud_error_limit": "Забагато запитів. Зачекайте.",
+    "icloud_error_unavailable": "Сервіс iCloud тимчасово недоступний. Спробуйте ще раз.",
+    "icloud_error_web_access": "Дозвольте вебдоступ до даних iCloud на пристрої Apple і підтвердьте запит.",
+    "icloud_error_expired": "Час сеансу iCloud минув. Увійдіть знову та введіть новий код перевірки.",
+    "icloud_error_rejected": "Apple відхилила вхід (HTTP 401). Почніть знову зі своїм Apple ID і звичайним паролем.",
+    "icloud_error_missing_id": "Введіть Apple ID.",
+    "icloud_error_invalid_password": "Збережений пароль недійсний. Введіть звичайний пароль Apple ще раз.",
+    "icloud_error_failed": "Не вдалося ввійти в iCloud. Перевірте Apple ID, пароль і вебдоступ та спробуйте ще раз."
   },
   "sv": {
     "properties_archive_readonly": "Skrivskyddad",
@@ -977,6 +1167,16 @@
     "cancel_loading": "Avbryt inläsning",
     "manage_saved_connection": "Hantera anslutning",
     "server_ftp_warning": "FTP skickar lösenord och filer utan kryptering. Använd SFTP eller FTPS om det är möjligt.",
-    "webdav_already_saved": "Den här WebDAV-anslutningen är redan sparad. Välj den bland sparade anslutningar."
+    "webdav_already_saved": "Den här WebDAV-anslutningen är redan sparad. Välj den bland sparade anslutningar.",
+    "icloud_error_network": "Kontrollera nätverket och försök ansluta till iCloud igen.",
+    "icloud_error_credentials": "Fel Apple-ID eller lösenord. Logga in igen.",
+    "icloud_error_limit": "För många förfrågningar. Vänta en stund.",
+    "icloud_error_unavailable": "iCloud är tillfälligt otillgängligt. Försök igen.",
+    "icloud_error_web_access": "Tillåt webbåtkomst till iCloud-data på din Apple-enhet och godkänn begäran.",
+    "icloud_error_expired": "iCloud-sessionen har gått ut. Logga in igen och ange en ny verifieringskod.",
+    "icloud_error_rejected": "Apple nekade inloggningen (HTTP 401). Börja om med ditt Apple-ID och vanliga lösenord.",
+    "icloud_error_missing_id": "Ange ditt Apple-ID.",
+    "icloud_error_invalid_password": "Det sparade lösenordet är ogiltigt. Ange ditt vanliga Apple-lösenord igen.",
+    "icloud_error_failed": "Det gick inte att logga in på iCloud. Kontrollera Apple-ID, lösenord och webbåtkomst och försök igen."
   }
 }

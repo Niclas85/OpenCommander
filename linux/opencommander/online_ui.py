@@ -1103,6 +1103,16 @@ class OnlineDialog(QDialog):
         self.profile = None
         return True
 
+    def clear_auth_answer(self):
+        # An editable combo with no items keeps its typed text on clear().
+        self.answer.clear()
+        if editor := self.answer.lineEdit():
+            editor.setText('')
+            editor.setPlaceholderText('')
+        self.answer.hide()
+        self.password_default = ''
+        self.answer_is_password = False
+
     def start_new(self, kind=None):
         if self.pending:
             return
@@ -1117,8 +1127,7 @@ class OnlineDialog(QDialog):
         self.connected_profile_id = None
         self.editing_profile = None
         self.server_form.reset()
-        self.answer.clear()
-        self.answer.hide()
+        self.clear_auth_answer()
         self.status.clear()
         if kind is not None:
             self.provider.setCurrentIndex(self.provider.findData(kind))
@@ -1307,8 +1316,7 @@ class OnlineDialog(QDialog):
                 self.state = ''
                 self.auth_option_name = ''
                 self.auth_field_label.hide()
-                self.answer.clear()
-                self.answer.hide()
+                self.clear_auth_answer()
                 self.provider_changed()
             self.update_icloud_sms_button()
             if not error:
@@ -1884,8 +1892,7 @@ class OnlineDialog(QDialog):
                 self.state = ''
                 self.auth_option_name = ''
                 self.auth_field_label.hide()
-                self.answer.clear()
-                self.answer.hide()
+                self.clear_auth_answer()
                 self.update_icloud_sms_button()
                 self.provider_changed()
             self.provider.setEnabled(not bool(self.state))
@@ -1901,8 +1908,7 @@ class OnlineDialog(QDialog):
                 try:
                     validate(self.config, self.profile['id'], expected_kind='pcloud')
                 except (CloudSetupError, configparser.Error, OSError):
-                    self.answer.clear()
-                    self.answer.hide()
+                    self.clear_auth_answer()
                     self.provider_changed()
                     self.status.setText('pCloud-Anmeldung unvollständig. Bitte im Browser erneut anmelden.' if self.de else
                                         'pCloud sign-in is incomplete. Sign in again in your browser.')
@@ -1926,8 +1932,7 @@ class OnlineDialog(QDialog):
                                 'Connection saved. Open this location on the left after restarting; no new sign-in is needed while the session is valid.')
             self.next_button.setText('Gespeicherten Ort öffnen' if self.de else 'Open saved location')
             self.help.clear()
-            self.answer.clear()
-            self.answer.hide()
+            self.clear_auth_answer()
             if self.cloud_auth:
                 profile, pane = dict(self.profile), self.main.active
                 def opened(path):

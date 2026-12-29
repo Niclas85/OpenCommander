@@ -272,9 +272,14 @@ def test_linux_desktop_supplement_matches_shipped_catalog():
     locales = json.loads(catalog.read_text(encoding='utf-8'))['locales']
     assert supplement.keys() == locales.keys()
     assert 'server_ftp_warning' in supplement['en']
+    from opencommander.cloud_config import ICLOUD_ERRORS
+    from opencommander.i18n import text
+    assert ICLOUD_ERRORS.keys() <= supplement['en'].keys()
     for language, labels in supplement.items():
         assert labels.keys() == supplement['en'].keys(), language
         actual = locales[language]['messages']
+        for key in ICLOUD_ERRORS:
+            assert labels[key].strip() and text(language, key) == labels[key], (language, key)
         assert {key: actual[key] for key in labels} == labels, language
 
 
