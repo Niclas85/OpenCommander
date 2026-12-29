@@ -1,0 +1,87 @@
+{
+  "case": "REG-CLOUD-10",
+  "status": "passed_with_reused_timing_evidence",
+  "package_commit": "3600443a944983acbfac2ab16837dbcc71ed50ea",
+  "package_sha256": "36df20274d91bcf93bfc1232d2502fad54895c776d5f13b58c7768b83994e439",
+  "packaged_elf_sha256": "efc7b412c265426c287a5c800c3b0b7a2781c7687e257c0310fed9327b7e8217",
+  "focused_tests_passed": 7,
+  "local": {
+    "approved_configuration_unchanged": true,
+    "case": "REG-CLOUD-10",
+    "local": {
+      "completed": {
+        "history": 1,
+        "percent": 100,
+        "replaces_existing": false,
+        "sha256": "89e529c442ff2bd5fa866aded2f3a4dd4f0e957c73f16d8e5bfb7fe1765de7fb",
+        "unconfirmed": false
+      },
+      "owned_fixture_cleanup": true,
+      "provider_sources_unchanged": true,
+      "restored": {
+        "backend_verified": false,
+        "control_preserved": true,
+        "finished_card_unconfirmed": false,
+        "old_sha256": null,
+        "same_finished_job": true,
+        "undo": true
+      }
+    },
+    "status": "observed"
+  },
+  "smb": {
+    "approved_configuration_unchanged": true,
+    "case": "REG-CLOUD-10",
+    "smb": {
+      "completed": {
+        "history": 1,
+        "percent": 100,
+        "replaces_existing": true,
+        "sha256": "89e529c442ff2bd5fa866aded2f3a4dd4f0e957c73f16d8e5bfb7fe1765de7fb",
+        "unconfirmed": false
+      },
+      "owned_fixture_cleanup": true,
+      "provider_sources_unchanged": true,
+      "restored": {
+        "backend_verified": true,
+        "control_preserved": true,
+        "finished_card_unconfirmed": false,
+        "old_sha256": "a83edcf73834f606bb018571e3ae5e8802d3aa4b2a7c1287a0304b0cf8deb573",
+        "same_finished_job": true,
+        "undo": true
+      },
+      "smb_fixture_closed": true
+    },
+    "status": "observed"
+  },
+  "external_dropbox_writeback": {
+    "backend_visible_at_card_completion": true,
+    "cache_visible_before_backend": false,
+    "case": "REG-CLOUD-10",
+    "completed": {
+      "history": 1,
+      "move_refused": true,
+      "sha256": "89e529c442ff2bd5fa866aded2f3a4dd4f0e957c73f16d8e5bfb7fe1765de7fb",
+      "unconfirmed": true
+    },
+    "independent_backend_sha256": "89e529c442ff2bd5fa866aded2f3a4dd4f0e957c73f16d8e5bfb7fe1765de7fb",
+    "owned_fixtures_cleaned": true,
+    "restarted": {
+      "control_preserved": true,
+      "finished_card_unconfirmed": true,
+      "same_finished_job": true
+    },
+    "sources_and_approved_configurations_unchanged": true,
+    "status": "observed"
+  },
+  "historical_timing": {
+    "commit": "6a9b2c17fabd3da1e5f0e17181af47847b0131c5",
+    "package_sha256": "c814c3a4ba93bdc9068ef77dc9c863e0c1fc11faf7d2562c4ab3b9aa17da1dd5",
+    "report_sha256": "907224a270c66086908e407cb2edbc9ee66f198b25f4fac4a005e52bdadf8d76",
+    "warning_visible_at_completion": true,
+    "backend_payload_absent_at_completion_probe": true,
+    "independent_backend_sha256_verified": true,
+    "warning_survived_restart": true
+  },
+  "scope": "Latest Ubuntu package Qt modules in isolated X11 sessions, live OneDrive source. External rclone Dropbox writeback, private loopback Samba SMB2 replacement and local control. At latest completion Dropbox already listed the payload. The earlier equivalent live package run supplies the delayed backend timing observation."
+}

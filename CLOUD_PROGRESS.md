@@ -806,3 +806,15 @@ OneDrive-Verbindung stoppten den ursprünglichen Auftrag.
 Das sichtbare Ziel blieb leer. Der positive Lauf aus REG-CLOUD-21
 belegt die Wiederverwendung des unveränderten Downloads.
 [Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-20-onedrive-saved-proof.json).
+
+### Cloud-Download auf SMB2 und externen Schreibcache
+
+REG-CLOUD-10 ist belegt. Beim externen Dropbox-Ziel blieb der
+Synchronisierungshinweis nach Neustart erhalten. Ein unabhängiger
+Anbieterabruf bestätigte die Zielprüfsumme. Die App blockierte
+Verschieben über dieselbe unbestätigte Einbindung und behielt
+die OneDrive-Quelle. Beim SMB2-Ersetzen stellte Rückgängig nach
+dem Neustart die ursprünglichen Bytes direkt auf dem Server
+wieder her. Der Zeitversatz zwischen Kartenabschluss und dem
+ersten sichtbaren Anbieterinhalt ist im älteren Live-Lauf belegt.
+[Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-10-external-sync.json).

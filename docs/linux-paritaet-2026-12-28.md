@@ -5626,3 +5626,29 @@ meldeten den jeweiligen Konflikt. Das sichtbare Ziel blieb
 leer. Die Quelle und die unabhängige lokale Kontrolldatei
 blieben erhalten. Der Lauf deckte ein OneDrive-Konto ab.
 [Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-20-onedrive-saved-proof.json).
+
+### REG-CLOUD-10 Lokales Ziel, SMB2 und externer Schreibcache
+
+Paket `3600443a` kopierte dieselben Testbytes aus OneDrive auf
+ein lokales Laufwerk, eine private SMB2-Freigabe und einen
+externen Dropbox-Schreibcache. Die drei Zielprüfsummen stimmten.
+Beim lokalen Lauf erschien kein Synchronisierungshinweis.
+Beim SMB2-Lauf ersetzte OpenCommander eine vorhandene Datei.
+Nach App-Neustart stellte Rückgängig deren ursprüngliche
+SHA-256-Prüfsumme wieder her. Beide Prüfungen erfolgten auch
+direkt auf dem Samba-Server.
+
+Beim externen Dropbox-Ziel blieb «Synchronisierung unbestätigt»
+nach dem Neustart am selben Auftrag sichtbar. Ein unabhängiger
+Dropbox-Abruf bestätigte den Inhalt. OpenCommander lehnte das
+Verschieben einer separaten Datei über die unbestätigte
+Einbindung ab und erhielt ihre OneDrive-ID und ihren Inhalt.
+Die Kontrollobjekte blieben erhalten.
+
+Im aktuellen Lauf war die Datei beim Kartenabschluss bereits
+am Dropbox-Backend sichtbar. Der frühere Live-Lauf auf
+`6a9b2c17` belegt zusätzlich den Kartenabschluss mit Hinweis,
+während die Anbieterdatei noch nicht gelistet war, und die
+spätere unabhängige Prüfsummenbestätigung.
+Sieben gezielte Quelltests bestanden.
+[Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-10-external-sync.json).
