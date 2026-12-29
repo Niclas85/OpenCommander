@@ -3,6 +3,32 @@
 Der Stand mit 179 historischen Abnahmen und zwölf Ausnahmen bleibt getrennt
 vom aktuellen Nachtest. Die beiden Register enthalten 191 und 300 Zeilen mit Fall-IDs.
 
+## Abgleich der Register am 29. Dezember
+
+Die Spalte «Ubuntu-Stand 2026-12-24» in der [Hauptmatrix](linux-abnahmefaelle.csv)
+übernimmt den damaligen Status aus dem [Abschlussregister](abnahme-723/linux-191.csv)
+über die Fall-ID. 179 von 191 sind dort abgedeckt, darunter FILE-17, DEVICE-04
+und SAFE-08 mit dokumentierten Abweichungen. Zwölf Fälle waren ausgenommen.
+Alle 191 IDs, Schritte und Sollkriterien stimmen mit dem nativen Register überein.
+«Linux-Stand» behält seine eigene Bewertung je Prüfstand. Die zwei Spalten
+dürfen weder addiert noch als Vollprüfung eines neuen Pakets gelesen werden.
+
+Die [Regressionsmatrix](linux-mac-regressions-nachtest.csv) führt den
+[früheren Stand](abnahme-723/linux-300.csv) für alle 300 IDs und den
+[Nachtest zu Build 723](abnahme-723/linux-regressionen-16.md) getrennt auf.
+Die Zuordnung zu den Linux-Fällen stimmt für alle 300 IDs überein. 15 der
+16 ergänzten Linux-Funktionsziele waren belegt. Bei REG-AUTH-02 fehlte der
+echte Widerruf. Die 284 leeren Nachtestfelder bedeuten, dass der damalige
+Zusatzlauf diese Fälle nicht erneut geprüft hat. Die Build-Kürzel sind in
+der [Paketübersicht](abnahme-723/linux-723.md) erklärt.
+
+Für den [früheren Linux-Sync-Test](abnahme-723/linux-sync-live.json) sind
+14 SHA-256-Vergleiche nach Wiederherstellung über vier Anbieter belegt.
+OneDrive und Dropbox blockierten das Löschen bei laufendem Upload im
+Unterordner. Auch iCloud hatte in diesem früheren Lauf drei passende Inhalte.
+Geprüft wurden externe rclone/FUSE-Mounts. Diese Ergebnisse bleiben getrennt
+von nativen Drittanbieter-Clients und dem aktuellen iCloud-Testordner.
+
 ## AUTH-07 und AUTH-12 im installierten Linux-Paket
 
 Entwicklungsstand [33153c26](https://github.com/Niclas85/OpenCommander/commit/33153c26d87d858333dca2e64c8d30f1e683e80b).
