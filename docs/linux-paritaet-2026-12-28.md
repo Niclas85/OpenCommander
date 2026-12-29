@@ -1346,6 +1346,7 @@ durch diese Kombination abgedeckt. Der historische Zähler bleibt unverändert.
 | [1f6c2558](https://github.com/Niclas85/OpenCommander/actions/runs/52468674941/job/162314801822) | 1978 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [f3145f8c](https://github.com/Niclas85/OpenCommander/actions/runs/52469393567/job/162317123692) | 1979 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [32abf93e](https://github.com/Niclas85/OpenCommander/actions/runs/52470468899/job/162320640127) | 1980 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+| [2837ff1b](https://github.com/Niclas85/OpenCommander/actions/runs/52472028012/job/162325749149) | 1980 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 
 Damit ist der Nachtest des zweiten Programmstarts aus dem Repository-Stamm
 auch auf Ubuntu in der CI belegt. Beide Warnungen betreffen den Aufruf von
@@ -1985,3 +1986,18 @@ lokalen Ordner unverändert. Die FTPS-Prüfung kombiniert den vorhandenen
 Paketnachweis aus SERVER-07 mit dem Qt-Test
 `test_connections_routes_ftps_to_explicit_tls_setup` für Port, Startordner,
 Zertifikatsprüfung und Ablehnung einer FTP-Adresse im FTPS-Modus.
+
+## Geräte und Volumewechsel 29.12.
+
+Vorhandene Ubuntu-Paketbelege, kein neuer Hardwarelauf. Bei REC-09 war das Original ein physisches NTFS-Laufwerk und der Ersatz ein separates NTFS-Abbild. Der Test mit zwei privaten Mounts belegt zusätzlich die gesperrte Verwerfung.
+
+**DEVICE-05** Der native Einbindungsfehler war sichtbar. Eine unabhängige lokale Kopie gelang mit SHA-256. Der zweite Versuch meldete erneut den Systemfehler und das Medium blieb ausgehängt.
+
+**REC-09** Fortsetzen und Verwerfen berührten das Ersatzvolume am gleichen Pfad nicht. Am Original mit identischer UUID lief derselbe Auftrag mit SHA-256 zu Ende. Geänderter Gerätename separat mit privaten NTFS-Abbildern belegt.
+
+| Lokaler Beleg (acceptance.json) | Commit | Paket-SHA-256 | Beleg-SHA-256 |
+|---|---|---|---|
+| DEVICE-05-private-mount-refusal | 651eb761a50365475874e075badb840803797fb8 | c16c3ad7ba671e6e07d4c9101cb0cc958148202782c2125d7433d7490f124552 | 56c498e1997f8212d9d20fc16bad0e9559d37df3dcedda25ce83994670aeaebf |
+| REC-09-elements-replacement-replay | 2f7ae39d16d3a76204d4ec3a37e40fc88d67f258 | 577f67056f8a4f879a5d845d5904196d80dfd0b9ce82b0647119a906083daf30 | 84eccda791ce587081d83803aa3291ba794dbcdffb71209af3a2a5a26b894adc |
+| REC-09-private-kernel-new-device | 651eb761a50365475874e075badb840803797fb8 | c16c3ad7ba671e6e07d4c9101cb0cc958148202782c2125d7433d7490f124552 | 17c9c508096568aaa57db98242bee495a9e54bd40b2dffd58bb54b6495dc2302 |
+| rec09-two-private-mounts | d6e01c2ce08794965231d1485ccc3648023b35cb | 9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19 | e924bec7363951cfd346fb8635700d08d1c23cbc4c7ee79db149e7add35f2ce0 |
