@@ -10,6 +10,19 @@ Die separate Regressionsliste mit 300 Einträgen dient dem Abgleich. Der
 Google-Drive-Upload mit 37 Dateien erreichte die Veröffentlichungsphase ohne
 bestätigten Abschluss. Dieser Lauf wird im aktuellen Prüfumfang nicht wiederholt.
 
+### Stand des Linux-Abgleichs
+
+| Ziel | Vorhandener Nachweis | Offener Punkt |
+| --- | --- | --- |
+| GitHub-Abgleich | Alle sechs Referenzbranches und acht benannten Commits abgeglichen. Die späteren macOS-Commits bis `cd469e65` ändern nur Release-Videos. | Stand der sechs Referenzbranches entspricht weiterhin dem dokumentierten Abgleich. |
+| Cloud-Anmeldung | Direkte Online-Orte, gespeicherte Profile, erneuerte Live-Zugänge bei Google und OneDrive. Getrennte Konten sowie Rückkehr des Schlüsselbunds mit Testprofilen belegt. [Anmeldungsnachweise](docs/linux-paritaet-2026-12-28.md#zwei-konten-nach-neustart-des-schlüsselbunds) | Google prüft den erweiterten Datenzugriff. Ein echter Widerruf am neuen Stand und der vollständige Rechnerneustart sind separat offen. |
+| Cloud-Eigenschaften | Alle fünf Anbieter live mit Kontozuordnung und Speicherwerten geprüft. Kontrollierte Teilantworten zeigen fehlende Werte und erhalten bestätigte Werte. [iCloud-Paketnachweis](docs/linux-nachweise-2026-12-28/icloud-properties-partial.json) | pCloud USA wurde mit einer kontrollierten Anbieterantwort geprüft. Der Live-Zugang war pCloud EU. |
+| Anbieter-Papierkorb | Alle fünf direkten Online-Orte mit Testdatei, Ordner und Wiederherstellung geprüft. iCloud wurde über Apples Schnittstelle wiederhergestellt. [Paketnachweis](docs/linux-paritaet-2026-12-28.md#icloud-papierkorb-im-installierten-linux-paket) | iCloud-Wiederherstellung im Browser sowie installierte Sync-Clients mit Platzhaltern und ausstehenden Uploads sind separat offen. |
+| Verbindungen und FUSE | SMB/NAS, SFTP, FTP/FTPS und WebDAV mit Paketbelegen. SCP unterstützt einzelne Dateien mit bekanntem Pfad. Native FUSE-Einbindungen sind im privaten Mount-Namespace belegt. [Verbindungen](docs/linux-paritaet-2026-12-28.md#gespeicherte-sftp--ftp--und-ftps-verbindungen) | Für SCP-Verzeichnisnavigation und fortsetzbare Transfers steht SFTP zur Verfügung. |
+| Übertragungen und Datenträger | Gemeinsames Limit 1–4 im Paket mit kontrolliertem Cloud-Ziel. Wiederaufnahme live bei OneDrive und SMB. NTFS/exFAT/ext4, USB sowie Drag-and-drop mit Nautilus und Thunar haben getrennte Nachweise. [Transferlimit](docs/linux-paritaet-2026-12-28.md#gemeinsames-limit-für-lokale-und-cloud-übertragungen), [Nautilus](docs/linux-paritaet-2026-12-28.md#file-13-mit-nautilus-unter-x11-und-wayland) | Das ausdrücklich ausgenommene Auswerfen eines Mediums mit zwei Partitionen bleibt ausserhalb des Prüfumfangs. |
+| Oberfläche und Hilfe | Deutsche und englische Offline-Hilfe, 20 App-Sprachen und bestehende Online-Hilfe-Einstiege belegt. Die Cloud-Anleitung und die neue OneDrive-Hilfe sind im Entwicklungsbranch gebaut und geprüft. [Online-Hilfe](docs/linux-paritaet-2026-12-28.md#online-anleitung-zu-den-fünf-linux-cloud-diensten) | Der aktualisierte Website-Stand ist noch nicht veröffentlicht. |
+| Abnahme und Paket | 179 Hauptfälle abgeschlossen, zwölf ausgenommen. Paket `6d0554c5` startete über den privat installierten Menüeintrag. Die direkt betroffenen OneDrive-Fälle haben Live-Nachweise. [Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-07-onedrive-name-conflict.json) | Die Einzelbelege in beiden Matrizen bleiben an ihren jeweiligen Build gebunden. Veröffentlichung nur nach Freigabe. |
+
 [Lokalisierte Hinweise im Google-Anmeldedialog](docs/linux-paritaet-2026-12-28.md#lokalisierte-hinweise-im-google-anmeldedialog) – Die Standard- und Expertenhinweise sind in allen 20 Oberflächensprachen verfügbar. Der Paketnachtest bestätigte die Bedienbarkeit bei 150 Prozent.
 
 [Thunar und SFTP in Ubuntu-CI](docs/linux-paritaet-2026-12-28.md#thunar-und-sftp-in-ubuntu-ci) – Vorhandene Paketbelege für Thunar und echte SFTP-Übertragungen über FUSE zugeordnet.
