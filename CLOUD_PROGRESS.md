@@ -7,6 +7,11 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Tastaturfokus und aktive Dateiliste](docs/linux-paritaet-2026-12-28.md#tastaturfokus-und-aktive-dateiliste) – PROP-05 ergänzt.
+Entf in Text, Dateiliste, Orten und abgeschlossener Karte geprüft.
+F5 und Kopieren im Kontextmenü lieferten je eine bytegleiche Kopie.
+Frühere SMB- und Cloud-Prüfungen sind getrennt aufgeführt.
+
 [Eigenschaften nach einem Dateiwechsel](docs/linux-paritaet-2026-12-28.md#eigenschaften-nach-einem-dateiwechsel) – REG-XP-098
 im lokalen Ersatzweg ohne GIO korrigiert. PROP-02 mit früheren SMB-Belegen
 und aktuellen Dialogprüfungen abgedeckt. REG-NAS-06, REG-XP-056 und

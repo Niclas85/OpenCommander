@@ -267,6 +267,71 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Tastaturfokus und aktive Dateiliste
+
+PROP-05, Linux 0.3.25rc15 amd64. Build
+`28301f207009f37ca04b1b444ac264871a3ed02a`, GitHub
+`a04435379a9f3d699bf44fd118906c2f0b586e71`, identischer Dateibaum.
+Paket-SHA-256 `5e1935b3ee197c20c06b2789faa966c246175894d8038a4e367fcd192e68b232`. Vier isolierte Qt-Läufe mit den eingebetteten
+Paketmodulen, eigenen lokalen Dateien und Qt offscreen. Keine neue
+Verbindung zu einem Anbieter. Keine Änderung am Produkt erforderlich.
+
+* REG-XP-099. Links eine markierte Datei. Tab nach rechts in die leere
+  Liste und Strg+F bestätigten den rechten Suchpfad. F2 und Entf meldeten
+  jeweils die fehlende Auswahl. Nach Tab zurück erschienen der richtige
+  Dateiname im Umbenennen-Dialog und der richtige Pfad in der Löschabfrage.
+  Beide abgebrochen. SHA-256 identisch und Verlauf leer.
+* REG-XP-009. Entf entfernte nur ein Zeichen im Pfadfeld. Nach einer
+  lokalen Kopie entfernte Entf den markierten Testort in den Einstellungen
+  und danach die fokussierte abgeschlossene Karte. Beide Dateien und der
+  vollständige Kopierverlauf blieben unverändert. Die Bestätigung in der
+  aktiven Liste ist durch den vorigen Lauf belegt.
+* REG-XP-101. Je ein frisches Profil mit derselben Testeingabe
+  `Ordinary report.txt`. Einmal F5, einmal Mausklick auf die sichtbare
+  Kopieraktion des Kontextmenüs. Je ein abgeschlossener Kopierauftrag,
+  ein passender Historieneintrag und eine Zieldatei mit identischer SHA-256.
+
+**Übernommene Paketbelege.** Die historischen 179 Hauptfälle bleiben erhalten.
+
+* d6e01c2ce08794965231d1485ccc3648023b35cb, SHA-256
+  `9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19`.
+  Strg+D liess die vorhandene Kopie stehen, Strg+Z stellte den vorherigen
+  Bestand wieder her. Lokaler und SMB-Fokus jeweils in sechs Kombinationen
+  von 1366×768 und 1920×1080 mit 100, 150 und 200 Prozent. Entf, Strg+Entf
+  und Zwischenablage erreichten das Textfeld oder die aktive Liste.
+  Die früheren SMB-Versuche mit Zeitüberschreitung vor der Bestätigung
+  zählen nicht. Ausgewertet wurden die sechs erfolgreichen Läufe mit
+  bestätigtem Bereich und Rückgängig.
+* 22470dffccbff2d496150e367815dcf84d54ffc4, SHA-256
+  `09b497d00331619ba66e4b6ea9683a62bde34ca4178f35425093a2009138a8d4`.
+  Tastaturbelege für Navigation, Tabwechsel, Auswahl, versteckte Dateien,
+  Anlegen, Umbenennen, Eigenschaften, Aktualisierung und Einstellungen.
+* ba054370efff9ec22d647910036440dcee034702, SHA-256
+  `b12387effb2b0f09db5efcbe289d13fa351e6d1ad15c98d6ba1b74ac81152588`.
+  Dropbox live mit unabhängiger Kontrolle von Zwischenablage, Duplikat,
+  vorhandener Kopie, Rückgängig und beiden Löschgesten im Anbieterpapierkorb.
+* REG-XP-099, a2f9aac704cf2cfb2ca438c3b1b39c388ed218f3, SHA-256
+  `285fa346435f036ddce7c3115c87bf0f66a52a1ebeb03baac7e2637309d535fb`.
+  Private beschreibbare Samba-Freigabe mit GVFS. Suchpfad, inaktive
+  Auswahl, Dialoge nach Tab zurück, beide Dateien und leere Historie geprüft.
+* REG-KEY-03, a07fbb75695721223932f2d416f035f675b55152, SHA-256
+  `7b2a0bf0be1fde0ba70a758ceefc68f5b962e8d935d2e3b9a8a624f15cfc4b0c`.
+  OneDrive live über privaten Nur-Lese-Mount. Zwei verschiedene Ordner
+  führten zu je einem Abruf. Bei gleichem Ordner bestätigten Protokoll
+  und Screenshot einen Abruf und zwei Ladeanzeigen. Nach Navigation links
+  blieb der lokale Inhalt links erhalten, rechts erschien die Antwort.
+  Auch mit aktivem lokalen Bereich wurde rechts aktualisiert. Anbieter-IDs
+  und unabhängige Kontrolle stimmten.
+* REG-XP-101, 4baa9eea977e80acddb539280dda19030f05f84c, SHA-256
+  `b23460ac8fbb644176d257c80c21a18cf56cbbcaad2429cbb3d5e54ec5bed4f8`.
+  Der frühere native Bericht dokumentiert den per F5 angenommenen
+  Dropbox-Auftrag, Unterbrechung ohne sichtbares Teilziel, Fortsetzung
+  mit gleicher Auftrags-ID, identische Bytes und eine Historienbuchung.
+  Testtreiber gegen den registrierten Hash geprüft. Das externe Laufwerk
+  mit dem Rohbeleg war nicht verfügbar. Die registrierte Beleg-SHA-256
+  `e0662cad023347fe7476422df469e0557d1f751ddd7d4f46d621cc9ceeb871db`
+  wurde daher nicht erneut am Original gemessen.
+
 ## Eigenschaften nach einem Dateiwechsel
 
 PROP-02 und REG-XP-098, Linux 0.3.25rc15 amd64. Build
