@@ -2,6 +2,11 @@
 
 ## 29. Dezember 2026
 
+[Umbenennen und Rückgängig](docs/linux-paritaet-2026-12-28.md#umbenennen-und-rückgängig)
+belegt TOOLS-05, TOOLS-06 und TOOLS-08. TOOLS-07 und FILE-17 bleiben
+teilweise offen. Der aktuelle Abgleich umfasst 104 von 191 Hauptfällen.
+Der historische Ubuntu-Stand bleibt separat erhalten.
+
 [Anmeldung und Laufwerkswahl](docs/linux-paritaet-2026-12-28.md#anmeldung-und-laufwerkswahl)
 ergänzt die früheren Browser-, Geräte- und Neustartnachweise. Die
 OneDrive-Auswahl bleibt auch bei technischen Bibliotheken erhalten.

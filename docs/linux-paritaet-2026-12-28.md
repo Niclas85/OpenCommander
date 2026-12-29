@@ -1350,6 +1350,7 @@ durch diese Kombination abgedeckt. Der historische Zähler bleibt unverändert.
 | [677e8452](https://github.com/Niclas85/OpenCommander/actions/runs/52474233190/job/162332948416) | 1989 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [2e2c4d17](https://github.com/Niclas85/OpenCommander/actions/runs/52473447122/job/162330386822) | 1986 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [27d09828](https://github.com/Niclas85/OpenCommander/actions/runs/52474981285/job/162335433545) | 1993 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+| [bdb883ed](https://github.com/Niclas85/OpenCommander/actions/runs/52476341769/job/162339898199) | 1999 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 
 Damit ist der Nachtest des zweiten Programmstarts aus dem Repository-Stamm
 auch auf Ubuntu in der CI belegt. Beide Warnungen betreffen den Aufruf von
@@ -2229,3 +2230,55 @@ rclone-Pfad und keinen vollständigen Microsoft-Gerätecode-Ablauf prüfen.
 
 GUI-Treiber SHA-256 `28c56297503ca793bec0753be747ba050a61e3074aa8d125c921c7b80e14e394`,
 lokaler Adapter `9073a53e5e15e30635bb2f05cdee1c6f7299ae2837138225623751a8d61f09e2`.
+
+## Umbenennen und Rückgängig
+
+Der [Belegindex](linux-umbenennen-2026-12-29.json) ordnet 83 verschiedene
+Berichte ihren Fällen zu. Er enthält Commit, Paketprüfsumme soweit vorhanden
+und den SHA-256 des privaten Berichts. Die neun Eingangsbelege der lokalen
+Vergleiche wurden anhand ihrer Prüfsummen bestätigt. Die Pakete gehören
+zum jeweiligen früheren Lauf. Die Zuordnung ist kein erneuter Live-Lauf.
+
+* **TOOLS-05**. Unter 41a7a3f2 stimmen natürliche Reihenfolge, Zähler,
+  Ersetzung und Vorschau. Der Dialog zeigte Fortschritt und Ergebnis.
+  Nach Rückgängig waren alle 420 Dateien bytegleich. Die Anbieterbelege
+  umfassen Ordner und Datei bei Dropbox und OneDrive sowie zusätzlich
+  das native Dokument bei Drive. Aus dem unvollständigen pCloud-Lauf
+  zählen nur Vorschau, Listenwechsel, beide Ordner samt Kindern, IDs,
+  Inhalt und Rücknahme. Ein separater Gegenversuch belegt die Ablehnung
+  des gemischten Stapels. Der iCloud-Teilbericht belegt die Unicode-Datei
+  und den befüllten Ordner mit Typ, ID, Inhalt und gemeinsamer Rücknahme.
+  Zwei reguläre Dateien über gespeichertes pCloud-WebDAV behielten IDs und
+  Inhalt. Die Versions- und Konfliktprüfung ergänzen die HTTPS-Tests.
+* **TOOLS-06**. Lokale Konflikte, zyklische Pläne, reine Schreibweisenänderung
+  und Erhalt des zweiten Hardlinks sind im Vergleich 8a36b49f belegt.
+  Nach Unterbrechung am Zwischennamen blieben die ursprünglichen Namen
+  und Inhalte bei Dropbox, pCloud und iCloud wiederherstellbar.
+  Unter f2700250c753a98b0628dc21d33318eb5bf98569 bestanden beide Varianten
+  von `test_multi_rename_correct_invalid_volume_preview_and_undo` in Qt
+  offscreen mit simulierten ntfs3- und exFAT-Volumeangaben. Nach gültiger
+  Vorschau sperrten COM1, Fragezeichen und ein zu langer UTF-16-Name das
+  Anwenden. Ein korrigierter Unicode-Name und Rückgängig erhielten die Bytes.
+* **TOOLS-07** bleibt teilweise belegt. Regeln, belegte Ziele, geänderte
+  Dateien und Ordnerinhalte sowie pausierte und unabhängige Aufträge
+  sind abgedeckt. Bei laufender Berechnung sind die Eingabefelder gesperrt.
+  Den Kontowechsel belegen nur kontrollierte Antworten. Zwei Live-Konten
+  bleiben vereinbarungsgemäss ausgenommen.
+* **TOOLS-08**. Lokale Rechtefehler wurden kontrolliert ausgelöst. Vier
+  Abbrüche mit Exit 73 vor der Änderung, am Zwischennamen, nach Umbenennen
+  und während der Rücknahme wurden mit 90ad1b34 im Paket aufgearbeitet.
+  Kontrollobjekt und abschliessend leere Historie sind jeweils bestätigt.
+  Belegte und extern veränderte Objekte blieben geschützt. Drive und
+  OneDrive decken Teilabbruch und Antwortverlust ab, OneDrive zusätzlich
+  späten Konflikt, Antwortverlust beim Rückgängigmachen und externe Änderung.
+  Dropbox und pCloud belegen ausbleibende Bestätigung, erneutes Laden und
+  Schutz geänderter Inhalte. Der späte pCloud-Konflikt ist separat belegt.
+  Für iCloud stammen die sieben Fehler- und Wiederherstellungsvarianten
+  aus dem kontrollierten Adapter.
+* **FILE-17** bleibt teilweise belegt. Die direkte Einzelumbenennung und
+  die zusätzlichen WebDAV-Schritte sind getrennt erfasst. Nach dem früheren
+  Bestätigungsfehler unter 2b06a30c blieben unter ec98937f in live12
+  Identität und Bytes nach Rückgängig erhalten. In live11 fehlte die
+  erste Bestätigung. Die Auflösung nach 15 veralteten HEAD-Antworten mit
+  insgesamt zwei MOVE für Hin- und Rückweg gelang am HTTPS-Testdienst.
+  Ein solcher verzögerter Abschluss beim echten Anbieter ist weiter offen.
