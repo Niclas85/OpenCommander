@@ -5593,6 +5593,61 @@ def test_mouse_gesture_starts_drag_and_transfers(window, app, move, target_kind)
     assert len(window.engine.history) == history_before + 1
 
 
+@pytest.mark.parametrize('move', [False, True])
+def test_internal_drag_of_folder_and_file_checks_both_roots_and_undo(window, app, move):
+    from hashlib import sha256
+    left, right = window.panes
+    source = left.directory
+    destination = right.directory / 'Destination'
+    destination.mkdir()
+    preserved = destination / 'Control.txt'
+    preserved.write_bytes(b'Independent destination contents')
+    folder = source / 'A folder 日本語'
+    nested = folder / 'Subfolder'
+    folder.mkdir()
+    nested.mkdir()
+    (nested / 'Payload.txt').write_bytes(b'File inside the selected folder')
+    (folder / 'Empty').mkdir()
+    standalone = source / 'Grüße.txt'
+    standalone.write_bytes(b'Selected stand-alone file')
+    files = {path.relative_to(source): sha256(path.read_bytes()).hexdigest()
+             for path in (standalone, nested / 'Payload.txt')}
+    window.resize(1350, 850)
+    window.mode.setCurrentIndex(int(move))
+    left.refresh()
+    right.refresh()
+    wait(app, lambda: left.proxy.rowCount() == 2 and right.proxy.rowCount() == 1)
+    for row in range(left.proxy.rowCount()):
+        left.table.selectionModel().select(left.proxy.index(row, 0),
+                                          QItemSelectionModel.Select | QItemSelectionModel.Rows)
+    assert {e.path for e in left.selected()} == {folder, standalone}
+    target_index = right.proxy.index(0, 0)
+    target_rect = right.table.visualRect(target_index).intersected(right.table.viewport().rect())
+    assert target_rect.isValid()
+    point = right.table.viewport().mapToGlobal(target_rect.center())
+    viewport, drag = begin_file_drag(window, app)
+    try:
+        move_file_drag(viewport, point, app)
+        assert drag.target[3] == destination
+        assert not window.engine.transfers.jobs()
+    finally:
+        QTest.mouseRelease(viewport, Qt.LeftButton, pos=viewport.mapFromGlobal(point))
+    wait(app, lambda: len(window.engine.history) == 1 and not window.busy)
+    assert drag.finished
+    for path, digest in files.items():
+        assert sha256((destination / path).read_bytes()).hexdigest() == digest
+        assert (source / path).exists() != move
+    assert (destination / folder.name / 'Empty').is_dir()
+    assert preserved.read_bytes() == b'Independent destination contents'
+    window.undo()
+    wait(app, lambda: not window.busy and not window.engine.history)
+    public_names = {p.name for p in destination.iterdir() if not p.name.startswith('.OpenCommanderUndo-')}
+    assert public_names == {preserved.name}
+    assert preserved.read_bytes() == b'Independent destination contents'
+    assert (folder / 'Empty').is_dir()
+    assert all(sha256((source / path).read_bytes()).hexdigest() == digest for path, digest in files.items())
+
+
 @pytest.mark.parametrize('cancel', ['escape', 'invalid_release', 'lost_focus'])
 def test_drag_cancel_never_creates_transfer_or_leaves_preview(window, app, cancel):
     viewport, drag = begin_file_drag(window, app)

@@ -267,6 +267,24 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Ordner und Datei gemeinsam ziehen
+
+**REG-DROP-03.** Gemischte Auswahl aus Datei und Ordner samt Unterordner per Mausgeste auf eine Ordnerzeile im anderen Dateibereich abgelegt. Kopieren, Verschieben und Rückgängig im Quell- und Pakettest bestätigt. Frühere native Nachweise zeigen OneDrive-Export unter Wayland und ZIP-Export unter X11 nach Nautilus. Die vollständige externe Kombination aus Ordner, Datei und Mehrfachauswahl mit zweiter Desktop-App sowie die Fehlermeldung bei nicht unterstütztem Format bleiben offen.
+
+In der privaten Ubuntu-X11-Sitzung lief die Mausgeste mit den
+eingebetteten Paketmodulen `bc25f57afdbf03214376f7150f3f7a8225014735`, Archiv-SHA-256
+`af7b9b6b8e4a985de04001f0ea39ccb9eb7d30b44a5f1fc26b4fc47aae65f94a`. Je eine ausgewählte Datei und ein Ordner mit verschachtelter
+Datei und leerem Unterordner kamen am Ziel an. Die Inhaltsprüfsummen
+stimmten. Nach dem Verschieben waren beide ursprünglichen Einträge
+entfernt. Rückgängig stellte sie wieder her. Beim Kopieren gab es keinen
+Verlust an der Quelle. Nach Rückgängig blieb der unabhängige öffentliche
+Zielinhalt übrig. Private Wiederherstellungsordner sind Teil dieses
+Rücknahmewegs. Beide Qt-Tests bestanden.
+
+Die früheren Cloud- und Archiv-Exporte nach Nautilus sind im Abschnitt
+zu REG-DROP-06 nachgewiesen. Der neue
+interne Test stellt keine Desktop-Übergabe dar.
+
 ## Trefferpfade bei gleichen Dateinamen
 
 Ergänzung zu TOOLS-01. Die zweite Zeile eines Suchtreffers zeigt den
