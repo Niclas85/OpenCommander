@@ -1,0 +1,31 @@
+{
+  "case": "TRASH-11",
+  "provider": "OneDrive Personal",
+  "build": "5a8504075642015602c9bf3d382f4d5a1a2f11f7",
+  "package_sha256": "1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001",
+  "surface": "installed Ubuntu X11 package with private rclone-FUSE",
+  "result": "passed",
+  "last_stage": "restored folder structure and all six checksums verified",
+  "fuse_mount_verified": true,
+  "installed_app_confirmed": 5,
+  "provider_history_without_backup": true,
+  "control_remained": true,
+  "selected_folders_absent_after_refresh": true,
+  "provider_restore_http": {
+    "Folder-1": 200,
+    "Folder-2": 200,
+    "Folder-3": 200,
+    "Folder-4": 200,
+    "Folder-5": 200
+  },
+  "restored_folder_count": 5,
+  "all_synthetic_bytes_and_ids_equal": true,
+  "sha256": {
+    "Folder-1/Nested.txt": "05789e688274d570166d31722248327dd273a9c7e190f22e18f1587ae4d94203",
+    "Folder-2/Nested.txt": "1cabdb2b7e325f7f56cd013aa74a0a6b8307f37e393968a5dfc2e0d631fcdb0e",
+    "Folder-3/Nested.txt": "ee3790cd350d3b415bfccacecf2c4ce8a448a6f4ff965286016a0b15532ee96b",
+    "Folder-4/Nested.txt": "69cb8c4f9c71b1e2baed39cf5a2f39a25b986d33b21eebce400f0beaec669365",
+    "Folder-5/Nested.txt": "696564871ba80cd24895bd8704915b7403ffbb0a3655e0b3f3263c79e6dbfd8a",
+    "Keep.txt": "c3fe836c82942ac9bb13262f90564d06edb0a95b27175fe0b31aebf66b890dff"
+  }
+}

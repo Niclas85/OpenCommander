@@ -485,6 +485,27 @@ echten Sync-Clients bleiben offen.
 - Zieldatei SHA-256 `d0ff60d9d91de15641bd95724b916b8e79f3f968feb4f0bb477cddc7addb2536`
 - Prüfprotokoll `qa-pcloud-parallel-trash.6ADrXZrd/acceptance.json`
 
+## Fünf OneDrive-Ordner im installierten Linux-Paket
+
+Im Ubuntu-X11-Paket `5a85040` wurde der vorhandene OneDrive-QA-Ort
+über einen echten rclone-FUSE-Mount geöffnet. Fünf neu angelegte
+Ordner mit je einer Unterdatei waren gemeinsam markiert. Entf
+verschob alle fünf in den OneDrive-Papierkorb. Die Historie
+bestätigte fünf Aktionen ohne lokale Wiederherstellungskopie.
+Nach Aktualisieren zeigte der QA-Unterordner nur die unmarkierte
+Kontrolldatei mit unverändertem Inhalt.
+
+Der Prüfhelfer stellte die fünf vorab geprüften Anbieter-IDs
+am ursprünglichen QA-Pfad über Microsoft Graph wieder her.
+Alle fünf Aufrufe lieferten HTTP 200. Die Dateiliste zeigte
+die Ordner nach Aktualisieren erneut. Ordnerstruktur, Anbieter-IDs
+der fünf Ordner und der Kontrolle sowie die sechs SHA-256
+stimmten mit dem Ausgangszustand überein.
+
+- Paket-SHA-256 `1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001`
+- [Prüfprotokoll mit sechs Inhaltsprüfsummen](linux-nachweise-2026-12-28/trash-11-onedrive-fuse.json)
+- [Microsoft Graph für die Wiederherstellung](https://learn.microsoft.com/en-us/graph/api/driveitem-restore?view=graph-rest-1.0)
+
 ## Rückmeldung bei nicht unterstütztem Ziehen
 
 Ergänzung zu REG-DROP-03. Bietet eine Desktop-App beim Ziehen nur
