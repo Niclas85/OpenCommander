@@ -573,6 +573,15 @@ class MissingFuseHelper(FuseUnavailable):
     """Only a missing helper can be addressed by the package manager."""
 
 
+def fuse_error(language, reason):
+    from .i18n import text
+
+    if os.environ.get('SNAP_NAME') == 'opencommander':
+        return FuseUnavailable(text(language, 'fuse_snap_unavailable'))
+    error_type = MissingFuseHelper if reason == 'fuse_install' else FuseUnavailable
+    return error_type(text(language, reason))
+
+
 def supports_fuse_package():
     import platform
     if sys.platform != 'linux' or os.environ.get('SNAP') or os.environ.get('FLATPAK_ID'):
@@ -594,7 +603,12 @@ def show_fuse_setup(parent, main, error, retry):
     message.setWordWrap(True)
     message.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
     layout.addWidget(message)
-    if isinstance(error, MissingFuseHelper) and supports_fuse_package():
+    if os.environ.get('SNAP_NAME') == 'opencommander':
+        packages = QPushButton(main.tr_key('fuse_linux_packages'))
+        packages.setAutoDefault(False)
+        packages.clicked.connect(lambda: QDesktopServices.openUrl(QUrl('https://opencommander.top/linux/')))
+        layout.addWidget(packages)
+    elif isinstance(error, MissingFuseHelper) and supports_fuse_package():
         package = QPushButton(main.tr_key('fuse_package'))
         package.setAutoDefault(False)
         def offer_package():
@@ -649,17 +663,16 @@ def daemon_mount_obstacle(stderr):
 
 
 def check_fuse_failure(stderr, language):
-    from .i18n import text
     for line in stderr.lower().splitlines():
         if b'fusermount' in line and b'executable file not found' in line:
-            raise MissingFuseHelper(text(language, 'fuse_install'))
+            raise fuse_error(language, 'fuse_install')
         if b'fuse: device not found' in line or (b'/dev/fuse' in line and b'no such file' in line):
-            raise FuseUnavailable(text(language, 'fuse_device'))
+            raise fuse_error(language, 'fuse_device')
         if any(marker in line for marker in (b'fusermount:', b'fusermount3:', b'/dev/fuse', b'fuse: mount failed')):
             if b'operation not permitted' in line or b'permission denied' in line:
-                raise FuseUnavailable(text(language, 'fuse_denied'))
+                raise fuse_error(language, 'fuse_denied')
     if obstacle := daemon_mount_obstacle(stderr):
-        raise FuseUnavailable(text(language, obstacle))
+        raise fuse_error(language, obstacle)
 
 
 def _mount_profile(main, profile, cancel):
@@ -693,8 +706,7 @@ def _mount_profile(main, profile, cancel):
         register(mount)
         return mount
     if not (shutil.which('fusermount3') or shutil.which('fusermount')):
-        from .i18n import text
-        raise MissingFuseHelper(text(getattr(main, 'language', 'en'), 'fuse_install'))
+        raise fuse_error(getattr(main, 'language', 'en'), 'fuse_install')
     mount.mkdir(parents=True, mode=0o700, exist_ok=True)
     executable = rclone_runtime.ensure_cloud_backend(cancel) if webdav else rclone_runtime.binary()
     if not executable:

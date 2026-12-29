@@ -13221,8 +13221,11 @@ def test_connect_dialogs_close_only_after_successful_saved_connection(window, ap
         assert 'Synthetic connection failure' in window.status.text()
 
 
-@pytest.mark.parametrize('missing,handled', [(True, True), (True, False), (False, False)])
-def test_fuse_setup_saved_place(window, app, monkeypatch, missing, handled):
+@pytest.mark.parametrize('missing,handled,snap', [
+    (True, True, False), (True, False, False), (False, False, False),
+    (True, True, True), (False, True, True),
+])
+def test_fuse_setup_saved_place(window, app, monkeypatch, missing, handled, snap):
     from PySide6.QtWidgets import QDialog, QPushButton, QLabel
     from opencommander import online_ui, ui
     profile = dict(id='oc_fixture', kind='drive', name='Cloud fixture')
@@ -13237,7 +13240,11 @@ def test_fuse_setup_saved_place(window, app, monkeypatch, missing, handled):
                                          b'fusermount3: mount failed: Operation not permitted', 'en')
         return root
     monkeypatch.setattr(online_ui, 'mount_profile', mount)
-    monkeypatch.setattr(online_ui, 'supports_fuse_package', lambda: True)
+    monkeypatch.setattr(online_ui, 'supports_fuse_package', lambda: not snap)
+    if snap:
+        monkeypatch.setenv('SNAP_NAME', 'opencommander')
+    else:
+        monkeypatch.delenv('SNAP_NAME', raising=False)
     monkeypatch.setattr(online_ui.QDesktopServices, 'openUrl', lambda url: urls.append(url.toString()) or handled)
     monkeypatch.setattr(ui, 'remote_location', lambda path: False)
     monkeypatch.setattr(window, 'edit_online_profile', lambda *a, **kw: pytest.fail('Unexpected sign-in'))
@@ -13247,8 +13254,15 @@ def test_fuse_setup_saved_place(window, app, monkeypatch, missing, handled):
     buttons = {b.text(): b for b in dialog.findChildren(QPushButton)}
     assert not urls and buttons[window.tr_key('close')].isDefault()
     package = buttons.get(window.tr_key('fuse_package'))
-    assert bool(package) == missing
-    if missing:
+    assert bool(package) == (missing and not snap)
+    linux_packages = buttons.get(window.tr_key('fuse_linux_packages'))
+    assert bool(linux_packages) == snap
+    if snap:
+        assert dialog.findChild(QLabel).text() == window.tr_key('fuse_snap_unavailable')
+        linux_packages.click()
+        assert urls == ['https://opencommander.top/linux/']
+        assert window.online_profiles == [profile]
+    elif missing:
         package.click()
         assert urls == ['apt:fuse3']
         if not handled:
