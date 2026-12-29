@@ -1340,6 +1340,7 @@ durch diese Kombination abgedeckt. Der historische Zähler bleibt unverändert.
 | [6c4470e0](https://github.com/Niclas85/OpenCommander/actions/runs/52458675663/job/162282009371) | 1970 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [b894e5d5](https://github.com/Niclas85/OpenCommander/actions/runs/52458314978/job/162280833643) | 1970 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [313cf76f](https://github.com/Niclas85/OpenCommander/actions/runs/52461045705/job/162289754580) | 1971 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+| [70457d76](https://github.com/Niclas85/OpenCommander/actions/runs/52461411977/job/162290964618) | 1972 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 
 Damit ist der Nachtest des zweiten Programmstarts aus dem Repository-Stamm
 auch auf Ubuntu in der CI belegt. Beide Warnungen betreffen den Aufruf von
@@ -1433,3 +1434,49 @@ war am 29. Dezember nicht als SMB-Freigabe eingehängt und die Verbindung
 zu TCP-Port 445 kam innerhalb von drei Sekunden nicht zustande. Die vier
 Samba-Läufe sind keine aktuellen Tests auf diesem Gerät. Die umfangreicheren
 Wiederaufnahmeprüfungen des Mac-Regressionsregisters bleiben separat.
+
+## PROP-07 bei hoher Skalierung
+
+Bei 1366 × 768 und 200 % lag die erste fokussierte Zeile nach dem Start
+und nach Tab bei y = 434. Der sichtbare Bildschirm endete bei 384 logischen
+Pixeln. Das Ubuntu-Archiv aus `958a1fd689f9194039b28516bd6f33e642029cc6`
+hat SHA-256 `bd0feaf92e2134746f5e927215d0cb29103d92d9f841ab898ba2cd83ec842025`.
+Ein neuer Qt-Test bestätigte den Fehler beim Wechsel der Dateiliste.
+
+[Linux-Korrektur d97ac266](https://github.com/Niclas85/OpenCommander/commit/d97ac26632cbac83945e0742ed09ace8d96bf56b)
+scrollt die fokussierte Liste nach der Layoutänderung ins Bild, sofern sie
+noch den Fokus besitzt. Mausklicks lösen dieses Nachführen nicht aus.
+Das lokal gebaute amd64-Archiv 0.3.25rc15 aus
+`825e02fd6a5cbe6f05a15d1481891bd39c654fa2` hat SHA-256
+`ef4bb78345996f0cf47d6db53725c9f6f372c2fc6ab1ba809d1a721ef1d90447`.
+Gegenüber dem veröffentlichten Git-Commit unterscheidet sich ausschliesslich
+`linux/tests/test_ui.py`. Es erfolgte keine Paketveröffentlichung.
+
+Das entpackte Programm lief mit Xvfb, Openbox und einem eigenen Profil je
+Kombination. AT-SPI bestätigte den Fokus und die Positionen, X11 die
+Bildschirmabmessungen. Die Tabelle nennt die Oberkante des jeweiligen Ziels
+in logischen Pixeln. Alle 48 Ziele lagen auf dem Bildschirm. Die Testdatei
+blieb erhalten, alle sechs Programmstarts endeten regulär mit Exitcode 0.
+
+| Auflösung | Qt-Skalierung | Start links | Tab rechts | Strg+Umschalt+T | Escape rechts | Strg+K Adresse | Strg+F Filter | Escape Liste | Escape rechts |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1366x768 | 150 % | 331 | 331 | 453 | 296 | 99 | 62 | 100 | 296 |
+| 1366x768 | 100 % | 371 | 371 | 614 | 371 | 164 | 127 | 165 | 371 |
+| 1366x768 | 200 % | 202 | 202 | 324 | 167 | 98 | 61 | 99 | 167 |
+| 1920x1080 | 150 % | 369 | 369 | 565 | 369 | 144 | 107 | 145 | 369 |
+| 1920x1080 | 100 % | 450 | 450 | 847 | 450 | 320 | 283 | 321 | 450 |
+| 1920x1080 | 200 % | 358 | 358 | 480 | 323 | 98 | 61 | 99 | 323 |
+
+Der neue Qt-Test bestand nach der Korrektur. Die kompakte Ansicht zeigt
+bei 200 % zunächst die fokussierte Liste. Zwei bisherige Prüfungen gingen
+von einer oben stehenden Scrollleiste aus und scheiterten zunächst. Sie
+prüfen jetzt die vollständige Erreichbarkeit der Werkzeugleiste nach
+Umschalt+Tab und warten auf das Ende der Layoutänderung der Warteschlange.
+Beide bestanden mit den bisherigen Anforderungen an die Sichtbarkeit
+(Deutsch hell und Englisch dunkel).
+
+Die früheren Ubuntu-Nachweise auf d6e01c2 für gefilterte Favoriten und
+Escape aus der Warteschlange bleiben erhalten. Der neue Paketlauf verwendete
+eine lokale Testdatei und eine leere Warteschlange. Die einzelnen Befehle
+für mehrere Auftragskarten sind durch Qt-Tests abgedeckt. D1 auf NAS und
+Cloud in den sechs Anzeigevarianten ist damit nicht vollständig geprüft.
