@@ -1,0 +1,359 @@
+{
+  "CLOUD-13": [
+    {
+      "commit": "73c3ac86b43ed548d66952cfccb4dbeb8ad5d0c1",
+      "package_sha256": "7336c3484204c264624dce60065f77f29a868c72d3ac3b8c59da0e2c2f985331",
+      "report_sha256": "fad9d670e50a7047d872f77e19cd430345fec7ab6789971a40b9c6e786c0de6a",
+      "scenario": "CLOUD-13-live-native-export-resume-verified"
+    },
+    {
+      "commit": "73c3ac86b43ed548d66952cfccb4dbeb8ad5d0c1",
+      "package_sha256": "7336c3484204c264624dce60065f77f29a868c72d3ac3b8c59da0e2c2f985331",
+      "report_sha256": "c1f15df8f706b590f266a1df11da06e30e49946f8c35e4a8f2a38a692b383ac4",
+      "scenario": "CLOUD-13-live-native-open-with-reader-confirmed"
+    },
+    {
+      "commit": "73c3ac86b43ed548d66952cfccb4dbeb8ad5d0c1",
+      "package_sha256": "7336c3484204c264624dce60065f77f29a868c72d3ac3b8c59da0e2c2f985331",
+      "report_sha256": "b8cadb96f00c369eeadb4a57f082cdeed6511c2663cc474d07f026b8bb89e8ee",
+      "scenario": "CLOUD-13-live-ordinary-docx"
+    },
+    {
+      "report_sha256": "16a5d7fcd76feff1295a7e22a65bfc661f9db6ec2bd4d8de916699d660ca80f4",
+      "scenario": "CLOUD-13-exact-source-adapters.xml",
+      "tests": 10
+    }
+  ],
+  "CLOUD-14": [
+    {
+      "commit": "73c3ac86b43ed548d66952cfccb4dbeb8ad5d0c1",
+      "package_sha256": "7336c3484204c264624dce60065f77f29a868c72d3ac3b8c59da0e2c2f985331",
+      "report_sha256": "b0bb547ecb8d95c11a9c2057787290b16391194c9f521a09c151b70cd4f813c0",
+      "scenario": "CLOUD-14-live-mixed-folder-restart-verified"
+    },
+    {
+      "report_sha256": "d89552dfa38c4f1fe9734b05918b8b1253d77d53a756b5da4e3b03fd4df9dea2",
+      "scenario": "CLOUD-14-exact-source-adapters.xml",
+      "tests": 2
+    }
+  ],
+  "CLOUD-15": [
+    {
+      "commit": "73c3ac86b43ed548d66952cfccb4dbeb8ad5d0c1",
+      "package_sha256": "7336c3484204c264624dce60065f77f29a868c72d3ac3b8c59da0e2c2f985331",
+      "report_sha256": "e3d400426233cb632881275959c43655a4e091dfb96d46626095bce33a136fc2",
+      "scenario": "CLOUD-15-live-native-drive-relocation"
+    },
+    {
+      "report_sha256": "c69aea11229204d3ea80e8d041a3395691d4e7c79ac049a84dd543bc6c9f2b7c",
+      "scenario": "CLOUD-15-exact-source-adapters.xml",
+      "tests": 8
+    }
+  ],
+  "CLOUD-16": [
+    {
+      "commit": "73c3ac86b43ed548d66952cfccb4dbeb8ad5d0c1",
+      "package_sha256": "7336c3484204c264624dce60065f77f29a868c72d3ac3b8c59da0e2c2f985331",
+      "report_sha256": "a5308d14b7c10b038a73410059754e23862be13d260305210f67f64300e24f39",
+      "scenario": "CLOUD-16-live-drive-replace-restart-undo-button"
+    },
+    {
+      "report_sha256": "d0685e17cce1a3953df8fdfa7666261913aa232792660f996d64bc8c1cc124c0",
+      "scenario": "CLOUD-16-exact-source-move.xml",
+      "tests": 7
+    },
+    {
+      "checked_inputs": {
+        "checkpoint": "ec21d283a0a9b2bad9379231db0cf1fd82846bc05396830c0b870673e3502bea",
+        "publication": "7d0d4d9a755c9d934347f90a0f84ba6928f2d7fa9b6ae65265e4dadcc0e89087",
+        "retained-checkpoint": "466f7b9ac5aa20dfe3def4fd1dcd46110ef234b6d42c4ed569d5b1595a933e0e"
+      },
+      "commit": "5d2e52fc0e84492909861866f7e282d0cfe55bf9",
+      "package_sha256": "3c7b438ce4d7f152f04ecd5a6b2927f63446b51e0c466b2d7e131a7268210c46",
+      "report_sha256": "be5615332039a01cd9cc44acb68ebddf502d563a1aad9162f1027b6362eb4c28",
+      "scenario": "gdoc03-retained-document",
+      "verified_export_sha256": "5ba111599ae0958fdf9876da5499a17235be32c76bf0f72eadf809ac3a016e88"
+    }
+  ],
+  "CLOUD-17": [
+    {
+      "commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+      "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+      "report_sha256": "dbaf78151f2cba1842969a61fc72b6750f32515c861d742b19639d266cdde82b",
+      "scenario": "CLOUD-17-live-google-native-drag-roundtrip"
+    }
+  ],
+  "CLOUD-18": [
+    {
+      "commit": "73c3ac86b43ed548d66952cfccb4dbeb8ad5d0c1",
+      "package_sha256": "7336c3484204c264624dce60065f77f29a868c72d3ac3b8c59da0e2c2f985331",
+      "report_sha256": "c0dc52bf2b92279c1ee8848a4423635684bd111cd2b06f0377d98b489e25d940",
+      "scenario": "CLOUD-18-live-drive-clipboard-late"
+    },
+    {
+      "report_sha256": "779a05bfdf436a4811313313ceb74ede0b650ddccbcc34144a03b6524a228ca2",
+      "scenario": "CLOUD-18-exact-source-clipboard.xml",
+      "tests": 3
+    }
+  ],
+  "CLOUD-19": [
+    {
+      "commit": "73c3ac86b43ed548d66952cfccb4dbeb8ad5d0c1",
+      "original_result": "incomplete",
+      "package_sha256": "7336c3484204c264624dce60065f77f29a868c72d3ac3b8c59da0e2c2f985331",
+      "report_sha256": "9669dac6a2fe51ba7a1ba7e18edf70f7c7495d797ed31d75e534ab96e817c076",
+      "scenario": "clipboard-verified.json"
+    },
+    {
+      "commit": "73c3ac86b43ed548d66952cfccb4dbeb8ad5d0c1",
+      "package_sha256": "7336c3484204c264624dce60065f77f29a868c72d3ac3b8c59da0e2c2f985331",
+      "report_sha256": "1c7ac32ac8c10a25eee7c461643579bbf8a8a78d65d7ca216df20743ce52b530",
+      "scenario": "CLOUD-19-live-native-folder-wayland"
+    },
+    {
+      "commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+      "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+      "report_sha256": "edd2a2debea274ab0f6d8128a2ef47424b4c3e52dd4408024133aaf220d61ef8",
+      "scenario": "CLOUD-19-corrected-package-x11"
+    },
+    {
+      "commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+      "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+      "report_sha256": "1e72c1afd162c732a689a5f0b1da83f1f86638ac8b328f46b2aef253ef75a635",
+      "scenario": "package-change-scope.json"
+    },
+    {
+      "report_sha256": "8d31a663ce57b47a0c800b79165395f019778cc09bff13268f3a5a47b7afa9dc",
+      "scenario": "CLOUD-19-exact-source-desktop-folder-export.xml",
+      "tests": 4
+    }
+  ],
+  "CLOUD-20": [
+    {
+      "commit": "73c3ac86b43ed548d66952cfccb4dbeb8ad5d0c1",
+      "package_sha256": "7336c3484204c264624dce60065f77f29a868c72d3ac3b8c59da0e2c2f985331",
+      "report_sha256": "00ecd341d25b6ba03b919f82850193f1f79f8f6410d53a0553f8e3ca1f113ca9",
+      "scenario": "CLOUD-20-live-drive-folder-relocation"
+    }
+  ],
+  "CLOUD-21": [
+    {
+      "commit": "73c3ac86b43ed548d66952cfccb4dbeb8ad5d0c1",
+      "package_sha256": "7336c3484204c264624dce60065f77f29a868c72d3ac3b8c59da0e2c2f985331",
+      "report_sha256": "cdeacfdcf30aeb2359e504457bf55458f53782c4eed498425d127159052fc9c7",
+      "scenario": "CLOUD-21-live-drive-tree-local-replacement"
+    },
+    {
+      "commit": "73c3ac86b43ed548d66952cfccb4dbeb8ad5d0c1",
+      "package_sha256": "7336c3484204c264624dce60065f77f29a868c72d3ac3b8c59da0e2c2f985331",
+      "report_sha256": "ee86760eccf16a5b26da278178f2321362cbd995b927cf8a37b4687cf250ccb3",
+      "scenario": "CLOUD-21-live-drive-tree-to-onedrive-readback"
+    },
+    {
+      "commit": "930d7212e8a23ad3ede3f7d1e23b27cbf3279de7",
+      "package_sha256": "6b414b7e00658225f14f0714693399e3260be07ca9f4c9b1fd92bcda11394646",
+      "report_sha256": "851e06080084b137172dc802fa69330d261e7751f06db8bbf048ea0f38211399",
+      "scenario": "CLOUD-21-google-docx-package-diagnosis"
+    },
+    {
+      "commit": "930d7212e8a23ad3ede3f7d1e23b27cbf3279de7",
+      "package_sha256": "6b414b7e00658225f14f0714693399e3260be07ca9f4c9b1fd92bcda11394646",
+      "report_sha256": "cf5a34b58557bb678f87a70e7e2c5250379fe7b0c0f273153e2989440b507201",
+      "scenario": "CLOUD-21-google-docx-local-move"
+    },
+    {
+      "commit": "9d551c9ae3a7afd6789258ed95c61742ddb8422d",
+      "package_sha256": "08877d1f1902e50871933723e364e3ed3f956702080620646f5ce45a101c9315",
+      "report_sha256": "7f25f99432ded42ee622d2dd9eb2bd6d4a6390da47b8229813c0a31ae270bf4c",
+      "scenario": "CLOUD-21-drive-onedrive-delayed-child"
+    },
+    {
+      "commit": "9d551c9ae3a7afd6789258ed95c61742ddb8422d",
+      "package_sha256": "08877d1f1902e50871933723e364e3ed3f956702080620646f5ce45a101c9315",
+      "report_sha256": "0131ecceb87e1523363c0ac6016eebcdb6523039c1928a298d13e0bd3b535019",
+      "scenario": "cloud21-criteria-audit.json"
+    },
+    {
+      "report_sha256": "91bd86b7a823c6c0d66344638f1f93ba0fc415fa5bc47cdd52f67167d24a17ae",
+      "scenario": "CLOUD-21-exact-source-folder-move.xml",
+      "tests": 6
+    },
+    {
+      "report_sha256": "97ab60d2956135d30bbbc43953ee4c5cd6312102ef11b150404aaecae3ecfdd1",
+      "scenario": "cloud21-readback-tests.xml",
+      "tests": 85
+    },
+    {
+      "report_sha256": "eba86f440aeb823a650655419d0cbe2b799ffb5f316fc84141bb42a90af892cc",
+      "scenario": "cloud21-onedrive-move-undo-tests.xml",
+      "tests": 119
+    }
+  ],
+  "CLOUD-22": [
+    {
+      "commit": "651eb761a50365475874e075badb840803797fb8",
+      "package_sha256": "c16c3ad7ba671e6e07d4c9101cb0cc958148202782c2125d7433d7490f124552",
+      "report_sha256": "3617b56b66820ab4ad20ae16b95bd75410d9dce04b573badae39dc739c9a11c9",
+      "scenario": "CLOUD-22-live-dropbox-paper-copy"
+    },
+    {
+      "commit": "651eb761a50365475874e075badb840803797fb8",
+      "package_sha256": "c16c3ad7ba671e6e07d4c9101cb0cc958148202782c2125d7433d7490f124552",
+      "report_sha256": "70a2bc27733f3d4c441660f10acafefda77254ed103732f954b8841c0fa5d6ef",
+      "scenario": "CLOUD-22-live-dropbox-paper-preview"
+    },
+    {
+      "commit": "0f4cbef157c2e1616931a02f880c8b58b40d3232",
+      "package_sha256": "ff682274befa3d551ba0fd5e41067e76a8595dd85b065e594a0da10d1928bf74",
+      "report_sha256": "a44ce1a47494c8b5f1134bb9ea2ea5068dbad715bbe05381fe301c2151c515cb",
+      "scenario": "CLOUD-22-live-dropbox-paper-zip"
+    },
+    {
+      "commit": "0f4cbef157c2e1616931a02f880c8b58b40d3232",
+      "package_sha256": "ff682274befa3d551ba0fd5e41067e76a8595dd85b065e594a0da10d1928bf74",
+      "report_sha256": "85dabc8785c750edee7f2430314d1782463b02b8c959f612e3f7545308716cd7",
+      "scenario": "verified-desktop-handoff.json"
+    },
+    {
+      "commit": "0f4cbef157c2e1616931a02f880c8b58b40d3232",
+      "package_sha256": "ff682274befa3d551ba0fd5e41067e76a8595dd85b065e594a0da10d1928bf74",
+      "report_sha256": "a54718ab4625e155368e533dd65110d413adf280b4d69a587d3771514e7a9b1f",
+      "scenario": "CLOUD-22-live-dropbox-paper-folder-zip"
+    },
+    {
+      "commit": "ffbbd8821f98288642cd4aa64164d89519f559d2",
+      "package_sha256": "1d8fcebec0d5050473d859446a4dc090d48af94ef662463a6267e8a84824d074",
+      "report_sha256": "d9cc2d2af3cfdfb607fd8180fb5a9370250f422e3071aac174db18fca8c689ac",
+      "scenario": "verified-resume-recheck.json"
+    },
+    {
+      "checked_inputs": {
+        "folder_zip": "a54718ab4625e155368e533dd65110d413adf280b4d69a587d3771514e7a9b1f",
+        "move_copy_hint_document": "f1ac564a08fab0038c1d3efd45dd6a2abc3c281070cd273f2afe6bad175d213d",
+        "move_copy_hint_folder": "e755baf5975c26b978005c3502923b8eecb2247391d3fe873c1ff6f6c8a7e296",
+        "native_drag_and_clipboard": "85dabc8785c750edee7f2430314d1782463b02b8c959f612e3f7545308716cd7",
+        "preview": "70a2bc27733f3d4c441660f10acafefda77254ed103732f954b8841c0fa5d6ef",
+        "replace_and_undo": "3617b56b66820ab4ad20ae16b95bd75410d9dce04b573badae39dc739c9a11c9",
+        "resume_changed": "d9cc2d2af3cfdfb607fd8180fb5a9370250f422e3071aac174db18fca8c689ac",
+        "resume_unchanged": "5f6602899baabe07cc383b70721d180c211213a1407fd2942e418d011424173d"
+      },
+      "commit": "ffbbd8821f98288642cd4aa64164d89519f559d2",
+      "package_sha256": "1d8fcebec0d5050473d859446a4dc090d48af94ef662463a6267e8a84824d074",
+      "report_sha256": "a3445452ece4cafe90743f8016d1d7a6073a21de3f920c0814eec4eddfb18fb2",
+      "scenario": "verified-coverage.json"
+    }
+  ],
+  "CLOUD-23": [
+    {
+      "commit": "d8e645b4eee14b6700d7764946e4f0b2aa08bfe9",
+      "package_sha256": "8e6ac1d138dd18ba4888b035f76811bc273f698a713d05e7b289c0921a51b788",
+      "report_sha256": "542fbf07dbfd08390b4f9de45cb994123a70f570bec0ad07b4d1c712f1843143",
+      "scenario": "CLOUD-23-live-fixed"
+    },
+    {
+      "commit": "d8e645b4eee14b6700d7764946e4f0b2aa08bfe9",
+      "package_sha256": "8e6ac1d138dd18ba4888b035f76811bc273f698a713d05e7b289c0921a51b788",
+      "report_sha256": "72564145e0e29bc85b8f408550f0bd840adcbfb0e4b4cca523fb254867fc045c",
+      "scenario": "CLOUD-23-live-case-conflict"
+    },
+    {
+      "commit": "ffbbd8821f98288642cd4aa64164d89519f559d2",
+      "package_sha256": "1d8fcebec0d5050473d859446a4dc090d48af94ef662463a6267e8a84824d074",
+      "report_sha256": "0a710282d7a615a6238a52cb71e131019af3532aea878becf02fa4af01876aaa",
+      "scenario": "CLOUD-23-live-dropbox-paper-batch"
+    },
+    {
+      "commit": "ffbbd8821f98288642cd4aa64164d89519f559d2",
+      "package_sha256": "1d8fcebec0d5050473d859446a4dc090d48af94ef662463a6267e8a84824d074",
+      "report_sha256": "2e6ccaf87c9a869277f4a69f50242a7bc34fb229224067dcd0e70bfe558e43ad",
+      "scenario": "CLOUD-23-live-dropbox-paper-edited-undo-retry"
+    },
+    {
+      "commit": "6aa02fba59cb762bd66c56197c3cae48984bfe77",
+      "package_sha256": "be29ac4971568bfc69d368327c89cf507037f04abf487e1500edaa74a1c92c0a",
+      "report_sha256": "9754faf797c4ce005f6ed3c73cbdddc6275ce8b7a5352fa52be6265b0db3dd57",
+      "scenario": "CLOUD-23-live-case-journal"
+    },
+    {
+      "report_sha256": "efa56f1232a8721598061991a036b53982ebc0e5d2edb99f7e940f2200612872",
+      "scenario": "CLOUD-23-source-tests.xml",
+      "tests": 44
+    }
+  ],
+  "REG-GDOC-02": [
+    {
+      "checked_inputs": {
+        "checkpoint": "7b4fdb34a77f7d9982f300dcaf22bc28bbd5b5daa592000155e5e80b89634826",
+        "cleanup": "9f98f116e4c59ceeae900f4b3dd1505d68b38247539c70cf7f4fa7220da8d708",
+        "publication": "905b527fc563f0e01150fd62ad96b25cea5b08ed27f2cfa36c00987427c32c21"
+      },
+      "commit": "5d2e52fc0e84492909861866f7e282d0cfe55bf9",
+      "package_sha256": "3c7b438ce4d7f152f04ecd5a6b2927f63446b51e0c466b2d7e131a7268210c46",
+      "report_sha256": "7a8f963407f78ea3e77a90f727fb708b2aac2ec92879a0de8da937f0b716fa7d",
+      "scenario": "gdoc02-repeatable",
+      "verified_export_sha256": "1696d8887a36b132660282f757025ff71bb9f065cfc8ac1b78829babc63cbe8b"
+    }
+  ],
+  "REG-GDOC-03": [
+    {
+      "checked_inputs": {
+        "checkpoint": "ec21d283a0a9b2bad9379231db0cf1fd82846bc05396830c0b870673e3502bea",
+        "publication": "7d0d4d9a755c9d934347f90a0f84ba6928f2d7fa9b6ae65265e4dadcc0e89087",
+        "retained-checkpoint": "466f7b9ac5aa20dfe3def4fd1dcd46110ef234b6d42c4ed569d5b1595a933e0e"
+      },
+      "commit": "5d2e52fc0e84492909861866f7e282d0cfe55bf9",
+      "package_sha256": "3c7b438ce4d7f152f04ecd5a6b2927f63446b51e0c466b2d7e131a7268210c46",
+      "report_sha256": "be5615332039a01cd9cc44acb68ebddf502d563a1aad9162f1027b6362eb4c28",
+      "scenario": "gdoc03-retained-document",
+      "verified_export_sha256": "5ba111599ae0958fdf9876da5499a17235be32c76bf0f72eadf809ac3a016e88"
+    }
+  ],
+  "REG-GDOC-04": [
+    {
+      "commit": "2b06a30c682ed2c8095036567736ac660e5d0626",
+      "package_sha256": "ff228b023cd147e7a056910c16cd222b0358914e4c3d65fd7d4007ec8b2aeca2",
+      "report_sha256": "2b57b10805aac209e1e563b0c167ee8a4c91cabde93571ea72ebd48a55599cdc",
+      "scenario": "gdoc04-edited"
+    },
+    {
+      "commit": "2b06a30c682ed2c8095036567736ac660e5d0626",
+      "package_sha256": "ff228b023cd147e7a056910c16cd222b0358914e4c3d65fd7d4007ec8b2aeca2",
+      "report_sha256": "11f8242c9ac2ca5fcd4801f12bcf58e9106a8bf0fa8e0b9e545fdf42cc81dd19",
+      "scenario": "gdoc04-replace"
+    }
+  ],
+  "REG-GDOC-07": [
+    {
+      "commit": "7589de85a75b14967f75c3299bf8e14d74ccc4ad",
+      "package_sha256": "9669bb737c39467a559eea0f0c0f13192a18c9f9bede7f73989e28fe5b299cb3",
+      "report_sha256": "f12aa4ad63d44b029770310757c3e3534457ae54ab811cb2cd01b13ad9bc6c59",
+      "scenario": "gdoc07-same-display-name"
+    }
+  ],
+  "REG-GDOC-08": [
+    {
+      "commit": "5d2e52fc0e84492909861866f7e282d0cfe55bf9",
+      "package_sha256": "3c7b438ce4d7f152f04ecd5a6b2927f63446b51e0c466b2d7e131a7268210c46",
+      "report_sha256": "8718e90832fc27bfa2632b601ed09786364cf013f14a696142a0504cb0ffb672",
+      "scenario": "gdoc08-edited-child"
+    },
+    {
+      "commit": "7589de85a75b14967f75c3299bf8e14d74ccc4ad",
+      "package_sha256": "9669bb737c39467a559eea0f0c0f13192a18c9f9bede7f73989e28fe5b299cb3",
+      "report_sha256": "b6c0cbbd5aa3ebf25b1dd9530d4416dc5225e6ff4544e74868dee4af93fc1284",
+      "scenario": "gdoc08-live"
+    },
+    {
+      "commit": "83dce09db14738b0226ea04058a4f3149497778b",
+      "package_sha256": "c262b617503ea578fdc4db42a66b49ecdac9abf2f2b5f2f703606686ac6d821d",
+      "report_sha256": "4f6bc3d769d5fb101f3889ab50657f569b5bb44541ff3d04f89d157a34ee4276",
+      "scenario": "gdoc08-ui"
+    },
+    {
+      "commit": "5d2e52fc0e84492909861866f7e282d0cfe55bf9",
+      "package_sha256": "3c7b438ce4d7f152f04ecd5a6b2927f63446b51e0c466b2d7e131a7268210c46",
+      "report_sha256": "ca6949a59589cfa967eb1e814b5df9d47d4b69a5e06da233a675331d7afa5572",
+      "scenario": "gdoc08-unchanged-child"
+    }
+  ]
+}

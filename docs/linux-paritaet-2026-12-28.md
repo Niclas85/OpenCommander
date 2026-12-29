@@ -1351,6 +1351,7 @@ durch diese Kombination abgedeckt. Der historische Zähler bleibt unverändert.
 | [2e2c4d17](https://github.com/Niclas85/OpenCommander/actions/runs/52473447122/job/162330386822) | 1986 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [27d09828](https://github.com/Niclas85/OpenCommander/actions/runs/52474981285/job/162335433545) | 1993 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [bdb883ed](https://github.com/Niclas85/OpenCommander/actions/runs/52476341769/job/162339898199) | 1999 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+| [71b3dd54](https://github.com/Niclas85/OpenCommander/actions/runs/52479442304/job/162350093656) | 2006 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 
 Damit ist der Nachtest des zweiten Programmstarts aus dem Repository-Stamm
 auch auf Ubuntu in der CI belegt. Beide Warnungen betreffen den Aufruf von
@@ -2393,3 +2394,69 @@ lokale Prüfungen für Ordner und Papierkorb liefen erfolgreich.
 | 8 MiB | `6ae3afc26b61304476fcf0e77f91f9881d992ff6a9d9cd806452591f82e2e0bd` |
 | 128 Dateien | `18b4326a0fcbb2f5aea7d94767b8be4124b56f53bd10a563653470180947e396` |
 | Qt-Papierkorb | `dc866666e9c0a7a375b3ca0d16c52f8ca764f8b7aba97adf4dd7dd631e95ff0c` |
+
+## Drive und Dropbox Paper
+
+Der [Index mit 50 Berichten](linux-drive-paper-2026-12-29.json) nennt für
+jeden Paketlauf Commit, Paket-SHA-256 und Bericht-SHA-256. Die
+JUnit-Dateien enthalten die ergänzenden Adaptertests. Die Live-Ergebnisse
+stammen aus früheren Ubuntu-Läufen. Die pauschalen Blockierungen
+CLOUD-13 bis CLOUD-23 sind damit aufgehoben. Das belegt die jeweiligen
+Sollschritte, keinen neuen Live-Durchlauf aller Konten am letzten Commit.
+
+| Fall | Geprüfter Umfang |
+|---|---|
+| CLOUD-13 | DOCX-Export vor Veröffentlichung pausiert. Nach Neustart gleicher Auftrag und gleiche Bytes ohne erneuten Download. Kollision erhalten, nur Export zurückgenommen. Gewählte GTK-Anwendung erhielt geprüfte Datei. Binäre DOCX bytegleich geöffnet. Zehn Adaptertests einschliesslich Typwechsel. |
+| CLOUD-14 | Gemischter Baum samt leerem Ordner, nativem Export und Binärdatei nach Neustart vollständig. Originale nach Rücknahme unverändert. Doppelte Namen und geänderte ID verhinderten die Veröffentlichung im Adapter. |
+| CLOUD-15 | F2, nummeriertes Konfliktziel, Verschieben und Rücknahme nach Neustart erhielten ID, Typ und Text. Acht Adaptertests ergänzen Revisionswechsel, Ordnerwechsel und Antwortverlust. |
+| CLOUD-16 | TXT-Export ersetzte lokale Datei. Sicherungspfad und Anbieter-ID stimmten mit der Historie überein. Beide Originale nach Neustart wiederhergestellt. Einzeltransfer zu Dropbox separat über REG-GDOC-03. Sieben Adapterfälle prüfen auch spätere Änderungen und Antwortverlust. |
+| CLOUD-17 | Nautilus öffnete den TXT-Export. Zurückziehen in OpenCommander kopierte das ausgewählte Dokument, Umschalt-Ziehen verschob es. Rücknahme stellte ID, Name und Elternordner wieder her. |
+| CLOUD-18 | Nautilus und Einfügen nach Listenaktualisierung, Ausschneiden, Rücknahme und zwischenzeitlich neu kopierter Text bestätigt. TXT war im Live-Profil gewählt. Der damalige DOCX-Abruf meldete HTTP 403 exportSizeLimitExceeded. |
+| CLOUD-19 | Einfügen in Nautilus, Text- und Binärprüfsummen sowie leerer Unterordner aus dem hierfür abgeschlossenen Teil des Zwischenablageberichts. Nativer Wayland-Drop ohne XWayland und Abbruch vor Übergabe belegt. Beim korrigierten X11-Paket bestätigten Zielinhalt und XdndFinished den Empfang. Die direkte URI-Property war dabei nicht bestätigt. |
+| CLOUD-20 | F2, F6 und Ausschneiden im selben Drive. Rücknahme nach Neustart für beide Verschiebewege. Verschieben in den eigenen Unterordner abgelehnt. IDs und Inhalt erhalten. |
+| CLOUD-21 | Lokaler Ersatz mit Rücknahme und separater Transfer nach OneDrive. Drive-IDs, Export, Binärdaten und leerer Ordner erhalten. Am späteren DOCX-Testdokument stimmten alle ZIP-Einträge und der Dokumenttext. Bei verzögertem Kindeintrag und veränderten OneDrive-Ordnergrössen prüfte der Nachtest den vollständigen Baum. Die Verzögerung wurde kontrolliert erzeugt. Die Ursache des früheren Live-Fehlers bleibt unbestätigt. |
+| CLOUD-22 | Alle acht verknüpften Nachweise per SHA-256 geprüft. Vorschau, F5 mit Ersatz und Rücknahme, Pause mit unverändertem und geändertem Paper-Export, Nautilus-Drop und Zwischenablage, Ordner-ZIP sowie Kopierhinweis bei Dokument und Ordner. |
+| CLOUD-23 | ID, HTML und Markdown nach F2, Zweierstapel und Schreibweisenwechsel geprüft. Namenskonflikt und externe Bearbeitung geschützt. Verzögerte Liste und verlorene Bestätigung mit geändertem und unverändertem Export über Adapter belegt. |
+
+### Google-Regressionen
+
+* **REG-GDOC-02 und -03**. Die privaten Prüfpunkt- und
+  Veröffentlichungsberichte zu Kopieren und Verschieben stimmen jeweils
+  in Auftrags-ID und SHA-256 überein. Die Sicherung nach Rücknahme
+  hatte dieselben Bytes. Vor dem ersten Prozessende war Dropbox leer.
+  Beim Kopieren blieb der extern geänderte Name des Originals erhalten.
+  Nach einem Fehler des Testtreibers bei der Bereinigung bestätigt ein
+  separater Bericht die Entfernung des Testordners. Beim Verschieben
+  belegt der zweite Prüfpunkt das gesicherte Google-Original mit derselben
+  ID und demselben Text. Je ein Historieneintrag. Wiederholte Rücknahme
+  beim Verschieben änderte die Google-Version nicht.
+* **REG-GDOC-07**. Gleicher sichtbarer Name bei Binärdatei und nativem
+  Dokument. Nach Abbruch der beiden GTK-Auswahldialoge blieben die
+  geprüften Kopien erhalten. Die kontrollierte Auswechslung verhinderte
+  Ziel und Erfolgseintrag.
+* **REG-GDOC-08**. Der instrumentierte Quellstart beendete den ersten
+  Prozess nach der echten Google-Bestätigung. Die unabhängige Abfrage
+  zeigte eine Versionsänderung. Das Paket vervollständigte denselben
+  gespeicherten Historieneintrag ohne zweite Änderung. Die dritte
+  Sitzung stellte die ursprüngliche Schreibweise wieder her. Der separate
+  Live-Versuch mit bearbeitetem Kind blockierte die Rücknahme. Die
+  Linux-App verwendet dafür den gespeicherten Umbenennungseintrag.
+* **REG-GDOC-01, -04, -05 und -06** bleiben teilweise offen. Es fehlen
+  getrennte Neustartnachweise für Umbenennen und Papierkorb, das
+  vollständige Schreibprotokoll und das vorherige Umbenennen und
+  Zurückbenennen beim Abbruch, der doppelt unterbrochene Live-Ersatz
+  sowie eine Live-Bearbeitung am gesicherten Original.
+
+Für REG-GDOC-06 bestanden zwei neue [Prozessprüfungen](../linux/tests/test_google_relocation.py)
+in `b3385a06ef6dc41f8868ca6a626a11f7a9ad8437` mit simuliertem Drive
+und einem lokalen Dropbox-Testziel. Ein Kindprozess endete unmittelbar
+nach der Bestätigung und vor der Speicherung der Antwort. Bei gleichem
+Dokumentinhalt trotz abweichender DOCX-Verpackung gelangen Fortsetzung
+und Rücknahme ohne zweite Quellsicherung. Bei geändertem Dokumenttext
+und gleichen Metadaten blieb der Auftrag gesperrt. Veröffentlichter Export
+und vorherige Zielbytes blieben erhalten.
+
+Die zwei Varianten bestanden auch gegen die Python-Module aus dem
+entpackten Linux-Paket `a7af056f`, Archiv-SHA-256
+`359294a313b59dfea3bfc94a8ac5bdbcf32a53f2f429e472311841e973985fd8`,
+JUnit-SHA-256 `32be64c3a074ef15f9279eeca0a4325af1cb0d9eeef36165bd83ea85054f1956`.
