@@ -3,6 +3,36 @@
 Der Stand mit 179 historischen Abnahmen und zwölf Ausnahmen bleibt getrennt
 vom aktuellen Nachtest. Die beiden Register enthalten 191 und 300 Zeilen mit Fall-IDs.
 
+## Anmeldung nach Rückkehr des Schlüsselbunds speichern
+
+Linux x86_64 0.3.25rc15, GitHub `634a4d425e93cf2ba2380ca4c9a056bea9dde301`,
+lokaler Build `cbda6440f43245738323085391aa230c1be6c24e` mit demselben
+Dateibaum. SHA-256 des Archivs
+`4a1ca49e8e8cac11861e6ec0f296045bd8fbc1995b1bee64d22302478b31bd92`.
+
+Der neue Qt-Test `test_keyring_retry_keeps_completed_browser_login[translatepending]`
+zeigte vor der Korrektur «Retry» nach dem Wechsel auf Deutsch. Jetzt bleiben
+Meldung und Speicheraktion beim Wechsel durch alle 20 Sprachen in der
+gewählten Sprache. Die OAuth-Einstellungen bleiben bis zum erfolgreichen
+Speichern gesperrt. Der Test bestätigte zwei Speicherversuche bei nur einer
+Autorisierung. Die Konsistenzprüfung der Übersetzungen bestand.
+
+Im per install-local.sh registrierten Paket lief die Oberfläche unter
+Xvfb und Openbox mit eigenem Sitzungsspeicher und D-Bus. Die simulierte
+Dropbox-Autorisierung endete bei nicht verfügbarem Secret Service.
+«Speichern erneut versuchen» war sichtbar und aktiv. Nach Start des privaten
+GNOME-Schlüsselbunds und Klick auf diese Schaltfläche stimmte die über
+die Paketbrücke gelesene Anmeldung mit der Sitzungskopie exakt überein.
+Die Einstellungen enthielten die Profilkennung und kein Testgeheimnis.
+Der Adapter zählte einen einzigen Anmeldeaufruf. Auch der aktualisierte
+Handbuchtext lag im Paket. Dieser Test prüfte weder den Live-Anbieter
+noch das Einhängen über FUSE.
+
+Das Offline-Handbuch beschreibt die Kontensuche, das Hinzufügen weiterer
+Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
+Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
+Bewertung der 191 Hauptfälle.
+
 ## Zwei Konten nach Neustart des Schlüsselbunds
 
 AUTH-07 und AUTH-12, 29. Dezember. Linux x86_64 0.3.25rc15, GitHub

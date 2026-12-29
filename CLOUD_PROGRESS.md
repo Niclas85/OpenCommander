@@ -7,6 +7,10 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Speichern nach einer Unterbrechung](docs/linux-paritaet-2026-12-28.md#anmeldung-nach-rückkehr-des-schlüsselbunds-speichern)
+– Der Assistent unterscheidet die bestätigte Anmeldung vom noch ausstehenden
+Speichern. Neuer Hinweis und Schaltfläche wechseln mit der Sprache.
+
 [AUTH-07 und AUTH-12](docs/linux-paritaet-2026-12-28.md#zwei-konten-nach-neustart-des-schlüsselbunds)
 – Das installierte Paket ordnete zwei synthetische Konten nach einem Neustart
 des privaten GNOME-Schlüsselbunds korrekt zu. Die Reparatur prüfte nur das
@@ -70,11 +74,12 @@ Alle fünf Dienste bestätigten leere Dateien und Ordner sowie Rückgängig.
 Die iCloud-Unterbrechungen sind mit kontrollierten Anbieterantworten
 abgedeckt. Die Apple-Webwiederherstellung für TRASH-11 bleibt separat offen.
 
-Der erneute Vergleich aller sechs GitHub-Branches ergab eine Änderung.
-`codex/mac-linux-parity` steht auf `d35b7f208302c39315cae0972787a51d64206e4d`.
-Seit `28cd1e40` kamen ausschliesslich fünf macOS-Werbevideos unter
-`release/video/` hinzu. Für die Linux-Funktionen bleibt der bisherige
-Vergleich gültig. Es wurden keine Videos übernommen.
+Beim erneuten Abruf aller sechs Branches änderte sich nur
+`codex/mac-linux-parity`. Auf `d35b7f20` mit fünf Werbevideos folgte
+`1116739ff87d189e373a938438d19559a04a46d5` mit 96 Änderungen für
+macOS-Videos, Untertitel und Webplayer. Alle 101 geänderten Dateien seit
+`28cd1e40` liegen unter `release/video/`. Der Linux-Abgleich bleibt gültig.
+Keine Übernahme von Werbematerial, keine Änderung der öffentlichen Website.
 
 [REG-QUEUE-06](docs/linux-paritaet-2026-12-28.md#reg-queue-06-alle-fortsetzen)
 ist korrigiert. «Alle fortsetzen» bewahrt frühere Fehler, wenn die
