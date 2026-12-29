@@ -267,6 +267,40 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Geschlossener Schreibzugriff
+
+**REG-NAS-25 bleibt teilweise offen.** Der lokale rclone-Mitschnitt des
+fehlgeschlagenen SMB-Laufs nennt EBADF im Schreibzugriff auf die Teilkopie.
+In [rclone v1.76.1](https://github.com/rclone/rclone/blob/v1.76.1/vfs/write.go#L138-L142)
+entspricht diese Meldung einem bereits geschlossenen Handle. Der Auslöser ist
+aus dem Protokoll nicht ersichtlich.
+
+Linux versucht den Schreibvorgang bei diesem Fehler höchstens einmal erneut.
+Das gilt für den Neustart einer unvollständigen rclone-Teilkopie mit gespeichertem
+Zwischenstand. Die Einbindung muss noch dieselbe sein. Der normale Abgleich
+von Quelle und vorhandenen Teilbytes erfolgt erneut. Bei Pause, getrennter
+Einbindung oder vollständiger Länge nach einem Schreibfehler gibt es keinen
+automatischen Neuversuch. Verschiebungen sind ausgenommen.
+
+Quellstand `37bdaaf702a181dceeace84e99b9c79205a3a287`, GitHub `a84e7b9be2cb0d5a7d08f05826383cfc3b86cf9c` mit identischem
+Dateibaum. Linux x86_64, SHA-256 `cfad869d87b8cbee88f35b4a389b5d50d5b38e1fae004e0bb86de6c574b720a7`.
+
+- Drei von fünf neuen Testvarianten scheiterten zuvor. Nach der Korrektur
+  bestanden sechs neue Varianten und ein betroffener bestehender Test.
+  Darunter sind die einmalige und die anhaltende Störung, Trennung, Pause,
+  lokales Ziel und Fehler nach dem letzten Byte.
+- Paketstart und Registrierung im privaten Profil geprüft. Im X11-Fenster
+  mit eingebetteten Paketmodulen wurden Einbindung und Schreibfehler simuliert.
+  Nach der ersten Pause blieb 1 MiB gespeichert. Nach zwei fehlgeschlagenen
+  Schreibversuchen blieb die Karte gesperrt, ohne veröffentlichtes Ziel oder
+  erfolgreichen Historieneintrag. Die deutsche Meldung und die Texte aller
+  20 Sprachen enthielten keinen rohen Systemfehler. Manuelles Fortsetzen nach
+  Ende der Störung ergab dieselbe ID und einen Eintrag. Quelle und Ziel hatten
+  jeweils SHA-256 `b51dcfaa08856bd5003cd62393fc957ff49fccd60dfa161ff1429dec3465ce4e`.
+- Noch erforderlich ist ein nativer Linux-Lauf mit erlaubtem FUSE-Mount
+  und privater Samba-Freigabe bei deaktiviertem rclone-Schreibcache.
+  Die aktuelle Umgebung hat NoNewPrivs=1 und keine effektiven Capabilities.
+
 ## SMB und Abschlussprüfung
 
 Frühere Ubuntu-Paketläufe mit privatem Samba auf demselben Rechner.

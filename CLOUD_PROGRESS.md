@@ -7,6 +7,8 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[REG-NAS-25](docs/linux-paritaet-2026-12-28.md#geschlossener-schreibzugriff) – Bei einem unerwartet geschlossenen Schreibzugriff prüft Linux die Teilkopie vor einem neuen Versuch erneut. Kontrollierter Pakettest bestanden. Der echte SMB-Nachtest ohne Schreibcache bleibt offen.
+
 [SMB und Abschlussprüfung](docs/linux-paritaet-2026-12-28.md#smb-und-abschlussprüfung) – Fünf Linux-Nachweise für SMB und Übertragungen. REG-NAS-25 bleibt wegen des fehlgeschlagenen Zusatzlaufs ohne Schreibcache offen.
 
 [Ordnergrössen und Cloud-Abschlüsse](docs/linux-paritaet-2026-12-28.md#ordnergrössen-und-cloud-abschlüsse) – Sieben frühere Linux-Nachweise für Verknüpfungen, OneDrive-Abschlüsse, iCloud-Miniaturen und Speicherfehler zugeordnet. REG-XP-085 bleibt teilweise offen.
