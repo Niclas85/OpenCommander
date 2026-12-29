@@ -5652,3 +5652,25 @@ während die Anbieterdatei noch nicht gelistet war, und die
 spätere unabhängige Prüfsummenbestätigung.
 Sieben gezielte Quelltests bestanden.
 [Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-10-external-sync.json).
+
+### REG-CLOUD-05 Abbruch bei getrenntem SMB2-Ziel
+
+Paket `1c096a57` speichert den Abbruchwunsch in der Warteschlange.
+Wenn das ursprüngliche Ziel fehlt, bleibt der Abbruch ausstehend.
+Beim nächsten Fortsetzen prüft OpenCommander das Ziel für die
+Bereinigung und startet den Kopiervorgang nicht erneut.
+
+Im Live-Lauf lag ein 2-MiB-Zwischenstand einer OneDrive-Datei
+auf einer privaten SMB2-Freigabe. Nach dem Trennen des Ziels
+zeigte der Abbruch die Aufforderung, das Ziel wieder zu verbinden.
+Nach App-Neustart bestätigte ein Offline-Versuch die unveränderte
+Prüfsumme der Teildatei und den ausstehenden Abbruch. Nach
+Wiederverbinden desselben Ziels entfernte der Auftrag
+ausschliesslich seinen Zwischenstand. Das bestätigte auch die
+direkte Prüfung am Samba-Server.
+
+Die OneDrive-ID, ihre Anbieterprüfsumme und die unabhängige
+Kontrolldatei am Ziel blieben erhalten. Es erschien weder eine
+Endkopie noch ein Historieneintrag. Acht gezielte Tests und
+die Paket-Startprüfung bestanden.
+[Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-05-offline-cancel.json).

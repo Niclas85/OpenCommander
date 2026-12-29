@@ -818,3 +818,12 @@ dem Neustart die ursprünglichen Bytes direkt auf dem Server
 wieder her. Der Zeitversatz zwischen Kartenabschluss und dem
 ersten sichtbaren Anbieterinhalt ist im älteren Live-Lauf belegt.
 [Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-10-external-sync.json).
+
+### Ausstehender Cloud-Abbruch bei getrenntem SMB2-Ziel
+
+REG-CLOUD-05 ist abgeschlossen. Beim OneDrive-Download blieb
+der Abbruch nach Trennen der privaten SMB2-Freigabe und nach
+App-Neustart ausstehend. Nach Wiederverbinden entfernte derselbe
+Auftrag seine Teildaten. Die Quelle und die Kontroll-Datei
+blieben erhalten. Es entstand kein Kopiereintrag.
+[Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-05-offline-cancel.json).

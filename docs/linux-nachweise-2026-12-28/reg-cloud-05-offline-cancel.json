@@ -1,0 +1,39 @@
+{
+  "case": "REG-CLOUD-05",
+  "status": "passed",
+  "package_commit": "1c096a57bdf61005a94e7cbdd2319bc084f36d5d",
+  "package_sha256": "3e0e9215059971dc9cbf8842e14a323e6e8cc17def811b598ce1cdad4b064002",
+  "packaged_elf_sha256": "722b35910e0d865bc6a5d6e5a34681c53ba993fdc16dfb645ffc42a011e0591c",
+  "package_smoke_passed": true,
+  "focused_tests_passed": 8,
+  "scope": "Ubuntu package Qt modules in isolated X11, live OneDrive source and private loopback Samba SMB2. Two separate application processes. Pause after confirmed staging writes, disconnect only the private SMB mount, cancel, close, retry while offline and reconnect the same mount.",
+  "live_results": {
+    "approved_configuration_unchanged": true,
+    "case": "REG-CLOUD-05",
+    "smb": {
+      "completed": {
+        "control_preserved": true,
+        "final_state": "cancelled",
+        "history": 0,
+        "same_job": true,
+        "staging_removed": true,
+        "visible_destination": false
+      },
+      "first_cancel": {
+        "cancel_pending": true,
+        "history": 0,
+        "partial_bytes": 2097152,
+        "partial_sha256": "3f32399b6d1d7a01f0bb5f0dc33cdf09f5a3f167e2a7bf4ac50c694faef41944",
+        "reconnect_error": true
+      },
+      "owned_fixture_cleanup": true,
+      "provider_sources_unchanged": true,
+      "reopened": {
+        "offline_retry_preserved_partial": true,
+        "reopened_pending": true
+      },
+      "smb_fixture_closed": true
+    },
+    "status": "observed"
+  }
+}
