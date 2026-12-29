@@ -12,15 +12,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: b894e5d587beae492ba80d6dd08e01bc7c24f71b
-      - name: Check French FTP confirmation, Enter cancellation and explicit connect
+          ref: 6c4470e04c15ceb80737ff33f118205bbb08d2bf
+      - name: Check explicit FTPS trust and two-way transfer in the Linux package
         env:
-          OPENCOMMANDER_BUILD_COMMIT: b894e5d587beae492ba80d6dd08e01bc7c24f71b
+          OPENCOMMANDER_BUILD_COMMIT: 6c4470e04c15ceb80737ff33f118205bbb08d2bf
           OPENCOMMANDER_SMOKE_QPA_PLATFORM: xcb
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends python3-pyftpdlib fuse3 gnome-keyring gir1.2-secret-1 imagemagick python3-venv python3-gi libegl1 libgl1 libxkbcommon0 libxcb-cursor0 libarchive13t64 libpulse0 ffmpeg xvfb xauth at-spi2-core openbox python3-pyatspi x11-utils xdotool dbus-x11
+          sudo apt-get install -y --no-install-recommends python3-pyftpdlib python3-openssl fuse3 gnome-keyring gir1.2-secret-1 imagemagick python3-venv python3-gi libegl1 libgl1 libxkbcommon0 libxcb-cursor0 libarchive13t64 libpulse0 ffmpeg xvfb xauth at-spi2-core openbox python3-pyatspi x11-utils xdotool dbus-x11
           scratch=$(mktemp -d "$RUNNER_TEMP/oc-qa.XXXXXXXX")
           xvfb-run -a --server-args="-screen 0 1440x900x24" ./linux/build.sh >"$scratch/build.log" 2>&1 || { tail -20 "$scratch/build.log"; exit 1; }
           sha256sum linux/artifacts/*.tar.gz
@@ -47,50 +47,53 @@ jobs:
           s=s[:s.index("    port = int(")]+"""    import threading
               import secrets
               from pyftpdlib.authorizers import DummyAuthorizer
-              from pyftpdlib.handlers import FTPHandler
+              from pyftpdlib.handlers import TLS_FTPHandler as FTPHandler
               from pyftpdlib.servers import FTPServer
               secret = secrets.token_hex(16)
               auth = DummyAuthorizer()
               auth.add_user('ocqa-ftp',secret,str(remote.parent),perm='elradfmwMT')
-              contacts=[]
-              FTPHandler.on_connect=lambda handler:contacts.append(True)
+              cert,key=Path.home()/'cert.pem',Path.home()/'key.pem'
+              subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=localhost','-addext','subjectAltName=IP:127.0.0.1','-keyout',key,'-out',cert],check=True,capture_output=True)
               FTPHandler.authorizer = auth
+              FTPHandler.certfile=str(cert)
+              FTPHandler.keyfile=str(key)
+              FTPHandler.tls_control_required=True
+              FTPHandler.tls_data_required=True
               ftp = FTPServer(('127.0.0.1',0),FTPHandler)
               port = ftp.socket.getsockname()[1]
               threading.Thread(target=ftp.serve_forever,daemon=True).start()
           """+s[s.index('    with tempfile.TemporaryDirectory'):]
-          s=s.replace("sftp://ocqa-sftp@", "ftp://ocqa-ftp@")
-          s=s.replace("        # The populated", "        control('FTP is unencrypted', contains=True)\n        print('Visible FTP plaintext notice verified',flush=True)\n        # The populated")
-          s=s[:s.index("        dialog = until('SSH identity")] + """        until('FTP confirmation',lambda:window(r'^FTP$'))
-                  cancel = until('focused Cancel',lambda:next((node for node,_ in matching('Annuler',role=pyatspi.ROLE_PUSH_BUTTON) if node.getState().contains(pyatspi.STATE_FOCUSED)),None))
-                  key('Return')
-                  until('cancelled',lambda:not window(r'^FTP$'))
-                  assert not contacts
-                  assert not any(m.is_mount() for m in (root / 'profile-online-mounts').glob('oc_*'))
-                  print('French dialog cancelled with Return before any FTP connection',flush=True)
-                  click(control('Connecter',dialog='Online locations',role=pyatspi.ROLE_PUSH_BUTTON)[1])
-                  until('second confirmation',lambda:window(r'^FTP$'))
-                  key('Tab')
-                  until('focused Connect',lambda:any(n.getState().contains(pyatspi.STATE_FOCUSED) for n,_ in matching('Connecter',role=pyatspi.ROLE_PUSH_BUTTON)))
-                  key('Return')
-          """+s[s.index("        until('SFTP folder opens"):]
+          s=s.replace("sftp://ocqa-sftp@", "ftps://ocqa-ftp@")
+          s=s[:s.index("        dialog = until('SSH identity")] + s[s.index("        until('SFTP folder opens"):]
           s=s[:s.index("        trusted_hosts =")] + s[s.index("        mount, ="):]
+          transfers=s[s.index('        def copied('):s.index('        capture = output / \'SERVER-01-transfers')]
 
-          s=s[:s.index('        # This disposable')] + """        remember = 'Save password/passphrase in Linux keyring'
-                  assert not contacts
-          """ + s[s.index("        click(control('Connect and open'"):]
+          s=s[:s.index('        # The populated')]+"""        def enter(name,value):
+                      def field():
+                          return next((a for n,a in matching(name) if n.getRole()!=pyatspi.ROLE_LABEL and n.getState().contains(pyatspi.STATE_EDITABLE)),None)
+                      click(until(name+' field',field))
+                      key('ctrl+a')
+                      subprocess.run(['xdotool','type','--clearmodifiers','--file','-'],input=value,text=True,check=True,timeout=8)
+                  def attempt():
+                      enter('Password',secret)
+                      click(control('Connect and open',role=pyatspi.ROLE_PUSH_BUTTON)[1])
+                  attempt()
+                  control('Could not verify the FTPS certificate',contains=True)
+                  assert not any(m.is_mount() for m in (root / 'profile-online-mounts').glob('oc_*'))
+                  print('Untrusted loopback certificate rejected before mounting',flush=True)
+                  enter('CA certificate (optional PEM)',str(cert))
+                  attempt()
+          """+s[s.index("        until('SFTP folder opens"):]
           s=s.replace("        start(stack, ['openbox']", """        subprocess.run(['gnome-keyring-daemon','--unlock','--components=secrets'],input=os.urandom(16).hex().encode(),capture_output=True,check=True,timeout=8)
                   start(stack, ['openbox']""")
           s=s[:s.index('        report.update(fingerprint')] + """
-                  assert contacts
-                  assert hashlib.sha256((mount/download).read_bytes()).hexdigest()==remote_before[download]
-                  print('Explicit Connect opened the FTP folder, SHA-256',remote_before[download],flush=True)
+                  assert sum(' - fuse.rclone ' in l for l in Path('/proc/self/mountinfo').read_text().splitlines())==1
+                  print('FTPS mounted with private CA',flush=True)
+          """ +transfers+"""        print('FTPS upload and download verified',after,flush=True)
                   ftp.close_all()
+
           """+s[s.index('def main():'):]
-          s=s.replace('language=en','language=fr').replace('Server address','Adresse du serveur')
-          s=s.replace("'Connect and open', role=", "'Connecter', dialog='Online locations', role=")
-          s=s.replace('FTP is unencrypted','FTP transmet votre mot de passe')
-          s=s.replace("        remember = 'Save password/passphrase in Linux keyring'", "        remember = 'Enregistrer les identifiants dans le trousseau'")
+          s=s.replace('SFTP transfer stopped','FTP transfer stopped').replace('SFTP folder opens','FTP folder opens')
           p.write_text(s.replace("'SERVER-01'","'SERVER-07'"))
           compile(p.read_text(),str(p),'exec')
           PY
