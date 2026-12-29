@@ -2378,6 +2378,45 @@ def test_edit_smb_preserves_account_only_for_an_equivalent_or_confirmed_address(
     dialog.close()
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='Linux GVFS SMB credentials')
+@pytest.mark.parametrize('result', ['authenticated', 'reused', 'failed'])
+def test_reconnecting_saved_smb_updates_only_a_confirmed_account(window, app, monkeypatch, result):
+    from opencommander import integrations
+
+    uri = 'smb://qa.invalid/Public'
+    alias = 'smb://QA.invalid:445/public'
+    share = window.state_dir.parent / 'smb-account-fixture'
+    share.mkdir()
+    previous = dict(username='alice', domain='QA')
+    current = dict(username='bob', domain='QA')
+    credentials = dict(current, password='synthetic test password', remember=True)
+    window.remember_smb(uri, account=previous)
+    window.remember_smb('smb://qa.invalid/Other')
+    saved = dict(window.saved_smb_locations()[0], name='Custom share label')
+    window.save_location_preferences([saved, window.saved_smb_locations()[1]])
+    calls = []
+
+    def invoke(action='list', identifier='', *, credentials=None):
+        if action == 'list':
+            return []
+        calls.append(identifier)
+        if credentials and result == 'failed':
+            raise RuntimeError('Synthetic login rejection')
+        return dict(path=str(share), mounts=[], existing_smb_login=bool(credentials and result == 'reused'))
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    assert window.open_gvfs_location(alias, remember=True, credentials=credentials)
+    wait(app, lambda: not window.opening_network_location)
+    expected = current if result == 'authenticated' else previous
+    assert len(window.saved_smb_locations()) == 2
+    assert window.saved_smb_locations()[0] == dict(saved, smb_account=expected)
+    assert credentials['password'] not in window.settings.value('locations')
+
+    window.open_saved_smb(uri)
+    wait(app, lambda: not window.opening_network_location)
+    assert calls == [alias, f'smb://QA;{expected["username"]}@qa.invalid/Public']
+
+
 def test_connections_refresh_discards_older_background_mount_list(window, app, monkeypatch):
     from threading import Event
     from opencommander import integrations

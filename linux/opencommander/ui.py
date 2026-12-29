@@ -4163,12 +4163,22 @@ class MainWindow(QMainWindow):
         return [row for row in self.location_preferences if row['path'].startswith('smb://')]
 
     def remember_smb(self, uri, *, account=None):
+        uri = smb_location(uri)
+        if uri is None:
+            return
         identity = location_identity(uri)
-        if identity and all(location_identity(row['path']) != identity for row in self.location_preferences):
-            saved = dict(path=uri, name=smb_name(uri), enabled=True, custom=True)
-            if account:
-                saved['smb_account'] = account
-            self.save_location_preferences([*self.location_preferences, saved])
+        account = smb_account(uri, account)
+        for index, row in enumerate(self.location_preferences):
+            if location_identity(row['path']) == identity:
+                if account and account != row.get('smb_account'):
+                    rows = list(self.location_preferences)
+                    rows[index] = dict(row, smb_account=account)
+                    self.save_location_preferences(rows)
+                return
+        saved = dict(path=uri, name=smb_name(uri), enabled=True, custom=True)
+        if account:
+            saved['smb_account'] = account
+        self.save_location_preferences([*self.location_preferences, saved])
 
     def open_saved_smb(self, uri):
         from .integrations import is_smb_server
@@ -4222,7 +4232,9 @@ class MainWindow(QMainWindow):
                            'The share has no local path. Check that gvfs-fuse is installed and running.')
             else:
                 if remember and saved_uri:
-                    self.remember_smb(saved_uri, account=smb_account(saved_uri, credentials))
+                    # An already mounted share does not confirm newly supplied credentials.
+                    account = None if result.get('existing_smb_login') else credentials
+                    self.remember_smb(saved_uri, account=account)
                 message = 'Netzlaufwerk verbunden.' if self.language == 'de' else 'Network location connected.'
                 if result.get('existing_smb_login'):
                     message = ('Netzlaufwerk geöffnet. Der Desktop verwendet eine vorhandene SMB-Anmeldung.'
