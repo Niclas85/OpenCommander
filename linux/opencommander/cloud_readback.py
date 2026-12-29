@@ -7,7 +7,7 @@ import unicodedata
 
 from . import cloud_vault, cloud_checksums, cloud_trash
 from .cloud_listing import CloudError, provider_error
-from .operations import Cancelled, SafetyError, UndoConflict
+from .operations import Cancelled, ConflictChanged, SafetyError, UndoConflict
 
 
 UNCONFIRMED = ('Cloud-Zieldaten konnten nicht bestätigt werden. / '
@@ -247,7 +247,7 @@ def verify_managed_drive_folder(engine, target, proof):
         raise UndoConflict('undo_target_changed', target) from None
 
 
-def verify(engine, job, index, target, scope):
+def verify(engine, job, index, target, scope, *, expected_item_id=None):
     checkpoints = engine.transfers.file_checkpoints(job['id'], index)
     if not checkpoints:
         raise SafetyError(UNCONFIRMED)
@@ -283,6 +283,9 @@ def verify(engine, job, index, target, scope):
             raise SafetyError(UNCONFIRMED)
     else:
         raise SafetyError(WAITING if external or creation else UNCONFIRMED)
+    if expected_item_id is not None and stamps['.'][1] != expected_item_id:
+        from .cloud_targets import NAME_OCCUPIED
+        raise ConflictChanged(NAME_OCCUPIED)
     downloaded = False
     for path, checkpoint in checkpoints.items():
         engine.check_cancel()

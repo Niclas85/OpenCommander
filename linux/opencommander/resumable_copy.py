@@ -1567,6 +1567,8 @@ def transfer(engine, identifier):
             if drop is not None:
                 verify_drop(drop, directory, (source,) if root['status'] == 'pending' else (), guards=guards_by_path)
             replacement = job.get('replacements', {}).get(str(source))
+            exclusive_cloud_name = bool(cloud_target and
+                                        str(source) in cloud_target.get('exclusive_sources', ()))
             keep_both = allow_alternate_name and replacement is None
             expected_snapshot = None
             if root['status'] == 'publishing':
@@ -1647,7 +1649,7 @@ def transfer(engine, identifier):
                 exclusive_zip = archive is not None and job['conflict'] == 'fail'
                 if exclusive_zip and exists(preferred):
                     raise ConflictChanged('ZIP-Ziel ist inzwischen vorhanden. / A file now exists at the ZIP destination.')
-                if creation:
+                if creation or exclusive_cloud_name:
                     target = cloud_targets.free_path(cloud_target, source, directory, engine.cancel, exclusive=True)
                 elif exclusive_zip or (replace and source != preferred):
                     target = preferred
@@ -1771,10 +1773,15 @@ def transfer(engine, identifier):
                 if cloud_target is not None:
                     if replacement is None:
                         target = cloud_targets.free_path(cloud_target, source, directory, engine.cancel,
-                                                         folder=folder, exclusive=bool(creation), copy_suffix=copy_suffix)
+                                                         folder=folder, exclusive=bool(creation) or exclusive_cloud_name,
+                                                         copy_suffix=copy_suffix)
                         root['target'] = str(target)
                     else:
                         replacement = cloud_targets.replacement_stamp(cloud_target, source, target, replacement)
+                if exclusive_cloud_name:
+                    folder_path = '/'.join(filter(None, (destination_scope['folder'], stage.name)))
+                    root['cloud_upload_id'] = cloud_trash.fresh_stamp(
+                        destination_scope, folder_path, 'payload', engine.cancel)[0]
                 replace = target != source and (replacement is not None or (cloud_target is None and job['conflict'] == 'replace'))
                 confirmed_replace = replace and replacement is not None
                 record_publication = (
@@ -1825,6 +1832,8 @@ def transfer(engine, identifier):
                         if retry_keep_both or extraction is not None or (cloud_target is not None and replacement is None):
                             root['status'] = 'copying'
                             store.save(job)
+                        if exclusive_cloud_name:
+                            raise ConflictChanged(f'{cloud_targets.NAME_OCCUPIED}\n{target}') from error
                         if not retry_keep_both:
                             raise
                         if attempt + 1 == LOCAL_NAME_ATTEMPTS:
@@ -1880,6 +1889,9 @@ def transfer(engine, identifier):
                 record = next((row for row in operation['records'] if row['destination'] == str(target)), None)
                 confirm_cloud_target = (destination_scope is not None and not creation and
                                         (root['status'] == 'published' or (direct_cloud and root['status'] == 'renamed')))
+                verified_upload = (cloud_readback.verify(engine, job, index, target, destination_scope,
+                                                         expected_item_id=root['cloud_upload_id'])
+                                   if confirm_cloud_target and exclusive_cloud_name else None)
                 cloud_creation = None
                 if creation:
                     try:
@@ -1930,7 +1942,9 @@ def transfer(engine, identifier):
                 if move and root['status'] in ('published', 'cleanup'):
                     finish_move(engine, job, index, root, operation, active_guards, destination_scope)
                 elif confirm_cloud_target:
-                    if root['status'] == 'renamed':
+                    if verified_upload is not None:
+                        stamps = verified_upload
+                    elif root['status'] == 'renamed':
                         stamps = cloud_readback.verify_relocated(engine, destination_scope, target, cloud_version, source_tree)
                     else:
                         stamps = cloud_readback.verify(engine, job, index, target, destination_scope)

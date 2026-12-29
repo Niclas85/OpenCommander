@@ -8,7 +8,7 @@ import unicodedata
 import pytest
 
 from opencommander import cloud_checksums, cloud_readback, cloud_trash, resumable_copy
-from opencommander.operations import FileEngine, SafetyError, UndoConflict
+from opencommander.operations import ConflictChanged, FileEngine, SafetyError, UndoConflict
 from opencommander.transfer_store import drop_identity
 
 
@@ -503,6 +503,25 @@ def test_cloud_folder_readback_checks_all_paths_and_hashes(tmp_path, monkeypatch
         assert (source / 'a.txt').read_bytes() == contents
     assert (target / 'a.txt').read_bytes() == contents
     assert counts == (['Folder/a.txt'] if change in ('none', 'changed_during_hash') else [])
+
+
+def test_onedrive_readback_requires_the_staged_item_id_even_when_bytes_match(tmp_path, monkeypatch):
+    engine = FileEngine(tmp_path / 'state')
+    engine.transfer_metrics = {}
+    target = tmp_path / 'Upload.txt'
+    payload = b'Identical test bytes'
+    digest = sha256(payload).hexdigest()
+    job = dict(id='upload', roots=[{}])
+    stamp = ['', 'other-item', False, len(payload), '', {'sha256': digest}, '']
+    checkpoint = dict(source=[stat.S_IFREG, len(payload), 0], complete=True, digest=digest)
+    monkeypatch.setattr(engine.transfers, 'file_checkpoints', lambda *_: {'.': checkpoint})
+    monkeypatch.setattr(cloud_readback, 'published_tree', lambda *args, **kwargs: (target.name, {'.': stamp}))
+
+    with pytest.raises(ConflictChanged, match='name is already in use'):
+        cloud_readback.verify(engine, job, 0, target, {'kind': 'onedrive'}, expected_item_id='staged-item')
+    assert not engine.transfer_metrics['provider_files_checked']
+    stamp[1] = 'staged-item'
+    assert cloud_readback.verify(engine, job, 0, target, {'kind': 'onedrive'}, expected_item_id='staged-item') == {'.': stamp}
 
 
 @pytest.mark.parametrize('creation', ['new_file', 'new_folder'])

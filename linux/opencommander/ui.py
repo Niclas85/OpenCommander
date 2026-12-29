@@ -2515,6 +2515,16 @@ class MainWindow(QMainWindow):
                     self.status.setText(str(error))
                     return
             retained_sources = set(map(str, sources))
+            if (cloud_target and cloud_target['scope']['kind'] == 'onedrive'
+                    and not cloud_target['scope'].get('external_config') and not move and not cloud_duplicate):
+                # A fresh name is exclusive unless the user chose how to
+                # handle an existing collision in this plan.
+                occupied = {cloud_targets.key(path.name) for path, _ in collisions}
+                queued = Counter(cloud_targets.key(path.name) for path in sources)
+                cloud_target['exclusive_sources'] = [
+                    str(path) for path in sources if cloud_targets.key(path.name) not in occupied
+                    and queued[cloud_targets.key(path.name)] == 1
+                ]
             retained_guards = [guard for guard in guards if guard['path'] in retained_sources or guard['path'] == str(directory)]
             profiles = self.transfer_mount_profiles(retained_guards)
             try:
