@@ -190,5 +190,8 @@ def offer_online_trash(main, entries, parent=None):
             main.open_online_profile(profiles[0])
         else:
             main.connections()
+            dialog = getattr(main, 'connections_dialog', None)
+            if dialog is not None:
+                dialog.focus_cloud_provider(kind)
     elif web and box.clickedButton() is web:
         open_provider_site(main, PROVIDER_HOME[kind])

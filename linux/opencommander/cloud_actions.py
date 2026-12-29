@@ -296,4 +296,5 @@ def add_cloud_actions(menu, pane):
         'de': 'Freigaben im Cloud-Browser verwalten …',
         'en': 'Manage sharing on provider website …',
     }.get(language, provider_site))
-    browser.triggered.connect(lambda: QDesktopServices.openUrl(QUrl(PROVIDER_HOME[profile['kind']])))
+    from .connection_actions import open_provider_site
+    browser.triggered.connect(lambda: open_provider_site(main, PROVIDER_HOME[profile['kind']]))

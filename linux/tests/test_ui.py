@@ -16905,3 +16905,75 @@ def test_onedrive_sign_in_diagnostic_keeps_saved_login(window, app, monkeypatch,
     parser.read(dialog.config)
     assert dict(parser[previous['id']]) == previous_config
     dialog.close()
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux sync locations')
+@pytest.mark.parametrize('count', [0, 2])
+def test_sync_trash_replaces_stale_connection_filter(window, app, tmp_path, monkeypatch, count):
+    from PySide6.QtCore import QTimer
+    from opencommander import connections_ui, integrations
+    from opencommander.filesystem import Entry
+
+    wait(app, lambda: not window.integration_scanning)
+    window.integration_timer.stop()
+    monkeypatch.setattr(integrations, 'invoke', lambda *_: [])
+    monkeypatch.setattr(connections_ui, 'check_cloud', lambda *_: 'active')
+    root = tmp_path / 'Dropbox'
+    folder = root / 'QA'
+    folder.mkdir(parents=True)
+    source = folder / 'Member.txt'
+    source.write_bytes(b'QA')
+    window.local_cloud_places = {root: 'dropbox'}
+    window.online_profiles = [dict(id=f'oc_qa{i}', kind='dropbox', name=f'Team {i}') for i in range(count)]
+    window.online_profiles.append(dict(id='oc_other', kind='drive', name='Dropbox online project'))
+    window.connections()
+    dialog = window.connections_dialog
+    wait(app, lambda: not dialog.pending and dialog.check_cancel is None)
+    dialog.search.setText('OneDrive')
+    dialog.close()
+    opened = []
+    monkeypatch.setattr(window, 'open_online_profile', opened.append)
+
+    def choose_connections():
+        message = QApplication.activeModalWidget()
+        for button in message.buttons():
+            if button.text() == window.tr_key('sync_open_connections'):
+                button.click()
+                return
+        message.reject()
+
+    QTimer.singleShot(0, choose_connections)
+    assert not window.confirm_removal([Entry(folder.name, folder, True)])
+    wait(app, lambda: not dialog.pending and dialog.check_cancel is None)
+    assert dialog.isVisible()
+    visible = {key for key, item in connection_rows(dialog, include_setup=True).items() if not item.isHidden()}
+    assert visible == ({'oc_qa0', 'oc_qa1'} if count else {'setup:dropbox'})
+    assert dialog.search.text() == 'Dropbox online'
+    dialog.search.setText('OneDrive')
+    assert dialog.selected()['id'] == 'setup:onedrive'
+    assert not opened and not window.engine.history and source.read_bytes() == b'QA'
+    dialog.close()
+
+
+def test_cloud_submenu_missing_browser_offers_provider_address(window, app, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QDialog, QLineEdit, QMenu
+    from opencommander import cloud_actions
+    from opencommander.filesystem import Entry
+
+    root = tmp_path / 'QA'
+    wait(app, lambda: not window.integration_scanning)
+    window.integration_timer.stop()
+    window.external_cloud_profiles = [dict(id='external_qa', kind='pcloud', name='Team',
+                                            external=True, mount_root=str(root))]
+    pane = window.active
+    monkeypatch.setattr(pane, 'selected', lambda: [Entry('QA.txt', root / 'QA.txt', False)])
+    calls = []
+    monkeypatch.setattr(cloud_actions.QDesktopServices, 'openUrl', lambda url: calls.append(url.toString()) or False)
+    menu = QMenu(window)
+    cloud_actions.add_cloud_actions(menu, pane)
+    menu.actions()[-1].menu().actions()[-1].trigger()
+    dialog = window.findChild(QDialog, 'providerAddress')
+    assert dialog and dialog.isVisible()
+    field = dialog.findChild(QLineEdit)
+    assert field.isReadOnly() and calls == [field.text()] == [cloud_actions.PROVIDER_HOME['pcloud']]
+    dialog.close()

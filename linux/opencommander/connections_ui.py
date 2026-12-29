@@ -143,6 +143,7 @@ class ConnectionsDialog(QDialog):
         self.done_button.clicked.connect(self.close)
         header.addWidget(self.done_button)
         layout.addLayout(header)
+        self.provider_filter = None
         self.search = QLineEdit()
         layout.addWidget(self.search)
         self.items = QListWidget()
@@ -347,6 +348,15 @@ class ConnectionsDialog(QDialog):
         self.server_toggle.setChecked(False)
         self.search.setFocus()
 
+    def focus_cloud_provider(self, kind):
+        self.focus_search()
+        label = next((name for name, provider in PROVIDERS if provider == kind), '')
+        self.search.setText(label)
+        # Names are user-editable. A matching name alone cannot identify the provider.
+        self.provider_filter = kind if label else None
+        self.filter_connections()
+        self.search.selectAll()
+
     def leave_search(self):
         self.search.clear()
         self.items.setFocus()
@@ -354,7 +364,9 @@ class ConnectionsDialog(QDialog):
     def group_title(self, group):
         return self.main.tr_key('connection_add' if group == 'setup' else 'connection_group_' + group)
 
-    def filter_connections(self):
+    def filter_connections(self, query=None):
+        if query is not None:
+            self.provider_filter = None
         terms = self.search.text().casefold().split()
         first = None
         sections, matching_groups = [], set()
@@ -365,7 +377,12 @@ class ConnectionsDialog(QDialog):
                 sections.append(item)
                 continue
             value = (item.text() + ' ' + self.group_title(group)).casefold()
-            item.setHidden(not all(term in value for term in terms))
+            if self.provider_filter:
+                row = item.data(Qt.UserRole)
+                provider = row.get('setup_kind') or (row.get('profile') or {}).get('kind')
+                item.setHidden(provider != self.provider_filter)
+            else:
+                item.setHidden(not all(term in value for term in terms))
             if not item.isHidden():
                 matching_groups.add(group)
                 if first is None:
