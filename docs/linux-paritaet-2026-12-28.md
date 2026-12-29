@@ -267,6 +267,24 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Rückmeldung beim Auswerfen
+
+Bei einer nur teilweise bestätigten Trennung zeigt die Linux-App die
+verbliebenen eingebundenen Volumes unter der Meldung an. Die Anzeige
+unterscheidet eine vollständige Trennung, ein weiterhin verfügbares
+Laufwerk und eine nicht prüfbare Warteschlange. Die Hinweise stehen in
+20 App-Sprachen zur Verfügung. Ein pausierter Auftrag auf einer zweiten
+Partition blockiert das Auswerfen des gemeinsamen Geräts weiterhin.
+
+Sechs gezielte Qt-Prüfungen bestanden. Die Varianten auf Deutsch,
+Französisch und Arabisch zeigten bei teilweiser Trennung den Namen der
+verbliebenen Partition. Dateiauswahl und Bytes blieben erhalten. Der
+Paketnachtest mit simulierter GIO-Rückgabe bestätigte die französische
+Meldung und die Dateiauswahl mit den eingebetteten Modulen.
+Linux x86_64, Quellstand `bd13adea6fb61c3ba50b3de2a7b1a04242227951`,
+Paket-SHA-256 `470e873c0446301d3122f91313482bcd28f435f7d8d9d9a8e296023560e72727`. Der physische Zweipartitionstest DEVICE-02
+bleibt im vereinbarten Umfang ausgenommen.
+
 ## Cloud-Verbindungsfehler und Vorschau
 
 Abgleich früherer Ubuntu-Paketläufe auf eigenen Testobjekten. Live-Antworten und kontrollierte Störungen sind jeweils angegeben.
