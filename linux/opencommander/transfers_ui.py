@@ -639,6 +639,13 @@ class TransferOverview(QWidget):
                 self.update_card_focus()
             if event.type() in (QEvent.ShortcutOverride, QEvent.KeyPress):
                 key, modifiers = event.key(), event.modifiers() & ~Qt.KeypadModifier
+                # Qt can deliver Shift+Tab as either Tab with Shift or Backtab.
+                if (self.visible_cards and key in (Qt.Key_Tab, Qt.Key_Backtab)
+                        and modifiers in (Qt.NoModifier, Qt.ShiftModifier)):
+                    event.accept()
+                    if event.type() == QEvent.KeyPress:
+                        self.step_card(-1 if key == Qt.Key_Backtab or modifiers == Qt.ShiftModifier else 1)
+                    return True
                 if modifiers == Qt.NoModifier:
                     commands = {Qt.Key_Up: lambda: self.step_card(-1), Qt.Key_Down: lambda: self.step_card(1),
                                 Qt.Key_Space: lambda: self.use_card_control('minimize'),

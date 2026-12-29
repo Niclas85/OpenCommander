@@ -14813,6 +14813,32 @@ def test_transfer_keyboard_can_read_expanded_card_in_compact_window(window, app)
     assert queue.keyboard_card is cards[2]
 
 
+def test_transfer_tab_matches_arrow_navigation_on_filtered_cards(window, app):
+    queue = window.transfers
+    left, right = window.panes
+    cards = [queue.add(dict(id=f'card-{i}', created=i, sources=[str(left.directory / f'{i}.txt')],
+                            directory=str(right.directory), status='complete' if i == 1 else 'paused'))
+             for i in range(4)]
+    window.activateWindow()
+    queue.focus_panel()
+    queue.filters.setValue(2)
+    wait(app, queue.items.hasFocus)
+    assert queue.keyboard_card is cards[3]
+    for key, modifiers, expected in (
+        (Qt.Key_Tab, Qt.NoModifier, 2), (Qt.Key_Tab, Qt.NoModifier, 0),
+        (Qt.Key_Tab, Qt.NoModifier, 3), (Qt.Key_Backtab, Qt.ShiftModifier, 0),
+        (Qt.Key_Tab, Qt.ShiftModifier, 2), (Qt.Key_Backtab, Qt.NoModifier, 3),
+    ):
+        QTest.keyClick(queue.items, key, modifiers)
+        assert queue.items.hasFocus() and queue.keyboard_card is cards[expected]
+        assert [c for c in queue.visible_cards if c.property('keyboardSelected')] == [cards[expected]]
+    QTest.keyClick(queue.items, Qt.Key_Tab)
+    QTest.keyClick(queue.items, Qt.Key_Space)
+    assert [c for c in cards if c.details.isVisible()] == [cards[2]]
+    QTest.keyClick(queue.items, Qt.Key_Escape)
+    assert window.active.table.hasFocus() and not queue.toggle.isChecked()
+
+
 def test_transfer_keyboard_selection_crosses_pages_and_ignores_filtered_out_jobs(window, app):
     from PySide6.QtCore import QPoint
 
