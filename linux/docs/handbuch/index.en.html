@@ -87,6 +87,9 @@
   <h2 id="title-dateien">Copy, move, and manage files</h2>
   <p>Use <kbd>F5</kbd> to copy and <kbd>F6</kbd> to move to the other pane. For drag-and-drop, select Copy or Move in the toolbar, then drag the selection to a file pane or a destination folder. Hold <kbd>Ctrl</kbd> to request a copy or <kbd>Shift</kbd> to request a move where the destination supports those actions.</p>
   <p>For an existing destination name, review which item is affected before choosing Keep Both or Replace. A numbered output keeps the existing item. Close or cancel the prompt to stop the proposed operation.</p>
+  <h3 id="onedrive-namenskonflikt">OneDrive reports a name conflict during a copy</h3>
+  <p>If someone claims a previously free name before OpenCommander publishes a copy to a directly connected OneDrive folder, the transfer stops. The file that appeared in the meantime stays in place. Retrying reports the same conflict while that name is occupied.</p>
+  <p>To keep both files, cancel the blocked transfer, refresh the destination folder, and start the copy again. Choose Keep Both when the conflict appears.</p>
   <p>Use <kbd>F2</kbd> to rename, <kbd>Ctrl+D</kbd> to duplicate in the current folder, and the New menu to create a folder or text file. Context menus distinguish selected files from the current folder. To use the clipboard, select the files, copy or cut, then open the destination before pasting.</p>
   <p>When dragging to another desktop app, let OpenCommander prepare cloud files and supported archive entries before releasing the mouse. The other app receives a copy. Press <kbd>Esc</kbd> to cancel the drag.</p>
 </section>
