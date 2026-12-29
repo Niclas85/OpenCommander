@@ -7,6 +7,11 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Orte und Dienstsymbole](docs/linux-paritaet-2026-12-28.md#orte-und-dienstsymbole)
+– pCloud, WebDAV und FTPS sind jetzt optisch unterscheidbar. Die installierte
+Linux-App zeigte alle sechs geprüften Beschriftungen in Hell und Dunkel.
+Fünf Orte-Fälle sind über bestehende Nachweise zugeordnet.
+
 [Auftragskarten und Seitennavigation](docs/linux-paritaet-2026-12-28.md#auftragskarten-und-seitennavigation) – JOB-10, JOB-11,
 JOB-14 und JOB-15 aus sieben vorhandenen Berichten übernommen. REG-QUEUE-01
 ist durch einen neuen gemischten Qt-Test belegt. Der historische Zähler bleibt gleich.

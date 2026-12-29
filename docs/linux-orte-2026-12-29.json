@@ -1,0 +1,127 @@
+{
+  "PLACE-01": [
+    {
+      "scenario": "PLACE-01",
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "report_sha256": "6435d38a791479b3fc81a13fa4a81aa68e92ddead7198d99ea45a9326e1b5f96",
+      "screenshots_verified": 0
+    },
+    {
+      "scenario": "place01-webdav-direct",
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "report_sha256": "c2b4c50daa9d0d9930eaea6db860fd0a334cbaf900c1c5b72a2ec4f43baa0a6d",
+      "screenshots_verified": 0
+    },
+    {
+      "scenario": "PLACE-01-elements-by-path-state",
+      "commit": "bd9e693be103a21910ebd54d420091daccc79090",
+      "package_sha256": "dd92e22adf1bc7be7f5e7c01d5ad5d78da8e186ea2d559ee6761fc01dad9494c",
+      "report_sha256": "bc73060f48bd8260dd77295aab40a8de16efd94b727f60305a807f89c19a38a9",
+      "screenshots_verified": 0
+    },
+    {
+      "scenario": "PLACE-01-current-pcloud-dropbox-bar-verified",
+      "commit": "560355b9ef0f0db714d7518f09e731f6b7d63404",
+      "package_sha256": "10d275ab591f07b29afb38e8631b4f7897e1256606147e1d64dbf7ff366f867a",
+      "report_sha256": "6fc4c1018cb5a9464b29f6f5d0b2bdc461c654ac44cd67e18e5566e33fcd9a08",
+      "screenshots_verified": 0
+    }
+  ],
+  "PLACE-02": [
+    {
+      "scenario": "place02-offline-provider-icons-comparison",
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "report_sha256": "ab6dcde0b9f8159cc7d0c943abf2e4561f36c45c9716afbb565428f3fd5140f5",
+      "screenshots_verified": 2
+    },
+    {
+      "scenario": "provider_buttons_x11",
+      "commit": "7f59b061bd860f02265a53b69d0042be2c8314a1",
+      "github": "4247ab0bfaebf35bdefe1d3249d59fd8cbe2126a",
+      "package_sha256": "f775b3a20aa0eef6fdb1b4f738997ccccfc17d25bf78d5f05379c6cee3898df8",
+      "screenshots_sha256": {
+        "light": "16d4cfe03a28c96a71df4d2242968348dd465fe48b2b5798615c900751ec6da7",
+        "dark": "c6f151732a110c2a89766dec8aa95e9faa3b3d9dbbb4087e0f2cb8d5549a2ea2"
+      }
+    }
+  ],
+  "PLACE-04": [
+    {
+      "scenario": "favorite-menu-filter",
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "report_sha256": "8dd651608360678bbe222c8b0756bea731da06895107a4c73f6600d90fd4e709",
+      "screenshots_verified": 0
+    },
+    {
+      "scenario": "favorite-menu-order",
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "report_sha256": "2b0e03782d843af2970935058cb363c2aa4807bb7feb6ce0fb6e14d8f6cc7ad1",
+      "screenshots_verified": 0
+    },
+    {
+      "scenario": "place04-context-verified-edges-accessible-label",
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "report_sha256": "dcfdabd550dcd2c4716ee25e5a3ceac44067bd989329d27dca47559254e214f0",
+      "screenshots_verified": 0
+    }
+  ],
+  "PLACE-05": [
+    {
+      "scenario": "PLACE-05",
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "report_sha256": "6e03016854a69d59e3c648df9116a5544cc54ba70cbd88b3fe29f3468deaf837",
+      "screenshots_verified": 0
+    },
+    {
+      "scenario": "place05-private-mount-order",
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "report_sha256": "9f3cdc883b3385787c1431b34461408680bd7831d58bf624991972e84c3c8312",
+      "screenshots_verified": 0
+    },
+    {
+      "scenario": "usb-monitor-e",
+      "commit": "ec98937f70a5429632f09d36cd1b62fbce93accd",
+      "package_sha256": "5c6ff9344f7208ed7203cfc1604e118dd112e70103233fe5cc105671d33cdcfc",
+      "report_sha256": "6576553e2c741dd2215a65f18633d725fdfff73f36569c78683d88c1ee1ce5b6",
+      "screenshots_verified": 0
+    }
+  ],
+  "PLACE-09": [
+    {
+      "scenario": "favorite-narrow-dark",
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "report_sha256": "03c15d722bc9d3694b2a717fca2925d2ff94c918134dc2c0944053bcea848ab3",
+      "screenshots_verified": 0
+    },
+    {
+      "scenario": "favorite-narrow-light",
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "report_sha256": "a9c70a56f3fad5acf80dcf00b5a84739fd20237d711f83077d3879d1ff014536",
+      "screenshots_verified": 0
+    },
+    {
+      "scenario": "PLACE-09-dark",
+      "commit": "86bae2d31c766e5246acf743ba0fe2ba51f13ff7",
+      "package_sha256": "e9f4a21e206470712a9417733e1007d16dff83f9cf6880a82514fe2ed3c35e18",
+      "report_sha256": "4b8d4c9be0e6dfe98889ff4f1583094df278837d4133dfe48fcefe820d2e5c32",
+      "screenshots_verified": 6
+    },
+    {
+      "scenario": "PLACE-09-light",
+      "commit": "86bae2d31c766e5246acf743ba0fe2ba51f13ff7",
+      "package_sha256": "e9f4a21e206470712a9417733e1007d16dff83f9cf6880a82514fe2ed3c35e18",
+      "report_sha256": "9dcb652cc1b68281a86c1f759244a7ca66910fce9b5bc218605cbd8708cbd4c2",
+      "screenshots_verified": 6
+    }
+  ]
+}

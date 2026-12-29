@@ -2036,6 +2036,53 @@ Lokaler Dialogbeleg `details.png` mit SHA-256
 `a957f9cf0b6e021e18e34781595ea0fb9330117e962330302d3d54b347edb689`.
 Kein Live-Löschlauf und kein vollständiger Abschluss von TRASH-11.
 
+## Orte und Dienstsymbole
+
+[Belegindex](linux-orte-2026-12-29.json) für fünf frühere Paketarchive,
+15 Berichte und 14 zugehörige Bildschirmaufnahmen. Die SHA-256 stimmen.
+Die folgenden Ergebnisse sind bestehende Ubuntu-Nachweise.
+
+* PLACE-01 — Drei Favoriten und ein privater HTTPS-WebDAV-Ort öffneten
+  die Dateiliste. Dazu kommen ein physisches NTFS-Testlaufwerk und
+  die direkten Einträge von pCloud EU und Dropbox. Die Gegenseite blieb erhalten.
+* PLACE-02 — Im isolierten Netzwerk mit ausschliesslich Loopback waren die
+  Beschriftungen von OneDrive, Google Drive, Dropbox, iCloud, SFTP und FTP
+  sichtbar. Alle zwölf Bildvergleiche trafen das passende SVG. Der erste
+  Treiber fand nach der Dunkelaufnahme den Umschalter nicht. Die helle
+  Aufnahme entstand mit einem getrennten Profil.
+* PLACE-04 — Menüs am Anfang, in der Mitte und am Ende, beide Richtungen
+  über Alt und Pfeiltaste, Auswahl und gesperrtes Umordnen bei aktivem Filter.
+* PLACE-05 — Favoriten behielten nach Neustart in Leiste und Einstellungen
+  dieselbe Reihenfolge. Eine getrennte Einbindung behielt ihren Platz während
+  der Abwesenheit. Auf ec98937f meldete usb-monitor-d beim Wiedererscheinen
+  des USB-Mediums eine andere Reihenfolge. Der längere Beobachtungszeitraum
+  von usb-monitor-e bestätigte beim selben Medium die ursprüngliche Reihenfolge
+  aller sechs Einträge und passende Einstellungen. Eine sofortige korrekte
+  Reihenfolge im ersten Bildschirmbild ist damit nicht nachgewiesen.
+* PLACE-09 — 16 Favoriten, Schieber, Plus und Öffnen bei 560 Pixeln Breite.
+  Bei 770 Pixeln Höhe waren Name und Metadaten über die Dateileiste erreichbar.
+  Die Trennlinie liess sich im älteren Paket bei Mindestbreite nicht bewegen.
+  Der Nachtest auf 86bae2d bestätigte die Bewegung bei 560 und 900 Pixeln in
+  heller und dunkler Darstellung.
+
+### Ergänzende Paketprüfung für PLACE-02
+
+pCloud teilte sich das Symbol mit iCloud. WebDAV und FTPS verwendeten das
+FTP-Symbol. Die drei neuen lokalen SVGs zeigen eine Wolke mit P, einen
+Ordner mit Globus und einen Server mit Schloss. Das Offline-Handbuch zeigt
+pCloud auch in der Anbieterübersicht.
+
+Linux 0.3.25rc15 x86_64, Build `7f59b061bd860f02265a53b69d0042be2c8314a1`,
+gleicher Dateibaum auf GitHub `4247ab0bfaebf35bdefe1d3249d59fd8cbe2126a`.
+Archiv-SHA-256 `f775b3a20aa0eef6fdb1b4f738997ccccfc17d25bf78d5f05379c6cee3898df8`.
+Die drei SVGs und das pCloud-Bild im Handbuch entsprachen den Quelldateien.
+Der neue Qt-Test test_place_icons_distinguish_cloud_and_server_profiles
+bestätigte sechs verschiedene Rasterbilder bei 16 und 24 Pixeln je Design.
+Die lokal registrierte Anwendung zeigte im isolierten X11-Desktop mit
+synthetischen Profilen ohne Anmeldedaten alle sechs Schaltflächen vollständig.
+Die Ausschnitte für Hell und Dunkel wurden visuell geprüft. Beide Prozesse
+endeten regulär. Keine Veröffentlichung.
+
 ## Auftragskarten und Seitennavigation
 
 [Belegindex](linux-auftragskarten-2026-12-29.json) mit sieben X11-Berichten.
