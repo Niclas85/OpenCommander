@@ -3,6 +3,40 @@
 Der Stand mit 179 historischen Abnahmen und zwölf Ausnahmen bleibt getrennt
 vom aktuellen Nachtest. Die beiden Register enthalten 191 und 300 Zeilen mit Fall-IDs.
 
+## TRASH-11 Kontenauswahl aus dem Sync-Ordner
+
+Linux x86_64 0.3.25rc15, GitHub `3e6e1f1ec574882bd33ecd8b48deab057c38a4e9`,
+lokaler Build `1bf9350b822b8bf58b57dcfed65125ab79478d2e` mit gleichem Baum.
+SHA-256 des Archivs `85daee051477dbc4872aa4a53efad4edd00cd7566176d4cb2efee5e8c677bdaa`.
+
+Bei „Verbindungen öffnen“ aus dem Dropbox-Hinweis blieb eine frühere Suche
+nach OneDrive stehen. Der Dialog filtert jetzt anhand des Anbietertyps.
+Ein fremdes Konto mit „Dropbox online“ im Anzeigenamen erscheint dabei
+nicht. Die nächste Eingabe im Suchfeld erlaubt wieder die freie Suche.
+
+Drei neue automatisierte Qt-Prüfungen scheiterten vor der Korrektur und
+bestanden danach. Sie prüften die Weiterleitung ohne gespeichertes Konto,
+die Auswahl bei zwei Konten und den Fehlerfall im Online-Kontextmenü.
+Wenn kein Browser startet, zeigt dieses Menü die öffentliche Adresse
+zum Kopieren an. Den Browserfehler simulierte der Test für pCloud.
+
+Paket über install-local.sh in einem privaten Xvfb/Openbox-Profil
+registriert. Die Suche nach OneDrive blieb beim Schliessen des Dialogs
+stehen. Entf auf dem befüllten Ordner im synthetischen Dropbox-Verzeichnis
+zeigte den Dropbox-Hinweis. „Verbindungen öffnen“ zeigte ausschliesslich
+„QA A“ und „QA B“ unter „Online-Konten“, beide mit Status „Aktiv“ aus
+dem Testadapter. Kein Anmeldedialog. Die App endete regulär mit Status 0.
+
+| Testdatei | SHA-256 vor Entf und nach dem Beenden |
+| --- | --- |
+| Folder/first.txt | `ee1af252d0c7b22336f29f8461a27fb70a3850e709e769b50402d1a8bda1ee03` |
+| Folder/second.txt | `12741ba4c38e9887292987362dad550593926e05e235243e6f330f4e7657833f` |
+| QA-Test.txt (Kontrolle) | `b3cc0475bb78a5026098858e9889acf666d31062d513d303314eca31d36e72f2` |
+
+Die Prüfung belegt den Navigationsweg. Echte Platzhalter und laufende
+Uploads eines Sync-Clients sowie die iCloud-Webwiederherstellung bleiben
+offen. Der Fall bleibt ein Teilnachweis im Versionsvergleich.
+
 ## Anmeldung nach Rückkehr des Schlüsselbunds speichern
 
 Linux x86_64 0.3.25rc15, GitHub `634a4d425e93cf2ba2380ca4c9a056bea9dde301`,

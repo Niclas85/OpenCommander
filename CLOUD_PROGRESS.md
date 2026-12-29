@@ -7,6 +7,11 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[TRASH-11](docs/linux-paritaet-2026-12-28.md#trash-11-kontenauswahl-aus-dem-sync-ordner)
+– Beim Wechsel aus dem Sync-Ordner zeigt „Verbindungen öffnen“ die zum
+Anbieter passenden Konten. Die installierte App wurde mit einem eigenen
+Testordner und zwei synthetischen Dropbox-Profilen geprüft.
+
 [Speichern nach einer Unterbrechung](docs/linux-paritaet-2026-12-28.md#anmeldung-nach-rückkehr-des-schlüsselbunds-speichern)
 – Der Assistent unterscheidet die bestätigte Anmeldung vom noch ausstehenden
 Speichern. Neuer Hinweis und Schaltfläche wechseln mit der Sprache.
