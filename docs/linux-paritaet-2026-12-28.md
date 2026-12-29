@@ -267,6 +267,43 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Cloud-Verbindungsfehler und Vorschau
+
+Abgleich früherer Ubuntu-Paketläufe auf eigenen Testobjekten. Live-Antworten und kontrollierte Störungen sind jeweils angegeben.
+
+**REG-XP-096** Dropbox live. Privater TLS-Tunnel schloss nach ClientHello. Datierte Ersatzliste und lokale Navigation blieben verfügbar. Automatischer Wiederholungsversuch nach Freigabe zeigte beide Dateien.
+
+- `2b0f9793100819c155195e64272cbd468b19f223` · Paket-SHA-256 `d6b3462d8539a22cfb2ae03095547027625f2532e5a71fa375a88defe68f32e0`
+
+**REG-XP-100** Synthetische Diagnose mit Unauthorized im Dateinamen. Transportfehler behielt den datierten Cache bis zur erfolgreichen Wiederholung. Berechtigungsfehler blieb ein Berechtigungsfehler. Echte Anmeldeablehnung im Testadapter leerte die Liste und bot Anmeldung an. Keine rohen Diagnosen.
+
+- `10f852eb767ee34af3a141b1fbf0e9690ca7bb08` · Paket-SHA-256 `0fc18e8e12d0a34eb7d8e61947c7f246a5556dc57e28e1ebd3a0f36f9ac4afa3`
+
+**REG-XP-123** 32 echte OneDrive-Testbilder mit 3264 Byte. Upload in 17,784 s, 2,81 s App-CPU. Erste und letzte Miniatur nach Scrollen sichtbar. Separater Abbruch bereinigte den privaten Zwischenordner. Der unabhängige Inhaltsvergleich war erfolgreich. Ein zusätzlicher Download entfiel wegen eines fehlenden Imports des Prüfprogramms.
+
+- `0b063a2c83c80d1b92d2c023a733285fab2ef50c` · Paket-SHA-256 `047cb80f36d59201f3a19995e39b09a17e2d940519df96df49dc9417e602ff5f`
+
+**REG-XP-127** Drei Anbieter mit kontrollierter Ablehnung und Erneuerungsversuch. Nach Ablehnung blieb die alte Liste ausgeblendet und nur das betroffene Konto bot eine Anmeldung an. Die jeweilige zweite Verbindung zeigte frische Einträge. Konfigurationen, Kontrollen und vertrauliche Diagnosen geschützt.
+
+- `f857efc6c7119a893adf12358337117eb9123b2b` · Paket-SHA-256 `0a0d4f7060faeb84b2346e7869ae00c7106dcb60632b3b68c58f39e134bca779`
+- `8badc25675fec320938f92caccc850db0505bdc4` · Paket-SHA-256 `85d6792528f4b894cb62c3f228cb0342f38465a843d4cd9fe5eef670e1ddb848`
+
+**REG-XP-138** Dropbox lehnte synthetische Zugangsdaten am echten Dienst ab. Beide Listen wurden geleert. Keine automatische Anmeldung. Die Verbindung öffnete die Anmeldeaktion in der App. Nach Rückkehr zum Testzugang erschienen die Listen wieder. Bestehende Freigaben blieben erhalten.
+
+- `ba054370efff9ec22d647910036440dcee034702` · Paket-SHA-256 `b12387effb2b0f09db5efcbe289d13fa351e6d1ad15c98d6ba1b74ac81152588`
+
+**REG-XP-144** Schreibfehler beim Speichern der Wiederaufnahmedaten. Lokalisierter Hinweis vor der Veröffentlichung, auch nach Neustart. Nach Rückkehr des Schreibzugriffs gleiche Auftrags-ID, genau eine Historienaktion und identische Prüfsummen.
+
+- `f857efc6c7119a893adf12358337117eb9123b2b` · Paket-SHA-256 `0a0d4f7060faeb84b2346e7869ae00c7106dcb60632b3b68c58f39e134bca779`
+
+**REG-XP-148** Echter OneDrive-Testordner. Bei 14 von 37 geprüften Dateien zeigte die Karte 37 Prozent, obwohl fast alle Bytes gelesen waren. 100 Prozent erst nach Abschluss. Inhalt unabhängig beim Anbieter bestätigt.
+
+- `0b063a2c83c80d1b92d2c023a733285fab2ef50c` · Paket-SHA-256 `047cb80f36d59201f3a19995e39b09a17e2d940519df96df49dc9417e602ff5f`
+
+**REG-XP-152** OneDrive-Video live. Simulierter Stillstand nach 32 KiB, 5 Prozent sichtbar und Timeout nach 30,31 s. Erneuter Abruf bestätigte 592 385 Byte, SHA-256 und Revision. Hilfsprozess, Teilkopie und vollständige temporäre Kopie bereinigt. Vollständiges Abspielen gehörte nicht zu diesem Fall.
+
+- `031df0ce34c41e6da6ebbf9021c9cec39ec1eb8f` · Paket-SHA-256 `7514a577ca1f21efa313df4edef262180c06cf562f41678891cee6812a2c8623`
+
 ## Cloud-Ordnerbaum und Kontobindung
 
 Wird die gespeicherte Anmeldung beim Laden abgelehnt, verwirft die

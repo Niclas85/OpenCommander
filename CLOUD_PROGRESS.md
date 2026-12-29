@@ -7,6 +7,8 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Cloud-Verbindungsfehler und Vorschau](docs/linux-paritaet-2026-12-28.md#cloud-verbindungsfehler-und-vorschau) – Acht Linux-Fälle anhand vorhandener Paketprotokolle zu Kontoablehnung, Vorschau und Wiederaufnahme bestätigt.
+
 [Cloud-Ordnerbaum und Kontobindung](docs/linux-paritaet-2026-12-28.md#cloud-ordnerbaum-und-kontobindung) – Abgelehnte Anmeldung räumt veraltete Ordner und laufende Anfragen auf. REG-XP-121 ist durch den vorhandenen Paketbeleg bestätigt.
 
 [Gemeinsames Übertragungslimit](docs/linux-paritaet-2026-12-28.md#gemeinsames-limit-für-lokale-und-cloud-übertragungen) – Vier lokale und eine simulierte Cloud-Kopie teilten sich die Einstellungen 1 bis 4. Bytevergleich und Historie im Paket bestätigt.
