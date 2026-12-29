@@ -8147,7 +8147,7 @@ def test_search_uses_edited_path_and_reveals_selected_result(window, app, tmp_pa
     wait(app, lambda: not isValid(dialog) or not dialog.isVisible())
     wait(app, lambda: pane.listed_location == (child, None, ''))
     if replaced:
-        assert not pane.selected() and 'seit der Suche geändert' in pane.message.text()
+        assert not pane.selected() and pane.message.text() == window.tr_key('tools_search_file_changed')
         assert pane.message.text() == window.status.text()
         assert (child / 'previous.txt').read_bytes() == b'search fixture'
         assert result.read_bytes() == b'replacement fixture'
@@ -8155,6 +8155,47 @@ def test_search_uses_edited_path_and_reveals_selected_result(window, app, tmp_pa
         assert [entry.path for entry in pane.selected()] == [result]
         assert result.read_bytes() == b'search fixture'
     assert window.active is pane and other.directory != child
+
+
+def test_equal_search_names_keep_distinct_folder_paths_and_open_the_selected_match(window, app, tmp_path):
+    from PySide6.QtGui import QFontMetrics
+    from opencommander.tools_ui import RESULT_DETAIL
+
+    left, right = window.panes
+    original_right = right.location()
+    root = tmp_path / ('Long-root-' + 'a' * 70)
+    name = 'Long shared report name-' + 'x' * 100 + '.txt'
+    paths = []
+    for folder in ('Nord', 'Süd'):
+        directory = root / folder
+        directory.mkdir(parents=True)
+        path = directory / name
+        path.write_text(folder)
+        paths.append(path)
+    window.activate(left)
+    window.show_tools('search')
+    dialog = window.tools_dialog
+    dialog.path.setText(str(root))
+    dialog.query.setText('Long shared report name*')
+    QTest.keyClick(dialog.query, Qt.Key_Return)
+    wait(app, lambda: not dialog.pending and dialog.results.rowCount() == 2)
+    results = {Path(dialog.results.index(row, 0).data(Qt.UserRole)): dialog.results.index(row, 0)
+               for row in range(2)}
+    assert set(results) == set(paths)
+    metrics = QFontMetrics(dialog.items.font())
+    assert all(metrics.elidedText(index.data(RESULT_DETAIL), Qt.ElideMiddle, 220).endswith(path.parent.name)
+               for path, index in results.items())
+    for path, index in results.items():
+        assert index.data(Qt.DisplayRole) == name
+        assert index.data(Qt.ToolTipRole) == index.data(Qt.AccessibleDescriptionRole) == str(path)
+    selected = paths[1]
+    dialog.items.setCurrentIndex(results[selected])
+    dialog.items.setFocus()
+    QTest.keyClick(dialog.items, Qt.Key_Return)
+    wait(app, lambda: left.listed_location == (selected.parent, None, ''))
+    assert window.active is left and right.location() == original_right
+    assert [entry.path for entry in left.selected()] == [selected]
+    assert paths[0].read_text() == 'Nord' and selected.read_text() == 'Süd'
 
 
 @pytest.mark.parametrize('replaced', [False, True])

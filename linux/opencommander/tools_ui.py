@@ -16,6 +16,9 @@ from .filesystem import FolderListingChanged
 from .operations import Cancelled, SafetyError
 
 
+RESULT_DETAIL = Qt.UserRole + 1
+
+
 class ToolResultDelegate(QStyledItemDelegate):
     """Draw the path on its own line, including in compact Qt themes."""
     def sizeHint(self, option, index):
@@ -25,7 +28,7 @@ class ToolResultDelegate(QStyledItemDelegate):
         option = QStyleOptionViewItem(option)
         self.initStyleOption(option, index)
         title = str(index.data(Qt.DisplayRole) or '').replace('\n', '␊')
-        detail = str(index.data(Qt.AccessibleDescriptionRole) or '').replace('\n', '␊')
+        detail = str(index.data(RESULT_DETAIL) or '').replace('\n', '␊')
         option.text = ''
         option.widget.style().drawControl(QStyle.CE_ItemViewItem, option, painter, option.widget)
         rect = option.rect.adjusted(8, 6, -8, -6)
@@ -78,7 +81,7 @@ class ToolResults(QAbstractListModel):
 
     def data(self, index, role=Qt.DisplayRole):
         if not index.isValid() or index.row() >= len(self.rows) or role not in (
-                Qt.DisplayRole, Qt.AccessibleDescriptionRole, Qt.AccessibleTextRole, Qt.ToolTipRole, Qt.UserRole):
+                Qt.DisplayRole, Qt.AccessibleDescriptionRole, Qt.AccessibleTextRole, Qt.ToolTipRole, Qt.UserRole, RESULT_DETAIL):
             return None
         row = self.rows[index.row()]
         if self.mode == 'search':
@@ -95,6 +98,10 @@ class ToolResults(QAbstractListModel):
             return title + '\n' + detail
         if role == Qt.UserRole:
             return str(row.path) if self.mode == 'search' else None
+        if role == RESULT_DETAIL and self.mode == 'search':
+            if isinstance(row, cloud_tools.CloudEntry):
+                return row.display_path.removesuffix(row.name)
+            return str(row.path.parent)
         return detail
 
 
