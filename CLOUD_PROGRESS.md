@@ -691,3 +691,11 @@ Warteschlange genau einen Abschluss mit 1 von 1 Dateien. Einmal
 Rückgängig stellte beide Originale mit ihren Anbieter-IDs und
 übereinstimmenden SHA-256-Werten wieder her.
 [Nachweis](docs/linux-paritaet-2026-12-28.md#reg-queue-08-mit-echten-drive--und-dropbox-dateien).
+
+### Native Google-Dokumente nach App-Neustart
+
+Das Ubuntu-Paket bestätigte live F2, regulären App-Neustart und
+einmal Strg+Z mit derselben Google-ID, demselben Typ,
+Elternordner und Text. REG-GDOC-01 bleibt für die Wiederherstellung
+eines nativen Papierkorbobjekts innerhalb der App teilweise offen.
+[Live-Nachweis](docs/linux-paritaet-2026-12-28.md#reg-gdoc-01-mit-nativem-dokument-und-app-neustart).

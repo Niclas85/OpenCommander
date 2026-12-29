@@ -5110,3 +5110,25 @@ Anbietern prüfte die Abschlusskarte und die Tastaturbedienung
 nach dem Neustart der App. Zusammen decken die Nachweise den
 bisher offenen Punkt in REG-QUEUE-08 ab.
 [Live-Nachweis](linux-nachweise-2026-12-28/reg-queue-08-live.json).
+
+### REG-GDOC-01 mit nativem Dokument und App-Neustart
+
+Das Ubuntu-Paket `ead3f611` benannte ein eigenes natives
+Google-Dokument per F2 um. Die Oberfläche zeigte die virtuelle
+DOCX-Endung. Anschliessend wurde der Prozess regulär beendet und
+die App mit demselben privaten Profil neu gestartet. Derselbe
+gespeicherte Historieneintrag war vorhanden.
+
+Einmal Strg+Z stellte den ursprünglichen Titel wieder her. Die
+unabhängige Abfrage bestätigte dieselbe Google-ID, denselben
+Dokumenttyp und Elternordner. Der erneut exportierte Text stimmte
+per SHA-256. Der Historieneintrag verschwand, die lokale
+Kontrolldatei blieb erhalten und der eigene QA-Ordner wurde
+bereinigt. Der Testtreiber wurde für einen verlässlichen
+Prozessnachweis und den sichtbaren DOCX-Namen korrigiert.
+
+Der Papierkorb-Teil von REG-GDOC-01 bleibt offen. Die Linux-Historie
+bietet für Anbieter-Papierkorboperationen derzeit einen Link zur
+Wiederherstellung beim Anbieter an. Strg+Z stellt ein dort
+gelöschtes natives Google-Dokument in der App nicht wieder her.
+[Live-Nachweis](linux-nachweise-2026-12-28/reg-gdoc-01-rename-restart.json).

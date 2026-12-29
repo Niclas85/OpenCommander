@@ -1,0 +1,21 @@
+{
+  "case": "REG-GDOC-01-rename",
+  "commit": "ead3f6111feab2fdda70d84b2ade2632f1c1242e",
+  "package_sha256": "16955977127d329400df807b8c23ef285f290be6b1628c7a9ca1faeaabf16107",
+  "result": "passed",
+  "surface": "Ubuntu package X11 \u00b7 scoped live Google Drive",
+  "native_rename_confirmed": true,
+  "original_provider_object_confirmed": true,
+  "separate_app_processes": true,
+  "exactly_one_undo": true,
+  "document_sha256": "0d8c79578b26f66efe2049448af7d071378c675631744a5fd46bd823064bca93",
+  "control_preserved": true,
+  "owned_fixture_cleaned": true,
+  "scope": "Actual packaged windows and two application processes under private X11; separate native Google document copied from an approved synthetic fixture; F2 and Ctrl+Z.",
+  "sha256": {
+    "check.py": "97bed00c09dd54278a1479d9d7dc8dae11f0727311b794fb6ba1036e5ce25fb6",
+    "parts.py": "cb8d4962f2ffa9c893844575b31fd69f7e7ab5164eb605779aa15d93cb436786",
+    "desktop.py": "00c8feeb29d0f0d01f3db7906af0f90612e4c06908fe0ca0f2dc0e0398c6ff65",
+    "result.log": "366d14a6ec9fe7112a36a72d9bdc6e7b8527dce168f7377a1353042f15e66f50"
+  }
+}
