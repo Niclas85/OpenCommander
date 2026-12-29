@@ -921,7 +921,10 @@ und behielt eine ausdrücklich angegebene Client-Konfiguration bei.
   `d40097dafeee2884ba881797287ea3a208dc1043e6592cdf4ddd95fccaf510d9`. Die Publisher-Paketprüfung bestand.
   Der ausführbare Programmcode entspricht bytegenau dem OneDrive-Prüfpaket.
   Die eingebettete Google-Auswahl verwendet den hinterlegten Herausgeber-Client
-  für neue Profile und behält eigene Client-Angaben bei.
+  für neue Profile und behält eigene Client-Angaben bei. Der mitgelieferte
+  Installer registrierte auch diese Variante in einem privaten XDG-Profil.
+  Der Menüeintrag startete über GIO ein sichtbares X11-Fenster mit dem
+  ausführbaren Programm aus dem geprüften Archiv.
 - Das Google-Überprüfungscenter bestätigte am 29. Dezember den Eingang
   des Prüfantrags. Startseite und Branding sind abgeschlossen.
   Datenschutzerklärung, App-Funktionen, Umfang und Mindestumfang des

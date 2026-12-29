@@ -176,6 +176,14 @@
       "test": "linux/tests/test_ui.py::test_managed_cloud_conflicts_use_provider_identity[late_keep_both]",
       "before_fix": "Fails because neither protected Graph publication is attempted.",
       "after_fix": "Passes. The first request sees a name conflict, and the next request uses (3) even while provider and mount listings are stale."
+    },
+    "private_publisher_variant_installed_launch": {
+      "archive_sha256": "d40097dafeee2884ba881797287ea3a208dc1043e6592cdf4ddd95fccaf510d9",
+      "installer": "install-local.sh",
+      "desktop_launch": "gio",
+      "isolated_xdg": true,
+      "xcb_window_visible": true,
+      "executable_matches_archive": true
     }
   }
 }
