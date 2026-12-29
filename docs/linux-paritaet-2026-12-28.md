@@ -3624,8 +3624,7 @@ blieb nach der späten Antwort erhalten. Die Verzögerung war im Qt-Test
 kontrolliert. Der frühere Paketlauf verwendete Samba über GVFS.
 
 **REG-NAS-11** — Die Ordnerauswahl im Baum behielt Umlaut und Prozentzeichen.
-Die vorhandenen Paketberichte trennen die Wartezeit der SMB-Abfrage und
-die Reaktionszeit der Bedienung nicht quantitativ. Das bleibt offen.
+Die getrennten Zeiten stehen im [ergänzenden SMB2-Nachtest](#reg-nas-11-smb-wartezeit-und-lokale-bedienung).
 
 **REG-NAS-12** — Nach Pause, App-Neustart und erneuter Einbindung stieg die
 Zahl geprüfter Dateien in den Stichproben über 0, 1, 2, 3, 4 auf 7 von 12.
@@ -5323,3 +5322,24 @@ lokalen Kontrolle stimmten vorher und nachher überein. Linux
 verwendete hier WebDAV über FUSE für die blockierte
 Dateisystemabfrage aus der NFS-Referenz.
 [Paketnachweis](linux-nachweise-2026-12-28/reg-xp-021-uncached-folder-size.json).
+
+### REG-NAS-11 SMB-Wartezeit und lokale Bedienung
+
+Das Ubuntu-Paket `3b0d229b` öffnete einen privaten SMB2-Testexport
+über GVFS/FUSE. Nur der Loopback-Testserver wurde angehalten. Eine
+eigenständige Kontrollabfrage wartete bis zu seiner Freigabe.
+Im anderen Dateibereich liessen sich in dieser Zeit ein lokaler
+Ordner öffnen und zwei Dateien auf eine sichtbare Zeile filtern.
+
+| Zustand | Lokaler Ordner bis sichtbare Zeile | Filter bis sichtbare Trefferzahl | SMB-Abfrage wartete bis zur Freigabe |
+| --- | ---: | ---: | ---: |
+| Laufendes Fenster | 0,639 s | 1,048 s | 14,452 s |
+| Erneut geöffnetes Profil | 0,677 s | 1,055 s | 5,839 s |
+
+Die lokalen Zeiten enthalten Eingabe und Beobachtung über AT-SPI.
+Im offenen Fenster blieb der neuere lokale Pfad auch nach der
+SMB-Antwort erhalten. Nach App-Neustart erschien der gespeicherte
+Netzordner, sobald der Testserver wieder antwortete. Alle sieben
+Testdateien blieben bytegleich. Die früheren Belege decken den
+SMB-Baum mit Umlaut und Prozentzeichen ab.
+[Paketnachweis](linux-nachweise-2026-12-28/reg-nas-11-smb-startup.json).

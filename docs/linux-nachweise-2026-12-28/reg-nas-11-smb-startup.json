@@ -1,0 +1,43 @@
+{
+  "case": "REG-NAS-11",
+  "status": "passed",
+  "package_commit": "3b0d229bafbbcf4b7f3f6223342c6e447f8d89b7",
+  "package_sha256": "e5e6c8a2f77248a4c50eb510ae33261843329eeed5fefbe0f42d18a04f853925",
+  "surface": "Ubuntu package GUI X11, private loopback SMB2 with GVFS, actual SMB2 client via private GVFS/FUSE; synthetic read-only test export",
+  "method": "The read-only SMB2 fixture process was paused. An independent listing waited until resume. Local measurements include input delivery and observation through AT-SPI.",
+  "previous_alias_and_tree_selection_evidence": "../linux-netzpfade-2026-12-29.json",
+  "driver_sha256": "f17feb437e59173c8b505dc6c266dda145bb88c872a4ea316dda50596bcb0eae",
+  "fixture_sha256": "5d055fc83fae49ff201a14856232da37fa6e02909a5bac4c828a341e2b8bdfc5",
+  "report_sha256": "2182093390c1ee420a9e13475281fadc591aea4dc248e2cc5b17b680be26f835",
+  "screenshots_sha256": {
+    "already-open-before-release.png": "2589fb0b40f665a52a6bbd8907a14c78a985de47731b75f634633ee6942af784",
+    "reopened-profile-before-release.png": "2f084c705a84eab6bd0d7809c262154e2bc2fa9f9e1d8e421b7a0b9c6c146370"
+  },
+  "separate_ms": {
+    "already-open": {
+      "local_folder_click_to_observed_row_ms": 638.9,
+      "local_filter_input_to_observed_count_ms": 1048.1,
+      "smb_control_query_pending_before_resume_ms": 14452.3,
+      "smb_control_query_to_verified_response_ms": 14495.6,
+      "newer_left_folder_survived_reply": true
+    },
+    "reopened-profile": {
+      "window_and_local_list_after_launch_ms": 2934.0,
+      "local_folder_click_to_observed_row_ms": 677.2,
+      "local_filter_input_to_observed_count_ms": 1054.9,
+      "smb_control_query_pending_before_resume_ms": 5838.5,
+      "smb_control_query_to_verified_response_ms": 5935.0,
+      "saved_smb_folder_loaded_after_release": true
+    }
+  },
+  "controls_sha256": {
+    "QA control.txt": "2095ecf2a80b403a6e77bb42c046aa5080328dad7d5124c44a477ae53450ed87",
+    "QA delayed SMB marker.txt": "9da47a2e444a90b77b41fd5955570a80005e458662c1249f3dde4e56fc6015b1",
+    "QA restored SMB marker.txt": "7803ee1c0cb80c214df9b32c122b0d6add26152e0b9075be9d6089a6840b2a6a",
+    "QA alternate left.txt": "48ee065462f3ebef21572347a2d31f3df3ea997fe8bcea5ecf6776eb97d9286d",
+    "QA initial right.txt": "b10caf2cce959919b0d3dfbc975609b5dc2fbc9eddffe7ec10ddab018c6f34bb",
+    "QA filter keep.txt": "524fbfee7c4532c751de6372fdf6e05309991a152994c2a5438431f3ed4e1b1c",
+    "QA remove from view.txt": "bbcc7734efa3d018d2cd807e0faeb997707b9136543cf6bcd925c803c3add40c"
+  },
+  "test_directory_cleanup": true
+}
