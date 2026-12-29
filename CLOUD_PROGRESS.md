@@ -582,3 +582,13 @@ NTFS sowohl mit `ntfs3` als auch mit NTFS-FUSE. Je 1 MiB lagen vor
 Abschluss der Inventur auf ext4. Quelle und Ziel stimmten in beiden
 Läufen per SHA-256 überein.
 [Nachweis für beide Treiber](docs/linux-paritaet-2026-12-28.md#früher-kopierstart-von-ntfs-nach-ext4).
+
+### Vorabkopie auf NTFS-3G
+
+Auf NTFS-3G kann die lokale Ordnerkopie während der Inventur
+beginnen, wenn der private Arbeitsordner geschützt ist. Auf dem
+Testabbild waren vor dem zweiten Ordner 1 MiB geschrieben.
+Bei offenen Standardrechten wurden beide Dateien über den
+regulären Kopierweg übertragen. Beide Läufe bestätigten die
+SHA-256-Werte von Quelle und Ziel.
+[Nachweis](docs/linux-paritaet-2026-12-28.md#früher-kopierstart-auf-ntfs-3g).

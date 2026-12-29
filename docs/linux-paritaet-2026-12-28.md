@@ -4825,3 +4825,22 @@ kopierte Datei behielt die Inode-Nummer der Vorabkopie. Die Prüfsummen
 von Quelle und Ziel stimmten für beide Dateien. Zwölf gezielte
 Quelltests, Paketaudit und Startprüfung bestanden.
 [Nachweis für beide Treiber](linux-nachweise-2026-12-28/ntfs-source-inventory.json).
+
+### Früher Kopierstart auf NTFS-3G
+
+Das Ubuntu-Paket `0a6e3d8d` nutzt frühe Vorabkopien auch auf einem
+lokalen NTFS-3G-Ziel, wenn der Arbeitsordner ausschliesslich für
+den aktuellen Benutzer zugänglich ist. NTFS-3G lehnte im Test die
+exklusive Umbenennung der Teilkopie ab. Die App übernahm diese
+Datei mit einem exklusiven Hardlink und prüfte die Bytes
+anschliessend gegen die Quelle.
+
+Zwei Paketläufe kopierten von ext4 in dasselbe synthetische
+`fuseblk`-Abbild. Mit privaten Verzeichnisrechten (0700) war 1 MiB
+geschrieben, bevor die App den zweiten Ordner zählte. Die Inode-Nummer
+der vorbereiteten Datei blieb bis zur Veröffentlichung erhalten.
+Mit den offenen Standardrechten (0777) begann die reguläre Kopie
+erst nach der Inventur. Beide Läufe schlossen mit gleicher
+SHA-256 für beide Dateien und ohne Arbeitsordner ab.
+Dreizehn gezielte Quelltests, Paketaudit und Startprüfung bestanden.
+[Nachweis für beide Einbindungen](linux-nachweise-2026-12-28/ntfs-fuse-target.json).

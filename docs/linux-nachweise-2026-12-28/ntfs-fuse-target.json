@@ -1,0 +1,41 @@
+{
+  "github_commit": "ac46a193e65174d0ab756942d681e11160d8db72",
+  "targeted_source_tests_passed": 13,
+  "package_audit_and_smoke_passed": true,
+  "runs": [
+    {
+      "commit": "0a6e3d8d2c3cf3d40de6fc75188bec6e1ba60eff",
+      "package_sha256": "ae1955543b47478293cfd68b9f65700f7b7883c6d07b13cf5da81bf1db09b818",
+      "application": "embedded Qt modules from Ubuntu archive, private X11",
+      "target_filesystem": "fuseblk",
+      "target_mode": "0o700",
+      "source_filesystem": "ext4",
+      "prefix_bytes_before_second_folder": 1048576,
+      "regular_files": 2,
+      "private_prefix_inode_retained": true,
+      "exclusive_hardlink_observed": true,
+      "no_inventory_staging_left": true,
+      "source_and_target_sha256": {
+        "A/Payload.bin": "8dd909e452c01162a45035a68ddc8fa91a53953d33f62d3448f1ad81be9b5199",
+        "B/Nested/Control.txt": "71633cd00cc94243a8afc024630a30362872449c00c02ecf65eb731c491125c6"
+      }
+    },
+    {
+      "commit": "0a6e3d8d2c3cf3d40de6fc75188bec6e1ba60eff",
+      "package_sha256": "ae1955543b47478293cfd68b9f65700f7b7883c6d07b13cf5da81bf1db09b818",
+      "application": "embedded Qt modules from Ubuntu archive, private X11",
+      "target_filesystem": "fuseblk",
+      "target_mode": "0o777",
+      "source_filesystem": "ext4",
+      "prefix_bytes_before_second_folder": 0,
+      "regular_files": 2,
+      "private_prefix_inode_retained": false,
+      "exclusive_hardlink_observed": false,
+      "no_inventory_staging_left": true,
+      "source_and_target_sha256": {
+        "A/Payload.bin": "8dd909e452c01162a45035a68ddc8fa91a53953d33f62d3448f1ad81be9b5199",
+        "B/Nested/Control.txt": "71633cd00cc94243a8afc024630a30362872449c00c02ecf65eb731c491125c6"
+      }
+    }
+  ]
+}
