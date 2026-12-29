@@ -2,6 +2,12 @@
 
 ## 29. Dezember 2026
 
+[SERVER-07](docs/linux-paritaet-2026-12-28.md#server-07-und-die-ftp-warnung)
+ergänzt den FTP-Paketnachweis mit Upload und Download über FUSE.
+Der neue Warnhinweis erklärt in 20 Sprachen, welche Daten FTP ohne
+Verschlüsselung überträgt. Die [historischen Ergebnisse](docs/linux-paritaet-2026-12-28.md#abgleich-der-register-am-29-dezember)
+sind in beiden Falllisten getrennt vom laufenden Nachtest sichtbar.
+
 [AUTH-10 mit echtem FUSE-Mount](docs/linux-paritaet-2026-12-28.md#auth-10-mit-echter-sftp-freigabe-über-fuse)
 bestand nach Korrektur der Gerätekennung auf 831faf13. Das Ubuntu-Paket
 verweigerte die Trennung bei geöffneter Datei, trennte im Leerlauf und

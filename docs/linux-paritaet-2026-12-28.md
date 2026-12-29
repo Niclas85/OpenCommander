@@ -1244,3 +1244,41 @@ Die Pause eines Auftrags und die tiefer verschachtelte Ansicht wurden im
 Qt-Test geprüft. Der reale Mount war SFTP. Für FTP liegt hier nur der
 Quelltest vor. Der ausgenommene Zwei-Partitionen-Fall REG-XP-132 bleibt
 getrennt. Der historische Zähler erhöht sich nicht.
+
+## SERVER-07 und die FTP-Warnung
+
+Im [Paketlauf mit lokalem FTP-Server](https://github.com/Niclas85/OpenCommander/actions/runs/52457928473/job/162279569607)
+auf `831faf13f8df5e6208a9df686cb0fc2a0094fbc2`, SHA-256 des amd64-Archivs
+`3924dc1547e5cf7f1f0f29720d6be918eb8fcf3fc4edeb30c91e0a645363130d`,
+lief das Paket im isolierten X11-Desktop eines Ubuntu-Runners. Der temporäre
+FTP-Dienst war nur auf der Loopback-Adresse erreichbar. Die App zeigte
+im Formular den Hinweis auf unverschlüsselte Übertragung und verlangte
+eine gesonderte Bestätigung mit «No» als Vorauswahl. Ein vorheriger Treiber
+hatte diesen zweiten Schritt ausgelassen und erreichte die Dateiliste nicht.
+Ein Zwischenstand des Treibers scheiterte vor dem Test an einem Syntaxfehler.
+
+Die echte FUSE-Freigabe blieb bei geöffneter Datei mit unveränderter Auswahl
+und Konfiguration erhalten. Nach Schliessen der Datei funktionierten Trennen
+und Wiederverbinden. Es war genau ein Mount aktiv. Zwei getrennte Aufträge
+in der Warteschlange kopierten in beide Richtungen. Die vollständigen
+lokalen und entfernten Manifeste stimmten überein.
+
+| Testdatei | SHA-256 nach der Übertragung |
+| --- | --- |
+| Upload test.txt | `c7c5a09fa54f60ffbf816854bbe00e92c9b34229487e121713e6ec1404f79db7` |
+| Download test.txt | `7495cf83e6c4643939dd312188ef92aa54e123669c939f76b541e3892516deff` |
+
+**Sprachnachtest.** Der Hinweis im Formular und die Rückfrage waren
+nur auf Deutsch und Englisch vorhanden. Die englische Bestätigung erklärte
+die betroffenen Daten nicht. [b894e5d5](https://github.com/Niclas85/OpenCommander/commit/b894e5d587beae492ba80d6dd08e01bc7c24f71b)
+nennt Passwort, Dateien und die Alternativen SFTP und FTPS in allen 20
+Sprachen. «Abbrechen» ist die Vorgabe. Der erste französische Paketversuch
+suchte vor dem Öffnen des Formulars die englische Pfadbezeichnung und zählt
+nicht als Dialogtest.
+
+Der erweiterte Qt-Test zeigte, dass beim Sprachwechsel im offenen Formular
+zunächst die alte Warnung stehen blieb. Nach [6c4470e0](https://github.com/Niclas85/OpenCommander/commit/6c4470e04c15ceb80737ff33f118205bbb08d2bf)
+wechselten die Texte und zugänglichen Feldnamen bei unveränderten synthetischen
+Eingaben. In 20 Sprachen bestätigte Enter jeweils den Abbruch. Der gezielte
+Linux-Quelllauf bestand alle vier Tests einschliesslich FTPS-Profilwechsel
+und WebDAV mit Passwort oder Token.
