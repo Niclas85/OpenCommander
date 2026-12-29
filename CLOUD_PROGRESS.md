@@ -541,3 +541,11 @@ Fortsetzen ab dem gesicherten Stand, verschachtelte Ordner und
 Namenskonflikt mit «Überspringen» sind belegt. Die Prüfsummen und der
 Verzeichnisbaum stimmten nach erneutem Einhängen.
 [Paketnachweis](docs/linux-paritaet-2026-12-28.md#fat32-kopierfall-aus-macos-build-725).
+
+### Frühe NTFS-Ordnerkopie aus macOS Build 725
+
+Linux kopierte alle 20 synthetischen Dateien auf `ntfs3` bytegleich.
+Der frühe Schreibbeginn bleibt offen. Auf dem Testvolume wurden während
+der Bestandsaufnahme 0 Bytes geschrieben. Der Treiber unterstützt keine
+anonymen Vorabdateien über `O_TMPFILE`.
+[Gezielter Nachweis](docs/linux-paritaet-2026-12-28.md#kopierstart-während-der-ntfs-bestandsaufnahme).

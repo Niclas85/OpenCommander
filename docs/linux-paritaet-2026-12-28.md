@@ -4718,3 +4718,19 @@ zeigte die App den Namenskonflikt. «Überspringen» erhielt die frühere
 Zieldatei. Nach erneutem schreibgeschütztem Einhängen des Abbilds
 stimmten beide SHA-256-Werte und die vollständige Ordnerstruktur.
 [Messdaten](linux-nachweise-2026-12-28/fat32-parity.json).
+
+### Kopierstart während der NTFS-Bestandsaufnahme
+
+Der in macOS Build 725 ergänzte frühe Schreibbeginn auf NTFS ist unter
+Linux noch offen. Ein eigenes 96-MiB-Abbild wurde mit Linux-`ntfs3`
+eingehängt. Die eingebettete Kopierlogik aus Paket `d9de9d5a` kopierte
+20 Dateien zu je 8192 Byte mit 20 übereinstimmenden SHA-256-Werten.
+Während der gesamten Bestandsaufnahme meldete sie 0 vorbereitete
+Zielbytes. Der reguläre Kopierfortschritt begann erst danach.
+
+`ntfs3` ist vom bestehenden Pfad für anonyme Vorabkopien ausgenommen.
+Ein separater Aufruf mit `O_TMPFILE` auf demselben Volume lieferte
+`ENOTSUP`. Ein blosses Freischalten der Dateisystemkennung würde den
+frühen Schreibbeginn daher nicht herstellen. Die Pause- und
+Wiederaufnahmelogik der normalen Kopie war nicht Gegenstand dieses
+Durchlaufs. [Paketdaten](linux-nachweise-2026-12-28/ntfs-inventory.json).

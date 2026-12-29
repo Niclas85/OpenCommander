@@ -1,0 +1,15 @@
+{
+  "filesystem": "ntfs3",
+  "copy_files": 20,
+  "copy_bytes": 163840,
+  "verified_sha256": 20,
+  "anonymous_temp_file": "ENOTSUP",
+  "stable_publication_inode": false,
+  "max_staged_bytes_during_inventory": 0,
+  "first_observed_copy_progress_ms": [
+    33
+  ],
+  "package_sha256": "eae2bc264eb5a7808def1656000ee81ec5279076353a1d9e27234edde2b27cf6",
+  "commit": "d9de9d5aa34030ab6c4d643159fc16e8957a7dd2",
+  "gui": false
+}
