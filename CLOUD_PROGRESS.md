@@ -535,8 +535,9 @@ Die offenen P0-Fälle zu Warteschlange, Wiederaufnahme und geschützten Zielordn
 
 ### FAT32 aus macOS Build 725
 
-Der neu hinzugekommene FAT32-Test deckt Kopieren, Pause, Fortsetzen und
-Namenskonflikte ab. Für den Linux-Paketnachweis ist ein eigenes
-FAT32-Testvolume mit Kernel-`vfat` offen. Der verfügbare FUSE-Testtreiber
-lehnt den benötigten Umbenennungsmodus ab.
-[Vorversuch und genaue Grenze](docs/linux-paritaet-2026-12-28.md#fat32-kopierfall-aus-macos-build-725).
+Der gezielte Mac-FAT32-Nachtest ist mit den eingebetteten Qt-Modulen aus
+Paket `d9de9d5a` auf Kernel-`vfat` bestanden. Kopie, Pause nach 1 MiB,
+Fortsetzen ab dem gesicherten Stand, verschachtelte Ordner und
+Namenskonflikt mit «Überspringen» sind belegt. Die Prüfsummen und der
+Verzeichnisbaum stimmten nach erneutem Einhängen.
+[Paketnachweis](docs/linux-paritaet-2026-12-28.md#fat32-kopierfall-aus-macos-build-725).

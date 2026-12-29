@@ -4706,6 +4706,15 @@ Quelle und Ziel blieben im erwarteten Ausgangszustand. Das verwendete
 Debian-Paket hatte SHA-256
 `71d90592700581963d56f259ea2a9eccf44d9f43ffe001d87b2d75a04da137bc`.
 
-Der Vorversuch prüft den Testtreiber. Der gezielte Paketnachweis bleibt
-für ein dediziertes FAT32-Testvolume mit Linux-`vfat` offen. Der
-Abnahmestand und die bestehenden Dateisystemnachweise bleiben gültig.
+Im anschliessenden Paketlauf band UDisks dasselbe Testabbild ohne
+Anmeldedialog als Loop-Volume mit Linux-`vfat` ein. Die eingebetteten
+Qt-Module aus Paket `d9de9d5a` liefen in einer privaten X11-Sitzung.
+Der Prüftreiber hielt den Worker am ersten 1-MiB-Block an, damit die
+reguläre Pausieren-Aktion reproduzierbar griff. Die Zieldatei war beim
+Pausieren noch nicht sichtbar. Derselbe Auftrag setzte bei 1 MiB fort
+und schloss mit 2'097'169 Bytes und identischer SHA-256 ab. Ein
+verschachtelter Ordner wurde vollständig kopiert. Bei erneutem Kopieren
+zeigte die App den Namenskonflikt. «Überspringen» erhielt die frühere
+Zieldatei. Nach erneutem schreibgeschütztem Einhängen des Abbilds
+stimmten beide SHA-256-Werte und die vollständige Ordnerstruktur.
+[Messdaten](linux-nachweise-2026-12-28/fat32-parity.json).
