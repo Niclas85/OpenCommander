@@ -401,7 +401,11 @@
         "device_disconnect_unconfirmed": "Trennung noch nicht bestätigt.",
         "device_disconnected": "Verbindung getrennt.",
         "device_transfer_check_failed": "Die Übertragungen konnten nicht geprüft werden.",
-        "drop_unsupported_offer": "Diese Ziehaktion wird nicht unterstützt. Ziehe Dateien oder Ordner aus einem Dateimanager."
+        "drop_unsupported_offer": "Diese Ziehaktion wird nicht unterstützt. Ziehe Dateien oder Ordner aus einem Dateimanager.",
+        "google_setup_ready": "OpenCommander ist bereits eingerichtet.",
+        "google_setup_browser": "Melde dich im Browser mit deinem Google-Konto an. Öffne die gespeicherte Verbindung nach einem Neustart unter «Orte».",
+        "google_setup_limit": "Wenn Google neue Anmeldungen begrenzt (Fehler 403), versuche es später erneut. Falls du eine eigene Google-Desktop-App verwaltest, kannst du sie unter «Erweitert» auswählen.",
+        "google_setup_custom": "Gib die Client-Daten deiner Google-Desktop-App ein und melde dich dann im Browser an."
       }
     },
     "en": {
@@ -804,7 +808,11 @@
         "device_disconnect_unconfirmed": "Disconnection has not been confirmed.",
         "device_disconnected": "Disconnected.",
         "device_transfer_check_failed": "Could not check the transfer queue.",
-        "drop_unsupported_offer": "This drag action is unsupported. Drag files or folders from a file manager."
+        "drop_unsupported_offer": "This drag action is unsupported. Drag files or folders from a file manager.",
+        "google_setup_ready": "OpenCommander is already configured.",
+        "google_setup_browser": "Sign in with your Google account in the browser. After a restart, open the saved connection under Locations.",
+        "google_setup_limit": "If Google limits new sign-ins (error 403), try again later. If you manage your own Google desktop app, select it under Advanced.",
+        "google_setup_custom": "Enter the client details for your Google Desktop app, then sign in in your browser."
       }
     },
     "fr": {
@@ -1299,7 +1307,11 @@
         "device_disconnect_unconfirmed": "La déconnexion n’est pas confirmée.",
         "device_disconnected": "Déconnexion effectuée.",
         "device_transfer_check_failed": "Impossible de vérifier les transferts.",
-        "drop_unsupported_offer": "Ce glisser-déposer n’est pas pris en charge. Faites glisser des fichiers ou des dossiers depuis un gestionnaire de fichiers."
+        "drop_unsupported_offer": "Ce glisser-déposer n’est pas pris en charge. Faites glisser des fichiers ou des dossiers depuis un gestionnaire de fichiers.",
+        "google_setup_ready": "OpenCommander est déjà configuré.",
+        "google_setup_browser": "Connectez-vous à votre compte Google dans le navigateur. Après un redémarrage, ouvrez la connexion enregistrée dans Emplacements.",
+        "google_setup_limit": "Si Google limite les nouvelles connexions (erreur 403), réessayez plus tard. Si vous gérez votre propre application de bureau Google, sélectionnez-la dans Options avancées.",
+        "google_setup_custom": "Saisissez les identifiants client de votre application de bureau Google, puis connectez-vous dans le navigateur."
       }
     },
     "es": {
@@ -1765,7 +1777,11 @@
         "device_disconnect_unconfirmed": "La desconexión aún no está confirmada.",
         "device_disconnected": "Desconexión completada.",
         "device_transfer_check_failed": "No se pudo comprobar la cola de transferencias.",
-        "drop_unsupported_offer": "No se admite esta acción. Arrastra archivos o carpetas desde un gestor de archivos."
+        "drop_unsupported_offer": "No se admite esta acción. Arrastra archivos o carpetas desde un gestor de archivos.",
+        "google_setup_ready": "OpenCommander ya está configurado.",
+        "google_setup_browser": "Inicia sesión con tu cuenta de Google en el navegador. Después de reiniciar, abre la conexión guardada en Ubicaciones.",
+        "google_setup_limit": "Si Google limita los nuevos inicios de sesión (error 403), vuelve a intentarlo más tarde. Si administras tu propia aplicación de escritorio de Google, selecciónala en Opciones avanzadas.",
+        "google_setup_custom": "Introduce los datos de cliente de tu aplicación de escritorio de Google y luego inicia sesión en el navegador."
       }
     },
     "it": {
@@ -2231,7 +2247,11 @@
         "device_disconnect_unconfirmed": "Disconnessione non confermata.",
         "device_disconnected": "Disconnessione completata.",
         "device_transfer_check_failed": "Impossibile verificare la coda dei trasferimenti.",
-        "drop_unsupported_offer": "Questo trascinamento non è supportato. Trascina file o cartelle da un gestore di file."
+        "drop_unsupported_offer": "Questo trascinamento non è supportato. Trascina file o cartelle da un gestore di file.",
+        "google_setup_ready": "OpenCommander è già configurato.",
+        "google_setup_browser": "Accedi con il tuo account Google nel browser. Dopo il riavvio, apri la connessione salvata in Posizioni.",
+        "google_setup_limit": "Se Google limita i nuovi accessi (errore 403), riprova più tardi. Se gestisci una tua app desktop Google, selezionala nelle opzioni avanzate.",
+        "google_setup_custom": "Inserisci i dati del client della tua app desktop Google, poi accedi nel browser."
       }
     },
     "pt": {
@@ -2697,7 +2717,11 @@
         "device_disconnect_unconfirmed": "A desconexão ainda não foi confirmada.",
         "device_disconnected": "Ligação encerrada.",
         "device_transfer_check_failed": "Não foi possível verificar a fila de transferências.",
-        "drop_unsupported_offer": "Esta ação de arrastar não é compatível. Arraste ficheiros ou pastas a partir de um gestor de ficheiros."
+        "drop_unsupported_offer": "Esta ação de arrastar não é compatível. Arraste ficheiros ou pastas a partir de um gestor de ficheiros.",
+        "google_setup_ready": "O OpenCommander já está configurado.",
+        "google_setup_browser": "Inicie sessão com a sua conta Google no navegador. Após reiniciar, abra a ligação guardada em Localizações.",
+        "google_setup_limit": "Se a Google limitar novos inícios de sessão (erro 403), tente novamente mais tarde. Se gerir a sua própria aplicação de computador Google, selecione-a nas opções avançadas.",
+        "google_setup_custom": "Introduza os dados do cliente da sua aplicação de computador Google e inicie sessão no navegador."
       }
     },
     "nl": {
@@ -3163,7 +3187,11 @@
         "device_disconnect_unconfirmed": "Het loskoppelen is nog niet bevestigd.",
         "device_disconnected": "Losgekoppeld.",
         "device_transfer_check_failed": "De overdrachtswachtrij kon niet worden gecontroleerd.",
-        "drop_unsupported_offer": "Deze sleepactie wordt niet ondersteund. Sleep bestanden of mappen vanuit een bestandsbeheerder."
+        "drop_unsupported_offer": "Deze sleepactie wordt niet ondersteund. Sleep bestanden of mappen vanuit een bestandsbeheerder.",
+        "google_setup_ready": "OpenCommander is al ingesteld.",
+        "google_setup_browser": "Meld je in de browser aan met je Google-account. Open na een herstart de opgeslagen verbinding onder Locaties.",
+        "google_setup_limit": "Als Google nieuwe aanmeldingen beperkt (fout 403), probeer het later opnieuw. Beheer je een eigen Google-desktopapp, dan kun je die kiezen onder Geavanceerd.",
+        "google_setup_custom": "Voer de clientgegevens van je Google-desktopapp in en meld je daarna aan in de browser."
       }
     },
     "zh-Hans": {
@@ -3658,7 +3686,11 @@
         "device_disconnect_unconfirmed": "尚未确认断开连接。",
         "device_disconnected": "已断开连接。",
         "device_transfer_check_failed": "无法检查传输队列。",
-        "drop_unsupported_offer": "不支持此拖放操作。请从文件管理器拖入文件或文件夹。"
+        "drop_unsupported_offer": "不支持此拖放操作。请从文件管理器拖入文件或文件夹。",
+        "google_setup_ready": "OpenCommander 已完成配置。",
+        "google_setup_browser": "在浏览器中登录你的 Google 账号。重启后，在“位置”中打开已保存的连接。",
+        "google_setup_limit": "如果 Google 限制新登录（错误 403），请稍后重试。如果你管理自己的 Google 桌面应用，可以在“高级”中选择它。",
+        "google_setup_custom": "输入你的 Google 桌面应用客户端信息，然后在浏览器中登录。"
       }
     },
     "ja": {
@@ -4124,7 +4156,11 @@
         "device_disconnect_unconfirmed": "切断はまだ確認できていません。",
         "device_disconnected": "切断しました。",
         "device_transfer_check_failed": "転送キューを確認できませんでした。",
-        "drop_unsupported_offer": "このドラッグ操作には対応していません。ファイルマネージャーからファイルやフォルダーをドラッグしてください。"
+        "drop_unsupported_offer": "このドラッグ操作には対応していません。ファイルマネージャーからファイルやフォルダーをドラッグしてください。",
+        "google_setup_ready": "OpenCommander は設定済みです。",
+        "google_setup_browser": "ブラウザーで Google アカウントにログインしてください。再起動後は「場所」から保存済みの接続を開けます。",
+        "google_setup_limit": "Google が新規ログインを制限している場合（エラー 403）は、後でもう一度お試しください。独自の Google デスクトップアプリを管理している場合は、詳細設定で選択できます。",
+        "google_setup_custom": "Google デスクトップアプリのクライアント情報を入力してから、ブラウザーでログインしてください。"
       }
     },
     "ko": {
@@ -4590,7 +4626,11 @@
         "device_disconnect_unconfirmed": "연결 해제가 아직 확인되지 않았습니다.",
         "device_disconnected": "연결을 해제했습니다.",
         "device_transfer_check_failed": "전송 대기열을 확인할 수 없습니다.",
-        "drop_unsupported_offer": "이 끌어 놓기 작업은 지원되지 않습니다. 파일 관리자에서 파일이나 폴더를 끌어오세요."
+        "drop_unsupported_offer": "이 끌어 놓기 작업은 지원되지 않습니다. 파일 관리자에서 파일이나 폴더를 끌어오세요.",
+        "google_setup_ready": "OpenCommander가 이미 설정되어 있습니다.",
+        "google_setup_browser": "브라우저에서 Google 계정으로 로그인하세요. 다시 시작한 뒤에는 위치에서 저장된 연결을 여세요.",
+        "google_setup_limit": "Google에서 새 로그인을 제한하면(오류 403) 나중에 다시 시도하세요. 자체 Google 데스크톱 앱을 관리한다면 고급 설정에서 선택할 수 있습니다.",
+        "google_setup_custom": "Google 데스크톱 앱의 클라이언트 정보를 입력한 뒤 브라우저에서 로그인하세요."
       }
     },
     "ar": {
@@ -5085,7 +5125,11 @@
         "device_disconnect_unconfirmed": "لم يتأكد قطع الاتصال بعد.",
         "device_disconnected": "تم قطع الاتصال.",
         "device_transfer_check_failed": "تعذر التحقق من قائمة انتظار عمليات النقل.",
-        "drop_unsupported_offer": "إجراء السحب هذا غير مدعوم. اسحب ملفات أو مجلدات من مدير الملفات."
+        "drop_unsupported_offer": "إجراء السحب هذا غير مدعوم. اسحب ملفات أو مجلدات من مدير الملفات.",
+        "google_setup_ready": "تم إعداد OpenCommander مسبقًا.",
+        "google_setup_browser": "سجّل الدخول إلى حساب Google في المتصفح. بعد إعادة التشغيل، افتح الاتصال المحفوظ من المواقع.",
+        "google_setup_limit": "إذا قيّدت Google عمليات تسجيل الدخول الجديدة (الخطأ 403)، حاول مجددًا لاحقًا. إذا كنت تدير تطبيق سطح مكتب خاصًا بك على Google، يمكنك اختياره من الخيارات المتقدمة.",
+        "google_setup_custom": "أدخل بيانات عميل تطبيق Google لسطح المكتب، ثم سجّل الدخول في المتصفح."
       }
     },
     "hi": {
@@ -5551,7 +5595,11 @@
         "device_disconnect_unconfirmed": "डिस्कनेक्ट होने की पुष्टि अभी नहीं हुई है।",
         "device_disconnected": "डिस्कनेक्ट हो गया।",
         "device_transfer_check_failed": "स्थानांतरण कतार की जाँच नहीं हो सकी।",
-        "drop_unsupported_offer": "यह खींचने की क्रिया समर्थित नहीं है। फ़ाइल प्रबंधक से फ़ाइलें या फ़ोल्डर खींचें।"
+        "drop_unsupported_offer": "यह खींचने की क्रिया समर्थित नहीं है। फ़ाइल प्रबंधक से फ़ाइलें या फ़ोल्डर खींचें।",
+        "google_setup_ready": "OpenCommander पहले से कॉन्फ़िगर है।",
+        "google_setup_browser": "ब्राउज़र में अपने Google खाते से साइन इन करें। दोबारा शुरू करने पर स्थानों में सहेजा गया कनेक्शन खोलें।",
+        "google_setup_limit": "अगर Google नए साइन-इन सीमित करता है (त्रुटि 403), तो बाद में फिर कोशिश करें। अगर आप अपना Google डेस्कटॉप ऐप प्रबंधित करते हैं, तो उसे उन्नत विकल्पों में चुनें।",
+        "google_setup_custom": "अपने Google डेस्कटॉप ऐप की क्लाइंट जानकारी डालें, फिर ब्राउज़र में साइन इन करें।"
       }
     },
     "ru": {
@@ -6017,7 +6065,11 @@
         "device_disconnect_unconfirmed": "Отключение ещё не подтверждено.",
         "device_disconnected": "Отключено.",
         "device_transfer_check_failed": "Не удалось проверить очередь передач.",
-        "drop_unsupported_offer": "Это перетаскивание не поддерживается. Перетащите файлы или папки из файлового менеджера."
+        "drop_unsupported_offer": "Это перетаскивание не поддерживается. Перетащите файлы или папки из файлового менеджера.",
+        "google_setup_ready": "OpenCommander уже настроен.",
+        "google_setup_browser": "Войдите в аккаунт Google в браузере. После перезапуска откройте сохранённое подключение в разделе «Места».",
+        "google_setup_limit": "Если Google ограничивает новые входы (ошибка 403), повторите попытку позже. Если у вас есть собственное приложение Google для компьютера, выберите его в дополнительных настройках.",
+        "google_setup_custom": "Введите данные клиента своего приложения Google для компьютера, затем войдите в браузере."
       }
     },
     "tr": {
@@ -6483,7 +6535,11 @@
         "device_disconnect_unconfirmed": "Bağlantının kesildiği henüz doğrulanmadı.",
         "device_disconnected": "Bağlantı kesildi.",
         "device_transfer_check_failed": "Aktarım kuyruğu denetlenemedi.",
-        "drop_unsupported_offer": "Bu sürükleme işlemi desteklenmiyor. Dosya yöneticisinden dosya veya klasör sürükleyin."
+        "drop_unsupported_offer": "Bu sürükleme işlemi desteklenmiyor. Dosya yöneticisinden dosya veya klasör sürükleyin.",
+        "google_setup_ready": "OpenCommander zaten yapılandırıldı.",
+        "google_setup_browser": "Tarayıcıda Google hesabınızla oturum açın. Yeniden başlattıktan sonra kayıtlı bağlantıyı Konumlar bölümünden açın.",
+        "google_setup_limit": "Google yeni oturum açma işlemlerini sınırlarsa (403 hatası), daha sonra tekrar deneyin. Kendi Google masaüstü uygulamanızı yönetiyorsanız Gelişmiş bölümünden seçin.",
+        "google_setup_custom": "Google masaüstü uygulamanızın istemci bilgilerini girin, ardından tarayıcıda oturum açın."
       }
     },
     "pl": {
@@ -6949,7 +7005,11 @@
         "device_disconnect_unconfirmed": "Odłączenie nie zostało jeszcze potwierdzone.",
         "device_disconnected": "Odłączono.",
         "device_transfer_check_failed": "Nie udało się sprawdzić kolejki przesyłania.",
-        "drop_unsupported_offer": "Ta operacja przeciągania nie jest obsługiwana. Przeciągnij pliki lub foldery z menedżera plików."
+        "drop_unsupported_offer": "Ta operacja przeciągania nie jest obsługiwana. Przeciągnij pliki lub foldery z menedżera plików.",
+        "google_setup_ready": "OpenCommander jest już skonfigurowany.",
+        "google_setup_browser": "Zaloguj się na konto Google w przeglądarce. Po ponownym uruchomieniu otwórz zapisane połączenie w sekcji Miejsca.",
+        "google_setup_limit": "Jeśli Google ogranicza nowe logowania (błąd 403), spróbuj ponownie później. Jeśli masz własną aplikację komputerową Google, wybierz ją w opcjach zaawansowanych.",
+        "google_setup_custom": "Wpisz dane klienta własnej aplikacji komputerowej Google, a następnie zaloguj się w przeglądarce."
       }
     },
     "id": {
@@ -7415,7 +7475,11 @@
         "device_disconnect_unconfirmed": "Pemutusan belum dikonfirmasi.",
         "device_disconnected": "Sambungan diputus.",
         "device_transfer_check_failed": "Antrean transfer tidak dapat diperiksa.",
-        "drop_unsupported_offer": "Tindakan seret ini tidak didukung. Seret berkas atau folder dari pengelola berkas."
+        "drop_unsupported_offer": "Tindakan seret ini tidak didukung. Seret berkas atau folder dari pengelola berkas.",
+        "google_setup_ready": "OpenCommander sudah dikonfigurasi.",
+        "google_setup_browser": "Masuk dengan akun Google Anda di browser. Setelah memulai ulang, buka koneksi tersimpan di Lokasi.",
+        "google_setup_limit": "Jika Google membatasi proses masuk baru (kesalahan 403), coba lagi nanti. Jika Anda mengelola aplikasi desktop Google sendiri, pilih di opsi Lanjutan.",
+        "google_setup_custom": "Masukkan detail klien aplikasi desktop Google Anda, lalu masuk di browser."
       }
     },
     "vi": {
@@ -7881,7 +7945,11 @@
         "device_disconnect_unconfirmed": "Chưa xác nhận đã ngắt kết nối.",
         "device_disconnected": "Đã ngắt kết nối.",
         "device_transfer_check_failed": "Không thể kiểm tra hàng đợi truyền tệp.",
-        "drop_unsupported_offer": "Thao tác kéo này không được hỗ trợ. Hãy kéo tệp hoặc thư mục từ trình quản lý tệp."
+        "drop_unsupported_offer": "Thao tác kéo này không được hỗ trợ. Hãy kéo tệp hoặc thư mục từ trình quản lý tệp.",
+        "google_setup_ready": "OpenCommander đã được cấu hình.",
+        "google_setup_browser": "Đăng nhập vào tài khoản Google trong trình duyệt. Sau khi khởi động lại, mở kết nối đã lưu trong Vị trí.",
+        "google_setup_limit": "Nếu Google giới hạn lượt đăng nhập mới (lỗi 403), hãy thử lại sau. Nếu có ứng dụng Google dành cho máy tính do bạn quản lý, hãy chọn ứng dụng đó trong mục Nâng cao.",
+        "google_setup_custom": "Nhập thông tin ứng dụng khách của ứng dụng Google dành cho máy tính, rồi đăng nhập trong trình duyệt."
       }
     },
     "th": {
@@ -8347,7 +8415,11 @@
         "device_disconnect_unconfirmed": "ยังไม่ได้ยืนยันการยกเลิกการเชื่อมต่อ",
         "device_disconnected": "ยกเลิกการเชื่อมต่อแล้ว",
         "device_transfer_check_failed": "ตรวจสอบคิวการถ่ายโอนไม่ได้",
-        "drop_unsupported_offer": "ไม่รองรับการลากแบบนี้ โปรดลากไฟล์หรือโฟลเดอร์จากตัวจัดการไฟล์"
+        "drop_unsupported_offer": "ไม่รองรับการลากแบบนี้ โปรดลากไฟล์หรือโฟลเดอร์จากตัวจัดการไฟล์",
+        "google_setup_ready": "ตั้งค่า OpenCommander เรียบร้อยแล้ว",
+        "google_setup_browser": "ลงชื่อเข้าใช้บัญชี Google ในเบราว์เซอร์ หลังเริ่มโปรแกรมใหม่ ให้เปิดการเชื่อมต่อที่บันทึกไว้ในตำแหน่งที่ตั้ง",
+        "google_setup_limit": "หาก Google จำกัดการลงชื่อเข้าใช้ใหม่ (ข้อผิดพลาด 403) ให้ลองอีกครั้งภายหลัง หากคุณดูแลแอป Google สำหรับเดสก์ท็อปของตัวเอง ให้เลือกแอปนั้นในตัวเลือกขั้นสูง",
+        "google_setup_custom": "ป้อนข้อมูลไคลเอนต์ของแอป Google สำหรับเดสก์ท็อป แล้วลงชื่อเข้าใช้ในเบราว์เซอร์"
       }
     },
     "uk": {
@@ -8813,7 +8885,11 @@
         "device_disconnect_unconfirmed": "Від’єднання ще не підтверджено.",
         "device_disconnected": "Від’єднано.",
         "device_transfer_check_failed": "Не вдалося перевірити чергу передавання.",
-        "drop_unsupported_offer": "Це перетягування не підтримується. Перетягніть файли або папки з файлового менеджера."
+        "drop_unsupported_offer": "Це перетягування не підтримується. Перетягніть файли або папки з файлового менеджера.",
+        "google_setup_ready": "OpenCommander уже налаштовано.",
+        "google_setup_browser": "Увійдіть до облікового запису Google у браузері. Після перезапуску відкрийте збережене підключення в розділі «Розташування».",
+        "google_setup_limit": "Якщо Google обмежує нові входи (помилка 403), повторіть спробу пізніше. Якщо ви керуєте власним застосунком Google для комп’ютера, виберіть його в додаткових параметрах.",
+        "google_setup_custom": "Введіть дані клієнта власного застосунку Google для комп’ютера й увійдіть у браузері."
       }
     },
     "sv": {
@@ -9279,7 +9355,11 @@
         "device_disconnect_unconfirmed": "Frånkopplingen har ännu inte bekräftats.",
         "device_disconnected": "Frånkopplad.",
         "device_transfer_check_failed": "Det gick inte att kontrollera överföringskön.",
-        "drop_unsupported_offer": "Den här dragåtgärden stöds inte. Dra filer eller mappar från en filhanterare."
+        "drop_unsupported_offer": "Den här dragåtgärden stöds inte. Dra filer eller mappar från en filhanterare.",
+        "google_setup_ready": "OpenCommander är redan konfigurerat.",
+        "google_setup_browser": "Logga in med ditt Google-konto i webbläsaren. Efter en omstart öppnar du den sparade anslutningen under Platser.",
+        "google_setup_limit": "Om Google begränsar nya inloggningar (fel 403), försök igen senare. Om du hanterar en egen Google-skrivbordsapp kan du välja den under Avancerat.",
+        "google_setup_custom": "Ange klientuppgifterna för din Google-skrivbordsapp och logga sedan in i webbläsaren."
       }
     }
   }

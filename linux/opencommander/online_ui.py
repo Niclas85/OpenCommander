@@ -1255,6 +1255,8 @@ class OnlineDialog(QDialog):
         if (kind in BROWSER_CLOUDS and not self.pending and not self.state
                 and self.next_button.text() == getattr(self, '_browser_label', None)):
             self.set_browser_label(kind)
+            if kind == 'drive':
+                self.translate_google_setup()
 
     def set_browser_label(self, kind):
         brand = {'drive': 'Google', 'onedrive': 'Microsoft', 'dropbox': 'Dropbox', 'pcloud': 'pCloud'}[kind]
@@ -1264,6 +1266,15 @@ class OnlineDialog(QDialog):
                 self._browser_label = 'Google im Browser anmelden'
             self._browser_label += ' (rclone)'
         self.next_button.setText(self._browser_label)
+
+    def translate_google_setup(self):
+        label = self.main.tr_key
+        if self.google_custom.isChecked():
+            self.help.setText(label('google_setup_custom'))
+        elif self.has_bundled_client:
+            self.help.setText(label('google_setup_ready') + ' ' + label('google_setup_browser'))
+        else:
+            self.help.setText(label('google_setup_browser') + '\n' + label('google_setup_limit'))
 
     def retranslate_server_fields(self):
         editing_login = (getattr(self, 'editing_profile', None) and not self.pending and not self.state
@@ -2019,9 +2030,8 @@ class OnlineDialog(QDialog):
                               'After a restart, open the saved connection under Locations.')
         elif kind in BROWSER_CLOUDS:
             self.set_browser_label(kind)
-            if expert and kind == 'drive':
-                self.help.setText('Nur für Entwickler mit eigener Google Desktop-App. Melde dich anschliessend im Browser an.' if self.de else
-                                  'For developers with their own Google Desktop app. Then sign in using your browser.')
+            if kind == 'drive':
+                self.translate_google_setup()
             elif expert:
                 self.help.setText('Nur für Entwickler. Die App verwendet PKCE mit der Rückleitungsadresse http://localhost:53682/.' if self.de else
                                   'For developers only. The app uses PKCE with the redirect URI http://localhost:53682/.')
@@ -2034,10 +2044,6 @@ class OnlineDialog(QDialog):
                     'Nach einem Neustart findest du die Verbindung unter „Orte“.' if self.de else
                     f'Sign in with your {brand} account in the browser and allow access. '
                     'After a restart, find the saved connection under Locations.'))
-                if kind == 'drive' and not has_bundled_client:
-                    self.help.setText(self.help.text() + (
-                        '\nBei Google-Fehler 403 (rate_limit_exceeded) später erneut versuchen oder unter „Erweitert“ eine eigene App wählen.' if self.de else
-                        '\nFor Google error 403 (rate_limit_exceeded), try again later or choose your own app under Advanced.'))
         elif kind == 'iclouddrive':
             self.next_button.setText(self.main.tr_key('icloud_connect'))
             self.update_icloud_sms_button()

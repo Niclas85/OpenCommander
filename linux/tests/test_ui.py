@@ -10953,6 +10953,34 @@ def test_shared_google_sign_in_without_explicit_request_exposes_method(window, m
     dialog.close()
 
 
+@pytest.mark.parametrize('language,localized_browser_text', [
+    ('fr', 'Connectez-vous'),
+    ('ar', 'سجّل الدخول'),
+    ('zh-Hans', '在浏览器中登录'),
+])
+def test_google_sign_in_instructions_follow_live_language_changes(window, monkeypatch, language,
+                                                                  localized_browser_text):
+    from opencommander import public_oauth
+
+    monkeypatch.setattr(public_oauth, 'bundled_client', lambda: None)
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData('drive'))
+
+    window.change_language(language)
+    assert localized_browser_text in dialog.help.text()
+    assert dialog.help.text() == window.tr_key('google_setup_browser') + '\n' + window.tr_key('google_setup_limit')
+    assert dialog.google_client_id.isHidden() and dialog.google_client_secret.isHidden()
+
+    dialog.google_custom.setChecked(True)
+    assert dialog.help.text() == window.tr_key('google_setup_custom')
+    assert dialog.google_client_secret.isVisible()
+    window.change_language('en')
+    assert dialog.help.text() == window.tr_key('google_setup_custom')
+    assert dialog.google_client_secret.isVisible()
+    dialog.close()
+
+
 @pytest.mark.parametrize('outcome', ['success', 'retry', 'cancel', 'storage'])
 def test_drive_first_listing_precedes_account_publication(window, app, monkeypatch, tmp_path, outcome):
     from opencommander import cloud_listing, online_ui, server_connections
@@ -17289,7 +17317,7 @@ def test_publisher_google_client_removes_console_setup_from_user_flow(window,app
     window.online_locations();dialog=window.online_dialog
     dialog.provider.setCurrentIndex(dialog.provider.findData('drive'))
     assert dialog.google_client_id.isHidden() and dialog.google_client_secret.isHidden()
-    assert 'bereits eingerichtet' in dialog.help.text()
+    assert dialog.help.text().startswith(window.tr_key('google_setup_ready'))
     dialog.google_custom.setChecked(True)
     assert not dialog.google_client_id.isHidden()
     dialog.google_client_id.setText('discarded.apps.googleusercontent.com')
