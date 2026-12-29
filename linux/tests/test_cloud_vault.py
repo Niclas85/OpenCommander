@@ -8,7 +8,8 @@ from opencommander import cloud_config, cloud_vault, server_connections
 pytestmark = pytest.mark.skipif(sys.platform != 'linux', reason='Linux Secret Service')
 
 
-def test_pending_keyring_write_does_not_delay_other_profiles(tmp_path, monkeypatch):
+@pytest.mark.parametrize('batch', [False, True])
+def test_pending_keyring_write_does_not_delay_other_profiles(tmp_path, monkeypatch, batch):
     from concurrent.futures import ThreadPoolExecutor
 
     runtime = tmp_path / 'runtime'
@@ -20,7 +21,7 @@ def test_pending_keyring_write_does_not_delay_other_profiles(tmp_path, monkeypat
     for path, profile in zip(paths, profiles):
         server_connections.write_config(path, profile['id'], dict(type='drive',
                                         token='{"access_token":"synthetic-' + profile['id'] + '"}'))
-    entered, release = threading.Event(), threading.Event()
+    entered, release, written = threading.Event(), threading.Event(), threading.Event()
     stored = {}
 
     def backend(state, identifier, action, value=None):
@@ -31,14 +32,19 @@ def test_pending_keyring_write_does_not_delay_other_profiles(tmp_path, monkeypat
             assert release.wait(10)
             raise RuntimeError('temporary failure')
         stored[identifier] = value
+        if identifier == 'cloud-oc_second':
+            written.set()
         return True
 
     monkeypatch.setattr(server_connections, 'keyring', backend)
     with ThreadPoolExecutor(max_workers=2) as workers:
-        first = workers.submit(cloud_vault.save, tmp_path, profiles[0])
+        first = (workers.submit(cloud_vault.flush, tmp_path, profiles) if batch else
+                 workers.submit(cloud_vault.save, tmp_path, profiles[0]))
         try:
             assert entered.wait(3)
-            workers.submit(cloud_vault.save, tmp_path, profiles[1]).result(timeout=3)
+            if not batch:
+                workers.submit(cloud_vault.save, tmp_path, profiles[1]).result(timeout=3)
+            assert written.wait(3)
             assert stored == {'cloud-oc_second': paths[1].read_text()}
             assert not first.done()
         finally:
@@ -137,15 +143,15 @@ def test_failure_saving_one_login_does_not_prevent_other_saves(tmp_path, monkeyp
     calls = []
     def backend(state, identifier, action, value=None):
         calls.append(identifier)
-        if len(calls) == 1:
+        if identifier == 'cloud-oc_a' and calls.count(identifier) == 1:
             raise RuntimeError('temporary keyring failure')
         return True
     monkeypatch.setattr(server_connections, 'keyring', backend)
     with pytest.raises(OSError):
         cloud_vault.flush(tmp_path, profiles)
-    assert calls == ['cloud-oc_a', 'cloud-oc_b']
+    assert sorted(calls) == ['cloud-oc_a', 'cloud-oc_b']
     cloud_vault.flush(tmp_path, profiles)
-    assert calls == ['cloud-oc_a', 'cloud-oc_b', 'cloud-oc_a']
+    assert len(calls) == 3 and calls[-1] == 'cloud-oc_a'
 
 
 def test_exit_prompt_in_every_desktop_language():

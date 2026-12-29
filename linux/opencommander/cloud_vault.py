@@ -1,4 +1,5 @@
 """Linux Secret Service persistence for individual rclone cloud sessions."""
+from concurrent.futures import ThreadPoolExecutor
 import configparser
 import hashlib
 import os
@@ -140,13 +141,21 @@ def save(state, profile):
 
 
 def flush(state, profiles):
-    failed = False
-    for profile in profiles:
-        if profile.get('cloud_keyring'):
-            try:
-                if session_path(state, profile['id']).exists():
-                    save(state, profile)
-            except OSError:
-                failed = True
-    if failed:
+    def persist(profile):
+        try:
+            if session_path(state, profile['id']).exists():
+                save(state, profile)
+        except OSError:
+            return False
+        return True
+
+    pending = [profile for profile in profiles if profile.get('cloud_keyring')]
+    if len(pending) <= 1:
+        results = [persist(profile) for profile in pending]
+    else:
+        # A slow Secret Service request must not hold up unrelated renewals.
+        # Consume every result before reporting a failure to the exit dialog.
+        with ThreadPoolExecutor(max_workers=min(4, len(pending))) as pool:
+            results = list(pool.map(persist, pending))
+    if not all(results):
         raise OSError(UNAVAILABLE)
