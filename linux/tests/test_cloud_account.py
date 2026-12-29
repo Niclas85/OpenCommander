@@ -74,6 +74,50 @@ def test_icloud_storage_reads_only_account_totals(monkeypatch, status, usage, ex
     assert calls == [('GET', '/setup/ws/1/storageUsageInfo'), 'closed']
 
 
+@pytest.mark.parametrize('status, payload, expected', [
+    (200, {'dsInfo': {'dsid': '123'}, 'webservices': {'drivews': {'url': 'https://drivews.icloud.com'}}}, 'active'),
+    (401, {}, 'repair'),
+    (421, {'reason': 'Invalid global session'}, 'repair'),
+    (421, {}, 'unavailable'),
+    (403, {}, 'unavailable'),
+    (429, {}, 'unavailable'),
+    (503, {}, 'unavailable'),
+])
+def test_saved_icloud_status_distinguishes_expired_session(tmp_path, monkeypatch, status, payload, expected):
+    import http.client
+    from threading import Event
+    from opencommander import connections_ui, rclone_runtime
+    from opencommander.cloud_trash import configuration_section
+
+    profile = dict(id='oc_qa', kind='iclouddrive', name='QA')
+    config = tmp_path / 'rclone.conf'
+    config.write_text('[oc_qa]\ntype = iclouddrive\ncookies = X-APPLE-QA=fixture\n')
+    before = config.read_bytes()
+    monkeypatch.setattr(rclone_runtime, 'binary', lambda: '/fixture/rclone')
+    monkeypatch.setattr(connections_ui, 'validate', lambda *args, **kwargs: None)
+
+    class Connection:
+        def __init__(self, host, timeout):
+            assert host == 'setup.icloud.com'
+
+        def request(self, method, path, body, headers):
+            assert method == 'POST' and path == '/setup/ws/1/validate'
+            assert headers['Cookie'] == 'X-APPLE-QA=fixture'
+
+        def getresponse(self):
+            response = io.BytesIO(json.dumps(payload).encode())
+            response.status = status
+            return response
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(http.client, 'HTTPSConnection', Connection)
+    assert configuration_section(config, 'oc_qa:', 'iclouddrive')['cookies'] == 'X-APPLE-QA=fixture'
+    assert connections_ui.check_cloud(config, profile, Event()) == expected
+    assert config.read_bytes() == before
+
+
 @pytest.mark.parametrize('reported, direct, expected', [
     ({'used': -1}, {'used': 2, 'total': 8, 'free': 6}, {'used': 2, 'total': 8, 'free': 6}),
     ({'used': 3}, {}, {'used': 3}),

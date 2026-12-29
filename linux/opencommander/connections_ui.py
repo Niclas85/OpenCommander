@@ -90,6 +90,8 @@ def _check_cloud_metadata(config, profile, cancel):
         try:
             section = configuration_section(config, remote, 'iclouddrive')
             icloud.validate_account(icloud.cookies(section.get('cookies')))
+        except icloud.SessionRejected:
+            return 'unavailable' if cancel.is_set() else 'repair'
         except (SafetyError, OSError):
             return 'unavailable'
         return 'unavailable' if cancel.is_set() else 'active'

@@ -32,6 +32,10 @@ UNCONFIRMED = ('iCloud-Umbenennung nicht bestätigt. Historie und Rückgängig p
                'iCloud rename unconfirmed. Check History and Undo.')
 
 
+class SessionRejected(Rejected):
+    """Apple rejected the stored session during account validation."""
+
+
 def drive_host(host):
     return isinstance(host, str) and re.fullmatch(r'(?:p[0-9]+-)?drivews\.icloud\.com', host) is not None
 
@@ -81,6 +85,15 @@ def request(host, path, cookie, data=None):
         response = connection.getresponse()
         if response.status == 429:
             raise Rejected(cloud_config.ICLOUD_ERRORS['icloud_error_limit'])
+        if path == VALIDATE:
+            if response.status == 401:
+                raise SessionRejected(EXPIRED)
+            if response.status == 421:
+                raw = response.read(4097)
+                result = json.loads(raw) if len(raw) <= 4096 else None
+                reason = result.get('reason') if isinstance(result, dict) else None
+                if isinstance(reason, str) and reason.strip().casefold() == 'invalid global session':
+                    raise SessionRejected(EXPIRED)
         if response.status in (401, 403, 421, 423):
             raise Rejected(EXPIRED)
         if response.status == 409 and path == RENAME:
