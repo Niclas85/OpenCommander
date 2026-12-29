@@ -1147,3 +1147,74 @@ isoliertem Profil. Nach Abbruch der verzögerten Ordneranzeige öffnete die
 zweite Übergabe den neuen Ordner im aktiven Bereich. Der alte Rückgabewert
 überschrieb ihn nicht. Das andere Fenster blieb unverändert. Keine Änderung
 am Produkt und kein neuer Hauptfall. Der CI-Nachtest wird getrennt bewertet.
+
+## Unabhängige Verbindungszustände
+
+Auf [a2a3592c](https://github.com/Niclas85/OpenCommander/commit/a2a3592cc6a0614daa8dfe8f073d473a90e6a32b)
+mit lokalem Quellbaum von `3b9f521c432c9fb773edccefd06a9e1c20f9f227`
+zeigt jede Verbindung ihr Ergebnis sofort. Zuvor verzögerte ein langsames Konto
+die übrigen Meldungen und ein einzelner Abfragefehler konnte alle Konten betreffen.
+Der Qt-Nachtest prüfte ausserdem die unveränderte Suche und Auswahl sowie die
+Wiederholung bei Nichterreichbarkeit. Fünf gezielte Quelltests bestanden.
+
+Das privat installierte amd64-Paket 0.3.25rc15 mit SHA-256
+`a70f22a215dc1e21da45e9fad08c6268e37373bb0c0de7522257c94a7e08bcc4`
+lief in Xvfb mit Openbox bei 1440 × 900. Über Strg+K und AT-SPI wurden
+die Antworten dreier synthetischer Profile mit simulierten Anbieterabfragen
+geprüft. Während Google A noch geprüft wurde, war Google B aktiv und Dropbox
+wegen HTTP 503 nicht erreichbar. Nach der verzögerten Antwort invalid_grant
+zeigte nur Google A die nötige Anmeldung an. Kein Anmeldedialog startete.
+Die Konfiguration blieb bytegleich. Dies belegt die Statusanzeige im Paket,
+keinen echten Widerruf oder Rechnerneustart.
+
+## AUTH-10 mit echter SFTP-Freigabe über FUSE
+
+Auf einem isolierten Ubuntu-24.04-Runner startete das gebaute Linux-Paket
+als unprivilegierter Benutzer mit eigenem GNOME-Schlüsselbund, Openbox und
+Xvfb. Der SFTP-Server lauschte lokal. Der Treiber verglich den Hostschlüssel,
+öffnete die Freigabe rechts und verglich die Prüfsumme einer synthetischen Datei.
+Die private rclone-Konfiguration enthielt kein Passwort. Die Prüfung betraf
+keinen persönlichen Server.
+
+**Fehler vor der Korrektur.** Der [Paketlauf](https://github.com/Niclas85/OpenCommander/actions/runs/52456322415/job/162274314529)
+auf `f56d0844ca86ac7a4cc94564913539cefaca58ff` mit Archiv-SHA-256
+`d8c272fe8460791bd07d21050abe7da534887d360de7dcf1ae618f4ff32aa357`
+bestätigte genau eine FUSE-Einbindung. Nach «Actions → Disconnect → Yes»
+meldete die App eine geänderte Verbindung. Die Gerätebezeichnung begann mit
+der erwarteten Profilkennung, enthielt vor dem Doppelpunkt aber einen
+Optionszusatz. Deshalb verweigerte die App das Aushängen bereits vor der
+Prüfung auf geöffnete Dateien.
+
+**Korrektur** in [831faf13](https://github.com/Niclas85/OpenCommander/commit/831faf13f8df5e6208a9df686cb0fc2a0094fbc2).
+Neue verwaltete Linux-SFTP- und FTP-Mounts bekommen einen ausdrücklichen
+Gerätenamen aus Profilkennung, Protokoll und einem SHA-256 über Protokoll,
+Host, Port, Benutzer und Startverzeichnis. Die Prüfung auf die exakte
+Profilkennung bleibt erhalten. Bereits laufende Einbindungen werden nicht
+verändert. Beide neuen Quelltests scheiterten zuvor und bestanden nach der
+Änderung. Fünf ergänzende Qt-Tests mit simulierten Einbindungen bestätigten
+Erfolg, belegte Freigabe, unbestätigtes Aushängen, pausierten Auftrag und
+abweichenden Mount. Bei blockierter Trennung blieben Auswahl, Navigation
+und Profil erhalten. Beim Wiederverbinden öffnete sich derselbe Unterordner.
+
+**Paketnachtest bestanden.** Im [Ubuntu-Lauf 52456733268](https://github.com/Niclas85/OpenCommander/actions/runs/52456733268/job/162275679332)
+auf `831faf13f8df5e6208a9df686cb0fc2a0094fbc2` hatte das amd64-Archiv
+SHA-256 `a42f4292a0a2b907ec528f137b8587ffe59e4faba94324f334183998b04236f9`.
+Der Treiber startete die entpackte Anwendung des Pakets. Die Gerätekennung
+stimmte exakt. Der Startordner /data wird im neuen Gerätenamen nur über
+den Hash repräsentiert. Die frühere Klartextendung fehlt daher wie vorgesehen.
+
+1. Bei offener Testdatei meldete die App nach bestätigtem Trennversuch
+   «Location is busy and could not be disconnected.» Die Freigabe blieb
+   eingebunden, die Datei ausgewählt und die Konfiguration bytegleich.
+2. Nach Schliessen der Datei verschwand der Mount. Die Oberfläche meldete
+   «Disconnected. The location is saved.»
+3. «Reconnect» öffnete dieselbe SFTP-Freigabe ohne erneute Passworteingabe.
+   Genau ein rclone-Mount war aktiv. Das Servermanifest blieb unverändert.
+   Die sichtbare Download test.txt hatte vorher und nachher SHA-256
+   `7495cf83e6c4643939dd312188ef92aa54e123669c939f76b541e3892516deff`.
+
+AUTH-10 ist durch den Paketlauf und die ergänzenden Qt-Prüfungen abgedeckt.
+Die Pause eines Auftrags und die tiefer verschachtelte Ansicht wurden im
+Qt-Test geprüft. Der reale Mount war SFTP. Für FTP liegt hier nur der
+Quelltest vor. Der ausgenommene Zwei-Partitionen-Fall REG-XP-132 bleibt
+getrennt. Der historische Zähler erhöht sich nicht.

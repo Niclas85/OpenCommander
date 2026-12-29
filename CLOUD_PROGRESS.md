@@ -2,6 +2,14 @@
 
 ## 29. Dezember 2026
 
+[AUTH-10 mit echtem FUSE-Mount](docs/linux-paritaet-2026-12-28.md#auth-10-mit-echter-sftp-freigabe-über-fuse)
+bestand nach Korrektur der Gerätekennung auf 831faf13. Das Ubuntu-Paket
+verweigerte die Trennung bei geöffneter Datei, trennte im Leerlauf und
+öffnete den SFTP-Startordner ohne erneute Anmeldung. Der pausierte Auftrag
+ist durch den ergänzenden Qt-Test belegt. Die getrennten Statusmeldungen
+mehrerer Konten sind im selben Bericht unter «Unabhängige Verbindungszustände»
+dokumentiert.
+
 [TRASH-11 im Browser](docs/linux-paritaet-2026-12-28.md#live-wiederherstellung-am-29-dezember-2026)
 ist für Dropbox, Google Drive, OneDrive und pCloud EU mit wiederhergestellter
 Datei, Ordnerinhalt und unveränderter Kontrolle belegt. Beide OneDrive-Serien
