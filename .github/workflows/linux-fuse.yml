@@ -41,17 +41,17 @@ jobs:
           test -d /snap/opencommander/current/gnome-platform
           sudo useradd --create-home --shell /bin/bash oc-snapqa
           uid=$(id -u oc-snapqa)
-          sudo install -d -m0700 -o oc-snapqa "/run/user/$uid"
+          sudo systemctl start "user@$uid.service"
+          test -S "/run/user/$uid/bus"
           cd /
           asqa() {
             sudo -u oc-snapqa -H env XDG_RUNTIME_DIR="/run/user/$uid" PATH=/usr/bin:/bin:/snap/bin \
-              dbus-run-session -- bash -eu -s -- "$1" <<'TEST'
+              DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" bash -eu -s -- "$1" <<'TEST'
+          systemctl --user is-active dbus.socket
           umask 077
-          head -c 24 /dev/urandom | base64 > "$XDG_RUNTIME_DIR/qa.unlock.tmp"
           if test "$1" = first; then
-            mv "$XDG_RUNTIME_DIR/qa.unlock.tmp" "$XDG_RUNTIME_DIR/qa.unlock"
+            head -c 24 /dev/urandom | base64 | gnome-keyring-daemon --unlock --components=secrets >/dev/null
           fi
-          gnome-keyring-daemon --unlock --components=secrets < "$XDG_RUNTIME_DIR/qa.unlock" >/dev/null
           snap run --shell opencommander -c 'cat /proc/self/attr/current' | grep -F 'snap.opencommander.opencommander (enforce)'
           export OC_STAGE="$1"
           snap run --shell opencommander -c 'set -eu
