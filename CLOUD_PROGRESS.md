@@ -2,6 +2,13 @@
 
 ## 29. Dezember 2026
 
+[FILE-12 und DEVICE-06](docs/linux-paritaet-2026-12-28.md#file-12-und-device-06-mit-samba)
+sind mit kombinierten Nachweisen abgedeckt. Die D1-Manifeste der vier
+Cloud-Kopien über Samba/GVFS stimmen überein. Vier neue lokale Tests prüfen
+die Warnung bei fehlendem fsync und den blockierten Auftrag bei echten
+Schreibfehlern nach erneutem Öffnen. Das physische NAS war bei der aktuellen
+Prüfung nicht erreichbar.
+
 [Snap unter AppArmor](release/linux/snap.md#snap-unter-apparmor-am-29-dezember-2026)
 bestand auf Ubuntu 24.04 den Start und die GUI-Kopie in zwei lokalen Revisionen.
 Die Paketbrücke las nach dem Wechsel beide synthetischen Schlüsselbundeinträge

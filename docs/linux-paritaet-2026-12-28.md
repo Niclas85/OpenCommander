@@ -1339,6 +1339,7 @@ durch diese Kombination abgedeckt. Der historische Zähler bleibt unverändert.
 | [831faf13](https://github.com/Niclas85/OpenCommander/actions/runs/52456711569/job/162275608873) | 1969 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [6c4470e0](https://github.com/Niclas85/OpenCommander/actions/runs/52458675663/job/162282009371) | 1970 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [b894e5d5](https://github.com/Niclas85/OpenCommander/actions/runs/52458314978/job/162280833643) | 1970 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+| [313cf76f](https://github.com/Niclas85/OpenCommander/actions/runs/52461045705/job/162289754580) | 1971 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 
 Damit ist der Nachtest des zweiten Programmstarts aus dem Repository-Stamm
 auch auf Ubuntu in der CI belegt. Beide Warnungen betreffen den Aufruf von
@@ -1383,3 +1384,52 @@ Zusammen mit dem [Umbenennen und Neustart](#auth-08-mit-zwei-gespeicherten-verkn
 und dem [Wechsel der Auswahl](#auth-08-beim-wechsel-zwischen-zwei-konten)
 ist AUTH-08 vollständig belegt. Die ältere OneDrive-Prüfung auf a0b4b919
 wird dafür nicht erneut gezählt.
+
+## FILE-12 und DEVICE-06 mit Samba
+
+Am 29. Dezember wurden vier vorhandene Ubuntu-Paketprotokolle gegen die
+Ausgangsmanifeste geprüft. Alle vier Kopien führten von einem echten Online-Ort
+zu einer privaten Samba-Freigabe über GVFS. Die Kontrollen über den Anbieter
+und die unabhängige SMB-Rücklesung bestätigten jeweils alle 37 Dateien und
+vier Unterordner. «Beide behalten» erhielt das vorhandene Ziel und die
+ursprünglichen Anbieter-IDs.
+
+| Online-Ort | Paketcommit | SHA-256 des Linux-Archivs |
+| --- | --- | --- |
+| Dropbox | `563333c97a0ea9469255897f0530c7025442cbc4` | `e962169bd7c4bc6e04319fdca5b5dc9311efa03cb67a5bfce16e5a0504335d2d` |
+| Google Drive | `930d7212e8a23ad3ede3f7d1e23b27cbf3279de7` | `6b414b7e00658225f14f0714693399e3260be07ca9f4c9b1fd92bcda11394646` |
+| OneDrive | `e166b43c1755be072ee788c37d3557f19482e2ba` | `0f94edd7f5e926fe4584499093927e426de2e2470f2942c39ea8d39df2defb98` |
+| pCloud EU | `678b42e1fe71c6935ef1eeb782281dee952a7808` | `f364b6feeb8edbbbd42a17e957444568245469691b2a4b0df5c8b16898efe356` |
+
+Die vier D1-Manifeste enthalten je 1’050’361 Byte Nutzdaten. Ihre SHA-256
+nach Sortierung mit `json.dumps(manifest, sort_keys=True).encode()` ist
+`422147fbe56d5bd1f4dcfdb9508eb72dda7def14b4350112fb1757120d0b8518`.
+Die JPEG-Datei hat SHA-256 `10b62853a761ae7b25867298b000cf4da5efa9e34355ae6aeed0ce148366ded4`,
+die WebP-Datei `6560f9850edf3ef2309ca3ffc7a69312466593681dc0e74ef8b5bd8ea7dc8ba6`.
+
+**FILE-12.** Die schreibgeschützte Samba-Freigabe verweigerte den pCloud-Lauf
+auf 678b42e1 mit `history_error_permission`. Es entstand keine Zieldatei.
+Quelle und Kontrolle blieben erhalten. Die Linux-Tests in `test_operations.py`
+prüfen zusätzlich fehlende Unterstützung für chmod, follow_symlinks und fsync.
+Vier neue [Warteschlangenprüfungen](https://github.com/Niclas85/OpenCommander/commit/e218dab3386a94a95a22c06543e5274405fc75f5)
+bestanden lokal mit simulierten Rückgabewerten. Bei EOPNOTSUPP blieb nach
+erneutem Öffnen die Warnung in der abgeschlossenen Karte und der Historie
+erhalten. Die getrennt benannte Kopie liess sich rückgängig machen. Bei EIO,
+ENOSPC und EACCES blieb der Auftrag blockiert, ohne neue fertige Datei oder
+Erfolgseintrag. Quelle und vorheriges Ziel blieben in allen vier Fällen gleich.
+
+**DEVICE-06.** Der SMB-Lauf enthielt Unicode-Namen und einen langen Namen.
+Der ergänzende SMB-Namenstest mit `d6e01c2ce08794965231d1485ccc3648023b35cb`,
+Paket `9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19`,
+erhielt bei exakter Kollision das Original und erzeugte eine Kopie mit (2).
+Bei reiner Änderung der Grossschreibung nahm die Freigabe beide Namen an.
+Beide Dateipaare wurden über SMB zurückgelesen und per SHA-256 überprüft.
+Die [drei übrigen Dateisysteme](#wiederverwendete-native-nachweise)
+enthielten zusätzlich zwei unterschiedliche Unicode-Normalformen und
+damit jeweils 39 Dateien. Die SMB-Prüfung belegt keine NFC/NFD-Dublette.
+
+Beide Fälle sind mit kombinierten Nachweisen abgedeckt. Das physische NAS
+war am 29. Dezember nicht als SMB-Freigabe eingehängt und die Verbindung
+zu TCP-Port 445 kam innerhalb von drei Sekunden nicht zustande. Die vier
+Samba-Läufe sind keine aktuellen Tests auf diesem Gerät. Die umfangreicheren
+Wiederaufnahmeprüfungen des Mac-Regressionsregisters bleiben separat.
