@@ -549,3 +549,11 @@ bereits während der Bestandsaufnahme. Der Paketnachtest belegt auf
 einem NTFS-Abbild 1 MiB vor Abschluss der Inventur, Pause ohne sichtbares
 Ziel, Abschluss unter derselben Auftrags-ID und 21 übereinstimmende
 SHA-256-Werte. [Gezielter Nachweis](docs/linux-paritaet-2026-12-28.md#kopierstart-während-der-ntfs-bestandsaufnahme).
+
+### Gemischte NTFS-Mehrfachumbenennung aus macOS Build 725
+
+Unter `ntfs3` hat das Linux-Paket eine Datei und einen befüllten Ordner
+in einem Stapel umbenannt. Einmal Rückgängig nach Neustart stellte
+beide Pfade und Inhalte wieder her. Ein während des Stapels belegter
+zweiter Zielname erhielt die unabhängige Datei und nahm den ersten
+Schritt zurück. [Nachweis](docs/linux-paritaet-2026-12-28.md#ntfs-mehrfachumbenennung-aus-macos-build-725).

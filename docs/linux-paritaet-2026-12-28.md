@@ -4756,3 +4756,22 @@ veröffentlichten Datei. Alle 21 Prüfsummen stimmten und der private
 Ordner war bereinigt. Paketaudit, Startprüfung und acht gezielte
 Quelltests bestanden. Der neue frühe Pfad ist für `ntfs3` geprüft.
 [Nachweis des korrigierten Pakets](linux-nachweise-2026-12-28/ntfs-inventory-fixed.json).
+
+### NTFS-Mehrfachumbenennung aus macOS Build 725
+
+Auf einem eigenen 96-MiB-NTFS-Abbild mit `ntfs3` benannte die
+ausgeführte Linux-App aus Paket `721c875f` eine Datei und einen
+befüllten Ordner gemeinsam um. Die Historie enthielt genau zwei
+Schritte in einem Eintrag. Nach einem regulären App-Neustart stellte
+einmal Strg+Z beide Pfade wieder her. Struktur und beide Inhalte
+stimmten per SHA-256. Ein nach der Vorschau belegter Zielname führte
+beim Anwenden zur Meldung über die veraltete Vorschau. Der gesamte
+Stapel sowie die neue Kontrolldatei blieben erhalten.
+
+Eine separate Prüfung der eingebetteten Paketlogik belegte den
+zweiten Zielnamen unmittelbar nach der ersten Umbenennung. Der Stapel
+meldete den Konflikt und nahm die erste Änderung zurück. Beide
+ursprünglichen Inhalte und die unabhängige Datei blieben erhalten,
+und die Historie enthielt keinen verwaisten Eintrag. Der Vergleich
+ergänzt den vorhandenen NTFS-Einzelfall um den gemischten Stapel.
+[Nachweis](linux-nachweise-2026-12-28/ntfs-batch-rename.json).

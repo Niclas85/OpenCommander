@@ -1,0 +1,22 @@
+{
+  "commit": "721c875f9bc392015bd15c3a7c5b1eafb376a0a0",
+  "package_sha256": "27777f9269ce3a798c75cdd4ce6be83c75714f495c98c7d9a7eb3f1770f0765e",
+  "filesystem": "ntfs3",
+  "executable": "actual opencommander binary in private X11 session",
+  "ordinary_file": true,
+  "populated_folder": true,
+  "history_rename_records": 2,
+  "undo_after_app_restart": true,
+  "path_tree_verified": true,
+  "contents_sha256_verified": 2,
+  "occupied_destination_after_preview": "refused without changes",
+  "safe_control_preserved": true,
+  "destination_claimed_after_first_rename": {
+    "application": "embedded packaged rename code",
+    "reported_conflict": true,
+    "first_rename_rolled_back": true,
+    "original_file_and_folder_hashes_preserved": true,
+    "independent_file_preserved": true,
+    "no_orphan_history": true
+  }
+}
