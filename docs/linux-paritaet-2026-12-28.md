@@ -368,6 +368,30 @@ Fortschritt.
 - Paket-SHA-256 `9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19`
 - Vorhandene Protokolle in `candidate-d6e01c2.bMkcIu/evidence`. Jeweils `acceptance.json` für `duration-minute`, `duration-hour`, `duration-day` und `job02-live-stall`.
 
+## START-09 ohne optionale Desktop-Komponenten
+
+Die drei getrennten Prüfprotokolle aus dem Ubuntu-Paket
+`5592f400bf75048d01f913088c9a7db46c14dc7c` wurden per SHA-256
+verifiziert. Sie bestätigen den Ausfall der Videominiatur ohne externes
+FFmpeg, den Hinweis bei fehlender Netzwerk-Einbindung und die Meldung
+bei nicht verfügbarem Schlüsselbund. In allen drei Profilen funktionierte
+die lokale Kopie. Das synthetische Kennwort blieb ungespeichert.
+
+Im neueren Paket `5a8504075642015602c9bf3d382f4d5a1a2f11f7`
+zeigte die Dateiliste ohne FFmpeg weiterhin Bildminiaturen und der
+Qt-Player dekodierte ein Videobild. Mit lokalem GIO erschien der
+Hinweis auf die fehlende SMB-Einbindung. Der echte Secret-Service-Aufruf
+im privaten D-Bus ohne Dienst meldete den Speicherfehler mit
+Wiederholungsmöglichkeit. Das synthetische Zugangsmaterial blieb in
+einer Datei mit Modus 0600 im flüchtigen Laufzeitordner. Im dauerhaften
+Profil wurde es nicht gefunden. Die lokale Kopie war bytegleich.
+Zwölf aktuelle Prüfungen für den Linux-Schlüsselbund bestanden.
+
+- Paket-SHA-256 `5592f40` · `f45c5267946e85e5ae3eafa04a23d9ec0b9cc35b66d2b20939f7340405aed3d0`
+- Paket-SHA-256 `5a85040` · `1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001`
+
+[Paketnachweise und verifizierte Prüfsummen](linux-nachweise-2026-12-28/start-09.json)
+
 ## TRASH-11 mit unabhängiger Übertragung
 
 Im Ubuntu-X11-Paket `5a8504075642015602c9bf3d382f4d5a1a2f11f7`

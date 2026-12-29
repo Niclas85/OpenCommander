@@ -1,0 +1,46 @@
+{
+  "case": "START-09",
+  "status": "passed with equivalent evidence",
+  "verified_historical_package": {
+    "commit": "5592f400bf75048d01f913088c9a7db46c14dc7c",
+    "package_sha256": "f45c5267946e85e5ae3eafa04a23d9ec0b9cc35b66d2b20939f7340405aed3d0",
+    "runs": {
+      "no-ffmpeg": {
+        "path": "evidence/start09-current-no-ffmpeg/acceptance.json",
+        "sha256": "25bd8f7cdde63827a932101927b803dd997700d332b6f42edab5fc218bf8ba13"
+      },
+      "local-gio-confirmation": {
+        "path": "evidence/start09-current-local-gio-confirmation/acceptance.json",
+        "sha256": "c164e820c4168b4da2beac3c211d71fd358dd290a7f6fc184892b777cfc4f679"
+      },
+      "no-keyring-confirmation": {
+        "path": "evidence/start09-current-no-keyring-confirmation/acceptance.json",
+        "sha256": "4f698640dffd46253eeb85fc16676a3de1f350e80aaba0d7f7bc2667403437ab"
+      }
+    }
+  },
+  "current_package": {
+    "desktop_services": {
+      "case": "START-09",
+      "commit": "5a8504075642015602c9bf3d382f4d5a1a2f11f7",
+      "package_sha256": "1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001",
+      "frontend": "packaged Qt GUI on Ubuntu X11",
+      "gio_backend": "local",
+      "visible_gio_message": "Could not connect the network location. g-io-error-quark: volume doesn’t implement mount (15)",
+      "isolated_secret_service_absent": true,
+      "keyring_save_error": "Cloud-Schlüsselbund oder Laufzeitordner nicht verfügbar. Erneut versuchen. / Cloud keyring or runtime directory unavailable. Retry.",
+      "volatile_session_mode": "0600",
+      "persistent_profile_has_no_synthetic_credential": true,
+      "local_copy_sha256": "51fe632b2776500c875c9157c33db958ea5b15f6637313238cf5433adda0fc8d"
+    },
+    "video_thumbnail_fallback": {
+      "case": "START-09",
+      "commit": "5a8504075642015602c9bf3d382f4d5a1a2f11f7",
+      "package_sha256": "1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001",
+      "ffmpeg_on_path": false,
+      "image_thumbnail": true,
+      "external_video_thumbnail": false,
+      "qt_video_frame": true
+    }
+  }
+}
