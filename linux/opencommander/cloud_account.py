@@ -22,7 +22,7 @@ class _NoRedirect(HTTPRedirectHandler):
 def provider_account(kind, section, timeout):
     if kind == 'iclouddrive':
         from . import icloud_batch_rename as icloud
-        icloud.validate_account(icloud.cookies(section.get('cookies')))
+        icloud.validate_account(icloud.cookies(section.get('cookies')), timeout=timeout)
         return _account_name({'appleid': section.get('apple_id')})
     if kind not in ('drive', 'onedrive', 'dropbox', 'pcloud'):
         return ''

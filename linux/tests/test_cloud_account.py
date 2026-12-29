@@ -33,9 +33,9 @@ def test_apple_account_requires_valid_session(monkeypatch):
     from opencommander import icloud_batch_rename as icloud
     calls = []
     monkeypatch.setattr(icloud, 'cookies', lambda _: 'synthetic')
-    monkeypatch.setattr(icloud, 'validate_account', calls.append)
+    monkeypatch.setattr(icloud, 'validate_account', lambda cookie, *, timeout: calls.append((cookie, timeout)))
     assert cloud_account.provider_account('iclouddrive', dict(apple_id='QA'), 5) == 'QA'
-    assert calls == ['synthetic']
+    assert calls == [('synthetic', 5)]
 
 
 @pytest.mark.parametrize('status,usage,expected', [
@@ -121,6 +121,8 @@ def test_saved_icloud_status_distinguishes_expired_session(tmp_path, monkeypatch
 @pytest.mark.parametrize('reported, direct, expected', [
     ({'used': -1}, {'used': 2, 'total': 8, 'free': 6}, {'used': 2, 'total': 8, 'free': 6}),
     ({'used': 3}, {}, {'used': 3}),
+    ({'used': 3}, {'total': 8}, {'used': 3, 'total': 8}),
+    ({'used': 3, 'free': 5}, {'used': 2, 'total': 8}, {'used': 3, 'free': 5}),
     ({'used': 0, 'total': 8, 'free': 8}, None, {'used': 0, 'total': 8, 'free': 8}),
 ])
 def test_apple_metadata_fallback_never_scans_drive(tmp_path, monkeypatch, reported, direct, expected):
@@ -146,3 +148,44 @@ def test_apple_metadata_fallback_never_scans_drive(tmp_path, monkeypatch, report
     monkeypatch.setattr(cloud_account, 'icloud_storage', lambda *_: calls.append('quota') or direct)
     assert properties_ui.cloud_place_properties(main, profile, threading.Event()) == ('QA', expected)
     assert calls == ([] if direct is None else ['quota'])
+
+
+@pytest.mark.parametrize('outcome', ['temporary', 'revoked', 'no_quota'])
+def test_account_name_failure_does_not_discard_verified_capacity(tmp_path, monkeypatch, outcome):
+    from threading import Event
+    from types import SimpleNamespace
+    from opencommander import cloud_listing, icloud_batch_rename, properties_ui, rclone_runtime
+    from opencommander.online_ui import private_config
+    from opencommander.operations import SafetyError
+
+    main = SimpleNamespace(state_dir=tmp_path)
+    profile = dict(id='oc_qa', kind='iclouddrive', name='QA')
+    private_config(tmp_path).write_text('[oc_qa]\ntype = iclouddrive\n')
+    quota = {} if outcome == 'no_quota' else {'total': 8, 'used': 3, 'free': 5}
+    calls = []
+
+    def query(command, *args, **kwargs):
+        assert command[-1] == 'oc_qa:'
+        if 'about' in command:
+            return quota
+        assert 'userinfo' in command
+        raise cloud_listing.CloudError('Name endpoint unavailable')
+
+    def name(kind, section, timeout):
+        assert kind == 'iclouddrive' and 0 < timeout <= 6
+        calls.append('name')
+        if outcome == 'revoked':
+            raise icloud_batch_rename.SessionRejected('Synthetic rejection')
+        raise SafetyError('Synthetic metadata outage')
+
+    monkeypatch.setattr(rclone_runtime, 'binary', lambda: 'rclone')
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    monkeypatch.setattr(cloud_account, 'provider_account', name)
+    monkeypatch.setattr(cloud_account, 'icloud_storage', lambda *_: calls.append('quota') or {})
+    if outcome == 'revoked':
+        with pytest.raises(cloud_listing.CloudError) as error:
+            properties_ui.cloud_place_properties(main, profile, Event())
+        assert error.value.authentication
+    else:
+        assert properties_ui.cloud_place_properties(main, profile, Event()) == ('', quota)
+    assert calls == (['quota', 'name'] if outcome == 'no_quota' else ['name'])

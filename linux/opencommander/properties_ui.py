@@ -451,6 +451,14 @@ def format_folder_size(report, de=True, *, language=None):
     return ('Teilresultat: ' if de else 'Partial result: ') + size + f'\n{files}\n{cause} · {details}'
 
 
+CLOUD_QUOTA_FIELDS = ('total', 'used', 'free')
+
+
+def quota_fields(values):
+    return {key: value for key in CLOUD_QUOTA_FIELDS
+            if type(value := values.get(key)) is int and 0 <= value < 2**63}
+
+
 def cloud_place_properties(main, profile, cancel):
     """Read account metadata only. A provider can omit individual quota fields."""
     scope = cloud_trash.remote_scope(main, profile)
@@ -473,8 +481,10 @@ def cloud_place_properties(main, profile, cancel):
             return cloud_listing.query([*command, *args, '--json', '--', remote], cancel, deadline,
                                        environment=cloud_trash.environment(), single_item=True, kind=kind)
 
+        quota_checked = False
         try:
-            quota = request('about')
+            quota = quota_fields(request('about'))
+            quota_checked = True
         except cloud_listing.CloudError as error:
             if error.authentication:
                 raise
@@ -486,19 +496,28 @@ def cloud_place_properties(main, profile, cancel):
             if error.authentication:
                 raise
             account = ''
-        apple_quota = kind == 'iclouddrive' and not all(
-            type(quota.get(key)) is int and 0 <= quota[key] < 2**63 for key in ('total', 'used', 'free'))
+        apple_quota = kind == 'iclouddrive' and len(quota) < len(CLOUD_QUOTA_FIELDS)
         if (not account or apple_quota) and not cancel.is_set() and time.monotonic() < deadline:
             section = cloud_trash.configuration_section(config, remote, kind)
             if cloud_trash.section_digest(remote, section, stable_access_token=True) != before:
                 raise cloud_listing.connection_changed()
-            if not account:
-                account = provider_account(kind, section, max(.1, min(6, deadline - time.monotonic())))
-            if apple_quota and not cancel.is_set() and time.monotonic() < deadline:
-                usage = icloud_storage(section, max(.1, min(6, deadline - time.monotonic())))
-                if usage:
+            if apple_quota:
+                usage = quota_fields(icloud_storage(section, max(.1, min(6, deadline - time.monotonic()))))
+                if len(usage) == len(CLOUD_QUOTA_FIELDS):
                     quota = usage
-        if not quota and not account:
+                elif all(quota[key] == usage[key] for key in quota.keys() & usage.keys()):
+                    # Keep usable fields when the fallback is partial. Do not
+                    # combine snapshots that disagree on an overlapping field.
+                    quota.update(usage)
+            if not account and not cancel.is_set() and time.monotonic() < deadline:
+                from .icloud_batch_rename import SessionRejected
+                try:
+                    account = provider_account(kind, section, max(.1, min(6, deadline - time.monotonic())))
+                except SessionRejected:
+                    raise cloud_listing.CloudError('iCloud session rejected', authentication=True) from None
+                except (OSError, SafetyError):
+                    pass
+        if not quota_checked and not quota and not account:
             raise cloud_listing.CloudError('No account information available')
         if identity() != before:
             raise cloud_listing.connection_changed()
@@ -547,10 +566,9 @@ class CloudPlaceDialog(QDialog):
         unknown = label('properties_provider_unknown')
         rows = [('properties_provider', cloud_trash.PROVIDER_NAMES[self.profile['kind']]),
                 ('cloud_account', account or unknown), ('cloud_status', label(status))]
-        for key in ('total', 'used', 'free'):
-            value = (quota or {}).get(key)
-            valid = type(value) is int and 0 <= value < 2**63
-            rows.append(('cloud_' + key, human_size(value) if valid else unknown))
+        values = quota_fields(quota or {})
+        for key in CLOUD_QUOTA_FIELDS:
+            rows.append(('cloud_' + key, human_size(values[key]) if key in values else unknown))
         self.details.setPlainText('\n\n'.join(f'{label(key)}  {value}' for key, value in rows))
 
 

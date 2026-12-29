@@ -71,14 +71,14 @@ def cookies(value):
     return '; '.join(result)
 
 
-def request(host, path, cookie, data=None):
+def request(host, path, cookie, data=None, *, timeout=15):
     if not (host == SETUP and path == VALIDATE or drive_host(host) and path in (FOLDERS, RENAME, TRASH)):
         raise SafetyError(EXPIRED)
     if not cookie:
         raise SafetyError(EXPIRED)
     headers = {'Cookie': cookie, 'Content-Type': 'application/json', 'Accept': 'application/json',
                'Origin': 'https://www.icloud.com', 'Referer': 'https://www.icloud.com/', 'User-Agent': USER_AGENT}
-    connection = http.client.HTTPSConnection(host, timeout=15)
+    connection = http.client.HTTPSConnection(host, timeout=timeout)
     error = {RENAME: UNCONFIRMED, TRASH: TRASH_UNCONFIRMED}.get(path, EXPIRED)
     try:
         connection.request('POST', path, body=json.dumps(data).encode() if data is not None else None, headers=headers)
@@ -171,8 +171,9 @@ def validated_listing(response, parent, check):
     return items
 
 
-def validate_account(cookie):
-    account = request(SETUP, VALIDATE, cookie)
+def validate_account(cookie, *, timeout=None):
+    options = {} if timeout is None else {'timeout': timeout}
+    account = request(SETUP, VALIDATE, cookie, **options)
     try:
         dsid = str(account['dsInfo']['dsid'])
         if not re.fullmatch(r'[0-9]{1,24}', dsid):
