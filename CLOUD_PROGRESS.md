@@ -379,9 +379,15 @@ die Register mit 191 Fällen und 300 Regressionen.
 | FUSE auf dem lokalen Rechner | Blockiert | /dev/fuse lässt sich öffnen. fusermount3 meldet beim Einhängen eines temporären lokalen Alias „Operation not permitted“. |
 | Installiertes amd64-Paket | Kurztest bestanden | Ubuntu APT 0.3.25~rc15-1~ubuntu24.04.1, Xvfb mit xcb, isoliertes Profil, Kopie, Umbenennen, SHA-256, JPEG, Archive, Wiederaufnahme und Handbuch. Dieses Paket stammt aus dem bisherigen Stand. |
 | Online-Orte | GUI-Teilnachweis | Fünf simulierte Anbieter, Verwerfen einer verspäteten Antwort nach Profilentfernung, kompakte Anmeldeformulare und lokalisierte Aktionen im isolierten X11-Desktop. |
-| Live-Konten | Blockiert im Standardprofil | Das Standardprofil war leer. Im separaten QA-Profil sind fünf Anbieteraktionen und vier Speicherabfragen belegt. iCloud meldete keine Werte. Der Browsernachweis und die Wiederherstellung bleiben offen. |
+| Live-Konten | Fünf Anbieter mit eigenen Testdaten geprüft | Für alle fünf sind Kontozuordnung, Speicherwerte und die Papierkorbaktion im Prüfbericht belegt. Der iCloud-Nachtest ergab Gesamt, Belegt und Frei. Wiederherstellung im Browser für Dropbox, Google Drive, OneDrive und pCloud EU. iCloud über Apples Schnittstelle bestätigt. Der Browser verlangt weiterhin Anmeldung. |
 
-Abgerufene Vergleichsstände sind linux-macos-parity `8c6e8636`,
+Beim erneuten Vergleich der sechs GitHub-Branches rückte nur
+`codex/mac-linux-parity` auf `cd469e65` vor. Die drei zusätzlichen Commits
+`d35b7f20`, `1116739f` und `cd469e65` ändern ausschliesslich
+`release/video/`. Sie enthalten keinen neuen Linux-, macOS- oder
+Windows-Anwendungscode zum Übernehmen.
+
+Vorherige Vergleichsstände sind linux-macos-parity `8c6e8636`,
 linux-desktop `b70467e2`, macos-google-drive-trash `c6627c54`,
 mac-linux-parity `28cd1e40`, windows-cloud-connection-ux `1f01180e`
 und windows-cloud-ux-mac-handoff `d37937f7`. Die weiteren Bezugspunkte

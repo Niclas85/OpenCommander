@@ -1346,7 +1346,12 @@ dem Muster aus Ordnerindex, Leerzeichen und jeweiliger Laufkennung.
 Das Muster wurde anhand der ersten wiederhergestellten Datei rekonstruiert.
 Für diese zehn Unterdateien liegen keine unabhängigen Vorher-Hashes vor.
 Die zweite Kontrolle stimmt mit dem dokumentierten SHA-256 des Fünfernachtests
-überein. Echte Sync-Clients und die iCloud-Wiederherstellung bleiben offen.
+überein. Die anschliessende [Wiederherstellung bei Apple](#trash-11-icloud-wiederherstellung-über-apple)
+bestätigte beide iCloud-Testobjekte samt ursprünglichen IDs und Inhalten über
+die Anbieterschnittstelle. Der erneute Browserabruf in der vorhandenen
+Codex-Sitzung zeigte das Apple-Anmeldeformular. Offen bleiben die
+iCloud-Wiederherstellung über die Webseite und die Varianten mit echten
+Sync-Clients.
 Die [älteren Nachweise](abnahme-723/linux-723.md) zu Sync, Browser und
 Wiederherstellung gelten für die dort genannten Builds.
 
