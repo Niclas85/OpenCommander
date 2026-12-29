@@ -705,6 +705,9 @@ def _mount_profile(main, profile, cancel):
         from .provider_mounts import register
         register(mount)
         return mount
+    if os.environ.get('SNAP_NAME') == 'opencommander':
+        # The strict desktop snap cannot start a new unprivileged FUSE mount.
+        raise fuse_error(getattr(main, 'language', 'en'), 'fuse_denied')
     if not (shutil.which('fusermount3') or shutil.which('fusermount')):
         raise fuse_error(getattr(main, 'language', 'en'), 'fuse_install')
     mount.mkdir(parents=True, mode=0o700, exist_ok=True)

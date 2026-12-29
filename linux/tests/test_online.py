@@ -382,6 +382,36 @@ def test_remote_alias_detected_without_probing_provider(tmp_path, monkeypatch):
     assert not remote_location(tmp_path / 'local')
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux Snap mounts')
+@pytest.mark.parametrize('already_mounted', [False, True])
+def test_snap_mount_reuses_existing_location_without_starting_backend(tmp_path, monkeypatch, already_mounted):
+    from opencommander import provider_mounts
+    from opencommander.i18n import text
+
+    monkeypatch.setenv('SNAP_NAME', 'opencommander')
+    main = SimpleNamespace(state_dir=tmp_path / 'state', language='de')
+    config = online_ui.private_config(main.state_dir)
+    config.write_text('[oc_fixture]\ntype = dropbox\ntoken = {"access_token":"fixture"}\n')
+    previous = config.read_bytes()
+    mount = online_ui.mount_path(main.state_dir, 'oc_fixture')
+    registered = []
+    monkeypatch.setattr(online_ui, 'remote_location', lambda path: path == mount and already_mounted)
+    monkeypatch.setattr(provider_mounts, 'register', registered.append)
+    monkeypatch.setattr(online_ui.shutil, 'which', lambda *_: pytest.fail('Unexpected FUSE helper lookup'))
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: pytest.fail('Unexpected backend lookup'))
+    monkeypatch.setattr(online_ui.subprocess, 'run', lambda *a, **kw: pytest.fail('Unexpected mount process'))
+    profile = {'id': 'oc_fixture', 'kind': 'dropbox'}
+    if already_mounted:
+        assert online_ui.mount_profile(main, profile, threading.Event()) == mount
+        assert registered == [mount]
+    else:
+        with pytest.raises(online_ui.FuseUnavailable) as failure:
+            online_ui.mount_profile(main, profile, threading.Event())
+        assert str(failure.value) == text('de', 'fuse_snap_unavailable')
+        assert not registered
+    assert not mount.exists() and config.read_bytes() == previous
+
+
 def test_parallel_mount_requests_launch_one_daemon(tmp_path, monkeypatch):
     import concurrent.futures
     from opencommander import provider_mounts
