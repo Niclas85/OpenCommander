@@ -916,6 +916,12 @@ eingebettete Laufzeit wählte den Herausgeber-Client für ein neues Profil
 und behielt eine ausdrücklich angegebene Client-Konfiguration bei.
 
 - SHA-256 der privaten Variante `66041b4703bb42473fd5f9c564da47d41d03c1c8a05ee2d688e8b54b6d7b53d3`
+- Aktuelle private Variante zu `631822ce` enthält
+  zusätzlich den Schutz für den OneDrive-Ausweichnamen. Archiv-SHA-256
+  `d40097dafeee2884ba881797287ea3a208dc1043e6592cdf4ddd95fccaf510d9`. Die Publisher-Paketprüfung bestand.
+  Der ausführbare Programmcode entspricht bytegenau dem OneDrive-Prüfpaket.
+  Die eingebettete Google-Auswahl verwendet den hinterlegten Herausgeber-Client
+  für neue Profile und behält eigene Client-Angaben bei.
 - Das Google-Überprüfungscenter bestätigte am 29. Dezember den Eingang
   des Prüfantrags. Startseite und Branding sind abgeschlossen.
   Datenschutzerklärung, App-Funktionen, Umfang und Mindestumfang des
