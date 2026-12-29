@@ -882,7 +882,11 @@ eingebettete Laufzeit wählte den Herausgeber-Client für ein neues Profil
 und behielt eine ausdrücklich angegebene Client-Konfiguration bei.
 
 - SHA-256 der privaten Variante `66041b4703bb42473fd5f9c564da47d41d03c1c8a05ee2d688e8b54b6d7b53d3`
-- Der Browsernachweis vom 24. Dezember bestätigte externen Produktionsbetrieb
-  und Branding. Die Google-Prüfung für den vollen Drive-Zugriff war noch offen.
+- Das Google-Überprüfungscenter bestätigte am 29. Dezember den Eingang
+  des Prüfantrags. Startseite und Branding sind abgeschlossen.
+  Datenschutzerklärung, App-Funktionen, Umfang und Mindestumfang des
+  Datenzugriffs sowie zusätzliche Anforderungen sind in Bearbeitung.
+  Google nennt für die Prüfung insgesamt vier bis sechs Wochen.
+  Der zuletzt genehmigte Zustimmungsbildschirm bleibt aktiv.
   Für die private Variante wurde keine erneute interaktive Anmeldung gestartet
   und die Variante wurde nicht veröffentlicht.
