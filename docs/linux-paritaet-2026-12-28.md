@@ -5392,3 +5392,22 @@ die unveränderte Kontroll-Datei wurden geprüft. 23 gezielte
 Quelltests und der Paketstart bestanden ebenfalls. Die übrigen
 Dateimanager- und Wayland-Kombinationen bleiben im Register offen.
 [Paketnachweis](linux-nachweise-2026-12-28/file13-thunar-outward-move.json).
+
+### FILE-13 mit Nautilus unter X11 und Wayland
+
+Nautilus 46.4 erhielt aus Paket `fc9cfec0` in einer privaten
+GNOME-Wayland-Sitzung eine lokale Datei bytegleich. Beide
+Anwendungen nutzten native Wayland-Oberflächen. XWayland war
+deaktiviert. Der Mitschnitt bestätigte den Start des Drags,
+die Ablage und den Abruf der Dateiliste durch Nautilus.
+
+Beim getrennten Versuch, dieselbe Funktion mit Umschalt zum
+Verschieben zu verwenden, blieb die Quelle unter Wayland erhalten.
+Unter X11 trat derselbe Unterschied in zwei isolierten Testprofilen
+auf. Nautilus legte in beiden Sitzungen eine bytegleiche Kopie an.
+Qt mit Verschieben als Vorgabe, einem reinen Verschiebeangebot und
+einem URI-Angebot ohne den optionalen Portaltyp wurde separat
+untersucht. Nautilus kopierte auch bei diesen Diagnosevarianten.
+Der bestehende Nachweis für Umschalt-Verschieben nach Thunar gilt
+für Thunar unter X11. Verschieben nach Nautilus bleibt offen.
+[Paketnachweis](linux-nachweise-2026-12-28/file13-nautilus-native-actions.json).

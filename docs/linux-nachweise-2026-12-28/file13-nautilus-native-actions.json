@@ -1,0 +1,86 @@
+{
+  "cases": [
+    "FILE-13",
+    "REG-DROP-03"
+  ],
+  "package_commit": "fc9cfec0ba3e549c2d7c7f0580e90999d5a6ee4a",
+  "package_sha256": "57ef0c2c829924548a2cca2d15df3bbcb513b9d2eef0962cf5f18e1fcb552a89",
+  "nautilus": "GNOME nautilus 46.4",
+  "x11": {
+    "requested": "move with Shift",
+    "observed": "copy",
+    "normal_uid_report_sha256": "f19c43223170eda89fb3566d53ae220bdf3a722b26fc5c64c81b6fa8487bd350",
+    "mapped_uid_report_sha256": "f19c43223170eda89fb3566d53ae220bdf3a722b26fc5c64c81b6fa8487bd350",
+    "source_and_destination": {
+      "Nautilus Outward Single.txt": "b6f264ef30ab1d9fb225eea34eb2bfc067cbec415ebd226ff05e310f4a00385d"
+    }
+  },
+  "wayland_copy": {
+    "report_sha256": "7a9ff89145b4a8d8724d401817b3eba94bb732362f4e280ab2eff53d63039ec0",
+    "case": "FILE-13",
+    "result": "passed",
+    "wayland_native_scenario": true,
+    "private_wayland_socket": true,
+    "nested_window_found": true,
+    "xwayland_disabled": true,
+    "opencommander_wayland_surface": true,
+    "nautilus_wayland_surface": true,
+    "source_sha256": "019d05e6d332c314cf5855753e89dfe0bd43a68b64a2d9586bd6b0676476dbb5",
+    "source_unchanged": true,
+    "destination_published": true,
+    "destination_sha256": "019d05e6d332c314cf5855753e89dfe0bd43a68b64a2d9586bd6b0676476dbb5",
+    "sender_started_drag": true,
+    "sender_offered_uri": true,
+    "receiver_entered": true,
+    "receiver_drop": true,
+    "receiver_uri_read": true,
+    "screenshots_sha256": {
+      "over-target.png": "ee5f89269ac37dd4148c6abd524109f8210a9bfca186cc3ad6267c8ee26d831e",
+      "desktop-ready.png": "203cad37b54162701c4806f904e7d21bbd48ae27d0f8f95f969b48287bb305fa",
+      "desktop-after.png": "3477919995e21ed2300e7ae62f48f990f4f2b43ee5df566a0d009d9732ccb306"
+    }
+  },
+  "wayland_shift": {
+    "report_sha256": "83431b974fd80862474f69ebe48f79511cbbecb59b9e813285ce3e651f74d474",
+    "case": "FILE-13",
+    "result": "observed",
+    "wayland_native_scenario": true,
+    "private_wayland_socket": true,
+    "nested_window_found": true,
+    "xwayland_disabled": true,
+    "opencommander_wayland_surface": true,
+    "nautilus_wayland_surface": true,
+    "source_sha256": "019d05e6d332c314cf5855753e89dfe0bd43a68b64a2d9586bd6b0676476dbb5",
+    "source_exists": true,
+    "source_unchanged": true,
+    "destination_published": true,
+    "destination_sha256": "019d05e6d332c314cf5855753e89dfe0bd43a68b64a2d9586bd6b0676476dbb5",
+    "sender_started_drag": true,
+    "sender_offered_uri": true,
+    "receiver_entered": true,
+    "receiver_drop": true,
+    "receiver_uri_read": true,
+    "screenshots_sha256": {
+      "over-target.png": "bfe09a0986fde1c4108c6d2d1c4fda324fb8cc4522f9a5ae6a74d1af70ec598b",
+      "desktop-ready.png": "543c718067523f6f1ebb31ac32785fabcd9708fec5a96bd0f61d82d55c176632",
+      "desktop-after.png": "cd2ec053747482859405daed7f6064b9912fb5de762978d05dfaea5f1ed879a7"
+    },
+    "requested": "move",
+    "observed": "copy"
+  },
+  "diagnostic_prototypes": {
+    "scope": "Temporary changes to modules loaded alongside the verified package; no product build or branch change.",
+    "move_default": {
+      "observed": "copy",
+      "report_sha256": "f19c43223170eda89fb3566d53ae220bdf3a722b26fc5c64c81b6fa8487bd350"
+    },
+    "move_only": {
+      "observed": "copy",
+      "report_sha256": "f19c43223170eda89fb3566d53ae220bdf3a722b26fc5c64c81b6fa8487bd350"
+    },
+    "move_default_uri_only": {
+      "observed": "copy",
+      "report_sha256": "f19c43223170eda89fb3566d53ae220bdf3a722b26fc5c64c81b6fa8487bd350"
+    }
+  }
+}
