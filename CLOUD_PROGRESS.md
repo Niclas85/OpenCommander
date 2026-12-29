@@ -667,3 +667,9 @@ Kontovergleich nach automatischer Token-Erneuerung im
 isolierten Ubuntu-Paket. Für Dropbox decken kontrollierte
 Prüfungen dieselbe Erneuerungslogik ab.
 [Nachweis](docs/linux-paritaet-2026-12-28.md#token-erneuerung-beim-abgleich-gespeicherter-cloud-orte).
+
+Der anschliessende Live-Nachtest bestätigte Dropbox nach
+automatischer Token-Erneuerung und iCloud Drive mit einer
+bestehenden Apple-Sitzung. In beiden Fällen blieb ein
+gespeicherter Ort.
+[Nachweis](docs/linux-paritaet-2026-12-28.md#live-nachtest-der-duplikaterkennung-für-dropbox-und-icloud-drive).

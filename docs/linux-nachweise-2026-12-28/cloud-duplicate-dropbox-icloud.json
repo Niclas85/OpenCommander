@@ -1,0 +1,58 @@
+{
+  "scope": "Private Ubuntu X11 and D-Bus; verified packaged dialog and provider modules. Each run used two private entries for one existing test session. Provider metadata only. No new interactive sign-in or file access.",
+  "package_commit": "64bfe7e8e1093eb4dbb6407b41560587235d6f9b",
+  "github_code_commit": "f4314a4062947771cacd321ee5b566c0f3f04b6e",
+  "package_sha256": "0ecead1b188d7d265992c866e12b6a4dc796b8812c137c7bcaf93ec24d0894b8",
+  "live_package_runs": {
+    "dropbox": {
+      "result": {
+        "copy_of_one_existing_scoped_session_per_entry": true,
+        "existing_profile_selected": true,
+        "live_metadata_requests": 2,
+        "live_metadata_status": [
+          200,
+          200
+        ],
+        "metadata_renewals": 2,
+        "no_mount_or_secret_store": true,
+        "only_read_only_provider_metadata": true,
+        "packaged_modules": [
+          "opencommander.cloud_account",
+          "opencommander.online_ui"
+        ],
+        "provider": "dropbox",
+        "saved_access_token_renewed": true,
+        "source_qa_profile_unchanged": true,
+        "status": "passed",
+        "temporary_session_removed": true
+      },
+      "sha256": {
+        "check.py": "90fec3ab857d2fbc63bb9f9505301edbc1afe92c6af1481caa9e925901f57ddd",
+        "private-desktop.py": "8b656cf33e0a06c876ef13aafa1fbe442f8daf6d5b201573138606cfd98bd804",
+        "result.log": "e00b130fe1d39fb3c7efcab37f532a3224e833551d99c631aef0cdebb1a05a79"
+      }
+    },
+    "icloud_drive": {
+      "result": {
+        "copy_of_one_existing_scoped_session_per_entry": true,
+        "existing_profile_selected": true,
+        "existing_qa_profile_unchanged": true,
+        "live_metadata_requests": 2,
+        "no_mount_or_secret_store": true,
+        "only_read_only_session_validation": true,
+        "packaged_modules": [
+          "opencommander.cloud_account",
+          "opencommander.online_ui"
+        ],
+        "provider": "iCloud Drive",
+        "status": "passed",
+        "temporary_session_removed": true
+      },
+      "sha256": {
+        "check.py": "9d187a35066bced935f8a70a77e8d32924037f52607e166fb1a472409203aad5",
+        "private-desktop.py": "8b656cf33e0a06c876ef13aafa1fbe442f8daf6d5b201573138606cfd98bd804",
+        "result.log": "c36854301d9d9fd3338975379c9822aa9279f66e0710aef870bc1fc10647c7df"
+      }
+    }
+  }
+}

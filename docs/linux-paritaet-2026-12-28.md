@@ -5067,3 +5067,21 @@ Antworten.
 Pakets und 69 mit dem korrigierten OneDrive-Paket bestanden.
 Der Nachweis enthält beide Commit- und Paket-Prüfsummen.
 [Paketnachweis](linux-nachweise-2026-12-28/cloud-duplicate-renewal.json).
+
+### Live-Nachtest der Duplikaterkennung für Dropbox und iCloud Drive
+
+Ubuntu-Paket `64bfe7e8` erkannte in einer privaten X11-Sitzung
+je zwei Einträge mit derselben vorhandenen Testanmeldung.
+Bei Dropbox wurde das abgelaufene Zugriffstoken der gespeicherten
+QA-Kopie erneuert. Zwei echte Kontoabfragen lieferten HTTP 200.
+Bei iCloud Drive bestätigte Apple beide Sitzungsabfragen.
+Beide Dialoge wählten den vorhandenen Ort und entfernten die
+temporäre Sitzung. Es wurden ausschliesslich Kontometadaten
+abgerufen. Die Läufe prüften weder eine neue Browser-Anmeldung
+noch einen Wechsel auf ein anderes echtes Konto.
+
+Damit ist die Duplikaterkennung mit echten Metadaten für alle
+fünf Anbieter belegt. Die Nachweise stammen aus getrennten
+Linux-Paketen. Die Fälle mit unterschiedlichen Konten und
+Startordnern sind durch kontrollierte Pakettests abgedeckt.
+[Live-Nachweis](linux-nachweise-2026-12-28/cloud-duplicate-dropbox-icloud.json).
