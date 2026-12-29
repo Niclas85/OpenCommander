@@ -429,7 +429,8 @@ class TransferCard(QFrame):
                 check_total = value.get('resume_bytes_total', 0)
                 check_percent = min(100, int(checked * 100 / check_total)) if check_total else min(100, int(
                     value.get('resume_files_checked', 0) * 100 / value['resume_files_total']))
-                self.progress.setValue(check_percent)
+                # For downloads the saved-file check can finish before publication.
+                self.progress.setValue(percent if cloud_source else check_percent)
                 checking = tr('transfer_verification')
                 copied = tr('transfer_already_copied')
                 details = (f'{label} · {checking} {check_percent}%\n'
@@ -437,7 +438,8 @@ class TransferCard(QFrame):
                            f'{files_done} / {files_total} {files}\n'
                            f'{active_time} {clock(elapsed)}\n{value["name"]}')
                 if minimized:
-                    self.title.setText(f'{kind} · {name} · {state} · {checking} {check_percent}% · {human_size(count)} {copied.lower()}')
+                    progress_text = f'{percent}%' if cloud_source else f'{checking} {check_percent}%'
+                    self.title.setText(f'{kind} · {name} · {state} · {progress_text} · {human_size(count)} {copied.lower()}')
                 details += (f'\n{tr("transfer_checked")}: '
                             f'{value.get("resume_files_checked", 0)} / {value["resume_files_total"]} '
                             f'{tr("transfer_saved_files")} · '

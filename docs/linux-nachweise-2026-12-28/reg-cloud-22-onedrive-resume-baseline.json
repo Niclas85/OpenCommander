@@ -1,0 +1,64 @@
+{
+  "case": "REG-CLOUD-22",
+  "commit": "ebe3dcbe2be281dec68ee39133fdb23f9c4373c4",
+  "package_sha256": "cb432f0dabddc47b292c6433ead9df4b665906e3307d84c5abe5357896036d80",
+  "scope": "Ubuntu, extracted package Qt modules, isolated X11 session, live OneDrive through managed FUSE, local destination",
+  "active": {
+    "bytes": 2228224,
+    "files": 1,
+    "files_total": 2,
+    "name": "b.bin",
+    "percent": 34,
+    "phase": "copying",
+    "status": "running",
+    "total": 6422528,
+    "visible_file_count": [
+      1,
+      2
+    ]
+  },
+  "paused": {
+    "bytes": 2228224,
+    "files": 1,
+    "files_total": 2,
+    "name": "b.bin",
+    "percent": 34,
+    "phase": "copying",
+    "status": "paused",
+    "total": 6422528,
+    "visible_file_count": [
+      1,
+      2
+    ]
+  },
+  "premature_100": {
+    "bytes": 6422528,
+    "files": 2,
+    "files_total": 2,
+    "name": "a.bin",
+    "percent": 100,
+    "phase": "resuming",
+    "status": "running",
+    "total": 6422528,
+    "visible_file_count": [
+      2,
+      2
+    ]
+  },
+  "completed_card": {
+    "bytes": 6422528,
+    "files": 2,
+    "files_total": 2,
+    "name": "",
+    "percent": 100,
+    "phase": "complete",
+    "status": "complete",
+    "total": 6422528,
+    "visible_file_count": [
+      2,
+      2
+    ]
+  },
+  "owned_fixture_cleanup": true,
+  "limitation": "The harness stopped on premature 100 percent before final hash and provider-read assertions. SMB not exercised."
+}

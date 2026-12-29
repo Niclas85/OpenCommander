@@ -12890,6 +12890,33 @@ def test_transfer_verification_shows_its_own_progress_instead_of_stuck_99(window
     window.transfers.clear_completed()
 
 
+def test_resuming_cloud_folder_keeps_job_progress_separate_from_saved_file_checks(window):
+    window.change_language('en')
+    left, right = (pane.directory for pane in window.panes)
+    source = left / 'Online folder'
+    job = window.engine.transfers.create([source], right, 'keep')
+    job['cloud_sources'] = {str(source): {'scope': {'kind': 'onedrive'}}}
+    card = window.transfers.add(job)
+    card.state = 'running'
+    card.metrics = dict(phase='resuming', name='first.bin', bytes_done=4, bytes_total=16,
+                        files_done=1, files_total=2, resume_files_total=1, resume_files_checked=1,
+                        resume_bytes_total=4, resume_bytes_checked=4)
+    card.set_minimized(False)
+    assert '1 / 2' in card.render()
+    assert card.progress.value() == 25
+    card.metrics = dict(card.metrics, bytes_done=16, files_done=2)
+    card.set_minimized(True)
+    card.render()
+    assert '99%' in card.title.text() and card.progress.value() == 99
+    card.state = 'complete'
+    card.metrics = dict(card.metrics, phase='complete')
+    card.render()
+    assert card.progress.value() == 100
+    window.engine.transfers.delete(job['id'])
+    card.state = 'cancelled'
+    window.transfers.clear_completed()
+
+
 def test_receipt_folder_wait_keeps_reservation_and_other_pane_available(window, app, monkeypatch, tmp_path):
     from contextlib import contextmanager
     from threading import Event
