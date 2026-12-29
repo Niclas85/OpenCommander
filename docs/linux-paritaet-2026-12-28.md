@@ -3,6 +3,50 @@
 Der Stand mit 179 historischen Abnahmen und zwölf Ausnahmen bleibt getrennt
 vom aktuellen Nachtest. Die beiden Register enthalten 191 und 300 Zeilen mit Fall-IDs.
 
+## TRASH-11 Versionsprüfung bei iCloud
+
+Linux-Quellstand `b72780da2128ee54adc91f958807d85b69424cf3`, GitHub
+`53771be2ab3ec2a2c8f0b9f5c604dbbd0e522267`, gleicher Dateibaum.
+
+**Befund.** [rclone 1.76.1](https://github.com/rclone/rclone/blob/v1.76.1/backend/iclouddrive/iclouddrive.go#L827-L841)
+fordert bei der iCloud-Entfernung einen [erneuten Versuch mit neuerem ETag](https://github.com/rclone/rclone/blob/v1.76.1/backend/iclouddrive/api/drive.go#L255-L294)
+an, wenn Apple einen Versionskonflikt meldet. Im Live-Verzeichnis
+lieferte die rclone-Liste für den Ordner eine Version innerhalb der ID.
+Bei der Datei fehlte die Versionskennung in der ID und den Metadaten.
+
+**Korrektur.** Vor der ersten Änderung liest OpenCommander die Apple-Metadaten
+für die Auswahl, gleicht sie mit den vorhandenen Eintragsdaten ab und
+merkt sich die ETags. Es prüft vor jedem Aufruf das Objekt erneut und
+sendet pro Objekt genau eine Anfrage mit ID und festgehaltener Version.
+Bei einer abweichenden oder fehlenden Bestätigung bleibt der Eintrag
+unbestätigt. Für Dateien ohne Versionskennung in der ursprünglichen Liste
+beginnt die Bindung an das ETag mit der direkten Apple-Abfrage.
+
+**Kontrollierte Antworten.** Sieben gezielte Tests bestanden. Die vier
+zusätzlichen Varianten prüften eine zwischenzeitlich geänderte Version,
+ETAG_CONFLICT, abweichende Bestätigungs-ID und fehlende Bestätigung.
+Jeweils blieb nur das erste Objekt bestätigt. Die App sendete keine
+Anfrage mit einer neueren Version. Die übrigen drei Prüfungen betrafen
+die geänderte iCloud-Ausführung, den Ortsnamen und die Listenaktualisierung.
+
+**Live mit einem neuen Testsatz.** Die Linux-Funktionen für die Auswahl
+und den Papierkorb meldeten zwei erfolgreiche Antworten mit passender ID
+sowie zwei Historieneinträge. Apples Papierkorb enthielt genau die beiden
+gesuchten Testobjekte mit ursprünglicher ID und passendem Wiederherstellungspfad.
+Im Testordner blieb nur die Kontrolle. Ein getrennter Prüfhelfer stellte
+die Auswahl über Apple wieder her. Zwei Ergebnisse bei HTTP 200, keine
+Treffer dieser Auswahl mehr im Papierkorb. Alle vier IDs, die Struktur
+und alle drei Inhalte stimmten nach der Wiederherstellung überein.
+
+| Inhalt | SHA-256 vor und nach der Aktion |
+|---|---|
+| Datei | `2a5c44b5b35e84607a68c7a64bf69be0b4f818b436e50fd1e9ccfe6ae51c117d` |
+| Member.txt | `cab0223c6bc668b03b2839e968b1d749bcc2ea2c0d60942df811a5cffb82e3f4` |
+| Kontrolle | `84bc1965ccdbb681f0fc90e05d9d4a9b84ff324776d7f01a470a82359b6cb77c` |
+
+Keine absichtliche Konfliktauslösung beim Live-Konto. Der Test belegt
+keinen Paket-GUI-Lauf, keine Webansicht und keine integrierte Rücknahme.
+
 ## TRASH-11 iCloud-Wiederherstellung über Apple
 
 29. Dezember 2026, GitHub `2dc3788ea2fc75a7bee16889f0ec9a7722ca41fe`,

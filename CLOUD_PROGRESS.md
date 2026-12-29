@@ -7,6 +7,12 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[iCloud-Versionsprüfung](docs/linux-paritaet-2026-12-28.md#trash-11-versionsprüfung-bei-icloud)
+– Der Papierkorbauftrag verwendet die geprüfte Apple-Version. Sieben gezielte
+Tests bestanden. Im neuen Live-Lauf wurden Datei und befüllter Ordner
+bestätigt. Nach der Wiederherstellung stimmten alle vier Identitäten und
+drei Dateiinhalte.
+
 [TRASH-11 iCloud](docs/linux-paritaet-2026-12-28.md#trash-11-icloud-wiederherstellung-über-apple)
 – Im neuen Live-Lauf bestätigte Apple die Wiederherstellung beider Objekte.
 Alle vier Objekt-IDs und drei Dateiinhalte stimmten. Damit liegen für alle
