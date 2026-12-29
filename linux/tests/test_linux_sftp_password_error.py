@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 import subprocess
 import threading
@@ -54,3 +55,31 @@ def test_missing_helper_leaves_saved_login_untouched(tmp_path, monkeypatch):
         online_ui.mount_profile(SimpleNamespace(state_dir=tmp_path, language='de'),
                                 dict(id='oc_test', kind='alias'), threading.Event())
     assert config.read_text() == '[oc_test]\ntype = alias\n'
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux process mount permissions')
+@pytest.mark.parametrize('device, status, extra, expected', [
+    (False, '', b'', 'fuse_device'),
+    (True, 'NoNewPrivs: 1\nCapPrm: 0000000000000000', b'', 'fuse_denied'),
+    (True, 'NoNewPrivs: 0\nCapPrm: 0000000000000000', b'', None),
+    (True, 'NoNewPrivs: 1\nCapPrm: 0000000000200000', b'', None),
+    (True, 'NoNewPrivs: 1', b'', None),
+    (True, None, b'', None),
+    (True, 'NoNewPrivs: 1\nCapPrm: 0', SSH_REJECTION + b'\n', None),
+])
+def test_opaque_daemon_failure_requires_specific_fuse_evidence(tmp_path, monkeypatch, device, status, extra, expected):
+    from opencommander.i18n import text
+
+    proc = tmp_path / 'status'
+    if status is not None:
+        proc.write_text(status)
+    monkeypatch.setattr(online_ui, 'FUSE_DEVICE', Path('/dev/null') if device else tmp_path / 'missing')
+    monkeypatch.setattr(online_ui, 'PROCESS_STATUS', proc)
+    error = (extra + b'ERROR : Daemon timed out. Failed to terminate daemon pid 1: os: process already finished\n'
+             b'CRITICAL: Fatal error: daemon exited with error code 1\n')
+    if expected:
+        with pytest.raises(online_ui.FuseUnavailable) as caught:
+            online_ui.check_fuse_failure(error, 'fr')
+        assert str(caught.value) == text('fr', expected)
+    else:
+        assert online_ui.check_fuse_failure(error, 'fr') is None

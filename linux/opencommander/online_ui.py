@@ -603,6 +603,36 @@ def show_fuse_setup(parent, main, error, retry):
     dialog.open()
 
 
+FUSE_DEVICE = Path('/dev/fuse')
+PROCESS_STATUS = Path('/proc/self/status')
+CAP_SYS_ADMIN = 21
+
+
+def daemon_mount_obstacle(stderr):
+    # rclone --daemon may report only its child's exit. Keep any concrete
+    # server diagnosis and never collect account details in a daemon log.
+    lines = [line for line in stderr.lower().splitlines() if line.strip()]
+    if (sys.platform != 'linux' or not lines or b'daemon exited with error code' not in lines[-1]
+            or any(b'daemon timed out.' not in line for line in lines[:-1])):
+        return None
+    try:
+        FUSE_DEVICE.stat()
+    except FileNotFoundError:
+        return 'fuse_device'
+    except PermissionError:
+        return 'fuse_denied'
+    except OSError:
+        return None
+    try:
+        fields = dict(line.split(':', 1) for line in PROCESS_STATUS.read_text().splitlines() if ':' in line)
+        # A setuid fusermount cannot gain mount privileges in this session.
+        if fields['NoNewPrivs'].strip() == '1' and not int(fields['CapPrm'], 16) & (1 << CAP_SYS_ADMIN):
+            return 'fuse_denied'
+    except (OSError, KeyError, ValueError):
+        pass
+    return None
+
+
 def check_fuse_failure(stderr, language):
     from .i18n import text
     for line in stderr.lower().splitlines():
@@ -613,6 +643,8 @@ def check_fuse_failure(stderr, language):
         if any(marker in line for marker in (b'fusermount:', b'fusermount3:', b'/dev/fuse', b'fuse: mount failed')):
             if b'operation not permitted' in line or b'permission denied' in line:
                 raise FuseUnavailable(text(language, 'fuse_denied'))
+    if obstacle := daemon_mount_obstacle(stderr):
+        raise FuseUnavailable(text(language, obstacle))
 
 
 def _mount_profile(main, profile, cancel):
