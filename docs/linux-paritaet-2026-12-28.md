@@ -267,6 +267,38 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Cloud-Freigaben und Dateilisten
+
+Frühere Ubuntu-Läufe, den jeweiligen Quellständen zugeordnet. Die Archivprüfsumme bezeichnet bei Quelltests das begleitende Paket. Keine erneuten Anbieterzugriffe.
+
+**REG-CLOUD-30** OneDrive, sieben simulierte Graph-Antwortfolgen. 403 und 429 unterschieden, bei Verbindungsabbruch, 503 oder unklarer Bestätigung Warnung. Nur bestätigten Link öffnen und kopieren.
+
+`00bdae53d5c34f1d38f9400b4eda52fde452f871` · Paket-SHA-256 `0a490465a2848622c9c61e4db4f4329caa94bd1be539f5297e6c0bc95e0a821f`
+
+**REG-CLOUD-32** Qt-Assistent mit simuliertem OneDrive. Ablehnung und Ablauf über beide Fehlerwege unterschieden. Verspätete Antwort verworfen, nur neu bestätigtes Konto gespeichert. Quelltest, Paket separat auf Start geprüft.
+
+`ac4e6cfdd5c56066d2fb6866a4393772c3b3fd3d` · Paket-SHA-256 `592a53d65aa1c0746bb4781f873394fecd75bcfe9b86b1e2744be3f70d7da825`
+
+**REG-CLOUD-33** Dropbox live mit FUSE und 24 s Schreibverzögerung. Upload nach 3,355 s noch offen. Neustart erhielt ID, Warnung und Historie. Vorzeitiges Rückgängig beliess Kopie und Historie. Anbieterkopie per SHA-256 bestätigt. Lokale Rücknahme erfolgreich. SHA-256 der Testdatei `6e0a2a009e35f4904a4e99c74ad1f3b5ab14df0c4da83bf39bab573c97003acd`.
+
+`49b4433af2a354c6628621197df1388900272811` · Paket-SHA-256 `9cf4e63376c677930dd158d1bdd413e853a1882df676be62e2e57aedb928f2db`
+
+**REG-CLOUD-34** Privates FUSE mit simuliertem OneDrive. Nach 503 datierte Liste mit Grund und Countdown. Zweimal Aktualisieren ohne Zusatzanfrage, danach ein automatischer Abruf. Nach Verlassen bei 429 für 21 s keine Anfrage, beim Wiederöffnen genau eine.
+
+`fa2ce1b96353b89dfe954d3d55b4321be15e0e67` · Paket-SHA-256 `c30f8677ef428c430df7f6fd0fe01a024dfc742d47f68af58490a50107c13d6b`
+
+**REG-CLOUD-35** Dropbox, acht simulierte Abläufe. 401 und 429 unterschieden. Abbruch nach Versand, Timeout, Verbindungsverlust und 503 mit Warnung. Linkaktionen erst bei Erfolg.
+
+`fbd2a31aada434b9b3f3c9bac55d4386d7ebb72b` · Paket-SHA-256 `181f648ae1fb93fa5e99d6632b614244ef6f76f2f4d9194682c2411e29dfcc3d`
+
+**REG-CLOUD-41** Qt-Quelltest mit Testuhr und simuliertem Anbieter. Vor 300 s datierte Liste, danach keine alten Einträge während der Wiederholungen oder nach deren Ende. Ergänzender Paketbeleg für 503 und 429 bei gültigem Cache.
+
+`ae88a21e3ca75fd5ed9ff4d5368d43aa8973013c` · Paket-SHA-256 `3629c33b37a374e6cc6bb2b6cef1d42a071850603735876c03a9e26f44713822`
+
+**REG-CLOUD-46** Google Drive live mit eigenem nativem Dokument. Zweite Metadatenantwort angehalten. Beide Auswahlen vor dem Umbenennen stabil, erst nach vier Metadatenabfragen eine Liste. Identität und Inhalt erhalten, beide Bereiche aktualisiert.
+
+`77a85294fc896bbc51455911fde7facae4b00db1` · Paket-SHA-256 `894a290dcdce4c9ec0900c8e16211e89e2a268752ddad198870025793a916a8e`
+
 ## Profilstart und Warteschlange
 
 REG-QUEUE-03, Linux x86_64 0.3.25rc15, GitHub 8309f2da8fad26d767f5277d055ac8f0b3de1af4,

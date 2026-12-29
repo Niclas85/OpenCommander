@@ -7,6 +7,8 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Cloud-Freigaben und Dateilisten](docs/linux-paritaet-2026-12-28.md#cloud-freigaben-und-dateilisten) – Sieben vorhandene Ubuntu-Nachweise zugeordnet. Zwei davon enthalten Live-Zugriffe auf Dropbox bzw. Google Drive.
+
 [Profilstart und Warteschlange](docs/linux-paritaet-2026-12-28.md#profilstart-und-warteschlange) – Scheitert das Anlegen der
 Sitzungssperre an fehlendem Schreibzugriff, lässt sich der Start im selben
 Prozess fortsetzen. [Historiennachweise](docs/linux-paritaet-2026-12-28.md#zeit-und-konflikte-in-der-historie) für Sprache, Uhrzeit und
