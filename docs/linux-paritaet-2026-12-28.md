@@ -4805,3 +4805,23 @@ Live-Ergebnis bezieht sich auf die vorhandenen Hilfe-Einstiege.
 Die aktualisierte Anleitung wurde nur lokal geprüft und im
 Entwicklungsbranch gespeichert.
 [Prüfdaten](linux-nachweise-2026-12-28/website-cloud-guide.json).
+
+### Früher Kopierstart von NTFS nach ext4
+
+Der frühe Kopierstart funktioniert auch beim Lesen eines lokalen
+NTFS-Quellvolumes. Für die Quelle genügt die während der Inventur
+geprüfte Identität der gelesenen Datei. Der Zielpfad verwendet weiterhin
+die reguläre Prüfung vor der Veröffentlichung. Ein `fuseblk`-Volume
+wird nur dann als NTFS-Quelle erkannt, wenn udev den Dateisystemtyp
+NTFS meldet.
+
+Im Nachtest des amd64-Pakets `37efb426` wurde dasselbe private
+NTFS-Abbild getrennt mit `ntfs3` und über NTFS-FUSE (`fuseblk`)
+schreibgeschützt eingehängt. Die Qt-App kopierte je zwei ausgewählte
+Ordner nach ext4. In beiden Läufen war 1 MiB auf dem Zielvolume
+vorbereitet, bevor die App den zweiten Ordner zählte. Bis zur
+Veröffentlichung gab es keinen sichtbaren Zielordner. Die fertig
+kopierte Datei behielt die Inode-Nummer der Vorabkopie. Die Prüfsummen
+von Quelle und Ziel stimmten für beide Dateien. Zwölf gezielte
+Quelltests, Paketaudit und Startprüfung bestanden.
+[Nachweis für beide Treiber](linux-nachweise-2026-12-28/ntfs-source-inventory.json).

@@ -574,3 +574,11 @@ Kontostatus, Speicherbelegung und Anbieter-Papierkorb. Die lokale
 Vorschau und die öffentlichen Hilfe-Einstiege in 20 Sprachen wurden
 geprüft. Die aktualisierte Website wurde nicht veröffentlicht.
 [Nachweis](docs/linux-paritaet-2026-12-28.md#online-anleitung-zu-den-fünf-linux-cloud-diensten).
+
+### Frühe Ordnerkopie von NTFS nach ext4
+
+Der gezielte Paketnachtest bestätigt Vorabkopien von schreibgeschütztem
+NTFS sowohl mit `ntfs3` als auch mit NTFS-FUSE. Je 1 MiB lagen vor
+Abschluss der Inventur auf ext4. Quelle und Ziel stimmten in beiden
+Läufen per SHA-256 überein.
+[Nachweis für beide Treiber](docs/linux-paritaet-2026-12-28.md#früher-kopierstart-von-ntfs-nach-ext4).
