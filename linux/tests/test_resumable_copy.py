@@ -1814,6 +1814,70 @@ def test_dropbox_stage_recovery_checks_provider_before_exclusive_creation(tmp_pa
         assert not verified and not probes
 
 
+@pytest.mark.parametrize('mode', ['once', 'persistent', 'disconnected', 'pause', 'local', 'full'])
+def test_resume_closed_rclone_writer(fixture, monkeypatch, mode):
+    from opencommander import provider_mounts, resumable_copy
+
+    engine, source, target = fixture
+    item = source / 'upload.bin'
+    content = b'a' * 1024**2 + b'b' * 1024**2 + b'final'
+    item.write_bytes(content)
+    job = engine.transfers.create([item], target, 'keep')
+    pause_after_block(engine)
+    with pytest.raises(Cancelled):
+        run(engine, job)
+    saved = engine.transfers.get(job['id'])
+    partial = Path(saved['roots'][0]['staging']) / 'payload'
+    assert partial.read_bytes() == content[:1024**2]
+    mounted = mode != 'local'
+
+    def mount(path):
+        if mounted and target in path.parents:
+            return target, 'test-rclone'
+
+    monkeypatch.setattr(provider_mounts, 'rclone_mount', mount)
+    original = resumable_copy.write_rest
+    attempts = []
+    resumed = FileEngine(engine.state_dir)
+
+    def write(worker, inp, fd, name, path, digests):
+        nonlocal mounted
+        attempts.append(inp.tell())
+        if mode == 'once' and len(attempts) == 2:
+            return original(worker, inp, fd, name, path, digests)
+        with os.fdopen(fd, 'wb') as out:
+            block = inp.read(-1 if mode == 'full' else 32768)
+            out.write(block)
+            worker.bytes_done += len(block)
+        if mode == 'disconnected':
+            mounted = False
+        if mode == 'pause':
+            worker.pause.set()
+            worker.cancel.set()
+        raise OSError(errno.EBADF, 'closed write handle')
+
+    monkeypatch.setattr(resumable_copy, 'write_rest', write)
+    if mode == 'once':
+        run(resumed, saved)
+        assert attempts == [0, 0]
+        assert (target / item.name).read_bytes() == content
+        assert resumed.bytes_done == len(content)
+        assert len(resumed.history) == 1
+    else:
+        with pytest.raises(Cancelled if mode == 'pause' else OSError):
+            run(resumed, saved)
+        assert len(attempts) == (2 if mode == 'persistent' else 1)
+        assert not (target / item.name).exists()
+        assert not any(op['records'] for op in resumed.history)
+        result = resumed.transfers.get(job['id'])
+        assert result['status'] == ('paused' if mode == 'pause' else 'blocked')
+        if mode in ('persistent', 'disconnected', 'full'):
+            assert result['errors'][-1]['key'] == 'transfer_writer_closed'
+        if mode == 'full':
+            assert partial.read_bytes() == content
+    assert item.read_bytes() == content
+
+
 def test_rclone_resume_restarts_only_verified_partial_file(fixture, monkeypatch):
     from opencommander import provider_mounts
     engine, source, target = fixture

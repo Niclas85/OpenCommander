@@ -572,6 +572,7 @@ def text(language, key):
 
 
 def transfer_error_text(language, key, message):
-    if key in ('transfer_error_cloud_binding', 'transfer_error_onedrive_folder_unverified', 'transfer_error_recovery_storage'):
+    if key in ('transfer_error_cloud_binding', 'transfer_error_onedrive_folder_unverified',
+               'transfer_error_recovery_storage', 'transfer_writer_closed'):
         return text(language, key)
     return f'{text(language, key)}\n{message}' if key else message

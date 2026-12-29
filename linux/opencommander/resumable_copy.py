@@ -114,7 +114,27 @@ def local_move_identity(job, index, source, target, info):
         return publication_identity(source)
 
 
+class ClosedNetworkWriter(OSError):
+    """The rclone staging writer closed before successful completion."""
+
+
+class _RetryClosedWriter(Exception):
+    """Re-enter checkpoint verification after closing the source descriptor."""
+
+
 def copy_file(engine, source, target):
+    before = engine.bytes_done
+    try:
+        return _copy_file(engine, source, target, retry_writer=True)
+    except _RetryClosedWriter:
+        # Only an incomplete rclone rewrite (offset zero) can request this.
+        # Do not double count the abandoned write, or retry a second failure.
+        engine.bytes_done = before
+    engine.check_cancel()
+    return _copy_file(engine, source, target, retry_writer=False)
+
+
+def _copy_file(engine, source, target, *, retry_writer):
     store = engine.transfers
     job, index, origin = engine.resuming_copy
     relative = source.relative_to(origin).as_posix()
@@ -235,6 +255,7 @@ def copy_file(engine, source, target):
             target_algorithm = cloud_readback.TARGET_ALGORITHMS.get(scope['kind']) if scope is not None else None
             digests = copy_digests(algorithm, target_algorithm)
             offset = 0
+            rewrite_mount = None
             write_started = time.time()
             with os.fdopen(open_regular(source, os.O_RDONLY), 'rb') as inp:
                 fd = previous_fd = None
@@ -286,7 +307,8 @@ def copy_file(engine, source, target):
                     if offset < info.st_size:
                         from .provider_mounts import rclone_mount, portable
                         engine.check_cancel()
-                        if rclone_mount(target) is not None:
+                        mounted = rclone_mount(target)
+                        if mounted is not None:
                             # Cache-off rclone accepts an append descriptor but
                             # fails on write (ESPIPE); closing it may also fail.
                             # Only restart our verified incomplete staging file.
@@ -308,6 +330,11 @@ def copy_file(engine, source, target):
                                 fd = create_staging_file(target)
                             else:
                                 fd = open_regular(target, os.O_WRONLY | os.O_TRUNC)
+                                if (has_checkpoint and sys.platform == 'linux' and not adopted
+                                        and not job.get('move') and not job.get('archive')
+                                        and not job.get('extraction') and not job.get('cloud_sources')
+                                        and not job.get('cloud_target') and scope is None):
+                                    rewrite_mount = mounted
                             digests = copy_digests(algorithm, target_algorithm)
                             offset = 0
                             engine.compatibility_warnings.add(
@@ -329,6 +356,16 @@ def copy_file(engine, source, target):
                     try:
                         write_rest(engine, inp, fd, name, target, digests.values())
                     except OSError as error:
+                        if error.errno == errno.EBADF and rewrite_mount is not None:
+                            engine.check_cancel()
+                            # A cache-off writer can close during a resumed write.
+                            # Never accept an ambiguous full-size upload as success.
+                            if retry_writer and rclone_mount(target) == rewrite_mount:
+                                verify_mounts(job['guards'])
+                                partial = target.lstat()
+                                if stat.S_ISREG(partial.st_mode) and partial.st_size < info.st_size:
+                                    raise _RetryClosedWriter from error
+                            raise ClosedNetworkWriter(errno.EBADF, os.strerror(errno.EBADF), name) from error
                         if error.errno == errno.EIO:
                             from .webdav_transfer_status import confirmed_write_errno
                             if number := confirmed_write_errno(engine.state_dir, target, write_started):
@@ -1092,6 +1129,8 @@ class UploadError(OSError):
 
 
 def transfer_error_key(job, error):
+    if isinstance(error, ClosedNetworkWriter):
+        return 'transfer_writer_closed'
     if isinstance(error, StagingOwnershipError):
         return 'transfer_error_external_stage'
     if isinstance(error, UploadError):

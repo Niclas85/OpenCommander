@@ -70,7 +70,8 @@
     "profile_write_failed": "OpenCommander kann das Profil nicht zum Schreiben öffnen. Prüfe den freien Speicherplatz und die Schreibrechte und versuche es erneut.",
     "cloud_list_expired": "Gespeicherte Dateiliste abgelaufen. Erneut laden.",
     "cloud_list_previous": "Zuletzt geladene Dateiliste",
-    "cloud_list_retry": "Erneuter Versuch in {seconds} s"
+    "cloud_list_retry": "Erneuter Versuch in {seconds} s",
+    "transfer_writer_closed": "Der Schreibzugriff auf das Netzlaufwerk wurde unterbrochen. Prüfe die Verbindung und wähle «Fortsetzen»."
   },
   "en": {
     "cloud_store_pending": "Sign-in confirmed. Check the Linux keyring and retry saving. You don’t need to sign in again.",
@@ -143,7 +144,8 @@
     "profile_write_failed": "OpenCommander cannot open this profile for writing. Check free space and write permissions, then try again.",
     "cloud_list_expired": "Cached listing expired. Reload.",
     "cloud_list_previous": "Last loaded listing",
-    "cloud_list_retry": "Retrying in {seconds} s"
+    "cloud_list_retry": "Retrying in {seconds} s",
+    "transfer_writer_closed": "Writing to the network drive was interrupted. Check the connection and choose Resume."
   },
   "fr": {
     "cloud_store_pending": "Connexion confirmée. Vérifiez le trousseau Linux et réessayez d’enregistrer sans vous reconnecter.",
@@ -216,7 +218,8 @@
     "profile_write_failed": "OpenCommander ne peut pas ouvrir le profil en écriture. Vérifiez l’espace libre et les droits d’écriture, puis réessayez.",
     "cloud_list_expired": "La liste enregistrée a expiré. Rechargez-la.",
     "cloud_list_previous": "Dernière liste chargée",
-    "cloud_list_retry": "Nouvel essai dans {seconds} s"
+    "cloud_list_retry": "Nouvel essai dans {seconds} s",
+    "transfer_writer_closed": "L’écriture sur le lecteur réseau a été interrompue. Vérifiez la connexion et choisissez Reprendre."
   },
   "es": {
     "cloud_store_pending": "Inicio de sesión confirmado. Comprueba el llavero de Linux y vuelve a guardar sin iniciar sesión de nuevo.",
@@ -289,7 +292,8 @@
     "profile_write_failed": "OpenCommander no puede abrir el perfil para escribir. Comprueba el espacio libre y los permisos de escritura y vuelve a intentarlo.",
     "cloud_list_expired": "La lista guardada ha caducado. Vuelve a cargarla.",
     "cloud_list_previous": "Última lista cargada",
-    "cloud_list_retry": "Nuevo intento en {seconds} s"
+    "cloud_list_retry": "Nuevo intento en {seconds} s",
+    "transfer_writer_closed": "Se interrumpió la escritura en la unidad de red. Comprueba la conexión y selecciona Reanudar."
   },
   "it": {
     "cloud_store_pending": "Accesso confermato. Controlla il portachiavi Linux e riprova a salvare senza ripetere l’accesso.",
@@ -362,7 +366,8 @@
     "profile_write_failed": "OpenCommander non può aprire il profilo in scrittura. Verifica lo spazio libero e i permessi di scrittura e riprova.",
     "cloud_list_expired": "Elenco salvato scaduto. Ricarica.",
     "cloud_list_previous": "Ultimo elenco caricato",
-    "cloud_list_retry": "Nuovo tentativo tra {seconds} s"
+    "cloud_list_retry": "Nuovo tentativo tra {seconds} s",
+    "transfer_writer_closed": "Scrittura sull’unità di rete interrotta. Verifica la connessione e scegli Riprendi."
   },
   "pt": {
     "cloud_store_pending": "Início de sessão confirmado. Verifique o chaveiro do Linux e tente guardar novamente sem repetir o início de sessão.",
@@ -435,7 +440,8 @@
     "profile_write_failed": "O OpenCommander não consegue abrir o perfil para escrita. Verifique o espaço livre e as permissões de escrita e tente novamente.",
     "cloud_list_expired": "A lista guardada expirou. Recarregue-a.",
     "cloud_list_previous": "Última lista carregada",
-    "cloud_list_retry": "Nova tentativa em {seconds} s"
+    "cloud_list_retry": "Nova tentativa em {seconds} s",
+    "transfer_writer_closed": "A escrita na unidade de rede foi interrompida. Verifique a ligação e escolha Retomar."
   },
   "nl": {
     "cloud_store_pending": "Aanmelding bevestigd. Controleer de Linux-sleutelbos en probeer opnieuw op te slaan. Opnieuw aanmelden is niet nodig.",
@@ -508,7 +514,8 @@
     "profile_write_failed": "OpenCommander kan dit profiel niet openen om te schrijven. Controleer de vrije ruimte en schrijfrechten en probeer het opnieuw.",
     "cloud_list_expired": "Opgeslagen lijst verlopen. Laad opnieuw.",
     "cloud_list_previous": "Laatst geladen lijst",
-    "cloud_list_retry": "Nieuwe poging over {seconds} s"
+    "cloud_list_retry": "Nieuwe poging over {seconds} s",
+    "transfer_writer_closed": "Schrijven naar het netwerkstation is onderbroken. Controleer de verbinding en kies Hervatten."
   },
   "zh-Hans": {
     "cloud_store_pending": "登录已确认。请检查 Linux 密钥环并重试保存，无需重新登录。",
@@ -581,7 +588,8 @@
     "profile_write_failed": "OpenCommander 无法以写入方式打开此配置文件。请检查剩余空间和写入权限，然后重试。",
     "cloud_list_expired": "缓存的文件列表已过期。请重新加载。",
     "cloud_list_previous": "上次加载的列表",
-    "cloud_list_retry": "{seconds} 秒后重试"
+    "cloud_list_retry": "{seconds} 秒后重试",
+    "transfer_writer_closed": "写入网络驱动器时中断。请检查连接并选择“继续”。"
   },
   "ja": {
     "cloud_store_pending": "ログインが確認されました。Linux キーリングを確認し、もう一度保存してください。再ログインは不要です。",
@@ -654,7 +662,8 @@
     "profile_write_failed": "OpenCommander はプロファイルを書き込み用に開けません。空き容量と書き込み権限を確認してから再試行してください。",
     "cloud_list_expired": "保存した一覧の有効期限が切れました。再読み込みしてください。",
     "cloud_list_previous": "前回読み込んだ一覧",
-    "cloud_list_retry": "{seconds} 秒後に再試行"
+    "cloud_list_retry": "{seconds} 秒後に再試行",
+    "transfer_writer_closed": "ネットワークドライブへの書き込みが中断されました。接続を確認して「再開」を選択してください。"
   },
   "ko": {
     "cloud_store_pending": "로그인이 확인되었습니다. Linux 키 모음을 확인하고 다시 저장해 보세요. 다시 로그인할 필요는 없습니다.",
@@ -727,7 +736,8 @@
     "profile_write_failed": "OpenCommander에서 프로필을 쓰기용으로 열 수 없습니다. 여유 공간과 쓰기 권한을 확인한 후 다시 시도하세요.",
     "cloud_list_expired": "저장된 목록이 만료되었습니다. 다시 불러오세요.",
     "cloud_list_previous": "마지막으로 불러온 목록",
-    "cloud_list_retry": "{seconds}초 후 다시 시도"
+    "cloud_list_retry": "{seconds}초 후 다시 시도",
+    "transfer_writer_closed": "네트워크 드라이브에 쓰는 중에 중단되었습니다. 연결을 확인하고 다시 시작을 선택하세요."
   },
   "ar": {
     "cloud_store_pending": "تم تأكيد تسجيل الدخول. تحقّق من حلقة مفاتيح لينكس وحاول الحفظ مجددًا. لا حاجة لتسجيل الدخول مرة أخرى.",
@@ -800,7 +810,8 @@
     "profile_write_failed": "تعذّر على OpenCommander فتح ملف التعريف للكتابة. تحقّق من المساحة المتاحة وأذونات الكتابة ثم أعد المحاولة.",
     "cloud_list_expired": "انتهت صلاحية القائمة المحفوظة. أعد تحميلها.",
     "cloud_list_previous": "آخر قائمة تم تحميلها",
-    "cloud_list_retry": "إعادة المحاولة بعد {seconds} ثانية"
+    "cloud_list_retry": "إعادة المحاولة بعد {seconds} ثانية",
+    "transfer_writer_closed": "توقفت الكتابة على محرك الشبكة. تحقّق من الاتصال واختر استئناف."
   },
   "hi": {
     "cloud_store_pending": "साइन-इन की पुष्टि हो गई है। Linux कीरिंग जाँचें और फिर से सहेजें। दोबारा साइन इन करने की ज़रूरत नहीं है।",
@@ -873,7 +884,8 @@
     "profile_write_failed": "OpenCommander लिखने के लिए प्रोफ़ाइल नहीं खोल सका। खाली जगह और लिखने की अनुमति जाँचें और फिर कोशिश करें।",
     "cloud_list_expired": "सहेजी गई सूची की अवधि समाप्त हो गई। फिर से लोड करें।",
     "cloud_list_previous": "पिछली बार लोड की गई सूची",
-    "cloud_list_retry": "{seconds} सेकंड में फिर कोशिश होगी"
+    "cloud_list_retry": "{seconds} सेकंड में फिर कोशिश होगी",
+    "transfer_writer_closed": "नेटवर्क ड्राइव पर लिखना रुक गया। कनेक्शन जाँचें और फिर से शुरू करें चुनें।"
   },
   "ru": {
     "cloud_store_pending": "Вход подтверждён. Проверьте связку ключей Linux и повторите сохранение. Входить заново не нужно.",
@@ -946,7 +958,8 @@
     "profile_write_failed": "OpenCommander не может открыть профиль для записи. Проверьте свободное место и права на запись и повторите попытку.",
     "cloud_list_expired": "Список устарел. Загрузите его снова.",
     "cloud_list_previous": "Последний загруженный список",
-    "cloud_list_retry": "Повтор через {seconds} с"
+    "cloud_list_retry": "Повтор через {seconds} с",
+    "transfer_writer_closed": "Запись на сетевой диск прервана. Проверьте подключение и выберите «Продолжить»."
   },
   "tr": {
     "cloud_store_pending": "Oturum açma onaylandı. Linux anahtarlığını kontrol edip tekrar kaydedin. Yeniden oturum açmanız gerekmez.",
@@ -1019,7 +1032,8 @@
     "profile_write_failed": "OpenCommander profili yazmak için açamıyor. Boş alanı ve yazma izinlerini kontrol edip tekrar deneyin.",
     "cloud_list_expired": "Kayıtlı listenin süresi doldu. Yeniden yükleyin.",
     "cloud_list_previous": "Son yüklenen liste",
-    "cloud_list_retry": "{seconds} sn sonra yeniden denenecek"
+    "cloud_list_retry": "{seconds} sn sonra yeniden denenecek",
+    "transfer_writer_closed": "Ağ sürücüsüne yazma kesintiye uğradı. Bağlantıyı kontrol edip Sürdür’ü seçin."
   },
   "pl": {
     "cloud_store_pending": "Logowanie potwierdzone. Sprawdź bazę kluczy systemu Linux i ponów zapis. Nie musisz logować się ponownie.",
@@ -1092,7 +1106,8 @@
     "profile_write_failed": "OpenCommander nie może otworzyć profilu do zapisu. Sprawdź wolne miejsce i uprawnienia do zapisu, a następnie spróbuj ponownie.",
     "cloud_list_expired": "Zapisana lista wygasła. Wczytaj ponownie.",
     "cloud_list_previous": "Ostatnio wczytana lista",
-    "cloud_list_retry": "Ponowna próba za {seconds} s"
+    "cloud_list_retry": "Ponowna próba za {seconds} s",
+    "transfer_writer_closed": "Przerwano zapis na dysku sieciowym. Sprawdź połączenie i wybierz Wznów."
   },
   "id": {
     "cloud_store_pending": "Proses masuk dikonfirmasi. Periksa gantungan kunci Linux dan coba simpan lagi. Anda tidak perlu masuk lagi.",
@@ -1165,7 +1180,8 @@
     "profile_write_failed": "OpenCommander tidak dapat membuka profil untuk ditulis. Periksa ruang kosong dan izin tulis, lalu coba lagi.",
     "cloud_list_expired": "Daftar tersimpan kedaluwarsa. Muat ulang.",
     "cloud_list_previous": "Daftar terakhir yang dimuat",
-    "cloud_list_retry": "Mencoba lagi dalam {seconds} dtk"
+    "cloud_list_retry": "Mencoba lagi dalam {seconds} dtk",
+    "transfer_writer_closed": "Penulisan ke drive jaringan terputus. Periksa koneksi dan pilih Lanjutkan."
   },
   "vi": {
     "cloud_store_pending": "Đã xác nhận đăng nhập. Kiểm tra khoá hệ thống Linux rồi thử lưu lại. Bạn không cần đăng nhập lại.",
@@ -1238,7 +1254,8 @@
     "profile_write_failed": "OpenCommander không thể mở hồ sơ để ghi. Hãy kiểm tra dung lượng trống và quyền ghi rồi thử lại.",
     "cloud_list_expired": "Danh sách đã lưu đã hết hạn. Hãy tải lại.",
     "cloud_list_previous": "Danh sách đã tải gần nhất",
-    "cloud_list_retry": "Thử lại sau {seconds} giây"
+    "cloud_list_retry": "Thử lại sau {seconds} giây",
+    "transfer_writer_closed": "Quá trình ghi vào ổ đĩa mạng bị gián đoạn. Kiểm tra kết nối và chọn Tiếp tục."
   },
   "th": {
     "cloud_store_pending": "ยืนยันการเข้าสู่ระบบแล้ว ตรวจสอบพวงกุญแจ Linux แล้วลองบันทึกอีกครั้งโดยไม่ต้องเข้าสู่ระบบใหม่",
@@ -1311,7 +1328,8 @@
     "profile_write_failed": "OpenCommander เปิดโปรไฟล์เพื่อเขียนไม่ได้ โปรดตรวจสอบพื้นที่ว่างและสิทธิ์การเขียนแล้วลองอีกครั้ง",
     "cloud_list_expired": "รายการที่บันทึกไว้หมดอายุแล้ว โปรดโหลดใหม่",
     "cloud_list_previous": "รายการที่โหลดล่าสุด",
-    "cloud_list_retry": "ลองอีกครั้งใน {seconds} วินาที"
+    "cloud_list_retry": "ลองอีกครั้งใน {seconds} วินาที",
+    "transfer_writer_closed": "การเขียนไปยังไดรฟ์เครือข่ายถูกขัดจังหวะ ตรวจสอบการเชื่อมต่อแล้วเลือกดำเนินการต่อ"
   },
   "uk": {
     "cloud_store_pending": "Вхід підтверджено. Перевірте в’язку ключів Linux і повторіть збереження. Входити знову не потрібно.",
@@ -1384,7 +1402,8 @@
     "profile_write_failed": "OpenCommander не може відкрити профіль для запису. Перевірте вільне місце й права на запис і повторіть спробу.",
     "cloud_list_expired": "Збережений список застарів. Завантажте його знову.",
     "cloud_list_previous": "Останній завантажений список",
-    "cloud_list_retry": "Повторна спроба через {seconds} с"
+    "cloud_list_retry": "Повторна спроба через {seconds} с",
+    "transfer_writer_closed": "Запис на мережевий диск перервано. Перевірте з’єднання та виберіть «Продовжити»."
   },
   "sv": {
     "cloud_store_pending": "Inloggningen är bekräftad. Kontrollera Linux-nyckelringen och försök spara igen. Du behöver inte logga in på nytt.",
@@ -1457,6 +1476,7 @@
     "profile_write_failed": "OpenCommander kan inte öppna profilen för skrivning. Kontrollera ledigt utrymme och skrivbehörigheter och försök igen.",
     "cloud_list_expired": "Den sparade listan har gått ut. Läs in igen.",
     "cloud_list_previous": "Senast inlästa lista",
-    "cloud_list_retry": "Nytt försök om {seconds} s"
+    "cloud_list_retry": "Nytt försök om {seconds} s",
+    "transfer_writer_closed": "Skrivningen till nätverksenheten avbröts. Kontrollera anslutningen och välj Återuppta."
   }
 }
