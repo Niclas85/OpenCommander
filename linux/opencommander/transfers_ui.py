@@ -1048,15 +1048,21 @@ class TransferOverview(QWidget):
             self.add(card)
         for job in w.engine.transfers.jobs():
             roots = job.get('roots')
+            identifier = job['id']
+            interrupted_download = automatic and roots and job['status'] == 'running' and job.get('recover_cloud_download')
             # The files are already published, but the queue still owns the
             # job. A storage retry must not silently commit its missing receipt.
             awaits_receipt = (automatic and roots and (job.get('cloud_sources') or job.get('cloud_target'))
                               and all(root['status'] == 'done' or
                                       (root['status'] == 'cleanup' and root.get('originals_retained'))
                                       for root in roots))
-            if awaits_receipt and job['status'] == 'running':
-                job['status'] = 'paused'
+            if interrupted_download or (awaits_receipt and job['status'] == 'running'):
                 try:
+                    if interrupted_download:
+                        job['progress'] = w.engine.transfers.interrupted_download_progress(job)
+                        w.settings.setValue('transfer_manual_pause/' + identifier, True)
+                        w.settings.sync()
+                    job['status'] = 'paused'
                     w.engine.transfers.save(job)
                 except (OSError, sqlite3.Error) as error:
                     w.engine.transfers.error = str(error)
@@ -1064,7 +1070,6 @@ class TransferOverview(QWidget):
                     w.retry_transfer_storage_button.show()
                     return
             self.add(job)
-            identifier = job['id']
             if automatic and (awaits_receipt or job['status'] == 'blocked' or
                               w.settings.value('transfer_manual_pause/' + identifier, False, type=bool)):
                 continue

@@ -234,6 +234,39 @@ def test_automatic_restore_pauses_cloud_copy_waiting_for_its_completion_card(win
     assert set(submitted) == {published, unfinished}
 
 
+@pytest.mark.parametrize('single', [False, True], ids=['folder', 'single-file'])
+def test_interrupted_cloud_download_restores_durable_progress_without_starting(window, monkeypatch, single):
+    manager = window.transfers
+    store = window.engine.transfers
+    left, right = (pane.directory for pane in window.panes)
+    source = left / ('second.bin' if single else 'Online folder')
+    job = store.create([source], right, 'keep', cloud_sources={str(source): {'fixture': True}})
+    total, files = (4096, 1) if single else (5120, 2)
+    job.update(status='running', recover_cloud_download=True,
+               roots=[{'status': 'copying', 'size': total, 'files': files}],
+               progress=dict(bytes_done=3072, files_done=0 if single else 1))
+    store.save(job)
+    if single:
+        store.checkpoint(job['id'], 0, '.', dict(source=[0o100600, 4096, 1], complete=False,
+                                                  download_sha256='synthetic'))
+    else:
+        store.checkpoint(job['id'], 0, 'first.bin', dict(source=[0o100600, 1024, 1], complete=True))
+        store.checkpoint(job['id'], 0, 'second.bin', dict(source=[0o100600, 4096, 1], complete=False))
+    submitted = []
+    monkeypatch.setattr(manager, 'submit', lambda identifier, *_: submitted.append(identifier))
+    manager.restore(automatic=True)
+    manager.restore(automatic=True)
+    assert not submitted
+    saved = store.get(job['id'])
+    assert manager.cards[job['id']].state == saved['status'] == 'paused'
+    assert manager.cards[job['id']].progress.value() < 100
+    assert saved['progress']['bytes_done'] == (4096 if single else 1024)
+    assert saved['progress']['files_done'] == (0 if single else 1)
+    assert saved['progress']['bytes_total'] == total and saved['progress']['files_total'] == files
+    manager.resume_one(job['id'])
+    assert submitted == [job['id']]
+
+
 @pytest.mark.parametrize('outcome', ['retry', 'cancel', 'unattended'])
 def test_profile_creation_recovers_before_queue_start(tmp_path, app, monkeypatch, outcome):
     from PySide6.QtCore import QLockFile

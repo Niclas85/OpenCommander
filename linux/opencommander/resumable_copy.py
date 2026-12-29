@@ -1433,6 +1433,7 @@ def transfer(engine, identifier):
         download_destination = bool(sys.platform == 'linux' and cloud_sources and not move and destination_scope is None)
         if download_destination:
             engine.transfer_metrics['download_destination'] = True
+            job['recover_cloud_download'] = True
         completed = store.completed_totals(identifier)
         credited_roots = set()
         for index, root in enumerate(job['roots']):

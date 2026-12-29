@@ -209,6 +209,25 @@ class TransferStore:
                     count[1] += 1
         return totals
 
+    def interrupted_download_progress(self, job):
+        """Restore only locally journalled bytes and file counts after a process exit."""
+        roots = job['roots']
+        completed = self.completed_totals(job['id'])
+        saved_bytes = saved_files = 0
+        for index, root in enumerate(roots):
+            size, files = (root['size'], root['files']) if root['status'] == 'done' else completed.get(index, (0, 0))
+            saved_bytes += size
+            saved_files += files
+        total = sum(root['size'] for root in roots)
+        files_total = sum(root['files'] for root in roots)
+        if len(roots) == files_total == 1 and roots[0]['status'] != 'done':
+            checkpoint = self.file(job['id'], 0, '.') or {}
+            if checkpoint.get('download_sha256'):
+                saved_bytes = total
+            saved_files = 0  # A single file is counted after confirmed publication.
+        return dict(phase='paused', name='', bytes_done=saved_bytes, bytes_total=total,
+                    files_done=saved_files, files_total=files_total, download_destination=True)
+
     def delete(self, identifier):
         with self.lock, self.connection() as db:
             self.delete_job(db, identifier)
