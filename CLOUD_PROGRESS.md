@@ -767,3 +767,14 @@ auf ein lokales Ziel und eine private SMB2-Freigabe bestätigten
 die Zielschreibrate, die getrennten Bytezähler, drei geprüfte
 Einträge und 100 Prozent erst nach bestätigter Veröffentlichung.
 [Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-23-onedrive-phases.json).
+
+### OneDrive-Fortschritt nach einem Prozessabbruch
+
+REG-CLOUD-21 ist abgeschlossen. In getrennten Anwendungsprozessen
+blieben der Ordnerauftrag mit 1 von 2 Dateien und der Auftrag
+mit einer geprüften Einzeldatei bei 0 von 1 pausiert. Die
+Auftragskarte löste beim Start keinen Anbieteraufruf aus.
+Fortsetzen las beim Ordner nur die unbestätigte zweite Datei
+erneut. Die geprüfte Einzeldatei kam aus dem lokalen
+Auftragsverzeichnis. Prüfsummen, Historie und Rückgängig stimmten.
+[Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-21-onedrive-crash.json).

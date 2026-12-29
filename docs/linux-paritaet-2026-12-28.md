@@ -5550,3 +5550,29 @@ Beide SHA-256-Prüfsummen stimmten auf beiden Zielen, bei SMB
 auch direkt auf dem Server. 22 gezielte Tests und die
 Paket-Startprüfung bestanden.
 [Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-23-onedrive-phases.json).
+
+### REG-CLOUD-21 Fortschritt nach einem Prozessabbruch
+
+Paket `3600443a` öffnet durch einen Prozessabbruch unterbrochene
+Cloud-Downloads pausiert. Die Auftragskarte bezieht ihre Werte
+beim Start aus dem lokalen Journal. Die Verbindung zum Anbieter
+wird für den Auftrag erst beim Fortsetzen benötigt.
+
+Beim OneDrive-Ordner war die erste Datei mit 128 KiB bestätigt.
+Der erste Prozess endete, während die Karte 2 MiB empfangene
+Daten für die zweite Datei zeigte und deren Inhaltsnachweis noch
+fehlte. Im zweiten Prozess zeigte die Karte 128 KiB, 1 von 2
+Dateien und 3 Prozent. Beim Fortsetzen las die App nur die
+zweite Datei erneut. Beide Zielprüfsummen stimmten.
+
+Bei der Einzeldatei endete der erste Prozess nach dem
+gespeicherten Inhaltsnachweis und vor dem Schreiben am Ziel.
+Der zweite Prozess zeigte 3 MiB, 0 von 1 Dateien und 99 Prozent.
+Der Auftrag verwendete beim Fortsetzen die vorhandenen Bytes.
+Beide Varianten zeigten nach dem Neustart vor dem Fortsetzen
+keinen Anbieteraufruf und hatten nach Abschluss je genau einen
+Historieneintrag. Rückgängig entfernte die erzeugten Zielobjekte.
+Quell-IDs, Anbieter-Prüfwerte und die lokale Kontrolldatei
+blieben erhalten. 15 gezielte Tests und die Paket-Startprüfung
+bestanden.
+[Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-21-onedrive-crash.json).

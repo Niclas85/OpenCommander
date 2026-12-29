@@ -1,0 +1,147 @@
+{
+  "case": "REG-CLOUD-21",
+  "status": "passed",
+  "package_commit": "3600443a944983acbfac2ab16837dbcc71ed50ea",
+  "package_sha256": "36df20274d91bcf93bfc1232d2502fad54895c776d5f13b58c7768b83994e439",
+  "packaged_elf_sha256": "efc7b412c265426c287a5c800c3b0b7a2781c7687e257c0310fed9327b7e8217",
+  "package_smoke_passed": true,
+  "focused_tests_passed": 15,
+  "scope": "Extracted Ubuntu package Qt modules, isolated X11 desktop and private OneDrive FUSE mount. Each case used two separate application processes. The first exited without closing; remount and provider commands were gated until explicit Resume.",
+  "folder": {
+    "interrupted": {
+      "bytes_done": 131072,
+      "bytes_total": 4325376,
+      "files_done": 1,
+      "files_total": 2,
+      "history": 0,
+      "percent": 3,
+      "phase": "downloading_cloud",
+      "second_download_bytes": 2097152,
+      "source_reads": {
+        "folder/a.bin": [
+          [
+            0,
+            131072
+          ]
+        ],
+        "folder/b.bin": [
+          [
+            0,
+            1048576
+          ],
+          [
+            1048576,
+            1048576
+          ],
+          [
+            2097152,
+            1048576
+          ],
+          [
+            3145728,
+            1048576
+          ]
+        ]
+      },
+      "state": "running",
+      "visible_count": true,
+      "visible_destination": false
+    },
+    "owned_fixture_cleanup": true,
+    "provider_sources_unchanged": true,
+    "resumed": {
+      "completed": {
+        "bytes_done": 4325376,
+        "bytes_total": 4325376,
+        "files_done": 2,
+        "files_total": 2,
+        "percent": 100,
+        "phase": "complete",
+        "state": "complete",
+        "visible_count": true
+      },
+      "content_reads_on_resume": {
+        "folder/a.bin": [],
+        "folder/b.bin": [
+          [
+            0,
+            1048576
+          ],
+          [
+            1048576,
+            1048576
+          ],
+          [
+            2097152,
+            1048576
+          ],
+          [
+            3145728,
+            1048576
+          ]
+        ]
+      },
+      "control_preserved": true,
+      "provider_calls_on_startup": 0,
+      "recovered": {
+        "bytes_done": 131072,
+        "bytes_total": 4325376,
+        "files_done": 1,
+        "files_total": 2,
+        "percent": 3,
+        "phase": "paused",
+        "state": "paused",
+        "visible_count": true
+      },
+      "sha256": {
+        "folder/a.bin": "9d5c388e04bd0f47707e75cc78bcb9adaadb85f97bf8b91db7fda7bf806d4daa",
+        "folder/b.bin": "07f2f0775e4a6b361ec3b9de4652663bc821da9c8ab76c01ff365248e656701a"
+      },
+      "successful_history": 1,
+      "undo": true
+    }
+  },
+  "single": {
+    "interrupted": {
+      "bytes_read": 3145728,
+      "history": 0,
+      "verified_content": true,
+      "visible_destination": false
+    },
+    "owned_fixture_cleanup": true,
+    "provider_sources_unchanged": true,
+    "resumed": {
+      "completed": {
+        "bytes_done": 3145728,
+        "bytes_total": 3145728,
+        "files_done": 1,
+        "files_total": 1,
+        "percent": 100,
+        "phase": "complete",
+        "state": "complete",
+        "visible_count": true
+      },
+      "content_reads_on_resume": {
+        "single.bin": []
+      },
+      "control_preserved": true,
+      "provider_calls_on_startup": 0,
+      "recovered": {
+        "bytes_done": 3145728,
+        "bytes_total": 3145728,
+        "files_done": 0,
+        "files_total": 1,
+        "percent": 99,
+        "phase": "paused",
+        "state": "paused",
+        "visible_count": true
+      },
+      "sha256": {
+        "single.bin": "f7abbbf2d445ec6063662917f39d21f44c010db4c8c2d7c53696cbd6dc2d9302"
+      },
+      "successful_history": 1,
+      "undo": true
+    }
+  },
+  "approved_configuration_unchanged": true
+}
