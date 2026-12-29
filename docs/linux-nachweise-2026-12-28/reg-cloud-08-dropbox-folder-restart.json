@@ -1,0 +1,83 @@
+{
+  "case": "REG-CLOUD-08",
+  "status": "passed",
+  "package_commit": "3600443a944983acbfac2ab16837dbcc71ed50ea",
+  "package_sha256": "36df20274d91bcf93bfc1232d2502fad54895c776d5f13b58c7768b83994e439",
+  "packaged_elf_sha256": "efc7b412c265426c287a5c800c3b0b7a2781c7687e257c0310fed9327b7e8217",
+  "live_results": {
+    "approved_configuration_unchanged": true,
+    "case": "REG-CLOUD-08",
+    "interrupted": {
+      "download": {
+        "card": {
+          "bytes_done": 26,
+          "bytes_total": 26,
+          "files_done": 2,
+          "files_total": 2,
+          "percent": 100,
+          "phase": "complete",
+          "state": "complete",
+          "visible_count": true
+        },
+        "history": 1,
+        "provider_calls_on_startup": 0,
+        "recovered": {
+          "bytes_done": 26,
+          "bytes_total": 26,
+          "files_done": 2,
+          "files_total": 2,
+          "percent": 99,
+          "phase": "paused",
+          "state": "paused",
+          "visible_count": true
+        },
+        "resumed_content_reads": {
+          "folder/Empty.txt": [],
+          "folder/Unterordner/Grüße.txt": []
+        },
+        "sha256": {
+          "folder/Empty.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "folder/Unterordner/Grüße.txt": "a469d6054fac84478abad27e867c2c0d3f21c8a420e6383c4db4f2ddc5a5eaeb"
+        }
+      },
+      "owned_fixture_cleanup": true,
+      "provider_sources_unchanged": true,
+      "undo": {
+        "control_preserved": true,
+        "local_folder_removed": true,
+        "private_undo_recovery_folders": 1,
+        "process_separate": true
+      }
+    },
+    "ordinary": {
+      "download": {
+        "card": {
+          "bytes_done": 26,
+          "bytes_total": 26,
+          "files_done": 2,
+          "files_total": 2,
+          "percent": 100,
+          "phase": "complete",
+          "state": "complete",
+          "visible_count": true
+        },
+        "history": 1,
+        "ordinary": true,
+        "sha256": {
+          "folder/Empty.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "folder/Unterordner/Grüße.txt": "a469d6054fac84478abad27e867c2c0d3f21c8a420e6383c4db4f2ddc5a5eaeb"
+        }
+      },
+      "owned_fixture_cleanup": true,
+      "provider_sources_unchanged": true,
+      "undo": {
+        "control_preserved": true,
+        "local_folder_removed": true,
+        "private_undo_recovery_folders": 1,
+        "process_separate": true
+      }
+    },
+    "status": "observed"
+  },
+  "scope": "Ubuntu package Qt modules in an isolated X11 desktop, live Dropbox through the app-managed FUSE mount. Ordinary and post-publication process exit in separate test folders. Unicode name, zero-byte file and empty subdirectory were independently checked in the visible local copy and hidden local undo recovery."
+}

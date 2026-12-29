@@ -1,0 +1,78 @@
+{
+  "case": "REG-CLOUD-20",
+  "status": "partial",
+  "package_commit": "3600443a944983acbfac2ab16837dbcc71ed50ea",
+  "package_sha256": "36df20274d91bcf93bfc1232d2502fad54895c776d5f13b58c7768b83994e439",
+  "packaged_elf_sha256": "efc7b412c265426c287a5c800c3b0b7a2781c7687e257c0310fed9327b7e8217",
+  "positive_reused_evidence": "docs/linux-nachweise-2026-12-28/reg-cloud-21-onedrive-crash.json",
+  "live_counterchecks": {
+    "approved_configuration_unchanged": true,
+    "binding": {
+      "interrupted": {
+        "bytes_read": 3145728,
+        "history": 0,
+        "verified_content": true,
+        "visible_destination": false
+      },
+      "owned_fixture_cleanup": true,
+      "provider_sources_unchanged": true,
+      "resumed": {
+        "blocked": true,
+        "changed_setup": "saved connection folder binding",
+        "control_preserved": true,
+        "error_label": "Cloud selection changed",
+        "provider_calls_before_resume": 0,
+        "provider_reads_on_resume": {
+          "single.bin": []
+        },
+        "recovered": {
+          "bytes_done": 3145728,
+          "bytes_total": 3145728,
+          "files_done": 0,
+          "files_total": 1,
+          "percent": 99,
+          "phase": "paused",
+          "state": "paused",
+          "visible_count": true
+        },
+        "successful_history": 0,
+        "visible_destination": false
+      }
+    },
+    "case": "REG-CLOUD-20",
+    "content": {
+      "interrupted": {
+        "bytes_read": 3145728,
+        "history": 0,
+        "verified_content": true,
+        "visible_destination": false
+      },
+      "owned_fixture_cleanup": true,
+      "provider_sources_unchanged": true,
+      "resumed": {
+        "blocked": true,
+        "changed_setup": "saved download bytes",
+        "control_preserved": true,
+        "error_label": "Saved download changed",
+        "provider_calls_before_resume": 0,
+        "provider_reads_on_resume": {
+          "single.bin": []
+        },
+        "recovered": {
+          "bytes_done": 3145728,
+          "bytes_total": 3145728,
+          "files_done": 0,
+          "files_total": 1,
+          "percent": 99,
+          "phase": "paused",
+          "state": "paused",
+          "visible_count": true
+        },
+        "successful_history": 0,
+        "visible_destination": false
+      }
+    },
+    "status": "observed"
+  },
+  "scope": "Test-local saved content was changed in the first countercheck. The second changed the saved OneDrive connection start folder to a different owned folder in the same account. A different live account was outside this run."
+}

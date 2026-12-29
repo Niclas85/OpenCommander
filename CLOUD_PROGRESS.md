@@ -788,3 +788,21 @@ Dateien und 12 Bytes bei 99 Prozent. Fortsetzen verwendete
 die vorhandenen Daten. Prüfsummen, Historie und Rückgängig
 stimmten an beiden Zielen.
 [Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-24-onedrive-two-stops.json).
+
+### Dropbox-Ordnerdownload nach gespeichertem Kopierbeleg
+
+REG-CLOUD-08 bestand live. Der normale Download und der
+Neustart nach Prozessabbruch erhielten den Unicode-Dateinamen,
+die leere Datei und den leeren Unterordner. Fortsetzen bestätigte
+die vorhandene Kopie mit genau einem Historieneintrag.
+Rückgängig entfernte den sichtbaren lokalen Zielordner.
+[Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-08-dropbox-folder-restart.json).
+
+### Geänderter OneDrive-Download nach Prozessabbruch
+
+REG-CLOUD-20 ist teilweise belegt. Eine geänderte Zwischenkopie
+und ein ausgetauschter Startordner innerhalb derselben
+OneDrive-Verbindung stoppten den ursprünglichen Auftrag.
+Das sichtbare Ziel blieb leer. Der positive Lauf aus REG-CLOUD-21
+belegt die Wiederverwendung des unveränderten Downloads.
+[Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-20-onedrive-saved-proof.json).

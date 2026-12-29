@@ -5595,3 +5595,34 @@ einer privaten SMB2-Freigabe bestätigt. Die Zielprüfsummen
 stimmten, bei SMB auch direkt auf dem Server. Die OneDrive-
 Quellen und die unbeteiligten Kontrolldateien blieben erhalten.
 [Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-24-onedrive-two-stops.json).
+
+### REG-CLOUD-08 Dropbox-Ordnerdownload mit Neustart und Rückgängig
+
+Paket `3600443a` kopierte einen eigenen Dropbox-Ordner mit
+`Unterordner/Grüße.txt`, `Unterordner/Leer` und der leeren
+`Empty.txt`. Die beiden Dateinamen, der leere Ordner und beide
+SHA-256-Prüfsummen stimmten. Der normale Auftrag zeigte zwei
+abgeschlossene Dateien und genau einen Historieneintrag.
+
+Im zweiten Lauf endete der App-Prozess nach dem gespeicherten
+Kopierbeleg und vor dem Warteschlangenabschluss. Der Neustart
+zeigte denselben Auftrag pausiert. Fortsetzen bestätigte den
+vorhandenen Ordner ohne erneuten Inhaltsabruf, zweite Kopie oder
+zweiten Historieneintrag. Rückgängig in einem weiteren Prozess
+entfernte in beiden Läufen den sichtbaren Zielordner. Die
+versteckte lokale Wiederherstellungskopie enthielt dieselben
+Bytes und den leeren Unterordner. Dropbox-IDs, Anbieter-Prüfwerte
+und lokale Kontrolldateien blieben erhalten.
+[Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-08-dropbox-folder-restart.json).
+
+### REG-CLOUD-20 Geprüfter Download und geänderte Zwischenkopie
+
+Der Einzelfall aus REG-CLOUD-21 belegt die Veröffentlichung
+nach einem Prozessabbruch ohne erneuten Inhaltsabruf. Zwei
+weitere Live-Läufe am selben Paket prüften getrennt eine lokal
+geänderte Zwischenkopie und einen ausgetauschten Startordner
+derselben gespeicherten OneDrive-Verbindung. Beide Aufträge
+meldeten den jeweiligen Konflikt. Das sichtbare Ziel blieb
+leer. Die Quelle und die unabhängige lokale Kontrolldatei
+blieben erhalten. Der Lauf deckte ein OneDrive-Konto ab.
+[Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-20-onedrive-saved-proof.json).
