@@ -267,6 +267,25 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Cloud-Ordnerbaum und Kontobindung
+
+Wird die gespeicherte Anmeldung beim Laden abgelehnt, verwirft die
+Dateiansicht die Ordner des bisherigen Anbieters. Der aktuelle Pfad bleibt
+als Orientierung erhalten. Noch laufende Anfragen des Ordnerbaums werden
+abgebrochen. Ihre verspäteten Antworten können die Anzeige nicht verändern.
+
+Ubuntu X11, Paket `aaae49b26b0e63658592ef35d469738a2a36a9dd`, Archiv-SHA-256
+`15f8fbef64b765e31822eaae7f3f6b820ba8afeb355eea9837035a8341c3aae7`. Der neue Qt-Test scheiterte vor der Änderung am noch
+sichtbaren Unterordner. Nach der Korrektur bestanden dieser Test und vier
+betroffene Nachbarfälle. Die entpackten Paketmodule bestätigten
+denselben Ablauf mit simulierter abgelehnter Anmeldung und
+anschliessender erfolgreicher Antwort. Kein neues Live-Konto.
+
+**REG-XP-121.** Bei zwei synthetischen abweichenden Kontobindungen blieb der Auftrag blockiert. Die Karte nannte die ursprüngliche Verbindung. Nach Rückkehr derselben Bindung schloss derselbe Auftrag bytegleich ab. Beide Fehler blieben in der Historie. Rückgängig unter falscher Bindung erhielt Quelle und Ziel. Dieser vorhandene X11-Paketbeleg stammt aus
+`fc32c754080c98b96882f97cf783f7a1e052bb9e`, Paket-SHA-256 `2f914cf0bf14e7d455633c0583b54a659ccb6cc38e321af1fc9583107e8c5d26`.
+Die nebenläufigen Leseanfragen der Dateiansicht sind vom Kopiervorgang
+getrennt. Der Live-Widerruf für CLOUD-05 bleibt offen.
+
 ## Gemeinsames Limit für lokale und Cloud-Übertragungen
 
 Ergänzung zu JOB-03 im privaten Ubuntu-X11-Profil. Vier lokale Kopien
