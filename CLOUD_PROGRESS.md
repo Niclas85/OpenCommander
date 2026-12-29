@@ -7,6 +7,11 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Unterbrochene Sitzungsspeicherung](docs/linux-paritaet-2026-12-28.md#unterbrochene-sitzungsspeicherung) – Der Timer und die
+Abschlussprüfung speichern unabhängige Profile parallel. Drei Prozesse
+bestätigten die Wiederherstellung zweier Testzugänge im selben Linux-Login.
+Die Kontobestätigung in REG-AUTH-04 bleibt offen.
+
 [Gleichzeitiger Schlüsselbundzugriff](docs/linux-paritaet-2026-12-28.md#gleichzeitiger-schlüsselbundzugriff) – Eine blockierte
 Schlüsselbundanfrage hielt die Statusprüfung anderer Konten auf. Die App
 sperrt jetzt nur den betroffenen Sitzungspfad. Zwei neue automatisierte

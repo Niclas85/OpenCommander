@@ -267,6 +267,39 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Unterbrochene Sitzungsspeicherung
+
+AUTH-07 und REG-AUTH-04, 0.3.25rc15 amd64. Build
+`cd874dfcafc6ee5dd80285ffbc3f97cd16f7a9c0`, GitHub
+`d46dda2e13a2f99864d87828df11e0f7416703f4`, identischer Dateibaum.
+SHA-256 `48114cbf8b27ae3d33f6b730fb8636338d54e13980376ed0a34860a4df0b0f18`. Paketstart im Build geprüft.
+
+Beim gemeinsamen Speichern durch Timer und App-Ende wartete B trotz
+getrennter Sperren auf A. Der neue Test mit blockiertem A scheiterte vor
+der Änderung. Bis zu vier Profile werden nun gleichzeitig gespeichert.
+Die App wartet vor dem Beenden auf alle Ergebnisse. Beide gezielten
+Tests in test_cloud_vault.py bestanden, einschliesslich Fehleranzeige
+an den Aufrufer und erneutem Versuch nur für die fehlgeschlagene Speicherung.
+
+**Paketmodule, privater GNOME-Schlüsselbund und zwei synthetische
+Dropbox-Profile.** Die Teststeuerung lud die eingebetteten Module in
+drei frischen Python-Prozessen unter derselben isolierten D-Bus-Sitzung.
+
+1. Beide Zugangswerte im Laufzeitordner erneuert. Speicherung A vor dem
+   Schlüsselbundaufruf angehalten, direkt nach Speicherung B Prozess mit
+   Code 42 beendet.
+2. Schlüsselbund enthielt A alt und B neu. Beide Laufzeitdateien waren
+   aktuell. Erneute Speicherung sicherte beide neuen Werte unter den
+   richtigen Profil-IDs. Danach beide temporären Konfigurationen entfernt.
+3. Beide Profile allein aus dem Schlüsselbund korrekt zurückgelesen.
+
+Kein Anbieterzugriff und kein Systemneustart. Der Versuch belegt die
+Wiederaufnahme im selben Linux-Login. REG-AUTH-04 verlangt zusätzlich
+eine unverändernde Vorschau, die Bestätigung beider bekannten Stände,
+eine neue Identität für unbekannte Stände mit Erhalt der bisherigen
+Auftrags- und Rückgängig-Zuordnung sowie Ablehnung veralteter Bestätigungen.
+Diese Schritte bleiben offen.
+
 ## Gleichzeitiger Schlüsselbundzugriff
 
 AUTH-07 und AUTH-12, Linux 0.3.25rc15 x86_64. Build
