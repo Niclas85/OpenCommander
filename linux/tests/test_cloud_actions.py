@@ -822,6 +822,45 @@ def test_icloud_conditional_trash_does_not_retry_or_confirm_a_new_version(tmp_pa
     assert [record['source'] for record in operation['records']] == [str(entries[0].path)]
 
 
+@pytest.mark.parametrize('state', ['unchanged', 'before', 'during', 'unavailable'])
+def test_icloud_read_uses_revision_from_pane(tmp_path, monkeypatch, state):
+    from dataclasses import replace
+    from opencommander import cloud_read, icloud_batch_rename as apple
+
+    main, profile, _, entries, _, _, calls = trash_fixture(tmp_path, monkeypatch, 'iclouddrive')
+    entry = replace(entries[0], icloud_revision='' if state == 'unavailable' else 'v1')
+    if state == 'unavailable':
+        with pytest.raises(SafetyError):
+            cloud_read.listed_version(main, profile, entry)
+        return
+    version = cloud_read.listed_version(main, profile, entry)
+    assert version['icloud_revision'] == 'v1'
+    listing = apple.Session.listing
+    reads = []
+
+    def snapshot(session, parent):
+        rows = listing(session, parent)
+        if state == 'before' or (state == 'during' and reads):
+            rows[entry.cloud_stamp[1]]['etag'] = 'v2'
+        return rows
+
+    def read(args, target, size, *args_, **kwargs):
+        reads.append(size)
+        target.write_bytes(b'data')
+
+    monkeypatch.setattr(apple.Session, 'listing', snapshot)
+    monkeypatch.setattr(apple.Session, 'check_session', lambda session: session.check())
+    monkeypatch.setattr(cloud_read, 'read_bounded', read)
+    target = tmp_path / 'private-copy'
+    if state == 'unchanged':
+        assert cloud_read.download(version, target, threading.Event()).read_bytes() == b'data'
+    else:
+        with pytest.raises(SafetyError):
+            cloud_read.download(version, target, threading.Event())
+    assert reads == ([] if state == 'before' else [4])
+    assert not calls
+
+
 @pytest.mark.parametrize('state', ['unchanged', 'changed', 'unavailable', 'cancelled'])
 def test_icloud_pane_revision_survives_until_trash(tmp_path, monkeypatch, state):
     from opencommander import icloud_batch_rename as apple

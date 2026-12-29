@@ -48,8 +48,13 @@ def listed_version(main, profile, entry, *, directory=False):
         raise SafetyError(cloud_trash.CHANGED)
     version = dict(scope=scope, identity_remote=identity_remote, relative=relative, stamp=list(stamp),
                    profile=profile['id'], external=bool(profile.get('external')))
-    if scope['kind'] == 'iclouddrive' and not version['external']:
-        version['icloud_binding'] = _icloud_binding(identity_remote, section)
+    if scope['kind'] == 'iclouddrive':
+        if not version['external']:
+            version['icloud_binding'] = _icloud_binding(identity_remote, section)
+        if entry.icloud_revision is not None:
+            if not entry.icloud_revision:
+                raise SafetyError(cloud_trash.CHANGED)
+            version['icloud_revision'] = entry.icloud_revision
     return version
 
 
@@ -94,6 +99,23 @@ def verify_version(version, cancel, *, deadline=None):
         _verify_icloud_binding(version)
     if not cloud_trash.same_object_stamp(scope.get('kind'), stamp, [stamp[0], *observed]):
         raise SafetyError(cloud_trash.CHANGED)
+    # rclone may report the same ID, size and timestamp for two Apple versions.
+    # Keep the pane's ETag separate from the raw rclone stamp used above.
+    if scope['kind'] == 'iclouddrive' and 'icloud_revision' in version:
+        from . import icloud_batch_rename as apple
+
+        def check():
+            check_read(cancel, deadline if deadline is not None else float('inf'))
+
+        check()
+        session = apple.Session(dict(scope, folder=parent), check)
+        item = session.item(apple.stamp_id(stamp[1:]))
+        session.check_session()
+        apple.verify_entry(session, item, name, stamp[1:])
+        if item['etag'] != version['icloud_revision']:
+            raise SafetyError(cloud_trash.CHANGED)
+        if managed_icloud:
+            _verify_icloud_binding(version)
     if version['external']:
         digest = cloud_trash.configuration_digest(Path(scope['config']), version['identity_remote'], scope['kind'])
         if digest != stamp[0]:
