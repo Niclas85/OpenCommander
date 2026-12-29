@@ -838,3 +838,12 @@ Beim unterbrochenen Ordnerdownload wurde nur die zweite Datei
 erneut gelesen. Prüfsummen, leerer Unterordner und Rückgängig
 waren direkt auf dem SMB-Server bestätigt.
 [Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-12-smb-reconnect.json).
+
+### Rückgängig mit veraltetem Dropbox-Schreibcache
+
+REG-CLOUD-06 bestand live. Der externe Mount zeigte noch die
+älteren Bytes, nachdem dieselbe Datei bei Dropbox bearbeitet
+worden war. Die App stoppte Rückgängig. Die neuere Version
+blieb per unabhängigem Dropbox-Abruf bestätigt. Quelle,
+Kontrolldatei und Historieneintrag blieben erhalten.
+[Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-06-stale-dropbox-undo.json).

@@ -1,0 +1,27 @@
+{
+  "case": "REG-CLOUD-06",
+  "status": "passed",
+  "package_commit": "a9cdcd8b84721b257b378f92637470088675ac02",
+  "package_sha256": "17302ccf6e4ce4de593799387297a685a6dae86dca18df31cc0e916fe725ef20",
+  "packaged_elf_sha256": "65058a6427d3605cd0a2179d640129fa1a81978bd43aaab350a3c20e6a31a395",
+  "focused_tests_passed": 20,
+  "scope": "Extracted Ubuntu Qt package modules in an isolated X11 desktop. An independent Dropbox client overwrote an owned live object in a private test folder while a separately mounted rclone full cache retained the original bytes. Undo in a fresh process was rejected and the independent backend confirmed the edited content.",
+  "live_results": {
+    "approved_configuration_unchanged": true,
+    "case": "REG-CLOUD-06",
+    "latest_provider_sha256": "634ed83927317a7a21a6433d93aa3c446658fd3ced76b1a94db3a200d83d4aea",
+    "old_sha256": "88059ba939855762e1fef7995b17c0e01ba52d58d69c489f4b8995ee8a2ad900",
+    "owned_fixture_cleanup": true,
+    "provider_identity_unchanged": true,
+    "provider_receipt_before_undo": true,
+    "provider_version_preserved": true,
+    "stale_cache_sha256": "88059ba939855762e1fef7995b17c0e01ba52d58d69c489f4b8995ee8a2ad900",
+    "status": "observed",
+    "undo": {
+      "error_key": "undo_target_changed",
+      "history_preserved": true,
+      "source_and_control_preserved": true,
+      "visible_error": "Undo stopped: file changed or cannot be verified."
+    }
+  }
+}

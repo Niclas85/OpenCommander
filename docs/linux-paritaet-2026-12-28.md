@@ -5701,3 +5701,19 @@ die lokale SMB-Kopie. OneDrive-Quellen und unabhängige
 Kontrolldateien blieben erhalten. Acht gezielte Tests und die
 Paket-Startprüfung bestanden.
 [Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-12-smb-reconnect.json).
+
+### REG-CLOUD-06 Rückgängig bei veraltetem Dropbox-Schreibcache
+
+Paket `a9cdcd8b` kopierte eine eigene Testdatei in einen
+externen Dropbox-rclone-Mount mit Schreibcache. Der Auftrag
+speicherte den Anbieterbeleg. Ein unabhängiger Dropbox-Client
+änderte danach den Inhalt bei unveränderter Objekt-ID.
+Der Mount lieferte weiterhin den alten SHA-256-Wert.
+
+Nach dem App-Neustart stoppte Rückgängig mit der Meldung, dass
+sich die Zieldatei geändert hatte oder sich nicht prüfen liess.
+Ein unabhängiger Abruf bestätigte danach weiterhin den
+SHA-256-Wert der neueren Dropbox-Version. Der Historieneintrag,
+die lokale Quelle und die Kontrolldatei blieben erhalten.
+20 gezielte Tests der Anbieterprüfung für Rückgängig bestanden.
+[Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-06-stale-dropbox-undo.json).
