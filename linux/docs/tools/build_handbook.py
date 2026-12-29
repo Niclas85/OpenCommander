@@ -132,7 +132,7 @@ chapter('wiederherstellen', 'Papierkorb und Rückgängig', 'Änderungen nachvoll
 ''')
 
 chapter('orte', 'Orte und Dienstsymbole', 'Häufige Ziele so anordnen, wie du arbeitest.', '''
-<div class="provider-row"><span><img src="assets/onedrive.svg" alt="">OneDrive</span><span><img src="assets/drive.svg" alt="">Google Drive</span><span><img src="assets/dropbox.svg" alt="">Dropbox</span><span><img src="assets/iclouddrive.svg" alt="">iCloud</span></div>
+<div class="provider-row"><span><img src="assets/onedrive.svg" alt="">OneDrive</span><span><img src="assets/drive.svg" alt="">Google Drive</span><span><img src="assets/dropbox.svg" alt="">Dropbox</span><span><img src="assets/iclouddrive.svg" alt="">iCloud</span><span><img src="assets/pcloud.svg" alt="">pCloud</span></div>
 <p>Die Orte-Leiste enthält anklickbare Ziele: persönliche Ordner, Datenträger, Online-Orte und Papierkorb. Ein einfacher Klick öffnet den Ort im aktiven Bereich. Eine gespeicherte, noch nicht eingebundene Verbindung wird zunächst im Hintergrund hergestellt.</p>
 <h3>Reihenfolge ändern</h3>
 <ol class="steps"><li>Ziehe einen Ort auf einen anderen Ort.</li><li>Bewege den Zeiger auf dessen linke oder rechte Hälfte. Die blaue Linie markiert die Einfügestelle.</li><li>Lasse los. Alternativ wähle per Rechtsklick „Nach links“ oder „Nach rechts“.</li></ol>
@@ -341,7 +341,7 @@ chapters = [(identifier, title, intro, body + (
     figure('20-filter', 'Aktiver Filter ohne Treffer: „Filter löschen“ stellt die vollständige Liste wieder her.') if identifier == 'navigation' else ''))
     for identifier, title, intro, body in chapters]
 
-for kind in ['onedrive','drive','dropbox','iclouddrive']:
+for kind in ['onedrive','drive','dropbox','iclouddrive','pcloud']:
     shutil.copy2(ROOT.parents[1]/'opencommander/assets/providers'/f'{kind}.svg', ASSETS/f'{kind}.svg')
 shutil.copy2(ROOT.parents[1]/'opencommander/assets/opencommander.png', ASSETS/'opencommander.png')
 nav=''.join(f'<a href="#{identifier}"><span>{index:02d}</span>{escape(title)}</a>' for index,(identifier,title,_,_) in enumerate(chapters,1))

@@ -14603,6 +14603,26 @@ def test_places_reject_file_transfer_drops(window):
     assert not window.busy
 
 
+def test_place_icons_distinguish_cloud_and_server_profiles(window, app):
+    kinds = ('pcloud', 'iclouddrive', 'webdav', 'ftp', 'ftps', 'sftp')
+    window.online_profiles = [dict(id=f'oc_{i}', name=f'QA {kind}', kind=kind)
+                              for i, kind in enumerate(kinds)]
+    window.update_places()
+    for dark in (False, True):
+        if window.dark != dark:
+            window.toggle_theme()
+        app.processEvents()
+        buttons = {button.text(): button for button in window.place_buttons}
+        for size in (16, 24):
+            images = set()
+            for kind in kinds:
+                button = buttons[f'QA {kind}']
+                image = button.icon().pixmap(size, size).toImage()
+                assert not image.isNull()
+                images.add(bytes(image.constBits()))
+            assert len(images) == len(kinds)
+
+
 def test_online_place_icons_keep_names_and_unavailable_order(window, app, monkeypatch, tmp_path):
     from opencommander.online_ui import mount_path
     profiles = [dict(id='oc_' + str(index), name=name, kind=kind)

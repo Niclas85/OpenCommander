@@ -34,8 +34,7 @@ def merge_place_order(saved, reordered):
 
 def provider_icon(kind):
     # Bundled vector artwork works without a desktop icon theme or network access.
-    kind = {'ftps': 'ftp', 'webdav': 'ftp', 'pcloud': 'iclouddrive'}.get(kind, kind)
-    if kind not in {'onedrive', 'drive', 'dropbox', 'iclouddrive', 'ftp', 'sftp'}:
+    if kind not in {'onedrive', 'drive', 'dropbox', 'iclouddrive', 'pcloud', 'ftp', 'ftps', 'sftp', 'webdav'}:
         return QIcon()
     path = Path(__file__).parent / 'assets' / 'providers' / (str(kind) + '.svg')
     return QIcon(str(path)) if path.is_file() else QIcon()
