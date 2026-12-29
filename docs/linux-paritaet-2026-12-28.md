@@ -267,6 +267,36 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## SMB und Abschlussprüfung
+
+Frühere Ubuntu-Paketläufe mit privatem Samba auf demselben Rechner.
+Kein physisches NAS und kein neuer FUSE-Mount. REG-NAS-22 kombiniert
+den SMB-Nachweis mit einem zusätzlichen lokalen Test bei der Belegerstellung.
+Im privaten X11-Fenster hielten wir die Verzeichnisauflistung der eingebetteten
+Paketmodule während der Fingerabdruckberechnung an. Der zweite Dateibereich
+öffnete einen unabhängigen Ordner mit Markierungsdatei. Der neue automatisierte
+Test `test_receipt_folder_wait_keeps_reservation_and_other_pane_available`
+hält denselben Schritt am Eingang zur Ordnerprüfung an. Er bestand separat.
+
+**REG-NAS-03** (`9657d36c`) 64 MiB auf privates Samba über rclone-FUSE. Abbruch nach 4 190 208 Byte bei Kopie und Ersetzen. Nach Neustart und Offline-Abbruch bereinigte derselbe Auftrag bei Wiederverbindung den Teilstand. Original und Kontrolle unverändert, kein Erfolgseintrag. Im verbundenen Fall verschwand der Arbeitsordner automatisch.
+
+**REG-NAS-04** (`9657d36c`) Isolierte GVFS-Sitzung. Lokale Textvorschau nach 2,415 s bei wartender SMB-Verbindung. Endgültiger Fehler im Dialog. Zwei Verbindungsversuche zur gültigen Freigabe ergaben eine Einbindung.
+
+**REG-NAS-22** (`746d0571`) SMB-Kopie und Pause aus REG-NAS-27. Ergänzender lokaler Qt-Pakettest während der Abschlussprüfung. Beide Kartenansichten zeigten den Zielordner Ordner-日本語. Die Reservierung sperrte konkurrierendes Schreiben. Navigation im anderen Bereich funktionierte. Erst nach Freigabe entstand ein Eintrag. Beide Dateipaare per SHA-256 bestätigt.
+
+**REG-NAS-24** (`ac4e6cfd`) Zwei wartende SMB-Dateisystemabfragen über Gio und stat am GVFS-Pfad. Währenddessen links 41 Byte und rechts 5 Byte nach Aktualisierung. Drei Prüfsummen gesichert und Samba wieder verfügbar.
+
+**REG-NAS-25** (`9657d36c`) SMB-Abbruch nach rund 4 MiB. Wiederverbindungshinweis und GUI verfügbar. Ohne Freigabe blieb der lokale Pfad mit und ohne Zwischenstand leer. Nach Rückkehr je eine Historie mit derselben ID und identischer SHA-256. Variante mit Zwischenstand nur mit Schreibcache bestätigt. Zusatzlauf mit rclone-VFS-Cache off scheiterte beim Fortsetzen mit EBADF. Ursache und erfolgreicher Nachtest ohne Schreibcache fehlen.
+
+**REG-NAS-27** (`7589de85`) Privater Samba-Mount mit angehaltener Zielordnerprüfung. Kompakte und erweiterte Karte zeigten Seite und Ordner. Wartezeit 0, 1, 2 Sekunden auch während der Pause-Anforderung. Nach Freigabe pausiert, nach Neustart neuer Zähler bei null. Eine Historie, beide Dateien und Kontrolle per SHA-256 bestätigt.
+
+| Quellstand | Paket-SHA-256 |
+|---|---|
+| `9657d36c001b515ffbe5d12ae5f94d9f126d74a1` | `f017018f46efbabfd629891cb8169dd0cdc488447d70544647518a6eac3b48b9` |
+| `ac4e6cfdd5c56066d2fb6866a4393772c3b3fd3d` | `592a53d65aa1c0746bb4781f873394fecd75bcfe9b86b1e2744be3f70d7da825` |
+| `7589de85a75b14967f75c3299bf8e14d74ccc4ad` | `9669bb737c39467a559eea0f0c0f13192a18c9f9bede7f73989e28fe5b299cb3` |
+| `746d0571d085a342b1b93850ec58edfbf0b5862a` | `111411534ff73071804ee11c35a2b81922aae4c14a9f48ad302347d883c62328` |
+
 ## Ordnergrössen und Cloud-Abschlüsse
 
 Zuordnung früherer Ubuntu-Läufe zu den Linux-Kriterien in

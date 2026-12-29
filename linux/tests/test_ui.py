@@ -12193,6 +12193,67 @@ def test_transfer_verification_shows_its_own_progress_instead_of_stuck_99(window
     window.transfers.clear_completed()
 
 
+def test_receipt_folder_wait_keeps_reservation_and_other_pane_available(window, app, monkeypatch, tmp_path):
+    from contextlib import contextmanager
+    from threading import Event
+    from types import SimpleNamespace
+    from opencommander import operations
+
+    window.change_language('en')
+    left, right = window.panes
+    source = left.directory / 'QA folder'
+    leaf = source / 'Ordner-日本語'
+    leaf.mkdir(parents=True)
+    (leaf / 'inside.txt').write_bytes(b'Inside')
+    (source / 'outside.txt').write_bytes(b'Outside')
+    target = right.directory / source.name
+    other = tmp_path / 'independent'
+    other.mkdir()
+    (other / 'marker.txt').write_bytes(b'Control')
+    entered, release = Event(), Event()
+    snapshot = operations.safe_snapshot
+
+    def held_snapshot(path, *args, **kwargs):
+        access = kwargs.get('folder_access')
+        if path == target and access:
+            @contextmanager
+            def hold_folder(folder):
+                with access(folder):
+                    if folder == target / leaf.name:
+                        entered.set()
+                        assert release.wait(15)
+                    yield
+
+            kwargs['folder_access'] = hold_folder
+        return snapshot(path, *args, **kwargs)
+
+    monkeypatch.setattr(operations, 'safe_snapshot', held_snapshot)
+    try:
+        window.transfer(paths=[source], directory=right.directory)
+        wait(app, entered.is_set)
+        card, = window.transfers.cards.values()
+        card.minimize.setChecked(True)
+        card.render()
+        assert 'Checking destination folder' in card.title.text() and leaf.name in card.title.text()
+        card.minimize.setChecked(False)
+        assert str(target / leaf.name) in card.render()
+        assert not window.transfers.can_run_file_action(SimpleNamespace(reserved=[(target / leaf.name, True)]))
+        assert window.transfers.can_run_file_action(SimpleNamespace(reserved=[(other, True)]))
+        right.navigate(other)
+        wait(app, lambda: right.listed_location == right.location()
+             and [entry.name for entry in right.model.entries] == ['marker.txt'])
+        assert card.state == 'running'
+        assert not any(item.get('records') for item in window.engine.history)
+    finally:
+        release.set()
+    wait(app, lambda: card.state == 'complete' and not window.busy)
+    assert 'Checking destination folder' not in card.render()
+    assert len([item for item in window.engine.history if item.get('records')]) == 1
+    for folder in (source, target):
+        assert (folder / leaf.name / 'inside.txt').read_bytes() == b'Inside'
+        assert (folder / 'outside.txt').read_bytes() == b'Outside'
+
+
 def test_transfer_card_keeps_folder_wait_active_until_access_returns(window, app):
     import time
 
