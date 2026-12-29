@@ -1,0 +1,26 @@
+{
+  "case": "REG-GDOC-01-trash",
+  "commit": "3b0d229bafbbcf4b7f3f6223342c6e447f8d89b7",
+  "package_sha256": "e5e6c8a2f77248a4c50eb510ae33261843329eeed5fefbe0f42d18a04f853925",
+  "result": "passed",
+  "surface": "Ubuntu package X11 \u00b7 scoped live Google Drive",
+  "native_trash_confirmed": true,
+  "original_provider_object_confirmed": true,
+  "separate_app_processes": true,
+  "occupied_name_refused": true,
+  "independent_remote_document_preserved": true,
+  "document_sha256": "0d8c79578b26f66efe2049448af7d071378c675631744a5fd46bd823064bca93",
+  "control_preserved": true,
+  "owned_fixture_cleaned": true,
+  "github_code_commit": "3ca2737cf23658f3843d5ea686962c38a5c778bb",
+  "packaged_tests_passed": 32,
+  "focused_source_tests_passed": 56,
+  "preexisting_icloud_gui_fixture_failures": 3,
+  "sha256": {
+    "check.py": "bc26f5ab9f4cfdfd4da935f14f907dfca69e2c63dcf300a14d728a3b3fceca23",
+    "parts.py": "aa0422a6b0ec43135b659784a793b20707e634a28e0cff8204746bfaad44349c",
+    "desktop.py": "00c8feeb29d0f0d01f3db7906af0f90612e4c06908fe0ca0f2dc0e0398c6ff65",
+    "result.log": "8d49ee9ffbe10c527fa08d65426b1d53e4987a9f61610e7e7ab95f7efe803507"
+  },
+  "packaged_junit_sha256": "410887b578291d08db53f28955dc1129bc8d0571f848a326e9518e9a5453c8eb"
+}

@@ -699,3 +699,12 @@ einmal Strg+Z mit derselben Google-ID, demselben Typ,
 Elternordner und Text. REG-GDOC-01 bleibt für die Wiederherstellung
 eines nativen Papierkorbobjekts innerhalb der App teilweise offen.
 [Live-Nachweis](docs/linux-paritaet-2026-12-28.md#reg-gdoc-01-mit-nativem-dokument-und-app-neustart).
+
+### Google-Papierkorb mit direktem Rückgängig
+
+REG-GDOC-01 ist vollständig nachgeprüft. Das Ubuntu-Paket
+stellte ein natives Testdokument nach App-Neustart mit
+Strg+Z wieder her. Bei belegtem Namen blieb das Dokument im
+Anbieter-Papierkorb. Die bestätigte Wiederherstellung erhielt
+Google-ID, Originalordner, Dokumenttyp und Text.
+[Live-Nachweis](docs/linux-paritaet-2026-12-28.md#reg-gdoc-01-mit-direkter-rücknahme-aus-dem-google-papierkorb).

@@ -5132,3 +5132,31 @@ bietet für Anbieter-Papierkorboperationen derzeit einen Link zur
 Wiederherstellung beim Anbieter an. Strg+Z stellt ein dort
 gelöschtes natives Google-Dokument in der App nicht wieder her.
 [Live-Nachweis](linux-nachweise-2026-12-28/reg-gdoc-01-rename-restart.json).
+
+### REG-GDOC-01 mit direkter Rücknahme aus dem Google-Papierkorb
+
+Das Ubuntu-Paket `3b0d229b` verschob ein natives Testdokument
+über seine Google-ID in den Anbieter-Papierkorb. Die Historie
+sicherte die bestätigte Version, den ursprünglichen Ordner und
+die Anbieteridentität. Nach regulärem App-Neustart sperrte
+Strg+Z die Rücknahme, solange ein zweites Testdokument den
+ursprünglichen Namen belegte. Der Testtreiber gab den Namen
+wieder frei. Danach stellte Strg+Z das ursprüngliche Google-Objekt
+in der App wieder her. Google-ID, Typ, Elternordner und Text
+stimmten. Das zweite Dokument blieb nach Freigabe des Namens
+unverändert, und die eigenen Testobjekte wurden bereinigt.
+
+56 gezielte Quelltests und 32 Tests der eingebetteten Paketmodule
+bestanden. Die kontrollierten Varianten prüften geänderte
+Version, ersetzten Ordner, Kontowechsel und eine verlorene
+Wiederherstellungsantwort. Drei iCloud-GUI-Varianten im breiteren
+Quelllauf scheiterten an einem vorhandenen Testaufbau, der
+den alten rclone-Papierkorb simuliert. Dieselben Varianten
+scheiterten auch mit dem vorherigen Paketcode. Der Live-Treiber
+wurde bei der Dialogauswahl und beim Vergleich der
+Kontrollmetadaten angepasst.
+
+Zusammen mit den bisherigen Export-, Umbenennungs- und
+Verschiebenachweisen schliesst dieser Nachtest REG-GDOC-01 ab.
+[Live-Nachweis](linux-nachweise-2026-12-28/reg-gdoc-01-trash-restart.json).
+[Google Drive API](https://developers.google.com/workspace/drive/api/guides/delete).
