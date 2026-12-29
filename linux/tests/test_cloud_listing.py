@@ -17,6 +17,126 @@ class FastCancel(threading.Event):
         return self.is_set()
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux-managed Dropbox renewal')
+@pytest.mark.parametrize('outcome', ['renewed', 'revoked', 'network', 'unavailable', 'replaced'])
+def test_dropbox_invalid_access_checks_refresh_before_prompt(tmp_path, monkeypatch, outcome):
+    main = SimpleNamespace(state_dir=tmp_path / 'state')
+    profile = dict(id='oc_fixture', kind='dropbox')
+    root = online_ui.mount_path(main.state_dir, profile['id'])
+    config = online_ui.private_config(main.state_dir)
+    token = dict(access_token='synthetic-old', refresh_token='synthetic-refresh')
+    original = '[oc_fixture]\ntype = dropbox\ntoken = ' + json.dumps(token) + '\n'
+    config.write_text(original)
+    calls = []
+
+    def request(command, *, environment, **kwargs):
+        override = environment.get('RCLONE_CONFIG_OC_FIXTURE_TOKEN')
+        calls.append(bool(override))
+        assert 'synthetic-' not in str(command)
+        if len(calls) == 1:
+            if outcome == 'replaced':
+                config.write_text(original.replace('synthetic-old', 'synthetic-new'))
+            if outcome == 'unavailable':
+                config.unlink()
+            return SimpleNamespace(returncode=1, stderr='{"error_summary":"invalid_access_token/"}')
+        if override:
+            assert json.loads(override) == dict(token, expiry='2000-01-01T00:00:00Z')
+        if outcome in ('revoked', 'network'):
+            reason = 'invalid_grant' if outcome == 'revoked' else '503 Service Unavailable'
+            return SimpleNamespace(returncode=1, stderr=reason)
+        if override:
+            config.write_text(original.replace('synthetic-old', 'synthetic-new'))
+        name = 'pending' if override else 'invalid_access_token'
+        row = dict(Name=name, Path=name, IsDir=True, Size=0, ID='object')
+        return SimpleNamespace(returncode=0, stdout=json.dumps([row]))
+
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_listing.provider_process, 'run', request)
+    if outcome == 'renewed':
+        item, = online_ui.list_cloud(main, profile, root, FastCancel())
+        assert item.name == 'invalid_access_token' and calls == [False, True, False]
+        assert config.read_text() == original.replace('synthetic-old', 'synthetic-new')
+    else:
+        with pytest.raises(CloudError) as failure:
+            online_ui.list_cloud(main, profile, root, FastCancel())
+        assert failure.value.authentication == (outcome == 'revoked')
+        assert 'synthetic-' not in str(failure.value)
+        if outcome in ('replaced', 'unavailable'):
+            assert calls == [False]
+        else:
+            assert calls[:2] == [False, True] and calls.count(True) == 1
+            assert config.read_text() == original
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux-managed account status')
+@pytest.mark.parametrize('kind,rejection', [('dropbox', 'invalid_access_token/'),
+                                            ('drive', 'googleapi: Error 401: Invalid Credentials'),
+                                            ('onedrive', '401 Unauthorized')])
+@pytest.mark.parametrize('response,expected', [('ok', 'active'), ('invalid_grant', 'repair'),
+                                                ('503 Service Unavailable', 'unavailable')])
+def test_status_checks_renewal_before_login(tmp_path, monkeypatch, kind, rejection, response, expected):
+    from opencommander import connections_ui
+
+    config = online_ui.private_config(tmp_path)
+    token = dict(access_token='synthetic', refresh_token='synthetic-refresh')
+    config.write_text(f'[oc_fixture]\ntype = {kind}\ndrive_id = qa\ndrive_type = personal\n'
+                      f'token = {json.dumps(token)}\n')
+    profile = dict(id='oc_fixture', kind=kind)
+    calls = []
+
+    def request(command, *, environment, **kwargs):
+        assert 'about' in command and 'lsjson' not in command
+        override = environment.get('RCLONE_CONFIG_OC_FIXTURE_TOKEN')
+        calls.append(bool(override))
+        if not override:
+            return SimpleNamespace(returncode=1, stderr=rejection)
+        assert json.loads(override) == dict(token, expiry='2000-01-01T00:00:00Z')
+        return SimpleNamespace(returncode=int(response != 'ok'), stderr=response, stdout='{"used":10}')
+
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_listing.provider_process, 'run', request)
+    assert connections_ui.check_cloud(config, profile, threading.Event()) == expected
+    assert calls == [False, True]
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux-managed Dropbox status')
+@pytest.mark.parametrize('outcome', ['revoked', 'network', 'new_session'])
+def test_status_rejection_only_retires_probed_session(tmp_path, monkeypatch, outcome):
+    from opencommander import connections_ui
+
+    config = online_ui.private_config(tmp_path)
+    profile = dict(id='oc_fixture', kind='dropbox')
+    config.write_text('[oc_fixture]\ntype = dropbox\ntoken = {"access_token":"synthetic"}\n')
+    cache = CloudListings()
+    main = SimpleNamespace(cloud_listings=cache)
+    scope = str(config), profile['id']
+    _, session = cache.binding(scope, lambda: 'original')
+    _, other = cache.binding((str(config), 'oc_second'), lambda: 'second')
+    cancel = threading.Event()
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+
+    def request(command, **kwargs):
+        if 'about' not in command:
+            return SimpleNamespace(returncode=0, stdout='[{"Name":"folder"}]')
+        if outcome == 'new_session':
+            cache.binding(scope, lambda: 'renewed')
+        reason = '503 Service Unavailable' if outcome == 'network' else 'invalid_grant'
+        return SimpleNamespace(returncode=1, stderr=reason)
+
+    monkeypatch.setattr(cloud_listing.provider_process, 'run', request)
+    for generation in (session, other):
+        for key in ('root', 'child'):
+            cache.read(key, ['lsjson'], cancel, retired=generation, kind='dropbox')
+    assert len(cache.cache) == 4
+    status = connections_ui.check_cloud(config, profile, cancel, main)
+    assert status == ('unavailable' if outcome == 'network' else 'repair')
+    assert not other.is_set() and cache.bindings[(str(config), 'oc_second')][1] is other
+    assert session.is_set() == (outcome != 'network')
+    assert len(cache.cache) == (4 if outcome == 'network' else 2)
+    if outcome == 'new_session':
+        assert cache.bindings[scope][0] == 'renewed' and not cache.bindings[scope][1].is_set()
+
+
 def test_cloud_listing_distinguishes_google_native_documents_from_binary_files(tmp_path, monkeypatch):
     main = SimpleNamespace(state_dir=tmp_path / 'state')
     profile = dict(id='oc_fixture', kind='drive')

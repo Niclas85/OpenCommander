@@ -90,12 +90,14 @@ def provider_error(stderr, *, kind=None):
     # rclone may repeat the folder name before the diagnostic and in its path.
     diagnostic = re.sub(r'\berror\s*:\s*[^\n]+?: (?=failed to list\b)', '', value)
     oauth_error = re.search(r'(?<![\w/.-])(?:invalid_grant|invalid_access_token)\b(?![.-]\w)', diagnostic)
+    # A Dropbox access token can be rejected while its refresh token still works.
+    dropbox_access = kind == 'dropbox' and oauth_error and oauth_error.group() == 'invalid_access_token'
     if pcloud_token_rejected or oauth_error or any(term in value for term in (
             'invalid refresh token', 'refresh token expired', 'refresh token revoked',
             "token expired and there's no refresh token",
             "couldn't decrypt password", 'invalid credentials', 'invalid session')):
         return CloudError('Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Verbindungen erneut anmelden. / Sign in again',
-                          authentication=True, access_rejected=bool(google_unauthorized))
+                          authentication=True, access_rejected=bool(google_unauthorized or dropbox_access))
     # A filename can occur in both the log prefix and the reported path.
     if re.search(r'\b403\s+(?:forbidden|permission denied)\b', value):
         return CloudError('Zugriff verweigert. Zugriffsrechte prüfen. / Access denied. Check permissions.')
@@ -313,6 +315,18 @@ class CloudListings:
                 self.bindings[scope] = digest, threading.Event()
                 return self.bindings[scope]
         raise connection_changed()
+
+    def current_binding(self, scope):
+        with self.lock:
+            return self.bindings.get(scope)
+
+    def reject_binding(self, scope, observed):
+        # A reply to an old probe must never evict a renewed session.
+        with self.lock:
+            if observed is not None and self.bindings.get(scope) is observed:
+                del self.bindings[scope]
+                observed[1].set()
+                self._drop_binding(observed[1])
 
     def _drop_binding(self, retired):
         # Called under self.lock. Folder and root share a profile generation.

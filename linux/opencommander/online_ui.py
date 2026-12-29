@@ -256,6 +256,37 @@ def expired_access_override(config, remote, kind, expected_digest):
     return json.dumps(token)
 
 
+def supports_renewal(profile):
+    return (sys.platform == 'linux' and not profile.get('external') and
+            profile['kind'] in ('dropbox', 'drive', 'onedrive') and
+            re.fullmatch(r'oc_[a-z0-9]+', profile['id']))
+
+
+def retry_access(config, profile, remote_name, digest, command, cancel, deadline, environment,
+                 rejection, *, single_item=False):
+    """Retry once under the same provider binding while holding its renewal lock."""
+    from . import cloud_trash
+    from .cloud_listing import CloudError, connection_changed, query
+
+    try:
+        token = expired_access_override(config, remote_name, profile['kind'], digest)
+    except cloud_trash.SafetyError:
+        # Neither a simultaneous renewal nor a storage error proves revocation.
+        # Never resubmit the original request under a different login.
+        raise CloudError(str(connection_changed())) from None
+    if token is None:
+        raise rejection
+    override = 'RCLONE_CONFIG_' + profile['id'].upper() + '_TOKEN'
+    try:
+        return query(command, cancel, deadline, environment={**environment, override: token},
+                     kind=profile['kind'], single_item=single_item)
+    except CloudError as error:
+        if not error.access_rejected:
+            raise
+        raise CloudError('Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Verbindungen erneut anmelden. / Sign in again',
+                         authentication=True) from None
+
+
 def _onedrive_expiring(config, remote, digest):
     from . import cloud_trash
 
@@ -294,7 +325,7 @@ def list_cloud(main, profile, directory, cancel, timeout=30, *, folder_id=None, 
             return cloud_trash.configuration_digest(config, remote_for(profile, ''), profile['kind'])
         except cloud_trash.SafetyError:
             return None
-    from .cloud_listing import CloudError, CloudListings, CloudRows, connection_changed, query
+    from .cloud_listing import CloudError, CloudListings, CloudRows, connection_changed, listing_timeout, query
     # One cache per window/profile session; no credentials or listings on disk.
     listings = main.__dict__.setdefault('cloud_listings', CloudListings())
     deadline = time.monotonic() + timeout
@@ -313,9 +344,7 @@ def list_cloud(main, profile, directory, cancel, timeout=30, *, folder_id=None, 
                '--retries', '1', '--low-level-retries', '1'] + cloud_trash.listing_flags(profile['kind']) + ['--', remote]
     environment = cloud_trash.environment()
     recover_access = prepare = None
-    if (sys.platform == 'linux' and not profile.get('external') and
-            profile['kind'] in ('dropbox', 'drive', 'onedrive') and
-            re.fullmatch(r'oc_[a-z0-9]+', profile['id'])):
+    if supports_renewal(profile):
         remote_name = remote_for(profile, '')
         renewal_lock = main.__dict__.setdefault('cloud_renewal_locks', {}).setdefault(profile['id'], threading.Lock())
         attempted = False
@@ -350,25 +379,11 @@ def list_cloud(main, profile, directory, cancel, timeout=30, *, folder_id=None, 
                 if readers.is_set():
                     raise RuntimeError('Abgebrochen / Cancelled')
                 if time.monotonic() >= deadline:
-                    raise rejection
+                    raise listing_timeout()
             try:
-                try:
-                    token = expired_access_override(config, remote_name, profile['kind'], digest)
-                except cloud_trash.SafetyError:
-                    raise rejection from None
-                if token is None:
-                    raise rejection
                 attempted = True
-                # The override applies to this command and remote alone. The backend
-                # handles the refresh and persists the new token in the usual way.
-                override = 'RCLONE_CONFIG_' + profile['id'].upper() + '_TOKEN'
-                return query(command, readers, deadline, environment={**environment, override: token},
-                             kind=profile['kind'])
-            except CloudError as error:
-                if error is rejection or not error.access_rejected:
-                    raise
-                raise CloudError('Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Verbindungen erneut anmelden. / Sign in again',
-                                 authentication=True) from None
+                return retry_access(config, profile, remote_name, digest, command, readers,
+                                    deadline, environment, rejection)
             finally:
                 renewal_lock.release()
 

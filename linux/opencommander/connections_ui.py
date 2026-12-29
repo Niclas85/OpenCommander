@@ -16,10 +16,10 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QListW
 from . import cloud_listing, integrations, rclone_runtime, server_connections
 from .controls import ActionRow, size_desktop_dialog
 from .cloud_config import CLOUD_KINDS, CloudSetupError, validate
-from .cloud_trash import environment, relative_path
+from .cloud_trash import configuration_digest, environment, relative_path
 from .filesystem import remote_location
 from .location_preferences import location_identity, smb_location, smb_mount
-from .online_ui import PROVIDERS, mount_path
+from .online_ui import PROVIDERS, mount_path, retry_access, supports_renewal
 from .operations import SafetyError
 from .places_ui import local_provider_kind, provider_icon
 
@@ -58,7 +58,13 @@ def check_cloud(config, profile, cancel, main=None):
         if cancel.is_set() or time.monotonic() >= deadline:
             return 'unavailable'
     try:
-        return _check_cloud_metadata(config, profile, cancel)
+        cache = getattr(main, 'cloud_listings', None)
+        scope = str(config), profile['id']
+        observed = cache.current_binding(scope) if cache is not None else None
+        result = _check_cloud_metadata(config, profile, cancel)
+        if result == 'repair' and observed is not None and not cancel.is_set():
+            cache.reject_binding(scope, observed)
+        return result
     finally:
         lock.release()
 
@@ -91,9 +97,23 @@ def _check_cloud_metadata(config, profile, cancel):
     command = [binary, '--config', str(config), '--ask-password=false', *probe,
                '--contimeout', '4s', '--timeout', '6s',
                '--retries', '1', '--low-level-retries', '1', '--', remote]
+    env = environment()
+    options = {}
+    if supports_renewal(profile):
+        account = profile['id'] + ':'
+        try:
+            digest = configuration_digest(config, account, profile['kind'])
+        except SafetyError:
+            return 'unavailable'
+
+        def recover_access(cancel, deadline, rejection):
+            return retry_access(config, profile, account, digest, command, cancel, deadline, env,
+                                rejection, single_item=True)
+
+        options['recover_access'] = recover_access
     try:
-        row = cloud_listing.query(command, cancel, time.monotonic() + 8, environment=environment(),
-                                  kind=profile['kind'], single_item=True)
+        row = cloud_listing.query(command, cancel, time.monotonic() + 8, environment=env,
+                                  kind=profile['kind'], single_item=True, **options)
         if root and row.get('IsDir') is not True:
             return 'unavailable'
     except cloud_listing.CloudError as error:
