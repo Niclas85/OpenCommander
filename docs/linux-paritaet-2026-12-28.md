@@ -2045,3 +2045,33 @@ Beim ersten Stecklauf wich die Reihenfolge der Orte ab. Beim zweiten stimmte sie
 | nas15-verified | 57ffc77fc1f381639237d909c00dff3814d21a9f | b4e2b60b4900dbf7590f0d1e95b11f3edc621cc163b20db470116a94a5b73fc5 | f125e159345429f042f63d8f90a58c4837193cc74a151ed7d24b2f5d0ac406fc |
 | nas15.py | 57ffc77fc1f381639237d909c00dff3814d21a9f | b4e2b60b4900dbf7590f0d1e95b11f3edc621cc163b20db470116a94a5b73fc5 | 07b2f485170ef1ff3c6fcf46c27c3a59a3073e8a3f44cbbc2d61405fb4b0e881 |
 | ntfs01-details-source | a2f9aac704cf2cfb2ca438c3b1b39c388ed218f3 | 285fa346435f036ddce7c3115c87bf0f66a52a1ebeb03baac7e2637309d535fb | 54a56cf7aa389e0003cc49efe71623cec6bc9ee96e2add73bc0a305e8527ec67 |
+
+## Wiederaufnahme und Quellbereinigung am 29.12.2026
+
+Auswertung vorhandener Ubuntu-Läufe. Jeder Beleg gilt für das angegebene Paket. Die vier GUI-Belege und zwei ergänzenden Prüfberichte zu REC-03 stimmen mit den im Metadatenbericht hinterlegten sechs SHA-256-Werten überein.
+
+**REC-03** Nach Prozessabbruch 1’400 Dateien geprüft, genau ein Abschluss. Datei, Ordner und leerer Ordner nach Veröffentlichung ohne Duplikat abgeschlossen und rückgängig gemacht. Ersetzen mit beiden Versionen fortgesetzt bzw. abgebrochen. Zeitstempel, Zieländerungen und einzelne Unterbrechungsphasen ergänzend durch ext4-Quelltests belegt.
+
+**REC-04** Die Paketkopie von 16 MiB verwendete laut Journal genau 2 MiB mit bestätigter Präfix-Prüfsumme weiter. Ziel und Quelle SHA-256-identisch. Zusätzliche Quellprüfungen zur Fortsetzung im neuen Prozess und zur erneuten Pause während der Präfixprüfung.
+
+**REC-07** Quelle während der Pause bearbeitet. Der Auftrag meldete die Änderung sichtbar, erhielt die bearbeitete Quelle und veröffentlichte kein Ziel.
+
+**REC-10** ext4 auf physisches NTFS nach Neustart erst mit Originalvolume abgeschlossen. Rückgängig stellte die Quelle SHA-256-identisch wieder her. Live-pCloud verweigerte bei geänderter Ziel-ID die Bereinigung trotz identischer Bytes, Grösse und Zeit. Nach Rückkehr der Original-ID schloss derselbe Auftrag ab.
+
+Bei REC-03 wies der frühere Teilbericht noch offene Vergleiche aus. Die spätere Metadatenprüfung auf ext4 mit 84 übereinstimmenden Python-Dateien ergänzt geänderte Bytes bei gleicher Grösse und Zeit sowie den separat geänderten Ordnerzeitstempel. Die Prüfungen umfassten auch fehlende Ordner und Unterordner, die gesicherte alte Version und die vorbereitete Kopie. Konflikte blieben gespeichert. Bei REC-10 bestätigten zwei pCloud-Läufe die gesicherte Quelle nach dem Neustart, einmal mit neu eingebundenem und einmal mit durchgehend eingebundenem Ziel. Die Gegenprobe zur ursprünglichen ID erfolgte im zweiten Lauf. Das deckt keine anbieterübergreifende Verschiebung zwischen Dropbox und Drive ab. REG-QUEUE-08 bleibt teilweise offen.
+
+| Lokaler Beleg (Standarddatei acceptance.json) | Commit | Paket-SHA-256 | Beleg-SHA-256 |
+|---|---|---|---|
+| ordinary-copy-recovery-verification.json | 22470dffccbff2d496150e367815dcf84d54ffc4 | 09b497d00331619ba66e4b6ea9683a62bde34ca4178f35425093a2009138a8d4 | 3638e2b5ba5b7778c9cd2b3b52b856e7892d354db9981746ec84a9d151239d4e |
+| rec03-ordinary-recovery-verification.json | 22470dffccbff2d496150e367815dcf84d54ffc4 | 09b497d00331619ba66e4b6ea9683a62bde34ca4178f35425093a2009138a8d4 | b0b87ff1bce929b0f83b611e7a40765c11940f2b4d30283c9ae06087e71ff1ba |
+| rec03-local-metadata-verification.json | 22470dffccbff2d496150e367815dcf84d54ffc4 | 09b497d00331619ba66e4b6ea9683a62bde34ca4178f35425093a2009138a8d4 | 5545b944657a92bacbc70f3c00e5e5ba3faccb39e5ec7611b425df08292cc865 |
+| recovery-workflows.json | 8a36b49f55cac08f00e320ccfc83876806c60c9c | 9fd9dd1b589565077cf1fddea1ff6580ac9e56a83a5030bbc8ef307448277541 | eecf8f24ff396549a6dcf8f514c6e1addfaf75f03909182be7bb6d5de2667e3a |
+| rec03-abrupt-copy | 8a36b49f55cac08f00e320ccfc83876806c60c9c | 9fd9dd1b589565077cf1fddea1ff6580ac9e56a83a5030bbc8ef307448277541 | d2b136ae01345f2959276607ca9b0568afdec66537e6d90c0bd769ffa172197c |
+| rec03-post-publication | 8a36b49f55cac08f00e320ccfc83876806c60c9c | 9fd9dd1b589565077cf1fddea1ff6580ac9e56a83a5030bbc8ef307448277541 | 6d80439c926669fbd8ffcc92dbcba153a27f2727fa8500b02dcfb8f177918925 |
+| rec07-edited-source | 8a36b49f55cac08f00e320ccfc83876806c60c9c | 9fd9dd1b589565077cf1fddea1ff6580ac9e56a83a5030bbc8ef307448277541 | e7eb9a2942572d95223804bfdbe1f1729dcb7670a8b178970109977de1ed7c85 |
+| REC-10-current-pcloud-cleanup-target-id-verified | 0de1b2a70e6021c402f67122b7b09009ce1ee8f2 | 56af4cdcdb95b7c4441cee02fb88d066b087c4f3eb052d39fbd2bf71d5c34c22 | b56ee1dd4fd818ffff80488dc9d6c416baad25d7dbcc1ac88d50f9f3e6553bb7 |
+| REC-10-pcloud-same-mount-target-reinstated | 0de1b2a70e6021c402f67122b7b09009ce1ee8f2 | 56af4cdcdb95b7c4441cee02fb88d066b087c4f3eb052d39fbd2bf71d5c34c22 | 9db5c35f9a014378707bbd29269a6a67211ff0a6bf2a9f50aadba6de4d2bbb01 |
+| REC-10-fixed-physical-reconnect | 2f7ae39d16d3a76204d4ec3a37e40fc88d67f258 | 577f67056f8a4f879a5d845d5904196d80dfd0b9ce82b0647119a906083daf30 | 900fde7b86f0da59f78b6d511df64d05b8936099a7110e1ba30b1663efbffb73 |
+| rec04-local-prefix | 41a7a3f223b5baddf72b60dced1f617ec6a167d8 | 1ec34dfef41ab73a7b47b2f24aed574593963f0f34c3ae1f73ea12561e141f73 | 3a2c31c02ea5eccf17bbf5eb3d2e0a3312518560777485edfe3ab885a29e16d7 |
+| rec03-resume-replacement | d6e01c2ce08794965231d1485ccc3648023b35cb | 9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19 | e2a49b1e43635ef3c7daa8e8255ebca8339862d8aeb6266862dadcc6a2898fe4 |
+| rec03-cancel-replacement | d6e01c2ce08794965231d1485ccc3648023b35cb | 9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19 | 93415d61a37dffdee3217d90a686349aad8ef0ecda65142c82e7aa4bab58fbad |
