@@ -1349,6 +1349,59 @@ def test_cancel_paused_copy_when_destination_disconnected_retains_checkpoint(fix
     assert file.read_bytes() == b'a' * 2 * 1024**2 and not reopened.history
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux cloud download recovery')
+@pytest.mark.parametrize('cancel', [False, True], ids=['resume', 'cancel'])
+def test_published_cloud_copy_waits_for_original_destination(fixture, monkeypatch, cancel):
+    from opencommander import cloud_read, cloud_trash, resumable_copy
+
+    engine, source, target = fixture
+    file = source / 'online.txt'
+    file.write_bytes(b'Synthetic download')
+    item = dict(Name=file.name, Path=file.name, ID='test-id', IsDir=False, Size=file.stat().st_size)
+    version = dict(scope={'kind': 'onedrive'}, external=False, relative=file.name,
+                   stamp=list(cloud_trash.selection_stamp('synthetic', item)))
+    guards = guards_for([file, target])
+    mounted = dict(root=str(target), filesystem='fuse.rclone', device='test:share')
+    guards[1]['mount'] = mounted
+    mount_identity = resumable_copy.mount_identity
+    connected = True
+
+    def destination_identity(path):
+        if Path(path) != target:
+            return mount_identity(path)
+        return mounted if connected else mount_identity(path)
+
+    monkeypatch.setattr(resumable_copy, 'mount_identity', destination_identity)
+    monkeypatch.setattr(cloud_read, 'verify_transfer', lambda *args: None)
+    job = engine.transfers.create([file], target, 'keep', guards=guards, cloud_sources={str(file): version})
+    with monkeypatch.context() as interrupt:
+        def stop_before_history(*args, **kwargs):
+            raise SystemExit
+        interrupt.setattr(engine, 'record', stop_before_history)
+        with pytest.raises(SystemExit):
+            run(engine, job)
+    assert (target / file.name).read_bytes() == file.read_bytes()
+    assert not any(row.get('records') for row in engine.history)
+
+    connected = False
+    reopened = FileEngine(engine.state_dir)
+    with pytest.raises(resumable_copy.DownloadDestinationOffline):
+        if cancel:
+            discard(reopened, job['id'])
+        else:
+            run(reopened, job)
+    saved = reopened.transfers.get(job['id'])
+    assert saved['status'] == 'paused' and saved['waiting_destination']
+    assert saved.get('cancel_pending', False) == cancel
+    assert not any(row.get('records') for row in reopened.history)
+
+    connected = True
+    run(reopened, job)
+    assert reopened.transfers.finished_card(job['id'])['status'] == 'complete'
+    assert len(reopened.history) == 1 and len(reopened.history[0]['records']) == 1
+    assert (target / file.name).read_bytes() == file.read_bytes()
+
+
 def test_changed_completed_staged_file_is_not_published(fixture):
     engine, source, target = fixture
     folder = source / 'folder'

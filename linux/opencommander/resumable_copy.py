@@ -1008,6 +1008,23 @@ def native_destination(engine, job, index, root, operation, tree=None):
     return record
 
 
+class DownloadDestinationOffline(SafetyError):
+    """A cloud download is waiting for its original destination mount."""
+
+
+def verify_download_destination(job):
+    for guard in job['guards']:
+        expected = guard['mount']
+        if guard['path'] != job['directory'] or not expected:
+            continue
+        current = mount_identity(guard['path'])
+        if not same_volume(expected, current) and (not current or current['root'] != expected['root']):
+            raise DownloadDestinationOffline(
+                'Ziellaufwerk getrennt. Ursprüngliches Ziel wieder verbinden. / '
+                'Destination disconnected. Reconnect the original destination.')
+        verify_mounts([guard])
+
+
 def discard(engine, identifier, *, elapsed=0):
     engine.transfers.request_cancel(identifier)
     try:
@@ -1015,7 +1032,10 @@ def discard(engine, identifier, *, elapsed=0):
     except Exception as error:
         job = engine.transfers.get(identifier)
         if job:
-            job.update(status='blocked', error=str(error))
+            if isinstance(error, DownloadDestinationOffline):
+                block_transfer(job, error)
+            else:
+                job.update(status='blocked', error=str(error))
             engine.transfers.save(job)
         raise
 
@@ -1102,12 +1122,57 @@ def committed_progress(job, operation):
             return None
     files = sum(root['files'] for root in roots)
     progress = dict(receipt['progress'], phase='complete', files_done=files, files_total=files)
+    progress.setdefault('name', '')
     if all(type(root.get('size')) is int and root['size'] >= 0 for root in roots):
         size = sum(root['size'] for root in roots)
         progress.update(bytes_done=size, bytes_total=size)
     else:
         progress.update(bytes_unknown=True, bytes_done=0, bytes_total=0)
     return progress
+
+
+def confirm_published_download(engine, job, operation, elapsed):
+    verify_download_destination(job)
+    if operation is None:
+        operation = new_operation(engine, job)
+        job['operation'] = operation['id']
+        engine.transfers.save(job)
+    reader = engine.fork()
+    reader.transfer_metrics = dict(resume_bytes_checked=0, resume_files_checked=0)
+    for index, root in enumerate(job['roots']):
+        target = Path(root['target'])
+        if target.parent != Path(job['directory']):
+            raise SafetyError('Invalid copy destination')
+        stage = staging_for(job, root)
+        receipt = root.get('publication_receipt') or {}
+        record = next((row for row in operation['records'] if row['destination'] == str(target)), None)
+        if record is not None:
+            if (not record.get('snapshot') or recorded_snapshot(record, target, reader.check_cancel,
+                                                               state=engine.state_dir) != record['snapshot']):
+                raise SafetyError(f'Kopiertes Ziel geändert / Published copy changed: {target}')
+        else:
+            snapshot = verified_publication(root, stage, target) if receipt.get('identity') else None
+            if snapshot is None:
+                verify_published_copy(reader, job, index, target)
+            reader.record(operation, root['source'], target, 'copy', root.get('backup'), cancellable=True,
+                          expected_snapshot=snapshot, expected_identity=receipt.get('identity'),
+                          expected_backup=receipt.get('previous'))
+        if exists(stage) and not root.get('backup'):
+            remove_completed_stage(root, stage)
+        root['status'] = 'done'
+        engine.transfers.save(job)
+    clean_downloads(engine, job)
+    with engine.history_lock:
+        for key in ('error', 'error_key', 'paused'):
+            operation.pop(key, None)
+        finish_history(engine, job, operation)
+    job['completion'] = dict(operation=operation['id'], progress=job.get('progress') or {})
+    engine.transfers.save(job)
+    progress = committed_progress(job, operation)
+    if progress is None:
+        raise SafetyError('Kopierbeleg unvollständig. / Completed copy receipt is incomplete.')
+    engine.transfers.finish(job, 'complete', progress=progress, elapsed=elapsed,
+                            notice='\n'.join(operation.get('warnings', [])))
 
 
 def _discard(engine, identifier, elapsed):
@@ -1121,6 +1186,10 @@ def _discard(engine, identifier, elapsed):
         discard_named(engine.transfers, job)
     extraction = job.get('extraction')
     operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
+    roots = job.get('roots') or []
+    if (job.get('recover_cloud_download') and not job.get('external_unverified') and roots
+            and all(root.get('staging') and root['status'] in ('published', 'done') for root in roots)):
+        return confirm_published_download(engine, job, operation, elapsed)
     if (job.get('move') and operation and len(operation['records']) == len(job.get('roots') or []) == 1
             and operation['records'][0].get('cross_cloud') and not job.get('completion')):
         from .cross_cloud_move import verify_completed
@@ -1235,7 +1304,12 @@ class OneDriveFolderVerificationPending(SafetyError):
 
 def block_transfer(job, error):
     message = str(error)
-    job.update(status='blocked', error=message, last_error=message)
+    offline = isinstance(error, DownloadDestinationOffline)
+    job.update(status='paused' if offline else 'blocked', error=message, last_error=message)
+    if offline:
+        job['waiting_destination'] = True
+    else:
+        job.pop('waiting_destination', None)
     failure = dict(time=time.time(), message=message)
     if key := transfer_error_key(job, error):
         failure['key'] = key
@@ -1251,6 +1325,8 @@ class UploadError(OSError):
 
 
 def transfer_error_key(job, error):
+    if isinstance(error, DownloadDestinationOffline):
+        return 'transfer_error_connection'
     if isinstance(error, ClosedNetworkWriter):
         return 'transfer_writer_closed'
     if isinstance(error, StagingOwnershipError):
@@ -1325,6 +1401,9 @@ def transfer(engine, identifier):
             raise SafetyError(google_documents.MOVE_REQUIRES_ORIGINAL)
         if native_move:
             google_relocation.verify_destination_scope(job.get('target_config'))
+        if job.get('recover_cloud_download'):
+            verify_download_destination(job)
+            job.pop('waiting_destination', None)
         verify_mounts(job['guards'], sources=set(job['sources']))
         if job.get('inventory_stage'):
             from .early_copy import discard_named

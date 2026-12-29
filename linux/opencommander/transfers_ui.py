@@ -331,6 +331,8 @@ class TransferCard(QFrame):
                 state = tr('transfer_state_blocked_compact')
         if self.state in ('paused', 'blocked') and self.job.get('cancel_pending'):
             state = tr('transfer_state_cancelling')
+        if self.state in ('paused', 'blocked') and self.job.get('waiting_destination'):
+            state += ' · ' + tr('connection_reconnect')
         visual_state = 'unconfirmed' if self.upload_unconfirmed else self.state
         if self.title.property('transferState') != visual_state:
             self.title.setProperty('transferState', visual_state)
@@ -1063,7 +1065,8 @@ class TransferOverview(QWidget):
             if pending_cancel or interrupted_download or (awaits_receipt and job['status'] == 'running'):
                 try:
                     if pending_cancel:
-                        job['status'] = 'blocked'
+                        if job['status'] not in ('paused', 'blocked'):
+                            job['status'] = 'blocked'
                     elif interrupted_download:
                         job['progress'] = w.engine.transfers.interrupted_download_progress(job)
                         w.settings.setValue('transfer_manual_pause/' + identifier, True)
@@ -1077,7 +1080,7 @@ class TransferOverview(QWidget):
                     w.retry_transfer_storage_button.show()
                     return
             self.add(job)
-            if automatic and (awaits_receipt or job['status'] == 'blocked' or
+            if automatic and (pending_cancel or awaits_receipt or job.get('waiting_destination') or job['status'] == 'blocked' or
                               w.settings.value('transfer_manual_pause/' + identifier, False, type=bool)):
                 continue
             self.submit(identifier)
