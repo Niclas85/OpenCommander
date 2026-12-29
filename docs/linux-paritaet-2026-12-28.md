@@ -1107,7 +1107,21 @@ Quelltests zu 085 und 136 dient die Prüfsumme von B nur zur Zuordnung.
 
 **REG-XP-028** (74a2afc6, d6a83b8b) Google Drive live mit echter Ordnerverknüpfung. 99 Byte aus zwei Dateien und zwei Unterordnern, 255 Byte am Linkziel ausgeschlossen. Separater Paketlauf mit verweigertem Lesezugriff ergab ein Teilresultat von 40 Byte und genau einen Fehler. Nach gespeicherter Inhaltsprüfung endete der Starter des Live-Laufs mit Status 1 und einer X11-Meldung. Die Ursache blieb offen.
 
-**REG-XP-085 (Teilnachweis)** (83dce09d) NTFS-Testabbild im Quelltest. Alle 200 Datei-IDs stimmten ohne weitere Metadatenabfragen im Indexpfad. Der ältere Paketbericht beschreibt 201 Tabellenzeilen sowie erneutes schreibgeschütztes Einhängen. Die individuellen Protokolle dazu waren beim Abgleich nicht erreichbar.
+**REG-XP-085 (Teilnachweis)** (83dce09d) NTFS-Testabbild im Quelltest. Alle
+200 Datei-IDs stimmten ohne weitere Metadatenabfragen im Indexpfad. Die zwei
+Einzelbelege des Ubuntu-Pakets `17a0822ce2c5106a710cb71dd1290abbc7e2c83a`
+sind wieder verifiziert. Bei beschreibbarer und schreibgeschützter Einbindung
+stimmten je 201 Zeilen mit dem unabhängigen Vergleich von Namen, Metadaten
+und IDs überein. Unicode- und Gross-/Kleinschreibungsvarianten blieben
+unterscheidbar. Die frühere Prüfung nutzte ntfs-3g 2022.10.3 über FUSE
+(`fuseblk`). Die Belege wurden von Elements schreibgeschützt gelesen.
+Eine separate Namensliste ohne Metadaten fehlt in der Linux-Oberfläche.
+
+| Artefakt | SHA-256 |
+| --- | --- |
+| Ubuntu-Paket | `26e031d0824aced4cb572fff21381dda099a9f8e13d8527737c655f461f03f37` |
+| Einzelbeleg beschreibbare Einbindung | `f3b41a55567529da8bf9f0e9a27afc7f94deadfa6e52b2343cbd86338eee36ad` |
+| Einzelbeleg schreibgeschützte Einbindung | `161ef4b1a6e6d3e3ced81c39cf2019228e6725d6058afd75057e6ae835cf0940` |
 
 **REG-XP-091** (650862b8) OneDrive-Adapter über privates FUSE. Eine Datei mit 5 Byte, keine Unterordner und genau ein Fehler für den gelöschten Eintrag. Weder Linkziel noch gelöschter Ordner wurden abgefragt.
 

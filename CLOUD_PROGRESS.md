@@ -97,7 +97,7 @@ bestätigten Abschluss. Dieser Lauf wird im aktuellen Prüfumfang nicht wiederho
 
 [SMB und Abschlussprüfung](docs/linux-paritaet-2026-12-28.md#smb-und-abschlussprüfung) – Fünf Linux-Nachweise für SMB und Übertragungen. Der [spätere Nachtest ohne Schreibcache](docs/linux-paritaet-2026-12-28.md#smb-wiederanlauf-ohne-schreibcache) schloss REG-NAS-25 ab.
 
-[Ordnergrössen und Cloud-Abschlüsse](docs/linux-paritaet-2026-12-28.md#ordnergrössen-und-cloud-abschlüsse) – Sieben frühere Linux-Nachweise für Verknüpfungen, OneDrive-Abschlüsse, iCloud-Miniaturen und Speicherfehler zugeordnet. REG-XP-085 bleibt teilweise offen.
+[Ordnergrössen und Cloud-Abschlüsse](docs/linux-paritaet-2026-12-28.md#ordnergrössen-und-cloud-abschlüsse) – Sieben frühere Linux-Nachweise für Verknüpfungen, OneDrive-Abschlüsse, iCloud-Miniaturen und Speicherfehler zugeordnet. Für REG-XP-085 sind die beiden NTFS-Paketprotokolle mit je 201 Einträgen wieder verifiziert. Die separate Namensliste ohne Metadaten bleibt offen.
 
 [Ablauf nach dem letzten Versuch](docs/linux-paritaet-2026-12-28.md#ablauf-nach-dem-letzten-versuch) – Veraltete Cloud-Listen verschwinden auch nach Ende der Wiederholungen. [REG-XP-087](docs/linux-paritaet-2026-12-28.md#reg-xp-087) führt vorhandene Dropbox- und FUSE-Belege zusammen.
 
