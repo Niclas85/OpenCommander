@@ -200,6 +200,17 @@ keine PulseAudio-Verbindung. Audio und WebP gehörten nicht zu diesem Lauf.
 Der Schlüsselbundtest rief die Brücke separat auf. Die Eingabe im Anmeldedialog,
 ein Rechnerneustart und ein Update aus dem Store bleiben getrennt zu prüfen.
 
+### Abgleich mit der installierten Store-Revision
+
+Am 29. Dezember zeigte `snap list opencommander` auf dem Ubuntu-Testrechner
+`0.3.25rc15`, Revision `4`, Kanal `latest/stable`. Die eingebundenen
+Metadaten nennen `confinement: strict`. Revision 4 deklariert weder
+`password-manager-service` noch `fuse-support`. Der Schlüsselbundnachweis
+oben gilt für das private Entwicklungspaket. Er umfasst den Aufruf der
+mitgelieferten Brücke mit verbundenem `password-manager-service` und
+synthetischen Einträgen. Anmeldung über den App-Dialog und neue direkte
+FUSE-Mounts sind dadurch nicht nachgewiesen.
+
 ## Hinweis bei blockierter FUSE-Einbindung
 
 Der Entwicklungsstand zeigt bei einem lokalen FUSE-Fehler in der
