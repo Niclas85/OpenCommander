@@ -22,7 +22,7 @@ from urllib.parse import urlsplit
 from PySide6.QtCore import Qt, Signal, Slot, QUrl, QTimer, qFormatLogMessage, qInstallMessageHandler
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QApplication, QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
-    QComboBox, QPushButton, QProgressBar, QMessageBox, QWidget, QScrollArea, QGridLayout, QLayout, QSizePolicy, QCheckBox)
+    QComboBox, QMenu, QPushButton, QProgressBar, QMessageBox, QWidget, QScrollArea, QGridLayout, QLayout, QSizePolicy, QCheckBox)
 from .desktop import host_environment
 from .filesystem import remote_location
 from . import rclone_runtime, cloud_vault
@@ -1124,6 +1124,11 @@ class OnlineDialog(QDialog):
         self.copy_browser_button.clicked.connect(self.copy_browser_url)
         self.copy_browser_button.hide()
         layout.addWidget(self.copy_browser_button)
+        self.choose_browser_button = QPushButton()
+        self.choose_browser_button.clicked.connect(self.choose_browser)
+        self.choose_browser_button.hide()
+        layout.addWidget(self.choose_browser_button)
+        self.browser_menu = QMenu(self)
         self.cancel_button = QPushButton(main.tr_key('cancel'))
         self.cancel_button.setObjectName('cancelOnlineLogin')
         self.cancel_button.clicked.connect(self.reject)
@@ -1244,6 +1249,7 @@ class OnlineDialog(QDialog):
         self.google_guide.setText(label('oauth_guide'))
         self.browser_button.setText(label('oauth_show_browser'))
         self.copy_browser_button.setText(label('oauth_copy_link'))
+        self.choose_browser_button.setText(label('open_with'))
         kind = self.provider.currentData()
         self.restart_button.setText(label('icloud_restart' if kind == 'iclouddrive' else 'oauth_restart'))
         if (kind in BROWSER_CLOUDS and not self.pending and not self.state
@@ -1801,6 +1807,47 @@ class OnlineDialog(QDialog):
             return
         self.open_browser_url(self.browser_url, private=True)
 
+    def choose_browser(self):
+        from .integrations import invoke
+        from .ui import Task
+
+        cancel, url = self.cancel, self.browser_url
+
+        def current():
+            return self.pending and self.cancel is cancel and not cancel.is_set() and self.browser_url == url
+
+        if not url or not current():
+            return
+
+        def launch(identifier):
+            if not current():
+                return
+            task = Task(lambda: not cancel.is_set() and invoke('open-sign-in', {'url': url, 'app': identifier}))
+
+            def done(opened, error):
+                if current() and (error or not opened):
+                    self.status.setText(self.main.tr_key('provider_browser_failed'))
+
+            task.signals.result.connect(done, Qt.QueuedConnection)
+            self.main.start_background(task)
+
+        def populate(apps, error):
+            if not current():
+                return
+            self.browser_menu.clear()
+            if error or not apps:
+                self.status.setText(self.main.tr_key('provider_browser_failed'))
+                return
+            for app in apps:
+                action = self.browser_menu.addAction(app['name'].replace('&', '&&'))
+                action.triggered.connect(lambda checked=False, identifier=app['id']: launch(identifier))
+            button = self.choose_browser_button
+            self.browser_menu.popup(button.mapToGlobal(button.rect().bottomLeft()))
+
+        task = Task(lambda: invoke('sign-in-browsers'))
+        task.signals.result.connect(populate, Qt.QueuedConnection)
+        self.main.start_background(task)
+
     def copy_browser_url(self):
         if self.pending and not self.cancel.is_set() and self.browser_url:
             QApplication.clipboard().setText(self.browser_url)
@@ -1812,6 +1859,8 @@ class OnlineDialog(QDialog):
         self.browser_url = None
         self.browser_button.hide()
         self.copy_browser_button.hide()
+        self.choose_browser_button.hide()
+        self.browser_menu.hide()
 
     def open_icloud_web(self):
         if self.pending or self.provider.currentData() != 'iclouddrive':
@@ -1859,6 +1908,8 @@ class OnlineDialog(QDialog):
                     os.environ[key] = value
         if not opened and private and self.browser_url == url and self.pending:
             self.status.setText(self.main.tr_key('provider_browser_failed'))
+            if sys.platform == 'linux':
+                self.choose_browser_button.show()
         elif not opened:
             self.status.setText('Browser konnte nicht geöffnet werden. Bitte Standardbrowser prüfen und erneut versuchen.' if self.de else
                                 'Could not open browser. Check your default browser and try again.')

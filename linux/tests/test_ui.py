@@ -10705,6 +10705,44 @@ def test_browser_signal_runs_on_gui_and_ignores_cancelled_flow(window, monkeypat
     dialog.close()
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='GIO browser registrations')
+def test_pending_sign_in_can_use_registered_browser(window, app, monkeypatch):
+    from opencommander import integrations, online_ui
+
+    launches = []
+    registered = [{'id': 'qa-browser.desktop', 'name': 'QA Browser'}]
+    def invoke(action, identifier=None):
+        if action == 'sign-in-browsers':
+            return registered
+        assert action == 'open-sign-in'
+        launches.append(identifier)
+        return True
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    monkeypatch.setattr(online_ui.QDesktopServices, 'openUrl', lambda _: False)
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.pending = True
+    url = 'http://127.0.0.1:53682/auth?state=' + 'c' * 22
+    dialog.browser_ready(dialog.cancel, url)
+    assert not dialog.choose_browser_button.isHidden()
+    dialog.choose_browser_button.click()
+    wait(app, lambda: bool(dialog.browser_menu.actions()))
+    action = dialog.browser_menu.actions()[0]
+    assert action.text() == 'QA Browser'
+    action.trigger()
+    wait(app, lambda: len(launches) == 1)
+    assert launches == [{'url': url, 'app': 'qa-browser.desktop'}]
+    dialog.reject()
+    assert dialog.choose_browser_button.isHidden()
+    assert not dialog.browser_menu.isVisible()
+    action.trigger()
+    app.processEvents()
+    assert len(launches) == 1
+    dialog.pending = False
+    dialog.close()
+
+
 def test_pending_sign_in_link_can_be_copied_and_cancelled(window, app, monkeypatch, capsys):
     from PySide6.QtCore import qWarning
     from opencommander import online_ui

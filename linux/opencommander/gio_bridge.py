@@ -5,6 +5,7 @@ Only mount metadata and fixed credential errors cross stdout.
 from contextlib import contextmanager
 import json
 import os
+import re
 from pathlib import Path
 import stat
 import sys
@@ -412,6 +413,22 @@ def open_default_file(path):
     return result
 
 
+def sign_in_browsers():
+    return {app.get_id(): app for app in Gio.AppInfo.get_all_for_type('x-scheme-handler/https')
+            if app.get_id() and app.supports_uris() and app.should_show()}
+
+
+def open_sign_in(request):
+    url = request.get('url', '')
+    if not re.fullmatch(r'http://127\.0\.0\.1:53682/auth\?state=[A-Za-z0-9_-]{22}', url):
+        return False
+    app = sign_in_browsers().get(request.get('app'))
+    try:
+        return bool(app and app.launch_uris([url], None))
+    except GLib.Error:
+        return False
+
+
 def main():
     request = json.load(sys.stdin)
     action = request['action']
@@ -422,6 +439,11 @@ def main():
     if action == 'transfer-conflicts':
         from transfer_store import probe_conflicts
         return probe_conflicts(request['id']['directory'], request['id']['names'])
+    if action == 'sign-in-browsers':
+        return [dict(id=identifier, name=app.get_display_name())
+                for identifier, app in sign_in_browsers().items()]
+    if action == 'open-sign-in':
+        return open_sign_in(request['id'])
     if action == 'open-default':
         return open_default_file(request['id'])
     if action == 'scan':

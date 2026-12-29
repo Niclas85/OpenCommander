@@ -163,7 +163,7 @@ def invoke(action='list', identifier='', cancel=None, *, credentials=None):
         timeout = 120  # Includes the desktop's interactive credentials prompt.
     elif action == 'mount':
         timeout = 120  # Includes desktop authorization for an external volume.
-    elif action in ('list', 'scan', 'properties', 'directory-size', 'transfer-conflicts', 'open-default'):
+    elif action in ('list', 'scan', 'properties', 'directory-size', 'transfer-conflicts', 'open-default', 'sign-in-browsers', 'open-sign-in'):
         timeout = 15
     request = {'action': action, 'id': identifier}
     if credentials is not None:
