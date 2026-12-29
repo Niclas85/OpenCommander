@@ -33,6 +33,8 @@ bestätigten Abschluss. Dieser Lauf wird im aktuellen Prüfumfang nicht wiederho
 
 [IPv6 mit Freigabepfad](docs/linux-paritaet-2026-12-28.md#ipv6-mit-freigabepfad) – Im Paket sind Freigabensuche, Einbindung, Dateikopie und Wiederverbinden über echtes SMB auf IPv6-Loopback belegt.
 
+[Cloud-Archivvorschau MEDIA-11](docs/linux-nachweise-2026-12-28/media11-live-cloud-archive.json) – OneDrive, Google Drive, Dropbox, iCloud Drive und pCloud EU im Ubuntu-Paket über echte FUSE-Mounts geprüft. Bildpixel, Schreibschutz, Aufräumen der Vorschaukopien, Einzelextraktion und unveränderte Archivprüfsummen waren bei allen fünf Anbietern bestätigt. Der lokale Test wurde übernommen.
+
 [Vorschau-Bedienung und Zeitformate](docs/linux-paritaet-2026-12-28.md#vorschau-bedienung-und-zeitformate) – Lokalen Paketnachweis für MEDIA-05 ergänzt. JOB-02 aus vorhandenen Paketbelegen und gezielten aktuellen Prüfungen vollständig zugeordnet.
 
 [START-09 ohne optionale Desktop-Komponenten](docs/linux-paritaet-2026-12-28.md#start-09-ohne-optionale-desktop-komponenten) – Drei vorhandene Paketbelege verifiziert und mit gezielten Nachweisen am neueren Paket abgeglichen.

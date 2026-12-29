@@ -1,0 +1,91 @@
+{
+  "case": "MEDIA-11",
+  "status": "passed_live_cloud",
+  "package_commit": "631822ceba4c71d27e0f942f344d9180a2587acf",
+  "package_sha256": "bed54510250a9dd9e308147ac8048a6fd0eeb2f0131d24bb29c932171d4df554",
+  "surface": "Packaged OpenCommander Qt modules, isolated Ubuntu X11 profile, real provider mounts in a private FUSE namespace.",
+  "local_result_reused": true,
+  "google_session": "Existing scoped drive.file QA authorization, no new sign-in.",
+  "providers": [
+    {
+      "case": "MEDIA-11",
+      "delete_disabled": true,
+      "pixels": [
+        "red",
+        "blue"
+      ],
+      "provider": "dropbox",
+      "provider_id_unchanged": true,
+      "real_fuse_mount": true,
+      "remote_sha256": "272269eeb01a415f37e9dc2a7f462d1f06f1897054176f2e648a9949b7b604d7",
+      "selected_extraction_verified": true,
+      "status": "observed",
+      "step_and_close_cleaned_media": true,
+      "synthetic_fixture_removed": true
+    },
+    {
+      "case": "MEDIA-11",
+      "delete_disabled": true,
+      "pixels": [
+        "red",
+        "blue"
+      ],
+      "provider": "onedrive",
+      "provider_id_unchanged": true,
+      "real_fuse_mount": true,
+      "remote_sha256": "6c75364134290efa4dc1782b9f566b10e829bb77fa9d78b24c4821c14dfc3f6f",
+      "selected_extraction_verified": true,
+      "status": "observed",
+      "step_and_close_cleaned_media": true,
+      "synthetic_fixture_removed": true
+    },
+    {
+      "case": "MEDIA-11",
+      "delete_disabled": true,
+      "pixels": [
+        "red",
+        "blue"
+      ],
+      "provider": "drive",
+      "provider_id_unchanged": true,
+      "real_fuse_mount": true,
+      "remote_sha256": "6c75364134290efa4dc1782b9f566b10e829bb77fa9d78b24c4821c14dfc3f6f",
+      "selected_extraction_verified": true,
+      "status": "observed",
+      "step_and_close_cleaned_media": true,
+      "synthetic_fixture_removed": true
+    },
+    {
+      "case": "MEDIA-11",
+      "delete_disabled": true,
+      "pixels": [
+        "red",
+        "blue"
+      ],
+      "provider": "pcloud",
+      "provider_id_unchanged": true,
+      "real_fuse_mount": true,
+      "remote_sha256": "e33a1f7c4b9f7710a6b2e1f9317359b2b0e066d80efd28ddf79fce3455c0c359",
+      "selected_extraction_verified": true,
+      "status": "observed",
+      "step_and_close_cleaned_media": true,
+      "synthetic_fixture_removed": true
+    },
+    {
+      "case": "MEDIA-11",
+      "delete_disabled": true,
+      "pixels": [
+        "red",
+        "blue"
+      ],
+      "provider": "iclouddrive",
+      "provider_id_unchanged": true,
+      "real_fuse_mount": true,
+      "remote_sha256": "809a7a5db0a7f2ffb8ca7a1977066e1b3d8386d5379490105bc3e8d78c483f89",
+      "selected_extraction_verified": true,
+      "status": "observed",
+      "step_and_close_cleaned_media": true,
+      "synthetic_fixture_removed": true
+    }
+  ]
+}
