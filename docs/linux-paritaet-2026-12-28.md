@@ -267,6 +267,31 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Externe Datenträger und iCloud auf Linux
+
+Vorhandene Ubuntu-Nachweise aus den jeweiligen Paketen. In der iCloud-Mount-Prüfung waren die Anbieterangaben simuliert. Der NTFS-Rundweg wurde auf physischer Hardware ausgeführt.
+
+**REG-XP-014** Früherer Paketbericht zu NTFS-3G. Nach schreibgeschütztem Einhängen Erstellungsdatum 31.12.1969 23:59:58 und Änderungsdatum 02.03.2024 15:05:07 UTC korrekt. Datei und Abbild laut Bericht bytegleich. Einzelprotokolle von NTFS-Abbild und Paket derzeit auf Elements nicht erreichbar.
+
+- `17a0822ce2c5106a710cb71dd1290abbc7e2c83a` · Paket-SHA-256 `26e031d0824aced4cb572fff21381dda099a9f8e13d8527737c655f461f03f37`
+
+**REG-XP-094** Zwei lokale schreibgeschützte FUSE-Mounts und synthetische Anbieterangaben. Standard und Drive mit iCloud-Aktionen. Fotos ohne Drive-Aktion. Das Dropbox-Menü blieb verfügbar, beide Dateien bytegleich. Qt prüfte zusätzlich leere, doppelte und unbekannte Dienstangaben.
+
+- `23e92a9d992a1a81e00a3916933b7e1268a7dd5f` · Paket-SHA-256 `aed85c4017beb67f865ffc6f3a4d493efdbca1019ca4fcc979b7d0ef2501902b`
+
+**REG-XP-095** Das extern eingehängte exFAT-Abbild öffnete im aktiven Bereich. Datei und Abbild per SHA-256 geprüft. Der spätere Paketbericht belegt die Rückkehr zum vorherigen Ordner und den Hinweis beim inzwischen entfernten Testabbild. Die Einzelprotokolle für den späteren Lauf sind derzeit nicht erreichbar.
+
+- `10f852eb767ee34af3a141b1fbf0e9690ca7bb08` · Paket-SHA-256 `0fc18e8e12d0a34eb7d8e61947c7f246a5556dc57e28e1ebd3a0f36f9ac4afa3`
+- `df710a7f2e22fd8b73242c8e2a6054262d58f2ff` · Paket-SHA-256 `803c77f672647a8d88cca155ff1bd0ca60b896ae9af5c8640a912b109422f636`
+
+**REG-XP-124** Früherer Paketbericht über Kopie und Ersetzen aus einer privaten SMB2-Freigabe auf die physische WD Elements. Beide Aufträge abgeschlossen. Rückgängig stellte die erste Version wieder her. Quellen und Kontrolle laut Bericht bytegleich. Das Einzelprotokoll liegt auf Elements und ist derzeit nicht erreichbar.
+
+- `4baa9eea977e80acddb539280dda19030f05f84c` · Paket-SHA-256 `b23460ac8fbb644176d257c80c21a18cf56cbbcaad2429cbb3d5e54ec5bed4f8`
+
+**REG-XP-131** Echter USB-NTFS-Lauf mit zwei Verschiebungen einer Unicode-Datei. Beide Rücknahmen nach getrennten Neustarts stellten den ursprünglichen Namen und Inhalt wieder her. Eine unabhängige Ersatzdatei mit denselben Bytes wurde abgelehnt und blieb erhalten.
+
+- `9a7bd9921ca4e22867fa6a21e6c2e7f8b3582b03` · Paket-SHA-256 `5916203a18516a600f67ca5b795bb70b30ed9bb0a0f4819c1d4d90876585cb3c`
+
 ## Linux-Hilfe zur Cloud-Anmeldung
 
 Das deutsche Offline-Handbuch beschreibt die Auswahl eines alternativen
