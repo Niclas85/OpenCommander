@@ -3,6 +3,43 @@
 Der Stand mit 179 historischen Abnahmen und zwölf Ausnahmen bleibt getrennt
 vom aktuellen Nachtest. Die beiden Register enthalten 191 und 300 Zeilen mit Fall-IDs.
 
+## iCloud-Speicher im installierten Linux-Paket
+
+Linux x86_64 0.3.25rc15, GitHub `f5b0c3b73728d1712f35a5dba735827847a2b2ce`,
+lokaler Build `097cc014155ab1d109a787af11b31291400623ff` mit gleichem Baum.
+SHA-256 des Archivs `3de113f6679019f99c1e2fdd80ac4ec74dad462e840e311bccf88145aae0499b`.
+
+Beim früheren Test enthielt die iCloud-Kontoantwort keine Speicherwerte.
+Die zusätzliche Abfrage von Apples `storageUsageInfo` lieferte in der
+bestehenden Sitzung Gesamt- und belegten Speicher in Bytes. Der
+[Kontodienst von PyiCloud](https://github.com/picklepete/pyicloud/blob/master/pyicloud/services/account.py)
+diente als Referenz für den Abruf und die Feldnamen. Es wurde keine
+zusätzliche Bibliothek installiert. Der Endpunkt kann sich ändern.
+
+Sieben automatisierte Prüfungen deckten gültige Angaben, Nullverbrauch,
+überschrittene Kapazität, fehlende und ungültige Werte sowie einen
+Dienstfehler ab. Drei weitere Tests prüften die Ergänzung unvollständiger
+Daten, den Erhalt vorhandener Werte bei Ausfall der Zusatzabfrage und
+das Überspringen des Abrufs bei vollständigen Daten. Keine Ordnersuche.
+
+**Live-Prüfung** über install-local.sh im privaten Xvfb/Openbox-Profil.
+Der erste Steuerungsversuch fand den Menüeintrag über AT-SPI nicht.
+Nach Rechtsklick auf den iCloud-Ort und Tastaturauswahl im Kontextmenü
+zeigte der Eigenschaftendialog eine aktive Verbindung. Eine getrennte
+HTTPS-Abfrage verglich die Anzeige mit den direkt von Apple bezogenen
+Werten in der jeweiligen Anzeigeeinheit.
+
+| Feld | Vergleich | Ergebnis |
+|---|---|---|
+| Speicher gesamt | Gesamtkapazität des iCloud-Kontos | stimmt überein |
+| Belegt | Belegung des iCloud-Kontos | stimmt überein |
+| Frei | Gesamt abzüglich belegt, mindestens null | stimmt überein |
+
+Die App endete regulär mit Status 0. Das temporäre Testprofil lag im
+Arbeitsspeicher. Kontoname, Zugangsdaten und Kapazitäten sind nicht im
+Bericht enthalten. Die übrigen vier Dienste behalten ihre bestehenden
+Live-Belege. Die iCloud-Papierkorbwiederherstellung ist separat offen.
+
 ## FUSE-Sperre beim Öffnen eines gespeicherten FTP-Orts
 
 Zusatzprüfung zu SERVER-07 auf Ubuntu, Linux x86_64 0.3.25rc15,
@@ -283,7 +320,7 @@ in einem frischen Prozess bestätigten nur die unveränderte Kontrolle.
 | Google Drive | bestätigt | identisch | erhalten | alle drei | bestätigt am 29.12. |
 | OneDrive | bestätigt | identisch | erhalten | alle drei | bestätigt am 29.12. |
 | Dropbox | bestätigt | identisch | erhalten | alle drei | bestätigt am 29.12. |
-| iCloud Drive | bestätigt | identisch | erhalten | nicht verfügbar | offen |
+| iCloud Drive | bestätigt | identisch | erhalten | [alle drei im Nachtest](#icloud-speicher-im-installierten-linux-paket) | offen |
 | pCloud EU | bestätigt | identisch | erhalten | alle drei | bestätigt am 29.12. |
 
 Beim ersten iCloud-Upload fehlte die Datei im Ordner. Der Treiber ergänzte

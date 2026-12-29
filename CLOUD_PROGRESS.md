@@ -7,6 +7,11 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[iCloud-Speicher](docs/linux-paritaet-2026-12-28.md#icloud-speicher-im-installierten-linux-paket)
+– Gesamt, belegt und frei im installierten Paket live mit der Apple-Antwort
+abgeglichen. Alle drei Werte stimmten. Bei den anderen vier Anbietern
+lagen diese Belege bereits vor. Kein neuer Hauptfall.
+
 [FUSE-Diagnose](docs/linux-paritaet-2026-12-28.md#fuse-sperre-beim-öffnen-eines-gespeicherten-ftp-orts)
 – Beim Öffnen eines gespeicherten FTP-Orts erkannte das korrigierte Paket
 die lokale Mount-Sperre auch bei fehlender Detailmeldung von rclone.
