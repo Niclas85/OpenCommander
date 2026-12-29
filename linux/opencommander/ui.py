@@ -1359,8 +1359,13 @@ class Pane(QFrame):
                     self.archive_tree.clear()
                 else:
                     self.archive_tree.reveal(archive, entries, prefix, hidden)
-            elif not error and self.tree.model() is self.cloud_tree:
-                self.cloud_tree.set_folders(directory, entries if entries is not None else ())
+            elif self.tree.model() is self.cloud_tree:
+                if getattr(error, 'authentication', False):
+                    self.cloud_tree.invalidate_listing()
+                    self.listed_location = None
+                    self.cloud_rows_expire_at = None
+                elif not error:
+                    self.cloud_tree.set_folders(directory, entries if entries is not None else ())
             changed_hit = False
             if not error:
                 self.listed_location = (directory, archive, prefix)

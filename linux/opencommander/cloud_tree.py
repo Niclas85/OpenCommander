@@ -4,7 +4,7 @@ from pathlib import Path
 import threading
 import unicodedata
 
-from PySide6.QtCore import QModelIndex, Qt
+from PySide6.QtCore import QModelIndex, QSignalBlocker, Qt
 from PySide6.QtGui import QStandardItem, QStandardItemModel
 from PySide6.QtWidgets import QStyle
 
@@ -52,6 +52,17 @@ class CloudFolderModel(QStandardItemModel):
             self.items.clear()
             self.loaded.clear()
             self.clear()
+
+    def invalidate_listing(self):
+        """Keep the current path visible without retaining stale folder identities."""
+        root = self.items[self.root]
+        self.cancel_branch(root.index())
+        for row in range(root.rowCount()):
+            self.forget(root.child(row))
+        root.removeRows(0, root.rowCount())
+        self.loaded.clear()
+        with QSignalBlocker(self.view):
+            self.reveal(self.pane.directory)
 
     def new_item(self, path, name, identity=None):
         item = QStandardItem(self.icon, name)

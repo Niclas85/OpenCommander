@@ -1583,6 +1583,48 @@ def test_connection_actions_upload_to_the_verified_pane(window, app, monkeypatch
     assert source.exists()
 
 
+def test_expired_cloud_login_clears_tree_and_discards_pending_branch(window, app, monkeypatch, cloud_tree_fixture):
+    import threading
+    from opencommander import online_ui
+    from opencommander.cloud_listing import CloudError
+
+    root, projects, leaf, *_ = cloud_tree_fixture
+    pane = window.panes[0]
+    pane.navigate(root)
+    tree = pane.cloud_tree
+    wait(app, lambda: projects in tree.items and pane.model.entries)
+    original = online_ui.list_cloud
+    entered, released = threading.Event(), threading.Event()
+    branch_cancel = []
+
+    def unavailable(main, profile, path, cancel):
+        if path == projects:
+            branch_cancel.append(cancel)
+            entered.set()
+            assert released.wait(10)
+            return original(main, profile, path, cancel)
+        raise CloudError('Stored session rejected', authentication=True)
+
+    monkeypatch.setattr(online_ui, 'list_cloud', unavailable)
+    try:
+        pane.tree.expand(tree.items[projects].index())
+        wait(app, entered.is_set)
+        pane.refresh()
+        wait(app, pane.repair_loading.isVisible)
+        assert not pane.model.entries
+        assert set(tree.items) == {root}
+        assert branch_cancel[0].is_set()
+    finally:
+        released.set()
+    wait(app, lambda: not window.tasks)
+    assert set(tree.items) == {root} and leaf not in tree.items
+    assert pane.directory == root
+    monkeypatch.setattr(online_ui, 'list_cloud', original)
+    pane.refresh()
+    wait(app, lambda: projects in tree.items and pane.model.entries)
+    assert not pane.repair_loading.isVisible()
+
+
 def test_cloud_tree_discards_a_late_branch_after_switching_to_a_local_tab(window, app, monkeypatch, cloud_tree_fixture):
     import threading
     from opencommander import online_ui
