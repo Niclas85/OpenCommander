@@ -12,10 +12,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: 831faf13f8df5e6208a9df686cb0fc2a0094fbc2
-      - name: Check busy and idle disconnect with loopback FTP and FUSE
+          ref: b894e5d587beae492ba80d6dd08e01bc7c24f71b
+      - name: Check French FTP confirmation, Enter cancellation and explicit connect
         env:
-          OPENCOMMANDER_BUILD_COMMIT: 831faf13f8df5e6208a9df686cb0fc2a0094fbc2
+          OPENCOMMANDER_BUILD_COMMIT: b894e5d587beae492ba80d6dd08e01bc7c24f71b
           OPENCOMMANDER_SMOKE_QPA_PLATFORM: xcb
         run: |
           set -euo pipefail
@@ -52,6 +52,8 @@ jobs:
               secret = secrets.token_hex(16)
               auth = DummyAuthorizer()
               auth.add_user('ocqa-ftp',secret,str(remote.parent),perm='elradfmwMT')
+              contacts=[]
+              FTPHandler.on_connect=lambda handler:contacts.append(True)
               FTPHandler.authorizer = auth
               ftp = FTPServer(('127.0.0.1',0),FTPHandler)
               port = ftp.socket.getsockname()[1]
@@ -60,110 +62,35 @@ jobs:
           s=s.replace("sftp://ocqa-sftp@", "ftp://ocqa-ftp@")
           s=s.replace("        # The populated", "        control('FTP is unencrypted', contains=True)\n        print('Visible FTP plaintext notice verified',flush=True)\n        # The populated")
           s=s[:s.index("        dialog = until('SSH identity")] + """        until('FTP confirmation',lambda:window(r'^FTP$'))
-                  control('FTP is unencrypted. Continue?',contains=True)
-                  no,_ = control('No', role=pyatspi.ROLE_PUSH_BUTTON)
-                  until('No is focused',lambda:no.getState().contains(pyatspi.STATE_FOCUSED))
-                  print('FTP confirmation defaults to No on loopback',flush=True)
-                  click(control('Yes',role=pyatspi.ROLE_PUSH_BUTTON)[1])
+                  cancel = until('focused Cancel',lambda:next((node for node,_ in matching('Annuler',role=pyatspi.ROLE_PUSH_BUTTON) if node.getState().contains(pyatspi.STATE_FOCUSED)),None))
+                  key('Return')
+                  until('cancelled',lambda:not window(r'^FTP$'))
+                  assert not contacts
+                  assert not any(m.is_mount() for m in (root / 'profile-online-mounts').glob('oc_*'))
+                  print('French dialog cancelled with Return before any FTP connection',flush=True)
+                  click(control('Connecter',dialog='Online locations',role=pyatspi.ROLE_PUSH_BUTTON)[1])
+                  until('second confirmation',lambda:window(r'^FTP$'))
+                  key('Tab')
+                  until('focused Connect',lambda:any(n.getState().contains(pyatspi.STATE_FOCUSED) for n,_ in matching('Connecter',role=pyatspi.ROLE_PUSH_BUTTON)))
+                  key('Return')
           """+s[s.index("        until('SFTP folder opens"):]
           s=s[:s.index("        trusted_hosts =")] + s[s.index("        mount, ="):]
-          transfers=s[s.index('        def copied('):s.index('        capture = output / \'SERVER-01-transfers')]
 
           s=s[:s.index('        # This disposable')] + """        remember = 'Save password/passphrase in Linux keyring'
-                  assert control(remember)[0].getState().contains(pyatspi.STATE_CHECKED)
+                  assert not contacts
           """ + s[s.index("        click(control('Connect and open'"):]
           s=s.replace("        start(stack, ['openbox']", """        subprocess.run(['gnome-keyring-daemon','--unlock','--components=secrets'],input=os.urandom(16).hex().encode(),capture_output=True,check=True,timeout=8)
                   start(stack, ['openbox']""")
           s=s[:s.index('        report.update(fingerprint')] + """
-                  menus=set()
-                  def action(which):
-                      import re
-                      def windows():
-                          rows=command('xwininfo','-root','-children').splitlines()
-                          return {m[1]:tuple(map(int,m.groups()[1:])) for row in rows if
-                                  (m:=re.search(r'^ *(0x[0-9a-f]+) .*? (\\d+)x(\\d+)[+]([0-9]+)[+]([0-9]+) ',row))}
-                      _, anchor=control('Actions',side='right')
-                      previous=windows()
-                      click(anchor)
-                      def popup():
-                          for wid,(w,h,x,y) in windows().items():
-                              if previous.get(wid)==(w,h,x,y) and wid not in menus:
-                                  continue
-                              if 100<w<550 and 90<h<500 and x<=anchor.x+anchor.width and x+w>=anchor.x and abs(y-anchor.y-anchor.height)<8:
-                                  if 'IsViewable' in command('xwininfo','-id',wid,check=False):
-                                      menus.add(wid)
-                                      return w,h,x,y
-                      try:
-                          w,h,x,y=until('visible Qt actions menu',popup,timeout=4)
-                      except AssertionError:
-                          print('Anchor',anchor.x,anchor.y,anchor.width,anchor.height,'new windows',
-                                [v for wid,v in windows().items() if previous.get(wid)!=v],flush=True)
-                          raise
-                      print('Actions menu',w,h,x,y,which,flush=True)
-                      command('xdotool','mousemove','--sync',str(x+w//2),str(y+h-12 if which=='End' else y+12),'click','1')
-                      if which == 'End':
-                          until('Disconnect confirmation',lambda:matching('Yes',role=pyatspi.ROLE_PUSH_BUTTON))
-                          click(control('Yes',role=pyatspi.ROLE_PUSH_BUTTON)[1])
-                  def verify():
-                      visible_file(download,'right')
-                      assert mount.is_mount()
-                      assert sum(' - fuse.rclone ' in l for l in Path('/proc/self/mountinfo').read_text().splitlines())==1
-                      assert hashlib.sha256((mount/download).read_bytes()).hexdigest()==remote_before[download]
-                      assert config.read_bytes()==config_bytes
-                  def status(expected):
-                      from desktop_drag import nodes
-                      known=[expected,'The connection changed. Reopen the location.','Wait for the current file operation or connection.',
-                             'Disconnecting…','Disconnected. The location is saved.', 'Location is busy and could not be disconnected.']
-                      seen=set()
-                      def probe():
-                          for app in pyatspi.Registry.getDesktop(0):
-                              if not app or 'opencommander' not in app.name.casefold():
-                                  continue
-                              for node in nodes(app):
-                                  try:
-                                      if node.getRole()!=pyatspi.ROLE_LABEL or not node.getState().contains(pyatspi.STATE_SHOWING):
-                                          continue
-                                      values=[node.name or '']
-                                      try:
-                                          values.append(node.queryText().getText(0,-1))
-                                      except Exception:
-                                          pass
-                                      for value in values:
-                                          if value in known and value not in seen:
-                                              seen.add(value)
-                                              print('Status',value,flush=True)
-                                          if value==expected:
-                                              return True
-                                  except Exception:
-                                      continue
-                      until(expected,probe,timeout=18)
-                  verify()
-                  info,=[l.split(' - ')[1].split()[1] for l in Path('/proc/self/mountinfo').read_text().splitlines() if ' - fuse.rclone ' in l]
-                  assert info.partition(':')[:2]==(mount.name, ':')
-                  print('FUSE source identifier matches',info.partition(':')[0]==mount.name,'has option suffix', '{' in info.partition(':')[0],
-                        'prefix matches',info.startswith(mount.name),'directory matches',info.endswith(':/data'),flush=True)
-                  click(visible_file(download,'right')[1])
-                  with (mount/download).open('rb') as busy:
-                      action('End')
-                      print('After confirmation mounted',mount.is_mount(),flush=True)
-                      status('Location is busy and could not be disconnected.')
-                      verify()
-                      assert visible_file(download,'right')[0].getState().contains(pyatspi.STATE_SELECTED)
-                      print('Busy disconnect preserved mount, selected file and config',flush=True)
-                  action('End')
-                  until('idle unmount',lambda:not mount.is_mount(),timeout=25)
-                  status('Disconnected. The location is saved.')
-                  print('Idle disconnect passed',flush=True)
-                  action('Home')
-                  until('remount',lambda:mount.is_mount(),timeout=35)
-                  verify()
-                  assert manifest(remote)==remote_before
-                  print('Reconnect, single FUSE mount and content verified',remote_before,flush=True)
-          """ +transfers+"""        print('FTP upload and download verified',after,flush=True)
+                  assert contacts
+                  assert hashlib.sha256((mount/download).read_bytes()).hexdigest()==remote_before[download]
+                  print('Explicit Connect opened the FTP folder, SHA-256',remote_before[download],flush=True)
                   ftp.close_all()
-
           """+s[s.index('def main():'):]
-          s=s.replace('SFTP transfer stopped','FTP transfer stopped').replace('SFTP folder opens','FTP folder opens')
+          s=s.replace('language=en','language=fr').replace('Server address','Adresse du serveur')
+          s=s.replace("'Connect and open', role=", "'Connecter', dialog='Online locations', role=")
+          s=s.replace('FTP is unencrypted','FTP transmet votre mot de passe')
+          s=s.replace("        remember = 'Save password/passphrase in Linux keyring'", "        remember = 'Enregistrer les identifiants dans le trousseau'")
           p.write_text(s.replace("'SERVER-01'","'SERVER-07'"))
           compile(p.read_text(),str(p),'exec')
           PY
