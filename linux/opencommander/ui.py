@@ -2037,6 +2037,11 @@ class MainWindow(QMainWindow):
             from .cloud_trash import CloudConnectionChanged
             if isinstance(error, CloudConnectionChanged):
                 from .resumable_copy import block_transfer
+                # Older preflight failures were stored only on the job.
+                previous = job.get('error') or job.get('last_error')
+                errors = job.setdefault('errors', [])
+                if previous and (not errors or errors[-1]['message'] != previous):
+                    errors.append({'message': previous})
                 block_transfer(job, error)
             else:
                 job.update(status='blocked', error=str(error))

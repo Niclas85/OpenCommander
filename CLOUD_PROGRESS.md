@@ -2,6 +2,13 @@
 
 ## 29. Dezember 2026
 
+[REG-QUEUE-06](docs/linux-paritaet-2026-12-28.md#reg-queue-06-alle-fortsetzen)
+ist korrigiert. «Alle fortsetzen» bewahrt frühere Fehler, wenn die
+Cloud-Verbindung fehlt. Der Pakettest verwendete ein privates Journal.
+Der gemischte Qt-Test bestätigte den Abschluss der gültigen Übertragung.
+Acht weitere Hauptfälle sind durch [bestehende Übertragungsbelege](docs/linux-paritaet-2026-12-28.md#warteschlange-und-wiederaufnahme-29-12)
+abgedeckt. JOB-12 bleibt teilweise offen.
+
 [TRASH-02, TRASH-03 und TRASH-10](docs/linux-paritaet-2026-12-28.md#papierkorb-abgleich-29-12)
 sind mit gleichwertigen Belegen abgedeckt. Die Paketprotokolle belegen
 Dropbox-Aktualisierung und Wiederherstellung, den Umgang mit alten Listen

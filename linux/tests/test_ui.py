@@ -5523,7 +5523,7 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
         assert source.read_bytes() == b'new data'
 
 
-@pytest.mark.parametrize('resume', ['writeback', 'same_account', 'different_account', 'unknown_namespace'])
+@pytest.mark.parametrize('resume', ['writeback', 'same_account', 'mixed_queue', 'different_account', 'unknown_namespace'])
 def test_external_writeback_move_waits_for_provider_bytes(window, app, monkeypatch, resume):
     from hashlib import sha256
     import json
@@ -5615,9 +5615,29 @@ def test_external_writeback_move_waits_for_provider_bytes(window, app, monkeypat
         wait(app, lambda: result.count() == 1)
         assert isinstance(result.at(0)[0], Cancelled)
         assert window.engine.transfers.get(job['id'])['status'] == 'paused'
-        authorize('renewed-access', 'first-account' if resume == 'same_account' else 'other-account')
+        authorize('renewed-access', 'first-account' if resume in ('same_account', 'mixed_queue') else 'other-account')
         synced.set()
         before = len(requests)
+        if resume == 'mixed_queue':
+            store = window.engine.transfers
+            offline = left.directory / 'Offline.txt'
+            offline.write_bytes(b'untouched')
+            missing = store.create([offline], window.panes[1].directory, 'keep',
+                                   cloud_target={'profile': 'missing', 'scope': {'folder': '', 'kind': 'drive'}})
+            missing.update(status='blocked', error='Previous offline failure')
+            store.save(missing)
+            window.transfers.add(missing)
+            window.resume_button.click()
+            wait(app, lambda: result.count() == 3 and not window.busy)
+            [blocked] = store.jobs()
+            assert blocked['id'] == missing['id'] and blocked['status'] == 'blocked'
+            assert blocked['errors'][-2]['message'] == 'Previous offline failure'
+            assert blocked['errors'][-1]['key'] == 'transfer_error_cloud_binding'
+            assert offline.read_bytes() == b'untouched' and not (window.panes[1].directory / offline.name).exists()
+            assert store.finished_card(job['id'])['status'] == 'complete'
+            assert len(window.engine.history) == 1
+            assert not source.exists() and target.read_bytes() == payload
+            return
         card.resume.click()
         wait(app, lambda: result.count() == 2)
         if resume == 'different_account':
@@ -13475,6 +13495,73 @@ def test_cancel_button_stops_real_copy_and_discards_queue(window, app):
     assert not window.engine.transfers.jobs()
     assert not list(target.directory.iterdir())
     assert first.exists() and second.exists()
+
+
+@pytest.mark.parametrize('scenario', ['failed', 'mixed', 'cloud', 'cloud_source', 'occupied'])
+def test_resume_all_preserves_cancelled_jobs_and_retries_only_saved_work(window, app, scenario):
+    store = window.engine.transfers
+    left, right = (pane.directory for pane in window.panes)
+    binding = {'profile': 'qa-offline', 'scope': {'folder': '', 'kind': 'onedrive'}} if scenario == 'cloud' else None
+
+    def saved(name, status):
+        path = left / name
+        path.write_bytes(name.encode())
+        sources = {str(path): {'profile': 'qa-offline'}} if scenario == 'cloud_source' else None
+        replacements = {}
+        if scenario == 'occupied' and status == 'blocked':
+            from opencommander.transfer_store import probe_conflicts
+            (right / name).write_bytes(b'original approved destination')
+            replacements[str(path)] = probe_conflicts(right, [name])[name]
+        job = store.create([path], right, 'keep', cloud_target=binding, cloud_sources=sources,
+                           replacements=replacements)
+        job.update(status=status)
+        if status == 'blocked':
+            job['error'] = 'Previous QA failure'
+        if status == 'paused':
+            window.settings.setValue('transfer_manual_pause/' + job['id'], True)
+        store.save(job)
+        return job
+
+    cancelled = saved('cancelled.txt', 'queued')
+    store.finish(cancelled, 'cancelled')
+    previous = store.finished_card(cancelled['id'])
+    jobs = [saved('failed.txt', 'blocked')]
+    if scenario == 'mixed':
+        jobs.append(saved('paused.txt', 'paused'))
+    window.resume_saved_transfers(automatic=True)
+    assert window.resume_button.isVisible() and window.resume_button.isEnabled()
+    assert not window.busy
+    if scenario == 'occupied':
+        (right / 'failed.txt').write_bytes(b'unrelated test file')
+    else:
+        assert not list(right.iterdir())
+    window.resume_button.click()
+    wait(app, lambda: not window.busy and not window.operation_queue)
+    assert store.finished_card(cancelled['id']) == previous
+    if scenario == 'occupied':
+        [blocked] = store.jobs()
+        assert blocked['id'] == jobs[0]['id'] and blocked['status'] == 'blocked'
+        assert (right / 'failed.txt').read_bytes() == b'unrelated test file'
+        stage = Path(blocked['roots'][0]['staging'])
+        assert set(right.iterdir()) == {right / 'failed.txt', stage}
+        assert (stage / 'payload').read_bytes() == (left / 'failed.txt').read_bytes()
+        assert not window.engine.history
+    elif scenario.startswith('cloud'):
+        [blocked] = store.jobs()
+        assert blocked['id'] == jobs[0]['id'] and blocked['status'] == 'blocked'
+        assert blocked['errors'][-1]['key'] == 'transfer_error_cloud_binding'
+        assert blocked['errors'][-2]['message'] == 'Previous QA failure'
+        assert window.tr_key('transfer_error_cloud_binding') in window.transfers.cards[blocked['id']].render()
+        assert not list(right.iterdir()) and not window.engine.history
+    else:
+        assert not store.jobs()
+        assert len(window.engine.history) == len(jobs)
+        assert {row['records'][0]['source'] for row in window.engine.history} == {j['sources'][0] for j in jobs}
+        for job in jobs:
+            assert store.finished_card(job['id'])['status'] == 'complete'
+            source = Path(job['sources'][0])
+            assert (right / source.name).read_bytes() == source.read_bytes()
+        assert len(list(right.iterdir())) == len(jobs)
 
 
 def test_unavailable_restored_copy_remains_saved_for_retry(window, app):

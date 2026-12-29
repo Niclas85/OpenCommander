@@ -66,7 +66,7 @@ def check_binding(main, path, version):
     profile = cloud_trash.location(main, path)
     if (profile is None or profile['id'] != version['profile'] or
             cloud_trash.remote_scope(main, profile) != version['scope']):
-        raise SafetyError(cloud_trash.CHANGED)
+        raise cloud_trash.CloudConnectionChanged(cloud_trash.CHANGED)
 
 
 def _verify_icloud_binding(version):

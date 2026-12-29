@@ -78,12 +78,13 @@ def check_binding(main, directory, binding):
     else:
         profile = cloud_trash.location(main, directory)
     if not supports_readback(profile) or profile['id'] != binding['profile']:
-        raise SafetyError(cloud_trash.CHANGED)
+        raise cloud_trash.CloudConnectionChanged(cloud_trash.CHANGED)
     scope = cloud_trash.remote_scope(main, profile)
     relative = Path(directory).relative_to(root_for(main, profile)).as_posix()
     folder = '' if relative == '.' else cloud_trash.relative_path(relative)
-    if (binding['scope']['folder'] != folder or
-            any(binding['scope'].get(field) != value for field, value in scope.items())):
+    if any(binding['scope'].get(field) != value for field, value in scope.items()):
+        raise cloud_trash.CloudConnectionChanged(cloud_trash.CHANGED)
+    if binding['scope']['folder'] != folder:
         raise SafetyError(cloud_trash.CHANGED)
     cloud_trash.verify_scope_config(binding['scope'])
 

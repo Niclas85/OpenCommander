@@ -1343,6 +1343,8 @@ durch diese Kombination abgedeckt. Der historische Zähler bleibt unverändert.
 | [70457d76](https://github.com/Niclas85/OpenCommander/actions/runs/52461411977/job/162290964618) | 1972 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [e218dab3](https://github.com/Niclas85/OpenCommander/actions/runs/52466467575/job/162307566970) | 1976 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [d97ac266](https://github.com/Niclas85/OpenCommander/actions/runs/52467688521/job/162311562967) | 1977 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+| [1f6c2558](https://github.com/Niclas85/OpenCommander/actions/runs/52468674941/job/162314801822) | 1978 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+| [f3145f8c](https://github.com/Niclas85/OpenCommander/actions/runs/52469393567/job/162317123692) | 1979 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 
 Damit ist der Nachtest des zweiten Programmstarts aus dem Repository-Stamm
 auch auf Ubuntu in der CI belegt. Beide Warnungen betreffen den Aufruf von
@@ -1675,3 +1677,109 @@ Die Sichtprüfung erfolgte nach direktem Klick im isolierten X11-Fenster.
 Lokaler Dialogbeleg `details.png` mit SHA-256
 `a957f9cf0b6e021e18e34781595ea0fb9330117e962330302d3d54b347edb689`.
 Kein Live-Löschlauf und kein vollständiger Abschluss von TRASH-11.
+
+## Warteschlange und Wiederaufnahme 29-12
+
+Die folgenden acht Abschlüsse beruhen auf vorhandenen Paketläufen. JOB-12 bleibt teilweise belegt. Die historischen Ubuntu-Wertungen bleiben erhalten. Die Paketstände sind je Nachweis getrennt aufgeführt.
+
+**JOB-01** Ubuntu verifizierte die 80-MiB-Datei und 256 kleine Dateien. Bei der 64-MiB-Einzeldatei blieb die Anzeige vor Veröffentlichung bei 99 %, erst danach 100 %. Der WSL-Beleg ergänzt unbestimmte Planung sowie Bytes, Dateizahlen, Dauer, Rate und Restzeit für beide Kopierarten.
+
+**JOB-03** Vier unabhängige Aufträge erreichten bei Limit 1, 2, 3 und 4 jeweils genau die Obergrenze. Je 2’048 Dateien und vier Abschlüsse geprüft. Limit und Abschlüsse blieben nach Neustart erhalten. Bei Limit 1 warteten drei sichtbare Aufträge und starteten automatisch.
+
+**JOB-06** Während derselben gedrosselten 16-MiB-WebDAV-Kopie auf privatem Loopback reagierten Einstellungen, Werkzeugmenü, persönlicher Testort, lokaler Ordner und Fensterbewegung nach 239, 120, 107, 207 und 12 ms. Quelle unverändert und Kopie abgeschlossen.
+
+**JOB-07** Pause nach 115 ms gespeichert. Die unabhängige Kopie lief weiter. Bei blockierter Ausgabe war die Anforderung sichtbar, die zweite Ansicht bedienbar. Keine neuen Zieldateien während wirksamer Pause, derselbe Auftrag nach Fortsetzen abgeschlossen.
+
+**JOB-08** Aktiven und wartenden Auftrag getrennt abgebrochen, jeweils 800 unabhängige Dateien geprüft. Bei blockierter Ausgabe blieb die Anforderung ohne voreilige Abschlussmeldung sichtbar. Original erhalten und Zwischenstand bereinigt. Offline-Bereinigung siehe REC-11.
+
+**JOB-09** Drei Aufträge mit unveränderten IDs pausiert. Keine weiteren Veröffentlichungen während Pause. Nach Alle fortsetzen maximal ein laufender Auftrag bei Limit 1 und genau ein Abschluss je ID.
+
+**JOB-12** Private lokale Papierkorbaktion vor der WebDAV-Antwort bestätigt, Kopie weiter aktiv. Kontrolle unverändert und unabhängiger Rücklese-Hash identisch. Automatische Listenaktualisierung für diesen Vorgang noch nicht nachgewiesen.
+
+**JOB-13** Wiederholte Pause und Fortsetzung behielten einen Auftrag. Abbruch während des Wechsels erzeugte weder Duplikat noch veröffentlichte Zieldatei.
+
+**REC-11** Abbruch bei getrenntem Testlaufwerk blieb mit Verbindungsaufforderung gespeichert. Nach Wiederanschluss entfernte erst der bestätigte Abbruch den eigenen Zwischenstand. WebDAV bestätigte zusätzlich den Erhalt des 2-MiB-Präfixes während des Ausfalls und die gezielte Bereinigung nach Rückkehr.
+
+**JOB-01 im Detail.** Bei 22 % waren 11 von 48 MiB übertragen, nach 6 s bei 1,8 MiB/s mit 21 s Restzeit. Bei der Gruppe waren nach 16 s 128 von 256 Dateien und 2 von 4 MiB übertragen, bei 127 KiB/s mit 16 s Restzeit. Der WSL-Beleg ergänzt die nativen Abschlussprüfungen.
+
+Commit `41a7a3f223b5baddf72b60dced1f617ec6a167d8` mit Paket-SHA-256 `1ec34dfef41ab73a7b47b2f24aed574593963f0f34c3ae1f73ea12561e141f73`.
+
+Commit `5592f400bf75048d01f913088c9a7db46c14dc7c` mit Paket-SHA-256 `f45c5267946e85e5ae3eafa04a23d9ec0b9cc35b66d2b20939f7340405aed3d0`.
+
+Commit `d6e01c2ce08794965231d1485ccc3648023b35cb` mit Paket-SHA-256 `9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19`.
+
+Die Prüfsummen beziehen sich pro Verzeichnis auf `acceptance.json`, bei Dateinamen auf die genannte Datei. Referenzierte Bildschirmbelege wurden anhand der gespeicherten Prüfsummen abgeglichen.
+
+| Fall | Build | Lokaler Beleg | SHA-256 |
+|---|---|---|---|
+| JOB-01 | 41a7a3f2 | `job01-local-progress` | `019a23a4bd9fb1f876b6cf6adad2802a504b8e13c2d95875ad6624e574fa3690` |
+| JOB-01 | 41a7a3f2 | `job01-local-progress/job01-native.json` | `d8a278b5bea193044d8c16d6723d4bd83c81b0ab2a65c2ee7ef8039084e28ced` |
+| JOB-01 | 41a7a3f2 | `job01-single-publish` | `d23035acbbf875bd9c0b4e2eb555d0c6cf96086e1351b3be82c5a231c51f50bc` |
+| JOB-01 | d6e01c2c | `linux-wsl-d6e01c2-job01-progress-publication.json` | `29194f131be68f045d35ddda10c480f4e6d9239f187e8c439ba13d4be059d19f` |
+| JOB-03 | 41a7a3f2 | `job03-limit-1` | `1a02a8d5853379473fb6e828f1012482d894d2784318da7817133556fd953d18` |
+| JOB-03 | 41a7a3f2 | `job03-limit-2` | `23dfd7b93e21669363768eb8cb0f0cac6f08aef065814017cf8536d8a244b59d` |
+| JOB-03 | 41a7a3f2 | `job03-limit-3` | `2a116ed7a083199f7613a26937ad607db5327416ce1cdf2252704fba2198d818` |
+| JOB-03 | 41a7a3f2 | `job03-limit-4` | `15f61f39d7b0c68fd43c6ff8271f9aa59a6e60f79d607aae8d4f3218e6a6c363` |
+| JOB-03 | 41a7a3f2 | `job03-queue` | `0394bf5ba5cdc863638227904dd83e30ae27ccdb99944178a6ced30a266c35cd` |
+| JOB-06 | 41a7a3f2 | `job06-webdav-responsive` | `bd2514ba9271f8cb2f68401628131c407bc84ed0fed6021a79944bb72106ac39` |
+| JOB-07 | 41a7a3f2 | `job07-independent-copies` | `ca0dd30ee9e5fcb2d83965eda5f59521858694909f7c458860e1d1f860f41eeb` |
+| JOB-07 | 41a7a3f2 | `job07-pause-held` | `f46520a6d8564e4c08537444cb3ed4f4bf84d05fd5ddbe21954283876c6c535a` |
+| JOB-08 | 41a7a3f2 | `job08-active` | `1a578229601e5c1dfe531dbb3f1a180f7ed38192c8697ccb2f087a935526e99a` |
+| JOB-08 | 41a7a3f2 | `job08-held` | `b3e1074d2bdbbca0e583b0036f353835a5b504bed075b00330b12d700189bc4e` |
+| JOB-08 | 41a7a3f2 | `job08-queued` | `dbc8345d7bdd47799be8b2fb197e0046f533d0fa6d690a58a23a08fb1f4c4e1d` |
+| JOB-09 | 41a7a3f2 | `job09-global-resume` | `4bd5fe815b66c152f487237c46ab61cc91b1afb80901f75fef6bb4f76c708376` |
+| JOB-12 | 5592f400 | `job12-current-webdav-private-recovery` | `2ea1e86c7c72261820ab952c60be5b000b9a3bef2818c66d06f8c751c8e55337` |
+| JOB-13 | 41a7a3f2 | `job13-rapid` | `1527b6176aa28d7621580314513065b603d2a3d3fa3d21c65f1cbdea85ab48ef` |
+| REC-11 | 41a7a3f2 | `job08-offline-mount` | `a93705af813935c4762d5f6ddd3d071a764bc06bf996d86130b1b3455113faed` |
+| REC-11 | d6e01c2c | `rec11-private-mount` | `04393041fa8ef8e00d0cf8adbaefc93a5b8e0939f4bb3f6ea6f8d16d53ae6dc3` |
+| REC-11 | d6e01c2c | `rec11-webdav-network-cancel` | `6db6456605ecef6c488bdfccf707bb6ac834dbf73e360b5509e9a0ddaa4acea1` |
+
+## REG-QUEUE-06 Alle fortsetzen
+
+Der Qt-Test mit einem nicht mehr zugeordneten Cloud-Ziel zeigte vor der
+Korrektur, dass der neue Fehler die frühere Meldung ersetzte. Bei fehlender
+Bindung an Quelle oder Ziel erkennt Linux jetzt den Verbindungsfehler und
+übernimmt auch ältere Meldungen aus dem Auftragsfeld in die Fehlerliste.
+Der Benutzer kann die ursprüngliche Verbindung wiederherstellen.
+Ein geänderter Ordner bleibt ein eigener Auswahlkonflikt.
+
+**Qt mit temporärem Auftragsjournal.** Fünf Varianten von
+`test_resume_all_preserves_cancelled_jobs_and_retries_only_saved_work`
+bestanden. Die Schaltfläche war auch bei ausschliesslich fehlgeschlagenen
+und abgebrochenen Aufträgen aktiv. Mit einem zusätzlich pausierten Auftrag
+entstand pro erfolgreicher ID genau ein Historieneintrag. Der abgebrochene
+Auftrag blieb gleich. Bei nachträglich geändertem Ersatzziel blieben die
+fremden Bytes und der eigene Zwischenstand getrennt erhalten. Es gab
+keinen Abschluss. Der erste Testentwurf hatte ohne bestätigten Ersetzungsauftrag
+eine Namensausweichung ausgelöst. Die abschliessende Prüfung verwendet
+die reguläre gespeicherte Zustimmung für die frühere Zielversion.
+
+Die zwei weiteren Varianten `different_account` und `mixed_queue` von
+`test_external_writeback_move_waits_for_provider_bytes` bestanden mit
+simulierten Anbieterantworten. Eine gültige Drive-Übertragung mit erneuertem
+Zugriff schloss unter der bisherigen ID ab. Der zweite Auftrag ohne
+Verbindung blieb gesperrt, seine Datei unverändert. Nur der erste Auftrag
+erschien in der Historie. Keine Live-Konten für diesen Test.
+
+**Paketprüfung.** Lokaler Build `4c944bdb10192ec4caab851d74534cf50234f105`,
+SHA-256 `fdafbaefa3b37926401f170b4ca065b4eb6705ed5f629302a77b7a8177d43f6b`.
+Nach unterbrochener Komprimierung wurde das Archiv aus dem gleichen
+Build-Verzeichnis neu erzeugt. Die Prüfung gegen die inzwischen ergänzte
+Arbeitsmatrix meldete eine Abweichung. Gegen die Matrizen aus dem exakten
+Build-Commit bestanden Paketprüfung und Starttest. Das abschliessende
+Ausgeben des Build-Pfads im separat gestarteten Skriptteil scheiterte
+wegen einer fehlenden Shell-Variable. Archiv, Prüfbericht und SHA-256
+wurden anschliessend unabhängig geprüft.
+
+Die entpackte App startete auf einem privaten X11-Desktop mit zwei
+synthetischen Cloud-Aufträgen. Nach Klick auf «Alle fortsetzen» blieb
+der abgebrochene Auftrag identisch. Der andere blieb unter derselben ID
+gesperrt und bewahrte die frühere Meldung. Ziel und Historie blieben leer.
+Die Statuszeile verwies auf die ursprüngliche Verbindung. Das Journal
+blieb nach dem Schliessen erhalten. Der spätere zusätzliche Qt-Test
+ändert keinen Produktcode.
+
+Lokale Belege mit SHA-256
+
+- `verified.json` – `bf2e3b3074e52b406d58cb9cbcea0847f315dd7b878ac94962b281585da03a26`
+- `resume.png` – `6943f706478d2ce6d2616309a846393489941c31bc7d499ee931d72e8d17f2a5`
