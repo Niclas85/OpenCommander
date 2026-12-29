@@ -7,7 +7,7 @@ permissions:
 jobs:
   volume:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 9
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,8 +20,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$RUNNER_ENVIRONMENT" = github-hosted
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends snapd dbus-user-session gnome-keyring gir1.2-secret-1 imagemagick python3-venv python3-gi libegl1 libgl1 libxkbcommon0 libxcb-cursor0 libarchive13t64 libpulse0 ffmpeg xvfb xauth at-spi2-core openbox python3-pyatspi x11-utils xdotool dbus-x11
+          sudo timeout 120 apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq
+          sudo timeout 120 apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 install -y --no-install-recommends snapd dbus-user-session gnome-keyring python3-venv libegl1 libgl1 libxkbcommon0 libxcb-cursor0 libarchive13t64 libpulse0 xvfb xauth
           scratch=$(mktemp -d "$RUNNER_TEMP/oc-qa.XXXXXXXX")
           xvfb-run -a --server-args="-screen 0 1440x900x24" ./linux/build.sh >"$scratch/build.log" 2>&1 || { tail -20 "$scratch/build.log"; exit 1; }
           sha256sum linux/artifacts/*.tar.gz
