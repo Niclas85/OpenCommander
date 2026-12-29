@@ -6404,6 +6404,7 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
             elif scenario == 'changed_folder':
                 folder['ID'] = 'new-folder-id'
             elif scenario == 'late_collision':
+                old.write_bytes(b'old data')
                 rows[:] = [item]
             elif scenario == 'paused' and not paused:
                 paused = True
@@ -6435,6 +6436,32 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
         monkeypatch.setattr(online_ui, 'mount_profile', mount_profile)
     else:
         monkeypatch.setattr(window, 'transfer_mount_profiles', lambda _guards: [])
+    if scenario in ('mount_after_probe', 'undo_replaced', 'undo_abandoned'):
+        original_stamp = cloud_trash.fresh_stamp
+
+        def staged_stamp(scope, parent, name, cancel, **options):
+            if parent == 'Folder' and name.startswith('.OpenCommanderTransfer-'):
+                assert (destination / name).is_dir()
+                return ['staging-folder', True, -1, '', {}, '']
+            if parent.startswith('Folder/.OpenCommanderTransfer-') and name == 'payload':
+                payload = mount / parent / name
+                assert payload.read_bytes() == source.read_bytes()
+                return ['published:' + str(old), False, payload.stat().st_size, '', {}, '']
+            return original_stamp(scope, parent, name, cancel, **options)
+
+        def publish_graph_stage(_engine, _scope, stage, target, root):
+            assert target == old and not old.exists()
+            assert root['cloud_stage_id'] == 'staging-folder'
+            assert root['cloud_upload_id'] == 'published:' + str(target)
+            (stage / 'payload').rename(target)
+
+        def remove_graph_stage(_engine, _scope, stage, root):
+            assert root['cloud_stage_id'] == 'staging-folder'
+            stage.rmdir()
+
+        monkeypatch.setattr(cloud_trash, 'fresh_stamp', staged_stamp)
+        monkeypatch.setattr(resumable_copy, 'publish_exclusive_onedrive', publish_graph_stage)
+        monkeypatch.setattr(resumable_copy, 'clean_exclusive_onedrive_stage', remove_graph_stage)
     monkeypatch.setattr(window, 'transfer_conflict_choice', choose)
     monkeypatch.setattr(FileEngine, 'report_transfer', report)
     result = QSignalSpy(window.operation_finished)
@@ -6445,6 +6472,12 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
         assert not source.exists()
     else:
         assert source.read_bytes() == b'new data'
+    if scenario == 'late_collision':
+        assert 'The name is already in use' in str(result.at(0)[0])
+        assert old.read_bytes() == b'old data' and not (destination / 'Sample (2).txt').exists()
+        assert not prompts and not window.engine.can_undo
+        assert window.engine.transfers.jobs()[0]['status'] == 'blocked'
+        return
     if scenario == 'undo_abandoned':
         assert str(result.at(0)[0]) == 'Simulated provider disconnect'
         [job] = window.engine.transfers.jobs()
@@ -6455,7 +6488,7 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
         [operation] = FileEngine(window.state_dir).history
         window.engine.history[:] = [operation]
         [record] = operation['records']
-        assert record['cloud_publication']['stamps'] is None
+        assert not (record.get('cloud_publication') or {}).get('stamps')
         undo_count = result.count() + 1
         window.actions['undo'].trigger()
         wait(app, lambda: result.count() == undo_count)
@@ -6494,9 +6527,6 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
         if scenario in ('replace', 'retry_probe'):
             assert prompts == [(source.name, True)]
             target = old
-        elif scenario == 'late_collision':
-            assert not prompts and not old.exists()
-            target = destination / 'Sample (2).txt'
         elif scenario in ('mount_after_probe', 'undo_replaced', 'undo_move_replaced'):
             assert not prompts
             target = old

@@ -138,5 +138,39 @@
       "status": "observed",
       "success_entries": 1
     }
+  },
+  "late_keep_both_conflict": {
+    "baseline": {
+      "package_commit": "6d0554c5113399f053a157e987a7a9ea6d4d1797",
+      "case": "REG-CLOUD-07",
+      "confirmed_provider_conflict_codes": [],
+      "mode": "baseline",
+      "owned_fixture_cleanup": true,
+      "queue_state": "complete",
+      "second_client_item_preserved": false,
+      "status": "observed_regression"
+    },
+    "corrected": {
+      "package_commit": "631822ceba4c71d27e0f942f344d9180a2587acf",
+      "package_sha256": "bed54510250a9dd9e308147ac8048a6fd0eeb2f0131d24bb29c932171d4df554",
+      "packaged_elf_sha256": "d2a0f1cc65c45d297e55adbc84edd88d04c3d4df7cef4374794ab19e0da05f6e",
+      "smoke_passed": true,
+      "alternate_published": true,
+      "case": "REG-CLOUD-07",
+      "confirmed_provider_conflict_codes": [
+        409
+      ],
+      "copy_sha256": "3986eb4aeed5da4c85734baf5abfafc05f07a0d5f3fae611377bb36a651b5c24",
+      "mode": "fixed",
+      "original_and_control_preserved": true,
+      "owned_fixture_cleanup": true,
+      "queue_state": "complete",
+      "second_client_item_preserved": true,
+      "status": "observed",
+      "successful_history_entries": 1,
+      "equivalent_development_commit": "ff3d7d8caa975224ad08f54ce834ece28e84f99b",
+      "focused_automated_passed": 12
+    },
+    "conditions": "OpenCommander chooses (2) after explicit Keep Both. A second client creates that exact name after the last check. The corrected Graph move is rejected and (3) is published."
   }
 }

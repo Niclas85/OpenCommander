@@ -880,7 +880,12 @@ Auftrag fort. Anbieter-ID und SHA-256 blieben erhalten. Der
 Auftrag schloss mit einem Historieneintrag und ohne zweiten
 Graph-Verschiebeaufruf ab. Eine separate Ordnerkopie bestätigte
 außerdem die Anbieter-ID, die SHA-256 der Testdatei und die
-Ordnerstruktur mit leerem Unterordner.
+Ordnerstruktur mit leerem Unterordner. Paket `631822ce`
+schützt auch «Beide behalten», wenn ein zweiter Client den
+Ausweichnamen (2) belegt. Nach HTTP 409 veröffentlicht die App
+unter (3). Beide vorhandenen Dateien und die Kontrolldatei
+blieben erhalten. Die Kopie hatte die erwartete SHA-256 und
+genau einen Historieneintrag.
 [Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-07-onedrive-name-conflict.json).
 
 ### Lokal synchronisierte Ordner unter Ubuntu
