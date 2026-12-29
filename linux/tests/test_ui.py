@@ -7816,6 +7816,57 @@ def test_pcloud_webdav_rename_uses_conditional_move_and_undo(window, app, monkey
         worker.join(timeout=3)
 
 
+@pytest.mark.skipif(__import__('sys').platform != 'linux', reason='Linux volume names')
+@pytest.mark.parametrize('filesystem', ['ntfs3', 'exfat'])
+def test_multi_rename_correct_invalid_volume_preview_and_undo(window, app, monkeypatch, filesystem):
+    from opencommander import transfer_store
+
+    pane = window.active
+    source = pane.directory / 'Grüße.txt'
+    original = source.read_bytes()
+    mount = transfer_store.mount_identity
+
+    def volume(path):
+        identity = mount(path)
+        if path == source.parent:
+            return dict(identity or {}, filesystem=filesystem)
+        return identity
+
+    monkeypatch.setattr(transfer_store, 'mount_identity', volume)
+    pane.table.selectRow(0)
+    window.show_tools('rename')
+    dialog = window.tools_dialog
+    dialog.pattern.setText('[N][E]')
+    dialog.find.setText('Grüße')
+
+    def preview(replacement):
+        dialog.replacement.setText(replacement)
+        assert not dialog.apply_button.isEnabled() and not dialog.results.rowCount()
+        dialog.run_button.click()
+        wait(app, lambda: not dialog.pending)
+
+    preview('Entwurf')
+    assert dialog.apply_button.isEnabled()
+    for replacement in ('COM1', 'Foto?', '🎨' * 126):
+        preview(replacement)
+        assert dialog.status.text() and not dialog.apply_button.isEnabled()
+        assert dialog.plan is None and not dialog.results.rowCount()
+        assert source.read_bytes() == original and not window.engine.history
+
+    target = pane.directory / 'Grüße-冬-🎨.txt'
+    preview(target.stem)
+    assert dialog.apply_button.isEnabled()
+    assert dialog.results.index(0, 0).data() == f'{source.name} → {target.name}'
+    changes = QSignalSpy(window.operation_finished)
+    dialog.apply_button.click()
+    wait(app, lambda: changes.count() == 1 and not dialog.pending)
+    assert changes.at(0)[0] is None and not source.exists() and target.read_bytes() == original
+    dialog.close()
+    window.actions['undo'].trigger()
+    wait(app, lambda: changes.count() == 2 and not window.busy)
+    assert changes.at(1)[0] is None and source.read_bytes() == original and not target.exists()
+
+
 def test_multi_rename_preview_displays_changes_and_invalidates_when_edited(window, app):
     from PySide6.QtCore import QPoint
 
