@@ -5085,3 +5085,28 @@ fünf Anbieter belegt. Die Nachweise stammen aus getrennten
 Linux-Paketen. Die Fälle mit unterschiedlichen Konten und
 Startordnern sind durch kontrollierte Pakettests abgedeckt.
 [Live-Nachweis](linux-nachweise-2026-12-28/cloud-duplicate-dropbox-icloud.json).
+
+### REG-QUEUE-08 mit echten Drive- und Dropbox-Dateien
+
+Paket `ead3f611` ersetzte in beiden Richtungen eine gleichnamige
+synthetische Datei. Drive und Dropbox waren über echte private
+rclone-FUSE-Einbindungen verbunden. Die Transferengine aus
+dem Paket wurde nach dem Speichern der beiden Originale und
+vor der Abschlusskarte kontrolliert unterbrochen. Nach dem
+erneuten Laden der Warteschlange bestätigte Abbrechen in
+beiden Richtungen jeweils eine einzige abgeschlossene Karte
+mit 1 von 1 Dateien.
+
+Einmal Rückgängig stellte in beiden Richtungen die ursprünglichen
+Objekte auf beiden Anbietern wieder her. Eine unabhängige Abfrage
+bestätigte ihre Anbieter-IDs und den Dateiinhalt per SHA-256.
+Die unmarkierten Kontrolldateien behielten ebenfalls IDs und
+Inhalte. Danach war die Historie leer. Beide FUSE-Einbindungen
+und die neu erstellten Testordner wurden bereinigt.
+
+Der Live-Nachtest prüfte die Transferengine und das erneute
+Laden der Warteschlange. Der frühere Paketlauf mit simulierten
+Anbietern prüfte die Abschlusskarte und die Tastaturbedienung
+nach dem Neustart der App. Zusammen decken die Nachweise den
+bisher offenen Punkt in REG-QUEUE-08 ab.
+[Live-Nachweis](linux-nachweise-2026-12-28/reg-queue-08-live.json).

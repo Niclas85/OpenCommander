@@ -682,3 +682,12 @@ kann. Er zeigt den Pakethinweis direkt. Der isolierte Dialoglauf
 aus dem privat entpackten Snap bestätigte den vorhandenen
 Anmeldestand und zwei kurze Öffnungsversuche.
 [Nachweis und Grenze](release/linux/snap.md#direkter-hinweis-vor-dem-backend-start).
+
+### Ersetzen und Rückgängig zwischen Drive und Dropbox
+
+REG-QUEUE-08 ist in beiden Richtungen mit echten FUSE-Einbindungen
+nachgeprüft. Nach kontrollierter Unterbrechung bestätigte die
+Warteschlange genau einen Abschluss mit 1 von 1 Dateien. Einmal
+Rückgängig stellte beide Originale mit ihren Anbieter-IDs und
+übereinstimmenden SHA-256-Werten wieder her.
+[Nachweis](docs/linux-paritaet-2026-12-28.md#reg-queue-08-mit-echten-drive--und-dropbox-dateien).

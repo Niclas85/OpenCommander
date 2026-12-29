@@ -1,0 +1,51 @@
+{
+  "case": "REG-QUEUE-08",
+  "package_commit": "ead3f6111feab2fdda70d84b2ade2632f1c1242e",
+  "package_sha256": "16955977127d329400df807b8c23ef285f290be6b1628c7a9ca1faeaabf16107",
+  "binary_sha256": "57abad33a5a50120d582aa8ca6a5b377aadcb5b6a2ef5dd2adc688f69a25b296",
+  "driver_sha256": "84b8ccdfdf5418a9c2462b5bb14c437d5eb66f7a64ef69b5859ab52f0e1f5ada",
+  "method": "Transfer engine from the verified Ubuntu package, two real FUSE mounts in a private namespace per direction. Controlled interruption after retaining originals, then reopened persisted queue and invoked the ordinary Cancel and Undo functions. The accompanying record contains the earlier package GUI restart proof with simulated providers.",
+  "runs": [
+    {
+      "result": {
+        "cleanup_errors": [],
+        "direction": "drive to dropbox",
+        "interrupted_after_written_proof": true,
+        "original_auth_fixtures_unchanged": true,
+        "persisted_completion_count": 1,
+        "restored_provider_ids": true,
+        "sha256": {
+          "drive_control.txt": "41bb7bde510c47ab14f9ad074f0eb57e9683bd32c00db5abfbebc3b98729357c",
+          "drive_move.txt": "2437c4c7816dd463f580553955810334b6caf9574e367e29267713600090bb78",
+          "dropbox_control.txt": "41bb7bde510c47ab14f9ad074f0eb57e9683bd32c00db5abfbebc3b98729357c",
+          "dropbox_move.txt": "664fc9109804cb29202b9c49b334cc315ed1344d652a36f3b2033f8a32949740"
+        },
+        "status": "passed",
+        "surface": "native Ubuntu packaged transfer engine with two real FUSE mounts",
+        "unchanged_control_files": true
+      },
+      "raw_report_sha256": "9119cd09fc40aa6936d54ee4eb8f71f7e1620ec291fbfb7ea95d7c0035b7938c"
+    },
+    {
+      "result": {
+        "cleanup_errors": [],
+        "direction": "dropbox to drive",
+        "interrupted_after_written_proof": true,
+        "original_auth_fixtures_unchanged": true,
+        "persisted_completion_count": 1,
+        "restored_provider_ids": true,
+        "sha256": {
+          "drive_control.txt": "41bb7bde510c47ab14f9ad074f0eb57e9683bd32c00db5abfbebc3b98729357c",
+          "drive_move.txt": "664fc9109804cb29202b9c49b334cc315ed1344d652a36f3b2033f8a32949740",
+          "dropbox_control.txt": "41bb7bde510c47ab14f9ad074f0eb57e9683bd32c00db5abfbebc3b98729357c",
+          "dropbox_move.txt": "2437c4c7816dd463f580553955810334b6caf9574e367e29267713600090bb78"
+        },
+        "status": "passed",
+        "surface": "native Ubuntu packaged transfer engine with two real FUSE mounts",
+        "unchanged_control_files": true
+      },
+      "raw_report_sha256": "168968978379a1f37bd30f5bc9c0216ec594af1f6e2099fbd57b1de56af7d31e"
+    }
+  ],
+  "cleanup": "Only newly generated test directories; both mounts released and both remote fixtures removed for each run."
+}
