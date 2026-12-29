@@ -6019,6 +6019,97 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
         assert source.read_bytes() == b'new data'
 
 
+def test_cloud_readback_and_local_copies_share_parallel_limit(window, app, monkeypatch):
+    from hashlib import sha256
+    from threading import Event
+    from opencommander import cloud_trash, external_cloud, integrations, resumable_copy, transfer_store, ui
+    from opencommander.operations import FileEngine
+
+    source, target = (pane.directory for pane in window.panes)
+    cloud_source = source / 'Upload.txt'
+    cloud_source.write_bytes(b'Synthetic cloud content')
+    locals_ = [source / f'Local-{index}.txt' for index in range(1, 5)]
+    for path in locals_:
+        path.write_bytes(path.name.encode())
+    mount = window.state_dir.parent / 'cloud-mount'
+    cloud = mount / 'Team'
+    cloud.mkdir(parents=True)
+    uploaded = cloud / cloud_source.name
+    config = window.state_dir / 'shared-rclone.conf'
+    config.write_text('[external]\ntype = drive\ntoken = {"access_token":"fixture","refresh_token":"fixture"}\n')
+    profile = dict(id='external_fixture', name='QA Drive', kind='drive', external=True, readback=True,
+                   mount_root=str(mount), config_path=str(config), remote_base='external:Work')
+    window.external_cloud_profiles = [profile]
+    monkeypatch.setattr(external_cloud, 'discover', lambda: [profile])
+    monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path).is_relative_to(mount))
+    monkeypatch.setattr(integrations, 'invoke', lambda action, request:
+                        transfer_store.probe_conflicts(request['directory'], request['names']))
+    original_mount = transfer_store.mount_identity
+    def mount_identity(path):
+        if Path(path).is_relative_to(mount):
+            return dict(root=str(mount), filesystem='fuse.rclone', device='external:Work')
+        return original_mount(path)
+    monkeypatch.setattr(transfer_store, 'mount_identity', mount_identity)
+    monkeypatch.setattr(resumable_copy, 'mount_identity', mount_identity)
+    started = {p: Event() for p in [cloud_source, *locals_]}
+    release = {p: Event() for p in started}
+
+    def query(command, *_args, **_kwargs):
+        if command[-1] == 'external:Work':
+            return [dict(Name='Team', Path='Team', ID='team', IsDir=True, Size=-1)]
+        assert command[-1] == 'external:Work/Team'
+        if uploaded.is_file():
+            started[cloud_source].set()
+            assert release[cloud_source].wait(15)
+            data = uploaded.read_bytes()
+            return [dict(Name=uploaded.name, Path=uploaded.name, ID='file', IsDir=False, Size=len(data),
+                         Hashes={'SHA-256': sha256(data).hexdigest()})]
+        return []
+
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone-fixture')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', query)
+    original_copy = FileEngine.copy_file
+    def copy(engine, path, destination):
+        if path in locals_ and engine.resuming_copy:
+            started[path].set()
+            assert release[path].wait(15)
+        return original_copy(engine, path, destination)
+    monkeypatch.setattr(FileEngine, 'copy_file', copy)
+    queue = window.transfers
+    queue.parallel.setValue(1)
+    finished = []
+    try:
+        window.transfer(paths=[cloud_source], directory=cloud, on_result=finished.append)
+        wait(app, started[cloud_source].is_set)
+        assert len(queue.active) == 1
+        for path in locals_:
+            window.transfer(paths=[path], directory=target, on_result=finished.append)
+        assert all(not started[path].is_set() for path in locals_)
+        for count in (2, 3, 4):
+            queue.parallel.group.button(count).click()
+            wait(app, started[locals_[count - 2]].is_set)
+            assert len(queue.active) == count
+        assert not started[locals_[3]].is_set()
+        queue.parallel.group.button(1).click()
+        assert len(queue.active) == 4
+        for remaining, path in zip((3, 2, 1), locals_):
+            release[path].set()
+            wait(app, lambda: len(queue.active) == remaining)
+            assert not started[locals_[3]].is_set()
+        release[cloud_source].set()
+        wait(app, started[locals_[3]].is_set)
+        assert len(queue.active) == 1
+    finally:
+        for event in release.values():
+            event.set()
+    wait(app, lambda: not window.busy and len(finished) == 5)
+    assert all(isinstance(result, dict) for result in finished)
+    assert all(card.state == 'complete' for card in queue.cards.values())
+    assert len(window.engine.history) == 5
+    assert uploaded.read_bytes() == cloud_source.read_bytes()
+    assert all((target / path.name).read_bytes() == path.read_bytes() for path in locals_)
+
+
 @pytest.mark.parametrize('resume', ['writeback', 'same_account', 'mixed_queue', 'different_account', 'unknown_namespace'])
 def test_external_writeback_move_waits_for_provider_bytes(window, app, monkeypatch, resume):
     from hashlib import sha256

@@ -267,6 +267,26 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Gemeinsames Limit für lokale und Cloud-Übertragungen
+
+Ergänzung zu JOB-03 im privaten Ubuntu-X11-Profil. Vier lokale Kopien
+und ein Auftrag für ein simuliertes Drive-Ziel liefen über die normale
+Warteschlange. Der Prüfadapter hielt die Bestätigung der veröffentlichten
+Cloud-Datei zurück. Die native Dateiliste und die lokale Schreibroutine
+verwendeten ausschliesslich eigene Testdateien.
+
+Bei den Einstellungen 1 bis 4 belegte der wartende Cloud-Auftrag jeweils
+einen Platz. Beim Senken von 4 auf 1 durften bereits aktive Aufträge
+abschliessen. Der letzte wartende Auftrag startete erst nach abgeschlossener
+Cloud-Bestätigung. Alle fünf Kopien stimmten bytegenau und erschienen je
+einmal in der Historie.
+
+`test_cloud_readback_and_local_copies_share_parallel_limit` bestand als
+X11-Quelltest und mit den Modulen des entpackten Pakets
+`2b9d0c293a72c517f4fe18fc3c1f578852087832` mit SHA-256 `3a03292c01044a9014879df25096f583bad80ec61ca8199bde135109105d10f8`.
+Der Paketversuch benötigte eine explizite Anfangseinstellung auf 1.
+Die Prüfung verwendete keine neue FUSE-Einbindung und kein echtes Cloud-Konto.
+
 ## Freigabemenü und Abbruch
 
 Vorhandene Ubuntu-Paketnachweise anhand der jeweiligen Fallkriterien geprüft. Live-Läufe nutzten eigene Testordner. Die kontrollierten Varianten verwendeten Anbieteradapter. Für CLOUD-10 bleibt der Wechsel zwischen Live-Konten offen.
