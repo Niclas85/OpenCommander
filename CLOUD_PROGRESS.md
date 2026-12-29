@@ -732,6 +732,13 @@ REG-GDOC-05 ist mit echten Anbieter-Mounts abgeschlossen.
 Die DOCX-Rohbytes zweier Exporte unterschieden sich bei
 identischen neun Archiveinträgen. Nach zwei Prozessabbrüchen
 schloss derselbe Auftrag ab. Rückgängig stellte beide
-ursprünglichen IDs und Inhalte wieder her. REG-GDOC-06 bleibt
-für die echte Textänderung am gesicherten Original offen.
+ursprünglichen IDs und Inhalte wieder her. REG-GDOC-06 ist im folgenden Nachtest belegt.
 [Live-Nachweis](docs/linux-paritaet-2026-12-28.md#reg-gdoc-05-mit-zwei-prozessabbrüchen-und-original-ids).
+
+### Wiederaufnahme nach Bearbeitung des gesicherten Google-Dokuments
+
+REG-GDOC-06 ist abgeschlossen. Ein Browser-Edit am gesicherten
+Testdokument wurde per unabhängigem Export bestätigt. Nach Neustart
+blockierte derselbe Auftrag und erhielt die Google-ID sowie die beiden
+Dropbox-Versionen mit ihren ursprünglichen IDs und Bytes.
+[Live-Nachweis](docs/linux-nachweise-2026-12-28/reg-gdoc-06-live.json).

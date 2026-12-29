@@ -5231,7 +5231,20 @@ nach der bestätigten Quellsicherung ebenfalls erreicht. Der
 Drive-Multipart-Aufruf änderte den exportierten Text nicht
 nachweisbar. Die Google Docs API war für die verwendete
 QA-Anwendung deaktiviert und meldete HTTP 403 mit
-`SERVICE_DISABLED`. Die Live-Konfliktprüfung mit bearbeitetem
-Original bleibt offen. Der unveränderte Kontrolllauf ist belegt.
+`SERVICE_DISABLED`. Der folgende Browser-Nachtest deckt die Live-Konfliktprüfung ab. Der unveränderte Kontrolllauf ist belegt.
 [Live-Nachweis](linux-nachweise-2026-12-28/reg-gdoc-05-live.json) ·
 [Google Docs API](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/batchUpdate).
+
+### REG-GDOC-06 mit einer echten Änderung am gesicherten Original
+
+Nach Veröffentlichung des DOCX-Exports in Dropbox und Bestätigung
+der Quellsicherung endete der Testprozess. Der Google-Docs-Editor im
+Browser speicherte einen Zusatz am gesicherten Testdokument. Ein
+unabhängiger Textexport bestätigte den Zusatz an derselben Google-ID.
+
+Beim erneuten Start blockierte das Ubuntu-Paket denselben Auftrag vor
+dem Abschluss. Die Google-ID blieb erhalten. Dropbox behielt sowohl
+den veröffentlichten DOCX-Export als auch die frühere Zieldatei mit
+ihrer jeweiligen ID und unveränderten Bytes. Testobjekte und private
+FUSE-Mounts wurden bereinigt. Der unveränderte Kontrolllauf ist in
+REG-GDOC-05 belegt. [Live-Nachweis](linux-nachweise-2026-12-28/reg-gdoc-06-live.json).

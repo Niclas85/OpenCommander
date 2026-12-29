@@ -1,0 +1,30 @@
+{
+  "package_commit": "3b0d229bafbbcf4b7f3f6223342c6e447f8d89b7",
+  "package_sha256": "e5e6c8a2f77248a4c50eb510ae33261843329eeed5fefbe0f42d18a04f853925",
+  "scope": "Real Drive and Dropbox FUSE. The retained synthetic Google document was edited in the Google Docs browser editor and verified by a fresh text export. Resume loaded the verified Ubuntu package transfer modules in a separate process.",
+  "result": {
+    "case": "REG-GDOC-06",
+    "cleanup_errors": [],
+    "compared_zip_entries": 9,
+    "edit_verified_by_independent_export": true,
+    "edited_native_id_preserved": true,
+    "edited_text_sha256": "55597ba1ddf7820750b3ca4852ba375a96313135346500dc6128850fc0fb58f8",
+    "export_manifest_equal": true,
+    "first_exit_before_destination_write": true,
+    "no_finished_transfer": true,
+    "original_auth_fixtures_unchanged": true,
+    "original_provider_version_unchanged": false,
+    "previous_dropbox_id_preserved": true,
+    "previous_dropbox_sha256": "7d2034fd8808f58c0f32dd41d350b2670e651b99541f0da9a6da2a0c05eb311e",
+    "published_docx_sha256": "ff29bcfd794527dc6c1c744947c07c36960533c6d9df1a952d4b945fde4e4cb7",
+    "published_dropbox_id_preserved": true,
+    "raw_exports_equal": false,
+    "same_job_blocked": true,
+    "second_exit_after_publication_and_retention": true,
+    "status": "passed",
+    "surface": "Ubuntu packaged transfer engine and independent processes; real Drive and Dropbox FUSE"
+  },
+  "driver_sha256": "759ec45e4d1bdeb37d8295b08d90c1f8c6599f31d14c90c75854ae4e06bbda8d",
+  "report_sha256": "f0f33f6c0761cc0987fc0f9bfcd045ac3ebf4f9ec92c193fd79e7c6f3467a6e8",
+  "unchanged_control": "reg-gdoc-05-live.json"
+}
