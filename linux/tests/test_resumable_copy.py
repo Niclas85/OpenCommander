@@ -2585,3 +2585,44 @@ def test_inventory_overlaps_anonymous_copy(fixture, monkeypatch, action):
     assert seen and engine.early_copy is None
     if action != 'unsupported':
         assert seen['stream'].closed
+
+
+@pytest.mark.parametrize('number', [errno.EOPNOTSUPP, errno.EIO, errno.ENOSPC, errno.EACCES])
+def test_queued_provider_sync_result_survives_reopen(fixture, monkeypatch, number):
+    """FILE-12: distinguish missing provider durability support from a failed write."""
+    from opencommander import provider_mounts
+
+    engine, source, target = fixture
+    monkeypatch.setattr(provider_mounts, '_roots', {target})
+    original = source / 'Grüße 東京.webp'
+    original.write_bytes(b'synthetic provider payload')
+    control = target / original.name
+    control.write_bytes(b'existing content')
+    job = engine.transfers.create([original], target, 'keep')
+    sync = os.fsync
+
+    def provider_sync(fd):
+        if target in Path(os.readlink(f'/proc/self/fd/{fd}')).parents:
+            raise OSError(number, 'fixture provider sync')
+        return sync(fd)
+
+    monkeypatch.setattr(os, 'fsync', provider_sync)
+    if number == errno.EOPNOTSUPP:
+        operation = run(engine, job)
+        reopened = FileEngine(engine.state_dir)
+        card = reopened.transfers.finished_card(job['id'])
+        assert card['status'] == 'complete'
+        assert 'Server durability not confirmed' in card['notice']
+        assert reopened.history[-1]['warnings'] == operation['warnings']
+        assert (target / 'Grüße 東京 (2).webp').read_bytes() == original.read_bytes()
+        reopened.undo()
+    else:
+        with pytest.raises(OSError) as error:
+            run(engine, job)
+        assert error.value.errno == number
+        reopened = FileEngine(engine.state_dir)
+        assert reopened.transfers.get(job['id'])['status'] == 'blocked'
+        assert not reopened.transfers.finished_cards() and not reopened.history
+        assert not (target / 'Grüße 東京 (2).webp').exists()
+    assert control.read_bytes() == b'existing content'
+    assert original.read_bytes() == b'synthetic provider payload'
