@@ -622,6 +622,23 @@ belegten Cloud-Exporte bleiben offen.
 
 [Manifeste für alle drei Ziehgesten](linux-nachweise-2026-12-28/file13-nautilus-mixed.json)
 
+### pCloud-Datei und Ordner nach Nautilus
+
+Im Ubuntu-X11-Paket `5a85040` war der eigene pCloud-EU-Testordner
+über einen echten rclone-FUSE-Mount geöffnet. Eine Datei und ein
+Ordner wurden gemeinsam mit Strg nach Nautilus gezogen. Die
+Ordnerstruktur mit einem leeren und einem befüllten Unterordner
+kam vollständig an. Datei, Unterdatei und die bereits vorhandene
+Kontrolldatei am Ziel stimmten per SHA-256.
+
+Ein zweiter Drag einer eigenen Testdatei wurde vor dem Loslassen
+mit Escape abgebrochen. Das Ziel blieb unverändert. Beim
+anschliessenden Rücklesen aus pCloud stimmten die Quellinhalte
+und IDs mit dem Ausgangszustand überein. Die Fortschrittsanzeige
+während der Vorbereitung war in diesem Durchgang nicht belegt.
+
+[Paketnachweis mit Zielmanifest und Prüfsummen](linux-nachweise-2026-12-28/file13-pcloud-nautilus.json)
+
 In der privaten Ubuntu-X11-Sitzung lief die Mausgeste mit den
 eingebetteten Paketmodulen `bc25f57afdbf03214376f7150f3f7a8225014735`, Archiv-SHA-256
 `af7b9b6b8e4a985de04001f0ea39ccb9eb7d30b44a5f1fc26b4fc47aae65f94a`. Je eine ausgewählte Datei und ein Ordner mit verschachtelter

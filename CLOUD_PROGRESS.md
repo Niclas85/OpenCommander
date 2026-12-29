@@ -41,6 +41,8 @@ Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
 [Gemischte Auswahl mit Nautilus](docs/linux-paritaet-2026-12-28.md#gemischte-auswahl-mit-nautilus) – Unter Ubuntu X11 in beide Richtungen kopiert und nach OpenCommander verschoben. Leerer Unterordner und SHA-256 im Paket geprüft.
 
+[pCloud-Datei und Ordner nach Nautilus](docs/linux-paritaet-2026-12-28.md#pcloud-datei-und-ordner-nach-nautilus) – Live-Export mit echtem FUSE-Mount, leerem Unterordner und unveränderten Quell-IDs bestätigt. Der getrennte Escape-Abbruch liess das Ziel unverändert.
+
 [Trefferpfade bei gleichen Dateinamen](docs/linux-paritaet-2026-12-28.md#trefferpfade-bei-gleichen-dateinamen) – Suchtreffer zeigen den unterscheidenden Ordner in einer eigenen Zeile. Öffnen des gewählten Treffers bei 200 Prozent geprüft.
 
 [REG-NAV-01 bei 200 Prozent](docs/linux-paritaet-2026-12-28.md#ordnerverknüpfung-bei-hoher-skalierung) – Lokaler Unicode-Ordneralias und zweiter Dateibereich im Paket geprüft. Die sichtbare Orte-Scrollleiste war mit der Maus bedienbar.
@@ -67,7 +69,7 @@ Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
 [REG-NAS-25](docs/linux-paritaet-2026-12-28.md#geschlossener-schreibzugriff) – Bei einem unerwartet geschlossenen Schreibzugriff prüft Linux die Teilkopie vor einem neuen Versuch erneut. Kontrollierter Pakettest bestanden. Der echte SMB-Nachtest ohne Schreibcache bleibt offen.
 
-[SMB und Abschlussprüfung](docs/linux-paritaet-2026-12-28.md#smb-und-abschlussprüfung) – Fünf Linux-Nachweise für SMB und Übertragungen. REG-NAS-25 bleibt wegen des fehlgeschlagenen Zusatzlaufs ohne Schreibcache offen.
+[SMB und Abschlussprüfung](docs/linux-paritaet-2026-12-28.md#smb-und-abschlussprüfung) – Fünf Linux-Nachweise für SMB und Übertragungen. Der [spätere Nachtest ohne Schreibcache](docs/linux-paritaet-2026-12-28.md#smb-wiederanlauf-ohne-schreibcache) schloss REG-NAS-25 ab.
 
 [Ordnergrössen und Cloud-Abschlüsse](docs/linux-paritaet-2026-12-28.md#ordnergrössen-und-cloud-abschlüsse) – Sieben frühere Linux-Nachweise für Verknüpfungen, OneDrive-Abschlüsse, iCloud-Miniaturen und Speicherfehler zugeordnet. REG-XP-085 bleibt teilweise offen.
 

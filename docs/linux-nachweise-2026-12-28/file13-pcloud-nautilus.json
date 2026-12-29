@@ -1,0 +1,23 @@
+{
+  "case": "FILE-13",
+  "provider": "pCloud EU",
+  "build": "5a8504075642015602c9bf3d382f4d5a1a2f11f7",
+  "package_sha256": "1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001",
+  "surface": "installed Ubuntu X11 package, live pCloud FUSE and Nautilus",
+  "result": "passed",
+  "last_stage": "Escape and provider read-back verified",
+  "fuse_mount_verified": true,
+  "mixed_native_export_verified": true,
+  "empty_child_preserved": true,
+  "destination": {
+    "Mixed Folder": "directory",
+    "Mixed Folder/Nested": "directory",
+    "Mixed Folder/Empty": "directory",
+    "Keep.txt": "d2f5352219419a25b80601ea55c7833c06ed28eaaad3504f531a3e78ddd32eca",
+    "Single.txt": "cb85529488e6a02516c0c5dc85ef5ed644241f462b49ed6ea5dc42fb0dca2a02",
+    "Mixed Folder/Nested/Member.txt": "b1ac8877f7416f1dd263c120a8c9e8ce1c0e930555e3855a3d9397dacd9a0098"
+  },
+  "preparation_status_seen": false,
+  "escape_kept_destination_unchanged": true,
+  "provider_sources_and_ids_preserved": true
+}
