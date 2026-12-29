@@ -1,0 +1,46 @@
+{
+  "commit": "b4dc4f73fba1bd31b3808c9bf680a8b1e7aaef5f",
+  "package_sha256": "6cb1a50dd14b1bac1e4586e183321d39ce73363305e47a87471419240237c986",
+  "application": "embedded Ubuntu Qt package under private X11",
+  "provider": "controlled Apple and rclone responses",
+  "directory_list_requests": 0,
+  "synthetic_settings_unchanged": true,
+  "cases": [
+    {
+      "scenario": "independent partial quotas with temporary name outage",
+      "view_state": "connection_active",
+      "shown": [
+        "8.0 KiB",
+        "1.0 KiB"
+      ],
+      "requests": [
+        "about",
+        "userinfo",
+        "GET:storageUsageInfo",
+        "POST:validate"
+      ]
+    },
+    {
+      "scenario": "authenticated metadata without quota",
+      "view_state": "connection_active",
+      "shown": [],
+      "requests": [
+        "about",
+        "userinfo",
+        "GET:storageUsageInfo",
+        "POST:validate"
+      ]
+    },
+    {
+      "scenario": "explicit session rejection",
+      "view_state": "connection_needs_login",
+      "shown": [],
+      "requests": [
+        "about",
+        "userinfo",
+        "GET:storageUsageInfo",
+        "POST:validate"
+      ]
+    }
+  ]
+}

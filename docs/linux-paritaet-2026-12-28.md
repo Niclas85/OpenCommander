@@ -4871,3 +4871,27 @@ erste Testtreiber hatte den nach erfolgreicher Anmeldung ausgeblendeten
 Dialog nicht wieder geöffnet. Die Wiederverwendung einer vorhandenen
 GVFS-Anmeldung wurde kontrolliert im Qt-Test geprüft.
 [Live-Paketnachweis](linux-nachweise-2026-12-28/smb-saved-account.json).
+
+### Teilantworten bei iCloud-Speichereigenschaften
+
+Der Dialog behält gültige Speicherwerte, wenn eine zweite Abfrage
+nur einzelne Felder liefert. Stimmen überlappende Werte nicht
+überein, werden zwei unvollständige Antworten nicht vermischt.
+Die Abfrage nach dem Kontonamen hat ein festes Zeitlimit.
+Eine vorübergehende Störung dieser Abfrage lässt bestätigte
+Speicherwerte sichtbar. Eine ausdrückliche Ablehnung der Sitzung
+zeigt «Anmeldung erforderlich». Fehlende Felder bleiben
+«Nicht verfügbar». Die Auslassung nicht gelieferter Kontingentfelder
+ist auch in [rclones about-Dokumentation](https://rclone.org/commands/rclone_about/)
+beschrieben.
+
+37 gezielte Quell- und Qt-Tests sowie Paketaudit und Startprüfung
+bestanden. Das Ubuntu-Paket `b4dc4f73` zeigte auf kontrollierten
+Apple- und rclone-Antworten bestätigte Speicherwerte trotz
+vorübergehend fehlendem Kontonamen. Eine erfolgreiche Abfrage ohne
+Kontingent zeigte fehlende Werte. Bei ausdrücklich abgelehnter
+Sitzung zeigte der Dialog den Anmeldehinweis. Der Paketlauf
+öffnete die Eigenschaften über das Kontextmenü des Online-Orts.
+Alle Anfragen betrafen Kontometadaten. Das synthetische Profil
+blieb unverändert.
+[Nachweis](linux-nachweise-2026-12-28/icloud-properties-partial.json).

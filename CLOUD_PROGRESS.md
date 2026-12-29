@@ -602,3 +602,12 @@ den unveränderten Titel und das Wiederöffnen mit dem zweiten Konto.
 Das gilt auch beim Trennen und erneuten Verbinden in derselben
 App- und Desktop-Sitzung.
 [Nachweis](docs/linux-paritaet-2026-12-28.md#bestätigter-kontowechsel-an-einem-gespeicherten-smb-ort).
+
+### Unvollständige Cloud-Eigenschaften
+
+Die iCloud-Eigenschaften behalten bestätigte Speicherwerte bei
+Teilantworten und vorübergehend nicht verfügbarem Kontonamen.
+Ein fehlender Wert wird einzeln gekennzeichnet. Bei einer
+ausdrücklich abgelehnten Sitzung erscheint «Anmeldung erforderlich».
+Der Paketnachtest nutzte kontrollierte Antworten ohne Dateiscan.
+[Nachweis](docs/linux-paritaet-2026-12-28.md#teilantworten-bei-icloud-speichereigenschaften).
