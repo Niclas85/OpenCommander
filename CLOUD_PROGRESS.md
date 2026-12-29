@@ -7,6 +7,8 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Thunar und SFTP in Ubuntu-CI](docs/linux-paritaet-2026-12-28.md#thunar-und-sftp-in-ubuntu-ci) – Vorhandene Paketbelege für Thunar und echte SFTP-Übertragungen über FUSE zugeordnet. Der Cache-off-Nachtest auf SMB bleibt offen.
+
 [WebDAV-Fehlerhistorie und iCloud-Freigabe](docs/linux-paritaet-2026-12-28.md#webdav-fehlerhistorie-und-icloud-freigabe) – Sechs vorhandene Paketnachweise zu Fehlerhistorie und Apple-Freigabe zugeordnet. Reine SCP-Server bleiben offen.
 
 [Nicht unterstütztes Ziehen](docs/linux-paritaet-2026-12-28.md#rückmeldung-bei-nicht-unterstütztem-ziehen) – Der Dateibereich erklärt abgewiesene Text- und Weblink-Angebote in der gewählten App-Sprache.

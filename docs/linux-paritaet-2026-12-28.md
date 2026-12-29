@@ -267,6 +267,34 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Thunar und SFTP in Ubuntu-CI
+
+Die archivierten [Thunar-Protokolle](https://github.com/Niclas85/OpenCommander/actions/runs/52362534462/artifacts/18078528382)
+stammen aus einem Ubuntu-X11-Lauf mit Openbox und Thunar 4.18.8.
+Paket `e1910b1b2d60745ddb1227e6653df1e502fcba5a`, SHA-256 `1273dcdfb04cf13555e8a8ee190a99cfa5ab862cdb8f1ced668884e124057874`.
+Strg-Ziehen kopierte zwei Dateien aus Thunar in OpenCommander.
+Umschalt-Ziehen verschob beide Dateien. Eine einzelne Datei wurde
+aus OpenCommander nach Thunar kopiert. Die Dateimanifeste bestätigten
+die erwarteten SHA-256-Werte. Escape beim Aufklappen eines Ordners und
+beim Scrollen am Rand liess beide Verzeichnisse unverändert. Die beiden
+Bildschirmaufnahmen stimmen mit den protokollierten Prüfsummen überein.
+
+Der [SFTP-Pakettest](https://github.com/Niclas85/OpenCommander/actions/runs/52362534462/artifacts/18078728619)
+derselben CI-Ausführung bestätigte Anmeldung, Einbindung, Upload und
+Download am privaten Testserver. Beide Verzeichnisse enthielten am Ende
+die erwarteten Inhalte. Der Test speicherte kein Passwort.
+
+| Protokoll | SHA-256 |
+|---|---|
+| Thunar-Übergaben | `567b9de32b746f8c3f9a92f4fc3083c294ed47e247b609eb860edef1121d54a6` |
+| Thunar-Abbruch und Scrollen | `b6957df6535f5f796616ac358268cbb6190819365297046d3749f75fb0757008` |
+| SFTP-Upload und -Download | `16f1ff7ef69ff00ebdfc95626b85136edf7c5bfe17d6fcf1c73889ccc8f2605d` |
+
+Der vorhandene Verify-Workflow startet bei Push plattformübergreifende
+Prüfungen. Einen separaten Aufruf für einen neuen SMB-Einzelnachtest
+gibt es in diesem Workflow derzeit nicht. REG-NAS-25 benötigt weiterhin
+den Wiederanlauf über SMB mit rclone-FUSE und deaktiviertem Schreibcache.
+
 ## WebDAV-Fehlerhistorie und iCloud-Freigabe
 
 Vorhandene Ubuntu-Paketläufe mit privatem WebDAV-Server und simulierten Apple-Antworten. AUTH-06 mit echter Gerätebestätigung bleibt separat offen. REG-XP-070 ersetzt keinen NAS-Nachweis für PROP-08.
