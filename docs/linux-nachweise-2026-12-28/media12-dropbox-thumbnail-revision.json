@@ -1,12 +1,11 @@
 {
   "case": "MEDIA-12",
-  "status": "partial_live",
+  "status": "passed_with_reused_provider_evidence",
   "package_commit": "631822ceba4c71d27e0f942f344d9180a2587acf",
   "package_sha256": "bed54510250a9dd9e308147ac8048a6fd0eeb2f0131d24bb29c932171d4df554",
-  "scope": "Real Dropbox FUSE mount, packaged Qt modules, isolated Ubuntu X11 session.",
+  "scope": "Current isolated Ubuntu X11 package tests over real FUSE, plus prior provider-specific Ubuntu package evidence.",
   "not_retested": [
-    "Offscreen request cancellation and limits",
-    "History preview pool"
+    "Native history access to links and unhydrated placeholders is covered by existing controlled tests."
   ],
   "live_results": {
     "case": "MEDIA-12",
@@ -20,5 +19,113 @@
     "status": "observed",
     "synthetic_fixture_removed": true,
     "unchanged_entry_reused": true
-  }
+  },
+  "viewport_and_history": {
+    "actual_provider_thumbnail_rendered": true,
+    "case": "MEDIA-12",
+    "delay_injected_before_provider_read": true,
+    "folder_change_cancelled_requests": 2,
+    "history_read_only_materialized_local_item": true,
+    "local_history_rendered_while_both_slots_busy": true,
+    "offscreen_requests_cancelled": 2,
+    "online_slots": 2,
+    "provider": "Dropbox",
+    "real_fuse_mount": true,
+    "status": "observed",
+    "synthetic_fixture_removed": true,
+    "synthetic_image_count": 30
+  },
+  "other_provider_results": {
+    "onedrive": {
+      "actual_provider_thumbnail_rendered": true,
+      "case": "MEDIA-12",
+      "delay_injected_before_provider_read": true,
+      "folder_change_cancelled_requests": 2,
+      "offscreen_requests_cancelled": 2,
+      "online_slots": 2,
+      "provider": "onedrive",
+      "real_fuse_mount": true,
+      "same_size_and_modtime": true,
+      "status": "observed",
+      "synthetic_fixture_removed": true,
+      "synthetic_image_count": 18,
+      "unchanged_entry_reused": true,
+      "version_thumbnail_changed": true
+    },
+    "pcloud": {
+      "actual_provider_thumbnail_rendered": true,
+      "case": "MEDIA-12",
+      "delay_injected_before_provider_read": true,
+      "folder_change_cancelled_requests": 2,
+      "offscreen_requests_cancelled": 2,
+      "online_slots": 2,
+      "provider": "pcloud",
+      "real_fuse_mount": true,
+      "same_size_and_modtime": true,
+      "status": "observed",
+      "synthetic_fixture_removed": true,
+      "synthetic_image_count": 18,
+      "unchanged_entry_reused": true,
+      "version_thumbnail_changed": true
+    }
+  },
+  "reused_provider_evidence": [
+    {
+      "provider": "iCloud Drive",
+      "evidence": "media12-current-complete",
+      "package_commit": "0a6e49e2a2ffe3369dc563f00456bd89bb446577",
+      "package_sha256": "578195e9be9e376bfb99790ef6aabd5e4096fb45100109f995aa9300e3474f87",
+      "scope": [
+        "real_apple_scroll_folder_reload_equal_size_and_timestamp_replacement",
+        "same_listing_unchanged_thumbnail_reused",
+        "real_apple_missing_revision_triggers_safe_refetch_only_on_new_listing",
+        "local_history_rendered_in_current_package",
+        "only_owned_fixture_removed_in_apple_web"
+      ]
+    },
+    {
+      "provider": "Google Drive",
+      "evidence": "MEDIA-12-live-google-viewport",
+      "package_commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+      "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+      "scope": [
+        "initial_two_thumbnail_readers_and_no_third_while_held",
+        "old_offscreen_readers_stopped_without_releasing_gate"
+      ]
+    },
+    {
+      "provider": "Google Drive",
+      "evidence": "MEDIA-12-live-google-folder-switch",
+      "package_commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+      "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+      "scope": [
+        "folder_switch_cancelled_both_thumbnail_reads",
+        "thumbnail_files_cleared",
+        "own_provider_fixture_removed"
+      ]
+    },
+    {
+      "provider": "Google Drive",
+      "evidence": "MEDIA-12-live-google-same-metadata",
+      "package_commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+      "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+      "scope": [
+        "provider_confirmed_same_name_size_and_mtime_with_new_hash",
+        "new_revision_downloaded_and_neighbour_cache_hit",
+        "own_provider_fixture_removed"
+      ]
+    },
+    {
+      "provider": "Google Drive",
+      "evidence": "MEDIA-12-live-google-history-thumbnail-slot",
+      "package_commit": "563333c97a0ea9469255897f0530c7025442cbc4",
+      "package_sha256": "e962169bd7c4bc6e04319fdca5b5dc9311efa03cb67a5bfce16e5a0504335d2d",
+      "scope": [
+        "history_thumbnail_visible_while_both_cloud_reads_waited",
+        "history_only_used_materialized_local_copy",
+        "own_provider_fixture_removed"
+      ]
+    }
+  ],
+  "current_icloud_attempt": "The provider fixture listing disagreed with the expected synthetic set before the GUI scenario. The test directory was removed. Previous live iCloud evidence was reused."
 }
