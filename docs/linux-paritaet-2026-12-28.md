@@ -368,6 +368,28 @@ Fortschritt.
 - Paket-SHA-256 `9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19`
 - Vorhandene Protokolle in `candidate-d6e01c2.bMkcIu/evidence`. Jeweils `acceptance.json` für `duration-minute`, `duration-hour`, `duration-day` und `job02-live-stall`.
 
+## TRASH-11 mit unabhängiger Übertragung
+
+Im Ubuntu-X11-Paket `5a8504075642015602c9bf3d382f4d5a1a2f11f7`
+blieb ein echter lokaler Kopierauftrag am kontrollierten Lesepunkt
+aktiv. Währenddessen wurde die ausgewählte synthetische Datei in der
+pCloud-Dateiliste per Entf zum Papierkorb verschoben. Der Dialog
+hatte «Abbrechen» als Vorauswahl. Nur die bestätigte Datei verschwand
+aus der Liste. Die unmarkierte Kontrolle blieb sichtbar. Die Historie
+nannte pCloud und enthielt für die bestätigte Aktion keine lokale
+Wiederherstellungskopie.
+
+Nach Freigabe schloss derselbe Kopierauftrag regulär ab. Quelle und
+Zieldatei hatten identischen Inhalt. Die pCloud-Antwort wurde für
+diesen Paralleltest kontrolliert erzeugt. Die separaten Live-Belege
+zur Anbieterwiederherstellung stehen im
+[Live-Test](#live-test-trash-11). Der iCloud-Browserweg und die
+echten Sync-Clients bleiben offen.
+
+- Paket-SHA-256 `1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001`
+- Zieldatei SHA-256 `d0ff60d9d91de15641bd95724b916b8e79f3f968feb4f0bb477cddc7addb2536`
+- Prüfprotokoll `qa-pcloud-parallel-trash.6ADrXZrd/acceptance.json`
+
 ## Rückmeldung bei nicht unterstütztem Ziehen
 
 Ergänzung zu REG-DROP-03. Bietet eine Desktop-App beim Ziehen nur

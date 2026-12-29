@@ -15,6 +15,8 @@ Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
 [Vorschau-Bedienung und Zeitformate](docs/linux-paritaet-2026-12-28.md#vorschau-bedienung-und-zeitformate) – Lokalen Paketnachweis für MEDIA-05 ergänzt. JOB-02 aus vorhandenen Paketbelegen und gezielten aktuellen Prüfungen vollständig zugeordnet.
 
+[TRASH-11 mit unabhängiger Übertragung](docs/linux-paritaet-2026-12-28.md#trash-11-mit-unabhängiger-übertragung) – Die Papierkorbaktion mit kontrollierter pCloud-Antwort lief während einer echten lokalen Kopie. Derselbe Kopierauftrag schloss anschliessend mit identischer Prüfsumme ab.
+
 [Nicht unterstütztes Ziehen](docs/linux-paritaet-2026-12-28.md#rückmeldung-bei-nicht-unterstütztem-ziehen) – Der Dateibereich erklärt abgewiesene Text- und Weblink-Angebote in der gewählten App-Sprache.
 
 [REG-DROP-03](docs/linux-paritaet-2026-12-28.md#ordner-und-datei-gemeinsam-ziehen) – Gemischte Auswahl intern kopiert, verschoben und zurückgenommen. Die vollständigen externen Varianten bleiben offen.
