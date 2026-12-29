@@ -132,14 +132,14 @@ def missing_dropbox_stage_file(state, job, stage, target, cancel):
     return cloud_trash.fresh_stamp(scope, parent, target.name, cancel, allow_missing=True) is None
 
 
-def free_path(binding, source, directory, cancel, *, folder=False, exclusive=False, copy_suffix=''):
+def free_path(binding, source, directory, cancel, *, folder=False, exclusive=False, copy_suffix='', rejected=()):
     names = listing(binding['scope'], cancel)
     if exclusive:
         target = directory / source.name
         if key(source.name) in names or exists(target):
             raise ConflictChanged(NAME_OCCUPIED)
         return target
-    return unique_path(directory, source.name, occupied=names, folder=folder, copy_suffix=copy_suffix)
+    return unique_path(directory, source.name, occupied=set(names).union(rejected), folder=folder, copy_suffix=copy_suffix)
 
 
 def creation_name(job):

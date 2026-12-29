@@ -21,7 +21,7 @@ from .operations import (Cancelled, ConflictChanged, SafetyError, UndoConflict, 
                          fingerprint, history_error_key)
 from .transfer_store import allows_alternate_name, mount_identity, prepare_component_budget, same_volume, verify_drop
 from .platform_support import canonical_path, is_link, native_path, publication_identity
-from .provider_mounts import same_mount
+from .provider_mounts import rclone_mount, same_mount
 
 
 PUBLICATION_LINK = 'publication-link'
@@ -1642,6 +1642,11 @@ def transfer(engine, identifier):
             exclusive_cloud_name = bool(cloud_target and
                                         str(source) in cloud_target.get('exclusive_sources', ()))
             keep_both = allow_alternate_name and replacement is None
+            onedrive_graph_copy = bool(cloud_target and destination_scope['kind'] == 'onedrive'
+                                       and not destination_scope.get('external_config')
+                                       and not move and not creation and replacement is None
+                                       and (exclusive_cloud_name or (sys.platform == 'linux' and not copy_suffix
+                                            and rclone_mount(directory) is not None)))
             expected_snapshot = None
             if root['status'] == 'publishing':
                 # On tracked local filesystems a Keep Both publication cannot
@@ -1651,7 +1656,7 @@ def transfer(engine, identifier):
                 if target.parent != directory:
                     raise SafetyError('Invalid copy destination')
                 local_conflict = keep_both and root.get('track_destination')
-                if exclusive_cloud_name and root.get('cloud_upload_id'):
+                if root.get('cloud_stage_id') and root.get('cloud_upload_id'):
                     existing = cloud_trash.fresh_stamp(destination_scope, destination_scope['folder'],
                                                        target.name, engine.cancel, allow_missing=True)
                     if existing and existing[0] == root['cloud_upload_id']:
@@ -1856,7 +1861,7 @@ def transfer(engine, identifier):
                         root['target'] = str(target)
                     else:
                         replacement = cloud_targets.replacement_stamp(cloud_target, source, target, replacement)
-                if exclusive_cloud_name:
+                if onedrive_graph_copy:
                     stage_stamp = cloud_trash.fresh_stamp(destination_scope, destination_scope['folder'],
                                                            stage.name, engine.cancel)
                     if not stage_stamp[1]:
@@ -1872,7 +1877,8 @@ def transfer(engine, identifier):
                     destination_scope is None and cloud_target is None and
                     archive is None and extraction is None and not job.get('external_unverified')
                 )
-                retry_keep_both = keep_both and root['track_destination']
+                retry_keep_both = (keep_both and root['track_destination']) or (
+                    onedrive_graph_copy and not exclusive_cloud_name)
                 options = {'expected': replacement} if replacement is not None else {}
                 if cloud_target is not None and replacement is not None:
                     options['confirm_replace'] = lambda: cloud_targets.verify_replacement(
@@ -1884,9 +1890,13 @@ def transfer(engine, identifier):
                         verify_mounts(active_guards, sources=(str(source),))
                         if drop is not None:
                             verify_drop(drop, directory, guards=guards_by_path)
-                        target = unique_path(directory, source.name, occupied=rejected,
-                                             folder=stat.S_ISDIR(native_path(stage / 'payload').lstat().st_mode),
-                                             component_budget=component_budget)
+                        if onedrive_graph_copy:
+                            target = cloud_targets.free_path(cloud_target, source, directory, engine.cancel,
+                                                             folder=folder, copy_suffix=copy_suffix, rejected=rejected)
+                        else:
+                            target = unique_path(directory, source.name, occupied=rejected,
+                                                 folder=stat.S_ISDIR(native_path(stage / 'payload').lstat().st_mode),
+                                                 component_budget=component_budget)
                         root['target'] = str(target)
                     if record_publication:
                         known_previous = (root.get('publication_receipt') or {}).get('previous')
@@ -1908,7 +1918,7 @@ def transfer(engine, identifier):
                         root['status'] = 'publishing'
                         store.save(job)
                     try:
-                        if exclusive_cloud_name:
+                        if onedrive_graph_copy:
                             publish_exclusive_onedrive(engine, destination_scope, stage, target, root)
                             backup = None
                         else:
@@ -1943,7 +1953,7 @@ def transfer(engine, identifier):
                 # An unconfirmed creation retries only readback. In particular,
                 # copying an empty directory would recreate a missing target.
                 cloud_targets.verify_empty_creation(target, folder=creation_folder)
-            elif (root['status'] == 'published' and not exclusive_cloud_name and
+            elif (root['status'] == 'published' and not root.get('cloud_stage_id') and
                   not (retain_drive and drive_folder is not None)):
                 verify_published_copy(engine, job, index, target)
             elif root['status'] in ('renamed', 'cleanup'):
@@ -1979,8 +1989,8 @@ def transfer(engine, identifier):
                                         (root['status'] == 'published' or (direct_cloud and root['status'] == 'renamed')))
                 verified_upload = (cloud_readback.verify(engine, job, index, target, destination_scope,
                                                          expected_item_id=root['cloud_upload_id'])
-                                   if confirm_cloud_target and exclusive_cloud_name else None)
-                if verified_upload is not None:
+                                   if confirm_cloud_target and (exclusive_cloud_name or root.get('cloud_stage_id')) else None)
+                if root.get('cloud_stage_id') and verified_upload is not None:
                     wait_for_onedrive_mount(engine, destination_scope, target)
                 cloud_creation = None
                 if creation:
@@ -2045,11 +2055,11 @@ def transfer(engine, identifier):
                         sha256 = store.file(identifier, index, '.')['digest']
                     cloud_readback.remember_publication(engine, record, destination_scope, stamps, sha256=sha256)
             verify_mounts(active_guards, sources=(str(source),))
-            if exclusive_cloud_name:
+            if root.get('cloud_stage_id'):
                 clean_exclusive_onedrive_stage(engine, destination_scope, stage, root)
             root['status'] = 'done'
             store.save(job)
-            if not root.get('backup') and not exclusive_cloud_name:
+            if not root.get('backup') and not root.get('cloud_stage_id'):
                 remove_completed_stage(root, stage)
         engine.report_transfer('complete')
         google_documents.clean_job(engine, job)
