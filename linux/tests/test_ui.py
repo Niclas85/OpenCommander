@@ -4296,6 +4296,107 @@ def test_connections_disconnect_failure_clears_busy(window, app, monkeypatch, tm
 
 
 @pytest.mark.skipif(sys.platform != 'linux', reason='Linux Secret Service')
+def test_pcloud_regional_profiles_keep_separate_saved_account_properties(window, app, monkeypatch, tmp_path):
+    import io
+    import json
+    from opencommander import cloud_account, cloud_listing, cloud_vault, online_ui, properties_ui, rclone_runtime
+    from opencommander.server_connections import write_config
+    from opencommander.ui import human_size
+
+    runtime = tmp_path / 'pcloud-runtime'
+    runtime.mkdir(mode=0o700)
+    monkeypatch.setenv('XDG_RUNTIME_DIR', str(runtime))
+    monkeypatch.setattr(cloud_vault, 'runtime_is_tmpfs', lambda root: root == runtime)
+    monkeypatch.setattr(rclone_runtime, 'binary', lambda: 'rclone-fixture')
+    monkeypatch.setattr(online_ui, 'command_json', lambda *_a, **_kw: pytest.fail('Unexpected new login'))
+    fixtures = {
+        'oc_eu': ('EU Test', 'eapi.pcloud.com', 'eu-account@example.invalid', 8192),
+        'oc_us': ('USA Test', 'api.pcloud.com', 'us-account@example.invalid', 16384),
+    }
+    profiles = [dict(id=key, name=row[0], kind='pcloud') for key, row in fixtures.items()]
+    credentials = {}
+    unavailable = set()
+    quotas = []
+    regional_requests = []
+
+    def keyring(_state, identifier, action, value=None):
+        if action == 'store':
+            credentials[identifier] = value
+            return True
+        assert action == 'lookup'
+        if identifier in unavailable:
+            raise OSError('Private fixture keyring temporarily unavailable')
+        return credentials[identifier]
+
+    def metadata(command, cancel, deadline, *, environment, single_item, kind):
+        assert single_item and kind == 'pcloud'
+        identifier = command[-1].removesuffix(':')
+        assert identifier in fixtures
+        assert Path(command[command.index('--config') + 1]).stem == identifier
+        if 'about' in command:
+            quotas.append(identifier)
+            return {'total': fixtures[identifier][3], 'used': 1024}
+        assert 'config' in command and 'userinfo' in command
+        return {}
+
+    class Opener:
+        def open(self, request, timeout):
+            regional_requests.append(request.host)
+            (identifier, row), = [(key, row) for key, row in fixtures.items() if row[1] == request.host]
+            assert request.get_header('Authorization') == f'Bearer {identifier}_fixture'
+            assert request.type == 'https' and request.selector == '/userinfo'
+            return io.BytesIO(json.dumps({'result': 0, 'email': row[2]}).encode())
+
+    monkeypatch.setattr(cloud_vault, 'credential', keyring)
+    monkeypatch.setattr(cloud_listing, 'query', metadata)
+    monkeypatch.setattr(cloud_account, 'build_opener', lambda *_: Opener())
+    for profile in profiles:
+        identifier = profile['id']
+        path = cloud_vault.begin(window.state_dir, profile)
+        write_config(path, identifier, {'type': 'pcloud', 'hostname': fixtures[identifier][1],
+                                        'token': json.dumps({'access_token': identifier + '_fixture'})})
+        cloud_vault.save(window.state_dir, profile)
+        path.unlink()
+    before = credentials.copy()
+    window.online_profiles = profiles
+    window.save_online_profiles()
+    restarted = type(window)(window.state_dir, window.panes[0].directory, window.panes[1].directory)
+    restarted.show()
+    try:
+        restarted.change_language('en')
+        assert restarted.online_profiles == profiles
+        assert not any(marker in online_ui.private_config(window.state_dir).read_text() for marker in ('api.pcloud.com', '_fixture'))
+        unavailable.add('oc_eu')
+        failed, healthy = [properties_ui.CloudPlaceDialog(restarted, profile) for profile in profiles]
+        try:
+            wait(app, lambda: restarted.tr_key('connection_unavailable') in failed.details.toPlainText()
+                 and fixtures['oc_us'][2] in healthy.details.toPlainText())
+            assert regional_requests == ['api.pcloud.com'] and quotas == ['oc_us']
+            assert restarted.tr_key('connection_needs_login') not in failed.details.toPlainText()
+            assert restarted.tr_key('cloud_total') + '  ' + human_size(16384) in healthy.details.toPlainText()
+        finally:
+            failed.close()
+            healthy.close()
+        unavailable.clear()
+        recovered = properties_ui.CloudPlaceDialog(restarted, profiles[0])
+        try:
+            wait(app, lambda: fixtures['oc_eu'][2] in recovered.details.toPlainText())
+            info = recovered.details.toPlainText()
+            assert restarted.tr_key('cloud_total') + '  ' + human_size(8192) in info
+            assert fixtures['oc_us'][2] not in info
+            assert restarted.tr_key('cloud_free') + '  ' + restarted.tr_key('properties_provider_unknown') in info
+            assert regional_requests == ['api.pcloud.com', 'eapi.pcloud.com'] and quotas == ['oc_us', 'oc_eu']
+            assert credentials == before
+        finally:
+            recovered.close()
+    finally:
+        restarted.close()
+        wait(app, lambda: not restarted.isVisible(), timeout=20)
+        restarted.deleteLater()
+        app.sendPostedEvents(None, QEvent.DeferredDelete)
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux Secret Service')
 def test_cloud_status_during_another_accounts_keyring_lookup(window, app, monkeypatch, tmp_path):
     from concurrent.futures import ThreadPoolExecutor
     from threading import Event

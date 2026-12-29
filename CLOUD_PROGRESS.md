@@ -7,6 +7,8 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[pCloud-Konten in zwei Regionen](docs/linux-paritaet-2026-12-28.md#pcloud-konten-in-zwei-regionen) – EU und USA blieben nach dem Öffnen eines neuen App-Fensters getrennt. Eine simulierte Störung des EU-Schlüsselbundzugriffs betraf nur dieses Konto.
+
 [Rückmeldung beim Auswerfen](docs/linux-paritaet-2026-12-28.md#rückmeldung-beim-auswerfen) – Die App nennt nach einer teilweise bestätigten Trennung die weiter eingebundenen Volumes. Qt- und Paketprüfungen mit simuliertem Gerät.
 
 [Cloud-Verbindungsfehler und Vorschau](docs/linux-paritaet-2026-12-28.md#cloud-verbindungsfehler-und-vorschau) – Acht Linux-Fälle anhand vorhandener Paketprotokolle zu Kontoablehnung, Vorschau und Wiederaufnahme bestätigt.

@@ -267,6 +267,27 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## pCloud-Konten in zwei Regionen
+
+Der Qt-Nachtest verwendet ein EU-Profil und ein USA-Profil mit getrennten
+Anzeigenamen. Beide Sitzungen wurden über die Schlüsselbundschnittstelle
+gespeichert. Vor dem nächsten Fensterstart wurden die flüchtigen
+rclone-Konfigurationen entfernt. Beim Öffnen der Eigenschaften wurden
+sie aus der simulierten Schlüsselbundschnittstelle wiederhergestellt.
+
+Die erste EU-Abfrage scheiterte lokal. Gleichzeitig zeigte die USA-Verbindung
+ihren Kontonamen und 16 KiB Gesamtspeicher vom USA-Testadapter. Nach
+Wiederherstellung des Schlüsselbunds zeigte die EU-Verbindung ihren
+eigenen Namen und 8 KiB. Für den jeweils fehlenden freien Speicher
+blieb die Anzeige «nicht verfügbar». Jeder Host erhielt nur das zugehörige
+Testtoken. Die App startete keinen Anmeldeassistenten, änderte keine
+gespeicherten Zugangsdaten und fragte keine Dateiliste ab.
+
+Quelltest und eingebettete Linux-Paketmodule in privatem X11 bestanden.
+Paket `bd13adea6fb61c3ba50b3de2a7b1a04242227951`, Archiv-SHA-256 `470e873c0446301d3122f91313482bcd28f435f7d8d9d9a8e296023560e72727`.
+Der frühere pCloud-EU-Live-Nachweis bleibt im Bericht erhalten.
+Ein echtes USA-Konto war bei dieser Prüfung nicht beteiligt.
+
 ## Rückmeldung beim Auswerfen
 
 Bei einer nur teilweise bestätigten Trennung zeigt die Linux-App die
