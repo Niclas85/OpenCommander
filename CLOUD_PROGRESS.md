@@ -17,7 +17,7 @@ bestätigten Abschluss. Dieser Lauf wird im aktuellen Prüfumfang nicht wiederho
 | GitHub-Abgleich | Alle sechs Referenzbranches und acht benannten Commits abgeglichen. Die späteren macOS-Commits bis `cd469e65` ändern nur Release-Videos. | Stand der sechs Referenzbranches entspricht weiterhin dem dokumentierten Abgleich. |
 | Cloud-Anmeldung | Direkte Online-Orte, gespeicherte Profile, erneuerte Live-Zugänge bei Google und OneDrive. Getrennte Konten sowie Rückkehr des Schlüsselbunds mit Testprofilen belegt. [Anmeldungsnachweise](docs/linux-paritaet-2026-12-28.md#zwei-konten-nach-neustart-des-schlüsselbunds) | Google prüft den erweiterten Datenzugriff. Ein echter Widerruf am neuen Stand und der vollständige Rechnerneustart sind separat offen. |
 | Cloud-Eigenschaften | Alle fünf Anbieter live mit Kontozuordnung und Speicherwerten geprüft. Kontrollierte Teilantworten zeigen fehlende Werte und erhalten bestätigte Werte. [iCloud-Paketnachweis](docs/linux-nachweise-2026-12-28/icloud-properties-partial.json) | pCloud USA wurde mit einer kontrollierten Anbieterantwort geprüft. Der Live-Zugang war pCloud EU. |
-| Anbieter-Papierkorb | Alle fünf direkten Online-Orte mit Testdatei, Ordner und Wiederherstellung geprüft. iCloud wurde über Apples Schnittstelle wiederhergestellt. [Paketnachweis](docs/linux-paritaet-2026-12-28.md#icloud-papierkorb-im-installierten-linux-paket) | iCloud-Wiederherstellung im Browser sowie installierte Sync-Clients mit Platzhaltern und ausstehenden Uploads sind separat offen. |
+| Anbieter-Papierkorb | Alle fünf direkten Online-Orte mit Testdatei, Ordner und Wiederherstellung geprüft. iCloud wurde über Apples Schnittstelle wiederhergestellt. [Paketnachweis](docs/linux-paritaet-2026-12-28.md#icloud-papierkorb-im-installierten-linux-paket) | Für den iCloud-Browserweg fehlt eine bestätigte Apple-Websitzung. Native Online-Platzhalter sind für diese Anbieter unter Linux nicht verfügbar. Der separate Dropbox-Uploadtest im synchronisierten Unterordner setzt einen eingerichteten Desktop-Client voraus. |
 | Verbindungen und FUSE | SMB/NAS, SFTP, FTP/FTPS und WebDAV mit Paketbelegen. SCP unterstützt einzelne Dateien mit bekanntem Pfad. Native FUSE-Einbindungen sind im privaten Mount-Namespace belegt. [Verbindungen](docs/linux-paritaet-2026-12-28.md#gespeicherte-sftp--ftp--und-ftps-verbindungen) | Für SCP-Verzeichnisnavigation und fortsetzbare Transfers steht SFTP zur Verfügung. |
 | Übertragungen und Datenträger | Gemeinsames Limit 1–4 im Paket mit kontrolliertem Cloud-Ziel. Wiederaufnahme live bei OneDrive und SMB. NTFS/exFAT/ext4, USB sowie Drag-and-drop mit Nautilus und Thunar haben getrennte Nachweise. [Transferlimit](docs/linux-paritaet-2026-12-28.md#gemeinsames-limit-für-lokale-und-cloud-übertragungen), [Nautilus](docs/linux-paritaet-2026-12-28.md#file-13-mit-nautilus-unter-x11-und-wayland) | Das ausdrücklich ausgenommene Auswerfen eines Mediums mit zwei Partitionen bleibt ausserhalb des Prüfumfangs. |
 | Oberfläche und Hilfe | Deutsche und englische Offline-Hilfe, 20 App-Sprachen und bestehende Online-Hilfe-Einstiege belegt. Die Cloud-Anleitung und die neue OneDrive-Hilfe sind im Entwicklungsbranch gebaut und geprüft. [Online-Hilfe](docs/linux-paritaet-2026-12-28.md#online-anleitung-zu-den-fünf-linux-cloud-diensten) | Der aktualisierte Website-Stand ist noch nicht veröffentlicht. |
@@ -882,6 +882,20 @@ Graph-Verschiebeaufruf ab. Eine separate Ordnerkopie bestätigte
 außerdem die Anbieter-ID, die SHA-256 der Testdatei und die
 Ordnerstruktur mit leerem Unterordner.
 [Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-07-onedrive-name-conflict.json).
+
+### Lokal synchronisierte Ordner unter Ubuntu
+
+Der Rechner hat keinen laufenden OneDrive- oder Dropbox-Sync-Client.
+Microsoft bietet seinen OneDrive-Desktop-Sync-Client für Windows und
+macOS an. Dropbox bietet einen Linux-Desktop-Client für synchronisierte
+Ordner an. Online-only-Platzhalter unterstützt dieser Linux-Client nicht.
+Ein ausstehender Upload in einem echten synchronisierten Dropbox-Unterordner
+bleibt separat zu prüfen, sobald ein Client mit einem freigegebenen
+Testordner eingerichtet ist. Die direkte Löschung und Wiederherstellung
+über die Online-Orte sind belegt.
+
+[OneDrive-Systemanforderungen](https://support.microsoft.com/en-gb/onedrive/onedrive-system-requirements) ·
+[Dropbox-Synchronisierung unter Linux](https://help.dropbox.com/sync/sync-icons-linux)
 
 ### Desktop-Start und Google-Herausgeberprofil am aktuellen Paketstand
 
