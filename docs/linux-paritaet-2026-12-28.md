@@ -5717,3 +5717,26 @@ SHA-256-Wert der neueren Dropbox-Version. Der Historieneintrag,
 die lokale Quelle und die Kontrolldatei blieben erhalten.
 20 gezielte Tests der Anbieterprüfung für Rückgängig bestanden.
 [Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-06-stale-dropbox-undo.json).
+
+### REG-CLOUD-07 OneDrive-Namenskonflikt mit identischem Inhalt
+
+Paket `5a68f1d0` verlangt bei einer neuen OneDrive-Kopie den
+freien Namen, der beim Einplanen angezeigt wurde. Belegt ihn
+ein zweiter Client, meldet die Warteschlange den Konflikt.
+Nach dem Veröffentlichen prüft OpenCommander zusätzlich die
+Anbieter-ID des eigenen vorbereiteten Objekts. Identische
+Dateibytes allein reichen dafür nicht.
+
+Im Live-Lauf legte ein zweiter Client die gleichnamige
+Testdatei nach dem Einplanen an. Der Auftrag stoppt vor dem
+ersten Schreibzugriff und beim erneuten Versuch. Im zweiten
+Lauf simulierte der Adapter einen Namenskonflikt an der
+Dateisystemgrenze während der Veröffentlichung. Beide Läufe
+erhielten die Anbieter-ID und die SHA-256-Prüfsumme der Datei
+des zweiten Clients. Für sie entstanden weder Erfolgseinträge
+noch eine Rückgängig-Aktion. Der konfliktfreie Kontroll-Upload
+bestätigte seine eigene Anbieter-ID und den Historieneintrag.
+21 gezielte Tests und die Paket-Startprüfung bestanden.
+
+Der direkte Graph-HTTP-409-Nachweis bleibt offen.
+[Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-07-onedrive-name-conflict.json).

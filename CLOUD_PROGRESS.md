@@ -847,3 +847,14 @@ worden war. Die App stoppte Rückgängig. Die neuere Version
 blieb per unabhängigem Dropbox-Abruf bestätigt. Quelle,
 Kontrolldatei und Historieneintrag blieben erhalten.
 [Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-06-stale-dropbox-undo.json).
+
+### OneDrive-Namenskonflikt nach dem Einplanen
+
+REG-CLOUD-07 ist teilweise belegt. OneDrive-Live-Tests
+bestätigten die Ablehnung vor dem ersten Schreibzugriff und
+beim Wiederholen. Der zweite Veröffentlichungsfall verwendete
+einen Dateisystemadapter. Die bereits sichtbare Datei behielt
+ihre ID und ihre Prüfsumme. Der konfliktfreie Kontroll-Upload
+bestätigte die ID des aus dem Zwischenstand veröffentlichten
+Objekts. Der direkte Graph-HTTP-409-Nachweis bleibt offen.
+[Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-07-onedrive-name-conflict.json).

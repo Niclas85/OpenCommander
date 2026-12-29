@@ -1,0 +1,37 @@
+{
+  "case": "REG-CLOUD-07",
+  "status": "partial_graph_variant_pending",
+  "package_commit": "5a68f1d0041cb195f4e40cb6b239e6e93ab9110b",
+  "package_sha256": "474c3ec2a1ddccb643ae5dc3b4c3aa03b82f165cd69eb6ba169562c636c5144c",
+  "packaged_elf_sha256": "1c1d86ccfcf195a91426ff63eff7af10375505800417a2325f7f73a910d00464",
+  "package_smoke_passed": true,
+  "focused_tests_passed": 21,
+  "scope": "Ubuntu package Qt modules on an isolated X11 desktop and live rclone-mounted OneDrive. An independent client created two equally named, byte-identical owned files. Publication rejection was injected as FileExistsError at the mounted filesystem boundary. No raw Graph HTTP 409 transport was exercised.",
+  "live_results": {
+    "approved_configuration_unchanged": true,
+    "before_write": {
+      "foreign_id_and_sha256_preserved": true,
+      "name_conflict": true,
+      "no_staged_upload": true,
+      "no_undo_or_success": true,
+      "retry_blocked": true
+    },
+    "case": "REG-CLOUD-07",
+    "control_preserved": true,
+    "normal": {
+      "publication_identity_confirmed": true,
+      "sha256": "4940573a1cb9ee8b6c34e4aa678e990dcc0992c2ca9b36054b53044af1f99169",
+      "success_entries": 1
+    },
+    "owned_fixture_cleanup": true,
+    "publication_boundary": {
+      "adapter": "FileExistsError at the mounted publication boundary",
+      "foreign_id_and_sha256_preserved": true,
+      "name_conflict": true,
+      "no_undo_or_success": true,
+      "retry_blocked": true,
+      "staged_item_id_distinct": true
+    },
+    "status": "observed"
+  }
+}
