@@ -43,7 +43,7 @@ jobs:
           uid=$(id -u oc-snapqa)
           sudo systemctl start "user@$uid.service"
           sudo -u oc-snapqa -H env XDG_RUNTIME_DIR="/run/user/$uid" systemctl --user start dbus.socket
-          test -S "/run/user/$uid/bus" || { echo 'Missing QA user bus'; exit 1; }
+          sudo -u oc-snapqa test -S "/run/user/$uid/bus" || { echo 'Missing QA user bus'; exit 1; }
           cd /
           asqa() {
             sudo -u oc-snapqa -H env XDG_RUNTIME_DIR="/run/user/$uid" PATH=/usr/bin:/bin:/snap/bin \
