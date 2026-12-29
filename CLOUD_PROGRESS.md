@@ -721,6 +721,11 @@ aus dem privat entpackten Snap bestätigte den vorhandenen
 Anmeldestand und zwei kurze Öffnungsversuche.
 [Nachweis und Grenze](release/linux/snap.md#direkter-hinweis-vor-dem-backend-start).
 
+Beim Einrichten eines neuen Cloud-Orts erscheint der Hinweis
+bereits vor der Anmeldung. Der gezielte X11-Nachtest mit den
+Modulen aus dem privaten Snap deckt alle fünf Anbieter ab.
+[Nachweis](release/linux/snap.md#neue-cloud-orte).
+
 ### Ersetzen und Rückgängig zwischen Drive und Dropbox
 
 REG-QUEUE-08 ist in beiden Richtungen mit echten FUSE-Einbindungen

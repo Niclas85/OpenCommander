@@ -254,3 +254,20 @@ seinen Link erst auf Klick. Profil und Anmeldung blieben erhalten.
 Der Dialoglauf prüfte den Paketcode unter X11 mit Snap-Umgebung.
 Ein neuer unprivilegierter FUSE-Mount unter AppArmor bleibt offen.
 [Nachweis](../../docs/linux-nachweise-2026-12-28/snap-fuse-preflight.json).
+
+### Neue Cloud-Orte
+
+Beim Einrichten eines neuen Cloud-Orts erscheint der Pakethinweis vor dem
+Anmeldevorgang. Die Schaltfläche öffnet die Linux-Downloadseite. Für noch
+nicht eingerichtete Konten gibt es keinen Mount-Wiederholungsversuch.
+
+Der gezielte Ubuntu-Nachtest prüfte Google Drive, OneDrive, Dropbox,
+pCloud und iCloud Drive mit den Qt-Modulen aus dem entpackten privaten
+Snap in einer isolierten X11-Sitzung bei 150 Prozent Skalierung. Keiner
+der Einstiege startete die Anmeldung. Die Downloadseite wurde erst
+nach Klick angefordert. Der Lauf simulierte die Snap-Umgebung und
+prüfte den Dialog ohne erzwungenes AppArmor-Profil.
+
+Quellstand `bca0da3254d48decc1625222db3336447d22fa07`, identischer Programmbaum
+im Entwicklungscommit `a11a700d38ae79444a621c2ceb27ee7bd2edd795`.
+Privates Snap SHA-256 `be3d3a91ff988b074b0ab0922ad9a02b3976f294c34af48e81d75e781ec1d699`.
