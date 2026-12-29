@@ -237,6 +237,72 @@
         "True-True-iclouddrive",
         "True-True-pcloud"
       ]
+    },
+    {
+      "scenario": "drive_independent_cut_readback",
+      "commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+      "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+      "report_sha256": "0e28849f50d067707a4e69d6087c79be488a6b0733ea330662643ed3d72e55ca",
+      "destination_sha256": "0d3688bd5e5d82696cdd1d1b41480fb0f9eeedd50ce636bc3747a1afa4550a78",
+      "completed_jobs": 1
+    },
+    {
+      "scenario": "onedrive_postflight",
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "report_sha256": "be30549d73b0579e25c138306be4ac687e04082bb77ad8729535345b1080139a",
+      "driver_sha256": "a854cab33f5512aa60c2b80bebbc4fe400628380c7276664dcbf38b6353a9ce2",
+      "verified_provider_files": 6,
+      "checkpoint_sha256": {
+        "copy-stale-status.png": "11b92239cf4df11f1a373169db054abecb6211e7ea0cc4711f6971f9156df840",
+        "cut-stale-status.png": "7151d60e0ed962ac02d27f2bd6d1eb16601504e5cef7701f7af423a25ac86a2f",
+        "sanitized-stale-status.png": "9afb3b3e5d3bcb81e2df31efd1508b246b36f086104be3e39334c7f859c1ac1c"
+      }
+    }
+  ],
+  "REG-NAS-19": [
+    {
+      "scenario": "smb-button-verified",
+      "report_sha256": "4ccaeebb9ced7ea8a9c3b48727b96b3eabc4b53bf7145e3fdccd01531fd42bba",
+      "commit": "90ad1b342005752ac09bb6350651617704b210fb",
+      "package_sha256": "42f42f78ef3856847aedaf10667cc5af27d932daef3232f422210daf3ce4f7e5"
+    },
+    {
+      "scenario": "smb-escape-verified",
+      "report_sha256": "90d245c9eb09f341b2a8868881619d36f59d83b55ad6579d7a20cda5b89b5c09",
+      "commit": "90ad1b342005752ac09bb6350651617704b210fb",
+      "package_sha256": "42f42f78ef3856847aedaf10667cc5af27d932daef3232f422210daf3ce4f7e5"
+    },
+    {
+      "scenario": "smb-f5-verified",
+      "report_sha256": "ce3bb6fd3b5b7eea54c0df9a843d391cffac026c39136740d21c2a0153284901",
+      "commit": "90ad1b342005752ac09bb6350651617704b210fb",
+      "package_sha256": "42f42f78ef3856847aedaf10667cc5af27d932daef3232f422210daf3ce4f7e5"
+    },
+    {
+      "scenario": "smb-finish",
+      "report_sha256": "92d1975d26e854d365fb94a4fe688b4d4dd27527da7a45b82aa2535244739d03",
+      "commit": "90ad1b342005752ac09bb6350651617704b210fb",
+      "package_sha256": "42f42f78ef3856847aedaf10667cc5af27d932daef3232f422210daf3ce4f7e5"
+    },
+    {
+      "scenario": "smb-replacement",
+      "report_sha256": "95f0d7a5b5e190b8ec11cafacbe62d2acf6bf878a41b37c4e7c9a345d464cc0f",
+      "commit": "90ad1b342005752ac09bb6350651617704b210fb",
+      "package_sha256": "42f42f78ef3856847aedaf10667cc5af27d932daef3232f422210daf3ce4f7e5"
+    }
+  ],
+  "REG-OPEN-02": [
+    {
+      "commit": "30b6cad19b07fbddf100a527cf99719bc899c25c",
+      "github": "f6100b9231e915339965a86d0505729018688da3",
+      "package_sha256": "91951639aca687517c82ee159409127e6e503f1ca1b0d179e5631ad6fef99e05",
+      "qt_test_limit_bytes": 3145728,
+      "qt_input_bytes": 3145729,
+      "package_metadata_bytes": 2147483649,
+      "package_threshold_bytes": 2147483648,
+      "locales_verified": 20,
+      "content_requests_over_limit": 0
     }
   ]
 }

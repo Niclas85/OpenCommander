@@ -7,10 +7,15 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Zwischenablage und Vorschaugrenze](docs/linux-paritaet-2026-12-28.md#zwischenablage-und-vorschaugrenze) – FILE-05 durch unabhängige
+Anbieterprotokolle ergänzt. REG-NAS-19 durch fünf Ubuntu-Paketläufe belegt.
+REG-OPEN-02 korrigiert und mit Text und Video geprüft. Die Grössenmeldung
+ist in allen 20 Sprachen vorhanden.
+
 [Pfadeingabe und externes Öffnen](docs/linux-paritaet-2026-12-28.md#pfadeingabe-und-externes-öffnen)
 – Die angezeigte iCloud-Version wird auch beim Lesen geprüft. Vier neue
 Tests und ein Live-Abruf über Enter mit eingebetteten Paketmodulen bestanden.
-NAV-05 und FILE-10 sind belegt. FILE-05 bleibt im Zusatzabgleich teilweise offen.
+NAV-05 und FILE-10 sind belegt. Ergänzende Nachweise für FILE-05 siehe oben.
 
 [Orte und Dienstsymbole](docs/linux-paritaet-2026-12-28.md#orte-und-dienstsymbole)
 – pCloud, WebDAV und FTPS sind jetzt optisch unterscheidbar. Die installierte

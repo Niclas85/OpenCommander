@@ -2036,6 +2036,57 @@ Lokaler Dialogbeleg `details.png` mit SHA-256
 `a957f9cf0b6e021e18e34781595ea0fb9330117e962330302d3d54b347edb689`.
 Kein Live-Löschlauf und kein vollständiger Abschluss von TRASH-11.
 
+## Zwischenablage und Vorschaugrenze
+
+[Belegindex](linux-pfad-und-oeffnen-2026-12-29.json) mit den ergänzenden
+Nachweisen. Die historischen 179 Abschlüsse bleiben erhalten.
+
+**FILE-05** — Auf Google Drive fiel die erste Abfrage des Auftrags zu früh
+aus. Das unabhängige Protokoll derselben Sitzung bestätigt genau eine
+abgeschlossene Verschiebung, den Historieneintrag, die entfernte Quelle und
+die unveränderte Kontrolle. Die lokale SHA-256 stimmt mit den neu aus der
+Testdefinition berechneten Bytes überein.
+
+Auf OneDrive endete der kombinierte Lauf ohne Abschlussbericht. Die
+Testreihenfolge im Treiber ist fest. Die vorliegenden Bilder zum ersten
+und zweiten Austausch entstanden erst nach erfolgreicher Byteprüfung der
+beiden normalen Vorgänge. Vor dem zweiten Austausch prüfte der Treiber
+auch das unveränderte lokale Verzeichnis und die erhaltenen Anbieterobjekte
+des ersten Austauschs. Die bereinigte Statuszeile stimmt mit der ersten
+Aufnahme überein und zeigt den gestoppten Kopierauftrag mit null Bytes.
+Der separate Nachtest bestätigte das abgewiesene Ausschneiden nach Austausch.
+Der unabhängige Anbieterabgleich ergab genau sechs erwartete SHA-256-Werte
+für Kontrolle, Kopierquelle, zwei Originale und zwei Ersatzdateien.
+Die normale Ausschneidequelle fehlte wie erwartet. Diese Kombination ist
+ein gleichwertiger Nachweis. Der abgebrochene Gesamtlauf bleibt dokumentiert.
+
+**REG-NAS-19** — Auf 90ad1b34 belegten fünf Paketläufe eine verzögerte
+lokale Samba-Freigabe über GVFS. Bei F5 blieben Navigation und Übersicht
+vor Freigabe der Zielprüfung bedienbar. Danach bestätigte der Treiber genau
+einen Auftrag und sechs SHA-256-Werte. Die vier Zwischenablagevarianten
+umfassten Escape, Abbruchschaltfläche, mehrfaches Einfügen und einen
+Wechsel der Auswahl. Kein neuer Lauf am physischen NAS.
+
+**REG-OPEN-02** — Die Vorschau einer Textdatei über der Online-Grenze
+forderte trotz Überschreitung den Textanfang an. Das trat bei der
+Videovorschau nicht auf. Der Grenztest erfolgt jetzt vor jedem Inhaltsabruf.
+Die zwei Qt-Tests verwendeten einen kontrollierten Anbieter mit einer auf
+3 MiB gesenkten Grenze und jeweils einem Byte darüber. Vor der Korrektur
+scheiterte der Textfall. Danach bestanden Text und Video. Bei der Vorschau
+und beim Abbruch der Speicherwahl gab es keinen Download. Öffnen für Text
+und Öffnen mit für Video übergaben dem Testempfänger je eine vollständige
+Kopie mit übereinstimmenden Anfangs- und Endbytes. Die Videodaten waren
+synthetisch. Es wurde kein Codec geprüft.
+
+Ubuntu x86_64 0.3.25rc15, Build `30b6cad19b07fbddf100a527cf99719bc899c25c`,
+GitHub `f6100b9231e915339965a86d0505729018688da3`, identischer Dateibaum.
+Archiv-SHA-256 `91951639aca687517c82ee159409127e6e503f1ca1b0d179e5631ad6fef99e05`. Das Paket bestand die
+Build-Prüfung. Die eingebetteten PyInstaller-Module erhielten nur Metadaten
+für 2 GiB plus ein Byte. Für beide Dateitypen in allen 20 Sprachen wiesen
+sie den Abruf vor der Downloadfunktion ab. Bei genau 2 GiB liessen sie
+die begrenzte Textanforderung zu. Der Sprachkatalog bestand den Abgleich
+mit dem Generator. Keine grosse Datei erzeugt, keine Veröffentlichung.
+
 ## Pfadeingabe und externes Öffnen
 
 [Belegindex](linux-pfad-und-oeffnen-2026-12-29.json) mit neun nachgeprüften
@@ -2066,9 +2117,8 @@ Zwei JUnit-Berichte enthalten alle 20 Kombinationen aus fünf kontrollierten
 Anbietern, Kopieren oder Ausschneiden und ursprünglicher oder ersetzter
 Quelle. Der Index führt pro Paketbericht nur die erfolgreichen Teilzeilen.
 Für Dropbox, pCloud EU und iCloud liegen alle vier Varianten vor.
-Der explizite Live-Abgleich bleibt für reguläres Ausschneiden bei Drive
-und für OneDrive ausser dem abgewiesenen Ausschneiden der ersetzten
-Quelle unvollständig. Die bisherigen Nachweise werden dadurch nicht entwertet.
+Die ergänzenden Anbieterberichte sowie die Grenzen der
+Nachweise sind im Abschnitt zur Zwischenablage dokumentiert. Die bisherigen Nachweise werden dadurch nicht entwertet.
 
 ### iCloud-Version beim Lesen
 
