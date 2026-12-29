@@ -382,3 +382,22 @@ def test_onedrive_folder_size_skips_links_and_counts_deleted_once(tmp_path, monk
     assert calls == ['oc_fixture:QA', 'oc_fixture:QA/Folder', 'oc_fixture:QA']
     assert (report['bytes'], report['files'], report['directories']) == (5, 1, 0)
     assert report['errors'] == 1 and not report['complete']
+
+
+def test_folder_size_report_uses_desktop_language():
+    from opencommander.i18n import desktop_locales, text
+
+    report = dict(files=11, directories=3, entries=19, errors=5, bytes=2176, complete=False)
+    assert len(desktop_locales()) == 20
+    for language in desktop_locales().keys() - {'en', 'de'}:
+        for limit, key in (('time', 'time_limit'), ('entries', 'entry_limit'), ('depth', 'depth_limit'),
+                           ('overflow', 'overflow'), ('', 'read_errors')):
+            result = properties_ui.format_folder_size(dict(report, limit=limit), language=language)
+            cause = text(language, 'folder_size_' + key)
+            assert cause in result and not cause.startswith('folder_size_')
+            assert text(language, 'folder_size_subfolders') in result and text(language, 'files') in result
+            assert all(number in result for number in ('11', '3', '19', '5', '2176'))
+            assert not any(word in result for word in ('Partial result', 'Bytes', 'subfolders', '{', '%@'))
+        full = properties_ui.format_folder_size(dict(report, complete=True, errors=0), language=language)
+        assert text(language, 'folder_size_subfolders') in full
+        assert '2176 B' in full and '19' not in full

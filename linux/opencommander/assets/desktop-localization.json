@@ -80,6 +80,14 @@
         "properties_compressed": "Komprimierte Größe",
         "properties_zip_timestamp_note": "ZIP-Zeitstempel wie im Archiv gespeichert; eine Zeitzone ist nicht hinterlegt.",
         "calculate_folder_size": "Ordnergröße berechnen (begrenzter Scan)",
+        "folder_size_partial": "Mindestens {size} (Teilresultat)\nGeprüfte Einträge: {entries} · Lesefehler: {errors}\n{cause}",
+        "folder_size_subfolders": "Unterordner",
+        "folder_size_entry_limit": "Die maximale Anzahl geprüfter Einträge wurde erreicht.",
+        "folder_size_time_limit": "Die Zeitgrenze der Größenberechnung wurde erreicht.",
+        "folder_size_overflow": "Die Summe überschreitet den unterstützten Größenbereich.",
+        "folder_size_read_errors": "Einige Einträge konnten nicht gelesen werden. Prüfe den Zugriff und versuche es erneut.",
+        "properties_folder_entry_changed": "Der Ordner wurde ausgetauscht oder ist nicht verfügbar. Öffne die Eigenschaften erneut, um seine Grösse zu berechnen.",
+        "file_info_timeout": "Eigenschaften konnten nicht rechtzeitig gelesen werden. Die Ordnergröße bleibt unbekannt.",
         "provider_trash_title": "{provider} · Online-Papierkorb",
         "provider_trash_restore_hint": "Gelöschte Elemente kannst du in {provider} wiederherstellen.",
         "provider_trash_use_online": "Öffne den Online-Ort oder die Website des Cloud-Dienstes, um diese Elemente in seinen Papierkorb zu verschieben.",
@@ -378,7 +386,10 @@
         "icloud_error_missing_id": "Apple-ID eingeben.",
         "icloud_error_invalid_password": "Gespeichertes Passwort ungültig. Reguläres Apple-Passwort erneut eingeben.",
         "icloud_error_failed": "iCloud-Anmeldung fehlgeschlagen. Apple-ID, Passwort und Webzugriff prüfen und neu anmelden.",
-        "cloud_preview_too_large": "Die Datei ist zu gross für die Online-Vorschau (maximal {limit} MiB)."
+        "cloud_preview_too_large": "Die Datei ist zu gross für die Online-Vorschau (maximal {limit} MiB).",
+        "folder_size_progress": "Ordnergröße wird berechnet …",
+        "folder_size_depth_limit": "Maximale Ordnertiefe erreicht.",
+        "cloud_properties_location_changed": "Das Dateifenster hat sich geändert. Eigenschaften für den aktuellen Ort erneut öffnen."
       }
     },
     "en": {
@@ -460,6 +471,14 @@
         "properties_compressed": "Compressed size",
         "properties_zip_timestamp_note": "ZIP timestamp as stored in the archive; no timezone is recorded.",
         "calculate_folder_size": "Calculate folder size (limited scan)",
+        "folder_size_partial": "At least {size} (partial result)\nChecked entries: {entries} · Read errors: {errors}\n{cause}",
+        "folder_size_subfolders": "Subfolders",
+        "folder_size_entry_limit": "The maximum number of scanned entries was reached.",
+        "folder_size_time_limit": "The scan time limit was reached.",
+        "folder_size_overflow": "The total exceeds the supported size range.",
+        "folder_size_read_errors": "Some entries could not be read. Check access and retry.",
+        "properties_folder_entry_changed": "This folder was replaced or is unavailable. Reopen Properties to calculate its size.",
+        "file_info_timeout": "Properties could not be read in time. Folder size remains unknown.",
         "provider_trash_title": "{provider} · Online trash",
         "provider_trash_restore_hint": "Restore deleted items in {provider}.",
         "provider_trash_use_online": "Open the cloud service’s online location or website to move these items to its trash.",
@@ -758,7 +777,10 @@
         "icloud_error_missing_id": "Enter your Apple ID.",
         "icloud_error_invalid_password": "Saved password invalid. Enter your regular Apple password again.",
         "icloud_error_failed": "Could not sign in to iCloud. Check your Apple ID, password and web access, then sign in again.",
-        "cloud_preview_too_large": "The file is too large for online preview (maximum {limit} MiB)."
+        "cloud_preview_too_large": "The file is too large for online preview (maximum {limit} MiB).",
+        "folder_size_progress": "Calculating folder size …",
+        "folder_size_depth_limit": "Folder depth limit reached.",
+        "cloud_properties_location_changed": "The file pane changed. Open Properties again for the current location."
       }
     },
     "fr": {
@@ -840,6 +862,14 @@
         "properties_compressed": "Taille compressée",
         "properties_zip_timestamp_note": "Horodatage ZIP tel qu’enregistré dans l’archive ; aucun fuseau horaire n’est indiqué.",
         "calculate_folder_size": "Calculer la taille du dossier (analyse limitée)",
+        "folder_size_partial": "Au moins {size} (résultat partiel)\nÉléments vérifiés : {entries} · Erreurs de lecture : {errors}\n{cause}",
+        "folder_size_subfolders": "Sous-dossiers",
+        "folder_size_entry_limit": "Le nombre maximal d’éléments analysés a été atteint.",
+        "folder_size_time_limit": "La durée maximale d’analyse a été atteinte.",
+        "folder_size_overflow": "Le total dépasse la plage de tailles prise en charge.",
+        "folder_size_read_errors": "Certains éléments n’ont pas pu être lus. Vérifiez l’accès et réessayez.",
+        "properties_folder_entry_changed": "Le dossier a été remplacé ou est indisponible. Rouvrez les propriétés pour calculer sa taille.",
+        "file_info_timeout": "Les propriétés n’ont pas pu être lues à temps. La taille du dossier reste inconnue.",
         "provider_trash_title": "{provider} · Corbeille en ligne",
         "provider_trash_restore_hint": "Restaurez les éléments supprimés dans {provider}.",
         "provider_trash_use_online": "Ouvrez l’emplacement en ligne ou le site du service pour placer ces éléments dans sa corbeille.",
@@ -1230,7 +1260,10 @@
         "icloud_error_missing_id": "Saisissez votre identifiant Apple.",
         "icloud_error_invalid_password": "Le mot de passe enregistré est invalide. Saisissez à nouveau votre mot de passe Apple habituel.",
         "icloud_error_failed": "Échec de la connexion à iCloud. Vérifiez votre identifiant Apple, votre mot de passe habituel et l’accès web, puis choisissez « Recommencer la connexion ».",
-        "cloud_preview_too_large": "Le fichier est trop volumineux pour l’aperçu en ligne (maximum {limit} Mio)."
+        "cloud_preview_too_large": "Le fichier est trop volumineux pour l’aperçu en ligne (maximum {limit} Mio).",
+        "folder_size_progress": "Calcul de la taille du dossier…",
+        "folder_size_depth_limit": "Profondeur maximale des dossiers atteinte.",
+        "cloud_properties_location_changed": "Le volet a changé. Rouvrez les propriétés pour l’emplacement actuel."
       }
     },
     "es": {
@@ -1312,6 +1345,14 @@
         "properties_compressed": "Tamaño comprimido",
         "properties_zip_timestamp_note": "Fecha ZIP tal como se guardó en el archivo; no se registra zona horaria.",
         "calculate_folder_size": "Calcular tamaño de carpeta (análisis limitado)",
+        "folder_size_partial": "Al menos {size} (resultado parcial)\nElementos comprobados: {entries} · Errores de lectura: {errors}\n{cause}",
+        "folder_size_subfolders": "Subcarpetas",
+        "folder_size_entry_limit": "Se alcanzó el número máximo de elementos analizados.",
+        "folder_size_time_limit": "Se alcanzó el límite de tiempo del análisis.",
+        "folder_size_overflow": "El total supera el intervalo de tamaños admitido.",
+        "folder_size_read_errors": "No se pudieron leer algunos elementos. Comprueba el acceso y reintenta.",
+        "properties_folder_entry_changed": "La carpeta se ha reemplazado o no está disponible. Vuelve a abrir sus propiedades para calcular su tamaño.",
+        "file_info_timeout": "No se pudieron leer las propiedades a tiempo. El tamaño de la carpeta sigue siendo desconocido.",
         "provider_trash_title": "{provider} · Papelera en línea",
         "provider_trash_restore_hint": "Restaura los elementos eliminados en {provider}.",
         "provider_trash_use_online": "Abre la ubicación en línea o el sitio del servicio para mover estos elementos a su papelera.",
@@ -1673,7 +1714,10 @@
         "icloud_error_missing_id": "Introduce tu ID de Apple.",
         "icloud_error_invalid_password": "La contraseña guardada no es válida. Introduce de nuevo tu contraseña habitual de Apple.",
         "icloud_error_failed": "No se pudo iniciar sesión en iCloud. Comprueba tu ID de Apple, la contraseña y el acceso web e inténtalo de nuevo.",
-        "cloud_preview_too_large": "El archivo es demasiado grande para la vista previa en línea (máximo {limit} MiB)."
+        "cloud_preview_too_large": "El archivo es demasiado grande para la vista previa en línea (máximo {limit} MiB).",
+        "folder_size_progress": "Calculando el tamaño de la carpeta…",
+        "folder_size_depth_limit": "Se ha alcanzado la profundidad máxima de carpetas.",
+        "cloud_properties_location_changed": "El panel ha cambiado. Vuelve a abrir las propiedades de la ubicación actual."
       }
     },
     "it": {
@@ -1755,6 +1799,14 @@
         "properties_compressed": "Dimensione compressa",
         "properties_zip_timestamp_note": "Data e ora ZIP come memorizzate nell’archivio; nessun fuso orario registrato.",
         "calculate_folder_size": "Calcola dimensione cartella (analisi limitata)",
+        "folder_size_partial": "Almeno {size} (risultato parziale)\nElementi verificati: {entries} · Errori di lettura: {errors}\n{cause}",
+        "folder_size_subfolders": "Sottocartelle",
+        "folder_size_entry_limit": "È stato raggiunto il numero massimo di elementi analizzati.",
+        "folder_size_time_limit": "È stato raggiunto il limite di tempo dell’analisi.",
+        "folder_size_overflow": "Il totale supera l’intervallo di dimensioni supportato.",
+        "folder_size_read_errors": "Non è stato possibile leggere alcuni elementi. Controlla l’accesso e riprova.",
+        "properties_folder_entry_changed": "La cartella è stata sostituita o non è disponibile. Riapri le proprietà per calcolarne le dimensioni.",
+        "file_info_timeout": "Non è stato possibile leggere le proprietà in tempo. La dimensione della cartella rimane sconosciuta.",
         "provider_trash_title": "{provider} · Cestino online",
         "provider_trash_restore_hint": "Ripristina gli elementi eliminati in {provider}.",
         "provider_trash_use_online": "Apri la posizione online o il sito del servizio cloud per spostare questi elementi nel suo cestino.",
@@ -2116,7 +2168,10 @@
         "icloud_error_missing_id": "Inserisci il tuo ID Apple.",
         "icloud_error_invalid_password": "Password salvata non valida. Inserisci nuovamente la password abituale di Apple.",
         "icloud_error_failed": "Accesso a iCloud non riuscito. Controlla ID Apple, password e accesso web e riprova.",
-        "cloud_preview_too_large": "Il file è troppo grande per l’anteprima online (massimo {limit} MiB)."
+        "cloud_preview_too_large": "Il file è troppo grande per l’anteprima online (massimo {limit} MiB).",
+        "folder_size_progress": "Calcolo delle dimensioni della cartella…",
+        "folder_size_depth_limit": "Raggiunta la profondità massima delle cartelle.",
+        "cloud_properties_location_changed": "Il pannello è cambiato. Riapri le proprietà per la posizione attuale."
       }
     },
     "pt": {
@@ -2198,6 +2253,14 @@
         "properties_compressed": "Tamanho comprimido",
         "properties_zip_timestamp_note": "Data ZIP tal como guardada no arquivo; não é registado fuso horário.",
         "calculate_folder_size": "Calcular tamanho da pasta (análise limitada)",
+        "folder_size_partial": "Pelo menos {size} (resultado parcial)\nEntradas verificadas: {entries} · Erros de leitura: {errors}\n{cause}",
+        "folder_size_subfolders": "Subpastas",
+        "folder_size_entry_limit": "Foi atingido o número máximo de entradas analisadas.",
+        "folder_size_time_limit": "Foi atingido o limite de tempo da análise.",
+        "folder_size_overflow": "O total excede o intervalo de tamanhos suportado.",
+        "folder_size_read_errors": "Não foi possível ler algumas entradas. Verifique o acesso e tente novamente.",
+        "properties_folder_entry_changed": "A pasta foi substituída ou não está disponível. Reabra as propriedades para calcular o tamanho.",
+        "file_info_timeout": "Não foi possível ler as propriedades a tempo. O tamanho da pasta continua desconhecido.",
         "provider_trash_title": "{provider} · Lixo online",
         "provider_trash_restore_hint": "Restaure os elementos eliminados em {provider}.",
         "provider_trash_use_online": "Abra o local online ou o site do serviço para mover estes elementos para o respetivo lixo.",
@@ -2559,7 +2622,10 @@
         "icloud_error_missing_id": "Introduza o ID Apple.",
         "icloud_error_invalid_password": "A palavra-passe guardada é inválida. Introduza a palavra-passe habitual da Apple.",
         "icloud_error_failed": "Falha ao iniciar sessão no iCloud. Verifique o ID Apple, a palavra-passe e o acesso web e tente novamente.",
-        "cloud_preview_too_large": "O ficheiro é demasiado grande para a pré-visualização online (máximo {limit} MiB)."
+        "cloud_preview_too_large": "O ficheiro é demasiado grande para a pré-visualização online (máximo {limit} MiB).",
+        "folder_size_progress": "A calcular o tamanho da pasta…",
+        "folder_size_depth_limit": "Foi atingida a profundidade máxima das pastas.",
+        "cloud_properties_location_changed": "O painel mudou. Volte a abrir as propriedades da localização atual."
       }
     },
     "nl": {
@@ -2641,6 +2707,14 @@
         "properties_compressed": "Gecomprimeerde grootte",
         "properties_zip_timestamp_note": "ZIP-tijdstip zoals opgeslagen in het archief; er is geen tijdzone vastgelegd.",
         "calculate_folder_size": "Mapgrootte berekenen (begrensde scan)",
+        "folder_size_partial": "Minstens {size} (gedeeltelijk resultaat)\nGecontroleerde items: {entries} · Leesfouten: {errors}\n{cause}",
+        "folder_size_subfolders": "Submappen",
+        "folder_size_entry_limit": "Het maximale aantal gescande items is bereikt.",
+        "folder_size_time_limit": "De tijdslimiet voor de scan is bereikt.",
+        "folder_size_overflow": "Het totaal overschrijdt het ondersteunde groottebereik.",
+        "folder_size_read_errors": "Sommige items konden niet worden gelezen. Controleer de toegang en probeer opnieuw.",
+        "properties_folder_entry_changed": "De map is vervangen of niet beschikbaar. Open de eigenschappen opnieuw om de grootte te berekenen.",
+        "file_info_timeout": "De eigenschappen konden niet op tijd worden gelezen. De mapgrootte blijft onbekend.",
         "provider_trash_title": "{provider} · Online prullenmand",
         "provider_trash_restore_hint": "Herstel verwijderde onderdelen in {provider}.",
         "provider_trash_use_online": "Open de online locatie of website van de dienst om deze onderdelen naar de prullenmand te verplaatsen.",
@@ -3002,7 +3076,10 @@
         "icloud_error_missing_id": "Voer je Apple ID in.",
         "icloud_error_invalid_password": "Het bewaarde wachtwoord is ongeldig. Voer je gewone Apple wachtwoord opnieuw in.",
         "icloud_error_failed": "Inloggen bij iCloud is mislukt. Controleer je Apple ID, wachtwoord en webtoegang en probeer het opnieuw.",
-        "cloud_preview_too_large": "Het bestand is te groot voor het onlinevoorbeeld (maximaal {limit} MiB)."
+        "cloud_preview_too_large": "Het bestand is te groot voor het onlinevoorbeeld (maximaal {limit} MiB).",
+        "folder_size_progress": "Mapgrootte berekenen…",
+        "folder_size_depth_limit": "Maximale mapdiepte bereikt.",
+        "cloud_properties_location_changed": "Het bestandsvenster is gewijzigd. Open de eigenschappen voor de huidige locatie opnieuw."
       }
     },
     "zh-Hans": {
@@ -3084,6 +3161,14 @@
         "properties_compressed": "压缩后大小",
         "properties_zip_timestamp_note": "ZIP 时间戳按归档中的记录显示；未记录时区。",
         "calculate_folder_size": "计算文件夹大小（有限扫描）",
+        "folder_size_partial": "至少 {size}（部分结果）\n已检查项目：{entries} · 读取错误：{errors}\n{cause}",
+        "folder_size_subfolders": "子文件夹",
+        "folder_size_entry_limit": "已达到可扫描项目数量上限。",
+        "folder_size_time_limit": "已达到扫描时间上限。",
+        "folder_size_overflow": "总大小超出支持的范围。",
+        "folder_size_read_errors": "部分项目无法读取。请检查访问权限后重试。",
+        "properties_folder_entry_changed": "文件夹已被替换或无法访问。请重新打开属性以计算大小。",
+        "file_info_timeout": "未能及时读取属性。文件夹大小仍未知。",
         "provider_trash_title": "{provider} · 在线回收站",
         "provider_trash_restore_hint": "请在 {provider} 中恢复已删除的项目。",
         "provider_trash_use_online": "请打开此云服务的在线位置或网站，将这些项目移入其回收站。",
@@ -3474,7 +3559,10 @@
         "icloud_error_missing_id": "请输入 Apple 账户。",
         "icloud_error_invalid_password": "保存的密码无效。请重新输入 Apple 账户的常用密码。",
         "icloud_error_failed": "iCloud 登录失败。请检查 Apple 账户、常用密码和网页访问权限，然后选择“重新登录”。",
-        "cloud_preview_too_large": "文件过大，无法在线预览（最大 {limit} MiB）。"
+        "cloud_preview_too_large": "文件过大，无法在线预览（最大 {limit} MiB）。",
+        "folder_size_progress": "正在计算文件夹大小…",
+        "folder_size_depth_limit": "已达到文件夹层级上限。",
+        "cloud_properties_location_changed": "文件窗格已更改。请重新打开当前位置的属性。"
       }
     },
     "ja": {
@@ -3556,6 +3644,14 @@
         "properties_compressed": "圧縮後のサイズ",
         "properties_zip_timestamp_note": "ZIP に保存された日時です。タイムゾーンは記録されていません。",
         "calculate_folder_size": "フォルダサイズを計算（制限付き走査）",
+        "folder_size_partial": "少なくとも {size}（部分的な結果）\n確認した項目：{entries} · 読み取りエラー：{errors}\n{cause}",
+        "folder_size_subfolders": "サブフォルダ",
+        "folder_size_entry_limit": "走査項目数の上限に達しました。",
+        "folder_size_time_limit": "走査の制限時間に達しました。",
+        "folder_size_overflow": "合計が対応するサイズ範囲を超えています。",
+        "folder_size_read_errors": "一部の項目を読み取れませんでした。アクセス権を確認して再試行してください。",
+        "properties_folder_entry_changed": "フォルダが置き換えられたか、利用できません。サイズを計算するには、プロパティを開き直してください。",
+        "file_info_timeout": "時間内にプロパティを読み取れませんでした。フォルダサイズは不明のままです。",
         "provider_trash_title": "{provider} · オンラインのゴミ箱",
         "provider_trash_restore_hint": "削除した項目は{provider}で復元してください。",
         "provider_trash_use_online": "これらの項目をゴミ箱に移動するには、クラウドサービスのオンラインの場所またはWebサイトを開いてください。",
@@ -3917,7 +4013,10 @@
         "icloud_error_missing_id": "Apple ID を入力してください。",
         "icloud_error_invalid_password": "保存したパスワードが無効です。通常の Apple パスワードを再入力してください。",
         "icloud_error_failed": "iCloud にサインインできませんでした。Apple ID、パスワード、Web アクセスを確認して再試行してください。",
-        "cloud_preview_too_large": "ファイルが大きすぎるためオンラインでプレビューできません（上限 {limit} MiB）。"
+        "cloud_preview_too_large": "ファイルが大きすぎるためオンラインでプレビューできません（上限 {limit} MiB）。",
+        "folder_size_progress": "フォルダのサイズを計算中…",
+        "folder_size_depth_limit": "フォルダの階層数が上限に達しました。",
+        "cloud_properties_location_changed": "ファイルペインが変わりました。現在の場所でプロパティを開き直してください。"
       }
     },
     "ko": {
@@ -3999,6 +4098,14 @@
         "properties_compressed": "압축된 크기",
         "properties_zip_timestamp_note": "아카이브에 저장된 ZIP 타임스탬프이며 시간대는 기록되지 않습니다.",
         "calculate_folder_size": "폴더 크기 계산 (제한된 스캔)",
+        "folder_size_partial": "최소 {size} (부분 결과)\n확인한 항목: {entries} · 읽기 오류: {errors}\n{cause}",
+        "folder_size_subfolders": "하위 폴더",
+        "folder_size_entry_limit": "스캔한 항목 수가 최대 한도에 도달했습니다.",
+        "folder_size_time_limit": "스캔 시간 제한에 도달했습니다.",
+        "folder_size_overflow": "총 크기가 지원 범위를 초과합니다.",
+        "folder_size_read_errors": "일부 항목을 읽지 못했습니다. 접근 권한을 확인하고 다시 시도하세요.",
+        "properties_folder_entry_changed": "폴더가 교체되었거나 사용할 수 없습니다. 크기를 계산하려면 속성을 다시 여세요.",
+        "file_info_timeout": "속성을 제시간에 읽지 못했습니다. 폴더 크기는 여전히 알 수 없습니다.",
         "provider_trash_title": "{provider} · 온라인 휴지통",
         "provider_trash_restore_hint": "삭제된 항목은 {provider}에서 복원하세요.",
         "provider_trash_use_online": "이 항목을 휴지통으로 옮기려면 클라우드 서비스의 온라인 위치 또는 웹사이트를 여세요.",
@@ -4360,7 +4467,10 @@
         "icloud_error_missing_id": "Apple ID를 입력하세요.",
         "icloud_error_invalid_password": "저장된 암호가 유효하지 않습니다. 평소 사용하는 Apple 암호를 다시 입력하세요.",
         "icloud_error_failed": "iCloud 로그인에 실패했습니다. Apple ID, 암호 및 웹 접근을 확인하고 다시 시도하세요.",
-        "cloud_preview_too_large": "파일이 너무 커서 온라인으로 미리 볼 수 없습니다(최대 {limit} MiB)."
+        "cloud_preview_too_large": "파일이 너무 커서 온라인으로 미리 볼 수 없습니다(최대 {limit} MiB).",
+        "folder_size_progress": "폴더 크기 계산 중…",
+        "folder_size_depth_limit": "폴더 깊이 제한에 도달했습니다.",
+        "cloud_properties_location_changed": "파일 창이 변경되었습니다. 현재 위치에서 속성을 다시 여세요."
       }
     },
     "ar": {
@@ -4442,6 +4552,14 @@
         "properties_compressed": "الحجم المضغوط",
         "properties_zip_timestamp_note": "طابع ZIP الزمني كما خُزن في الأرشيف؛ لا تُسجل منطقة زمنية.",
         "calculate_folder_size": "حساب حجم المجلد (فحص محدود)",
+        "folder_size_partial": "على الأقل {size} (نتيجة جزئية)\nالعناصر المفحوصة: {entries} · أخطاء القراءة: {errors}\n{cause}",
+        "folder_size_subfolders": "المجلدات الفرعية",
+        "folder_size_entry_limit": "تم بلوغ الحد الأقصى للعناصر المفحوصة.",
+        "folder_size_time_limit": "تم بلوغ الحد الزمني للفحص.",
+        "folder_size_overflow": "يتجاوز المجموع نطاق الحجم المدعوم.",
+        "folder_size_read_errors": "تعذرت قراءة بعض العناصر. تحقق من الوصول وأعد المحاولة.",
+        "properties_folder_entry_changed": "تم استبدال المجلد أو أنه غير متاح. افتح الخصائص مرة أخرى لحساب حجمه.",
+        "file_info_timeout": "تعذرت قراءة الخصائص في الوقت المحدد. يبقى حجم المجلد غير معروف.",
         "provider_trash_title": "{provider} · سلة المهملات على الإنترنت",
         "provider_trash_restore_hint": "استعد العناصر المحذوفة في {provider}.",
         "provider_trash_use_online": "افتح الموقع الإلكتروني للخدمة السحابية أو موقعها داخل التطبيق لنقل هذه العناصر إلى سلة مهملاتها.",
@@ -4832,7 +4950,10 @@
         "icloud_error_missing_id": "أدخل حساب Apple.",
         "icloud_error_invalid_password": "كلمة السر المحفوظة غير صالحة. أدخل كلمة سر حساب Apple المعتادة من جديد.",
         "icloud_error_failed": "تعذّر تسجيل الدخول إلى iCloud. تحقق من حساب Apple وكلمة السر المعتادة والوصول عبر الويب، ثم اختر «بدء تسجيل دخول جديد».",
-        "cloud_preview_too_large": "الملف كبير جدًا للمعاينة عبر الإنترنت (الحد الأقصى {limit} MiB)."
+        "cloud_preview_too_large": "الملف كبير جدًا للمعاينة عبر الإنترنت (الحد الأقصى {limit} MiB).",
+        "folder_size_progress": "جارٍ حساب حجم المجلد…",
+        "folder_size_depth_limit": "تم بلوغ الحد الأقصى لعمق المجلدات.",
+        "cloud_properties_location_changed": "تغيّرت لوحة الملفات. افتح الخصائص مجددًا للموقع الحالي."
       }
     },
     "hi": {
@@ -4914,6 +5035,14 @@
         "properties_compressed": "संपीड़ित आकार",
         "properties_zip_timestamp_note": "आर्काइव में सहेजा गया ZIP टाइमस्टैम्प; समय क्षेत्र दर्ज नहीं है।",
         "calculate_folder_size": "फ़ोल्डर का आकार गणना करें (सीमित स्कैन)",
+        "folder_size_partial": "कम से कम {size} (आंशिक परिणाम)\nजाँची गई प्रविष्टियाँ: {entries} · पढ़ने की त्रुटियाँ: {errors}\n{cause}",
+        "folder_size_subfolders": "उपफ़ोल्डर",
+        "folder_size_entry_limit": "स्कैन की गई प्रविष्टियों की अधिकतम संख्या पहुँच गई।",
+        "folder_size_time_limit": "स्कैन की समय सीमा पहुँच गई।",
+        "folder_size_overflow": "कुल आकार समर्थित सीमा से अधिक है।",
+        "folder_size_read_errors": "कुछ प्रविष्टियाँ पढ़ी नहीं जा सकीं। पहुँच जाँचें और फिर प्रयास करें।",
+        "properties_folder_entry_changed": "फ़ोल्डर बदल दिया गया है या उपलब्ध नहीं है। उसका आकार निकालने के लिए गुण फिर से खोलें।",
+        "file_info_timeout": "गुण समय पर पढ़े नहीं जा सके। फ़ोल्डर का आकार अज्ञात रहेगा।",
         "provider_trash_title": "{provider} · ऑनलाइन कूड़ेदान",
         "provider_trash_restore_hint": "हटाए गए आइटम {provider} में बहाल करें।",
         "provider_trash_use_online": "इन आइटम को कूड़ेदान में भेजने के लिए क्लाउड सेवा का ऑनलाइन स्थान या वेबसाइट खोलें।",
@@ -5275,7 +5404,10 @@
         "icloud_error_missing_id": "अपनी Apple ID डालें।",
         "icloud_error_invalid_password": "सहेजा पासवर्ड अमान्य है। अपना सामान्य Apple पासवर्ड फिर डालें।",
         "icloud_error_failed": "iCloud में साइन इन नहीं हुआ। Apple ID, पासवर्ड और वेब ऐक्सेस जाँचकर फिर प्रयास करें।",
-        "cloud_preview_too_large": "फ़ाइल ऑनलाइन पूर्वावलोकन के लिए बहुत बड़ी है (अधिकतम {limit} MiB)।"
+        "cloud_preview_too_large": "फ़ाइल ऑनलाइन पूर्वावलोकन के लिए बहुत बड़ी है (अधिकतम {limit} MiB)।",
+        "folder_size_progress": "फ़ोल्डर के आकार की गणना हो रही है…",
+        "folder_size_depth_limit": "फ़ोल्डर की गहराई की सीमा पूरी हो गई है।",
+        "cloud_properties_location_changed": "फ़ाइल पैनल बदल गया है। मौजूदा स्थान के गुण फिर से खोलें।"
       }
     },
     "ru": {
@@ -5357,6 +5489,14 @@
         "properties_compressed": "Размер после сжатия",
         "properties_zip_timestamp_note": "Временная метка ZIP, как сохранено в архиве; часовой пояс не записан.",
         "calculate_folder_size": "Рассчитать размер папки (ограниченное сканирование)",
+        "folder_size_partial": "Не менее {size} (частичный результат)\nПроверено объектов: {entries} · Ошибок чтения: {errors}\n{cause}",
+        "folder_size_subfolders": "Подпапки",
+        "folder_size_entry_limit": "Достигнуто максимальное число просканированных объектов.",
+        "folder_size_time_limit": "Достигнуто ограничение времени сканирования.",
+        "folder_size_overflow": "Общий размер превышает поддерживаемый диапазон.",
+        "folder_size_read_errors": "Некоторые объекты не удалось прочитать. Проверьте доступ и повторите попытку.",
+        "properties_folder_entry_changed": "Папка заменена или недоступна. Снова откройте свойства, чтобы вычислить её размер.",
+        "file_info_timeout": "Не удалось вовремя прочитать свойства. Размер папки остаётся неизвестным.",
         "provider_trash_title": "{provider} · Облачная корзина",
         "provider_trash_restore_hint": "Восстановите удалённые элементы в {provider}.",
         "provider_trash_use_online": "Откройте сетевое расположение или сайт облачной службы, чтобы переместить эти элементы в её корзину.",
@@ -5718,7 +5858,10 @@
         "icloud_error_missing_id": "Введите Apple ID.",
         "icloud_error_invalid_password": "Сохранённый пароль недействителен. Снова введите обычный пароль Apple.",
         "icloud_error_failed": "Не удалось войти в iCloud. Проверьте Apple ID, пароль и веб-доступ и повторите попытку.",
-        "cloud_preview_too_large": "Файл слишком велик для онлайн-просмотра (не более {limit} МиБ)."
+        "cloud_preview_too_large": "Файл слишком велик для онлайн-просмотра (не более {limit} МиБ).",
+        "folder_size_progress": "Вычисление размера папки…",
+        "folder_size_depth_limit": "Достигнут предел вложенности папок.",
+        "cloud_properties_location_changed": "Панель файлов изменилась. Снова откройте свойства для текущего расположения."
       }
     },
     "tr": {
@@ -5800,6 +5943,14 @@
         "properties_compressed": "Sıkıştırılmış boyut",
         "properties_zip_timestamp_note": "Arşivde saklanan ZIP zaman damgası; saat dilimi kaydedilmez.",
         "calculate_folder_size": "Klasör boyutunu hesapla (sınırlı tarama)",
+        "folder_size_partial": "En az {size} (kısmi sonuç)\nDenetlenen öğeler: {entries} · Okuma hataları: {errors}\n{cause}",
+        "folder_size_subfolders": "Alt klasörler",
+        "folder_size_entry_limit": "Taranan öğeler için üst sınıra ulaşıldı.",
+        "folder_size_time_limit": "Tarama süresi sınırına ulaşıldı.",
+        "folder_size_overflow": "Toplam, desteklenen boyut aralığını aşıyor.",
+        "folder_size_read_errors": "Bazı öğeler okunamadı. Erişimi denetleyip yeniden deneyin.",
+        "properties_folder_entry_changed": "Klasör değiştirildi veya kullanılamıyor. Boyutunu hesaplamak için özellikleri yeniden açın.",
+        "file_info_timeout": "Özellikler zamanında okunamadı. Klasör boyutu bilinmiyor.",
         "provider_trash_title": "{provider} · Çevrimiçi çöp kutusu",
         "provider_trash_restore_hint": "Silinen öğeleri {provider} içinde geri yükleyin.",
         "provider_trash_use_online": "Bu öğeleri çöp kutusuna taşımak için bulut hizmetinin çevrimiçi konumunu veya web sitesini açın.",
@@ -6161,7 +6312,10 @@
         "icloud_error_missing_id": "Apple Kimliğinizi girin.",
         "icloud_error_invalid_password": "Kayıtlı parola geçersiz. Normal Apple parolanızı yeniden girin.",
         "icloud_error_failed": "iCloud’a giriş yapılamadı. Apple Kimliği, parola ve web erişimini kontrol edip tekrar deneyin.",
-        "cloud_preview_too_large": "Dosya çevrimiçi önizleme için çok büyük (en fazla {limit} MiB)."
+        "cloud_preview_too_large": "Dosya çevrimiçi önizleme için çok büyük (en fazla {limit} MiB).",
+        "folder_size_progress": "Klasör boyutu hesaplanıyor…",
+        "folder_size_depth_limit": "Klasör derinliği sınırına ulaşıldı.",
+        "cloud_properties_location_changed": "Dosya bölmesi değişti. Geçerli konum için özellikleri yeniden açın."
       }
     },
     "pl": {
@@ -6243,6 +6397,14 @@
         "properties_compressed": "Rozmiar po kompresji",
         "properties_zip_timestamp_note": "Znacznik czasu ZIP zapisany w archiwum; strefa czasowa nie jest zapisana.",
         "calculate_folder_size": "Oblicz rozmiar folderu (ograniczone skanowanie)",
+        "folder_size_partial": "Co najmniej {size} (wynik częściowy)\nSprawdzone elementy: {entries} · Błędy odczytu: {errors}\n{cause}",
+        "folder_size_subfolders": "Podfoldery",
+        "folder_size_entry_limit": "Osiągnięto maksymalną liczbę skanowanych elementów.",
+        "folder_size_time_limit": "Osiągnięto limit czasu skanowania.",
+        "folder_size_overflow": "Suma przekracza obsługiwany zakres rozmiaru.",
+        "folder_size_read_errors": "Nie można odczytać części elementów. Sprawdź dostęp i spróbuj ponownie.",
+        "properties_folder_entry_changed": "Folder został zastąpiony lub jest niedostępny. Otwórz ponownie właściwości, aby obliczyć jego rozmiar.",
+        "file_info_timeout": "Nie udało się odczytać właściwości na czas. Rozmiar folderu pozostaje nieznany.",
         "provider_trash_title": "{provider} · Kosz online",
         "provider_trash_restore_hint": "Przywróć usunięte elementy w usłudze {provider}.",
         "provider_trash_use_online": "Otwórz lokalizację online lub stronę usługi w chmurze, aby przenieść te elementy do jej kosza.",
@@ -6604,7 +6766,10 @@
         "icloud_error_missing_id": "Wpisz Apple ID.",
         "icloud_error_invalid_password": "Zapisane hasło jest nieprawidłowe. Ponownie wpisz zwykłe hasło Apple.",
         "icloud_error_failed": "Nie udało się zalogować do iCloud. Sprawdź Apple ID, hasło i dostęp przez WWW i spróbuj ponownie.",
-        "cloud_preview_too_large": "Plik jest za duży do podglądu online (maksymalnie {limit} MiB)."
+        "cloud_preview_too_large": "Plik jest za duży do podglądu online (maksymalnie {limit} MiB).",
+        "folder_size_progress": "Obliczanie rozmiaru folderu…",
+        "folder_size_depth_limit": "Osiągnięto limit zagnieżdżenia folderów.",
+        "cloud_properties_location_changed": "Panel plików uległ zmianie. Otwórz właściwości ponownie dla bieżącej lokalizacji."
       }
     },
     "id": {
@@ -6686,6 +6851,14 @@
         "properties_compressed": "Ukuran terkompresi",
         "properties_zip_timestamp_note": "Stempel waktu ZIP sesuai yang disimpan dalam arsip; zona waktu tidak dicatat.",
         "calculate_folder_size": "Hitung ukuran folder (pemindaian terbatas)",
+        "folder_size_partial": "Setidaknya {size} (hasil parsial)\nEntri diperiksa: {entries} · Kesalahan baca: {errors}\n{cause}",
+        "folder_size_subfolders": "Subfolder",
+        "folder_size_entry_limit": "Jumlah maksimum entri yang dipindai telah tercapai.",
+        "folder_size_time_limit": "Batas waktu pemindaian telah tercapai.",
+        "folder_size_overflow": "Total melebihi rentang ukuran yang didukung.",
+        "folder_size_read_errors": "Beberapa entri tidak dapat dibaca. Periksa akses dan coba lagi.",
+        "properties_folder_entry_changed": "Folder telah diganti atau tidak tersedia. Buka kembali properti untuk menghitung ukurannya.",
+        "file_info_timeout": "Properti tidak dapat dibaca tepat waktu. Ukuran folder tetap tidak diketahui.",
         "provider_trash_title": "{provider} · Sampah online",
         "provider_trash_restore_hint": "Pulihkan item yang dihapus di {provider}.",
         "provider_trash_use_online": "Buka lokasi online atau situs layanan cloud untuk memindahkan item ini ke tempat sampahnya.",
@@ -7047,7 +7220,10 @@
         "icloud_error_missing_id": "Masukkan ID Apple.",
         "icloud_error_invalid_password": "Kata sandi tersimpan tidak valid. Masukkan lagi kata sandi Apple yang biasa digunakan.",
         "icloud_error_failed": "Tidak dapat masuk ke iCloud. Periksa ID Apple, kata sandi, dan akses web lalu coba lagi.",
-        "cloud_preview_too_large": "Berkas terlalu besar untuk pratinjau daring (maksimum {limit} MiB)."
+        "cloud_preview_too_large": "Berkas terlalu besar untuk pratinjau daring (maksimum {limit} MiB).",
+        "folder_size_progress": "Menghitung ukuran folder…",
+        "folder_size_depth_limit": "Batas kedalaman folder tercapai.",
+        "cloud_properties_location_changed": "Panel berkas berubah. Buka kembali properti untuk lokasi saat ini."
       }
     },
     "vi": {
@@ -7129,6 +7305,14 @@
         "properties_compressed": "Kích thước nén",
         "properties_zip_timestamp_note": "Dấu thời gian ZIP được lưu trong tệp lưu trữ; không ghi lại múi giờ.",
         "calculate_folder_size": "Tính kích thước thư mục (quét có giới hạn)",
+        "folder_size_partial": "Ít nhất {size} (kết quả một phần)\nMục đã kiểm tra: {entries} · Lỗi đọc: {errors}\n{cause}",
+        "folder_size_subfolders": "Thư mục con",
+        "folder_size_entry_limit": "Đã đạt số mục được quét tối đa.",
+        "folder_size_time_limit": "Đã đạt giới hạn thời gian quét.",
+        "folder_size_overflow": "Tổng vượt phạm vi kích thước được hỗ trợ.",
+        "folder_size_read_errors": "Không thể đọc một số mục. Kiểm tra quyền truy cập và thử lại.",
+        "properties_folder_entry_changed": "Thư mục đã bị thay thế hoặc không khả dụng. Hãy mở lại Thuộc tính để tính kích thước.",
+        "file_info_timeout": "Không thể đọc thuộc tính kịp thời. Kích thước thư mục vẫn chưa rõ.",
         "provider_trash_title": "{provider} · Thùng rác trực tuyến",
         "provider_trash_restore_hint": "Khôi phục mục đã xoá trong {provider}.",
         "provider_trash_use_online": "Mở vị trí trực tuyến hoặc trang web của dịch vụ đám mây để chuyển các mục này vào thùng rác của dịch vụ.",
@@ -7490,7 +7674,10 @@
         "icloud_error_missing_id": "Nhập ID Apple.",
         "icloud_error_invalid_password": "Mật khẩu đã lưu không hợp lệ. Nhập lại mật khẩu Apple thông thường.",
         "icloud_error_failed": "Không thể đăng nhập iCloud. Kiểm tra ID Apple, mật khẩu và quyền truy cập web rồi thử lại.",
-        "cloud_preview_too_large": "Tệp quá lớn để xem trước trực tuyến (tối đa {limit} MiB)."
+        "cloud_preview_too_large": "Tệp quá lớn để xem trước trực tuyến (tối đa {limit} MiB).",
+        "folder_size_progress": "Đang tính kích thước thư mục…",
+        "folder_size_depth_limit": "Đã đạt giới hạn độ sâu thư mục.",
+        "cloud_properties_location_changed": "Ngăn tệp đã thay đổi. Hãy mở lại thuộc tính cho vị trí hiện tại."
       }
     },
     "th": {
@@ -7572,6 +7759,14 @@
         "properties_compressed": "ขนาดที่บีบอัด",
         "properties_zip_timestamp_note": "เวลาของ ZIP ตามที่บันทึกในแฟ้มเก็บถาวร ไม่มีการบันทึกเขตเวลา",
         "calculate_folder_size": "คำนวณขนาดโฟลเดอร์ (สแกนแบบมีขีดจำกัด)",
+        "folder_size_partial": "อย่างน้อย {size} (ผลลัพธ์บางส่วน)\nรายการที่ตรวจสอบ: {entries} · ข้อผิดพลาดการอ่าน: {errors}\n{cause}",
+        "folder_size_subfolders": "โฟลเดอร์ย่อย",
+        "folder_size_entry_limit": "ถึงจำนวนรายการที่สแกนสูงสุดแล้ว",
+        "folder_size_time_limit": "ถึงขีดจำกัดเวลาสแกนแล้ว",
+        "folder_size_overflow": "ผลรวมเกินช่วงขนาดที่รองรับ",
+        "folder_size_read_errors": "ไม่สามารถอ่านบางรายการได้ ตรวจสอบสิทธิ์เข้าถึงแล้วลองอีกครั้ง",
+        "properties_folder_entry_changed": "โฟลเดอร์ถูกแทนที่หรือไม่พร้อมใช้งาน เปิดคุณสมบัติอีกครั้งเพื่อคำนวณขนาด",
+        "file_info_timeout": "ไม่สามารถอ่านคุณสมบัติได้ทันเวลา ขนาดโฟลเดอร์ยังไม่ทราบ",
         "provider_trash_title": "{provider} · ถังขยะออนไลน์",
         "provider_trash_restore_hint": "กู้คืนรายการที่ลบใน {provider}",
         "provider_trash_use_online": "เปิดตำแหน่งออนไลน์หรือเว็บไซต์ของบริการคลาวด์เพื่อย้ายรายการเหล่านี้ไปยังถังขยะของบริการ",
@@ -7933,7 +8128,10 @@
         "icloud_error_missing_id": "ป้อน Apple ID",
         "icloud_error_invalid_password": "รหัสผ่านที่บันทึกไว้ไม่ถูกต้อง โปรดป้อนรหัสผ่าน Apple ปกติอีกครั้ง",
         "icloud_error_failed": "ลงชื่อเข้าใช้ iCloud ไม่ได้ โปรดตรวจสอบ Apple ID รหัสผ่านและการเข้าถึงเว็บแล้วลองอีกครั้ง",
-        "cloud_preview_too_large": "ไฟล์มีขนาดใหญ่เกินกว่าจะแสดงตัวอย่างออนไลน์ (สูงสุด {limit} MiB)"
+        "cloud_preview_too_large": "ไฟล์มีขนาดใหญ่เกินกว่าจะแสดงตัวอย่างออนไลน์ (สูงสุด {limit} MiB)",
+        "folder_size_progress": "กำลังคำนวณขนาดโฟลเดอร์…",
+        "folder_size_depth_limit": "ถึงขีดจำกัดความลึกของโฟลเดอร์แล้ว",
+        "cloud_properties_location_changed": "บานหน้าต่างไฟล์เปลี่ยนไป โปรดเปิดคุณสมบัติของตำแหน่งปัจจุบันอีกครั้ง"
       }
     },
     "uk": {
@@ -8015,6 +8213,14 @@
         "properties_compressed": "Стиснений розмір",
         "properties_zip_timestamp_note": "Часова позначка ZIP, як збережено в архіві; часовий пояс не записано.",
         "calculate_folder_size": "Обчислити розмір теки (обмежене сканування)",
+        "folder_size_partial": "Щонайменше {size} (частковий результат)\nПеревірено об’єктів: {entries} · Помилок читання: {errors}\n{cause}",
+        "folder_size_subfolders": "Підпапки",
+        "folder_size_entry_limit": "Досягнуто максимальної кількості просканованих об’єктів.",
+        "folder_size_time_limit": "Досягнуто обмеження часу сканування.",
+        "folder_size_overflow": "Загальний розмір перевищує підтримуваний діапазон.",
+        "folder_size_read_errors": "Деякі об’єкти не вдалося прочитати. Перевірте доступ і повторіть спробу.",
+        "properties_folder_entry_changed": "Теку замінено або вона недоступна. Відкрийте властивості знову, щоб обчислити її розмір.",
+        "file_info_timeout": "Не вдалося вчасно прочитати властивості. Розмір теки залишається невідомим.",
         "provider_trash_title": "{provider} · Онлайн-кошик",
         "provider_trash_restore_hint": "Відновіть видалені елементи в {provider}.",
         "provider_trash_use_online": "Відкрийте онлайн-розташування або сайт хмарної служби, щоб перемістити ці елементи до її кошика.",
@@ -8376,7 +8582,10 @@
         "icloud_error_missing_id": "Введіть Apple ID.",
         "icloud_error_invalid_password": "Збережений пароль недійсний. Введіть звичайний пароль Apple ще раз.",
         "icloud_error_failed": "Не вдалося ввійти в iCloud. Перевірте Apple ID, пароль і вебдоступ та спробуйте ще раз.",
-        "cloud_preview_too_large": "Файл завеликий для попереднього перегляду онлайн (щонайбільше {limit} МіБ)."
+        "cloud_preview_too_large": "Файл завеликий для попереднього перегляду онлайн (щонайбільше {limit} МіБ).",
+        "folder_size_progress": "Обчислення розміру папки…",
+        "folder_size_depth_limit": "Досягнуто межі вкладеності папок.",
+        "cloud_properties_location_changed": "Панель файлів змінилася. Знову відкрийте властивості для поточного розташування."
       }
     },
     "sv": {
@@ -8458,6 +8667,14 @@
         "properties_compressed": "Komprimerad storlek",
         "properties_zip_timestamp_note": "ZIP-tidsstämpel som lagrad i arkivet; ingen tidszon registreras.",
         "calculate_folder_size": "Beräkna mappstorlek (begränsad genomsökning)",
+        "folder_size_partial": "Minst {size} (delresultat)\nKontrollerade poster: {entries} · Läsfel: {errors}\n{cause}",
+        "folder_size_subfolders": "Undermappar",
+        "folder_size_entry_limit": "Det maximala antalet genomsökta poster har nåtts.",
+        "folder_size_time_limit": "Tidsgränsen för genomsökningen har nåtts.",
+        "folder_size_overflow": "Summan överskrider det storleksintervall som stöds.",
+        "folder_size_read_errors": "Vissa poster kunde inte läsas. Kontrollera åtkomsten och försök igen.",
+        "properties_folder_entry_changed": "Mappen har ersatts eller är inte tillgänglig. Öppna egenskaperna igen för att beräkna storleken.",
+        "file_info_timeout": "Egenskaperna kunde inte läsas i tid. Mappstorleken är fortfarande okänd.",
         "provider_trash_title": "{provider} · Papperskorg online",
         "provider_trash_restore_hint": "Återställ raderade objekt i {provider}.",
         "provider_trash_use_online": "Öppna molntjänstens onlineplats eller webbplats för att flytta objekten till tjänstens papperskorg.",
@@ -8819,7 +9036,10 @@
         "icloud_error_missing_id": "Ange ditt Apple-ID.",
         "icloud_error_invalid_password": "Det sparade lösenordet är ogiltigt. Ange ditt vanliga Apple-lösenord igen.",
         "icloud_error_failed": "Det gick inte att logga in på iCloud. Kontrollera Apple-ID, lösenord och webbåtkomst och försök igen.",
-        "cloud_preview_too_large": "Filen är för stor för förhandsvisning online (högst {limit} MiB)."
+        "cloud_preview_too_large": "Filen är för stor för förhandsvisning online (högst {limit} MiB).",
+        "folder_size_progress": "Beräknar mappstorlek…",
+        "folder_size_depth_limit": "Gränsen för mappdjup har nåtts.",
+        "cloud_properties_location_changed": "Filpanelen har ändrats. Öppna egenskaperna för den aktuella platsen igen."
       }
     }
   }

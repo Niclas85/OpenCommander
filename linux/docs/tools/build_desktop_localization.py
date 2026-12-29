@@ -35,6 +35,10 @@ KEYS = {
     'properties_provider_note': 'properties_provider_note', 'properties_archive_entries': 'properties_archive_entries',
     'properties_compressed': 'properties_compressed', 'properties_zip_timestamp_note': 'properties_zip_timestamp_note',
     'calculate_folder_size': 'calculate_folder_size',
+    'folder_size_partial': 'folder_size_partial', 'folder_size_subfolders': 'folder_size_subfolders',
+    'folder_size_entry_limit': 'folder_size_entry_limit', 'folder_size_time_limit': 'folder_size_time_limit',
+    'folder_size_overflow': 'folder_size_overflow', 'folder_size_read_errors': 'folder_size_read_errors',
+    'properties_folder_entry_changed': 'properties_folder_entry_changed', 'file_info_timeout': 'file_info_timeout',
     'provider_trash_title': 'cloud_provider_trash', 'provider_trash_restore_hint': 'cloud_provider_restore',
     'provider_trash_use_online': 'cloud_trash_open_online', 'connection_repair': 'cloud_sign_in_again',
     'connection_provider_site': 'cloud_open_provider_website', 'connection_disconnect': 'media_disconnect',
@@ -1223,6 +1227,7 @@ def build():
                     'tools_title_search', 'tools_title_compare', 'tools_title_rename'):
             messages[key] = messages[key].rstrip(' ↕+−-…')
         for key, fields in {
+            'folder_size_partial': ('size', 'entries', 'errors', 'cause'),
             'filter_count': ('shown', 'total'), 'selected_count': ('count',),
             'transfer_page': ('page', 'pages', 'count'), 'transfer_waiting_jobs': ('jobs',),
             'history_undo_title': ('title',), 'provider_trash_title': ('provider',), 'provider_trash_restore_hint': ('provider',),

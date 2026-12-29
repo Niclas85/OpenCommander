@@ -395,8 +395,25 @@ def cloud_folder_size(main, profile, entry, cancel, *, selection=None, timeout=1
     return report.result()
 
 
-def format_folder_size(report, de):
+def format_folder_size(report, de=True, *, language=None):
     from .ui import human_size
+
+    if language:
+        de = language == 'de'
+    if language and language not in ('de', 'en'):
+        size = human_size(report['bytes'])
+        if report['bytes'] >= 1024:
+            size += f" ({report['bytes']} B)"
+        counts = (f"{text(language, 'files')}: {report['files']} · "
+                  f"{text(language, 'folder_size_subfolders')}: {report['directories']}")
+        if not report['complete']:
+            reason = {'time': 'time_limit', 'entries': 'entry_limit', 'depth': 'depth_limit',
+                      'overflow': 'overflow', '': 'read_errors'}[report['limit']]
+            size = text(language, 'folder_size_partial').format(
+                size=size, entries=report['entries'], errors=report['errors'],
+                cause=text(language, 'folder_size_' + reason))
+        return size + '\n' + counts
+
     status = {
         'time': ('Zeitgrenze erreicht', 'Time limit reached'),
         'entries': ('Eintragsgrenze erreicht', 'Entry limit reached'),
@@ -623,7 +640,7 @@ class PropertiesDialog(QDialog):
             self.calculate.setEnabled(False)
             return
         cancel = self.scan = threading.Event()
-        progress = 'Ordnergröße wird berechnet …' if self.de else 'Calculating folder size …'
+        progress = text(self.language, 'folder_size_progress')
         self.details.setPlainText(format_properties(self.data, self.de, progress, language=self.language))
         # Repeated Enter must not activate Cancel or Close while the query runs.
         if self.calculate.hasFocus():
@@ -653,12 +670,19 @@ class PropertiesDialog(QDialog):
                 self.details.setPlainText(self.main.tr_key('cloud_properties_location_changed'))
                 self.calculate.setEnabled(False)
                 return
-            if cancel.is_set():
+            localized = self.language not in ('de', 'en')
+            if localized and cancel.is_set():
+                message = text(self.language, 'history_error_cancelled')
+            elif localized and isinstance(error, TimeoutError):
+                message = text(self.language, 'file_info_timeout')
+            elif localized and isinstance(error, SafetyError) and str(error) in (FOLDER_CHANGED, cloud_trash.CHANGED):
+                message = text(self.language, 'properties_folder_entry_changed')
+            elif cancel.is_set():
                 message = 'Berechnung abgebrochen.' if self.de else 'Calculation cancelled.'
             elif isinstance(error, TimeoutError):
                 message = 'Zeitgrenze erreicht. Der Ordner antwortet nicht rechtzeitig.' if self.de else 'Time limit reached. The folder did not respond in time.'
             else:
-                message = str(error) if error else format_folder_size(value, self.de)
+                message = str(error) if error else format_folder_size(value, language=self.language)
             self.details.setPlainText(format_properties(self.data, self.de, message, language=self.language))
 
         task = Task(measure)
