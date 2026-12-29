@@ -25,9 +25,13 @@ def more_apps_url(language):
     return 'https://haenggi.vip/' if language == 'de' else 'https://haenggi.vip/en/'
 
 
-def handbook_path():
+def handbook_path(language='de'):
     root = Path(sys.executable).parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parents[1]
-    return root / 'docs' / 'handbuch' / 'index.html'
+    directory = root / 'docs' / 'handbuch'
+    english = directory / 'index.en.html'
+    if language != 'de' and english.is_file():
+        return english
+    return directory / 'index.html'
 
 
 class HandbookView(QTextBrowser):
@@ -211,12 +215,13 @@ class HelpDialog(QDialog):
                   'cloud': 'help_chapter_cloud',
                   'uebertragungen': 'help_chapter_transfers',
                   'probleme': 'help_chapter_troubleshooting'}
-        path = handbook_path()
+        path = handbook_path(self.main.language)
         present = self.handbook.path == path and path.is_file()
         if not present:
             present = self.handbook.load(path)
-            self.query.clear()
             self.find_matches()
+            if present and not self.matches:
+                self.handbook.scrollToAnchor(self.chapter)
         self.pages.setCurrentWidget(self.handbook if present else self.shortcuts)
         for anchor, button in self.buttons.items():
             button.setText(tr(titles[anchor]))

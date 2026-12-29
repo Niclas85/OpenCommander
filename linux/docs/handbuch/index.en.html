@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>OpenCommander Linux User Guide</title>
+  <link rel="icon" href="assets/opencommander.png">
+  <link rel="stylesheet" href="handbuch.css">
+  <script src="handbuch.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#inhalt">Skip to content</a>
+<div class="reading-progress" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="brand" href="#anfang"><img src="assets/opencommander.png" width="34" height="34" alt=""> <span>OpenCommander<small>LINUX USER GUIDE</small></span></a>
+  <div class="top-actions">
+    <a href="index.html" lang="de">Deutsch</a>
+    <button type="button" id="theme-toggle" aria-label="Use dark appearance">◐ <span>Appearance</span></button>
+    <button type="button" id="print-button">Print / PDF</button>
+    <button type="button" id="menu-toggle" aria-expanded="false" aria-controls="sidebar">Chapters</button>
+  </div>
+</header>
+<aside class="sidebar" id="sidebar">
+  <label class="search-label" for="search">SEARCH THE GUIDE</label>
+  <div class="search-wrap"><input id="search" type="search" autocomplete="off" placeholder="For example, OneDrive or pause"><kbd aria-hidden="true">/</kbd></div>
+  <div id="search-status" role="status" aria-live="polite"></div>
+  <div id="search-results" hidden></div>
+  <nav aria-label="Chapters">
+    <a href="#schnellstart">Getting started</a>
+    <a href="#oberflaeche">The two-pane window</a>
+    <a href="#navigation">Navigation and selection</a>
+    <a href="#dateien">Copy, move, and manage files</a>
+    <a href="#uebertragungen">Transfers, progress, and pause</a>
+    <a href="#wiederherstellen">Trash, history, and Undo</a>
+    <a href="#orte">Locations</a>
+    <a href="#cloud">Connect cloud accounts</a>
+    <a href="#teilen">Share files by link</a>
+    <a href="#server">SFTP, FTP, and FTPS</a>
+    <a href="#laufwerke">USB drives, NAS, and network shares</a>
+    <a href="#medien">Media and file previews</a>
+    <a href="#archive">Browse and extract archives</a>
+    <a href="#werkzeuge">Search, compare, and rename</a>
+    <a href="#einstellungen">Settings and properties</a>
+    <a href="#tastatur">Keyboard shortcuts</a>
+    <a href="#probleme">Troubleshooting</a>
+    <a href="#wissen">Stored data and offline help</a>
+  </nav>
+</aside>
+<main id="inhalt">
+<div class="hero" id="anfang">
+  <h1>OpenCommander Linux user guide</h1>
+  <p class="hero-intro">Open two folders, manage transfers, connect cloud storage, and recover your files.</p>
+  <div class="hero-actions"><a class="primary" href="#schnellstart">Get started</a><a href="#probleme">Troubleshoot a problem</a></div>
+</div>
+
+<section class="chapter" id="schnellstart" aria-labelledby="title-schnellstart">
+  <h2 id="title-schnellstart">Getting started</h2>
+  <p>Extract the complete Linux archive and run <code>opencommander/opencommander</code>. Keep its <code>_internal</code> directory next to the executable. Run the included <code>install-local.sh</code> if you want an entry in your application menu. If you move the extracted package, run that script from its new location.</p>
+  <ol class="steps">
+    <li>Open the source folder in the left pane and the destination folder in the right pane.</li>
+    <li>Select a small file and press <kbd>F5</kbd> to copy it to the other pane.</li>
+    <li>Open Transfers to check the result. Open the destination file to verify the copy.</li>
+  </ol>
+  <p>To use OpenCommander for desktop folder links, open Settings / Locations and choose it as the default file manager. Some apps use their own file picker.</p>
+</section>
+
+<section class="chapter" id="oberflaeche" aria-labelledby="title-oberflaeche">
+  <h2 id="title-oberflaeche">The two-pane window</h2>
+  <p>Each pane has its own path, folder tree, tabs, and file list. The active pane is highlighted. A toolbar action or keyboard shortcut applies to the active selection. Copy and Move normally use the other pane as the destination. Always check both paths before starting an operation.</p>
+  <figure>
+    <button class="screenshot" type="button" aria-label="Enlarge the screenshot of the two-pane window">
+      <img src="assets/01-oberflaeche-dunkel.png" width="1500" height="960" alt="OpenCommander with two file panes, a Locations bar, and a highlighted active pane">
+    </button>
+    <figcaption>The two-pane window in dark mode. Screenshots use sample files and German interface labels.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="navigation" aria-labelledby="title-navigation">
+  <h2 id="title-navigation">Navigation and selection</h2>
+  <p>Double-click a folder or select it and press <kbd>Enter</kbd>. Use <kbd>Ctrl+L</kbd> to enter a path, <kbd>Alt+Up</kbd> to open its parent, and <kbd>Alt+Left</kbd> or <kbd>Alt+Right</kbd> to move through the navigation history. The path field accepts absolute paths, paths starting with <code>~/</code>, and local <code>file:</code> URLs.</p>
+  <p>Open a folder tab with <kbd>Ctrl+T</kbd>, switch tabs with <kbd>Ctrl+Tab</kbd>, or close the current tab with <kbd>Ctrl+W</kbd>. The last tab stays open.</p>
+  <p>Use <kbd>Ctrl</kbd>+click to add individual files, <kbd>Shift</kbd>+click for a range, and <kbd>Ctrl+A</kbd> to select the active list. Use the file filter for the current folder. Use <kbd>Ctrl+F</kbd> to search subfolders as well. Clear the filter to show the whole loaded list, or press <kbd>Ctrl+R</kbd> to refresh.</p>
+</section>
+
+<section class="chapter" id="dateien" aria-labelledby="title-dateien">
+  <h2 id="title-dateien">Copy, move, and manage files</h2>
+  <p>Use <kbd>F5</kbd> to copy and <kbd>F6</kbd> to move to the other pane. For drag-and-drop, select Copy or Move in the toolbar, then drag the selection to a file pane or a destination folder. Hold <kbd>Ctrl</kbd> to request a copy or <kbd>Shift</kbd> to request a move where the destination supports those actions.</p>
+  <p>For an existing destination name, review which item is affected before choosing Keep Both or Replace. A numbered output keeps the existing item. Close or cancel the prompt to stop the proposed operation.</p>
+  <p>Use <kbd>F2</kbd> to rename, <kbd>Ctrl+D</kbd> to duplicate in the current folder, and the New menu to create a folder or text file. Context menus distinguish selected files from the current folder. To use the clipboard, select the files, copy or cut, then open the destination before pasting.</p>
+  <p>When dragging to another desktop app, let OpenCommander prepare cloud files and supported archive entries before releasing the mouse. The other app receives a copy. Press <kbd>Esc</kbd> to cancel the drag.</p>
+</section>
+
+<section class="chapter" id="uebertragungen" aria-labelledby="title-uebertragungen">
+  <h2 id="title-uebertragungen">Transfers, progress, and pause</h2>
+  <p>Open Transfers from the toolbar or press <kbd>Ctrl+Shift+T</kbd>. Choose a shared limit from one to four concurrent transfers. Jobs that use the same paths can wait for an earlier job to finish.</p>
+  <p>Expand a card to see source, destination, bytes, file count, and the current phase. A folder can show a planning phase before the total is known. A cloud destination may need to confirm an upload after the bytes have been sent. Wait for Completed before treating the job as finished.</p>
+  <p>Pause keeps the checkpoint. Resume continues a supported job after a restart or after the original destination has been reconnected. Check the reason on a blocked card before resuming. Cancel stops the job. Use Clear Completed to remove completed cards from the queue. Prior operations remain available in History.</p>
+  <p>With the queue focused, use the arrow keys to choose a card, <kbd>P</kbd> to pause, <kbd>R</kbd> to resume, <kbd>C</kbd> to cancel, and <kbd>O</kbd> to open the destination.</p>
+</section>
+
+<section class="chapter" id="wiederherstellen" aria-labelledby="title-wiederherstellen">
+  <h2 id="title-wiederherstellen">Trash, history, and Undo</h2>
+  <p>Delete sends supported local files to an OpenCommander recovery folder on the same volume. Open Trash or find the operation in History to restore it. The original volume must be available and the original name must be free. History shows the time, the operation, and the affected paths.</p>
+  <p>In a directly connected OneDrive, Google Drive, Dropbox, iCloud Drive, or pCloud location, Move to Trash sends the selection to the provider's trash. Use Open Provider Website in History, check the account, and restore there. In iCloud Drive, open Recently Deleted. For a synced folder, follow the provider route shown by OpenCommander or open the saved Online Location.</p>
+  <p>If only some items were confirmed, open Info in History to see what moved. Check the remaining names and the provider trash before trying again. Use Undo for supported local changes while the original volume and recovery data are available. Keep a separate backup of important data.</p>
+</section>
+
+<section class="chapter" id="orte" aria-labelledby="title-orte">
+  <h2 id="title-orte">Locations</h2>
+  <p>Use Locations to open pinned folders, external drives, network shares, cloud accounts, and Trash in the active pane. An unmounted saved connection opens after it connects. Right-click a place for actions such as opening, editing, disconnecting, or viewing Properties.</p>
+  <p>In Settings / Locations, you can rename a shortcut, reorder the list, or hide an entry. Removing a shortcut leaves the files at their original location. To reconnect a saved location, open Connections and select it from the saved list.</p>
+</section>
+
+<section class="chapter" id="cloud" aria-labelledby="title-cloud">
+  <h2 id="title-cloud">Connect cloud accounts</h2>
+  <p>Open Connections and choose a new provider. Use a recognisable display name if you connect several accounts. Select the browser sign-in action for OneDrive, Google Drive, Dropbox, or pCloud, choose the intended account, and approve file access. In the OneDrive assistant, select the drive that contains the files you want to use.</p>
+  <p>Google Drive can use the configured registration. If the shared client reaches its sign-in limit, try again later. Administrators with a Google desktop OAuth app can select it under Advanced. Native Google documents use the export format shown in the file list when copied to the computer.</p>
+  <p>For iCloud Drive, sign in with the Apple Account used for Drive and confirm the request on a trusted device or use the SMS option. Web access to iCloud data must be enabled if Apple requests it. Open the pCloud place created by the browser flow to use the account's own data region.</p>
+  <p>New cloud sign-ins are saved in the Linux keyring. If the keyring is locked after browser approval, unlock it and retry saving from the assistant. After a restart, open the existing place under Locations. For a temporary outage, choose Repair Connection. If the provider rejects the authorization, choose Sign In Again for that account.</p>
+  <p>Cloud mounting needs rclone, FUSE, and session permission to access <code>/dev/fuse</code>. If the assistant offers to open the package manager for <code>fuse3</code>, review the package there and retry. The live connection loads files when needed. Right-click a cloud place and choose Properties to request available quota and connection information.</p>
+</section>
+
+<section class="chapter" id="teilen" aria-labelledby="title-teilen">
+  <h2 id="title-teilen">Share files by link</h2>
+  <p>Open the connected cloud location, select the intended item, and choose its sharing action where supported. Review the provider account, the selected file, and the available permissions before confirming. Copy the resulting URL only for the intended recipients.</p>
+  <p>Use the provider's sharing controls to review or revoke an existing link. A sharing link can stay active after you close OpenCommander or remove the location shortcut.</p>
+</section>
+
+<section class="chapter" id="server" aria-labelledby="title-server">
+  <h2 id="title-server">SFTP, FTP, and FTPS</h2>
+  <p>In Connections, select the protocol, enter the host and optional port, and specify the username and start folder. SFTP normally uses port 22. FTP and explicit FTPS normally use port 21. Use the port supplied by your administrator.</p>
+  <p>For SFTP, choose a password, private OpenSSH or PEM key, or an available SSH agent. Keep the private key permissions restricted. Compare the displayed host fingerprint with a separate trusted copy before connecting.</p>
+  <p>FTPS uses explicit TLS with certificate verification. Plain FTP sends its traffic in clear text. OpenCommander supports SFTP for SSH-based browsing. An SCP-only server requires a different transfer workflow.</p>
+</section>
+
+<section class="chapter" id="laufwerke" aria-labelledby="title-laufwerke">
+  <h2 id="title-laufwerke">USB drives, NAS, and network shares</h2>
+  <p>Click an available device in Locations to mount and open it. From its context menu, choose Safely Eject and wait for confirmation before disconnecting the drive. Until a job using that volume has finished or been cancelled, the app can keep the device available. If a volume is read-only, you can still copy files from it to a writable destination.</p>
+  <p>For an iPhone over USB, unlock it and confirm Trust on the device. Select it under Locations or Connections when the desktop provides a file path.</p>
+  <p>For SMB, use <kbd>Ctrl+K</kbd>, select SMB, and enter an IP address or domain. Browse shares or enter a complete path such as <code>smb://nas.example.org/Photos</code>. You can enter <code>2001:db8::22/Photos</code> for an IPv6 share. Use brackets for an explicit port, as in <code>[2001:db8::22]:1445/Photos</code>.</p>
+  <p>For direct WebDAV, select WebDAV (HTTPS), enter the service path, and choose password or access-token authentication. Save the credentials in the Linux keyring if you want to reuse them. Connect pCloud directly when you need the provider's own trash.</p>
+</section>
+
+<section class="chapter" id="medien" aria-labelledby="title-medien">
+  <h2 id="title-medien">Media and file previews</h2>
+  <p>Select a file and press <kbd>Space</kbd> to preview it. The preview supports common images, audio, video, text, and PDF files. Use the arrow keys to browse available media. In audio or video playback, press <kbd>Space</kbd> to pause or play, or use the position and volume controls. Press <kbd>Esc</kbd> to close the preview.</p>
+  <p>Online media may first be downloaded to private temporary storage. The preview shows progress while it prepares the file. Cancel the download or close the preview to stop it. Opening a file in an external app can leave a temporary copy for that app to use.</p>
+</section>
+
+<section class="chapter" id="archive" aria-labelledby="title-archive">
+  <h2 id="title-archive">Browse and extract archives</h2>
+  <p>Double-click a supported ZIP, TAR, 7z, or RAR archive to browse its contents. Use the folder tree and path bar to navigate. Select an entry to preview it, or use Copy to extract selected entries into the other pane. Archive contents are read-only in the archive browser.</p>
+  <p>If the selected archive changed since it was opened, refresh it before extracting. To create a ZIP file, select the files or folders, choose Create ZIP, and review the destination and any name conflict before confirming.</p>
+</section>
+
+<section class="chapter" id="werkzeuge" aria-labelledby="title-werkzeuge">
+  <h2 id="title-werkzeuge">Search, compare, and rename</h2>
+  <p>Open Search with <kbd>Ctrl+F</kbd> to search the active folder and its subfolders. Results include their paths. Review a result in its folder before applying a file operation.</p>
+  <p>Use Compare Folders to inspect differences between the two panes. Use the appropriate content or metadata comparison for your task. Comparison results do not modify the folders.</p>
+  <p>Open Batch Rename with the intended files selected. Review old and new names in the preview before applying. If a name has changed, the preview is stale, or a conflict occurs, refresh the preview and check the selection again.</p>
+</section>
+
+<section class="chapter" id="einstellungen" aria-labelledby="title-einstellungen">
+  <h2 id="title-einstellungen">Settings and properties</h2>
+  <p>Use Settings / Locations to change the interface language and appearance, manage shortcuts, and choose the default file manager. The System Language option follows your supported desktop locale on startup.</p>
+  <p>Use Properties for the selected item, folder, volume, or cloud place. A folder size may take time to calculate. For a cloud place, the app asks the provider for quota and connection information. The dialog indicates when a value is unavailable.</p>
+</section>
+
+<section class="chapter" id="tastatur" aria-labelledby="title-tastatur">
+  <h2 id="title-tastatur">Keyboard shortcuts</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td><kbd>F1</kbd></td><td>Open the offline handbook</td></tr>
+      <tr><td><kbd>F2</kbd></td><td>Rename the selection</td></tr>
+      <tr><td><kbd>F5</kbd> / <kbd>F6</kbd></td><td>Copy / move to the other pane</td></tr>
+      <tr><td><kbd>Tab</kbd></td><td>Switch panes from a file list</td></tr>
+      <tr><td><kbd>Ctrl+L</kbd></td><td>Enter a path</td></tr>
+      <tr><td><kbd>Ctrl+T</kbd> / <kbd>Ctrl+W</kbd></td><td>Open / close a folder tab</td></tr>
+      <tr><td><kbd>Ctrl+F</kbd> / <kbd>Ctrl+R</kbd></td><td>Search / refresh</td></tr>
+      <tr><td><kbd>Ctrl+K</kbd></td><td>Open Connections</td></tr>
+      <tr><td><kbd>Ctrl+Shift+T</kbd></td><td>Open and focus Transfers</td></tr>
+      <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Delete</kbd></td><td>Undo a supported action / move selection to trash</td></tr>
+      <tr><td><kbd>Space</kbd></td><td>Open a preview</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="chapter" id="probleme" aria-labelledby="title-probleme">
+  <h2 id="title-probleme">Troubleshooting</h2>
+  <dl>
+    <dt>The browser did not come forward</dt><dd>Use Bring Sign-in Browser to Front, pick a registered browser with Open With, or copy the link and continue the active sign-in in your browser.</dd>
+    <dt>A sign-in was approved but could not be saved</dt><dd>Leave the assistant open, unlock the Linux keyring, then retry saving.</dd>
+    <dt>An online folder will not reconnect</dt><dd>Check network access and the FUSE message. Use Repair Connection on the saved place. Use Sign In Again if the provider rejects the current authorization.</dd>
+    <dt>A queued transfer is blocked</dt><dd>Read the details on the job card. Reconnect the original destination or free disk space, then resume the same job.</dd>
+    <dt>Expected files are missing from a list</dt><dd>Check the active path and account. Clear any filter, show hidden files if necessary, and refresh the pane.</dd>
+  </dl>
+</section>
+
+<section class="chapter" id="wissen" aria-labelledby="title-wissen">
+  <h2 id="title-wissen">Stored data and offline help</h2>
+  <p>The default Linux profile is <code>~/.local/share/opencommander</code> or the corresponding directory under <code>XDG_DATA_HOME</code>. It contains settings, history, and the transfer journal. Keep the profile and cloud credentials private. Do not modify temporary transfer or recovery directories while a related job or Undo entry is still needed.</p>
+  <p>The handbook stays open while you work with files. Use <kbd>Ctrl+F</kbd> to search the handbook, switch between matches with the arrow buttons, or print from the preview. Open in Browser opens the current chapter. Keep the handbook files and the adjacent <code>assets</code> directory together for offline browser use.</p>
+</section>
+</main>
+<dialog id="lightbox" aria-labelledby="lightbox-caption">
+  <div class="lightbox-toolbar">
+    <p id="lightbox-caption"></p>
+    <button type="button" id="zoom-lightbox" aria-pressed="false">Actual size</button>
+    <button type="button" id="close-lightbox" autofocus aria-label="Close screenshot">Close <kbd>Esc</kbd></button>
+  </div>
+  <div class="lightbox-image"><img id="lightbox-image" alt=""></div>
+</dialog>
+</body>
+</html>

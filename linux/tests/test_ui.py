@@ -16068,7 +16068,7 @@ def test_help_is_nonmodal_reused_and_links_to_offline_chapter(window, app, monke
     assert opened[-1].isLocalFile()
     assert opened[-1].fragment() == 'uebertragungen'
     assert Path(opened[-1].toLocalFile()).is_file()
-    monkeypatch.setattr(help_ui, 'handbook_path', lambda: window.state_dir / 'missing.html')
+    monkeypatch.setattr(help_ui, 'handbook_path', lambda _language: window.state_dir / 'missing.html')
     dialog.retranslate()
     assert not dialog.buttons['anfang'].isEnabled()
     assert not dialog.query.isEnabled() and not dialog.print_button.isEnabled()
@@ -16150,7 +16150,7 @@ def test_help_links_available_without_offline_handbook(window, monkeypatch):
     window.change_language('de')
     opened = []
     monkeypatch.setattr(help_ui.QDesktopServices, 'openUrl', lambda url: opened.append(url) or True)
-    monkeypatch.setattr(help_ui, 'handbook_path', lambda: window.state_dir / 'missing.html')
+    monkeypatch.setattr(help_ui, 'handbook_path', lambda _language: window.state_dir / 'missing.html')
     window.help()
     dialog = window.help_dialog
     dialog.online_help.click()
@@ -16188,6 +16188,36 @@ def test_handbook_path_in_portable_installation(tmp_path, monkeypatch):
     monkeypatch.setattr(help_ui.sys, 'frozen', True, raising=False)
     monkeypatch.setattr(help_ui.sys, 'executable', str(tmp_path / 'opencommander'))
     assert help_ui.handbook_path() == tmp_path / 'docs/handbuch/index.html'
+    english = tmp_path / 'docs/handbuch/index.en.html'
+    assert help_ui.handbook_path('en') == help_ui.handbook_path('de')
+    english.parent.mkdir(parents=True)
+    english.write_text('', encoding='utf-8')
+    assert help_ui.handbook_path('en') == english
+    assert help_ui.handbook_path('fr') == english
+    assert help_ui.handbook_path('de') == english.with_name('index.html')
+
+
+def test_handbook_switches_content_language_and_keeps_chapter(window, monkeypatch):
+    from opencommander import help_ui
+
+    opened = []
+    monkeypatch.setattr(help_ui.QDesktopServices, 'openUrl', lambda url: opened.append(url) or True)
+    window.change_language('de')
+    window.help()
+    dialog = window.help_dialog
+    dialog.buttons['cloud'].click()
+    assert dialog.handbook.path.name == 'index.html'
+    dialog.query.setText('pCloud')
+    assert dialog.matches
+
+    window.change_language('en')
+    assert dialog.handbook.path.name == 'index.en.html'
+    assert 'Connect cloud accounts' in dialog.handbook.toPlainText()
+    assert dialog.query.text() == 'pCloud' and dialog.matches
+    dialog.offline_browser.click()
+    assert Path(opened[-1].toLocalFile()) == dialog.handbook.path
+    assert opened[-1].fragment() == 'cloud'
+    dialog.close()
 
 
 def test_filter_has_clear_empty_state_and_escape_does_not_remove_files(window, app):
