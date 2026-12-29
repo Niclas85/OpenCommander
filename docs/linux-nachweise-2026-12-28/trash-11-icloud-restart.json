@@ -1,0 +1,34 @@
+{
+  "case": "TRASH-11",
+  "build": "5a8504075642015602c9bf3d382f4d5a1a2f11f7",
+  "package_sha256": "1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001",
+  "surface": "installed Linux app, private Ubuntu X11 and FUSE",
+  "result": "incomplete",
+  "before_refresh_sha256": {
+    "Delete.txt": "ba145f2c9ada8bd7ec193e761f028f7f4fee85455735c6fc8e3a9f2929c57230",
+    "Folder/Nested.txt": "942089dd65c8bc70df52fc5f75d2d8fdb2fe82356de63904e720e2c426b89d35",
+    "Keep.txt": "3eb1372b0716c7dd7b919373e6d01d1be0bc410e93eea96086a8e9cb21b905e9"
+  },
+  "after_refresh_sha256": {
+    "Delete.txt": "ba145f2c9ada8bd7ec193e761f028f7f4fee85455735c6fc8e3a9f2929c57230",
+    "Folder/Nested.txt": "942089dd65c8bc70df52fc5f75d2d8fdb2fe82356de63904e720e2c426b89d35",
+    "Keep.txt": "3eb1372b0716c7dd7b919373e6d01d1be0bc410e93eea96086a8e9cb21b905e9"
+  },
+  "last_stage": "regular exit and private mount detached",
+  "old_mount_detached": true,
+  "after_restart_sha256": {
+    "Delete.txt": "ba145f2c9ada8bd7ec193e761f028f7f4fee85455735c6fc8e3a9f2929c57230",
+    "Folder/Nested.txt": "942089dd65c8bc70df52fc5f75d2d8fdb2fe82356de63904e720e2c426b89d35",
+    "Keep.txt": "3eb1372b0716c7dd7b919373e6d01d1be0bc410e93eea96086a8e9cb21b905e9"
+  },
+  "failed_stage": "restart without path overrides",
+  "error_type": "AssertionError",
+  "script_line": 109,
+  "functional_review": {
+    "refresh_passed": true,
+    "restart_passed": true,
+    "fresh_mount_after_detach": true,
+    "opened_without_path_or_login": true,
+    "driver_assertion": "Linux reused a numeric mount ID after unmount. File-list verification, fresh mount and SHA-256 completed before this assertion."
+  }
+}

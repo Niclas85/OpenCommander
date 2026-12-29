@@ -153,12 +153,33 @@ ihre Papierkorb-Versionen. Apples Wiederherstellungsaufruf antwortete
 mit HTTP 200. Nach der Wiederherstellung entsprachen beide IDs den
 Papierkorb-IDs. Dateiinhalte, Unterordnerstruktur und Kontrollinhalt
 stimmten mit dem Ausgangszustand überein. Die Kontroll-ID blieb gleich.
-Die Prüfung der Rückkehr erfolgte über Apples Schnittstelle. Der
-Browserweg und die erneute Anzeige nach App-Neustart bleiben offen.
+Die Prüfung der Rückkehr erfolgte über Apples Schnittstelle. Ein
+[separater Nachtest](#wiederhergestellte-icloud-dateien-nach-app-neustart)
+bestätigte die Anzeige nach einem regulären App-Neustart. Der
+Browserweg bleibt offen.
 
 - Paket-SHA-256 `1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001`
 - [Prüfprotokoll mit den drei Inhaltsprüfsummen](linux-nachweise-2026-12-28/trash-11-icloud-fuse.json)
 - [Referenz zum Wiederherstellungsaufruf](https://pyicloud.readthedocs.io/en/latest/api/services/drive/#pyicloud.services.drive.DriveService.recover_items_from_trash)
+
+### Wiederhergestellte iCloud-Dateien nach App-Neustart
+
+Im selben Paket waren die wiederhergestellte Datei, der Ordner mit
+Unterdatei und die Kontrolle nach «Aktualisieren» sichtbar. Die drei
+Inhaltsprüfsummen stimmten. Nach regulärem Beenden wurde ausschliesslich
+der private iCloud-Mount ausgehängt. Ein neuer App-Prozess startete
+mit demselben flüchtigen Testprofil ohne vorgegebenen Dateipfad. Er
+öffnete den gespeicherten Tab automatisch, band den Ort erneut über
+FUSE ein und zeigte die drei Einträge mit identischen Prüfsummen.
+Beim erneuten Start wurde keine Anmeldung eingegeben.
+
+Der Testtreiber meldete nach diesen Prüfungen einen Fehler, weil
+der Kernel dieselbe numerische Mount-ID wiederverwendete. Aushängen,
+Prozesswechsel, erneutes Einhängen und Inhaltsprüfung waren bereits
+belegt. Für diesen Lauf wurde ein bestehender Zugang im flüchtigen
+Profil verwendet. Die Dauer über einen Rechnerneustart bleibt offen.
+
+[Protokoll für Aktualisieren und Neustart](linux-nachweise-2026-12-28/trash-11-icloud-restart.json)
 
 ## iCloud-Speicher im installierten Linux-Paket
 
@@ -4160,7 +4181,7 @@ Anmeldestatus.
 | AUTH-03 und REG-XP-137 | Vorher belegte der beendete Prozess den Port noch nach drei Sekunden. Nach der Korrektur war er nach 0,032 s frei. Sichtbarer Abbruch und erneuter Start bestätigt. Der äussere Testprozess meldete Code 1. Der getrennte Nachweis bestätigt freien Port, keine verbleibenden Mounts und entferntes Profil. Ablehnung und verkürzter Timeout mit kontrollierten Antworten. |
 | AUTH-04 und REG-CLOUD-31 | Sechs Live-Optionen, zwei mit derselben ID und eine eindeutige persönliche Beschriftung. Nach Neustart dieselbe ausgewählte ID und Testdatei. Die zwei neuen Qt-Läufe im Entwicklungscommit ea8920b8 ergänzen technische und mehrdeutige Listen. Vor der Wahl wurde keine ID gesendet. Nach der Wahl öffnete ein neu erzeugtes Fenster anhand der gespeicherten ID die technische Bibliothek und zeigte deren Testdatei. Die Backend-Antworten und Mounts waren simuliert. |
 | AUTH-05 und REG-XP-117 | Beide Einstiege in den deutschen Assistenten geprüft. In der Liste markiert ein Klick die Zeile, Doppelklick aktiviert sie. Nach Abbruch blieben damals nur Typabschnitte ohne Konto. Passwortmaskierung und SMS mit Testadapter. Separater Live-Beleg mit bestätigter Apple-Gerätesitzung, eigenem FUSE-Testobjekt, unabhängiger Rücklesung und Bereinigung. Der heutige Browser-Papierkorb bleibt separat offen. |
-| AUTH-07 | Vier zuvor eingerichtete Orte nach regulärem App-Neustart ohne manuelles Aushängen mit bestätigten Anbieterinhalten geöffnet. Der neuere Schlüsselbundlauf belegt fünf aktive Statusanzeigen. Die iCloud-Dateiliste unmittelbar nach diesem Neustart sowie ein Rechnerneustart sind offen. |
+| AUTH-07 | Vier zuvor eingerichtete Orte nach regulärem App-Neustart ohne manuelles Aushängen mit bestätigten Anbieterinhalten geöffnet. Der neuere Schlüsselbundlauf belegt fünf aktive Statusanzeigen. Die iCloud-Dateiliste wurde [im späteren FUSE-Nachtest](#wiederhergestellte-icloud-dateien-nach-app-neustart) nach einem App-Neustart bestätigt. Ein Rechnerneustart bleibt offen. |
 | AUTH-11 | pCloud EU über private native rclone-Einrichtung mit vorhandener Browserfreigabe. 81’920 Byte im Paket hoch- und heruntergeladen, SHA-256 geprüft und Ort nach Neustart erneut geöffnet. Der Treiber lief danach beim Wechsel zur Verwaltung ins Zeitlimit. Separater Paketlauf bestätigt, dass der Abbruch der erneuten Anmeldung Profil und Dateien unverändert liess. |
 | CLOUD-05 | Nur Dropbox mit tatsächlichem Widerruf eines getrennten Testzugangs, HTTP 200 vor und 401 nach Widerruf. OneDrive und Drive mit echten abgelaufenen Zugangskopien, pCloud mit ungültigen Testdaten. Keine neue Abmeldung und kein neuer Widerruf veranlasst. |
 | REG-XP-116 | Intaktes Profil verfügbar. Fehlerhaftes Profil ohne Zugriff auf die Kontowurzel beibehalten. Zusätzliche HTTPS-WebDAV-Verbindung mit unabhängiger Inhaltsprüfung. |

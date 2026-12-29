@@ -25,6 +25,8 @@ Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
 [iCloud-Papierkorb im installierten Linux-Paket](docs/linux-paritaet-2026-12-28.md#icloud-papierkorb-im-installierten-linux-paket) – Zwei Testobjekte per Entf über den echten Online-Ort verschoben und über Apples Schnittstelle wiederhergestellt. Struktur, Prüfsummen und Kontrolle bestätigt.
 
+[Wiederhergestellte iCloud-Dateien nach App-Neustart](docs/linux-paritaet-2026-12-28.md#wiederhergestellte-icloud-dateien-nach-app-neustart) – Der gespeicherte Tab wurde aus dem flüchtigen Testprofil automatisch erneut eingebunden. Aktualisieren und Neustart bestätigten dieselben drei Prüfsummen.
+
 [Nicht unterstütztes Ziehen](docs/linux-paritaet-2026-12-28.md#rückmeldung-bei-nicht-unterstütztem-ziehen) – Der Dateibereich erklärt abgewiesene Text- und Weblink-Angebote in der gewählten App-Sprache.
 
 [REG-DROP-03](docs/linux-paritaet-2026-12-28.md#ordner-und-datei-gemeinsam-ziehen) – Gemischte Auswahl intern kopiert, verschoben und zurückgenommen. Die vollständigen externen Varianten bleiben offen.
