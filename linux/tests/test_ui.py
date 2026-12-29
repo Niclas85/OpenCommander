@@ -1782,6 +1782,131 @@ def test_typed_path_timeout_and_cancel_keep_the_pane_usable(window, app, monkeyp
     assert window.active is right
 
 
+def test_typed_path_replacement_while_other_pane_filters(window, app, monkeypatch):
+    import threading
+    from opencommander import desktop
+
+    left, right = window.panes
+    delayed, local = (window.state_dir.parent / name for name in ('Delayed', 'Local'))
+    for folder in (delayed, local):
+        folder.mkdir()
+        (folder / (folder.name + '.txt')).write_text(folder.name)
+    side = right.directory
+    for name in ('Alpha.txt', 'Beta.txt'):
+        (side / name).write_text(name)
+    right.refresh()
+    wait(app, lambda: right.proxy.rowCount() == 2)
+    entered, release, returned = threading.Event(), threading.Event(), threading.Event()
+    probe = desktop.check_typed_path
+
+    def delayed_result(path, archive, cancel):
+        result = probe(path, archive, cancel)
+        if path == delayed and not entered.is_set():
+            assert result == 'directory'
+            entered.set()
+            assert release.wait(10)
+            returned.set()
+        return result
+
+    def enter(folder):
+        left.path_edit.setFocus()
+        left.path_edit.setText(str(folder))
+        QTest.keyClick(left.path_edit, Qt.Key_Return)
+
+    def filtered():
+        return (right.directory == side and right.filter.text() == 'Beta' and right.proxy.rowCount() == 1
+                and right.entry_at(right.proxy.index(0, 0)).name == 'Beta.txt')
+
+    monkeypatch.setattr(desktop, 'check_typed_path', delayed_result)
+    try:
+        enter(delayed)
+        wait(app, entered.is_set)
+        right.filter.setFocus()
+        QTest.keyClicks(right.filter, 'Beta')
+        wait(app, filtered)
+        enter(local)
+        wait(app, lambda: left.directory == local and [e.name for e in left.model.entries] == ['Local.txt'])
+        assert not returned.is_set()
+    finally:
+        release.set()
+    wait(app, lambda: returned.is_set() and not window.tasks)
+    assert left.directory == local and left.path_edit.text() == str(local) and filtered()
+    assert all(location[0] != delayed for location in left.navigation)
+    enter(delayed)
+    wait(app, lambda: left.directory == delayed and [e.name for e in left.model.entries] == ['Delayed.txt'])
+    assert filtered()
+
+
+def test_saved_slow_location_survives_startup_and_explicit_replacement(tmp_path, app, monkeypatch):
+    import threading
+    from opencommander import ui
+
+    state, remote, side, local = (tmp_path / s for s in ('state', 'share', 'right', 'chosen'))
+    for folder in (remote, side, local):
+        folder.mkdir()
+        (folder / 'marker.txt').write_text(folder.name)
+    (side / 'other.txt').write_text('second')
+    original = ui.listing
+    remote_location = ui.remote_location
+    monkeypatch.setattr(ui, 'remote_location', lambda path: path == remote or remote_location(path))
+    entered, release = threading.Event(), threading.Event()
+
+    def listing(path, *args, **kwargs):
+        if path != remote:
+            return original(path, *args, **kwargs)
+        rows = original(path, *args, **kwargs)
+        if phase in ('offline', 'explicit'):
+            entered.set()
+            assert release.wait(10)
+        if phase == 'offline':
+            raise OSError('Test share offline')
+        return rows
+
+    monkeypatch.setattr(ui, 'listing', listing)
+    for phase in ('seed', 'offline', 'reopen', 'explicit'):
+        entered.clear()
+        release.clear()
+        args = (remote, side) if phase in ('seed', 'explicit') else ()
+        main = MainWindow(state, *args)
+        main.show()
+        left, right = main.panes
+        try:
+            wait(app, lambda: right.directory == side and right.proxy.rowCount() == 2)
+            if phase in ('seed', 'reopen'):
+                wait(app, lambda: left.directory == remote and left.proxy.rowCount() == 1)
+                assert left.model.entries[0].path == remote / 'marker.txt'
+                if phase == 'reopen':
+                    # The next launch must honour explicit arguments over different saved paths.
+                    left.navigate(local)
+                    right.navigate(local)
+                    wait(app, lambda: all(pane.directory == local and pane.proxy.rowCount() == 1
+                                          for pane in main.panes))
+                    assert all(main.settings.value(f'pane{i}') == str(local) for i in (1, 2))
+            else:
+                wait(app, entered.is_set)
+                right.filter.setFocus()
+                QTest.keyClicks(right.filter, 'other')
+                wait(app, lambda: right.proxy.rowCount() == 1)
+                assert right.entry_at(right.proxy.index(0, 0)).name == 'other.txt'
+                if phase == 'explicit':
+                    left.navigate(local)
+                    wait(app, lambda: left.directory == local and left.proxy.rowCount() == 1)
+                release.set()
+                wait(app, lambda: not main.tasks)
+                assert right.directory == side and right.filter.text() == 'other'
+                if phase == 'offline':
+                    assert 'Test share offline' in left.message.text()
+                else:
+                    assert left.directory == local and left.model.entries[0].path == local / 'marker.txt'
+        finally:
+            release.set()
+            main.close()
+            wait(app, lambda: not main.isVisible())
+            main.deleteLater()
+            app.sendPostedEvents(None, QEvent.DeferredDelete)
+            app.processEvents()
+
+
 def test_late_typed_path_check_cannot_replace_a_newer_tab_location(window, app, monkeypatch):
     import threading
     from opencommander import desktop
