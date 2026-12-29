@@ -5435,3 +5435,29 @@ Kopieren im Status und in der Abschlussmeldung. Die Datei lag
 anschliessend bytegleich an Quelle und Ziel. Dieser Fall sowie
 Ordner- und Mehrfachauswahlen unter Wayland bleiben im Register offen.
 [Paketnachweis](linux-nachweise-2026-12-28/file13-nautilus-wayland-move.json).
+
+### FILE-13 mit Ordnern und Prozessgrenzen in Nautilus
+
+Paket `bcbc28d8` bestand in einer privaten nativen Wayland-Sitzung
+vier zusätzliche Gesten nach Nautilus. Ein Ordner und eine gemischte
+Auswahl aus Ordner und Datei liessen sich jeweils kopieren und
+verschieben. Leere Unterordner, Struktur und SHA-256 stimmten. Beim
+Kopieren blieben die Quellen erhalten. Beim Verschieben verschwanden
+die tatsächlich übernommenen Quellen.
+
+Beim ersten gemischten Versuch wurde Umschalt erst nach dem Klick
+auf die erste Zeile gehalten. Nautilus erhielt nur den Ordner.
+Im erfolgreichen Gegenlauf blieben beide Zeilen markiert, während
+auf der zweiten Zeile mit bereits gedrückter Umschalttaste gezogen
+wurde. Das ursprüngliche Verhalten dieses anderen Bedienwegs ist
+weiter dokumentiert.
+
+Unter X11 verschob die Nautilus-Gegenprobe die Datei zwischen
+zwei Fenstern desselben Prozesses. Zwischen zwei getrennten
+Nautilus-Prozessen blieb die Quelle bestehen, obwohl der
+XDND-Mitschnitt Verschieben als Vorschlag, Status und
+Abschlussaktion zeigte. Die Zielkopie war bytegleich. Damit
+ist ein bereitstehender Zielfile allein kein Nachweis dafür,
+dass ein externer X11-Dateimanager tatsächlich verschoben hat.
+Der OpenCommander-X11-Fall bleibt offen.
+[Paketnachweis](linux-nachweise-2026-12-28/file13-nautilus-folders-and-x11-control.json).

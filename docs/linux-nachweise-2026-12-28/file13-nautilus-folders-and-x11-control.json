@@ -1,0 +1,123 @@
+{
+  "cases": [
+    "FILE-13",
+    "REG-DROP-03"
+  ],
+  "package_commit": "bcbc28d8c38af21c7b0c224734d8aad92e99fbec",
+  "package_sha256": "db8969bb6867db8d393b4c56c7e83df165f7b3312904cc0ce0b0731ba5ff3c67",
+  "wayland": {
+    "opencommander_and_nautilus_native": true,
+    "xwayland_disabled": true,
+    "verified_gestures": [
+      {
+        "action": "move",
+        "selection": "folder",
+        "source_preserved": false,
+        "payload_manifest": {
+          "QA02 Folder": "directory",
+          "QA02 Folder/Empty": "directory",
+          "QA02 Folder/Nested": "directory",
+          "QA02 Folder/Nested/Payload.txt": "6913534ad724090d048e016f51aba27d855208d4d1c1d2b2d656194fa0aecd8b"
+        },
+        "offered_actions": [
+          3
+        ],
+        "selected_actions": [
+          0,
+          2,
+          0,
+          2
+        ]
+      },
+      {
+        "action": "copy",
+        "selection": "mixed",
+        "source_preserved": true,
+        "payload_manifest": {
+          "QA03 File.txt": "36429cba7db919e63dfd09ceafed144dca8c46731429d5479826644e6d404a60",
+          "QA03 Folder": "directory",
+          "QA03 Folder/Empty": "directory",
+          "QA03 Folder/Nested": "directory",
+          "QA03 Folder/Nested/Payload.txt": "a8bccfd77c3c45e00164885b7e0fa3dedc5febe018d781e213e9ad91dec92d2c"
+        },
+        "offered_actions": [
+          1
+        ],
+        "selected_actions": [
+          0,
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "action": "copy",
+        "selection": "folder",
+        "source_preserved": true,
+        "payload_manifest": {
+          "QA04 Folder": "directory",
+          "QA04 Folder/Empty": "directory",
+          "QA04 Folder/Nested": "directory",
+          "QA04 Folder/Nested/Payload.txt": "6db94c8d09e2a1bbb2cf78f3433721727d75121a976d6c166c58be23a4dc592c"
+        },
+        "offered_actions": [
+          1
+        ],
+        "selected_actions": [
+          0,
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "action": "move",
+        "selection": "mixed",
+        "source_preserved": false,
+        "payload_manifest": {
+          "QA01 File.txt": "03933de0c943aa2fb0dcfc9f233d3a10bc1eac577b62ab58ab24e9a38f2af148",
+          "QA01 Folder": "directory",
+          "QA01 Folder/Empty": "directory",
+          "QA01 Folder/Nested": "directory",
+          "QA01 Folder/Nested/Payload.txt": "db4f1cc1044ab5ce43a218682ee3832c68951de15215f8e301690bfb0844ac87"
+        },
+        "offered_actions": [
+          3
+        ],
+        "selected_actions": [
+          0,
+          2,
+          0,
+          2
+        ]
+      }
+    ],
+    "initial_mixed_attempt": "Shift was applied after the click on the first row. Only the folder moved, the sibling remained in the source.",
+    "mixed_move_retest": "Select both rows. Hold Shift before pressing the mouse button on the final selected row.",
+    "folder_and_mixed_copy_report_sha256": "0ffdb87f4c4e5affae899ee1367133e755ffc7ac31d4d13a6d1942802e0d3580",
+    "mixed_move_report_sha256": "e4e20b9bab8785b35fa9f773ebdc6d9fdb40920656d5372abd915ff115eaaabb"
+  },
+  "x11_nautilus_controls": {
+    "same_process": {
+      "requested": "move",
+      "observed": "move",
+      "source_exists": false,
+      "sha256": "9f28d483e2526ee5e28cf0beb6908004ad895f52fb643ab2c9f8c9ff6c906b95",
+      "display": "Private X11 with Nautilus at both ends",
+      "report_sha256": "0af5434b1d004c6e9b222bd8fa412e95a0397120d72e484eabde0e950cd91942"
+    },
+    "separate_processes": {
+      "requested": "move",
+      "observed": "copy",
+      "source_exists": true,
+      "sha256": "9f28d483e2526ee5e28cf0beb6908004ad895f52fb643ab2c9f8c9ff6c906b95",
+      "display": "Private X11 with Nautilus at both ends",
+      "position": "XdndActionMove",
+      "status": "XdndActionMove",
+      "finished": "XdndActionMove",
+      "report_sha256": "4dcfbf65ac9712e9a5a423508c3c3502b7d1b8b6234702ebce6df94249019580",
+      "trace_sha256": "581f628569e836753eb602d834e29e1eb57887c05d6a58c23eb177974df2beab",
+      "teardown": "The driver completed the hash comparison and wrote the report. A portal and GVFS helper required explicit cleanup in the private namespace."
+    }
+  }
+}
