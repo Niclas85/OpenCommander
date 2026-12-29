@@ -1349,6 +1349,7 @@ durch diese Kombination abgedeckt. Der historische Zähler bleibt unverändert.
 | [2837ff1b](https://github.com/Niclas85/OpenCommander/actions/runs/52472028012/job/162325749149) | 1980 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [677e8452](https://github.com/Niclas85/OpenCommander/actions/runs/52474233190/job/162332948416) | 1989 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [2e2c4d17](https://github.com/Niclas85/OpenCommander/actions/runs/52473447122/job/162330386822) | 1986 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+| [27d09828](https://github.com/Niclas85/OpenCommander/actions/runs/52474981285/job/162335433545) | 1993 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 
 Damit ist der Nachtest des zweiten Programmstarts aus dem Repository-Stamm
 auch auf Ubuntu in der CI belegt. Beide Warnungen betreffen den Aufruf von
@@ -2183,3 +2184,48 @@ bestätigte der Nachtest a07fbb75 den Fall, dass der erste Leser wechselt.
 | REG-CLOUD-44 | Wechsel vor und nach dem Abruf mit zwei Paketläufen. Der rechte zweite Leser ist zusätzlich durch test_new_configuration_retires_other_folder_requests abgedeckt. Beide Tests zu 43 und 44 gehören zum vollständigen Linux-Lauf 677e8452. |
 | REG-CLOUD-45 | Der kontrollierte Transport zählte vor der Korrektur zwei gleichzeitige Erneuerungen und danach eine. Zwei datierte Listen, ein wiederholbarer Fehler ohne Cache, keine verspätete Listenanforderung. Paketfenster lokal bedienbar, anschliessend aktuelle Liste. |
 | REG-XP-129 | Der Live-Test am eingegrenzten OneDrive-Stammordner zeigte zweimal sieben Sekunden Restzeit, keine weitere Anfrage vor Ablauf und danach einen neuen Abruf. Automatische Erholung zusätzlich im kontrollierten Paketlauf. |
+
+## Anmeldung und Laufwerkswahl
+
+Der [Belegindex vom 29.12.2026](linux-anmeldung-2026-12-29.json) nennt die früheren
+Ubuntu-Läufe mit Paketstand, Methode und lokaler Belegprüfsumme. Für AUTH-01,
+-03, -04 und -05 wurden zusätzlich alle 14 im Bericht zu 22470dff verlinkten
+Prüfsummen kontrolliert. Die damaligen Anmeldungen belegen keinen heutigen
+Anmeldestatus.
+
+| Fall | Geprüfter Umfang |
+|---|---|
+| AUTH-01 | Drei frische Anmeldungen mit automatischem Start über einen privaten Browserhandler. Fortsetzung im Codex-Browser. Google mit eigenem QA-Client und drive.file. OneDrive und Dropbox über einen schreibgeschützten Adapter auf Testordner begrenzt. Keine Aussage zur öffentlichen Google-Registrierung. |
+| AUTH-03 und REG-XP-137 | Vorher belegte der beendete Prozess den Port noch nach drei Sekunden. Nach der Korrektur war er nach 0,032 s frei. Sichtbarer Abbruch und erneuter Start bestätigt. Der äussere Testprozess meldete Code 1. Der getrennte Nachweis bestätigt freien Port, keine verbleibenden Mounts und entferntes Profil. Ablehnung und verkürzter Timeout mit kontrollierten Antworten. |
+| AUTH-04 und REG-CLOUD-31 | Sechs Live-Optionen, zwei mit derselben ID und eine eindeutige persönliche Beschriftung. Nach Neustart dieselbe ausgewählte ID und Testdatei. Die zwei neuen Qt-Läufe im Entwicklungscommit ea8920b8 ergänzen technische und mehrdeutige Listen. Vor der Wahl wurde keine ID gesendet. Nach der Wahl öffnete ein neu erzeugtes Fenster anhand der gespeicherten ID die technische Bibliothek und zeigte deren Testdatei. Die Backend-Antworten und Mounts waren simuliert. |
+| AUTH-05 und REG-XP-117 | Beide Einstiege in den deutschen Assistenten geprüft. In der Liste markiert ein Klick die Zeile, Doppelklick aktiviert sie. Nach Abbruch blieben damals nur Typabschnitte ohne Konto. Passwortmaskierung und SMS mit Testadapter. Separater Live-Beleg mit bestätigter Apple-Gerätesitzung, eigenem FUSE-Testobjekt, unabhängiger Rücklesung und Bereinigung. Der heutige Browser-Papierkorb bleibt separat offen. |
+| AUTH-07 | Vier zuvor eingerichtete Orte nach regulärem App-Neustart ohne manuelles Aushängen mit bestätigten Anbieterinhalten geöffnet. Der neuere Schlüsselbundlauf belegt fünf aktive Statusanzeigen. Die iCloud-Dateiliste unmittelbar nach diesem Neustart sowie ein Rechnerneustart sind offen. |
+| AUTH-11 | pCloud EU über private native rclone-Einrichtung mit vorhandener Browserfreigabe. 81’920 Byte im Paket hoch- und heruntergeladen, SHA-256 geprüft und Ort nach Neustart erneut geöffnet. Der Treiber lief danach beim Wechsel zur Verwaltung ins Zeitlimit. Separater Paketlauf bestätigt, dass der Abbruch der erneuten Anmeldung Profil und Dateien unverändert liess. |
+| CLOUD-05 | Nur Dropbox mit tatsächlichem Widerruf eines getrennten Testzugangs, HTTP 200 vor und 401 nach Widerruf. OneDrive und Drive mit echten abgelaufenen Zugangskopien, pCloud mit ungültigen Testdaten. Keine neue Abmeldung und kein neuer Widerruf veranlasst. |
+| REG-XP-116 | Intaktes Profil verfügbar. Fehlerhaftes Profil ohne Zugriff auf die Kontowurzel beibehalten. Zusätzliche HTTPS-WebDAV-Verbindung mit unabhängiger Inhaltsprüfung. |
+
+### Microsoft-Fehlermeldungen im Paket
+
+Entwicklungscommit `a7af056fb2d6ccaadfc52c6dbb2d122aa597e8a2`, gleicher Baum
+wie der lokale Build `33d10c8f26908e8fa83a2540e418a620d48f2496`.
+Das entpackte Linux-x86_64-Archiv hat SHA-256
+`359294a313b59dfea3bfc94a8ac5bdbcf32a53f2f429e472311841e973985fd8`.
+
+Vorher meldeten zwei von fünf Qt-Fällen nur einen allgemeinen Fehler.
+Nach der Korrektur bestanden beide gezielten Nachtests. Die übrigen drei
+Fälle für Ablehnung, Ablauf und unbekannte Antwort hatten bereits bestanden.
+Alle prüften das bestehende synthetische Profil und den Ausschluss eines
+internen Testdetails aus Meldung und Historie.
+
+In der privaten X11-Sitzung startete die Anwendung zunächst die automatische
+Backend-Einrichtung, weil die Versionsantwort des Testadapters fehlte.
+Dieser Vorlauf zählt nicht. Mit korrigiertem Adapter zeigte der deutsche
+Paketdialog unterschiedliche Hinweise bei bad_verification_code und
+invalid_client. Bei einer unbekannten Antwort blieb die Meldung allgemein.
+Die Testmarkierung erschien weder in den Dialogbeschriftungen noch in
+Einstellungen oder Historie. Der eingebaute Pakettest bestand ebenfalls.
+REG-AUTH-05 bleibt teilweise offen, weil die kontrollierten Rückgaben den
+rclone-Pfad und keinen vollständigen Microsoft-Gerätecode-Ablauf prüfen.
+
+GUI-Treiber SHA-256 `28c56297503ca793bec0753be747ba050a61e3074aa8d125c921c7b80e14e394`,
+lokaler Adapter `9073a53e5e15e30635bb2f05cdee1c6f7299ae2837138225623751a8d61f09e2`.

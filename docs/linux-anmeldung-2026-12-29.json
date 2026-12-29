@@ -1,0 +1,212 @@
+[
+  {
+    "name": "auth-and-cloud-list-verification.json",
+    "commit": "22470dffccbff2d496150e367815dcf84d54ffc4",
+    "package_sha256": "09b497d00331619ba66e4b6ea9683a62bde34ca4178f35425093a2009138a8d4",
+    "mode": "Sollabgleich",
+    "evidence_sha256": "e60222b59e8abc4317ab5aa420c2c8b884bc62a14c0fda69dc5e74309ee6f397"
+  },
+  {
+    "name": "AUTH-01-google-fixed-mount",
+    "commit": "df57f97c3b78ff41b75b1d2e8123bb9060da137e",
+    "package_sha256": "c968aff4cd93f81e9d0f2a109b20606bb9e3438893b3d9b0aa2d4253c9cc2b50",
+    "mode": "Ubuntu-Paket mit Live-Anbieter",
+    "evidence_sha256": "c43bf74c113aab93ed2f3c2a59fc69f4802425fd2f1cddd8d087bf86ace501d4"
+  },
+  {
+    "name": "AUTH-01-dropbox-fresh",
+    "commit": "df57f97c3b78ff41b75b1d2e8123bb9060da137e",
+    "package_sha256": "c968aff4cd93f81e9d0f2a109b20606bb9e3438893b3d9b0aa2d4253c9cc2b50",
+    "mode": "Ubuntu-Paket mit Live-Anbieter",
+    "evidence_sha256": "32e246378655488c2390a16af5bb738624c12a56f56350518817c4e75ef05769"
+  },
+  {
+    "name": "AUTH-01-onedrive-fresh",
+    "commit": "df57f97c3b78ff41b75b1d2e8123bb9060da137e",
+    "package_sha256": "c968aff4cd93f81e9d0f2a109b20606bb9e3438893b3d9b0aa2d4253c9cc2b50",
+    "mode": "Ubuntu-Paket mit Live-Anbieter",
+    "evidence_sha256": "f01b00cb7a20e768485751eaface72813ce49a0e014c1779334f4c76183403a5"
+  },
+  {
+    "name": "auth01-three-provider-criteria-audit.json",
+    "commit": "df57f97c3b78ff41b75b1d2e8123bb9060da137e",
+    "package_sha256": "c968aff4cd93f81e9d0f2a109b20606bb9e3438893b3d9b0aa2d4253c9cc2b50",
+    "mode": "Sollabgleich",
+    "evidence_sha256": "c47d366343ed23722776e539bb6d0e5e24b6af4f1ed139bd844c0167ffc0f767"
+  },
+  {
+    "name": "xp137-before",
+    "commit": "61bdf14f4cb03f3e2c549b630b341228a2527ff3",
+    "package_sha256": "7ee784c6c803fa2ed5cf66e3afb66eb7af17ace634435a8641ddd760e391d315",
+    "mode": "Paket mit Testadapter vor Korrektur",
+    "evidence_sha256": "93a9e35e0044996924179b51102ed2531365200cf76d24de7700bfa8efceb632"
+  },
+  {
+    "name": "xp137-after",
+    "commit": "2ff8f735ed55e3953a3ff9b4655470a095e8b540",
+    "package_sha256": "0718e48065cf5bb162f84bad4f317ac9869d9d5de31c12726c3c9636fe5e1f5f",
+    "mode": "Paket mit Testadapter",
+    "evidence_sha256": "8d4d6758e71326d83f7005e09364f5da7cb337e0a733ada5f5b3097a2069ec26"
+  },
+  {
+    "name": "harness-cleanup.json",
+    "commit": "2ff8f735ed55e3953a3ff9b4655470a095e8b540",
+    "package_sha256": "0718e48065cf5bb162f84bad4f317ac9869d9d5de31c12726c3c9636fe5e1f5f",
+    "mode": "Bereinigung",
+    "evidence_sha256": "dc73266977e5ba127cb53f616a1a99b21d301fa678ac4d09ebf6a7923724f5b4"
+  },
+  {
+    "name": "xp116",
+    "commit": "f857efc6c7119a893adf12358337117eb9123b2b",
+    "package_sha256": "0a0d4f7060faeb84b2346e7869ae00c7106dcb60632b3b68c58f39e134bca779",
+    "mode": "Paket mit OneDrive-Adapter und privatem HTTPS-WebDAV",
+    "evidence_sha256": "392ba86cb7681b3e6a2a29ce203890d6080c3be37fd26b7e2298acfe82cf63cb"
+  },
+  {
+    "name": "AUTH-04-onedrive-choice-main",
+    "commit": "417f42a2ece72a2d47dd3c36af382ee2d314fe47",
+    "package_sha256": "2a8b4025cc79dd7db17922383703adcbd029ba357c96757a8c3b4cc1212be648",
+    "mode": "Ubuntu-Paket mit Live-Anbieter",
+    "evidence_sha256": "0f25eb93b50d258e05597d00ec407f58d38b8df164643469124889113fcff551"
+  },
+  {
+    "name": "AUTH-04-onedrive-choice-main-fixture-audit.json",
+    "commit": "417f42a2ece72a2d47dd3c36af382ee2d314fe47",
+    "package_sha256": "2a8b4025cc79dd7db17922383703adcbd029ba357c96757a8c3b4cc1212be648",
+    "mode": "Bereinigung",
+    "evidence_sha256": "7912f4b5e6562bb6227ab859ea747190014d1fa66f8bff6930cec60c6c5eb0d2"
+  },
+  {
+    "name": "AUTH-05-icloud-sms-phone",
+    "commit": "f95c2eba96af0433f952c02c499ccab415783de3",
+    "package_sha256": "9689fe96bbe5cad60759e6ce81895afea162215701fcf6b9a0e028cd5f1895e2",
+    "mode": "Paket mit Testadapter",
+    "evidence_sha256": "0410f7f555def2a0f8ad8359ae293baab8e7f06290bd8832218afb7c7f81e1bf"
+  },
+  {
+    "name": "AUTH-05-fr",
+    "commit": "f8f76328bf727d850aef03ef6a4fe7eb116ffa62",
+    "package_sha256": "eae1b18288db1877a41bae79c44b6886e57d1f2fb86f6e20c403c5ac11b20228",
+    "mode": "Paket mit Testadapter",
+    "evidence_sha256": "fa81f614f51ce981a899d539fb27c40d66b2b9630bf1282b2e719db94599e884"
+  },
+  {
+    "name": "AUTH-05-ar",
+    "commit": "f8f76328bf727d850aef03ef6a4fe7eb116ffa62",
+    "package_sha256": "eae1b18288db1877a41bae79c44b6886e57d1f2fb86f6e20c403c5ac11b20228",
+    "mode": "Paket mit Testadapter",
+    "evidence_sha256": "1a57c314adc8e47849d83473289acd4ecea947427b0ca7f9ad85b89949759341"
+  },
+  {
+    "name": "AUTH-05-zh-Hans",
+    "commit": "f8f76328bf727d850aef03ef6a4fe7eb116ffa62",
+    "package_sha256": "eae1b18288db1877a41bae79c44b6886e57d1f2fb86f6e20c403c5ac11b20228",
+    "mode": "Paket mit Testadapter",
+    "evidence_sha256": "80353ee643821e766e6f7108bd606615d2fbd0568bd2dc89c367bad6342a5d2f"
+  },
+  {
+    "name": "xp117-list",
+    "commit": "10f852eb767ee34af3a141b1fbf0e9690ca7bb08",
+    "package_sha256": "0fc18e8e12d0a34eb7d8e61947c7f246a5556dc57e28e1ebd3a0f36f9ac4afa3",
+    "mode": "Paket mit Testadapter",
+    "evidence_sha256": "19e9b4734b7bf0e309113be9899449ce688f27893eb2d7257bc66e0ad9ae01cc"
+  },
+  {
+    "name": "auth05-icloud-live",
+    "commit": "2b06a30c682ed2c8095036567736ac660e5d0626",
+    "package_sha256": "ff228b023cd147e7a056910c16cd222b0358914e4c3d65fd7d4007ec8b2aeca2",
+    "mode": "Ubuntu-Paket mit Live-Anbieter",
+    "evidence_sha256": "a55986525127f0419b48058dd324e4449a788ad4de4d8da104228cf83a892b5c"
+  },
+  {
+    "name": "AUTH-07-live-pcloud-normal-restart",
+    "commit": "465217ecd1ed0d8f59e59165171ef4e64e04d0f9",
+    "package_sha256": "5596db5374368d9b3b9eb8ce65f143db1aa60985b8785e025e2f436c32b0eefd",
+    "mode": "Ubuntu-Paket mit Live-Anbieter",
+    "evidence_sha256": "6fd9b3de891956a8ab961eceb096bb1209a775b6bfa8443a56f510f0108fa4a5"
+  },
+  {
+    "name": "AUTH-07-live-four-providers-restart",
+    "commit": "e166b43c1755be072ee788c37d3557f19482e2ba",
+    "package_sha256": "0f94edd7f5e926fe4584499093927e426de2e2470f2942c39ea8d39df2defb98",
+    "mode": "Ubuntu-Paket mit Live-Anbieter",
+    "evidence_sha256": "570b3f61b565bd151dc45e491ef0db4955ebcc64cfe9a3d5419bf24dd8a87481"
+  },
+  {
+    "name": "AUTH-07-restart-criteria-audit.json",
+    "commit": "e166b43c1755be072ee788c37d3557f19482e2ba",
+    "package_sha256": "0f94edd7f5e926fe4584499093927e426de2e2470f2942c39ea8d39df2defb98",
+    "mode": "Sollabgleich",
+    "evidence_sha256": "69d3da9313065bf52a6da2f8657efe28bac04760c8525772aefb5a7da8ba61dd"
+  },
+  {
+    "name": "AUTH-11-pcloud-eu-browser-oauth-and-scope.json",
+    "commit": "aa2f4bf1ba4c97bbe788e36366242aeb5717cb7d",
+    "package_sha256": "93a4be90b669cc553bab61fe6fe678e63228f2ee30131d99ca059d72b077a796",
+    "mode": "rclone mit Live-Anbieter",
+    "evidence_sha256": "696859a15f913f9d6f5e4edad93393cb3d21f3efa5a713e8599a585427785959"
+  },
+  {
+    "name": "AUTH-11-pcloud-eu-native-roundtrip-restart",
+    "commit": "aa2f4bf1ba4c97bbe788e36366242aeb5717cb7d",
+    "package_sha256": "93a4be90b669cc553bab61fe6fe678e63228f2ee30131d99ca059d72b077a796",
+    "mode": "Ubuntu-Paket mit Live-Anbieter bis zum Neustart, danach Zeitlimit",
+    "evidence_sha256": "6912d80fb2205577e73c86be25892aafedea98289b68157dcd47a0bcb2df501c"
+  },
+  {
+    "name": "AUTH-11-pcloud-eu-native-cancel",
+    "commit": "aa2f4bf1ba4c97bbe788e36366242aeb5717cb7d",
+    "package_sha256": "93a4be90b669cc553bab61fe6fe678e63228f2ee30131d99ca059d72b077a796",
+    "mode": "Ubuntu-Paket mit Live-Anbieter",
+    "evidence_sha256": "f61903f0fe02458d426af31bb0fa75b564914f878b78d3dbb08a405751910a15"
+  },
+  {
+    "name": "CLOUD-05-live-dropbox-rejection-both-panes",
+    "commit": "ba054370efff9ec22d647910036440dcee034702",
+    "package_sha256": "b12387effb2b0f09db5efcbe289d13fa351e6d1ad15c98d6ba1b74ac81152588",
+    "mode": "Ubuntu-Paket mit Live-Anbieter und absichtlich ungültigen Testzugängen",
+    "evidence_sha256": "f252137fdc82c306703ac5b4b5b6dab8e3854c2ada86a591888d0ccdd643d143"
+  },
+  {
+    "name": "CLOUD-05-current-pcloud-rejected-signin-fixed",
+    "commit": "bd9e693be103a21910ebd54d420091daccc79090",
+    "package_sha256": "dd92e22adf1bc7be7f5e7c01d5ad5d78da8e186ea2d559ee6761fc01dad9494c",
+    "mode": "Ubuntu-Paket mit Live-Anbieter und absichtlich ungültigen Testzugängen",
+    "evidence_sha256": "064348b3d049908253856667e92c10473bc48500c847969d72aeaf3cae7d6170"
+  },
+  {
+    "name": "CLOUD-05-live-onedrive-dual-pane-auth",
+    "commit": "fe65fcd35fdfdda27da5e5c1087c6ab183d0ffa3",
+    "package_sha256": "f280b5a0e4e21ba512859e486733be6111a63a8a7734bac9991f636680c0dd55",
+    "mode": "Ubuntu-Paket mit Live-Anbieter und absichtlich ungültigen Testzugängen",
+    "evidence_sha256": "bb3e96300c13775a957017bc107e391a6807b3dc30ac6222ebe90be96c1102d4"
+  },
+  {
+    "name": "CLOUD-05-live-google-rejected-signin",
+    "commit": "930d7212e8a23ad3ede3f7d1e23b27cbf3279de7",
+    "package_sha256": "6b414b7e00658225f14f0714693399e3260be07ca9f4c9b1fd92bcda11394646",
+    "mode": "Ubuntu-Paket mit Live-Anbieter und absichtlich ungültigen Testzugängen",
+    "evidence_sha256": "b8f0f309c12392d22589ab05fc2f39a5f4b2d9ea4773d28d61dac3cf5788660d"
+  },
+  {
+    "name": "CLOUD-05-dropbox-real-revocation-fixed",
+    "commit": "417f42a2ece72a2d47dd3c36af382ee2d314fe47",
+    "package_sha256": "2a8b4025cc79dd7db17922383703adcbd029ba357c96757a8c3b4cc1212be648",
+    "mode": "Ubuntu-Paket mit Live-Anbieter",
+    "evidence_sha256": "1f673806babf1b7c7c63f40fa3fc7c8cd730a86cc84115387e75e649c4f0b13f"
+  },
+  {
+    "name": "CLOUD-05-onedrive-issued-expiry-fixed",
+    "commit": "e166b43c1755be072ee788c37d3557f19482e2ba",
+    "package_sha256": "0f94edd7f5e926fe4584499093927e426de2e2470f2942c39ea8d39df2defb98",
+    "mode": "Ubuntu-Paket mit Live-Anbieter",
+    "evidence_sha256": "34b980b88b93a6a565261a7dff2d9c382427babc1bc6f67831e54138dd0b5b1b"
+  },
+  {
+    "name": "CLOUD-05-live-drive-actual-expiry",
+    "commit": "563333c97a0ea9469255897f0530c7025442cbc4",
+    "package_sha256": "e962169bd7c4bc6e04319fdca5b5dc9311efa03cb67a5bfce16e5a0504335d2d",
+    "mode": "Ubuntu-Paket mit Live-Anbieter",
+    "evidence_sha256": "536ea0819e44a9f88712ce9262215f4b7c46101c63b5465b24551eda2a87aaa2"
+  }
+]

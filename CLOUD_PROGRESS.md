@@ -2,6 +2,13 @@
 
 ## 29. Dezember 2026
 
+[Anmeldung und Laufwerkswahl](docs/linux-paritaet-2026-12-28.md#anmeldung-und-laufwerkswahl)
+ergänzt die früheren Browser-, Geräte- und Neustartnachweise. Die
+OneDrive-Auswahl bleibt auch bei technischen Bibliotheken erhalten.
+Microsoft-Anmeldecode und abgelehnte App-Registrierung haben jetzt
+getrennte Hinweise. Die Prüfung im Paket nutzte einen lokalen Adapter.
+AUTH-07 und CLOUD-05 sind teilweise belegt.
+
 [Listen und Wiederholung](docs/linux-paritaet-2026-12-28.md#cloud-listen-und-wiederholung)
 deckt CLOUD-01, -02, -04, -06 und -07 ab. Die Paketbelege für fünf Anbieter
 stammen aus früheren Ubuntu-Läufen. Neu ist der pCloud-EU-Quelltest mit
