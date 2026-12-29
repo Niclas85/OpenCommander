@@ -5770,6 +5770,34 @@ def test_native_drop_negotiation_protects_sender_and_dispatches_selected_action(
         assert event.isAccepted() and event.dropAction() == Qt.CopyAction
 
 
+@pytest.mark.parametrize(('widget', 'kind', 'language'), [
+    ('table', 'text', 'fr'),
+    ('tree', 'url', 'ar'),
+])
+def test_unsupported_native_drag_explains_how_to_drop_files(window, app, widget, kind, language):
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QDragEnterEvent
+
+    window.change_language(language)
+    view = getattr(window.panes[1], widget)
+    mime = QMimeData()
+    if kind == 'text':
+        mime.setText('A synthetic note')
+    else:
+        mime.setUrls([QUrl('https://example.invalid/synthetic')])
+    hover = QDragEnterEvent(QPoint(15, 25), Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier)
+    view.dragEnterEvent(hover)
+    assert not hover.isAccepted() and not view.drop_hover.marker.isVisible()
+    assert window.status.text() == window.tr_key('drop_unsupported_offer')
+    assert 'synthetic' not in window.status.text()
+    event = QDropEvent(QPointF(15, 25), Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier)
+    view.dropEvent(event)
+    assert not event.isAccepted() and not window.engine.transfers.jobs()
+    assert window.status.text() == window.tr_key('drop_unsupported_offer')
+    assert not window.engine.history
+    assert (window.panes[0].directory / 'Grüße.txt').read_text() == 'Hello from OpenCommander'
+
+
 @pytest.mark.parametrize('complete_selection', [True, False])
 def test_wayland_move_receipt_waits_for_the_entire_selected_transfer(window, app, monkeypatch, complete_selection):
     from PySide6.QtCore import QObject

@@ -74,7 +74,8 @@
     "transfer_writer_closed": "Der Schreibzugriff auf das Netzlaufwerk wurde unterbrochen. Prüfe die Verbindung und wähle «Fortsetzen».",
     "device_disconnect_unconfirmed": "Trennung noch nicht bestätigt.",
     "device_disconnected": "Verbindung getrennt.",
-    "device_transfer_check_failed": "Die Übertragungen konnten nicht geprüft werden."
+    "device_transfer_check_failed": "Die Übertragungen konnten nicht geprüft werden.",
+    "drop_unsupported_offer": "Diese Ziehaktion wird nicht unterstützt. Ziehe Dateien oder Ordner aus einem Dateimanager."
   },
   "en": {
     "cloud_store_pending": "Sign-in confirmed. Check the Linux keyring and retry saving. You don’t need to sign in again.",
@@ -151,7 +152,8 @@
     "transfer_writer_closed": "Writing to the network drive was interrupted. Check the connection and choose Resume.",
     "device_disconnect_unconfirmed": "Disconnection has not been confirmed.",
     "device_disconnected": "Disconnected.",
-    "device_transfer_check_failed": "Could not check the transfer queue."
+    "device_transfer_check_failed": "Could not check the transfer queue.",
+    "drop_unsupported_offer": "This drag action is unsupported. Drag files or folders from a file manager."
   },
   "fr": {
     "cloud_store_pending": "Connexion confirmée. Vérifiez le trousseau Linux et réessayez d’enregistrer sans vous reconnecter.",
@@ -228,7 +230,8 @@
     "transfer_writer_closed": "L’écriture sur le lecteur réseau a été interrompue. Vérifiez la connexion et choisissez Reprendre.",
     "device_disconnect_unconfirmed": "La déconnexion n’est pas confirmée.",
     "device_disconnected": "Déconnexion effectuée.",
-    "device_transfer_check_failed": "Impossible de vérifier les transferts."
+    "device_transfer_check_failed": "Impossible de vérifier les transferts.",
+    "drop_unsupported_offer": "Ce glisser-déposer n’est pas pris en charge. Faites glisser des fichiers ou des dossiers depuis un gestionnaire de fichiers."
   },
   "es": {
     "cloud_store_pending": "Inicio de sesión confirmado. Comprueba el llavero de Linux y vuelve a guardar sin iniciar sesión de nuevo.",
@@ -305,7 +308,8 @@
     "transfer_writer_closed": "Se interrumpió la escritura en la unidad de red. Comprueba la conexión y selecciona Reanudar.",
     "device_disconnect_unconfirmed": "La desconexión aún no está confirmada.",
     "device_disconnected": "Desconexión completada.",
-    "device_transfer_check_failed": "No se pudo comprobar la cola de transferencias."
+    "device_transfer_check_failed": "No se pudo comprobar la cola de transferencias.",
+    "drop_unsupported_offer": "No se admite esta acción. Arrastra archivos o carpetas desde un gestor de archivos."
   },
   "it": {
     "cloud_store_pending": "Accesso confermato. Controlla il portachiavi Linux e riprova a salvare senza ripetere l’accesso.",
@@ -382,7 +386,8 @@
     "transfer_writer_closed": "Scrittura sull’unità di rete interrotta. Verifica la connessione e scegli Riprendi.",
     "device_disconnect_unconfirmed": "Disconnessione non confermata.",
     "device_disconnected": "Disconnessione completata.",
-    "device_transfer_check_failed": "Impossibile verificare la coda dei trasferimenti."
+    "device_transfer_check_failed": "Impossibile verificare la coda dei trasferimenti.",
+    "drop_unsupported_offer": "Questo trascinamento non è supportato. Trascina file o cartelle da un gestore di file."
   },
   "pt": {
     "cloud_store_pending": "Início de sessão confirmado. Verifique o chaveiro do Linux e tente guardar novamente sem repetir o início de sessão.",
@@ -459,7 +464,8 @@
     "transfer_writer_closed": "A escrita na unidade de rede foi interrompida. Verifique a ligação e escolha Retomar.",
     "device_disconnect_unconfirmed": "A desconexão ainda não foi confirmada.",
     "device_disconnected": "Ligação encerrada.",
-    "device_transfer_check_failed": "Não foi possível verificar a fila de transferências."
+    "device_transfer_check_failed": "Não foi possível verificar a fila de transferências.",
+    "drop_unsupported_offer": "Esta ação de arrastar não é compatível. Arraste ficheiros ou pastas a partir de um gestor de ficheiros."
   },
   "nl": {
     "cloud_store_pending": "Aanmelding bevestigd. Controleer de Linux-sleutelbos en probeer opnieuw op te slaan. Opnieuw aanmelden is niet nodig.",
@@ -536,7 +542,8 @@
     "transfer_writer_closed": "Schrijven naar het netwerkstation is onderbroken. Controleer de verbinding en kies Hervatten.",
     "device_disconnect_unconfirmed": "Het loskoppelen is nog niet bevestigd.",
     "device_disconnected": "Losgekoppeld.",
-    "device_transfer_check_failed": "De overdrachtswachtrij kon niet worden gecontroleerd."
+    "device_transfer_check_failed": "De overdrachtswachtrij kon niet worden gecontroleerd.",
+    "drop_unsupported_offer": "Deze sleepactie wordt niet ondersteund. Sleep bestanden of mappen vanuit een bestandsbeheerder."
   },
   "zh-Hans": {
     "cloud_store_pending": "登录已确认。请检查 Linux 密钥环并重试保存，无需重新登录。",
@@ -613,7 +620,8 @@
     "transfer_writer_closed": "写入网络驱动器时中断。请检查连接并选择“继续”。",
     "device_disconnect_unconfirmed": "尚未确认断开连接。",
     "device_disconnected": "已断开连接。",
-    "device_transfer_check_failed": "无法检查传输队列。"
+    "device_transfer_check_failed": "无法检查传输队列。",
+    "drop_unsupported_offer": "不支持此拖放操作。请从文件管理器拖入文件或文件夹。"
   },
   "ja": {
     "cloud_store_pending": "ログインが確認されました。Linux キーリングを確認し、もう一度保存してください。再ログインは不要です。",
@@ -690,7 +698,8 @@
     "transfer_writer_closed": "ネットワークドライブへの書き込みが中断されました。接続を確認して「再開」を選択してください。",
     "device_disconnect_unconfirmed": "切断はまだ確認できていません。",
     "device_disconnected": "切断しました。",
-    "device_transfer_check_failed": "転送キューを確認できませんでした。"
+    "device_transfer_check_failed": "転送キューを確認できませんでした。",
+    "drop_unsupported_offer": "このドラッグ操作には対応していません。ファイルマネージャーからファイルやフォルダーをドラッグしてください。"
   },
   "ko": {
     "cloud_store_pending": "로그인이 확인되었습니다. Linux 키 모음을 확인하고 다시 저장해 보세요. 다시 로그인할 필요는 없습니다.",
@@ -767,7 +776,8 @@
     "transfer_writer_closed": "네트워크 드라이브에 쓰는 중에 중단되었습니다. 연결을 확인하고 다시 시작을 선택하세요.",
     "device_disconnect_unconfirmed": "연결 해제가 아직 확인되지 않았습니다.",
     "device_disconnected": "연결을 해제했습니다.",
-    "device_transfer_check_failed": "전송 대기열을 확인할 수 없습니다."
+    "device_transfer_check_failed": "전송 대기열을 확인할 수 없습니다.",
+    "drop_unsupported_offer": "이 끌어 놓기 작업은 지원되지 않습니다. 파일 관리자에서 파일이나 폴더를 끌어오세요."
   },
   "ar": {
     "cloud_store_pending": "تم تأكيد تسجيل الدخول. تحقّق من حلقة مفاتيح لينكس وحاول الحفظ مجددًا. لا حاجة لتسجيل الدخول مرة أخرى.",
@@ -844,7 +854,8 @@
     "transfer_writer_closed": "توقفت الكتابة على محرك الشبكة. تحقّق من الاتصال واختر استئناف.",
     "device_disconnect_unconfirmed": "لم يتأكد قطع الاتصال بعد.",
     "device_disconnected": "تم قطع الاتصال.",
-    "device_transfer_check_failed": "تعذر التحقق من قائمة انتظار عمليات النقل."
+    "device_transfer_check_failed": "تعذر التحقق من قائمة انتظار عمليات النقل.",
+    "drop_unsupported_offer": "إجراء السحب هذا غير مدعوم. اسحب ملفات أو مجلدات من مدير الملفات."
   },
   "hi": {
     "cloud_store_pending": "साइन-इन की पुष्टि हो गई है। Linux कीरिंग जाँचें और फिर से सहेजें। दोबारा साइन इन करने की ज़रूरत नहीं है।",
@@ -921,7 +932,8 @@
     "transfer_writer_closed": "नेटवर्क ड्राइव पर लिखना रुक गया। कनेक्शन जाँचें और फिर से शुरू करें चुनें।",
     "device_disconnect_unconfirmed": "डिस्कनेक्ट होने की पुष्टि अभी नहीं हुई है।",
     "device_disconnected": "डिस्कनेक्ट हो गया।",
-    "device_transfer_check_failed": "स्थानांतरण कतार की जाँच नहीं हो सकी।"
+    "device_transfer_check_failed": "स्थानांतरण कतार की जाँच नहीं हो सकी।",
+    "drop_unsupported_offer": "यह खींचने की क्रिया समर्थित नहीं है। फ़ाइल प्रबंधक से फ़ाइलें या फ़ोल्डर खींचें।"
   },
   "ru": {
     "cloud_store_pending": "Вход подтверждён. Проверьте связку ключей Linux и повторите сохранение. Входить заново не нужно.",
@@ -998,7 +1010,8 @@
     "transfer_writer_closed": "Запись на сетевой диск прервана. Проверьте подключение и выберите «Продолжить».",
     "device_disconnect_unconfirmed": "Отключение ещё не подтверждено.",
     "device_disconnected": "Отключено.",
-    "device_transfer_check_failed": "Не удалось проверить очередь передач."
+    "device_transfer_check_failed": "Не удалось проверить очередь передач.",
+    "drop_unsupported_offer": "Это перетаскивание не поддерживается. Перетащите файлы или папки из файлового менеджера."
   },
   "tr": {
     "cloud_store_pending": "Oturum açma onaylandı. Linux anahtarlığını kontrol edip tekrar kaydedin. Yeniden oturum açmanız gerekmez.",
@@ -1075,7 +1088,8 @@
     "transfer_writer_closed": "Ağ sürücüsüne yazma kesintiye uğradı. Bağlantıyı kontrol edip Sürdür’ü seçin.",
     "device_disconnect_unconfirmed": "Bağlantının kesildiği henüz doğrulanmadı.",
     "device_disconnected": "Bağlantı kesildi.",
-    "device_transfer_check_failed": "Aktarım kuyruğu denetlenemedi."
+    "device_transfer_check_failed": "Aktarım kuyruğu denetlenemedi.",
+    "drop_unsupported_offer": "Bu sürükleme işlemi desteklenmiyor. Dosya yöneticisinden dosya veya klasör sürükleyin."
   },
   "pl": {
     "cloud_store_pending": "Logowanie potwierdzone. Sprawdź bazę kluczy systemu Linux i ponów zapis. Nie musisz logować się ponownie.",
@@ -1152,7 +1166,8 @@
     "transfer_writer_closed": "Przerwano zapis na dysku sieciowym. Sprawdź połączenie i wybierz Wznów.",
     "device_disconnect_unconfirmed": "Odłączenie nie zostało jeszcze potwierdzone.",
     "device_disconnected": "Odłączono.",
-    "device_transfer_check_failed": "Nie udało się sprawdzić kolejki przesyłania."
+    "device_transfer_check_failed": "Nie udało się sprawdzić kolejki przesyłania.",
+    "drop_unsupported_offer": "Ta operacja przeciągania nie jest obsługiwana. Przeciągnij pliki lub foldery z menedżera plików."
   },
   "id": {
     "cloud_store_pending": "Proses masuk dikonfirmasi. Periksa gantungan kunci Linux dan coba simpan lagi. Anda tidak perlu masuk lagi.",
@@ -1229,7 +1244,8 @@
     "transfer_writer_closed": "Penulisan ke drive jaringan terputus. Periksa koneksi dan pilih Lanjutkan.",
     "device_disconnect_unconfirmed": "Pemutusan belum dikonfirmasi.",
     "device_disconnected": "Sambungan diputus.",
-    "device_transfer_check_failed": "Antrean transfer tidak dapat diperiksa."
+    "device_transfer_check_failed": "Antrean transfer tidak dapat diperiksa.",
+    "drop_unsupported_offer": "Tindakan seret ini tidak didukung. Seret berkas atau folder dari pengelola berkas."
   },
   "vi": {
     "cloud_store_pending": "Đã xác nhận đăng nhập. Kiểm tra khoá hệ thống Linux rồi thử lưu lại. Bạn không cần đăng nhập lại.",
@@ -1306,7 +1322,8 @@
     "transfer_writer_closed": "Quá trình ghi vào ổ đĩa mạng bị gián đoạn. Kiểm tra kết nối và chọn Tiếp tục.",
     "device_disconnect_unconfirmed": "Chưa xác nhận đã ngắt kết nối.",
     "device_disconnected": "Đã ngắt kết nối.",
-    "device_transfer_check_failed": "Không thể kiểm tra hàng đợi truyền tệp."
+    "device_transfer_check_failed": "Không thể kiểm tra hàng đợi truyền tệp.",
+    "drop_unsupported_offer": "Thao tác kéo này không được hỗ trợ. Hãy kéo tệp hoặc thư mục từ trình quản lý tệp."
   },
   "th": {
     "cloud_store_pending": "ยืนยันการเข้าสู่ระบบแล้ว ตรวจสอบพวงกุญแจ Linux แล้วลองบันทึกอีกครั้งโดยไม่ต้องเข้าสู่ระบบใหม่",
@@ -1383,7 +1400,8 @@
     "transfer_writer_closed": "การเขียนไปยังไดรฟ์เครือข่ายถูกขัดจังหวะ ตรวจสอบการเชื่อมต่อแล้วเลือกดำเนินการต่อ",
     "device_disconnect_unconfirmed": "ยังไม่ได้ยืนยันการยกเลิกการเชื่อมต่อ",
     "device_disconnected": "ยกเลิกการเชื่อมต่อแล้ว",
-    "device_transfer_check_failed": "ตรวจสอบคิวการถ่ายโอนไม่ได้"
+    "device_transfer_check_failed": "ตรวจสอบคิวการถ่ายโอนไม่ได้",
+    "drop_unsupported_offer": "ไม่รองรับการลากแบบนี้ โปรดลากไฟล์หรือโฟลเดอร์จากตัวจัดการไฟล์"
   },
   "uk": {
     "cloud_store_pending": "Вхід підтверджено. Перевірте в’язку ключів Linux і повторіть збереження. Входити знову не потрібно.",
@@ -1460,7 +1478,8 @@
     "transfer_writer_closed": "Запис на мережевий диск перервано. Перевірте з’єднання та виберіть «Продовжити».",
     "device_disconnect_unconfirmed": "Від’єднання ще не підтверджено.",
     "device_disconnected": "Від’єднано.",
-    "device_transfer_check_failed": "Не вдалося перевірити чергу передавання."
+    "device_transfer_check_failed": "Не вдалося перевірити чергу передавання.",
+    "drop_unsupported_offer": "Це перетягування не підтримується. Перетягніть файли або папки з файлового менеджера."
   },
   "sv": {
     "cloud_store_pending": "Inloggningen är bekräftad. Kontrollera Linux-nyckelringen och försök spara igen. Du behöver inte logga in på nytt.",
@@ -1537,6 +1556,7 @@
     "transfer_writer_closed": "Skrivningen till nätverksenheten avbröts. Kontrollera anslutningen och välj Återuppta.",
     "device_disconnect_unconfirmed": "Frånkopplingen har ännu inte bekräftats.",
     "device_disconnected": "Frånkopplad.",
-    "device_transfer_check_failed": "Det gick inte att kontrollera överföringskön."
+    "device_transfer_check_failed": "Det gick inte att kontrollera överföringskön.",
+    "drop_unsupported_offer": "Den här dragåtgärden stöds inte. Dra filer eller mappar från en filhanterare."
   }
 }

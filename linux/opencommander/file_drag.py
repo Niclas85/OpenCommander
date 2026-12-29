@@ -76,14 +76,14 @@ class NativeDropHover(QObject):
         self.scroll.setInterval(60)
         self.scroll.timeout.connect(self.scroll_view)
 
-    def offer(self, event):
+    def offer(self, event, *, explain=False):
         pane = self.view.pane
         if not self.tree and pane.archive:
             return None
-        return pane.main.file_drop_offer(event)
+        return pane.main.file_drop_offer(event, explain=explain)
 
     def enter(self, event):
-        if self.offer(event) is None:
+        if self.offer(event, explain=True) is None:
             self.clear()
             event.ignore()
             return
@@ -104,7 +104,7 @@ class NativeDropHover(QObject):
     def drop(self, event):
         previous = self.destination
         self.clear()
-        offer = self.offer(event)
+        offer = self.offer(event, explain=True)
         target = self.target_at(event.position().toPoint())
         if offer is None or target is None:
             event.ignore()

@@ -2584,7 +2584,7 @@ class MainWindow(QMainWindow):
         self.start_background(task)
         return True
 
-    def file_drop_offer(self, event):
+    def file_drop_offer(self, event, *, explain=False):
         if self.closing or (self.busy and not self.operation_running):
             return None
         from .file_drag import native_offer, staged_wayland_move
@@ -2593,6 +2593,8 @@ class MainWindow(QMainWindow):
         offer = native_offer(event, move_default, archive=native is not None and native['archive'] is not None)
         if offer and staged_wayland_move(event, native):
             return offer[0], True
+        if offer is None and explain:
+            self.status.setText(self.tr_key('drop_unsupported_offer'))
         return offer
 
     def drop_files(self, paths, move, directory, *, source_entries=None, cloud_sources=None, cloud_folder=None,
