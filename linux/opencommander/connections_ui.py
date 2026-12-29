@@ -694,7 +694,7 @@ class ConnectionsDialog(QDialog):
             return
         self.main.online_locations()
         dialog = self.main.online_dialog
-        if not dialog.pending and not dialog.pending_keyring:
+        if not dialog.pending and not dialog.pending_keyring and not dialog.pending_drive_check:
             dialog.start_new(kind)
             if kind in CLOUD_KINDS:
                 dialog.name.clear()
@@ -788,7 +788,7 @@ class ConnectionsDialog(QDialog):
             return
         self.main.online_locations()
         dialog = self.main.online_dialog
-        if not dialog.pending and not dialog.pending_keyring:
+        if not dialog.pending and not dialog.pending_keyring and not dialog.pending_drive_check:
             dialog.start_new('webdav')
             url = address._replace(scheme='https' if address.scheme == 'davs' else 'http').geturl()
             dialog.server_form.host.setText(url)
@@ -803,7 +803,7 @@ class ConnectionsDialog(QDialog):
             return
         self.main.online_locations()
         dialog = self.main.online_dialog
-        if not dialog.pending and not dialog.pending_keyring:
+        if not dialog.pending and not dialog.pending_keyring and not dialog.pending_drive_check:
             dialog.start_new(address.scheme)
             form = dialog.server_form
             form.host.setText(host)

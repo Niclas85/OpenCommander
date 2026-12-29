@@ -42,6 +42,10 @@ class ProviderNotice(CloudError):
     """A user-facing explanation built from a known provider error category."""
 
 
+class GoogleRequestLimit(ProviderNotice):
+    """The Drive request window must expire before testing the same login."""
+
+
 def provider_error(stderr, *, kind=None):
     # Only classify stderr: never display provider output or credential fragments.
     value = stderr.lower()
@@ -66,8 +70,10 @@ def provider_error(stderr, *, kind=None):
             return ProviderNotice(str(apple), authentication=True)
         if apple.key in ('icloud_error_network', 'icloud_error_unavailable', 'icloud_error_limit'):
             return ProviderNotice(str(apple), retryable=True, cooldown=apple.retry_seconds or 10)
-    if 'defaultperminuteperproject' in value:
-        return ProviderNotice('Google-Anfragelimit erreicht. Warte mindestens eine Minute und lade erneut. '
+    if 'defaultperminuteperproject' in value or (kind == 'drive' and any(
+            term in value for term in ('ratelimitexceeded', 'rate_limit_exceeded', 'too many requests',
+                                       'http 429', 'error 429', 'queries per minute'))):
+        return GoogleRequestLimit('Google-Anfragelimit erreicht. Warte mindestens eine Minute und lade erneut. '
                           'Die Anmeldung bleibt gespeichert. / Google request limit reached. '
                           'Wait at least one minute and reload. Your sign-in is preserved.', True, 60)
     if kind in ('drive', 'onedrive') and any(term in value for term in (

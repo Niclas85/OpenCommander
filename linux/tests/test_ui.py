@@ -10472,6 +10472,123 @@ def test_shared_google_sign_in_without_explicit_request_exposes_method(window, m
     dialog.close()
 
 
+@pytest.mark.parametrize('outcome', ['success', 'retry', 'cancel', 'storage'])
+def test_drive_first_listing_precedes_account_publication(window, app, monkeypatch, tmp_path, outcome):
+    from opencommander import cloud_listing, online_ui, server_connections
+
+    runtime = tmp_path / 'runtime'
+    runtime.mkdir(mode=0o700)
+    monkeypatch.setenv('XDG_RUNTIME_DIR', str(runtime))
+    monkeypatch.setattr('opencommander.transfer_store.mount_identity', lambda _: {'filesystem': 'tmpfs'})
+    window.use_cloud_keyring = True
+    existing = dict(id='oc_existing', name='Existing', kind='drive')
+    window.online_profiles = [existing]
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.start_new('drive')
+    saved = dialog.config
+    server_connections.write_config(saved, existing['id'], dict(type='drive', scope='drive.file'))
+    before = saved.read_bytes()
+    calls, drafts, stores, mounts = [], [], [], []
+
+    def authorize(path, args, cancel, **kwargs):
+        calls.append(args[2])
+        server_connections.write_config(path, args[2], dict(type='drive', token='{"access_token":"synthetic"}'))
+        return {'State': ''}
+
+    def listing(command, cancel, deadline, **kwargs):
+        config = Path(command[command.index('--config') + 1])
+        assert config.is_relative_to(runtime) and config.exists()
+        assert 'lsjson' in command and command[-1] == calls[0] + ':'
+        assert not stores and not mounts and window.online_profiles == [existing]
+        drafts.append(config)
+        if outcome != 'success' and len(drafts) == 1:
+            raise cloud_listing.provider_error('403 rateLimitExceeded defaultPerMinutePerProject QA-PRIVATE', kind='drive')
+        return []
+
+    def store(state, identifier, action, value):
+        stores.append(identifier)
+        if outcome == 'storage' and len(stores) == 1:
+            raise RuntimeError('locked')
+        return True
+
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda *_: '/fixture')
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: '/fixture')
+    monkeypatch.setattr(online_ui, 'command_json', authorize)
+    monkeypatch.setattr(cloud_listing, 'query', listing)
+    monkeypatch.setattr(server_connections, 'keyring', store)
+    monkeypatch.setattr(online_ui, 'mount_profile', lambda _, p, c: mounts.append(p['id']) or window.panes[1].directory)
+    dialog.next()
+    wait(app, lambda: not dialog.pending)
+    assert len(drafts) == 1
+    if outcome != 'success':
+        assert dialog.status.text() == window.tr_key('google_list_limit')
+        assert 'QA-PRIVATE' not in dialog.status.text()
+        assert not dialog.provider.isEnabled() and not dialog.next_button.isEnabled()
+        assert dialog.drive_retry_until - time.monotonic() > 55
+        dialog.next()
+        assert len(drafts) == 1 and not stores and not mounts
+        if outcome == 'cancel':
+            dialog.reject()
+            assert not drafts[0].exists() and window.online_profiles == [existing]
+            assert before == saved.read_bytes()
+            return
+        dialog.drive_retry_until = time.monotonic() - 1
+        wait(app, dialog.next_button.isEnabled)
+        dialog.next_button.click()
+        wait(app, lambda: not dialog.pending)
+        assert drafts == [drafts[0], drafts[0]]
+        if outcome == 'storage':
+            assert dialog.pending_keyring and window.online_profiles == [existing]
+            dialog.next_button.click()
+            wait(app, lambda: not dialog.pending)
+            assert len(drafts) == 2
+    assert len(calls) == 1 and mounts == calls and stores
+    assert [p['id'] for p in window.online_profiles] == [existing['id'], calls[0]]
+    assert dialog.saved.currentData()['id'] == calls[0] and before == saved.read_bytes()
+    dialog.close()
+
+
+def test_drive_limit_preserves_draft_across_connection_shortcuts(window, app, monkeypatch):
+    from opencommander import cloud_listing, online_ui, server_connections
+    from opencommander.connections_ui import ConnectionsDialog
+    from opencommander.i18n import desktop_locales, text
+    from types import SimpleNamespace
+
+    window.use_cloud_keyring = False
+    window.online_locations()
+    dialog = window.online_dialog
+    calls = []
+    def authorize(path, args, cancel, **kwargs):
+        calls.append(args[2])
+        server_connections.write_config(path, args[2], dict(type='drive', token='{"access_token":"synthetic"}'))
+        return {'State': ''}
+
+    def limited(*args, **kwargs):
+        raise cloud_listing.provider_error('403 rateLimitExceeded', kind='drive')
+
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda *_: '/fixture')
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: '/fixture')
+    monkeypatch.setattr(online_ui, 'command_json', authorize)
+    monkeypatch.setattr(cloud_listing, 'query', limited)
+    connections = SimpleNamespace(main=window)
+    ConnectionsDialog.start_new(connections, 'drive')
+    wait(app, lambda: not dialog.pending)
+    try:
+        assert dialog.pending_drive_check and not window.online_profiles
+        assert not dialog.google_client_id.isVisible() and not dialog.google_client_secret.isVisible()
+        assert dialog.status.text() == window.tr_key('google_list_limit')
+        for lang in desktop_locales():
+            assert text(lang, 'google_list_limit') == desktop_locales()[lang]['messages']['google_list_limit']
+        ConnectionsDialog.start_new(connections, 'dropbox')
+        assert calls == [dialog.profile['id']] and dialog.provider.currentData() == 'drive'
+        assert not dialog.next_button.isEnabled() and dialog.drive_timer.isActive()
+    finally:
+        dialog.reject()
+    assert not dialog.pending_drive_check and not dialog.drive_timer.isActive()
+    assert not window.online_profiles and not dialog.profile
+
+
 def test_google_shared_button_answers_once_and_reports_limit(window, app, monkeypatch):
     from opencommander import online_ui, public_oauth
     monkeypatch.setattr(public_oauth, 'bundled_client', lambda: None)

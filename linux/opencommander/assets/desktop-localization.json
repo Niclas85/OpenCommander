@@ -391,7 +391,8 @@
         "folder_size_depth_limit": "Maximale Ordnertiefe erreicht.",
         "cloud_properties_location_changed": "Das Dateifenster hat sich geändert. Eigenschaften für den aktuellen Ort erneut öffnen.",
         "properties_read_failed": "Die Eigenschaften konnten nicht gelesen werden. Prüfe die Verbindung und die Zugriffsrechte und versuche es erneut.",
-        "history_error_quota": "Das Speicherlimit am Ziel wurde überschritten. Gib Platz innerhalb des Limits frei oder beantrage ein höheres Limit und versuche es erneut."
+        "history_error_quota": "Das Speicherlimit am Ziel wurde überschritten. Gib Platz innerhalb des Limits frei oder beantrage ein höheres Limit und versuche es erneut.",
+        "google_list_limit": "Google Drive hat das Anfragelimit erreicht. Warte bis zum Ende des Countdowns und versuche es erneut. Die Browseranmeldung bleibt erhalten."
       }
     },
     "en": {
@@ -784,7 +785,8 @@
         "folder_size_depth_limit": "Folder depth limit reached.",
         "cloud_properties_location_changed": "The file pane changed. Open Properties again for the current location.",
         "properties_read_failed": "Could not read properties. Check the connection and permissions, then try again.",
-        "history_error_quota": "The destination storage quota was exceeded. Free space within the quota or request a higher limit before retrying."
+        "history_error_quota": "The destination storage quota was exceeded. Free space within the quota or request a higher limit before retrying.",
+        "google_list_limit": "Google Drive’s request limit was reached. Wait for the countdown to end and try again. Your browser sign-in is still valid."
       }
     },
     "fr": {
@@ -1269,7 +1271,8 @@
         "folder_size_depth_limit": "Profondeur maximale des dossiers atteinte.",
         "cloud_properties_location_changed": "Le volet a changé. Rouvrez les propriétés pour l’emplacement actuel.",
         "properties_read_failed": "Impossible de lire les propriétés. Vérifiez la connexion et les droits d’accès, puis réessayez.",
-        "history_error_quota": "Le quota de stockage de destination est dépassé. Libérez de l’espace ou demandez un quota supérieur avant de réessayer."
+        "history_error_quota": "Le quota de stockage de destination est dépassé. Libérez de l’espace ou demandez un quota supérieur avant de réessayer.",
+        "google_list_limit": "La limite de requêtes Google Drive est atteinte. Réessayez à la fin du compte à rebours. Votre connexion via le navigateur est conservée."
       }
     },
     "es": {
@@ -1725,7 +1728,8 @@
         "folder_size_depth_limit": "Se ha alcanzado la profundidad máxima de carpetas.",
         "cloud_properties_location_changed": "El panel ha cambiado. Vuelve a abrir las propiedades de la ubicación actual.",
         "properties_read_failed": "No se pudieron leer las propiedades. Comprueba la conexión y los permisos y vuelve a intentarlo.",
-        "history_error_quota": "Se ha superado la cuota de almacenamiento de destino. Libera espacio o solicita una cuota mayor antes de volver a intentarlo."
+        "history_error_quota": "Se ha superado la cuota de almacenamiento de destino. Libera espacio o solicita una cuota mayor antes de volver a intentarlo.",
+        "google_list_limit": "Se ha alcanzado el límite de solicitudes de Google Drive. Vuelve a intentarlo cuando termine la cuenta atrás. Se conserva el inicio de sesión del navegador."
       }
     },
     "it": {
@@ -2181,7 +2185,8 @@
         "folder_size_depth_limit": "Raggiunta la profondità massima delle cartelle.",
         "cloud_properties_location_changed": "Il pannello è cambiato. Riapri le proprietà per la posizione attuale.",
         "properties_read_failed": "Impossibile leggere le proprietà. Verifica la connessione e i permessi e riprova.",
-        "history_error_quota": "La quota di spazio di destinazione è stata superata. Libera spazio o richiedi una quota maggiore prima di riprovare."
+        "history_error_quota": "La quota di spazio di destinazione è stata superata. Libera spazio o richiedi una quota maggiore prima di riprovare.",
+        "google_list_limit": "È stato raggiunto il limite di richieste di Google Drive. Riprova al termine del conto alla rovescia. L’accesso tramite browser viene mantenuto."
       }
     },
     "pt": {
@@ -2637,7 +2642,8 @@
         "folder_size_depth_limit": "Foi atingida a profundidade máxima das pastas.",
         "cloud_properties_location_changed": "O painel mudou. Volte a abrir as propriedades da localização atual.",
         "properties_read_failed": "Não foi possível ler as propriedades. Verifique a ligação e as permissões e tente novamente.",
-        "history_error_quota": "A quota de armazenamento do destino foi excedida. Liberte espaço ou solicite uma quota maior antes de tentar novamente."
+        "history_error_quota": "A quota de armazenamento do destino foi excedida. Liberte espaço ou solicite uma quota maior antes de tentar novamente.",
+        "google_list_limit": "O limite de pedidos do Google Drive foi atingido. Tente novamente quando a contagem decrescente terminar. A sessão iniciada no navegador é mantida."
       }
     },
     "nl": {
@@ -3093,7 +3099,8 @@
         "folder_size_depth_limit": "Maximale mapdiepte bereikt.",
         "cloud_properties_location_changed": "Het bestandsvenster is gewijzigd. Open de eigenschappen voor de huidige locatie opnieuw.",
         "properties_read_failed": "Kan de eigenschappen niet lezen. Controleer de verbinding en toegangsrechten en probeer het opnieuw.",
-        "history_error_quota": "Het opslagquotum van de bestemming is overschreden. Maak ruimte vrij of vraag een hoger quotum aan en probeer het opnieuw."
+        "history_error_quota": "Het opslagquotum van de bestemming is overschreden. Maak ruimte vrij of vraag een hoger quotum aan en probeer het opnieuw.",
+        "google_list_limit": "De aanvraaglimiet van Google Drive is bereikt. Probeer het opnieuw zodra de teller op nul staat. Je aanmelding via de browser blijft behouden."
       }
     },
     "zh-Hans": {
@@ -3578,7 +3585,8 @@
         "folder_size_depth_limit": "已达到文件夹层级上限。",
         "cloud_properties_location_changed": "文件窗格已更改。请重新打开当前位置的属性。",
         "properties_read_failed": "无法读取属性。请检查连接和访问权限，然后重试。",
-        "history_error_quota": "已超出目标存储空间配额。请先释放空间或申请更高的配额，然后重试。"
+        "history_error_quota": "已超出目标存储空间配额。请先释放空间或申请更高的配额，然后重试。",
+        "google_list_limit": "已达到 Google 云端硬盘请求次数上限。请在倒计时结束后重试。浏览器登录状态已保留。"
       }
     },
     "ja": {
@@ -4034,7 +4042,8 @@
         "folder_size_depth_limit": "フォルダの階層数が上限に達しました。",
         "cloud_properties_location_changed": "ファイルペインが変わりました。現在の場所でプロパティを開き直してください。",
         "properties_read_failed": "プロパティを読み取れません。接続とアクセス権を確認してから、もう一度お試しください。",
-        "history_error_quota": "保存先のストレージ割り当てを超えました。空き容量を増やすか、割り当ての増加を申請してから、もう一度お試しください。"
+        "history_error_quota": "保存先のストレージ割り当てを超えました。空き容量を増やすか、割り当ての増加を申請してから、もう一度お試しください。",
+        "google_list_limit": "Google ドライブのリクエスト上限に達しました。カウントダウンが終わってから再試行してください。ブラウザでのログインは保持されます。"
       }
     },
     "ko": {
@@ -4490,7 +4499,8 @@
         "folder_size_depth_limit": "폴더 깊이 제한에 도달했습니다.",
         "cloud_properties_location_changed": "파일 창이 변경되었습니다. 현재 위치에서 속성을 다시 여세요.",
         "properties_read_failed": "속성을 읽을 수 없습니다. 연결 상태와 접근 권한을 확인한 후 다시 시도하세요.",
-        "history_error_quota": "대상 저장 공간 할당량을 초과했습니다. 공간을 확보하거나 할당량 증가를 요청한 후 다시 시도하세요."
+        "history_error_quota": "대상 저장 공간 할당량을 초과했습니다. 공간을 확보하거나 할당량 증가를 요청한 후 다시 시도하세요.",
+        "google_list_limit": "Google Drive 요청 한도에 도달했습니다. 카운트다운이 끝나면 다시 시도하세요. 브라우저 로그인은 유지됩니다."
       }
     },
     "ar": {
@@ -4975,7 +4985,8 @@
         "folder_size_depth_limit": "تم بلوغ الحد الأقصى لعمق المجلدات.",
         "cloud_properties_location_changed": "تغيّرت لوحة الملفات. افتح الخصائص مجددًا للموقع الحالي.",
         "properties_read_failed": "تعذّرت قراءة الخصائص. تحقّق من الاتصال وأذونات الوصول ثم أعد المحاولة.",
-        "history_error_quota": "تم تجاوز حصة التخزين في الوجهة. حرّر بعض المساحة أو اطلب زيادة الحصة قبل إعادة المحاولة."
+        "history_error_quota": "تم تجاوز حصة التخزين في الوجهة. حرّر بعض المساحة أو اطلب زيادة الحصة قبل إعادة المحاولة.",
+        "google_list_limit": "تم بلوغ حد طلبات Google Drive. أعد المحاولة بعد انتهاء العد التنازلي. سيتم الاحتفاظ بتسجيل الدخول عبر المتصفح."
       }
     },
     "hi": {
@@ -5431,7 +5442,8 @@
         "folder_size_depth_limit": "फ़ोल्डर की गहराई की सीमा पूरी हो गई है।",
         "cloud_properties_location_changed": "फ़ाइल पैनल बदल गया है। मौजूदा स्थान के गुण फिर से खोलें।",
         "properties_read_failed": "गुण पढ़े नहीं जा सके। कनेक्शन और अनुमतियाँ जाँचें और फिर से कोशिश करें।",
-        "history_error_quota": "गंतव्य की स्टोरेज सीमा पार हो गई है। फिर से कोशिश करने से पहले जगह खाली करें या सीमा बढ़ाने का अनुरोध करें।"
+        "history_error_quota": "गंतव्य की स्टोरेज सीमा पार हो गई है। फिर से कोशिश करने से पहले जगह खाली करें या सीमा बढ़ाने का अनुरोध करें।",
+        "google_list_limit": "Google Drive के अनुरोधों की सीमा पूरी हो गई है। उलटी गिनती खत्म होने पर फिर कोशिश करें। ब्राउज़र का साइन-इन बना रहेगा।"
       }
     },
     "ru": {
@@ -5887,7 +5899,8 @@
         "folder_size_depth_limit": "Достигнут предел вложенности папок.",
         "cloud_properties_location_changed": "Панель файлов изменилась. Снова откройте свойства для текущего расположения.",
         "properties_read_failed": "Не удалось прочитать свойства. Проверьте подключение и права доступа и повторите попытку.",
-        "history_error_quota": "Превышена квота хранилища в месте назначения. Освободите место или запросите увеличение квоты и повторите попытку."
+        "history_error_quota": "Превышена квота хранилища в месте назначения. Освободите место или запросите увеличение квоты и повторите попытку.",
+        "google_list_limit": "Достигнут лимит запросов Google Диска. Повторите попытку после окончания отсчёта. Вход через браузер сохранится."
       }
     },
     "tr": {
@@ -6343,7 +6356,8 @@
         "folder_size_depth_limit": "Klasör derinliği sınırına ulaşıldı.",
         "cloud_properties_location_changed": "Dosya bölmesi değişti. Geçerli konum için özellikleri yeniden açın.",
         "properties_read_failed": "Özellikler okunamadı. Bağlantıyı ve erişim izinlerini kontrol edip tekrar deneyin.",
-        "history_error_quota": "Hedefteki depolama kotası aşıldı. Yeniden denemeden önce yer açın veya kota artışı isteyin."
+        "history_error_quota": "Hedefteki depolama kotası aşıldı. Yeniden denemeden önce yer açın veya kota artışı isteyin.",
+        "google_list_limit": "Google Drive istek sınırına ulaşıldı. Geri sayım bitince yeniden deneyin. Tarayıcı oturumunuz korunur."
       }
     },
     "pl": {
@@ -6799,7 +6813,8 @@
         "folder_size_depth_limit": "Osiągnięto limit zagnieżdżenia folderów.",
         "cloud_properties_location_changed": "Panel plików uległ zmianie. Otwórz właściwości ponownie dla bieżącej lokalizacji.",
         "properties_read_failed": "Nie można odczytać właściwości. Sprawdź połączenie i uprawnienia, a następnie spróbuj ponownie.",
-        "history_error_quota": "Przekroczono limit miejsca w lokalizacji docelowej. Zwolnij miejsce lub poproś o zwiększenie limitu i spróbuj ponownie."
+        "history_error_quota": "Przekroczono limit miejsca w lokalizacji docelowej. Zwolnij miejsce lub poproś o zwiększenie limitu i spróbuj ponownie.",
+        "google_list_limit": "Osiągnięto limit żądań Dysku Google. Spróbuj ponownie po zakończeniu odliczania. Logowanie przez przeglądarkę zostanie zachowane."
       }
     },
     "id": {
@@ -7255,7 +7270,8 @@
         "folder_size_depth_limit": "Batas kedalaman folder tercapai.",
         "cloud_properties_location_changed": "Panel berkas berubah. Buka kembali properti untuk lokasi saat ini.",
         "properties_read_failed": "Tidak dapat membaca properti. Periksa koneksi dan izin akses, lalu coba lagi.",
-        "history_error_quota": "Kuota penyimpanan tujuan terlampaui. Kosongkan ruang atau minta penambahan kuota sebelum mencoba lagi."
+        "history_error_quota": "Kuota penyimpanan tujuan terlampaui. Kosongkan ruang atau minta penambahan kuota sebelum mencoba lagi.",
+        "google_list_limit": "Batas permintaan Google Drive tercapai. Coba lagi setelah hitung mundur selesai. Sesi masuk melalui browser tetap tersimpan."
       }
     },
     "vi": {
@@ -7711,7 +7727,8 @@
         "folder_size_depth_limit": "Đã đạt giới hạn độ sâu thư mục.",
         "cloud_properties_location_changed": "Ngăn tệp đã thay đổi. Hãy mở lại thuộc tính cho vị trí hiện tại.",
         "properties_read_failed": "Không thể đọc thuộc tính. Hãy kiểm tra kết nối và quyền truy cập rồi thử lại.",
-        "history_error_quota": "Đã vượt hạn mức lưu trữ ở đích. Hãy giải phóng dung lượng hoặc yêu cầu tăng hạn mức trước khi thử lại."
+        "history_error_quota": "Đã vượt hạn mức lưu trữ ở đích. Hãy giải phóng dung lượng hoặc yêu cầu tăng hạn mức trước khi thử lại.",
+        "google_list_limit": "Đã đạt giới hạn yêu cầu của Google Drive. Hãy thử lại khi đếm ngược kết thúc. Phiên đăng nhập qua trình duyệt được giữ lại."
       }
     },
     "th": {
@@ -8167,7 +8184,8 @@
         "folder_size_depth_limit": "ถึงขีดจำกัดความลึกของโฟลเดอร์แล้ว",
         "cloud_properties_location_changed": "บานหน้าต่างไฟล์เปลี่ยนไป โปรดเปิดคุณสมบัติของตำแหน่งปัจจุบันอีกครั้ง",
         "properties_read_failed": "อ่านคุณสมบัติไม่ได้ โปรดตรวจสอบการเชื่อมต่อและสิทธิ์การเข้าถึง แล้วลองอีกครั้ง",
-        "history_error_quota": "ใช้พื้นที่เก็บข้อมูลปลายทางเกินโควตาแล้ว โปรดเพิ่มพื้นที่ว่างหรือขอเพิ่มโควตาก่อนลองอีกครั้ง"
+        "history_error_quota": "ใช้พื้นที่เก็บข้อมูลปลายทางเกินโควตาแล้ว โปรดเพิ่มพื้นที่ว่างหรือขอเพิ่มโควตาก่อนลองอีกครั้ง",
+        "google_list_limit": "ถึงขีดจำกัดคำขอของ Google Drive แล้ว โปรดลองอีกครั้งเมื่อสิ้นสุดการนับถอยหลัง ระบบจะเก็บสถานะการลงชื่อเข้าใช้ผ่านเบราว์เซอร์ไว้"
       }
     },
     "uk": {
@@ -8623,7 +8641,8 @@
         "folder_size_depth_limit": "Досягнуто межі вкладеності папок.",
         "cloud_properties_location_changed": "Панель файлів змінилася. Знову відкрийте властивості для поточного розташування.",
         "properties_read_failed": "Не вдалося прочитати властивості. Перевірте з’єднання та права доступу й повторіть спробу.",
-        "history_error_quota": "Перевищено квоту сховища в місці призначення. Звільніть місце або попросіть збільшити квоту й повторіть спробу."
+        "history_error_quota": "Перевищено квоту сховища в місці призначення. Звільніть місце або попросіть збільшити квоту й повторіть спробу.",
+        "google_list_limit": "Досягнуто ліміту запитів Google Диска. Повторіть спробу після завершення відліку. Вхід через браузер збережеться."
       }
     },
     "sv": {
@@ -9079,7 +9098,8 @@
         "folder_size_depth_limit": "Gränsen för mappdjup har nåtts.",
         "cloud_properties_location_changed": "Filpanelen har ändrats. Öppna egenskaperna för den aktuella platsen igen.",
         "properties_read_failed": "Det gick inte att läsa egenskaperna. Kontrollera anslutningen och behörigheterna och försök igen.",
-        "history_error_quota": "Lagringskvoten på målet har överskridits. Frigör utrymme eller begär en högre kvot innan du försöker igen."
+        "history_error_quota": "Lagringskvoten på målet har överskridits. Frigör utrymme eller begär en högre kvot innan du försöker igen.",
+        "google_list_limit": "Gränsen för förfrågningar till Google Drive har nåtts. Försök igen när nedräkningen är klar. Din inloggning via webbläsaren behålls."
       }
     }
   }

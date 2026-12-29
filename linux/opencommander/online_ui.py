@@ -953,6 +953,11 @@ class OnlineDialog(QDialog):
         self.profile = None
         self.state = ''
         self.auth_option_name = ''
+        self.pending_drive_check = False
+        self.drive_retry_until = 0
+        self.drive_timer = QTimer(self)
+        self.drive_timer.setInterval(500)
+        self.drive_timer.timeout.connect(self.update_drive_retry)
         self.icloud_retry_until = 0
         self.icloud_sms_requested_at = None
         self.connected_profile_id = None
@@ -1146,6 +1151,11 @@ class OnlineDialog(QDialog):
             server.write_config(self.config, profile['id'], None)
         self.config = self.default_config
         self.pending_keyring = False
+        self.pending_drive_check = False
+        self.drive_timer.stop()
+        self.drive_retry_until = 0
+        self.name.setEnabled(True)
+        self.next_button.setEnabled(True)
         self.set_client_fields_enabled(True)
         self.saved_controls.setEnabled(True)
         self.profile = None
@@ -1259,6 +1269,10 @@ class OnlineDialog(QDialog):
             self.help.setText(self.main.tr_key('place_edit'))
         if self.pending_keyring and not self.pending:
             self.show_pending_store()
+        if self.pending_drive_check and not self.pending:
+            if self.drive_retry_until:
+                self.status.setText(self.main.tr_key('google_list_limit'))
+            self.update_drive_retry()
         if self.status.text() == getattr(self, 'edit_hint', None):
             self.show_edit_hint()
         self.arrange_saved_actions()
@@ -1358,6 +1372,9 @@ class OnlineDialog(QDialog):
             self.answer.setEnabled(True)
             self.icloud_web_button.setEnabled(True)
             self.set_client_fields_enabled(not waiting_for_store)
+            if self.pending_drive_check and error:
+                self.drive_check_failed(error)
+                return
             if waiting_for_store:
                 self.show_pending_store()
                 self.update_icloud_sms_button()
@@ -1385,8 +1402,72 @@ class OnlineDialog(QDialog):
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.main.start_background(task)
 
+    def check_drive(self):
+        from . import cloud_listing, cloud_trash
+
+        identifier = self.profile['id']
+        config = self.config
+        self.pending_drive_check = True
+        self.name.setEnabled(False)
+        self.drive_timer.stop()
+        self.drive_retry_until = 0
+
+        def probe():
+            validate(config, identifier, expected_kind='drive')
+            binary = rclone_runtime.binary()
+            if not binary:
+                raise RuntimeError('Cloud backend unavailable')
+            command = [binary, '--config', str(config), '--ask-password=false', 'lsjson',
+                       '--no-mimetype', '--contimeout', '5s', '--timeout', '10s',
+                       '--retries', '1', '--low-level-retries', '1', '--', identifier + ':']
+            # An empty root is valid. Do not keep names or metadata from this check.
+            cloud_listing.query(command, self.cancel, time.monotonic() + 25,
+                                environment=cloud_trash.environment(), kind='drive')
+
+        def verified(_result):
+            self.pending_drive_check = False
+            self.name.setEnabled(True)
+            self.question({}, drive_checked=True)
+
+        self.work(probe, verified)
+
+    def drive_check_failed(self, error):
+        from . import cloud_listing
+        if isinstance(error, CloudSetupError) or (
+                isinstance(error, cloud_listing.CloudError) and error.authentication):
+            self.start_new('drive')
+            self.status.setText(self.main.tr_key('connection_needs_login'))
+            return
+        self.provider.setEnabled(False)
+        self.saved_controls.setEnabled(False)
+        self.set_client_fields_enabled(False)
+        if isinstance(error, cloud_listing.GoogleRequestLimit):
+            self.drive_retry_until = time.monotonic() + error.cooldown
+            self.help.clear()
+            self.status.setText(self.main.tr_key('google_list_limit'))
+            self.drive_timer.start()
+        elif isinstance(error, cloud_listing.ProviderNotice):
+            self.status.setText(str(error))
+        else:
+            self.status.setText(self.main.tr_key('connection_unavailable'))
+        self.update_drive_retry()
+        self.scroll.ensureWidgetVisible(self.status)
+
+    def update_drive_retry(self):
+        if not self.pending_drive_check or self.pending:
+            return
+        remaining = max(0, int(self.drive_retry_until - time.monotonic() + 0.999))
+        self.next_button.setEnabled(remaining == 0)
+        self.next_button.setText(self.main.tr_key('media_retry') + (f' ({remaining} s)' if remaining else ''))
+        if not remaining:
+            self.drive_timer.stop()
+
     def next(self):
         if self.pending or (self.provider.currentData() == 'iclouddrive' and time.monotonic() < self.icloud_retry_until):
+            return
+        if self.pending_drive_check:
+            if time.monotonic() >= self.drive_retry_until:
+                self.check_drive()
             return
         if self.pending_keyring:
             self.question({})
@@ -1923,7 +2004,7 @@ class OnlineDialog(QDialog):
                               'FTPS validates TLS certificates; FTP is unencrypted. SCP-only servers are unsupported. '
                               'Connections are saved; credentials are requested again after restarting unless saved in the keyring.')
 
-    def question(self, value, *, persisted=False):
+    def question(self, value, *, persisted=False, drive_checked=False):
         if value.get('_oc_native_authenticated'):
             self.native_authenticated = True
         # An error can include another prompt even when this sign-in is over.
@@ -1974,6 +2055,10 @@ class OnlineDialog(QDialog):
                     self.status.setText('pCloud-Anmeldung unvollständig. Bitte im Browser erneut anmelden.' if self.de else
                                         'pCloud sign-in is incomplete. Sign in again in your browser.')
                     return
+            if (self.cloud_auth and self.profile['kind'] == 'drive' and not drive_checked
+                    and not persisted and not self.pending_keyring):
+                self.check_drive()
+                return
             if self.profile.get('cloud_keyring') and not persisted:
                 self.pending_keyring = True
                 self.next_button.setText(self.main.tr_key('retry_transfer_storage'))

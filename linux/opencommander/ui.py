@@ -4596,7 +4596,7 @@ class MainWindow(QMainWindow):
             return
         self.online_locations()
         dialog = self.online_dialog
-        if dialog.pending or dialog.pending_keyring:
+        if dialog.pending or dialog.pending_keyring or dialog.pending_drive_check:
             return
         dialog.reload(select_id=profile['id'])
         if (dialog.saved.currentData() or {}).get('id') == profile['id']:
@@ -4854,6 +4854,8 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         wizard = getattr(self, 'online_dialog', None)
+        if getattr(wizard, 'pending_drive_check', False) and not wizard.pending:
+            wizard.reject()
         if getattr(wizard, 'pending_keyring', False):
             event.ignore()
             wizard.show()
