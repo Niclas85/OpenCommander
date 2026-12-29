@@ -1295,3 +1295,35 @@ Die Datei stimmte mit dem oben genannten Download-Hash überein.
 Der erste FTPS-Treiber scheiterte an einer Namenskollision zwischen dem
 Schlüsselpfad der Testumgebung und der Tastaturfunktion vor dem Öffnen
 des Verbindungsdialogs. Daraus folgt kein FTPS-Ergebnis.
+
+### Explizites FTPS über FUSE
+
+Der [korrigierte Treiber auf Ubuntu 24.04](https://github.com/Niclas85/OpenCommander/actions/runs/52459913630/job/162286050419)
+startete das entpackte Paket auf `6c4470e04c15ceb80737ff33f118205bbb08d2bf`.
+Das amd64-Archiv hatte SHA-256
+`671e167551bba5c7abb7ba3256546930bff3a627b279d764a14797c58cb5bcfe`.
+Der isolierte FTPS-Dienst verlangte TLS für Steuer- und Datenkanal.
+Ohne Angabe der privaten Test-CA zeigte die App den Zertifikatsfehler
+und es gab keine Einbindung. Nach Eingabe des PEM-Pfads im CA-Feld und
+erneuter Anmeldung erschien die Datei rechts. Es war genau ein FUSE-Mount
+aktiv. Die zwei F5-Aufträge lieferten identische Manifeste auf beiden Seiten.
+
+| Testdatei | SHA-256 im FTPS-Paketlauf |
+| --- | --- |
+| Upload test.txt | `c7c5a09fa54f60ffbf816854bbe00e92c9b34229487e121713e6ec1404f79db7` |
+| Download test.txt | `7495cf83e6c4643939dd312188ef92aa54e123669c939f76b541e3892516deff` |
+
+**Ergänzender Linux-Quelltest** auf [313cf76f](https://github.com/Niclas85/OpenCommander/commit/313cf76f6c3c58592afa370b4b0f1aed6ce145a9)
+mit rclone 1.76.1 und einem temporären TLS-Endpunkt auf Loopback.
+`test_explicit_ftps_rejects_untrusted_server_and_invalid_login` bestand lokal
+in 2,33 Sekunden. Eine andere CA und ein abweichender Servername führten
+je zum Zertifikatsfehler vor der Anmeldung. Bei passender CA und korrektem
+Namen meldete die App die Ablehnung der Anmeldung nach FTP-Antwort 530.
+Nach Austausch der ausgewählten CA-Datei stoppte die App bereits vor dem
+nächsten Verbindungsversuch. Der Test läuft nur mit rclone und OpenSSL.
+
+Der vorhandene Qt-Nachweis zum Bearbeiten eines gespeicherten Profils prüfte
+mit simulierten Serverantworten, dass eine geänderte Adresse das Passwortfeld
+leert, erst nach erfolgreicher Anmeldung ein neues Profil erhält und die
+alte Verbindung samt Schlüsselbundeintrag unberührt lässt. SERVER-07 ist
+durch diese Kombination abgedeckt. Der historische Zähler bleibt unverändert.

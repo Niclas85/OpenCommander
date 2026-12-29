@@ -3,7 +3,10 @@
 ## 29. Dezember 2026
 
 [SERVER-07](docs/linux-paritaet-2026-12-28.md#server-07-und-die-ftp-warnung)
-ergänzt den FTP-Paketnachweis mit Upload und Download über FUSE.
+ist mit FTP und [explizitem FTPS](docs/linux-paritaet-2026-12-28.md#explizites-ftps-über-fuse)
+über FUSE belegt. Beide Paketläufe bestätigten Upload und Download per SHA-256.
+Der ergänzende Linux-Test prüfte die Ablehnung von falscher CA, Servername,
+Anmeldung und geänderter CA-Datei.
 Der neue Warnhinweis erklärt in 20 Sprachen, welche Daten FTP ohne
 Verschlüsselung überträgt. Die [historischen Ergebnisse](docs/linux-paritaet-2026-12-28.md#abgleich-der-register-am-29-dezember)
 sind in beiden Falllisten getrennt vom laufenden Nachtest sichtbar.
