@@ -8379,7 +8379,7 @@ def test_direct_cloud_search_uses_provider_tree_and_reveals_the_selected_version
         dialog.cancel_button.click()
         wait(app, lambda: not dialog.pending)
         assert dialog.results.rowCount() == 0 and not mount.exists()
-        assert dialog.status.text() == 'Abgebrochen.'
+        assert dialog.status.text() == window.tr_key('tools_cancelled')
         dialog.close()
         return
     wait(app, lambda: not dialog.pending)

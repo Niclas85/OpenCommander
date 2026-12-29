@@ -267,6 +267,28 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Trefferpfade bei gleichen Dateinamen
+
+Ergänzung zu TOOLS-01. Die zweite Zeile eines Suchtreffers zeigt den
+übergeordneten Ordner. Damit bleiben bei zwei langen identischen Dateinamen
+die unterschiedlichen Ordner auch im schmalen Dialog erkennbar. Bei 200 Prozent
+war die zweite Ordnerzeile nach kurzem Scrollen sichtbar. Tooltip und
+Bedienungshilfen erhalten den vollständigen Trefferpfad.
+
+Der Qt-Test legte zwei eigene Dateien gleichen Namens in den Ordnern
+Nord und Süd an. Die Eingabetaste öffnete den gewählten Ordner im
+ursprünglichen Dateibereich und markierte die richtige Datei. Der zweite
+Bereich und beide Inhalte blieben erhalten. Zehn gezielte Varianten
+bestanden. Drei ältere Erwartungen an fest verdrahtete deutsche Meldungen
+verwenden jetzt die aktive App-Sprache.
+
+Die Linux-Paketmodule aus `bc25f57afdbf03214376f7150f3f7a8225014735` mit Archiv-SHA-256
+`af7b9b6b8e4a985de04001f0ea39ccb9eb7d30b44a5f1fc26b4fc47aae65f94a` bestätigten den Ablauf in einer privaten X11-Sitzung
+bei 1366 × 768 und 200 Prozent Skalierung. Eine zusätzliche synthetische
+Drive-Zeile zeigte den Ordner auf dem Anbieter und behielt den vollständigen
+Online-Trefferpfad als Tooltip. Es gab keinen Live-Anbieterabruf.
+SHA-256 der ersten Aufnahme des Suchdialogs `7dc8bf6b86bc4f454b7e0e648be68ce23ac02e3cf433457a57175693b8931171`.
+
 ## Ordnerverknüpfung bei hoher Skalierung
 
 **REG-NAV-01.** Im Ubuntu-Paket öffnete ein Unicode-Verknüpfungspfad den eigenen Ordner. Versteckte und sichtbare Datei, Filter, Unterordner, übergeordneter Ordner und Verlauf bestätigt. Eine getrennte Verknüpfung ohne vorhandenes Ziel zeigte den Fehler und erhielt den letzten gültigen Pfad. Der andere Dateibereich blieb unverändert. Die Prüfsummen beider Dateien und der unabhängigen

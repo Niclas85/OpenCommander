@@ -7,6 +7,8 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Trefferpfade bei gleichen Dateinamen](docs/linux-paritaet-2026-12-28.md#trefferpfade-bei-gleichen-dateinamen) – Suchtreffer zeigen den unterscheidenden Ordner in einer eigenen Zeile. Öffnen des gewählten Treffers bei 200 Prozent geprüft.
+
 [REG-NAV-01 bei 200 Prozent](docs/linux-paritaet-2026-12-28.md#ordnerverknüpfung-bei-hoher-skalierung) – Lokaler Unicode-Ordneralias und zweiter Dateibereich im Paket geprüft. Die sichtbare Orte-Scrollleiste war mit der Maus bedienbar.
 
 [pCloud-Konten in zwei Regionen](docs/linux-paritaet-2026-12-28.md#pcloud-konten-in-zwei-regionen) – EU und USA blieben nach dem Öffnen eines neuen App-Fensters getrennt. Eine simulierte Störung des EU-Schlüsselbundzugriffs betraf nur dieses Konto.
