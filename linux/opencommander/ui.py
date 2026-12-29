@@ -1522,6 +1522,52 @@ class Pane(QFrame):
         self.selection_changed()
 
 
+def needs_scrollable_prompt(parent, message, names=()):
+    if sys.platform != 'linux':
+        return False
+    screen = parent.screen().availableGeometry()
+    # Reserve room for window decorations, the question icon and fixed buttons.
+    width = max(160, min(480, screen.width() - 160))
+    height = screen.height() - 170 - (200 if len(names) > 6 else 0)
+    metrics = parent.fontMetrics()
+    if any(metrics.horizontalAdvance(name) > width for name in names):
+        return True
+    bounds = metrics.boundingRect(0, 0, width, screen.height(), Qt.TextWordWrap, message)
+    return bounds.width() > width or bounds.height() > height
+
+
+def confirm_scrollable_removal(parent, title, message, cancel_label):
+    from PySide6.QtWidgets import QDialogButtonBox, QPlainTextEdit
+
+    dialog = QDialog(parent)
+    dialog.setWindowTitle(title)
+    dialog.setObjectName('ScrollableRemoval')
+    size_desktop_dialog(dialog, 620, 450)
+    layout = QVBoxLayout(dialog)
+    body = QPlainTextEdit(dialog)
+    body.setReadOnly(True)
+    body.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
+    body.setTabChangesFocus(True)
+    body.setPlainText(message)
+    layout.addWidget(body)
+    buttons = QDialogButtonBox(QDialogButtonBox.Yes | QDialogButtonBox.Cancel)
+    confirm = buttons.button(QDialogButtonBox.Yes)
+    confirm.setText(title)
+    confirm.setAutoDefault(False)
+    cancel = buttons.button(QDialogButtonBox.Cancel)
+    cancel.setText(cancel_label)
+    cancel.setAutoDefault(False)
+    cancel.setDefault(True)
+    buttons.accepted.connect(dialog.accept)
+    buttons.rejected.connect(dialog.reject)
+    layout.addWidget(buttons)
+    cancel.setFocus()
+    try:
+        return dialog.exec() == QDialog.Accepted
+    finally:
+        dialog.deleteLater()
+
+
 class TransferConflictDialog(QMessageBox):
     def keyPressEvent(self, event):
         # A Wayland move drop can open this dialog with Shift still active.
@@ -2973,6 +3019,9 @@ class MainWindow(QMainWindow):
             summary = '\n'.join(names[:6])
             if len(names) > 6:
                 summary += f'\n… (+{len(names) - 6})'
+            if needs_scrollable_prompt(parent or self, text + '\n\n' + summary, names):
+                return confirm_scrollable_removal(parent or self, self.tr_key(title),
+                                                  text + '\n\n' + '\n'.join(names), self.tr_key('cancel'))
             box = QMessageBox(QMessageBox.Question, self.tr_key(title), text,
                               QMessageBox.Yes | QMessageBox.Cancel, parent or self)
             box.setTextFormat(Qt.PlainText)
@@ -2986,6 +3035,8 @@ class MainWindow(QMainWindow):
             return box.exec() == QMessageBox.Yes
         if len(entries) == 1:
             text += '\n' + str(entries[0].path)
+        if needs_scrollable_prompt(parent or self, text):
+            return confirm_scrollable_removal(parent or self, self.tr_key(title), text, self.tr_key('cancel'))
         return QMessageBox.question(parent or self, self.tr_key(title), text,
                                     QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes
 

@@ -15867,6 +15867,56 @@ def test_provider_trash_shared_action_labels(window, language, button, title):
     assert window.tr_key('provider_trash') == title
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux compact confirmation')
+@pytest.mark.parametrize('answer', ['escape', 'default', 'confirm'])
+def test_long_cloud_trash_prompt_scrolls_with_actions_in_view(window, answer):
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QDialogButtonBox, QPlainTextEdit
+    from opencommander.filesystem import Entry
+    from opencommander.online_ui import mount_path
+
+    profile = dict(kind='onedrive', name='QA Team', id='oc_confirm')
+    window.online_profiles = [profile]
+    root = mount_path(window.state_dir, profile['id'])
+    names = [f'QA {i} ' + 'segment ' * 27 + 'end.txt' for i in range(18)]
+    entries = [Entry(name, root / name, False) for name in names]
+    observations = []
+
+    def respond():
+        dialog = QApplication.activeModalWidget()
+        body = dialog.findChild(QPlainTextEdit)
+        buttons = dialog.findChild(QDialogButtonBox)
+        if not body or not buttons:
+            dialog.reject()
+            return
+        cancel = buttons.button(QDialogButtonBox.Cancel)
+        confirm = buttons.button(QDialogButtonBox.Yes)
+        body.setFocus()
+        QTest.keyClick(body, Qt.Key_End, Qt.ControlModifier)
+        scroll = body.verticalScrollBar()
+        observations.append((body.toPlainText(), body.isReadOnly(), cancel.isDefault(),
+                             scroll.value() == scroll.maximum() > 0,
+                             all(b.isVisible() and dialog.rect().contains(b.mapTo(dialog, b.rect().center()))
+                                 for b in (cancel, confirm))))
+        if answer == 'confirm':
+            QTest.mouseClick(confirm, Qt.LeftButton)
+        elif answer == 'escape':
+            QTest.keyClick(body, Qt.Key_Escape)
+        else:
+            cancel.setFocus()
+            QTest.keyClick(cancel, Qt.Key_Return)
+        if dialog.isVisible():
+            observations.clear()
+            dialog.reject()
+
+    QTimer.singleShot(50, respond)
+    assert window.confirm_removal(entries) == (answer == 'confirm')
+    [(message, readonly, safe_default, scrolled, visible)] = observations
+    assert readonly and safe_default and scrolled and visible
+    assert 'QA Team' in message and message.splitlines()[-len(names):] == names
+    assert not window.engine.history
+
+
 @pytest.mark.parametrize('accept', [False, True])
 def test_provider_trash_confirm_lists_items_and_defaults_to_cancel(window, accept):
     from PySide6.QtCore import QTimer
