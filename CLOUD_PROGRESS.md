@@ -7,7 +7,9 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
-[Thunar und SFTP in Ubuntu-CI](docs/linux-paritaet-2026-12-28.md#thunar-und-sftp-in-ubuntu-ci) – Vorhandene Paketbelege für Thunar und echte SFTP-Übertragungen über FUSE zugeordnet. Der Cache-off-Nachtest auf SMB bleibt offen.
+[Thunar und SFTP in Ubuntu-CI](docs/linux-paritaet-2026-12-28.md#thunar-und-sftp-in-ubuntu-ci) – Vorhandene Paketbelege für Thunar und echte SFTP-Übertragungen über FUSE zugeordnet.
+
+[SMB-Wiederanlauf ohne Schreibcache](docs/linux-paritaet-2026-12-28.md#smb-wiederanlauf-ohne-schreibcache) – REG-NAS-25 bestanden. Echter FUSE-Mount in privatem Linux-Namespace, App-Neustart und derselbe abgeschlossene Auftrag mit identischer SHA-256.
 
 [WebDAV-Fehlerhistorie und iCloud-Freigabe](docs/linux-paritaet-2026-12-28.md#webdav-fehlerhistorie-und-icloud-freigabe) – Sechs vorhandene Paketnachweise zu Fehlerhistorie und Apple-Freigabe zugeordnet. Reine SCP-Server bleiben offen.
 

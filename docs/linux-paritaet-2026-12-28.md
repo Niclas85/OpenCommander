@@ -292,8 +292,9 @@ die erwarteten Inhalte. Der Test speicherte kein Passwort.
 
 Der vorhandene Verify-Workflow startet bei Push plattformübergreifende
 Prüfungen. Einen separaten Aufruf für einen neuen SMB-Einzelnachtest
-gibt es in diesem Workflow derzeit nicht. REG-NAS-25 benötigt weiterhin
-den Wiederanlauf über SMB mit rclone-FUSE und deaktiviertem Schreibcache.
+gibt es in diesem Workflow derzeit nicht. Der
+[native Nachtest](#smb-wiederanlauf-ohne-schreibcache) deckt den
+Wiederanlauf über SMB mit rclone-FUSE und deaktiviertem Schreibcache ab.
 
 ## WebDAV-Fehlerhistorie und iCloud-Freigabe
 
@@ -789,10 +790,31 @@ Die folgenden Linux-Nachweise stammen aus früheren Ubuntu-Paketläufen. Die Vor
 
 - `d30c706b7a5bcfa9579ff0253b076c5e373fc454` · Paket-SHA-256 `c55b0ae5552dea7ae6d86915b47f1bd4fa9d2f71a86ca28a85eeed1e0ac0dd0c`
 
+## SMB-Wiederanlauf ohne Schreibcache
+
+**REG-NAS-25 bestanden.** Das ausgepackte Linux-Paket `5a85040`
+kopierte eine 24-MiB-Testdatei auf eine private Samba-Freigabe. Der
+Mount-Typ war `fuse.rclone`. rclone 1.76.1 lief vor dem Abbruch und
+nach dem erneuten Einhängen ausdrücklich mit `--vfs-cache-mode off`.
+Die Mounts lagen in einem privaten Linux-Namespace ohne sudo.
+
+Bei 4 190 208 geschriebenen Bytes wurde der Test-Mount unterbrochen.
+Der Auftrag blieb blockiert und die Oberfläche zugänglich. Nach dem
+normalen App-Neustart meldete «Fortsetzen», dass die Einbindung fehlte.
+Der leere Mountpunkt und die Teilkopie auf der Freigabe blieben
+unverändert. Nach Wiederverbindung schloss derselbe Auftrag ab.
+Ein einzelner Historieneintrag und die identische SHA-256 von Quelle
+und Zieldatei wurden geprüft. Die unmarkierte Kontrolldatei blieb erhalten.
+
+- Paket-SHA-256 `1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001`
+- Datei-SHA-256 `5b1f799a8f78c747523aa702c2fc79193245a0f1c9139c1e3ae0fa6f9097ddea`
+
+[Maschinenlesbarer Paketnachweis](linux-nachweise-2026-12-28/reg-nas-25.json)
+
 ## Geschlossener Schreibzugriff
 
-**REG-NAS-25 bleibt teilweise offen.** Der lokale rclone-Mitschnitt des
-fehlgeschlagenen SMB-Laufs nennt EBADF im Schreibzugriff auf die Teilkopie.
+Der rclone-Mitschnitt des früheren REG-NAS-25-Laufs nennt EBADF
+im Schreibzugriff auf die Teilkopie.
 In [rclone v1.76.1](https://github.com/rclone/rclone/blob/v1.76.1/vfs/write.go#L138-L142)
 entspricht diese Meldung einem bereits geschlossenen Handle. Der Auslöser ist
 aus dem Protokoll nicht ersichtlich.
@@ -842,7 +864,7 @@ hält denselben Schritt am Eingang zur Ordnerprüfung an. Er bestand separat.
 
 **REG-NAS-24** (`ac4e6cfd`) Zwei wartende SMB-Dateisystemabfragen über Gio und stat am GVFS-Pfad. Währenddessen links 41 Byte und rechts 5 Byte nach Aktualisierung. Drei Prüfsummen gesichert und Samba wieder verfügbar.
 
-**REG-NAS-25** (`9657d36c`) SMB-Abbruch nach rund 4 MiB. Wiederverbindungshinweis und GUI verfügbar. Ohne Freigabe blieb der lokale Pfad mit und ohne Zwischenstand leer. Nach Rückkehr je eine Historie mit derselben ID und identischer SHA-256. Variante mit Zwischenstand nur mit Schreibcache bestätigt. Zusatzlauf mit rclone-VFS-Cache off scheiterte beim Fortsetzen mit EBADF. Ursache und erfolgreicher Nachtest ohne Schreibcache fehlen.
+**REG-NAS-25** (`9657d36c`) SMB-Abbruch nach rund 4 MiB. Wiederverbindungshinweis und GUI verfügbar. Ohne Freigabe blieb der lokale Pfad mit und ohne Zwischenstand leer. Nach Rückkehr je eine Historie mit derselben ID und identischer SHA-256. Variante mit Zwischenstand nur mit Schreibcache bestätigt. Zusatzlauf mit rclone-VFS-Cache off scheiterte beim Fortsetzen mit EBADF. Der [spätere Nachtest ohne Schreibcache](#smb-wiederanlauf-ohne-schreibcache) bestand. Aus dem alten Mitschnitt geht der genaue Auslöser für das geschlossene Handle nicht hervor.
 
 **REG-NAS-27** (`7589de85`) Privater Samba-Mount mit angehaltener Zielordnerprüfung. Kompakte und erweiterte Karte zeigten Seite und Ordner. Wartezeit 0, 1, 2 Sekunden auch während der Pause-Anforderung. Nach Freigabe pausiert, nach Neustart neuer Zähler bei null. Eine Historie, beide Dateien und Kontrolle per SHA-256 bestätigt.
 

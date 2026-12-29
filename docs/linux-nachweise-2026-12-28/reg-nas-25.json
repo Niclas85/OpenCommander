@@ -1,0 +1,20 @@
+{
+  "case": "REG-NAS-25",
+  "commit": "5a8504075642015602c9bf3d382f4d5a1a2f11f7",
+  "package_sha256": "1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001",
+  "surface": "installed Linux archive, private Ubuntu X11 and user/mount namespace",
+  "rclone_version": "rclone v1.76.1",
+  "cache_modes": [
+    "off",
+    "off"
+  ],
+  "result": "passed",
+  "disconnect_state": "blocked",
+  "partial_bytes": 4190208,
+  "offline_mount_guard": true,
+  "same_job_completed": true,
+  "one_history_record": true,
+  "source_sha256": "5b1f799a8f78c747523aa702c2fc79193245a0f1c9139c1e3ae0fa6f9097ddea",
+  "target_sha256": "5b1f799a8f78c747523aa702c2fc79193245a0f1c9139c1e3ae0fa6f9097ddea",
+  "control_sha256": "f335b930203541d7535dd6df3e520288d45c68d6d148ed20cd4f588fccd5d65e"
+}
