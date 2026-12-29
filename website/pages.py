@@ -27,12 +27,14 @@ PLATFORMS = [
          limit='Geprüfter Stand: 0.3.25rc10 unter Windows 11 x64. Es gibt noch kein öffentliches Windows-Release auf GitHub; das lokal geprüfte Paket ist unsigniert. Windows 10, ARM64 und nicht getestete MTP-Geräte sind nicht zugesichert. Die öffentliche Google-OAuth-Prüfung ist noch offen.',
          url='/docs/#windows', cta='Windows-Anleitung öffnen', source='/tree/codex/linux-desktop/windows', image='desktop-dark.png',
          caption='Die gemeinsame Qt-Bedienung, hier in der Linux-Version abgebildet. Windows-Systemdialoge und Gerätezugriffe unterscheiden sich.'),
-    dict(slug='linux', name='Linux', os='Linux x86_64; Paketbau auf Ubuntu 24.04', status='Entwicklungsversion · Handbuch & Quellcode',
+    dict(slug='linux', name='Linux', os='Ubuntu und Debian auf amd64 und ARM64 über APT', status='APT · Snap · Handbuch',
          title='Dateimanager für Linux – zwei Bereiche, Cloud und NAS',
          intro='Ein nativer Qt-Dateimanager mit zwei unabhängigen Bereichen, Tastenkürzeln, Vorschau und Übertragungswarteschlange. Das vollständige Desktop-Handbuch ist direkt hier verfügbar.',
-         features=['Gemeinsamer Qt-Funktionskern mit Windows', 'Cloud-Verbindungen über rclone und FUSE', 'USB, NAS und MTP über GNOME / GVFS', 'Dateisuche, Ordnervergleich und Mehrfachumbenennung', 'Persistente Historie, geprüfte Rücknahme und Offline-Handbuch'],
-         setup=['Öffne die Linux-Build-Anleitung im Projektquellcode und installiere die dort genannten Abhängigkeiten für deine Distribution.', 'Baue beziehungsweise starte die Qt-Anwendung gemäß der Anleitung. Der Paketbau verwendet Ubuntu 24.04.', 'Folge dem Schnellstart im Handbuch und öffne zunächst zwei lokale Ordner. Richte weitere Speicherorte bei Bedarf ein.'],
-         limit='Die erforderlichen Desktop-Dienste unterscheiden sich je nach Distribution. Die Qt-Version wird im Branch codex/linux-desktop entwickelt; aktuell ist kein öffentliches Linux-Paket auf GitHub verlinkt. Das Handbuch dokumentiert Linux 0.3.21. Die öffentliche Google-OAuth-Prüfung ist noch offen.',
+         features=['OneDrive, Google Drive, Dropbox, iCloud Drive und pCloud direkt öffnen', 'SMB, SFTP, FTP, FTPS und WebDAV verbinden', 'USB, NAS und MTP über GNOME / GVFS', 'Dateisuche, Ordnervergleich und Mehrfachumbenennung', 'Aktionshistorie, Rückgängig und Offline-Handbuch'],
+         setup=['Wähle den APT-Kanal für Ubuntu oder Debian oder das Paket im Snap Store.', 'Folge dem Schnellstart im Handbuch und öffne zunächst zwei lokale Ordner.', 'Öffne „Verbindungen“, um einen Server oder ein Online-Konto einzurichten.'],
+         limit='Direkte Online-Verbindungen benötigen einen verfügbaren FUSE-Zugriff. Neue Cloud-Anmeldungen speichern ihre Zugangsdaten im Linux-Schlüsselbund. Der gemeinsame Google-OAuth-Client kann bei neuen Anmeldungen das Nutzungslimit erreichen.',
+         packages=[('APT-Anleitung für Ubuntu und Debian', GITHUB+'/blob/codex/file13-wayland-move/release/linux/apt.md'), ('OpenCommander im Snap Store', 'https://snapcraft.io/opencommander')],
+         verified='29. Dezember 2026',
          url='/docs/handbuch/', cta='Linux-Handbuch öffnen', source='/tree/codex/linux-desktop/linux', image='desktop-light.png', caption='OpenCommander unter Linux: Quelle und Ziel nebeneinander, mit eigenem Ordnerbaum und Dateiliste.'),
     dict(slug='macos', name='macOS', os='macOS, Apple Silicon (ARM64)', status='Öffentliche Vorschau · Version 1.2',
          title='Dateimanager für macOS – OpenCommander für Apple Silicon',
@@ -86,13 +88,18 @@ def render_platform(p):
     graph={'@context':'https://schema.org','@graph':[software(p),breadcrumbs(p['name'],path)]}
     features=''.join('<li>'+escape(f)+'</li>' for f in p['features'])
     setup=''.join('<li>'+escape(s)+'</li>' for s in p['setup'])
+    packages=''.join(f'<li><a href="{escape(url, quote=True)}">{escape(label)}</a></li>'
+                     for label,url in p.get('packages', []))
+    if packages:
+        packages=f'<ul>{packages}</ul>'
+    verified=p.get('verified','16. Oktober 2026')
     image=''
     if p.get('image'):
         image=f'<figure class="guide-figure"><a href="/assets/{p["image"]}"><img src="/assets/{p["image"]}" width="1500" height="960" loading="lazy" alt="{escape(p["caption"],quote=True)}"></a><figcaption>{p["caption"]}</figcaption></figure>'
     return head(p['title'],p['intro'],path,graph)+f'''
 <main id="inhalt"><section class="guide-hero wrap"><nav class="breadcrumbs" aria-label="Brotkrumennavigation"><a href="/">OpenCommander</a><span>/</span><span>{p['name']}</span></nav><div class="guide-hero-grid"><div><p class="eyebrow">OPENCOMMANDER FÜR {p['name'].upper()}</p><h1>{p['title']}</h1><p class="guide-lead">{p['intro']}</p><div class="actions"><a class="button" href="{p['url']}">{p['cta']} ↗</a><a class="text-link" href="{GITHUB+p['source']}">Quellcode ansehen →</a></div></div><aside class="release-card" aria-label="Verfügbarkeit"><img src="/assets/icon.png" width="70" height="70" alt=""><p class="eyebrow">DEINE VERSION</p><h2>{p['name']}</h2><strong>{p['status']}</strong><p>{p['os']}</p><a href="/docs/#unterschiede">Alle Plattformen vergleichen →</a></aside></div></section>
-<section class="guide-section wrap"><div class="guide-columns"><div><p class="eyebrow">IM ALLTAG</p><h2>Was du damit machen kannst</h2><ul class="check-list">{features}</ul></div><div><p class="eyebrow">LOSLEGEN</p><h2>Dein Einstieg in drei Schritten</h2><ol class="guide-steps">{setup}</ol></div></div>{image}</section>
-<section class="guide-section guide-soft"><div class="wrap guide-narrow"><p class="eyebrow">GUT ZU WISSEN</p><h2>Voraussetzungen & Grenzen</h2><p>{p['limit']}</p><p>Rückgängig ist nur für unterstützte Aktionen und verfügbare Wiederherstellungsdaten möglich. Es ersetzt keine Sicherung.</p><p class="source-note">Stand: 16. Oktober 2026. Grundlage: Projektquellcode, vorhandenes Handbuch und verlinkte Store- beziehungsweise Release-Seiten.</p></div></section>
+<section class="guide-section wrap"><div class="guide-columns"><div><p class="eyebrow">IM ALLTAG</p><h2>Was du damit machen kannst</h2><ul class="check-list">{features}</ul></div><div><p class="eyebrow">LOSLEGEN</p><h2>Dein Einstieg in drei Schritten</h2><ol class="guide-steps">{setup}</ol>{packages}</div></div>{image}</section>
+<section class="guide-section guide-soft"><div class="wrap guide-narrow"><p class="eyebrow">GUT ZU WISSEN</p><h2>Voraussetzungen & Grenzen</h2><p>{p['limit']}</p><p>Rückgängig ist nur für unterstützte Aktionen und verfügbare Wiederherstellungsdaten möglich. Es ersetzt keine Sicherung.</p><p class="source-note">Stand {verified}. Grundlage sind Projektquellcode, Handbuch und die verlinkten Store- und Release-Seiten.</p></div></section>
 <section class="guide-section wrap guide-next"><div><h2>Mehr aus deinen Dateien machen</h2><p>Die Dokumentation erklärt die Bedienung und die Unterschiede zwischen den Versionen.</p></div><div class="actions"><a class="button" href="/docs/">Dokumentation öffnen →</a><a class="text-link" href="/cloud/">Cloud-Verwaltung verstehen →</a></div></section></main>'''+footer()
 
 

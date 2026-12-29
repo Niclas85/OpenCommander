@@ -368,6 +368,25 @@ Fortschritt.
 - Paket-SHA-256 `9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19`
 - Vorhandene Protokolle in `candidate-d6e01c2.bMkcIu/evidence`. Jeweils `acceptance.json` für `duration-minute`, `duration-hour`, `duration-day` und `job02-live-stall`.
 
+## Online-Dokumentation und Linux-Paketwege
+
+Der Linux-Leitfaden und das Dokumentationsportal verlinken im
+Entwicklungsstand den APT-Kanal für Ubuntu und Debian sowie den
+Snap Store. Die Linux-Seite nennt die fünf direkt unterstützten
+Cloud-Anbieter. Das Offline-Handbuch erklärt die IPv6-Eingabe für
+SMB-Freigaben und unterscheidet den gespeicherten Schlüsselbundzugang
+von einer erneuten Bestätigung beim Anbieter.
+
+Der Handbuchgenerator und der lokale Website-Build liefen erfolgreich.
+Die generierten Seiten enthalten die neuen Installationslinks, die
+Handbuchanker und die aktualisierten strukturierten Linux-Angaben.
+Der Qt-Test für die sprachabhängigen Hilfe-URLs und die Rückmeldung
+bei Browserfehlern bestand. Das öffentliche Dokumentationsportal
+antwortete auf Deutsch und Englisch mit dem vorgesehenen
+Handbuchanker. Beide Sprachfassungen von haenggi.vip enthielten den
+OpenCommander-Verweis. Das Offline-Handbuch bleibt deutsch. Die
+Website-Änderungen liegen im Quellstand und wurden nicht veröffentlicht.
+
 ## START-09 ohne optionale Desktop-Komponenten
 
 Die drei getrennten Prüfprotokolle aus dem Ubuntu-Paket

@@ -17,6 +17,8 @@ Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
 [START-09 ohne optionale Desktop-Komponenten](docs/linux-paritaet-2026-12-28.md#start-09-ohne-optionale-desktop-komponenten) – Drei vorhandene Paketbelege verifiziert und mit gezielten Nachweisen am neueren Paket abgeglichen.
 
+[Online-Dokumentation und Linux-Paketwege](docs/linux-paritaet-2026-12-28.md#online-dokumentation-und-linux-paketwege) – Die Linux-Seiten im Quellstand verlinken APT und Snap. Das Handbuch erklärt IPv6-Freigaben und den Schlüsselbund für Cloud-Anmeldungen.
+
 [TRASH-11 mit unabhängiger Übertragung](docs/linux-paritaet-2026-12-28.md#trash-11-mit-unabhängiger-übertragung) – Die Papierkorbaktion mit kontrollierter pCloud-Antwort lief während einer echten lokalen Kopie. Derselbe Kopierauftrag schloss anschliessend mit identischer Prüfsumme ab.
 
 [Nicht unterstütztes Ziehen](docs/linux-paritaet-2026-12-28.md#rückmeldung-bei-nicht-unterstütztem-ziehen) – Der Dateibereich erklärt abgewiesene Text- und Weblink-Angebote in der gewählten App-Sprache.
