@@ -1,7 +1,9 @@
 """Provider account metadata without traversing files."""
 import configparser
+from datetime import datetime, timedelta, timezone
 from http.client import HTTPException
 import json
+import threading
 import time
 from urllib.error import URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -116,7 +118,50 @@ def provider_identity(kind, section, timeout):
                            value.isprintable() and not value.isspace() for value in identity) else ()
 
 
-def matching_connection(kind, config, identifier, candidates, cancel):
+def _expired_credential(section):
+    token = json.loads(section.get('token', '{}'))
+    if not isinstance(token, dict) or not isinstance(token.get('refresh_token'), str) or not token['refresh_token']:
+        return False
+    value = token.get('expiry')
+    if not isinstance(value, str):
+        return False
+    try:
+        expiry = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    except ValueError:
+        return False
+    return expiry.tzinfo is not None and expiry <= datetime.now(timezone.utc) + timedelta(seconds=10)
+
+
+def _renew_saved_connection(kind, path, candidate, saved, cancel, deadline, locks):
+    from . import cloud_listing, cloud_trash
+    from .cloud_config import checked_section
+
+    lock = locks.setdefault(candidate, threading.Lock())
+    while not cancel.is_set() and time.monotonic() < deadline:
+        if lock.acquire(timeout=.05):
+            break
+    else:
+        return {}
+    try:
+        current = checked_section(path, candidate, expected_kind=kind)
+        if not _expired_credential(current) or dict(current) != dict(saved):
+            return current
+        if cancel.is_set() or time.monotonic() >= deadline:
+            return {}
+        command = cloud_trash.provider_command({'config': str(path)})
+        try:
+            cloud_listing.query([*command, 'about', '--json', '--', candidate + ':'],
+                                cancel, deadline, environment=cloud_trash.environment(),
+                                single_item=True, kind=kind)
+        except cloud_listing.CloudError:
+            # The renewal can be written even if the quota endpoint is unavailable.
+            pass
+        return checked_section(path, candidate, expected_kind=kind)
+    finally:
+        lock.release()
+
+
+def matching_connection(kind, config, identifier, candidates, cancel, *, renewal_locks=None):
     """Compare live sessions only when their backend settings describe the same place."""
     from .cloud_config import checked_section, CloudSetupError
     from .operations import SafetyError
@@ -133,7 +178,7 @@ def matching_connection(kind, config, identifier, candidates, cancel):
         return settings
 
     failures = (OSError, ValueError, configparser.Error, CloudSetupError, SafetyError, RecursionError)
-    deadline = time.monotonic() + 6
+    deadline = time.monotonic() + 10
     try:
         section = checked_section(config, identifier, expected_kind=kind)
         if section.get('type') != kind:
@@ -142,6 +187,7 @@ def matching_connection(kind, config, identifier, candidates, cancel):
     except failures:
         return None
     identity = None
+    renewable = renewal_locks is not None and kind in ('drive', 'onedrive', 'dropbox')
     for candidate, path in candidates:
         timeout = min(2, deadline - time.monotonic())
         if cancel.is_set() or timeout <= 0:
@@ -154,6 +200,10 @@ def matching_connection(kind, config, identifier, candidates, cancel):
                 identity = provider_identity(kind, section, timeout)
                 if not identity:
                     return None
+            if renewable and _expired_credential(saved):
+                saved = _renew_saved_connection(kind, path, candidate, saved, cancel, deadline, renewal_locks)
+                if comparable(saved) != settings or _expired_credential(saved):
+                    continue
             timeout = min(2, deadline - time.monotonic())
             if not cancel.is_set() and timeout > 0 and provider_identity(kind, saved, timeout) == identity:
                 return candidate

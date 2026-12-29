@@ -2107,7 +2107,9 @@ class OnlineDialog(QDialog):
             else:
                 self.question(value, drive_checked=True, duplicate_checked=True)
 
-        self.work(lambda: matching_connection(kind, config, profile_id, candidates, self.cancel), checked)
+        locks = self.main.__dict__.setdefault('cloud_renewal_locks', {})
+        self.work(lambda: matching_connection(kind, config, profile_id, candidates, self.cancel,
+                                              renewal_locks=locks), checked)
         return True
 
     def question(self, value, *, persisted=False, drive_checked=False, duplicate_checked=False):

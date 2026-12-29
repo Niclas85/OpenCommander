@@ -122,6 +122,54 @@ def test_matching_connection_requires_two_live_accounts(monkeypatch, tmp_path, s
     assert fixture == (['new', 'old'] if scenario in ('duplicate', 'different_account', 'unavailable') else [])
 
 
+@pytest.mark.parametrize('kind', ['drive', 'onedrive', 'dropbox'])
+@pytest.mark.parametrize('scenario', ['renewed', 'failed', 'different_account', 'changed_settings', 'quota_failed'])
+def test_matching_connection_renews_expired_saved_oauth(monkeypatch, tmp_path, kind, scenario):
+    from threading import Event, Lock
+    from opencommander import cloud_listing, rclone_runtime
+    from opencommander.server_connections import write_config
+
+    path = tmp_path / 'rclone.conf'
+    section = dict(type=kind, root_folder_id='fixture')
+    fresh = '{"access_token":"new","refresh_token":"new-refresh","expiry":"2099-01-01T00:00:00Z"}'
+    expired = '{"access_token":"expired","refresh_token":"existing-refresh","expiry":"2000-01-01T00:00:00Z"}'
+    renewed = '{"access_token":"renewed","refresh_token":"existing-refresh","expiry":"2099-01-01T00:00:00Z"}'
+    write_config(path, 'oc_new', dict(section, token=fresh))
+    write_config(path, 'oc_saved', dict(section, token=expired))
+    calls = []
+    lock = Lock()
+    monkeypatch.setattr(rclone_runtime, 'binary', lambda: '/fixture/rclone')
+
+    def query(command, cancel, deadline, **options):
+        assert lock.locked()
+        assert command[:4] == ['/fixture/rclone', '--config', str(path), '--ask-password=false']
+        assert command[-4:] == ['about', '--json', '--', 'oc_saved:']
+        assert options['kind'] == kind and options['single_item']
+        calls.append('renew')
+        if scenario == 'failed':
+            raise cloud_listing.CloudError('unavailable', retryable=True)
+        root = 'changed' if scenario == 'changed_settings' else 'fixture'
+        write_config(path, 'oc_saved', dict(section, token=renewed, root_folder_id=root))
+        if scenario == 'quota_failed':
+            raise cloud_listing.CloudError('quota unavailable', retryable=True)
+        return {}
+
+    def identity(provider, row, timeout):
+        assert provider == kind and 0 < timeout <= 2
+        access = json.loads(row['token'])['access_token']
+        assert access in ('new', 'renewed')
+        calls.append(access)
+        return ('other',) if access == 'renewed' and scenario == 'different_account' else ('same',)
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    monkeypatch.setattr(cloud_account, 'provider_identity', identity)
+    match = cloud_account.matching_connection(kind, path, 'oc_new', [('oc_saved', path)], Event(),
+                                              renewal_locks={'oc_saved': lock})
+    assert match == ('oc_saved' if scenario in ('renewed', 'quota_failed') else None)
+    assert calls == (['new', 'renew'] if scenario in ('failed', 'changed_settings') else ['new', 'renew', 'renewed'])
+    assert not lock.locked()
+
+
 @pytest.mark.parametrize('status,usage,expected', [
     (200, {'totalStorageInBytes': 8192, 'usedStorageInBytes': 2048}, {'total': 8192, 'used': 2048, 'free': 6144}),
     (200, {'totalStorageInBytes': 8192, 'usedStorageInBytes': 0}, {'total': 8192, 'used': 0, 'free': 8192}),
