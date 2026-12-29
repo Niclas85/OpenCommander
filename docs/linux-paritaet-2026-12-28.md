@@ -267,6 +267,59 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## FTP, OneDrive, SMB und Freigaben
+
+Sieben bereits dokumentierte Ubuntu-Ergebnisse aus dem Dezember wurden
+mit den Anforderungen in cross-platform-regressions.md abgeglichen. Alle fünf
+Paketstände liegen in der Linux-Entwicklungshistorie. Die Wertung bezieht sich
+auf die genannten Stände. Die 191 Hauptfälle bleiben unverändert.
+
+| REG-XP | Linux-Commit | Paket SHA-256 laut Testbericht |
+| --- | --- | --- |
+| 102, 103 | c99220be692a4846b5bcab7e228f3e0cc99c4ab3 | 89264085d5f31bc766bc88e30de01346a0a72597df8bbb09e1a97bc4406775b0 |
+| 105 | e5ad6f3a3c0ff2e8e82cd87b7f5a78515d42fb0f | a076815cc58ad7644629003dc8bd8de4250c93c32be92315a1aeb3a0e32c16da |
+| 106, 107 | 10f852eb767ee34af3a141b1fbf0e9690ca7bb08 | 0fc18e8e12d0a34eb7d8e61947c7f246a5556dc57e28e1ebd3a0f36f9ac4afa3 |
+| 109 | 4baa9eea977e80acddb539280dda19030f05f84c | b23460ac8fbb644176d257c80c21a18cf56cbbcaad2429cbb3d5e54ec5bed4f8 |
+| 111 | 36a65b54736289391a365a55ffad94c3ec5d340e | b337eac16892137774db4040582d9f9fb74737edb748f20a78ac2f98735babf7 |
+
+Für 105 bis 107 lagen die lokalen Einzelprotokolle xp105-verified, xp106 und xp107
+vor. Paket-SHA und Commit stimmen mit dem jeweiligen Bericht überein.
+
+- **105** Zwei Samba-Freigaben mit unterschiedlicher Beachtung der Schreibweise.
+  Prüfung-Äz.txt → prüfung-äz.txt behielt Server-ID und Inhalte. Rückgängig nach
+  Neustart stellte die Schreibweise wieder her. Ein anderes belegtes Ziel blieb erhalten.
+- **106** Einfügen im Umbenennen-Dialog per X11-Zwischenablage funktionierte.
+  Escape verwarf den zweiten eingefügten Namen. Beide Freigaben blieben lesbar.
+- **107** Das Paket verweigerte den belegten Namen und bestätigte den freien.
+  Nach Neustart stellte Strg+Z die Quelle wieder her. Zusätzlich bestätigt
+  [der Nachtest auf dem physischen NAS](abnahme-723/linux-regressionen-16.json)
+  bei e171a5f einen Konflikt während des Wartens. Alle vier Prüfsummen blieben
+  gleich. Kein Ausweichname und kein Historieneintrag. Dieser Teil lief an der
+  Linux-Dateifunktion.
+
+Für die übrigen vier Einträge sind die damaligen Ubuntu-Berichte, Prüfskripte
+und das [Abnahmeregister](abnahme-723/linux-300.csv) die Grundlage. Die auf
+Elements abgelegten Rohdaten waren beim Abgleich nicht verfügbar. Ihre Prüfsummen
+wurden nicht erneut berechnet.
+
+- **102** xp102-ftp-selection mit drei Dateien auf eigenem FTP-Server. Auswahl
+  im geöffneten Menü und Einzelauswahl der zuvor unmarkierten Datei bestätigt.
+  Name, FTP-Pfad und Grösse korrekt, Historie leer, unabhängige SHA-256 unverändert.
+  Der Nachweis betrifft FTP. Keine Übertragung der Mac-Ergebnisse für SFTP oder FTPS.
+- **103** xp103-onedrive-history am direkten OneDrive-Ort. Der vorherige Stand
+  hatte die Rücknahme wegen abweichender FUSE-Attribute abgelehnt. Nach der
+  Korrektur blieb die Anbieter-ID des älteren leeren Ordners bei der Rücknahme
+  erhalten. Der jüngere Ordner mit neu hinzugefügter Datei blieb einschliesslich
+  beider IDs und der Kontrollbytes erhalten.
+- **109** xp109-authenticated-mount-f5 und xp109-current-dropbox-cache-observed.
+  Direkte SMB-Kopie mit Testanmeldung und einem Historieneintrag, ohne Warnung.
+  Gastfreigabe separat wegen fehlender Schreibrechte blockiert. Die Dropbox-Datei
+  lag zunächst nur im Cache. Der unabhängige Abruf bestätigte später die Zielbytes.
+- **111** xp111-de, xp111-fr und xp111-ja mit simuliertem Dropbox-Ordner.
+  «QA 100% %@» erschien unverändert neben dem lokalisierten Hinweis auf die
+  Freigabe des Ordnerinhalts. Beim Abbruch nur Metadatenabrufe, kein Auftrag,
+  kein Link in der Zwischenablage.
+
 ## PROP-08
 
 Linux x86_64 0.3.25rc15, lokaler Build 9781c719143062ac40bffa6e34c4ef26b25b6045,

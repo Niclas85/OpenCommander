@@ -7,6 +7,9 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Sieben bestehende Regressionsnachweise](docs/linux-paritaet-2026-12-28.md#ftp-onedrive-smb-und-freigaben) aus früheren Ubuntu-Läufen
+mit den Sollschritten abgeglichen. Keine neue Anmeldung und kein neuer Live-Lauf.
+
 [PROP-08](docs/linux-paritaet-2026-12-28.md#prop-08) – Fehler in den Eigenschaften nennen den betroffenen Eintrag.
 Speicherlimit und allgemeiner Lesehinweis sind in 20 Sprachen verfügbar.
 [PROP-01 und REG-XP-027](docs/linux-paritaet-2026-12-28.md#prop-01-und-reg-xp-027) übernehmen vorhandene Dropbox-, SMB- und lokale Belege.
