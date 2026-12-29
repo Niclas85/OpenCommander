@@ -16612,3 +16612,67 @@ def test_retained_cross_cloud_move_waits_for_user_after_restart(window, monkeypa
     window.transfers.restore(automatic=True)
     assert store.get(job['id'])['status'] == 'paused'
     assert window.transfers.cards[job['id']].cancel.isEnabled()
+
+
+@pytest.mark.parametrize('ambiguous', [False, True])
+def test_manual_onedrive_library_reopens_with_its_selected_id(tmp_path, app, monkeypatch, ambiguous):
+    """The selected technical library must survive a fresh window and backend read."""
+    import configparser
+    from opencommander import online_ui
+
+    choices = [{'Value': 'library', 'Help': 'Archive (personal)'}]
+    if ambiguous:
+        choices.extend({'Value': name, 'Help': 'OneDrive (personal)'} for name in ('first', 'second'))
+    for name in ('library', 'first', 'second', 'left', 'right'):
+        folder = tmp_path / name
+        folder.mkdir()
+        (folder / (name + '.txt')).write_text(name)
+    answers, opened = [], []
+
+    def command(config, arguments, cancel, result=None, **kwargs):
+        if arguments[1] == 'create':
+            return {'State': 'drive-choice', 'Option': {'Name': 'config_driveid',
+                    'DefaultStr': 'library', 'Examples': choices}}
+        answers.append(result)
+        online_ui.server.write_config(config, arguments[2], {'type': 'onedrive', 'drive_id': result})
+        return {}
+
+    def mount(main, profile, cancel):
+        config = configparser.ConfigParser()
+        config.read(online_ui.private_config(main.state_dir))
+        identifier = config[profile['id']]['drive_id']
+        opened.append((profile['id'], identifier))
+        return tmp_path / identifier
+
+    monkeypatch.setattr('opencommander.public_oauth.select_native', lambda *args: None)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda _: 'fixture')
+    monkeypatch.setattr(online_ui, 'command_json', command)
+    monkeypatch.setattr(online_ui, 'mount_profile', mount)
+    for index in range(2):
+        main = MainWindow(tmp_path / 'state', tmp_path / 'left', tmp_path / 'right')
+        main.show()
+        try:
+            wait(app, lambda: main.active.proxy.rowCount() == 1)
+            if index == 0:
+                main.online_locations()
+                dialog = main.online_dialog
+                dialog.next_button.click()
+                wait(app, lambda: not dialog.pending and dialog.state == 'drive-choice')
+                assert dialog.answer.currentIndex() == -1
+                dialog.next_button.click()
+                assert not answers and not main.online_profiles
+                dialog.answer.setCurrentIndex(dialog.answer.findData('library'))
+                dialog.next_button.click()
+            else:
+                profile, = main.online_profiles
+                assert profile['id'] == opened[0][0]
+                main.open_online_profile(profile)
+            wait(app, lambda: len(opened) == index + 1 and main.active.directory == tmp_path / 'library'
+                 and [row.name for row in main.active.model.entries] == ['library.txt'])
+            assert answers == ['library'] and opened[-1] == opened[0]
+        finally:
+            main.close()
+            wait(app, lambda: not main.isVisible(), timeout=20)
+            main.deleteLater()
+            app.sendPostedEvents(None, QEvent.DeferredDelete)
+            app.processEvents()
