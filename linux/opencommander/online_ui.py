@@ -1347,8 +1347,6 @@ class OnlineDialog(QDialog):
             if kind in server.SERVER_KINDS:
                 self.connect_server()
                 return
-            if kind == 'ftp' and QMessageBox.question(self, 'FTP', 'FTP überträgt Zugangsdaten unverschlüsselt. Fortfahren? / FTP is unencrypted. Continue?') != QMessageBox.Yes:
-                return
             self.discard_unsaved_cloud_login()
             self.config = self.default_config
             self.profile = dict(id='oc_' + uuid.uuid4().hex, name=self.name.text().strip() or self.provider.currentText(), kind=kind)
@@ -1405,6 +1403,16 @@ class OnlineDialog(QDialog):
                       self.answer.currentText() == self.answer.itemText(self.answer.currentIndex()) else self.answer.currentText())
             self.continue_auth(answer)
 
+    def confirm_ftp(self):
+        box = QMessageBox(QMessageBox.Warning, 'FTP', self.main.tr_key('server_ftp_warning'),
+                          QMessageBox.Yes | QMessageBox.No, self)
+        box.setTextFormat(Qt.PlainText)
+        box.button(QMessageBox.Yes).setText(self.main.tr_key('connection_connect'))
+        box.button(QMessageBox.No).setText(self.main.tr_key('cancel'))
+        box.setDefaultButton(QMessageBox.No)
+        box.setEscapeButton(QMessageBox.No)
+        return box.exec() == QMessageBox.Yes
+
     def connect_server(self):
         if self.server_form.identifier and self.display_name_target() is None:
             self.status.setText(self.main.tr_key('connection_changed'))
@@ -1416,9 +1424,7 @@ class OnlineDialog(QDialog):
         except (ValueError, OSError) as error:
             self.status.setText(str(error))
             return
-        if kind == 'ftp' and QMessageBox.question(self, 'FTP',
-                'FTP sendet Passwort und Dateien unverschlüsselt. Besser SFTP oder FTPS verwenden. Trotzdem verbinden? / FTP is unencrypted. Continue?',
-                QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+        if kind == 'ftp' and not self.confirm_ftp():
             return
         webdav = kind == 'webdav'
         if webdav:
@@ -1827,6 +1833,9 @@ class OnlineDialog(QDialog):
             self.next_button.setText(self.main.tr_key('icloud_connect'))
             self.update_icloud_sms_button()
             self.help.setText(self.main.tr_key('icloud_help').format(sms=self.main.tr_key('icloud_sms')))
+        elif kind == 'ftp':
+            self.next_button.setText(self.main.tr_key('connection_connect'))
+            self.help.setText(self.main.tr_key('server_ftp_warning'))
         elif kind == 'webdav':
             self.next_button.setText(self.main.tr_key('connection_connect'))
             self.help.setText(self.main.tr_key('server_webdav_help'))

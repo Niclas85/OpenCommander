@@ -3466,6 +3466,35 @@ def test_connections_routes_sftp_to_host_key_aware_setup(window, app, monkeypatc
     dialog.close()
 
 
+def test_ftp_warning_uses_selected_language_and_cancels_by_default(window, app):
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QMessageBox
+    from opencommander.i18n import desktop_locales
+
+    window.online_locations()
+    dialog = window.online_dialog
+    for code, locale in desktop_locales().items():
+        window.language = code
+        dialog.start_new('ftp')
+        labels = locale['messages']
+        warning = labels['server_ftp_warning']
+        assert 'SFTP' in warning and 'FTPS' in warning
+        assert dialog.help.text() == warning
+        assert dialog.next_button.text() == labels['connection_connect']
+        observed = []
+
+        def inspect_prompt():
+            box = app.activeModalWidget()
+            if isinstance(box, QMessageBox):
+                observed.append((box.text(), box.defaultButton().text(), box.button(QMessageBox.Yes).text()))
+                QTest.keyClick(box, Qt.Key_Return)
+
+        QTimer.singleShot(0, inspect_prompt)
+        assert not dialog.confirm_ftp()
+        assert observed == [(warning, labels['cancel'], labels['connection_connect'])]
+    dialog.close()
+
+
 @pytest.mark.parametrize('kind', ['ftp', 'sftp'])
 def test_server_account_change_preserves_original_location(window, app, monkeypatch, kind):
     import configparser
@@ -3480,6 +3509,7 @@ def test_server_account_change_preserves_original_location(window, app, monkeypa
     server.write_config(dialog.config, original['id'], section)
     dialog.reconnect_saved()
     form = dialog.server_form
+    monkeypatch.setattr(dialog, 'confirm_ftp', lambda: True)
     monkeypatch.setattr(QMessageBox, 'question', lambda *_: QMessageBox.Yes)
     monkeypatch.setattr(online_ui, 'mount_profile', lambda *_: window.active.directory)
     monkeypatch.setattr(online_ui, "ssh_fingerprints", lambda *_: ("fixture", []))

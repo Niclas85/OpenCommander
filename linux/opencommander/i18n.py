@@ -345,6 +345,8 @@ DESKTOP_LABELS = {
     'server_choose_key': ('Browse …', 'Auswählen …'),
     'server_start_folder': ('Initial folder', 'Startordner'),
     'server_saved_secret': ('Blank keeps saved credentials', 'Leer = gespeicherte Anmeldung verwenden'),
+    'server_ftp_warning': ('FTP sends your password and files without encryption. Use SFTP or FTPS if possible.',
+                           'FTP überträgt Passwort und Dateien unverschlüsselt. Verwende nach Möglichkeit SFTP oder FTPS.'),
     'server_webdav_help': ('Use a username and password or an access token.',
                            'Verwende Benutzername und Passwort oder ein Zugriffstoken.'),
     'location_settings': ('Settings / Locations', 'Einstellungen / Orte'),
