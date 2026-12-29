@@ -267,6 +267,37 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Freigabemenü und Abbruch
+
+Vorhandene Ubuntu-Paketnachweise anhand der jeweiligen Fallkriterien geprüft. Live-Läufe nutzten eigene Testordner. Die kontrollierten Varianten verwendeten Anbieteradapter. Für CLOUD-10 bleibt der Wechsel zwischen Live-Konten offen.
+
+**REG-XP-047** Nach dem Abbruch der bereits beim Anbieter eingegangenen OneDrive-Freigabe blieb der Link in der App verborgen. Der Anbieter bestätigte den gezielten Widerruf. Der Listenabruf am Elternordner bestätigte die Entfernung des eigenen Testordners.
+
+- `fe65fcd35fdfdda27da5e5c1087c6ab183d0ffa3` · Paket-SHA-256 `f280b5a0e4e21ba512859e486733be6111a63a8a7734bac9991f636680c0dd55`
+
+**REG-XP-048** Echtes Google Drive. Beim Rechtsklick blieben beide Dateien ausgewählt. Die Pfadaktion kopierte beide Pfade. Weder die Mehrfachauswahl noch die echte Drive-Verknüpfung konnte eine öffentliche Freigabe anfordern. IDs, Daten und Rechte unverändert.
+
+- `8badc25675fec320938f92caccc850db0505bdc4` · Paket-SHA-256 `85d6792528f4b894cb62c3f228cb0342f38465a843d4cd9fe5eef670e1ddb848`
+
+**REG-XP-049** Früheres Dropbox-Paket. Der Klick auf die deaktivierte Freigabe öffnete keinen Dialog. Beide Dateien blieben ausgewählt und das Menü des Stammordners zeigte keine Freigabeaktion. Der Bericht zu zwei getrennten Dateien und der Inhaltskontrolle ist vorhanden. Die Einzeldateien des späteren Laufs auf Elements sind nicht erreichbar.
+
+- `0de1b2a70e6021c402f67122b7b09009ce1ee8f2` · Paket-SHA-256 `56af4cdcdb95b7c4441cee02fb88d066b087c4f3eb052d39fbd2bf71d5c34c22`
+
+**REG-XP-050** Natives OneDrive-Paket mit eigenem Stammordner. Nach Ende des Testprozesses waren der Anbieterordner und das zugeordnete isolierte Profil entfernt. Alle sechs Prüfsummen des Nachweisabgleichs bestätigen die gespeicherten Protokolle.
+
+- `fe65fcd35fdfdda27da5e5c1087c6ab183d0ffa3` · Paket-SHA-256 `f280b5a0e4e21ba512859e486733be6111a63a8a7734bac9991f636680c0dd55`
+
+**REG-XP-072** Warnung im sichtbaren Dialog bei einer bereits abgesendeten Anfrage. Kein Erfolgsstatus und keine Kopieraktion. Auch nach vorherigem Schliessen der Verbindungsverwaltung bestätigt. Dropbox live bestätigte den Fortbestand bis zum gezielten Widerruf und unveränderte Testbytes.
+
+- `8badc25675fec320938f92caccc850db0505bdc4` · Paket-SHA-256 `85d6792528f4b894cb62c3f228cb0342f38465a843d4cd9fe5eef670e1ddb848`
+- `0de1b2a70e6021c402f67122b7b09009ce1ee8f2` · Paket-SHA-256 `56af4cdcdb95b7c4441cee02fb88d066b087c4f3eb052d39fbd2bf71d5c34c22`
+
+**REG-XP-119** Fehlende und leere Objekt-ID, fehlende Version und Verknüpfung geprüft. Pfad kopieren blieb verfügbar. Der gültige Ordner öffnete den Dialog, Escape beendete ihn ohne Anfrage. Die echte Drive-Verknüpfung und die unveränderten Berechtigungen sind separat belegt.
+
+- `1b8901280352ca86ab2fcd26ea307c3d0b096123` · Paket-SHA-256 `6d2bc39ac8bf8339d45638bb565def44e6a1b19e8dec5df8916c5d41220be30a`
+- `8d444cc52caa3a041926e9c819af85f13538457e` · Paket-SHA-256 `4ba3d117b0c7c82db6dc624aa7ef4b34c2d57ee7620e4446f04acb1ed802aaf3`
+- `417f42a2ece72a2d47dd3c36af382ee2d314fe47` · Paket-SHA-256 `2a8b4025cc79dd7db17922383703adcbd029ba357c96757a8c3b4cc1212be648`
+
 ## Externe Datenträger und iCloud auf Linux
 
 Vorhandene Ubuntu-Nachweise aus den jeweiligen Paketen. In der iCloud-Mount-Prüfung waren die Anbieterangaben simuliert. Der NTFS-Rundweg wurde auf physischer Hardware ausgeführt.
