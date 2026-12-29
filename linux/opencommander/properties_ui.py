@@ -523,6 +523,7 @@ class PropertiesDialog(QDialog):
     def __init__(self, main, entry):
         super().__init__(main)
         self.setAttribute(Qt.WA_DeleteOnClose)
+        self.setObjectName('EntryProperties')
         self.setWindowTitle(main.tr_key('info') + ' · ' + entry.name)
         self.setLayoutDirection(main.layoutDirection())
         size_desktop_dialog(self, 680, 720)
@@ -553,6 +554,10 @@ class PropertiesDialog(QDialog):
             self.calculate.setEnabled(False)
             self.calculate.clicked.connect(self.calculate_folder_size)
             layout.addWidget(self.calculate)
+            self.cancel_scan = QPushButton(text(self.language, 'cancel'))
+            self.cancel_scan.clicked.connect(self.cancel_folder_size)
+            self.cancel_scan.hide()
+            layout.addWidget(self.cancel_scan)
         close = QPushButton(main.tr_key('close'))
         close.clicked.connect(self.close)
         layout.addWidget(close)
@@ -597,11 +602,14 @@ class PropertiesDialog(QDialog):
     def origin_is_current(self):
         return self.origin is None or (self.pane.tabs.current(), self.pane.location()) == self.origin
 
+    def cancel_folder_size(self):
+        if self.scan is not None:
+            self.scan.set()
+            self.cancel_scan.setEnabled(False)
+
     def calculate_folder_size(self):
         from .ui import Task
         if self.scan is not None:
-            self.scan.set()
-            self.calculate.setEnabled(False)
             return
         if not self.origin_is_current():
             self.details.setPlainText(self.main.tr_key('cloud_properties_location_changed'))
@@ -610,7 +618,12 @@ class PropertiesDialog(QDialog):
         cancel = self.scan = threading.Event()
         progress = 'Ordnergröße wird berechnet …' if self.de else 'Calculating folder size …'
         self.details.setPlainText(format_properties(self.data, self.de, progress, language=self.language))
-        self.calculate.setText(text(self.language, 'cancel'))
+        # Repeated Enter must not activate Cancel or Close while the query runs.
+        if self.calculate.hasFocus():
+            self.details.setFocus(Qt.OtherFocusReason)
+        self.calculate.setEnabled(False)
+        self.cancel_scan.setEnabled(True)
+        self.cancel_scan.show()
 
         def measure():
             if self.profile:
@@ -624,8 +637,11 @@ class PropertiesDialog(QDialog):
             if self.closed or not isValid(self.details):
                 return
             self.scan = None
-            self.calculate.setText(self.calculation_title)
+            restore_focus = self.details.hasFocus() or self.cancel_scan.hasFocus()
+            self.cancel_scan.hide()
             self.calculate.setEnabled(True)
+            if restore_focus:
+                self.calculate.setFocus(Qt.OtherFocusReason)
             if not self.origin_is_current():
                 self.details.setPlainText(self.main.tr_key('cloud_properties_location_changed'))
                 self.calculate.setEnabled(False)

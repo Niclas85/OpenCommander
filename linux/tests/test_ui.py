@@ -6118,6 +6118,7 @@ def test_context_properties_uses_clicked_file_and_fresh_metadata(window, app, mo
 @pytest.mark.parametrize('scenario', ['fresh', 'unknown', 'replacement', 'changed_type',
                                      'incomplete_stat', 'navigated', 'closed'])
 def test_cloud_properties_reads_only_the_selected_provider_file(window, app, monkeypatch, cloud_tree_fixture, scenario):
+    window.change_language('de')
     import threading
     from opencommander import cloud_listing, cloud_trash, properties_ui
 
@@ -6194,6 +6195,7 @@ def test_cloud_properties_reads_only_the_selected_provider_file(window, app, mon
 
 @pytest.mark.parametrize('replaced', [False, True])
 def test_cloud_properties_folder_verifies_identity_before_publishing_size(window, app, monkeypatch, cloud_tree_fixture, replaced):
+    window.change_language('de')
     from opencommander import cloud_listing, cloud_trash
 
     root, projects, _, _, listings, _ = cloud_tree_fixture
@@ -6233,7 +6235,68 @@ def test_cloud_properties_folder_verifies_identity_before_publishing_size(window
     dialog.close()
 
 
+def test_folder_size_keyboard_waits_for_one_online_query_and_escape_stops_it(
+        window, app, monkeypatch, cloud_tree_fixture, tmp_path):
+    import threading
+    from opencommander import cloud_listing, cloud_trash
+
+    window.change_language('de')
+    root, _, _, _, listings, _ = cloud_tree_fixture
+    pane = window.panes[0]
+    pane.navigate(root)
+    wait(app, lambda: pane.proxy.rowCount() == 2)
+    pane.table.selectRow(0)
+    scans = []
+    stopped = threading.Event()
+    started = tmp_path / 'started'
+    run_query = cloud_listing.query
+
+    def query(command, cancel, _deadline, **_options):
+        if command[-1] == 'oc_tree:':
+            return [dict(listings[root][0], ModTime='2026-12-01T10:00:00Z')]
+        assert command[-1] == 'oc_tree:Projekte'
+        scans.append(cancel)
+        if len(scans) == 1:
+            script = ("import os, pathlib, sys, time; "
+                      "pathlib.Path(sys.argv[1]).write_text(str(os.getpid())); time.sleep(10)")
+            try:
+                return run_query([sys.executable, '-c', script, str(started)], cancel, _deadline)
+            finally:
+                stopped.set()
+        return [dict(Name=name, Path=name, ID=name, Size=size, IsDir=False)
+                for name, size in [('a.txt', 187), ('b.txt', 368)]]
+
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    window.actions['info'].trigger()
+    dialog = window.properties_dialog
+    wait(app, dialog.calculate.isEnabled)
+    assert not scans
+    dialog.calculate.setFocus()
+    QTest.keyClick(dialog.calculate, Qt.Key_Return)
+    wait(app, lambda: started.exists() and started.stat().st_size > 0)
+    try:
+        QTest.keyClick(dialog.focusWidget(), Qt.Key_Return)
+        assert len(scans) == 1 and not scans[0].is_set() and not stopped.is_set()
+        assert not dialog.calculate.isEnabled() and dialog.cancel_scan.isEnabled()
+    finally:
+        QTest.keyClick(dialog, Qt.Key_Escape)
+    wait(app, stopped.is_set)
+    assert scans[0].is_set()
+    if sys.platform == 'linux':
+        assert not Path('/proc', started.read_text()).exists()
+    window.actions['info'].trigger()
+    reopened = window.properties_dialog
+    wait(app, reopened.calculate.isEnabled)
+    QTest.keyClick(reopened.calculate, Qt.Key_Space)
+    wait(app, lambda: reopened.scan is None)
+    assert len(scans) == 2 and reopened.calculate.isEnabled()
+    assert '555 Bytes' in reopened.details.toPlainText() and '2 Dateien' in reopened.details.toPlainText()
+    reopened.close()
+
+
 def test_properties_folder_size_requires_click_and_cancels_a_slow_read(window, app, monkeypatch):
+    window.change_language('de')
     from opencommander import properties_ui
     from opencommander.filesystem import Entry
     folder = window.panes[0].directory / 'Prüfung'
@@ -6265,7 +6328,7 @@ def test_properties_folder_size_requires_click_and_cancels_a_slow_read(window, a
         raise AssertionError(
             f'Second folder scan did not reach the helper. Calls: {calls}. Details: {dialog.details.toPlainText()}'
         ) from error
-    dialog.calculate.click()
+    dialog.cancel_scan.click()
     wait(app, dialog.calculate.isEnabled)
     assert 'abgebrochen' in dialog.details.toPlainText() and '999' not in dialog.details.toPlainText()
     dialog.close()

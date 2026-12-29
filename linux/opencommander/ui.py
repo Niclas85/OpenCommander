@@ -4708,6 +4708,7 @@ class MainWindow(QMainWindow):
             QPushButton, QToolButton {{ background: {panel}; border: 1px solid {border}; border-radius: 5px; padding: 7px 10px; }}
             QPushButton:hover, QToolButton:hover, QToolButton:checked {{ background: {selection}; }}
             QFrame#topBar QPushButton, QFrame#topBar QToolButton {{ padding: 5px 8px; }}
+            QDialog#EntryProperties QPushButton:focus {{ border: 2px solid {blue}; padding: 6px 9px; }}
             QFrame#topBar QPushButton:focus, QFrame#topBar QToolButton:focus {{ border: 1px dashed {blue}; }}
             QPushButton:disabled, QToolButton:disabled {{ color: {muted}; }}
             QToolButton#transferSegment {{ padding: 4px 8px; background: {inset}; }}
