@@ -36,3 +36,69 @@ def test_apple_account_requires_valid_session(monkeypatch):
     monkeypatch.setattr(icloud, 'validate_account', calls.append)
     assert cloud_account.provider_account('iclouddrive', dict(apple_id='QA'), 5) == 'QA'
     assert calls == ['synthetic']
+
+
+@pytest.mark.parametrize('status,usage,expected', [
+    (200, {'totalStorageInBytes': 8192, 'usedStorageInBytes': 2048}, {'total': 8192, 'used': 2048, 'free': 6144}),
+    (200, {'totalStorageInBytes': 8192, 'usedStorageInBytes': 0}, {'total': 8192, 'used': 0, 'free': 8192}),
+    (200, {'totalStorageInBytes': 1024, 'usedStorageInBytes': 2048}, {'total': 1024, 'used': 2048, 'free': 0}),
+    (200, {'usedStorageInBytes': 14}, {'used': 14}),
+    (200, {'totalStorageInBytes': -1, 'usedStorageInBytes': False}, {}),
+    (200, None, {}),
+    (503, {}, {}),
+])
+def test_icloud_storage_reads_only_account_totals(monkeypatch, status, usage, expected):
+    import http.client
+    from opencommander import icloud_batch_rename as icloud
+
+    calls = []
+    class Connection:
+        def __init__(self, host, timeout):
+            assert host == 'setup.icloud.com' and timeout == 4
+
+        def request(self, method, path, headers):
+            assert headers['Cookie'] == 'fixture'
+            calls.append((method, path))
+
+        def getresponse(self):
+            result = io.BytesIO(json.dumps({'storageUsageInfo': usage}).encode())
+            result.status = status
+            return result
+
+        def close(self):
+            calls.append('closed')
+
+    monkeypatch.setattr(http.client, 'HTTPSConnection', Connection)
+    monkeypatch.setattr(icloud, 'cookies', lambda _: 'fixture')
+    assert cloud_account.icloud_storage({}, 4) == expected
+    assert calls == [('GET', '/setup/ws/1/storageUsageInfo'), 'closed']
+
+
+@pytest.mark.parametrize('reported, direct, expected', [
+    ({'used': -1}, {'used': 2, 'total': 8, 'free': 6}, {'used': 2, 'total': 8, 'free': 6}),
+    ({'used': 3}, {}, {'used': 3}),
+    ({'used': 0, 'total': 8, 'free': 8}, None, {'used': 0, 'total': 8, 'free': 8}),
+])
+def test_apple_metadata_fallback_never_scans_drive(tmp_path, monkeypatch, reported, direct, expected):
+    import threading
+    from types import SimpleNamespace
+    from opencommander import cloud_listing, properties_ui, rclone_runtime
+    from opencommander.online_ui import private_config
+
+    main = SimpleNamespace(state_dir=tmp_path)
+    profile = dict(id='oc_qa', kind='iclouddrive', name='QA')
+    private_config(tmp_path).write_text('[oc_qa]\ntype = iclouddrive\n')
+    calls = []
+
+    def query(command, *args, **kwargs):
+        assert command[-1] == 'oc_qa:'
+        if 'about' in command:
+            return reported
+        assert 'userinfo' in command
+        return {'Name': 'QA'}
+
+    monkeypatch.setattr(rclone_runtime, 'binary', lambda: 'rclone')
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    monkeypatch.setattr(cloud_account, 'icloud_storage', lambda *_: calls.append('quota') or direct)
+    assert properties_ui.cloud_place_properties(main, profile, threading.Event()) == ('QA', expected)
+    assert calls == ([] if direct is None else ['quota'])

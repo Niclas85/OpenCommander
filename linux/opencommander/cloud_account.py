@@ -79,3 +79,42 @@ def provider_account(kind, section, timeout):
     if kind == 'pcloud' and payload.get('result') != 0:
         return ''
     return _account_name(payload)
+
+
+def icloud_storage(section, timeout):
+    """Read the iCloud account quota without traversing Drive or following redirects."""
+    import http.client
+    from . import icloud_batch_rename as icloud
+    from .operations import SafetyError
+
+    try:
+        cookie = icloud.cookies(section.get('cookies'))
+    except SafetyError:
+        return {}
+    connection = http.client.HTTPSConnection(icloud.SETUP, timeout=timeout)
+    try:
+        connection.request('GET', '/setup/ws/1/storageUsageInfo', headers={
+            'Cookie': cookie, 'Accept': 'application/json', 'User-Agent': icloud.USER_AGENT,
+            'Origin': 'https://www.icloud.com', 'Referer': 'https://www.icloud.com/'})
+        response = connection.getresponse()
+        if response.status != 200:
+            return {}
+        raw = response.read(65537)
+        if len(raw) > 65536:
+            return {}
+        payload = json.loads(raw)
+    except (OSError, http.client.HTTPException, ValueError, RecursionError):
+        return {}
+    finally:
+        connection.close()
+    usage = payload.get('storageUsageInfo') if isinstance(payload, dict) else None
+    if not isinstance(usage, dict):
+        return {}
+    quota = {}
+    for key in ('total', 'used'):
+        value = usage.get(key + 'StorageInBytes')
+        if type(value) is int and 0 <= value < 2**63:
+            quota[key] = value
+    if 'total' in quota and 'used' in quota:
+        quota['free'] = max(0, quota['total'] - quota['used'])
+    return quota

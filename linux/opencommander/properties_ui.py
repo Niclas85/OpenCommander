@@ -451,18 +451,25 @@ def cloud_place_properties(main, profile, cancel):
             if error.authentication:
                 raise
             quota = {}
-        from .cloud_account import _account_name, provider_account
+        from .cloud_account import _account_name, icloud_storage, provider_account
         try:
             account = _account_name(request('config', 'userinfo'))
         except cloud_listing.CloudError as error:
             if error.authentication:
                 raise
             account = ''
-        if not account and not cancel.is_set() and time.monotonic() < deadline:
+        apple_quota = kind == 'iclouddrive' and not all(
+            type(quota.get(key)) is int and 0 <= quota[key] < 2**63 for key in ('total', 'used', 'free'))
+        if (not account or apple_quota) and not cancel.is_set() and time.monotonic() < deadline:
             section = cloud_trash.configuration_section(config, remote, kind)
             if cloud_trash.section_digest(remote, section, stable_access_token=True) != before:
                 raise cloud_listing.connection_changed()
-            account = provider_account(kind, section, max(.1, min(6, deadline - time.monotonic())))
+            if not account:
+                account = provider_account(kind, section, max(.1, min(6, deadline - time.monotonic())))
+            if apple_quota and not cancel.is_set() and time.monotonic() < deadline:
+                usage = icloud_storage(section, max(.1, min(6, deadline - time.monotonic())))
+                if usage:
+                    quota = usage
         if not quota and not account:
             raise cloud_listing.CloudError('No account information available')
         if identity() != before:
