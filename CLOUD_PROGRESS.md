@@ -865,7 +865,9 @@ im vorherigen Paket live belegt. Nach einem Prozessabbruch direkt
 nach der Graph-Bestätigung setzte eine neue App-Instanz denselben
 Auftrag fort. Anbieter-ID und SHA-256 blieben erhalten. Der
 Auftrag schloss mit einem Historieneintrag und ohne zweiten
-Graph-Verschiebeaufruf ab.
+Graph-Verschiebeaufruf ab. Eine separate Ordnerkopie bestätigte
+außerdem die Anbieter-ID, die SHA-256 der Testdatei und die
+Ordnerstruktur mit leerem Unterordner.
 [Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-07-onedrive-name-conflict.json).
 
 ### Desktop-Start und Google-Herausgeberprofil am aktuellen Paketstand

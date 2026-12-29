@@ -122,6 +122,21 @@
       "isolated_xdg": true,
       "xcb_window_visible": true,
       "executable_matches_archive": true
+    },
+    "folder_copy": {
+      "package_commit": "6d0554c5113399f053a157e987a7a9ea6d4d1797",
+      "package_sha256": "dae234da64e4e3ac6dd170be7a643a79be9e769c7789f186024816c429020835",
+      "test_objects": "One small file in a nested folder plus an empty directory.",
+      "case": "REG-CLOUD-07",
+      "control_preserved": true,
+      "empty_folder_preserved": true,
+      "folder_publication_identity_confirmed": true,
+      "folder_shape_preserved": true,
+      "no_staging_left": true,
+      "owned_fixture_cleanup": true,
+      "sha256": "4940573a1cb9ee8b6c34e4aa678e990dcc0992c2ca9b36054b53044af1f99169",
+      "status": "observed",
+      "success_entries": 1
     }
   }
 }
