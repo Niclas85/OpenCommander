@@ -1,5 +1,8 @@
-"""Provider account display names, adapted from the desktop connection handoff."""
+"""Provider account metadata without traversing files."""
+import configparser
+from http.client import HTTPException
 import json
+import time
 from urllib.error import URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -19,37 +22,34 @@ class _NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def provider_account(kind, section, timeout):
-    if kind == 'iclouddrive':
-        from . import icloud_batch_rename as icloud
-        icloud.validate_account(icloud.cookies(section.get('cookies')), timeout=timeout)
-        return _account_name({'appleid': section.get('apple_id')})
+def _provider_response(kind, section, timeout, *, identify=False):
     if kind not in ('drive', 'onedrive', 'dropbox', 'pcloud'):
-        return ''
+        return {}
     overrides = ('auth_url', 'token_url', 'impersonate', 'impersonate_email',
                  'service_account_file', 'service_account_credentials', 'client_credentials')
     if any(section.get(key) not in (None, '', 'false') for key in overrides):
-        return ''
+        return {}
     try:
         token = json.loads(section.get('token', '{}')).get('access_token')
     except (ValueError, TypeError, AttributeError):
-        return ''
+        return {}
     if not isinstance(token, str) or not token or len(token) > 16384 or not token.isascii() or not token.isprintable():
-        return ''
+        return {}
 
     headers = {'Authorization': 'Bearer ' + token, 'Accept': 'application/json'}
     if kind == 'drive':
-        url = 'https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress)'
+        fields = 'permissionId' if identify else 'displayName,emailAddress'
+        url = f'https://www.googleapis.com/drive/v3/about?fields=user({fields})'
     elif kind == 'onedrive':
         if section.get('region', '') not in ('', 'global'):
-            return ''
+            return {}
         url = 'https://graph.microsoft.com/v1.0/me/drive?$select=owner,id'
     elif kind == 'dropbox':
         url = 'https://api.dropboxapi.com/2/users/get_current_account'
     else:
         host = section.get('hostname') or 'api.pcloud.com'
         if host not in ('api.pcloud.com', 'eapi.pcloud.com'):
-            return ''
+            return {}
         url = f'https://{host}/userinfo'
 
     request = Request(url, headers=headers, method='POST' if kind == 'dropbox' else 'GET')
@@ -57,17 +57,28 @@ def provider_account(kind, section, timeout):
         with build_opener(_NoRedirect()).open(request, timeout=timeout) as response:
             raw = response.read(65_537)
         if len(raw) > 65_536:
-            return ''
+            return {}
         payload = json.loads(raw)
         if not isinstance(payload, dict):
-            return ''
-    except (URLError, OSError, ValueError):
-        return ''
+            return {}
+    except (URLError, OSError, HTTPException, ValueError, RecursionError):
+        return {}
+    if kind == 'onedrive' and (not section.get('drive_id') or payload.get('id') != section['drive_id']):
+        return {}
+    if kind == 'pcloud' and (type(payload.get('result')) is not int or payload['result'] != 0):
+        return {}
+    return payload
+
+
+def provider_account(kind, section, timeout):
+    if kind == 'iclouddrive':
+        from . import icloud_batch_rename as icloud
+        icloud.validate_account(icloud.cookies(section.get('cookies')), timeout=timeout)
+        return _account_name({'appleid': section.get('apple_id')})
+    payload = _provider_response(kind, section, timeout)
     if kind == 'drive':
         payload = payload.get('user')
     if kind == 'onedrive':
-        if not section.get('drive_id') or payload.get('id') != section['drive_id']:
-            return ''
         owner = payload.get('owner')
         payload = owner.get('user') if isinstance(owner, dict) else None
     if not isinstance(payload, dict):
@@ -76,9 +87,79 @@ def provider_account(kind, section, timeout):
         name = payload.get('name')
         if isinstance(name, dict):
             payload = dict(payload, displayName=name.get('display_name'))
-    if kind == 'pcloud' and payload.get('result') != 0:
-        return ''
     return _account_name(payload)
+
+
+def provider_identity(kind, section, timeout):
+    """Return the verified account and namespace used by this connection."""
+    if kind == 'iclouddrive':
+        from . import icloud_batch_rename as icloud
+        return icloud.validate_account(icloud.cookies(section.get('cookies')), timeout=timeout)
+    payload = _provider_response(kind, section, timeout, identify=True)
+    if kind == 'drive':
+        user = payload.get('user')
+        identity = (user.get('permissionId'),) if isinstance(user, dict) else ()
+    elif kind == 'onedrive':
+        owner = payload.get('owner')
+        user = owner.get('user') if isinstance(owner, dict) else None
+        identity = (user.get('id'), payload.get('id')) if isinstance(user, dict) else ()
+    elif kind == 'dropbox':
+        root = payload.get('root_info')
+        identity = ((payload.get('account_id'), root.get('root_namespace_id'), root.get('home_namespace_id'))
+                    if isinstance(root, dict) and payload.get('disabled') is False else ())
+    elif kind == 'pcloud':
+        user_id = payload.get('userid')
+        identity = (section.get('hostname') or 'api.pcloud.com', str(user_id)) if type(user_id) is int and user_id > 0 else ()
+    else:
+        return ()
+    return identity if all(isinstance(value, str) and 0 < len(value) <= 255 and
+                           value.isprintable() and not value.isspace() for value in identity) else ()
+
+
+def matching_connection(kind, config, identifier, candidates, cancel):
+    """Compare live sessions only when their backend settings describe the same place."""
+    from .cloud_config import checked_section, CloudSetupError
+    from .operations import SafetyError
+
+    def comparable(section):
+        if kind == 'iclouddrive':
+            return {key: value for key, value in section.items()
+                    if key not in ('cookies', 'trust_token', 'password')}
+        settings = {key: value for key, value in section.items() if key != 'token'}
+        token = json.loads(section.get('token', '{}'))
+        if not isinstance(token, dict):
+            raise ValueError('Invalid token metadata')
+        settings['token_grant'] = {key: token[key] for key in ('scope', 'scp', 'token_type') if key in token}
+        return settings
+
+    failures = (OSError, ValueError, configparser.Error, CloudSetupError, SafetyError, RecursionError)
+    deadline = time.monotonic() + 6
+    try:
+        section = checked_section(config, identifier, expected_kind=kind)
+        if section.get('type') != kind:
+            return None
+        settings = comparable(section)
+    except failures:
+        return None
+    identity = None
+    for candidate, path in candidates:
+        timeout = min(2, deadline - time.monotonic())
+        if cancel.is_set() or timeout <= 0:
+            return None
+        try:
+            saved = checked_section(path, candidate, expected_kind=kind)
+            if comparable(saved) != settings:
+                continue
+            if identity is None:
+                identity = provider_identity(kind, section, timeout)
+                if not identity:
+                    return None
+            timeout = min(2, deadline - time.monotonic())
+            if not cancel.is_set() and timeout > 0 and provider_identity(kind, saved, timeout) == identity:
+                return candidate
+        except failures:
+            continue
+    return None
 
 
 def icloud_storage(section, timeout):

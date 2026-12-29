@@ -38,6 +38,90 @@ def test_apple_account_requires_valid_session(monkeypatch):
     assert calls == [('synthetic', 5)]
 
 
+def test_apple_identity_uses_verified_session_namespace(monkeypatch):
+    from opencommander import icloud_batch_rename as icloud
+    from opencommander.operations import SafetyError
+
+    def validate(cookie, *, timeout):
+        assert timeout == 2
+        if cookie.endswith('expired'):
+            raise SafetyError('expired')
+        return ('p1-drivews.icloud.com', 'verified-account')
+
+    monkeypatch.setattr(icloud, 'validate_account', validate)
+    config = {'cookies': 'X-APPLE-SESSION=fixture', 'apple_id': 'same@example.invalid'}
+    assert cloud_account.provider_identity('iclouddrive', config, 2) == ('p1-drivews.icloud.com', 'verified-account')
+    with pytest.raises(SafetyError, match='expired'):
+        cloud_account.provider_identity('iclouddrive', dict(config, cookies='X-APPLE-SESSION=expired'), 2)
+
+
+@pytest.mark.parametrize('kind,payload,expected', [
+    ('drive', {'user': {'emailAddress': 'same@example.invalid', 'permissionId': 'user123'}}, ('user123',)),
+    ('drive', {'user': {'emailAddress': 'same@example.invalid'}}, ()),
+    ('onedrive', {'id': 'selected', 'owner': {'user': {'id': 'user123'}}}, ('user123', 'selected')),
+    ('onedrive', {'id': 'other', 'owner': {'user': {'id': 'user123'}}}, ()),
+    ('dropbox', {'account_id': 'dbid:id', 'disabled': False,
+                 'root_info': {'root_namespace_id': 'root', 'home_namespace_id': 'home'}}, ('dbid:id', 'root', 'home')),
+    ('dropbox', {'account_id': 'dbid:id', 'disabled': False}, ()),
+    ('pcloud', {'result': 0, 'userid': 700}, ('eapi.pcloud.com', '700')),
+    ('pcloud', {'result': 0, 'userid': True}, ()),
+])
+def test_provider_identity_requires_account_and_namespace(monkeypatch, kind, payload, expected):
+    class Opener:
+        def open(self, request, timeout):
+            assert request.type == 'https'
+            return io.BytesIO(json.dumps(payload).encode())
+    monkeypatch.setattr(cloud_account, 'build_opener', lambda _: Opener())
+    section = dict(token='{"access_token":"fixture"}', drive_id='selected', hostname='eapi.pcloud.com')
+    assert cloud_account.provider_identity(kind, section, 2) == expected
+
+
+def test_provider_identity_handles_a_truncated_metadata_response(monkeypatch):
+    from http.client import IncompleteRead
+
+    class Opener:
+        def open(self, request, timeout):
+            raise IncompleteRead(b'incomplete')
+
+    monkeypatch.setattr(cloud_account, 'build_opener', lambda _: Opener())
+    assert cloud_account.provider_identity('drive', {'token': '{"access_token":"fixture"}'}, 2) == ()
+
+
+@pytest.mark.parametrize('scenario', ['duplicate', 'different_root', 'different_client', 'different_grant',
+                                      'different_account', 'unavailable', 'cancelled'])
+def test_matching_connection_requires_two_live_accounts(monkeypatch, tmp_path, scenario):
+    from threading import Event
+    from opencommander.server_connections import write_config
+
+    path = tmp_path / 'rclone.conf'
+    section = dict(type='drive', scope='drive', client_id='client', root_folder_id='root')
+    write_config(path, 'oc_new', dict(section, token='{"access_token":"new","scope":"drive"}'))
+    saved = dict(section, token='{"access_token":"old","scope":"drive"}')
+    if scenario == 'different_root':
+        saved['root_folder_id'] = 'other'
+    if scenario == 'different_client':
+        saved['client_id'] = 'other'
+    if scenario == 'different_grant':
+        saved['token'] = '{"access_token":"old","scope":"drive.readonly"}'
+    write_config(path, 'oc_saved', saved)
+    fixture = []
+
+    def identity(kind, row, timeout):
+        token = json.loads(row['token'])['access_token']
+        fixture.append(token)
+        if token == 'old' and scenario == 'unavailable':
+            return ()
+        return ('other',) if token == 'old' and scenario == 'different_account' else ('id',)
+
+    monkeypatch.setattr(cloud_account, 'provider_identity', identity)
+    cancel = Event()
+    if scenario == 'cancelled':
+        cancel.set()
+    match = cloud_account.matching_connection('drive', path, 'oc_new', [('oc_saved', path)], cancel)
+    assert match == ('oc_saved' if scenario == 'duplicate' else None)
+    assert fixture == (['new', 'old'] if scenario in ('duplicate', 'different_account', 'unavailable') else [])
+
+
 @pytest.mark.parametrize('status,usage,expected', [
     (200, {'totalStorageInBytes': 8192, 'usedStorageInBytes': 2048}, {'total': 8192, 'used': 2048, 'free': 6144}),
     (200, {'totalStorageInBytes': 8192, 'usedStorageInBytes': 0}, {'total': 8192, 'used': 0, 'free': 8192}),

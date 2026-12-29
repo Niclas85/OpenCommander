@@ -2077,7 +2077,40 @@ class OnlineDialog(QDialog):
                               'FTPS validates TLS certificates; FTP is unencrypted. SCP-only servers are unsupported. '
                               'Connections are saved; credentials are requested again after restarting unless saved in the keyring.')
 
-    def question(self, value, *, persisted=False, drive_checked=False):
+    def check_saved_cloud_match(self, value):
+        from .cloud_account import matching_connection
+
+        kind = self.profile['kind']
+        profile_id, config = self.profile['id'], self.config
+        directory = self.profile.get('remote_directory', '')
+        candidates = [
+            (row['id'], cloud_vault.session_path(self.main.state_dir, row['id'])
+             if row.get('cloud_keyring') else self.default_config)
+            for row in self.main.online_profiles
+            if row['kind'] == kind and row['id'] != profile_id and row.get('remote_directory', '') == directory
+            and (not row.get('cloud_keyring') or re.fullmatch(r'oc_[A-Za-z0-9]+', row['id']))
+        ]
+        if not candidates:
+            return False
+
+        def checked(identifier):
+            if identifier is not None and any(row['id'] == identifier for row in self.main.online_profiles):
+                try:
+                    self.start_new(kind)
+                except (OSError, configparser.Error):
+                    self.status.setText(cloud_vault.UNAVAILABLE)
+                    return
+                self.connected_profile_id = identifier
+                self.reload(select_id=identifier)
+                self.next_button.setText(self.main.tr_key('connection_open'))
+                self.status.setText(self.main.tr_key('server_already_saved'))
+            else:
+                self.question(value, drive_checked=True, duplicate_checked=True)
+
+        self.work(lambda: matching_connection(kind, config, profile_id, candidates, self.cancel), checked)
+        return True
+
+    def question(self, value, *, persisted=False, drive_checked=False, duplicate_checked=False):
         if value.get('_oc_native_authenticated'):
             self.native_authenticated = True
         # An error can include another prompt even when this sign-in is over.
@@ -2131,6 +2164,9 @@ class OnlineDialog(QDialog):
             if (self.cloud_auth and self.profile['kind'] == 'drive' and not drive_checked
                     and not persisted and not self.pending_keyring):
                 self.check_drive()
+                return
+            if (sys.platform == 'linux' and self.cloud_auth and not duplicate_checked and not persisted and
+                    not self.pending_keyring and self.check_saved_cloud_match(value)):
                 return
             if self.profile.get('cloud_keyring') and not persisted:
                 self.pending_keyring = True

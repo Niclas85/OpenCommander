@@ -4334,6 +4334,59 @@ def test_file_server_reuses_matching_saved_place(window, monkeypatch, kind, scen
     dialog.close()
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux saved cloud connections')
+@pytest.mark.parametrize('scenario', ['duplicate', 'other_account', 'other_start_folder', 'old_session_unavailable'])
+def test_cloud_sign_in_keeps_distinct_connections(window, app, monkeypatch, scenario):
+    import json
+    from opencommander import cloud_account, cloud_vault, online_ui, server_connections
+
+    saved = dict(id='oc_saved', kind='pcloud', name='Saved cloud', remote_directory='first')
+    pending = dict(id='oc_pending', kind='pcloud', name='New cloud', cloud_keyring=True,
+                   remote_directory='second' if scenario == 'other_start_folder' else 'first')
+    window.online_profiles = [saved]
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.start_new('pcloud')
+    dialog.cloud_auth = True
+    dialog.profile = pending
+    pending_path = window.state_dir / 'pending.conf'
+    dialog.config = pending_path
+    section = dict(type='pcloud', hostname='eapi.pcloud.com')
+    server_connections.write_config(dialog.default_config, saved['id'],
+                                    dict(section, token='{"access_token":"saved"}'))
+    server_connections.write_config(pending_path, pending['id'],
+                                    dict(section, token='{"access_token":"pending"}'))
+    previous = dialog.default_config.read_bytes()
+    calls, stores, mounts = [], [], []
+
+    def identity(kind, values, timeout):
+        token = json.loads(values['token'])['access_token']
+        calls.append(token)
+        if token == 'saved' and scenario == 'old_session_unavailable':
+            return ()
+        return (kind, 'other' if token == 'saved' and scenario == 'other_account' else 'same')
+
+    monkeypatch.setattr(cloud_account, 'provider_identity', identity)
+    monkeypatch.setattr(cloud_vault, 'session_path', lambda *_: pending_path)
+    monkeypatch.setattr(cloud_vault, 'save', lambda main, profile: stores.append(profile['id']))
+    monkeypatch.setattr(online_ui, 'mount_profile',
+                        lambda main, profile, cancel: mounts.append(profile['id']) or window.active.directory)
+    dialog.question({})
+    wait(app, lambda: not dialog.pending)
+    assert dialog.default_config.read_bytes() == previous
+    assert calls == ([] if scenario == 'other_start_folder' else ['pending', 'saved'])
+    if scenario == 'duplicate':
+        assert window.online_profiles == [saved] and dialog.saved.currentData() == saved
+        assert dialog.status.text() == window.tr_key('server_already_saved')
+        assert dialog.connected_profile_id == saved['id']
+        assert not pending_path.exists() and not stores and not mounts
+    else:
+        assert window.online_profiles == [saved, pending]
+        assert stores == mounts == [pending['id']]
+        assert pending_path.exists()
+    dialog.close()
+
+
 @pytest.mark.skipif(os.name == 'nt', reason='Managed WebDAV is enabled on Linux')
 def test_webdav_dialog_authenticates_a_loopback_https_server_with_its_ca(window, app, monkeypatch, tmp_path):
     import configparser
@@ -11447,7 +11500,7 @@ def test_completed_cloud_login_selects_saved_place_and_next_opens_without_anothe
 @pytest.mark.parametrize('completed', [False, True])
 def test_cloud_sign_in_again_keeps_the_original_location(window, app, monkeypatch, kind, completed):
     import configparser
-    from opencommander import online_ui, public_oauth
+    from opencommander import cloud_account, cloud_listing, online_ui, public_oauth
 
     existing = dict(id='oc_original', name='Saved account', kind=kind)
     window.online_profiles = [existing]
@@ -11465,6 +11518,9 @@ def test_cloud_sign_in_again_keeps_the_original_location(window, app, monkeypatc
     online_ui.server.write_config(dialog.config, existing['id'], original)
     monkeypatch.setattr(public_oauth, 'native_client', lambda _: None)
     monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda _: None)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: '/fixture/rclone')
+    monkeypatch.setattr(cloud_listing, 'query', lambda *args, **kwargs: [])
+    monkeypatch.setattr(cloud_account, 'provider_identity', lambda *args: ())
     calls = []
 
     def native_login(config, identifier, provider, client, cancel, browser_callback):
