@@ -267,6 +267,60 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Eigenschaften nach einem Dateiwechsel
+
+PROP-02 und REG-XP-098, Linux 0.3.25rc15 amd64. Build
+`28301f207009f37ca04b1b444ac264871a3ed02a`, GitHub
+`a04435379a9f3d699bf44fd118906c2f0b586e71`, identischer Dateibaum.
+Paket-SHA-256 `5e1935b3ee197c20c06b2789faa966c246175894d8038a4e367fcd192e68b232`. Paketstart im Build geprüft.
+
+**Korrektur.** Bei ausgefallenem GIO verwendete die App zunächst die
+Dateimetadaten und übernahm danach die Zugriffsrechte eines neu am selben
+Ort angelegten Ordners. Bei ersatzlosem Entfernen meldete sie fehlenden
+Zugriff. Der lokale Ersatzweg prüft nun nach den getrennten Abfragen Gerät,
+Inode, Modus und Änderungszeit der Metadaten. Bei einem Wechsel zeigt er
+die ursprüngliche Grösse und den ursprünglichen Typ. Nicht zuordenbare
+Rechte und Volumeangaben bleiben unbekannt.
+
+* Der neue Quelltest in test_properties.py zeigte vor der Korrektur zwei
+  Fehler und eine erfolgreiche Kontrolle. Danach bestanden alle drei.
+* Eingebettete Qt-Module im isolierten Profil mit dem GIO-Helfer des
+  Pakets sowie mit simuliertem GIO-Ausfall. Ein Testadapter benannte
+  die eigene Datei nach dem ersten Metadatenabruf um. Die drei Varianten
+  unveränderte Datei, leerer Ersatzordner und ersatzloses Entfernen
+  bestanden auf beiden Wegen. 17 B, Dateityp und SHA-256 blieben erhalten.
+* REG-XP-057 mit dem durch install-local.sh im temporären Benutzerprofil
+  eingerichteten Starter unter Xvfb und Openbox. Profilmodus 0700,
+  tatsächlicher Programmpfad aus /proc und aktive Fenster-PID vor Eingaben
+  geprüft. Ein erster Versuch ohne explizite Zeilenauswahl blieb ohne
+  Nachweis. Nach Auswahl zeigte Strg+I die richtige 137-B-Datei an.
+  SHA-256 unverändert, Programm regulär beendet.
+* Für PROP-02 wurden die früheren SMB-Feldwerte im Qt-Paketdialog unter
+  Xvfb nachgebildet. 1366×768 und 1920×1080 bei jeweils 100, 150 und
+  200 Prozent bestanden. Geprüft wurden Feldtexte, unbekannte Angaben,
+  Scrollende und die erreichbare Schliessen-Schaltfläche. Die Testumgebung
+  lud die mitgelieferte XCB-Bibliothek. Ein zunächst zu allgemeiner
+  Textvergleich erfasste auch die Erläuterung zu POSIX-Rechten. Gewertet
+  wurde die Prüfung der eigentlichen Moduszeile.
+
+**Wiederverwendete native Belege.** Kein neuer SMB- oder FUSE-Lauf.
+
+* REG-XP-056 und PROP-02, d6e01c2ce08794965231d1485ccc3648023b35cb,
+  SHA-256 `9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19`.
+  Auf der privaten SMB-Freigabe über GVFS und FUSE stimmten 137 B und
+  19.06.2024 12:34:56 nach unabhängigem Rücklesen mit GIO und der
+  abschliessenden Serverprüfung überein. Schreibzugriff wurde gemeldet,
+  Eigentümer, Gruppe, Erstellungszeit und Leserecht fehlten beim Anbieter
+  und erschienen als unbekannt. Keine erfundenen POSIX-Rechte.
+* REG-NAS-06, ursprünglicher Fehler ac4e6cfd, korrigiertes Paket
+  9657d36c001b515ffbe5d12ae5f94d9f126d74a1, SHA-256
+  `f017018f46efbabfd629891cb8169dd0cdc488447d70544647518a6eac3b48b9`.
+  Vorher vermischte die Abfrage 20 B der SMB-Datei mit tmpfs-Angaben.
+  Mit instrumentiertem Helfer blieben bei Ersatz und Trennung Dateisystem,
+  freier Platz und Schreibschutz unbekannt. Wiederverbinden und frische
+  Abfrage der ursprünglichen Datei im Paket bestätigt. Abgleich des
+  damaligen Helfers mit dem neuen Stand bestätigt den Erhalt der Prüfung.
+
 ## Ordnergrösse in der gewählten Sprache
 
 PROP-03, Linux 0.3.25rc15 amd64. Build
