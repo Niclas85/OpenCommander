@@ -45,7 +45,8 @@
     "loading": "Wird geladen…",
     "cancel_loading": "Laden abbrechen",
     "manage_saved_connection": "Verbindung verwalten",
-    "server_ftp_warning": "FTP überträgt Passwort und Dateien unverschlüsselt. Verwende nach Möglichkeit SFTP oder FTPS."
+    "server_ftp_warning": "FTP überträgt Passwort und Dateien unverschlüsselt. Verwende nach Möglichkeit SFTP oder FTPS.",
+    "webdav_already_saved": "Dieser WebDAV-Zugang ist bereits gespeichert. Wähle ihn in den gespeicherten Verbindungen aus."
   },
   "en": {
     "properties_archive_readonly": "read-only",
@@ -93,7 +94,8 @@
     "loading": "Loading…",
     "cancel_loading": "Cancel loading",
     "manage_saved_connection": "Manage connection",
-    "server_ftp_warning": "FTP sends your password and files without encryption. Use SFTP or FTPS if possible."
+    "server_ftp_warning": "FTP sends your password and files without encryption. Use SFTP or FTPS if possible.",
+    "webdav_already_saved": "This WebDAV connection is already saved. Select it in saved connections."
   },
   "fr": {
     "properties_archive_readonly": "lecture seule",
@@ -141,7 +143,8 @@
     "loading": "Chargement…",
     "cancel_loading": "Annuler le chargement",
     "manage_saved_connection": "Gérer la connexion",
-    "server_ftp_warning": "FTP transmet votre mot de passe et vos fichiers sans chiffrement. Utilisez SFTP ou FTPS si possible."
+    "server_ftp_warning": "FTP transmet votre mot de passe et vos fichiers sans chiffrement. Utilisez SFTP ou FTPS si possible.",
+    "webdav_already_saved": "Cette connexion WebDAV est déjà enregistrée. Sélectionnez-la dans les connexions enregistrées."
   },
   "es": {
     "properties_archive_readonly": "solo lectura",
@@ -189,7 +192,8 @@
     "loading": "Cargando…",
     "cancel_loading": "Cancelar la carga",
     "manage_saved_connection": "Gestionar conexión",
-    "server_ftp_warning": "FTP envía la contraseña y los archivos sin cifrar. Si es posible, usa SFTP o FTPS."
+    "server_ftp_warning": "FTP envía la contraseña y los archivos sin cifrar. Si es posible, usa SFTP o FTPS.",
+    "webdav_already_saved": "Esta conexión WebDAV ya está guardada. Selecciónala en las conexiones guardadas."
   },
   "it": {
     "properties_archive_readonly": "sola lettura",
@@ -237,7 +241,8 @@
     "loading": "Caricamento…",
     "cancel_loading": "Annulla caricamento",
     "manage_saved_connection": "Gestisci connessione",
-    "server_ftp_warning": "FTP invia la password e i file senza crittografia. Se possibile, usa SFTP o FTPS."
+    "server_ftp_warning": "FTP invia la password e i file senza crittografia. Se possibile, usa SFTP o FTPS.",
+    "webdav_already_saved": "Questa connessione WebDAV è già salvata. Selezionala tra le connessioni salvate."
   },
   "pt": {
     "properties_archive_readonly": "só de leitura",
@@ -285,7 +290,8 @@
     "loading": "A carregar…",
     "cancel_loading": "Cancelar carregamento",
     "manage_saved_connection": "Gerir ligação",
-    "server_ftp_warning": "O FTP envia a palavra-passe e os ficheiros sem encriptação. Se possível, utilize SFTP ou FTPS."
+    "server_ftp_warning": "O FTP envia a palavra-passe e os ficheiros sem encriptação. Se possível, utilize SFTP ou FTPS.",
+    "webdav_already_saved": "Esta ligação WebDAV já está guardada. Selecione-a nas ligações guardadas."
   },
   "nl": {
     "properties_archive_readonly": "alleen-lezen",
@@ -333,7 +339,8 @@
     "loading": "Laden…",
     "cancel_loading": "Laden annuleren",
     "manage_saved_connection": "Verbinding beheren",
-    "server_ftp_warning": "FTP verstuurt je wachtwoord en bestanden zonder versleuteling. Gebruik indien mogelijk SFTP of FTPS."
+    "server_ftp_warning": "FTP verstuurt je wachtwoord en bestanden zonder versleuteling. Gebruik indien mogelijk SFTP of FTPS.",
+    "webdav_already_saved": "Deze WebDAV-verbinding is al opgeslagen. Selecteer deze bij de opgeslagen verbindingen."
   },
   "zh-Hans": {
     "properties_archive_readonly": "只读",
@@ -381,7 +388,8 @@
     "loading": "正在加载…",
     "cancel_loading": "取消加载",
     "manage_saved_connection": "管理连接",
-    "server_ftp_warning": "FTP 会以明文传输密码和文件。请尽量使用 SFTP 或 FTPS。"
+    "server_ftp_warning": "FTP 会以明文传输密码和文件。请尽量使用 SFTP 或 FTPS。",
+    "webdav_already_saved": "此 WebDAV 连接已保存。请在已保存的连接中选择它。"
   },
   "ja": {
     "properties_archive_readonly": "読み取り専用",
@@ -429,7 +437,8 @@
     "loading": "読み込み中…",
     "cancel_loading": "読み込みをキャンセル",
     "manage_saved_connection": "接続を管理",
-    "server_ftp_warning": "FTP はパスワードとファイルを暗号化せずに送信します。可能であれば SFTP または FTPS を使用してください。"
+    "server_ftp_warning": "FTP はパスワードとファイルを暗号化せずに送信します。可能であれば SFTP または FTPS を使用してください。",
+    "webdav_already_saved": "この WebDAV 接続は保存済みです。保存済みの接続から選択してください。"
   },
   "ko": {
     "properties_archive_readonly": "읽기 전용",
@@ -477,7 +486,8 @@
     "loading": "불러오는 중…",
     "cancel_loading": "불러오기 취소",
     "manage_saved_connection": "연결 관리",
-    "server_ftp_warning": "FTP는 비밀번호와 파일을 암호화하지 않고 전송합니다. 가능하면 SFTP 또는 FTPS를 사용하세요."
+    "server_ftp_warning": "FTP는 비밀번호와 파일을 암호화하지 않고 전송합니다. 가능하면 SFTP 또는 FTPS를 사용하세요.",
+    "webdav_already_saved": "이 WebDAV 연결은 이미 저장되어 있습니다. 저장된 연결에서 선택하세요."
   },
   "ar": {
     "properties_archive_readonly": "للقراءة فقط",
@@ -525,7 +535,8 @@
     "loading": "جارٍ التحميل…",
     "cancel_loading": "إلغاء التحميل",
     "manage_saved_connection": "إدارة الاتصال",
-    "server_ftp_warning": "يرسل FTP كلمة المرور والملفات دون تشفير. استخدم SFTP أو FTPS إن أمكن."
+    "server_ftp_warning": "يرسل FTP كلمة المرور والملفات دون تشفير. استخدم SFTP أو FTPS إن أمكن.",
+    "webdav_already_saved": "اتصال WebDAV هذا محفوظ بالفعل. اختره من الاتصالات المحفوظة."
   },
   "hi": {
     "properties_archive_readonly": "केवल पढ़ने योग्य",
@@ -573,7 +584,8 @@
     "loading": "लोड हो रहा है…",
     "cancel_loading": "लोड करना रद्द करें",
     "manage_saved_connection": "कनेक्शन प्रबंधित करें",
-    "server_ftp_warning": "FTP पासवर्ड और फ़ाइलें बिना एन्क्रिप्शन के भेजता है। हो सके तो SFTP या FTPS का उपयोग करें।"
+    "server_ftp_warning": "FTP पासवर्ड और फ़ाइलें बिना एन्क्रिप्शन के भेजता है। हो सके तो SFTP या FTPS का उपयोग करें।",
+    "webdav_already_saved": "यह WebDAV कनेक्शन पहले से सहेजा गया है। इसे सहेजे गए कनेक्शन में चुनें।"
   },
   "ru": {
     "properties_archive_readonly": "Только чтение",
@@ -621,7 +633,8 @@
     "loading": "Загрузка…",
     "cancel_loading": "Отменить загрузку",
     "manage_saved_connection": "Управление подключением",
-    "server_ftp_warning": "FTP передаёт пароль и файлы без шифрования. По возможности используйте SFTP или FTPS."
+    "server_ftp_warning": "FTP передаёт пароль и файлы без шифрования. По возможности используйте SFTP или FTPS.",
+    "webdav_already_saved": "Это подключение WebDAV уже сохранено. Выберите его в списке сохранённых подключений."
   },
   "tr": {
     "properties_archive_readonly": "Salt okunur",
@@ -669,7 +682,8 @@
     "loading": "Yükleniyor…",
     "cancel_loading": "Yüklemeyi iptal et",
     "manage_saved_connection": "Bağlantıyı yönet",
-    "server_ftp_warning": "FTP, parolanızı ve dosyalarınızı şifrelemeden gönderir. Mümkünse SFTP veya FTPS kullanın."
+    "server_ftp_warning": "FTP, parolanızı ve dosyalarınızı şifrelemeden gönderir. Mümkünse SFTP veya FTPS kullanın.",
+    "webdav_already_saved": "Bu WebDAV bağlantısı zaten kayıtlı. Kayıtlı bağlantılardan seçin."
   },
   "pl": {
     "properties_archive_readonly": "Tylko do odczytu",
@@ -717,7 +731,8 @@
     "loading": "Wczytywanie…",
     "cancel_loading": "Anuluj wczytywanie",
     "manage_saved_connection": "Zarządzaj połączeniem",
-    "server_ftp_warning": "FTP przesyła hasło i pliki bez szyfrowania. Jeśli to możliwe, użyj SFTP lub FTPS."
+    "server_ftp_warning": "FTP przesyła hasło i pliki bez szyfrowania. Jeśli to możliwe, użyj SFTP lub FTPS.",
+    "webdav_already_saved": "To połączenie WebDAV jest już zapisane. Wybierz je z listy zapisanych połączeń."
   },
   "id": {
     "properties_archive_readonly": "Hanya-baca",
@@ -765,7 +780,8 @@
     "loading": "Memuat…",
     "cancel_loading": "Batalkan pemuatan",
     "manage_saved_connection": "Kelola koneksi",
-    "server_ftp_warning": "FTP mengirim kata sandi dan file tanpa enkripsi. Jika memungkinkan, gunakan SFTP atau FTPS."
+    "server_ftp_warning": "FTP mengirim kata sandi dan file tanpa enkripsi. Jika memungkinkan, gunakan SFTP atau FTPS.",
+    "webdav_already_saved": "Koneksi WebDAV ini sudah disimpan. Pilih di daftar koneksi tersimpan."
   },
   "vi": {
     "properties_archive_readonly": "Chỉ đọc",
@@ -813,7 +829,8 @@
     "loading": "Đang tải…",
     "cancel_loading": "Hủy tải",
     "manage_saved_connection": "Quản lý kết nối",
-    "server_ftp_warning": "FTP gửi mật khẩu và tệp mà không mã hóa. Hãy dùng SFTP hoặc FTPS nếu có thể."
+    "server_ftp_warning": "FTP gửi mật khẩu và tệp mà không mã hóa. Hãy dùng SFTP hoặc FTPS nếu có thể.",
+    "webdav_already_saved": "Kết nối WebDAV này đã được lưu. Hãy chọn trong danh sách kết nối đã lưu."
   },
   "th": {
     "properties_archive_readonly": "อ่านอย่างเดียว",
@@ -861,7 +878,8 @@
     "loading": "กำลังโหลด…",
     "cancel_loading": "ยกเลิกการโหลด",
     "manage_saved_connection": "จัดการการเชื่อมต่อ",
-    "server_ftp_warning": "FTP ส่งรหัสผ่านและไฟล์โดยไม่เข้ารหัส หากเป็นไปได้ให้ใช้ SFTP หรือ FTPS"
+    "server_ftp_warning": "FTP ส่งรหัสผ่านและไฟล์โดยไม่เข้ารหัส หากเป็นไปได้ให้ใช้ SFTP หรือ FTPS",
+    "webdav_already_saved": "บันทึกการเชื่อมต่อ WebDAV นี้ไว้แล้ว โปรดเลือกจากรายการการเชื่อมต่อที่บันทึกไว้"
   },
   "uk": {
     "properties_archive_readonly": "Лише читання",
@@ -909,7 +927,8 @@
     "loading": "Завантаження…",
     "cancel_loading": "Скасувати завантаження",
     "manage_saved_connection": "Керувати підключенням",
-    "server_ftp_warning": "FTP передає пароль і файли без шифрування. За можливості використовуйте SFTP або FTPS."
+    "server_ftp_warning": "FTP передає пароль і файли без шифрування. За можливості використовуйте SFTP або FTPS.",
+    "webdav_already_saved": "Це підключення WebDAV вже збережено. Виберіть його зі списку збережених підключень."
   },
   "sv": {
     "properties_archive_readonly": "Skrivskyddad",
@@ -957,6 +976,7 @@
     "loading": "Läser in…",
     "cancel_loading": "Avbryt inläsning",
     "manage_saved_connection": "Hantera anslutning",
-    "server_ftp_warning": "FTP skickar lösenord och filer utan kryptering. Använd SFTP eller FTPS om det är möjligt."
+    "server_ftp_warning": "FTP skickar lösenord och filer utan kryptering. Använd SFTP eller FTPS om det är möjligt.",
+    "webdav_already_saved": "Den här WebDAV-anslutningen är redan sparad. Välj den bland sparade anslutningar."
   }
 }

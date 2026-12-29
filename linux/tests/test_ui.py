@@ -3737,6 +3737,73 @@ def test_managed_webdav_signup_verifies_credentials_before_saving(window, app, m
     assert window.online_profiles == saved_profiles
 
 
+@pytest.mark.parametrize('action', ['edit_saved', 'reconnect_saved'])
+def test_missing_server_settings_do_not_discard_saved_connection(window, monkeypatch, action):
+    from opencommander import server_connections as server, online_ui
+
+    section, options = server.webdav_settings('https://qa.example.org/first', 'qa', 'password')
+    profile = dict(id='oc_offline', kind='webdav', name='QA WebDAV', remember_secret=True, **options)
+    window.online_profiles = [profile]
+    monkeypatch.setattr(online_ui, 'remote_location', lambda *_: False)
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.reload(profile['id'])
+    getattr(dialog, action)()
+    assert dialog.status.text() == window.tr_key('connection_changed')
+    assert dialog.server_form.identifier is None and not dialog.server_form.secret.text()
+    assert window.online_profiles == [profile] and dialog.saved.currentData() == profile
+    server.write_config(dialog.config, profile['id'], section)
+    getattr(dialog, action)()
+    assert dialog.server_form.identifier == profile['id']
+    assert dialog.server_form.existing_secret and not dialog.server_form.secret.text()
+    dialog.close()
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='Managed WebDAV is enabled on Linux')
+@pytest.mark.parametrize('scenario', ['edit', 'legacy_duplicates', 'same_profile', 'other_user'])
+def test_webdav_existing_endpoint_does_not_duplicate_profiles(window, monkeypatch, scenario):
+    from opencommander import server_connections as server
+
+    profiles = []
+    for name in ('original', 'saved', 'duplicate'):
+        host = 'https://qa.example.org/' + ('first' if name == 'original' else 'second')
+        _, options = server.webdav_settings(host, 'qa', 'password')
+        profiles.append(dict(id='oc_' + name, kind='webdav', name=name, **options))
+    window.online_profiles = profiles[:] if scenario == 'legacy_duplicates' else profiles[:2]
+    original = [dict(profile) for profile in window.online_profiles]
+    window.online_locations()
+    dialog = window.online_dialog
+    for profile in original:
+        section, _ = server.webdav_settings(profile['webdav_url'], 'qa', 'password')
+        server.write_config(dialog.config, profile['id'], section)
+    previous = dialog.config.read_bytes()
+    dialog.reload('oc_original')
+    if scenario in ('same_profile', 'edit'):
+        dialog.edit_saved()
+    else:
+        dialog.start_new('webdav')
+    form = dialog.server_form
+    form.host.setText('https://qa.example.org/' + ('first/' if scenario == 'same_profile' else 'second/'))
+    form.user.setText('other' if scenario == 'other_user' else 'qa')
+    form.secret.setText('synthetic')
+    calls = []
+    monkeypatch.setattr(dialog, 'work', lambda *args: calls.append('verify'))
+    dialog.connect_server()
+    assert dialog.config.read_bytes() == previous
+    assert window.online_profiles == original
+    if scenario in ('edit', 'legacy_duplicates'):
+        assert not calls
+        assert dialog.status.text() == window.tr_key('webdav_already_saved')
+        assert not form.secret.text() and not form.identifier
+        if scenario == 'edit':
+            assert dialog.saved.currentData()['id'] == 'oc_saved'
+        else:
+            assert dialog.saved.currentIndex() == -1
+    else:
+        assert calls == ['verify']
+    dialog.close()
+
+
 @pytest.mark.skipif(os.name == 'nt', reason='Managed WebDAV is enabled on Linux')
 def test_webdav_dialog_authenticates_a_loopback_https_server_with_its_ca(window, app, monkeypatch, tmp_path):
     import configparser

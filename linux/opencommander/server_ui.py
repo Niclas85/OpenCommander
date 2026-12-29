@@ -199,11 +199,16 @@ class ServerForm(QWidget):
 
     def load(self, profile):
         parser = configparser.ConfigParser(interpolation=None)
-        parser.read(self.owner.config)
-        section = parser[profile['id']]
+        try:
+            parser.read(self.owner.config, encoding='utf-8')
+            section = parser[profile['id']]
+            port = section.getint('port', server.DEFAULT_PORTS.get(profile['kind'], 21))
+        except (KeyError, ValueError, configparser.Error, OSError):
+            self.reset()
+            return False
         self.identifier = profile['id']
         self.host.setText(section.get('url', '') if profile['kind'] == 'webdav' else section.get('host', ''))
-        self.port.setValue(section.getint('port', server.DEFAULT_PORTS.get(profile['kind'], 21)))
+        self.port.setValue(port)
         self.user.setText(section.get('user', ''))
         mode = profile.get('auth_mode', 'key' if section.get('key_file') else
                            'agent' if section.getboolean('key_use_agent', False) else 'password')
@@ -219,6 +224,7 @@ class ServerForm(QWidget):
         self.existing_secret = bool(profile.get('remember_secret')) and not profile.get('desktop_webdav')
         self.secret.setPlaceholderText(self.owner.main.tr_key('server_saved_secret') if self.existing_secret else '')
         self.remember.setChecked(self.existing_secret or (not WINDOWS and mode != 'agent'))
+        return True
 
     def values(self, kind):
         return server.settings(kind, self.host.text(), self.port.value(), self.user.text(),

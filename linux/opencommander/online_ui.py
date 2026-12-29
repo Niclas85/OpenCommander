@@ -1444,17 +1444,21 @@ class OnlineDialog(QDialog):
             identity = ('webdav_url', 'webdav_user', 'auth_mode', 'tls_ca_path', 'tls_ca_sha256')
             matching = [row for row in self.main.online_profiles if row['kind'] == 'webdav' and
                         all(profile.get(key) == row.get(key) for key in identity)]
+            same_profile = any(row['id'] == profile['id'] for row in matching)
+            if extra['auth_mode'] == 'password' and matching and not same_profile:
+                self.start_new('webdav')
+                if len(matching) == 1:
+                    self.reload(matching[0]['id'])
+                else:
+                    self.saved.setCurrentIndex(-1)
+                self.status.setText(self.main.tr_key('webdav_already_saved'))
+                return
             if self.server_form.identifier:
-                if not any(row['id'] == profile['id'] for row in matching) or (extra['auth_mode'] == 'token' and secret):
+                if not same_profile or (extra['auth_mode'] == 'token' and secret):
                     # A different endpoint or bearer identity must not retarget queued work.
                     profile['id'] = 'oc_' + uuid.uuid4().hex
                     profile['name'] = self.new_sign_in_name(profile['name'])
                     existing_secret = False
-            elif extra['auth_mode'] == 'password' and len(matching) == 1:
-                self.reload(matching[0]['id'])
-                self.status.setText('Dieser WebDAV-Zugang ist bereits gespeichert. Wähle «Öffnen» oder «Erneut anmelden».'
-                                    if self.de else 'This WebDAV connection is already saved. Choose Open or Sign in again.')
-                return
         elif self.server_form.identifier:
             current = next((row for row in self.main.online_profiles if row['id'] == profile['id']), None)
             parser = configparser.ConfigParser(interpolation=None)
@@ -2053,7 +2057,10 @@ class OnlineDialog(QDialog):
             self.help.setText(self.main.tr_key('place_edit'))
         if profile['kind'] in server.SERVER_KINDS:
             self.config = self.default_config
-            self.server_form.load(profile)
+            if not self.server_form.load(profile):
+                self.update_save_name()
+                self.status.setText(self.main.tr_key('connection_changed'))
+                return
         self.update_save_name()
         self.answer.hide()
         self.show_edit_hint()
@@ -2116,7 +2123,10 @@ class OnlineDialog(QDialog):
             self.provider_changed()
             self.name.setText(profile['name'])
             self.config = self.default_config
-            self.server_form.load(profile)
+            if not self.server_form.load(profile):
+                self.update_save_name()
+                self.status.setText(self.main.tr_key('connection_changed'))
+                return
             self.update_save_name()
             self.answer.hide()
             self.status.setText('Anmeldung bearbeiten und Verbinden wählen / Edit login and connect')

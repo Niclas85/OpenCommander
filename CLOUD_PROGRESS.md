@@ -2,6 +2,13 @@
 
 ## 29. Dezember 2026
 
+[Serverdialog und Verbindungen](docs/linux-paritaet-2026-12-28.md#serverdialog-und-verbindungen-29-12)
+umfasst zwölf neu abgeglichene Fälle mit früheren Paketbelegen.
+WebDAV verhindert jetzt doppelte Zugänge auch beim Bearbeiten und bei
+mehreren gleichwertigen Einträgen. Fehlende Servereinstellungen lassen
+die gespeicherten Profile erhalten. Die Korrektur ist durch zehn Qt-Fälle
+und einen isolierten Paketdialog mit synthetischen Einträgen geprüft.
+
 [FILE-07, FILE-15, FILE-16 und zwei OneDrive-Regressionen](docs/linux-paritaet-2026-12-28.md#cloud-dateien-und-konflikte-29-12)
 sind anhand von Paketbelegen und vier ergänzenden Qt-Fällen abgeglichen.
 Alle fünf Dienste bestätigten leere Dateien und Ordner sowie Rückgängig.

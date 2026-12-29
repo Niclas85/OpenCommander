@@ -363,7 +363,8 @@
         "oauth_restart": "Neue Anmeldung beginnen",
         "loading": "Wird geladen…",
         "cancel_loading": "Laden abbrechen",
-        "manage_saved_connection": "Verbindung verwalten"
+        "manage_saved_connection": "Verbindung verwalten",
+        "webdav_already_saved": "Dieser WebDAV-Zugang ist bereits gespeichert. Wähle ihn in den gespeicherten Verbindungen aus."
       }
     },
     "en": {
@@ -728,7 +729,8 @@
         "oauth_restart": "Start a new sign-in",
         "loading": "Loading…",
         "cancel_loading": "Cancel loading",
-        "manage_saved_connection": "Manage connection"
+        "manage_saved_connection": "Manage connection",
+        "webdav_already_saved": "This WebDAV connection is already saved. Select it in saved connections."
       }
     },
     "fr": {
@@ -1195,7 +1197,8 @@
         "oauth_restart": "Démarrer une nouvelle connexion",
         "loading": "Chargement…",
         "cancel_loading": "Annuler le chargement",
-        "manage_saved_connection": "Gérer la connexion"
+        "manage_saved_connection": "Gérer la connexion",
+        "webdav_already_saved": "Cette connexion WebDAV est déjà enregistrée. Sélectionnez-la dans les connexions enregistrées."
       }
     },
     "es": {
@@ -1623,7 +1626,8 @@
         "oauth_restart": "Iniciar una nueva sesión",
         "loading": "Cargando…",
         "cancel_loading": "Cancelar la carga",
-        "manage_saved_connection": "Gestionar conexión"
+        "manage_saved_connection": "Gestionar conexión",
+        "webdav_already_saved": "Esta conexión WebDAV ya está guardada. Selecciónala en las conexiones guardadas."
       }
     },
     "it": {
@@ -2051,7 +2055,8 @@
         "oauth_restart": "Avvia un nuovo accesso",
         "loading": "Caricamento…",
         "cancel_loading": "Annulla caricamento",
-        "manage_saved_connection": "Gestisci connessione"
+        "manage_saved_connection": "Gestisci connessione",
+        "webdav_already_saved": "Questa connessione WebDAV è già salvata. Selezionala tra le connessioni salvate."
       }
     },
     "pt": {
@@ -2479,7 +2484,8 @@
         "oauth_restart": "Iniciar nova sessão",
         "loading": "A carregar…",
         "cancel_loading": "Cancelar carregamento",
-        "manage_saved_connection": "Gerir ligação"
+        "manage_saved_connection": "Gerir ligação",
+        "webdav_already_saved": "Esta ligação WebDAV já está guardada. Selecione-a nas ligações guardadas."
       }
     },
     "nl": {
@@ -2907,7 +2913,8 @@
         "oauth_restart": "Nieuwe aanmelding starten",
         "loading": "Laden…",
         "cancel_loading": "Laden annuleren",
-        "manage_saved_connection": "Verbinding beheren"
+        "manage_saved_connection": "Verbinding beheren",
+        "webdav_already_saved": "Deze WebDAV-verbinding is al opgeslagen. Selecteer deze bij de opgeslagen verbindingen."
       }
     },
     "zh-Hans": {
@@ -3374,7 +3381,8 @@
         "oauth_restart": "重新开始登录",
         "loading": "正在加载…",
         "cancel_loading": "取消加载",
-        "manage_saved_connection": "管理连接"
+        "manage_saved_connection": "管理连接",
+        "webdav_already_saved": "此 WebDAV 连接已保存。请在已保存的连接中选择它。"
       }
     },
     "ja": {
@@ -3802,7 +3810,8 @@
         "oauth_restart": "新しくログインする",
         "loading": "読み込み中…",
         "cancel_loading": "読み込みをキャンセル",
-        "manage_saved_connection": "接続を管理"
+        "manage_saved_connection": "接続を管理",
+        "webdav_already_saved": "この WebDAV 接続は保存済みです。保存済みの接続から選択してください。"
       }
     },
     "ko": {
@@ -4230,7 +4239,8 @@
         "oauth_restart": "새 로그인 시작",
         "loading": "불러오는 중…",
         "cancel_loading": "불러오기 취소",
-        "manage_saved_connection": "연결 관리"
+        "manage_saved_connection": "연결 관리",
+        "webdav_already_saved": "이 WebDAV 연결은 이미 저장되어 있습니다. 저장된 연결에서 선택하세요."
       }
     },
     "ar": {
@@ -4697,7 +4707,8 @@
         "oauth_restart": "بدء تسجيل دخول جديد",
         "loading": "جارٍ التحميل…",
         "cancel_loading": "إلغاء التحميل",
-        "manage_saved_connection": "إدارة الاتصال"
+        "manage_saved_connection": "إدارة الاتصال",
+        "webdav_already_saved": "اتصال WebDAV هذا محفوظ بالفعل. اختره من الاتصالات المحفوظة."
       }
     },
     "hi": {
@@ -5125,7 +5136,8 @@
         "oauth_restart": "नया साइन इन शुरू करें",
         "loading": "लोड हो रहा है…",
         "cancel_loading": "लोड करना रद्द करें",
-        "manage_saved_connection": "कनेक्शन प्रबंधित करें"
+        "manage_saved_connection": "कनेक्शन प्रबंधित करें",
+        "webdav_already_saved": "यह WebDAV कनेक्शन पहले से सहेजा गया है। इसे सहेजे गए कनेक्शन में चुनें।"
       }
     },
     "ru": {
@@ -5553,7 +5565,8 @@
         "oauth_restart": "Начать новый вход",
         "loading": "Загрузка…",
         "cancel_loading": "Отменить загрузку",
-        "manage_saved_connection": "Управление подключением"
+        "manage_saved_connection": "Управление подключением",
+        "webdav_already_saved": "Это подключение WebDAV уже сохранено. Выберите его в списке сохранённых подключений."
       }
     },
     "tr": {
@@ -5981,7 +5994,8 @@
         "oauth_restart": "Yeni oturum aç",
         "loading": "Yükleniyor…",
         "cancel_loading": "Yüklemeyi iptal et",
-        "manage_saved_connection": "Bağlantıyı yönet"
+        "manage_saved_connection": "Bağlantıyı yönet",
+        "webdav_already_saved": "Bu WebDAV bağlantısı zaten kayıtlı. Kayıtlı bağlantılardan seçin."
       }
     },
     "pl": {
@@ -6409,7 +6423,8 @@
         "oauth_restart": "Rozpocznij nowe logowanie",
         "loading": "Wczytywanie…",
         "cancel_loading": "Anuluj wczytywanie",
-        "manage_saved_connection": "Zarządzaj połączeniem"
+        "manage_saved_connection": "Zarządzaj połączeniem",
+        "webdav_already_saved": "To połączenie WebDAV jest już zapisane. Wybierz je z listy zapisanych połączeń."
       }
     },
     "id": {
@@ -6837,7 +6852,8 @@
         "oauth_restart": "Mulai proses masuk baru",
         "loading": "Memuat…",
         "cancel_loading": "Batalkan pemuatan",
-        "manage_saved_connection": "Kelola koneksi"
+        "manage_saved_connection": "Kelola koneksi",
+        "webdav_already_saved": "Koneksi WebDAV ini sudah disimpan. Pilih di daftar koneksi tersimpan."
       }
     },
     "vi": {
@@ -7265,7 +7281,8 @@
         "oauth_restart": "Bắt đầu đăng nhập mới",
         "loading": "Đang tải…",
         "cancel_loading": "Hủy tải",
-        "manage_saved_connection": "Quản lý kết nối"
+        "manage_saved_connection": "Quản lý kết nối",
+        "webdav_already_saved": "Kết nối WebDAV này đã được lưu. Hãy chọn trong danh sách kết nối đã lưu."
       }
     },
     "th": {
@@ -7693,7 +7710,8 @@
         "oauth_restart": "เริ่มลงชื่อเข้าใช้ใหม่",
         "loading": "กำลังโหลด…",
         "cancel_loading": "ยกเลิกการโหลด",
-        "manage_saved_connection": "จัดการการเชื่อมต่อ"
+        "manage_saved_connection": "จัดการการเชื่อมต่อ",
+        "webdav_already_saved": "บันทึกการเชื่อมต่อ WebDAV นี้ไว้แล้ว โปรดเลือกจากรายการการเชื่อมต่อที่บันทึกไว้"
       }
     },
     "uk": {
@@ -8121,7 +8139,8 @@
         "oauth_restart": "Розпочати новий вхід",
         "loading": "Завантаження…",
         "cancel_loading": "Скасувати завантаження",
-        "manage_saved_connection": "Керувати підключенням"
+        "manage_saved_connection": "Керувати підключенням",
+        "webdav_already_saved": "Це підключення WebDAV вже збережено. Виберіть його зі списку збережених підключень."
       }
     },
     "sv": {
@@ -8549,7 +8568,8 @@
         "oauth_restart": "Starta ny inloggning",
         "loading": "Läser in…",
         "cancel_loading": "Avbryt inläsning",
-        "manage_saved_connection": "Hantera anslutning"
+        "manage_saved_connection": "Hantera anslutning",
+        "webdav_already_saved": "Den här WebDAV-anslutningen är redan sparad. Välj den bland sparade anslutningar."
       }
     }
   }

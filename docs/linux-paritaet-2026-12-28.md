@@ -1345,6 +1345,7 @@ durch diese Kombination abgedeckt. Der historische Zähler bleibt unverändert.
 | [d97ac266](https://github.com/Niclas85/OpenCommander/actions/runs/52467688521/job/162311562967) | 1977 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [1f6c2558](https://github.com/Niclas85/OpenCommander/actions/runs/52468674941/job/162314801822) | 1978 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [f3145f8c](https://github.com/Niclas85/OpenCommander/actions/runs/52469393567/job/162317123692) | 1979 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+| [32abf93e](https://github.com/Niclas85/OpenCommander/actions/runs/52470468899/job/162320640127) | 1980 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 
 Damit ist der Nachtest des zweiten Programmstarts aus dem Repository-Stamm
 auch auf Ubuntu in der CI belegt. Beide Warnungen betreffen den Aufruf von
@@ -1881,3 +1882,106 @@ Ordner und der lokale Abruf stimmten mit der Quelle überein
 (`0146fad945aac76d1289a6386ced59ffbb51d534d5b4afa19006235f285d67b7`).
 Die Gegenprobe änderte den Inhalt beim Anbieter unter derselben ID.
 OpenCommander meldete die Änderung und blockierte ohne Zieldatei.
+
+## Serverdialog und Verbindungen 29-12
+
+Die [42 lokalen Serverprotokolle](linux-server-belege-2026-12-29.json)
+sind nach Fall, Commit, Paket-SHA-256 und Protokoll-SHA-256 aufgeschlüsselt.
+Die Dateinamen stehen für das jeweilige Verzeichnis mit `acceptance.json`.
+Die Kennzeichnung «source» steht für einen Quelltest am zugehörigen
+Paketstand. Die früheren Ergebnisse gelten für die angegebenen Builds.
+
+### WebDAV im aktuellen Paket
+
+Vor der Korrektur leitete der Dialog nach dem Bearbeiten eines Zugangs
+die Prüfung eines zweiten Profils mit bereits gespeicherter Adresse und
+gleichem Benutzer ein. Dasselbe geschah bei zwei alten, gleichwertigen
+Einträgen. Die beiden neuen Qt-Fälle scheiterten vor der Korrektur an
+der unerwarteten Prüfanfrage. Die Verbindung zum selben Benutzer am
+gleichen WebDAV-Pfad wird nun bei übereinstimmender TLS-Konfiguration
+wiedererkannt. Bei genau einem Treffer wird dieser ausgewählt. Bei mehreren
+Treffern entscheidet der Benutzer. Ein anderer Benutzer bleibt zulässig.
+
+Ein zunächst unvollständiges Testprofil deckte zusätzlich einen ungefangenen
+Fehler beim Zugriff auf einen fehlenden Konfigurationsabschnitt auf. Bearbeiten
+und erneutes Anmelden zeigen nun einen Hinweis. Beide Aktionen funktionierten
+wieder, sobald die Einstellungen verfügbar waren. Das Profil blieb erhalten.
+
+Zehn gezielte Qt-Prüfungen bestanden. Vier Varianten betrafen WebDAV-Identität,
+zwei die fehlende Konfiguration, zwei die bisherige Passwort- und Tokenprüfung
+und zwei den Benutzerwechsel anderer Serverprotokolle. Die Meldung zum
+gespeicherten WebDAV-Zugang liegt in allen 20 Sprachen vor. Der generierte
+Sprachkatalog bestand die Konsistenzprüfung.
+
+Der lokale Build `7e6f54325d50d72e7babd7ce3eb9582ebff04891` ergab das
+x86_64-Archiv mit SHA-256
+`b1e7db2686906ddf2cff4e858add76d7cc238cb8596f3df76fd57a1639f52016`.
+Nach Paketprüfung und Starttest öffnete Strg+K im entpackten Paket den
+Serverdialog auf einem isolierten X11-Desktop mit 1640 × 900 Pixeln.
+Die Protokollauswahl stand zunächst auf SMB. Nach Auswahl von WebDAV
+(HTTPS) und Enter erschien der vorausgefüllte Pfad ohne Schrägstrich
+am Ende. Zwei gleichwertige Einträge waren mit Schrägstrich gespeichert.
+Nach «Verbinden» erschien der Hinweis vollständig im deutschen Dialog.
+Beide Einträge blieben auswählbar, ohne automatische Zuordnung. Dieser
+Test verwendete synthetische Profile ohne Passwort oder Live-Anmeldung.
+Nach regulärem Schliessen mit Exitcode 0 waren beide Profile unverändert
+und die Konfigurationsdatei bytegleich.
+
+| Lokaler Beleg | SHA-256 |
+|---|---|
+| Hinweis im Dialog | `452a83219554d9c2d90eb221ba016f6c733b36ddb2a119703692d793118396a1` |
+| Geöffnete Auswahlliste | `13874b2f5c0828f40ca0befbc10272d4e375e9c3a733f27042d8562a9982fb51` |
+| dav-verified.json | `bbea6e6235a9f4dc42212f56ef6699dbab357a4ecc401404034e112c1f77aa01` |
+
+### Abgleich früherer Serverprüfungen
+
+**SERVER-02 bis SERVER-05.** SFTP erlaubte den Download mit Testschlüssel
+bei ausgeschalteter Passwortanmeldung. Nach Ablauf der Agent-Freigabe
+scheiterte die Neuanmeldung zunächst. Nach erneutem Laden stimmte die
+Prüfsumme des Downloads mit der ersten überein. Die spätere Sichtprüfung
+bestätigte die Erklärung zur abgelaufenen Freigabe. Die Fälle für unbekannte
+und geänderte Hostschlüssel blieben getrennt. Ungültige Formulareingaben
+und die Korrektur des Testpassworts sind separat belegt.
+
+**SERVER-06, SERVER-09 und SERVER-10.** Die FTPS-Prüfung der optionalen
+Speicherung nutzte einen simulierten Mount und einen echten privaten
+Schlüsselbund. Der HTTPS-WebDAV-Nachweis ergänzt echte Einbindungen
+nach Neustart mit Passwort oder Token. Der gesperrte Schlüsselbund
+gab kein Geheimnis frei. Ohne Dienst entstand keine lokale Ersatzdatei.
+Beim FTPS-Profilwechsel bestätigte der zweite Server den neuen Benutzer.
+Beide Serverbestände blieben gleich. WebDAV lehnte das nicht vertrauenswürdige
+Zertifikat, den unpassenden Hostnamen und das falsche Passwort getrennt ab.
+Der korrigierte Zugang mit eigener Test-CA funktionierte. Beide GVFS-Pfadvarianten
+verwendeten dieselbe Einbindung ohne zusätzliche Serveranfrage.
+
+**SERVER-08, SERVER-11 und SERVER-12.** Die SMB-Anmeldung zeigte den Fehler
+und erlaubte die Korrektur im selben Dialog. Separate Tests bestätigten
+beide Kopierrichtungen und eine echte Unterbrechung der privaten Netzwerkstrecke.
+Während des Ausfalls blieb das lokale Fenster bedienbar. Nach Wiederkehr
+erschien eine neue Datei auf derselben Einbindung. Die Freigabe mit Leerzeichen
+war über IP, Rechnername und Direktadresse erreichbar. Zwei Testkonten
+hatten getrennte Einbindungen. Ein früherer Test hatte den Verlust der
+Kontozuordnung bei geänderter Grossschreibung gezeigt. Auf `e86253c5`
+blieb die Zuordnung bei gleichwertiger Freigabe erhalten und wurde bei
+einem tatsächlichen Freigabewechsel verworfen. Die privaten SMB-Testserver
+liefern keinen aktuellen Erreichbarkeitsnachweis für das physische NAS.
+
+**SERVER-13.** Beim alten Lauf `d6e01c2c` wurde eine zwischenzeitlich
+neu angelegte Testdatei bei der Wiederherstellung überschrieben. Dieser
+Lauf zählt als Fehler. Unter `090ec86f` bestätigte die Paket-GUI nach
+Neustart und erneutem Einhängen die unveränderte Sicherung per SHA-256.
+Der ergänzende Test der paketierten Dateioperationen auf echtem FUSE
+mit HTTPS-WebDAV trennte drei Fälle. Das freie Ziel wurde wiederhergestellt,
+ein belegtes Ziel ergab `undo_source_occupied`, eine geänderte Sicherung
+`undo_target_changed`. Die unabhängige Kontrollprüfsumme blieb identisch.
+pCloud-WebDAV verwies direkt und über GVFS auf den Online-Papierkorb.
+Der überlappende Auftrag wartete. Im separaten Parallelfall bestätigte
+pCloud den Papierkorb während der noch laufenden unabhängigen WebDAV-Kopie.
+
+**SERVER-14.** AFP und NFS wurden über den Paketdialog und erneut über
+Verbindungen geöffnet. Für beide Dienste entsprachen die Download-Bytes
+der unabhängigen GIO-Abfrage. Bei deaktiviertem Backend blieben die
+lokalen Ordner unverändert. Die FTPS-Prüfung kombiniert den vorhandenen
+Paketnachweis aus SERVER-07 mit dem Qt-Test
+`test_connections_routes_ftps_to_explicit_tls_setup` für Port, Startordner,
+Zertifikatsprüfung und Ablehnung einer FTP-Adresse im FTPS-Modus.

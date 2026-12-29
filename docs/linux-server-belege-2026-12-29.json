@@ -1,0 +1,296 @@
+{
+  "SERVER-03-final": {
+    "case": "SERVER-03",
+    "commit": "604a3dbc5e1f6cfafdf6dd121321a2bf417f13e3",
+    "evidence_sha256": "7f2859b2bda8f560ad41d7d018fbbde280078da7ebe18004dc2ca3afa596f39c",
+    "package_sha256": "7604eaa5a418ca3ab9010c8e1617aec365cbe6b84f9f748e13c1e7dba5b196f5",
+    "surface": "Ubuntu"
+  },
+  "SERVER-12-different-share": {
+    "case": "SERVER-12",
+    "commit": "e86253c53e553ab383d2245d295ee4f31c876821",
+    "evidence_sha256": "fcd65bc52353b67a2785c8adec7b5b3f2542e8d5185d57d68e09efbc734be349",
+    "package_sha256": "e279fd94d86c82542c9fd945c6f1b1c97d32f8adef8b6b471b1ab98aef52d31a",
+    "surface": "Ubuntu"
+  },
+  "SERVER-12-host-alias": {
+    "case": "SERVER-12",
+    "commit": "e86253c53e553ab383d2245d295ee4f31c876821",
+    "evidence_sha256": "d22332887bdba79ed3eb998de8f77d7695161be797fb5b51edcd231b9d91e045",
+    "package_sha256": "e279fd94d86c82542c9fd945c6f1b1c97d32f8adef8b6b471b1ab98aef52d31a",
+    "surface": "Ubuntu"
+  },
+  "SERVER-12-share-case": {
+    "case": "SERVER-12",
+    "commit": "e86253c53e553ab383d2245d295ee4f31c876821",
+    "evidence_sha256": "90cc9e155670e913d38b1fd0ec51446294b910d5dcb44145cdbadfb5a25cc2e2",
+    "package_sha256": "e279fd94d86c82542c9fd945c6f1b1c97d32f8adef8b6b471b1ab98aef52d31a",
+    "surface": "Ubuntu"
+  },
+  "SERVER-13-private-fuse-gui": {
+    "case": "SERVER-13",
+    "commit": "090ec86f9fe82a57f459cea122302209c809c4a8",
+    "evidence_sha256": "39c49487751ebe009fba495201f0093162d6c4298fdb3071035508937ab7f47e",
+    "package_sha256": "3169ac3861f8a5a9a1417892e79221a0a59cef5eebf7c38a5a8cb972b88da073",
+    "surface": "Ubuntu"
+  },
+  "SERVER-13-real-fuse-verified": {
+    "case": "SERVER-13",
+    "commit": "090ec86f9fe82a57f459cea122302209c809c4a8",
+    "evidence_sha256": "4c7bbaea1b5b2fe5539f552c7b8a80b6d288f960b4eab0243c56816a032a726e",
+    "package_sha256": "3169ac3861f8a5a9a1417892e79221a0a59cef5eebf7c38a5a8cb972b88da073",
+    "surface": "packaged FileEngine on rclone FUSE and HTTPS WebDAV"
+  },
+  "TRASH-11-live-pcloud-during-webdav-copy": {
+    "case": "SERVER-13",
+    "commit": "aa2f4bf1ba4c97bbe788e36366242aeb5717cb7d",
+    "evidence_sha256": "5ea261abfd33bba66d2dcb24d9705daf65624f0bdac46778ff1d650064425f3f",
+    "package_sha256": "93a4be90b669cc553bab61fe6fe678e63228f2ee30131d99ca059d72b077a796",
+    "surface": "Ubuntu"
+  },
+  "ftps-optional-keyring-verified": {
+    "case": "SERVER-06",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "8e2647be9946080ce4b147f7224aa4a67e8b93e28f17933b510b8c4b2ce332aa",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "package with simulated mount"
+  },
+  "live-pcloud-webdav-server13-guidance": {
+    "case": "SERVER-13",
+    "commit": "2b06a30c682ed2c8095036567736ac660e5d0626",
+    "evidence_sha256": "1cbb9970ba37b22e70d49f76cdac55b032b9c6e60a04461e15ea15dbb12f26dd",
+    "package_sha256": "ff228b023cd147e7a056910c16cd222b0358914e4c3d65fd7d4007ec8b2aeca2",
+    "surface": "Ubuntu"
+  },
+  "packaged-webdav-pem-field": {
+    "case": "SERVER-10",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "9e8ae40e2f163b83ba60176eb9957e7275f8eec8da7736407fe22e8333360d32",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "server05-current-sftp-password-retry": {
+    "case": "SERVER-05",
+    "commit": "78d88c4a116da1b045fc235ccb175cbbc1a35771",
+    "evidence_sha256": "2a0763a9cfcb75aa182c192481bbbbf34ee2fae045207f06046a09e0ba027a00",
+    "package_sha256": "c0e052da05fdd555fbd667850f198f9b631075f29787a8853bdf77a314ad935c",
+    "surface": "Ubuntu"
+  },
+  "server06-locked-private-keyring": {
+    "case": "SERVER-06",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "3015251c4fad8bd0cb713e92f3bbc04edf35d04031d2356cd22ce337c4fdb9d4",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "server08-smb-disconnect-after-server-restart": {
+    "case": "SERVER-08",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "4b1b821d83616a97a6d9c58863a23e5669e05eeebf1022affe06f29245732359",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "server08-smb-private-link": {
+    "case": "SERVER-08",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "df45a7826173d3f8625ad77b205b88ad09a48d8f51971d01962adbedd1af134d",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "server09-ftps-edited-retry": {
+    "case": "SERVER-09",
+    "commit": "8a36b49f55cac08f00e320ccfc83876806c60c9c",
+    "evidence_sha256": "a117929f19b9bf80e3e9d5d6c7c9d64bbbef66fb596390c1318418d2aec1f465",
+    "package_sha256": "9fd9dd1b589565077cf1fddea1ff6580ac9e56a83a5030bbc8ef307448277541",
+    "surface": "Ubuntu"
+  },
+  "server10-webdav-password-keyring": {
+    "case": "SERVER-10",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "d5b8e8a5ba28b1edeca2ad20f6020aeb500f95039547e94cac33043bb653a1ae",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "server11-smb-direct": {
+    "case": "SERVER-11",
+    "commit": "8a36b49f55cac08f00e320ccfc83876806c60c9c",
+    "evidence_sha256": "72e6404e61e56be01590da685927f9215dfcf1de500bf5411202ca5d82c73fdf",
+    "package_sha256": "9fd9dd1b589565077cf1fddea1ff6580ac9e56a83a5030bbc8ef307448277541",
+    "surface": "Ubuntu"
+  },
+  "server11-smb-hostname": {
+    "case": "SERVER-11",
+    "commit": "8a36b49f55cac08f00e320ccfc83876806c60c9c",
+    "evidence_sha256": "cb3517667ed31ac7a927dd151a6e61ff1a25ad1ed9fdbd659d5c9c9705783eb1",
+    "package_sha256": "9fd9dd1b589565077cf1fddea1ff6580ac9e56a83a5030bbc8ef307448277541",
+    "surface": "Ubuntu"
+  },
+  "server11-smb-ip": {
+    "case": "SERVER-11",
+    "commit": "8a36b49f55cac08f00e320ccfc83876806c60c9c",
+    "evidence_sha256": "424d33e4db2095c3028e3f5c82167922aab5a8017a3ea109d83ab09d8927c58d",
+    "package_sha256": "9fd9dd1b589565077cf1fddea1ff6580ac9e56a83a5030bbc8ef307448277541",
+    "surface": "Ubuntu"
+  },
+  "server12-smb-qualified-accounts": {
+    "case": "SERVER-12",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "2bcfc7af9d8a14ec177fc0b87194190f1b7cbfb6301ea6ac96da958bfa55ee35",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "server13-pcloud-desktop-webdav-reservation": {
+    "case": "SERVER-13",
+    "commit": "ebcc9bd30924892df3c75e253aa6a7e788c8f249",
+    "evidence_sha256": "4a46994b295699f07be36764560dda4eaad7796b34e30ce8512f6b4f32d118de",
+    "package_sha256": "540698bdaab8a4ae021ed62e8c1f109fe2aed49d4e584eeef44212435f7b89ec",
+    "surface": "Ubuntu"
+  },
+  "server13-pcloud-gvfs-remove": {
+    "case": "SERVER-13",
+    "commit": "ebcc9bd30924892df3c75e253aa6a7e788c8f249",
+    "evidence_sha256": "b668802767e6c5fd0ae4dba3dd1212785980df735fc5b1f94d67c9165ff17794",
+    "package_sha256": "540698bdaab8a4ae021ed62e8c1f109fe2aed49d4e584eeef44212435f7b89ec",
+    "surface": "Ubuntu"
+  },
+  "server14-afp-dialog": {
+    "case": "SERVER-14",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "3a23862c04602a98cb13ce25eb7a9f7aff3df27c48067e67a7b5c24cbde12206",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "server14-afp-mounted": {
+    "case": "SERVER-14",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "4396c57e154eb6e3e920232607051779015056b4b965896df9797dca6e7c2881",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "server14-nfs-dialog": {
+    "case": "SERVER-14",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "44e58c98f0bed3b9810050128e6ac1b9c0c05fc0243219bff009a74e529278cf",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "server14-nfs-package": {
+    "case": "SERVER-14",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "fb0dfd3b4b4cd58bcf865bbea85d2a4158e8444b9ecb418300cde42811816787",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "sftp-agent-reconnect": {
+    "case": "SERVER-03",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "d1e0eb32df61ca5ada0ca36f71753a284f85b753d03e38e809f8098b4aedd854",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "sftp-connection-trust-verified": {
+    "case": "SERVER-04",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "e2458c6149315e956d4694501fd96f2d8d8fbdc43d2c876092246963a0576aed",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "sftp-hostkey-changed": {
+    "case": "SERVER-04",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "402178cbe48352bc599d3c949caf4cb57a3710cd383b1b7bd0b1c043c1bbfc14",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "sftp-hostkey-unknown-verified": {
+    "case": "SERVER-04",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "9df918426262bac70654434d715cd89796e996029c6ace22b72915f2c246eb5e",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "sftp-invalid-inputs": {
+    "case": "SERVER-05",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "74d52f21d3b413fb6b8e81ffea04517f2705ae3e15f00af2a149bd1228fa0a9c",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "sftp-mounted-key": {
+    "case": "SERVER-02",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "9a6cce403b41a02a021ed73e4d5641cc54522a19cbaba0268a5bfbabf2bcb196",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "smb-mounted-roundtrip": {
+    "case": "SERVER-08",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "4f2a046866d80d9bd3934801659a0de61620de25e6a62aa9833e3f6b4b119a1e",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "smb-native-named-share": {
+    "case": "SERVER-08",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "cc84d08c01b8bdaf693a20bd150bffdac9d7c62af195795e8c966b2738cfb1b0",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "smb-private-loopback": {
+    "case": "SERVER-08",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "794437e9a43536f920bafc2032f51bf9ccdcd7c24a64f834c0678e8fbcf44dc4",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "smb-saved-place": {
+    "case": "SERVER-12",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "ffbbcab442d9f93f7e4eb5584821cf78a99f961b59b0fe62f61b20f2f14a708d",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "source-ftps-profile": {
+    "case": "SERVER-14",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "2860f8cf4412d0e8891d5d9620db4992c54d3f4862ee51b3255570d948bf795e",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "source"
+  },
+  "source-keyring-unavailable": {
+    "case": "SERVER-06",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "e1cd6ff6161549039b0ed62f98b228ad23665bf2265cf1a19a21c9e68e761ed0",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "source"
+  },
+  "webdav-gvfs-reuse": {
+    "case": "SERVER-10",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "fbb57dd5837c72eb870d4fb36d81029825b2f702cd6495cb3063375ebf450f5d",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "webdav-hostname-validation": {
+    "case": "SERVER-10",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "17df99548e4e6510793910542a582a4eda36e89e301a82d96b4f612dc600303c",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "webdav-keyring-restart": {
+    "case": "SERVER-10",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "4562dcfe2020f37d8aff6c1838fd22deae9815fb577cdf7ca4f5a69e37ad130c",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  },
+  "webdav-mounted-roundtrip": {
+    "case": "SERVER-10",
+    "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+    "evidence_sha256": "f52828d3be1104b3d157646f85452797c20350b7ef875bffae346b17972f440a",
+    "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+    "surface": "Ubuntu"
+  }
+}
