@@ -23,6 +23,8 @@ Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
 [TRASH-11 mit unabhängiger Übertragung](docs/linux-paritaet-2026-12-28.md#trash-11-mit-unabhängiger-übertragung) – Die Papierkorbaktion mit kontrollierter pCloud-Antwort lief während einer echten lokalen Kopie. Derselbe Kopierauftrag schloss anschliessend mit identischer Prüfsumme ab.
 
+[iCloud-Papierkorb im installierten Linux-Paket](docs/linux-paritaet-2026-12-28.md#icloud-papierkorb-im-installierten-linux-paket) – Zwei Testobjekte per Entf über den echten Online-Ort verschoben und über Apples Schnittstelle wiederhergestellt. Struktur, Prüfsummen und Kontrolle bestätigt.
+
 [Nicht unterstütztes Ziehen](docs/linux-paritaet-2026-12-28.md#rückmeldung-bei-nicht-unterstütztem-ziehen) – Der Dateibereich erklärt abgewiesene Text- und Weblink-Angebote in der gewählten App-Sprache.
 
 [REG-DROP-03](docs/linux-paritaet-2026-12-28.md#ordner-und-datei-gemeinsam-ziehen) – Gemischte Auswahl intern kopiert, verschoben und zurückgenommen. Die vollständigen externen Varianten bleiben offen.

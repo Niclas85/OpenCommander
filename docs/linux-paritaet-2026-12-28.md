@@ -126,9 +126,39 @@ bestätigte die drei Inhalte vorab und sicherte Prüfsummen der vier Objekt-IDs.
 Als Referenz für den direkten Wiederherstellungsaufruf diente die
 [PyiCloud-Dokumentation](https://pyicloud.readthedocs.io/en/latest/api/services/drive/#pyicloud.services.drive.DriveService.recover_items_from_trash).
 Die App selbst bietet weiterhin den Anbieterweg an. Die Beobachtung
-belegt keine zusätzliche integrierte Rückgängig-Funktion. Die Webansicht,
-die echten Sync-Clients und der vollständige Durchlauf im installierten
-Paket bleiben getrennte Prüfpunkte.
+belegt keine zusätzliche integrierte Rückgängig-Funktion. Der spätere
+[Paketnachtest mit echtem FUSE](#icloud-papierkorb-im-installierten-linux-paket)
+bestätigte den Durchlauf im installierten Paket. Die Webansicht
+und die echten Sync-Clients bleiben getrennte Prüfpunkte.
+
+## iCloud-Papierkorb im installierten Linux-Paket
+
+Im Ubuntu-X11-Paket `5a8504075642015602c9bf3d382f4d5a1a2f11f7`
+öffnete der gespeicherte Testort den vorgesehenen iCloud-Ordner über
+einen echten rclone-FUSE-Mount. Die App und der Mount liefen im
+privaten Linux-Namespace ohne sudo. Die bestehende iCloud-Anmeldung
+wurde nur im flüchtigen Testprofil verwendet.
+
+In einem eigens erstellten QA-Unterordner wurden eine synthetische
+Datei und ein Ordner mit einer Unterdatei in der Dateiliste markiert.
+Der Dialog nach Entf zeigte die beiden Namen. Die App bestätigte
+beide Papierkorb-Aktionen in der Historie ohne lokale
+Wiederherstellungskopie. Danach war nur noch die unmarkierte
+Kontrolldatei im QA-Unterordner sichtbar. Ihre Prüfsumme blieb gleich.
+
+Apples Papierkorb lieferte für beide Objekte den eindeutigen
+Wiederherstellungspfad zum frisch erstellten QA-Unterordner. Der
+Prüfhelfer verwendete ausschliesslich diese beiden Objekt-IDs und
+ihre Papierkorb-Versionen. Apples Wiederherstellungsaufruf antwortete
+mit HTTP 200. Nach der Wiederherstellung entsprachen beide IDs den
+Papierkorb-IDs. Dateiinhalte, Unterordnerstruktur und Kontrollinhalt
+stimmten mit dem Ausgangszustand überein. Die Kontroll-ID blieb gleich.
+Die Prüfung der Rückkehr erfolgte über Apples Schnittstelle. Der
+Browserweg und die erneute Anzeige nach App-Neustart bleiben offen.
+
+- Paket-SHA-256 `1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001`
+- [Prüfprotokoll mit den drei Inhaltsprüfsummen](linux-nachweise-2026-12-28/trash-11-icloud-fuse.json)
+- [Referenz zum Wiederherstellungsaufruf](https://pyicloud.readthedocs.io/en/latest/api/services/drive/#pyicloud.services.drive.DriveService.recover_items_from_trash)
 
 ## iCloud-Speicher im installierten Linux-Paket
 

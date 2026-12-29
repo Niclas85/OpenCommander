@@ -1,0 +1,25 @@
+{
+  "case": "TRASH-11",
+  "commit": "5a8504075642015602c9bf3d382f4d5a1a2f11f7",
+  "package_sha256": "1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001",
+  "surface": "Ubuntu X11 installed package, private FUSE namespace",
+  "result": "passed",
+  "last_stage": "provider restore and hash verification",
+  "fixture_data_ready": true,
+  "fuse_mount_verified": true,
+  "installed_app_confirmed": 2,
+  "control_before_restore_unchanged": true,
+  "provider_history_without_backup": true,
+  "restored": 2,
+  "provider_trash_objects_bound_to_test_parent": true,
+  "provider_recovery_http": 200,
+  "all_test_contents_identical": true,
+  "restored_ids_match_trash_ids": true,
+  "control_identity_unchanged": true,
+  "sha256": {
+    "Delete.txt": "ba145f2c9ada8bd7ec193e761f028f7f4fee85455735c6fc8e3a9f2929c57230",
+    "Folder/Nested.txt": "942089dd65c8bc70df52fc5f75d2d8fdb2fe82356de63904e720e2c426b89d35",
+    "Keep.txt": "3eb1372b0716c7dd7b919373e6d01d1be0bc410e93eea96086a8e9cb21b905e9"
+  },
+  "scope": "iCloud direct cloud location, actual FUSE mount and provider API restore"
+}
