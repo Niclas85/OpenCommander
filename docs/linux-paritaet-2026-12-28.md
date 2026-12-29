@@ -338,6 +338,36 @@ Für SMB über ein echtes IPv6-Netz fehlt weiterhin ein Live-Nachweis.
 - Paket-SHA-256 `1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001`
 - 24 bestandene Adressprüfungen, vier bestandene Dialogprüfungen und bestandener Paket-Selbsttest
 
+## Vorschau-Bedienung und Zeitformate
+
+**MEDIA-05** Im extrahierten Ubuntu-Paket `5a8504075642015602c9bf3d382f4d5a1a2f11f7`
+zeigte ein synthetisches 12-Sekunden-Video dekodierte Bilder und
+die Wiedergaberegler. Die Leertaste pausierte und setzte fort. Der
+Zeitregler sprang vorwärts und nach dem Ende startete das Video wieder
+am Anfang. Die linke Pfeiltaste am Lautstärkeregler stellte 55 Prozent
+ein. Die Stummschaltung blieb beim Öffnen der Audio-Vorschau erhalten.
+Beim Wechsel zum PNG leerte der Player seine Quelle und blendete die
+Wiedergaberegler aus. Die Bildnavigation blieb bedienbar. Der lokale
+Teil ist belegt. Die direkten Online-Varianten pro Anbieter bleiben
+offen.
+
+- Paket-SHA-256 `1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001`
+- Privates X11-Profil. Prüfprotokoll `qa-media-controls.gbTRx0Fh/acceptance.json`
+- Video-SHA-256 `170e252d26e7ad2312aef431ddd8b27da3e0c9ae35e035cd62b15a885739e611`
+
+**JOB-02** Drei vorhandene Paketbelege aus `d6e01c2` zeigen
+die Übergänge 59/60, 3599/3600 und 86399/86400 Sekunden. Bei einem
+laufenden Kopierauftrag mit vorübergehend blockierter synthetischer
+Quelle zeigte die Warteschlange zweimal 0 B/s ohne Restzeit. Nach
+Freigabe schloss derselbe Auftrag mit der erwarteten Zielprüfsumme ab.
+Zwölf Formatprüfungen am aktuellen Quellstand decken zusätzlich
+negative und nicht endliche Werte ab. Zwei gezielte Qt-Prüfungen
+bestätigen die Darstellung und die unterdrückte Restzeit ohne
+Fortschritt.
+
+- Paket-SHA-256 `9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19`
+- Vorhandene Protokolle in `candidate-d6e01c2.bMkcIu/evidence`. Jeweils `acceptance.json` für `duration-minute`, `duration-hour`, `duration-day` und `job02-live-stall`.
+
 ## Rückmeldung bei nicht unterstütztem Ziehen
 
 Ergänzung zu REG-DROP-03. Bietet eine Desktop-App beim Ziehen nur
