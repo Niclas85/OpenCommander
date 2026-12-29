@@ -1342,6 +1342,7 @@ durch diese Kombination abgedeckt. Der historische Zähler bleibt unverändert.
 | [313cf76f](https://github.com/Niclas85/OpenCommander/actions/runs/52461045705/job/162289754580) | 1971 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [70457d76](https://github.com/Niclas85/OpenCommander/actions/runs/52461411977/job/162290964618) | 1972 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [e218dab3](https://github.com/Niclas85/OpenCommander/actions/runs/52466467575/job/162307566970) | 1976 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+| [d97ac266](https://github.com/Niclas85/OpenCommander/actions/runs/52467688521/job/162311562967) | 1977 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 
 Damit ist der Nachtest des zweiten Programmstarts aus dem Repository-Stamm
 auch auf Ubuntu in der CI belegt. Beide Warnungen betreffen den Aufruf von
@@ -1651,3 +1652,26 @@ Paket-SHA-256 `9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19`
 Beleg-SHA-256 `53b54d3f90b09a7120ead5dd22c6ce6bd697ede74b73adc4007f018a80094d93`
 
 FTPS verweigerte den Wiederherstellungsordner mit 550. Die GUI meldete einen E/A-Fehler ohne Erfolgseintrag. Original, Kontrolle und Zielmanifest blieben unverändert. Der unabhängige Abruf ergab SHA-256 `551d182938d0117ffbf74b0f03a5005e5e3677dc8bffc0c3c32b327fa8a8a608`.
+
+## TRASH-11 bei teilweiser Bestätigung
+
+Lokaler Build-Commit `55e54a70ace5b90dfa39d1ff46c7009978d8abde`,
+Linux x86_64, Paket-SHA-256
+`692de5bd387776e9984f83a416a2bb715e1c248e2017dcce036d03d5bd5ccfea`.
+
+Der erweiterte Qt-Test
+`test_partial_provider_trash_updates_visible_rows_and_keeps_replacement`
+simulierte eine bestätigte und eine fehlgeschlagene OneDrive-Anfrage.
+Vor der Änderung fehlte über der ersten Datei die ausdrückliche
+Bestätigung. Danach bestand der Test einschliesslich 1/2, getrennter
+Namen, Erhalt des Ersatzobjekts und ausgeblendetem lokalem Rückgängig.
+
+Im entpackten Paket zeigte Historie → Info bei 1440 × 900 im dunklen
+Design den gespeicherten synthetischen Vorgang. Unter «Im Anbieter-Papierkorb»
+steht first.txt, unter «Für diese Elemente fehlt die Bestätigung» second.txt.
+Uhrzeit, OneDrive und Wiederherstellungshinweis waren sichtbar.
+Der AT-SPI-Treiber fand die Info-Schaltfläche nicht über ihren Namen.
+Die Sichtprüfung erfolgte nach direktem Klick im isolierten X11-Fenster.
+Lokaler Dialogbeleg `details.png` mit SHA-256
+`a957f9cf0b6e021e18e34781595ea0fb9330117e962330302d3d54b347edb689`.
+Kein Live-Löschlauf und kein vollständiger Abschluss von TRASH-11.

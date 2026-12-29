@@ -15299,6 +15299,22 @@ def test_partial_provider_trash_updates_visible_rows_and_keeps_replacement(windo
     [operation] = window.engine.history
     assert [row['source'] for row in operation['records']] == [str(first.path)]
 
+    from opencommander.history_ui import HistoryCard
+    from PySide6.QtWidgets import QTextEdit
+
+    card = HistoryCard(window, operation)
+    card.show_info()
+    try:
+        details = card.info_dialog.findChild(QTextEdit)
+        assert details.isReadOnly()
+        confirmed, separator, pending = details.toPlainText().partition(window.tr_key('history_trash_unconfirmed'))
+        assert separator and window.tr_key('history_provider_trash') in confirmed.splitlines()
+        assert 'first.txt' in confirmed and 'second.txt' not in confirmed
+        assert 'second.txt' in pending and 'first.txt' not in pending
+        assert card.undo_button.isHidden()
+    finally:
+        card.info_dialog.close()
+
 
 @pytest.mark.parametrize('use_alias', [False, True])
 def test_cloud_sync_location_cannot_fall_back_to_local_recovery(window, monkeypatch, tmp_path, use_alias):

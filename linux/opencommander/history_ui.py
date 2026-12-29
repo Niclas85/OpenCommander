@@ -97,6 +97,8 @@ def describe(operation, language='de', *, path_label=str):
         lines.append(inputs + ':')
         lines.extend(map(path_label, operation['inputs']))
         lines.append('')
+    if operation.get('label') == 'provider_trash' and operation.get('records') and operation.get('trash_unconfirmed'):
+        lines.append(label('history_provider_trash'))
     for number, record in enumerate(display_records(operation), 1):
         source, destination = record['source'], record['destination']
         lines.append(f'{number}. {Path(source).name}')
