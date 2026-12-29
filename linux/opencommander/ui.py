@@ -4794,6 +4794,13 @@ class MainWindow(QMainWindow):
         if getattr(self, 'cloud_exit_pending', False):
             event.ignore()
             return
+        wizard = getattr(self, 'online_dialog', None)
+        if getattr(wizard, 'pending_keyring', False):
+            event.ignore()
+            wizard.show()
+            wizard.raise_()
+            wizard.activateWindow()
+            return
         if self.busy and self.cancel_requested:
             self.status.setText('Abbruch wird abgeschlossen … / Finishing cancellation …')
             QTimer.singleShot(100, self.close)

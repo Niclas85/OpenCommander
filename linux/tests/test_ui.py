@@ -16659,7 +16659,7 @@ def test_linux_sync_trash_navigation_never_deletes(window, monkeypatch, tmp_path
 
 
 @pytest.mark.skipif(__import__('sys').platform != 'linux', reason='Linux Secret Service')
-@pytest.mark.parametrize('action', ['retry', 'restart'])
+@pytest.mark.parametrize('action', ['retry', 'restart', 'closemain', 'closewizard', 'escape', 'abandon'])
 def test_keyring_retry_keeps_completed_browser_login(window, app, monkeypatch, tmp_path, action):
     from opencommander import online_ui, server_connections
     runtime = tmp_path / 'runtime-vault'
@@ -16693,6 +16693,28 @@ def test_keyring_retry_keeps_completed_browser_login(window, app, monkeypatch, t
     assert not dialog.provider.isEnabled()
     assert not dialog.login_button.isEnabled()
     assert dialog.next_button.isEnabled() and dialog.restart_button.isEnabled()
+    if action in ('closemain', 'closewizard', 'escape', 'abandon'):
+        pending_config = dialog.config
+        box = online_ui.QMessageBox
+        prompts = []
+        def confirm(*args):
+            prompts.append(args)
+            return box.Yes if action == 'abandon' else box.No
+        monkeypatch.setattr(box, 'question', confirm)
+        if action == 'closemain':
+            assert not window.close() and not window.closing
+            assert not prompts
+        else:
+            if action == 'escape':
+                dialog.reject()
+            else:
+                dialog.close()
+            assert len(prompts) == 1 and prompts[0][-1] == box.No
+        if action == 'abandon':
+            assert not pending_config.exists() and not dialog.isVisible()
+            assert not dialog.pending_keyring and not window.online_profiles
+            return
+        assert dialog.isVisible() and dialog.pending_keyring and pending_config.exists()
     if action == 'restart':
         pending_config = dialog.config
         dialog.restart_button.click()

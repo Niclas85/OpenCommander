@@ -2259,7 +2259,18 @@ class OnlineDialog(QDialog):
             self.progress.show()
             self.status.setText(self.main.tr_key('connection_disconnecting'))
 
+    def allow_login_close(self):
+        if not self.pending_keyring:
+            return True
+        if self.pending:
+            return False
+        return QMessageBox.question(
+            self, self.windowTitle(), self.main.tr_key('cloud_discard_login'),
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes
+
     def reject(self):
+        if not self.allow_login_close():
+            return
         self.cancel.set()
         self.clear_browser_url()
         if not self.pending:
@@ -2273,6 +2284,9 @@ class OnlineDialog(QDialog):
         super().hideEvent(event)
 
     def closeEvent(self, event):
+        if not self.allow_login_close():
+            event.ignore()
+            return
         if self.pending:
             self.cancel.set()
             self.clear_browser_url()

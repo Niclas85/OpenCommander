@@ -1,5 +1,6 @@
 {
   "de": {
+    "cloud_discard_login": "Der Schlüsselbund konnte die bestätigte Anmeldung nicht speichern. Anmeldung verwerfen?",
     "properties_archive_readonly": "nur Lesen",
     "history_error_read_only": "Das Dateisystem ist schreibgeschützt eingebunden.",
     "cloud_account": "Konto",
@@ -59,6 +60,7 @@
     "icloud_error_failed": "iCloud-Anmeldung fehlgeschlagen. Apple-ID, Passwort und Webzugriff prüfen und neu anmelden."
   },
   "en": {
+    "cloud_discard_login": "The keyring could not save the confirmed sign-in. Discard this sign-in?",
     "properties_archive_readonly": "read-only",
     "history_error_read_only": "The file system is mounted read-only.",
     "cloud_account": "Account",
@@ -118,6 +120,7 @@
     "icloud_error_failed": "Could not sign in to iCloud. Check your Apple ID, password and web access, then sign in again."
   },
   "fr": {
+    "cloud_discard_login": "Le trousseau n’a pas pu enregistrer la connexion confirmée. Abandonner cette connexion ?",
     "properties_archive_readonly": "lecture seule",
     "history_error_read_only": "Le système de fichiers est monté en lecture seule.",
     "cloud_account": "Compte",
@@ -177,6 +180,7 @@
     "icloud_error_failed": "Échec de la connexion à iCloud. Vérifiez votre identifiant Apple, votre mot de passe habituel et l’accès web, puis choisissez « Recommencer la connexion »."
   },
   "es": {
+    "cloud_discard_login": "El llavero no pudo guardar el inicio de sesión confirmado. ¿Descartarlo?",
     "properties_archive_readonly": "solo lectura",
     "history_error_read_only": "El sistema de archivos está montado en modo de solo lectura.",
     "cloud_account": "Cuenta",
@@ -236,6 +240,7 @@
     "icloud_error_failed": "No se pudo iniciar sesión en iCloud. Comprueba tu ID de Apple, la contraseña y el acceso web e inténtalo de nuevo."
   },
   "it": {
+    "cloud_discard_login": "Il portachiavi non ha potuto salvare l’accesso confermato. Scartarlo?",
     "properties_archive_readonly": "sola lettura",
     "history_error_read_only": "Il file system è montato in sola lettura.",
     "cloud_account": "Account",
@@ -295,6 +300,7 @@
     "icloud_error_failed": "Accesso a iCloud non riuscito. Controlla ID Apple, password e accesso web e riprova."
   },
   "pt": {
+    "cloud_discard_login": "O chaveiro não conseguiu guardar o início de sessão confirmado. Descartá-lo?",
     "properties_archive_readonly": "só de leitura",
     "history_error_read_only": "O sistema de ficheiros está montado em modo só de leitura.",
     "cloud_account": "Conta",
@@ -354,6 +360,7 @@
     "icloud_error_failed": "Falha ao iniciar sessão no iCloud. Verifique o ID Apple, a palavra-passe e o acesso web e tente novamente."
   },
   "nl": {
+    "cloud_discard_login": "De sleutelbos kon de bevestigde aanmelding niet opslaan. Aanmelding verwerpen?",
     "properties_archive_readonly": "alleen-lezen",
     "history_error_read_only": "Het bestandssysteem is alleen-lezen aangekoppeld.",
     "cloud_account": "Account",
@@ -413,6 +420,7 @@
     "icloud_error_failed": "Inloggen bij iCloud is mislukt. Controleer je Apple ID, wachtwoord en webtoegang en probeer het opnieuw."
   },
   "zh-Hans": {
+    "cloud_discard_login": "密钥环无法保存已确认的登录信息。要放弃此次登录吗？",
     "properties_archive_readonly": "只读",
     "history_error_read_only": "文件系统已以只读模式挂载。",
     "cloud_account": "账户",
@@ -472,6 +480,7 @@
     "icloud_error_failed": "iCloud 登录失败。请检查 Apple 账户、常用密码和网页访问权限，然后选择“重新登录”。"
   },
   "ja": {
+    "cloud_discard_login": "キーリングに認証済みのログイン情報を保存できませんでした。このログイン情報を破棄しますか？",
     "properties_archive_readonly": "読み取り専用",
     "history_error_read_only": "ファイルシステムは読み取り専用でマウントされています。",
     "cloud_account": "アカウント",
@@ -531,6 +540,7 @@
     "icloud_error_failed": "iCloud にサインインできませんでした。Apple ID、パスワード、Web アクセスを確認して再試行してください。"
   },
   "ko": {
+    "cloud_discard_login": "키 모음에 확인된 로그인 정보를 저장할 수 없습니다. 이 로그인 정보를 버리시겠습니까?",
     "properties_archive_readonly": "읽기 전용",
     "history_error_read_only": "파일 시스템이 읽기 전용으로 마운트되었습니다.",
     "cloud_account": "계정",
@@ -590,6 +600,7 @@
     "icloud_error_failed": "iCloud 로그인에 실패했습니다. Apple ID, 암호 및 웹 접근을 확인하고 다시 시도하세요."
   },
   "ar": {
+    "cloud_discard_login": "تعذر حفظ تسجيل الدخول المؤكد في حلقة المفاتيح. هل تريد تجاهل تسجيل الدخول هذا؟",
     "properties_archive_readonly": "للقراءة فقط",
     "history_error_read_only": "تم تركيب نظام الملفات للقراءة فقط.",
     "cloud_account": "الحساب",
@@ -649,6 +660,7 @@
     "icloud_error_failed": "تعذّر تسجيل الدخول إلى iCloud. تحقق من حساب Apple وكلمة السر المعتادة والوصول عبر الويب، ثم اختر «بدء تسجيل دخول جديد»."
   },
   "hi": {
+    "cloud_discard_login": "कीरिंग पुष्टि किए गए साइन-इन को सहेज नहीं सकी। क्या यह साइन-इन छोड़ दें?",
     "properties_archive_readonly": "केवल पढ़ने योग्य",
     "history_error_read_only": "फ़ाइल सिस्टम केवल पढ़ने के लिए माउंट किया गया है।",
     "cloud_account": "खाता",
@@ -708,6 +720,7 @@
     "icloud_error_failed": "iCloud में साइन इन नहीं हुआ। Apple ID, पासवर्ड और वेब ऐक्सेस जाँचकर फिर प्रयास करें।"
   },
   "ru": {
+    "cloud_discard_login": "Не удалось сохранить подтверждённый вход в связке ключей. Отказаться от этого входа?",
     "properties_archive_readonly": "Только чтение",
     "history_error_read_only": "Файловая система смонтирована только для чтения.",
     "cloud_account": "Аккаунт",
@@ -767,6 +780,7 @@
     "icloud_error_failed": "Не удалось войти в iCloud. Проверьте Apple ID, пароль и веб-доступ и повторите попытку."
   },
   "tr": {
+    "cloud_discard_login": "Anahtarlık onaylanmış oturumu kaydedemedi. Bu oturumdan vazgeçilsin mi?",
     "properties_archive_readonly": "Salt okunur",
     "history_error_read_only": "Dosya sistemi salt okunur olarak bağlandı.",
     "cloud_account": "Hesap",
@@ -826,6 +840,7 @@
     "icloud_error_failed": "iCloud’a giriş yapılamadı. Apple Kimliği, parola ve web erişimini kontrol edip tekrar deneyin."
   },
   "pl": {
+    "cloud_discard_login": "Nie udało się zapisać potwierdzonego logowania w bazie kluczy. Odrzucić to logowanie?",
     "properties_archive_readonly": "Tylko do odczytu",
     "history_error_read_only": "System plików jest zamontowany tylko do odczytu.",
     "cloud_account": "Konto",
@@ -885,6 +900,7 @@
     "icloud_error_failed": "Nie udało się zalogować do iCloud. Sprawdź Apple ID, hasło i dostęp przez WWW i spróbuj ponownie."
   },
   "id": {
+    "cloud_discard_login": "Gantungan kunci tidak dapat menyimpan info masuk yang dikonfirmasi. Buang info masuk ini?",
     "properties_archive_readonly": "Hanya-baca",
     "history_error_read_only": "Sistem berkas dipasang dalam mode hanya baca.",
     "cloud_account": "Akun",
@@ -944,6 +960,7 @@
     "icloud_error_failed": "Tidak dapat masuk ke iCloud. Periksa ID Apple, kata sandi, dan akses web lalu coba lagi."
   },
   "vi": {
+    "cloud_discard_login": "Không thể lưu thông tin đăng nhập đã xác nhận vào khoá hệ thống. Bỏ thông tin đăng nhập này?",
     "properties_archive_readonly": "Chỉ đọc",
     "history_error_read_only": "Hệ thống tệp được gắn ở chế độ chỉ đọc.",
     "cloud_account": "Tài khoản",
@@ -1003,6 +1020,7 @@
     "icloud_error_failed": "Không thể đăng nhập iCloud. Kiểm tra ID Apple, mật khẩu và quyền truy cập web rồi thử lại."
   },
   "th": {
+    "cloud_discard_login": "พวงกุญแจไม่สามารถบันทึกการเข้าสู่ระบบที่ยืนยันแล้วได้ ต้องการทิ้งการเข้าสู่ระบบนี้หรือไม่",
     "properties_archive_readonly": "อ่านอย่างเดียว",
     "history_error_read_only": "ระบบไฟล์ถูกเมานต์ในโหมดอ่านอย่างเดียว",
     "cloud_account": "บัญชี",
@@ -1062,6 +1080,7 @@
     "icloud_error_failed": "ลงชื่อเข้าใช้ iCloud ไม่ได้ โปรดตรวจสอบ Apple ID รหัสผ่านและการเข้าถึงเว็บแล้วลองอีกครั้ง"
   },
   "uk": {
+    "cloud_discard_login": "Не вдалося зберегти підтверджений вхід у в’язці ключів. Відмовитися від цього входу?",
     "properties_archive_readonly": "Лише читання",
     "history_error_read_only": "Файлову систему змонтовано лише для читання.",
     "cloud_account": "Обліковий запис",
@@ -1121,6 +1140,7 @@
     "icloud_error_failed": "Не вдалося ввійти в iCloud. Перевірте Apple ID, пароль і вебдоступ та спробуйте ще раз."
   },
   "sv": {
+    "cloud_discard_login": "Nyckelringen kunde inte spara den bekräftade inloggningen. Vill du kasta inloggningen?",
     "properties_archive_readonly": "Skrivskyddad",
     "history_error_read_only": "Filsystemet är monterat i skrivskyddat läge.",
     "cloud_account": "Konto",
