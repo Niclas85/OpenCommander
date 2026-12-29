@@ -668,6 +668,23 @@ können weiterhin separat eingerichtet werden. Der gezielte
 Ubuntu-Paketnachtest ergänzt SERVER-09.
 [Nachweis](docs/linux-paritaet-2026-12-28.md#gespeicherte-sftp--ftp--und-ftps-verbindungen).
 
+### Protokollhinweise für SFTP und FTPS
+
+SFTP erklärt Passwort, SSH-Schlüssel und SSH-Agent. FTPS nennt Benutzername,
+Passwort und die Prüfung des TLS-Zertifikats. Die beiden Hinweise werden
+beim Sprachwechsel aktualisiert. Bereits eingegebene Felder bleiben
+erhalten. SCP bleibt über die separate Dateipfad-Funktion erreichbar.
+
+Die zwei Dialogtests durchliefen je alle 20 Oberflächensprachen im
+Quellstand und als Qt-Test mit den geladenen Modulen und dem Sprachkatalog
+aus dem Ubuntu-Paket. Die Paketausführung lief in einer privaten
+X11-Sitzung mit 150 Prozent Skalierung. Der reguläre Paketbau bestätigte
+den Start im extrahierten Archiv. Es wurde kein Server kontaktiert.
+
+Quellstand `0db5089aa892692c841c043111ea1901095d8697`, identischer
+Programmbaum auf GitHub in `663dae5b0524741107c8ef426f3b207484d8bf6a`.
+Ubuntu-x86_64-Archiv SHA-256 `7e540a834af19205f1dcd1873b36251b58883a8acaa7071e0dd38bc1aed47f6e`.
+
 ### Doppelte Anmeldungen für denselben Cloud-Ort
 
 Der Linux-Verbindungsdialog erkennt denselben Anbieterzugang
