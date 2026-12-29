@@ -5179,3 +5179,26 @@ Für die echten Anbieteraktionen gelten die separaten
 FUSE-Nachweise. Der iCloud-Browserweg und echte Sync-Clients
 bleiben offen.
 [Paketnachweis](linux-nachweise-2026-12-28/icloud-trash-routes.json).
+
+### REG-GDOC-04 beim Abbruch nach der Veröffentlichung
+
+Der archivierte Live-Treiber benannte die native Google-Quelle
+nach der Veröffentlichung des Dropbox-Exports um und setzte sie
+auf den früheren Namen zurück. Er prüfte den unveränderten
+Dokumenttext sowie Anbieter-IDs, Versionen und Byte-Inhalte vor
+und nach dem Abbruch. Der alte Dropbox-Inhalt kam durch einmal
+Rückgängig mit seiner ursprünglichen ID zurück. Der separate
+Live-Lauf mit geändertem Google-Text stoppte vor der ersten
+Dropbox-Veröffentlichung. Beide Originalberichte und das
+frühere Paket stimmen mit den aufgezeichneten Prüfsummen überein.
+
+Der zusätzliche Test mit den Modulen des Ubuntu-Pakets `3b0d229b`
+unterbrach auf dem gespeicherten Prüfpunkt nach der Veröffentlichung
+und öffnete dieselbe Warteschlange erneut. Beim Abbrechen
+registrierte der kontrollierte Drive-Adapter keinen weiteren
+PATCH. Die lokale Dropbox-Nachbildung erfasste im Ziel- und
+Sicherungsordner keine Schreib-, Umbenennungs- oder Löschereignisse.
+Ein rücknehmbarer Kopiereintrag blieb. Rückgängig stellte den
+vorherigen Zielinhalt wieder her. Damit ergänzen sich Live-Lauf
+und Schreibprüfung, ohne den früheren Live-Fall zu wiederholen.
+[Nachweis](linux-nachweise-2026-12-28/reg-gdoc-04-cancel-audit.json).

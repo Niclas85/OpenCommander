@@ -716,3 +716,12 @@ anhand kontrollierter Antworten. Alle drei iCloud-Bedienwege
 bestanden im Ubuntu-Paket, die 15 Quelltests für alle fünf
 Anbieter ebenfalls.
 [Nachweis](docs/linux-paritaet-2026-12-28.md#icloud-papierkorb-über-drei-bedienwege).
+
+### Abbrechen nach Veröffentlichung eines Google-Exports
+
+REG-GDOC-04 ist abgeschlossen. Die vorhandenen Live-Belege
+bestätigen das Umbenennen und Zurückbenennen vor Abbrechen
+sowie die Rücknahme des Dropbox-Ersatzes. Eine gezielte Prüfung
+mit den Paketmodulen wies während des Abbruchs keine Schreibaktion
+an den kontrollierten Drive- und Dropbox-Schnittstellen nach.
+[Nachweis](docs/linux-paritaet-2026-12-28.md#reg-gdoc-04-beim-abbruch-nach-der-veröffentlichung).

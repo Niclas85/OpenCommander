@@ -1,0 +1,30 @@
+{
+  "case": "REG-GDOC-04",
+  "scope": "Existing live GUI results reused and independently hashed. Separate synthetic package test for the write boundary during cancellation after publication.",
+  "live_evidence": [
+    {
+      "commit": "2b06a30c682ed2c8095036567736ac660e5d0626",
+      "package_sha256": "ff228b023cd147e7a056910c16cd222b0358914e4c3d65fd7d4007ec8b2aeca2",
+      "report_sha256": "2b57b10805aac209e1e563b0c167ee8a4c91cabde93571ea72ebd48a55599cdc",
+      "scenario": "gdoc04-edited"
+    },
+    {
+      "commit": "2b06a30c682ed2c8095036567736ac660e5d0626",
+      "package_sha256": "ff228b023cd147e7a056910c16cd222b0358914e4c3d65fd7d4007ec8b2aeca2",
+      "report_sha256": "11f8242c9ac2ca5fcd4801f12bcf58e9106a8bf0fa8e0b9e545fdf42cc81dd19",
+      "scenario": "gdoc04-replace"
+    }
+  ],
+  "live_driver_sha256": "3c5a4c26aab744d7a423015b311ad69d8adefcd3a10f2b53f4e85eb184fa3512",
+  "package_commit": "3b0d229bafbbcf4b7f3f6223342c6e447f8d89b7",
+  "package_sha256": "e5e6c8a2f77248a4c50eb510ae33261843329eeed5fefbe0f42d18a04f853925",
+  "packaged_test": "test_native_replace_discard_after_restart_does_not_write_to_providers",
+  "packaged_test_passed": true,
+  "provider_checks": {
+    "drive_patch_count_unchanged_during_cancel": true,
+    "dropbox_fixture_mutation_events_during_cancel": 0,
+    "one_copy_history_entry": true,
+    "prior_target_restored_by_undo": true
+  },
+  "junit_sha256": "1e7389ec269fd0b594e0c641bb10eaff7088c5e43f184dfa1437bbb2c323a7f6"
+}

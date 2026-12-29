@@ -520,6 +520,86 @@ def test_native_cross_move_cancels_as_verified_copy_before_touching_source(cross
     assert target.read_bytes() == previous and not reopened.history
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux provider publication and inotify')
+def test_native_replace_discard_after_restart_does_not_write_to_providers(cross_move, monkeypatch):
+    import ctypes
+
+    drive, engine, job, target, previous, config, exports = cross_move
+    source, = job['sources']
+    original_checksum = cloud_checksums.new_digest('dropbox')
+    original_checksum.update(previous)
+    prior = dict(Name=target.name, Path=target.name, ID='old-document', IsDir=False, Size=len(previous),
+                 Hashes={'DropboxHash': original_checksum.hexdigest()})
+    scope = dict(kind='dropbox', remote='destination:', config=str(config), folder='')
+    job['cloud_target'] = dict(scope=scope, replacements={source: list(cloud_trash.selection_stamp('', prior)[1:])})
+    job['replacements'] = {source: drop_identity(target, directory=False)}
+    engine.transfers.save(job)
+
+    def rows(request, parent, _cancel, **_kwargs):
+        assert request['kind'] == 'dropbox'
+        result = []
+        directory = target.parent / parent
+        for path in sorted(directory.iterdir()):
+            if path.is_dir():
+                result.append(dict(Name=path.name, Path=path.name, ID='stage', IsDir=True, Size=-1))
+                continue
+            payload = path.read_bytes()
+            checksum = cloud_checksums.new_digest('dropbox')
+            checksum.update(payload)
+            result.append(dict(Name=path.name, Path=path.name, IsDir=False, Size=len(payload),
+                               ID='old-document' if payload == previous else 'published-export',
+                               Hashes={'DropboxHash': checksum.hexdigest()}))
+        return result
+
+    monkeypatch.setattr(cloud_trash, 'fresh_rows', rows)
+    with monkeypatch.context() as interrupted:
+        def stop_after_publication(*_):
+            raise SystemExit('after publication and before source retention')
+
+        interrupted.setattr(google_relocation, 'retain_exported_source', stop_after_publication)
+        with pytest.raises(SystemExit, match='after publication'):
+            resumable_copy.transfer(engine, job['id'])
+
+    saved = engine.transfers.get(job['id'])
+    root, = saved['roots']
+    assert root['status'] == 'published'
+    backup = Path(root['backup'])
+    assert backup.read_bytes() == previous and target.read_bytes() == exports[0][1]
+    for title in ('Temporary title', 'Plan'):
+        drive.request('fixture-control-client', 'files/google_native_id', {
+            'modifiedDateBehavior': 'noChange', 'supportsAllDrives': 'true'},
+            {'title': title}, drive.document['etag'])
+    previous_revision = dict(drive.document)
+    previous_patches = drive.patches[:]
+
+    # Watch the Dropbox fixture and its existing staging directory for changes
+    # while the reopened engine discards the job. Local queue writes are outside
+    # these watches. The Drive adapter separately records each provider PATCH.
+    libc = ctypes.CDLL(None, use_errno=True)
+    watch = libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
+    assert watch >= 0
+    # inotify events for writes, attributes, moves, creation and removal.
+    mutations = 0x2 | 0x4 | 0x8 | 0x40 | 0x80 | 0x100 | 0x200 | 0x400 | 0x800
+    try:
+        for directory in {target.parent, backup.parent}:
+            assert libc.inotify_add_watch(watch, os.fsencode(directory), mutations) >= 0
+        reopened = FileEngine(engine.state_dir)
+        resumable_copy.discard(reopened, job['id'])
+        with pytest.raises(BlockingIOError):
+            os.read(watch, 64 * 1024)
+    finally:
+        os.close(watch)
+    assert drive.patches == previous_patches and drive.document == previous_revision
+    assert backup.read_bytes() == previous and target.read_bytes() == exports[0][1]
+    restarted = FileEngine(engine.state_dir)
+    operation, = restarted.history
+    assert operation['label'] == 'copy' and len(operation['records']) == 1
+    assert not restarted.transfers.jobs()
+    restarted.undo(operation['id'])
+    assert target.read_bytes() == previous and drive.document == previous_revision
+    assert not FileEngine(engine.state_dir).history
+
+
 def test_native_cloud_move_undo_checks_destination_before_restoring_the_drive_original(cross_move, monkeypatch):
     drive, engine, job, target, previous, config, exports = cross_move
     [source] = job['sources']
