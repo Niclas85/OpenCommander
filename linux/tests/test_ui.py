@@ -10992,17 +10992,21 @@ def test_local_creation_menu_action_supports_undo(window, app, monkeypatch, fold
     (folder, scenario)
     for folder in (False, True)
     for scenario in ('create', 'occupied', 'late_conflict', 'resume', 'undo_replaced', 'cancel')
-] + [(True, 'undo_child'), (True, 'resume_removed'), (True, 'local_child_before_confirmation')])
+] + [(True, 'undo_child'), (True, 'resume_removed'), (True, 'local_child_before_confirmation')]
+  + [(folder, 'occupied_' + kind) for folder in (False, True) for kind in ('drive', 'iclouddrive')])
 def test_cloud_creation_requires_provider_confirmation_and_exclusive_name(window, app, monkeypatch, folder, scenario):
     from PySide6.QtWidgets import QInputDialog
     from opencommander import cloud_trash, online_ui, resumable_copy, transfer_store, ui
     from opencommander.filesystem import Entry
     from opencommander.operations import FileEngine
 
-    profile = dict(id='oc_newfile', name='OneDrive test', kind='onedrive')
+    kind = scenario.removeprefix('occupied_') if scenario.startswith('occupied_') else 'onedrive'
+    if scenario.startswith('occupied_'):
+        scenario = 'occupied'
+    profile = dict(id='oc_newfile', name=kind + ' test', kind=kind)
     window.online_profiles = [profile]
     window.save_online_profiles()
-    online_ui.private_config(window.state_dir).write_text('[oc_newfile]\ntype = onedrive\n')
+    online_ui.private_config(window.state_dir).write_text(f'[oc_newfile]\ntype = {kind}\n')
     mount = online_ui.mount_path(window.state_dir, profile['id'])
     mount.mkdir(parents=True)
     target = mount / ('Notizen' if folder else 'Notizen.txt')
@@ -11011,7 +11015,7 @@ def test_cloud_creation_requires_provider_confirmation_and_exclusive_name(window
     visible = not restarting
     other_id = False
     remote_child = False
-    occupied_name = target.name.upper()
+    occupied_name = target.name.upper() if kind == 'onedrive' else target.name
     collisions = [dict(Name=occupied_name, Path=occupied_name, ID='prior', IsDir=False, Size=5)]
 
     def assert_empty():
@@ -11086,6 +11090,7 @@ def test_cloud_creation_requires_provider_confirmation_and_exclusive_name(window
     if scenario == 'occupied':
         assert 'already in use' in str(finished.at(0)[0])
         assert not target.exists() and not window.engine.transfers.jobs()
+        assert not window.engine.history
         return
     if scenario == 'late_conflict':
         assert 'already in use' in str(finished.at(0)[0])

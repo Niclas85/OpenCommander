@@ -1829,3 +1829,55 @@ Commit `5592f400bf75048d01f913088c9a7db46c14dc7c` mit Paket-SHA-256 `f45c5267946
 | 563333c9 | `NAV-13-live-drive-single/acceptance.json` | `2d039ac548919e1601d86ecd4b530ab1d00b4bba96457613c7793f869c466611` |
 | ff3b4546 | `nav13-drive-message/review.json` | `f85efb40f7095637b84bccc0ecb2dfbe4925570c8fece3acda788e9d0a027d8d` |
 | 5592f400 | `job12-current-webdav-private-recovery/acceptance.json` | `2ea1e86c7c72261820ab952c60be5b000b9a3bef2818c66d06f8c751c8e55337` |
+
+## Cloud-Dateien und Konflikte 29-12
+
+Das [Belegverzeichnis](linux-cloud-belege-2026-12-29.json) ordnet 53 lokale
+Protokolle anhand von Fall-ID, Commit, Paket-SHA-256 und Beleg-SHA-256 zu.
+Es handelt sich um frühere Ubuntu-Paketläufe. Die vier ergänzenden Qt-Tests
+auf Produktstand `677e8452` nutzten simulierte Antworten für Google Drive
+und iCloud. Bei einem bereits belegten Namen für eine Textdatei oder einen
+Ordner gab es jeweils eine Meldung, keinen Auftrag und keinen Historieneintrag.
+
+**FILE-07.** Alle sechs Protokolle aus der ursprünglichen Fallprüfung
+stimmten mit den hinterlegten Prüfsummen überein. Auf HTTPS-WebDAV mit
+ungleichen Ausgangsbytes bestätigte eine unabhängige Abfrage Überspringen,
+Abbrechen, Beide behalten und Ersetzen. Die lokale Ansicht reagierte während
+der verzögerten Prüfung. OneDrive bestätigte die Namensvarianten für Ordner
+und abweichende Grossschreibung. Bei einer externen Änderung blieb der
+geänderte Inhalt erhalten. Ein gleichnamiger Ersatzordner mit anderer ID
+blockierte den Auftrag. Nach Rückkehr des Originalordners lief dieselbe ID
+weiter. Nach einem separaten Verbindungsfehler blieb die Sicherung erhalten
+und der ursprüngliche Auftrag schloss mit Anbieterbestätigung ab.
+SHA-256 des lokalen Sammelberichts `FILE-07-complete-original-matrix-review.json`
+ist `86eaaf7bf4e4c4b396e925655de307f7ea8589a81a2ea496cdd13d56b9c5d338`.
+
+**FILE-15 und FILE-16.** Die App legte eine leere Datei und einen leeren
+Ordner im jeweiligen Testort an. Die Anbieter-ID stimmte mit der Historie
+überein. Rückgängig entfernte den öffentlichen Namen und erhielt die ID im
+Wiederherstellungsbereich. Diese Prüfung betrifft die Rücknahme einer
+Neuanlage. Die Wiederherstellung über den Anbieterpapierkorb gehört zu TRASH-11.
+
+| Dienst | Anlegen und Rückgängig | Unterbrechung und Konflikte |
+|---|---|---|
+| OneDrive | Live auf `a0b4b919` | Live mit bestehendem Namen, spätem Konflikt, geänderter Datei und befülltem Ordner. Derselbe Auftrag bestätigte die ursprüngliche ID. Ein entfernter Ordner blieb entfernt. |
+| Dropbox | Live auf `6aa02fba` | Live mit Namenskonflikten, Ersatzdatei, zusätzlichem Kind und Neustart. Am alten Ort entstand kein Duplikat. |
+| Google Drive | Live auf `73c3ac86` | Live auf `4c5a47b1` mit gleichnamiger Ersatzdatei, geändertem Ordner und Neustart. Verzögerte Liste auf `113c79e7` und Token-Erneuerung auf `9d551c9a` bestätigt. |
+| pCloud | Live auf `95f85af5` | Live mit früher und später Namenskollision. Neustart bestätigte dasselbe Objekt. Der verschobene Ordner blieb am neuen Ort. |
+| iCloud | Live auf `2b06a30c`, Bereinigung des eigenen Testordners über Apple-Webansicht bestätigt | Reales FUSE und kontrollierte iCloud-Metadaten auf `2e745656` und `0339e508` für Neustart, entfernten Ordner, Konflikt, Ersetzung und hinzugefügtes Kind. Keine Live-Unterbrechung bei Apple. |
+
+**REG-CLOUD-01.** Drei getrennte OneDrive-Ausgangszustände bestätigten
+Abbrechen, Beide behalten und Ersetzen. Bei identischem Namen entstanden
+zwei unterschiedliche IDs. Die beiden SHA-256 waren
+`f61b4e14087d93225565d4897f4fce47f013db03e1f655c0069d6a6a1bce3798`
+und `6db1d52e028f8873f7a85a29b220b7439ca88f02a5e7c64d635146fcd044815d`.
+Die Historie verbuchte den Erfolg erst nach Bestätigung. Rückgängig
+verschob nur die nummerierte Kopie in den Wiederherstellungsbereich.
+Beim separaten Ersetzen kam die ursprüngliche ID zurück.
+
+**REG-CLOUD-02.** Der nächste Kopierbefehl erfolgte 1,411 Sekunden nach
+bestätigtem Upload. OneDrive vergab getrennte IDs. Die Kopie im zweiten
+Ordner und der lokale Abruf stimmten mit der Quelle überein
+(`0146fad945aac76d1289a6386ced59ffbb51d534d5b4afa19006235f285d67b7`).
+Die Gegenprobe änderte den Inhalt beim Anbieter unter derselben ID.
+OpenCommander meldete die Änderung und blockierte ohne Zieldatei.

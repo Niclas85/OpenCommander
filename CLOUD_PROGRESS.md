@@ -2,6 +2,12 @@
 
 ## 29. Dezember 2026
 
+[FILE-07, FILE-15, FILE-16 und zwei OneDrive-Regressionen](docs/linux-paritaet-2026-12-28.md#cloud-dateien-und-konflikte-29-12)
+sind anhand von Paketbelegen und vier ergänzenden Qt-Fällen abgeglichen.
+Alle fünf Dienste bestätigten leere Dateien und Ordner sowie Rückgängig.
+Die iCloud-Unterbrechungen sind mit kontrollierten Anbieterantworten
+abgedeckt. Die Apple-Webwiederherstellung für TRASH-11 bleibt separat offen.
+
 Der erneute Vergleich aller sechs GitHub-Branches ergab eine Änderung.
 `codex/mac-linux-parity` steht auf `d35b7f208302c39315cae0972787a51d64206e4d`.
 Seit `28cd1e40` kamen ausschliesslich fünf macOS-Werbevideos unter

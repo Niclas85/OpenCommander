@@ -1,0 +1,493 @@
+{
+  "evidence": {
+    "FILE-07-live-onedrive-confirmed-replacement-network-retry/acceptance.json": {
+      "cases": [
+        "FILE-07"
+      ],
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "evidence_sha256": "8bfe8444330b93d8ed9d3eecd8ecf8096b72da28b25c1aff82b721312d78d5c8",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "scope": "OneDrive"
+    },
+    "FILE-07-live-onedrive-conflict-choices-verified-selection/acceptance.json": {
+      "cases": [
+        "FILE-07",
+        "REG-CLOUD-01"
+      ],
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "evidence_sha256": "21b47e5a2a21fedf193985b52d92d1f7d5dc60f10878123fae1e6e529305be70",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "scope": "OneDrive"
+    },
+    "FILE-07-live-onedrive-replace-verified-selection/acceptance.json": {
+      "cases": [
+        "FILE-07",
+        "REG-CLOUD-01"
+      ],
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "evidence_sha256": "6e7ba35c94526c5f69dbb82ca139b523708d83a205fbf30a73ae05fb46ae5e40",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "scope": "OneDrive"
+    },
+    "FILE-07-live-onedrive-target-folder-identity/acceptance.json": {
+      "cases": [
+        "FILE-07"
+      ],
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "evidence_sha256": "8e3ba08ef76d5791c7392012c34401fe399a2439a094a71cd7c7b38cd9ec380c",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "scope": "OneDrive"
+    },
+    "FILE-15-FILE-16-current-pcloud-changed-undo-file/acceptance.json": {
+      "cases": [
+        "FILE-15"
+      ],
+      "commit": "95f85af5b08290b0f6289c083d756f3c08859d69",
+      "evidence_sha256": "00f16bb76f6d12fd81b30e4d490cb814e910140fee6d6be47934d146ca6ac8ae",
+      "package_sha256": "6a537ad1ba6211b51777d3384d5884227f16c3e29a0a226797bf8ce76ceb7b3d",
+      "scope": "pCloud"
+    },
+    "FILE-15-FILE-16-current-pcloud-changed-undo-folder/acceptance.json": {
+      "cases": [
+        "FILE-16"
+      ],
+      "commit": "95f85af5b08290b0f6289c083d756f3c08859d69",
+      "evidence_sha256": "5b344cba744db3ba31a9e74145238ee6bdadbbf2e60ea5fdb2f9e0fb2b07785e",
+      "package_sha256": "6a537ad1ba6211b51777d3384d5884227f16c3e29a0a226797bf8ce76ceb7b3d",
+      "scope": "pCloud"
+    },
+    "FILE-15-FILE-16-current-pcloud-combined/acceptance.json": {
+      "cases": [
+        "FILE-15",
+        "FILE-16"
+      ],
+      "commit": "95f85af5b08290b0f6289c083d756f3c08859d69",
+      "evidence_sha256": "84c4561ec23b48a8c4db9338bb197798be5379e37a35fcabb9d800f09bdeb388",
+      "package_sha256": "6a537ad1ba6211b51777d3384d5884227f16c3e29a0a226797bf8ce76ceb7b3d",
+      "scope": "pCloud"
+    },
+    "FILE-15-FILE-16-current-pcloud-name-conflict-file/acceptance.json": {
+      "cases": [
+        "FILE-15"
+      ],
+      "commit": "95f85af5b08290b0f6289c083d756f3c08859d69",
+      "evidence_sha256": "a2fa33fcab0bdf5b5338e80f02aa627ead2b1d51a28050099f2c2cab22914dcb",
+      "package_sha256": "6a537ad1ba6211b51777d3384d5884227f16c3e29a0a226797bf8ce76ceb7b3d",
+      "scope": "pCloud"
+    },
+    "FILE-15-FILE-16-current-pcloud-name-conflict-folder/acceptance.json": {
+      "cases": [
+        "FILE-16"
+      ],
+      "commit": "95f85af5b08290b0f6289c083d756f3c08859d69",
+      "evidence_sha256": "40a7204135751aeb406c11857e2db68b166f438253ead3d494d9a382454eb363",
+      "package_sha256": "6a537ad1ba6211b51777d3384d5884227f16c3e29a0a226797bf8ce76ceb7b3d",
+      "scope": "pCloud"
+    },
+    "FILE-15-FILE-16-dropbox-creation-conflicts-file/acceptance.json": {
+      "cases": [
+        "FILE-15"
+      ],
+      "commit": "6aa02fba59cb762bd66c56197c3cae48984bfe77",
+      "evidence_sha256": "a49e106eb6f22bd83652c87af5f311c55959d03138055ba5be6057db4c38ac97",
+      "package_sha256": "be29ac4971568bfc69d368327c89cf507037f04abf487e1500edaa74a1c92c0a",
+      "scope": "Dropbox"
+    },
+    "FILE-15-FILE-16-dropbox-creation-conflicts-folder/acceptance.json": {
+      "cases": [
+        "FILE-16"
+      ],
+      "commit": "6aa02fba59cb762bd66c56197c3cae48984bfe77",
+      "evidence_sha256": "51b6e556349026da77a4246099265b0f83523769f542175e8cb7321f5198c5f3",
+      "package_sha256": "be29ac4971568bfc69d368327c89cf507037f04abf487e1500edaa74a1c92c0a",
+      "scope": "Dropbox"
+    },
+    "FILE-15-FILE-16-live-dropbox-changed-undo-file/acceptance.json": {
+      "cases": [
+        "FILE-15"
+      ],
+      "commit": "6aa02fba59cb762bd66c56197c3cae48984bfe77",
+      "evidence_sha256": "f01c5b1ced5b85988d4bfc2d731ad73009b174aefad701626a24821c4a1b42d3",
+      "package_sha256": "be29ac4971568bfc69d368327c89cf507037f04abf487e1500edaa74a1c92c0a",
+      "scope": "Dropbox"
+    },
+    "FILE-15-FILE-16-live-dropbox-changed-undo-folder/acceptance.json": {
+      "cases": [
+        "FILE-16"
+      ],
+      "commit": "6aa02fba59cb762bd66c56197c3cae48984bfe77",
+      "evidence_sha256": "83fc7148653dc6626d7840a34e37f03cc0b125949993c8c72713d2c1640cc5a4",
+      "package_sha256": "be29ac4971568bfc69d368327c89cf507037f04abf487e1500edaa74a1c92c0a",
+      "scope": "Dropbox"
+    },
+    "FILE-15-FILE-16-live-dropbox-create-undo/acceptance.json": {
+      "cases": [
+        "FILE-15",
+        "FILE-16"
+      ],
+      "commit": "6aa02fba59cb762bd66c56197c3cae48984bfe77",
+      "evidence_sha256": "32b5c7bcefc2c37912641cebbd4d64311cde291e1a033d6ceea7e04894b04ffe",
+      "package_sha256": "be29ac4971568bfc69d368327c89cf507037f04abf487e1500edaa74a1c92c0a",
+      "scope": "Dropbox"
+    },
+    "FILE-15-FILE-16-live-dropbox-create-undo/verified.json": {
+      "cases": [
+        "FILE-15",
+        "FILE-16"
+      ],
+      "commit": "6aa02fba59cb762bd66c56197c3cae48984bfe77",
+      "evidence_sha256": "56d01a538afa8be5a693da7255268bac169dda082c16d944593e2248ec1c416d",
+      "package_sha256": "be29ac4971568bfc69d368327c89cf507037f04abf487e1500edaa74a1c92c0a",
+      "scope": "Dropbox"
+    },
+    "FILE-15-FILE-16-live-google-conflicts/acceptance.json": {
+      "cases": [
+        "FILE-16"
+      ],
+      "commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+      "evidence_sha256": "e6637e04f0be044bc448f1335b9ffa82d0cb5982db1d8e89707232a39f35657e",
+      "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+      "scope": "Google Drive"
+    },
+    "FILE-15-FILE-16-live-google-conflicts/occupied-names-verified.json": {
+      "cases": [
+        "FILE-15",
+        "FILE-16"
+      ],
+      "commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+      "evidence_sha256": "21e804fa22602f96418a4d3e254c471fdb6dfb68f32d1039c93e05de63794b88",
+      "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+      "scope": "Google Drive"
+    },
+    "FILE-15-FILE-16-live-google-drive-private-mount/acceptance.json": {
+      "cases": [
+        "FILE-15",
+        "FILE-16"
+      ],
+      "commit": "73c3ac86b43ed548d66952cfccb4dbeb8ad5d0c1",
+      "evidence_sha256": "ee853918899198715de23335e7bd99125e30f828b1634804e06b8e4423a32b4b",
+      "package_sha256": "7336c3484204c264624dce60065f77f29a868c72d3ac3b8c59da0e2c2f985331",
+      "scope": "Google Drive"
+    },
+    "FILE-15-FILE-16-live-onedrive-changed-undo-refreshed/acceptance.json": {
+      "cases": [
+        "FILE-15",
+        "FILE-16"
+      ],
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "evidence_sha256": "35b9da83532b9adaf64392100d38083064c90adaea918d3ae45d07caf1f67d9e",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "scope": "OneDrive"
+    },
+    "FILE-15-FILE-16-live-onedrive-create-undo/acceptance.json": {
+      "cases": [
+        "FILE-15",
+        "FILE-16"
+      ],
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "evidence_sha256": "accbf50d641fb2947ec42992f014cadb662fe527b49535c7002ec7a202112da9",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "scope": "OneDrive"
+    },
+    "FILE-15-FILE-16-live-onedrive-existing-names/acceptance.json": {
+      "cases": [
+        "FILE-15",
+        "FILE-16"
+      ],
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "evidence_sha256": "67378e5461786f5ec1d5575a90b1bbbed8a69acfced46b9695a85b8883de02f3",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "scope": "OneDrive"
+    },
+    "FILE-15-current-pcloud-restart-after-publish/acceptance.json": {
+      "cases": [
+        "FILE-15"
+      ],
+      "commit": "95f85af5b08290b0f6289c083d756f3c08859d69",
+      "evidence_sha256": "62366948b5c2ac57cfbc15659f3e56fe9682b527cc45b26492ebc9d9231bd61b",
+      "package_sha256": "6a537ad1ba6211b51777d3384d5884227f16c3e29a0a226797bf8ce76ceb7b3d",
+      "scope": "pCloud"
+    },
+    "FILE-15-dropbox-create-resume/acceptance.json": {
+      "cases": [
+        "FILE-15"
+      ],
+      "commit": "6aa02fba59cb762bd66c56197c3cae48984bfe77",
+      "evidence_sha256": "7794a238f9170b70c28062aba509256a3a72d05987ef03df2923decbf06bc697",
+      "package_sha256": "be29ac4971568bfc69d368327c89cf507037f04abf487e1500edaa74a1c92c0a",
+      "scope": "Dropbox"
+    },
+    "FILE-15-google-renewal-and-listing-lag/acceptance.json": {
+      "cases": [
+        "FILE-15"
+      ],
+      "commit": "9d551c9ae3a7afd6789258ed95c61742ddb8422d",
+      "evidence_sha256": "0d197af0fb8590602e79dd191e97875ad4b8ddb25dbf08f53c50f33cb5dd10bd",
+      "package_sha256": "08877d1f1902e50871933723e364e3ed3f956702080620646f5ce45a101c9315",
+      "scope": "Google Drive"
+    },
+    "FILE-15-live-drive-confirmation-restart-confirmed/acceptance.json": {
+      "cases": [
+        "FILE-15"
+      ],
+      "commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+      "evidence_sha256": "a498fee3189a9d91e371a1f86e9976325a2c8c52e1a34590a28582908ce65389",
+      "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+      "scope": "Google Drive"
+    },
+    "FILE-15-live-drive-late-name-conflict/acceptance.json": {
+      "cases": [
+        "FILE-15"
+      ],
+      "commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+      "evidence_sha256": "47a346b9d3cbb68f9bc1d31b29b465ee923a01953889550769369f5cc2d52d68",
+      "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+      "scope": "Google Drive"
+    },
+    "FILE-15-live-drive-readback-diagnostic/acceptance.json": {
+      "cases": [
+        "FILE-15"
+      ],
+      "commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+      "evidence_sha256": "ea898a7827e9535e6348bb8996813bb703ad385e57c0e7be874a528ebd3e254a",
+      "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+      "scope": "Google Drive"
+    },
+    "FILE-15-live-google-listing-lag-corrected/acceptance.json": {
+      "cases": [
+        "FILE-15"
+      ],
+      "commit": "113c79e7a334514c9633173350e2472ca0fef35a",
+      "evidence_sha256": "db30df67208ea8afc0c4f06047154f853acc530074e6ae1481d5191c33c14f0f",
+      "package_sha256": "7cd4e27593890e7737068c57da156245ec74c066af161d28c338e48b050281d1",
+      "scope": "Google Drive"
+    },
+    "FILE-15-live-onedrive-confirmation-restart/acceptance.json": {
+      "cases": [
+        "FILE-15"
+      ],
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "evidence_sha256": "4f4e319d39fd98c96058bf3cd121ca6512213be6c88a4aac7eb0f50dbc8fd2b9",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "scope": "OneDrive"
+    },
+    "FILE-15-live-onedrive-late-name-conflict-verified/acceptance.json": {
+      "cases": [
+        "FILE-15"
+      ],
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "evidence_sha256": "02fdd286eb9938eb7134910bb0d84ff1bcbf3f98f006c7c2bbb7f85729fd6232",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "scope": "OneDrive"
+    },
+    "FILE-16-current-pcloud-restart-after-publish/acceptance.json": {
+      "cases": [
+        "FILE-16"
+      ],
+      "commit": "95f85af5b08290b0f6289c083d756f3c08859d69",
+      "evidence_sha256": "36e1c72c1ff2b76e3fc03061e43ef63a888880132fdc01a407d291122f1e4299",
+      "package_sha256": "6a537ad1ba6211b51777d3384d5884227f16c3e29a0a226797bf8ce76ceb7b3d",
+      "scope": "pCloud"
+    },
+    "FILE-16-current-pcloud-restart-relocated/acceptance.json": {
+      "cases": [
+        "FILE-16"
+      ],
+      "commit": "95f85af5b08290b0f6289c083d756f3c08859d69",
+      "evidence_sha256": "f060c672b13cb1cc444c7f72548ca54026261a0d1579972f08cc96563b861493",
+      "package_sha256": "6a537ad1ba6211b51777d3384d5884227f16c3e29a0a226797bf8ce76ceb7b3d",
+      "scope": "pCloud"
+    },
+    "FILE-16-dropbox-create-resume-folder/acceptance.json": {
+      "cases": [
+        "FILE-16"
+      ],
+      "commit": "6aa02fba59cb762bd66c56197c3cae48984bfe77",
+      "evidence_sha256": "47d8fad52117f6ee47bb308fa052b2e509b95aedb590abaa5d59ee1151fed407",
+      "package_sha256": "be29ac4971568bfc69d368327c89cf507037f04abf487e1500edaa74a1c92c0a",
+      "scope": "Dropbox"
+    },
+    "FILE-16-dropbox-create-resume-removed-folder/acceptance.json": {
+      "cases": [
+        "FILE-16"
+      ],
+      "commit": "6aa02fba59cb762bd66c56197c3cae48984bfe77",
+      "evidence_sha256": "a2932edde9cfc14f8f7f0e79c46368b6a43d1a165e8f51391a6b7a395559b3f6",
+      "package_sha256": "be29ac4971568bfc69d368327c89cf507037f04abf487e1500edaa74a1c92c0a",
+      "scope": "Dropbox"
+    },
+    "FILE-16-live-drive-confirmation-folder-removed/acceptance.json": {
+      "cases": [
+        "FILE-16"
+      ],
+      "commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+      "evidence_sha256": "37155a6a21bf76dbad5f9c1578be89d014d16b8d7be54b6ae190c360aff228aa",
+      "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+      "scope": "Google Drive"
+    },
+    "FILE-16-live-drive-confirmation-folder-retained/acceptance.json": {
+      "cases": [
+        "FILE-16"
+      ],
+      "commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+      "evidence_sha256": "4ba6ceb90cf7d2a5eced61f5850b750f3b10cbca8237604ffc57fe2015034684",
+      "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+      "scope": "Google Drive"
+    },
+    "FILE-16-live-google-listing-lag-corrected/acceptance.json": {
+      "cases": [
+        "FILE-16"
+      ],
+      "commit": "113c79e7a334514c9633173350e2472ca0fef35a",
+      "evidence_sha256": "54f8c6488c11fc749bd99513464d9b06c398363990f3fd8cca4000271960110c",
+      "package_sha256": "7cd4e27593890e7737068c57da156245ec74c066af161d28c338e48b050281d1",
+      "scope": "Google Drive"
+    },
+    "FILE-16-live-onedrive-removed-before-confirmation/acceptance.json": {
+      "cases": [
+        "FILE-16"
+      ],
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "evidence_sha256": "dbffa58e3ca3f427a295a20b36db9aa649946bc6103ca3142a03ecb6dfd8ab79",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "scope": "OneDrive"
+    },
+    "FILE-16-live-onedrive-retained-confirmation-restart/acceptance.json": {
+      "cases": [
+        "FILE-16"
+      ],
+      "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+      "evidence_sha256": "857e1bbd390fc708aec3bd59bafb25371583b9367e2c060cb3509de31d1a395f",
+      "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+      "scope": "OneDrive"
+    },
+    "REG-CLOUD-01-one-drive-exact-keep-both-verified/acceptance.json": {
+      "cases": [
+        "REG-CLOUD-01"
+      ],
+      "commit": "fe65fcd35fdfdda27da5e5c1087c6ab183d0ffa3",
+      "evidence_sha256": "0609038e6834892ae3bd64473e2d803690673ae02d7bd19d25dfdc9c78edfc62",
+      "package_sha256": "f280b5a0e4e21ba512859e486733be6111a63a8a7734bac9991f636680c0dd55",
+      "scope": "OneDrive"
+    },
+    "REG-CLOUD-02-one-drive-copy-chain/acceptance.json": {
+      "cases": [
+        "REG-CLOUD-02"
+      ],
+      "commit": "fe65fcd35fdfdda27da5e5c1087c6ab183d0ffa3",
+      "evidence_sha256": "419b2ff2b4f3300b3e6a75f7cca7e00783c3debaa7bdd837ee205d02c37e76c0",
+      "package_sha256": "f280b5a0e4e21ba512859e486733be6111a63a8a7734bac9991f636680c0dd55",
+      "scope": "OneDrive"
+    },
+    "REG-CLOUD-02-one-drive-edited-source/acceptance.json": {
+      "cases": [
+        "REG-CLOUD-02"
+      ],
+      "commit": "fe65fcd35fdfdda27da5e5c1087c6ab183d0ffa3",
+      "evidence_sha256": "0f108e0f4ea9ccef8ca42acc87a3e500582c51b32123b093cfb69f546759c669",
+      "package_sha256": "f280b5a0e4e21ba512859e486733be6111a63a8a7734bac9991f636680c0dd55",
+      "scope": "OneDrive"
+    },
+    "REG-CLOUD-02-one-drive-immediate-hop/acceptance.json": {
+      "cases": [
+        "REG-CLOUD-02"
+      ],
+      "commit": "fe65fcd35fdfdda27da5e5c1087c6ab183d0ffa3",
+      "evidence_sha256": "77b913c644e3bad9dc96064aa9f648802fd478c230a582894511d67712be5303",
+      "package_sha256": "f280b5a0e4e21ba512859e486733be6111a63a8a7734bac9991f636680c0dd55",
+      "scope": "OneDrive"
+    },
+    "file07-delayed-conflict/acceptance.json": {
+      "cases": [
+        "FILE-07"
+      ],
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "evidence_sha256": "624a6f6e569ac4779c8365c80cdce79a3df1cfe49a762fc49b90f6b8cc1c1172",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "scope": "HTTPS WebDAV"
+    },
+    "file07-webdav-conflict-choices/acceptance.json": {
+      "cases": [
+        "FILE-07"
+      ],
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "evidence_sha256": "43c347a6b6bf5071e8efd6a62ab6b4fcc1b8faf54058733a8d3bea51c8c35eb4",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "scope": "HTTPS WebDAV"
+    },
+    "file15-file16-icloud-finished/acceptance.json": {
+      "cases": [
+        "FILE-15",
+        "FILE-16"
+      ],
+      "commit": "2b06a30c682ed2c8095036567736ac660e5d0626",
+      "evidence_sha256": "299d8f4ac79b6b4ec352523b1d1b9ba773a8956f73c5e851787f92028117c191",
+      "package_sha256": "ff228b023cd147e7a056910c16cd222b0358914e4c3d65fd7d4007ec8b2aeca2",
+      "scope": "iCloud live"
+    },
+    "file15-icloud-late-name-conflict/acceptance.json": {
+      "cases": [
+        "FILE-15"
+      ],
+      "commit": "2e7456563c575c647361bd2e010335d1ad844806",
+      "evidence_sha256": "024f098823152d58968b194d15aed7a28cdcb5428fe241c9d5a0fdc9326fabbb",
+      "package_sha256": "c01120b3678a232ad271d5527cd8dddc0757d5871a4a99d331a97511f0ec88d1",
+      "scope": "iCloud controlled metadata, real FUSE"
+    },
+    "file15-icloud-replacement-protection/acceptance.json": {
+      "cases": [
+        "FILE-15"
+      ],
+      "commit": "2e7456563c575c647361bd2e010335d1ad844806",
+      "evidence_sha256": "38a6f30d7a2a70b755b76ef1dd9ac9f003871edd4dbfe1522d67b5c9231db021",
+      "package_sha256": "c01120b3678a232ad271d5527cd8dddc0757d5871a4a99d331a97511f0ec88d1",
+      "scope": "iCloud controlled metadata, real FUSE"
+    },
+    "file15-icloud-retain-undo/acceptance.json": {
+      "cases": [
+        "FILE-15"
+      ],
+      "commit": "2e7456563c575c647361bd2e010335d1ad844806",
+      "evidence_sha256": "c3890bb3139726796423c03a9092c2f04de8c4a9bea72e78196f59ed371b008d",
+      "package_sha256": "c01120b3678a232ad271d5527cd8dddc0757d5871a4a99d331a97511f0ec88d1",
+      "scope": "iCloud controlled metadata, real FUSE"
+    },
+    "file16-icloud-child-undo/acceptance.json": {
+      "cases": [
+        "FILE-16"
+      ],
+      "commit": "2e7456563c575c647361bd2e010335d1ad844806",
+      "evidence_sha256": "bafce62b18ff39fab81a097bd19d5614571c46394c4abeafafe051fff8f5653b",
+      "package_sha256": "c01120b3678a232ad271d5527cd8dddc0757d5871a4a99d331a97511f0ec88d1",
+      "scope": "iCloud controlled metadata, real FUSE"
+    },
+    "file16-icloud-clean-undo/acceptance.json": {
+      "cases": [
+        "FILE-16"
+      ],
+      "commit": "2e7456563c575c647361bd2e010335d1ad844806",
+      "evidence_sha256": "a814b522c31976db0928352160163a47783bece23e004ad38f78852dc35da2f3",
+      "package_sha256": "c01120b3678a232ad271d5527cd8dddc0757d5871a4a99d331a97511f0ec88d1",
+      "scope": "iCloud controlled metadata, real FUSE"
+    },
+    "file16-icloud-external-removal/acceptance.json": {
+      "cases": [
+        "FILE-16"
+      ],
+      "commit": "0339e508075570cf0d8ec6e09706c5b04c4737bf",
+      "evidence_sha256": "c9ab1e276ceb16b00d4b4eb9977d7d2397890f6f77afed028f3e267221086ac1",
+      "package_sha256": "3281128a4e621e0cad43ba5fd2686c77ed9ee29301389c6302fc5bf195ec06f4",
+      "scope": "iCloud controlled metadata, real FUSE"
+    },
+    "file16-icloud-retained-auth-fixture/acceptance.json": {
+      "cases": [
+        "FILE-16"
+      ],
+      "commit": "0339e508075570cf0d8ec6e09706c5b04c4737bf",
+      "evidence_sha256": "8be055918fc04c7efbee63943519b7d09f7e20f4f5a4930843659371244a8fe4",
+      "package_sha256": "3281128a4e621e0cad43ba5fd2686c77ed9ee29301389c6302fc5bf195ec06f4",
+      "scope": "iCloud controlled metadata, real FUSE"
+    }
+  },
+  "regression_reference_sha256": "ef60ad94a8ee87553bba5d4fc40a55881a1de540bdd4411ad0568d5235d71285"
+}
