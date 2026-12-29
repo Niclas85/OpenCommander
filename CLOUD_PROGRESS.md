@@ -2,6 +2,13 @@
 
 ## 29. Dezember 2026
 
+[Listen und Wiederholung](docs/linux-paritaet-2026-12-28.md#cloud-listen-und-wiederholung)
+deckt CLOUD-01, -02, -04, -06 und -07 ab. Die Paketbelege für fünf Anbieter
+stammen aus früheren Ubuntu-Läufen. Neu ist der pCloud-EU-Quelltest mit
+lokalen HTTP-503-Antworten, gemeinsam gemessenen Abständen und Navigation.
+Das aktuelle System hat keine eingebundenen rclone-Orte für den getrennten
+Live-Verschiebetest REG-QUEUE-08.
+
 [REG-QUEUE-08](docs/linux-paritaet-2026-12-28.md#ersetzende-cloud-verschiebung)
 bleibt ein Teilnachweis. Bei einer ersetzenden Verschiebung zwischen Drive und
 Dropbox behält Linux beide Originale für Rückgängig. Die Paketprüfung nutzt

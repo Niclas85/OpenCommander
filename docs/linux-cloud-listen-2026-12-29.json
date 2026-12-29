@@ -1,0 +1,290 @@
+{
+  "auth-and-cloud-list-verification.json": {
+    "commit": "22470dffccbff2d496150e367815dcf84d54ffc4",
+    "package_sha256": "09b497d00331619ba66e4b6ea9683a62bde34ca4178f35425093a2009138a8d4",
+    "mode": "Quelltest mit Testadapter",
+    "evidence_sha256": "e60222b59e8abc4317ab5aa420c2c8b884bc62a14c0fda69dc5e74309ee6f397"
+  },
+  "CLOUD-01-dropbox-warmstart-visible": {
+    "commit": "cef53459822ebd355fab8f2e55ece22e5dd96baf",
+    "package_sha256": "349eb58f4082faf1aae7e01f769ff4bfab3455dd4119bf1b908003476fe85e35",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "71eec7252c092b48cf0124880fa1d52e537ffdc578855f3dd256b8e4c732e7b5"
+  },
+  "CLOUD-01-live-pcloud-verified-listing": {
+    "commit": "465217ecd1ed0d8f59e59165171ef4e64e04d0f9",
+    "package_sha256": "5596db5374368d9b3b9eb8ce65f143db1aa60985b8785e025e2f436c32b0eefd",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "3ca65958fa50a22bb6d85dfd02cc32552845a08ea8a4382e3d93ed1730b58082"
+  },
+  "CLOUD-01-live-pcloud-cancel": {
+    "commit": "465217ecd1ed0d8f59e59165171ef4e64e04d0f9",
+    "package_sha256": "5596db5374368d9b3b9eb8ce65f143db1aa60985b8785e025e2f436c32b0eefd",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "b753d67cb67d61f6452cd2cac60f2328fa3cb8a794f3c19630eef31161f68c4d"
+  },
+  "CLOUD-01-live-onedrive-list-and-stop": {
+    "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+    "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "c89c63b2ef2f65ff779b48bdd031f516fa4c14008d7e06e9212f6993f680ec5f"
+  },
+  "AUTH-07-CLOUD-01-live-google-list-and-restart": {
+    "commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+    "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "f508eabc553f534f022b0126e3e5380b1b5677cf6eab0bddefd23a1ee181ed06"
+  },
+  "CLOUD-01-live-dropbox-stop-and-retry-rows": {
+    "commit": "9d551c9ae3a7afd6789258ed95c61742ddb8422d",
+    "package_sha256": "08877d1f1902e50871933723e364e3ed3f956702080620646f5ce45a101c9315",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "d0209b0e385291632aa0e2d3fd9ff0d1960367e900202d157572d8cef60fa19f"
+  },
+  "cloud43-before": {
+    "commit": "3919c1864b30b53790d6757ff9f9e312af84f09e",
+    "package_sha256": "47b7aba2be115eba367dbe8fd8b0dbd6253a28df0e9b496c3692010e5385a535",
+    "mode": "Paket mit kontrolliertem Anbieter",
+    "evidence_sha256": "fdb1b55c8042edc7c16ccdf55764cdfbbb79434c2ac8cee01e3dac1e1458efee"
+  },
+  "cloud43-after": {
+    "commit": "3919c1864b30b53790d6757ff9f9e312af84f09e",
+    "package_sha256": "47b7aba2be115eba367dbe8fd8b0dbd6253a28df0e9b496c3692010e5385a535",
+    "mode": "Paket mit kontrolliertem Anbieter",
+    "evidence_sha256": "edeef0762a314bd7d0690629a8ea4cc4df9fe46579b22b7fa6bac9c867e20006"
+  },
+  "cloud37gui-stable-before": {
+    "commit": "3919c1864b30b53790d6757ff9f9e312af84f09e",
+    "package_sha256": "47b7aba2be115eba367dbe8fd8b0dbd6253a28df0e9b496c3692010e5385a535",
+    "mode": "Paket mit kontrolliertem Anbieter",
+    "evidence_sha256": "0acb341a406a728a75bdbeb94a50587a3af4f39c88018c583190592ddbedbc66"
+  },
+  "cloud37-dropbox": {
+    "commit": "3919c1864b30b53790d6757ff9f9e312af84f09e",
+    "package_sha256": null,
+    "mode": "Quelltest mit Live-Anbieter",
+    "evidence_sha256": "020106ddf344191094e294d5f2ee5dcb29b62affb9cef16d1dfa505639d8e5cc"
+  },
+  "cloud37-drive": {
+    "commit": "3919c1864b30b53790d6757ff9f9e312af84f09e",
+    "package_sha256": null,
+    "mode": "Quelltest mit Live-Anbieter",
+    "evidence_sha256": "d72181dfec34a08ffd5eb52d0d56207b08af7de5770cbb1fb31d697f985aecf4"
+  },
+  "cloud45-window": {
+    "commit": "527772115e773ed057e803ffc0f1fd585a4b9980",
+    "package_sha256": "774599e7f02abc9d2d2f2dff836ba155a3b83775c3d7608ccde57bf8ad9d5d48",
+    "mode": "Paket mit kontrolliertem Anbieter",
+    "evidence_sha256": "44372833737d97aa040142c20195a355ddbf2a0b6ebb4c337c93732024a47e5f"
+  },
+  "cloud45-verified": {
+    "commit": "527772115e773ed057e803ffc0f1fd585a4b9980",
+    "package_sha256": null,
+    "mode": "Quelltest mit Testadapter",
+    "evidence_sha256": "6404c3af53d3f096f0f832f7ab139682d03d7857142381c72204cef92314dacc"
+  },
+  "cloud45-baseline": {
+    "commit": "3919c1864b30b53790d6757ff9f9e312af84f09e",
+    "package_sha256": null,
+    "mode": "Quelltest mit Testadapter vor Korrektur",
+    "evidence_sha256": "a526a8145ed61f68357646b11a11da3dafeed4dcf08a64b9ad68cfdaf473349a"
+  },
+  "cloud01-icloud-live": {
+    "commit": "2b06a30c682ed2c8095036567736ac660e5d0626",
+    "package_sha256": "ff228b023cd147e7a056910c16cd222b0358914e4c3d65fd7d4007ec8b2aeca2",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "beba4a7d00e4797df1fd3ad38423f32d7e38d354fca6aa07124f231799e974d1"
+  },
+  "CLOUD-02-live-google-delay-retry-verified": {
+    "commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+    "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+    "mode": "Paket mit Live-Anbieter (nur lokale Navigation, Zeitlimit im weiteren Verlauf)",
+    "evidence_sha256": "4343a373c3b9b6655fcae473f6131c7827d2f9fce09a830ddac60ff87b468a9f"
+  },
+  "CLOUD-02-live-google-retry-surface": {
+    "commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+    "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "09e5bdc6e80d91e3308603e2bb230dd5503d6b6712f4560aec23d049d24a3e48"
+  },
+  "CLOUD-04-dropbox-proxy-retry": {
+    "commit": "648a007a123e5719114245e8a05fa2f1b0e8cf01",
+    "package_sha256": "69a5e6b1c62146d230397b0831062da3a32e5bb51c142490a18bef92155230c1",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "9d969a74294601cb13b6fafa30bc4e16186d837b4ab5fa853e216e3845989fd1"
+  },
+  "CLOUD-04-dropbox-copy-interrupt": {
+    "commit": "648a007a123e5719114245e8a05fa2f1b0e8cf01",
+    "package_sha256": "69a5e6b1c62146d230397b0831062da3a32e5bb51c142490a18bef92155230c1",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "83d6b124881b83f498a9ea16ba33375f149415732ac1ae8bfa89369c0a4b5d6c"
+  },
+  "CLOUD-04-current-pcloud-proxy-retry": {
+    "commit": "95f85af5b08290b0f6289c083d756f3c08859d69",
+    "package_sha256": "6a537ad1ba6211b51777d3384d5884227f16c3e29a0a226797bf8ce76ceb7b3d",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "acb4a063d23d4f5c2af9ebd6d3fc867cee145766fd2297b9f87f57b4387f8c8d"
+  },
+  "CLOUD-04-current-pcloud-copy-interrupt": {
+    "commit": "95f85af5b08290b0f6289c083d756f3c08859d69",
+    "package_sha256": "6a537ad1ba6211b51777d3384d5884227f16c3e29a0a226797bf8ce76ceb7b3d",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "d685cbae1f2283dc30c3a45d7aa4abfd505b26c2ac0dc629fdb5d8f46402a800"
+  },
+  "CLOUD-04-live-onedrive-list-recovery": {
+    "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+    "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "7f9ecdb80bc0c4d21ebafb25bf1596ac3bdbd9a355570a6c94698cc5cd150c5b"
+  },
+  "CLOUD-04-live-onedrive-copy-confirmed-download": {
+    "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+    "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "e9a9c8d88967b445785b1f1c9c5edfd6d8fa2e26c7f49b6ef128c04c384e5e0d"
+  },
+  "CLOUD-04-live-google-list-and-copy-verified": {
+    "commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+    "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "a7b232f2737d65c0c36702d0e6cf325c5a9abe5e2a0d780335ed050122e9160d"
+  },
+  "xp129": {
+    "commit": "1c8acde66ebd9fde4fff8a1c05a2eff94d8ad27c",
+    "package_sha256": "880aea109e15c60081b92fdfb759a6a239bfc1763301aeff127b69e2aeb65ac1",
+    "mode": "Paket mit kontrolliertem Anbieter",
+    "evidence_sha256": "7eb12e2121ca3990fd711122e762abbf3d64a517776f5f6991c96af835872fb4"
+  },
+  "xp129-live-verified": {
+    "commit": "1c8acde66ebd9fde4fff8a1c05a2eff94d8ad27c",
+    "package_sha256": "880aea109e15c60081b92fdfb759a6a239bfc1763301aeff127b69e2aeb65ac1",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "4b6024fa6646ce96924d0f5319343df015fcf4eaf9c5eddf76dc057060a381c9"
+  },
+  "cloud04-icloud-live": {
+    "commit": "0a6e49e2a2ffe3369dc563f00456bd89bb446577",
+    "package_sha256": "578195e9be9e376bfb99790ef6aabd5e4096fb45100109f995aa9300e3474f87",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "ae1dd6ab24c5bdd86b95a06e6461c9a9e0e8fce0bba13e11b1613f37adc78f84"
+  },
+  "CLOUD-07-dropbox-parallel": {
+    "commit": "cef53459822ebd355fab8f2e55ece22e5dd96baf",
+    "package_sha256": "349eb58f4082faf1aae7e01f769ff4bfab3455dd4119bf1b908003476fe85e35",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "ca394d717f148775834e49df5dccf4aa2cac5bf0ccd9b25f5479fe4c16c00dc1"
+  },
+  "CLOUD-07-current-pcloud-parallel": {
+    "commit": "95f85af5b08290b0f6289c083d756f3c08859d69",
+    "package_sha256": "6a537ad1ba6211b51777d3384d5884227f16c3e29a0a226797bf8ce76ceb7b3d",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "75f6bf9c9622be0c761cd90fda2f3d8a6fe7512753e9aa186aa6015cf75717ad"
+  },
+  "CLOUD-07-live-onedrive-parallel": {
+    "commit": "a0b4b919f475b0c3a8b62474486a2de6a9caf98d",
+    "package_sha256": "ea313de8a387b2f662bd3aba207c1df893dc6bd1ca5cf1fccf3ebf302dd11d50",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "21294a8405c1288a334dc240dca258182a2e776512cff7154a43a6afa1d55b92"
+  },
+  "CLOUD-07-live-google-parallel": {
+    "commit": "4c5a47b1450bd1cbc0e7beeeeb8617a031d36a5b",
+    "package_sha256": "fd99a3208ec1a95511ca5581da7b16c7f2c735eb4fe258a5f38742f6f2140fe8",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "74084ba0d4acdb35bdb4eb0e83f378063ac8aae18b700725c1f5c4b39c2eeb22"
+  },
+  "cloud07-verified": {
+    "commit": "a07fbb75695721223932f2d416f035f675b55152",
+    "package_sha256": "7b2a0bf0be1fde0ba70a758ceefc68f5b962e8d935d2e3b9a8a624f15cfc4b0c",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "c3b756b98e310eb8947eb2355aa78a51f737612555c957fe99d66b0ceeaa70f2"
+  },
+  "cloud44-before": {
+    "commit": "4ff14434d7857bd752631514dbeddd768c8129dc",
+    "package_sha256": "f524696142ec6203b3311e8e186a3e083fc4dcbbcf8105af06b1c88708333a56",
+    "mode": "Paket mit kontrolliertem Anbieter",
+    "evidence_sha256": "b962990ce5d763d2b2f54faba830196ed121861836c302de53d03e14099a3f83"
+  },
+  "cloud44-after": {
+    "commit": "4ff14434d7857bd752631514dbeddd768c8129dc",
+    "package_sha256": "f524696142ec6203b3311e8e186a3e083fc4dcbbcf8105af06b1c88708333a56",
+    "mode": "Paket mit kontrolliertem Anbieter",
+    "evidence_sha256": "0b6968ab7e4b610ceb59a8953aff698ded5bc72511bdaa73aa27365636fd6f14"
+  },
+  "cloud39-drive-warm-a": {
+    "commit": "652d7ec371c5a94eb59a5963a5a8117113fa4f84",
+    "package_sha256": "ca487419edf5084ae22fb790972e99e257c116faaa712dfa154cbb3484cb7ca1",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "949367eef302046c9589b707b623d54b81c06a50ac2d245d05c84136c0b56ec5"
+  },
+  "cloud39-drive-cold-a": {
+    "commit": "652d7ec371c5a94eb59a5963a5a8117113fa4f84",
+    "package_sha256": "ca487419edf5084ae22fb790972e99e257c116faaa712dfa154cbb3484cb7ca1",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "2d5ee0412405fb8c5bb212496cef918e5c8558ba62f093594890c71cbc7f0f4b"
+  },
+  "cloud39-dropbox-warm-a": {
+    "commit": "652d7ec371c5a94eb59a5963a5a8117113fa4f84",
+    "package_sha256": "ca487419edf5084ae22fb790972e99e257c116faaa712dfa154cbb3484cb7ca1",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "c13597e797c9fe3fd38f433a9c0441713497689cab6b1536f83ab34c0e560ad4"
+  },
+  "cloud39-dropbox-cold-a": {
+    "commit": "652d7ec371c5a94eb59a5963a5a8117113fa4f84",
+    "package_sha256": "ca487419edf5084ae22fb790972e99e257c116faaa712dfa154cbb3484cb7ca1",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "a56fc514de99c183ef552012078b0564fed710ac5892e3b150dc03afa23fa700"
+  },
+  "cloud15-verified": {
+    "commit": "9db5d72d8f89451f549086bdaf8dadee07eeeb31",
+    "package_sha256": "1f0e3ccb5f09247ed0c825d3b75d16de626322efb8571a19c06a53c1935e8c1e",
+    "mode": "Paket mit kontrolliertem Anbieter",
+    "evidence_sha256": "4e79b233b2532395dd4bf5d05d0ec9d221821631bdde8e75b21460a04df11be3"
+  },
+  "cloud07-icloud-live": {
+    "commit": "2b06a30c682ed2c8095036567736ac660e5d0626",
+    "package_sha256": "ff228b023cd147e7a056910c16cd222b0358914e4c3d65fd7d4007ec8b2aeca2",
+    "mode": "Paket mit Live-Anbieter",
+    "evidence_sha256": "a882f4f2d5287dc6875803e782f49966522f1749e9c977a7c03dd45139a34bf1"
+  },
+  "cloud40-package": {
+    "commit": "53a743e26847770ad1ca66ca6053db9c7bf04909",
+    "package_sha256": "efa4c9abc47e57f8e8c77aad75b0733e241e7895076ba47c7afe87d6d0304503",
+    "mode": "Paket mit kontrolliertem Anbieter",
+    "evidence_sha256": "50a3be4cc51e6f9f46d622515daf088eb719b43c1c163dc42024fc53890c76ab"
+  },
+  "cloud40-source": {
+    "commit": "53a743e26847770ad1ca66ca6053db9c7bf04909",
+    "package_sha256": null,
+    "mode": "Quelltest mit Testadapter",
+    "evidence_sha256": "f4c9cff5b45f917072a09cde66a59e0bf3f73e6b53f471b7657b625c69bd9ad3"
+  },
+  "test_pcloud_retry.py": {
+    "commit": "71b3dd5409ec91a3b2f1c48b2b6c3f1a7325330a",
+    "package_sha256": null,
+    "mode": "Qt offscreen mit lokalem HTTP-Adapter",
+    "evidence_sha256": "57e25ef69531c01d7834de0e1c4503cf06c38576b62e98f68f63107b441b390a"
+  },
+  "retry.log": {
+    "commit": "71b3dd5409ec91a3b2f1c48b2b6c3f1a7325330a",
+    "package_sha256": null,
+    "mode": "Qt offscreen mit lokalem HTTP-Adapter",
+    "evidence_sha256": "e6fdba8fc030f5e80128e21d8bd79467bfc87ecbaf0223d945efd9c10df67916"
+  },
+  "cloud15-verified/restored-small.png": {
+    "commit": "9db5d72d8f89451f549086bdaf8dadee07eeeb31",
+    "package_sha256": "1f0e3ccb5f09247ed0c825d3b75d16de626322efb8571a19c06a53c1935e8c1e",
+    "mode": "Paket mit kontrolliertem Anbieter",
+    "evidence_sha256": "78b1a39d61fde673cb8182995428830de1425a9985cfa3d40dfbcf22ad0a6bea"
+  },
+  "cloud15-verified/rate-small.png": {
+    "commit": "9db5d72d8f89451f549086bdaf8dadee07eeeb31",
+    "package_sha256": "1f0e3ccb5f09247ed0c825d3b75d16de626322efb8571a19c06a53c1935e8c1e",
+    "mode": "Paket mit kontrolliertem Anbieter",
+    "evidence_sha256": "a81f1fb10e18b86300c31deb86d724d93f02b38ab1a6ee82453f81d4bded8114"
+  },
+  "cloud15-verified/recovered-small.png": {
+    "commit": "9db5d72d8f89451f549086bdaf8dadee07eeeb31",
+    "package_sha256": "1f0e3ccb5f09247ed0c825d3b75d16de626322efb8571a19c06a53c1935e8c1e",
+    "mode": "Paket mit kontrolliertem Anbieter",
+    "evidence_sha256": "4f940e1c1d84f32d2bd6fcdd8de7e7224c1326583e01d8597cf6bdb22e922576"
+  }
+}

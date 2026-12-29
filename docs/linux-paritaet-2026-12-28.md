@@ -2120,3 +2120,66 @@ der Anbieter-IDs und SHA-256-Vergleich bleiben offen.
 | Drive nach Dropbox, hell | `24c8412c29328bfb3f731d3dc9608a73ff070482520da21d961fc4f603692b76` |
 | GUI-Treiber | `8077f375f13162231fa3c73dfaf81e8b951c374aa03eb73afc316ece2b00b449` |
 | Lokaler Simulator | `ab54b99c7a62d0f0e4eeaee8dfae278654d0f91bcdb585124c98b752b38d484e` |
+
+## Cloud-Listen und Wiederholung
+
+Am 29.12.2026 wurden die [Einzelbelege mit Commit und SHA-256](linux-cloud-listen-2026-12-29.json)
+den Sollschritten zugeordnet. Die bisherigen Live-Messungen stammen von
+verschiedenen Ubuntu-Paketen. Der neue Qt-Lauf nutzte einen lokalen
+HTTP-Testdienst. Die beiden Arten von Nachweisen sind im Index getrennt.
+
+### Öffnen, Anhalten und erneutes Laden
+
+CLOUD-01. Zeit in Sekunden ab Bedienung bis zur sichtbaren Liste einschliesslich
+der Abtastung. Bei Drive und OneDrive erfolgte das erste erfolgreiche Öffnen
+des Unterordners nach einem abgebrochenen Versuch. Für iCloud sind nur erster
+und erneuter Aufruf getrennt erfasst.
+
+| Dienst | Erster Aufruf | Unterordner | Erneutes Öffnen | Stopp bis Prozessende |
+|---|---:|---:|---:|---:|
+| Google Drive | 2,555 | 1,488 | 1,531 | 105 ms |
+| OneDrive | 4,179 | 2,117 | 2,021 | 106 ms |
+| Dropbox | 2,053 | 1,171 | 0,970 | 203 ms |
+| pCloud EU | 0,942 | 0,618 | 0,565 | 203 ms |
+| iCloud Drive | 5,300 | – | 1,478 | Stopp wirksam, Zeit offen |
+
+CLOUD-02. Der verzögerte Drive-Aufruf belegt die Bedienbarkeit der lokalen
+Seite. Der Treiber lief anschliessend beim Warten auf die Testdatei ins
+Zeitlimit. Nur der separate erfolgreiche Lauf belegt das erneute Öffnen,
+die sichtbare Wiederholung und den neuen, beim Anbieter kontrollierten Eintrag.
+
+CLOUD-04. Während isolierter Ausfälle blieben die lokalen Bereiche bedienbar.
+Die vier 1-MiB-Kopien von Dropbox, pCloud EU, OneDrive und Google Drive
+blockierten ohne veröffentlichtes Ziel. Derselbe Auftrag erzeugte jeweils
+eine Ausgabe mit passender SHA-256. Im iCloud-Lauf auf 0a6e49e2 blieben die
+Quell-ID und Prüfsumme erhalten. Eine Ausgabe und ein Historieneintrag
+wurden bestätigt. Die Web-Wiederherstellung für TRASH-11 ist davon getrennt.
+
+### Zeitmessung und parallele Anfragen
+
+CLOUD-06 und REG-XP-030. Der ältere Einzelbeleg auf dem externen Medium
+war nicht erreichbar. Deshalb prüfte der neue Qt-Quelllauf auf dem Baum von
+`71b3dd54` mit privatem Profil den pCloud-EU-Listenpfad. Der HTTP-Adapter
+auf Loopback erfasste die Anfragen verschiedener Kindprozesse mit einer
+gemeinsamen monotonen Uhr. Nach drei 503-Antworten mit Abständen von 2,188
+und 4,160 Sekunden war die Erstansicht leer. Der sichtbare Fehler kündigte
+eine Wiederholung in zehn Sekunden an. Nach dem Wechsel in den lokalen
+Ordner erfolgte innerhalb von 10,6 Sekunden kein weiterer Aufruf. Beim
+Wiederöffnen lieferte genau eine Anfrage HTTP 200 und die neue Testdatei.
+Der Test dauerte 19,61 Sekunden. Für vier weitere Anbieter wurden die drei
+verlinkten Komponentenbelege aus 22470dff per SHA-256 nachgeprüft.
+
+CLOUD-07. Pro Live-Anbieter bediente eine Listenanfrage beide Ansichten.
+Die Navigation in einer Ansicht liess die andere intakt. Bei OneDrive
+bestätigte der Nachtest a07fbb75 den Fall, dass der erste Leser wechselt.
+
+| Regression | Ergänzende Prüfung |
+|---|---|
+| REG-CLOUD-15 | OneDrive mit kontrolliertem Graph-Dienst. Pro Phase ein Elternabruf. Drei visuell geprüfte Paketaufnahmen zeigen den aufgeklappten Baum, bei HTTP 429 links die wartende Ansicht und rechts die mit Alter markierte Liste, danach wieder beide Listen ohne Warnung. |
+| REG-CLOUD-37 | Paketsicht mit kontrollierter Sperre und zwei Quellläufe mit echten Drive- und Dropbox-Ordnern. Der letzte Leser konnte abbrechen, die Sperre blieb bestehen. Nach Zeitlimit und Freigabe je ein Abruf mit identischer ID und unveränderten Bytes. |
+| REG-CLOUD-39 | Drive und Dropbox jeweils mit und ohne vorherige Liste. Zwei Zeitmeldungen bei einem zurückgehaltenen Abruf, nur im warmen Fall zwei datierte Listen. Kein Abruf während der Wartezeit, ein frischer danach. Späte Antwort verworfen. |
+| REG-CLOUD-40 | Simulierte Zeitstempeluhr im Quelllauf und unverändertes Paket mit echter Uhr. Wartezeit bis zur frischen Liste 9,789 bzw. 9,589 Sekunden. Die alte Antwort kam erst danach. Unabhängiger ID- und Inhaltsvergleich am Testadapter. |
+| REG-CLOUD-43 | Die blockierte Kontoprüfung endete für beide Bereiche vor bzw. nach dem Anbieterabruf nach 30,164 bzw. 30,459 Sekunden. Kein ungeprüftes Ergebnis. Der Quelltest test_account_check_timeout_never_publishes_unverified_rows prüft zusätzlich den Cache. |
+| REG-CLOUD-44 | Wechsel vor und nach dem Abruf mit zwei Paketläufen. Der rechte zweite Leser ist zusätzlich durch test_new_configuration_retires_other_folder_requests abgedeckt. Beide Tests zu 43 und 44 gehören zum vollständigen Linux-Lauf 677e8452. |
+| REG-CLOUD-45 | Der kontrollierte Transport zählte vor der Korrektur zwei gleichzeitige Erneuerungen und danach eine. Zwei datierte Listen, ein wiederholbarer Fehler ohne Cache, keine verspätete Listenanforderung. Paketfenster lokal bedienbar, anschliessend aktuelle Liste. |
+| REG-XP-129 | Der Live-Test am eingegrenzten OneDrive-Stammordner zeigte zweimal sieben Sekunden Restzeit, keine weitere Anfrage vor Ablauf und danach einen neuen Abruf. Automatische Erholung zusätzlich im kontrollierten Paketlauf. |
