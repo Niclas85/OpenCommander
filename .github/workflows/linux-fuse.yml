@@ -12,10 +12,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: f56d0844ca86ac7a4cc94564913539cefaca58ff
+          ref: 831faf13f8df5e6208a9df686cb0fc2a0094fbc2
       - name: Check busy and idle disconnect with private SFTP and FUSE
         env:
-          OPENCOMMANDER_BUILD_COMMIT: f56d0844ca86ac7a4cc94564913539cefaca58ff
+          OPENCOMMANDER_BUILD_COMMIT: 831faf13f8df5e6208a9df686cb0fc2a0094fbc2
           OPENCOMMANDER_SMOKE_QPA_PLATFORM: xcb
         run: |
           set -euo pipefail
@@ -107,6 +107,7 @@ jobs:
                       until(expected,probe,timeout=18)
                   verify()
                   info,=[l.split(' - ')[1].split()[1] for l in Path('/proc/self/mountinfo').read_text().splitlines() if ' - fuse.rclone ' in l]
+                  assert info.partition(':')[:2]==(mount.name, ':')
                   print('FUSE source identifier matches',info.partition(':')[0]==mount.name,'has option suffix', '{' in info.partition(':')[0],
                         'prefix matches',info.startswith(mount.name),'directory matches',info.endswith(':/data'),flush=True)
                   click(visible_file(download,'right')[1])
