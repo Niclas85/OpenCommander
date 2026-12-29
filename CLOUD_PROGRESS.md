@@ -123,8 +123,7 @@ REG-XP-057 in der Zusatzliste eingeordnet.
 [Verspätete Antwort und Ordnerwechsel](docs/linux-paritaet-2026-12-28.md#verspätete-antwort-und-ordnerwechsel) – REG-CLOUD-38
 mit sichtbarer Dateiliste ergänzt. PROP-03 im Versionsvergleich mit
 gleichwertigen Nachweisen abgeschlossen. Der historische Stand bleibt
-179 von 191. Die Volume- und Verknüpfungsvarianten von REG-PROP-01
-bleiben gesondert offen.
+179 von 191. Der Paketnachtest mit Volume und Verknüpfung schliesst REG-PROP-01 ab.
 
 [Ordnergrösse in der gewählten Sprache](docs/linux-paritaet-2026-12-28.md#ordnergrösse-in-der-gewählten-sprache) – 18 weitere
 Sprachen für Berechnung und Ergebnisse. Frühere Dropbox-, SMB- und
@@ -742,3 +741,10 @@ Testdokument wurde per unabhängigem Export bestätigt. Nach Neustart
 blockierte derselbe Auftrag und erhielt die Google-ID sowie die beiden
 Dropbox-Versionen mit ihren ursprünglichen IDs und Bytes.
 [Live-Nachweis](docs/linux-nachweise-2026-12-28/reg-gdoc-06-live.json).
+
+### Ordnergrösse nach Wechsel von Volume oder Verknüpfung
+
+REG-PROP-01 ist abgeschlossen. Der offene Paketdialog meldete bei
+beiden Varianten den Austausch. Neu geöffnet zeigte er 71 B am
+Ersatz-Volume und jeweils 17 B nach Wiederherstellung des Originals.
+[Nachweis](docs/linux-nachweise-2026-12-28/reg-prop-01-volume-link.json).

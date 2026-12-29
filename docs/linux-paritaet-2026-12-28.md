@@ -1704,8 +1704,7 @@ Nach Aktualisierung der Liste und erneutem Öffnen ergab die Berechnung
 
 Zusammen mit den oben aufgeschlüsselten lokalen, SMB-, Dropbox- und
 Bildschirmnachweisen ist PROP-03 im Versionsvergleich abgedeckt. Die
-zusätzlichen Volume- und Verknüpfungsvarianten von REG-PROP-01 sind
-weiter offen.
+zusätzlichen Volume- und Verknüpfungsvarianten sind im [Nachtest von REG-PROP-01](#reg-prop-01-mit-volumewechsel-und-symbolischer-verknüpfung) belegt.
 
 ## Erneuerung vor der Anmeldeaufforderung
 
@@ -5248,3 +5247,23 @@ den veröffentlichten DOCX-Export als auch die frühere Zieldatei mit
 ihrer jeweiligen ID und unveränderten Bytes. Testobjekte und private
 FUSE-Mounts wurden bereinigt. Der unveränderte Kontrolllauf ist in
 REG-GDOC-05 belegt. [Live-Nachweis](linux-nachweise-2026-12-28/reg-gdoc-06-live.json).
+
+### REG-PROP-01 mit Volumewechsel und symbolischer Verknüpfung
+
+Der Eigenschaften-Dialog aus den Ubuntu-Paketmodulen `3b0d229b`
+lief unter privatem X11 bei 1366 × 768 und 100 Prozent. Der
+mitgelieferte Pfadhelfer arbeitete auf zwei getrennten
+Dateisystemen in einem privaten Mount-Namespace.
+
+Ein zweites Volume wurde über den Ordner des offenen Dialogs
+eingehängt. Beim manuellen Berechnen meldete der Dialog den Austausch
+ohne Grössenangabe. Ein frisch geöffneter Dialog zeigte nach Klick
+71 B und eine Datei. Nach Aushängen zeigte ein neuer Dialog 17 B.
+Beim separaten Austausch durch eine symbolische Verknüpfung meldete
+der alte Dialog ebenfalls den Austausch ohne Grössenangabe. Nach
+Wiederherstellung desselben Ordners ergab die neue Berechnung 17 B.
+3 SHA-256-Werte bestätigten die unveränderten Inhalte von Original,
+Ersatz und Kontrolle. Beide Testmounts wurden ausgehängt.
+
+Die früheren Nachweise decken den Ersatz vor und während der
+Berechnung ab. [Paketnachweis](linux-nachweise-2026-12-28/reg-prop-01-volume-link.json).

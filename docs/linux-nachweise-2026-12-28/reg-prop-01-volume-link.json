@@ -1,0 +1,28 @@
+{
+  "package_commit": "3b0d229bafbbcf4b7f3f6223342c6e447f8d89b7",
+  "package_sha256": "e5e6c8a2f77248a4c50eb510ae33261843329eeed5fefbe0f42d18a04f853925",
+  "display": "1366x768, 100%, German, Xvfb/Openbox",
+  "fixtures": "Synthetic local files, a separate kernel tmpfs volume, and a symbolic link pointing only to that fixture.",
+  "result": {
+    "case": "REG-PROP-01",
+    "status": "passed",
+    "surface": "packaged OpenCommander Qt modules and bundled path helper; private X11 and mount namespace",
+    "distinct_kernel_filesystem_devices": true,
+    "original_folder_identity_restored": true,
+    "volume_swap_rejected_in_existing_dialog": true,
+    "symlink_swap_rejected_in_existing_dialog": true,
+    "size_requires_explicit_click": true,
+    "replacement_bytes_in_fresh_dialog": 71,
+    "original_bytes_after_each_restore": 17,
+    "file_count_after_reopen": 1,
+    "sha256_before_and_after": {
+      "original": "b860666ee2966dd8f903be44ee605c6e1366f926d9f17a8f49937d11624eb99d",
+      "replacement": "d3f4b85ef8a8425b4ed18e0d31fc8ab95b61b9d4598689b6c5682e9326df93c6",
+      "control": "87db257fe6d9f3f8c442cb523c2c6867f27d632bb7d4aa402b4bfe0521917713"
+    },
+    "test_mounts_unmounted": true
+  },
+  "driver_sha256": "243151156fc3b3a2d487b72604bf15fb2f1de031d81f4e0cb78fb5e89d988eb5",
+  "launcher_sha256": "85b175b617aea25dcbdfe981781c0dc12d403f18e88bcadc9e7d1edbc186f312",
+  "report_sha256": "07c4eb0635bcd7694bb8f7bef0330e93b015050f4c8b23fc8184f4f6289f92c5"
+}
