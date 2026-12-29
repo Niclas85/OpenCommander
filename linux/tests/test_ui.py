@@ -4980,6 +4980,97 @@ def test_google_native_drag_offers_export_and_reenters_with_original(window, app
         QTest.mouseRelease(viewport, Qt.LeftButton)
 
 
+@pytest.mark.parametrize('route', ['toolbar', 'history', 'restart'])
+def test_cloud_drop_immediate_undo(window, app, monkeypatch, verified_cloud_preview, route):
+    from hashlib import sha256
+    from threading import Event, current_thread, main_thread
+    from PySide6.QtWidgets import QToolButton
+    from opencommander import transfer_store
+
+    left, right = window.panes
+    window.resize(1350, 850)
+    dest = right.directory / 'Destination'
+    dest.mkdir()
+    control = dest / 'Control.txt'
+    control.write_bytes(b'keep')
+    right.refresh()
+    wait(app, lambda: right.proxy.rowCount() == 1)
+    data = b'cloud drop'
+    entry = verified_cloud_preview.display('Example.bin', data)
+    # The simulated mount serves the same bytes as the provider listing.
+    entry.path.parent.mkdir(parents=True, exist_ok=True)
+    entry.path.write_bytes(data)
+    target = dest / entry.name
+    monkeypatch.setattr(window, 'transfer_mount_profiles', lambda _guards: [])
+    window.history_dock.hide()
+    hold, started, returned = Event(), Event(), Event()
+    original = transfer_store.probe_conflicts
+
+    def delayed(directory, names):
+        if not started.is_set():
+            started.set()
+            assert current_thread() != main_thread()
+            assert hold.wait(10)
+            returned.set()
+        return original(directory, names)
+
+    def drop():
+        point = right.table.viewport().mapToGlobal(right.table.visualRect(right.proxy.index(0, 0)).center())
+        viewport, drag = begin_file_drag(window, app)
+        move_file_drag(viewport, point, app)
+        assert drag.target[3] == dest
+        QTest.mouseRelease(viewport, Qt.LeftButton, pos=viewport.mapFromGlobal(point))
+        assert drag.finished and left.table.file_drag is None
+
+    def click(main, key):
+        button = next(b for b in main.toolbar.findChildren(QToolButton) if b.property('actionKind') == key)
+        assert button.isVisible() and button.isEnabled()
+        QTest.mouseClick(button, Qt.LeftButton)
+
+    result = QSignalSpy(window.operation_finished)
+    try:
+        if route != 'toolbar':
+            monkeypatch.setattr(transfer_store, 'probe_conflicts', delayed)
+            drop()
+            wait(app, started.is_set)
+            assert window.cancel_check_button.isVisible()
+            QTest.mouseClick(window.cancel_check_button, Qt.LeftButton)
+            assert not window.pending_transfer_checks and not target.exists() and not window.engine.history
+        drop()
+        wait(app, lambda: result.count() == 1)
+        assert result.at(0)[0] is None
+        assert sha256(target.read_bytes()).digest() == sha256(data).digest()
+    finally:
+        hold.set()
+    if route != 'toolbar':
+        wait(app, returned.is_set)
+        wait(app, lambda: not window.pool.activeThreadCount())
+        app.processEvents()
+    assert len(window.engine.history) == 1
+    assert not window.pending_transfer_checks and not window.engine.transfers.jobs()
+    main = window
+    if route == 'restart':
+        window.close()
+        wait(app, lambda: not window.isVisible())
+        main = MainWindow(window.state_dir, right.directory, right.directory)
+        main.show()
+        wait(app, lambda: main.isVisible() and main.engine.can_undo)
+    try:
+        if route == 'toolbar':
+            click(main, 'undo')
+        else:
+            click(main, 'history')
+            wait(app, lambda: main.history_dock.isVisible() and main.history_panel.cards)
+            QTest.mouseClick(main.history_panel.cards[0].undo_button, Qt.LeftButton)
+        wait(app, lambda: not main.busy and not target.exists())
+        assert sha256(control.read_bytes()).digest() == sha256(b'keep').digest()
+        assert sha256(entry.path.read_bytes()).digest() == sha256(data).digest()
+    finally:
+        if main is not window:
+            main.close()
+            wait(app, lambda: not main.isVisible())
+
+
 @pytest.mark.parametrize('kind,scenario', [('drive', 'file'), ('onedrive', 'file'), ('dropbox', 'folder'),
                                          ('pcloud', 'move-back'), ('iclouddrive', 'changed'),
                                          ('onedrive', 'changed-after-export'), ('onedrive', 'cancel')])

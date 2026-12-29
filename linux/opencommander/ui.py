@@ -2425,6 +2425,7 @@ class MainWindow(QMainWindow):
             self.status.setText(str(error))
             return
         mounted_target = remote_location(directory)
+        cloud_drop = drop is not None and bool(cloud_sources)
         online_target = bool(verified_target or mounted_target)
         if drop is None:
             try:
@@ -2509,7 +2510,9 @@ class MainWindow(QMainWindow):
         names = [path.name for path in paths if path != directory / path.name]
         if not names and not verified_target:
             return schedule({})
-        if not online_target:
+        # A cloud drop may wait on local storage too. Use the same cancellable
+        # check as online destinations so a second drop can supersede it.
+        if not online_target and not cloud_drop:
             try:
                 conflicts = probe_conflicts(directory, names)
             except OSError as error:
@@ -2527,6 +2530,8 @@ class MainWindow(QMainWindow):
             self.cancel_check_button.show()
         self.status.setText(self.tr_key('checking_destination_names'))
         def probe():
+            if not online_target:
+                return probe_conflicts(directory, names), None, {}
             binding, provider = (cloud_targets.conflicts(self, verified_target, directory, names, stop)
                                  if verified_target else (None, {}))
             local = invoke('transfer-conflicts', dict(directory=str(directory), names=names)) if mounted_target else {}
