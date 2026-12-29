@@ -71,11 +71,11 @@ in einem frischen Prozess bestätigten nur die unveränderte Kontrolle.
 
 | Anbieter | Datei und Ordner | Kontrolle | Kontoname | Gesamt, belegt, frei | Browser und Wiederherstellung |
 | --- | --- | --- | --- | --- | --- |
-| Google Drive | bestätigt | identisch | erhalten | alle drei | offen |
-| OneDrive | bestätigt | identisch | erhalten | alle drei | offen |
-| Dropbox | bestätigt | identisch | erhalten | alle drei | offen |
+| Google Drive | bestätigt | identisch | erhalten | alle drei | bestätigt am 29.12. |
+| OneDrive | bestätigt | identisch | erhalten | alle drei | bestätigt am 29.12. |
+| Dropbox | bestätigt | identisch | erhalten | alle drei | bestätigt am 29.12. |
 | iCloud Drive | bestätigt | identisch | erhalten | nicht verfügbar | offen |
-| pCloud EU | bestätigt | identisch | erhalten | alle drei | offen |
+| pCloud EU | bestätigt | identisch | erhalten | alle drei | bestätigt am 29.12. |
 
 Beim ersten iCloud-Upload fehlte die Datei im Ordner. Der Treiber ergänzte
 nur diese Datei und bestätigte alle drei Inhalte vor der Papierkorbaktion.
@@ -115,9 +115,32 @@ lesend geprüft. Die Abfrage löschte keine weiteren Objekte.
 | Datei im Testordner | `ed124f42e03c68784fcb884969505567116bb5498e5ffa0b18be13782bcf648e` |
 | Kontrolle | `a986223c93efbec64bd4d463949d0bee218e20a391356cd1cd4781187a7a0337` |
 
-**Gesamtstatus bleibt offen.** Für die Nachweise im Anbieter-Papierkorb und
-die Wiederherstellung der aktuellen Objekte fehlt eine bedienbare angemeldete
-Browsersitzung. Kontrollobjekte und Testordner verbleiben für die Prüfung.
+## Live-Wiederherstellung am 29. Dezember 2026
+
+TRASH-11, Nachprüfung des Quell-App-Laufs vom 28. Dezember auf
+`c72e7d3cba7e2a58bd7d11cf4e6827e43856a147`. Keine erneute Löschung.
+Die Kennung stammte aus dem privaten Testprotokoll live-evidence.json.
+Nur die zugehörigen Testobjekte wurden im jeweiligen Web-Papierkorb ausgewählt.
+Die anschliessende Inhaltsprüfung erfolgte über den jeweiligen Online-Zugang,
+getrennt vom Browser. Sie prüft keine automatische Aktualisierung der Paket-GUI.
+
+| Dienst | Browserbefund | Rücklesen im ursprünglichen Testverzeichnis |
+| --- | --- | --- |
+| Dropbox | Datei und Ordner ausgewählt, Dialog mit Member.txt, drei Elemente wiederhergestellt | 3/3 SHA-256 identisch |
+| Google Drive | Zwei ausgewählte Elemente als wiederhergestellt bestätigt | 3/3 SHA-256 identisch |
+| pCloud EU | Member.txt im Papierkorb sichtbar, zweimal 1/1 wiederhergestellt | 3/3 SHA-256 identisch |
+| OneDrive | Zwölf ausgewählte Elemente wiederhergestellt, einschliesslich beider Fünfergruppen | 3/3 SHA-256 identisch, Zusatzprüfung unten |
+| iCloud Drive | Browser zeigt «Anmelden» | Nur die unveränderte Kontrolle bestätigt. Wiederherstellung offen |
+
+Für alle vier vollständigen Hauptvergleiche stimmen File.txt, Folder/Member.txt
+und die unmarkierte Kontrolle mit den drei oben dokumentierten SHA-256-Werten
+des Hauptlaufs überein. In beiden OneDrive-Serien lagen Batch0 bis Batch4
+mit je einer Member.txt wieder am Ausgangsort. Alle zehn Inhalte entsprechen
+dem Muster aus Ordnerindex, Leerzeichen und jeweiliger Laufkennung.
+Das Muster wurde anhand der ersten wiederhergestellten Datei rekonstruiert.
+Für diese zehn Unterdateien liegen keine unabhängigen Vorher-Hashes vor.
+Die zweite Kontrolle stimmt mit dem dokumentierten SHA-256 des Fünfernachtests
+überein. Echte Sync-Clients und die iCloud-Wiederherstellung bleiben offen.
 Die [älteren Nachweise](abnahme-723/linux-723.md) zu Sync, Browser und
 Wiederherstellung gelten für die dort genannten Builds.
 
@@ -303,7 +326,7 @@ Beide offenen Namen blieben gespeichert. Das Paket beendete sich regulär.
 Die Kartenbeschriftung wurde visuell geprüft, da die Bedienungshilfe bloss
 den Listentitel meldete. SHA-256 des Bildausschnitts
 `9a83c903f9698eac86faebb3d346f36b2cabe0abe6be14f1f2fef2f1af3ebc23`.
-Die Wiederherstellung der Live-Objekte im Browser bleibt offen.
+Zum späteren Live-Nachweis siehe die Wiederherstellung am 29. Dezember.
 
 **START-03 mit Nautilus bestanden.** Der ältere
 [Linux-Lauf mit Thunar](https://github.com/Niclas85/OpenCommander/actions/runs/52344716338/job/161896733017)
@@ -392,7 +415,7 @@ Die [Historie](linux-paritaet-2026-12-28/trash11-history.png) und
 hiess. Der lokale Testempfänger bestätigte exakt die öffentliche Adresse
 `https://www.icloud.com/iclouddrive/`. Der Verlauf blieb unverändert.
 Keine neue Live-Löschung. Die App kann das im Browser angemeldete Konto
-nicht prüfen. Die Wiederherstellung der Live-Objekte bleibt offen.
+nicht prüfen. Die iCloud-Wiederherstellung bleibt offen.
 
 ## AUTH-07 und AUTH-12 beim Beenden
 
@@ -1107,6 +1130,5 @@ beide Bereiche und der Baum wieder vollständig. Die Historie enthielt nur
 die zwei bestätigten Einträge ohne lokale Sicherung oder lokale Rücknahme.
 Die drei OneDrive-Wege bestanden auch im Offscreen-Modus der CI.
 
-Keine zusätzlichen Cloud-Objekte gelöscht. Die Browserprüfung, die
-Wiederherstellung samt Unterdateien und die Inhaltsprüfung am echten
-Dienst bleiben je Anbieter offen. Dieser Quellnachweis hat keine Paket-SHA.
+Keine zusätzlichen Cloud-Objekte gelöscht. Die spätere Browserprüfung vom
+29. Dezember ist oben separat dokumentiert. Dieser Quellnachweis hat keine Paket-SHA.

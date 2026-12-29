@@ -1,11 +1,19 @@
 # OpenCommander Linux – Cloud-Fortschritt
 
+## 29. Dezember 2026
+
+[TRASH-11 im Browser](docs/linux-paritaet-2026-12-28.md#live-wiederherstellung-am-29-dezember-2026)
+ist für Dropbox, Google Drive, OneDrive und pCloud EU mit wiederhergestellter
+Datei, Ordnerinhalt und unveränderter Kontrolle belegt. Beide OneDrive-Serien
+mit je fünf Ordnern sind wieder vorhanden. iCloud verlangt im Browser eine
+Anmeldung. Die App-Verbindung konnte die Kontrolle weiterhin lesen.
+
 ## Linux-Abgleich vom 28. Dezember 2026
 
 [TRASH-11 nach der Wiederherstellung](docs/linux-paritaet-2026-12-28.md#trash-11-nach-wiederherstellung-mit-unveränderter-anbieter-id)
 auf 1ace7aae. Nach bestätigtem Verschwinden zeigt die nächste Aktualisierung
 auch wiederhergestellte Objekte mit unveränderter ID. 15 X11-Prüfungen mit
-simulierten Anbieterantworten bestanden. Der Browsernachweis bleibt getrennt offen.
+simulierten Anbieterantworten bestanden. Der Browsernachweis folgt separat im Nachtrag vom 29. Dezember.
 
 [NAV-10](docs/linux-paritaet-2026-12-28.md#nav-10-und-reg-nav-04-bei-ausgeblendeten-schaltflächen) auf b3fc31ca. Nach Abbruch oder Wiederholung bleibt die aktive Seite erhalten. Der installierte französische Dialog öffnete den nächsten Ordner auf der richtigen Seite. Die verzögerte Antwort wurde im Qt-Test geprüft.
 
@@ -88,7 +96,7 @@ von Anbieter-Papierkorb und Wiederherstellung offen.
 Der [direkte Anbieternachweis](docs/linux-paritaet-2026-12-28.md#direkte-anbieternachweise-für-trash-11)
 bestätigt für Google Drive die Papierkorbmarkierung samt Unterdatei und
 SHA-256 sowie für Dropbox die zwei gelöschten QA-Pfade. Die Wiederherstellung
-und der Browsernachweis stehen weiterhin aus.
+und der Browsernachweis folgten am nächsten Tag.
 
 Im privaten amd64-Paket zum Quellstand `e11d77c4` zeigten alle fünf
 Online-Orte über das Kontextmenü den Kontonamen und den aktiven Status.
