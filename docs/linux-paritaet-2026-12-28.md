@@ -17,8 +17,29 @@ Vier automatisierte Fälle in `test_icloud_pane_revision_survives_until_trash`
 decken unveränderte, geänderte und fehlende Version sowie Abbruch ab.
 `test_icloud_pane_passes_displayed_version_to_trash` bestätigte die Übergabe
 der ausgewählten Version im Qt-Fenster mit simulierter Anbieterantwort bis
-zur Bestätigung. Alle fünf bestanden. Der installierte Paketstand dieser
-Änderung bleibt separat zu prüfen. Die 179 Abschlüsse und 12 Ausnahmen bleiben erhalten.
+zur Bestätigung. Alle fünf bestanden. Die 179 Abschlüsse und 12 Ausnahmen bleiben erhalten.
+
+## TRASH-11 Paket be63d3ab
+
+Linux x86_64 0.3.25rc15, lokaler Build `be63d3abcc815616cd4aa09fda504ff0b934c9ae`,
+identischer Quellbaum auf GitHub `a323d68409423253db82fe732cb6ada6bb2334ad`.
+SHA-256 des geprüften Archivs `15ef62f35944fa725b2746f078abc14d0fbd42d724f0b823ce671e40840bdb95`.
+Lokaler Prüfbuild ohne eingebettete OAuth-Clients. Keine Veröffentlichung.
+
+- SHA256SUMS und obligatorische Paketprüfung bestanden. Im privaten X11-Profil
+  registrierte install-local.sh den Starter. Die daraus gestartete Anwendung
+  zeigte links und rechts die zugehörige Testdatei. Der erste Schliessversuch
+  betraf die Frage nach dem Standard-Dateimanager. Nach Abbrechen dieser Frage
+  und Fokusprüfung schloss Alt+F4 das Hauptfenster mit Exitcode 0.
+- Separater Qt-Test mit den aus der ausführbaren Datei geladenen PyInstaller-Modulen
+  und einer bestehenden iCloud-Sitzung im temporären Profil. In der Dateiliste
+  wurden zwei eigene Dateien und ein Ordner ausgewählt. Alle drei Kennungen
+  entsprachen den gesicherten Test-IDs. Die unabhängige Apple-Vorprüfung bestätigte
+  alle drei angezeigten Versionen. Der Test fing die Bestätigung ab und führte
+  keinen Schreibvorgang aus.
+- Nur die Mount-Erkennung war für den Online-Ort simuliert. Der vollständige
+  Pfad in der gestarteten App mit echtem FUSE bleibt offen. Die aktuelle
+  Sitzung hat NoNewPrivs=1. Dieser Nachweis umfasst keine neue OAuth-Anmeldung.
 
 ## TRASH-11 Versionsprüfung bei iCloud
 
