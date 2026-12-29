@@ -233,7 +233,7 @@ class HistoryCard(QWidget):
         if operation.get('blocked_key') or operation['label'] == 'scp_upload':
             self.undo_button.hide()
         elif provider_trash:
-            self.undo_button.hide()
+            self.undo_button.setVisible(main.engine.can_undo_provider_trash(operation))
             kind = operation.get('provider')
             address = WEBSITES.get(kind)
             if address:

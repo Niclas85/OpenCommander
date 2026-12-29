@@ -426,6 +426,11 @@ def execute(main, profile, entries, engine, *, acknowledged=None):
     if kind == 'iclouddrive':
         from . import icloud_batch_rename as apple
         apple_plan = apple.prepare_trash(scope, targets, engine.check_cancel)
+    native_drive = (sys.platform == 'linux' and kind == 'drive' and not profile.get('external') and
+                    all(entry.google_native for _, entry in targets))
+    if native_drive:
+        from .google_documents import definition
+        from .google_relocation import trash_native
 
     flags = {'drive': ['--drive-use-trash=true'], 'onedrive': ['--onedrive-hard-delete=false']}.get(kind, [])
     operation = engine.begin('provider_trash')
@@ -433,6 +438,14 @@ def execute(main, profile, entries, engine, *, acknowledged=None):
     if name := place_name(profile):
         operation['trash_place'] = name
         operation['trash_root'] = str(root)
+
+    def prepare_mutation():
+        if not operation['records']:
+            # A lost first reply is ambiguous too. Persist the planned
+            # selection before the provider can change anything.
+            engine.prepare_provider_trash(operation, [item.name for _, item in targets])
+        engine.check_cancel()
+
     try:
         for relative, entry in targets:
             engine.check_cancel()
@@ -443,14 +456,15 @@ def execute(main, profile, entries, engine, *, acknowledged=None):
             engine.check_cancel()
             if configuration_digest(config, account_remote, kind) != digest:
                 raise SafetyError(CHANGED)
-            if not operation['records']:
-                # A lost first reply is ambiguous too. Persist the planned
-                # selection before the provider can change anything.
-                engine.prepare_provider_trash(operation, [item.name for _, item in targets])
-                engine.check_cancel()
+            drive_proof = None
+            if native_drive:
+                drive_proof = trash_native(engine, definition(main, entry),
+                                           keyring=bool(profile.get('cloud_keyring')), prepare=prepare_mutation)
+            else:
+                prepare_mutation()
             if kind == 'iclouddrive':
                 apple.move_to_trash(*apple_plan[relative])
-            else:
+            elif not native_drive:
                 if entry.directory:
                     command = ['rc', '--loopback', '--', 'operations/purge', 'fs=' + scope['remote'], 'remote=' + relative]
                 else:
@@ -472,7 +486,7 @@ def execute(main, profile, entries, engine, *, acknowledged=None):
                 acknowledged(entry.path)
             if listings := getattr(main, 'cloud_listings', None):
                 listings.note_provider_trash(entry.path, entry.cloud_stamp)
-            engine.record_provider_trash(operation, entry.path, PROVIDER_NAMES[kind])
+            engine.record_provider_trash(operation, entry.path, PROVIDER_NAMES[kind], drive_proof=drive_proof)
     except (SafetyError, cloud_listing.CloudError, Cancelled) as error:
         confirmed = len(operation['records'])
         if not confirmed:

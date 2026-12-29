@@ -49,8 +49,9 @@ class FakeDrive:
         if not relative:
             return [dict(Name=name, Path=name, ID=identifier, IsDir=True, Size=-1)
                     for name, identifier in self.folders.items()]
-        rows = [self.row()] if self.document['parents'][0]['id'] == self.folders[relative] else []
-        if self.collision and relative == 'right':
+        rows = [self.row()] if (self.document['parents'][0]['id'] == self.folders[relative]
+                                and not self.document['labels']['trashed']) else []
+        if self.collision == relative or (self.collision is True and relative == 'right'):
             rows.append(dict(Name='Plan.docx', Path='Plan.docx', ID='binary_other_id', IsDir=False, Size=3))
         return rows
 
@@ -61,7 +62,7 @@ class FakeDrive:
         assert resource == 'files/' + self.document['id']
         if body is not None:
             assert etag == self.document['etag'] and query['modifiedDateBehavior'] == 'noChange'
-            assert all(key == 'title' for key in body)
+            assert set(body) <= {'title', 'labels'}
             assert query['supportsAllDrives'] == 'true'
             self.patches.append((dict(query), dict(body)))
             if 'removeParents' in query:
@@ -70,6 +71,9 @@ class FakeDrive:
             if 'title' in body:
                 self.document['title'] = body['title']
                 self.document['etag'] = '"revision-' + str(len(self.patches) + 1) + '"'
+            if 'labels' in body:
+                assert set(body['labels']) == {'trashed'}
+                self.document['labels'].update(body['labels'])
             self.document['version'] = str(int(self.document['version']) + 1)
             if self.lose_response:
                 self.lose_response = False
@@ -175,6 +179,80 @@ def test_native_move_keeps_an_existing_binary_of_the_same_name(native_drive, tmp
     assert operation['records'][0]['destination'] == str(tmp_path / 'right/Plan (2).docx')
     engine.undo(operation['id'])
     assert drive.collision and len(drive.patches) == 2 and not engine.history
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux managed Drive trash')
+@pytest.mark.parametrize('scenario', ['restart', 'occupied', 'edited', 'replaced_parent', 'different_account',
+                                      'lost_restore_reply'])
+def test_native_trash_undo_uses_provider_identity_after_restart(native_drive, tmp_path, scenario):
+    drive, engine = native_drive
+    selection = drive.selection()
+    operation = engine.begin('provider_trash')
+    operation['provider'] = 'drive'
+    engine.prepare_provider_trash(operation, ['Plan.docx'])
+    proof = google_relocation.trash_native(engine, selection)
+    engine.record_provider_trash(operation, tmp_path/'left/Plan.docx', 'Google Drive', drive_proof=proof)
+    engine.finish(operation)
+    assert drive.document['labels']['trashed'] and engine.can_undo
+    assert 'fixture-original-token' not in engine.history_file.read_text()
+    drive.write_token('fixture-refreshed-token')
+    reopened = FileEngine(engine.state_dir)
+    assert reopened.can_undo
+    if scenario == 'occupied':
+        drive.collision = 'left'
+    if scenario == 'edited':
+        drive.document['version'] = str(int(drive.document['version']) + 1)
+    if scenario == 'replaced_parent':
+        drive.folders['left'] = 'other_parent'
+    if scenario == 'different_account':
+        drive.account = 'different_account'
+    if scenario in ('occupied', 'edited', 'replaced_parent', 'different_account'):
+        with pytest.raises(SafetyError):
+            reopened.undo(operation['id'])
+        assert len(drive.patches) == 1 and drive.document['labels']['trashed'] and reopened.history
+        return
+    if scenario == 'lost_restore_reply':
+        drive.lose_response = True
+        with pytest.raises(SafetyError):
+            reopened.undo(operation['id'])
+        reopened = FileEngine(engine.state_dir)
+    reopened.undo(operation['id'])
+    assert not reopened.history
+    assert [body for _,body in drive.patches] == [{'labels': {'trashed': True}}, {'labels': {'trashed': False}}]
+    assert drive.document['id'] == 'google_native_id' and drive.document['title'] == 'Plan'
+    assert drive.document['mimeType'] == 'application/vnd.google-apps.document'
+    assert drive.document['parents'] == [{'id': 'folder_left'}] and drive.document['modifiedDate'] == drive.modified
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux managed Drive trash')
+def test_provider_trash_records_native_drive_receipt_only_after_confirmation(tmp_path, monkeypatch):
+    from opencommander.filesystem import Entry
+    from opencommander.online_ui import mount_path, private_config
+
+    profile = {'id': 'oc_drive', 'kind': 'drive', 'name': 'Drive fixture'}
+    main = SimpleNamespace(state_dir=tmp_path / 'state', online_profiles=[profile], external_cloud_profiles=[])
+    drive = FakeDrive(private_config(main.state_dir), monkeypatch)
+    root = mount_path(main.state_dir, profile['id'])
+    entry = Entry('Plan.docx', root/'left/Plan.docx', False,
+                  cloud_stamp=tuple(drive.selection()['stamp']), google_native=True)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: '/fixture/rclone')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', lambda *args, **kwargs: [drive.row()])
+    monkeypatch.setattr(cloud_trash.provider_process, 'run', lambda *args, **kwargs: pytest.fail('Path mutation'))
+    engine = FileEngine(main.state_dir)
+    drive.lose_response = True
+    with pytest.raises(SafetyError):
+        cloud_trash.execute(main, profile, [entry], engine)
+    pending, = engine.history
+    assert pending['trash_unconfirmed'] == [entry.name] and not pending['records'] and not engine.can_undo
+
+    drive.document['labels']['trashed'] = False
+    operation = cloud_trash.execute(main, profile, [entry], engine)
+    assert 'trash_unconfirmed' not in operation and engine.can_undo
+    record, = operation['records']
+    assert record['drive_trash']['after']['id'] == drive.document['id']
+    assert drive.document['labels']['trashed']
+    engine.undo(operation['id'])
+    assert not drive.document['labels']['trashed'] and engine.history == [pending]
 
 
 @pytest.mark.parametrize(('action', 'destination', 'title', 'parent'), [

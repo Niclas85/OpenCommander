@@ -571,24 +571,32 @@ class FileEngine:
                 operation.pop('trash_unconfirmed')
                 raise
 
-    def record_provider_trash(self, operation, source, provider):
-        # The provider owns the recovery item. Keep an audit entry without
-        # opening or copying the file or promising local Undo.
+    def record_provider_trash(self, operation, source, provider, *, drive_proof=None):
         with self.history_lock:
             pending = operation.get('trash_unconfirmed', ())
             if len(pending) > 1:
                 operation['trash_unconfirmed'] = pending[1:]
             else:
                 operation.pop('trash_unconfirmed', None)
-            operation['records'].append({'source': str(source), 'destination': provider,
-                                         'kind': 'provider_trash', 'backup': None,
-                                         'snapshot': None, 'reverted': False})
+            record = {'source': str(source), 'destination': provider,
+                      'kind': 'provider_trash', 'backup': None,
+                      'snapshot': None, 'reverted': False}
+            if drive_proof is not None:
+                record['drive_trash'] = drive_proof
+            operation['records'].append(record)
             self.save()
+
+    @staticmethod
+    def can_undo_provider_trash(operation):
+        return (sys.platform == 'linux' and operation.get('provider') == 'drive' and
+                not operation.get('trash_unconfirmed') and bool(operation['records']) and
+                all(record.get('drive_trash') for record in operation['records']))
 
     @property
     def can_undo(self):
         operation = self.undo_target()
-        return operation is not None and operation['label'] not in ('provider_trash', 'scp_upload')
+        return (operation is not None and operation['label'] != 'scp_upload' and
+                (operation['label'] != 'provider_trash' or self.can_undo_provider_trash(operation)))
 
     def check_cancel(self):
         if self.cancel.is_set():
@@ -1007,7 +1015,7 @@ class FileEngine:
         operation = self.undo_target(operation_id)
         if operation is None:
             return
-        if operation['label'] == 'provider_trash':
+        if operation['label'] == 'provider_trash' and not self.can_undo_provider_trash(operation):
             raise SafetyError('Wiederherstellung im Anbieter-Papierkorb. / Restore from the provider trash.')
         if operation['label'] == 'scp_upload':
             raise SafetyError('SCP-Upload kann nicht rückgängig gemacht werden. / An SCP upload cannot be undone.')
@@ -1222,6 +1230,10 @@ class FileEngine:
                               'Cannot undo. The server version cannot be verified.')
         for record in list(reversed(operation['records'])):
             self.check_cancel()
+            if operation['label'] == 'provider_trash':
+                from .google_relocation import restore_native_trash
+                restore_native_trash(self, operation, record)
+                continue
             if record.get('cross_cloud'):
                 from .cross_cloud_move import restore
                 restore(self, record)

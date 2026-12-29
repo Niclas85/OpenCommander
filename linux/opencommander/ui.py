@@ -3491,6 +3491,18 @@ class MainWindow(QMainWindow):
             operation_id = None
         if self.engine.history:
             operation = self.engine.undo_target(operation_id)
+            if operation and operation['label'] == 'provider_trash' and self.engine.can_undo_provider_trash(operation):
+                def restore_provider_objects():
+                    records = list(operation['records'])
+                    try:
+                        self.engine.undo(operation['id'])
+                    finally:
+                        if listings := getattr(self, 'cloud_listings', None):
+                            for record in records:
+                                if record not in operation['records']:
+                                    listings.note_provider_restore(Path(record['source']))
+                self.run_operation(restore_provider_objects)
+                return
             webdav_records = [
                 record for record in operation['records']
                 if 'webdav_rename' in record or (record.get('snapshot_version') == 3 and record['kind'] == 'move')

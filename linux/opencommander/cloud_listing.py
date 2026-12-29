@@ -350,6 +350,10 @@ class CloudListings:
         with self.lock:
             self.recently_trashed[path] = (time.monotonic() + 30, stamp, self.request_serial)
 
+    def note_provider_restore(self, path):
+        with self.lock:
+            self.recently_trashed.pop(path, None)
+
     def trash_snapshot(self, directory, digest, rows):
         with self.lock:
             now = time.monotonic()

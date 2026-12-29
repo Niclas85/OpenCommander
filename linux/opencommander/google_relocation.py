@@ -140,7 +140,7 @@ class DriveSession:
             prefix = part if not prefix else prefix + '/' + part
         return identifier
 
-    def revision(self, identifier, *, body=None, etag=None, parent_change=None):
+    def revision(self, identifier, *, body=None, etag=None, parent_change=None, trashed=False):
         if not object_id(identifier):
             raise SafetyError(cloud_trash.CHANGED)
         query = {'fields': FIELDS, 'supportsAllDrives': 'true'}
@@ -159,7 +159,8 @@ class DriveSession:
         if (row.get('id') != identifier or not isinstance(title, str) or not expected_mime or
                 not isinstance(current, str) or not re.fullmatch(r'"[!#-~]{1,1024}"', current) or
                 not isinstance(version, str) or not re.fullmatch(r'[0-9]{1,25}', version) or
-                not isinstance(modified, str) or not isinstance(labels, dict) or labels.get('trashed') is not False or
+                not isinstance(modified, str) or not isinstance(labels, dict) or
+                type(labels.get('trashed')) is not bool or (trashed is not None and labels['trashed'] is not trashed) or
                 (row.get('driveId') or row.get('teamDriveId') or '') != self.drive or
                 not isinstance(parents, list) or len(parents) != 1 or not isinstance(parents[0], dict) or
                 not object_id(parents[0].get('id'))):
@@ -167,8 +168,11 @@ class DriveSession:
         cloud_trash.relative_path(title)
         if '/' in title:
             raise SafetyError(cloud_trash.CHANGED)
-        return dict(id=identifier, title=title, mime=mime, etag=current, version=version,
-                    modified=modified, parent=parents[0]['id'])
+        revision = dict(id=identifier, title=title, mime=mime, etag=current, version=version,
+                        modified=modified, parent=parents[0]['id'])
+        if trashed is None:
+            revision['trashed'] = labels['trashed']
+        return revision
 
 
 def matching(rows, name):
@@ -235,6 +239,74 @@ def observe(engine, selection):
     before = session.revision(stamp[1])
     require_visible(session, selection['relative'], before)
     return session, before
+
+
+def same_trash_object(before, after):
+    return all(after[key] == before[key] for key in ('id', 'title', 'parent', 'mime', 'modified'))
+
+
+def change_trash(session, before, *, trashed):
+    if session.revision(before['id'], trashed=not trashed) != before:
+        raise SafetyError(cloud_trash.CHANGED)
+    after = session.revision(before['id'], body={'labels': {'trashed': trashed}},
+                             etag=before['etag'], trashed=trashed)
+    if (not same_trash_object(before, after) or int(after['version']) <= int(before['version'])):
+        raise SafetyError(UNCONFIRMED)
+    return after
+
+
+def trash_native(engine, selection, *, keyring=False, prepare=None):
+    google_documents.require_type(selection['stamp'], native=True)
+    session, before = observe(engine, selection)
+    if prepare is not None:
+        prepare()
+    after = change_trash(session, before, trashed=True)
+    return dict(selection=selection, identity=session.identity, after=after, keyring=keyring)
+
+
+def restore_native_trash(engine, operation, record):
+    proof = record['drive_trash']
+    selection = proof['selection']
+    google_documents.require_type(selection['stamp'], native=True)
+    if proof.get('keyring'):
+        from . import cloud_vault
+        identifier, _, prefix = selection['remote'].partition(':')
+        if prefix or Path(selection['config']) != cloud_vault.session_path(engine.state_dir, identifier):
+            raise SafetyError(cloud_trash.CHANGED)
+        cloud_vault.restore(engine.state_dir, {'id': identifier, 'kind': 'drive', 'cloud_keyring': True})
+    session = DriveSession(selection, engine)
+    if session.identity != proof['identity']:
+        raise SafetyError(cloud_trash.CHANGED)
+    saved = proof['after']
+    current = session.revision(saved['id'], trashed=None)
+    in_trash = current.pop('trashed')
+    relative = selection['relative']
+    parent_path, _, name = cloud_trash.relative_path(relative).rpartition('/')
+    if session.parent(parent_path) != saved['parent']:
+        raise SafetyError(cloud_trash.CHANGED)
+    if in_trash:
+        if current != saved or proof.get('restored'):
+            raise SafetyError(cloud_trash.CHANGED)
+        rows = session.siblings(parent_path)
+        if matching(rows, name) or matching(rows, saved['title']):
+            raise SafetyError(cloud_trash.CHANGED)
+        proof['undoing'] = True
+        engine.save()
+        current = change_trash(session, saved, trashed=False)
+        proof['restored'] = current
+        engine.save()
+    elif (current != proof.get('restored') and
+          not (proof.get('undoing') and not proof.get('restored') and same_trash_object(saved, current)
+               and int(current['version']) == int(saved['version']) + 1)):
+        raise SafetyError(cloud_trash.CHANGED)
+    require_visible(session, relative, current)
+    index = operation['records'].index(record)
+    operation['records'].pop(index)
+    try:
+        engine.save()
+    except Exception:
+        operation['records'].insert(index, record)
+        raise
 
 
 def export_identity(engine, selection):
