@@ -617,6 +617,16 @@ Der Paketnachtest nutzte kontrollierte Antworten ohne Dateiscan.
 Der Verbindungsdialog kann eine einzelne Datei von einem
 SCP-Server über ihren bekannten Pfad herunterladen. Im Paket
 waren Hostschlüsselprüfung, Leerzeichen im Dateinamen,
-Namenskonflikt und Rückgängig erfolgreich. SCP-Uploads und
-Wiederaufnahme bleiben offen.
+Namenskonflikt und Rückgängig erfolgreich. Der nachfolgende
+Upload-Nachtest ergänzt die Gegenrichtung. Wiederaufnahme
+über SCP bleibt offen.
 [Nachweis](docs/linux-paritaet-2026-12-28.md#scp-dateikopie-über-einen-bekannten-pfad).
+
+### Klassischer SCP-Upload unter Linux
+
+Einzeldateien lassen sich an einen bekannten SCP-Zielpfad senden.
+Eine mögliche Ersetzung erfordert eine Bestätigung. Der Pakettest
+prüfte Ablehnen, Senden, Rücklesen per SHA-256 und den
+Historieneintrag. Für fortsetzbare Serverübertragungen bleibt
+SFTP der unterstützte Weg.
+[Nachweis](docs/linux-paritaet-2026-12-28.md#scp-upload-mit-rückleseprüfung).

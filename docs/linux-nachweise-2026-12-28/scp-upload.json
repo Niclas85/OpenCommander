@@ -1,0 +1,15 @@
+{
+  "commit": "5871c1546579b0c0286286582a3a01775bcbe97f",
+  "package_sha256": "34dbf792c163f9925b76ea09e1566874a53ee33e547270fa50decefd38a3308d",
+  "application": "embedded Ubuntu Qt package under private X11",
+  "transport": "OpenSSH SCP over loopback, no SFTP subsystem",
+  "declined_confirmation_sent_nothing": true,
+  "accepted_confirmation": true,
+  "named_remote_file_replaced": true,
+  "readback_confirmed": true,
+  "source_unchanged": true,
+  "history_receipt": true,
+  "undo_not_offered": true,
+  "staging_cleaned": true,
+  "destination_sha256": "5df03b602b2be5ee52931d3ad85255b15869b9f0cef597d3b5b3bd91b8bbef80"
+}

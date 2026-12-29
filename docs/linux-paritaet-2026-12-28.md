@@ -4904,8 +4904,9 @@ seinen bestehenden Schlüsselzugang und verlangt einen bereits
 vertrauenswürdigen Hostschlüssel. Der Download wird zunächst in
 einem privaten Arbeitsordner empfangen. Anschliessend verwendet
 OpenCommander die lokale Kopierlogik mit Konfliktschutz und
-Historie. Der normale Verbindungsweg für Server-Dateilisten und
-Uploads ist SFTP. Upload und Wiederaufnahme über SCP sind noch offen.
+Historie. Der [SCP-Upload-Nachtest](#scp-upload-mit-rückleseprüfung)
+ergänzt die Gegenrichtung. Für Dateilisten und fortsetzbare
+Serverübertragungen verwendet OpenCommander SFTP.
 Zum Unterschied zwischen SFTP und dem klassischen SCP-Protokoll
 siehe das [OpenSSH-Handbuch](https://man.openbsd.org/scp.1).
 
@@ -4920,3 +4921,24 @@ gleichnamige Datei blieb bytegleich. Die SHA-256 der neuen
 Kopie stimmte. Einmal Rückgängig nahm sie wieder aus dem
 Zielordner, und der Download-Arbeitsordner war bereinigt.
 [Nachweis](linux-nachweise-2026-12-28/scp-download.json).
+
+### SCP-Upload mit Rückleseprüfung
+
+Der Linux-Verbindungsdialog kann eine einzeln gewählte lokale Datei
+per SCP an einen bekannten Zielpfad übertragen. Vor dem Senden weist
+die App auf die mögliche Ersetzung hin und verlangt eine ausdrückliche
+Bestätigung. Anschliessend liest sie die Zieldatei zurück und bestätigt
+den Vorgang erst nach erfolgreichem SHA-256-Vergleich. Die Historie
+enthält den bestätigten Upload mit Quell- und Zielangabe. Eine
+Rücknahme des entfernten Originals wird nicht angeboten.
+
+Das Ubuntu-Paket `5871c154` wurde gegen einen lokalen synthetischen
+SSH-Server ohne SFTP-Subsystem geprüft. «Nein» liess den bestehenden
+Testinhalt unverändert und löste keinen SCP-Befehl aus. Nach
+«Ja» ersetzte der Upload die vorgesehene Datei und die
+Rückleseprüfung bestätigte ihre Prüfsumme. Die lokale Quelle blieb
+bytegleich. Der Eintrag in der Historie bot kein Rückgängig an,
+und der Arbeitsordner wurde bereinigt. Zehn gezielte Prüfungen,
+Paketaudit und Startprüfung bestanden. Die Bestätigungsfrage ist
+in allen 20 App-Sprachen vorhanden.
+[Paketnachweis](linux-nachweise-2026-12-28/scp-upload.json).
