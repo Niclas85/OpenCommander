@@ -7,97 +7,93 @@ permissions:
 jobs:
   volume:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
           ref: 6c4470e04c15ceb80737ff33f118205bbb08d2bf
-      - name: Check explicit FTPS trust and two-way transfer in the Linux package
+      - name: Check private Snap startup and Secret Service across two local revisions
         env:
           OPENCOMMANDER_BUILD_COMMIT: 6c4470e04c15ceb80737ff33f118205bbb08d2bf
           OPENCOMMANDER_SMOKE_QPA_PLATFORM: xcb
         run: |
           set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends python3-pyftpdlib python3-openssl fuse3 gnome-keyring gir1.2-secret-1 imagemagick python3-venv python3-gi libegl1 libgl1 libxkbcommon0 libxcb-cursor0 libarchive13t64 libpulse0 ffmpeg xvfb xauth at-spi2-core openbox python3-pyatspi x11-utils xdotool dbus-x11
+          sudo apt-get install -y --no-install-recommends snapd dbus-user-session gnome-keyring gir1.2-secret-1 imagemagick python3-venv python3-gi libegl1 libgl1 libxkbcommon0 libxcb-cursor0 libarchive13t64 libpulse0 ffmpeg xvfb xauth at-spi2-core openbox python3-pyatspi x11-utils xdotool dbus-x11
           scratch=$(mktemp -d "$RUNNER_TEMP/oc-qa.XXXXXXXX")
           xvfb-run -a --server-args="-screen 0 1440x900x24" ./linux/build.sh >"$scratch/build.log" 2>&1 || { tail -20 "$scratch/build.log"; exit 1; }
           sha256sum linux/artifacts/*.tar.gz
-          tar -xzf linux/artifacts/*.tar.gz -C "$scratch"
-          export XDG_CONFIG_HOME="$scratch/config" XDG_DATA_HOME="$scratch/data"
-          mkdir "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
-          "$scratch/opencommander/install-local.sh"
-          export PATH="$(linux/.venv/bin/python linux/tests/install_runtime.py):$PATH"
-          cp linux/tests/{desktop_sftp.py,desktop_acceptance.py,desktop_drag.py,run-desktop-sftp.sh} "$scratch/"
-          sed -i '/^cd "\$fixture"/a sudo -n install -d -o ocqa-client -m 0700 "$fixture/runtime"' "$scratch/run-desktop-sftp.sh"
-          sed -i 's/-u ocqa-client env PATH=/-u ocqa-client env XDG_RUNTIME_DIR="$fixture\/runtime" PATH=/' "$scratch/run-desktop-sftp.sh"
-          python3 - "$scratch/desktop_sftp.py" <<'PY'
+          sudo snap wait system seed.loaded
+          if snap list opencommander >/dev/null 2>&1; then exit 1; fi
+          test "$(cat /sys/module/apparmor/parameters/enabled)" = Y
+          snap debug confinement | grep -x strict
+          bash release/linux/build-snap.sh linux/artifacts/*.tar.gz "$scratch"
+          file=$(realpath "$scratch"/*.snap)
+          sha256sum "$file"
+          for dep in core24 gnome-46-2404 mesa-2404; do
+            snap list "$dep" >/dev/null 2>&1 || sudo snap install "$dep"
+          done
+          sudo snap install --dangerous "$file"
+          sudo snap connect opencommander:password-manager-service
+          snap connections opencommander | grep -E '(password-manager-service|gnome-46-2404|gpu-2404)'
+          test -d /snap/opencommander/current/gnome-platform
+          sudo useradd --create-home --shell /bin/bash oc-snapqa
+          uid=$(id -u oc-snapqa)
+          sudo install -d -m0700 -o oc-snapqa "/run/user/$uid"
+          cd /
+          asqa() {
+            sudo -u oc-snapqa -H env XDG_RUNTIME_DIR="/run/user/$uid" PATH=/usr/bin:/bin:/snap/bin \
+              dbus-run-session -- bash -eu -s -- "$1" <<'TEST'
+          umask 077
+          head -c 24 /dev/urandom | base64 > "$XDG_RUNTIME_DIR/qa.unlock.tmp"
+          if test "$1" = first; then
+            mv "$XDG_RUNTIME_DIR/qa.unlock.tmp" "$XDG_RUNTIME_DIR/qa.unlock"
+          fi
+          gnome-keyring-daemon --unlock --components=secrets < "$XDG_RUNTIME_DIR/qa.unlock" >/dev/null
+          snap run --shell opencommander -c 'cat /proc/self/attr/current' | grep -F 'snap.opencommander.opencommander (enforce)'
+          export OC_STAGE="$1"
+          snap run --shell opencommander -c 'set -eu
+          export PYTHONPATH="$SNAP/gnome-platform/usr/lib/python3/dist-packages"
+          export GI_TYPELIB_PATH="$SNAP/gnome-platform/usr/lib/x86_64-linux-gnu/girepository-1.0"
+          /usr/bin/python3 -' <<'PY'
+          import json,os,subprocess
           from pathlib import Path
-          import sys
-          p=Path(sys.argv[1])
-          sh=p.with_name('run-desktop-sftp.sh')
-          script=sh.read_text()
-          script=script[:script.index('sudo -n useradd -M')] + script[script.index('sudo -n install -d -o ocqa-client -m 0755'):]
-          script=script.replace('ocqa-sftp -m 0755','ocqa-client -m 0755').replace(' /run/sshd','')
-          script=script[:script.index('secret=$(openssl')] + script[script.index("printf 'OpenCommander SFTP download"):]
-          script=script[:script.index('sudo -n ssh-keygen')] + script[script.index('cd "$fixture"'):]
-          sh.write_text(script)
-          s=p.read_text()
-          s=s[:s.index("    port = int(")]+"""    import threading
-              import secrets
-              from pyftpdlib.authorizers import DummyAuthorizer
-              from pyftpdlib.handlers import TLS_FTPHandler as FTPHandler
-              from pyftpdlib.servers import FTPServer
-              secret = secrets.token_hex(16)
-              auth = DummyAuthorizer()
-              auth.add_user('ocqa-ftp',secret,str(remote.parent),perm='elradfmwMT')
-              cert,key_path=Path.home()/'cert.pem',Path.home()/'key.pem'
-              subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=localhost','-addext','subjectAltName=IP:127.0.0.1','-keyout',key_path,'-out',cert],check=True,capture_output=True)
-              FTPHandler.authorizer = auth
-              FTPHandler.certfile=str(cert)
-              FTPHandler.keyfile=str(key_path)
-              FTPHandler.tls_control_required=True
-              FTPHandler.tls_data_required=True
-              ftp = FTPServer(('127.0.0.1',0),FTPHandler)
-              port = ftp.socket.getsockname()[1]
-              threading.Thread(target=ftp.serve_forever,daemon=True).start()
-          """+s[s.index('    with tempfile.TemporaryDirectory'):]
-          s=s.replace("sftp://ocqa-sftp@", "ftps://ocqa-ftp@")
-          s=s[:s.index("        dialog = until('SSH identity")] + s[s.index("        until('SFTP folder opens"):]
-          s=s[:s.index("        trusted_hosts =")] + s[s.index("        mount, ="):]
-          transfers=s[s.index('        def copied('):s.index('        capture = output / \'SERVER-01-transfers')]
-
-          s=s[:s.index('        # The populated')]+"""        def enter(name,value):
-                      def field():
-                          return next((a for n,a in matching(name) if n.getRole()!=pyatspi.ROLE_LABEL and n.getState().contains(pyatspi.STATE_EDITABLE)),None)
-                      click(until(name+' field',field))
-                      print('Selected field',name,flush=True)
-                      key('ctrl+a')
-                      subprocess.run(['xdotool','type','--clearmodifiers','--file','-'],input=value,text=True,check=True,timeout=8)
-                  def attempt():
-                      enter('Password',secret)
-                      click(control('Connect and open',role=pyatspi.ROLE_PUSH_BUTTON)[1])
-                  attempt()
-                  control('Could not verify the FTPS certificate',contains=True)
-                  assert not any(m.is_mount() for m in (root / 'profile-online-mounts').glob('oc_*'))
-                  print('Untrusted loopback certificate rejected before mounting',flush=True)
-                  enter('CA certificate (optional PEM)',str(cert))
-                  attempt()
-          """+s[s.index("        until('SFTP folder opens"):]
-          s=s.replace("        start(stack, ['openbox']", """        subprocess.run(['gnome-keyring-daemon','--unlock','--components=secrets'],input=os.urandom(16).hex().encode(),capture_output=True,check=True,timeout=8)
-                  start(stack, ['openbox']""")
-          s=s[:s.index('        report.update(fingerprint')] + """
-                  assert sum(' - fuse.rclone ' in l for l in Path('/proc/self/mountinfo').read_text().splitlines())==1
-                  print('FTPS mounted with private CA',flush=True)
-          """ +transfers+"""        print('FTPS upload and download verified',after,flush=True)
-                  ftp.close_all()
-
-          """+s[s.index('def main():'):]
-          s=s.replace('SFTP transfer stopped','FTP transfer stopped').replace('SFTP folder opens','FTP folder opens')
-          p.write_text(s.replace("'SERVER-01'","'SERVER-07'"))
-          compile(p.read_text(),str(p),'exec')
+          env=os.environ
+          print("Confined revision",env["SNAP_REVISION"],flush=True)
+          bridge=Path(env["SNAP"])/"usr/lib/opencommander/_internal/opencommander/secret_bridge.py"
+          scope=Path(env["SNAP_USER_COMMON"])/"keyring"/"qa"
+          def request(action,profile,**kwargs):
+              body=dict(state=str(scope),profile=profile,action=action,**kwargs)
+              proc=subprocess.run(["/usr/bin/python3",str(bridge)],input=json.dumps(body),text=True,capture_output=True,timeout=20)
+              assert proc.returncode==0,action
+              data=json.loads(proc.stdout)
+              assert "error" not in data,action
+              return data["result"]
+          for name in ("cloud-oc_snapqa","oc_snapqa"):
+              sample="synthetic-"+name
+              if env["OC_STAGE"]=="first":
+                  assert request("store",name,secret=sample)
+              assert request("lookup",name)==sample
+              if env["OC_STAGE"]=="second":
+                  assert request("clear",name)
+                  assert request("lookup",name) is None
+          print("Two synthetic keyring entries verified",env["OC_STAGE"])
           PY
-          appdir=$(mktemp -d /tmp/oc-fuse-app.XXXXXXXX)
-          tar -xzf linux/artifacts/*.tar.gz -C "$appdir"
-          bash "$scratch/run-desktop-sftp.sh" "$appdir/opencommander/opencommander" linux/artifacts/*.tar.gz "$scratch/output"
+          timeout 70 xvfb-run -a -s "-screen 0 1440x900x24" snap run opencommander --smoke-test --smoke-report "$HOME/snap/opencommander/common/qa-result.json"
+          python3 - "$HOME/snap/opencommander/common/qa-result.json" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1]))
+          print(data)
+          assert data["ok"] and data["gui_copy"] and data["image"]
+          PY
+          TEST
+          }
+          before=$(readlink /snap/opencommander/current)
+          asqa first
+          sudo snap install --dangerous "$file"
+          test "$(readlink /snap/opencommander/current)" != "$before"
+          snap connections opencommander | grep password-manager-service
+          asqa second
+          echo "Snap local revisions $before to $(readlink /snap/opencommander/current)"
