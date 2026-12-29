@@ -4,8 +4,11 @@
 
 **Ubuntu-Abnahme — 179 abgeschlossene Hauptfälle, 12 Ausnahmen.**
 Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
-ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
-Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
+ist der Ausgangsstand. Nachtests decken geänderte Funktionen und direkt
+betroffene Abläufe ab. Vorhandene gleichwertige Nachweise werden übernommen.
+Die separate Regressionsliste mit 300 Einträgen dient dem Abgleich. Der
+Google-Drive-Upload mit 37 Dateien erreichte die Veröffentlichungsphase ohne
+bestätigten Abschluss. Dieser Lauf wird im aktuellen Prüfumfang nicht wiederholt.
 
 [Lokalisierte Hinweise im Google-Anmeldedialog](docs/linux-paritaet-2026-12-28.md#lokalisierte-hinweise-im-google-anmeldedialog) – Die Standard- und Expertenhinweise sind in allen 20 Oberflächensprachen verfügbar. Der Paketnachtest bestätigte die Bedienbarkeit bei 150 Prozent.
 
@@ -856,5 +859,8 @@ beim Wiederholen. Der zweite Veröffentlichungsfall verwendete
 einen Dateisystemadapter. Die bereits sichtbare Datei behielt
 ihre ID und ihre Prüfsumme. Der konfliktfreie Kontroll-Upload
 bestätigte die ID des aus dem Zwischenstand veröffentlichten
-Objekts. Der direkte Graph-HTTP-409-Nachweis bleibt offen.
+Objekts. Der direkte Graph-HTTP-409-Nachweis bleibt offen. Beim
+gezielten Nachtest für «Beide behalten» meldete die App einen
+FUSE-Fehler vor dem Dialog. Die temporären Testdaten wurden beim
+Anbieter wieder entfernt.
 [Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-07-onedrive-name-conflict.json).

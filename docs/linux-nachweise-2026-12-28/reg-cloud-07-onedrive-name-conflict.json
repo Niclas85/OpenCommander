@@ -33,5 +33,12 @@
       "staged_item_id_distinct": true
     },
     "status": "observed"
+  },
+  "keep_both_follow_up": {
+    "status": "blocked_before_dialog",
+    "tested_package_commit": "5a68f1d0041cb195f4e40cb6b239e6e93ab9110b",
+    "provider_fixture_created_and_removed": true,
+    "mount_established": false,
+    "app_status_category": "FUSE"
   }
 }
