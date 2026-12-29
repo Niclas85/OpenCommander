@@ -21,5 +21,22 @@
     "Folder/Nested.txt": "942089dd65c8bc70df52fc5f75d2d8fdb2fe82356de63904e720e2c426b89d35",
     "Keep.txt": "3eb1372b0716c7dd7b919373e6d01d1be0bc410e93eea96086a8e9cb21b905e9"
   },
-  "scope": "iCloud direct cloud location, actual FUSE mount and provider API restore"
+  "scope": "iCloud direct cloud location, actual FUSE mount and provider API restore",
+  "browser_follow_up": {
+    "result": "passed_live",
+    "surface": "Codex integrated browser, Apple iCloud Drive, Recently Deleted",
+    "source_commit_for_fixture_and_independent_verification": "02e8023734387f4ef00572d7ac7b6521ae6619ad",
+    "package_retest_performed": false,
+    "browser_paper_trail": "Both exact names visible in Recently Deleted, each restored with its own item action, folder view empty afterward.",
+    "restored_test_objects": 2,
+    "original_object_ids_preserved": true,
+    "folder_and_child_structure_preserved": true,
+    "control_identity_and_bytes_preserved": true,
+    "sha256": {
+      "file": "b6d24fdc9d21c111d0bdc38875b9ff9a6b244cf7fc4f1fb5514f8cec7d091b6a",
+      "nested_file": "e152a6da9e88b5510e07408531e075bcef7c7ca46535be07972ebeb8967abe32",
+      "control": "b8e17ad25aedd9c77ec1504e145ef9164d574ea5b38e538b81e0031a70ababb4"
+    },
+    "dedicated_test_fixture_removed_from_active_drive": true
+  }
 }

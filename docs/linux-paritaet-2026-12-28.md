@@ -156,11 +156,27 @@ stimmten mit dem Ausgangszustand überein. Die Kontroll-ID blieb gleich.
 Die Prüfung der Rückkehr erfolgte über Apples Schnittstelle. Ein
 [separater Nachtest](#wiederhergestellte-icloud-dateien-nach-app-neustart)
 bestätigte die Anzeige nach einem regulären App-Neustart. Der
-Browserweg bleibt offen.
+[separate Browsernachtest](#icloud-wiederherstellung-über-den-browser)
+bestätigte die Rückkehr einer weiteren Testdatei und eines Testordners.
 
 - Paket-SHA-256 `1853b1e037fee0adefe567350230bb247e3d15b9b8612b01f9ff0bf9973d3001`
 - [Prüfprotokoll mit den drei Inhaltsprüfsummen](linux-nachweise-2026-12-28/trash-11-icloud-fuse.json)
 - [Referenz zum Wiederherstellungsaufruf](https://pyicloud.readthedocs.io/en/latest/api/services/drive/#pyicloud.services.drive.DriveService.recover_items_from_trash)
+
+### iCloud-Wiederherstellung über den Browser
+
+Im angemeldeten Codex-Browser zeigte iCloud Drive unter «Zuletzt
+gelöscht» die zwei eindeutig benannten Testobjekte. Die Datei und
+der Ordner wurden jeweils über ihre eigene Wiederherstellungsaktion
+zurückgeholt. Danach waren beide aus «Zuletzt gelöscht» verschwunden.
+
+Eine unabhängige Anbieterabfrage bestätigte am ursprünglichen Ort die
+unveränderten Objekt-IDs, die Unterdatei des Ordners und alle drei
+SHA-256-Prüfsummen. Die Kontroll-Datei behielt ihre ID und Bytes. Der
+eigens erstellte Testordner wurde anschliessend aus dem aktiven
+iCloud Drive entfernt. Die bisherigen Paket- und FUSE-Prüfungen
+wurden für diesen Browsernachweis übernommen.
+[Browsernachweis](linux-nachweise-2026-12-28/trash-11-icloud-fuse.json).
 
 ### Wiederhergestellte iCloud-Dateien nach App-Neustart
 
