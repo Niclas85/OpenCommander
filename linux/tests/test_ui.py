@@ -2154,6 +2154,26 @@ def test_connections_keyboard_filter_tracks_refresh_and_opens_the_visible_match(
     wait(app, lambda: window.active.directory == directory)
 
 
+def test_all_five_setup_rows_start_matching_provider(window, app, monkeypatch):
+    from opencommander import integrations, online_ui
+    wait(app, lambda: not window.integration_scanning)
+    monkeypatch.setattr(integrations, 'invoke', lambda *_: [])
+    opened = []
+    monkeypatch.setattr(online_ui.OnlineDialog, 'next', lambda dialog: opened.append(dialog.provider.currentData()))
+    window.connections()
+    dialog = window.connections_dialog
+    wait(app, lambda: not dialog.pending)
+    for name, kind in [('Dropbox', 'dropbox'), ('Google Drive', 'drive'), ('pCloud', 'pcloud'),
+                       ('OneDrive', 'onedrive'), ('iCloud', 'iclouddrive')]:
+        dialog.search.setText(name)
+        assert dialog.selected()['id'] == 'setup:' + kind
+        dialog.open_button.click()
+        assert opened == [kind]
+        opened.clear()
+        window.online_dialog.close()
+    dialog.close()
+
+
 @pytest.mark.parametrize('language,dark', [('de', False), ('en', True)])
 def test_connections_group_cloud_folders_devices_and_servers(window, app, monkeypatch, language, dark):
     from PySide6.QtWidgets import QPushButton
@@ -2189,13 +2209,13 @@ def test_connections_group_cloud_folders_devices_and_servers(window, app, monkey
     rows = connection_rows(dialog, include_setup=True)
     sections = {item.data(connections_ui.GROUP_ROLE): item for index in range(dialog.items.count())
                 if (item := dialog.items.item(index)).data(Qt.UserRole) is None}
-    assert list(sections) == ['online', 'synced', 'devices', 'volumes', 'unmounted', 'servers']
+    assert list(sections) == ['setup', 'online', 'synced', 'devices', 'volumes', 'unmounted', 'servers']
     assert all(not (item.flags() & Qt.ItemIsSelectable) for item in sections.values())
-    assert set(rows) == {drive['id'], 'setup:onedrive', 'setup:iclouddrive', *(row['id'] for row in records)}
+    assert set(rows) == {drive['id'], 'setup:onedrive', 'setup:iclouddrive', 'setup:dropbox', 'setup:pcloud', *(row['id'] for row in records)}
     assert sum(item.data(Qt.UserRole)['path'] == str(synced) for item in rows.values()) == 1
 
     dialog.search.setText('icloud')
-    assert [key for key, item in sections.items() if not item.isHidden()] == ['online']
+    assert [key for key, item in sections.items() if not item.isHidden()] == ['setup']
     assert dialog.selected()['id'] == 'setup:iclouddrive'
     dialog.open_button.click()
     assert opened == ['iclouddrive']
@@ -16659,7 +16679,7 @@ def test_linux_sync_trash_navigation_never_deletes(window, monkeypatch, tmp_path
 
 
 @pytest.mark.skipif(__import__('sys').platform != 'linux', reason='Linux Secret Service')
-@pytest.mark.parametrize('action', ['retry', 'restart', 'closemain', 'closewizard', 'escape', 'abandon'])
+@pytest.mark.parametrize('action', ['retry', 'restart', 'closemain', 'closewizard', 'escape', 'abandon', 'switchprovider'])
 def test_keyring_retry_keeps_completed_browser_login(window, app, monkeypatch, tmp_path, action):
     from opencommander import online_ui, server_connections
     runtime = tmp_path / 'runtime-vault'
@@ -16693,6 +16713,14 @@ def test_keyring_retry_keeps_completed_browser_login(window, app, monkeypatch, t
     assert not dialog.provider.isEnabled()
     assert not dialog.login_button.isEnabled()
     assert dialog.next_button.isEnabled() and dialog.restart_button.isEnabled()
+    if action == 'switchprovider':
+        from opencommander.connections_ui import ConnectionsDialog
+        connections = ConnectionsDialog(window)
+        connections.start_new('drive')
+        connections.open_webdav_setup('davs://example.invalid/')
+        connections.open_server_setup('sftp://example.invalid/')
+        assert dialog.pending_keyring and dialog.provider.currentData() == 'dropbox'
+        assert len(calls) == 1 and stores == ['store']
     if action in ('closemain', 'closewizard', 'escape', 'abandon'):
         pending_config = dialog.config
         box = online_ui.QMessageBox

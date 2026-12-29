@@ -25,7 +25,7 @@ from .places_ui import local_provider_kind, provider_icon
 
 
 GROUP_ROLE = Qt.UserRole + 1
-GROUPS = ('online', 'synced', 'devices', 'volumes', 'unmounted', 'servers')
+GROUPS = ('setup', 'online', 'synced', 'devices', 'volumes', 'unmounted', 'servers')
 
 
 def connection_group(location):
@@ -33,7 +33,7 @@ def connection_group(location):
     identifier = location['id'].lower()
     kind = location['kind'].casefold()
     if location.get('setup_kind'):
-        return 'online'
+        return 'setup'
     if profile:
         return 'online' if profile['kind'] in CLOUD_KINDS else 'servers'
     if (kind in ('apple mobile device', 'mtp') or identifier.startswith(('afc:', 'mtp:', 'iphone:', 'gphoto2:'))):
@@ -351,6 +351,9 @@ class ConnectionsDialog(QDialog):
         self.search.clear()
         self.items.setFocus()
 
+    def group_title(self, group):
+        return self.main.tr_key('connection_add' if group == 'setup' else 'connection_group_' + group)
+
     def filter_connections(self):
         terms = self.search.text().casefold().split()
         first = None
@@ -361,7 +364,7 @@ class ConnectionsDialog(QDialog):
             if item.data(Qt.UserRole) is None:
                 sections.append(item)
                 continue
-            value = (item.text() + ' ' + self.main.tr_key('connection_group_' + group)).casefold()
+            value = (item.text() + ' ' + self.group_title(group)).casefold()
             item.setHidden(not all(term in value for term in terms))
             if not item.isHidden():
                 matching_groups.add(group)
@@ -516,7 +519,7 @@ class ConnectionsDialog(QDialog):
         saved_kinds = {profile['kind'] for profile in self.main.online_profiles}
         locations = [dict(id='setup:' + kind, name=names[kind], kind=names[kind], path='', mounted=False,
                           eject=False, unmount=False, setup_kind=kind, state='setup')
-                     for kind in ('onedrive', 'iclouddrive') if kind not in saved_kinds] + locations
+                     for kind in names if kind in CLOUD_KINDS and kind not in saved_kinds] + locations
         tr = self.main.tr_key
         listed_paths = native_paths | saved_roots
         places = getattr(self.main, 'local_cloud_places', ())
@@ -543,7 +546,7 @@ class ConnectionsDialog(QDialog):
         for group, rows in grouped.items():
             if not rows:
                 continue
-            section = QListWidgetItem(tr('connection_group_' + group))
+            section = QListWidgetItem(self.group_title(group))
             section.setFlags(Qt.NoItemFlags)
             section.setSizeHint(QSize(1, 23))
             font = section.font()
@@ -654,7 +657,7 @@ class ConnectionsDialog(QDialog):
             return
         self.main.online_locations()
         dialog = self.main.online_dialog
-        if not dialog.pending:
+        if not dialog.pending and not dialog.pending_keyring:
             dialog.start_new(kind)
             if kind in CLOUD_KINDS:
                 dialog.name.clear()
@@ -748,7 +751,7 @@ class ConnectionsDialog(QDialog):
             return
         self.main.online_locations()
         dialog = self.main.online_dialog
-        if not dialog.pending:
+        if not dialog.pending and not dialog.pending_keyring:
             dialog.start_new('webdav')
             url = address._replace(scheme='https' if address.scheme == 'davs' else 'http').geturl()
             dialog.server_form.host.setText(url)
@@ -763,7 +766,7 @@ class ConnectionsDialog(QDialog):
             return
         self.main.online_locations()
         dialog = self.main.online_dialog
-        if not dialog.pending:
+        if not dialog.pending and not dialog.pending_keyring:
             dialog.start_new(address.scheme)
             form = dialog.server_form
             form.host.setText(host)

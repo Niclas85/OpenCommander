@@ -4537,7 +4537,7 @@ class MainWindow(QMainWindow):
             return
         self.online_locations()
         dialog = self.online_dialog
-        if dialog.pending:
+        if dialog.pending or dialog.pending_keyring:
             return
         dialog.reload(select_id=profile['id'])
         if (dialog.saved.currentData() or {}).get('id') == profile['id']:
