@@ -4062,6 +4062,27 @@ def test_ftp_warning_uses_selected_language_and_cancels_by_default(window, app):
     dialog.close()
 
 
+@pytest.mark.parametrize('kind', ['sftp', 'ftps'])
+def test_server_protocol_help_follows_selected_language(window, kind):
+    from opencommander.i18n import desktop_locales
+
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.start_new(kind)
+    dialog.server_form.user.setText('fixture')
+    dialog.server_form.secret.setText('synthetic')
+    help_key = 'server_' + kind + '_help'
+    for language, catalog in desktop_locales().items():
+        window.language = language
+        dialog.retranslate_server_fields()
+        labels = catalog['messages']
+        assert dialog.help.text() == labels[help_key]
+        assert dialog.next_button.text() == labels['connection_connect']
+        assert dialog.server_form.user.text() == 'fixture'
+        assert dialog.server_form.secret.text() == 'synthetic'
+    dialog.close()
+
+
 @pytest.mark.parametrize('kind', ['ftp', 'sftp'])
 def test_server_account_change_preserves_original_location(window, app, monkeypatch, kind):
     import configparser

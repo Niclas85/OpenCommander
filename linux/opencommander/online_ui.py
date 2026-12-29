@@ -1317,12 +1317,14 @@ class OnlineDialog(QDialog):
         self.cancel_button.setText(self.main.tr_key('cancel'))
         self.server_form.retranslate()
         kind = self.provider.currentData()
-        if kind in ('ftp', 'webdav') and not self.connected_profile_id and not editing_login:
+        if kind in server.SERVER_KINDS and not self.connected_profile_id and not editing_login:
             self.translate_server_prompt(kind)
 
     def translate_server_prompt(self, kind):
         self.next_button.setText(self.main.tr_key('connection_connect'))
-        self.help.setText(self.main.tr_key('server_ftp_warning' if kind == 'ftp' else 'server_webdav_help'))
+        key = {'ftp': 'server_ftp_warning', 'ftps': 'server_ftps_help',
+               'sftp': 'server_sftp_help', 'webdav': 'server_webdav_help'}[kind]
+        self.help.setText(self.main.tr_key(key))
 
     def translate_name_fields(self, kind):
         self.name.setPlaceholderText(self.main.tr_key('cloud_display_name' if kind in BROWSER_CLOUDS else 'server_name'))
@@ -2071,18 +2073,8 @@ class OnlineDialog(QDialog):
             self.next_button.setText(self.main.tr_key('icloud_connect'))
             self.update_icloud_sms_button()
             self.help.setText(self.main.tr_key('icloud_help').format(sms=self.main.tr_key('icloud_sms')))
-        elif kind in ('ftp', 'webdav'):
+        elif kind in server.SERVER_KINDS:
             self.translate_server_prompt(kind)
-        else:
-            self.next_button.setText('Verbinden und öffnen' if self.de else 'Connect and open')
-            self.help.setText('Server, Benutzer und Anmeldung eingeben. SFTP ist verschlüsselt und unterstützt Passwort, SSH-Key und SSH-Agent. '
-                              'Verschlüsselte OpenSSH-Keys werden für eine Stunde im bestehenden SSH-Agent entsperrt. '
-                              'FTPS prüft TLS-Zertifikate; FTP ist unverschlüsselt. Reine SCP-Server ohne SFTP werden nicht unterstützt. '
-                              'Die Verbindung bleibt gespeichert; ohne Schlüsselbund wird die Anmeldung nach Neustart erneut abgefragt.' if self.de else
-                              'Enter server, user and credentials. SFTP supports password, private key or SSH agent. '
-                              'Encrypted OpenSSH keys are unlocked in your existing SSH agent for one hour. '
-                              'FTPS validates TLS certificates; FTP is unencrypted. SCP-only servers are unsupported. '
-                              'Connections are saved; credentials are requested again after restarting unless saved in the keyring.')
 
     def check_saved_cloud_match(self, value):
         from .cloud_account import matching_connection

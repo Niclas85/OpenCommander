@@ -409,7 +409,9 @@
         "google_setup_browser": "Melde dich im Browser mit deinem Google-Konto an. Öffne die gespeicherte Verbindung nach einem Neustart unter «Orte».",
         "google_setup_limit": "Wenn Google neue Anmeldungen begrenzt (Fehler 403), versuche es später erneut. Falls du eine eigene Google-Desktop-App verwaltest, kannst du sie unter «Erweitert» auswählen.",
         "google_setup_custom": "Gib die Client-Daten deiner Google-Desktop-App ein und melde dich dann im Browser an.",
-        "scp_confirm_upload": "Der SCP-Upload kann die Zieldatei ersetzen. OpenCommander kann den Upload nicht rückgängig machen. Datei nach {destination} hochladen?"
+        "scp_confirm_upload": "Der SCP-Upload kann die Zieldatei ersetzen. OpenCommander kann den Upload nicht rückgängig machen. Datei nach {destination} hochladen?",
+        "server_sftp_help": "Melde dich mit Passwort, SSH-Schlüssel oder SSH-Agent an.",
+        "server_ftps_help": "Melde dich mit Benutzername und Passwort an. FTPS prüft das TLS-Zertifikat des Servers."
       }
     },
     "en": {
@@ -820,7 +822,9 @@
         "google_setup_browser": "Sign in with your Google account in the browser. After a restart, open the saved connection under Locations.",
         "google_setup_limit": "If Google limits new sign-ins (error 403), try again later. If you manage your own Google desktop app, select it under Advanced.",
         "google_setup_custom": "Enter the client details for your Google Desktop app, then sign in in your browser.",
-        "scp_confirm_upload": "An SCP upload can replace the destination file. OpenCommander cannot undo the upload. Upload to {destination}?"
+        "scp_confirm_upload": "An SCP upload can replace the destination file. OpenCommander cannot undo the upload. Upload to {destination}?",
+        "server_sftp_help": "Sign in with a password, SSH key or SSH agent.",
+        "server_ftps_help": "Sign in with a username and password. FTPS verifies the server’s TLS certificate."
       }
     },
     "fr": {
@@ -1323,7 +1327,9 @@
         "google_setup_browser": "Connectez-vous à votre compte Google dans le navigateur. Après un redémarrage, ouvrez la connexion enregistrée dans Emplacements.",
         "google_setup_limit": "Si Google limite les nouvelles connexions (erreur 403), réessayez plus tard. Si vous gérez votre propre application de bureau Google, sélectionnez-la dans Options avancées.",
         "google_setup_custom": "Saisissez les identifiants client de votre application de bureau Google, puis connectez-vous dans le navigateur.",
-        "scp_confirm_upload": "Un envoi SCP peut remplacer le fichier de destination. OpenCommander ne peut pas annuler cet envoi. Envoyer vers {destination} ?"
+        "scp_confirm_upload": "Un envoi SCP peut remplacer le fichier de destination. OpenCommander ne peut pas annuler cet envoi. Envoyer vers {destination} ?",
+        "server_sftp_help": "Connectez-vous avec un mot de passe, une clé SSH ou un agent SSH.",
+        "server_ftps_help": "Connectez-vous avec un nom d’utilisateur et un mot de passe. FTPS vérifie le certificat TLS du serveur."
       }
     },
     "es": {
@@ -1797,7 +1803,9 @@
         "google_setup_browser": "Inicia sesión con tu cuenta de Google en el navegador. Después de reiniciar, abre la conexión guardada en Ubicaciones.",
         "google_setup_limit": "Si Google limita los nuevos inicios de sesión (error 403), vuelve a intentarlo más tarde. Si administras tu propia aplicación de escritorio de Google, selecciónala en Opciones avanzadas.",
         "google_setup_custom": "Introduce los datos de cliente de tu aplicación de escritorio de Google y luego inicia sesión en el navegador.",
-        "scp_confirm_upload": "Una subida por SCP puede reemplazar el archivo de destino. OpenCommander no puede deshacer la subida. ¿Subir a {destination}?"
+        "scp_confirm_upload": "Una subida por SCP puede reemplazar el archivo de destino. OpenCommander no puede deshacer la subida. ¿Subir a {destination}?",
+        "server_sftp_help": "Inicia sesión con una contraseña, una clave SSH o un agente SSH.",
+        "server_ftps_help": "Inicia sesión con un nombre de usuario y una contraseña. FTPS verifica el certificado TLS del servidor."
       }
     },
     "it": {
@@ -2271,7 +2279,9 @@
         "google_setup_browser": "Accedi con il tuo account Google nel browser. Dopo il riavvio, apri la connessione salvata in Posizioni.",
         "google_setup_limit": "Se Google limita i nuovi accessi (errore 403), riprova più tardi. Se gestisci una tua app desktop Google, selezionala nelle opzioni avanzate.",
         "google_setup_custom": "Inserisci i dati del client della tua app desktop Google, poi accedi nel browser.",
-        "scp_confirm_upload": "Il caricamento tramite SCP può sostituire il file di destinazione. OpenCommander non può annullare il caricamento. Caricare su {destination}?"
+        "scp_confirm_upload": "Il caricamento tramite SCP può sostituire il file di destinazione. OpenCommander non può annullare il caricamento. Caricare su {destination}?",
+        "server_sftp_help": "Accedi con una password, una chiave SSH o un agente SSH.",
+        "server_ftps_help": "Accedi con nome utente e password. FTPS verifica il certificato TLS del server."
       }
     },
     "pt": {
@@ -2745,7 +2755,9 @@
         "google_setup_browser": "Inicie sessão com a sua conta Google no navegador. Após reiniciar, abra a ligação guardada em Localizações.",
         "google_setup_limit": "Se a Google limitar novos inícios de sessão (erro 403), tente novamente mais tarde. Se gerir a sua própria aplicação de computador Google, selecione-a nas opções avançadas.",
         "google_setup_custom": "Introduza os dados do cliente da sua aplicação de computador Google e inicie sessão no navegador.",
-        "scp_confirm_upload": "Um envio por SCP pode substituir o ficheiro de destino. O OpenCommander não pode desfazer o envio. Enviar para {destination}?"
+        "scp_confirm_upload": "Um envio por SCP pode substituir o ficheiro de destino. O OpenCommander não pode desfazer o envio. Enviar para {destination}?",
+        "server_sftp_help": "Inicie sessão com uma palavra-passe, uma chave SSH ou um agente SSH.",
+        "server_ftps_help": "Inicie sessão com nome de utilizador e palavra-passe. O FTPS verifica o certificado TLS do servidor."
       }
     },
     "nl": {
@@ -3219,7 +3231,9 @@
         "google_setup_browser": "Meld je in de browser aan met je Google-account. Open na een herstart de opgeslagen verbinding onder Locaties.",
         "google_setup_limit": "Als Google nieuwe aanmeldingen beperkt (fout 403), probeer het later opnieuw. Beheer je een eigen Google-desktopapp, dan kun je die kiezen onder Geavanceerd.",
         "google_setup_custom": "Voer de clientgegevens van je Google-desktopapp in en meld je daarna aan in de browser.",
-        "scp_confirm_upload": "Een SCP-upload kan het doelbestand vervangen. OpenCommander kan de upload niet ongedaan maken. Uploaden naar {destination}?"
+        "scp_confirm_upload": "Een SCP-upload kan het doelbestand vervangen. OpenCommander kan de upload niet ongedaan maken. Uploaden naar {destination}?",
+        "server_sftp_help": "Meld je aan met een wachtwoord, SSH-sleutel of SSH-agent.",
+        "server_ftps_help": "Meld je aan met een gebruikersnaam en wachtwoord. FTPS controleert het TLS-certificaat van de server."
       }
     },
     "zh-Hans": {
@@ -3722,7 +3736,9 @@
         "google_setup_browser": "在浏览器中登录你的 Google 账号。重启后，在“位置”中打开已保存的连接。",
         "google_setup_limit": "如果 Google 限制新登录（错误 403），请稍后重试。如果你管理自己的 Google 桌面应用，可以在“高级”中选择它。",
         "google_setup_custom": "输入你的 Google 桌面应用客户端信息，然后在浏览器中登录。",
-        "scp_confirm_upload": "SCP 上传可能替换目标文件。OpenCommander 无法撤销此次上传。是否上传到 {destination}？"
+        "scp_confirm_upload": "SCP 上传可能替换目标文件。OpenCommander 无法撤销此次上传。是否上传到 {destination}？",
+        "server_sftp_help": "使用密码、SSH 密钥或 SSH 代理登录。",
+        "server_ftps_help": "使用用户名和密码登录。FTPS 会验证服务器的 TLS 证书。"
       }
     },
     "ja": {
@@ -4196,7 +4212,9 @@
         "google_setup_browser": "ブラウザーで Google アカウントにログインしてください。再起動後は「場所」から保存済みの接続を開けます。",
         "google_setup_limit": "Google が新規ログインを制限している場合（エラー 403）は、後でもう一度お試しください。独自の Google デスクトップアプリを管理している場合は、詳細設定で選択できます。",
         "google_setup_custom": "Google デスクトップアプリのクライアント情報を入力してから、ブラウザーでログインしてください。",
-        "scp_confirm_upload": "SCP アップロードで宛先ファイルが置き換わる場合があります。OpenCommander ではこのアップロードを取り消せません。{destination} にアップロードしますか？"
+        "scp_confirm_upload": "SCP アップロードで宛先ファイルが置き換わる場合があります。OpenCommander ではこのアップロードを取り消せません。{destination} にアップロードしますか？",
+        "server_sftp_help": "パスワード、SSH キー、または SSH エージェントでサインインします。",
+        "server_ftps_help": "ユーザー名とパスワードでサインインします。FTPS はサーバーの TLS 証明書を検証します。"
       }
     },
     "ko": {
@@ -4670,7 +4688,9 @@
         "google_setup_browser": "브라우저에서 Google 계정으로 로그인하세요. 다시 시작한 뒤에는 위치에서 저장된 연결을 여세요.",
         "google_setup_limit": "Google에서 새 로그인을 제한하면(오류 403) 나중에 다시 시도하세요. 자체 Google 데스크톱 앱을 관리한다면 고급 설정에서 선택할 수 있습니다.",
         "google_setup_custom": "Google 데스크톱 앱의 클라이언트 정보를 입력한 뒤 브라우저에서 로그인하세요.",
-        "scp_confirm_upload": "SCP 업로드는 대상 파일을 덮어쓸 수 있습니다. OpenCommander에서 이 업로드를 실행 취소할 수 없습니다. {destination}에 업로드할까요?"
+        "scp_confirm_upload": "SCP 업로드는 대상 파일을 덮어쓸 수 있습니다. OpenCommander에서 이 업로드를 실행 취소할 수 없습니다. {destination}에 업로드할까요?",
+        "server_sftp_help": "비밀번호, SSH 키 또는 SSH 에이전트로 로그인하세요.",
+        "server_ftps_help": "사용자 이름과 비밀번호로 로그인하세요. FTPS는 서버의 TLS 인증서를 검증합니다."
       }
     },
     "ar": {
@@ -5173,7 +5193,9 @@
         "google_setup_browser": "سجّل الدخول إلى حساب Google في المتصفح. بعد إعادة التشغيل، افتح الاتصال المحفوظ من المواقع.",
         "google_setup_limit": "إذا قيّدت Google عمليات تسجيل الدخول الجديدة (الخطأ 403)، حاول مجددًا لاحقًا. إذا كنت تدير تطبيق سطح مكتب خاصًا بك على Google، يمكنك اختياره من الخيارات المتقدمة.",
         "google_setup_custom": "أدخل بيانات عميل تطبيق Google لسطح المكتب، ثم سجّل الدخول في المتصفح.",
-        "scp_confirm_upload": "قد يحلّ الرفع عبر SCP محل الملف الوجهة. لا يمكن لـOpenCommander التراجع عن عملية الرفع. هل تريد الرفع إلى {destination}؟"
+        "scp_confirm_upload": "قد يحلّ الرفع عبر SCP محل الملف الوجهة. لا يمكن لـOpenCommander التراجع عن عملية الرفع. هل تريد الرفع إلى {destination}؟",
+        "server_sftp_help": "سجّل الدخول باستخدام كلمة مرور أو مفتاح SSH أو وكيل SSH.",
+        "server_ftps_help": "سجّل الدخول باستخدام اسم المستخدم وكلمة المرور. يتحقق FTPS من شهادة TLS الخاصة بالخادم."
       }
     },
     "hi": {
@@ -5647,7 +5669,9 @@
         "google_setup_browser": "ब्राउज़र में अपने Google खाते से साइन इन करें। दोबारा शुरू करने पर स्थानों में सहेजा गया कनेक्शन खोलें।",
         "google_setup_limit": "अगर Google नए साइन-इन सीमित करता है (त्रुटि 403), तो बाद में फिर कोशिश करें। अगर आप अपना Google डेस्कटॉप ऐप प्रबंधित करते हैं, तो उसे उन्नत विकल्पों में चुनें।",
         "google_setup_custom": "अपने Google डेस्कटॉप ऐप की क्लाइंट जानकारी डालें, फिर ब्राउज़र में साइन इन करें।",
-        "scp_confirm_upload": "SCP अपलोड गंतव्य फ़ाइल को बदल सकता है। OpenCommander इस अपलोड को वापस नहीं ले सकता। क्या {destination} पर अपलोड करें?"
+        "scp_confirm_upload": "SCP अपलोड गंतव्य फ़ाइल को बदल सकता है। OpenCommander इस अपलोड को वापस नहीं ले सकता। क्या {destination} पर अपलोड करें?",
+        "server_sftp_help": "पासवर्ड, SSH कुंजी या SSH एजेंट से साइन इन करें।",
+        "server_ftps_help": "उपयोगकर्ता नाम और पासवर्ड से साइन इन करें। FTPS सर्वर का TLS प्रमाणपत्र सत्यापित करता है।"
       }
     },
     "ru": {
@@ -6121,7 +6145,9 @@
         "google_setup_browser": "Войдите в аккаунт Google в браузере. После перезапуска откройте сохранённое подключение в разделе «Места».",
         "google_setup_limit": "Если Google ограничивает новые входы (ошибка 403), повторите попытку позже. Если у вас есть собственное приложение Google для компьютера, выберите его в дополнительных настройках.",
         "google_setup_custom": "Введите данные клиента своего приложения Google для компьютера, затем войдите в браузере.",
-        "scp_confirm_upload": "При загрузке по SCP файл назначения может быть заменён. OpenCommander не может отменить загрузку. Загрузить в {destination}?"
+        "scp_confirm_upload": "При загрузке по SCP файл назначения может быть заменён. OpenCommander не может отменить загрузку. Загрузить в {destination}?",
+        "server_sftp_help": "Войдите с помощью пароля, ключа SSH или агента SSH.",
+        "server_ftps_help": "Войдите с именем пользователя и паролем. FTPS проверяет TLS-сертификат сервера."
       }
     },
     "tr": {
@@ -6595,7 +6621,9 @@
         "google_setup_browser": "Tarayıcıda Google hesabınızla oturum açın. Yeniden başlattıktan sonra kayıtlı bağlantıyı Konumlar bölümünden açın.",
         "google_setup_limit": "Google yeni oturum açma işlemlerini sınırlarsa (403 hatası), daha sonra tekrar deneyin. Kendi Google masaüstü uygulamanızı yönetiyorsanız Gelişmiş bölümünden seçin.",
         "google_setup_custom": "Google masaüstü uygulamanızın istemci bilgilerini girin, ardından tarayıcıda oturum açın.",
-        "scp_confirm_upload": "SCP yüklemesi hedef dosyanın yerini alabilir. OpenCommander bu yüklemeyi geri alamaz. {destination} konumuna yüklensin mi?"
+        "scp_confirm_upload": "SCP yüklemesi hedef dosyanın yerini alabilir. OpenCommander bu yüklemeyi geri alamaz. {destination} konumuna yüklensin mi?",
+        "server_sftp_help": "Parola, SSH anahtarı veya SSH aracısıyla oturum açın.",
+        "server_ftps_help": "Kullanıcı adı ve parolayla oturum açın. FTPS, sunucunun TLS sertifikasını doğrular."
       }
     },
     "pl": {
@@ -7069,7 +7097,9 @@
         "google_setup_browser": "Zaloguj się na konto Google w przeglądarce. Po ponownym uruchomieniu otwórz zapisane połączenie w sekcji Miejsca.",
         "google_setup_limit": "Jeśli Google ogranicza nowe logowania (błąd 403), spróbuj ponownie później. Jeśli masz własną aplikację komputerową Google, wybierz ją w opcjach zaawansowanych.",
         "google_setup_custom": "Wpisz dane klienta własnej aplikacji komputerowej Google, a następnie zaloguj się w przeglądarce.",
-        "scp_confirm_upload": "Wysyłanie przez SCP może zastąpić plik docelowy. OpenCommander nie może cofnąć wysyłania. Wysłać do {destination}?"
+        "scp_confirm_upload": "Wysyłanie przez SCP może zastąpić plik docelowy. OpenCommander nie może cofnąć wysyłania. Wysłać do {destination}?",
+        "server_sftp_help": "Zaloguj się za pomocą hasła, klucza SSH lub agenta SSH.",
+        "server_ftps_help": "Zaloguj się za pomocą nazwy użytkownika i hasła. FTPS weryfikuje certyfikat TLS serwera."
       }
     },
     "id": {
@@ -7543,7 +7573,9 @@
         "google_setup_browser": "Masuk dengan akun Google Anda di browser. Setelah memulai ulang, buka koneksi tersimpan di Lokasi.",
         "google_setup_limit": "Jika Google membatasi proses masuk baru (kesalahan 403), coba lagi nanti. Jika Anda mengelola aplikasi desktop Google sendiri, pilih di opsi Lanjutan.",
         "google_setup_custom": "Masukkan detail klien aplikasi desktop Google Anda, lalu masuk di browser.",
-        "scp_confirm_upload": "Unggahan SCP dapat menggantikan berkas tujuan. OpenCommander tidak dapat membatalkan unggahan ini. Unggah ke {destination}?"
+        "scp_confirm_upload": "Unggahan SCP dapat menggantikan berkas tujuan. OpenCommander tidak dapat membatalkan unggahan ini. Unggah ke {destination}?",
+        "server_sftp_help": "Masuk dengan kata sandi, kunci SSH, atau agen SSH.",
+        "server_ftps_help": "Masuk dengan nama pengguna dan kata sandi. FTPS memverifikasi sertifikat TLS server."
       }
     },
     "vi": {
@@ -8017,7 +8049,9 @@
         "google_setup_browser": "Đăng nhập vào tài khoản Google trong trình duyệt. Sau khi khởi động lại, mở kết nối đã lưu trong Vị trí.",
         "google_setup_limit": "Nếu Google giới hạn lượt đăng nhập mới (lỗi 403), hãy thử lại sau. Nếu có ứng dụng Google dành cho máy tính do bạn quản lý, hãy chọn ứng dụng đó trong mục Nâng cao.",
         "google_setup_custom": "Nhập thông tin ứng dụng khách của ứng dụng Google dành cho máy tính, rồi đăng nhập trong trình duyệt.",
-        "scp_confirm_upload": "Tải lên qua SCP có thể thay thế tệp đích. OpenCommander không thể hoàn tác lần tải lên này. Tải lên {destination}?"
+        "scp_confirm_upload": "Tải lên qua SCP có thể thay thế tệp đích. OpenCommander không thể hoàn tác lần tải lên này. Tải lên {destination}?",
+        "server_sftp_help": "Đăng nhập bằng mật khẩu, khóa SSH hoặc tác nhân SSH.",
+        "server_ftps_help": "Đăng nhập bằng tên người dùng và mật khẩu. FTPS xác minh chứng chỉ TLS của máy chủ."
       }
     },
     "th": {
@@ -8491,7 +8525,9 @@
         "google_setup_browser": "ลงชื่อเข้าใช้บัญชี Google ในเบราว์เซอร์ หลังเริ่มโปรแกรมใหม่ ให้เปิดการเชื่อมต่อที่บันทึกไว้ในตำแหน่งที่ตั้ง",
         "google_setup_limit": "หาก Google จำกัดการลงชื่อเข้าใช้ใหม่ (ข้อผิดพลาด 403) ให้ลองอีกครั้งภายหลัง หากคุณดูแลแอป Google สำหรับเดสก์ท็อปของตัวเอง ให้เลือกแอปนั้นในตัวเลือกขั้นสูง",
         "google_setup_custom": "ป้อนข้อมูลไคลเอนต์ของแอป Google สำหรับเดสก์ท็อป แล้วลงชื่อเข้าใช้ในเบราว์เซอร์",
-        "scp_confirm_upload": "การอัปโหลดผ่าน SCP อาจแทนที่ไฟล์ปลายทาง OpenCommander ไม่สามารถเลิกทำการอัปโหลดนี้ได้ ต้องการอัปโหลดไปยัง {destination} หรือไม่?"
+        "scp_confirm_upload": "การอัปโหลดผ่าน SCP อาจแทนที่ไฟล์ปลายทาง OpenCommander ไม่สามารถเลิกทำการอัปโหลดนี้ได้ ต้องการอัปโหลดไปยัง {destination} หรือไม่?",
+        "server_sftp_help": "ลงชื่อเข้าใช้ด้วยรหัสผ่าน คีย์ SSH หรือตัวแทน SSH",
+        "server_ftps_help": "ลงชื่อเข้าใช้ด้วยชื่อผู้ใช้และรหัสผ่าน FTPS จะตรวจสอบใบรับรอง TLS ของเซิร์ฟเวอร์"
       }
     },
     "uk": {
@@ -8965,7 +9001,9 @@
         "google_setup_browser": "Увійдіть до облікового запису Google у браузері. Після перезапуску відкрийте збережене підключення в розділі «Розташування».",
         "google_setup_limit": "Якщо Google обмежує нові входи (помилка 403), повторіть спробу пізніше. Якщо ви керуєте власним застосунком Google для комп’ютера, виберіть його в додаткових параметрах.",
         "google_setup_custom": "Введіть дані клієнта власного застосунку Google для комп’ютера й увійдіть у браузері.",
-        "scp_confirm_upload": "Під час завантаження через SCP цільовий файл може бути замінено. OpenCommander не може скасувати завантаження. Завантажити до {destination}?"
+        "scp_confirm_upload": "Під час завантаження через SCP цільовий файл може бути замінено. OpenCommander не може скасувати завантаження. Завантажити до {destination}?",
+        "server_sftp_help": "Увійдіть за допомогою пароля, ключа SSH або агента SSH.",
+        "server_ftps_help": "Увійдіть з іменем користувача й паролем. FTPS перевіряє TLS-сертифікат сервера."
       }
     },
     "sv": {
@@ -9439,7 +9477,9 @@
         "google_setup_browser": "Logga in med ditt Google-konto i webbläsaren. Efter en omstart öppnar du den sparade anslutningen under Platser.",
         "google_setup_limit": "Om Google begränsar nya inloggningar (fel 403), försök igen senare. Om du hanterar en egen Google-skrivbordsapp kan du välja den under Avancerat.",
         "google_setup_custom": "Ange klientuppgifterna för din Google-skrivbordsapp och logga sedan in i webbläsaren.",
-        "scp_confirm_upload": "En SCP-uppladdning kan ersätta målfilen. OpenCommander kan inte ångra uppladdningen. Ladda upp till {destination}?"
+        "scp_confirm_upload": "En SCP-uppladdning kan ersätta målfilen. OpenCommander kan inte ångra uppladdningen. Ladda upp till {destination}?",
+        "server_sftp_help": "Logga in med lösenord, SSH-nyckel eller SSH-agent.",
+        "server_ftps_help": "Logga in med användarnamn och lösenord. FTPS verifierar serverns TLS-certifikat."
       }
     }
   }
