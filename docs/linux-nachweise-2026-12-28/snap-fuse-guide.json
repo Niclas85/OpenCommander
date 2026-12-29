@@ -1,0 +1,14 @@
+{
+  "commit": "e3b0975b67b8dd605ca1a64e17a822f43c7ed118",
+  "archive_sha256": "f02f240d7579556b158af633e0cfefe1d91144baec7d6f393cd9ea221560c372",
+  "snap_sha256": "d9c280235f40a043a7496a69c575356daba6d4a8da3ea57d4d45f177907e00cb",
+  "application": "embedded Qt modules extracted from private Snap, private X11",
+  "confinement": "Snap environment simulated, no AppArmor in this run",
+  "fixture": "missing FUSE helper",
+  "languages": 20,
+  "native_package_manager_offered": false,
+  "clicked_url": "https://opencommander.top/linux/",
+  "retry_mount_calls": 2,
+  "same_saved_profile": true,
+  "new_sign_in": false
+}

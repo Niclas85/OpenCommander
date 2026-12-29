@@ -557,3 +557,12 @@ in einem Stapel umbenannt. Einmal Rückgängig nach Neustart stellte
 beide Pfade und Inhalte wieder her. Ein während des Stapels belegter
 zweiter Zielname erhielt die unabhängige Datei und nahm den ersten
 Schritt zurück. [Nachweis](docs/linux-paritaet-2026-12-28.md#ntfs-mehrfachumbenennung-aus-macos-build-725).
+
+### FUSE-Hinweis in der Snap-Ausgabe
+
+Der Snap-Dialog verweist bei einem lokalen FUSE-Fehler auf die
+Linux-Pakete. Beim Wiederholen versucht er dieselbe gespeicherte
+Verbindung erneut. Sechs gezielte Tests und der Dialoglauf aus dem
+privaten Snap bestanden. Der kontrollierte Dialoglauf weist keine
+Einbindung unter strikter Snap-Isolation nach.
+[Paketprüfung und Grenze](release/linux/snap.md#hinweis-bei-blockierter-fuse-einbindung).

@@ -199,3 +199,27 @@ Offlinehilfe bestanden. Der Runner meldete fehlende Desktopportale und
 keine PulseAudio-Verbindung. Audio und WebP gehörten nicht zu diesem Lauf.
 Der Schlüsselbundtest rief die Brücke separat auf. Die Eingabe im Anmeldedialog,
 ein Rechnerneustart und ein Update aus dem Store bleiben getrennt zu prüfen.
+
+## Hinweis bei blockierter FUSE-Einbindung
+
+Der Entwicklungsstand zeigt bei einem lokalen FUSE-Fehler in der
+Snap-Sitzung die Linux-Paketseite an. Dort stehen der APT-Kanal und
+die Linux-Downloads zur Verfügung. Der Dialog öffnet die Seite erst
+nach einem Klick. Er hält die gespeicherte Anmeldung und versucht auf
+«Erneut versuchen» nur das Einhängen noch einmal. Das aktuelle Snap
+deklariert keinen FUSE-Anschluss. Die möglichen Mountpfade und die
+manuelle Verbindung dieser Schnittstelle beschreibt
+[Canonical](https://snapcraft.io/docs/fuse-support-interface/).
+
+Sechs gezielte Dialogtests bestanden. Das geprüfte amd64-Archiv
+`f02f240d7579556b158af633e0cfefe1d91144baec7d6f393cd9ea221560c372`
+bestand Paketaudit und Startprüfung. Das privat gepackte Snap
+`d9c280235f40a043a7496a69c575356daba6d4a8da3ea57d4d45f177907e00cb`
+enthielt die verifizierte Änderung. Im extrahierten Snap bestätigte
+ein eigener X11-Dialoglauf die Schaltfläche, die genaue Webadresse
+und zwei Mount-Versuche für dasselbe gespeicherte Profil ohne erneute
+Anmeldung. Der FUSE-Fehler und die Snap-Umgebung wurden für diesen
+Dialoglauf kontrolliert vorgegeben. Der lokale Start unter
+AppArmor blieb blockiert, da `snap-confine` in der Testsitzung
+`cap_dac_override` fehlte. Die Store-Kanäle sind unverändert geblieben.
+[Nachweis](../../docs/linux-nachweise-2026-12-28/snap-fuse-guide.json).
