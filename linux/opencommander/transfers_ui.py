@@ -294,7 +294,7 @@ class TransferCard(QFrame):
         # Settled cards need no repeated text/layout work. Active elapsed time
         # only changes once per second; fresh metrics still render at 250 ms.
         render_key = (language, self.manager.window.closing, self.state, self.error, error, error_key, self.blocked_by,
-                      self.minimize.isChecked(), self.metrics, self.previous_elapsed,
+                      self.minimize.isChecked(), self.metrics, self.previous_elapsed, self.job.get('cancel_pending'),
                       int(now - self.started) if self.started else None,
                       folder_check, int(now - folder_check[2]) if folder_check else None)
         if getattr(self, '_render_key', None) == render_key:
@@ -329,6 +329,8 @@ class TransferCard(QFrame):
                 state = tr('transfer_space_compact') if language in ('de', 'en') else tr(error_key)
             else:
                 state = tr('transfer_state_blocked_compact')
+        if self.state in ('paused', 'blocked') and self.job.get('cancel_pending'):
+            state = tr('transfer_state_cancelling')
         visual_state = 'unconfirmed' if self.upload_unconfirmed else self.state
         if self.title.property('transferState') != visual_state:
             self.title.setProperty('transferState', visual_state)
@@ -906,6 +908,7 @@ class TransferOverview(QWidget):
 
     def start(self, card, discard=False):
         from .ui import Task
+        discard = discard or card.job.get('cancel_pending', False)
         w = self.window
         engine = w.engine if not any(c.engine is w.engine for c in self.active.values()) and not self.generic_running else w.engine.fork()
         engine.cancel.clear()
@@ -1049,6 +1052,7 @@ class TransferOverview(QWidget):
         for job in w.engine.transfers.jobs():
             roots = job.get('roots')
             identifier = job['id']
+            pending_cancel = job.get('cancel_pending')
             interrupted_download = automatic and roots and job['status'] == 'running' and job.get('recover_cloud_download')
             # The files are already published, but the queue still owns the
             # job. A storage retry must not silently commit its missing receipt.
@@ -1056,13 +1060,16 @@ class TransferOverview(QWidget):
                               and all(root['status'] == 'done' or
                                       (root['status'] == 'cleanup' and root.get('originals_retained'))
                                       for root in roots))
-            if interrupted_download or (awaits_receipt and job['status'] == 'running'):
+            if pending_cancel or interrupted_download or (awaits_receipt and job['status'] == 'running'):
                 try:
-                    if interrupted_download:
+                    if pending_cancel:
+                        job['status'] = 'blocked'
+                    elif interrupted_download:
                         job['progress'] = w.engine.transfers.interrupted_download_progress(job)
                         w.settings.setValue('transfer_manual_pause/' + identifier, True)
                         w.settings.sync()
-                    job['status'] = 'paused'
+                    if not pending_cancel:
+                        job['status'] = 'paused'
                     w.engine.transfers.save(job)
                 except (OSError, sqlite3.Error) as error:
                     w.engine.transfers.error = str(error)
@@ -1092,13 +1099,20 @@ class TransferOverview(QWidget):
             self.window.settings.remove('transfer_minimized/' + identifier)
             card.hide()
             card.deleteLater()
-        elif identifier in self.active:
-            card.engine.pause.clear()
-            card.engine.cancel.set()
-            card.state = 'cancelling'
         elif card.state not in ('complete', 'cancelled'):
-            self.window.operation_queue[:] = [row for row in self.window.operation_queue if row[2] != identifier]
-            self.start(card, discard=True)
+            try:
+                self.window.engine.transfers.request_cancel(identifier)
+            except (OSError, RuntimeError, sqlite3.Error) as error:
+                self.window.status.setText(str(error))
+                return
+            card.job['cancel_pending'] = True
+            if identifier in self.active:
+                card.engine.pause.clear()
+                card.engine.cancel.set()
+                card.state = 'cancelling'
+            else:
+                self.window.operation_queue[:] = [row for row in self.window.operation_queue if row[2] != identifier]
+                self.start(card, discard=True)
         self.render()
 
     def cancel_all(self):

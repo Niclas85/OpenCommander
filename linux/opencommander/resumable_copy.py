@@ -1009,6 +1009,7 @@ def native_destination(engine, job, index, root, operation, tree=None):
 
 
 def discard(engine, identifier, *, elapsed=0):
+    engine.transfers.request_cancel(identifier)
     try:
         _discard(engine, identifier, elapsed)
     except Exception as error:
@@ -1292,6 +1293,8 @@ def transfer(engine, identifier):
     job = store.get(identifier)
     if job is None:
         return
+    if job.get('cancel_pending'):
+        return discard(engine, identifier)
     operation = None
     drop = job.get('drop')
     resume_paper_exports = bool(job.get('dropbox_exports'))

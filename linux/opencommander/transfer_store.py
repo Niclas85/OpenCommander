@@ -137,7 +137,20 @@ class TransferStore:
 
     def save(self, job):
         with self.lock, self.connection() as db:
-            db.execute('INSERT OR REPLACE INTO jobs VALUES (?, ?)', (job['id'], json.dumps(job)))
+            # A worker saving a previously loaded job must retain a cancel
+            # request that arrived while it was writing or verifying data.
+            db.execute("""
+                INSERT INTO jobs VALUES (?, ?)
+                ON CONFLICT(id) DO UPDATE SET data =
+                    CASE WHEN json_extract(jobs.data, '$.cancel_pending')
+                        THEN json_set(excluded.data, '$.cancel_pending', json('true'))
+                        ELSE excluded.data END
+                """, (job['id'], json.dumps(job)))
+
+    def request_cancel(self, identifier):
+        with self.lock, self.connection() as db:
+            db.execute("UPDATE jobs SET data = json_set(data, '$.cancel_pending', json('true')) WHERE id = ?",
+                       (identifier,))
 
     def record_read_only_trash(self, path):
         source = Path(os.path.abspath(path))

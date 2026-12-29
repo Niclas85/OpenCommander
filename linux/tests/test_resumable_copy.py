@@ -1322,15 +1322,31 @@ def test_cancel_paused_copy_when_destination_disconnected_retains_checkpoint(fix
     engine, source, target = fixture
     file = source / 'large.bin'
     file.write_bytes(b'a' * 2 * 1024**2)
+    sentinel = target / 'keep.txt'
+    sentinel.write_text('independent destination file')
     job = engine.transfers.create([file], target, 'keep', guards_for([file, target]))
     pause_after_block(engine)
     with pytest.raises(Cancelled):
         run(engine, job)
     import opencommander.resumable_copy as copies
-    monkeypatch.setattr(copies, 'mount_identity', lambda path: None)
-    with pytest.raises(SafetyError, match='Reconnect destination'):
-        discard(engine, job['id'])
-    assert engine.transfers.get(job['id'])['status'] == 'blocked'
+    stale = engine.transfers.get(job['id'])
+    stage = Path(stale['roots'][0]['staging'])
+    with monkeypatch.context() as disconnected:
+        disconnected.setattr(copies, 'mount_identity', lambda path: None)
+        with pytest.raises(SafetyError, match='Reconnect destination'):
+            discard(engine, job['id'])
+        assert engine.transfers.get(job['id'])['status'] == 'blocked' and stage.is_dir()
+
+    # A worker still holding the pre-cancel snapshot cannot clear the intent.
+    engine.transfers.save(stale)
+    reopened = FileEngine(engine.state_dir)
+    pending = reopened.transfers.get(job['id'])
+    assert pending['cancel_pending'] is True
+    run(reopened, pending)
+    assert reopened.transfers.finished_card(job['id'])['status'] == 'cancelled'
+    assert not stage.exists() and not (target / file.name).exists()
+    assert sentinel.read_text() == 'independent destination file'
+    assert file.read_bytes() == b'a' * 2 * 1024**2 and not reopened.history
 
 
 def test_changed_completed_staged_file_is_not_published(fixture):
