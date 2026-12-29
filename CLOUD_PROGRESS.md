@@ -2,6 +2,12 @@
 
 ## 29. Dezember 2026
 
+[TRASH-02, TRASH-03 und TRASH-10](docs/linux-paritaet-2026-12-28.md#papierkorb-abgleich-29-12)
+sind mit gleichwertigen Belegen abgedeckt. Die Paketprotokolle belegen
+Dropbox-Aktualisierung und Wiederherstellung, den Umgang mit alten Listen
+und den Erhalt der Originale bei WebDAV-Ausfall und FTPS-Schreibsperre.
+Der historische Zähler bleibt unverändert.
+
 [FILE-12 und DEVICE-06](docs/linux-paritaet-2026-12-28.md#file-12-und-device-06-mit-samba)
 sind mit kombinierten Nachweisen abgedeckt. Die D1-Manifeste der vier
 Cloud-Kopien über Samba/GVFS stimmen überein. Vier neue lokale Tests prüfen

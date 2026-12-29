@@ -1341,6 +1341,7 @@ durch diese Kombination abgedeckt. Der historische Zähler bleibt unverändert.
 | [b894e5d5](https://github.com/Niclas85/OpenCommander/actions/runs/52458314978/job/162280833643) | 1970 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [313cf76f](https://github.com/Niclas85/OpenCommander/actions/runs/52461045705/job/162289754580) | 1971 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [70457d76](https://github.com/Niclas85/OpenCommander/actions/runs/52461411977/job/162290964618) | 1972 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+| [e218dab3](https://github.com/Niclas85/OpenCommander/actions/runs/52466467575/job/162307566970) | 1976 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 
 Damit ist der Nachtest des zweiten Programmstarts aus dem Repository-Stamm
 auch auf Ubuntu in der CI belegt. Beide Warnungen betreffen den Aufruf von
@@ -1601,3 +1602,52 @@ geänderter Anbieter-IDs oder Typen. Insgesamt bestanden zwölf gezielte
 Qt-Fälle. Fünf davon hatten anfangs deutsche Meldungen trotz englischer
 Prozesssprache erwartet. Die sprachgebundenen Tests wählen jetzt Deutsch.
 Es wurde kein neues Live-Konto eingerichtet.
+
+## Papierkorb-Abgleich 29-12
+
+TRASH-02, TRASH-03 und TRASH-10 sind durch bestehende Ubuntu-Paketbelege
+und ergänzende Prüfungen abgedeckt. Die historischen Paketstände sind
+unten einzeln aufgeführt. Es gab keinen neuen Löschlauf. TRASH-11 bleibt
+für die iCloud-Wiederherstellung und die echten Sync-Clients offen.
+Die vier anderen Browser-Wiederherstellungen vom 29.12. ergänzen den
+älteren Dropbox-Nachweis.
+
+**TRASH-02** · `TRASH-02-live-dropbox-refresh/verified.json`
+
+Commit `651eb761a50365475874e075badb840803797fb8`
+
+Paket-SHA-256 `c16c3ad7ba671e6e07d4c9101cb0cc958148202782c2125d7433d7490f124552`
+
+Beleg-SHA-256 `0e9fd01d01d2c22ab87cd2f43f3f5c9613492100046c7bb039f00c5d1dbdb390`
+
+Nach Aktualisieren fehlte nur die entfernte Datei. Die unabhängige Dropbox-Liste bestätigte das Ergebnis. Nach Wiederherstellung aus Gelöschte Dateien stimmten Datei (`e09971ad051e66618ecccc1046cb5a55b11cfcc6f6a2b1b8cbae519f3e9bcea7`) und Kontrolle (`e18de91a10c6dd4988308f89cfb5a0a78c7323ff7511bf7f30ae3d1da7c4aa4d`) mit den ursprünglichen SHA-256 überein.
+
+**TRASH-03** · `TRASH-03-live-dropbox-stale/verified.json`
+
+Commit `b720e28060a44dc04e001a1cc2ad3f4b79550814`
+
+Paket-SHA-256 `d0900661c323b44461ce5b315b89d0ab118cb70dd395ca2bcbbeeba866c3a4c6`
+
+Beleg-SHA-256 `9befd92dc1a154eb0abfd9dc410bde31c9ebc1e3ac6ccb0a4a20d01273a20023`
+
+Die alte Dropbox-Abfrage enthielt beide Einträge und wurde vor Rückgabe abgebrochen. Nach Freigabe und erneutem Aktualisieren blieb nur QA-B-keep.txt. Alle fünf referenzierten Belegdateien wurden per SHA-256 geprüft. Den Fall einer tatsächlich ausgelieferten veralteten Antwort deckt zusätzlich `linux/tests/test_cloud_listing.py::test_inflight_listing_before_deletion_cannot_restore_removed_file` ab. Die zweite Abfrage und der Cache bleiben leer.
+
+**TRASH-10** · `trash10-webdav-offline/acceptance.json`
+
+Commit `d6e01c2ce08794965231d1485ccc3648023b35cb`
+
+Paket-SHA-256 `9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19`
+
+Beleg-SHA-256 `dad060e5631996a896ea4b693011993ec94886254e73ac3594a3b49da09e977c`
+
+Der unabhängige WebDAV-Abruf bestätigte den Ausfall. Die GUI meldete einen E/A-Fehler, es gab keinen Papierkorberfolg. Original und Kontrolle blieben erhalten. Nach Wiederverbindung ergab der unabhängige Abruf SHA-256 `40e2cefc936935cab9bb1167f2fac48f28907dfa3a8f903a80707d5593c960ba`.
+
+**TRASH-10** · `trash10-readonly-ftps/acceptance.json`
+
+Commit `d6e01c2ce08794965231d1485ccc3648023b35cb`
+
+Paket-SHA-256 `9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19`
+
+Beleg-SHA-256 `53b54d3f90b09a7120ead5dd22c6ce6bd697ede74b73adc4007f018a80094d93`
+
+FTPS verweigerte den Wiederherstellungsordner mit 550. Die GUI meldete einen E/A-Fehler ohne Erfolgseintrag. Original, Kontrolle und Zielmanifest blieben unverändert. Der unabhängige Abruf ergab SHA-256 `551d182938d0117ffbf74b0f03a5005e5e3677dc8bffc0c3c32b327fa8a8a608`.
