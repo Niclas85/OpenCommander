@@ -4960,3 +4960,23 @@ Mount-Namespace. Er prüft die Einbindelogik eines bestehenden
 Profils. Die Erkennung desselben Anbieterkontos über separat
 gespeicherte Anmeldungen bleibt separat zu beurteilen.
 [Messdaten](linux-nachweise-2026-12-28/parallel-fuse-mounts.json).
+
+### Gespeicherte SFTP-, FTP- und FTPS-Verbindungen
+
+Ein erneut eingegebener SFTP-, FTP- oder FTPS-Zugang konnte zuvor
+einen zweiten gespeicherten Ort erzeugen. Der Verbindungsdialog
+erkennt jetzt übereinstimmende Protokolle, Hosts, Ports, Benutzer,
+Anmeldearten, Startordner und konfigurierte Schlüssel oder
+Zertifikate. Bei einem einzigen Treffer wählt er den vorhandenen
+Eintrag. Bereits vorhandene Mehrfacheinträge werden nicht automatisch
+zusammengeführt. Andere Benutzer und Startordner bleiben separate
+Verbindungen. Der Hinweis ist in allen 20 App-Sprachen verfügbar.
+
+21 gezielte Quelltests und dieselben 21 Dialogtests mit den aus
+Ubuntu-Paket `a79857bc` geladenen Modulen unter privatem X11
+bestanden. Der Dialogtest fing den Speicherauftrag ab. Bei
+Duplikaten startete er keinen Auftrag und änderte die Konfiguration
+nicht. Bei einem anderen Benutzer oder Startordner liess er das
+Speichern zu. Die eigenständige Startprüfung des entpackten
+Programms bestand separat.
+[Paketnachweis](linux-nachweise-2026-12-28/server-duplicate.json).

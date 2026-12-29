@@ -638,3 +638,11 @@ Profil auch bei gleichzeitigen Anfragen. Ein wartender Aufruf
 blieb einzeln abbrechbar, und ein zweites Profil wurde unabhängig
 eingebunden. Der Lauf nutzte synthetische rclone-Aliase.
 [Nachweis](docs/linux-paritaet-2026-12-28.md#gleichzeitige-fuse-anfragen-für-einen-gespeicherten-ort).
+
+### Doppelte gespeicherte Serververbindungen
+
+SFTP, FTP und FTPS verweisen bei gleicher Verbindung auf den
+gespeicherten Eintrag. Abweichende Benutzer und Startordner
+können weiterhin separat eingerichtet werden. Der gezielte
+Ubuntu-Paketnachtest ergänzt SERVER-09.
+[Nachweis](docs/linux-paritaet-2026-12-28.md#gespeicherte-sftp--ftp--und-ftps-verbindungen).

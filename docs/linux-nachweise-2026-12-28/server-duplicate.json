@@ -1,0 +1,38 @@
+{
+  "package_commit": "a79857bc6ee5ae91c13f03002de0d961c4252fa5",
+  "github_code_commit": "8078bc391eaeb9bfcfc60d57bbdb72648f1c34a9",
+  "package_sha256": "0661aa9593eb0a8fe703214f1daecd49c015bc999bfecaac8b6283e9bd5b96ca",
+  "scope": "Packaged dialog modules from the extracted amd64 Ubuntu archive under private X11 and D-Bus; synthetic profiles; the save worker is intercepted to check whether the dialog would proceed.",
+  "package_audit_passed": true,
+  "standalone_application_smoke_passed": true,
+  "source_tests_passed": 21,
+  "packaged_dialog_tests_passed": 21,
+  "tests": [
+    "test_webdav_existing_endpoint_does_not_duplicate_profiles[edit]",
+    "test_webdav_existing_endpoint_does_not_duplicate_profiles[legacy_duplicates]",
+    "test_webdav_existing_endpoint_does_not_duplicate_profiles[same_profile]",
+    "test_webdav_existing_endpoint_does_not_duplicate_profiles[other_user]",
+    "test_file_server_reuses_matching_saved_place[new_duplicate-sftp]",
+    "test_file_server_reuses_matching_saved_place[new_duplicate-ftp]",
+    "test_file_server_reuses_matching_saved_place[new_duplicate-ftps]",
+    "test_file_server_reuses_matching_saved_place[edit_into_duplicate-sftp]",
+    "test_file_server_reuses_matching_saved_place[edit_into_duplicate-ftp]",
+    "test_file_server_reuses_matching_saved_place[edit_into_duplicate-ftps]",
+    "test_file_server_reuses_matching_saved_place[same_profile-sftp]",
+    "test_file_server_reuses_matching_saved_place[same_profile-ftp]",
+    "test_file_server_reuses_matching_saved_place[same_profile-ftps]",
+    "test_file_server_reuses_matching_saved_place[other_user-sftp]",
+    "test_file_server_reuses_matching_saved_place[other_user-ftp]",
+    "test_file_server_reuses_matching_saved_place[other_user-ftps]",
+    "test_file_server_reuses_matching_saved_place[other_folder-sftp]",
+    "test_file_server_reuses_matching_saved_place[other_folder-ftp]",
+    "test_file_server_reuses_matching_saved_place[other_folder-ftps]",
+    "test_saved_place_edit_stays_bound_to_selected_account[drive]",
+    "test_saved_place_edit_stays_bound_to_selected_account[webdav]"
+  ],
+  "sha256": {
+    "pytest.xml": "861e383cd98a838054a468bb39d9b39ad2a5198b4a02f8df9aa6731342d411ef",
+    "private-desktop.py": "8b656cf33e0a06c876ef13aafa1fbe442f8daf6d5b201573138606cfd98bd804",
+    "check.py": "2cd0388f27aac1497ecc6cb2110a5826c4045d31bf7b2e7a88ebc2fde097f59e"
+  }
+}
