@@ -1,0 +1,29 @@
+{
+  "package_commit": "3b0d229bafbbcf4b7f3f6223342c6e447f8d89b7",
+  "package_sha256": "e5e6c8a2f77248a4c50eb510ae33261843329eeed5fefbe0f42d18a04f853925",
+  "surface": "Ubuntu package Qt modules, private Xvfb/Openbox, English, 1366x768 at 100%. Synthetic OneDrive listing with a loopback HTTP subprocess and the app timeout.",
+  "driver_sha256": "d51a72f7ca670fe5ed1e367508ca6503fd234ef5a1483c5534d4f5844b3e86b0",
+  "report_sha256": "1f8aeb724ac4f425ee65129048cdef7999a9396f5042a94834871877664c8904",
+  "result": {
+    "case": "REG-XP-074",
+    "status": "passed",
+    "initial_bytes": 555,
+    "old_value_hidden_while_pending": true,
+    "request_held_by_local_provider": true,
+    "timeout_seconds": 9.236,
+    "partial_bytes": 17,
+    "retry_bytes": 811,
+    "final_files": 2,
+    "stable_selection_and_control": true,
+    "sha256_before": {
+      "alpha.dat": "b860666ee2966dd8f903be44ee605c6e1366f926d9f17a8f49937d11624eb99d",
+      "beta.dat": "94210c4b6cd335f146ad64c55b4af73fb695ddfbcebcfb9777ecb0b9495cbaf9",
+      "control.dat": "0fcd568a5cb9bdb4677b69354b11ee415af8f784519cff3da49a26f84eaee7f2"
+    },
+    "sha256_after": {
+      "alpha.dat": "b860666ee2966dd8f903be44ee605c6e1366f926d9f17a8f49937d11624eb99d",
+      "beta.dat": "c180d1b0972ae4499b0ce657ef79a486bf845e2212b4a2bc3faceca9e7890efc",
+      "control.dat": "0fcd568a5cb9bdb4677b69354b11ee415af8f784519cff3da49a26f84eaee7f2"
+    }
+  }
+}

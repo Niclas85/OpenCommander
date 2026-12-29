@@ -5267,3 +5267,19 @@ Ersatz und Kontrolle. Beide Testmounts wurden ausgehängt.
 
 Die früheren Nachweise decken den Ersatz vor und während der
 Berechnung ab. [Paketnachweis](linux-nachweise-2026-12-28/reg-prop-01-volume-link.json).
+
+### REG-XP-074 bei erneuter Berechnung der Ordnergrösse
+
+Der Ubuntu-Paketdialog zeigte für zwei eigene Dateien zunächst 555 B.
+Während die zweite Berechnung auf die künstlich verzögerte OneDrive-Liste
+wartete, ersetzte die Fortschrittsmeldung den alten Wert. Die tatsächliche
+Zeitgrenze des Paketdialogs erschien nach 9,236 Sekunden mit 17 B
+bestätigten Daten. Nach Freigabe der Liste und Änderung einer Testdatei
+zeigte die dritte Berechnung 811 B und zwei Dateien. Auswahl und
+SHA-256 der übrigen Dateien blieben unverändert. Die Verzögerung kam
+von einem lokalen HTTP-Testanbieter.
+[Paketnachweis](linux-nachweise-2026-12-28/reg-xp-074-size-refresh.json).
+
+Die iCloud-Drive-Seite verlangte bei der erneuten Prüfung im Codex-Browser
+eine Anmeldung. Die frühere Wiederherstellung über Apples Schnittstelle
+ist belegt. Die Wiederherstellung über die Website bleibt offen.
