@@ -13,14 +13,14 @@ jobs:
         with:
           persist-credentials: false
           ref: 831faf13f8df5e6208a9df686cb0fc2a0094fbc2
-      - name: Check busy and idle disconnect with private SFTP and FUSE
+      - name: Check busy and idle disconnect with loopback FTP and FUSE
         env:
           OPENCOMMANDER_BUILD_COMMIT: 831faf13f8df5e6208a9df686cb0fc2a0094fbc2
           OPENCOMMANDER_SMOKE_QPA_PLATFORM: xcb
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends openssh-server fuse3 gnome-keyring gir1.2-secret-1 imagemagick python3-venv python3-gi libegl1 libgl1 libxkbcommon0 libxcb-cursor0 libarchive13t64 libpulse0 ffmpeg xvfb xauth at-spi2-core openbox python3-pyatspi x11-utils xdotool dbus-x11
+          sudo apt-get install -y --no-install-recommends python3-pyftpdlib fuse3 gnome-keyring gir1.2-secret-1 imagemagick python3-venv python3-gi libegl1 libgl1 libxkbcommon0 libxcb-cursor0 libarchive13t64 libpulse0 ffmpeg xvfb xauth at-spi2-core openbox python3-pyatspi x11-utils xdotool dbus-x11
           scratch=$(mktemp -d "$RUNNER_TEMP/oc-qa.XXXXXXXX")
           xvfb-run -a --server-args="-screen 0 1440x900x24" ./linux/build.sh >"$scratch/build.log" 2>&1 || { tail -20 "$scratch/build.log"; exit 1; }
           sha256sum linux/artifacts/*.tar.gz
@@ -36,7 +36,33 @@ jobs:
           from pathlib import Path
           import sys
           p=Path(sys.argv[1])
+          sh=p.with_name('run-desktop-sftp.sh')
+          script=sh.read_text()
+          script=script[:script.index('sudo -n useradd -M')] + script[script.index('sudo -n install -d -o ocqa-client -m 0755'):]
+          script=script.replace('ocqa-sftp -m 0755','ocqa-client -m 0755').replace(' /run/sshd','')
+          script=script[:script.index('secret=$(openssl')] + script[script.index("printf 'OpenCommander SFTP download"):]
+          script=script[:script.index('sudo -n ssh-keygen')] + script[script.index('cd "$fixture"'):]
+          sh.write_text(script)
           s=p.read_text()
+          s=s[:s.index("    port = int(")]+"""    import threading
+              import secrets
+              from pyftpdlib.authorizers import DummyAuthorizer
+              from pyftpdlib.handlers import FTPHandler
+              from pyftpdlib.servers import FTPServer
+              secret = secrets.token_hex(16)
+              auth = DummyAuthorizer()
+              auth.add_user('ocqa-ftp',secret,str(remote.parent),perm='elradfmwMT')
+              FTPHandler.authorizer = auth
+              ftp = FTPServer(('127.0.0.1',0),FTPHandler)
+              port = ftp.socket.getsockname()[1]
+              threading.Thread(target=ftp.serve_forever,daemon=True).start()
+          """+s[s.index('    with tempfile.TemporaryDirectory'):]
+          s=s.replace("sftp://ocqa-sftp@", "ftp://ocqa-ftp@")
+          s=s.replace("        # The populated", "        control('FTP is unencrypted', contains=True)\n        print('Visible FTP plaintext notice verified',flush=True)\n        # The populated")
+          s=s[:s.index("        dialog = until('SSH identity")] + s[s.index("        until('SFTP folder opens"):]
+          s=s[:s.index("        trusted_hosts =")] + s[s.index("        mount, ="):]
+          transfers=s[s.index('        def copied('):s.index('        capture = output / \'SERVER-01-transfers')]
+
           s=s[:s.index('        # This disposable')] + """        remember = 'Save password/passphrase in Linux keyring'
                   assert control(remember)[0].getState().contains(pyatspi.STATE_CHECKED)
           """ + s[s.index("        click(control('Connect and open'"):]
@@ -127,8 +153,12 @@ jobs:
                   verify()
                   assert manifest(remote)==remote_before
                   print('Reconnect, single FUSE mount and content verified',remote_before,flush=True)
-          """ +s[s.index('def main():'):]
-          p.write_text(s.replace("'SERVER-01'","'AUTH-10'"))
+          """ +transfers+"""        print('FTP upload and download verified',after,flush=True)
+                  ftp.close_all()
+
+          """+s[s.index('def main():'):]
+          s=s.replace('SFTP transfer stopped','FTP transfer stopped').replace('SFTP folder opens','FTP folder opens')
+          p.write_text(s.replace("'SERVER-01'","'SERVER-07'"))
           compile(p.read_text(),str(p),'exec')
           PY
           appdir=$(mktemp -d /tmp/oc-fuse-app.XXXXXXXX)
