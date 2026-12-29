@@ -53,7 +53,17 @@ jobs:
           if test "$1" = first; then
             head -c 24 /dev/urandom | base64 | gnome-keyring-daemon --unlock --components=secrets >/dev/null
           fi
-          snap run --shell opencommander -c 'cat /proc/self/attr/current' | tee /dev/stderr | grep -F 'snap.opencommander.opencommander (enforce)'
+          python3 - <<'PY'
+          import subprocess
+          from pathlib import Path
+          with subprocess.Popen(['snap','run','--shell','opencommander','-c','echo ready; read -r done'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as p:
+              assert p.stdout.readline().strip()=='ready'
+              label=Path(f'/proc/{p.pid}/attr/current').read_text().strip()
+              print(label,flush=True)
+              assert label=='snap.opencommander.opencommander (enforce)'
+              p.communicate('done\n',timeout=10)
+              assert p.returncode==0
+          PY
           export OC_STAGE="$1"
           snap run --shell opencommander -c 'set -eu
           export PYTHONPATH="$SNAP/gnome-platform/usr/lib/python3/dist-packages"
