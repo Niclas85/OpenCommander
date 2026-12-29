@@ -184,6 +184,18 @@
       "isolated_xdg": true,
       "xcb_window_visible": true,
       "executable_matches_archive": true
+    },
+    "recovery_after_lost_publish_reply": {
+      "status": "passed",
+      "package_commit": "631822ceba4c71d27e0f942f344d9180a2587acf",
+      "package_sha256": "bed54510250a9dd9e308147ac8048a6fd0eeb2f0131d24bb29c932171d4df554",
+      "test": "linux/tests/test_ui.py::test_managed_cloud_conflicts_use_provider_identity[keep_both_lost_reply]",
+      "method": "One source run and one Qt run using the application modules loaded from the Ubuntu package archive. Controlled provider replies and a temporary local directory.",
+      "persisted_publication_state_reopened": true,
+      "original_and_late_competing_copy_preserved": true,
+      "already_published_copy_reconciled_by_provider_id": true,
+      "no_second_publication_after_resume": true,
+      "staging_removed_and_one_history_record": true
     }
   }
 }
