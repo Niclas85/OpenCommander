@@ -436,8 +436,30 @@ Der Qt-Test für die sprachabhängigen Hilfe-URLs und die Rückmeldung
 bei Browserfehlern bestand. Das öffentliche Dokumentationsportal
 antwortete auf Deutsch und Englisch mit dem vorgesehenen
 Handbuchanker. Beide Sprachfassungen von haenggi.vip enthielten den
-OpenCommander-Verweis. Das Offline-Handbuch bleibt deutsch. Die
+OpenCommander-Verweis. Das Offline-Handbuch war in diesem Stand deutsch. Die
 Website-Änderungen liegen im Quellstand und wurden nicht veröffentlicht.
+
+### Englisches Offline-Handbuch
+
+Das Linux-Paket enthält eine englische Fassung mit denselben
+18 Kapitelankern wie die deutsche Fassung. Bei deutscher
+Oberfläche öffnet F1 die deutsche Fassung. Andere Sprachen
+verwenden den englischen Handbuchtext bei jeweils lokalisierten
+Bedienelementen. Beim Sprachwechsel bleiben der gewählte
+Kapitelanker und der Suchbegriff erhalten. Im Browser verlinken
+sich beide Sprachfassungen gegenseitig.
+
+Acht gezielte Hilfetests bestanden. Im neuen Ubuntu-Paket
+`d9de9d5a` wurden beide Dateien geladen. Beim Wechsel zu Englisch
+blieb die Hilfe über denselben Cloud-Anker erreichbar.
+Die Suche nach pCloud blieb erhalten und die englische
+Druckausgabe enthielt sechs Seiten. Das lokal gebaute
+Website-Verzeichnis enthielt die englische Fassung und den
+Sprachlink. Die Website wurde nicht veröffentlicht.
+
+- Paket-SHA-256 `eae2bc264eb5a7808def1656000ee81ec5279076353a1d9e27234edde2b27cf6`
+- Quellbaum auf dem Entwicklungsbranch `25b2aec589c0910ab1aa3b0edb82791abdc0ecdb`
+- [Paketnachweis für Sprachwechsel, Suche und PDF](linux-nachweise-2026-12-28/handbook-english.json)
 
 ## START-09 ohne optionale Desktop-Komponenten
 
@@ -877,7 +899,8 @@ PDF-Druckvorschau und lokalisierte Schaltflächen bestanden. Ein getrennter
 Qt-Test prüfte für alle 20 App-Sprachen die Navigation zur Onlinehilfe
 und zu haenggi.vip sowie die Anzeige bei simulierter Launcher-Störung.
 Die Qt-Tests prüften die übergebenen Adressen ohne Seitenabruf.
-Das Offline-Handbuch bleibt deutsch.
+Das Offline-Handbuch war in diesem Paket deutsch. Der spätere
+[Nachtest](#englisches-offline-handbuch) belegt die englische Fassung.
 
 ## Alternativer Browser bei der Anmeldung
 

@@ -23,6 +23,8 @@ Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
 [Online-Dokumentation und Linux-Paketwege](docs/linux-paritaet-2026-12-28.md#online-dokumentation-und-linux-paketwege) – Die Linux-Seiten im Quellstand verlinken APT und Snap. Das Handbuch erklärt IPv6-Freigaben und den Schlüsselbund für Cloud-Anmeldungen.
 
+[Englisches Offline-Handbuch](docs/linux-paritaet-2026-12-28.md#englisches-offline-handbuch) – Die englische Fassung deckt dieselben 18 Kapitel ab. Sprachwechsel, Suche und Druckausgabe im Ubuntu-Paket bestätigt.
+
 [TRASH-11 mit unabhängiger Übertragung](docs/linux-paritaet-2026-12-28.md#trash-11-mit-unabhängiger-übertragung) – Die Papierkorbaktion mit kontrollierter pCloud-Antwort lief während einer echten lokalen Kopie. Derselbe Kopierauftrag schloss anschliessend mit identischer Prüfsumme ab.
 
 [iCloud-Papierkorb im installierten Linux-Paket](docs/linux-paritaet-2026-12-28.md#icloud-papierkorb-im-installierten-linux-paket) – Zwei Testobjekte per Entf über den echten Online-Ort verschoben und über Apples Schnittstelle wiederhergestellt. Struktur, Prüfsummen und Kontrolle bestätigt.
