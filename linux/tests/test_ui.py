@@ -234,6 +234,65 @@ def test_automatic_restore_pauses_cloud_copy_waiting_for_its_completion_card(win
     assert set(submitted) == {published, unfinished}
 
 
+@pytest.mark.parametrize('outcome', ['retry', 'cancel', 'unattended'])
+def test_profile_creation_recovers_before_queue_start(tmp_path, app, monkeypatch, outcome):
+    from PySide6.QtCore import QLockFile
+    from PySide6.QtWidgets import QMessageBox
+    from opencommander import main
+    from opencommander.i18n import desktop_locales, text
+
+    state = tmp_path / 'profile'
+    lock = QLockFile(str(state / 'session.lock'))
+    mkdir = Path.mkdir
+    attempts, dialogs = [], []
+
+    def create(path, *args, **kwargs):
+        if path == state:
+            attempts.append(path)
+            if len(attempts) <= 2:
+                raise OSError(errno.ENOSPC, 'private diagnostic')
+        return mkdir(path, *args, **kwargs)
+
+    def choose(box):
+        dialogs.append(box.text())
+        assert 'private diagnostic' not in box.text() and box.informativeText() == str(state)
+        role = QMessageBox.AcceptRole if outcome == 'retry' else QMessageBox.RejectRole
+        next(b for b in box.buttons() if box.buttonRole(b) == role).click()
+
+    monkeypatch.setattr(Path, 'mkdir', create)
+    monkeypatch.setattr(QMessageBox, 'exec', choose)
+    monkeypatch.setenv('LC_ALL', 'fr_FR.UTF-8')
+    result = main.claim_profile(state, lock, 'unused', None, interactive=outcome != 'unattended')
+    assert dialogs == [text('fr', 'profile_write_failed')] * {'retry': 2, 'cancel': 1, 'unattended': 0}[outcome]
+    if outcome == 'retry':
+        assert result == 'primary' and lock.isLocked() and len(attempts) == 3
+        lock.unlock()
+    else:
+        assert result == 'failed' and not lock.isLocked() and not state.exists()
+    for language, catalog in desktop_locales().items():
+        assert text(language, 'profile_write_failed') == catalog['messages']['profile_write_failed']
+
+
+@pytest.mark.parametrize('accepted', [True, False])
+def test_profile_storage_retry_never_repeats_forwarding(tmp_path, app, monkeypatch, accepted):
+    from PySide6.QtCore import QLockFile
+    from PySide6.QtWidgets import QMessageBox
+    from opencommander import main, desktop
+
+    path = str(tmp_path / 'session.lock')
+    primary = QLockFile(path)
+    assert primary.tryLock(0)
+    requests = []
+    monkeypatch.setattr(desktop, 'forward', lambda name, folder: requests.append(folder) or accepted)
+    monkeypatch.setattr(QMessageBox, 'exec', lambda *_: pytest.fail('Second instance offered a storage retry'))
+    try:
+        result = main.claim_profile(tmp_path, QLockFile(path), 'private', tmp_path, interactive=True)
+        assert result == ('forwarded' if accepted else 'failed')
+        assert requests == [tmp_path] and primary.isLocked()
+    finally:
+        primary.unlock()
+
+
 def test_retry_transfer_storage_restores_the_saved_manual_pause(tmp_path, app, monkeypatch):
     import sqlite3
     from PySide6.QtCore import QSettings

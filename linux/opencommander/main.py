@@ -16,6 +16,38 @@ from .desktop import ask_default, claim_instance, folder_argument, socket_name, 
 from .x11_drop import install_x11_drop_filter
 
 
+def claim_profile(state, lock, name, folder, *, interactive):
+    """Keep the same startup request while the user frees profile storage."""
+    from PySide6.QtCore import QSettings
+    from PySide6.QtWidgets import QMessageBox
+    from .i18n import interface_language, text
+
+    while True:
+        try:
+            state.mkdir(parents=True, exist_ok=True, mode=0o700)
+        except OSError:
+            pass
+        else:
+            result = claim_instance(lock, name, folder)
+            # A running instance might already have received the folder.
+            # Do not retry forwarding or remove another process's lock.
+            if result != 'failed' or lock.error() == QLockFile.LockFailedError:
+                return result
+        if not interactive:
+            return 'failed'
+        settings = QSettings(str(state / 'settings.ini'), QSettings.IniFormat)
+        language = interface_language(settings.value('language', '', type=str))
+        box = QMessageBox(QMessageBox.Warning, 'OpenCommander', text(language, 'profile_write_failed'))
+        box.setTextFormat(Qt.PlainText)
+        box.setInformativeText(str(state))
+        retry = box.addButton(text(language, 'retry_transfer_storage'), QMessageBox.AcceptRole)
+        box.addButton(text(language, 'cancel'), QMessageBox.RejectRole)
+        box.setDefaultButton(retry)
+        box.exec()
+        if box.clickedButton() is not retry:
+            return 'failed'
+
+
 def main():
     parser = argparse.ArgumentParser(description='OpenCommander for ' + PLATFORM_NAME)
     parser.add_argument('folder', nargs='?', help='Folder path or file:// URL to open')
@@ -46,7 +78,6 @@ def main():
         for directory in (args.left, args.right):
             directory.mkdir(parents=True, exist_ok=True)
     state = args.state_dir or data_directory()
-    state.mkdir(parents=True, exist_ok=True, mode=0o700)
     if os.environ.get("WAYLAND_DISPLAY"):
         os.environ.setdefault("QT_QPA_PLATFORM", "wayland;xcb")
     app = QApplication(sys.argv[:1])
@@ -56,7 +87,8 @@ def main():
     app.setStyle('Fusion')
     lock = QLockFile(str(state / 'session.lock'))
     name = socket_name(state)
-    instance = claim_instance(lock, name, args.left)
+    instance = claim_profile(state, lock, name, args.left,
+                             interactive=sys.platform == 'linux' and not (fixture or args.screenshot))
     if instance == 'forwarded':
         return 0
     if instance != 'primary':
