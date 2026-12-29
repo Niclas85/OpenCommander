@@ -1,0 +1,93 @@
+{
+  "case": "REG-NAS-07",
+  "status": "passed",
+  "package_commit": "3b0d229bafbbcf4b7f3f6223342c6e447f8d89b7",
+  "package_sha256": "e5e6c8a2f77248a4c50eb510ae33261843329eeed5fefbe0f42d18a04f853925",
+  "surface": "Actual Ubuntu executable for pause, then package Qt modules with a read-only renderer observer for resume. Private Samba loopback share via rclone FUSE.",
+  "method": "Two rendered verification values straddled one full file length, with the cumulative byte count still increasing. The earlier software test covers intermediate readings spanning all three reads.",
+  "file_bytes": 33554432,
+  "saved_partial_bytes": 9437184,
+  "partial_check_visible": true,
+  "same_id_and_exact_history": true,
+  "history_present_while_verification_sampled": false,
+  "source_and_independent_smb_target_sha256": "cdc011e442ef400f548e90c52bc9e6caf8d9e8fd52b201bd1f12af884bbfa852",
+  "unchanged_control_sha256": "2095ecf2a80b403a6e77bb42c046aa5080328dad7d5124c44a477ae53450ed87",
+  "rendered_progress": [
+    {
+      "phase": "copying",
+      "state": "paused",
+      "checked": null,
+      "total": 33554432,
+      "percent": 28
+    },
+    {
+      "phase": "resuming",
+      "state": "running",
+      "checked": null,
+      "total": 33554432,
+      "percent": 28
+    },
+    {
+      "phase": "checking_partial",
+      "state": "running",
+      "checked": null,
+      "total": 33554432,
+      "percent": 0
+    },
+    {
+      "phase": "copying",
+      "state": "running",
+      "checked": null,
+      "total": 33554432,
+      "percent": 65
+    },
+    {
+      "phase": "copying",
+      "state": "running",
+      "checked": null,
+      "total": 33554432,
+      "percent": 99
+    },
+    {
+      "phase": "upload",
+      "state": "running",
+      "checked": null,
+      "total": 33554432,
+      "percent": 99
+    },
+    {
+      "phase": "verifying",
+      "state": "running",
+      "checked": 18874368,
+      "total": 33554432,
+      "percent": 56
+    },
+    {
+      "phase": "verifying",
+      "state": "running",
+      "checked": 42991616,
+      "total": 33554432,
+      "percent": 99
+    },
+    {
+      "phase": "complete",
+      "state": "running",
+      "checked": 67108864,
+      "total": 33554432,
+      "percent": 99
+    },
+    {
+      "phase": "complete",
+      "state": "complete",
+      "checked": 67108864,
+      "total": 33554432,
+      "percent": 100
+    }
+  ],
+  "assertion_scope": "The driver requested three distinct renders in the verifying phase. It observed two plus the separate final 99% and 100% renders. All captured verification readings were monotonic.",
+  "prior_samba_package_run_sha256": "715bb0c5785661af045073b6412439647f98b805bcaf33bf2d4011d226d33009",
+  "report_sha256": "dc3dfd8368be6dbbc5011acb6276d29c7046a3175dbe60fa1694d0b13ac497a2",
+  "render_log_sha256": "7f782b3491b52a3eb7fa6e253d27146d50e9c4d695429b776cb68e4131f746bc",
+  "driver_sha256": "ceb77ab98ac87fda845939fed6d7e62e4467b4d964b4d8c0b2fa805dc9f21f6f",
+  "observer_sha256": "202a88382de531f029fab0a1309e0096adbe20bc8098e1f961e4b482022afb65"
+}

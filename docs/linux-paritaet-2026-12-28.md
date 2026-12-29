@@ -5343,3 +5343,28 @@ Netzordner, sobald der Testserver wieder antwortete. Alle sieben
 Testdateien blieben bytegleich. Die früheren Belege decken den
 SMB-Baum mit Umlaut und Prozentzeichen ab.
 [Paketnachweis](linux-nachweise-2026-12-28/reg-nas-11-smb-startup.json).
+
+### REG-NAS-07 mit Pause, Wiederaufnahme und SMB-Integritätsprüfung
+
+Das Ubuntu-Paket `3b0d229b` kopierte 32 MiB an eine eigene Samba-
+Freigabe über rclone-FUSE. Nach Pause und Neustart prüfte es den
+gespeicherten Zwischenstand und setzte dieselbe Auftrags-ID fort.
+Ein getrennter SMB-Lesezugriff bestätigte den SHA-256 des Ziels.
+Die Kontrolldatei blieb gleich. Die Historie enthielt genau einen
+Eintrag nach erfolgreichem Abschluss.
+
+Im instrumentierten Wiederanlauf zeichnete ein Beobachter die
+gerenderten Fortschrittswerte der eingebetteten Paketmodule auf.
+Der Detailzähler stieg über eine volle Dateilänge hinweg von 18 auf
+41 MiB. Die beiden sichtbaren Werte innerhalb der Prüfphase waren
+56 und 99 Prozent. Beim letzten laufenden Zustand zeigte der Balken
+weiter 99 Prozent bei 64 MiB kumulierten Prüfdaten. Er wechselte
+erst als abgeschlossener Auftrag auf 100 Prozent.
+
+Die Beobachtung erfasste zwei Zwischenwerte in derselben Prüfphase.
+Der frühere Qt-Test deckt mit drei kontrollierten Lesevorgängen
+zusätzliche Zwischenwerte ab. Die beiden Läufe mit dem alternativen
+SMB2-Testserver erreichten die Prüfung nach der Wiederaufnahme
+innerhalb des Testlimits nicht. Der Samba-Gegenlauf bestätigte die
+Kopie und den Abschluss.
+[Paketnachweis](linux-nachweise-2026-12-28/reg-nas-07-smb-verification.json).
