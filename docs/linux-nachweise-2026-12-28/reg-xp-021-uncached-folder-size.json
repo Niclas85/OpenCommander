@@ -1,0 +1,22 @@
+{
+  "package_commit": "3b0d229bafbbcf4b7f3f6223342c6e447f8d89b7",
+  "package_sha256": "e5e6c8a2f77248a4c50eb510ae33261843329eeed5fefbe0f42d18a04f853925",
+  "surface": "Ubuntu package Qt modules and bundled path helper, private Xvfb/Openbox, two independent real WebDAV FUSE mounts with directory caching disabled and a read-only loopback export.",
+  "driver_sha256": "96c8eda1d41388ef7fd43e06cdc638ed6df5b2f946862dc850142a0736e3a107",
+  "proxy_driver_sha256": "cc6f3b7b053bd64765b85af64ef10cc4d0fb4e2a1c18ca2030295b2be7a58d50",
+  "report_sha256": "08f68ccf49108b579d845c0e3156769f2a446fcc46182a78d02037e98047370d",
+  "result": {
+    "case": "REG-XP-021",
+    "status": "passed",
+    "independent_filesystem_devices": true,
+    "uncached_listing_waited_through_timeout": true,
+    "control_success_after_release": true,
+    "both_depth_one_requests_confirmed_by_proxy": true,
+    "timeout_seconds": 10.303,
+    "timeout_without_size": true,
+    "retry_bytes": 8017,
+    "retry_files": 3,
+    "retry_subfolders": 2,
+    "fixture_and_control_hashes_equal": true
+  }
+}

@@ -5302,3 +5302,24 @@ links eine leere Liste und jeweils die passende Fehlermeldung mit
 Fehlermeldungen auf die Zeitgrenze des AT-SPI-Testtreibers. Der
 getrennte Gegenlauf bestätigte beide Meldungen im Fenster und die
 unveränderte Profilsperre. [Paketnachweis](linux-nachweise-2026-12-28/reg-nav-04-webdav-handoff.json).
+
+### REG-XP-021 mit unabhängiger Anfrage ohne Verzeichniscache
+
+Zwei getrennte FUSE-Mounts banden denselben schreibgeschützten
+WebDAV-Testexport ein. Ihre Dateisystemkennungen waren verschieden
+und der Verzeichniscache war ausgeschaltet. Der lokale Proxy sah
+zuerst die ungecachte Auflistung des Kontrollprozesses und hielt
+sie zurück. Ein Klick im Eigenschaftendialog der Ubuntu-Paketmodule
+`3b0d229b` löste eine separate Auflistung aus, die der Proxy
+ebenfalls zurückhielt.
+
+Der Dialog meldete die Zeitgrenze nach 10,303 Sekunden ohne
+Grössenwert. Zu diesem Zeitpunkt wartete der Kontrollprozess
+immer noch. Nach Freigabe bestätigte der Proxy beide Antworten
+mit HTTP 207 und der Kontrollprozess listete den Unterordner
+und die Datei. Der nächste Klick zeigte 8’017 B, drei Dateien
+und zwei Unterordner. Die SHA-256 der Quelldateien und der
+lokalen Kontrolle stimmten vorher und nachher überein. Linux
+verwendete hier WebDAV über FUSE für die blockierte
+Dateisystemabfrage aus der NFS-Referenz.
+[Paketnachweis](linux-nachweise-2026-12-28/reg-xp-021-uncached-folder-size.json).
