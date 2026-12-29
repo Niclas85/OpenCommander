@@ -99,6 +99,21 @@
       "owned_fixture_cleanup": true,
       "status": "observed"
     },
-    "equivalent_development_commit": "5657369244eeddbff6fa6f0a3b59213ae094be4e"
+    "equivalent_development_commit": "5657369244eeddbff6fa6f0a3b59213ae094be4e",
+    "post_acknowledgement_restart": {
+      "package_commit": "6d0554c5113399f053a157e987a7a9ea6d4d1797",
+      "package_sha256": "dae234da64e4e3ac6dd170be7a643a79be9e769c7789f186024816c429020835",
+      "app_restarted_in_separate_process": true,
+      "case": "REG-CLOUD-07",
+      "original_provider_id_and_sha256_preserved": true,
+      "owned_fixture_cleanup": true,
+      "provider_stage_removed": true,
+      "publication_acknowledged_before_first_exit": true,
+      "same_transfer_resumed": true,
+      "second_graph_move_prevented_by_check": true,
+      "single_history_entry": true,
+      "status": "observed",
+      "untouched_control_preserved": true
+    }
   }
 }

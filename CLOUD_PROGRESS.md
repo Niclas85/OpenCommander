@@ -861,5 +861,9 @@ der zweiten Datei blieben erhalten. Es gab keinen Erfolgseintrag
 und kein Rückgängig. Die Kopie auf einen freien Namen bestand
 mit bestätigter Anbieter-ID, SHA-256, einem Historieneintrag
 und entferntem Zwischenstand. «Beide behalten» ist separat
-im vorherigen Paket live belegt.
+im vorherigen Paket live belegt. Nach einem Prozessabbruch direkt
+nach der Graph-Bestätigung setzte eine neue App-Instanz denselben
+Auftrag fort. Anbieter-ID und SHA-256 blieben erhalten. Der
+Auftrag schloss mit einem Historieneintrag und ohne zweiten
+Graph-Verschiebeaufruf ab.
 [Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-07-onedrive-name-conflict.json).
