@@ -2036,6 +2036,61 @@ Lokaler Dialogbeleg `details.png` mit SHA-256
 `a957f9cf0b6e021e18e34781595ea0fb9330117e962330302d3d54b347edb689`.
 Kein Live-Löschlauf und kein vollständiger Abschluss von TRASH-11.
 
+## Pfadeingabe und externes Öffnen
+
+[Belegindex](linux-pfad-und-oeffnen-2026-12-29.json) mit neun nachgeprüften
+Archivprüfsummen früherer Ubuntu-Versionen und einem neuen Testpaket.
+Die historische Spalte und die 179 abgeschlossenen Fälle bleiben unverändert.
+
+**NAV-05** — Absolute Unicode-Pfade, file-URLs und ein ZIP-Unterordner
+öffneten im gewählten Bereich. Bei fehlendem Pfad, gewöhnlicher Datei,
+relativem Pfad oder verweigertem Zugriff blieben Ort, Auswahl und Verlauf
+erhalten. Der Pakethelfer endete bei Abbruch und Tabwechsel vor der Antwort.
+Eine positive verspätete Rückgabe war mit getrennten Bereichen belegt.
+Für die Rückgabe nach Tabwechsel gilt ergänzend der Qt-Quellnachweis
+test_late_typed_path_check_cannot_replace_a_newer_tab_location.
+
+**FILE-10** — Das lokale Testprogramm empfing den gewählten Text, Enter
+öffnete JPEG im internen Viewer. Nach Fehler der Standardanwendung erhielt
+die Alternative die richtige Datei. Der Abbruch der Auswahl entfernte die
+temporäre Archivkopie. Mit echtem Dropbox-Testobjekt erreichten Enter,
+Öffnen mit und die Textvorschau den Empfänger. Abbrüche bei Speicherwahl
+und Download hinterliessen keine Ausgabe. Bei Abbruch der Programmauswahl
+blieb die gespeicherte Kopie erhalten. Der JUnit-Bericht auf 22470df
+bestätigt changed_source und late_collision mit kontrolliertem Anbieter.
+
+**FILE-05** — Strg+C, Strg+X, Einfügen per Tastatur und Kontextmenü sowie
+fehlende Quelle sind belegt. Den zuerst gescheiterten Treiberschritt zum
+Schreibschutz deckt ein getrennter Lauf mit blockiertem Auftrag ab.
+Zwei JUnit-Berichte enthalten alle 20 Kombinationen aus fünf kontrollierten
+Anbietern, Kopieren oder Ausschneiden und ursprünglicher oder ersetzter
+Quelle. Der Index führt pro Paketbericht nur die erfolgreichen Teilzeilen.
+Für Dropbox, pCloud EU und iCloud liegen alle vier Varianten vor.
+Der explizite Live-Abgleich bleibt für reguläres Ausschneiden bei Drive
+und für OneDrive ausser dem abgewiesenen Ausschneiden der ersetzten
+Quelle unvollständig. Die bisherigen Nachweise werden dadurch nicht entwertet.
+
+### iCloud-Version beim Lesen
+
+Die dynamisch ermittelte Apple-Version blieb bisher beim Erstellen des
+Leseauftrags unberücksichtigt. Linux gibt sie nun getrennt von den
+rclone-Metadaten weiter und vergleicht sie vor und nach dem Download.
+Vier neue Fälle in test_icloud_read_uses_revision_from_pane bestätigen
+die unveränderte Version, den Wechsel vor oder während des Lesens und
+eine fehlende Bestätigung. Beim Wechsel vor dem Lesen gab es keinen
+Datenabruf, beim Wechsel währenddessen kein erfolgreiches Ergebnis.
+
+Linux 0.3.25rc15 x86_64, Build `47be3ef561c65b761fad5e345739a7fd0108dc22`,
+gleicher Quellbaum auf GitHub `edc4566122cc8737a1c920f3c9512cfb55ba0c7f`.
+Archiv-SHA-256 `271bf22cdc69cc5b7c5c18ea102b2dac37e4c7673cc62f6439e4536123fc6794`.
+Die eingebetteten PyInstaller-Module liefen in Qt mit einer bestehenden
+iCloud-Sitzung. Enter öffnete eine eigene 32-Byte-Testdatei. Die lokale
+Empfängerfunktion erhielt genau einmal den gewählten Unicode-Zielpfad und
+den vollständigen Inhalt. SHA-256 und Bytes stimmten mit dem Testdatensatz
+überein. Nur die lokale Kopie entstand. Mount-Erkennung, Dateiauswahl und
+Programmstart waren simuliert. Kein neuer Nachweis für einen echten FUSE-Mount
+oder einen externen Editor. Keine Veröffentlichung.
+
 ## Orte und Dienstsymbole
 
 [Belegindex](linux-orte-2026-12-29.json) für fünf frühere Paketarchive,

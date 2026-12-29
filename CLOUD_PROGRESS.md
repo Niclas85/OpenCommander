@@ -7,6 +7,11 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Pfadeingabe und externes Öffnen](docs/linux-paritaet-2026-12-28.md#pfadeingabe-und-externes-öffnen)
+– Die angezeigte iCloud-Version wird auch beim Lesen geprüft. Vier neue
+Tests und ein Live-Abruf über Enter mit eingebetteten Paketmodulen bestanden.
+NAV-05 und FILE-10 sind belegt. FILE-05 bleibt im Zusatzabgleich teilweise offen.
+
 [Orte und Dienstsymbole](docs/linux-paritaet-2026-12-28.md#orte-und-dienstsymbole)
 – pCloud, WebDAV und FTPS sind jetzt optisch unterscheidbar. Die installierte
 Linux-App zeigte alle sechs geprüften Beschriftungen in Hell und Dunkel.
