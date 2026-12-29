@@ -330,6 +330,21 @@ class FileTable(QTableView):
     def focusInEvent(self, event):
         self.pane.main.activate(self.pane)
         super().focusInEvent(event)
+        if sys.platform == 'linux' and event.reason() != Qt.MouseFocusReason:
+            # The outer scroll area may still be laying out the toolbar or closing the queue.
+            QTimer.singleShot(0, self, self.reveal_focused_list)
+
+    def reveal_focused_list(self):
+        if not self.hasFocus():
+            return
+        scroll = self.pane.main.main_scroll
+        viewport = scroll.viewport()
+        top = self.mapTo(viewport, QPoint()).y()
+        bar = scroll.verticalScrollBar()
+        if top < 0:
+            bar.setValue(bar.value() + top)
+        elif top + self.height() > viewport.height():
+            bar.setValue(bar.value() + top + min(self.height(), viewport.height()) - viewport.height())
 
     def focusNextPrevChild(self, forward):
         if forward and self.hasFocus():

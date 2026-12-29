@@ -1872,6 +1872,16 @@ def test_compact_main_window_keeps_toolbar_and_transfer_controls_reachable(windo
     assert [control.property('actionKind') for control in buttons[:-1]] == [
         'rename', 'new_folder', 'trash', 'zip', 'preview', 'undo', 'history', 'search', 'tools']
     assert len({control.y() // 20 for control in buttons}) >= 2
+    if sys.platform == 'linux':
+        # The active file list is initially in view. Navigate back to the header.
+        window.activateWindow()
+        wait(app, window.active.table.hasFocus)
+        for _ in range(60):
+            if window.help_button.hasFocus():
+                break
+            QTest.keyClick(app.focusWidget(), Qt.Key_Backtab, Qt.ShiftModifier)
+            app.processEvents()
+        assert window.help_button.hasFocus()
     for control in (*buttons, window.help_button, window.location_settings_button,
                     window.transfer_button, window.connections_button):
         top_left = control.mapTo(viewport, QPoint())
@@ -1904,12 +1914,40 @@ def test_compact_main_window_keeps_toolbar_and_transfer_controls_reachable(windo
     QTest.mouseClick(window.transfer_button, Qt.LeftButton)
     queue = window.transfers
     wait(app, lambda: queue.toggle.hasFocus() and queue.empty.isVisible())
+    # The queue schedules its header reveal after the outer scrollbar range changes.
+    wait(app, lambda: viewport.rect().contains(
+        queue.toggle.rect().translated(queue.toggle.mapTo(viewport, QPoint()))))
     assert scroll.verticalScrollBar().value() > 0
-    queue_origin = queue.toggle.mapTo(viewport, QPoint())
-    assert viewport.rect().contains(queue.toggle.rect().translated(queue_origin))
     QTest.keyClick(queue.toggle, Qt.Key_Escape)
     assert window.transfer_area.isHidden() and pane.table.hasFocus()
     assert pane.directory.name == 'right'
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux compact desktop')
+def test_compact_window_reveals_file_list_after_keyboard_focus(window, app):
+    from PySide6.QtCore import QPoint
+
+    window.change_language('en')
+    window.resize(683, 384)
+    window.activateWindow()
+    left, right = window.panes
+    wait(app, left.table.hasFocus)
+    scroll = window.main_scroll
+    viewport = scroll.viewport()
+
+    def visible(table):
+        area = table.viewport()
+        return viewport.rect().contains(area.rect().translated(area.mapTo(viewport, QPoint())))
+
+    for pane, other in ((left, right), (right, left)):
+        scroll.verticalScrollBar().setValue(0)
+        assert not visible(other.table)
+        QTest.keyClick(pane.table, Qt.Key_Tab)
+        wait(app, lambda: other.table.hasFocus() and visible(other.table))
+    QTest.keyClick(left.table, Qt.Key_T, Qt.ControlModifier | Qt.ShiftModifier)
+    wait(app, window.transfers.toggle.hasFocus)
+    QTest.keyClick(window.transfers.toggle, Qt.Key_Escape)
+    wait(app, lambda: left.table.hasFocus() and visible(left.table))
 
 
 @pytest.mark.skipif(sys.platform != 'linux', reason='Linux initial pane focus')
