@@ -4785,3 +4785,23 @@ ursprünglichen Inhalte und die unabhängige Datei blieben erhalten,
 und die Historie enthielt keinen verwaisten Eintrag. Der Vergleich
 ergänzt den vorhandenen NTFS-Einzelfall um den gemischten Stapel.
 [Nachweis](linux-nachweise-2026-12-28/ntfs-batch-rename.json).
+
+### Online-Anleitung zu den fünf Linux-Cloud-Diensten
+
+Startseite, Cloud-Anleitung, Linux-Seite und Dokumentationsportal
+nennen Google Drive, OneDrive, Dropbox, iCloud Drive und pCloud.
+Die Anleitung beschreibt getrennte Konten, die Eigenschaften eines
+Online-Orts, den Schlüsselbund und die Wiederherstellung über den
+Anbieter-Papierkorb. Im Dokumentationsportal sind das deutsche und
+das englische Offline-Handbuch verlinkt.
+
+Die statische Vorschau bestand die Link- und Ankerprüfung auf vier
+Seiten. Beide Handbuchsprachen waren im lokalen Build erreichbar.
+Firefox zeigte die Cloud-Anleitung bei 1280 und 390 Pixel Breite
+mit allen fünf Anbietersymbolen. Zusätzlich lieferten die bereits
+veröffentlichten Hilfe-Einstiege für alle 20 App-Sprachen HTTP 200,
+die passende Seitensprache und den Anker `handbuch`. Dieses
+Live-Ergebnis bezieht sich auf die vorhandenen Hilfe-Einstiege.
+Die aktualisierte Anleitung wurde nur lokal geprüft und im
+Entwicklungsbranch gespeichert.
+[Prüfdaten](linux-nachweise-2026-12-28/website-cloud-guide.json).

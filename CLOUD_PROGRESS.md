@@ -566,3 +566,11 @@ Verbindung erneut. Sechs gezielte Tests und der Dialoglauf aus dem
 privaten Snap bestanden. Der kontrollierte Dialoglauf weist keine
 Einbindung unter strikter Snap-Isolation nach.
 [Paketprüfung und Grenze](release/linux/snap.md#hinweis-bei-blockierter-fuse-einbindung).
+
+### Cloud-Funktionen in der Online-Anleitung
+
+Die Website-Quellen führen alle fünf Linux-Anbieter auf und erklären
+Kontostatus, Speicherbelegung und Anbieter-Papierkorb. Die lokale
+Vorschau und die öffentlichen Hilfe-Einstiege in 20 Sprachen wurden
+geprüft. Die aktualisierte Website wurde nicht veröffentlicht.
+[Nachweis](docs/linux-paritaet-2026-12-28.md#online-anleitung-zu-den-fünf-linux-cloud-diensten).
