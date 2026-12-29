@@ -2417,6 +2417,28 @@ def test_reconnecting_saved_smb_updates_only_a_confirmed_account(window, app, mo
     assert calls == [alias, f'smb://QA;{expected["username"]}@qa.invalid/Public']
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='Linux OpenSSH SCP download')
+def test_connections_dispatches_scp_to_the_local_copy_queue(window, app, monkeypatch):
+    from PySide6.QtWidgets import QFileDialog
+    from opencommander import scp_transfer
+
+    folder = window.state_dir.parent / 'scp-target'
+    folder.mkdir()
+    calls = []
+    monkeypatch.setattr(QFileDialog, 'getExistingDirectory', lambda *_: str(folder))
+    monkeypatch.setattr(scp_transfer, 'download', lambda engine, source, target: calls.append((source.path.name, target)))
+    window.connect_to_server()
+    dialog = window.connections_dialog
+    wait(app, lambda: not dialog.pending)
+    dialog.protocol.setCurrentIndex(dialog.protocol.findData('scp'))
+    dialog.address.setText('scp://qa@127.0.0.1/data/QA%20File.txt')
+    dialog.connect_button.click()
+    wait(app, lambda: not dialog.pending and bool(calls))
+    assert calls == [('QA File.txt', folder)]
+    assert not window.saved_smb_locations()
+    dialog.close()
+
+
 def test_connections_refresh_discards_older_background_mount_list(window, app, monkeypatch):
     from threading import Event
     from opencommander import integrations

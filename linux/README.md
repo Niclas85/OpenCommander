@@ -410,7 +410,14 @@ entsperrt die Passphrase den Schlüssel im vorhandenen Agent für eine Stunde;
 der Schlüssel ist dann auch anderen lokalen SSH-Clients dieses Benutzers
 verfügbar. Nach Ablauf bei Bedarf trennen und erneut verbinden. PEM-Passphrasen
 werden direkt an das Backend übergeben. PuTTY `.ppk` vorher in OpenSSH exportieren.
-Reine SCP-Server ohne SFTP-Unterstützung werden nicht unterstützt.
+Für einen Server mit klassischem SCP wähle unter „Verbindungen“ das
+Protokoll „SCP“. Gib den vollständigen Dateipfad als
+`scp://benutzer@server/ordner/datei.txt` ein und wähle den lokalen Zielordner.
+Der OpenSSH-Client verwendet die eingerichteten SSH-Schlüssel oder den
+SSH-Agent und verlangt einen bereits vertrauenswürdigen Hostschlüssel.
+Bei gleichem Namen bleibt die vorhandene Datei erhalten. Die Kopie erhält
+einen neuen Namen und kann über die Historie rückgängig gemacht werden.
+Für Dateilisten und Uploads steht der SFTP-Verbindungsweg zur Verfügung.
 
 FTPS verlangt explizites TLS und Zertifikatsprüfung. SFTP prüft
 `~/.ssh/known_hosts` vor der Anmeldung: neue Server zeigen SHA-256-Fingerabdrücke,

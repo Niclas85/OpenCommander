@@ -11,7 +11,7 @@ from PySide6.QtCore import Qt, QEvent, QSize, QTimer
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QListWidget,
                               QListWidgetItem, QPushButton, QLineEdit, QProgressBar,
-                              QComboBox, QMenu, QCheckBox, QFormLayout, QWidget, QScrollArea, QSizePolicy, QStyle,
+                              QComboBox, QMenu, QCheckBox, QFileDialog, QFormLayout, QWidget, QScrollArea, QSizePolicy, QStyle,
                               QStyledItemDelegate)
 from . import cloud_listing, integrations, rclone_runtime, server_connections
 from .controls import ActionRow, size_desktop_dialog
@@ -215,6 +215,7 @@ class ConnectionsDialog(QDialog):
         self.protocol.addItem('WebDAV (HTTPS)', 'davs')
         if os.name != 'nt':
             self.protocol.addItem('SFTP', 'sftp')
+            self.protocol.addItem('SCP', 'scp')
             self.protocol.addItem('FTP', 'ftp')
             self.protocol.addItem('FTPS (TLS)', 'ftps')
             self.protocol.addItem('NFS', 'nfs')
@@ -317,7 +318,6 @@ class ConnectionsDialog(QDialog):
         self.search.setAccessibleName(tr('connection_filter'))
         self.items.setAccessibleName(tr('connection_title'))
         self.address.setAccessibleName(tr('connection_address'))
-        self.address.setPlaceholderText(tr('connection_address_hint'))
         self.protocol.setAccessibleName(tr('connection_protocol'))
         for field, key in ((self.smb_user, 'connection_user'), (self.smb_password, 'connection_password')):
             self.smb_fields.layout().labelForField(field).setText(tr(key))
@@ -770,10 +770,13 @@ class ConnectionsDialog(QDialog):
     def update_connect_button(self, uri):
         scheme = urlsplit(uri).scheme or self.protocol.currentData()
         native = os.name != 'nt'
+        self.address.setPlaceholderText('scp://user@host/folder/file.txt' if scheme == 'scp'
+                                        else self.main.tr_key('connection_address_hint'))
         label = (self.t('Freigabe verbinden', 'Connect share') if self.shares.count() else
                  self.t('Freigaben durchsuchen', 'Browse shares') if native and uri and integrations.is_smb_server(uri) else
                  self.main.tr_key('connection_connect') + ' …' if native and scheme in ('dav', 'davs') else
                  self.t('FTPS-Anmeldung …', 'FTPS sign-in …') if scheme == 'ftps' else
+                 self.main.tr_key('copy') + ' …' if scheme == 'scp' else
                  self.t('Serveranmeldung …', 'Server sign-in …') if scheme in ('sftp', 'ftp') else
                  self.main.tr_key('connection_network_connect'))
         self.connect_button.setText(label)
@@ -835,6 +838,9 @@ class ConnectionsDialog(QDialog):
     def connect_network(self, *, system_webdav=False):
         if self.pending or self.main.closing:
             return
+        if os.name != 'nt' and self.protocol.currentData() == 'scp':
+            self.download_scp()
+            return
         try:
             uri = integrations.network_address(self.address.text(), self.protocol.currentData())
         except ValueError as error:
@@ -874,6 +880,41 @@ class ConnectionsDialog(QDialog):
                                   credentials=credentials)
         else:
             self.work(lambda: integrations.invoke('connect', uri), self.populate)
+
+    def download_scp(self):
+        from .scp_transfer import download, parse_address
+        from .transfers_ui import reservation_path
+
+        try:
+            source = parse_address(self.address.text())
+        except ValueError as error:
+            self.status.setText(str(error))
+            return
+        start = self.main.active.directory
+        directory = QFileDialog.getExistingDirectory(self, self.main.tr_key('copy'), str(start))
+        if not directory:
+            return
+        target = Path(directory)
+        engine = self.main.engine.fork()
+
+        def action():
+            return download(engine, source, target)
+
+        def done(_result, error):
+            self.pending = False
+            self.progress.hide()
+            self.status.setText(self.main.status.text() if error else self.main.tr_key('done'))
+
+        action.engine = engine
+        action.reserved = [(target, True), (reservation_path(target), True)]
+        action.label = source.path.name
+        action.finished = done
+        self.pending = True
+        self.progress.show()
+        self.status.setText(self.main.tr_key('working'))
+        if not self.main.run_operation(action):
+            done(None, None)
+            self.status.setText(self.main.tr_key('connection_operation_busy'))
 
     def show_shares(self, server, request, names):
         if self.network_request() != request:

@@ -131,7 +131,9 @@
   <h2 id="title-server">SFTP, FTP, and FTPS</h2>
   <p>In Connections, select the protocol, enter the host and optional port, and specify the username and start folder. SFTP normally uses port 22. FTP and explicit FTPS normally use port 21. Use the port supplied by your administrator.</p>
   <p>For SFTP, choose a password, private OpenSSH or PEM key, or an available SSH agent. Keep the private key permissions restricted. Compare the displayed host fingerprint with a separate trusted copy before connecting.</p>
-  <p>FTPS uses explicit TLS with certificate verification. Plain FTP sends its traffic in clear text. OpenCommander supports SFTP for SSH-based browsing. An SCP-only server requires a different transfer workflow.</p>
+  <p>FTPS uses explicit TLS with certificate verification. Plain FTP sends its traffic in clear text.</p>
+  <h3>Copy one file using SCP</h3>
+  <p>In Connections, select SCP, enter the known file path as <code>scp://user@server/folder/file.txt</code>, and choose a local destination folder. OpenSSH uses your configured keys or SSH agent and requires a trusted host key. If the destination already contains the same name, OpenCommander keeps that file and gives the copy a new name. The copy appears in History. For browsing and uploads, use SFTP.</p>
 </section>
 
 <section class="chapter" id="laufwerke" aria-labelledby="title-laufwerke">
