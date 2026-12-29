@@ -3,6 +3,34 @@
 Der Stand mit 179 historischen Abnahmen und zwölf Ausnahmen bleibt getrennt
 vom aktuellen Nachtest. Die beiden Register enthalten 191 und 300 Zeilen mit Fall-IDs.
 
+## Zwei Konten nach Neustart des Schlüsselbunds
+
+AUTH-07 und AUTH-12, 29. Dezember. Linux x86_64 0.3.25rc15, GitHub
+`cbdfd30b37dd36b9208cafe4235f7dcb7fda3412`, lokaler Build
+`c583d927a76e3d9d452ef6631d0449316dadba1a`, SHA-256 des Archivs
+`c25ed72d35a91e0506333152b9c9edf379cca0892667ce09a4a7cbc70b80265a`.
+
+Zwei getrennte Versuche unter Xvfb und Openbox. Beide nutzten die mit
+install-local.sh registrierte App, ihre Secret-Service-Brücke und einen
+eigenen GNOME-Schlüsselbund. Vor dem App-Start endeten der erste
+Schlüsselbundprozess und sein D-Bus. Der zweite Sitzungsbus startete mit
+neuem, leerem Laufzeitverzeichnis und einem neuen Schlüsselbundprozess.
+Nur das private Testprofil und die Schlüsselbunddaten blieben erhalten.
+Das Testprogramm entsperrte den Schlüsselbund vor dem Start der App.
+
+| Ausgangslage | Beobachtung im Dialog Verbindungen | Kontrolle |
+|---|---|---|
+| Zwei gespeicherte Dropbox-Profile | Zwei aktive Konten | Beide Angaben aus dem Schlüsselbund stimmten. Der Testadapter bestätigte für beide Anfragen die Zuordnung der jeweiligen Sitzung zum richtigen Konto. |
+| Nur A im Schlüsselbund verfügbar | A aktiv, B nicht erreichbar. Keine Aufforderung zur Anmeldung. | Nach Bereitstellung des Eintrags für B und Klick auf «Verbindung reparieren» wurde nur B abgefragt. Anschliessend waren beide aktiv. |
+
+In beiden Versuchen lagen je zwei korrekt zugeordnete Sitzungskopien mit
+Modus 0600 vor. Keine Testzugänge in den allgemeinen Einstellungen, keine
+belegte gemeinsame rclone-Konfiguration. Alt+F4 beendete die App mit Status 0.
+Die Statusabfragen nutzten einen lokalen Dropbox-Testadapter. Echte
+Anbieteranmeldungen, das automatische Entsperren durch die Desktop-Anmeldung
+und ein vollständiger Rechnerneustart waren nicht Teil dieser Prüfung.
+Die Fallbewertungen bleiben unverändert.
+
 ## 29. Dezember – Anbietersuche und ungespeicherte Anmeldungen
 
 Die Liste für neue Verbindungen enthielt nur OneDrive und iCloud Drive.

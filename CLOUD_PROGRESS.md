@@ -7,6 +7,11 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[AUTH-07 und AUTH-12](docs/linux-paritaet-2026-12-28.md#zwei-konten-nach-neustart-des-schlüsselbunds)
+– Das installierte Paket ordnete zwei synthetische Konten nach einem Neustart
+des privaten GNOME-Schlüsselbunds korrekt zu. Die Reparatur prüfte nur das
+vorübergehend nicht verfügbare Konto. Der Rechner blieb eingeschaltet.
+
 [Anbietersuche und Schlüsselbund](docs/linux-paritaet-2026-12-28.md#29-dezember--anbietersuche-und-ungespeicherte-anmeldungen)
 – Fünf Anbieter im Einrichtungsbereich, gespeicherte Konten darunter.
 Der Pakettest mit simuliertem Dropbox-Backend ist separat ausgewiesen.
