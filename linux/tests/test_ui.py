@@ -15653,6 +15653,10 @@ def test_offline_handbook_search_navigates_matches_and_prints_preview(window, ap
     wait(app, dialog.isActiveWindow)
     dialog.focus_search()
     assert dialog.query.hasFocus()
+    for phrase in ('einen registrierten Browser', 'Apple die gespeicherte iCloud-Sitzung ablehnt',
+                   'blendet OpenCommander die alten Einträge aus'):
+        dialog.query.setText(phrase)
+        assert len(dialog.matches) == 1
     dialog.query.setText('OneDrive')
     count = len(dialog.matches)
     assert count > 2 and dialog.search_status.text() == f'1 / {count}'

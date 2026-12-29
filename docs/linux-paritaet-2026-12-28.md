@@ -267,6 +267,22 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Linux-Hilfe zur Cloud-Anmeldung
+
+Das deutsche Offline-Handbuch beschreibt die Auswahl eines alternativen
+Browsers, den verbleibenden Kopierweg für den Anmeldelink und die
+Reparatur einer gespeicherten iCloud-Sitzung. Im Kapitel zum direkten
+Online-Zugriff erklärt es auch, wann alte Dateilisten ausgeblendet werden.
+
+Der Handbuchgenerator erzeugte die HTML-Fassung mit 18 Kapiteln und
+20 Bildschirmbildern sowie eine eigenständige HTML-Datei. In der
+Ubuntu-X11-Hilfe fand die Suche jeden der drei neuen Hinweise. Suche,
+PDF-Druckvorschau und lokalisierte Schaltflächen bestanden. Ein getrennter
+Qt-Test prüfte für alle 20 App-Sprachen die Navigation zur Onlinehilfe
+und zu haenggi.vip sowie die Anzeige bei simulierter Launcher-Störung.
+Die Qt-Tests prüften die übergebenen Adressen ohne Seitenabruf.
+Das Offline-Handbuch bleibt deutsch.
+
 ## Alternativer Browser bei der Anmeldung
 
 **REG-XP-157.** Früherer Paketlauf mit tatsächlichem Google-Rückruf und separatem Firefox. Neues Paket ergänzt «Öffnen mit …». Eine isoliert registrierte GIO-Anwendung empfing die Adresse derselben Anfrage. Abbruch entfernte die Aktionen. Ein alter Menüeintrag war wirkungslos. Der optionale Menüeintrag erscheint nach einem
