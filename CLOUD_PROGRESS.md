@@ -7,6 +7,12 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Verspätete Antwort und Ordnerwechsel](docs/linux-paritaet-2026-12-28.md#verspätete-antwort-und-ordnerwechsel) – REG-CLOUD-38
+mit sichtbarer Dateiliste ergänzt. PROP-03 im Versionsvergleich mit
+gleichwertigen Nachweisen abgeschlossen. Der historische Stand bleibt
+179 von 191. Die Volume- und Verknüpfungsvarianten von REG-PROP-01
+bleiben gesondert offen.
+
 [Ordnergrösse in der gewählten Sprache](docs/linux-paritaet-2026-12-28.md#ordnergrösse-in-der-gewählten-sprache) – 18 weitere
 Sprachen für Berechnung und Ergebnisse. Frühere Dropbox-, SMB- und
 Bildschirmbelege für PROP-03 übernommen. Der historische Stand bleibt gleich.

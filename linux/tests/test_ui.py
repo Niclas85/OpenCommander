@@ -6633,6 +6633,106 @@ def test_folder_size_keyboard_waits_for_one_online_query_and_escape_stops_it(
     reopened.close()
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux cloud listing subprocess')
+def test_cloud_size_late_reply_preserves_visible_listing(window, app, monkeypatch, cloud_tree_fixture, tmp_path):
+    """REG-CLOUD-38: release an old provider response only after a successful retry."""
+    import hashlib
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from opencommander import cloud_trash
+
+    window.change_language('en')
+    root, folder, child, _, listings, reads = cloud_tree_fixture
+    pane = window.panes[0]
+    pane.navigate(root)
+    wait(app, lambda: pane.proxy.rowCount() == 2)
+    pane.table.selectRow(0)
+    assert pane.selected()[0].path == folder
+
+    def visible():
+        model = pane.table.model()
+        rows = tuple(tuple(model.index(r, c).data() for c in range(model.columnCount())
+                           if not pane.table.isColumnHidden(c)) for r in range(model.rowCount())
+                     if not pane.table.isRowHidden(r))
+        return pane.location(), rows, [(item.path, item.cloud_stamp) for item in pane.selected()]
+
+    def file(name, contents):
+        path = tmp_path / name
+        path.write_bytes(contents)
+        return dict(Name=name, Path=name, ID='qa-' + name, Size=path.stat().st_size, IsDir=False)
+
+    listings[folder].append(file('five.txt', b'12345'))
+    listings[child].append(file('seven.txt', b'1234567'))
+    def inventory():
+        return [(row['ID'], hashlib.sha256((tmp_path / row['Name']).read_bytes()).hexdigest())
+                for directory in (folder, child) for row in listings[directory] if not row['IsDir']]
+
+    original = inventory()
+    held, release, delivered = (threading.Event() for _ in range(3))
+    responses = {'oc_tree:': listings[root], 'oc_tree:' + folder.name: listings[folder],
+                 'oc_tree:' + child.relative_to(root).as_posix(): listings[child]}
+
+    class Provider(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_POST(self):
+            remote = self.rfile.read(int(self.headers['Content-Length'])).decode()
+            rows = responses[remote]
+            delayed = rows is listings[child] and not held.is_set()
+            payload = json.dumps(rows).encode()
+            if delayed:
+                held.set()
+                if not release.wait(25):
+                    return
+            try:
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(payload)
+            except (BrokenPipeError, ConnectionResetError):
+                pass  # The previous listing subprocess already timed out.
+            if delayed:
+                delivered.set()
+
+    with ThreadingHTTPServer(('127.0.0.1', 0), Provider) as server:
+        worker = threading.Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        script = tmp_path / 'provider.py'
+        script.write_text("import http.client, sys\n"
+                          f"c = http.client.HTTPConnection('127.0.0.1', {server.server_port}, timeout=25)\n"
+                          "c.request('POST', '/', body=sys.argv[-1].encode())\n"
+                          "sys.stdout.buffer.write(c.getresponse().read())\n")
+        monkeypatch.setattr(cloud_trash, 'provider_command', lambda scope: [sys.executable, str(script)])
+        try:
+            window.actions['info'].trigger()
+            dialog = window.properties_dialog
+            wait(app, dialog.calculate.isEnabled)
+            before = visible()
+            assert folder.name in str(before[1]) and not held.is_set()
+            dialog.calculate.click()
+            wait(app, held.is_set)
+            wait(app, lambda: dialog.scan is None, timeout=13)
+            partial = dialog.details.toPlainText()
+            assert '(5 Bytes)' in partial and 'Time limit reached' in partial and not delivered.is_set()
+            dialog.calculate.click()
+            wait(app, lambda: dialog.scan is None)
+            complete = dialog.details.toPlainText()
+            assert '(12 Bytes)' in complete and '2 files' in complete
+            assert visible() == before and not delivered.is_set()
+            prior_reads = list(reads)
+            release.set()
+            wait(app, delivered.is_set)
+            QTest.qWait(300)
+            assert dialog.details.toPlainText() == complete and visible() == before
+            assert prior_reads == reads and original == inventory()
+            dialog.close()
+        finally:
+            release.set()
+            server.shutdown()
+            worker.join(3)
+
+
 def test_properties_folder_size_requires_click_and_cancels_a_slow_read(window, app, monkeypatch):
     window.change_language('de')
     from opencommander import properties_ui

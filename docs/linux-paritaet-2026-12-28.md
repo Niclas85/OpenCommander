@@ -311,12 +311,39 @@ aktuellen Build. Die historische Abnahme bleibt unverändert.
   `c30f8677ef428c430df7f6fd0fe01a024dfc742d47f68af58490a50107c13d6b`.
   REG-CLOUD-38 im OneDrive-Testadapter mit 5 B nach 10,772 s und 12 B nach
   Wiederholung. Späte Antwort ersetzte die 12 B nicht. Bei Abbruch vor
-  erster Metadatenantwort 0 B bestätigt. Der Nachweis zeigt keine separate
-  Kontrolle der sichtbaren Dateiliste nach Eintreffen der späten Antwort.
+  erster Metadatenantwort 0 B bestätigt.
 
-Offen bleiben die genaue zeitliche Zuordnung des Online-Austauschs im
-laufenden Scan sowie die zusätzlichen Volume- und Verknüpfungsvarianten
-von REG-PROP-01. Keine dieser Varianten wurde hierfür neu ausgelöst.
+## Verspätete Antwort und Ordnerwechsel
+
+Ergänzung am selben oben ausgewiesenen Paket 9698325c, GitHub b43d0eae.
+SHA-256 vor beiden Qt-Prüfungen erneut verglichen. Die Tests verwenden die
+eingebetteten Paketmodule, Qt offscreen und eigene Testdaten. Der
+Anbieter wurde lokal simuliert. Kein Zugriff auf ein Microsoft-Konto.
+
+**REG-CLOUD-38.** Der neue Test
+`linux/tests/test_ui.py::test_cloud_size_late_reply_preserves_visible_listing`
+bestand im Quelltest und mit den Paketmodulen. Der lokale HTTP-Testanbieter
+hielt die erste Unterordnerantwort über die echte Abfragefrist hinaus zurück.
+Der Dialog meldete die Zeitgrenze und 5 B. Vor Freigabe der alten Antwort
+lieferte die Wiederholung 12 B und zwei Dateien. Direkt davor und nach der
+Freigabe stimmten die angezeigten Spaltenwerte aller sichtbaren Zeilen,
+der Ort und die Auswahl samt Objektkennung mit dem Ausgangsstand überein.
+Keine weitere Listenabfrage. Der vollständige Ergebnistext und beide
+unabhängig ermittelten Dateiprüfsummen waren unverändert. Der frühere
+Paketlauf fa2ce1b9 deckt die anfängliche Metadatenverzögerung ab.
+
+**PROP-03.** Im zweiten Dialogversuch blieben alle Anbieterabfragen unter
+dem konfigurierten Startordner. Erst während die Unterordnerabfrage
+ausstand, wechselte der Testanbieter die Kennung des ausgewählten Ordners
+unter gleichem Namen. Der offene Dialog meldete die geänderte Auswahl
+und zeigte weder die bisherigen 5 B noch die 11 B des neuen Ordners an.
+Nach Aktualisierung der Liste und erneutem Öffnen ergab die Berechnung
+11 B. Die SHA-256 beider Testdateien blieben gleich.
+
+Zusammen mit den oben aufgeschlüsselten lokalen, SMB-, Dropbox- und
+Bildschirmnachweisen ist PROP-03 im Versionsvergleich abgedeckt. Die
+zusätzlichen Volume- und Verknüpfungsvarianten von REG-PROP-01 sind
+weiter offen.
 
 ## Erneuerung vor der Anmeldeaufforderung
 
