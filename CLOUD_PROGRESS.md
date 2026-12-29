@@ -532,3 +532,11 @@ Beim Wiederanlauf von Remote-HEAD `badc89bbc99903049753e341c7be0f09ba612885` sch
 ## Nächster Arbeitsschritt
 
 Die offenen P0-Fälle zu Warteschlange, Wiederaufnahme und geschützten Zielordnern am entpackten Paket prüfen. Dedizierte Testkonten und physische Geräte bleiben Voraussetzung für die ausdrücklich blockierten Fälle.
+
+### FAT32 aus macOS Build 725
+
+Der neu hinzugekommene FAT32-Test deckt Kopieren, Pause, Fortsetzen und
+Namenskonflikte ab. Für den Linux-Paketnachweis ist ein eigenes
+FAT32-Testvolume mit Kernel-`vfat` offen. Der verfügbare FUSE-Testtreiber
+lehnt den benötigten Umbenennungsmodus ab.
+[Vorversuch und genaue Grenze](docs/linux-paritaet-2026-12-28.md#fat32-kopierfall-aus-macos-build-725).

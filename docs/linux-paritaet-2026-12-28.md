@@ -4692,3 +4692,20 @@ die Aufrufliste schon beim ersten Historieneintrag aus. Er wartet nun
 auf den Abschluss der Operation und prüft genau einen Anbieteraufruf.
 Der gezielte OneDrive-Nachtest mit Adapter bestand. Die Korrektur betrifft
 die Teststeuerung. Auf dem neuen Build wurde keine Vollsuite gestartet.
+
+### FAT32-Kopierfall aus macOS Build 725
+
+Die [Mac-Referenz c6627c54](https://github.com/Niclas85/OpenCommander/blob/c6627c54c7c114661068d5af680e0cacd9558a14/ios/tests/FAT32CopyTests/main.swift)
+ergänzt einen FAT32-Test für unterbrochene Kopien, Fortsetzen,
+Namenskonflikte und Ordnerkopien. Der Linux-Vorversuch nutzte ein neu
+erzeugtes 96-MiB-FAT32-Abbild und `fusefat 0.1a-3build2` in einem
+privaten Mount-Namespace. Schreiben und Lesen einer synthetischen Datei
+funktionierten. Der Treiber `fuse.fusefat` wies
+`renameat2(RENAME_NOREPLACE)` bei freiem Ziel mit `EINVAL` ab.
+Quelle und Ziel blieben im erwarteten Ausgangszustand. Das verwendete
+Debian-Paket hatte SHA-256
+`71d90592700581963d56f259ea2a9eccf44d9f43ffe001d87b2d75a04da137bc`.
+
+Der Vorversuch prüft den Testtreiber. Der gezielte Paketnachweis bleibt
+für ein dediziertes FAT32-Testvolume mit Linux-`vfat` offen. Der
+Abnahmestand und die bestehenden Dateisystemnachweise bleiben gültig.
