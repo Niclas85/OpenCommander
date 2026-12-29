@@ -1,0 +1,189 @@
+{
+  "case": "REG-CLOUD-12",
+  "status": "passed",
+  "package_commit": "a9cdcd8b84721b257b378f92637470088675ac02",
+  "package_sha256": "17302ccf6e4ce4de593799387297a685a6dae86dca18df31cc0e916fe725ef20",
+  "packaged_elf_sha256": "65058a6427d3605cd0a2179d640129fa1a81978bd43aaab350a3c20e6a31a395",
+  "package_smoke_passed": true,
+  "focused_tests_passed": 8,
+  "scope": "Four isolated Ubuntu X11 runs with packaged Qt modules, live OneDrive, and separate private loopback Samba SMB2 fixtures. Three application processes in each run. Original mount disconnected between the interrupted and recovering instances.",
+  "scenarios": {
+    "file-resume": {
+      "case": "REG-CLOUD-12",
+      "interrupted": {
+        "already_published": true,
+        "history": 0,
+        "sha256": {
+          "payload.bin": "4170707c2149bd78440cd0049e88487bca74a61b3b895cafd3eb847a358424f0"
+        }
+      },
+      "offline": {
+        "empty_mount_path": true,
+        "history": 0,
+        "paused": true,
+        "pending_cancel": false,
+        "visible_compact_reconnect": true
+      },
+      "owned_fixture_cleanup": true,
+      "providers_and_approved_configuration_unchanged": true,
+      "resumed": {
+        "completed": true,
+        "content_reads_on_resume": {
+          "payload.bin": []
+        },
+        "empty_subdirectory_preserved": null,
+        "files_done": 1,
+        "history": 1,
+        "same_job": true,
+        "sha256": {
+          "payload.bin": "4170707c2149bd78440cd0049e88487bca74a61b3b895cafd3eb847a358424f0"
+        }
+      },
+      "scenario": "file-resume",
+      "status": "observed",
+      "undo": {
+        "control_preserved": true,
+        "history_after_undo": 0,
+        "visible_copy_removed": true
+      }
+    },
+    "file-cancel": {
+      "case": "REG-CLOUD-12",
+      "interrupted": {
+        "already_published": true,
+        "history": 0,
+        "sha256": {
+          "payload.bin": "4170707c2149bd78440cd0049e88487bca74a61b3b895cafd3eb847a358424f0"
+        }
+      },
+      "offline": {
+        "empty_mount_path": true,
+        "history": 0,
+        "paused": true,
+        "pending_cancel": true,
+        "visible_compact_reconnect": true
+      },
+      "owned_fixture_cleanup": true,
+      "providers_and_approved_configuration_unchanged": true,
+      "resumed": {
+        "completed": true,
+        "content_reads_on_resume": {
+          "payload.bin": []
+        },
+        "empty_subdirectory_preserved": null,
+        "files_done": 1,
+        "history": 1,
+        "same_job": true,
+        "sha256": {
+          "payload.bin": "4170707c2149bd78440cd0049e88487bca74a61b3b895cafd3eb847a358424f0"
+        }
+      },
+      "scenario": "file-cancel",
+      "status": "observed",
+      "undo": {
+        "control_preserved": true,
+        "history_after_undo": 0,
+        "visible_copy_removed": true
+      }
+    },
+    "folder-resume": {
+      "case": "REG-CLOUD-12",
+      "interrupted": {
+        "already_published": false,
+        "bytes_confirmed": 29,
+        "first_finished": 1,
+        "history": 0
+      },
+      "offline": {
+        "empty_mount_path": true,
+        "history": 0,
+        "paused": true,
+        "pending_cancel": false,
+        "visible_compact_reconnect": true
+      },
+      "owned_fixture_cleanup": true,
+      "providers_and_approved_configuration_unchanged": true,
+      "resumed": {
+        "completed": true,
+        "content_reads_on_resume": {
+          "folder/01-first.txt": [],
+          "folder/Unterordner/Grüße.txt": [
+            [
+              0,
+              1048576
+            ],
+            [
+              1048576,
+              1048576
+            ],
+            [
+              2097152,
+              1048576
+            ],
+            [
+              3145728,
+              1048576
+            ]
+          ]
+        },
+        "empty_subdirectory_preserved": true,
+        "files_done": 2,
+        "history": 1,
+        "same_job": true,
+        "sha256": {
+          "folder/01-first.txt": "db4e3679cb06071c8807bbb198390ac4d162ec36a92f81b3cdf7e34300c3311c",
+          "folder/Unterordner/Grüße.txt": "613d439b42e992962aacd572787e14e0d920ae58c3ef5111f7c7d858fe5190e0"
+        }
+      },
+      "scenario": "folder-resume",
+      "status": "observed",
+      "undo": {
+        "control_preserved": true,
+        "history_after_undo": 0,
+        "visible_copy_removed": true
+      }
+    },
+    "folder-cancel": {
+      "case": "REG-CLOUD-12",
+      "interrupted": {
+        "already_published": true,
+        "history": 0,
+        "sha256": {
+          "folder/01-first.txt": "db4e3679cb06071c8807bbb198390ac4d162ec36a92f81b3cdf7e34300c3311c",
+          "folder/Unterordner/Grüße.txt": "613d439b42e992962aacd572787e14e0d920ae58c3ef5111f7c7d858fe5190e0"
+        }
+      },
+      "offline": {
+        "empty_mount_path": true,
+        "history": 0,
+        "paused": true,
+        "pending_cancel": true,
+        "visible_compact_reconnect": true
+      },
+      "owned_fixture_cleanup": true,
+      "providers_and_approved_configuration_unchanged": true,
+      "resumed": {
+        "completed": true,
+        "content_reads_on_resume": {
+          "folder/01-first.txt": [],
+          "folder/Unterordner/Grüße.txt": []
+        },
+        "empty_subdirectory_preserved": true,
+        "files_done": 2,
+        "history": 1,
+        "same_job": true,
+        "sha256": {
+          "folder/01-first.txt": "db4e3679cb06071c8807bbb198390ac4d162ec36a92f81b3cdf7e34300c3311c",
+          "folder/Unterordner/Grüße.txt": "613d439b42e992962aacd572787e14e0d920ae58c3ef5111f7c7d858fe5190e0"
+        }
+      },
+      "scenario": "folder-cancel",
+      "status": "observed",
+      "undo": {
+        "control_preserved": true,
+        "history_after_undo": 0,
+        "visible_copy_removed": true
+      }
+    }
+  }
+}

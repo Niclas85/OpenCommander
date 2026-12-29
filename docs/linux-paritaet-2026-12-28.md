@@ -5674,3 +5674,30 @@ Kontrolldatei am Ziel blieben erhalten. Es erschien weder eine
 Endkopie noch ein Historieneintrag. Acht gezielte Tests und
 die Paket-Startprüfung bestanden.
 [Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-05-offline-cancel.json).
+
+### REG-CLOUD-12 Wiederverbindung nach einem Prozessabbruch
+
+Paket `a9cdcd8b` bestand vier Live-Läufe von OneDrive auf
+private SMB2-Freigaben. In den Einzeldatei-Läufen endete
+der Prozess nach der Veröffentlichung und vor dem
+Historieneintrag. Bei getrennter Freigabe blieben
+«Fortsetzen» und «Abbrechen» pausiert. Die kompakte Karte
+forderte zum Wiederverbinden auf. Der Einhängepfad blieb leer
+und die Historie enthielt keinen Erfolgseintrag.
+
+Nach Wiederverbinden bestätigten beide Aktionen die bereits
+vorhandene Einzeldatei ohne erneuten Inhaltsabruf. In der
+Ordnerprüfung mit «Fortsetzen» blieb beim Start nur die erste
+Datei mit 29 Bytes bestätigt. Später wurde nur die zweite Datei
+erneut gelesen. Beim Abbruchlauf blieb der bereits veröffentlichte
+Ordner vollständig erhalten und wurde ohne erneuten Inhaltsabruf
+bestätigt. Der Unicode-Dateiname und der leere Unterordner
+stimmten in beiden Ordnerläufen.
+
+Dieselbe Auftrags-ID erhielt in jedem Lauf genau einen
+Kopiereintrag. Die Prüfsummen wurden direkt auf dem Samba-Server
+bestätigt. Rückgängig in einer weiteren App-Instanz entfernte nur
+die lokale SMB-Kopie. OneDrive-Quellen und unabhängige
+Kontrolldateien blieben erhalten. Acht gezielte Tests und die
+Paket-Startprüfung bestanden.
+[Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-12-smb-reconnect.json).

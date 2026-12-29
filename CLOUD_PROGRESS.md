@@ -827,3 +827,14 @@ App-Neustart ausstehend. Nach Wiederverbinden entfernte derselbe
 Auftrag seine Teildaten. Die Quelle und die Kontroll-Datei
 blieben erhalten. Es entstand kein Kopiereintrag.
 [Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-05-offline-cancel.json).
+
+### SMB2-Wiederverbindung nach Prozessabbruch
+
+REG-CLOUD-12 ist abgeschlossen. Vier Live-Läufe mit OneDrive
+bestätigten bei getrennter SMB2-Freigabe den pausierten Auftrag
+mit Wiederverbindungshinweis. Nach Wiederverbinden erschienen
+die bereits veröffentlichten Kopien mit je einem Historieneintrag.
+Beim unterbrochenen Ordnerdownload wurde nur die zweite Datei
+erneut gelesen. Prüfsummen, leerer Unterordner und Rückgängig
+waren direkt auf dem SMB-Server bestätigt.
+[Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-12-smb-reconnect.json).
