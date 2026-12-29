@@ -592,3 +592,11 @@ Bei offenen Standardrechten wurden beide Dateien über den
 regulären Kopierweg übertragen. Beide Läufe bestätigten die
 SHA-256-Werte von Quelle und Ziel.
 [Nachweis](docs/linux-paritaet-2026-12-28.md#früher-kopierstart-auf-ntfs-3g).
+
+### Kontowechsel für gespeicherte SMB-Orte
+
+Nach bestätigter Anmeldung mit einem anderen SMB-Konto verwendet
+die bestehende Verknüpfung dieses Konto. Der Paketnachtest mit
+zwei synthetischen Benutzern bestätigte eine einzige Verknüpfung,
+den unveränderten Titel und das Wiederöffnen mit dem zweiten Konto.
+[Nachweis](docs/linux-paritaet-2026-12-28.md#bestätigter-kontowechsel-an-einem-gespeicherten-smb-ort).

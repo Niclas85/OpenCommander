@@ -4844,3 +4844,26 @@ erst nach der Inventur. Beide Läufe schlossen mit gleicher
 SHA-256 für beide Dateien und ohne Arbeitsordner ab.
 Dreizehn gezielte Quelltests, Paketaudit und Startprüfung bestanden.
 [Nachweis für beide Einbindungen](linux-nachweise-2026-12-28/ntfs-fuse-target.json).
+
+### Bestätigter Kontowechsel an einem gespeicherten SMB-Ort
+
+Eine erneut gespeicherte SMB-Verknüpfung behielt früher den ersten
+Benutzernamen, auch wenn sich ein anderer Benutzer erfolgreich
+angemeldet hatte. Nach einer bestätigten Anmeldung aktualisiert
+OpenCommander den Namen des Kontos in der vorhandenen Verknüpfung.
+Titel, Reihenfolge und Freigabe bleiben erhalten. Verwendet GVFS
+eine vorhandene Anmeldung oder lehnt es die neue Anmeldung ab,
+bleibt die eingetragene Zuordnung erhalten.
+
+Fünf gezielte Qt-Tests bestanden. Im Paket `ef2e2a46` bestätigte
+ein lokaler SMB2-Testserver zwei synthetische Konten. Der Paketdialog
+speicherte den ersten Benutzer. In einer zweiten privaten
+Desktop-Sitzung mit demselben App-Profil authentifizierte der Server
+den zweiten Benutzer. Die gespeicherte Verknüpfung blieb einmalig
+und behielt ihren frei gewählten Titel. Beim erneuten Öffnen
+verwendete sie das zweite Konto. Die Testdatei stimmte per SHA-256
+und die Verknüpfungsdatei enthielt kein Passwort. Der erste Versuch,
+beide Logins in derselben Desktop-Sitzung zu prüfen, endete vor der
+zweiten Authentifizierung im Zeitlimit. Die Wiederverwendung einer
+vorhandenen GVFS-Anmeldung wurde kontrolliert im Qt-Test geprüft.
+[Live-Paketnachweis](linux-nachweise-2026-12-28/smb-saved-account.json).
