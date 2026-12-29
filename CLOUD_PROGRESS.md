@@ -725,3 +725,13 @@ sowie die Rücknahme des Dropbox-Ersatzes. Eine gezielte Prüfung
 mit den Paketmodulen wies während des Abbruchs keine Schreibaktion
 an den kontrollierten Drive- und Dropbox-Schnittstellen nach.
 [Nachweis](docs/linux-paritaet-2026-12-28.md#reg-gdoc-04-beim-abbruch-nach-der-veröffentlichung).
+
+### Zwei Prozessabbrüche beim Ersetzen zwischen Drive und Dropbox
+
+REG-GDOC-05 ist mit echten Anbieter-Mounts abgeschlossen.
+Die DOCX-Rohbytes zweier Exporte unterschieden sich bei
+identischen neun Archiveinträgen. Nach zwei Prozessabbrüchen
+schloss derselbe Auftrag ab. Rückgängig stellte beide
+ursprünglichen IDs und Inhalte wieder her. REG-GDOC-06 bleibt
+für die echte Textänderung am gesicherten Original offen.
+[Live-Nachweis](docs/linux-paritaet-2026-12-28.md#reg-gdoc-05-mit-zwei-prozessabbrüchen-und-original-ids).

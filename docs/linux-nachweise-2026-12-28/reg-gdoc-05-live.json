@@ -1,0 +1,38 @@
+{
+  "package_commit": "3b0d229bafbbcf4b7f3f6223342c6e447f8d89b7",
+  "package_sha256": "e5e6c8a2f77248a4c50eb510ae33261843329eeed5fefbe0f42d18a04f853925",
+  "scope": "Real Google Drive and Dropbox in two private FUSE mounts. Transfer, continuation and Undo in separate processes loading the modules from the verified Ubuntu package.",
+  "result": {
+    "both_original_ids_restored": true,
+    "case": "REG-GDOC-05",
+    "cleanup_errors": [],
+    "compared_zip_entries": 9,
+    "export_manifest_equal": true,
+    "first_exit_before_destination_write": true,
+    "one_move_history_record": true,
+    "original_auth_fixtures_unchanged": true,
+    "original_dropbox_sha256": "7d2034fd8808f58c0f32dd41d350b2670e651b99541f0da9a6da2a0c05eb311e",
+    "original_google_text_preserved": true,
+    "original_provider_version_unchanged": false,
+    "published_docx_sha256": "9b58ceb284c72ef840ea46fc1451911f86b1a2bc0d1d02384e423287a517f37d",
+    "raw_exports_equal": false,
+    "repeat_undo_unchanged": true,
+    "same_job_completed": true,
+    "second_exit_after_publication_and_retention": true,
+    "status": "passed",
+    "surface": "Ubuntu packaged transfer engine and independent processes; real Drive and Dropbox FUSE"
+  },
+  "driver_sha256": "c9bc3213df798df40f810e86da5b22a6390b39a320bccf49cbc19cee0f2ea00d",
+  "report_sha256": "e0c302165a9a8ae3d92ac5c95716e0f3eb01a4c3290b657ee0d871aa27fff554",
+  "retained_edit_follow_up": {
+    "case": "REG-GDOC-06",
+    "provider_checkpoints_reached": true,
+    "multipart_edit_not_visible_on_readback": true,
+    "first_attempt_report_sha256": "97af92435dd957bdcdb2f684cf4d0c4b2318da258564452f805dd2ae2109ad71",
+    "first_attempt_driver_sha256": "565d6b253e56ead65405d04b5cf572f2c4500bf35af9156c8beb84b282c45ea1",
+    "docs_api_preflight_http": 403,
+    "docs_api_reason": "SERVICE_DISABLED",
+    "preflight_report_sha256": "321ed968a6ea762f852425fa8aced3073e140dba5c4c4d75c458227e37dce68a",
+    "preflight_driver_sha256": "82b25b0083e5206178365fe27db7a8671be76f790de0b54cb404268b57ea4c15"
+  }
+}

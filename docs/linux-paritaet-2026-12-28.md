@@ -5202,3 +5202,36 @@ Ein rücknehmbarer Kopiereintrag blieb. Rückgängig stellte den
 vorherigen Zielinhalt wieder her. Damit ergänzen sich Live-Lauf
 und Schreibprüfung, ohne den früheren Live-Fall zu wiederholen.
 [Nachweis](linux-nachweise-2026-12-28/reg-gdoc-04-cancel-audit.json).
+
+### REG-GDOC-05 mit zwei Prozessabbrüchen und Original-IDs
+
+Die Module des Ubuntu-Pakets `3b0d229b` verschoben ein natives
+Google-Testdokument mit Ersetzen zu Dropbox. Beide Orte waren
+über getrennte, echte FUSE-Mounts eingebunden. Der erste
+Testprozess endete nach dem Speichern des privaten DOCX-Exports.
+Dropbox zeigte zu diesem Zeitpunkt noch die bisherige Datei
+mit ihrer ursprünglichen ID und ihren früheren Bytes.
+
+Ein zweiter Export des unveränderten Dokuments hatte andere
+ZIP-Rohbytes. Die neun Archiveinträge und ihre unkomprimierten
+SHA-256-Werte stimmten. Google meldete zwischen den Abfragen
+eine andere Versionsnummer. Der zweite Testprozess endete nach
+der Veröffentlichung der vorbereiteten Bytes und der
+bestätigten Sicherung des Google-Originals.
+
+Ein dritter Prozess setzte denselben gespeicherten Auftrag fort.
+Er verbuchte genau einen Verschiebeeintrag. Ein vierter Prozess
+stellte den ursprünglichen Google-Namen und beide ursprünglichen
+Anbieter-IDs samt Inhalten wieder her. Die unmarkierte
+Dropbox-Kontrolle blieb gleich. Ein erneutes Rückgängig änderte
+die Anbieterobjekte nicht. Testordner und Mounts wurden bereinigt.
+
+Bei der separaten Gegenprobe REG-GDOC-06 wurde der Prüfpunkt
+nach der bestätigten Quellsicherung ebenfalls erreicht. Der
+Drive-Multipart-Aufruf änderte den exportierten Text nicht
+nachweisbar. Die Google Docs API war für die verwendete
+QA-Anwendung deaktiviert und meldete HTTP 403 mit
+`SERVICE_DISABLED`. Die Live-Konfliktprüfung mit bearbeitetem
+Original bleibt offen. Der unveränderte Kontrolllauf ist belegt.
+[Live-Nachweis](linux-nachweise-2026-12-28/reg-gdoc-05-live.json) ·
+[Google Docs API](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/batchUpdate).
