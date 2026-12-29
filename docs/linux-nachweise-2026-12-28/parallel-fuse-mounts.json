@@ -1,0 +1,30 @@
+{
+  "scope": "Packaged Linux mount code, real FUSE in a private user and mount namespace, two local synthetic rclone alias profiles",
+  "package_commit": "5871c1546579b0c0286286582a3a01775bcbe97f",
+  "package_sha256": "34dbf792c163f9925b76ea09e1566874a53ee33e547270fa50decefd38a3308d",
+  "platform": "Ubuntu 24.04 x86_64, Linux 6.8.0-155-generic",
+  "rclone_version": "1.76.1",
+  "rclone_sha256": "61cf690cecc327eb3d9cfa0fcb2555f1a068c580ab59ae2bbd87f15ddd9c2192",
+  "driver_sha256": "327e8d705e9825652f3b13b78eb8b61c49ac46240c5f25675bcf797bd12fb5b2",
+  "raw_result_sha256": "30d28dbedd5c59c75ecb9d289d7849dccee3d46ff3754af3b950e357e18d7dd4",
+  "result": {
+    "independent_profile_completed_before_first_release": true,
+    "mounts": {
+      "oc_independent": {
+        "mount_count": 1,
+        "payload_sha256": "b754e71555f95d463c8126d3e4654ef7e661f84b2da5ae6c9f9b2fc5a36e62b3"
+      },
+      "oc_parallel": {
+        "mount_count": 1,
+        "payload_sha256": "94999f22d0ea180000180f0adba4c0b2a596e0ee74123dd7e93f2d8910959f84"
+      }
+    },
+    "mounts_cleaned_up": true,
+    "passed": true,
+    "rclone_launches": [
+      "oc_parallel",
+      "oc_independent"
+    ],
+    "waiter_independently_cancelled": true
+  }
+}

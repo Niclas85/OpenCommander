@@ -4942,3 +4942,21 @@ und der Arbeitsordner wurde bereinigt. Zehn gezielte Prüfungen,
 Paketaudit und Startprüfung bestanden. Die Bestätigungsfrage ist
 in allen 20 App-Sprachen vorhanden.
 [Paketnachweis](linux-nachweise-2026-12-28/scp-upload.json).
+
+### Gleichzeitige FUSE-Anfragen für einen gespeicherten Ort
+
+Die eingebettete Einbindelogik aus dem SHA-256-geprüften Ubuntu-Paket
+`5871c154` führte zwei gleichzeitige Anfragen für dasselbe gespeicherte
+Profil auf eine einzige echte FUSE-Einbindung zusammen. Während der
+erste Start kontrolliert angehalten war, liess sich eine weitere
+Anfrage für dasselbe Profil einzeln abbrechen. Ein anderes Profil
+wurde bereits eingebunden und lieferte eine eigene Einbindung.
+Beide Orte enthielten unterschiedliche synthetische Dateien mit
+bestätigten SHA-256-Werten. Pro Profil wurde genau ein rclone-Daemon
+gestartet. Die Einbindungen wurden abschliessend entfernt.
+
+Der Nachweis verwendet lokale rclone-Aliase in einem privaten
+Mount-Namespace. Er prüft die Einbindelogik eines bestehenden
+Profils. Die Erkennung desselben Anbieterkontos über separat
+gespeicherte Anmeldungen bleibt separat zu beurteilen.
+[Messdaten](linux-nachweise-2026-12-28/parallel-fuse-mounts.json).

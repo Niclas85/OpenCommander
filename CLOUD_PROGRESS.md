@@ -630,3 +630,11 @@ prüfte Ablehnen, Senden, Rücklesen per SHA-256 und den
 Historieneintrag. Für fortsetzbare Serverübertragungen bleibt
 SFTP der unterstützte Weg.
 [Nachweis](docs/linux-paritaet-2026-12-28.md#scp-upload-mit-rückleseprüfung).
+
+### Gleichzeitiges Öffnen eines gespeicherten Online-Orts
+
+Der FUSE-Nachtest am Ubuntu-Paket bestätigt eine Einbindung pro
+Profil auch bei gleichzeitigen Anfragen. Ein wartender Aufruf
+blieb einzeln abbrechbar, und ein zweites Profil wurde unabhängig
+eingebunden. Der Lauf nutzte synthetische rclone-Aliase.
+[Nachweis](docs/linux-paritaet-2026-12-28.md#gleichzeitige-fuse-anfragen-für-einen-gespeicherten-ort).
