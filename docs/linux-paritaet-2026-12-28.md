@@ -3,6 +3,23 @@
 Der Stand mit 179 historischen Abnahmen und zwölf Ausnahmen bleibt getrennt
 vom aktuellen Nachtest. Die beiden Register enthalten 191 und 300 Zeilen mit Fall-IDs.
 
+## TRASH-11 iCloud-Dateiliste
+
+Quellstand `a3baf4ded4a6c75c627628f5adc68f6ed7d001c9`, GitHub
+`ad69a1aeedad69dc1c4f93a20056847aea894234`, gleicher Dateibaum.
+
+Bei zwei eigenen iCloud-Testdateien fehlte die Version in der rclone-Liste.
+Die ergänzende Apple-Ordnerabfrage lieferte beide Versionen. Die anschliessende
+Vorprüfung bestätigte Identität und Version beider Dateien und des Ordners.
+Dabei wurde kein Objekt verschoben.
+
+Vier automatisierte Fälle in `test_icloud_pane_revision_survives_until_trash`
+decken unveränderte, geänderte und fehlende Version sowie Abbruch ab.
+`test_icloud_pane_passes_displayed_version_to_trash` bestätigte die Übergabe
+der ausgewählten Version im Qt-Fenster mit simulierter Anbieterantwort bis
+zur Bestätigung. Alle fünf bestanden. Der installierte Paketstand dieser
+Änderung bleibt separat zu prüfen. Die 179 Abschlüsse und 12 Ausnahmen bleiben erhalten.
+
 ## TRASH-11 Versionsprüfung bei iCloud
 
 Linux-Quellstand `b72780da2128ee54adc91f958807d85b69424cf3`, GitHub

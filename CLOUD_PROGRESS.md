@@ -7,6 +7,8 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[iCloud-Dateiliste](docs/linux-paritaet-2026-12-28.md#trash-11-icloud-dateiliste) – Fünf neue Prüfungen zur Versionsbindung bestanden. Historische Abnahme unverändert. Paketnachweis dieser Änderung steht aus.
+
 [iCloud-Versionsprüfung](docs/linux-paritaet-2026-12-28.md#trash-11-versionsprüfung-bei-icloud)
 – Der Papierkorbauftrag verwendet die geprüfte Apple-Version. Sieben gezielte
 Tests bestanden. Im neuen Live-Lauf wurden Datei und befüllter Ordner
