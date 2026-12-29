@@ -599,4 +599,6 @@ Nach bestätigter Anmeldung mit einem anderen SMB-Konto verwendet
 die bestehende Verknüpfung dieses Konto. Der Paketnachtest mit
 zwei synthetischen Benutzern bestätigte eine einzige Verknüpfung,
 den unveränderten Titel und das Wiederöffnen mit dem zweiten Konto.
+Das gilt auch beim Trennen und erneuten Verbinden in derselben
+App- und Desktop-Sitzung.
 [Nachweis](docs/linux-paritaet-2026-12-28.md#bestätigter-kontowechsel-an-einem-gespeicherten-smb-ort).

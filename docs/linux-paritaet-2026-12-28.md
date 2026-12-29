@@ -4862,8 +4862,12 @@ Desktop-Sitzung mit demselben App-Profil authentifizierte der Server
 den zweiten Benutzer. Die gespeicherte Verknüpfung blieb einmalig
 und behielt ihren frei gewählten Titel. Beim erneuten Öffnen
 verwendete sie das zweite Konto. Die Testdatei stimmte per SHA-256
-und die Verknüpfungsdatei enthielt kein Passwort. Der erste Versuch,
-beide Logins in derselben Desktop-Sitzung zu prüfen, endete vor der
-zweiten Authentifizierung im Zeitlimit. Die Wiederverwendung einer
-vorhandenen GVFS-Anmeldung wurde kontrolliert im Qt-Test geprüft.
+und die Verknüpfungsdatei enthielt kein Passwort. Ein gezielter Nachtest mit demselben Paket bestätigte den Wechsel
+auch innerhalb derselben App- und Desktop-Sitzung. OpenCommander
+trennte die erste Einbindung. Der Test öffnete «Verbindungen» erneut,
+meldete den zweiten Benutzer an und öffnete die einzige gespeicherte
+Verknüpfung wieder. Der Server bestätigte beide Anmeldungen. Der
+erste Testtreiber hatte den nach erfolgreicher Anmeldung ausgeblendeten
+Dialog nicht wieder geöffnet. Die Wiederverwendung einer vorhandenen
+GVFS-Anmeldung wurde kontrolliert im Qt-Test geprüft.
 [Live-Paketnachweis](linux-nachweise-2026-12-28/smb-saved-account.json).

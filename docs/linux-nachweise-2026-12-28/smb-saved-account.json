@@ -10,5 +10,19 @@
   "confirmed_account_persisted": true,
   "saved_place_reopened_as_second_account": true,
   "no_password_in_pin_store": true,
-  "read_sha256": "a9ff4276c374cb4453417de10e727a3e63ab0a23da92b40ad24efbeed82d90e6"
+  "read_sha256": "a9ff4276c374cb4453417de10e727a3e63ab0a23da92b40ad24efbeed82d90e6",
+  "same_app_and_desktop_session": {
+    "commit": "ef2e2a46dd84d4b9fa679f140f32e33638760d3e",
+    "package_sha256": "ed8f38c38a98d8e4561ab297c162f3f699a5c65451cde6c89e059738a1f918a1",
+    "application": "embedded packaged Qt modules, private X11 with live GVFS",
+    "service": "loopback SMB2 with two synthetic accounts in the same app and desktop session",
+    "mount": "fuse.gvfsd-fuse",
+    "first_and_second_accounts_authenticated": true,
+    "pin_count": 1,
+    "custom_label_preserved": true,
+    "confirmed_account_persisted": true,
+    "saved_place_reopened_as_second_account": true,
+    "no_password_in_pin_store": true,
+    "read_sha256": "a9ff4276c374cb4453417de10e727a3e63ab0a23da92b40ad24efbeed82d90e6"
+  }
 }
