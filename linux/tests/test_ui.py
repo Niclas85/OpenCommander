@@ -4408,7 +4408,9 @@ token = {"access_token":"fixture"}
     monkeypatch.setattr(rclone_runtime, 'binary', lambda: 'rclone-fixture')
     monkeypatch.setenv('RCLONE_CONFIG_OC_HEALTHY_TYPE', 'local')
 
-    def query(command, cancel, deadline, *, environment, kind, single_item):
+    def query(command, cancel, deadline, *, environment, kind, single_item, recover_access=None):
+        if sys.platform == 'linux':
+            assert callable(recover_access) == (kind in ('onedrive', 'dropbox'))
         remote = command[-1]
         assert kind == next(item['kind'] for item in window.online_profiles if item['id'] == remote.split(':')[0])
         calls.append(remote)

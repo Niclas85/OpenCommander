@@ -7,6 +7,11 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Erneuerung vor der Anmeldeaufforderung](docs/linux-paritaet-2026-12-28.md#erneuerung-vor-der-anmeldeaufforderung) – Dropbox,
+Google Drive und OneDrive im Statusdialog mit kontrollierten Antworten
+geprüft. Beim Widerruf verwirft die App die gespeicherten Ordnerlisten
+der betroffenen Sitzung. Der Live-Widerruf am neuen Stand bleibt offen.
+
 [Unterbrochene Sitzungsspeicherung](docs/linux-paritaet-2026-12-28.md#unterbrochene-sitzungsspeicherung) – Der Timer und die
 Abschlussprüfung speichern unabhängige Profile parallel. Drei Prozesse
 bestätigten die Wiederherstellung zweier Testzugänge im selben Linux-Login.

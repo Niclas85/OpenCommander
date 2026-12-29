@@ -267,6 +267,38 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Erneuerung vor der Anmeldeaufforderung
+
+CLOUD-05 und REG-AUTH-02, Linux 0.3.25rc15 amd64. Build
+`8e7143603f823ac251c441d0318b947f8a58acf5`, GitHub
+`54944ab094d6e08c97359033522c59008f5dd4bf`, identischer Dateibaum.
+Paket-SHA-256 `ee6118a341eab91fd7c2f4628b25eb72c5f2addf648b816597bfe1cfd87c0a29`. Paketstart im Build geprüft.
+
+Dropbox meldete bei einem abgelehnten Zugriff sofort Anmeldebedarf.
+Die Statusabfrage übersprang die Erneuerung auch für Google Drive und
+OneDrive. Nach bestätigter Ablehnung im Dialog blieben alte Ordnerlisten
+verfügbar. Die Korrektur prüft eine vorhandene Erneuerungsmöglichkeit
+einmal und verwirft bei Anmeldebedarf die Listen der geprüften Sitzung.
+
+**Automatisierte Prüfung mit kontrollierten Antworten.** 17 neue
+Varianten in test_cloud_listing.py und ein angepasster Dialogtest in
+test_ui.py bestanden. Fünf Varianten der Dropbox-Ordnerabfrage decken
+Erfolg mit erneuter Abfrage nach Tokenwechsel, Ablehnung, Netzausfall,
+fehlende und zwischenzeitlich gewechselte Konfiguration ab. Der normale
+Ordnername invalid_access_token bleibt sichtbar. Neun Statusvarianten
+prüfen je Anbieter Erfolg, invalid_grant und HTTP 503. Drei Varianten
+prüfen die Gültigkeit der zwischengespeicherten Stamm- und Unterordner
+bei Widerruf, Netzfehler und zwischenzeitlichem Sitzungswechsel.
+
+**Qt-Dialog aus Paketmodulen.** Privater GNOME-Schlüsselbund mit drei
+synthetischen Dropbox-Profilen, isolierter D-Bus, Qt offscreen. Je Profil
+genau eine Metadatenanfrage und ein Erneuerungsversuch. Nach simulierter
+Anbieterantwort waren die Zustände aktiv, reparieren und vorübergehend
+nicht verfügbar. Erneut versuchen prüfte ausschliesslich das dritte
+Profil. Kein Anmeldedialog. Alle drei Schlüsselbundeinträge blieben
+unverändert. Kein Live-Widerruf oder Austausch echter Zugangsdaten.
+Der durchgängige Nachweis am separaten Dropbox-Konto bleibt offen.
+
 ## Unterbrochene Sitzungsspeicherung
 
 AUTH-07 und REG-AUTH-04, 0.3.25rc15 amd64. Build
