@@ -1282,3 +1282,16 @@ wechselten die Texte und zugänglichen Feldnamen bei unveränderten synthetische
 Eingaben. In 20 Sprachen bestätigte Enter jeweils den Abbruch. Der gezielte
 Linux-Quelllauf bestand alle vier Tests einschliesslich FTPS-Profilwechsel
 und WebDAV mit Passwort oder Token.
+
+**Französischer Paketnachtest bestanden.** Der [Lauf 52458843811](https://github.com/Niclas85/OpenCommander/actions/runs/52458843811/job/162282560566)
+auf `6c4470e04c15ceb80737ff33f118205bbb08d2bf` nutzte das amd64-Archiv
+mit SHA-256 `5fcfc410459de1749f93a327879116f62012e9e5a0c21b353503afd445721bb2`.
+Der Treiber adressierte das französische Pfadfeld «Chemin» und erreichte
+über Strg+K das FTP-Formular. Die Warnung war sichtbar. Im Dialog hatte
+«Annuler» den Fokus. Enter schloss den Dialog ohne Serverkontakt und ohne
+Mount. Erst die ausdrückliche Auswahl von «Connecter» öffnete den Ordner.
+Die Datei stimmte mit dem oben genannten Download-Hash überein.
+
+Der erste FTPS-Treiber scheiterte an einer Namenskollision zwischen dem
+Schlüsselpfad der Testumgebung und der Tastaturfunktion vor dem Öffnen
+des Verbindungsdialogs. Daraus folgt kein FTPS-Ergebnis.
