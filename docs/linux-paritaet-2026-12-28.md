@@ -5033,3 +5033,37 @@ weiterhin. Der Lauf prüfte keine Token-Erneuerung und keine zwei
 unabhängigen Browser-Anmeldungen. Dropbox und iCloud waren nicht
 Teil dieses Nachtests.
 [Live-Nachweis](linux-nachweise-2026-12-28/cloud-duplicate-live.json).
+
+### Token-Erneuerung beim Abgleich gespeicherter Cloud-Orte
+
+Ist das Zugriffstoken einer vergleichbaren gespeicherten
+Google-Drive-, OneDrive- oder Dropbox-Verbindung abgelaufen,
+kann Linux es über die vorhandene rclone-Sitzung erneuern.
+Die begrenzte Speicherabfrage verwendet dieselbe Sperre wie
+andere Metadatenabfragen für dieses Profil. Anschliessend
+müssen die Einstellungen und die vom Anbieter bestätigte
+Identität weiterhin übereinstimmen. Ein fehlgeschlagener
+Auffrischungsversuch löst keine Browser-Anmeldung aus.
+
+Der erste Live-Nachtest bestätigte Google Drive. Bei persönlichem
+OneDrive lieferte Microsoft die richtige Laufwerks-ID, aber keine
+ID im Feld `owner.user`. Der Nachtest der Korrektur bestätigte den
+Treffer über das von `/me/drive` ausgewiesene persönliche Laufwerk.
+Dabei müssen Typ und ID des gespeicherten Laufwerks mit der
+Anbieterantwort übereinstimmen.
+[rclone-Metadatenabfrage](https://rclone.org/commands/rclone_about/) ·
+[Microsoft Graph](https://learn.microsoft.com/en-us/graph/api/drive-get?view=graph-rest-1.0).
+
+Beide Live-Läufe verwendeten vorhandene, auf QA-Ordner
+begrenzte Zugangsdaten in zwei privaten Kopien. Der gespeicherte
+QA-Zugriff wurde erneuert, beide Identitätsabfragen lieferten
+HTTP 200 und der Dialog wählte den bestehenden Ort.
+Die Ausgangskonfiguration blieb unverändert. Die Läufe führten
+keine zwei unabhängigen Browser-Anmeldungen durch. Der
+Dropbox-Nachweis für diese Korrektur verwendet kontrollierte
+Antworten.
+
+66 gezielte Tests mit den eingebetteten Modulen des ersten
+Pakets und 69 mit dem korrigierten OneDrive-Paket bestanden.
+Der Nachweis enthält beide Commit- und Paket-Prüfsummen.
+[Paketnachweis](linux-nachweise-2026-12-28/cloud-duplicate-renewal.json).

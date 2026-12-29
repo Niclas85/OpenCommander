@@ -1,0 +1,63 @@
+{
+  "scope": "Private Ubuntu X11 and D-Bus; packaged dialog modules; only account and quota metadata. Two copies of an authorized QA session per provider. Separate controlled Dropbox checks.",
+  "google_drive": {
+    "package_commit": "304cef53d6c73cc5decb8cd3809a22d49a63e452",
+    "github_code_commit": "5b6ae5427bc3a2bfea4427e2cdf91286e2d26c12",
+    "package_sha256": "93a65f4534572a92c5de97ab7cb956b33f1c3c70a2d8aa0740b57c65b0d3876b",
+    "packaged_tests_passed": 66,
+    "packaged_junit_sha256": "fd22a633540ee9bdccac9288e22b102cd294ed93af2253a81d2df1d0c333654f",
+    "live_result": {
+      "copy_of_one_existing_scoped_session_per_entry": true,
+      "existing_profile_selected": true,
+      "live_metadata_requests": 2,
+      "live_metadata_status": [
+        200,
+        200
+      ],
+      "metadata_renewals": 2,
+      "no_mount_or_secret_store": true,
+      "only_read_only_provider_metadata": true,
+      "packaged_modules": [
+        "opencommander.cloud_account",
+        "opencommander.online_ui"
+      ],
+      "provider": "drive",
+      "saved_access_token_renewed": true,
+      "source_qa_profile_unchanged": true,
+      "status": "passed",
+      "temporary_session_removed": true
+    },
+    "live_result_sha256": "b3b03ea4adfad8329bbbb3761535a4c41847dd91ddb855fe7794d1c021581d97",
+    "live_driver_sha256": "10f597c82f1d35e560c1ac5784404e990b77e5ab10ee6a25fca5fdf433ff900d"
+  },
+  "onedrive_personal": {
+    "package_commit": "64bfe7e8e1093eb4dbb6407b41560587235d6f9b",
+    "github_code_commit": "f4314a4062947771cacd321ee5b566c0f3f04b6e",
+    "package_sha256": "0ecead1b188d7d265992c866e12b6a4dc796b8812c137c7bcaf93ec24d0894b8",
+    "packaged_tests_passed": 69,
+    "packaged_junit_sha256": "d627375f531238a40a4a4fd0e59416877017f8b86fe5d9441ac17fb9d2c67710",
+    "live_result": {
+      "copy_of_one_existing_scoped_session_per_entry": true,
+      "existing_profile_selected": true,
+      "live_metadata_requests": 2,
+      "live_metadata_status": [
+        200,
+        200
+      ],
+      "metadata_renewals": 2,
+      "no_mount_or_secret_store": true,
+      "only_read_only_provider_metadata": true,
+      "packaged_modules": [
+        "opencommander.cloud_account",
+        "opencommander.online_ui"
+      ],
+      "provider": "onedrive",
+      "saved_access_token_renewed": true,
+      "source_qa_profile_unchanged": true,
+      "status": "passed",
+      "temporary_session_removed": true
+    },
+    "live_result_sha256": "5202a719b3b0894cc0f46f7afcd5a7b938a50ec18e7cbee91c3748a275538504",
+    "live_driver_sha256": "8bff97aaad67d4ecabea520e3b2939889e1f71e9fb3a8f1be47deaf5de225931"
+  }
+}

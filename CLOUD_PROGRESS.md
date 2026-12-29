@@ -659,3 +659,11 @@ pCloud EU hat den Vergleich zusätzlich mit zwei echten
 Metadatenabrufen bestätigt. Google Drive und OneDrive wiesen die
 vorhandenen QA-Zugriffstokens mit HTTP 401 ab.
 [Live-Nachweis](docs/linux-nachweise-2026-12-28/cloud-duplicate-live.json).
+
+### Abgelaufene Sitzungen beim Vergleich von Cloud-Orten
+
+Google Drive und persönliches OneDrive bestätigten den
+Kontovergleich nach automatischer Token-Erneuerung im
+isolierten Ubuntu-Paket. Für Dropbox decken kontrollierte
+Prüfungen dieselbe Erneuerungslogik ab.
+[Nachweis](docs/linux-paritaet-2026-12-28.md#token-erneuerung-beim-abgleich-gespeicherter-cloud-orte).
