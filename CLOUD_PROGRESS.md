@@ -2,6 +2,11 @@
 
 ## 29. Dezember 2026
 
+[Snap unter AppArmor](release/linux/snap.md#snap-unter-apparmor-am-29-dezember-2026)
+bestand auf Ubuntu 24.04 den Start und die GUI-Kopie in zwei lokalen Revisionen.
+Die Paketbrücke las nach dem Wechsel beide synthetischen Schlüsselbundeinträge
+für Cloud und Server wieder aus. Die Store-Version blieb unverändert.
+
 [SERVER-07](docs/linux-paritaet-2026-12-28.md#server-07-und-die-ftp-warnung)
 ist mit FTP und [explizitem FTPS](docs/linux-paritaet-2026-12-28.md#explizites-ftps-über-fuse)
 über FUSE belegt. Beide Paketläufe bestätigten Upload und Download per SHA-256.

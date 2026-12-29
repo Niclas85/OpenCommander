@@ -377,7 +377,10 @@ Der [private Snap-Test](../release/linux/snap.md#privater-schlüsselbundtest-vom
 zu `d1a6ecf9` belegt die Kontentrennung bei simuliertem Revisionswechsel,
 die Prüfung des flüchtigen Speichers und den Paketinhalt. Die
 Store-Installation und die Hostberechtigungen blieben unverändert.
-Der echte Start mit Schlüsselbundzugriff unter Snap-Isolation bleibt offen.
+Der [Nachtest mit AppArmor](../release/linux/snap.md#snap-unter-apparmor-am-29-dezember-2026)
+belegt zwei echte App-Starts und separat den Zugriff der Paketbrücke auf
+zwei synthetische Anmeldungen nach dem Wechsel von x1 auf x2. Beide
+Revisionen verwendeten dasselbe lokale Paket aus `6c4470e0`.
 
 ## FUSE-Einrichtung und erneuter Verbindungsversuch
 
@@ -1327,3 +1330,26 @@ mit simulierten Serverantworten, dass eine geänderte Adresse das Passwortfeld
 leert, erst nach erfolgreicher Anmeldung ein neues Profil erhält und die
 alte Verbindung samt Schlüsselbundeintrag unberührt lässt. SERVER-07 ist
 durch diese Kombination abgedeckt. Der historische Zähler bleibt unverändert.
+
+## Linux-CI am 29. Dezember
+
+| Stand | Ergebnis der Linux-Quelltests | Ergänzende Paketbelege im selben Auftrag |
+| --- | --- | --- |
+| [79d9cb8a](https://github.com/Niclas85/OpenCommander/actions/runs/52456113351/job/162273616774) | 1967 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+| [831faf13](https://github.com/Niclas85/OpenCommander/actions/runs/52456711569/job/162275608873) | 1969 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+| [6c4470e0](https://github.com/Niclas85/OpenCommander/actions/runs/52458675663/job/162282009371) | 1970 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+| [b894e5d5](https://github.com/Niclas85/OpenCommander/actions/runs/52458314978/job/162280833643) | 1970 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+
+Damit ist der Nachtest des zweiten Programmstarts aus dem Repository-Stamm
+auch auf Ubuntu in der CI belegt. Beide Warnungen betreffen den Aufruf von
+fork im mehrthreadigen Testprozess in test_linux_723.py. Die Läufe überlappen
+sich. Ihre Zahlen werden weder summiert noch zum Hauptregister addiert.
+
+**Übersetzungsquelle.** Die Warnung war im ausgelieferten Sprachkatalog,
+fehlte aber im Eingabedokument des Generators. Der Abgleich mit
+`python3 linux/docs/tools/build_desktop_localization.py --check` schlug
+deshalb fehl. Nach [70457d76](https://github.com/Niclas85/OpenCommander/commit/70457d76e029210b51dd8c716512424143f5b464)
+erzeugt der Generator den Katalog bytegleich. Die neue lokale Prüfung
+`test_linux_desktop_supplement_matches_shipped_catalog` bestand für 46
+Einträge in jeder der 20 Sprachen. Sie funktioniert auch ohne die ältere
+macOS-Git-Historie. Die ausgelieferten Texte blieben gleich.

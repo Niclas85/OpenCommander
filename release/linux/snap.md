@@ -171,4 +171,31 @@ Der Test lief ohne erzwungenes Snap-Profil.
 Paketprüfung bestanden mit snap pack --check-skeleton und snap pack.
 Manifest, Metadaten und ausführbare Brücke wurden abgeglichen. Die beiden
 kompilierten Funktionen wurden im eingebetteten PyInstaller-Archiv gefunden.
-Ein echter Refresh samt Schlüsselbundzugriff unter AppArmor bleibt offen.
+Der Nachtest unter AppArmor folgt unten.
+
+## Snap unter AppArmor am 29. Dezember 2026
+
+[Ubuntu 24.04 amd64, Prüfprotokoll](https://github.com/Niclas85/OpenCommander/actions/runs/52464470562/job/162300997620)
+für OpenCommander 0.3.25rc15 aus `6c4470e04c15ceb80737ff33f118205bbb08d2bf`.
+Der [Prüfablauf](https://github.com/Niclas85/OpenCommander/blob/57f5a845bd093579dc6217c8386d6068adf7cb25/.github/workflows/linux-fuse.yml)
+nutzte ein eigenes Benutzerkonto auf einem temporären Ubuntu-System.
+
+| Paket | SHA-256 |
+| --- | --- |
+| amd64-Archiv | `2b9ae04764bedcdde6e51630dd6c206bd643fcf2b950845212ea6a1de7c467bf` |
+| Privates Snap | `47f00df44f5be0909789a542aea39c6e1ab944ae6b3ff5b8fda92c7dca559b73` |
+
+Dasselbe lokale Paket wurde zweimal installiert. Vor jedem Lauf bestätigte
+der Elternprozess für die Snap-Shell `snap.opencommander.opencommander (enforce)`.
+Die manuell verbundene Schnittstelle `password-manager-service` blieb verbunden.
+Die mitgelieferte Brücke speicherte und las unter x1 je einen synthetischen
+Cloud- und Servereintrag im GNOME-Schlüsselbund. Unter x2 las sie beide mit
+demselben Profil unter `SNAP_USER_COMMON`, entfernte sie und bestätigte
+anschliessend, dass beide fehlten.
+
+Beide App-Starts mit Xvfb und xcb zeigten das Fenster. GUI-Kopie, Umbenennen,
+SHA-256, JPEG-Vorschau, ZIP/TAR/7z, Pause und Wiederaufnahme sowie die
+Offlinehilfe bestanden. Der Runner meldete fehlende Desktopportale und
+keine PulseAudio-Verbindung. Audio und WebP gehörten nicht zu diesem Lauf.
+Der Schlüsselbundtest rief die Brücke separat auf. Die Eingabe im Anmeldedialog,
+ein Rechnerneustart und ein Update aus dem Store bleiben getrennt zu prüfen.
