@@ -42,7 +42,8 @@ jobs:
           sudo useradd --create-home --shell /bin/bash oc-snapqa
           uid=$(id -u oc-snapqa)
           sudo systemctl start "user@$uid.service"
-          test -S "/run/user/$uid/bus"
+          sudo -u oc-snapqa -H env XDG_RUNTIME_DIR="/run/user/$uid" systemctl --user start dbus.socket
+          test -S "/run/user/$uid/bus" || { echo 'Missing QA user bus'; exit 1; }
           cd /
           asqa() {
             sudo -u oc-snapqa -H env XDG_RUNTIME_DIR="/run/user/$uid" PATH=/usr/bin:/bin:/snap/bin \
@@ -52,7 +53,7 @@ jobs:
           if test "$1" = first; then
             head -c 24 /dev/urandom | base64 | gnome-keyring-daemon --unlock --components=secrets >/dev/null
           fi
-          snap run --shell opencommander -c 'cat /proc/self/attr/current' | grep -F 'snap.opencommander.opencommander (enforce)'
+          snap run --shell opencommander -c 'cat /proc/self/attr/current' | tee /dev/stderr | grep -F 'snap.opencommander.opencommander (enforce)'
           export OC_STAGE="$1"
           snap run --shell opencommander -c 'set -eu
           export PYTHONPATH="$SNAP/gnome-platform/usr/lib/python3/dist-packages"
