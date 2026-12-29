@@ -31,6 +31,7 @@ TRANSFER_PHASES = {
     'extracting_archive': 'phase_archive_extract', 'exporting': 'phase_export',
     'downloading_cloud': 'phase_export', 'resuming': 'phase_resuming',
     'checking_partial': 'phase_check_partial', 'verifying': 'phase_verifying', 'verifying_provider': 'phase_verify_provider',
+    'verifying_metadata': 'phase_verifying',
     'publishing': 'phase_publish', 'uploading': 'phase_upload', 'cleanup': 'phase_cleanup',
     'copying': 'phase_copying', 'moving': 'phase_moving', 'paused': 'transfer_state_paused',
     'cancelled': 'transfer_state_cancelled', 'complete': 'done',
@@ -360,6 +361,7 @@ class TransferCard(QFrame):
             count, total = value['bytes_done'], value['bytes_total']
             phase = value['phase']
             files_done, files_total = value['files_done'], value['files_total']
+            download_destination = value.get('download_destination')
             cloud_source = bool(self.job.get('cloud_sources'))
             cloud_folder = files_total > 1 and bool(self.job.get('cloud_target') or cloud_source)
             displayed_files_done = (0 if cloud_source and files_total == 1 and phase == 'copying'
@@ -374,6 +376,9 @@ class TransferCard(QFrame):
             if minimized:
                 self.title.setText(f'{kind} · {name} · {state} · {percent}% · {human_size(count)} / {human_size(total)}')
             rate = max(0, count - value.get('bytes_resumed', 0)) / max(time.monotonic() - self.started, .001) if self.started else getattr(self, 'last_rate', 0) if self.state == 'complete' else 0
+            if download_destination:
+                rate = value.get('destination_write_rate', 0) if self.state == 'running' and phase == 'copying' else 0
+            rate_text = f'{human_size(rate)}/s' if rate or not download_destination else '—'
             remaining = (self.estimate.remaining(value, now - self.started, rate)
                          if self.started and self.state == 'running' else None)
             clock = lambda seconds: human_duration(seconds, language)
@@ -382,7 +387,7 @@ class TransferCard(QFrame):
             active_time = tr('transfer_active_time')
             details = (f'{label} · {percent}% · {human_size(count)} / {human_size(total)} · '
                        f'{displayed_files_done} / {files_total} {files}\n'
-                       f'{active_time} {clock(elapsed)} · {human_size(rate)}/s{eta}\n{value["name"]}')
+                       f'{active_time} {clock(elapsed)} · {rate_text}{eta}\n{value["name"]}')
             if phase == 'complete' and value.get('bytes_unknown'):
                 details = f'{label} · {percent}% · — · {files_done} / {files_total} {files}\n{value["name"]}'
                 if minimized:
@@ -417,6 +422,20 @@ class TransferCard(QFrame):
                 details += f'\n{value["name"]}'
                 if minimized:
                     self.title.setText(f'{kind} · {name} · {state} · {label} {check_percent}%')
+            elif download_destination and phase in ('checking_partial', 'verifying', 'verifying_metadata'):
+                copied = tr('transfer_already_copied')
+                checked = tr('transfer_checked')
+                if phase == 'checking_partial':
+                    count = value.get('partial_written_total', count)
+                    sample = f'{human_size(value.get("partial_bytes_checked", 0))} / {human_size(value.get("partial_bytes_total", 0))}'
+                elif phase == 'verifying_metadata':
+                    sample = f'{value.get("verify_entries_checked", 0)} / {value.get("verify_entries_total", 0)} {tr("items")}'
+                else:
+                    sample = f'{human_size(value.get("verify_bytes_checked", 0))} / {human_size(value.get("verify_bytes_total", total))}'
+                details = (f'{label} · {percent}%\n{copied} · {human_size(count)} / {human_size(total)} · '
+                           f'{files_done} / {files_total} {files}\n{checked} · {sample}\n{value["name"]}')
+                if minimized:
+                    self.title.setText(f'{kind} · {name} · {state} · {label} {percent}%')
             elif phase == 'verifying':
                 checked = min(total, value.get('verify_bytes_checked', 0))
                 check_percent = int(checked * 100 / total) if total else 0
@@ -427,7 +446,7 @@ class TransferCard(QFrame):
                 if minimized:
                     self.title.setText(f'{kind} · {name} · {state} · {label} {check_percent}%')
             elif phase == 'publishing':
-                if self.state == 'running':
+                if self.state == 'running' and not download_destination:
                     self.progress.setRange(0, 0)
                 if minimized:
                     self.title.setText(f'{kind} · {name} · {state} · {label}')

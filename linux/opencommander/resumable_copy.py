@@ -222,6 +222,8 @@ def _copy_file(engine, source, target, *, retry_writer):
         deferred.append((source, target))
         return
     name = source.name
+    if (engine.transfer_metrics or {}).get('download_destination'):
+        engine.transfer_metrics['destination_write_rate'] = 0
     engine.report_transfer('resuming' if credited else 'copying', name)
     cloud_version = job.get('cloud_sources', {}).get(str(origin))
     planned = getattr(engine, 'source_tree', None)
@@ -377,6 +379,10 @@ def _copy_file(engine, source, target, *, retry_writer):
                             for digest in digests.values():
                                 digest.update(block)
                             offset += len(block)
+                            if download is not None:
+                                engine.transfer_metrics.update(partial_bytes_checked=offset,
+                                                               partial_bytes_total=partial_info.st_size,
+                                                               partial_written_total=engine.bytes_done + partial_info.st_size)
                             engine.report_transfer('copying' if adopted else 'checking_partial', name)
                     # A legacy or interrupted checkpoint can contain a full file.
                     # Its prefix was compared to the source; do not open it for
@@ -431,7 +437,10 @@ def _copy_file(engine, source, target, *, retry_writer):
                     engine.transfer_metrics['bytes_resumed'] += offset
                 if fd is not None:
                     try:
-                        write_rest(engine, inp, fd, name, target, digests.values())
+                        if download is None:
+                            write_rest(engine, inp, fd, name, target, digests.values())
+                        else:
+                            write_rest(engine, inp, fd, name, target, digests.values(), measure_rate=True)
                     except OSError as error:
                         if error.errno == errno.EBADF and rewrite_mount is not None:
                             engine.check_cancel()
@@ -498,7 +507,8 @@ def verify_staging_size(engine, job, target, size):
     raise SafetyError(f'Grösse der Zwischendatei stimmt nicht / Staged copy size does not match: {target}')
 
 
-def write_rest(engine, inp, fd, name, target, digests):
+def write_rest(engine, inp, fd, name, target, digests, *, measure_rate=False):
+    written = write_seconds = 0
     with os.fdopen(fd, 'wb') as out:
         try:
             while True:
@@ -507,7 +517,13 @@ def write_rest(engine, inp, fd, name, target, digests):
                 if not block:
                     break
                 engine.check_cancel()
-                out.write(block)
+                if measure_rate:
+                    started = time.monotonic()
+                    written += out.write(block)
+                    write_seconds += time.monotonic() - started
+                    engine.transfer_metrics['destination_write_rate'] = written / max(write_seconds, .001)
+                else:
+                    out.write(block)
                 for digest in digests:
                     digest.update(block)
                 engine.bytes_done += len(block)
@@ -1414,6 +1430,9 @@ def transfer(engine, identifier):
             files_total=sum(root['files'] for root in job['roots']), files_done=0,
             resume_files_total=0, resume_files_checked=0,
             resume_bytes_total=0, resume_bytes_checked=0)
+        download_destination = bool(sys.platform == 'linux' and cloud_sources and not move and destination_scope is None)
+        if download_destination:
+            engine.transfer_metrics['download_destination'] = True
         completed = store.completed_totals(identifier)
         credited_roots = set()
         for index, root in enumerate(job['roots']):
@@ -1438,6 +1457,9 @@ def transfer(engine, identifier):
         for index, root in enumerate(job['roots']):
             engine.check_cancel()
             source = Path(root['source'])
+            if download_destination:
+                engine.transfer_metrics['download_destination'] = str(source) in cloud_sources
+                engine.transfer_metrics.pop('verify_entries_total', None)
             retain_drive = native_move and root['source'] in drive_roots
             if root['status'] == 'done':
                 if root.get('staging') and not root.get('backup'):
@@ -1749,6 +1771,10 @@ def transfer(engine, identifier):
                     engine.bytes_done += root['size']
                     engine.transfer_metrics['files_done'] += root['files']
             engine.check_cancel()
+            if cloud_version and engine.transfer_metrics.get('download_destination'):
+                engine.transfer_metrics.update(verify_bytes_total=root['size'],
+                                               verify_entries_total=store.file_checkpoint_count(identifier, index),
+                                               verify_entries_checked=0, verify_bytes_checked=0)
             engine.report_transfer('verifying', source.name)
             if retain_drive:
                 record = native_destination(engine, job, index, root, operation, expected_tree)

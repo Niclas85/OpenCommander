@@ -168,7 +168,8 @@ def remove_tree(path: Path):
 
 
 def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, ignore_device=False, root_name=None,
-                content_only=False, file_digests=None, duplicate_root=None, folder_access=None) -> str:
+                content_only=False, file_digests=None, duplicate_root=None, folder_access=None,
+                metadata_progress=None) -> str:
     digest = hashlib.sha256()
 
     def normalized(name):
@@ -225,12 +226,18 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, ig
         current = item.lstat()
         if (info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns) != (current.st_dev, current.st_ino, current.st_mode, current.st_size, current.st_mtime_ns):
             raise SafetyError(f'File changed while verifying: {item}')
+        if metadata_progress:
+            metadata_progress(item.name)
     visit(path, path.name if root_name is None else root_name)
     return digest.hexdigest()
 
 
-def safe_snapshot(path, check=None, progress=None, *, ignore_inode=False, ignore_device=False, folder_access=None):
+def safe_snapshot(path, check=None, progress=None, *, ignore_inode=False, ignore_device=False, folder_access=None,
+                  metadata_progress=None):
     try:
+        if metadata_progress:
+            return fingerprint(path, check, progress, ignore_inode=ignore_inode, ignore_device=ignore_device,
+                               folder_access=folder_access, metadata_progress=metadata_progress)
         if folder_access:
             return fingerprint(path, check, progress, ignore_inode=ignore_inode, ignore_device=ignore_device,
                                folder_access=folder_access)
@@ -444,6 +451,11 @@ class FileEngine:
             self.transfer_metrics['verify_bytes_checked'] = self.transfer_metrics.get('verify_bytes_checked', 0) + size
             self.report_transfer('verifying', name)
         progress = verification_progress if cancellable and self.transfer_metrics is not None else None
+        def metadata_progress(name):
+            self.transfer_metrics['verify_entries_checked'] += 1
+            self.report_transfer('verifying_metadata', name)
+
+        download_checks = bool(progress and 'verify_entries_total' in self.transfer_metrics)
         from .provider_mounts import managed, provider_mount
         provider = managed(destination) or provider_mount(destination) is not None
         duplicate = None
@@ -480,6 +492,11 @@ class FileEngine:
             return self.checking_folder(path, 'destination')
 
         def capture():
+            if download_checks:
+                self.transfer_metrics.update(verify_entries_checked=0, verify_bytes_checked=0)
+                return safe_snapshot(destination, check, progress, ignore_inode=provider or bool(webdav_mount),
+                                     ignore_device=bool(webdav_mount), folder_access=folder_access,
+                                     metadata_progress=metadata_progress)
             if duplicate is not None:
                 try:
                     return webdav_duplicate_snapshot(duplicate, self.state_dir, destination, check, progress)

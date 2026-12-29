@@ -12917,6 +12917,49 @@ def test_resuming_cloud_folder_keeps_job_progress_separate_from_saved_file_check
     window.transfers.clear_completed()
 
 
+def test_cloud_download_details_separate_writes_and_verification(window):
+    window.change_language('en')
+    left, right = (pane.directory for pane in window.panes)
+    source = left / 'Online folder'
+    job = window.engine.transfers.create([source], right, 'keep')
+    job['cloud_sources'] = {str(source): {'scope': {'kind': 'onedrive'}}}
+    card = window.transfers.add(job)
+    card.state = 'running'
+    card.started = time.monotonic() - 60
+    card.set_minimized(False)
+    checked = window.tr_key('transfer_checked')
+    counters = dict(name='second.bin', bytes_done=1024, bytes_total=4096,
+                    files_done=1, files_total=2, download_destination=True)
+    card.metrics = dict(counters, phase='downloading_cloud', download_bytes=3072, download_total=3072,
+                        destination_write_rate=4096)
+    assert '3.0 KiB / 3.0 KiB' in card.render() and '/s' not in card.details.text()
+    card.metrics = dict(counters, phase='copying', destination_write_rate=0)
+    assert '/s' not in card.render()
+    card.metrics = dict(counters, phase='copying', destination_write_rate=4096)
+    assert '4.0 KiB/s' in card.render()
+    card.metrics = dict(counters, phase='checking_partial', partial_written_total=3072,
+                        partial_bytes_checked=1024, partial_bytes_total=2048)
+    details = card.render()
+    assert 'Already copied · 3.0 KiB / 4.0 KiB' in details
+    assert f'{checked} · 1.0 KiB / 2.0 KiB' in details and '/s' not in details
+
+    final = dict(counters, bytes_done=4096, files_done=2)
+    card.metrics = dict(final, phase='verifying', verify_bytes_checked=4096, verify_bytes_total=4096)
+    assert f'{checked} · 4.0 KiB / 4.0 KiB' in card.render() and card.progress.value() == 99
+    card.metrics = dict(final, phase='verifying_metadata', verify_entries_checked=3, verify_entries_total=3)
+    assert f'{checked} · 3 / 3 {window.tr_key("items")}' in card.render() and card.progress.value() == 99
+    card.metrics = dict(final, phase='publishing')
+    card.render()
+    assert card.progress.maximum() == 100 and card.progress.value() == 99
+    card.state = 'complete'
+    card.metrics = dict(final, phase='complete')
+    card.render()
+    assert card.progress.value() == 100
+    window.engine.transfers.delete(job['id'])
+    card.state = 'cancelled'
+    window.transfers.clear_completed()
+
+
 def test_receipt_folder_wait_keeps_reservation_and_other_pane_available(window, app, monkeypatch, tmp_path):
     from contextlib import contextmanager
     from threading import Event

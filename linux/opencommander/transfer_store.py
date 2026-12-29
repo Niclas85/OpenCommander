@@ -181,6 +181,10 @@ class TransferStore:
             return {path: json.loads(data) for path, data in db.execute(
                 'SELECT path, data FROM files WHERE job=? AND root=?', (identifier, root))}
 
+    def file_checkpoint_count(self, identifier, root):
+        with self.lock, self.connection() as db:
+            return db.execute('SELECT COUNT(*) FROM files WHERE job=? AND root=?', (identifier, root)).fetchone()[0]
+
     def save_drive_tree(self, identifier, root, tree):
         # Keep the existing table format for trees obtained from any cloud provider.
         with self.lock, self.connection() as db:
