@@ -267,6 +267,23 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Rückmeldung bei nicht unterstütztem Ziehen
+
+Ergänzung zu REG-DROP-03. Bietet eine Desktop-App beim Ziehen nur
+Text oder einen Weblink an, lehnt OpenCommander das Angebot ab und
+zeigt an, dass Dateien oder Ordner aus dem Dateimanager gezogen werden
+können. Der Hinweis erscheint beim Betreten des Dateibereichs oder
+Ordnerbaums. Der abgewiesene Inhalt wird weder angezeigt noch
+in die Warteschlange aufgenommen.
+
+Acht gezielte Qt-Prüfungen bestanden. Die Linux-Paketmodule aus
+`bffb90d88a48bf6f62ff55f450a89d2412a713a1`, Archiv-SHA-256 `77380895494f89fbb0d2f3b06804080356e7fcab7877892fa5f75afd6bfc36ff`, bestätigten
+in einem isolierten Ubuntu-X11-Profil die sichtbaren französischen
+und arabischen Meldungen im Dateibereich und im Baum. Alle 20
+App-Sprachen enthalten den Hinweis. Die verwendeten Desktopangebote
+waren synthetische Qt-Ereignisse. Die vollständige Prüfung mit
+einer zweiten externen Desktop-App bleibt offen.
+
 ## Ordner und Datei gemeinsam ziehen
 
 **REG-DROP-03.** Gemischte Auswahl aus Datei und Ordner samt Unterordner per Mausgeste auf eine Ordnerzeile im anderen Dateibereich abgelegt. Kopieren, Verschieben und Rückgängig im Quell- und Pakettest bestätigt. Frühere native Nachweise zeigen OneDrive-Export unter Wayland und ZIP-Export unter X11 nach Nautilus. Die vollständige externe Kombination aus Ordner, Datei und Mehrfachauswahl mit zweiter Desktop-App sowie die Fehlermeldung bei nicht unterstütztem Format bleiben offen.

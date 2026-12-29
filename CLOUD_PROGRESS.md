@@ -7,6 +7,8 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Nicht unterstütztes Ziehen](docs/linux-paritaet-2026-12-28.md#rückmeldung-bei-nicht-unterstütztem-ziehen) – Der Dateibereich erklärt abgewiesene Text- und Weblink-Angebote in der gewählten App-Sprache.
+
 [REG-DROP-03](docs/linux-paritaet-2026-12-28.md#ordner-und-datei-gemeinsam-ziehen) – Gemischte Auswahl intern kopiert, verschoben und zurückgenommen. Die vollständigen externen Varianten bleiben offen.
 
 [Trefferpfade bei gleichen Dateinamen](docs/linux-paritaet-2026-12-28.md#trefferpfade-bei-gleichen-dateinamen) – Suchtreffer zeigen den unterscheidenden Ordner in einer eigenen Zeile. Öffnen des gewählten Treffers bei 200 Prozent geprüft.
