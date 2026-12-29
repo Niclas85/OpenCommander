@@ -1347,6 +1347,8 @@ durch diese Kombination abgedeckt. Der historische Zähler bleibt unverändert.
 | [f3145f8c](https://github.com/Niclas85/OpenCommander/actions/runs/52469393567/job/162317123692) | 1979 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [32abf93e](https://github.com/Niclas85/OpenCommander/actions/runs/52470468899/job/162320640127) | 1980 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [2837ff1b](https://github.com/Niclas85/OpenCommander/actions/runs/52472028012/job/162325749149) | 1980 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+| [677e8452](https://github.com/Niclas85/OpenCommander/actions/runs/52474233190/job/162332948416) | 1989 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+| [2e2c4d17](https://github.com/Niclas85/OpenCommander/actions/runs/52473447122/job/162330386822) | 1986 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 
 Damit ist der Nachtest des zweiten Programmstarts aus dem Repository-Stamm
 auch auf Ubuntu in der CI belegt. Beide Warnungen betreffen den Aufruf von
@@ -2075,3 +2077,46 @@ Bei REC-03 wies der frühere Teilbericht noch offene Vergleiche aus. Die später
 | rec04-local-prefix | 41a7a3f223b5baddf72b60dced1f617ec6a167d8 | 1ec34dfef41ab73a7b47b2f24aed574593963f0f34c3ae1f73ea12561e141f73 | 3a2c31c02ea5eccf17bbf5eb3d2e0a3312518560777485edfe3ab885a29e16d7 |
 | rec03-resume-replacement | d6e01c2ce08794965231d1485ccc3648023b35cb | 9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19 | e2a49b1e43635ef3c7daa8e8255ebca8339862d8aeb6266862dadcc6a2898fe4 |
 | rec03-cancel-replacement | d6e01c2ce08794965231d1485ccc3648023b35cb | 9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19 | 93415d61a37dffdee3217d90a686349aad8ef0ecda65142c82e7aa4bab58fbad |
+
+## Ersetzende Cloud-Verschiebung
+
+REG-QUEUE-08 bleibt ein Teilnachweis. Paketstand `0340ad5fa1bd119cd8eb06a66da5bb1aae903d8c`,
+Linux x86_64, SHA-256 `44f5aedfdb06599b44966a9142ffcf232ddce8e934b73b13fa6f67d39c4f4e79`.
+Der Git-Baum entspricht dem Entwicklungscommit `71b3dd5409ec91a3b2f1c48b2b6c3f1a7325330a`.
+
+**Fehler und Korrektur.** Vor der Änderung stoppte Abbrechen beim bereits
+verschobenen Original in der Quellbereinigung. Eine reguläre Bereinigung
+entfernte die gesicherte Quelle. Linux behält bei ersetzenden Dateiverschiebungen zwischen verwalteten Dropbox- und Drive-Orten beide Originale
+für Rückgängig. Bei einem einzelnen solchen Auftrag prüft Abbrechen die
+vorhandenen Belege, die Zieldatei und beide Sicherungen. Der erste Paketlauf
+zeigte einen automatischen Fortsetzungsversuch. Die korrigierte Oberfläche
+lässt diesen Zustand nach Neustart pausiert. Die Rücknahme speichert ihren
+Fortschritt für jeden Umbenennungsschritt. Die veröffentlichte Kopie bleibt
+im Wiederherstellungsordner.
+
+**Automatisiert.** Zwölf gezielte Engine- und Anbieterprüfungen bestanden.
+Nach der Anpassung beim Neustart bestanden sechs davon erneut und ein
+zusätzlicher Qt-Test. Die sechs Varianten umfassen beide Richtungen,
+Unterbrechungen während der Bereinigung und vor der Abschlusskarte sowie
+den regulären Weg. Geänderte simulierte IDs an Ziel oder Sicherungen
+stoppten den Abschluss. Eine unterbrochene Rücknahme führte nach Neustart
+jeden der drei Schritte nur einmal aus.
+
+**Paket auf privatem X11-Desktop.** Die Engine erzeugte für beide Richtungen
+einen echten lokalen Zwischenstand vor dem Abschluss mit zuletzt 0/1.
+Der Simulator lieferte nur Listenabfragen für synthetische Dateien, mit
+Inodes als IDs. Ohne manuell gesetzte Pause startete das entpackte Paket
+mit dem wartenden Auftrag. Nach Abbrechen blieben Identitäten, Änderungsdaten
+und Bytes aller drei Objekte gleich. Die aufgeklappte Karte zeigte 8/8 B
+und 1/1 Dateien. Ein Historieneintrag, Strg+Z, beide ursprünglichen
+Dateien samt Inodes und Inhalten, erneuter App-Start, leere Historie und
+gespeicherter Abschluss wurden geprüft. Der Paket-Selbsttest bestand.
+Die Live-Verschiebungen mit echter FUSE-Einbindung, unabhängiger Abfrage
+der Anbieter-IDs und SHA-256-Vergleich bleiben offen.
+
+| Lokales Artefakt | SHA-256 |
+|---|---|
+| Dropbox nach Drive, dunkel | `6706276bd727510433ddb47d5fb1631a4ac2ced60130c42f5328be0777871b56` |
+| Drive nach Dropbox, hell | `24c8412c29328bfb3f731d3dc9608a73ff070482520da21d961fc4f603692b76` |
+| GUI-Treiber | `8077f375f13162231fa3c73dfaf81e8b951c374aa03eb73afc316ece2b00b449` |
+| Lokaler Simulator | `ab54b99c7a62d0f0e4eeaee8dfae278654d0f91bcdb585124c98b752b38d484e` |

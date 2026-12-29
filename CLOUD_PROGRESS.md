@@ -2,6 +2,11 @@
 
 ## 29. Dezember 2026
 
+[REG-QUEUE-08](docs/linux-paritaet-2026-12-28.md#ersetzende-cloud-verschiebung)
+bleibt ein Teilnachweis. Bei einer ersetzenden Verschiebung zwischen Drive und
+Dropbox behält Linux beide Originale für Rückgängig. Die Paketprüfung nutzt
+simulierte Anbieter. Die echten Anbieter-IDs sind in beiden Richtungen offen.
+
 [Serverdialog und Verbindungen](docs/linux-paritaet-2026-12-28.md#serverdialog-und-verbindungen-29-12)
 umfasst zwölf neu abgeglichene Fälle mit früheren Paketbelegen.
 WebDAV verhindert jetzt doppelte Zugänge auch beim Bearbeiten und bei
