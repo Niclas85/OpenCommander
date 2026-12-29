@@ -1,5 +1,6 @@
 {
   "de": {
+    "cloud_store_pending": "Anmeldung bestätigt. Prüfe den Linux-Schlüsselbund und versuche das Speichern erneut. Du musst dich dafür nicht neu anmelden.",
     "cloud_discard_action": "Anmeldung verwerfen",
     "cloud_discard_login": "Der Schlüsselbund konnte die bestätigte Anmeldung nicht speichern. Anmeldung verwerfen?",
     "properties_archive_readonly": "nur Lesen",
@@ -61,6 +62,7 @@
     "icloud_error_failed": "iCloud-Anmeldung fehlgeschlagen. Apple-ID, Passwort und Webzugriff prüfen und neu anmelden."
   },
   "en": {
+    "cloud_store_pending": "Sign-in confirmed. Check the Linux keyring and retry saving. You don’t need to sign in again.",
     "cloud_discard_action": "Discard sign-in",
     "cloud_discard_login": "The keyring could not save the confirmed sign-in. Discard this sign-in?",
     "properties_archive_readonly": "read-only",
@@ -122,6 +124,7 @@
     "icloud_error_failed": "Could not sign in to iCloud. Check your Apple ID, password and web access, then sign in again."
   },
   "fr": {
+    "cloud_store_pending": "Connexion confirmée. Vérifiez le trousseau Linux et réessayez d’enregistrer sans vous reconnecter.",
     "cloud_discard_action": "Abandonner la connexion",
     "cloud_discard_login": "Le trousseau n’a pas pu enregistrer la connexion confirmée. Abandonner cette connexion ?",
     "properties_archive_readonly": "lecture seule",
@@ -183,6 +186,7 @@
     "icloud_error_failed": "Échec de la connexion à iCloud. Vérifiez votre identifiant Apple, votre mot de passe habituel et l’accès web, puis choisissez « Recommencer la connexion »."
   },
   "es": {
+    "cloud_store_pending": "Inicio de sesión confirmado. Comprueba el llavero de Linux y vuelve a guardar sin iniciar sesión de nuevo.",
     "cloud_discard_action": "Descartar inicio de sesión",
     "cloud_discard_login": "El llavero no pudo guardar el inicio de sesión confirmado. ¿Descartarlo?",
     "properties_archive_readonly": "solo lectura",
@@ -244,6 +248,7 @@
     "icloud_error_failed": "No se pudo iniciar sesión en iCloud. Comprueba tu ID de Apple, la contraseña y el acceso web e inténtalo de nuevo."
   },
   "it": {
+    "cloud_store_pending": "Accesso confermato. Controlla il portachiavi Linux e riprova a salvare senza ripetere l’accesso.",
     "cloud_discard_action": "Scarta accesso",
     "cloud_discard_login": "Il portachiavi non ha potuto salvare l’accesso confermato. Scartarlo?",
     "properties_archive_readonly": "sola lettura",
@@ -305,6 +310,7 @@
     "icloud_error_failed": "Accesso a iCloud non riuscito. Controlla ID Apple, password e accesso web e riprova."
   },
   "pt": {
+    "cloud_store_pending": "Início de sessão confirmado. Verifique o chaveiro do Linux e tente guardar novamente sem repetir o início de sessão.",
     "cloud_discard_action": "Descartar início de sessão",
     "cloud_discard_login": "O chaveiro não conseguiu guardar o início de sessão confirmado. Descartá-lo?",
     "properties_archive_readonly": "só de leitura",
@@ -366,6 +372,7 @@
     "icloud_error_failed": "Falha ao iniciar sessão no iCloud. Verifique o ID Apple, a palavra-passe e o acesso web e tente novamente."
   },
   "nl": {
+    "cloud_store_pending": "Aanmelding bevestigd. Controleer de Linux-sleutelbos en probeer opnieuw op te slaan. Opnieuw aanmelden is niet nodig.",
     "cloud_discard_action": "Aanmelding verwerpen",
     "cloud_discard_login": "De sleutelbos kon de bevestigde aanmelding niet opslaan. Aanmelding verwerpen?",
     "properties_archive_readonly": "alleen-lezen",
@@ -427,6 +434,7 @@
     "icloud_error_failed": "Inloggen bij iCloud is mislukt. Controleer je Apple ID, wachtwoord en webtoegang en probeer het opnieuw."
   },
   "zh-Hans": {
+    "cloud_store_pending": "登录已确认。请检查 Linux 密钥环并重试保存，无需重新登录。",
     "cloud_discard_action": "放弃登录",
     "cloud_discard_login": "密钥环无法保存已确认的登录信息。要放弃此次登录吗？",
     "properties_archive_readonly": "只读",
@@ -488,6 +496,7 @@
     "icloud_error_failed": "iCloud 登录失败。请检查 Apple 账户、常用密码和网页访问权限，然后选择“重新登录”。"
   },
   "ja": {
+    "cloud_store_pending": "ログインが確認されました。Linux キーリングを確認し、もう一度保存してください。再ログインは不要です。",
     "cloud_discard_action": "ログイン情報を破棄",
     "cloud_discard_login": "キーリングに認証済みのログイン情報を保存できませんでした。このログイン情報を破棄しますか？",
     "properties_archive_readonly": "読み取り専用",
@@ -549,6 +558,7 @@
     "icloud_error_failed": "iCloud にサインインできませんでした。Apple ID、パスワード、Web アクセスを確認して再試行してください。"
   },
   "ko": {
+    "cloud_store_pending": "로그인이 확인되었습니다. Linux 키 모음을 확인하고 다시 저장해 보세요. 다시 로그인할 필요는 없습니다.",
     "cloud_discard_action": "로그인 정보 버리기",
     "cloud_discard_login": "키 모음에 확인된 로그인 정보를 저장할 수 없습니다. 이 로그인 정보를 버리시겠습니까?",
     "properties_archive_readonly": "읽기 전용",
@@ -610,6 +620,7 @@
     "icloud_error_failed": "iCloud 로그인에 실패했습니다. Apple ID, 암호 및 웹 접근을 확인하고 다시 시도하세요."
   },
   "ar": {
+    "cloud_store_pending": "تم تأكيد تسجيل الدخول. تحقّق من حلقة مفاتيح لينكس وحاول الحفظ مجددًا. لا حاجة لتسجيل الدخول مرة أخرى.",
     "cloud_discard_action": "تجاهل تسجيل الدخول",
     "cloud_discard_login": "تعذر حفظ تسجيل الدخول المؤكد في حلقة المفاتيح. هل تريد تجاهل تسجيل الدخول هذا؟",
     "properties_archive_readonly": "للقراءة فقط",
@@ -671,6 +682,7 @@
     "icloud_error_failed": "تعذّر تسجيل الدخول إلى iCloud. تحقق من حساب Apple وكلمة السر المعتادة والوصول عبر الويب، ثم اختر «بدء تسجيل دخول جديد»."
   },
   "hi": {
+    "cloud_store_pending": "साइन-इन की पुष्टि हो गई है। Linux कीरिंग जाँचें और फिर से सहेजें। दोबारा साइन इन करने की ज़रूरत नहीं है।",
     "cloud_discard_action": "साइन-इन छोड़ें",
     "cloud_discard_login": "कीरिंग पुष्टि किए गए साइन-इन को सहेज नहीं सकी। क्या यह साइन-इन छोड़ दें?",
     "properties_archive_readonly": "केवल पढ़ने योग्य",
@@ -732,6 +744,7 @@
     "icloud_error_failed": "iCloud में साइन इन नहीं हुआ। Apple ID, पासवर्ड और वेब ऐक्सेस जाँचकर फिर प्रयास करें।"
   },
   "ru": {
+    "cloud_store_pending": "Вход подтверждён. Проверьте связку ключей Linux и повторите сохранение. Входить заново не нужно.",
     "cloud_discard_action": "Отказаться от входа",
     "cloud_discard_login": "Не удалось сохранить подтверждённый вход в связке ключей. Отказаться от этого входа?",
     "properties_archive_readonly": "Только чтение",
@@ -793,6 +806,7 @@
     "icloud_error_failed": "Не удалось войти в iCloud. Проверьте Apple ID, пароль и веб-доступ и повторите попытку."
   },
   "tr": {
+    "cloud_store_pending": "Oturum açma onaylandı. Linux anahtarlığını kontrol edip tekrar kaydedin. Yeniden oturum açmanız gerekmez.",
     "cloud_discard_action": "Oturumdan vazgeç",
     "cloud_discard_login": "Anahtarlık onaylanmış oturumu kaydedemedi. Bu oturumdan vazgeçilsin mi?",
     "properties_archive_readonly": "Salt okunur",
@@ -854,6 +868,7 @@
     "icloud_error_failed": "iCloud’a giriş yapılamadı. Apple Kimliği, parola ve web erişimini kontrol edip tekrar deneyin."
   },
   "pl": {
+    "cloud_store_pending": "Logowanie potwierdzone. Sprawdź bazę kluczy systemu Linux i ponów zapis. Nie musisz logować się ponownie.",
     "cloud_discard_action": "Odrzuć logowanie",
     "cloud_discard_login": "Nie udało się zapisać potwierdzonego logowania w bazie kluczy. Odrzucić to logowanie?",
     "properties_archive_readonly": "Tylko do odczytu",
@@ -915,6 +930,7 @@
     "icloud_error_failed": "Nie udało się zalogować do iCloud. Sprawdź Apple ID, hasło i dostęp przez WWW i spróbuj ponownie."
   },
   "id": {
+    "cloud_store_pending": "Proses masuk dikonfirmasi. Periksa gantungan kunci Linux dan coba simpan lagi. Anda tidak perlu masuk lagi.",
     "cloud_discard_action": "Buang info masuk",
     "cloud_discard_login": "Gantungan kunci tidak dapat menyimpan info masuk yang dikonfirmasi. Buang info masuk ini?",
     "properties_archive_readonly": "Hanya-baca",
@@ -976,6 +992,7 @@
     "icloud_error_failed": "Tidak dapat masuk ke iCloud. Periksa ID Apple, kata sandi, dan akses web lalu coba lagi."
   },
   "vi": {
+    "cloud_store_pending": "Đã xác nhận đăng nhập. Kiểm tra khoá hệ thống Linux rồi thử lưu lại. Bạn không cần đăng nhập lại.",
     "cloud_discard_action": "Bỏ thông tin đăng nhập",
     "cloud_discard_login": "Không thể lưu thông tin đăng nhập đã xác nhận vào khoá hệ thống. Bỏ thông tin đăng nhập này?",
     "properties_archive_readonly": "Chỉ đọc",
@@ -1037,6 +1054,7 @@
     "icloud_error_failed": "Không thể đăng nhập iCloud. Kiểm tra ID Apple, mật khẩu và quyền truy cập web rồi thử lại."
   },
   "th": {
+    "cloud_store_pending": "ยืนยันการเข้าสู่ระบบแล้ว ตรวจสอบพวงกุญแจ Linux แล้วลองบันทึกอีกครั้งโดยไม่ต้องเข้าสู่ระบบใหม่",
     "cloud_discard_action": "ทิ้งการเข้าสู่ระบบ",
     "cloud_discard_login": "พวงกุญแจไม่สามารถบันทึกการเข้าสู่ระบบที่ยืนยันแล้วได้ ต้องการทิ้งการเข้าสู่ระบบนี้หรือไม่",
     "properties_archive_readonly": "อ่านอย่างเดียว",
@@ -1098,6 +1116,7 @@
     "icloud_error_failed": "ลงชื่อเข้าใช้ iCloud ไม่ได้ โปรดตรวจสอบ Apple ID รหัสผ่านและการเข้าถึงเว็บแล้วลองอีกครั้ง"
   },
   "uk": {
+    "cloud_store_pending": "Вхід підтверджено. Перевірте в’язку ключів Linux і повторіть збереження. Входити знову не потрібно.",
     "cloud_discard_action": "Відмовитися від входу",
     "cloud_discard_login": "Не вдалося зберегти підтверджений вхід у в’язці ключів. Відмовитися від цього входу?",
     "properties_archive_readonly": "Лише читання",
@@ -1159,6 +1178,7 @@
     "icloud_error_failed": "Не вдалося ввійти в iCloud. Перевірте Apple ID, пароль і вебдоступ та спробуйте ще раз."
   },
   "sv": {
+    "cloud_store_pending": "Inloggningen är bekräftad. Kontrollera Linux-nyckelringen och försök spara igen. Du behöver inte logga in på nytt.",
     "cloud_discard_action": "Kasta inloggningen",
     "cloud_discard_login": "Nyckelringen kunde inte spara den bekräftade inloggningen. Vill du kasta inloggningen?",
     "properties_archive_readonly": "Skrivskyddad",

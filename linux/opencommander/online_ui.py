@@ -1099,6 +1099,7 @@ class OnlineDialog(QDialog):
             server.write_config(self.config, profile['id'], None)
         self.config = self.default_config
         self.pending_keyring = False
+        self.set_client_fields_enabled(True)
         self.saved_controls.setEnabled(True)
         self.profile = None
         return True
@@ -1209,6 +1210,8 @@ class OnlineDialog(QDialog):
         if editing_login:
             self.next_button.setText(self.login_button.text())
             self.help.setText(self.main.tr_key('place_edit'))
+        if self.pending_keyring and not self.pending:
+            self.show_pending_store()
         if self.status.text() == getattr(self, 'edit_hint', None):
             self.show_edit_hint()
         self.arrange_saved_actions()
@@ -1253,6 +1256,15 @@ class OnlineDialog(QDialog):
     def update_save_name(self):
         self.save_name.setVisible(self.display_name_target() is not None)
 
+    def show_pending_store(self):
+        self.status.setText(self.main.tr_key('cloud_store_pending'))
+        self.next_button.setText(self.main.tr_key('retry_transfer_storage'))
+        self.note.setText(self.main.tr_key('cloud_vault_note'))
+
+    def set_client_fields_enabled(self, enabled):
+        for field in (self.advanced, self.google_custom, self.google_client_id, self.google_client_secret, self.google_guide):
+            field.setEnabled(enabled)
+
     def work(self, callback, after):
         if self.pending:
             return
@@ -1270,8 +1282,7 @@ class OnlineDialog(QDialog):
         self.server_form.setEnabled(False)
         self.answer.setEnabled(False)
         self.icloud_web_button.setEnabled(False)
-        for field in (self.advanced, self.google_custom, self.google_client_id, self.google_client_secret, self.google_guide):
-            field.setEnabled(False)
+        self.set_client_fields_enabled(False)
         self.status.setText('Bitte warten … / Please wait …')
         task = Task(callback)
         def done(value, error):
@@ -1299,8 +1310,11 @@ class OnlineDialog(QDialog):
             self.server_form.setEnabled(True)
             self.answer.setEnabled(True)
             self.icloud_web_button.setEnabled(True)
-            for field in (self.advanced, self.google_custom, self.google_client_id, self.google_client_secret, self.google_guide):
-                field.setEnabled(True)
+            self.set_client_fields_enabled(not waiting_for_store)
+            if waiting_for_store:
+                self.show_pending_store()
+                self.update_icloud_sms_button()
+                return
             message = self.main.tr_key(error.key) if isinstance(error, server.WebDAVConnectionError) else str(error or '')
             self.status.setText(self.icloud_error_text(error) if isinstance(error, ICloudLoginError) else message)
             if isinstance(error, FuseUnavailable):
@@ -1915,7 +1929,7 @@ class OnlineDialog(QDialog):
                     return
             if self.profile.get('cloud_keyring') and not persisted:
                 self.pending_keyring = True
-                self.next_button.setText(self.main.tr_key('media_retry'))
+                self.next_button.setText(self.main.tr_key('retry_transfer_storage'))
                 profile = dict(self.profile)
                 self.work(lambda: cloud_vault.save(self.main.state_dir, profile),
                           lambda _: self.question(value, persisted=True))

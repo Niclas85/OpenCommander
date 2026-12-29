@@ -16679,7 +16679,7 @@ def test_linux_sync_trash_navigation_never_deletes(window, monkeypatch, tmp_path
 
 
 @pytest.mark.skipif(__import__('sys').platform != 'linux', reason='Linux Secret Service')
-@pytest.mark.parametrize('action', ['retry', 'restart', 'closemain', 'closewizard', 'escape', 'abandon', 'switchprovider'])
+@pytest.mark.parametrize('action', ['retry', 'restart', 'closemain', 'closewizard', 'escape', 'abandon', 'switchprovider', 'translatepending'])
 def test_keyring_retry_keeps_completed_browser_login(window, app, monkeypatch, tmp_path, action):
     from opencommander import online_ui, server_connections
     runtime = tmp_path / 'runtime-vault'
@@ -16713,6 +16713,25 @@ def test_keyring_retry_keeps_completed_browser_login(window, app, monkeypatch, t
     assert not dialog.provider.isEnabled()
     assert not dialog.login_button.isEnabled()
     assert dialog.next_button.isEnabled() and dialog.restart_button.isEnabled()
+    if action == 'translatepending':
+        from opencommander.i18n import desktop_locales
+        snapshots = []
+        for language in desktop_locales():
+            window.change_language(language)
+            snapshots.append((dialog.next_button.text(), window.tr_key('retry_transfer_storage'),
+                              dialog.status.text(), window.tr_key('cloud_store_pending'),
+                              dialog.google_custom.isEnabled(), dialog.advanced.isEnabled()))
+        dialog.next()
+        wait(app, lambda: not dialog.pending)
+        assert len(snapshots) == 20
+        for button, expected, message, translation, custom, advanced in snapshots:
+            assert button == expected
+            assert message == translation and message != 'cloud_store_pending'
+            assert not custom and not advanced
+        assert dialog.google_custom.isEnabled() and dialog.advanced.isEnabled()
+        assert stores == ['store', 'store'] and len(calls) == 1
+        assert window.online_profiles == [dialog.profile] and dialog.profile['cloud_keyring']
+        return
     if action == 'switchprovider':
         from opencommander.connections_ui import ConnectionsDialog
         connections = ConnectionsDialog(window)
