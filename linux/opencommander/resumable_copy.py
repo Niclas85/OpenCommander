@@ -742,6 +742,11 @@ def finish_move(engine, job, index, root, operation, guards, scope=None):
         with engine.history_lock:
             record['kind'] = 'move'
             record['source_backup'] = root['source_backup']
+            if scope and record.get('backup'):
+                from .cross_cloud_move import binding
+                if retained := binding(job, source, scope):
+                    record['cross_cloud'] = retained
+                    root['originals_retained'] = True
             if onedrive_return is not None:
                 record['onedrive_return'] = onedrive_return
             if predecessor is not None:
@@ -783,6 +788,11 @@ def finish_move(engine, job, index, root, operation, guards, scope=None):
         if proof['scope'] != scope:
             raise SafetyError(cloud_readback.UNCONFIRMED)
         cloud_readback.confirm_metadata(engine, scope, target, proof['stamps'])
+    if record.get('cross_cloud'):
+        from .cross_cloud_move import verify_originals
+        verify_move_source(engine, job, index, backup, backup)
+        verify_originals(engine, record)
+        return
     if exists(backup):
         receipt = root.get('publication_receipt') or {}
         if (receipt.get('identity') and record.get('publication_identity') != receipt['identity']
@@ -953,6 +963,28 @@ def _discard(engine, identifier, elapsed):
         return
     extraction = job.get('extraction')
     operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
+    if (job.get('move') and operation and len(operation['records']) == len(job.get('roots') or []) == 1
+            and operation['records'][0].get('cross_cloud') and not job.get('completion')):
+        from .cross_cloud_move import verify_completed
+
+        root, = job['roots']
+        record, = operation['records']
+        if (root['status'] not in ('cleanup', 'done') or root.get('source_backup') != record['source_backup']
+                or root.get('backup') != record['backup'] or record.get('reverted')
+                or record['source'] != root['source'] or record['destination'] != root['target']
+                or record['kind'] != operation['label'] or operation['label'] != 'move'
+                or job.get('errors') or job.get('external_unverified')):
+            raise SafetyError(cloud_readback.UNCONFIRMED)
+        saved = Path(record['source_backup'])
+        verify_completed(engine, record)
+        verify_move_source(engine, job, 0, saved, saved)
+        with engine.history_lock:
+            for key in ('error', 'error_key', 'paused'):
+                operation.pop(key, None)
+            finish_history(engine, job, operation)
+        root['status'] = 'done'
+        job['completion'] = dict(operation=operation['id'], progress=job.get('progress') or {})
+        engine.transfers.save(job)
     if progress := committed_progress(job, operation):
         engine.transfers.finish(job, 'complete', progress=progress, elapsed=elapsed,
                                 notice='\n'.join(operation.get('warnings', [])))

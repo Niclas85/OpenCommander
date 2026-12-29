@@ -1218,6 +1218,12 @@ class FileEngine:
                               'Cannot undo. The server version cannot be verified.')
         for record in list(reversed(operation['records'])):
             self.check_cancel()
+            if record.get('cross_cloud'):
+                from .cross_cloud_move import restore
+                restore(self, record)
+                operation['records'].remove(record)
+                self.save()
+                continue
             if record.get('drive_relocation'):
                 from .google_relocation import restore
                 restore(self, operation, record)

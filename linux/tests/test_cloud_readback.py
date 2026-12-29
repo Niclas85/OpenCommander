@@ -614,3 +614,101 @@ def test_cloud_move_checks_source_again_after_network_readback(tmp_path, monkeyp
     assert source.read_bytes() == b'edited during provider verification'
     assert target.read_bytes() == original
     assert not list(tmp_path.glob('.OpenCommanderMove-*'))
+
+
+@pytest.mark.skipif(not sys.platform.startswith('linux'), reason='Linux managed cloud mounts')
+@pytest.mark.parametrize('start,end', [('drive', 'dropbox'), ('dropbox', 'drive')])
+@pytest.mark.parametrize('stop', ['cleanup', 'done', 'normal'])
+def test_cross_cloud_replacement_recovery(tmp_path, monkeypatch, start, end, stop):
+    roots = {kind: tmp_path / kind for kind in (start, end)}
+    for path in roots.values():
+        path.mkdir()
+    source, target = (roots[k] / 'test.txt' for k in (start, end))
+    source.write_bytes(b'new file')
+    target.write_bytes(b'previous file')
+    originals = [p.stat().st_ino for p in (source, target)]
+    scopes = {kind: dict(kind=kind, remote=kind + ':') for kind in roots}
+
+    changed_id = None
+
+    def rows(scope, parent, _cancel, **kw):
+        kind = scope['kind']
+        directory = roots[kind] / parent
+        if not directory.exists():
+            return []
+        result = []
+        for p in directory.iterdir():
+            item = dict(Name=p.name, Path=p.name, ID=str(p.stat().st_ino), Size=p.stat().st_size, IsDir=p.is_dir())
+            if p == changed_id:
+                item['ID'] = 'different-provider-object'
+            if p.is_file():
+                digest = cloud_checksums.new_digest(cloud_readback.TARGET_ALGORITHMS[kind])
+                digest.update(p.read_bytes())
+                item['Hashes'] = {'MD5' if kind == 'drive' else 'DropboxHash': digest.hexdigest()}
+            result.append(item)
+        return result
+
+    monkeypatch.setattr(cloud_trash, 'fresh_rows', rows)
+    monkeypatch.setattr(resumable_copy, 'same_mount', lambda *_: False)
+    version = dict(scope=scopes[start], external=False, relative=source.name, profile=start,
+                   stamp=list(cloud_trash.selection_stamp('identity', rows(scopes[start], '', None)[0])))
+    binding = dict(scope=dict(scopes[end], folder=''), profile=end,
+                   replacements={str(source): cloud_trash.fresh_stamp(scopes[end], '', target.name, None)})
+    engine = FileEngine(tmp_path / 'state')
+    job = engine.transfers.create([source], target.parent, 'keep', move=True, cloud_target=binding,
+                                  cloud_sources={str(source): version},
+                                  replacements={str(source): drop_identity(target, directory=False)})
+    save = engine.transfers.save
+
+    def interrupt(state):
+        save(state)
+        if state.get('roots') and state['roots'][0]['status'] == stop:
+            raise SystemExit('interrupted')
+
+    if stop == 'normal':
+        resumable_copy.transfer(engine, job['id'])
+    else:
+        monkeypatch.setattr(engine.transfers, 'save', interrupt)
+        with pytest.raises(SystemExit, match='interrupted'):
+            resumable_copy.transfer(engine, job['id'])
+    reopened = FileEngine(engine.state_dir)
+    op, = reopened.history
+    record, = op['records']
+    backups = [Path(record['source_backup']), Path(record['backup'])]
+    assert [p.stat().st_ino for p in backups] == originals
+
+    def contents():
+        return [(p.stat().st_ino, p.stat().st_ctime_ns, p.read_bytes()) for p in [target, *backups]]
+    before = contents()
+    if stop != 'normal':
+        for changed_id in [target, *backups]:
+            with pytest.raises(SafetyError):
+                resumable_copy.discard(reopened, job['id'])
+            assert contents() == before and not source.exists()
+            reopened = FileEngine(engine.state_dir)
+        changed_id = None
+        resumable_copy.discard(reopened, job['id'])
+    final = FileEngine(engine.state_dir)
+    assert before == contents() and not source.exists()
+    card, = final.transfers.finished_cards()
+    assert card['status'] == 'complete'
+    assert card['progress']['files_done'] == card['progress']['files_total'] == 1
+    from opencommander import cross_cloud_move
+    rename = cross_cloud_move.rename_new
+    interrupt_at = ['cleanup', 'done', 'normal'].index(stop)
+    calls = []
+
+    def after_rename(origin, destination):
+        rename(origin, destination)
+        calls.append(origin)
+        if len(calls) == interrupt_at + 1:
+            raise SystemExit('interrupted undo')
+
+    monkeypatch.setattr(cross_cloud_move, 'rename_new', after_rename)
+    with pytest.raises(SystemExit, match='interrupted undo'):
+        final.undo(op['id'])
+    FileEngine(engine.state_dir).undo(op['id'])
+    assert len(calls) == 3
+    assert [p.stat().st_ino for p in (source, target)] == originals
+    assert source.read_bytes() == b'new file' and target.read_bytes() == b'previous file'
+    assert not FileEngine(engine.state_dir).history

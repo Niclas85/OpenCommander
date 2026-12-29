@@ -16598,3 +16598,17 @@ def test_keyring_retry_keeps_completed_browser_login(window, app, monkeypatch, t
     assert 'synthetic-key' not in str(window.settings.value('online_profiles'))
     assert 'synthetic-key' not in dialog.default_config.read_text()
     dialog.close()
+
+
+def test_retained_cross_cloud_move_waits_for_user_after_restart(window, monkeypatch):
+    source = window.panes[0].directory / 'Grüße.txt'
+    directory = window.panes[1].directory
+    store = window.engine.transfers
+    job = store.create([source], directory, 'keep', move=True, cloud_target=dict(scope=dict(kind='drive')))
+    job.update(status='running', roots=[dict(source=str(source), target=str(directory / source.name),
+                                            status='cleanup', originals_retained=True)])
+    store.save(job)
+    monkeypatch.setattr(window.transfers, 'submit', lambda *_: pytest.fail('unexpected automatic move'))
+    window.transfers.restore(automatic=True)
+    assert store.get(job['id'])['status'] == 'paused'
+    assert window.transfers.cards[job['id']].cancel.isEnabled()

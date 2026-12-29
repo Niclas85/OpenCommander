@@ -1020,7 +1020,9 @@ class TransferOverview(QWidget):
             # The files are already published, but the queue still owns the
             # job. A storage retry must not silently commit its missing receipt.
             awaits_receipt = (automatic and roots and (job.get('cloud_sources') or job.get('cloud_target'))
-                              and all(root['status'] == 'done' for root in roots))
+                              and all(root['status'] == 'done' or
+                                      (root['status'] == 'cleanup' and root.get('originals_retained'))
+                                      for root in roots))
             if awaits_receipt and job['status'] == 'running':
                 job['status'] = 'paused'
                 try:
