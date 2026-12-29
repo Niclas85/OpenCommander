@@ -505,6 +505,31 @@ def test_cloud_folder_readback_checks_all_paths_and_hashes(tmp_path, monkeypatch
     assert counts == (['Folder/a.txt'] if change in ('none', 'changed_during_hash') else [])
 
 
+def test_onedrive_conditional_move_reports_provider_name_conflict(monkeypatch):
+    import json
+    from types import SimpleNamespace
+
+    from opencommander import onedrive_batch_rename as graph
+
+    def send(method, path, *, body, headers):
+        assert method == 'PATCH'
+        assert path == '/v1.0/drives/drive/items/staged'
+        assert headers['If-Match'] == '"staged-version"'
+        assert json.loads(body) == {
+            'name': 'Upload.txt',
+            'parentReference': {'driveId': 'drive', 'id': 'target-folder'},
+        }
+
+    def connection(host, *, timeout):
+        assert host == graph.HOSTS['global'] and timeout > 0
+        return SimpleNamespace(request=send, getresponse=lambda: SimpleNamespace(status=409), close=lambda: None)
+
+    monkeypatch.setattr(graph.http.client, 'HTTPSConnection', connection)
+    with pytest.raises(graph.NameOccupied, match='name is already in use'):
+        graph.request(graph.HOSTS['global'], 'synthetic-token', 'drives/drive/items/staged',
+                      name='Upload.txt', etag='"staged-version"', parent=['drive', 'target-folder'])
+
+
 def test_onedrive_readback_requires_the_staged_item_id_even_when_bytes_match(tmp_path, monkeypatch):
     engine = FileEngine(tmp_path / 'state')
     engine.transfer_metrics = {}

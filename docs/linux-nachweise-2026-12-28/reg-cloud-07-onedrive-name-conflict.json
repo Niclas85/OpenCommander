@@ -1,6 +1,6 @@
 {
   "case": "REG-CLOUD-07",
-  "status": "partial_graph_variant_pending",
+  "status": "passed_live",
   "package_commit": "5a68f1d0041cb195f4e40cb6b239e6e93ab9110b",
   "package_sha256": "474c3ec2a1ddccb643ae5dc3b4c3aa03b82f165cd69eb6ba169562c636c5144c",
   "packaged_elf_sha256": "1c1d86ccfcf195a91426ff63eff7af10375505800417a2325f7f73a910d00464",
@@ -47,5 +47,58 @@
     "control_preserved": true,
     "successful_history_entries": 1,
     "owned_fixture_cleanup": true
+  },
+  "live_publication_race_before_fix": {
+    "status": "failed_live",
+    "package_commit": "5a68f1d0041cb195f4e40cb6b239e6e93ab9110b",
+    "fixture": "Two separate objects owned by the test in an isolated OneDrive folder, identical bytes.",
+    "conflicting_object_created_after_mounted_preflight": true,
+    "mounted_rename_succeeded": true,
+    "original_provider_id_preserved": false,
+    "queue_state": "complete",
+    "successful_history_entries": 1,
+    "undo_available": true,
+    "control_preserved": true,
+    "owned_fixture_cleanup": true
+  },
+  "verified_graph_fix": {
+    "package_commit": "6d0554c5113399f053a157e987a7a9ea6d4d1797",
+    "package_sha256": "dae234da64e4e3ac6dd170be7a643a79be9e769c7789f186024816c429020835",
+    "packaged_elf_sha256": "dc6e83b5f52fabaf880c481bfdb684358dbeffcdc5eb9e345b6df6ca4c1d9d7a",
+    "package_smoke_passed": true,
+    "scope": "Packaged Qt modules, private X11 desktop and real scoped OneDrive mount in a private FUSE namespace.",
+    "coverage": {
+      "focused_cloud_tests": 21,
+      "receipt_tests": 12,
+      "graph_409_regression_test": 1
+    },
+    "live_results": {
+      "case": "REG-CLOUD-07",
+      "conflict": {
+        "error_name_conflict": true,
+        "http_statuses": [
+          409
+        ],
+        "queue_state": "blocked",
+        "retry_blocked": true,
+        "second_client_object_preserved": true,
+        "successful_history_entries": 0,
+        "undo_available": false
+      },
+      "normal": {
+        "control_preserved": true,
+        "mount_refresh_http": [
+          200
+        ],
+        "no_staging_left": true,
+        "publication_identity_confirmed": true,
+        "queue_state": "complete",
+        "sha256": "4940573a1cb9ee8b6c34e4aa678e990dcc0992c2ca9b36054b53044af1f99169",
+        "success_entries": 1
+      },
+      "owned_fixture_cleanup": true,
+      "status": "observed"
+    },
+    "equivalent_development_commit": "5657369244eeddbff6fa6f0a3b59213ae094be4e"
   }
 }

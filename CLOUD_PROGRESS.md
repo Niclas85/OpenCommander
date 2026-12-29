@@ -853,15 +853,13 @@ Kontrolldatei und Historieneintrag blieben erhalten.
 
 ### OneDrive-Namenskonflikt nach dem Einplanen
 
-REG-CLOUD-07 ist teilweise belegt. OneDrive-Live-Tests
-bestätigten die Ablehnung vor dem ersten Schreibzugriff und
-beim Wiederholen. Der zweite Veröffentlichungsfall verwendete
-einen Dateisystemadapter. Die bereits sichtbare Datei behielt
-ihre ID und ihre Prüfsumme. Der konfliktfreie Kontroll-Upload
-bestätigte die ID des aus dem Zwischenstand veröffentlichten
-Objekts. Der direkte Graph-HTTP-409-Nachweis bleibt offen. Der
-Live-Nachtest für «Beide behalten» bestand im privaten
-Mount-Namespace. OneDrive bestätigte genau eine zusätzliche Datei
-mit Endung (2), eigener ID und korrekter SHA-256. Original und
-Kontrolldatei blieben erhalten. Die Testdaten wurden entfernt.
+REG-CLOUD-07 bestand im Paket `6d0554c5`. Ein zweiter Client
+legte die gleichnamige Testdatei direkt vor der Veröffentlichung
+an. Microsoft Graph antwortete mit HTTP 409. Auch «Erneut
+versuchen» stoppte mit Namenskonflikt. Anbieter-ID und SHA-256
+der zweiten Datei blieben erhalten. Es gab keinen Erfolgseintrag
+und kein Rückgängig. Die Kopie auf einen freien Namen bestand
+mit bestätigter Anbieter-ID, SHA-256, einem Historieneintrag
+und entferntem Zwischenstand. «Beide behalten» ist separat
+im vorherigen Paket live belegt.
 [Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-07-onedrive-name-conflict.json).

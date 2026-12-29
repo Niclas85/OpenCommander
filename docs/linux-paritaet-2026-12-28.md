@@ -5746,5 +5746,20 @@ Historieneintrag dokumentierte die Kopie. Für den Test war ein
 privater Mount-Namespace nötig, da der laufende Prozess FUSE
 ausserhalb davon nicht einhängen durfte.
 
-Der direkte Graph-HTTP-409-Nachweis bleibt offen.
+Der spätere Live-Lauf am Paket `5a68f1d0` bestätigte eine
+Lücke: Beim gewöhnlichen Rename am FUSE-Mount konnte ein
+zweiter Client den Namen erst nach der letzten lokalen Prüfung
+belegen. Die App ersetzte das Testobjekt und meldete Erfolg.
+
+Paket `6d0554c5` veröffentlicht eine frische Kopie per Graph
+anhand der ID und Version des vorbereiteten Objekts. Im Live-Lauf
+erzeugte der zweite Client die bytegleiche Datei direkt vor dem
+Graph-Aufruf. HTTP 409 und die Wiederholung liessen ID, Bytes
+und Kontrolldatei unverändert. Die Warteschlange meldete den
+Konflikt ohne Erfolgseintrag oder Rückgängig. Der Lauf mit freiem
+Namen bestätigte die veröffentlichte ID, SHA-256, einen
+Historieneintrag und den direkt beim Anbieter aufgeräumten
+Zwischenstand. Der private FUSE-Mount erhielt eine Cache-
+Aktualisierung für die sichtbare Zieldatei.
+
 [Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-07-onedrive-name-conflict.json).
