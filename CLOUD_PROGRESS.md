@@ -7,6 +7,11 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Papierkorb auf kleinen Bildschirmen](docs/linux-paritaet-2026-12-28.md#papierkorb-auf-kleinen-bildschirmen) – Die Bestätigung
+mit langen Namen lässt sich scrollen. Beide Aktionen blieben bei sechs
+Anzeigeprofilen sichtbar. PROP-06 mit den vorhandenen Paketbelegen
+ergänzt. Die ausstehenden Live-Kriterien von TRASH-11 bleiben offen.
+
 [Tastaturfokus und aktive Dateiliste](docs/linux-paritaet-2026-12-28.md#tastaturfokus-und-aktive-dateiliste) – PROP-05 ergänzt.
 Entf in Text, Dateiliste, Orten und abgeschlossener Karte geprüft.
 F5 und Kopieren im Kontextmenü lieferten je eine bytegleiche Kopie.

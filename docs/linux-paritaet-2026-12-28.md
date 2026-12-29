@@ -267,6 +267,67 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Papierkorb auf kleinen Bildschirmen
+
+PROP-06 und Teilprüfung TRASH-11, Linux 0.3.25rc15 amd64. Build
+`5273a94fd7d0d1283fb12a0303f1b6326eee5df7`, GitHub
+`c49f6f36863859372f5790603ac856897c37cd1e`, identischer Dateibaum.
+Paket-SHA-256 `ba5114f8a5ec22fc659569973fc0e9a64454b0f014bec01e1d5785c12d377d57`. Startprüfung im Build bestanden.
+
+Bei 1366×768 und 200 Prozent standen 683×384 logische Pixel zur
+Verfügung. Im Vorgängerpaket a0443537 war der Bestätigungsdialog
+mit fünf langen OneDrive-Namen 414 Pixel hoch. Mit sechs Namen waren
+es 470 und mit 18 Namen 484 Pixel. Beide Schaltflächen lagen jeweils
+ausserhalb der Arbeitsfläche. Die neue Linux-Ansicht zeigt lange Texte
+und sämtliche Namen in einem schreibgeschützten, scrollbar bedienbaren
+Bereich. Die Schaltflächen bleiben darunter fest. Abbrechen ist die
+Voreinstellung.
+
+**Gezielte Prüfung.** Die drei neuen Varianten von
+`test_long_cloud_trash_prompt_scrolls_with_actions_in_view` bestanden
+nach der Korrektur. Die zwei Kontrollen für die bisherige kurze
+Bestätigung bestanden ebenfalls. Die Paketprüfung verwendete eingebettete
+Qt-Module im privaten Xvfb mit Openbox. Je fünf, sechs und 18 synthetische
+OneDrive-Einträge bei 1366×768 und 1920×1080 mit jeweils 100, 150 und
+200 Prozent ergaben 18 erfolgreiche Dialogprüfungen. Vollständiger Rahmen,
+beide Schaltflächen, Kontobezeichnung, vollständige Namen und Strg+Ende
+geprüft. Eingabe auf Abbrechen und Escape lieferten Abbruch, direkter
+Klick auf die Bestätigung lieferte Zustimmung. Getestet wurde nur der
+Rückgabewert. Kein Anbieteraufruf und kein Löschauftrag. Zusätzlicher
+lokaler Langpfad bei 1366×768 und 200 Prozent vollständig erreichbar,
+nach Abbruch identische SHA-256 und leere Historie.
+
+**Übernommene Ubuntu-Nachweise.** Keine erneute Ausführung der
+erfolgreichen Paketabläufe. Frühere Fehlversuche nicht als Erfolg gewertet.
+
+* d6e01c2ce08794965231d1485ccc3648023b35cb, SHA-256
+  `9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19`.
+  Lange Namen in beiden Listen und Kopfzeilenaktionen bei sechs
+  Anzeigeprofilen, Umbruch der Dateibefehle, Scrollen und Eingabe im
+  kompakten Serverformular. In der Warteschlange war der älteste Auftrag
+  erreichbar, sieben weitere blieben pausiert.
+* 8a36b49f55cac08f00e320ccfc83876806c60c9c, SHA-256
+  `9fd9dd1b589565077cf1fddea1ff6580ac9e56a83a5030bbc8ef307448277541`.
+  Nach Scrollen im kompakten Mehrfach-Umbenennen Zähler auf 7 geändert.
+  Vorschau und Anwendung stimmten überein. Rückgängig stellte die
+  ursprünglichen Namen und Prüfsummen wieder her.
+* d6a83b8b275b9404b7ada59cf56a5f7479d69822, SHA-256
+  `f8d49c6346cbb6bcc8766d8fee143864bb629b7104a8c9b6528db9718e18bb9f`.
+  REG-XP-012 verwarf den Nulltest und bestätigte beide erwarteten
+  GUI-Methoden für Kopfzeile und Serveradressfokus. REG-XP-051 laut
+  nativem Prüfbericht mit 18 verschachtelten Karten in 900×600 und
+  1200×720, hin und zurück gescrollt und drei Kopfaktionen erreicht.
+* 4baa9eea977e80acddb539280dda19030f05f84c, SHA-256
+  `b23460ac8fbb644176d257c80c21a18cf56cbbcaad2429cbb3d5e54ec5bed4f8`.
+  Laut nativem Prüfbericht für REG-XP-010 je 80 Einträge in beiden
+  Dateilisten und 80 Orte in hellen und dunklen Fenstern per Maus
+  gescrollt. Zweite Liste unabhängig, Schliessen erreichbar. REG-XP-055
+  bestätigte den Neustart mit gespeichertem 2162×1157-Fenster auf sechs
+  kleineren Arbeitsflächen mit sichtbarer Leiste.
+
+Bei REG-XP-010, REG-XP-051 und REG-XP-055 lagen die früheren Berichte
+vor. Die extern abgelegten Rohbelege waren nicht erneut lesbar.
+
 ## Tastaturfokus und aktive Dateiliste
 
 PROP-05, Linux 0.3.25rc15 amd64. Build
