@@ -12883,8 +12883,9 @@ def test_transfer_verification_shows_its_own_progress_instead_of_stuck_99(window
         card.metrics = dict(card.metrics, phase='complete')
         assert '1 / 1' in card.render() and card.progress.value() == 100
         card.state = 'running'
-    card.metrics=dict(card.metrics,phase='publishing');card.render()
-    assert card.progress.maximum()==0 and window.tr_key('phase_publishing') in card.title.text()
+    card.metrics = dict(card.metrics, phase='publishing')
+    details = card.render()
+    assert card.progress.maximum() == 0 and window.tr_key('phase_publish') in details
     window.engine.transfers.delete(job['id']);card.state='cancelled'
     window.transfers.clear_completed()
 

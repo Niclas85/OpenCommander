@@ -1,0 +1,297 @@
+{
+  "case": "REG-CLOUD-19",
+  "status": "passed",
+  "package_commit": "ebe3dcbe2be281dec68ee39133fdb23f9c4373c4",
+  "package_sha256": "cb432f0dabddc47b292c6433ead9df4b665906e3307d84c5abe5357896036d80",
+  "surface": "Ubuntu package Qt modules with private X11 and carved-out OneDrive FUSE mount. Test-only bandwidth cap and synthetic files.",
+  "baseline": {
+    "package_commit": "bcbc28d8c38af21c7b0c224734d8aad92e99fbec",
+    "rendered_download": [
+      {
+        "bytes": 0,
+        "files": 0,
+        "files_total": 1,
+        "name": "",
+        "percent": 0,
+        "phase": "copying",
+        "status": "running",
+        "total": 4194304
+      },
+      {
+        "bytes": 0,
+        "files": 0,
+        "files_total": 1,
+        "name": "01-single.bin",
+        "percent": 0,
+        "phase": "copying",
+        "status": "running",
+        "total": 4194304
+      },
+      {
+        "bytes": 2097152,
+        "files": 0,
+        "files_total": 1,
+        "name": "01-single.bin",
+        "percent": 50,
+        "phase": "copying",
+        "status": "running",
+        "total": 4194304
+      },
+      {
+        "bytes": 3145728,
+        "files": 0,
+        "files_total": 1,
+        "name": "01-single.bin",
+        "percent": 75,
+        "phase": "copying",
+        "status": "running",
+        "total": 4194304
+      },
+      {
+        "bytes": 4194304,
+        "files": 1,
+        "files_total": 1,
+        "name": "01-single.bin",
+        "percent": 99,
+        "phase": "copying",
+        "status": "running",
+        "total": 4194304
+      },
+      {
+        "bytes": 4194304,
+        "files": 1,
+        "files_total": 1,
+        "name": "01-single.bin",
+        "percent": 0,
+        "phase": "verifying",
+        "status": "running",
+        "total": 4194304
+      },
+      {
+        "bytes": 4194304,
+        "files": 1,
+        "files_total": 1,
+        "name": "01-single.bin",
+        "percent": 100,
+        "phase": "verifying",
+        "status": "running",
+        "total": 4194304
+      },
+      {
+        "bytes": 4194304,
+        "files": 1,
+        "files_total": 1,
+        "name": "",
+        "percent": 100,
+        "phase": "complete",
+        "status": "complete",
+        "total": 4194304
+      }
+    ],
+    "report_sha256": "24c54f564d44f4479fb54b487238663768453f0ab6944714aa1dcdeb6dd90a65"
+  },
+  "corrected_single": {
+    "rendered_download": [
+      {
+        "bytes": 0,
+        "files": 0,
+        "files_total": 1,
+        "name": "",
+        "percent": 0,
+        "phase": "copying",
+        "status": "running",
+        "total": 4194304,
+        "visible_file_count": [
+          0,
+          1
+        ]
+      },
+      {
+        "bytes": 0,
+        "files": 0,
+        "files_total": 1,
+        "name": "01-single.bin",
+        "percent": 0,
+        "phase": "copying",
+        "status": "running",
+        "total": 4194304,
+        "visible_file_count": [
+          0,
+          1
+        ]
+      },
+      {
+        "bytes": 2097152,
+        "files": 0,
+        "files_total": 1,
+        "name": "01-single.bin",
+        "percent": 50,
+        "phase": "copying",
+        "status": "running",
+        "total": 4194304,
+        "visible_file_count": [
+          0,
+          1
+        ]
+      },
+      {
+        "bytes": 3145728,
+        "files": 0,
+        "files_total": 1,
+        "name": "01-single.bin",
+        "percent": 75,
+        "phase": "copying",
+        "status": "running",
+        "total": 4194304,
+        "visible_file_count": [
+          0,
+          1
+        ]
+      },
+      {
+        "bytes": 4194304,
+        "files": 1,
+        "files_total": 1,
+        "name": "01-single.bin",
+        "percent": 99,
+        "phase": "copying",
+        "status": "running",
+        "total": 4194304,
+        "visible_file_count": [
+          0,
+          1
+        ]
+      },
+      {
+        "bytes": 4194304,
+        "files": 1,
+        "files_total": 1,
+        "name": "01-single.bin",
+        "percent": 75,
+        "phase": "verifying",
+        "status": "running",
+        "total": 4194304
+      },
+      {
+        "bytes": 4194304,
+        "files": 1,
+        "files_total": 1,
+        "name": "",
+        "percent": 100,
+        "phase": "complete",
+        "status": "complete",
+        "total": 4194304,
+        "visible_file_count": [
+          1,
+          1
+        ]
+      }
+    ],
+    "source_and_destination_sha256": "eaf09f7c5e68b20629b960ad897c59b0d56e3d29109333941157dc2b04e9e653",
+    "report_sha256": "1b9cf02a2608f16b3e824eeba79d3c9f0fdf32ba8a472fcf25410c43adc3326c",
+    "owned_fixture_cleanup": true
+  },
+  "folder_and_cancellation": {
+    "approved_configuration_unchanged": true,
+    "cancelled_without_destination": true,
+    "case": "REG-CLOUD-19",
+    "folder_intermediate": [
+      {
+        "bytes": 1048576,
+        "files": 0,
+        "files_total": 2,
+        "name": "a.bin",
+        "percent": 0,
+        "phase": "copying",
+        "status": "running",
+        "total": 6291456,
+        "visible_file_count": [
+          0,
+          2
+        ]
+      },
+      {
+        "bytes": 3145728,
+        "files": 1,
+        "files_total": 2,
+        "name": "a.bin",
+        "percent": 50,
+        "phase": "copying",
+        "status": "running",
+        "total": 6291456,
+        "visible_file_count": [
+          1,
+          2
+        ]
+      },
+      {
+        "bytes": 3145728,
+        "files": 1,
+        "files_total": 2,
+        "name": "b.bin",
+        "percent": 50,
+        "phase": "copying",
+        "status": "running",
+        "total": 6291456,
+        "visible_file_count": [
+          1,
+          2
+        ]
+      },
+      {
+        "bytes": 4194304,
+        "files": 1,
+        "files_total": 2,
+        "name": "b.bin",
+        "percent": 50,
+        "phase": "copying",
+        "status": "running",
+        "total": 6291456,
+        "visible_file_count": [
+          1,
+          2
+        ]
+      },
+      {
+        "bytes": 5242880,
+        "files": 1,
+        "files_total": 2,
+        "name": "b.bin",
+        "percent": 50,
+        "phase": "copying",
+        "status": "running",
+        "total": 6291456,
+        "visible_file_count": [
+          1,
+          2
+        ]
+      }
+    ],
+    "mount_closed": true,
+    "next_copy_independent": true,
+    "owned_fixture_cleanup": true,
+    "scope": "real OneDrive via private managed FUSE; throttled downloads; rendered packaged Qt card",
+    "stable_provider_ids_and_hashes": true,
+    "status": "passed",
+    "unmodified_local_control": true,
+    "verified_sha256": {
+      "02-folder/a.bin": "c177f03614d4337f9bbfda16ea4b1ec81dc05c9060fc6e85eec2173ca54058e0",
+      "02-folder/b.bin": "0fceef940656620943daac7b7b8ebdb039ef4d11da7ce73cd437124316557273",
+      "04-next.bin": "48ccf6cfa4f99a80d2614219a80803b9612ae2d1ffa1736affe7879c9577c54e"
+    },
+    "report_sha256": "0afdbc4cdafb7007d4033743685934df4953f9e92559cb514f498774827f5b8b"
+  },
+  "source_tests_passed": 5,
+  "extracted_package_smoke": {
+    "ok": true,
+    "platform": "Linux",
+    "qt_platform": "offscreen",
+    "window_exposed": true,
+    "offline_handbook": true,
+    "image": true,
+    "webp_preview": false,
+    "download": true,
+    "gui_copy": true,
+    "localization": true
+  }
+}

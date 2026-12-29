@@ -5461,3 +5461,25 @@ ist ein bereitstehender Zielfile allein kein Nachweis dafür,
 dass ein externer X11-Dateimanager tatsächlich verschoben hat.
 Der OpenCommander-X11-Fall bleibt offen.
 [Paketnachweis](linux-nachweise-2026-12-28/file13-nautilus-folders-and-x11-control.json).
+
+### REG-CLOUD-19 OneDrive-Download und Abbruch
+
+Beim echten OneDrive-Download über einen privaten FUSE-Mount
+zeigte die Karte während der abschliessenden Prüfung schon
+100 Prozent. Paket `ebe3dcbe` zeigt 100 Prozent erst, wenn der
+Auftrag abgeschlossen ist. Beim Kopieren einer einzelnen Datei
+zeigt die Karte bis zur Prüfung 0 von 1.
+
+Bei der 4-MiB-Datei zeigte das Paket unter anderem 2 und 3 MiB.
+Beim Ordner mit zwei Dateien zu je 3 MiB zeigte es bei 1 MiB
+noch 0 von 2 Dateien. Bei 4 und 5 MiB war die erste Datei
+gezählt. Ein separat abgebrochener Download hinterliess keine
+Zieldatei. Der nächste Auftrag lief mit korrekter Prüfsumme
+durch. Die Quell-IDs und Anbieter-Prüfwerte blieben gleich.
+Die erzeugten Testordner wurden entfernt.
+
+Der Test erfasste die Anzeige der Qt-Module aus dem verifizierten
+Paket mit einem gedrosselten, echten OneDrive-Download. Fünf
+gezielte Quelltests und der Start aus dem extrahierten Paket
+bestanden ebenfalls.
+[Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-19-onedrive-download.json).
