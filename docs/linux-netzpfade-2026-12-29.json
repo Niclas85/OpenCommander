@@ -1,0 +1,124 @@
+[
+  {
+    "scenario": "switch",
+    "commit": "18e36b65d773ddf8fadec7723c79c7e264213304",
+    "package_sha256": "529ca2e179f6d03f85b8d5f3d761160e2c2c8aa8d481b30e88ad28416168eb72",
+    "checks": [
+      "live_path_switch_survived_late_reply"
+    ],
+    "control_hashes_verified": 7,
+    "report_sha256": "5d1d7ffccb56c6bc4699858d8c91a540116ecdb82caf0d70031d801d2e9be4aa",
+    "driver_sha256": "79488873502e0362b3a7475d5c4e6d82eb8cf79db7e539d580add30ab2f206fc",
+    "screenshot_sha256": {
+      "left-held.png": "693407bd471ad33302de0804258866dfde81d22d87098c9531c760cbb854feff",
+      "local-before-old-reply.png": "c1a88151808ac065de89c557281e8b1349ffd6dd8db765e2f896214ef1bf4621",
+      "right-filter.png": "1d0eac0adf46f7fba3335c865b694235f8c0d9d446bd2a9115a05a8f2a7cad08"
+    }
+  },
+  {
+    "scenario": "timeout",
+    "commit": "18e36b65d773ddf8fadec7723c79c7e264213304",
+    "package_sha256": "529ca2e179f6d03f85b8d5f3d761160e2c2c8aa8d481b30e88ad28416168eb72",
+    "checks": [
+      "timeout_visible_before_reply",
+      "manual_retry_succeeded"
+    ],
+    "control_hashes_verified": 7,
+    "report_sha256": "a0820bd571020441a2af1e46513b745fef0726616bcd923dc1e3085b6acc0688",
+    "driver_sha256": "6df90978cc6700dc9189c114ffcf694ce4e8b0f504b7f61418d05490775b171e",
+    "screenshot_sha256": {
+      "path-timeout.png": "82c64557779c62bcb777e8cd99788a233c732d4396b12fe456c417e6961bfa57",
+      "retry-after-reconnect.png": "ebbe2138cf0d2271eb0634ff77455fb5e14983721f61e3e2f24e03806cea71c4",
+      "right-filter.png": "a55f7b85dee596adc8542ba91881112a364a0eb832bf6418b659f6ce8618517b"
+    }
+  },
+  {
+    "scenario": "tree-restart",
+    "commit": "18e36b65d773ddf8fadec7723c79c7e264213304",
+    "package_sha256": "529ca2e179f6d03f85b8d5f3d761160e2c2c8aa8d481b30e88ad28416168eb72",
+    "checks": [
+      "startup_local_navigation_before_server_reply",
+      "unicode_and_percent_displayed",
+      "smb_folder_selected_in_tree"
+    ],
+    "control_hashes_verified": 7,
+    "report_sha256": "f185e746f9c96c611d90678b9e42646fc65f45165e89dc621ae56d5d9637df34",
+    "driver_sha256": "fab8753eaa33109549732ebf5d1c179c52dfd2b5f8db722fea6130ede9514496",
+    "screenshot_sha256": {
+      "restart-while-held.png": "f55def1b8215edaed8e9fe874209dc69a878a126f1890f4d991c6ba0b553b85a",
+      "unicode-alias-small.png": "e99650cde57d80c8a92b07dd5812a846966798f0a94ecd3556a78369ce9bd3d7",
+      "unicode-alias.png": "16c1a1c9f1d4f87fdc13e078c26908b88da88d64f727cfef37fe7859d1c26d3c"
+    }
+  },
+  {
+    "scenario": "nas07-single",
+    "commit": "18e36b65d773ddf8fadec7723c79c7e264213304",
+    "package_sha256": "529ca2e179f6d03f85b8d5f3d761160e2c2c8aa8d481b30e88ad28416168eb72",
+    "report_sha256": "16240ee961e50bd2db87beec29eae1d3c54b65d63678e6032bc9beb14e10bcaf",
+    "driver_sha256": "a48176650e17ad1657940dab2cb5bf369fe51b12a21b0fdf831fbb844aea1b9d",
+    "result": "incomplete",
+    "percent_samples": [
+      85
+    ],
+    "source_and_target_sha256": "315f96db73a4f1030c692185118c87bb2033f302d697ba6a00158cc504ce587e"
+  },
+  {
+    "scenario": "nas12-write-cache",
+    "commit": "18e36b65d773ddf8fadec7723c79c7e264213304",
+    "package_sha256": "529ca2e179f6d03f85b8d5f3d761160e2c2c8aa8d481b30e88ad28416168eb72",
+    "report_sha256": "9bdd78b5d06c2699b88b347641ad135df38f14c11409611f56868a422143dcc4",
+    "driver_sha256": "7656560a477ac4e1a299bf81242c619d6acb8e4ae4ab9db72a258d5249106d90",
+    "result": "observed",
+    "counter": [
+      [
+        0,
+        12
+      ],
+      [
+        1,
+        12
+      ],
+      [
+        2,
+        12
+      ],
+      [
+        3,
+        12
+      ],
+      [
+        4,
+        12
+      ],
+      [
+        7,
+        12
+      ]
+    ],
+    "unchanged_completed_files": 12,
+    "matching_files": 14,
+    "partial_bytes": 16777216
+  },
+  {
+    "scenario": "navigation_qt",
+    "github": "98d39c8b15a0deff80daffa93e569c2ad992f95c",
+    "tests": [
+      "test_typed_path_replacement_while_other_pane_filters",
+      "test_saved_slow_location_survives_startup_and_explicit_replacement"
+    ],
+    "result": "passed",
+    "delay": "controlled"
+  },
+  {
+    "scenario": "verification_qt",
+    "github": "c499ea087119198a33243bb7f6feff5784b5866e",
+    "commit": "2c68512975b1ceeaa7296bb6efe667f4afb1a738",
+    "package_sha256": "a13d876e2a3e14571bd7e8ce03cb58ed4a3b197004b9ee0c640b3519593734da",
+    "provider_mount": "simulated",
+    "bytes": 4194304,
+    "target_sha256": "2b07811057df887086f06a67edc6ebf911de8b6741156e7a2eb1416a4b8b1b2e",
+    "running_samples": 8,
+    "maximum_before_completion": 99,
+    "completed": 100
+  }
+]

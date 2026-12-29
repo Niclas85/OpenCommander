@@ -2036,6 +2036,55 @@ Lokaler Dialogbeleg `details.png` mit SHA-256
 `a957f9cf0b6e021e18e34781595ea0fb9330117e962330302d3d54b347edb689`.
 Kein Live-Löschlauf und kein vollständiger Abschluss von TRASH-11.
 
+## Netzpfade und Fortschritt bei SMB
+
+[Belegindex](linux-netzpfade-2026-12-29.json) mit den Prüfsummen der früheren
+Ubuntu-Paketberichte und Testtreiber. Das Archiv auf 18e36b65 stimmt mit
+den fünf Berichten überein. Alle drei Navigationstests bestätigten jeweils
+sieben unveränderte Dateien auf der lokalen Testfreigabe und im Testprofil.
+
+**REG-NAV-02 und REG-NAV-03** — Über Strg+L wurde bei verzögertem Samba
+ein neuer Pfad eingegeben. Rechts blieb Filtern möglich. Links war vor der
+Freigabe der neue lokale Ordner sichtbar und blieb es nach Rückkehr.
+Ein separater Lauf zeigte das Zeitlimit und den erfolgreichen Neuaufruf
+desselben SMB-Ordners. ZIP, normale Datei und fehlender Pfad sind unter
+NAV-05 dokumentiert. Ein Neustart ohne Argumente öffnete die gespeicherten
+Orte. Rechts war der lokale Ordner bereits während der Wartezeit zugänglich.
+
+Zwei neue Qt-Tests auf `98d39c8b15a0deff80daffa93e569c2ad992f95c`
+ergänzen diese Ergebnisse. Die verzögerte erfolgreiche Pfadprüfung änderte
+weder den im selben Tab gewählten lokalen Ordner noch den Filter rechts.
+Der Neustarttest erzwang einen Lesefehler und öffnete danach aus demselben
+Profil beide Orte korrekt. Explizite Startpfade hatten Vorrang vor zwei
+abweichenden gespeicherten Pfaden. Ein zwischenzeitlicher lokaler Wechsel
+blieb nach der späten Antwort erhalten. Die Verzögerung war im Qt-Test
+kontrolliert. Der frühere Paketlauf verwendete Samba über GVFS.
+
+**REG-NAS-11** — Die Ordnerauswahl im Baum behielt Umlaut und Prozentzeichen.
+Die vorhandenen Paketberichte trennen die Wartezeit der SMB-Abfrage und
+die Reaktionszeit der Bedienung nicht quantitativ. Das bleibt offen.
+
+**REG-NAS-12** — Nach Pause, App-Neustart und erneuter Einbindung stieg die
+Zahl geprüfter Dateien in den Stichproben über 0, 1, 2, 3, 4 auf 7 von 12.
+Die Prüfung der angefangenen Datei war sichtbar. Die zwölf bereits fertigen
+Dateien behielten Inode, Änderungszeit und SHA-256. Alle 14 Zielprüfsummen
+stimmten. Auftragskennung und einzelner Historieneintrag waren bestätigt.
+
+**REG-NAS-07** — Die frühere SMB-Messung erfasste nur 85 Prozent. Die
+unabhängige Zielprüfsumme stimmte. Im neuen Qt-Test zeigte die Karte bereits
+während der Prüfung des Anbieterziels 100 Prozent. Nach Korrektur blieben die
+Fortschrittswerte über drei Lesevorgänge monoton und bis zum Abschluss unter
+100 Prozent. Die lokale Einzelprüfung behält ihre bisherige Phasenanzeige.
+
+Linux 0.3.25rc15 x86_64 auf `2c68512975b1ceeaa7296bb6efe667f4afb1a738`,
+GitHub `c499ea087119198a33243bb7f6feff5784b5866e`, identischer Dateibaum. Paket-SHA-256
+`a13d876e2a3e14571bd7e8ce03cb58ed4a3b197004b9ee0c640b3519593734da`. Build-Prüfung bestanden. Ein zweiter Test mit
+den eingebetteten Qt-Modulen und einer 4-MiB-Datei erfasste für ein
+simuliertes Anbieterziel bei zwei echten Lesevorgängen acht Fortschrittswerte.
+Das Maximum vor Abschluss betrug 99 Prozent, danach 100 Prozent.
+Quelle und Ziel waren bytegleich. Der korrigierte Stand braucht noch eine
+Messreihe mit einer echten SMB-Freigabe. Keine Veröffentlichung.
+
 ## Zwischenablage und Vorschaugrenze
 
 [Belegindex](linux-pfad-und-oeffnen-2026-12-29.json) mit den ergänzenden

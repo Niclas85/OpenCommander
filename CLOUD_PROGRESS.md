@@ -7,6 +7,11 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Netzpfade und Fortschritt bei SMB](docs/linux-paritaet-2026-12-28.md#netzpfade-und-fortschritt-bei-smb) – Verspätete Antworten,
+gespeicherte Pfade und Wiederaufnahme mit 14 geprüften Dateien belegt.
+Bei der Prüfung eines Anbieterziels zeigt die Karte erst nach Abschluss
+100 Prozent. Der Nachtest am echten SMB-Ziel bleibt separat offen.
+
 [Zwischenablage und Vorschaugrenze](docs/linux-paritaet-2026-12-28.md#zwischenablage-und-vorschaugrenze) – FILE-05 durch unabhängige
 Anbieterprotokolle ergänzt. REG-NAS-19 durch fünf Ubuntu-Paketläufe belegt.
 REG-OPEN-02 korrigiert und mit Text und Video geprüft. Die Grössenmeldung
