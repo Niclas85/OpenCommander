@@ -28,10 +28,13 @@ def network_address(value, protocol):
     """Accept a hostname, IP, or full URI in the desktop connection form."""
     value = value.strip()
     if '://' not in value:
+        host, separator, path = value.partition('/')
         try:
-            value = f'[{IPv6Address(value)}]'
+            address = IPv6Address(host)
         except ValueError:
             pass
+        else:
+            value = f'[{address}]{separator}{path}'
         value = f'{protocol}://{value}'
     elif protocol == 'davs':
         scheme, address = value.split('://', 1)

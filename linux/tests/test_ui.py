@@ -3800,10 +3800,13 @@ def test_connections_webdav_mount_result(window, app, monkeypatch, tmp_path, pat
 
 
 @pytest.mark.skipif(os.name == 'nt', reason='Linux GIO server mounts')
-@pytest.mark.parametrize('protocol,address,path_available', [('nfs', 'nas.local/Exports', True),
-                                                            ('afp', 'nas.local/Archive', True),
-                                                            ('nfs', 'nas.local/Exports', False)])
-def test_connections_mounts_nfs_and_afp_in_the_active_pane(window, app, monkeypatch, protocol, address, path_available):
+@pytest.mark.parametrize('protocol,address,uri,path_available', [
+    ('nfs', 'nas.local/Exports', 'nfs://nas.local/Exports', True),
+    ('afp', 'nas.local/Archive', 'afp://nas.local/Archive', True),
+    ('nfs', 'nas.local/Exports', 'nfs://nas.local/Exports', False),
+    ('smb', '2001:db8::1/Team%20Share', 'smb://[2001:db8::1]/Team%20Share', True),
+])
+def test_connections_opens_share_in_the_active_pane(window, app, monkeypatch, protocol, address, uri, path_available):
     from opencommander import integrations
 
     pane, target = window.panes
@@ -3827,7 +3830,7 @@ def test_connections_mounts_nfs_and_afp_in_the_active_pane(window, app, monkeypa
     dialog.address.setText(address)
     QTest.keyClick(dialog.address, Qt.Key_Return)
     wait(app, lambda: not dialog.pending)
-    assert calls == [('connect-location', f'{protocol}://{address}')]
+    assert calls == [('connect-location', uri)]
     assert pane.directory == (target.directory if path_available else old)
     assert test_file.read_bytes() == b'Test bytes from the server'
     if not path_available:
