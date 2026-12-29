@@ -410,7 +410,7 @@ class TransferCard(QFrame):
             elif phase == 'verifying':
                 checked = min(total, value.get('verify_bytes_checked', 0))
                 check_percent = int(checked * 100 / total) if total else 0
-                if cloud_folder and self.state != 'complete':
+                if (cloud_folder or value.get('verify_provider_snapshot')) and self.state != 'complete':
                     check_percent = min(99, check_percent)
                 self.progress.setValue(check_percent)
                 details = f'{label} · {check_percent}% · {human_size(checked)} / {human_size(total)}\n{value["name"]}'

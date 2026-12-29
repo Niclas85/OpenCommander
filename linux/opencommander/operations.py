@@ -439,6 +439,8 @@ class FileEngine:
                verify_backup=False, expected_identity=None, expected_backup=None, trash_container=None):
         check = self.check_cancel if cancellable else None
         def verification_progress(size, name):
+            # Provider metadata can require more reads after the first full pass.
+            self.transfer_metrics['verify_provider_snapshot'] = provider
             self.transfer_metrics['verify_bytes_checked'] = self.transfer_metrics.get('verify_bytes_checked', 0) + size
             self.report_transfer('verifying', name)
         progress = verification_progress if cancellable and self.transfer_metrics is not None else None

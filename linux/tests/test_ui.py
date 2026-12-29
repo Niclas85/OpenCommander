@@ -11593,6 +11593,53 @@ def test_cloud_folder_progress_accounts_for_files_and_bytes(window, app):
     window.transfers.clear_completed()
 
 
+def test_provider_verification_does_not_show_completion_before_settled_target(window, monkeypatch):
+    from opencommander import operations, provider_mounts
+
+    source = window.panes[0].directory / 'Grüße.txt'
+    target = window.panes[1].directory / source.name
+    data = b'QA provider verification' * 65536
+    source.write_bytes(data)
+    target.write_bytes(data)
+    engine = window.engine
+    job = engine.transfers.create([source], target.parent, 'keep')
+    card = window.transfers.add(job)
+    card.state = 'running'
+    engine.bytes_done = len(data)
+    engine.transfer_metrics = dict(phase='verifying', name=target.name, bytes_total=len(data),
+                                   bytes_done=len(data), files_total=1, files_done=1)
+    original = operations.safe_snapshot
+    snapshots, samples = [], []
+
+    def snapshot(*args, **kwargs):
+        snapshots.append(original(*args, **kwargs))
+        return 'pending metadata' if len(snapshots) == 1 else snapshots[-1]
+
+    def observe(metrics):
+        card.metrics = metrics
+        card.render()
+        samples.append((metrics['verify_bytes_checked'], card.progress.value()))
+
+    monkeypatch.setattr(provider_mounts, 'provider_mount',
+                        lambda path: (target.parent, 'QA') if path == target else None)
+    monkeypatch.setattr(operations, 'safe_snapshot', snapshot)
+    monkeypatch.setattr(engine, 'metrics_report', observe)
+    operation = engine.begin('copy')
+    try:
+        engine.record(operation, source, target, 'copy', cancellable=True)
+        assert len(snapshots) == 3 and operation['records'][0]['snapshot'] == snapshots[-1]
+        assert samples[-1][0] == 3 * len(data)
+        assert all(a[0] < b[0] and a[1] <= b[1] for a, b in zip(samples, samples[1:]))
+        assert max(percent for _, percent in samples) < 100
+        engine.finish(operation)
+        card.state = 'complete'
+        engine.report_transfer('complete', target.name)
+        assert card.progress.value() == 100 and target.read_bytes() == data
+    finally:
+        engine.transfer_metrics = None
+        engine.transfers.delete(job['id'])
+
+
 def test_transfer_verification_shows_its_own_progress_instead_of_stuck_99(window, app):
     job=window.engine.transfers.create([window.panes[0].directory/'Grüße.txt'],window.panes[1].directory,'keep')
     card=window.transfers.add(job)
