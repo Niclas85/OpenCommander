@@ -1,0 +1,15 @@
+#mac-video{scroll-margin-top:7rem;margin-block:clamp(2rem,5vw,5rem);padding:clamp(1rem,3vw,2.5rem);background:#102639;color:#f6fbff;border-radius:22px;overflow-wrap:anywhere}
+#mac-video h2{font-size:clamp(1.6rem,3vw,2.4rem);line-height:1.18;color:inherit;margin:0 0 1.25rem}
+#mac-video video{display:block;width:100%;max-height:74vh;aspect-ratio:16/9;background:#071723;border-radius:12px;object-fit:contain}
+#mac-video video.portrait{aspect-ratio:9/16;width:min(100%,41vh);margin:auto}
+#mac-video .film-options,#mac-video .film-files{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem 1rem}
+#mac-video .film-options{margin-bottom:1rem}
+#mac-video .film-files{margin-top:1.1rem;font-size:1rem}
+#mac-video button,#mac-video a{font:inherit;color:#b1f3df;text-underline-offset:4px}
+#mac-video button{border:1px solid #587283;border-radius:10px;background:transparent;cursor:pointer;padding:.6rem .9rem;min-height:44px;font-size:1rem}
+#mac-video button:hover{border-color:#91edd5}
+#mac-video button[aria-pressed=true]{background:#89ebce;color:#0e2b39;border-color:transparent;font-weight:650}
+#mac-video :focus-visible{outline:3px solid #fed373;outline-offset:3px}
+#mac-video [hidden]{display:none}
+#mac-video video::cue{background:rgba(3,15,26,.88);color:white}
+@media(max-width:560px){#mac-video button{flex:auto;padding:.5rem;font-size:.93rem}#mac-video .film-options{gap:.5rem}}
