@@ -2036,6 +2036,43 @@ Lokaler Dialogbeleg `details.png` mit SHA-256
 `a957f9cf0b6e021e18e34781595ea0fb9330117e962330302d3d54b347edb689`.
 Kein Live-Löschlauf und kein vollständiger Abschluss von TRASH-11.
 
+## Auftragskarten und Seitennavigation
+
+[Belegindex](linux-auftragskarten-2026-12-29.json) mit sieben X11-Berichten.
+Beide Archivprüfsummen und alle 16 referenzierten Screenshot-Prüfsummen stimmen.
+Die Paketläufe auf 8a36b49 und d6e01c2 zählen als bestehende Nachweise.
+Der damalige Modulvergleich meldete nur Änderungen an commander_tools und help_ui.
+Fehlstarts durch fehlenden Testhelfer und falschen Hashvergleich sind ausgenommen.
+
+* JOB-10 — Zwei unabhängige Kopien liefen während der Kartenwechsel. Nach dem
+  Neustart waren die Detailzustände getrennt erhalten. 2200 Dateien verifiziert.
+* JOB-11 — 19 fertige und eine pausierte Karte. Die erste und letzte Karte sowie
+  die unteren Bedienelemente waren erreichbar. Das gemeinsame Einklappen erhielt
+  die Aufträge. Nach dem Leeren blieben Pause, Historie und Prüfsumme erhalten.
+* JOB-14 — Filter für insgesamt 58, aktiv 1, pausiert 1, Fehler 1 und fertig 55.
+  Neueste zuerst, Tastaturwechsel 50 → 51 → 50. Keine Seitennavigation bei leerer
+  oder einseitiger Ergebnismenge. Der zusätzliche Nachweis JOB-14 auf d6e01c2
+  deckt Entf bei Pause, Einzel- und Sammelentfernung sowie Rückgängig ab.
+  Das Bild bottom-card-opened-target.png aus JOB-11 zeigt den Zielordner
+  Right im aktiven Dateibereich mit der erwarteten Kopie.
+* JOB-15 — Erfolg und Abbruch überstanden den Neustart. Der ergänzende Bericht
+  finished-job-timestamp weist 100 Prozent, Datum, Zeit und beide Pfade nach.
+  Erst die Sammelaktion, dann das einzelne Entfernen der abgebrochenen Karte.
+  Rückgängig nach erneutem Start erhielt die Quelle und entfernte die Kopie.
+
+**REG-QUEUE-01** — Neuer Qt-Test auf `047c5c6369f5835c627d35f2405013825bf883f4` mit privatem
+Profil und vier kleinen Dateien. Die Kopierfunktion eines Auftrags wartete
+kontrolliert, während zwei Kopien fertig wurden und ein Auftrag pausiert war.
+Das Leeren erhielt beide übrigen Karten und die Historieneinträge. Die aktive
+Kopie lief danach zu Ende. Beide entfernten Kopien konnten einzeln rückgängig
+gemacht werden. Beide Ansichten stimmten ohne manuelles Aktualisieren mit den
+sichtbaren Dateien überein. Ein Test bestanden, keine neue Paketprüfung.
+
+**Git-Abgleich** — Am 29. Dezember änderte sich unter den sechs Vergleichsrefs
+nur codex/mac-linux-parity auf `cd469e6542744267ae30ca608a101d209bd5417e`.
+Alle 217 Dateidifferenzen seit 1116739f und alle 318 seit 28cd1e40 liegen
+unter release/video/. Keine Änderungen für die Linux-App.
+
 ## Warteschlange und Wiederaufnahme 29-12
 
 Die folgenden acht Abschlüsse beruhen auf vorhandenen Paketläufen. JOB-12 wurde im folgenden Navigationsabgleich ergänzt. Die historischen Ubuntu-Wertungen bleiben erhalten. Die Paketstände sind je Nachweis getrennt aufgeführt.

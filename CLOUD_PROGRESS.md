@@ -7,6 +7,12 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Auftragskarten und Seitennavigation](docs/linux-paritaet-2026-12-28.md#auftragskarten-und-seitennavigation) – JOB-10, JOB-11,
+JOB-14 und JOB-15 aus sieben vorhandenen Berichten übernommen. REG-QUEUE-01
+ist durch einen neuen gemischten Qt-Test belegt. Der historische Zähler bleibt gleich.
+Von sechs abgeglichenen Branches änderte sich nur mac-linux-parity. Weitere
+217 Videodateien bis `cd469e65` betreffen keine Programmfunktion.
+
 [iCloud-Dateiliste](docs/linux-paritaet-2026-12-28.md#trash-11-icloud-dateiliste) – Fünf neue Prüfungen zur Versionsbindung bestanden. Historische Abnahme unverändert. [Paketprüfung](docs/linux-paritaet-2026-12-28.md#trash-11-paket-be63d3ab) mit drei echten iCloud-Objekten bis zur Bestätigung erfolgreich. Die Mount-Erkennung war simuliert.
 
 [iCloud-Versionsprüfung](docs/linux-paritaet-2026-12-28.md#trash-11-versionsprüfung-bei-icloud)

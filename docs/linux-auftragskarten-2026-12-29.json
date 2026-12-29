@@ -1,0 +1,59 @@
+{
+  "JOB-10": [
+    {
+      "scenario": "job10-card-state",
+      "commit": "8a36b49f55cac08f00e320ccfc83876806c60c9c",
+      "package_sha256": "9fd9dd1b589565077cf1fddea1ff6580ac9e56a83a5030bbc8ef307448277541",
+      "report_sha256": "7df5d72881e69d57fab641ce3bfd7a892c83905e5f99f23bf78049bd91bb3420",
+      "screenshots_verified": 2
+    }
+  ],
+  "JOB-11": [
+    {
+      "scenario": "job11-global-controls-retry",
+      "commit": "8a36b49f55cac08f00e320ccfc83876806c60c9c",
+      "package_sha256": "9fd9dd1b589565077cf1fddea1ff6580ac9e56a83a5030bbc8ef307448277541",
+      "report_sha256": "89b1468d379a6b04246bd12bd0b1a9587430f76405de3ccc9bf614223c78f84f",
+      "screenshots_verified": 1
+    },
+    {
+      "scenario": "job11-scroll-response",
+      "commit": "8a36b49f55cac08f00e320ccfc83876806c60c9c",
+      "package_sha256": "9fd9dd1b589565077cf1fddea1ff6580ac9e56a83a5030bbc8ef307448277541",
+      "report_sha256": "25a7e818f67a480fabe895f8eee9731fe57e3f8eb9d6a89065f1c70e7a5321de",
+      "screenshots_verified": 3
+    }
+  ],
+  "JOB-14": [
+    {
+      "scenario": "job14-mixed-filters-retry",
+      "commit": "8a36b49f55cac08f00e320ccfc83876806c60c9c",
+      "package_sha256": "9fd9dd1b589565077cf1fddea1ff6580ac9e56a83a5030bbc8ef307448277541",
+      "report_sha256": "709b429ae6839e8cff1ac157dd1ba5dc3c83b7253e11198dca1ead9998b0510b",
+      "screenshots_verified": 10
+    },
+    {
+      "scenario": "JOB-14",
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "report_sha256": "8035f653baa845f34b3e132b5dab62688c7b3ab68ff2c5d7e73118735f69d3f3",
+      "screenshots_verified": 0
+    }
+  ],
+  "JOB-15": [
+    {
+      "scenario": "job15-finished-restart",
+      "commit": "8a36b49f55cac08f00e320ccfc83876806c60c9c",
+      "package_sha256": "9fd9dd1b589565077cf1fddea1ff6580ac9e56a83a5030bbc8ef307448277541",
+      "report_sha256": "060b657f447d4346a3d54c9fc93f2a83e2b455ce4e6f8974db448e5228f84ef5",
+      "screenshots_verified": 0
+    },
+    {
+      "scenario": "finished-job-timestamp",
+      "commit": "d6e01c2ce08794965231d1485ccc3648023b35cb",
+      "package_sha256": "9714af5dcfcae9d41420d5627d7fdfcc0f56eea3d54757bfedd28740ebc2de19",
+      "report_sha256": "dbc61f0b68b3693945fa50eecb61dfd8d26ca5e1bf458e020f70fb8ede2defeb",
+      "screenshots_verified": 0
+    }
+  ]
+}
