@@ -47,6 +47,45 @@ def test_fresh_properties_not_cached_size(monkeypatch, tmp_path):
     assert calls == [('properties', str(entry.path))]
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux without GIO')
+@pytest.mark.parametrize('change', ['unchanged', 'folder', 'disconnected'])
+def test_fallback_properties_bind_access_to_original_file(tmp_path, monkeypatch, change):
+    from types import SimpleNamespace
+
+    path = tmp_path / 'qa.txt'
+    saved = tmp_path / 'saved.txt'
+    content = b'original metadata'
+    path.write_bytes(content)
+    original = path.stat()
+    calls = []
+
+    def unavailable(*args):
+        raise RuntimeError('GIO unavailable')
+
+    def access(target, flag, **kwargs):
+        assert target == path
+        if change != 'unchanged' and not calls:
+            path.rename(saved)
+            if change == 'folder':
+                path.mkdir()
+        calls.append(flag)
+        return os.access(target, flag, **kwargs)
+
+    monkeypatch.setattr(properties_ui, 'invoke', unavailable)
+    monkeypatch.setattr(properties_ui, 'os', SimpleNamespace(**{**vars(os), 'access': access}))
+    result = properties_ui.properties(Entry(path.name, path, False))
+    assert result['type'] == 'file' and not result['directory']
+    assert result['size'] == len(content) and result['modified'] == original.st_mtime
+    if change == 'unchanged':
+        assert result['read'] and result['write'] and path.read_bytes() == content
+    else:
+        assert calls and saved.read_bytes() == content
+        assert result['read'] is None and result['write'] is None
+        assert result.get('filesystem') is None and result.get('readonly') is None
+        if change == 'folder':
+            assert path.is_dir() and not list(path.iterdir())
+
+
 def test_local_properties_without_gvfs(monkeypatch, tmp_path):
     path = tmp_path / 'a.txt'
     path.write_text('abc')

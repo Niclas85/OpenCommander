@@ -120,6 +120,17 @@ def properties(entry):
                     mode=info.st_mode, read=os.access(entry.path, os.R_OK, follow_symlinks=False),
                     write=os.access(entry.path, os.W_OK, follow_symlinks=False),
                     link=os.readlink(entry.path) if stat.S_ISLNK(info.st_mode) else None)
+        # Access checks and link targets come from separate path lookups.
+        # Keep the original stat fields if the entry changed or disappeared.
+        try:
+            current = entry.path.lstat()
+            same = (os.path.samestat(info, current) and info.st_mode == current.st_mode
+                    and info.st_ctime_ns == current.st_ctime_ns)
+        except OSError:
+            same = False
+        if not same:
+            data.update(read=None, write=None, link=None)
+            identity = None
     if identity:
         local_volume_properties(entry.path, identity, data)
         if data.get('readonly'):
