@@ -14784,6 +14784,35 @@ def test_transfer_keyboard_actions_follow_the_selected_card_and_preserve_files(w
     assert (right.directory / paths[2].name).read_bytes() == paths[2].read_bytes()
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux compact transfer panel')
+def test_transfer_keyboard_can_read_expanded_card_in_compact_window(window, app):
+    from PySide6.QtCore import QPoint
+
+    window.resize(683, 384)
+    queue = window.transfers
+    left, right = window.panes
+    cards = [queue.add(dict(id=f'saved-{i}', created=i, sources=[str(left.directory / f'{i}.txt')],
+                            directory=str(right.directory), status='paused')) for i in range(3)]
+    card = cards[1]
+    queue.focus_panel(card.job['id'])
+    wait(app, queue.items.hasFocus)
+    QTest.keyClick(queue.items, Qt.Key_Space)
+    assert card.details.isVisible()
+
+    def visible(widget):
+        return all(view.rect().contains(widget.mapTo(view, widget.rect().center()))
+                   for view in (queue.scroll.viewport(), window.main_scroll.viewport()))
+
+    wait(app, lambda: visible(card.title))
+    QTest.keyClick(queue.items, Qt.Key_PageDown)
+    wait(app, lambda: visible(card.copy_details))
+    assert queue.keyboard_card is card and queue.items.hasFocus()
+    QTest.keyClick(queue.items, Qt.Key_PageUp)
+    wait(app, lambda: visible(card.title))
+    QTest.keyClick(queue.items, Qt.Key_Up)
+    assert queue.keyboard_card is cards[2]
+
+
 def test_transfer_keyboard_selection_crosses_pages_and_ignores_filtered_out_jobs(window, app):
     from PySide6.QtCore import QPoint
 

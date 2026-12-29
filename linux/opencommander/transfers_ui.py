@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 from collections import Counter
 
-from PySide6.QtCore import QEvent, Qt, QThreadPool, QTimer, Signal
+from PySide6.QtCore import QEvent, QPoint, Qt, QThreadPool, QTimer, Signal
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                               QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy)
@@ -649,6 +649,9 @@ class TransferOverview(QWidget):
                                 Qt.Key_C: lambda: self.use_card_control('cancel'),
                                 Qt.Key_O: lambda: self.use_card_control('open_folder'),
                                 Qt.Key_Delete: lambda: self.use_card_control('forget')}
+                    if self.keyboard_card in self.visible_cards and self.keyboard_card.details.isVisible():
+                        commands[Qt.Key_PageUp] = lambda: self.scroll_card(-1)
+                        commands[Qt.Key_PageDown] = lambda: self.scroll_card(1)
                 elif modifiers == Qt.ShiftModifier:
                     commands = {Qt.Key_P: lambda: self.click_available(self.window.pause_button),
                                 Qt.Key_R: lambda: self.click_available(self.window.resume_button)}
@@ -697,12 +700,41 @@ class TransferOverview(QWidget):
         if self.items.hasFocus() and self.keyboard_card in self.visible_cards:
             self.rows.activate()
             title = self.keyboard_card.title
+            if self.keyboard_card.details.isVisible():
+                self.scroll_card(0)
+                return
             self.scroll.ensureWidgetVisible(title, 0, 4)
             self.window.main_scroll.ensureWidgetVisible(title, 0, 8)
+
+    def scroll_card(self, direction):
+        card = self.keyboard_card
+        if not self.items.hasFocus() or card not in self.visible_cards or not card.details.isVisible():
+            return
+        # Keep both nested scroll areas on this card, even when its report is taller than the panel.
+        view = self.scroll.viewport()
+        outer = self.window.main_scroll
+        page = min(view.height(), outer.viewport().height())
+        bar = self.scroll.verticalScrollBar()
+        start = card.title.mapTo(self.items, QPoint()).y() - 3
+        end = card.copy_details.mapTo(self.items, QPoint()).y() + card.copy_details.height() + 3
+        top = view.mapTo(outer.viewport(), QPoint()).y()
+        current = bar.value() + max(0, -top)
+        desired = current + direction * max(1, page - card.fontMetrics().height())
+        offset = max(start, min(end - page, desired)) if direction else start
+        bar.setValue(offset)
+        # At the bottom of the inner list the last page can start below its top edge.
+        top += offset - bar.value()
+        outer_bar = outer.verticalScrollBar()
+        if top < 0:
+            outer_bar.setValue(outer_bar.value() + top)
+        elif top + page > outer.viewport().height():
+            outer_bar.setValue(outer_bar.value() + top + page - outer.viewport().height())
 
     def use_card_control(self, name):
         if self.keyboard_card in self.visible_cards and not self.window.closing:
             self.click_available(getattr(self.keyboard_card, name))
+            if name == 'minimize':
+                QTimer.singleShot(0, self, self.reveal_card)
 
     @staticmethod
     def click_available(button):
