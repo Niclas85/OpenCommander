@@ -267,6 +267,40 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Ordnergrössen und Cloud-Abschlüsse
+
+Zuordnung früherer Ubuntu-Läufe zu den Linux-Kriterien in
+[cross-platform-regressions.md](cross-platform-regressions.md). Ergänzende
+[Nachweise zu Build 723](abnahme-723/linux-regressionen-16.md) mit
+[Messwerten](abnahme-723/linux-regressionen-16.json). Kein neuer App-Lauf.
+Die Kennung A steht für das Paket 74a2afc6, B für 83dce09d. Bei den
+Quelltests zu 085 und 136 dient die Prüfsumme von B nur zur Zuordnung.
+
+**REG-XP-007** (d6a83b8b) Lokale Verknüpfung und synthetische Dropbox-Liste über FUSE. Vor dem Klick keine Abfrage des gewählten Unterbaums. Je 7 Byte aus einer Datei, kein Unterordner, kein Zugriff auf das Verknüpfungsziel.
+
+**REG-XP-028** (74a2afc6, d6a83b8b) Google Drive live mit echter Ordnerverknüpfung. 99 Byte aus zwei Dateien und zwei Unterordnern, 255 Byte am Linkziel ausgeschlossen. Separater Paketlauf mit verweigertem Lesezugriff ergab ein Teilresultat von 40 Byte und genau einen Fehler. Nach gespeicherter Inhaltsprüfung endete der Starter des Live-Laufs mit Status 1 und einer X11-Meldung. Die Ursache blieb offen.
+
+**REG-XP-085 (Teilnachweis)** (83dce09d) NTFS-Testabbild im Quelltest. Alle 200 Datei-IDs stimmten ohne weitere Metadatenabfragen im Indexpfad. Der ältere Paketbericht beschreibt 201 Tabellenzeilen sowie erneutes schreibgeschütztes Einhängen. Die individuellen Protokolle dazu waren beim Abgleich nicht erreichbar.
+
+**REG-XP-091** (650862b8) OneDrive-Adapter über privates FUSE. Eine Datei mit 5 Byte, keine Unterordner und genau ein Fehler für den gelöschten Eintrag. Weder Linkziel noch gelöschter Ordner wurden abgefragt.
+
+**REG-XP-135** (eea75a36) OneDrive live, privates 8-MiB-Profil. SQLITE_FULL vor Abschluss, Auftragsindex unverändert. Ein Block für die Profilsperre freigegeben. Speichern stellte dieselbe pausierte ID mit reserviertem Ziel wieder her. Erst Fortsetzen schloss einmal ab. Zieldatei und Identität blieben erhalten.
+
+**REG-XP-136** (eea75a36, 83dce09d) OneDrive live mit zwei fehlgeschlagenen Schreibversuchen für die Historie. Nach doppeltem Fortsetzen genau ein Abschluss und ein Eintrag. Identität, Grösse, Zeit und Inhalt beim Anbieter unverändert. Ergänzender Quelltest nach gespeichertem Dateiziel mit nur einer Veröffentlichung. Linux schreibt die Abschlusskarte nach der Historie.
+
+**REG-XP-146** (0339e508, 74a2afc6) iCloud live ohne ETag. Nach Ordnerwechsel weiter Rot, nach Austausch Blau trotz gleicher Zeit und Länge von 27 812 Byte. Im FUSE-Adapter blieb der zweite Abruf derselben Revision ohne Nutzdatenabruf. Neue Revision und beide Listen ohne Revision luden die Bytes jeweils neu.
+
+**REG-XP-155** (83dce09d) Kontrollierte Apple-Antworten über privaten Socket. HTTP 413 mit QUOTA_EXCEEDED, gewöhnliches 413 und HTTP 429 ergaben drei unterschiedliche Historientexte ohne Rohdaten. Kein Live-Überlauf. Ohne eindeutige HTTP-Information bleibt bei EIO der allgemeine Hinweis.
+
+| Quellstand | Paket-SHA-256 |
+|---|---|
+| `d6a83b8b275b9404b7ada59cf56a5f7479d69822` | `f8d49c6346cbb6bcc8766d8fee143864bb629b7104a8c9b6528db9718e18bb9f` |
+| `74a2afc6f03dec3a1047ea41b618d1db2f182867` | `0ae95ef794f773695d4f16b21d2624ce3faefef857b6897e6b8965ebf449ceeb` |
+| `83dce09db14738b0226ea04058a4f3149497778b` | `c262b617503ea578fdc4db42a66b49ecdac9abf2f2b5f2f703606686ac6d821d` |
+| `650862b8a390044b6e7a1bad66e379cd8fce2370` | `deaaf7ab85ff932fafe4d1b091e6f8e43061c36e29b0084201788f0db8a39f68` |
+| `eea75a36f8b4159cd039b929b8029a84b3f25d81` | `7852f9dd0e39d0fe99d86800258950086435f52d3d7ec758ef679978e8621b20` |
+| `0339e508075570cf0d8ec6e09706c5b04c4737bf` | `3281128a4e621e0cad43ba5fd2686c77ed9ee29301389c6302fc5bf195ec06f4` |
+
 ## Ablauf nach dem letzten Versuch
 
 REG-CLOUD-41, zusätzlicher Grenzfall. Nach dem dritten automatischen
