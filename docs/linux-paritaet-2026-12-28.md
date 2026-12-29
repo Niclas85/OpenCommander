@@ -3,6 +3,42 @@
 Der Stand mit 179 historischen Abnahmen und zwölf Ausnahmen bleibt getrennt
 vom aktuellen Nachtest. Die beiden Register enthalten 191 und 300 Zeilen mit Fall-IDs.
 
+## FUSE-Sperre beim Öffnen eines gespeicherten FTP-Orts
+
+Zusatzprüfung zu SERVER-07 auf Ubuntu, Linux x86_64 0.3.25rc15,
+rclone 1.76.1. Die Richtlinie der Sitzung war während des gesamten Tests
+unverändert. Kein sudo, keine Installation von Systempaketen.
+
+| Lauf | GitHub | SHA-256 TAR.GZ |
+|---|---|---|
+| Fehler | `3e6e1f1ec574882bd33ecd8b48deab057c38a4e9` | `85daee051477dbc4872aa4a53efad4edd00cd7566176d4cb2efee5e8c677bdaa` |
+| Korrektur | `5f688a8b370363946b64fd8b9dc1b46cec6884ab` | `28451de588eb9a4513109456f6acec9009f770003142e80ca04f4f200fa3082e` |
+
+Beide Pakete wurden über install-local.sh in getrennten Testprofilen unter
+Xvfb und Openbox registriert. Der schreibgeschützte FTP-Dienst war nur über
+Loopback erreichbar. Das direkte Auflisten des Testordners gelang jeweils
+vor dem Start der App.
+
+Im ersten Paket meldete die App beim Öffnen des gespeicherten Orts einen
+allgemeinen Fehler und verwies unter anderem auf Anmeldung und SSH-Schlüssel.
+Der isolierte Vergleich mit einem eigenen lokalen Ordner ergab im Vordergrund
+„fusermount3: mount failed: Operation not permitted“. Im Hintergrund meldete
+rclone lediglich den Abbruch des Daemons mit Status 1.
+
+Der korrigierte Build `9db428642174e3c783a68be13af6d99945015902` prüft bei
+dieser unspezifischen Meldung das FUSE-Gerät und die Rechte des Prozesses.
+Sieben neue automatisierte Varianten bestanden, einschliesslich einer
+ausdrücklichen Ablehnung der SSH-Anmeldung und fehlender Prozessinformationen.
+
+Im Paket zeigte der FUSE-Dialog bei vorhandenem Gerät, NoNewPrivs=1 und
+fehlendem CAP_SYS_ADMIN die Sperre mit „Erneut versuchen“ und „Schliessen“.
+Eine Installation wurde nicht angeboten. Das gespeicherte Profil blieb
+vorhanden. Die Konfiguration und die drei SHA-256-Dateiprüfsummen blieben
+unverändert. Die App endete mit Status 0.
+
+Damit ist die Diagnose belegt. Der lokale Mount kam nicht zustande.
+Das Öffnen der fünf Live-Konten per FUSE bleibt in dieser Sitzung offen.
+
 ## TRASH-11 Kontenauswahl aus dem Sync-Ordner
 
 Linux x86_64 0.3.25rc15, GitHub `3e6e1f1ec574882bd33ecd8b48deab057c38a4e9`,

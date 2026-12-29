@@ -7,6 +7,11 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[FUSE-Diagnose](docs/linux-paritaet-2026-12-28.md#fuse-sperre-beim-öffnen-eines-gespeicherten-ftp-orts)
+– Beim Öffnen eines gespeicherten FTP-Orts erkannte das korrigierte Paket
+die lokale Mount-Sperre auch bei fehlender Detailmeldung von rclone.
+Der Zugriff über FUSE auf Live-Anbieter bleibt separat offen.
+
 [TRASH-11](docs/linux-paritaet-2026-12-28.md#trash-11-kontenauswahl-aus-dem-sync-ordner)
 – Beim Wechsel aus dem Sync-Ordner zeigt „Verbindungen öffnen“ die zum
 Anbieter passenden Konten. Die installierte App wurde mit einem eigenen
