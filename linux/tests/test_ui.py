@@ -6328,7 +6328,7 @@ def test_keyboard_transfer_cannot_use_a_different_source_while_queued(window, ap
 
 
 @pytest.mark.parametrize('scenario', ['replace', 'changed_item', 'changed_folder', 'provider_only',
-                                      'late_collision', 'paused', 'mount_after_probe', 'retry_probe',
+                                      'late_collision', 'late_keep_both', 'paused', 'mount_after_probe', 'retry_probe',
                                       'undo_replaced', 'undo_move_replaced', 'undo_abandoned'])
 def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch, scenario):
     from opencommander import cloud_trash, integrations, online_ui, resumable_copy, transfer_store, ui
@@ -6347,10 +6347,13 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
     if scenario != 'mount_after_probe':
         destination.mkdir(parents=True)
     old = destination / source.name
+    late_target = destination / 'Sample (2).txt'
+    alternate_target = destination / 'Sample (3).txt'
+    publication_attempts = []
     folder = dict(Name=destination.name, Path=destination.name, ID='parent-id', IsDir=True, Size=-1)
     item = dict(Name=source.name, Path=source.name, ID='old-id', IsDir=False, Size=8)
     rows = []
-    if scenario in ('replace', 'changed_item', 'changed_folder', 'paused', 'retry_probe'):
+    if scenario in ('replace', 'changed_item', 'changed_folder', 'paused', 'retry_probe', 'late_keep_both'):
         old.write_bytes(b'old data')
         rows.append(item)
     elif scenario == 'provider_only':
@@ -6386,7 +6389,7 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
     def choose(name, directory, allow_replace):
         assert directory == destination
         prompts.append((name, allow_replace))
-        return 'replace' if allow_replace else 'keep'
+        return 'replace' if allow_replace and scenario != 'late_keep_both' else 'keep'
 
     original_report = FileEngine.report_transfer
     paused = False
@@ -6436,7 +6439,9 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
         monkeypatch.setattr(online_ui, 'mount_profile', mount_profile)
     else:
         monkeypatch.setattr(window, 'transfer_mount_profiles', lambda _guards: [])
-    if scenario in ('mount_after_probe', 'undo_replaced', 'undo_abandoned'):
+    if scenario == 'late_keep_both':
+        monkeypatch.setattr(resumable_copy, 'rclone_mount', lambda _path: (mount, 'oc_transfer:'), raising=False)
+    if scenario in ('mount_after_probe', 'undo_replaced', 'undo_abandoned', 'late_keep_both'):
         original_stamp = cloud_trash.fresh_stamp
 
         def staged_stamp(scope, parent, name, cancel, **options):
@@ -6446,12 +6451,22 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
             if parent.startswith('Folder/.OpenCommanderTransfer-') and name == 'payload':
                 payload = mount / parent / name
                 assert payload.read_bytes() == source.read_bytes()
-                return ['published:' + str(old), False, payload.stat().st_size, '', {}, '']
+                target = alternate_target if scenario == 'late_keep_both' else old
+                return ['published:' + str(target), False, payload.stat().st_size, '', {}, '']
             return original_stamp(scope, parent, name, cancel, **options)
 
         def publish_graph_stage(_engine, _scope, stage, target, root):
-            assert target == old and not old.exists()
             assert root['cloud_stage_id'] == 'staging-folder'
+            if scenario == 'late_keep_both':
+                publication_attempts.append(target)
+                if target == late_target:
+                    # Graph sees the name before the mount or the next
+                    # listing does. Only the explicit rejection is visible.
+                    raise FileExistsError(errno.EEXIST, 'Provider rejected the occupied name')
+                assert target == alternate_target
+                late_target.write_bytes(b'second client')
+            else:
+                assert target == old and not old.exists()
             assert root['cloud_upload_id'] == 'published:' + str(target)
             (stage / 'payload').rename(target)
 
@@ -6477,6 +6492,17 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
         assert old.read_bytes() == b'old data' and not (destination / 'Sample (2).txt').exists()
         assert not prompts and not window.engine.can_undo
         assert window.engine.transfers.jobs()[0]['status'] == 'blocked'
+        return
+    if scenario == 'late_keep_both':
+        assert result.at(0)[0] is None
+        assert prompts == [(source.name, True)]
+        assert publication_attempts == [late_target, alternate_target]
+        assert old.read_bytes() == b'old data'
+        assert late_target.read_bytes() == b'second client'
+        assert alternate_target.read_bytes() == source.read_bytes()
+        operation, = window.engine.history
+        record, = operation['records']
+        assert record['cloud_publication']['stamps']['.'][1] == 'published:' + str(alternate_target)
         return
     if scenario == 'undo_abandoned':
         assert str(result.at(0)[0]) == 'Simulated provider disconnect'

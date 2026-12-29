@@ -171,6 +171,11 @@
       "equivalent_development_commit": "ff3d7d8caa975224ad08f54ce834ece28e84f99b",
       "focused_automated_passed": 12
     },
-    "conditions": "OpenCommander chooses (2) after explicit Keep Both. A second client creates that exact name after the last check. The corrected Graph move is rejected and (3) is published."
+    "conditions": "OpenCommander chooses (2) after explicit Keep Both. A second client creates that exact name after the last check. The corrected Graph move is rejected and (3) is published.",
+    "automated_regression": {
+      "test": "linux/tests/test_ui.py::test_managed_cloud_conflicts_use_provider_identity[late_keep_both]",
+      "before_fix": "Fails because neither protected Graph publication is attempted.",
+      "after_fix": "Passes. The first request sees a name conflict, and the next request uses (3) even while provider and mount listings are stale."
+    }
   }
 }
