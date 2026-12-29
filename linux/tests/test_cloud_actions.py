@@ -820,3 +820,49 @@ def test_icloud_conditional_trash_does_not_retry_or_confirm_a_new_version(tmp_pa
     assert len(acknowledged) == 1
     operation, = FileEngine(main.state_dir).history
     assert [record['source'] for record in operation['records']] == [str(entries[0].path)]
+
+
+@pytest.mark.parametrize('state', ['unchanged', 'changed', 'unavailable', 'cancelled'])
+def test_icloud_pane_revision_survives_until_trash(tmp_path, monkeypatch, state):
+    from opencommander import icloud_batch_rename as apple
+    from opencommander.operations import Cancelled
+
+    main, profile, config, entries, _, _, calls = trash_fixture(tmp_path, monkeypatch, 'iclouddrive')
+    directory = entries[0].path.parent
+    original = apple.Session.listing
+    snapshots = []
+
+    def snapshot(session, parent):
+        snapshots.append(parent)
+        if len(snapshots) == 1 and state == 'unavailable':
+            raise SafetyError('temporary failure')
+        rows = original(session, parent)
+        if len(snapshots) > 1 and state == 'changed':
+            rows[entries[0].cloud_stamp[1]]['etag'] = 'later'
+        return rows
+
+    monkeypatch.setattr(apple.Session, 'listing', snapshot)
+    monkeypatch.setattr(apple.Session, 'section', lambda _: cloud_trash.configuration_section(
+        config, 'oc_test:', 'iclouddrive'))
+    monkeypatch.setattr(apple.Session, 'check_session', lambda _: None)
+    cancel = threading.Event()
+    if state == 'cancelled':
+        cancel.set()
+        with pytest.raises(Cancelled):
+            apple.capture_versions(main, profile, directory, entries, cancel)
+        assert not snapshots
+        return
+    visible = apple.capture_versions(main, profile, directory, entries, cancel)
+    assert len(snapshots) == 1
+    assert visible[0].icloud_revision == ('' if state == 'unavailable' else 'v1')
+    assert visible[0].thumbnail_revision == visible[0].icloud_revision
+    assert visible[1] is entries[1]
+    assert entries[0].icloud_revision is None
+    engine = FileEngine(main.state_dir)
+    if state == 'unchanged':
+        cloud_trash.execute(main, profile, visible, engine)
+        assert [item['etag'] for item in calls] == ['v1', 'v2']
+    else:
+        with pytest.raises(SafetyError):
+            cloud_trash.execute(main, profile, visible, engine)
+        assert not calls and not engine.history

@@ -47,6 +47,7 @@ class Entry:
     folder_stamp: tuple | None = field(default=None, compare=False, repr=False)
     mounted_folder_stamp: tuple | None = field(default=None, compare=False, repr=False)
     thumbnail_revision: str | None = field(default=None, compare=False, repr=False)
+    icloud_revision: str | None = field(default=None, compare=False, repr=False)
 
 
 class FolderListingChanged(SafetyError):

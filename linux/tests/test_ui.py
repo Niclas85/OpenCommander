@@ -12621,6 +12621,38 @@ def test_partial_eject_reports_the_remaining_partition_and_keeps_its_current_fol
     assert (sibling / 'Proof.txt').read_bytes() == b'partition still mounted'
 
 
+def test_icloud_pane_passes_displayed_version_to_trash(window, app, monkeypatch):
+    from dataclasses import replace
+    from opencommander import icloud_batch_rename, online_ui, ui
+    from opencommander.filesystem import Entry
+
+    wait(app, lambda: not window.integration_scanning)
+    window.integration_timer.stop()
+    root = window.state_dir.parent / 'icloud-qa'
+    profile = dict(id='external_fixture', kind='iclouddrive', name='QA', external=True,
+                   mount_root=str(root), config_path=str(window.state_dir.parent / 'external.conf'),
+                   remote_base='qa:')
+    window.external_cloud_profiles = [profile]
+    monkeypatch.setattr(ui, 'remote_location', lambda path: root == path or root in path.parents)
+    stamp = ('binding', 'FILE::com.apple.CloudDocs::qa', False, 4, '', {}, '')
+    entry = Entry('QA.txt', root / 'QA.txt', False, 4, cloud_stamp=stamp)
+    monkeypatch.setattr(online_ui, 'list_cloud', lambda *args: [entry])
+
+    def capture(main, received, directory, entries, cancel):
+        assert received == profile and directory == root
+        return [replace(row, icloud_revision='v1') for row in entries]
+
+    monkeypatch.setattr(icloud_batch_rename, 'capture_versions', capture)
+    pane = window.panes[0]
+    pane.navigate(root)
+    wait(app, lambda: pane.proxy.rowCount() == 1 and pane.model.entries[0].name == 'QA.txt')
+    pane.table.selectRow(0)
+    confirmed = []
+    monkeypatch.setattr(window, 'confirm_removal', confirmed.extend)
+    window.trash_selected()
+    assert [(row.name, row.icloud_revision) for row in confirmed] == [('QA.txt', 'v1')]
+
+
 def test_external_google_drive_context_and_direct_listing(window, app, monkeypatch):
     from opencommander import online_ui
     from opencommander.filesystem import Entry

@@ -1262,7 +1262,7 @@ class Pane(QFrame):
             nonlocal confirmed
             if cancel.is_set():
                 return []
-            if prefetched is not None and (not profile or profile['kind'] != 'pcloud'):
+            if prefetched is not None and (not profile or profile['kind'] not in ('pcloud', 'iclouddrive')):
                 return prefetched
             if view is not None:
                 return archive_listing(view.path, prefix, hidden=hidden, cancel=cancel, expected=view.stamp)
@@ -1287,6 +1287,9 @@ class Pane(QFrame):
                 if profile['kind'] == 'pcloud':
                     from .pcloud_batch_rename import thumbnail_revisions
                     entries = thumbnail_revisions(self.main, profile, directory, entries, cancel)
+                elif profile['kind'] == 'iclouddrive':
+                    from .icloud_batch_rename import capture_versions
+                    entries = capture_versions(self.main, profile, directory, entries, cancel)
                 return CloudRows(entries,
                                  getattr(rows, 'warning', ''), retry_at=getattr(rows, 'retry_at', None),
                                  expires_at=getattr(rows, 'expires_at', None))

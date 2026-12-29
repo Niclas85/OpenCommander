@@ -1,5 +1,5 @@
 """Rename selected iCloud Drive items with their captured version and session."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 import hashlib
 import http.client
@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 
 from . import cloud_config, cloud_readback, cloud_rename, cloud_targets, cloud_trash, commander_tools
 from .cloud_rename import Rejected
-from .operations import SafetyError
+from .operations import Cancelled, SafetyError
 
 
 ROOT = 'FOLDER::com.apple.CloudDocs::root'
@@ -328,6 +328,59 @@ def verify_listed_item(item, name, stamp):
             raise SafetyError(cloud_trash.CHANGED) from None
 
 
+def capture_versions(main, profile, directory, entries, cancel):
+    """Bind displayed rows lacking an rclone version to one Apple folder snapshot."""
+    from .external_cloud import root_for
+
+    def missing(entry):
+        stamp = entry.cloud_stamp
+        return (stamp and not stamp[-1] and not stamp[1].partition('#')[2]
+                and entry.icloud_revision is None)
+
+    if not any(missing(entry) for entry in entries):
+        return entries
+
+    def check():
+        if cancel.is_set():
+            raise Cancelled('Cancelled')
+
+    check()
+    listing = {}
+    try:
+        scope = cloud_trash.remote_scope(main, profile)
+        relative = directory.relative_to(root_for(main, profile)).as_posix()
+        scope['folder'] = '' if relative == '.' else relative
+        session = Session(scope, check)
+        account = scope['remote'].partition(':')[0] + ':'
+        digest = cloud_trash.section_digest(account, session.section())
+        listing = session.listing(session.parent)
+        session.check_session()
+    except Cancelled:
+        raise
+    except (SafetyError, OSError, ValueError):
+        listing = {}
+
+    result = []
+    for entry in entries:
+        check()
+        if not missing(entry):
+            result.append(entry)
+            continue
+        # Empty means the pane attempted verification but did not obtain a
+        # matching version. A later delete must not silently adopt a new one.
+        revision = ''
+        if listing and entry.cloud_stamp[0] == digest:
+            stamp = entry.cloud_stamp[1:]
+            try:
+                item = listing[stamp_id(stamp)]
+                verify_entry(session, item, entry.name, stamp)
+                revision = item['etag']
+            except (KeyError, SafetyError):
+                pass
+        result.append(replace(entry, icloud_revision=revision, thumbnail_revision=revision))
+    return result
+
+
 def prepare_trash(scope, targets, check):
     """Capture Apple versions for the entire selection before the first move."""
     folders = {}
@@ -344,6 +397,8 @@ def prepare_trash(scope, targets, check):
         if not item:
             raise SafetyError(cloud_trash.CHANGED)
         verify_entry(session, item, entry.name, stamp)
+        if entry.icloud_revision is not None and entry.icloud_revision != item['etag']:
+            raise SafetyError(cloud_trash.CHANGED)
         plan[relative] = session, item
     return plan
 
