@@ -7,6 +7,11 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Profilstart und Warteschlange](docs/linux-paritaet-2026-12-28.md#profilstart-und-warteschlange) – Scheitert das Anlegen der
+Sitzungssperre an fehlendem Schreibzugriff, lässt sich der Start im selben
+Prozess fortsetzen. [Historiennachweise](docs/linux-paritaet-2026-12-28.md#zeit-und-konflikte-in-der-historie) für Sprache, Uhrzeit und
+exFAT-Konflikte aus der Ubuntu-Abnahme übernommen.
+
 [Google Drive vor dem Speichern](docs/linux-paritaet-2026-12-28.md#google-drive-vor-dem-speichern) – Erst die erfolgreiche Dateiliste
 bestätigt den neuen Ort. Beim Anfragelimit bleibt die Browserfreigabe im Entwurf.
 Kontrollierte Antworten, kein neuer Live-Login.

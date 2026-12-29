@@ -267,6 +267,58 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Profilstart und Warteschlange
+
+REG-QUEUE-03, Linux x86_64 0.3.25rc15, GitHub 8309f2da8fad26d767f5277d055ac8f0b3de1af4,
+lokaler Build 436e0be2e5b3822940a68c39267da796c7e3bdf3, Paket SHA-256 0381f270d7360e944ee5a49bad37620a20e4ac275b3d66bed9bd3235ffaf64f1.
+
+Das Vorgängerpaket 1df8cacb beendete sich bei einem schreibgeschützten
+Testprofil vor der Sitzungssperre mit Exitcode 1 und einer Terminalmeldung.
+Die neue ausführbare Datei zeigte im isolierten X11-Desktop den deutschen
+Hinweis auf Speicherplatz und Schreibrechte. Nach Wiederherstellung des
+Schreibzugriffs allein für das temporäre Testprofil und Klick auf «Speichern
+erneut versuchen» entsprach die Prozess-ID der Sitzungssperre dem ursprünglichen
+Prozess. Die Dateiliste zeigte die Kontrollprobe. Regulärer Abschluss mit
+Exitcode 0, Sperre entfernt, Sprache erhalten. Kontroll-SHA-256
+0fcd568a5cb9bdb4677b69354b11ee415af8f784519cff3da49a26f84eaee7f2.
+
+Fünf Qt-Tests bestanden. Zweimal simulierter ENOSPC beim Anlegen des Profilordners
+mit anschliessendem Erfolg, Abbruch, unbeaufsichtigter Start sowie bestätigte und
+abgelehnte Übergabe bei vorhandener Sperre. Keine doppelte Übergabe. Katalog und
+Hinweis für 20 Sprachen geprüft. Vor Anlegen der Sperre wurde kein echtes
+Dateisystem gefüllt.
+
+**Übernommene Paketbelege mit echtem Platzmangel nach Anlegen der Sperre**
+aus 73c3ac86b43ed548d66952cfccb4dbeb8ad5d0c1, Paket SHA-256 7336c3484204c264624dce60065f77f29a868c72d3ac3b8c59da0e2c2f985331.
+
+- REG-QUEUE-03-profile-enospc-resume/acceptance.json belegt den erneuten
+  Versuch bei weiterhin vollem isoliertem 8-MiB-Profil. Nach Speicherfreigabe
+  blieb der Auftrag pausiert und schloss erst nach Fortsetzen einmal ab.
+- REG-QUEUE-03-live-onedrive-profile-enospc-verified/acceptance.json bestätigt
+  dieselben beiden pausierten Aufträge nach der Wiederherstellung. Je ein
+  Historieneintrag nach explizitem Fortsetzen. Kontrollobjekte und Anbieter-IDs
+  unverändert. OneDrive-Ziel SHA-256 ba112fba7f10df9f562c45365d70316b15fc01ba779095ef3a5b4c8fe6e09e24,
+  lokales Ziel SHA-256 a8c1841dc82085f7ff572f9259faa2aa318034704dfdb26dee5da1a6d599baeb.
+
+## Zeit und Konflikte in der Historie
+
+**REG-HISTORY-01** Paket df710a7f2e22fd8b73242c8e2a6054262d58f2ff,
+SHA-256 803c77f672647a8d88cca155ff1bd0ca60b896ae9af5c8640a912b109422f636.
+Ubuntu-Bericht, register-history-01.py und [historisches Register](abnahme-723/linux-300.csv)
+bestätigen erfolgreiche Kopie, Uhrzeit, Einzelaktion und deutschen Konflikthinweis
+nach Bearbeitung der Kopie. Nach Neustart und Sprachwechsel blieb derselbe
+Eintrag mit gleicher Uhrzeit, englischem Hinweis und Undo sichtbar. Die
+Originalbilder von reg-history-01 auf Elements waren beim Abgleich nicht zugänglich.
+
+**REG-HISTORY-02** Paket a1552a314be7d83381cecb321282da6b4d62ec4e, SHA-256 314413cabd41bc7fd2d30563984de61752c8f3668116f1b39ed6c16f0880b985.
+Vier lokale exFAT-Protokolle aus hist02-copy2, hist02-copy-footer,
+hist02-move1 und hist02-move-footer abgeglichen. Ein geändertes Byte bei
+gleicher Länge und Änderungszeit und ein neu belegter Quellname führten
+zu den getrennten Ursachen undo_target_changed und undo_source_occupied.
+Die Statuszeile und der wieder geöffnete Verlauf zeigten den jeweiligen
+Konflikt. Nach Bereinigung gelang die Rücknahme. Originale, neue Inhalte und
+Kontrolle wurden byteweise geprüft. Keine Wiederholung der Datenträgertests.
+
 ## Google Drive vor dem Speichern
 
 REG-XP-108, Linux x86_64 0.3.25rc15, GitHub acaba0f8e86e7ff6d1d1d7ffd78c872a28d3bad7,
