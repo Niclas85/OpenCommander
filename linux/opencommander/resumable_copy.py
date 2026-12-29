@@ -64,6 +64,79 @@ def copy_digests(*algorithms):
     return digests
 
 
+def download_directory(engine, job):
+    identifier = job['id']
+    if len(identifier) != 32 or any(char not in '0123456789abcdef' for char in identifier):
+        raise SafetyError('Invalid download job')
+    directory = engine.state_dir / 'cloud-downloads' / identifier
+    if is_link(directory.parent) or is_link(directory):
+        raise SafetyError('Gespeicherter Download geändert. / Saved download changed.')
+    return directory
+
+
+def prepare_download(engine, job, index, relative, source, info, provider, saved):
+    """Keep one checked source file across pauses while its destination is written."""
+    directory = download_directory(engine, job)
+    key = hashlib.sha256(os.fsencode(f'{index}/{relative}')).hexdigest()
+    payload = directory / key
+    if 'download_sha256' in saved:
+        try:
+            cached = payload.lstat()
+        except FileNotFoundError:
+            raise SafetyError('Gespeicherter Download fehlt. / Saved download is missing.') from None
+        if not stat.S_ISREG(cached.st_mode) or cached.st_size != info.st_size:
+            raise SafetyError('Gespeicherter Download geändert. / Saved download changed.')
+        return payload
+
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    partial = payload.with_suffix('.part')
+    partial.unlink(missing_ok=True)  # Unverified data from an interrupted download.
+    digests = copy_digests(provider[0] if provider else None)
+    downloaded = 0
+    engine.transfer_metrics.update(download_bytes=0, download_total=info.st_size)
+    engine.report_transfer('downloading_cloud', source.name)
+    try:
+        with os.fdopen(open_regular(source, os.O_RDONLY), 'rb') as inp:
+            with os.fdopen(create_staging_file(partial), 'wb') as out:
+                while True:
+                    engine.check_cancel()
+                    block = inp.read(1024 * 1024)
+                    if not block:
+                        break
+                    engine.check_cancel()
+                    downloaded += len(block)
+                    if downloaded > info.st_size:
+                        break
+                    out.write(block)
+                    for digest in digests.values():
+                        digest.update(block)
+                    engine.transfer_metrics['download_bytes'] = downloaded
+                    engine.report_transfer('downloading_cloud', source.name)
+                out.flush()
+                os.fsync(out.fileno())
+        if (downloaded != info.st_size or signature(source.lstat()) != signature(info) or
+                (provider and digests[provider[0]].hexdigest() != provider[1])):
+            from .cloud_trash import CHANGED
+            raise SafetyError(CHANGED)
+        os.replace(partial, payload)
+        saved['download_sha256'] = digests['sha256'].hexdigest()
+        engine.transfers.checkpoint(job['id'], index, relative, saved)
+    finally:
+        partial.unlink(missing_ok=True)
+        engine.transfer_metrics.pop('download_bytes', None)
+        engine.transfer_metrics.pop('download_total', None)
+    engine.report_transfer('copying', source.name)
+    return payload
+
+
+def clean_downloads(engine, job):
+    if not job.get('cloud_sources'):
+        return
+    directory = download_directory(engine, job)
+    if directory.is_dir():
+        shutil.rmtree(directory)
+
+
 def digest_file(engine, path, resuming=False, provider=None):
     digests = copy_digests(provider[0] if provider else None)
     with os.fdopen(open_regular(path, os.O_RDONLY), 'rb') as stream:
@@ -155,6 +228,7 @@ def _copy_file(engine, source, target, *, retry_writer):
     binding = job.get('drive_files', {}).get(str(source)) or (cloud_version if planned is None else None)
     children = None
     export_proof = None
+    download = None
     if planned is not None:
         from . import google_documents
         from .cloud_trash import CHANGED
@@ -254,10 +328,13 @@ def _copy_file(engine, source, target, *, retry_writer):
             scope = cloud_readback.target_scope(job)
             target_algorithm = cloud_readback.TARGET_ALGORITHMS.get(scope['kind']) if scope is not None else None
             digests = copy_digests(algorithm, target_algorithm)
+            if sys.platform == 'linux' and cloud_version and binding and scope is None and not job.get('move'):
+                provider = (algorithm, expected) if expected is not None else None
+                download = prepare_download(engine, job, index, relative, source, info, provider, saved)
             offset = 0
             rewrite_mount = None
             write_started = time.time()
-            with os.fdopen(open_regular(source, os.O_RDONLY), 'rb') as inp:
+            with os.fdopen(open_regular(download or source, os.O_RDONLY), 'rb') as inp:
                 fd = previous_fd = None
                 early = getattr(engine, 'early_copy', None)
                 adopted = early is not None and not has_checkpoint and early.adopt(source, inp, target)
@@ -375,9 +452,11 @@ def _copy_file(engine, source, target, *, retry_writer):
             if signature(source.lstat()) != current:
                 engine.check_cancel()
                 raise SafetyError(f'Quelle während Kopie geändert / Source changed while copying: {source}')
+            saved['digest'] = digests['sha256'].hexdigest()
+            if download is not None and saved['digest'] != saved['download_sha256']:
+                raise SafetyError('Gespeicherter Download geändert. / Saved download changed.')
             verify_staging_size(engine, job, target, info.st_size)
             engine.copy_metadata(source, target)
-            saved['digest'] = digests['sha256'].hexdigest()
             if saved.get('original_identity') and digest_file(engine, target) != saved['digest']:
                 raise SafetyError('Zwischenstand geändert / Partial copy changed')
             if target_algorithm:
@@ -394,6 +473,8 @@ def _copy_file(engine, source, target, *, retry_writer):
     if job['roots'][index].get('track_destination'):
         saved['destination_stamp'] = destination_stamp(target.lstat())
     store.checkpoint(job['id'], index, relative, saved)
+    if download is not None:
+        download.unlink(missing_ok=True)
     if not stat.S_ISDIR(info.st_mode):
         if credited:
             engine.transfer_metrics['resume_files_checked'] += 1
@@ -1108,6 +1189,7 @@ def _discard(engine, identifier, elapsed):
         shutil.rmtree(stage, ignore_errors=False) if exists(stage) else None
     google_documents.clean_job(engine, job)
     dropbox_exports.clean_job(engine, job)
+    clean_downloads(engine, job)
     zip_upload.clean(engine, job)
     extract_upload.clean(engine, job)
     cloud_targets.clean_creation(engine, job)
@@ -1757,6 +1839,7 @@ def transfer(engine, identifier):
         engine.report_transfer('complete')
         google_documents.clean_job(engine, job)
         dropbox_exports.clean_job(engine, job)
+        clean_downloads(engine, job)
         zip_upload.clean(engine, job)
         extract_upload.clean(engine, job)
         cloud_targets.clean_creation(engine, job)

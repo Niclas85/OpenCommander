@@ -526,6 +526,50 @@ def pause_after_block(engine, name=None):
     engine.progress = progress
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux online download staging')
+@pytest.mark.parametrize('cancel', [False, True], ids=['resume', 'cancel'])
+def test_cloud_download_reopens_staged_bytes_after_pause(fixture, monkeypatch, cancel):
+    from opencommander import cloud_read, cloud_trash, resumable_copy
+
+    engine, source, target = fixture
+    item = source / 'download.bin'
+    contents = b'A' * 1024**2 + b'B' * 1024**2
+    item.write_bytes(contents)
+    provider = dict(Name=item.name, Path=item.name, ID='qa-download', IsDir=False, Size=len(contents))
+    version = dict(scope={'kind': 'onedrive'}, external=False, relative=item.name,
+                   stamp=list(cloud_trash.selection_stamp('synthetic', provider)))
+    job = engine.transfers.create([item], target, 'keep', cloud_sources={str(item): version})
+    monkeypatch.setattr(cloud_read, 'verify_transfer', lambda *args: None)
+    pause_after_block(engine)
+    with pytest.raises(Cancelled):
+        run(engine, job)
+    assert not (target / item.name).exists()
+    assert not any(row.get('records') for row in engine.history)
+    directory = resumable_copy.download_directory(engine, job)
+    cached, = directory.iterdir()
+    assert cached.read_bytes() == contents
+
+    opened = resumable_copy.open_regular
+
+    def track_read(path, flags):
+        assert path != item, 'resume reopened the provider content'
+        return opened(path, flags)
+
+    monkeypatch.setattr(resumable_copy, 'open_regular', track_read)
+    reopened = FileEngine(engine.state_dir)
+    saved = reopened.transfers.get(job['id'])
+    assert saved['status'] == 'paused'
+    if cancel:
+        discard(reopened, job['id'])
+        assert not (target / item.name).exists()
+    else:
+        run(reopened, saved)
+        assert (target / item.name).read_bytes() == contents
+        assert len(reopened.history) == 1
+    assert item.read_bytes() == contents
+    assert not directory.exists()
+
+
 @pytest.fixture
 def ntfs_mount(fixture, monkeypatch):
     """Simulate Linux replacing or renumbering a mounted NTFS partition."""

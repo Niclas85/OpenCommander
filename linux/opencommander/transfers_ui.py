@@ -28,7 +28,8 @@ TRANSFER_FILTERS = (
 )
 TRANSFER_PHASES = {
     'planning': 'phase_planning', 'compressing': 'phase_compressing', 'downloading_archive': 'phase_archive_download',
-    'extracting_archive': 'phase_archive_extract', 'exporting': 'phase_export', 'resuming': 'phase_resuming',
+    'extracting_archive': 'phase_archive_extract', 'exporting': 'phase_export',
+    'downloading_cloud': 'phase_export', 'resuming': 'phase_resuming',
     'checking_partial': 'phase_check_partial', 'verifying': 'phase_verifying', 'verifying_provider': 'phase_verify_provider',
     'publishing': 'phase_publish', 'uploading': 'phase_upload', 'cleanup': 'phase_cleanup',
     'copying': 'phase_copying', 'moving': 'phase_moving', 'paused': 'transfer_state_paused',
@@ -398,6 +399,12 @@ class TransferCard(QFrame):
                 details = f'{label} · {human_size(count)} · {value["files_done"]} {files}\n{value["name"]}'
                 if minimized:
                     self.title.setText(f'{kind} · {name} · {state} · {label}')
+            elif phase == 'downloading_cloud':
+                fetched = human_size(value.get('download_bytes', 0))
+                expected = human_size(value.get('download_total', 0))
+                details += f'\n{label} · {fetched} / {expected}'
+                if minimized:
+                    self.title.setText(f'{kind} · {name} · {state} · {label} · {fetched} / {expected}')
             elif phase == 'verifying_provider':
                 checked = min(total, value.get('provider_bytes_checked', 0))
                 files_checked = value.get('provider_files_checked')
