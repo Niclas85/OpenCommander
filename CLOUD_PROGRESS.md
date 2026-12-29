@@ -7,6 +7,10 @@ Die 191 Entscheidungen bleiben erhalten. Die Spalte «Ubuntu-Stand 2026-12-24»
 ist der Ausgangsstand. Der zusätzliche Versionsvergleich ist kein
 Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
+[Anbietersuche und Schlüsselbund](docs/linux-paritaet-2026-12-28.md#29-dezember--anbietersuche-und-ungespeicherte-anmeldungen)
+– Fünf Anbieter im Einrichtungsbereich, gespeicherte Konten darunter.
+Der Pakettest mit simuliertem Dropbox-Backend ist separat ausgewiesen.
+
 [Fortgeführte Ubuntu-Abnahme](docs/linux-paritaet-2026-12-28.md#fortgeführte-ubuntu-abnahme)
 ordnet 14 frühere Blockierungen den bereits vorhandenen Belegen und
 Ausnahmen zu. Gezielte neue Prüfung des iCloud-Anmeldedialogs und

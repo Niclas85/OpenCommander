@@ -3,6 +3,39 @@
 Der Stand mit 179 historischen Abnahmen und zwölf Ausnahmen bleibt getrennt
 vom aktuellen Nachtest. Die beiden Register enthalten 191 und 300 Zeilen mit Fall-IDs.
 
+## 29. Dezember – Anbietersuche und ungespeicherte Anmeldungen
+
+Die Liste für neue Verbindungen enthielt nur OneDrive und iCloud Drive.
+Google Drive, Dropbox und pCloud liessen sich über das Menü hinzufügen,
+fehlten jedoch in der Suche. Die Einrichtung steht jetzt über den gespeicherten
+Konten. Für bereits vorhandene Anbieter bleibt das Menü für weitere Konten
+verfügbar. Eine noch zu speichernde Anmeldung bleibt bei Aufruf eines anderen
+Cloud-Anbieters, von WebDAV oder SFTP erhalten.
+
+| Linux x86_64 0.3.25rc15 | GitHub | lokaler Build mit gleichem Baum | SHA-256 TAR.GZ |
+|---|---|---|---|
+| Anbietersuche | `29986ea48c74db2438e4b91065675d28bbb7036b` | `85104ef7a533fb8230ffecdbbd070d90579b7133` | `e10a94fa645cc172767b96e4d88c3775989c4de127aff3708fdb78998109b9ed` |
+| Beschriftung | `cbdfd30b37dd36b9208cafe4235f7dcb7fda3412` | `c583d927a76e3d9d452ef6631d0449316dadba1a` | `c25ed72d35a91e0506333152b9c9edf379cca0892667ce09a4a7cbc70b80265a` |
+
+- Qt automatisiert, vier Prüfungen zur Anbietersuche, Gruppierung in DE/EN
+  und zum Wechsel bei ausstehender Speicherung. Alle vier bestanden nach
+  der Korrektur. Drei gezielte Prüfungen der geänderten Rückfrage bestanden,
+  ebenso die Konsistenzprüfung der Sprachdateien für 20 Sprachen.
+- Beide Pakete per install-local.sh in jeweils eigenem Profil registriert
+  und über die dort eingetragene ausführbare Datei unter Xvfb/Openbox
+  gestartet. Private D-Bus-Sitzung, gesperrter Zugriff auf Secret Service,
+  simuliertes Dropbox-Backend, keine persönlichen Daten.
+- Im ersten Paket waren alle fünf Einträge sichtbar. Die Suche nach Dropbox
+  und Doppelklick öffneten den richtigen Assistenten. Bei der Rückfrage
+  erschienen englische Standardschaltflächen im deutschen Dialog.
+- Im korrigierten Paket erschienen «Abbrechen» und «Anmeldung verwerfen».
+  Eingabe behielt die Sitzung. Nach Alt+F4 entfernte erst ein Klick auf
+  «Anmeldung verwerfen» die temporäre Sitzung. Ein einziger Anmeldeaufruf,
+  kein Testgeheimnis in settings.ini.
+
+Dieser Zusatzbefund verändert keine frühere Abnahme. Die kontrollierte
+Anbieterantwort belegt weder die Live-Anmeldung noch einen Rechnerneustart.
+
 ## 29. Dezember – Bestätigte Anmeldung bei gesperrtem Schlüsselbund
 
 Entwicklungsbranch `d92e3d1b4fae96a1ca5278ff25c6c0e8aa8fbc96`, identischer
@@ -1376,6 +1409,8 @@ durch diese Kombination abgedeckt. Der historische Zähler bleibt unverändert.
 | [71b3dd54](https://github.com/Niclas85/OpenCommander/actions/runs/52479442304/job/162350093656) | 2006 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [a7af056f](https://github.com/Niclas85/OpenCommander/actions/runs/52481870400/job/162358192937) | 2013 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 | [f2700250](https://github.com/Niclas85/OpenCommander/actions/runs/52483108468/job/162362364415) | 2015 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+| [2d06429b](https://github.com/Niclas85/OpenCommander/actions/runs/52484045288/job/162365487658) | 2021 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
+| [b3385a06](https://github.com/Niclas85/OpenCommander/actions/runs/52485044325/job/162368811137) | 2023 bestanden, zwei Warnungen | START-05 und NAV-02 bestanden |
 
 Damit ist der Nachtest des zweiten Programmstarts aus dem Repository-Stamm
 auch auf Ubuntu in der CI belegt. Beide Warnungen betreffen den Aufruf von
