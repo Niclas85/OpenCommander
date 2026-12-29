@@ -383,7 +383,17 @@ für GIO erhielt `smb://[2001:db8::1]/Team%20Share`. Die aktive
 Dateiansicht wechselte in den synthetischen Freigabeordner. Die
 Testdatei war lesbar und ihre SHA-256 lautete
 `1251d52d511cae35a5e4a312cfc9c97ba8961ee2d4d41c88d66f65eb6d604b6f`.
-Für SMB über ein echtes IPv6-Netz fehlt weiterhin ein Live-Nachweis.
+Im späteren Paket `721c875f` lief derselbe Verbindungsdialog über
+echtes SMB auf IPv6-Loopback. Eine private Samba-Instanz war nur über
+`::1` erreichbar. Die App fand beim Durchsuchen der Serveradresse eine
+Freigabe mit Leerzeichen. Der direkte Aufruf mit Port und kodiertem
+Freigabepfad öffnete die Datei im gemounteten GVFS-Ordner. Die über
+OpenCommander kopierte Datei stimmte per SHA-256 mit der unveränderten
+Quelle überein. Eine erneute Verbindung hinterliess genau eine
+Einbindung. Geprüft wurden die eingebetteten Qt-Module des Ubuntu-Pakets
+in einer privaten X11-Sitzung. Der Live-Test nutzte eine IPv6-Adresse in
+eckigen Klammern mit separatem Port und lokalen Testserver.
+[Maschinenlesbarer Nachweis](linux-nachweise-2026-12-28/smb-ipv6.json).
 
 - Lokaler Build-Commit `5a8504075642015602c9bf3d382f4d5a1a2f11f7`
 - Entwicklungsbranch mit demselben Quellbaum `45c87f4c8763ed6afb67c2fc8cc672f320575db5`

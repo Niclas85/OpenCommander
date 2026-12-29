@@ -15,7 +15,7 @@ Neustart der Abnahme. Die separate Regressionsliste enthält 300 Einträge.
 
 [WebDAV-Fehlerhistorie und iCloud-Freigabe](docs/linux-paritaet-2026-12-28.md#webdav-fehlerhistorie-und-icloud-freigabe) – Sechs vorhandene Paketnachweise zu Fehlerhistorie und Apple-Freigabe zugeordnet. Reine SCP-Server bleiben offen.
 
-[IPv6 mit Freigabepfad](docs/linux-paritaet-2026-12-28.md#ipv6-mit-freigabepfad) – Die Korrektur ist im Paketdialog mit kontrollierter GIO-Antwort belegt. Ein echter IPv6-SMB-Server steht für den Live-Test noch aus.
+[IPv6 mit Freigabepfad](docs/linux-paritaet-2026-12-28.md#ipv6-mit-freigabepfad) – Im Paket sind Freigabensuche, Einbindung, Dateikopie und Wiederverbinden über echtes SMB auf IPv6-Loopback belegt.
 
 [Vorschau-Bedienung und Zeitformate](docs/linux-paritaet-2026-12-28.md#vorschau-bedienung-und-zeitformate) – Lokalen Paketnachweis für MEDIA-05 ergänzt. JOB-02 aus vorhandenen Paketbelegen und gezielten aktuellen Prüfungen vollständig zugeordnet.
 

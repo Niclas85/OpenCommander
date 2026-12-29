@@ -1,0 +1,14 @@
+{
+  "commit": "721c875f9bc392015bd15c3a7c5b1eafb376a0a0",
+  "package_sha256": "27777f9269ce3a798c75cdd4ce6be83c75714f495c98c7d9a7eb3f1770f0765e",
+  "application": "embedded Qt package under private X11",
+  "network": "IPv6 loopback TCP",
+  "service": "Samba SMB",
+  "address": "[::1]:<private-port>/Team%20Share",
+  "mount": "fuse.gvfsd-fuse",
+  "pane_listed_fixture": true,
+  "copy_sha256": "2ae089ce687bac495577677b22a72ed25d70ee3330bc32cb256543890f1cd554",
+  "source_preserved": true,
+  "second_connect_mount_count": 1,
+  "browse_ipv6_server_discovered_test_share": true
+}
