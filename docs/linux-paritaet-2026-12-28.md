@@ -5411,3 +5411,27 @@ untersucht. Nautilus kopierte auch bei diesen Diagnosevarianten.
 Der bestehende Nachweis für Umschalt-Verschieben nach Thunar gilt
 für Thunar unter X11. Verschieben nach Nautilus bleibt offen.
 [Paketnachweis](linux-nachweise-2026-12-28/file13-nautilus-native-actions.json).
+
+### FILE-13 mit nativem Weg von OpenCommander nach Nautilus
+
+Die Gegenprobe zwischen zwei nativen Nautilus-Fenstern bestätigte
+die Umschaltgeste als Verschieben. Im bisherigen Wayland-Mitschnitt
+meldete OpenCommander ausschliesslich die Kopieraktion. Die
+Korrektur bietet bei einer lokalen Ziehaktion auch Verschieben an,
+wenn Umschalt vor dem Start gehalten wird. Nautilus führt den
+eigentlichen Dateivorgang aus.
+
+Am Ubuntu-Paket `bcbc28d8` wählte Nautilus unter Wayland bei
+Umschalt Verschieben und bei Strg Kopieren. Im ersten Fall war
+die Quelle entfernt, im zweiten blieb sie bytegleich vorhanden.
+Nautilus las in beiden Fällen die native Dateiliste, und die
+Zielbytes stimmten. Beide Apps liefen mit Wayland-Oberflächen
+bei deaktiviertem XWayland. Der Paketstart und 23 gezielte
+Quelltests bestanden.
+
+Unter X11 zeigte der getrennte XDND-Mitschnitt desselben Pakets
+einen Verschiebevorschlag von OpenCommander. Nautilus meldete
+Kopieren im Status und in der Abschlussmeldung. Die Datei lag
+anschliessend bytegleich an Quelle und Ziel. Dieser Fall sowie
+Ordner- und Mehrfachauswahlen unter Wayland bleiben im Register offen.
+[Paketnachweis](linux-nachweise-2026-12-28/file13-nautilus-wayland-move.json).

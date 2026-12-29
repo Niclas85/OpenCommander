@@ -1,0 +1,78 @@
+{
+  "cases": [
+    "FILE-13",
+    "REG-DROP-03"
+  ],
+  "package_commit": "bcbc28d8c38af21c7b0c224734d8aad92e99fbec",
+  "package_sha256": "db8969bb6867db8d393b4c56c7e83df165f7b3312904cc0ce0b0731ba5ff3c67",
+  "native_wayland": {
+    "case": "FILE-13",
+    "result": "passed",
+    "wayland_native_scenario": true,
+    "private_wayland_socket": true,
+    "nested_window_found": true,
+    "xwayland_disabled": true,
+    "opencommander_wayland_surface": true,
+    "nautilus_wayland_surface": true,
+    "gestures": [
+      {
+        "action": "move",
+        "source_exists": false,
+        "destination_sha256": "019d05e6d332c314cf5855753e89dfe0bd43a68b64a2d9586bd6b0676476dbb5",
+        "offered_actions": [
+          3
+        ],
+        "selected_actions": [
+          0,
+          2,
+          0,
+          2
+        ],
+        "receiver_read_uri_list": true
+      },
+      {
+        "action": "copy",
+        "source_exists": true,
+        "destination_sha256": "5f7bd9f422cdc1424403fb6a4a6ba1a11c0aaacf1fed85499864637f96d4f785",
+        "offered_actions": [
+          1
+        ],
+        "selected_actions": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "receiver_read_uri_list": true
+      }
+    ]
+  },
+  "nautilus_control": {
+    "two_native_surfaces": true,
+    "shift_gesture": "move",
+    "report_sha256": "26d48104f7dc03ce7c24ee2488825d5d4fdb755b35bfe7d6a9ba665c33d50e51"
+  },
+  "x11_nautilus": {
+    "outcome": "copy",
+    "source_requested": "XdndActionMove",
+    "target_status": "XdndActionCopy",
+    "target_finished": "XdndActionCopy",
+    "report_sha256": "44313eefd68f2e342a4025f47acd3a1420cb14197e7340e264b32683df94dbb6",
+    "trace_sha256": "e4a01414ea514aed9ee58474f8b3cf6d6bdb32cd0fc31b5f5923800677efcaca"
+  },
+  "source_tests_passed": 23,
+  "package_smoke": {
+    "ok": true,
+    "platform": "Linux",
+    "qt_platform": "offscreen",
+    "window_exposed": true,
+    "offline_handbook": true,
+    "image": true,
+    "webp_preview": false,
+    "download": true,
+    "gui_copy": true,
+    "localization": true
+  },
+  "candidate_report_sha256": "44f0f3ffe276a446fef0ab88dcc384d1db764e8c69dc983d8cecd6f956218f12",
+  "candidate_driver_sha256": "8f1d46e921d65457a3a8679f8f84c9921336c310a43dcbd60cbf59c9557fed27"
+}
