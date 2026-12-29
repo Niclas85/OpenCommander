@@ -1,0 +1,491 @@
+{
+  "case": "REG-CLOUD-23",
+  "status": "passed",
+  "package_commit": "d16f535377be36d03ea96dbced6013c6c7590789",
+  "package_sha256": "d188cc048cb75ae074680572c6c527ff6acf8c4f12e90eaa6d978ceba6d27f49",
+  "packaged_elf_sha256": "2324a5f207dd0432bf24ea841acc9350c6571a23b02d2742504fe049ae08ae64",
+  "package_smoke_passed": true,
+  "focused_tests_passed": 22,
+  "test_adapter": "Isolated X11 Qt package run, live OneDrive and private loopback SMB2. Provider stream and destination writes delayed independently. Content verification, metadata observations and publication held long enough to read the card.",
+  "local": {
+    "active": {
+      "bytes": 1179648,
+      "destination_write_rate": 3314532.02,
+      "details": "2026-12-29 · 19:18:29\nCopying · 18% · 1.1 MiB / 6.1 MiB · 1 / 2 files\nTotal active time 15 s · 3.2 MiB/s\nb.bin",
+      "files": 1,
+      "files_total": 2,
+      "name": "b.bin",
+      "percent": 18,
+      "phase": "copying",
+      "status": "running",
+      "total": 6422528,
+      "visible_file_count": [
+        1,
+        2
+      ]
+    },
+    "after_resume_fuse_reads": {
+      "02-folder/a.bin": [],
+      "02-folder/b.bin": []
+    },
+    "approved_configuration_unchanged": true,
+    "before_resume_fuse_reads": {
+      "02-folder/a.bin": [
+        [
+          0,
+          131072
+        ]
+      ],
+      "02-folder/b.bin": [
+        [
+          0,
+          1048576
+        ],
+        [
+          1048576,
+          1048576
+        ],
+        [
+          2097152,
+          1048576
+        ],
+        [
+          3145728,
+          1048576
+        ],
+        [
+          4194304,
+          1048576
+        ],
+        [
+          5242880,
+          1048576
+        ]
+      ]
+    },
+    "cache_removed_at_completion": true,
+    "cache_retained_while_paused": true,
+    "case": "REG-CLOUD-23",
+    "extra_provider_cat_commands": 0,
+    "final": {
+      "bytes": 6422528,
+      "files": 2,
+      "files_total": 2,
+      "name": "",
+      "percent": 100,
+      "phase": "complete",
+      "status": "complete",
+      "total": 6422528,
+      "visible_file_count": [
+        2,
+        2
+      ]
+    },
+    "history_count_complete": 1,
+    "history_count_paused": 0,
+    "mount_closed": true,
+    "owned_fixture_cleanup": true,
+    "paused": {
+      "bytes": 2228224,
+      "destination_write_rate": 3365748.06,
+      "details": "2026-12-29 · 19:18:29\nCopying · 34% · 2.1 MiB / 6.1 MiB · 1 / 2 files\nTotal active time 15 s · —\nb.bin",
+      "files": 1,
+      "files_total": 2,
+      "name": "b.bin",
+      "percent": 34,
+      "phase": "copying",
+      "status": "paused",
+      "total": 6422528,
+      "visible_file_count": [
+        1,
+        2
+      ]
+    },
+    "phases": {
+      "download": {
+        "bytes": 131072,
+        "destination_write_rate": 0,
+        "details": "2026-12-29 · 19:18:29\nPreparing online files · 2% · 128.0 KiB / 6.1 MiB · 1 / 2 files\nTotal active time 14 s · —\nb.bin\nPreparing online files · 6.0 MiB / 6.0 MiB",
+        "download_bytes": 6291456,
+        "download_total": 6291456,
+        "files": 1,
+        "files_total": 2,
+        "name": "b.bin",
+        "percent": 2,
+        "phase": "downloading_cloud",
+        "status": "running",
+        "total": 6422528,
+        "visible_file_count": [
+          1,
+          2
+        ]
+      },
+      "full_verification": {
+        "bytes": 6422528,
+        "destination_write_rate": 0,
+        "details": "2026-12-29 · 19:18:29\nVerifying and finalizing · 99%\nAlready copied · 6.1 MiB / 6.1 MiB · 2 / 2 files\nChecked · 6.1 MiB / 6.1 MiB\nb.bin",
+        "files": 2,
+        "files_total": 2,
+        "name": "b.bin",
+        "partial_bytes_checked": 2097152,
+        "partial_bytes_total": 2097152,
+        "percent": 99,
+        "phase": "verifying",
+        "status": "running",
+        "total": 6422528,
+        "verify_bytes_checked": 6422528,
+        "verify_bytes_total": 6422528,
+        "verify_entries_checked": 1,
+        "verify_entries_total": 3,
+        "visible_file_count": [
+          2,
+          2
+        ]
+      },
+      "metadata": {
+        "bytes": 6422528,
+        "destination_write_rate": 0,
+        "details": "2026-12-29 · 19:18:29\nVerifying and finalizing · 99%\nAlready copied · 6.1 MiB / 6.1 MiB · 2 / 2 files\nChecked · 3 / 3 items\n02-folder",
+        "files": 2,
+        "files_total": 2,
+        "name": "02-folder",
+        "partial_bytes_checked": 2097152,
+        "partial_bytes_total": 2097152,
+        "percent": 99,
+        "phase": "verifying_metadata",
+        "status": "running",
+        "total": 6422528,
+        "verify_bytes_checked": 6422528,
+        "verify_bytes_total": 6422528,
+        "verify_entries_checked": 3,
+        "verify_entries_total": 3,
+        "visible_file_count": [
+          2,
+          2
+        ]
+      },
+      "partial_verification": {
+        "bytes": 131072,
+        "destination_write_rate": 0,
+        "details": "2026-12-29 · 19:18:29\nChecking partial file · 2%\nAlready copied · 2.1 MiB / 6.1 MiB · 1 / 2 files\nChecked · 2.0 MiB / 2.0 MiB\nb.bin",
+        "files": 1,
+        "files_total": 2,
+        "name": "b.bin",
+        "partial_bytes_checked": 2097152,
+        "partial_bytes_total": 2097152,
+        "percent": 2,
+        "phase": "checking_partial",
+        "status": "running",
+        "total": 6422528,
+        "visible_file_count": [
+          1,
+          2
+        ]
+      },
+      "publishing": {
+        "bytes": 6422528,
+        "destination_write_rate": 0,
+        "details": "2026-12-29 · 19:18:29\nPublishing destination · 99% · 6.1 MiB / 6.1 MiB · 2 / 2 files\nTotal active time 27 s · —\n02-folder",
+        "files": 2,
+        "files_total": 2,
+        "name": "02-folder",
+        "partial_bytes_checked": 2097152,
+        "partial_bytes_total": 2097152,
+        "percent": 99,
+        "phase": "publishing",
+        "status": "running",
+        "successful_history_entries": 0,
+        "total": 6422528,
+        "visible_file_count": [
+          2,
+          2
+        ]
+      },
+      "waiting": {
+        "bytes": 131072,
+        "destination_write_rate": 0,
+        "details": "2026-12-29 · 19:18:29\nCopying · 2% · 128.0 KiB / 6.1 MiB · 1 / 2 files\nTotal active time 18 s · —\nb.bin",
+        "files": 1,
+        "files_total": 2,
+        "name": "b.bin",
+        "percent": 2,
+        "phase": "copying",
+        "status": "running",
+        "total": 6422528,
+        "visible_file_count": [
+          1,
+          2
+        ]
+      },
+      "writing": {
+        "bytes": 6422528,
+        "destination_write_rate": 3367891.34,
+        "details": "2026-12-29 · 19:18:29\nCopying · 99% · 6.1 MiB / 6.1 MiB · 2 / 2 files\nTotal active time 22 s · 3.2 MiB/s\nb.bin",
+        "files": 2,
+        "files_total": 2,
+        "name": "b.bin",
+        "partial_bytes_checked": 2097152,
+        "partial_bytes_total": 2097152,
+        "percent": 99,
+        "phase": "copying",
+        "status": "running",
+        "total": 6422528,
+        "visible_file_count": [
+          2,
+          2
+        ]
+      }
+    },
+    "same_job": true,
+    "scope": "real OneDrive via managed FUSE and extracted package Qt modules, local target",
+    "stable_provider_ids_and_hashes": true,
+    "status": "observed",
+    "unmodified_local_control": true,
+    "verified_sha256": {
+      "02-folder/a.bin": "c1f8bc919739b58f0734d9b26f16b10fc56f42083206db3f506bf91e0238301a",
+      "02-folder/b.bin": "c18d1987b69b19a26108580fafed924aa44ee7db5c4e5da16f376e11240eb5a0"
+    },
+    "write_delay_seconds_per_block": 0.28
+  },
+  "smb": {
+    "active": {
+      "bytes": 1179648,
+      "destination_write_rate": 3403596.9,
+      "details": "2026-12-29 · 19:18:28\nCopying · 18% · 1.1 MiB / 6.1 MiB · 1 / 2 files\nTotal active time 16 s · 3.2 MiB/s\nb.bin",
+      "files": 1,
+      "files_total": 2,
+      "name": "b.bin",
+      "percent": 18,
+      "phase": "copying",
+      "status": "running",
+      "total": 6422528,
+      "visible_file_count": [
+        1,
+        2
+      ]
+    },
+    "after_resume_fuse_reads": {
+      "02-folder/a.bin": [],
+      "02-folder/b.bin": []
+    },
+    "approved_configuration_unchanged": true,
+    "before_resume_fuse_reads": {
+      "02-folder/a.bin": [
+        [
+          0,
+          131072
+        ]
+      ],
+      "02-folder/b.bin": [
+        [
+          0,
+          1048576
+        ],
+        [
+          1048576,
+          1048576
+        ],
+        [
+          2097152,
+          1048576
+        ],
+        [
+          3145728,
+          1048576
+        ],
+        [
+          4194304,
+          1048576
+        ],
+        [
+          5242880,
+          1048576
+        ]
+      ]
+    },
+    "cache_removed_at_completion": true,
+    "cache_retained_while_paused": true,
+    "case": "REG-CLOUD-23",
+    "extra_provider_cat_commands": 0,
+    "final": {
+      "bytes": 6422528,
+      "files": 2,
+      "files_total": 2,
+      "name": "",
+      "percent": 100,
+      "phase": "complete",
+      "status": "complete",
+      "total": 6422528,
+      "visible_file_count": [
+        2,
+        2
+      ]
+    },
+    "history_count_complete": 1,
+    "history_count_paused": 0,
+    "mount_closed": true,
+    "owned_fixture_cleanup": true,
+    "paused": {
+      "bytes": 2228224,
+      "destination_write_rate": 3380849.74,
+      "details": "2026-12-29 · 19:18:28\nCopying · 34% · 2.1 MiB / 6.1 MiB · 1 / 2 files\nTotal active time 16 s · —\nb.bin",
+      "files": 1,
+      "files_total": 2,
+      "name": "b.bin",
+      "percent": 34,
+      "phase": "copying",
+      "status": "paused",
+      "total": 6422528,
+      "visible_file_count": [
+        1,
+        2
+      ]
+    },
+    "phases": {
+      "download": {
+        "bytes": 131072,
+        "destination_write_rate": 0,
+        "details": "2026-12-29 · 19:18:28\nPreparing online files · 2% · 128.0 KiB / 6.1 MiB · 1 / 2 files\nTotal active time 16 s · —\nb.bin\nPreparing online files · 6.0 MiB / 6.0 MiB",
+        "download_bytes": 6291456,
+        "download_total": 6291456,
+        "files": 1,
+        "files_total": 2,
+        "name": "b.bin",
+        "percent": 2,
+        "phase": "downloading_cloud",
+        "status": "running",
+        "total": 6422528,
+        "visible_file_count": [
+          1,
+          2
+        ]
+      },
+      "full_verification": {
+        "bytes": 6422528,
+        "destination_write_rate": 0,
+        "details": "2026-12-29 · 19:18:28\nVerifying and finalizing · 99%\nAlready copied · 6.1 MiB / 6.1 MiB · 2 / 2 files\nChecked · 6.1 MiB / 6.1 MiB\nb.bin",
+        "files": 2,
+        "files_total": 2,
+        "name": "b.bin",
+        "partial_bytes_checked": 2097152,
+        "partial_bytes_total": 2097152,
+        "percent": 99,
+        "phase": "verifying",
+        "status": "running",
+        "total": 6422528,
+        "verify_bytes_checked": 6422528,
+        "verify_bytes_total": 6422528,
+        "verify_entries_checked": 1,
+        "verify_entries_total": 3,
+        "visible_file_count": [
+          2,
+          2
+        ]
+      },
+      "metadata": {
+        "bytes": 6422528,
+        "destination_write_rate": 0,
+        "details": "2026-12-29 · 19:18:28\nVerifying and finalizing · 99%\nAlready copied · 6.1 MiB / 6.1 MiB · 2 / 2 files\nChecked · 3 / 3 items\n02-folder",
+        "files": 2,
+        "files_total": 2,
+        "name": "02-folder",
+        "partial_bytes_checked": 2097152,
+        "partial_bytes_total": 2097152,
+        "percent": 99,
+        "phase": "verifying_metadata",
+        "status": "running",
+        "total": 6422528,
+        "verify_bytes_checked": 6422528,
+        "verify_bytes_total": 6422528,
+        "verify_entries_checked": 3,
+        "verify_entries_total": 3,
+        "visible_file_count": [
+          2,
+          2
+        ]
+      },
+      "partial_verification": {
+        "bytes": 131072,
+        "destination_write_rate": 0,
+        "details": "2026-12-29 · 19:18:28\nChecking partial file · 2%\nAlready copied · 2.1 MiB / 6.1 MiB · 1 / 2 files\nChecked · 2.0 MiB / 2.0 MiB\nb.bin",
+        "files": 1,
+        "files_total": 2,
+        "name": "b.bin",
+        "partial_bytes_checked": 2097152,
+        "partial_bytes_total": 2097152,
+        "percent": 2,
+        "phase": "checking_partial",
+        "status": "running",
+        "total": 6422528,
+        "visible_file_count": [
+          1,
+          2
+        ]
+      },
+      "publishing": {
+        "bytes": 6422528,
+        "destination_write_rate": 0,
+        "details": "2026-12-29 · 19:18:28\nPublishing destination · 99% · 6.1 MiB / 6.1 MiB · 2 / 2 files\nTotal active time 35 s · —\n02-folder",
+        "files": 2,
+        "files_total": 2,
+        "name": "02-folder",
+        "partial_bytes_checked": 2097152,
+        "partial_bytes_total": 2097152,
+        "percent": 99,
+        "phase": "publishing",
+        "status": "running",
+        "successful_history_entries": 0,
+        "total": 6422528,
+        "visible_file_count": [
+          2,
+          2
+        ]
+      },
+      "waiting": {
+        "bytes": 131072,
+        "destination_write_rate": 0,
+        "details": "2026-12-29 · 19:18:28\nCopying · 2% · 128.0 KiB / 6.1 MiB · 1 / 2 files\nTotal active time 20 s · —\nb.bin",
+        "files": 1,
+        "files_total": 2,
+        "name": "b.bin",
+        "percent": 2,
+        "phase": "copying",
+        "status": "running",
+        "total": 6422528,
+        "visible_file_count": [
+          1,
+          2
+        ]
+      },
+      "writing": {
+        "bytes": 6422528,
+        "destination_write_rate": 3329081.04,
+        "details": "2026-12-29 · 19:18:28\nCopying · 99% · 6.1 MiB / 6.1 MiB · 2 / 2 files\nTotal active time 24 s · 3.2 MiB/s\nb.bin",
+        "files": 2,
+        "files_total": 2,
+        "name": "b.bin",
+        "partial_bytes_checked": 2097152,
+        "partial_bytes_total": 2097152,
+        "percent": 99,
+        "phase": "copying",
+        "status": "running",
+        "total": 6422528,
+        "visible_file_count": [
+          2,
+          2
+        ]
+      }
+    },
+    "same_job": true,
+    "scope": "real OneDrive via managed FUSE and extracted package Qt modules, private loopback SMB2 destination, verified on the server",
+    "smb_fixture_closed": true,
+    "stable_provider_ids_and_hashes": true,
+    "status": "observed",
+    "unmodified_local_control": true,
+    "verified_sha256": {
+      "02-folder/a.bin": "c1f8bc919739b58f0734d9b26f16b10fc56f42083206db3f506bf91e0238301a",
+      "02-folder/b.bin": "c18d1987b69b19a26108580fafed924aa44ee7db5c4e5da16f376e11240eb5a0"
+    },
+    "write_delay_seconds_per_block": 0.28
+  }
+}

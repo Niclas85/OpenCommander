@@ -758,3 +758,12 @@ Zielprüfsummen und je einen Historieneintrag. Beim Fortsetzen
 verwendete der Auftrag den gespeicherten Download. Die App las
 keine der beiden Dateien erneut am OneDrive-Mount.
 [Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-22-onedrive-resume.json).
+
+### Fortschritt beim Schreiben von OneDrive-Downloads
+
+REG-CLOUD-23 ist abgeschlossen. Die Auftragskarte trennt
+Anbieter-Download, Zielschreiben und Prüfung. OneDrive-Live-Läufe
+auf ein lokales Ziel und eine private SMB2-Freigabe bestätigten
+die Zielschreibrate, die getrennten Bytezähler, drei geprüfte
+Einträge und 100 Prozent erst nach bestätigter Veröffentlichung.
+[Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-23-onedrive-phases.json).

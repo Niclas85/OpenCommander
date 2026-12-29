@@ -5528,3 +5528,25 @@ und startete keinen zusätzlichen Anbieter-Download per rclone.
 21 gezielte Quelltests und die Prüfung des gebauten Pakets bestanden.
 REG-CLOUD-22 ist abgeschlossen.
 [Nachtest](linux-nachweise-2026-12-28/reg-cloud-22-onedrive-resume.json).
+
+### REG-CLOUD-23 Fortschritt beim Schreiben und Prüfen
+
+Paket `d16f5353` zeigt die empfangenen Anbieterdaten und die
+geschriebenen Zieldaten separat. Die Rate erscheint erst nach
+einem neuen Zielschreibvorgang und verwendet dessen Bytes und
+Schreibzeit. Während der Zwischenprüfung zeigt die Karte die
+kopierten und geprüften Bytes getrennt. Die Metadatenprüfung
+zählt die geprüften Einträge.
+
+Ein OneDrive-Ordner mit 128 KiB und 6 MiB wurde in einer isolierten
+Ubuntu-Sitzung auf ein lokales Ziel und eine private SMB2-Freigabe
+kopiert. Download und Zielschreiben wurden unabhängig verzögert.
+Nach Pause und Fortsetzen waren 2 MiB Zwischenstand geprüft.
+Die Abschlussprüfung zeigte 6’422’528 Bytes und 3 von 3 Einträgen.
+Beim Übernehmen des Zielordners standen beide Aufträge auf
+99 Prozent und hatten noch keinen Erfolgseintrag. Nach Abschluss
+zeigten sie 100 Prozent und jeweils genau einen Erfolgseintrag.
+Beide SHA-256-Prüfsummen stimmten auf beiden Zielen, bei SMB
+auch direkt auf dem Server. 22 gezielte Tests und die
+Paket-Startprüfung bestanden.
+[Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-23-onedrive-phases.json).
