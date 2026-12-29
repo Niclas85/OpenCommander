@@ -5483,3 +5483,31 @@ Paket mit einem gedrosselten, echten OneDrive-Download. Fünf
 gezielte Quelltests und der Start aus dem extrahierten Paket
 bestanden ebenfalls.
 [Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-19-onedrive-download.json).
+
+### REG-CLOUD-22 Pausierter OneDrive-Ordnerdownload
+
+Paket `ebe3dcbe` zeigte beim Fortsetzen kurz 100 Prozent, obwohl
+die Warteschlange noch den gespeicherten Zwischenstand prüfte.
+Paket `df61778d` zeigt den Fortschritt des gesamten Auftrags im
+Balken und den Abschluss der Zwischenprüfung separat in den Details.
+Fünf gezielte UI-Tests und die Paket-Startprüfung bestanden.
+
+Am lokalen Ziel zeigte ein echter OneDrive-Download beim Pausieren
+1 von 2 Dateien, 2’228’224 von 6’422’528 Bytes und 34 Prozent.
+Die Historie enthielt zu diesem Zeitpunkt keinen Eintrag.
+Nach Fortsetzen hatte derselbe Auftrag 2 von 2 Dateien, 100 Prozent
+und genau einen Historieneintrag. Beide SHA-256-Werte am Ziel,
+die Anbieter-IDs und die Anbieter-Prüfwerte stimmten.
+An einer privaten lokalen SMB2-Testfreigabe zeigte der pausierte
+Auftrag 1 von 2 Dateien, 3’276’800 von 6’422’528 Bytes und 50 Prozent.
+Derselbe Auftrag schloss mit genau einem Historieneintrag ab.
+Die SHA-256-Prüfsummen stimmten auch direkt auf dem SMB-Server.
+
+Beim Fortsetzen las der Kopierauftrag die bereits geprüfte erste
+Datei nicht erneut. Für die zweite Datei las er den bereits
+geschriebenen 2-MiB-Anfang nochmals über FUSE. Beim SMB2-Ziel
+las er den 3-MiB-Anfang zur Prüfung und begann das Schreiben der
+zweiten Datei danach nochmals am Dateianfang. Die Messung erfasste
+Leseaufrufe am Mount. Die Zahl der HTTP-Anfragen bleibt offen.
+[Fehlerbeleg](linux-nachweise-2026-12-28/reg-cloud-22-onedrive-resume-baseline.json) ·
+[Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-22-onedrive-resume.json).

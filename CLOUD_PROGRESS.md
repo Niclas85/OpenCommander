@@ -748,3 +748,13 @@ REG-PROP-01 ist abgeschlossen. Der offene Paketdialog meldete bei
 beiden Varianten den Austausch. Neu geöffnet zeigte er 71 B am
 Ersatz-Volume und jeweils 17 B nach Wiederherstellung des Originals.
 [Nachweis](docs/linux-nachweise-2026-12-28/reg-prop-01-volume-link.json).
+
+### OneDrive-Ordner beim Schreiben pausieren und fortsetzen
+
+REG-CLOUD-22 ist teilweise belegt. Die korrigierte Auftragskarte
+zählte beim Pausieren 1 von 2 Dateien und nach Abschluss 2 von 2.
+Die Live-Läufe am lokalen und am SMB2-Ziel bestätigten beide
+Zielprüfsummen und je einen Historieneintrag. Beim Fortsetzen las
+die App bereits geschriebene Bytes der zweiten Datei nochmals
+am FUSE-Mount.
+[Paketnachweis](docs/linux-nachweise-2026-12-28/reg-cloud-22-onedrive-resume.json).
