@@ -43,20 +43,32 @@ jobs:
           s=s.replace("        start(stack, ['openbox']", """        subprocess.run(['gnome-keyring-daemon','--unlock','--components=secrets'],input=os.urandom(16).hex().encode(),capture_output=True,check=True,timeout=8)
                   start(stack, ['openbox']""")
           s=s[:s.index('        report.update(fingerprint')] + """
+                  menus=set()
                   def action(which):
-                      click(control('Actions',side='right')[1])
-                      name = 'Disconnect' if which == 'End' else 'Reconnect'
-                      def find_action():
-                          return matching(name, role=pyatspi.ROLE_MENU_ITEM)
+                      import re
+                      def windows():
+                          rows=command('xwininfo','-root','-children').splitlines()
+                          return {m[1]:tuple(map(int,m.groups()[1:])) for row in rows if
+                                  (m:=re.search(r'^ *(0x[0-9a-f]+) .*? (\\d+)x(\\d+)[+]([0-9]+)[+]([0-9]+) ',row))}
+                      _, anchor=control('Actions',side='right')
+                      previous=windows()
+                      click(anchor)
+                      def popup():
+                          for wid,(w,h,x,y) in windows().items():
+                              if previous.get(wid)==(w,h,x,y) and wid not in menus:
+                                  continue
+                              if 100<w<550 and 90<h<500 and x<=anchor.x+anchor.width and x+w>=anchor.x and abs(y-anchor.y-anchor.height)<8:
+                                  if 'IsViewable' in command('xwininfo','-id',wid,check=False):
+                                      menus.add(wid)
+                                      return w,h,x,y
                       try:
-                          [item] = until(name+' menu action', find_action, timeout=5)
+                          w,h,x,y=until('visible Qt actions menu',popup,timeout=4)
                       except AssertionError:
-                          for title in ('Disconnect','Reconnect','Refresh','Actions','Selected items','Repair connection'):
-                              print(title,[(obj.getRoleName(),area.x,area.y) for obj,area in matching(title)],flush=True)
+                          print('Anchor',anchor.x,anchor.y,anchor.width,anchor.height,'new windows',
+                                [v for wid,v in windows().items() if previous.get(wid)!=v],flush=True)
                           raise
-                      node, area = item
-                      print(name,'enabled',node.getState().contains(pyatspi.STATE_ENABLED),area.x,area.y,flush=True)
-                      click(area)
+                      print('Actions menu',w,h,x,y,which,flush=True)
+                      command('xdotool','mousemove','--sync',str(x+w//2),str(y+h-12 if which=='End' else y+12),'click','1')
                       if which == 'End':
                           until('Disconnect confirmation',lambda:matching('Yes',role=pyatspi.ROLE_PUSH_BUTTON))
                           click(control('Yes',role=pyatspi.ROLE_PUSH_BUTTON)[1])
