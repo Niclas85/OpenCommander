@@ -267,6 +267,48 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Dateisysteme und Vorschauen
+
+Die folgenden Linux-Nachweise stammen aus früheren Ubuntu-Paketläufen. Die Vorschau mit verzögerter HTTP-Antwort verwendet einen Testadapter. Dropbox wurde live geprüft. Für NTFS und exFAT kamen private Testabbilder zum Einsatz.
+
+**REG-FS-01** NTFS und exFAT auf privaten Abbildern. Beide Kopierrichtungen per SHA-256 bestätigt. Gross-/Kleinschreibung erzeugte zwei erhaltene Dateien. Nach Pause und erneutem Einhängen setzte dieselbe ID die Kopie fort.
+
+- `153f162a60b18f2224d6ccabdd2948252633804e` · Paket-SHA-256 `6dc86bb47c17c6049e68bd46a605e11eab65101968ffbd79617d367b788275d5`
+
+**REG-FS-02** Echter Platzmangel auf eigenem exFAT-Abbild. Die helle englische und nach Neustart die dunkle deutsche Karte zeigten Dateiname, fehlenden Platz und Fortsetzen. Dieselbe ID schloss nach Freigabe ab. Rückgängig erhielt Quelle und Kontrolle.
+
+- `f95052a6b048d3f29abe8f0a02e7fb1a7b10887e` · Paket-SHA-256 `37b592961d061ce5c1ecca5a9646e4a38e1b2605f7cc0488a644661a4f4bf17d`
+
+**REG-FS-04** Fehlende und fremde exFAT-Quelle nach Ende des Testprozesses getrennt erkannt. Sogar ein bytegleiches Ersatzobjekt blieb unberührt. Erst die Wiedereinbindung des Originals erlaubte Fortsetzen mit derselben ID. Rückgängig entfernte die bytegleiche Kopie.
+
+- `823a865cc44e9b3692891271e564a24e69cc0017` · Paket-SHA-256 `652eceaf771c022c7671b28f48063da2ddd82dd9eb4787db162e3b7db4f077c4`
+
+**REG-OPEN-01** Echte Dropbox-Testdateien als Text und PNG. Der ausgewählte Empfänger erhielt die verifizierte lokale Kopie. Speichern und Anwendungsauswahl separat abgebrochen. Standardanwendung, Anbieterobjekt und Kontrolle blieben unverändert.
+
+- `57ffc77fc1f381639237d909c00dff3814d21a9f` · Paket-SHA-256 `b4e2b60b4900dbf7590f0d1e95b11f3edc621cc163b20db470116a94a5b73fc5`
+- `b720e28060a44dc04e001a1cc2ad3f4b79550814` · Paket-SHA-256 `d0900661c323b44461ce5b315b89d0ab118cb70dd395ca2bcbbeeba866c3a4c6`
+
+**REG-PREVIEW-01** Unicode-Text ohne bekannte Endung, gültiger und ungültiger UTF-8-Grenzfall an 2 MiB. Externes Öffnen verfügbar. Nach FTP-Zeitüberschreitung und verspäteter Antwort blieb die zweite Vorschau erhalten.
+
+- `57ffc77fc1f381639237d909c00dff3814d21a9f` · Paket-SHA-256 `b4e2b60b4900dbf7590f0d1e95b11f3edc621cc163b20db470116a94a5b73fc5`
+
+**REG-PREVIEW-02** Kontrollierte direkte Online-Vorschau. Schliessen, Stillstand und zu grosse Antwort beendet, temporäre Kopie entfernt. Späte Antwort änderte die nächste Vorschau nicht. Ergänzende Komponententests für Gesamtzeitlimit und belegte Miniaturplätze.
+
+- `57ffc77fc1f381639237d909c00dff3814d21a9f` · Paket-SHA-256 `b4e2b60b4900dbf7590f0d1e95b11f3edc621cc163b20db470116a94a5b73fc5`
+
+**REG-THUMB-01** BMP bei gleicher Grösse und Schreibzeit atomar ersetzt und anschliessend am selben Inode überschrieben. Separater Lauf mit absichtlich später Dekodierung bestätigte die aktuelle Miniatur beim Scrollen und unveränderte Nachbardatei.
+
+- `49b4433af2a354c6628621197df1388900272811` · Paket-SHA-256 `9cf4e63376c677930dd158d1bdd413e853a1882df676be62e2e57aedb928f2db`
+
+**REG-THUMB-04** Private Samba-Freigabe über GVFS. Nach einer Zeitänderung erschien die neue Miniatur automatisch. Bei geändertem Umfang konnte der zweite Bereich lokal weiterarbeiten. Ein Ordnerwechsel überstand die verspätete Antwort.
+
+- `a125b8c567229cfc1e2b3cb9e6b9b44537ee7134` · Paket-SHA-256 `44b8f8108c67ee8da06200648e3f0b4c996e13974e5e33ee42728780d1a372f0`
+- `49b4433af2a354c6628621197df1388900272811` · Paket-SHA-256 `9cf4e63376c677930dd158d1bdd413e853a1882df676be62e2e57aedb928f2db`
+
+**REG-THUMB-05** Private Samba-Freigabe über GVFS. Nach gleich grossem Überschreiben mit identischer Kennung und Zeit zeigte der erste sichtbare Treffer beim Wiederöffnen die neuen Bytes. Nachbarbild blieb korrekt. Innerhalb der Liste kein erneuter Abruf.
+
+- `d30c706b7a5bcfa9579ff0253b076c5e373fc454` · Paket-SHA-256 `c55b0ae5552dea7ae6d86915b47f1bd4fa9d2f71a86ca28a85eeed1e0ac0dd0c`
+
 ## Geschlossener Schreibzugriff
 
 **REG-NAS-25 bleibt teilweise offen.** Der lokale rclone-Mitschnitt des
