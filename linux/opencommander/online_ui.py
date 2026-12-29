@@ -2264,9 +2264,13 @@ class OnlineDialog(QDialog):
             return True
         if self.pending:
             return False
-        return QMessageBox.question(
-            self, self.windowTitle(), self.main.tr_key('cloud_discard_login'),
-            QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes
+        box = QMessageBox(QMessageBox.Warning, self.windowTitle(), self.main.tr_key('cloud_discard_login'),
+                          QMessageBox.Discard | QMessageBox.Cancel, self)
+        box.button(QMessageBox.Discard).setText(self.main.tr_key('cloud_discard_action'))
+        box.button(QMessageBox.Cancel).setText(self.main.tr_key('cancel'))
+        box.setDefaultButton(QMessageBox.Cancel)
+        box.setEscapeButton(QMessageBox.Cancel)
+        return box.exec() == QMessageBox.Discard
 
     def reject(self):
         if not self.allow_login_close():

@@ -16725,10 +16725,11 @@ def test_keyring_retry_keeps_completed_browser_login(window, app, monkeypatch, t
         pending_config = dialog.config
         box = online_ui.QMessageBox
         prompts = []
-        def confirm(*args):
-            prompts.append(args)
-            return box.Yes if action == 'abandon' else box.No
-        monkeypatch.setattr(box, 'question', confirm)
+        def confirm(prompt):
+            prompts.append((prompt.defaultButton(), prompt.escapeButton(), prompt.button(box.Cancel),
+                            prompt.button(box.Discard).text(), prompt.button(box.Cancel).text()))
+            return box.Discard if action == 'abandon' else box.Cancel
+        monkeypatch.setattr(box, 'exec', confirm)
         if action == 'closemain':
             assert not window.close() and not window.closing
             assert not prompts
@@ -16737,7 +16738,11 @@ def test_keyring_retry_keeps_completed_browser_login(window, app, monkeypatch, t
                 dialog.reject()
             else:
                 dialog.close()
-            assert len(prompts) == 1 and prompts[0][-1] == box.No
+            assert len(prompts) == 1
+            default, escape, cancel, discard_label, cancel_label = prompts[0]
+            assert default is escape is cancel
+            assert discard_label == window.tr_key('cloud_discard_action')
+            assert cancel_label == window.tr_key('cancel')
         if action == 'abandon':
             assert not pending_config.exists() and not dialog.isVisible()
             assert not dialog.pending_keyring and not window.online_profiles
