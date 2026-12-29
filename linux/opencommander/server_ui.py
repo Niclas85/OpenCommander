@@ -83,6 +83,7 @@ class ServerForm(QWidget):
             self.mode.setItemText(index, self.auth_options[self.mode.itemData(index)])
         self.key_browse.setText(tr('server_choose_key'))
         self.choose_ca.setText(tr('server_choose_ca'))
+        self.ca_certificate.setAccessibleName(tr('server_ca'))
         if self.secret.placeholderText():
             self.secret.setPlaceholderText(tr('server_saved_secret'))
         self.update_authentication_labels()
@@ -119,7 +120,7 @@ class ServerForm(QWidget):
     def update_authentication_labels(self):
         de = self.owner.de
         mode = self.mode.currentData()
-        if self.profile_kind == 'webdav':
+        if self.profile_kind == 'webdav' or (not WINDOWS and self.profile_kind in ('ftp', 'ftps')):
             secret_label = self.auth_options['token' if mode == 'token' else 'password']
             storage_label = self.owner.main.tr_key('server_keyring_credentials')
         else:
@@ -131,6 +132,7 @@ class ServerForm(QWidget):
                 storage_label = ('Passwort/Passphrase im Linux-Schlüsselbund speichern' if de else
                                  'Save password/passphrase in Linux keyring')
         self.layout().labelForField(self.secret).setText(secret_label)
+        self.secret.setAccessibleName(secret_label)
         self.remember.setText(storage_label)
         self.desktop_login.setText('Gespeicherte pCloud-Anmeldung aus GNOME verwenden' if de else
                                    'Use existing GNOME login for pCloud')

@@ -1207,9 +1207,13 @@ class OnlineDialog(QDialog):
         self.translate_name_fields(self.provider.currentData())
         self.cancel_button.setText(self.main.tr_key('cancel'))
         self.server_form.retranslate()
-        if self.provider.currentData() == 'webdav' and not self.connected_profile_id:
-            self.next_button.setText(self.main.tr_key('connection_connect'))
-            self.help.setText(self.main.tr_key('server_webdav_help'))
+        kind = self.provider.currentData()
+        if kind in ('ftp', 'webdav') and not self.connected_profile_id and not editing_login:
+            self.translate_server_prompt(kind)
+
+    def translate_server_prompt(self, kind):
+        self.next_button.setText(self.main.tr_key('connection_connect'))
+        self.help.setText(self.main.tr_key('server_ftp_warning' if kind == 'ftp' else 'server_webdav_help'))
 
     def translate_name_fields(self, kind):
         self.name.setPlaceholderText(self.main.tr_key('cloud_display_name' if kind in BROWSER_CLOUDS else 'server_name'))
@@ -1833,12 +1837,8 @@ class OnlineDialog(QDialog):
             self.next_button.setText(self.main.tr_key('icloud_connect'))
             self.update_icloud_sms_button()
             self.help.setText(self.main.tr_key('icloud_help').format(sms=self.main.tr_key('icloud_sms')))
-        elif kind == 'ftp':
-            self.next_button.setText(self.main.tr_key('connection_connect'))
-            self.help.setText(self.main.tr_key('server_ftp_warning'))
-        elif kind == 'webdav':
-            self.next_button.setText(self.main.tr_key('connection_connect'))
-            self.help.setText(self.main.tr_key('server_webdav_help'))
+        elif kind in ('ftp', 'webdav'):
+            self.translate_server_prompt(kind)
         else:
             self.next_button.setText('Verbinden und öffnen' if self.de else 'Connect and open')
             self.help.setText('Server, Benutzer und Anmeldung eingeben. SFTP ist verschlüsselt und unterstützt Passwort, SSH-Key und SSH-Agent. '

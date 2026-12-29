@@ -3473,14 +3473,23 @@ def test_ftp_warning_uses_selected_language_and_cancels_by_default(window, app):
 
     window.online_locations()
     dialog = window.online_dialog
+    dialog.start_new('ftp')
+    form = dialog.server_form
+    form.user.setText('fixture')
+    form.secret.setText('synthetic')
     for code, locale in desktop_locales().items():
         window.language = code
-        dialog.start_new('ftp')
+        dialog.retranslate_server_fields()
         labels = locale['messages']
         warning = labels['server_ftp_warning']
         assert 'SFTP' in warning and 'FTPS' in warning
         assert dialog.help.text() == warning
         assert dialog.next_button.text() == labels['connection_connect']
+        assert form.secret.text() == 'synthetic' and form.user.text() == 'fixture'
+        if os.name != 'nt':
+            assert form.secret.accessibleName() == labels['connection_password']
+            assert form.remember.text() == window.tr_key('server_keyring_credentials')
+        assert form.ca_certificate.accessibleName() == window.tr_key('server_ca')
         observed = []
 
         def inspect_prompt():
