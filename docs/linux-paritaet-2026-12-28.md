@@ -1524,3 +1524,39 @@ Dies ist ein lokaler Tastaturnachweis. Für REG-XP-052 und REG-XP-053
 unterscheidet sich die Linux-Auswahl mit Pfeiltasten vom beschriebenen
 Tab-Wechsel auf macOS. Die ursprünglichen Einzelaufnahmen auf dem externen
 Laufwerk waren beim Abgleich nicht verfügbar.
+
+### REG-XP-052 und REG-XP-053 mit Tab
+
+Die [Mac-Referenz](https://github.com/Niclas85/OpenCommander/blob/c6627c54c7c114661068d5af680e0cacd9558a14/ios/OpenCommander/TransferQueuePanel.swift#L99-L102)
+führt Tab und Umschalt+Tab zusätzlich zu den Pfeiltasten. Im Linux-Paket
+aus e923e923 verliess Tab den Kartenbereich. Ein neuer Qt-Test reproduzierte
+den Fokusverlust. Nach der [Korrektur](https://github.com/Niclas85/OpenCommander/commit/f3145f8c6f3084aa4ef96387ec19dd738f65cc9d)
+bestand er mit gefilterter Liste, Umlauf in beiden Richtungen, beiden
+Qt-Varianten von Umschalt+Tab, Leertaste und Escape. Die Tasten sind im
+Linux-Handbuch beschrieben.
+
+Paketcommit `c67163e99976201a05edd254cd933d908b88df36` mit identischem
+Git-Baum wie f3145f8c, Linux amd64 0.3.25rc15. SHA-256 des Archivs
+`cfefdb7b2315c9da5a6150c90189f7867747d15a2364fbd2dd6a71a328ae2302`.
+
+Vier frische Profile unter Xvfb und Openbox enthielten je drei pausierte
+Aufträge und einen abgeschlossenen. Strg+Umschalt+T fokussierte die erste
+Karte. Tab, Umschalt+Tab und erneut Tab erreichten die zweite, erste und
+zweite Karte. Die Messung bezog die obere Rahmenkante auf das Ende der
+Filterleiste. Mindestens 80 von 90 horizontal geprüften Pixeln trugen
+die Fokusfarbe, dunkel `#88baff`, hell `#185bb5`.
+
+| Fenster | Ansicht | Rahmenposition in Pixeln | SHA-256 der zweiten Aufnahme |
+| --- | --- | --- | --- |
+| 900x600 | Dunkel | 8 → 54 → 8 | `280360b1440656d0cdc5a592665d59f3b98a2c61c26834923a60be88e93cedf6` |
+| 900x600 | Hell | 8 → 54 → 8 | `261c0c881831e4a957184cc02045739528cc672ca3cb4c830a513aa3609085d4` |
+| 1366x768 | Dunkel | 8 → 54 → 8 | `d3268a53bb47203000908b1bea96b33758c5c8b32227cff0c08eb9c6df196969` |
+| 1366x768 | Hell | 8 → 54 → 8 | `767e4ffd410a2043852da53cb317afabf155a4f2d787501c8602cd0a22a36f7f` |
+
+Leertaste änderte nur den gespeicherten Aufklappzustand der zweiten Karte.
+Die Prüfung mit Python 3.12.3 verglich die vollständigen sortierten
+Journaleinträge sowie die SHA-256-Manifeste beider Ordner vor und nach
+der Bedienung und nach dem Beenden. Sie blieben gleich. Escape brachte den
+Fokus zurück in die Dateiliste. Alle vier Programmstarts endeten regulär.
+Damit sind die beiden Regressionen am aktuellen Paket nachgewiesen.
+Die übrigen Voraussetzungen von PROP-07 bleiben getrennt.
