@@ -1822,6 +1822,67 @@ def test_typed_path_opens_unicode_folder_file_url_and_archive_in_the_same_pane(w
     wait(app, lambda: left.listed_location == (original, None, ''))
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux symbolic links')
+def test_unicode_folder_alias_preserves_navigation_and_independent_pane(window, app):
+    from hashlib import sha256
+
+    left, right = window.panes
+    original = left.directory
+    target = original / 'Ziel 日本語'
+    child = target / 'Sous-dossier'
+    child.mkdir(parents=True)
+    visible, hidden = target / 'Öffentlich.txt', target / '.versteckt.txt'
+    visible.write_bytes(b'Visible test data')
+    hidden.write_bytes(b'Hidden test data')
+    expected = {p: sha256(p.read_bytes()).hexdigest() for p in (visible, hidden)}
+    alias = original / 'Ordnerverknüpfung 日本語'
+    alias.symlink_to(target, target_is_directory=True)
+    absent = original / 'Nicht vorhanden'
+    absent.symlink_to(original / 'Unbenutzter Zielname', target_is_directory=True)
+    marker = right.directory / 'QA control.txt'
+    marker.write_bytes(b'Other pane')
+    right.refresh()
+    wait(app, lambda: any(e.name == marker.name for e in right.model.entries))
+    row = next(row for row in range(right.proxy.rowCount()) if right.entry_at(right.proxy.index(row, 0)).name == marker.name)
+    right.table.selectRow(row)
+    other = right.location()
+    window.activate(right)
+    assert right.property('activePane') and not left.property('activePane')
+
+    def enter(path):
+        left.path_edit.setFocus()
+        left.path_edit.setText(str(path))
+        QTest.keyClick(left.path_edit, Qt.Key_Return)
+
+    enter(alias)
+    wait(app, lambda: left.listed_location == (alias, None, ''))
+    assert left.path_edit.text() == str(alias)
+    assert left.property('activePane') and not right.property('activePane')
+    if not window.hidden:
+        window.toggle_hidden()
+    wait(app, lambda: {e.name for e in left.model.entries} == {child.name, visible.name, hidden.name})
+    left.filter.setText('Öffentlich')
+    assert left.proxy.rowCount() == 1
+    assert left.entry_at(left.proxy.index(0, 0)).name == visible.name
+    left.filter.clear()
+    entry = next(e for e in left.model.entries if e.name == child.name)
+    left.open_entry(entry)
+    wait(app, lambda: left.listed_location == (alias / child.name, None, ''))
+    left.up()
+    wait(app, lambda: left.listed_location == (alias, None, ''))
+    left.travel(-1)
+    wait(app, lambda: left.listed_location == (alias / child.name, None, ''))
+    left.travel(1)
+    wait(app, lambda: left.listed_location == (alias, None, ''))
+    state = left.navigation[:], left.nav_index
+    enter(absent)
+    wait(app, lambda: window.status.text() == window.tr_key('path_missing'))
+    assert left.directory == alias and (left.navigation, left.nav_index) == state
+    assert right.location() == other and [e.path for e in right.selected()] == [marker]
+    assert marker.read_bytes() == b'Other pane'
+    assert all(sha256(path.read_bytes()).hexdigest() == digest for path, digest in expected.items())
+
+
 def test_rejected_typed_path_keeps_confirmed_location_selection_and_history(window, app, monkeypatch):
     from opencommander import desktop
 

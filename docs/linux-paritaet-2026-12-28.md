@@ -267,6 +267,23 @@ Konten desselben Dienstes und die getrennten Wege zur Reparatur einer
 Verbindung und zum erneuten Speichern. Diese Zusatzprüfung ändert keine
 Bewertung der 191 Hauptfälle.
 
+## Ordnerverknüpfung bei hoher Skalierung
+
+**REG-NAV-01.** Im Ubuntu-Paket öffnete ein Unicode-Verknüpfungspfad den eigenen Ordner. Versteckte und sichtbare Datei, Filter, Unterordner, übergeordneter Ordner und Verlauf bestätigt. Eine getrennte Verknüpfung ohne vorhandenes Ziel zeigte den Fehler und erhielt den letzten gültigen Pfad. Der andere Dateibereich blieb unverändert. Die Prüfsummen beider Dateien und der unabhängigen
+Kontrolldatei blieben identisch.
+
+Der Qt-Quelltest und die eingebetteten Module aus Linux x86_64
+`bd13adea6fb61c3ba50b3de2a7b1a04242227951` bestanden unter Ubuntu X11 bei
+1366 × 768 und 200 Prozent Qt-Skalierung. Paket-SHA-256 `470e873c0446301d3122f91313482bcd28f435f7d8d9d9a8e296023560e72727`.
+Der zusätzliche Paketlauf bestätigte auch den Wechsel des aktiven
+Rahmens. Die Orte-Leiste hatte eine eigene sichtbare Scrollspur.
+Nach Scrollen zur Leiste liess sich ihr Griff im sichtbaren Fenster ziehen.
+Der Lauf verwendete ausschliesslich lokale Testdateien. Das Verhalten
+einer Verknüpfung auf einer physischen SMB-Freigabe wurde hier nicht geprüft.
+
+- `alias-navigation.png` · SHA-256 `c47874aee4e41561bf8affc1178760aac480642d862060d4dddfd1cc528baf40`
+- `alias-and-scrollbar.png` · SHA-256 `a602d6f2fc21c0f0dd725b60073ef9bfb89a086109bd0203f95b879b2f73ec2b`
+
 ## pCloud-Konten in zwei Regionen
 
 Der Qt-Nachtest verwendet ein EU-Profil und ein USA-Profil mit getrennten
