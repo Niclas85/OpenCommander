@@ -1560,3 +1560,44 @@ der Bedienung und nach dem Beenden. Sie blieben gleich. Escape brachte den
 Fokus zurück in die Dateiliste. Alle vier Programmstarts endeten regulär.
 Damit sind die beiden Regressionen am aktuellen Paket nachgewiesen.
 Die übrigen Voraussetzungen von PROP-07 bleiben getrennt.
+
+### REG-KEY-01 und REG-KEY-02
+
+[GitHub 32abf93e](https://github.com/Niclas85/OpenCommander/commit/32abf93ed77e7d7eaf871754da30df7c669d4033),
+lokal `a17dd72bc4c01524be588b08e4c133d379026107`, Linux amd64 0.3.25rc15.
+SHA-256 des entpackten Testarchivs
+`53cccabfb4266712d8a38ea8fe6e3fe468b3595d716e166638ee6c569b5cb66d`.
+Nur die Testdatei linux/tests/test_ui.py änderte sich nach dem Bau.
+Die Prüfläufe verwendeten separate Profile in Xvfb mit Openbox bei 1440 × 900.
+
+**REG-KEY-01, Paket.** F2 und Escape liessen die ausgewählte Textdatei
+und die leere Historie unverändert. F1 öffnete die Hilfe. Weder dort noch
+im Suchfeld öffnete F2 einen Dateidialog. Ein Klick in die Dateiliste
+erlaubte das Umbenennen mit F2 bei geöffneter Hilfe. Strg+Z stellte
+Dateinamen, Inhalt und leere Historie wieder her. Die Suche nach OneDrive
+zeigte Treffer 1 von 10. Nach erneutem Klick in die Liste brachte F1
+dieselbe X11-Fenster-ID zurück. Escape schloss die Hilfe.
+
+**REG-KEY-02, Paket.** Strg+I zeigte den Ordner zunächst ohne rekursive
+Grösse. Tab und Umschalt+Tab wechselten zwischen Berechnen und Schliessen.
+Im hellen und dunklen Modus zeigte die fokussierte Schaltfläche jeweils
+1276 Pixel in der Fokusfarbe im oberen Messstreifen. Enter und nach dem
+erneuten Öffnen die Leertaste ergaben jeweils 555 Bytes aus zwei Dateien
+mit 187 und 368 Bytes. Schliessen mit Enter sowie Escape gaben den Fokus
+an die Dateiliste zurück. Die Dateiinhalte blieben unverändert.
+
+**REG-KEY-02, Qt und simulierte Anbieterantworten.** Vor der Korrektur
+brach ein zweites Enter die laufende Grössenberechnung ab. Nun bleibt
+Berechnen deaktiviert und ein eigener Abbrechen-Knopf steht bereit.
+Der OneDrive-Test startete für die verzögerte Unterordnerabfrage einen
+echten lokalen Leseprozess. Das zweite Enter löste weder einen Abbruch
+noch einen weiteren Abruf aus. Escape beendete den Prozess. Nach erneutem
+Öffnen ergab die simulierte Antwort 555 Bytes und zwei Dateien.
+Der lokale Abbruch über die Schaltfläche bestand ebenfalls.
+
+Die ergänzenden Qt-Tests prüften die angeklickte Datei bei vorheriger
+anderer Auswahl, frische Metadaten, fehlende Angaben und die Zurückweisung
+geänderter Anbieter-IDs oder Typen. Insgesamt bestanden zwölf gezielte
+Qt-Fälle. Fünf davon hatten anfangs deutsche Meldungen trotz englischer
+Prozesssprache erwartet. Die sprachgebundenen Tests wählen jetzt Deutsch.
+Es wurde kein neues Live-Konto eingerichtet.
