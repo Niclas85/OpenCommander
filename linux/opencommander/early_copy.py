@@ -1,4 +1,5 @@
 """Overlap local inventory with bounded, private target-volume writes."""
+import errno
 import os
 from pathlib import Path
 import stat
@@ -145,13 +146,26 @@ class NamedEarlyCopy(EarlyCopy):
         return os.open(name, flags, 0o600, dir_fd=self.descriptor), name
 
     def link_prefix(self, output, name, parent, target):
-        from .operations import rename_new
+        from .operations import SafetyError, rename_new
 
         current = os.stat(name, dir_fd=self.descriptor, follow_symlinks=False)
         if identity(current) != identity(os.fstat(output.fileno())):
             raise OSError('Private copy prefix changed')
-        rename_new(Path(f'/proc/self/fd/{self.descriptor}') / name,
-                   Path(f'/proc/self/fd/{parent}') / target, allow_provider_fallback=False)
+        try:
+            rename_new(Path(f'/proc/self/fd/{self.descriptor}') / name,
+                       Path(f'/proc/self/fd/{parent}') / target, allow_provider_fallback=False)
+            return
+        except OSError as error:
+            if error.errno not in (errno.EINVAL, errno.ENOSYS, errno.EOPNOTSUPP):
+                raise
+        # NTFS-3G can link a regular file exclusively even when it cannot
+        # perform an exclusive rename. Both names remain inside staging.
+        os.link(name, target, src_dir_fd=self.descriptor, dst_dir_fd=parent, follow_symlinks=False)
+        try:
+            os.unlink(name, dir_fd=self.descriptor)
+        except OSError as error:
+            raise SafetyError('Kopierzwischenstand konnte nicht übernommen werden / '
+                              'Could not adopt the staged copy prefix') from error
 
     def close(self):
         try:

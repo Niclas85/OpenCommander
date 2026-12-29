@@ -2676,22 +2676,35 @@ def test_inventory_overlaps_anonymous_copy(fixture, monkeypatch, action):
 
 
 @pytest.mark.skipif(sys.platform != 'linux', reason='Linux NTFS inventory staging')
-@pytest.mark.parametrize('action', ['finish', 'pause', 'discard', 'change'])
-def test_ntfs_inventory_uses_journaled_prefix(fixture, monkeypatch, action):
-    from opencommander import early_copy, resumable_copy
+@pytest.mark.parametrize('action,filesystem_type', [
+    ('finish', 'ntfs3'), ('pause', 'ntfs3'), ('discard', 'ntfs3'), ('change', 'ntfs3'),
+    ('finish', 'fuseblk'),
+])
+def test_ntfs_inventory_uses_journaled_prefix(fixture, monkeypatch, action, filesystem_type):
+    from opencommander import early_copy, filesystem, operations, resumable_copy
 
     engine, source, target = fixture
     first = source / 'large.bin'
     first.write_bytes(b'A' * 1048593)
     (source / 'small.txt').write_bytes(b'control')
-    mounted = dict(root=str(target), filesystem='ntfs3', device='qa')
+    mounted = dict(root=str(target), filesystem=filesystem_type, device='qa')
     real_identity = resumable_copy.mount_identity
+    real_rename = operations.rename_new
+    exclusive_renames = []
 
     def target_mount(path):
         return mounted if path == target else real_identity(path)
 
+    def rename(source, destination, *, allow_provider_fallback=True):
+        if not allow_provider_fallback and filesystem_type == 'fuseblk':
+            exclusive_renames.append(source)
+            raise OSError(errno.EINVAL, 'NTFS-FUSE does not support exclusive rename')
+        return real_rename(source, destination, allow_provider_fallback=allow_provider_fallback)
+
     monkeypatch.setattr(resumable_copy, 'mount_identity', target_mount)
     monkeypatch.setattr(early_copy, 'mount_identity', target_mount)
+    monkeypatch.setattr(filesystem, 'block_properties', lambda _device: {'ID_FS_TYPE': 'ntfs'})
+    monkeypatch.setattr(operations, 'rename_new', rename)
     job = engine.transfers.create([source], target, 'keep')
     seen = []
 
@@ -2730,6 +2743,7 @@ def test_ntfs_inventory_uses_journaled_prefix(fixture, monkeypatch, action):
     assert (target / source.name / first.name).read_bytes() == first.read_bytes()
     assert (target / source.name / 'small.txt').read_bytes() == b'control'
     assert not engine.transfers.jobs()
+    assert len(exclusive_renames) == (1 if filesystem_type == 'fuseblk' else 0)
 
 
 @pytest.mark.parametrize('number', [errno.EOPNOTSUPP, errno.EIO, errno.ENOSPC, errno.EACCES])

@@ -483,18 +483,20 @@ def has_stable_publication_inode(directory):
     return bool(mount and mount['filesystem'].casefold() in supported)
 
 
-def supports_inventory_source(directory):
+def is_ntfs_mount(mount):
     from .filesystem import NTFS_FUSE, block_properties
 
-    mount = local_copy_mount(directory)
-    if not mount:
-        return False
     kind = mount['filesystem'].casefold()
+    return (kind in ('ntfs3', *NTFS_FUSE)
+            or (kind == 'fuseblk' and block_properties(mount['device']).get('ID_FS_TYPE') == 'ntfs'))
+
+
+def supports_inventory_source(directory):
+    mount = local_copy_mount(directory)
     # Inventory reads check the opened file's identity and compare its bytes
     # again before adopting the prefix. They do not require a durable
     # publication receipt on the source volume.
-    return (kind in LOCAL_LINK_FILESYSTEMS or kind in ('ntfs3', *NTFS_FUSE)
-            or (kind == 'fuseblk' and block_properties(mount['device']).get('ID_FS_TYPE') == 'ntfs'))
+    return bool(mount and (mount['filesystem'].casefold() in LOCAL_LINK_FILESYSTEMS or is_ntfs_mount(mount)))
 
 
 def publication_receipt(engine, job, index, stage, target, *, replacing=False):
@@ -1266,7 +1268,7 @@ def transfer(engine, identifier):
                     from .early_copy import EarlyCopy
                     engine.early_copy = EarlyCopy(directory, engine.cancel, source_device)
                 elif (job['conflict'] == 'keep' and not job.get('replacements') and
-                      (mount := local_copy_mount(directory)) and mount['filesystem'] == 'ntfs3'):
+                      (mount := local_copy_mount(directory)) and is_ntfs_mount(mount)):
                     from .early_copy import prepare_named
                     engine.early_copy = prepare_named(store, job, directory, mount, engine.cancel, source_device)
             totals = ({sources[0]: tuple(job['legacy_totals'])} if job.get('legacy_totals') is not None
