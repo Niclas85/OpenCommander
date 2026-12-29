@@ -243,5 +243,215 @@
       "02-folder/b.bin": "c18d1987b69b19a26108580fafed924aa44ee7db5c4e5da16f376e11240eb5a0"
     }
   },
-  "packaged_elf_sha256": "5728c3a28f694dfe39a167e05dd6581eee22a639deb1710e6aa37a399b2e7d7e"
+  "packaged_elf_sha256": "5728c3a28f694dfe39a167e05dd6581eee22a639deb1710e6aa37a399b2e7d7e",
+  "after_fix": {
+    "status": "passed",
+    "package_commit": "b13196dd576c6a87bd532e4dee97af0afae266e5",
+    "package_sha256": "fffa56d9dd18c5e61d36960a1243032f8c12c721cb620a045ad3aeed1a1aa7cd",
+    "packaged_elf_sha256": "e60d0380a6b8395de7883e611c5fcf00ade80fbac540d75cb72fc909306d12cf",
+    "package_smoke_passed": true,
+    "focused_tests_passed": 21,
+    "local": {
+      "active": {
+        "bytes": 1179648,
+        "files": 1,
+        "files_total": 2,
+        "name": "b.bin",
+        "percent": 18,
+        "phase": "copying",
+        "status": "running",
+        "total": 6422528,
+        "visible_file_count": [
+          1,
+          2
+        ]
+      },
+      "after_resume_fuse_reads": {
+        "02-folder/a.bin": [],
+        "02-folder/b.bin": []
+      },
+      "approved_configuration_unchanged": true,
+      "before_resume_fuse_reads": {
+        "02-folder/a.bin": [
+          [
+            0,
+            131072
+          ]
+        ],
+        "02-folder/b.bin": [
+          [
+            0,
+            1048576
+          ],
+          [
+            1048576,
+            1048576
+          ],
+          [
+            2097152,
+            1048576
+          ],
+          [
+            3145728,
+            1048576
+          ],
+          [
+            4194304,
+            1048576
+          ],
+          [
+            5242880,
+            1048576
+          ]
+        ]
+      },
+      "cache_removed_at_completion": true,
+      "cache_retained_while_paused": true,
+      "case": "REG-CLOUD-22",
+      "extra_provider_cat_commands": 0,
+      "final": {
+        "bytes": 6422528,
+        "files": 2,
+        "files_total": 2,
+        "name": "",
+        "percent": 100,
+        "phase": "complete",
+        "status": "complete",
+        "total": 6422528,
+        "visible_file_count": [
+          2,
+          2
+        ]
+      },
+      "history_count_complete": 1,
+      "history_count_paused": 0,
+      "mount_closed": true,
+      "owned_fixture_cleanup": true,
+      "paused": {
+        "bytes": 2228224,
+        "files": 1,
+        "files_total": 2,
+        "name": "b.bin",
+        "percent": 34,
+        "phase": "copying",
+        "status": "paused",
+        "total": 6422528,
+        "visible_file_count": [
+          1,
+          2
+        ]
+      },
+      "same_job": true,
+      "scope": "real OneDrive via managed FUSE and extracted package Qt modules, local target",
+      "stable_provider_ids_and_hashes": true,
+      "status": "observed",
+      "unmodified_local_control": true,
+      "verified_sha256": {
+        "02-folder/a.bin": "c1f8bc919739b58f0734d9b26f16b10fc56f42083206db3f506bf91e0238301a",
+        "02-folder/b.bin": "c18d1987b69b19a26108580fafed924aa44ee7db5c4e5da16f376e11240eb5a0"
+      }
+    },
+    "smb": {
+      "active": {
+        "bytes": 1179648,
+        "files": 1,
+        "files_total": 2,
+        "name": "b.bin",
+        "percent": 18,
+        "phase": "copying",
+        "status": "running",
+        "total": 6422528,
+        "visible_file_count": [
+          1,
+          2
+        ]
+      },
+      "after_resume_fuse_reads": {
+        "02-folder/a.bin": [],
+        "02-folder/b.bin": []
+      },
+      "approved_configuration_unchanged": true,
+      "before_resume_fuse_reads": {
+        "02-folder/a.bin": [
+          [
+            0,
+            131072
+          ]
+        ],
+        "02-folder/b.bin": [
+          [
+            0,
+            1048576
+          ],
+          [
+            1048576,
+            1048576
+          ],
+          [
+            2097152,
+            1048576
+          ],
+          [
+            3145728,
+            1048576
+          ],
+          [
+            4194304,
+            1048576
+          ],
+          [
+            5242880,
+            1048576
+          ]
+        ]
+      },
+      "cache_removed_at_completion": true,
+      "cache_retained_while_paused": true,
+      "case": "REG-CLOUD-22",
+      "extra_provider_cat_commands": 0,
+      "final": {
+        "bytes": 6422528,
+        "files": 2,
+        "files_total": 2,
+        "name": "",
+        "percent": 100,
+        "phase": "complete",
+        "status": "complete",
+        "total": 6422528,
+        "visible_file_count": [
+          2,
+          2
+        ]
+      },
+      "history_count_complete": 1,
+      "history_count_paused": 0,
+      "mount_closed": true,
+      "owned_fixture_cleanup": true,
+      "paused": {
+        "bytes": 2228224,
+        "files": 1,
+        "files_total": 2,
+        "name": "b.bin",
+        "percent": 34,
+        "phase": "copying",
+        "status": "paused",
+        "total": 6422528,
+        "visible_file_count": [
+          1,
+          2
+        ]
+      },
+      "same_job": true,
+      "scope": "real OneDrive via managed FUSE and extracted package Qt modules, private loopback SMB2 destination, verified on the server",
+      "smb_fixture_closed": true,
+      "stable_provider_ids_and_hashes": true,
+      "status": "observed",
+      "unmodified_local_control": true,
+      "verified_sha256": {
+        "02-folder/a.bin": "c1f8bc919739b58f0734d9b26f16b10fc56f42083206db3f506bf91e0238301a",
+        "02-folder/b.bin": "c18d1987b69b19a26108580fafed924aa44ee7db5c4e5da16f376e11240eb5a0"
+      }
+    },
+    "content_reads_scope": "App worker reads on the scoped OneDrive FUSE mount and app rclone cat invocations. Metadata traffic was outside the count."
+  }
 }

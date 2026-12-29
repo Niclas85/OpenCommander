@@ -5511,3 +5511,20 @@ zweiten Datei danach nochmals am Dateianfang. Die Messung erfasste
 Leseaufrufe am Mount. Die Zahl der HTTP-Anfragen bleibt offen.
 [Fehlerbeleg](linux-nachweise-2026-12-28/reg-cloud-22-onedrive-resume-baseline.json) ·
 [Paketnachweis](linux-nachweise-2026-12-28/reg-cloud-22-onedrive-resume.json).
+
+Paket `b13196dd` behält die fertig eingelesene Quelldatei während
+des Schreibens in einem privaten temporären Auftragsverzeichnis.
+Beim Fortsetzen prüft es die schon geschriebenen Zielbytes gegen
+diese Datei. Der vollständige Inhalt muss zum gespeicherten
+SHA-256-Wert passen. Nach Abschluss wird die Zwischenkopie entfernt.
+
+Der Nachtest auf das lokale Ziel und die private SMB2-Freigabe
+bestätigte jeweils 1 von 2 Dateien bei 34 Prozent während der
+Pause, keinen Historieneintrag in der Pause und danach 2 von 2
+Dateien bei 100 Prozent mit genau einem Eintrag. Beide
+Zielprüfsummen und die Anbieter-IDs stimmten. Beim Fortsetzen
+las der Kopierauftrag keine der beiden Dateien über FUSE erneut
+und startete keinen zusätzlichen Anbieter-Download per rclone.
+21 gezielte Quelltests und die Prüfung des gebauten Pakets bestanden.
+REG-CLOUD-22 ist abgeschlossen.
+[Nachtest](linux-nachweise-2026-12-28/reg-cloud-22-onedrive-resume.json).
