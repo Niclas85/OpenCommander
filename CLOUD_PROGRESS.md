@@ -2,9 +2,13 @@
 
 ## 29. Dezember 2026
 
+[Suche und Ordnervergleich](docs/linux-paritaet-2026-12-28.md#suche-und-ordnervergleich)
+belegt TOOLS-01 und TOOLS-04 einschliesslich Google-Dokument und
+WebDAV-FUSE-Nachprüfung. TOOLS-02 bleibt teilweise belegt.
+
 [Umbenennen und Rückgängig](docs/linux-paritaet-2026-12-28.md#umbenennen-und-rückgängig)
 belegt TOOLS-05, TOOLS-06 und TOOLS-08. TOOLS-07 und FILE-17 bleiben
-teilweise offen. Der aktuelle Abgleich umfasst 104 von 191 Hauptfällen.
+teilweise offen. Der aktuelle Abgleich umfasst 106 von 191 Hauptfällen.
 Der historische Ubuntu-Stand bleibt separat erhalten.
 
 [Anmeldung und Laufwerkswahl](docs/linux-paritaet-2026-12-28.md#anmeldung-und-laufwerkswahl)

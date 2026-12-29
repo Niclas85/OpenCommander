@@ -2282,3 +2282,37 @@ zum jeweiligen früheren Lauf. Die Zuordnung ist kein erneuter Live-Lauf.
   erste Bestätigung. Die Auflösung nach 15 veralteten HEAD-Antworten mit
   insgesamt zwei MOVE für Hin- und Rückweg gelang am HTTPS-Testdienst.
   Ein solcher verzögerter Abschluss beim echten Anbieter ist weiter offen.
+
+## Suche und Ordnervergleich
+
+Der [Belegindex](linux-suche-vergleich-2026-12-29.json) bündelt 33 bestehende
+Berichte. Neun verknüpfte Eingangsbelege sowie je drei GUI-Protokolle
+und Screenshots der Suchgrenze stimmen mit den hinterlegten SHA-256 überein.
+
+* **TOOLS-01**. Lokale Paketläufe und Qt-Tests belegen Pfad und file:-URL,
+  Teilnamen, Wildcards, Schreibweise, versteckte Dateien, sichtbaren Pfad,
+  Klick und Eingabetaste. Dateien werden im ursprünglichen Bereich markiert.
+  Geänderte Suchpfade, verschachtelte Treffer, Ordner und veraltete Treffer
+  sind für direkte Online-Orte belegt. Drive umfasst auch das native Dokument.
+  Der JUnit-Beleg für f95c2eb bestätigt die Ablehnung des ersetzten lokalen
+  Ordners.
+* **TOOLS-02** bleibt teilweise belegt. Nach dem ersten Zeitlimit zeigte
+  das Paket 22470dff bei 100 000 Einträgen genau den erwarteten Treffer,
+  bei 100 001 die Grenzmeldung ohne Treffer. Der frühere Linktest ergab nur
+  den physischen Treffer. Der lokale Abbruch mit 18 001 Einträgen, der
+  unlesbare Ordner, Online-Abbruch und reduzierte Anbietergrenze sind
+  separat belegt. Der Linktausch während der Suche bleibt ausgenommen.
+* **TOOLS-04**. Die Paketläufe decken lokale und dienstübergreifende
+  Vergleiche mit Dropbox, pCloud EU, OneDrive und Drive einschliesslich
+  nativem Export gegen OneDrive ab. Gleich grosse abweichende Dateien,
+  Abbruch beim Lesen und vor der Anzeige, Lesefehler und geänderte Einträge
+  wurden unterschieden. Der pCloud-Nachtest bestätigt den Ordneraustausch
+  anhand zweier verschiedener IDs. Ein lokaler Austausch verwarf die
+  Ergebnisse. Im früheren WebDAV-Lauf war trotz ausgetauschtem Ordner
+  «Gleich» erschienen. Der private FUSE-Nachtest 090ec86f meldete bei
+  unverändertem Ordnerstempel «Incomplete», erklärte die Einschränkung
+  und zeigte keinen Gleichheitsbefund. Die Prüfsummen blieben erhalten.
+
+Die zusätzliche iCloud-Variante von TOOLS-01 und TOOLS-04 bleibt offen.
+Die Matrix verlangt für die Suche einen direkten Ort und für den Vergleich
+zwei Cloud-Ordner, jeweils mit zusätzlichem Drive-Dokument.
