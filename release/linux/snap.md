@@ -140,6 +140,15 @@ bis zum Ende ab. PipeWire bestätigte den aktiven Wiedergabestream.
 Auch der öffentliche Download der stabilen Revision entsprach dem
 veröffentlichten Paket bytegenau.
 
+### Revision 5 vom 30. Dezember 2026
+
+Der Store hat das bereits geprüfte amd64-Snap `0.3.25rc15` als Revision
+`5` angenommen. Es ist in `latest/stable` und `latest/edge` verfügbar.
+SHA-256
+`be3d3a91ff988b074b0ab0922ad9a02b3976f294c34af48e81d75e781ec1d699`.
+Der vorhandene Dialognachweis steht unter [Neue Cloud-Orte](#neue-cloud-orte).
+Die Veröffentlichung umfasste den Upload und die Prüfung der Kanalzuordnung.
+
 ## Privater Schlüsselbundtest vom 28. Dezember 2026
 
 Dieser Entwicklungsstand ist nicht im Store veröffentlicht. Für den Zugriff
