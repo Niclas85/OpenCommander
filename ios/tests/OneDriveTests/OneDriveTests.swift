@@ -1058,7 +1058,26 @@ final class MockMicrosoft: URLProtocol {
         print("PASS OneDrive production 128 MiB image and 2 GiB video preview boundaries; oversized list and refreshed metadata request no content")
     }
 
+    @MainActor static func checkCapacity() async throws {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [MockMicrosoft.self]
+        let session = URLSession(configuration: config)
+        defer { session.invalidateAndCancel() }
+        MockMicrosoft.handler = { request in
+            if request.url?.host == "login.microsoftonline.com" {
+                return (200, #"{"access_token":"fixture","refresh_token":"fixture","expires_in":3600}"#)
+            }
+            check(request.httpMethod == "GET" && request.url?.path == "/v1.0/me/drive" &&
+                  request.url?.query == "$select=quota", "Expected just the quota")
+            return (200, #"{"quota":{"remaining":0,"used":55,"total":55}}"#)
+        }
+        let client = OneDriveClient(clientID: UUID().uuidString, session: session, store: MemoryTokens())
+        let quota = try await client.capacity()
+        check(quota.free == 0 && quota.used == 55 && quota.total == 55, "OneDrive full quota")
+        print("PASS native OneDrive account capacity")
+    }
     @MainActor static func main() async throws {
+        try await checkCapacity()
         if CommandLine.arguments.count == 1 || CommandLine.arguments.dropFirst().elementsEqual(["--file-confirmation-only"]) {
             let filenames = (1...500).map { "Fixture \($0) " + String(repeating: "界", count: 60) + "\nchild.txt" }
             let summary = FileConfirmationSummary.message(for: filenames, name: { $0 })

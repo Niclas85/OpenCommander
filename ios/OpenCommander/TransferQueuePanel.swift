@@ -228,7 +228,24 @@ final class TransferQueuePanel: UIViewController {
 
         let spacer = UIView()
         spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        let topRow = UIStackView(arrangedSubviews: [title, concurrency, selector, spacer, retrySave, done])
+        let checks = UIButton(type: .system)
+        checks.accessibilityIdentifier = "TransferNTFSChecks"
+        let label = L10n.get("transfer_ntfs_checks")
+        checks.accessibilityLabel = label
+        checks.toolTip = label
+        checks.setImage(UIImage(systemName: "checkmark.shield"), for: .normal)
+        checks.setImage(UIImage(systemName: "checkmark.shield.fill"), for: .selected)
+        let key = DurableTransferQueue.extraNTFSChecksKey
+        checks.isSelected = UserDefaults.standard.bool(forKey: key)
+        checks.showsMenuAsPrimaryAction = true
+        checks.menu = UIMenu(children: [UIDeferredMenuElement.uncached { [weak checks] complete in
+            let enabled = UserDefaults.standard.bool(forKey: key)
+            complete([UIAction(title: label, state: enabled ? .on : .off) { _ in
+                UserDefaults.standard.set(!enabled, forKey: key)
+                checks?.isSelected = !enabled
+            }])
+        }])
+        let topRow = UIStackView(arrangedSubviews: [title, concurrency, selector, checks, spacer, retrySave, done])
         topRow.spacing = 10; topRow.alignment = .center
 
         filterControl.selectedSegmentIndex = 0
@@ -590,7 +607,8 @@ final class TransferQueuePanel: UIViewController {
             refs.error.isHidden = false
             refs.error.text = notice
             refs.error.textColor = .systemOrange
-        } else if job.engine == "nas-exclusive", job.staging != nil, job.state != .completed, job.filePayloadDiscarded != true {
+        } else if job.engine == "nas-exclusive", job.staging != nil,
+                  [.paused, .cancelled, .failed].contains(job.state), job.filePayloadDiscarded != true {
             refs.error.isHidden = false
             refs.error.text = L10n.get("transfer_target_partial") + (refs.error.text.map { "\n" + $0 } ?? "")
             refs.error.textColor = .systemOrange

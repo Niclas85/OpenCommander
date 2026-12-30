@@ -974,6 +974,8 @@ if CommandLine.arguments.last == "--fskit-publication" {
             earlyProgress: { _ in if first == nil { first = ProcessInfo.processInfo.systemUptime - start } })
         let paused = try NASExclusiveCopy.resume(stage, control: { .pause })
         precondition(first != nil && paused == .paused && !fm.fileExists(atPath: target.path))
+        let plan = try NASExclusiveCopy.inspect(stage)
+        precondition(plan.streamlinedNTFS == true && plan.entries.filter { $0.preparedBytes != nil }.count == 4)
         let completed = try NASExclusiveCopy.resume(stage)
         precondition(completed == .completed)
         for n in 0..<20 {
@@ -981,12 +983,121 @@ if CommandLine.arguments.last == "--fskit-publication" {
             precondition(data == Data(repeating: UInt8(n), count: 8192))
         }
         print("PASS early NTFS 20 files pause, resume, exact bytes, first write ms", Int(first! * 1000))
+        // Interrupt while several metadata completions are still buffered.
+        // The on-disk chain must be replayable without trusting unsaved work.
+        let replay = volume.appendingPathComponent("Replay NTFS")
+        let replayStage = try NASExclusiveCopy.create(source: many, target: replay, journalParent: volume)
+        var dateWrites = 0
+        enum InjectedStop: Error { case interrupted }
+        do {
+            _ = try NASExclusiveCopy.resume(replayStage, fault: { point in
+                if case .writingTargetDates = point {
+                    dateWrites += 1
+                    if dateWrites == 5 { throw InjectedStop.interrupted }
+                }
+            })
+            fatalError("Missing metadata interruption")
+        } catch InjectedStop.interrupted {}
+        let saved = try NASExclusiveCopy.inspect(replayStage)
+        precondition(saved.entries.allSatisfy { $0.metadataApplied != true })
+        let replayResult = try NASExclusiveCopy.resume(replayStage)
+        precondition(replayResult == .completed)
+        let final = try NASExclusiveCopy.inspect(replayStage)
+        precondition(final.entries.allSatisfy { $0.complete && $0.metadataApplied == true })
+        for n in 0..<20 {
+            let data = try Data(contentsOf: replay.appendingPathComponent(String(n)))
+            precondition(data == Data(repeating: UInt8(n), count: 8192))
+        }
+        print("PASS NTFS replays interrupted metadata batch and commits all checks before success")
         let cancelledTarget = volume.appendingPathComponent("Cancelled NTFS")
         let pending = try NASExclusiveCopy.create(source: many, target: cancelledTarget,
             journalParent: volume, earlyProgress: { _ in })
         let stopped = try NASExclusiveCopy.resume(pending, control: { .cancel }, discardCancelledPayload: true)
         precondition(stopped == .cancelled && !fm.fileExists(atPath: cancelledTarget.path))
         print("PASS early NTFS cancellation without public output")
+        let strict = volume.appendingPathComponent("Extra verification")
+        let strictStage = try NASExclusiveCopy.create(source: many, target: strict, journalParent: volume,
+            extraNTFSChecks: true, earlyProgress: { _ in })
+        let strictPlan = try NASExclusiveCopy.inspect(strictStage)
+        precondition(strictPlan.streamlinedNTFS == nil && strictPlan.entries.filter { $0.preparedBytes != nil }.count == 20)
+        let strictResult = try NASExclusiveCopy.resume(strictStage)
+        precondition(strictResult == .completed)
+        for n in 0..<20 {
+            let data = try Data(contentsOf: strict.appendingPathComponent(String(n)))
+            precondition(data == Data(repeating: UInt8(n), count: 8192))
+        }
+        print("PASS additional NTFS verification and exact bytes")
+    }
+    do {
+        let input = root.appendingPathComponent("Checkpoint source")
+        try fm.createDirectory(at: input, withIntermediateDirectories: false)
+        let payload = Data(repeating: 42, count: 4 * 1024 * 1024 + 17)
+        try payload.write(to: input.appendingPathComponent("payload"))
+        let output = volume.appendingPathComponent("Checkpoint copy")
+        let stage = try NASExclusiveCopy.create(source: input, target: output, journalParent: volume)
+        var pause = false
+        let paused = try NASExclusiveCopy.resume(stage, control: { pause ? .pause : .proceed },
+            progress: { if $0 > 0 { pause = true } })
+        let checkpoint = try NASExclusiveCopy.inspect(stage)
+        precondition(paused == .paused && checkpoint.entries.last?.offset == 4 * 1024 * 1024)
+        let resumed = try NASExclusiveCopy.resume(stage)
+        let bytes = try Data(contentsOf: output.appendingPathComponent("payload"))
+        precondition(resumed == .completed && bytes == payload)
+        print("PASS NTFS folder resumes after a 4 MiB checkpoint")
+
+        let corrupt = volume.appendingPathComponent("Changed copy")
+        let second = try NASExclusiveCopy.create(source: input, target: corrupt, journalParent: volume)
+        var altered = false
+        do {
+            _ = try NASExclusiveCopy.resume(second, fileProgress: { done, _ in
+                guard done == 1 && !altered else { return }
+                let handle = try! FileHandle(forWritingTo: corrupt.appendingPathComponent("payload"))
+                try! handle.write(contentsOf: Data([0]))
+                try! handle.close()
+                altered = true
+            })
+            fatalError("Changed NTFS output accepted")
+        } catch NASExclusiveCopy.Failure.changedTarget { precondition(altered) }
+        print("PASS final NTFS readback rejects a changed destination")
+    }
+    do {
+        let input = root.appendingPathComponent("Portable source")
+        let output = volume.appendingPathComponent("Portable copy")
+        let folder = input.appendingPathComponent("folder? ")
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        let pairs = [("plain", "plain"), ("._plain", "%2E_plain"), ("a?", "a%3F"),
+                     ("a%3F", "a%253F"), ("text\"", "text%22"), ("file.", "file%2E")]
+        for (n, pair) in pairs.enumerated() {
+            try Data(repeating: UInt8(n), count: 4096).write(to: folder.appendingPathComponent(pair.0))
+        }
+        // Empty leaves have no prefilled private prefix. They should be
+        // claimed under their final names without a temporary hard link.
+        for n in 0..<8 { try Data().write(to: folder.appendingPathComponent("empty-\(n)")) }
+        precondition(chflags(folder.appendingPathComponent("._plain").path, UInt32(UF_HIDDEN)) == 0)
+        let pending = try NASExclusiveCopy.create(source: input, target: output, journalParent: volume,
+                                                  earlyProgress: { _ in })
+        let paused = try NASExclusiveCopy.resume(pending, control: { .pause })
+        let finished = try NASExclusiveCopy.resume(pending)
+        precondition(paused == .paused && finished == .completed)
+        for (n, pair) in pairs.enumerated() {
+            let original = try Data(contentsOf: folder.appendingPathComponent(pair.0))
+            let result = try Data(contentsOf: output.appendingPathComponent("folder%3F%20").appendingPathComponent(pair.1))
+            precondition(result == original && original == Data(repeating: UInt8(n), count: 4096))
+        }
+        for n in 0..<8 {
+            let empty = try Data(contentsOf: output.appendingPathComponent("folder%3F%20/empty-\(n)"))
+            precondition(empty.isEmpty)
+        }
+        let returned = root.appendingPathComponent("Returned companion")
+        let roundTrip = try DurableFileCopy.create(source: output.appendingPathComponent("folder%3F%20/%2E_plain"),
+                                                    destination: returned)
+        let copiedBack = try DurableFileCopy.resume(roundTrip)
+        var flags = stat()
+        let bytes = try Data(contentsOf: returned)
+        precondition(copiedBack.state == .completed && lstat(returned.path, &flags) == 0 &&
+                     flags.st_flags & UInt32(UF_HIDDEN) != 0 && bytes == Data(repeating: 1, count: 4096))
+        print("PASS NTFS hidden metadata restored on APFS with exact payload")
+        print("PASS NTFS reserved companions, punctuation, trailing dots/spaces and literal escape names after pause")
     }
     let guardedSource = volume.appendingPathComponent("Keep source if target changes.txt")
     let guardedTarget = root.appendingPathComponent("Edited during move.txt")

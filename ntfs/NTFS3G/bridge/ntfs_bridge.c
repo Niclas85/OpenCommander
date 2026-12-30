@@ -986,7 +986,9 @@ int nk_sync(nk_volume *v) {
     for (size_t i = 0; i < sizeof(metadata) / sizeof(metadata[0]); i++) {
         if (metadata[i] && ntfs_inode_sync(metadata[i])) return -1;
     }
-    return ntfs_device_sync(v->vol->dev) ? -1 : 0;
+    // An explicit FSKit barrier must reach the backing device even if
+    // libntfs has already cleared its dirty bit. Flush once, after all inodes.
+    return nkdev_sync(v->vol->dev);
 }
 
 static int is_case_only_path_change(nk_volume *v, const char *old_path, const char *destination) {

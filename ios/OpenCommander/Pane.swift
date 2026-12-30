@@ -676,6 +676,7 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
         let shell = UIStackView()
 #if targetEnvironment(macCatalyst)
         paneShell = shell
+        shell.addInteraction(UIDropInteraction(delegate: self))
 #endif
         shell.accessibilityIdentifier = "Pane-\(title)"
         let activate = UITapGestureRecognizer(target: self, action: #selector(activatePane))
@@ -2216,7 +2217,13 @@ extension CommanderPane: UITableViewDragDelegate, UITableViewDropDelegate {
     }
 #endif
     private func targetForDrop(in tableView: UITableView, session: UIDropSession) -> FileEntry? {
-        targetForDrop(in: tableView, point: FileDropTransfer.location(session, in: tableView))
+#if targetEnvironment(macCatalyst)
+        if CommanderPaneDrop.targetsOpenDirectory(session, destination: self) {
+            guard let shell = paneShell, CommanderVisibleHit.contains(FileDropTransfer.location(session, in: shell), in: shell) else { return nil }
+            return currentDirectory
+        }
+#endif
+        return targetForDrop(in: tableView, point: FileDropTransfer.location(session, in: tableView))
     }
     private func targetForDrop(in tableView: UITableView, point: CGPoint) -> FileEntry? {
         // Reject a stale callback from a table the pointer has already left.
@@ -2259,6 +2266,9 @@ extension CommanderPane: UITableViewDragDelegate, UITableViewDropDelegate {
         trackDropTarget(table, target: target)
     }
     private func folderDropRow(in table: UITableView, at point: CGPoint) -> IndexPath? {
+#if targetEnvironment(macCatalyst)
+        if let session = currentDropSession, CommanderPaneDrop.targetsOpenDirectory(session, destination: self) { return nil }
+#endif
         guard let row = table.indexPathForRow(at: point) else { return nil }
         if table === treeList || (visibleEntries.indices.contains(row.row) && visibleEntries[row.row].offersDirectoryDrop) {
             return row
@@ -2305,14 +2315,16 @@ extension CommanderPane: UITableViewDragDelegate, UITableViewDropDelegate {
             self.dropTargetWritable = writable
             self.dropTargetBinding = binding
             CommanderDragDiagnostics.event(writable ? "drop target writable" : "drop target read-only")
-            guard self.targetForDrop(in: table, point: point)?.url == target else { return }
+            let resolved = self.currentDropSession.map { self.targetForDrop(in: table, session: $0) }
+                ?? self.targetForDrop(in: table, point: point)
+            guard resolved?.url == target else { return }
             guard writable else { self.showDropFailure(target, ntfs: ntfs); return }
             self.dropFailureNotice?.isHidden = true
             self.dropIndicator.show(in: table, row: self.folderDropRow(in: table, at: point))
         }
     }
     private func trackDropTarget(_ table: UITableView, target: FileEntry) {
-        let hoverKey = table === treeList ? target.key() : nil
+        let hoverKey = table === treeList && target !== currentDirectory ? target.key() : nil
         if hoverKey != dropHoverKey {
             dropHoverWork?.cancel(); dropHoverKey = hoverKey
             if let hoverKey {
@@ -2332,6 +2344,7 @@ extension CommanderPane: UITableViewDragDelegate, UITableViewDropDelegate {
             dropScrollTimer = Timer.scheduledTimer(withTimeInterval: 0.06, repeats: true) { [weak self] _ in
                 guard let self, let table = self.dropHoverTable,
                       let point = self.currentDropSession.map({ FileDropTransfer.location($0, in: table) }) ?? self.nativeDropPoint.map({ table.convert($0, from: table.window) }) else { return }
+                guard table.bounds.contains(point) else { return }
                 let y = point.y - table.contentOffset.y
                 let delta: CGFloat = y < 24 ? -12 : y > table.bounds.height - 24 ? 12 : 0
                 if delta != 0 {
@@ -2367,14 +2380,19 @@ extension CommanderPane: UITableViewDragDelegate, UITableViewDropDelegate {
     }
     
     func tableView(_ tableView: UITableView, performDropWith coordinator: UITableViewDropCoordinator) {
-        guard coordinator.proposal.operation == .copy || coordinator.proposal.operation == .move else { return }
+        commitPaneDrop(tableView, session: coordinator.session, items: coordinator.items.map { $0.dragItem },
+                       operation: coordinator.proposal.operation)
+    }
+
+    func commitPaneDrop(_ tableView: UITableView, session: UIDropSession, items: [UIDragItem], operation: UIDropOperation) {
+        guard operation == .copy || operation == .move else { return }
         CommanderDragDiagnostics.event("drop committed pane \(title)")
 #if targetEnvironment(macCatalyst)
-        let online = coordinator.items.compactMap { OneDriveSelection.resolve($0.dragItem) }
+        let online = items.compactMap { OneDriveSelection.resolve($0) }
         online.forEach { $0.claimInternalDrop() }
 #endif
-        guard self.tableView(tableView, canHandle: coordinator.session),
-              let target = targetForDrop(in: tableView, session: coordinator.session), permittedDrop(coordinator.session, target: target),
+        guard self.tableView(tableView, canHandle: session),
+              let target = targetForDrop(in: tableView, session: session), permittedDrop(session, target: target),
               let controller = viewController else { stopDropHover(); return }
 #if targetEnvironment(macCatalyst)
         let knownReadOnly = dropWriteTarget == target.url && dropTargetWritable == false
@@ -2389,34 +2407,34 @@ extension CommanderPane: UITableViewDragDelegate, UITableViewDropDelegate {
         controller.activePane = self
 #if targetEnvironment(macCatalyst)
         if let first = online.first {
-            guard online.count == coordinator.items.count,
+            guard online.count == items.count,
                   online.allSatisfy({ $0.browser === first.browser && $0.generation == first.generation }) else { return }
             let selection = OneDriveSelection(browser: first.browser, items: online.flatMap(\.items), generation: first.generation)
             selection.parentID = first.parentID
-            controller.exportOnlineSelection(selection, to: target, move: coordinator.proposal.operation == .move, dropDestination: binding)
+            controller.exportOnlineSelection(selection, to: target, move: operation == .move, dropDestination: binding)
             return
         }
 #endif
-        let archiveEntries = coordinator.items.compactMap { FileEntry.resolveDrag($0.dragItem) }
-        if archiveEntries.count == coordinator.items.count, archiveEntries.contains(where: { $0.zipPath != nil }) {
-            controller.receiveExternalDrop(providers: coordinator.items.map {
-                FileEntry.resolveDrag($0.dragItem)?.dragProvider ?? $0.dragItem.itemProvider
+        let archiveEntries = items.compactMap { FileEntry.resolveDrag($0) }
+        if archiveEntries.count == items.count, archiveEntries.contains(where: { $0.zipPath != nil }) {
+            controller.receiveExternalDrop(providers: items.map {
+                FileEntry.resolveDrag($0)?.dragProvider ?? $0.itemProvider
             }, targetDirectory: target, forceCopy: true, binding: binding)
             return
         }
-        if let sourcePane = coordinator.session.localDragSession?.localContext as? CommanderPane {
+        if let sourcePane = session.localDragSession?.localContext as? CommanderPane {
             // Use the actual drag payload, never a selection that may have changed.
-            let sources = coordinator.items.compactMap { $0.dragItem.localObject as? FileEntry }
+            let sources = items.compactMap { $0.localObject as? FileEntry }
             if sources.contains(where: { $0.zipPath != nil }) {
-                controller.receiveExternalDrop(providers: coordinator.items.map {
-                    ($0.dragItem.localObject as? FileEntry)?.dragProvider ?? $0.dragItem.itemProvider
+                controller.receiveExternalDrop(providers: items.map {
+                    ($0.localObject as? FileEntry)?.dragProvider ?? $0.itemProvider
                 }, targetDirectory: target, forceCopy: true, binding: binding)
                 return
             }
             controller.runFileOperation(sources: sources, sourcePane: sourcePane, targetDirectory: target,
-                                        move: coordinator.proposal.operation == .move, dropDestination: binding)
+                                        move: operation == .move, dropDestination: binding)
         } else {
-            controller.receiveExternalDrop(providers: coordinator.items.map { $0.dragItem.itemProvider }, targetDirectory: target,
+            controller.receiveExternalDrop(providers: items.map { $0.itemProvider }, targetDirectory: target,
                                            moveOverride: FileDropAction.externalMove(moveMode: controller.moveMode), binding: binding)
         }
     }
@@ -2858,3 +2876,45 @@ class FileIconView: UIView {
         return "#64748B"
     }
 }
+
+#if targetEnvironment(macCatalyst)
+// Tables own their rows. The surrounding interaction also accepts cross-pane
+// drops on the path bar, headers, dividers and margins using the same checks.
+extension CommanderPane: UIDropInteractionDelegate {
+    func dropInteraction(_ interaction: UIDropInteraction, canHandle session: UIDropSession) -> Bool {
+        guard interaction.view === paneShell else { return false }
+        if let browser = onlineBrowser {
+            return CommanderPaneDrop.targetsOpenDirectory(session, destination: browser)
+                && browser.tableView(browser.tableView, canHandle: session)
+        }
+        return CommanderPaneDrop.targetsOpenDirectory(session, destination: self)
+            && tableView(fileList, canHandle: session)
+    }
+
+    func dropInteraction(_ interaction: UIDropInteraction, sessionDidUpdate session: UIDropSession) -> UIDropProposal {
+        guard dropInteraction(interaction, canHandle: session) else { return UIDropProposal(operation: .forbidden) }
+        if let browser = onlineBrowser {
+            return browser.tableView(browser.tableView, dropSessionDidUpdate: session, withDestinationIndexPath: nil)
+        }
+        return tableView(fileList, dropSessionDidUpdate: session, withDestinationIndexPath: nil)
+    }
+
+    func dropInteraction(_ interaction: UIDropInteraction, performDrop session: UIDropSession) {
+        let operation = dropInteraction(interaction, sessionDidUpdate: session).operation
+        if let browser = onlineBrowser {
+            browser.commitPaneDrop(browser.tableView, session: session, items: session.items, operation: operation)
+        } else {
+            commitPaneDrop(fileList, session: session, items: session.items, operation: operation)
+        }
+    }
+
+    func dropInteraction(_ interaction: UIDropInteraction, sessionDidExit session: UIDropSession) {
+        stopDropHover()
+        if let browser = onlineBrowser { browser.tableView(browser.tableView, dropSessionDidExit: session) }
+    }
+
+    func dropInteraction(_ interaction: UIDropInteraction, sessionDidEnd session: UIDropSession) {
+        dropInteraction(interaction, sessionDidExit: session)
+    }
+}
+#endif

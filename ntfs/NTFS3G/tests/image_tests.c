@@ -476,10 +476,13 @@ int main(int argc, char **argv) {
     CHECK(nk_write(v, "/after-full.txt", 0, 2, "OK") == 2);
     puts("PASS disk full reports ENOSPC, existing content intact, free space reusable");
 
+    unsigned barriers = im.flushes;
     im.fail_flush = 1;
-    CHECK(nk_sync(v) == -1);
+    CHECK(nk_sync(v) == -1 && im.flushes == barriers + 1);
     im.fail_flush = 0;
-    CHECK(!nk_sync(v));
+    CHECK(!nk_sync(v) && im.flushes == barriers + 2);
+    CHECK(!nk_sync(v) && im.flushes == barriers + 3);
+    puts("PASS exactly one backing flush per explicit sync, including clean and retry");
     puts("PASS flush failure is reported, subsequent flush succeeds");
 
     // A failed block write must not become a positive byte count in the facade.

@@ -149,6 +149,7 @@ import UIKit
     var allowsActivation: Bool { !isDragging && Date() >= activationAfter }
     var moved: ((String, String, Bool) -> Void)?
     var editRequested: ((String) -> Void)?
+    var cloudPropertiesRequested: ((String) -> Void)?
     var ejectRequested: ((String) -> Void)?
     var openInOtherPaneRequested: ((String) -> Void)?
     var openInNewTabRequested: ((String) -> Void)?
@@ -225,6 +226,12 @@ import UIKit
             var manageActions: [UIAction] = [
                 UIAction(title: L10n.get("location_edit"), image: UIImage(systemName: "pencil")) { [weak self] _ in _ = self?.edit(path) }
             ]
+            if let properties = self.cloudPropertiesRequested,
+               path == DesktopLocationPreferences.oneDriveOnlinePath || path.hasPrefix("cloud://") {
+                manageActions.insert(UIAction(title: L10n.get("cloud_properties"), image: UIImage(systemName: "info.circle")) { _ in
+                    properties(path)
+                }, at: 0)
+            }
             if let hide = self.hideRequested {
                 manageActions.append(UIAction(title: L10n.get("location_hide_from_bar"), image: UIImage(systemName: "eye.slash")) { _ in
                     hide(path)

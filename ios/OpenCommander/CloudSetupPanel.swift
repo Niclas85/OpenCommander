@@ -608,6 +608,10 @@ final class CloudSetupPanel: UIViewController {
                   self.requestID == attempt, self.browserURL == url else { return }
             self.browserLaunchID = nil
             self.status.text = L10n.get(opened ? "cloud_setup_browser_wait" : "cloud_setup_browser_failed")
+            if opened && self.profile.kind == "drive" {
+                let client = self.selectedClient == nil ? "rclone" : "Google Drive"
+                self.status.text = [client, L10n.get("cloud_setup_browser_wait"), L10n.get("cloud_google_unverified")].joined(separator: "\n")
+            }
             self.status.textColor = opened ? .secondaryLabel : .systemRed
         }
     }

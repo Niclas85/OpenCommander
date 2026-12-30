@@ -1470,6 +1470,13 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
     }
     /// Uses the actual Graph drive identity, matching a configured backend for
     /// the same drive. A refresh-token/client/profile ID is not storage identity.
+    func capacity() async throws -> CloudCapacity {
+        struct Drive: Decodable { let quota: CloudCapacity }
+        let bytes = try await request("/me/drive?$select=quota")
+        guard bytes.count <= 65536 else { throw CloudConnection.failure("cloud_limit") }
+        return try JSONDecoder().decode(Drive.self, from: bytes).quota
+    }
+
     func storageRoot() async throws -> CloudStorageRoot {
         struct Drive: Decodable { let id: String }
         let before = try await accountIdentity(), root = try await metadata(nil)

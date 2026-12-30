@@ -685,7 +685,7 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol, @unchecked Sendable 
         // Catalyst asks while handling the native drag event. Its flags also
         // cover synthesized/accessibility input, unlike physical keyboard state.
         let flags = NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
-        return (flags.contains(.option) ? 1 : 0) | (flags.contains(.command) ? 2 : 0)
+        return (flags.contains(.option) ? 1 : 0) | (flags.contains(.command) ? 2 : 0) | (flags.contains(.shift) ? 4 : 0)
     }
     private var documentPreview: NativeDocumentPreview?
     func previewFile(_ url: URL, closed: @escaping () -> Void) -> Bool {
@@ -1098,11 +1098,14 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol, @unchecked Sendable 
                 traceStage = "backend-command"
 #endif
                 func runCommand() throws -> Data {
-                    try self.cloudRunner.run(binary, arguments, id: requestID,
+                    if operation == "capacity" {
+                        return try self.cloudRunner.run(binary, arguments, id: requestID, timeout: 20, maximumOutput: 65536)
+                    }
+                    return try self.cloudRunner.run(binary, arguments, id: requestID,
                         timeout: downloading || ["upload", "copy", "rename"].contains(operation) ? 900 : 60)
                 }
                 let data: Data
-                if let lease, operation == "list" || operation == "stat" {
+                if let lease, operation == "list" || operation == "stat" || operation == "capacity" {
                     data = try lease.retryRejectedRead(check: { try self.cloudRunner.check(requestID) }, read: runCommand)
                 } else {
                     data = try runCommand()

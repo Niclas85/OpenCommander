@@ -3603,7 +3603,12 @@ extension OneDriveBrowser: UITableViewDragDelegate, UITableViewDropDelegate {
         stopDropHover(); return false
     }
     private func dropPath(_ table: UITableView, session: UIDropSession) -> [OneDriveItem]? {
-        dropPath(table, at: FileDropTransfer.location(session, in: table))
+        if CommanderPaneDrop.targetsOpenDirectory(session, destination: self) {
+            guard CommanderVisibleHit.contains(FileDropTransfer.location(session, in: view), in: view),
+                  folders.allSatisfy(\.canReceiveDrop) else { return nil }
+            return folders
+        }
+        return dropPath(table, at: FileDropTransfer.location(session, in: table))
     }
     private func dropPath(_ table: UITableView, at point: CGPoint) -> [OneDriveItem]? {
         // UIKit can deliver the last hovered table's callback while a native
@@ -3641,7 +3646,7 @@ extension OneDriveBrowser: UITableViewDragDelegate, UITableViewDropDelegate {
     private func trackDrop(_ table: UITableView, session: UIDropSession) {
         dropTable = table; dropSession = session
         nativeDropPoint = nil
-        let path = table === treeView ? dropPath(table, session: session) : nil
+        let path = table === treeView && !CommanderPaneDrop.targetsOpenDirectory(session, destination: self) ? dropPath(table, session: session) : nil
         trackDropPath(path)
     }
     private func trackDropPath(_ path: [OneDriveItem]?) {
@@ -3671,6 +3676,7 @@ extension OneDriveBrowser: UITableViewDragDelegate, UITableViewDropDelegate {
                 MainActor.assumeIsolated {
                     guard let self, let table = self.dropTable,
                           let point = self.dropSession.map({ FileDropTransfer.location($0, in: table) }) ?? self.nativeDropPoint.map({ table.convert($0, from: table.window) }) else { return }
+                    guard table.bounds.contains(point) else { return }
                     let y = point.y - table.contentOffset.y
                     let delta: CGFloat = y < 24 ? -12 : y > table.bounds.height - 24 ? 12 : 0
                     if delta != 0 {
@@ -3699,36 +3705,41 @@ extension OneDriveBrowser: UITableViewDragDelegate, UITableViewDropDelegate {
         let operation = FileDropAction.proposal(moveMode: commander?.moveMode == true, allowsMove: session.allowsMoveOperation, archive: archiveExport)
         guard operation != .forbidden else { stopDropHover(); return UITableViewDropProposal(operation: .forbidden) }
         trackDrop(tableView, session: session)
-        let row = folderDropRow(in: tableView, at: FileDropTransfer.location(session, in: tableView))
+        let row = CommanderPaneDrop.targetsOpenDirectory(session, destination: self) ? nil : folderDropRow(in: tableView, at: FileDropTransfer.location(session, in: tableView))
         dropIndicator.show(in: tableView, row: row)
         return UITableViewDropProposal(operation: operation, intent: row == nil ? .unspecified : .insertIntoDestinationIndexPath)
     }
     func tableView(_ tableView: UITableView, performDropWith coordinator: UITableViewDropCoordinator) {
-        guard coordinator.proposal.operation == .copy || coordinator.proposal.operation == .move else { return }
-        let selections = coordinator.items.compactMap { OneDriveSelection.resolve($0.dragItem) }
+        commitPaneDrop(tableView, session: coordinator.session, items: coordinator.items.map { $0.dragItem },
+                       operation: coordinator.proposal.operation)
+    }
+
+    func commitPaneDrop(_ tableView: UITableView, session: UIDropSession, items: [UIDragItem], operation: UIDropOperation) {
+        guard operation == .copy || operation == .move else { return }
+        let selections = items.compactMap { OneDriveSelection.resolve($0) }
         selections.forEach { $0.claimInternalDrop() }
         stopDropHover()
-        guard self.tableView(tableView, canHandle: coordinator.session), let path = dropPath(tableView, session: coordinator.session),
-              allowsDrop(path, session: coordinator.session) else { return }
+        guard self.tableView(tableView, canHandle: session), let path = dropPath(tableView, session: session),
+              allowsDrop(path, session: session) else { return }
         onActivate?()
         let destination = path.last?.id
         if let source = selections.first {
-            guard selections.count == coordinator.items.count, selections.allSatisfy({ $0.browser === source.browser && $0.generation == source.generation }) else { return }
+            guard selections.count == items.count, selections.allSatisfy({ $0.browser === source.browser && $0.generation == source.generation }) else { return }
             let combined = OneDriveSelection(browser: source.browser, items: selections.flatMap(\.items), generation: source.generation)
             combined.parentID = source.parentID
-            receiveOnline(combined, parent: destination, useCurrentFolder: false, move: coordinator.proposal.operation == .move)
+            receiveOnline(combined, parent: destination, useCurrentFolder: false, move: operation == .move)
         } else {
-            let local = coordinator.items.compactMap { FileEntry.resolveDrag($0.dragItem) }
+            let local = items.compactMap { FileEntry.resolveDrag($0) }
             if local.contains(where: { $0.zipPath != nil }) {
-                receiveProviders(coordinator.items.map {
-                    FileEntry.resolveDrag($0.dragItem)?.dragProvider ?? $0.dragItem.itemProvider
+                receiveProviders(items.map {
+                    FileEntry.resolveDrag($0)?.dragProvider ?? $0.itemProvider
                 }, parent: destination, useCurrentFolder: false, forceCopy: true)
-            } else if local.count == coordinator.items.count {
+            } else if local.count == items.count {
                 // Our local pane already carries the real URL. Do not round-trip
                 // it through a generic provider UTI, which may be public.item.
-                receiveLocal(local.map(\.url), parent: destination, useCurrentFolder: false, move: coordinator.proposal.operation == .move)
+                receiveLocal(local.map(\.url), parent: destination, useCurrentFolder: false, move: operation == .move)
             } else {
-                receiveProviders(coordinator.items.map { $0.dragItem.itemProvider }, parent: destination, useCurrentFolder: false,
+                receiveProviders(items.map { $0.itemProvider }, parent: destination, useCurrentFolder: false,
                                  moveOverride: FileDropAction.externalMove(moveMode: commander?.moveMode == true))
             }
         }

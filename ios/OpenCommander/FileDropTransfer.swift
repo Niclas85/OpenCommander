@@ -36,6 +36,10 @@ extension FileDropDestination {
 /// are deliberately independent of AppKit so this policy is testable on its own.
 enum FileDropAction: Equatable {
     case copy, move, forbidden
+
+    static func useOpenDirectory(internalDrag: Bool, samePane: Bool, modifiers: Int) -> Bool {
+        internalDrag && !samePane && modifiers & 4 == 0
+    }
     // UIKit's copy-only cross-process transport is distinct from the user's
     // explicit file operation. Moving still requires a verified original URL.
     static func externalMove(modifiers: Int, moveMode: Bool) -> Bool {
@@ -55,6 +59,17 @@ enum FileDropAction: Equatable {
 import UIKit
 
 #if targetEnvironment(macCatalyst)
+@MainActor enum CommanderPaneDrop {
+    static func targetsOpenDirectory(_ session: UIDropSession, destination: AnyObject) -> Bool {
+        let context = session.localDragSession?.localContext
+        let local = context as? CommanderPane
+        let cloud = (context as? OneDriveBrowser) ?? session.items.first.flatMap { OneDriveSelection.resolve($0)?.browser }
+        return FileDropAction.useOpenDirectory(internalDrag: local != nil || cloud != nil,
+            samePane: local === destination || cloud === destination,
+            modifiers: DesktopBridge.shared?.dragModifierKeys() ?? 0)
+    }
+}
+
 @MainActor enum CommanderDragPreview {
     static func make(name: String, folder: Bool) -> UIDragPreview {
         let label = UILabel()

@@ -31,6 +31,9 @@ public final class SectorAlignedBlockDevice: NTFSBlockDevice {
         lock.lock()
         defer { lock.unlock() }
         try validate(offset: offset, length: length)
+        if length > 0, length <= transferLimit, offset % UInt64(sectorSize) == 0, length % sectorSize == 0 {
+            return try readExactly(offset: offset, length: length)
+        }
         var result = Data()
         var cursor = offset
         var remaining = length
@@ -50,6 +53,10 @@ public final class SectorAlignedBlockDevice: NTFSBlockDevice {
         guard isWritable else { throw NTFSError.readOnly("block device is read-only") }
         try validate(offset: offset, length: data.count)
         var cursor = offset
+        if !data.isEmpty, data.startIndex == 0, data.count <= transferLimit,
+           offset % UInt64(sectorSize) == 0, data.count % sectorSize == 0 {
+            return try device.write(offset: offset, data: data)
+        }
         var consumed = 0
         while consumed < data.count {
             let (start, prefix, count, transfer) = window(offset: cursor, remaining: data.count - consumed)

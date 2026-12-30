@@ -175,6 +175,7 @@ typedef struct {
  * Close/write errors propagate; this is not a crash-atomic transaction. */
 int nk_set_times(nk_volume *v, const char *path, const nk_times *times);
 int nk_validate_times(const nk_times *times); /* no device I/O */
+/* Includes the backing device barrier on writable volumes, even when clean. */
 int nk_sync(nk_volume *v);
 /* Replace using a temporary recovery name. On a failed rollback, recovery_path
  * identifies preserved data and must be shown to the user. Not crash-atomic. */

@@ -3,6 +3,12 @@ import UniformTypeIdentifiers
 
 func check(_ value: Bool) { precondition(value) }
 
+for flags in 0..<8 {
+    check(FileDropAction.useOpenDirectory(internalDrag: true, samePane: false, modifiers: flags) == (flags & 4 == 0))
+    check(!FileDropAction.useOpenDirectory(internalDrag: true, samePane: true, modifiers: flags))
+    check(!FileDropAction.useOpenDirectory(internalDrag: false, samePane: false, modifiers: flags))
+}
+print("PASS cross-pane background, Shift folder targeting, same-pane and external drops")
 for moveMode in [false, true] {
     for allowsMove in [false, true] {
         for archive in [false, true] {

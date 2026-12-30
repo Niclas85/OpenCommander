@@ -36,6 +36,24 @@ import Darwin
 }
 
 @main struct CloudClientTests {
+    @MainActor static func capacityChecks() async throws {
+        for kind in CloudConnection.kinds {
+            let profile = CloudConnection(name: kind, kind: kind, remote: "fixture", root: "Test root", configPath: "/private/tmp/test.conf")
+            let client = CloudFileClient(profile, transport: { _, _, operation, path, destination, local, reply in
+                precondition(operation == "capacity" && path.isEmpty && destination == nil && local == nil)
+                reply(Data(#"{"total":9000000000,"free":0,"used":-1}"#.utf8), nil)
+            }, configurationIdentity: { "fixture" })
+            let quota = try await client.capacity()
+            precondition(quota.total == 9000000000 && quota.free == 0 && quota.used == nil)
+            let args = try RcloneCommandPlan.arguments(profile: profile, operation: "capacity", path: "")
+            precondition(args.prefix(2).elementsEqual(["about", "--json"]) && args.last == "fixture:")
+            precondition((try? RcloneCommandPlan.arguments(profile: profile, operation: "capacity", path: "folder")) == nil)
+            print("PASS account quota without file listing: " + kind)
+        }
+        let missing = try JSONDecoder().decode(CloudCapacity.self, from: Data(#"{"free":true,"used":"bad"}"#.utf8))
+        precondition(missing.total == nil && missing.free == nil && missing.used == nil)
+    }
+
     @MainActor static func providerTrash() async throws {
         let listing = Data(#"[{"Name":"Ordner","Path":"Ordner","Size":-1,"IsDir":true,"ID":"folder-id"},{"Name":"Datei.txt","Path":"Datei.txt","Size":3,"IsDir":false,"ID":"file-id"}]"#.utf8)
         let replacement = Data(String(decoding: listing, as: UTF8.self).replacingOccurrences(of: "file-id", with: "new-file-id").utf8)
@@ -105,6 +123,7 @@ import Darwin
     @MainActor static func main() async throws {
         // Preserve completed case diagnostics if a later asynchronous test traps.
         setbuf(stdout, nil)
+        try await capacityChecks()
         if CommandLine.arguments.contains("--provider-trash-only") {
             try await providerTrash()
             return

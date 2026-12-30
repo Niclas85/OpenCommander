@@ -75,6 +75,84 @@ func pauseCopy(_ stage: URL) throws {
 }
 
 if arguments[2] == "prepare" {
+    for change in ["none", "source", "target"] {
+        let dir = volume.appendingPathComponent("Resume-" + change)
+        let dest = root.appendingPathComponent("Checked-" + change)
+        try fm.createDirectory(at: dir, withIntermediateDirectories: false)
+        let data = Data(repeating: 9, count: 8192)
+        for name in ["a", "b"] { try data.write(to: dir.appendingPathComponent(name)) }
+        let stage = try NASExclusiveCopy.create(source: dir, target: dest, journalParent: root, privateExFATJournal: true)
+        var stop = false
+        let paused = try NASExclusiveCopy.resume(stage, control: { stop ? .pause : .proceed },
+            fileProgress: { done, total in stop = done == total && total == 2 })
+        precondition(paused == .paused)
+        let saved = try NASExclusiveCopy.inspect(stage)
+        precondition(saved.localLabelCandidate && saved.entries.allSatisfy { $0.complete })
+        if change == "source" { try Data(repeating: 3, count: data.count).write(to: dir.appendingPathComponent("a")) }
+        var altered = false
+        do {
+            let result = try NASExclusiveCopy.resume(stage, fault: { event in
+                if change == "target", !altered, event == .verifiedExistingBytes {
+                    let file = try FileHandle(forWritingTo: dest.appendingPathComponent(saved.entries[1].path))
+                    try file.write(contentsOf: Data([5]))
+                    try file.close()
+                    altered = true
+                }
+            })
+            precondition(change == "none" && result == .completed)
+            for name in ["a", "b"] {
+                let copied = try Data(contentsOf: dest.appendingPathComponent(name))
+                precondition(copied == data)
+            }
+        } catch NASExclusiveCopy.Failure.changedSource where change == "source" {
+        } catch NASExclusiveCopy.Failure.changedTarget where change == "target" && altered {
+        }
+        print("PASS exFAT completed leaves resumed with change:", change)
+    }
+    do {
+        let folder = root.appendingPathComponent("Early source")
+        try fm.createDirectory(at: folder, withIntermediateDirectories: false)
+        for n in 0..<8 {
+            try Data(repeating: UInt8(n), count: 32768).write(to: folder.appendingPathComponent("Grüsse-\(n)"))
+        }
+        for mode in ["copy", "pause", "collision"] {
+            let out = volume.appendingPathComponent("Early " + mode)
+            let early = NASExclusiveCopy.EarlyExFAT()
+            var count = 0, beforePlan = false
+            let start = ProcessInfo.processInfo.systemUptime
+            let stage = try NASExclusiveCopy.create(source: folder, target: out, journalParent: root,
+                privateExFATJournal: true, earlyProgress: { bytes in
+                    if count == 0 && bytes > 0 {
+                        beforePlan = true
+                        print("exFAT first bytes ms", Int((ProcessInfo.processInfo.systemUptime - start) * 1000))
+                    }
+                }, earlyExFAT: early, planningProgress: { count = $0 })
+            precondition(beforePlan && count == 8 && !fm.fileExists(atPath: out.path))
+            if mode == "collision" {
+                try Data([9]).write(to: out, options: .withoutOverwriting)
+                do { _ = try NASExclusiveCopy.resume(stage, earlyExFAT: early); fatalError("collision") } catch {}
+                let original = try Data(contentsOf: out)
+                precondition(original == Data([9]))
+            } else {
+                var result = try NASExclusiveCopy.resume(stage, earlyExFAT: early, control: { mode == "pause" ? .pause : .proceed })
+                if mode == "pause" {
+                    precondition(result == .paused)
+                    early.discard()
+                    result = try NASExclusiveCopy.resume(stage)
+                }
+                precondition(result == .completed)
+                for name in try fm.contentsOfDirectory(atPath: folder.path) {
+                    let matches = fm.contentsEqual(atPath: folder.appendingPathComponent(name).path, andPath: out.appendingPathComponent(name).path)
+                    precondition(matches)
+                }
+            }
+            early.discard()
+            let remaining = try fm.contentsOfDirectory(atPath: volume.path)
+            precondition(!remaining.contains { $0.hasPrefix(".OpenCommander-Prefix-") })
+            print("PASS exFAT early", mode)
+            try fm.removeItem(at: out)
+        }
+    }
     try Data(repeating: 0x45, count: 3 * 1024 * 1024).write(to: source, options: .withoutOverwriting)
     try fm.setAttributes([.posixPermissions: 0o640], ofItemAtPath: source.path)
     let changedTarget = volume.appendingPathComponent("Replacement Claim.bin")
@@ -166,6 +244,26 @@ if arguments[2] == "prepare" {
     try Data(contentsOf: source).write(to: outboundSource, options: .withoutOverwriting)
     let outbound = try NASExclusiveCopy.create(source: outboundSource, target: outboundTarget, journalParent: root,
                                                move: true, privateExFATJournal: true)
+    do {
+        let base = try NASExclusiveCopy.inspect(outbound)
+        precondition(!base.localLabelCandidate) // a move must stay strict
+        var entry = base.entries[0]
+        let labels = ["com.apple.provenance": Data(repeating: 2, count: 11),
+                      "com.apple.macl": Data(repeating: 3, count: 72)]
+        let original = entry.metadata
+        entry.recordLocalLabels(labels)
+        precondition(entry.targetMACL == nil && entry.targetProvenance == nil)
+        entry.owned = true
+        entry.complete = true
+        entry.recordLocalLabels(labels.merging(["user.unrelated": Data([1])]) { x, _ in x })
+        precondition(entry.metadata == original)
+        precondition(entry.targetMetadata?.attributes == original?.attributes.merging(labels) { x, _ in x })
+        entry.metadataApplied = true
+        let published = entry.targetMetadata
+        entry.recordLocalLabels(["com.apple.macl": Data([4])])
+        precondition(entry.targetMetadata == published)
+        print("PASS local APFS labels pinned for verification only, no unrelated attributes or changed labels accepted")
+    }
     try Data(outbound.path.utf8).write(to: outboundStagePath, options: .withoutOverwriting)
     do {
         _ = try NASExclusiveCopy.resume(outbound, fault: {

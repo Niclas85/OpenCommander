@@ -1200,6 +1200,25 @@ struct CloudTrashSelection: Codable {
     }
 }
 
+/// Account quota only. Missing values and unlimited provider quotas are not zero.
+struct CloudCapacity: Decodable {
+    let total: Int64?
+    let free: Int64?
+    let used: Int64?
+
+    private enum CodingKeys: String, CodingKey { case total, free, remaining, used }
+    init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        func value(_ key: CodingKeys) -> Int64? {
+            guard let n = try? fields.decode(Int64.self, forKey: key), n >= 0 else { return nil }
+            return n
+        }
+        total = value(.total)
+        used = value(.used)
+        free = value(.free) ?? value(.remaining)
+    }
+}
+
 enum RcloneCommandPlan {
     static let downloadOperations: Set<String> = ["download", "export", "preview-download", "preview-export"]
 
@@ -1244,6 +1263,9 @@ enum RcloneCommandPlan {
             guard ICloudBackendPathProof.validPath(fullPath), !tree || !fullPath.isEmpty else { throw CloudConnection.failure("cloud_invalid") }
             let command = tree ? "opencommander-tree-proof" : "opencommander-path-proof"
             return ["backend", command, "--json"] + global + ["--", profile.remote + ":", fullPath]
+        case "capacity":
+            guard path.isEmpty, destination == nil, local == nil else { throw CloudConnection.failure("cloud_invalid") }
+            return ["about", "--json"] + global + ["--", profile.remote + ":"]
         case "list": return ["lsjson", "--hash"] + listingMetadata + global + ["--", address]
         case "stat": return ["lsjson", "--stat", "--hash"] + listingMetadata + global + ["--", address]
         case "mkdir", "rmdir", "deletefile":

@@ -230,7 +230,7 @@ final class NTFS3GVolume: FSVolume, FSVolume.Operations, FSVolume.ReadWriteOpera
         try await perform { [self] in close(); if let closeError { throw closeError } }
     }
     func synchronize(flags: FSSyncFlags) async throws {
-        try await perform { [self] in try check(nk_sync(engine)); try device.synchronize() }
+        try await perform { [self] in try check(nk_sync(engine)) }
     }
 
     var supportedVolumeCapabilities: FSVolume.SupportedCapabilities {

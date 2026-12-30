@@ -293,12 +293,26 @@ enum NASExclusiveCopy {
         var metadata: Metadata?
         var metadataApplied: Bool?
         var observedTargetDates: TargetDates?
+        var targetProvenance: Data?
+        var targetMACL: Data?
+
+        // macOS adds these to newly created APFS objects. Pin the observed
+        // values for verification only. Never write or remove the Mac's access label.
+        mutating func recordLocalLabels(_ attributes: [String: Data]) {
+            guard owned, complete, metadataApplied != true, let metadata else { return }
+            if metadata.attributes[provenanceAttribute] == nil, let value = attributes[provenanceAttribute],
+               (1...64).contains(value.count) { targetProvenance = value }
+            if metadata.attributes[maclAttribute] == nil, let value = attributes[maclAttribute],
+               (1...1024).contains(value.count) { targetMACL = value }
+        }
         var ownedInode: UInt64?
         var cancelRetired: Bool?
         var symbolicLink: Data?
         var linkCompanionDigest: Data?
         // Uncheckpointed private prefix. Resume still compares every byte.
         var preparedBytes: Int64?
+        var originalPath: String?
+        var sourcePath: String { originalPath ?? path }
 
         var kind: mode_t { directory ? S_IFDIR : symbolicLink != nil ? S_IFLNK : S_IFREG }
         var noFollowOpenFlag: Int32 { symbolicLink != nil ? O_SYMLINK : O_NOFOLLOW }
@@ -311,6 +325,8 @@ enum NASExclusiveCopy {
         var targetMetadata: Metadata? {
             guard var metadata else { return nil }
             observedTargetDates?.apply(to: &metadata)
+            if let targetMACL { metadata.attributes[maclAttribute] = targetMACL }
+            if let targetProvenance { metadata.attributes[provenanceAttribute] = targetProvenance }
             return metadata
         }
     }
@@ -405,6 +421,12 @@ enum NASExclusiveCopy {
     }
     private typealias TimestampResolution = (modified: Int, created: Int, wholeSecondCreation: Bool, immutableCreation: Bool)
     private static let timestampsMarker = "com.opencommander.precise-times-v1"
+    private static let hiddenMarker = "com.opencommander.ntfs-hidden-v1"
+    private static func usesNTFSFlags(_ fd: Int32) throws -> Bool {
+        var fs = statfs()
+        guard fstatfs(fd, &fs) == 0 else { throw ioFailure(.changedTarget) }
+        return isOpenCommanderNTFS(filesystemType(fs))
+    }
     private static let modeMarker = "com.opencommander.posix-mode-v1"
     private static func readSmallSMBAttribute(_ fd: Int32, name: String, buffer: inout [UInt8]) throws -> Data? {
         let read = buffer.withUnsafeMutableBytes { fgetxattr(fd, name, $0.baseAddress, $0.count, 0, 0) }
@@ -505,6 +527,10 @@ enum NASExclusiveCopy {
                 if value.split(separator: "\n").count > 1 { aclText = value }
             } else { throw Failure.unsupported }
         } else if errno != ENOTSUP && errno != ENOENT { throw ioFailure(.unsupported) }
+        if values[hiddenMarker] == Data([1]), try usesNTFSFlags(fd) {
+            values.removeValue(forKey: hiddenMarker)
+            info.st_flags |= UInt32(UF_HIDDEN)
+        }
         let savedMode = values.removeValue(forKey: modeMarker)
         let savedTimestamps = values.removeValue(forKey: timestampsMarker)
         let exactDates = savedTimestamps.flatMap { try? JSONDecoder().decode(PortableTimestamps.self, from: $0) }.flatMap { dates -> PortableTimestamps? in
@@ -581,6 +607,16 @@ enum NASExclusiveCopy {
                                       symbolicLink: Bool = false, beforeDates: () throws -> Void = {},
                                       flush: (Int32) throws -> Void = { try synchronize($0) }) throws -> Bool {
         let capabilities = try metadataCapabilities(fd, network: network)
+        // FSKit returns zero BSD flags on this driver. Retain only the
+        // hidden bit portably. Never suppress immutable or access flags.
+        var nativeFlags = expected.flags
+        if nativeFlags & UInt32(UF_HIDDEN) != 0, try usesNTFSFlags(fd) {
+            guard expected.attributes[hiddenMarker] == nil else { throw Failure.unsupported }
+            try Data([1]).withUnsafeBytes { bytes in
+                try writeMetadata { fsetxattr(fd, hiddenMarker, bytes.baseAddress, bytes.count, 0, 0) }
+            }
+            nativeFlags &= ~UInt32(UF_HIDDEN)
+        }
         for (name, value) in expected.attributes {
             try value.withUnsafeBytes { bytes in
                 try writeMetadata { fsetxattr(fd, name, bytes.baseAddress, bytes.count, 0, 0) }
@@ -637,7 +673,7 @@ enum NASExclusiveCopy {
             timestamps.observedCreation = current.st_birthtimespec.tv_sec
             try timestamps.write(to: fd)
         }
-        if current.st_flags != expected.flags { try writeMetadata { fchflags(fd, expected.flags) } }
+        if current.st_flags != nativeFlags { try writeMetadata { fchflags(fd, nativeFlags) } }
         try flush(fd)
         if capabilities.portableBirthTime, !unsupportedDates {
             guard fstat(fd, &current) == 0 else { throw ioFailure(.changedTarget) }
@@ -691,7 +727,9 @@ enum NASExclusiveCopy {
     /// by an earlier exFAT transfer rather than the mounted volume's mask.
     static func restorePortableExFATMetadata(from source: Int32, to target: Int32) throws -> Bool {
         var sourceVolume = statfs(), targetVolume = statfs()
-        guard fstatfs(source, &sourceVolume) == 0, filesystemType(sourceVolume) == "exfat",
+        guard fstatfs(source, &sourceVolume) == 0,
+              filesystemType(sourceVolume) == "exfat" ||
+                (isOpenCommanderNTFS(filesystemType(sourceVolume)) && fgetxattr(source, hiddenMarker, nil, 0, 0, 0) == 1),
               fstatfs(target, &targetVolume) == 0, filesystemType(targetVolume) == "apfs",
               fgetxattr(source, modeMarker, nil, 0, 0, 0) > 0 ||
                   fgetxattr(source, timestampsMarker, nil, 0, 0, 0) > 0 else { return false }
@@ -779,6 +817,10 @@ enum NASExclusiveCopy {
         // renames claim the final name directly with O_EXCL, keeping the
         // AppleDouble attributes attached to a single pathname.
         var directRenameClaim: Bool?
+        // NTFS uses a companion per name. For directory copies prefer
+        // O_EXCL at the final name unless a private prefix already exists.
+        var directTreeClaims: Bool?
+        var streamlinedNTFS: Bool?
         var moveProof: Data?
         var moveSidecarProof: Data?
         var quarantineCreated: Bool?
@@ -787,6 +829,10 @@ enum NASExclusiveCopy {
         var payloadFlushUnconfirmed: Bool?
         var creationProofKey: Data?
 
+        var localLabelCandidate: Bool {
+            privateExFATJournalParent != nil && move != true && previousProof == nil &&
+                sourceVolume.flatMap(UUID.init(uuidString:)) != nil && targetVolume.flatMap(UUID.init(uuidString:)) != nil
+        }
         var hasLoopbackNFSSource: Bool { NASExclusiveCopy.isNFSVolumeToken(sourceVolume) }
         var retainsLoopbackNFSSource: Bool { nfsSourceRetention == true }
         var retainsSMBSourceForExFAT: Bool {
@@ -894,6 +940,7 @@ enum NASExclusiveCopy {
     private static let marker = "com.opencommander.exclusive-copy"
     private static let publicationClaim = "com.opencommander.publication-claim"
     private static let replaceClaim = "com.opencommander.replace-lock"
+    private static let maclAttribute = "com.apple.macl"
     private static let provenanceAttribute = "com.apple.provenance"
     private static func nfsSidecarName(_ item: URL) -> String { "._" + item.lastPathComponent }
 
@@ -960,7 +1007,7 @@ enum NASExclusiveCopy {
                              progress: (Int64) throws -> Void = { _ in },
                              readIOFallback: () throws -> Data? = { nil }) throws -> Data {
         guard size >= 0 else { throw changed }
-        var sum = SHA256(), buffer = [UInt8](repeating: 0, count: 1024 * 1024), offset: off_t = 0
+        var sum = SHA256(), buffer = [UInt8](repeating: 0, count: max(1, Int(min(size, 1024 * 1024)))), offset: off_t = 0
         // On SMB, an extra read at EOF can stall even after all payload
         // bytes arrived. Hash exactly the known size and recheck it below.
         while offset < size {
@@ -1199,6 +1246,81 @@ enum NASExclusiveCopy {
                                                                options: .caseInsensitive) == .orderedSame
     }
 
+    // NTFS reserves Windows punctuation and macOS owns the ._ namespace.
+    // Preserve even real AppleDouble payloads as ordinary, byte-exact files.
+    // Reserve literal %XX sequences so e.g. a? and a%3F remain distinct.
+    static func ntfsCopyName(_ name: String) -> String {
+        let bytes = Array(name.utf8)
+        let hex = Array("0123456789ABCDEF".utf8)
+        var end = bytes.count
+        while end > 0 && (bytes[end - 1] == 32 || bytes[end - 1] == 46) { end -= 1 }
+        var result = [UInt8]()
+        for (i, byte) in bytes.enumerated() {
+            if byte < 32 || i >= end || (i == 0 && bytes.starts(with: [46, 95])) ||
+                [34, 42, 58, 60, 62, 63, 92, 124].contains(byte) ||
+                (byte == 37 && i + 2 < bytes.count && hex.contains(bytes[i+1]) && hex.contains(bytes[i+2])) {
+                result += [37, hex[Int(byte >> 4)], hex[Int(byte & 15)]]
+            } else {
+                result.append(byte)
+            }
+        }
+        return String(decoding: result, as: UTF8.self)
+    }
+
+    /// exFAT cannot link a prefix out of the APFS recovery journal.
+    /// Keep a bounded set of exclusive, same-volume files open for this
+    /// attempt only. Never adopt a temporary name found on a later retry.
+    final class EarlyExFAT {
+        private var pending: [Int: (url: URL, fd: Int32)] = [:]
+        private var job: String?
+
+        private func owns(_ url: URL, _ fd: Int32) -> Bool {
+            var named = stat(), held = stat()
+            return fstat(fd, &held) == 0 && lstat(url.path, &named) == 0 &&
+                named.st_mode & S_IFMT == S_IFREG && named.st_nlink == 1 &&
+                named.st_dev == held.st_dev && named.st_ino == held.st_ino
+        }
+
+        fileprivate func make(_ parent: URL, device: dev_t, job: String, index: Int) throws -> Int32 {
+            guard self.job == nil || self.job == job, pending[index] == nil else { throw Failure.invalidJournal }
+            let url = parent.appendingPathComponent(".OpenCommander-Prefix-" + UUID().uuidString, isDirectory: false)
+            let directory = open(parent.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+            guard directory >= 0 else { throw ioFailure(.changedTarget) }
+            defer { close(directory) }
+            var target = stat()
+            guard fstat(directory, &target) == 0, target.st_dev == device else { throw Failure.changedTarget }
+            let fd = openat(directory, url.lastPathComponent, O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o600)
+            guard fd >= 0 else { throw ioFailure(.conflict) }
+            self.job = job
+            pending[index] = (url, fd)
+            var info = stat()
+            guard fstat(fd, &info) == 0, info.st_dev == device, owns(url, fd) else { throw Failure.changedTarget }
+            return fd
+        }
+
+        fileprivate func publish(_ destination: URL, job: String, index: Int) throws -> Int32? {
+            guard let file = pending[index] else { return nil }
+            guard self.job == job, owns(file.url, file.fd) else { throw Failure.changedTarget }
+            guard renamex_np(file.url.path, destination.path, UInt32(RENAME_EXCL)) == 0 else {
+                if errno == ENOTSUP || errno == EINVAL { discard(); return nil }
+                throw ioFailure(.conflict)
+            }
+            pending.removeValue(forKey: index)
+            // exFAT can assign a new file ID after moving a directory entry.
+            guard owns(destination, file.fd) else { close(file.fd); throw Failure.changedTarget }
+            return file.fd
+        }
+
+        func discard() {
+            for (_, file) in pending {
+                if owns(file.url, file.fd) { _ = unlink(file.url.path) }
+                close(file.fd)
+            }
+            pending.removeAll()
+        }
+        deinit { discard() }
+    }
+
     static func create(source: URL, target: URL, journalParent: URL, replace: Bool = false, move: Bool = false,
                        privateExFATJournal: Bool = false, privateLoopbackNFSJournal: Bool = false,
                        allowLocalTreeCopy: Bool = false,
@@ -1209,8 +1331,8 @@ enum NASExclusiveCopy {
                        smbReplacementAlias: String? = nil,
                        requiredSMBEndpoints: (source: Bool, target: Bool) = (false, false),
                        bindPlanningVolumes: (PlanningVolumes) throws -> Void = { _ in },
-                       operationID: UUID? = nil, earlyProgress: ((Int64) -> Void)? = nil,
-                       planningProgress: (Int) -> Void = { _ in }) throws -> URL {
+                       operationID: UUID? = nil, extraNTFSChecks: Bool = false, earlyProgress: ((Int64) -> Void)? = nil,
+                       earlyExFAT: EarlyExFAT? = nil, planningProgress: (Int) -> Void = { _ in }) throws -> URL {
         try check()
         let sourceParent = source.deletingLastPathComponent()
         _ = try directory(sourceParent)
@@ -1290,7 +1412,11 @@ enum NASExclusiveCopy {
         let stream = earlyProgress != nil && !move && !replace && operationID == nil &&
             !privateJournal && filesystemType(sourceParent) == "apfs" &&
             !SafeFileOperations.providerLocation(source) && usesPreparedFilePublication(journal, at: targetParent)
+        let streamExFAT = earlyExFAT != nil && earlyProgress != nil && privateExFATJournal &&
+            !move && !replace && operationID == nil && verifiedSourceInventory == nil && verifiedSourceFingerprint == nil &&
+            filesystemType(sourceParent) == "apfs" && isExFAT(targetParent) && !SafeFileOperations.providerLocation(source)
         var prepared: Int64 = 0
+        var preparedFiles = 0
         var stageFD: Int32 = -1
         func sameStage() -> Bool {
             var current = stat(), opened = stat()
@@ -1307,7 +1433,10 @@ enum NASExclusiveCopy {
         }
         var entries: [Entry] = []
         var plannedFiles = 0
-        func visit(_ url: URL, _ relative: String) throws {
+        let portable = !move && !replace && operationID == nil && verifiedSourceInventory == nil &&
+            verifiedSourceFingerprint == nil && isFSKitNTFS(targetParent) && filesystemType(sourceParent) == "apfs"
+        func visit(_ url: URL, _ relative: String, _ original: String = "") throws {
+            let originalPath = original.utf8.elementsEqual(relative.utf8) ? nil : original
             try check()
             guard entries.count < 100_000 else { throw Failure.unsupported }
             if exFATTarget, !relative.isEmpty, url.lastPathComponent.utf16.count > exFATMetadataNameLimit {
@@ -1328,13 +1457,13 @@ enum NASExclusiveCopy {
                     }
                 }.value
                 entries.append(Entry(path: relative, directory: false, size: 0,
-                    digest: Data(SHA256.hash(data: link.target)), metadata: metadata, symbolicLink: link.target))
+                    digest: Data(SHA256.hash(data: link.target)), metadata: metadata, symbolicLink: link.target, originalPath: originalPath))
                 plannedFiles += 1
                 planningProgress(plannedFiles)
                 return
             }
             guard isDirectory || info.st_mode & S_IFMT == S_IFREG else { throw Failure.unsupported }
-            let publishedName = relative.isEmpty ? target.lastPathComponent : url.lastPathComponent
+            let publishedName = relative.isEmpty ? target.lastPathComponent : (relative as NSString).lastPathComponent
             if !isDirectory, localTreeCopy, publishedName.hasPrefix("._") {
                 // macOS refuses the leaf ownership xattr for this spelling.
                 // An APFS tree can instead publish its entire private stage.
@@ -1355,7 +1484,24 @@ enum NASExclusiveCopy {
                       isDirectory || opened.st_size == info.st_size else { throw Failure.changedSource }
                 guard !isDirectory else { return }
                 let budget: Int64 = 64 * 1024 * 1024
-                guard stream, !relative.isEmpty, info.st_size > 0, prepared < budget, plannedFiles < 256 else {
+                // Empty files must not consume the early-copy allowance. Keep
+                // small-file sync costs bounded but keep streaming larger leaves
+                // even when a tiny metadata file happens to sort first.
+                if streamExFAT, let earlyExFAT, !relative.isEmpty, info.st_size > 0,
+                   prepared < budget, preparedFiles < 4 {
+                    let output = try earlyExFAT.make(targetParent, device: parent.st_dev, job: id, index: entries.count)
+                    digest = try sourceDigest(fd, check: check, onBlock: { block, offset in
+                        guard prepared < budget else { return }
+                        let block = UnsafeRawBufferPointer(rebasing: block.prefix(Int(budget - prepared)))
+                        try writeAll(output, bytes: block, offset: offset)
+                        prepared += Int64(block.count)
+                        earlyProgress?(prepared)
+                    })
+                    preparedFiles += 1
+                    return
+                }
+                guard stream, !relative.isEmpty, info.st_size > 0, prepared < budget, preparedFiles < 256,
+                      !portable || extraNTFSChecks || preparedFiles < 4 || info.st_size >= 1024 * 1024 else {
                     digest = try sourceDigest(fd, check: check)
                     return
                 }
@@ -1370,20 +1516,46 @@ enum NASExclusiveCopy {
                 defer { close(output) }
                 digest = try sourceDigest(fd, check: check, onBlock: { block, offset in
                     guard prepared < budget else { return }
+                    let block = UnsafeRawBufferPointer(rebasing: block.prefix(Int(budget - prepared)))
                     try writeAll(output, bytes: block, offset: offset)
                     prepared += Int64(block.count)
                     prefix = offset + Int64(block.count)
                     earlyProgress?(prepared)
                 })
                 try synchronize(output)
+                preparedFiles += 1
             }).value
             if let verifiedSourceInventory {
                 guard let planned = isDirectory ? Data() : digest,
                       verifiedSourceInventory[relative] == planned else { throw Failure.changedSource }
             }
             entries.append(Entry(path: relative, directory: isDirectory, size: isDirectory ? 0 : info.st_size,
-                                 digest: digest, metadata: attributes, preparedBytes: prefix))
+                                 digest: digest, metadata: attributes, preparedBytes: prefix, originalPath: originalPath))
             if isDirectory {
+                if portable || streamExFAT {
+                    // Sort raw APFS names before creating URLs. Avoid a stat
+                    // per child and repeated path conversions in the comparator.
+                    let fd = open(url.path, O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC | O_RDONLY)
+                    guard fd >= 0 else { throw ioFailure(.changedSource) }
+                    let names: [String]
+                    do {
+                        defer { close(fd) }
+                        names = try NativeDirectoryContents.names(in: fd, check: check)
+                    }
+                    if !portable {
+                        let folded = Set(names.map { $0.lowercased() })
+                        guard !folded.contains(where: { $0.hasPrefix("._") && folded.contains(String($0.dropFirst(2))) }) else {
+                            throw Failure.unsupported
+                        }
+                    }
+                    for name in names.sorted() {
+                        let output = portable ? ntfsCopyName(name) : name
+                        try visit(url.appendingPathComponent(name, isDirectory: false),
+                                  relative.isEmpty ? output : relative + "/" + output,
+                                  original.isEmpty ? name : original + "/" + name)
+                    }
+                    return
+                }
                 let children = try NativeDirectoryContents.children(of: url, check: check)
                 if appleDoubleTarget {
                     let names = Set(children.map { $0.lastPathComponent.lowercased() })
@@ -1392,7 +1564,10 @@ enum NASExclusiveCopy {
                     }
                 }
                 for child in children.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
-                    try visit(child, relative.isEmpty ? child.lastPathComponent : relative + "/" + child.lastPathComponent)
+                    let name = child.lastPathComponent
+                    let output = name
+                    try visit(child, relative.isEmpty ? output : relative + "/" + output,
+                              original.isEmpty ? name : original + "/" + name)
                 }
             } else {
                 plannedFiles += 1
@@ -1412,6 +1587,10 @@ enum NASExclusiveCopy {
         try check()
         try selectedSource?.verify(at: source)
         journal.entries = entries
+        if portable && entries.first?.directory == true {
+            journal.directTreeClaims = true
+            if !extraNTFSChecks { journal.streamlinedNTFS = true }
+        }
         if operationID != nil {
             // The rename Undo lock protects this private parent. Publish a
             // complete journal at the stable path before touching either name.
@@ -1718,10 +1897,10 @@ enum NASExclusiveCopy {
         let previousContent = previous == nil ? nil : try proof(target, check: checkCancellation)
         return previous == previousFingerprint && previousContent == journal.previousProof
     }
-    private static func plannedChildren(_ entries: [Entry]) -> [String: Set<String>] {
+    private static func plannedChildren(_ entries: [Entry], sourceNames: Bool = false) -> [String: Set<String>] {
         var children: [String: Set<String>] = [:]
         for entry in entries where !entry.path.isEmpty {
-            let path = entry.path as NSString
+            let path = (sourceNames ? entry.sourcePath : entry.path) as NSString
             children[path.deletingLastPathComponent, default: []].insert(path.lastPathComponent)
         }
         return children
@@ -2123,6 +2302,8 @@ enum NASExclusiveCopy {
             let complete: Bool
             let metadataApplied: Bool?
             let observedTargetDates: TargetDates?
+            let targetProvenance: Data?
+            let targetMACL: Data?
             let ownedInode: UInt64?
             let cancelRetired: Bool?
             let linkCompanionDigest: Data?
@@ -2130,6 +2311,8 @@ enum NASExclusiveCopy {
                 owned = value.owned; offset = value.offset
                 complete = value.complete; metadataApplied = value.metadataApplied
                 observedTargetDates = value.observedTargetDates
+                targetProvenance = value.targetProvenance
+                targetMACL = value.targetMACL
                 ownedInode = value.ownedInode
                 cancelRetired = value.cancelRetired
                 linkCompanionDigest = value.linkCompanionDigest
@@ -2222,6 +2405,15 @@ enum NASExclusiveCopy {
                               old.symbolicLink != nil && entry.owned && entry.complete &&
                               journal.targetVolume?.hasPrefix("ntfs:") == true),
                           old.metadataApplied != true || entry.metadataApplied == true,
+                          old.metadataApplied != true || old.targetProvenance == entry.targetProvenance,
+                          entry.targetProvenance == nil || (entry.metadataApplied == true &&
+                              (1...64).contains(entry.targetProvenance?.count ?? 0) &&
+                              old.metadata?.attributes[provenanceAttribute] == nil &&
+                              ((journal.localLabelCandidate && entry.owned) || (journal.directTreeClaims == true &&
+                              journal.move != true && journal.previousProof == nil && journal.targetVolume?.hasPrefix("ntfs:") == true))),
+                          old.metadataApplied != true || old.targetMACL == entry.targetMACL,
+                          entry.targetMACL == nil || (journal.localLabelCandidate && entry.owned && entry.metadataApplied == true &&
+                              (1...1024).contains(entry.targetMACL?.count ?? 0) && old.metadata?.attributes[maclAttribute] == nil),
                           old.metadataApplied != true || old.observedTargetDates == entry.observedTargetDates,
                           entry.observedTargetDates == nil ||
                             (entry.metadataApplied == true && entry.observedTargetDates?.isValid == true &&
@@ -2234,6 +2426,8 @@ enum NASExclusiveCopy {
                     journal.entries[index].complete = entry.complete
                     journal.entries[index].metadataApplied = entry.metadataApplied
                     journal.entries[index].observedTargetDates = entry.observedTargetDates
+                    journal.entries[index].targetProvenance = entry.targetProvenance
+                    journal.entries[index].targetMACL = entry.targetMACL
                     journal.entries[index].ownedInode = entry.ownedInode
                     journal.entries[index].cancelRetired = entry.cancelRetired
                     journal.entries[index].linkCompanionDigest = entry.linkCompanionDigest
@@ -2348,8 +2542,10 @@ enum NASExclusiveCopy {
                 try NASExclusiveCopy.writeAll(fd, bytes: bytes, offset: off_t(offset))
             }
         }
+        private var pendingFrames = Data()
+        private var deferredCompletions = 0
         func persist(_ journal: Journal, changed index: Int? = nil, restoredDigest: Data? = nil,
-                     rewoundCheckpoint: Bool = false) throws {
+                     rewoundCheckpoint: Bool = false, batchCompletion: Bool = false) throws {
             let payload = try JSONEncoder().encode(Delta(journal, sequence: sequence + 1, index: index,
                 restoredDigest: restoredDigest, rewoundCheckpoint: rewoundCheckpoint))
             guard !payload.isEmpty, payload.count <= 16 * 1024 else { throw Failure.unsupported }
@@ -2357,8 +2553,24 @@ enum NASExclusiveCopy {
             var frame = withUnsafeBytes(of: &length) { Data($0) }; frame.append(payload)
             let next = Self.checksum(chain, frame); frame.append(next)
             guard offset <= Self.maximum - frame.count else { throw Failure.unsupported }
-            try Self.write(frame, to: fd, at: offset)
-            try NASExclusiveCopy.synchronize(fd)
+            // Only already synced, replayable NTFS completions can wait.
+            // Preserve each checksummed frame. A crash before the next write
+            // rechecks the owned payload and reapplies metadata as necessary.
+            // Claims, byte checkpoints, pause/cancel and final success always
+            // commit the entire pending prefix before returning.
+            if batchCompletion && deferredCompletions < 15 {
+                pendingFrames.append(frame)
+                deferredCompletions += 1
+            } else {
+                if pendingFrames.isEmpty {
+                    try Self.write(frame, to: fd, at: offset)
+                } else {
+                    try Self.write(pendingFrames + frame, to: fd, at: offset - pendingFrames.count)
+                }
+                try NASExclusiveCopy.synchronize(fd)
+                pendingFrames.removeAll(keepingCapacity: true)
+                deferredCompletions = 0
+            }
             offset += frame.count; sequence += 1; chain = next
         }
     }
@@ -2653,10 +2865,33 @@ enum NASExclusiveCopy {
         guard try matchesPreparedName(stageFD, privateName, info) == true,
               try matchesPreparedName(parentFD, name, info) == true else { throw Failure.changedTarget }
         guard unlinkat(stageFD, privateName, 0) == 0 else { throw ioFailure(.changedTarget) }
+        // A vnode may report the private alias's xattr until unlink.
+        // While still holding the authenticated descriptor, confirm the
+        // sole public name. Never reconstruct a lost claim on a later retry.
+        if journal.directTreeClaims == true, entry.preparedBytes != nil, isFSKitNTFS(destination.deletingLastPathComponent()) {
+            guard fstat(fd, &current) == 0, current.st_nlink == 1,
+                  try matchesPreparedName(parentFD, name, info) == true else { throw Failure.changedTarget }
+            if appleDoubleOwnershipMarker(at: destination, device: info.st_dev) == nil {
+                let publicFD = openat(parentFD, name, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
+                guard publicFD >= 0 else { throw ioFailure(.changedTarget) }
+                defer { close(publicFD) }
+                var sole = stat()
+                guard fstat(publicFD, &sole) == 0, sole.st_dev == info.st_dev, sole.st_ino == info.st_ino,
+                      sole.st_nlink == 1, sole.st_size == info.st_size else { throw Failure.changedTarget }
+                if let existing = try ownershipAttribute(publicFD, named: marker) {
+                    guard existing == claim else { throw Failure.changedTarget }
+                } else {
+                    try claim.withUnsafeBytes { bytes in
+                        try writeMetadata { fsetxattr(publicFD, marker, bytes.baseAddress, bytes.count, 0, XATTR_CREATE) }
+                    }
+                }
+                try synchronizePreparedCompanion(name, in: parentFD, device: info.st_dev)
+            }
+        }
         try synchronize(stageFD)
         try fault(.taggedUncheckpointedFile)
     }
-    static func resume(_ stage: URL, control: () -> Control = { .proceed },
+    static func resume(_ stage: URL, earlyExFAT: EarlyExFAT? = nil, control: () -> Control = { .proceed },
                        progress: (Int64) -> Void = { _ in }, fileProgress: (Int, Int) -> Void = { _, _ in },
                        fault: (Checkpoint) throws -> Void = { _ in },
                        activity: (DurableFileCopy.Activity) -> Void = { _ in },
@@ -2709,7 +2944,7 @@ enum NASExclusiveCopy {
         }
         let log = try ProgressLog(stage, loaded: loaded)
         func transferFromJournal() throws -> State {
-            try transfer(stage, stageInfo: stageInfo, journal: &journal, log: log, control: control, progress: progress,
+            try transfer(stage, stageInfo: stageInfo, journal: &journal, log: log, earlyExFAT: earlyExFAT, control: control, progress: progress,
                          fileProgress: fileProgress, fault: fault, activity: activity, allowUnpreservedDates: allowUnpreservedDates,
                          allowUnconfirmedPayloadFlush: allowUnconfirmedPayloadFlush,
                          confirmPrivateSMBRecovery: privateSMBDeletion != nil, targetReadbackFailure: targetReadbackFailure)
@@ -2789,9 +3024,17 @@ enum NASExclusiveCopy {
               journal.creationProofKey == nil || journal.creationProofKey?.count == 32,
               UUID(uuidString: journal.id) != nil, !journal.entries.isEmpty, journal.entries.count <= 100_000,
               journal.entries[0].path.isEmpty, Set(journal.entries.map(\.path)).count == journal.entries.count,
-              journal.entries.allSatisfy({ entry in entry.observedTargetDates == nil && entry.linkCompanionDigest == nil &&
+              journal.entries.allSatisfy({ entry in entry.observedTargetDates == nil && entry.targetProvenance == nil && entry.targetMACL == nil && entry.linkCompanionDigest == nil &&
                   entry.size >= 0 && entry.offset >= 0 && entry.offset <= entry.size &&
                   (entry.path.isEmpty || (!entry.path.hasPrefix("/") && entry.path.split(separator: "/", omittingEmptySubsequences: false).allSatisfy { !$0.isEmpty && $0 != "." && $0 != ".." })) }) else { throw Failure.invalidJournal }
+        for entry in journal.entries {
+            guard let original = entry.originalPath else { continue }
+            let parts = original.components(separatedBy: "/")
+            guard journal.move != true, journal.previousProof == nil, !original.contains("\0"),
+                  parts.allSatisfy({ !$0.isEmpty && $0 != "." && $0 != ".." }),
+                  parts.map(ntfsCopyName).joined(separator: "/").utf8.elementsEqual(entry.path.utf8)
+            else { throw Failure.invalidJournal }
+        }
         return (journal, data)
     }
     private static func verifiedTarget(_ journal: Journal) throws -> Int32 {
@@ -3019,7 +3262,7 @@ enum NASExclusiveCopy {
                             // lwext4 can also misclassify the link during
                             // unlink. Remove only metadata written to our
                             // authenticated private inode, then recheck it.
-                            for attribute in [timestampsMarker, modeMarker] + (entry.metadata?.attributes.keys.sorted() ?? []) {
+                            for attribute in [timestampsMarker, modeMarker, hiddenMarker] + (entry.metadata?.attributes.keys.sorted() ?? []) {
                                 let removed = fremovexattr(fd, attribute, 0)
                                 guard removed == 0 || errno == ENOATTR else { throw ioFailure(.changedTarget) }
                             }
@@ -3066,7 +3309,7 @@ enum NASExclusiveCopy {
                         throw Failure.changedTarget
                     }
                 } else {
-                    let origin = entry.path.isEmpty ? source : source.appendingPathComponent(entry.path, isDirectory: entry.directory)
+                    let origin = entry.sourcePath.isEmpty ? source : source.appendingPathComponent(entry.sourcePath, isDirectory: entry.directory)
                     guard try sourceDigest(origin) == entry.digest else { throw Failure.changedSource }
                     let input = open(origin.path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
                     guard input >= 0 else { throw ioFailure(.changedSource) }
@@ -3414,7 +3657,7 @@ enum NASExclusiveCopy {
                                           device: journal.device, token: token, key: key)
     }
 
-    private static func transfer(_ stage: URL, stageInfo: stat, journal: inout Journal, log: ProgressLog,
+    private static func transfer(_ stage: URL, stageInfo: stat, journal: inout Journal, log: ProgressLog, earlyExFAT: EarlyExFAT?,
                                  control requestedControl: () -> Control, progress: (Int64) -> Void, fileProgress: (Int, Int) -> Void,
                                  fault: (Checkpoint) throws -> Void, activity: (DurableFileCopy.Activity) -> Void,
                                  allowUnpreservedDates: Bool, allowUnconfirmedPayloadFlush: Bool,
@@ -3650,6 +3893,11 @@ enum NASExclusiveCopy {
         }
         // On resume, present previously completed files as one recheck.
         // Incomplete files keep their own prefix and byte-verification detail.
+        let fastTree = journal.streamlinedNTFS == true && journal.directTreeClaims == true &&
+            journal.move != true && journal.previousProof == nil && journal.entries.first?.directory == true &&
+            isFSKitNTFS(target.deletingLastPathComponent()) && filesystemType(source.deletingLastPathComponent()) == "apfs"
+        let localLabels = journal.localLabelCandidate && isExFAT(source.deletingLastPathComponent()) &&
+            filesystemType(target.deletingLastPathComponent()) == "apfs"
         let savedFileCount = Int64(finishedFiles)
         var recheckingSavedFiles = false
         // A single file is checked through its open target, the source, and
@@ -3671,7 +3919,7 @@ enum NASExclusiveCopy {
             func reportLeaf(_ value: DurableFileCopy.Activity) {
                 if !recheckingSavedFile { activity(value) }
             }
-            let origin = entry.path.isEmpty ? source : source.appendingPathComponent(entry.path, isDirectory: entry.directory)
+            let origin = entry.sourcePath.isEmpty ? source : source.appendingPathComponent(entry.sourcePath, isDirectory: entry.directory)
             let destination = entry.path.isEmpty ? target : target.appendingPathComponent(entry.path, isDirectory: entry.directory)
             _ = try directory(destination.deletingLastPathComponent())
             if entry.symbolicLink != nil {
@@ -3701,7 +3949,8 @@ enum NASExclusiveCopy {
                 if !entry.directory, destination.lastPathComponent.hasPrefix("._") { throw Failure.unsupported }
                 try verifyCompanionName(for: destination)
             }
-            if preparedPublication, !entry.directory, !entry.complete, entry.offset == 0 {
+            if preparedPublication, !entry.directory, !entry.complete, entry.offset == 0,
+               journal.directTreeClaims != true || entry.preparedBytes != nil {
                 try publishPreparedFile(at: destination, stage: stage, stageInfo: stageInfo, index: index,
                                         journal: &journal, log: log, fault: fault)
                 entry = journal.entries[index]
@@ -3712,6 +3961,8 @@ enum NASExclusiveCopy {
                 if entry.directory {
                     guard mkdir(destination.path, 0o700) == 0 else { throw ioFailure(.conflict) }
                     fd = open(destination.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+                } else if let prefix = try earlyExFAT?.publish(destination, job: journal.id, index: index) {
+                    fd = prefix
                 } else {
                     let fresh = open(destination.path, O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW, 0o600)
                     if fresh < 0 && errno == EEXIST && journal.creationProofKey != nil {
@@ -3790,7 +4041,11 @@ enum NASExclusiveCopy {
             }
             // Revalidate all existing bytes, including an uncheckpointed last block.
             var offset: Int64 = 0
-            var buffer = [UInt8](repeating: 0, count: 1024 * 1024), other = buffer
+            // Keep recovery on the original block size and proof path.
+            let fresh = fastTree && !entry.owned && !entry.complete && entry.preparedBytes == nil &&
+                !recoveringCreation && info.st_size == 0 && entry.offset == 0
+            let blockLimit = (fresh ? 4 : 1) * 1024 * 1024
+            var buffer = [UInt8](repeating: 0, count: max(1, min(Int(entry.size), blockLimit))), other = buffer
             var inputDigest = SHA256()
             var verifiedSavedTargetOnServer = false
             if info.st_size > 0 { reportLeaf(.init(phase: .checkingPartial, total: info.st_size)) }
@@ -3902,17 +4157,37 @@ enum NASExclusiveCopy {
                 // Compare the data actually read for copying, even if a later
                 // reread of the source would match the original manifest again.
                 guard verifiedSavedTargetOnServer || Data(inputDigest.finalize()) == entry.digest else { throw Failure.changedSource }
-                guard try targetContentsMatch(fd, entry: entry, mountedPath: destination, check: checkControl, progress: {
-                          reportLeaf(.init(phase: .verifying, done: $0, total: singleVerificationTotal ?? entry.size))
-                          try fault(.readDestinationBlock)
-                      }) else {
-                    targetReadbackFailure(entry.path)
-                    throw Failure.changedTarget
+                // A completed exFAT leaf has just been compared block by block
+                // with its owned APFS target and hashed against the saved digest.
+                // Keep the path check and final target hash, without a second
+                // source pass. Partial leaves and server fallback stay strict.
+                let pairedLocalRead = localLabels && recheckingSavedFile && info.st_size == entry.size &&
+                    !verifiedSavedTargetOnServer && entry.offset == entry.size
+                if (fresh || pairedLocalRead) && journal.payloadFlushUnconfirmed != true {
+                    // The copy stream matched the manifest. Check that the path
+                    // still names the same unchanged source. All targets are
+                    // reopened and hashed below before metadata or success.
+                    var current = stat()
+                    guard lstat(origin.path, &current) == 0 else { throw ioFailure(.changedSource) }
+                    guard current.st_dev == inputInfo.st_dev, current.st_ino == inputInfo.st_ino,
+                          current.st_size == inputInfo.st_size,
+                          current.st_mtimespec.tv_sec == inputInfo.st_mtimespec.tv_sec,
+                          current.st_mtimespec.tv_nsec == inputInfo.st_mtimespec.tv_nsec,
+                          current.st_ctimespec.tv_sec == inputInfo.st_ctimespec.tv_sec,
+                          current.st_ctimespec.tv_nsec == inputInfo.st_ctimespec.tv_nsec else { throw Failure.changedSource }
+                } else {
+                    guard try targetContentsMatch(fd, entry: entry, mountedPath: destination, check: checkControl, progress: {
+                              reportLeaf(.init(phase: .verifying, done: $0, total: singleVerificationTotal ?? entry.size))
+                              try fault(.readDestinationBlock)
+                          }) else {
+                        targetReadbackFailure(entry.path)
+                        throw Failure.changedTarget
+                    }
+                    guard try sourceDigest(origin, check: checkControl, progress: {
+                        let done = singleVerificationTotal == nil ? $0 : entry.size + min($0, entry.size)
+                        reportLeaf(.init(phase: .verifying, done: done, total: singleVerificationTotal ?? $1))
+                    }) == entry.digest else { throw Failure.changedSource }
                 }
-                guard try sourceDigest(origin, check: checkControl, progress: {
-                    let done = singleVerificationTotal == nil ? $0 : entry.size + min($0, entry.size)
-                    reportLeaf(.init(phase: .verifying, done: done, total: singleVerificationTotal ?? $1))
-                }) == entry.digest else { throw Failure.changedSource }
             } catch {
                 // Retain the synced offset on interruption. On success the
                 // completion record will save it together with verification.
@@ -3930,7 +4205,7 @@ enum NASExclusiveCopy {
             if !entry.complete {
                 journal.entries[index].offset = entry.size
                 journal.entries[index].complete = true
-                try log.persist(journal, changed: index)
+                try log.persist(journal, changed: index, batchCompletion: fresh && journal.payloadFlushUnconfirmed != true)
                 finishedFiles += 1
                 fileProgress(finishedFiles, fileCount)
             }
@@ -3938,6 +4213,7 @@ enum NASExclusiveCopy {
         // A pathname may have been replaced while its descriptor was open.
         // Re-open each target without following links; also reject extra items.
         let children = plannedChildren(journal.entries)
+        let sourceChildren = journal.entries.contains { $0.originalPath != nil } ? plannedChildren(journal.entries, sourceNames: true) : children
         let verificationBytes = total
         let verificationTotal = singleVerificationTotal ?? verificationBytes
         var verifiedBytes: Int64 = singleVerificationTotal == nil ? 0 : singleSize * 2
@@ -3958,9 +4234,9 @@ enum NASExclusiveCopy {
                 try checkControl()
                 activity(.init(phase: .verifying, done: verifiedBytes, total: verificationTotal,
                                directoryCheck: .init(side: .source, relativePath: entry.path)))
-                let original = entry.path.isEmpty ? source : source.appendingPathComponent(entry.path, isDirectory: entry.directory)
+                let original = entry.sourcePath.isEmpty ? source : source.appendingPathComponent(entry.sourcePath, isDirectory: entry.directory)
                 let names = try NativeDirectoryContents.children(of: original, check: checkControl).map(\.lastPathComponent)
-                guard Set(names) == expected else { throw Failure.changedSource }
+                guard Set(names) == (sourceChildren[entry.sourcePath] ?? []) else { throw Failure.changedSource }
                 activity(.init(phase: .verifying, done: verifiedBytes, total: verificationTotal))
             } else {
                 _ = try useUncachedSMBPayload(fd, size: entry.size, smb: smbTarget)
@@ -3985,7 +4261,7 @@ enum NASExclusiveCopy {
                 continue
             }
             guard let expected = entry.metadata else { continue } // legacy byte-only journals
-            let origin = entry.path.isEmpty ? source : source.appendingPathComponent(entry.path, isDirectory: entry.directory)
+            let origin = entry.sourcePath.isEmpty ? source : source.appendingPathComponent(entry.sourcePath, isDirectory: entry.directory)
             let sourceMatches: Bool
             if confirmPrivateSMBRecovery, !entry.path.isEmpty, let digest = entry.digest {
                 sourceMatches = try verifyPrivateSMBRecoveryMetadata(expected, at: origin, digest: digest,
@@ -4017,7 +4293,21 @@ enum NASExclusiveCopy {
                                                              else { _ = try flushOwnedFile(descriptor) }
                                                          })
                 }
-                if try unsupportedDates || !verifyMetadata(expected, at: destination, control: control) {
+                // macOS can attach provenance when the new NTFS name is
+                // claimed. Preserve that exact additional attribute on the
+                // owned target and verify it on every subsequent check.
+                var targetExpected = expected
+                if localLabels {
+                    journal.entries[index].recordLocalLabels(current.attributes)
+                    targetExpected = journal.entries[index].targetMetadata ?? expected
+                }
+                if journal.directTreeClaims == true, journal.move != true, journal.previousProof == nil,
+                   journal.targetVolume?.hasPrefix("ntfs:") == true, expected.attributes[provenanceAttribute] == nil,
+                   let added = current.attributes[provenanceAttribute], (1...64).contains(added.count) {
+                    targetExpected.attributes[provenanceAttribute] = added
+                    journal.entries[index].targetProvenance = added
+                }
+                if try unsupportedDates || !verifyMetadata(targetExpected, at: destination, control: control) {
                     // Some NFS exports acknowledge a date update but keep
                     // unchanged or quantized dates. Verify all other fields.
                     guard permitDateFallback else { throw Failure.unsupported }
@@ -4034,7 +4324,9 @@ enum NASExclusiveCopy {
                     journal.entries[index].observedTargetDates = dates
                 }
             }
-            journal.entries[index].metadataApplied = true; try log.persist(journal, changed: index)
+            journal.entries[index].metadataApplied = true
+            try log.persist(journal, changed: index, batchCompletion: fastTree && !entry.directory &&
+                entry.symbolicLink == nil && journal.payloadFlushUnconfirmed != true)
             metadataChecked += 1
             activity(.init(phase: .verifying, done: metadataChecked, total: metadataTotal, countsEntries: true))
         }
@@ -4102,7 +4394,7 @@ enum NASExclusiveCopy {
             // permissions or dates changed after the metadata pass.
             for entry in journal.entries {
                 guard let attributes = entry.metadata else { continue } // Legacy byte-only journals.
-                let original = entry.path.isEmpty ? source : source.appendingPathComponent(entry.path, isDirectory: entry.directory)
+                let original = entry.sourcePath.isEmpty ? source : source.appendingPathComponent(entry.sourcePath, isDirectory: entry.directory)
                 let published = entry.path.isEmpty ? target : target.appendingPathComponent(entry.path, isDirectory: entry.directory)
                 guard try verifyMetadata(attributes, at: original, control: control) else { throw Failure.changedSource }
                 guard try verifyMetadata(attributes, at: published, control: control) else { throw Failure.changedTarget }

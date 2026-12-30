@@ -339,6 +339,25 @@ enum DurableTreeTransfer {
                 }
             }
             if type == .typeDirectory {
+#if os(macOS) || targetEnvironment(macCatalyst)
+                // The private clone tree is indexed by exact path, not enumeration
+                // order. Start cloning on the first directory entry. Keep the
+                // sorted snapshot and verification before publication unchanged.
+                if cloneTree {
+                    let fd = open(item.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+                    guard fd >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+                    guard let dir = fdopendir(fd) else {
+                        let code = errno
+                        close(fd)
+                        throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
+                    }
+                    defer { closedir(dir) }
+                    while let name = try NativeDirectoryContents.nextName(in: dir) {
+                        try visit(item.appendingNativePath(name), relative.isEmpty ? name : relative + "/" + name)
+                    }
+                    return
+                }
+#endif
                 let children = try NativeDirectoryContents.children(of: item, preservingPathBytes: true, check: check)
                 for child in children.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
                     try visit(child, relative.isEmpty ? child.lastPathComponent : relative + "/" + child.lastPathComponent)

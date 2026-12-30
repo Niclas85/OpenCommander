@@ -72,7 +72,10 @@ final class DurableTransferQueue {
             return try read(info)
         }
     }
+    static let extraNTFSChecksKey = "OpenCommander.extraNTFSChecks"
+
     struct Job: Codable {
+        var extraNTFSChecks: Bool?
         var id = UUID()
         var source: String
         var destination: String
@@ -813,6 +816,7 @@ final class DurableTransferQueue {
             let admittedDestination = resolved.url
             var job = Job(source: source.path, destination: admittedDestination.path, destinationDirectory: destinationDirectory,
                           selectedSource: boundSource, mayHaveStarted: false, move: move, replace: replace)
+            job.extraNTFSChecks = UserDefaults.standard.bool(forKey: Self.extraNTFSChecksKey)
             job.ntfsSourceMount = ntfsMount
             if let targetMount = destinationDirectory.ntfsMount,
                Self.reservationPath(admittedDestination.path).hasPrefix(Self.reservationPath(targetMount) + "/") {
@@ -1494,7 +1498,10 @@ final class DurableTransferQueue {
             signals[candidate.id] = signal
             jobs[index].state = .running
             jobs[index].mayHaveStarted = true
-            jobs[index].workPhase = .planning
+            // A restored exclusive journal already has its complete inventory.
+            // Show validation while the journal and its recovery proofs are read.
+            jobs[index].workPhase = candidate.engine == "nas-exclusive" && candidate.staging != nil
+                ? .verifying : .planning
             jobs[index].plannedFiles = nil
             jobs[index].checkedBytes = nil; jobs[index].checkingTotal = nil; jobs[index].checkingEntries = nil; jobs[index].checkingReceipt = nil
             jobs[index].directoryCheck = nil
@@ -1575,6 +1582,8 @@ final class DurableTransferQueue {
         if job.isDeletion { runDeletion(job, signal: signal); return }
         var freshCopyProof: Data?
         var staging = job.staging.map { URL(fileURLWithPath: $0) }
+        let earlyExFAT = NASExclusiveCopy.EarlyExFAT()
+        defer { earlyExFAT.discard() }
         var planningNAS = false
         var ntfsSourceMount = job.ntfsSourceMount
         var ntfsTargetMount = job.ntfsTargetMount
@@ -1785,7 +1794,8 @@ final class DurableTransferQueue {
                                     jobs[index].nasPlanningVolumes = volumes
                                     try persist()
                                 }
-                            }, earlyProgress: reportEarlyCopy, planningProgress: reportPlanning)
+                            }, extraNTFSChecks: job.extraNTFSChecks ?? true,
+                            earlyProgress: reportEarlyCopy, earlyExFAT: earlyExFAT, planningProgress: reportPlanning)
                     } catch let redirect as NASExclusiveCopy.NeedsLocalTreeCopy {
                         try job.destinationDirectory?.verify(at: destinationParent)
                         try redirect.volumes.verify(source: NASExclusiveCopy.volume(sourceParent, matching: redirect.volumes.source),
@@ -1930,7 +1940,7 @@ final class DurableTransferQueue {
                     fileProgress(planned.files, planned.files)
                 } else {
                     activity(.init(phase: .copying))
-                    outcome = try NASExclusiveCopy.resume(stage, control: {
+                    outcome = try NASExclusiveCopy.resume(stage, earlyExFAT: earlyExFAT, control: {
                         switch signal.atCheckpoint() { case .proceed: return .proceed; case .pause: return .pause; case .cancel: return .cancel }
                     }, progress: { report($0, planned.total) }, fileProgress: fileProgress, activity: activity,
                         discardCancelledPayload: true, allowUnpreservedDates: true,

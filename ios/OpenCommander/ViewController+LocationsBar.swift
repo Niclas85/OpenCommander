@@ -37,6 +37,7 @@ extension ViewController {
         storageLocationsStack = stack
         let interaction = DesktopLocationBarInteraction(stack: stack, scroll: scrollView)
         interaction.moved = { [weak self] source, target, before in self?.reorderLocation(source, target: target, before: before) }
+        interaction.cloudPropertiesRequested = { [weak self] path in self?.showCloudCapacity(path) }
         interaction.editRequested = { [weak self] path in self?.editLocationFromBar(path) }
         interaction.ejectRequested = { [weak self] path in self?.ejectStorageLocation(path) }
         interaction.openInOtherPaneRequested = { [weak self] path in self?.openLocationFromBar(path, inOtherPane: true, newTab: false) }
@@ -552,6 +553,40 @@ extension ViewController {
         DesktopLocationPreferences.save(preferences)
         lastLocationsFingerprint = nil
         renderStorageLocationsBar(discoveredLocations: lastDiscoveredLocations)
+    }
+
+    private func showCloudCapacity(_ path: String) {
+        guard presentedViewController == nil else { return }
+        let profile = CloudConnection.load().first { $0.locationPath == path }
+        guard profile != nil || path == DesktopLocationPreferences.oneDriveOnlinePath else { return }
+        let name = profile?.name ?? "OneDrive"
+        let alert = UIAlertController(title: L10n.get("cloud_properties") + " · " + String(name.prefix(80)),
+                                      message: L10n.get("connection_state_checking"), preferredStyle: .alert)
+        let work = Task { @MainActor [weak alert] in
+            let quota: CloudCapacity?
+            do {
+                if let profile {
+                    let result = try await CloudFileClient.browserClient(profile).capacity()
+                    guard CloudConnection.load().contains(profile) else { throw CloudConnection.failure("cloud_config_changed") }
+                    quota = result
+                } else {
+                    let id = UserDefaults.commander.string(forKey: "OneDriveApplicationClientID") ??
+                        (Bundle.main.object(forInfoDictionaryKey: "OneDriveClientID") as? String ?? "")
+                    guard OneDriveClient.validClientID(id) else { throw CloudConnection.failure("cloud_invalid") }
+                    quota = try await OneDriveClient.browserClient(clientID: id).capacity()
+                }
+            } catch { quota = nil }
+            guard !Task.isCancelled else { return }
+            let missing = L10n.get("connection_state_unavailable")
+            func display(_ size: Int64?) -> String {
+                size.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? missing
+            }
+            alert?.message = [L10n.get("properties_available") + " · " + display(quota?.free),
+                              L10n.get("cloud_used") + " · " + display(quota?.used),
+                              L10n.get("properties_capacity") + " · " + display(quota?.total)].joined(separator: "\n")
+        }
+        alert.addAction(UIAlertAction(title: L10n.get("ok"), style: .cancel) { _ in work.cancel() })
+        present(alert, animated: true)
     }
 
     private func openLocationFromBar(_ path: String, inOtherPane: Bool, newTab: Bool) {

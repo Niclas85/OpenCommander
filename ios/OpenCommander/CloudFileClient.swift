@@ -246,6 +246,11 @@ import CryptoKit
     }
     /// Queue admission uses actual provider storage, not this UI profile UUID.
     /// Other providers need their own resolver; never invent a fallback ID.
+    func capacity() async throws -> CloudCapacity {
+        let (bytes, _) = try await readStorageProof(operation: "capacity", path: "", expectedAccount: nil, limit: 65536)
+        return try JSONDecoder().decode(CloudCapacity.self, from: bytes)
+    }
+
     func storageRoot(expectedAccount: String? = nil) async throws -> CloudStorageRoot {
         try await resolveStorage(operation: "storage", path: "", expectedAccount: expectedAccount)
     }
