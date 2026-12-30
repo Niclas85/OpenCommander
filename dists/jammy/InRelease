@@ -4,34 +4,34 @@ Hash: SHA256
 Architectures: amd64 arm64
 Codename: jammy
 Components: main
-Date: Wed, 30 Dec 2026 07:35:49 +0000
+Date: Wed, 30 Dec 2026 19:10:19 +0000
 Label: OpenCommander Preview
 Origin: OpenCommander
 Suite: jammy
 MD5Sum:
- fa1ee8c6857921164589b9c44447bc9f             3493 main/binary-amd64/Packages
- 8c10922908e3340ceff5e34b38f695d8             1298 main/binary-amd64/Packages.gz
- 521ac6c4701387211050f6faab35c1f4             3585 main/binary-arm64/Packages
- 3087cb93ffb2c563c8e4648d83e30290             1310 main/binary-arm64/Packages.gz
+ ec5645f88c4e6b005bdef06f0d711510             5254 main/binary-amd64/Packages
+ 28162f541fe583a2ce8eca066aafc3bc             1686 main/binary-amd64/Packages.gz
+ f8d125664f1cc06c1dc5a100560517ea             5392 main/binary-arm64/Packages
+ 515a21902ef7fe09c7f6b05e200b217c             1698 main/binary-arm64/Packages.gz
 SHA1:
- 3d61ab3be722c65b0b2a6b047601047c16d60e0a             3493 main/binary-amd64/Packages
- 3948f4bc485588ae7da543f5f3d07f0bb9861e6c             1298 main/binary-amd64/Packages.gz
- 48be87694a6d2602e397875d3f772ce01a9c5d67             3585 main/binary-arm64/Packages
- 84d7cb6b02303cd056b445948e3f1a9a948d8c4c             1310 main/binary-arm64/Packages.gz
+ 2a9f91d8984fabb620141fa3bd9e654fe44dcaec             5254 main/binary-amd64/Packages
+ 7e6bd0ee1e2bea729229153cc3c5fb7ff841603f             1686 main/binary-amd64/Packages.gz
+ b9e041ad1167385f4a8b34a97065ec0fdb649745             5392 main/binary-arm64/Packages
+ 09cf7cd302b1ef23a4f823108b000fa57e4705c8             1698 main/binary-arm64/Packages.gz
 SHA256:
- 7816ed1d04622458a7e0cef182912d2ed5fc32c89969250af7ed7758b4312db9             3493 main/binary-amd64/Packages
- c20012a9f67d253711efdfd63d8c65eac507d9130550733608da915786221abd             1298 main/binary-amd64/Packages.gz
- ae28b51926b08b9aac0779f8228e4d953811b46752b45c6e451d8a36dc1552e6             3585 main/binary-arm64/Packages
- fd6d8eeceb88d9bac6c7ebcb9b5a0a0a271c5b4c1789d32dab171428d12b97ca             1310 main/binary-arm64/Packages.gz
+ 5592e634bccaa3ea72164da02ea4358ff2583c5ebeea27aa497713f0b5b635b3             5254 main/binary-amd64/Packages
+ 810878a3d3acc1e430c06c96cc3acba9c8537250dd60e6a025acc0cb1ea48173             1686 main/binary-amd64/Packages.gz
+ b268f4cad6ee6f9e75878589e832feb61f48784dfe0c22e925407797b820be4f             5392 main/binary-arm64/Packages
+ f827b2341bed58bde888f58c6ae0e14219e55130479d28882bd9a9819d6cb6c1             1698 main/binary-arm64/Packages.gz
 SHA512:
- 227f9dd09905ccd1bd254528ef727dd00668a54e751f02e8683654ec7d0888318435ad68d691c81f33ae0fe0645311add4f1ab0581970af20c57d6cd6ebd864d             3493 main/binary-amd64/Packages
- dd70c44caf7a2a5563521337c7f4a5ee3ad9482d5363aa23fda017cbc8ad295d73073971a1e975f3948fa406b82d62182ea769991ca785f68b0ab57a639ad70c             1298 main/binary-amd64/Packages.gz
- ab0519eb70af635807f033e40f48f5ff8d3e072a29d3b40e828ee1574c04694035c2a1eb1996355e7c08b7ebbe156eda43468459b5f6909ad1d568ae46e4921a             3585 main/binary-arm64/Packages
- 657f0e5d9de019711f0114749cf7ef52f998ab67fff3d5077383fea737ecc59174159501f3c549d0c6b2b5392709628a2c44474ecd243d413bd8e389b3f65b2e             1310 main/binary-arm64/Packages.gz
+ 0b84de78e0421025e6f0a34fd99623bfe87bb3576d55d1b0559e8b705d6e44ce4b6f2154b93b52efdacd04e87bad6dd7af860b15bf8fe2e2c970bad163c2c5b3             5254 main/binary-amd64/Packages
+ ef692822bd8f795bd77b8ac4f9c596df8c2865ab69a4f2a675ad15bbce85d89fd6cea08da51bf203ef64be10cc247fec6ef5b9812a493baebae1e97045cc9468             1686 main/binary-amd64/Packages.gz
+ c36e4ef315fcfb0bda54681e5b4dfe7fc52794526e054d42168cacf1832851343bb640a12109f60f1882baa8149883314037800880b00911c4f6b759e3d8e150             5392 main/binary-arm64/Packages
+ 0b99a485ca99520e733c46d872325d1e9bc1678e1ce7bc12c351abf0b156df88cc8e571a29188bc3af3e6219e1e9eb09c8fc524702f9ebbb7a1329b56a461705             1698 main/binary-arm64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYIAB0WIQTnNGvpcFAQ1S3qD9QwL1EhIMoQCgUCazS0VQAKCRAwL1EhIMoQ
-Com5AQCmsl4WZBOjhnVRIkhPSf9Ol3fZ1ryARvwcDyL7FQPBBQD9E+4K5UsgyKxT
-cdoAF5p6iSUqLDQLrNTk9/gtEcLmowg=
-=wy/9
+iHUEARYIAB0WIQTnNGvpcFAQ1S3qD9QwL1EhIMoQCgUCazVXGwAKCRAwL1EhIMoQ
+Cq5PAQDDEF4i4QClcH/lFuVnGWaSSHnc5/dVkS2L87/N3B4AuAD+Orvsz9+vpsPU
+rPYGh4v6gXVhaVyQhfWC+Kz/A2oMvgg=
+=YHEM
 -----END PGP SIGNATURE-----

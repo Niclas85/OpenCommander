@@ -68,3 +68,38 @@ SHA512: eac3a8d20a0f6de428ffa0502831b2174bb42fcd2523d8f681af2ce4dbee01565f06b803
 Homepage: https://github.com/Niclas85/OpenCommander
 Description: Private Qt runtime for OpenCommander
 
+Package: opencommander
+Architecture: amd64
+Version: 0.3.25~rc15-4~ubuntu24.04.1
+Priority: optional
+Section: utils
+Maintainer: OpenCommander contributors <noreply@github.com>
+Installed-Size: 111452
+Depends: opencommander-qt (= 0.3.25~rc15-4~ubuntu24.04.1), python3, python3-gi, gir1.2-secret-1, libc6 (>= 2.39), libglib2.0-0t64, libarchive13t64, libgl1, libegl1, libxkbcommon0, libx11-6, libxcb1, libfontconfig1, libdbus-1-3
+Recommends: fuse3, gvfs-backends, xdg-utils, ffmpeg
+Filename: pool/main/o/opencommander/opencommander_0.3.25~rc15-4~ubuntu24.04.1_amd64.deb
+Size: 35021308
+MD5sum: 3ee61d1c4066eb75b26a804d8b95872d
+SHA1: b2f168ab6dba711b614790474448d4c37a5a5153
+SHA256: 0c5f1e8bdf004fa6507ac9cbe05a00b850b5f8dff95f845e21b2cddf18aabb2d
+SHA512: 13af871c7801cd654e3219483fa136faa851e34ea8d08efdf00b84fb348e3d09a6294231fc5b9f88445caa8ce7de0a8ea5c35c5f618aec05d94d4012c1b4cba1
+Homepage: https://github.com/Niclas85/OpenCommander
+Description: Two-pane file manager for Linux
+ Local, network and cloud file management with previews and a transfer queue.
+
+Package: opencommander-qt
+Architecture: amd64
+Version: 0.3.25~rc15-4~ubuntu24.04.1
+Priority: optional
+Section: utils
+Maintainer: OpenCommander contributors <noreply@github.com>
+Installed-Size: 146440
+Filename: pool/main/o/opencommander/opencommander-qt_0.3.25~rc15-4~ubuntu24.04.1_amd64.deb
+Size: 39560128
+MD5sum: 7fa50830f4fe24e7825b1db2a548839c
+SHA1: 6c12711b473cd8ed0482a728fc6edf5e262c2cdd
+SHA256: df12f15ece24edf41518605fad883c1cef49a02c7eea0be471e88575613d5df5
+SHA512: 7eabd95124ac05d86e8cad3e6dcae72bbfb6398e37b81b9587e0350b28c9853b04a4ded8cbb96d2f53fd7a81b9f60fc234ef315e1b34a4d06ca121eaca8fd0ed
+Homepage: https://github.com/Niclas85/OpenCommander
+Description: Private Qt runtime for OpenCommander
+

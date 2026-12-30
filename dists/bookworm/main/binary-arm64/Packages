@@ -70,3 +70,39 @@ SHA512: fec859fb1acbf710f6700abe97ea43e28c4e14a7954a40537113e119f9c561b128de6c32
 Homepage: https://github.com/Niclas85/OpenCommander
 Description: Private Qt runtime for OpenCommander
 
+Package: opencommander
+Architecture: arm64
+Version: 0.3.25~rc15-4~jammy22.04.1
+Priority: optional
+Section: utils
+Maintainer: OpenCommander contributors <noreply@github.com>
+Installed-Size: 177096
+Depends: opencommander-qt (= 0.3.25~rc15-4~jammy22.04.1), python3, python3-gi, gir1.2-secret-1, libc6 (>= 2.35), libglib2.0-0, libarchive13, libxrandr2, libgl1, libegl1, libxkbcommon0, libx11-6, libxcb1, libfontconfig1, libdbus-1-3
+Recommends: fuse3, gvfs-backends, xdg-utils, ffmpeg
+Filename: pool/main/o/opencommander/opencommander_0.3.25~rc15-4~jammy22.04.1_arm64.deb
+Size: 58753160
+MD5sum: e22db6ab9a374b2e10169e54c03764cb
+SHA1: 0921734377fcac3a59e44555813636835252a058
+SHA256: 3c6cb7c3dd589608283216f4ef3c327aca313189905c2f5d6430afd417960118
+SHA512: ab31f934a9d2392327499b4c3ea866c0d6a89210bc7f5426fa268d9c157d8cb1e48568e54723008ed5ec0907c4316f25bef1b20ac21ce49eae5842b7bf16b52b
+Homepage: https://github.com/Niclas85/OpenCommander
+Description: Two-pane file manager for Linux
+ Local, network and cloud file management with previews and a transfer queue.
+
+Package: opencommander-qt
+Architecture: arm64
+Version: 0.3.25~rc15-4~jammy22.04.1
+Priority: optional
+Section: utils
+Maintainer: OpenCommander contributors <noreply@github.com>
+Installed-Size: 123264
+Depends: libwebp7, libwebpdemux2, libwebpmux3
+Filename: pool/main/o/opencommander/opencommander-qt_0.3.25~rc15-4~jammy22.04.1_arm64.deb
+Size: 30329008
+MD5sum: 71ba69c7cbe2ce5075e8cc60f645bd0e
+SHA1: 9f3b41d96e26ce731d74843032910237aeb6c077
+SHA256: 848fb974407e13be85ce591372dade4227b93002e55aa887d429060cf70d3123
+SHA512: 290c4884a54fef5dc6c3627805f8351d2820eb0a9fd4241432daa78adc892cb49f548d0a7634cfca6a2a359561861e0aefc30f926652e8b1e81c3d665791135a
+Homepage: https://github.com/Niclas85/OpenCommander
+Description: Private Qt runtime for OpenCommander
+
