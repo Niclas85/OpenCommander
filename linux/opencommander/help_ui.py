@@ -96,13 +96,16 @@ class HelpDialog(QDialog):
                      ('Space / Ctrl+Y', 'Ausgewählte Datei in der Vorschau öffnen', 'Preview the selected file'),
                      ('Ctrl+,', 'Einstellungen und Orte', 'Settings and locations')]
         if sys.platform == 'win32':
-            shortcuts += [('Ctrl+Shift+T', 'Übertragungen öffnen', 'Open transfers'),
+            shortcuts += [('Delete', 'Papierkorb oder endgültiges Löschen wählen', 'Choose recycle or permanent deletion'),
+                          ('Shift+Delete', 'Endgültig löschen, mit Bestätigung', 'Delete permanently after confirmation'),
+                          ('Shift + Drag', 'Beim Ziehen auf den Unterordner zielen', 'Drop into the indicated subfolder'),
+                          ('Ctrl+Shift+T', 'Übertragungen öffnen', 'Open transfers'),
                           ('Tab / Shift+Tab', 'Übertragungskarten anwählen', 'Move between transfer cards'),
                           ('Space', 'Details der gewählten Übertragung umschalten', 'Toggle the focused transfer details'),
                           ('Esc', 'Übertragungen einklappen (Fokus bei den Übertragungen)', 'Collapse transfers (when focused)')]
         self.shortcut_rows = []
         for key, german, english in shortcuts:
-            german_key = key.replace('Ctrl+', 'Strg+').replace('Shift+', 'Umschalt+').replace('Space', 'Leertaste')
+            german_key = key.replace('Ctrl+', 'Strg+').replace('Shift+', 'Umschalt+').replace('Space', 'Leertaste').replace('Delete', 'Entf').replace('Shift + Drag', 'Umschalt + Ziehen')
             self.shortcut_rows.append((german_key if de else key, german if de else english, f'{key} {german_key}'))
         self.filter_help(self.search.text())
         self.notice.setText('' if present else ('Das Handbuch fehlt im Paket. Die Kurzhilfe oben bleibt verfügbar.' if de else

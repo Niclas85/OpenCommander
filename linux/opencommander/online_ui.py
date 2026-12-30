@@ -543,7 +543,9 @@ def mount_profile(main, profile, cancel):
 
 
 def _mount_profile(main, profile, cancel):
-    config = private_config(main.state_dir)
+    # Windows secures the config at startup. Reopening it for writing here races
+    # with a second pane reading or atomically replacing an OAuth grant.
+    config = private_config_path(main.state_dir) if os.name == 'nt' else private_config(main.state_dir)
     if profile['kind'] in CLOUD_PROVIDERS:
         from .cloud_config import validate
         validate(config, profile['id'])
@@ -551,7 +553,18 @@ def _mount_profile(main, profile, cancel):
             from .cloud_binding import check
 
             check(config, profile)
-    settings = server.read_config(config)
+    if os.name == 'nt':
+        for delay in (.05, .15, .4, 1, None):
+            try:
+                settings = server.read_config(config, strict=True)
+                break
+            except PermissionError as error:
+                if delay is None or getattr(error, 'winerror', None) not in (5, 32, 33):
+                    raise
+                if cancel.wait(delay):
+                    raise RuntimeError('Abgebrochen / Cancelled') from None
+    else:
+        settings = server.read_config(config)
     section = settings[profile['id']]
     if profile['kind'] == 'webdav':
         server.check_webdav_section(section, profile)

@@ -206,7 +206,9 @@ class HistoryCard(QWidget):
 
         names = {record['destination'] for record in records
                  if record.get('kind') == 'provider_trash' and isinstance(record.get('destination'), str)}
-        urls = dict(WEBSITES, drive='https://drive.google.com/drive/trash',
+        urls = dict(WEBSITES, **({'onedrive': 'https://onedrive.live.com/recycle',
+                                  'iclouddrive': 'https://www.icloud.com/iclouddrive/#/recently_deleted'}
+                                 if os.name == 'nt' else {}), drive='https://drive.google.com/drive/trash',
                     dropbox='https://www.dropbox.com/deleted_files', pcloud='https://my.pcloud.com/#page=trash')
         targets = [(name, urls[kind]) for kind, name in PROVIDERS.items() if name in names]
         if not targets:

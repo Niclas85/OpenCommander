@@ -1941,8 +1941,11 @@ def test_provider_trash_history_opens_only_known_recovery_sites(window, app, mon
     for action in actions.values():
         action.trigger()
     assert opened[1:] == [
-        'https://drive.google.com/drive/trash', 'https://onedrive.live.com/', 'https://www.dropbox.com/deleted_files',
-        'https://www.icloud.com/iclouddrive/', 'https://my.pcloud.com/#page=trash']
+        'https://drive.google.com/drive/trash',
+        'https://onedrive.live.com/recycle' if os.name == 'nt' else 'https://onedrive.live.com/',
+        'https://www.dropbox.com/deleted_files',
+        'https://www.icloud.com/iclouddrive/#/recently_deleted' if os.name == 'nt' else 'https://www.icloud.com/iclouddrive/',
+        'https://my.pcloud.com/#page=trash']
     assert not card([foreign]).findChild(QPushButton, 'providerRecovery')
 
 

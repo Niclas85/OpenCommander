@@ -1802,3 +1802,35 @@ def test_windows_default_drop_over_folder_and_ntfs_setting(window, app):
     wait(app, lambda: not window.busy)
     assert (right.directory / 'Grüße.txt').read_bytes() == (left.directory / 'Grüße.txt').read_bytes()
     assert not list(folder.iterdir())
+
+@pytest.fixture(autouse=True)
+def windows_preview_choice(request, monkeypatch):
+    """Drive the Windows choice replacing the shared preview's Yes/No prompt."""
+    if request.node.name not in {'test_preview_delete_moves_to_recoverable_trash_and_advances',
+                                  'test_preview_delete_cancel_preserves_file',
+                                  'test_media_removal_waits_for_its_own_operation',
+                                  'test_cancel_queued_preview_removal_restores_viewer_controls'}:
+        return
+    from PySide6.QtWidgets import QDialog, QDialogButtonBox
+    from PySide6.QtCore import QTimer
+    from opencommander.windows_recycle import Plan
+    original = QDialog.exec
+
+    def answer(dialog):
+        if dialog.objectName() == 'deleteChoice':
+            timer = QTimer(dialog)
+            timer.setInterval(25)
+            ok = dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.Ok)
+            timer.timeout.connect(lambda: ok.click() if ok.isEnabled() else None)
+            timer.start()
+            QTimer.singleShot(0 if 'delete_cancel' in request.node.name else 5000, dialog.reject)
+        return original(dialog)
+
+    monkeypatch.setattr(QDialog, 'exec', answer)
+    if request.node.name == 'test_media_removal_waits_for_its_own_operation':
+        # Keep the shared delayed FileEngine.trash fixture on the private route.
+        apply = Plan.apply
+        def apply_private(plan, engine):
+            plan.mode = 'private'
+            return apply(plan, engine)
+        monkeypatch.setattr(Plan, 'apply', apply_private)

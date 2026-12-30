@@ -1619,7 +1619,7 @@ class FileEngine:
             self.check_cancel()
             restore(target)
 
-    def undo(self, operation_id=None):
+    def undo(self, operation_id=None, *, only=None):
         if not self.history:
             return
         operation = next(op for op in self.history if op['id'] == operation_id) if operation_id else self.latest_undoable()
@@ -1630,7 +1630,19 @@ class FileEngine:
         if not self.transfers.error and any(job.get('operation') == operation['id'] for job in self.transfers.jobs()):
             raise SafetyError('Kopierauftrag zuerst fortsetzen oder abbrechen / Resume or cancel the copy job before undo')
         try:
-            self._undo_records(operation)
+            if only is not None:
+                if os.name != 'nt' or operation['label'] != 'trash' or not any(
+                        row is only for row in operation['records']):
+                    raise SafetyError('Invalid trash selection')
+                self._undo_records(operation, only=only)
+                with self.history_lock:
+                    if only in operation['records']:
+                        operation['records'].remove(only)
+                    if operation['records']:
+                        self.save()
+                        return
+            else:
+                self._undo_records(operation)
         except (UndoConflict, Cancelled) as error:
             with self.history_lock:
                 operation['undo_error'] = error.details if isinstance(error, UndoConflict) else {'code': 'cancelled'}
@@ -1671,11 +1683,13 @@ class FileEngine:
                 operation.update(previous)
                 raise
 
-    def _undo_smb_trash(self, operation, share):
+    def _undo_smb_trash(self, operation, share, only=None):
         from .provider_mounts import mount_namespace_path
 
         pending = []
         for record in reversed(operation['records']):
+            if only is not None and record is not only:
+                continue
             self.check_cancel()
             source = mount_namespace_path(record['source'])
             recovery = mount_namespace_path(record['destination'])
@@ -1709,7 +1723,7 @@ class FileEngine:
             except FileExistsError as error:
                 raise UndoConflict('source_occupied', source, 'Undo stopped: original path is occupied.') from error
 
-    def _undo_records(self, operation):
+    def _undo_records(self, operation, only=None):
         if operation.get('provider_sync_unverified') and operation['records'] and not operation.get('provider_copy_profiles'):
             for record in reversed(operation['records']):
                 self.check_cancel()
@@ -1739,10 +1753,19 @@ class FileEngine:
                 if len(shares) == 1:
                     share = shares.pop()
             if share:
-                return self._undo_smb_trash(operation, share)
+                return self._undo_smb_trash(operation, share, only)
         for record in list(reversed(operation['records'])):
+            if only is not None and record is not only:
+                continue
             self.check_cancel()
             source, target = Path(record['source']), Path(record['destination'])
+            if os.name == 'nt' and operation['label'] == 'trash' and record.get('windows_bin'):
+                from .windows_recycle import restore_bin
+                restore_bin(record)
+                with self.history_lock:
+                    operation['records'].remove(record)
+                    self.save()
+                continue
             if os.name == 'nt' and record.get('server_trash'):
                 self._server_trash_paths(record)
                 if record.get('server_trash_pending'):

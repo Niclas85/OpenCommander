@@ -479,11 +479,11 @@ def _diagnose_icloud_mount_failure(configuration, profile, remote, cancel):
 
 def mount_profile(main, profile, cancel):
     from . import rclone_runtime, server_connections
-    from .online_ui import mount_path, private_config
+    from .online_ui import mount_path, private_config_path
     from .provider_mounts import register
     from .windows_native import keyring
     root = mount_path(main.state_dir, profile['id'])
-    config = private_config(main.state_dir)
+    config = private_config_path(main.state_dir)
     remote = profile['id'] + ':' + profile.get('remote_directory', '')
     for _, args, mounted_remote, mounted_root in processes():
         if mounted_root == root:

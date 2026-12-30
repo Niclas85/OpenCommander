@@ -1,0 +1,28 @@
+{"kind": "drive", "qa": "OpenCommander-QA-732-912e24f46bba", "stage": "list", "ok": true}
+{"kind": "drive", "qa": "OpenCommander-QA-732-912e24f46bba", "stage": "verified", "sha256": {"OpenCommander-QA-732-912e24f46bba-Foto.txt": "a14b3505eddcfb20d40eb39886b2eaf6b915c08716ef4eac73b4a8e21557c1c6", "OpenCommander-QA-732-912e24f46bba-Ordner/Test.txt": "b05f155646e01a18837fd025ba695e1bad8a95f10f8e5b983648fa49262b07c0", "OpenCommander-QA-732-912e24f46bba-Kontrolle.txt": "82e368034fe6f8775aca7bfe9a5e2ca0e695e5c2779bc3da2129cac0a3d732a6"}}
+{"kind": "drive", "qa": "OpenCommander-QA-732-912e24f46bba", "stage": "reload", "receipts": 2, "control": true}
+{"kind": "drive", "qa": "OpenCommander-QA-732-912e24f46bba", "stage": "drive-trash", "verified": true}
+{"kind": "drive", "qa": "OpenCommander-QA-732-912e24f46bba", "stage": "untrash", "verified": true}
+{"kind": "dropbox", "qa": "OpenCommander-QA-732-93b0f727a76a", "stage": "list", "ok": true}
+{"kind": "dropbox", "qa": "OpenCommander-QA-732-93b0f727a76a", "stage": "verified", "sha256": {"OpenCommander-QA-732-93b0f727a76a-Foto.txt": "a14b3505eddcfb20d40eb39886b2eaf6b915c08716ef4eac73b4a8e21557c1c6", "OpenCommander-QA-732-93b0f727a76a-Ordner/Test.txt": "b05f155646e01a18837fd025ba695e1bad8a95f10f8e5b983648fa49262b07c0", "OpenCommander-QA-732-93b0f727a76a-Kontrolle.txt": "82e368034fe6f8775aca7bfe9a5e2ca0e695e5c2779bc3da2129cac0a3d732a6"}}
+{"kind": "dropbox", "qa": "OpenCommander-QA-732-93b0f727a76a", "stage": "reload", "receipts": 2, "control": true}
+{"kind": "iclouddrive", "qa": "OpenCommander-QA-732-aa1f274b42eb", "stage": "list", "ok": true}
+{"kind": "iclouddrive", "qa": "OpenCommander-QA-732-aa1f274b42eb", "stage": "upload", "error": "RuntimeError", "line": 24, "flags": []}
+{"kind": "onedrive", "qa": "OpenCommander-QA-732-44be8e5b0424", "stage": "list", "ok": true}
+{"kind": "onedrive", "qa": "OpenCommander-QA-732-44be8e5b0424", "stage": "verified", "sha256": {"OpenCommander-QA-732-44be8e5b0424-Foto.txt": "a14b3505eddcfb20d40eb39886b2eaf6b915c08716ef4eac73b4a8e21557c1c6", "OpenCommander-QA-732-44be8e5b0424-Ordner/Test.txt": "b05f155646e01a18837fd025ba695e1bad8a95f10f8e5b983648fa49262b07c0", "OpenCommander-QA-732-44be8e5b0424-Kontrolle.txt": "82e368034fe6f8775aca7bfe9a5e2ca0e695e5c2779bc3da2129cac0a3d732a6"}}
+{"kind": "onedrive", "qa": "OpenCommander-QA-732-44be8e5b0424", "stage": "reload", "receipts": 2, "control": true}
+{"kind": "iclouddrive", "qa": "OpenCommander-QA-732-afd3662c92fb", "stage": "list", "ok": true}
+{"kind": "iclouddrive", "qa": "OpenCommander-QA-732-afd3662c92fb", "stage": "verified", "sha256": {"OpenCommander-QA-732-afd3662c92fb-Foto.txt": "a14b3505eddcfb20d40eb39886b2eaf6b915c08716ef4eac73b4a8e21557c1c6", "OpenCommander-QA-732-afd3662c92fb-Ordner/Test.txt": "b05f155646e01a18837fd025ba695e1bad8a95f10f8e5b983648fa49262b07c0", "OpenCommander-QA-732-afd3662c92fb-Kontrolle.txt": "82e368034fe6f8775aca7bfe9a5e2ca0e695e5c2779bc3da2129cac0a3d732a6"}}
+{"kind": "iclouddrive", "qa": "OpenCommander-QA-732-afd3662c92fb", "stage": "reload", "receipts": 2, "control": true}
+{"provider": "drive", "name": "OpenCommander-QA-732-912e24f46bba-Foto.txt", "match": true, "sha256": "a14b3505eddcfb20d40eb39886b2eaf6b915c08716ef4eac73b4a8e21557c1c6"}
+{"provider": "drive", "name": "OpenCommander-QA-732-912e24f46bba-Ordner/Test.txt", "match": true, "sha256": "b05f155646e01a18837fd025ba695e1bad8a95f10f8e5b983648fa49262b07c0"}
+{"provider": "drive", "name": "OpenCommander-QA-732-912e24f46bba-Kontrolle.txt", "match": true, "sha256": "82e368034fe6f8775aca7bfe9a5e2ca0e695e5c2779bc3da2129cac0a3d732a6"}
+{"provider": "dropbox", "name": "OpenCommander-QA-732-93b0f727a76a-Foto.txt", "match": true, "sha256": "a14b3505eddcfb20d40eb39886b2eaf6b915c08716ef4eac73b4a8e21557c1c6"}
+{"provider": "dropbox", "name": "OpenCommander-QA-732-93b0f727a76a-Ordner/Test.txt", "match": true, "sha256": "b05f155646e01a18837fd025ba695e1bad8a95f10f8e5b983648fa49262b07c0"}
+{"provider": "dropbox", "name": "OpenCommander-QA-732-93b0f727a76a-Kontrolle.txt", "match": true, "sha256": "82e368034fe6f8775aca7bfe9a5e2ca0e695e5c2779bc3da2129cac0a3d732a6"}
+{"provider": "onedrive", "name": "OpenCommander-QA-732-44be8e5b0424-Foto.txt", "match": true, "sha256": "a14b3505eddcfb20d40eb39886b2eaf6b915c08716ef4eac73b4a8e21557c1c6"}
+{"provider": "onedrive", "name": "OpenCommander-QA-732-44be8e5b0424-Ordner/Test.txt", "match": true, "sha256": "b05f155646e01a18837fd025ba695e1bad8a95f10f8e5b983648fa49262b07c0"}
+{"provider": "onedrive", "name": "OpenCommander-QA-732-44be8e5b0424-Kontrolle.txt", "match": true, "sha256": "82e368034fe6f8775aca7bfe9a5e2ca0e695e5c2779bc3da2129cac0a3d732a6"}
+{"provider": "iclouddrive", "name": "OpenCommander-QA-732-afd3662c92fb-Foto.txt", "match": true, "sha256": "a14b3505eddcfb20d40eb39886b2eaf6b915c08716ef4eac73b4a8e21557c1c6"}
+{"provider": "iclouddrive", "name": "OpenCommander-QA-732-afd3662c92fb-Ordner/Test.txt", "match": true, "sha256": "b05f155646e01a18837fd025ba695e1bad8a95f10f8e5b983648fa49262b07c0"}
+{"provider": "iclouddrive", "name": "OpenCommander-QA-732-afd3662c92fb-Kontrolle.txt", "match": true, "sha256": "82e368034fe6f8775aca7bfe9a5e2ca0e695e5c2779bc3da2129cac0a3d732a6"}

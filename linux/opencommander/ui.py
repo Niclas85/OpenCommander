@@ -1883,6 +1883,11 @@ class MainWindow(QMainWindow):
             action.triggered.connect(callback)
             self.actions[key] = action
             self.addAction(action)
+        if os.name == 'nt':
+            self.permanent_action = QAction(self)
+            self.permanent_action.setShortcut(QKeySequence('Shift+Delete'))
+            self.permanent_action.triggered.connect(lambda: self.trash_selected(permanent=True))
+            self.addAction(self.permanent_action)
         self.actions['hidden'].setCheckable(True)
         self.actions['hidden'].setChecked(self.hidden)
         tools_button = QPushButton('Werkzeuge' if self.language == 'de' else 'Tools')
@@ -2734,18 +2739,28 @@ class MainWindow(QMainWindow):
         signals.result.connect(done, Qt.QueuedConnection)
         self.start_background(task, pool=self.operation_pool)
 
-    def conflict_mode(self, collisions, move=False):
+    def conflict_mode(self, collisions, move=None):
         if not collisions:
             return 'keep'
         dialog = QMessageBox(self)
         dialog.setWindowTitle(self.tr_key('move' if move else 'copy'))
-        dialog.setText(self.tr_key('conflict'))
+        can_skip = os.name == 'nt' and move is not None
+        if can_skip:
+            dialog.setTextFormat(Qt.PlainText)
+            dialog.setText('Einige Namen sind am Ziel bereits vorhanden.' if self.language == 'de'
+                           else 'Some names already exist in the destination.')
+        else:
+            dialog.setText(self.tr_key('conflict'))
         dialog.setInformativeText('\n'.join(collisions[:10]) +
                                   (f'\n… (+{len(collisions) - 10})' if len(collisions) > 10 else ''))
         keep = dialog.addButton(self.tr_key('keep'), QMessageBox.AcceptRole)
+        if can_skip:
+            skip = dialog.addButton('Überspringen' if self.language == 'de' else 'Skip', QMessageBox.ActionRole)
         replace = dialog.addButton(self.tr_key('replace'), QMessageBox.DestructiveRole)
         dialog.addButton(self.tr_key('cancel'), QMessageBox.RejectRole)
         dialog.exec()
+        if can_skip and dialog.clickedButton() == skip:
+            return 'skip'
         return 'keep' if dialog.clickedButton() == keep else 'replace' if dialog.clickedButton() == replace else None
 
     def transfer(self, move=False, paths=None, directory=None, after=None, *, conflict=None,
@@ -2812,6 +2827,12 @@ class MainWindow(QMainWindow):
             self.transfers.scroll.ensureWidgetVisible(card)
             self.status.setText(card.title.text())
             return
+        def skip_existing(collisions):
+            remaining = tuple(p for p in paths if p.name not in collisions)
+            count = len(paths) - len(remaining)
+            self.status.setText(f'{count} übersprungen' if self.language == 'de' else f'{count} skipped')
+            return remaining
+
         if conflict is None and remote_location(directory):
             def scan_conflicts():
                 names = {directory / entry.name for entry in listing(directory, hidden=True)}
@@ -2824,8 +2845,9 @@ class MainWindow(QMainWindow):
                     self.status.setText(str(error))
                     return
                 mode = self.conflict_mode(collisions, move)
-                if mode:
-                    self.transfer(move, paths, directory, after, conflict=mode,
+                pending = skip_existing(collisions) if mode == 'skip' else paths
+                if mode and pending:
+                    self.transfer(move, pending, directory, after, conflict='keep' if mode == 'skip' else mode,
                                   drive_export=drive_export, drive_rename=drive_rename)
 
             task = Task(scan_conflicts)
@@ -2844,9 +2866,16 @@ class MainWindow(QMainWindow):
             except OSError as error:
                 self.status.setText(str(error))
                 return
-        mode = conflict or self.conflict_mode([
-            p.name for p in paths if p != directory / p.name and exists(directory / p.name)
-        ], move)
+        mode = conflict
+        if not mode:
+            collisions = [p.name for p in paths if p != directory / p.name and exists(directory / p.name)]
+            mode = self.conflict_mode(collisions, move)
+            if mode == 'skip':
+                paths = skip_existing(collisions)
+                if not paths:
+                    return
+                # A name created after the dialog must never be overwritten.
+                mode = 'keep'
         if mode:
             from .cloud_trash import selection_record
             from .online_ui import mount_path
@@ -3332,6 +3361,13 @@ class MainWindow(QMainWindow):
         if os.name == 'nt' and waiting_smb is None and selections is None and any(provider_for(self, path) for path in paths):
             self.status.setText(unavailable_message())
             return
+        plan = None
+        if os.name == 'nt':
+            from .windows_recycle import Plan
+            if isinstance(selections, Plan):
+                plan, selections = selections, None
+                if tuple(paths) != plan.paths:
+                    return
         pcloud_trash = os.name == 'nt' and selections and any(selection.profile['kind'] == 'pcloud' for selection, _ in selections)
         if pcloud_trash and self.engine.transfers.error:
             message = ('Kopierwarteschlange nicht lesbar. pCloud-Papierkorb bleibt gesperrt.' if self.language == 'de' else
@@ -3349,6 +3385,8 @@ class MainWindow(QMainWindow):
             if os.name == 'nt' and any(provider_for(self, path) for path in paths):
                 raise SafetyError(unavailable_message())
             try:
+                if plan is not None:
+                    return plan.apply(engine)
                 return engine.trash(paths)
             except OSError as error:
                 source = getattr(error, 'blocked_trash_source', None)
@@ -3409,13 +3447,16 @@ class MainWindow(QMainWindow):
     def trash_confirmation(self, paths):
         return self.tr_key('confirm_trash') + '\n' + self.file_confirmation_names(paths)
 
-    def confirm_removal(self, entries, owner):
+    def confirm_removal(self, entries, owner, *, permanent=False):
         from .cloud_trash import PROVIDERS, provider_for, requires_trash_version, select, unavailable_message
         paths = [entry.path for entry in entries]
         providers = [provider_for(self, path) for path in paths] if os.name == 'nt' else []
         selections = None
         title, message = self.tr_key('trash'), self.trash_confirmation(paths)
         if any(providers):
+            if permanent:
+                QMessageBox.information(owner, title, unavailable_message())
+                return None
             try:
                 if not all(providers):
                     raise SafetyError(unavailable_message())
@@ -3466,17 +3507,23 @@ class MainWindow(QMainWindow):
             finally:
                 stopped.set()
             return (paths, selections) if prepared and dialog.clickedButton() is confirm else None
+        if os.name == 'nt':
+            from .windows_trash_ui import choose
+            return choose(self, owner, paths, permanent)
         answer = QMessageBox.question(owner, title, message, QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
         return (paths, selections) if answer == QMessageBox.Yes else None
 
-    def trash_selected(self):
+    def trash_selected(self, checked=False, *, permanent=False):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
+            return
+        if permanent and isinstance(QApplication.focusWidget(), QLineEdit):
             return
         entries = self.active.selected()
         if not entries:
             self.status.setText(self.tr_key('no_selection'))
             return
-        confirmed = self.confirm_removal(entries, self)
+        confirmed = (self.confirm_removal(entries, self, permanent=True) if permanent
+                     else self.confirm_removal(entries, self))
         if confirmed:
             paths, selections = confirmed
             self.run_trash(paths, selections=selections)
@@ -4372,7 +4419,10 @@ class MainWindow(QMainWindow):
         self.location_settings_dialog.activateWindow()
 
     def show_trash(self):
-        from .trash_ui import TrashDialog
+        if os.name == 'nt':
+            from .windows_trash_ui import TrashDialog
+        else:
+            from .trash_ui import TrashDialog
         if not hasattr(self, 'trash_dialog'):
             self.trash_dialog = TrashDialog(self)
         self.trash_dialog.refresh()
