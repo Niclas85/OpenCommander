@@ -47,6 +47,39 @@ weist Revision 8 aus. Das heruntergeladene Paket ist bytegleich mit
 dem lokal geprüften Snap und hat SHA-256
 `1f9061bf48522868b57cd0be5974a39af7d8be0630ebf71d6c826440101ca0ae`.
 
+### Revision 8 auf latest/stable
+
+Am 30. Dezember 2026 wurde OpenCommander 0.3.25rc15 für amd64 aus
+`latest/edge` von Revision 7 auf 8 aktualisiert. Anschliessend wurde der
+Updatekanal auf `latest/stable` zurückgestellt. Das installierte Quellmanifest
+stimmte mit dem entpackten Kandidaten überein. Die App lief über
+`snap run opencommander` auf einem isolierten X11-Desktop mit eigenem Profil.
+Die ausführbare Datei kam bei beiden Starts aus `/snap/opencommander/8/`.
+Das Prozessprofil war jeweils `snap.opencommander.opencommander (enforce)`.
+
+**6 von 6 Funktionsgruppen bestanden, 0 fehlgeschlagen, 0 blockiert.**
+Der installierte Snap bestand Start, GUI-Kopie bis 100 %, Umbenennen,
+SHA-256-Vergleich, ZIP-Öffnen und die folgende Papierkorbprüfung.
+
+1. Über Entf eine Datei und einen Ordner mit einer weiteren Datei gemeinsam
+   in den privaten OpenCommander-Papierkorb verschoben. Beide Originalpfade
+   waren frei. Die beiden Löschbelege enthielten Ursprungspfad und Löschdatum.
+2. App regulär beendet und mit demselben Profil neu gestartet. Unter
+   Orte → Papierkorb erschienen beide Einträge mit je 13 Byte.
+3. Beide Einträge gemeinsam wiederhergestellt. Die ursprüngliche Struktur
+   und beide Dateiinhalte stimmten. Die unmarkierte Kontrolle blieb erhalten.
+   Die zwei zugehörigen Ablagen und Löschbelege waren anschliessend entfernt.
+
+| Synthetische Datei | SHA-256 vor dem Verschieben und nach der Wiederherstellung |
+| --- | --- |
+| Einzeldatei | `407fb4b76889389a16a500e3accc73a3ebdc3055f798951bf35b5e1cbfa5b591` |
+| Datei im Ordner | `9cf8ebd844e6d431c668dc68c8b3753de03eecdb2dde78ae75e1ec47e1629dac` |
+| Kontrolle | `0fcd568a5cb9bdb4677b69354b11ee415af8f784519cff3da49a26f84eaee7f2` |
+
+Geprüft wurden neue Löschungen mit Revision 8. Die Freigabe auf
+`latest/stable` erfolgte nach der erfolgreichen Wiederherstellung.
+Der öffentliche Stable-Download und der geprüfte Edge-Snap waren bytegleich.
+
 ## Revision 6 vom 30. Dezember 2026
 
 OpenCommander `0.3.25rc15` für amd64 mit dem [Linux-Stand zu Build 732](../../docs/linux-build732.md)
