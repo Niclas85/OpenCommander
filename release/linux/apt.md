@@ -16,6 +16,28 @@ Künftige Pakete aus dem Entwicklungszweig installieren `python3-gi` und
 braucht dafür einen entsperrten Secret Service und ein privates Laufzeitverzeichnis
 auf tmpfs. Die unten aufgeführten veröffentlichten Pakete bleiben unverändert.
 
+## Aktualisierung vom 30. Dezember 2026
+
+Die signierte Paketquelle liefert Revision 3 von OpenCommander
+`0.3.25rc15` für amd64 und ARM64.
+
+| Distribution | Paketversion |
+| --- | --- |
+| Ubuntu 22.04 LTS, Debian 12 | `0.3.25~rc15-3~jammy22.04.1` |
+| Ubuntu 24.04 und 26.04 LTS, Debian 13 | `0.3.25~rc15-3~ubuntu24.04.1` |
+
+Das amd64-Paketpaar für die neueren Distributionen verwendet das
+veröffentlichte Linux-Vorabarchiv. Die drei übrigen Paketpaare wurden
+mit den passenden Distributions- und Architekturvarianten gebaut.
+Die Pflichtprüfung für Jammy und Bookworm auf ARM64 bestätigte
+das Upgrade, den App-Start, erhaltene Einstellungen und die WebP-Vorschau. Die fünf öffentlichen Signaturen und die SHA-256 der acht öffentlichen Downloads stimmen mit dem freigegebenen Kandidaten überein.
+
+[Buildprotokoll](https://github.com/Niclas85/OpenCommander/actions/runs/52703660768) ·
+[APT-Freigabeprüfung](https://github.com/Niclas85/OpenCommander/actions/runs/52704931638) ·
+[Veröffentlichte signierte Quelle](https://github.com/Niclas85/OpenCommander/tree/0e4756192a3e90508ef55b9699a2743bc0643153)
+
+Die folgenden Abschnitte dokumentieren die früheren Paketrevisionen.
+
 ## Ubuntu 24.04 LTS (Noble)
 
 APT-Paketversion `0.3.25~rc15-1~ubuntu24.04.1`. Die App entspricht dem
