@@ -393,7 +393,7 @@ class FileTable(QTableView):
         drag.setDragCursor(cursor, Qt.MoveAction)
         drag.setDragCursor(blocked_cursor, Qt.IgnoreAction)
         state = dict(paths=tuple(paths), mime=mime, directory=None, move_default=move, move=False, binding=None,
-                     staged_move=staged_move,
+                     staged_move=staged_move, source_pane=self.pane,
                      archive=archive, source_entries=source_entries, cloud_sources=cloud_sources,
                      source_stamps=source_stamps)
         self.pane.main.native_file_drag = state
@@ -440,6 +440,11 @@ class FileTable(QTableView):
         index = self.indexAt(point)
         entry = self.pane.entry_at(index)
         if entry and (entry.error or (entry.directory and entry.link)):
+            return None
+        return self.directory_target(entry, index)
+
+    def directory_target(self, entry=None, index=None):
+        if self.pane.archive:
             return None
         directory, rect = self.pane.directory, self.viewport().rect()
         if entry and entry.directory:
@@ -773,11 +778,29 @@ class Pane(QFrame):
         self.refresh_timer.setInterval(250)
         self.refresh_timer.timeout.connect(lambda: self.refresh() if not self.main.busy else None)
         self.watcher.directoryChanged.connect(lambda _: self.refresh_timer.start())
+        if sys.platform == 'linux':
+            self.setAcceptDrops(True)
         self.tabs.changed.connect(self.show_current_tab)
         self.show_current_tab()
         QApplication.instance().installEventFilter(self)
 
     def eventFilter(self, watched, event):
+        # Native Wayland drags can reach the path editor before the pane.
+        if (event.type() in (QEvent.DragEnter, QEvent.DragMove, QEvent.Drop, QEvent.DragLeave)
+                and isinstance(watched, QWidget) and (watched is self or self.isAncestorOf(watched))
+                and watched not in (self.table.viewport(), self.tree.viewport())):
+            native = getattr(self.main, 'native_file_drag', None)
+            if (native and native.get('source_pane') not in (None, self) and sys.platform == 'linux'):
+                hover = self.table.drop_hover
+                if event.type() == QEvent.DragLeave:
+                    hover.leave(event)
+                elif event.mimeData() is not native['mime'] or event.modifiers() & Qt.AltModifier:
+                    hover.clear()
+                    event.ignore()
+                else:
+                    handler = {QEvent.DragEnter: hover.enter, QEvent.DragMove: hover.move, QEvent.Drop: hover.drop}
+                    handler[event.type()](event)
+                return True
         # Include labels, empty margins, headers, scrollbars and later-created
         # children; focus in an editor must keep its normal editing behaviour.
         if (event.type() in (QEvent.MouseButtonPress, QEvent.MouseButtonDblClick, QEvent.FocusIn)
@@ -2534,6 +2557,7 @@ class MainWindow(QMainWindow):
                     exports=queue_exports, drive_files={path: value for path, value in drive_files.items() if path in retained_sources},
                     drive_folders=queue_folders, native_move=native_move and bool(queue_exports or queue_folders),
                     target_config=target_config, replacements=replacements,
+                    extra_ntfs_checks=self.transfers.ntfs_checks.isChecked(),
                     cloud_sources={path: value for path, value in cloud_sources.items() if path in retained_sources},
                     cloud_target=cloud_target, external_unverified=external_unverified, cloud_duplicate=cloud_duplicate)
             except Exception as error:

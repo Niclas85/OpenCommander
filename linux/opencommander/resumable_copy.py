@@ -324,6 +324,10 @@ def _copy_file(engine, source, target, *, retry_writer):
             pending_proof = ((algorithm, expected) if expected is not None and
                              (saved.get('provider_algorithm') != algorithm or saved.get('provider_digest') != expected)
                              else None)
+            # exFAT can preserve a coarse timestamp across same-size edits.
+            # Compare both sides with the checkpoint before publishing a resumed copy.
+            if job['roots'][index].get('exfat_source') and digest_file(engine, source) != saved['digest']:
+                raise SafetyError(f'Quellinhalt seit Pause geändert / Source content changed since pause: {source}')
             verify_saved_file(engine, target, info.st_size, saved['digest'], provider=pending_proof)
             if pending_proof is not None:
                 saved.update(provider_algorithm=algorithm, provider_digest=expected)
@@ -467,7 +471,8 @@ def _copy_file(engine, source, target, *, retry_writer):
                 raise SafetyError('Gespeicherter Download geändert. / Saved download changed.')
             verify_staging_size(engine, job, target, info.st_size)
             engine.copy_metadata(source, target)
-            if saved.get('original_identity') and digest_file(engine, target) != saved['digest']:
+            if ((saved.get('original_identity') or job['roots'][index].get('ntfs_readback'))
+                    and digest_file(engine, target) != saved['digest']):
                 raise SafetyError('Zwischenstand geändert / Partial copy changed')
             if target_algorithm:
                 saved['target_hashes'] = {target_algorithm: digests[target_algorithm].hexdigest()}
@@ -662,7 +667,7 @@ def supports_inventory_source(directory):
     # Inventory reads check the opened file's identity and compare its bytes
     # again before adopting the prefix. They do not require a durable
     # publication receipt on the source volume.
-    return bool(mount and (mount['filesystem'].casefold() in LOCAL_LINK_FILESYSTEMS or is_ntfs_mount(mount)))
+    return bool(mount and (mount['filesystem'].casefold() in LOCAL_LINK_FILESYSTEMS | {'exfat'} or is_ntfs_mount(mount)))
 
 
 def publication_receipt(engine, job, index, stage, target, *, replacing=False):
@@ -1747,6 +1752,10 @@ def transfer(engine, identifier):
                     target = unique_path(
                         directory, source.name, component_budget=component_budget, copy_suffix=copy_suffix,
                         folder=folder)
+                if (job.get('extra_ntfs_checks') and not move and not replace and not cloud_target
+                        and not cloud_version and not archive and not extraction and not job.get('legacy_staging')
+                        and folder and (mount := local_copy_mount(directory)) and is_ntfs_mount(mount)):
+                    root['ntfs_readback'] = True
                 if job.get('legacy_staging'):
                     stage = Path(job['legacy_staging'])
                     if stage.parent != directory or not stage.name.startswith('.OpenCommanderTransfer-') or is_link(stage) or not stage.is_dir():
@@ -1794,6 +1803,10 @@ def transfer(engine, identifier):
                 raise SafetyError('Invalid copy destination')
             engine.source_tree = source_tree
             if root['status'] == 'copying':
+                if 'exfat_source' not in root and not move and not cloud_version:
+                    root['exfat_source'] = any(
+                        guard['path'] == str(source) and (guard.get('mount') or {}).get('filesystem') == 'exfat'
+                        for guard in job['guards'])
                 if 'track_destination' not in root:
                     root['track_destination'] = has_stable_publication_inode(directory)
                 engine.resuming_copy = (job, index, read_source)

@@ -412,7 +412,9 @@
         "scp_confirm_upload": "Der SCP-Upload kann die Zieldatei ersetzen. OpenCommander kann den Upload nicht rückgängig machen. Datei nach {destination} hochladen?",
         "server_sftp_help": "Melde dich mit Passwort, SSH-Schlüssel oder SSH-Agent an.",
         "server_ftps_help": "Melde dich mit Benutzername und Passwort an. FTPS prüft das TLS-Zertifikat des Servers.",
-        "fuse_snap_new_location": "Um einen neuen Cloud-Ort einzurichten, verwende das APT-Paket oder das Linux-Archiv. Das Snap kann den neuen Ort nicht einhängen."
+        "fuse_snap_new_location": "Um einen neuen Cloud-Ort einzurichten, verwende das APT-Paket oder das Linux-Archiv. Das Snap kann den neuen Ort nicht einhängen.",
+        "cloud_google_unverified": "Brich die Anmeldung ab, wenn Google die App als nicht bestätigt oder nicht vertrauenswürdig meldet.",
+        "transfer_ntfs_checks": "Zusätzliche Prüfung für neue NTFS-Ordnerkopien"
       }
     },
     "en": {
@@ -826,7 +828,9 @@
         "scp_confirm_upload": "An SCP upload can replace the destination file. OpenCommander cannot undo the upload. Upload to {destination}?",
         "server_sftp_help": "Sign in with a password, SSH key or SSH agent.",
         "server_ftps_help": "Sign in with a username and password. FTPS verifies the server’s TLS certificate.",
-        "fuse_snap_new_location": "To set up a new cloud location, use the APT package or the Linux archive. The Snap cannot mount the new location."
+        "fuse_snap_new_location": "To set up a new cloud location, use the APT package or the Linux archive. The Snap cannot mount the new location.",
+        "cloud_google_unverified": "If Google says the app is unverified, cancel sign-in.",
+        "transfer_ntfs_checks": "Extra verification for new NTFS folder copies"
       }
     },
     "fr": {
@@ -1332,7 +1336,9 @@
         "scp_confirm_upload": "Un envoi SCP peut remplacer le fichier de destination. OpenCommander ne peut pas annuler cet envoi. Envoyer vers {destination} ?",
         "server_sftp_help": "Connectez-vous avec un mot de passe, une clé SSH ou un agent SSH.",
         "server_ftps_help": "Connectez-vous avec un nom d’utilisateur et un mot de passe. FTPS vérifie le certificat TLS du serveur.",
-        "fuse_snap_new_location": "Pour configurer un nouvel emplacement cloud, utilisez le paquet APT ou l’archive Linux. Le Snap ne peut pas monter le nouvel emplacement."
+        "fuse_snap_new_location": "Pour configurer un nouvel emplacement cloud, utilisez le paquet APT ou l’archive Linux. Le Snap ne peut pas monter le nouvel emplacement.",
+        "cloud_google_unverified": "Si Google indique que l’application n’est pas validée, annulez la connexion.",
+        "transfer_ntfs_checks": "Vérification supplémentaire des nouvelles copies de dossiers NTFS"
       }
     },
     "es": {
@@ -1809,7 +1815,9 @@
         "scp_confirm_upload": "Una subida por SCP puede reemplazar el archivo de destino. OpenCommander no puede deshacer la subida. ¿Subir a {destination}?",
         "server_sftp_help": "Inicia sesión con una contraseña, una clave SSH o un agente SSH.",
         "server_ftps_help": "Inicia sesión con un nombre de usuario y una contraseña. FTPS verifica el certificado TLS del servidor.",
-        "fuse_snap_new_location": "Para configurar una nueva ubicación en la nube, usa el paquete APT o el archivo de Linux. El Snap no puede montar la nueva ubicación."
+        "fuse_snap_new_location": "Para configurar una nueva ubicación en la nube, usa el paquete APT o el archivo de Linux. El Snap no puede montar la nueva ubicación.",
+        "cloud_google_unverified": "Si Google indica que la aplicación no está verificada, cancela el inicio de sesión.",
+        "transfer_ntfs_checks": "Verificación adicional al copiar carpetas nuevas en NTFS"
       }
     },
     "it": {
@@ -2286,7 +2294,9 @@
         "scp_confirm_upload": "Il caricamento tramite SCP può sostituire il file di destinazione. OpenCommander non può annullare il caricamento. Caricare su {destination}?",
         "server_sftp_help": "Accedi con una password, una chiave SSH o un agente SSH.",
         "server_ftps_help": "Accedi con nome utente e password. FTPS verifica il certificato TLS del server.",
-        "fuse_snap_new_location": "Per configurare una nuova posizione cloud, usa il pacchetto APT o l’archivio Linux. Lo Snap non può montare la nuova posizione."
+        "fuse_snap_new_location": "Per configurare una nuova posizione cloud, usa il pacchetto APT o l’archivio Linux. Lo Snap non può montare la nuova posizione.",
+        "cloud_google_unverified": "Se Google indica che l’app non è verificata, annulla l’accesso.",
+        "transfer_ntfs_checks": "Verifica aggiuntiva per nuove copie di cartelle NTFS"
       }
     },
     "pt": {
@@ -2763,7 +2773,9 @@
         "scp_confirm_upload": "Um envio por SCP pode substituir o ficheiro de destino. O OpenCommander não pode desfazer o envio. Enviar para {destination}?",
         "server_sftp_help": "Inicie sessão com uma palavra-passe, uma chave SSH ou um agente SSH.",
         "server_ftps_help": "Inicie sessão com nome de utilizador e palavra-passe. O FTPS verifica o certificado TLS do servidor.",
-        "fuse_snap_new_location": "Para configurar uma nova localização na nuvem, utilize o pacote APT ou o arquivo Linux. O Snap não consegue montar a nova localização."
+        "fuse_snap_new_location": "Para configurar uma nova localização na nuvem, utilize o pacote APT ou o arquivo Linux. O Snap não consegue montar a nova localização.",
+        "cloud_google_unverified": "Se o Google indicar que o app não foi verificado, cancele o login.",
+        "transfer_ntfs_checks": "Verificação adicional para novas cópias de pastas NTFS"
       }
     },
     "nl": {
@@ -3240,7 +3252,9 @@
         "scp_confirm_upload": "Een SCP-upload kan het doelbestand vervangen. OpenCommander kan de upload niet ongedaan maken. Uploaden naar {destination}?",
         "server_sftp_help": "Meld je aan met een wachtwoord, SSH-sleutel of SSH-agent.",
         "server_ftps_help": "Meld je aan met een gebruikersnaam en wachtwoord. FTPS controleert het TLS-certificaat van de server.",
-        "fuse_snap_new_location": "Gebruik het APT-pakket of het Linux-archief om een nieuwe cloudlocatie in te stellen. De Snap kan de nieuwe locatie niet aankoppelen."
+        "fuse_snap_new_location": "Gebruik het APT-pakket of het Linux-archief om een nieuwe cloudlocatie in te stellen. De Snap kan de nieuwe locatie niet aankoppelen.",
+        "cloud_google_unverified": "Annuleer het inloggen als Google meldt dat de app niet is geverifieerd.",
+        "transfer_ntfs_checks": "Extra controle bij nieuwe mapkopieën op NTFS"
       }
     },
     "zh-Hans": {
@@ -3746,7 +3760,9 @@
         "scp_confirm_upload": "SCP 上传可能替换目标文件。OpenCommander 无法撤销此次上传。是否上传到 {destination}？",
         "server_sftp_help": "使用密码、SSH 密钥或 SSH 代理登录。",
         "server_ftps_help": "使用用户名和密码登录。FTPS 会验证服务器的 TLS 证书。",
-        "fuse_snap_new_location": "要设置新的云端位置，请使用 APT 软件包或 Linux 归档包。Snap 无法挂载新位置。"
+        "fuse_snap_new_location": "要设置新的云端位置，请使用 APT 软件包或 Linux 归档包。Snap 无法挂载新位置。",
+        "cloud_google_unverified": "如果 Google 提示应用未经验证，请取消登录。",
+        "transfer_ntfs_checks": "额外验证新建的 NTFS 文件夹副本"
       }
     },
     "ja": {
@@ -4223,7 +4239,9 @@
         "scp_confirm_upload": "SCP アップロードで宛先ファイルが置き換わる場合があります。OpenCommander ではこのアップロードを取り消せません。{destination} にアップロードしますか？",
         "server_sftp_help": "パスワード、SSH キー、または SSH エージェントでサインインします。",
         "server_ftps_help": "ユーザー名とパスワードでサインインします。FTPS はサーバーの TLS 証明書を検証します。",
-        "fuse_snap_new_location": "新しいクラウドの場所を設定するには、APT パッケージか Linux アーカイブを使用してください。Snap では新しい場所をマウントできません。"
+        "fuse_snap_new_location": "新しいクラウドの場所を設定するには、APT パッケージか Linux アーカイブを使用してください。Snap では新しい場所をマウントできません。",
+        "cloud_google_unverified": "Google が未確認のアプリと表示した場合、ログインをキャンセルしてください。",
+        "transfer_ntfs_checks": "NTFS への新規フォルダコピーを追加検証"
       }
     },
     "ko": {
@@ -4700,7 +4718,9 @@
         "scp_confirm_upload": "SCP 업로드는 대상 파일을 덮어쓸 수 있습니다. OpenCommander에서 이 업로드를 실행 취소할 수 없습니다. {destination}에 업로드할까요?",
         "server_sftp_help": "비밀번호, SSH 키 또는 SSH 에이전트로 로그인하세요.",
         "server_ftps_help": "사용자 이름과 비밀번호로 로그인하세요. FTPS는 서버의 TLS 인증서를 검증합니다.",
-        "fuse_snap_new_location": "새 클라우드 위치를 설정하려면 APT 패키지 또는 Linux 아카이브를 사용하세요. Snap에서는 새 위치를 마운트할 수 없습니다."
+        "fuse_snap_new_location": "새 클라우드 위치를 설정하려면 APT 패키지 또는 Linux 아카이브를 사용하세요. Snap에서는 새 위치를 마운트할 수 없습니다.",
+        "cloud_google_unverified": "Google에서 확인되지 않은 앱이라고 표시하면 로그인을 취소하세요.",
+        "transfer_ntfs_checks": "새 NTFS 폴더 복사 시 추가 확인"
       }
     },
     "ar": {
@@ -5206,7 +5226,9 @@
         "scp_confirm_upload": "قد يحلّ الرفع عبر SCP محل الملف الوجهة. لا يمكن لـOpenCommander التراجع عن عملية الرفع. هل تريد الرفع إلى {destination}؟",
         "server_sftp_help": "سجّل الدخول باستخدام كلمة مرور أو مفتاح SSH أو وكيل SSH.",
         "server_ftps_help": "سجّل الدخول باستخدام اسم المستخدم وكلمة المرور. يتحقق FTPS من شهادة TLS الخاصة بالخادم.",
-        "fuse_snap_new_location": "لإعداد موقع سحابي جديد، استخدم حزمة APT أو أرشيف Linux. لا يمكن لحزمة Snap توصيل الموقع الجديد."
+        "fuse_snap_new_location": "لإعداد موقع سحابي جديد، استخدم حزمة APT أو أرشيف Linux. لا يمكن لحزمة Snap توصيل الموقع الجديد.",
+        "cloud_google_unverified": "إذا أفادت Google بأن التطبيق غير موثَّق، فألغِ تسجيل الدخول.",
+        "transfer_ntfs_checks": "تحقق إضافي لنسخ المجلدات الجديدة على NTFS"
       }
     },
     "hi": {
@@ -5683,7 +5705,9 @@
         "scp_confirm_upload": "SCP अपलोड गंतव्य फ़ाइल को बदल सकता है। OpenCommander इस अपलोड को वापस नहीं ले सकता। क्या {destination} पर अपलोड करें?",
         "server_sftp_help": "पासवर्ड, SSH कुंजी या SSH एजेंट से साइन इन करें।",
         "server_ftps_help": "उपयोगकर्ता नाम और पासवर्ड से साइन इन करें। FTPS सर्वर का TLS प्रमाणपत्र सत्यापित करता है।",
-        "fuse_snap_new_location": "नया क्लाउड स्थान सेट करने के लिए APT पैकेज या Linux आर्काइव का इस्तेमाल करें। Snap नए स्थान को माउंट नहीं कर सकता।"
+        "fuse_snap_new_location": "नया क्लाउड स्थान सेट करने के लिए APT पैकेज या Linux आर्काइव का इस्तेमाल करें। Snap नए स्थान को माउंट नहीं कर सकता।",
+        "cloud_google_unverified": "अगर Google ऐप को असत्यापित बताता है, तो साइन इन रद्द करें।",
+        "transfer_ntfs_checks": "नई NTFS फ़ोल्डर प्रतियों का अतिरिक्त सत्यापन"
       }
     },
     "ru": {
@@ -6160,7 +6184,9 @@
         "scp_confirm_upload": "При загрузке по SCP файл назначения может быть заменён. OpenCommander не может отменить загрузку. Загрузить в {destination}?",
         "server_sftp_help": "Войдите с помощью пароля, ключа SSH или агента SSH.",
         "server_ftps_help": "Войдите с именем пользователя и паролем. FTPS проверяет TLS-сертификат сервера.",
-        "fuse_snap_new_location": "Для настройки нового облачного расположения используйте пакет APT или архив Linux. Snap не может подключить новое расположение."
+        "fuse_snap_new_location": "Для настройки нового облачного расположения используйте пакет APT или архив Linux. Snap не может подключить новое расположение.",
+        "cloud_google_unverified": "Если Google сообщает, что приложение не проверено, отмените вход.",
+        "transfer_ntfs_checks": "Дополнительная проверка новых копий папок NTFS"
       }
     },
     "tr": {
@@ -6637,7 +6663,9 @@
         "scp_confirm_upload": "SCP yüklemesi hedef dosyanın yerini alabilir. OpenCommander bu yüklemeyi geri alamaz. {destination} konumuna yüklensin mi?",
         "server_sftp_help": "Parola, SSH anahtarı veya SSH aracısıyla oturum açın.",
         "server_ftps_help": "Kullanıcı adı ve parolayla oturum açın. FTPS, sunucunun TLS sertifikasını doğrular.",
-        "fuse_snap_new_location": "Yeni bir bulut konumu ayarlamak için APT paketini veya Linux arşivini kullanın. Snap yeni konumu bağlayamaz."
+        "fuse_snap_new_location": "Yeni bir bulut konumu ayarlamak için APT paketini veya Linux arşivini kullanın. Snap yeni konumu bağlayamaz.",
+        "cloud_google_unverified": "Google uygulamanın doğrulanmadığını bildirirse oturum açmayı iptal edin.",
+        "transfer_ntfs_checks": "Yeni NTFS klasör kopyaları için ek doğrulama"
       }
     },
     "pl": {
@@ -7114,7 +7142,9 @@
         "scp_confirm_upload": "Wysyłanie przez SCP może zastąpić plik docelowy. OpenCommander nie może cofnąć wysyłania. Wysłać do {destination}?",
         "server_sftp_help": "Zaloguj się za pomocą hasła, klucza SSH lub agenta SSH.",
         "server_ftps_help": "Zaloguj się za pomocą nazwy użytkownika i hasła. FTPS weryfikuje certyfikat TLS serwera.",
-        "fuse_snap_new_location": "Aby skonfigurować nowe miejsce w chmurze, użyj pakietu APT lub archiwum Linuksa. Snap nie może zamontować nowego miejsca."
+        "fuse_snap_new_location": "Aby skonfigurować nowe miejsce w chmurze, użyj pakietu APT lub archiwum Linuksa. Snap nie może zamontować nowego miejsca.",
+        "cloud_google_unverified": "Jeśli Google informuje, że aplikacja jest niezweryfikowana, anuluj logowanie.",
+        "transfer_ntfs_checks": "Dodatkowa weryfikacja nowych kopii folderów NTFS"
       }
     },
     "id": {
@@ -7591,7 +7621,9 @@
         "scp_confirm_upload": "Unggahan SCP dapat menggantikan berkas tujuan. OpenCommander tidak dapat membatalkan unggahan ini. Unggah ke {destination}?",
         "server_sftp_help": "Masuk dengan kata sandi, kunci SSH, atau agen SSH.",
         "server_ftps_help": "Masuk dengan nama pengguna dan kata sandi. FTPS memverifikasi sertifikat TLS server.",
-        "fuse_snap_new_location": "Untuk menyiapkan lokasi cloud baru, gunakan paket APT atau arsip Linux. Snap tidak dapat memasang lokasi baru."
+        "fuse_snap_new_location": "Untuk menyiapkan lokasi cloud baru, gunakan paket APT atau arsip Linux. Snap tidak dapat memasang lokasi baru.",
+        "cloud_google_unverified": "Jika Google menyatakan aplikasi belum diverifikasi, batalkan proses masuk.",
+        "transfer_ntfs_checks": "Verifikasi tambahan untuk salinan folder NTFS baru"
       }
     },
     "vi": {
@@ -8068,7 +8100,9 @@
         "scp_confirm_upload": "Tải lên qua SCP có thể thay thế tệp đích. OpenCommander không thể hoàn tác lần tải lên này. Tải lên {destination}?",
         "server_sftp_help": "Đăng nhập bằng mật khẩu, khóa SSH hoặc tác nhân SSH.",
         "server_ftps_help": "Đăng nhập bằng tên người dùng và mật khẩu. FTPS xác minh chứng chỉ TLS của máy chủ.",
-        "fuse_snap_new_location": "Để thiết lập vị trí đám mây mới, hãy dùng gói APT hoặc tệp lưu trữ Linux. Snap không thể gắn kết vị trí mới."
+        "fuse_snap_new_location": "Để thiết lập vị trí đám mây mới, hãy dùng gói APT hoặc tệp lưu trữ Linux. Snap không thể gắn kết vị trí mới.",
+        "cloud_google_unverified": "Nếu Google báo ứng dụng chưa được xác minh, hãy hủy đăng nhập.",
+        "transfer_ntfs_checks": "Kiểm tra bổ sung cho bản sao thư mục NTFS mới"
       }
     },
     "th": {
@@ -8545,7 +8579,9 @@
         "scp_confirm_upload": "การอัปโหลดผ่าน SCP อาจแทนที่ไฟล์ปลายทาง OpenCommander ไม่สามารถเลิกทำการอัปโหลดนี้ได้ ต้องการอัปโหลดไปยัง {destination} หรือไม่?",
         "server_sftp_help": "ลงชื่อเข้าใช้ด้วยรหัสผ่าน คีย์ SSH หรือตัวแทน SSH",
         "server_ftps_help": "ลงชื่อเข้าใช้ด้วยชื่อผู้ใช้และรหัสผ่าน FTPS จะตรวจสอบใบรับรอง TLS ของเซิร์ฟเวอร์",
-        "fuse_snap_new_location": "หากต้องการตั้งค่าตำแหน่งคลาวด์ใหม่ ให้ใช้แพ็กเกจ APT หรือไฟล์เก็บถาวร Linux โดย Snap ไม่สามารถเมานต์ตำแหน่งใหม่ได้"
+        "fuse_snap_new_location": "หากต้องการตั้งค่าตำแหน่งคลาวด์ใหม่ ให้ใช้แพ็กเกจ APT หรือไฟล์เก็บถาวร Linux โดย Snap ไม่สามารถเมานต์ตำแหน่งใหม่ได้",
+        "cloud_google_unverified": "หาก Google ระบุว่าแอปยังไม่ได้รับการยืนยัน ให้ยกเลิกการเข้าสู่ระบบ",
+        "transfer_ntfs_checks": "ตรวจสอบเพิ่มเติมเมื่อคัดลอกโฟลเดอร์ใหม่ไปยัง NTFS"
       }
     },
     "uk": {
@@ -9022,7 +9058,9 @@
         "scp_confirm_upload": "Під час завантаження через SCP цільовий файл може бути замінено. OpenCommander не може скасувати завантаження. Завантажити до {destination}?",
         "server_sftp_help": "Увійдіть за допомогою пароля, ключа SSH або агента SSH.",
         "server_ftps_help": "Увійдіть з іменем користувача й паролем. FTPS перевіряє TLS-сертифікат сервера.",
-        "fuse_snap_new_location": "Щоб налаштувати нове хмарне розташування, скористайтеся пакунком APT або архівом Linux. Snap не може змонтувати нове розташування."
+        "fuse_snap_new_location": "Щоб налаштувати нове хмарне розташування, скористайтеся пакунком APT або архівом Linux. Snap не може змонтувати нове розташування.",
+        "cloud_google_unverified": "Якщо Google повідомляє, що додаток не перевірено, скасуйте вхід.",
+        "transfer_ntfs_checks": "Додаткова перевірка нових копій папок NTFS"
       }
     },
     "sv": {
@@ -9499,7 +9537,9 @@
         "scp_confirm_upload": "En SCP-uppladdning kan ersätta målfilen. OpenCommander kan inte ångra uppladdningen. Ladda upp till {destination}?",
         "server_sftp_help": "Logga in med lösenord, SSH-nyckel eller SSH-agent.",
         "server_ftps_help": "Logga in med användarnamn och lösenord. FTPS verifierar serverns TLS-certifikat.",
-        "fuse_snap_new_location": "Använd APT-paketet eller Linux-arkivet för att konfigurera en ny molnplats. Snap kan inte montera den nya platsen."
+        "fuse_snap_new_location": "Använd APT-paketet eller Linux-arkivet för att konfigurera en ny molnplats. Snap kan inte montera den nya platsen.",
+        "cloud_google_unverified": "Avbryt inloggningen om Google anger att appen inte har verifierats.",
+        "transfer_ntfs_checks": "Extra kontroll av nya mappkopior på NTFS"
       }
     }
   }

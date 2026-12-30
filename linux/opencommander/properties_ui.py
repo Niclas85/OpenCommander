@@ -455,8 +455,12 @@ CLOUD_QUOTA_FIELDS = ('total', 'used', 'free')
 
 
 def quota_fields(values):
-    return {key: value for key in CLOUD_QUOTA_FIELDS
-            if type(value := values.get(key)) is int and 0 <= value < 2**63}
+    result = {}
+    for key in (*CLOUD_QUOTA_FIELDS, 'remaining'):
+        value = values.get(key)
+        if type(value) is int and 0 <= value < 2**63:
+            result.setdefault('free' if key == 'remaining' else key, value)
+    return result
 
 
 def cloud_place_properties(main, profile, cancel):

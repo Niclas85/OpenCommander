@@ -440,3 +440,10 @@ def test_folder_size_report_uses_desktop_language():
         full = properties_ui.format_folder_size(dict(report, complete=True, errors=0), language=language)
         assert text(language, 'folder_size_subfolders') in full
         assert '2176 B' in full and '19' not in full
+
+
+def test_onedrive_remaining_quota_only_replaces_missing_free():
+    from opencommander.properties_ui import quota_fields
+    assert quota_fields(dict(total=-1, free=None, remaining=42)) == {'free': 42}
+    assert quota_fields(dict(free=0, remaining=42)) == {'free': 0}
+    assert quota_fields(dict(remaining=True, total=2**63, used=-1)) == {}

@@ -31,12 +31,14 @@ class EarlyCopy:
         self.remaining = 16 * 1024 * 1024
 
     def offer(self, source, info):
-        # For small selections the extra descriptor, sync and prefix check
-        # cost more than the rest of the inventory.
-        self.seen += 1
-        if self.seen < 16 and info.st_size < 1024 * 1024:
+        # Start with the first nonempty file even in a flat folder of small files.
+        # Defer further small files until the inventory warrants staging them.
+        if not info.st_size:
             return
-        if len(self.pending) >= 16 or not self.remaining or not info.st_size or self.stop.is_set():
+        self.seen += 1
+        if 1 < self.seen < 16 and info.st_size < 1024 * 1024:
+            return
+        if len(self.pending) >= 16 or not self.remaining or self.stop.is_set():
             return
         # Keep the first pause boundary identical to write_rest. A larger
         # anonymous prefix would defer cancellation until the entire prefix

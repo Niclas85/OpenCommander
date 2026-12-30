@@ -123,12 +123,19 @@ Ordneröffnungen durch den Desktop.
   bis zu zwölf Ordner-Tabs. Strg+T öffnet, Strg+W schliesst und Strg+Tab wechselt
   einen Tab. Die Ordner und die aktive Auswahl kehren beim nächsten Start zurück.
   Bei einem verbundenen Cloud-Ort beginnt der Baum an der Verbindungswurzel.
-  Klappe einen Ordner auf, um seine Unterordner zu laden, oder ziehe direkt
-  auf den gewünschten Ordner im Baum.
+  Klappe einen Ordner auf, um seine Unterordner zu laden.
+  Beim Ziehen in den anderen Bereich ist der dort geöffnete Ordner das Ziel,
+  auch über dem Baum oder der Pfadleiste. Halte Alt gedrückt, um gezielt auf
+  einen Ordner im Baum oder in der Liste abzulegen. Umschalt verschiebt,
+  Strg kopiert.
 - Kopieren, Verschieben, Umbenennen, neue Ordner und wiederherstellbares Entfernen.
 - Drag-and-drop zwischen den Bereichen, in Ordner und aus anderen Desktop-Apps.
   Der Umschalter „Kopieren / Verschieben“ bestimmt die Aktion beim Loslassen per Drag-and-drop. F5 kopiert weiterhin direkt; F6 verschiebt direkt. Nach außen
   werden lokale Datei-URLs als Kopiervorgang angeboten.
+- Mit „NTFS ✓“ in der aufgeklappten Warteschlange aktivierst du für neue
+  Ordnerkopien auf NTFS eine zusätzliche SHA-256-Prüfung. Die App liest
+  die kopierten Dateien vor der Freigabe erneut. Laufende Aufträge behalten
+  ihre ursprüngliche Einstellung.
 - Desktop-Zwischenablage mit URI-Listen und GNOME-/KDE-Ausschneidekennzeichnung.
 - ZIP erstellen, als Verzeichnis durchsuchen und ausgewählte Inhalte entpacken.
   „Entpacken“ erscheint nur bei ausgewählter ZIP-Datei oder im geöffneten Archiv.

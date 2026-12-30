@@ -2,6 +2,30 @@
 
 ## 30. Dezember 2026
 
+### Linux-Abgleich mit macOS Build 730
+
+Referenz `60d6b076dbd0d9179779c48d7794183bdd106804`. 19 gezielte
+Quelltests bestanden, davon 13 Qt-Tests im isolierten Offscreen-Profil,
+fünf Kopiertests und ein Test der Speicheranzeige. Keine Änderung am
+Abnahmezähler. Kein Paketbau oder Store-Update.
+
+- Qt prüfte das Ablegen im offenen Zielbereich über Zeile, Baum, Pfadleiste
+  und Titel, die native Qt-Übergabe an die Pfadleiste, Alt für Listen- und
+  Baumordner, Aufklappen, Mehrfachauswahl mit Rückgängig, simulierte
+  Cloud-Übergabe mit Rückgängig und geänderte Cloud-Ordneridentität.
+  Weitere Qt-Prüfungen betrafen den NTFS-Schalter und die Google-Warnung
+  mit abgefangenem Browseraufruf. Beide Texte liegen in 20 Sprachen vor.
+- Die Speicheranzeige übernimmt `remaining`, wenn `free` fehlt oder ungültig ist.
+  Ein gemeldeter Wert von null bleibt erhalten.
+- Lokale Testdateien mit simulierter Laufwerkserkennung belegten den frühen
+  Start bei kleinen Dateien von exFAT, die Wiederaufnahme ohne Neuinventur,
+  die Ablehnung einer gleich grossen Quelländerung bei identischem Zeitstempel
+  sowie die zusätzliche NTFS-Ziellesung mit ein- und ausgeschalteter Option.
+- Kein physischer exFAT-/NTFS-Lauf, kein Wayland-Compositor-Test und keine
+  Live-Anmeldung. Apple-Notarisierung, Gatekeeper, APFS-Kennzeichnungen und
+  der macOS-NTFS-Hilfsdienst sind plattformspezifisch.
+
+
 OpenCommander `0.3.25rc15` ist als
 [GitHub-Vorabversion für Ubuntu 24.04 x86-64](https://github.com/Niclas85/OpenCommander/releases/tag/linux-v0.3.25rc15)
 verfügbar. Veröffentlicht wurde das bereits geprüfte Archiv
