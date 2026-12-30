@@ -11,14 +11,51 @@ Google-Client-Konfigurationen gehören nicht in die Paketquelle.
 
 Öffentlicher Signierschlüssel `E734 6BE9 7050 10D5 2DEA 0FD4 302F 5121 20CA 100A`
 
-Künftige Pakete aus dem Entwicklungszweig installieren `python3-gi` und
+Die Pakete der Revision 4 installieren `python3-gi` und
 `gir1.2-secret-1` für die Anbindung an den Schlüsselbund. Die Desktop-Sitzung
 braucht dafür einen entsperrten Secret Service und ein privates Laufzeitverzeichnis
-auf tmpfs. Die unten aufgeführten veröffentlichten Pakete bleiben unverändert.
+auf tmpfs.
 
-## Aktualisierung vom 30. Dezember 2026
+## Linux-Stand zu macOS Build 732 vom 30. Dezember 2026
 
-Die signierte Paketquelle liefert Revision 3 von OpenCommander
+APT liefert OpenCommander `0.3.25rc15` in Revision 4. Die App und ihre private
+Qt-Laufzeit haben dieselbe Versionsnummer. Die fünf Distributionen nutzen
+vier Binärpaketpaare für insgesamt zehn Kombinationen.
+
+| Distribution | Paketversion für amd64 und arm64 |
+| --- | --- |
+| Ubuntu 22.04 LTS, Debian 12 | `0.3.25~rc15-4~jammy22.04.1` |
+| Ubuntu 24.04 LTS, Ubuntu 26.04 LTS, Debian 13 | `0.3.25~rc15-4~ubuntu24.04.1` |
+
+[Änderungen und GUI-Nachweise](../../docs/linux-build732.md) ·
+[Builds auf GitHub](https://github.com/Niclas85/OpenCommander/actions/runs/52819821924) ·
+[Signiertes Paketarchiv](https://github.com/Niclas85/OpenCommander/tree/511abbb8354c7d74042d0224372be47400eeae8a) ·
+[SHA-256 aller Dateien](https://github.com/Niclas85/OpenCommander/blob/511abbb8354c7d74042d0224372be47400eeae8a/SHA256SUMS)
+
+Die neuere amd64-Variante stammt aus dem lokal geprüften Linux-Archiv.
+Die drei weiteren Varianten wurden auf nativen GitHub-Rechnern mit demselben
+Linux-Quellbaum `0c35ae531c31be4c4a3650e38eaf07f538d67b01` gebaut.
+Alle vier Varianten bestanden die Paketkurzprüfung. Beim lokalen Test der
+entpackten DEBs liefen die GUI-Kopie, Umbenennen, SHA-256-Vergleich,
+JPEG, Bildabruf, ZIP/TAR/7z, Pause und Wiederaufnahme sowie die Offlinehilfe.
+Die zehn isolierten APT-Abfragen wählten jeweils die erwartete Revision beider Pakete.
+
+Die [Pflichtprüfung und Veröffentlichung](https://github.com/Niclas85/OpenCommander/actions/runs/52821405185)
+bestand für Ubuntu 22.04 und Debian 12 auf ARM64. APT aktualisierte App und Qt
+von Revision 3 auf 4. Normaler Start, beide Ordner, gespeicherte Einstellungen,
+Anzeige versteckter Dateien und WebP-Vorschau einschließlich Bildgrösse und
+zweier Pixelfarben wurden bestätigt. Die übrigen acht Kombinationen erhielten
+in dieser Runde keine eigene vollständige Upgrade-Installation.
+
+Am freigegebenen Commit stimmten acht DEBs, zehn komprimierte Paketindizes,
+fünf InRelease-Dateien und SHA256SUMS bytegenau mit dem lokalen Kandidaten
+überein. Nach der Veröffentlichung wurden die fünf InRelease-Dateien zusätzlich
+über den öffentlichen Branch abgerufen und die Signaturen mit dem bekannten
+APT-Schlüssel bestätigt.
+
+## Frühere Revision 3 vom 30. Dezember 2026
+
+Die signierte Paketquelle lieferte Revision 3 von OpenCommander
 `0.3.25rc15` für amd64 und ARM64.
 
 | Distribution | Paketversion |

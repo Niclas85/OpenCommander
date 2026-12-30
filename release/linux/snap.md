@@ -1,12 +1,29 @@
 # OpenCommander im Snap Store
 
-[Öffentlicher Testkanal](https://snapcraft.io/opencommander) für amd64 mit
+[Öffentlicher Snap Store](https://snapcraft.io/opencommander) für amd64 mit
 `core24` und strikter Snap-Isolation.
 
 ```sh
-sudo snap install opencommander --channel=latest/edge
+sudo snap install opencommander --channel=latest/stable
 snap run opencommander
 ```
+
+## Revision 6 vom 30. Dezember 2026
+
+OpenCommander `0.3.25rc15` für amd64 mit dem [Linux-Stand zu Build 732](../../docs/linux-build732.md)
+ist auf `latest/stable` und `latest/edge` erhältlich. Der Store lieferte
+beide Downloads bytegleich zum geprüften Snap aus.
+
+| Datei | SHA-256 |
+| --- | --- |
+| Linux-Archiv der kompilierten App | `83307ded68c44a337ae2a5ca0b40c08c8fa363cdd293976a2a1ab2cdb5c041f3` |
+| opencommander_0.3.25rc15_amd64.snap | `aab3df959872f7e630bf4ec58f3b5f71333afb954a22114d8a50f2081264e322` |
+
+Der Kurztest über den Starter des entpackten Snap lief mit privatem Profil
+und Qt Offscreen. Kopieren bis 100 %, Umbenennen, SHA-256-Vergleich,
+JPEG, Bildabruf, ZIP/TAR/7z, gespeicherte Kopierpause und Wiederaufnahme
+sowie Offlinehilfe bestanden. Die Prüfung lief ohne erzwungenes AppArmor-Profil.
+Der frühere Hinweis zu FUSE bleibt relevant.
 
 ## Paketprüfung vom 24. Dezember 2026
 
