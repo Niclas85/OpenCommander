@@ -30,6 +30,7 @@ for german in [true, false] {
     require(complete.filter { baseIDs.contains($0.id) }.allSatisfy { ["cloud", "tastatur", "uebertragungen"].contains($0.id) ? $0.text.hasPrefix(base[0].text + "\n\n") : $0.text == base[0].text }, "localized base descriptions replaced")
     let transfer = complete.first(where: { $0.id == "uebertragungen" })!.text
     require(transfer.contains(german ? "Ersetzen beim Online-Verschieben" : "Replace during an online move"), "replacement move guidance missing")
+    require(transfer.contains(german ? "Orte › Papierkorb" : "Locations › Trash") && transfer.contains(german ? "nicht rückgängig gemacht werden" : "cannot be undone"), "missing trash recovery path or permanent deletion warning")
     require(transfer.contains(german ? "Löschauftrag" : "deletion job") && transfer.contains(german ? "Ordnerinhalt" : "folder contents") && transfer.contains(german ? "Zurücklegen" : "Put Back"), "deferred deletion scope, recursive folder proof and Finder recovery limitation missing")
     let keyboard = complete.first(where: { $0.id == "tastatur" })!.text
     require(keyboard.contains("native") && keyboard.contains("Command") && keyboard.contains("Option"), "native external drag guidance missing")

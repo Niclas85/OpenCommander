@@ -118,7 +118,14 @@ Details zu Änderungen und Prüfungen stehen im [Linux-Änderungsprotokoll](linu
 
 ### macOS
 
-**Abnahmestand (8. Dezember 2026):** Der signierte und notarisierte Apple-Silicon-Build **695** (Tag `macos-v1.3-build695`) hat alle **157 von 157 Mac-Prüffällen** bestanden. WebDAV und die automatische Ordneröffnung aus dem macOS-Schreibtisch (`START-03`) waren von dieser Abnahme ausgenommen. Der Finder-Dienst «In OpenCommander öffnen» wurde geprüft. Details stehen im [Abnahmebericht](docs/opencommander-macos-abnahmebericht-2026-12-06.md) und in den [Release-Hinweisen](docs/releases/macos-ntfs-2026-12-08.md).
+**[macOS 1.3 · Build 732 herunterladen](https://github.com/Niclas85/OpenCommander/releases/tag/macos-v1.3-build732)** · Apple Silicon ab macOS 13 · signiert und notarisiert · [Versionshinweise](docs/releases/macos-ntfs-2026-12-30.md)
+
+- **Kopieren** – Ziehe die Auswahl auf die freie Fläche des anderen Bereichs, um in den geöffneten Ordner zu kopieren. Für einen Unterordner ziehe sie direkt auf dessen Namen. Prüfe vorher den Modus Kopieren/Verschieben. Bei unterstützten Ordnerkopien kann die Übertragung bereits während der Bestandsaufnahme beginnen. Erst «Abgeschlossen» bestätigt den Erfolg.
+- **Löschen** – Wähle den angebotenen Papierkorb oder bestätige «Endgültig löschen». Letzteres lässt sich nicht rückgängig machen. Unter **Orte › Papierkorb** kannst du erreichbare Einträge aus der Historie wiederherstellen. Bei Online-Orten erfolgt die Wiederherstellung beim Anbieter. [Anleitung und Prüfergebnisse](docs/macos-trash-731.md)
+- **Externe NTFS-Laufwerke** – Öffne ab macOS 15.4 **Verbindungen › NTFS-Schreiben einrichten**. Aktiviere «OpenCommander NTFS 2» und bestätige den Hilfsdienst, falls macOS danach fragt. Bleibt ein Laufwerk schreibgeschützt, prüfe den gemeldeten Grund. Die App repariert keine Dateisysteme automatisch. Vor dem Abziehen **Auswerfen / Trennen** verwenden.
+- **Plattformabgleich** – [Linux-Prüfplan für Build 732](docs/linux-abgleich-macos-732.md)
+
+**Historische Abnahme (8. Dezember 2026):** Der signierte und notarisierte Apple-Silicon-Build **695** (Tag `macos-v1.3-build695`) hat alle **157 von 157 Mac-Prüffällen** bestanden. WebDAV und die automatische Ordneröffnung aus dem macOS-Schreibtisch (`START-03`) waren von dieser Abnahme ausgenommen. Der Finder-Dienst «In OpenCommander öffnen» wurde geprüft. Details stehen im [Abnahmebericht](docs/opencommander-macos-abnahmebericht-2026-12-06.md) und in den [Release-Hinweisen](docs/releases/macos-ntfs-2026-12-08.md).
 
 Die Swift-App unter `ios/` wird zugleich als native Mac-Catalyst-App in 20 Sprachen gebaut. Sie bietet:
 
@@ -143,7 +150,7 @@ Wichtige Mac-Tastaturbefehle:
 - `Command-Shift-.`: versteckte Dateien ein- oder ausblenden
 - `Leertaste` oder `Command-Y`: Quick-Look-Vorschau
 - `Command-Shift-T` / `Command-,`: Übertragungswarteschlange / Einstellungen & Orte
-- `Rückschritt` / `Command-Rückschritt`: markierte Elemente löschen / in den Papierkorb legen
+- `Rückschritt` öffnet die Löschauswahl. `Umschalt-Rückschritt` fragt bei unterstützten lokalen Einträgen direkt nach endgültigem Löschen.
 
 ```bash
 xcodegen generate --spec ios/project.yml --project ios
