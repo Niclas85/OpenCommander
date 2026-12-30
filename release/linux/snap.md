@@ -10,6 +10,50 @@ snap run opencommander
 
 ## Papierkorb im installierten Snap vom 30. Dezember 2026
 
+### Wiederherstellung aus Revision 7 mit Revision 9
+
+Snap Revision 7 speicherte eine nur innerhalb der damaligen Sitzung gültige
+Mount-ID. Für diese Belege verwendet die Wiederherstellung jetzt den
+gespeicherten lokalen Fingerabdruck mit Dateiidentität und Inhalt.
+Der ursprüngliche Pfad muss frei sein und exakt zum privaten Löschbeleg
+passen. Die App prüft zusätzlich den Besitzer des Belegs, die heutigen
+Mountgrenzen und das Erstellungsdatum der beteiligten Verzeichnisse.
+Ein später neu angelegtes Ursprungsverzeichnis genügt nicht.
+Die Ausnahme gilt nur für die Wiederherstellung. Sie erlaubt kein
+erleichtertes Leeren des Papierkorbs und schreibt keine alten Belege um.
+Die ab Revision 8 verwendeten Verzeichnisidentitäten bleiben unverändert.
+
+**Nachtest unter AppArmor.** Die beiden erhaltenen Originaleinträge aus
+dem fehlgeschlagenen GUI-Test der Revision 7 waren vor der Korrektur
+weiterhin blockiert. Die Löschbelege und die Inhaltsprüfungen stimmten.
+Die korrigierten Module liefen über die Snap-Shell der installierten Revision 8
+mit ihrer Qt-Laufzeit und `snap.opencommander.opencommander (enforce)`.
+Im Papierkorb wurden die Einzeldatei und der befüllte Ordner gemeinsam
+wiederhergestellt. Die SHA-256-Werte beider Dateien stimmten mit denen vor
+der Wiederherstellung überein. Die Kontrolle blieb unverändert. Nur die
+beiden zugehörigen Papierkorbablagen und Löschbelege wurden entfernt.
+
+**Quelltests.** Zehn gezielte Tests bestanden. Sie decken unter anderem
+belegte Namen, geänderte Inhalte, unvollständige Belege, abweichende
+Verzeichnisidentität, unbekanntes Format und die Trennung vom endgültigen
+Löschen ab.
+
+**Paketprüfung.** Für einen zweiten Lauf erzeugte der unveränderte
+Code von Revision 7 zwei zusätzliche Einträge in einem eigenen Testprofil.
+Der entpackte Snap stellte sie im Papierkorbdialog unter X11 gemeinsam
+wieder her. Beide Inhalte und die Kontrolle waren bytegleich. Der
+Paketkurztest bestand unter anderem Kopieren, Umbenennen, SHA-256,
+ZIP-Öffnen und Wiederaufnahme. Der entpackte Snap lief ohne erzwungenes
+AppArmor-Profil. Die Prüfung unter AppArmor und der Paketlauf sind
+getrennte Nachweise.
+
+**Veröffentlichung.** Der [Entwicklungscommit](https://github.com/Niclas85/OpenCommander/commit/f5e4526dff8fbbe3a783b50d39aef31f0d09800b)
+hat denselben Git-Baum wie der lokale Paketcommit
+`a32d410370d30939b4f5735af1903a6863d0692c`. Die öffentlichen Downloads
+von `latest/edge` und `latest/stable` weisen Revision 9 für amd64 aus.
+Beide stimmten bytegenau mit dem lokal geprüften Snap überein.
+SHA-256 `fb4eefb738ded522ee93f238f920b359c0885faf0b0276800ecf199dff112c89`.
+
 ### Revision 7 auf latest/edge
 
 Der Store lieferte das geprüfte amd64-Paket mit SHA-256
