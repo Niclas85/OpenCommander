@@ -88,7 +88,18 @@
     "server_ftps_help": "Melde dich mit Benutzername und Passwort an. FTPS prüft das TLS-Zertifikat des Servers.",
     "fuse_snap_new_location": "Um einen neuen Cloud-Ort einzurichten, verwende das APT-Paket oder das Linux-Archiv. Das Snap kann den neuen Ort nicht einhängen.",
     "cloud_google_unverified": "Brich die Anmeldung ab, wenn Google die App als nicht bestätigt oder nicht vertrauenswürdig meldet.",
-    "transfer_ntfs_checks": "Zusätzliche Prüfung für neue NTFS-Ordnerkopien"
+    "transfer_ntfs_checks": "Zusätzliche Prüfung für neue NTFS-Ordnerkopien",
+    "bin_delete": "Endgültig löschen",
+    "bin_warning": "Diese Aktion kann nicht rückgängig gemacht werden. Es wird keine Sicherung angelegt.",
+    "bin_remember": "Auswahl für diesen Datenträger merken",
+    "bin_system": "Systempapierkorb",
+    "bin_clean": "Leere Hilfsordner bereinigen",
+    "bin_empty": "Angezeigte Einträge leeren",
+    "bin_path": "Ursprünglicher Pfad",
+    "bin_date": "Gelöscht am",
+    "bin_restore": "Auswahl wiederherstellen",
+    "bin_open_error": "Systempapierkorb konnte nicht geöffnet werden.",
+    "transfer_error_disk_io": "Lesen oder Schreiben fehlgeschlagen. Verbindung und Dateisystem vor dem Fortsetzen prüfen."
   },
   "en": {
     "cloud_store_pending": "Sign-in confirmed. Check the Linux keyring and retry saving. You don’t need to sign in again.",
@@ -179,7 +190,18 @@
     "server_ftps_help": "Sign in with a username and password. FTPS verifies the server’s TLS certificate.",
     "fuse_snap_new_location": "To set up a new cloud location, use the APT package or the Linux archive. The Snap cannot mount the new location.",
     "cloud_google_unverified": "If Google says the app is unverified, cancel sign-in.",
-    "transfer_ntfs_checks": "Extra verification for new NTFS folder copies"
+    "transfer_ntfs_checks": "Extra verification for new NTFS folder copies",
+    "bin_delete": "Delete permanently",
+    "bin_warning": "This cannot be undone. No recovery copy will be created.",
+    "bin_remember": "Remember my choice for this drive",
+    "bin_system": "System Trash",
+    "bin_clean": "Remove empty helper folders",
+    "bin_empty": "Empty listed items",
+    "bin_path": "Original path",
+    "bin_date": "Deleted on",
+    "bin_restore": "Restore selection",
+    "bin_open_error": "Could not open system Trash.",
+    "transfer_error_disk_io": "Drive read or write error. Check the connection and filesystem before resuming."
   },
   "fr": {
     "cloud_store_pending": "Connexion confirmée. Vérifiez le trousseau Linux et réessayez d’enregistrer sans vous reconnecter.",
@@ -270,7 +292,18 @@
     "server_ftps_help": "Connectez-vous avec un nom d’utilisateur et un mot de passe. FTPS vérifie le certificat TLS du serveur.",
     "fuse_snap_new_location": "Pour configurer un nouvel emplacement cloud, utilisez le paquet APT ou l’archive Linux. Le Snap ne peut pas monter le nouvel emplacement.",
     "cloud_google_unverified": "Si Google indique que l’application n’est pas validée, annulez la connexion.",
-    "transfer_ntfs_checks": "Vérification supplémentaire des nouvelles copies de dossiers NTFS"
+    "transfer_ntfs_checks": "Vérification supplémentaire des nouvelles copies de dossiers NTFS",
+    "bin_delete": "Supprimer définitivement",
+    "bin_warning": "Suppression irréversible, sans sauvegarde.",
+    "bin_remember": "Mémoriser ce choix pour ce disque",
+    "bin_system": "Corbeille système",
+    "bin_clean": "Nettoyer les dossiers auxiliaires vides",
+    "bin_empty": "Vider les éléments affichés",
+    "bin_path": "Chemin d’origine",
+    "bin_date": "Date de suppression",
+    "bin_restore": "Restaurer la sélection",
+    "bin_open_error": "Impossible d’ouvrir la corbeille.",
+    "transfer_error_disk_io": "Erreur de lecture ou d’écriture. Vérifiez la connexion et le système de fichiers avant de reprendre."
   },
   "es": {
     "cloud_store_pending": "Inicio de sesión confirmado. Comprueba el llavero de Linux y vuelve a guardar sin iniciar sesión de nuevo.",
@@ -361,7 +394,18 @@
     "server_ftps_help": "Inicia sesión con un nombre de usuario y una contraseña. FTPS verifica el certificado TLS del servidor.",
     "fuse_snap_new_location": "Para configurar una nueva ubicación en la nube, usa el paquete APT o el archivo de Linux. El Snap no puede montar la nueva ubicación.",
     "cloud_google_unverified": "Si Google indica que la aplicación no está verificada, cancela el inicio de sesión.",
-    "transfer_ntfs_checks": "Verificación adicional al copiar carpetas nuevas en NTFS"
+    "transfer_ntfs_checks": "Verificación adicional al copiar carpetas nuevas en NTFS",
+    "bin_delete": "Eliminar definitivamente",
+    "bin_warning": "Esta acción no se puede deshacer. No se guardará una copia.",
+    "bin_remember": "Recordar la selección para esta unidad",
+    "bin_system": "Papelera del sistema",
+    "bin_clean": "Limpiar carpetas auxiliares vacías",
+    "bin_empty": "Vaciar elementos mostrados",
+    "bin_path": "Ruta original",
+    "bin_date": "Fecha de eliminación",
+    "bin_restore": "Restaurar selección",
+    "bin_open_error": "No se pudo abrir la papelera.",
+    "transfer_error_disk_io": "Error de lectura o escritura. Comprueba la conexión y el sistema de archivos antes de reanudar."
   },
   "it": {
     "cloud_store_pending": "Accesso confermato. Controlla il portachiavi Linux e riprova a salvare senza ripetere l’accesso.",
@@ -452,7 +496,18 @@
     "server_ftps_help": "Accedi con nome utente e password. FTPS verifica il certificato TLS del server.",
     "fuse_snap_new_location": "Per configurare una nuova posizione cloud, usa il pacchetto APT o l’archivio Linux. Lo Snap non può montare la nuova posizione.",
     "cloud_google_unverified": "Se Google indica che l’app non è verificata, annulla l’accesso.",
-    "transfer_ntfs_checks": "Verifica aggiuntiva per nuove copie di cartelle NTFS"
+    "transfer_ntfs_checks": "Verifica aggiuntiva per nuove copie di cartelle NTFS",
+    "bin_delete": "Elimina definitivamente",
+    "bin_warning": "Operazione irreversibile, senza copia di recupero.",
+    "bin_remember": "Ricorda la scelta per questa unità",
+    "bin_system": "Cestino di sistema",
+    "bin_clean": "Rimuovi cartelle ausiliarie vuote",
+    "bin_empty": "Svuota gli elementi mostrati",
+    "bin_path": "Percorso originale",
+    "bin_date": "Data di eliminazione",
+    "bin_restore": "Ripristina selezione",
+    "bin_open_error": "Impossibile aprire il cestino.",
+    "transfer_error_disk_io": "Errore di lettura o scrittura. Controlla connessione e file system prima di riprendere."
   },
   "pt": {
     "cloud_store_pending": "Início de sessão confirmado. Verifique o chaveiro do Linux e tente guardar novamente sem repetir o início de sessão.",
@@ -543,7 +598,18 @@
     "server_ftps_help": "Inicie sessão com nome de utilizador e palavra-passe. O FTPS verifica o certificado TLS do servidor.",
     "fuse_snap_new_location": "Para configurar uma nova localização na nuvem, utilize o pacote APT ou o arquivo Linux. O Snap não consegue montar a nova localização.",
     "cloud_google_unverified": "Se o Google indicar que o app não foi verificado, cancele o login.",
-    "transfer_ntfs_checks": "Verificação adicional para novas cópias de pastas NTFS"
+    "transfer_ntfs_checks": "Verificação adicional para novas cópias de pastas NTFS",
+    "bin_delete": "Excluir permanentemente",
+    "bin_warning": "Esta ação não pode ser desfeita. Nenhuma cópia será criada.",
+    "bin_remember": "Lembrar escolha para esta unidade",
+    "bin_system": "Lixeira do sistema",
+    "bin_clean": "Remover pastas auxiliares vazias",
+    "bin_empty": "Esvaziar itens exibidos",
+    "bin_path": "Caminho original",
+    "bin_date": "Data de exclusão",
+    "bin_restore": "Restaurar seleção",
+    "bin_open_error": "Não foi possível abrir a lixeira.",
+    "transfer_error_disk_io": "Erro de leitura ou gravação. Verifique a conexão e o sistema de arquivos antes de retomar."
   },
   "nl": {
     "cloud_store_pending": "Aanmelding bevestigd. Controleer de Linux-sleutelbos en probeer opnieuw op te slaan. Opnieuw aanmelden is niet nodig.",
@@ -634,7 +700,18 @@
     "server_ftps_help": "Meld je aan met een gebruikersnaam en wachtwoord. FTPS controleert het TLS-certificaat van de server.",
     "fuse_snap_new_location": "Gebruik het APT-pakket of het Linux-archief om een nieuwe cloudlocatie in te stellen. De Snap kan de nieuwe locatie niet aankoppelen.",
     "cloud_google_unverified": "Annuleer het inloggen als Google meldt dat de app niet is geverifieerd.",
-    "transfer_ntfs_checks": "Extra controle bij nieuwe mapkopieën op NTFS"
+    "transfer_ntfs_checks": "Extra controle bij nieuwe mapkopieën op NTFS",
+    "bin_delete": "Definitief verwijderen",
+    "bin_warning": "Dit kan niet ongedaan worden gemaakt. Er wordt geen kopie bewaard.",
+    "bin_remember": "Keuze voor deze schijf onthouden",
+    "bin_system": "Systeemprullenbak",
+    "bin_clean": "Lege hulpmappen opruimen",
+    "bin_empty": "Getoonde items wissen",
+    "bin_path": "Oorspronkelijk pad",
+    "bin_date": "Verwijderd op",
+    "bin_restore": "Selectie herstellen",
+    "bin_open_error": "Kan de prullenbak niet openen.",
+    "transfer_error_disk_io": "Lees- of schrijffout. Controleer de verbinding en het bestandssysteem voor het hervatten."
   },
   "zh-Hans": {
     "cloud_store_pending": "登录已确认。请检查 Linux 密钥环并重试保存，无需重新登录。",
@@ -725,7 +802,18 @@
     "server_ftps_help": "使用用户名和密码登录。FTPS 会验证服务器的 TLS 证书。",
     "fuse_snap_new_location": "要设置新的云端位置，请使用 APT 软件包或 Linux 归档包。Snap 无法挂载新位置。",
     "cloud_google_unverified": "如果 Google 提示应用未经验证，请取消登录。",
-    "transfer_ntfs_checks": "额外验证新建的 NTFS 文件夹副本"
+    "transfer_ntfs_checks": "额外验证新建的 NTFS 文件夹副本",
+    "bin_delete": "永久删除",
+    "bin_warning": "此操作无法撤销，也不会创建备份。",
+    "bin_remember": "记住此驱动器的选择",
+    "bin_system": "系统回收站",
+    "bin_clean": "清理空的辅助文件夹",
+    "bin_empty": "清空显示的项目",
+    "bin_path": "原始路径",
+    "bin_date": "删除日期",
+    "bin_restore": "恢复所选项目",
+    "bin_open_error": "无法打开回收站。",
+    "transfer_error_disk_io": "读写错误。请先检查连接和文件系统，再继续。"
   },
   "ja": {
     "cloud_store_pending": "ログインが確認されました。Linux キーリングを確認し、もう一度保存してください。再ログインは不要です。",
@@ -816,7 +904,18 @@
     "server_ftps_help": "ユーザー名とパスワードでサインインします。FTPS はサーバーの TLS 証明書を検証します。",
     "fuse_snap_new_location": "新しいクラウドの場所を設定するには、APT パッケージか Linux アーカイブを使用してください。Snap では新しい場所をマウントできません。",
     "cloud_google_unverified": "Google が未確認のアプリと表示した場合、ログインをキャンセルしてください。",
-    "transfer_ntfs_checks": "NTFS への新規フォルダコピーを追加検証"
+    "transfer_ntfs_checks": "NTFS への新規フォルダコピーを追加検証",
+    "bin_delete": "完全に削除",
+    "bin_warning": "この操作は取り消せません。バックアップは作成されません。",
+    "bin_remember": "このドライブの選択を記憶",
+    "bin_system": "システムのゴミ箱",
+    "bin_clean": "空の補助フォルダーを削除",
+    "bin_empty": "表示中の項目を消去",
+    "bin_path": "元のパス",
+    "bin_date": "削除日時",
+    "bin_restore": "選択項目を復元",
+    "bin_open_error": "ゴミ箱を開けません。",
+    "transfer_error_disk_io": "読み書きエラー。接続とファイルシステムを確認してから再開してください。"
   },
   "ko": {
     "cloud_store_pending": "로그인이 확인되었습니다. Linux 키 모음을 확인하고 다시 저장해 보세요. 다시 로그인할 필요는 없습니다.",
@@ -907,7 +1006,18 @@
     "server_ftps_help": "사용자 이름과 비밀번호로 로그인하세요. FTPS는 서버의 TLS 인증서를 검증합니다.",
     "fuse_snap_new_location": "새 클라우드 위치를 설정하려면 APT 패키지 또는 Linux 아카이브를 사용하세요. Snap에서는 새 위치를 마운트할 수 없습니다.",
     "cloud_google_unverified": "Google에서 확인되지 않은 앱이라고 표시하면 로그인을 취소하세요.",
-    "transfer_ntfs_checks": "새 NTFS 폴더 복사 시 추가 확인"
+    "transfer_ntfs_checks": "새 NTFS 폴더 복사 시 추가 확인",
+    "bin_delete": "영구 삭제",
+    "bin_warning": "실행 취소할 수 없으며 복사본이 저장되지 않습니다.",
+    "bin_remember": "이 드라이브의 선택 기억",
+    "bin_system": "시스템 휴지통",
+    "bin_clean": "빈 보조 폴더 정리",
+    "bin_empty": "표시된 항목 비우기",
+    "bin_path": "원래 경로",
+    "bin_date": "삭제 날짜",
+    "bin_restore": "선택 항목 복원",
+    "bin_open_error": "휴지통을 열 수 없습니다.",
+    "transfer_error_disk_io": "읽기 또는 쓰기 오류입니다. 연결과 파일 시스템을 확인한 후 재개하세요."
   },
   "ar": {
     "cloud_store_pending": "تم تأكيد تسجيل الدخول. تحقّق من حلقة مفاتيح لينكس وحاول الحفظ مجددًا. لا حاجة لتسجيل الدخول مرة أخرى.",
@@ -998,7 +1108,18 @@
     "server_ftps_help": "سجّل الدخول باستخدام اسم المستخدم وكلمة المرور. يتحقق FTPS من شهادة TLS الخاصة بالخادم.",
     "fuse_snap_new_location": "لإعداد موقع سحابي جديد، استخدم حزمة APT أو أرشيف Linux. لا يمكن لحزمة Snap توصيل الموقع الجديد.",
     "cloud_google_unverified": "إذا أفادت Google بأن التطبيق غير موثَّق، فألغِ تسجيل الدخول.",
-    "transfer_ntfs_checks": "تحقق إضافي لنسخ المجلدات الجديدة على NTFS"
+    "transfer_ntfs_checks": "تحقق إضافي لنسخ المجلدات الجديدة على NTFS",
+    "bin_delete": "حذف نهائي",
+    "bin_warning": "لا يمكن التراجع عن هذه العملية ولن تُحفظ نسخة احتياطية.",
+    "bin_remember": "تذكّر الاختيار لهذا القرص",
+    "bin_system": "سلة مهملات النظام",
+    "bin_clean": "إزالة المجلدات المساعدة الفارغة",
+    "bin_empty": "إفراغ العناصر المعروضة",
+    "bin_path": "المسار الأصلي",
+    "bin_date": "تاريخ الحذف",
+    "bin_restore": "استعادة المحدد",
+    "bin_open_error": "تعذر فتح سلة المهملات.",
+    "transfer_error_disk_io": "خطأ في القراءة أو الكتابة. تحقق من الاتصال ونظام الملفات قبل الاستئناف."
   },
   "hi": {
     "cloud_store_pending": "साइन-इन की पुष्टि हो गई है। Linux कीरिंग जाँचें और फिर से सहेजें। दोबारा साइन इन करने की ज़रूरत नहीं है।",
@@ -1089,7 +1210,18 @@
     "server_ftps_help": "उपयोगकर्ता नाम और पासवर्ड से साइन इन करें। FTPS सर्वर का TLS प्रमाणपत्र सत्यापित करता है।",
     "fuse_snap_new_location": "नया क्लाउड स्थान सेट करने के लिए APT पैकेज या Linux आर्काइव का इस्तेमाल करें। Snap नए स्थान को माउंट नहीं कर सकता।",
     "cloud_google_unverified": "अगर Google ऐप को असत्यापित बताता है, तो साइन इन रद्द करें।",
-    "transfer_ntfs_checks": "नई NTFS फ़ोल्डर प्रतियों का अतिरिक्त सत्यापन"
+    "transfer_ntfs_checks": "नई NTFS फ़ोल्डर प्रतियों का अतिरिक्त सत्यापन",
+    "bin_delete": "स्थायी रूप से हटाएँ",
+    "bin_warning": "यह कार्रवाई वापस नहीं ली जा सकती। कोई प्रति नहीं बनेगी।",
+    "bin_remember": "इस ड्राइव के लिए चयन याद रखें",
+    "bin_system": "सिस्टम का कचरा",
+    "bin_clean": "खाली सहायक फ़ोल्डर हटाएँ",
+    "bin_empty": "दिखाए गए आइटम हटाएँ",
+    "bin_path": "मूल पथ",
+    "bin_date": "हटाने की तारीख",
+    "bin_restore": "चयन बहाल करें",
+    "bin_open_error": "कचरा नहीं खुल सका।",
+    "transfer_error_disk_io": "पढ़ने या लिखने में त्रुटि। फिर से शुरू करने से पहले कनेक्शन और फ़ाइल सिस्टम जाँचें।"
   },
   "ru": {
     "cloud_store_pending": "Вход подтверждён. Проверьте связку ключей Linux и повторите сохранение. Входить заново не нужно.",
@@ -1180,7 +1312,18 @@
     "server_ftps_help": "Войдите с именем пользователя и паролем. FTPS проверяет TLS-сертификат сервера.",
     "fuse_snap_new_location": "Для настройки нового облачного расположения используйте пакет APT или архив Linux. Snap не может подключить новое расположение.",
     "cloud_google_unverified": "Если Google сообщает, что приложение не проверено, отмените вход.",
-    "transfer_ntfs_checks": "Дополнительная проверка новых копий папок NTFS"
+    "transfer_ntfs_checks": "Дополнительная проверка новых копий папок NTFS",
+    "bin_delete": "Удалить навсегда",
+    "bin_warning": "Это действие необратимо. Резервная копия не создаётся.",
+    "bin_remember": "Запомнить выбор для диска",
+    "bin_system": "Системная корзина",
+    "bin_clean": "Удалить пустые служебные папки",
+    "bin_empty": "Очистить показанные элементы",
+    "bin_path": "Исходный путь",
+    "bin_date": "Дата удаления",
+    "bin_restore": "Восстановить выбранное",
+    "bin_open_error": "Не удалось открыть корзину.",
+    "transfer_error_disk_io": "Ошибка чтения или записи. Проверьте подключение и файловую систему перед продолжением."
   },
   "tr": {
     "cloud_store_pending": "Oturum açma onaylandı. Linux anahtarlığını kontrol edip tekrar kaydedin. Yeniden oturum açmanız gerekmez.",
@@ -1271,7 +1414,18 @@
     "server_ftps_help": "Kullanıcı adı ve parolayla oturum açın. FTPS, sunucunun TLS sertifikasını doğrular.",
     "fuse_snap_new_location": "Yeni bir bulut konumu ayarlamak için APT paketini veya Linux arşivini kullanın. Snap yeni konumu bağlayamaz.",
     "cloud_google_unverified": "Google uygulamanın doğrulanmadığını bildirirse oturum açmayı iptal edin.",
-    "transfer_ntfs_checks": "Yeni NTFS klasör kopyaları için ek doğrulama"
+    "transfer_ntfs_checks": "Yeni NTFS klasör kopyaları için ek doğrulama",
+    "bin_delete": "Kalıcı olarak sil",
+    "bin_warning": "Bu işlem geri alınamaz. Yedek oluşturulmaz.",
+    "bin_remember": "Bu sürücü için seçimi hatırla",
+    "bin_system": "Sistem çöp kutusu",
+    "bin_clean": "Boş yardımcı klasörleri temizle",
+    "bin_empty": "Gösterilen öğeleri sil",
+    "bin_path": "Özgün yol",
+    "bin_date": "Silinme tarihi",
+    "bin_restore": "Seçimi geri yükle",
+    "bin_open_error": "Çöp kutusu açılamadı.",
+    "transfer_error_disk_io": "Okuma veya yazma hatası. Devam etmeden önce bağlantıyı ve dosya sistemini kontrol edin."
   },
   "pl": {
     "cloud_store_pending": "Logowanie potwierdzone. Sprawdź bazę kluczy systemu Linux i ponów zapis. Nie musisz logować się ponownie.",
@@ -1362,7 +1516,18 @@
     "server_ftps_help": "Zaloguj się za pomocą nazwy użytkownika i hasła. FTPS weryfikuje certyfikat TLS serwera.",
     "fuse_snap_new_location": "Aby skonfigurować nowe miejsce w chmurze, użyj pakietu APT lub archiwum Linuksa. Snap nie może zamontować nowego miejsca.",
     "cloud_google_unverified": "Jeśli Google informuje, że aplikacja jest niezweryfikowana, anuluj logowanie.",
-    "transfer_ntfs_checks": "Dodatkowa weryfikacja nowych kopii folderów NTFS"
+    "transfer_ntfs_checks": "Dodatkowa weryfikacja nowych kopii folderów NTFS",
+    "bin_delete": "Usuń trwale",
+    "bin_warning": "Nie można tego cofnąć. Kopia nie zostanie utworzona.",
+    "bin_remember": "Zapamiętaj wybór dla dysku",
+    "bin_system": "Kosz systemowy",
+    "bin_clean": "Usuń puste foldery pomocnicze",
+    "bin_empty": "Usuń widoczne elementy",
+    "bin_path": "Pierwotna ścieżka",
+    "bin_date": "Data usunięcia",
+    "bin_restore": "Przywróć zaznaczone",
+    "bin_open_error": "Nie można otworzyć kosza.",
+    "transfer_error_disk_io": "Błąd odczytu lub zapisu. Przed wznowieniem sprawdź połączenie i system plików."
   },
   "id": {
     "cloud_store_pending": "Proses masuk dikonfirmasi. Periksa gantungan kunci Linux dan coba simpan lagi. Anda tidak perlu masuk lagi.",
@@ -1453,7 +1618,18 @@
     "server_ftps_help": "Masuk dengan nama pengguna dan kata sandi. FTPS memverifikasi sertifikat TLS server.",
     "fuse_snap_new_location": "Untuk menyiapkan lokasi cloud baru, gunakan paket APT atau arsip Linux. Snap tidak dapat memasang lokasi baru.",
     "cloud_google_unverified": "Jika Google menyatakan aplikasi belum diverifikasi, batalkan proses masuk.",
-    "transfer_ntfs_checks": "Verifikasi tambahan untuk salinan folder NTFS baru"
+    "transfer_ntfs_checks": "Verifikasi tambahan untuk salinan folder NTFS baru",
+    "bin_delete": "Hapus permanen",
+    "bin_warning": "Tindakan ini tidak dapat dibatalkan. Tidak ada salinan cadangan.",
+    "bin_remember": "Ingat pilihan untuk drive ini",
+    "bin_system": "Tempat sampah sistem",
+    "bin_clean": "Hapus folder bantu kosong",
+    "bin_empty": "Kosongkan item yang ditampilkan",
+    "bin_path": "Jalur asli",
+    "bin_date": "Tanggal penghapusan",
+    "bin_restore": "Pulihkan pilihan",
+    "bin_open_error": "Tempat sampah tidak dapat dibuka.",
+    "transfer_error_disk_io": "Kesalahan baca atau tulis. Periksa koneksi dan sistem berkas sebelum melanjutkan."
   },
   "vi": {
     "cloud_store_pending": "Đã xác nhận đăng nhập. Kiểm tra khoá hệ thống Linux rồi thử lưu lại. Bạn không cần đăng nhập lại.",
@@ -1544,7 +1720,18 @@
     "server_ftps_help": "Đăng nhập bằng tên người dùng và mật khẩu. FTPS xác minh chứng chỉ TLS của máy chủ.",
     "fuse_snap_new_location": "Để thiết lập vị trí đám mây mới, hãy dùng gói APT hoặc tệp lưu trữ Linux. Snap không thể gắn kết vị trí mới.",
     "cloud_google_unverified": "Nếu Google báo ứng dụng chưa được xác minh, hãy hủy đăng nhập.",
-    "transfer_ntfs_checks": "Kiểm tra bổ sung cho bản sao thư mục NTFS mới"
+    "transfer_ntfs_checks": "Kiểm tra bổ sung cho bản sao thư mục NTFS mới",
+    "bin_delete": "Xóa vĩnh viễn",
+    "bin_warning": "Không thể hoàn tác. Không tạo bản sao lưu.",
+    "bin_remember": "Ghi nhớ lựa chọn cho ổ này",
+    "bin_system": "Thùng rác hệ thống",
+    "bin_clean": "Xóa thư mục phụ trống",
+    "bin_empty": "Xóa các mục đang hiển thị",
+    "bin_path": "Đường dẫn gốc",
+    "bin_date": "Ngày xóa",
+    "bin_restore": "Khôi phục mục đã chọn",
+    "bin_open_error": "Không thể mở thùng rác.",
+    "transfer_error_disk_io": "Lỗi đọc hoặc ghi. Kiểm tra kết nối và hệ thống tệp trước khi tiếp tục."
   },
   "th": {
     "cloud_store_pending": "ยืนยันการเข้าสู่ระบบแล้ว ตรวจสอบพวงกุญแจ Linux แล้วลองบันทึกอีกครั้งโดยไม่ต้องเข้าสู่ระบบใหม่",
@@ -1635,7 +1822,18 @@
     "server_ftps_help": "ลงชื่อเข้าใช้ด้วยชื่อผู้ใช้และรหัสผ่าน FTPS จะตรวจสอบใบรับรอง TLS ของเซิร์ฟเวอร์",
     "fuse_snap_new_location": "หากต้องการตั้งค่าตำแหน่งคลาวด์ใหม่ ให้ใช้แพ็กเกจ APT หรือไฟล์เก็บถาวร Linux โดย Snap ไม่สามารถเมานต์ตำแหน่งใหม่ได้",
     "cloud_google_unverified": "หาก Google ระบุว่าแอปยังไม่ได้รับการยืนยัน ให้ยกเลิกการเข้าสู่ระบบ",
-    "transfer_ntfs_checks": "ตรวจสอบเพิ่มเติมเมื่อคัดลอกโฟลเดอร์ใหม่ไปยัง NTFS"
+    "transfer_ntfs_checks": "ตรวจสอบเพิ่มเติมเมื่อคัดลอกโฟลเดอร์ใหม่ไปยัง NTFS",
+    "bin_delete": "ลบถาวร",
+    "bin_warning": "ไม่สามารถเลิกทำได้และจะไม่มีการสำรองข้อมูล",
+    "bin_remember": "จำตัวเลือกสำหรับไดรฟ์นี้",
+    "bin_system": "ถังขยะระบบ",
+    "bin_clean": "ลบโฟลเดอร์เสริมที่ว่าง",
+    "bin_empty": "ล้างรายการที่แสดง",
+    "bin_path": "เส้นทางเดิม",
+    "bin_date": "วันที่ลบ",
+    "bin_restore": "คืนค่ารายการที่เลือก",
+    "bin_open_error": "เปิดถังขยะไม่ได้",
+    "transfer_error_disk_io": "เกิดข้อผิดพลาดในการอ่านหรือเขียน ตรวจสอบการเชื่อมต่อและระบบไฟล์ก่อนดำเนินการต่อ"
   },
   "uk": {
     "cloud_store_pending": "Вхід підтверджено. Перевірте в’язку ключів Linux і повторіть збереження. Входити знову не потрібно.",
@@ -1726,7 +1924,18 @@
     "server_ftps_help": "Увійдіть з іменем користувача й паролем. FTPS перевіряє TLS-сертифікат сервера.",
     "fuse_snap_new_location": "Щоб налаштувати нове хмарне розташування, скористайтеся пакунком APT або архівом Linux. Snap не може змонтувати нове розташування.",
     "cloud_google_unverified": "Якщо Google повідомляє, що додаток не перевірено, скасуйте вхід.",
-    "transfer_ntfs_checks": "Додаткова перевірка нових копій папок NTFS"
+    "transfer_ntfs_checks": "Додаткова перевірка нових копій папок NTFS",
+    "bin_delete": "Видалити назавжди",
+    "bin_warning": "Дію неможливо скасувати. Резервної копії не буде.",
+    "bin_remember": "Запам’ятати вибір для диска",
+    "bin_system": "Системний кошик",
+    "bin_clean": "Видалити порожні допоміжні папки",
+    "bin_empty": "Очистити показані елементи",
+    "bin_path": "Початковий шлях",
+    "bin_date": "Дата видалення",
+    "bin_restore": "Відновити вибране",
+    "bin_open_error": "Не вдалося відкрити кошик.",
+    "transfer_error_disk_io": "Помилка читання або запису. Перевірте з’єднання та файлову систему перед продовженням."
   },
   "sv": {
     "cloud_store_pending": "Inloggningen är bekräftad. Kontrollera Linux-nyckelringen och försök spara igen. Du behöver inte logga in på nytt.",
@@ -1817,6 +2026,17 @@
     "server_ftps_help": "Logga in med användarnamn och lösenord. FTPS verifierar serverns TLS-certifikat.",
     "fuse_snap_new_location": "Använd APT-paketet eller Linux-arkivet för att konfigurera en ny molnplats. Snap kan inte montera den nya platsen.",
     "cloud_google_unverified": "Avbryt inloggningen om Google anger att appen inte har verifierats.",
-    "transfer_ntfs_checks": "Extra kontroll av nya mappkopior på NTFS"
+    "transfer_ntfs_checks": "Extra kontroll av nya mappkopior på NTFS",
+    "bin_delete": "Ta bort permanent",
+    "bin_warning": "Åtgärden kan inte ångras. Ingen kopia sparas.",
+    "bin_remember": "Kom ihåg valet för den här enheten",
+    "bin_system": "Systemets papperskorg",
+    "bin_clean": "Rensa tomma hjälpmappar",
+    "bin_empty": "Töm visade objekt",
+    "bin_path": "Ursprunglig sökväg",
+    "bin_date": "Borttagen",
+    "bin_restore": "Återställ markerade",
+    "bin_open_error": "Det gick inte att öppna papperskorgen.",
+    "transfer_error_disk_io": "Läs- eller skrivfel. Kontrollera anslutningen och filsystemet innan du fortsätter."
   }
 }

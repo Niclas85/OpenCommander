@@ -282,6 +282,9 @@ def _copy_file(engine, source, target, *, retry_writer):
         saved = dict(source=current, complete=False)
         if stat.S_ISDIR(info.st_mode):
             saved['children'] = children if children is not None else sorted(child.name for child in source.iterdir())
+            if job['roots'][index].get('portable_names'):
+                from .linux_portable_names import portable_names
+                saved['target_names'] = portable_names(saved['children'])
         store.checkpoint(job['id'], index, relative, saved)
     if stat.S_ISLNK(info.st_mode):
         link = os.readlink(source)
@@ -297,13 +300,19 @@ def _copy_file(engine, source, target, *, retry_writer):
         current_children = children if children is not None else sorted(child.name for child in source.iterdir())
         if current_children != saved['children']:
             raise SafetyError(f'Quellordner geändert / Source folder changed: {source}')
+        mapping = saved.get('target_names', {})
+        if mapping:
+            from .linux_portable_names import portable_names
+            if mapping != portable_names(current_children):
+                raise SafetyError('Zielnamen geändert / Destination names changed')
         if exists(target):
-            if is_link(target) or not target.is_dir() or any(child.name not in saved['children'] for child in target.iterdir()):
+            expected_names = {mapping.get(name, name) for name in saved['children']}
+            if is_link(target) or not target.is_dir() or any(child.name not in expected_names for child in target.iterdir()):
                 raise SafetyError(f'Zwischenordner geändert / Partial folder changed: {target}')
         else:
             target.mkdir()
         for name in saved['children']:
-            engine.copy_file(source / name, target / name)
+            engine.copy_file(source / name, target / mapping.get(name, name))
         if 'new_folder' not in job:
             engine.copy_metadata(source, target)
     elif stat.S_ISREG(info.st_mode):
@@ -791,10 +800,11 @@ def verify_published_copy(engine, job, index, target, relative=Path('.')):
                 raise SafetyError(changed)
             with engine.checking_folder(target, 'destination'):
                 children = {child.name: child for child in target.iterdir()}
-            if set(children) != set(saved['children']):
+            mapping = saved.get('target_names', {})
+            if set(children) != {mapping.get(name, name) for name in saved['children']}:
                 raise SafetyError(changed)
             for name in saved['children']:
-                verify_published_copy(engine, job, index, children[name], relative / name)
+                verify_published_copy(engine, job, index, children[mapping.get(name, name)], relative / name)
         elif stat.S_ISLNK(kind):
             if os.readlink(target) != saved.get('link'):
                 raise SafetyError(changed)
@@ -1419,7 +1429,7 @@ def transfer_error_key(job, error):
         return 'transfer_error_cloud_binding'
     if isinstance(error, OneDriveFolderVerificationPending):
         return 'transfer_error_onedrive_folder_unverified'
-    from .filesystem import remote_filesystem
+    from .filesystem import NTFS_FUSE, remote_filesystem
 
     if isinstance(error, SafetyError) and str(error).startswith(ONLINE_DRIVE_DISCONNECTED):
         return 'transfer_error_connection'
@@ -1438,6 +1448,12 @@ def transfer_error_key(job, error):
             # Mounted providers can map connection, permission or quota
             # failures to the same EIO. Keep the diagnosis conditional.
             return 'transfer_error_remote_io' if error.errno == errno.EIO else 'transfer_error_connection'
+    if sys.platform == 'linux' and error.errno == errno.EIO and affected:
+        for guard in job.get('guards', []):
+            mount = guard.get('mount') or {}
+            if (mount.get('filesystem') in ('ntfs3', 'ntfs', *NTFS_FUSE, 'exfat', 'vfat')
+                    and any(path.is_relative_to(mount['root']) for path in affected)):
+                return 'transfer_error_disk_io'
     return None
 
 
@@ -1749,13 +1765,19 @@ def transfer(engine, identifier):
                             folder = cloud_version['stamp'][2]
                         else:
                             folder = stat.S_ISDIR(native_path(read_source).lstat().st_mode)
-                    target = unique_path(
-                        directory, source.name, component_budget=component_budget, copy_suffix=copy_suffix,
-                        folder=folder)
-                if (job.get('extra_ntfs_checks') and not move and not replace and not cloud_target
-                        and not cloud_version and not archive and not extraction and not job.get('legacy_staging')
-                        and folder and (mount := local_copy_mount(directory)) and is_ntfs_mount(mount)):
-                    root['ntfs_readback'] = True
+                    output_name = source.name
+                    if (sys.platform == 'linux' and not move and not replace and allow_alternate_name
+                            and not (cloud_version or drive_folder or drive_binding or creation or job.get('legacy_staging'))
+                            and (mount := local_copy_mount(directory))):
+                        ntfs = is_ntfs_mount(mount) or mount['filesystem'] == 'ntfs'
+                        if ntfs or mount['filesystem'] in ('vfat', 'exfat'):
+                            from .linux_portable_names import portable_names
+                            root['portable_names'] = True
+                            output_name = portable_names([source.name]).get(source.name, source.name)
+                        if ntfs and folder and job.get('extra_ntfs_checks'):
+                            root['ntfs_readback'] = True
+                    target = unique_path(directory, output_name, component_budget=component_budget,
+                                         copy_suffix=copy_suffix, folder=folder)
                 if job.get('legacy_staging'):
                     stage = Path(job['legacy_staging'])
                     if stage.parent != directory or not stage.name.startswith('.OpenCommanderTransfer-') or is_link(stage) or not stage.is_dir():

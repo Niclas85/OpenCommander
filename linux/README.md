@@ -212,8 +212,18 @@ nur Ziele zum Öffnen; ein Klick öffnet den Ort beziehungsweise bindet ihn zuer
 Das Einstellungsfenster ist nicht modal: Dateibereiche und Einstellungen bleiben
 auch während eines Kopiervorgangs gleichzeitig bedienbar.
 
-**Papierkorb** zeigt lokale OpenCommander-Wiederherstellungseinträge mit
-Originalpfad und Zeitpunkt. Zur Wiederherstellung muss das Laufwerk verbunden
+**Entf** bietet Systempapierkorb oder endgültiges Löschen an. Eine gespeicherte
+Auswahl pro Datenträger überspringt die Bestätigung nicht. **Umschalt+Entf**
+fragt direkt nach dem endgültigen Löschen. Die Aktion ist nicht umkehrbar.
+Unterstützte Netzwerkfreigaben verwenden eine private Ablage auf der Freigabe.
+**Orte → Papierkorb** zeigt die OpenCommander-Einträge mit Originalpfad, logischer
+Grösse und Zeitpunkt. Wiederherstellen und endgültiges Löschen unterstützen
+Mehrfachauswahl. Leeren betrifft nur die angezeigten Einträge. Die Bereinigung
+entfernt ausschliesslich verifizierte leere Hilfsordner nach Bestätigung.
+Neue lokale Kopien auf NTFS, exFAT und FAT32 kodieren unzulässige Zeichen,
+beispielsweise `?` als `%3F`. Vorhandene Prozentzeichen werden als `%25`
+gespeichert, um Namenskollisionen zu vermeiden.
+Zur Wiederherstellung muss das Laufwerk verbunden
 sein. Einträge aus dem Cloud-Papierkorb findest du in der Historie. Über
 **Website des Anbieters öffnen** gelangst du zur Wiederherstellung beim Dienst.
 Die Medien- und Textvorschau bietet **In Papierkorb**; nach Bestätigung wird die

@@ -243,6 +243,10 @@ class HelpDialog(QDialog):
                      ('Esc', 'Dateiauswahl oder aktiven Dateifilter leeren', 'Clear the file selection or active filter'),
                      ('Leertaste / Space', 'Ausgewählte Datei in der Vorschau öffnen', 'Preview the selected file'),
                      ('Strg+, / Ctrl+,', 'Einstellungen und Orte', 'Settings and locations')]
+        if sys.platform == 'linux':
+            shortcuts += [('Umschalt+Entf' if de else 'Shift+Delete', 'Endgültig löschen mit Bestätigung',
+                           'Confirm permanent deletion'),
+                          ('Alt + Drag', 'Gezielt in einen Unterordner ziehen', 'Drop onto a specific subfolder')]
         rows = ''.join(f'<tr><td><b>{key}</b></td><td>{german if de else english}</td></tr>' for key, german, english in shortcuts)
         self.shortcuts.setHtml('<table cellpadding="7">' + rows + '</table>')
         self.notice.setText('' if present else tr('help_missing_handbook'))

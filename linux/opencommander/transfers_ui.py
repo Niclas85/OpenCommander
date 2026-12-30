@@ -114,6 +114,12 @@ def resources(job):
         targets.append(Path(job['directory']))  # The provider decides which sibling name is available.
     if budget := job.get('component_budget'):
         limit, utf16 = budget
+        if utf16 and os.name == 'posix' and allows_alternate_name(job) and not job.get('move'):
+            from .linux_portable_names import portable_names
+            for source in job['sources']:
+                name = Path(source).name
+                if mapped := portable_names([name]).get(name):
+                    targets.append(Path(job['directory']) / mapped)
         if any(component_units(Path(source).name, utf16=utf16) + MAX_COPY_SUFFIX_UNITS > limit for source in job['sources']):
             # Shortening can move the sibling outside its usual name family.
             targets.append(Path(job['directory']))

@@ -14016,7 +14016,7 @@ def test_read_only_trash_restores_a_dismissible_card_without_retrying(window, ap
     payload = source.read_bytes()
     attempts = []
 
-    def reject(engine, paths):
+    def reject(engine, paths, **kwargs):
         attempts.append(list(paths))
         raise OSError(errno.EROFS, 'Test filesystem is read-only')
 
@@ -19116,3 +19116,82 @@ def test_ntfs_extra_check_preference(window, app):
     assert button.accessibleName() == window.tr_key('transfer_ntfs_checks')
     QTest.mouseClick(button, Qt.LeftButton)
     assert window.settings.value('extra_ntfs_checks', False, type=bool)
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux desktop trash')
+def test_linux_delete_choice_and_shift(window, app, monkeypatch, tmp_path):
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QCheckBox, QDialogButtonBox, QRadioButton, QPushButton
+    from opencommander import linux_trash
+
+    monkeypatch.setenv('XDG_DATA_HOME', str(tmp_path / 'data'))
+    pane = window.active
+    source = pane.directory / 'Grüße.txt'
+    pane.table.selectRow(0)
+    pane.table.setFocus()
+    decisions = []
+
+    def click():
+        dialog = app.activeModalWidget()
+        if not dialog or dialog.objectName() != 'DeleteChoice':
+            return
+        ok = dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.Ok)
+        if not ok.isEnabled():
+            return
+        permanent = dialog.findChild(QRadioButton, 'PermanentChoice')
+        decisions.append(permanent.isChecked())
+        dialog.findChild(QCheckBox, 'RememberChoice').setChecked(True)
+        ok.click()
+
+    timer = QTimer(window)
+    timer.timeout.connect(click)
+    timer.start(30)
+    QTest.keyClick(pane.table, Qt.Key_Delete)
+    wait(app, lambda: not window.busy and not source.exists())
+    assert decisions == [False]
+    key = linux_trash.volume_key([source])
+    assert window.settings.value(key) == 'trash'
+    window.manage_trash()
+    panel = window.trash_panel
+    item = panel.tree.topLevelItem(0)
+    assert item.text(0) == str(source) and item.text(1) and item.text(2) != '—'
+    item.setSelected(True)
+    panel.findChild(QPushButton, 'bin_restore').click()
+    wait(app, lambda: not window.busy and source.exists() and not panel.rows)
+    panel.close()
+    window.activateWindow()
+    wait(app, lambda: pane.proxy.rowCount() == 1)
+    pane.table.setFocus()
+    wait(app, pane.table.hasFocus)
+    pane.table.selectRow(0)
+    QTest.keyClick(pane.table, Qt.Key_Delete, Qt.ShiftModifier)
+    timer.stop()
+    wait(app, lambda: not window.busy and not source.exists())
+    assert decisions == [False, True] and not window.engine.history
+    assert window.settings.value(key) == 'trash'
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux desktop trash')
+def test_linux_empty_only_displayed(window, app, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QPushButton
+    from opencommander import linux_trash, linux_trash_ui
+    monkeypatch.setenv('XDG_DATA_HOME', str(tmp_path / 'data'))
+    paths = [window.active.directory / name for name in ('one', 'two')]
+    for path in paths:
+        path.write_bytes(b'test')
+    window.engine.trash(paths, desktop=True)
+    control = linux_trash.data_trash() / 'files' / 'control'
+    control.write_bytes(b'keep')
+    window.manage_trash()
+    panel = window.trash_panel
+    monkeypatch.setattr(linux_trash_ui, 'confirm', lambda *args: False)
+    button = panel.findChild(QPushButton, 'bin_empty')
+    button.click()
+    assert len(panel.rows) == 2
+    monkeypatch.setattr(linux_trash_ui, 'confirm', lambda *args: True)
+    button.click()
+    wait(app, lambda: not window.busy and not panel.rows)
+    assert list(control.parent.iterdir()) == [control]
+    assert control.read_bytes() == b'keep'
+    assert not list((control.parent.parent / 'info').iterdir())
+    panel.close()
