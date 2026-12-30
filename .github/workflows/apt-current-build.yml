@@ -1,0 +1,85 @@
+name: Build Linux APT packages
+on:
+  push:
+    branches: [codex/apt-current-build]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04-arm, arch: arm64, profile: modern, suite: noble }
+          - { runner: ubuntu-22.04, arch: amd64, profile: legacy, suite: jammy }
+          - { runner: ubuntu-22.04-arm, arch: arm64, profile: legacy, suite: jammy }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install distribution build dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          if [ "${{ matrix.profile }}" = legacy ]; then
+            system_dependencies=(libarchive13 libglib2.0-0 libpulse0)
+          else
+            system_dependencies=(libarchive13t64 libglib2.0-0t64 libpulse0)
+          fi
+          sudo apt-get install -y --no-install-recommends "${system_dependencies[@]}" \
+            apt-utils python3-venv gcc libc6-dev binutils fonts-dejavu-core libfuse3-3 \
+            libgl1 libegl1 libxkbcommon0 libx11-6 libxcb1 libfontconfig1 libdbus-1-3 \
+            libxkbcommon-x11-0 libx11-xcb1 libxrender1 libxrandr2 libxcb-cursor0 \
+            libxcb-icccm4 libxcb-keysyms1 libxcb-xkb1 libxcb-image0 libxcb-render-util0 \
+            libxcb-res0 libxcb-shape0 libxcb-sync1 libxcb-xfixes0 libxcb-util1
+          if [ "${{ matrix.suite }}:${{ matrix.arch }}" = jammy:arm64 ]; then
+            sudo apt-get install -y --no-install-recommends \
+              libavcodec58 libavutil56 libswscale5 libavformat58 libswresample3 libwebp7 libwebpdemux2 libwebpmux3
+          fi
+      - name: Build the package pair
+        env:
+          OPENCOMMANDER_BUILD_COMMIT: ${{ github.sha }}
+          OPENCOMMANDER_BUILD_ROOT: /tmp/oc-build
+          OPENCOMMANDER_DIST_ROOT: /tmp/oc-dist
+          OPENCOMMANDER_ARTIFACT_ROOT: /tmp/oc-out
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(dpkg --print-architecture)" = "${{ matrix.arch }}"
+          package_options=(modern)
+          version='0.3.25~rc15-3~ubuntu24.04.1'
+          if [ "${{ matrix.profile }}" = legacy ]; then
+            if [ "${{ matrix.arch }}" = arm64 ]; then
+              platform=aarch64
+              checksum=377068f63325422b75679c9c1b3f9a73d5630ea545b289cfe4bc6b969dfd1c20
+              export OPENCOMMANDER_BUILD_PROFILE=legacy-arm64
+            else
+              platform=x86_64
+              checksum=482ab7e324d42b0701f9ae88a8a86e9591b84a9a89d69e91d760796474609aad
+            fi
+            mkdir -p "$RUNNER_TEMP/oc-python"
+            curl -fsSL --retry 2 \
+              "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-$platform-unknown-linux-gnu-install_only_stripped.tar.gz" \
+              -o "$RUNNER_TEMP/python.tar.gz"
+            printf '%s  %s\n' "$checksum" "$RUNNER_TEMP/python.tar.gz" | sha256sum -c -
+            tar -xzf "$RUNNER_TEMP/python.tar.gz" --strip-components=1 -C "$RUNNER_TEMP/oc-python"
+            export PATH="$RUNNER_TEMP/oc-python/bin:$PATH"
+            package_options=(legacy "$RUNNER_TEMP/oc-python/lib/python3.12/LICENSE.txt")
+            version='0.3.25~rc15-3~jammy22.04.1'
+          fi
+          bash linux/build.sh
+          file="OpenCommander-linux-$(uname -m)"
+          digest=$(cut -d ' ' -f1 /tmp/oc-out/SHA256SUMS)
+          bash release/linux/build-deb.sh "/tmp/oc-out/$file.tar.gz" "$RUNNER_TEMP/apt-artifacts" \
+            "$version" "$digest" "${package_options[@]}"
+          cp "/tmp/oc-out/$file.verification.json" "$RUNNER_TEMP/apt-artifacts/"
+          (cd "$RUNNER_TEMP/apt-artifacts"; sha256sum -- *.deb > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apt-${{ matrix.profile }}-${{ matrix.arch }}
+          path: ${{ runner.temp }}/apt-artifacts/
+          if-no-files-found: error
+          retention-days: 7
