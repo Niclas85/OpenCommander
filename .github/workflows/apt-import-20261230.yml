@@ -13,14 +13,14 @@ jobs:
       - name: Verify the draft attachment and stage the signed package commit
         env:
           GH_TOKEN: ${{ github.token }}
-          EXPECTED_BUNDLE_SHA: 01a4adf82242c67d3dff42431f5e3105dc6a2be151668b77723701e4d3f9e528
-          EXPECTED_CANDIDATE: 0e4756192a3e90508ef55b9699a2743bc0643153
-          EXPECTED_PUBLISHED: 6dedc9bc21194f3f883008f3896967f3b1049f69
+          EXPECTED_BUNDLE_SHA: 0a01c10bc1fb7a6d16e2495ace854884201c6e337488579acddb731598041f99
+          EXPECTED_CANDIDATE: 511abbb8354c7d74042d0224372be47400eeae8a
+          EXPECTED_PUBLISHED: 0e4756192a3e90508ef55b9699a2743bc0643153
         shell: bash
         run: |
           set -euo pipefail
           asset=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
-            --jq '.[] | select(.draft and .tag_name == "apt-staging-20261230") | .assets[] | select(.name == "opencommander-apt-update.bundle" and .state == "uploaded") | .id')
+            --jq '.[] | select(.draft and .tag_name == "apt-staging-732-r4") | .assets[] | select(.name == "opencommander-apt-update.bundle" and .state == "uploaded") | .id')
           [[ $asset =~ ^[0-9]+$ ]]
           gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$asset" > "$RUNNER_TEMP/apt-update.bundle"
           printf '%s  %s\n' "$EXPECTED_BUNDLE_SHA" "$RUNNER_TEMP/apt-update.bundle" | sha256sum -c -
