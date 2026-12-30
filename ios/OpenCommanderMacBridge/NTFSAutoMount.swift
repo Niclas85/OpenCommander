@@ -375,7 +375,11 @@ final class NTFSAutoMount {
                                         "Automatic NTFS write access could not be confirmed.")
                         let details: String
                         var approval: Approval?
-                        if let error = cause as? NTFSAccessPolicy.CommandExit, error.isUnavailable {
+                        if let error = cause as? NTFSAccessPolicy.CommandExit, error.writeRefused {
+                            details = self.text(
+                                "Der NTFS-Treiber hat den Schreibzugriff abgelehnt. Prüfe das Laufwerk unter Windows und wirf es dort sicher aus.",
+                                "The NTFS driver refused write access. Check the drive in Windows and eject it safely.")
+                        } else if let error = cause as? NTFSAccessPolicy.CommandExit, error.isUnavailable {
                             if error.extensionDisabled {
                                 self.extensionDisabledUntilRetry = true
                                 approval = .extensions
@@ -384,8 +388,8 @@ final class NTFSAutoMount {
                                     "The NTFS file system extension is disabled.")
                             } else {
                                 details = self.text(
-                                    "macOS konnte die Dateisystemerweiterung für dieses Laufwerk nicht öffnen.",
-                                    "macOS could not open the file system extension for this drive.")
+                                    "Die NTFS-Erweiterung konnte dieses Laufwerk nicht zum Schreiben einbinden.",
+                                    "The NTFS extension could not mount this drive for writing.")
                             }
                         } else if (cause as NSError) == NTFSAccessPolicy.staleHelper {
                             approval = .staleHelper

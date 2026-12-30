@@ -63,7 +63,13 @@ extension ViewController {
         pinButton.toolTip = L10n.get("location_pin_current")
         pinButton.addAction(UIAction { [weak self] _ in self?.pinActiveFolderToLocationsBar() }, for: .touchUpInside)
 
-        let row = UIStackView(arrangedSubviews: [title, scrollView, pinButton])
+        let trash = UIButton(type: .system)
+        trash.setImage(UIImage(systemName: "trash"), for: .normal)
+        trash.setTitle(" " + L10n.get("trash"), for: .normal)
+        trash.accessibilityIdentifier = "LocationTrash"
+        trash.setContentCompressionResistancePriority(.required, for: .horizontal)
+        trash.addAction(UIAction { [weak self] _ in self?.showTrashPanel() }, for: .touchUpInside)
+        let row = UIStackView(arrangedSubviews: [title, scrollView, trash, pinButton])
         row.axis = .horizontal
         row.alignment = .center
         row.spacing = 8

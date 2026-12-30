@@ -610,7 +610,8 @@ extension ViewController {
         }
     }
     
-    @objc func confirmDeleteSelection() {
+    @objc func confirmDeleteSelection() { presentDeleteSelection(permanent: false) }
+    func presentDeleteSelection(permanent: Bool) {
 #if targetEnvironment(macCatalyst)
         guard !operationInProgress || canRequestIndependentLocalDeletion else { return }
 #else
@@ -650,16 +651,11 @@ extension ViewController {
             present(alert, animated: true)
             return
         }
-#endif
-        
-        let alert = UIAlertController(title: L10n.get("delete_title"), message: String(format: L10n.get("delete_message"), sources.count), preferredStyle: .alert)
-#if targetEnvironment(macCatalyst)
-        let privateRemovalTitle = L10n.get("private_trash_title"), systemRemovalTitle = L10n.get("system_trash_title")
-        let offersSystemRemoval = !sources.contains { HostFileSystem.usesPrivateWebDAVTrash($0.url) }
+        chooseDeletion(sources, permanent: permanent)
 #else
+        let alert = UIAlertController(title: L10n.get("delete_title"), message: String(format: L10n.get("delete_message"), sources.count), preferredStyle: .alert)
         let privateRemovalTitle = L10n.get("delete_permanent"), systemRemovalTitle = L10n.get("trash")
         let offersSystemRemoval = true
-#endif
         alert.addAction(UIAlertAction(title: privateRemovalTitle, style: .destructive, handler: { _ in
             self.executeDeleteOperation(panes: panes, sources: sources, toTrash: false)
         }))
@@ -670,11 +666,13 @@ extension ViewController {
         }
         alert.addAction(UIAlertAction(title: L10n.get("cancel"), style: .cancel, handler: nil))
         self.present(alert, animated: true)
+#endif
     }
     
 #if targetEnvironment(macCatalyst)
     func enqueueDesktopDeletion(sources: [FileEntry], toTrash: Bool,
                                         expectedIdentity: DurableTransferQueue.DeletionIdentity? = nil,
+                                        confirmedIdentities: [DurableTransferQueue.DeletionIdentity?]? = nil,
                                         forgetLocationAfterDeletion: Bool = false,
                                         completion: @escaping (Bool) -> Void) {
         guard !sources.isEmpty, sources.allSatisfy({ $0.isPhysical() }), let queue = transferQueue else { completion(false); return }
@@ -709,10 +707,10 @@ extension ViewController {
             completion(success)
         }
         deletionBatches[batchID] = batch
-        for source in sources {
+        for (index, source) in sources.enumerated() {
             queue.enqueueDeletion(source: source.url, toTrash: toTrash, batchID: batchID,
-                                  expectedIdentity: expectedIdentity,
-                                  forgetLocationAfterDeletion: forgetLocationAfterDeletion) { [weak self, weak batch] id in
+                                  expectedIdentity: confirmedIdentities?[index] ?? expectedIdentity,
+                                  forgetLocationAfterDeletion: forgetLocationAfterDeletion, centralized: true) { [weak self, weak batch] id in
                 guard let self, let batch else { return }
                 batch.admitted(id); batch.observe(self.transferJobs)
             }

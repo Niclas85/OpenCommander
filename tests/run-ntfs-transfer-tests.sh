@@ -1,7 +1,7 @@
 #!/bin/sh
 # Isolated image only. No sudo, personal disk or security-setting changes.
 set -eu
-case "${1-}:$#" in :0|--wrong-volume:1|--read-only-original:1|--exfat-peer:1|--active-disconnect:1|--detach-before-selection:1|--selected-source:1|--selected-source-file:1|--fskit-publication:1|--fskit-resume:1|--legacy-publication:1|--legacy-file-retry:1|--legacy-tree-retry:1|--legacy-tree-move:1|--legacy-tree-replace:1|--legacy-tree-move-replace:1|--legacy-displaced-cancel:1|--legacy-displaced-resume:1) ;; *) echo "Usage: $0 [--wrong-volume|--read-only-original|--exfat-peer|--active-disconnect|--detach-before-selection|--selected-source|--selected-source-file|--fskit-publication|--fskit-resume|--legacy-publication|--legacy-file-retry|--legacy-tree-retry|--legacy-tree-move|--legacy-tree-replace|--legacy-tree-move-replace|--legacy-displaced-cancel|--legacy-displaced-resume]" >&2; exit 1;; esac
+case "${1-}:$#" in :0|--trash:1|--wrong-volume:1|--read-only-original:1|--exfat-peer:1|--active-disconnect:1|--detach-before-selection:1|--selected-source:1|--selected-source-file:1|--fskit-publication:1|--fskit-resume:1|--legacy-publication:1|--legacy-file-retry:1|--legacy-tree-retry:1|--legacy-tree-move:1|--legacy-tree-replace:1|--legacy-tree-move-replace:1|--legacy-displaced-cancel:1|--legacy-displaced-resume:1) ;; *) echo "Usage: $0 [--trash|--wrong-volume|--read-only-original|--exfat-peer|--active-disconnect|--detach-before-selection|--selected-source|--selected-source-file|--fskit-publication|--fskit-resume|--legacy-publication|--legacy-file-retry|--legacy-tree-retry|--legacy-tree-move|--legacy-tree-replace|--legacy-tree-move-replace|--legacy-displaced-cancel|--legacy-displaced-resume]" >&2; exit 1;; esac
 task_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 task_app=${OPENCOMMANDER_NTFS_TEST_APP:-/Applications/OpenCommander.app}
 case "$task_app" in /*/OpenCommander.app) ;; *) exit 2 ;; esac
@@ -74,7 +74,9 @@ pids = ",".join(str(pid) for pid, _ in drivers)
 print(f"PASS exact running NTFS driver build={version} pids={pids} sha256={digest}")
 PY
 }
-swiftc "$task_root/ios/OpenCommander/CommanderProfile.swift" -D OPENCOMMANDER_NAS "$task_root/ios/OpenCommander/Localization.swift" \
+entry=ExternalFilesystemTests
+if test "${1-}" = --trash; then entry=DesktopTrashTests; fi
+swiftc "$task_root/ios/OpenCommander/DesktopTrash.swift" "$task_root/ios/OpenCommander/CommanderProfile.swift" -D OPENCOMMANDER_NAS "$task_root/ios/OpenCommander/Localization.swift" \
     "$task_root/ios/OpenCommander/CommanderTools.swift" \
     "$task_root/ios/OpenCommander/FileOperationSafety.swift" \
     "$task_root/ios/OpenCommander/DurableFileCopy.swift" \
@@ -82,9 +84,9 @@ swiftc "$task_root/ios/OpenCommander/CommanderProfile.swift" -D OPENCOMMANDER_NA
     "$task_root/ios/OpenCommander/DurableTreeTransfer.swift" \
     "$task_root/ios/OpenCommander/DurableTransferQueue.swift" \
     "$task_root/ios/OpenCommander/NASExclusiveCopy.swift" \
-    "$task_root/ios/tests/ExternalFilesystemTests/main.swift" -o "$task_output/transfer-tests"
+    "$task_root/ios/tests/$entry/main.swift" -o "$task_output/transfer-tests"
 task_mkntfs="$task_root/ntfs/NTFS3G/.build-native/ntfs-3g-2026.7.7/ntfsprogs/mkntfs"
-if test "${1-}" = --fskit-resume || test "${1-}" = --fskit-publication || test "${1-}" = --read-only-original || test "${1-}" = --active-disconnect || test "${1-}" = --detach-before-selection; then
+if test "${1-}" = --trash || test "${1-}" = --fskit-resume || test "${1-}" = --fskit-publication || test "${1-}" = --read-only-original || test "${1-}" = --active-disconnect || test "${1-}" = --detach-before-selection; then
     # The targeted queue regressions only need a freshly formatted image.
     mkfile -n 64m "$task_output/test.ntfs"
     "$task_mkntfs" -F -Q -L OCQUEUE "$task_output/test.ntfs"
@@ -117,6 +119,10 @@ PY
     diskutil mount -mountOptions nosuid,nodev,noowners -mountPoint "$task_output/peer" "$task_peer"
 }
 mount_fixture "$task_output/test.ntfs"
+if test "${1-}" = --trash; then
+    "$task_output/transfer-tests" "$task_output" --trash
+    exit 0
+fi
 if test "${1-}" = --fskit-publication; then
     "$task_output/transfer-tests" "$task_output/mount" --fskit-queued-case-alias
     "$task_output/transfer-tests" "$task_output/mount" --fskit-publication

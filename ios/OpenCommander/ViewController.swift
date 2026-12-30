@@ -33,7 +33,7 @@ class ViewController: UIViewController {
             }
             guard !removeCompleted,
                   !self.operationInProgress || self.canRequestIndependentLocalDeletion else { return false }
-            self.confirmDeleteSelection()
+            self.presentDeleteSelection(permanent: (DesktopBridge.shared?.dragModifierKeys() ?? 0) & 4 != 0)
             return true
         }
         DesktopBridge.shared?.registerMainWindowPaneTransferHandler { [weak self] move in
@@ -1388,6 +1388,7 @@ class ViewController: UIViewController {
             key(L10n.get("delete_button"), UIKeyCommand.inputDelete, [], #selector(confirmDeleteSelection))
         ]
 #if targetEnvironment(macCatalyst)
+        commands.append(key(L10n.get("delete_button"), UIKeyCommand.inputDelete, .shift, #selector(askForPermanentDelete)))
         let fileArrows = [
             UIKeyCommand(input: UIKeyCommand.inputUpArrow, modifierFlags: [], action: #selector(selectPreviousFile)),
             UIKeyCommand(input: UIKeyCommand.inputDownArrow, modifierFlags: [], action: #selector(selectNextFile))

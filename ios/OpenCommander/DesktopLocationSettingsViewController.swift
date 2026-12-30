@@ -2,6 +2,13 @@
 import UIKit
 
 final class DesktopLocationSettingsViewController: UIViewController, UITableViewDataSource, UITableViewDelegate, UISearchBarDelegate {
+    var cleanupRequested: (() -> Void)?
+    private func trashButtons() -> [UIBarButtonItem] {
+        let item = UIBarButtonItem(title: L10n.currentLanguage.hasPrefix("de") ? "Datenträger bereinigen" : "Clean up drive",
+            primaryAction: UIAction { [weak self] _ in self?.closeRequested(self?.cleanupRequested) })
+        item.accessibilityIdentifier = "DriveCleanup"
+        return [makeAddBarButtonItem(), item]
+    }
     var entries: [DesktopLocationPreference]
     var changed: ([DesktopLocationPreference]) -> Void
     var chooseFolder: (@escaping (URL?) -> Void) -> Void
@@ -245,7 +252,7 @@ final class DesktopLocationSettingsViewController: UIViewController, UITableView
         languageChanged?(code)
         title = L10n.get("location_settings")
         navigationItem.leftBarButtonItem?.title = L10n.get("settings_done")
-        navigationItem.rightBarButtonItem = makeAddBarButtonItem()
+        navigationItem.rightBarButtonItems = trashButtons()
         searchBar.placeholder = L10n.get("location_search_placeholder")
         tableView.reloadData()
         if let keyboardSelection { focusSetting(keyboardSelection) }
@@ -300,7 +307,7 @@ final class DesktopLocationSettingsViewController: UIViewController, UITableView
         view.backgroundColor = .systemGroupedBackground
         navigationItem.leftBarButtonItem = UIBarButtonItem(title: L10n.get("settings_done"), style: .done,
             target: self, action: #selector(close))
-        navigationItem.rightBarButtonItem = makeAddBarButtonItem()
+        navigationItem.rightBarButtonItems = trashButtons()
         tableView.accessibilityIdentifier = "LocationSettingsList"
         tableView.dataSource = self
         tableView.delegate = self

@@ -212,3 +212,19 @@ precondition(!NTFSAccessPolicy.eligible(mbr, device: disk, uuid: uuid))
 mbr.removeValue(forKey: "DiskUUID")
 precondition(NTFSAccessPolicy.mountIdentity(mbr, device: disk) == nil)
 print("PASS MBR lease requires an attachment and rejects stale or ambiguous identities")
+for (message, refused) in [
+    ("mount: Write refused: NTFS is marked dirty", true),
+    ("NSPOSIXErrorDomain Code=30 UserInfo={...}", true),
+    ("NSPOSIXErrorDomain Code=300 other", false),
+    ("mount: Unable to invoke task", false)
+] {
+    do {
+        _ = try NTFSAccessPolicy.run("/bin/sh", ["-c", "echo \"$1\" >&2; exit 69", "test", message],
+                                     fsKitModule: "test")
+        fatalError("Unsuccessful mount accepted")
+    } catch let error as NTFSAccessPolicy.CommandExit {
+        precondition(error.writeRefused == refused && !error.extensionDisabled)
+        precondition(!error.localizedDescription.contains(message))
+    }
+}
+print("PASS FSKit distinguishes write refusal from unavailable extension without exposing diagnostics")

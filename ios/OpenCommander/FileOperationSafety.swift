@@ -3274,6 +3274,11 @@ final class FileUndoRecord: Codable {
     private(set) var completed = false
     private(set) var deletionBatchID: UUID? = nil
     private(set) var deletionToSystemTrash: Bool? = nil
+    func markTrashPurged() throws {
+        guard deletionBatchID != nil, deletionToSystemTrash != nil, !completed,
+              !SafeFileOperations.exists(destination) else { throw SafeFileOperations.conflict(destination) }
+        completed = true
+    }
     private(set) var renameBatchID: UUID? = nil
     private(set) var renameEntryID: UUID? = nil
     private struct ExclusiveRenameStage: Codable, Equatable {

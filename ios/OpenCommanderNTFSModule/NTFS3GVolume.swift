@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Experimental byte-copy FSKit integration. No kernel-offloaded I/O.
 import Foundation
+import os
 import FSKit
 import OpenCommanderNTFS
 
@@ -184,8 +185,18 @@ final class NTFS3GVolume: FSVolume, FSVolume.Operations, FSVolume.ReadWriteOpera
         var io = Self.makeIO(device: device, readOnly: readOnly)
         var reason = [CChar](repeating: 0, count: 512)
         guard let handle = nk_mount_io(&io, &reason, reason.count) else {
-            throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno == 0 ? EIO : errno),
-                          userInfo: [NSLocalizedDescriptionKey: String(cString: reason)])
+            let code = errno == 0 ? EIO : errno
+            let detail = String(cString: reason)
+            // Log only fixed bridge categories. Device paths and file names stay private.
+            if code == EROFS {
+                let category = ["marked dirty", "journal replay", "journal is invalid",
+                                "cached metadata", "hibernated", "version is not supported",
+                                "metadata could not be read"].first(where: { detail.contains($0) }) ?? "read-only"
+                Logger(subsystem: "com.github.niklaus85.OpenCommander.NTFSModuleV2", category: "Mount")
+                    .error("NTFS write refused: \(category, privacy: .public)")
+            }
+            throw NSError(domain: NSPOSIXErrorDomain, code: Int(code),
+                          userInfo: [NSLocalizedDescriptionKey: detail])
         }
         engine = handle
         closeError = nil

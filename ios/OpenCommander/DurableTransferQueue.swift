@@ -216,6 +216,8 @@ final class DurableTransferQueue {
         var destinationSelectionPending: Bool?
         var deletionBatchID: UUID?
         var deleteToTrash: Bool?
+        // Missing on pre-731 jobs. Never relocate or reinterpret an existing stage.
+        var centralizedDeletion: Bool?
         var deletionIdentity: DeletionIdentity?
         var forgetLocationAfterDeletion: Bool?
         var deletionProof: Data?
@@ -1142,7 +1144,7 @@ final class DurableTransferQueue {
     /// Admission captures the selected entry, not just a path that may point at
     /// a different file by the time an earlier reservation is released.
     func enqueueDeletion(source: URL, toTrash: Bool, batchID: UUID? = nil, expectedIdentity: DeletionIdentity? = nil,
-                         forgetLocationAfterDeletion: Bool = false,
+                         forgetLocationAfterDeletion: Bool = false, centralized: Bool = false,
                          admitted: ((UUID?) -> Void)? = nil) {
         serial.async {
             func admission(_ id: UUID?) { DispatchQueue.main.async { admitted?(id) } }
@@ -1159,6 +1161,7 @@ final class DurableTransferQueue {
                 let identity = try DeletionIdentity.read(canonical)
                 guard expectedIdentity == nil || expectedIdentity == identity else { throw DurableFileCopy.Failure.changedSource }
                 var job = Job(source: canonical.path, destination: canonical.path, mayHaveStarted: false, move: true)
+                job.centralizedDeletion = centralized ? true : nil
                 job.deletionBatchID = batchID
                 job.deleteToTrash = toTrash; job.deletionIdentity = identity; job.engine = "delete"
                 job.forgetLocationAfterDeletion = forgetLocationAfterDeletion ? true : nil
@@ -2127,6 +2130,7 @@ final class DurableTransferQueue {
     }
     private func runDeletion(_ job: Job, signal: Signal) {
         var deletionAttempted = false
+        var rollbackPayload: URL?
         do {
             let command = signal.atCheckpoint()
             guard command == .proceed else {
@@ -2165,7 +2169,10 @@ final class DurableTransferQueue {
                 return actual
             }
             let parent = source.deletingLastPathComponent()
-            let stage = parent.appendingPathComponent(".OpenCommanderUndo-" + job.id.uuidString)
+            let base = job.centralizedDeletion == true
+                ? try Self.deletionRoot(for: source, device: expected.device, create: job.staging == nil)
+                : parent
+            let stage = base.appendingPathComponent(".OpenCommanderUndo-" + job.id.uuidString)
             if job.staging == nil {
                 guard try DeletionIdentity.read(source) == expected else { throw DurableFileCopy.Failure.changedSource }
                 try verifyContents(source, cancellable: true)
@@ -2197,6 +2204,7 @@ final class DurableTransferQueue {
             defer { close(lock) }
             guard flock(lock, LOCK_EX | LOCK_NB) == 0 else { throw POSIXError(.EBUSY) }
             let payload = items.appendingPathComponent(source.lastPathComponent)
+            rollbackPayload = payload
             let receipt = stage.appendingPathComponent("deletion-receipt.json")
             let reference = stage.appendingPathComponent("selected-bookmark.json")
             // A queued deletion from an older build can have the original
@@ -2381,9 +2389,8 @@ final class DurableTransferQueue {
             }
         } catch {
             let command = signal.atCheckpoint()
-            if !deletionAttempted, command != .proceed, let expected = job.deletionIdentity {
+            if !deletionAttempted, command != .proceed, let expected = job.deletionIdentity, let payload = rollbackPayload {
                 let source = URL(fileURLWithPath: job.source)
-                let payload = source.deletingLastPathComponent().appendingPathComponent(".OpenCommanderUndo-" + job.id.uuidString + "/items/" + source.lastPathComponent)
                 if let actual = try? DeletionIdentity.read(payload), actual.device == expected.device,
                    actual.inode == expected.inode, actual.kind == expected.kind {
                     _ = renamex_np(payload.path, source.path, UInt32(RENAME_EXCL))
@@ -2411,6 +2418,80 @@ final class DurableTransferQueue {
         }
     }
     private struct DeletionReceipt: Codable { let id: UUID; let destination: String; let identity: DeletionIdentity }
+    // Anchor private recovery on the same filesystem. A missing or unsuitable
+    // mount must never silently turn a trash operation into a permanent delete.
+    static func deletionRoot(for source: URL, device: UInt64, create: Bool) throws -> URL {
+        let parent = source.deletingLastPathComponent()
+        var fs = statfs()
+        guard statfs(parent.path, &fs) == 0 else { throw POSIXError(.ENODEV) }
+        let mount = withUnsafeBytes(of: &fs.f_mntonname) {
+            String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self)
+        }
+        guard mount.hasPrefix("/") else { throw POSIXError(.ENODEV) }
+        let home = URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true)
+        var info = stat()
+        let local = stat(home.path, &info) == 0 && UInt64(info.st_dev) == device
+        let base = local ? home : URL(fileURLWithPath: mount, isDirectory: true)
+        let root = base.appendingPathComponent(".OpenCommanderTrash-" + String(getuid()), isDirectory: true)
+        let src = source.standardizedFileURL.path, dst = root.standardizedFileURL.path
+        guard src != "/", src != dst, !src.hasPrefix(dst + "/"), !dst.hasPrefix(src + "/"),
+              stat(base.path, &info) == 0, UInt64(info.st_dev) == device else { throw POSIXError(.EPERM) }
+        if create, mkdir(root.path, 0o700) != 0, errno != EEXIST {
+            throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+        }
+        try validateDeletionDirectory(root, device: device)
+        return root
+    }
+
+    // Explicit clean-up only. No recursive removal or discovery by filename:
+    // require a committed job, its matching receipt, an empty payload and lock.
+    static func emptyTrashStage(_ job: Job, remove: Bool) throws -> Bool {
+        guard job.isDeletion, job.state == .completed, job.historyCommitted == true,
+              let saved = job.staging, let identity = job.deletionIdentity else { return false }
+        let source = URL.nativeFileURL(job.source)
+        let base = job.centralizedDeletion == true
+            ? try deletionRoot(for: source, device: identity.device, create: false)
+            : source.deletingLastPathComponent()
+        let stage = base.appendingPathComponent(".OpenCommanderUndo-" + job.id.uuidString, isDirectory: true)
+        guard saved == stage.path, !stage.pathComponents.contains("..") else { return false }
+        // exFAT may return a different spelling when resolving a mounted path.
+        // Check each ancestor for links without requiring a textual round trip.
+        var parent = stage.deletingLastPathComponent()
+        while parent.path != "/" {
+            var info = stat()
+            guard lstat(parent.path, &info) == 0, info.st_mode & S_IFMT == S_IFDIR else { return false }
+            parent.deleteLastPathComponent()
+        }
+        let items = stage.appendingPathComponent("items", isDirectory: true)
+        try validateDeletionDirectory(stage, device: identity.device)
+        try validateDeletionDirectory(items, device: identity.device)
+        let lockName = "deletion-worker.lock"
+        let fd = open(stage.appendingPathComponent(lockName).path, O_RDWR | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
+        guard fd >= 0 else { return false }
+        defer { close(fd) }
+        guard flock(fd, LOCK_EX | LOCK_NB) == 0 else { return false }
+        let fm = FileManager.default
+        let names = Set(try NativeDirectoryContents.children(of: stage, check: {}).map(\.lastPathComponent))
+        let receiptName = "deletion-receipt.json"
+        guard names.isSubset(of: [lockName, "items", receiptName, "selected-bookmark.json"]),
+              try fm.contentsOfDirectory(atPath: items.path).isEmpty else { return false }
+        let receipt = try JSONDecoder().decode(DeletionReceipt.self,
+             from: readDeletionData(stage.appendingPathComponent(receiptName), limit: 1024 * 1024))
+        guard receipt.id == job.id, receipt.destination == job.destination else { return false }
+        if names.contains("selected-bookmark.json") {
+            let ref = try JSONDecoder().decode(DeletionReference.self,
+                from: readDeletionData(stage.appendingPathComponent("selected-bookmark.json"), limit: 1024 * 1024))
+            guard ref.id == job.id else { return false }
+        }
+        guard remove else { return true }
+        guard rmdir(items.path) == 0 else { throw POSIXError(.ENOTEMPTY) }
+        for name in ["selected-bookmark.json", receiptName, lockName] where names.contains(name) {
+            guard unlink(stage.appendingPathComponent(name).path) == 0 else { throw POSIXError(.EIO) }
+        }
+        guard rmdir(stage.path) == 0 else { throw POSIXError(.ENOTEMPTY) }
+        return true
+    }
+
     private static func validateDeletionDirectory(_ url: URL, device: UInt64) throws {
         var info = stat()
         guard lstat(url.path, &info) == 0, info.st_mode & S_IFMT == S_IFDIR,
@@ -2465,7 +2546,7 @@ final class DurableTransferQueue {
         // Some SMB, WebDAV and FSKit mounts lack RENAME_EXCL. This fallback can only
         // write inside the locked recovery directory, never onto a public name.
         guard renameError == ENOTSUP,
-              NASExclusiveCopy.isSMB(parent) || NASExclusiveCopy.isFSKitNTFS(parent) || NASExclusiveCopy.isWebDAV(parent),
+              NASExclusiveCopy.isSMB(parent) || NASExclusiveCopy.isFSKitNTFS(parent) || NASExclusiveCopy.isWebDAV(parent) || NASExclusiveCopy.isExFAT(parent),
               fstat(to, &opened) == 0, UInt64(opened.st_dev) == expected.device,
               NASExclusiveCopy.privateDirectory(opened, at: parent),
               lstat(parent.path, &current) == 0, current.st_dev == opened.st_dev, current.st_ino == opened.st_ino
@@ -2486,7 +2567,7 @@ final class DurableTransferQueue {
               try SafeFileOperations.snapshot(url, rootName: saved.rootName, checkCancellation: check) == saved.proof else { throw CocoaError(.fileReadCorruptFile) }
         return url
     }
-    private static func isDeletionInTrash(_ url: URL) throws -> Bool {
+    static func isDeletionInTrash(_ url: URL) throws -> Bool {
         let trash = try FileManager.default.url(for: .trashDirectory, in: .userDomainMask, appropriateFor: url, create: false)
         let root = trash.resolvingSymlinksInPath().standardizedFileURL.path
         // Do not follow a selected symlink itself outside Trash.

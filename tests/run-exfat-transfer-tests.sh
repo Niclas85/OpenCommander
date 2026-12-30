@@ -43,14 +43,21 @@ mount_exfat_fixture() {
     # Disk Arbitration selects the system exFAT implementation, including FSKit.
     diskutil mount -mountOptions nosuid,nodev,noowners -mountPoint "$2" "$1"
 }
+entry=tests/ExFATCopyTests/main.swift
+if [ "${1:-}" = --trash ]; then entry=tests/DesktopTrashTests/main.swift; fi
 swiftc -j 1 -D OPENCOMMANDER_NAS OpenCommander/CommanderProfile.swift \
     OpenCommander/Localization.swift OpenCommander/FileOperationSafety.swift OpenCommander/DurableFileCopy.swift \
     OpenCommander/VolumeIdentity.swift OpenCommander/DurableTreeTransfer.swift OpenCommander/NASExclusiveCopy.swift \
     OpenCommander/DurableTransferQueue.swift \
-    tests/ExFATCopyTests/main.swift -o "$root/exfat-tests"
+    OpenCommander/DesktopTrash.swift "$entry" -o "$root/exfat-tests"
 primaryDevice=$(attach "$root/test.raw")
-peerDevice=$(attach "$root/peer.raw")
 /sbin/newfs_exfat -I 0x71000101 -v OCEXFAT "$primaryDevice"
+if [ "${1:-}" = --trash ]; then
+    mount_exfat_fixture "$primaryDevice" "$root/mount"
+    "$root/exfat-tests" "$root" --trash
+    exit 0
+fi
+peerDevice=$(attach "$root/peer.raw")
 /sbin/newfs_exfat -I 0x71000102 -v OCPEER "$peerDevice"
 mount_exfat_fixture "$primaryDevice" "$root/mount"
 mount_exfat_fixture "$peerDevice" "$root/peer"

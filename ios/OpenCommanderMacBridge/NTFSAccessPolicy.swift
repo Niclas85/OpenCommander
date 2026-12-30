@@ -196,6 +196,7 @@ enum NTFSAccessPolicy {
         let status: Int32
         let exitedNormally: Bool
         var extensionDisabled = false
+        var writeRefused = false
 
         var errorDescription: String? { "NTFS operation refused (\(status))" }
         var isUnavailable: Bool { exitedNormally && status == EX_UNAVAILABLE }
@@ -247,6 +248,12 @@ enum NTFSAccessPolicy {
         }
         guard process.terminationStatus == 0, process.terminationReason == .exit else {
             var failure = CommandExit(status: process.terminationStatus, exitedNormally: process.terminationReason == .exit)
+            if failure.exitedNormally, fsKitModule != nil {
+                let message = String(decoding: result, as: UTF8.self)
+                failure.writeRefused = message.contains("Write refused:") ||
+                    message.contains("NSPOSIXErrorDomain error 30.") ||
+                    message.contains("NSPOSIXErrorDomain Code=30 ")
+            }
             if failure.isUnavailable, let fsKitModule {
                 let disabled = "Module \(fsKitModule) is disabled!"
                 failure.extensionDisabled = String(decoding: result, as: UTF8.self).split(whereSeparator: \.isNewline).contains { $0 == disabled }

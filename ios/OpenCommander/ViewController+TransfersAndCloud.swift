@@ -134,6 +134,7 @@ extension ViewController {
                 settings.cloudDisconnectRequested = { [weak self] in self?.disconnectCloudConnection($0) ?? false }
                 settings.remoteDisconnectRequested = { [weak self] in self?.disconnectRemoteConnection($0) ?? false }
                 settings.connectionsRequested = { [weak self] in self?.showConnections() }
+                settings.cleanupRequested = { [weak self] in self?.showTrashPanel(cleanup: true) }
                 settings.smbRequested = { [weak self] in self?.connectSMB($0) }
                 settings.remoteEditAllowed = { [weak self] in self?.canChangeOnlineAccount(for: "remote:" + $0.id) == true }
                 settings.remoteChanged = { [weak self] in

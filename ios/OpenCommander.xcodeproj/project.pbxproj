@@ -110,6 +110,8 @@
 		8A2086C0EB87945D09D27011 /* Localization-ja.json in Resources */ = {isa = PBXBuildFile; fileRef = D9DB7B1EDA4BAD9EFE7836B9 /* Localization-ja.json */; };
 		8AE5E5567594ACB388CCEF2B /* FSKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 449C74007FBF552E615E5322 /* FSKit.framework */; };
 		8BC681367A8954F0784955B7 /* MacFileSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = F219C47843C16EA558A06ACE /* MacFileSystem.swift */; };
+		AA731BA67A8954F0784955B1 /* DesktopTrashPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA731F7843C16EA558A06AC1 /* DesktopTrashPanel.swift */; };
+		AA731BA67A8954F0784955B0 /* DesktopTrash.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA731F7843C16EA558A06AC0 /* DesktopTrash.swift */; };
 		97274A9268414DC87B91432F /* Localization-ko.json in Resources */ = {isa = PBXBuildFile; fileRef = 6FE9CF11B4608B9121F10C4E /* Localization-ko.json */; };
 		97349B0FB0B561EFF33A37DC /* Pane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94CC4B1913961E80450FB1DF /* Pane.swift */; };
 		A39D2B39C5BDD442BCA25D52 /* Localization-hi.json in Resources */ = {isa = PBXBuildFile; fileRef = E5C5B68809E3A9A3AA0D48DC /* Localization-hi.json */; };
@@ -273,6 +275,8 @@
 		E1DBBB265AA7750A08DA0F19 /* OpenCommander.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OpenCommander.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E5C5B68809E3A9A3AA0D48DC /* Localization-hi.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "Localization-hi.json"; sourceTree = "<group>"; };
 		F219C47843C16EA558A06ACE /* MacFileSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacFileSystem.swift; sourceTree = "<group>"; };
+		AA731F7843C16EA558A06AC1 /* DesktopTrashPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopTrashPanel.swift; sourceTree = "<group>"; };
+		AA731F7843C16EA558A06AC0 /* DesktopTrash.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopTrash.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -371,6 +375,8 @@
 				60F178FA61723E8C1BF4AD7B /* Localization-zh-Hans.json */,
 				6986E2639AFB0C4E362CD85C /* Localization.swift */,
 				F219C47843C16EA558A06ACE /* MacFileSystem.swift */,
+				AA731F7843C16EA558A06AC1 /* DesktopTrashPanel.swift */,
+				AA731F7843C16EA558A06AC0 /* DesktopTrash.swift */,
 				94CC4B1913961E80450FB1DF /* Pane.swift */,
 				C0673250B7AD71D850FB70ED /* PrivacyInfo.xcprivacy */,
 				C07020261007000000000011 /* CommanderTools.swift */,
@@ -717,6 +723,8 @@
                 IMG000000000000000000001 /* ImagePreviewLoader.swift in Sources */,
 				4A64E77E26EC97CD38490ED8 /* Localization.swift in Sources */,
 				8BC681367A8954F0784955B7 /* MacFileSystem.swift in Sources */,
+				AA731BA67A8954F0784955B1 /* DesktopTrashPanel.swift in Sources */,
+				AA731BA67A8954F0784955B0 /* DesktopTrash.swift in Sources */,
 				97349B0FB0B561EFF33A37DC /* Pane.swift in Sources */,
 				C07020261007000000000001 /* CommanderTools.swift in Sources */,
 				C07020261007000000000002 /* CommanderToolsController.swift in Sources */,

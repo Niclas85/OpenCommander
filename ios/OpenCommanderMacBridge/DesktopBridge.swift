@@ -515,7 +515,7 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol, @unchecked Sendable 
             if key == kVK_ForwardDelete {
                 // Catalyst's UIKeyCommand.inputDelete handles a different key.
                 let removeCompleted = modifiers == [.command, .shift]
-                guard modifiers.isEmpty || removeCompleted else { return event }
+                guard modifiers.isEmpty || modifiers == [.shift] || removeCompleted else { return event }
                 return self.forwardDeleteHandler?(removeCompleted) == true ? nil : event
             }
             // Keep these file-manager shortcuts in the main window even when a
