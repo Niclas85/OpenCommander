@@ -25,6 +25,51 @@ JPEG, Bildabruf, ZIP/TAR/7z, gespeicherte Kopierpause und Wiederaufnahme
 sowie Offlinehilfe bestanden. Die Prüfung lief ohne erzwungenes AppArmor-Profil.
 Der frühere Hinweis zu FUSE bleibt relevant.
 
+### Installierte Revision 6 unter AppArmor am 30. Dezember 2026
+
+Ubuntu aktualisierte den amd64-Snap über `latest/stable` von 5 auf 6.
+`snap changes` meldete den Abschluss. Die Quellkennung im installierten
+Paket lautet `486177bc09b5c16192a082f8f35a27b9aaad5a6a`.
+Der normale Start und der eingebaute Kurztest liefen über `snap run opencommander`
+auf einem privaten X11-Display mit Testprofil und synthetischen Dateien.
+Der Prozesspfad gehörte zu Revision 6. Das aus dem laufenden Prozess gelesene
+Profil lautete in beiden Fällen `snap.opencommander.opencommander (enforce)`.
+
+| Prüfung | Ergebnis | Beleg |
+| --- | --- | --- |
+| Start | Bestanden | Sichtbare Zweifensteransicht und ansprechbare Dateiliste |
+| Kopieren | Bestanden | GUI-Auftrag erreichte 100 % |
+| Umbenennen | Bestanden | Kopie unter neuem Namen geprüft |
+| SHA-256 | Bestanden | Quelle und umbenannte Kopie stimmten überein |
+| ZIP | Bestanden | Archivöffnung im Paketkurztest erfolgreich |
+| Papierkorb | Fehlgeschlagen | Entf öffnete den Dialog mit gesperrter Papierkorbaktion. Die Quelldatei und die Kontrolle blieben erhalten. Die Papierkorbansicht unter Orte liess sich öffnen. |
+
+Ergebnis im Store-Paket **5 bestanden, 1 fehlgeschlagen, 0 blockiert**.
+Die Auswahlprüfung las direkt `/proc/self/mountinfo`. Bei gleichem Profil
+reproduzierte der ursprüngliche Code dort `PermissionError` mit errno 13.
+
+### Separater Nachtest der Entwicklungskorrektur
+
+Die Korrektur verwendet bei verweigertem Tabellenzugriff im Snap für jeden
+Eintrag die eindeutige Mount-ID von statx ohne Linkverfolgung. Die Prüfung
+bricht bei einem Mountwechsel ab. Der private OpenCommander-Papierkorb liegt
+unter `$SNAP_USER_COMMON/Trash` und ist auf denselben Mount beschränkt.
+Ein fehlender sicherer Ablageort erlaubt keinen automatischen endgültigen Löschvorgang.
+
+Die geänderten Python-Module liefen über `snap run --shell opencommander`
+mit der Qt-Laufzeit der Revision 6 unter dem erzwungenen AppArmor-Profil.
+Entf und die Bestätigung verschoben eine 7-Byte-Datei. Die Ansicht zeigte Pfad,
+Zeit, Grösse und den privaten Papierkorb. Die Wiederherstellung lieferte den
+ursprünglichen Inhalt zurück. Eine zweite Prüfung stellte eine Datei und einen
+befüllten Ordner nach erneutem Laden der Historie wieder her. Beide Kontrollen
+blieben unverändert.
+
+Vier gezielte pytest-Fälle bestanden. Geprüft wurden der private Papierkorb bei
+gesperrter Mount-Tabelle, der Abbruch an einer simulierten Mountgrenze, Kopieren
+bei gesperrter Tabelle und die bisherige Linux-Wiederherstellung mit Namenskonflikt.
+Die Korrektur ist im Entwicklungszweig. Ein neues Store-Paket und dessen
+Installationsnachtest stehen aus.
+
 ## Paketprüfung vom 24. Dezember 2026
 
 Version `0.3.25rc13`, Store-Revision `1`, Kanal `latest/edge`.

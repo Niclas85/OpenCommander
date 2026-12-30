@@ -160,3 +160,57 @@ def test_portable_copy_resume(local, monkeypatch, fs):
     assert (dest / 'a%3F').read_bytes() == (child / 'a?').read_bytes()
     assert (dest / 'a%253F').read_bytes() == b'other'
     assert not list((target / source.name).iterdir())
+
+
+def test_snap_trash_without_mount_table(local, monkeypatch, tmp_path):
+    from opencommander import filesystem
+
+    def denied():
+        raise PermissionError('mountinfo')
+
+    engine, folder = local
+    common = tmp_path / 'common'
+    common.mkdir()
+    monkeypatch.setenv('SNAP_USER_COMMON', str(common))
+    monkeypatch.setenv('SNAP_NAME', 'opencommander')
+    monkeypatch.setattr(filesystem, 'linux_mounts', denied)
+    monkeypatch.setattr(trash, 'linux_mounts', denied)
+    source = folder / 'item'
+    source.write_bytes(b'732')
+    try:
+        _, proof = trash.inspect_selection([source], engine.check_cancel)
+    except OSError as error:
+        if error.errno == errno.ENOTSUP:
+            pytest.skip('kernel lacks STATX_MNT_ID_UNIQUE')
+        raise
+    op = engine.trash([source], desktop=True, approved=proof)
+    assert not source.exists()
+    assert (common / 'Trash/files/item').read_bytes() == b'732'
+    info = common / 'Trash/info/item.trashinfo'
+    assert info.exists()
+    monkeypatch.setenv('XDG_DATA_HOME', str(tmp_path / 'next-revision'))
+    FileEngine(engine.state_dir).undo(op['id'])
+    assert source.read_bytes() == b'732' and not info.exists()
+    monkeypatch.delenv('SNAP_NAME')
+    with pytest.raises(PermissionError):
+        trash.inspect_selection([source], engine.check_cancel)
+
+
+def test_snap_trash_stops_at_mount_boundary(local, monkeypatch):
+    engine, folder = local
+    child = folder / 'item'
+    child.write_bytes(b'untouched')
+
+    def denied():
+        raise PermissionError('mountinfo')
+
+    def mount_id(path, *, follow):
+        assert not follow
+        return 2 if path == child else 1
+
+    monkeypatch.setenv('SNAP_NAME', 'opencommander')
+    monkeypatch.setattr(trash, 'linux_mounts', denied)
+    monkeypatch.setattr(trash, 'confined_mount_id', mount_id)
+    with pytest.raises(trash.UndoConflict):
+        trash.inspect_selection([folder], engine.check_cancel)
+    assert child.read_bytes() == b'untouched'

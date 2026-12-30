@@ -52,7 +52,7 @@ def choose(main, entries, immediate=False):
     names.setTabChangesFocus(True)
     names.setPlainText('\n'.join(map(str, paths)))
     layout.addWidget(names)
-    trash = QRadioButton(tr('private_trash') if private else tr('bin_system'))
+    trash = QRadioButton(tr('private_trash') if private or linux_trash.snap_trash() else tr('bin_system'))
     permanent = QRadioButton(tr('bin_delete'))
     permanent.setObjectName('PermanentChoice')
     layout.addWidget(trash)
@@ -224,7 +224,7 @@ class TrashPanel(QDialog):
                 if record.get('reverted') or record['kind'] != 'move':
                     continue
                 size = record.get('trash_size')
-                label = tr('bin_system' if record.get('system_trash') else 'private_trash')
+                label = tr('bin_system' if record.get('system_trash') and not linux_trash.snap_trash() else 'private_trash')
                 row = QTreeWidgetItem([record['source'], local_timestamp(op['time'], self.main.language),
                                        human_size(size) if size is not None else '—', label])
                 row.setToolTip(0, record['source'])

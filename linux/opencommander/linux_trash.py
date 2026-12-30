@@ -11,10 +11,17 @@ from .filesystem import linux_mounts, remote_location
 from .operations import SafetyError, UndoConflict, exists, recorded_snapshot, rename_new
 from .path_probe import file_stamp
 from .platform_support import publication_identity
-from .transfer_store import mount_identity, same_volume
+from .transfer_store import confined_mount_id, mount_identity, same_volume
+
+
+def snap_trash():
+    return os.environ.get('SNAP_NAME') == 'opencommander' and bool(os.environ.get('SNAP_USER_COMMON'))
 
 
 def data_trash():
+    if snap_trash():
+        # The host trash is hidden by confinement. Retain entries across refreshes.
+        return Path(os.environ['SNAP_USER_COMMON']) / 'Trash'
     data = Path(os.getenv('XDG_DATA_HOME', ''))
     return (data if data.is_absolute() else Path.home() / '.local/share') / 'Trash'
 
@@ -42,12 +49,20 @@ def volume_key(paths):
 
 def inspect_selection(paths, check, *, recovery=False):
     """Bind the confirmation to a fixed tree, excluding mount boundaries and recovery data."""
-    mounts = {Path(row.root) for row in linux_mounts()}
+    try:
+        mounts = {Path(row.root) for row in linux_mounts()}
+    except PermissionError:
+        if os.environ.get('SNAP_NAME') != 'opencommander':
+            raise
+        # A device number alone cannot detect a nested bind mount.
+        mounts = None
     total, proof = 0, {}
     for root in paths:
         if not root.is_absolute() or not root.name or '..' in root.parts or root.parent.resolve() != root.parent:
             raise UndoConflict('undo_target_changed', root)
         parent = root.parent.stat()
+        if mounts is None:
+            parent_mount = confined_mount_id(root.parent, follow=False)
         if not recovery and (protected(root) or root in data_trash().parents or root == Path.home()
                              or root in Path.home().parents):
             raise UndoConflict('undo_target_changed', root)
@@ -57,7 +72,9 @@ def inspect_selection(paths, check, *, recovery=False):
             check()
             path = pending.pop()
             info = path.lstat()
-            if (path in mounts or info.st_dev != parent.st_dev or
+            crosses_mount = (path in mounts if mounts is not None else
+                             confined_mount_id(path, follow=False) != parent_mount)
+            if (crosses_mount or info.st_dev != parent.st_dev or
                     (path != root and protected(path.relative_to(root)))):
                 raise UndoConflict('undo_target_changed', path)
             if stat.S_ISDIR(info.st_mode):
@@ -126,10 +143,17 @@ def trash_root(source, *, create=False):
     mount = mount_identity(source.parent)
     if not mount or remote_location(source.parent) or source == Path(mount['root']):
         raise UndoConflict('undo_target_changed', source)
+    # statx needs an existing path and supplies no usable volume root.
+    if snap_trash():
+        if mount_identity(home.parent) != mount or (exists(home) and mount_identity(home) != mount):
+            raise UndoConflict('undo_target_changed', source)
+        return home, source
     if mount_identity(home) == mount:
         if create:
             home.parent.mkdir(parents=True, exist_ok=True)
         return home, source
+    if not mount['root']:
+        raise UndoConflict('undo_target_changed', source)
     top = Path(mount['root'])
     shared = top / '.Trash'
     try:

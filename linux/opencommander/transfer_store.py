@@ -294,7 +294,7 @@ class TransferStore:
             db.executemany('DELETE FROM finished_cards WHERE id=?', ((identifier,) for identifier in identifiers))
 
 
-def confined_mount_identity(path):
+def confined_mount_id(path, *, follow=True):
     """Use a non-recycled kernel mount ID when Snap denies the mount table."""
     import ctypes
     import errno
@@ -312,16 +312,23 @@ def confined_mount_identity(path):
     unique_mount = 0x4000  # STATX_MNT_ID_UNIQUE, Linux 6.8+
     flags = 0x4000 | 0x800  # AT_STATX_DONT_SYNC | AT_NO_AUTOMOUNT
     result = Statx()
+    if not follow:
+        flags |= 0x100  # AT_SYMLINK_NOFOLLOW
     if statx(-100, os.fsencode(path), flags, unique_mount, ctypes.byref(result)):
         number = ctypes.get_errno()
         raise OSError(number, os.strerror(number), path)
     if not result.mask & unique_mount:
         raise OSError(errno.ENOTSUP, 'Kernel does not provide unique mount identifiers', path)
 
+    return result.mount_id
+
+
+def confined_mount_identity(path):
+    mount_id = confined_mount_id(path)
     # The counter resets on reboot. Include the boot ID in durable guards
     # and keep filesystem-specific optimizations disabled without metadata.
     boot = uuid.UUID(Path('/proc/sys/kernel/random/boot_id').read_text().strip())
-    return dict(root='', filesystem='', device=f'statx:{boot}:{result.mount_id}')
+    return dict(root='', filesystem='', device=f'statx:{boot}:{mount_id}')
 
 
 def mount_identity(path):
