@@ -54,6 +54,35 @@ von `latest/edge` und `latest/stable` weisen Revision 9 für amd64 aus.
 Beide stimmten bytegenau mit dem lokal geprüften Snap überein.
 SHA-256 `fb4eefb738ded522ee93f238f920b359c0885faf0b0276800ecf199dff112c89`.
 
+#### Installationsnachtest aus latest/stable am 30. Dezember 2026
+
+**Bestanden.** Ubuntu aktualisierte OpenCommander 0.3.25rc15 für amd64
+von Revision 8 auf 9. Die installierte ausführbare Datei und das Quellmanifest
+waren bytegleich mit dem geprüften Stable-Paket.
+
+Der unveränderte Papierkorbcode aus Revision 7 (Paketcommit `efadae4ae`)
+erzeugte zwei neue Einträge in einem eigenen Testprofil. Die früheren
+Originaleinträge waren bereits wiederhergestellt. Der Test startete die
+installierte App mit `snap run opencommander` auf einem isolierten
+X11-Desktop. Beide Prozesse liefen aus `/snap/opencommander/9/` unter
+`snap.opencommander.opencommander (enforce)`, geprüft über
+`/proc/<PID>/attr/current`.
+
+1. Der Papierkorb enthielt die Einzeldatei und den befüllten Ordner.
+   Beide Originalpfade waren frei. Löschbelege und Inhalte stimmten.
+2. Die App beendete sich regulär mit Status 0. Nach dem Start mit neuer
+   Prozess-ID und demselben Profil zeigte sie dieselben beiden Einträge.
+3. Die gemeinsame Wiederherstellung brachte beide Objekte an ihre
+   ursprünglichen Orte zurück. Die Kontrolldatei blieb unverändert.
+   Anschliessend waren die beiden Papierkorbablagen, ihre Löschbelege
+   und die zugehörigen Einträge in der Testhistorie entfernt.
+
+| Testobjekt | Bytes | SHA-256 vor dem Löschen und nach der Wiederherstellung |
+| --- | ---: | --- |
+| Einzeldatei | 29 | `b7164933e23dd75e0e3041b2a4732280d27f7483877adb7d28e0ae9da0d1a6c5` |
+| Datei im Ordner | 13 | `9cf8ebd844e6d431c668dc68c8b3753de03eecdb2dde78ae75e1ec47e1629dac` |
+| Unmarkierte Kontrolle | 7 | `0fcd568a5cb9bdb4677b69354b11ee415af8f784519cff3da49a26f84eaee7f2` |
+
 ### Revision 7 auf latest/edge
 
 Der Store lieferte das geprüfte amd64-Paket mit SHA-256
