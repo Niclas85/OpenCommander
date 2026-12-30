@@ -1,0 +1,35 @@
+name: Import signed APT staging bundle
+on:
+  push:
+    branches: [codex/apt-import-20261230]
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the draft attachment and stage the signed package commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_BUNDLE_SHA: 01a4adf82242c67d3dff42431f5e3105dc6a2be151668b77723701e4d3f9e528
+          EXPECTED_CANDIDATE: 0e4756192a3e90508ef55b9699a2743bc0643153
+          EXPECTED_PUBLISHED: 6dedc9bc21194f3f883008f3896967f3b1049f69
+        shell: bash
+        run: |
+          set -euo pipefail
+          asset=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+            --jq '.[] | select(.draft and .tag_name == "apt-staging-20261230") | .assets[] | select(.name == "opencommander-apt-update.bundle" and .state == "uploaded") | .id')
+          [[ $asset =~ ^[0-9]+$ ]]
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$asset" > "$RUNNER_TEMP/apt-update.bundle"
+          printf '%s  %s\n' "$EXPECTED_BUNDLE_SHA" "$RUNNER_TEMP/apt-update.bundle" | sha256sum -c -
+          git fetch --no-tags --depth=1 origin refs/heads/codex/apt-noble
+          test "$(git rev-parse FETCH_HEAD)" = "$EXPECTED_PUBLISHED"
+          git bundle verify "$RUNNER_TEMP/apt-update.bundle"
+          git fetch "$RUNNER_TEMP/apt-update.bundle" refs/heads/codex/apt-staging
+          candidate=$(git rev-parse FETCH_HEAD)
+          test "$candidate" = "$EXPECTED_CANDIDATE"
+          test "$(git show -s --format=%P "$candidate")" = "$EXPECTED_PUBLISHED"
+          git push origin "$candidate:refs/heads/codex/apt-staging"
+          test "$(git ls-remote --exit-code origin refs/heads/codex/apt-staging | cut -f1)" = "$candidate"
