@@ -1,5 +1,20 @@
 # OpenCommander Linux – Cloud-Fortschritt
 
+## 30. Dezember 2026
+
+OpenCommander `0.3.25rc15` ist als
+[GitHub-Vorabversion für Ubuntu 24.04 x86-64](https://github.com/Niclas85/OpenCommander/releases/tag/linux-v0.3.25rc15)
+verfügbar. Veröffentlicht wurde das bereits geprüfte Archiv
+`OpenCommander-linux-x86_64.tar.gz`. Der auf GitHub angezeigte SHA-256-Wert
+`695337c78fb2d7b9c4b3b82026662e576a4e7ca0bd4b400dc40eaee54b8f5d7f`
+stimmt mit dem lokalen Archiv überein. Paketquellstand
+`a11a700d38ae79444a621c2ceb27ee7bd2edd795`. Der Release-Tag zeigt auf den
+späteren Dokumentationsstand `8fa9bfecfb42c615239d866cea5b99f94754e9de`.
+
+Der Google-Livetest mit der OpenCommander-Herausgeberanwendung folgt
+nach Googles Freigabe. Geprüft werden die Anmeldung und ihre
+Speicherung über einen regulären Neustart der App.
+
 ## 29. Dezember 2026
 
 **Ubuntu-Abnahme — 179 abgeschlossene Hauptfälle, 12 Ausnahmen.**
