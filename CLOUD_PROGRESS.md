@@ -2,6 +2,14 @@
 
 ## 30. Dezember 2026
 
+### [Linux-Abgleich mit macOS Build 732](docs/linux-build732.md)
+
+39 gezielte Prüfungen bestanden, darunter sieben Szenarien in der installierten
+App. Zwei Live-Prüfungen sind mangels passender Testmedien blockiert.
+Der HTTPS-WebDAV-Dateirestore über FUSE gelang nach Neuladen des Profils.
+Anbieteraktionen wurden in Qt simuliert. Die früheren Live-Belege und
+der Stand von 179 abgeschlossenen Hauptfällen bleiben getrennt erhalten.
+
 ### Linux-Abgleich mit macOS Build 730
 
 Referenz `60d6b076dbd0d9179779c48d7794183bdd106804`. 19 gezielte
