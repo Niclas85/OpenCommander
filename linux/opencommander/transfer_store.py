@@ -72,13 +72,15 @@ class TransferStore:
     def create(self, paths, directory, conflict, guards=None, profiles=None, legacy_staging=None, legacy_totals=None, move=False,
                drop=None, exports=None, drive_files=None, drive_folders=None, native_move=False, target_config=None,
                replacements=None, archive=None, extraction=None, identifier=None, cloud_sources=None,
-               cloud_target=None, external_unverified=False, creation=None, cloud_duplicate=None):
+               cloud_target=None, external_unverified=False, creation=None, cloud_duplicate=None, extra_ntfs_checks=False):
         if identifier is not None and (extraction is None or uuid.UUID(identifier).hex != identifier):
             raise ValueError('Invalid extracted archive job identifier')
         job = dict(id=identifier or uuid.uuid4().hex, created=time.time(), status='queued',
                    sources=[os.path.abspath(path) for path in paths],
                    directory=os.path.abspath(directory), conflict=conflict,
                    guards=guards or [], profiles=profiles or [], roots=None, move=bool(move))
+        if extra_ntfs_checks and not move:
+            job['extra_ntfs_checks'] = True
         if drop is not None:
             job['drop'] = drop
         if replacements:

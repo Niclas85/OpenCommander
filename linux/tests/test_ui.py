@@ -1789,10 +1789,11 @@ def test_cloud_file_list_drop_preserves_the_hovered_folder_identity(window, app,
         wait(app, lambda: right.proxy.rowCount() == 1)
         viewport, drag = begin_file_drag(window, app, pane=right)
         point = left.table.viewport().mapToGlobal(point)
-        move_file_drag(viewport, point, app)
+        modifiers = Qt.AltModifier if sys.platform == 'linux' else Qt.NoModifier
+        move_file_drag(viewport, point, app, modifiers)
         assert drag.target[3] == projects and drag.target[5] == ('oc_tree', str(projects))
         listings[root][0]['ID'] = 'new-folder-same-name'
-        QTest.mouseRelease(viewport, Qt.LeftButton, pos=viewport.mapFromGlobal(point))
+        QTest.mouseRelease(viewport, Qt.LeftButton, modifiers, pos=viewport.mapFromGlobal(point))
         wait(app, lambda: not window.pending_transfer_checks and window.status.text() == cloud_trash.CHANGED)
         assert drag.finished and not list(projects.iterdir()) and not window.engine.history
         assert source.read_bytes() == payload
@@ -5272,10 +5273,10 @@ def begin_file_drag(window, app, pane=None):
     return viewport, left.table.file_drag
 
 
-def move_file_drag(viewport, global_point, app):
+def move_file_drag(viewport, global_point, app, modifiers=Qt.NoModifier):
     from PySide6.QtGui import QMouseEvent
     event = QMouseEvent(QEvent.MouseMove, QPointF(viewport.mapFromGlobal(global_point)), QPointF(global_point),
-                        Qt.NoButton, Qt.LeftButton, Qt.NoModifier)
+                        Qt.NoButton, Qt.LeftButton, modifiers)
     QApplication.sendEvent(viewport, event)
     app.processEvents()
 
@@ -5530,9 +5531,10 @@ def test_cloud_drop_immediate_undo(window, app, monkeypatch, verified_cloud_prev
     def drop():
         point = right.table.viewport().mapToGlobal(right.table.visualRect(right.proxy.index(0, 0)).center())
         viewport, drag = begin_file_drag(window, app)
-        move_file_drag(viewport, point, app)
+        modifiers = Qt.AltModifier if sys.platform == 'linux' else Qt.NoModifier
+        move_file_drag(viewport, point, app, modifiers)
         assert drag.target[3] == dest
-        QTest.mouseRelease(viewport, Qt.LeftButton, pos=viewport.mapFromGlobal(point))
+        QTest.mouseRelease(viewport, Qt.LeftButton, modifiers, pos=viewport.mapFromGlobal(point))
         assert drag.finished and left.table.file_drag is None
 
     def click(main, key):
@@ -5823,17 +5825,18 @@ def test_mouse_gesture_starts_drag_and_transfers(window, app, move, target_kind)
         point = right.table.viewport().mapToGlobal(right.table.visualRect(right.proxy.index(0, 0)).center())
     else:
         point = right.table.viewport().mapToGlobal(QPoint(20, 150))
+    modifiers = Qt.AltModifier if target_kind != 'area' and sys.platform == 'linux' else Qt.NoModifier
     before = len(window.engine.transfers.jobs())
     history_before = len(window.engine.history)
     viewport, drag = begin_file_drag(window, app)
-    move_file_drag(viewport, point, app)
+    move_file_drag(viewport, point, app, modifiers)
     assert drag.ghost.isVisible() and drag.marker.isVisible()
     assert drag.target[3] == destination
     assert not (destination / 'Grüße.txt').exists()
     assert (left.directory / 'Grüße.txt').exists()
     assert len(window.engine.transfers.jobs()) == before  # Holding never creates a copy.
     assert drag.ghost.pos() == drag.root.mapFromGlobal(point) + QPoint(14, 14)
-    QTest.mouseRelease(viewport, Qt.LeftButton, pos=viewport.mapFromGlobal(point))
+    QTest.mouseRelease(viewport, Qt.LeftButton, modifiers, pos=viewport.mapFromGlobal(point))
     wait(app, lambda: not window.busy)
     assert drag.finished and left.table.file_drag is None
     from PySide6.QtWidgets import QLabel
@@ -5877,11 +5880,12 @@ def test_internal_drag_of_folder_and_file_checks_both_roots_and_undo(window, app
     point = right.table.viewport().mapToGlobal(target_rect.center())
     viewport, drag = begin_file_drag(window, app)
     try:
-        move_file_drag(viewport, point, app)
+        modifiers = Qt.AltModifier if sys.platform == 'linux' else Qt.NoModifier
+        move_file_drag(viewport, point, app, modifiers)
         assert drag.target[3] == destination
         assert not window.engine.transfers.jobs()
     finally:
-        QTest.mouseRelease(viewport, Qt.LeftButton, pos=viewport.mapFromGlobal(point))
+        QTest.mouseRelease(viewport, Qt.LeftButton, modifiers, pos=viewport.mapFromGlobal(point))
     wait(app, lambda: len(window.engine.history) == 1 and not window.busy)
     assert drag.finished
     for path, digest in files.items():
@@ -6990,7 +6994,7 @@ def test_drag_tree_hover_expands_folder_without_copying(window, app):
     rect = right.tree.visualRect(index).intersected(right.tree.viewport().rect())
     assert not rect.isEmpty()
     point = right.tree.viewport().mapToGlobal(rect.center())
-    move_file_drag(viewport, point, app)
+    move_file_drag(viewport, point, app, Qt.AltModifier if sys.platform == 'linux' else Qt.NoModifier)
     assert drag.target and drag.target[3] == folder
     wait(app, lambda: right.tree.isExpanded(index))
     assert not window.engine.transfers.jobs()
@@ -14012,7 +14016,7 @@ def test_read_only_trash_restores_a_dismissible_card_without_retrying(window, ap
     payload = source.read_bytes()
     attempts = []
 
-    def reject(engine, paths):
+    def reject(engine, paths, **kwargs):
         attempts.append(list(paths))
         raise OSError(errno.EROFS, 'Test filesystem is read-only')
 
@@ -19040,3 +19044,154 @@ def test_cloud_submenu_missing_browser_offers_provider_address(window, app, tmp_
     field = dialog.findChild(QLineEdit)
     assert field.isReadOnly() and calls == [field.text()] == [cloud_actions.PROVIDER_HOME['pcloud']]
     dialog.close()
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux pane drop policy')
+@pytest.mark.parametrize('area', ['row', 'path_edit', 'title', 'tree'])
+def test_cross_pane_uses_open_directory(window, app, area):
+    left, right = window.panes
+    folder = right.directory / 'Child'
+    folder.mkdir()
+    right.refresh()
+    wait(app, lambda: right.proxy.rowCount() == 1)
+    if area == 'row':
+        point = right.table.viewport().mapToGlobal(right.table.visualRect(right.proxy.index(0, 0)).center())
+    else:
+        widget = getattr(right, area)
+        point = widget.mapToGlobal(widget.rect().center())
+    viewport, drag = begin_file_drag(window, app)
+    move_file_drag(viewport, point, app)
+    assert drag.target[3] == right.directory and not drag.expand_timer.isActive()
+    QTest.mouseRelease(viewport, Qt.LeftButton, pos=viewport.mapFromGlobal(point))
+    wait(app, lambda: bool(window.engine.history) and not window.busy)
+    assert (right.directory / 'Grüße.txt').read_bytes() == (left.directory / 'Grüße.txt').read_bytes()
+    assert not list(folder.iterdir())
+
+
+def test_drive_warning_during_browser_handoff(window, monkeypatch):
+    from opencommander import i18n
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData('drive'))
+    dialog.pending = True
+    shown = []
+    monkeypatch.setattr(dialog, 'open_browser', lambda: shown.append(dialog.help.text()))
+    dialog.browser_ready(dialog.cancel, 'https://example.invalid/')
+    assert shown == [window.tr_key('cloud_google_unverified')]
+    assert all(locale['messages']['cloud_google_unverified'] for locale in i18n.desktop_locales().values())
+    dialog.pending = False
+    dialog.close()
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux native drag')
+def test_native_cross_pane_path_bar_drop(window, app, monkeypatch):
+    from PySide6.QtGui import QDragEnterEvent
+    left, right = window.panes
+    path = left.directory / 'Grüße.txt'
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(str(path))])
+    window.native_file_drag = dict(mime=mime, source_pane=left, move_default=False, archive=None)
+    received = []
+    monkeypatch.setattr(window, 'drop_files', lambda paths, move, directory, **kw: received.append((paths, move, directory)))
+    try:
+        point = right.path_edit.rect().center()
+        args = Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier
+        enter = QDragEnterEvent(point, *args)
+        QApplication.sendEvent(right.path_edit, enter)
+        assert enter.isAccepted()
+        drop = QDropEvent(QPointF(point), *args)
+        QApplication.sendEvent(right.path_edit, drop)
+        assert drop.isAccepted()
+        assert received == [([path], False, right.directory)]
+    finally:
+        window.native_file_drag = None
+
+
+def test_ntfs_extra_check_preference(window, app):
+    panel = window.transfers
+    panel.focus_panel()
+    app.processEvents()
+    button = panel.ntfs_checks
+    assert button.isVisible() and not button.isChecked()
+    assert button.accessibleName() == window.tr_key('transfer_ntfs_checks')
+    QTest.mouseClick(button, Qt.LeftButton)
+    assert window.settings.value('extra_ntfs_checks', False, type=bool)
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux desktop trash')
+def test_linux_delete_choice_and_shift(window, app, monkeypatch, tmp_path):
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QCheckBox, QDialogButtonBox, QRadioButton, QPushButton
+    from opencommander import linux_trash
+
+    monkeypatch.setenv('XDG_DATA_HOME', str(tmp_path / 'data'))
+    pane = window.active
+    source = pane.directory / 'Grüße.txt'
+    pane.table.selectRow(0)
+    pane.table.setFocus()
+    decisions = []
+
+    def click():
+        dialog = app.activeModalWidget()
+        if not dialog or dialog.objectName() != 'DeleteChoice':
+            return
+        ok = dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.Ok)
+        if not ok.isEnabled():
+            return
+        permanent = dialog.findChild(QRadioButton, 'PermanentChoice')
+        decisions.append(permanent.isChecked())
+        dialog.findChild(QCheckBox, 'RememberChoice').setChecked(True)
+        ok.click()
+
+    timer = QTimer(window)
+    timer.timeout.connect(click)
+    timer.start(30)
+    QTest.keyClick(pane.table, Qt.Key_Delete)
+    wait(app, lambda: not window.busy and not source.exists())
+    assert decisions == [False]
+    key = linux_trash.volume_key([source])
+    assert window.settings.value(key) == 'trash'
+    window.manage_trash()
+    panel = window.trash_panel
+    item = panel.tree.topLevelItem(0)
+    assert item.text(0) == str(source) and item.text(1) and item.text(2) != '—'
+    item.setSelected(True)
+    panel.findChild(QPushButton, 'bin_restore').click()
+    wait(app, lambda: not window.busy and source.exists() and not panel.rows)
+    panel.close()
+    window.activateWindow()
+    wait(app, lambda: pane.proxy.rowCount() == 1)
+    pane.table.setFocus()
+    wait(app, pane.table.hasFocus)
+    pane.table.selectRow(0)
+    QTest.keyClick(pane.table, Qt.Key_Delete, Qt.ShiftModifier)
+    timer.stop()
+    wait(app, lambda: not window.busy and not source.exists())
+    assert decisions == [False, True] and not window.engine.history
+    assert window.settings.value(key) == 'trash'
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux desktop trash')
+def test_linux_empty_only_displayed(window, app, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QPushButton
+    from opencommander import linux_trash, linux_trash_ui
+    monkeypatch.setenv('XDG_DATA_HOME', str(tmp_path / 'data'))
+    paths = [window.active.directory / name for name in ('one', 'two')]
+    for path in paths:
+        path.write_bytes(b'test')
+    window.engine.trash(paths, desktop=True)
+    control = linux_trash.data_trash() / 'files' / 'control'
+    control.write_bytes(b'keep')
+    window.manage_trash()
+    panel = window.trash_panel
+    monkeypatch.setattr(linux_trash_ui, 'confirm', lambda *args: False)
+    button = panel.findChild(QPushButton, 'bin_empty')
+    button.click()
+    assert len(panel.rows) == 2
+    monkeypatch.setattr(linux_trash_ui, 'confirm', lambda *args: True)
+    button.click()
+    wait(app, lambda: not window.busy and not panel.rows)
+    assert list(control.parent.iterdir()) == [control]
+    assert control.read_bytes() == b'keep'
+    assert not list((control.parent.parent / 'info').iterdir())
+    panel.close()

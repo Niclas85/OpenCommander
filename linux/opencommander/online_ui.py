@@ -1840,6 +1840,8 @@ class OnlineDialog(QDialog):
             self.browser_url = url
             self.browser_button.show()
             self.copy_browser_button.show()
+            if self.provider.currentData() == 'drive':
+                self.help.setText(self.main.tr_key('cloud_google_unverified'))
             self.open_browser()
 
     def open_browser(self):

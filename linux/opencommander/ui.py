@@ -393,7 +393,7 @@ class FileTable(QTableView):
         drag.setDragCursor(cursor, Qt.MoveAction)
         drag.setDragCursor(blocked_cursor, Qt.IgnoreAction)
         state = dict(paths=tuple(paths), mime=mime, directory=None, move_default=move, move=False, binding=None,
-                     staged_move=staged_move,
+                     staged_move=staged_move, source_pane=self.pane,
                      archive=archive, source_entries=source_entries, cloud_sources=cloud_sources,
                      source_stamps=source_stamps)
         self.pane.main.native_file_drag = state
@@ -440,6 +440,11 @@ class FileTable(QTableView):
         index = self.indexAt(point)
         entry = self.pane.entry_at(index)
         if entry and (entry.error or (entry.directory and entry.link)):
+            return None
+        return self.directory_target(entry, index)
+
+    def directory_target(self, entry=None, index=None):
+        if self.pane.archive:
             return None
         directory, rect = self.pane.directory, self.viewport().rect()
         if entry and entry.directory:
@@ -773,11 +778,29 @@ class Pane(QFrame):
         self.refresh_timer.setInterval(250)
         self.refresh_timer.timeout.connect(lambda: self.refresh() if not self.main.busy else None)
         self.watcher.directoryChanged.connect(lambda _: self.refresh_timer.start())
+        if sys.platform == 'linux':
+            self.setAcceptDrops(True)
         self.tabs.changed.connect(self.show_current_tab)
         self.show_current_tab()
         QApplication.instance().installEventFilter(self)
 
     def eventFilter(self, watched, event):
+        # Native Wayland drags can reach the path editor before the pane.
+        if (event.type() in (QEvent.DragEnter, QEvent.DragMove, QEvent.Drop, QEvent.DragLeave)
+                and isinstance(watched, QWidget) and (watched is self or self.isAncestorOf(watched))
+                and watched not in (self.table.viewport(), self.tree.viewport())):
+            native = getattr(self.main, 'native_file_drag', None)
+            if (native and native.get('source_pane') not in (None, self) and sys.platform == 'linux'):
+                hover = self.table.drop_hover
+                if event.type() == QEvent.DragLeave:
+                    hover.leave(event)
+                elif event.mimeData() is not native['mime'] or event.modifiers() & Qt.AltModifier:
+                    hover.clear()
+                    event.ignore()
+                else:
+                    handler = {QEvent.DragEnter: hover.enter, QEvent.DragMove: hover.move, QEvent.Drop: hover.drop}
+                    handler[event.type()](event)
+                return True
         # Include labels, empty margins, headers, scrollbars and later-created
         # children; focus in an editor must keep its normal editing behaviour.
         if (event.type() in (QEvent.MouseButtonPress, QEvent.MouseButtonDblClick, QEvent.FocusIn)
@@ -1875,6 +1898,12 @@ class MainWindow(QMainWindow):
         self.actions['duplicate'].setShortcutContext(Qt.WidgetShortcut)
         for pane in self.panes:
             pane.table.addAction(self.actions['duplicate'])
+            if sys.platform == 'linux':
+                erase = QAction(pane.table)
+                erase.setShortcut(QKeySequence('Shift+Delete'))
+                erase.setShortcutContext(Qt.WidgetShortcut)
+                erase.triggered.connect(lambda: self.trash_selected(immediate=True))
+                pane.table.addAction(erase)
             for sequence, callback in [('Ctrl+C', lambda: self.copy_clipboard(False)),
                 ('Ctrl+X', lambda: self.copy_clipboard(True)), ('Ctrl+V', self.paste_clipboard),
                 ('Ctrl+A', pane.table.selectAll), ('Ctrl+Delete', self.actions['trash'].trigger),
@@ -2534,6 +2563,7 @@ class MainWindow(QMainWindow):
                     exports=queue_exports, drive_files={path: value for path, value in drive_files.items() if path in retained_sources},
                     drive_folders=queue_folders, native_move=native_move and bool(queue_exports or queue_folders),
                     target_config=target_config, replacements=replacements,
+                    extra_ntfs_checks=self.transfers.ntfs_checks.isChecked(),
                     cloud_sources={path: value for path, value in cloud_sources.items() if path in retained_sources},
                     cloud_target=cloud_target, external_unverified=external_unverified, cloud_duplicate=cloud_duplicate)
             except Exception as error:
@@ -3051,6 +3081,10 @@ class MainWindow(QMainWindow):
                 return False
         title, prompt = ('provider_trash', 'confirm_provider_trash') if provider else ('trash', 'confirm_trash')
         text = self.tr_key(prompt)
+        if sys.platform == 'linux' and not provider:
+            from .provider_mounts import managed
+            private = any(remote_location(e.path.parent) or managed(e.path.parent) for e in entries)
+            text = self.tr_key('private_trash' if private else 'bin_system') + ' · ' + self.tr_key('provider_trash') + '?'
         if provider:
             kind = (profiles[0] or {}).get('kind')
             if kind in PROVIDER_NAMES and all(row and row.get('kind') == kind for row in profiles):
@@ -3081,7 +3115,7 @@ class MainWindow(QMainWindow):
         return QMessageBox.question(parent or self, self.tr_key(title), text,
                                     QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes
 
-    def run_trash(self, items, finished=None, *, expected=None):
+    def run_trash(self, items, finished=None, *, expected=None, approved=None):
         from . import cloud_trash
         from .external_cloud import root_for
         from .transfers_ui import resources
@@ -3129,6 +3163,11 @@ class MainWindow(QMainWindow):
                         if (version is None or version['size'] != stamp[3] or
                                 version['modified'] is not None and version['modified'] != stamp[4] // 10**9):
                             raise PreviewSelectionChanged(str(path))
+                if sys.platform == 'linux':
+                    from .linux_trash_ui import contains_online_location
+                    if contains_online_location(self, paths):
+                        raise SafetyError(self.tr_key('provider_trash_use_online'))
+                    return engine.trash(paths, expected=expected, desktop=True, approved=approved)
                 return engine.trash(paths) if expected is None else engine.trash(paths, expected=expected)
             except PreviewSelectionChanged:
                 raise PreviewSelectionChanged(self.tr_key('preview_remove_changed')) from None
@@ -3172,13 +3211,22 @@ class MainWindow(QMainWindow):
         action.finished = completed
         self.run_operation(action)
 
-    def trash_selected(self):
+    def trash_selected(self, *, immediate=False):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
             return
         entries = self.active.selected()
         if not entries:
             self.status.setText(self.tr_key('no_selection'))
             return
+        if sys.platform == 'linux':
+            from .cloud_trash import needs_provider_trash
+            if not any(needs_provider_trash(self, entry) for entry in entries):
+                from .linux_trash_ui import choose
+                choose(self, entries, immediate)
+                return
+            if immediate:
+                self.status.setText(self.tr_key('provider_trash_use_online'))
+                return
         if self.confirm_removal(entries):
             self.run_trash(entries)
 
@@ -4141,6 +4189,13 @@ class MainWindow(QMainWindow):
         self.location_settings_dialog.raise_()
         self.location_settings_dialog.activateWindow()
 
+    def manage_trash(self):
+        from .linux_trash_ui import TrashPanel
+        if not hasattr(self, 'trash_panel'):
+            self.trash_panel = TrashPanel(self)
+        self.trash_panel.reload()
+        self.trash_panel.open()
+
     def show_trash(self):
         if self.history_panel.recovery.isChecked():
             self.history_panel.reload()
@@ -4330,7 +4385,7 @@ class MainWindow(QMainWindow):
         trash = PlaceButton(self, self.tr_key('place_trash'), 'trash')
         trash.setObjectName('place')
         trash.setIcon(self.style().standardIcon(QStyle.SP_TrashIcon))
-        trash.clicked.connect(self.show_trash)
+        trash.clicked.connect(self.manage_trash if sys.platform == 'linux' else self.show_trash)
         rows = [dict(key='trash', button=trash)]
         locations_changed = locations != getattr(self, 'known_locations', None)
         self.known_locations = locations

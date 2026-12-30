@@ -114,6 +114,12 @@ def resources(job):
         targets.append(Path(job['directory']))  # The provider decides which sibling name is available.
     if budget := job.get('component_budget'):
         limit, utf16 = budget
+        if utf16 and os.name == 'posix' and allows_alternate_name(job) and not job.get('move'):
+            from .linux_portable_names import portable_names
+            for source in job['sources']:
+                name = Path(source).name
+                if mapped := portable_names([name]).get(name):
+                    targets.append(Path(job['directory']) / mapped)
         if any(component_units(Path(source).name, utf16=utf16) + MAX_COPY_SUFFIX_UNITS > limit for source in job['sources']):
             # Shortening can move the sibling outside its usual name family.
             targets.append(Path(job['directory']))
@@ -562,6 +568,12 @@ class TransferOverview(QWidget):
         self.parallel = TransferSegments((value, str(value)) for value in range(1, 5))
         self.parallel.setValue(max(1, min(4, window.settings.value('transfer_parallel', 2, type=int))))
         header.addWidget(self.parallel)
+        self.ntfs_checks = QToolButton()
+        self.ntfs_checks.setText('NTFS ✓')
+        self.ntfs_checks.setCheckable(True)
+        self.ntfs_checks.setChecked(window.settings.value('extra_ntfs_checks', False, type=bool))
+        self.ntfs_checks.toggled.connect(lambda enabled: window.settings.setValue('extra_ntfs_checks', enabled))
+        header.addWidget(self.ntfs_checks)
         layout.addLayout(header)
 
         filter_row = QHBoxLayout()
@@ -630,6 +642,7 @@ class TransferOverview(QWidget):
         self.body.setVisible(expanded)
         self.parallel_label.setVisible(expanded)
         self.parallel.setVisible(expanded)
+        self.ntfs_checks.setVisible(expanded and os.name == 'posix')
         self.toggle.setArrowType(Qt.DownArrow if expanded else Qt.RightArrow)
         if save:
             self.window.settings.setValue('transfer_expanded', expanded)
@@ -1259,6 +1272,8 @@ class TransferOverview(QWidget):
         summary = ' · '.join(summary_parts)
         self.toggle.setText(f'{tr("transfers")} · {summary}')
         parallel = tr('transfer_parallel').rstrip(' :：')
+        self.ntfs_checks.setToolTip(tr('transfer_ntfs_checks'))
+        self.ntfs_checks.setAccessibleName(tr('transfer_ntfs_checks'))
         self.parallel_label.setText(f'{parallel} {active}/{self.parallel.value()}')
         self.parallel.setAccessibleName(tr('transfer_parallel_access').rstrip(' :：'))
         self.clear_button.setText(tr('transfer_clear_complete'))

@@ -145,6 +145,8 @@ def operation_title(main, operation):
         title = main.tr_key('provider_trash_title').format(provider=provider)
         place = operation.get('trash_place')
         return f'{title} · {place}' if place and place != provider else title
+    if label == 'trash' and any(r.get('system_trash') for r in operation['records']):
+        return main.tr_key('place_trash')
     return main.tr_key('private_trash' if label == 'trash' else label)
 
 

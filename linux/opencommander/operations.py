@@ -372,6 +372,7 @@ class FileEngine:
         self.state_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.history_file = self.state_dir / 'history.json'
         self.history = []
+        self.empty_helpers = {}
         self.history_lock = threading.RLock()
         self.load_error = None
         self.cancel = threading.Event()
@@ -391,6 +392,7 @@ class FileEngine:
                 if data.get('version') != 1 or not isinstance(data['history'], list):
                     raise ValueError('Unsupported history format')
                 self.history = data['history']
+                self.empty_helpers = data.get('empty_helpers', {})
             except (OSError, ValueError, KeyError) as error:
                 # Keep the original file; do not silently overwrite unreadable recovery metadata.
                 self.load_error = str(error)
@@ -420,7 +422,10 @@ class FileEngine:
             try:
                 with temp.open('x', encoding='utf-8') as stream:
                     os.chmod(temp, 0o600)
-                    json.dump({'version': 1, 'history': self.history}, stream, ensure_ascii=True, indent=2)
+                    data = {'version': 1, 'history': self.history}
+                    if self.empty_helpers:
+                        data['empty_helpers'] = self.empty_helpers
+                    json.dump(data, stream, ensure_ascii=True, indent=2)
                     stream.flush()
                     os.fsync(stream.fileno())
                 os.replace(temp, self.history_file)
@@ -443,7 +448,7 @@ class FileEngine:
 
     def record(self, operation, source, destination, kind, backup=None, cancellable=False, *,
                cloud_creation=None, cloud_publication=None, expected_snapshot=None, webdav_mount=None,
-               verify_backup=False, expected_identity=None, expected_backup=None, trash_container=None):
+               verify_backup=False, expected_identity=None, expected_backup=None, trash_container=None, trash_receipt=None, trash_size=None):
         check = self.check_cancel if cancellable else None
         def verification_progress(size, name):
             # Provider metadata can require more reads after the first full pass.
@@ -552,6 +557,10 @@ class FileEngine:
             record['cloud_publication'] = cloud_publication
         if expected_identity is not None:
             record['publication_identity'] = expected_identity
+        if trash_receipt is not None:
+            record['system_trash'] = trash_receipt
+        if trash_size is not None:
+            record['trash_size'] = trash_size
         if trash_container is not None:
             record['trash_container'] = trash_container
         if expected_backup is not None or (verify_backup and backup):
@@ -978,7 +987,7 @@ class FileEngine:
         finally:
             self.finish(operation)
 
-    def trash(self, paths, *, expected=None):
+    def trash(self, paths, *, expected=None, desktop=False, approved=None):
         from .path_probe import preview_file_stamp
         from .server_connections import webdav_recovery_scope
 
@@ -990,6 +999,21 @@ class FileEngine:
                 self.check_cancel()
                 if source == Path(source.anchor):
                     raise SafetyError('The filesystem root cannot be removed')
+                size = None
+                if desktop and sys.platform == 'linux':
+                    from .linux_trash import inspect_selection, put
+                    from .filesystem import remote_location
+                    from .provider_mounts import managed
+                    size, current = inspect_selection([source], self.check_cancel)
+                    if approved is not None and approved.get(source) != current[source]:
+                        raise UndoConflict('undo_target_changed', source)
+                    if expected is not None and (expected.get(source) is None or
+                                                 preview_file_stamp(source) != expected[source]):
+                        raise PreviewSelectionChanged(str(source))
+                    if not remote_location(source.parent) and not managed(source.parent):
+                        target, receipt = put(source)
+                        self.record(operation, source, target, 'move', trash_receipt=receipt, trash_size=size)
+                        continue
                 scope = webdav_recovery_scope(self.state_dir, source) if os.name != 'nt' else None
                 if scope and webdav_recovery_scope(self.state_dir, source.parent) != scope:
                     raise UndoConflict('undo_target_changed', source)
@@ -1017,7 +1041,7 @@ class FileEngine:
                         except OSError:
                             pass
                     raise
-                self.record(operation, source, target, 'move', webdav_mount=scope, trash_container=container)
+                self.record(operation, source, target, 'move', webdav_mount=scope, trash_container=container, trash_size=size)
         finally:
             self.finish(operation)
         return operation
@@ -1028,7 +1052,7 @@ class FileEngine:
                          if (row['records'] or row.get('trash_unconfirmed'))
                          and (operation_id is None or row['id'] == operation_id)), None)
 
-    def undo(self, operation_id=None, *, webdav_main=None):
+    def undo(self, operation_id=None, *, webdav_main=None, only=None):
         operation = self.undo_target(operation_id)
         if operation is None:
             return
@@ -1039,7 +1063,9 @@ class FileEngine:
         if not self.transfers.error and any(job.get('operation') == operation['id'] for job in self.transfers.jobs()):
             raise SafetyError('Kopierauftrag zuerst fortsetzen oder abbrechen / Resume or cancel the copy job before undo')
         try:
-            self._undo_operation(operation, webdav_main=webdav_main)
+            if only is not None and (operation['label'] != 'trash' or not any(only is r for r in operation['records'])):
+                raise SafetyError('Papierkorb geändert / Trash changed')
+            self._undo_operation(operation, webdav_main=webdav_main, only=only)
         except (OSError, SafetyError) as error:
             with self.history_lock:
                 if operation in self.history:
@@ -1239,13 +1265,15 @@ class FileEngine:
             except OSError:
                 pass
 
-    def _undo_operation(self, operation, *, webdav_main=None):
+    def _undo_operation(self, operation, *, webdav_main=None, only=None):
         from .cloud_targets import UNVERIFIED
         # Matching bytes in a write-back cache cannot identify the server version.
         if UNVERIFIED in operation.get('warnings', []):
             raise SafetyError('Rückgängig nicht möglich. Die Serverversion kann nicht geprüft werden. / '
                               'Cannot undo. The server version cannot be verified.')
         for record in list(reversed(operation['records'])):
+            if only is not None and record is not only:
+                continue
             self.check_cancel()
             if operation['label'] == 'provider_trash':
                 from .google_relocation import restore_native_trash
@@ -1406,7 +1434,13 @@ class FileEngine:
                 elif record['kind'] == 'move':
                     if exists(source):
                         raise UndoConflict('undo_source_occupied', source)
-                    if record.get('webdav_mount'):
+                    if record.get('system_trash') and sys.platform == 'linux':
+                        from .linux_trash import verify_receipt
+                        metadata = verify_receipt(record)
+                        source.parent.mkdir(parents=True, exist_ok=True)
+                        rename_new(target, source, allow_provider_fallback=False)
+                        metadata.unlink()
+                    elif record.get('webdav_mount'):
                         verify_webdav_recovery_mount(record, self.state_dir, source)
                         verify_webdav_recovery_mount(record, self.state_dir, target)
                         rename_new(target, source, allow_provider_fallback=False)
@@ -1425,7 +1459,8 @@ class FileEngine:
                                 if publication_identity(target.parent) == record['trash_container']:
                                     target.parent.rmdir()
                             except OSError:
-                                pass  # Keep occupied folders. The item itself was restored.
+                                # A manual cleanup may retry rmdir after the folder becomes empty.
+                                self.empty_helpers[str(target.parent)] = record['trash_container']
                 else:
                     if record.get('snapshot_version') == 4:
                         verify_webdav_recovery_mount(record, self.state_dir, target)
@@ -1456,7 +1491,8 @@ class FileEngine:
                         pass  # An unrelated entry may now occupy the staging folder.
             operation['records'].remove(record)
             self.save()  # A retry never repeats an already completed record.
-        self.history.remove(operation)
+        if not operation['records']:
+            self.history.remove(operation)
         self.save()
 
     def make_zip(self, paths, target, *, binding=None, conflict='fail', destination_stamp=None, original_sources=None):

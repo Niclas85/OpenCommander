@@ -2,6 +2,7 @@
 from pathlib import Path
 from os import utime
 import shutil
+import sys
 import threading
 import time
 from PySide6.QtCore import QObject, QEvent, Qt, QTimer, QPoint, QRect, QModelIndex, QPersistentModelIndex
@@ -58,11 +59,18 @@ def valid_local_drag_target(entries, directory):
                         for entry in entries))
 
 
+def targets_open_directory(source, destination, modifiers):
+    # Shift already means Move on Linux. Alt selects the row without changing the action.
+    return (sys.platform == 'linux' and source is not None and source is not destination
+            and not modifiers & Qt.AltModifier)
+
+
 class NativeDropHover(QObject):
     """Draw the native drop destination without changing the tree selection."""
     def __init__(self, view, *, tree=False):
         super().__init__(view)
         self.view, self.tree = view, tree
+        self.open_directory = False
         self.point = None
         self.destination = None
         self.index = QPersistentModelIndex()
@@ -78,6 +86,9 @@ class NativeDropHover(QObject):
 
     def offer(self, event, *, explain=False):
         pane = self.view.pane
+        native = getattr(pane.main, 'native_file_drag', None)
+        self.open_directory = bool(native and event.mimeData() is native['mime'] and
+                                   targets_open_directory(native.get('source_pane'), pane, event.modifiers()))
         if not self.tree and pane.archive:
             return None
         return pane.main.file_drop_offer(event, explain=explain)
@@ -151,7 +162,12 @@ class NativeDropHover(QObject):
         event.accept()
 
     def target_at(self, point):
-        target = self.view.drop_target(point)
+        if self.open_directory:
+            target = self.view.pane.table.directory_target()
+            if target:
+                target = target[0], self.view.viewport().rect(), target[2]
+        else:
+            target = self.view.drop_target(point)
         native = getattr(self.view.pane.main, 'native_file_drag', None)
         if (target and native and native.get('source_stamps') and native['source_entries']
                 and len(native['source_stamps']) == len(native['source_entries'])
@@ -161,7 +177,9 @@ class NativeDropHover(QObject):
 
     def update(self, point):
         self.point = point
-        if not self.scroll.isActive():
+        if self.open_directory:
+            self.scroll.stop()
+        elif not self.scroll.isActive():
             self.scroll.start()
         target = self.target_at(point)
         if target is None:
@@ -175,7 +193,7 @@ class NativeDropHover(QObject):
             self.marker.show()
             self.marker.raise_()
         if self.tree:
-            hovered = QPersistentModelIndex(self.view.indexAt(point)) if target is not None else QPersistentModelIndex()
+            hovered = QPersistentModelIndex(self.view.indexAt(point)) if target is not None and not self.open_directory else QPersistentModelIndex()
             if hovered != self.index:
                 self.index = hovered
                 if hovered.isValid():
@@ -285,6 +303,13 @@ class FileDrag(QObject):
         if self.main.closing or (self.main.busy and not self.main.operation_running):
             return None
         for pane in self.main.panes:
+            if targets_open_directory(self.table.pane, pane, self.modifiers):
+                if not pane.isVisible() or not pane.rect().contains(pane.mapFromGlobal(position)):
+                    continue
+                target = pane.table.directory_target()
+                if target is None or (not self.archive and not valid_local_drag_target(self.entries, target[0])):
+                    return None
+                return pane, pane.table, QModelIndex(), *target
             for view in (pane.tree, pane.table):
                 viewport = view.viewport()
                 point = viewport.mapFromGlobal(position)
@@ -350,6 +375,8 @@ class FileDrag(QObject):
     def scroll_hovered(self):
         if self.finished or not self.target:
             return
+        if targets_open_directory(self.table.pane, self.target[0], self.modifiers):
+            return
         view = self.target[1]
         y = view.viewport().mapFromGlobal(self.position).y()
         delta = -1 if y < 24 else 1 if y > view.viewport().height() - 24 else 0
@@ -365,8 +392,8 @@ class FileDrag(QObject):
         if kind == QEvent.KeyPress and event.key() == Qt.Key_Escape:
             self.cancel()
             return True
-        if kind in (QEvent.KeyPress, QEvent.KeyRelease) and event.key() in (Qt.Key_Control, Qt.Key_Shift):
-            flag = Qt.ControlModifier if event.key() == Qt.Key_Control else Qt.ShiftModifier
+        if kind in (QEvent.KeyPress, QEvent.KeyRelease) and event.key() in (Qt.Key_Control, Qt.Key_Shift, Qt.Key_Alt):
+            flag = {Qt.Key_Control: Qt.ControlModifier, Qt.Key_Shift: Qt.ShiftModifier, Qt.Key_Alt: Qt.AltModifier}[event.key()]
             modifiers = event.modifiers() | flag if kind == QEvent.KeyPress else event.modifiers() & ~flag
             self.update_position(self.position, modifiers)
             return True
@@ -414,6 +441,7 @@ class FileDrag(QObject):
         self.cleanup()
 
     def release(self, position, modifiers):
+        self.modifiers = modifiers
         action = transfer_action(modifiers, self.move_default, archive=self.archive is not None)
         target = self.target_at(position) if action != Qt.IgnoreAction else None
         if target is None:

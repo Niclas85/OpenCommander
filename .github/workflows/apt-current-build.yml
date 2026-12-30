@@ -50,7 +50,7 @@ jobs:
           set -euo pipefail
           test "$(dpkg --print-architecture)" = "${{ matrix.arch }}"
           package_options=(modern)
-          version='0.3.25~rc15-3~ubuntu24.04.1'
+          version='0.3.25~rc15-4~ubuntu24.04.1'
           if [ "${{ matrix.profile }}" = legacy ]; then
             if [ "${{ matrix.arch }}" = arm64 ]; then
               platform=aarch64
@@ -68,7 +68,7 @@ jobs:
             tar -xzf "$RUNNER_TEMP/python.tar.gz" --strip-components=1 -C "$RUNNER_TEMP/oc-python"
             export PATH="$RUNNER_TEMP/oc-python/bin:$PATH"
             package_options=(legacy "$RUNNER_TEMP/oc-python/lib/python3.12/LICENSE.txt")
-            version='0.3.25~rc15-3~jammy22.04.1'
+            version='0.3.25~rc15-4~jammy22.04.1'
           fi
           bash linux/build.sh
           file="OpenCommander-linux-$(uname -m)"

@@ -282,6 +282,9 @@ def _copy_file(engine, source, target, *, retry_writer):
         saved = dict(source=current, complete=False)
         if stat.S_ISDIR(info.st_mode):
             saved['children'] = children if children is not None else sorted(child.name for child in source.iterdir())
+            if job['roots'][index].get('portable_names'):
+                from .linux_portable_names import portable_names
+                saved['target_names'] = portable_names(saved['children'])
         store.checkpoint(job['id'], index, relative, saved)
     if stat.S_ISLNK(info.st_mode):
         link = os.readlink(source)
@@ -297,13 +300,19 @@ def _copy_file(engine, source, target, *, retry_writer):
         current_children = children if children is not None else sorted(child.name for child in source.iterdir())
         if current_children != saved['children']:
             raise SafetyError(f'Quellordner geändert / Source folder changed: {source}')
+        mapping = saved.get('target_names', {})
+        if mapping:
+            from .linux_portable_names import portable_names
+            if mapping != portable_names(current_children):
+                raise SafetyError('Zielnamen geändert / Destination names changed')
         if exists(target):
-            if is_link(target) or not target.is_dir() or any(child.name not in saved['children'] for child in target.iterdir()):
+            expected_names = {mapping.get(name, name) for name in saved['children']}
+            if is_link(target) or not target.is_dir() or any(child.name not in expected_names for child in target.iterdir()):
                 raise SafetyError(f'Zwischenordner geändert / Partial folder changed: {target}')
         else:
             target.mkdir()
         for name in saved['children']:
-            engine.copy_file(source / name, target / name)
+            engine.copy_file(source / name, target / mapping.get(name, name))
         if 'new_folder' not in job:
             engine.copy_metadata(source, target)
     elif stat.S_ISREG(info.st_mode):
@@ -324,6 +333,10 @@ def _copy_file(engine, source, target, *, retry_writer):
             pending_proof = ((algorithm, expected) if expected is not None and
                              (saved.get('provider_algorithm') != algorithm or saved.get('provider_digest') != expected)
                              else None)
+            # exFAT can preserve a coarse timestamp across same-size edits.
+            # Compare both sides with the checkpoint before publishing a resumed copy.
+            if job['roots'][index].get('exfat_source') and digest_file(engine, source) != saved['digest']:
+                raise SafetyError(f'Quellinhalt seit Pause geändert / Source content changed since pause: {source}')
             verify_saved_file(engine, target, info.st_size, saved['digest'], provider=pending_proof)
             if pending_proof is not None:
                 saved.update(provider_algorithm=algorithm, provider_digest=expected)
@@ -467,7 +480,8 @@ def _copy_file(engine, source, target, *, retry_writer):
                 raise SafetyError('Gespeicherter Download geändert. / Saved download changed.')
             verify_staging_size(engine, job, target, info.st_size)
             engine.copy_metadata(source, target)
-            if saved.get('original_identity') and digest_file(engine, target) != saved['digest']:
+            if ((saved.get('original_identity') or job['roots'][index].get('ntfs_readback'))
+                    and digest_file(engine, target) != saved['digest']):
                 raise SafetyError('Zwischenstand geändert / Partial copy changed')
             if target_algorithm:
                 saved['target_hashes'] = {target_algorithm: digests[target_algorithm].hexdigest()}
@@ -662,7 +676,7 @@ def supports_inventory_source(directory):
     # Inventory reads check the opened file's identity and compare its bytes
     # again before adopting the prefix. They do not require a durable
     # publication receipt on the source volume.
-    return bool(mount and (mount['filesystem'].casefold() in LOCAL_LINK_FILESYSTEMS or is_ntfs_mount(mount)))
+    return bool(mount and (mount['filesystem'].casefold() in LOCAL_LINK_FILESYSTEMS | {'exfat'} or is_ntfs_mount(mount)))
 
 
 def publication_receipt(engine, job, index, stage, target, *, replacing=False):
@@ -786,10 +800,11 @@ def verify_published_copy(engine, job, index, target, relative=Path('.')):
                 raise SafetyError(changed)
             with engine.checking_folder(target, 'destination'):
                 children = {child.name: child for child in target.iterdir()}
-            if set(children) != set(saved['children']):
+            mapping = saved.get('target_names', {})
+            if set(children) != {mapping.get(name, name) for name in saved['children']}:
                 raise SafetyError(changed)
             for name in saved['children']:
-                verify_published_copy(engine, job, index, children[name], relative / name)
+                verify_published_copy(engine, job, index, children[mapping.get(name, name)], relative / name)
         elif stat.S_ISLNK(kind):
             if os.readlink(target) != saved.get('link'):
                 raise SafetyError(changed)
@@ -1414,7 +1429,7 @@ def transfer_error_key(job, error):
         return 'transfer_error_cloud_binding'
     if isinstance(error, OneDriveFolderVerificationPending):
         return 'transfer_error_onedrive_folder_unverified'
-    from .filesystem import remote_filesystem
+    from .filesystem import NTFS_FUSE, remote_filesystem
 
     if isinstance(error, SafetyError) and str(error).startswith(ONLINE_DRIVE_DISCONNECTED):
         return 'transfer_error_connection'
@@ -1433,6 +1448,12 @@ def transfer_error_key(job, error):
             # Mounted providers can map connection, permission or quota
             # failures to the same EIO. Keep the diagnosis conditional.
             return 'transfer_error_remote_io' if error.errno == errno.EIO else 'transfer_error_connection'
+    if sys.platform == 'linux' and error.errno == errno.EIO and affected:
+        for guard in job.get('guards', []):
+            mount = guard.get('mount') or {}
+            if (mount.get('filesystem') in ('ntfs3', 'ntfs', *NTFS_FUSE, 'exfat', 'vfat')
+                    and any(path.is_relative_to(mount['root']) for path in affected)):
+                return 'transfer_error_disk_io'
     return None
 
 
@@ -1744,9 +1765,19 @@ def transfer(engine, identifier):
                             folder = cloud_version['stamp'][2]
                         else:
                             folder = stat.S_ISDIR(native_path(read_source).lstat().st_mode)
-                    target = unique_path(
-                        directory, source.name, component_budget=component_budget, copy_suffix=copy_suffix,
-                        folder=folder)
+                    output_name = source.name
+                    if (sys.platform == 'linux' and not move and not replace and allow_alternate_name
+                            and not (cloud_version or drive_folder or drive_binding or creation or job.get('legacy_staging'))
+                            and (mount := local_copy_mount(directory))):
+                        ntfs = is_ntfs_mount(mount) or mount['filesystem'] == 'ntfs'
+                        if ntfs or mount['filesystem'] in ('vfat', 'exfat'):
+                            from .linux_portable_names import portable_names
+                            root['portable_names'] = True
+                            output_name = portable_names([source.name]).get(source.name, source.name)
+                        if ntfs and folder and job.get('extra_ntfs_checks'):
+                            root['ntfs_readback'] = True
+                    target = unique_path(directory, output_name, component_budget=component_budget,
+                                         copy_suffix=copy_suffix, folder=folder)
                 if job.get('legacy_staging'):
                     stage = Path(job['legacy_staging'])
                     if stage.parent != directory or not stage.name.startswith('.OpenCommanderTransfer-') or is_link(stage) or not stage.is_dir():
@@ -1794,6 +1825,10 @@ def transfer(engine, identifier):
                 raise SafetyError('Invalid copy destination')
             engine.source_tree = source_tree
             if root['status'] == 'copying':
+                if 'exfat_source' not in root and not move and not cloud_version:
+                    root['exfat_source'] = any(
+                        guard['path'] == str(source) and (guard.get('mount') or {}).get('filesystem') == 'exfat'
+                        for guard in job['guards'])
                 if 'track_destination' not in root:
                     root['track_destination'] = has_stable_publication_inode(directory)
                 engine.resuming_copy = (job, index, read_source)

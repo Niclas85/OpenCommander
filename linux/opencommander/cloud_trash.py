@@ -26,6 +26,9 @@ WEBSITES = {'drive': 'https://drive.google.com/drive/trash',
 PROVIDER_NAMES = {'drive': 'Google Drive', 'onedrive': 'OneDrive', 'dropbox': 'Dropbox',
                   'iclouddrive': 'iCloud Drive', 'pcloud': 'pCloud'}
 CHANGED = 'Cloud-Auswahl wurde geändert. Ansicht neu laden. / Cloud selection changed; refresh the view.'
+if sys.platform == 'linux':
+    WEBSITES.update(onedrive='https://onedrive.live.com/recycle',
+                    iclouddrive='https://www.icloud.com/iclouddrive/#/recently_deleted')
 TREE_LIMIT = 100_000
 
 

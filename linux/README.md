@@ -123,12 +123,19 @@ Ordneröffnungen durch den Desktop.
   bis zu zwölf Ordner-Tabs. Strg+T öffnet, Strg+W schliesst und Strg+Tab wechselt
   einen Tab. Die Ordner und die aktive Auswahl kehren beim nächsten Start zurück.
   Bei einem verbundenen Cloud-Ort beginnt der Baum an der Verbindungswurzel.
-  Klappe einen Ordner auf, um seine Unterordner zu laden, oder ziehe direkt
-  auf den gewünschten Ordner im Baum.
+  Klappe einen Ordner auf, um seine Unterordner zu laden.
+  Beim Ziehen in den anderen Bereich ist der dort geöffnete Ordner das Ziel,
+  auch über dem Baum oder der Pfadleiste. Halte Alt gedrückt, um gezielt auf
+  einen Ordner im Baum oder in der Liste abzulegen. Umschalt verschiebt,
+  Strg kopiert.
 - Kopieren, Verschieben, Umbenennen, neue Ordner und wiederherstellbares Entfernen.
 - Drag-and-drop zwischen den Bereichen, in Ordner und aus anderen Desktop-Apps.
   Der Umschalter „Kopieren / Verschieben“ bestimmt die Aktion beim Loslassen per Drag-and-drop. F5 kopiert weiterhin direkt; F6 verschiebt direkt. Nach außen
   werden lokale Datei-URLs als Kopiervorgang angeboten.
+- Mit „NTFS ✓“ in der aufgeklappten Warteschlange aktivierst du für neue
+  Ordnerkopien auf NTFS eine zusätzliche SHA-256-Prüfung. Die App liest
+  die kopierten Dateien vor der Freigabe erneut. Laufende Aufträge behalten
+  ihre ursprüngliche Einstellung.
 - Desktop-Zwischenablage mit URI-Listen und GNOME-/KDE-Ausschneidekennzeichnung.
 - ZIP erstellen, als Verzeichnis durchsuchen und ausgewählte Inhalte entpacken.
   „Entpacken“ erscheint nur bei ausgewählter ZIP-Datei oder im geöffneten Archiv.
@@ -205,8 +212,18 @@ nur Ziele zum Öffnen; ein Klick öffnet den Ort beziehungsweise bindet ihn zuer
 Das Einstellungsfenster ist nicht modal: Dateibereiche und Einstellungen bleiben
 auch während eines Kopiervorgangs gleichzeitig bedienbar.
 
-**Papierkorb** zeigt lokale OpenCommander-Wiederherstellungseinträge mit
-Originalpfad und Zeitpunkt. Zur Wiederherstellung muss das Laufwerk verbunden
+**Entf** bietet Systempapierkorb oder endgültiges Löschen an. Eine gespeicherte
+Auswahl pro Datenträger überspringt die Bestätigung nicht. **Umschalt+Entf**
+fragt direkt nach dem endgültigen Löschen. Die Aktion ist nicht umkehrbar.
+Unterstützte Netzwerkfreigaben verwenden eine private Ablage auf der Freigabe.
+**Orte → Papierkorb** zeigt die OpenCommander-Einträge mit Originalpfad, logischer
+Grösse und Zeitpunkt. Wiederherstellen und endgültiges Löschen unterstützen
+Mehrfachauswahl. Leeren betrifft nur die angezeigten Einträge. Die Bereinigung
+entfernt ausschliesslich verifizierte leere Hilfsordner nach Bestätigung.
+Neue lokale Kopien auf NTFS, exFAT und FAT32 kodieren unzulässige Zeichen,
+beispielsweise `?` als `%3F`. Vorhandene Prozentzeichen werden als `%25`
+gespeichert, um Namenskollisionen zu vermeiden.
+Zur Wiederherstellung muss das Laufwerk verbunden
 sein. Einträge aus dem Cloud-Papierkorb findest du in der Historie. Über
 **Website des Anbieters öffnen** gelangst du zur Wiederherstellung beim Dienst.
 Die Medien- und Textvorschau bietet **In Papierkorb**; nach Bestätigung wird die

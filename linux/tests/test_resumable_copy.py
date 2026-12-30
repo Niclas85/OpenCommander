@@ -2898,3 +2898,98 @@ def test_queued_provider_sync_result_survives_reopen(fixture, monkeypatch, numbe
         assert not (target / 'Grüße 東京 (2).webp').exists()
     assert control.read_bytes() == b'existing content'
     assert original.read_bytes() == b'synthetic provider payload'
+
+
+@pytest.mark.skipif(not hasattr(os, 'O_TMPFILE'), reason='Linux anonymous staging')
+def test_exfat_first_small_file_staged_before_inventory_finishes(fixture, monkeypatch):
+    from opencommander import resumable_copy
+    engine, source, target = fixture
+    mount = resumable_copy.local_copy_mount
+    monkeypatch.setattr(resumable_copy, 'local_copy_mount',
+                        lambda path: dict(filesystem='exfat') if path == source else mount(path))
+    for name in ('a', 'b'):
+        (source / name).write_bytes(name.encode())
+    job = engine.transfers.create([source], target, 'keep', guards_for([source, target]))
+    seen = []
+
+    def observe(metrics):
+        if metrics['phase'] == 'planning' and metrics['scanned_files'] == 1 and not seen:
+            path, future = next(iter(engine.early_copy.pending.items()))
+            result = future.result(timeout=3)
+            if result is None:
+                pytest.skip('filesystem lacks anonymous staging')
+            assert not list(target.iterdir())
+            seen.append((path.name, os.fstat(result[0].fileno()).st_ino))
+
+    engine.metrics_report = observe
+    run(engine, job)
+    name, inode = seen[0]
+    assert (target / source.name / name).stat().st_ino == inode
+    for path in source.iterdir():
+        assert (target / source.name / path.name).read_bytes() == path.read_bytes()
+
+
+@pytest.mark.parametrize('changed', [False, True])
+def test_exfat_resume_rechecks_completed_source_and_target(fixture, monkeypatch, changed):
+    from opencommander import resumable_copy
+    engine, source, target = fixture
+    first = source / 'a'
+    first.write_bytes(b'One')
+    (source / 'b').write_bytes(b'b' * 2097152)
+    actual = resumable_copy.mount_identity
+
+    def mount(path):
+        current = actual(path)
+        return dict(current, filesystem='exfat') if Path(path) == source else current
+
+    monkeypatch.setattr(resumable_copy, 'mount_identity', mount)
+    guards = [dict(path=str(path), mount=mount(path)) for path in (source, target)]
+    job = engine.transfers.create([source], target, 'keep', guards)
+    pause_after_block(engine, 'b')
+    with pytest.raises(Cancelled):
+        run(engine, job)
+    resumed = FileEngine(engine.state_dir)
+    saved = resumed.transfers.get(job['id'])
+    assert resumed.transfers.file(job['id'], 0, 'a')['complete']
+    phases = []
+    resumed.metrics_report = lambda metrics: phases.append(metrics['phase'])
+    if changed:
+        stamp = first.stat()
+        first.write_bytes(b'Two')
+        os.utime(first, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+        with pytest.raises(SafetyError, match='Source content changed'):
+            run(resumed, saved)
+        assert not (target / source.name).exists()
+    else:
+        run(resumed, saved)
+        assert phases[0] == 'resuming' and 'planning' not in phases
+        for item in source.iterdir():
+            assert item.read_bytes() == (target / source.name / item.name).read_bytes()
+
+
+@pytest.mark.parametrize('enabled', [False, True])
+def test_ntfs_optional_readback_saved_per_job(fixture, monkeypatch, enabled):
+    from opencommander import early_copy, resumable_copy
+    engine, source, target = fixture
+    (source / 'test.txt').write_bytes(b'NTFS')
+    mount = resumable_copy.mount_identity
+
+    def mounted(path):
+        return dict(root=str(target), filesystem='ntfs3', device='qa') if Path(path) == target else mount(path)
+
+    monkeypatch.setattr(resumable_copy, 'mount_identity', mounted)
+    monkeypatch.setattr(early_copy, 'mount_identity', mounted)
+    guards = [dict(path=str(path), mount=mounted(path)) for path in (source, target)]
+    job = engine.transfers.create([source], target, 'keep', guards, extra_ntfs_checks=enabled)
+    reads = []
+    digest = resumable_copy.digest_file
+
+    def observe(engine, path, *args, **kwargs):
+        if target in path.parents:
+            reads.append(path.name)
+        return digest(engine, path, *args, **kwargs)
+
+    monkeypatch.setattr(resumable_copy, 'digest_file', observe)
+    run(FileEngine(engine.state_dir), job)
+    assert reads == (['test.txt'] if enabled else [])
+    assert (target / source.name / 'test.txt').read_bytes() == b'NTFS'
