@@ -2606,6 +2606,7 @@ class FileCell: UITableViewCell {
             smbGeneration.map { "\($0.uuidString):\(version)" as NSString } ?? (version as NSString)
         }
         let isRemote = entry.thumbnailIsOnRemoteStorage
+        let localVideo = entry.localVideoThumbnail
         let queue = ThumbnailWorkQueue.fileList(isRemote: isRemote)
         thumbnailJob = (id, queue)
         queue.enqueue(id, isMountedRemote: isRemote) { [weak self] in
@@ -2618,7 +2619,7 @@ class FileCell: UITableViewCell {
             // Filesystem metadata can block when a mount becomes unavailable.
             @MainActor func versionIsCurrent(_ expected: String, notifyChange: Bool = true) async -> Bool {
                 let currentVersion = await Task.detached(priority: .utility) {
-                    LocalThumbnailCacheKey.read(at: url, listedSize: size) as String?
+                    LocalThumbnailCacheKey.read(at: url, listedSize: size, localVideo: localVideo) as String?
                 }.value
                 if notifyChange, isRemote, let currentVersion, currentVersion != expected,
                    !Task.isCancelled, self?.thumbnailJob?.id == id {
@@ -2664,14 +2665,20 @@ class FileCell: UITableViewCell {
             } else {
                 input = (url, version)
             }
-            let request = QLThumbnailGenerator.Request(fileAt: input.url, size: CGSize(width: 48, height: 48), scale: 1, representationTypes: .thumbnail)
-            self?.thumbnailRequest = request
-            guard let representation = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request),
-                  !Task.isCancelled, await versionIsCurrent(input.version),
+            let image: UIImage
+            if localVideo, let frame = await LocalVideoThumbnail.frame(at: input.url) {
+                image = UIImage(cgImage: frame)
+            } else {
+                guard !Task.isCancelled, self?.thumbnailJob?.id == id else { return }
+                let request = QLThumbnailGenerator.Request(fileAt: input.url, size: CGSize(width: 48, height: 48), scale: 1, representationTypes: .thumbnail)
+                self?.thumbnailRequest = request
+                guard let representation = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request) else { return }
+                image = representation.uiImage
+            }
+            guard !Task.isCancelled, await versionIsCurrent(input.version),
                   !Task.isCancelled, let self, self.thumbnailJob?.id == id else { return }
-            let image = representation.uiImage
             if smbGeneration != nil { entry.rememberVerifiedSMBThumbnailVersion(input.version) }
-            Self.thumbnails.setObject(image, forKey: cacheKey(for: input.version), cost: 48 * 48 * 4)
+            Self.thumbnails.setObject(image, forKey: cacheKey(for: input.version), cost: localVideo ? 96 * 96 * 4 : 48 * 48 * 4)
             self.thumbnailView.image = image
             self.iconView.isHidden = true
         }

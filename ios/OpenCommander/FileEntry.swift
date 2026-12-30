@@ -76,6 +76,7 @@ class FileEntry: Hashable, Equatable {
     private var listingSymbolicLink: Bool?
     // Thumbnail requests must not turn a failed/unknown size into zero bytes.
     var thumbnailInputSize: Int64? { listingSize }
+    private(set) var localVideoThumbnail = false
     private(set) var thumbnailCacheKey: NSString?
     private(set) var smbThumbnailGeneration: UUID?
     private(set) var thumbnailIsOnRemoteStorage = false
@@ -109,7 +110,8 @@ class FileEntry: Hashable, Equatable {
             if ThumbnailInputPolicy.permitsFileList(size: listingSize, isImage: type?.conforms(to: .image) == true,
                                                    isVideo: type?.conforms(to: .movie) == true,
                                                    isRemote: thumbnailIsOnRemoteStorage) {
-                thumbnailCacheKey = LocalThumbnailCacheKey.read(at: url, listedSize: listingSize)
+                localVideoThumbnail = !thumbnailIsOnRemoteStorage && type?.conforms(to: .movie) == true
+                thumbnailCacheKey = LocalThumbnailCacheKey.read(at: url, listedSize: listingSize, localVideo: localVideoThumbnail)
                 self.smbThumbnailGeneration = smbThumbnailGeneration
             }
         }

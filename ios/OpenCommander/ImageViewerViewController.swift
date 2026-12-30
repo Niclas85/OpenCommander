@@ -42,6 +42,10 @@ final class ImageViewerViewController: UIViewController {
     private var readCancellation: FileOperationCancellation?
     private var vectorPreviewRequest: QLThumbnailGenerator.Request?
     private let playerController = AVPlayerViewController()
+#if targetEnvironment(macCatalyst)
+    private lazy var transport = VideoTransport(controller: playerController) { [weak self] in self?.togglePlayback() }
+    private var playerBottom: NSLayoutConstraint!
+#endif
     private var playerStatus: NSKeyValueObservation?
     private var playbackFiles: PreviewTemporaryFiles?
     private var playbackDownload: PreviewDownloadLifetime?
@@ -202,9 +206,20 @@ final class ImageViewerViewController: UIViewController {
         playerController.view.accessibilityIdentifier = "MediaPlayback"
         playerController.view.translatesAutoresizingMaskIntoConstraints = false
         view.insertSubview(playerController.view, aboveSubview: imageView)
+        let bottom = playerController.view.bottomAnchor.constraint(equalTo: imageView.bottomAnchor)
+#if targetEnvironment(macCatalyst)
+        playerBottom = bottom
+        transport.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(transport)
+        NSLayoutConstraint.activate([
+            transport.bottomAnchor.constraint(equalTo: imageView.bottomAnchor),
+            transport.leadingAnchor.constraint(equalTo: imageView.leadingAnchor),
+            transport.trailingAnchor.constraint(equalTo: imageView.trailingAnchor),
+            transport.heightAnchor.constraint(equalToConstant: 44)])
+#endif
         NSLayoutConstraint.activate([
             playerController.view.topAnchor.constraint(equalTo: imageView.topAnchor),
-            playerController.view.bottomAnchor.constraint(equalTo: imageView.bottomAnchor),
+            bottom,
             playerController.view.leadingAnchor.constraint(equalTo: imageView.leadingAnchor),
             playerController.view.trailingAnchor.constraint(equalTo: imageView.trailingAnchor)])
         playerController.didMove(toParent: self)
@@ -291,6 +306,10 @@ final class ImageViewerViewController: UIViewController {
 
     @objc private func retryImage() { showCurrentImage() }
     private func stopPlayback() {
+#if targetEnvironment(macCatalyst)
+        transport.detach()
+        playerBottom?.constant = 0
+#endif
         playerController.player?.pause()
         playerController.player = nil
         playerStatus = nil
@@ -508,6 +527,7 @@ final class ImageViewerViewController: UIViewController {
                     self.setLoadingIndicator(visible: false)
                     self.imageView.image = image
                 case .success(.playback(let url, let files)):
+                    let isVideo = entry.mimeType().hasPrefix("video/")
                     let item = AVPlayerItem(url: url)
                     let player = AVPlayer(playerItem: item)
                     self.playerController.player = player
@@ -523,6 +543,12 @@ final class ImageViewerViewController: UIViewController {
                             switch item.status {
                             case .readyToPlay:
                                 self.setLoadingIndicator(visible: false)
+#if targetEnvironment(macCatalyst)
+                                if isVideo {
+                                    self.transport.attach(player)
+                                    self.playerBottom.constant = self.transport.isHidden ? 0 : -44
+                                }
+#endif
                                 self.playerController.view.isHidden = false
                             case .failed:
                                 self.stopPlayback()
@@ -566,3 +592,152 @@ final class ImageViewerViewController: UIViewController {
         }
     }
 }
+
+#if targetEnvironment(macCatalyst)
+/// Track clicks and drags share a coordinate system, including the two ends.
+/// VoiceOver and keyboard adjustments still use UISlider's valueChanged event.
+private final class VideoTimeline: UISlider {
+    private func update(_ touch: UITouch) {
+        let track = trackRect(forBounds: bounds)
+        guard track.width > 0 else { return }
+        let x = (touch.location(in: self).x - track.minX) / track.width
+        let fraction = Float(min(1, max(0, x)))
+        guard fraction != value else { return }
+        value = fraction
+        sendActions(for: .valueChanged)
+    }
+    override func beginTracking(_ touch: UITouch, with event: UIEvent?) -> Bool {
+        update(touch)
+        return true
+    }
+    override func continueTracking(_ touch: UITouch, with event: UIEvent?) -> Bool {
+        update(touch)
+        return true
+    }
+    override func endTracking(_ touch: UITouch?, with event: UIEvent?) {
+        if let touch { update(touch) }
+    }
+}
+
+private final class VideoTransport: UIStackView {
+    private let timeline = VideoTimeline()
+    private let position = UILabel(), length = UILabel()
+    private let play = UIButton(type: .system), sound = UIButton(type: .system)
+    private let controls = UIButton(type: .system)
+    private weak var controller: AVPlayerViewController?
+    private var observation: (player: AVPlayer, token: Any)?
+    private var seekID: UUID?
+    private let german = L10n.resolvedLanguage(L10n.currentLanguage) == "de"
+
+    init(controller: AVPlayerViewController, toggle: @escaping () -> Void) {
+        super.init(frame: .zero)
+        self.controller = controller
+        isHidden = true
+        backgroundColor = .black
+        tintColor = .white
+        alignment = .center
+        spacing = 8
+        isLayoutMarginsRelativeArrangement = true
+        directionalLayoutMargins = .init(top: 0, leading: 8, bottom: 0, trailing: 8)
+        semanticContentAttribute = .forceLeftToRight
+        for label in [position, length] {
+            label.font = .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
+            label.textColor = .white
+            label.setContentCompressionResistancePriority(.required, for: .horizontal)
+        }
+        for button in [play, sound, controls] {
+            button.widthAnchor.constraint(equalToConstant: 32).isActive = true
+            button.heightAnchor.constraint(equalToConstant: 36).isActive = true
+        }
+        play.accessibilityIdentifier = "VideoPlayPause"
+        play.addAction(UIAction { _ in toggle() }, for: .touchUpInside)
+        sound.addAction(UIAction { [weak self] _ in
+            self?.controller?.player?.isMuted.toggle()
+            self?.refresh()
+        }, for: .touchUpInside)
+        controls.addAction(UIAction { [weak self] _ in
+            guard let self, let controller = self.controller else { return }
+            self.useSystemControls(!controller.showsPlaybackControls)
+        }, for: .touchUpInside)
+        timeline.semanticContentAttribute = .forceLeftToRight
+        timeline.accessibilityIdentifier = "VideoTimeline"
+        timeline.accessibilityLabel = german ? "Wiedergabeposition" : "Playback position"
+        timeline.minimumTrackTintColor = .systemBlue
+        timeline.maximumTrackTintColor = .darkGray
+        timeline.addTarget(self, action: #selector(seek), for: .valueChanged)
+        [play, position, timeline, length, sound, controls].forEach(addArrangedSubview)
+    }
+    required init(coder: NSCoder) { fatalError() }
+
+    private func useSystemControls(_ system: Bool) {
+        controller?.showsPlaybackControls = system
+        for item in [play, position, timeline, length, sound] { item.isHidden = system }
+        controls.setImage(UIImage(systemName: system ? "slider.horizontal.3" : "ellipsis.circle"), for: .normal)
+        controls.accessibilityLabel = system ? (german ? "Zeitleiste" : "Timeline")
+            : (german ? "Systemsteuerung für Video" : "System video controls")
+    }
+
+    func attach(_ player: AVPlayer) {
+        guard observation?.player !== player else { return }
+        detach()
+        guard let seconds = player.currentItem?.duration.seconds, seconds.isFinite, seconds > 0 else { return }
+        useSystemControls(false)
+        isHidden = false
+        let token = player.addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 5), queue: .main) {
+            [weak self, weak player] _ in
+            guard let self, let player, self.observation?.player === player else { return }
+            self.refresh()
+        }
+        observation = (player, token)
+        refresh()
+    }
+
+    func detach() {
+        if let observation { observation.player.removeTimeObserver(observation.token) }
+        observation = nil
+        timeline.value = 0
+        position.text = "00:00"
+        timeline.accessibilityValue = position.text
+        seekID = nil
+        isHidden = true
+    }
+    deinit {
+        if let observation { observation.player.removeTimeObserver(observation.token) }
+    }
+
+    private func refresh() {
+        guard let player = observation?.player, let duration = player.currentItem?.duration.seconds,
+              duration.isFinite, duration > 0 else { return }
+        let paused = player.timeControlStatus == .paused
+        play.setImage(UIImage(systemName: paused ? "play.fill" : "pause.fill"), for: .normal)
+        play.accessibilityLabel = paused ? (german ? "Abspielen" : "Play") : "Pause"
+        sound.setImage(UIImage(systemName: player.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill"), for: .normal)
+        sound.accessibilityLabel = player.isMuted ? (german ? "Ton an" : "Unmute") : (german ? "Ton aus" : "Mute")
+        length.text = MediaPlaybackPolicy.timeLabel(duration)
+        let now = player.currentTime().seconds
+        // Catalyst's native slider tracking flag can remain set after a
+        // custom track click. Only an outstanding seek owns the position.
+        guard seekID == nil, now.isFinite else { return }
+        timeline.value = Float(now / duration)
+        position.text = MediaPlaybackPolicy.timeLabel(now)
+        timeline.accessibilityValue = position.text
+    }
+
+    @objc private func seek() {
+        guard let player = observation?.player, let item = player.currentItem,
+              let seconds = MediaPlaybackPolicy.seekTime(fraction: Double(timeline.value), duration: item.duration.seconds) else { return }
+        position.text = MediaPlaybackPolicy.timeLabel(seconds)
+        timeline.accessibilityValue = position.text
+        let id = UUID()
+        seekID = id
+        player.seek(to: CMTime(seconds: seconds, preferredTimescale: 600),
+                    toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
+            DispatchQueue.main.async {
+                guard let self, self.seekID == id else { return }
+                self.seekID = nil
+                self.refresh()
+            }
+        }
+    }
+}
+#endif

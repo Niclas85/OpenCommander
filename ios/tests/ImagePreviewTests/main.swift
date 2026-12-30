@@ -17,6 +17,17 @@ for position in [-1.0, .nan, .infinity] { precondition(!MediaPlaybackPolicy.shou
 precondition(!MediaPlaybackPolicy.shouldRestart(position: 0, duration: 0.01))
 precondition(MediaPlaybackPolicy.shouldRestart(position: 0.00995, duration: 0.01))
 print("PASS playback replay policy: end/tolerance, short media, normal pause, unknown/invalid duration")
+for (fraction, expected) in [(-1.0, 0.0), (0.25, 45), (0.5, 90), (0.75, 135), (1.2, 180)] {
+    precondition(MediaPlaybackPolicy.seekTime(fraction: fraction, duration: 180) == expected)
+}
+for invalid in [Double.nan, .infinity, -.infinity] {
+    precondition(MediaPlaybackPolicy.seekTime(fraction: invalid, duration: 180) == nil)
+    precondition(MediaPlaybackPolicy.seekTime(fraction: 0.5, duration: invalid) == nil)
+}
+precondition(MediaPlaybackPolicy.seekTime(fraction: 0.5, duration: 0) == nil)
+precondition(MediaPlaybackPolicy.timeLabel(90) == "01:30")
+precondition(MediaPlaybackPolicy.timeLabel(3661.4) == "1:01:01")
+print("PASS video timeline seeks, boundaries and time formatting")
 let fixture = fm.temporaryDirectory.appendingPathComponent("OpenCommander-ImageTests-" + UUID().uuidString)
 try fm.createDirectory(at: fixture, withIntermediateDirectories: true)
 defer { if !CommandLine.arguments.contains("--keep-fixture") { try? fm.removeItem(at: fixture) } }
@@ -509,6 +520,23 @@ print("PASS decoder output dimension clamps excessive and negative requests")
 }
 try await verifyThumbnailScheduling()
 
+do {
+    let largeVideo = fixture.appendingPathComponent("large.mp4")
+    let bytes = ThumbnailInputPolicy.maximumBytes + 1
+    try Data().write(to: largeVideo)
+    let handle = try FileHandle(forWritingTo: largeVideo)
+    try handle.truncate(atOffset: UInt64(bytes))
+    try handle.close()
+    precondition(ThumbnailInputPolicy.permitsFileList(size: bytes, isImage: false, isVideo: true, isRemote: false))
+    precondition(!ThumbnailInputPolicy.permitsFileList(size: bytes, isImage: false, isVideo: true, isRemote: true))
+    precondition(!ThumbnailInputPolicy.permitsFileList(size: -1, isImage: false, isVideo: true, isRemote: false))
+    precondition(LocalThumbnailCacheKey.read(at: largeVideo, listedSize: bytes, localVideo: true) != nil)
+    precondition(LocalThumbnailCacheKey.read(at: largeVideo, listedSize: bytes) == nil)
+    let link = fixture.appendingPathComponent("alias.mp4")
+    try fm.createSymbolicLink(at: link, withDestinationURL: largeVideo)
+    precondition(LocalThumbnailCacheKey.read(at: link, listedSize: bytes, localVideo: true) == nil)
+    print("PASS large local video keys without relaxing image, remote or symlink guards")
+}
 let thumbnailBoundary = ThumbnailInputPolicy.maximumBytes
 precondition(ThumbnailInputPolicy.permitsFileList(size: thumbnailBoundary, isImage: true, isVideo: false, isRemote: true))
 precondition(!ThumbnailInputPolicy.permitsFileList(size: thumbnailBoundary + 1, isImage: true, isVideo: false, isRemote: true))

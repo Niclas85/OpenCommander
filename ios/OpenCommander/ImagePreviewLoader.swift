@@ -1,5 +1,6 @@
 import Foundation
 import ImageIO
+import AVFoundation
 import UniformTypeIdentifiers
 import Darwin
 
@@ -71,9 +72,44 @@ enum BoundedTextPreviewLoader {
 }
 
 enum MediaPlaybackPolicy {
+    static func seekTime(fraction: Double, duration: Double) -> Double? {
+        guard fraction.isFinite, duration.isFinite, duration > 0 else { return nil }
+        return min(1, max(0, fraction)) * duration
+    }
+
+    static func timeLabel(_ seconds: Double) -> String {
+        guard seconds.isFinite, seconds >= 0, seconds < Double(Int32.max) else { return "–:––" }
+        let total = Int(seconds)
+        let minutes = String(format: "%02d:%02d", total / 60 % 60, total % 60)
+        return total < 3600 ? minutes : "\(total / 3600):" + minutes
+    }
+
     static func shouldRestart(position: Double, duration: Double) -> Bool {
         guard position.isFinite, duration.isFinite, position >= 0, duration > 0 else { return false }
         return position >= duration - min(0.05, duration * 0.01)
+    }
+}
+
+enum LocalVideoThumbnail {
+    static func frame(at url: URL) async -> CGImage? {
+        guard url.isFileURL, !Task.isCancelled else { return nil }
+        let asset = AVURLAsset(url: url)
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: 96, height: 96)
+        return await withTaskCancellationHandler {
+            let duration = (try? await asset.load(.duration))?.seconds ?? 0
+            let sample = min(3, max(0, duration * 0.1))
+            for seconds in [sample, 0] {
+                guard !Task.isCancelled else { return nil }
+                if let frame = try? await generator.image(at: CMTime(seconds: seconds, preferredTimescale: 600)) {
+                    return frame.image
+                }
+            }
+            return nil
+        } onCancel: {
+            generator.cancelAllCGImageGeneration()
+        }
     }
 }
 
@@ -82,22 +118,25 @@ enum ThumbnailInputPolicy {
     static func permits(size: Int64) -> Bool { size >= 0 && size <= maximumBytes }
 
     static func permitsFileList(size: Int64, isImage: Bool, isVideo: Bool, isRemote: Bool) -> Bool {
-        permits(size: size) && (isImage || (isVideo && !isRemote))
+        // Only the local video path reads individual frames without a snapshot.
+        if isVideo { return !isRemote && size > 0 }
+        return isImage && permits(size: size)
     }
 }
 
 enum LocalThumbnailCacheKey {
     // A replacement can retain the original name, length and modification time.
     // Include filesystem identity and change time without opening the image.
-    static func read(at url: URL, listedSize: Int64) -> NSString? {
+    static func read(at url: URL, listedSize: Int64, localVideo: Bool = false) -> NSString? {
         var info = stat()
         guard url.isFileURL, lstat(url.path, &info) == 0, info.st_size == listedSize else { return nil }
-        return key(for: info, at: url)
+        return key(for: info, at: url, localVideo: localVideo)
     }
 
-    static func key(for info: stat, at url: URL) -> NSString? {
+    static func key(for info: stat, at url: URL, localVideo: Bool = false) -> NSString? {
         guard info.st_mode & S_IFMT == S_IFREG, info.st_ino != 0,
-              ThumbnailInputPolicy.permits(size: info.st_size) else { return nil }
+              localVideo ? (info.st_size > 0 && info.st_flags & UInt32(SF_DATALESS) == 0)
+                         : ThumbnailInputPolicy.permits(size: info.st_size) else { return nil }
         let identity = "\(info.st_dev):\(info.st_ino):\(info.st_size)"
         let modified = "\(info.st_mtimespec.tv_sec):\(info.st_mtimespec.tv_nsec)"
         let changed = "\(info.st_ctimespec.tv_sec):\(info.st_ctimespec.tv_nsec)"
