@@ -2,6 +2,7 @@
 from datetime import datetime
 import hashlib
 import os
+import re
 from pathlib import Path
 import stat
 from urllib.parse import quote_from_bytes
@@ -214,7 +215,36 @@ def put(source):
         return target, dict(info=str(info), data=data.decode(), mount=mount)
 
 
-def verify_receipt(record):
+def legacy_snap_restore(record, source, target, root, info):
+    """Recognize revision 7 only for restore after a verified local snapshot."""
+    saved = record['system_trash']['mount']
+    if (not snap_trash() or set(saved) != {'root', 'filesystem', 'device'}
+            or saved['root'] != '' or saved['filesystem'] != ''
+            or not re.fullmatch(r'statx:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}:[1-9][0-9]*',
+                                str(saved['device']))
+            or record.get('snapshot_version', 1) != 1 or not record.get('snapshot')
+            or not source.is_absolute() or '..' in source.parts or protected(source)
+            or source.parent.resolve() != source.parent or exists(source)):
+        return False
+
+    # The old mount ID belongs to a previous namespace. Require the original
+    # private receipt and reject directories created after that receipt.
+    stamp = publication_identity(info)
+    if not stamp or info.lstat().st_uid != os.getuid():
+        return False
+    locations = snap_locations(root, source)
+    if any(device != stamp[0] or created > stamp[2] for device, _, created in locations):
+        return False
+    if any(confined_mount_id(path, follow=False) != confined_mount_id(root, follow=False)
+           for path in (info, target)):
+        return False
+    data = record['system_trash']['data']
+    prefix = f'[Trash Info]\nPath={quote_from_bytes(os.fsencode(source))}\nDeletionDate='
+    return data.startswith(prefix) and bool(re.fullmatch(
+        r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\n', data[len(prefix):]))
+
+
+def verify_receipt(record, *, verified_restore=False):
     source, target = Path(record['source']), Path(record['destination'])
     receipt = record['system_trash']
     root, _ = trash_root(source)
@@ -222,6 +252,8 @@ def verify_receipt(record):
     saved = receipt['mount']
     if 'snap_locations' in saved:
         matches = snap_trash() and saved['snap_locations'] == snap_locations(root, source)
+    elif verified_restore and snap_trash():
+        matches = legacy_snap_restore(record, source, target, root, info)
     else:
         matches = same_volume(saved, mount_identity(root))
     if (target.parent != root / 'files' or str(info) != receipt['info']

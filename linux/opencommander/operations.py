@@ -1436,7 +1436,7 @@ class FileEngine:
                         raise UndoConflict('undo_source_occupied', source)
                     if record.get('system_trash') and sys.platform == 'linux':
                         from .linux_trash import verify_receipt
-                        metadata = verify_receipt(record)
+                        metadata = verify_receipt(record, verified_restore=has_local_proof and operation['label'] == 'trash')
                         source.parent.mkdir(parents=True, exist_ok=True)
                         rename_new(target, source, allow_provider_fallback=False)
                         metadata.unlink()

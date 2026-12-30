@@ -247,3 +247,62 @@ def test_snap_trash_across_mount_namespaces(local, monkeypatch, tmp_path):
     assert not item.exists()
     engine.undo(op['id'])
     assert item.read_bytes() == b'restart'
+
+
+def test_snap_revision7_restore_only(local, monkeypatch, tmp_path):
+    engine, folder = local
+    common = tmp_path / 'common'
+    common.mkdir()
+    monkeypatch.setenv('SNAP_NAME', 'opencommander')
+    monkeypatch.setenv('SNAP_USER_COMMON', str(common))
+    monkeypatch.setattr(trash, 'confined_mount_id', lambda path, **kw: 22)
+    source = folder / 'déjà #7'
+    source.mkdir()
+    (source / 'nested').write_bytes(b'original')
+    op = engine.trash([source], desktop=True)
+    record = op['records'][0]
+    record['system_trash']['mount'] = dict(root='', filesystem='',
+        device='statx:abcde012-1234-4321-8123-123456789abc:11')
+    engine.save()
+    engine = FileEngine(engine.state_dir)
+    op = engine.history[0]
+    record = op['records'][0]
+    with pytest.raises(trash.UndoConflict):
+        trash.purge(engine, op, record)
+    source.mkdir()
+    with pytest.raises(trash.UndoConflict):
+        engine.undo(op['id'])
+    source.rmdir()
+    engine.undo(op['id'])
+    assert (source / 'nested').read_bytes() == b'original'
+    assert not Path(record['system_trash']['info']).exists()
+
+
+@pytest.mark.parametrize('case', ['changed', 'receipt', 'directory', 'unknown_format'])
+def test_snap_revision7_refuses_unverified_restore(local, monkeypatch, tmp_path, case):
+    engine, folder = local
+    common = tmp_path / 'common'
+    common.mkdir()
+    monkeypatch.setenv('SNAP_NAME', 'opencommander')
+    monkeypatch.setenv('SNAP_USER_COMMON', str(common))
+    monkeypatch.setattr(trash, 'confined_mount_id', lambda path, **kw: 22)
+    source = folder / 'test'
+    source.write_bytes(b'original')
+    op = engine.trash([source], desktop=True)
+    record = op['records'][0]
+    receipt = record['system_trash']
+    receipt['mount'] = dict(root='', filesystem='', device='statx:abcde012-1234-4321-8123-123456789abc:11')
+    target = Path(record['destination'])
+    if case == 'changed':
+        target.write_bytes(b'modified')
+    elif case == 'receipt':
+        Path(receipt['info']).write_text('incomplete')
+    elif case == 'directory':
+        identity = trash.publication_identity
+        monkeypatch.setattr(trash, 'publication_identity',
+                            lambda path: [1, 2, 3] if path == folder else identity(path))
+    else:
+        receipt['mount']['device'] = 'unknown'
+    with pytest.raises(trash.UndoConflict):
+        engine.undo(op['id'])
+    assert not source.exists() and target.exists() and Path(receipt['info']).exists()
