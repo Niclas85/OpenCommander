@@ -4,34 +4,34 @@ Hash: SHA256
 Architectures: amd64 arm64
 Codename: noble
 Components: main
-Date: Thu, 24 Dec 2026 15:15:30 +0000
+Date: Wed, 30 Dec 2026 07:35:49 +0000
 Label: OpenCommander Preview
 Origin: OpenCommander
 Suite: noble
 MD5Sum:
- bbb8fdf17200e7225eef7a85bafacd44             3446 main/binary-amd64/Packages
- 66681ecbb029813db63b07c04f960a02             1272 main/binary-amd64/Packages.gz
- a8c9ce774c48705135236d5b50e717eb             1731 main/binary-arm64/Packages
- 6ad457abe5e9679627594445deae1b62              877 main/binary-arm64/Packages.gz
+ 4a8f8023142e4f1693f7a30957421f2a             5206 main/binary-amd64/Packages
+ b67336ba9b5b02d8aea43d832e257678             1713 main/binary-amd64/Packages.gz
+ 3cdde6af9edbc94ed3a6d69d9135f4a6             3491 main/binary-arm64/Packages
+ 9d96b8bdf9a00f4256990298c923808a             1288 main/binary-arm64/Packages.gz
 SHA1:
- 9dd04b335f853b7b200a9a63629b0a24204c9ebf             3446 main/binary-amd64/Packages
- 719a135036aadaafcd218917e718e064c6869101             1272 main/binary-amd64/Packages.gz
- 0902dfd111df8bf109bf925e98af4f94f2d99477             1731 main/binary-arm64/Packages
- d0a02035f30714a680467a57d280f15472976f2d              877 main/binary-arm64/Packages.gz
+ 8876bf3f97d7e72f6b073e345bd464561972992d             5206 main/binary-amd64/Packages
+ be75a72d972bbebb49f55c024b314113985d4fe7             1713 main/binary-amd64/Packages.gz
+ fcad4f273e72b796266886ad8b619a07300d07b9             3491 main/binary-arm64/Packages
+ 4b0fd0efe46a869bf757b336c02bcc5a670be0f0             1288 main/binary-arm64/Packages.gz
 SHA256:
- d9d6166083f92584ebcdf6167df40a959500aa1f2e395154ff86f94c7740f468             3446 main/binary-amd64/Packages
- 2407c75a2de6a6993aa02206fa51aba84b768dbc66cc5aca8e0daf0be0c9fc06             1272 main/binary-amd64/Packages.gz
- 8649aa4f78151496aebd52fa570d0d51878c100064935c46e47263fc7f3b0c06             1731 main/binary-arm64/Packages
- d10f646a34c56ba69083792e064e1311cb86909904017b8c2f2653357fea721d              877 main/binary-arm64/Packages.gz
+ 909948405e38e1e6e66f1bc1f90811993b55c66cdbc60b90429c41282ebe69c8             5206 main/binary-amd64/Packages
+ 25b4157a16e06b30e88738fb999c2a8cf79e34d7fae3818e83e6bbb02369b64f             1713 main/binary-amd64/Packages.gz
+ 63751d5fca541bd1ba7b54834aff903d385237f0e1968cbaca9a15af7ad0bd78             3491 main/binary-arm64/Packages
+ 2c02cf7fcd184357c8ef888a262273c5d41ad22153d82de66c2aa0e58fd552fe             1288 main/binary-arm64/Packages.gz
 SHA512:
- 6d2f6d564ed87bf278b21a5c5217195d29455b751e887f8a533a86ecbeb251dd696fa21a7b65357081eb65625c2add445c5ab7320fd2022eec4ee5206a5a79a4             3446 main/binary-amd64/Packages
- 947106dd2b28cd9ca5e17cce45b4f94229de15286f7f270602d3365fdfdaa2cae4a9e5667925b6d9c2779a459eb3a8fc10886f29251fb4c4a6df12666432a2d9             1272 main/binary-amd64/Packages.gz
- 8e313571569d4f5dbaeaa66cf3b69f38a6a74c10d0971c236fbfa3912c8ed6026502b12089ddb7d7c26c1ceb0f0fec2234883c3b0ab2a69f4b80d73d00c705e5             1731 main/binary-arm64/Packages
- 9948676aa417440f20fd0ff7d6532dde981433311f6ddf8c6306052cdeedca13b6d2138ba2bc43e8aec8446a11beca36ebe5e7c59ff97a35ec617fb611fa8098              877 main/binary-arm64/Packages.gz
+ 64d6bc27878d495c28a2bcc857ac752c18cfae6ae04736d6cae425795df4752a001c99f877e4e670afe1104f79a63f3a176a792635d1c5af118b48a881ee750d             5206 main/binary-amd64/Packages
+ 8131d3ba597231fe120731719b4f77d2029c8e25726423a04ae67e43cb353bb3ef9521dbd6f44401fa09ba05baf57310a2f1e6c23ee936dcd90154120f40aeae             1713 main/binary-amd64/Packages.gz
+ 223dcd4e876d1f000015194b924b9611b01a5a7344086eb86be7df1c5217035f59b432e8612b1d35ef7261be92150a2787c0d89aca6e38658a7227f3bb12ee95             3491 main/binary-arm64/Packages
+ 0b0edd930803678c1fab672dd0461edc1661e727ff7edb2c70afd47b7764170be9c51c3cac9fec1565884aadd6b7a40e53ccf1920fadf5c14584e90327aa2d8f             1288 main/binary-arm64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYIAB0WIQTnNGvpcFAQ1S3qD9QwL1EhIMoQCgUCay03EgAKCRAwL1EhIMoQ
-CivyAQDdhmavlLGWGOAK6ofPRkD+zqusv5wfd7ZEvKkPa73G7gD/Xgv3DwJjOfdo
-j+UEX5JgRUaw/SGuF467bFLKtOnTLQc=
-=Z6Mb
+iHUEARYIAB0WIQTnNGvpcFAQ1S3qD9QwL1EhIMoQCgUCazS0VQAKCRAwL1EhIMoQ
+Ch1cAQDgyyDrqlsvIl7WHx2cIIEinoaIhwxMFutYRXaS+Q5QpAD/a253G6BBAmi0
+gGBXT1Jl8Ri8sznO3A8eYFcXZoT/Two=
+=hCVW
 -----END PGP SIGNATURE-----

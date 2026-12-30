@@ -33,3 +33,38 @@ Homepage: https://github.com/Niclas85/OpenCommander
 Description: Two-pane file manager for Linux
  Local, network and cloud file management with previews and a transfer queue.
 
+Package: opencommander
+Architecture: amd64
+Version: 0.3.25~rc15-3~jammy22.04.1
+Priority: optional
+Section: utils
+Maintainer: OpenCommander contributors <noreply@github.com>
+Installed-Size: 126544
+Depends: opencommander-qt (= 0.3.25~rc15-3~jammy22.04.1), python3, python3-gi, gir1.2-secret-1, libc6 (>= 2.35), libglib2.0-0, libarchive13, libxrandr2, libgl1, libegl1, libxkbcommon0, libx11-6, libxcb1, libfontconfig1, libdbus-1-3
+Recommends: fuse3, gvfs-backends, xdg-utils, ffmpeg
+Filename: pool/main/o/opencommander/opencommander_0.3.25~rc15-3~jammy22.04.1_amd64.deb
+Size: 37746560
+MD5sum: 9b1507d905511109f771e7de41c6c709
+SHA1: 9c2430f0a4d5ae8f325bda7908bb2ea23f57c933
+SHA256: 0f1815ce06b2fbfb93a77c2146a144d05cde3b36321276e4819bf141e160397c
+SHA512: f30072036eb156a428566f85f89c1483454effd340205a625d5ae8768e4903542648967a3fff6422eab91d2c278218db38b2712633a9b8d87b24826535c772fe
+Homepage: https://github.com/Niclas85/OpenCommander
+Description: Two-pane file manager for Linux
+ Local, network and cloud file management with previews and a transfer queue.
+
+Package: opencommander-qt
+Architecture: amd64
+Version: 0.3.25~rc15-3~jammy22.04.1
+Priority: optional
+Section: utils
+Maintainer: OpenCommander contributors <noreply@github.com>
+Installed-Size: 146440
+Filename: pool/main/o/opencommander/opencommander-qt_0.3.25~rc15-3~jammy22.04.1_amd64.deb
+Size: 39559660
+MD5sum: f705fc6ff3ce357bd8c9b1099e7afece
+SHA1: 2c0ae33eda8efd5941fe9c66b02922ca1829a310
+SHA256: 2b2bbb67a13daf999e251492045e2df7566d2e2327c1faec2d3997d26ad00b5c
+SHA512: 3302b867bb28ee76b0dff786f0c9d55964dc3a3506810dea4686c1473a0523b5f0ef52de9ecddf39ef12638893aeb3531fdcd85dc367431e7ddee2421096b5ca
+Homepage: https://github.com/Niclas85/OpenCommander
+Description: Private Qt runtime for OpenCommander
+
