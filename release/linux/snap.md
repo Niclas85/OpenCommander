@@ -8,10 +8,49 @@ sudo snap install opencommander --channel=latest/stable
 snap run opencommander
 ```
 
+## Papierkorb im installierten Snap vom 30. Dezember 2026
+
+### Revision 7 auf latest/edge
+
+Der Store lieferte das geprüfte amd64-Paket mit SHA-256
+`edce9d9c16e363445c1333d4d32e498d1b146cb1e0ace949a401e04a14919a67`
+aus. Der Prozess lief aus Revision 7 mit dem erzwungenen AppArmor-Profil.
+Start, Kopieren, Umbenennen, SHA-256 und ZIP-Öffnen bestanden. Beim
+Papierkorb gelang das Verschieben einer Datei und eines befüllten Ordners.
+Nach dem Beenden und erneuten Starten erschienen beide Einträge wieder.
+Die Wiederherstellung wurde jedoch mit `undo_target_changed` abgebrochen.
+Die gespeicherten Metadaten und die Inhaltsprüfungen stimmten überein.
+Die neue Snap-Sitzung hatte eine andere Mount-ID.
+
+**5 von 6 Funktionsgruppen bestanden, 1 fehlgeschlagen.** Revision 7 wurde
+nur auf Edge ausgeliefert. Stable blieb während der Korrektur auf Revision 6.
+
+### Korrektur für Revision 8
+
+Der private Papierkorb prüft die Mountgrenzen innerhalb des laufenden Prozesses.
+Für neue Einträge speichert er Gerätekennung, Inode und Erstellungszeit des
+Quellverzeichnisses und der drei Papierkorbverzeichnisse. Damit lässt sich
+der Ort beim nächsten Start verifizieren. Die Inhaltsprüfung und der Schutz
+belegter Ursprungsnamen bleiben aktiv. Alte Belege aus Revision 7 enthalten
+diese Verzeichnismerkmale nicht und werden nicht automatisch umgeschrieben.
+
+Vier gezielte Quelltests bestanden, einschliesslich Wechsel der Mount-ID,
+Ablehnung einer abweichenden Verzeichnisidentität und Mountgrenzen.
+Der Vorabtest mit zwei getrennten Snap-Prozessen stellte Datei und Ordner
+mit unverändertem Inhalt wieder her.
+
+Der [Quellstand](https://github.com/Niclas85/OpenCommander/commit/822d88c60aead5076b1c19207483c6b9900a53f4)
+entspricht dem lokalen Paketcommit `fc90ad247e7a0d97dd51dc8daf73076126642b7c`.
+Der entpackte Snap bestand den Kurztest mit Kopieren, Umbenennen,
+SHA-256, ZIP und Wiederaufnahme. Die Store-Bestätigung des Edge-Downloads
+weist Revision 8 aus. Das heruntergeladene Paket ist bytegleich mit
+dem lokal geprüften Snap und hat SHA-256
+`1f9061bf48522868b57cd0be5974a39af7d8be0630ebf71d6c826440101ca0ae`.
+
 ## Revision 6 vom 30. Dezember 2026
 
 OpenCommander `0.3.25rc15` für amd64 mit dem [Linux-Stand zu Build 732](../../docs/linux-build732.md)
-ist auf `latest/stable` und `latest/edge` erhältlich. Der Store lieferte
+wurde auf `latest/stable` und `latest/edge` ausgeliefert. Der Store lieferte
 beide Downloads bytegleich zum geprüften Snap aus.
 
 | Datei | SHA-256 |
@@ -67,8 +106,7 @@ blieben unverändert.
 Vier gezielte pytest-Fälle bestanden. Geprüft wurden der private Papierkorb bei
 gesperrter Mount-Tabelle, der Abbruch an einer simulierten Mountgrenze, Kopieren
 bei gesperrter Tabelle und die bisherige Linux-Wiederherstellung mit Namenskonflikt.
-Die Korrektur ist im Entwicklungszweig. Ein neues Store-Paket und dessen
-Installationsnachtest stehen aus.
+Die Nachtests der folgenden Revisionen stehen oben.
 
 ## Paketprüfung vom 24. Dezember 2026
 
