@@ -214,3 +214,36 @@ def test_snap_trash_stops_at_mount_boundary(local, monkeypatch):
     with pytest.raises(trash.UndoConflict):
         trash.inspect_selection([folder], engine.check_cancel)
     assert child.read_bytes() == b'untouched'
+
+
+def test_snap_trash_across_mount_namespaces(local, monkeypatch, tmp_path):
+    from opencommander import filesystem, transfer_store
+
+    engine, folder = local
+    common = tmp_path / 'common'
+    common.mkdir()
+    monkeypatch.setenv('SNAP_USER_COMMON', str(common))
+    monkeypatch.setenv('SNAP_NAME', 'opencommander')
+
+    def denied():
+        raise PermissionError('mountinfo')
+
+    monkeypatch.setattr(filesystem, 'linux_mounts', denied)
+    monkeypatch.setattr(trash, 'linux_mounts', denied)
+    namespace = 11
+    for module in (trash, transfer_store):
+        monkeypatch.setattr(module, 'confined_mount_id', lambda path, **kw: namespace)
+    item = folder / 'file'
+    item.write_bytes(b'restart')
+    op = engine.trash([item], desktop=True)
+    namespace = 22
+    engine = FileEngine(engine.state_dir)
+    identity = trash.publication_identity
+    with monkeypatch.context() as patch:
+        patch.setattr(trash, 'publication_identity',
+                      lambda path: [1, 2, 3] if path == folder else identity(path))
+        with pytest.raises(trash.UndoConflict):
+            trash.verify_receipt(op['records'][0])
+    assert not item.exists()
+    engine.undo(op['id'])
+    assert item.read_bytes() == b'restart'

@@ -167,12 +167,26 @@ def trash_root(source, *, create=False):
     return root, source.relative_to(top)
 
 
+def snap_locations(root, source):
+    # Snap creates a fresh mount namespace at launch. Check mount boundaries
+    # within this process, then bind the receipt to persistent directory IDs.
+    directories = (source.parent, root, root / 'files', root / 'info')
+    identities = [publication_identity(path) for path in directories]
+    if (not all(identities) or len({confined_mount_id(path, follow=False)
+                                    for path in directories}) != 1):
+        raise UndoConflict('undo_target_changed', source)
+    return identities
+
+
 def put(source):
     root, original = trash_root(source, create=True)
     if source == root or source in root.parents or protected(source):
         raise UndoConflict('undo_target_changed', source)
     for directory in (root, root / 'files', root / 'info'):
         private_dir(directory)
+    mount = mount_identity(root)
+    if snap_trash():
+        mount = dict(snap_locations=snap_locations(root, source))
     date = datetime.now().isoformat(timespec='seconds')
     data = f'[Trash Info]\nPath={quote_from_bytes(os.fsencode(original))}\nDeletionDate={date}\n'.encode()
     name = source.name if len(os.fsencode(source.name)) <= 240 else uuid.uuid4().hex
@@ -197,7 +211,7 @@ def put(source):
         except Exception:
             info.unlink(missing_ok=True)
             raise
-        return target, dict(info=str(info), data=data.decode(), mount=mount_identity(root))
+        return target, dict(info=str(info), data=data.decode(), mount=mount)
 
 
 def verify_receipt(record):
@@ -205,8 +219,13 @@ def verify_receipt(record):
     receipt = record['system_trash']
     root, _ = trash_root(source)
     info = root / 'info' / (target.name + '.trashinfo')
+    saved = receipt['mount']
+    if 'snap_locations' in saved:
+        matches = snap_trash() and saved['snap_locations'] == snap_locations(root, source)
+    else:
+        matches = same_volume(saved, mount_identity(root))
     if (target.parent != root / 'files' or str(info) != receipt['info']
-            or not same_volume(receipt['mount'], mount_identity(root))
+            or not matches
             or info.resolve() != info or target.parent.resolve() != target.parent
             or not stat.S_ISREG(info.lstat().st_mode) or info.read_bytes() != receipt['data'].encode()):
         raise UndoConflict('undo_target_changed', target)
