@@ -88,6 +88,14 @@ def needs_native_network_readback(path):
     return not managed(path) and lexical_remote_location(path)
 
 
+def exfat_source(job, origin):
+    # exFAT timestamps can be preserved across an in-place rewrite. An
+    # unchanged size and timestamp alone cannot validate a saved checkpoint.
+    return os.name == 'nt' and any(
+        Path(guard['path']) == origin and (guard.get('mount') or {}).get('filesystem', '').casefold() == 'exfat'
+        for guard in job['guards'])
+
+
 def verify_read_source(engine, source, expected):
     if needs_native_network_readback(source):
         engine.report_transfer('verifying', source.name)
@@ -216,7 +224,9 @@ def is_appledouble_companion(path, expected_names=None):
 
 def verify_written_copy(engine, source, target, expected, size):
     checks = []
-    if needs_native_network_readback(target):
+    context = getattr(engine, 'resuming_copy', None)
+    extra_ntfs = os.name == 'nt' and context and context[0].get('extra_ntfs_checks')
+    if extra_ntfs or needs_native_network_readback(target):
         checks.append((target, 'Die Prüfsumme der Kopie stimmt nicht überein. Kopierauftrag abbrechen und neu starten. / '
                                'Copy checksum mismatch. Cancel the copy and start it again: '))
     if needs_native_network_readback(source):
@@ -991,6 +1001,8 @@ def _copy_file(engine, source, target):
         return
     engine.report_transfer('resuming' if credited else 'copying', source.name)
     info = source.lstat()
+    if os.name == 'nt' and stat.S_ISDIR(info.st_mode) and source.is_junction():
+        raise SafetyError(f'Junction nicht rekursiv kopieren / Cannot recursively copy junction: {source}')
     current = signature(info)
     recheck_source_tree = False
     if saved and saved['source'] != current:
@@ -1091,7 +1103,11 @@ def _copy_file(engine, source, target):
             if job['roots'][index].get('smb_identity_tracked') or 'smb_partial_identity' in saved:
                 verify_smb_identity(target, saved)
             verify_saved_file(engine, target, info.st_size, saved['digest'])
-            verify_read_source(engine, source, saved['digest'])
+            if exfat_source(job, origin):
+                if digest_file(engine, source) != saved['digest']:
+                    raise SourceChangedSincePause(source)
+            else:
+                verify_read_source(engine, source, saved['digest'])
         elif dropbox_destination is not None:
             saved['digest'] = upload_dropbox_staging(engine, job, index, relative, source, target,
                                                     info, saved, dropbox_destination, onedrive_cache)
@@ -2622,10 +2638,29 @@ def transfer(engine, identifier):
         sources = (selected_roots(job['sources']) if job['roots'] is None
                    else [Path(root['source']) for root in job['roots'] if root['status'] != 'done'])
         validate_transfer_paths(sources, directory)
+        # Stream a new native directory into private staging. Its exact totals
+        # come from completed writes. After interruption use the regular planner
+        # before crediting any saved file, even if the first run never counted it.
+        if job.get('counting_during_copy') and job['roots']:
+            size, files = engine.plan_transfer(sources)[sources[0]]
+            job['roots'][0].update(size=size, files=files)
+            job.pop('counting_during_copy')
+            store.save(job)
         if job['roots'] is None:
             if move:
                 engine.protect_state(sources)
-            totals = {sources[0]: tuple(job['legacy_totals'])} if job.get('legacy_totals') is not None else engine.plan_transfer(sources)
+            stream = (os.name == 'nt' and job.get('early_folder_copy') and len(sources) == 1
+                      and not job.get('provider_sync_unverified')
+                      and (mount_identity(sources[0]) or {}).get('filesystem', '').casefold() in ('ntfs', 'exfat')
+                      and stat.S_ISDIR(native_path(sources[0]).lstat().st_mode))
+            if stream:
+                totals = {sources[0]: (0, 0)}
+                job.update(has_directories=True, counting_during_copy=True)
+                engine.transfer_metrics = None
+            elif job.get('legacy_totals') is not None:
+                totals = {sources[0]: tuple(job['legacy_totals'])}
+            else:
+                totals = engine.plan_transfer(sources)
             if engine.transfer_metrics is not None and job.get('legacy_totals') is None:
                 job['has_directories'] = engine.transfer_metrics['has_directories']
             job['roots'] = [dict(source=str(source), status='pending', size=totals[source][0], files=totals[source][1]) for source in sources]
@@ -2662,6 +2697,7 @@ def transfer(engine, identifier):
         engine.transfer_metrics = dict(phase='copying', name='', bytes_done=0,
             bytes_resumed=0, files_resumed=0,
             has_directories=has_directories, provider_directory=provider_directory,
+            counting_during_copy=job.get('counting_during_copy', False),
             bytes_total=sum(root['size'] for root in job['roots']),
             files_total=sum(root['files'] for root in job['roots']), files_done=0,
             verify_bytes_checked=0, verify_files_checked=0,
@@ -2783,6 +2819,12 @@ def transfer(engine, identifier):
                     engine.deferred_copy_checks = None
                     engine.resuming_copy = None
                 engine.check_cancel()
+                if job.pop('counting_during_copy', False):
+                    files = engine.transfer_metrics['files_done']
+                    root.update(size=engine.bytes_done, files=files)
+                    engine.transfer_metrics.update(bytes_total=engine.bytes_done, files_total=files,
+                                                   counting_during_copy=False)
+                    store.save(job)
                 if os.name == 'nt' and job.get('provider_sync_unverified'):
                     from .windows_mounts import wait_for_writeback
                     engine.report_transfer('waiting_writeback', source.name)
@@ -2866,7 +2908,10 @@ def transfer(engine, identifier):
                         verification['smb_original_names'] = names
                     if any(streams.values()):
                         verification['windows_streams'] = smb_streams if smb else streams
-                    if verify_cloud_copy or needs_native_network_readback(target):
+                    # Compare the digest already computed for Undo with the
+                    # checkpoint. This requires no additional target read.
+                    if (verify_cloud_copy or needs_native_network_readback(target)
+                            or exfat_source(job, source) or job.get('extra_ntfs_checks')):
                         verification['verify_entry'] = published_copy_verifier(
                             engine, identifier, index, target, original_names=names, smb_streams=smb_streams)
                         if smb:

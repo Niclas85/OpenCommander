@@ -17,7 +17,6 @@ from .platform_support import host_environment
 PROVIDERS = {'drive': 'Google Drive', 'onedrive': 'OneDrive', 'dropbox': 'Dropbox',
              'iclouddrive': 'iCloud Drive', 'pcloud': 'pCloud'}
 _RENEWABLE = {'drive', 'onedrive', 'dropbox'}
-_FIELDS = ('total', 'used', 'free')
 
 
 @dataclass(frozen=True)
@@ -159,5 +158,8 @@ def read_properties(main, profile, cancel: Event):
     except CloudError as error:
         return CloudProperties(repair_login=error.repair_login,
                                reconfirm_binding=getattr(error, 'reconfirm_binding', False))
-    return CloudProperties(*(_available_bytes(quota.get(key)) for key in _FIELDS), account=account,
+    free = _available_bytes(quota.get('free'))
+    if free is None:
+        free = _available_bytes(quota.get('remaining'))
+    return CloudProperties(_available_bytes(quota.get('total')), _available_bytes(quota.get('used')), free, account=account,
                            reachable=bool(quota or info or (account and kind != 'iclouddrive')))

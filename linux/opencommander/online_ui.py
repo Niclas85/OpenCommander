@@ -1430,6 +1430,12 @@ class OnlineDialog(QDialog):
             self.status.setText(message)
         elif self.device_user_code:
             self.status.setText(self.device_code_message())
+        elif google_handoff:
+            self.status.setText(
+                'Google Drive: Anmeldung im Browser abschließen. Bei einer Google-Warnung zur '
+                'App-Prüfung abbrechen und die Freigabe abwarten.' if self.de else
+                'Google Drive: Finish signing in in your browser. If Google warns that the app '
+                'is unverified, cancel and wait for approval.')
 
     def copy_browser(self):
         if self.pending and not self.cancel.is_set() and self.browser_url:

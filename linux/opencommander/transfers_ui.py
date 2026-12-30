@@ -422,7 +422,16 @@ class TransferCard(QFrame):
             details = (f'{label} · {percent}% · {size} · '
                            f'{value["files_done"]} / {value["files_total"]} {"Dateien" if de else "files"}\n'
                            f'{timing}\n{value["name"]}')
-            if phase == 'planning':
+            if value.get('counting_during_copy') and self.state != 'complete':
+                if self.state == 'running':
+                    self.progress.setRange(0, 0)
+                copied = 'Bereits kopiert' if de else 'Already copied'
+                files = 'Dateien' if de else 'files'
+                details = (f'{label} · {copied}: {human_size(count)} · {value["files_done"]} {files}\n'
+                           f'{timing}\n{value["name"]}')
+                if minimized:
+                    self.title.setText(f'{kind} · {name} · {phase_status} · {human_size(count)}')
+            elif phase == 'planning':
                 if minimized:
                     self.title.setText(f'{kind} · {name} · {phase_status}')
                 unknown = 'Gesamtgröße und Dateianzahl noch unbekannt' if de else 'Total size and file count still unknown'
@@ -608,6 +617,14 @@ class TransferOverview(QWidget):
         saved_limit = window.settings.value('transfer_parallel', 2, type=int)
         self.parallel.button(max(1, min(4, saved_limit))).setChecked(True)
         header.addLayout(choices)
+        if os.name == 'nt':
+            self.ntfs_checks = QToolButton()
+            self.ntfs_checks.setObjectName('TransferNTFSChecks')
+            self.ntfs_checks.setText('NTFS ✓')
+            self.ntfs_checks.setCheckable(True)
+            self.ntfs_checks.setChecked(window.settings.value('extra_ntfs_checks', False, type=bool))
+            self.ntfs_checks.toggled.connect(lambda enabled: window.settings.setValue('extra_ntfs_checks', enabled))
+            header.addWidget(self.ntfs_checks)
         self.previous_page = QToolButton()
         self.previous_page.setArrowType(Qt.LeftArrow)
         self.previous_page.clicked.connect(lambda: self.change_page(-1))
@@ -1058,6 +1075,11 @@ class TransferOverview(QWidget):
         self.toggle.setToolTip(summary)
         self.update_summary_text()
         limit = self.parallel.checkedId()
+        if os.name == 'nt':
+            label = ('Neue NTFS-Kopien zusätzlich mit SHA-256 nachlesen' if de else
+                     'Read back new NTFS copies and verify SHA-256')
+            self.ntfs_checks.setToolTip(label)
+            self.ntfs_checks.setAccessibleName(label)
         self.parallel_label.setText(f'Parallel: {active}/{limit}')
         self.body.setVisible(self.toggle.isChecked() and bool(self.cards))
         for button in self.parallel.buttons():

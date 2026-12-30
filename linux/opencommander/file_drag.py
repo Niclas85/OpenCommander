@@ -105,6 +105,11 @@ class ExplorerDropHover(QObject):
             bar.setValue(bar.value() + delta * max(1, bar.singleStep()))
 
 
+def open_pane_drop(source, destination, modifiers):
+    return (os.name == 'nt' and source is not None and source is not destination
+            and not modifiers & Qt.ShiftModifier)
+
+
 class FileDrag(QObject):
     def __init__(self, table, entries, preview, icon):
         super().__init__(table)
@@ -116,6 +121,7 @@ class FileDrag(QObject):
         self.move_files = not self.archive and self.main.mode.currentData() == 'move'
         self.preview = preview
         self.target = None
+        self.modifiers = QApplication.keyboardModifiers()
         self.position = table.drag_position
         self.finished = False
         self.hover_tree = None
@@ -159,7 +165,11 @@ class FileDrag(QObject):
                 if not visible.contains(point):
                     continue
                 index = view.indexAt(point)
-                if view is pane.tree:
+                if open_pane_drop(self.table.pane, pane, self.modifiers):
+                    if pane.archive:
+                        return None
+                    directory, rect, index = pane.directory, visible, QModelIndex()
+                elif view is pane.tree:
                     if not index.isValid() or not pane.tree_model.isDir(index):
                         return None
                     directory = Path(pane.tree_model.filePath(index))
@@ -197,10 +207,10 @@ class FileDrag(QObject):
             self.marker.setGeometry(QRect(view.viewport().mapTo(self.root, rect.topLeft()), rect.size()))
             self.marker.show()
             self.marker.raise_()
-            if view is pane.tree and (view is not self.hover_tree or index != self.hover_index):
+            if view is pane.tree and index.isValid() and (view is not self.hover_tree or index != self.hover_index):
                 self.hover_tree, self.hover_index = view, index
                 self.expand_timer.start()
-            elif view is not pane.tree:
+            elif view is not pane.tree or not index.isValid():
                 self.clear_hover()
         else:
             self.marker.hide()
@@ -240,7 +250,12 @@ class FileDrag(QObject):
         if kind in (QEvent.Hide, QEvent.Close, QEvent.WindowDeactivate) and watched is self.main:
             self.cancel()
             return False
+        if os.name == 'nt' and kind in (QEvent.KeyPress, QEvent.KeyRelease) and event.key() == Qt.Key_Shift:
+            self.modifiers = Qt.ShiftModifier if kind == QEvent.KeyPress else Qt.NoModifier
+            self.update_position(self.position)
+            return True
         if kind == QEvent.MouseMove:
+            self.modifiers = event.modifiers()
             if not event.buttons() & Qt.LeftButton:
                 self.cancel()  # Lost release/focus never means an implicit drop.
             elif not self.main.rect().contains(self.main.mapFromGlobal(event.globalPosition().toPoint())):
@@ -249,6 +264,7 @@ class FileDrag(QObject):
                 self.update_position(event.globalPosition().toPoint())
             return True
         if kind == QEvent.MouseButtonRelease and event.button() == Qt.LeftButton:
+            self.modifiers = event.modifiers()
             self.release(event.globalPosition().toPoint())
             return True
         return False

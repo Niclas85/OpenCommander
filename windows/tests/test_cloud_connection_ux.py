@@ -92,7 +92,8 @@ def test_properties_use_only_account_metadata_commands(monkeypatch, tmp_path, ki
         if args[3] == 'config':
             assert args[4] == 'userinfo'
             return {'Display Name': 'QA account', 'token': 'must never appear'}
-        return {} if kind == 'iclouddrive' else {'total': 2048, 'used': 0, 'free': -1}
+        return {} if kind == 'iclouddrive' else {'total': 2048, 'used': 0, 'free': -1,
+                                                     'remaining': 0 if kind == 'onedrive' else None}
 
     monkeypatch.setattr(cloud_properties, 'query', query)
     result = cloud_properties.read_properties(main, profile, Event())
@@ -101,7 +102,8 @@ def test_properties_use_only_account_metadata_commands(monkeypatch, tmp_path, ki
         assert result == cloud_properties.CloudProperties(account='qa@example.invalid')
     else:
         assert calls == ['about', 'config']
-        assert result == cloud_properties.CloudProperties(total=2048, used=0, account='QA account', reachable=True)
+        assert result == cloud_properties.CloudProperties(total=2048, used=0, free=0 if kind == 'onedrive' else None,
+                                                         account='QA account', reachable=True)
     assert config.read_bytes() == settings
 
 @pytest.mark.parametrize(('kind', 'region', 'url', 'payload'), [

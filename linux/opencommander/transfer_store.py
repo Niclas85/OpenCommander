@@ -82,7 +82,7 @@ class TransferStore:
     def create(self, paths, directory, conflict, guards=None, profiles=None, legacy_staging=None,
                legacy_totals=None, move=False, *, archive=None, destination_before_conflict=None,
                drive_copy_selections=None, dropbox_source_selections=None, icloud_source_selections=None,
-               drive_export=None, drive_rename=None, drive_rename_target=None):
+               drive_export=None, drive_rename=None, drive_rename_target=None, extra_ntfs_checks=False, early_folder_copy=False):
         job = dict(id=uuid.uuid4().hex, created=time.time(), status='queued',
                    sources=[str(mount_namespace_path(path)) for path in paths],
                    directory=str(mount_namespace_path(directory)), conflict=conflict,
@@ -100,6 +100,13 @@ class TransferStore:
                                  if Path(guard['path']) == Path(job['directory'])), None)
             if target_mount is None:
                 target_mount = mount_identity(job['directory'])
+            filesystem = (target_mount or {}).get('filesystem', '').casefold()
+            if extra_ntfs_checks and filesystem == 'ntfs':
+                job['extra_ntfs_checks'] = True
+            if (early_folder_copy and filesystem in ('ntfs', 'exfat') and len(paths) == 1
+                    and not move and conflict == 'keep' and not archive and not drive_export
+                    and legacy_totals is None and not profiles):
+                job['early_folder_copy'] = True
             if destination_before_conflict is not None:
                 from .operations import SafetyError
                 if directory_identity(job['directory']) != destination_before_conflict:

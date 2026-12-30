@@ -1778,3 +1778,27 @@ def test_windows_folder_tree_localizes_only_unlabeled_local_drives(window, app):
     window.update_places()
     for pane, index in zip(window.panes, indexes):
         assert pane.tree_model.data(index) == QFileSystemModel.data(pane.tree_model, index, Qt.DisplayRole)
+
+
+def test_windows_default_drop_over_folder_and_ntfs_setting(window, app):
+    from PySide6.QtTest import QTest
+    from test_ui import begin_file_drag, move_file_drag, wait
+
+    left, right = window.panes
+    folder = right.directory / 'Subfolder'
+    folder.mkdir()
+    window.resize(1350, 850)
+    right.refresh()
+    wait(app, lambda: right.proxy.rowCount() == 1)
+    checks = window.transfers.ntfs_checks
+    assert not checks.isChecked()
+    checks.click()
+    assert window.settings.value('extra_ntfs_checks', type=bool)
+    viewport, drag = begin_file_drag(window, app)
+    point = right.table.viewport().mapToGlobal(right.table.visualRect(right.proxy.index(0, 0)).center())
+    move_file_drag(viewport, point, app)
+    assert drag.target[3] == right.directory
+    QTest.mouseRelease(viewport, Qt.LeftButton, pos=viewport.mapFromGlobal(point))
+    wait(app, lambda: not window.busy)
+    assert (right.directory / 'Grüße.txt').read_bytes() == (left.directory / 'Grüße.txt').read_bytes()
+    assert not list(folder.iterdir())

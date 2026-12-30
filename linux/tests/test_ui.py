@@ -1589,10 +1589,10 @@ def begin_file_drag(window, app):
     return viewport, left.table.file_drag
 
 
-def move_file_drag(viewport, global_point, app):
+def move_file_drag(viewport, global_point, app, modifiers=Qt.NoModifier):
     from PySide6.QtGui import QMouseEvent
     event = QMouseEvent(QEvent.MouseMove, QPointF(viewport.mapFromGlobal(global_point)), QPointF(global_point),
-                        Qt.NoButton, Qt.LeftButton, Qt.NoModifier)
+                        Qt.NoButton, Qt.LeftButton, modifiers)
     QApplication.sendEvent(viewport, event)
     app.processEvents()
 
@@ -1641,7 +1641,11 @@ def test_mouse_gesture_starts_drag_and_transfers(window, app, move, target_kind)
         # Focus and layout events from starting the drag can move the rendered row.
         wait(app, folder_is_visible)
         point = target_viewport.mapToGlobal(folder_rectangle().center())
-    move_file_drag(viewport, point, app)
+    if os.name == 'nt' and target_kind != 'area':
+        move_file_drag(viewport, point, app)
+        assert drag.target[3] == right.directory
+    modifiers = Qt.ShiftModifier if os.name == 'nt' and target_kind != 'area' else Qt.NoModifier
+    move_file_drag(viewport, point, app, modifiers)
     assert drag.ghost.isVisible() and drag.marker.isVisible()
     assert drag.target[3] == destination
     assert not (destination / 'Grüße.txt').exists()
@@ -1651,7 +1655,7 @@ def test_mouse_gesture_starts_drag_and_transfers(window, app, move, target_kind)
     assert drag.ghost.pos() == QPoint(max(0, min(offset.x(), drag.root.width() - drag.ghost.width())),
                                       max(0, min(offset.y(), drag.root.height() - drag.ghost.height())))
     assert drag.root.rect().contains(drag.ghost.geometry())
-    QTest.mouseRelease(viewport, Qt.LeftButton, pos=viewport.mapFromGlobal(point))
+    QTest.mouseRelease(viewport, Qt.LeftButton, modifiers, pos=viewport.mapFromGlobal(point))
     wait(app, lambda: not window.busy)
     assert drag.finished and left.table.file_drag is None
     from PySide6.QtWidgets import QLabel
@@ -1700,7 +1704,8 @@ def test_drag_does_not_fall_back_to_parent_when_highlighted_folder_disappears(wi
     rect = right.table.visualRect(right.proxy.index(0, 0)).intersected(target_viewport.rect())
     assert not rect.isEmpty()
     point = target_viewport.mapToGlobal(rect.center())
-    move_file_drag(viewport, point, app)
+    modifiers = Qt.ShiftModifier if os.name == 'nt' else Qt.NoModifier
+    move_file_drag(viewport, point, app, modifiers)
     assert drag.target and drag.target[3] == folder and drag.marker.isVisible()
 
     folder.rename(right.directory.with_name('Removed destination'))
@@ -1713,7 +1718,7 @@ def test_drag_does_not_fall_back_to_parent_when_highlighted_folder_disappears(wi
         assert not visible.isEmpty()
         point = target_viewport.mapToGlobal(visible.center())
     assert drag.target_at(point)[3] == right.directory
-    QTest.mouseRelease(viewport, Qt.LeftButton, pos=viewport.mapFromGlobal(point))
+    QTest.mouseRelease(viewport, Qt.LeftButton, modifiers, pos=viewport.mapFromGlobal(point))
 
     assert drag.finished and not window.engine.transfers.jobs() and not window.engine.history
     assert window.status.text() == 'Drop target changed. Drag the selection again.'
@@ -1851,7 +1856,8 @@ def test_drag_tree_hover_expands_folder_without_copying(window, app):
     wait(app, lambda: right.tree.visualRect(index).intersects(right.tree.viewport().rect()))
     rect = right.tree.visualRect(index).intersected(right.tree.viewport().rect())
     point = right.tree.viewport().mapToGlobal(rect.center())
-    move_file_drag(viewport, point, app)
+    modifiers = Qt.ShiftModifier if os.name == 'nt' else Qt.NoModifier
+    move_file_drag(viewport, point, app, modifiers)
     assert drag.target and drag.target[3] == folder
     wait(app, lambda: right.tree.isExpanded(index))
     assert not window.engine.transfers.jobs()
@@ -7036,6 +7042,7 @@ def test_windows_google_link_remains_available_after_browser_handoff(window, app
     dialog.pending = True
     dialog.browser_ready(dialog.cancel, address)
     assert opened == [address]
+    assert 'Google Drive' in dialog.status.text()
     assert dialog.copy_browser_button.isVisible()
     dialog.copy_browser_button.click()
     assert copied == [address]

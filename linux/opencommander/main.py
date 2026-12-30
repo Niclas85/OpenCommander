@@ -152,6 +152,28 @@ def main():
         copy_engine.transfer([copy_source], copy_target, job_id=copy_job['id'])
         assert (copy_target / copy_source.name).read_bytes() == copy_source.read_bytes()
         assert not copy_engine.transfers.jobs()
+        if os.name == 'nt':
+            from .file_drag import open_pane_drop
+            from .transfer_store import guards_for
+            from PySide6.QtCore import Qt
+
+            source_tree = copy_root / 'Tree'
+            (source_tree / 'Nested').mkdir(parents=True)
+            sample_file = source_tree / 'Nested' / 'sample.txt'
+            sample_file.write_bytes(b'OpenCommander Windows folder check')
+            guards = guards_for([source_tree, copy_target])
+            ntfs = (guards[-1]['mount'] or {}).get('filesystem', '').lower() == 'ntfs'
+            tree_job = copy_engine.transfers.create([source_tree], copy_target, 'keep', guards,
+                                                    extra_ntfs_checks=True, early_folder_copy=True)
+            phases = set()
+            copy_engine.metrics_report = lambda event: phases.add(event['phase'])
+            copy_engine.transfer([source_tree], copy_target, job_id=tree_job['id'])
+            left, right = window.panes
+            if ((copy_target / 'Tree/Nested/sample.txt').read_bytes() != sample_file.read_bytes()
+                    or (ntfs and 'readback' not in phases)
+                    or not open_pane_drop(left, right, Qt.NoModifier)
+                    or open_pane_drop(left, right, Qt.ShiftModifier)):
+                raise RuntimeError('Windows folder transfer or drag policy failed')
         for kind, compression, suffix in (('ustar', 'gzip', '.tgz'), ('7zip', None, '.7z')):
             archive_path = Path(fixture.name) / ('archive-smoke' + suffix)
             with libarchive.file_writer(str(archive_path), kind, compression) as writer:
@@ -302,7 +324,9 @@ def main():
                             json.dump(dict(ok=exit_status[0] == 0, platform=PLATFORM_NAME,
                                 image=not window.preview_dialog.current_image.isNull(), download=smoke_download[0],
                                 gui_copy=smoke_copy['done'] and not smoke_copy['error'],
-                                windows_tls_checked=os.name == 'nt'), report)
+                                windows_tls_checked=os.name == 'nt',
+                                windows_pane_check=os.name == 'nt',
+                                ntfs_readback=os.name == 'nt' and 'readback' in phases), report)
                             report.flush()
                             os.fsync(report.fileno())
                         os.replace(temporary_report, args.smoke_report)

@@ -401,7 +401,7 @@ class FileTable(QTableView):
     def export_drag(self, paths, preview, cursor, blocked_cursor, move, *, reenter=None,
                     preserve_names=False, explorer_may_trim=False, virtual_export=None):
         drag = None
-        state = dict(paths=tuple(paths), directory=None)
+        state = dict(paths=tuple(paths), directory=None, pane=self.pane)
         if virtual_export is not None:
             state['archive_token'] = virtual_export.token
         else:
@@ -637,7 +637,9 @@ class FolderTree(QTreeView):
 
     def dragMoveEvent(self, event):
         index = self.indexAt(event.position().toPoint())
-        if self.pane.folder_tree_path(index) is not None:
+        if self.pane.main.open_pane_reentry(self, event):
+            self.dragEnterEvent(event)
+        elif self.pane.folder_tree_path(index) is not None:
             self.setCurrentIndex(index)
             self.dragEnterEvent(event)
         else:
@@ -650,7 +652,8 @@ class FolderTree(QTreeView):
 
     def dropEvent(self, event):
         index = self.indexAt(event.position().toPoint())
-        directory = self.pane.folder_tree_path(index)
+        directory = (self.pane.directory if self.pane.main.open_pane_reentry(self, event)
+                     else self.pane.folder_tree_path(index))
         if directory is None or (self.pane.main.busy and not self.pane.main.operation_running):
             self.pane.main.clear_file_drop(self)
             event.ignore()
@@ -2934,6 +2937,8 @@ class MainWindow(QMainWindow):
                                     icloud_sources.setdefault(str(path), entry.provider_version)
                 job = self.engine.transfers.create(paths, directory, mode, guards, profiles, move=move and not export_record,
                                                    destination_before_conflict=destination_before_conflict,
+                                                   extra_ntfs_checks=self.settings.value('extra_ntfs_checks', False, type=bool),
+                                                   early_folder_copy=True,
                                                    drive_copy_selections=drive_selections,
                                                    dropbox_source_selections=dropbox_sources,
                                                    icloud_source_selections=icloud_sources,
@@ -3091,12 +3096,19 @@ class MainWindow(QMainWindow):
                 return bool(modifiers & Qt.ShiftModifier)
         return self.mode.currentData() == 'move'
 
+    def open_pane_reentry(self, view, event):
+        from .file_drag import open_pane_drop
+        native = getattr(self, 'native_file_drag', None)
+        return bool(native and not view.pane.archive
+                    and open_pane_drop(native.get('pane'), view.pane, event.modifiers())
+                    and tuple(Path(u.toLocalFile()) for u in self.file_drop_urls(event)) == native['paths'])
+
     def preview_file_drop(self, view, event):
         urls = self.file_drop_urls(event)
         move = self.file_drop_move(event, urls)
         if os.name == 'nt':
             hover = getattr(view, 'windows_drop_hover', None)
-            if move is None:
+            if move is None or self.open_pane_reentry(view, event):
                 if hover is not None:
                     hover.stop()
             else:
@@ -3128,6 +3140,8 @@ class MainWindow(QMainWindow):
             # Explorer can deliver Drop with older modifier flags than DragOver.
             if move is not None and preview is not None and preview[0] == urls:
                 move = preview[1]
+        if self.open_pane_reentry(view, event):
+            directory = view.pane.directory
         if move is None or not self.drop_urls(urls, directory, move=move):
             event.ignore()
             return
