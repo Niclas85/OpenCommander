@@ -58,18 +58,21 @@ def main():
     parser.add_argument('--screenshot', type=Path)
     parser.add_argument('--smoke-test', action='store_true')
     parser.add_argument('--smoke-webp', action='store_true', help=argparse.SUPPRESS)
-    parser.add_argument('--smoke-audio', type=Path, help=argparse.SUPPRESS)
+    media_smoke = parser.add_mutually_exclusive_group()
+    media_smoke.add_argument('--smoke-audio', type=Path, help=argparse.SUPPRESS)
+    media_smoke.add_argument('--smoke-video', type=Path, help=argparse.SUPPRESS)
     parser.add_argument('--smoke-report', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
     args.smoke_test = args.smoke_test or args.smoke_webp
-    if args.smoke_test and args.smoke_audio:
-        parser.error('--smoke-audio requires a separate run')
+    smoke_media = args.smoke_audio or args.smoke_video
+    if args.smoke_test and smoke_media:
+        parser.error('Media playback checks require a separate run')
     if args.folder:
         try:
             args.left = folder_argument(args.folder)
         except ValueError as error:
             parser.error(str(error))
-    fixture = tempfile.TemporaryDirectory(prefix='opencommander-smoke-') if args.smoke_test or args.smoke_audio else None
+    fixture = tempfile.TemporaryDirectory(prefix='opencommander-smoke-') if args.smoke_test or smoke_media else None
     if fixture:
         root = Path(fixture.name)
         args.state_dir = args.state_dir or root / 'state'
@@ -122,28 +125,53 @@ def main():
     server = listen(window, name)
     window.show()
     drop_filter = install_x11_drop_filter(app, window)
-    if not (args.smoke_test or args.smoke_audio or args.screenshot):
+    if not (args.smoke_test or smoke_media or args.screenshot):
         QTimer.singleShot(500, lambda: ask_default(window))
     exit_status = [0]
-    if args.smoke_audio:
+    if smoke_media:
         from PySide6.QtMultimedia import QMediaPlayer
         from .filesystem import Entry
 
-        audio = args.smoke_audio.resolve(strict=True)
-        window.open_entry(Entry(audio.name, audio, False, audio.stat().st_size))
+        filename = smoke_media.resolve(strict=True)
+        entry = Entry(filename.name, filename, False, filename.stat().st_size)
+        window.open_entry(entry)
         preview = window.preview_dialog
         player = preview.player
         position = [0]
+        video = dict(decoded=False, thumbnail=False, clicked=False, positioned=False)
+
+        if args.smoke_video:
+            from .media import ThumbnailCache, thumbnail
+            from PySide6.QtCore import QPoint, Qt
+            from PySide6.QtTest import QTest
+            if ThumbnailCache.eligible(entry, window.active) == 'video':
+                video['thumbnail'] = not thumbnail(filename, 'video').isNull()
+
+            def decoded(frame):
+                if not frame.isValid():
+                    return
+                video['decoded'] = True
+                if player.duration() > 0 and not video['clicked']:
+                    video['clicked'] = True
+                    QTest.mouseClick(preview.seek, Qt.LeftButton,
+                                     pos=QPoint(preview.seek.width() // 2, preview.seek.height() // 2))
+
+            preview.video.videoSink().videoFrameChanged.connect(decoded)
 
         def record_position(value):
             position[0] = max(value, position[0])
+            if args.smoke_video and video['clicked'] and abs(value - player.duration()/2) <= 100:
+                video['positioned'] = True
 
         def finish_audio(error=None):
             exposed = bool(window.windowHandle() and window.windowHandle().isExposed())
             device = not preview.audio.device().isNull()
-            ok = not error and exposed and device and position[0] > 0
+            playback_checked = all(video.values()) if args.smoke_video else device
+            ok = not error and exposed and playback_checked and position[0] > 0
             report = dict(ok=bool(ok), window_exposed=exposed, audio_device=device,
                           playback_ms=position[0], error=error)
+            if args.smoke_video:
+                report['video'] = video
             if args.smoke_report:
                 args.smoke_report.write_text(json.dumps(report), encoding='utf-8')
             print(json.dumps(report), flush=True)
@@ -269,6 +297,56 @@ def main():
         preview_query = dict(action='text-preview', path=str(project / 'Grüße.txt'))
         preview = read_only_helper('path_probe', preview_query, threading.Event(), timeout=10)
         assert preview['state'] == 'text' and preview['content'] == 'GUI copy fixture' and preview['proof']
+        from .drawing_compare import read_page
+        from .drawing_dialog import write_report
+
+        drawing_files = [gui_source / 'compare.svg', gui_target / 'compare.dxf']
+        drawing_files[0].write_text('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="160">'
+                                    '<rect width="80" height="80"/></svg>', encoding='utf-8')
+        drawing_files[1].write_text('0\nSECTION\n2\nENTITIES\n0\nCIRCLE\n10\n20\n20\n25\n40\n10\n0\nENDSEC\n0\nEOF\n',
+                                    encoding='ascii')
+        drawing_report = copy_root / 'drawing-report.pdf'
+        smoke_drawing = {'done': False, 'error': None}
+
+        def start_drawing():
+            for pane, filename in zip(window.panes, drawing_files):
+                if not any(entry.path == filename for entry in pane.model.entries):
+                    if time.monotonic() < smoke_deadline:
+                        QTimer.singleShot(20, start_drawing)
+                    return
+                row = next(i for i, entry in enumerate(pane.model.entries) if entry.path == filename)
+                pane.table.selectRow(pane.proxy.mapFromSource(pane.model.index(row, 0)).row())
+            window.actions['drawing_title'].trigger()
+            check_drawing()
+
+        def check_drawing():
+            dialog = window.drawing_dialog
+            try:
+                if dialog.result is None:
+                    if time.monotonic() < smoke_deadline:
+                        QTimer.singleShot(20, check_drawing)
+                    return
+                assert dialog.isVisible() and dialog.windowHandle().isExposed()
+                assert dialog.paths == drawing_files and dialog.result.regions
+                dialog.mode.setCurrentIndex(1)
+                dialog.slider.setValue(73)
+                dialog.mode.setCurrentIndex(2)
+                dialog.zoom(1.25)
+                dialog.fit_view()
+                dialog.go_region(1)
+                write_report(drawing_report, dialog.result, dialog.windowTitle(), 1,
+                             [path.name for path in drawing_files], dialog.status.text())
+                assert not read_page(drawing_report, 0, 400).image.isNull()
+                if args.screenshot:
+                    args.screenshot.parent.mkdir(parents=True, exist_ok=True)
+                    assert dialog.grab().save(str(args.screenshot.with_name(args.screenshot.stem + '-drawcompare.png')))
+                smoke_drawing['done'] = True
+                dialog.close()
+                start_gui_copy()
+            except Exception as error:
+                smoke_drawing['error'] = str(error) or type(error).__name__
+                dialog.close()
+                start_gui_copy()
         zip_path = copy_engine.make_zip([project / 'Grüße.txt'], copy_root / 'test.zip')
         with open_archive(zip_path) as archive:
             member = checked_members(archive)[0]
@@ -308,7 +386,7 @@ def main():
             pane.table.selectRow(pane.proxy.mapFromSource(pane.model.index(row, 0)).row())
             window.activate(pane)
             window.actions['copy'].trigger()
-        QTimer.singleShot(0, start_gui_copy)
+        QTimer.singleShot(0, start_drawing)
     if args.screenshot or args.smoke_test:
         smoke_deadline = time.monotonic() + 20
         def finish():
@@ -332,6 +410,9 @@ def main():
                 elif not smoke_localization:
                     exit_status[0] = 1
                     print('FAIL: desktop language catalog could not be used')
+                elif not smoke_drawing['done']:
+                    exit_status[0] = 1
+                    print('FAIL: DrawCompare, CAD rendering and PDF report:', smoke_drawing['error'] or 'timeout')
                 elif not smoke_handbook:
                     exit_status[0] = 1
                     print('FAIL: packaged offline handbook and images could not be searched')
@@ -343,12 +424,12 @@ def main():
                     print('FAIL: WebP preview did not display the expected image')
                 else:
                     image_format = 'WebP' if args.smoke_webp else 'JPEG'
-                    print('PASS: ' + PLATFORM_NAME + ' desktop, GUI Copy action/queue/100% completion, rename and SHA-256 comparison, ' + image_format + ' viewer, online-image download, ZIP/TAR/7z, external Drive menu, persisted copy pause/resume and offline handbook')
+                    print('PASS: ' + PLATFORM_NAME + ' desktop, GUI Copy action/queue/100% completion, rename and SHA-256 comparison, ' + image_format + ' viewer, online-image download, ZIP/TAR/7z, external Drive menu, DrawCompare/PDF report, persisted copy pause/resume and offline handbook')
                 if args.smoke_report:
                     handle = window.windowHandle()
                     args.smoke_report.write_text(json.dumps(dict(ok=exit_status[0] == 0, platform=PLATFORM_NAME,
                         qt_platform=app.platformName(), window_exposed=handle is not None and handle.isExposed(),
-                        offline_handbook=smoke_handbook,
+                        offline_handbook=smoke_handbook, drawcompare=smoke_drawing['done'],
                         image=not image.isNull(), webp_preview=smoke_webp, download=smoke_download[0],
                         gui_copy=smoke_copy['done'] and not smoke_copy['error'], localization=smoke_localization)), encoding='utf-8')
                 window.close()

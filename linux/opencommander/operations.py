@@ -729,6 +729,21 @@ class FileEngine:
                     self.unsupported_provider_feature(error, target,
                         'NAS/Online: Dateiattribute nur teilweise übernommen / Some file attributes unsupported')
             return
+        from .filesystem import smb_mount_key
+        smb = getattr(self, 'smb_copy_context', None)
+        if smb is None:
+            smb = bool(smb_mount_key(source)), bool(smb_mount_key(target))
+        if any(smb):
+            # SMB clients can synthesize ACL/mode and DOS attributes. Only copy
+            # times, leaving target permissions and the server archive bit alone.
+            info = source.lstat()
+            try:
+                os.utime(target, ns=(info.st_atime_ns, info.st_mtime_ns), follow_symlinks=False)
+            except (OSError, NotImplementedError) as error:
+                if isinstance(error, OSError) and error.errno not in (errno.EPERM, errno.EACCES, errno.EOPNOTSUPP, errno.ENOSYS):
+                    raise
+                self.compatibility_warnings.add('SMB: Zeitstempel vom Server nicht übernommen / Server did not accept timestamps')
+            return
         try:
             shutil.copystat(source, target, follow_symlinks=False)
         except (OSError, NotImplementedError) as error:

@@ -19195,3 +19195,52 @@ def test_linux_empty_only_displayed(window, app, tmp_path, monkeypatch):
     assert control.read_bytes() == b'keep'
     assert not list((control.parent.parent / 'info').iterdir())
     panel.close()
+
+
+def test_pcloud_saved_tab_reopens_and_old_transfer_error_stays_in_queue(window, app, monkeypatch):
+    import json
+    from opencommander import online_ui, pcloud_batch_rename, ui
+    from opencommander.filesystem import Entry
+
+    state = window.state_dir
+    original_left, original_right = (pane.directory for pane in window.panes)
+    profile = {'id': 'oc_pcloudfixture', 'name': 'pCloud fixture', 'kind': 'pcloud', 'remote_directory': ''}
+    root = online_ui.mount_path(state, profile['id'])
+    child = root / 'Saved'
+    mounted = set()
+    mounts = []
+
+    def remount(main, selected, cancel):
+        assert selected['id'] == profile['id'] and not cancel.is_set()
+        mounts.append(selected['id'])
+        mounted.add(root)
+        return root
+
+    def list_rows(_main, _profile, directory, _cancel, **_kwargs):
+        if directory == root:
+            return [Entry('Saved', child, True)]
+        if directory == child:
+            return [Entry('Demo.txt', child / 'Demo.txt', False, 5)]
+        return []
+
+    monkeypatch.setattr(ui, 'remote_location', lambda path: root in mounted and Path(path).is_relative_to(root))
+    monkeypatch.setattr(online_ui, 'mount_profile', remount)
+    monkeypatch.setattr(online_ui, 'list_cloud', list_rows)
+    monkeypatch.setattr(pcloud_batch_rename, 'thumbnail_revisions', lambda _app, _profile, _path, rows, _cancel: rows)
+    window.settings.setValue('online_profiles', json.dumps([profile]))
+    job = window.engine.transfers.create([original_left / 'Grüße.txt'], original_right, 'keep')
+    job.update(status='blocked', error='Previous synthetic connection error')
+    window.engine.transfers.save(job)
+    restarted = MainWindow(state, original_left, original_right)
+    try:
+        restarted.show()
+        restarted.open_online_profile(restarted.online_profiles[0], pane=restarted.panes[0], saved_path=child)
+        wait(app, lambda: any(entry.name == 'Demo.txt' for entry in restarted.panes[0].model.entries))
+        assert mounts == [profile['id']]
+        assert restarted.panes[0].directory == child
+        assert restarted.transfers.cards[job['id']].state == 'blocked'
+        assert job['error'] not in restarted.status.text()
+        assert not getattr(restarted, 'online_dialog', None)
+    finally:
+        restarted.close()
+        wait(app, lambda: not restarted.isVisible())

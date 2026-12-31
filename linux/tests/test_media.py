@@ -454,3 +454,42 @@ def test_server_image_checks_bound_mount_and_exact_read_size(tmp_path, monkeypat
     else:
         assert thumbnail() == data
         assert called == [len(data)] and observations == ['original', 'original']
+
+
+def test_large_local_video_only_gets_thumbnail():
+    from types import SimpleNamespace
+    from pathlib import Path
+    from opencommander.filesystem import Entry
+    from opencommander.media import ThumbnailCache, THUMBNAIL_LIMIT
+
+    local = SimpleNamespace(remote=False)
+    remote = SimpleNamespace(remote=True)
+    path = Path('/test/video.mp4')
+    movie = Entry(path.name, path, False, THUMBNAIL_LIMIT+1)
+    assert ThumbnailCache.eligible(movie, local) == 'video'
+    assert ThumbnailCache.eligible(movie, remote) is None
+    movie.cloud_stamp = ('test',)
+    assert ThumbnailCache.eligible(movie, local) is None
+    assert ThumbnailCache.eligible(Entry('large.jpg', path.with_suffix('.jpg'), False, movie.size), local) is None
+
+
+def test_timeline_click_and_drag_seek_absolutely():
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication
+    from opencommander.media import Timeline
+
+    app = QApplication.instance() or QApplication([])
+    slider = Timeline(Qt.Horizontal)
+    slider.setRange(0, 100_000)
+    slider.resize(400, 24)
+    slider.show()
+    app.processEvents()
+    sampled = []
+    slider.actionTriggered.connect(lambda _: sampled.append(slider.sliderPosition()))
+    QTest.mousePress(slider, Qt.LeftButton, pos=QPoint(300, 12))
+    QTest.mouseMove(slider, QPoint(100, 12))
+    QTest.mouseRelease(slider, Qt.LeftButton, pos=QPoint(100, 12))
+    assert 70_000 < sampled[0] < 80_000
+    assert 20_000 < slider.value() < 30_000
+    slider.close()

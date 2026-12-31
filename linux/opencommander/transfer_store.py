@@ -46,9 +46,20 @@ class TransferStore:
                 db.execute('CREATE TABLE IF NOT EXISTS files (job TEXT, root INTEGER, path TEXT, data TEXT NOT NULL, PRIMARY KEY(job, root, path))')
                 db.execute('CREATE TABLE IF NOT EXISTS drive_trees (job TEXT, root INTEGER, data TEXT NOT NULL, PRIMARY KEY(job, root))')
                 db.execute('CREATE TABLE IF NOT EXISTS finished_cards (id TEXT PRIMARY KEY, data TEXT NOT NULL)')
+                db.execute('CREATE TABLE IF NOT EXISTS smb_times (path TEXT PRIMARY KEY, data TEXT NOT NULL)')
                 db.execute('PRAGMA user_version=2')
         except (OSError, sqlite3.Error) as error:
             self.error = str(error)
+
+    def smb_times(self, path):
+        with self.lock, self.connection() as db:
+            row = db.execute('SELECT data FROM smb_times WHERE path=?', (str(path),)).fetchone()
+            return json.loads(row[0]) if row else None
+
+    def save_smb_times(self, rows):
+        with self.lock, self.connection() as db:
+            db.executemany('INSERT OR REPLACE INTO smb_times VALUES (?, ?)',
+                           ((str(path), json.dumps(data)) for path, data in rows))
 
     def retry_initialization(self):
         with self.lock:

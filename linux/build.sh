@@ -104,7 +104,7 @@ PYTHONDONTWRITEBYTECODE=1 "$task_python" -m PyInstaller --noconfirm --clean --on
     --add-data "$task_source/opencommander/oauth_child.py:opencommander" \
     --add-data "$task_source/opencommander/transfer_store.py:opencommander" \
     --add-data "$task_source/opencommander/secret_bridge.py:opencommander" \
-    --copy-metadata PySide6-Addons --copy-metadata PySide6-Essentials --copy-metadata shiboken6 --copy-metadata libarchive-c \
+    --copy-metadata PySide6-Addons --copy-metadata PySide6-Essentials --copy-metadata shiboken6 --copy-metadata libarchive-c --copy-metadata ezdxf --copy-metadata numpy \
     --add-binary "$task_archive:." \
     "$@" \
     "$task_source/launcher.py"
@@ -190,7 +190,7 @@ import sys
 directory = Path(sys.argv[1])
 audit = json.loads((directory / 'audit.json').read_text(encoding='utf-8'))
 smoke = json.loads((directory / 'smoke.json').read_text(encoding='utf-8'))
-checks = ('ok', 'image', 'download', 'gui_copy', 'localization', 'window_exposed', 'offline_handbook')
+checks = ('ok', 'image', 'download', 'gui_copy', 'localization', 'window_exposed', 'offline_handbook', 'drawcompare')
 if (smoke.get('platform') != 'Linux' or smoke.get('qt_platform') != sys.argv[4]
         or any(smoke.get(key) is not True for key in checks)):
     raise SystemExit('Extracted package did not confirm the Linux smoke checks.')

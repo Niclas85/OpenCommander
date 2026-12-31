@@ -145,7 +145,7 @@ class HelpDialog(QDialog):
         layout.addWidget(self.intro)
         chapters = QHBoxLayout()
         self.buttons = {}
-        for anchor in ('anfang', 'tastatur', 'cloud', 'uebertragungen', 'probleme'):
+        for anchor in ('anfang', 'tastatur', 'cloud', 'uebertragungen', 'drawcompare', 'probleme'):
             button = QPushButton()
             button.clicked.connect(lambda checked=False, anchor=anchor: self.open_chapter(anchor))
             self.buttons[anchor] = button
@@ -214,6 +214,7 @@ class HelpDialog(QDialog):
                   'tastatur': 'help_chapter_shortcuts',
                   'cloud': 'help_chapter_cloud',
                   'uebertragungen': 'help_chapter_transfers',
+                  'drawcompare': 'drawing_help',
                   'probleme': 'help_chapter_troubleshooting'}
         path = handbook_path(self.main.language)
         present = self.handbook.path == path and path.is_file()

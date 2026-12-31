@@ -164,6 +164,12 @@
   <h2 id="title-werkzeuge">Search, compare, and rename</h2>
   <p>Open Search with <kbd>Ctrl+F</kbd> to search the active folder and its subfolders. Results include their paths. Review a result in its folder before applying a file operation.</p>
   <p>Use Compare Folders to inspect differences between the two panes. Use the appropriate content or metadata comparison for your task. Comparison results do not modify the folders.</p>
+  <h3 id="drawcompare">Compare drawings and documents</h3>
+  <p>Select the old file on the left and the new one on the right, or select exactly two files in the active pane. When both files are in the same pane, their visible order determines old and new. Choose <strong>Tools → Compare drawings and documents</strong>. Use the file buttons to choose different inputs and <strong>Swap old and new</strong> to reverse their order.</p>
+  <p>Choose Difference, Slider, Side by side, Old, or New. Use the page control for PDF or TIFF sheets. Missing pages appear blank with a message. Use −, + and Fit to change the zoom, or the arrow buttons to jump to changed regions. <strong>Export page as PDF</strong> saves a color report for the current page.</p>
+  <p>Red marks brighter areas and green marks darker areas in the new version. Violet marks a color change with the same channel sum. Fine, Normal, and Coarse use per-channel thresholds of 0, 24, and 72. Blue arrows mark uniquely matched movements in comparison pixels. Positive coordinates are right and down. Enable Align global offset to register the whole page first.</p>
+  <p>Supported inputs are PDF, TIFF/TIF, JPG/JPEG, PNG, static SVG, and ASCII DXF. Make online files available locally for comparison. The longest raster edge is limited to 2048 pixels before translation. SVG and DXF are each limited to 16 MiB. SVG scripts and external references are rejected.</p>
+  <p>DXF uses a shared XY coordinate frame. Lines, circles, arcs, polylines, ellipses, splines and rational NURBS of degrees 1–16, hatch boundaries, block arrays, and meshes appear in monochrome. Hatch patterns, text, dimensions, 3D solids, and layouts can be omitted. Export the required view to PDF for full visual fidelity. The comparison evaluates the rendered output.</p>
   <p>Open Batch Rename with the intended files selected. Review old and new names in the preview before applying. If a name has changed, the preview is stale, or a conflict occurs, refresh the preview and check the selection again.</p>
 </section>
 

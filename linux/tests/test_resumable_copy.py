@@ -2993,3 +2993,74 @@ def test_ntfs_optional_readback_saved_per_job(fixture, monkeypatch, enabled):
     run(FileEngine(engine.state_dir), job)
     assert reads == (['test.txt'] if enabled else [])
     assert (target / source.name / 'test.txt').read_bytes() == b'NTFS'
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux SMB metadata contract')
+@pytest.mark.parametrize('changed', [None, 'contents', 'timestamp', 'replaced'])
+def test_smb_roundtrip_restores_only_verified_precise_time(fixture, tmp_path, monkeypatch, changed):
+    from hashlib import sha256
+    from opencommander import filesystem
+
+    engine, source, share = fixture
+    back = tmp_path / 'back'
+    back.mkdir()
+    file = source / 'Test.txt'
+    content = b'OpenCommander SMB roundtrip QA'
+    file.write_bytes(content)
+    exact = 1_738_555_506_123_456_789
+    rounded = exact // 1_000_000_000 * 1_000_000_000
+    os.utime(file, ns=(exact, exact))
+    original_utime = os.utime
+
+    def round_share(path, *, ns, **kwargs):
+        if Path(path).is_relative_to(share):
+            ns = tuple(value // 1_000_000_000 * 1_000_000_000 for value in ns)
+        original_utime(path, ns=ns, **kwargs)
+
+    monkeypatch.setattr(os, 'utime', round_share)
+    monkeypatch.setattr(filesystem, 'smb_mount_key', lambda path: ('smb',) if Path(path).is_relative_to(share) else None)
+    job = engine.transfers.create([file], share, 'keep', guards_for([file, share]))
+    run(engine, job)
+    remote = share / file.name
+    assert remote.stat().st_mtime_ns == rounded
+    assert engine.transfers.smb_times(remote)['times'][1] == exact
+    assert stat.S_IMODE(engine.transfers.path.stat().st_mode) == 0o600
+    if changed == 'contents':
+        remote.write_bytes(b'X' * len(content))
+        original_utime(remote, ns=(rounded, rounded))
+    elif changed == 'timestamp':
+        original_utime(remote, ns=(rounded+1, rounded+1))
+    elif changed == 'replaced':
+        alternate = share / 'replacement'
+        alternate.write_bytes(content)
+        original_utime(alternate, ns=(rounded, rounded))
+        alternate.replace(remote)
+    current = remote.stat().st_mtime_ns
+    restarted = FileEngine(engine.state_dir)
+    run(restarted, restarted.transfers.create([remote], back, 'keep', guards_for([remote, back])))
+    returned = back / remote.name
+    assert sha256(returned.read_bytes()).digest() == sha256(remote.read_bytes()).digest()
+    assert returned.stat().st_mtime_ns == (current if changed else exact)
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux SMB staging contract')
+def test_smb_resume_refuses_another_staging_directory_at_the_same_path(fixture, monkeypatch):
+    from opencommander import filesystem
+
+    engine, source, share = fixture
+    file = source / 'Test.txt'
+    file.write_bytes(b'a' * (2 * 1024 * 1024))
+    monkeypatch.setattr(filesystem, 'smb_mount_key', lambda path: ('smb',) if Path(path).is_relative_to(share) else None)
+    job = engine.transfers.create([file], share, 'keep', guards_for([file, share]))
+    pause_after_block(engine)
+    with pytest.raises(Cancelled):
+        run(engine, job)
+    stage = Path(engine.transfers.get(job['id'])['roots'][0]['staging'])
+    previous = stage.rename(stage.with_name('previous'))
+    stage.mkdir()
+    (stage / 'payload').write_bytes((previous / 'payload').read_bytes())
+    restarted = FileEngine(engine.state_dir)
+    with pytest.raises(SafetyError, match='SMB staging ownership changed'):
+        run(restarted, job)
+    assert (stage / 'payload').is_file()
+    assert not (share / file.name).exists()

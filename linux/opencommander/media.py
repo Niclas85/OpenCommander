@@ -14,7 +14,7 @@ import time
 from PySide6.QtCore import QEvent, QFile, QFileDevice, QIODevice, Qt, QSize, QUrl, QThreadPool, QMetaObject, QTimer, Q_ARG
 from PySide6.QtGui import QImageReader, QImage, QPixmap, QIcon, QPalette, QPainter, QShortcut, QKeySequence
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-                              QStackedWidget, QSlider, QProgressBar, QStyle)
+                              QStackedWidget, QSlider, QProgressBar, QStyle, QStyleOptionSlider)
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PySide6.QtMultimediaWidgets import QVideoWidget
 from .controls import ActionRow, size_desktop_dialog
@@ -217,6 +217,44 @@ def playback_time(milliseconds):
     return f'{hours}:{minutes:02d}:{seconds:02d}' if hours else f'{minutes}:{seconds:02d}'
 
 
+class Timeline(QSlider):
+    """Use absolute pointer positions while leaving keyboard input to Qt."""
+
+    def pointer_position(self, event):
+        style = self.style()
+        option = QStyleOptionSlider()
+        self.initStyleOption(option)
+        handle = style.subControlRect(QStyle.CC_Slider, option, QStyle.SC_SliderHandle, self)
+        groove = style.subControlRect(QStyle.CC_Slider, option, QStyle.SC_SliderGroove, self)
+        span = max(1, groove.width() - handle.width())
+        offset = round(event.position().x() - groove.x() - handle.width()/2)
+        self.setSliderPosition(QStyle.sliderValueFromPosition(
+            self.minimum(), self.maximum(), offset, span, option.upsideDown))
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            self.setSliderDown(True)
+            self.pointer_position(event)
+            event.accept()
+        else:
+            super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if self.isSliderDown() and event.buttons() & Qt.LeftButton:
+            self.pointer_position(event)
+            event.accept()
+        else:
+            super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if self.isSliderDown() and event.button() == Qt.LeftButton:
+            self.pointer_position(event)
+            self.setSliderDown(False)
+            event.accept()
+        else:
+            super().mouseReleaseEvent(event)
+
+
 class ThumbnailCache:
     def __init__(self, main):
         self.main = main
@@ -234,10 +272,12 @@ class ThumbnailCache:
     @staticmethod
     def eligible(entry, pane):
         if (entry.directory or entry.link or entry.error or entry.member or entry.google_native or
-                not 0 <= entry.size <= THUMBNAIL_LIMIT):
+                entry.size < 0):
             return None
         kind = media_kind(entry.name)
-        if kind == 'image' or kind == 'video' and not pane.remote:
+        if kind == 'image' and entry.size <= THUMBNAIL_LIMIT:
+            return kind
+        if kind == 'video' and not pane.remote and entry.cloud_stamp is None:
             return kind
         return None
 
@@ -488,7 +528,7 @@ class MediaViewer(QDialog):
         self.play.setAutoDefault(False)
         self.play.clicked.connect(self.toggle_play)
         self.update_playback_button(QMediaPlayer.StoppedState)
-        self.seek = QSlider(Qt.Horizontal)
+        self.seek = Timeline(Qt.Horizontal)
         self.seek.setAccessibleName(main.tr_key('media_position'))
         self.seek.setSingleStep(1000)
         self.seek.setLayoutDirection(Qt.LeftToRight)
@@ -805,6 +845,9 @@ class MediaViewer(QDialog):
 
     def reset_playback(self):
         self.set_playback_source(QUrl())
+        self.seek.setSliderDown(False)
+        self.seek.setRange(0, 0)
+        self.playback_clock.setText(f'{playback_time(0)} / {playback_time(0)}')
         if self.media_cache is not None:
             if self.cache_in_player:
                 self.retired_caches.append(self.media_cache)

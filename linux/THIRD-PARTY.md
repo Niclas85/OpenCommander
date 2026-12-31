@@ -64,3 +64,9 @@ license metadata is retained. Source: https://github.com/Changaco/python-libarch
 and https://github.com/libarchive/libarchive; distribution source packages can
 be obtained with apt source for the corresponding installed library packages.
 The tiny RAR regression fixture derives from libarchive v3.7.2 (see tests/fixtures/README.md).
+
+DrawCompare uses [NumPy 2.2.6](https://github.com/numpy/numpy/tree/v2.2.6)
+for raster operations and [ezdxf 1.4.5](https://github.com/mozman/ezdxf)
+for reading DXF geometry. NumPy is BSD-3-Clause and ezdxf is MIT. The
+binary distribution retains the wheels' license metadata and uses Qt PDF,
+Qt SVG, and the Qt JPEG, PNG, and TIFF decoders.

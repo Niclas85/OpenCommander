@@ -1729,6 +1729,7 @@ class MainWindow(QMainWindow):
             'folder': (self.choose_folder, 'Ctrl+Shift+O'), 'history': (self.toggle_history, ''),
             'search': (lambda: self.show_tools('search'), 'Ctrl+F'),
             'compare': (lambda: self.show_tools('compare'), 'Ctrl+Alt+C'),
+            'drawing_title': (self.show_drawing_compare, ''),
             'multi_rename': (lambda: self.show_tools('rename'), 'Ctrl+Shift+M'),
             'help': (self.help, 'F1'), 'info': (self.info, 'Ctrl+I'),
         }
@@ -1769,6 +1770,7 @@ class MainWindow(QMainWindow):
         tools_button = QPushButton('Werkzeuge' if self.language == 'de' else 'Tools')
         tools_menu = QMenu(tools_button)
         tools_menu.addAction(self.actions['compare'])
+        tools_menu.addAction(self.actions['drawing_title'])
         tools_menu.addAction(self.actions['multi_rename'])
         tools_button.setMenu(tools_menu)
         tools_button.setProperty('actionKind', 'tools')
@@ -4154,6 +4156,34 @@ class MainWindow(QMainWindow):
                     timer.stop()
                 dialog.hide()
 
+    def show_drawing_compare(self):
+        if self.closing:
+            return
+        existing = getattr(self, 'drawing_dialog', None)
+        if existing is not None and isValid(existing) and existing.isVisible():
+            existing.raise_()
+            existing.activateWindow()
+            return
+        from .drawing_compare import FORMATS
+        from .drawing_dialog import DrawingDialog
+
+        def selected(pane):
+            if pane.archive:
+                return []
+            entries = [pane.entry_at(index) for index in
+                       sorted(pane.table.selectionModel().selectedRows(), key=lambda index: index.row())]
+            return [entry.path for entry in entries if not entry.directory and not entry.member
+                    and not entry.google_native and entry.path.suffix.lower() in FORMATS]
+
+        active = selected(self.active)
+        left, right = map(selected, self.panes)
+        if len(active) == 2:
+            paths = active
+        else:
+            paths = [choices[0] if len(choices) == 1 else None for choices in (left, right)]
+        self.drawing_dialog = DrawingDialog(self, paths)
+        self.drawing_dialog.show()
+
     def show_tools(self, mode):
         if self.closing:
             return
@@ -4788,7 +4818,7 @@ class MainWindow(QMainWindow):
             pending.pop(identifier, None)
             requested = [(target, child, from_tab) for target, (generation, child, from_tab) in
                          destinations.pop(identifier).items() if target.generation == generation]
-            if self.closing:
+            if self.closing or not requested:
                 return
             if error:
                 if isinstance(error, FuseUnavailable):

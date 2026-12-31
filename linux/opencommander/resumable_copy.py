@@ -11,6 +11,7 @@ from pathlib import Path
 import shutil
 import sys
 import stat
+import sqlite3
 import subprocess
 import tempfile
 import time
@@ -480,6 +481,17 @@ def _copy_file(engine, source, target, *, retry_writer):
                 raise SafetyError('Gespeicherter Download geändert. / Saved download changed.')
             verify_staging_size(engine, job, target, info.st_size)
             engine.copy_metadata(source, target)
+            source_smb, target_smb = getattr(engine, 'smb_copy_context', None) or (False, False)
+            if target_smb:
+                staged = target.lstat()
+                if staged.st_mtime_ns != info.st_mtime_ns:
+                    saved['smb_times'] = [info.st_atime_ns, info.st_mtime_ns]
+                    saved['smb_staging_stamp'] = destination_stamp(staged)
+            elif source_smb:
+                try:
+                    restore_smb_times(engine, source, target, info, saved['digest'])
+                except (OSError, sqlite3.Error):
+                    engine.compatibility_warnings.add('SMB: Präzisionszeit nicht wiederhergestellt / Exact timestamps could not be restored')
             if ((saved.get('original_identity') or job['roots'][index].get('ntfs_readback'))
                     and digest_file(engine, target) != saved['digest']):
                 raise SafetyError('Zwischenstand geändert / Partial copy changed')
@@ -505,6 +517,41 @@ def _copy_file(engine, source, target, *, retry_writer):
         else:
             engine.transfer_metrics['files_done'] += 1
         engine.report_transfer('resuming' if credited else 'copying', name)
+
+
+def smb_time_binding(path, info):
+    return [mount_identity(path), info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns]
+
+
+def restore_smb_times(engine, source, target, info, digest):
+    # Hashing uses the bytes already read by the transfer. A filename or a
+    # rounded timestamp alone is never enough to restore older metadata.
+    saved = engine.transfers.smb_times(source)
+    if not saved or saved['digest'] != digest or saved['binding'] != smb_time_binding(source, info):
+        return False
+    if smb_time_binding(source, source.lstat()) != saved['binding']:
+        return False
+    os.utime(target, ns=tuple(saved['times']), follow_symlinks=False)
+    return True
+
+
+def remember_smb_times(engine, job, index, target):
+    rows = []
+    for relative, saved in engine.transfers.file_checkpoints(job['id'], index).items():
+        if 'smb_times' not in saved:
+            continue
+        engine.check_cancel()
+        path = target / relative
+        info = path.lstat()
+        if (not stat.S_ISREG(info.st_mode) or
+                destination_stamp(info) != saved['smb_staging_stamp'] or
+                digest_file(engine, path) != saved['digest']):
+            continue
+        binding = smb_time_binding(path, info)
+        if binding == smb_time_binding(path, path.lstat()):
+            rows.append((path, dict(binding=binding, times=saved['smb_times'], digest=saved['digest'])))
+    if rows:
+        engine.transfers.save_smb_times(rows)
 
 
 def verify_staging_size(engine, job, target, size):
@@ -555,12 +602,23 @@ def write_rest(engine, inp, fd, name, target, digests, *, measure_rate=False):
                         'NAS/Online: Server-Dauerhaftigkeit nicht bestätigt / Server durability not confirmed')
 
 
+def smb_stage_owner(stage):
+    info = stage.lstat()
+    if not stat.S_ISDIR(info.st_mode):
+        raise SafetyError('SMB staging is not a directory')
+    return [info.st_dev, info.st_ino, info.st_uid]
+
+
 def staging_for(job, root):
     stage = Path(root['staging'])
     if stage.parent != Path(job['directory']) or not stage.name.startswith('.OpenCommanderTransfer-'):
         raise SafetyError(f'Invalid copy staging: {stage}')
-    if exists(stage) and (is_link(stage) or not stage.is_dir()):
-        raise SafetyError(f'Copy staging changed: {stage}')
+    if exists(stage):
+        if is_link(stage) or not stage.is_dir():
+            raise SafetyError(f'Copy staging changed: {stage}')
+        owner = root.get('smb_stage_owner')
+        if owner is not None and owner != smb_stage_owner(stage):
+            raise SafetyError(f'SMB-Zwischenordner wurde ersetzt. / SMB staging ownership changed: {stage}')
     return stage
 
 
@@ -1786,6 +1844,9 @@ def transfer(engine, identifier):
                         raise SafetyError('Legacy staging requires inspection; original or payload not identifiable')
                 else:
                     stage = Path(tempfile.mkdtemp(prefix='.OpenCommanderTransfer-', dir=directory))
+                    from .filesystem import smb_mount_key
+                    if smb_mount_key(directory):
+                        root['smb_stage_owner'] = smb_stage_owner(stage)
                 root.update(status='copying', staging=str(stage), target=str(target))
                 try:
                     store.save(job)
@@ -1831,6 +1892,8 @@ def transfer(engine, identifier):
                         for guard in job['guards'])
                 if 'track_destination' not in root:
                     root['track_destination'] = has_stable_publication_inode(directory)
+                from .filesystem import smb_mount_key
+                engine.smb_copy_context = bool(smb_mount_key(read_source)), bool(smb_mount_key(stage))
                 engine.resuming_copy = (job, index, read_source)
                 engine.deferred_copy_checks = []
                 try:
@@ -1843,6 +1906,7 @@ def transfer(engine, identifier):
                 finally:
                     engine.deferred_copy_checks = None
                     engine.resuming_copy = None
+                    engine.smb_copy_context = None
                 engine.check_cancel()
                 if creation:
                     cloud_targets.verify_empty_creation(stage / 'payload', folder=creation_folder)
@@ -1873,6 +1937,8 @@ def transfer(engine, identifier):
                     from .vfs_writeback import wait_for_publication
                     wait_for_publication(engine, stage / 'payload', lambda: store.file_checkpoints(identifier, index))
                 engine.report_transfer('publishing', source.name)
+                if root.get('smb_stage_owner') is not None:
+                    staging_for(job, root)
                 verify_mounts(active_guards, sources=(str(source),))
                 if drop is not None:
                     verify_drop(drop, directory, guards=guards_by_path)
@@ -2092,10 +2158,17 @@ def transfer(engine, identifier):
             verify_mounts(active_guards, sources=(str(source),))
             if root.get('cloud_stage_id'):
                 clean_exclusive_onedrive_stage(engine, destination_scope, stage, root)
+            completed_publication = root['status'] == 'published'
             root['status'] = 'done'
             store.save(job)
             if not root.get('backup') and not root.get('cloud_stage_id'):
                 remove_completed_stage(root, stage)
+            from .filesystem import smb_mount_key
+            if completed_publication and smb_mount_key(target):
+                try:
+                    remember_smb_times(engine, job, index, target)
+                except (OSError, sqlite3.Error):
+                    engine.compatibility_warnings.add('SMB: Präzisionszeit nicht gespeichert / Exact timestamps could not be saved')
         engine.report_transfer('complete')
         google_documents.clean_job(engine, job)
         dropbox_exports.clean_job(engine, job)
