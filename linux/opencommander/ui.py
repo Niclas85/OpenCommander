@@ -565,6 +565,20 @@ class WindowsFolderModel(QFileSystemModel):
     def __init__(self, parent):
         super().__init__(parent)
         self.drive_names = {}
+        self.drive_icon = QApplication.style().standardIcon(QStyle.SP_DriveHDIcon)
+
+    def hasChildren(self, parent=QModelIndex()):
+        # QTreeView also asks for expansion hints via UI Automation, even
+        # on collapsed, disconnected drive roots. All rows are directories.
+        return not parent.isValid() or parent.column() == 0
+
+    def flags(self, index):
+        # The read-only tree contains only directories. Qt's implementation
+        # calls QFileInfo.isDir() even for accessibility selection queries,
+        # causing synchronous GetFileAttributesExW on disconnected drives.
+        if not index.isValid():
+            return Qt.NoItemFlags
+        return Qt.ItemIsEnabled | Qt.ItemIsSelectable | Qt.ItemIsDragEnabled
 
     def set_drive_names(self, names):
         previous = self.drive_names
@@ -578,11 +592,20 @@ class WindowsFolderModel(QFileSystemModel):
                 self.dataChanged.emit(index, index, [Qt.DisplayRole, Qt.AccessibleTextRole])
 
     def data(self, index, role=Qt.DisplayRole):
-        if (self.drive_names and role in (Qt.DisplayRole, Qt.AccessibleTextRole)
-                and index.column() == 0 and not index.parent().isValid()):
-            name = self.drive_names.get(self.filePath(index).casefold())
-            if name:
-                return name
+        # Do not ask QFileInfo for type, date, size or an icon on a drive
+        # root. Drive labels arrive via the asynchronous location scanner.
+        if not index.isValid():
+            return None
+        if not index.parent().isValid():
+            if index.column() != 0:
+                return None
+            if role in (Qt.DisplayRole, Qt.AccessibleTextRole):
+                path = self.filePath(index)
+                return self.drive_names.get(path.casefold(), path)
+            if role == Qt.DecorationRole:
+                return self.drive_icon
+            if role not in (QFileSystemModel.FilePathRole, QFileSystemModel.FileNameRole):
+                return None
         return super().data(index, role)
 
 
@@ -1178,7 +1201,7 @@ class Pane(QFrame):
         if self.remote_tree is not None:
             path = index.data(RemoteFolderModel.path_role)
             return Path(path) if path else None
-        return Path(self.tree_model.filePath(index)) if self.tree_model.isDir(index) else None
+        return Path(self.tree_model.filePath(index)) if os.name == 'nt' or self.tree_model.isDir(index) else None
 
     def open_tree_folder(self, index):
         path = self.folder_tree_path(index)
@@ -3358,9 +3381,14 @@ class MainWindow(QMainWindow):
         paths = [Path(path) for path in paths]
         if self.closing or not paths:
             return
-        if os.name == 'nt' and waiting_smb is None and selections is None and any(provider_for(self, path) for path in paths):
-            self.status.setText(unavailable_message())
-            return
+        if os.name == 'nt' and waiting_smb is None and selections is None:
+            from .windows_trash_ui import check_location
+            local = check_location(self, self, lambda _: not any(provider_for(self, p) for p in paths))
+            if not local:
+                if local is False:
+                    self.status.setText(unavailable_message())
+                return
+        # Recheck the provider in the worker immediately before changing files.
         plan = None
         if os.name == 'nt':
             from .windows_recycle import Plan
@@ -3448,22 +3476,19 @@ class MainWindow(QMainWindow):
         return self.tr_key('confirm_trash') + '\n' + self.file_confirmation_names(paths)
 
     def confirm_removal(self, entries, owner, *, permanent=False):
-        from .cloud_trash import PROVIDERS, provider_for, requires_trash_version, select, unavailable_message
+        from .cloud_trash import PROVIDERS, requires_trash_version, unavailable_message
         paths = [entry.path for entry in entries]
-        providers = [provider_for(self, path) for path in paths] if os.name == 'nt' else []
-        selections = None
+        providers, selections = [], None
+        if os.name == 'nt':
+            from .windows_trash_ui import classify
+            checked = classify(self, owner, tuple(entries), permanent)
+            if not checked:
+                return None
+            providers, selections = checked
         title, message = self.tr_key('trash'), self.trash_confirmation(paths)
         if any(providers):
             if permanent:
                 QMessageBox.information(owner, title, unavailable_message())
-                return None
-            try:
-                if not all(providers):
-                    raise SafetyError(unavailable_message())
-                selections = [(select(self, entry), entry) for entry in entries]
-            except SafetyError as error:
-                self.status.setText(str(error))
-                QMessageBox.information(owner, self.tr_key('trash'), str(error))
                 return None
             title = self.tr_key('provider_trash_confirmation')
             destinations = ', '.join(dict.fromkeys(PROVIDERS[kind] for kind in providers))
@@ -3526,6 +3551,10 @@ class MainWindow(QMainWindow):
                      else self.confirm_removal(entries, self))
         if confirmed:
             paths, selections = confirmed
+            if os.name == 'nt' and (self.closing or set(paths) != {item.path for item in self.active.selected()}):
+                self.status.setText('Auswahl geändert. Nichts gelöscht.' if self.language == 'de' else
+                                    'Selection changed. Nothing deleted.')
+                return
             self.run_trash(paths, selections=selections)
 
     def zip_selected(self):

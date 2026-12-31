@@ -1,0 +1,70 @@
+class,test,history,latest
+windows.tests.test_windows_delete_ui,test_shift_delete[False-de],rc16=pass rc16final=pass isolated17=pass final18=pass,pass
+windows.tests.test_windows_delete_ui,test_shift_delete[False-en],rc16=pass rc16final=pass isolated17=pass final18=pass,pass
+windows.tests.test_windows_delete_ui,test_shift_delete[True-de],rc16=pass rc16final=pass isolated17=pass final18=pass,pass
+windows.tests.test_windows_delete_ui,test_shift_delete[True-en],rc16=pass rc16final=pass isolated17=pass final18=pass,pass
+windows.tests.test_windows_delete_ui,test_remember_only_for_one_volume,rc16=pass rc16final=pass isolated17=pass final18=pass,pass
+windows.tests.test_windows_delete_ui,test_collision_modes[Skip-False],rc16=pass rc16final=pass isolated17=pass final18=pass,pass
+windows.tests.test_windows_delete_ui,test_collision_modes[Skip-True],rc16=pass rc16final=pass isolated17=pass final18=pass,pass
+windows.tests.test_windows_delete_ui,test_collision_modes[Replace-False],rc16=pass rc16final=pass isolated17=pass final18=pass,pass
+windows.tests.test_windows_delete_ui,test_collision_modes[Cancel-True],rc16=pass rc16final=pass isolated17=pass final18=pass,pass
+windows.tests.test_windows_delete_ui,test_cancel_slow_location[provider],rc16=pass rc16final=pass isolated17=pass final18=pass,pass
+windows.tests.test_windows_delete_ui,test_cancel_slow_location[identity],rc16=pass rc16final=pass isolated17=pass final18=pass,pass
+windows.tests.test_build732,test_restore_after_restart[recycle],rc16=pass rc16final=pass,pass
+windows.tests.test_build732,test_restore_after_restart[private],rc16=pass rc16final=pass,pass
+windows.tests.test_build732,test_empty_shown_only[recycle],rc16=pass rc16final=pass,pass
+windows.tests.test_build732,test_empty_shown_only[private],rc16=pass rc16final=pass,pass
+windows.tests.test_build732,test_permanent,rc16=pass rc16final=pass,pass
+windows.tests.test_build732,test_stale,rc16=pass rc16final=pass,pass
+windows.tests.test_build732,test_reject_reserved[.OpenCommanderTrash-123],rc16=pass rc16final=pass,pass
+windows.tests.test_build732,test_reject_reserved[.OpenCommanderUndo-123],rc16=pass rc16final=pass,pass
+windows.tests.test_build732,test_reject_reserved[$Recycle.Bin],rc16=pass rc16final=pass,pass
+windows.tests.test_build732,test_cleanup_guards,rc16=pass rc16final=pass,pass
+windows.tests.test_build732,test_reject_non_recycling_callback,rc16=pass rc16final=pass,pass
+windows.tests.test_build732,test_no_permanent_in_sync_tree,rc16=pass rc16final=pass,pass
+windows.tests.test_build732,test_restore_rejects_changed_bin_item,rc16=pass rc16final=pass,pass
+windows.tests.test_build732,test_saved_mount_read_only_sharing_violation[False],rc16=pass rc16final=pass,pass
+windows.tests.test_build732,test_saved_mount_read_only_sharing_violation[True],rc16=pass rc16final=pass,pass
+windows.tests.test_build732,test_unicode_long_copy_metadata_and_undo,rc16=pass rc16final=pass,pass
+windows.tests.test_build732,test_many_files_resume_and_hash,rc16=pass rc16final=pass,pass
+windows.tests.test_shared_ui,test_file_action_uses_the_active_pane_selection[trash],rc16=failure rc16final=pass recheck16=pass shared17=pass final18=pass,pass
+windows.tests.test_shared_ui,test_provider_trash_has_localized_confirmation_and_safe_default[False-de-In den Papierkorb legen-Abbrechen],rc16=pass rc16final=pass,pass
+windows.tests.test_shared_ui,test_provider_trash_has_localized_confirmation_and_safe_default[False-en-Move to trash-Cancel],rc16=pass rc16final=pass,pass
+windows.tests.test_shared_ui,test_provider_trash_has_localized_confirmation_and_safe_default[True-de-In den Papierkorb legen-Abbrechen],rc16=pass rc16final=pass,pass
+windows.tests.test_shared_ui,test_provider_trash_has_localized_confirmation_and_safe_default[True-en-Move to trash-Cancel],rc16=pass rc16final=pass,pass
+windows.tests.test_shared_ui,test_provider_trash_confirmation_keeps_full_names_available[de],rc16=pass rc16final=pass,pass
+windows.tests.test_shared_ui,test_provider_trash_confirmation_keeps_full_names_available[en],rc16=pass rc16final=pass,pass
+windows.tests.test_shared_ui,test_provider_trash_confirmation_waits_for_version[onedrive],rc16=pass rc16final=pass,pass
+windows.tests.test_shared_ui,test_provider_trash_confirmation_waits_for_version[dropbox],rc16=pass rc16final=pass,pass
+windows.tests.test_shared_ui,test_provider_trash_history_opens_only_known_recovery_sites[de],rc16=pass rc16final=pass,pass
+windows.tests.test_shared_ui,test_provider_trash_history_opens_only_known_recovery_sites[en],rc16=pass rc16final=pass,pass
+windows.tests.test_shared_ui,test_preview_delete_moves_to_recoverable_trash_and_advances,rc16=pass rc16final=pass shared17=pass final18=pass,pass
+windows.tests.test_shared_ui,test_preview_delete_cancel_preserves_file,rc16=pass rc16final=pass shared17=pass final18=pass,pass
+windows.tests.test_shared_ui,test_pcloud_trash_reserves_mounted_aliases,rc16=pass rc16final=pass,pass
+windows.tests.test_shared_ui,test_pcloud_trash_reserves_alias_detected_after_submission[False],rc16=pass rc16final=failure recheck16=pass,pass
+windows.tests.test_shared_ui,test_pcloud_trash_reserves_alias_detected_after_submission[True],rc16=pass rc16final=pass recheck16=pass,pass
+windows.tests.test_shared_ui,test_media_removal_waits_for_its_own_operation,rc16=pass rc16final=pass,pass
+windows.tests.test_shared_ui,test_online_setup_describes_removal_for_the_platform[en-from the provider\u2019s trash-Removal uses recovery copies.],rc16=pass rc16final=pass,pass
+windows.tests.test_shared_ui,test_windows_custom_sync_location_and_junction_cannot_use_local_trash[False-dropbox],rc16=pass rc16final=pass shared17=pass final18=pass,pass
+windows.tests.test_shared_ui,test_windows_custom_sync_location_and_junction_cannot_use_local_trash[False-onedrive],rc16=pass rc16final=pass shared17=pass final18=pass,pass
+windows.tests.test_shared_ui,test_windows_custom_sync_location_and_junction_cannot_use_local_trash[True-dropbox],rc16=pass rc16final=pass shared17=pass final18=pass,pass
+windows.tests.test_shared_ui,test_windows_custom_sync_location_and_junction_cannot_use_local_trash[True-onedrive],rc16=pass rc16final=pass shared17=pass final18=pass,pass
+windows.tests.test_shared_ui,test_windows_registered_sync_folder_cannot_enter_local_trash,rc16=pass rc16final=pass shared17=pass final18=pass,pass
+windows.tests.test_shared_ui,test_private_trash_persists_only_confirmed_write_protection[5],rc16=pass rc16final=pass,pass
+windows.tests.test_shared_ui,test_private_trash_persists_only_confirmed_write_protection[19],rc16=pass rc16final=pass,pass
+windows.tests.test_shared_ui,test_file_action_uses_the_active_pane_selection[rename],rc16final=pass recheck16=pass shared17=pass final18=pass,pass
+windows.tests.test_windows_delete_ui,test_reverse_drag_target[False],drag16=pass isolated17=pass final18=pass,pass
+windows.tests.test_windows_delete_ui,test_reverse_drag_target[True],drag16=pass isolated17=pass final18=pass,pass
+windows.tests.test_shared_ui,test_mouse_gesture_starts_drag_and_transfers[area-False],drag16=pass shared17=pass final18=pass drag18=pass,pass
+windows.tests.test_shared_ui,test_mouse_gesture_starts_drag_and_transfers[area-True],drag16=pass shared17=pass final18=pass drag18=pass,pass
+windows.tests.test_shared_ui,test_mouse_gesture_starts_drag_and_transfers[folder-False],drag16=pass shared17=pass final18=pass drag18=pass,pass
+windows.tests.test_shared_ui,test_mouse_gesture_starts_drag_and_transfers[folder-True],drag16=pass shared17=pass final18=failure drag18=pass,pass
+windows.tests.test_shared_ui,test_mouse_gesture_starts_drag_and_transfers[tree-False],drag16=pass shared17=pass final18=pass drag18=pass,pass
+windows.tests.test_shared_ui,test_mouse_gesture_starts_drag_and_transfers[tree-True],drag16=pass shared17=pass final18=pass drag18=pass,pass
+windows.tests.test_windows_delete_ui,test_accessible_directory_flags_without_disk_probe,isolated17=pass final18=pass,pass
+windows.tests.test_windows_delete_ui,test_unverified_sync_subfolder_never_falls_back_to_delete[drive],isolated17=pass final18=pass,pass
+windows.tests.test_windows_delete_ui,test_unverified_sync_subfolder_never_falls_back_to_delete[onedrive],isolated17=pass final18=pass,pass
+windows.tests.test_windows_delete_ui,test_unverified_sync_subfolder_never_falls_back_to_delete[dropbox],isolated17=pass final18=pass,pass
+windows.tests.test_windows_delete_ui,test_unverified_sync_subfolder_never_falls_back_to_delete[iclouddrive],isolated17=pass final18=pass,pass
+windows.tests.test_windows_delete_ui,test_unverified_sync_subfolder_never_falls_back_to_delete[pcloud],isolated17=pass final18=pass,pass
+windows.tests.test_shared_ui,test_windows_folder_tree_sizes_the_visible_names_after_scrolling,shared17=pass final18=pass,pass

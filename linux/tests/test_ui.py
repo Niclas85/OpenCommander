@@ -322,7 +322,12 @@ def test_file_action_uses_the_active_pane_selection(window, app, monkeypatch, ac
     monkeypatch.setattr(QInputDialog, 'getText', unexpected_dialog)
     monkeypatch.setattr(QMessageBox, 'question', unexpected_dialog)
     left, right = window.panes
-    left.table.selectRow(0)
+    if os.name == 'nt':
+        from PySide6.QtCore import QItemSelectionModel
+        left.table.selectionModel().setCurrentIndex(left.proxy.index(0, 0),
+            QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
+    else:
+        left.table.selectRow(0)
     selected = left.selected()
     assert len(selected) == 1
     original = selected[0].path.read_bytes()
@@ -1644,6 +1649,11 @@ def test_mouse_gesture_starts_drag_and_transfers(window, app, move, target_kind)
     if os.name == 'nt' and target_kind != 'area':
         move_file_drag(viewport, point, app)
         assert drag.target[3] == right.directory
+        if target_kind == 'folder':
+            # The first preview pumps pending layout events. Reacquire the
+            # visible row rather than sending Shift to obsolete screen pixels.
+            wait(app, folder_is_visible)
+            point = target_viewport.mapToGlobal(folder_rectangle().center())
     modifiers = Qt.ShiftModifier if os.name == 'nt' and target_kind != 'area' else Qt.NoModifier
     move_file_drag(viewport, point, app, modifiers)
     assert drag.ghost.isVisible() and drag.marker.isVisible()

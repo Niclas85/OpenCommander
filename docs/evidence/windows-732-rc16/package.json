@@ -1,0 +1,19 @@
+{
+  "version": "0.3.25rc16",
+  "zip_sha256": "a1c3f3065132504dfc37723473cec7d36325ffad50892577c37dac447715f5a5",
+  "exe_sha256": "487833ecc758eb369eeeeb91041917a09e69d1fbbc2a39874fa95b53ae44077b",
+  "zip_crc": true,
+  "installed_files_sha256_equal": 789,
+  "bytecode_matched": [
+    "windows_mounts",
+    "online_ui",
+    "cloud_listing",
+    "windows_recycle",
+    "windows_recycle_shell",
+    "windows_trash_ui",
+    "operations",
+    "ui",
+    "help_ui",
+    "history_ui"
+  ]
+}

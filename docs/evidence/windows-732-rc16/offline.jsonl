@@ -1,0 +1,8 @@
+{"provider": "drive", "stage": "offline", "error": "CloudError", "reauth": false, "reason": ["unavailable", "verbindung"]}
+{"provider": "drive", "stage": "online", "listed": 3, "match": true}
+{"provider": "onedrive", "stage": "offline", "error": "CloudError", "reauth": false, "reason": ["unavailable", "verbindung"]}
+{"provider": "onedrive", "stage": "online", "listed": 3, "match": true}
+{"provider": "dropbox", "stage": "offline", "error": "CloudError", "reauth": false, "reason": ["unavailable", "verbindung"]}
+{"provider": "dropbox", "stage": "online", "listed": 3, "match": true}
+{"provider": "iclouddrive", "stage": "offline", "error": "CloudError", "reauth": false, "reason": ["unavailable", "verbindung"]}
+{"provider": "iclouddrive", "stage": "online", "listed": 3, "match": true}

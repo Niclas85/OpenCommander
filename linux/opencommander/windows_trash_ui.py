@@ -4,7 +4,7 @@ from hashlib import sha256
 from pathlib import Path
 import threading
 
-from PySide6.QtCore import Qt, QUrl
+from PySide6.QtCore import Qt, QUrl, QTimer
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
     QHBoxLayout, QLabel, QMenu, QMessageBox, QPushButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout)
@@ -22,6 +22,8 @@ def question(parent, de, names):
                'This action cannot be undone.')
     box = QMessageBox(QMessageBox.Warning, title, warning + '\n\n' + names,
                       QMessageBox.Yes | QMessageBox.No, parent)
+    box.button(QMessageBox.Yes).setText('Ja' if de else 'Yes')
+    box.button(QMessageBox.No).setText('Nein' if de else 'No')
     box.setTextFormat(Qt.PlainText)
     box.setDefaultButton(QMessageBox.No)
     return box.exec() == QMessageBox.Yes
@@ -29,6 +31,71 @@ def question(parent, de, names):
 
 def preference(identifier):
     return 'deleteMode/' + sha256(identifier.encode()).hexdigest()
+
+
+def check_location(main, owner, probe):
+    """Keep synchronous Windows provider, volume and sync-root calls off the GUI thread."""
+    from .ui import Task
+    stopped = threading.Event()
+    complete = threading.Event()
+    result = []
+
+    def work():
+        try:
+            result.append(probe(stopped))
+        except Exception as exc:
+            result.append(exc)
+        finally:
+            complete.set()
+
+    main.start_background(Task(work))
+    # Avoid flashing the waiting dialog for ordinary local selections.
+    if not complete.wait(.020):
+        de = main.language == 'de'
+        wait = QDialog(owner)
+        wait.setObjectName('deleteLocationCheck')
+        wait.setWindowTitle('Löschen' if de else 'Delete')
+        layout = QVBoxLayout(wait)
+        layout.addWidget(QLabel('Speicherort wird geprüft …' if de else 'Checking location …'))
+        cancel = QPushButton('Abbrechen' if de else 'Cancel')
+        cancel.clicked.connect(wait.reject)
+        layout.addWidget(cancel)
+        tick = QTimer(wait)
+        tick.timeout.connect(lambda: wait.accept() if complete.is_set() else None)
+        tick.start(30)
+        QTimer.singleShot(15000, wait, wait.reject)
+        try:
+            if wait.exec() != QDialog.Accepted or not complete.is_set():
+                stopped.set()
+                main.status.setText('Prüfung abgebrochen. Nichts gelöscht.' if de else
+                                    'Check cancelled. Nothing deleted.')
+                return None
+        finally:
+            tick.stop()
+            wait.deleteLater()
+    if main.closing or not isValid(owner):
+        return None
+    if isinstance(result[0], Exception):
+        main.status.setText(str(result[0]))
+        QMessageBox.information(owner, 'OpenCommander', str(result[0]))
+        return None
+    return result[0]
+
+
+def classify(main, owner, entries, permanent):
+    from .cloud_trash import provider_for, select, unavailable_message
+    def probe(stopped):
+        providers = []
+        for entry in entries:
+            if stopped.is_set():
+                return
+            providers.append(provider_for(main, entry.path))
+        if not any(providers) or permanent:
+            return providers, None
+        if not all(providers):
+            raise SafetyError(unavailable_message())
+        return providers, [(select(main, entry), entry) for entry in entries]
+    return check_location(main, owner, probe)
 
 
 def choose(main, owner, paths, permanent=False):
@@ -39,14 +106,26 @@ def choose(main, owner, paths, permanent=False):
     try:
         for path in paths:
             guard(path)
-        remote = [lexical_remote_location(p) for p in paths]
+        remote = check_location(main, owner, lambda _: [lexical_remote_location(p) for p in paths])
+        if remote is None:
+            return None
         if any(remote):
             if permanent or not all(remote):
                 raise SafetyError('Nur getrennt in den Papierkorb legen / Use trash separately for each location')
             return ((paths, None) if QMessageBox.question(owner, 'OpenCommander-Papierkorb' if de else
                     'OpenCommander Trash', main.trash_confirmation(paths), QMessageBox.Yes | QMessageBox.No,
                     QMessageBox.No) == QMessageBox.Yes else None)
-        identities = [local_identity(p) for p in paths]
+        def identify(stopped):
+            identities = []
+            for path in paths:
+                if stopped.is_set():
+                    return
+                identities.append(local_identity(path))
+            return identities, all(win32file.GetDriveType(p.anchor) == 3 for p in paths)
+        checked = check_location(main, owner, identify)
+        if not checked:
+            return None
+        identities, fixed = checked
     except Exception as error:
         QMessageBox.warning(owner, title, str(error))
         return None
@@ -69,7 +148,7 @@ def choose(main, owner, paths, permanent=False):
     size.setTextFormat(Qt.PlainText)
     layout.addWidget(size)
     options = QComboBox()
-    if all(win32file.GetDriveType(p.anchor) == 3 for p in paths):
+    if fixed:
         options.addItem('Windows-Papierkorb' if de else 'Windows Recycle Bin', 'recycle')
     else:
         options.addItem('OpenCommander-Papierkorb' if de else 'OpenCommander Trash', 'private')

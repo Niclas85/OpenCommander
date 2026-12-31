@@ -1,0 +1,2 @@
+{"test": "L11-WebDAV", "tls": true, "trash": true, "disconnect": true, "offline_receipt_preserved": true, "remount": true, "control": true, "restored": "e714d8432e2e88775df7b0248a239bc1642ce74e4acf2822eb102b2d5b236d67"}
+{"test": "L11-WebDAV-EXE", "control": true, "disconnect": true, "restored": "e714d8432e2e88775df7b0248a239bc1642ce74e4acf2822eb102b2d5b236d67"}
