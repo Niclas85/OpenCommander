@@ -34,7 +34,7 @@ def test_handbook_print_uses_local_image_and_package_revision(tmp_path, monkeypa
         '<img src="assets/missing.png" width="100" height="60" alt="Unavailable illustration">'
         '</main>', encoding='utf-8',
     )
-    monkeypatch.setattr(help_ui, 'handbook_path', lambda: handbook)
+    monkeypatch.setattr(help_ui, 'handbook_path', lambda _language=None: handbook)
     monkeypatch.setattr(help_ui.sys, 'frozen', True, raising=False)
     pdf_path = tmp_path / 'handbook.pdf'
 

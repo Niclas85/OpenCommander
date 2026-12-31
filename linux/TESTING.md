@@ -698,3 +698,10 @@ OPENCOMMANDER_BUILD_ROOT=/dev/shm/opencommander-linux-build ./linux/build.sh
 Der Paket-Smoke-Test prüft zusätzlich GUI-Start, JPG-Vorschau, isolierten
 Online-Bilddownload, TAR/7z, das externe Google-Drive-Kontextmenü sowie
 persistente Kopier-Pause und Wiederaufnahme mit dem gebündelten Python/SQLite.
+
+## macOS-Build-737-Abgleich für Linux
+
+DrawCompare, die Übernahmetests, das geprüfte amd64-Paket und die
+SMB-Prüfung sind im [Prüfprotokoll](docs/build737-pruefprotokoll.md)
+dokumentiert. Dort sind die offenen CIFS-, FUSE- und Provider-Prüfungen
+getrennt von den bestandenen Ergebnissen aufgeführt.
