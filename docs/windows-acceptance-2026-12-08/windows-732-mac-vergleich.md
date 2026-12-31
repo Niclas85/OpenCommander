@@ -1,0 +1,32 @@
+# Windows 732 – Vergleich der neun Restfälle mit der Mac-Abnahme
+
+Stand 31. Dezember 2026, Windows 0.3.25rc19 (d31e8d9b). Fortsetzung der [technischen Nachprüfung](windows-732-alternativen.md). Diese Entscheidung betrifft den funktionellen Vergleich. Sie ist kein neuer vollständiger Durchlauf der installierten rc19 oder der 158 historischen Fälle.
+
+**Fünf der neun Varianten sind im Mac-Vergleich abgeschlossen.** Insgesamt 21 von 25 funktionell bestanden, vier teilweise geprüft, keine vollständig blockiert, kein letzter Nachtest fehlgeschlagen. Die offenen Teilprüfungen benötigen externe Voraussetzungen. Die früheren Berichte behalten ihren damaligen Stand.
+
+## Bewertungsgrundlage
+
+Der [L01–L14-Plan](https://github.com/Niclas85/OpenCommander/blob/6e13e13c/docs/linux-abgleich-macos-732.md) beschreibt Sollfälle für Linux. Für den tatsächlich geprüften Umfang zählen der [Abschluss mit Build 732](https://github.com/Niclas85/OpenCommander/blob/6e13e13c/docs/macos-trash-731.md), die [Mac-Abnahme FILE-03](https://github.com/Niclas85/OpenCommander/blob/6e13e13c/docs/opencommander-macos-abnahmebericht-2026-12-06.md#file-03) und der [FAT32-Test](https://github.com/Niclas85/OpenCommander/blob/6e13e13c/ios/tests/FAT32CopyTests/main.swift). Referenz bleibt macos-v1.3-build732 bei 1f67a233. Auch der Mac-Bericht kombiniert verschiedene Builds und unterscheidet Zugriffswege. Hier werden ausschliesslich Windows-Ergebnisse gewertet. Getrennte Schritte zählen zusammen, wenn sie keine durchgehende Sitzung oder gemeinsame Objektidentität voraussetzen.
+
+## Abgeschlossen im Funktionsvergleich
+
+| Fall | Beleg und Abgrenzung |
+|---|---|
+| L02 Explorer | [v158](../evidence/windows-goal-local/windows-v158-explorer-native-six-drags-7d237b52.json) enthält sechs erfolgreiche echte Gesten. Für beide eingehenden Dateien stimmen die Hashes mit den Quellwerten überein. [rc19](../evidence/windows-732-alternativen/tests.csv) prüft zusätzlich den nativen Shell-Datensatz, genau eine Kopie je Datei, eindeutige Aktivmarkierung, Modifizierertasten und Rückgängig. Die vollständige Mausgeste stammt aus v158. |
+| L10 NTFS | [Native Kopien auf NTFS](../evidence/windows-goal-local/device-06-v194-native-d1-exfat-ntfs-smb.json), [Unicode-Mehrfachumbenennung, Systempapierkorb und Wiederherstellung](../evidence/windows-732/physical.jsonl) sowie [rc19 mit getrenntem und erneut geöffnetem Zugang](../evidence/windows-732-alternativen/volumes.json) belegen die Benutzerfunktionen inklusive Konflikt und Schreibschutz. Der Mac prüfte auch Elements. Ein Abziehen von Elements während desselben Ablaufs war dort keine Bedingung. Windows hat keinen physischen Wechsel in rc19 nachgestellt. |
+| L10 exFAT | Dieselben drei Belege enthalten natives SanDisk-exFAT, Transfer in beiden Richtungen, Fortsetzen, privaten Papierkorb, Rücklesen und Fehler 19 über den schreibgeschützten Zugang. Der Mac-Prüfweg verwendet ein virtuelles exFAT-Laufwerk. Das Trennen des Testzugangs genügt für diesen Vergleich. Ein physischer USB-Wechsel bleibt separat. |
+| L10 FAT32 | FAT32 ist ein Zusatz aus [Build 724](https://github.com/Niclas85/OpenCommander/blob/6e13e13c/docs/macos-copy-diagnostics-724.md). [Neuer rc19-Nachweis](../evidence/windows-732-alternativen/fat32-724.json) mit identischem Datenmuster, Pause nach 1 MiB von 2.097.169 Bytes, Fortsetzen derselben Auftrags-ID in einer neuen FileEngine, belegtem Ziel, Ordner und bytegleichem Rücklesen nach erneutem Öffnen des Abbilds. Der Kollisionsversuch erfolgte durch Umbenennen auf den belegten Namen. Die [vorherigen Tests](../evidence/windows-732-alternativen/volumes.json) decken die Rücknahme ab. Nach Timeout am einthreadigen lokalen Testserver wurde dieser Lauf abgebrochen. Der Nachtest mit fünf Threads bestand trotz protokollierter TLS-Verbindungsabbrüche. Windows verwendete PyFatFS über lokales HTTPS-WebDAV und WinFsp. Die native Windows-FAT32-Treiberprüfung bleibt ausgenommen. |
+| L12 pCloud EU | Der Mac belegte ein direkt gelöschtes Objekt im Safari-Papierkorb. [Windows v109](../evidence/windows-goal-local/windows-v109-pcloud-eu-trash-restore-74597d77.json) dokumentiert Datei und Ordner, zwei Quittungen, unveränderte Kontrolle, beide Namen im echten Webpapierkorb und Wiederherstellung mit SHA-256 der Datei und des Kindes. Der Vergleich der Funktionskörper von 74597d77 und d31e8d9b ergab identische _arguments, _current_item und _send_to_trash. Die Änderungen in der Anbieterwahl für die Löschaktion betreffen OneDrive und Dropbox. [rc19](../evidence/windows-732-alternativen/tests.csv) prüft pCloud zusätzlich mit kontrollierten Antworten. Keine erneute Live-Löschung in rc19. |
+
+## Vier verbleibende Teilprüfungen
+
+Die [direkten Online-Aktionen](windows-732.md) und die [erneuten Inhaltsvergleiche](../evidence/windows-732-alternativen/live19.jsonl) sind für die ersten drei Anbieter bestanden. Alle neun SHA-256-Werte stimmen mit den früheren [Wiederherstellungsdaten](../evidence/windows-732/cloud.jsonl) überein. Der Mac hat für diese Anbieter tatsächlich synchronisierte Objekte verwendet. Die synthetischen Schutztests prüfen einen anderen Weg.
+
+| Fall | Noch fehlender Nachweis |
+|---|---|
+| L12 Google Drive | Aktiver Google-Drive-Desktop-Client mit QA-Sync-Ordner. Windows hat den direkten Papierkorb über Objekt-IDs und die Wiederherstellung über die API belegt. Der Mac hatte zusätzlich den Webnachweis. |
+| L12 Dropbox | Angemeldeter Dropbox-Sync-Client mit einem hochgeladenen lokalen QA-Objekt und anschliessendem Nachweis in „Gelöschte Dateien“. Der direkte Webnachweis liegt bereits vor. |
+| L12 iCloud Drive | Aktive iCloud-Drive-Synchronisation für Windows mit QA-Ordner. Die direkte Wiederherstellung aus „Kürzlich gelöscht“ ist belegt. |
+| L13 pCloud EU | [rc14](../evidence/windows-goal-local/windows-cloud-connection-ux-2026-12-27.json) belegt den Neustart mit gültiger Sitzung, drei Einträgen und Kontoeigenschaften. [rc19](../evidence/windows-732-alternativen/offline.jsonl) belegt die Offline-Reaktion mit künstlichem Token. Da das temporäre Live-Profil entfernt wurde, ist die Gültigkeit derselben Sitzung nach dem Ausfall noch unbelegt. Erforderlich ist ein angemeldetes direktes EU-Profil für den zusammenhängenden Ablauf Neustart, Offline-Fehler und erneutes Lesen ohne Login. |
+
+Keine Änderung am Produktcode, an Benutzerkonten oder physischen Datenträgern. Die [Paketprüfsumme](../evidence/windows-732-alternativen/package19.json) bleibt unverändert.
