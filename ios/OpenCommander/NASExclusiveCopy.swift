@@ -186,6 +186,9 @@ enum NASExclusiveCopy {
         let sourceSupportsRetention = sourceType == "apfs" || sourceType == "smbfs" || isOpenCommanderNTFS(sourceType)
         let targetSupportsPublication = targetType == "apfs" || targetType == "exfat" ||
             targetType == "smbfs" || isOpenCommanderNTFS(targetType)
+        // A shared SMB directory may report 0777 even for mkdir(0700).
+        // Keep recovery proofs on private APFS for fresh Mac-to-SMB copies.
+        if sourceType == "apfs" && targetType == "smbfs" && !move && !replace { return true }
         // FAT32 has neither hard links nor RENAME_EXCL. Claim fresh
         // names with O_EXCL and keep the recovery journal on local APFS.
         if targetType == "msdos" { return !move && !replace && sourceType == "apfs" }
@@ -371,8 +374,21 @@ enum NASExclusiveCopy {
         let created: Int, createdNanos: Int
         var wholeSecondModification: Bool? = nil
         var observedCreation: Int? = nil
+        var smbCreationNanos: Int? = nil
 
         var hasFraction: Bool { modifiedNanos != 0 || createdNanos != 0 }
+        // Some SMB servers report mtime as birth time when the backing
+        // filesystem has no independent birth time. Bind the saved pair to
+        // the refreshed pathname after close, at SMB FILETIME precision.
+        func restoresSMB(_ info: stat) -> Bool {
+            let m = info.st_mtimespec, c = info.st_birthtimespec
+            guard (0..<1_000_000_000).contains(modifiedNanos),
+                  (0..<1_000_000_000).contains(createdNanos),
+                  m.tv_sec == modified, m.tv_nsec == modifiedNanos / 100 * 100 else { return false }
+            return (c.tv_sec == created && c.tv_nsec == createdNanos / 100 * 100) ||
+                (c.tv_sec == m.tv_sec && c.tv_nsec == m.tv_nsec) ||
+                (c.tv_sec == observedCreation && c.tv_nsec == smbCreationNanos)
+        }
         func restores(_ info: stat, resolution: TimestampResolution) -> Bool {
             // An external change to either on-disk date invalidates the
             // saved precision. Use the new native dates for a subsequent copy.
@@ -461,7 +477,7 @@ enum NASExclusiveCopy {
         }
     }
     private static func metadata(_ fd: Int32, network: Bool, verifiedModified: NFSModification? = nil,
-                                 ordinaryCompanionName: Bool = false) throws -> (value: Metadata, exactTimestamps: Bool) {
+                                 ordinaryCompanionName: Bool = false, smbDates: (PortableTimestamps) -> Void = { _ in }) throws -> (value: Metadata, exactTimestamps: Bool) {
         var info = stat()
         guard fstat(fd, &info) == 0 else { throw ioFailure(.changedSource) }
         let capabilities = try metadataCapabilities(fd, network: network)
@@ -534,6 +550,7 @@ enum NASExclusiveCopy {
         let savedMode = values.removeValue(forKey: modeMarker)
         let savedTimestamps = values.removeValue(forKey: timestampsMarker)
         let exactDates = savedTimestamps.flatMap { try? JSONDecoder().decode(PortableTimestamps.self, from: $0) }.flatMap { dates -> PortableTimestamps? in
+            if network { smbDates(dates); return nil }
             if capabilities.portableBirthTime { return dates.restoresMissingBirthTime(info) ? dates : nil }
             guard let resolution = capabilities.timestampResolution else { return nil }
             return dates.restores(info, resolution: resolution) ? dates : nil
@@ -567,8 +584,10 @@ enum NASExclusiveCopy {
         // source bytes, permissions or timestamps are explicitly changed.
         if network { try synchronize(fd, refreshingReadCache: true) }
         try inspect(fd)
+        var savedSMBDates: PortableTimestamps?
         let captured = try metadata(fd, network: network, verifiedModified: verifiedModified,
-                                    ordinaryCompanionName: url.lastPathComponent.hasPrefix("._"))
+                                    ordinaryCompanionName: url.lastPathComponent.hasPrefix("._"),
+                                    smbDates: { savedSMBDates = $0 })
         var value = captured.value
         if network {
             var opened = stat(), refreshed = stat()
@@ -583,7 +602,14 @@ enum NASExclusiveCopy {
                   opened.st_mode & S_IFMT == refreshed.st_mode & S_IFMT else { throw Failure.changedSource }
             value.modified = refreshed.st_mtimespec.tv_sec; value.modifiedNanos = refreshed.st_mtimespec.tv_nsec
             value.created = refreshed.st_birthtimespec.tv_sec; value.createdNanos = refreshed.st_birthtimespec.tv_nsec
-            value.flags = refreshed.st_flags
+            if let savedSMBDates, savedSMBDates.restoresSMB(refreshed) {
+                value.modifiedNanos = savedSMBDates.modifiedNanos
+                value.created = savedSMBDates.created
+                value.createdNanos = savedSMBDates.createdNanos
+            }
+            // SMB maps the DOS archive bit to a privileged BSD system flag.
+            // It is not a portable permission and can change on every write.
+            value.flags = refreshed.st_flags & ~UInt32(SF_ARCHIVED)
         }
         // SMB servers may synthesize the DOS hidden bit for every dotfile.
         // Its visibility is already preserved by the name; it is not a newly
@@ -643,6 +669,15 @@ enum NASExclusiveCopy {
         var timestamps = PortableTimestamps(modified: expected.modified, modifiedNanos: expected.modifiedNanos,
                                             created: expected.created, createdNanos: expected.createdNanos)
         let immutableCreation = capabilities.timestampResolution?.immutableCreation == true
+        if network {
+            // Some shares keep the original server-assigned creation time.
+            // Accept that case only when both parts still match after close.
+            var original = stat()
+            guard fstat(fd, &original) == 0 else { throw ioFailure(.changedTarget) }
+            timestamps.observedCreation = original.st_birthtimespec.tv_sec
+            timestamps.smbCreationNanos = original.st_birthtimespec.tv_nsec
+            try timestamps.write(to: fd)
+        }
         if !immutableCreation, capabilities.timestampResolution != nil || capabilities.portableBirthTime {
             if timestamps.hasFraction || capabilities.portableBirthTime || capabilities.timestampResolution?.modified == 2_000_000_000 {
                 try timestamps.write(to: fd)

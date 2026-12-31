@@ -2,6 +2,34 @@ import Foundation
 import Darwin
 
 let fm = FileManager.default
+if CommandLine.arguments.count == 3, CommandLine.arguments[1] == "--smb-roundtrip" {
+    let share = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
+    guard NASExclusiveCopy.isSMB(share), share.lastPathComponent.hasPrefix("OpenCommander-LiveQA-"),
+          try fm.contentsOfDirectory(atPath: share.path).isEmpty else { fatalError("Expected empty SMB fixture") }
+    let local = URL(fileURLWithPath: "/private/tmp", isDirectory: true).appendingPathComponent("OpenCommander-NASExclusive-" + UUID().uuidString, isDirectory: true)
+    try fm.createDirectory(at: local, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+    let source = local.appendingPathComponent("Test.txt")
+    let remote = share.appendingPathComponent("Test.txt")
+    let returned = local.appendingPathComponent("Return.txt")
+    let data = Data("SMB round trip".utf8)
+    try data.write(to: source, options: .withoutOverwriting)
+    try fm.setAttributes([.modificationDate: Date(timeIntervalSince1970: 1700000000.25)], ofItemAtPath: source.path)
+    for (from, to) in [(source, remote), (remote, returned)] {
+        let privateCopy = NASExclusiveCopy.usesPrivateExFATJournal(from: from.deletingLastPathComponent(),
+            to: to.deletingLastPathComponent(), move: false)
+        precondition(privateCopy == (to == remote))
+        let stage = try NASExclusiveCopy.create(source: from, target: to, journalParent: local,
+            privateExFATJournal: privateCopy)
+        guard try NASExclusiveCopy.resume(stage) == .completed, try Data(contentsOf: to) == data,
+              try Data(contentsOf: from) == data else { fatalError("SMB transfer incomplete") }
+    }
+    for key in [FileAttributeKey.modificationDate, .creationDate] {
+        let dates = try [source, returned].map { try fm.attributesOfItem(atPath: $0.path)[key] as? Date }
+        precondition(dates[0] != nil && dates[0] == dates[1])
+    }
+    print("PASS SMB upload, download, content and dates")
+    exit(0)
+}
 if CommandLine.arguments.count == 3, CommandLine.arguments[1] == "--prepare-disconnect" {
     let mount = URL(fileURLWithPath: CommandLine.arguments[2])
     guard mount.path.hasPrefix("/private/tmp/OpenCommander-NASMount."), NASExclusiveCopy.isSMB(mount) else { fatalError("Not an isolated test mount") }
