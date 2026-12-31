@@ -1,0 +1,118 @@
+version,module,test,result,seconds
+rc18,windows.tests.test_732_supplement,test_sync_discovery_blocks_local_removal[Google Drive-drive],passed,12.515
+rc18,windows.tests.test_732_supplement,test_sync_discovery_blocks_local_removal[iCloudDrive-iclouddrive],passed,8.613
+rc18,windows.tests.test_732_supplement,test_sync_discovery_blocks_local_removal[Dropbox-dropbox],passed,0.609
+rc18,windows.tests.test_732_supplement,test_sync_discovery_blocks_local_removal[pCloud Drive-pcloud],passed,0.734
+rc18,windows.tests.test_732_supplement,test_sync_discovery_blocks_local_removal[Unternehmen-dropbox],passed,0.646
+rc18,windows.tests.test_732_supplement,test_pcloud_eu_saved_listing_offline_reopen,passed,6.023
+rc18,windows.tests.test_732_supplement,test_pcloud_eu_file_and_folder_receipts[ok],passed,0.032
+rc18,windows.tests.test_732_supplement,test_pcloud_eu_file_and_folder_receipts[conflict],passed,0.024
+rc18,windows.tests.test_732_supplement,test_pcloud_eu_file_and_folder_receipts[changed],passed,0.022
+rc18,windows.tests.test_732_supplement,test_pcloud_eu_file_and_folder_receipts[partial],passed,0.030
+rc18,windows.tests.test_shell_multiselect,test_shell_multiselect_into_other_pane,passed,0.925
+rc18,windows.tests.test_shared_cloud_config,test_pcloud_uses_only_provider_endpoints[api.pcloud.com--True],passed,0.006
+rc18,windows.tests.test_shared_cloud_config,test_pcloud_uses_only_provider_endpoints[eapi.pcloud.com--True],passed,0.006
+rc18,windows.tests.test_shared_cloud_config,test_pcloud_uses_only_provider_endpoints[eapi.pcloud.com-token_url = https://example.invalid/token-False],passed,0.006
+rc18,windows.tests.test_shared_cloud_config,test_pcloud_uses_only_provider_endpoints[example.invalid--False],passed,0.005
+rc18,windows.tests.test_shared_ui,test_external_drag_payload_matrix[import-file],passed,0.731
+rc18,windows.tests.test_shared_ui,test_external_drag_payload_matrix[import-folder],passed,1.234
+rc18,windows.tests.test_shared_ui,test_external_drag_payload_matrix[import-multiple],passed,1.201
+rc18,windows.tests.test_shared_ui,test_external_drag_payload_matrix[export-file],passed,0.679
+rc18,windows.tests.test_shared_ui,test_external_drag_payload_matrix[export-folder],passed,0.860
+rc18,windows.tests.test_shared_ui,test_external_drag_payload_matrix[export-multiple],passed,0.601
+rc18,windows.tests.test_shared_ui,test_pcloud_trash_reserves_mounted_aliases,passed,1.409
+rc18,windows.tests.test_shared_ui,test_pcloud_trash_reserves_alias_detected_after_submission[False],passed,1.325
+rc18,windows.tests.test_shared_ui,test_pcloud_trash_reserves_alias_detected_after_submission[True],passed,2.935
+rc18,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.NoModifier-0-False-False-table],passed,0.704
+rc18,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.NoModifier-0-False-False-tree],passed,0.703
+rc18,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.NoModifier-0-False-True-table],passed,0.717
+rc18,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.NoModifier-0-False-True-tree],passed,0.914
+rc18,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ShiftModifier-0-True-False-table],passed,0.765
+rc18,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ShiftModifier-0-True-False-tree],passed,0.648
+rc18,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ShiftModifier-0-True-True-table],passed,0.663
+rc18,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ShiftModifier-0-True-True-tree],passed,0.827
+rc18,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ControlModifier-1-False-False-table],passed,1.081
+rc18,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ControlModifier-1-False-False-tree],passed,0.717
+rc18,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ControlModifier-1-False-True-table],passed,0.777
+rc18,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ControlModifier-1-False-True-tree],passed,0.795
+rc18,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ShiftModifier|ControlModifier-1-None-False-table],passed,21.847
+rc18,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ShiftModifier|ControlModifier-1-None-False-tree],passed,0.537
+rc18,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ShiftModifier|ControlModifier-1-None-True-table],passed,0.534
+rc18,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ShiftModifier|ControlModifier-1-None-True-tree],passed,0.524
+rc18,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.AltModifier-1-None-False-table],passed,0.642
+rc18,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.AltModifier-1-None-False-tree],passed,0.721
+rc18,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.AltModifier-1-None-True-table],passed,0.592
+rc18,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.AltModifier-1-None-True-tree],passed,0.586
+rc18,linux.tests.test_cloud_trash,test_trash_commands_never_use_a_local_target[drive---drive-use-trash=true],passed,0.000
+rc18,linux.tests.test_cloud_trash,test_trash_commands_never_use_a_local_target[onedrive---onedrive-hard-delete=false],passed,0.000
+rc18,linux.tests.test_cloud_trash,test_trash_commands_never_use_a_local_target[dropbox-None],passed,0.000
+rc18,linux.tests.test_cloud_trash,test_trash_commands_never_use_a_local_target[pcloud-None],passed,0.000
+rc18,linux.tests.test_cloud_trash,test_trash_commands_never_use_a_local_target[iclouddrive-None],passed,0.000
+rc18,linux.tests.test_cloud_trash,test_mounted_pcloud_aliases_require_provider_trash,passed,0.006
+rc19,windows.tests.test_732_supplement,test_sync_discovery_blocks_local_removal[Google Drive-drive],passed,0.760
+rc19,windows.tests.test_732_supplement,test_sync_discovery_blocks_local_removal[iCloudDrive-iclouddrive],passed,0.602
+rc19,windows.tests.test_732_supplement,test_sync_discovery_blocks_local_removal[Dropbox-dropbox],passed,0.715
+rc19,windows.tests.test_732_supplement,test_sync_discovery_blocks_local_removal[pCloud Drive-pcloud],passed,0.564
+rc19,windows.tests.test_732_supplement,test_sync_discovery_blocks_local_removal[Unternehmen-dropbox],passed,0.586
+rc19,windows.tests.test_732_supplement,test_pcloud_eu_saved_listing_offline_reopen,passed,6.020
+rc19,windows.tests.test_732_supplement,test_pcloud_eu_file_and_folder_receipts[ok],passed,0.032
+rc19,windows.tests.test_732_supplement,test_pcloud_eu_file_and_folder_receipts[conflict],passed,0.025
+rc19,windows.tests.test_732_supplement,test_pcloud_eu_file_and_folder_receipts[changed],passed,0.022
+rc19,windows.tests.test_732_supplement,test_pcloud_eu_file_and_folder_receipts[partial],passed,0.030
+rc19,windows.tests.test_732_supplement,test_windows_connection_refused_is_transient[dial tcp 127.0.0.1:443: connectex: No connection could be made because the target machine actively refused it.-True],passed,0.002
+rc19,windows.tests.test_732_supplement,"test_windows_connection_refused_is_transient[dial tcp [::1]:443: connectex: Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindung aktiv verweigerte.-True]",passed,0.001
+rc19,windows.tests.test_732_supplement,test_windows_connection_refused_is_transient[dial tcp 127.0.0.1:443: connectex: Access is denied.-False],passed,0.001
+rc19,windows.tests.test_732_supplement,test_windows_connection_refused_is_transient[HTTP 403 Forbidden-False],passed,0.001
+rc19,windows.tests.test_shell_multiselect,test_shell_multiselect_into_other_pane,passed,1.633
+rc19,windows.tests.test_shared_cloud_listing,test_cancel_during_retry_wait_does_not_restart_query,passed,0.003
+rc19,windows.tests.test_shared_cloud_listing,test_provider_errors_distinguish_throttling_from_permissions_and_login[429 Too Many Requests-True],passed,0.001
+rc19,windows.tests.test_shared_cloud_listing,test_provider_errors_distinguish_throttling_from_permissions_and_login[403 rateLimitExceeded-True],passed,0.001
+rc19,windows.tests.test_shared_cloud_listing,test_provider_errors_distinguish_throttling_from_permissions_and_login[503 Service Unavailable-True],passed,0.001
+rc19,windows.tests.test_shared_cloud_listing,test_provider_errors_distinguish_throttling_from_permissions_and_login[proxyconnect tcp: Bad Gateway-True],passed,0.001
+rc19,windows.tests.test_shared_cloud_listing,test_provider_errors_distinguish_throttling_from_permissions_and_login[HTTP 503: serviceNotAvailable-True],passed,0.001
+rc19,windows.tests.test_shared_cloud_listing,test_provider_errors_distinguish_throttling_from_permissions_and_login[status detail: HTTP status code: 503-True],passed,0.001
+rc19,windows.tests.test_shared_cloud_listing,"test_provider_errors_distinguish_throttling_from_permissions_and_login[Failed to lsjson: reading ""HTTP 503: serviceNotAvailable.txt""-False]",passed,0.001
+rc19,windows.tests.test_shared_cloud_listing,test_provider_errors_distinguish_throttling_from_permissions_and_login[403 permission denied-False],passed,0.001
+rc19,windows.tests.test_shared_cloud_listing,test_provider_errors_distinguish_throttling_from_permissions_and_login[401 Unauthorized-False],passed,0.001
+rc19,windows.tests.test_shared_cloud_listing,test_provider_errors_distinguish_throttling_from_permissions_and_login[invalid_grant-False],passed,0.001
+rc19,windows.tests.test_shared_cloud_listing,test_graph_service_unavailable_code_is_retryable_without_a_status,passed,0.001
+rc19,windows.tests.test_shared_cloud_listing,test_graph_service_unavailable_rclone_diagnostic_offers_retry,passed,0.001
+rc19,windows.tests.test_shared_cloud_config,test_pcloud_uses_only_provider_endpoints[api.pcloud.com--True],passed,0.003
+rc19,windows.tests.test_shared_cloud_config,test_pcloud_uses_only_provider_endpoints[eapi.pcloud.com--True],passed,0.009
+rc19,windows.tests.test_shared_cloud_config,test_pcloud_uses_only_provider_endpoints[eapi.pcloud.com-token_url = https://example.invalid/token-False],passed,0.004
+rc19,windows.tests.test_shared_cloud_config,test_pcloud_uses_only_provider_endpoints[example.invalid--False],passed,0.003
+rc19,windows.tests.test_shared_ui,test_external_drag_payload_matrix[import-file],passed,0.841
+rc19,windows.tests.test_shared_ui,test_external_drag_payload_matrix[import-folder],passed,1.540
+rc19,windows.tests.test_shared_ui,test_external_drag_payload_matrix[import-multiple],passed,0.824
+rc19,windows.tests.test_shared_ui,test_external_drag_payload_matrix[export-file],passed,0.491
+rc19,windows.tests.test_shared_ui,test_external_drag_payload_matrix[export-folder],passed,0.627
+rc19,windows.tests.test_shared_ui,test_external_drag_payload_matrix[export-multiple],passed,0.726
+rc19,windows.tests.test_shared_ui,test_pcloud_trash_reserves_mounted_aliases,passed,1.735
+rc19,windows.tests.test_shared_ui,test_pcloud_trash_reserves_alias_detected_after_submission[False],passed,2.720
+rc19,windows.tests.test_shared_ui,test_pcloud_trash_reserves_alias_detected_after_submission[True],passed,16.704
+rc19,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.NoModifier-0-False-False-table],passed,4.400
+rc19,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.NoModifier-0-False-False-tree],passed,1.148
+rc19,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.NoModifier-0-False-True-table],passed,0.714
+rc19,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.NoModifier-0-False-True-tree],passed,0.907
+rc19,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ShiftModifier-0-True-False-table],passed,0.940
+rc19,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ShiftModifier-0-True-False-tree],passed,0.742
+rc19,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ShiftModifier-0-True-True-table],passed,0.581
+rc19,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ShiftModifier-0-True-True-tree],passed,0.597
+rc19,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ControlModifier-1-False-False-table],passed,1.383
+rc19,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ControlModifier-1-False-False-tree],passed,1.294
+rc19,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ControlModifier-1-False-True-table],passed,0.765
+rc19,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ControlModifier-1-False-True-tree],passed,1.550
+rc19,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ShiftModifier|ControlModifier-1-None-False-table],passed,0.474
+rc19,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ShiftModifier|ControlModifier-1-None-False-tree],passed,0.513
+rc19,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ShiftModifier|ControlModifier-1-None-True-table],passed,0.480
+rc19,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.ShiftModifier|ControlModifier-1-None-True-tree],passed,0.486
+rc19,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.AltModifier-1-None-False-table],passed,0.486
+rc19,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.AltModifier-1-None-False-tree],passed,0.478
+rc19,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.AltModifier-1-None-True-table],passed,0.477
+rc19,windows.tests.test_shared_ui,test_windows_explorer_drop_modifiers[KeyboardModifier.AltModifier-1-None-True-tree],passed,0.487
+rc19,linux.tests.test_cloud_trash,test_trash_commands_never_use_a_local_target[drive---drive-use-trash=true],passed,0.000
+rc19,linux.tests.test_cloud_trash,test_trash_commands_never_use_a_local_target[onedrive---onedrive-hard-delete=false],passed,0.000
+rc19,linux.tests.test_cloud_trash,test_trash_commands_never_use_a_local_target[dropbox-None],passed,0.000
+rc19,linux.tests.test_cloud_trash,test_trash_commands_never_use_a_local_target[pcloud-None],passed,0.000
+rc19,linux.tests.test_cloud_trash,test_trash_commands_never_use_a_local_target[iclouddrive-None],passed,0.000
+rc19,linux.tests.test_cloud_trash,test_mounted_pcloud_aliases_require_provider_trash,passed,0.006

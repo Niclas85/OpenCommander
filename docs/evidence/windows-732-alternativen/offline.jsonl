@@ -1,0 +1,4 @@
+{"version": "rc18", "provider": "pcloud", "kind": "synthetic-offline", "error": "CloudError", "retryable": false, "repair_login": false, "backend_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4"}
+{"version": "rc18", "provider": "pcloud", "kind": "synthetic-offline", "error": "CloudError", "retryable": false, "repair_login": false, "backend_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4"}
+{"version": "rc19", "provider": "pcloud", "kind": "synthetic-offline", "error": "CloudError", "retryable": true, "repair_login": false, "backend_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4"}
+{"version": "rc19", "provider": "pcloud", "kind": "synthetic-offline", "error": "CloudError", "retryable": true, "repair_login": false, "backend_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4"}

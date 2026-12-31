@@ -472,7 +472,12 @@ def provider_error(stderr, *, provider_kind=None):
         return CloudError(_CLOUD_RATE_LIMIT, True)
     if 'permission denied' in value or 'access denied' in value:
         return CloudError(_CLOUD_ACCESS_DENIED)
-    if ('temporarily_unavailable' in value.splitlines() or _SERVICE_UNAVAILABLE_STATUS.search(value)
+    # Windows rclone reports refused TCP connections with the Winsock
+    # ConnectEx diagnostic instead of the Unix 'connection refused' text.
+    windows_refused = (os.name == 'nt' and 'connectex:' in value
+                       and ('target machine actively refused' in value
+                            or 'verbindung aktiv verweigerte' in value))
+    if (windows_refused or 'temporarily_unavailable' in value.splitlines() or _SERVICE_UNAVAILABLE_STATUS.search(value)
             or _TRANSPORT_EOF.search(value) or any(term in value for term in (
                                       'timeout', 'timed out', 'temporary failure', 'connection reset',
                                       'connection refused', 'network is unreachable', 'no such host',
