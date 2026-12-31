@@ -27,6 +27,7 @@ enum CommanderMainWindowGeometry {
 
 @objc(OpenCommanderDesktopBridgeProtocol)
 protocol DesktopBridgeProtocol: Sendable {
+    func renderDrawingSVG(_ data: Data, limit: Int) -> CGImage?
     func dragModifierKeys() -> Int
     func registerFileDropTarget(_ identifier: String, handler: @escaping (CGPoint, [URL], Int, Bool) -> Bool)
     func registerMainWindowCloseHandler(_ handler: @escaping (@escaping (Bool) -> Void) -> Void)

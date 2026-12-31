@@ -76,6 +76,10 @@
         C08020261008000000000002 = {isa = PBXBuildFile; fileRef = C08020261008000000000011; };
         C08020261008000000000003 = {isa = PBXBuildFile; fileRef = C08020261008000000000012; };
 		C07020261007000000000002 /* CommanderToolsController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C07020261007000000000012 /* CommanderToolsController.swift */; };
+		D73420261007000000000002 /* DrawingComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = D73420261007000000000012 /* DrawingComparison.swift */; };
+		D73620261007000000000002 /* DrawingDXF.swift in Sources */ = {isa = PBXBuildFile; fileRef = D73620261007000000000012 /* DrawingDXF.swift */; };
+		D73720261007000000000002 /* DrawingMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = D73720261007000000000012 /* DrawingMotion.swift */; };
+		D73520261007000000000002 /* DrawingComparisonController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D73520261007000000000012 /* DrawingComparisonController.swift */; };
 		C07020261007000000000001 /* CommanderTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = C07020261007000000000011 /* CommanderTools.swift */; };
         0D0420261004000000000001 /* OneDriveClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D0420261004000000000002; };
         0D0420261004000000000003 /* OneDriveBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D0420261004000000000004; };
@@ -84,6 +88,7 @@
         A66000000000000000000001 = {isa = PBXBuildFile; fileRef = A66000000000000000000011; };
         A66000000000000000000002 = {isa = PBXBuildFile; fileRef = A66000000000000000000011; };
         A66000000000000000000003 = {isa = PBXBuildFile; fileRef = A66000000000000000000012; };
+        E73500000000000000000003 = {isa = PBXBuildFile; fileRef = E73500000000000000000012; };
         A66000000000000000000004 = {isa = PBXBuildFile; fileRef = A66000000000000000000013; platformFilter = maccatalyst; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy); }; };
         IMG000000000000000000001 /* ImagePreviewLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = IMG000000000000000000002 /* ImagePreviewLoader.swift */; };
 		DAD000000000000000000001 /* FileDropTransfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD000000000000000000002 /* FileDropTransfer.swift */; };
@@ -228,6 +233,10 @@
         C08020261008000000000011 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteConnection.swift; sourceTree = "<group>"; };
         C08020261008000000000012 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteFileClient.swift; sourceTree = "<group>"; };
 		C07020261007000000000012 /* CommanderToolsController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderToolsController.swift; sourceTree = "<group>"; };
+		D73420261007000000000012 /* DrawingComparison.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingComparison.swift; sourceTree = "<group>"; };
+		D73620261007000000000012 /* DrawingDXF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingDXF.swift; sourceTree = "<group>"; };
+		D73720261007000000000012 /* DrawingMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingMotion.swift; sourceTree = "<group>"; };
+		D73520261007000000000012 /* DrawingComparisonController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingComparisonController.swift; sourceTree = "<group>"; };
 		C07020261007000000000011 /* CommanderTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderTools.swift; sourceTree = "<group>"; };
         0D0420261004000000000002 /* OneDriveClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneDriveClient.swift; sourceTree = "<group>"; };
         0D0420261004000000000004 /* OneDriveBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneDriveBrowser.swift; sourceTree = "<group>"; };
@@ -235,6 +244,7 @@
 		5AFE00000000000000000002 /* FileOperationSafety.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileOperationSafety.swift; sourceTree = "<group>"; };
         A66000000000000000000011 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopBridgeProtocol.swift; sourceTree = "<group>"; };
         A66000000000000000000012 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenCommanderMacBridge/DesktopBridge.swift; sourceTree = SOURCE_ROOT; };
+        E73500000000000000000012 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenCommanderMacBridge/DrawingSVG.swift; sourceTree = SOURCE_ROOT; };
         A66000000000000000000013 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = OpenCommanderMacBridge.bundle; sourceTree = BUILT_PRODUCTS_DIR; };
         IMG000000000000000000002 /* ImagePreviewLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePreviewLoader.swift; sourceTree = "<group>"; };
 		DAD000000000000000000002 /* FileDropTransfer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileDropTransfer.swift; sourceTree = "<group>"; };
@@ -327,6 +337,7 @@
 				4446BB5DED9CF5F765ACB678 /* AppDelegate.swift */,
                 A66000000000000000000011,
                 A66000000000000000000012,
+                E73500000000000000000012,
                 D01720261014000000000011,
                 D01820261014000000000011,
                 D01820261014000000000012,
@@ -381,6 +392,10 @@
 				C0673250B7AD71D850FB70ED /* PrivacyInfo.xcprivacy */,
 				C07020261007000000000011 /* CommanderTools.swift */,
 				C07020261007000000000012 /* CommanderToolsController.swift */,
+				D73420261007000000000012 /* DrawingComparison.swift */,
+				D73620261007000000000012 /* DrawingDXF.swift */,
+				D73720261007000000000012 /* DrawingMotion.swift */,
+				D73520261007000000000012 /* DrawingComparisonController.swift */,
 				BBE743717A2C7E13A6D5D574 /* ViewController.swift */,
 				F02611240000000000000120 /* CommanderPlatformAdapter.swift */,
 				F02611240000000000000121 /* PaneTabs.swift */,
@@ -661,7 +676,7 @@
 
 /* Begin PBXSourcesBuildPhase section */
         5A4E20261118000000000022 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (5A4E20261118000000000002, 5A4E20261118000000000003); runOnlyForDeploymentPostprocessing = 0; };
-        A66000000000000000000031 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A66000000000000000000002, A66000000000000000000003, C08020261008000000000002, C00520261107000000000003, D01220261012000000000009, D0122026101200000000000B, D0122026101200000000000D, D01420261013000000000002, D01520261013000000000001, D01720261014000000000001, D01820261014000000000001, D01820261014000000000002); runOnlyForDeploymentPostprocessing = 0; };
+        A66000000000000000000031 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A66000000000000000000002, A66000000000000000000003, E73500000000000000000003, C08020261008000000000002, C00520261107000000000003, D01220261012000000000009, D0122026101200000000000B, D0122026101200000000000D, D01420261013000000000002, D01520261013000000000001, D01720261014000000000001, D01820261014000000000001, D01820261014000000000002); runOnlyForDeploymentPostprocessing = 0; };
 		2D748C0EB7CAA662C857EF35 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -728,6 +743,10 @@
 				97349B0FB0B561EFF33A37DC /* Pane.swift in Sources */,
 				C07020261007000000000001 /* CommanderTools.swift in Sources */,
 				C07020261007000000000002 /* CommanderToolsController.swift in Sources */,
+				D73420261007000000000002 /* DrawingComparison.swift in Sources */,
+				D73620261007000000000002 /* DrawingDXF.swift in Sources */,
+				D73720261007000000000002 /* DrawingMotion.swift in Sources */,
+				D73520261007000000000002 /* DrawingComparisonController.swift in Sources */,
 				03F20A0170EF4FB72D8E8C02 /* ViewController.swift in Sources */,
 				F02611240000000000000020 /* CommanderPlatformAdapter.swift in Sources */,
 				F02611240000000000000021 /* PaneTabs.swift in Sources */,

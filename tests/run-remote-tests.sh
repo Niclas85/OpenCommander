@@ -39,7 +39,7 @@ xcrun swiftc ios/OpenCommander/CommanderProfile.swift -parse-as-library -DREMOTE
     ios/OpenCommander/SharedDirectoryReads.swift \
     ios/OpenCommander/RemoteConnection.swift \
     ios/OpenCommander/DesktopBridgeProtocol.swift \
-    ios/OpenCommanderMacBridge/DesktopBridge.swift \
+    ios/OpenCommanderMacBridge/DrawingSVG.swift ios/OpenCommanderMacBridge/DesktopBridge.swift \
     ios/OpenCommanderMacBridge/NTFSExtensionRegistration.swift \
     ios/OpenCommanderMacBridge/NTFSAccessPolicy.swift \
     ios/OpenCommanderMacBridge/NTFSAutoMount.swift \

@@ -860,11 +860,30 @@ extension ViewController {
     @objc func showCommanderToolsMenu() {
         guard !operationInProgress, presentedViewController == nil else { return }
         let alert = UIAlertController(title: L10n.get("commander_tools"), message: nil, preferredStyle: .alert)
+#if targetEnvironment(macCatalyst)
+        alert.addAction(UIAlertAction(title: DrawingComparisonController.titleText, style: .default) { _ in
+            self.showDrawingComparison()
+        })
+#endif
         alert.addAction(UIAlertAction(title: L10n.get("commander_compare"), style: .default) { _ in self.showCommanderCompare() })
         alert.addAction(UIAlertAction(title: L10n.get("commander_rename"), style: .default) { _ in self.showCommanderRename() })
         alert.addAction(UIAlertAction(title: L10n.get("cancel"), style: .cancel))
         present(alert, animated: true)
     }
+#if targetEnvironment(macCatalyst)
+    func showDrawingComparison() {
+        guard !operationInProgress, let leftPane, let rightPane else { return }
+        func selected(_ pane: CommanderPane) -> [URL] {
+            pane.selectedEntries().filter { $0.isPhysical() && !$0.isUpButton }.map(\.url)
+        }
+        let controller = DrawingComparisonController(left: selected(leftPane), right: selected(rightPane),
+                                                     activeLeft: activePane === leftPane)
+        controller.overrideUserInterfaceStyle = darkMode ? .dark : .light
+        if let current = presentedViewController {
+            current.dismiss(animated: false) { self.present(controller, animated: true) }
+        } else { present(controller, animated: true) }
+    }
+#endif
     @objc func showCommanderSearch() { showCommanderTool(.search) }
     @objc func showCommanderCompare() { showCommanderTool(.compare) }
     @objc func showCommanderRename() { showCommanderTool(.rename) }

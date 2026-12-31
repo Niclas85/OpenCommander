@@ -422,6 +422,9 @@ private final class CommanderApplicationTerminationDelegate: NSObject, NSApplica
 /// Native AppKit bundle loaded only by the Mac Catalyst host. Uses public
 /// NSWorkspace APIs, the same Launch Services associations as Finder, no shell.
 final class DesktopBridge: NSObject, DesktopBridgeProtocol, @unchecked Sendable {
+    func renderDrawingSVG(_ data: Data, limit: Int) -> CGImage? {
+        DrawingSVG.render(data, limit: limit)
+    }
     func makeLocalAccessBookmark(_ url: URL) throws -> Data {
         guard url.isFileURL else { throw CocoaError(.fileReadNoPermission) }
         let started = url.startAccessingSecurityScopedResource()
