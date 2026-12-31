@@ -791,11 +791,11 @@ class ViewController: UIViewController {
             activityCheckpoint: queueActivityCheckpoint, sourceRetainedCheckpoint: queueSourceRetainedCheckpoint,
             completionCheckpoint: queueCompletionCheckpoint)
         transferQueue = queue
+        var failureTracker = queue.initialFailureTracker
         queue.changed = { [weak self] jobs, limit, error in
             guard let self else { return }
             let shouldRefreshPanes = DurableTransferQueue.shouldRefreshPanes(previous: self.transferJobs, current: jobs)
-            let previousFailed = Set(self.transferJobs.filter { $0.state == .failed }.map(\.id))
-            let newFailure = jobs.first { $0.state == .failed && !previousFailed.contains($0.id) }
+            let newFailure = failureTracker.observe(jobs)
             let previousQueueError = self.transferStoreError
             self.transferJobs = jobs; self.transferParallelism = limit; self.transferStoreError = error
             self.transferPanel?.render(jobs, limit: limit, error: error)

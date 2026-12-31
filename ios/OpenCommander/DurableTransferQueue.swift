@@ -382,6 +382,19 @@ final class DurableTransferQueue {
     private let receiptVerifiedCheckpoint: ((Job) -> Void)?
     private let deletionHandler: ((URL, Bool, UUID) throws -> URL)?
     private let deletionCheckpoint: ((Job, DeletionCheckpoint) -> Void)?
+    // The first UI snapshot includes historical failures. Seed from the journal
+    // before scheduling so even a new failure in the first callback is reported.
+    struct FailureTracker {
+        private var failed = Set<UUID>()
+
+        mutating func observe(_ jobs: [Job]) -> Job? {
+            let first = jobs.first { $0.state == .failed && !failed.contains($0.id) }
+            failed = Set(jobs.lazy.filter { $0.state == .failed }.map(\.id))
+            return first
+        }
+    }
+    private(set) var initialFailureTracker = FailureTracker()
+
     var changed: (([Job], Int, String?) -> Void)?
 
     init(directory: URL, coordinator: CommanderTransferCoordinator? = nil, controlCheckpoint: ((Job) -> Void)? = nil,
@@ -502,6 +515,7 @@ final class DurableTransferQueue {
                 }
                 publishedStoreDigest = Data(SHA256.hash(data: data))
                 limit = stored.limit
+                _ = initialFailureTracker.observe(stored.jobs)
                 jobs = stored.jobs.map { job in
                     var recovered = job
                     if [.running, .queued].contains(job.state) {

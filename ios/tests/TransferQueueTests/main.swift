@@ -2126,6 +2126,21 @@ func testRemoveCompletedCards() throws {
     var observed: [DurableTransferQueue.Job] = []
     cleanup.changed = { snapshot, _, error in require(error == nil, "bulk removal persistence failed"); observed = snapshot }
     cleanup.refresh(); waitFor({ observed.count == 8 })
+    var tracker = cleanup.initialFailureTracker
+    require(observed.contains { $0.state == .failed }, "startup lost failed card")
+    require(tracker.observe(observed) == nil, "old failure replaced startup location status")
+    var next = observed
+    let index = next.firstIndex { $0.state == .paused }!
+    next[index].state = .failed
+    var firstCallback = cleanup.initialFailureTracker
+    require(firstCallback.observe(next)?.id == next[index].id, "fresh failure in first callback hidden")
+    require(tracker.observe(next)?.id == next[index].id, "new failure hidden")
+    require(tracker.observe(next) == nil, "failure announced twice")
+    next[index].state = .running
+    require(tracker.observe(next) == nil, "retry announced failure")
+    next[index].state = .failed
+    require(tracker.observe(next)?.id == next[index].id, "failed retry hidden")
+    print("PASS startup keeps historical failures in queue without replacing location status and reports new failures and retries")
     let before = observed
     cleanup.forgetCompleted(); waitFor({ observed.count == 6 })
     require(observed.allSatisfy { $0.state != .completed }, "completed cards remain")

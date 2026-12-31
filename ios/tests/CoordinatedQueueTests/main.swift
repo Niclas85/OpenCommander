@@ -194,7 +194,9 @@ private final class PublicationFault {
                 }
                 state = job.state
             }
-            queue.enqueue(source: source, destination: target)
+            // A fresh APFS copy can clone before the first planning callback.
+            // A move always inventories the tree before staging on every volume.
+            queue.enqueue(source: source, destination: target, move: true)
             try await wait { state == .completed || state == .failed }
             try check(state == .completed && observedPlanning, "the queue did not publish planning progress for the local tree")
             try check(persistedPlanning.wait(timeout: .now()) == .success,
