@@ -1,0 +1,467 @@
+[
+  {
+    "test": "windows.tests.test_draw737.test_document[same]",
+    "seconds": 0.52,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_document[scale]",
+    "seconds": 0.424,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_document[changes]",
+    "seconds": 0.08,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_document[sources]",
+    "seconds": 0.08,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_document[marks]",
+    "seconds": 0.098,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_document[missing]",
+    "seconds": 0.183,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_document[mixed]",
+    "seconds": 0.195,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_document[align]",
+    "seconds": 0.31,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_document[page]",
+    "seconds": 0.095,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_document[colour]",
+    "seconds": 0.441,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_document[fine]",
+    "seconds": 0.194,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_document[normal]",
+    "seconds": 0.17,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_document[broken]",
+    "seconds": 0.115,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_document[motion]",
+    "seconds": 0.118,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_document[arrow]",
+    "seconds": 0.123,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_raster[jpg-same]",
+    "seconds": 0.243,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_raster[jpg-move]",
+    "seconds": 0.201,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_raster[tiff-same]",
+    "seconds": 0.591,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_raster[tiff-move]",
+    "seconds": 0.232,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_raster[tiff-second]",
+    "seconds": 0.233,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_raster[png-same]",
+    "seconds": 0.179,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_raster[png-move]",
+    "seconds": 0.201,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_svg[pair]",
+    "seconds": 0.164,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_svg[edited]",
+    "seconds": 0.137,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_svg[duplicate]",
+    "seconds": 0.111,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_svg[external]",
+    "seconds": 0.103,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_dxf[same]",
+    "seconds": 0.105,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_dxf[shift]",
+    "seconds": 0.104,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_dxf[unsupported]",
+    "seconds": 0.084,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_complex[bounds]",
+    "seconds": 0.005,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_complex[arc]",
+    "seconds": 0.005,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_complex[rational]",
+    "seconds": 0.004,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_complex[quadratic]",
+    "seconds": 0.004,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_complex[solid]",
+    "seconds": 0.004,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_complex[outline]",
+    "seconds": 0.004,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_complex[array]",
+    "seconds": 0.009,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_complex[weights]",
+    "seconds": 0.002,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_complex[nan]",
+    "seconds": 0.002,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_complex[hatch]",
+    "seconds": 0.003,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_complex[solid3d]",
+    "seconds": 0.004,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_complex[face]",
+    "seconds": 0.005,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_complex[grid]",
+    "seconds": 0.004,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_complex[polyface]",
+    "seconds": 0.005,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_complex[moved]",
+    "seconds": 0.237,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_complex[curved]",
+    "seconds": 0.006,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_complex[elliptical]",
+    "seconds": 0.006,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_dialog",
+    "seconds": 6.816,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_video_737",
+    "seconds": 3.458,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_transfer_error_restart",
+    "seconds": 2.193,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_size_guard[svg]",
+    "seconds": 0.109,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_size_guard[dxf]",
+    "seconds": 0.085,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_no_cloud_frame",
+    "seconds": 0.006,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_long_path_737",
+    "seconds": 0.122,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_draw737.test_orientation_and_coarse",
+    "seconds": 0.105,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_732_supplement.test_sync_discovery_blocks_local_removal[Google Drive-drive]",
+    "seconds": 22.946,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_732_supplement.test_sync_discovery_blocks_local_removal[iCloudDrive-iclouddrive]",
+    "seconds": 1.812,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_732_supplement.test_sync_discovery_blocks_local_removal[Dropbox-dropbox]",
+    "seconds": 2.318,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_732_supplement.test_sync_discovery_blocks_local_removal[pCloud Drive-pcloud]",
+    "seconds": 2.009,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_732_supplement.test_sync_discovery_blocks_local_removal[Unternehmen-dropbox]",
+    "seconds": 1.523,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_732_supplement.test_pcloud_eu_saved_listing_offline_reopen",
+    "seconds": 6.083,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_732_supplement.test_pcloud_eu_file_and_folder_receipts[ok]",
+    "seconds": 0.091,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_732_supplement.test_pcloud_eu_file_and_folder_receipts[conflict]",
+    "seconds": 0.088,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_732_supplement.test_pcloud_eu_file_and_folder_receipts[changed]",
+    "seconds": 0.062,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_732_supplement.test_pcloud_eu_file_and_folder_receipts[partial]",
+    "seconds": 0.09,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_732_supplement.test_windows_connection_refused_is_transient[dial tcp 127.0.0.1:443: connectex: No connection could be made because the target machine actively refused it.-True]",
+    "seconds": 0.003,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_732_supplement.test_windows_connection_refused_is_transient[dial tcp [::1]:443: connectex: Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindung aktiv verweigerte.-True]",
+    "seconds": 0.003,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_732_supplement.test_windows_connection_refused_is_transient[dial tcp 127.0.0.1:443: connectex: Access is denied.-False]",
+    "seconds": 0.002,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_732_supplement.test_windows_connection_refused_is_transient[HTTP 403 Forbidden-False]",
+    "seconds": 0.003,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_mapped_smb_identity_uses_full_share_and_preserves_unc_format",
+    "seconds": 0.023,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_old_mapped_smb_job_never_uses_unverified_letter",
+    "seconds": 0.119,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_smb_publication_recognizes_only_verified_appledouble_companions[False-companion]",
+    "seconds": 0.444,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_smb_publication_recognizes_only_verified_appledouble_companions[False-changed]",
+    "seconds": 0.358,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_smb_publication_recognizes_only_verified_appledouble_companions[False-ordinary]",
+    "seconds": 0.356,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_smb_publication_recognizes_only_verified_appledouble_companions[False-truncated]",
+    "seconds": 0.348,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_smb_publication_recognizes_only_verified_appledouble_companions[False-unpaired]",
+    "seconds": 0.296,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_smb_publication_recognizes_only_verified_appledouble_companions[True-companion]",
+    "seconds": 0.506,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_smb_publication_recognizes_only_verified_appledouble_companions[True-changed]",
+    "seconds": 0.512,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_smb_publication_recognizes_only_verified_appledouble_companions[True-ordinary]",
+    "seconds": 0.509,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_smb_publication_recognizes_only_verified_appledouble_companions[True-truncated]",
+    "seconds": 0.479,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_smb_publication_recognizes_only_verified_appledouble_companions[True-unpaired]",
+    "seconds": 0.734,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_windows_smb_listing_and_size_distinguish_appledouble_and_ordinary_names",
+    "seconds": 0.037,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_windows_smb_compare_refreshes_first_write_time_without_accepting_changes[True]",
+    "seconds": 0.035,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_windows_smb_compare_refreshes_first_write_time_without_accepting_changes[False]",
+    "seconds": 0.017,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_unsupported_windows_smb_metadata_warns_but_real_io_errors_fail",
+    "seconds": 0.141,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_smb_batch_rename_refreshes_cached_directory_timestamp",
+    "seconds": 0.135,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_native_webdav_stream_query_failure_requires_verified_volume_capabilities[mapped-smb-False]",
+    "seconds": 0.005,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_native_webdav_stream_query_failure_requires_verified_volume_capabilities[mapped-smb-True]",
+    "seconds": 0.004,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_native_webdav_stream_query_failure_requires_verified_volume_capabilities[mapped-smb-None]",
+    "seconds": 0.004,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_flush_retries_transient_failure_only_on_smb[smb-2-3]",
+    "seconds": 0.248,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_flush_retries_transient_failure_only_on_smb[smb-3-3]",
+    "seconds": 0.227,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_flush_retries_transient_failure_only_on_smb[ntfs-2-1]",
+    "seconds": 0.084,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_replacement_path_preserves_the_actual_smb_directory_entry[\\\\\\\\wsl.localhost\\\\qa]",
+    "seconds": 0.067,
+    "status": "PASS"
+  },
+  {
+    "test": "windows.tests.test_windows.test_replacement_path_preserves_the_actual_smb_directory_entry[\\\\\\\\test-server\\\\qa]",
+    "seconds": 0.01,
+    "status": "PASS"
+  }
+]

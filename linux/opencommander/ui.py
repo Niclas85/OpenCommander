@@ -1915,6 +1915,9 @@ class MainWindow(QMainWindow):
         self.actions['hidden'].setChecked(self.hidden)
         tools_button = QPushButton('Werkzeuge' if self.language == 'de' else 'Tools')
         tools_menu = QMenu(tools_button)
+        self.draw_action = tools_menu.addAction('', lambda: self.show_tools('drawing'))
+        self.draw_action.setShortcut('Ctrl+Alt+D')
+        self.addAction(self.draw_action)
         tools_menu.addAction(self.actions['compare'])
         tools_menu.addAction(self.actions['multi_rename'])
         if os.name == 'nt':
@@ -4020,6 +4023,7 @@ class MainWindow(QMainWindow):
             self.tool_connections.setText(self.connections_button.text())
         self.locations_label.setText('Orte' if de else 'Locations')
         self.update_header_layout(self.width())
+        self.draw_action.setText('Zeichnungen und Dokumente vergleichen' if de else 'Compare drawings and documents')
         self.tools_button.setText('Werkzeuge' if self.language == 'de' else 'Tools')
         self.new_menu_button.setText('Neu' if self.language == 'de' else 'New')
         for key, action in self.actions.items():
@@ -4426,6 +4430,12 @@ class MainWindow(QMainWindow):
             return
         if any(pane.archive for pane in (self.panes if mode == 'compare' else [self.active])):
             self.status.setText('Werkzeuge sind in Archiven nicht verfügbar / Tools are unavailable inside archives')
+            return
+        if mode == 'drawing':
+            from .drawing_ui import DrawingDialog
+            self.tools_dialog = DrawingDialog(self)
+            self.tools_dialog.show()
+            fit_dialog_to_work_area(self.tools_dialog)
             return
         from .tools_ui import ToolsDialog
         self.tools_dialog = ToolsDialog(self, mode)

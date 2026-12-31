@@ -424,3 +424,40 @@ Der vollständige Funktionsvergleich steht in [PARITY.md](PARITY.md).
 Die gemeinsame Implementierung übernimmt den Linux-Funktionskern. Vollständige
 Live-Parität mit allen Providern, Geräten und Betriebssystemdiensten ist damit
 noch nicht nachgewiesen.
+
+## Windows 737 – Zeichnungsvergleich und SMB
+
+Im Windows-Worktree mit der Entwicklungsumgebung aus diesem Verzeichnis und
+den Paketen aus `linux/requirements.txt` ausführen.
+
+```powershell
+python -m pytest -q windows/tests/test_draw737.py windows/tests/test_732_supplement.py
+python -m pytest -q windows/tests/test_windows.py -k "smb or read_only_transfer or long_path"
+```
+
+Für sichtbare Tests in einer interaktiven Sitzung `QT_QPA_PLATFORM=windows`
+und `QT_SCALE_FACTOR=1.25` bzw. `1.5` nur im Testprozess setzen. Der optionale
+Pfad `OC_DRAW_PROOF` muss ein eigener, leerer Ausgabeordner sein. Die Tests
+„dialog“ und „video_737“ schreiben dort Fensterbilder, eine gerenderte
+Berichtsseite und ein separat über den Qt-Videosink gelesenes Bild.
+Test-AVI mit MJPEG und Auffüllung auf 33 MiB. Der Test setzt Pillow voraus,
+der Programmstart nicht.
+
+Im entpackten Paket mit zwei eigenen Dokumenten und neuem Profil starten.
+
+```powershell
+.\OpenCommander.exe --state-dir C:\QA737\Profil --left C:\QA737\A.pdf --right C:\QA737\B.pdf --screenshot-view drawing --screenshot C:\QA737\Ergebnis.png
+```
+
+Dialog und Fehlerstatus prüfen. Beide Eingaben müssen lokal verfügbar sein.
+Statischen SVG- und DXF-Vergleich wiederholen. Bei pCloud sind gespeicherte
+Konfiguration und ein echter Online-Abruf getrennte Kriterien.
+
+Für SMB eine exklusive Testfreigabe mit stabilen Datei-IDs und ein eigenes
+lokales Profil verwenden. Netzlaufwerk und UNC müssen dieselbe Freigabe
+bezeichnen. Mit einer Unicode-Datei nach dem ersten MiB pausieren, Verbindung
+trennen und neu verbinden, gespeicherte ID fortsetzen und per UNC in ein
+frisches lokales Ziel kopieren. Hash, Erstellzeit und Änderungszeit vergleichen.
+Danach die Serverzeit am Testobjekt ändern und in ein neues Ziel zurückkopieren.
+Die veraltete Zeit darf nicht wieder erscheinen. Schreibschutz und Kollision
+getrennt prüfen. Keine fremden Zuordnungen entfernen.

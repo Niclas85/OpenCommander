@@ -162,7 +162,7 @@ def _named_stream_path(path, name):
 def _named_stream_sizes(path):
     from ctypes import wintypes
     from winerror import (ERROR_HANDLE_EOF, ERROR_INVALID_FUNCTION, ERROR_INVALID_PARAMETER,
-                          ERROR_NOT_SUPPORTED, ERROR_NO_SYSTEM_RESOURCES)
+                          ERROR_NOT_SUPPORTED, ERROR_NO_SYSTEM_RESOURCES, ERROR_BAD_NET_RESP)
     from .operations import SafetyError
     from .platform_support import native_path
     from .provider_mounts import managed
@@ -188,15 +188,16 @@ def _named_stream_sizes(path):
         error = ctypes.get_last_error()
         if error in (ERROR_HANDLE_EOF, ERROR_INVALID_FUNCTION, ERROR_INVALID_PARAMETER, ERROR_NOT_SUPPORTED):
             return {}
-        if error == ERROR_NO_SYSTEM_RESOURCES:
+        if error in (ERROR_NO_SYSTEM_RESOURCES, ERROR_BAD_NET_RESP):
             import win32api
             from win32con import FILE_NAMED_STREAMS
             from .operations import windows_smb_share
             from .platform_support import has_webdav_unc_root
 
             share = windows_smb_share(path)
-            if share and has_webdav_unc_root(share):
-                # WebClient can reject stream enumeration on a volume without named streams.
+            if share and (has_webdav_unc_root(share) or error == ERROR_BAD_NET_RESP):
+                # Some SMB servers and WebClient reject enumeration. Only accept
+                # this when the same share explicitly advertises no streams.
                 try:
                     volume_flags = win32api.GetVolumeInformation(path.anchor)[3]
                 except (OSError, pywintypes.error):
@@ -1415,7 +1416,7 @@ def remove_readonly_empty_directory(path):
 
 
 @native_errors
-def set_times(path, info):
+def set_times(path, info, *, creation_ns=None):
     import ntsecuritycon
     import win32file
     from ctypes import wintypes
@@ -1430,7 +1431,9 @@ def set_times(path, info):
         callback = kernel.SetFileTime
         callback.argtypes = [wintypes.HANDLE, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p]
         callback.restype = wintypes.BOOL
-        if not callback(int(handle), None, ctypes.byref(access), ctypes.byref(modified)):
+        creation = stamp(creation_ns) if creation_ns is not None else None
+        if not callback(int(handle), ctypes.byref(creation) if creation is not None else None,
+                        ctypes.byref(access), ctypes.byref(modified)):
             raise ctypes.WinError(ctypes.get_last_error())
     finally:
         handle.Close()

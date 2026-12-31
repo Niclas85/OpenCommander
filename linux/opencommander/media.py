@@ -256,7 +256,42 @@ def icloud_thumbnail(main, entry, cancel):
         raise OnlineSourceChanged from None
 
 
+class SeekBar(QSlider):
+    def mousePressEvent(self, event):
+        if event.button() != Qt.LeftButton:
+            return super().mousePressEvent(event)
+        self.setSliderDown(True)
+        self.mouseMoveEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if self.isSliderDown():
+            ratio = max(0, min(1, event.position().x() / max(1, self.width()-1)))
+            self.setSliderPosition(round(self.maximum()*ratio))
+        else:
+            super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            self.setSliderDown(False)
+        else:
+            super().mouseReleaseEvent(event)
+
+
 def thumbnail(path, kind):
+    if os.name == 'nt' and getattr(Path(path).lstat(), 'st_file_attributes', 0) & 0x441000:
+        return QImage()
+    if kind == 'video' and os.name == 'nt':
+        import cv2
+        video = cv2.VideoCapture(str(path), cv2.CAP_FFMPEG)
+        try:
+            ok, frame = video.read()
+            if ok:
+                height, width = frame.shape[:2]
+                return QImage(frame.data, width, height, frame.strides[0], QImage.Format_BGR888).scaled(
+                    96, 64, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        finally:
+            video.release()
+        return QImage()
     if kind == 'image':
         return read_image(path, QSize(96, 64))
     if kind == 'video' and shutil.which('ffmpeg'):
@@ -432,7 +467,7 @@ class MediaViewer(QDialog):
         self.previous.clicked.connect(lambda: self.step(-1))
         self.next.clicked.connect(lambda: self.step(1))
         self.play.clicked.connect(self.toggle_play)
-        self.seek = QSlider(Qt.Horizontal)
+        self.seek = SeekBar(Qt.Horizontal)
         self.seek.setAccessibleName('Playback position')
         self.seek.sliderMoved.connect(self.player.setPosition)
         self.player.durationChanged.connect(lambda duration: self.seek.setRange(0, min(duration, 2147483647)))
@@ -480,6 +515,9 @@ class MediaViewer(QDialog):
         self.delete_button.setEnabled(not entry.member and not self.main.closing and not (self.main.busy and not self.main.operation_running))
         self.player.stop()
         self.player.setSource(QUrl())
+        self.seek.setSliderDown(False)
+        self.seek.setRange(0, 0)
+        self.seek.setValue(0)
         self.clear_media_cache()
         started = time.monotonic()
         def report(count, total):

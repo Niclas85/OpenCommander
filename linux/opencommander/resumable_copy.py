@@ -1246,6 +1246,9 @@ def _copy_file(engine, source, target):
             if windows_data:
                 copy_named_streams(source, target, streams, engine.check_cancel)
             engine.copy_metadata(source, target)
+            if os.name == 'nt' and (needs_native_network_readback(source) or needs_native_network_readback(target)):
+                from .windows_smb_times import apply
+                apply(engine, source, target, info, expected_digest)
             saved['digest'] = expected_digest
     else:
         raise SafetyError(f'Unsupported file: {source}')

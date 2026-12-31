@@ -1,0 +1,23 @@
+Status
+------
+    OK
+OC L11
+named streams False
+paused f578ab8ccb094ac8a6d8e69b938c2409
+    OK
+named streams False
+resumed
+{"path": "QAa828cbc4-src", "sha": "0bf3e5e227a87da7c92ac7c95b0bf49773959253d4ef95ede8f026947095c056", "birth": 1798734264056531200, "mtime": 1750000000123456700, "ino": 562949957744110}
+{"path": "QAa828cbc4", "sha": "0bf3e5e227a87da7c92ac7c95b0bf49773959253d4ef95ede8f026947095c056", "birth": 1798734267988790900, "mtime": 1750000000123456700, "ino": 1407374887876117}
+{"path": "", "sha": "0bf3e5e227a87da7c92ac7c95b0bf49773959253d4ef95ede8f026947095c056", "birth": 1798734267988790900, "mtime": 1750000000123456700, "ino": 1798734267988790900}
+{"path": "QAa828cbc4-dst", "sha": "0bf3e5e227a87da7c92ac7c95b0bf49773959253d4ef95ede8f026947095c056", "birth": 1798734264056531200, "mtime": 1750000000123456700, "ino": 2251799818007668}
+times ok
+collision protected
+stale metadata rejected
+Status
+------
+    OK
+OC L11
+readonly flag 1
+read-only source copied, source intact
+write access denied

@@ -103,6 +103,7 @@ class HelpDialog(QDialog):
                           ('Tab / Shift+Tab', 'Übertragungskarten anwählen', 'Move between transfer cards'),
                           ('Space', 'Details der gewählten Übertragung umschalten', 'Toggle the focused transfer details'),
                           ('Esc', 'Übertragungen einklappen (Fokus bei den Übertragungen)', 'Collapse transfers (when focused)')]
+        shortcuts = [*shortcuts, ('Ctrl+Alt+D', 'DrawCompare · Zeichnungen und Dokumente vergleichen. Zwei lokale Dateien markieren, über Werkzeuge öffnen und die aktuelle Differenz als PDF speichern.', 'DrawCompare · Compare drawings and documents. Select two local files, open from Tools and save the current difference as PDF.')]
         self.shortcut_rows = []
         for key, german, english in shortcuts:
             german_key = key.replace('Ctrl+', 'Strg+').replace('Shift+', 'Umschalt+').replace('Space', 'Leertaste').replace('Delete', 'Entf').replace('Shift + Drag', 'Umschalt + Ziehen')
