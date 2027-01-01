@@ -1,0 +1,13 @@
+16:16:37 Started
+16:16:39 VHD attached
+16:16:39 Verified Linux GPT 3:1 16MiB sector 512
+16:16:39 Waiting for driver rw PID 31788 R:
+16:37:28 rw verified 2F2B8282F982B80B33DE867A3C94CF3C385865FDE3C561E8E1F3F6A931F4F262 - OK to unmount
+16:37:31 rw exit 0
+16:37:32 Waiting for driver ro PID 32720 R:
+16:37:51 Read-only write refused
+16:37:51 ro verified 2F2B8282F982B80B33DE867A3C94CF3C385865FDE3C561E8E1F3F6A931F4F262 - OK to unmount
+16:37:52 ro exit 0
+16:37:53 Passed both modes
+16:37:53 Detached
+16:37:53 Finished

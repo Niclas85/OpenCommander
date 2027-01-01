@@ -18,7 +18,7 @@ OpenCommanderExt.exe ist ein separater C++-Dateisystemprozess auf Basis des inst
 | Qt-Automation | 13/13 bestanden | Ein neuer End-to-End-Fall mit dem echten nativen Treiber und zwölf Dialog-/Parser-Regressionen. Der separate WSL-Livetest war abgewählt. |
 | Lokale Windows-EXE | Bestanden | Selbsttest und Anzeige einer Testdatei auf dem separat vom nativen Treiber bereitgestellten Laufwerk |
 | Geräteprüfung mit simulierten Windows-Antworten | [44/44 bestanden](../evidence/windows-ext21/partition.txt) | Gerätewechsel, Sperrfehler, fehlerhafte Metadaten und Schreibschutz |
-| Windows-Gerätezugriff auf GPT-Partition | Blockiert | Windows hat das Anhängen der vorbereiteten VHD bereits im Nur-Lese-Modus mit HRESULT 0x80070522 abgewiesen. |
+| Windows-Gerätezugriff auf GPT-Partition | [Bestanden auf virtueller Testplatte](../evidence/windows-ext21/vhd.txt) | Windows-Gerätepfad, Schreiben, erneutes Einbinden mit Schreibschutz, Aushängen und unabhängige Kontrolle |
 
 Die Zahlen bezeichnen unterschiedliche Prüfebenen. [Einzelbelege](../evidence/windows-ext21/checks.json) und [Qt-Protokoll](../evidence/windows-ext21/qt.txt).
 
@@ -34,8 +34,14 @@ In 500dbe36 wurde die Sperre vor dem Abgleich mit der ausgewählten Partitions-I
 
 Für den korrigierten Treiber wurden alle neun Abbildkombinationen, die 13 Qt-Fälle und die Laufwerksanzeige der unveränderten EXE wiederholt. Der allgemeine Selbsttest stammt vom ersten Durchlauf der EXE. Die 44 simulierten Fälle ersetzen keinen realen Aufruf der Geräte-IOCTLs.
 
-## Offener Geräteversuch
+## Geräteversuch auf virtueller Testplatte – bestanden
 
 Die Metadatensuche fand eine Linux-GPT-Partition auf der Systemplatte. Sie wurde nicht geöffnet. Der Versuchsdatenträger OC-QA-5839d6be-d240-4b77-99ce-06fd9e3b655b.vhd trägt die Partitions-ID 394f6b3b-73d4-473e-bb95-d4d34046f21f. SHA-256 49a7039c7d14aa403cd239727f7bace5e3dc89d3699814304efc91eb4b8c4710. Get-DiskImage bestätigte die nicht angehängte 20-MiB-VHD. sfdisk --verify bestätigte die GPT und blkid das ext4-Dateisystem ab Offset 1048576.
 
-Für die nächste Prüfung muss Windows die Testplatte mit Administratorrechten ohne Laufwerksbuchstaben anfügen. Ausschliesslich deren verifizierte Partitions-ID verwenden. Die Gerätepfade, Sperre, erhöhte Benutzerbestätigung, Sichtbarkeit im Standardkonto und tatsächlicher Schreibzugriff über die Windows-Partitionsschnittstelle sind unbestätigt. Anschliessend müssen Aushängen, erneutes Öffnen, ein unabhängiger Inhaltsvergleich und e2fsck folgen. Kein Nachweis für Stromausfall, parallele Fremdzugriffe, andere Windows-Konten oder vertrauensfremde Datenträger.
+Der erste Anlauf ohne Administratorrechte endete mit 0x80070522. Nach der Windows-Bestätigung wurde die geprüfte Kopie als Datenträger 3, Partition 1 ohne Laufwerksbuchstaben angefügt. OpenCommanderExt.exe aus 9d4d8e75 verwendete den Gerätepfad im Modus volume mit der erwarteten GUID. Die Linux-GPT-Partition hatte 16 MiB und 512 Byte pro logischem Sektor. Das Original auf E: blieb unverändert.
+
+1. Im Schreibmodus stellte der Treiber die Partition auf R: bereit. Der erhöhte Prüflauf legte den Ordner OC-QA-9d4d8e75 an, schrieb Grüsse.txt und benannte die Datei in native.txt um. Der Inhalt bestand aus 46 Bytes. Das Aushängen endete mit Code 0.
+2. Beim erneuten Einbinden im Lesemodus verweigerte Windows den Versuch, blocked.txt anzulegen. Die Prüfsumme von native.txt blieb gleich. Auch dieser Prozess endete mit Code 0. Windows trennte die VHD um 16:37:53 Uhr. Get-DiskImage bestätigte danach Attached=False.
+3. [Unabhängige Prüfung](../../windows/native_ext/verify_detached.py) der ausgehängten Kopie mit e2fsck -fn und debugfs. Alle fünf Phasen bestanden, Rückgabecode 0. Die Datei entsprach dem Soll bytegenau. SHA-256 in beiden Windows-Durchläufen und unabhängig unter Linux war `2f2b8282f982b80b33de867a3c94cf3c385865fde3c561e8e1f3f6a931f4f262`. Ausserhalb der Partition blieb jedes Byte gleich. [Prüfsummen](../evidence/windows-ext21/vhd.json)
+
+Der Versuch belegt die Windows-Partitionsschnittstelle auf einer virtuellen GPT-Platte. Die Zugriffe erfolgten im erhöhten Testprozess. Die Sichtbarkeit in einem gleichzeitig laufenden Standardkonto, physische Speichermedien, Stromausfall und parallele Fremdzugriffe waren nicht Teil dieses Versuchs.
