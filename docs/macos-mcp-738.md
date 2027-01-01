@@ -96,3 +96,50 @@ stehen beim Paketieren noch aus. Der Widerruf wurde im Swift-Test geprüft.
   verbleiben in den QA-Ordnern.
 - Google Drive und Dropbox online verlangen auch unter 740 die Bestätigung
   der geänderten Kontobindung. Die Sync-Prüfung ersetzt diesen Test nicht.
+
+## Online-Nachtest zu Build 740 und Windows-Abgleich
+
+Beide Kontobindungen wurden nach Prüfung der synthetischen Testdatei über
+OpenCommander bestätigt. Beide Online-Listen luden. Alte Aufträge wurden
+nicht neu zugeordnet. Abschliessend wurden null temporäre Freigaben gemeldet.
+
+- Dropbox über die Mac-App und MCP. Eine SVG-Datei mit 173 Bytes anlegen,
+  Metadaten und Inhalt lesen und herunterladen gelang. Beim anschliessenden
+  SHA-256-Vergleich trat ein Timeout auf. Der erneute Vergleich und der
+  PDF-Bericht mit derselben Datei bestanden ohne erneuten Upload.
+- Google Drive über den direkten rclone-Zugang des ausgelieferten MCP-Servers
+  mit temporärer Konfiguration für den eindeutigen QA-Unterordner. Anlegen,
+  Lesen, Download, SHA-256 und PDF-Bericht bestanden. Der lokale Sync-Zugriff
+  meldete bei einer getrennten Prüfung einen Timeout.
+- Einschränkung in 740. Der MCP-Dialog der App verweigerte den Google-Ordner.
+  Für die Auswahl eines einzelnen Ordners prüft 740 den gesamten Inhalt der
+  Wurzel auf Eindeutigkeit. Es gab 13 Gruppen mehrfach vorhandener Namen
+  ausserhalb des Testordners. Die nachfolgende Quellcodeänderung verwendet
+  nur zur Auflösung des expliziten Drive-Stammordners eine frische Liste
+  ohne mehrdeutige Namen. Die Inhaltsprüfung bleibt strikt. Für die
+  Dialogkorrektur steht der Live-Test in einem neuen Mac-Build aus.
+
+### Windows rc22
+
+Verglichen wurden der Nachweis 8770f6c0 und die Änderung 4c2362dd.
+Der Windows-Host mit WinFsp und lwext4 ist kein Bestandteil des Mac-Pakets
+740. Ein extern installierter ext-Treiber wurde nicht geprüft.
+
+- Der parallele Test aus windows/native_ext/resilience.py bestand mit vier
+  Workern und zwölf Ersetzungen im lokalen temporären Verzeichnis auf dem
+  Mac. Das ist ein Dateisystemtest ausserhalb der App.
+- Der Mac-NTFS-Test auf einem frischen 64-MiB-Abbild bestand mit 25 PASS-
+  Meldungen. Der ergänzte Fall prüft alte Daten bei Offset 73728, Kürzen,
+  Schreiben nach einer Lücke und Erhalt der Nachbarbytes. Die vorhandenen
+  Prüfungen für explizite Flushes, simulierten Flush-Fehler, Wiederholung
+  und erneutes Öffnen bestanden. Kein physischer Datenträger wurde verändert.
+- Quellprüfung des Baums in Pane.swift und FileEntry.swift. Kinder werden
+  im Hintergrund geladen und der Name des Startvolumes wird einmal ermittelt.
+  Die konkrete Qt-Abfrage entfällt. Bei fehlenden Metadaten kann
+  isPhysicalDirectory weiterhin synchron nachfragen. Kein Hängertest
+  mit ausgefallenem Laufwerk. Die Windows-UAC-Abfrage entfällt auf macOS.
+
+Der Swift-Test für die neue Drive-Ordnerauflösung bestand mit eindeutiger,
+mehrdeutiger, falsch geschriebener, fehlender und nachträglich duplizierter
+Auswahl. Die strikte Auflistung blieb gesperrt. Die Kapazitäts- und
+Papierkorbtests für alle fünf Anbieter bestanden ebenfalls.

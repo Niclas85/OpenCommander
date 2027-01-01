@@ -386,6 +386,27 @@ int main(int argc, char **argv) {
     CHECK(nk_create(v, "/CASE-PROOF", "MIXED.TXT") == -1 && errno == EEXIST);
     puts("PASS exact mixed-case/Unicode listing, early stop, error path, callback lookup and collision protection");
 
+    // Windows rc22 regression: old payload must not leak through a partial
+    // allocation after truncate. Exercise the same offset on the Mac engine.
+    {
+        const size_t offset = 73728;
+        unsigned char *gap = calloc(offset + 11, 1);
+        CHECK(gap);
+        CHECK(!nk_create(v, "/", "sparse-test.bin"));
+        CHECK(nk_write(v, "/sparse-test.bin", offset, 8, "previous") == 8);
+        CHECK(!nk_truncate(v, "/sparse-test.bin", 0));
+        CHECK(nk_write(v, "/sparse-test.bin", offset + 8, 3, "end") == 3);
+        memcpy(gap + offset + 8, "end", 3);
+        verify(v, "/sparse-test.bin", gap, offset + 11);
+        CHECK(nk_write(v, "/sparse-test.bin", offset + 9, 1, "X") == 1);
+        gap[offset + 9] = 'X';
+        CHECK(!nk_sync(v));
+        verify(v, "/sparse-test.bin", gap, offset + 11);
+        CHECK(!nk_delete(v, "/sparse-test.bin"));
+        free(gap);
+        puts("PASS offset 73728 zero gap after truncate, partial rewrite preserves neighbours");
+    }
+
     const size_t large_size = 2 * 1024 * 1024 + 37;
     unsigned char *large = malloc(large_size);
     CHECK(large);
