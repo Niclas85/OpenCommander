@@ -41,6 +41,22 @@ def free_drive():
     return next((c+':' for c in 'RSTUVWXYQPONMLKJIHGFED' if mask and not mask & (1 << (ord(c)-65))), None)
 
 
+def launch_volume(owner, mode, source, drive, guid):
+    # ShellExecute can wait for UAC. Never block Qt's event loop on it.
+    import pythoncom
+    pythoncom.CoInitializeEx(pythoncom.COINIT_APARTMENTTHREADED)
+    try:
+        shell = ctypes.WinDLL('shell32').ShellExecuteW
+        shell.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_wchar_p,
+                          ctypes.c_wchar_p, ctypes.c_int]
+        shell.restype = ctypes.c_void_p
+        args = subprocess.list2cmdline([mode, 'volume', source, drive, guid])
+        result = shell(owner, 'runas', str(executable()), args, str(executable().parent), 1)
+        return (result or 0) > 32
+    finally:
+        pythoncom.CoUninitialize()
+
+
 class NativeExtDialog(QDialog):
     def __init__(self, main, translate):
         super().__init__(main)
@@ -52,6 +68,7 @@ class NativeExtDialog(QDialog):
         self.process.readyReadStandardOutput.connect(self.output)
         self.process.finished.connect(self.driver_exited)
         self.process.errorOccurred.connect(self.error)
+        self.launching = None
         self.drive = None
         self.ready = False
         self.retry = 0
@@ -97,7 +114,7 @@ class NativeExtDialog(QDialog):
 
     def controls(self):
         row = self.sources.currentData()
-        idle = not self.drive and not self.scanning
+        idle = not self.drive and not self.scanning and not self.launching
         for item in self.scan, self.pick, self.sources:
             item.setEnabled(idle)
         self.start.setEnabled(bool(idle and row))
@@ -138,7 +155,7 @@ class NativeExtDialog(QDialog):
 
     def mount(self):
         t = self.t
-        if self.drive or not self.sources.currentData():
+        if self.drive or self.scanning or self.launching or not self.sources.currentData():
             return
         source, guid, _, ro = self.sources.currentData()
         drive = free_drive()
@@ -156,24 +173,29 @@ class NativeExtDialog(QDialog):
         if guid:
             # Only the separate partition host elevates. It validates the GPT ID and
             # owns the consent, status and unmount dialogs independently of Qt.
-            shell = ctypes.WinDLL('shell32').ShellExecuteW
-            shell.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_wchar_p,
-                              ctypes.c_wchar_p, ctypes.c_int]
-            shell.restype = ctypes.c_void_p
-            args = subprocess.list2cmdline([mode, 'volume', source, drive, guid])
-            result = shell(int(self.winId()), 'runas', str(executable()), args,
-                           str(executable().parent), 0)
-            self.status.setText((t('Treiber gestartet. Nach Bestätigung unter Verbindungen öffnen. '
-                                   'Zum Aushängen das Treiberfenster verwenden.',
-                                   'Driver started. After confirmation, open in Connections. '
-                                   'Use the driver window to unmount.') + ' ' + drive)
-                                if (result or 0) > 32 else t('Start abgebrochen.', 'Launch cancelled.'))
+            from .ui import Task
+            owner = int(self.winId())
+            self.launching = drive
             self.changed()
+            self.status.setText(t('Warte auf Windows-Bestätigung …', 'Waiting for Windows approval …'))
+            task = Task(lambda: launch_volume(owner, mode, source, drive, guid))
+            task.signals.result.connect(self.launch_result, Qt.QueuedConnection)
+            self.main.start_background(task)
             return
         self.drive = drive
         self.controls()
         self.status.setText(t('Abbild wird geprüft …', 'Checking image …'))
         self.process.start(str(executable()), [mode, 'image', source, drive])
+
+    def launch_result(self, accepted, error):
+        drive, self.launching = self.launching, None
+        t = self.t
+        self.status.setText((t('Treiber gestartet. Nach Bestätigung unter Verbindungen öffnen. '
+                               'Zum Aushängen das Treiberfenster verwenden.',
+                               'Driver started. After confirmation, open in Connections. '
+                               'Use the driver window to unmount.') + ' ' + drive)
+                            if accepted else t('Start abgebrochen.', 'Launch cancelled.'))
+        self.changed()
 
     def output(self):
         while self.process.canReadLine():

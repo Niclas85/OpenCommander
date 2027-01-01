@@ -1,0 +1,13 @@
+﻿20:02:02 Started
+20:02:03 VHD attached
+20:02:03 Verified Linux GPT 3:1 16MiB sector 512
+20:02:04 Waiting for driver rw PID 27500 R:
+20:03:46 rw verified 2F2B8282F982B80B33DE867A3C94CF3C385865FDE3C561E8E1F3F6A931F4F262 - OK to unmount
+20:03:48 rw exit 0
+20:03:49 Waiting for driver ro PID 38608 R:
+20:06:06 Read-only write refused
+20:06:06 ro verified 2F2B8282F982B80B33DE867A3C94CF3C385865FDE3C561E8E1F3F6A931F4F262 - OK to unmount
+20:06:07 ro exit 0
+20:06:08 Passed both modes
+20:06:08 Detached
+20:06:08 Finished

@@ -177,6 +177,7 @@ int run(int argc, wchar_t** argv) {
         if (MessageBoxW(nullptr,prompt.c_str(),L"OpenCommander · ext",MB_YESNO | MB_DEFBUTTON2 | MB_ICONWARNING)!=IDYES)
             return 10;
     }
+    oc_device = b.disk.h;
     b.writable = rw;
     Ext4FileSystem fs;
     NTSTATUS status = fs.Mount(&b.dev,drive.c_str(),!rw);

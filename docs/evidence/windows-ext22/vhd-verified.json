@@ -1,0 +1,8 @@
+{
+  "vhd_sha256_before": "49a7039c7d14aa403cd239727f7bace5e3dc89d3699814304efc91eb4b8c4710",
+  "vhd_sha256_after": "9b30f290a0e1a6fb8d4d87ee2e95e3327afd19c11f4a788bc9a7bb525839a11f",
+  "partition_sha256": "0be908addb0d8d478452d9a52ab10925f94c00a34b31e0ae0542a59a3ec663fc",
+  "file_sha256": "2f2b8282f982b80b33de867a3c94cf3c385865fde3c561e8e1f3f6a931f4f262",
+  "outside_partition_unchanged": true,
+  "e2fsck": 0
+}

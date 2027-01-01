@@ -5,6 +5,10 @@
 
 inline std::atomic_bool io_failed{false};
 inline std::wstring user;
+inline HANDLE oc_device = INVALID_HANDLE_VALUE;
+inline bool oc_flush_device() {
+    return !io_failed && FlushFileBuffers(oc_device);
+}
 
 inline bool private_descriptor(DWORD mask, PSECURITY_DESCRIPTOR *sd, ULONG *size) {
     wchar_t text[512];

@@ -130,10 +130,11 @@ def verify(kind, before, payload):
                           after=digest(updated), content=digest(checked), fsck=0, remount=True, guards=True, busy=True, readonly=True)),flush=True)
 
 
-with tempfile.TemporaryDirectory(dir=os.environ.get('OC_EXT_TEST_DIR',base)) as temp:
-    cases = []
-    for kind in sys.argv[3:] or ['ext4', 'ext3', 'ext2']:
-        assert kind in ('ext4','ext3','ext2')
-        cases.append(test(Path(temp), kind))
-    for case in cases:
-        verify(*case)
+if __name__ == '__main__':
+    with tempfile.TemporaryDirectory(dir=os.environ.get('OC_EXT_TEST_DIR',base)) as temp:
+        cases = []
+        for kind in sys.argv[3:] or ['ext4', 'ext3', 'ext2']:
+            assert kind in ('ext4','ext3','ext2')
+            cases.append(test(Path(temp), kind))
+        for case in cases:
+            verify(*case)

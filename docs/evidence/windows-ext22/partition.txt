@@ -1,0 +1,1 @@
+44 partition policy checks passed (simulated Windows control replies)

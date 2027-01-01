@@ -1,0 +1,154 @@
+debugfs 1.47.0 (5-Feb-2023)
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/shm/oc-ext-NeaZkP1l: 13/4096 files (0.0% non-contiguous), 2456/16384 blocks
+debugfs 1.47.0 (5-Feb-2023)
+{"block": 1024, "kind": "ext4", "scenario": "reuse", "driver": "a7d811174dcc178e77ddaabb658a0dac3b57da9717acf15856f94b4bf5e3b5ca", "sparse": "d9d03191dd59f0e890c06db2886f30eb8317da28cc842c04ef7c10310a3192a7", "after": "4906bb9046d672a9368888c0c4120c063766b673b8a7ca36b0cd68c55886de87", "control": "f3b612b30c805acf58731fe8e3d23586c7fd48407b47709eaa3e5f8eb9fd2c95", "fsck": 0, "files": 2}
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/shm/oc-ext-AkbIMYr2: 36/4096 files (36.1% non-contiguous), 3208/16384 blocks
+debugfs 1.47.0 (5-Feb-2023)
+{"block": 1024, "kind": "ext4", "scenario": "parallel", "driver": "a7d811174dcc178e77ddaabb658a0dac3b57da9717acf15856f94b4bf5e3b5ca", "after": "660aa9240b060b366c2d044481f37855b4784a8de20bfd4e3a6832e4f25e9f0e", "control": "f3b612b30c805acf58731fe8e3d23586c7fd48407b47709eaa3e5f8eb9fd2c95", "fsck": 0, "files": 13}
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/shm/oc-ext-Sks2zc7x: 13/4096 files (0.0% non-contiguous), 2459/16384 blocks
+debugfs 1.47.0 (5-Feb-2023)
+{"block": 1024, "kind": "ext4", "scenario": "full", "driver": "a7d811174dcc178e77ddaabb658a0dac3b57da9717acf15856f94b4bf5e3b5ca", "errno": 28, "winerror": null, "after": "6a5079d383622d6d5537d347b4e74fac088b600cb9040d9617bca9b7e1dfe529", "control": "f3b612b30c805acf58731fe8e3d23586c7fd48407b47709eaa3e5f8eb9fd2c95", "fsck": 0, "files": 2}
+/dev/shm/oc-ext-hQc7zbPu: recovering journal
+/dev/shm/oc-ext-hQc7zbPu contains a file system with errors, check forced.
+/dev/shm/oc-ext-hQc7zbPu: 12/4096 files (0.0% non-contiguous), 2392/16384 blocks
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/shm/oc-ext-hQc7zbPu: 12/4096 files (0.0% non-contiguous), 2392/16384 blocks
+debugfs 1.47.0 (5-Feb-2023)
+{"block": 1024, "kind": "ext4", "scenario": "interrupt", "driver": "a7d811174dcc178e77ddaabb658a0dac3b57da9717acf15856f94b4bf5e3b5ca", "after": "ff7bcb044db4ddd3d55e5fee800f64ede5bdcdcc88dcabfe0703824077d4e1ec", "reopen": 6, "recovery_on_copy": true, "control": "f3b612b30c805acf58731fe8e3d23586c7fd48407b47709eaa3e5f8eb9fd2c95", "fsck": 0, "files": 1}
+/dev/shm/oc-ext-xB2RT9KK: recovering journal
+/dev/shm/oc-ext-xB2RT9KK contains a file system with errors, check forced.
+/dev/shm/oc-ext-xB2RT9KK: 13/4096 files (0.0% non-contiguous), 2459/16384 blocks
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/shm/oc-ext-xB2RT9KK: 13/4096 files (0.0% non-contiguous), 2459/16384 blocks
+debugfs 1.47.0 (5-Feb-2023)
+{"block": 1024, "kind": "ext4", "scenario": "inflight", "driver": "a7d811174dcc178e77ddaabb658a0dac3b57da9717acf15856f94b4bf5e3b5ca", "interrupted_errno": 22, "after": "b76dcf1a670675a12d9a09f1a1d343369575fa303363441d83ae7c351ef24b18", "reopen": 6, "recovery_on_copy": true, "control": "f3b612b30c805acf58731fe8e3d23586c7fd48407b47709eaa3e5f8eb9fd2c95", "fsck": 0, "files": 1}
+debugfs 1.47.0 (5-Feb-2023)
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/shm/oc-ext-9N7XLZtw: 13/4096 files (15.4% non-contiguous), 2335/16384 blocks
+debugfs 1.47.0 (5-Feb-2023)
+{"block": 1024, "kind": "ext3", "scenario": "reuse", "driver": "a7d811174dcc178e77ddaabb658a0dac3b57da9717acf15856f94b4bf5e3b5ca", "sparse": "d9d03191dd59f0e890c06db2886f30eb8317da28cc842c04ef7c10310a3192a7", "after": "dadd9de96981455c3d87a18cc68bb7245b99460cb8f22af29bd956cb0dd48fe2", "control": "f3b612b30c805acf58731fe8e3d23586c7fd48407b47709eaa3e5f8eb9fd2c95", "fsck": 0, "files": 2}
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/shm/oc-ext-FlIX0toM: 36/4096 files (41.7% non-contiguous), 3098/16384 blocks
+debugfs 1.47.0 (5-Feb-2023)
+{"block": 1024, "kind": "ext3", "scenario": "parallel", "driver": "a7d811174dcc178e77ddaabb658a0dac3b57da9717acf15856f94b4bf5e3b5ca", "after": "4de36272365efd18531e891f944feb60ce95f316010685e1d905817f217d1236", "control": "f3b612b30c805acf58731fe8e3d23586c7fd48407b47709eaa3e5f8eb9fd2c95", "fsck": 0, "files": 13}
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/shm/oc-ext-Ve1zMhUR: 13/4096 files (15.4% non-contiguous), 2338/16384 blocks
+debugfs 1.47.0 (5-Feb-2023)
+{"block": 1024, "kind": "ext3", "scenario": "full", "driver": "a7d811174dcc178e77ddaabb658a0dac3b57da9717acf15856f94b4bf5e3b5ca", "errno": 28, "winerror": null, "after": "f7e58620de4b22259e50f1e1c51607bd1d357719eb62742d98e54384411fe7b8", "control": "f3b612b30c805acf58731fe8e3d23586c7fd48407b47709eaa3e5f8eb9fd2c95", "fsck": 0, "files": 2}
+/dev/shm/oc-ext-KbiDyd08: recovering journal
+/dev/shm/oc-ext-KbiDyd08 contains a file system with errors, check forced.
+/dev/shm/oc-ext-KbiDyd08: 12/4096 files (8.3% non-contiguous), 2270/16384 blocks
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/shm/oc-ext-KbiDyd08: 12/4096 files (8.3% non-contiguous), 2270/16384 blocks
+debugfs 1.47.0 (5-Feb-2023)
+{"block": 1024, "kind": "ext3", "scenario": "interrupt", "driver": "a7d811174dcc178e77ddaabb658a0dac3b57da9717acf15856f94b4bf5e3b5ca", "after": "f37761503d8e8ba85c87d06388e455b7d1632b608bb279e6d606c028a9301e2a", "reopen": 6, "recovery_on_copy": true, "control": "f3b612b30c805acf58731fe8e3d23586c7fd48407b47709eaa3e5f8eb9fd2c95", "fsck": 0, "files": 1}
+/dev/shm/oc-ext-5eU55WJZ: recovering journal
+/dev/shm/oc-ext-5eU55WJZ contains a file system with errors, check forced.
+/dev/shm/oc-ext-5eU55WJZ: 13/4096 files (15.4% non-contiguous), 2338/16384 blocks
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/shm/oc-ext-5eU55WJZ: 13/4096 files (15.4% non-contiguous), 2338/16384 blocks
+debugfs 1.47.0 (5-Feb-2023)
+{"block": 1024, "kind": "ext3", "scenario": "inflight", "driver": "a7d811174dcc178e77ddaabb658a0dac3b57da9717acf15856f94b4bf5e3b5ca", "interrupted_errno": 22, "after": "ad955254f16ec3ce4694dcd51e20cd4506e09d8bde93bced188d676b51172500", "reopen": 6, "recovery_on_copy": true, "control": "f3b612b30c805acf58731fe8e3d23586c7fd48407b47709eaa3e5f8eb9fd2c95", "fsck": 0, "files": 1}
+debugfs 1.47.0 (5-Feb-2023)
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/shm/oc-ext-MchvUdYX: 13/4096 files (15.4% non-contiguous), 1306/16384 blocks
+debugfs 1.47.0 (5-Feb-2023)
+{"block": 1024, "kind": "ext2", "scenario": "reuse", "driver": "a7d811174dcc178e77ddaabb658a0dac3b57da9717acf15856f94b4bf5e3b5ca", "sparse": "d9d03191dd59f0e890c06db2886f30eb8317da28cc842c04ef7c10310a3192a7", "after": "9c5aad0090388e93dac76a50dd61494c8914ae3c0d051b08d3976a844d97b3a8", "control": "f3b612b30c805acf58731fe8e3d23586c7fd48407b47709eaa3e5f8eb9fd2c95", "fsck": 0, "files": 2}
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/shm/oc-ext-SXKON5r1: 36/4096 files (41.7% non-contiguous), 2069/16384 blocks
+debugfs 1.47.0 (5-Feb-2023)
+{"block": 1024, "kind": "ext2", "scenario": "parallel", "driver": "a7d811174dcc178e77ddaabb658a0dac3b57da9717acf15856f94b4bf5e3b5ca", "after": "9adf9ed22650f0a6a93a4425d6326e7210816c654f02daba5383b667a8f05275", "control": "f3b612b30c805acf58731fe8e3d23586c7fd48407b47709eaa3e5f8eb9fd2c95", "fsck": 0, "files": 13}
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/shm/oc-ext-np9Uix2x: 13/4096 files (15.4% non-contiguous), 1309/16384 blocks
+debugfs 1.47.0 (5-Feb-2023)
+{"block": 1024, "kind": "ext2", "scenario": "full", "driver": "a7d811174dcc178e77ddaabb658a0dac3b57da9717acf15856f94b4bf5e3b5ca", "errno": 28, "winerror": null, "after": "bcf7b4912ed20f94a34f5471ad9379e98954573400fe5ae74e8de338c4f6e321", "control": "f3b612b30c805acf58731fe8e3d23586c7fd48407b47709eaa3e5f8eb9fd2c95", "fsck": 0, "files": 2}
+/dev/shm/oc-ext-AHwevp0Q contains a file system with errors, check forced.
+/dev/shm/oc-ext-AHwevp0Q: 12/4096 files (8.3% non-contiguous), 1241/16384 blocks
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/shm/oc-ext-AHwevp0Q: 12/4096 files (8.3% non-contiguous), 1241/16384 blocks
+debugfs 1.47.0 (5-Feb-2023)
+{"block": 1024, "kind": "ext2", "scenario": "interrupt", "driver": "a7d811174dcc178e77ddaabb658a0dac3b57da9717acf15856f94b4bf5e3b5ca", "after": "e648fc2a8abf5bc1e68641b0c7f3d2c81400f312bee1d48fb97cffcc01ba42db", "reopen": 6, "recovery_on_copy": true, "control": "f3b612b30c805acf58731fe8e3d23586c7fd48407b47709eaa3e5f8eb9fd2c95", "fsck": 0, "files": 1}
+/dev/shm/oc-ext-qkIcbynk contains a file system with errors, check forced.
+/dev/shm/oc-ext-qkIcbynk: 13/4096 files (15.4% non-contiguous), 1309/16384 blocks
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/shm/oc-ext-qkIcbynk: 13/4096 files (15.4% non-contiguous), 1309/16384 blocks
+debugfs 1.47.0 (5-Feb-2023)
+{"block": 1024, "kind": "ext2", "scenario": "inflight", "driver": "a7d811174dcc178e77ddaabb658a0dac3b57da9717acf15856f94b4bf5e3b5ca", "interrupted_errno": 22, "after": "6a5bbdbc0af37b564dadf262838738681d95ef5cc1e62373b6a79a27771fcdf1", "reopen": 6, "recovery_on_copy": true, "control": "f3b612b30c805acf58731fe8e3d23586c7fd48407b47709eaa3e5f8eb9fd2c95", "fsck": 0, "files": 1}

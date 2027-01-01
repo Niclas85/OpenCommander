@@ -40,6 +40,35 @@ dependency('winfsp/winfsp', 'bcc52225ec7e6a9f5c889b5cdb8051adf41c4b91',
            '099ddf846b5084110dbbc864e4c6639d856aa544a9895ac0adbe28a3da4d5297',
            r'License.txt|inc/winfsp/\w+\.h')
 
+# Partial writes into a hole must not inherit bytes from a recycled block.
+# Limit this adaptation to the two partial-block paths in the pinned lwext4.
+core = Path('deps/lwext4/src/ext4.c')
+source = core.read_text(encoding='utf8')
+partial = 'ext4_fs_init_inode_dblk_idx(&ref, iblk_idx, &fblk);'
+if source.count(partial) != 2:
+    raise RuntimeError('Review partial write handling for this lwext4 revision')
+source = source.replace(partial, 'oc_partial_block(&ref, iblk_idx, &fblk, block_size);')
+pos = source.index('int ext4_fwrite(')
+source = source[:pos] + '''static int oc_partial_block(struct ext4_inode_ref *ref, ext4_lblk_t index,
+                            ext4_fsblk_t *physical, uint32_t size)
+{
+    static const uint8_t zero[4096] = {0};
+    if (size > sizeof(zero))
+        return EIO;
+    int rc = ext4_fs_get_inode_dblk_idx(ref, index, physical, true);
+    if (rc != EOK || *physical)
+        return rc;
+    rc = ext4_fs_init_inode_dblk_idx(ref, index, physical);
+    if (rc != EOK)
+        return rc;
+    if (!*physical)
+        return EIO;
+    return ext4_block_writebytes(ref->fs->bdev, *physical * size, zero, size);
+}
+
+''' + source[pos:]
+core.write_text(source, encoding='utf8')
+
 # Do not link upstream's setup, updater, server, elevation or device access.
 src = Path('deps/Ext4Windows/src/ext4_filesystem.cpp')
 code = src.read_text(encoding='utf8')
@@ -57,7 +86,7 @@ code = code.replace('        ext4_cache_flush(mount_point_.c_str());\n        ex
                     '        if (ext4_cache_flush(mount_point_.c_str())) io_failed = true;\n'
                     '        if (ext4_umount(mount_point_.c_str())) io_failed = true;')
 code = code.replace('        ext4_cache_flush(self->mount_point_.c_str());',
-                    '        if (ext4_cache_flush(self->mount_point_.c_str())) return STATUS_IO_DEVICE_ERROR;', 1)
+                    '        if (ext4_cache_flush(self->mount_point_.c_str()) || !oc_flush_device()) { io_failed = true; return STATUS_IO_DEVICE_ERROR; }', 1)
 code = code.replace('        ext4_cache_flush(self->mount_point_.c_str());',
                     '        if (ext4_cache_flush(self->mount_point_.c_str())) io_failed = true;')
 # Check for outstanding file contexts under the same mutex as the callbacks.

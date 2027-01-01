@@ -1,0 +1,36 @@
+testing ext4
+readonly ok
+write ok
+testing ext3
+readonly ok
+write ok
+testing ext2
+readonly ok
+write ok
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/shm/oc-ext-2n7iuwYv: 13/4096 files (7.7% non-contiguous), 1297/4096 blocks
+debugfs 1.47.0 (5-Feb-2023)
+{"kind": "ext4", "block_size": 4096, "driver": "a7d811174dcc178e77ddaabb658a0dac3b57da9717acf15856f94b4bf5e3b5ca", "before": "a472369faba3e677263b4fe2704e0b0c4cadecdc573279e826e56a457dcf58f7", "after": "395c766eb4cce56d9421a61f184be4867a1b0147354c97cce1d90b776df193e0", "content": "1dd57d25aeb73a965ee7c3f9301016ef9124b8b36187a281af963f11ef4fb829", "fsck": 0, "remount": true, "guards": true, "busy": true, "readonly": true}
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/shm/oc-ext-7FLmpk9t: 13/4096 files (0.0% non-contiguous), 1297/4096 blocks
+debugfs 1.47.0 (5-Feb-2023)
+{"kind": "ext3", "block_size": 4096, "driver": "a7d811174dcc178e77ddaabb658a0dac3b57da9717acf15856f94b4bf5e3b5ca", "before": "dfa4b647de46b1d83a640c6cef758586f23e8b83dd8cb75712975c7a441530c9", "after": "50778346648d1a58ee9c74f1e47c4751986c9d454ce54495b6c57e3a72e9dfed", "content": "1dd57d25aeb73a965ee7c3f9301016ef9124b8b36187a281af963f11ef4fb829", "fsck": 0, "remount": true, "guards": true, "busy": true, "readonly": true}
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/shm/oc-ext-hNbZ0bR2: 13/4096 files (0.0% non-contiguous), 272/4096 blocks
+debugfs 1.47.0 (5-Feb-2023)
+{"kind": "ext2", "block_size": 4096, "driver": "a7d811174dcc178e77ddaabb658a0dac3b57da9717acf15856f94b4bf5e3b5ca", "before": "09a68ea80531f11a59b6e0ae94754b96d2b9718413af82e72aa9b550d5696537", "after": "780cc73b46a2efea164d893dfceb918022e60191323b93eebad8f38684facc9e", "content": "1dd57d25aeb73a965ee7c3f9301016ef9124b8b36187a281af963f11ef4fb829", "fsck": 0, "remount": true, "guards": true, "busy": true, "readonly": true}

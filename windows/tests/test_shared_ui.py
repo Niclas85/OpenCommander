@@ -1777,7 +1777,9 @@ def test_windows_folder_tree_localizes_only_unlabeled_local_drives(window, app):
     ])
     window.update_places()
     for pane, index in zip(window.panes, indexes):
-        assert pane.tree_model.data(index) == QFileSystemModel.data(pane.tree_model, index, Qt.DisplayRole)
+        # Use the scanner's current label even when Qt has a stale name.
+        assert pane.tree_model.data(index) == 'Named Volume'
+        assert pane.tree_model.data(index, Qt.AccessibleTextRole) == 'Named Volume'
 
 
 def test_windows_default_drop_over_folder_and_ntfs_setting(window, app):
@@ -1834,3 +1836,25 @@ def windows_preview_choice(request, monkeypatch):
             plan.mode = 'private'
             return apply(plan, engine)
         monkeypatch.setattr(Plan, 'apply', apply_private)
+
+
+def test_windows_root_paint_uses_cached_drive_names(window, monkeypatch):
+    from PySide6.QtCore import Qt
+    from pathlib import Path
+
+    pane = window.panes[0]
+    model = pane.tree_model
+    root = Path(pane.directory.anchor)
+    index = model.index(str(root))
+    assert index.isValid() and not index.parent().isValid()
+
+    def no_disk_probe(*args):
+        raise AssertionError('Synchronous drive root filePath probe')
+
+    monkeypatch.setattr(model, 'filePath', no_disk_probe)
+    model.set_drive_names({root.as_posix().casefold(): 'QA local'})
+    for role in (Qt.DisplayRole, Qt.AccessibleTextRole):
+        assert model.data(index, role) == 'QA local'
+    assert pane.folder_tree_path(index) == root
+    model.set_drive_names({})
+    assert Path(model.data(index)) == root

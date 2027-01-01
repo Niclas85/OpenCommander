@@ -1,0 +1,12 @@
+testing ext4
+readonly ok
+write ok
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/shm/oc-ext-inpWeh8m: 13/4096 files (7.7% non-contiguous), 1297/4096 blocks
+debugfs 1.47.0 (5-Feb-2023)
+{"kind": "ext4", "block_size": 4096, "driver": "a7d811174dcc178e77ddaabb658a0dac3b57da9717acf15856f94b4bf5e3b5ca", "before": "167c099309ee9715206f2706859a03621585c2241874de58eec1fa54d6efee73", "after": "e1ccffe7157cff7684df51f7ad1650bfd42db919e57665bc5cec4271bbf705bb", "content": "1dd57d25aeb73a965ee7c3f9301016ef9124b8b36187a281af963f11ef4fb829", "fsck": 0, "remount": true, "guards": true, "busy": true, "readonly": true}

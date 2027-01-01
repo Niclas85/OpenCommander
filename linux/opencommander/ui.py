@@ -580,6 +580,11 @@ class WindowsFolderModel(QFileSystemModel):
             return Qt.NoItemFlags
         return Qt.ItemIsEnabled | Qt.ItemIsSelectable | Qt.ItemIsDragEnabled
 
+    def drive_path(self, index):
+        # QFileSystemModel.filePath may consult a sleeping or disconnected
+        # volume. A Windows drive node already holds its name (e.g. "Z:").
+        return self.fileName(index).replace('\\', '/').rstrip('/') + '/'
+
     def set_drive_names(self, names):
         previous = self.drive_names
         if names == previous:
@@ -587,7 +592,7 @@ class WindowsFolderModel(QFileSystemModel):
         self.drive_names = names
         for row in range(self.rowCount()):
             index = self.index(row, 0)
-            path = self.filePath(index).casefold()
+            path = self.drive_path(index).casefold()
             if previous.get(path) != names.get(path):
                 self.dataChanged.emit(index, index, [Qt.DisplayRole, Qt.AccessibleTextRole])
 
@@ -600,7 +605,7 @@ class WindowsFolderModel(QFileSystemModel):
             if index.column() != 0:
                 return None
             if role in (Qt.DisplayRole, Qt.AccessibleTextRole):
-                path = self.filePath(index)
+                path = self.drive_path(index)
                 return self.drive_names.get(path.casefold(), path)
             if role == Qt.DecorationRole:
                 return self.drive_icon
@@ -1201,6 +1206,8 @@ class Pane(QFrame):
         if self.remote_tree is not None:
             path = index.data(RemoteFolderModel.path_role)
             return Path(path) if path else None
+        if os.name == 'nt' and not index.parent().isValid():
+            return Path(self.tree_model.drive_path(index))
         return Path(self.tree_model.filePath(index)) if os.name == 'nt' or self.tree_model.isDir(index) else None
 
     def open_tree_folder(self, index):
@@ -4472,9 +4479,10 @@ class MainWindow(QMainWindow):
         if os.name == 'nt':
             drive_names = {
                 row['path'].replace('\\', '/').casefold():
-                    f"{self.tr_key('local_disk')} ({Path(row['path']).drive})"
+                    (f"{self.tr_key('local_disk')} ({Path(row['path']).drive})"
+                     if row['name'] == row['path'] else row['name'])
                 for row in self.integration_locations
-                if row.get('kind') == 'Drive' and row.get('path') and row['name'] == row['path']
+                if row.get('kind') == 'Drive' and row.get('path')
             }
             for pane in self.panes:
                 pane.tree_model.set_drive_names(drive_names)

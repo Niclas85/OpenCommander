@@ -1,0 +1,4 @@
+thread (21772): MainThread 2
+thread (21772): MainThread;<module> (launcher.py:17);main (main.py:348) 634
+thread (21772): MainThread;<module> (launcher.py:17);main (main.py:348);WindowsFolderModel.data (ui.py:603) 324
+thread (21772): MainThread;<module> (launcher.py:17);main (main.py:348);EntryModel.flags (ui.py:105) 1
