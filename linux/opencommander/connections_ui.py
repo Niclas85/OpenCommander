@@ -56,6 +56,17 @@ class ConnectionsDialog(QDialog):
                 dialog.provider_changed()
         server_button.clicked.connect(server_login)
         layout.addWidget(server_button)
+        if os.name == 'nt':
+            from .windows_ext import LinuxVolumes
+            linux = QPushButton(self.t('Linux-Laufwerke · ext2, ext3, ext4 …',
+                                       'Linux drives · ext2, ext3, ext4 …'))
+            linux.setObjectName('linuxVolumes')
+            def show_linux():
+                dialog = LinuxVolumes(self)
+                dialog.setAttribute(Qt.WA_DeleteOnClose)
+                dialog.open()
+            linux.clicked.connect(show_linux)
+            layout.addWidget(linux)
         accounts = QPushButton(self.t('Cloud-Konto hinzufügen …', 'Add cloud account …'))
         accounts.clicked.connect(self.accounts)
         self.icloud_setup_button = None

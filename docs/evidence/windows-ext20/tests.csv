@@ -1,0 +1,28 @@
+build,case,attempts,last
+0.3.25rc20,test_mountinfo[ro rw-True-ext2],ext20=pass ext20b=pass ext20c=pass ext20e=pass ext20h=pass,pass
+0.3.25rc20,test_mountinfo[ro rw-True-ext3],ext20=pass ext20b=pass ext20c=pass ext20e=pass ext20h=pass,pass
+0.3.25rc20,test_mountinfo[ro rw-True-ext4],ext20=pass ext20b=pass ext20c=pass ext20e=pass ext20h=pass,pass
+0.3.25rc20,test_mountinfo[rw ro-True-ext2],ext20=pass ext20b=pass ext20c=pass ext20e=pass ext20h=pass,pass
+0.3.25rc20,test_mountinfo[rw ro-True-ext3],ext20=pass ext20b=pass ext20c=pass ext20e=pass ext20h=pass,pass
+0.3.25rc20,test_mountinfo[rw ro-True-ext4],ext20=pass ext20b=pass ext20c=pass ext20e=pass ext20h=pass,pass
+0.3.25rc20,test_mountinfo[rw rw-False-ext2],ext20=pass ext20b=pass ext20c=pass ext20e=pass ext20h=pass,pass
+0.3.25rc20,test_mountinfo[rw rw-False-ext3],ext20=pass ext20b=pass ext20c=pass ext20e=pass ext20h=pass,pass
+0.3.25rc20,test_mountinfo[rw rw-False-ext4],ext20=pass ext20b=pass ext20c=pass ext20e=pass ext20h=pass,pass
+0.3.25rc20,test_ignore_non_ext_and_aliases,ext20=pass ext20b=pass ext20c=pass ext20e=pass ext20h=pass,pass
+0.3.25rc20,test_dialog[de-True],ext20=error ext20b=pass ext20c=pass ext20e=pass ext20h=pass,pass
+0.3.25rc20,test_dialog[en-False],ext20=pass ext20b=pass ext20c=pass ext20e=pass ext20h=pass,pass
+0.3.25rc20,test_live_ext4_gui_copy,ext20=pass ext20b=failure ext20c=failure ext20d=failure ext20e=failure ext20f=failure ext20g=failure ext20h=pass,pass
+0.3.25rc20,test_connections_open_mount_and_busy_eject,ext20=pass ext20b=pass,pass
+0.3.25rc20,test_windows_connections_refresh_preserves_action_status,ext20=pass ext20b=pass,pass
+0.3.25rc20,test_connections_refresh_discards_older_background_mount_list,ext20=pass ext20b=pass,pass
+0.3.25rc20,test_connections_disconnect_failure_clears_busy,ext20=pass ext20b=failure ext20c=pass,pass
+0.3.25rc20,test_connections_disconnect_resets_extended_unc_pane_but_not_sibling,ext20=pass ext20b=pass,pass
+0.3.25rc20,test_windows_external_mount_applies_thumbnail_limit[True],ext20=pass ext20b=pass ext20c=pass ext20e=pass ext20h=pass,pass
+0.3.25rc20,test_windows_external_mount_applies_thumbnail_limit[False],ext20=pass ext20b=pass ext20c=pass ext20e=pass ext20h=pass,pass
+0.3.25rc20,test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-1.5],ext20=skipped ext20b=skipped ext20c=failure ext20d=pass ext20h=pass,pass
+0.3.25rc20,test_windows_open_dialog_refits_when_work_area_shrinks[connections-options2-connections_dialog-2],ext20=skipped ext20b=skipped ext20c=pass ext20d=pass ext20h=pass,pass
+0.3.25rc20,test_connections_distinguishes_microsoft_device_and_rclone_onedrive,ext20=pass ext20b=pass,pass
+0.3.25rc20,test_windows_connections_open_icloud_directly_without_changing_accounts,ext20=pass ext20b=pass,pass
+0.3.25rc20,test_windows_connections_opens_just_mounted_device[mounted],ext20=failure ext20b=pass ext20c=pass,pass
+0.3.25rc20,test_windows_connections_opens_just_mounted_device[path_missing],ext20=failure ext20b=pass ext20c=pass,pass
+0.3.25rc20,test_windows_connections_opens_just_mounted_device[pane_changed],ext20=pass ext20b=pass ext20c=pass,pass
