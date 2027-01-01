@@ -2,7 +2,7 @@
 // OpenCommander native ext host. One bounded device, one drive, one lifetime.
 #include "ext4_filesystem.hpp"
 #include "host.hpp"
-#include <winioctl.h>
+#include "partition.hpp"
 #include <cstdio>
 #include <memory>
 extern "C" {
@@ -130,21 +130,9 @@ struct Backend {
         disk.h = CreateFileW(path.c_str(), GENERIC_READ | (rw ? GENERIC_WRITE : 0),
                              FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING,
                              FILE_FLAG_WRITE_THROUGH, nullptr);
-        constexpr GUID linuxData = {0x0fc63daf,0x8483,0x4772,{0x8e,0x79,0x3d,0x69,0xd8,0x47,0x7d,0xe4}};
-        PARTITION_INFORMATION_EX part{};
-        DISK_GEOMETRY geom{};
-        GET_LENGTH_INFORMATION size{};
-        if (!disk.ctl(FSCTL_LOCK_VOLUME) ||
-            !disk.ctl(IOCTL_DISK_GET_PARTITION_INFO_EX,&part,sizeof part) ||
-            part.PartitionStyle!=PARTITION_STYLE_GPT || part.PartitionNumber!=index ||
-            !IsEqualGUID(linuxData,part.Gpt.PartitionType) ||
-            !IsEqualGUID(partition,part.Gpt.PartitionId) ||
-            (rw && (part.Gpt.Attributes & GPT_BASIC_DATA_ATTRIBUTE_READ_ONLY)) ||
-            !disk.ctl(IOCTL_DISK_GET_DRIVE_GEOMETRY,&geom,sizeof geom) || geom.BytesPerSector!=512 ||
-            !disk.ctl(IOCTL_DISK_GET_LENGTH_INFO,&size,sizeof size) ||
-            size.Length.QuadPart != part.PartitionLength.QuadPart || size.Length.QuadPart<=0) return false;
-        length = size.Length.QuadPart;
-        return true;
+        if (disk.h == INVALID_HANDLE_VALUE) return false;
+        length = oc_ext::lock_partition(disk, number, index, partition, rw);
+        return length != 0;
     }
 
     bool preflight(bool rw) {

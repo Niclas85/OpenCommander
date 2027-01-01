@@ -103,6 +103,9 @@ cfg.write_text('''#define CONFIG_DEBUG_PRINTF 0
 flags = ['cl', '/nologo', '/utf-8', '/MT', '/O2', '/GS', '/guard:cf', '/D_CRT_SECURE_NO_WARNINGS',
          '/DNOMINMAX', '/DUNICODE', '/D_UNICODE', '/Ideps/lwext4/include', '/Ideps/winfsp/inc',
          '/Ideps/Ext4Windows/src', '/I' + str(HERE)]
+subprocess.run(flags + ['/std:c++17', '/EHsc', HERE / 'test_partition.cpp',
+                        'uuid.lib', '/Fe:test_partition.exe'], check=True)
+subprocess.run([str(out / 'test_partition.exe')], check=True)
 subprocess.run(flags + ['/std:c11', '/c', *Path('deps/lwext4/src').glob('*.c')], check=True)
 subprocess.run(flags + ['/std:c++17', '/EHsc', src, HERE / 'driver.cpp',
                        *[p.stem+'.obj' for p in Path('deps/lwext4/src').glob('*.c')],
