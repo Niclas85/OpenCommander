@@ -124,6 +124,24 @@ import Darwin
         // Preserve completed case diagnostics if a later asynchronous test traps.
         setbuf(stdout, nil)
         try await capacityChecks()
+        do {
+            let profile = CloudConnection(name: "drive", kind: "drive", remote: "fixture", configPath: "/private/tmp/test.conf")
+            var names = ["Same", "same", "Safe"]
+            let client = CloudFileClient(profile, transport: { _, _, op, _, _, _, reply in
+                precondition(op == "list")
+                let rows = names.map { ["Name": $0, "Path": $0, "Size": 0, "IsDir": true] as [String: Any] }
+                reply(try! JSONSerialization.data(withJSONObject: rows), nil)
+            })
+            let granted = try await client.mcpGrantRoot(named: "Safe")
+            precondition(granted.name == "Safe")
+            do { _ = try await client.toolChildren(of: nil); fatalError("partial tool listing") } catch {}
+            for name in ["Same", "same", "SAFE", "missing"] {
+                do { _ = try await client.mcpGrantRoot(named: name); fatalError("unsafe root") } catch {}
+            }
+            names.append("Safe")
+            do { _ = try await client.mcpGrantRoot(named: "Safe"); fatalError("stale grant") } catch {}
+            print("PASS Drive MCP root ignores unrelated collisions and rejects ambiguous or stale selections")
+        }
         if CommandLine.arguments.contains("--provider-trash-only") {
             try await providerTrash()
             return

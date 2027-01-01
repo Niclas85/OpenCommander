@@ -40,7 +40,11 @@ import UIKit
         if let profile { client = CloudFileClient.browserClient(profile) }
         else { client = OneDriveClient.browserClient(clientID: endpoint) }
         let identity = try await client.accountIdentity()
-        let base = try child(folder, in: try await client.toolChildren(of: nil))
+        func resolveRoot() async throws -> OneDriveItem {
+            if let cloud = client as? CloudFileClient { return try await cloud.mcpGrantRoot(named: folder) }
+            return try child(folder, in: try await client.toolChildren(of: nil))
+        }
+        let base = try await resolveRoot()
         guard base.isFolder else { throw MCPMailbox.Problem.denied }
         let id = UUID().uuidString
         let provider = profile?.kind ?? "onedrive"
@@ -48,7 +52,7 @@ import UIKit
         try box.add(location) { request in
             guard available, profile.map({ CloudConnection.load().contains($0) }) ?? (endpoint == oneDriveID),
                   try await client.accountIdentity() == identity else { throw MCPMailbox.Problem.denied }
-            var parent = try child(folder, in: try await client.toolChildren(of: nil))
+            var parent = try await resolveRoot()
             guard parent.isFolder, parent.id == base.id else { throw MCPMailbox.Problem.denied }
             var path = request.path.split(separator: "/").map(String.init)
             let name = request.op == "list" ? "" : path.removeLast()

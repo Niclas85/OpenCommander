@@ -519,6 +519,18 @@ import CryptoKit
             throw CloudProviderErrors.temporary("cloud_timeout")
         }
     }
+    // Resolve one explicit grant, never enumerate a partial directory for a tool.
+    // Drive's fresh browser list excludes ALL members of every collision group.
+    func mcpGrantRoot(named name: String) async throws -> OneDriveItem {
+        let rows = profile.kind == "drive" ? try await core.children(of: nil) : try await core.toolChildren(of: nil)
+        let key = OneDriveConflictNames.key(name)
+        let matches = rows.filter { OneDriveConflictNames.key($0.name) == key }
+        guard matches.count == 1, let item = matches.first, item.name == name,
+              item.isFolder, !item.isOnlineLink, item.deleted == nil else {
+            throw CloudConnection.failure("cloud_invalid_listing")
+        }
+        return item
+    }
     func toolChildren(of id: String?) async throws -> [OneDriveItem] { try await core.toolChildren(of: id) }
     func folderSizeChildren(of id: String) async throws -> [OneDriveItem?] { try await core.folderSizeChildren(of: id) }
     func metadata(_ id: String?) async throws -> OneDriveItem { try await core.metadata(id) }
