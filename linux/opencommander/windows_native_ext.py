@@ -63,6 +63,11 @@ class NativeExtDialog(QDialog):
                         'Keep a current backup before writing.'))
         note.setWordWrap(True)
         layout.addWidget(note)
+        credit = QLabel('<a href="https://github.com/winfsp/winfsp">WinFsp - Windows File System Proxy</a>, '
+                        'Copyright (C) Bill Zissimopoulos')
+        credit.setOpenExternalLinks(True)
+        credit.setWordWrap(True)
+        layout.addWidget(credit)
         self.sources = QComboBox()
         layout.addWidget(self.sources)
         self.scan = QPushButton(t('Linux-Partitionen suchen', 'Scan Linux partitions'))

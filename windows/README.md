@@ -176,3 +176,5 @@ rclone: MIT (Hinweise unter `tools`). Windows stellt libarchive über die eigene
 Systembibliothek `System32\archiveint.dll` bereit; diese DLL wird nicht kopiert.
 Das Paket benötigt eine Windows-Version mit dieser Bibliothek. Weitere gemeinsame
 Lizenztexte stehen unter `licenses` und `THIRD-PARTY-LINUX.md`.
+
+[WinFsp - Windows File System Proxy](https://github.com/winfsp/winfsp), Copyright (C) Bill Zissimopoulos.

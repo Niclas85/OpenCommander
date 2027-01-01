@@ -1,0 +1,21 @@
+{
+  "msix": "f002c0bba079f9c51cb77bee986e8fc56130a097d0a22dae74720f96437994bb",
+  "files": 868,
+  "blocks": 6041,
+  "size": 162753657,
+  "exe": "a3b304d46e6e34d0e2bc6523cdb23ea592e70f5a1f81acda7ad76667591cb532",
+  "ext": "f9040c336db76ea020580daa097d1e8dfac11866237d6ba3574f41e6bb75ca63",
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "windows_pane_check": true,
+    "ntfs_readback": true
+  },
+  "version": "0.3.200.0",
+  "qt": "13 passed, 1 deselected",
+  "validation": "MakeAppx, ZIP CRC, decoded MSIX paths and staged file contents, SHA-256 of all block map blocks, package_check --require-publisher-google"
+}

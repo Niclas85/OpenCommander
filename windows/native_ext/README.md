@@ -32,3 +32,5 @@ make_test_disk.py accepts an output directory and the test ext4.gz. It writes a 
 ## Source and license
 
 The driver in this directory is GPL-2.0-or-later, separate from the MIT Qt application. The build adapts [Ext4Windows](https://github.com/Mateuscruz19/Ext4Windows/tree/e49edd511b062d961dee9a7b5d2b5e2802ea46ba) callbacks by Mateus Cruz, uses [lwext4](https://github.com/Mateuscruz19/lwext4/tree/5b38dee8a8d97abc48c155ba8fc8aa714e458413) and links to [WinFsp](https://github.com/winfsp/winfsp/tree/bcc52225ec7e6a9f5c889b5cdb8051adf41c4b91). See the original licenses and per-file notices in the pinned sources. Changes on 2027-01-01 include Windows account ACLs, device validation and bounded I/O, file cache flushing, busy checks and the host process lifecycle. No upstream installer, automatic updates or server component is included.
+
+[WinFsp - Windows File System Proxy](https://github.com/winfsp/winfsp), Copyright (C) Bill Zissimopoulos.
