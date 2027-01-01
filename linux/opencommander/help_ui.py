@@ -236,6 +236,7 @@ class HelpDialog(QDialog):
                       'Zum nächsten / vorherigen Tab', 'Next / previous tab'),
                      ('Alt+↑', 'Eine Ebene höher; Herkunftsordner wird markiert', 'Go up and select the folder you came from'),
                      ('Strg+F / Ctrl+F', 'Dateien auch in Unterordnern suchen', 'Search files including subfolders'),
+                     ('Strg+Alt+D' if de else 'Ctrl+Alt+D', 'DrawCompare öffnen', 'Open DrawCompare'),
                      ('Strg+K' if de else 'Ctrl+K', 'Serveradresse eingeben', 'Enter a server address'),
                      ('Strg+Umschalt+T' if de else 'Ctrl+Shift+T', 'Übertragungen öffnen und fokussieren', 'Open and focus transfers'),
                      ('↑ / ↓', 'In der Warteschlange die Auftragskarte wechseln', 'Select another card in the transfer queue'),

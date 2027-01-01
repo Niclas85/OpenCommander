@@ -13,6 +13,14 @@ Pfeil am Auftrag öffnet die ausführlichen Details. Den horizontalen Trennbalke
 die gewählte Höhe bleibt gespeichert. Der Pfeil bei „Übertragungen“ blendet die
 gesamte Liste ein oder aus. Fehler bleiben auch in der kompakten Zeile erkennbar.
 
+Im Ordnerbaum öffnet ein Rechtsklick die Befehle für den gewählten Ordner.
+Mit F5 und F6 kopierst oder verschiebst du ihn in den anderen Dateibereich,
+mit F2 benennst du ihn um, mit Entf öffnest du die Löschbestätigung und mit
+Strg+I die Eigenschaften. Strg+Alt+D öffnet DrawCompare.
+
+Optional können Codex und andere MCP-Clients über den [MCP-Server](../mcp/README.md#linux)
+ausdrücklich konfigurierte Ordner lesen, verwalten und vergleichen.
+
 Ein Klick an beliebiger Stelle eines Dateibereichs aktiviert diesen, auch im
 Titel oder Tabellenkopf. Die Markierung „Aktiv“ zeigt, welcher Bereich für
 Dateiaktionen und Einfügen verwendet wird. Pfad- und Suchfelder bleiben editierbar.

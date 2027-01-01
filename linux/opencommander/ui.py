@@ -18,9 +18,9 @@ import unicodedata
 import weakref
 
 from PySide6.QtCore import (Qt, Signal, QObject, QRunnable, QThreadPool, QAbstractTableModel,
-    QModelIndex, QSortFilterProxyModel, QUrl, QMimeData, QTimer, QDir, QFileSystemWatcher,
+    QModelIndex, QPersistentModelIndex, QSortFilterProxyModel, QUrl, QMimeData, QTimer, QDir, QFileSystemWatcher,
     QSettings, QStandardPaths, QSize, QPoint, QItemSelectionModel, QEvent)
-from PySide6.QtGui import (QAction, QKeySequence, QDrag, QImageReader,
+from PySide6.QtGui import (QAction, QKeySequence, QDrag, QImageReader, QContextMenuEvent,
     QPixmap, QIcon, QColor, QPainter, QPen, QFontDatabase)
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QLineEdit, QSplitter, QTreeView, QTableView, QFileSystemModel,
@@ -532,6 +532,16 @@ class FileTable(QTableView):
 
 
 class FolderTree(QTreeView):
+    commands = {
+        (Qt.Key_O, Qt.ControlModifier): 'open',
+        (Qt.Key_F2, Qt.NoModifier): 'rename',
+        (Qt.Key_F5, Qt.NoModifier): 'copy',
+        (Qt.Key_F6, Qt.NoModifier): 'move',
+        (Qt.Key_Delete, Qt.NoModifier): 'trash',
+        (Qt.Key_Delete, Qt.ControlModifier): 'trash',
+        (Qt.Key_I, Qt.ControlModifier): 'info',
+    }
+
     def __init__(self, pane):
         super().__init__(pane)
         self.pane = pane
@@ -553,6 +563,68 @@ class FolderTree(QTreeView):
 
     def dragLeaveEvent(self, event):
         self.drop_hover.leave(event)
+
+    def folder_command(self, index, command):
+        pane = self.pane
+        main = pane.main
+        path = pane.folder_tree_path(index)
+        if path is None or main.closing:
+            return
+        if command == 'open':
+            pane.open_tree_folder(index)
+            return
+        if (path == path.parent or (self.model() is pane.cloud_tree and path == pane.cloud_tree.root)
+                or (main.busy and not main.operation_running)):
+            return
+        # Resolve a fresh entry in the parent listing before invoking the same
+        # action as the file table. Never operate on the table's old selection.
+        identity = self.cloud_folder_identity(path)
+        pane.navigate(path.parent, select_name=path.name, tree_command=(path, command, identity))
+
+    def contextMenuEvent(self, event):
+        keyboard = event.reason() == QContextMenuEvent.Keyboard
+        index = self.currentIndex() if keyboard else self.indexAt(event.pos())
+        path = self.pane.folder_tree_path(index)
+        if path is None:
+            return
+        self.setCurrentIndex(index)
+        main = self.pane.main
+        main.activate(self.pane)
+        menu = QMenu(self)
+        commands = {}
+        immutable_root = path == path.parent or (self.model() is self.pane.cloud_tree and path == self.pane.cloud_tree.root)
+        for command in ('open', 'copy', 'move', 'rename', 'trash', 'info'):
+            if immutable_root and command != 'open':
+                break
+            action = main.actions[command]
+            item = menu.addAction(action.icon(), action.text())
+            item.setEnabled(command == 'open' or not main.busy or main.operation_running)
+            commands[item] = command
+        point = self.visualRect(index).center() if keyboard else event.pos()
+        target = QPersistentModelIndex(index)
+        identity = self.cloud_folder_identity(path)
+
+        def run(chosen):
+            current = QModelIndex(target)
+            if (chosen in commands and self.pane.folder_tree_path(current) == path
+                    and self.cloud_folder_identity(path) == identity):
+                self.folder_command(current, commands[chosen])
+
+        menu.triggered.connect(run)
+        menu.aboutToHide.connect(menu.deleteLater)
+        menu.popup(self.viewport().mapToGlobal(point))
+
+    def event(self, event):
+        if event.type() in (QEvent.ShortcutOverride, QEvent.KeyPress):
+            command = self.commands.get((event.key(), event.modifiers()))
+            if sys.platform == 'linux' and (event.key(), event.modifiers()) == (Qt.Key_Delete, Qt.ShiftModifier):
+                command = 'permanent'
+            if command:
+                event.accept()
+                if event.type() == QEvent.KeyPress and not event.isAutoRepeat():
+                    self.folder_command(self.currentIndex(), command)
+                return True
+        return super().event(event)
 
     def keyPressEvent(self, event):
         if self.model() is self.pane.cloud_tree and event.key() in (Qt.Key_Return, Qt.Key_Enter):
@@ -663,6 +735,9 @@ class Pane(QFrame):
         splitter = QSplitter(Qt.Horizontal)
         splitter.setHandleWidth(6)
         self.tree_model = QFileSystemModel(self)
+        # The system's generic directory icon avoids per-folder icon probes
+        # while displaying network shares and sleeping disks in the tree.
+        self.tree_model.setOption(QFileSystemModel.DontUseCustomDirectoryIcons)
         self.tree_model.setFilter(QDir.AllDirs | QDir.NoDotAndDotDot | (QDir.Hidden if main.hidden else QDir.Filter(0)))
         self.tree_model.setRootPath('' if os.name == 'nt' else '/')
         self.tree = FolderTree(self)
@@ -858,7 +933,7 @@ class Pane(QFrame):
         return active_evicted
 
     def navigate(self, directory, archive=None, prefix='', remember=True, *, activate=True, reconnect=True,
-                 select_name=None, history_index=None, view=None, prefetched=None, search_hit=None):
+                 select_name=None, history_index=None, view=None, prefetched=None, search_hit=None, tree_command=None):
         self.cancel_path_check()
         self.cancel_archive_open()
         directory = Path(os.path.abspath(directory))
@@ -920,6 +995,7 @@ class Pane(QFrame):
         # Navigation may reconnect a missing mount, but entering a different
         # folder is not an explicit request to discard its cached thumbnails.
         self.refresh(reconnect=reconnect, prefetched=prefetched,
+                     tree_command=tree_command,
                      reload_previews=reconnect and (directory == previous_directory or not self.remote))
 
     def set_loading_action_visible(self, button, visible):
@@ -1022,14 +1098,16 @@ class Pane(QFrame):
         for column in range(1, 4):
             self.tree.hideColumn(column)
 
-    def open_tree_folder(self, index):
+    def folder_tree_path(self, index):
         if not index.isValid() or index.model() is not self.tree.model():
-            return
+            return None
         if self.tree.model() is self.cloud_tree:
-            path = self.cloud_tree.path(index)
-        else:
-            value = self.tree_model.filePath(index)
-            path = Path(value) if value else None
+            return self.cloud_tree.path(index)
+        value = self.tree_model.filePath(index)
+        return Path(value) if value else None
+
+    def open_tree_folder(self, index):
+        path = self.folder_tree_path(index)
         if path and path != self.directory:
             self.navigate(path)
 
@@ -1205,7 +1283,8 @@ class Pane(QFrame):
             return True
         return False
 
-    def refresh(self, automatic=False, *, reconnect=False, prefetched=None, reload_previews=None, retry_at=None):
+    def refresh(self, automatic=False, *, reconnect=False, prefetched=None, reload_previews=None, retry_at=None,
+                tree_command=None):
         if getattr(self.main, "closing", False) or self.archive_open is not None:
             return
         if not automatic:
@@ -1438,6 +1517,8 @@ class Pane(QFrame):
                 message = self.main.tr_key('cloud_list_previous') + ' · ' + message
             self.message.setText(message)
             self.selection_changed()
+            if tree_command and not (error or warning or cancel.is_set()):
+                self.run_tree_command(*tree_command)
             if profile and retryable and self.cloud_retry_count < 3 and not cancel.is_set():
                 self.cloud_retry_count += 1
                 shared_deadline = getattr(error, 'retry_at', None) if error else listing_retry_at
@@ -1477,6 +1558,30 @@ class Pane(QFrame):
                 expire_after_retries()
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.main.start_background(task)
+
+    def run_tree_command(self, path, command, identity):
+        main = self.main
+        if main.active is not self or main.closing or (main.busy and not main.operation_running):
+            return
+        if self.tree.model() is self.cloud_tree:
+            from .cloud_targets import key
+            name = key(path.name)
+            matches = [entry for entry in self.model.entries if key(entry.name) == name]
+        else:
+            matches = [entry for entry in self.model.entries if entry.path == path]
+        selected = self.selected()
+        entry = matches[0] if len(matches) == 1 else None
+        current_connection = main.connection_location(path) if identity else None
+        if (entry is None or entry.path != path or selected != [entry] or not entry.directory or entry.error
+                or (identity and (not current_connection or not entry.cloud_stamp
+                                  or (current_connection[0]['id'], entry.cloud_stamp[1]) != identity))):
+            main.status.setText(main.tr_key('tree_folder_changed'))
+            return
+        self.table.setFocus(Qt.OtherFocusReason)
+        if command == 'permanent':
+            main.trash_selected(immediate=True)
+        else:
+            main.actions[command].trigger()
 
     def retry_smb_thumbnail(self, path, generation):
         if generation != self.generation or path in self.smb_thumbnail_retries:
@@ -1729,7 +1834,7 @@ class MainWindow(QMainWindow):
             'folder': (self.choose_folder, 'Ctrl+Shift+O'), 'history': (self.toggle_history, ''),
             'search': (lambda: self.show_tools('search'), 'Ctrl+F'),
             'compare': (lambda: self.show_tools('compare'), 'Ctrl+Alt+C'),
-            'drawing_title': (self.show_drawing_compare, ''),
+            'drawing_title': (self.show_drawing_compare, 'Ctrl+Alt+D'),
             'multi_rename': (lambda: self.show_tools('rename'), 'Ctrl+Shift+M'),
             'help': (self.help, 'F1'), 'info': (self.info, 'Ctrl+I'),
         }

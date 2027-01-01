@@ -1,4 +1,29 @@
-# Unveröffentlicht – gemeinsame Cloud-Anmeldung vorbereiten
+# Linux-Prüfprotokoll
+
+## Ordnerbaum und MCP · Windows rc23 / macOS Build 741
+
+Ausgangspunkt ist der Linux-DrawCompare-Abgleich `d22c8400`.
+Windows rc23 (`a1d057f0`) liefert die Vorlage für Ordnerbaumaktionen und
+das DrawCompare-Tastenkürzel. Linux verwendet weiterhin seinen gemeinsamen
+Qt-Renderer und seine Übertragungs- und Löschwege. Der Qt-Ordnerbaum nutzt
+Standardordnersymbole, um individuelle Symbolabfragen auf langsamen
+Laufwerken zu vermeiden (macOS Build 741, `7e252b89`).
+
+Unter Qt offscreen prüfen `test_tree_actions.py` und
+`test_drawing_compare.py` den Ordnerbaum in beiden Bereichen, Löschdialog
+und Zielauswahl, Cloud-Identitätswechsel, Navigation während einer offenen
+Anfrage, eine echte F5-Kopie und den Zeichnungsvergleich. Der Wayland-Smoke-Test
+mit getrenntem Profil bestätigte das sichtbare Fenster, die Kopieraktion
+und den PDF-Bericht aus DrawCompare.
+
+`OC_TEST_RCLONE=/absoluter/pfad/zu/rclone npm --prefix mcp test` prüft
+feste, ausdrücklich konfigurierte MCP-Freigaben, Datei- und Ordnervergleiche
+sowie den Rundlauf über eine isolierte WebDAV-Freigabe. Mit rclone 1.75.2
+bestanden sechs Tests. Die zwei Tests für die native macOS-Integration
+sind unter Linux übersprungen. Temporäre App-Freigaben und der native
+MCP-Zeichnungshelfer gehören zum macOS-Paket.
+
+## Unveröffentlicht – gemeinsame Cloud-Anmeldung vorbereiten
 
 Den Desktop-Sprachkatalog gegen den lokal verfügbaren macOS-Referenzcommit
 prüfen mit `python3 linux/docs/tools/build_desktop_localization.py --check`.

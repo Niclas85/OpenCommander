@@ -7,6 +7,7 @@ from pathlib import Path
 TEXT = {
 'en': {
  'drawing_help': 'DrawCompare',
+ 'tree_folder_changed': 'The folder is no longer available or has changed.',
  'drawing_title': 'Compare drawings and documents',
  'drawing_old': 'Old',
  'drawing_new': 'New',
@@ -107,6 +108,7 @@ TEXT = {
  'help_text': 'Two panes, each with its own folder tree and file list. Double-click to open. Ctrl-click or Shift-click selects multiple items. F5 copies to the other pane; F6 moves. Drag files between panes or from another application. The toolbar determines Copy or Move. Ctrl-C/X/V uses the desktop clipboard. ZIP contents can be browsed and extracted.\n\nCtrl-L: path · Alt-Up: parent · Alt-Left/Right: history · F2: rename · Ctrl-Shift-N: new folder · Delete: recoverable removal · Ctrl-Z: undo · Space: preview · Ctrl-H: hidden files · Ctrl-R: refresh.\n\nModified files and occupied original paths stop Undo. Removed copies are retained in hidden .OpenCommanderUndo-* folders. Removal uses .OpenCommanderTrash-* recovery folders, not the desktop Trash. History persists in your user data directory. Recovery does not replace a backup. Connections provides USB mounting/ejection, SMB/SFTP/WebDAV connections and Google Drive/OneDrive setup through Linux Online Accounts. Mounted drives, including NTFS and provider-mounted cloud folders, use Linux permissions and drivers. No driver installation or permission escalation is performed.',
 },
 'de': {
+ 'tree_folder_changed': 'Der Ordner ist nicht mehr verfügbar oder wurde geändert.',
  'drawing_help': 'DrawCompare',
  'drawing_title': 'Zeichnungen und Dokumente vergleichen',
  'drawing_old': 'Alt',
