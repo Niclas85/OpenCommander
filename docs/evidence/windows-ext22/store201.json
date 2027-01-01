@@ -1,0 +1,21 @@
+{
+  "msix": "17096171909f2ff3eca1d279ab5802ee06363dd36ae53417d75dd0e1060406b7",
+  "files": 826,
+  "blocks": 5979,
+  "size": 161701589,
+  "exe": "88827a4e2dc1f93e22ef63fe58b9d5b929823a5c5cf90f4106c95dece6935056",
+  "ext": "a7d811174dcc178e77ddaabb658a0dac3b57da9717acf15856f94b4bf5e3b5ca",
+  "commit": "4c2362dd",
+  "installedSmoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true,
+    "windows_pane_check": true,
+    "ntfs_readback": true
+  },
+  "checks": "Matched verified rc22 archive, EXE and ext host. Checked CRC, each staged file and all SHA256 block hashes before submission.",
+  "version": "0.3.201.0"
+}
