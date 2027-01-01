@@ -152,6 +152,12 @@ def main():
     shutil.copy2(REPO / 'LICENSE', bundle / 'LICENSE')
     shutil.copy2(SOURCE / 'THIRD-PARTY.md', bundle / 'THIRD-PARTY-LINUX.md')
     shutil.copytree(SOURCE / 'licenses', bundle / 'licenses', dirs_exist_ok=True)
+    from importlib.metadata import distribution
+    for package in ('numpy', 'opencv-python-headless'):
+        dist_info = distribution(package)
+        for item in dist_info.files:
+            if item.name.startswith('LICENSE') and (item.parts[0] == 'cv2' or item.parts[0].endswith('.dist-info')):
+                shutil.copy2(item.locate(), bundle / 'licenses' / (package + '-' + item.name))
     handbook = bundle / 'docs/handbuch'
     shutil.copytree(SOURCE / 'docs/handbuch', handbook, dirs_exist_ok=True)
     (handbook / 'index.html').replace(handbook / 'linux-referenz.html')

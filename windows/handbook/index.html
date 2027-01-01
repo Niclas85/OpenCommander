@@ -39,6 +39,7 @@
     <a href="#server">SFTP, FTP und FTPS</a>
     <a href="#laufwerke">NAS, USB, Handys und Kameras</a>
     <a href="#medien">Medien, Archive und Werkzeuge</a>
+    <a href="#drawcompare">DrawCompare</a>
     <a href="#probleme">Fehler beheben und Profildaten finden</a>
   </nav>
 </aside>
@@ -48,7 +49,8 @@
     <p class="hero-intro">Dateien zwischen lokalen Ordnern, Geräten, NAS und Cloud-Konten verwalten. Dieses Handbuch steht offline zur Verfügung.</p>
     <div class="hero-actions">
       <a class="primary" href="#start">Installation und erster Start</a>
-      <a href="#probleme">Hilfe bei Fehlern</a>
+      <a href="#drawcompare">DrawCompare</a>
+    <a href="#probleme">Hilfe bei Fehlern</a>
     </div>
   </div>
 
@@ -124,6 +126,14 @@
     <p>Das Standardprofil liegt unter <code>%LOCALAPPDATA%\OpenCommander</code>. Es enthält Einstellungen, Historie, Auftragsjournal und die zugriffsbeschränkte Online-Konfiguration. Wiederherstellungsinformationen liegen auch in versteckten <code>.OpenCommander*</code>-Ordnern auf den beteiligten Datenträgern.</p>
     <p>Die <a href="linux-referenz.html">ausführliche Linux-Referenz</a> erläutert die gemeinsamen Dateifunktionen mit weiteren Abbildungen. Für Installation, Treiber, Zugangsdaten und Laufwerke gelten unter Windows die Anleitungen auf dieser Seite.</p>
   </section>
+<section id="folder-tree"><h2>Ordnerbaum / Folder tree</h2>
+<p>Rechtsklick auf einen Ordner im linken oder rechten Baum öffnet das Kontextmenü. Für Löschen (Entf), Umbenennen (F2), Kopieren (F5), Verschieben (F6) und Eigenschaften (Strg+I) zeigt OpenCommander den Ordner im übergeordneten Verzeichnis an. Prüfe den Namen vor dem Bestätigen. Laufwerkswurzeln lassen sich nur öffnen.</p>
+<p lang="en">Right-click a folder in either tree. For Delete, Rename (F2), Copy (F5), Move (F6) or Properties (Ctrl+I), OpenCommander selects the folder in its parent directory. Check the name before confirming. Drive roots can only be opened.</p></section>
+<section id="drawcompare"><h2>DrawCompare · Zeichnungen und Dokumente vergleichen</h2>
+<p>Wähle links die alte und rechts die neue Datei oder markiere zwei Dateien in der gewünschten sichtbaren Reihenfolge. Öffne Werkzeuge → DrawCompare · Zeichnungen und Dokumente vergleichen (Strg+Alt+D). Die Dateischaltflächen öffnen die lokale Auswahl. Tauschen kehrt die Reihenfolge um.</p>
+<p>Rot bedeutet heller, Grün dunkler, Violett eine andere Farbe bei gleicher Kanalsumme. Fein, Normal und Grob ignorieren Unterschiede bis 0, 24 und 72 je Farbkanal. Die blauen Pfeile schätzen einzelne Bewegungen. Positive Werte zeigen nach rechts und unten. Bei wiederholten oder verbundenen Formen die Differenz selbst prüfen. Der optionale Ausgleich verschiebt das ganze Blatt. Das Raster mit bis zu 2048 Pixeln ist keine Massprüfung.</p>
+<p>Seitenweise PDF und TIFF, JPEG, PNG, eigenständige statische SVG und ASCII-DXF. SVG und DXF jeweils bis 16 MiB. DXF in XY mit einheitlichen Strichen und gemeinsamer Skalierung. Schraffurmuster, Höhen, Schriften, Bemassung und Volumenkörper bei Bedarf im CAD-Programm als PDF ausgeben. Seite als PDF exportiert die aktuelle Differenz.</p>
+<p lang="en">Open Tools → DrawCompare · Compare drawings and documents (Ctrl+Alt+D). Select one local file on each side or two in visible order. Red is lighter, green darker, purple a colour change. Blue arrows estimate individual movements. Align sheets applies a global translation. Use PDF for unsupported CAD features. The comparison raster is not a dimensional measurement.</p></section>
   <footer><strong>OpenCommander</strong><span>Windows-Anwenderhandbuch</span><a href="#anfang">Zum Anfang ↑</a></footer>
 </main>
 <dialog id="lightbox" aria-labelledby="lightbox-caption">

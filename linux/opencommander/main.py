@@ -24,7 +24,7 @@ def main():
     parser.add_argument('--state-dir', type=Path)
     parser.add_argument('--screenshot', type=Path)
     parser.add_argument('--screenshot-view', choices=('main', 'search', 'search-results', 'icloud', 'connections',
-                                                     'locations', 'history', 'transfers', 'help'),
+                                                     'locations', 'history', 'transfers', 'help', 'drawing'),
                         default='main', help=argparse.SUPPRESS)
     parser.add_argument('--screenshot-compact', action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('--smoke-test', action='store_true')
@@ -114,6 +114,10 @@ def main():
             else:
                 QMessageBox.critical(None, 'OpenCommander', message)
             return 1
+    drawings = None
+    if args.screenshot and args.screenshot_view == 'drawing' and args.left and args.right:
+        drawings = [args.left.absolute(), args.right.absolute()]
+        args.left, args.right = (p.parent for p in drawings)
     window = MainWindow(state, args.left, args.right)
     if os.name == 'nt':
         from .file_drag import prune_archive_exports
@@ -275,6 +279,12 @@ def main():
                     screenshot_widget = window.tools_dialog
                     if view == 'search-results':
                         screenshot_widget.run_button.click()
+                elif view == 'drawing':
+                    window.draw_action.trigger()
+                    screenshot_widget = window.tools_dialog
+                    if drawings:
+                        screenshot_widget.paths = drawings
+                        screenshot_widget.refresh()
                 elif view == 'icloud':
                     window.online_locations(icloud_setup=True)
                     screenshot_widget = window.online_dialog
@@ -296,13 +306,15 @@ def main():
                     screenshot_widget = window.help_dialog
                 QTimer.singleShot(250, finish)
                 return
-            if args.screenshot and getattr(screenshot_widget, 'pending', False) and time.monotonic() < smoke_deadline:
+            if args.screenshot and (getattr(screenshot_widget, 'pending', False) or getattr(screenshot_widget, 'running', None)) and time.monotonic() < smoke_deadline:
                 QTimer.singleShot(100, finish)
                 return
             if args.smoke_test and (not smoke_copy['done'] or not smoke_download[0]) and time.monotonic() < smoke_deadline:
                 QTimer.singleShot(100, finish)
                 return
             if args.screenshot:
+                if args.screenshot_view == 'drawing' and drawings and not screenshot_widget.result:
+                    exit_status[0] = 1
                 args.screenshot.parent.mkdir(parents=True, exist_ok=True)
                 if not screenshot_widget.grab().save(str(args.screenshot)):
                     exit_status[0] = 1

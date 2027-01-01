@@ -1,0 +1,95 @@
+rc23 suite,case,full run,retry,last group,result
+windows.tests.test_tree_actions,test_folder_target[menu-0],pass,,,pass
+windows.tests.test_tree_actions,test_folder_target[menu-1],pass,,,pass
+windows.tests.test_tree_actions,test_folder_target[keyboard-0],pass,,,pass
+windows.tests.test_tree_actions,test_folder_target[keyboard-1],pass,,,pass
+windows.tests.test_tree_actions,test_delete_right_open_folder,pass,,,pass
+windows.tests.test_tree_actions,test_tree_guards,pass,,,pass
+windows.tests.test_draw737,test_document[same],pass,,,pass
+windows.tests.test_draw737,test_document[scale],pass,,,pass
+windows.tests.test_draw737,test_document[changes],pass,,,pass
+windows.tests.test_draw737,test_document[sources],pass,,,pass
+windows.tests.test_draw737,test_document[marks],pass,,,pass
+windows.tests.test_draw737,test_document[missing],pass,,,pass
+windows.tests.test_draw737,test_document[mixed],pass,,,pass
+windows.tests.test_draw737,test_document[align],pass,,,pass
+windows.tests.test_draw737,test_document[page],pass,,,pass
+windows.tests.test_draw737,test_document[colour],pass,,,pass
+windows.tests.test_draw737,test_document[fine],pass,,,pass
+windows.tests.test_draw737,test_document[normal],pass,,,pass
+windows.tests.test_draw737,test_document[broken],pass,,,pass
+windows.tests.test_draw737,test_document[motion],pass,,,pass
+windows.tests.test_draw737,test_document[arrow],pass,,,pass
+windows.tests.test_draw737,test_raster[jpg-same],pass,,,pass
+windows.tests.test_draw737,test_raster[jpg-move],pass,,,pass
+windows.tests.test_draw737,test_raster[tiff-same],pass,,,pass
+windows.tests.test_draw737,test_raster[tiff-move],pass,,,pass
+windows.tests.test_draw737,test_raster[tiff-second],pass,,,pass
+windows.tests.test_draw737,test_raster[png-same],pass,,,pass
+windows.tests.test_draw737,test_raster[png-move],pass,,,pass
+windows.tests.test_draw737,test_svg[pair],pass,,,pass
+windows.tests.test_draw737,test_svg[edited],pass,,,pass
+windows.tests.test_draw737,test_svg[duplicate],pass,,,pass
+windows.tests.test_draw737,test_svg[external],pass,,,pass
+windows.tests.test_draw737,test_dxf[same],pass,,,pass
+windows.tests.test_draw737,test_dxf[shift],pass,,,pass
+windows.tests.test_draw737,test_dxf[unsupported],pass,,,pass
+windows.tests.test_draw737,test_complex[bounds],pass,,,pass
+windows.tests.test_draw737,test_complex[arc],pass,,,pass
+windows.tests.test_draw737,test_complex[rational],pass,,,pass
+windows.tests.test_draw737,test_complex[quadratic],pass,,,pass
+windows.tests.test_draw737,test_complex[solid],pass,,,pass
+windows.tests.test_draw737,test_complex[outline],pass,,,pass
+windows.tests.test_draw737,test_complex[array],pass,,,pass
+windows.tests.test_draw737,test_complex[weights],pass,,,pass
+windows.tests.test_draw737,test_complex[nan],pass,,,pass
+windows.tests.test_draw737,test_complex[hatch],pass,,,pass
+windows.tests.test_draw737,test_complex[solid3d],pass,,,pass
+windows.tests.test_draw737,test_complex[face],pass,,,pass
+windows.tests.test_draw737,test_complex[grid],pass,,,pass
+windows.tests.test_draw737,test_complex[polyface],pass,,,pass
+windows.tests.test_draw737,test_complex[moved],pass,,,pass
+windows.tests.test_draw737,test_complex[curved],pass,,,pass
+windows.tests.test_draw737,test_complex[elliptical],pass,,,pass
+windows.tests.test_draw737,test_dialog,pass,,,pass
+windows.tests.test_draw737,test_size_guard[svg],pass,,,pass
+windows.tests.test_draw737,test_size_guard[dxf],pass,,,pass
+windows.tests.test_draw737,test_long_path_737,pass,,,pass
+windows.tests.test_draw737,test_orientation_and_coarse,pass,,,pass
+windows.tests.test_native_ext,test_native_ext_app,pass,,,pass
+windows.tests.test_native_ext,test_partition_approval_responsive[False],pass,,,pass
+windows.tests.test_native_ext,test_partition_approval_responsive[True],pass,,,pass
+windows.tests.test_windows_ext,test_mountinfo[ro rw-True-ext2],pass,,,pass
+windows.tests.test_windows_ext,test_mountinfo[ro rw-True-ext3],pass,,,pass
+windows.tests.test_windows_ext,test_mountinfo[ro rw-True-ext4],pass,,,pass
+windows.tests.test_windows_ext,test_mountinfo[rw ro-True-ext2],pass,,,pass
+windows.tests.test_windows_ext,test_mountinfo[rw ro-True-ext3],pass,,,pass
+windows.tests.test_windows_ext,test_mountinfo[rw ro-True-ext4],pass,,,pass
+windows.tests.test_windows_ext,test_mountinfo[rw rw-False-ext2],pass,,,pass
+windows.tests.test_windows_ext,test_mountinfo[rw rw-False-ext3],pass,,,pass
+windows.tests.test_windows_ext,test_mountinfo[rw rw-False-ext4],pass,,,pass
+windows.tests.test_windows_ext,test_ignore_non_ext_and_aliases,pass,,,pass
+windows.tests.test_windows_ext,test_dialog[de-True],pass,,,pass
+windows.tests.test_windows_ext,test_dialog[en-False],pass,,,pass
+windows.tests.test_shared_ui,test_windows_external_mount_applies_thumbnail_limit[True],pass,,,pass
+windows.tests.test_shared_ui,test_windows_external_mount_applies_thumbnail_limit[False],pass,,,pass
+windows.tests.test_shared_ui,test_windows_folder_tree_sizes_the_visible_names_after_scrolling,pass,,,pass
+windows.tests.test_shared_ui,test_windows_file_context_menu_separates_clipboard_and_pane_transfer[en-Copy-Cut-Copy to other pane],pass,pass,pass,pass
+windows.tests.test_shared_ui,test_windows_file_context_menu_separates_clipboard_and_pane_transfer[de-Kopieren-Ausschneiden-In anderen Bereich kopieren],pass,timeout,pass,pass
+windows.tests.test_shared_ui,test_windows_file_context_menu_targets_the_input_origin[Keyboard-True],pass,pass,pass,pass
+windows.tests.test_shared_ui,test_windows_file_context_menu_targets_the_input_origin[Keyboard-False],timeout,pass,pass,pass
+windows.tests.test_shared_ui,test_windows_file_context_menu_targets_the_input_origin[Mouse-True],pass,pass,pass,pass
+windows.tests.test_shared_ui,test_windows_path_field_shortens_display_without_changing_navigation,pass,,,pass
+windows.tests.test_shared_ui,test_windows_explorer_hover_scrolls_and_stops_without_a_drop,pass,,,pass
+windows.tests.test_shared_ui,test_windows_explorer_hover_tracks_the_pointer_after_the_view_moves[True],pass,,,pass
+windows.tests.test_shared_ui,test_windows_explorer_hover_tracks_the_pointer_after_the_view_moves[False],pass,,,pass
+windows.tests.test_shared_ui,test_windows_explorer_hover_expands_a_tree_branch_without_dropping,pass,,,pass
+windows.tests.test_shared_ui,test_windows_parent_navigation_reveals_the_previous_folder[False],pass,pass,pass,pass
+windows.tests.test_shared_ui,test_windows_parent_navigation_reveals_the_previous_folder[True],pass,pass,pass,pass
+windows.tests.test_shared_ui,test_windows_folder_tree_localizes_only_unlabeled_local_drives,pass,,,pass
+windows.tests.test_shared_ui,test_windows_root_paint_uses_cached_drive_names,pass,,,pass
+windows.tests.test_windows_delete_ui,test_shift_delete[False-de],pass,,,pass
+windows.tests.test_windows_delete_ui,test_shift_delete[False-en],pass,,,pass
+windows.tests.test_windows_delete_ui,test_shift_delete[True-de],pass,,,pass
+windows.tests.test_windows_delete_ui,test_shift_delete[True-en],pass,,,pass
+windows.tests.test_windows_delete_ui,test_accessible_directory_flags_without_disk_probe,pass,,,pass

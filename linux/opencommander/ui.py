@@ -631,6 +631,69 @@ class FolderTree(QTreeView):
         self.setDragDropMode(QAbstractItemView.DropOnly)
         self.setDropIndicatorShown(True)
 
+    def editable_folder(self, path):
+        remote = self.pane.remote_tree
+        return (path.is_absolute() and path != path.parent
+                and (remote is None or remote.root in path.parents))
+
+    def folder_command(self, path, command):
+        pane = self.pane
+        main = pane.main
+        if path is None or main.closing or main.busy:
+            return
+        if command == 'open':
+            pane.navigate(path)
+            return
+        if not self.editable_folder(path):
+            return
+        # Resolve the folder through the regular parent listing. This preserves
+        # cloud object identities, policy checks and the standard confirmation.
+        pane.navigate(path.parent, tree_request_action=(path, command))
+
+    def contextMenuEvent(self, event):
+        if os.name != 'nt':
+            return super().contextMenuEvent(event)
+        keyboard = event.reason() == QContextMenuEvent.Keyboard
+        index = self.currentIndex() if keyboard else self.indexAt(event.pos())
+        path = self.pane.folder_tree_path(index)
+        if path is None:
+            return
+        self.setCurrentIndex(index)
+        main = self.pane.main
+        main.activate(self.pane)
+        menu = QMenu(self)
+        try:
+            commands = {}
+            for key in ('open', 'copy', 'move', 'rename', 'trash', 'info'):
+                if key != 'open' and not self.editable_folder(path):
+                    break
+                action = main.actions[key]
+                label = main.tr_key(key + '_other_pane') if key in ('copy', 'move') else action.text()
+                item = menu.addAction(action.icon(), label)
+                item.setEnabled(not main.busy)
+                commands[item] = key
+            point = self.visualRect(index).center() if keyboard else event.pos()
+            chosen = menu.exec(self.viewport().mapToGlobal(point))
+            if chosen in commands:
+                self.folder_command(path, commands[chosen])
+        finally:
+            menu.deleteLater()
+
+    def event(self, event):
+        if os.name == 'nt' and event.type() in (QEvent.ShortcutOverride, QEvent.KeyPress):
+            command = {(Qt.Key_Delete, Qt.NoModifier): 'trash',
+                       (Qt.Key_Delete, Qt.ShiftModifier): 'permanent',
+                       (Qt.Key_F2, Qt.NoModifier): 'rename',
+                       (Qt.Key_F5, Qt.NoModifier): 'copy',
+                       (Qt.Key_F6, Qt.NoModifier): 'move',
+                       (Qt.Key_I, Qt.ControlModifier): 'info'}.get((event.key(), event.modifiers()))
+            if command:
+                event.accept()
+                if event.type() == QEvent.KeyPress and not event.isAutoRepeat():
+                    self.folder_command(self.pane.folder_tree_path(self.currentIndex()), command)
+                return True
+        return super().event(event)
+
     def resizeEvent(self, event):
         if os.name == 'nt':
             # Reduce indentation in a narrow pane so the selected name can
@@ -1125,7 +1188,7 @@ class Pane(QFrame):
         return (self.directory, self.archive, self.prefix)
 
     def navigate(self, directory, archive=None, prefix='', remember=True, *, archive_rows=None,
-                 online_restore=None, confirm_saved_parent=False):
+                 online_restore=None, confirm_saved_parent=False, tree_request_action=None):
         self.main.activate(self)
         self.opening_cloud_archive = False
         self.online_restore = online_restore
@@ -1166,7 +1229,7 @@ class Pane(QFrame):
         if online_restore is not None:
             self.show_online_restore_loading()
         else:
-            self.refresh(archive_rows=archive_rows)
+            self.refresh(archive_rows=archive_rows, tree_request_action=tree_request_action)
 
     def show_listing_message(self, message):
         self.message.setText(message)
@@ -1390,7 +1453,7 @@ class Pane(QFrame):
         if self.message.text() == self.cloud_fallback_message:
             self.show_listing_message(self.cloud_fallback_expired_message)
 
-    def refresh(self, automatic=False, *, archive_rows=None):
+    def refresh(self, automatic=False, *, archive_rows=None, tree_request_action=None):
         # A provider discovery refresh must not cancel a user-initiated archive check.
         if getattr(self.main, "closing", False) or self.opening_cloud_archive:
             return
@@ -1637,6 +1700,25 @@ class Pane(QFrame):
                     self.expire_cloud_fallback()
                 else:
                     self.cloud_fallback_timer.start(int(remaining * 1000) + 1)
+            if tree_request_action and not error and not warning and not self.main.closing:
+                path, command = tree_request_action
+                if self.main.active is not self or generation != self.generation or self.main.busy:
+                    return
+                matches = [i for i, e in enumerate(self.model.entries)
+                           if e.directory and str(e.path) == str(path)]
+                if len(matches) == 1:
+                    index = self.proxy.mapFromSource(self.model.index(matches[0], 0))
+                    if index.isValid():
+                        self.table.selectionModel().setCurrentIndex(
+                            index, QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
+                        self.table.setFocus()
+                        self.table.scrollTo(index)
+                        action = self.main.permanent_action if command == 'permanent' else self.main.actions[command]
+                        if action.isEnabled() and [str(e.path) for e in self.selected()] == [str(path)]:
+                            action.trigger()
+                            return
+                self.main.status.setText('Ordner nicht verfügbar.' if self.main.language == 'de'
+                                         else 'Folder unavailable.')
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.main.start_background(task)
 
@@ -1922,6 +2004,10 @@ class MainWindow(QMainWindow):
         self.actions['hidden'].setChecked(self.hidden)
         tools_button = QPushButton('Werkzeuge' if self.language == 'de' else 'Tools')
         tools_menu = QMenu(tools_button)
+        if os.name == 'nt':
+            self.draw_action = tools_menu.addAction('', lambda: self.show_tools('drawing'))
+            self.draw_action.setShortcut('Ctrl+Alt+D')
+            self.addAction(self.draw_action)
         tools_menu.addAction(self.actions['compare'])
         tools_menu.addAction(self.actions['multi_rename'])
         if os.name == 'nt':
@@ -4027,6 +4113,9 @@ class MainWindow(QMainWindow):
             self.tool_connections.setText(self.connections_button.text())
         self.locations_label.setText('Orte' if de else 'Locations')
         self.update_header_layout(self.width())
+        if os.name == 'nt':
+            self.draw_action.setText('DrawCompare · Zeichnungen und Dokumente vergleichen' if de else
+                                     'DrawCompare · Compare drawings and documents')
         self.tools_button.setText('Werkzeuge' if self.language == 'de' else 'Tools')
         self.new_menu_button.setText('Neu' if self.language == 'de' else 'New')
         for key, action in self.actions.items():
@@ -4433,6 +4522,12 @@ class MainWindow(QMainWindow):
             return
         if any(pane.archive for pane in (self.panes if mode == 'compare' else [self.active])):
             self.status.setText('Werkzeuge sind in Archiven nicht verfügbar / Tools are unavailable inside archives')
+            return
+        if mode == 'drawing':
+            from .drawing_ui import DrawingDialog
+            self.tools_dialog = DrawingDialog(self)
+            self.tools_dialog.show()
+            fit_dialog_to_work_area(self.tools_dialog)
             return
         from .tools_ui import ToolsDialog
         self.tools_dialog = ToolsDialog(self, mode)
