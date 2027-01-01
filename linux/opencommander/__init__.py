@@ -2,4 +2,4 @@
 from .platform_support import initialize
 initialize()
 import sys
-__version__ = "0.3.25rc20" if sys.platform == "win32" else "0.3.25rc14"
+__version__ = "0.3.25rc21" if sys.platform == "win32" else "0.3.25rc14"

@@ -53,6 +53,7 @@ def main():
                         help='Fail unless a publisher Desktop OAuth export is provided and packaged.')
     parser.add_argument('--icloud-runtime', type=Path,
                         help='iCloud helper and notices directory, defaults to build/icloud-runtime if present.')
+    parser.add_argument('--native-ext', type=Path, help='Optional directory built with native_ext/build.py')
     args = parser.parse_args()
     if sys.platform != 'win32' or sys.maxsize < 2**32:
         raise SystemExit('Build on Windows with 64-bit Python 3.12 or newer.')
@@ -131,6 +132,14 @@ def main():
     # Let Windows load its own System32 ICU; never redistribute that system DLL.
     (bundle / '_internal/icuuc.dll').unlink(missing_ok=True)
     (bundle / 'tools').mkdir(exist_ok=True)
+    if args.native_ext:
+        runtime = args.native_ext
+        shutil.copy2(runtime / 'OpenCommanderExt.exe', bundle / 'tools/OpenCommanderExt.exe')
+        driver_source = bundle / 'source/windows/native_ext'
+        shutil.copytree(ROOT / 'native_ext', driver_source, ignore=shutil.ignore_patterns('__pycache__'))
+        shutil.copytree(runtime / 'deps', driver_source / 'deps')
+        for name in ('Ext4Windows', 'lwext4', 'winfsp'):
+            shutil.copy2(runtime / (name + '.tar.gz'), driver_source)
     shutil.copy2(backend, bundle / 'tools/rclone.exe')
     if icloud_runtime is not None:
         shutil.copy2(icloud_helper, bundle / 'tools' / icloud_helper.name)

@@ -58,8 +58,20 @@ class ConnectionsDialog(QDialog):
         layout.addWidget(server_button)
         if os.name == 'nt':
             from .windows_ext import LinuxVolumes
-            linux = QPushButton(self.t('Linux-Laufwerke · ext2, ext3, ext4 …',
-                                       'Linux drives · ext2, ext3, ext4 …'))
+            from .windows_native_ext import NativeExtDialog, executable
+            if executable().is_file():
+                native = QPushButton(self.t('Linux-Laufwerke · ext2, ext3, ext4 (nativ) …',
+                                            'Linux drives · ext2, ext3, ext4 (native) …'))
+                native.setObjectName('nativeExt')
+                def show_native():
+                    if not hasattr(self.main, 'native_ext'):
+                        self.main.native_ext = NativeExtDialog(self.main, self.t)
+                    self.main.native_ext.show()
+                    self.main.native_ext.raise_()
+                native.clicked.connect(show_native)
+                layout.addWidget(native)
+            linux = QPushButton(self.t('Linux-Laufwerke · WSL …',
+                                       'Linux drives · WSL …'))
             linux.setObjectName('linuxVolumes')
             def show_linux():
                 dialog = LinuxVolumes(self)

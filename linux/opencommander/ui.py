@@ -5079,6 +5079,13 @@ class MainWindow(QMainWindow):
             self.status.setText(self.tr_key('quit_busy'))
             event.ignore()
             return
+        if os.name == 'nt' and getattr(getattr(self, 'native_ext', None), 'drive', None):
+            self.native_ext.status.setText('Bitte zuerst das Abbild aushängen.' if self.language == 'de'
+                                           else 'Please unmount the image before quitting.')
+            self.native_ext.show()
+            self.native_ext.raise_()
+            event.ignore()
+            return
         self.closing = True
         self.integration_scan_cancel.set()
         for cancel in getattr(self, 'opening_online', {}).values():
