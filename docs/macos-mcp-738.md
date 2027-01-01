@@ -86,7 +86,8 @@ stehen beim Paketieren noch aus. Der Widerruf wurde im Swift-Test geprüft.
   neuen Namen. Alle 37 Cloud-Speicherprüfungen inklusive des neuen Tests
   für die Pfadgrenze bestanden. Im echten iCloud-Testordner bestanden
   SVG-Upload (173 Bytes), Rücklesen, Download, SHA-256 und PDF-Vergleich.
-  Eine erneute separate Online-Unterordneranlage wurde noch nicht geprüft.
+  Auch das Anlegen eines Unterordners und das erneute Online-Auflisten
+  seines leeren Inhalts bestanden. Anschliessend waren null Testfreigaben aktiv.
 - Build 740 wurde signiert, von Apple akzeptiert, mit Notarisierungsticket
   installiert und per Gatekeeper geprüft. 8/8 MCP-Gruppen ohne Auslassung.
   OneDrive zeigte nach erneutem App-Start die Dateiliste ohne neue Anmeldung.
