@@ -1823,7 +1823,8 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
             
             var indent = ""
             for _ in 0..<node.depth { indent += "  " }
-            let prefix = node.expanded ? "▼ " : (node.entry.isDirectoryLike() ? "▶ " : "")
+            // Only directory nodes enter this tree. Never probe a volume from cell rendering.
+            let prefix = node.expanded ? "▼ " : "▶ "
             
             cell.textLabel?.text = "\(indent)\(prefix)\(node.entry.name())"
             cell.textLabel?.font = UIFont.systemFont(ofSize: 12)
