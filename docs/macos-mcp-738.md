@@ -74,3 +74,24 @@ Google Drive und Dropbox meldeten bei der direkten Verbindung eine geänderte
 Kontobindung. Keine Neuzuordnung alter Aufträge. Die direkte Prüfung von
 pCloud und iCloud sowie der Entzug der Testfreigabe in der Oberfläche
 stehen beim Paketieren noch aus. Der Widerruf wurde im Swift-Test geprüft.
+
+## Nachprüfung und Abschluss mit Build 740
+
+- pCloud online bestand unter 739 mit einem eigenen neuen Ordner, SVG-Upload,
+  Rücklesen, lokalem Download, SHA-256-Vergleich und PDF-Bericht.
+- iCloud online las unter 739 die synchronisierte Testdatei mit 24 Bytes.
+  Das Erstellen von Datei und Unterordner scheiterte. Der bisherige
+  Nachweis verlangte eine bestehende Objekt-ID für einen neuen Namen.
+  Build 740 verifiziert das Elternverzeichnis und reserviert darin den
+  neuen Namen. Alle 37 Cloud-Speicherprüfungen inklusive des neuen Tests
+  für die Pfadgrenze bestanden. Im echten iCloud-Testordner bestanden
+  SVG-Upload (173 Bytes), Rücklesen, Download, SHA-256 und PDF-Vergleich.
+  Eine erneute separate Online-Unterordneranlage wurde noch nicht geprüft.
+- Build 740 wurde signiert, von Apple akzeptiert, mit Notarisierungsticket
+  installiert und per Gatekeeper geprüft. 8/8 MCP-Gruppen ohne Auslassung.
+  OneDrive zeigte nach erneutem App-Start die Dateiliste ohne neue Anmeldung.
+  Die bestehende pausierte Übertragung blieb pausiert. App-Neustart und
+  manueller Widerruf entfernten die jeweiligen Freigaben. Die Testdateien
+  verbleiben in den QA-Ordnern.
+- Google Drive und Dropbox online verlangen auch unter 740 die Bestätigung
+  der geänderten Kontobindung. Die Sync-Prüfung ersetzt diesen Test nicht.

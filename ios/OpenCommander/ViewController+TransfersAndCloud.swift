@@ -609,6 +609,22 @@ extension ViewController {
             try await perform()
             return
         }
+        // iCloud can prove only existing objects. Reserve the new child under
+        // the verified directory while keeping the client's vacancy checks.
+        if let cloud = client as? CloudFileClient, cloud.profile.kind == "iclouddrive" {
+            try await withOnlineWriteReservation(relative: name, storage: {
+                guard let path = try cloud.persistentPath(parent), path.hasPrefix("/") else {
+                    throw CloudConnection.failure("cloud_invalid")
+                }
+                if path == "/" { return try await cloud.storageRoot() }
+                let directory = try await cloud.storageEntry(String(path.dropFirst()))
+                guard directory.entryIsDirectory == true, directory.directoryProviderID != nil else {
+                    throw CloudConnection.failure("cloud_invalid_listing")
+                }
+                return directory
+            }) { _ in try await perform() }
+            return
+        }
         try await withOnlineWriteReservation(storage: {
             if let native = client as? OneDriveClient {
                 let path = try await native.canonicalPath(parent)
@@ -621,7 +637,7 @@ extension ViewController {
         }) { _ in try await perform() }
     }
 
-    private func withOnlineWriteReservation(storage: () async throws -> CloudStorageRoot,
+    private func withOnlineWriteReservation(relative: String = "", storage: () async throws -> CloudStorageRoot,
                                             perform: (String?) async throws -> Void) async throws {
         guard !cloudTransferStoreUnavailable, cloudTransferQueue?.storeFailed != true else {
             showCloudTransferStoreError()
@@ -633,7 +649,7 @@ extension ViewController {
             return
         }
         let storage = try await storage()
-        let access = try storage.scopes(relative: "").map {
+        let access = try storage.scopes(relative: relative).map {
             CommanderTransferCoordinator.Remote(namespace: $0.namespace, components: $0.components, writing: true)
         }
         let key = CommanderTransferCoordinator.Key(owner: .cloud, id: UUID())

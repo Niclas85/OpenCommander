@@ -868,3 +868,16 @@ check(languageDefaults.stringArray(forKey: "AppleLanguages") == ["zh-Hans"], "Na
 L10n.saveLanguagePreference("", to: languageDefaults)
 check(languageDefaults.string(forKey: "language") == "" && languageDefaults.persistentDomain(forName: languageSuite)?["AppleLanguages"] == nil && languageDefaults.stringArray(forKey: "AppleLanguages") == inheritedLanguagePreference, "System-language selection retains app override")
 print("PASS selected language persists native app preference, regional mapping and system-language reset in isolated defaults")
+
+do {
+    let key = String(repeating: "a", count: 64)
+    let proof = ICloudBackendPathProof(version: 1, namespace: "icloud:" + key, components: ["QA"],
+        itemID: "FOLDER::com.apple.CloudDocs::test", parentID: ICloudBackendPathProof.rootID, directory: true, etag: "rev")
+    try proof.validate(requestedPath: "QA")
+    let parent = try proof.storageRoot(configurationIdentity: key, entry: true)
+    let child = try parent.scopes(relative: "New.svg")
+    check(child.count == 1 && child.first?.components == ["QA", "New.svg"] &&
+          child.first?.namespace == proof.namespace, "iCloud creation must reserve only the new child")
+    check((try? parent.scopes(relative: "../outside")) == nil, "iCloud child cannot escape verified directory")
+    print("PASS iCloud new child reservation uses verified parent without requiring a child ID")
+}
