@@ -553,33 +553,17 @@ extension ViewController {
     }
 
     func recycleOneDriveItem(_ item: OneDriveItem, client: OneDriveClient) async throws {
-        try await withOnlineTrashReservation(storage: { try await client.deletionStorage(item) }) { _ in
+        try await withOnlineWriteReservation(storage: { try await client.deletionStorage(item) }) { _ in
             try await client.recycle(item)
         }
     }
 
     func recycleCloudItem(_ item: OneDriveItem, client: CloudFileClient) async throws {
         if client.profile.kind == "pcloud" {
-            // The durable queue cannot admit pCloud endpoints: their storage
-            // identity is unsupported. The browser serializes foreground pCloud
-            // mutations. Local filesystem aliases still need coordination.
-            guard !cloudTransferStoreUnavailable, cloudTransferQueue?.storeFailed != true else {
-                showCloudTransferStoreError()
-                throw CloudConnection.failure("transfer_paths_busy")
-            }
-            guard let transferCoordinator, let mounts = HostFileSystem.pCloudTrashMounts() else {
-                guard allowForegroundCloudMutation() else { throw CloudConnection.failure("transfer_paths_busy") }
-                try await client.moveToProviderTrash(item)
-                return
-            }
-            let key = CommanderTransferCoordinator.Key(owner: .cloud, id: UUID())
-            let claim = CommanderTransferCoordinator.Claim(local: CommanderLocalReservation(writing: mounts))
-            guard transferCoordinator.acquire(key, claim: claim) else { throw CloudConnection.failure("transfer_paths_busy") }
-            defer { transferCoordinator.release(key) }
-            try await client.moveToProviderTrash(item)
+            try await withPCloudReservation { try await client.moveToProviderTrash(item) }
             return
         }
-        try await withOnlineTrashReservation(storage: {
+        try await withOnlineWriteReservation(storage: {
             // The provider can expose a Google document under an export
             // filename. Claim the verified parent before issuing the delete.
             let path = try client.persistentPath(item.parentReference?.id) ?? "/"
@@ -590,7 +574,54 @@ extension ViewController {
         }
     }
 
-    private func withOnlineTrashReservation(storage: () async throws -> CloudStorageRoot,
+    private func withPCloudReservation(_ perform: () async throws -> Void) async throws {
+        // The durable queue cannot admit pCloud endpoints: their storage
+        // identity is unsupported. The browser serializes foreground pCloud
+        // mutations. Local filesystem aliases still need coordination.
+        guard !cloudTransferStoreUnavailable, cloudTransferQueue?.storeFailed != true else {
+            showCloudTransferStoreError()
+            throw CloudConnection.failure("transfer_paths_busy")
+        }
+        guard let transferCoordinator, let mounts = HostFileSystem.pCloudTrashMounts() else {
+            guard allowForegroundCloudMutation() else { throw CloudConnection.failure("transfer_paths_busy") }
+            try await perform()
+            return
+        }
+        let key = CommanderTransferCoordinator.Key(owner: .cloud, id: UUID())
+        let claim = CommanderTransferCoordinator.Claim(local: CommanderLocalReservation(writing: mounts),
+            remote: [.init(namespace: "pcloud-foreground", components: [], writing: true)])
+        guard transferCoordinator.acquire(key, claim: claim) else { throw CloudConnection.failure("transfer_paths_busy") }
+        defer { transferCoordinator.release(key) }
+        try await perform()
+        return
+    }
+
+    // Claim the verified destination instead of blocking unrelated paused jobs.
+    func withOnlineCreation(client: any CommanderOnlineClient, parent: String?, name: String,
+                            perform: () async throws -> Void) async throws {
+        guard client.validFileName(name) else { throw CloudConnection.failure("cloud_invalid") }
+        if let cloud = client as? CloudFileClient, cloud.profile.kind == "pcloud" {
+            try await withPCloudReservation(perform)
+            return
+        }
+        guard client is OneDriveClient || client is CloudFileClient else {
+            guard allowForegroundCloudMutation() else { throw CloudConnection.failure("transfer_paths_busy") }
+            try await perform()
+            return
+        }
+        try await withOnlineWriteReservation(storage: {
+            if let native = client as? OneDriveClient {
+                let path = try await native.canonicalPath(parent)
+                return try await native.storageEntry(path == "/" ? name : String(path.dropFirst()) + "/" + name)
+            }
+            guard let cloud = client as? CloudFileClient, let path = try cloud.persistentPath(parent), path.hasPrefix("/") else {
+                throw CloudConnection.failure("cloud_invalid")
+            }
+            return try await cloud.storageEntry(path == "/" ? name : String(path.dropFirst()) + "/" + name)
+        }) { _ in try await perform() }
+    }
+
+    private func withOnlineWriteReservation(storage: () async throws -> CloudStorageRoot,
                                             perform: (String?) async throws -> Void) async throws {
         guard !cloudTransferStoreUnavailable, cloudTransferQueue?.storeFailed != true else {
             showCloudTransferStoreError()

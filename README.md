@@ -33,6 +33,10 @@ OpenCommander ist ein lokaler Dateimanager fuer Android, iOS, macOS und Linux im
 - macOS: direkte Cloud- und Serververbindungen (Google Drive, OneDrive, Dropbox, iCloud Drive, pCloud sowie SMB, SFTP, FTP, FTPS), lokal eingebundene Cloud-Ordner, Tabs pro Dateibereich, Finder-Dienst «In OpenCommander öffnen» und optionales NTFS-Schreiben ab macOS 15.4
 - Mehrsprachige Oberflaeche mit 20 Sprachen: Deutsch, Englisch, Franzoesisch, Spanisch, Italienisch, Portugiesisch, Niederlaendisch, Chinesisch, Japanisch, Koreanisch, Arabisch, Hindi, Russisch, Tuerkisch, Polnisch, Indonesisch, Vietnamesisch, Thai, Ukrainisch und Schwedisch
 
+## MCP-Server für Desktop-Clients
+
+[Einrichtung, Freigaben und Tests](mcp/README.md) für die lokale Datei- und Cloud-Suche, das Anlegen, Kopieren und Verschieben über MCP. Dateien und Ordner lassen sich per SHA-256 vergleichen. Auf dem Mac kann DrawCompare auch Zeichnungen vergleichen und Änderungen als PDF ausgeben. Der optionale Server verwendet eigene Freigaben und startet nur über den konfigurierten Client.
+
 ## Warum OpenCommander?
 
 - Kostenlos und Open Source

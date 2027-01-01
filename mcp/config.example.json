@@ -1,0 +1,9 @@
+{
+  "rclone": "/absolute/path/to/rclone",
+  "config": "/absolute/path/to/private/rclone.conf",
+  "roots": [
+    {"name":"Dokumente","path":"/absolute/path/to/documents"},
+    {"name":"Austausch","path":"/absolute/path/to/exchange","write":true,"move":true},
+    {"name":"Cloud","remote":"MeinDrive","folder":"OpenCommander-Test","write":true}
+  ]
+}

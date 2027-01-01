@@ -7,7 +7,7 @@ final class DesktopLocationSettingsViewController: UIViewController, UITableView
         let item = UIBarButtonItem(title: L10n.currentLanguage.hasPrefix("de") ? "Datenträger bereinigen" : "Clean up drive",
             primaryAction: UIAction { [weak self] _ in self?.closeRequested(self?.cleanupRequested) })
         item.accessibilityIdentifier = "DriveCleanup"
-        return [makeAddBarButtonItem(), item]
+        return [makeAddBarButtonItem(), item] + (MCPAccess.available ? [mcpButton()] : [])
     }
     var entries: [DesktopLocationPreference]
     var changed: ([DesktopLocationPreference]) -> Void

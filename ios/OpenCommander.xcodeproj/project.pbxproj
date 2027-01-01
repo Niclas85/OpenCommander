@@ -24,6 +24,8 @@
 		F02611240000000000000004 /* ImageViewerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000104 /* ImageViewerViewController.swift */; };
 		F02611240000000000000005 /* SettingsLanguagePickerController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000105 /* SettingsLanguagePickerController.swift */; };
 		F02611240000000000000006 /* DesktopLocationSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000106 /* DesktopLocationSettingsViewController.swift */; };
+		F02701010000000000000006 /* MCPAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02701010000000000000106 /* MCPAccess.swift */; };
+		F02701010100000000000006 /* MCPMailbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02701010100000000000106 /* MCPMailbox.swift */; };
 		F02611240000000000000007 /* CompactActionToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000107 /* CompactActionToolbar.swift */; };
 		F02611240000000000000008 /* OneDriveDebugFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000108 /* OneDriveDebugFixtures.swift */; };
 		F02611240000000000000009 /* OnlineDownloadRecovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000109 /* OnlineDownloadRecovery.swift */; };
@@ -182,6 +184,8 @@
 		F02611240000000000000104 /* ImageViewerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ImageViewerViewController.swift; path = ImageViewerViewController.swift; sourceTree = "<group>"; };
 		F02611240000000000000105 /* SettingsLanguagePickerController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsLanguagePickerController.swift; path = SettingsLanguagePickerController.swift; sourceTree = "<group>"; };
 		F02611240000000000000106 /* DesktopLocationSettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopLocationSettingsViewController.swift; path = DesktopLocationSettingsViewController.swift; sourceTree = "<group>"; };
+		F02701010000000000000106 /* MCPAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MCPAccess.swift; path = MCPAccess.swift; sourceTree = "<group>"; };
+		F02701010100000000000106 /* MCPMailbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MCPMailbox.swift; path = MCPMailbox.swift; sourceTree = "<group>"; };
 		F02611240000000000000107 /* CompactActionToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CompactActionToolbar.swift; path = CompactActionToolbar.swift; sourceTree = "<group>"; };
 		F02611240000000000000108 /* OneDriveDebugFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OneDriveDebugFixtures.swift; path = DebugFixtures/OneDriveDebugFixtures.swift; sourceTree = "<group>"; };
 		F02611240000000000000109 /* OnlineDownloadRecovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OnlineDownloadRecovery.swift; path = OnlineUndo/OnlineDownloadRecovery.swift; sourceTree = "<group>"; };
@@ -414,6 +418,8 @@
 				F02611240000000000000104 /* ImageViewerViewController.swift */,
 				F02611240000000000000105 /* SettingsLanguagePickerController.swift */,
 				F02611240000000000000106 /* DesktopLocationSettingsViewController.swift */,
+				F02701010000000000000106 /* MCPAccess.swift */,
+				F02701010100000000000106 /* MCPMailbox.swift */,
 				F02611240000000000000107 /* CompactActionToolbar.swift */,
 				F02611240000000000000108 /* OneDriveDebugFixtures.swift */,
 				F02611240000000000000109 /* OnlineDownloadRecovery.swift */,
@@ -765,6 +771,8 @@
 				F02611240000000000000004 /* ImageViewerViewController.swift in Sources */,
 				F02611240000000000000005 /* SettingsLanguagePickerController.swift in Sources */,
 				F02611240000000000000006 /* DesktopLocationSettingsViewController.swift in Sources */,
+				F02701010000000000000006 /* MCPAccess.swift in Sources */,
+				F02701010100000000000006 /* MCPMailbox.swift in Sources */,
 				F02611240000000000000007 /* CompactActionToolbar.swift in Sources */,
 				F02611240000000000000008 /* OneDriveDebugFixtures.swift in Sources */,
 				F02611240000000000000009 /* OnlineDownloadRecovery.swift in Sources */,

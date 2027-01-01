@@ -11,6 +11,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func applicationWillTerminate(_ application: UIApplication) {
 #if targetEnvironment(macCatalyst)
         (window?.rootViewController as? ViewController)?.closeOnlineArchiveSnapshots()
+        MCPAccess.box.stop()
         DesktopBridge.shared?.shutdownCloudOperations()
 #endif
     }

@@ -748,7 +748,7 @@ private final class OnlineConflictController: UIViewController, UIAdaptivePresen
         let alert = UIAlertController(title: deleteTitle, message: deleteSummary(summary), preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: deleteTitle, style: .destructive) { [weak self] _ in
             guard let self else { return }
-            self.run(transfer: true, historyAction: "delete", scopedTrash: self.scopedOnlineTrash) { [weak self] in
+            self.run(transfer: true, historyAction: "delete", scopedMutation: self.scopedOnlineTrash) { [weak self] in
                 guard let self, let client = self.client else { return }
                 try await self.batch(selected, action: "delete") { item in
                     try Task.checkCancellation()
@@ -1084,7 +1084,7 @@ private final class OnlineConflictController: UIViewController, UIAdaptivePresen
                                    completed: @escaping (Bool) -> Void) {
         guard generation == epoch, self.client === client, !busy, commander?.operationInProgress != true,
               (scopedOnlineTrash || commander?.allowForegroundCloudMutation() != false) else { completed(false); return }
-        run(transfer: true, historyAction: "delete", scopedTrash: scopedOnlineTrash) { [weak self] in
+        run(transfer: true, historyAction: "delete", scopedMutation: scopedOnlineTrash) { [weak self] in
             guard let self else { completed(false); return }
             do {
                 try await self.deleteAndRecord(client, item: item)
@@ -2223,12 +2223,12 @@ private final class OnlineConflictController: UIViewController, UIAdaptivePresen
                      activityKey: String? = nil, readOnly: Bool = false, folderListing: Bool = false, retryRead: (() -> Void)? = nil,
                      retryTemporaryListing: Bool = false,
                      automaticListingRetry: (() -> Void)? = nil,
-                     queueAdmission: Bool = false, authenticating: Bool = false, scopedTrash: Bool = false,
+                     queueAdmission: Bool = false, authenticating: Bool = false, scopedMutation: Bool = false,
                      independentDeletionReservation: CommanderLocalReservation? = nil,
                      _ action: @escaping () async throws -> Void) {
         guard !busy, commander?.operationInProgress != true ||
             (readOnly && activityKey == nil && commander?.allowsOperationNavigation == true) else { return }
-        guard readOnly || authenticating || scopedTrash ||
+        guard readOnly || authenticating || scopedMutation ||
             (queueAdmission ? commander?.canAdmitCloudTransfers == true : commander?.allowForegroundCloudMutation() != false) else { return }
         readErrorBox.isHidden = true
         readRetryButton.isHidden = false
@@ -2810,7 +2810,7 @@ private final class OnlineConflictController: UIViewController, UIAdaptivePresen
             let googleFolder = (self?.client as? CloudFileClient)?.profile.kind == "drive" && item?.isFolder == true
             let queuedRename = (self?.client is OneDriveClient || googleFolder) && self?.commander?.canAdmitCloudTransfers == true &&
                 item.map { $0.remoteItem == nil && $0.deleted == nil && $0.root == nil && ($0.isFolder ? $0.file == nil : $0.file != nil) } == true
-            self?.run(transfer: queuedRename, historyAction: item == nil ? "folder" : "rename_button", queueAdmission: queuedRename) { [weak self] in
+            self?.run(transfer: queuedRename, historyAction: item == nil ? "folder" : "rename_button", queueAdmission: queuedRename, scopedMutation: item == nil && self?.remoteProfile == nil) { [weak self] in
                 guard let self, let client = self.client else { return }
                 if let item {
                     if let cloud = client as? CloudFileClient, cloud.profile.kind == "drive",
@@ -2852,17 +2852,20 @@ private final class OnlineConflictController: UIViewController, UIAdaptivePresen
                 }
                 else {
                     let account = try await client.accountIdentity(), parent = self.folders.last?.id
-                    let undo: CloudUndoPayload?
-                    if let native = client as? OneDriveClient {
-                        undo = try await PersistentOnlineUndo.createNativeFolder(name, parent: parent, client: native, account: account)
-                        let created = L10n.get("folder_created", name)
-                        self.completionNotice = undo == nil ? created + "\n" + L10n.get("history_undo_unavailable") : created
-                    } else {
-                        try await client.createFolder(name, parent: parent)
-                        undo = try await PersistentOnlineUndo.uploaded(client, parent: parent, name: name,
-                            content: ["": "directory"], account: account)
+                    guard let commander = self.commander else { throw CancellationError() }
+                    try await commander.withOnlineCreation(client: client, parent: parent, name: name) {
+                        let undo: CloudUndoPayload?
+                        if let native = client as? OneDriveClient {
+                            undo = try await PersistentOnlineUndo.createNativeFolder(name, parent: parent, client: native, account: account)
+                            let created = L10n.get("folder_created", name)
+                            self.completionNotice = undo == nil ? created + "\n" + L10n.get("history_undo_unavailable") : created
+                        } else {
+                            try await client.createFolder(name, parent: parent)
+                            undo = try await PersistentOnlineUndo.uploaded(client, parent: parent, name: name,
+                                content: ["": "directory"], account: account)
+                        }
+                        self.record(L10n.get("folder"), source: self.onlineLocation(), destination: self.onlineLocation(name), undo: undo)
                     }
-                    self.record(L10n.get("folder"), source: self.onlineLocation(), destination: self.onlineLocation(name), undo: undo)
                 }
                 try await self.load()
             }
@@ -2900,7 +2903,7 @@ private final class OnlineConflictController: UIViewController, UIAdaptivePresen
         let alert = UIAlertController(title: deleteTitle, message: deleteSummary(FileConfirmationSummary.name(item.name)), preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: deleteTitle, style: .destructive) { [weak self] _ in
             guard let self else { return }
-            self.run(transfer: true, historyAction: "delete", scopedTrash: self.scopedOnlineTrash) { [weak self] in
+            self.run(transfer: true, historyAction: "delete", scopedMutation: self.scopedOnlineTrash) { [weak self] in
                 guard let self, let client = self.client else { return }
                 try await self.deleteAndRecord(client, item: item)
                 try await self.load()

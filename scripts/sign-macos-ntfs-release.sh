@@ -71,7 +71,8 @@ for task_path in Contents/MacOS/OpenCommanderICloudRclone Contents/Resources/Ope
 done
 install -m 755 "$task_icloud_helper" "$task_app/Contents/MacOS/OpenCommanderICloudRclone"
 ditto "$task_icloud_licenses" "$task_app/Contents/Resources/OpenCommanderICloudRclone-Licenses"
-for task_binary in OpenCommanderCloudArguments OpenCommanderSSHAskPass OpenCommanderNTFSAccess OpenCommanderICloudRclone; do
+sh "$task_root/mcp/build-drawing-helper.sh" "$task_app/Contents/MacOS/OpenCommanderDrawingCompare"
+for task_binary in OpenCommanderDrawingCompare OpenCommanderCloudArguments OpenCommanderSSHAskPass OpenCommanderNTFSAccess OpenCommanderICloudRclone; do
     task_identifier=$task_binary
     if test "$task_binary" = OpenCommanderNTFSAccess; then task_identifier=com.github.niklaus85.OpenCommander.NTFSAccess; fi
     if test "$task_binary" = OpenCommanderICloudRclone; then task_identifier=com.github.niklaus85.OpenCommander.ICloudRclone; fi

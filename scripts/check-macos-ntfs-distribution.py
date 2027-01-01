@@ -84,6 +84,8 @@ def check(app):
                 contents / "PlugIns/OpenCommanderMacBridge.bundle",
                 contents / "MacOS/OpenCommanderCloudArguments",
                 contents / "MacOS/OpenCommanderSSHAskPass", icloud]
+    if int(info["CFBundleVersion"]) >= 738:
+        required.append(contents / "MacOS/OpenCommanderDrawingCompare")
     team = None
     for item in required:
         require(item.exists() and not item.is_symlink(), "Required NTFS/app component missing")
