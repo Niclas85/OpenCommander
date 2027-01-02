@@ -82,6 +82,9 @@
 		D73620261007000000000002 /* DrawingDXF.swift in Sources */ = {isa = PBXBuildFile; fileRef = D73620261007000000000012 /* DrawingDXF.swift */; };
 		D73720261007000000000002 /* DrawingMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = D73720261007000000000012 /* DrawingMotion.swift */; };
 		D73520261007000000000002 /* DrawingComparisonController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D73520261007000000000012 /* DrawingComparisonController.swift */; };
+		C07020261007000000000005 /* DuplicateOnlineSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = C07020261007000000000015 /* DuplicateOnlineSearch.swift */; };
+		C07020261007000000000004 /* DuplicateSearchController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C07020261007000000000014 /* DuplicateSearchController.swift */; };
+		C07020261007000000000003 /* DuplicateSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = C07020261007000000000013 /* DuplicateSearch.swift */; };
 		C07020261007000000000001 /* CommanderTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = C07020261007000000000011 /* CommanderTools.swift */; };
         0D0420261004000000000001 /* OneDriveClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D0420261004000000000002; };
         0D0420261004000000000003 /* OneDriveBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D0420261004000000000004; };
@@ -241,6 +244,9 @@
 		D73620261007000000000012 /* DrawingDXF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingDXF.swift; sourceTree = "<group>"; };
 		D73720261007000000000012 /* DrawingMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingMotion.swift; sourceTree = "<group>"; };
 		D73520261007000000000012 /* DrawingComparisonController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingComparisonController.swift; sourceTree = "<group>"; };
+		C07020261007000000000015 /* DuplicateOnlineSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuplicateOnlineSearch.swift; sourceTree = "<group>"; };
+		C07020261007000000000014 /* DuplicateSearchController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuplicateSearchController.swift; sourceTree = "<group>"; };
+		C07020261007000000000013 /* DuplicateSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuplicateSearch.swift; sourceTree = "<group>"; };
 		C07020261007000000000011 /* CommanderTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderTools.swift; sourceTree = "<group>"; };
         0D0420261004000000000002 /* OneDriveClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneDriveClient.swift; sourceTree = "<group>"; };
         0D0420261004000000000004 /* OneDriveBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneDriveBrowser.swift; sourceTree = "<group>"; };
@@ -400,6 +406,9 @@
 				D73620261007000000000012 /* DrawingDXF.swift */,
 				D73720261007000000000012 /* DrawingMotion.swift */,
 				D73520261007000000000012 /* DrawingComparisonController.swift */,
+				C07020261007000000000015 /* DuplicateOnlineSearch.swift */,
+				C07020261007000000000014 /* DuplicateSearchController.swift */,
+				C07020261007000000000013 /* DuplicateSearch.swift */,
 				BBE743717A2C7E13A6D5D574 /* ViewController.swift */,
 				F02611240000000000000120 /* CommanderPlatformAdapter.swift */,
 				F02611240000000000000121 /* PaneTabs.swift */,
@@ -753,6 +762,9 @@
 				D73620261007000000000002 /* DrawingDXF.swift in Sources */,
 				D73720261007000000000002 /* DrawingMotion.swift in Sources */,
 				D73520261007000000000002 /* DrawingComparisonController.swift in Sources */,
+				C07020261007000000000005 /* DuplicateOnlineSearch.swift in Sources */,
+				C07020261007000000000004 /* DuplicateSearchController.swift in Sources */,
+				C07020261007000000000003 /* DuplicateSearch.swift in Sources */,
 				03F20A0170EF4FB72D8E8C02 /* ViewController.swift in Sources */,
 				F02611240000000000000020 /* CommanderPlatformAdapter.swift in Sources */,
 				F02611240000000000000021 /* PaneTabs.swift in Sources */,

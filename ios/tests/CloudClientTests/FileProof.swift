@@ -7,6 +7,7 @@ import Foundation
         let bytes = Data("owned file proof".utf8)
         let profile = CloudConnection(name: "File proof", kind: "drive", remote: "synthetic",
                                       configPath: "/private/tmp/test.conf")
+        var staging: URL?
         var requests: [String] = []
         var size = bytes.count
         var providerID = "owned-file"
@@ -21,6 +22,7 @@ import Foundation
                     ]), nil)
                 case "download":
                     guard let output else { fatalError("missing test download destination") }
+                    staging = output
                     try bytes.write(to: output, options: .withoutOverwriting)
                     if changeAfterDownload { providerID = "substituted-file" }
                     reply(Data(), nil)
@@ -34,6 +36,18 @@ import Foundation
         try bytes.write(to: file, options: .withoutOverwriting)
         defer { try? FileManager.default.removeItem(at: file) }
         let expected = try await RemoteContent.snapshotAsync(file)
+
+        let scanned = try await CommanderOnlineTools.scan(client, ancestors: [], hidden: false, skipLinks: true)
+        precondition(scanned.count == 1)
+        let candidate = DuplicateSearch.online(scanned[0].item, client: client, location: profile.locationPath,
+                                               path: scanned[0].path, reveal: {})
+        let reference = try DuplicateSearch.local(file, reveal: {})!
+        requests.removeAll()
+        let matches = try await DuplicateSearch.find(.init(files: [candidate]), reference: reference) { _,_ in }
+        precondition(matches.groups.first?.count == 2 && matches.warnings.isEmpty)
+        precondition(requests.filter { $0 == "download" }.count == 1)
+        precondition(staging != nil && !FileManager.default.fileExists(atPath: staging!.deletingLastPathComponent().path))
+        print("PASS local reference matched cloud file, single version-checked download and cleanup")
 
         requests.removeAll()
         let proof = try await client.remoteSnapshot(item)

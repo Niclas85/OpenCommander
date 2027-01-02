@@ -137,7 +137,7 @@ Die Swift-App unter `ios/` wird zugleich als native Mac-Catalyst-App in 20 Sprac
 - **Direkte Cloud- & Serververbindungen** unter **Verbindungen**: Google Drive, OneDrive, Dropbox, iCloud Drive, pCloud sowie SMB, SFTP, FTP und FTPS (inkl. SSH-Schlüsseldatei, macOS-Schlüsselbund, Suchfilter `⌘F` und Kontextmenüs)
 - **pCloud** unter **Verbindungen › Neue Verbindung › pCloud online** hinzufügen. Die Anmeldung erfolgt bei pCloud im Browser. Die Region des Kontos (EU oder US) wird bei der Anmeldung übernommen.
 - **Überarbeitete Orte-Leiste**: aktive Ortshervorhebung, `+`-Schaltfläche zum Anheften des aktuellen Ordners sowie Rechtsklick-Aktionen (*Im anderen Bereich öffnen*, *In neuem Tab öffnen*, *Aus Leiste ausblenden*)
-- **Werkzeuge**: rekursive Dateisuche (`⌘F`), Ordner-Inhaltsvergleich (`⌥⌘C`) und Mehrfach-Umbenennen mit Vorschau (`⇧⌘M`) — Details und Sicherheitsgrenzen stehen in [docs/commander-tools.md](docs/commander-tools.md)
+- **Werkzeuge**: rekursive Dateisuche (`⌘F`), Duplikatsuche über lokale Ordner und Cloud-Orte, Ordner-Inhaltsvergleich (`⌥⌘C`) und Mehrfach-Umbenennen mit Vorschau (`⇧⌘M`) — Details und Sicherheitsgrenzen stehen in [docs/commander-tools.md](docs/commander-tools.md)
 
 Wichtige Mac-Tastaturbefehle:
 

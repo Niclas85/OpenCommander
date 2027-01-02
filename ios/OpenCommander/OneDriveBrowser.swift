@@ -643,6 +643,11 @@ private final class OnlineConflictController: UIViewController, UIAdaptivePresen
     var connectionIdentifier: String? { client?.clientID }
     private var selectedItems: [OneDriveItem] { visibleItems.filter { selectedIDs.contains($0.id) } }
     var selection: OneDriveSelection { OneDriveSelection(browser: self, items: selectedItems, generation: generation) }
+    var duplicateSearchSource: DuplicateSearchController.Online? {
+        guard remoteProfile == nil, authenticated, !busy, let client else { return nil }
+        return .init(title: locationTitle, profile: cloudProfile, folders: folders, client: client)
+    }
+
     func commanderTool(_ mode: CommanderToolsController.Mode, left: OneDriveBrowser?, right: OneDriveBrowser?, leftURL: URL, rightURL: URL) -> CommanderToolsController? {
         guard !busy, left?.busy != true, right?.busy != true, let client, mode != .rename || !selectedItems.isEmpty else { return nil }
         let initialFolders = folders, selected = selectedItems

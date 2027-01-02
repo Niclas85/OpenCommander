@@ -946,7 +946,7 @@ private extension String { var withLeadingSlash: String { "/" + self } }
         }
         return result
     }
-    static func scan(_ client: any CommanderOnlineClient, ancestors: [OneDriveItem], hidden: Bool,
+    static func scan(_ client: any CommanderOnlineClient, ancestors: [OneDriveItem], hidden: Bool, skipLinks: Bool = false,
                      progress: (Int) -> Void = { _ in }) async throws -> [Entry] {
         var entries: [Entry] = [], seen = Set<String>()
         func visit(_ parents: [OneDriveItem], relative: String, depth: Int) async throws {
@@ -958,6 +958,7 @@ private extension String { var withLeadingSlash: String { "/" + self } }
             try Task.checkCancellation()
             for item in children {
                 try Task.checkCancellation()
+                if skipLinks && (item.isOnlineLink || item.deleted != nil) { continue }
                 if !hidden && item.name.hasPrefix(".") { continue }
                 guard entries.count < 100_000, seen.insert(item.id).inserted else { throw RemoteConnection.failure("remote_limit") }
                 let path = relative.isEmpty ? item.name : relative + "/" + item.name

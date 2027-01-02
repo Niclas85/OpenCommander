@@ -29,6 +29,7 @@ swiftc "$task_root/ios/OpenCommander/CommanderProfile.swift" -j 1 -disable-batch
     "$task_root/ios/OpenCommander/OneDriveClient.swift" \
     "$task_root/ios/OpenCommander/RemoteConnection.swift" \
     "$task_root/ios/OpenCommander/RemoteFileClient.swift" \
+    "$task_root/ios/OpenCommander/DuplicateSearch.swift" "$task_root/ios/OpenCommander/DuplicateOnlineSearch.swift" \
     "$task_root/ios/OpenCommander/CloudFileClient.swift" \
     "$task_root/ios/OpenCommander/OnlineUndo.swift" "$task_root/ios/OpenCommander/OnlineUndo/"*.swift \
     "$task_root/ios/OpenCommander/CommanderPrivateStore.swift" \

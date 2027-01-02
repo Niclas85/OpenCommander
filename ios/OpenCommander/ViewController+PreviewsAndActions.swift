@@ -871,6 +871,11 @@ extension ViewController {
         alert.addAction(UIAlertAction(title: DrawingComparisonController.titleText, style: .default) { _ in
             self.showDrawingComparison()
         })
+        alert.addAction(UIAlertAction(title: DuplicateSearchController.menuTitle, style: .default) { _ in
+            let controller = DuplicateSearchController(owner: self)
+            controller.overrideUserInterfaceStyle = self.darkMode ? .dark : .light
+            self.present(controller, animated: true)
+        })
 #endif
         alert.addAction(UIAlertAction(title: L10n.get("commander_compare"), style: .default) { _ in self.showCommanderCompare() })
         alert.addAction(UIAlertAction(title: L10n.get("commander_rename"), style: .default) { _ in self.showCommanderRename() })

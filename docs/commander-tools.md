@@ -9,7 +9,7 @@ Die Suche hat oben eine eigene **Suchen**-Schaltfläche, die den Suchdialog
 Der Suchpfad wird bei jedem Öffnen aus der aktiven Dateiseite übernommen und
 kann im Dialog geändert werden (vollständiger Pfad oder `~/…`). Änderungen des
 Suchpfads verändern die angezeigten Dateiseiten nicht. **Werkzeuge** enthält
-die Spaltenkonfiguration, den Vergleich und das Mehrfach-Umbenennen.
+die Spaltenkonfiguration, die Duplikatsuche, den Vergleich und das Mehrfach-Umbenennen.
 Treffer zeigen den Dateinamen und darunter den vollständigen Pfad. Lange Pfade
 werden mehrzeilig umgebrochen, statt abgeschnitten zu werden.
 Die Checkbox **Groß-/Kleinschreibung beachten** ist bei jedem Öffnen abgewählt.
@@ -19,6 +19,7 @@ als auch bei Suchmustern mit `*` und `?`.
 | Aktion | Tastatur | Verhalten |
 | --- | --- | --- |
 | Dateien suchen (eigener Button) | ⌘F | Rekursive Namenssuche mit editierbarem Suchpfad, Teilnamen oder `*`/`?`, Treffer mit vollständigem Pfad; Klick öffnet den zugehörigen Ordner |
+| Duplikate suchen | Werkzeuge | Kopien einer Datei oder alle inhaltsgleichen Dateien über mehrere Orte finden |
 | Ordner vergleichen | ⌥⌘C | Vergleicht die beiden angezeigten Ordner rekursiv, einschließlich Dateiinhalten per SHA-256; gleich, unterschiedlich, nur links/rechts oder nicht lesbar |
 | Mehrfach umbenennen | ⇧⌘M | Aktive Auswahl nach Namen sortiert, Vorschau, Muster `[N]`/`[E]`/`[C]`, wörtliches Suchen/Ersetzen, Startzähler und Stellenzahl; Rücknahme über Historie |
 
@@ -30,6 +31,52 @@ Lokale Laufwerke, Netzwerk-Mounts und eingebundene iCloud-/Google-Drive-/OneDriv
 Ordner werden über dasselbe Dateisystem verarbeitet. Der separate **OneDrive-Online**-
 Bereich sowie FTP/FTPS/SFTP werden ebenfalls unterstützt; ZIP-Inhalte nicht.
 Die Werkzeuge sind derzeit in der Mac-Oberfläche erreichbar, nicht in Linux/Android.
+
+## Duplikate suchen
+
+1. Markiere eine einzelne Datei und öffne **Werkzeuge → Duplikate suchen**.
+   Mit **Kopien von …** suchst du nach dieser Datei, auch wenn die Kopie anders
+   heisst. Ohne Markierung durchsucht **Alle Duplikate** die gewählten Orte
+   nach allen Gruppen mit identischem Inhalt.
+2. Der aktive Ordner ist vorausgewählt. Setze Häkchen für weitere Orte. Über
+   **＋ Ordner oder Laufwerk** kannst du mehrere lokale Ordner, externe
+   Datenträger und eingebundene Freigaben hinzufügen. Für einen bestimmten
+   Online-Unterordner öffne ihn vorab in einem der beiden Dateibereiche.
+3. Starte die Suche. Ein Klick auf einen Treffer öffnet seinen Ordner. Über
+   **Orte ändern** kannst du die Suche mit anderer Auswahl wiederholen.
+   Die Suche verändert oder löscht keine Originale.
+
+Die Suche berücksichtigt Unterordner und die Einstellung für versteckte
+Dateien. Sie vergleicht Dateiinhalte über SHA-256 und fasst lokale Hardlinks
+zusammen. Namen, Zeitstempel und erweiterte Attribute sind kein Vergleichskriterium.
+Online-Dateien mit passender oder unbekannter Grösse werden einzeln für
+den Vergleich heruntergeladen. Unbekannte Dateigrössen können zusätzliche
+Downloads erforderlich machen. Synchronisationsdienste können lokal
+geöffnete Dateien zwischenspeichern. Bei **Suche unvollständig** stehen die
+nicht geprüften Orte oder Dateien unter den Ergebnissen. Pro Suchort gilt
+die Grenze von 100 000 Einträgen.
+
+### Prüffälle für die Übernahme unter Windows und Linux
+
+- Lege in zwei Testordnern gleich grosse Dateien mit den Inhalten `abcd`, `abcd`
+  und `abce` unter verschiedenen Namen an. Ergänze zwei leere Dateien.
+  Die Gesamtsuche muss zwei Gruppen mit je zwei Treffern zeigen. Die Suche
+  mit der ersten Datei als Referenz darf nur die Gruppe mit `abcd` zeigen.
+- Wähle zusätzlich einen überlappenden Unterordner. Derselbe Treffer darf
+  nur einmal erscheinen. Verwende für Hardlinks die Datei-ID zusammen mit
+  der Volume-ID unter Windows bzw. Gerät und Inode unter Linux.
+- Vergleiche eine lokale Referenz mit einer umbenannten Online-Kopie.
+  Prüfe die Version vor und nach dem Download. Ein Kandidat mit bekannter
+  abweichender Grösse darf keinen Download auslösen. Entferne nur die
+  temporäre Testkopie. Prüfe, dass beide Originale unverändert sind.
+- Simuliere einen gesperrten Ordner und eine während der Suche ersetzte Datei.
+  Zeige die betroffenen Pfade als ungeprüft an. Teste Abbrechen, erneute
+  Suche und das Öffnen des richtigen Ordners über einen Treffer.
+
+Die automatisierten Referenztests auf dem Mac laufen mit
+`sh tests/run-duplicate-search-tests.sh` und
+`sh tests/run-cloud-client-tests.sh --file-proof-only`. Der Cloud-Test
+verwendet einen simulierten Anbieter.
 
 ## Spalten konfigurieren
 
@@ -65,7 +112,7 @@ Zusätzlich stehen der vollständige Pfad, Besitzer und Gruppe zur Wahl. Bei dir
 
 ## Weitere Total-Commander-artige Ausbaustufen (noch offen)
 
-Inhalts-/Größen-/Datumsfilter, Duplikatsuche,
+Inhalts-/Größen-/Datumsfilter,
 Text-Diff, geprüfte Synchronisationsvorschau, FTP/FTPS-Client mit Warteschlange,
 weitere Archivformate, Datei-Aufteilen/Zusammenfügen, Prüfsummenexport,
 konfigurierbare Spalten/Benutzerbefehle und Plugin-Schnittstellen.
