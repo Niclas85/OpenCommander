@@ -861,6 +861,13 @@ extension ViewController {
         guard !operationInProgress, presentedViewController == nil else { return }
         let alert = UIAlertController(title: L10n.get("commander_tools"), message: nil, preferredStyle: .alert)
 #if targetEnvironment(macCatalyst)
+        alert.addAction(UIAlertAction(title: L10n.get("columns_configure"), style: .default) { _ in
+            let settings = CommanderColumnSettings(style: .insetGrouped)
+            let controller = UINavigationController(rootViewController: settings)
+            controller.modalPresentationStyle = .formSheet
+            controller.overrideUserInterfaceStyle = self.darkMode ? .dark : .light
+            self.present(controller, animated: true)
+        })
         alert.addAction(UIAlertAction(title: DrawingComparisonController.titleText, style: .default) { _ in
             self.showDrawingComparison()
         })

@@ -9,7 +9,7 @@ Die Suche hat oben eine eigene **Suchen**-Schaltfläche, die den Suchdialog
 Der Suchpfad wird bei jedem Öffnen aus der aktiven Dateiseite übernommen und
 kann im Dialog geändert werden (vollständiger Pfad oder `~/…`). Änderungen des
 Suchpfads verändern die angezeigten Dateiseiten nicht. **Werkzeuge** enthält
-weiterhin Vergleich und Mehrfach-Umbenennen, nicht mehr die Suche.
+die Spaltenkonfiguration, den Vergleich und das Mehrfach-Umbenennen.
 Treffer zeigen den Dateinamen und darunter den vollständigen Pfad. Lange Pfade
 werden mehrzeilig umgebrochen, statt abgeschnitten zu werden.
 Die Checkbox **Groß-/Kleinschreibung beachten** ist bei jedem Öffnen abgewählt.
@@ -30,6 +30,16 @@ Lokale Laufwerke, Netzwerk-Mounts und eingebundene iCloud-/Google-Drive-/OneDriv
 Ordner werden über dasselbe Dateisystem verarbeitet. Der separate **OneDrive-Online**-
 Bereich sowie FTP/FTPS/SFTP werden ebenfalls unterstützt; ZIP-Inhalte nicht.
 Die Werkzeuge sind derzeit in der Mac-Oberfläche erreichbar, nicht in Linux/Android.
+
+## Spalten konfigurieren
+
+1. Öffne **Werkzeuge → Spalten konfigurieren**. Klicke auf eine Zeile, um die Spalte ein- oder auszublenden. Der Name bleibt links sichtbar.
+2. Verschiebe die Zeilen mit den Pfeilen in die gewünschte Reihenfolge. Die Reihenfolge von oben nach unten entspricht der Anzeige von links nach rechts.
+3. Mit **Fertig** speicherst du die Ansicht für beide Dateifenster und alle Tabs. Sie bleibt beim nächsten Start erhalten. **Abbrechen** verwirft die Änderungen.
+
+**Auf Standard zurücksetzen** und danach **Fertig** stellt Name, Grösse, Typ und Änderungsdatum in der ursprünglichen Reihenfolge wieder her. Über diese vier Spaltentitel kannst du weiterhin sortieren.
+
+Zusätzlich stehen der vollständige Pfad, Besitzer und Gruppe zur Wahl. Bei direkten Online-Verbindungen zeigt der Pfad den Online-Ort. Ein Strich bei Besitzer oder Gruppe bedeutet, dass diese Angabe nicht verfügbar ist. Bei vielen Spalten kannst du die Dateiliste horizontal scrollen.
 
 ## Sicherheit und Grenzen
 

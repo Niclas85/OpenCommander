@@ -168,27 +168,202 @@ class TreeNode {
 }
 
 #if targetEnvironment(macCatalyst)
-enum CommanderFileColumn: Int {
-    case size = 1, type, date
+enum CommanderFileColumn: Int, CaseIterable {
+    case name, size, type, date, path, owner, group
 
-    static let minimumListingWidth: CGFloat = 292
+    static let standard: [Self] = [.name, .size, .type, .date]
+    static let preference = "fileListColumns.v1"
+    static let changed = Notification.Name("CommanderFileColumnsChanged")
 
-    func constrainWidth(of column: UIView, in listing: UIView) {
-        let minimum: CGFloat
-        let regular: CGFloat
-        switch self {
-        case .size: (minimum, regular) = (52, 90)
-        case .type: (minimum, regular) = (38, 70)
-        case .date: (minimum, regular) = (102, 125)
+    static func load(from defaults: UserDefaults) -> [Self] {
+        guard let ids = defaults.array(forKey: preference) as? [Int],
+              ids.first == Self.name.rawValue, Set(ids).count == ids.count,
+              ids.allSatisfy({ Self(rawValue: $0) != nil }) else { return standard }
+        return ids.compactMap(Self.init(rawValue:))
+    }
+
+    @MainActor static private(set) var visible = load(from: .commander)
+    @MainActor static func save(_ columns: [Self]) {
+        if columns == standard {
+            UserDefaults.commander.removeObject(forKey: preference)
+        } else {
+            UserDefaults.commander.set(columns.map(\.rawValue), forKey: preference)
         }
-        let preferred = column.widthAnchor.constraint(equalTo: listing.widthAnchor,
-                                                       multiplier: regular / 440)
+        visible = load(from: .commander)
+        NotificationCenter.default.post(name: changed, object: nil)
+    }
+
+    var title: String {
+        switch self {
+        case .name: return L10n.get("sort_name")
+        case .size: return L10n.get("sort_size")
+        case .type: return L10n.get("sort_type")
+        case .date: return L10n.get("sort_date")
+        case .path: return L10n.get("columns_path")
+        case .owner: return L10n.get("properties_owner")
+        case .group: return L10n.get("properties_group")
+        }
+    }
+
+    var widths: (minimum: CGFloat, regular: CGFloat) {
+        switch self {
+        case .name: return (100, 0)
+        case .size: return (52, 90)
+        case .type: return (38, 70)
+        case .date: return (102, 125)
+        case .path: return (200, 280)
+        case .owner, .group: return (90, 120)
+        }
+    }
+
+    @MainActor static var minimumListingWidth: CGFloat {
+        visible.reduce(0) { $0 + $1.widths.minimum }
+    }
+
+    @MainActor @discardableResult
+    func constrainWidth(of column: UIView, in listing: UIView) -> [NSLayoutConstraint] {
+        if self == .name {
+            column.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+            return []
+        }
+        let (minimum, regular) = widths
+        // Reserve room for the name even when every optional field is visible.
+        let preferred: NSLayoutConstraint
+        if Self.visible.contains(where: { !Self.standard.contains($0) }) {
+            let span = Self.visible.reduce(CGFloat(55)) { total, field in
+                field == .name ? total : total + field.widths.regular - field.widths.minimum
+            }
+            let ratio = (regular - minimum) / span
+            preferred = column.widthAnchor.constraint(equalTo: listing.widthAnchor, multiplier: ratio,
+                constant: minimum - ratio * Self.minimumListingWidth)
+        } else {
+            preferred = column.widthAnchor.constraint(equalTo: listing.widthAnchor, multiplier: regular / 440)
+        }
         preferred.priority = UILayoutPriority(751)
-        NSLayoutConstraint.activate([
-            column.widthAnchor.constraint(greaterThanOrEqualToConstant: minimum),
-            column.widthAnchor.constraint(lessThanOrEqualToConstant: regular),
-            preferred
-        ])
+        let constraints = [column.widthAnchor.constraint(greaterThanOrEqualToConstant: minimum),
+                           column.widthAnchor.constraint(lessThanOrEqualToConstant: regular), preferred]
+        NSLayoutConstraint.activate(constraints)
+        return constraints
+    }
+}
+
+final class CommanderColumnHeader: UIStackView {
+    var refreshRows: (() -> Void)?
+    private let prefix: String
+    private let sort: (Int) -> Void
+
+    init(prefix: String, sort: @escaping (Int) -> Void) {
+        self.prefix = prefix
+        self.sort = sort
+        super.init(frame: .zero)
+        rebuild()
+        NotificationCenter.default.addObserver(self, selector: #selector(columnsChanged),
+                                               name: CommanderFileColumn.changed, object: nil)
+    }
+    required init(coder: NSCoder) { fatalError() }
+
+    @objc private func columnsChanged() {
+        rebuild()
+        refreshRows?()
+    }
+
+    func rebuild() {
+        arrangedSubviews.forEach { $0.removeFromSuperview() }
+        for column in CommanderFileColumn.visible {
+            let button = UIButton(type: .system)
+            button.setTitle(column.title, for: .normal)
+            button.titleLabel?.font = .systemFont(ofSize: 11)
+            button.accessibilityIdentifier = "Sort-\(prefix)-\(column.rawValue)"
+            if CommanderFileColumn.standard.contains(column) {
+                button.addAction(UIAction { [weak self] _ in self?.sort(column.rawValue) }, for: .touchUpInside)
+            } else {
+                button.isUserInteractionEnabled = false
+                button.accessibilityTraits = .staticText
+                button.setTitleColor(.secondaryLabel, for: .normal)
+            }
+            addArrangedSubview(button)
+            column.constrainWidth(of: button, in: self)
+        }
+    }
+}
+
+final class CommanderColumnSettings: UITableViewController {
+    private var order = [CommanderFileColumn]()
+    private var enabled = Set<CommanderFileColumn>()
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = L10n.get("columns_configure")
+        preferredContentSize = CGSize(width: 520, height: 560)
+        navigationItem.leftBarButtonItem = UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(cancel))
+        navigationItem.rightBarButtonItem = UIBarButtonItem(barButtonSystemItem: .done, target: self, action: #selector(save))
+        configure(CommanderFileColumn.visible)
+    }
+
+    private func configure(_ columns: [CommanderFileColumn]) {
+        enabled = Set(columns)
+        order = columns + CommanderFileColumn.allCases.filter { !enabled.contains($0) }
+        tableView.reloadData()
+    }
+
+    @objc private func cancel() { dismiss(animated: true) }
+    @objc private func save() {
+        CommanderFileColumn.save(order.filter { enabled.contains($0) })
+        dismiss(animated: true)
+    }
+
+    override func numberOfSections(in tableView: UITableView) -> Int { 2 }
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        section == 0 ? order.count : 1
+    }
+    override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
+        section == 0 ? L10n.get("columns_hint") : nil
+    }
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
+        var info = cell.defaultContentConfiguration()
+        if indexPath.section == 1 {
+            info.text = L10n.get("columns_reset")
+            info.textProperties.color = view.tintColor
+            info.image = UIImage(systemName: "arrow.counterclockwise")
+        } else {
+            let column = order[indexPath.row]
+            info.text = column.title.replacingOccurrences(of: "↕", with: "").trimmingCharacters(in: .whitespaces)
+            info.image = UIImage(systemName: column == .name ? "lock" : enabled.contains(column) ? "checkmark.square.fill" : "square")
+            if enabled.contains(column) { cell.accessibilityTraits.insert(.selected) }
+            if column == .name {
+                cell.selectionStyle = .none
+            } else {
+                let buttons = UIStackView(frame: CGRect(x: 0, y: 0, width: 96, height: 36))
+                buttons.distribution = .fillEqually
+                for delta in [-1, 1] {
+                    let button = UIButton(type: .system)
+                    button.setImage(UIImage(systemName: delta < 0 ? "arrow.up" : "arrow.down"), for: .normal)
+                    button.accessibilityIdentifier = "ColumnMove-\(column.rawValue)-\(delta)"
+                    button.accessibilityLabel = (info.text ?? "") + " " + (delta < 0
+                        ? L10n.get("location_move_left") : L10n.get("location_move_right"))
+                    button.isEnabled = (1..<order.count).contains(indexPath.row + delta)
+                    button.addAction(UIAction { [weak self] _ in
+                        guard let self, let i = self.order.firstIndex(of: column),
+                              (1..<self.order.count).contains(i + delta) else { return }
+                        self.order.swapAt(i, i + delta)
+                        self.tableView.reloadData()
+                    }, for: .touchUpInside)
+                    buttons.addArrangedSubview(button)
+                }
+                cell.accessoryView = buttons
+            }
+        }
+        cell.contentConfiguration = info
+        return cell
+    }
+    override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: false)
+        if indexPath.section == 1 { configure(CommanderFileColumn.standard); return }
+        let column = order[indexPath.row]
+        guard column != .name else { return }
+        if !enabled.insert(column).inserted { enabled.remove(column) }
+        tableView.reloadRows(at: [indexPath], with: .none)
     }
 }
 
@@ -241,6 +416,11 @@ final class CommanderTreeViewport: UIScrollView {
             content.widthAnchor.constraint(greaterThanOrEqualTo: frameLayoutGuide.widthAnchor),
             minimumContentWidth, fittingWidth
         ])
+        (header as? CommanderColumnHeader)?.refreshRows = { [weak self] in
+            self?.minimumContentWidth.constant = CommanderFileColumn.minimumListingWidth
+            self?.contentOffset = .zero
+            self?.listingTable.reloadData()
+        }
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
     override func layoutSubviews() {
@@ -897,21 +1077,11 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
         clear.addAction(UIAction { [weak self] _ in self?.filterInput?.text = ""; self?.nameFilter = ""; self?.applyListingOrder() }, for: .touchUpInside)
         let filterRow = UIStackView(arrangedSubviews: [filterNote, clear]); filterRow.spacing = 8
         fileColumn.addArrangedSubview(filterRow)
-        let sortRow = UIStackView()
-        sortRow.distribution = .fill
-        for (index, key) in ["sort_name", "sort_size", "sort_type", "sort_date"].enumerated() {
-            let button = UIButton(type: .system)
-            button.setTitle(L10n.get(key), for: .normal)
-            button.titleLabel?.font = .systemFont(ofSize: 11)
-            button.accessibilityIdentifier = "Sort-\(title)-\(index)"
-            button.addAction(UIAction { [weak self] _ in
-                guard let self else { return }
-                self.sortAscending = self.sortField == index ? !self.sortAscending : true
-                self.sortField = index
-                self.applyListingOrder()
-            }, for: .touchUpInside)
-            sortRow.addArrangedSubview(button)
-            CommanderFileColumn(rawValue: index)?.constrainWidth(of: button, in: sortRow)
+        let sortRow = CommanderColumnHeader(prefix: title) { [weak self] index in
+            guard let self else { return }
+            self.sortAscending = self.sortField == index ? !self.sortAscending : true
+            self.sortField = index
+            self.applyListingOrder()
         }
         // Header and rows use the same adaptive columns and share horizontal
         // scrolling when the pane becomes narrower than the minimum listing.
@@ -2503,6 +2673,66 @@ class FileCell: UITableViewCell {
     let dateLabel = UILabel()
     private let typeLabel = UILabel()
 
+#if targetEnvironment(macCatalyst)
+    private let pathLabel = UILabel(), ownerLabel = UILabel(), groupLabel = UILabel()
+    private var columnConstraints: [NSLayoutConstraint] = []
+    private var layoutColumns: [CommanderFileColumn] = []
+    private var attributeJob: BlockOperation?
+    private static let attributeQueue: OperationQueue = {
+        let queue = OperationQueue()
+        queue.maxConcurrentOperationCount = 2
+        queue.qualityOfService = .utility
+        return queue
+    }()
+
+    private func layoutFileColumns() {
+        let columns = CommanderFileColumn.visible
+        guard columns != layoutColumns else { return }
+        layoutColumns = columns
+        NSLayoutConstraint.deactivate(columnConstraints)
+        columnConstraints.removeAll()
+        let labels: [CommanderFileColumn: UILabel] = [.size: sizeLabel, .type: typeLabel, .date: dateLabel,
+            .path: pathLabel, .owner: ownerLabel, .group: groupLabel]
+        for (column, label) in labels { label.isHidden = !columns.contains(column) }
+        var edge = contentView.trailingAnchor
+        for column in columns.reversed() {
+            guard let label = labels[column] else { continue }
+            columnConstraints += column.constrainWidth(of: label, in: contentView)
+            columnConstraints += [label.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+                                  label.trailingAnchor.constraint(equalTo: edge)]
+            edge = label.leadingAnchor
+        }
+        columnConstraints.append(nameLabel.trailingAnchor.constraint(equalTo: edge, constant: -4))
+        NSLayoutConstraint.activate(columnConstraints)
+    }
+
+    private func configureMetadata(_ entry: FileEntry, color: UIColor) {
+        layoutFileColumns()
+        attributeJob?.cancel()
+        attributeJob = nil
+        for label in [pathLabel, ownerLabel, groupLabel] { label.textColor = color }
+        pathLabel.text = pathLabel.isHidden || entry.isUpButton ? nil : entry.displayPath()
+        ownerLabel.text = "—"
+        groupLabel.text = "—"
+        guard !ownerLabel.isHidden || !groupLabel.isHidden, !entry.isUpButton, entry.isPhysical() else { return }
+        let path = entry.url.path
+        let job = BlockOperation()
+        job.addExecutionBlock { [weak self, weak job] in
+            guard job?.isCancelled == false,
+                  let attributes = try? FileManager.default.attributesOfItem(atPath: path) else { return }
+            let owner = attributes[.ownerAccountName] as? String
+            let group = attributes[.groupOwnerAccountName] as? String
+            DispatchQueue.main.async { [weak self, weak job] in
+                guard let self, let job, self.attributeJob === job else { return }
+                self.ownerLabel.text = owner ?? "—"
+                self.groupLabel.text = group ?? "—"
+            }
+        }
+        attributeJob = job
+        Self.attributeQueue.addOperation(job)
+    }
+#endif
+
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         
@@ -2539,22 +2769,20 @@ class FileCell: UITableViewCell {
         dateLabel.textAlignment = .center
         typeLabel.textAlignment = .center
         contentView.addSubview(typeLabel)
-        CommanderFileColumn.size.constrainWidth(of: sizeLabel, in: contentView)
-        CommanderFileColumn.type.constrainWidth(of: typeLabel, in: contentView)
-        CommanderFileColumn.date.constrainWidth(of: dateLabel, in: contentView)
+        for label in [pathLabel, ownerLabel, groupLabel] {
+            label.translatesAutoresizingMaskIntoConstraints = false
+            label.textAlignment = .center
+            label.lineBreakMode = .byTruncatingMiddle
+            label.font = .systemFont(ofSize: 11)
+            contentView.addSubview(label)
+        }
+        layoutFileColumns()
         NSLayoutConstraint.activate([
             iconView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 8),
             iconView.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
             iconView.widthAnchor.constraint(equalToConstant: 24), iconView.heightAnchor.constraint(equalToConstant: 24),
             nameLabel.leadingAnchor.constraint(equalTo: iconView.trailingAnchor, constant: 8),
             nameLabel.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
-            nameLabel.trailingAnchor.constraint(equalTo: sizeLabel.leadingAnchor, constant: -4),
-            sizeLabel.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
-            sizeLabel.trailingAnchor.constraint(equalTo: typeLabel.leadingAnchor),
-            typeLabel.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
-            typeLabel.trailingAnchor.constraint(equalTo: dateLabel.leadingAnchor),
-            dateLabel.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
-            dateLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
         ])
 #else
         
@@ -2590,6 +2818,10 @@ class FileCell: UITableViewCell {
 
     override func prepareForReuse() {
         super.prepareForReuse()
+#if targetEnvironment(macCatalyst)
+        attributeJob?.cancel()
+        attributeJob = nil
+#endif
         cancelThumbnailRequest()
         mountedThumbnailVersionChanged = nil
         thumbnailEntry = nil
@@ -2734,6 +2966,7 @@ class FileCell: UITableViewCell {
         }
         iconView.setNeedsDisplay()
 #if targetEnvironment(macCatalyst)
+        configureMetadata(entry, color: theme.secondaryText)
         typeLabel.textColor = theme.secondaryText
         typeLabel.text = entry.isPhysicalDirectory() || entry.zipDirectory ? "DIR" : CommanderNativeArchive.typeLabel(entry.name())
         accessibilityValue = typeLabel.text?.replacingOccurrences(of: "\n", with: ", ")

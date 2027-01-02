@@ -231,7 +231,7 @@ private final class OnlineConflictController: UIViewController, UIAdaptivePresen
     private weak var accentLine: UIView?
     private weak var treeDivider: UIView?
     private weak var closeButton: UIButton?
-    private var sortButtons: [UIButton] = []
+    private weak var columnHeader: CommanderColumnHeader?
     private let remoteProfile: RemoteConnection?
     private let cloudProfile: CloudConnection?
     private var displayedLocationName: String?
@@ -1365,9 +1365,7 @@ private final class OnlineConflictController: UIViewController, UIAdaptivePresen
         filterField.applyTheme(theme, placeholder: L10n.get("filter_names"))
         filterStatus.textColor = theme.secondaryText
         clearFilterButton.setTitle(L10n.get("filter_clear"), for: .normal)
-        for (button, key) in zip(sortButtons, ["sort_name", "sort_size", "sort_type", "sort_date"]) {
-            button.setTitle(L10n.get(key), for: .normal)
-        }
+        columnHeader?.rebuild()
         applyListingOrder(); rebuildTree()
     }
     func createOnlineFile() {
@@ -1987,19 +1985,14 @@ private final class OnlineConflictController: UIViewController, UIAdaptivePresen
         clearFilterButton.addAction(UIAction { [weak self] _ in self?.filterField.text = ""; self?.applyListingOrder() }, for: .touchUpInside)
         let filterRow = UIStackView(arrangedSubviews: [filterStatus, clearFilterButton]); filterRow.spacing = 8
         fileColumn.addArrangedSubview(filterRow)
-        let sortRow = UIStackView()
-        for (index, name) in ["sort_name", "sort_size", "sort_type", "sort_date"].enumerated() {
-            let button = UIButton(type: .system); button.setTitle(L10n.get(name), for: .normal)
-            sortButtons.append(button)
-            button.titleLabel?.font = .systemFont(ofSize: 11)
-            button.addAction(UIAction { [weak self] _ in
-                guard let self else { return }; self.ascending = self.sortField == index ? !self.ascending : true
-                self.onActivate?()
-                self.sortField = index; self.applyListingOrder()
-            }, for: .touchUpInside)
-            sortRow.addArrangedSubview(button)
-            CommanderFileColumn(rawValue: index)?.constrainWidth(of: button, in: sortRow)
+        let sortRow = CommanderColumnHeader(prefix: paneTitle) { [weak self] index in
+            guard let self else { return }
+            self.ascending = self.sortField == index ? !self.ascending : true
+            self.onActivate?()
+            self.sortField = index
+            self.applyListingOrder()
         }
+        columnHeader = sortRow
         tableView.dataSource = self; tableView.delegate = self; tableView.rowHeight = 44
         tableView.backgroundColor = theme.fileBackground; tableView.separatorColor = theme.columnBorder
         let doubleTap = UITapGestureRecognizer(target: self, action: #selector(openDoubleTappedItem)); doubleTap.numberOfTapsRequired = 2
@@ -2632,13 +2625,23 @@ private final class OnlineConflictController: UIViewController, UIAdaptivePresen
         row.addArrangedSubview(icon)
         cell.contentView.addSubview(row)
         let fileType = item.isFolder ? "DIR" : CommanderNativeArchive.typeLabel(item.name)
-        for (index, value) in [item.name, item.isFolder ? "DIR" : item.size.map { L10n.fileSize($0) } ?? "—",
-            fileType,
-            OnlineDisplayPolicy.modifiedDate(item.lastModifiedDateTime)].enumerated() {
+        for field in CommanderFileColumn.visible {
+            let index = field.rawValue
+            let value: String
+            switch field {
+            case .name: value = item.name
+            case .size: value = item.isFolder ? "DIR" : item.size.map { L10n.fileSize($0) } ?? "—"
+            case .type: value = fileType
+            case .date: value = OnlineDisplayPolicy.modifiedDate(item.lastModifiedDateTime)
+            case .path: value = onlineLocation(item.name)
+            case .owner, .group: value = "—"
+            }
             let label = UILabel(); label.text = value; label.font = .systemFont(ofSize: index == 0 ? 12 : 10)
             label.textColor = index == 0 ? theme.primaryText : theme.secondaryText
             row.addArrangedSubview(label)
-            if let column = CommanderFileColumn(rawValue: index) {
+            if field != .name {
+                let column = field
+                if field == .path { label.lineBreakMode = .byTruncatingMiddle }
                 column.constrainWidth(of: label, in: cell.contentView)
                 label.textAlignment = .center
                 if column == .type { label.numberOfLines = 2 }
