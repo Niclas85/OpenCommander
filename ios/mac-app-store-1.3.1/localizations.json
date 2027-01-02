@@ -1,0 +1,173 @@
+{
+  "en-US": {
+    "name": "OpenCommander Desktop",
+    "subtitle": "Dual-Pane File Manager",
+    "keywords": "folders,copy,search,compare,batch rename,cloud,SMB,USB,ZIP,NTFS",
+    "promotionalText": "See two folders side by side. Copy, move and compare files across your Mac, external drives, servers and cloud storage.",
+    "description": "With OpenCommander, you can see the source and destination at once. Keep several folders open in tabs and track copies in the transfer overview.\n\nOrganize your files\nNavigate with folder trees, tabs and customizable locations. Find files, compare folders and rename multiple files at once. Preview files, create and extract ZIP archives, and transfer files using drag and drop or keyboard shortcuts.\n\nDrives, servers and cloud storage\nWork with local folders, USB drives and network shares. Connect to compatible servers and cloud services using your own account when needed. On macOS 26 or later, you can write to supported external NTFS drives by enabling the included file system extension in System Settings. Write access depends on the drive’s condition.\n\nOpenCommander is free and open source. Local file operations require no OpenCommander account. Use the macOS folder picker to choose which folders and drives the app can access.",
+    "supportUrl": "https://github.com/Niclas85/OpenCommander",
+    "marketingUrl": "https://opencommander.top/"
+  },
+  "fr-FR": {
+    "name": "OpenCommander Desktop",
+    "subtitle": "Gestionnaire à deux volets",
+    "keywords": "fichiers,dossiers,copie,recherche,comparaison,renommage,cloud,SMB,USB,ZIP,NTFS",
+    "promotionalText": "Affichez deux dossiers côte à côte. Copiez, déplacez et comparez des fichiers entre votre Mac, vos disques externes, vos serveurs et le cloud.",
+    "description": "Avec OpenCommander, voyez la source et la destination en même temps. Gardez plusieurs dossiers ouverts dans des onglets et suivez les copies dans la vue des transferts.\n\nOrganisez vos fichiers\nNaviguez à l’aide de l’arborescence, des onglets et des emplacements personnalisables. Recherchez des fichiers, comparez des dossiers et renommez plusieurs fichiers à la fois. Prévisualisez vos fichiers, créez et décompressez des archives ZIP et transférez des fichiers par glisser-déposer ou avec des raccourcis clavier.\n\nDisques, serveurs et cloud\nAccédez aux dossiers locaux, aux disques USB et aux partages réseau. Si nécessaire, connectez-vous aux serveurs et services cloud compatibles avec votre compte. À partir de macOS 26, activez l’extension de système de fichiers fournie dans Réglages Système pour écrire sur les disques NTFS externes compatibles. L’accès en écriture dépend de l’état du disque.\n\nOpenCommander est gratuit et open source. Aucun compte OpenCommander n’est requis en local. Le sélecteur de dossiers de macOS vous permet de choisir les dossiers et disques accessibles à l’app.",
+    "supportUrl": "https://github.com/Niclas85/OpenCommander",
+    "marketingUrl": "https://opencommander.top/"
+  },
+  "it": {
+    "name": "OpenCommander Desktop",
+    "subtitle": "File manager a due pannelli",
+    "keywords": "cartelle,copia,ricerca,confronto,rinomina,archivi,cloud,SMB,USB,ZIP,NTFS",
+    "promotionalText": "Due cartelle affiancate. Copia, sposta e confronta file tra Mac, dischi esterni, server e servizi cloud.",
+    "description": "Con OpenCommander vedi contemporaneamente origine e destinazione. Tieni aperte più cartelle nelle schede e segui le copie nella panoramica dei trasferimenti.\n\nOrganizza i file\nEsplora le cartelle con la struttura ad albero, le schede e le posizioni personalizzabili. Cerca file, confronta cartelle e rinomina più file insieme. Visualizza le anteprime, crea ed estrai archivi ZIP e trasferisci file trascinandoli o usando le abbreviazioni da tastiera.\n\nDischi, server e cloud\nLavora con cartelle locali, unità USB e condivisioni di rete. Quando serve, accedi ai server e ai servizi cloud compatibili con il tuo account. Da macOS 26 puoi scrivere su dischi NTFS esterni compatibili attivando l’estensione del file system inclusa in Impostazioni di Sistema. La scrittura dipende dallo stato del disco.\n\nOpenCommander è gratuito e open source. Per le operazioni locali non serve un account OpenCommander. Scegli a quali cartelle e dischi può accedere l’app tramite il selettore di cartelle di macOS.",
+    "supportUrl": "https://github.com/Niclas85/OpenCommander",
+    "marketingUrl": "https://opencommander.top/"
+  },
+  "es-ES": {
+    "name": "OpenCommander Desktop",
+    "subtitle": "Gestor de doble panel",
+    "keywords": "carpetas,copiar,buscar,comparar,renombrar,nube,doble panel,SMB,USB,ZIP,NTFS",
+    "promotionalText": "Dos carpetas a la vista. Copia, mueve y compara archivos entre tu Mac, discos externos, servidores y la nube.",
+    "description": "Con OpenCommander ves el origen y el destino a la vez. Mantén varias carpetas abiertas en pestañas y sigue las copias en la vista de transferencias.\n\nOrganiza tus archivos\nNavega con árboles de carpetas, pestañas y ubicaciones personalizables. Busca archivos, compara carpetas y cambia el nombre de varios archivos a la vez. Previsualiza archivos, crea y descomprime archivos ZIP y transfiere archivos arrastrándolos o con atajos de teclado.\n\nDiscos, servidores y nube\nTrabaja con carpetas locales, unidades USB y recursos compartidos de red. Conecta tu cuenta a servidores y servicios en la nube compatibles cuando lo necesites. A partir de macOS 26, activa la extensión del sistema de archivos incluida en Ajustes del Sistema para escribir en discos NTFS externos compatibles. La escritura depende del estado del disco.\n\nOpenCommander es gratuito y de código abierto. Las operaciones locales no requieren una cuenta de OpenCommander. Elige las carpetas y los discos a los que puede acceder la app con el selector de carpetas de macOS.",
+    "supportUrl": "https://github.com/Niclas85/OpenCommander",
+    "marketingUrl": "https://opencommander.top/"
+  },
+  "pt-BR": {
+    "name": "OpenCommander Desktop",
+    "subtitle": "Gerenciador com dois painéis",
+    "keywords": "arquivos,pastas,copiar,buscar,comparar,renomear,nuvem,SMB,USB,ZIP,NTFS",
+    "promotionalText": "Veja duas pastas lado a lado. Copie, mova e compare arquivos entre o Mac, discos externos, servidores e a nuvem.",
+    "description": "Com o OpenCommander, você vê a origem e o destino ao mesmo tempo. Mantenha várias pastas abertas em abas e acompanhe as cópias na visão geral das transferências.\n\nOrganize seus arquivos\nNavegue pela árvore de pastas, pelas abas e pelos locais personalizáveis. Busque arquivos, compare pastas e renomeie vários arquivos de uma vez. Pré-visualize arquivos, crie e extraia arquivos ZIP e transfira arquivos arrastando e soltando ou usando atalhos de teclado.\n\nDiscos, servidores e nuvem\nTrabalhe com pastas locais, unidades USB e compartilhamentos de rede. Use sua conta para acessar servidores e serviços de nuvem compatíveis quando necessário. A partir do macOS 26, ative a extensão de sistema de arquivos incluída nos Ajustes do Sistema para gravar em discos NTFS externos compatíveis. A gravação depende das condições do disco.\n\nO OpenCommander é gratuito e de código aberto. As operações locais dispensam uma conta do OpenCommander. Escolha as pastas e os discos que o app pode acessar pelo seletor de pastas do macOS.",
+    "supportUrl": "https://github.com/Niclas85/OpenCommander",
+    "marketingUrl": "https://opencommander.top/"
+  },
+  "nl-NL": {
+    "name": "OpenCommander Desktop",
+    "subtitle": "Bestandsbeheer in twee panelen",
+    "keywords": "mappen,kopiëren,zoeken,vergelijken,hernoemen,cloud,SMB,USB,ZIP,NTFS",
+    "promotionalText": "Bekijk twee mappen naast elkaar. Kopieer, verplaats en vergelijk bestanden op je Mac, externe schijven, servers en in de cloud.",
+    "description": "Met OpenCommander zie je de bron en het doel tegelijk. Houd meerdere mappen open in tabbladen en volg kopieertaken in het overdrachtsoverzicht.\n\nOrden je bestanden\nNavigeer met de mappenstructuur, tabbladen en aanpasbare locaties. Zoek bestanden, vergelijk mappen en wijzig meerdere bestandsnamen tegelijk. Bekijk voorvertoningen, maak ZIP-archieven of pak ze uit en zet bestanden over door te slepen of met toetscombinaties.\n\nSchijven, servers en cloudopslag\nWerk met lokale mappen, USB-schijven en gedeelde netwerkmappen. Maak zo nodig met je eigen account verbinding met ondersteunde servers en clouddiensten. Vanaf macOS 26 kun je naar geschikte externe NTFS-schijven schrijven door de meegeleverde bestandssysteemextensie in Systeeminstellingen in te schakelen. Schrijftoegang hangt af van de staat van de schijf.\n\nOpenCommander is gratis en open source. Voor lokaal bestandsbeheer heb je geen OpenCommander-account nodig. Kies in het macOS-venster voor mapselectie tot welke mappen en schijven de app toegang krijgt.",
+    "supportUrl": "https://github.com/Niclas85/OpenCommander",
+    "marketingUrl": "https://opencommander.top/"
+  },
+  "sv": {
+    "name": "OpenCommander Desktop",
+    "subtitle": "Filhanterare med två paneler",
+    "keywords": "mappar,kopiera,sök,jämför,byt namn,moln,SMB,USB,ZIP,NTFS",
+    "promotionalText": "Visa två mappar sida vid sida. Kopiera, flytta och jämför filer mellan din Mac, externa enheter, servrar och molnlagring.",
+    "description": "Med OpenCommander ser du källa och mål samtidigt. Håll flera mappar öppna i flikar och följ kopieringen i överföringsöversikten.\n\nOrdna dina filer\nNavigera med mappträd, flikar och anpassningsbara platser. Sök efter filer, jämför mappar och byt namn på flera filer samtidigt. Förhandsvisa filer, skapa och packa upp ZIP-arkiv och överför filer med dra och släpp eller kortkommandon.\n\nEnheter, servrar och molnlagring\nArbeta med lokala mappar, USB-enheter och delade nätverksmappar. Anslut vid behov till kompatibla servrar och molntjänster med ditt eget konto. Från macOS 26 kan du skriva till kompatibla externa NTFS-enheter genom att aktivera det medföljande filsystemstillägget i Systeminställningar. Skrivåtkomsten beror på enhetens skick.\n\nOpenCommander är gratis och har öppen källkod. Lokala filåtgärder kräver inget OpenCommander-konto. Med mappväljaren i macOS väljer du vilka mappar och enheter appen får tillgång till.",
+    "supportUrl": "https://github.com/Niclas85/OpenCommander",
+    "marketingUrl": "https://opencommander.top/"
+  },
+  "pl": {
+    "name": "OpenCommander Desktop",
+    "subtitle": "Dwupanelowy menedżer plików",
+    "keywords": "foldery,kopiowanie,szukanie,porównywanie,zmiana nazw,chmura,SMB,USB,ZIP,NTFS",
+    "promotionalText": "Dwa foldery obok siebie. Kopiuj, przenoś i porównuj pliki między Makiem, dyskami zewnętrznymi, serwerami i chmurą.",
+    "description": "OpenCommander pokazuje jednocześnie źródło i miejsce docelowe. Otwieraj foldery w kartach i śledź kopiowanie w widoku transferów.\n\nPorządkowanie plików\nKorzystaj z drzewa folderów, kart i konfigurowalnych lokalizacji. Szukaj plików, porównuj foldery i zmieniaj nazwy wielu plików naraz. Wyświetlaj podgląd, twórz i rozpakowuj archiwa ZIP oraz przesyłaj pliki przez przeciąganie lub za pomocą skrótów klawiszowych.\n\nDyski, serwery i chmura\nPracuj z folderami lokalnymi, dyskami USB i udziałami sieciowymi. W razie potrzeby łącz się z obsługiwanymi serwerami i usługami chmurowymi za pomocą własnego konta. Od macOS 26 możesz zapisywać dane na zgodnych zewnętrznych dyskach NTFS po włączeniu dołączonego rozszerzenia systemu plików w Ustawieniach systemowych. Możliwość zapisu zależy od stanu dysku.\n\nOpenCommander jest bezpłatny i ma otwarty kod źródłowy. Lokalne operacje nie wymagają konta OpenCommander. W oknie wyboru folderów macOS decydujesz, do których folderów i dysków aplikacja ma dostęp.",
+    "supportUrl": "https://github.com/Niclas85/OpenCommander",
+    "marketingUrl": "https://opencommander.top/"
+  },
+  "ru": {
+    "name": "OpenCommander Desktop",
+    "subtitle": "Двухпанельный менеджер файлов",
+    "keywords": "папки,поиск,копия,сравнение,облако,SMB,USB,ZIP,NTFS",
+    "promotionalText": "Две папки рядом. Копируйте, перемещайте и сравнивайте файлы на Mac, внешних дисках, серверах и в облаке.",
+    "description": "В OpenCommander одновременно видны источник и место назначения. Откройте несколько папок во вкладках и следите за копированием в списке передач.\n\nУправление файлами\nИспользуйте дерево папок, вкладки и настраиваемые расположения. Ищите файлы, сравнивайте папки и переименовывайте сразу несколько файлов. Просматривайте файлы, создавайте и распаковывайте ZIP-архивы. Переносите файлы перетягиванием или с помощью сочетаний клавиш.\n\nДиски, серверы и облако\nРаботайте с локальными папками, USB-дисками и общими сетевыми ресурсами. При необходимости подключайтесь к совместимым серверам и облачным сервисам со своей учётной записью. Начиная с macOS 26 для записи на совместимые внешние диски NTFS включите прилагаемое расширение файловой системы в Системных настройках. Возможность записи зависит от состояния диска.\n\nOpenCommander — бесплатное приложение с открытым исходным кодом. Для локальных операций учётная запись OpenCommander не нужна. В окне выбора папок macOS укажите, к каким папкам и дискам разрешить доступ.",
+    "supportUrl": "https://github.com/Niclas85/OpenCommander",
+    "marketingUrl": "https://opencommander.top/"
+  },
+  "uk": {
+    "name": "OpenCommander Desktop",
+    "subtitle": "Двопанельний менеджер файлів",
+    "keywords": "папки,пошук,копії,порівняння,хмара,SMB,USB,ZIP,NTFS",
+    "promotionalText": "Дві папки поруч. Копіюйте, переміщуйте та порівнюйте файли на Mac, зовнішніх дисках, серверах і в хмарі.",
+    "description": "В OpenCommander одночасно видно джерело та місце призначення. Тримайте кілька папок відкритими у вкладках і стежте за копіюванням у списку передавань.\n\nУпорядкування файлів\nКористуйтеся деревом папок, вкладками та налаштовуваними розташуваннями. Шукайте файли, порівнюйте папки й перейменовуйте кілька файлів одночасно. Переглядайте файли, створюйте й розпаковуйте ZIP-архіви. Передавайте файли перетягуванням або за допомогою клавіатурних скорочень.\n\nДиски, сервери та хмара\nПрацюйте з локальними папками, USB-дисками та спільними мережевими ресурсами. За потреби підключайтеся до сумісних серверів і хмарних служб за допомогою власного облікового запису. Починаючи з macOS 26, для запису на сумісні зовнішні диски NTFS увімкніть додане розширення файлової системи в системних параметрах. Можливість запису залежить від стану диска.\n\nOpenCommander — безплатна програма з відкритим кодом. Для локальних дій обліковий запис OpenCommander не потрібен. У вікні вибору папок macOS укажіть, до яких папок і дисків програма матиме доступ.",
+    "supportUrl": "https://github.com/Niclas85/OpenCommander",
+    "marketingUrl": "https://opencommander.top/"
+  },
+  "tr": {
+    "name": "OpenCommander Desktop",
+    "subtitle": "Çift panelli dosya yöneticisi",
+    "keywords": "klasör,kopyala,ara,karşılaştır,ad değiştir,bulut,SMB,USB,ZIP,NTFS",
+    "promotionalText": "İki klasörü yan yana görün. Mac’iniz, harici diskler, sunucular ve bulut depoları arasında dosya kopyalayın, taşıyın ve karşılaştırın.",
+    "description": "OpenCommander ile kaynağı ve hedefi aynı anda görürsünüz. Birden çok klasörü sekmelerde açık tutun ve aktarımlar görünümünde kopyalama işlemlerini izleyin.\n\nDosyalarınızı düzenleyin\nKlasör ağacı, sekmeler ve özelleştirilebilir konumlarla gezinin. Dosya arayın, klasörleri karşılaştırın ve birden çok dosyayı aynı anda yeniden adlandırın. Dosyaları önizleyin, ZIP arşivleri oluşturun ve açın. Dosyaları sürükleyip bırakarak veya klavye kestirmeleriyle aktarın.\n\nDiskler, sunucular ve bulut depolama\nYerel klasörler, USB sürücüler ve ağ paylaşımlarıyla çalışın. Gerektiğinde kendi hesabınızla uyumlu sunuculara ve bulut hizmetlerine bağlanın. macOS 26 ve sonrasında, Sistem Ayarları’ndan uygulamayla gelen dosya sistemi genişletmesini etkinleştirerek uygun harici NTFS disklere yazabilirsiniz. Yazma erişimi diskin durumuna bağlıdır.\n\nOpenCommander ücretsiz ve açık kaynaklıdır. Yerel işlemler için OpenCommander hesabı gerekmez. Uygulamanın erişebileceği klasör ve diskleri macOS klasör seçicisinden belirleyin.",
+    "supportUrl": "https://github.com/Niclas85/OpenCommander",
+    "marketingUrl": "https://opencommander.top/"
+  },
+  "ar-SA": {
+    "name": "OpenCommander Desktop",
+    "subtitle": "مدير ملفات بلوحتين",
+    "keywords": "مجلدات,نسخ,بحث,مقارنة,سحابة,SMB,USB,ZIP,NTFS",
+    "promotionalText": "اعرض مجلدين جنبًا إلى جنب وانسخ الملفات وانقلها وقارنها بين جهاز Mac والأقراص الخارجية والخوادم والتخزين السحابي.",
+    "description": "يعرض OpenCommander المصدر والوجهة في الوقت نفسه. أبقِ عدة مجلدات مفتوحة في علامات تبويب وتابع عمليات النسخ في قائمة عمليات النقل.\n\nتنظيم الملفات\nتنقّل باستخدام شجرة المجلدات وعلامات التبويب والمواقع القابلة للتخصيص. ابحث عن الملفات وقارن المجلدات وغيّر أسماء عدة ملفات دفعة واحدة. عاين الملفات وأنشئ أرشيفات ZIP وفك ضغطها، وانقل الملفات بالسحب والإفلات أو باختصارات لوحة المفاتيح.\n\nالأقراص والخوادم والتخزين السحابي\nاستخدم المجلدات المحلية وأقراص USB ومشاركات الشبكة. اتصل بالخوادم والخدمات السحابية المتوافقة بحسابك عند الحاجة. بدءًا من macOS 26، يمكنك الكتابة على أقراص NTFS الخارجية المتوافقة بعد تفعيل ملحق نظام الملفات المرفق في إعدادات النظام. تعتمد إمكانية الكتابة على حالة القرص.\n\nتطبيق OpenCommander مجاني ومفتوح المصدر. لا تحتاج إلى حساب OpenCommander للعمليات المحلية. حدّد المجلدات والأقراص التي تسمح للتطبيق بالوصول إليها من نافذة اختيار المجلدات في macOS.",
+    "supportUrl": "https://github.com/Niclas85/OpenCommander",
+    "marketingUrl": "https://opencommander.top/"
+  },
+  "zh-Hans": {
+    "name": "OpenCommander Desktop",
+    "subtitle": "双栏文件管理器",
+    "keywords": "文件夹,复制,查找,比较,批量重命名,云存储,SMB,USB,ZIP,NTFS",
+    "promotionalText": "并排查看两个文件夹。在 Mac、外置硬盘、服务器和云存储之间复制、移动和比较文件。",
+    "description": "OpenCommander 让你同时看到来源和目标位置。用标签页打开多个文件夹，在传输概览中查看复制进度。\n\n整理文件\n通过文件夹树、标签页和自定义位置浏览文件。查找文件、比较文件夹，一次重命名多个文件。预览文件，创建和解压 ZIP 归档，还能通过拖放或键盘快捷键传输文件。\n\n磁盘、服务器和云存储\n使用本地文件夹、USB 驱动器和网络共享。需要时，用自己的账户连接兼容的服务器和云存储服务。在 macOS 26 或更高版本中，前往“系统设置”启用随附的文件系统扩展，即可向兼容的外置 NTFS 磁盘写入数据。能否写入取决于磁盘状态。\n\nOpenCommander 免费且开源。本地文件操作无需 OpenCommander 账户。通过 macOS 文件夹选择器，你可以决定允许应用访问哪些文件夹和磁盘。",
+    "supportUrl": "https://github.com/Niclas85/OpenCommander",
+    "marketingUrl": "https://opencommander.top/"
+  },
+  "ja": {
+    "name": "OpenCommander Desktop",
+    "subtitle": "2画面ファイルマネージャー",
+    "keywords": "フォルダ,コピー,検索,比較,一括変更,クラウド,SMB,USB,ZIP,NTFS",
+    "promotionalText": "2つのフォルダを並べて表示。Mac、外付けドライブ、サーバ、クラウドストレージの間でファイルをコピー、移動、比較できます。",
+    "description": "OpenCommanderなら転送元と転送先が同時に見えます。複数のフォルダをタブで開いたまま、転送一覧でコピーの進み具合を確認できます。\n\nファイルの整理\nフォルダツリー、タブ、カスタマイズできる場所を使って移動できます。ファイルの検索、フォルダの比較、複数ファイルの一括名称変更に対応。ファイルのプレビューやZIPアーカイブの作成と展開ができ、ドラッグ＆ドロップやキーボードショートカットで転送できます。\n\nドライブ、サーバ、クラウドストレージ\nローカルフォルダ、USBドライブ、ネットワーク共有を利用できます。必要に応じて、ご自身のアカウントで対応サーバやクラウドサービスに接続できます。macOS 26以降では、「システム設定」で付属のファイルシステム機能拡張を有効にすると、対応する外付けNTFSドライブに書き込めます。書き込みの可否はドライブの状態によって異なります。\n\nOpenCommanderは無料のオープンソースアプリです。ローカルでのファイル操作にOpenCommanderアカウントは不要です。アプリにアクセスを許可するフォルダとドライブは、macOSのフォルダ選択画面で指定できます。",
+    "supportUrl": "https://github.com/Niclas85/OpenCommander",
+    "marketingUrl": "https://opencommander.top/"
+  },
+  "ko": {
+    "name": "OpenCommander Desktop",
+    "subtitle": "두 패널 파일 관리자",
+    "keywords": "폴더,복사,검색,비교,일괄 이름 변경,클라우드,SMB,USB,ZIP,NTFS",
+    "promotionalText": "두 폴더를 나란히 보면서 Mac, 외장 드라이브, 서버, 클라우드 저장 공간 간에 파일을 복사하고 이동하고 비교하세요.",
+    "description": "OpenCommander에서는 원본과 대상 위치를 한눈에 볼 수 있습니다. 탭에서 여러 폴더를 열어 두고 전송 목록에서 복사 진행 상황을 확인하세요.\n\n파일 정리\n폴더 트리, 탭, 직접 설정한 위치를 이용해 탐색하세요. 파일을 검색하고 폴더를 비교하며 여러 파일의 이름을 한 번에 바꿀 수 있습니다. 파일 미리보기, ZIP 압축 및 압축 풀기를 지원합니다. 드래그 앤 드롭이나 키보드 단축키로 파일을 전송하세요.\n\n드라이브, 서버 및 클라우드 저장 공간\n로컬 폴더, USB 드라이브, 네트워크 공유를 사용할 수 있습니다. 필요할 때 본인 계정으로 호환 서버와 클라우드 서비스에 연결하세요. macOS 26 이상에서는 시스템 설정에서 함께 제공되는 파일 시스템 확장 프로그램을 활성화하면 호환되는 외장 NTFS 드라이브에 쓸 수 있습니다. 쓰기 가능 여부는 드라이브 상태에 따라 달라집니다.\n\nOpenCommander는 무료 오픈 소스 앱입니다. 로컬 파일 작업에는 OpenCommander 계정이 필요하지 않습니다. macOS 폴더 선택 창에서 앱이 접근할 수 있는 폴더와 드라이브를 직접 지정하세요.",
+    "supportUrl": "https://github.com/Niclas85/OpenCommander",
+    "marketingUrl": "https://opencommander.top/"
+  },
+  "id": {
+    "name": "OpenCommander Desktop",
+    "subtitle": "Pengelola berkas dua panel",
+    "keywords": "folder,salin,cari,bandingkan,ubah nama,penyimpanan awan,SMB,USB,ZIP,NTFS",
+    "promotionalText": "Lihat dua folder berdampingan. Salin, pindahkan, dan bandingkan berkas di Mac, drive eksternal, server, dan penyimpanan awan.",
+    "description": "OpenCommander menampilkan sumber dan tujuan sekaligus. Buka beberapa folder di tab terpisah dan pantau proses penyalinan di daftar transfer.\n\nAtur berkas\nTelusuri struktur folder dengan tampilan pohon, tab, dan lokasi yang bisa disesuaikan. Cari berkas, bandingkan folder, dan ubah nama banyak berkas sekaligus. Pratinjau berkas, buat dan ekstrak arsip ZIP, serta transfer berkas dengan seret dan lepas atau pintasan papan ketik.\n\nDrive, server, dan penyimpanan awan\nGunakan folder lokal, drive USB, dan folder bersama di jaringan. Hubungkan akun Anda ke server dan layanan awan yang kompatibel bila perlu. Di macOS 26 atau lebih baru, aktifkan ekstensi sistem berkas bawaan aplikasi di Pengaturan Sistem untuk menulis ke drive NTFS eksternal yang kompatibel. Akses tulis bergantung pada kondisi drive.\n\nOpenCommander gratis dan bersumber terbuka. Anda tidak memerlukan akun OpenCommander untuk mengelola berkas lokal. Tentukan folder dan drive yang boleh diakses aplikasi melalui pemilih folder macOS.",
+    "supportUrl": "https://github.com/Niclas85/OpenCommander",
+    "marketingUrl": "https://opencommander.top/"
+  },
+  "vi": {
+    "name": "OpenCommander Desktop",
+    "subtitle": "Quản lý tệp hai ngăn",
+    "keywords": "thư mục,sao chép,tìm kiếm,so sánh,đổi tên,đám mây,SMB,USB,ZIP,NTFS",
+    "promotionalText": "Xem hai thư mục cạnh nhau. Sao chép, di chuyển và so sánh tệp giữa máy Mac, ổ đĩa ngoài, máy chủ và bộ nhớ đám mây.",
+    "description": "OpenCommander hiển thị đồng thời nguồn và đích. Mở nhiều thư mục trong các tab và theo dõi tiến độ sao chép trong danh sách truyền tệp.\n\nSắp xếp tệp\nDuyệt bằng cây thư mục, tab và các vị trí tùy chỉnh. Tìm tệp, so sánh thư mục và đổi tên nhiều tệp cùng lúc. Xem trước tệp, tạo và giải nén tệp ZIP, truyền tệp bằng cách kéo thả hoặc dùng phím tắt.\n\nỔ đĩa, máy chủ và bộ nhớ đám mây\nLàm việc với thư mục cục bộ, ổ USB và thư mục chia sẻ trên mạng. Khi cần, hãy dùng tài khoản của bạn để kết nối với máy chủ và dịch vụ đám mây tương thích. Từ macOS 26, hãy bật phần mở rộng hệ thống tệp đi kèm trong Cài đặt hệ thống để ghi vào ổ NTFS ngoài tương thích. Khả năng ghi tùy thuộc vào tình trạng ổ đĩa.\n\nOpenCommander là ứng dụng mã nguồn mở miễn phí. Bạn không cần tài khoản OpenCommander để thao tác với tệp cục bộ. Dùng trình chọn thư mục của macOS để quyết định ứng dụng được phép truy cập thư mục và ổ đĩa nào.",
+    "supportUrl": "https://github.com/Niclas85/OpenCommander",
+    "marketingUrl": "https://opencommander.top/"
+  },
+  "th": {
+    "name": "OpenCommander Desktop",
+    "subtitle": "ตัวจัดการไฟล์สองบานหน้าต่าง",
+    "keywords": "โฟลเดอร์,คัดลอก,ค้นหา,เทียบ,SMB,USB,ZIP,NTFS",
+    "promotionalText": "ดูสองโฟลเดอร์เคียงกัน คัดลอก ย้าย และเปรียบเทียบไฟล์ระหว่าง Mac ไดรฟ์ภายนอก เซิร์ฟเวอร์ และพื้นที่จัดเก็บข้อมูลบนคลาวด์",
+    "description": "OpenCommander แสดงต้นทางและปลายทางพร้อมกัน เปิดหลายโฟลเดอร์ไว้ในแท็บและติดตามการคัดลอกในหน้ารวมการถ่ายโอน\n\nจัดระเบียบไฟล์\nเรียกดูด้วยโครงสร้างโฟลเดอร์แบบต้นไม้ แท็บ และตำแหน่งที่ปรับแต่งได้ ค้นหาไฟล์ เปรียบเทียบโฟลเดอร์ และเปลี่ยนชื่อหลายไฟล์พร้อมกัน ดูตัวอย่างไฟล์ สร้างและแตกไฟล์ ZIP รวมทั้งถ่ายโอนไฟล์ด้วยการลากแล้วปล่อยหรือใช้ปุ่มลัด\n\nไดรฟ์ เซิร์ฟเวอร์ และคลาวด์\nทำงานกับโฟลเดอร์ในเครื่อง ไดรฟ์ USB และโฟลเดอร์ที่แชร์บนเครือข่าย ใช้บัญชีของคุณเชื่อมต่อกับเซิร์ฟเวอร์และบริการคลาวด์ที่รองรับเมื่อต้องการ สำหรับ macOS 26 ขึ้นไป ให้เปิดใช้ส่วนขยายระบบไฟล์ที่มาพร้อมแอปในการตั้งค่าระบบเพื่อเขียนข้อมูลลงไดรฟ์ NTFS ภายนอกที่รองรับ ความสามารถในการเขียนขึ้นอยู่กับสภาพของไดรฟ์\n\nOpenCommander เป็นแอปฟรีและเปิดเผยซอร์สโค้ด คุณไม่ต้องมีบัญชี OpenCommander เพื่อจัดการไฟล์ในเครื่อง ใช้หน้าต่างเลือกโฟลเดอร์ของ macOS เพื่อกำหนดว่าแอปเข้าถึงโฟลเดอร์และไดรฟ์ใดได้บ้าง",
+    "supportUrl": "https://github.com/Niclas85/OpenCommander",
+    "marketingUrl": "https://opencommander.top/"
+  },
+  "hi": {
+    "name": "OpenCommander Desktop",
+    "subtitle": "दो पैनल वाला फ़ाइल मैनेजर",
+    "keywords": "फ़ोल्डर,कॉपी,खोज,तुलना,क्लाउड,SMB,USB,ZIP,NTFS",
+    "promotionalText": "दो फ़ोल्डर साथ देखें। अपने Mac, बाहरी ड्राइव, सर्वर और क्लाउड स्टोरेज के बीच फ़ाइलें कॉपी करें, एक जगह से दूसरी जगह ले जाएँ और उनकी तुलना करें।",
+    "description": "OpenCommander में स्रोत और गंतव्य एक साथ दिखते हैं। अलग-अलग टैब में कई फ़ोल्डर खुले रखें और ट्रांसफ़र सूची में देखें कि कितनी फ़ाइलें कॉपी हो चुकी हैं।\n\nफ़ाइलें व्यवस्थित करें\nफ़ोल्डर ट्री, टैब और अपनी पसंद की जगहों का इस्तेमाल करें। फ़ाइलें खोजें, फ़ोल्डर की तुलना करें और एक साथ कई फ़ाइलों के नाम बदलें। फ़ाइलों का प्रीव्यू देखें, ZIP आर्काइव बनाएँ और खोलें। ड्रैग और ड्रॉप या कीबोर्ड शॉर्टकट से फ़ाइलें ट्रांसफ़र करें।\n\nड्राइव, सर्वर और क्लाउड स्टोरेज\nस्थानीय फ़ोल्डर, USB ड्राइव और नेटवर्क पर साझा फ़ोल्डर इस्तेमाल करें। ज़रूरत पड़ने पर अपने खाते से संगत सर्वर और क्लाउड सेवाओं से जुड़ें। macOS 26 या बाद के संस्करण में संगत बाहरी NTFS ड्राइव पर लिखने के लिए सिस्टम सेटिंग्स में ऐप के साथ मिला फ़ाइल सिस्टम एक्सटेंशन चालू करें। लिखने की सुविधा ड्राइव की स्थिति पर निर्भर करती है।\n\nOpenCommander मुफ़्त और ओपन सोर्स है। स्थानीय फ़ाइलों पर काम करने के लिए OpenCommander खाते की ज़रूरत नहीं है। macOS के फ़ोल्डर चयन डायलॉग में तय करें कि ऐप किन फ़ोल्डर और ड्राइव को ऐक्सेस कर सकता है।",
+    "supportUrl": "https://github.com/Niclas85/OpenCommander",
+    "marketingUrl": "https://opencommander.top/"
+  }
+}
